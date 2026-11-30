@@ -204,10 +204,35 @@ class FileServer(
             "\n-----END PRIVATE KEY-----\n"
     }
 
+    private fun readBoundedText(file: File, maxBytes: Long): String? {
+        if (!file.exists() || !file.isFile) return null
+        if (file.length() > maxBytes) return null
+        val out = ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        var total = 0L
+        FileInputStream(file).use { input ->
+            while (true) {
+                val read = input.read(buf)
+                if (read == -1) break
+                total += read
+                if (total > maxBytes) return null
+                out.write(buf, 0, read)
+            }
+        }
+        return out.toString(Charsets.UTF_8.name())
+    }
+
     fun importPemCert(certPath: String, keyPath: String): Boolean {
+        val maxPemBytes = 1024L * 1024L // 1 MB cap to prevent OOM on large non-PEM files
         try {
-            val certPem = File(certPath).readText()
-            val keyPem = File(keyPath).readText()
+            val certPem = readBoundedText(File(certPath), maxPemBytes) ?: run {
+                Log.w(TAG, "PEM certificate file missing or exceeds 1 MB limit: $certPath")
+                return false
+            }
+            val keyPem = readBoundedText(File(keyPath), maxPemBytes) ?: run {
+                Log.w(TAG, "PEM key file missing or exceeds 1 MB limit: $keyPath")
+                return false
+            }
 
             val cert = parseCertificateFromPem(certPem) ?: return false
             val privateKey = parsePrivateKeyFromPem(keyPem) ?: return false
@@ -222,6 +247,9 @@ class FileServer(
             certPrefs.edit().putBoolean("custom_cert_imported", true).commit()
             Log.i(TAG, "Custom PEM certificate imported successfully")
             return true
+        } catch (e: OutOfMemoryError) {
+            Log.e(TAG, "Out of memory importing PEM certificate", e)
+            return false
         } catch (e: Exception) {
             Log.e(TAG, "Failed to import PEM certificate", e)
             return false
@@ -229,9 +257,17 @@ class FileServer(
     }
 
     fun importPkcs12Cert(p12Path: String, password: CharArray): Boolean {
+        val maxPkcs12Bytes = 5L * 1024L * 1024L // 5 MB cap
         try {
-            val p12 = java.security.KeyStore.getInstance("PKCS12").also {
-                it.load(java.io.FileInputStream(File(p12Path)), password)
+            val p12File = File(p12Path)
+            if (!p12File.exists() || !p12File.isFile || p12File.length() > maxPkcs12Bytes) {
+                Log.w(TAG, "PKCS12 file missing or exceeds 5 MB limit: $p12Path")
+                return false
+            }
+            val p12 = java.security.KeyStore.getInstance("PKCS12").also { ks ->
+                FileInputStream(p12File).use { fis ->
+                    ks.load(fis, password)
+                }
             }
             val alias = p12.aliases().asSequence().firstOrNull { p12.isKeyEntry(it) } ?: return false
             val privateKey = p12.getKey(alias, password) as? java.security.PrivateKey ?: return false
@@ -252,6 +288,9 @@ class FileServer(
             Log.i(TAG, "Custom PKCS12 certificate imported successfully")
             java.util.Arrays.fill(password, '0')
             return true
+        } catch (e: OutOfMemoryError) {
+            Log.e(TAG, "Out of memory importing PKCS12 certificate", e)
+            return false
         } catch (e: Exception) {
             Log.e(TAG, "Failed to import PKCS12 certificate", e)
             return false

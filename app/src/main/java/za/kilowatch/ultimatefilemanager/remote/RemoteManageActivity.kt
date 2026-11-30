@@ -16,8 +16,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.ColorblindPalette
 import za.kilowatch.ultimatefilemanager.storage.FileBrowserActivity
@@ -390,11 +394,17 @@ class RemoteManageActivity : AppCompatActivity() {
     }
 
     private fun importCert(certPath: String, keyPath: String) {
-        if (fileServer?.importPemCert(certPath, keyPath) == true) {
-            Toast.makeText(this, R.string.remote_cert_imported, Toast.LENGTH_SHORT).show()
-            restartServer()
-        } else {
-            Toast.makeText(this, R.string.remote_cert_failed, Toast.LENGTH_LONG).show()
+        lifecycleScope.launch(Dispatchers.IO) {
+            val imported = fileServer?.importPemCert(certPath, keyPath) == true
+            withContext(Dispatchers.Main) {
+                if (isFinishing || isDestroyed) return@withContext
+                if (imported) {
+                    Toast.makeText(this@RemoteManageActivity, R.string.remote_cert_imported, Toast.LENGTH_SHORT).show()
+                    restartServer()
+                } else {
+                    Toast.makeText(this@RemoteManageActivity, R.string.remote_cert_failed, Toast.LENGTH_LONG).show()
+                }
+            }
         }
     }
 

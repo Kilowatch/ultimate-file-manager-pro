@@ -14,18 +14,24 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.storage.FileBrowserActivity
 import za.kilowatch.ultimatefilemanager.storage.StorageBrowserActivity
 import za.kilowatch.ultimatefilemanager.storage.VaultCrypto
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.File
+import java.io.FileInputStream
 import java.io.IOException
 
 /**
@@ -54,6 +60,7 @@ class ServerProfileEditActivity : AppCompatActivity() {
         private const val SSH2_HEADER = "---- BEGIN SSH2 PUBLIC KEY ----"
         private const val SSH2_FOOTER = "---- END SSH2 PUBLIC KEY ----"
         private const val SSH2_COMMENT_PREFIX = "Comment:"
+        private const val MAX_KEY_FILE_BYTES = 1024L * 1024L // 1 MB cap to prevent OOM on large non-key files
 
         /** Converts SSH2 format keys to OpenSSH format. Returns the original if already OpenSSH. */
         private fun normalizePublicKeys(content: String): String {
@@ -325,30 +332,87 @@ class ServerProfileEditActivity : AppCompatActivity() {
         }
     }
 
+    private fun readBoundedText(file: File, maxBytes: Long): String? {
+        if (file.length() > maxBytes) return null
+        val out = ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        var total = 0L
+        FileInputStream(file).use { input ->
+            while (true) {
+                val read = input.read(buf)
+                if (read == -1) break
+                total += read
+                if (total > maxBytes) return null
+                out.write(buf, 0, read)
+            }
+        }
+        return out.toString(Charsets.UTF_8.name())
+    }
+
     private fun handleKeyPicked(path: String) {
-        val text = try {
-            File(path).readText()
-        } catch (e: Exception) {
-            Log.e("ServerProfileEdit", "Failed to read key file", e)
-            Toast.makeText(this, R.string.error_reading_key_file, Toast.LENGTH_SHORT).show()
-            return
-        }
+        lifecycleScope.launch(Dispatchers.IO) {
+            val file = File(path)
+            if (!file.exists() || !file.isFile) {
+                withContext(Dispatchers.Main) {
+                    if (isFinishing || isDestroyed) return@withContext
+                    Toast.makeText(this@ServerProfileEditActivity, R.string.error_reading_key_file, Toast.LENGTH_SHORT).show()
+                }
+                return@launch
+            }
 
-        val normalized = normalizePublicKeys(text)
-        val validation = validatePublicKeyFile(normalized)
-        if (validation != null) {
-            MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
-                .setTitle(R.string.authorized_keys_invalid_title)
-                .setMessage(validation)
-                .setPositiveButton(R.string.ok, null)
-                .show()
-            return
-        }
+            val text = try {
+                readBoundedText(file, MAX_KEY_FILE_BYTES)
+            } catch (e: OutOfMemoryError) {
+                Log.e("ServerProfileEdit", "Out of memory reading key file", e)
+                withContext(Dispatchers.Main) {
+                    if (isFinishing || isDestroyed) return@withContext
+                    MaterialAlertDialogBuilder(this@ServerProfileEditActivity, R.style.UFM_Dialog)
+                        .setTitle(R.string.authorized_keys_invalid_title)
+                        .setMessage(R.string.tile_icon_file_too_large)
+                        .setPositiveButton(R.string.ok, null)
+                        .show()
+                }
+                return@launch
+            } catch (e: Exception) {
+                Log.e("ServerProfileEdit", "Failed to read key file", e)
+                withContext(Dispatchers.Main) {
+                    if (isFinishing || isDestroyed) return@withContext
+                    Toast.makeText(this@ServerProfileEditActivity, R.string.error_reading_key_file, Toast.LENGTH_SHORT).show()
+                }
+                return@launch
+            }
 
-        val existing = editAuthorizedKeys.text?.toString()?.trim() ?: ""
-        val append = if (existing.isEmpty()) normalized else "\n$normalized"
-        editAuthorizedKeys.setText(existing + append)
-        editAuthorizedKeys.requestFocus()
+            if (text == null) {
+                withContext(Dispatchers.Main) {
+                    if (isFinishing || isDestroyed) return@withContext
+                    MaterialAlertDialogBuilder(this@ServerProfileEditActivity, R.style.UFM_Dialog)
+                        .setTitle(R.string.authorized_keys_invalid_title)
+                        .setMessage(R.string.tile_icon_file_too_large)
+                        .setPositiveButton(R.string.ok, null)
+                        .show()
+                }
+                return@launch
+            }
+
+            val normalized = normalizePublicKeys(text)
+            val validation = validatePublicKeyFile(normalized)
+            withContext(Dispatchers.Main) {
+                if (isFinishing || isDestroyed) return@withContext
+                if (validation != null) {
+                    MaterialAlertDialogBuilder(this@ServerProfileEditActivity, R.style.UFM_Dialog)
+                        .setTitle(R.string.authorized_keys_invalid_title)
+                        .setMessage(validation)
+                        .setPositiveButton(R.string.ok, null)
+                        .show()
+                    return@withContext
+                }
+
+                val existing = editAuthorizedKeys.text?.toString()?.trim() ?: ""
+                val append = if (existing.isEmpty()) normalized else "\n$normalized"
+                editAuthorizedKeys.setText(existing + append)
+                editAuthorizedKeys.requestFocus()
+            }
+        }
     }
 
     /** Validates that [content] contains only SSH public keys. Returns null if valid,
