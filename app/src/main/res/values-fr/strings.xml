@@ -15044,9 +15044,7 @@ Gérer
     <string name="root_type_magisk">
 Magisk
 </string>
-    <string name="root_type_kernelsu">
-NoyauSU
-</string>
+    <string name="root_type_kernelsu">KernelSU</string>
     <string name="root_type_apatch">
 Un correctif
 </string>
