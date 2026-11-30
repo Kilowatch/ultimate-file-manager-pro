@@ -9095,9 +9095,7 @@ Téléphones appairés
     <string name="paired_tvs_1">
 TV appairées
 </string>
-    <string name="root">
-Racine
-</string>
+    <string name="root">Root</string>
     <string name="destination_1">
 Destination
 </string>
