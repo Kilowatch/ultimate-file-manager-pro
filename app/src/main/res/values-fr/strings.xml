@@ -8156,9 +8156,7 @@ Portée
     <string name="smart_sort_scope_label">
 Portée du tri
 </string>
-    <string name="smart_sort_root_only">
-Racine uniquement
-</string>
+    <string name="smart_sort_root_only">Root uniquement</string>
     <string name="smart_sort_recursive">
 Récursif
 </string>
