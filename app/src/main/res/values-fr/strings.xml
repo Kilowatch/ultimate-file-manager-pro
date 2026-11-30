@@ -8310,9 +8310,7 @@ Erreur de validation
     <string name="smart_sort_err_no_category">
 Veuillez sélectionner au moins une catégorie, ou activer \"Inclure les non classés\".
 </string>
-    <string name="smart_sort_err_scope">
-Veuillez sélectionner \"Racine uniquement\" ou \"Récursif\" pour le champ du tri.
-</string>
+    <string name="smart_sort_err_scope">Veuillez sélectionner \"Root uniquement\" ou \"Récursif\" pour le champ du tri.</string>
     <string name="smart_sort_err_subfolder">
 Veuillez sélectionner \"Aplatir\" ou \"Conserver la structure\" pour la gestion des sous-dossiers.
 </string>
