@@ -15039,9 +15039,7 @@ Gérer
 </string>
     <!-- Root Detection & Diagnostics (Mobile) -->
     <string name="root_status_title">État du Root</string>
-    <string name="root_status_not_rooted">
-Pas enraciné
-</string>
+    <string name="root_status_not_rooted">Non Rooté</string>
     <string name="root_status_detected">
 Enraciné (%1$s)
 </string>
