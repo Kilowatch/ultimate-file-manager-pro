@@ -15049,9 +15049,7 @@ Magisk
     <string name="root_type_supersu">
 SuperSU
 </string>
-    <string name="root_type_generic">
-su binaire
-</string>
+    <string name="root_type_generic">binaire su</string>
     <string name="root_details_title">
 Diagnostic racine
 </string>
