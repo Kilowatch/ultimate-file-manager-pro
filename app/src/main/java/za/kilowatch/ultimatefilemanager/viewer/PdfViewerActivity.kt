@@ -419,6 +419,37 @@ class PdfViewerActivity : AppCompatActivity() {
         }.apply { name = "ufm-pdf-close"; isDaemon = true; start() }
     }
 
+    private fun computeMaxPageBitmapBytes(): Long {
+        val am = getSystemService(ACTIVITY_SERVICE) as? android.app.ActivityManager
+        val isLowRam = am?.isLowRamDevice == true
+        val isTv = DeviceUtils.isTvDevice(this)
+        val maxHeap = Runtime.getRuntime().maxMemory()
+        return if (isTv || isLowRam || maxHeap <= 256L * 1024 * 1024) {
+            // Keep per-page allocation modest on TVs / low-RAM devices where
+            // RecyclerView may hold multiple rendered pages concurrently.
+            (maxHeap / 16L).coerceIn(8L * 1024 * 1024, 16L * 1024 * 1024)
+        } else {
+            // Stay well below the 100 MB Canvas draw limit and avoid OOM when
+            // multiple pages are bound simultaneously.
+            (maxHeap / 12L).coerceIn(12L * 1024 * 1024, 48L * 1024 * 1024)
+        }
+    }
+
+    private fun createPageBitmapSafe(initialWidth: Int, initialHeight: Int): Bitmap? {
+        var w = maxOf(1, initialWidth)
+        var h = maxOf(1, initialHeight)
+        for (attempt in 0..3) {
+            try {
+                return Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            } catch (_: OutOfMemoryError) {
+                if (w <= 64 && h <= 64) return null
+                w = maxOf(1, w / 2)
+                h = maxOf(1, h / 2)
+            }
+        }
+        return null
+    }
+
     /**
      * RecyclerView adapter that renders PDF pages on demand as bitmaps.
      * Only renders visible pages for memory efficiency.
@@ -430,7 +461,11 @@ class PdfViewerActivity : AppCompatActivity() {
 
         inner class PageVH(itemView: View) : RecyclerView.ViewHolder(itemView) {
             val imgPage: ImageView = itemView.findViewById(R.id.imgPdfPage)
+            var renderJob: kotlinx.coroutines.Job? = null
+            @Volatile var bindToken: Long = 0L
         }
+
+        private var nextBindToken = 0L
 
         fun updateScale(newScale: Float) {
             currentScale = newScale
@@ -444,48 +479,74 @@ class PdfViewerActivity : AppCompatActivity() {
         }
 
         override fun onBindViewHolder(holder: PageVH, position: Int) {
-            renderScope.launch {
+            holder.renderJob?.cancel()
+            val token = ++nextBindToken
+            holder.bindToken = token
+            val scaleAtBind = currentScale
+
+            holder.renderJob = renderScope.launch {
                 try {
+                    var renderedBitmap: Bitmap? = null
+                    var targetWidth = 1
+                    var targetHeight = 1
                     renderMutex.withLock {
-                        if (rendererClosed) return@withLock
+                        if (rendererClosed || holder.bindToken != token) return@withLock
                         val renderer = pdfRenderer ?: return@withLock
                         val page = renderer.openPage(position)
-                        
-                        val targetWidth = (page.width * currentScale).toInt()
-                        val targetHeight = (page.height * currentScale).toInt()
+                        try {
+                            targetWidth = maxOf(1, (page.width * scaleAtBind).toInt())
+                            targetHeight = maxOf(1, (page.height * scaleAtBind).toInt())
 
-                        // Limit maximum bitmap memory size to avoid "trying to draw too large bitmap" Canvas crash (100MB limit)
-                        val maxBytes = 90 * 1024 * 1024 // 90 MB
-                        var renderWidth = targetWidth
-                        var renderHeight = targetHeight
-                        val byteCount = renderWidth.toLong() * renderHeight.toLong() * 4
-                        if (byteCount > maxBytes) {
-                            val scale = Math.sqrt(maxBytes.toDouble() / (renderWidth.toLong() * renderHeight.toLong()))
-                            renderWidth = maxOf(1, (renderWidth * scale).toInt())
-                            renderHeight = maxOf(1, (renderHeight * scale).toInt())
-                        }
+                            val maxBytes = computeMaxPageBitmapBytes()
+                            var renderWidth = targetWidth
+                            var renderHeight = targetHeight
+                            val byteCount = renderWidth.toLong() * renderHeight.toLong() * 4L
+                            if (byteCount > maxBytes) {
+                                val scale = Math.sqrt(maxBytes.toDouble() / byteCount.toDouble())
+                                renderWidth = maxOf(1, (renderWidth * scale).toInt())
+                                renderHeight = maxOf(1, (renderHeight * scale).toInt())
+                            }
 
-                        val bitmap = Bitmap.createBitmap(renderWidth, renderHeight, Bitmap.Config.ARGB_8888)
-                        bitmap.eraseColor(android.graphics.Color.WHITE)
-                        page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                        page.close()
-                        withContext(Dispatchers.Main) {
-                            holder.imgPage.setImageBitmap(bitmap)
-                            holder.imgPage.scaleType = ImageView.ScaleType.FIT_XY
-                            val imgLp = holder.imgPage.layoutParams
-                            imgLp.width = ViewGroup.LayoutParams.MATCH_PARENT
-                            imgLp.height = ViewGroup.LayoutParams.MATCH_PARENT
-                            holder.imgPage.layoutParams = imgLp
-
-                            // Resize item to match original target size so scrolling/zoom coordinates align correctly
-                            val lp = holder.itemView.layoutParams
-                            lp.width = targetWidth
-                            lp.height = targetHeight
-                            holder.itemView.layoutParams = lp
+                            val bitmap = createPageBitmapSafe(renderWidth, renderHeight) ?: return@withLock
+                            bitmap.eraseColor(android.graphics.Color.WHITE)
+                            page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                            renderedBitmap = bitmap
+                        } finally {
+                            try { page.close() } catch (_: Exception) {}
                         }
                     }
+
+                    val bitmap = renderedBitmap ?: return@launch
+                    withContext(Dispatchers.Main) {
+                        if (rendererClosed || holder.bindToken != token) {
+                            bitmap.recycle()
+                            return@withContext
+                        }
+                        holder.imgPage.setImageBitmap(bitmap)
+                        holder.imgPage.scaleType = ImageView.ScaleType.FIT_XY
+                        val imgLp = holder.imgPage.layoutParams
+                        imgLp.width = ViewGroup.LayoutParams.MATCH_PARENT
+                        imgLp.height = ViewGroup.LayoutParams.MATCH_PARENT
+                        holder.imgPage.layoutParams = imgLp
+
+                        // Resize item to match original target size so scrolling/zoom coordinates align correctly
+                        val lp = holder.itemView.layoutParams
+                        lp.width = targetWidth
+                        lp.height = targetHeight
+                        holder.itemView.layoutParams = lp
+                    }
+                } catch (_: OutOfMemoryError) {
+                    // Graceful degradation under severe memory pressure
                 } catch (_: Exception) { }
             }
+        }
+
+        override fun onViewRecycled(holder: PageVH) {
+            super.onViewRecycled(holder)
+            holder.renderJob?.cancel()
+            holder.renderJob = null
+            holder.bindToken = -1L
+            holder.imgPage.setImageDrawable(null)
         }
 
         override fun getItemCount() = pageCount

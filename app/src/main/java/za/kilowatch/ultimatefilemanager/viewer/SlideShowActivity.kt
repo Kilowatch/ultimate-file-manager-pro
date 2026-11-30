@@ -919,7 +919,9 @@ class SlideShowActivity : AppCompatActivity() {
                         .allowHardware(false)
                         .build()
                 ).image?.asDrawable(resources)?.let {
-                    val bmp = Bitmap.createBitmap(it.intrinsicWidth, it.intrinsicHeight, Bitmap.Config.ARGB_8888)
+                    val w = it.intrinsicWidth.coerceAtLeast(1)
+                    val h = it.intrinsicHeight.coerceAtLeast(1)
+                    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                     val c = Canvas(bmp)
                     it.setBounds(0, 0, c.width, c.height)
                     it.draw(c)
@@ -995,6 +997,12 @@ class SlideShowActivity : AppCompatActivity() {
                     drawingOverlay.isDrawingMode = false
                     drawingOverlay.isCropMode = false
                     updateDrawingOverlayState(drawingOverlay)
+                }
+            } catch (oom: OutOfMemoryError) {
+                runOnUiThread {
+                    holder.progressBar.visibility = View.GONE
+                    Toast.makeText(this@SlideShowActivity,
+                        getString(R.string.image_save_error, oom.message ?: "Out of memory"), Toast.LENGTH_LONG).show()
                 }
             } catch (e: Exception) {
                 runOnUiThread {

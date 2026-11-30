@@ -547,8 +547,8 @@ class NetworkThumbnailCacheManager(private val context: Context) {
                                     val drawable = ApkIconHelper.resolveIcon(context, tempFile)
                                     if (drawable != null) {
                                         finalBitmap = Bitmap.createBitmap(
-                                            drawable.intrinsicWidth.coerceAtLeast(1),
-                                            drawable.intrinsicHeight.coerceAtLeast(1),
+                                            drawable.intrinsicWidth.coerceIn(1, THUMB_MAX_PX),
+                                            drawable.intrinsicHeight.coerceIn(1, THUMB_MAX_PX),
                                             Bitmap.Config.ARGB_8888
                                         )
                                         val canvas = android.graphics.Canvas(finalBitmap!!)
@@ -586,6 +586,9 @@ class NetworkThumbnailCacheManager(private val context: Context) {
                                 }
                             }
                         }
+                    } catch (oom: OutOfMemoryError) {
+                        GoRoLog.w("UFM_CACHE", "OOM decoding thumbnail for ${networkFile.path}: ${oom.message}")
+                        finalBitmap = null
                     } catch (e: Exception) {
                         GoRoLog.e("UFM_CACHE", "Failed to fetch/decode ${networkFile.path}", e)
                     }

@@ -332,15 +332,19 @@ class LocalThumbnailCacheManager(private val context: Context) {
                                 config = Bitmap.Config.ARGB_8888
                             )
                         } catch (_: Throwable) {
-                            val bmp = Bitmap.createBitmap(
-                                drawable.intrinsicWidth.coerceIn(1, THUMB_MAX_PX),
-                                drawable.intrinsicHeight.coerceIn(1, THUMB_MAX_PX),
-                                Bitmap.Config.ARGB_8888
-                            )
-                            val canvas = Canvas(bmp)
-                            drawable.setBounds(0, 0, canvas.width, canvas.height)
-                            drawable.draw(canvas)
-                            bmp
+                            try {
+                                val bmp = Bitmap.createBitmap(
+                                    drawable.intrinsicWidth.coerceIn(1, THUMB_MAX_PX),
+                                    drawable.intrinsicHeight.coerceIn(1, THUMB_MAX_PX),
+                                    Bitmap.Config.ARGB_8888
+                                )
+                                val canvas = Canvas(bmp)
+                                drawable.setBounds(0, 0, canvas.width, canvas.height)
+                                drawable.draw(canvas)
+                                bmp
+                            } catch (_: Throwable) {
+                                null
+                            }
                         }
                     }
                 } else if (isImage) {
@@ -453,13 +457,21 @@ class LocalThumbnailCacheManager(private val context: Context) {
                         }
                     }
                 }
+            } catch (oom: OutOfMemoryError) {
+                GoRoLog.w(TAG, "OOM extracting thumbnail for ${file.name}: ${oom.message}")
+                finalBitmap = null
             } catch (e: Exception) {
                 GoRoLog.e(TAG, "Failed to extract thumbnail for ${file.name}", e)
             }
         }
 
         if (finalBitmap != null) {
-            val scaled = scaleBitmap(finalBitmap!!)
+            val scaled = try {
+                scaleBitmap(finalBitmap!!)
+            } catch (oom: OutOfMemoryError) {
+                GoRoLog.w(TAG, "OOM scaling thumbnail for ${file.name}: ${oom.message}")
+                return@withContext null
+            }
             try {
                 if (!cacheFolder.exists()) {
                     cacheFolder.mkdirs()

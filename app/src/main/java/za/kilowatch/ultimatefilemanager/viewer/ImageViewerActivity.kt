@@ -284,7 +284,9 @@ class ImageViewerActivity : AppCompatActivity() {
                         .allowHardware(false)
                         .build()
                 ).image?.asDrawable(resources)?.let {
-                    val bmp = Bitmap.createBitmap(it.intrinsicWidth, it.intrinsicHeight, Bitmap.Config.ARGB_8888)
+                    val w = it.intrinsicWidth.coerceAtLeast(1)
+                    val h = it.intrinsicHeight.coerceAtLeast(1)
+                    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                     val c = Canvas(bmp)
                     it.setBounds(0, 0, c.width, c.height)
                     it.draw(c)
@@ -353,6 +355,11 @@ class ImageViewerActivity : AppCompatActivity() {
                 runOnUiThread {
                     Toast.makeText(this@ImageViewerActivity,
                         getString(R.string.image_saved, editedName), Toast.LENGTH_SHORT).show()
+                }
+            } catch (oom: OutOfMemoryError) {
+                runOnUiThread {
+                    Toast.makeText(this@ImageViewerActivity,
+                        getString(R.string.image_save_error, oom.message ?: "Out of memory"), Toast.LENGTH_LONG).show()
                 }
             } catch (e: Exception) {
                 runOnUiThread {
