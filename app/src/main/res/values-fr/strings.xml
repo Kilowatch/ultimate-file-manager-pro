@@ -15060,9 +15060,7 @@ Paquets détectés : %1$s
     <string name="root_details_test_keys">
 Balises de construction : Clés personnalisées/test
 </string>
-    <string name="root_details_none">
-Aucun binaire racine ou package de gestionnaire détecté sur cet appareil.
-</string>
+    <string name="root_details_none">Aucun binaire root ou package de gestionnaire détecté sur cet appareil.</string>
     <!-- Phase 2: Root Integration & Authorization (Mobile) -->
     <string name="icon_settings_root_access">
 Accès racine
