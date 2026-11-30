@@ -626,6 +626,9 @@ ViewPager2 — Android-bibliotheek voor het schakelen tussen fragmenten en lay-o
 Lottie (com.airbnb.android:lottie) v6.3.0 — animatiebibliotheek voor het native weergeven van Adobe After Effects-animaties op Android, gebruikt voor vloeiende UI-animaties in de hele app. (Apache-2.0)
 </item>
         <item>
+Balloon (com.github.skydoves:balloon) v1.7.6 - lichtgewicht Android-tooltip en richtingaanwijzerbibliotheek gebruikt voor interactieve UI-gidsen. (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor) — lichtgewicht webframework dat wordt gebruikt om de lokale bestandsserver van stroom te voorzien. (Apache-2.0)
 </item>
         <item>
@@ -638,7 +641,7 @@ ExoPlayer / Media3 (androidx.media3) — geavanceerde mediaspeler voor robuuste 
 Microsoft Authentication Library (MSAL) — verwerkt de OneDrive API-authenticatie native. (MIT)
 </item>
         <item>
-OkHttp (com.squareup.okhttp3) – robuuste HTTP- en HTTP/2-client voor netwerkverzoeken voor cloudopslag. (Apache-2.0)
+OkHttp (com.squareup.okhttp3) — robuuste HTTP- en HTTP/2-client voor netwerkverzoeken voor cloudopslag. (Apache-2.0)
 </item>
         <item>
 Gson (com.google.code.gson) - JSON-verwerkingsbibliotheek gebruikt voor integratie van cloudopslag. (Apache-2.0)
@@ -659,7 +662,7 @@ AndroidX ExifInterface (androidx.exifinterface:exifinterface) - bibliotheek voor
 Amazon Appstore SDK - verwerkt optionele in-app-tipaankopen op Amazon-apparaten. (eigendom)
 </item>
         <item>
-jaudiotagger (com.github.AdrienPoupa:jaudiotagger) - bibliotheek voor audiotagging voor het lezen en bewerken van metadata en albumhoezen in de formaten MP3, FLAC, M4A, OGG, OPUS, WAV en WMA. (LGPL-3.0 / LGPL-2.1)
+jaudiotagger (com.github.AdrienPoupa:jaudiotagger) - audiotaggingbibliotheek voor het lezen en bewerken van metadata en albumhoezen in MP3-, FLAC-, M4A-, OGG-, OPUS-, WAV- en WMA-formaten. (LGPL-3.0 / LGPL-2.1)
 </item>
         <item>
 AndroidX WebKit (androidx.webkit) - bibliotheek die WebViewAssetLoader biedt voor veilige, alleen lokale weergave van SMIL-geanimeerde SVG/SVGZ-bestanden in UFM Media Player zonder externe netwerktoegang of kwetsbaarheden in het bestandsschema. (Apache-2.0)
@@ -1692,6 +1695,9 @@ AVIF-beeldondersteuning
         <item>
 Lottie-animaties
 </item>
+        <item>
+Interactieve tooltips en handleidingen
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1729,6 +1735,9 @@ Decodeert en toont AVIF-afbeeldingen in de ingebouwde viewer via avif-coder (io.
 </item>
         <item>
 Geeft vloeiende UI-animaties weer in de hele app via de Lottie-bibliotheek v6.3.0 (com.airbnb.android:lottie)
+</item>
+        <item>
+Toont lokale directionele tooltips en interactieve handleidingen op het apparaat via de Balloon-bibliotheek v1.7.6 (com.github.skydoves:balloon); verzamelt geen gegevens
 </item>
     </string-array>
 

@@ -6426,6 +6426,34 @@
     <string name="tip_jar_cappuccino_points">+50 Loyalty Points</string>
     <string name="tip_jar_latte_points">+100 Loyalty Points</string>
     <string name="tip_jar_beans_points">+150 Loyalty Points</string>
+
+    <!-- Interactive Mobile Tab Gestures Guide -->
+    <string name="tab_guide_menu_item">Tab Gestures Guide</string>
+    <string name="tab_guide_step_progress">Step %1$d of %2$d</string>
+    <string name="tab_guide_btn_skip">Skip</string>
+    <string name="tab_guide_btn_back">Back</string>
+    <string name="tab_guide_btn_next">Next</string>
+    <string name="tab_guide_btn_done">Done</string>
+    <string name="tab_guide_live_success">Nice! Moving to the next tip…</string>
+    <string name="tab_guide_live_success_final">All set! Enjoy browsing with tabs.</string>
+    <string name="tab_guide_step_add_title">Open a New Tab</string>
+    <string name="tab_guide_step_add_desc">Tap the + button to open another tab from Local storage, SD/USB, Network shares, or Cloud storage.</string>
+    <string name="tab_guide_step_add_hint">Try tapping + above, or tap Next</string>
+    <string name="tab_guide_step_duplicate_title">Swipe Down to Duplicate</string>
+    <string name="tab_guide_step_duplicate_desc">Swipe downward on any tab pill to instantly duplicate it at its current folder.</string>
+    <string name="tab_guide_step_duplicate_hint">Try swiping down on the highlighted tab, or tap Next</string>
+    <string name="tab_guide_step_switch_title">Swipe Left or Right to Switch</string>
+    <string name="tab_guide_step_switch_desc">When multiple tabs are open, swipe left or right across the file list to jump smoothly between tabs.</string>
+    <string name="tab_guide_step_switch_hint">Try swiping left or right on the list, or tap Next</string>
+    <string name="tab_guide_step_reorder_title">Hold &amp; Drag to Reorder</string>
+    <string name="tab_guide_step_reorder_desc">Press and hold a tab, then drag it left or right to arrange your tabs in any order.</string>
+    <string name="tab_guide_step_reorder_hint">Try holding and dragging a tab, or tap Next</string>
+    <string name="tab_guide_step_rename_title">Double-Tap to Rename</string>
+    <string name="tab_guide_step_rename_desc">Double-tap any tab pill to give it a custom name right in the tab bar.</string>
+    <string name="tab_guide_step_rename_hint">Try double-tapping the highlighted tab, or tap Next</string>
+    <string name="tab_guide_step_close_title">Swipe Up to Close</string>
+    <string name="tab_guide_step_close_desc">Swipe upward on a tab pill to close it cleanly. Your original tab stays safe while you practice.</string>
+    <string name="tab_guide_step_close_hint">Try swiping up on the highlighted tab, or tap Done</string>
 </resources>
 
 

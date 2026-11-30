@@ -626,6 +626,9 @@ ViewPager2 — 用于在片段和布局之间滑动的 Android 库。 （阿帕�
 Lottie (com.airbnb.android:lottie) v6.3.0 — 用于在 Android 上原生渲染 Adob​​e After Effects 动画的动画库，用于在整个应用程序中提供流畅的 UI 动画。 （阿帕奇-2.0）
 </item>
         <item>
+Balloon (com.github.skydoves:balloon) v1.7.6 — 用于交互式 UI 指南的轻量级 Android 工具提示和方向指针库。 （阿帕奇-2.0）
+</item>
+        <item>
 Ktor (io.ktor) — 用于为本地文件服务器提供支持的轻量级 Web 框架。 （阿帕奇-2.0）
 </item>
         <item>
@@ -1692,6 +1695,9 @@ AVIF 图像支持
         <item>
 洛蒂动画
 </item>
+        <item>
+交互式工具提示和指南
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1729,6 +1735,9 @@ AVIF 图像支持
 </item>
         <item>
 通过 Lottie 库 v6.3.0 (com.airbnb.android:lottie) 在整个应用程序中呈现流畅的 UI 动画
+</item>
+        <item>
+通过 Balloon 库 v1.7.6 (com.github.skydoves:balloon) 显示本地设备上的定向工具提示和交互式指南；不收集任何数据
 </item>
     </string-array>
 

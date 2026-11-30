@@ -478,6 +478,7 @@ dependencies {
     implementation(libs.libsu.core)
     implementation(libs.libsu.nio)
     implementation(libs.lottie)
+    implementation(libs.skydoves.balloon)
     implementation("com.tom-roush:pdfbox-android:2.0.27.0") {
         exclude(group = "org.bouncycastle")
     }
@@ -536,6 +537,7 @@ licensee {
     allowUrl("https://api.github.com/licenses/lgpl-3.0")
     allowUrl("https://developer.android.com/guide/playcore/license")
     allowUrl("https://github.com/junrar/junrar/blob/master/LICENSE")
+    allowUrl("https://github.com/aldenml/libtorrent4j/blob/master/LICENSE.md")
     // The Porter SDK 0.7.0 needs no extra licensee entry: `sdk` and `sdk-extras` are SPDX Apache-2.0
     // (allowed above) and `shizuku-compat` / protocol siblings are Apache-2.0 / MIT (allowed above).
 

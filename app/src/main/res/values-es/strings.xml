@@ -18238,6 +18238,82 @@ No se pudo vincular el pedido
     <string name="tip_jar_beans_points">
 +150 puntos de fidelidad
 </string>
+
+    <!-- Interactive Mobile Tab Gestures Guide -->
+    <string name="tab_guide_menu_item">
+Guía de gestos de pestañas
+</string>
+    <string name="tab_guide_step_progress">
+Paso %1$d de %2$d
+</string>
+    <string name="tab_guide_btn_skip">
+Saltar
+</string>
+    <string name="tab_guide_btn_back">Back</string>
+    <string name="tab_guide_btn_next">Next</string>
+    <string name="tab_guide_btn_done">
+Hecho
+</string>
+    <string name="tab_guide_live_success">
+¡Lindo! Pasando al siguiente consejo...
+</string>
+    <string name="tab_guide_live_success_final">
+¡Listo! Disfrute navegando con pestañas.
+</string>
+    <string name="tab_guide_step_add_title">
+Abrir una nueva pestaña
+</string>
+    <string name="tab_guide_step_add_desc">
+Toque el botón + para abrir otra pestaña desde Almacenamiento local, SD/USB, Recursos compartidos de red o Almacenamiento en la nube.
+</string>
+    <string name="tab_guide_step_add_hint">
+Intente tocar + arriba o toque Siguiente
+</string>
+    <string name="tab_guide_step_duplicate_title">
+Desliza hacia abajo para duplicar
+</string>
+    <string name="tab_guide_step_duplicate_desc">
+Desliza hacia abajo cualquier pestaña para duplicarla instantáneamente en su carpeta actual.
+</string>
+    <string name="tab_guide_step_duplicate_hint">
+Intente deslizar hacia abajo en la pestaña resaltada o toque Siguiente
+</string>
+    <string name="tab_guide_step_switch_title">
+Desliza hacia la izquierda o hacia la derecha para cambiar
+</string>
+    <string name="tab_guide_step_switch_desc">
+Cuando haya varias pestañas abiertas, deslice el dedo hacia la izquierda o hacia la derecha por la lista de archivos para saltar suavemente entre pestañas.
+</string>
+    <string name="tab_guide_step_switch_hint">
+Intente deslizar el dedo hacia la izquierda o hacia la derecha en la lista, o toque Siguiente
+</string>
+    <string name="tab_guide_step_reorder_title">
+Mantenga presionado y arrastre para reordenar
+</string>
+    <string name="tab_guide_step_reorder_desc">
+Mantenga presionada una pestaña, luego arrástrela hacia la izquierda o hacia la derecha para organizar las pestañas en cualquier orden.
+</string>
+    <string name="tab_guide_step_reorder_hint">
+Intente mantener presionada y arrastrar una pestaña, o toque Siguiente
+</string>
+    <string name="tab_guide_step_rename_title">
+Toca dos veces para cambiar el nombre
+</string>
+    <string name="tab_guide_step_rename_desc">
+Toque dos veces cualquier pastilla con pestaña para darle un nombre personalizado directamente en la barra de pestañas.
+</string>
+    <string name="tab_guide_step_rename_hint">
+Intente tocar dos veces la pestaña resaltada o toque Siguiente
+</string>
+    <string name="tab_guide_step_close_title">
+Desliza hacia arriba para cerrar
+</string>
+    <string name="tab_guide_step_close_desc">
+Desliza hacia arriba una pastilla para cerrarla limpiamente. Tu pestaña original permanece segura mientras practicas.
+</string>
+    <string name="tab_guide_step_close_hint">
+Intente deslizar hacia arriba en la pestaña resaltada o toque Listo
+</string>
 </resources>
 
 

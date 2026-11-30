@@ -38,7 +38,8 @@ class TabAdapter(
     private val onTabDuplicate: (tab: TabModel, position: Int) -> Unit,
     private val onTabRenamed: (tab: TabModel, newName: String, position: Int) -> Unit,
     private val onAddTabClicked: () -> Unit,
-    private val onStartDrag: (holder: RecyclerView.ViewHolder) -> Unit = {}
+    private val onStartDrag: (holder: RecyclerView.ViewHolder) -> Unit = {},
+    private val onTabEditStarted: () -> Unit = {}
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     companion object {
@@ -117,6 +118,7 @@ class TabAdapter(
             }
             tabs[pos].isEditing = true
             safeNotifyItemChanged(pos)
+            onTabEditStarted()
         }
     }
 

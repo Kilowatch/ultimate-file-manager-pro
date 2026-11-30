@@ -18186,6 +18186,82 @@ Impossibile collegare l\'ordine
     <string name="tip_jar_beans_points">
 +150 punti fedeltà
 </string>
+
+    <!-- Interactive Mobile Tab Gestures Guide -->
+    <string name="tab_guide_menu_item">
+Guida ai gesti delle schede
+</string>
+    <string name="tab_guide_step_progress">
+Passaggio %1$d di %2$d
+</string>
+    <string name="tab_guide_btn_skip">
+Saltare
+</string>
+    <string name="tab_guide_btn_back">Back</string>
+    <string name="tab_guide_btn_next">Next</string>
+    <string name="tab_guide_btn_done">
+Fatto
+</string>
+    <string name="tab_guide_live_success">
+Carino! Passando al suggerimento successivo…
+</string>
+    <string name="tab_guide_live_success_final">
+Tutto pronto! Goditi la navigazione con le schede.
+</string>
+    <string name="tab_guide_step_add_title">
+Apri una nuova scheda
+</string>
+    <string name="tab_guide_step_add_desc">
+Tocca il pulsante + per aprire un\'altra scheda da Archiviazione locale, SD/USB, Condivisioni di rete o Archiviazione cloud.
+</string>
+    <string name="tab_guide_step_add_hint">
+Prova a toccare + sopra oppure tocca Avanti
+</string>
+    <string name="tab_guide_step_duplicate_title">
+Scorri verso il basso per duplicare
+</string>
+    <string name="tab_guide_step_duplicate_desc">
+Scorri verso il basso su qualsiasi pillola con schede per duplicarla immediatamente nella cartella corrente.
+</string>
+    <string name="tab_guide_step_duplicate_hint">
+Prova a scorrere verso il basso sulla scheda evidenziata o tocca Avanti
+</string>
+    <string name="tab_guide_step_switch_title">
+Scorri verso sinistra o verso destra per cambiare
+</string>
+    <string name="tab_guide_step_switch_desc">
+Quando sono aperte più schede, scorri verso sinistra o destra nell\'elenco dei file per passare agevolmente da una scheda all\'altra.
+</string>
+    <string name="tab_guide_step_switch_hint">
+Prova a scorrere verso sinistra o destra nell\'elenco oppure tocca Avanti
+</string>
+    <string name="tab_guide_step_reorder_title">
+Tieni premuto e trascina per riordinare
+</string>
+    <string name="tab_guide_step_reorder_desc">
+Tieni premuta una scheda, quindi trascinala a sinistra o a destra per disporre le schede in qualsiasi ordine.
+</string>
+    <string name="tab_guide_step_reorder_hint">
+Prova a tenere premuta e trascinare una scheda oppure tocca Avanti
+</string>
+    <string name="tab_guide_step_rename_title">
+Tocca due volte per rinominare
+</string>
+    <string name="tab_guide_step_rename_desc">
+Tocca due volte qualsiasi pillola con schede per assegnargli un nome personalizzato direttamente nella barra delle schede.
+</string>
+    <string name="tab_guide_step_rename_hint">
+Prova a toccare due volte la scheda evidenziata oppure tocca Avanti
+</string>
+    <string name="tab_guide_step_close_title">
+Scorri verso l\'alto per chiudere
+</string>
+    <string name="tab_guide_step_close_desc">
+Scorri verso l\'alto su una pillola con linguetta per chiuderla in modo pulito. La tua scheda originale rimane al sicuro mentre ti eserciti.
+</string>
+    <string name="tab_guide_step_close_hint">
+Prova a scorrere verso l\'alto sulla scheda evidenziata o tocca Fine
+</string>
 </resources>
 
 

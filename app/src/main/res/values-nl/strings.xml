@@ -17922,6 +17922,82 @@ Kan bestelling niet koppelen
     <string name="tip_jar_beans_points">
 +150 loyaliteitspunten
 </string>
+
+    <!-- Interactive Mobile Tab Gestures Guide -->
+    <string name="tab_guide_menu_item">
+Handleiding voor tabbladbewegingen
+</string>
+    <string name="tab_guide_step_progress">
+Stap %1$d van %2$d
+</string>
+    <string name="tab_guide_btn_skip">
+Overslaan
+</string>
+    <string name="tab_guide_btn_back">Back</string>
+    <string name="tab_guide_btn_next">Next</string>
+    <string name="tab_guide_btn_done">
+Klaar
+</string>
+    <string name="tab_guide_live_success">
+Leuk! Op naar de volgende tip…
+</string>
+    <string name="tab_guide_live_success_final">
+Helemaal klaar! Geniet van browsen met tabbladen.
+</string>
+    <string name="tab_guide_step_add_title">
+Open een nieuw tabblad
+</string>
+    <string name="tab_guide_step_add_desc">
+Tik op de knop + om een ​​ander tabblad te openen vanuit Lokale opslag, SD/USB, Netwerkshares of Cloudopslag.
+</string>
+    <string name="tab_guide_step_add_hint">
+Probeer op + hierboven te tikken, of tik op Volgende
+</string>
+    <string name="tab_guide_step_duplicate_title">
+Veeg omlaag om te dupliceren
+</string>
+    <string name="tab_guide_step_duplicate_desc">
+Veeg naar beneden over een tabbladpil om deze onmiddellijk in de huidige map te dupliceren.
+</string>
+    <string name="tab_guide_step_duplicate_hint">
+Veeg naar beneden op het gemarkeerde tabblad of tik op Volgende
+</string>
+    <string name="tab_guide_step_switch_title">
+Veeg naar links of rechts om te schakelen
+</string>
+    <string name="tab_guide_step_switch_desc">
+Als er meerdere tabbladen geopend zijn, veegt u naar links of rechts over de bestandenlijst om soepel tussen tabbladen te schakelen.
+</string>
+    <string name="tab_guide_step_switch_hint">
+Veeg naar links of rechts in de lijst of tik op Volgende
+</string>
+    <string name="tab_guide_step_reorder_title">
+Houd ingedrukt en sleep om de volgorde te wijzigen
+</string>
+    <string name="tab_guide_step_reorder_desc">
+Houd een tabblad ingedrukt en sleep het naar links of rechts om uw tabbladen in willekeurige volgorde te rangschikken.
+</string>
+    <string name="tab_guide_step_reorder_hint">
+Probeer een tabblad vast te houden en te slepen, of tik op Volgende
+</string>
+    <string name="tab_guide_step_rename_title">
+Dubbeltik om te hernoemen
+</string>
+    <string name="tab_guide_step_rename_desc">
+Dubbeltik op een tabbladpil om deze een aangepaste naam te geven, rechtstreeks in de tabbladbalk.
+</string>
+    <string name="tab_guide_step_rename_hint">
+Dubbeltik op het gemarkeerde tabblad of tik op Volgende
+</string>
+    <string name="tab_guide_step_close_title">
+Veeg omhoog om te sluiten
+</string>
+    <string name="tab_guide_step_close_desc">
+Veeg omhoog over een tabbladpil om deze netjes te sluiten. Uw originele tabblad blijft veilig terwijl u oefent.
+</string>
+    <string name="tab_guide_step_close_hint">
+Veeg omhoog op het gemarkeerde tabblad of tik op Gereed
+</string>
 </resources>
 
 

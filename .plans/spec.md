@@ -1,79 +1,97 @@
-# Specification: Android 17 Local Network Access, Windows 11 NFS Compatibility & First-Run Setup Wizard Improvements
+# Specification: Interactive Mobile Tab Gestures Guide & Horizontal Tab Swiping
 
 ## Overview
-This specification addresses three user-reported issues and improvements: (1) ensuring Android 17 Local Network Access permission is proactively requested with a clear rationale across all local-network entry points—including adding and scanning for shares—rather than failing silently; (2) restoring reliable Windows 11 NFS server discovery, connection, and browsing compatibility to at least v2.1.4-FOSS behavior; and (3) improving the First-Run Setup Wizard by enabling "Show hidden files" by default for new installs and adding an Appearance configuration step.
+Power-user tab gestures in Ultimate File Manager Pro's mobile Tabbed Browser (such as swiping down to duplicate, swiping up to close, double-tapping to rename, and long-pressing to reorder) are highly efficient but not immediately obvious to new users. In addition, users with multiple open tabs should be able to swipe left or right to switch smoothly between adjacent tabs. This specification defines both (1) horizontal swipe-to-switch navigation between open tabs and (2) a hybrid interactive walkthrough with spotlight highlights, directional pointers, and animated gesture cues that launches the first time a mobile user opens Tabbed Mode from any storage source (Local, SD/USB, Network, or Cloud) and can be replayed on demand.
+
+## Platform & Flavour Scope
+- **Platforms:** Mobile only (Tabbed Browser is not available on Android TV).
+- **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid).
+- **Browser Modes:** Tabbed Browser (applies across all tab storage types: Local, SD/USB/SAF, Network shares, and Online Cloud storage).
 
 ## User Stories
-- As an Android 17 user with no network shares configured yet, I want to be prompted to grant Local Network Access when I open Network Shares or scan for SMB/NFS/DLNA hosts so that discovery works instead of silently reporting no servers found.
-- As an Android 17 user using any local-network feature (Network Shares, Add Share, SMB/NFS/DLNA scanning, Web Share, Device Pairing, or ADB/LAN tools), I want a clear explanation before the system permission prompt and an easy path to System Settings if I previously denied it.
-- As an Android 17 user who declined Local Network Access, I want to see a clear "permission required" state with a button to grant access or open Settings, rather than misleading "No hosts/servers found" messages.
-- As a user connecting to a Windows 11 NFS server (such as Windows Services for NFS, WinNFSd, or haneWIN NFS Server), I want server discovery, mounting, and browsing to work reliably as in v2.1.4-FOSS, including automatic NFSv3/NFSv4 fallback.
-- As a new user going through the First-Run Setup Wizard, I want "Show hidden files" enabled by default (for visibility and security awareness) while still being able to toggle it off if I prefer.
-- As a new user setting up the app for the first time, I want an Appearance step in the First-Run Setup Wizard to choose my preferred theme (System, Light, or Dark) and layout/view mode right away.
-- As an existing user upgrading the app, I want my current "Show hidden files" and appearance preferences to remain untouched.
+- As a mobile user with multiple tabs open, I want to swipe left or right across the browser pane to switch directly to the next or previous open tab so that navigating between folders and storage sources feels fast and fluid.
+- As a mobile user opening Tabbed Mode for the first time (whether from Local, SD/USB, Network, or Cloud storage), I want an interactive guide with visual pointers to show me how tabs work so that I can immediately discover and use tab gestures.
+- As a hands-on learner, I want to try each tab gesture directly on the highlighted tab or button and receive immediate confirmation when I perform it correctly.
+- As a user who is in a hurry or already familiar with tabs, I want to advance through steps with a Next button or dismiss the entire guide at any time with a Skip button without being forced to perform every gesture.
+- As a user practicing the "Swipe up to close" gesture, I want my original open tab to remain safe so that trying the guide never accidentally closes my workspace or kicks me out of Tabbed Mode.
+- As an existing user who forgot a tab gesture, I want to replay the interactive guide on demand from the Tabbed Browser menu (and/or Settings) whenever I need a refresher.
 
 ## Functional Requirements
 
-### 1. Android 17 Local Network Access Permission & Discovery Flow
-- **FR-01 (Universal Entry-Point Coverage):** On Android 17 and higher, every local-network entry point must check for Local Network Access permission before performing LAN operations. Covered entry points include:
-  - Opening the Network Shares screen (auto-shows the rationale dialog immediately on screen open if permission is not yet granted)
-  - Opening the Add Share screen and tapping Scan for SMB hosts, Scan for NFS servers, Scan for DLNA servers, or browsing remote exports/shares
-  - Testing or saving a non-loopback local network share
-  - Opening/browsing any local network share (Standalone, Tabbed, and Twin Window modes)
-  - Starting or using Web Share, Device Pairing, and any other LAN discovery or local-network server/client feature
-- **FR-02 (Pre-Prompt Rationale Dialog):** Whenever Local Network Access is not yet granted and has not been permanently denied, the app must present a clear, contextual rationale dialog explaining why local network access is needed before triggering the Android system permission prompt.
-- **FR-03 (Permanent Denial & Settings Recovery):** When Local Network Access has been permanently denied (or manually turned off in system settings under Nearby Devices / Local Network), the rationale dialog and in-screen prompts must clearly guide the user and provide a direct action button to open the app's system Settings page.
-- **FR-04 (No Misleading Empty Scan Results):** Host and server discovery dialogs (SMB, NFS, DLNA, and other LAN scanners) must never display "No hosts found" or "No servers found" when Local Network Access permission is missing. Instead, they must display a clear permission-required state with an action to grant permission or open Settings.
-- **FR-05 (Permission-Required Banner / State):** If the user declines the permission prompt on screens such as Network Shares or Add Share, the screen must remain usable while displaying a clear permission-required banner or state with a button to retry granting permission or open Settings.
-- **FR-06 (Automatic Resume After Grant):** When the user returns to the app after granting Local Network Access in System Settings (or via the system dialog), the permission-required banner/state must automatically clear and the pending or requested action (such as scanning or connecting) must be able to proceed immediately without restarting the app.
-- **FR-07 (Loopback Exemption):** Connections targeting loopback/localhost addresses must not be blocked by or prompt for Local Network Access permission.
-- **FR-08 (Pre-Android 17 Compatibility):** On devices running Android 16 and earlier, Local Network Access permission prompts and banners must never appear, and existing behavior must remain unchanged.
+### 1. Triggering, Persistence & Replay
+- **FR-01 (First-Time Auto-Launch Across All Tab Sources):** On Mobile, the interactive guide must automatically launch the first time the user opens Tabbed Mode, regardless of whether the initial tab is Local storage, SD/USB/SAF, a Network share, or Online Cloud storage.
+- **FR-02 (Wait for Ready Tab Bar):** The guide must appear only after the tab strip is visible and laid out, and must not overlap or collide with any startup chooser dialog (e.g., if Tabbed Mode is launched directly into a New Tab picker, the guide waits until the picker is dismissed and the tab bar is active).
+- **FR-03 (One-Time Auto-Show Persistence):** Once the user finishes or skips the guide, the app must record that the guide has been seen and must not auto-launch it on future Tabbed Mode sessions.
+- **FR-04 (Settings Backup Compatibility):** The "tab guide seen" preference must be included in Settings Backup & Restore so user state persists across device transfers.
+- **FR-05 (On-Demand Replay):** Users must be able to replay the interactive guide at any time from the Tabbed Browser options menu (e.g., "Tab Gestures Guide"), and optionally from Settings. Replaying the guide must start cleanly from Step 1 without altering the persisted "seen" state if dismissed early.
 
-### 2. Windows 11 NFS Server Compatibility
-- **FR-09 (Windows 11 NFS Discovery):** Local network NFS server discovery must reliably detect Windows 11 NFS servers (including Windows Services for NFS, WinNFSd, and haneWIN NFS Server) and list their available exports when Local Network Access is granted.
-- **FR-10 (Reliable Connection & Mounting):** Connecting to and mounting Windows 11 NFS exports must succeed reliably without spurious timeouts or protocol failures, matching or exceeding v2.1.4-FOSS compatibility.
-- **FR-11 (Protocol Auto-Detection & Fallback):** When NFS Version is set to "Auto", the app must automatically detect the server's supported protocol version and gracefully fall back between NFSv4 and NFSv3 when a Windows 11 NFS server only supports one version or rejects the initial version handshake. Explicit NFSv3 and NFSv4 selections must continue to be respected.
-- **FR-12 (Windows Export Path & Permission Handling):** The app must correctly handle Windows-style NFS export paths (e.g., drive-letter exports, leading/trailing slashes, spaces, and case sensitivity) and Windows NFS permission/authentication modes during mount, directory listing, and file operations.
-- **FR-13 (Actionable NFS Error Reporting):** If connecting to or browsing an NFS server fails for reasons other than missing Local Network Access permission (such as unreachable host, invalid export path, or permission denied by server), the app must display a clear, specific error message distinguishing the failure from a missing Android permission.
+### 2. Horizontal Swipe-to-Switch Between Open Tabs
+- **FR-06 (Swipe Left / Right to Switch Tabs):** When two or more tabs are open in Mobile Tabbed Mode, swiping left across the file browser content area must switch smoothly to the next open tab, and swiping right must switch smoothly to the previous open tab (respecting RTL direction where applicable).
+- **FR-07 (Synchronized Tab Bar & Header State):** Switching tabs via horizontal swipe must keep the active tab highlight, tab strip scroll position (auto-scrolling the newly active tab into view), storage type badge, breadcrumbs, search state, and toolbar actions fully synchronized.
+- **FR-08 (Boundary & Single-Tab Behavior):** When only one tab is open, or when swiping past the first or last tab, the view must not crash, wrap unexpectedly, or close the tab.
+- **FR-09 (Gesture Coexistence):** Horizontal tab swiping must not interfere with vertical scrolling in file lists/grids, pull-to-refresh, or system/app edge gestures. If a tab is currently in inline-rename mode, swiping to another tab must commit the edit cleanly.
 
-### 3. First-Run Setup Wizard Enhancements
-- **FR-14 (Default "Show Hidden Files" for New Installs):** On a fresh installation (new users), "Show hidden files" must default to **enabled** in the First-Run Setup Wizard, with a brief explanation of its benefit (including security/visibility awareness) and a toggle allowing the user to disable it if desired.
-- **FR-15 (Preserve Existing User Preferences):** Upgrading users who have already completed setup or previously configured "Show hidden files" must keep their existing setting unchanged.
-- **FR-16 (Appearance Step in Setup Wizard):** Add a dedicated Appearance step as **Step 1** of the First-Run Setup Wizard on **Mobile** (skipped on Android TV, which uses a fixed dark TV theme; View Density/Layout remains its own dedicated step on both Mobile and TV) allowing new users to configure:
-  - **Theme mode:** System default, Light, Dark, or AMOLED Black
-  - **Material You (Dynamic Color):** Toggle on Android 12+ mobile devices
-- **FR-17 (Immediate Application & Persistence):** Selections made in the Appearance step and Hidden Files toggle must apply immediately, persist to the app's standard user settings, and remain compatible with Settings Backup & Restore.
+### 3. Interactive Walkthrough Flow & Covered Gestures
+- **FR-10 (Core Gesture Coverage & Smart Step Order):** The guide must walk the user through all six core tab interactions in a safety-first order so that creating/duplicating a tab precedes switching, reordering, and closing:
+  1. **Add a New Tab (`+` Button):** Highlights the `+` button in the tab strip and explains opening additional tabs from Local, SD/USB, Network, or Cloud storage.
+  2. **Swipe Down to Duplicate:** Highlights the active tab and demonstrates swiping downward on the tab to duplicate it at its current location.
+  3. **Swipe Left / Right to Switch Tabs:** Highlights the browser area / tab strip and demonstrates swiping left or right to switch smoothly between open tabs.
+  4. **Long-Press & Drag to Reorder:** Highlights a tab and demonstrates holding and dragging horizontally to rearrange tabs.
+  5. **Double-Tap to Rename:** Highlights a tab and demonstrates double-tapping to give the tab a custom name inline.
+  6. **Swipe Up to Close:** Highlights a secondary/duplicate tab (when multiple tabs are open) or the active tab and demonstrates swiping upward to close a tab.
+- **FR-11 (Hybrid Interactivity — Live Gesture or Manual Navigation):** On every step, the user must be able to proceed in either of two ways:
+  - **Perform the gesture live** on the spotlighted target element, which executes the real tab action (subject to FR-13 safety), displays brief visual confirmation (e.g., checkmark / success cue), and automatically advances to the next step.
+  - **Tap Next (or Done on the final step)** to advance without performing the gesture.
+- **FR-12 (Navigation & Dismissal Controls):** Every step must display:
+  - A step progress indicator (e.g., "Step 2 of 6" and/or progress dots).
+  - A **Skip** control to exit the guide immediately from any step.
+  - A **Back** control on steps after Step 1 to revisit a previous step.
+  - A **Next** control (labeled **Done** / **Got It** on the final step).
+- **FR-13 (Original Tab Protection):** Practicing "Swipe up to close" must never result in losing the user's original tab or exiting Tabbed Mode:
+  - When multiple tabs are open (for example, after duplicating a tab in Step 2 or adding one in Step 1), the guide targets a non-original/duplicate tab so swiping up cleanly closes only that extra tab.
+  - If only a single tab is open during the "Swipe up to close" step (e.g., because the user tapped Next on earlier steps), performing an upward swipe on that tab must be recognized as completing the step and advance/finish the guide **without** closing that sole tab or exiting Tabbed Mode.
+
+### 4. Spotlight, Pointers & Visual Feedback
+- **FR-14 (Spotlight Cutout & Target Isolation):** Each step must dim the rest of the screen while clearly illuminating the target UI element (the specific tab pill, `+` button, or horizontal swipe area) so the user's focus is directed immediately to where the gesture happens.
+- **FR-15 (Touch Pass-Through & Accidental-Tap Guard):** Touch events inside the spotlighted target area must pass through naturally to the underlying tab, `+` button, or browser swipe area so real gestures work seamlessly. Touches on the dimmed backdrop outside the spotlight and callout card must be absorbed so users do not accidentally open files or trigger unrelated toolbar buttons while the guide is active.
+- **FR-16 (Directional Pointer & Animated Gesture Cue):** Each step must display a callout card with a directional pointer aimed at the highlighted element and a clear, looping animated gesture indicator illustrating the required motion (tap, swipe down, swipe left/right, long-press & drag, double-tap, or swipe up).
+- **FR-17 (Non-Obstructive Positioning):** The pointer callout card must position itself without covering the highlighted target or interfering with the required swipe path (vertical swipe on tabs or horizontal swipe across the browser area).
 
 ## Non-Functional Requirements
-- **NFR-01 (Mobile & Android TV Parity):** All new/updated dialogs, permission-required states, and applicable First-Run Setup Wizard steps must support both Mobile (touch) and Android TV (D-pad focus navigation and readable TV typography/layout). The Appearance wizard step is Mobile-only (skipped on Android TV).
-- **NFR-02 (UFMStandard Compliance):** **All dialogs** touched or added by this feature—including the Local Network rationale dialog, SMB/NFS/DLNA host and server scan dialogs, permission-required dialogs/states, and NFS error dialogs—as well as banners, option cards, and wizard steps must strictly adhere to `UFMStandard` (frosted glass container, transparent dialog window background, embedded primary-over-secondary action buttons with no legacy AlertDialog positive/negative buttons, `UFMStandard` Mobile & TV button styles, and modern glass option cards).
-- **NFR-03 (Localization):** All new or modified user-facing text must be localizable, with no hardcoded English strings, and updated strings must not leave stale translations behind.
-- **NFR-04 (Performance & Responsiveness):** Permission checks must be instantaneous without blocking the UI thread; NFS discovery and connection fallback must complete within reasonable timeouts without freezing the interface.
-- **NFR-05 (Security & Privacy):** Local Network Access permission must only be requested contextually when the user interacts with local-network features (never unsolicited on unrelated screens). Enabling "Show hidden files" by default improves user awareness of hidden files without weakening vault or system security protections.
+- **NFR-01 (UFMStandard & Theme Compliance):** The guide's callout card, buttons, and visual cues must adhere to `UFMStandard` styling (frosted glass aesthetic, clear visual hierarchy, high-contrast typography) and adapt cleanly to System, Light, Dark, AMOLED Black, and Material You themes.
+- **NFR-02 (Localization & RTL Support):** All user-facing titles, descriptions, step counters, and button labels must be localizable with no hardcoded English strings, and directional pointers and animations must work cleanly in both LTR and RTL layouts.
+- **NFR-03 (Accessibility):** All guide text, buttons, and step progress indicators must have appropriate content descriptions, readable contrast, and touch targets of at least 48dp for interactive buttons. Reduced-motion system preferences should be respected where applicable.
+- **NFR-04 (Performance & Responsiveness):** Spotlight rendering and gesture animations must run smoothly without jank, layout thrashing, or blocking file loading in the active tab.
+- **NFR-05 (Clean Lifecycle Management):** Dismissing or leaving Tabbed Mode while the guide is visible must cleanly tear down the overlay and animations with no leaked views, stuck touch intercepts, or crashes.
+- **NFR-06 (Up-to-Date Dependencies & R8 Optimization):** Any new third-party library adopted to support the interactive spotlight/guide must use its latest stable release, be audited for bundled R8/ProGuard consumer rules, and preserve release R8 Optimization, Obfuscation, and Shrinking scores above 80%.
 
 ## Edge Cases & Error States
-- **Permission revoked mid-session:** If the user revokes Local Network Access in Android Settings while the app is in the background and returns to Network Shares, Add Share, or an active network browser, the app detects the revoked state and displays the permission-required prompt/banner rather than crashing or showing empty results.
-- **User dismisses/cancels rationale dialog:** Dismissing the dialog via Back button or tapping outside returns the user safely to the screen with the permission-required state visible, allowing them to re-trigger the prompt later.
-- **Permission denied once vs. permanently denied:** First denial allows re-prompting via the system dialog; subsequent permanent denial switches the primary action to open Android App Settings directly.
-- **Device offline / Wi-Fi disabled vs. permission denied:** If Local Network Access is granted but the device has no LAN/Wi-Fi connectivity, show a network connectivity message rather than a permission error.
-- **Windows 11 NFS server with non-standard port or multiple exports:** Discovery and manual entry must support custom ports and servers exposing multiple exports, including exports containing spaces or drive-letter paths.
-- **Windows 11 NFSv3-only server when set to Auto:** Auto mode attempts connection and cleanly falls back to NFSv3 without failing the entire mount or requiring the user to manually switch settings.
-- **First-Run Setup Wizard skipped or navigated backward:** Navigating back and forth between wizard steps preserves chosen Theme, Layout/View, and Hidden Files selections; skipping the wizard applies sensible defaults (including "Show hidden files" enabled for fresh installs).
-- **Android TV Appearance step:** Selecting Light/Dark/System theme and layout options via D-pad must remain clearly visible and focusable on TV displays.
+- **User skips Step 1 and Step 2 (only 1 tab open during Step 3 Switch, Step 4 Reorder & Step 6 Close):**
+  - On Step 3 (Swipe Left/Right to Switch), if only 1 tab is open, swiping horizontally still explains the gesture clearly and allows tapping Next cleanly (without getting stuck waiting for a tab change that cannot occur).
+  - On Step 4 (Reorder), long-pressing the single tab still gives helpful feedback or lets the user tap Next cleanly without crashing or getting stuck.
+  - On Step 6 (Close), swiping up recognizes the gesture and finishes the guide without closing the user's only tab.
+- **User taps `+` during Step 1 and cancels the New Tab picker:** The guide resumes cleanly on Step 1 (or advances if a tab was added) without losing spotlight alignment.
+- **Inline Rename keyboard appears during Step 5 (Double-Tap to Rename):** When the user double-taps a tab and the soft keyboard opens for inline renaming, the guide must allow typing and committing the rename naturally, then confirm completion and advance once the rename finishes (or if the user cancels editing).
+- **Horizontal tab swipe during multi-select mode or active search:** Swiping between tabs must cleanly handle active selection or search states without leaking selections across tabs or breaking the header state.
+- **Tab strip scrolls horizontally or has many tabs open:** Before showing a step, the target tab or `+` button must be scrolled into view so the spotlight and pointer always align accurately with the target.
+- **Screen rotation, split-screen, or window resize while guide is active:** The spotlight cutout and pointer callout must recalculate their anchor coordinates so they remain aligned with the target element.
+- **System Back button / gesture pressed during guide:** Dismisses the guide cleanly (or steps back if appropriate) rather than immediately exiting Tabbed Mode to the Main Menu.
+- **Active tab closes unexpectedly (e.g., removable USB/SD volume ejected during guide):** The guide must gracefully re-anchor to a remaining tab or dismiss cleanly without crashing.
+- **Android TV devices:** The guide must never appear on Android TV (Tabbed Browser itself is Mobile-only).
 
 ## Out of Scope
-- Changing cloud storage (RClone) authentication or cloud provider browsing flows (cloud storage uses internet access, not Local Network Protection).
-- Redesigning the main Settings screen outside of reflecting preferences selected in the First-Run Setup Wizard.
-- Adding new network protocols beyond existing SMB, FTP, SFTP, SCP, NFS, and DLNA support.
-- Migrating or overwriting "Show hidden files" or theme/layout preferences for existing users who have already configured the app.
-- Rewriting SMB or FTP client protocols (only Android 17 Local Network permission gating applies to SMB/DLNA/other LAN features).
+- Android TV tab guides (Tabbed Browser is Mobile-only).
+- Interactive walkthroughs for non-tab features (such as Twin Window, Main Menu tiles, file selection Tools FAB, or Standalone File/Network Browsers).
+- Covering toolbar actions outside the tab strip (e.g., Search, Sort, View Mode, Twin Window shortcut) or clipboard cut/copy badges in this initial guide.
+- Adding new tab gestures beyond the six covered interactions (Add, Duplicate, Swipe Left/Right to Switch, Reorder, Double-Tap to Rename, Swipe Up to Close).
 
 ## Success Criteria
-- [ ] On an Android 17 device with Local Network Access not yet granted, opening Network Shares or tapping Scan in Add Share (SMB, NFS, or DLNA) immediately presents the rationale dialog followed by the system permission prompt.
-- [ ] On an Android 17 device with Local Network Access denied, scanning for SMB, NFS, or DLNA hosts never displays "No hosts/servers found"; instead, it displays a clear permission-required state with a working button to grant permission or open System Settings.
-- [ ] Granting Local Network Access via the prompt or System Settings and returning to the app clears the permission-required state and allows LAN discovery and share connections to succeed immediately.
-- [ ] All local-network entry points (Network Shares, Add Share, Network Browser in Standalone/Tabbed/Twin Window, Web Share, Device Pairing, and LAN tools) enforce the same Android 17 permission flow consistently on Mobile and Android TV.
-- [ ] Windows 11 NFS servers (Services for NFS, WinNFSd, haneWIN) are discovered, mounted (including in Auto mode with NFSv3/NFSv4 fallback), and browsed reliably on par with or better than v2.1.4-FOSS.
-- [ ] Fresh installations show "Show hidden files" enabled by default in the First-Run Setup Wizard, while existing installations preserve their prior preference.
-- [ ] The First-Run Setup Wizard includes a working Mobile-only Appearance step as Step 1 (System / Light / Dark / AMOLED Black + Material You toggle on Android 12+), skipped on Android TV, with selections applying immediately and persisting across restarts.
-- [ ] All dialogs created or modified (Local Network rationale, SMB/NFS/DLNA scan dialogs, and NFS error dialogs) strictly follow `UFMStandard` on both Mobile and Android TV.
+- [ ] When two or more tabs are open on Mobile, swiping left or right across the browser pane smoothly switches to the adjacent open tab and keeps the tab bar highlight, scroll position, storage badge, and breadcrumbs synchronized.
+- [ ] Opening Tabbed Mode for the first time on Mobile from Local, SD/USB, Network, or Cloud storage automatically launches the interactive guide once the tab strip is ready.
+- [ ] All six core interactions (Add tab `+`, Swipe down to duplicate, Swipe left/right to switch tabs, Long-press & drag to reorder, Double-tap to rename, Swipe up to close) are presented in safety-first order with accurate spotlight cutouts, directional pointers, and animated gesture cues.
+- [ ] On every step, the user can either perform the gesture live (with immediate confirmation and automatic advancement) or use Next / Back / Skip controls.
+- [ ] Performing "Swipe up to close" during the guide never leaves the user with zero tabs or unexpectedly exits Tabbed Mode, whether they have multiple tabs open or only one.
+- [ ] After completing or skipping the guide, reopening Tabbed Mode does not auto-launch the guide again, and this preference is preserved by Settings Backup & Restore.
+- [ ] Selecting the replay option in the Tabbed Browser menu relaunches the guide from Step 1 cleanly.
+- [ ] The guide handles keyboard appearance (during rename), tab strip scrolling, screen rotation, and system Back presses without misalignment, stuck overlays, or crashes.
+- [ ] All UI elements follow `UFMStandard`, support Light/Dark/AMOLED/Material You themes, contain no hardcoded English strings, and maintain >80% R8 optimization scores.

@@ -18203,6 +18203,82 @@ Google Play ऑर्डर आईडी %1$s हमारे रिकॉर्
     <string name="tip_jar_beans_points">
 +150 लॉयल्टी अंक
 </string>
+
+    <!-- Interactive Mobile Tab Gestures Guide -->
+    <string name="tab_guide_menu_item">
+टैब जेस्चर गाइड
+</string>
+    <string name="tab_guide_step_progress">
+%2$d का चरण %1$d
+</string>
+    <string name="tab_guide_btn_skip">
+छोडना
+</string>
+    <string name="tab_guide_btn_back">Back</string>
+    <string name="tab_guide_btn_next">Next</string>
+    <string name="tab_guide_btn_done">
+हो गया
+</string>
+    <string name="tab_guide_live_success">
+अच्छा! अगली युक्ति पर जा रहे हैं...
+</string>
+    <string name="tab_guide_live_success_final">
+सब तैयार! टैब के साथ ब्राउज़िंग का आनंद लें.
+</string>
+    <string name="tab_guide_step_add_title">
+एक नया टैब खोलें
+</string>
+    <string name="tab_guide_step_add_desc">
+लोकल स्टोरेज, एसडी/यूएसबी, नेटवर्क शेयर्स या क्लाउड स्टोरेज से दूसरा टैब खोलने के लिए + बटन पर टैप करें।
+</string>
+    <string name="tab_guide_step_add_hint">
+ऊपर + टैप करने का प्रयास करें, या अगला टैप करें
+</string>
+    <string name="tab_guide_step_duplicate_title">
+डुप्लिकेट करने के लिए नीचे स्वाइप करें
+</string>
+    <string name="tab_guide_step_duplicate_desc">
+किसी भी टैब पिल को उसके वर्तमान फ़ोल्डर में तुरंत डुप्लिकेट करने के लिए नीचे की ओर स्वाइप करें।
+</string>
+    <string name="tab_guide_step_duplicate_hint">
+हाइलाइट किए गए टैब पर नीचे की ओर स्वाइप करने का प्रयास करें, या अगला टैप करें
+</string>
+    <string name="tab_guide_step_switch_title">
+स्विच करने के लिए बाएँ या दाएँ स्वाइप करें
+</string>
+    <string name="tab_guide_step_switch_desc">
+जब एकाधिक टैब खुले हों, तो टैब के बीच आसानी से जाने के लिए फ़ाइल सूची में बाएँ या दाएँ स्वाइप करें।
+</string>
+    <string name="tab_guide_step_switch_hint">
+सूची पर बाएँ या दाएँ स्वाइप करने का प्रयास करें, या अगला टैप करें
+</string>
+    <string name="tab_guide_step_reorder_title">
+पुन: व्यवस्थित करने के लिए पकड़ें और खींचें
+</string>
+    <string name="tab_guide_step_reorder_desc">
+किसी टैब को दबाकर रखें, फिर अपने टैब को किसी भी क्रम में व्यवस्थित करने के लिए उसे बाएँ या दाएँ खींचें।
+</string>
+    <string name="tab_guide_step_reorder_hint">
+किसी टैब को पकड़कर खींचने का प्रयास करें, या अगला टैप करें
+</string>
+    <string name="tab_guide_step_rename_title">
+नाम बदलने के लिए डबल-टैप करें
+</string>
+    <string name="tab_guide_step_rename_desc">
+किसी भी टैब पिल को सीधे टैब बार में एक कस्टम नाम देने के लिए उस पर डबल-टैप करें।
+</string>
+    <string name="tab_guide_step_rename_hint">
+हाइलाइट किए गए टैब को डबल-टैप करने का प्रयास करें, या अगला टैप करें
+</string>
+    <string name="tab_guide_step_close_title">
+बंद करने के लिए ऊपर की ओर स्वाइप करें
+</string>
+    <string name="tab_guide_step_close_desc">
+किसी टैब पिल को साफ़-साफ़ बंद करने के लिए उस पर ऊपर की ओर स्वाइप करें। जब आप अभ्यास करते हैं तो आपका मूल टैब सुरक्षित रहता है।
+</string>
+    <string name="tab_guide_step_close_hint">
+हाइलाइट किए गए टैब पर ऊपर की ओर स्वाइप करने का प्रयास करें, या पूर्ण पर टैप करें
+</string>
 </resources>
 
 

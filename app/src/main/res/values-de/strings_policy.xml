@@ -626,6 +626,9 @@ ViewPager2 – Android-Bibliothek zum Wechseln zwischen Fragmenten und Layouts. 
 Lottie (com.airbnb.android:lottie) v6.3.0 – Animationsbibliothek zum nativen Rendern von Adobe After Effects-Animationen auf Android, die für reibungslose UI-Animationen in der gesamten App verwendet wird. (Apache-2.0)
 </item>
         <item>
+Balloon (com.github.skydoves:balloon) v1.7.6 – leichte Android-Tooltip- und Richtungszeigerbibliothek für interaktive UI-Anleitungen. (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor) – leichtes Web-Framework, das zur Stromversorgung des lokalen Dateiservers verwendet wird. (Apache-2.0)
 </item>
         <item>
@@ -1692,6 +1695,9 @@ AVIF-Bildunterstützung
         <item>
 Lottie-Animationen
 </item>
+        <item>
+Interaktive Tooltips und Anleitungen
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1729,6 +1735,9 @@ Rendert flüssige UI-Animationen in der gesamten App über die Lottie-Bibliothek
 </item>
         <item>
 Rendert flüssige UI-Animationen in der gesamten App über die Lottie-Bibliothek v6.3.0 (com.airbnb.android:lottie)
+</item>
+        <item>
+Zeigt lokale Richtungs-Tooltips und interaktive Anleitungen auf dem Gerät über die Balloon-Bibliothek v1.7.6 (com.github.skydoves:balloon) an; sammelt keine Daten
 </item>
     </string-array>
 

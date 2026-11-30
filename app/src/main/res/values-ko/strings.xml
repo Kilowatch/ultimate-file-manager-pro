@@ -18226,6 +18226,82 @@ Google Play 주문 ID %1$s을(를) Google 기록에서 찾을 수 없습니다.\
     <string name="tip_jar_beans_points">
 +150 로열티 포인트
 </string>
+
+    <!-- Interactive Mobile Tab Gestures Guide -->
+    <string name="tab_guide_menu_item">
+탭 제스처 가이드
+</string>
+    <string name="tab_guide_step_progress">
+%2$d의 %1$d 단계
+</string>
+    <string name="tab_guide_btn_skip">
+건너뛰다
+</string>
+    <string name="tab_guide_btn_back">Back</string>
+    <string name="tab_guide_btn_next">Next</string>
+    <string name="tab_guide_btn_done">
+완료
+</string>
+    <string name="tab_guide_live_success">
+멋진! 다음 팁으로 이동…
+</string>
+    <string name="tab_guide_live_success_final">
+모두 설정되었습니다! 탭으로 탐색을 즐겨보세요.
+</string>
+    <string name="tab_guide_step_add_title">
+새 탭 열기
+</string>
+    <string name="tab_guide_step_add_desc">
+로컬 저장소, SD/USB, 네트워크 공유 또는 클라우드 저장소에서 다른 탭을 열려면 + 버튼을 탭하세요.
+</string>
+    <string name="tab_guide_step_add_hint">
+위의 +를 탭하거나 다음을 탭하세요.
+</string>
+    <string name="tab_guide_step_duplicate_title">
+아래로 스와이프하여 복제
+</string>
+    <string name="tab_guide_step_duplicate_desc">
+탭 알약을 아래로 스와이프하면 현재 폴더에 즉시 복제됩니다.
+</string>
+    <string name="tab_guide_step_duplicate_hint">
+강조표시된 탭을 아래로 스와이프하거나 다음을 탭해 보세요.
+</string>
+    <string name="tab_guide_step_switch_title">
+전환하려면 왼쪽 또는 오른쪽으로 스와이프하세요.
+</string>
+    <string name="tab_guide_step_switch_desc">
+여러 탭이 열려 있는 경우 파일 목록을 왼쪽이나 오른쪽으로 스와이프하면 탭 사이를 원활하게 이동할 수 있습니다.
+</string>
+    <string name="tab_guide_step_switch_hint">
+목록을 왼쪽이나 오른쪽으로 스와이프하거나 다음을 탭해 보세요.
+</string>
+    <string name="tab_guide_step_reorder_title">
+재정렬하려면 길게 누른 채 드래그하세요.
+</string>
+    <string name="tab_guide_step_reorder_desc">
+탭을 길게 누른 다음 왼쪽이나 오른쪽으로 끌어서 원하는 순서로 탭을 정렬하세요.
+</string>
+    <string name="tab_guide_step_reorder_hint">
+탭을 누른 채로 드래그하거나 다음을 탭하세요.
+</string>
+    <string name="tab_guide_step_rename_title">
+이름을 바꾸려면 두 번 탭하세요.
+</string>
+    <string name="tab_guide_step_rename_desc">
+탭 표시줄에 바로 사용자 정의 이름을 지정하려면 탭 알약을 두 번 탭하세요.
+</string>
+    <string name="tab_guide_step_rename_hint">
+강조표시된 탭을 두 번 탭하거나 다음을 탭해 보세요.
+</string>
+    <string name="tab_guide_step_close_title">
+위로 스와이프하여 닫기
+</string>
+    <string name="tab_guide_step_close_desc">
+탭 알약을 위쪽으로 스와이프하여 깨끗하게 닫습니다. 연습하는 동안 원본 탭은 안전하게 유지됩니다.
+</string>
+    <string name="tab_guide_step_close_hint">
+강조표시된 탭을 위로 스와이프하거나 완료를 탭하세요.
+</string>
 </resources>
 
 

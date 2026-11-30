@@ -18226,6 +18226,82 @@ Sipariş Bağlanamadı
     <string name="tip_jar_beans_points">
 +150 Sadakat Puanı
 </string>
+
+    <!-- Interactive Mobile Tab Gestures Guide -->
+    <string name="tab_guide_menu_item">
+Sekme Hareketleri Kılavuzu
+</string>
+    <string name="tab_guide_step_progress">
+%2$d adımının %1$d adımı
+</string>
+    <string name="tab_guide_btn_skip">
+Atlamak
+</string>
+    <string name="tab_guide_btn_back">Back</string>
+    <string name="tab_guide_btn_next">Next</string>
+    <string name="tab_guide_btn_done">
+Tamamlamak
+</string>
+    <string name="tab_guide_live_success">
+Güzel! Bir sonraki ipucuna geçiyoruz…
+</string>
+    <string name="tab_guide_live_success_final">
+Her şey hazır! Sekmelerle gezinmenin keyfini çıkarın.
+</string>
+    <string name="tab_guide_step_add_title">
+Yeni Sekme Aç
+</string>
+    <string name="tab_guide_step_add_desc">
+Yerel depolama, SD/USB, Ağ paylaşımları veya Bulut depolama alanından başka bir sekme açmak için + düğmesine dokunun.
+</string>
+    <string name="tab_guide_step_add_hint">
+Yukarıda + işaretine dokunmayı deneyin veya İleri\'ye dokunun
+</string>
+    <string name="tab_guide_step_duplicate_title">
+Çoğaltmak için Aşağı Kaydırın
+</string>
+    <string name="tab_guide_step_duplicate_desc">
+Herhangi bir sekme hapını geçerli klasörüne anında kopyalamak için aşağı doğru kaydırın.
+</string>
+    <string name="tab_guide_step_duplicate_hint">
+Vurgulanan sekmeyi aşağı kaydırmayı deneyin veya İleri\'ye dokunun
+</string>
+    <string name="tab_guide_step_switch_title">
+Geçiş Yapmak İçin Sola veya Sağa Kaydırın
+</string>
+    <string name="tab_guide_step_switch_desc">
+Birden fazla sekme açıkken, sekmeler arasında sorunsuz bir şekilde geçiş yapmak için dosya listesinde sola veya sağa kaydırın.
+</string>
+    <string name="tab_guide_step_switch_hint">
+Listede sola veya sağa kaydırmayı deneyin veya İleri\'ye dokunun
+</string>
+    <string name="tab_guide_step_reorder_title">
+Yeniden Sıralamak için Tutup Sürükleyin
+</string>
+    <string name="tab_guide_step_reorder_desc">
+Sekmelerinizi herhangi bir sıraya göre düzenlemek için bir sekmeyi basılı tutun ve ardından sola veya sağa sürükleyin.
+</string>
+    <string name="tab_guide_step_reorder_hint">
+Bir sekmeyi basılı tutup sürüklemeyi deneyin veya İleri\'ye dokunun
+</string>
+    <string name="tab_guide_step_rename_title">
+Yeniden Adlandırmak için İki Kez Dokunun
+</string>
+    <string name="tab_guide_step_rename_desc">
+Herhangi bir sekme hapına doğrudan sekme çubuğunda özel bir ad vermek için iki kez dokunun.
+</string>
+    <string name="tab_guide_step_rename_hint">
+Vurgulanan sekmeye iki kez dokunmayı deneyin veya İleri\'ye dokunun
+</string>
+    <string name="tab_guide_step_close_title">
+Kapatmak için Yukarı Kaydırın
+</string>
+    <string name="tab_guide_step_close_desc">
+Temiz bir şekilde kapatmak için bir sekme hapını yukarı doğru kaydırın. Orijinal sekmeniz siz pratik yaparken güvende kalır.
+</string>
+    <string name="tab_guide_step_close_hint">
+Vurgulanan sekmeyi yukarı kaydırmayı deneyin veya Bitti\'ye dokunun
+</string>
 </resources>
 
 

@@ -34,7 +34,7 @@
     {
         "groupId": "androidx.annotation",
         "artifactId": "annotation",
-        "version": "1.9.1",
+        "version": "1.10.0",
         "name": "Annotation",
         "spdxLicenses": [
             {
@@ -66,7 +66,7 @@
     {
         "groupId": "androidx.annotation",
         "artifactId": "annotation-jvm",
-        "version": "1.9.1",
+        "version": "1.10.0",
         "name": "Annotation",
         "spdxLicenses": [
             {
@@ -622,8 +622,8 @@
     {
         "groupId": "androidx.fragment",
         "artifactId": "fragment",
-        "version": "1.5.4",
-        "name": "Android Support Library fragment",
+        "version": "1.8.9",
+        "name": "fragment",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -734,7 +734,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-common",
-        "version": "2.9.4",
+        "version": "2.10.0",
         "name": "Lifecycle-Common",
         "spdxLicenses": [
             {
@@ -750,7 +750,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-common-jvm",
-        "version": "2.9.4",
+        "version": "2.10.0",
         "name": "Lifecycle-Common",
         "spdxLicenses": [
             {
@@ -766,7 +766,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-livedata",
-        "version": "2.9.4",
+        "version": "2.10.0",
         "name": "Lifecycle LiveData",
         "spdxLicenses": [
             {
@@ -782,7 +782,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-livedata-core",
-        "version": "2.9.4",
+        "version": "2.10.0",
         "name": "Lifecycle LiveData Core",
         "spdxLicenses": [
             {
@@ -798,7 +798,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-livedata-core-ktx",
-        "version": "2.9.4",
+        "version": "2.10.0",
         "name": "LiveData Core Kotlin Extensions",
         "spdxLicenses": [
             {
@@ -814,7 +814,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-process",
-        "version": "2.9.4",
+        "version": "2.10.0",
         "name": "Lifecycle Process",
         "spdxLicenses": [
             {
@@ -830,7 +830,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-runtime",
-        "version": "2.9.4",
+        "version": "2.10.0",
         "name": "Lifecycle Runtime",
         "spdxLicenses": [
             {
@@ -846,7 +846,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-runtime-android",
-        "version": "2.9.4",
+        "version": "2.10.0",
         "name": "Lifecycle Runtime",
         "spdxLicenses": [
             {
@@ -862,7 +862,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-runtime-ktx",
-        "version": "2.9.4",
+        "version": "2.10.0",
         "name": "Lifecycle Kotlin Extensions",
         "spdxLicenses": [
             {
@@ -878,7 +878,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-runtime-ktx-android",
-        "version": "2.9.4",
+        "version": "2.10.0",
         "name": "Lifecycle Kotlin Extensions",
         "spdxLicenses": [
             {
@@ -894,7 +894,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-service",
-        "version": "2.9.4",
+        "version": "2.10.0",
         "name": "Lifecycle Service",
         "spdxLicenses": [
             {
@@ -910,7 +910,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-viewmodel",
-        "version": "2.9.4",
+        "version": "2.10.0",
         "name": "Lifecycle ViewModel",
         "spdxLicenses": [
             {
@@ -926,7 +926,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-viewmodel-android",
-        "version": "2.9.4",
+        "version": "2.10.0",
         "name": "Lifecycle ViewModel",
         "spdxLicenses": [
             {
@@ -942,7 +942,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-viewmodel-ktx",
-        "version": "2.9.4",
+        "version": "2.10.0",
         "name": "Lifecycle ViewModel Kotlin Extensions",
         "spdxLicenses": [
             {
@@ -958,7 +958,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-viewmodel-savedstate",
-        "version": "2.9.4",
+        "version": "2.10.0",
         "name": "Lifecycle ViewModel with SavedState",
         "spdxLicenses": [
             {
@@ -974,7 +974,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-viewmodel-savedstate-android",
-        "version": "2.9.4",
+        "version": "2.10.0",
         "name": "Lifecycle ViewModel with SavedState",
         "spdxLicenses": [
             {
@@ -1374,7 +1374,7 @@
     {
         "groupId": "androidx.savedstate",
         "artifactId": "savedstate",
-        "version": "1.3.1",
+        "version": "1.4.0",
         "name": "Saved State",
         "spdxLicenses": [
             {
@@ -1390,7 +1390,7 @@
     {
         "groupId": "androidx.savedstate",
         "artifactId": "savedstate-android",
-        "version": "1.3.1",
+        "version": "1.4.0",
         "name": "Saved State",
         "spdxLicenses": [
             {
@@ -1406,7 +1406,7 @@
     {
         "groupId": "androidx.savedstate",
         "artifactId": "savedstate-ktx",
-        "version": "1.3.1",
+        "version": "1.4.0",
         "name": "SavedState Kotlin Extensions",
         "spdxLicenses": [
             {
@@ -1564,6 +1564,22 @@
         }
     },
     {
+        "groupId": "androidx.tvprovider",
+        "artifactId": "tvprovider",
+        "version": "1.0.0",
+        "name": "Android Support TV Provider",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "http://source.android.com"
+        }
+    },
+    {
         "groupId": "androidx.vectordrawable",
         "artifactId": "vectordrawable",
         "version": "1.2.0",
@@ -1646,8 +1662,8 @@
     {
         "groupId": "androidx.webkit",
         "artifactId": "webkit",
-        "version": "1.14.0",
-        "name": "WebKit",
+        "version": "1.16.0",
+        "name": "Webkit",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -1764,39 +1780,9 @@
     },
     {
         "groupId": "com.github.d4rken-org.porter-api",
-        "artifactId": "aidl",
-        "version": "0.1.0",
-        "name": "Porter SDK - aidl",
-        "unknownLicenses": [
-            {
-                "name": "MIT License",
-                "url": "https://opensource.org/license/mit"
-            }
-        ],
-        "scm": {
-            "url": "https://github.com/d4rken-org/porter-api"
-        }
-    },
-    {
-        "groupId": "com.github.d4rken-org.porter-api",
-        "artifactId": "api",
-        "version": "0.1.0",
-        "name": "Porter SDK - api",
-        "unknownLicenses": [
-            {
-                "name": "MIT License",
-                "url": "https://opensource.org/license/mit"
-            }
-        ],
-        "scm": {
-            "url": "https://github.com/d4rken-org/porter-api"
-        }
-    },
-    {
-        "groupId": "com.github.d4rken-org.porter-api",
-        "artifactId": "client",
-        "version": "0.1.0",
-        "name": "Porter SDK - client",
+        "artifactId": "protocol",
+        "version": "0.7.0",
+        "name": "Porter SDK - protocol",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -1810,9 +1796,16 @@
     },
     {
         "groupId": "com.github.d4rken-org.porter-api",
-        "artifactId": "provider",
-        "version": "0.1.0",
-        "name": "Porter SDK - provider",
+        "artifactId": "sdk",
+        "version": "0.7.0",
+        "name": "Porter SDK - sdk",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
         "unknownLicenses": [
             {
                 "name": "MIT License",
@@ -1825,9 +1818,31 @@
     },
     {
         "groupId": "com.github.d4rken-org.porter-api",
-        "artifactId": "shared",
-        "version": "0.1.0",
-        "name": "Porter SDK - shared",
+        "artifactId": "sdk-extras",
+        "version": "0.7.0",
+        "name": "Porter SDK - sdk-extras",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "unknownLicenses": [
+            {
+                "name": "MIT License",
+                "url": "https://opensource.org/license/mit"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/d4rken-org/porter-api"
+        }
+    },
+    {
+        "groupId": "com.github.d4rken-org.porter-api",
+        "artifactId": "shizuku-compat",
+        "version": "0.7.0",
+        "name": "Porter SDK - shizuku-compat",
         "unknownLicenses": [
             {
                 "name": "MIT License",
@@ -1899,6 +1914,22 @@
         ],
         "scm": {
             "url": "https://github.com/penfeizhou/APNG4Android"
+        }
+    },
+    {
+        "groupId": "com.github.skydoves",
+        "artifactId": "balloon",
+        "version": "1.7.6",
+        "name": "balloon",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/skydoves/balloon/"
         }
     },
     {
@@ -2663,7 +2694,7 @@
     {
         "groupId": "commons-codec",
         "artifactId": "commons-codec",
-        "version": "1.16.1",
+        "version": "1.19.0",
         "name": "Apache Commons Codec",
         "spdxLicenses": [
             {
@@ -2679,7 +2710,7 @@
     {
         "groupId": "commons-io",
         "artifactId": "commons-io",
-        "version": "2.15.1",
+        "version": "2.20.0",
         "name": "Apache Commons IO",
         "spdxLicenses": [
             {
@@ -3619,7 +3650,7 @@
     {
         "groupId": "org.apache.commons",
         "artifactId": "commons-compress",
-        "version": "1.26.1",
+        "version": "1.28.0",
         "name": "Apache Commons Compress",
         "spdxLicenses": [
             {
@@ -3635,7 +3666,7 @@
     {
         "groupId": "org.apache.commons",
         "artifactId": "commons-lang3",
-        "version": "3.14.0",
+        "version": "3.18.0",
         "name": "Apache Commons Lang",
         "spdxLicenses": [
             {
@@ -3645,7 +3676,7 @@
             }
         ],
         "scm": {
-            "url": "https://gitbox.apache.org/repos/asf?p=commons-lang.git"
+            "url": "https://gitbox.apache.org/repos/asf/commons-lang.git"
         }
     },
     {
@@ -4138,6 +4169,81 @@
         ],
         "scm": {
             "url": "https://github.com/jspecify/jspecify/"
+        }
+    },
+    {
+        "groupId": "org.libtorrent4j",
+        "artifactId": "libtorrent4j",
+        "version": "2.1.0-39",
+        "name": "libtorrent4j",
+        "unknownLicenses": [
+            {
+                "name": "The MIT License",
+                "url": "https://github.com/aldenml/libtorrent4j/blob/master/LICENSE.md"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/aldenml/libtorrent4j"
+        }
+    },
+    {
+        "groupId": "org.libtorrent4j",
+        "artifactId": "libtorrent4j-android-arm",
+        "version": "2.1.0-39",
+        "name": "libtorrent4j-android-arm",
+        "unknownLicenses": [
+            {
+                "name": "The MIT License",
+                "url": "https://github.com/aldenml/libtorrent4j/blob/master/LICENSE.md"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/aldenml/libtorrent4j"
+        }
+    },
+    {
+        "groupId": "org.libtorrent4j",
+        "artifactId": "libtorrent4j-android-arm64",
+        "version": "2.1.0-39",
+        "name": "libtorrent4j-android-arm64",
+        "unknownLicenses": [
+            {
+                "name": "The MIT License",
+                "url": "https://github.com/aldenml/libtorrent4j/blob/master/LICENSE.md"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/aldenml/libtorrent4j"
+        }
+    },
+    {
+        "groupId": "org.libtorrent4j",
+        "artifactId": "libtorrent4j-android-x86",
+        "version": "2.1.0-39",
+        "name": "libtorrent4j-android-x86",
+        "unknownLicenses": [
+            {
+                "name": "The MIT License",
+                "url": "https://github.com/aldenml/libtorrent4j/blob/master/LICENSE.md"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/aldenml/libtorrent4j"
+        }
+    },
+    {
+        "groupId": "org.libtorrent4j",
+        "artifactId": "libtorrent4j-android-x86_64",
+        "version": "2.1.0-39",
+        "name": "libtorrent4j-android-x86_64",
+        "unknownLicenses": [
+            {
+                "name": "The MIT License",
+                "url": "https://github.com/aldenml/libtorrent4j/blob/master/LICENSE.md"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/aldenml/libtorrent4j"
         }
     },
     {

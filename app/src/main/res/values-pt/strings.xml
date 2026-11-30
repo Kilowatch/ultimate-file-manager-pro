@@ -18225,6 +18225,82 @@ Não foi possível vincular o pedido
     <string name="tip_jar_beans_points">
 +150 pontos de fidelidade
 </string>
+
+    <!-- Interactive Mobile Tab Gestures Guide -->
+    <string name="tab_guide_menu_item">
+Guia de gestos de guia
+</string>
+    <string name="tab_guide_step_progress">
+Etapa %1$d de %2$d
+</string>
+    <string name="tab_guide_btn_skip">
+Pular
+</string>
+    <string name="tab_guide_btn_back">Back</string>
+    <string name="tab_guide_btn_next">Next</string>
+    <string name="tab_guide_btn_done">
+Feito
+</string>
+    <string name="tab_guide_live_success">
+Legal! Passando para a próxima dica…
+</string>
+    <string name="tab_guide_live_success_final">
+Tudo pronto! Aproveite a navegação com guias.
+</string>
+    <string name="tab_guide_step_add_title">
+Abra uma nova guia
+</string>
+    <string name="tab_guide_step_add_desc">
+Toque no botão + para abrir outra guia de armazenamento local, SD/USB, compartilhamentos de rede ou armazenamento em nuvem.
+</string>
+    <string name="tab_guide_step_add_hint">
+Tente tocar em + acima ou toque em Próximo
+</string>
+    <string name="tab_guide_step_duplicate_title">
+Deslize para baixo para duplicar
+</string>
+    <string name="tab_guide_step_duplicate_desc">
+Deslize para baixo em qualquer guia para duplicá-lo instantaneamente em sua pasta atual.
+</string>
+    <string name="tab_guide_step_duplicate_hint">
+Tente deslizar para baixo na guia destacada ou toque em Avançar
+</string>
+    <string name="tab_guide_step_switch_title">
+Deslize para a esquerda ou para a direita para mudar
+</string>
+    <string name="tab_guide_step_switch_desc">
+Quando várias guias estiverem abertas, deslize para a esquerda ou direita na lista de arquivos para alternar suavemente entre as guias.
+</string>
+    <string name="tab_guide_step_switch_hint">
+Experimente deslizar para a esquerda ou direita na lista ou toque em Próximo
+</string>
+    <string name="tab_guide_step_reorder_title">
+Segure e arraste para reordenar
+</string>
+    <string name="tab_guide_step_reorder_desc">
+Pressione e segure uma guia e arraste-a para a esquerda ou para a direita para organizar suas guias em qualquer ordem.
+</string>
+    <string name="tab_guide_step_reorder_hint">
+Tente segurar e arrastar uma guia ou toque em Próximo
+</string>
+    <string name="tab_guide_step_rename_title">
+Toque duas vezes para renomear
+</string>
+    <string name="tab_guide_step_rename_desc">
+Toque duas vezes em qualquer guia para dar um nome personalizado diretamente na barra de guias.
+</string>
+    <string name="tab_guide_step_rename_hint">
+Experimente tocar duas vezes na guia destacada ou toque em Avançar
+</string>
+    <string name="tab_guide_step_close_title">
+Deslize para cima para fechar
+</string>
+    <string name="tab_guide_step_close_desc">
+Deslize para cima em uma aba para fechá-la de forma limpa. Sua guia original permanece segura enquanto você pratica.
+</string>
+    <string name="tab_guide_step_close_hint">
+Tente deslizar para cima na guia destacada ou toque em Concluído
+</string>
 </resources>
 
 

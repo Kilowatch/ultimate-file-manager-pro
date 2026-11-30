@@ -18227,6 +18227,82 @@ Google Play 注文 ID %1$s が記録に見つかりませんでした。\n
     <string name="tip_jar_beans_points">
 +150 ロイヤルティ ポイント
 </string>
+
+    <!-- Interactive Mobile Tab Gestures Guide -->
+    <string name="tab_guide_menu_item">
+タブジェスチャガイド
+</string>
+    <string name="tab_guide_step_progress">
+ステップ %1$d/%2$d
+</string>
+    <string name="tab_guide_btn_skip">
+スキップ
+</string>
+    <string name="tab_guide_btn_back">Back</string>
+    <string name="tab_guide_btn_next">Next</string>
+    <string name="tab_guide_btn_done">
+終わり
+</string>
+    <string name="tab_guide_live_success">
+ニース！次のヒントに進みます…
+</string>
+    <string name="tab_guide_live_success_final">
+準備完了です！タブを使ってブラウジングをお楽しみください。
+</string>
+    <string name="tab_guide_step_add_title">
+新しいタブを開く
+</string>
+    <string name="tab_guide_step_add_desc">
++ ボタンをタップして、ローカル ストレージ、SD/USB、ネットワーク共有、またはクラウド ストレージから別のタブを開きます。
+</string>
+    <string name="tab_guide_step_add_hint">
+上の + をタップしてみるか、「次へ」をタップしてください
+</string>
+    <string name="tab_guide_step_duplicate_title">
+下にスワイプして複製します
+</string>
+    <string name="tab_guide_step_duplicate_desc">
+タブピルを下にスワイプすると、現在のフォルダーに即座に複製されます。
+</string>
+    <string name="tab_guide_step_duplicate_hint">
+強調表示されたタブを下にスワイプするか、「次へ」をタップしてください
+</string>
+    <string name="tab_guide_step_switch_title">
+左右にスワイプして切り替えます
+</string>
+    <string name="tab_guide_step_switch_desc">
+複数のタブが開いている場合、ファイル リストを左または右にスワイプすると、タブ間をスムーズに移動できます。
+</string>
+    <string name="tab_guide_step_switch_hint">
+リスト上で左または右にスワイプするか、「次へ」をタップしてください
+</string>
+    <string name="tab_guide_step_reorder_title">
+押したままドラッグして並べ替えます
+</string>
+    <string name="tab_guide_step_reorder_desc">
+タブを押したまま左または右にドラッグすると、タブを任意の順序で配置できます。
+</string>
+    <string name="tab_guide_step_reorder_hint">
+タブを押したままドラッグしてみるか、「次へ」をタップしてください
+</string>
+    <string name="tab_guide_step_rename_title">
+ダブルタップして名前を変更します
+</string>
+    <string name="tab_guide_step_rename_desc">
+任意のタブピルをダブルタップして、タブバー内でカスタム名を付けます。
+</string>
+    <string name="tab_guide_step_rename_hint">
+強調表示されたタブをダブルタップしてみるか、「次へ」をタップしてください
+</string>
+    <string name="tab_guide_step_close_title">
+上にスワイプして閉じます
+</string>
+    <string name="tab_guide_step_close_desc">
+タブ錠を上にスワイプすると、錠剤がきれいに閉じます。元のタブは練習中も安全に保管されます。
+</string>
+    <string name="tab_guide_step_close_hint">
+強調表示されたタブを上にスワイプするか、「完了」をタップしてください
+</string>
 </resources>
 
 

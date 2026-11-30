@@ -18197,6 +18197,82 @@ Kunde inte länka beställning
     <string name="tip_jar_beans_points">
 +150 lojalitetspoäng
 </string>
+
+    <!-- Interactive Mobile Tab Gestures Guide -->
+    <string name="tab_guide_menu_item">
+Guide för flikgester
+</string>
+    <string name="tab_guide_step_progress">
+Steg %1$d av %2$d
+</string>
+    <string name="tab_guide_btn_skip">
+Hoppa
+</string>
+    <string name="tab_guide_btn_back">Back</string>
+    <string name="tab_guide_btn_next">Next</string>
+    <string name="tab_guide_btn_done">
+Gjort
+</string>
+    <string name="tab_guide_live_success">
+Trevlig! Går vidare till nästa tips...
+</string>
+    <string name="tab_guide_live_success_final">
+Allt klart! Njut av att surfa med flikar.
+</string>
+    <string name="tab_guide_step_add_title">
+Öppna en ny flik
+</string>
+    <string name="tab_guide_step_add_desc">
+Tryck på +-knappen för att öppna en annan flik från lokal lagring, SD/USB, nätverksresurser eller molnlagring.
+</string>
+    <string name="tab_guide_step_add_hint">
+Testa att trycka på + ovan eller tryck på Nästa
+</string>
+    <string name="tab_guide_step_duplicate_title">
+Svep nedåt för att duplicera
+</string>
+    <string name="tab_guide_step_duplicate_desc">
+Svep nedåt på valfritt flikpiller för att omedelbart duplicera det i dess nuvarande mapp.
+</string>
+    <string name="tab_guide_step_duplicate_hint">
+Prova att svepa nedåt på den markerade fliken eller tryck på Nästa
+</string>
+    <string name="tab_guide_step_switch_title">
+Svep åt vänster eller höger för att byta
+</string>
+    <string name="tab_guide_step_switch_desc">
+När flera flikar är öppna sveper du åt vänster eller höger över fillistan för att hoppa smidigt mellan flikarna.
+</string>
+    <string name="tab_guide_step_switch_hint">
+Prova att svepa åt vänster eller höger på listan eller tryck på Nästa
+</string>
+    <string name="tab_guide_step_reorder_title">
+Håll ned och dra för att ändra ordning
+</string>
+    <string name="tab_guide_step_reorder_desc">
+Tryck och håll en flik och dra den sedan åt vänster eller höger för att ordna flikarna i valfri ordning.
+</string>
+    <string name="tab_guide_step_reorder_hint">
+Prova att hålla och dra en flik eller tryck på Nästa
+</string>
+    <string name="tab_guide_step_rename_title">
+Dubbeltryck för att byta namn
+</string>
+    <string name="tab_guide_step_rename_desc">
+Dubbelklicka på valfritt flikpiller för att ge det ett anpassat namn direkt i flikfältet.
+</string>
+    <string name="tab_guide_step_rename_hint">
+Försök att dubbelklicka på den markerade fliken eller tryck på Nästa
+</string>
+    <string name="tab_guide_step_close_title">
+Svep uppåt för att stänga
+</string>
+    <string name="tab_guide_step_close_desc">
+Svep uppåt på ett flikpiller för att stänga det rent. Din ursprungliga flik förblir säker medan du övar.
+</string>
+    <string name="tab_guide_step_close_hint">
+Prova att svepa uppåt på den markerade fliken eller tryck på Klar
+</string>
 </resources>
 
 

@@ -18226,6 +18226,82 @@ Impossible de lier la commande
     <string name="tip_jar_beans_points">
 +150 points de fidélité
 </string>
+
+    <!-- Interactive Mobile Tab Gestures Guide -->
+    <string name="tab_guide_menu_item">
+Guide des gestes des onglets
+</string>
+    <string name="tab_guide_step_progress">
+Étape %1$d de %2$d
+</string>
+    <string name="tab_guide_btn_skip">
+Sauter
+</string>
+    <string name="tab_guide_btn_back">Back</string>
+    <string name="tab_guide_btn_next">Next</string>
+    <string name="tab_guide_btn_done">
+Fait
+</string>
+    <string name="tab_guide_live_success">
+Bon! Passons au conseil suivant…
+</string>
+    <string name="tab_guide_live_success_final">
+Tout est prêt ! Profitez de la navigation avec les onglets.
+</string>
+    <string name="tab_guide_step_add_title">
+Ouvrir un nouvel onglet
+</string>
+    <string name="tab_guide_step_add_desc">
+Appuyez sur le bouton + pour ouvrir un autre onglet depuis Stockage local, SD/USB, Partages réseau ou Stockage cloud.
+</string>
+    <string name="tab_guide_step_add_hint">
+Essayez d\'appuyer sur + ci-dessus ou appuyez sur Suivant
+</string>
+    <string name="tab_guide_step_duplicate_title">
+Faites glisser vers le bas pour dupliquer
+</string>
+    <string name="tab_guide_step_duplicate_desc">
+Faites glisser votre doigt vers le bas sur n\'importe quel onglet pour le dupliquer instantanément dans son dossier actuel.
+</string>
+    <string name="tab_guide_step_duplicate_hint">
+Essayez de faire glisser votre doigt vers le bas sur l\'onglet en surbrillance ou appuyez sur Suivant
+</string>
+    <string name="tab_guide_step_switch_title">
+Balayez vers la gauche ou la droite pour changer
+</string>
+    <string name="tab_guide_step_switch_desc">
+Lorsque plusieurs onglets sont ouverts, faites glisser votre doigt vers la gauche ou la droite sur la liste des fichiers pour passer facilement d\'un onglet à l\'autre.
+</string>
+    <string name="tab_guide_step_switch_hint">
+Essayez de faire glisser votre doigt vers la gauche ou la droite sur la liste, ou appuyez sur Suivant
+</string>
+    <string name="tab_guide_step_reorder_title">
+Maintenez et faites glisser pour réorganiser
+</string>
+    <string name="tab_guide_step_reorder_desc">
+Appuyez longuement sur un onglet, puis faites-le glisser vers la gauche ou la droite pour organiser vos onglets dans n\'importe quel ordre.
+</string>
+    <string name="tab_guide_step_reorder_hint">
+Essayez de maintenir et de faire glisser un onglet, ou appuyez sur Suivant
+</string>
+    <string name="tab_guide_step_rename_title">
+Appuyez deux fois pour renommer
+</string>
+    <string name="tab_guide_step_rename_desc">
+Appuyez deux fois sur n’importe quelle tablette pour lui donner un nom personnalisé directement dans la barre d’onglets.
+</string>
+    <string name="tab_guide_step_rename_hint">
+Essayez d\'appuyer deux fois sur l\'onglet en surbrillance ou appuyez sur Suivant
+</string>
+    <string name="tab_guide_step_close_title">
+Faites glisser vers le haut pour fermer
+</string>
+    <string name="tab_guide_step_close_desc">
+Faites glisser votre doigt vers le haut sur une tablette pour la fermer proprement. Votre onglet d\'origine reste en sécurité pendant que vous pratiquez.
+</string>
+    <string name="tab_guide_step_close_hint">
+Essayez de faire glisser votre doigt vers le haut sur l\'onglet en surbrillance ou appuyez sur Terminé.
+</string>
 </resources>
 
 

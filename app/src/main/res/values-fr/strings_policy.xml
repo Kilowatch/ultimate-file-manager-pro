@@ -626,6 +626,9 @@ ViewPager2 — Bibliothèque Android pour glisser entre les fragments et les mis
 Lottie (com.airbnb.android:lottie) v6.3.0 — bibliothèque d\'animations pour le rendu natif des animations Adobe After Effects sur Android, utilisée pour des animations fluides de l\'interface utilisateur dans toute l\'application. (Apache-2.0)
 </item>
         <item>
+Balloon (com.github.skydoves:balloon) v1.7.6 — bibliothèque légère d\'info-bulles Android et de pointeurs directionnels utilisée pour les guides d\'interface utilisateur interactifs. (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor) — framework Web léger utilisé pour alimenter le serveur de fichiers local. (Apache-2.0)
 </item>
         <item>
@@ -665,7 +668,7 @@ jaudiotagger (com.github.AdrienPoupa:jaudiotagger) — bibliothèque de balisage
 AndroidX WebKit (androidx.webkit) — bibliothèque fournissant WebViewAssetLoader pour un rendu sécurisé et local uniquement des fichiers SVG/SVGZ animés SMIL dans UFM Media Player sans accès au réseau externe ni vulnérabilités de schéma de fichiers. (Apache-2.0)
 </item>
         <item>
-libtorrent4j (org.libtorrent4j) — Java and Kotlin JNI wrapper around Rasterbar libtorrent for zero-seeding peer-to-peer BitTorrent downloading. (Clause BSD-3 / MIT)
+libtorrent4j (org.libtorrent4j) — Wrapper Java et Kotlin JNI autour de Rasterbar libtorrent pour le téléchargement BitTorrent peer-to-peer sans amorçage. (Clause BSD-3 / MIT)
 </item>
     </string-array>
 
@@ -1696,6 +1699,9 @@ Prise en charge des images AVIF
         <item>
 Animations Lottie
 </item>
+        <item>
+Info-bulles et guides interactifs
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1733,6 +1739,9 @@ Rend des animations d\'interface fluides dans toute l\'application via la biblio
 </item>
         <item>
 Rend des animations UI fluides dans toute l\'application via la bibliothèque Lottie v6.3.0 (com.airbnb.android:lottie)
+</item>
+        <item>
+Affiche des info-bulles directionnelles locales sur l\'appareil et des guides interactifs via la bibliothèque Balloon v1.7.6 (com.github.skydoves:balloon) ; ne collecte aucune donnée
 </item>
     </string-array>
 

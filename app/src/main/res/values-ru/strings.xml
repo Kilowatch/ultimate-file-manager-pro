@@ -18226,6 +18226,82 @@ Your tip has been confirmed! У вас уже есть анонимный про
     <string name="tip_jar_beans_points">
 +150 очков лояльности
 </string>
+
+    <!-- Interactive Mobile Tab Gestures Guide -->
+    <string name="tab_guide_menu_item">
+Руководство по жестам вкладок
+</string>
+    <string name="tab_guide_step_progress">
+Шаг %1$d из %2$d
+</string>
+    <string name="tab_guide_btn_skip">
+Пропускать
+</string>
+    <string name="tab_guide_btn_back">Back</string>
+    <string name="tab_guide_btn_next">Next</string>
+    <string name="tab_guide_btn_done">
+Сделанный
+</string>
+    <string name="tab_guide_live_success">
+Хороший! Переходим к следующему совету…
+</string>
+    <string name="tab_guide_live_success_final">
+Все готово! Наслаждайтесь просмотром с помощью вкладок.
+</string>
+    <string name="tab_guide_step_add_title">
+Открыть новую вкладку
+</string>
+    <string name="tab_guide_step_add_desc">
+Нажмите кнопку +, чтобы открыть другую вкладку: «Локальное хранилище», «SD/USB», «Общие сетевые ресурсы» или «Облачное хранилище».
+</string>
+    <string name="tab_guide_step_add_hint">
+Попробуйте нажать + выше или нажать «Далее».
+</string>
+    <string name="tab_guide_step_duplicate_title">
+Проведите пальцем вниз, чтобы дублировать
+</string>
+    <string name="tab_guide_step_duplicate_desc">
+Проведите вниз по любой вкладке, чтобы мгновенно скопировать ее в текущую папку.
+</string>
+    <string name="tab_guide_step_duplicate_hint">
+Попробуйте провести вниз по выделенной вкладке или нажать «Далее».
+</string>
+    <string name="tab_guide_step_switch_title">
+Проведите пальцем влево или вправо, чтобы переключиться.
+</string>
+    <string name="tab_guide_step_switch_desc">
+Если открыто несколько вкладок, проведите пальцем влево или вправо по списку файлов, чтобы плавно переключаться между вкладками.
+</string>
+    <string name="tab_guide_step_switch_hint">
+Попробуйте провести по списку влево или вправо или коснуться «Далее».
+</string>
+    <string name="tab_guide_step_reorder_title">
+Удерживайте и перетащите, чтобы изменить порядок
+</string>
+    <string name="tab_guide_step_reorder_desc">
+Нажмите и удерживайте вкладку, затем перетащите ее влево или вправо, чтобы расположить вкладки в любом порядке.
+</string>
+    <string name="tab_guide_step_reorder_hint">
+Попробуйте удерживать и перетаскивать вкладку или нажмите «Далее».
+</string>
+    <string name="tab_guide_step_rename_title">
+Дважды нажмите, чтобы переименовать
+</string>
+    <string name="tab_guide_step_rename_desc">
+Дважды коснитесь любой вкладки, чтобы присвоить ей собственное имя прямо на панели вкладок.
+</string>
+    <string name="tab_guide_step_rename_hint">
+Попробуйте дважды коснуться выделенной вкладки или нажать «Далее».
+</string>
+    <string name="tab_guide_step_close_title">
+Проведите пальцем вверх, чтобы закрыть
+</string>
+    <string name="tab_guide_step_close_desc">
+Проведите пальцем вверх по таблетке, чтобы закрыть ее. Ваша исходная вкладка останется в безопасности, пока вы тренируетесь.
+</string>
+    <string name="tab_guide_step_close_hint">
+Попробуйте провести вверх по выделенной вкладке или коснуться «Готово».
+</string>
 </resources>
 
 

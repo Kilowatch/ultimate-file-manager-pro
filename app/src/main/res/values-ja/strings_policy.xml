@@ -626,6 +626,9 @@ ViewPager2 — フラグメントとレイアウトの間をスライドする�
 Lottie (com.airbnb.android:lottie) v6.3.0 — Android 上で Adob​​e After Effects アニメーションをネイティブにレンダリングするためのアニメーション ライブラリ。アプリ全体でスムーズな UI アニメーションに使用されます。 (Apache-2.0)
 </item>
         <item>
+Balloon (com.github.skydoves:balloon) v1.7.6 — インタラクティブ UI ガイドに使用される軽量の Android ツールチップと方向ポインター ライブラリ。 (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor) — ローカル ファイル サーバーを強化するために使用される軽量の Web フレームワーク。 (Apache-2.0)
 </item>
         <item>
@@ -1694,6 +1697,9 @@ AVIF画像サポート
         <item>
 Lottieアニメーション
 </item>
+        <item>
+インタラクティブなツールチップとガイド
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1731,6 +1737,9 @@ Lottieライブラリv6.3.0（com.airbnb.android:lottie）により、アプリ�
 </item>
         <item>
 Lottieライブラリv6.3.0 (com.airbnb.android:lottie) を使用して、アプリ全体で滑らかなUIアニメーションを描画します。
+</item>
+        <item>
+Balloon ライブラリ v1.7.6 (com.github.skydoves:balloon) を介して、ローカルのオンデバイス方向ツールチップとインタラクティブ ガイドを表示します。データを収集しない
 </item>
     </string-array>
 

@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.2.9] — 2026-11-30
 
 ### Added
+- **Interactive Mobile Tab Gestures Guide (`TabGuideController`, `TabGuideSpotlightView`, `TabGuideStateMachine`)**: Added a 6-step interactive spotlight and directional pointer walkthrough (`Balloon 1.7.6`) that launches automatically the first time Mobile Tabbed Mode is opened (from Local, SD/USB, Network, or Cloud storage) and can be replayed anytime from the Tabbed Browser options menu (*Tab Gestures Guide*). Covers opening new tabs (`+`), swiping down to duplicate, swiping left/right to switch tabs, long-pressing & dragging to reorder, double-tapping to rename, and swiping up to close safely without losing the original tab.
+- **Horizontal Tab Swiping Safeguards (`TabbedBrowserActivity`)**: Hardened left/right swipe-to-switch between open tabs across the mobile browser pane, automatically locking horizontal tab swiping during multi-select mode and clearing active search filters on tab change.
 - **First-Run Setup Wizard — Appearance Step (`OnboardingAppearanceActivity`)**: Added a Mobile-only Step 1 Appearance screen supporting System Default, Light, Dark, and AMOLED Black themes plus Material You (Dynamic Color) on Android 12+, applied immediately across the wizard and app (skipped on Android TV).
 
 ### Changed

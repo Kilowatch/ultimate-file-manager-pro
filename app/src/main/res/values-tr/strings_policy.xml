@@ -626,6 +626,9 @@ ViewPager2 — Parçalar ve düzenler arasında geçiş yapmak için Android kit
 Lottie (com.airbnb.android:lottie) v6.3.0 — Adobe After Effects animasyonlarını Android\'de yerel olarak oluşturmaya yönelik animasyon kitaplığı, uygulama genelinde sorunsuz kullanıcı arayüzü animasyonları için kullanılır. (Apache-2.0)
 </item>
         <item>
+Balon (com.github.skydoves:balloon) v1.7.6 — Etkileşimli kullanıcı arayüzü kılavuzları için kullanılan hafif Android araç ipucu ve yön işaretçisi kitaplığı. (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor) — yerel Dosya Sunucusuna güç sağlamak için kullanılan hafif web çerçevesi. (Apache-2.0)
 </item>
         <item>
@@ -1696,6 +1699,9 @@ AVIF Görüntü Desteği
         <item>
 Lottie Animasyonları
 </item>
+        <item>
+İnteraktif Araç İpuçları ve Kılavuzlar
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1733,6 +1739,9 @@ Lottie kitaplığı v6.3.0 (com.airbnb.android:lottie) aracılığıyla uygulama
 </item>
         <item>
 Lottie kütüphanesi v6.3.0 (com.airbnb.android:lottie) ile uygulama genelinde akıcı arayüz animasyonları oluşturur.
+</item>
+        <item>
+Balon kitaplığı v1.7.6 (com.github.skydoves:balloon) aracılığıyla yerel cihaz içi yönlendirme araç ipuçlarını ve etkileşimli kılavuzları görüntüler; hiçbir veri toplamaz
 </item>
     </string-array>
 

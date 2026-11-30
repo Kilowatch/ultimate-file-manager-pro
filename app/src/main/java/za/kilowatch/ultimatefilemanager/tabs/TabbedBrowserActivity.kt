@@ -123,6 +123,12 @@ class TabbedBrowserActivity : AppCompatActivity(),
     private lateinit var tabAdapter: TabAdapter
     private lateinit var tabPagerAdapter: TabPagerAdapter
     private lateinit var tabTouchHelper: ItemTouchHelper
+    private lateinit var tabGuideSpotlight: TabGuideSpotlightView
+    private lateinit var tabGuideController: TabGuideController
+
+    private var isSelectionModeActive = false
+    private var isUserSwipingViewPager = false
+    private var didReorderTabDuringDrag = false
 
     // Views
     private lateinit var recyclerTabs: RecyclerView
@@ -227,8 +233,32 @@ class TabbedBrowserActivity : AppCompatActivity(),
         initSessionFromIntentOrSaved()
         registerMediaReceiver()
 
-        if (intent.getBooleanExtra(EXTRA_OPEN_NEW_TAB_DIALOG, false)) {
-            showNewTabDialog()
+        tabGuideController = TabGuideController(
+            activity = this,
+            spotlightView = tabGuideSpotlight,
+            recyclerTabs = recyclerTabs,
+            viewPagerTabs = viewPagerTabs,
+            tabsProvider = { tabs },
+            activeTabIdProvider = { activeTabId }
+        )
+
+        val shouldOpenNewTabDialog = intent.getBooleanExtra(EXTRA_OPEN_NEW_TAB_DIALOG, false)
+        recyclerTabs.post {
+            val startedGuide = tabGuideController.maybeStartFirstRun(
+                originalTabId = activeTabId,
+                onFinished = if (shouldOpenNewTabDialog) {
+                    {
+                        if (tabs.size <= 1) {
+                            showNewTabDialog()
+                        }
+                    }
+                } else {
+                    null
+                }
+            )
+            if (!startedGuide && shouldOpenNewTabDialog) {
+                showNewTabDialog()
+            }
         }
     }
 
@@ -276,6 +306,9 @@ class TabbedBrowserActivity : AppCompatActivity(),
     }
 
     override fun onDestroy() {
+        if (::tabGuideController.isInitialized) {
+            tabGuideController.dismiss(markSeen = false)
+        }
         super.onDestroy()
         storageReceiver?.let {
             try {
@@ -304,6 +337,7 @@ class TabbedBrowserActivity : AppCompatActivity(),
         btnSearchClear = findViewById(R.id.btnSearchClear)
         layoutBreadcrumbsScroll = findViewById(R.id.layoutBreadcrumbsScroll)
         layoutBreadcrumbs = findViewById(R.id.layoutBreadcrumbs)
+        tabGuideSpotlight = findViewById(R.id.tabGuideSpotlight)
 
         btnCloseSelection.setOnClickListener {
             val frag = getActiveFragment()
@@ -410,6 +444,9 @@ class TabbedBrowserActivity : AppCompatActivity(),
         // System back gesture / hardware back: returns directly to Main Menu, preserving open tabs
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (::tabGuideController.isInitialized && tabGuideController.onBackPressed()) {
+                    return
+                }
                 val activeFrag = getActiveFragment()
                 if (activeFrag is FileBrowserFragment && activeFrag.isSelectionMode()) {
                     activeFrag.exitSelectionMode()
@@ -464,6 +501,7 @@ class TabbedBrowserActivity : AppCompatActivity(),
 
                 java.util.Collections.swap(tabs, fromPos, toPos)
                 tabAdapter.notifyItemMoved(fromPos, toPos)
+                didReorderTabDuringDrag = true
                 return true
             }
 
@@ -511,6 +549,12 @@ class TabbedBrowserActivity : AppCompatActivity(),
                     viewPagerTabs.setCurrentItem(activePos, false)
                 }
                 TabSessionManager.saveSession(this@TabbedBrowserActivity, tabs, activeTabId ?: "")
+                if (didReorderTabDuringDrag) {
+                    didReorderTabDuringDrag = false
+                    if (::tabGuideController.isInitialized) {
+                        tabGuideController.onLiveGesture(TabGuideStep.LONG_PRESS_REORDER)
+                    }
+                }
             }
         }
 
@@ -533,12 +577,21 @@ class TabbedBrowserActivity : AppCompatActivity(),
                 tab.title = newName
                 tab.isCustomName = true
                 TabSessionManager.saveSession(this, tabs, activeTabId ?: "")
+                if (::tabGuideController.isInitialized) {
+                    tabGuideController.onLiveGesture(TabGuideStep.DOUBLE_TAP_RENAME)
+                }
             },
             onAddTabClicked = {
                 showNewTabDialog()
             },
             onStartDrag = { holder ->
+                didReorderTabDuringDrag = false
                 tabTouchHelper.startDrag(holder)
+            },
+            onTabEditStarted = {
+                if (::tabGuideController.isInitialized) {
+                    tabGuideController.onInlineRenameStarted()
+                }
             }
         )
 
@@ -552,18 +605,35 @@ class TabbedBrowserActivity : AppCompatActivity(),
         viewPagerTabs.offscreenPageLimit = 2
 
         viewPagerTabs.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageScrollStateChanged(state: Int) {
+                super.onPageScrollStateChanged(state)
+                if (state == ViewPager2.SCROLL_STATE_DRAGGING) {
+                    isUserSwipingViewPager = true
+                } else if (state == ViewPager2.SCROLL_STATE_IDLE) {
+                    isUserSwipingViewPager = false
+                }
+            }
+
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
                 tabAdapter.commitAllEdits()
                 if (position in tabs.indices) {
                     val tab = tabs[position]
                     if (activeTabId != tab.id) {
+                        val wasUserSwipe = isUserSwipingViewPager
+                        if (layoutSearchRow.visibility == View.VISIBLE) {
+                            layoutSearchRow.visibility = View.GONE
+                            edtSearch.setText("")
+                        }
                         activeTabId = tab.id
                         tabAdapter.setActiveTabId(tab.id, recyclerTabs)
                         recyclerTabs.smoothScrollToPosition(position)
                         updateBadgeAndBreadcrumbs(tab)
                         updatePasteFab()
                         TabSessionManager.saveSession(this@TabbedBrowserActivity, tabs, tab.id)
+                        if (wasUserSwipe && ::tabGuideController.isInitialized) {
+                            tabGuideController.onLiveGesture(TabGuideStep.SWIPE_HORIZONTAL_SWITCH)
+                        }
                     }
                     syncActiveTabSelectionState()
                 }
@@ -661,6 +731,7 @@ class TabbedBrowserActivity : AppCompatActivity(),
         recyclerTabs.scrollToPosition(activeIndex)
         updateBadgeAndBreadcrumbs(tabs[activeIndex])
         updatePasteFab()
+        updateViewPagerSwipeEnabled()
         TabSessionManager.saveSession(this, tabs, activeTabId ?: "")
     }
 
@@ -753,9 +824,14 @@ class TabbedBrowserActivity : AppCompatActivity(),
         tabPagerAdapter.notifyDataSetChanged()
 
         selectTab(newTab)
+        updateViewPagerSwipeEnabled()
+        if (::tabGuideController.isInitialized) {
+            tabGuideController.onLiveGesture(TabGuideStep.ADD_TAB)
+            tabGuideController.onTabsChanged()
+        }
     }
 
-    fun showNewTabDialog() {
+    fun showNewTabDialog(onDismissed: (() -> Unit)? = null) {
         val activeTab = getActiveTab()
         val currentPathDisplay = activeTab?.currentPath ?: getString(R.string.storage_internal)
 
@@ -809,11 +885,19 @@ class TabbedBrowserActivity : AppCompatActivity(),
             dialog.dismiss()
         }
 
+        if (onDismissed != null) {
+            dialog.setOnDismissListener { onDismissed() }
+        }
+
         dialog.show()
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
     }
 
     private fun closeTab(tab: TabModel, position: Int) {
+        if (::tabGuideController.isInitialized && tabGuideController.shouldProtectLastTabOnClose(tabs.size)) {
+            tabGuideController.onLiveGesture(TabGuideStep.SWIPE_UP_CLOSE)
+            return
+        }
         if (tabs.size > 1) {
             val wasActive = tab.id == activeTabId
             tabs.removeAt(position)
@@ -828,7 +912,12 @@ class TabbedBrowserActivity : AppCompatActivity(),
                 viewPagerTabs.setCurrentItem(nextPos, true)
                 updateBadgeAndBreadcrumbs(nextTab)
             }
+            updateViewPagerSwipeEnabled()
             TabSessionManager.saveSession(this, tabs, activeTabId ?: "")
+            if (::tabGuideController.isInitialized) {
+                tabGuideController.onLiveGesture(TabGuideStep.SWIPE_UP_CLOSE)
+                tabGuideController.onTabsChanged()
+            }
         } else {
             // Closing last remaining tab: exit tabbed session and keep open at that location in single browser mode
             closeLastTabAndKeepOpenAtLocation(tab)
@@ -862,12 +951,17 @@ class TabbedBrowserActivity : AppCompatActivity(),
         tabPagerAdapter.notifyDataSetChanged()
 
         selectTab(duplicatedTab)
+        updateViewPagerSwipeEnabled()
         recyclerTabs.post {
             recyclerTabs.smoothScrollToPosition(insertPos)
         }
 
         val msg = getString(R.string.tab_duplicated, newTitle)
         Snackbar.make(findViewById(R.id.main), msg, Snackbar.LENGTH_SHORT).show()
+        if (::tabGuideController.isInitialized) {
+            tabGuideController.onLiveGesture(TabGuideStep.SWIPE_DOWN_DUPLICATE)
+            tabGuideController.onTabsChanged()
+        }
     }
 
     private fun generateDuplicateTabName(sourceTitle: String, allTabTitles: List<String>): String {
@@ -2202,6 +2296,8 @@ class TabbedBrowserActivity : AppCompatActivity(),
     }
 
     fun updateSelectionHeader(isSelectionMode: Boolean, count: Int, isAllSelected: Boolean) {
+        isSelectionModeActive = isSelectionMode
+        updateViewPagerSwipeEnabled()
         if (isSelectionMode) {
             layoutHeaderNormal.visibility = View.GONE
             layoutHeaderSelection.visibility = View.VISIBLE
@@ -2211,6 +2307,12 @@ class TabbedBrowserActivity : AppCompatActivity(),
         } else {
             layoutHeaderNormal.visibility = View.VISIBLE
             layoutHeaderSelection.visibility = View.GONE
+        }
+    }
+
+    private fun updateViewPagerSwipeEnabled() {
+        if (::viewPagerTabs.isInitialized) {
+            viewPagerTabs.isUserInputEnabled = !isSelectionModeActive && tabs.size > 1
         }
     }
 
@@ -2342,6 +2444,15 @@ class TabbedBrowserActivity : AppCompatActivity(),
         popupView.findViewById<View>(R.id.menuItemCopyFolderPath)?.setOnClickListener {
             popupWindow.dismiss()
             copyActiveFolderPath()
+        }
+
+        val itemTabGuide = popupView.findViewById<View>(R.id.menuItemTabGuide)
+        itemTabGuide?.visibility = View.VISIBLE
+        itemTabGuide?.setOnClickListener {
+            popupWindow.dismiss()
+            if (::tabGuideController.isInitialized) {
+                tabGuideController.startReplay(activeTabId)
+            }
         }
 
         popupView.findViewById<View>(R.id.menuItemSettings)?.setOnClickListener {

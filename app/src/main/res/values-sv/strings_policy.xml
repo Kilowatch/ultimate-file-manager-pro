@@ -626,6 +626,9 @@ ViewPager2 — Android-bibliotek för att glida mellan fragment och layouter. (A
 Lottie (com.airbnb.android:lottie) v6.3.0 — animationsbibliotek för att rendera Adobe After Effects-animationer på Android, som används för smidiga UI-animationer i hela appen. (Apache-2.0)
 </item>
         <item>
+Balloon (com.github.skydoves:balloon) v1.7.6 — lätt Android-verktygstips och riktningspekarbibliotek som används för interaktiva UI-guider. (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor) — lätt webbramverk som används för att driva den lokala filservern. (Apache-2.0)
 </item>
         <item>
@@ -1692,6 +1695,9 @@ AVIF Image Support
         <item>
 Lottie animationer
 </item>
+        <item>
+Interaktiva verktygstips och guider
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1729,6 +1735,9 @@ Avkodar och visar AVIF-bilder i den inbyggda visningsprogrammet via avif-coder (
 </item>
         <item>
 Återger smidiga UI-animationer i hela appen via Lottie-biblioteket v6.3.0 (com.airbnb.android:lottie)
+</item>
+        <item>
+Visar lokala verktygstips på enheten och interaktiva guider via ballongbiblioteket v1.7.6 (com.github.skydoves:balloon); samlar ingen data
 </item>
     </string-array>
 

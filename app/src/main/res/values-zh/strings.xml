@@ -18225,6 +18225,82 @@ Google Play 订单 ID %1$s 已链接到忠诚通行证 (%2$s)。\n
     <string name="tip_jar_beans_points">
 +150 忠诚度积分
 </string>
+
+    <!-- Interactive Mobile Tab Gestures Guide -->
+    <string name="tab_guide_menu_item">
+Tab 手势指南
+</string>
+    <string name="tab_guide_step_progress">
+%2$d 第 %1$d 步
+</string>
+    <string name="tab_guide_btn_skip">
+跳过
+</string>
+    <string name="tab_guide_btn_back">Back</string>
+    <string name="tab_guide_btn_next">Next</string>
+    <string name="tab_guide_btn_done">
+完毕
+</string>
+    <string name="tab_guide_live_success">
+好的！转到下一个技巧……
+</string>
+    <string name="tab_guide_live_success_final">
+一切就绪！享受使用标签浏览的乐趣。
+</string>
+    <string name="tab_guide_step_add_title">
+打开新标签
+</string>
+    <string name="tab_guide_step_add_desc">
+点击 + 按钮可从本地存储、SD/USB、网络共享或云存储打开另一个选项卡。
+</string>
+    <string name="tab_guide_step_add_hint">
+尝试点击上面的 +，或点击下一步
+</string>
+    <string name="tab_guide_step_duplicate_title">
+向下滑动即可复制
+</string>
+    <string name="tab_guide_step_duplicate_desc">
+在任何选项卡上向下滑动即可立即将其复制到当前文件夹中。
+</string>
+    <string name="tab_guide_step_duplicate_hint">
+尝试在突出显示的选项卡上向下滑动，或点击“下一步”
+</string>
+    <string name="tab_guide_step_switch_title">
+左右滑动切换
+</string>
+    <string name="tab_guide_step_switch_desc">
+打开多个选项卡时，向左或向右滑动文件列表可在选项卡之间平滑跳转。
+</string>
+    <string name="tab_guide_step_switch_hint">
+尝试在列表上向左或向右滑动，或点击“下一步”
+</string>
+    <string name="tab_guide_step_reorder_title">
+按住并拖动以重新排序
+</string>
+    <string name="tab_guide_step_reorder_desc">
+按住选项卡，然后向左或向右拖动以按任意顺序排列选项卡。
+</string>
+    <string name="tab_guide_step_reorder_hint">
+尝试按住并拖动选项卡，或点击“下一步”
+</string>
+    <string name="tab_guide_step_rename_title">
+双击重命名
+</string>
+    <string name="tab_guide_step_rename_desc">
+双击任何选项卡药丸即可在选项卡栏中为其指定自定义名称。
+</string>
+    <string name="tab_guide_step_rename_hint">
+尝试双击突出显示的选项卡，或点击“下一步”
+</string>
+    <string name="tab_guide_step_close_title">
+向上滑动关闭
+</string>
+    <string name="tab_guide_step_close_desc">
+向上滑动药片即可将其干净地关闭。当您练习时，您的原始标签将保持安全。
+</string>
+    <string name="tab_guide_step_close_hint">
+尝试在突出显示的选项卡上向上滑动，或点击“完成”
+</string>
 </resources>
 
 

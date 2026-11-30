@@ -1,154 +1,158 @@
-# Implementation Plan: Android 17 Local Network Access, Windows 11 NFS Compatibility & First-Run Setup Wizard Improvements
+# Implementation Plan: Interactive Mobile Tab Gestures Guide & Horizontal Tab Swiping
 
 ## Goals
-Satisfy all requirements and success criteria in `.plans/spec.md` and `.plans/clarifications.md`:
-1. **Android 17 Local Network Access:** Enforce contextual pre-prompt rationale dialogs, system permission requests, persistent permission-required banners, and automatic recovery on resume across **all** local-network entry points (Network Shares, Add Share, SMB/NFS/DLNA scanning, Network Browser, Web Share, Device Pairing, DLNA Server) with **all dialogs strictly adhering to `UFMStandard`** on Mobile and Android TV.
-2. **Windows 11 NFS Server Compatibility:** Restore `v2.1.4-FOSS` discovery, mounting, NFSv3/v4 auto-fallback, and browsing reliability for Windows 11 NFS servers (Windows Services for NFS, WinNFSd, haneWIN NFS Server).
-3. **First-Run Setup Wizard Enhancements:** Add a Mobile-only **Step 1: Appearance** screen (System / Light / Dark / AMOLED Black + Material You on Android 12+, skipped on TV) and default **Show hidden files** to **ON** for fresh installs only (preserving existing preferences in Reconfigure Mode).
+Deliver all requirements in `.plans/spec.md` and confirmed decisions in `.plans/clarifications.md`:
+1. Reliable, synchronized horizontal swipe-to-switch between open tabs on the browser content area (`ViewPager2`), disabled automatically during multi-select mode (`Q1`, `Q2`, `FR-06`–`FR-09`).
+2. A 6-step hybrid interactive Tab Gestures Guide on Mobile that auto-launches once on first Tabbed Mode entry (from Local, SD/USB, Network, or Cloud), persists seen state via Settings Backup & Restore, and can be replayed from the Tabbed Browser options menu (`Q3`, `FR-01`–`FR-05`).
+3. Accurate spotlight cutouts with touch pass-through, directional frosted-glass pointer callouts (`com.github.skydoves:balloon:1.7.6`), looping animated gesture cues, live gesture detection with automatic advancement, Back-step navigation (`Q4`), single-tab safety (`Q5`, `FR-10`–`FR-17`), full localization, and >80% R8 optimization scores (`NFR-01`–`NFR-06`).
 
 ## Architecture Overview
 
-```mermaid
-flowchart TD
-    A[Any LAN Entry Point on Android 17+] --> B{Loopback host?}
-    B -- Yes --> G[Proceed with LAN Action]
-    B -- No --> C{ACCESS_LOCAL_NETWORK granted?}
-    C -- Yes --> H[Hide Banner & Proceed]
-    C -- No --> D[Show UFMStandard Rationale Dialog]
-    D -- Continue --> E[OS RequestPermission / Open App Settings if permanently denied]
-    D -- Not Now / Cancel --> F[Show UFMStandard Permission Banner & Never Show 'No hosts found']
-    E -- Granted --> H
-    E -- Denied --> F
-    F -- Return from Settings onResume --> C
+### 1. Horizontal Tab Swiping (`ViewPager2` Hardening)
+- `TabbedBrowserActivity` already hosts tabs inside `viewPagerTabs: ViewPager2`, which supports horizontal paging across the file browser content area (`FileBrowserFragment` / `NetworkBrowserFragment`) while `recyclerTabs` handles horizontal tab-strip scrolling (`Q1`).
+- Add a centralized `updateViewPagerSwipeEnabled()` helper in `TabbedBrowserActivity` that sets:
+  ```kotlin
+  viewPagerTabs.isUserInputEnabled = !isCurrentTabInSelectionMode && tabs.size > 1
+  ```
+  Called from `updateSelectionHeader()`, `syncActiveTabSelectionState()`, `initSessionFromIntentOrSaved()`, `addNewTab()`, `duplicateTab()`, and `closeTab()` (`Q2`, `FR-08`).
+- In `viewPagerTabs`'s `OnPageChangeCallback`:
+  - Track `SCROLL_STATE_DRAGGING` so user-initiated horizontal swipes are distinguished from programmatic `setCurrentItem()` calls and reported to `TabGuideController` for Step 3 live completion.
+  - When swiping to another tab while `layoutSearchRow` is open, close/clear the search bar cleanly so filters do not leak across tabs (`FR-07`).
+
+### 2. Interactive Guide Architecture (Spotlight + Balloon Pointer + Pure State Machine)
+```
+TabbedBrowserActivity
+ ├── TabGuideStateMachine (pure Kotlin, JUnit-testable)
+ │    ├── 6 ordered TabGuideStep values
+ │    ├── Live gesture matching, Back/Next/Skip transitions
+ │    └── Safe close-target selection & last-tab protection
+ ├── TabGuidePreferences ("ufm_prefs" -> "tab_guide_seen")
+ │    └── Automatically covered by SettingsBackupManager ("ufm_prefs")
+ ├── TabGuideSpotlightView (in-activity overlay in activity_tabbed_browser.xml)
+ │    ├── Dimmed scrim with Path.Op.DIFFERENCE rounded-rect cutout
+ │    ├── Pulsing target ring + looping animated gesture indicator
+ │    └── Selective touch pass-through inside cutout corridor; absorbs outside taps
+ └── TabGuideController (coordinates spotlight, Balloon 1.7.6 pointer card, animations & hooks)
+      ├── Inflates layout_tab_guide_callout.xml inside skydoves:balloon:1.7.6
+      ├── Anchors Balloon below tab strip (or above/below swipe zone) with arrow aimed at target
+      ├── Uses isVisibleOverlay=false, isFocusable=false so live swipes & IME rename work seamlessly
+      └── Re-anchors on layout/rotation/scroll; cleans up onDestroy
 ```
 
-### Key Architectural Decisions
-1. **Centralized Permission + Reusable Banner Pattern:** Keep `LocalNetworkPermissionManager` as the single source of truth for API 37+ checks, rationale dialogs, and permanent-denial detection. Extract a reusable `layout_local_network_banner.xml` / `layout_local_network_banner_tv.xml` included in LAN activities so every screen shares identical `UFMStandard` frosted-glass banner visuals and behavior.
-2. **`UFMStandard` Dialog Enforcement:** Every touched or new dialog (`dialog_local_network_rationale*.xml`, `dialog_smb_scan*.xml`, `dialog_nfs_scan*.xml`, `dialog_dlna_scan*.xml`, and NFS error dialogs) uses `@drawable/bg_dialog_glass`, transparent `ColorDrawable(Color.TRANSPARENT)` window background, embedded vertically stacked `MaterialButton`s (Primary over Secondary), and TV D-pad focus selectors (`selector_tv_button_yellow` / `selector_tv_button`).
-3. **Subnet Resolution & NFS Compatibility Fixes:**
-   - Fix `NetworkInterfaceUtils.getActiveLocalIpv4()` to prioritize `ConnectivityManager`'s active Wi-Fi/Ethernet `LinkProperties` before `NetworkInterface` enumeration, and explicitly exclude cellular/VPN interfaces (`rmnet*`, `ccmni*`, `clat*`, `v4-*`).
-   - Fix `LibNfsClient` to apply `stripExportPrefix()` consistently across `listFiles`, `getFileSize`, `mkdir`, `delete`, and `rename`; percent-encode spaces/special characters in `buildNfsUrl()`; add `mountport=1058` fallback (haneWIN/WinNFSd) and anonymous UID/GID `-2` fallback (Windows Services for NFS); and allow Auto-mode NFSv4 fallback when NFSv3 returns `PATH_NOT_FOUND`.
-   - Fix `NfsDiscovery.queryExports()` to also fall back to `probeNfsV4Exports()` when `nfsListExports()` returns null/empty.
-4. **Wizard Step Insertion (`OnboardingAppearanceActivity`):**
-   - Implement as one Activity class (`OnboardingAppearanceActivity`) extending `BaseOnboardingStepActivity` with both `activity_onboarding_appearance.xml` and `activity_onboarding_appearance_tv.xml` (satisfying the one-activity/two-layouts rule), while routing TV straight to `OnboardingViewDensityActivity` (matching the existing TV skip pattern for Left-Handed FAB and Edge Drawer).
-   - Mobile wizard becomes 11 steps (Step 1 = Appearance); TV remains 8 steps.
+**Why `skydoves:balloon:1.7.6` + custom `TabGuideSpotlightView`:**
+- UFM is a View/XML application (`skydoves:balloon:2.x` is Compose Multiplatform only; `1.7.6` is the latest View-based release on Maven Central, Apache 2.0).
+- Standard modal showcase libraries (`TapTargetView`, `Balloon` modal overlay) block multi-touch gestures (swipe down, swipe up, double-tap, long-press drag, horizontal ViewPager2 swipe).
+- Pairing `Balloon 1.7.6` (non-modal directional pointer card with custom `UFMStandard` frosted glass layout, automatic arrow alignment, RTL support, and lifecycle awareness) with a lightweight in-activity `TabGuideSpotlightView` gives exact touch pass-through for all 6 live gestures while keeping accidental backdrop taps blocked.
 
 ## Files to Create
 
-### `app/src/main/res/layout/layout_local_network_banner.xml` & `app/src/main/res/layout/layout_local_network_banner_tv.xml` — Reusable Local Network Permission Banner
-- **What:** Reusable `UFMStandard` frosted-glass warning banner (`cardLocalNetBanner`, `txtBannerMessage`, `btnBannerGrant`) included by LAN activities (`NetworkShareManagerActivity`, `NetworkShareEditActivity`, `PremiumShareActivity`, `PremiumShareTvActivity`, `DevicePairingActivity`, `TvPairingActivity`, `DlnaHostActivity`).
-- **Key details:** Matches `@color/mobile_glass_card` / `@color/mobile_glass_stroke` on mobile and `@color/tv_glass_white_10` / `@drawable/selector_tv_button_yellow` on TV. Hidden (`visibility="gone"`) by default.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabGuideStep.kt`
+- **What:** Enum defining the 6 ordered guide steps (`ADD_TAB`, `SWIPE_DOWN_DUPLICATE`, `SWIPE_HORIZONTAL_SWITCH`, `LONG_PRESS_REORDER`, `DOUBLE_TAP_RENAME`, `SWIPE_UP_CLOSE`) along with their string resource IDs (title, description, live-hint) and gesture animation type (`TAP`, `SWIPE_DOWN`, `SWIPE_HORIZONTAL`, `LONG_PRESS_DRAG`, `DOUBLE_TAP`, `SWIPE_UP`).
+- **Key details:** Pure data/enum — no Android framework logging so it is directly usable in JVM unit tests.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/OnboardingAppearanceActivity.kt` — Wizard Step 1: Appearance
-- **What:** Mobile-first First-Run Setup Wizard step allowing new users to select Theme mode (`THEME_SYSTEM`, `THEME_LIGHT`, `THEME_DARK`, `THEME_AMOLED`) and toggle Material You (`MaterialYouPrefs`) on Android 12+.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabGuideStateMachine.kt`
+- **What:** Pure-Kotlin state machine governing guide progression, live gesture matching, Back navigation (`Q4`), replay state, and single-tab close protection (`Q5`, `FR-13`).
 - **Key details:**
-  - Extends `BaseOnboardingStepActivity` (`attachBaseContext`, `enableEdgeToEdge()`, inset listeners inherited).
-  - Calls `ThemeHelper.applyTheme(this)` before `super.onCreate(savedInstanceState)`.
-  - Uses `activity_onboarding_appearance.xml` (mobile) and `activity_onboarding_appearance_tv.xml` (TV companion).
-  - Applies selection live (`ThemeHelper.saveTheme` + `ThemeHelper.applyMode` + `MaterialYouPrefs.setEnabled` + `recreate()` when theme changes, preserving `EXTRA_RECONFIGURE_MODE`).
-  - `stepIndex = 1`, `stepTitleRes = R.string.onboarding_appearance_title`.
+  - `start(originalTabId: String?, isReplay: Boolean)`
+  - `currentStep(): TabGuideStep?`
+  - `stepNumber(): Int` / `totalSteps(): Int`
+  - `next(): TransitionResult` (`SHOW_STEP` or `COMPLETED`)
+  - `previous(): TransitionResult`
+  - `handleBackPress(): BackAction` (`PREVIOUS_STEP` when `index > 0`, `DISMISS` when `index == 0`)
+  - `onLiveGesture(step: TabGuideStep): Boolean` — returns `true` if `step` matches `currentStep()` and has not already completed this step.
+  - `selectCloseTargetIndex(tabIds: List<String>, activeTabId: String?): Int` — prefers a tab whose ID != `originalTabId` when `tabIds.size > 1`.
+  - `shouldProtectLastTabOnClose(tabCount: Int): Boolean` — `true` iff active on `SWIPE_UP_CLOSE` and `tabCount <= 1`.
 
-### `app/src/main/res/layout/activity_onboarding_appearance.xml` & `app/src/main/res/layout/activity_onboarding_appearance_tv.xml` — Appearance Step Layouts
-- **What:** Paired mobile and TV layouts following `activity_onboarding_hidden_files.xml` / `_tv.xml` conventions (`@drawable/bg_mobile_gradient`, `includeHeader`, `includeFooter`, live preview card, 4 glass theme option cards, and Android 12+ Material You toggle card).
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabGuidePreferences.kt`
+- **What:** Lightweight helper reading/writing `KEY_TAB_GUIDE_SEEN = "tab_guide_seen"` (default `false`) in `"ufm_prefs"` (already backed up by `SettingsBackupManager` and unaffected by `TabSessionManager.clearSession()`).
+- **Key details:** `hasSeenGuide(context: Context): Boolean`, `markGuideSeen(context: Context)` (uses background commit or standard `edit().putBoolean(...).apply()` consistent with `ufm_prefs`).
 
-### `app/src/test/java/za/kilowatch/ultimatefilemanager/network/LocalNetworkAndNfsRegressionTest.kt` — Unit Tests
-- **What:** JVM unit tests verifying:
-  - `LocalNetworkPermissionManager.isLoopbackAddress()` and permission gating logic.
-  - `LibNfsClient.normalizePath()`, `stripExportPrefix()`, and `buildNfsUrl()` with Windows export paths (drive letters, backslashes, spaces, trailing slashes).
-  - `NetworkInterfaceUtils` interface filtering (excluding cellular/VPN interfaces).
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabGuideSpotlightView.kt`
+- **What:** Custom `View` overlaid on `activity_tabbed_browser.xml` that draws the dimmed scrim, rounded-rectangle spotlight cutout, pulsing accent ring, and looping animated gesture indicator (`ic_touch_app` + motion trail).
+- **Key details:**
+  - `setTarget(cutoutRect: RectF, passThroughRect: RectF, cornerRadiusPx: Float, gestureType: TabGuideGestureType)`
+  - `showSuccessFeedback()` — briefly flashes a green checkmark / accent pulse when a live gesture succeeds.
+  - `clear()` — stops `ValueAnimator`s and hides the view (`View.GONE`).
+  - `onTouchEvent(event)`: checks if `ACTION_DOWN` is inside `passThroughRect`; if so, tracks `passingThrough = true` and returns `false` for the entire gesture sequence (`DOWN`/`MOVE`/`UP`/`CANCEL`); otherwise returns `true` to absorb stray touches.
+  - Respects `ValueAnimator.areAnimatorsEnabled()` for accessibility reduced motion (`NFR-03`).
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabGuideController.kt`
+- **What:** Activity-scoped coordinator that binds `TabGuideStateMachine`, `TabGuideSpotlightView`, `skydoves:balloon:1.7.6`, and `TabbedBrowserActivity` callbacks.
+- **Key details:**
+  - `maybeStartFirstRun(originalTabId: String?)` — starts if `!TabGuidePreferences.hasSeenGuide(activity)` and no startup dialog is blocking (`FR-01`, `FR-02`).
+  - `startReplay(originalTabId: String?)` — starts from Step 1 regardless of seen state (`FR-05`).
+  - `onLiveGesture(step: TabGuideStep)` — triggers success feedback, then auto-advances after ~650ms (cancelled safely on manual Next/Back/Dismiss).
+  - `onBackPressed(): Boolean` — delegates to `TabGuideStateMachine.handleBackPress()` (`Q4`).
+  - `onLayoutChanged()` / `onTabsChanged()` — recalculates target View coordinates (scrolling `recyclerTabs` to the target position first if needed) and repositions spotlight + Balloon.
+  - `dismiss(markSeen: Boolean)` — dismisses Balloon, clears SpotlightView, removes layout listeners, and marks seen if requested (`NFR-05`).
+
+### `app/src/main/res/layout/layout_tab_guide_callout.xml`
+- **What:** `UFMStandard` frosted-glass callout card layout inflated inside `Balloon 1.7.6`.
+- **Key details:**
+  - Uses `@drawable/bg_dialog_glass`, step badge (`Step X of 6`), bold title (`@color/mobile_text_primary`), concise body (`@color/mobile_text_secondary`), live-feedback row (hidden until live gesture succeeds), and bottom action row with `Skip`, `Back` (48dp touch targets), and primary `Next` / `Done` `MaterialButton` (`@style/Widget.Material3Expressive.Button`).
+
+### `app/src/test/java/za/kilowatch/ultimatefilemanager/tabs/TabGuideStateMachineTest.kt`
+- **What:** Plain-JUnit unit test suite covering step order, Next/Back/Skip transitions, Back-on-Step-1 dismiss, live gesture matching, non-original close target selection, and single-tab close protection.
 
 ## Files to Modify
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/LocalNetworkPermissionManager.kt`
-- **What:** Add helper to bind/update the reusable `layout_local_network_banner` (`bindBanner(...)`), refine permanent-denial messaging to mention Android 17's *Nearby devices* permission group, and ensure `showRationaleDialog()` works cleanly with both `ComponentActivity` and `Fragment` callers.
+### `gradle/libs.versions.toml` & `app/build.gradle.kts`
+- **What:** Add `com.github.skydoves:balloon:1.7.6` (Apache 2.0) to version catalog and `app/build.gradle.kts` `dependencies`.
+- **Key details:** Audit bundled consumer R8 rules inside the resolved AAR; add zero blanket wildcard rules; regenerate `app/src/main/res/raw/licenses.json` via `licensee`.
 
-### `app/src/main/res/layout/dialog_local_network_rationale.xml` & `dialog_local_network_rationale_tv.xml`
-- **What:** Verify `UFMStandard` compliance (frosted glass container, transparent window, primary-over-secondary buttons, TV D-pad focus) and ensure permanent-denial text guides users to *Settings → Permissions → Nearby devices*.
+### `app/src/main/res/layout/activity_tabbed_browser.xml`
+- **What:** Add `<za.kilowatch.ultimatefilemanager.tabs.TabGuideSpotlightView android:id="@+id/tabGuideSpotlight" ... />` as the top-most child of the root `ConstraintLayout` (`match_parent` × `match_parent`, `visibility="gone"`, `elevation="16dp"`).
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkShareManagerActivity.kt` (+ `activity_network_share_manager.xml`, `activity_network_share_manager_tv.xml`)
+### `app/src/main/res/layout/popup_header_options_menu.xml`
+- **What:** Add `menuItemTabGuide` (`visibility="gone"` by default, made `VISIBLE` in `TabbedBrowserActivity.showOptionsMenu()`) reusing existing `@drawable/ic_help` and `@string/tab_guide_menu_item` (`Q3`, `FR-05`).
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabbedBrowserActivity.kt`
 - **What:**
-  - Include `layout_local_network_banner` / `_tv`.
-  - Register `ActivityResultContracts.RequestPermission()`.
-  - Auto-show `UFMStandard` rationale dialog on `onCreate()` when `!LocalNetworkPermissionManager.hasPermission(this)` (once per visit); show persistent banner if declined.
-  - Re-check permission in `onResume()` to auto-clear the banner when returning from Settings.
+  1. Add `updateViewPagerSwipeEnabled()` and wire it into `updateSelectionHeader()`, `syncActiveTabSelectionState()`, `initSessionFromIntentOrSaved()`, `addNewTab()`, `duplicateTab()`, and `closeTab()` (`Q1`, `Q2`, `FR-06`–`FR-09`).
+  2. In `setupViewPager()` `OnPageChangeCallback`, track user-initiated drag (`SCROLL_STATE_DRAGGING`), close/clear search row on tab switch if active, and notify `tabGuideController.onLiveGesture(TabGuideStep.SWIPE_HORIZONTAL_SWITCH)`.
+  3. Initialize `tabGuideController` in `onCreate()`, launch `maybeStartFirstRun()` after `recyclerTabs` layout (or after startup `showNewTabDialog()` dismisses when `EXTRA_OPEN_NEW_TAB_DIALOG` is true) (`FR-01`, `FR-02`).
+  4. Hook live gesture callbacks into:
+     - `addNewTab()` -> `TabGuideStep.ADD_TAB`
+     - `duplicateTab()` -> `TabGuideStep.SWIPE_DOWN_DUPLICATE`
+     - `ItemTouchHelper.clearView()` (when a move actually occurred) -> `TabGuideStep.LONG_PRESS_REORDER`
+     - `onTabRenamed` -> `TabGuideStep.DOUBLE_TAP_RENAME`
+     - `closeTab()` -> check `tabGuideController.shouldProtectLastTabOnClose(tabs.size)`; if true, trigger `onLiveGesture(SWIPE_UP_CLOSE)` and return without closing the sole tab (`FR-13`, `Q5`); otherwise close tab and notify `onLiveGesture(SWIPE_UP_CLOSE)`.
+  5. Wire `setupBackNavigation()` to check `tabGuideController.onBackPressed()` first (`Q4`).
+  6. Wire `menuItemTabGuide` in `showOptionsMenu()` to call `tabGuideController.startReplay(activeTabId)` (`Q3`).
+  7. Clean up `tabGuideController.dismiss(markSeen = false)` in `onDestroy()`.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkShareEditActivity.kt` (+ `activity_network_share_edit.xml`, `activity_network_share_edit_tv.xml`, `dialog_smb_scan_*.xml`, `dialog_nfs_scan_*.xml`, `dialog_dlna_scan_*.xml`)
-- **What:**
-  - Include `layout_local_network_banner` / `_tv` and refresh in `onResume()`.
-  - Register `RequestPermission()` launcher with `pendingLocalNetAction: (() -> Unit)?` so granting permission immediately runs the requested scan/browse/test action.
-  - Gate `showScanDialog()` (SMB), `showNfsScanDialog()` (NFS), `showDlnaScanDialog()` (DLNA), `showShareBrowserDialog()`, and `testConnection()` (non-loopback) with `LocalNetworkPermissionManager.checkOrRequest()` so scan dialogs NEVER show `"No hosts/servers found"` when permission is missing.
-  - Audit and align all scan dialogs (`dialog_smb_scan_*`, `dialog_nfs_scan_*`, `dialog_dlna_scan_*`) and NFS error dialogs to strictly follow `UFMStandard` (including embedded primary-over-secondary `MaterialButton`s and TV D-pad focus).
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabAdapter.kt`
+- **What:** Expose a small helper or callback if needed for detecting when inline rename starts/cancels and retrieving the `AddTabViewHolder` position (`tabs.size`) cleanly for spotlight targeting.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/PremiumShareActivity.kt` & `PremiumShareTvActivity.kt` (+ layouts)
-- **What:** Gate `WebShareServer.start()` with `LocalNetworkPermissionManager.checkOrRequest()`, add permission-required banner + retry, and auto-start/clear banner on `onResume()` when permission is granted.
+### `app/src/main/res/values/strings.xml`
+- **What:** Add all translatable strings for the 6 guide steps (titles, descriptions, live hints), progress format (`Step %1$d of %2$d`), buttons (`Skip`, `Back`, `Next`, `Done`, `Nice!`), and menu item (`Tab Gestures Guide`).
+- **Key details:** No existing English strings modified; run `python -u translate_strings.py verify` as the final implementation task.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/DevicePairingActivity.kt` & `TvPairingActivity.kt` (+ layouts)
-- **What:** Gate `PairingDiscovery.discoverDevices()` and `PairingServer.start()` with `LocalNetworkPermissionManager.checkOrRequest()`, add permission-required banner + retry, and auto-resume on `onResume()`.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/server/DlnaHostActivity.kt` (+ layouts)
-- **What:** Gate `UfmDlnaServer` startup with `LocalNetworkPermissionManager.checkOrRequest()`, add permission-required banner + retry, and auto-resume on `onResume()`.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/DlnaDiscovery.kt` & `PairingDiscovery.kt`
-- **What:** Add `LocalNetworkPermissionManager.hasPermission(context)` early-return guard with warning log (matching `SmbDiscovery` and `NfsDiscovery`).
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserActivity.kt` & `NetworkBrowserFragment.kt`
-- **What:** Verify `onResume()` re-checks `LocalNetworkPermissionManager.hasPermission()` so returning from Android Settings automatically clears `cardLocalNetBanner` and reloads the share.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkInterfaceUtils.kt`
-- **What:** Prioritize `ConnectivityManager.activeNetwork` (`TRANSPORT_WIFI` / `TRANSPORT_ETHERNET`) `LinkProperties` IPv4 address first, and exclude cellular/VPN interfaces (`rmnet*`, `ccmni*`, `clat*`, `v4-*`, `p2p*`, `tun*`, `dummy*`) in the `NetworkInterface` fallback loop.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NfsDiscovery.kt`
-- **What:** Fall back to `probeNfsV4Exports(host)` when `nfsListExports(host)` returns null/empty (in addition to timeout/port-111-closed), and normalize Windows export paths cleanly.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/LibNfsClient.kt`
-- **What:**
-  - Use `stripExportPrefix(share, remotePath)` consistently in `listFiles()`, `getFileSize()`, `mkdir()`, `delete()`, and `rename()`.
-  - Percent-encode spaces and unsafe path characters in `buildNfsUrl()` while keeping `/` and `:` intact.
-  - Add `mountport=1058` fallback (haneWIN / WinNFSd) alongside `mountport=20048` on portmapper failure.
-  - Add anonymous Windows Services for NFS (`uid=-2, gid=-2`) fallback when `username` is blank and `uid=0` returns `EACCES`.
-  - Allow Auto-mode fallback from NFSv3 to NFSv4 when NFSv3 returns `PATH_NOT_FOUND`.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/BaseOnboardingStepActivity.kt`
-- **What:**
-  - Shift step indices from 1..10 to 1..11 (1 = Appearance [Mobile-only], 2 = View Density, ..., 9 = Hidden Files, 10 = App Lock, 11 = Diagnostics).
-  - Update `maxSteps` (`if (isTv) 8 else 11`), `calculateDisplayStepIndex()`, `isLastStep()`, `getNextStepIntent()`, and `getPreviousStepIntent()`.
-  - In `skipRemainingAndFinish()`, default `HiddenFilesManager.isShowHiddenFilesEnabled = true` on fresh installs (`!isReconfigureMode`) when skipping before Step 9, while preserving the user's saved value in Reconfigure Mode.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/OnboardingHiddenFilesActivity.kt` & other `Onboarding*Activity.kt`
-- **What:**
-  - Shift `stepIndex` by +1 in all 10 existing `Onboarding*Activity` classes (View Density = 2, Font Size = 3, Scrolling Text = 4, Hold Duration = 5, Left-Handed FAB = 6, Edge Drawer = 7, Recycle Bin = 8, Hidden Files = 9, App Lock = 10, Diagnostics = 11).
-  - In `OnboardingHiddenFilesActivity`: pre-select `showHidden = true` on fresh installs (`!isReconfigureMode`), and keep `showHidden = HiddenFilesManager.isShowHiddenFilesEnabled` in Reconfigure Mode.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/WelcomeActivity.kt`, `settings/SettingsActivity.kt`, & `AndroidManifest.xml`
-- **What:**
-  - Register `OnboardingAppearanceActivity` in `AndroidManifest.xml` (`android:exported="false"`).
-  - Launch `OnboardingAppearanceActivity` on mobile and `OnboardingViewDensityActivity` on TV from both `WelcomeActivity` (fresh install) and `SettingsActivity` (Reconfigure Mode).
-
-### `app/src/main/res/values/strings.xml` (+ non-English cleanup & `translate_strings.py verify`)
-- **What:** Add new strings for Appearance wizard step, Android 17 Nearby Devices settings guidance, and updated Hidden Files default/security explanation. Delete any modified English string keys from `values-*/strings.xml` before running `python -u translate_strings.py verify`.
+### `app/src/main/res/values/strings_policy.xml`, `WEBSITE/UFMTerms.html`, `WEBSITE/UFMPrivacyPolicy.html`, `URL/UFMTerms.html`, `PolicyViewBuilder.kt` & `app/src/main/res/raw/licenses.json`
+- **What:** Add `Balloon (com.github.skydoves:balloon) v1.7.6` (Apache-2.0) to `strings_policy.xml` (cleaning up any modified English keys from `values-*/strings_policy.xml`), `WEBSITE/UFMTerms.html`, `WEBSITE/UFMPrivacyPolicy.html`, `URL/UFMTerms.html`, and `PolicyViewBuilder.kt` (if programmatic), then regenerate `licenses.json` via Gradle `licensee` task (`new_dependency_checklist.md`).
 
 ## Data Model
-- No Room database schema changes.
-- No new SharedPreferences files (reuses existing `ufm_local_network_prefs`, `ufm_prefs` via `ThemeHelper`, `MaterialYouPrefs`, and `HiddenFilesManager`, all already registered in `SettingsBackupManager`).
+- **Preference:** `"ufm_prefs"` → `"tab_guide_seen": Boolean` (default `false`). Already included in `SettingsBackupManager.kt` export/import.
+- **No database or schema changes.**
 
 ## Dependencies
-- No new Gradle dependencies required. Uses existing AndroidX Activity Result API, Material 3 Expressive components, `libnfs` JNI bridge, and JUnit 4 for unit tests.
+- `com.github.skydoves:balloon:1.7.6` (Maven Central, Apache-2.0) — latest View-based Android tooltip/pointer library for directional callouts anchored to tab strip and browser views without blocking live touch gestures.
 
 ## Test Plan
-1. **Unit Tests (`./gradlew testMobileGoogleDebugUnitTest`):**
-   - `LocalNetworkPermissionManager.isLoopbackAddress()` (IPv4/IPv6 localhost vs LAN IPs).
-   - `LibNfsClient.stripExportPrefix()`, `normalizePath()`, and `buildNfsUrl()` with Windows paths (`/C/My Share`, `C:\Media`, `/export/`).
-   - `NetworkInterfaceUtils` interface priority and cellular/VPN exclusion.
-2. **Build Verification (`./gradlew assembleMobileGoogleDebug`):**
-   - Clean compilation of Mobile Google Debug APK with zero errors.
-3. **Manual Verification (Standard Android Device + TV Emulator/Device):**
-   - Verify First-Run Setup Wizard starts on Step 1: Appearance (Mobile), applies Light/Dark/AMOLED/System + Material You live, skips Appearance on TV, and defaults Hidden Files to ON on fresh install while preserving existing preference in Reconfigure Mode.
-   - Verify all modified/new dialogs (`UFMStandard`: glass background, transparent window, embedded buttons, TV D-pad focus).
-   - Verify SMB/NFS/DLNA scanning and Windows 11 NFS connection/browsing.
-   - Verify `python -u translate_strings.py verify` passes with zero missing keys.
+- **Unit Tests:** `./gradlew testMobileGoogleDebugUnitTest` — run `TabGuideStateMachineTest` covering all 6 steps, Next/Back/Skip, Back-on-Step-1 dismiss, live gesture matching, duplicate target selection, and single-tab close protection.
+- **Build & License Verification:** `./gradlew assembleMobileGoogleDebug licenseeAndroidMobileGoogleDebug` — verify clean compilation and `balloon` presence in `app/src/main/res/raw/licenses.json`.
+- **R8 Release Check:** `./gradlew assembleMobileGoogleRelease` + `r8-analyzer` audit to verify Optimization, Obfuscation, and Shrinking scores remain >80%.
+- **Translations:** `python -u translate_strings.py verify`.
+- **Manual Device Verification (Mobile):**
+  - Fresh/reset `tab_guide_seen`: open Tabbed Mode from Local, Network, and Cloud; confirm auto-launch after tab bar layout (and after startup New Tab dialog if opened via "New Tab").
+  - Test both live gestures and Next/Back/Skip on all 6 steps.
+  - Verify horizontal swipe switches tabs when ≥2 tabs are open, syncs tab bar/breadcrumbs/badge, and is disabled during multi-select mode.
+  - Verify Step 6 closes duplicate tab when ≥2 tabs exist, and protects the sole tab when only 1 tab exists.
+  - Verify System Back steps backward and dismisses on Step 1.
+  - Verify replay via Tabbed Browser options menu, keyboard appearance during Step 5 rename, screen rotation, and Light/Dark/AMOLED/Material You themes.
 
 ## Risks & Mitigations
-- **Theme `recreate()` in `OnboardingAppearanceActivity` losing Reconfigure Mode or focus:** Save `isReconfigureMode` in `intent` (preserved across `recreate()` automatically) and restore selected theme/Material You state from `ThemeHelper`/`MaterialYouPrefs` in `onCreate()`.
-- **Step index off-by-one across 11 onboarding activities:** Centralize step routing and display-index mapping in `BaseOnboardingStepActivity` and verify every `Onboarding*Activity.stepIndex` sequentially from 1 to 11.
-- **No physical Android 17 device locally:** Cover API 37 gating branches thoroughly with unit tests and code inspection of every `ActivityResultLauncher` + `onResume()` hook.
-- **NFS fallback timeouts slowing Auto mode:** Keep fallback order fast (NFSv3 → portmapper/1058/20048 → NFSv4.2/4.1/4.0) with existing short timeouts and early exits on unreachable hosts.
+- **Balloon PopupWindow stealing touches or IME focus during Step 5 Rename** → Configure Balloon with `setIsVisibleOverlay(false)`, `setFocusable(false)`, `setDismissWhenTouchOutside(false)`, and temporarily hide/reposition Balloon while `tab.isEditing == true` so the keyboard and `EditText` have unobstructed focus.
+- **Swipe-down on tab pill colliding with callout card** → Anchor Balloon with an extra vertical offset (`~44dp` below the tab strip) so the swipe-down travel distance (`36dp` threshold in `TabAdapter`) is completely clear.
+- **RecyclerView tab pill off-screen when many tabs are open** → Call `recyclerTabs.scrollToPosition(targetPos)` and `recyclerTabs.post { ... }` before measuring `getLocationInWindow()` for the spotlight cutout.
+- **R8 score regression from new dependency** → `balloon:1.7.6` is small and ships clean consumer rules; inspect its AAR `proguard.txt` and verify release R8 scores >80% before completing.

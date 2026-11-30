@@ -626,6 +626,9 @@ ViewPager2 — مكتبة Android للانتقال بين الأجزاء وال�
 Lottie (com.airbnb.android:lottie) v6.3.0 — مكتبة الرسوم المتحركة لعرض الرسوم المتحركة لـ Adobe After Effects أصلاً على Android، وتستخدم لرسوم متحركة سلسة لواجهة المستخدم في جميع أنحاء التطبيق. (أباتشي-2.0)
 </item>
         <item>
+Balloon (com.github.skydoves:balloon) v1.7.6 - تلميح أدوات Android خفيف الوزن ومكتبة مؤشر الاتجاه المستخدمة لأدلة واجهة المستخدم التفاعلية. (أباتشي-2.0)
+</item>
+        <item>
 Ktor (io.ktor) — إطار عمل ويب خفيف الوزن يُستخدم لتشغيل خادم الملفات المحلي. (أباتشي-2.0)
 </item>
         <item>
@@ -1694,6 +1697,9 @@ Amazon Web Services والموفرون المتوافقون
         <item>
 رسوم Lottie المتحركة
 </item>
+        <item>
+تلميحات الأدوات والأدلة التفاعلية
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1731,6 +1737,9 @@ Amazon Web Services والموفرون المتوافقون
 </item>
         <item>
 يعرض حركات واجهة مستخدم سلسة في جميع أنحاء التطبيق عبر مكتبة Lottie الإصدار 6.3.0 (com.airbnb.android:lottie)
+</item>
+        <item>
+يعرض تلميحات أدوات توجيهية محلية على الجهاز وأدلة تفاعلية عبر الإصدار 1.7.6 من مكتبة Balloon (com.github.skydoves:balloon)؛ لا يجمع أي بيانات
 </item>
     </string-array>
 

@@ -18226,6 +18226,82 @@ Tidak Dapat Menghubungkan Pesanan
     <string name="tip_jar_beans_points">
 +150 Poin Loyalitas
 </string>
+
+    <!-- Interactive Mobile Tab Gestures Guide -->
+    <string name="tab_guide_menu_item">
+Panduan Gerakan Tab
+</string>
+    <string name="tab_guide_step_progress">
+Langkah %1$d dari %2$d
+</string>
+    <string name="tab_guide_btn_skip">
+Melewati
+</string>
+    <string name="tab_guide_btn_back">Back</string>
+    <string name="tab_guide_btn_next">Next</string>
+    <string name="tab_guide_btn_done">
+Selesai
+</string>
+    <string name="tab_guide_live_success">
+Bagus! Pindah ke tip berikutnya…
+</string>
+    <string name="tab_guide_live_success_final">
+Sudah siap! Nikmati menjelajah dengan tab.
+</string>
+    <string name="tab_guide_step_add_title">
+Buka Tab Baru
+</string>
+    <string name="tab_guide_step_add_desc">
+Ketuk tombol + untuk membuka tab lain dari Penyimpanan lokal, SD/USB, Berbagi jaringan, atau Penyimpanan cloud.
+</string>
+    <string name="tab_guide_step_add_hint">
+Coba ketuk + di atas, atau ketuk Berikutnya
+</string>
+    <string name="tab_guide_step_duplicate_title">
+Geser ke Bawah untuk Menggandakan
+</string>
+    <string name="tab_guide_step_duplicate_desc">
+Geser ke bawah pada pil tab mana pun untuk langsung menduplikasinya di folder saat ini.
+</string>
+    <string name="tab_guide_step_duplicate_hint">
+Coba geser ke bawah pada tab yang disorot, atau ketuk Berikutnya
+</string>
+    <string name="tab_guide_step_switch_title">
+Gesek ke Kiri atau Kanan untuk Beralih
+</string>
+    <string name="tab_guide_step_switch_desc">
+Saat beberapa tab terbuka, geser ke kiri atau kanan melintasi daftar file untuk berpindah antar tab dengan lancar.
+</string>
+    <string name="tab_guide_step_switch_hint">
+Coba geser ke kiri atau kanan pada daftar, atau ketuk Berikutnya
+</string>
+    <string name="tab_guide_step_reorder_title">
+Tahan &amp; Seret untuk Menyusun Ulang
+</string>
+    <string name="tab_guide_step_reorder_desc">
+Tekan dan tahan tab, lalu seret ke kiri atau kanan untuk menyusun tab dalam urutan apa pun.
+</string>
+    <string name="tab_guide_step_reorder_hint">
+Coba tahan dan seret tab, atau ketuk Berikutnya
+</string>
+    <string name="tab_guide_step_rename_title">
+Ketuk dua kali untuk Mengganti Nama
+</string>
+    <string name="tab_guide_step_rename_desc">
+Ketuk dua kali pil tab mana pun untuk memberinya nama khusus tepat di bilah tab.
+</string>
+    <string name="tab_guide_step_rename_hint">
+Coba ketuk dua kali tab yang disorot, atau ketuk Berikutnya
+</string>
+    <string name="tab_guide_step_close_title">
+Geser ke Atas untuk Menutup
+</string>
+    <string name="tab_guide_step_close_desc">
+Gesek ke atas pada tab pil untuk menutupnya dengan bersih. Tab asli Anda tetap aman saat Anda berlatih.
+</string>
+    <string name="tab_guide_step_close_hint">
+Coba geser ke atas pada tab yang disorot, atau ketuk Selesai
+</string>
 </resources>
 
 

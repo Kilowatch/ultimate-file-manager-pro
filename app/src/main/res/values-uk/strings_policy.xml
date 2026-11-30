@@ -626,13 +626,16 @@ ViewPager2 — бібліотека Android для ковзання між фр�
 Lottie (com.airbnb.android:lottie) v6.3.0 — бібліотека анімації для рендерингу анімації Adobe After Effects на Android, яка використовується для плавної анімації інтерфейсу користувача в усій програмі. (Apache-2.0)
 </item>
         <item>
+Повітряна куля (com.github.skydoves:balloon) v1.7.6 — легка бібліотека спливаючих підказок і покажчиків для Android, яка використовується для інтерактивних інтерфейсів. (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor) — легкий веб-фреймворк, який використовується для роботи локального файлового сервера. (Apache-2.0)
 </item>
         <item>
 PDFBox-Android (com.tom-roush:pdfbox-android) — бібліотека для відтворення та перегляду PDF-документів у нативному вигляді. (Apache-2.0)
 </item>
         <item>
-ExoPlayer / Media3 (androidx.media3) — розширений медіаплеєр для надійного відтворення відео та аудіо. (Apache-2.0)
+ExoPlayer / Media3 (androidx.media3) — вдосконалений медіаплеєр для надійного відтворення відео та аудіо. (Apache-2.0)
 </item>
         <item>
 Бібліотека автентифікації Microsoft (MSAL) — нативно обробляє автентифікацію API OneDrive. (MIT)
@@ -1694,6 +1697,9 @@ Amazon Web Services та сумісні провайдери
         <item>
 Анімації Lottie
 </item>
+        <item>
+Інтерактивні підказки та посібники
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1731,6 +1737,9 @@ Google Play In-App Review API для збору відгуків користу�
 </item>
         <item>
 Забезпечує плавну анімацію інтерфейсу в усьому застосунку за допомогою бібліотеки Lottie v6.3.0 (com.airbnb.android:lottie)
+</item>
+        <item>
+Відображає локальні спливаючі підказки та інтерактивні посібники на пристрої через бібліотеку Balloon v1.7.6 (com.github.skydoves:balloon); не збирає дані
 </item>
     </string-array>
 

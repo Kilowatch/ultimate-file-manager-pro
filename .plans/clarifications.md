@@ -1,42 +1,31 @@
-# Clarifications: Android 17 Local Network Access, Windows 11 NFS Compatibility & First-Run Setup Wizard Improvements
+# Clarifications: Interactive Mobile Tab Gestures Guide & Horizontal Tab Swiping
 
 ## Status
-Answers received — ready for `/tasks`
+Answers received — ready for `/plan` (and `/tasks` once `/plan` is approved).
 
 ## Questions and Answers
 
-### UI and Layout
-**Q1.** The First-Run Setup Wizard already has Step 1: View Density & Layout (`OnboardingViewDensityActivity`). For the new Appearance step, which options should it include?
-**A:** All 4 theme modes (**System Default, Light, Dark, and AMOLED Black**) + **Material You (Dynamic Color)** toggle on Android 12+ mobile. (Layout/View remains in the existing dedicated View Density step.)
-
-**Q2.** On Android TV, the app currently uses a fixed dark TV theme (`Theme.UltimateFileManager.Tv`). Should the new Appearance step be skipped on Android TV or shown with TV-specific options?
-**A:** **Skip the Appearance step on Android TV** (same pattern as Left-Handed FAB and Edge Drawer), since TV uses a fixed dark theme.
-
-### Navigation and Entry Points
-**Q3.** Where in the First-Run Setup Wizard order should the new Appearance step be placed?
-**A:** **Step 1** (before View Density), so the chosen theme applies immediately to the rest of the wizard. (Total steps: 11 on Mobile, 8 on Android TV.)
-
-**Q4.** On Android 17, when Local Network Access is not yet granted and the user opens the Network Shares screen, should the rationale dialog pop up automatically on screen open or only after tapping an action?
-**A:** **Auto-show the rationale dialog immediately on opening Network Shares** (when permission is not yet granted), plus display a **persistent permission-required banner** with a Grant / Open Settings action if the user declines.
+### UI and Layout / Gesture Scope
+**Q1.** Where should swiping left/right switch between open tabs?
+**A:** Swipe on the browser content area (file list/grid) only; tab strip horizontal drag stays reserved for scrolling tabs.
 
 ### Business Logic and Edge Cases
-**Q5.** How should the Windows 11 NFS server compatibility fix be scoped?
-**A:** **Audit and fix all post-`v2.1.4` NFS regressions** across discovery, mount/NFSv3–v4 auto-fallback, and Windows export paths (supporting Windows Services for NFS, WinNFSd, and haneWIN NFS Server).
+**Q2.** How should horizontal tab swiping behave when files are selected (multi-select mode)?
+**A:** Disable horizontal tab swiping while in multi-select mode so selecting files never accidentally switches tabs. Re-enable swiping once selection mode is exited.
 
-**Q6.** In Setup Wizard Reconfigure Mode (when an existing user re-opens the wizard from Settings), should the Hidden Files step load their currently saved setting?
-**A:** **Yes** — load the user's current saved preference in Reconfigure Mode; pre-select **Show hidden files = ON** only on fresh installs (and when skipping remaining steps during a fresh install).
+**Q5.** If a user taps Next on Steps 1–2 (so only 1 tab is open when reaching Switch, Reorder, and Close), how should the guide handle those steps?
+**A:** Keep their single tab untouched — still show the animated gesture cue and explanation, and let them tap Next/Done to continue (and on Step 6, if they swipe up on their sole tab, acknowledge completion without closing it).
 
-### Testing and Acceptance
-**Q7.** What test environment will be available for `/test` verification?
-**A:** **Unit tests** for Android 17 permission gating and Windows 11 NFS discovery/path/fallback logic + **standard Android device testing** (no Android 17 physical device locally).
+### Navigation and Entry Points
+**Q3.** Where should users be able to replay the interactive guide on demand?
+**A:** Tabbed Browser options menu only ("Tab Gestures Guide"). No separate Settings card/row is needed.
 
-### Anything Else
-**Q8.** Dialog styling requirement confirmed by user.
-**A:** **All dialogs** created or modified across this feature (Local Network rationale dialog, SMB/NFS/DLNA scan dialogs, permission-required states, and NFS error dialogs) must strictly follow `UFMStandard` (frosted glass container, transparent window background, embedded primary-over-secondary buttons, Mobile & TV button styles, and D-pad focus support on TV).
+**Q4.** When the interactive guide is open, what should pressing the system Back button / gesture do?
+**A:** Go back to the previous step, and dismiss the guide if on Step 1 (never exiting Tabbed Mode directly while the guide is open).
 
 ## Spec / Plan Impact
-- **`.plans/spec.md`:** Updated to align FR-01, FR-16, NFR-01, NFR-02, and Success Criteria with Q1–Q4 and the explicit `UFMStandard` dialog compliance requirement (Q8).
-- **`.plans/plan.md`:** Cross-checked against `.plans/spec.md` and all 8 clarifications. No open ambiguities or architectural conflicts remain. Note: reuse existing `item_banner_local_network_permission.xml` (plus a TV companion if needed) instead of duplicating a new mobile banner layout.
+- **spec.md:** All five answers align cleanly with `.plans/spec.md` and resolve the minor ambiguities in `FR-05` (menu-only replay), `FR-06`/`FR-09` (browser content area only, disabled during multi-select mode), and Back-button / single-tab edge cases. No breaking changes to `spec.md` are required.
+- **plan.md:** Not yet generated for this feature. All confirmed decisions above will be incorporated directly into `/plan`.
 
-## Confirmed — Ready for /tasks
-All 8 clarification items have been answered and cross-checked against `.plans/spec.md` and `.plans/plan.md`. No gaps remain — ready to proceed directly to `/tasks`.
+## Confirmed — Ready for Next Phase
+All clarification questions have been answered and recorded. Since `/plan` has not been run yet for this feature, run `/plan` next to design the architecture (including researching the latest Android spotlight/guide dependency and auditing R8 rules), and then `/tasks`.

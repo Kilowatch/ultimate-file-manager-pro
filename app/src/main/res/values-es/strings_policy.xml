@@ -626,10 +626,13 @@ ViewPager2: biblioteca de Android para deslizarse entre fragmentos y diseños. (
 Lottie (com.airbnb.android:lottie) v6.3.0: biblioteca de animación para renderizar animaciones de Adobe After Effects de forma nativa en Android, utilizada para animaciones de UI fluidas en toda la aplicación. (Apache-2.0)
 </item>
         <item>
+Balloon (com.github.skydoves:balloon) v1.7.6: biblioteca ligera de información sobre herramientas de Android y punteros direccionales utilizada para guías de interfaz de usuario interactivas. (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor): marco web liviano utilizado para alimentar el servidor de archivos local. (Apache-2.0)
 </item>
         <item>
-PDFBox-Android (com.tom-roush:pdfbox-android): biblioteca para renderizar y ver documentos PDF de forma nativa. (Apache-2.0)
+PDFBox-Android (com.tom-roush:pdfbox-android): biblioteca para renderizar y visualizar documentos PDF de forma nativa. (Apache-2.0)
 </item>
         <item>
 ExoPlayer / Media3 (androidx.media3): reproductor multimedia avanzado para una reproducción sólida de vídeo y audio. (Apache-2.0)
@@ -1696,6 +1699,9 @@ Compatibilidad con imágenes AVIF
         <item>
 Animaciones Lottie
 </item>
+        <item>
+Información sobre herramientas y guías interactivas
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1733,6 +1739,9 @@ Renderiza animaciones fluidas de interfaz en toda la aplicación mediante la lib
 </item>
         <item>
 Renderiza animaciones de interfaz fluidas en toda la aplicación mediante la biblioteca Lottie v6.3.0 (com.airbnb.android:lottie)
+</item>
+        <item>
+Muestra información sobre herramientas direccionales locales en el dispositivo y guías interactivas a través de la biblioteca Balloon v1.7.6 (com.github.skydoves:balloon); no recopila datos
 </item>
     </string-array>
 

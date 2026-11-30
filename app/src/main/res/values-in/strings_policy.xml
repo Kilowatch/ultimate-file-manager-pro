@@ -626,6 +626,9 @@ ViewPager2 — Pustaka Android untuk berpindah antar fragmen dan tata letak. (Ap
 Lottie (com.airbnb.android:lottie) v6.3.0 — pustaka animasi untuk merender animasi Adobe After Effects secara asli di Android, digunakan untuk animasi UI yang halus di seluruh aplikasi. (Apache-2.0)
 </item>
         <item>
+Balloon (com.github.skydoves:balloon) v1.7.6 — tooltip Android ringan dan pustaka penunjuk arah yang digunakan untuk panduan UI interaktif. (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor) — kerangka web ringan yang digunakan untuk memberi daya pada Server File lokal. (Apache-2.0)
 </item>
         <item>
@@ -644,7 +647,7 @@ OkHttp (com.squareup.okhttp3) — klien HTTP &amp; HTTP/2 yang tangguh untuk per
 Gson (com.google.code.gson) — Pustaka pemrosesan JSON yang digunakan untuk integrasi penyimpanan cloud. (Apache-2.0)
 </item>
         <item>
-Browser AndroidX (androidx.browser) — Dukungan Tab Kustom Chrome untuk autentikasi API Google Drive. (Apache-2.0)
+Browser AndroidX (androidx.browser) — Dukungan Tab Khusus Chrome untuk autentikasi API Google Drive. (Apache-2.0)
 </item>
         <item>
 ZXing (com.google.zxing:core) — perpustakaan pemrosesan gambar kode batang. (Apache-2.0)
@@ -1696,6 +1699,9 @@ Dukungan Gambar AVIF
         <item>
 Animasi Lottie
 </item>
+        <item>
+Tooltip &amp; Panduan Interaktif
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1733,6 +1739,9 @@ Merender animasi UI yang halus di seluruh aplikasi melalui pustaka Lottie v6.3.0
 </item>
         <item>
 Merender animasi UI yang halus di seluruh aplikasi melalui pustaka Lottie v6.3.0 (com.airbnb.android:lottie)
+</item>
+        <item>
+Menampilkan tooltip arah lokal pada perangkat dan panduan interaktif melalui perpustakaan Balloon v1.7.6 (com.github.skydoves:balloon); tidak mengumpulkan data
 </item>
     </string-array>
 

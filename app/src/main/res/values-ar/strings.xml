@@ -18228,6 +18228,82 @@ Bookmark Hub
     <string name="tip_jar_beans_points">
 +150 نقطة ولاء
 </string>
+
+    <!-- Interactive Mobile Tab Gestures Guide -->
+    <string name="tab_guide_menu_item">
+دليل إيماءات علامة التبويب
+</string>
+    <string name="tab_guide_step_progress">
+الخطوة %1$d من %2$d
+</string>
+    <string name="tab_guide_btn_skip">
+يتخطى
+</string>
+    <string name="tab_guide_btn_back">Back</string>
+    <string name="tab_guide_btn_next">Next</string>
+    <string name="tab_guide_btn_done">
+منتهي
+</string>
+    <string name="tab_guide_live_success">
+لطيف - جيد! الانتقال إلى النصيحة التالية…
+</string>
+    <string name="tab_guide_live_success_final">
+كل شيء جاهز! استمتع بالتصفح باستخدام علامات التبويب.
+</string>
+    <string name="tab_guide_step_add_title">
+افتح علامة تبويب جديدة
+</string>
+    <string name="tab_guide_step_add_desc">
+اضغط على الزر + لفتح علامة تبويب أخرى من التخزين المحلي أو SD/USB أو مشاركات الشبكة أو التخزين السحابي.
+</string>
+    <string name="tab_guide_step_add_hint">
+حاول الضغط على + أعلاه، أو اضغط على التالي
+</string>
+    <string name="tab_guide_step_duplicate_title">
+اسحب لأسفل للتكرار
+</string>
+    <string name="tab_guide_step_duplicate_desc">
+اسحب لأسفل على أي قرص لوحي لتكراره على الفور في مجلده الحالي.
+</string>
+    <string name="tab_guide_step_duplicate_hint">
+حاول التمرير لأسفل على علامة التبويب المميزة، أو اضغط على التالي
+</string>
+    <string name="tab_guide_step_switch_title">
+اسحب لليسار أو لليمين للتبديل
+</string>
+    <string name="tab_guide_step_switch_desc">
+عند فتح علامات تبويب متعددة، اسحب لليسار أو لليمين عبر قائمة الملفات للانتقال بسلاسة بين علامات التبويب.
+</string>
+    <string name="tab_guide_step_switch_hint">
+حاول التمرير لليسار أو لليمين في القائمة، أو اضغط على التالي
+</string>
+    <string name="tab_guide_step_reorder_title">
+اضغط مع الاستمرار واسحب لإعادة الترتيب
+</string>
+    <string name="tab_guide_step_reorder_desc">
+اضغط مع الاستمرار على علامة التبويب، ثم اسحبها إلى اليسار أو اليمين لترتيب علامات التبويب بأي ترتيب.
+</string>
+    <string name="tab_guide_step_reorder_hint">
+حاول الضغط مع الاستمرار على علامة تبويب وسحبها، أو اضغط على \"التالي\".
+</string>
+    <string name="tab_guide_step_rename_title">
+انقر نقرًا مزدوجًا لإعادة التسمية
+</string>
+    <string name="tab_guide_step_rename_desc">
+انقر نقرًا مزدوجًا فوق أي قرص علامة تبويب لمنحه اسمًا مخصصًا في شريط علامات التبويب مباشرةً.
+</string>
+    <string name="tab_guide_step_rename_hint">
+حاول النقر نقرًا مزدوجًا فوق علامة التبويب المميزة، أو اضغط على التالي
+</string>
+    <string name="tab_guide_step_close_title">
+اسحب لأعلى للإغلاق
+</string>
+    <string name="tab_guide_step_close_desc">
+اسحب لأعلى على قرص التبويب لإغلاقه بشكل نظيف. تظل علامة التبويب الأصلية آمنة أثناء التدريب.
+</string>
+    <string name="tab_guide_step_close_hint">
+حاول التمرير سريعًا لأعلى على علامة التبويب المميزة، أو اضغط على \"تم\".
+</string>
 </resources>
 
 

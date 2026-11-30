@@ -1,31 +1,33 @@
-# Code Review: v2.2.9 — Android 17 Local Network Access, Windows 11 NFS Compatibility & First-Run Setup Wizard Improvements
+# Code Review: Interactive Mobile Tab Gestures Guide & Horizontal Tab Swiping
 
 ## Summary
-The implementation across all 21 completed tasks is clean, well-structured, and builds with zero errors (`assembleMobileGoogleDebug` green; `LocalNetworkAndNfsRegressionTest` 7/7 green). Android 17 Local Network permission gating is consistently applied across LAN entry points, `UFMStandard` dialog alignment is clean on both Mobile and TV, Windows 11 NFS fallbacks in `LibNfsClient` are strictly bounded with proper handle cleanup, and the new `OnboardingAppearanceActivity` follows all Android Activity conventions (`attachBaseContext`, edge-to-edge, paired mobile/TV layouts). One Major lifecycle/toggle issue in `DlnaHostActivity` and two Minor issues were identified and should be resolved before `/securitycheck`.
+The implementation is well-structured, clean, and adheres closely to the approved spec, clarifications, and UFM conventions. Separating the guide logic into a pure-Kotlin `TabGuideStateMachine` (with 8 passing plain-JUnit tests and zero `android.util.Log` calls), a hardware-accelerated `TabGuideSpotlightView`, and a lifecycle-aware `TabGuideController` using `skydoves:balloon:1.7.6` keeps `TabbedBrowserActivity` maintainable and avoids modal touch-blocking pitfalls. Release R8 minification, `lintVital`, `licensee`, and 17-language translation verification all passed with zero errors. There are **no Critical or Major findings**; a few Minor polish items are listed below.
 
 ## Findings
 
 ### 🔴 Critical
-*(None)*
+- *None.*
 
 ### 🟠 Major
-- **[app/src/main/java/za/kilowatch/ultimatefilemanager/server/DlnaHostActivity.kt:190-245]** Missing `onResume()` recovery for `pendingDlnaAction` + unintended toggle listener re-entry when reverting `switchDlna.isChecked = false` / `switchDlnaRenderer.isChecked = false` — If the user has permanently denied Local Network Access, taps a DLNA toggle, goes to Android Settings to grant it, and returns to `DlnaHostActivity`, `onResume()` does not run `pendingDlnaAction` so the server does not auto-start. Additionally, programmatically setting `isChecked = false` inside `OnCheckedChangeListener` re-fires the `else` branch, calling `FileServerService.stopDlna`/`stopRenderer` unnecessarily. — *Suggested fix: Add a guard flag (e.g. `suppressToggleCallbacks`) when reverting `isChecked = false`, and execute/clear `pendingDlnaAction` in `onResume()` when `LocalNetworkPermissionManager.hasPermission(this)` becomes true.*
+- *None.*
 
 ### 🟡 Minor
-- **[app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkShareManagerActivity.kt:26-76]** `hasPromptedLocalNetworkThisVisit` is not saved in `onSaveInstanceState` — Rotating the screen after dismissing the rationale dialog resets the flag to `false` and immediately re-shows the rationale dialog. — *Suggested fix: Persist `hasPromptedLocalNetworkThisVisit` via `onSaveInstanceState` and restore it from `savedInstanceState` in `onCreate()`.*
-- **[app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/OnboardingAppearanceActivity.kt:36-41]** Redundant `ThemeHelper.applyTheme(this)` and `ThemeHelper.applyAmoledBackground(this, root)` calls — `BaseOnboardingStepActivity.onCreate()` and `setupCommonViews()` now invoke both for every onboarding step. — *Suggested fix: Remove the duplicate calls in `OnboardingAppearanceActivity.onCreate()`.*
+- **[TabGuideSpotlightView.kt:195]** `val pulseRect = RectF(...)` is allocated inside `onDraw(canvas)` on every animation frame (60–120 FPS). — Allocating objects in `onDraw()` creates unnecessary GC churn during continuous animations. — *Suggested fix: Pre-allocate `private val pulseRect = RectF()` as a class field and update it via `pulseRect.set(...)` inside `onDraw()`.*
+- **[TabGuideSpotlightView.kt:229]** Unused local variable `val endY = startY + travel` in `drawGestureCue()`. — Dead code. — *Suggested fix: Remove the unused `endY` declaration.*
+- **[TabGuideController.kt:356]** `showCalloutBalloon(..., alignTopOfAnchor = true)` approximates the breadcrumb bar height with a hardcoded `(40f * density).toInt()` offset below `recyclerTabs`. — Under larger font scales (`FontSizeHelper` / system font scaling), the breadcrumb bar height can exceed `40dp`, causing minor vertical misalignment on Step 3 (`SWIPE_HORIZONTAL_SWITCH`). — *Suggested fix: Compute the exact offset from `viewBoundsInSpotlight(recyclerTabs).bottom` to `bandBottom` (`(bandBottom - recyclerBottom + 12f * density).toInt()`).*
+- **[TabGuideController.kt:360, 404]** Raw `catch (_: Exception)` is used around `Balloon.showAlignBottom()` and `Balloon.dismiss()`. — Broad `Exception` catches can mask unexpected runtime bugs. — *Suggested fix: Narrow to `WindowManager.BadTokenException`, `IllegalStateException`, and `IllegalArgumentException`.*
 
 ### 🔵 Suggestions
-- **[app/src/main/java/za/kilowatch/ultimatefilemanager/ui/PremiumShareActivity.kt, PremiumShareTvActivity.kt, DevicePairingActivity.kt, TvPairingActivity.kt, server/DlnaHostActivity.kt]** Fully-qualified `za.kilowatch.ultimatefilemanager.network.LocalNetworkPermissionManager` references — Importing `LocalNetworkPermissionManager` at the top of each file improves readability and matches `NetworkShareManagerActivity` / `NetworkShareEditActivity`.
+- **[TabGuideController.kt:386]** `btnSkip.setOnClickListener { dismiss(markSeen = true) }` could use `dismiss(markSeen = !stateMachine.isReplay)` for full symmetry with `onBackPressed()` (`line 140`) and `FR-05` (not altering persisted seen state during replay).
 
 ## Checklist Coverage
-- **Kotlin Correctness:** Clean (no `!!`, safe nullable handling, bounded recursion and proper native handle cleanup in `LibNfsClient`, no main-thread blocking).
-- **Coroutines & Flow:** Clean (no `GlobalScope`, `PairingDiscovery` runs on `Dispatchers.IO`).
-- **Jetpack Compose:** N/A (XML/Material3 Views).
-- **Android Lifecycle & Architecture:** 1 Major finding (`DlnaHostActivity` `onResume` / toggle re-entry), 1 Minor finding (`NetworkShareManagerActivity` `onSaveInstanceState`).
-- **Performance:** Clean.
-- **Architecture & Project Conventions:** Clean (`OnboardingAppearanceActivity` inherits `attachBaseContext` & `enableEdgeToEdge()`, has paired mobile/TV layouts, `UFMStandard` dialogs verified, no hardcoded UI strings). 1 Minor duplicate call in `OnboardingAppearanceActivity`.
-- **Tests:** Clean (`LocalNetworkAndNfsRegressionTest` 7/7 passing).
+- **Kotlin Correctness:** Clean (zero `!!`, explicit nullability, clean enums/state machine; minor raw `Exception` catch noted above).
+- **Coroutines & Flow:** N/A (main-thread UI animations and `Handler` callbacks properly cancelled in `dismiss()` / `onDestroy()`).
+- **XML Views, Layouts & UFMStandard:** Clean (`layout_tab_guide_callout.xml` uses `bg_dialog_glass`, `Widget.Material3Expressive.Button*`, ≥48dp touch targets, theme-aware tokens, and `contentDescription="@null"` on decorative icons).
+- **Android Lifecycle & Architecture:** Clean (Balloon bound to `lifecycleOwner = activity`, `onLayoutChangeListener` removed and `ValueAnimator` stopped in `dismiss()` / `onDetachedFromWindow()`, `tabGuideController.dismiss(markSeen = false)` called in `onDestroy()`, zero Fragment-to-Activity casts).
+- **Performance:** 1 minor `RectF` allocation in `onDraw()` noted above; `Path.Op.DIFFERENCE` avoids software layer overhead.
+- **UFM Conventions, Flavours & R8:** Clean (flavour override sweep verified, `balloon-1.7.6.aar` audited with only 4 surgical constructor keeps, `strings_policy.xml`, `WEBSITE/UFMTerms.html`, `WEBSITE/UFMPrivacyPolicy.html`, `URL/UFMTerms.html`, and `res/raw/licenses.json` all updated, `tab_guide_seen` stored in `ufm_prefs` covered by `SettingsBackupManager`, and 17-language `translate_strings.py verify` passed).
+- **Tests:** Clean (`TabGuideStateMachineTest` passes 8/8 plain-JUnit tests with no `android.util.Log` or `Thread.sleep`).
 
 ## Verdict
-**Approve** — All findings (1 Major, 2 Minor, 1 Suggestion) have been fixed and verified. Ready for `/securitycheck`.
+**Approved** — All 4 minor findings and the 1 suggestion have been implemented and verified. Ready to proceed to `/securitycheck`.

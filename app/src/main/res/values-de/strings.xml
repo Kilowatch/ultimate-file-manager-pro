@@ -18211,6 +18211,82 @@ Bestellung konnte nicht verknüpft werden
     <string name="tip_jar_beans_points">
 +150 Treuepunkte
 </string>
+
+    <!-- Interactive Mobile Tab Gestures Guide -->
+    <string name="tab_guide_menu_item">
+Leitfaden für Tab-Gesten
+</string>
+    <string name="tab_guide_step_progress">
+Schritt %1$d von %2$d
+</string>
+    <string name="tab_guide_btn_skip">
+Überspringen
+</string>
+    <string name="tab_guide_btn_back">Back</string>
+    <string name="tab_guide_btn_next">Next</string>
+    <string name="tab_guide_btn_done">
+Erledigt
+</string>
+    <string name="tab_guide_live_success">
+Hübsch! Weiter zum nächsten Tipp …
+</string>
+    <string name="tab_guide_live_success_final">
+Alles klar! Viel Spaß beim Stöbern mit Tabs.
+</string>
+    <string name="tab_guide_step_add_title">
+Öffnen Sie einen neuen Tab
+</string>
+    <string name="tab_guide_step_add_desc">
+Tippen Sie auf die Schaltfläche „+“, um eine weitere Registerkarte mit den Optionen „Lokaler Speicher“, „SD/USB“, „Netzwerkfreigaben“ oder „Cloud-Speicher“ zu öffnen.
+</string>
+    <string name="tab_guide_step_add_hint">
+Versuchen Sie, oben auf + zu tippen, oder tippen Sie auf Weiter
+</string>
+    <string name="tab_guide_step_duplicate_title">
+Wischen Sie nach unten, um zu duplizieren
+</string>
+    <string name="tab_guide_step_duplicate_desc">
+Wischen Sie auf einem beliebigen Tab nach unten, um ihn sofort im aktuellen Ordner zu duplizieren.
+</string>
+    <string name="tab_guide_step_duplicate_hint">
+Versuchen Sie, auf der hervorgehobenen Registerkarte nach unten zu wischen, oder tippen Sie auf Weiter
+</string>
+    <string name="tab_guide_step_switch_title">
+Wischen Sie zum Wechseln nach links oder rechts
+</string>
+    <string name="tab_guide_step_switch_desc">
+Wenn mehrere Registerkarten geöffnet sind, wischen Sie nach links oder rechts über die Dateiliste, um reibungslos zwischen den Registerkarten zu wechseln.
+</string>
+    <string name="tab_guide_step_switch_hint">
+Versuchen Sie, in der Liste nach links oder rechts zu wischen, oder tippen Sie auf Weiter
+</string>
+    <string name="tab_guide_step_reorder_title">
+Zum Neuordnen gedrückt halten und ziehen
+</string>
+    <string name="tab_guide_step_reorder_desc">
+Halten Sie eine Registerkarte gedrückt und ziehen Sie sie dann nach links oder rechts, um Ihre Registerkarten in beliebiger Reihenfolge anzuordnen.
+</string>
+    <string name="tab_guide_step_reorder_hint">
+Versuchen Sie, einen Tab gedrückt zu halten und zu ziehen, oder tippen Sie auf Weiter
+</string>
+    <string name="tab_guide_step_rename_title">
+Zum Umbenennen doppeltippen
+</string>
+    <string name="tab_guide_step_rename_desc">
+Doppeltippen Sie auf eine beliebige Tab-Pille, um ihr direkt in der Tab-Leiste einen benutzerdefinierten Namen zu geben.
+</string>
+    <string name="tab_guide_step_rename_hint">
+Versuchen Sie, zweimal auf die hervorgehobene Registerkarte zu tippen, oder tippen Sie auf „Weiter“.
+</string>
+    <string name="tab_guide_step_close_title">
+Zum Schließen nach oben wischen
+</string>
+    <string name="tab_guide_step_close_desc">
+Wischen Sie auf einer Tab-Pille nach oben, um sie sauber zu verschließen. Ihr Original-Tab bleibt während des Übens sicher.
+</string>
+    <string name="tab_guide_step_close_hint">
+Versuchen Sie, auf der hervorgehobenen Registerkarte nach oben zu wischen, oder tippen Sie auf „Fertig“.
+</string>
 </resources>
 
 
