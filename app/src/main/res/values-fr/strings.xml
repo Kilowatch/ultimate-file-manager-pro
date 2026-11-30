@@ -15045,9 +15045,7 @@ Gérer
 Magisk
 </string>
     <string name="root_type_kernelsu">KernelSU</string>
-    <string name="root_type_apatch">
-Un correctif
-</string>
+    <string name="root_type_apatch">APatch</string>
     <string name="root_type_supersu">
 SuperSU
 </string>
