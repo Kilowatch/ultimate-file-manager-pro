@@ -417,11 +417,17 @@ object NfsDiscovery {
             }
             val elapsed = System.currentTimeMillis() - start
             if (exports.isNullOrEmpty()) {
-                Log.w(TAG, "queryExports($host): null/empty in ${elapsed}ms")
-                Pair(emptyList(), null)
+                Log.w(TAG, "queryExports($host): null/empty in ${elapsed}ms — trying NFSv4 direct listing")
+                val v4Fallback = probeNfsV4Exports(host)
+                if (v4Fallback.first.isNotEmpty()) {
+                    v4Fallback
+                } else {
+                    Pair(emptyList(), null)
+                }
             } else {
-                Log.i(TAG, "queryExports($host): ${exports.size} export(s) in ${elapsed}ms: ${exports.joinToString(", ")}")
-                Pair(exports.toList(), null)
+                val cleaned = exports.map { LibNfsClient.normalizePath(it) }.distinct()
+                Log.i(TAG, "queryExports($host): ${cleaned.size} export(s) in ${elapsed}ms: ${cleaned.joinToString(", ")}")
+                Pair(cleaned, null)
             }
         } catch (e: ExecutionException) {
             val elapsed = System.currentTimeMillis() - start

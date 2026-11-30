@@ -21,7 +21,7 @@ import za.kilowatch.ultimatefilemanager.settings.LongPressDurationManager
  */
 class OnboardingHoldDurationActivity : BaseOnboardingStepActivity() {
 
-    override val stepIndex: Int = 4
+    override val stepIndex: Int = 5
     override val stepTitleRes: Int = R.string.onboarding_hold_duration_title
 
     private var selectedStepIndex: Int = LongPressDurationManager.DEFAULT_STEP

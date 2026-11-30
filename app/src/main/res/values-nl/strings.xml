@@ -467,6 +467,50 @@ Omzeilt de Prullenbak. Bestanden worden onmiddellijk uit de opslag verwijderd.
 </string>
 
     <!-- Onboarding Step 8: Show Hidden Files -->
+    <!-- Onboarding Step: Appearance -->
+    <string name="onboarding_appearance_title">
+Uiterlijk en thema
+</string>
+    <string name="onboarding_appearance_subtitle">
+Kies hoe Ultimate File Manager eruitziet op lichte, donkere en OLED-schermen.
+</string>
+    <string name="onboarding_appearance_system">
+Systeemstandaard
+</string>
+    <string name="onboarding_appearance_system_desc">
+Past automatisch bij het lichte of donkere thema van uw apparaat.
+</string>
+    <string name="onboarding_appearance_light">
+Licht
+</string>
+    <string name="onboarding_appearance_light_desc">
+Schone, matte, heldere oppervlakken voor leesbaarheid overdag.
+</string>
+    <string name="onboarding_appearance_dark">
+Donker
+</string>
+    <string name="onboarding_appearance_dark_desc">
+Comfortabele donkere interface met weinig verblinding voor dagelijks gebruik.
+</string>
+    <string name="onboarding_appearance_amoled">
+AMOLED-zwart
+</string>
+    <string name="onboarding_appearance_amoled_desc">
+Echt puur zwarte oppervlakken om het contrast en de levensduur van de OLED-batterij te maximaliseren.
+</string>
+    <string name="onboarding_appearance_material_you">
+Materiaal Je dynamische kleuren
+</string>
+    <string name="onboarding_appearance_material_you_desc">
+Pas accentkleuren van je achtergrond aan (Android 12+).
+</string>
+    <string name="onboarding_appearance_preview_title">
+Themavoorbeeld
+</string>
+    <string name="onboarding_appearance_preview_subtitle">
+Onmiddellijk toegepast via de installatiewizard en app
+</string>
+
     <string name="onboarding_hidden_files_title">
 Toon verborgen bestanden
 </string>
@@ -477,13 +521,13 @@ Beheer de zichtbaarheid van dotfiles en verborgen cachemappen.
 Dotbestanden verbergen
 </string>
     <string name="onboarding_hidden_files_hide_desc">
-Houdt bestandslijsten schoon en verbergt .nomedia-, .config- en systeemdotbestanden. Aanbevolen.
+Houdt de bestandslijsten minimaal door .nomedia-, .config- en systeemdotbestanden te verbergen.
 </string>
     <string name="onboarding_hidden_files_show">
 Toon verborgen bestanden
 </string>
     <string name="onboarding_hidden_files_show_desc">
-Onthult alle verborgen puntbestanden en mappen met gedimde stijl voor ervaren gebruikers.
+Onthult verborgen puntbestanden en mappen met gedimde stijl voor volledige transparantie en beveiligingsbewustzijn. Aanbevolen.
 </string>
 
     <!-- Onboarding Step 9: App Lock & Security -->
@@ -11696,6 +11740,25 @@ Opslagindexer
     <string name="icon_settings_analytics">
 Analyses
 </string>
+    <string name="icon_settings_folder_transitions">Folder Transitions</string>
+    <string name="icon_settings_default_icon_colors">Default Icon Colors</string>
+    <string name="icon_settings_search_limit">Search Results Limit</string>
+    <string name="icon_settings_saf_file_action">SAF File Open Action</string>
+    <string name="icon_settings_saf_copy_destination">SAF Copy Destination</string>
+    <string name="icon_settings_folder_sort">Folder Sort</string>
+    <string name="icon_settings_duplicate_retention">Duplicate Retention</string>
+    <string name="icon_settings_flat_view">Flat View</string>
+    <string name="icon_settings_download_manager">Download Manager</string>
+    <string name="icon_settings_autoplay_next">Autoplay Next</string>
+    <string name="icon_settings_background_video">Background Video</string>
+    <string name="icon_settings_mini_player">Mini Player</string>
+    <string name="icon_settings_resume_interruption">Resume After Interruption</string>
+    <string name="icon_settings_skip_length">Skip Length</string>
+    <string name="icon_settings_subtitle_style">Subtitle Style</string>
+    <string name="icon_settings_scrolling_text">Scrolling Text</string>
+    <string name="icon_settings_grid_indicators">Grid Indicators</string>
+    <string name="icon_settings_grid_text_position">Grid Text Position</string>
+    <string name="icon_settings_tip_jar_popup">Tip Jar Popup</string>
 
     <!-- Icon feature tile labels -->
     <string name="icon_tile_indexed_badge">
@@ -17578,6 +17641,9 @@ Vereist voor detectie en overdracht van lokale apparaten
 </string>
     <string name="local_network_rationale_message">
 Ultimate File Manager Pro gebruikt uitsluitend uw lokale netwerk om apparaten die u selecteert in uw thuisnetwerk te ontdekken en er verbinding mee te maken (zoals SMB- en NFS-shares, DLNA-tv\'s en draadloze ADB-foutopsporing). Er worden geen lokale netwerkgegevens extern verzonden.
+</string>
+    <string name="local_network_rationale_settings_message">
+Lokale netwerktoegang is momenteel uitgeschakeld. Open App-instellingen → Machtigingen → Apparaten in de buurt en kies Toestaan ​​om SMB-, NFS-, DLNA- en lokale netwerkapparaten te ontdekken en er verbinding mee te maken.
 </string>
     <string name="local_network_btn_continue">
 Doorgaan

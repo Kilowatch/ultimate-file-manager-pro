@@ -204,6 +204,9 @@
 
         <!-- First-Run Dedicated Onboarding Wizard Activities -->
         <activity
+            android:name=".onboarding.OnboardingAppearanceActivity"
+            android:exported="false" />
+        <activity
             android:name=".onboarding.OnboardingViewDensityActivity"
             android:exported="false" />
         <activity

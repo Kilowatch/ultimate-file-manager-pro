@@ -20,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
+import za.kilowatch.ultimatefilemanager.network.LocalNetworkPermissionManager
 import za.kilowatch.ultimatefilemanager.network.WebShareServer
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
@@ -89,7 +90,44 @@ class PremiumShareTvActivity : AppCompatActivity() {
         }
     }
 
+    private var pendingWebShareStart = false
+
+    private val localNetworkPermissionLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            pendingWebShareStart = false
+            setupWebShareMode()
+        } else {
+            Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (pendingWebShareStart && LocalNetworkPermissionManager.hasPermission(this)) {
+            pendingWebShareStart = false
+            setupWebShareMode()
+        }
+    }
+
     private fun setupWebShareMode() {
+        if (!LocalNetworkPermissionManager.hasPermission(this)) {
+            pendingWebShareStart = true
+            LocalNetworkPermissionManager.checkOrRequest(
+                activity = this,
+                launcher = localNetworkPermissionLauncher,
+                onGranted = {
+                    pendingWebShareStart = false
+                    setupWebShareMode()
+                },
+                onDenied = {
+                    Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_LONG).show()
+                }
+            )
+            return
+        }
+
         val cleanUpOnStop = intent.getBooleanExtra("clean_up_on_stop", false)
         val url = WebShareServer.start(this, files, cleanUpOnStop)
         if (url.isBlank()) {

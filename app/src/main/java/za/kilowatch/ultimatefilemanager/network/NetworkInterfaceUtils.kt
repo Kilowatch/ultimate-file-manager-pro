@@ -17,29 +17,76 @@ object NetworkInterfaceUtils {
     private const val TAG = "NetworkInterfaceUtils"
 
     /**
+     * Returns true if a network interface name represents a potential local LAN
+     * interface (Wi-Fi, Ethernet, USB tethering) rather than cellular, VPN, or virtual.
+     */
+    internal fun isEligibleLanInterfaceName(name: String): Boolean {
+        val lower = name.lowercase()
+        return !(lower.startsWith("p2p") ||
+                lower.startsWith("tun") ||
+                lower.startsWith("tap") ||
+                lower.startsWith("dummy") ||
+                lower.startsWith("rmnet") ||
+                lower.startsWith("ccmni") ||
+                lower.startsWith("clat") ||
+                lower.startsWith("v4-") ||
+                lower.startsWith("ppp") ||
+                lower.startsWith("ipsec") ||
+                lower.startsWith("wg") ||
+                lower == "lo")
+    }
+
+    internal fun interfacePriority(name: String): Int {
+        val lower = name.lowercase()
+        return when {
+            lower.startsWith("eth") -> 0
+            lower.startsWith("wlan") -> 1
+            lower.startsWith("en") -> 2
+            lower.startsWith("rndis") -> 3
+            else -> 4
+        }
+    }
+
+    /**
      * Finds the primary active local IPv4 address across active non-loopback network interfaces.
-     * Prioritizes Ethernet and Wi-Fi interfaces over cellular or virtual interfaces.
+     * Prioritizes ConnectivityManager's active Wi-Fi/Ethernet LinkProperties first, then falls
+     * back to sorted non-cellular NetworkInterface enumeration.
      */
     fun getActiveLocalIpv4(context: Context): Inet4Address? {
+        // 1. Prefer ConnectivityManager active Wi-Fi / Ethernet LinkProperties (most accurate)
+        try {
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            if (cm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val activeNetwork = cm.activeNetwork
+                val caps = activeNetwork?.let { cm.getNetworkCapabilities(it) }
+                val isLan = caps != null && (
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                        caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+                    )
+                if (isLan) {
+                    val lp = cm.getLinkProperties(activeNetwork)
+                    val ipv4 = lp?.linkAddresses
+                        ?.map { it.address }
+                        ?.firstOrNull { addr ->
+                            addr is Inet4Address && !addr.isLoopbackAddress && !addr.isLinkLocalAddress
+                        } as? Inet4Address
+                    if (ipv4 != null) {
+                        return ipv4
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "ConnectivityManager IPv4 lookup failed, falling back to NetworkInterface", e)
+        }
+
+        // 2. Fallback: NetworkInterface enumeration excluding cellular/VPN/virtual interfaces
         return try {
             val interfaces = NetworkInterface.getNetworkInterfaces()?.toList() ?: return null
-
-            // Prioritize standard local network interfaces: eth* (Ethernet), wlan* (Wi-Fi), en*
-            val sorted = interfaces.sortedWith(compareBy { iface ->
-                val name = iface.name.lowercase()
-                when {
-                    name.startsWith("eth") -> 0
-                    name.startsWith("wlan") -> 1
-                    name.startsWith("en") -> 2
-                    name.startsWith("rndis") -> 3
-                    else -> 4
-                }
-            })
+            val sorted = interfaces.sortedWith(compareBy { interfacePriority(it.name) })
 
             for (iface in sorted) {
                 if (!iface.isUp || iface.isLoopback || iface.isVirtual) continue
-                val name = iface.name.lowercase()
-                if (name.startsWith("p2p") || name.startsWith("tun") || name.startsWith("dummy")) continue
+                if (!isEligibleLanInterfaceName(iface.name)) continue
 
                 for (addr in iface.inetAddresses) {
                     if (addr is Inet4Address && !addr.isLoopbackAddress && !addr.isLinkLocalAddress) {

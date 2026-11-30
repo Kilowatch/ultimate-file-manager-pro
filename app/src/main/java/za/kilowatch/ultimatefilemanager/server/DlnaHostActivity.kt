@@ -15,6 +15,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.materialswitch.MaterialSwitch
 import za.kilowatch.ultimatefilemanager.R
+import za.kilowatch.ultimatefilemanager.network.LocalNetworkPermissionManager
 import za.kilowatch.ultimatefilemanager.settings.FontSizeHelper
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
@@ -95,6 +96,12 @@ class DlnaHostActivity : AppCompatActivity() {
         }
 
         loadSavedState()
+
+        if (pendingDlnaAction != null && LocalNetworkPermissionManager.hasPermission(this)) {
+            val action = pendingDlnaAction
+            pendingDlnaAction = null
+            action?.invoke()
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -160,15 +167,58 @@ class DlnaHostActivity : AppCompatActivity() {
         }
     }
 
+    private var pendingDlnaAction: (() -> Unit)? = null
+    private var suppressToggleCallbacks = false
+
+    private val localNetworkPermissionLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            val action = pendingDlnaAction
+            pendingDlnaAction = null
+            action?.invoke()
+        } else {
+            pendingDlnaAction = null
+            loadSavedState()
+            Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_LONG).show()
+        }
+    }
+
     // ── Toggle listeners ──────────────────────────────────────────────────────
 
     private fun setupToggles() {
         switchDlna.setOnCheckedChangeListener { _, isChecked ->
+            if (suppressToggleCallbacks) return@setOnCheckedChangeListener
             if (isChecked) {
                 val folders = DlnaServerPrefs.getSharedFolders(this)
                 if (folders.isEmpty()) {
+                    suppressToggleCallbacks = true
                     switchDlna.isChecked = false
+                    suppressToggleCallbacks = false
                     Toast.makeText(this, R.string.dlna_no_shared_folders, Toast.LENGTH_LONG).show()
+                    return@setOnCheckedChangeListener
+                }
+                if (!LocalNetworkPermissionManager.hasPermission(this)) {
+                    suppressToggleCallbacks = true
+                    switchDlna.isChecked = false
+                    suppressToggleCallbacks = false
+                    pendingDlnaAction = {
+                        switchDlna.isChecked = true
+                    }
+                    LocalNetworkPermissionManager.checkOrRequest(
+                        activity = this,
+                        launcher = localNetworkPermissionLauncher,
+                        onGranted = {
+                            pendingDlnaAction = null
+                            FileServerService.startDlna(this)
+                            ServerMonitorWorker.schedule(this)
+                            loadSavedState()
+                        },
+                        onDenied = {
+                            pendingDlnaAction = null
+                            Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_LONG).show()
+                        }
+                    )
                     return@setOnCheckedChangeListener
                 }
                 FileServerService.startDlna(this)
@@ -183,7 +233,31 @@ class DlnaHostActivity : AppCompatActivity() {
         }
 
         switchDlnaRenderer.setOnCheckedChangeListener { _, isChecked ->
+            if (suppressToggleCallbacks) return@setOnCheckedChangeListener
             if (isChecked) {
+                if (!LocalNetworkPermissionManager.hasPermission(this)) {
+                    suppressToggleCallbacks = true
+                    switchDlnaRenderer.isChecked = false
+                    suppressToggleCallbacks = false
+                    pendingDlnaAction = {
+                        switchDlnaRenderer.isChecked = true
+                    }
+                    LocalNetworkPermissionManager.checkOrRequest(
+                        activity = this,
+                        launcher = localNetworkPermissionLauncher,
+                        onGranted = {
+                            pendingDlnaAction = null
+                            FileServerService.startRenderer(this)
+                            ServerMonitorWorker.schedule(this)
+                            loadSavedState()
+                        },
+                        onDenied = {
+                            pendingDlnaAction = null
+                            Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_LONG).show()
+                        }
+                    )
+                    return@setOnCheckedChangeListener
+                }
                 FileServerService.startRenderer(this)
                 ServerMonitorWorker.schedule(this)
             } else {

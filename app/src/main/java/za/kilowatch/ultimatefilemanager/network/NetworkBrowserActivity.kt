@@ -829,6 +829,18 @@ class NetworkBrowserActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (::share.isInitialized && !LocalNetworkPermissionManager.isLoopbackAddress(share.host)) {
+            val banner = findViewById<View>(R.id.cardLocalNetBanner)
+            val wasShowingBanner = banner?.visibility == View.VISIBLE
+            if (LocalNetworkPermissionManager.hasPermission(this)) {
+                if (wasShowingBanner) {
+                    showLocalNetworkBanner(false)
+                    loadDirectory()
+                }
+            } else {
+                showLocalNetworkBanner(true)
+            }
+        }
         if (::fileAdapter.isInitialized) fileAdapter.refreshFavorites(this)
         applyLeftHandedFabSettings()
         // Returning from the external player finishes the stream keep-alive (service lifetime

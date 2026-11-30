@@ -16,7 +16,7 @@ import za.kilowatch.ultimatefilemanager.recycle.RecycleBinSettingsManager
  */
 class OnboardingRecycleBinActivity : BaseOnboardingStepActivity() {
 
-    override val stepIndex: Int = 7
+    override val stepIndex: Int = 8
     override val stepTitleRes: Int = R.string.onboarding_recycle_bin_title
 
     private var isRecycleEnabled: Boolean = false

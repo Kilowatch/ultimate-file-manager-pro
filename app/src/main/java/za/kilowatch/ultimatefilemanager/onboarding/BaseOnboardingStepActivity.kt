@@ -70,20 +70,24 @@ abstract class BaseOnboardingStepActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        za.kilowatch.ultimatefilemanager.settings.ThemeHelper.applyTheme(this)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         isReconfigureMode = intent.getBooleanExtra(EXTRA_RECONFIGURE_MODE, false)
     }
 
     protected fun setupCommonViews(rootView: View) {
+        if (!isTv) {
+            za.kilowatch.ultimatefilemanager.settings.ThemeHelper.applyAmoledBackground(this, rootView)
+        }
         ViewCompat.setOnApplyWindowInsetsListener(rootView) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
 
-        // Step indicator (e.g. "Step 1 of 10" on mobile, "Step 1 of 8" on TV)
-        val maxSteps = if (isTv) 8 else 10
+        // Step indicator (e.g. "Step 1 of 11" on mobile, "Step 1 of 8" on TV)
+        val maxSteps = if (isTv) 8 else 11
         val displayIndex = calculateDisplayStepIndex(stepIndex)
         val txtStep = findViewById<TextView>(R.id.txtOnboardingStep)
         txtStep?.text = getString(R.string.onboarding_step_format, displayIndex, maxSteps)
@@ -95,7 +99,7 @@ abstract class BaseOnboardingStepActivity : AppCompatActivity() {
 
         // Action buttons
         val btnBack = findViewById<View>(R.id.btnOnboardingBack)
-        if (stepIndex == 1) {
+        if (displayIndex == 1) {
             btnBack?.visibility = View.GONE
         } else {
             btnBack?.visibility = View.VISIBLE
@@ -111,7 +115,7 @@ abstract class BaseOnboardingStepActivity : AppCompatActivity() {
         btnNext?.setOnClickListener { onNextClicked() }
 
         val btnSkip = findViewById<MaterialButton>(R.id.btnOnboardingSkip)
-        if (stepIndex == 1) {
+        if (displayIndex == 1) {
             btnSkip?.text = getString(R.string.onboarding_btn_skip_defaults)
         } else {
             btnSkip?.text = getString(R.string.onboarding_btn_skip_remaining)
@@ -266,28 +270,28 @@ abstract class BaseOnboardingStepActivity : AppCompatActivity() {
         onSaveCurrentSelection()
 
         // Apply recommended defaults to all subsequent unvisited steps
-        if (stepIndex < 1) {
+        if (stepIndex < 2) {
             val defaultMode = if (isTv) MainMenuViewModeManager.ViewMode.LIST else MainMenuViewModeManager.ViewMode.MODERN_CATEGORIZED
             MainMenuViewModeManager.saveViewMode(this, defaultMode)
             MainMenuViewModeManager.saveItemSize(this, MainMenuViewModeManager.ItemSize.MEDIUM)
             MainMenuViewModeManager.saveColumnCount(this, 3)
         }
-        if (stepIndex < 2) FontSizeHelper.save(this, FontSizeHelper.FONT_NORMAL)
-        if (stepIndex < 3) {
+        if (stepIndex < 3) FontSizeHelper.save(this, FontSizeHelper.FONT_NORMAL)
+        if (stepIndex < 4) {
             ScrollingTextPreferenceManager.setMode(this, ScrollingTextPreferenceManager.MODE_MARQUEE)
             ScrollingTextPreferenceManager.setScrollSpeed(this, ScrollingTextPreferenceManager.SPEED_NORMAL)
             ScrollingTextPreferenceManager.setLoopMode(this, ScrollingTextPreferenceManager.LOOP_ONE_SHOT)
             ScrollingTextPreferenceManager.setScrollScope(this, ScrollingTextPreferenceManager.SCOPE_ALL)
         }
-        if (stepIndex < 4) LongPressDurationManager.saveStep(this, LongPressDurationManager.DEFAULT_STEP)
-        if (stepIndex < 5 && !isTv) LeftHandedFabPreferenceManager.setLeftHanded(this, false)
-        if (stepIndex < 6 && !isTv) QuickAccessManager.setMode(this, QuickAccessManager.MODE_EDGE_MENU)
-        if (stepIndex < 7) RecycleBinSettingsManager.setEnabled(this, false)
-        if (stepIndex < 8) {
+        if (stepIndex < 5) LongPressDurationManager.saveStep(this, LongPressDurationManager.DEFAULT_STEP)
+        if (stepIndex < 6 && !isTv) LeftHandedFabPreferenceManager.setLeftHanded(this, false)
+        if (stepIndex < 7 && !isTv) QuickAccessManager.setMode(this, QuickAccessManager.MODE_EDGE_MENU)
+        if (stepIndex < 8) RecycleBinSettingsManager.setEnabled(this, false)
+        if (stepIndex < 9 && !isReconfigureMode) {
             HiddenFilesManager.init(this)
-            HiddenFilesManager.isShowHiddenFilesEnabled = false
+            HiddenFilesManager.isShowHiddenFilesEnabled = true
         }
-        if (stepIndex < 10) CrashReportManager.setEnabled(this, true)
+        if (stepIndex < 11) CrashReportManager.setEnabled(this, true)
 
         finishOnboardingSuccess()
     }
@@ -312,33 +316,37 @@ abstract class BaseOnboardingStepActivity : AppCompatActivity() {
     }
 
     private fun isLastStep(): Boolean {
-        return stepIndex == 10
+        return stepIndex == 11
     }
 
     private fun calculateDisplayStepIndex(rawIndex: Int): Int {
         if (!isTv) return rawIndex
-        // On TV, steps 5 & 6 (FAB, Edge Drawer) are skipped
-        return when {
-            rawIndex <= 4 -> rawIndex
-            rawIndex == 7 -> 5
-            rawIndex == 8 -> 6
-            rawIndex == 9 -> 7
-            rawIndex == 10 -> 8
+        // On TV, steps 1 (Appearance), 6 (FAB), and 7 (Edge Drawer) are skipped
+        return when (rawIndex) {
+            2 -> 1
+            3 -> 2
+            4 -> 3
+            5 -> 4
+            8 -> 5
+            9 -> 6
+            10 -> 7
+            11 -> 8
             else -> rawIndex
         }
     }
 
     private fun getNextStepIntent(): Intent? {
         val targetClass = when (stepIndex) {
-            1 -> OnboardingFontSizeActivity::class.java
-            2 -> OnboardingScrollingTextActivity::class.java
-            3 -> OnboardingHoldDurationActivity::class.java
-            4 -> if (isTv) OnboardingRecycleBinActivity::class.java else OnboardingLeftHandedFabActivity::class.java
-            5 -> OnboardingEdgeDrawerActivity::class.java
-            6 -> OnboardingRecycleBinActivity::class.java
-            7 -> OnboardingHiddenFilesActivity::class.java
-            8 -> if (isSecureLockSupported()) OnboardingAppLockActivity::class.java else OnboardingDiagnosticsActivity::class.java
-            9 -> OnboardingDiagnosticsActivity::class.java
+            1 -> OnboardingViewDensityActivity::class.java
+            2 -> OnboardingFontSizeActivity::class.java
+            3 -> OnboardingScrollingTextActivity::class.java
+            4 -> OnboardingHoldDurationActivity::class.java
+            5 -> if (isTv) OnboardingRecycleBinActivity::class.java else OnboardingLeftHandedFabActivity::class.java
+            6 -> OnboardingEdgeDrawerActivity::class.java
+            7 -> OnboardingRecycleBinActivity::class.java
+            8 -> OnboardingHiddenFilesActivity::class.java
+            9 -> if (isSecureLockSupported()) OnboardingAppLockActivity::class.java else OnboardingDiagnosticsActivity::class.java
+            10 -> OnboardingDiagnosticsActivity::class.java
             else -> null
         } ?: return null
 
@@ -349,15 +357,16 @@ abstract class BaseOnboardingStepActivity : AppCompatActivity() {
 
     private fun getPreviousStepIntent(): Intent? {
         val targetClass = when (stepIndex) {
-            2 -> OnboardingViewDensityActivity::class.java
-            3 -> OnboardingFontSizeActivity::class.java
-            4 -> OnboardingScrollingTextActivity::class.java
-            5 -> OnboardingHoldDurationActivity::class.java
-            6 -> OnboardingLeftHandedFabActivity::class.java
-            7 -> if (isTv) OnboardingHoldDurationActivity::class.java else OnboardingEdgeDrawerActivity::class.java
-            8 -> OnboardingRecycleBinActivity::class.java
-            9 -> OnboardingHiddenFilesActivity::class.java
-            10 -> if (isSecureLockSupported()) OnboardingAppLockActivity::class.java else OnboardingHiddenFilesActivity::class.java
+            2 -> if (isTv) null else OnboardingAppearanceActivity::class.java
+            3 -> OnboardingViewDensityActivity::class.java
+            4 -> OnboardingFontSizeActivity::class.java
+            5 -> OnboardingScrollingTextActivity::class.java
+            6 -> OnboardingHoldDurationActivity::class.java
+            7 -> OnboardingLeftHandedFabActivity::class.java
+            8 -> if (isTv) OnboardingHoldDurationActivity::class.java else OnboardingEdgeDrawerActivity::class.java
+            9 -> OnboardingRecycleBinActivity::class.java
+            10 -> OnboardingHiddenFilesActivity::class.java
+            11 -> if (isSecureLockSupported()) OnboardingAppLockActivity::class.java else OnboardingHiddenFilesActivity::class.java
             else -> null
         } ?: return null
 

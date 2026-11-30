@@ -473,6 +473,50 @@ Melewati Recycle Bin. File segera dihapus dari penyimpanan.
 </string>
 
     <!-- Onboarding Step 8: Show Hidden Files -->
+    <!-- Onboarding Step: Appearance -->
+    <string name="onboarding_appearance_title">
+Penampilan &amp; Tema
+</string>
+    <string name="onboarding_appearance_subtitle">
+Pilih tampilan Ultimate File Manager pada layar terang, gelap, dan OLED.
+</string>
+    <string name="onboarding_appearance_system">
+Bawaan Sistem
+</string>
+    <string name="onboarding_appearance_system_desc">
+Secara otomatis mencocokkan tema terang atau gelap perangkat Anda.
+</string>
+    <string name="onboarding_appearance_light">
+Lampu
+</string>
+    <string name="onboarding_appearance_light_desc">
+Bersihkan permukaan buram yang terang agar mudah dibaca di siang hari.
+</string>
+    <string name="onboarding_appearance_dark">
+Gelap
+</string>
+    <string name="onboarding_appearance_dark_desc">
+Antarmuka gelap rendah silau yang nyaman untuk penggunaan sehari-hari.
+</string>
+    <string name="onboarding_appearance_amoled">
+AMOLED Hitam
+</string>
+    <string name="onboarding_appearance_amoled_desc">
+Permukaan benar-benar hitam pekat untuk memaksimalkan kontras dan masa pakai baterai OLED.
+</string>
+    <string name="onboarding_appearance_material_you">
+Bahan Anda Warna Dinamis
+</string>
+    <string name="onboarding_appearance_material_you_desc">
+Sesuaikan warna aksen dari wallpaper Anda (Android 12+).
+</string>
+    <string name="onboarding_appearance_preview_title">
+Pratinjau Tema
+</string>
+    <string name="onboarding_appearance_preview_subtitle">
+Diterapkan segera di seluruh wizard pengaturan dan aplikasi
+</string>
+
     <string name="onboarding_hidden_files_title">
 Tampilkan File Tersembunyi
 </string>
@@ -483,13 +527,13 @@ Kontrol visibilitas dotfiles dan folder cache tersembunyi.
 Sembunyikan Dotfile
 </string>
     <string name="onboarding_hidden_files_hide_desc">
-Menjaga daftar file tetap bersih, menyembunyikan .nomedia, .config, dan dotfile sistem. Direkomendasikan.
+Menjaga daftar file tetap minimal dengan menyembunyikan dotfile .nomedia, .config, dan sistem.
 </string>
     <string name="onboarding_hidden_files_show">
 Tampilkan File Tersembunyi
 </string>
     <string name="onboarding_hidden_files_show_desc">
-Mengungkapkan semua dotfile dan direktori tersembunyi dengan gaya redup untuk pengguna tingkat lanjut.
+Mengungkap dotfile dan folder tersembunyi dengan gaya redup untuk transparansi penuh dan kesadaran keamanan. Direkomendasikan.
 </string>
 
     <!-- Onboarding Step 9: App Lock & Security -->
@@ -11940,6 +11984,25 @@ Indeks Penyimpanan
     <string name="icon_settings_analytics">
 Analitik
 </string>
+    <string name="icon_settings_folder_transitions">Folder Transitions</string>
+    <string name="icon_settings_default_icon_colors">Default Icon Colors</string>
+    <string name="icon_settings_search_limit">Search Results Limit</string>
+    <string name="icon_settings_saf_file_action">SAF File Open Action</string>
+    <string name="icon_settings_saf_copy_destination">SAF Copy Destination</string>
+    <string name="icon_settings_folder_sort">Folder Sort</string>
+    <string name="icon_settings_duplicate_retention">Duplicate Retention</string>
+    <string name="icon_settings_flat_view">Flat View</string>
+    <string name="icon_settings_download_manager">Download Manager</string>
+    <string name="icon_settings_autoplay_next">Autoplay Next</string>
+    <string name="icon_settings_background_video">Background Video</string>
+    <string name="icon_settings_mini_player">Mini Player</string>
+    <string name="icon_settings_resume_interruption">Resume After Interruption</string>
+    <string name="icon_settings_skip_length">Skip Length</string>
+    <string name="icon_settings_subtitle_style">Subtitle Style</string>
+    <string name="icon_settings_scrolling_text">Scrolling Text</string>
+    <string name="icon_settings_grid_indicators">Grid Indicators</string>
+    <string name="icon_settings_grid_text_position">Grid Text Position</string>
+    <string name="icon_settings_tip_jar_popup">Tip Jar Popup</string>
 
     <!-- Icon feature tile labels -->
     <string name="icon_tile_indexed_badge">
@@ -17882,6 +17945,9 @@ Diperlukan untuk Penemuan &amp; Transfer Perangkat Lokal
 </string>
     <string name="local_network_rationale_message">
 Ultimate File Manager Pro menggunakan jaringan lokal Anda secara eksklusif untuk menemukan dan menyambung ke perangkat yang Anda pilih di jaringan rumah Anda (seperti share SMB dan NFS, TV DLNA, dan debugging ADB Nirkabel). Tidak ada data jaringan lokal yang ditransmisikan secara eksternal.
+</string>
+    <string name="local_network_rationale_settings_message">
+Akses jaringan lokal saat ini dinonaktifkan. Buka Pengaturan Aplikasi → Izin → Perangkat terdekat dan pilih Izinkan untuk menemukan dan terhubung ke perangkat SMB, NFS, DLNA, dan jaringan lokal.
 </string>
     <string name="local_network_btn_continue">
 Melanjutkan

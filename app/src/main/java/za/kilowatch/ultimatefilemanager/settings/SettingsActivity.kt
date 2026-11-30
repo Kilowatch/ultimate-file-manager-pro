@@ -274,7 +274,12 @@ class SettingsActivity : AppCompatActivity() {
 
         // Quick Setup Wizard (Reconfigure Mode)
         findViewById<View>(R.id.cardOnboardingWizard)?.setOnClickListener {
-            val intent = Intent(this, za.kilowatch.ultimatefilemanager.onboarding.OnboardingViewDensityActivity::class.java).apply {
+            val wizardTarget = if (isTv) {
+                za.kilowatch.ultimatefilemanager.onboarding.OnboardingViewDensityActivity::class.java
+            } else {
+                za.kilowatch.ultimatefilemanager.onboarding.OnboardingAppearanceActivity::class.java
+            }
+            val intent = Intent(this, wizardTarget).apply {
                 putExtra(za.kilowatch.ultimatefilemanager.onboarding.BaseOnboardingStepActivity.EXTRA_RECONFIGURE_MODE, true)
             }
             startActivity(intent)

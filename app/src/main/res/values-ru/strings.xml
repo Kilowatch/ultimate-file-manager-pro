@@ -473,6 +473,50 @@ Ultimate File Manager Pro
 </string>
 
     <!-- Onboarding Step 8: Show Hidden Files -->
+    <!-- Onboarding Step: Appearance -->
+    <string name="onboarding_appearance_title">
+Внешний вид и тема
+</string>
+    <string name="onboarding_appearance_subtitle">
+Выберите, как Ultimate File Manager будет выглядеть на светлых, темных и OLED-дисплеях.
+</string>
+    <string name="onboarding_appearance_system">
+Системные настройки по умолчанию
+</string>
+    <string name="onboarding_appearance_system_desc">
+Автоматически подбирает светлую или темную тему вашего устройства.
+</string>
+    <string name="onboarding_appearance_light">
+Свет
+</string>
+    <string name="onboarding_appearance_light_desc">
+Чистые матовые яркие поверхности для удобства чтения в дневное время.
+</string>
+    <string name="onboarding_appearance_dark">
+Темный
+</string>
+    <string name="onboarding_appearance_dark_desc">
+Удобный темный интерфейс с низким уровнем бликов для повседневного использования.
+</string>
+    <string name="onboarding_appearance_amoled">
+AMOLED черный
+</string>
+    <string name="onboarding_appearance_amoled_desc">
+Чисто черные поверхности для максимальной контрастности и увеличения срока службы батареи OLED.
+</string>
+    <string name="onboarding_appearance_material_you">
+Материал You Динамические цвета
+</string>
+    <string name="onboarding_appearance_material_you_desc">
+Адаптируйте акцентные цвета из обоев (Android 12+).
+</string>
+    <string name="onboarding_appearance_preview_title">
+Предварительный просмотр темы
+</string>
+    <string name="onboarding_appearance_preview_subtitle">
+Применяется немедленно в мастере настройки и приложении.
+</string>
+
     <string name="onboarding_hidden_files_title">
 Показать скрытые файлы
 </string>
@@ -483,13 +527,13 @@ Ultimate File Manager Pro
 Скрыть точечные файлы
 </string>
     <string name="onboarding_hidden_files_hide_desc">
-Содержит списки файлов в чистоте, скрывая .nomedia, .config и системные точечные файлы. Рекомендуется.
+Сохраняет списки файлов минимальными, скрывая файлы .nomedia, .config и системные точечные файлы.
 </string>
     <string name="onboarding_hidden_files_show">
 Показать скрытые файлы
 </string>
     <string name="onboarding_hidden_files_show_desc">
-Открывает все скрытые точечные файлы и каталоги с затемненным стилем для опытных пользователей.
+Отображает скрытые точечные файлы и папки с затемненным стилем для полной прозрачности и безопасности. Рекомендуется.
 </string>
 
     <!-- Onboarding Step 9: App Lock & Security -->
@@ -11940,6 +11984,25 @@ Repeat One
     <string name="icon_settings_analytics">
 Аналитика
 </string>
+    <string name="icon_settings_folder_transitions">Folder Transitions</string>
+    <string name="icon_settings_default_icon_colors">Default Icon Colors</string>
+    <string name="icon_settings_search_limit">Search Results Limit</string>
+    <string name="icon_settings_saf_file_action">SAF File Open Action</string>
+    <string name="icon_settings_saf_copy_destination">SAF Copy Destination</string>
+    <string name="icon_settings_folder_sort">Folder Sort</string>
+    <string name="icon_settings_duplicate_retention">Duplicate Retention</string>
+    <string name="icon_settings_flat_view">Flat View</string>
+    <string name="icon_settings_download_manager">Download Manager</string>
+    <string name="icon_settings_autoplay_next">Autoplay Next</string>
+    <string name="icon_settings_background_video">Background Video</string>
+    <string name="icon_settings_mini_player">Mini Player</string>
+    <string name="icon_settings_resume_interruption">Resume After Interruption</string>
+    <string name="icon_settings_skip_length">Skip Length</string>
+    <string name="icon_settings_subtitle_style">Subtitle Style</string>
+    <string name="icon_settings_scrolling_text">Scrolling Text</string>
+    <string name="icon_settings_grid_indicators">Grid Indicators</string>
+    <string name="icon_settings_grid_text_position">Grid Text Position</string>
+    <string name="icon_settings_tip_jar_popup">Tip Jar Popup</string>
 
     <!-- Icon feature tile labels -->
     <string name="icon_tile_indexed_badge">
@@ -17882,6 +17945,9 @@ Flat View требует, чтобы этот том хранилища был �
 </string>
     <string name="local_network_rationale_message">
 Ultimate File Manager Pro использует вашу локальную сеть исключительно для обнаружения и подключения к устройствам, которые вы выбираете в своей домашней сети (например, общие ресурсы SMB и NFS, телевизоры DLNA и беспроводная отладка ADB). Никакие данные локальной сети не передаются наружу.
+</string>
+    <string name="local_network_rationale_settings_message">
+Доступ к локальной сети в настоящее время отключен. Откройте «Настройки приложения» → «Разрешения» → «Устройства поблизости» и выберите «Разрешить обнаруживать и подключаться к SMB, NFS, DLNA и локальным сетевым устройствам».
 </string>
     <string name="local_network_btn_continue">
 Продолжать

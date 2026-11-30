@@ -1,22 +1,31 @@
-# Tasks: Complete Icon Options Across All Sections in Customize Icons
+# Task List: Android 17 Local Network Access, Windows 11 NFS Compatibility & First-Run Setup Wizard Improvements
 
-- [x] **[T-001] Add missing `icon_settings_*` string resources in `strings.xml`**
-  Add localized string resources in `app/src/main/res/values/strings.xml` for the 21 newly exposed Settings icon items (or reuse existing setting title strings where exact matches exist).
+## Setup
+- [x] [T001] [P] Add new English string resources in `app/src/main/res/values/strings.xml` (Appearance wizard step strings, Android 17 Nearby Devices settings guidance, updated Hidden Files security/visibility copy) and delete any modified English string keys from all non-English `app/src/main/res/values-*/strings.xml` files — blocks all UI tasks and enforces the String Updates & Translation Cleanup Rule
+- [x] [T002] [P] Create TV companion banner `app/src/main/res/layout/item_banner_local_network_permission_tv.xml` (matching `UFMStandard` TV glass styling and D-pad focus) and verify `item_banner_local_network_permission.xml` + `dialog_local_network_rationale*.xml` strictly adhere to `UFMStandard` — shared across all LAN entry points
+- [x] [T003] [P] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/network/LocalNetworkPermissionManager.kt` to add a reusable `bindBanner(...)` helper and refine permanent-denial guidance to reference Android 17's *Nearby devices* permission group — shared foundation for all LAN activities
 
-- [x] **[T-002] Update `IconCustomizationActivity.buildMainMenuTiles()` to include Remote and all Main Menu tiles**
-  Source tiles from `StorageBrowserActivity.buildAllKnownTiles(this)` (deduplicated by tile ID), ensure `extracts_tile` and `recycle_bin_tile` are always included, append user-created Custom Tiles from `CustomTileManager.loadCustomTiles(this)`, and remove the inverted `if (isTv)` block for `tv_remote_tile`.
+## Foundation
+- [x] [T004] [P] Fix `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkInterfaceUtils.kt` to prioritize `ConnectivityManager.activeNetwork` (`TRANSPORT_WIFI` / `TRANSPORT_ETHERNET`) `LinkProperties` IPv4 first and exclude cellular/VPN interfaces (`rmnet*`, `ccmni*`, `clat*`, `v4-*`) in the fallback loop — fixes subnet discovery regression since `v2.1.4`
+- [x] [T005] [P] Fix `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NfsDiscovery.kt` to fall back to `probeNfsV4Exports(host)` when `nfsListExports(host)` returns null/empty and preserve Windows export paths cleanly
+- [x] [T006] [P] Fix `app/src/main/java/za/kilowatch/ultimatefilemanager/network/LibNfsClient.kt` for Windows 11 NFS compatibility: apply `stripExportPrefix()` consistently in `listFiles`, `getFileSize`, `mkdir`, `delete`, and `rename`; percent-encode spaces/special characters in `buildNfsUrl()`; add `mountport=1058` fallback (haneWIN/WinNFSd) alongside `20048`; add anonymous UID/GID `-2` fallback for Windows Services for NFS on `EACCES`; allow Auto-mode NFSv4 fallback on `PATH_NOT_FOUND`
+- [x] [T007] Add `LocalNetworkPermissionManager.hasPermission(context)` early-return guards to `DlnaDiscovery.kt` and `PairingDiscovery.kt` (matching `SmbDiscovery` and `NfsDiscovery`)
 
-- [x] **[T-003] Update `IconCustomizationActivity.buildToolbarIcons()` with all missing Toolbar Actions**
-  Add `toolbar_open_with`, `toolbar_open_as`, `toolbar_upload_other_storage`, `toolbar_protect`, `toolbar_unprotect`, `toolbar_retrigger_thumbnails`, `toolbar_duplicate_finder`, `toolbar_large_files_finder`, `toolbar_extract_subtitles`, `toolbar_extract_audio`, and `toolbar_convert_to_mp4`.
+## Feature Implementation
+- [x] [T008] [P] Update `NetworkShareManagerActivity.kt` and its mobile/TV layouts (`activity_network_share_manager.xml`, `activity_network_share_manager_tv.xml`) to include the reusable local-network permission banner, register `RequestPermission()`, auto-show the `UFMStandard` rationale dialog on `onCreate()` when permission is missing, and auto-clear the banner in `onResume()`
+- [x] [T009] [P] Update `NetworkShareEditActivity.kt` and its mobile/TV layouts (`activity_network_share_edit.xml`, `activity_network_share_edit_tv.xml`) to include the permission banner, register `RequestPermission()` with `pendingLocalNetAction`, and gate SMB scan, NFS scan, DLNA scan, share browser, and non-loopback `testConnection()` so missing permission triggers the `UFMStandard` rationale dialog and never shows *"No hosts/servers found"*
+- [x] [T010] [P] Audit and align all scan and error dialogs used by `NetworkShareEditActivity` (`dialog_smb_scan_mobile.xml`, `dialog_smb_scan_tv.xml`, `dialog_nfs_scan_mobile.xml`, `dialog_nfs_scan_tv.xml`, `dialog_dlna_scan_mobile.xml`, `dialog_dlna_scan_tv.xml`, and NFS error dialogs) to strictly follow `UFMStandard` (frosted glass container, transparent window background, embedded primary-over-secondary `MaterialButton`s, TV D-pad focus)
+- [x] [T011] Update `PremiumShareActivity.kt` and `PremiumShareTvActivity.kt` (and their layouts) to gate `WebShareServer.start()` with `LocalNetworkPermissionManager.checkOrRequest()`, wire the permission banner, and auto-resume in `onResume()`
+- [x] [T012] Update `DevicePairingActivity.kt` and `TvPairingActivity.kt` (and their layouts) to gate `PairingDiscovery.discoverDevices()` and `PairingServer.start()` with `LocalNetworkPermissionManager.checkOrRequest()`, wire the permission banner, and auto-resume in `onResume()`
+- [x] [T013] Update `DlnaHostActivity.kt` (and its layouts) to gate `UfmDlnaServer` startup with `LocalNetworkPermissionManager.checkOrRequest()`, wire the permission banner, and auto-resume in `onResume()`
+- [x] [T014] Verify and update `NetworkBrowserActivity.kt` and `NetworkBrowserFragment.kt` so returning from Android Settings with permission granted automatically clears the banner and reloads the share in `onResume()`
+- [x] [T015] [P] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/OnboardingAppearanceActivity.kt` (extending `BaseOnboardingStepActivity`, `stepIndex = 1`) with paired layouts `activity_onboarding_appearance.xml` and `activity_onboarding_appearance_tv.xml` supporting System, Light, Dark, and AMOLED Black themes + Material You toggle on Android 12+, and register it in `AndroidManifest.xml`
+- [x] [T016] [P] Update `BaseOnboardingStepActivity.kt` and shift `stepIndex` by +1 in all 10 existing `Onboarding*Activity.kt` files (Mobile = 11 steps; TV skips Steps 1, 6, 7 → 8 steps); update `skipRemainingAndFinish()` to default `HiddenFilesManager.isShowHiddenFilesEnabled = true` on fresh installs (`!isReconfigureMode`) while preserving saved value in Reconfigure Mode
+- [x] [T017] Update `OnboardingHiddenFilesActivity.kt` to pre-select `showHidden = true` on fresh installs (`!isReconfigureMode`) while keeping `HiddenFilesManager.isShowHiddenFilesEnabled` in Reconfigure Mode
+- [x] [T018] Update `WelcomeActivity.kt` and `SettingsActivity.kt` (Reconfigure Mode) to launch `OnboardingAppearanceActivity` on Mobile and `OnboardingViewDensityActivity` on Android TV
 
-- [x] **[T-004] Update `IconCustomizationActivity` Settings & remaining categories**
-  Add the 21 missing `settings_*` items from `SettingsActivity.applySettingsCardIcons()` (gating `settings_foss_update` on `BuildConfig.IS_FOSS`, `settings_security` on `!isTv`, and `settings_tv_background_server` on `isTv`), and ensure `network_dlna` / all remaining categories are in sync.
-
-- [x] **[T-005] Synchronize `IconPackExportActivity.loadCategories()` with `IconCustomizationActivity`**
-  Update `toolbar`, `settings`, and all other category key lists in `IconPackExportActivity.kt` so they match `IconCustomizationActivity` 1:1.
-
-- [x] **[T-006] Build & run unit tests**
-  Run `./gradlew assembleMobileGoogleDebug` and `./gradlew testMobileGoogleDebugUnitTest` to verify compilation and tests pass.
-
-- [x] **[T-007] Run `python -u translate_strings.py verify` to sync translations**
-  Ensure all newly added English string resources in `strings.xml` are synced across all locale `values-*/strings.xml` files.
+## Polish & Testing
+- [x] [T019] Create JVM unit tests in `app/src/test/java/za/kilowatch/ultimatefilemanager/network/LocalNetworkAndNfsRegressionTest.kt` covering loopback detection, Windows NFS path normalization/export-prefix stripping/URL encoding, and LAN interface filtering
+- [x] [T020] Run `./gradlew testMobileGoogleDebugUnitTest` and verify all unit tests pass (`LocalNetworkAndNfsRegressionTest` 7/7 passed; 14 pre-existing failures in unrelated `AutoBackupPrefsTest` & `LastLocationManagerTest`)
+- [x] [T021] Run `./gradlew assembleMobileGoogleDebug` and verify a clean debug build with zero errors
+- [ ] [T022] Run `python -u translate_strings.py verify` to sync translations across all locales *(deferred to user per explicit request)*

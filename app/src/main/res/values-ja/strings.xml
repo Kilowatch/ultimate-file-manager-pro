@@ -473,6 +473,50 @@ UFM 全体でファイル名とメタデータのタイポグラフィ スケー
 </string>
 
     <!-- Onboarding Step 8: Show Hidden Files -->
+    <!-- Onboarding Step: Appearance -->
+    <string name="onboarding_appearance_title">
+外観とテーマ
+</string>
+    <string name="onboarding_appearance_subtitle">
+Ultimate File Manager が明るいディスプレイ、暗いディスプレイ、および OLED ディスプレイでどのように見えるかを選択します。
+</string>
+    <string name="onboarding_appearance_system">
+システムのデフォルト
+</string>
+    <string name="onboarding_appearance_system_desc">
+デバイスの明るいテーマまたは暗いテーマに自動的に一致します。
+</string>
+    <string name="onboarding_appearance_light">
+ライト
+</string>
+    <string name="onboarding_appearance_light_desc">
+日中読みやすいように、つや消しの明るい表面をきれいにします。
+</string>
+    <string name="onboarding_appearance_dark">
+暗い
+</string>
+    <string name="onboarding_appearance_dark_desc">
+日常使用に適した、快適な低光沢のダークインターフェイス。
+</string>
+    <string name="onboarding_appearance_amoled">
+AMOLED ブラック
+</string>
+    <string name="onboarding_appearance_amoled_desc">
+コントラストと OLED バッテリー寿命を最大化する真のピュアブラックの表面。
+</string>
+    <string name="onboarding_appearance_material_you">
+マテリアルユーダイナミックカラー
+</string>
+    <string name="onboarding_appearance_material_you_desc">
+壁紙からアクセントカラーを適応させます (Android 12 以降)。
+</string>
+    <string name="onboarding_appearance_preview_title">
+テーマのプレビュー
+</string>
+    <string name="onboarding_appearance_preview_subtitle">
+セットアップ ウィザードとアプリ全体にすぐに適用されます
+</string>
+
     <string name="onboarding_hidden_files_title">
 隠しファイルを表示
 </string>
@@ -483,13 +527,13 @@ UFM 全体でファイル名とメタデータのタイポグラフィ スケー
 ドットファイルを隠す
 </string>
     <string name="onboarding_hidden_files_hide_desc">
-.nomedia、.config、およびシステム ドットファイルを非表示にして、ファイル リストをクリーンな状態に保ちます。推奨。
+.nomedia、.config、およびシステム ドットファイルを非表示にすることで、ファイル リストを最小限に保ちます。
 </string>
     <string name="onboarding_hidden_files_show">
 隠しファイルを表示
 </string>
     <string name="onboarding_hidden_files_show_desc">
-パワー ユーザー向けに、すべての非表示のドットファイルとディレクトリを淡色表示のスタイルで表示します。
+完全な透明性とセキュリティ意識を高めるために、非表示のドットファイルとフォルダーを淡色表示のスタイルで表示します。推奨。
 </string>
 
     <!-- Onboarding Step 9: App Lock & Security -->
@@ -11940,6 +11984,25 @@ APK/XAPK抽出
     <string name="icon_settings_analytics">
 分析
 </string>
+    <string name="icon_settings_folder_transitions">Folder Transitions</string>
+    <string name="icon_settings_default_icon_colors">Default Icon Colors</string>
+    <string name="icon_settings_search_limit">Search Results Limit</string>
+    <string name="icon_settings_saf_file_action">SAF File Open Action</string>
+    <string name="icon_settings_saf_copy_destination">SAF Copy Destination</string>
+    <string name="icon_settings_folder_sort">Folder Sort</string>
+    <string name="icon_settings_duplicate_retention">Duplicate Retention</string>
+    <string name="icon_settings_flat_view">Flat View</string>
+    <string name="icon_settings_download_manager">Download Manager</string>
+    <string name="icon_settings_autoplay_next">Autoplay Next</string>
+    <string name="icon_settings_background_video">Background Video</string>
+    <string name="icon_settings_mini_player">Mini Player</string>
+    <string name="icon_settings_resume_interruption">Resume After Interruption</string>
+    <string name="icon_settings_skip_length">Skip Length</string>
+    <string name="icon_settings_subtitle_style">Subtitle Style</string>
+    <string name="icon_settings_scrolling_text">Scrolling Text</string>
+    <string name="icon_settings_grid_indicators">Grid Indicators</string>
+    <string name="icon_settings_grid_text_position">Grid Text Position</string>
+    <string name="icon_settings_tip_jar_popup">Tip Jar Popup</string>
 
     <!-- Icon feature tile labels -->
     <string name="icon_tile_indexed_badge">
@@ -17883,6 +17946,9 @@ Android のセキュリティ制限により、アプリはホーム画面から
 </string>
     <string name="local_network_rationale_message">
 Ultimate File Manager Pro は、ホーム ネットワーク上で選択したデバイス (SMB および NFS 共有、DLNA TV、ワイヤレス ADB デバッグなど) を検出して接続するためにのみローカル ネットワークを使用します。ローカル ネットワーク データは外部に送信されません。
+</string>
+    <string name="local_network_rationale_settings_message">
+ローカル ネットワーク アクセスは現在無効になっています。 [アプリ設定] → [アクセス許可] → [近くのデバイス] を開き、[SMB、NFS、DLNA、およびローカル ネットワーク デバイスの検出と接続を許可する] を選択します。
 </string>
     <string name="local_network_btn_continue">
 続く

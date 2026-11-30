@@ -14,7 +14,7 @@ import za.kilowatch.ultimatefilemanager.settings.FontSizeHelper
  */
 class OnboardingFontSizeActivity : BaseOnboardingStepActivity() {
 
-    override val stepIndex: Int = 2
+    override val stepIndex: Int = 3
     override val stepTitleRes: Int = R.string.onboarding_font_size_title
 
     private var selectedSize: Int = FontSizeHelper.FONT_NORMAL

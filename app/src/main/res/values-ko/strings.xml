@@ -473,6 +473,50 @@ UFM 전체에서 파일 이름과 메타데이터의 타이포그래피 배율�
 </string>
 
     <!-- Onboarding Step 8: Show Hidden Files -->
+    <!-- Onboarding Step: Appearance -->
+    <string name="onboarding_appearance_title">
+외관 및 테마
+</string>
+    <string name="onboarding_appearance_subtitle">
+Ultimate File Manager가 밝은 디스플레이, 어두운 디스플레이, OLED 디스플레이에서 어떻게 보이는지 선택하세요.
+</string>
+    <string name="onboarding_appearance_system">
+시스템 기본값
+</string>
+    <string name="onboarding_appearance_system_desc">
+장치의 밝은 테마나 어두운 테마를 자동으로 일치시킵니다.
+</string>
+    <string name="onboarding_appearance_light">
+빛
+</string>
+    <string name="onboarding_appearance_light_desc">
+주간 가독성을 위해 깨끗하고 반투명한 밝은 표면.
+</string>
+    <string name="onboarding_appearance_dark">
+어두운
+</string>
+    <string name="onboarding_appearance_dark_desc">
+일상적인 사용을 위한 편안하고 눈부심이 적은 어두운 인터페이스.
+</string>
+    <string name="onboarding_appearance_amoled">
+아몰레드 블랙
+</string>
+    <string name="onboarding_appearance_amoled_desc">
+대비와 OLED 배터리 수명을 극대화하는 진정한 순수 검정색 표면입니다.
+</string>
+    <string name="onboarding_appearance_material_you">
+재료 당신은 동적 색상
+</string>
+    <string name="onboarding_appearance_material_you_desc">
+배경화면에서 강조 색상을 적용하세요(Android 12+).
+</string>
+    <string name="onboarding_appearance_preview_title">
+테마 미리보기
+</string>
+    <string name="onboarding_appearance_preview_subtitle">
+설정 마법사와 앱 전체에 즉시 적용됩니다.
+</string>
+
     <string name="onboarding_hidden_files_title">
 숨겨진 파일 표시
 </string>
@@ -483,13 +527,13 @@ UFM 전체에서 파일 이름과 메타데이터의 타이포그래피 배율�
 도트 파일 숨기기
 </string>
     <string name="onboarding_hidden_files_hide_desc">
-파일 목록을 깔끔하게 유지하고 .nomedia, .config 및 시스템 도트 파일을 숨깁니다. 추천합니다.
+.nomedia, .config 및 시스템 도트 파일을 숨겨 파일 목록을 최소화합니다.
 </string>
     <string name="onboarding_hidden_files_show">
 숨겨진 파일 표시
 </string>
     <string name="onboarding_hidden_files_show_desc">
-고급 사용자를 위해 희미한 스타일로 모든 숨겨진 도트 파일과 디렉터리를 표시합니다.
+완전한 투명성과 보안 인식을 위해 흐린 스타일로 숨겨진 도트 파일과 폴더를 표시합니다. 추천합니다.
 </string>
 
     <!-- Onboarding Step 9: App Lock & Security -->
@@ -11940,6 +11984,25 @@ APK/XAPK 추출
     <string name="icon_settings_analytics">
 분석
 </string>
+    <string name="icon_settings_folder_transitions">Folder Transitions</string>
+    <string name="icon_settings_default_icon_colors">Default Icon Colors</string>
+    <string name="icon_settings_search_limit">Search Results Limit</string>
+    <string name="icon_settings_saf_file_action">SAF File Open Action</string>
+    <string name="icon_settings_saf_copy_destination">SAF Copy Destination</string>
+    <string name="icon_settings_folder_sort">Folder Sort</string>
+    <string name="icon_settings_duplicate_retention">Duplicate Retention</string>
+    <string name="icon_settings_flat_view">Flat View</string>
+    <string name="icon_settings_download_manager">Download Manager</string>
+    <string name="icon_settings_autoplay_next">Autoplay Next</string>
+    <string name="icon_settings_background_video">Background Video</string>
+    <string name="icon_settings_mini_player">Mini Player</string>
+    <string name="icon_settings_resume_interruption">Resume After Interruption</string>
+    <string name="icon_settings_skip_length">Skip Length</string>
+    <string name="icon_settings_subtitle_style">Subtitle Style</string>
+    <string name="icon_settings_scrolling_text">Scrolling Text</string>
+    <string name="icon_settings_grid_indicators">Grid Indicators</string>
+    <string name="icon_settings_grid_text_position">Grid Text Position</string>
+    <string name="icon_settings_tip_jar_popup">Tip Jar Popup</string>
 
     <!-- Icon feature tile labels -->
     <string name="icon_tile_indexed_badge">
@@ -17882,6 +17945,9 @@ Android 보안 제한으로 인해 앱은 홈 화면에서 아이콘을 직접 �
 </string>
     <string name="local_network_rationale_message">
 Ultimate File Manager Pro는 로컬 네트워크를 독점적으로 사용하여 홈 네트워크에서 선택한 장치(예: SMB 및 NFS 공유, DLNA TV 및 무선 ADB 디버깅)를 검색하고 연결합니다. 로컬 네트워크 데이터는 외부로 전송되지 않습니다.
+</string>
+    <string name="local_network_rationale_settings_message">
+현재 로컬 네트워크 액세스가 비활성화되어 있습니다. 앱 설정 → 권한 → 주변 장치를 열고 허용을 선택하여 SMB, NFS, DLNA 및 로컬 네트워크 장치를 검색하고 연결합니다.
 </string>
     <string name="local_network_btn_continue">
 계속하다

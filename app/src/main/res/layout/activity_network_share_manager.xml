@@ -106,6 +106,9 @@
             android:paddingBottom="32dp"
             android:orientation="vertical">
 
+            <!-- Android 17 Local Network Permission Recovery Banner -->
+            <include layout="@layout/item_banner_local_network_permission" />
+
             <!-- Info Guidance Card (File Tags Standard) -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardInfo"

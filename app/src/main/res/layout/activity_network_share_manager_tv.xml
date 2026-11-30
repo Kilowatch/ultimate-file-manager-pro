@@ -93,6 +93,9 @@
             android:paddingBottom="36dp"
             android:orientation="vertical">
 
+            <!-- Android 17 Local Network Permission Recovery Banner -->
+            <include layout="@layout/item_banner_local_network_permission_tv" />
+
             <!-- TV Info Guidance Card -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardInfo"

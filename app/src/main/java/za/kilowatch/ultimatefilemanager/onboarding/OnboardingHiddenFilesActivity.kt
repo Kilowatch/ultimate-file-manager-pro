@@ -8,15 +8,16 @@ import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.HiddenFilesManager
 
 /**
- * Onboarding Step 8: Show Hidden Files.
- * Pre-selects Hide Dotfiles (Off) by default.
+ * Onboarding Step 9: Show Hidden Files.
+ * Pre-selects Show Hidden Files (On) by default for fresh installs (visibility & security awareness),
+ * while preserving the user's saved preference in Reconfigure Mode.
  */
 class OnboardingHiddenFilesActivity : BaseOnboardingStepActivity() {
 
-    override val stepIndex: Int = 8
+    override val stepIndex: Int = 9
     override val stepTitleRes: Int = R.string.onboarding_hidden_files_title
 
-    private var showHidden: Boolean = false
+    private var showHidden: Boolean = true
 
     private lateinit var cardHide: MaterialCardView
     private lateinit var cardShow: MaterialCardView
@@ -44,7 +45,7 @@ class OnboardingHiddenFilesActivity : BaseOnboardingStepActivity() {
         if (isReconfigureMode) {
             showHidden = HiddenFilesManager.isShowHiddenFilesEnabled
         } else {
-            showHidden = false
+            showHidden = true
         }
 
         cardHide.setOnClickListener { setShowHiddenState(false) }

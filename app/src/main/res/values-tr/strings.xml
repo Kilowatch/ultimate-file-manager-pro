@@ -473,6 +473,50 @@ Geri Dönüşüm Kutusu\'nu atlar. Dosyalar depolama alanından hemen silinir.
 </string>
 
     <!-- Onboarding Step 8: Show Hidden Files -->
+    <!-- Onboarding Step: Appearance -->
+    <string name="onboarding_appearance_title">
+Görünüm ve Tema
+</string>
+    <string name="onboarding_appearance_subtitle">
+Ultimate File Manager\'ın açık, koyu ve OLED ekranlarda nasıl görüneceğini seçin.
+</string>
+    <string name="onboarding_appearance_system">
+Sistem Varsayılanı
+</string>
+    <string name="onboarding_appearance_system_desc">
+Cihazınızın açık veya koyu temasıyla otomatik olarak eşleşir.
+</string>
+    <string name="onboarding_appearance_light">
+Işık
+</string>
+    <string name="onboarding_appearance_light_desc">
+Gündüz okunabilirliği için buzlu parlak yüzeyleri temizleyin.
+</string>
+    <string name="onboarding_appearance_dark">
+Karanlık
+</string>
+    <string name="onboarding_appearance_dark_desc">
+Günlük kullanım için konforlu, az parlamalı karanlık arayüz.
+</string>
+    <string name="onboarding_appearance_amoled">
+AMOLED Siyah
+</string>
+    <string name="onboarding_appearance_amoled_desc">
+Kontrastı ve OLED pil ömrünü en üst düzeye çıkarmak için gerçek saf siyah yüzeyler.
+</string>
+    <string name="onboarding_appearance_material_you">
+Malzeme Dinamik Renkler
+</string>
+    <string name="onboarding_appearance_material_you_desc">
+Vurgu renklerini duvar kağıdınızdan uyarlayın (Android 12+).
+</string>
+    <string name="onboarding_appearance_preview_title">
+Tema Önizlemesi
+</string>
+    <string name="onboarding_appearance_preview_subtitle">
+Kurulum sihirbazında ve uygulamada hemen uygulanır
+</string>
+
     <string name="onboarding_hidden_files_title">
 Gizli Dosyaları Göster
 </string>
@@ -483,13 +527,13 @@ Nokta dosyalarının ve gizli önbellek klasörlerinin görünürlüğünü kont
 Nokta Dosyalarını Gizle
 </string>
     <string name="onboarding_hidden_files_hide_desc">
-.nomedia, .config ve sistem nokta dosyalarını gizleyerek dosya listelerini temiz tutar. Tavsiye edilen.
+.nomedia, .config ve sistem nokta dosyalarını gizleyerek dosya listelerini minimum düzeyde tutar.
 </string>
     <string name="onboarding_hidden_files_show">
 Gizli Dosyaları Göster
 </string>
     <string name="onboarding_hidden_files_show_desc">
-Uzman kullanıcılar için soluk stil ile tüm gizli nokta dosyalarını ve dizinleri ortaya çıkarır.
+Tam şeffaflık ve güvenlik farkındalığı için soluk stile sahip gizli nokta dosyalarını ve klasörleri ortaya çıkarır. Tavsiye edilen.
 </string>
 
     <!-- Onboarding Step 9: App Lock & Security -->
@@ -11940,6 +11984,25 @@ Depolama Dizinleyici
     <string name="icon_settings_analytics">
 Analizler
 </string>
+    <string name="icon_settings_folder_transitions">Folder Transitions</string>
+    <string name="icon_settings_default_icon_colors">Default Icon Colors</string>
+    <string name="icon_settings_search_limit">Search Results Limit</string>
+    <string name="icon_settings_saf_file_action">SAF File Open Action</string>
+    <string name="icon_settings_saf_copy_destination">SAF Copy Destination</string>
+    <string name="icon_settings_folder_sort">Folder Sort</string>
+    <string name="icon_settings_duplicate_retention">Duplicate Retention</string>
+    <string name="icon_settings_flat_view">Flat View</string>
+    <string name="icon_settings_download_manager">Download Manager</string>
+    <string name="icon_settings_autoplay_next">Autoplay Next</string>
+    <string name="icon_settings_background_video">Background Video</string>
+    <string name="icon_settings_mini_player">Mini Player</string>
+    <string name="icon_settings_resume_interruption">Resume After Interruption</string>
+    <string name="icon_settings_skip_length">Skip Length</string>
+    <string name="icon_settings_subtitle_style">Subtitle Style</string>
+    <string name="icon_settings_scrolling_text">Scrolling Text</string>
+    <string name="icon_settings_grid_indicators">Grid Indicators</string>
+    <string name="icon_settings_grid_text_position">Grid Text Position</string>
+    <string name="icon_settings_tip_jar_popup">Tip Jar Popup</string>
 
     <!-- Icon feature tile labels -->
     <string name="icon_tile_indexed_badge">
@@ -17882,6 +17945,9 @@ Yerel Cihaz Keşfi ve Aktarımı için Gerekli
 </string>
     <string name="local_network_rationale_message">
 Ultimate File Manager Pro, ev ağınızda seçtiğiniz cihazları (SMB ve NFS paylaşımları, DLNA TV\'ler ve Kablosuz ADB hata ayıklama gibi) keşfetmek ve bunlara bağlanmak için özel olarak yerel ağınızı kullanır. Hiçbir yerel ağ verisi harici olarak iletilmez.
+</string>
+    <string name="local_network_rationale_settings_message">
+Yerel ağ erişimi şu anda devre dışı. Uygulama Ayarları → İzinler → Yakındaki cihazlar\'ı açın ve SMB, NFS, DLNA ve yerel ağ cihazlarını keşfedip bunlara bağlanmak için İzin Ver\'i seçin.
 </string>
     <string name="local_network_btn_continue">
 Devam etmek

@@ -137,7 +137,12 @@ class WelcomeActivity : AppCompatActivity() {
 
         btnContinue.setOnClickListener {
             if (!isOnboardingComplete()) {
-                val intent = Intent(this, OnboardingViewDensityActivity::class.java)
+                val targetActivity = if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) {
+                    OnboardingViewDensityActivity::class.java
+                } else {
+                    OnboardingAppearanceActivity::class.java
+                }
+                val intent = Intent(this, targetActivity)
                 startActivity(intent)
                 overridePendingTransition(R.anim.ufm_slide_in_right, R.anim.ufm_slide_out_left)
                 finish()

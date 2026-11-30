@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Inline Recovery Banner for Local Network Access — Android TV 10-Foot UFMStandard Layout
+    Displayed when Android 17 Local Network Protection permission is denied.
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardLocalNetBanner"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="24dp"
+    android:layout_marginVertical="10dp"
+    android:background="@drawable/bg_reindex_option_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="16dp"
+    android:visibility="gone">
+
+    <FrameLayout
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginEnd="14dp"
+        android:background="@drawable/bg_btn_icon_frosted">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_cloud"
+            app:tint="?attr/colorPrimary" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-bold"
+            android:text="@string/settings_local_network_status_denied"
+            android:textColor="@color/tv_text_primary"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/txtBannerMessage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/local_network_banner_text"
+            android:textColor="@color/tv_text_secondary"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnBannerGrant"
+        android:layout_width="wrap_content"
+        android:layout_height="44dp"
+        android:layout_marginStart="14dp"
+        android:background="@drawable/selector_tv_button_yellow"
+        android:focusable="true"
+        android:fontFamily="sans-serif-bold"
+        android:paddingHorizontal="20dp"
+        android:text="@string/local_network_banner_grant"
+        android:textColor="@color/tv_button_focused_yellow_text"
+        android:textSize="13.5sp"
+        app:backgroundTint="@null" />
+
+</LinearLayout>

@@ -5,6 +5,18 @@ All notable changes to **Ultimate File Manager Pro (FOSS Edition)** are document
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.9] — 2026-11-30
+
+### Added
+- **First-Run Setup Wizard — Appearance Step (`OnboardingAppearanceActivity`)**: Added a Mobile-only Step 1 Appearance screen supporting System Default, Light, Dark, and AMOLED Black themes plus Material You (Dynamic Color) on Android 12+, applied immediately across the wizard and app (skipped on Android TV).
+
+### Changed
+- **First-Run Setup Wizard — Show Hidden Files Default (`OnboardingHiddenFilesActivity`, `BaseOnboardingStepActivity`)**: Enabled "Show hidden files" by default for fresh installations (for visibility and security awareness) while preserving existing users' preferences in Reconfigure Mode.
+
+### Fixed
+- **Android 17 Local Network Access Permission & Discovery**: Ensured all local-network entry points (`NetworkShareManagerActivity`, `NetworkShareEditActivity`, SMB/NFS/DLNA scanning, Web Share, Device Pairing, DLNA Server, and `NetworkBrowser*` `onResume()` recovery) present `UFMStandard` rationale dialogs and persistent permission banners instead of failing silently with empty scan results. Aligned TV scan and share picker dialogs to `UFMStandard`.
+- **Windows 11 NFS Server Compatibility (`NetworkInterfaceUtils`, `NfsDiscovery`, `LibNfsClient`)**: Prioritized active Wi-Fi/Ethernet `LinkProperties` and excluded cellular/VPN interfaces during LAN subnet resolution; added NFSv4 export fallback when `mount_getexports` returns empty; applied `stripExportPrefix` consistently across directory/file operations; percent-encoded spaces in NFS export URLs; added `mountport=1058` (haneWIN/WinNFSd) and anonymous UID/GID `-2` (Windows Services for NFS) fallbacks; and allowed Auto-mode NFSv4 fallback on `PATH_NOT_FOUND`.
+
 ## [2.2.8] — 2026-11-20
 
 ### Added

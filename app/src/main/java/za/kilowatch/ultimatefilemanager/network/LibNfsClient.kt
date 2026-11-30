@@ -75,9 +75,28 @@ object LibNfsClient {
      *   explicitly overridden during the auto-detect cascade.
      * @param forceMountPort Custom mountport override (0 = default portmapper lookup).
      */
-    private fun buildNfsUrl(share: NetworkShare, nfsV4MinorVersion: Int = 0, forceMountPort: Int = 0): String {
+    internal fun encodeNfsExportPath(normalizedPath: String): String {
+        if (normalizedPath == "/") return "/"
+        return normalizedPath.split("/").joinToString("/") { segment ->
+            buildString(segment.length) {
+                for (ch in segment) {
+                    when (ch) {
+                        ' ' -> append("%20")
+                        '%' -> append("%25")
+                        '#' -> append("%23")
+                        '?' -> append("%3F")
+                        '&' -> append("%26")
+                        '+' -> append("%2B")
+                        else -> append(ch)
+                    }
+                }
+            }
+        }
+    }
+
+    internal fun buildNfsUrl(share: NetworkShare, nfsV4MinorVersion: Int = 0, forceMountPort: Int = 0): String {
         val host = share.host
-        val export = normalizePath(share.remotePath)
+        val export = encodeNfsExportPath(normalizePath(share.remotePath))
         val params = mutableListOf<String>()
 
         val port = share.effectivePort
@@ -157,7 +176,9 @@ object LibNfsClient {
         version: Int,
         minorVersion: Int = 0,
         mountPort: Int = 0,
-        useExplicitAuthFlavor: Boolean = false
+        useExplicitAuthFlavor: Boolean = false,
+        uidOverride: Int? = null,
+        gidOverride: Int = 0
     ): Pair<Long, String?> {
         val vShare = if (share.nfsVersion == version) share else share.copy(nfsVersion = version)
         val versionLabel = if (version == 4) "NFSv4.$minorVersion" else "NFSv$version"
@@ -172,12 +193,13 @@ object LibNfsClient {
         }
         Log.d(TAG, "mountContext: nfsInit OK handle=$handle (${System.currentTimeMillis() - t0}ms)")
 
-        val uid = vShare.username.toIntOrNull() ?: 0
+        val uid = uidOverride ?: vShare.username.toIntOrNull() ?: 0
+        val gid = gidOverride
 
         if (useExplicitAuthFlavor) {
             val t1 = System.currentTimeMillis()
-            LibNfsBridge.nfsSetAuthFlavor(handle, 1, uid, 0)
-            Log.d(TAG, "mountContext: nfsSetAuthFlavor(AUTH_SYS, uid=$uid) (${System.currentTimeMillis() - t1}ms)")
+            LibNfsBridge.nfsSetAuthFlavor(handle, 1, uid, gid)
+            Log.d(TAG, "mountContext: nfsSetAuthFlavor(AUTH_SYS, uid=$uid, gid=$gid) (${System.currentTimeMillis() - t1}ms)")
         }
 
         LibNfsBridge.nfsSetTimeout(handle, 5_000)
@@ -187,11 +209,11 @@ object LibNfsClient {
         }
 
         LibNfsBridge.nfsSetUid(handle, uid)
-        LibNfsBridge.nfsSetGid(handle, 0)
+        LibNfsBridge.nfsSetGid(handle, gid)
         LibNfsBridge.nfsSetDebug(handle, 1)
 
         val url = buildNfsUrl(vShare, nfsV4MinorVersion = minorVersion, forceMountPort = mountPort)
-        Log.i(TAG, "mountContext: calling nfsMountUrl(\"$url\") (uid=$uid, $versionLabel)")
+        Log.i(TAG, "mountContext: calling nfsMountUrl(\"$url\") (uid=$uid, gid=$gid, $versionLabel)")
 
         val t2 = System.currentTimeMillis()
         val err = LibNfsBridge.nfsMountUrl(handle, url)
@@ -201,16 +223,28 @@ object LibNfsClient {
             Log.e(TAG, "mountContext: $versionLabel nfsMountUrl FAILED after ${mountDuration}ms: $err | rpcErr=$rpcErr")
             LibNfsBridge.nfsDestroy(handle)
 
-            // Fallback 1: If NFSv3 fails due to portmapper/rpcbind issue and mountPort was 0, try fallback with mountport=20048 (for NAT/Docker/Portproxy)
-            if (version == 3 && mountPort == 0 && (err.contains("portmap", true) || err.contains("rpcbind", true) || rpcErr.contains("portmap", true))) {
-                Log.w(TAG, "mountContext: NFSv3 standard mount failed with portmapper error, attempting fallback with mountport=20048")
-                return mountContextForVersion(share, 3, 0, mountPort = 20048, useExplicitAuthFlavor = useExplicitAuthFlavor)
+            // Fallback 1: If NFSv3 fails due to portmapper/rpcbind issue, try Windows NFS (haneWIN/WinNFSd mountport=1058) then NAT/Docker (mountport=20048)
+            val isPortmapErr = err.contains("portmap", true) || err.contains("rpcbind", true) || rpcErr.contains("portmap", true)
+            if (version == 3 && isPortmapErr) {
+                if (mountPort == 0) {
+                    Log.w(TAG, "mountContext: NFSv3 portmapper error, attempting fallback with mountport=1058 (haneWIN/WinNFSd)")
+                    return mountContextForVersion(share, 3, 0, mountPort = 1058, useExplicitAuthFlavor = useExplicitAuthFlavor, uidOverride = uidOverride, gidOverride = gidOverride)
+                } else if (mountPort == 1058) {
+                    Log.w(TAG, "mountContext: mountport=1058 failed, attempting fallback with mountport=20048 (NAT/Docker)")
+                    return mountContextForVersion(share, 3, 0, mountPort = 20048, useExplicitAuthFlavor = useExplicitAuthFlavor, uidOverride = uidOverride, gidOverride = gidOverride)
+                }
             }
 
-            // Fallback 2: If mount failed with ret=-13 / EACCES (Permission Denied) and we haven't tried explicit auth flavor yet, retry with explicit auth flavor
-            if (!useExplicitAuthFlavor && (err.contains("-13") || err.contains("13") || err.contains("acces", true) || err.contains("denied", true) || rpcErr.contains("-13"))) {
-                Log.w(TAG, "mountContext: mount failed with ret=-13 (EACCES/Permission Denied), retrying with explicit AUTH_SYS flavor")
-                return mountContextForVersion(share, version, minorVersion, mountPort = mountPort, useExplicitAuthFlavor = true)
+            // Fallback 2: If mount failed with ret=-13 / EACCES (Permission Denied), retry with explicit AUTH_SYS, then Windows Services for NFS anonymous (-2/-2)
+            val isAccessDenied = err.contains("-13") || err.contains("acces", true) || err.contains("denied", true) || rpcErr.contains("-13")
+            if (isAccessDenied) {
+                if (!useExplicitAuthFlavor) {
+                    Log.w(TAG, "mountContext: mount failed with EACCES, retrying with explicit AUTH_SYS flavor")
+                    return mountContextForVersion(share, version, minorVersion, mountPort = mountPort, useExplicitAuthFlavor = true, uidOverride = uidOverride, gidOverride = gidOverride)
+                } else if (uidOverride == null && share.username.isBlank()) {
+                    Log.w(TAG, "mountContext: explicit AUTH_SYS uid=0 denied, retrying with Windows Services for NFS anonymous uid=-2/gid=-2")
+                    return mountContextForVersion(share, version, minorVersion, mountPort = mountPort, useExplicitAuthFlavor = true, uidOverride = -2, gidOverride = -2)
+                }
             }
 
             return 0L to err
@@ -255,12 +289,12 @@ object LibNfsClient {
         }
 
         // If NFSv3 failed with auth/permission/stale error, don't try NFSv4 (the server rejected us, not version issue)
+        // Note: PATH_NOT_FOUND is allowed to fall through to NFSv4 because Windows Services for NFSv4 uses pseudo-root paths.
         if (v3Err != null) {
             val classified = classifyError(v3Err)
             if (classified == ErrorSentinel.PERMISSION_DENIED ||
                 classified == ErrorSentinel.AUTH_REJECTED ||
-                classified == ErrorSentinel.STALE_HANDLE ||
-                classified == ErrorSentinel.PATH_NOT_FOUND) {
+                classified == ErrorSentinel.STALE_HANDLE) {
                 Log.w(TAG, "mountContext: NFSv3 failed with definitive non-version error ($classified): $v3Err — skipping NFSv4 cascade")
                 return 0L to v3Err
             }
@@ -479,7 +513,7 @@ object LibNfsClient {
         }
 
         return try {
-            val path = normalizePath(remotePath)
+            val path = stripExportPrefix(share, remotePath)
             val entries = LibNfsBridge.nfsListDir(handle, path) ?: return emptyList()
             entries.map { raw ->
                 // Format: "name\ttype\tsize\tmtime"
@@ -509,7 +543,7 @@ object LibNfsClient {
         if (mountErr != null) return null
 
         return try {
-            val size = LibNfsBridge.nfsFileSize(handle, normalizePath(remotePath))
+            val size = LibNfsBridge.nfsFileSize(handle, stripExportPrefix(share, remotePath))
             if (size >= 0) size else null
         } catch (e: Exception) {
             Log.e(TAG, "getFileSize failed for $remotePath", e)
@@ -560,7 +594,7 @@ object LibNfsClient {
     }
 
     fun mkdir(share: NetworkShare, remotePath: String) {
-        val path = normalizePath(remotePath)
+        val path = stripExportPrefix(share, remotePath)
         Log.d(TAG, "mkdir START: host=${share.host} path=$path")
         val (handle, mountErr) = mountContext(share)
         if (mountErr != null) throw IOException("NFS mount failed: $mountErr")
@@ -577,7 +611,7 @@ object LibNfsClient {
     }
 
     fun deleteFile(share: NetworkShare, remotePath: String) {
-        val path = normalizePath(remotePath)
+        val path = stripExportPrefix(share, remotePath)
         Log.d(TAG, "deleteFile START: host=${share.host} path=$path")
         val (handle, mountErr) = mountContext(share)
         if (mountErr != null) throw IOException("NFS mount failed: $mountErr")
@@ -594,7 +628,7 @@ object LibNfsClient {
     }
 
     fun deleteDir(share: NetworkShare, remotePath: String) {
-        val path = normalizePath(remotePath)
+        val path = stripExportPrefix(share, remotePath)
         Log.d(TAG, "deleteDir START: host=${share.host} path=$path")
         val (handle, mountErr) = mountContext(share)
         if (mountErr != null) throw IOException("NFS mount failed: $mountErr")
@@ -611,8 +645,8 @@ object LibNfsClient {
     }
 
     fun rename(share: NetworkShare, fromPath: String, toPath: String) {
-        val src = normalizePath(fromPath)
-        val dst = normalizePath(toPath)
+        val src = stripExportPrefix(share, fromPath)
+        val dst = stripExportPrefix(share, toPath)
         Log.d(TAG, "rename START: host=${share.host} from=$src to=$dst")
         val (handle, mountErr) = mountContext(share)
         if (mountErr != null) throw IOException("NFS mount failed: $mountErr")

@@ -31,6 +31,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.network.PairedDevice
+import za.kilowatch.ultimatefilemanager.network.LocalNetworkPermissionManager
 import za.kilowatch.ultimatefilemanager.network.PairingDiscovery
 import za.kilowatch.ultimatefilemanager.network.PairingManager
 import za.kilowatch.ultimatefilemanager.network.PairingServer
@@ -311,8 +312,46 @@ class DevicePairingActivity : AppCompatActivity() {
         dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
     }
 
+    private var pendingDiscoveryAfterPermission = false
+
+    private val localNetworkPermissionLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            pendingDiscoveryAfterPermission = false
+            startMobileDiscovery()
+        } else {
+            pendingDiscoveryAfterPermission = false
+            Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (pendingDiscoveryAfterPermission && LocalNetworkPermissionManager.hasPermission(this)) {
+            pendingDiscoveryAfterPermission = false
+            startMobileDiscovery()
+        }
+    }
+
     // --- MOBILE FLOW ---
     private fun startMobileDiscovery() {
+        if (!LocalNetworkPermissionManager.hasPermission(this)) {
+            pendingDiscoveryAfterPermission = true
+            LocalNetworkPermissionManager.checkOrRequest(
+                activity = this,
+                launcher = localNetworkPermissionLauncher,
+                onGranted = {
+                    pendingDiscoveryAfterPermission = false
+                    startMobileDiscovery()
+                },
+                onDenied = {
+                    Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_LONG).show()
+                }
+            )
+            return
+        }
+
         val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_device_discovery_progress, null)
         val progressDialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
             .setView(dialogView)

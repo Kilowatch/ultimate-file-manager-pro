@@ -190,6 +190,12 @@ object DlnaDiscovery {
      * Should be called from a background thread.
      */
     fun scanLan(): List<DlnaServerInfo> {
+        appContext?.let { ctx ->
+            if (!LocalNetworkPermissionManager.hasPermission(ctx)) {
+                Log.w(TAG, "Local network permission not granted, skipping DLNA discovery")
+                return emptyList()
+            }
+        }
         discoveredServers.clear()
         DlnaSsdpEngine.sendMSearch(
             searchTarget = "urn:schemas-upnp-org:device:MediaServer:1",

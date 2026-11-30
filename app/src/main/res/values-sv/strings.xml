@@ -471,6 +471,50 @@ Går förbi papperskorgen. Filer raderas omedelbart från lagringen.
 </string>
 
     <!-- Onboarding Step 8: Show Hidden Files -->
+    <!-- Onboarding Step: Appearance -->
+    <string name="onboarding_appearance_title">
+Utseende &amp; Tema
+</string>
+    <string name="onboarding_appearance_subtitle">
+Välj hur Ultimate File Manager ser ut på ljusa, mörka och OLED-skärmar.
+</string>
+    <string name="onboarding_appearance_system">
+System Standard
+</string>
+    <string name="onboarding_appearance_system_desc">
+Matchar automatiskt enhetens ljusa eller mörka tema.
+</string>
+    <string name="onboarding_appearance_light">
+Ljus
+</string>
+    <string name="onboarding_appearance_light_desc">
+Rengör frostade ljusa ytor för läsbarhet under dagtid.
+</string>
+    <string name="onboarding_appearance_dark">
+Mörk
+</string>
+    <string name="onboarding_appearance_dark_desc">
+Bekvämt mörkt gränssnitt med låg bländning för dagligt bruk.
+</string>
+    <string name="onboarding_appearance_amoled">
+AMOLED Svart
+</string>
+    <string name="onboarding_appearance_amoled_desc">
+Äkta rensvarta ytor för att maximera kontrasten och OLED-batteriets livslängd.
+</string>
+    <string name="onboarding_appearance_material_you">
+Material Du Dynamiska Färger
+</string>
+    <string name="onboarding_appearance_material_you_desc">
+Anpassa accentfärger från din tapet (Android 12+).
+</string>
+    <string name="onboarding_appearance_preview_title">
+Förhandsgranskning av tema
+</string>
+    <string name="onboarding_appearance_preview_subtitle">
+Tillämpas omedelbart i installationsguiden och appen
+</string>
+
     <string name="onboarding_hidden_files_title">
 Visa dolda filer
 </string>
@@ -481,13 +525,13 @@ Kontrollera synligheten för dotfiler och dolda cachemappar.
 Göm dotfiler
 </string>
     <string name="onboarding_hidden_files_hide_desc">
-Håller fillistor rena, döljer .nomedia-, .config- och systemdotfiler. Rekommenderad.
+Håller fillistor minimala genom att dölja .nomedia-, .config- och systemdotfiler.
 </string>
     <string name="onboarding_hidden_files_show">
 Visa dolda filer
 </string>
     <string name="onboarding_hidden_files_show_desc">
-Avslöjar alla dolda punktfiler och kataloger med nedtonad stil för avancerade användare.
+Avslöjar dolda punktfiler och mappar med nedtonad stil för full transparens och säkerhetsmedvetenhet. Rekommenderad.
 </string>
 
     <!-- Onboarding Step 9: App Lock & Security -->
@@ -11917,6 +11961,25 @@ Förvaringsindexerare
     <string name="icon_settings_analytics">
 Analytics
 </string>
+    <string name="icon_settings_folder_transitions">Folder Transitions</string>
+    <string name="icon_settings_default_icon_colors">Default Icon Colors</string>
+    <string name="icon_settings_search_limit">Search Results Limit</string>
+    <string name="icon_settings_saf_file_action">SAF File Open Action</string>
+    <string name="icon_settings_saf_copy_destination">SAF Copy Destination</string>
+    <string name="icon_settings_folder_sort">Folder Sort</string>
+    <string name="icon_settings_duplicate_retention">Duplicate Retention</string>
+    <string name="icon_settings_flat_view">Flat View</string>
+    <string name="icon_settings_download_manager">Download Manager</string>
+    <string name="icon_settings_autoplay_next">Autoplay Next</string>
+    <string name="icon_settings_background_video">Background Video</string>
+    <string name="icon_settings_mini_player">Mini Player</string>
+    <string name="icon_settings_resume_interruption">Resume After Interruption</string>
+    <string name="icon_settings_skip_length">Skip Length</string>
+    <string name="icon_settings_subtitle_style">Subtitle Style</string>
+    <string name="icon_settings_scrolling_text">Scrolling Text</string>
+    <string name="icon_settings_grid_indicators">Grid Indicators</string>
+    <string name="icon_settings_grid_text_position">Grid Text Position</string>
+    <string name="icon_settings_tip_jar_popup">Tip Jar Popup</string>
 
     <!-- Icon feature tile labels -->
     <string name="icon_tile_indexed_badge">
@@ -17853,6 +17916,9 @@ Krävs för lokal enhetsupptäckt och överföring
 </string>
     <string name="local_network_rationale_message">
 Ultimate File Manager Pro använder ditt lokala nätverk uteslutande för att upptäcka och ansluta till enheter du väljer i ditt hemnätverk (som SMB- och NFS-resurser, DLNA-TV-apparater och trådlös ADB-felsökning). Ingen lokal nätverksdata överförs externt.
+</string>
+    <string name="local_network_rationale_settings_message">
+Lokal nätverksåtkomst är för närvarande inaktiverad. Öppna Appinställningar → Behörigheter → Enheter i närheten och välj Tillåt för att upptäcka och ansluta till SMB-, NFS-, DLNA- och lokala nätverksenheter.
 </string>
     <string name="local_network_btn_continue">
 Fortsätta

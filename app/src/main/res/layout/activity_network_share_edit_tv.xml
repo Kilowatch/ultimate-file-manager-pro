@@ -77,6 +77,9 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
+                <!-- Android 17 Local Network Permission Recovery Banner -->
+                <include layout="@layout/item_banner_local_network_permission_tv" />
+
                 <!-- 1. TV Protocol Selector Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"

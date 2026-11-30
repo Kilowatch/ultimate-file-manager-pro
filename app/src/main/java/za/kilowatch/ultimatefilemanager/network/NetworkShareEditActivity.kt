@@ -210,14 +210,84 @@ class NetworkShareEditActivity : AppCompatActivity() {
         btnTest.setOnClickListener { testConnection() }
         btnSave.setOnClickListener { saveShare() }
 
-        // Discovery / browse buttons
+        // Discovery / browse buttons (gated by Android 17 Local Network Access)
         btnScanHosts.setOnClickListener {
             val isDlna = chipDlna?.isChecked == true
-            if (isDlna) showDlnaScanDialog() else showScanDialog()
+            ensureLocalNetworkPermission {
+                if (isDlna) showDlnaScanDialog() else showScanDialog()
+            }
         }
-        btnScanNfsHosts.setOnClickListener { showNfsScanDialog() }
-        btnSelectDlnaDevice.setOnClickListener { showDlnaScanDialog() }
-        btnBrowseShares.setOnClickListener { showShareBrowserDialog() }
+        btnScanNfsHosts.setOnClickListener {
+            ensureLocalNetworkPermission { showNfsScanDialog() }
+        }
+        btnSelectDlnaDevice.setOnClickListener {
+            ensureLocalNetworkPermission { showDlnaScanDialog() }
+        }
+        btnBrowseShares.setOnClickListener {
+            val host = etHost.text?.toString()?.trim().orEmpty()
+            if (LocalNetworkPermissionManager.isLoopbackAddress(host)) {
+                showShareBrowserDialog()
+            } else {
+                ensureLocalNetworkPermission { showShareBrowserDialog() }
+            }
+        }
+
+        updateLocalNetworkBanner()
+    }
+
+    private var pendingLocalNetAction: (() -> Unit)? = null
+
+    private val localNetworkPermissionLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            updateLocalNetworkBanner(visible = false)
+            val action = pendingLocalNetAction
+            pendingLocalNetAction = null
+            action?.invoke()
+        } else {
+            pendingLocalNetAction = null
+            updateLocalNetworkBanner(visible = true)
+            Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateLocalNetworkBanner()
+    }
+
+    private fun updateLocalNetworkBanner(visible: Boolean = !LocalNetworkPermissionManager.hasPermission(this)) {
+        LocalNetworkPermissionManager.bindBanner(
+            activity = this,
+            bannerRoot = findViewById(R.id.cardLocalNetBanner),
+            launcher = localNetworkPermissionLauncher,
+            visible = visible,
+            onGranted = { updateLocalNetworkBanner(visible = false) },
+            onDenied = { updateLocalNetworkBanner(visible = true) }
+        )
+    }
+
+    private fun ensureLocalNetworkPermission(onGranted: () -> Unit) {
+        if (LocalNetworkPermissionManager.hasPermission(this)) {
+            updateLocalNetworkBanner(visible = false)
+            onGranted()
+            return
+        }
+        pendingLocalNetAction = onGranted
+        LocalNetworkPermissionManager.checkOrRequest(
+            activity = this,
+            launcher = localNetworkPermissionLauncher,
+            onGranted = {
+                pendingLocalNetAction = null
+                updateLocalNetworkBanner(visible = false)
+                onGranted()
+            },
+            onDenied = {
+                pendingLocalNetAction = null
+                updateLocalNetworkBanner(visible = true)
+            }
+        )
     }
 
     private fun bindViews() {
@@ -1608,6 +1678,12 @@ class NetworkShareEditActivity : AppCompatActivity() {
 
     private fun testConnection() {
         val share = buildShareFromFields() ?: return
+        if (!LocalNetworkPermissionManager.isLoopbackAddress(share.host) &&
+            !LocalNetworkPermissionManager.hasPermission(this)
+        ) {
+            ensureLocalNetworkPermission { testConnection() }
+            return
+        }
         txtResult.visibility = View.GONE
         showErrorResult(getString(R.string.network_testing))
         btnTest.isEnabled = false

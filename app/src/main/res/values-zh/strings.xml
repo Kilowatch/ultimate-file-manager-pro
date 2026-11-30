@@ -473,6 +473,50 @@ Ultimate File Manager Pro
 </string>
 
     <!-- Onboarding Step 8: Show Hidden Files -->
+    <!-- Onboarding Step: Appearance -->
+    <string name="onboarding_appearance_title">
+外观与主题
+</string>
+    <string name="onboarding_appearance_subtitle">
+选择 Ultimate File Manager 在浅色、深色和 OLED 显示屏上的显示效果。
+</string>
+    <string name="onboarding_appearance_system">
+系统默认值
+</string>
+    <string name="onboarding_appearance_system_desc">
+自动匹配您的设备浅色或深色主题。
+</string>
+    <string name="onboarding_appearance_light">
+光
+</string>
+    <string name="onboarding_appearance_light_desc">
+清洁磨砂明亮表面，以确保白天可读性。
+</string>
+    <string name="onboarding_appearance_dark">
+黑暗的
+</string>
+    <string name="onboarding_appearance_dark_desc">
+舒适的低眩光深色界面，适合日常使用。
+</string>
+    <string name="onboarding_appearance_amoled">
+AMOLED 黑色
+</string>
+    <string name="onboarding_appearance_amoled_desc">
+真正的纯黑色表面可最大限度地提高对比度并延长 OLED 电池寿命。
+</string>
+    <string name="onboarding_appearance_material_you">
+Material You 动态色彩
+</string>
+    <string name="onboarding_appearance_material_you_desc">
+调整壁纸的强调色 (Android 12+)。
+</string>
+    <string name="onboarding_appearance_preview_title">
+主题预览
+</string>
+    <string name="onboarding_appearance_preview_subtitle">
+立即应用于设置向导和应用程序
+</string>
+
     <string name="onboarding_hidden_files_title">
 显示隐藏文件
 </string>
@@ -483,13 +527,13 @@ Ultimate File Manager Pro
 隐藏点文件
 </string>
     <string name="onboarding_hidden_files_hide_desc">
-保持文件列表干净，隐藏 .nomedia、.config 和系统点文件。受到推崇的。
+通过隐藏 .nomedia、.config 和系统点文件，使文件列表保持最少。
 </string>
     <string name="onboarding_hidden_files_show">
 显示隐藏文件
 </string>
     <string name="onboarding_hidden_files_show_desc">
-为高级用户显示所有隐藏的点文件和目录，并带有灰色样式。
+以暗淡样式显示隐藏的点文件和文件夹，以实现完全透明度和安全意识。受到推崇的。
 </string>
 
     <!-- Onboarding Step 9: App Lock & Security -->
@@ -11940,6 +11984,25 @@ APK/XAPK 提取
     <string name="icon_settings_analytics">
 分析
 </string>
+    <string name="icon_settings_folder_transitions">Folder Transitions</string>
+    <string name="icon_settings_default_icon_colors">Default Icon Colors</string>
+    <string name="icon_settings_search_limit">Search Results Limit</string>
+    <string name="icon_settings_saf_file_action">SAF File Open Action</string>
+    <string name="icon_settings_saf_copy_destination">SAF Copy Destination</string>
+    <string name="icon_settings_folder_sort">Folder Sort</string>
+    <string name="icon_settings_duplicate_retention">Duplicate Retention</string>
+    <string name="icon_settings_flat_view">Flat View</string>
+    <string name="icon_settings_download_manager">Download Manager</string>
+    <string name="icon_settings_autoplay_next">Autoplay Next</string>
+    <string name="icon_settings_background_video">Background Video</string>
+    <string name="icon_settings_mini_player">Mini Player</string>
+    <string name="icon_settings_resume_interruption">Resume After Interruption</string>
+    <string name="icon_settings_skip_length">Skip Length</string>
+    <string name="icon_settings_subtitle_style">Subtitle Style</string>
+    <string name="icon_settings_scrolling_text">Scrolling Text</string>
+    <string name="icon_settings_grid_indicators">Grid Indicators</string>
+    <string name="icon_settings_grid_text_position">Grid Text Position</string>
+    <string name="icon_settings_tip_jar_popup">Tip Jar Popup</string>
 
     <!-- Icon feature tile labels -->
     <string name="icon_tile_indexed_badge">
@@ -15592,7 +15655,7 @@ Android 设置中未设置生物识别或设备锁定
 重要安全通知
 </string>
     <string name="security_warning_message">
-如果您忘记了 PIN 或密码并丢失了恢复密钥，您将被永久锁定，无法使用 Ultimate File Manager Pro。\\​​n\n
+如果您忘记了 PIN 或密码并丢失了恢复密钥，您将被永久锁定，无法使用 Ultimate File Manager Pro。\n\n
 KiloWatch 或其他任何人都无法恢复您的凭据或解锁您的文件。请确保将您的恢复密钥保存在安全可靠的地方。
 </string>
     <string name="security_warning_confirm">
@@ -17881,6 +17944,9 @@ Flat View 要求此存储卷完全建立索引。请先运行索引。
 </string>
     <string name="local_network_rationale_message">
 Ultimate File Manager Pro 仅使用您的本地网络来发现并连接到您在家庭网络上选择的设备（例如 SMB 和 NFS 共享、DLNA 电视和无线 ADB 调试）。本地网络数据不向外传输。
+</string>
+    <string name="local_network_rationale_settings_message">
+当前禁用本地网络访问。打开应用程序设置 → 权限 → 附近设备，然后选择允许发现并连接到 SMB、NFS、DLNA 和本地网络设备。
 </string>
     <string name="local_network_btn_continue">
 继续

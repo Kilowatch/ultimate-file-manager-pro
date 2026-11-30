@@ -23,6 +23,17 @@ class NetworkShareManagerActivity : AppCompatActivity() {
 
     private lateinit var repo: NetworkShareRepository
     private lateinit var adapter: ShareAdapter
+    private var hasPromptedLocalNetworkThisVisit = false
+
+    private val localNetworkPermissionLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            updateLocalNetworkBanner(visible = false)
+        } else {
+            updateLocalNetworkBanner(visible = true)
+        }
+    }
 
     override fun attachBaseContext(newBase: android.content.Context) {
         super.attachBaseContext(LocaleHelper.wrap(newBase))
@@ -59,12 +70,43 @@ class NetworkShareManagerActivity : AppCompatActivity() {
         findViewById<ImageView>(R.id.btnBack).setOnClickListener { finish() }
         findViewById<ImageView>(R.id.btnAddShare).setOnClickListener { openEditor(null) }
 
+        hasPromptedLocalNetworkThisVisit = savedInstanceState?.getBoolean("has_prompted_local_network", false) ?: false
+
         refresh()
+
+        if (!LocalNetworkPermissionManager.hasPermission(this) && !hasPromptedLocalNetworkThisVisit) {
+            hasPromptedLocalNetworkThisVisit = true
+            LocalNetworkPermissionManager.checkOrRequest(
+                activity = this,
+                launcher = localNetworkPermissionLauncher,
+                onGranted = { updateLocalNetworkBanner(visible = false) },
+                onDenied = { updateLocalNetworkBanner(visible = true) }
+            )
+        } else {
+            updateLocalNetworkBanner()
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("has_prompted_local_network", hasPromptedLocalNetworkThisVisit)
     }
 
     override fun onResume() {
         super.onResume()
         refresh()
+        updateLocalNetworkBanner()
+    }
+
+    private fun updateLocalNetworkBanner(visible: Boolean = !LocalNetworkPermissionManager.hasPermission(this)) {
+        LocalNetworkPermissionManager.bindBanner(
+            activity = this,
+            bannerRoot = findViewById(R.id.cardLocalNetBanner),
+            launcher = localNetworkPermissionLauncher,
+            visible = visible,
+            onGranted = { updateLocalNetworkBanner(visible = false) },
+            onDenied = { updateLocalNetworkBanner(visible = true) }
+        )
     }
 
     private fun refresh() {

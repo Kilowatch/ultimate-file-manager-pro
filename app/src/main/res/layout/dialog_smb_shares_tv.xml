@@ -6,7 +6,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
+    android:layout_width="650dp"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:background="@drawable/bg_dialog_glass"
@@ -122,18 +122,18 @@
             android:nestedScrollingEnabled="true" />
     </LinearLayout>
 
-    <!-- Cancel Button -->
+    <!-- Cancel Button (UFMStandard TV Secondary) -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSharesCancel"
-        style="@style/Widget.Material3Expressive.Button.TextButton"
         android:layout_width="match_parent"
         android:layout_height="44dp"
         android:layout_marginTop="16dp"
         android:text="@string/cancel"
-        android:textColor="@color/tv_text_secondary"
-        android:textSize="14.5sp"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        app:cornerRadius="12dp" />
+        android:background="@drawable/selector_tv_button"
+        app:backgroundTint="@null"
+        android:textColor="@color/tv_button_text_selector"
+        android:textSize="14sp"
+        android:fontFamily="sans-serif-medium"
+        android:focusable="true" />
 
 </LinearLayout>

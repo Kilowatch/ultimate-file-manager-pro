@@ -473,6 +473,50 @@ Ultimate File Manager Pro में आपका स्वागत है
 </string>
 
     <!-- Onboarding Step 8: Show Hidden Files -->
+    <!-- Onboarding Step: Appearance -->
+    <string name="onboarding_appearance_title">
+उपस्थिति और थीम
+</string>
+    <string name="onboarding_appearance_subtitle">
+चुनें कि अल्टीमेट फ़ाइल मैनेजर प्रकाश, अंधेरे और OLED डिस्प्ले पर कैसा दिखता है।
+</string>
+    <string name="onboarding_appearance_system">
+प्रणालीगत चूक
+</string>
+    <string name="onboarding_appearance_system_desc">
+स्वचालित रूप से आपके डिवाइस की लाइट या डार्क थीम से मेल खाता है।
+</string>
+    <string name="onboarding_appearance_light">
+रोशनी
+</string>
+    <string name="onboarding_appearance_light_desc">
+दिन में पठनीयता के लिए ठंढी चमकदार सतहों को साफ करें।
+</string>
+    <string name="onboarding_appearance_dark">
+अँधेरा
+</string>
+    <string name="onboarding_appearance_dark_desc">
+रोजमर्रा के उपयोग के लिए आरामदायक कम चमक वाला डार्क इंटरफ़ेस।
+</string>
+    <string name="onboarding_appearance_amoled">
+AMOLED काला
+</string>
+    <string name="onboarding_appearance_amoled_desc">
+कंट्रास्ट और OLED बैटरी जीवन को अधिकतम करने के लिए वास्तविक शुद्ध-काली सतह।
+</string>
+    <string name="onboarding_appearance_material_you">
+सामग्री आप गतिशील रंग
+</string>
+    <string name="onboarding_appearance_material_you_desc">
+अपने वॉलपेपर से एक्सेंट रंग अपनाएं (एंड्रॉइड 12+)।
+</string>
+    <string name="onboarding_appearance_preview_title">
+थीम पूर्वावलोकन
+</string>
+    <string name="onboarding_appearance_preview_subtitle">
+सेटअप विज़ार्ड और ऐप पर तुरंत लागू किया गया
+</string>
+
     <string name="onboarding_hidden_files_title">
 छुपी हुई फ़ाइलें दिखाएँ
 </string>
@@ -483,13 +527,13 @@ Ultimate File Manager Pro में आपका स्वागत है
 डॉटफ़ाइलें छिपाएँ
 </string>
     <string name="onboarding_hidden_files_hide_desc">
-.nomedia, .config और सिस्टम dotfiles को छुपाकर फ़ाइल सूचियों को साफ़ रखता है। अनुशंसित।
+.nomedia, .config, और system dotfiles को छुपाकर फ़ाइल सूचियों को न्यूनतम रखता है।
 </string>
     <string name="onboarding_hidden_files_show">
 छुपी हुई फ़ाइलें दिखाएँ
 </string>
     <string name="onboarding_hidden_files_show_desc">
-पावर उपयोगकर्ताओं के लिए मंद स्टाइल के साथ सभी छुपे हुए डॉटफ़ाइल्स और निर्देशिकाओं को प्रकट करता है।
+पूर्ण पारदर्शिता और सुरक्षा जागरूकता के लिए धुंधले स्टाइल के साथ छुपे हुए डॉटफ़ाइल्स और फ़ोल्डर्स को प्रकट करता है। अनुशंसित।
 </string>
 
     <!-- Onboarding Step 9: App Lock & Security -->
@@ -11939,6 +11983,25 @@ APK/XAPK निकालें
     <string name="icon_settings_analytics">
 एनालिटिक्स
 </string>
+    <string name="icon_settings_folder_transitions">Folder Transitions</string>
+    <string name="icon_settings_default_icon_colors">Default Icon Colors</string>
+    <string name="icon_settings_search_limit">Search Results Limit</string>
+    <string name="icon_settings_saf_file_action">SAF File Open Action</string>
+    <string name="icon_settings_saf_copy_destination">SAF Copy Destination</string>
+    <string name="icon_settings_folder_sort">Folder Sort</string>
+    <string name="icon_settings_duplicate_retention">Duplicate Retention</string>
+    <string name="icon_settings_flat_view">Flat View</string>
+    <string name="icon_settings_download_manager">Download Manager</string>
+    <string name="icon_settings_autoplay_next">Autoplay Next</string>
+    <string name="icon_settings_background_video">Background Video</string>
+    <string name="icon_settings_mini_player">Mini Player</string>
+    <string name="icon_settings_resume_interruption">Resume After Interruption</string>
+    <string name="icon_settings_skip_length">Skip Length</string>
+    <string name="icon_settings_subtitle_style">Subtitle Style</string>
+    <string name="icon_settings_scrolling_text">Scrolling Text</string>
+    <string name="icon_settings_grid_indicators">Grid Indicators</string>
+    <string name="icon_settings_grid_text_position">Grid Text Position</string>
+    <string name="icon_settings_tip_jar_popup">Tip Jar Popup</string>
 
     <!-- Icon feature tile labels -->
     <string name="icon_tile_indexed_badge">
@@ -17859,6 +17922,9 @@ Bookmark Hub
 </string>
     <string name="local_network_rationale_message">
 अल्टीमेट फाइल मैनेजर प्रो विशेष रूप से आपके घरेलू नेटवर्क पर आपके द्वारा चुने गए डिवाइस (जैसे एसएमबी और एनएफएस शेयर, डीएलएनए टीवी और वायरलेस एडीबी डिबगिंग) को खोजने और कनेक्ट करने के लिए आपके स्थानीय नेटवर्क का उपयोग करता है। कोई भी स्थानीय नेटवर्क डेटा बाहरी रूप से प्रसारित नहीं होता है।
+</string>
+    <string name="local_network_rationale_settings_message">
+स्थानीय नेटवर्क पहुंच वर्तमान में अक्षम है. ऐप सेटिंग खोलें → अनुमतियाँ → आस-पास के डिवाइस और SMB, NFS, DLNA और स्थानीय नेटवर्क डिवाइस को खोजने और कनेक्ट करने के लिए अनुमति दें चुनें।
 </string>
     <string name="local_network_btn_continue">
 जारी रखना

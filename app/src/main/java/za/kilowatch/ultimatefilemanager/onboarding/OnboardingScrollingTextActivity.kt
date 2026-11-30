@@ -24,7 +24,7 @@ import za.kilowatch.ultimatefilemanager.util.TvFocusHelper
  */
 class OnboardingScrollingTextActivity : BaseOnboardingStepActivity() {
 
-    override val stepIndex: Int = 3
+    override val stepIndex: Int = 4
     override val stepTitleRes: Int = R.string.onboarding_scrolling_text_title
 
     private var selectedMode: String = ScrollingTextPreferenceManager.MODE_MARQUEE

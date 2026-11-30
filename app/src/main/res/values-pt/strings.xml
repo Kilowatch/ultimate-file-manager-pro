@@ -473,6 +473,50 @@ Ignora a Lixeira. Os arquivos são imediatamente excluídos do armazenamento.
 </string>
 
     <!-- Onboarding Step 8: Show Hidden Files -->
+    <!-- Onboarding Step: Appearance -->
+    <string name="onboarding_appearance_title">
+Aparência e tema
+</string>
+    <string name="onboarding_appearance_subtitle">
+Escolha a aparência do Ultimate File Manager em telas claras, escuras e OLED.
+</string>
+    <string name="onboarding_appearance_system">
+Padrão do sistema
+</string>
+    <string name="onboarding_appearance_system_desc">
+Corresponde automaticamente ao tema claro ou escuro do seu dispositivo.
+</string>
+    <string name="onboarding_appearance_light">
+Luz
+</string>
+    <string name="onboarding_appearance_light_desc">
+Limpe superfícies brilhantes e foscas para facilitar a leitura durante o dia.
+</string>
+    <string name="onboarding_appearance_dark">
+Escuro
+</string>
+    <string name="onboarding_appearance_dark_desc">
+Interface confortável e escura com baixo brilho para uso diário.
+</string>
+    <string name="onboarding_appearance_amoled">
+AMOLED preto
+</string>
+    <string name="onboarding_appearance_amoled_desc">
+Superfícies verdadeiramente pretas para maximizar o contraste e a vida útil da bateria OLED.
+</string>
+    <string name="onboarding_appearance_material_you">
+Material Você Cores Dinâmicas
+</string>
+    <string name="onboarding_appearance_material_you_desc">
+Adapte as cores de destaque do seu papel de parede (Android 12+).
+</string>
+    <string name="onboarding_appearance_preview_title">
+Visualização do tema
+</string>
+    <string name="onboarding_appearance_preview_subtitle">
+Aplicado imediatamente no assistente de configuração e no aplicativo
+</string>
+
     <string name="onboarding_hidden_files_title">
 Mostrar arquivos ocultos
 </string>
@@ -483,13 +527,13 @@ Controle a visibilidade de dotfiles e pastas de cache ocultas.
 Ocultar arquivos de pontos
 </string>
     <string name="onboarding_hidden_files_hide_desc">
-Mantém as listas de arquivos limpas, ocultando .nomedia, .config e dotfiles do sistema. Recomendado.
+Mantém as listas de arquivos mínimas, ocultando .nomedia, .config e dotfiles do sistema.
 </string>
     <string name="onboarding_hidden_files_show">
 Mostrar arquivos ocultos
 </string>
     <string name="onboarding_hidden_files_show_desc">
-Revela todos os dotfiles e diretórios ocultos com estilo esmaecido para usuários avançados.
+Revela arquivos de pontos e pastas ocultos com estilo esmaecido para total transparência e conscientização de segurança. Recomendado.
 </string>
 
     <!-- Onboarding Step 9: App Lock & Security -->
@@ -11939,6 +11983,25 @@ Indexador de Armazenamento
     <string name="icon_settings_analytics">
 Analytics
 </string>
+    <string name="icon_settings_folder_transitions">Folder Transitions</string>
+    <string name="icon_settings_default_icon_colors">Default Icon Colors</string>
+    <string name="icon_settings_search_limit">Search Results Limit</string>
+    <string name="icon_settings_saf_file_action">SAF File Open Action</string>
+    <string name="icon_settings_saf_copy_destination">SAF Copy Destination</string>
+    <string name="icon_settings_folder_sort">Folder Sort</string>
+    <string name="icon_settings_duplicate_retention">Duplicate Retention</string>
+    <string name="icon_settings_flat_view">Flat View</string>
+    <string name="icon_settings_download_manager">Download Manager</string>
+    <string name="icon_settings_autoplay_next">Autoplay Next</string>
+    <string name="icon_settings_background_video">Background Video</string>
+    <string name="icon_settings_mini_player">Mini Player</string>
+    <string name="icon_settings_resume_interruption">Resume After Interruption</string>
+    <string name="icon_settings_skip_length">Skip Length</string>
+    <string name="icon_settings_subtitle_style">Subtitle Style</string>
+    <string name="icon_settings_scrolling_text">Scrolling Text</string>
+    <string name="icon_settings_grid_indicators">Grid Indicators</string>
+    <string name="icon_settings_grid_text_position">Grid Text Position</string>
+    <string name="icon_settings_tip_jar_popup">Tip Jar Popup</string>
 
     <!-- Icon feature tile labels -->
     <string name="icon_tile_indexed_badge">
@@ -17881,6 +17944,9 @@ Necessário para descoberta e transferência de dispositivos locais
 </string>
     <string name="local_network_rationale_message">
 Ultimate File Manager Pro usa sua rede local exclusivamente para descobrir e conectar-se a dispositivos selecionados em sua rede doméstica (como compartilhamentos SMB e NFS, TVs DLNA e depuração ADB sem fio). Nenhum dado da rede local é transmitido externamente.
+</string>
+    <string name="local_network_rationale_settings_message">
+O acesso à rede local está atualmente desativado. Abra Configurações do aplicativo → Permissões → Dispositivos próximos e escolha Permitir descobrir e conectar-se a dispositivos SMB, NFS, DLNA e de rede local.
 </string>
     <string name="local_network_btn_continue">
 Continuar

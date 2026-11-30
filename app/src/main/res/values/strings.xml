@@ -175,12 +175,28 @@
     <string name="onboarding_recycle_bin_permanent_desc">Bypasses the Recycle Bin. Files are immediately deleted from storage.</string>
 
     <!-- Onboarding Step 8: Show Hidden Files -->
+    <!-- Onboarding Step: Appearance -->
+    <string name="onboarding_appearance_title">Appearance &amp; Theme</string>
+    <string name="onboarding_appearance_subtitle">Choose how Ultimate File Manager looks across light, dark, and OLED displays.</string>
+    <string name="onboarding_appearance_system">System Default</string>
+    <string name="onboarding_appearance_system_desc">Automatically matches your device light or dark theme.</string>
+    <string name="onboarding_appearance_light">Light</string>
+    <string name="onboarding_appearance_light_desc">Clean frosted bright surfaces for daytime readability.</string>
+    <string name="onboarding_appearance_dark">Dark</string>
+    <string name="onboarding_appearance_dark_desc">Comfortable low-glare dark interface for everyday use.</string>
+    <string name="onboarding_appearance_amoled">AMOLED Black</string>
+    <string name="onboarding_appearance_amoled_desc">True pure-black surfaces to maximize contrast and OLED battery life.</string>
+    <string name="onboarding_appearance_material_you">Material You Dynamic Colors</string>
+    <string name="onboarding_appearance_material_you_desc">Adapt accent colors from your wallpaper (Android 12+).</string>
+    <string name="onboarding_appearance_preview_title">Theme Preview</string>
+    <string name="onboarding_appearance_preview_subtitle">Applied immediately across the setup wizard and app</string>
+
     <string name="onboarding_hidden_files_title">Show Hidden Files</string>
     <string name="onboarding_hidden_files_subtitle">Control visibility of dotfiles and hidden cache folders.</string>
     <string name="onboarding_hidden_files_hide">Hide Dotfiles</string>
-    <string name="onboarding_hidden_files_hide_desc">Keeps file lists clean, hiding .nomedia, .config, and system dotfiles. Recommended.</string>
+    <string name="onboarding_hidden_files_hide_desc">Keeps file lists minimal by hiding .nomedia, .config, and system dotfiles.</string>
     <string name="onboarding_hidden_files_show">Show Hidden Files</string>
-    <string name="onboarding_hidden_files_show_desc">Reveals all hidden dotfiles and directories with dimmed styling for power users.</string>
+    <string name="onboarding_hidden_files_show_desc">Reveals hidden dotfiles and folders with dimmed styling for full transparency and security awareness. Recommended.</string>
 
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">App Lock &amp; Security</string>
@@ -6308,6 +6324,7 @@
     <string name="local_network_rationale_title">Allow Local Network Access</string>
     <string name="local_network_rationale_subtitle">Required for Local Device Discovery &amp; Transfer</string>
     <string name="local_network_rationale_message">Ultimate File Manager Pro uses your local network exclusively to discover and connect to devices you select on your home network (such as SMB and NFS shares, DLNA TVs, and Wireless ADB debugging). No local network data is transmitted externally.</string>
+    <string name="local_network_rationale_settings_message">Local network access is currently disabled. Open App Settings → Permissions → Nearby devices and choose Allow to discover and connect to SMB, NFS, DLNA, and local network devices.</string>
     <string name="local_network_btn_continue">Continue</string>
     <string name="local_network_btn_settings">Open Settings</string>
     <string name="local_network_btn_not_now">Not Now</string>

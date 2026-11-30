@@ -473,6 +473,50 @@ Ultimate File Manager Pro
 </string>
 
     <!-- Onboarding Step 8: Show Hidden Files -->
+    <!-- Onboarding Step: Appearance -->
+    <string name="onboarding_appearance_title">
+المظهر والموضوع
+</string>
+    <string name="onboarding_appearance_subtitle">
+اختر كيف يبدو Ultimate File Manager عبر شاشات العرض الفاتحة والداكنة وOLED.
+</string>
+    <string name="onboarding_appearance_system">
+النظام الافتراضي
+</string>
+    <string name="onboarding_appearance_system_desc">
+يطابق المظهر الفاتح أو الداكن لجهازك تلقائيًا.
+</string>
+    <string name="onboarding_appearance_light">
+ضوء
+</string>
+    <string name="onboarding_appearance_light_desc">
+قم بتنظيف الأسطح اللامعة المتجمدة لسهولة القراءة أثناء النهار.
+</string>
+    <string name="onboarding_appearance_dark">
+مظلم
+</string>
+    <string name="onboarding_appearance_dark_desc">
+واجهة داكنة مريحة منخفضة الوهج للاستخدام اليومي.
+</string>
+    <string name="onboarding_appearance_amoled">
+اموليد اسود
+</string>
+    <string name="onboarding_appearance_amoled_desc">
+أسطح سوداء نقية حقيقية لزيادة التباين وعمر بطارية OLED.
+</string>
+    <string name="onboarding_appearance_material_you">
+المواد التي تستخدم الألوان الديناميكية
+</string>
+    <string name="onboarding_appearance_material_you_desc">
+قم بتكييف الألوان المميزة من ورق الحائط الخاص بك (Android 12+).
+</string>
+    <string name="onboarding_appearance_preview_title">
+معاينة الموضوع
+</string>
+    <string name="onboarding_appearance_preview_subtitle">
+يتم تطبيقه على الفور عبر معالج الإعداد والتطبيق
+</string>
+
     <string name="onboarding_hidden_files_title">
 إظهار الملفات المخفية
 </string>
@@ -483,13 +527,13 @@ Ultimate File Manager Pro
 إخفاء الملفات النقطية
 </string>
     <string name="onboarding_hidden_files_hide_desc">
-يحافظ على نظافة قوائم الملفات، ويخفي ملفات .nomedia و.config وملفات dotfiles الخاصة بالنظام. مُستَحسَن.
+يحافظ على الحد الأدنى من قوائم الملفات عن طريق إخفاء ملفات nomedia. وconfig. وdotfiles الخاصة بالنظام.
 </string>
     <string name="onboarding_hidden_files_show">
 إظهار الملفات المخفية
 </string>
     <string name="onboarding_hidden_files_show_desc">
-يكشف عن جميع الملفات والدلائل المخفية ذات التصميم الخافت للمستخدمين المتميزين.
+يكشف عن الملفات والمجلدات المخفية ذات التصميم الخافت للحصول على الشفافية الكاملة والوعي الأمني. مُستَحسَن.
 </string>
 
     <!-- Onboarding Step 9: App Lock & Security -->
@@ -11942,6 +11986,25 @@ Repeat One
     <string name="icon_settings_analytics">
 التحليلات
 </string>
+    <string name="icon_settings_folder_transitions">Folder Transitions</string>
+    <string name="icon_settings_default_icon_colors">Default Icon Colors</string>
+    <string name="icon_settings_search_limit">Search Results Limit</string>
+    <string name="icon_settings_saf_file_action">SAF File Open Action</string>
+    <string name="icon_settings_saf_copy_destination">SAF Copy Destination</string>
+    <string name="icon_settings_folder_sort">Folder Sort</string>
+    <string name="icon_settings_duplicate_retention">Duplicate Retention</string>
+    <string name="icon_settings_flat_view">Flat View</string>
+    <string name="icon_settings_download_manager">Download Manager</string>
+    <string name="icon_settings_autoplay_next">Autoplay Next</string>
+    <string name="icon_settings_background_video">Background Video</string>
+    <string name="icon_settings_mini_player">Mini Player</string>
+    <string name="icon_settings_resume_interruption">Resume After Interruption</string>
+    <string name="icon_settings_skip_length">Skip Length</string>
+    <string name="icon_settings_subtitle_style">Subtitle Style</string>
+    <string name="icon_settings_scrolling_text">Scrolling Text</string>
+    <string name="icon_settings_grid_indicators">Grid Indicators</string>
+    <string name="icon_settings_grid_text_position">Grid Text Position</string>
+    <string name="icon_settings_tip_jar_popup">Tip Jar Popup</string>
 
     <!-- Icon feature tile labels -->
     <string name="icon_tile_indexed_badge">
@@ -17884,6 +17947,9 @@ Bookmark Hub
 </string>
     <string name="local_network_rationale_message">
 يستخدم Ultimate File Manager Pro شبكتك المحلية حصريًا لاكتشاف الأجهزة التي تحددها على شبكتك المنزلية والاتصال بها (مثل مشاركات SMB وNFS وأجهزة تلفزيون DLNA وتصحيح أخطاء Wireless ADB). لا يتم نقل أي بيانات الشبكة المحلية خارجيا.
+</string>
+    <string name="local_network_rationale_settings_message">
+الوصول إلى الشبكة المحلية معطل حاليًا. افتح إعدادات التطبيق ← الأذونات ← الأجهزة القريبة واختر السماح باكتشاف أجهزة SMB وNFS وDLNA وأجهزة الشبكة المحلية والاتصال بها.
 </string>
     <string name="local_network_btn_continue">
 يكمل

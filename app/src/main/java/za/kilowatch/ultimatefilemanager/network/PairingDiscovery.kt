@@ -39,6 +39,10 @@ object PairingDiscovery {
         context: Context, 
         listenDurationMs: Long = 3000
     ): List<DiscoveredDevice> = withContext(Dispatchers.IO) {
+        if (!LocalNetworkPermissionManager.hasPermission(context)) {
+            Log.w(TAG, "Local network permission not granted, skipping pairing discovery")
+            return@withContext emptyList<DiscoveredDevice>()
+        }
         val discoveredList = mutableListOf<DiscoveredDevice>()
         var socket: DatagramSocket? = null
         try {

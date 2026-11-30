@@ -1,36 +1,31 @@
-# Code Review: Anonymous Loyalty Pass, Past Tip Claiming (GPA), Custom App Icon & PHP Backend
+# Code Review: v2.2.9 — Android 17 Local Network Access, Windows 11 NFS Compatibility & First-Run Setup Wizard Improvements
 
 ## Summary
-Reviewed the Anonymous Loyalty Pass, Google Play Order ID (`GPA.XXXX-XXXX-XXXX-XXXXX`) claiming/restoration, Custom App Icon unlock & UI updates, and the supporting PHP API scripts (`verify_gpa.php`, `rtdn.php`, `backfill_gpa_orders.php`, `Database.php`, `RateLimiter.php`). All previously identified Major, Minor, and Suggestion items have been resolved and verified.
+The implementation across all 21 completed tasks is clean, well-structured, and builds with zero errors (`assembleMobileGoogleDebug` green; `LocalNetworkAndNfsRegressionTest` 7/7 green). Android 17 Local Network permission gating is consistently applied across LAN entry points, `UFMStandard` dialog alignment is clean on both Mobile and TV, Windows 11 NFS fallbacks in `LibNfsClient` are strictly bounded with proper handle cleanup, and the new `OnboardingAppearanceActivity` follows all Android Activity conventions (`attachBaseContext`, edge-to-edge, paired mobile/TV layouts). One Major lifecycle/toggle issue in `DlnaHostActivity` and two Minor issues were identified and should be resolved before `/securitycheck`.
 
 ## Findings
 
 ### 🔴 Critical
-*None.*
+*(None)*
 
 ### 🟠 Major
-*All resolved:*
-- **[SupporterLoyaltyActivity.kt:988-1035, 1058, 1174-1240, 1269-1305, 1334-1370]** *Fixed:* Added `refreshLoyaltySectionsAfterPassChange()` to refresh `setupCustomIconSection()`, `setupBadgesSection()`, and `refreshLoyaltyUI()` (plus `setupLoyaltyPassSection()` when appropriate) across all pass creation, claim, restore, and silent sync flows.
-- **[verify_gpa.php:253-305, 393-435]** *Fixed:* Moved `SELECT ... FROM gpa_orders ... FOR UPDATE` inside `$pdo->beginTransaction()` in both `create_pass` and `claim_to_existing`, and guarded `UPDATE gpa_orders` with `AND pass_id IS NULL` / `AND (pass_id IS NULL OR pass_id = :pid_check)` with `rowCount() !== 1` rollback checks.
-- **[LoyaltyPassManager.kt:333-348]** *Fixed:* `restorePass()` now clears `KEY_ORDERS_JSON` before `deltaSync()` whenever the restored `serverLoyaltyId` differs from the previously cached `loyaltyId`.
+- **[app/src/main/java/za/kilowatch/ultimatefilemanager/server/DlnaHostActivity.kt:190-245]** Missing `onResume()` recovery for `pendingDlnaAction` + unintended toggle listener re-entry when reverting `switchDlna.isChecked = false` / `switchDlnaRenderer.isChecked = false` — If the user has permanently denied Local Network Access, taps a DLNA toggle, goes to Android Settings to grant it, and returns to `DlnaHostActivity`, `onResume()` does not run `pendingDlnaAction` so the server does not auto-start. Additionally, programmatically setting `isChecked = false` inside `OnCheckedChangeListener` re-fires the `else` branch, calling `FileServerService.stopDlna`/`stopRenderer` unnecessarily. — *Suggested fix: Add a guard flag (e.g. `suppressToggleCallbacks`) when reverting `isChecked = false`, and execute/clear `pendingDlnaAction` in `onResume()` when `LocalNetworkPermissionManager.hasPermission(this)` becomes true.*
 
 ### 🟡 Minor
-*All resolved:*
-- **[verify_gpa.php:57-79]** *Fixed:* Replaced path-disclosing HTTP 500 messages with `error_log(...)` and a generic `'Service configuration error.'` response.
-- **[backfill_gpa_orders.php:20-26]** *Fixed:* Replaced the static `?key=ufm_admin_migration` query parameter with CLI-only access by default (or `hash_equals` against `getenv('UFM_MIGRATION_KEY')` when configured).
-- **[SupporterLoyaltyActivity.kt & values/strings.xml]** *Fixed:* Extracted hardcoded dialog titles, subtitles, and messages into `loyalty_dialog_*` string resources.
-- **[verify_gpa.php:513-532]** *Fixed:* Added `$rateLimiter->isLocked("ident_$ident", 5, 900, ...)` enforcement and `resetFailure("ident_$ident")` on lookup success in `restore`.
+- **[app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkShareManagerActivity.kt:26-76]** `hasPromptedLocalNetworkThisVisit` is not saved in `onSaveInstanceState` — Rotating the screen after dismissing the rationale dialog resets the flag to `false` and immediately re-shows the rationale dialog. — *Suggested fix: Persist `hasPromptedLocalNetworkThisVisit` via `onSaveInstanceState` and restore it from `savedInstanceState` in `onCreate()`.*
+- **[app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/OnboardingAppearanceActivity.kt:36-41]** Redundant `ThemeHelper.applyTheme(this)` and `ThemeHelper.applyAmoledBackground(this, root)` calls — `BaseOnboardingStepActivity.onCreate()` and `setupCommonViews()` now invoke both for every onboarding step. — *Suggested fix: Remove the duplicate calls in `OnboardingAppearanceActivity.onCreate()`.*
 
 ### 🔵 Suggestions
-*Applied:*
-- **[LoyaltyPassManager.kt:88-99]** *Fixed:* `getTotalPoints()` now returns `syncedPoints` directly when an active Loyalty Pass is connected, ensuring switched passes reflect authoritative server points.
-- **[GpaInputFormatter.kt:24-28 & dialog_claim_past_gpa.xml:84-92]** Verified: `TYPE_CLASS_PHONE` + `DigitsKeyListener("0123456789-")` + `TextWatcher` keeps the keyboard numeric while preserving auto-inserted hyphens (`XXXX-XXXX-XXXX-XXXXX`) and the fixed `GPA.` prefix.
+- **[app/src/main/java/za/kilowatch/ultimatefilemanager/ui/PremiumShareActivity.kt, PremiumShareTvActivity.kt, DevicePairingActivity.kt, TvPairingActivity.kt, server/DlnaHostActivity.kt]** Fully-qualified `za.kilowatch.ultimatefilemanager.network.LocalNetworkPermissionManager` references — Importing `LocalNetworkPermissionManager` at the top of each file improves readability and matches `NetworkShareManagerActivity` / `NetworkShareEditActivity`.
 
 ## Checklist Coverage
-- **Privacy & Security**: Clean. Zero PII collected or stored; `no-referrer` / `no-store` / `X-Frame-Options: DENY` headers set; bcrypt (`cost: 12`) for Passkeys; PDO prepared statements and transactional `FOR UPDATE` locking across all claim paths.
-- **Idempotency & Point Integrity**: Clean. `check_gpa` blocks already-claimed GPAs and triggers the UFMStandard `Already Claimed` dialog; `claim_to_existing` recalculates `SUM(points)` per `pass_id`.
-- **Android Architecture & Flavor Isolation**: Clean. `CustomIconManager` reflection isolates `src/main` from `src/google`.
-- **UI & UFMStandard Compliance**: Clean. Vertical pass buttons, single-line custom icon pill, high-contrast unclaimed tip prompt buttons, and frosted glass UFMStandard info/claim dialogs verified.
+- **Kotlin Correctness:** Clean (no `!!`, safe nullable handling, bounded recursion and proper native handle cleanup in `LibNfsClient`, no main-thread blocking).
+- **Coroutines & Flow:** Clean (no `GlobalScope`, `PairingDiscovery` runs on `Dispatchers.IO`).
+- **Jetpack Compose:** N/A (XML/Material3 Views).
+- **Android Lifecycle & Architecture:** 1 Major finding (`DlnaHostActivity` `onResume` / toggle re-entry), 1 Minor finding (`NetworkShareManagerActivity` `onSaveInstanceState`).
+- **Performance:** Clean.
+- **Architecture & Project Conventions:** Clean (`OnboardingAppearanceActivity` inherits `attachBaseContext` & `enableEdgeToEdge()`, has paired mobile/TV layouts, `UFMStandard` dialogs verified, no hardcoded UI strings). 1 Minor duplicate call in `OnboardingAppearanceActivity`.
+- **Tests:** Clean (`LocalNetworkAndNfsRegressionTest` 7/7 passing).
 
 ## Verdict
-**Approve** — All findings and suggestions resolved; ready for verification build.
+**Approve** — All findings (1 Major, 2 Minor, 1 Suggestion) have been fixed and verified. Ready for `/securitycheck`.

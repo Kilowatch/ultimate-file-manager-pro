@@ -35,6 +35,7 @@ import za.kilowatch.ultimatefilemanager.network.AdbDevice
 import za.kilowatch.ultimatefilemanager.network.AdbDeviceDiscovery
 import za.kilowatch.ultimatefilemanager.network.AdbManager
 import za.kilowatch.ultimatefilemanager.network.AdbPushManager
+import za.kilowatch.ultimatefilemanager.network.LocalNetworkPermissionManager
 import za.kilowatch.ultimatefilemanager.network.WebShareServer
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
@@ -391,9 +392,46 @@ class PremiumShareActivity : AppCompatActivity() {
         }
     }
 
+    private var pendingWebShareStart = false
+
+    private val localNetworkPermissionLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            pendingWebShareStart = false
+            setupWebShareMode()
+        } else {
+            Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (pendingWebShareStart && LocalNetworkPermissionManager.hasPermission(this)) {
+            pendingWebShareStart = false
+            setupWebShareMode()
+        }
+    }
+
     private fun setupWebShareMode() {
         layoutAdbPush.visibility = View.GONE
         layoutWebShare.visibility = View.VISIBLE
+
+        if (!LocalNetworkPermissionManager.hasPermission(this)) {
+            pendingWebShareStart = true
+            LocalNetworkPermissionManager.checkOrRequest(
+                activity = this,
+                launcher = localNetworkPermissionLauncher,
+                onGranted = {
+                    pendingWebShareStart = false
+                    setupWebShareMode()
+                },
+                onDenied = {
+                    Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_LONG).show()
+                }
+            )
+            return
+        }
 
         val cleanUpOnStop = intent.getBooleanExtra("clean_up_on_stop", false)
         val url = WebShareServer.start(this, files, cleanUpOnStop)

@@ -337,6 +337,19 @@ class NetworkBrowserFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        val ctx = context
+        if (ctx != null && ::share.isInitialized && !LocalNetworkPermissionManager.isLoopbackAddress(share.host)) {
+            val banner = view?.findViewById<View>(R.id.cardLocalNetBanner)
+            val wasShowingBanner = banner?.visibility == View.VISIBLE
+            if (LocalNetworkPermissionManager.hasPermission(ctx)) {
+                if (wasShowingBanner) {
+                    showLocalNetworkBanner(false)
+                    loadDirectory()
+                }
+            } else {
+                showLocalNetworkBanner(true)
+            }
+        }
         stagedExportTempDir?.let { tempDir ->
             viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
                 try {

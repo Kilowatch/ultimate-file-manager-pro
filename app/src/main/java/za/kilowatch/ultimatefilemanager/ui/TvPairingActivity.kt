@@ -12,6 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.UfmApplication
+import za.kilowatch.ultimatefilemanager.network.LocalNetworkPermissionManager
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import kotlin.random.Random
@@ -58,8 +59,8 @@ class TvPairingActivity : AppCompatActivity() {
             androidx.core.text.HtmlCompat.FROM_HTML_MODE_LEGACY
         )
 
-        // Start pairing mode in application context
-        (application as UfmApplication).startPairingMode(pinCode)
+        // Start pairing mode in application context (gated by Android 17 Local Network Access)
+        startPairingWithPermissionCheck()
 
         // Setup back button
         findViewById<ImageView>(R.id.btnBack).setOnClickListener {
@@ -73,6 +74,43 @@ class TvPairingActivity : AppCompatActivity() {
         } else {
             registerReceiver(pairingUpdateReceiver, filter)
         }
+    }
+
+    private var pairingStarted = false
+
+    private val localNetworkPermissionLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted && !pairingStarted) {
+            pairingStarted = true
+            (application as UfmApplication).startPairingMode(pinCode)
+        } else if (!isGranted) {
+            Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!pairingStarted && LocalNetworkPermissionManager.hasPermission(this)) {
+            pairingStarted = true
+            (application as UfmApplication).startPairingMode(pinCode)
+        }
+    }
+
+    private fun startPairingWithPermissionCheck() {
+        LocalNetworkPermissionManager.checkOrRequest(
+            activity = this,
+            launcher = localNetworkPermissionLauncher,
+            onGranted = {
+                if (!pairingStarted) {
+                    pairingStarted = true
+                    (application as UfmApplication).startPairingMode(pinCode)
+                }
+            },
+            onDenied = {
+                Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_LONG).show()
+            }
+        )
     }
 
     override fun onDestroy() {

@@ -14,7 +14,7 @@ import za.kilowatch.ultimatefilemanager.storage.QuickAccessManager
  */
 class OnboardingEdgeDrawerActivity : BaseOnboardingStepActivity() {
 
-    override val stepIndex: Int = 6
+    override val stepIndex: Int = 7
     override val stepTitleRes: Int = R.string.onboarding_edge_drawer_title
 
     private var isDrawerEnabled: Boolean = true

@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.view.LayoutInflater
+import android.view.View
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
@@ -147,7 +148,7 @@ object LocalNetworkPermissionManager {
 
         if (isPermDenied) {
             btnPrimary?.setText(R.string.local_network_btn_settings)
-            txtMessage?.setText(R.string.local_network_banner_text)
+            txtMessage?.setText(R.string.local_network_rationale_settings_message)
         } else {
             btnPrimary?.setText(R.string.local_network_btn_continue)
             txtMessage?.setText(R.string.local_network_rationale_message)
@@ -174,5 +175,45 @@ object LocalNetworkPermissionManager {
 
         dialog.show()
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+    }
+
+    /**
+     * Binds and updates the reusable Local Network permission banner (`cardLocalNetBanner`).
+     * Automatically hides the banner when permission is granted or pre-Android 17,
+     * and switches the button label to "Open Settings" when permanently denied.
+     */
+    fun bindBanner(
+        activity: ComponentActivity,
+        bannerRoot: View?,
+        launcher: ActivityResultLauncher<String>?,
+        visible: Boolean = !hasPermission(activity),
+        onGranted: () -> Unit = {},
+        onDenied: () -> Unit = {}
+    ) {
+        val banner = bannerRoot ?: return
+        if (!visible || hasPermission(activity)) {
+            banner.visibility = View.GONE
+            return
+        }
+        banner.visibility = View.VISIBLE
+        val btnGrant = banner.findViewById<MaterialButton>(R.id.btnBannerGrant)
+        btnGrant?.setText(
+            if (isPermanentlyDenied(activity)) R.string.local_network_btn_settings
+            else R.string.local_network_banner_grant
+        )
+        btnGrant?.setOnClickListener {
+            checkOrRequest(
+                activity = activity,
+                launcher = launcher,
+                onGranted = {
+                    banner.visibility = View.GONE
+                    onGranted()
+                },
+                onDenied = {
+                    banner.visibility = View.VISIBLE
+                    onDenied()
+                }
+            )
+        }
     }
 }

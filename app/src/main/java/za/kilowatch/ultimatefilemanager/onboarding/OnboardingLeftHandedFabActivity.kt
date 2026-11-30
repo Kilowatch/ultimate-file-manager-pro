@@ -16,7 +16,7 @@ import za.kilowatch.ultimatefilemanager.settings.LeftHandedFabPreferenceManager
  */
 class OnboardingLeftHandedFabActivity : BaseOnboardingStepActivity() {
 
-    override val stepIndex: Int = 5
+    override val stepIndex: Int = 6
     override val stepTitleRes: Int = R.string.onboarding_left_handed_fab_title
 
     private var isLeftHanded: Boolean = false

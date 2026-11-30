@@ -30,7 +30,7 @@ import za.kilowatch.ultimatefilemanager.security.SecurityMode
  */
 class OnboardingAppLockActivity : BaseOnboardingStepActivity() {
 
-    override val stepIndex: Int = 9
+    override val stepIndex: Int = 10
     override val stepTitleRes: Int = R.string.onboarding_app_lock_title
 
     private var isProtected: Boolean = false

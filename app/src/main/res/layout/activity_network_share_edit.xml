@@ -82,6 +82,9 @@
             android:paddingHorizontal="16dp"
             android:paddingTop="12dp">
 
+            <!-- Android 17 Local Network Permission Recovery Banner -->
+            <include layout="@layout/item_banner_local_network_permission" />
+
             <!-- 1. Protocol Type Selector Card -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"

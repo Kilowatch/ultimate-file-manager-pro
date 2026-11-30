@@ -20,7 +20,7 @@ import za.kilowatch.ultimatefilemanager.storage.MainMenuViewModeManager.ViewMode
  */
 class OnboardingViewDensityActivity : BaseOnboardingStepActivity() {
 
-    override val stepIndex: Int = 1
+    override val stepIndex: Int = 2
     override val stepTitleRes: Int = R.string.onboarding_view_density_title
 
     private var selectedMode: ViewMode = ViewMode.MODERN_CATEGORIZED
