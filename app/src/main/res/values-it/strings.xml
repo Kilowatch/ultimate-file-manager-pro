@@ -8354,9 +8354,7 @@ Imposta predefinito
     <string name="smart_sort_standard">
 Standard
 </string>
-    <string name="smart_sort_custom">
-Costume
-</string>
+    <string name="smart_sort_custom">Ordinamento</string>
     <string name="smart_sort_add_rule">
 Aggiungi regola
 </string>
