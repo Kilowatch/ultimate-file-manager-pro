@@ -12880,9 +12880,7 @@ Avancer
 </string>
 
     <!-- UFM Media Player — Gesture Controls -->
-    <string name="pref_player_gestures_title">
-Gestes du joueur
-</string>
+    <string name="pref_player_gestures_title">Gestes du lecteur</string>
     <string name="pref_player_gestures_summary">
 Faites glisser votre doigt pour le volume, la luminosité et la recherche. Appuyez deux fois pour rechercher.
 </string>
