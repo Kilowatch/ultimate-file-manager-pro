@@ -15038,9 +15038,7 @@ Indexation de %1$s...
 Gérer
 </string>
     <!-- Root Detection & Diagnostics (Mobile) -->
-    <string name="root_status_title">
-Statut racine
-</string>
+    <string name="root_status_title">État du Root</string>
     <string name="root_status_not_rooted">
 Pas enraciné
 </string>
