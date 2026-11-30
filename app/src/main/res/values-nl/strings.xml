@@ -16358,9 +16358,7 @@ Stijl voor snelle toegang
     <string name="quick_access_mode_subtitle">
 Kies hoe snelkoppelingen worden weergegeven
 </string>
-    <string name="quick_access_mode_disabled">
-Gehandicapt
-</string>
+    <string name="quick_access_mode_disabled">Uitgeschakeld</string>
     <string name="quick_access_mode_bottom_bar">
 Onderste zwevende balk
 </string>
