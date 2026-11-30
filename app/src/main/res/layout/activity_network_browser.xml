@@ -494,4 +494,28 @@
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 
+    <!-- In-activity More menu host for Phase 2 of the Mobile Browser Quick Guide -->
+    <FrameLayout
+        android:id="@+id/guideMenuOverlayContainer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:elevation="14dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Mobile-only interactive spotlight overlay for Browser Quick Guide -->
+    <za.kilowatch.ultimatefilemanager.tabs.TabGuideSpotlightView
+        android:id="@+id/browserGuideSpotlight"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:elevation="16dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

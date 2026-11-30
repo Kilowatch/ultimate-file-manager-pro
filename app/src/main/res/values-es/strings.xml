@@ -18314,6 +18314,134 @@ Desliza hacia arriba una pastilla para cerrarla limpiamente. Tu pestaña origina
     <string name="tab_guide_step_close_hint">
 Intente deslizar hacia arriba en la pestaña resaltada o toque Listo
 </string>
+
+    <!-- Mobile Browser Toolbar & More Menu Quick Guide -->
+    <string name="browser_guide_menu_item">
+Guía rápida
+</string>
+    <string name="browser_guide_live_success">
+¡Entiendo! Pasando al siguiente consejo...
+</string>
+    <string name="browser_guide_live_success_final">
+¡Listo! Estás listo para explorar.
+</string>
+    <string name="browser_guide_step_search_title">
+Buscar archivos y carpetas
+</string>
+    <string name="browser_guide_step_search_desc">
+Filtre y busque rápidamente archivos o carpetas en la ubicación actual.
+</string>
+    <string name="browser_guide_step_search_hint">
+Toque el ícono Buscar para continuar o toque Siguiente
+</string>
+    <string name="browser_guide_step_view_mode_title">
+Cambiar modo de vista
+</string>
+    <string name="browser_guide_step_view_mode_desc">
+Alterna entre diseños de lista, cuadrícula y detallados para navegar como prefieras.
+</string>
+    <string name="browser_guide_step_view_mode_hint">
+Toque Modo de visualización para continuar o toque Siguiente
+</string>
+    <string name="browser_guide_step_sort_title">
+Ordenar y filtrar
+</string>
+    <string name="browser_guide_step_sort_desc">
+Ordene elementos por nombre, fecha, tamaño o tipo y aplique filtros rápidos.
+</string>
+    <string name="browser_guide_step_sort_hint">
+Toque Ordenar para continuar o toque Siguiente
+</string>
+    <string name="browser_guide_step_create_new_title">
+Nuevo archivo o carpeta
+</string>
+    <string name="browser_guide_step_create_new_desc">
+Cree una nueva carpeta o archivo de texto directamente dentro del directorio actual.
+</string>
+    <string name="browser_guide_step_create_new_hint">
+Toca Nuevo para continuar o toca Siguiente
+</string>
+    <string name="browser_guide_step_reindex_title">
+Volver a indexar el almacenamiento
+</string>
+    <string name="browser_guide_step_reindex_desc">
+Actualice el índice de búsqueda local de esta unidad para que la búsqueda instantánea y Flat View se mantengan actualizados.
+</string>
+    <string name="browser_guide_step_reindex_hint">
+Toque Volver a indexar para continuar o toque Siguiente
+</string>
+    <string name="browser_guide_step_refresh_title">
+Actualizar carpeta
+</string>
+    <string name="browser_guide_step_refresh_desc">
+Vuelva a cargar el directorio remoto actual para recuperar los archivos y cambios más recientes.
+</string>
+    <string name="browser_guide_step_refresh_hint">
+Toque Actualizar para continuar o toque Siguiente
+</string>
+    <string name="browser_guide_step_more_title">
+Más herramientas del navegador
+</string>
+    <string name="browser_guide_step_more_desc">
+Abra el menú Más para acceder a pestañas, ventana gemela, herramientas de ruta de carpeta y configuraciones.
+</string>
+    <string name="browser_guide_step_more_hint">
+Toque Más (⋮) para abrir el menú o toque Siguiente
+</string>
+    <string name="browser_guide_step_new_tab_title">
+Abrir en nueva pestaña
+</string>
+    <string name="browser_guide_step_new_tab_desc">
+Cambie al modo de pestañas con esta carpeta abierta y agregue pestañas adicionales en Local, SD, Red o Nube.
+</string>
+    <string name="browser_guide_step_new_tab_hint">
+Toque Nueva pestaña para obtener una vista previa o toque Siguiente
+</string>
+    <string name="browser_guide_step_twin_window_title">
+Ventana gemela
+</string>
+    <string name="browser_guide_step_twin_window_desc">
+Inicie el modo Twin Window de doble panel para copiar, mover o comparar archivos uno al lado del otro.
+</string>
+    <string name="browser_guide_step_twin_window_hint">
+Toque Ventana gemela para obtener una vista previa o toque Siguiente
+</string>
+    <string name="browser_guide_step_flat_view_title">
+Vista plana
+</string>
+    <string name="browser_guide_step_flat_view_desc">
+Explore cada archivo indexado en todas las subcarpetas en una lista plana con capacidad de búsqueda.
+</string>
+    <string name="browser_guide_step_flat_view_hint">
+Toque Vista plana para obtener una vista previa o toque Siguiente
+</string>
+    <string name="browser_guide_step_copy_path_title">
+Copiar ruta de carpeta
+</string>
+    <string name="browser_guide_step_copy_path_desc">
+Copie la ruta completa o la dirección de red de la carpeta actual a su portapapeles.
+</string>
+    <string name="browser_guide_step_copy_path_hint">
+Toque Copiar ruta de carpeta para obtener una vista previa o toque Siguiente
+</string>
+    <string name="browser_guide_step_safely_remove_title">
+Quitar unidad de forma segura
+</string>
+    <string name="browser_guide_step_safely_remove_desc">
+Desmonte esta unidad extraíble de forma segura antes de desconectarla para proteger sus archivos.
+</string>
+    <string name="browser_guide_step_safely_remove_hint">
+Toque Quitar con seguridad para obtener una vista previa (la unidad permanece montada) o toque Siguiente
+</string>
+    <string name="browser_guide_step_settings_title">
+Configuración de la aplicación
+</string>
+    <string name="browser_guide_step_settings_desc">
+Personalice temas, íconos de la barra de herramientas, vea valores predeterminados, copias de seguridad y más. Puede reproducir esta guía en cualquier momento desde la Guía rápida anterior.
+</string>
+    <string name="browser_guide_step_settings_hint">
+Toca Configuración para finalizar o toca Listo
+</string>
 </resources>
 
 

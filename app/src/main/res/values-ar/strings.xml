@@ -18304,6 +18304,134 @@ Bookmark Hub
     <string name="tab_guide_step_close_hint">
 حاول التمرير سريعًا لأعلى على علامة التبويب المميزة، أو اضغط على \"تم\".
 </string>
+
+    <!-- Mobile Browser Toolbar & More Menu Quick Guide -->
+    <string name="browser_guide_menu_item">
+دليل سريع
+</string>
+    <string name="browser_guide_live_success">
+فهمتها! الانتقال إلى النصيحة التالية…
+</string>
+    <string name="browser_guide_live_success_final">
+كل شيء جاهز! أنت جاهز للاستكشاف.
+</string>
+    <string name="browser_guide_step_search_title">
+البحث في الملفات والمجلدات
+</string>
+    <string name="browser_guide_step_search_desc">
+قم بتصفية الملفات أو المجلدات والعثور عليها بسرعة في الموقع الحالي.
+</string>
+    <string name="browser_guide_step_search_hint">
+اضغط على أيقونة البحث للمتابعة، أو اضغط على التالي
+</string>
+    <string name="browser_guide_step_view_mode_title">
+تبديل وضع العرض
+</string>
+    <string name="browser_guide_step_view_mode_desc">
+قم بالتنقل بين القائمة والشبكة والتخطيطات التفصيلية للتصفح بالطريقة التي تفضلها.
+</string>
+    <string name="browser_guide_step_view_mode_hint">
+اضغط على \"وضع العرض\" للمتابعة، أو اضغط على \"التالي\".
+</string>
+    <string name="browser_guide_step_sort_title">
+فرز وتصفية
+</string>
+    <string name="browser_guide_step_sort_desc">
+قم بفرز العناصر حسب الاسم أو التاريخ أو الحجم أو النوع، وقم بتطبيق المرشحات السريعة.
+</string>
+    <string name="browser_guide_step_sort_hint">
+اضغط على \"فرز\" للمتابعة، أو اضغط على \"التالي\".
+</string>
+    <string name="browser_guide_step_create_new_title">
+ملف أو مجلد جديد
+</string>
+    <string name="browser_guide_step_create_new_desc">
+قم بإنشاء مجلد جديد أو ملف نصي مباشرة داخل الدليل الحالي.
+</string>
+    <string name="browser_guide_step_create_new_hint">
+اضغط على \"جديد\" للمتابعة، أو اضغط على \"التالي\".
+</string>
+    <string name="browser_guide_step_reindex_title">
+إعادة فهرسة التخزين
+</string>
+    <string name="browser_guide_step_reindex_desc">
+قم بتحديث فهرس البحث المحلي لمحرك الأقراص هذا حتى يظل البحث الفوري والعرض المسطح محدثين.
+</string>
+    <string name="browser_guide_step_reindex_hint">
+اضغط على \"إعادة الفهرسة\" للمتابعة، أو اضغط على \"التالي\".
+</string>
+    <string name="browser_guide_step_refresh_title">
+تحديث المجلد
+</string>
+    <string name="browser_guide_step_refresh_desc">
+أعد تحميل الدليل البعيد الحالي لجلب أحدث الملفات والتغييرات.
+</string>
+    <string name="browser_guide_step_refresh_hint">
+اضغط على \"تحديث\" للمتابعة، أو اضغط على \"التالي\".
+</string>
+    <string name="browser_guide_step_more_title">
+المزيد من أدوات المتصفح
+</string>
+    <string name="browser_guide_step_more_desc">
+افتح قائمة \"المزيد\" للوصول إلى علامات التبويب والنافذة المزدوجة وأدوات مسار المجلد والإعدادات.
+</string>
+    <string name="browser_guide_step_more_hint">
+اضغط على المزيد (⋮) لفتح القائمة، أو اضغط على التالي
+</string>
+    <string name="browser_guide_step_new_tab_title">
+افتح في علامة تبويب جديدة
+</string>
+    <string name="browser_guide_step_new_tab_desc">
+قم بالتبديل إلى الوضع المبوب مع فتح هذا المجلد وإضافة علامات تبويب إضافية عبر Local أو SD أو Network أو Cloud.
+</string>
+    <string name="browser_guide_step_new_tab_hint">
+اضغط على \"علامة تبويب جديدة\" للمعاينة، أو اضغط على \"التالي\".
+</string>
+    <string name="browser_guide_step_twin_window_title">
+نافذة مزدوجة
+</string>
+    <string name="browser_guide_step_twin_window_desc">
+قم بتشغيل وضع Twin Window ثنائي الأجزاء لنسخ الملفات أو نقلها أو مقارنتها جنبًا إلى جنب.
+</string>
+    <string name="browser_guide_step_twin_window_hint">
+اضغط على Twin Window للمعاينة، أو اضغط على Next
+</string>
+    <string name="browser_guide_step_flat_view_title">
+عرض مسطح
+</string>
+    <string name="browser_guide_step_flat_view_desc">
+تصفح كل ملف مفهرس عبر جميع المجلدات الفرعية في قائمة واحدة مسطحة قابلة للبحث.
+</string>
+    <string name="browser_guide_step_flat_view_hint">
+اضغط على \"عرض مسطح\" للمعاينة، أو اضغط على \"التالي\".
+</string>
+    <string name="browser_guide_step_copy_path_title">
+نسخ مسار المجلد
+</string>
+    <string name="browser_guide_step_copy_path_desc">
+انسخ المسار الكامل أو عنوان الشبكة للمجلد الحالي إلى الحافظة الخاصة بك.
+</string>
+    <string name="browser_guide_step_copy_path_hint">
+اضغط على \"نسخ مسار المجلد\" للمعاينة، أو اضغط على \"التالي\".
+</string>
+    <string name="browser_guide_step_safely_remove_title">
+إزالة محرك الأقراص بأمان
+</string>
+    <string name="browser_guide_step_safely_remove_desc">
+قم بإلغاء تحميل محرك الأقراص القابل للإزالة هذا بأمان قبل فصله لحماية ملفاتك.
+</string>
+    <string name="browser_guide_step_safely_remove_hint">
+اضغط على \"إزالة آمنة\" للمعاينة (يظل محرك الأقراص مثبتًا)، أو اضغط على \"التالي\".
+</string>
+    <string name="browser_guide_step_settings_title">
+إعدادات التطبيق
+</string>
+    <string name="browser_guide_step_settings_desc">
+قم بتخصيص السمات وأيقونات شريط الأدوات وعرض الإعدادات الافتراضية والنسخ الاحتياطية والمزيد. يمكنك إعادة تشغيل هذا الدليل في أي وقت من الدليل السريع أعلاه.
+</string>
+    <string name="browser_guide_step_settings_hint">
+اضغط على الإعدادات للإنهاء، أو اضغط على تم
+</string>
 </resources>
 
 

@@ -1,31 +1,33 @@
-# Clarifications: Interactive Mobile Tab Gestures Guide & Horizontal Tab Swiping
+# Clarifications: Interactive Mobile Browser Toolbar & More Menu Quick Guide
 
 ## Status
-Answers received — ready for `/plan` (and `/tasks` once `/plan` is approved).
+Answers received — ready for `/plan` (and `/tasks` once the plan is approved)
 
 ## Questions and Answers
 
-### UI and Layout / Gesture Scope
-**Q1.** Where should swiping left/right switch between open tabs?
-**A:** Swipe on the browser content area (file list/grid) only; tab strip horizontal drag stays reserved for scrolling tabs.
-
-### Business Logic and Edge Cases
-**Q2.** How should horizontal tab swiping behave when files are selected (multi-select mode)?
-**A:** Disable horizontal tab swiping while in multi-select mode so selecting files never accidentally switches tabs. Re-enable swiping once selection mode is exited.
-
-**Q5.** If a user taps Next on Steps 1–2 (so only 1 tab is open when reaching Switch, Reorder, and Close), how should the guide handle those steps?
-**A:** Keep their single tab untouched — still show the animated gesture cue and explanation, and let them tap Next/Done to continue (and on Step 6, if they swipe up on their sole tab, acknowledge completion without closing it).
+### Strings and Localisation
+**Q1.** On Local/SD the 5th toolbar icon re-indexes storage (`btnRefreshIndex`, visible only when indexed), whereas on Network/Online it refreshes the remote directory (`btnRefresh`). How should that step's title and description be worded?
+**A:** Context-specific copy — **"Re-index Storage"** on Local/SD (when the index icon is visible) and **"Refresh Folder"** on Network/Online.
 
 ### Navigation and Entry Points
-**Q3.** Where should users be able to replay the interactive guide on demand?
-**A:** Tabbed Browser options menu only ("Tab Gestures Guide"). No separate Settings card/row is needed.
+**Q2.** What label and placement do you want for the on-demand replay entry?
+**A:** **"Quick Guide"** in the More menu only, placed right above **Settings** (matching the placement and icon style of "Tab Gestures Guide" in Tabbed Mode). No separate entry in Settings is needed.
 
-**Q4.** When the interactive guide is open, what should pressing the system Back button / gesture do?
-**A:** Go back to the previous step, and dismiss the guide if on Step 1 (never exiting Tabbed Mode directly while the guide is open).
+### Business Logic and Interaction
+**Q3.** On top-bar Steps 1–5 (Search, View Mode, Sort, New File / Folder, Refresh / Index), should tapping the highlighted icon act as a safe preview that advances the guide?
+**A:** Yes — safe preview on Steps 1–5 (tapping the highlighted icon shows a brief checkmark confirmation and advances without opening sheets/dialogs or changing view mode). Step 6 (**More**) performs the live action of opening the real More menu, and all More-menu steps (**New Tab**, **Twin Window**, **Flat View**, **Copy Folder Path**, **Safely Remove Drive**, **Settings**) act as safe non-navigating, non-destructive previews that advance the guide.
+
+### Data, State and Lifecycle
+**Q4.** On first run, how should dismissing early (Back on Step 1) and screen rotation behave?
+**A:** Both **Skip** and **Back on Step 1** mark the guide as seen (matching Tab Gestures Guide; during replay, dismissing never alters the persisted "seen" state). Screen rotation / window resize preserves the current active step — including keeping the More menu open and re-anchored if rotated during Phase 2.
+
+### Rollout
+**Q5.** Should existing users upgrading to this version also see the quick guide once on their next browser visit?
+**A:** Yes — show once to all mobile users (both new installs and upgrading users) who have not yet seen this guide (default `false` in shared preferences).
 
 ## Spec / Plan Impact
-- **spec.md:** All five answers align cleanly with `.plans/spec.md` and resolve the minor ambiguities in `FR-05` (menu-only replay), `FR-06`/`FR-09` (browser content area only, disabled during multi-select mode), and Back-button / single-tab edge cases. No breaking changes to `spec.md` are required.
-- **plan.md:** Not yet generated for this feature. All confirmed decisions above will be incorporated directly into `/plan`.
+- **spec.md:** All answers are fully aligned with [spec.md](file:///F:/Share/UFM/.plans/spec.md); no structural changes to `spec.md` are required. (Q1 refines the copy of FR-07 Step 5, Q2 locks the replay menu label/placement in FR-04, Q3–Q5 confirm exact behavior for FR-10/FR-11/FR-12/FR-02.)
+- **plan.md:** Not yet created. All 5 confirmed answers will directly inform `/plan` and `/tasks`.
 
 ## Confirmed — Ready for Next Phase
-All clarification questions have been answered and recorded. Since `/plan` has not been run yet for this feature, run `/plan` next to design the architecture (including researching the latest Android spotlight/guide dependency and auditing R8 rules), and then `/tasks`.
+All clarification questions are answered and recorded. No `spec.md` changes are outstanding. Proceed to `/plan` to design the architecture before `/tasks`.

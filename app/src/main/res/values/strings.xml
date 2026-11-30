@@ -6454,6 +6454,50 @@
     <string name="tab_guide_step_close_title">Swipe Up to Close</string>
     <string name="tab_guide_step_close_desc">Swipe upward on a tab pill to close it cleanly. Your original tab stays safe while you practice.</string>
     <string name="tab_guide_step_close_hint">Try swiping up on the highlighted tab, or tap Done</string>
+
+    <!-- Mobile Browser Toolbar & More Menu Quick Guide -->
+    <string name="browser_guide_menu_item">Quick Guide</string>
+    <string name="browser_guide_live_success">Got it! Moving to the next tip…</string>
+    <string name="browser_guide_live_success_final">All set! You are ready to explore.</string>
+    <string name="browser_guide_step_search_title">Search Files &amp; Folders</string>
+    <string name="browser_guide_step_search_desc">Quickly filter and find files or folders in the current location.</string>
+    <string name="browser_guide_step_search_hint">Tap the Search icon to continue, or tap Next</string>
+    <string name="browser_guide_step_view_mode_title">Switch View Mode</string>
+    <string name="browser_guide_step_view_mode_desc">Cycle between list, grid, and detailed layouts to browse the way you prefer.</string>
+    <string name="browser_guide_step_view_mode_hint">Tap View Mode to continue, or tap Next</string>
+    <string name="browser_guide_step_sort_title">Sort &amp; Filter</string>
+    <string name="browser_guide_step_sort_desc">Sort items by name, date, size, or type, and apply quick filters.</string>
+    <string name="browser_guide_step_sort_hint">Tap Sort to continue, or tap Next</string>
+    <string name="browser_guide_step_create_new_title">New File or Folder</string>
+    <string name="browser_guide_step_create_new_desc">Create a new folder or text file right inside the current directory.</string>
+    <string name="browser_guide_step_create_new_hint">Tap New to continue, or tap Next</string>
+    <string name="browser_guide_step_reindex_title">Re-index Storage</string>
+    <string name="browser_guide_step_reindex_desc">Refresh the local search index for this drive so instant search and Flat View stay up to date.</string>
+    <string name="browser_guide_step_reindex_hint">Tap Re-index to continue, or tap Next</string>
+    <string name="browser_guide_step_refresh_title">Refresh Folder</string>
+    <string name="browser_guide_step_refresh_desc">Reload the current remote directory to fetch the latest files and changes.</string>
+    <string name="browser_guide_step_refresh_hint">Tap Refresh to continue, or tap Next</string>
+    <string name="browser_guide_step_more_title">More Browser Tools</string>
+    <string name="browser_guide_step_more_desc">Open the More menu to access tabs, Twin Window, folder path tools, and settings.</string>
+    <string name="browser_guide_step_more_hint">Tap More (⋮) to open the menu, or tap Next</string>
+    <string name="browser_guide_step_new_tab_title">Open in New Tab</string>
+    <string name="browser_guide_step_new_tab_desc">Switch to Tabbed Mode with this folder open and add extra tabs across Local, SD, Network, or Cloud.</string>
+    <string name="browser_guide_step_new_tab_hint">Tap New Tab to preview, or tap Next</string>
+    <string name="browser_guide_step_twin_window_title">Twin Window</string>
+    <string name="browser_guide_step_twin_window_desc">Launch dual-pane Twin Window mode to copy, move, or compare files side by side.</string>
+    <string name="browser_guide_step_twin_window_hint">Tap Twin Window to preview, or tap Next</string>
+    <string name="browser_guide_step_flat_view_title">Flat View</string>
+    <string name="browser_guide_step_flat_view_desc">Browse every indexed file across all subfolders in one flat, searchable list.</string>
+    <string name="browser_guide_step_flat_view_hint">Tap Flat View to preview, or tap Next</string>
+    <string name="browser_guide_step_copy_path_title">Copy Folder Path</string>
+    <string name="browser_guide_step_copy_path_desc">Copy the full path or network address of the current folder to your clipboard.</string>
+    <string name="browser_guide_step_copy_path_hint">Tap Copy Folder Path to preview, or tap Next</string>
+    <string name="browser_guide_step_safely_remove_title">Safely Remove Drive</string>
+    <string name="browser_guide_step_safely_remove_desc">Unmount this removable drive safely before unplugging it to protect your files.</string>
+    <string name="browser_guide_step_safely_remove_hint">Tap Safely Remove to preview (drive stays mounted), or tap Next</string>
+    <string name="browser_guide_step_settings_title">App Settings</string>
+    <string name="browser_guide_step_settings_desc">Customize themes, toolbar icons, view defaults, backups, and more. You can replay this guide anytime from Quick Guide above.</string>
+    <string name="browser_guide_step_settings_hint">Tap Settings to finish, or tap Done</string>
 </resources>
 
 

@@ -18273,6 +18273,134 @@ Svep uppåt på ett flikpiller för att stänga det rent. Din ursprungliga flik 
     <string name="tab_guide_step_close_hint">
 Prova att svepa uppåt på den markerade fliken eller tryck på Klar
 </string>
+
+    <!-- Mobile Browser Toolbar & More Menu Quick Guide -->
+    <string name="browser_guide_menu_item">
+Snabbguide
+</string>
+    <string name="browser_guide_live_success">
+Jag förstår! Går vidare till nästa tips...
+</string>
+    <string name="browser_guide_live_success_final">
+Allt klart! Du är redo att utforska.
+</string>
+    <string name="browser_guide_step_search_title">
+Sök efter filer och mappar
+</string>
+    <string name="browser_guide_step_search_desc">
+Filtrera snabbt och hitta filer eller mappar på den aktuella platsen.
+</string>
+    <string name="browser_guide_step_search_hint">
+Tryck på sökikonen för att fortsätta eller tryck på Nästa
+</string>
+    <string name="browser_guide_step_view_mode_title">
+Byt visningsläge
+</string>
+    <string name="browser_guide_step_view_mode_desc">
+Växla mellan listor, rutnät och detaljerade layouter för att bläddra på det sätt du föredrar.
+</string>
+    <string name="browser_guide_step_view_mode_hint">
+Tryck på View Mode för att fortsätta, eller tryck på Nästa
+</string>
+    <string name="browser_guide_step_sort_title">
+Sortera &amp; Filtrera
+</string>
+    <string name="browser_guide_step_sort_desc">
+Sortera objekt efter namn, datum, storlek eller typ och använd snabbfilter.
+</string>
+    <string name="browser_guide_step_sort_hint">
+Tryck på Sortera för att fortsätta eller tryck på Nästa
+</string>
+    <string name="browser_guide_step_create_new_title">
+Ny fil eller mapp
+</string>
+    <string name="browser_guide_step_create_new_desc">
+Skapa en ny mapp eller textfil direkt i den aktuella katalogen.
+</string>
+    <string name="browser_guide_step_create_new_hint">
+Tryck på Ny för att fortsätta eller tryck på Nästa
+</string>
+    <string name="browser_guide_step_reindex_title">
+Omindexera lagring
+</string>
+    <string name="browser_guide_step_reindex_desc">
+Uppdatera det lokala sökindexet för den här enheten så att omedelbar sökning och Flat View förblir uppdaterade.
+</string>
+    <string name="browser_guide_step_reindex_hint">
+Tryck på Återindexera för att fortsätta, eller tryck på Nästa
+</string>
+    <string name="browser_guide_step_refresh_title">
+Uppdatera mapp
+</string>
+    <string name="browser_guide_step_refresh_desc">
+Ladda om den aktuella fjärrkatalogen för att hämta de senaste filerna och ändringarna.
+</string>
+    <string name="browser_guide_step_refresh_hint">
+Tryck på Uppdatera för att fortsätta eller tryck på Nästa
+</string>
+    <string name="browser_guide_step_more_title">
+Fler webbläsarverktyg
+</string>
+    <string name="browser_guide_step_more_desc">
+Öppna menyn Mer för att komma åt flikar, Twin Window, mappsökvägsverktyg och inställningar.
+</string>
+    <string name="browser_guide_step_more_hint">
+Tryck på Mer (⋮) för att öppna menyn, eller tryck på Nästa
+</string>
+    <string name="browser_guide_step_new_tab_title">
+Öppna i Ny flik
+</string>
+    <string name="browser_guide_step_new_tab_desc">
+Växla till flikläge med den här mappen öppen och lägg till extra flikar över lokalt, SD, nätverk eller moln.
+</string>
+    <string name="browser_guide_step_new_tab_hint">
+Tryck på Ny flik för att förhandsgranska eller tryck på Nästa
+</string>
+    <string name="browser_guide_step_twin_window_title">
+Dubbelfönster
+</string>
+    <string name="browser_guide_step_twin_window_desc">
+Starta dubbelfönsterläge för att kopiera, flytta eller jämföra filer sida vid sida.
+</string>
+    <string name="browser_guide_step_twin_window_hint">
+Tryck på Twin Window för att förhandsgranska eller tryck på Nästa
+</string>
+    <string name="browser_guide_step_flat_view_title">
+Platt utsikt
+</string>
+    <string name="browser_guide_step_flat_view_desc">
+Bläddra igenom alla indexerade filer i alla undermappar i en platt, sökbar lista.
+</string>
+    <string name="browser_guide_step_flat_view_hint">
+Tryck på Flat View för att förhandsgranska eller tryck på Nästa
+</string>
+    <string name="browser_guide_step_copy_path_title">
+Kopiera mappsökväg
+</string>
+    <string name="browser_guide_step_copy_path_desc">
+Kopiera hela sökvägen eller nätverksadressen för den aktuella mappen till ditt urklipp.
+</string>
+    <string name="browser_guide_step_copy_path_hint">
+Tryck på Kopiera mappsökväg för att förhandsgranska eller tryck på Nästa
+</string>
+    <string name="browser_guide_step_safely_remove_title">
+Ta bort Drive säkert
+</string>
+    <string name="browser_guide_step_safely_remove_desc">
+Avmontera den här flyttbara enheten på ett säkert sätt innan du kopplar ur den för att skydda dina filer.
+</string>
+    <string name="browser_guide_step_safely_remove_hint">
+Tryck på Säker borttagning för att förhandsgranska (disken förblir monterad), eller tryck på Nästa
+</string>
+    <string name="browser_guide_step_settings_title">
+Appinställningar
+</string>
+    <string name="browser_guide_step_settings_desc">
+Anpassa teman, verktygsfältsikoner, visa standardinställningar, säkerhetskopior och mer. Du kan spela upp den här guiden när som helst från Quick Guide ovan.
+</string>
+    <string name="browser_guide_step_settings_hint">
+Tryck på Inställningar för att avsluta eller tryck på Klar
+</string>
 </resources>
 
 

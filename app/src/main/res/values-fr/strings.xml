@@ -18302,6 +18302,134 @@ Faites glisser votre doigt vers le haut sur une tablette pour la fermer propreme
     <string name="tab_guide_step_close_hint">
 Essayez de faire glisser votre doigt vers le haut sur l\'onglet en surbrillance ou appuyez sur Terminé.
 </string>
+
+    <!-- Mobile Browser Toolbar & More Menu Quick Guide -->
+    <string name="browser_guide_menu_item">
+Guide rapide
+</string>
+    <string name="browser_guide_live_success">
+J\'ai compris! Passons au conseil suivant…
+</string>
+    <string name="browser_guide_live_success_final">
+Tout est prêt ! Vous êtes prêt à explorer.
+</string>
+    <string name="browser_guide_step_search_title">
+Rechercher des fichiers et des dossiers
+</string>
+    <string name="browser_guide_step_search_desc">
+Filtrez et recherchez rapidement des fichiers ou des dossiers à l\'emplacement actuel.
+</string>
+    <string name="browser_guide_step_search_hint">
+Appuyez sur l\'icône Rechercher pour continuer ou appuyez sur Suivant
+</string>
+    <string name="browser_guide_step_view_mode_title">
+Changer de mode d\'affichage
+</string>
+    <string name="browser_guide_step_view_mode_desc">
+Parcourez les présentations de liste, de grille et détaillées pour parcourir comme vous le souhaitez.
+</string>
+    <string name="browser_guide_step_view_mode_hint">
+Appuyez sur Mode d\'affichage pour continuer ou appuyez sur Suivant
+</string>
+    <string name="browser_guide_step_sort_title">
+Trier et filtrer
+</string>
+    <string name="browser_guide_step_sort_desc">
+Triez les éléments par nom, date, taille ou type et appliquez des filtres rapides.
+</string>
+    <string name="browser_guide_step_sort_hint">
+Appuyez sur Trier pour continuer ou appuyez sur Suivant
+</string>
+    <string name="browser_guide_step_create_new_title">
+Nouveau fichier ou dossier
+</string>
+    <string name="browser_guide_step_create_new_desc">
+Créez un nouveau dossier ou fichier texte directement dans le répertoire actuel.
+</string>
+    <string name="browser_guide_step_create_new_hint">
+Appuyez sur Nouveau pour continuer ou appuyez sur Suivant
+</string>
+    <string name="browser_guide_step_reindex_title">
+Réindexer le stockage
+</string>
+    <string name="browser_guide_step_reindex_desc">
+Actualisez l\'index de recherche locale pour ce lecteur afin que la recherche instantanée et Flat View restent à jour.
+</string>
+    <string name="browser_guide_step_reindex_hint">
+Appuyez sur Réindexer pour continuer ou appuyez sur Suivant
+</string>
+    <string name="browser_guide_step_refresh_title">
+Actualiser le dossier
+</string>
+    <string name="browser_guide_step_refresh_desc">
+Rechargez le répertoire distant actuel pour récupérer les derniers fichiers et modifications.
+</string>
+    <string name="browser_guide_step_refresh_hint">
+Appuyez sur Actualiser pour continuer ou appuyez sur Suivant
+</string>
+    <string name="browser_guide_step_more_title">
+Plus d\'outils de navigation
+</string>
+    <string name="browser_guide_step_more_desc">
+Ouvrez le menu Plus pour accéder aux onglets, à la fenêtre jumelle, aux outils de chemin de dossier et aux paramètres.
+</string>
+    <string name="browser_guide_step_more_hint">
+Appuyez sur Plus (⋮) pour ouvrir le menu, ou appuyez sur Suivant
+</string>
+    <string name="browser_guide_step_new_tab_title">
+Ouvrir dans un nouvel onglet
+</string>
+    <string name="browser_guide_step_new_tab_desc">
+Passez en mode onglets avec ce dossier ouvert et ajoutez des onglets supplémentaires sur Local, SD, Réseau ou Cloud.
+</string>
+    <string name="browser_guide_step_new_tab_hint">
+Appuyez sur Nouvel onglet pour prévisualiser ou appuyez sur Suivant
+</string>
+    <string name="browser_guide_step_twin_window_title">
+Fenêtre jumelle
+</string>
+    <string name="browser_guide_step_twin_window_desc">
+Lancez le mode Twin Window à double volet pour copier, déplacer ou comparer des fichiers côte à côte.
+</string>
+    <string name="browser_guide_step_twin_window_hint">
+Appuyez sur Twin Window pour prévisualiser ou appuyez sur Suivant
+</string>
+    <string name="browser_guide_step_flat_view_title">
+Vue à plat
+</string>
+    <string name="browser_guide_step_flat_view_desc">
+Parcourez chaque fichier indexé dans tous les sous-dossiers dans une liste plate et consultable.
+</string>
+    <string name="browser_guide_step_flat_view_hint">
+Appuyez sur Vue plate pour prévisualiser ou appuyez sur Suivant
+</string>
+    <string name="browser_guide_step_copy_path_title">
+Copier le chemin du dossier
+</string>
+    <string name="browser_guide_step_copy_path_desc">
+Copiez le chemin complet ou l\'adresse réseau du dossier actuel dans votre presse-papiers.
+</string>
+    <string name="browser_guide_step_copy_path_hint">
+Appuyez sur Copier le chemin du dossier pour prévisualiser ou appuyez sur Suivant
+</string>
+    <string name="browser_guide_step_safely_remove_title">
+Supprimer le lecteur en toute sécurité
+</string>
+    <string name="browser_guide_step_safely_remove_desc">
+Démontez ce disque amovible en toute sécurité avant de le débrancher pour protéger vos fichiers.
+</string>
+    <string name="browser_guide_step_safely_remove_hint">
+Appuyez sur Supprimer en toute sécurité pour prévisualiser (le lecteur reste monté), ou appuyez sur Suivant
+</string>
+    <string name="browser_guide_step_settings_title">
+Paramètres de l\'application
+</string>
+    <string name="browser_guide_step_settings_desc">
+Personnalisez les thèmes, les icônes de la barre d\'outils, affichez les valeurs par défaut, les sauvegardes et bien plus encore. Vous pouvez relire ce guide à tout moment à partir du Guide rapide ci-dessus.
+</string>
+    <string name="browser_guide_step_settings_hint">
+Appuyez sur Paramètres pour terminer, ou appuyez sur Terminé
+</string>
 </resources>
 
 

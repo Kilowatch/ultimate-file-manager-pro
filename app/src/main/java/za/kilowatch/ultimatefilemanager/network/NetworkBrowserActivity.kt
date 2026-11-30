@@ -295,6 +295,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
     private var stagedExportTempDir: File? = null
     private var pendingExportLocalFile: File? = null
     private var pendingExportProvider: MountedDocumentProvider? = null
+    private var browserGuideController: za.kilowatch.ultimatefilemanager.guide.BrowserGuideController? = null
 
     private val safCreateDocForExportLauncher = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
@@ -744,6 +745,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
         ) { za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.SortOrder.ASC }
         
         setupViews()
+        browserGuideController?.restoreInstanceState(savedInstanceState)
         
         val openFilePath = intent.getStringExtra(EXTRA_OPEN_FILE_PATH)
         val openFileName = intent.getStringExtra(EXTRA_OPEN_FILE_NAME)
@@ -851,6 +853,11 @@ class NetworkBrowserActivity : AppCompatActivity() {
         if (isTransferring) return  // Don't interfere with active transfers — TransferManager owns the service
         updatePasteFab()
         applyToolbarIconVisibility()
+        if (!isTv) {
+            findViewById<View>(R.id.headerLayout)?.post {
+                browserGuideController?.maybeStartOrRestore()
+            }
+        }
         if (::fileAdapter.isInitialized) {
             val hasFolderOverride = ::share.isInitialized && za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.hasFolderOverride(this, currentPath, share.id)
             val folderState = if (hasFolderOverride) za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.loadForPath(this, currentPath, share.id) else null
@@ -954,6 +961,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        browserGuideController?.saveInstanceState(outState)
         saveCurrentFolderScroll()
         outState.putBundle("KEY_FOLDER_SCROLL_STATES", FolderScrollState.toBundle(folderScrollStates))
     }
@@ -963,6 +971,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        browserGuideController?.dismiss(markSeen = false)
         super.onDestroy()
         stagedExportTempDir?.let { tempDir ->
             try { tempDir.deleteRecursively() } catch (_: Exception) {}
@@ -1088,6 +1097,9 @@ class NetworkBrowserActivity : AppCompatActivity() {
         
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (browserGuideController?.onBackPressed() == true) {
+                    return
+                }
                 if (isTransferring) {
                     showPremiumSnackbar(getString(R.string.please_wait_for_the_transfer_to_finish_or_press_cancel_on_the_dialog))
                     return
@@ -1097,7 +1109,12 @@ class NetworkBrowserActivity : AppCompatActivity() {
         })
         
         btnBack.setOnClickListener { navigateBack() }
-        btnRefresh.setOnClickListener { loadDirectory() }
+        btnRefresh.setOnClickListener {
+            if (browserGuideController?.interceptTopBarClick(za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.REFRESH_OR_INDEX) == true) {
+                return@setOnClickListener
+            }
+            loadDirectory()
+        }
         
         btnOptionsToggle = findViewById(R.id.btnOptionsToggle)
         layoutOptionsRow = findViewById(R.id.layoutOptionsRow)
@@ -1110,11 +1127,17 @@ class NetworkBrowserActivity : AppCompatActivity() {
             layoutOptionsRow?.visibility = View.GONE
         } else {
             btnOptionsToggle?.setOnClickListener { v ->
+                if (browserGuideController?.interceptTopBarClick(za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.MORE) == true) {
+                    return@setOnClickListener
+                }
                 showMobileNetworkOptionsPopupMenu(v)
             }
         }
         
         btnSearchToggle.setOnClickListener {
+            if (browserGuideController?.interceptTopBarClick(za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.SEARCH) == true) {
+                return@setOnClickListener
+            }
             toggleSearch()
         }
 
@@ -1170,10 +1193,18 @@ class NetworkBrowserActivity : AppCompatActivity() {
             } else false
         }
         
-        btnCreateNew.setOnClickListener { showCreateNewMenu() }
+        btnCreateNew.setOnClickListener {
+            if (browserGuideController?.interceptTopBarClick(za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.CREATE_NEW) == true) {
+                return@setOnClickListener
+            }
+            showCreateNewMenu()
+        }
 
         if (!isTv) {
             btnViewToggle?.setOnClickListener {
+                if (browserGuideController?.interceptTopBarClick(za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.VIEW_MODE) == true) {
+                    return@setOnClickListener
+                }
                 ViewModeManager.showSelectionDialog(this, fileAdapter.viewMode) { selectedMode ->
                     val folderKey = za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.folderKey(share.id, currentPath)
                     if (za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.hasFolderOverride(this, currentPath, share.id)) {
@@ -1195,7 +1226,16 @@ class NetworkBrowserActivity : AppCompatActivity() {
         }
 
         btnSort = findViewById(R.id.btnSort)
-        btnSort?.setOnClickListener { showSortFilterSheet() }
+        btnSort?.setOnClickListener {
+            if (browserGuideController?.interceptTopBarClick(za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.SORT) == true) {
+                return@setOnClickListener
+            }
+            showSortFilterSheet()
+        }
+
+        if (!isTv) {
+            setupMobileBrowserGuide()
+        }
 
         fileAdapter = NetworkFileAdapter(
             isTv = isTv,
@@ -2960,6 +3000,17 @@ class NetworkBrowserActivity : AppCompatActivity() {
             copyCurrentNetworkFolderPathToClipboard()
         }
 
+        val itemQuickGuide = popupView.findViewById<View>(R.id.menuItemQuickGuide)
+        if (!isTv && browserGuideController != null) {
+            itemQuickGuide?.visibility = View.VISIBLE
+            itemQuickGuide?.setOnClickListener {
+                popupWindow.dismiss()
+                browserGuideController?.startReplay()
+            }
+        } else {
+            itemQuickGuide?.visibility = View.GONE
+        }
+
         popupView.findViewById<View>(R.id.menuItemSettings)?.setOnClickListener {
             popupWindow.dismiss()
             startActivity(Intent(this, za.kilowatch.ultimatefilemanager.settings.SettingsActivity::class.java))
@@ -2967,6 +3018,53 @@ class NetworkBrowserActivity : AppCompatActivity() {
 
         val xOffset = -(popupWidth - anchor.width)
         popupWindow.showAsDropDown(anchor, xOffset, (4 * resources.displayMetrics.density).toInt())
+    }
+
+    private fun setupMobileBrowserGuide() {
+        if (isTv) return
+        val spotlight = findViewById<za.kilowatch.ultimatefilemanager.tabs.TabGuideSpotlightView>(R.id.browserGuideSpotlight) ?: return
+        val menuOverlay = findViewById<android.widget.FrameLayout>(R.id.guideMenuOverlayContainer) ?: return
+
+        browserGuideController = za.kilowatch.ultimatefilemanager.guide.BrowserGuideController(
+            activity = this,
+            spotlightView = spotlight,
+            menuOverlayContainer = menuOverlay,
+            host = object : za.kilowatch.ultimatefilemanager.guide.BrowserGuideController.BrowserGuideHost {
+                override val guideContext = za.kilowatch.ultimatefilemanager.guide.BrowserGuideContext.NETWORK_OR_CLOUD
+
+                override fun isEligibleForAutoStart(): Boolean {
+                    if (isTv) return false
+                    val isAnyPicker = isPickerMode || isSyncFolderPickerMode || isAdvancedSyncFolderPickerMode ||
+                        isCompressDestPickerMode || isLocationPickerMode || isQuickTransferPickerMode ||
+                        isShareDestPickerMode || isScannerFolderPicker || isViewerDestPicker ||
+                        isAutoBackupFolderPicker || isImageCompressDestPickerMode || isGifCreatorDestPickerMode ||
+                        isSafCopyDestPickerMode || isSmartSortPickerMode || isSmartSortCategoryPickerMode
+                    if (isAnyPicker) return false
+                    if (::fileAdapter.isInitialized && fileAdapter.isSelectionMode) return false
+                    if (findViewById<View>(R.id.cardLocalNetBanner)?.visibility == View.VISIBLE) return false
+                    if (findViewById<View>(R.id.cardScopeErrorGuide)?.visibility == View.VISIBLE) return false
+                    val normalHeader = findViewById<View>(R.id.layoutHeaderNormal)
+                    if (normalHeader == null || normalHeader.visibility != View.VISIBLE) return false
+                    return true
+                }
+
+                override fun resolveTopBarTarget(step: za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep): View? {
+                    return when (step) {
+                        za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.SEARCH -> findViewById(R.id.btnSearchToggle)
+                        za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.VIEW_MODE -> findViewById(R.id.btnViewToggle)
+                        za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.SORT -> findViewById(R.id.btnSort)
+                        za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.CREATE_NEW -> findViewById(R.id.btnCreateNew)
+                        za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.REFRESH_OR_INDEX -> findViewById(R.id.btnRefresh)
+                        za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.MORE -> findViewById(R.id.btnOptionsToggle)
+                        else -> null
+                    }
+                }
+
+                override fun isFlatViewVisible(): Boolean = false
+
+                override fun isSafelyRemoveVisible(): Boolean = false
+            }
+        )
     }
 
     private fun copyCurrentNetworkFolderPathToClipboard() {

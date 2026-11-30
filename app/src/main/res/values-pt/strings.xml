@@ -18301,6 +18301,134 @@ Deslize para cima em uma aba para fechá-la de forma limpa. Sua guia original pe
     <string name="tab_guide_step_close_hint">
 Tente deslizar para cima na guia destacada ou toque em Concluído
 </string>
+
+    <!-- Mobile Browser Toolbar & More Menu Quick Guide -->
+    <string name="browser_guide_menu_item">
+Guia rápido
+</string>
+    <string name="browser_guide_live_success">
+Entendi! Passando para a próxima dica…
+</string>
+    <string name="browser_guide_live_success_final">
+Tudo pronto! Você está pronto para explorar.
+</string>
+    <string name="browser_guide_step_search_title">
+Pesquisar arquivos e pastas
+</string>
+    <string name="browser_guide_step_search_desc">
+Filtre e encontre rapidamente arquivos ou pastas no local atual.
+</string>
+    <string name="browser_guide_step_search_hint">
+Toque no ícone Pesquisar para continuar ou toque em Avançar
+</string>
+    <string name="browser_guide_step_view_mode_title">
+Alternar modo de visualização
+</string>
+    <string name="browser_guide_step_view_mode_desc">
+Alterne entre lista, grade e layouts detalhados para navegar da maneira que preferir.
+</string>
+    <string name="browser_guide_step_view_mode_hint">
+Toque em Modo de visualização para continuar ou toque em Avançar
+</string>
+    <string name="browser_guide_step_sort_title">
+Classificar e filtrar
+</string>
+    <string name="browser_guide_step_sort_desc">
+Classifique os itens por nome, data, tamanho ou tipo e aplique filtros rápidos.
+</string>
+    <string name="browser_guide_step_sort_hint">
+Toque em Classificar para continuar ou toque em Próximo
+</string>
+    <string name="browser_guide_step_create_new_title">
+Novo arquivo ou pasta
+</string>
+    <string name="browser_guide_step_create_new_desc">
+Crie uma nova pasta ou arquivo de texto dentro do diretório atual.
+</string>
+    <string name="browser_guide_step_create_new_hint">
+Toque em Novo para continuar ou toque em Próximo
+</string>
+    <string name="browser_guide_step_reindex_title">
+Reindexar armazenamento
+</string>
+    <string name="browser_guide_step_reindex_desc">
+Atualize o índice de pesquisa local desta unidade para que a pesquisa instantânea e o Flat View permaneçam atualizados.
+</string>
+    <string name="browser_guide_step_reindex_hint">
+Toque em Reindexar para continuar ou toque em Avançar
+</string>
+    <string name="browser_guide_step_refresh_title">
+Atualizar pasta
+</string>
+    <string name="browser_guide_step_refresh_desc">
+Recarregue o diretório remoto atual para buscar os arquivos e alterações mais recentes.
+</string>
+    <string name="browser_guide_step_refresh_hint">
+Toque em Atualizar para continuar ou toque em Avançar
+</string>
+    <string name="browser_guide_step_more_title">
+Mais ferramentas de navegador
+</string>
+    <string name="browser_guide_step_more_desc">
+Abra o menu Mais para acessar guias, janela dupla, ferramentas de caminho de pasta e configurações.
+</string>
+    <string name="browser_guide_step_more_hint">
+Toque em Mais (⋮) para abrir o menu ou toque em Próximo
+</string>
+    <string name="browser_guide_step_new_tab_title">
+Abrir em nova guia
+</string>
+    <string name="browser_guide_step_new_tab_desc">
+Mude para o modo com guias com esta pasta aberta e adicione guias extras em Local, SD, Rede ou Nuvem.
+</string>
+    <string name="browser_guide_step_new_tab_hint">
+Toque em Nova guia para visualizar ou toque em Avançar
+</string>
+    <string name="browser_guide_step_twin_window_title">
+Janela Dupla
+</string>
+    <string name="browser_guide_step_twin_window_desc">
+Inicie o modo Twin Window de painel duplo para copiar, mover ou comparar arquivos lado a lado.
+</string>
+    <string name="browser_guide_step_twin_window_hint">
+Toque em Janela dupla para visualizar ou toque em Avançar
+</string>
+    <string name="browser_guide_step_flat_view_title">
+Vista plana
+</string>
+    <string name="browser_guide_step_flat_view_desc">
+Navegue por todos os arquivos indexados em todas as subpastas em uma lista simples e pesquisável.
+</string>
+    <string name="browser_guide_step_flat_view_hint">
+Toque em Visualização plana para visualizar ou toque em Avançar
+</string>
+    <string name="browser_guide_step_copy_path_title">
+Copiar caminho da pasta
+</string>
+    <string name="browser_guide_step_copy_path_desc">
+Copie o caminho completo ou endereço de rede da pasta atual para a área de transferência.
+</string>
+    <string name="browser_guide_step_copy_path_hint">
+Toque em Copiar caminho da pasta para visualizar ou toque em Avançar
+</string>
+    <string name="browser_guide_step_safely_remove_title">
+Remover unidade com segurança
+</string>
+    <string name="browser_guide_step_safely_remove_desc">
+Desmonte esta unidade removível com segurança antes de desconectá-la para proteger seus arquivos.
+</string>
+    <string name="browser_guide_step_safely_remove_hint">
+Toque em Remover com segurança para visualizar (a unidade permanece montada) ou toque em Avançar
+</string>
+    <string name="browser_guide_step_settings_title">
+Configurações do aplicativo
+</string>
+    <string name="browser_guide_step_settings_desc">
+Personalize temas, ícones da barra de ferramentas, visualize padrões, backups e muito mais. Você pode reproduzir este guia a qualquer momento no Guia rápido acima.
+</string>
+    <string name="browser_guide_step_settings_hint">
+Toque em Configurações para finalizar ou toque em Concluído
+</string>
 </resources>
 
 

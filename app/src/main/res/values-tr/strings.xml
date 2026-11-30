@@ -18302,6 +18302,134 @@ Temiz bir şekilde kapatmak için bir sekme hapını yukarı doğru kaydırın. 
     <string name="tab_guide_step_close_hint">
 Vurgulanan sekmeyi yukarı kaydırmayı deneyin veya Bitti\'ye dokunun
 </string>
+
+    <!-- Mobile Browser Toolbar & More Menu Quick Guide -->
+    <string name="browser_guide_menu_item">
+Hızlı Kılavuz
+</string>
+    <string name="browser_guide_live_success">
+Anladım! Bir sonraki ipucuna geçiyoruz…
+</string>
+    <string name="browser_guide_live_success_final">
+Her şey hazır! Keşfetmeye hazırsınız.
+</string>
+    <string name="browser_guide_step_search_title">
+Dosya ve Klasörlerde Ara
+</string>
+    <string name="browser_guide_step_search_desc">
+Geçerli konumdaki dosya veya klasörleri hızla filtreleyin ve bulun.
+</string>
+    <string name="browser_guide_step_search_hint">
+Devam etmek için Ara simgesine dokunun veya İleri\'ye dokunun
+</string>
+    <string name="browser_guide_step_view_mode_title">
+Görünüm Modunu Değiştir
+</string>
+    <string name="browser_guide_step_view_mode_desc">
+Tercih ettiğiniz şekilde göz atmak için liste, ızgara ve ayrıntılı düzenler arasında geçiş yapın.
+</string>
+    <string name="browser_guide_step_view_mode_hint">
+Devam etmek için Görüntüleme Modu\'na veya İleri\'ye dokunun
+</string>
+    <string name="browser_guide_step_sort_title">
+Sırala ve Filtrele
+</string>
+    <string name="browser_guide_step_sort_desc">
+Öğeleri ada, tarihe, boyuta veya türe göre sıralayın ve hızlı filtreler uygulayın.
+</string>
+    <string name="browser_guide_step_sort_hint">
+Devam etmek için Sırala\'ya veya İleri\'ye dokunun
+</string>
+    <string name="browser_guide_step_create_new_title">
+Yeni Dosya veya Klasör
+</string>
+    <string name="browser_guide_step_create_new_desc">
+Geçerli dizinin hemen içinde yeni bir klasör veya metin dosyası oluşturun.
+</string>
+    <string name="browser_guide_step_create_new_hint">
+Devam etmek için Yeni\'ye veya İleri\'ye dokunun
+</string>
+    <string name="browser_guide_step_reindex_title">
+Depolamayı Yeniden İndeksleyin
+</string>
+    <string name="browser_guide_step_reindex_desc">
+Anında arama ve Düz Görünümün güncel kalması için bu sürücünün yerel arama dizinini yenileyin.
+</string>
+    <string name="browser_guide_step_reindex_hint">
+Devam etmek için Yeniden Dizinle\'ye dokunun veya İleri\'ye dokunun
+</string>
+    <string name="browser_guide_step_refresh_title">
+Klasörü Yenile
+</string>
+    <string name="browser_guide_step_refresh_desc">
+En son dosyaları ve değişiklikleri almak için geçerli uzak dizini yeniden yükleyin.
+</string>
+    <string name="browser_guide_step_refresh_hint">
+Devam etmek için Yenile\'ye dokunun veya İleri\'ye dokunun
+</string>
+    <string name="browser_guide_step_more_title">
+Daha Fazla Tarayıcı Aracı
+</string>
+    <string name="browser_guide_step_more_desc">
+Sekmelere, İkiz Pencereye, klasör yolu araçlarına ve ayarlara erişmek için Diğer menüsünü açın.
+</string>
+    <string name="browser_guide_step_more_hint">
+Menüyü açmak için Diğer\'e (⋮) dokunun veya İleri\'ye dokunun
+</string>
+    <string name="browser_guide_step_new_tab_title">
+Yeni Sekmede Aç
+</string>
+    <string name="browser_guide_step_new_tab_desc">
+Bu klasör açıkken Sekmeli Moda geçin ve Yerel, SD, Ağ veya Bulut üzerinden ekstra sekmeler ekleyin.
+</string>
+    <string name="browser_guide_step_new_tab_hint">
+Önizlemek için Yeni Sekme\'ye veya İleri\'ye dokunun
+</string>
+    <string name="browser_guide_step_twin_window_title">
+İkiz Pencere
+</string>
+    <string name="browser_guide_step_twin_window_desc">
+Dosyaları yan yana kopyalamak, taşımak veya karşılaştırmak için çift bölmeli İkiz Pencere modunu başlatın.
+</string>
+    <string name="browser_guide_step_twin_window_hint">
+Önizlemek için İkiz Pencere\'ye veya İleri\'ye dokunun
+</string>
+    <string name="browser_guide_step_flat_view_title">
+Düz Görünüm
+</string>
+    <string name="browser_guide_step_flat_view_desc">
+Tüm alt klasörlerdeki dizine alınmış her dosyaya tek bir düz, aranabilir listede göz atın.
+</string>
+    <string name="browser_guide_step_flat_view_hint">
+Önizlemek için Düz Görünüm\'e veya İleri\'ye dokunun
+</string>
+    <string name="browser_guide_step_copy_path_title">
+Klasör Yolunu Kopyala
+</string>
+    <string name="browser_guide_step_copy_path_desc">
+Geçerli klasörün tam yolunu veya ağ adresini panonuza kopyalayın.
+</string>
+    <string name="browser_guide_step_copy_path_hint">
+Önizlemek için Klasör Yolunu Kopyala\'ya veya İleri\'ye dokunun
+</string>
+    <string name="browser_guide_step_safely_remove_title">
+Sürücüyü Güvenle Kaldırın
+</string>
+    <string name="browser_guide_step_safely_remove_desc">
+Dosyalarınızı korumak için, çıkarmadan önce bu çıkarılabilir sürücüyü güvenli bir şekilde çıkarın.
+</string>
+    <string name="browser_guide_step_safely_remove_hint">
+Önizlemek için Güvenle Kaldır\'a dokunun (sürücü takılı kalır) veya İleri\'ye dokunun
+</string>
+    <string name="browser_guide_step_settings_title">
+Uygulama Ayarları
+</string>
+    <string name="browser_guide_step_settings_desc">
+Temaları, araç çubuğu simgelerini, varsayılanları, yedeklemeleri ve daha fazlasını görüntüleyin. Bu kılavuzu istediğiniz zaman yukarıdaki Hızlı Kılavuz\'dan tekrar oynatabilirsiniz.
+</string>
+    <string name="browser_guide_step_settings_hint">
+Bitirmek için Ayarlar\'a dokunun veya Bitti\'ye dokunun
+</string>
 </resources>
 
 

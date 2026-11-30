@@ -1,158 +1,138 @@
-# Implementation Plan: Interactive Mobile Tab Gestures Guide & Horizontal Tab Swiping
+# Implementation Plan: Interactive Mobile Browser Toolbar & More Menu Quick Guide
 
 ## Goals
-Deliver all requirements in `.plans/spec.md` and confirmed decisions in `.plans/clarifications.md`:
-1. Reliable, synchronized horizontal swipe-to-switch between open tabs on the browser content area (`ViewPager2`), disabled automatically during multi-select mode (`Q1`, `Q2`, `FR-06`–`FR-09`).
-2. A 6-step hybrid interactive Tab Gestures Guide on Mobile that auto-launches once on first Tabbed Mode entry (from Local, SD/USB, Network, or Cloud), persists seen state via Settings Backup & Restore, and can be replayed from the Tabbed Browser options menu (`Q3`, `FR-01`–`FR-05`).
-3. Accurate spotlight cutouts with touch pass-through, directional frosted-glass pointer callouts (`com.github.skydoves:balloon:1.7.6`), looping animated gesture cues, live gesture detection with automatic advancement, Back-step navigation (`Q4`), single-tab safety (`Q5`, `FR-10`–`FR-17`), full localization, and >80% R8 optimization scores (`NFR-01`–`NFR-06`).
+Implement the Mobile-only, global one-time, on-demand replayable interactive walkthrough specified in [spec.md](file:///F:/Share/UFM/.plans/spec.md) and refined in [clarifications.md](file:///F:/Share/UFM/.plans/clarifications.md):
+- Auto-launch once globally across standalone **Local**, **SD/USB**, **Network**, and **Online Cloud** browsers on Mobile (never on Android TV, never in picker/chooser modes).
+- Walk through up to **12 ordered steps** across two seamless phases:
+  - **Phase 1 (Top Bar):** Search → View Mode → Sort → New File / Folder → Refresh / Index *(conditional, context-specific copy)* → More.
+  - **Phase 2 (Open More Menu):** New Tab → Twin Window → Flat View *(conditional on indexed drives)* → Copy Folder Path → Safely Remove Drive *(conditional on removable drives)* → Settings.
+- Provide safe non-navigating, non-destructive preview taps on Steps 1–5 and all More-menu items, live opening of the More menu on Step 6, dynamic skipping of hidden/unavailable controls, rotation state preservation, Settings Backup compatibility, and on-demand replay via **"Quick Guide"** above **Settings** in the More menu.
 
 ## Architecture Overview
+Follows the **UFM Interactive Guide Standard** (`.claude/skills/guide/SKILL.md`), modeled on `tabs/TabGuide*.kt`, placed in a shared package `za.kilowatch.ultimatefilemanager.guide` so both `FileBrowserActivity` (Local & SD/USB) and `NetworkBrowserActivity` (Network & Online Cloud) use a single engine with zero duplication.
 
-### 1. Horizontal Tab Swiping (`ViewPager2` Hardening)
-- `TabbedBrowserActivity` already hosts tabs inside `viewPagerTabs: ViewPager2`, which supports horizontal paging across the file browser content area (`FileBrowserFragment` / `NetworkBrowserFragment`) while `recyclerTabs` handles horizontal tab-strip scrolling (`Q1`).
-- Add a centralized `updateViewPagerSwipeEnabled()` helper in `TabbedBrowserActivity` that sets:
-  ```kotlin
-  viewPagerTabs.isUserInputEnabled = !isCurrentTabInSelectionMode && tabs.size > 1
-  ```
-  Called from `updateSelectionHeader()`, `syncActiveTabSelectionState()`, `initSessionFromIntentOrSaved()`, `addNewTab()`, `duplicateTab()`, and `closeTab()` (`Q2`, `FR-08`).
-- In `viewPagerTabs`'s `OnPageChangeCallback`:
-  - Track `SCROLL_STATE_DRAGGING` so user-initiated horizontal swipes are distinguished from programmatic `setCurrentItem()` calls and reported to `TabGuideController` for Step 3 live completion.
-  - When swiping to another tab while `layoutSearchRow` is open, close/clear the search bar cleanly so filters do not leak across tabs (`FR-07`).
+### Key Architectural Decision: In-Activity Phase 2 More-Menu Host
+A standard Android `PopupWindow` renders in a separate `TYPE_APPLICATION_PANEL` window above the Activity's root view. If used during Phase 2:
+1. `TabGuideSpotlightView` (inside the Activity root) would draw *behind* the popup, making per-item spotlight cutouts impossible.
+2. Anchoring a `skydoves:balloon` (`PopupWindow`) to a view inside another `PopupWindow` risks `WindowManager.BadTokenException`.
+3. Tapping Balloon buttons could accidentally dismiss the `PopupWindow`.
 
-### 2. Interactive Guide Architecture (Spotlight + Balloon Pointer + Pure State Machine)
-```
-TabbedBrowserActivity
- ├── TabGuideStateMachine (pure Kotlin, JUnit-testable)
- │    ├── 6 ordered TabGuideStep values
- │    ├── Live gesture matching, Back/Next/Skip transitions
- │    └── Safe close-target selection & last-tab protection
- ├── TabGuidePreferences ("ufm_prefs" -> "tab_guide_seen")
- │    └── Automatically covered by SettingsBackupManager ("ufm_prefs")
- ├── TabGuideSpotlightView (in-activity overlay in activity_tabbed_browser.xml)
- │    ├── Dimmed scrim with Path.Op.DIFFERENCE rounded-rect cutout
- │    ├── Pulsing target ring + looping animated gesture indicator
- │    └── Selective touch pass-through inside cutout corridor; absorbs outside taps
- └── TabGuideController (coordinates spotlight, Balloon 1.7.6 pointer card, animations & hooks)
-      ├── Inflates layout_tab_guide_callout.xml inside skydoves:balloon:1.7.6
-      ├── Anchors Balloon below tab strip (or above/below swipe zone) with arrow aimed at target
-      ├── Uses isVisibleOverlay=false, isFocusable=false so live swipes & IME rename work seamlessly
-      └── Re-anchors on layout/rotation/scroll; cleans up onDestroy
-```
+**Solution:** During Phase 2 of the guide, `BrowserGuideController` inflates the exact same `R.layout.popup_header_options_menu` layout into a dedicated in-activity `FrameLayout` (`@+id/guideMenuOverlayContainer`, `elevation="14dp"`) placed directly **beneath** `TabGuideSpotlightView` (`@+id/browserGuideSpotlight`, `elevation="16dp"`) in both `activity_file_browser.xml` and `activity_network_browser.xml`.
+- Positioned at the exact same drop-down coordinates below `btnOptionsToggle` (respecting LTR and RTL).
+- `TabGuideSpotlightView` cleanly dims inactive rows and cuts a pulsing spotlight hole around each individual menu item.
+- `Balloon` anchors to the Activity window token (zero `BadTokenException`) and flips above (`showAlignTop`) when near the bottom edge so lower items (`Safely Remove Drive`, `Settings`) never clip.
+- Outside the guide, normal `showMobileOptionsPopupMenu()` and `showMobileNetworkOptionsPopupMenu()` continue using their standard `PopupWindow` unchanged (with the new `menuItemQuickGuide` replay row added).
 
-**Why `skydoves:balloon:1.7.6` + custom `TabGuideSpotlightView`:**
-- UFM is a View/XML application (`skydoves:balloon:2.x` is Compose Multiplatform only; `1.7.6` is the latest View-based release on Maven Central, Apache 2.0).
-- Standard modal showcase libraries (`TapTargetView`, `Balloon` modal overlay) block multi-touch gestures (swipe down, swipe up, double-tap, long-press drag, horizontal ViewPager2 swipe).
-- Pairing `Balloon 1.7.6` (non-modal directional pointer card with custom `UFMStandard` frosted glass layout, automatic arrow alignment, RTL support, and lifecycle awareness) with a lightweight in-activity `TabGuideSpotlightView` gives exact touch pass-through for all 6 live gestures while keeping accidental backdrop taps blocked.
+### Component Reuse
+- **Reuses `TabGuideSpotlightView`** (already hardware-accelerated `Path.Op.DIFFERENCE`, zero allocations in `onDraw()`, selective `passThroughRect` touch pass-through, `ic_touch_app` animated pointer respecting `ValueAnimator.areAnimatorsEnabled()`).
+- **Reuses `R.layout.layout_tab_guide_callout`** (already `UFMStandard` frosted-glass `bg_dialog_glass`, `bg_storage_badge`, `bg_btn_icon_frosted`, Material 3 Expressive buttons ≥48dp).
+- **Reuses `com.github.skydoves:balloon:1.7.6`** (existing dependency; never upgrade to 2.x).
+- **Reuses `@drawable/ic_help`, `@drawable/ic_touch_app`, `@drawable/ic_check`** (zero new icon registration churn).
+- **Reuses `"ufm_prefs"`** (already registered in `SettingsBackupManager.kt`, so backup/restore works automatically).
+
+---
 
 ## Files to Create
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabGuideStep.kt`
-- **What:** Enum defining the 6 ordered guide steps (`ADD_TAB`, `SWIPE_DOWN_DUPLICATE`, `SWIPE_HORIZONTAL_SWITCH`, `LONG_PRESS_REORDER`, `DOUBLE_TAP_RENAME`, `SWIPE_UP_CLOSE`) along with their string resource IDs (title, description, live-hint) and gesture animation type (`TAP`, `SWIPE_DOWN`, `SWIPE_HORIZONTAL`, `LONG_PRESS_DRAG`, `DOUBLE_TAP`, `SWIPE_UP`).
-- **Key details:** Pure data/enum — no Android framework logging so it is directly usable in JVM unit tests.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabGuideStateMachine.kt`
-- **What:** Pure-Kotlin state machine governing guide progression, live gesture matching, Back navigation (`Q4`), replay state, and single-tab close protection (`Q5`, `FR-13`).
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/guide/BrowserGuideStep.kt` — Step Definitions
+- **What:** Pure Kotlin enums `BrowserGuidePhase` (`TOP_BAR`, `MORE_MENU`), `BrowserGuideContext` (`LOCAL_OR_SD`, `NETWORK_OR_CLOUD`), and `BrowserGuideStep` (12 ordered entries).
 - **Key details:**
-  - `start(originalTabId: String?, isReplay: Boolean)`
-  - `currentStep(): TabGuideStep?`
-  - `stepNumber(): Int` / `totalSteps(): Int`
-  - `next(): TransitionResult` (`SHOW_STEP` or `COMPLETED`)
-  - `previous(): TransitionResult`
-  - `handleBackPress(): BackAction` (`PREVIOUS_STEP` when `index > 0`, `DISMISS` when `index == 0`)
-  - `onLiveGesture(step: TabGuideStep): Boolean` — returns `true` if `step` matches `currentStep()` and has not already completed this step.
-  - `selectCloseTargetIndex(tabIds: List<String>, activeTabId: String?): Int` — prefers a tab whose ID != `originalTabId` when `tabIds.size > 1`.
-  - `shouldProtectLastTabOnClose(tabCount: Int): Boolean` — `true` iff active on `SWIPE_UP_CLOSE` and `tabCount <= 1`.
+  - Zero `android.util.Log` calls (plain-JUnit safe).
+  - `titleRes(context)`, `descriptionRes(context)`, `hintRes(context)` helpers return context-specific string resources for `REFRESH_OR_INDEX` (`"Re-index Storage"` on `LOCAL_OR_SD`, `"Refresh Folder"` on `NETWORK_OR_CLOUD`).
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabGuidePreferences.kt`
-- **What:** Lightweight helper reading/writing `KEY_TAB_GUIDE_SEEN = "tab_guide_seen"` (default `false`) in `"ufm_prefs"` (already backed up by `SettingsBackupManager` and unaffected by `TabSessionManager.clearSession()`).
-- **Key details:** `hasSeenGuide(context: Context): Boolean`, `markGuideSeen(context: Context)` (uses background commit or standard `edit().putBoolean(...).apply()` consistent with `ufm_prefs`).
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabGuideSpotlightView.kt`
-- **What:** Custom `View` overlaid on `activity_tabbed_browser.xml` that draws the dimmed scrim, rounded-rectangle spotlight cutout, pulsing accent ring, and looping animated gesture indicator (`ic_touch_app` + motion trail).
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/guide/BrowserGuideStateMachine.kt` — Pure-Kotlin State Machine
+- **What:** Deterministic state machine managing active filtered steps, phase transitions, preview tap idempotency, Back press handling, replay mode, and rotation restoration.
 - **Key details:**
-  - `setTarget(cutoutRect: RectF, passThroughRect: RectF, cornerRadiusPx: Float, gestureType: TabGuideGestureType)`
-  - `showSuccessFeedback()` — briefly flashes a green checkmark / accent pulse when a live gesture succeeds.
-  - `clear()` — stops `ValueAnimator`s and hides the view (`View.GONE`).
-  - `onTouchEvent(event)`: checks if `ACTION_DOWN` is inside `passThroughRect`; if so, tracks `passingThrough = true` and returns `false` for the entire gesture sequence (`DOWN`/`MOVE`/`UP`/`CANCEL`); otherwise returns `true` to absorb stray touches.
-  - Respects `ValueAnimator.areAnimatorsEnabled()` for accessibility reduced motion (`NFR-03`).
+  - Zero Android framework imports and zero `android.util.Log` calls.
+  - `start(activeSteps: List<BrowserGuideStep>, isReplay: Boolean, initialIndex: Int = 0): Boolean`
+  - `currentStep()`, `currentPhase()`, `isMoreMenuRequired()`, `stepNumber()`, `totalSteps()`, `isFirstStep()`, `isLastStep()`
+  - `next(): TransitionResult`, `previous(): TransitionResult`, `handleBackPress(): BackAction`, `skip()`
+  - `onPreviewTap(step: BrowserGuideStep): Boolean` — fires once per step for Steps 1–5 and all `MORE_MENU` steps.
+  - `onMoreButtonTapped(): Boolean` — fires on `MORE` and advances directly to the first `MORE_MENU` step.
+  - `shouldMarkSeenOnDismiss(): Boolean` — returns `!isReplay` (Q4: both Skip and Back-on-Step-1 mark seen on first run; replay never mutates persisted state).
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabGuideController.kt`
-- **What:** Activity-scoped coordinator that binds `TabGuideStateMachine`, `TabGuideSpotlightView`, `skydoves:balloon:1.7.6`, and `TabbedBrowserActivity` callbacks.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/guide/BrowserGuidePreferences.kt` — Global Persistence
+- **What:** Reads/writes `browser_guide_seen` (`Boolean`, default `false`) in `"ufm_prefs"`.
+- **Key details:** Automatically included in `SettingsBackupManager.kt` export/import (no backup schema version bump needed).
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/guide/BrowserGuideController.kt` — Spotlight + Balloon + Phase 2 Coordinator
+- **What:** Orchestrates `BrowserGuideStateMachine`, `TabGuideSpotlightView`, in-activity `guideMenuOverlayContainer`, and `skydoves:balloon:1.7.6` across both browser Activities via a `BrowserGuideHost` interface.
 - **Key details:**
-  - `maybeStartFirstRun(originalTabId: String?)` — starts if `!TabGuidePreferences.hasSeenGuide(activity)` and no startup dialog is blocking (`FR-01`, `FR-02`).
-  - `startReplay(originalTabId: String?)` — starts from Step 1 regardless of seen state (`FR-05`).
-  - `onLiveGesture(step: TabGuideStep)` — triggers success feedback, then auto-advances after ~650ms (cancelled safely on manual Next/Back/Dismiss).
-  - `onBackPressed(): Boolean` — delegates to `TabGuideStateMachine.handleBackPress()` (`Q4`).
-  - `onLayoutChanged()` / `onTabsChanged()` — recalculates target View coordinates (scrolling `recyclerTabs` to the target position first if needed) and repositions spotlight + Balloon.
-  - `dismiss(markSeen: Boolean)` — dismisses Balloon, clears SpotlightView, removes layout listeners, and marks seen if requested (`NFR-05`).
+  - `BrowserGuideHost` interface: `guideContext`, `isEligibleForAutoStart()`, `resolveTopBarTarget(step)`, `isFlatViewVisible()`, `isSafelyRemoveVisible()`.
+  - Builds the filtered `activeSteps` list dynamically from currently visible top-bar views and conditional More-menu flags (`isFlatViewVisible()`, `isSafelyRemoveVisible()`).
+  - `maybeStartFirstRun()`, `startReplay()`, `interceptTopBarClick(step): Boolean`, `onBackPressed(): Boolean`, `saveInstanceState(outState)`, `restoreInstanceState(savedInstanceState)`, `dismiss(markSeen: Boolean)`.
+  - Inflates `R.layout.popup_header_options_menu` into `guideMenuOverlayContainer` when entering Phase 2, positioned below `btnOptionsToggle` (RTL-safe), wiring each row to `onPreviewTap(step)` (non-navigating & non-destructive).
+  - Narrow exception catches (`WindowManager.BadTokenException`, `IllegalStateException`, `IllegalArgumentException`) around Balloon show/dismiss.
+  - `OnLayoutChangeListener` on `spotlightView` re-anchors menu container, cutout, and Balloon on resize/rotation; cleaned up in `dismiss()`.
 
-### `app/src/main/res/layout/layout_tab_guide_callout.xml`
-- **What:** `UFMStandard` frosted-glass callout card layout inflated inside `Balloon 1.7.6`.
-- **Key details:**
-  - Uses `@drawable/bg_dialog_glass`, step badge (`Step X of 6`), bold title (`@color/mobile_text_primary`), concise body (`@color/mobile_text_secondary`), live-feedback row (hidden until live gesture succeeds), and bottom action row with `Skip`, `Back` (48dp touch targets), and primary `Next` / `Done` `MaterialButton` (`@style/Widget.Material3Expressive.Button`).
+### `app/src/test/java/za/kilowatch/ultimatefilemanager/guide/BrowserGuideStateMachineTest.kt` — Plain-JUnit Unit Tests
+- **What:** Comprehensive pure-Kotlin JUnit tests for `BrowserGuideStateMachine` and `BrowserGuideStep`.
+- **Key details:** Covers 12-step (indexed + removable), 10-step (network/cloud), 9-step (non-indexed non-removable), customized hidden icons, Phase 1 ↔ Phase 2 transitions (`isMoreMenuRequired`), `onPreviewTap` idempotency, `onMoreButtonTapped`, `handleBackPress`, `shouldMarkSeenOnDismiss` (first run vs replay), and rotation `initialIndex` restore.
 
-### `app/src/test/java/za/kilowatch/ultimatefilemanager/tabs/TabGuideStateMachineTest.kt`
-- **What:** Plain-JUnit unit test suite covering step order, Next/Back/Skip transitions, Back-on-Step-1 dismiss, live gesture matching, non-original close target selection, and single-tab close protection.
+---
 
 ## Files to Modify
 
-### `gradle/libs.versions.toml` & `app/build.gradle.kts`
-- **What:** Add `com.github.skydoves:balloon:1.7.6` (Apache 2.0) to version catalog and `app/build.gradle.kts` `dependencies`.
-- **Key details:** Audit bundled consumer R8 rules inside the resolved AAR; add zero blanket wildcard rules; regenerate `app/src/main/res/raw/licenses.json` via `licensee`.
+### `app/src/main/res/layout/popup_header_options_menu.xml` — Add Replay Entry
+- **What:** Add `menuItemQuickGuide` (`LinearLayout`, `visibility="gone"` by default, `@drawable/ic_help`, `@string/browser_guide_menu_item` = `"Quick Guide"`) directly above `menuItemSettings`.
+- **Key details:** Matches `menuItemTabGuide` styling exactly; `visibility="gone"` ensures `TabbedBrowserActivity` is completely unaffected. Verified no overrides exist in `app/src/foss/res/layout/`.
 
-### `app/src/main/res/layout/activity_tabbed_browser.xml`
-- **What:** Add `<za.kilowatch.ultimatefilemanager.tabs.TabGuideSpotlightView android:id="@+id/tabGuideSpotlight" ... />` as the top-most child of the root `ConstraintLayout` (`match_parent` × `match_parent`, `visibility="gone"`, `elevation="16dp"`).
+### `app/src/main/res/layout/activity_file_browser.xml` — Add Guide Overlay Views
+- **What:** Add `FrameLayout` (`@+id/guideMenuOverlayContainer`, `match_parent`, `visibility="gone"`, `elevation="14dp"`) and `za.kilowatch.ultimatefilemanager.tabs.TabGuideSpotlightView` (`@+id/browserGuideSpotlight`, `match_parent`, `visibility="gone"`, `elevation="16dp"`) as the last two children of root `ConstraintLayout`.
+- **Key details:** Mobile layout only; `activity_file_browser_tv.xml` is untouched.
 
-### `app/src/main/res/layout/popup_header_options_menu.xml`
-- **What:** Add `menuItemTabGuide` (`visibility="gone"` by default, made `VISIBLE` in `TabbedBrowserActivity.showOptionsMenu()`) reusing existing `@drawable/ic_help` and `@string/tab_guide_menu_item` (`Q3`, `FR-05`).
+### `app/src/main/res/layout/activity_network_browser.xml` — Add Guide Overlay Views
+- **What:** Add the same `guideMenuOverlayContainer` (`elevation="14dp"`) and `browserGuideSpotlight` (`elevation="16dp"`) as the last two children of root `ConstraintLayout`.
+- **Key details:** Mobile layout only; `activity_network_browser_tv.xml` is untouched.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabbedBrowserActivity.kt`
-- **What:**
-  1. Add `updateViewPagerSwipeEnabled()` and wire it into `updateSelectionHeader()`, `syncActiveTabSelectionState()`, `initSessionFromIntentOrSaved()`, `addNewTab()`, `duplicateTab()`, and `closeTab()` (`Q1`, `Q2`, `FR-06`–`FR-09`).
-  2. In `setupViewPager()` `OnPageChangeCallback`, track user-initiated drag (`SCROLL_STATE_DRAGGING`), close/clear search row on tab switch if active, and notify `tabGuideController.onLiveGesture(TabGuideStep.SWIPE_HORIZONTAL_SWITCH)`.
-  3. Initialize `tabGuideController` in `onCreate()`, launch `maybeStartFirstRun()` after `recyclerTabs` layout (or after startup `showNewTabDialog()` dismisses when `EXTRA_OPEN_NEW_TAB_DIALOG` is true) (`FR-01`, `FR-02`).
-  4. Hook live gesture callbacks into:
-     - `addNewTab()` -> `TabGuideStep.ADD_TAB`
-     - `duplicateTab()` -> `TabGuideStep.SWIPE_DOWN_DUPLICATE`
-     - `ItemTouchHelper.clearView()` (when a move actually occurred) -> `TabGuideStep.LONG_PRESS_REORDER`
-     - `onTabRenamed` -> `TabGuideStep.DOUBLE_TAP_RENAME`
-     - `closeTab()` -> check `tabGuideController.shouldProtectLastTabOnClose(tabs.size)`; if true, trigger `onLiveGesture(SWIPE_UP_CLOSE)` and return without closing the sole tab (`FR-13`, `Q5`); otherwise close tab and notify `onLiveGesture(SWIPE_UP_CLOSE)`.
-  5. Wire `setupBackNavigation()` to check `tabGuideController.onBackPressed()` first (`Q4`).
-  6. Wire `menuItemTabGuide` in `showOptionsMenu()` to call `tabGuideController.startReplay(activeTabId)` (`Q3`).
-  7. Clean up `tabGuideController.dismiss(markSeen = false)` in `onDestroy()`.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserActivity.kt` — Integrate Guide (Local & SD/USB)
+- **What:** Wire `BrowserGuideController` (`BrowserGuideContext.LOCAL_OR_SD`) on Mobile (`!isTv`).
+- **Key details:**
+  - `isEligibleForAutoStart()` returns `false` when `isTv`, `isAnyPicker` (reusing the existing picker check at lines 800–805), selection mode is active, or a protected-folder/permission prompt is showing.
+  - `isFlatViewVisible()` matches lines 7796–7800 (`currentDir.absolutePath == rootPath && UfmApplication.indexingRepository.isStorageFullyIndexed(storageId)`).
+  - `isSafelyRemoveVisible()` matches line 7823 (`isRemovableStorage`).
+  - Add `if (browserGuideController?.interceptTopBarClick(BrowserGuideStep.*) == true) return@setOnClickListener` to `btnSearchToggle`, `btnViewToggle`, `btnSort`, `btnCreateNew`, `btnRefreshIndex`, and `btnOptionsToggle`.
+  - In `showMobileOptionsPopupMenu()` (line 7755), set `menuItemQuickGuide` to `View.VISIBLE` and on click dismiss `popupWindow` + call `browserGuideController?.startReplay()`.
+  - Trigger `browserGuideController?.maybeStartFirstRun()` after initial directory load completes (and restore via `restoreInstanceState` on rotation).
+  - Intercept Back press at the top of `onBackPressedDispatcher` callback (line 2077); hook `onSaveInstanceState` (line 829) and `onDestroy` (line 821).
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabAdapter.kt`
-- **What:** Expose a small helper or callback if needed for detecting when inline rename starts/cancels and retrieving the `AddTabViewHolder` position (`tabs.size`) cleanly for spotlight targeting.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserActivity.kt` — Integrate Guide (Network & Online Cloud)
+- **What:** Wire `BrowserGuideController` (`BrowserGuideContext.NETWORK_OR_CLOUD`) on Mobile (`!isTv`).
+- **Key details:**
+  - `isEligibleForAutoStart()` returns `false` when `isTv`, any picker flag (lines 275–290) is true, selection mode is active, or an error/scope-guide/connection dialog is visible.
+  - `isFlatViewVisible()` = `false`; `isSafelyRemoveVisible()` = `false`.
+  - Add `interceptTopBarClick(...)` to `btnSearchToggle`, `btnViewToggle`, `btnSort`, `btnCreateNew`, `btnRefresh`, and `btnOptionsToggle`.
+  - In `showMobileNetworkOptionsPopupMenu()` (line 2909), set `menuItemQuickGuide` to `View.VISIBLE` and on click dismiss `popupWindow` + call `browserGuideController?.startReplay()`.
+  - Trigger `browserGuideController?.maybeStartFirstRun()` after initial directory load succeeds; hook Back press, `onSaveInstanceState`, and `onDestroy`.
 
-### `app/src/main/res/values/strings.xml`
-- **What:** Add all translatable strings for the 6 guide steps (titles, descriptions, live hints), progress format (`Step %1$d of %2$d`), buttons (`Skip`, `Back`, `Next`, `Done`, `Nice!`), and menu item (`Tab Gestures Guide`).
-- **Key details:** No existing English strings modified; run `python -u translate_strings.py verify` as the final implementation task.
+### `app/src/main/res/values/strings.xml` — Add Localizable Strings
+- **What:** Add `browser_guide_menu_item` (`"Quick Guide"`) and title/description/hint strings for all 12 steps (including separate Local/SD `"Re-index Storage"` and Network/Online `"Refresh Folder"` strings for Step 5).
+- **Key details:** Final implementation task runs `python -u translate_strings.py verify` to sync all locale `strings.xml` files.
 
-### `app/src/main/res/values/strings_policy.xml`, `WEBSITE/UFMTerms.html`, `WEBSITE/UFMPrivacyPolicy.html`, `URL/UFMTerms.html`, `PolicyViewBuilder.kt` & `app/src/main/res/raw/licenses.json`
-- **What:** Add `Balloon (com.github.skydoves:balloon) v1.7.6` (Apache-2.0) to `strings_policy.xml` (cleaning up any modified English keys from `values-*/strings_policy.xml`), `WEBSITE/UFMTerms.html`, `WEBSITE/UFMPrivacyPolicy.html`, `URL/UFMTerms.html`, and `PolicyViewBuilder.kt` (if programmatic), then regenerate `licenses.json` via Gradle `licensee` task (`new_dependency_checklist.md`).
+---
 
 ## Data Model
-- **Preference:** `"ufm_prefs"` → `"tab_guide_seen": Boolean` (default `false`). Already included in `SettingsBackupManager.kt` export/import.
-- **No database or schema changes.**
+- **SharedPreferences:** `"ufm_prefs"` → key `"browser_guide_seen"` (`Boolean`, default `false`).
+- **Saved Instance State Bundle Keys:**
+  - `"browser_guide_active"` (`Boolean`)
+  - `"browser_guide_step_index"` (`Int`)
+  - `"browser_guide_is_replay"` (`Boolean`)
 
 ## Dependencies
-- `com.github.skydoves:balloon:1.7.6` (Maven Central, Apache-2.0) — latest View-based Android tooltip/pointer library for directional callouts anchored to tab strip and browser views without blocking live touch gestures.
+- **No new dependencies.** Reuses existing `libs.skydoves.balloon` (`com.github.skydoves:balloon:1.7.6`, Apache-2.0, View-based) and AndroidX/Material 3 components. Zero GMS/proprietary dependencies across `google`, `amazon`, and `foss`.
 
 ## Test Plan
-- **Unit Tests:** `./gradlew testMobileGoogleDebugUnitTest` — run `TabGuideStateMachineTest` covering all 6 steps, Next/Back/Skip, Back-on-Step-1 dismiss, live gesture matching, duplicate target selection, and single-tab close protection.
-- **Build & License Verification:** `./gradlew assembleMobileGoogleDebug licenseeAndroidMobileGoogleDebug` — verify clean compilation and `balloon` presence in `app/src/main/res/raw/licenses.json`.
-- **R8 Release Check:** `./gradlew assembleMobileGoogleRelease` + `r8-analyzer` audit to verify Optimization, Obfuscation, and Shrinking scores remain >80%.
-- **Translations:** `python -u translate_strings.py verify`.
-- **Manual Device Verification (Mobile):**
-  - Fresh/reset `tab_guide_seen`: open Tabbed Mode from Local, Network, and Cloud; confirm auto-launch after tab bar layout (and after startup New Tab dialog if opened via "New Tab").
-  - Test both live gestures and Next/Back/Skip on all 6 steps.
-  - Verify horizontal swipe switches tabs when ≥2 tabs are open, syncs tab bar/breadcrumbs/badge, and is disabled during multi-select mode.
-  - Verify Step 6 closes duplicate tab when ≥2 tabs exist, and protects the sole tab when only 1 tab exists.
-  - Verify System Back steps backward and dismisses on Step 1.
-  - Verify replay via Tabbed Browser options menu, keyboard appearance during Step 5 rename, screen rotation, and Light/Dark/AMOLED/Material You themes.
+1. **Plain-JUnit Unit Tests:** `./gradlew testMobileGoogleDebugUnitTest` running `BrowserGuideStateMachineTest` covering all step combinations (9 / 10 / 11 / 12 steps), hidden icon skipping, Phase 1 ↔ Phase 2 transitions, preview tap idempotency, Back press, first-run vs replay seen-state rules, and rotation restoration.
+2. **Build Verification:** `./gradlew assembleMobileGoogleDebug` (and verify no FOSS resource conflicts).
+3. **Translation Sync:** `python -u translate_strings.py verify`.
+4. **On-Device Manual Verification (in `/test`):**
+   - First-run auto-launch on Local, SD/USB (removable + indexed), Network, and Online Cloud.
+   - Confirm global once-only behavior across all 4 sources.
+   - Confirm Refresh/Index shown only when visible, Flat View only on indexed root, Safely Remove Drive only on removable drives (and tapping it never unmounts).
+   - Confirm replay from More → Quick Guide, Back-from-New-Tab closes More menu, rotation preserves step + open More menu, picker mode suppresses guide, and Android TV never triggers guide.
 
 ## Risks & Mitigations
-- **Balloon PopupWindow stealing touches or IME focus during Step 5 Rename** → Configure Balloon with `setIsVisibleOverlay(false)`, `setFocusable(false)`, `setDismissWhenTouchOutside(false)`, and temporarily hide/reposition Balloon while `tab.isEditing == true` so the keyboard and `EditText` have unobstructed focus.
-- **Swipe-down on tab pill colliding with callout card** → Anchor Balloon with an extra vertical offset (`~44dp` below the tab strip) so the swipe-down travel distance (`36dp` threshold in `TabAdapter`) is completely clear.
-- **RecyclerView tab pill off-screen when many tabs are open** → Call `recyclerTabs.scrollToPosition(targetPos)` and `recyclerTabs.post { ... }` before measuring `getLocationInWindow()` for the spotlight cutout.
-- **R8 score regression from new dependency** → `balloon:1.7.6` is small and ships clean consumer rules; inspect its AAR `proguard.txt` and verify release R8 scores >80% before completing.
+- **Balloon clipping on lower More-menu items (`Safely Remove Drive`, `Settings`):** → Measure available vertical space below the target row inside `spotlightView`; dynamically flip to `showAlignTop` (`ArrowOrientation.BOTTOM`) when remaining space below is `< 190dp`.
+- **Network / Cloud async load delay or auth error modal:** → Trigger `maybeStartFirstRun()` only in the successful directory-loaded path when `!isFinishing && !isDestroyed && !isErrorStateVisible`, preventing overlap with connection/auth dialogs.
+- **Toolbar icon visibility changing dynamically (e.g., `btnRefreshIndex` updated after index state resolves):** → Resolve active steps at `start()` time from live `View.visibility == View.VISIBLE` state, and guard `renderCurrentStep()` so any newly hidden target skips cleanly instead of crashing.
+- **More menu position drift in RTL or split-screen:** → Position `guideMenuOverlayContainer`'s child menu dynamically from `btnOptionsToggle`'s measured bounds in `spotlightView` (clamped within screen width with 8dp margin) and recalculate inside `OnLayoutChangeListener`.

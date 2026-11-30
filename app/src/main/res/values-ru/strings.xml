@@ -18302,6 +18302,134 @@ Your tip has been confirmed! У вас уже есть анонимный про
     <string name="tab_guide_step_close_hint">
 Попробуйте провести вверх по выделенной вкладке или коснуться «Готово».
 </string>
+
+    <!-- Mobile Browser Toolbar & More Menu Quick Guide -->
+    <string name="browser_guide_menu_item">
+Краткое руководство
+</string>
+    <string name="browser_guide_live_success">
+Понятно! Переходим к следующему совету…
+</string>
+    <string name="browser_guide_live_success_final">
+Все готово! Вы готовы исследовать.
+</string>
+    <string name="browser_guide_step_search_title">
+Поиск файлов и папок
+</string>
+    <string name="browser_guide_step_search_desc">
+Быстро фильтруйте и находите файлы и папки в текущем местоположении.
+</string>
+    <string name="browser_guide_step_search_hint">
+Нажмите значок «Поиск», чтобы продолжить, или нажмите «Далее».
+</string>
+    <string name="browser_guide_step_view_mode_title">
+Переключить режим просмотра
+</string>
+    <string name="browser_guide_step_view_mode_desc">
+Переключайтесь между списком, сеткой и подробными макетами, чтобы просматривать их так, как вам удобно.
+</string>
+    <string name="browser_guide_step_view_mode_hint">
+Нажмите «Режим просмотра», чтобы продолжить, или нажмите «Далее».
+</string>
+    <string name="browser_guide_step_sort_title">
+Сортировать и фильтровать
+</string>
+    <string name="browser_guide_step_sort_desc">
+Сортируйте элементы по имени, дате, размеру или типу и применяйте быстрые фильтры.
+</string>
+    <string name="browser_guide_step_sort_hint">
+Нажмите «Сортировать», чтобы продолжить, или нажмите «Далее».
+</string>
+    <string name="browser_guide_step_create_new_title">
+Новый файл или папка
+</string>
+    <string name="browser_guide_step_create_new_desc">
+Создайте новую папку или текстовый файл прямо внутри текущего каталога.
+</string>
+    <string name="browser_guide_step_create_new_hint">
+Нажмите «Новый», чтобы продолжить, или нажмите «Далее».
+</string>
+    <string name="browser_guide_step_reindex_title">
+Переиндексация хранилища
+</string>
+    <string name="browser_guide_step_reindex_desc">
+Обновите индекс локального поиска для этого диска, чтобы мгновенный поиск и плоский просмотр оставались актуальными.
+</string>
+    <string name="browser_guide_step_reindex_hint">
+Нажмите «Переиндексировать», чтобы продолжить, или нажмите «Далее».
+</string>
+    <string name="browser_guide_step_refresh_title">
+Обновить папку
+</string>
+    <string name="browser_guide_step_refresh_desc">
+Перезагрузите текущий удаленный каталог, чтобы получить последние файлы и изменения.
+</string>
+    <string name="browser_guide_step_refresh_hint">
+Нажмите «Обновить», чтобы продолжить, или нажмите «Далее».
+</string>
+    <string name="browser_guide_step_more_title">
+Дополнительные инструменты браузера
+</string>
+    <string name="browser_guide_step_more_desc">
+Откройте меню «Дополнительно», чтобы получить доступ к вкладкам, двойному окну, инструментам пути к папке и настройкам.
+</string>
+    <string name="browser_guide_step_more_hint">
+Нажмите «Еще» (⋮), чтобы открыть меню, или нажмите «Далее».
+</string>
+    <string name="browser_guide_step_new_tab_title">
+Открыть в новой вкладке
+</string>
+    <string name="browser_guide_step_new_tab_desc">
+Переключитесь в режим вкладок, открыв эту папку, и добавьте дополнительные вкладки «Локально», «SD», «Сеть» или «Облако».
+</string>
+    <string name="browser_guide_step_new_tab_hint">
+Нажмите «Новая вкладка», чтобы просмотреть, или нажмите «Далее».
+</string>
+    <string name="browser_guide_step_twin_window_title">
+Двойное окно
+</string>
+    <string name="browser_guide_step_twin_window_desc">
+Запустите режим двухпанельного двойного окна, чтобы копировать, перемещать или сравнивать файлы одновременно.
+</string>
+    <string name="browser_guide_step_twin_window_hint">
+Нажмите «Двойное окно» для предварительного просмотра или нажмите «Далее».
+</string>
+    <string name="browser_guide_step_flat_view_title">
+Плоский вид
+</string>
+    <string name="browser_guide_step_flat_view_desc">
+Просматривайте каждый проиндексированный файл во всех подпапках в одном плоском списке с возможностью поиска.
+</string>
+    <string name="browser_guide_step_flat_view_hint">
+Нажмите «Плоский вид» для предварительного просмотра или нажмите «Далее».
+</string>
+    <string name="browser_guide_step_copy_path_title">
+Копировать путь к папке
+</string>
+    <string name="browser_guide_step_copy_path_desc">
+Скопируйте полный путь или сетевой адрес текущей папки в буфер обмена.
+</string>
+    <string name="browser_guide_step_copy_path_hint">
+Нажмите «Копировать путь к папке» для предварительного просмотра или нажмите «Далее».
+</string>
+    <string name="browser_guide_step_safely_remove_title">
+Безопасное извлечение диска
+</string>
+    <string name="browser_guide_step_safely_remove_desc">
+Прежде чем отсоединять этот съемный диск, безопасно отключите его, чтобы защитить ваши файлы.
+</string>
+    <string name="browser_guide_step_safely_remove_hint">
+Нажмите «Безопасное извлечение», чтобы просмотреть (диск остается подключенным), или нажмите «Далее».
+</string>
+    <string name="browser_guide_step_settings_title">
+Настройки приложения
+</string>
+    <string name="browser_guide_step_settings_desc">
+Настраивайте темы, значки на панели инструментов, просматривайте настройки по умолчанию, резервные копии и многое другое. Вы можете воспроизвести это руководство в любое время из Краткого руководства выше.
+</string>
+    <string name="browser_guide_step_settings_hint">
+Нажмите «Настройки», чтобы завершить, или нажмите «Готово».
+</string>
 </resources>
 
 

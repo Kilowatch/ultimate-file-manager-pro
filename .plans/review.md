@@ -1,33 +1,31 @@
-# Code Review: Interactive Mobile Tab Gestures Guide & Horizontal Tab Swiping
+# Code Review: Interactive Mobile Browser Toolbar & More Menu Quick Guide
 
 ## Summary
-The implementation is well-structured, clean, and adheres closely to the approved spec, clarifications, and UFM conventions. Separating the guide logic into a pure-Kotlin `TabGuideStateMachine` (with 8 passing plain-JUnit tests and zero `android.util.Log` calls), a hardware-accelerated `TabGuideSpotlightView`, and a lifecycle-aware `TabGuideController` using `skydoves:balloon:1.7.6` keeps `TabbedBrowserActivity` maintainable and avoids modal touch-blocking pitfalls. Release R8 minification, `lintVital`, `licensee`, and 17-language translation verification all passed with zero errors. There are **no Critical or Major findings**; a few Minor polish items are listed below.
+The implementation across the new `za.kilowatch.ultimatefilemanager.guide` package (`BrowserGuideStep`, `BrowserGuideStateMachine`, `BrowserGuidePreferences`, `BrowserGuideController`), its plain-JUnit test suite (`BrowserGuideStateMachineTest`), the three XML layouts (`popup_header_options_menu.xml`, `activity_file_browser.xml`, `activity_network_browser.xml`), and the Mobile-only integrations in `FileBrowserActivity` and `NetworkBrowserActivity` is clean, idiomatic, and tightly aligned with the UFM Interactive Guide Standard and [plan.md](file:///F:/Share/UFM/.plans/plan.md). There are **no Critical or Major findings**; only two minor Kotlin/cleanup items and one optional suggestion were identified.
 
 ## Findings
 
 ### 🔴 Critical
-- *None.*
+None.
 
 ### 🟠 Major
-- *None.*
+None.
 
 ### 🟡 Minor
-- **[TabGuideSpotlightView.kt:195]** `val pulseRect = RectF(...)` is allocated inside `onDraw(canvas)` on every animation frame (60–120 FPS). — Allocating objects in `onDraw()` creates unnecessary GC churn during continuous animations. — *Suggested fix: Pre-allocate `private val pulseRect = RectF()` as a class field and update it via `pulseRect.set(...)` inside `onDraw()`.*
-- **[TabGuideSpotlightView.kt:229]** Unused local variable `val endY = startY + travel` in `drawGestureCue()`. — Dead code. — *Suggested fix: Remove the unused `endY` declaration.*
-- **[TabGuideController.kt:356]** `showCalloutBalloon(..., alignTopOfAnchor = true)` approximates the breadcrumb bar height with a hardcoded `(40f * density).toInt()` offset below `recyclerTabs`. — Under larger font scales (`FontSizeHelper` / system font scaling), the breadcrumb bar height can exceed `40dp`, causing minor vertical misalignment on Step 3 (`SWIPE_HORIZONTAL_SWITCH`). — *Suggested fix: Compute the exact offset from `viewBoundsInSpotlight(recyclerTabs).bottom` to `bandBottom` (`(bandBottom - recyclerBottom + 12f * density).toInt()`).*
-- **[TabGuideController.kt:360, 404]** Raw `catch (_: Exception)` is used around `Balloon.showAlignBottom()` and `Balloon.dismiss()`. — Broad `Exception` catches can mask unexpected runtime bugs. — *Suggested fix: Narrow to `WindowManager.BadTokenException`, `IllegalStateException`, and `IllegalArgumentException`.*
+- ~~**[BrowserGuideStep.kt:125](file:///F:/Share/UFM/app/src/main/java/za/kilowatch/ultimatefilemanager/guide/BrowserGuideStep.kt#L125)**~~ *(Resolved — replaced `values().toList()` with `entries`.)*
+- ~~**[BrowserGuideController.kt:286-291](file:///F:/Share/UFM/app/src/main/java/za/kilowatch/ultimatefilemanager/guide/BrowserGuideController.kt#L286-L291)**~~ *(Resolved — routed post-layout measurement through `scheduleRenderCurrentStep(delayMs = 16L)` so `cancelPendingAnchor()` cancels it uniformly.)*
 
 ### 🔵 Suggestions
-- **[TabGuideController.kt:386]** `btnSkip.setOnClickListener { dismiss(markSeen = true) }` could use `dismiss(markSeen = !stateMachine.isReplay)` for full symmetry with `onBackPressed()` (`line 140`) and `FR-05` (not altering persisted seen state during replay).
+- ~~**[FileBrowserActivity.kt:7894-7906](file:///F:/Share/UFM/app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserActivity.kt#L7894-L7906)**~~ *(Resolved — added `if (isCategoryMode) return false` to `isEligibleForAutoStart()` so first-run auto-launch is strictly scoped to Local/SD/Network/Online storage browsing.)*
 
 ## Checklist Coverage
-- **Kotlin Correctness:** Clean (zero `!!`, explicit nullability, clean enums/state machine; minor raw `Exception` catch noted above).
-- **Coroutines & Flow:** N/A (main-thread UI animations and `Handler` callbacks properly cancelled in `dismiss()` / `onDestroy()`).
-- **XML Views, Layouts & UFMStandard:** Clean (`layout_tab_guide_callout.xml` uses `bg_dialog_glass`, `Widget.Material3Expressive.Button*`, ≥48dp touch targets, theme-aware tokens, and `contentDescription="@null"` on decorative icons).
-- **Android Lifecycle & Architecture:** Clean (Balloon bound to `lifecycleOwner = activity`, `onLayoutChangeListener` removed and `ValueAnimator` stopped in `dismiss()` / `onDetachedFromWindow()`, `tabGuideController.dismiss(markSeen = false)` called in `onDestroy()`, zero Fragment-to-Activity casts).
-- **Performance:** 1 minor `RectF` allocation in `onDraw()` noted above; `Path.Op.DIFFERENCE` avoids software layer overhead.
-- **UFM Conventions, Flavours & R8:** Clean (flavour override sweep verified, `balloon-1.7.6.aar` audited with only 4 surgical constructor keeps, `strings_policy.xml`, `WEBSITE/UFMTerms.html`, `WEBSITE/UFMPrivacyPolicy.html`, `URL/UFMTerms.html`, and `res/raw/licenses.json` all updated, `tab_guide_seen` stored in `ufm_prefs` covered by `SettingsBackupManager`, and 17-language `translate_strings.py verify` passed).
-- **Tests:** Clean (`TabGuideStateMachineTest` passes 8/8 plain-JUnit tests with no `android.util.Log` or `Thread.sleep`).
+- **Kotlin Correctness:** Clean — zero `!!`, explicit null handling, narrow exception catches (`WindowManager.BadTokenException`, `IllegalStateException`, `IllegalArgumentException`) around Balloon show/dismiss, no main-thread blocking.
+- **Coroutines & Flow:** N/A (main-thread UI handler callbacks cleanly cancelled in `dismiss()` / `onDestroy()`).
+- **XML Views, Layouts & UFMStandard:** Clean — reuses `layout_tab_guide_callout.xml` (`bg_dialog_glass`, Material 3 Expressive buttons ≥48dp), `popup_header_options_menu.xml` (`menuItemQuickGuide` matches `menuItemTabGuide` and defaults to `visibility="gone"`), Mobile-only overlays (`_tv.xml` untouched).
+- **Android Lifecycle & Architecture:** Clean — `onDestroy()` calls `dismiss(markSeen = false)` and removes `OnLayoutChangeListener`; `onSaveInstanceState()`/`restoreInstanceState()` preserve active step, replay flag, and Phase 2 More menu across rotation; no Activity casts in Fragments.
+- **Performance:** Clean — reuses `TabGuideSpotlightView` (`Path.Op.DIFFERENCE`, zero allocations in `onDraw()`).
+- **UFM Conventions, Flavours & R8:** Clean — no new dependencies, no new icons, `"ufm_prefs"` auto-backed up by `SettingsBackupManager`, zero flavour overrides in `app/src/foss/res/`, no hardcoded English strings, no new R8 rules needed.
+- **Tests:** Clean — 8 plain-JUnit tests in `BrowserGuideStateMachineTest` covering 12/10/9-step sequences, hidden icon skipping, Phase 1 ↔ Phase 2 transitions, preview tap idempotency, Back press, first-run vs replay seen-state, and rotation restore; zero `android.util.Log` in pure logic classes.
 
 ## Verdict
-**Approved** — All 4 minor findings and the 1 suggestion have been implemented and verified. Ready to proceed to `/securitycheck`.
+**Approve** — No Critical or Major findings. Ready to proceed to `/securitycheck` (optionally applying the minor cleanups above first if desired).

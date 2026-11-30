@@ -533,6 +533,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
     private var categoryAllLoaded = false // true once DB returns < PAGE_SIZE rows
     private var isCategoryLoading = false // guard against overlapping fetches
     private var categoryScrollListener: RecyclerView.OnScrollListener? = null
+    private var browserGuideController: za.kilowatch.ultimatefilemanager.guide.BrowserGuideController? = null
 
     override fun attachBaseContext(newBase: android.content.Context) {
         super.attachBaseContext(LocaleHelper.wrap(newBase))
@@ -717,6 +718,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         // Folder-specific overrides are applied in loadDirectory() on the IO thread.
 
         setupViews()
+        browserGuideController?.restoreInstanceState(savedInstanceState)
         loadDirectory(currentDir)
     }
 
@@ -744,6 +746,11 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         }
         applyLeftHandedFabSettings()
         applyToolbarIconVisibility()
+        if (!isTv) {
+            findViewById<View>(R.id.headerLayout)?.post {
+                browserGuideController?.maybeStartOrRestore()
+            }
+        }
         val hasFolderOverride = if (isCategoryMode || !::currentDir.isInitialized) false else SortFilterPreferenceManager.hasFolderOverride(this, currentDir.absolutePath)
         val folderState = if (hasFolderOverride) SortFilterPreferenceManager.loadForPath(this, currentDir.absolutePath) else null
         val savedMode = folderState?.viewMode ?: ViewModeManager.load(this)
@@ -819,6 +826,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
     }
 
     override fun onDestroy() {
+        browserGuideController?.dismiss(markSeen = false)
         super.onDestroy()
         storageSpaceJob?.cancel()
         if (::fileAdapter.isInitialized) {
@@ -828,6 +836,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        browserGuideController?.saveInstanceState(outState)
         saveCurrentFolderScroll()
         outState.putBundle("KEY_FOLDER_SCROLL_STATES", FolderScrollState.toBundle(folderScrollStates))
         if (isCategoryMode) {
@@ -2076,6 +2085,9 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         // Modern back handling
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (browserGuideController?.onBackPressed() == true) {
+                    return
+                }
                 if (isTransferring) {
                     showPremiumSnackbar(getString(R.string.please_wait_for_the_transfer_to_finish_or_press_cancel_on_the_dialog))
                     return
@@ -2208,15 +2220,26 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             btnOptionsToggle = findViewById(R.id.btnOptionsToggle)
             btnOptionsToggle?.setImageResource(R.drawable.ic_more_vert)
             btnOptionsToggle?.setOnClickListener { v ->
+                if (browserGuideController?.interceptTopBarClick(za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.MORE) == true) {
+                    return@setOnClickListener
+                }
                 showMobileOptionsPopupMenu(v)
             }
             
             val btnCreateNew = findViewById<android.widget.ImageView>(R.id.btnCreateNew)
-            btnCreateNew?.setOnClickListener { showCreateNewMenu() }
+            btnCreateNew?.setOnClickListener {
+                if (browserGuideController?.interceptTopBarClick(za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.CREATE_NEW) == true) {
+                    return@setOnClickListener
+                }
+                showCreateNewMenu()
+            }
 
             btnViewToggle = findViewById(R.id.btnViewToggle)
             if (!isTv) {
                 btnViewToggle?.setOnClickListener {
+                    if (browserGuideController?.interceptTopBarClick(za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.VIEW_MODE) == true) {
+                        return@setOnClickListener
+                    }
                     ViewModeManager.showSelectionDialog(this, fileAdapter.viewMode) { selectedMode ->
                         val folderKey = SortFilterPreferenceManager.folderKey(currentDir.absolutePath)
                         if (SortFilterPreferenceManager.hasFolderOverride(this, currentDir.absolutePath)) {
@@ -2238,15 +2261,28 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             }
             
             btnSort = findViewById(R.id.btnSort)
-            btnSort?.setOnClickListener { showSortFilterSheet() }
+            btnSort?.setOnClickListener {
+                if (browserGuideController?.interceptTopBarClick(za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.SORT) == true) {
+                    return@setOnClickListener
+                }
+                showSortFilterSheet()
+            }
             
             btnSearchToggle.setOnClickListener {
+                if (browserGuideController?.interceptTopBarClick(za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.SEARCH) == true) {
+                    return@setOnClickListener
+                }
                 toggleSearch()
             }
 
             findViewById<android.widget.ImageView>(R.id.btnRefreshIndex)?.setOnClickListener {
+                if (browserGuideController?.interceptTopBarClick(za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.REFRESH_OR_INDEX) == true) {
+                    return@setOnClickListener
+                }
                 triggerReindex()
             }
+
+            setupMobileBrowserGuide()
             
             // Twin Window: launch with current directory as top pane
             findViewById<android.widget.ImageView>(R.id.btnTwinWindow)?.setOnClickListener {
@@ -7830,6 +7866,17 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             itemEject?.visibility = View.GONE
         }
 
+        val itemQuickGuide = popupView.findViewById<View>(R.id.menuItemQuickGuide)
+        if (!isTv && browserGuideController != null) {
+            itemQuickGuide?.visibility = View.VISIBLE
+            itemQuickGuide?.setOnClickListener {
+                popupWindow.dismiss()
+                browserGuideController?.startReplay()
+            }
+        } else {
+            itemQuickGuide?.visibility = View.GONE
+        }
+
         popupView.findViewById<View>(R.id.menuItemSettings)?.setOnClickListener {
             popupWindow.dismiss()
             startActivity(Intent(this, za.kilowatch.ultimatefilemanager.settings.SettingsActivity::class.java))
@@ -7837,6 +7884,61 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
 
         val xOffset = -(popupWidth - anchor.width)
         popupWindow.showAsDropDown(anchor, xOffset, (4 * resources.displayMetrics.density).toInt())
+    }
+
+    private fun setupMobileBrowserGuide() {
+        if (isTv) return
+        val spotlight = findViewById<za.kilowatch.ultimatefilemanager.tabs.TabGuideSpotlightView>(R.id.browserGuideSpotlight) ?: return
+        val menuOverlay = findViewById<android.widget.FrameLayout>(R.id.guideMenuOverlayContainer) ?: return
+
+        browserGuideController = za.kilowatch.ultimatefilemanager.guide.BrowserGuideController(
+            activity = this,
+            spotlightView = spotlight,
+            menuOverlayContainer = menuOverlay,
+            host = object : za.kilowatch.ultimatefilemanager.guide.BrowserGuideController.BrowserGuideHost {
+                override val guideContext = za.kilowatch.ultimatefilemanager.guide.BrowserGuideContext.LOCAL_OR_SD
+
+                override fun isEligibleForAutoStart(): Boolean {
+                    if (isTv) return false
+                    if (isCategoryMode) return false
+                    val isAnyPicker = isPickerMode || isSyncFolderPickerMode || isAdvancedSyncFolderPickerMode ||
+                        isAdvancedSyncDestPickerMode || isCompressDestPickerMode || isExtractDestPickerMode ||
+                        isImageCompressDestPickerMode || isGifCreatorDestPickerMode || isLocationPickerMode ||
+                        isQuickTransferPickerMode || isShareDestPickerMode || isNotepadFolderPicker ||
+                        isScannerFolderPicker || isViewerDestPicker || isTorrentDownloadLocationPicker ||
+                        isAutoBackupFolderPicker || isSafCopyDestPickerMode || isSupportAttachmentPicker ||
+                        isKeyfilePickerMode || isCertPickerMode || isNetworkCachePickerMode ||
+                        isLocalCachePickerMode || isSmartSortPickerMode || isSafUploadFilePickerMode ||
+                        isFromSearch
+                    if (isAnyPicker) return false
+                    if (::fileAdapter.isInitialized && fileAdapter.isSelectionMode) return false
+                    val normalHeader = findViewById<View>(R.id.layoutHeaderNormal)
+                    if (normalHeader == null || normalHeader.visibility != View.VISIBLE) return false
+                    return true
+                }
+
+                override fun resolveTopBarTarget(step: za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep): View? {
+                    return when (step) {
+                        za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.SEARCH -> findViewById(R.id.btnSearchToggle)
+                        za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.VIEW_MODE -> findViewById(R.id.btnViewToggle)
+                        za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.SORT -> findViewById(R.id.btnSort)
+                        za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.CREATE_NEW -> findViewById(R.id.btnCreateNew)
+                        za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.REFRESH_OR_INDEX -> findViewById(R.id.btnRefreshIndex)
+                        za.kilowatch.ultimatefilemanager.guide.BrowserGuideStep.MORE -> findViewById(R.id.btnOptionsToggle)
+                        else -> null
+                    }
+                }
+
+                override fun isFlatViewVisible(): Boolean {
+                    if (!::currentDir.isInitialized || !::rootPath.isInitialized) return false
+                    val isAtRoot = currentDir.absolutePath == rootPath
+                    val isStorageIndexed = UfmApplication.indexingRepository.isStorageFullyIndexed(storageId)
+                    return isAtRoot && isStorageIndexed
+                }
+
+                override fun isSafelyRemoveVisible(): Boolean = isRemovableStorage
+            }
+        )
     }
 
     private fun checkRemovableDriveMounted() {

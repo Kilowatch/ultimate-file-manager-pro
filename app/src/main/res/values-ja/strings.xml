@@ -18303,6 +18303,134 @@ Google Play 注文 ID %1$s が記録に見つかりませんでした。\n
     <string name="tab_guide_step_close_hint">
 強調表示されたタブを上にスワイプするか、「完了」をタップしてください
 </string>
+
+    <!-- Mobile Browser Toolbar & More Menu Quick Guide -->
+    <string name="browser_guide_menu_item">
+クイックガイド
+</string>
+    <string name="browser_guide_live_success">
+わかった！次のヒントに進みます…
+</string>
+    <string name="browser_guide_live_success_final">
+準備完了です！探索する準備ができました。
+</string>
+    <string name="browser_guide_step_search_title">
+ファイルとフォルダーの検索
+</string>
+    <string name="browser_guide_step_search_desc">
+現在の場所にあるファイルやフォルダーをすばやくフィルターして検索します。
+</string>
+    <string name="browser_guide_step_search_hint">
+「検索」アイコンをタップして続行するか、「次へ」をタップします
+</string>
+    <string name="browser_guide_step_view_mode_title">
+ビューモードの切り替え
+</string>
+    <string name="browser_guide_step_view_mode_desc">
+リスト、グリッド、詳細レイアウトを切り替えて、お好みの方法で閲覧できます。
+</string>
+    <string name="browser_guide_step_view_mode_hint">
+「表示モード」をタップして続行するか、「次へ」をタップします
+</string>
+    <string name="browser_guide_step_sort_title">
+並べ替えとフィルター
+</string>
+    <string name="browser_guide_step_sort_desc">
+アイテムを名前、日付、サイズ、または種類で並べ替え、クイック フィルターを適用します。
+</string>
+    <string name="browser_guide_step_sort_hint">
+「並べ替え」をタップして続行するか、「次へ」をタップします
+</string>
+    <string name="browser_guide_step_create_new_title">
+新しいファイルまたはフォルダー
+</string>
+    <string name="browser_guide_step_create_new_desc">
+現在のディレクトリ内に新しいフォルダーまたはテキスト ファイルを作成します。
+</string>
+    <string name="browser_guide_step_create_new_hint">
+「新規」をタップして続行するか、「次へ」をタップします
+</string>
+    <string name="browser_guide_step_reindex_title">
+ストレージのインデックスを再作成する
+</string>
+    <string name="browser_guide_step_reindex_desc">
+このドライブのローカル検索インデックスを更新して、インスタント検索とフラット ビューを最新の状態に保ちます。
+</string>
+    <string name="browser_guide_step_reindex_hint">
+[インデックスの再作成] をタップして続行するか、[次へ] をタップします
+</string>
+    <string name="browser_guide_step_refresh_title">
+フォルダーを更新
+</string>
+    <string name="browser_guide_step_refresh_desc">
+現在のリモート ディレクトリをリロードして、最新のファイルと変更を取得します。
+</string>
+    <string name="browser_guide_step_refresh_hint">
+「更新」をタップして続行するか、「次へ」をタップします
+</string>
+    <string name="browser_guide_step_more_title">
+その他のブラウザ ツール
+</string>
+    <string name="browser_guide_step_more_desc">
+[その他] メニューを開いて、タブ、ツイン ウィンドウ、フォルダー パス ツール、設定にアクセスします。
+</string>
+    <string name="browser_guide_step_more_hint">
+[その他] (⋮) をタップしてメニューを開くか、[次へ] をタップします
+</string>
+    <string name="browser_guide_step_new_tab_title">
+新しいタブで開く
+</string>
+    <string name="browser_guide_step_new_tab_desc">
+このフォルダーを開いた状態でタブ モードに切り替え、ローカル、SD、ネットワーク、またはクラウド全体にタブを追加します。
+</string>
+    <string name="browser_guide_step_new_tab_hint">
+「新しいタブ」をタップしてプレビューするか、「次へ」をタップします
+</string>
+    <string name="browser_guide_step_twin_window_title">
+ツインウィンドウ
+</string>
+    <string name="browser_guide_step_twin_window_desc">
+デュアルペインのツイン ウィンドウ モードを起動して、ファイルを並べてコピー、移動、または比較します。
+</string>
+    <string name="browser_guide_step_twin_window_hint">
+「ツイン ウィンドウ」をタップしてプレビューするか、「次へ」をタップします
+</string>
+    <string name="browser_guide_step_flat_view_title">
+フラットビュー
+</string>
+    <string name="browser_guide_step_flat_view_desc">
+すべてのサブフォルダーにわたるすべてのインデックス付きファイルを、1 つのフラットな検索可能なリストで参照します。
+</string>
+    <string name="browser_guide_step_flat_view_hint">
+「フラットビュー」をタップしてプレビューするか、「次へ」をタップします
+</string>
+    <string name="browser_guide_step_copy_path_title">
+フォルダーのパスをコピー
+</string>
+    <string name="browser_guide_step_copy_path_desc">
+現在のフォルダーのフル パスまたはネットワーク アドレスをクリップボードにコピーします。
+</string>
+    <string name="browser_guide_step_copy_path_hint">
+[フォルダー パスのコピー] をタップしてプレビューするか、[次へ] をタップします
+</string>
+    <string name="browser_guide_step_safely_remove_title">
+ドライブを安全に取り外す
+</string>
+    <string name="browser_guide_step_safely_remove_desc">
+ファイルを保護するために、プラグを抜く前に、このリムーバブル ドライブを安全にアンマウントしてください。
+</string>
+    <string name="browser_guide_step_safely_remove_hint">
+「安全に取り外します」をタップしてプレビューするか (ドライブはマウントされたままになります)、「次へ」をタップします
+</string>
+    <string name="browser_guide_step_settings_title">
+アプリの設定
+</string>
+    <string name="browser_guide_step_settings_desc">
+テーマ、ツールバーアイコン、ビューのデフォルト、バックアップなどをカスタマイズします。このガイドは、上記のクイック ガイドからいつでも再生できます。
+</string>
+    <string name="browser_guide_step_settings_hint">
+「設定」をタップして終了するか、「完了」をタップします
+</string>
 </resources>
 
 

@@ -18302,6 +18302,134 @@ Google Play 주문 ID %1$s을(를) Google 기록에서 찾을 수 없습니다.\
     <string name="tab_guide_step_close_hint">
 강조표시된 탭을 위로 스와이프하거나 완료를 탭하세요.
 </string>
+
+    <!-- Mobile Browser Toolbar & More Menu Quick Guide -->
+    <string name="browser_guide_menu_item">
+빠른 가이드
+</string>
+    <string name="browser_guide_live_success">
+알았어요! 다음 팁으로 이동…
+</string>
+    <string name="browser_guide_live_success_final">
+모두 설정되었습니다! 탐험할 준비가 되었습니다.
+</string>
+    <string name="browser_guide_step_search_title">
+파일 및 폴더 검색
+</string>
+    <string name="browser_guide_step_search_desc">
+현재 위치에서 파일이나 폴더를 빠르게 필터링하고 찾습니다.
+</string>
+    <string name="browser_guide_step_search_hint">
+계속하려면 검색 아이콘을 탭하고, 다음을 탭하세요.
+</string>
+    <string name="browser_guide_step_view_mode_title">
+보기 모드 전환
+</string>
+    <string name="browser_guide_step_view_mode_desc">
+목록, 그리드, 세부 레이아웃 사이를 순환하며 원하는 방식으로 탐색하세요.
+</string>
+    <string name="browser_guide_step_view_mode_hint">
+계속하려면 보기 모드를 탭하고, 다음을 탭하세요.
+</string>
+    <string name="browser_guide_step_sort_title">
+정렬 및 필터
+</string>
+    <string name="browser_guide_step_sort_desc">
+이름, 날짜, 크기 또는 유형별로 항목을 정렬하고 빠른 필터를 적용합니다.
+</string>
+    <string name="browser_guide_step_sort_hint">
+계속하려면 정렬을 탭하고, 다음을 탭하세요.
+</string>
+    <string name="browser_guide_step_create_new_title">
+새 파일 또는 폴더
+</string>
+    <string name="browser_guide_step_create_new_desc">
+현재 디렉터리 바로 안에 새 폴더나 텍스트 파일을 만듭니다.
+</string>
+    <string name="browser_guide_step_create_new_hint">
+계속하려면 신규를 탭하고, 다음을 탭하세요.
+</string>
+    <string name="browser_guide_step_reindex_title">
+스토리지 재인덱싱
+</string>
+    <string name="browser_guide_step_reindex_desc">
+즉시 검색 및 평면 보기가 최신 상태로 유지되도록 이 드라이브에 대한 로컬 검색 색인을 새로 고칩니다.
+</string>
+    <string name="browser_guide_step_reindex_hint">
+계속하려면 색인 재지정을 탭하고, 다음을 탭하세요.
+</string>
+    <string name="browser_guide_step_refresh_title">
+폴더 새로 고침
+</string>
+    <string name="browser_guide_step_refresh_desc">
+최신 파일과 변경 사항을 가져오려면 현재 원격 디렉터리를 다시 로드하세요.
+</string>
+    <string name="browser_guide_step_refresh_hint">
+새로고침을 탭하여 계속하거나 다음을 탭하세요.
+</string>
+    <string name="browser_guide_step_more_title">
+더 많은 브라우저 도구
+</string>
+    <string name="browser_guide_step_more_desc">
+탭, 트윈 창, 폴더 경로 도구 및 설정에 액세스하려면 자세히 메뉴를 엽니다.
+</string>
+    <string name="browser_guide_step_more_hint">
+더 보기(⋮)를 탭하여 메뉴를 열거나 다음을 탭하세요.
+</string>
+    <string name="browser_guide_step_new_tab_title">
+새 탭에서 열기
+</string>
+    <string name="browser_guide_step_new_tab_desc">
+이 폴더를 연 상태에서 탭 모드로 전환하고 로컬, SD, 네트워크 또는 클라우드에 추가 탭을 추가하세요.
+</string>
+    <string name="browser_guide_step_new_tab_hint">
+새 탭을 탭하여 미리 보거나 다음을 탭하세요.
+</string>
+    <string name="browser_guide_step_twin_window_title">
+트윈 윈도우
+</string>
+    <string name="browser_guide_step_twin_window_desc">
+이중 창 트윈 창 모드를 실행하여 파일을 나란히 복사, 이동 또는 비교할 수 있습니다.
+</string>
+    <string name="browser_guide_step_twin_window_hint">
+Twin Window를 탭하여 미리 보거나 다음을 탭하세요.
+</string>
+    <string name="browser_guide_step_flat_view_title">
+평면도
+</string>
+    <string name="browser_guide_step_flat_view_desc">
+하나의 단순하고 검색 가능한 목록에서 모든 하위 폴더에 걸쳐 색인된 모든 파일을 찾아보세요.
+</string>
+    <string name="browser_guide_step_flat_view_hint">
+평면 보기를 탭하여 미리 보거나 다음을 탭하세요.
+</string>
+    <string name="browser_guide_step_copy_path_title">
+폴더 경로 복사
+</string>
+    <string name="browser_guide_step_copy_path_desc">
+현재 폴더의 전체 경로 또는 네트워크 주소를 클립보드에 복사합니다.
+</string>
+    <string name="browser_guide_step_copy_path_hint">
+폴더 경로 복사를 탭하여 미리 보거나 다음을 탭하세요.
+</string>
+    <string name="browser_guide_step_safely_remove_title">
+안전하게 드라이브 제거
+</string>
+    <string name="browser_guide_step_safely_remove_desc">
+파일을 보호하려면 분리하기 전에 이 이동식 드라이브를 안전하게 마운트 해제하세요.
+</string>
+    <string name="browser_guide_step_safely_remove_hint">
+안전하게 제거를 탭하여 미리 보거나(드라이브가 마운트된 상태로 유지됨) 다음을 탭합니다.
+</string>
+    <string name="browser_guide_step_settings_title">
+앱 설정
+</string>
+    <string name="browser_guide_step_settings_desc">
+테마, 도구 모음 아이콘, 보기 기본값, 백업 등을 사용자 정의하세요. 위의 빠른 가이드에서 언제든지 이 가이드를 다시 재생할 수 있습니다.
+</string>
+    <string name="browser_guide_step_settings_hint">
+설정을 탭하여 완료하거나 완료를 탭하세요.
+</string>
 </resources>
 
 

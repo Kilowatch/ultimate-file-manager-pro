@@ -18302,6 +18302,134 @@ Loyalty Pass відновлено! %1$d балів синхронізовано.
     <string name="tab_guide_step_close_hint">
 Спробуйте провести пальцем угору по виділеній вкладці або торкніться «Готово».
 </string>
+
+    <!-- Mobile Browser Toolbar & More Menu Quick Guide -->
+    <string name="browser_guide_menu_item">
+Короткий посібник
+</string>
+    <string name="browser_guide_live_success">
+зрозумів Перехід до наступної поради…
+</string>
+    <string name="browser_guide_live_success_final">
+Все готово! Ви готові досліджувати.
+</string>
+    <string name="browser_guide_step_search_title">
+Пошук файлів і папок
+</string>
+    <string name="browser_guide_step_search_desc">
+Швидко фільтруйте та знаходьте файли чи папки в поточному розташуванні.
+</string>
+    <string name="browser_guide_step_search_hint">
+Щоб продовжити, торкніться значка «Пошук» або натисніть «Далі».
+</string>
+    <string name="browser_guide_step_view_mode_title">
+Переключити режим перегляду
+</string>
+    <string name="browser_guide_step_view_mode_desc">
+Перемикайтеся між списками, сітками та детальними макетами, щоб переглядати так, як вам подобається.
+</string>
+    <string name="browser_guide_step_view_mode_hint">
+Натисніть «Режим перегляду», щоб продовжити, або натисніть «Далі».
+</string>
+    <string name="browser_guide_step_sort_title">
+Сортування та фільтр
+</string>
+    <string name="browser_guide_step_sort_desc">
+Сортуйте елементи за назвою, датою, розміром або типом і застосовуйте швидкі фільтри.
+</string>
+    <string name="browser_guide_step_sort_hint">
+Натисніть «Сортувати», щоб продовжити, або натисніть «Далі».
+</string>
+    <string name="browser_guide_step_create_new_title">
+Новий файл або папка
+</string>
+    <string name="browser_guide_step_create_new_desc">
+Створіть нову папку або текстовий файл безпосередньо в поточному каталозі.
+</string>
+    <string name="browser_guide_step_create_new_hint">
+Натисніть «Новий», щоб продовжити, або натисніть «Далі».
+</string>
+    <string name="browser_guide_step_reindex_title">
+Переіндексувати сховище
+</string>
+    <string name="browser_guide_step_reindex_desc">
+Оновіть індекс локального пошуку для цього диска, щоб миттєвий пошук і Flat View залишалися в актуальному стані.
+</string>
+    <string name="browser_guide_step_reindex_hint">
+Натисніть Переіндексувати, щоб продовжити, або натисніть Далі
+</string>
+    <string name="browser_guide_step_refresh_title">
+Оновити папку
+</string>
+    <string name="browser_guide_step_refresh_desc">
+Перезавантажте поточний віддалений каталог, щоб отримати останні файли та зміни.
+</string>
+    <string name="browser_guide_step_refresh_hint">
+Натисніть «Оновити», щоб продовжити, або натисніть «Далі».
+</string>
+    <string name="browser_guide_step_more_title">
+Більше інструментів браузера
+</string>
+    <string name="browser_guide_step_more_desc">
+Відкрийте меню «Додатково», щоб отримати доступ до вкладок, подвійного вікна, інструментів шляху до папок і налаштувань.
+</string>
+    <string name="browser_guide_step_more_hint">
+Натисніть Більше (⋮), щоб відкрити меню, або натисніть Далі
+</string>
+    <string name="browser_guide_step_new_tab_title">
+Відкрити в новій вкладці
+</string>
+    <string name="browser_guide_step_new_tab_desc">
+Перейдіть у режим із вкладками, відкривши цю папку, і додайте додаткові вкладки в локальному, SD, мережевому або хмарному режимах.
+</string>
+    <string name="browser_guide_step_new_tab_hint">
+Натисніть «Нова вкладка», щоб переглянути, або натисніть «Далі».
+</string>
+    <string name="browser_guide_step_twin_window_title">
+Подвійне вікно
+</string>
+    <string name="browser_guide_step_twin_window_desc">
+Запустіть двопанельний режим Twin Window, щоб копіювати, переміщувати або порівнювати файли поруч.
+</string>
+    <string name="browser_guide_step_twin_window_hint">
+Натисніть Подвійне вікно для попереднього перегляду або натисніть Далі
+</string>
+    <string name="browser_guide_step_flat_view_title">
+Плоский вид
+</string>
+    <string name="browser_guide_step_flat_view_desc">
+Переглядайте кожен проіндексований файл у всіх вкладених папках в одному плоскому списку з можливістю пошуку.
+</string>
+    <string name="browser_guide_step_flat_view_hint">
+Торкніть Flat View, щоб переглянути, або натисніть Next
+</string>
+    <string name="browser_guide_step_copy_path_title">
+Копіювати шлях до папки
+</string>
+    <string name="browser_guide_step_copy_path_desc">
+Скопіюйте повний шлях або мережеву адресу поточної папки в буфер обміну.
+</string>
+    <string name="browser_guide_step_copy_path_hint">
+Натисніть «Копіювати шлях до папки», щоб переглянути, або натисніть «Далі».
+</string>
+    <string name="browser_guide_step_safely_remove_title">
+Безпечне видалення диска
+</string>
+    <string name="browser_guide_step_safely_remove_desc">
+Щоб захистити ваші файли, безпечно від’єднайте цей знімний диск, перш ніж від’єднати його.
+</string>
+    <string name="browser_guide_step_safely_remove_hint">
+Натисніть «Безпечно видалити», щоб переглянути (диск залишається підключеним), або натисніть «Далі».
+</string>
+    <string name="browser_guide_step_settings_title">
+Налаштування програми
+</string>
+    <string name="browser_guide_step_settings_desc">
+Налаштуйте теми, піктограми панелі інструментів, переглядайте параметри за замовчуванням, створюйте резервні копії тощо. Ви можете будь-коли відтворити цей посібник із Короткого посібника вище.
+</string>
+    <string name="browser_guide_step_settings_hint">
+Торкніть «Налаштування», щоб завершити, або торкніть «Готово».
+</string>
 </resources>
 
 
