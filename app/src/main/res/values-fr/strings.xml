@@ -15050,9 +15050,7 @@ Magisk
 SuperSU
 </string>
     <string name="root_type_generic">binaire su</string>
-    <string name="root_details_title">
-Diagnostic racine
-</string>
+    <string name="root_details_title">Diagnostic Root</string>
     <string name="root_details_binaries">
 Fichiers binaires détectés : %1$s
 </string>
