@@ -6256,9 +6256,7 @@ Lecture / Pause
     <string name="svg_interactive_mode">
 Mode interactif
 </string>
-    <string name="svg_transport_mode">
-Contrôles du joueur
-</string>
+    <string name="svg_transport_mode">Contrôles du lecteur</string>
     <string name="svg_restart">
 Redémarrer l\'animation
 </string>
