@@ -7455,9 +7455,7 @@ Chiffrer ce dossier et l\'ajouter au coffre ?
     <string name="remote_vault_add_warning">
 &#9888; Cela chiffrera tous les fichiers du dossier et supprimera les originaux.
 </string>
-    <string name="remote_root">
-RACINE
-</string>
+    <string name="remote_root">ROOT</string>
     <string name="remote_badge_remote">
 DISTANT
 </string>
