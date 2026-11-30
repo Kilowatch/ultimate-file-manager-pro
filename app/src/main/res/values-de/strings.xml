@@ -941,9 +941,7 @@ One-Shot
     <string name="settings_marquee_loop_one_shot_desc">
 Scrollt einmal und stoppt, um Batterie zu sparen
 </string>
-    <string name="settings_marquee_loop_continuous">
-Kontinuierlich
-</string>
+    <string name="settings_marquee_loop_continuous">Kontinuierlichwyuwjs</string>
     <string name="settings_marquee_loop_continuous_desc">
 Wiederholt sich ständig hin und her
 </string>
