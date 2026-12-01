@@ -6537,6 +6537,46 @@
     <string name="download_intercept_invalid_url">No valid HTTP or HTTPS download link found</string>
     <string name="download_intercept_disabled_notice">HTTP download interception is disabled in Download Manager</string>
     <string name="backup_pref_download_manager">Download Manager Settings</string>
+
+    <!-- Empty Folder Cleaner -->
+    <string name="action_empty_folder_cleaner">Empty Folder Cleaner</string>
+    <string name="toolbar_desc_empty_folder_cleaner">Scan a selected folder for empty folders and .nomedia-only folders</string>
+    <string name="backup_pref_empty_folder_cleaner">Empty Folder Cleaner Settings</string>
+    <string name="empty_cleaner_title">Empty Folder Cleaner</string>
+    <string name="empty_cleaner_subtitle_drive">Find and remove empty folders on local storage</string>
+    <string name="empty_cleaner_subtitle_folder">Scanning %1$s</string>
+    <string name="empty_cleaner_card_title">Empty Folder Cleaner</string>
+    <string name="empty_cleaner_card_subtitle">Find and remove empty folders &amp; .nomedia-only folders (works on all drives)</string>
+    <string name="empty_cleaner_select_storage">Select Storage</string>
+    <string name="empty_cleaner_toggle_nomedia">Include .nomedia-only folders</string>
+    <string name="empty_cleaner_toggle_nomedia_desc">Also flag folders containing only a .nomedia file</string>
+    <string name="empty_cleaner_toggle_protect_standard">Protect standard Android folders</string>
+    <string name="empty_cleaner_toggle_protect_standard_desc">Keep empty top-level DCIM, Download, Pictures, Music, etc.</string>
+    <string name="empty_cleaner_btn_scan">Scan Now</string>
+    <string name="empty_cleaner_btn_rescan">Rescan</string>
+    <string name="empty_cleaner_btn_cancel">Cancel</string>
+    <string name="empty_cleaner_btn_select_all">Select All</string>
+    <string name="empty_cleaner_btn_deselect_all">Deselect All</string>
+    <string name="empty_cleaner_btn_clean">Clean Selected (%1$d)</string>
+    <string name="empty_cleaner_btn_inspect">Inspect Folder</string>
+    <string name="empty_cleaner_scanning">Scanning folders…</string>
+    <string name="empty_cleaner_scan_progress">Scanned %1$d folders · Found %2$d empty</string>
+    <string name="empty_cleaner_deleting">Cleaning %1$d of %2$d folders…</string>
+    <string name="empty_cleaner_summary_selected">%1$d of %2$d selected</string>
+    <string name="empty_cleaner_badge_empty">Empty</string>
+    <string name="empty_cleaner_badge_nomedia">.nomedia only</string>
+    <string name="empty_cleaner_badge_nested">Nested empty</string>
+    <string name="empty_cleaner_empty_title">All Clean!</string>
+    <string name="empty_cleaner_empty_desc">No empty folders were found in this location.</string>
+    <string name="empty_cleaner_confirm_title">Clean Empty Folders?</string>
+    <string name="empty_cleaner_confirm_message">Permanently delete %1$d empty folder(s)? They will not be moved to the Recycle Bin.</string>
+    <string name="empty_cleaner_confirm_message_nomedia">Permanently delete %1$d empty folder(s) (including %2$d .nomedia file(s))? They will not be moved to the Recycle Bin.</string>
+    <string name="empty_cleaner_confirm_delete">Delete Permanently</string>
+    <string name="empty_cleaner_result_deleted">Deleted %1$d empty folder(s)</string>
+    <string name="empty_cleaner_result_deleted_skipped">Deleted %1$d folder(s), skipped %2$d (non-empty or inaccessible)</string>
+    <string name="empty_cleaner_scan_cancelled">Scan cancelled</string>
+    <string name="empty_cleaner_no_storage">No readable local storage available</string>
+    <string name="empty_cleaner_error_generic">Unable to scan location: %1$s</string>
 </resources>
 
 

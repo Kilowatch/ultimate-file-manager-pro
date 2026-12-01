@@ -18545,6 +18545,122 @@ La interceptación de descargas HTTP está deshabilitada en el Administrador de 
     <string name="backup_pref_download_manager">
 Configuración del administrador de descargas
 </string>
+
+    <!-- Empty Folder Cleaner -->
+    <string name="action_empty_folder_cleaner">
+Limpiador de carpetas vacías
+</string>
+    <string name="toolbar_desc_empty_folder_cleaner">
+Escanee una carpeta seleccionada en busca de carpetas vacías y carpetas .nomedia-only
+</string>
+    <string name="backup_pref_empty_folder_cleaner">
+Configuración del limpiador de carpetas vacías
+</string>
+    <string name="empty_cleaner_title">
+Limpiador de carpetas vacías
+</string>
+    <string name="empty_cleaner_subtitle_drive">
+Busque y elimine carpetas vacías en el almacenamiento local
+</string>
+    <string name="empty_cleaner_subtitle_folder">
+Escaneando %1$s
+</string>
+    <string name="empty_cleaner_card_title">
+Limpiador de carpetas vacías
+</string>
+    <string name="empty_cleaner_card_subtitle">
+Busque y elimine carpetas vacías y carpetas exclusivas de .nomedia (funciona en todas las unidades)
+</string>
+    <string name="empty_cleaner_select_storage">
+Seleccionar almacenamiento
+</string>
+    <string name="empty_cleaner_toggle_nomedia">
+Incluir carpetas .nomedia-only
+</string>
+    <string name="empty_cleaner_toggle_nomedia_desc">
+También marque carpetas que contengan solo un archivo .nomedia
+</string>
+    <string name="empty_cleaner_toggle_protect_standard">
+Proteger carpetas estándar de Android
+</string>
+    <string name="empty_cleaner_toggle_protect_standard_desc">
+Mantenga vacíos los DCIM de nivel superior, descargas, imágenes, música, etc.
+</string>
+    <string name="empty_cleaner_btn_scan">
+Escanear ahora
+</string>
+    <string name="empty_cleaner_btn_rescan">
+Volver a escanear
+</string>
+    <string name="empty_cleaner_btn_cancel">
+Cancelar
+</string>
+    <string name="empty_cleaner_btn_select_all">
+Seleccionar todo
+</string>
+    <string name="empty_cleaner_btn_deselect_all">
+Deseleccionar todo
+</string>
+    <string name="empty_cleaner_btn_clean">
+Limpiar seleccionado (%1$d)
+</string>
+    <string name="empty_cleaner_btn_inspect">
+Inspeccionar carpeta
+</string>
+    <string name="empty_cleaner_scanning">
+Escaneando carpetas…
+</string>
+    <string name="empty_cleaner_scan_progress">
+Carpetas %1$d escaneadas · Encontradas %2$d vacías
+</string>
+    <string name="empty_cleaner_deleting">
+Limpiando %1$d de %2$d carpetas…
+</string>
+    <string name="empty_cleaner_summary_selected">
+%1$d de %2$d seleccionado
+</string>
+    <string name="empty_cleaner_badge_empty">
+Vacío
+</string>
+    <string name="empty_cleaner_badge_nomedia">
+.nomedia solamente
+</string>
+    <string name="empty_cleaner_badge_nested">
+anidado vacío
+</string>
+    <string name="empty_cleaner_empty_title">
+¡Todo limpio!
+</string>
+    <string name="empty_cleaner_empty_desc">
+No se encontraron carpetas vacías en esta ubicación.
+</string>
+    <string name="empty_cleaner_confirm_title">
+¿Limpiar carpetas vacías?
+</string>
+    <string name="empty_cleaner_confirm_message">
+¿Eliminar permanentemente %1$d carpetas vacías? No se moverán a la Papelera de reciclaje.
+</string>
+    <string name="empty_cleaner_confirm_message_nomedia">
+¿Eliminar permanentemente %1$d carpetas vacías (incluidos los archivos %2$d .nomedia)? No se moverán a la Papelera de reciclaje.
+</string>
+    <string name="empty_cleaner_confirm_delete">
+Eliminar permanentemente
+</string>
+    <string name="empty_cleaner_result_deleted">
+Se eliminaron %1$d carpetas vacías
+</string>
+    <string name="empty_cleaner_result_deleted_skipped">
+Carpetas %1$d eliminadas, %2$d omitidas (no vacías o inaccesibles)
+</string>
+    <string name="empty_cleaner_scan_cancelled">
+Escaneo cancelado
+</string>
+    <string name="empty_cleaner_no_storage">
+No hay almacenamiento local legible disponible
+</string>
+    <string name="empty_cleaner_error_generic">
+No se puede escanear la ubicación: %1$s
+</string>
 </resources>
 
 

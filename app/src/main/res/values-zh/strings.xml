@@ -18532,6 +18532,122 @@ Tab 手势指南
     <string name="backup_pref_download_manager">
 下载管理器设置
 </string>
+
+    <!-- Empty Folder Cleaner -->
+    <string name="action_empty_folder_cleaner">
+空文件夹清理器
+</string>
+    <string name="toolbar_desc_empty_folder_cleaner">
+扫描选定文件夹中的空文件夹和仅 .nomedia 文件夹
+</string>
+    <string name="backup_pref_empty_folder_cleaner">
+空文件夹清理器设置
+</string>
+    <string name="empty_cleaner_title">
+空文件夹清理器
+</string>
+    <string name="empty_cleaner_subtitle_drive">
+查找并删除本地存储上的空文件夹
+</string>
+    <string name="empty_cleaner_subtitle_folder">
+正在扫描 %1$s
+</string>
+    <string name="empty_cleaner_card_title">
+空文件夹清理器
+</string>
+    <string name="empty_cleaner_card_subtitle">
+查找并删除空文件夹和 .nomedia-only 文件夹（适用于所有驱动器）
+</string>
+    <string name="empty_cleaner_select_storage">
+选择存储
+</string>
+    <string name="empty_cleaner_toggle_nomedia">
+包括 .nomedia-only 文件夹
+</string>
+    <string name="empty_cleaner_toggle_nomedia_desc">
+还标记仅包含 .nomedia 文件的文件夹
+</string>
+    <string name="empty_cleaner_toggle_protect_standard">
+保护标准 Android 文件夹
+</string>
+    <string name="empty_cleaner_toggle_protect_standard_desc">
+保留空顶级 DCIM、下载、图片、音乐等。
+</string>
+    <string name="empty_cleaner_btn_scan">
+立即扫描
+</string>
+    <string name="empty_cleaner_btn_rescan">
+重新扫描
+</string>
+    <string name="empty_cleaner_btn_cancel">
+取消
+</string>
+    <string name="empty_cleaner_btn_select_all">
+选择全部
+</string>
+    <string name="empty_cleaner_btn_deselect_all">
+取消全选
+</string>
+    <string name="empty_cleaner_btn_clean">
+清除所选内容 (%1$d)
+</string>
+    <string name="empty_cleaner_btn_inspect">
+检查文件夹
+</string>
+    <string name="empty_cleaner_scanning">
+正在扫描文件夹...
+</string>
+    <string name="empty_cleaner_scan_progress">
+已扫描 %1$d 文件夹 · 发现 %2$d 为空
+</string>
+    <string name="empty_cleaner_deleting">
+正在清理 %1$d 个文件夹（共 %2$d 个）…
+</string>
+    <string name="empty_cleaner_summary_selected">
+已选择 %2$d 中的 %1$d
+</string>
+    <string name="empty_cleaner_badge_empty">
+空的
+</string>
+    <string name="empty_cleaner_badge_nomedia">
+仅限.nomedia
+</string>
+    <string name="empty_cleaner_badge_nested">
+嵌套空
+</string>
+    <string name="empty_cleaner_empty_title">
+一切干净！
+</string>
+    <string name="empty_cleaner_empty_desc">
+在此位置未找到空文件夹。
+</string>
+    <string name="empty_cleaner_confirm_title">
+清理空文件夹？
+</string>
+    <string name="empty_cleaner_confirm_message">
+永久删除 %1$d 个空文件夹吗？它们不会被移至回收站。
+</string>
+    <string name="empty_cleaner_confirm_message_nomedia">
+永久删除 %1$d 空文件夹（包括 %2$d .nomedia 文件）？它们不会被移至回收站。
+</string>
+    <string name="empty_cleaner_confirm_delete">
+永久删除
+</string>
+    <string name="empty_cleaner_result_deleted">
+已删除 %1$d 个空文件夹
+</string>
+    <string name="empty_cleaner_result_deleted_skipped">
+已删除 %1$d 文件夹，跳过 %2$d（非空或无法访问）
+</string>
+    <string name="empty_cleaner_scan_cancelled">
+扫描已取消
+</string>
+    <string name="empty_cleaner_no_storage">
+没有可用的可读本地存储
+</string>
+    <string name="empty_cleaner_error_generic">
+无法扫描位置：%1$s
+</string>
 </resources>
 
 

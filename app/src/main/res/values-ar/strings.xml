@@ -18535,6 +18535,122 @@ Bookmark Hub
     <string name="backup_pref_download_manager">
 إعدادات مدير التحميل
 </string>
+
+    <!-- Empty Folder Cleaner -->
+    <string name="action_empty_folder_cleaner">
+منظف ​​المجلدات الفارغة
+</string>
+    <string name="toolbar_desc_empty_folder_cleaner">
+قم بمسح مجلد محدد بحثًا عن المجلدات الفارغة ومجلدات nomedia فقط
+</string>
+    <string name="backup_pref_empty_folder_cleaner">
+إعدادات منظف المجلدات الفارغة
+</string>
+    <string name="empty_cleaner_title">
+منظف ​​المجلدات الفارغة
+</string>
+    <string name="empty_cleaner_subtitle_drive">
+ابحث عن المجلدات الفارغة الموجودة على وحدة التخزين المحلية وقم بإزالتها
+</string>
+    <string name="empty_cleaner_subtitle_folder">
+المسح %1$s
+</string>
+    <string name="empty_cleaner_card_title">
+منظف ​​المجلدات الفارغة
+</string>
+    <string name="empty_cleaner_card_subtitle">
+البحث عن المجلدات الفارغة ومجلدات .nomedia-only وإزالتها (يعمل على جميع محركات الأقراص)
+</string>
+    <string name="empty_cleaner_select_storage">
+حدد التخزين
+</string>
+    <string name="empty_cleaner_toggle_nomedia">
+قم بتضمين مجلدات nomedia فقط
+</string>
+    <string name="empty_cleaner_toggle_nomedia_desc">
+قم أيضًا بوضع علامة على المجلدات التي تحتوي على ملف .nomedia فقط
+</string>
+    <string name="empty_cleaner_toggle_protect_standard">
+حماية مجلدات Android القياسية
+</string>
+    <string name="empty_cleaner_toggle_protect_standard_desc">
+احتفظ بملفات DCIM والتنزيلات والصور والموسيقى وما إلى ذلك ذات المستوى الأعلى فارغة.
+</string>
+    <string name="empty_cleaner_btn_scan">
+مسح الآن
+</string>
+    <string name="empty_cleaner_btn_rescan">
+إعادة المسح
+</string>
+    <string name="empty_cleaner_btn_cancel">
+يلغي
+</string>
+    <string name="empty_cleaner_btn_select_all">
+حدد الكل
+</string>
+    <string name="empty_cleaner_btn_deselect_all">
+قم بإلغاء تحديد الكل
+</string>
+    <string name="empty_cleaner_btn_clean">
+تنظيف المحدد (%1$d)
+</string>
+    <string name="empty_cleaner_btn_inspect">
+فحص المجلد
+</string>
+    <string name="empty_cleaner_scanning">
+جارٍ فحص المجلدات...
+</string>
+    <string name="empty_cleaner_scan_progress">
+تم فحص المجلدات %1$d · تم العثور على %2$d فارغة
+</string>
+    <string name="empty_cleaner_deleting">
+جارٍ تنظيف %1$d من %2$d المجلدات...
+</string>
+    <string name="empty_cleaner_summary_selected">
+تم تحديد %1$d من %2$d
+</string>
+    <string name="empty_cleaner_badge_empty">
+فارغ
+</string>
+    <string name="empty_cleaner_badge_nomedia">
+.نوميديا ​​فقط
+</string>
+    <string name="empty_cleaner_badge_nested">
+متداخلة فارغة
+</string>
+    <string name="empty_cleaner_empty_title">
+كل شيء نظيف!
+</string>
+    <string name="empty_cleaner_empty_desc">
+لم يتم العثور على مجلدات فارغة في هذا الموقع.
+</string>
+    <string name="empty_cleaner_confirm_title">
+تنظيف المجلدات الفارغة؟
+</string>
+    <string name="empty_cleaner_confirm_message">
+هل تريد حذف %1$d المجلد (المجلدات) الفارغة نهائيًا؟ ولن يتم نقلهم إلى سلة المحذوفات.
+</string>
+    <string name="empty_cleaner_confirm_message_nomedia">
+هل تريد حذف %1$d المجلد (المجلدات) الفارغة (بما في ذلك %2$d ملف (ملفات) .nomedia بشكل دائم؟ ولن يتم نقلهم إلى سلة المحذوفات.
+</string>
+    <string name="empty_cleaner_confirm_delete">
+حذف نهائيا
+</string>
+    <string name="empty_cleaner_result_deleted">
+تم حذف %1$d المجلد (المجلدات) الفارغة
+</string>
+    <string name="empty_cleaner_result_deleted_skipped">
+تم حذف %1$d المجلد (المجلدات)، وتخطي %2$d (غير فارغ أو لا يمكن الوصول إليه)
+</string>
+    <string name="empty_cleaner_scan_cancelled">
+تم إلغاء المسح
+</string>
+    <string name="empty_cleaner_no_storage">
+لا يتوفر تخزين محلي قابل للقراءة
+</string>
+    <string name="empty_cleaner_error_generic">
+غير قادر على فحص الموقع: %1$s
+</string>
 </resources>
 
 

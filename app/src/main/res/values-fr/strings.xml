@@ -18509,6 +18509,122 @@ L\'interception des téléchargements HTTP est désactivée dans le gestionnaire
     <string name="backup_pref_download_manager">
 Paramètres du gestionnaire de téléchargement
 </string>
+
+    <!-- Empty Folder Cleaner -->
+    <string name="action_empty_folder_cleaner">
+Nettoyeur de dossiers vides
+</string>
+    <string name="toolbar_desc_empty_folder_cleaner">
+Analyser un dossier sélectionné pour les dossiers vides et les dossiers .nomedia uniquement
+</string>
+    <string name="backup_pref_empty_folder_cleaner">
+Paramètres du nettoyeur de dossiers vides
+</string>
+    <string name="empty_cleaner_title">
+Nettoyeur de dossiers vides
+</string>
+    <string name="empty_cleaner_subtitle_drive">
+Rechercher et supprimer des dossiers vides sur le stockage local
+</string>
+    <string name="empty_cleaner_subtitle_folder">
+Numérisation %1$s
+</string>
+    <string name="empty_cleaner_card_title">
+Nettoyeur de dossiers vides
+</string>
+    <string name="empty_cleaner_card_subtitle">
+Recherchez et supprimez les dossiers vides et les dossiers .nomedia uniquement (fonctionne sur tous les lecteurs)
+</string>
+    <string name="empty_cleaner_select_storage">
+Sélectionnez le stockage
+</string>
+    <string name="empty_cleaner_toggle_nomedia">
+Inclure les dossiers .nomedia uniquement
+</string>
+    <string name="empty_cleaner_toggle_nomedia_desc">
+Signalez également les dossiers contenant uniquement un fichier .nomedia
+</string>
+    <string name="empty_cleaner_toggle_protect_standard">
+Protéger les dossiers Android standard
+</string>
+    <string name="empty_cleaner_toggle_protect_standard_desc">
+Conservez les DCIM, téléchargements, images, musique, etc. de niveau supérieur vides.
+</string>
+    <string name="empty_cleaner_btn_scan">
+Scanner maintenant
+</string>
+    <string name="empty_cleaner_btn_rescan">
+Nouvelle analyse
+</string>
+    <string name="empty_cleaner_btn_cancel">
+Annuler
+</string>
+    <string name="empty_cleaner_btn_select_all">
+Sélectionner tout
+</string>
+    <string name="empty_cleaner_btn_deselect_all">
+Désélectionner tout
+</string>
+    <string name="empty_cleaner_btn_clean">
+Nettoyer la sélection (%1$d)
+</string>
+    <string name="empty_cleaner_btn_inspect">
+Inspecter le dossier
+</string>
+    <string name="empty_cleaner_scanning">
+Analyse des dossiers…
+</string>
+    <string name="empty_cleaner_scan_progress">
+Dossiers %1$d analysés · %2$d trouvés vides
+</string>
+    <string name="empty_cleaner_deleting">
+Nettoyage de %1$d des dossiers %2$d…
+</string>
+    <string name="empty_cleaner_summary_selected">
+%1$d sur %2$d sélectionné
+</string>
+    <string name="empty_cleaner_badge_empty">
+Vide
+</string>
+    <string name="empty_cleaner_badge_nomedia">
+.nomedia uniquement
+</string>
+    <string name="empty_cleaner_badge_nested">
+Imbriqué vide
+</string>
+    <string name="empty_cleaner_empty_title">
+Tout est propre !
+</string>
+    <string name="empty_cleaner_empty_desc">
+Aucun dossier vide n\'a été trouvé à cet emplacement.
+</string>
+    <string name="empty_cleaner_confirm_title">
+Nettoyer les dossiers vides ?
+</string>
+    <string name="empty_cleaner_confirm_message">
+Supprimer définitivement %1$d dossier(s) vide(s) ? Ils ne seront pas déplacés vers la corbeille.
+</string>
+    <string name="empty_cleaner_confirm_message_nomedia">
+Supprimer définitivement %1$d dossier(s) vide(s) (y compris %2$d fichier(s) .nomedia) ? Ils ne seront pas déplacés vers la corbeille.
+</string>
+    <string name="empty_cleaner_confirm_delete">
+Supprimer définitivement
+</string>
+    <string name="empty_cleaner_result_deleted">
+%1$d dossier(s) vide(s) supprimé(s)
+</string>
+    <string name="empty_cleaner_result_deleted_skipped">
+Dossier(s) %1$d supprimé(s), %2$d ignoré (non vide ou inaccessible)
+</string>
+    <string name="empty_cleaner_scan_cancelled">
+Analyse annulée
+</string>
+    <string name="empty_cleaner_no_storage">
+Aucun stockage local lisible disponible
+</string>
+    <string name="empty_cleaner_error_generic">
+Impossible de scanner l\'emplacement : %1$s
+</string>
 </resources>
 
 

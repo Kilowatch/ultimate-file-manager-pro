@@ -18510,6 +18510,122 @@ HTTP डाउनलोड को रोकें
     <string name="backup_pref_download_manager">
 प्रबंधक सेटिंग्स डाउनलोड करें
 </string>
+
+    <!-- Empty Folder Cleaner -->
+    <string name="action_empty_folder_cleaner">
+खाली फ़ोल्डर क्लीनर
+</string>
+    <string name="toolbar_desc_empty_folder_cleaner">
+खाली फ़ोल्डरों और .nomedia-only फ़ोल्डरों के लिए चयनित फ़ोल्डर को स्कैन करें
+</string>
+    <string name="backup_pref_empty_folder_cleaner">
+खाली फ़ोल्डर क्लीनर सेटिंग्स
+</string>
+    <string name="empty_cleaner_title">
+खाली फ़ोल्डर क्लीनर
+</string>
+    <string name="empty_cleaner_subtitle_drive">
+स्थानीय संग्रहण पर खाली फ़ोल्डर ढूंढें और हटाएं
+</string>
+    <string name="empty_cleaner_subtitle_folder">
+स्कैनिंग %1$s
+</string>
+    <string name="empty_cleaner_card_title">
+खाली फ़ोल्डर क्लीनर
+</string>
+    <string name="empty_cleaner_card_subtitle">
+खाली फ़ोल्डर और .nomedia-only फ़ोल्डर ढूंढें और हटाएं (सभी ड्राइव पर काम करता है)
+</string>
+    <string name="empty_cleaner_select_storage">
+भंडारण का चयन करें
+</string>
+    <string name="empty_cleaner_toggle_nomedia">
+.केवल-मीडिया फ़ोल्डर शामिल करें
+</string>
+    <string name="empty_cleaner_toggle_nomedia_desc">
+केवल .nomedia फ़ाइल वाले फ़ोल्डरों को भी चिह्नित करें
+</string>
+    <string name="empty_cleaner_toggle_protect_standard">
+मानक एंड्रॉइड फ़ोल्डरों को सुरक्षित रखें
+</string>
+    <string name="empty_cleaner_toggle_protect_standard_desc">
+शीर्ष-स्तरीय DCIM, डाउनलोड, चित्र, संगीत आदि खाली रखें।
+</string>
+    <string name="empty_cleaner_btn_scan">
+अब स्कैन करें
+</string>
+    <string name="empty_cleaner_btn_rescan">
+पुन: स्कैन
+</string>
+    <string name="empty_cleaner_btn_cancel">
+रद्द करना
+</string>
+    <string name="empty_cleaner_btn_select_all">
+सबका चयन करें
+</string>
+    <string name="empty_cleaner_btn_deselect_all">
+सबको अचयनित करो
+</string>
+    <string name="empty_cleaner_btn_clean">
+साफ़ चयनित (%1$d)
+</string>
+    <string name="empty_cleaner_btn_inspect">
+फ़ोल्डर का निरीक्षण करें
+</string>
+    <string name="empty_cleaner_scanning">
+फ़ोल्डर स्कैन कर रहा है…
+</string>
+    <string name="empty_cleaner_scan_progress">
+स्कैन किए गए %1$d फ़ोल्डर · %2$d खाली मिले
+</string>
+    <string name="empty_cleaner_deleting">
+%2$d फ़ोल्डरों में से %1$d की सफाई...
+</string>
+    <string name="empty_cleaner_summary_selected">
+%1$d में से %2$d का चयन किया गया
+</string>
+    <string name="empty_cleaner_badge_empty">
+खाली
+</string>
+    <string name="empty_cleaner_badge_nomedia">
+.केवल मीडिया नहीं
+</string>
+    <string name="empty_cleaner_badge_nested">
+नेस्टेड खाली
+</string>
+    <string name="empty_cleaner_empty_title">
+सब साफ़!
+</string>
+    <string name="empty_cleaner_empty_desc">
+इस स्थान पर कोई खाली फ़ोल्डर नहीं मिला.
+</string>
+    <string name="empty_cleaner_confirm_title">
+खाली फ़ोल्डर साफ़ करें?
+</string>
+    <string name="empty_cleaner_confirm_message">
+%1$d खाली फ़ोल्डर को स्थायी रूप से हटाएं? उन्हें रीसायकल बिन में नहीं ले जाया जाएगा.
+</string>
+    <string name="empty_cleaner_confirm_message_nomedia">
+%1$d खाली फ़ोल्डर (%2$d .nomedia फ़ाइल(फ़ाइलों) सहित) को स्थायी रूप से हटाएं? उन्हें रीसायकल बिन में नहीं ले जाया जाएगा.
+</string>
+    <string name="empty_cleaner_confirm_delete">
+स्थायी रूप से हटाएँ
+</string>
+    <string name="empty_cleaner_result_deleted">
+%1$d खाली फ़ोल्डर हटाया गया
+</string>
+    <string name="empty_cleaner_result_deleted_skipped">
+%1$d फ़ोल्डर हटा दिया गया, %2$d छोड़ दिया गया (गैर-खाली या पहुंच योग्य नहीं)
+</string>
+    <string name="empty_cleaner_scan_cancelled">
+स्कैन रद्द कर दिया गया
+</string>
+    <string name="empty_cleaner_no_storage">
+कोई पठनीय स्थानीय भंडारण उपलब्ध नहीं है
+</string>
+    <string name="empty_cleaner_error_generic">
+स्थान स्कैन करने में असमर्थ: %1$s
+</string>
 </resources>
 
 

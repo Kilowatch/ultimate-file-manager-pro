@@ -64,6 +64,71 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- TV Empty Folder Cleaner Action Card (works on indexed & non-indexed drives) -->
+        <LinearLayout
+            android:id="@+id/cardEmptyFolderCleaner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:padding="16dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            android:background="@drawable/selector_tv_storage_category_bg">
+
+            <FrameLayout
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_icon_circle_accent"
+                android:duplicateParentState="true">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_empty_folder_cleaner"
+                    app:tint="@color/white"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="16dp"
+                android:orientation="vertical"
+                android:duplicateParentState="true">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/empty_cleaner_card_title"
+                    android:textColor="@color/selector_tv_storage_category_text_primary"
+                    android:textSize="16sp"
+                    android:fontFamily="sans-serif-bold"
+                    android:duplicateParentState="true" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/empty_cleaner_card_subtitle"
+                    android:textColor="@color/selector_tv_storage_category_text_secondary"
+                    android:textSize="13sp"
+                    android:duplicateParentState="true" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:src="@drawable/ic_arrow_forward"
+                app:tint="@color/selector_tv_storage_category_icon_tint"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no" />
+        </LinearLayout>
+
         <!-- TV Usage Summary Container -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardUsageSummary"

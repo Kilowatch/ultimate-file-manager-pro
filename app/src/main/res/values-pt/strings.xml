@@ -18532,6 +18532,122 @@ A interceptação de download HTTP está desabilitada no Download Manager
     <string name="backup_pref_download_manager">
 Configurações do gerenciador de download
 </string>
+
+    <!-- Empty Folder Cleaner -->
+    <string name="action_empty_folder_cleaner">
+Limpador de pasta vazia
+</string>
+    <string name="toolbar_desc_empty_folder_cleaner">
+Verifique uma pasta selecionada em busca de pastas vazias e pastas somente .nomedia
+</string>
+    <string name="backup_pref_empty_folder_cleaner">
+Configurações de limpeza de pasta vazia
+</string>
+    <string name="empty_cleaner_title">
+Limpador de pasta vazia
+</string>
+    <string name="empty_cleaner_subtitle_drive">
+Encontre e remova pastas vazias no armazenamento local
+</string>
+    <string name="empty_cleaner_subtitle_folder">
+Verificando %1$s
+</string>
+    <string name="empty_cleaner_card_title">
+Limpador de pasta vazia
+</string>
+    <string name="empty_cleaner_card_subtitle">
+Encontre e remova pastas vazias e pastas somente .nomedia (funciona em todas as unidades)
+</string>
+    <string name="empty_cleaner_select_storage">
+Selecione Armazenamento
+</string>
+    <string name="empty_cleaner_toggle_nomedia">
+Incluir pastas somente .nomedia
+</string>
+    <string name="empty_cleaner_toggle_nomedia_desc">
+Sinalize também pastas contendo apenas um arquivo .nomedia
+</string>
+    <string name="empty_cleaner_toggle_protect_standard">
+Proteja pastas padrão do Android
+</string>
+    <string name="empty_cleaner_toggle_protect_standard_desc">
+Mantenha vazio DCIM de nível superior, Download, Imagens, Música, etc.
+</string>
+    <string name="empty_cleaner_btn_scan">
+Digitalize agora
+</string>
+    <string name="empty_cleaner_btn_rescan">
+Digitalizar novamente
+</string>
+    <string name="empty_cleaner_btn_cancel">
+Cancelar
+</string>
+    <string name="empty_cleaner_btn_select_all">
+Selecionar tudo
+</string>
+    <string name="empty_cleaner_btn_deselect_all">
+Desmarcar tudo
+</string>
+    <string name="empty_cleaner_btn_clean">
+Limpar selecionado (%1$d)
+</string>
+    <string name="empty_cleaner_btn_inspect">
+Inspecionar pasta
+</string>
+    <string name="empty_cleaner_scanning">
+Verificando pastas…
+</string>
+    <string name="empty_cleaner_scan_progress">
+%1$d pastas verificadas · Encontrado %2$d vazio
+</string>
+    <string name="empty_cleaner_deleting">
+Limpando %1$d de %2$d pastas…
+</string>
+    <string name="empty_cleaner_summary_selected">
+%1$d de %2$d selecionado
+</string>
+    <string name="empty_cleaner_badge_empty">
+Vazio
+</string>
+    <string name="empty_cleaner_badge_nomedia">
+apenas .nomedia
+</string>
+    <string name="empty_cleaner_badge_nested">
+Aninhado vazio
+</string>
+    <string name="empty_cleaner_empty_title">
+Tudo limpo!
+</string>
+    <string name="empty_cleaner_empty_desc">
+Nenhuma pasta vazia foi encontrada neste local.
+</string>
+    <string name="empty_cleaner_confirm_title">
+Limpar pastas vazias?
+</string>
+    <string name="empty_cleaner_confirm_message">
+Excluir permanentemente %1$d pasta(s) vazia(s)? Eles não serão movidos para a Lixeira.
+</string>
+    <string name="empty_cleaner_confirm_message_nomedia">
+Excluir permanentemente %1$d pasta(s) vazia(s) (incluindo %2$d arquivo(s) .nomedia)? Eles não serão movidos para a Lixeira.
+</string>
+    <string name="empty_cleaner_confirm_delete">
+Excluir permanentemente
+</string>
+    <string name="empty_cleaner_result_deleted">
+%1$d pasta(s) vazia(s) excluída(s)
+</string>
+    <string name="empty_cleaner_result_deleted_skipped">
+Pastas %1$d excluídas, %2$d ignoradas (não vazias ou inacessíveis)
+</string>
+    <string name="empty_cleaner_scan_cancelled">
+Verificação cancelada
+</string>
+    <string name="empty_cleaner_no_storage">
+Nenhum armazenamento local legível disponível
+</string>
+    <string name="empty_cleaner_error_generic">
+Não foi possível verificar o local: %1$s
+</string>
 </resources>
 
 

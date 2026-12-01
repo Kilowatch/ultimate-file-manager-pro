@@ -18533,6 +18533,122 @@ Your tip has been confirmed! У вас уже есть анонимный про
     <string name="backup_pref_download_manager">
 Настройки диспетчера загрузок
 </string>
+
+    <!-- Empty Folder Cleaner -->
+    <string name="action_empty_folder_cleaner">
+Очиститель пустых папок
+</string>
+    <string name="toolbar_desc_empty_folder_cleaner">
+Сканировать выбранную папку на наличие пустых папок и папок только для .nomedia.
+</string>
+    <string name="backup_pref_empty_folder_cleaner">
+Настройки очистки пустых папок
+</string>
+    <string name="empty_cleaner_title">
+Очиститель пустых папок
+</string>
+    <string name="empty_cleaner_subtitle_drive">
+Найдите и удалите пустые папки в локальном хранилище
+</string>
+    <string name="empty_cleaner_subtitle_folder">
+Сканирование %1$s
+</string>
+    <string name="empty_cleaner_card_title">
+Очиститель пустых папок
+</string>
+    <string name="empty_cleaner_card_subtitle">
+Найдите и удалите пустые папки и папки только для .nomedia (работает на всех дисках)
+</string>
+    <string name="empty_cleaner_select_storage">
+Выберите хранилище
+</string>
+    <string name="empty_cleaner_toggle_nomedia">
+Включить папки только для .nomedia
+</string>
+    <string name="empty_cleaner_toggle_nomedia_desc">
+Также отмечайте папки, содержащие только файл .nomedia.
+</string>
+    <string name="empty_cleaner_toggle_protect_standard">
+Защитите стандартные папки Android
+</string>
+    <string name="empty_cleaner_toggle_protect_standard_desc">
+Оставьте пустыми файлы DCIM верхнего уровня, «Загрузки», «Изображения», «Музыка» и т. д.
+</string>
+    <string name="empty_cleaner_btn_scan">
+Сканировать сейчас
+</string>
+    <string name="empty_cleaner_btn_rescan">
+Повторное сканирование
+</string>
+    <string name="empty_cleaner_btn_cancel">
+Отмена
+</string>
+    <string name="empty_cleaner_btn_select_all">
+Выбрать все
+</string>
+    <string name="empty_cleaner_btn_deselect_all">
+Отменить выбор всех
+</string>
+    <string name="empty_cleaner_btn_clean">
+Очистить выбранное (%1$d)
+</string>
+    <string name="empty_cleaner_btn_inspect">
+Проверить папку
+</string>
+    <string name="empty_cleaner_scanning">
+Сканирование папок…
+</string>
+    <string name="empty_cleaner_scan_progress">
+Просканировано папок %1$d · Найдено %2$d пустым.
+</string>
+    <string name="empty_cleaner_deleting">
+Очистка папки %1$d из %2$d…
+</string>
+    <string name="empty_cleaner_summary_selected">
+%1$d из %2$d выбрано
+</string>
+    <string name="empty_cleaner_badge_empty">
+Пустой
+</string>
+    <string name="empty_cleaner_badge_nomedia">
+только .nomedia
+</string>
+    <string name="empty_cleaner_badge_nested">
+Вложенный пустой
+</string>
+    <string name="empty_cleaner_empty_title">
+Все чисто!
+</string>
+    <string name="empty_cleaner_empty_desc">
+В этом месте не найдено пустых папок.
+</string>
+    <string name="empty_cleaner_confirm_title">
+Очистить пустые папки?
+</string>
+    <string name="empty_cleaner_confirm_message">
+Удалить пустые папки %1$d навсегда? Они не будут перемещены в корзину.
+</string>
+    <string name="empty_cleaner_confirm_message_nomedia">
+Удалить навсегда пустые папки %1$d (включая файлы .nomedia %2$d)? Они не будут перемещены в корзину.
+</string>
+    <string name="empty_cleaner_confirm_delete">
+Удалить навсегда
+</string>
+    <string name="empty_cleaner_result_deleted">
+Удалены пустые папки %1$d
+</string>
+    <string name="empty_cleaner_result_deleted_skipped">
+Удалены папки %1$d, пропущены %2$d (не пустые или недоступные)
+</string>
+    <string name="empty_cleaner_scan_cancelled">
+Сканирование отменено
+</string>
+    <string name="empty_cleaner_no_storage">
+Нет доступного для чтения локального хранилища.
+</string>
+    <string name="empty_cleaner_error_generic">
+Невозможно отсканировать местоположение: %1$s
+</string>
 </resources>
 
 

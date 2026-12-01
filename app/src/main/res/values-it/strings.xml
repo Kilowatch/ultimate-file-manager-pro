@@ -18483,6 +18483,122 @@ L\'intercettazione dei download HTTP è disabilitata in Download Manager
     <string name="backup_pref_download_manager">
 Scarica le impostazioni del gestore
 </string>
+
+    <!-- Empty Folder Cleaner -->
+    <string name="action_empty_folder_cleaner">
+Pulitore di cartelle vuote
+</string>
+    <string name="toolbar_desc_empty_folder_cleaner">
+Esegui la scansione di una cartella selezionata per individuare cartelle vuote e cartelle solo .nomedia
+</string>
+    <string name="backup_pref_empty_folder_cleaner">
+Impostazioni di pulizia cartella vuota
+</string>
+    <string name="empty_cleaner_title">
+Pulitore di cartelle vuote
+</string>
+    <string name="empty_cleaner_subtitle_drive">
+Trova e rimuovi le cartelle vuote nella memoria locale
+</string>
+    <string name="empty_cleaner_subtitle_folder">
+Scansione %1$s
+</string>
+    <string name="empty_cleaner_card_title">
+Pulitore di cartelle vuote
+</string>
+    <string name="empty_cleaner_card_subtitle">
+Trova e rimuovi cartelle vuote e cartelle solo .nomedia (funziona su tutte le unità)
+</string>
+    <string name="empty_cleaner_select_storage">
+Seleziona Archiviazione
+</string>
+    <string name="empty_cleaner_toggle_nomedia">
+Includi cartelle solo .nomedia
+</string>
+    <string name="empty_cleaner_toggle_nomedia_desc">
+Contrassegna anche le cartelle contenenti solo un file .nomedia
+</string>
+    <string name="empty_cleaner_toggle_protect_standard">
+Proteggi le cartelle Android standard
+</string>
+    <string name="empty_cleaner_toggle_protect_standard_desc">
+Mantieni DCIM, Download, Immagini, Musica, ecc. di livello superiore vuoti.
+</string>
+    <string name="empty_cleaner_btn_scan">
+Scansiona ora
+</string>
+    <string name="empty_cleaner_btn_rescan">
+Nuova scansione
+</string>
+    <string name="empty_cleaner_btn_cancel">
+Cancellare
+</string>
+    <string name="empty_cleaner_btn_select_all">
+Seleziona tutto
+</string>
+    <string name="empty_cleaner_btn_deselect_all">
+Deseleziona tutto
+</string>
+    <string name="empty_cleaner_btn_clean">
+Pulisci selezionato (%1$d)
+</string>
+    <string name="empty_cleaner_btn_inspect">
+Ispeziona la cartella
+</string>
+    <string name="empty_cleaner_scanning">
+Scansione delle cartelle…
+</string>
+    <string name="empty_cleaner_scan_progress">
+Cartelle %1$d scansionate · Trovate %2$d vuote
+</string>
+    <string name="empty_cleaner_deleting">
+Pulizia di %1$d di %2$d cartelle…
+</string>
+    <string name="empty_cleaner_summary_selected">
+%1$d di %2$d selezionato
+</string>
+    <string name="empty_cleaner_badge_empty">
+Vuoto
+</string>
+    <string name="empty_cleaner_badge_nomedia">
+Solo .nomedia
+</string>
+    <string name="empty_cleaner_badge_nested">
+Nidificato vuoto
+</string>
+    <string name="empty_cleaner_empty_title">
+Tutto pulito!
+</string>
+    <string name="empty_cleaner_empty_desc">
+Nessuna cartella vuota trovata in questa posizione.
+</string>
+    <string name="empty_cleaner_confirm_title">
+Pulire le cartelle vuote?
+</string>
+    <string name="empty_cleaner_confirm_message">
+Eliminare definitivamente %1$d cartelle vuote? Non verranno spostati nel Cestino.
+</string>
+    <string name="empty_cleaner_confirm_message_nomedia">
+Eliminare definitivamente %1$d cartelle vuote (inclusi %2$d file .nomedia)? Non verranno spostati nel Cestino.
+</string>
+    <string name="empty_cleaner_confirm_delete">
+Elimina definitivamente
+</string>
+    <string name="empty_cleaner_result_deleted">
+%1$d cartelle vuote eliminate
+</string>
+    <string name="empty_cleaner_result_deleted_skipped">
+Cartelle %1$d eliminate, %2$d ignorate (non vuote o inaccessibili)
+</string>
+    <string name="empty_cleaner_scan_cancelled">
+Scansione annullata
+</string>
+    <string name="empty_cleaner_no_storage">
+Nessun archivio locale leggibile disponibile
+</string>
+    <string name="empty_cleaner_error_generic">
+Impossibile scansionare la posizione: %1$s
+</string>
 </resources>
 
 

@@ -18533,6 +18533,122 @@ Loyalty Pass відновлено! %1$d балів синхронізовано.
     <string name="backup_pref_download_manager">
 Налаштування менеджера завантажень
 </string>
+
+    <!-- Empty Folder Cleaner -->
+    <string name="action_empty_folder_cleaner">
+Засіб очищення порожніх папок
+</string>
+    <string name="toolbar_desc_empty_folder_cleaner">
+Сканувати вибрану папку на наявність порожніх папок і папок лише .nomedia
+</string>
+    <string name="backup_pref_empty_folder_cleaner">
+Параметри очищення порожніх папок
+</string>
+    <string name="empty_cleaner_title">
+Засіб очищення порожніх папок
+</string>
+    <string name="empty_cleaner_subtitle_drive">
+Знайдіть і видаліть порожні папки в локальному сховищі
+</string>
+    <string name="empty_cleaner_subtitle_folder">
+Сканування %1$s
+</string>
+    <string name="empty_cleaner_card_title">
+Засіб очищення порожніх папок
+</string>
+    <string name="empty_cleaner_card_subtitle">
+Знайдіть і видаліть порожні папки та папки .nomedia-only (працює на всіх дисках)
+</string>
+    <string name="empty_cleaner_select_storage">
+Виберіть Сховище
+</string>
+    <string name="empty_cleaner_toggle_nomedia">
+Включати папки лише .nomedia
+</string>
+    <string name="empty_cleaner_toggle_nomedia_desc">
+Також позначайте папки, що містять лише файл .nomedia
+</string>
+    <string name="empty_cleaner_toggle_protect_standard">
+Захист стандартних папок Android
+</string>
+    <string name="empty_cleaner_toggle_protect_standard_desc">
+Залиште порожнім DCIM верхнього рівня, завантаження, зображення, музику тощо.
+</string>
+    <string name="empty_cleaner_btn_scan">
+Сканувати зараз
+</string>
+    <string name="empty_cleaner_btn_rescan">
+Повторне сканування
+</string>
+    <string name="empty_cleaner_btn_cancel">
+Скасувати
+</string>
+    <string name="empty_cleaner_btn_select_all">
+Виберіть усі
+</string>
+    <string name="empty_cleaner_btn_deselect_all">
+Зняти вибір із усіх
+</string>
+    <string name="empty_cleaner_btn_clean">
+Очистити вибране (%1$d)
+</string>
+    <string name="empty_cleaner_btn_inspect">
+Перегляньте папку
+</string>
+    <string name="empty_cleaner_scanning">
+Сканування папок…
+</string>
+    <string name="empty_cleaner_scan_progress">
+Проскановано %1$d папок · Знайдено %2$d порожніми
+</string>
+    <string name="empty_cleaner_deleting">
+Очищення %1$d з %2$d папок…
+</string>
+    <string name="empty_cleaner_summary_selected">
+Вибрано %1$d з %2$d.
+</string>
+    <string name="empty_cleaner_badge_empty">
+Порожній
+</string>
+    <string name="empty_cleaner_badge_nomedia">
+Лише .nomedia
+</string>
+    <string name="empty_cleaner_badge_nested">
+Вкладено порожньо
+</string>
+    <string name="empty_cleaner_empty_title">
+Все Чисто!
+</string>
+    <string name="empty_cleaner_empty_desc">
+У цьому місці не знайдено порожніх папок.
+</string>
+    <string name="empty_cleaner_confirm_title">
+Очистити порожні папки?
+</string>
+    <string name="empty_cleaner_confirm_message">
+Назавжди видалити %1$d пусті папки? Вони не будуть переміщені до кошика.
+</string>
+    <string name="empty_cleaner_confirm_message_nomedia">
+Назавжди видалити %1$d пусті папки (включаючи %2$d файл(и) .nomedia)? Вони не будуть переміщені до кошика.
+</string>
+    <string name="empty_cleaner_confirm_delete">
+Видалити назавжди
+</string>
+    <string name="empty_cleaner_result_deleted">
+Видалено %1$d пустих папок
+</string>
+    <string name="empty_cleaner_result_deleted_skipped">
+Видалено %1$d папок, пропущено %2$d (не порожнє або недоступне)
+</string>
+    <string name="empty_cleaner_scan_cancelled">
+Сканування скасовано
+</string>
+    <string name="empty_cleaner_no_storage">
+Немає доступного для читання локального сховища
+</string>
+    <string name="empty_cleaner_error_generic">
+Неможливо сканувати місцезнаходження: %1$s
+</string>
 </resources>
 
 

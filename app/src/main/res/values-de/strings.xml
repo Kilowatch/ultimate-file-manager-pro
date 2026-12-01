@@ -18516,6 +18516,122 @@ Das Abfangen von HTTP-Downloads ist im Download-Manager deaktiviert
     <string name="backup_pref_download_manager">
 Laden Sie die Manager-Einstellungen herunter
 </string>
+
+    <!-- Empty Folder Cleaner -->
+    <string name="action_empty_folder_cleaner">
+Leerer Ordner-Reiniger
+</string>
+    <string name="toolbar_desc_empty_folder_cleaner">
+Durchsuchen Sie einen ausgewählten Ordner nach leeren Ordnern und nur .nomedia-Ordnern
+</string>
+    <string name="backup_pref_empty_folder_cleaner">
+Einstellungen für die Bereinigung leerer Ordner
+</string>
+    <string name="empty_cleaner_title">
+Leerer Ordner-Reiniger
+</string>
+    <string name="empty_cleaner_subtitle_drive">
+Suchen und entfernen Sie leere Ordner im lokalen Speicher
+</string>
+    <string name="empty_cleaner_subtitle_folder">
+Scannen von %1$s
+</string>
+    <string name="empty_cleaner_card_title">
+Leerer Ordner-Reiniger
+</string>
+    <string name="empty_cleaner_card_subtitle">
+Suchen und entfernen Sie leere Ordner und nur .nomedia-Ordner (funktioniert auf allen Laufwerken)
+</string>
+    <string name="empty_cleaner_select_storage">
+Wählen Sie Speicher
+</string>
+    <string name="empty_cleaner_toggle_nomedia">
+Schließen Sie nur .nomedia-Ordner ein
+</string>
+    <string name="empty_cleaner_toggle_nomedia_desc">
+Markieren Sie außerdem Ordner, die nur eine .nomedia-Datei enthalten
+</string>
+    <string name="empty_cleaner_toggle_protect_standard">
+Schützen Sie Standard-Android-Ordner
+</string>
+    <string name="empty_cleaner_toggle_protect_standard_desc">
+Lassen Sie DCIM, Download, Bilder, Musik usw. der obersten Ebene leer.
+</string>
+    <string name="empty_cleaner_btn_scan">
+Jetzt scannen
+</string>
+    <string name="empty_cleaner_btn_rescan">
+Erneut scannen
+</string>
+    <string name="empty_cleaner_btn_cancel">
+Stornieren
+</string>
+    <string name="empty_cleaner_btn_select_all">
+Wählen Sie „Alle“ aus
+</string>
+    <string name="empty_cleaner_btn_deselect_all">
+Alle abwählen
+</string>
+    <string name="empty_cleaner_btn_clean">
+Ausgewählte bereinigen (%1$d)
+</string>
+    <string name="empty_cleaner_btn_inspect">
+Ordner prüfen
+</string>
+    <string name="empty_cleaner_scanning">
+Ordner scannen…
+</string>
+    <string name="empty_cleaner_scan_progress">
+%1$d Ordner durchsucht · %2$d leer gefunden
+</string>
+    <string name="empty_cleaner_deleting">
+Bereinigen von %1$d von %2$d Ordnern…
+</string>
+    <string name="empty_cleaner_summary_selected">
+%1$d von %2$d ausgewählt
+</string>
+    <string name="empty_cleaner_badge_empty">
+Leer
+</string>
+    <string name="empty_cleaner_badge_nomedia">
+Nur .nomedia
+</string>
+    <string name="empty_cleaner_badge_nested">
+Leer verschachtelt
+</string>
+    <string name="empty_cleaner_empty_title">
+Alles sauber!
+</string>
+    <string name="empty_cleaner_empty_desc">
+An diesem Speicherort wurden keine leeren Ordner gefunden.
+</string>
+    <string name="empty_cleaner_confirm_title">
+Leere Ordner bereinigen?
+</string>
+    <string name="empty_cleaner_confirm_message">
+%1$d leere Ordner dauerhaft löschen? Sie werden nicht in den Papierkorb verschoben.
+</string>
+    <string name="empty_cleaner_confirm_message_nomedia">
+%1$d leere Ordner (einschließlich %2$d .nomedia-Datei(en) dauerhaft löschen? Sie werden nicht in den Papierkorb verschoben.
+</string>
+    <string name="empty_cleaner_confirm_delete">
+Dauerhaft löschen
+</string>
+    <string name="empty_cleaner_result_deleted">
+%1$d leere Ordner gelöscht
+</string>
+    <string name="empty_cleaner_result_deleted_skipped">
+%1$d Ordner gelöscht, %2$d übersprungen (nicht leer oder nicht zugänglich)
+</string>
+    <string name="empty_cleaner_scan_cancelled">
+Scan abgebrochen
+</string>
+    <string name="empty_cleaner_no_storage">
+Kein lesbarer lokaler Speicher verfügbar
+</string>
+    <string name="empty_cleaner_error_generic">
+Standort konnte nicht gescannt werden: %1$s
+</string>
 </resources>
 
 

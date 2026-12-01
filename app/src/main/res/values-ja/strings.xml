@@ -18534,6 +18534,122 @@ HTTP ダウンロードを傍受する
     <string name="backup_pref_download_manager">
 ダウンロードマネージャーの設定
 </string>
+
+    <!-- Empty Folder Cleaner -->
+    <string name="action_empty_folder_cleaner">
+空のフォルダークリーナー
+</string>
+    <string name="toolbar_desc_empty_folder_cleaner">
+選択したフォルダーをスキャンして空のフォルダーと .nomedia のみのフォルダーを探します
+</string>
+    <string name="backup_pref_empty_folder_cleaner">
+空のフォルダークリーナーの設定
+</string>
+    <string name="empty_cleaner_title">
+空のフォルダークリーナー
+</string>
+    <string name="empty_cleaner_subtitle_drive">
+ローカルストレージ上の空のフォルダーを検索して削除します
+</string>
+    <string name="empty_cleaner_subtitle_folder">
+%1$s をスキャンしています
+</string>
+    <string name="empty_cleaner_card_title">
+空のフォルダークリーナー
+</string>
+    <string name="empty_cleaner_card_subtitle">
+空のフォルダーと .nomedia のみのフォルダーを検索して削除します (すべてのドライブで機能します)
+</string>
+    <string name="empty_cleaner_select_storage">
+ストレージの選択
+</string>
+    <string name="empty_cleaner_toggle_nomedia">
+.nomedia 専用フォルダーを含める
+</string>
+    <string name="empty_cleaner_toggle_nomedia_desc">
+.nomedia ファイルのみを含むフォルダーにもフラグを立てます
+</string>
+    <string name="empty_cleaner_toggle_protect_standard">
+Android の標準フォルダーを保護する
+</string>
+    <string name="empty_cleaner_toggle_protect_standard_desc">
+トップレベルの DCIM、ダウンロード、写真、音楽などは空にしておきます。
+</string>
+    <string name="empty_cleaner_btn_scan">
+今すぐスキャン
+</string>
+    <string name="empty_cleaner_btn_rescan">
+再スキャン
+</string>
+    <string name="empty_cleaner_btn_cancel">
+キャンセル
+</string>
+    <string name="empty_cleaner_btn_select_all">
+すべて選択
+</string>
+    <string name="empty_cleaner_btn_deselect_all">
+すべての選択を解除
+</string>
+    <string name="empty_cleaner_btn_clean">
+選択したものを消去 (%1$d)
+</string>
+    <string name="empty_cleaner_btn_inspect">
+フォルダーの検査
+</string>
+    <string name="empty_cleaner_scanning">
+フォルダーをスキャン中…
+</string>
+    <string name="empty_cleaner_scan_progress">
+%1$d フォルダをスキャンしました · %2$d が空であることが見つかりました
+</string>
+    <string name="empty_cleaner_deleting">
+%2$d フォルダの %1$d をクリーニングしています…
+</string>
+    <string name="empty_cleaner_summary_selected">
+%1$d/%2$d が選択されました
+</string>
+    <string name="empty_cleaner_badge_empty">
+空の
+</string>
+    <string name="empty_cleaner_badge_nomedia">
+.nomediaのみ
+</string>
+    <string name="empty_cleaner_badge_nested">
+ネストされた空
+</string>
+    <string name="empty_cleaner_empty_title">
+オールクリーン！
+</string>
+    <string name="empty_cleaner_empty_desc">
+この場所には空のフォルダーは見つかりませんでした。
+</string>
+    <string name="empty_cleaner_confirm_title">
+空のフォルダーをクリーンアップしますか?
+</string>
+    <string name="empty_cleaner_confirm_message">
+%1$d 個の空のフォルダーを完全に削除しますか?これらはごみ箱には移動されません。
+</string>
+    <string name="empty_cleaner_confirm_message_nomedia">
+%1$d 個の空のフォルダー (%2$d .nomedia ファイルを含む) を完全に削除しますか?これらはごみ箱には移動されません。
+</string>
+    <string name="empty_cleaner_confirm_delete">
+完全に削除
+</string>
+    <string name="empty_cleaner_result_deleted">
+%1$d 個の空のフォルダーを削除しました
+</string>
+    <string name="empty_cleaner_result_deleted_skipped">
+%1$d フォルダを削除し、%2$d をスキップしました (空ではない、またはアクセス不可)
+</string>
+    <string name="empty_cleaner_scan_cancelled">
+スキャンがキャンセルされました
+</string>
+    <string name="empty_cleaner_no_storage">
+読み取り可能なローカル ストレージがありません
+</string>
+    <string name="empty_cleaner_error_generic">
+場所をスキャンできません: %1$s
+</string>
 </resources>
 
 

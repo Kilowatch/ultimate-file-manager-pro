@@ -1435,6 +1435,14 @@ class OverviewTabFragment : AnalyzerTabFragment() {
         val totalFmt = Formatter.formatFileSize(requireContext(), report.totalBytes)
         val usedFmt  = Formatter.formatFileSize(requireContext(), report.usedBytes)
 
+        v.findViewById<View>(R.id.cardEmptyFolderCleaner)?.setOnClickListener {
+            val intent = Intent(requireContext(), EmptyFolderCleanerActivity::class.java).apply {
+                putExtra(EmptyFolderCleanerActivity.EXTRA_IS_DRIVE_MODE, true)
+                putExtra(EmptyFolderCleanerActivity.EXTRA_DRIVE_PATH, report.mountPath)
+            }
+            startActivity(intent)
+        }
+
         v.findViewById<TextView>(R.id.txtAnalyzerTotalUsage)?.text =
             getString(R.string.analyzer_total_used, usedFmt, totalFmt)
 

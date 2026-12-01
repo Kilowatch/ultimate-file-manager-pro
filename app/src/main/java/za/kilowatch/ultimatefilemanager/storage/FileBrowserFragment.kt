@@ -125,6 +125,7 @@ class FileBrowserFragment : Fragment() {
     private var btnRetriggerThumbnails: ImageView? = null
     private var btnDuplicateFinder: ImageView? = null
     private var btnLargeFilesFinder: ImageView? = null
+    private var btnEmptyFolderCleaner: ImageView? = null
     private var btnChecksum: ImageView? = null
 
     private var pendingExportLocalFile: File? = null
@@ -182,6 +183,18 @@ class FileBrowserFragment : Fragment() {
         if (result.resultCode == android.app.Activity.RESULT_OK) {
             fileAdapter.exitSelectionMode()
             triggerReindex()
+        }
+    }
+
+    private val emptyFolderCleanerLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+            val deleted = result.data?.getBooleanExtra(EmptyFolderCleanerActivity.EXTRA_FOLDERS_DELETED, false) ?: false
+            if (deleted) {
+                fileAdapter.exitSelectionMode()
+                loadDirectory(currentDir)
+            }
         }
     }
 
@@ -875,6 +888,7 @@ class FileBrowserFragment : Fragment() {
         btnRetriggerThumbnails = view.findViewById(R.id.btnRetriggerThumbnails)
         btnDuplicateFinder = view.findViewById(R.id.btnDuplicateFinder)
         btnLargeFilesFinder = view.findViewById(R.id.btnLargeFilesFinder)
+        btnEmptyFolderCleaner = view.findViewById(R.id.btnEmptyFolderCleaner)
         btnChecksum = view.findViewById(R.id.btnChecksum)
 
         btnHide = view.findViewById(R.id.btnHide)
@@ -1414,6 +1428,19 @@ class FileBrowserFragment : Fragment() {
                     }
                     folderLargeFilesFinderLauncher.launch(intent)
                 }
+            }
+        }
+
+        btnEmptyFolderCleaner?.setOnClickListener {
+            val selected = fileAdapter.getSelectedFiles()
+            if (selected.size == 1 && selected.first().isDirectory) {
+                val targetFolder = selected.first()
+                fileAdapter.exitSelectionMode()
+                val intent = android.content.Intent(requireContext(), EmptyFolderCleanerActivity::class.java).apply {
+                    putExtra(EmptyFolderCleanerActivity.EXTRA_IS_DRIVE_MODE, false)
+                    putExtra(EmptyFolderCleanerActivity.EXTRA_FOLDER_PATH, targetFolder.absolutePath)
+                }
+                emptyFolderCleanerLauncher.launch(intent)
             }
         }
 
@@ -2111,6 +2138,19 @@ class FileBrowserFragment : Fragment() {
                 }
             }
 
+            // Empty Folder Cleaner (single folder, works on both indexed & non-indexed local storage)
+            if (count == 1 && selected.first().isDirectory && pm.isIconEnabled(context, pm.KEY_EMPTY_FOLDER_CLEANER)) {
+                val targetFolder = selected.first()
+                list.add(FileToolsBottomSheet.ActionItem(pm.ACTION_EMPTY_FOLDER_CLEANER, getString(R.string.action_empty_folder_cleaner), R.drawable.ic_empty_folder_cleaner, "toolbar_empty_folder_cleaner") {
+                    fileAdapter.exitSelectionMode()
+                    val intent = android.content.Intent(requireContext(), EmptyFolderCleanerActivity::class.java).apply {
+                        putExtra(EmptyFolderCleanerActivity.EXTRA_IS_DRIVE_MODE, false)
+                        putExtra(EmptyFolderCleanerActivity.EXTRA_FOLDER_PATH, targetFolder.absolutePath)
+                    }
+                    emptyFolderCleanerLauncher.launch(intent)
+                })
+            }
+
             // Checksum Tools
             if (count > 0 && selected.any { !it.isDirectory } && pm.isIconEnabled(context, pm.KEY_CHECKSUM)) {
                 list.add(FileToolsBottomSheet.ActionItem("checksum", getString(R.string.action_checksum), R.drawable.ic_checksum, "toolbar_checksum") {
@@ -2201,6 +2241,7 @@ class FileBrowserFragment : Fragment() {
         wireTvIconBtn(view.findViewById(R.id.btnSearchToggle)) { toggleSearch() }
         wireTvIconBtn(view.findViewById(R.id.btnRefreshIndex)) { triggerReindex() }
         wireTvIconBtn(view.findViewById(R.id.btnDuplicateFinder)) { }
+        wireTvIconBtn(view.findViewById(R.id.btnEmptyFolderCleaner)) { }
         wireTvIconBtn(view.findViewById(R.id.btnChecksum)) { }
 
         wireTvIconBtn(view.findViewById(R.id.btnViewToggle)) {
@@ -2954,6 +2995,7 @@ class FileBrowserFragment : Fragment() {
             val isSelFolderIndexed = selStorageId.isNotEmpty() && UfmApplication.indexingRepository.isStorageFullyIndexed(selStorageId)
             btnDuplicateFinder?.visibility = if (showActions && isSingleFolderSel && isSelFolderIndexed && pm.isIconEnabled(context, pm.KEY_DUPLICATE_FINDER)) View.VISIBLE else View.GONE
             btnLargeFilesFinder?.visibility = if (showActions && isSingleFolderSel && isSelFolderIndexed && pm.isIconEnabled(context, pm.KEY_LARGE_FILES_FINDER)) View.VISIBLE else View.GONE
+            btnEmptyFolderCleaner?.visibility = if (showActions && isSingleFolderSel && pm.isIconEnabled(context, pm.KEY_EMPTY_FOLDER_CLEANER)) View.VISIBLE else View.GONE
 
             btnHide.visibility = if (showActions && hasVisible && pm.isIconEnabled(context, pm.KEY_HIDE)) View.VISIBLE else View.GONE
             btnUnhide.visibility = if (showActions && hasHidden && pm.isIconEnabled(context, pm.KEY_UNHIDE)) View.VISIBLE else View.GONE

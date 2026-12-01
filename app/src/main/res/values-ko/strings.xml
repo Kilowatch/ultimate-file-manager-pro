@@ -18533,6 +18533,122 @@ HTTP 다운로드 차단
     <string name="backup_pref_download_manager">
 다운로드 관리자 설정
 </string>
+
+    <!-- Empty Folder Cleaner -->
+    <string name="action_empty_folder_cleaner">
+빈 폴더 클리너
+</string>
+    <string name="toolbar_desc_empty_folder_cleaner">
+선택한 폴더에서 빈 폴더 및 .nomedia 전용 폴더를 검색합니다.
+</string>
+    <string name="backup_pref_empty_folder_cleaner">
+빈 폴더 클리너 설정
+</string>
+    <string name="empty_cleaner_title">
+빈 폴더 클리너
+</string>
+    <string name="empty_cleaner_subtitle_drive">
+로컬 저장소에서 빈 폴더 찾기 및 제거
+</string>
+    <string name="empty_cleaner_subtitle_folder">
+%1$s 스캔 중
+</string>
+    <string name="empty_cleaner_card_title">
+빈 폴더 클리너
+</string>
+    <string name="empty_cleaner_card_subtitle">
+빈 폴더 및 .nomedia 전용 폴더 찾기 및 제거(모든 드라이브에서 작동)
+</string>
+    <string name="empty_cleaner_select_storage">
+스토리지 선택
+</string>
+    <string name="empty_cleaner_toggle_nomedia">
+.nomedia 전용 폴더 포함
+</string>
+    <string name="empty_cleaner_toggle_nomedia_desc">
+.nomedia 파일만 포함된 폴더에도 플래그 지정
+</string>
+    <string name="empty_cleaner_toggle_protect_standard">
+표준 Android 폴더 보호
+</string>
+    <string name="empty_cleaner_toggle_protect_standard_desc">
+최상위 DCIM, 다운로드, 사진, 음악 등을 비워 두세요.
+</string>
+    <string name="empty_cleaner_btn_scan">
+지금 스캔
+</string>
+    <string name="empty_cleaner_btn_rescan">
+다시 스캔
+</string>
+    <string name="empty_cleaner_btn_cancel">
+취소
+</string>
+    <string name="empty_cleaner_btn_select_all">
+모두 선택
+</string>
+    <string name="empty_cleaner_btn_deselect_all">
+모두 선택 해제
+</string>
+    <string name="empty_cleaner_btn_clean">
+선택 항목 정리(%1$d)
+</string>
+    <string name="empty_cleaner_btn_inspect">
+폴더 검사
+</string>
+    <string name="empty_cleaner_scanning">
+폴더 검색 중…
+</string>
+    <string name="empty_cleaner_scan_progress">
+%1$d 폴더를 검사했습니다. %2$d 폴더가 비어 있는 것으로 나타났습니다.
+</string>
+    <string name="empty_cleaner_deleting">
+%2$d개 폴더 중 %1$d개를 정리하는 중…
+</string>
+    <string name="empty_cleaner_summary_selected">
+%2$d 중 %1$d개가 선택됨
+</string>
+    <string name="empty_cleaner_badge_empty">
+비어 있는
+</string>
+    <string name="empty_cleaner_badge_nomedia">
+.nomedia 전용
+</string>
+    <string name="empty_cleaner_badge_nested">
+중첩된 비어 있음
+</string>
+    <string name="empty_cleaner_empty_title">
+모두 깨끗해요!
+</string>
+    <string name="empty_cleaner_empty_desc">
+이 위치에는 빈 폴더가 없습니다.
+</string>
+    <string name="empty_cleaner_confirm_title">
+빈 폴더를 정리하시겠습니까?
+</string>
+    <string name="empty_cleaner_confirm_message">
+%1$d 빈 폴더를 영구적으로 삭제하시겠습니까? 휴지통으로 이동되지 않습니다.
+</string>
+    <string name="empty_cleaner_confirm_message_nomedia">
+%1$d 빈 폴더(%2$d .nomedia 파일 포함)를 영구적으로 삭제하시겠습니까? 휴지통으로 이동되지 않습니다.
+</string>
+    <string name="empty_cleaner_confirm_delete">
+영구적으로 삭제
+</string>
+    <string name="empty_cleaner_result_deleted">
+%1$d개의 빈 폴더를 삭제했습니다.
+</string>
+    <string name="empty_cleaner_result_deleted_skipped">
+%1$d 폴더를 삭제하고 %2$d을(를) 건너뛰었습니다(비어 있지 않거나 액세스할 수 없음).
+</string>
+    <string name="empty_cleaner_scan_cancelled">
+스캔이 취소되었습니다.
+</string>
+    <string name="empty_cleaner_no_storage">
+읽을 수 있는 로컬 저장소가 없습니다.
+</string>
+    <string name="empty_cleaner_error_generic">
+위치를 스캔할 수 없습니다: %1$s
+</string>
 </resources>
 
 

@@ -18504,6 +18504,122 @@ HTTP-nedladdningsavlyssning är inaktiverad i Download Manager
     <string name="backup_pref_download_manager">
 Download Manager-inställningar
 </string>
+
+    <!-- Empty Folder Cleaner -->
+    <string name="action_empty_folder_cleaner">
+Tom mapprengörare
+</string>
+    <string name="toolbar_desc_empty_folder_cleaner">
+Skanna en vald mapp efter tomma mappar och .nomedia-mappar
+</string>
+    <string name="backup_pref_empty_folder_cleaner">
+Töm inställningar för mapprengöring
+</string>
+    <string name="empty_cleaner_title">
+Tom mapprengörare
+</string>
+    <string name="empty_cleaner_subtitle_drive">
+Hitta och ta bort tomma mappar på lokal lagring
+</string>
+    <string name="empty_cleaner_subtitle_folder">
+Skannar %1$s
+</string>
+    <string name="empty_cleaner_card_title">
+Tom mapprengörare
+</string>
+    <string name="empty_cleaner_card_subtitle">
+Hitta och ta bort tomma mappar och mappar endast .nomedia (fungerar på alla enheter)
+</string>
+    <string name="empty_cleaner_select_storage">
+Välj Lagring
+</string>
+    <string name="empty_cleaner_toggle_nomedia">
+Inkludera .nomedia-bara mappar
+</string>
+    <string name="empty_cleaner_toggle_nomedia_desc">
+Flagga även mappar som bara innehåller en .nomedia-fil
+</string>
+    <string name="empty_cleaner_toggle_protect_standard">
+Skydda vanliga Android-mappar
+</string>
+    <string name="empty_cleaner_toggle_protect_standard_desc">
+Håll tomma toppnivå DCIM, Ladda ner, Bilder, Musik, etc.
+</string>
+    <string name="empty_cleaner_btn_scan">
+Skanna nu
+</string>
+    <string name="empty_cleaner_btn_rescan">
+Skanna om
+</string>
+    <string name="empty_cleaner_btn_cancel">
+Avboka
+</string>
+    <string name="empty_cleaner_btn_select_all">
+Välj Alla
+</string>
+    <string name="empty_cleaner_btn_deselect_all">
+Avmarkera alla
+</string>
+    <string name="empty_cleaner_btn_clean">
+Rensa markerade (%1$d)
+</string>
+    <string name="empty_cleaner_btn_inspect">
+Inspektera mappen
+</string>
+    <string name="empty_cleaner_scanning">
+Skannar mappar...
+</string>
+    <string name="empty_cleaner_scan_progress">
+Skannade %1$d mappar · Hittade %2$d tomma
+</string>
+    <string name="empty_cleaner_deleting">
+Rensar %1$d av %2$d mappar...
+</string>
+    <string name="empty_cleaner_summary_selected">
+%1$d av %2$d har valts
+</string>
+    <string name="empty_cleaner_badge_empty">
+Tömma
+</string>
+    <string name="empty_cleaner_badge_nomedia">
+Endast .nomedia
+</string>
+    <string name="empty_cleaner_badge_nested">
+Kapslad tom
+</string>
+    <string name="empty_cleaner_empty_title">
+Allt rent!
+</string>
+    <string name="empty_cleaner_empty_desc">
+Inga tomma mappar hittades på den här platsen.
+</string>
+    <string name="empty_cleaner_confirm_title">
+Rensa tomma mappar?
+</string>
+    <string name="empty_cleaner_confirm_message">
+Vill du ta bort %1$d tomma mapp(ar) permanent? De kommer inte att flyttas till papperskorgen.
+</string>
+    <string name="empty_cleaner_confirm_message_nomedia">
+Vill du ta bort %1$d tomma mapp(ar) permanent (inklusive %2$d .nomedia-fil(er))? De kommer inte att flyttas till papperskorgen.
+</string>
+    <string name="empty_cleaner_confirm_delete">
+Ta bort permanent
+</string>
+    <string name="empty_cleaner_result_deleted">
+Raderade %1$d tomma mapp(ar)
+</string>
+    <string name="empty_cleaner_result_deleted_skipped">
+Raderade %1$d mapp(ar), hoppade över %2$d (ej tom eller otillgänglig)
+</string>
+    <string name="empty_cleaner_scan_cancelled">
+Skanningen avbröts
+</string>
+    <string name="empty_cleaner_no_storage">
+Ingen läsbar lokal lagring tillgänglig
+</string>
+    <string name="empty_cleaner_error_generic">
+Det gick inte att skanna plats: %1$s
+</string>
 </resources>
 
 

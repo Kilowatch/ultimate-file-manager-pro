@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="16dp"
+    android:layout_marginVertical="4dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical">
+
+    <!-- Main Focusable Row (D-pad Select toggles checkbox) -->
+    <LinearLayout
+        android:id="@+id/cardEmptyFolder"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:focusableInTouchMode="false"
+        android:background="@drawable/selector_tv_storage_category_bg">
+
+        <CheckBox
+            android:id="@+id/checkSelected"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clickable="false"
+            android:focusable="false"
+            android:duplicateParentState="true"
+            android:minWidth="0dp"
+            android:minHeight="0dp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="10dp"
+            android:orientation="vertical"
+            android:duplicateParentState="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:duplicateParentState="true">
+
+                <TextView
+                    android:id="@+id/txtFolderName"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textColor="@color/selector_tv_storage_category_text_primary"
+                    android:textSize="15sp"
+                    android:fontFamily="sans-serif-bold"
+                    android:singleLine="true"
+                    android:ellipsize="end"
+                    android:duplicateParentState="true"
+                    tools:text="OldCache" />
+
+                <TextView
+                    android:id="@+id/txtKindBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="2dp"
+                    android:background="@drawable/bg_glass_card"
+                    android:textColor="@color/selector_tv_storage_category_text_secondary"
+                    android:textSize="12sp"
+                    android:fontFamily="sans-serif-bold"
+                    android:duplicateParentState="true"
+                    tools:text=".nomedia only" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/txtFolderPath"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/selector_tv_storage_category_text_secondary"
+                android:textSize="12.5sp"
+                android:maxLines="2"
+                android:ellipsize="start"
+                android:duplicateParentState="true"
+                tools:text="/storage/emulated/0/Download/OldProject/OldCache" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Secondary Focusable Inspect Button -->
+    <ImageView
+        android:id="@+id/btnInspect"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="8dp"
+        android:padding="10dp"
+        android:src="@drawable/ic_folder"
+        android:contentDescription="@string/empty_cleaner_btn_inspect"
+        android:clickable="true"
+        android:focusable="true"
+        android:focusableInTouchMode="false"
+        android:background="@drawable/selector_tv_icon_btn"
+        app:tint="@color/selector_tv_icon_tint_yellow" />
+</LinearLayout>

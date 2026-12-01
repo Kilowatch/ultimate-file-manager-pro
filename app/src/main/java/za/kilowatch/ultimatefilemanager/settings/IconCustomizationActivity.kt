@@ -629,6 +629,7 @@ class IconCustomizationActivity : AppCompatActivity() {
             IconItemData("toolbar_exif_cleaner", getString(R.string.icon_toolbar_exif_cleaner), R.drawable.ic_exif_cleaner, emptyList()),
             IconItemData("toolbar_duplicate_finder", getString(R.string.action_duplicate_finder), R.drawable.ic_duplicate_finder, emptyList()),
             IconItemData("toolbar_large_files_finder", getString(R.string.action_large_files_finder), R.drawable.ic_folder_large_files, emptyList()),
+            IconItemData("toolbar_empty_folder_cleaner", getString(R.string.action_empty_folder_cleaner), R.drawable.ic_empty_folder_cleaner, emptyList()),
             IconItemData("toolbar_extract_subtitles", getString(R.string.toolbar_extract_subtitles), R.drawable.ic_subtitles, emptyList()),
             IconItemData("toolbar_extract_audio", getString(R.string.toolbar_extract_audio), R.drawable.ic_audio_track, emptyList()),
             IconItemData("toolbar_convert_to_mp4", getString(R.string.toolbar_convert_to_mp4), R.drawable.ic_convert_video, emptyList()),

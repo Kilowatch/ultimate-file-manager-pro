@@ -128,6 +128,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
     private var btnRetriggerThumbnails: ImageView? = null
     private var btnDuplicateFinder: ImageView? = null
     private var btnLargeFilesFinder: ImageView? = null
+    private var btnEmptyFolderCleaner: ImageView? = null
     private var btnChecksum: ImageView? = null
 
     private var btnSort: ImageView? = null
@@ -203,6 +204,18 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         if (result.resultCode == RESULT_OK) {
             fileAdapter.exitSelectionMode()
             triggerReindex()
+        }
+    }
+
+    private val emptyFolderCleanerLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val deleted = result.data?.getBooleanExtra(EmptyFolderCleanerActivity.EXTRA_FOLDERS_DELETED, false) ?: false
+            if (deleted) {
+                fileAdapter.exitSelectionMode()
+                loadDirectory(currentDir)
+            }
         }
     }
 
@@ -2123,6 +2136,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         btnRetriggerThumbnails = findViewById(R.id.btnRetriggerThumbnails)
         btnDuplicateFinder = findViewById(R.id.btnDuplicateFinder)
         btnLargeFilesFinder = findViewById(R.id.btnLargeFilesFinder)
+        btnEmptyFolderCleaner = findViewById(R.id.btnEmptyFolderCleaner)
         btnChecksum = findViewById(R.id.btnChecksum)
         fabPaste = findViewById(R.id.fabPaste)
         fabTools = findViewById(R.id.fabTools)
@@ -2894,6 +2908,19 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             }
         }
 
+        btnEmptyFolderCleaner?.setOnClickListener {
+            val selected = fileAdapter.getSelectedFiles()
+            if (selected.size == 1 && selected.first().isDirectory) {
+                val targetFolder = selected.first()
+                fileAdapter.exitSelectionMode()
+                val intent = Intent(this@FileBrowserActivity, EmptyFolderCleanerActivity::class.java).apply {
+                    putExtra(EmptyFolderCleanerActivity.EXTRA_IS_DRIVE_MODE, false)
+                    putExtra(EmptyFolderCleanerActivity.EXTRA_FOLDER_PATH, targetFolder.absolutePath)
+                }
+                emptyFolderCleanerLauncher.launch(intent)
+            }
+        }
+
         btnChecksum?.setOnClickListener {
             val files = fileAdapter.getSelectedFiles().filter { !it.isDirectory }
             if (files.isNotEmpty()) {
@@ -3477,6 +3504,19 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 }
             }
 
+            // Empty Folder Cleaner (single folder, works on both indexed & non-indexed local storage)
+            if (count == 1 && selected.first().isDirectory && pm.isIconEnabled(this, pm.KEY_EMPTY_FOLDER_CLEANER)) {
+                val targetFolder = selected.first()
+                list.add(FileToolsBottomSheet.ActionItem(pm.ACTION_EMPTY_FOLDER_CLEANER, getString(R.string.action_empty_folder_cleaner), R.drawable.ic_empty_folder_cleaner, "toolbar_empty_folder_cleaner") {
+                    fileAdapter.exitSelectionMode()
+                    val intent = Intent(this@FileBrowserActivity, EmptyFolderCleanerActivity::class.java).apply {
+                        putExtra(EmptyFolderCleanerActivity.EXTRA_IS_DRIVE_MODE, false)
+                        putExtra(EmptyFolderCleanerActivity.EXTRA_FOLDER_PATH, targetFolder.absolutePath)
+                    }
+                    emptyFolderCleanerLauncher.launch(intent)
+                })
+            }
+
             // Checksum Tools
             if (count > 0 && selected.any { !it.isDirectory } && pm.isIconEnabled(this, pm.KEY_CHECKSUM)) {
                 list.add(FileToolsBottomSheet.ActionItem("checksum", getString(R.string.action_checksum), R.drawable.ic_checksum, "toolbar_checksum") {
@@ -3538,6 +3578,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             btnRetriggerThumbnails?.let { tvButtons.add(it) }
             btnDuplicateFinder?.let { tvButtons.add(it) }
             btnLargeFilesFinder?.let { tvButtons.add(it) }
+            btnEmptyFolderCleaner?.let { tvButtons.add(it) }
             btnChecksum?.let { tvButtons.add(it) }
             tvButtons.forEach { btn ->
                 btn.imageTintList = iconTintDefault  // set initial white tint
@@ -4255,6 +4296,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             val isSelFolderIndexed = selStorageId.isNotEmpty() && UfmApplication.indexingRepository.isStorageFullyIndexed(selStorageId)
             btnDuplicateFinder?.visibility = if (showActions && isSingleFolderSel && isSelFolderIndexed && pm.isIconEnabled(this, pm.KEY_DUPLICATE_FINDER)) View.VISIBLE else View.GONE
             btnLargeFilesFinder?.visibility = if (showActions && isSingleFolderSel && isSelFolderIndexed && pm.isIconEnabled(this, pm.KEY_LARGE_FILES_FINDER)) View.VISIBLE else View.GONE
+            btnEmptyFolderCleaner?.visibility = if (showActions && isSingleFolderSel && pm.isIconEnabled(this, pm.KEY_EMPTY_FOLDER_CLEANER)) View.VISIBLE else View.GONE
 
             val selectedFiles = fileAdapter.getSelectedFiles()
             btnChecksum?.visibility = if (showActions && selectedFiles.any { !it.isDirectory } && pm.isIconEnabled(this, pm.KEY_CHECKSUM)) View.VISIBLE else View.GONE

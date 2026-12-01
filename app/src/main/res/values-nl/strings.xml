@@ -18227,6 +18227,122 @@ Onderschepping van HTTP-downloads is uitgeschakeld in Downloadbeheer
     <string name="backup_pref_download_manager">
 Managerinstellingen downloaden
 </string>
+
+    <!-- Empty Folder Cleaner -->
+    <string name="action_empty_folder_cleaner">
+Lege mapreiniger
+</string>
+    <string name="toolbar_desc_empty_folder_cleaner">
+Scan een geselecteerde map op lege mappen en mappen die alleen .nomedia bevatten
+</string>
+    <string name="backup_pref_empty_folder_cleaner">
+Instellingen voor het opschonen van lege mappen
+</string>
+    <string name="empty_cleaner_title">
+Lege mapreiniger
+</string>
+    <string name="empty_cleaner_subtitle_drive">
+Zoek en verwijder lege mappen op de lokale opslag
+</string>
+    <string name="empty_cleaner_subtitle_folder">
+Scannen %1$s
+</string>
+    <string name="empty_cleaner_card_title">
+Lege mapreiniger
+</string>
+    <string name="empty_cleaner_card_subtitle">
+Zoek en verwijder lege mappen en mappen die alleen .nomedia bevatten (werkt op alle schijven)
+</string>
+    <string name="empty_cleaner_select_storage">
+Selecteer Opslag
+</string>
+    <string name="empty_cleaner_toggle_nomedia">
+Voeg .nomedia-only-mappen toe
+</string>
+    <string name="empty_cleaner_toggle_nomedia_desc">
+Markeer ook mappen die alleen een .nomedia-bestand bevatten
+</string>
+    <string name="empty_cleaner_toggle_protect_standard">
+Bescherm standaard Android-mappen
+</string>
+    <string name="empty_cleaner_toggle_protect_standard_desc">
+Houd DCIM op het hoogste niveau, Downloaden, Afbeeldingen, Muziek, enz. leeg.
+</string>
+    <string name="empty_cleaner_btn_scan">
+Scan nu
+</string>
+    <string name="empty_cleaner_btn_rescan">
+Opnieuw scannen
+</string>
+    <string name="empty_cleaner_btn_cancel">
+Annuleren
+</string>
+    <string name="empty_cleaner_btn_select_all">
+Selecteer Alles
+</string>
+    <string name="empty_cleaner_btn_deselect_all">
+Deselecteer Alles
+</string>
+    <string name="empty_cleaner_btn_clean">
+Opschonen geselecteerd (%1$d)
+</string>
+    <string name="empty_cleaner_btn_inspect">
+Map inspecteren
+</string>
+    <string name="empty_cleaner_scanning">
+Mappen scannen…
+</string>
+    <string name="empty_cleaner_scan_progress">
+Gescande mappen van %1$d · %2$d leeg gevonden
+</string>
+    <string name="empty_cleaner_deleting">
+%1$d van %2$d mappen opschonen…
+</string>
+    <string name="empty_cleaner_summary_selected">
+%1$d van %2$d geselecteerd
+</string>
+    <string name="empty_cleaner_badge_empty">
+Leeg
+</string>
+    <string name="empty_cleaner_badge_nomedia">
+alleen .nomedia
+</string>
+    <string name="empty_cleaner_badge_nested">
+Genest leeg
+</string>
+    <string name="empty_cleaner_empty_title">
+Allemaal schoon!
+</string>
+    <string name="empty_cleaner_empty_desc">
+Er zijn geen lege mappen gevonden op deze locatie.
+</string>
+    <string name="empty_cleaner_confirm_title">
+Lege mappen opschonen?
+</string>
+    <string name="empty_cleaner_confirm_message">
+%1$d lege map(pen) definitief verwijderen? Ze worden niet naar de Prullenbak verplaatst.
+</string>
+    <string name="empty_cleaner_confirm_message_nomedia">
+%1$d lege map(pen) definitief verwijderen (inclusief %2$d .nomedia-bestand(en))? Ze worden niet naar de Prullenbak verplaatst.
+</string>
+    <string name="empty_cleaner_confirm_delete">
+Permanent verwijderen
+</string>
+    <string name="empty_cleaner_result_deleted">
+%1$d lege map(pen) verwijderd
+</string>
+    <string name="empty_cleaner_result_deleted_skipped">
+%1$d map(pen) verwijderd, %2$d overgeslagen (niet leeg of ontoegankelijk)
+</string>
+    <string name="empty_cleaner_scan_cancelled">
+Scannen geannuleerd
+</string>
+    <string name="empty_cleaner_no_storage">
+Geen leesbare lokale opslag beschikbaar
+</string>
+    <string name="empty_cleaner_error_generic">
+Kan locatie niet scannen: %1$s
+</string>
 </resources>
 
 

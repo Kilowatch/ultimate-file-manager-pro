@@ -18533,6 +18533,122 @@ Intersepsi unduhan HTTP dinonaktifkan di Pengelola Unduhan
     <string name="backup_pref_download_manager">
 Unduh Pengaturan Manajer
 </string>
+
+    <!-- Empty Folder Cleaner -->
+    <string name="action_empty_folder_cleaner">
+Pembersih Folder Kosong
+</string>
+    <string name="toolbar_desc_empty_folder_cleaner">
+Pindai folder yang dipilih untuk folder kosong dan folder .nomedia saja
+</string>
+    <string name="backup_pref_empty_folder_cleaner">
+Pengaturan Pembersih Folder Kosong
+</string>
+    <string name="empty_cleaner_title">
+Pembersih Folder Kosong
+</string>
+    <string name="empty_cleaner_subtitle_drive">
+Temukan dan hapus folder kosong di penyimpanan lokal
+</string>
+    <string name="empty_cleaner_subtitle_folder">
+Memindai %1$s
+</string>
+    <string name="empty_cleaner_card_title">
+Pembersih Folder Kosong
+</string>
+    <string name="empty_cleaner_card_subtitle">
+Temukan dan hapus folder kosong &amp; folder khusus .nomedia (berfungsi di semua drive)
+</string>
+    <string name="empty_cleaner_select_storage">
+Pilih Penyimpanan
+</string>
+    <string name="empty_cleaner_toggle_nomedia">
+Sertakan folder khusus .nomedia
+</string>
+    <string name="empty_cleaner_toggle_nomedia_desc">
+Tandai juga folder yang hanya berisi file .nomedia
+</string>
+    <string name="empty_cleaner_toggle_protect_standard">
+Lindungi folder Android standar
+</string>
+    <string name="empty_cleaner_toggle_protect_standard_desc">
+Kosongkan DCIM tingkat atas, Unduhan, Gambar, Musik, dll.
+</string>
+    <string name="empty_cleaner_btn_scan">
+Pindai Sekarang
+</string>
+    <string name="empty_cleaner_btn_rescan">
+Pindai ulang
+</string>
+    <string name="empty_cleaner_btn_cancel">
+Membatalkan
+</string>
+    <string name="empty_cleaner_btn_select_all">
+Pilih Semua
+</string>
+    <string name="empty_cleaner_btn_deselect_all">
+Batalkan pilihan Semua
+</string>
+    <string name="empty_cleaner_btn_clean">
+Bersihkan yang Dipilih (%1$d)
+</string>
+    <string name="empty_cleaner_btn_inspect">
+Periksa Folder
+</string>
+    <string name="empty_cleaner_scanning">
+Memindai folder…
+</string>
+    <string name="empty_cleaner_scan_progress">
+Folder %1$d yang dipindai · Ditemukan %2$d kosong
+</string>
+    <string name="empty_cleaner_deleting">
+Membersihkan %1$d dari %2$d folder…
+</string>
+    <string name="empty_cleaner_summary_selected">
+%1$d dari %2$d dipilih
+</string>
+    <string name="empty_cleaner_badge_empty">
+Kosong
+</string>
+    <string name="empty_cleaner_badge_nomedia">
+.nomedia saja
+</string>
+    <string name="empty_cleaner_badge_nested">
+Bersarang kosong
+</string>
+    <string name="empty_cleaner_empty_title">
+Semuanya Bersih!
+</string>
+    <string name="empty_cleaner_empty_desc">
+Tidak ada folder kosong yang ditemukan di lokasi ini.
+</string>
+    <string name="empty_cleaner_confirm_title">
+Bersihkan Folder Kosong?
+</string>
+    <string name="empty_cleaner_confirm_message">
+Hapus %1$d folder kosong secara permanen? Mereka tidak akan dipindahkan ke Recycle Bin.
+</string>
+    <string name="empty_cleaner_confirm_message_nomedia">
+Hapus %1$d folder kosong secara permanen (termasuk %2$d file .nomedia)? Mereka tidak akan dipindahkan ke Recycle Bin.
+</string>
+    <string name="empty_cleaner_confirm_delete">
+Hapus Secara Permanen
+</string>
+    <string name="empty_cleaner_result_deleted">
+Menghapus %1$d folder kosong
+</string>
+    <string name="empty_cleaner_result_deleted_skipped">
+%1$d folder terhapus, %2$d dilewati (tidak kosong atau tidak dapat diakses)
+</string>
+    <string name="empty_cleaner_scan_cancelled">
+Pemindaian dibatalkan
+</string>
+    <string name="empty_cleaner_no_storage">
+Tidak tersedia penyimpanan lokal yang dapat dibaca
+</string>
+    <string name="empty_cleaner_error_generic">
+Tidak dapat memindai lokasi: %1$s
+</string>
 </resources>
 
 

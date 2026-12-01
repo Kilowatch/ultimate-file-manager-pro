@@ -154,6 +154,7 @@ class ToolbarIconsActivity : AppCompatActivity() {
                     ToolbarItem(R.drawable.ic_music_tag, R.string.action_music_tagger, R.string.toolbar_desc_music_tagger, ToolbarIconsPreferenceManager.KEY_MUSIC_TAGGER, "toolbar_music_tagger", mobileOnly = true),
                     ToolbarItem(R.drawable.ic_duplicate_finder, R.string.action_duplicate_finder, R.string.toolbar_desc_duplicate_finder, ToolbarIconsPreferenceManager.KEY_DUPLICATE_FINDER, "toolbar_duplicate_finder"),
                     ToolbarItem(R.drawable.ic_folder_large_files, R.string.action_large_files_finder, R.string.toolbar_desc_large_files_finder, ToolbarIconsPreferenceManager.KEY_LARGE_FILES_FINDER, "toolbar_large_files_finder"),
+                    ToolbarItem(R.drawable.ic_empty_folder_cleaner, R.string.action_empty_folder_cleaner, R.string.toolbar_desc_empty_folder_cleaner, ToolbarIconsPreferenceManager.KEY_EMPTY_FOLDER_CLEANER, "toolbar_empty_folder_cleaner"),
                     ToolbarItem(R.drawable.ic_subtitles, R.string.toolbar_extract_subtitles, R.string.action_extract_subtitles, ToolbarIconsPreferenceManager.KEY_EXTRACT_SUBTITLES, "toolbar_extract_subtitles"),
                     ToolbarItem(R.drawable.ic_audio_track, R.string.toolbar_extract_audio, R.string.action_extract_audio, ToolbarIconsPreferenceManager.KEY_EXTRACT_AUDIO, "toolbar_extract_audio"),
                     ToolbarItem(R.drawable.ic_convert_video, R.string.toolbar_convert_to_mp4, R.string.action_convert_to_mp4, ToolbarIconsPreferenceManager.KEY_CONVERT_TO_MP4, "toolbar_convert_to_mp4"),
@@ -199,6 +200,7 @@ class ToolbarIconsActivity : AppCompatActivity() {
             pm.ACTION_MUSIC_TAGGER -> QuickActionDef(pm.ACTION_MUSIC_TAGGER, R.string.action_music_tagger, R.drawable.ic_music_tag, "toolbar_music_tagger")
             pm.ACTION_DUPLICATE_FINDER -> QuickActionDef(pm.ACTION_DUPLICATE_FINDER, R.string.action_duplicate_finder, R.drawable.ic_duplicate_finder, "toolbar_duplicate_finder")
             pm.ACTION_LARGE_FILES_FINDER -> QuickActionDef(pm.ACTION_LARGE_FILES_FINDER, R.string.action_large_files_finder, R.drawable.ic_folder_large_files, "toolbar_large_files_finder")
+            pm.ACTION_EMPTY_FOLDER_CLEANER -> QuickActionDef(pm.ACTION_EMPTY_FOLDER_CLEANER, R.string.action_empty_folder_cleaner, R.drawable.ic_empty_folder_cleaner, "toolbar_empty_folder_cleaner")
             pm.ACTION_EXTRACT_SUBTITLES -> QuickActionDef(pm.ACTION_EXTRACT_SUBTITLES, R.string.toolbar_extract_subtitles, R.drawable.ic_subtitles, "toolbar_extract_subtitles")
             pm.ACTION_EXTRACT_AUDIO -> QuickActionDef(pm.ACTION_EXTRACT_AUDIO, R.string.toolbar_extract_audio, R.drawable.ic_audio_track, "toolbar_extract_audio")
             pm.ACTION_CONVERT_TO_MP4 -> QuickActionDef(pm.ACTION_CONVERT_TO_MP4, R.string.toolbar_convert_to_mp4, R.drawable.ic_convert_video, "toolbar_convert_to_mp4")
@@ -244,6 +246,7 @@ class ToolbarIconsActivity : AppCompatActivity() {
             pm.KEY_MUSIC_TAGGER -> pm.ACTION_MUSIC_TAGGER
             pm.KEY_DUPLICATE_FINDER -> pm.ACTION_DUPLICATE_FINDER
             pm.KEY_LARGE_FILES_FINDER -> pm.ACTION_LARGE_FILES_FINDER
+            pm.KEY_EMPTY_FOLDER_CLEANER -> pm.ACTION_EMPTY_FOLDER_CLEANER
             pm.KEY_OPEN_WITH -> pm.ACTION_OPEN_WITH
             pm.KEY_OPEN_AS -> pm.ACTION_OPEN_AS
             pm.KEY_EXTRACT_SUBTITLES -> pm.ACTION_EXTRACT_SUBTITLES

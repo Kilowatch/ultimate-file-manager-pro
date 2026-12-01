@@ -415,6 +415,11 @@
             android:name=".storage.FolderDuplicateFinderActivity"
             android:exported="false" />
 
+        <!-- Empty Folder Cleaner -->
+        <activity
+            android:name=".storage.EmptyFolderCleanerActivity"
+            android:exported="false" />
+
         <!-- Folder Large Files Finder -->
         <activity
             android:name=".storage.FolderLargeFilesFinderActivity"

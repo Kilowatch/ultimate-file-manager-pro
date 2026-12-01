@@ -18533,6 +18533,122 @@ Geçerli bir HTTP veya HTTPS indirme bağlantısı bulunamadı
     <string name="backup_pref_download_manager">
 İndirme Yöneticisi Ayarları
 </string>
+
+    <!-- Empty Folder Cleaner -->
+    <string name="action_empty_folder_cleaner">
+Boş Klasör Temizleyici
+</string>
+    <string name="toolbar_desc_empty_folder_cleaner">
+Seçilen bir klasörü boş klasörler ve yalnızca .nomedia klasörleri için tarayın
+</string>
+    <string name="backup_pref_empty_folder_cleaner">
+Boş Klasör Temizleyici Ayarları
+</string>
+    <string name="empty_cleaner_title">
+Boş Klasör Temizleyici
+</string>
+    <string name="empty_cleaner_subtitle_drive">
+Yerel depolamadaki boş klasörleri bulun ve kaldırın
+</string>
+    <string name="empty_cleaner_subtitle_folder">
+%1$s taranıyor
+</string>
+    <string name="empty_cleaner_card_title">
+Boş Klasör Temizleyici
+</string>
+    <string name="empty_cleaner_card_subtitle">
+Boş klasörleri ve yalnızca .nomedia klasörlerini bulun ve kaldırın (tüm sürücülerde çalışır)
+</string>
+    <string name="empty_cleaner_select_storage">
+Depolama Alanı Seçin
+</string>
+    <string name="empty_cleaner_toggle_nomedia">
+Yalnızca .nomedia klasörlerini dahil et
+</string>
+    <string name="empty_cleaner_toggle_nomedia_desc">
+Yalnızca .nomedia dosyası içeren klasörleri de işaretleyin
+</string>
+    <string name="empty_cleaner_toggle_protect_standard">
+Standart Android klasörlerini koruyun
+</string>
+    <string name="empty_cleaner_toggle_protect_standard_desc">
+Üst düzey DCIM, İndirme, Resimler, Müzik vb. bölümlerini boş tutun.
+</string>
+    <string name="empty_cleaner_btn_scan">
+Şimdi Tara
+</string>
+    <string name="empty_cleaner_btn_rescan">
+Yeniden tara
+</string>
+    <string name="empty_cleaner_btn_cancel">
+İptal etmek
+</string>
+    <string name="empty_cleaner_btn_select_all">
+Tümünü Seç
+</string>
+    <string name="empty_cleaner_btn_deselect_all">
+Tümünün Seçimini Kaldır
+</string>
+    <string name="empty_cleaner_btn_clean">
+Seçileni Temizle (%1$d)
+</string>
+    <string name="empty_cleaner_btn_inspect">
+Klasörü İncele
+</string>
+    <string name="empty_cleaner_scanning">
+Klasörler taranıyor…
+</string>
+    <string name="empty_cleaner_scan_progress">
+%1$d klasör tarandı · %2$d boş bulundu
+</string>
+    <string name="empty_cleaner_deleting">
+%2$d klasörden %1$d temizleniyor…
+</string>
+    <string name="empty_cleaner_summary_selected">
+%2$d arasından %1$d seçildi
+</string>
+    <string name="empty_cleaner_badge_empty">
+Boş
+</string>
+    <string name="empty_cleaner_badge_nomedia">
+yalnızca .nomedia
+</string>
+    <string name="empty_cleaner_badge_nested">
+Boş iç içe
+</string>
+    <string name="empty_cleaner_empty_title">
+Hepsi Temiz!
+</string>
+    <string name="empty_cleaner_empty_desc">
+Bu konumda boş klasör bulunamadı.
+</string>
+    <string name="empty_cleaner_confirm_title">
+Boş Klasörler Temizlensin mi?
+</string>
+    <string name="empty_cleaner_confirm_message">
+%1$d boş klasör kalıcı olarak silinsin mi? Geri Dönüşüm Kutusu\'na taşınmazlar.
+</string>
+    <string name="empty_cleaner_confirm_message_nomedia">
+%1$d boş klasör (%2$d .nomedia dosyası/dosyaları dahil) kalıcı olarak silinsin mi? Geri Dönüşüm Kutusu\'na taşınmazlar.
+</string>
+    <string name="empty_cleaner_confirm_delete">
+Kalıcı Olarak Sil
+</string>
+    <string name="empty_cleaner_result_deleted">
+%1$d boş klasör silindi
+</string>
+    <string name="empty_cleaner_result_deleted_skipped">
+%1$d klasör silindi, %2$d atlandı (boş değil veya erişilemez)
+</string>
+    <string name="empty_cleaner_scan_cancelled">
+Tarama iptal edildi
+</string>
+    <string name="empty_cleaner_no_storage">
+Okunabilir yerel depolama alanı yok
+</string>
+    <string name="empty_cleaner_error_generic">
+Konum taranamıyor: %1$s
+</string>
 </resources>
 
 
