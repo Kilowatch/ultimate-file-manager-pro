@@ -545,6 +545,9 @@ EMC ECS NFS 클라이언트(com.emc.ecs:nfs-client) - 네트워크 공유 액세
 libnfs(sahlberg/libnfs) — NFSv2, NFSv3 및 NFSv4를 지원하는 기본 NFS 클라이언트 라이브러리입니다. (LGPL-2.1 / BSD-2 조항)
 </item>
         <item>
+LibRaw 0.22.3(LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — 기본 카메라 RAW 및 Adobe DNG 이미지 디코딩 라이브러리. (CDDL-1.0 / LGPL-2.1)
+</item>
+        <item>
 Apache MINA SSHD(org.apache.sshd) — 보안 네트워크 공유 액세스 및 호스팅을 위한 포괄적인 SSHD 코어, SFTP 및 SCP 클라이언트 라이브러리입니다. (아파치-2.0)
 </item>
         <item>
@@ -608,7 +611,7 @@ Google Play 리뷰 라이브러리 — 앱의 인앱 평가 및 리뷰 기능을
 코일(io.coil-kt.coil3) — 내장 이미지 뷰어에서 애니메이션 이미지 렌더링(APNG, GIF, 애니메이션 WebP, AVIF, JXL, SVG)을 지원하는 이미지 로딩 라이브러리입니다. (아파치-2.0)
 </item>
         <item>
-avid-coder (io.github.awxkee) — Android API 24-30에서 기본 AVIF 지원을 제공하는 AVIF 이미지 디코딩 라이브러리입니다. API 31+는 내장 ImageDecoder를 사용합니다. (아파치-2.0)
+avid-coder(io.github.awxkee) — Android API 24-30에서 기본 AVIF 지원을 제공하는 AVIF 이미지 디코딩 라이브러리입니다. API 31+는 내장 ImageDecoder를 사용합니다. (아파치-2.0)
 </item>
         <item>
 jxl-coder(io.github.awxkee) — Android API 21+에서 기본 JXL 지원을 제공하는 JPEG XL 이미지 디코딩 및 인코딩 라이브러리입니다. (Apache-2.0 / BSD-3-절)
@@ -632,7 +635,7 @@ Balloon(com.github.skydoves:balloon) v1.7.6 — 대화형 UI 가이드에 사용
 Ktor(io.ktor) — 로컬 파일 서버를 구동하는 데 사용되는 경량 웹 프레임워크입니다. (아파치-2.0)
 </item>
         <item>
-PDFBox-Android(com.tom-roush:pdfbox-android) — PDF 문서를 기본적으로 렌더링하고 보기 위한 라이브러리입니다. (아파치-2.0)
+PDFBox-Android(com.tom-roush:pdfbox-android) — 기본적으로 PDF 문서를 렌더링하고 보기 위한 라이브러리입니다. (아파치-2.0)
 </item>
         <item>
 ExoPlayer / Media3(androidx.media3) — 강력한 비디오 및 오디오 재생을 위한 고급 미디어 플레이어입니다. (아파치-2.0)
@@ -647,7 +650,7 @@ OkHttp(com.squareup.okhttp3) — 클라우드 스토리지 네트워크 요청�
 Gson(com.google.code.gson) — 클라우드 스토리지 통합에 사용되는 JSON 처리 라이브러리입니다. (아파치-2.0)
 </item>
         <item>
-AndroidX 브라우저(androidx.browser) — Google 드라이브 API 인증을 위한 Chrome 맞춤 탭 지원. (아파치-2.0)
+AndroidX 브라우저(androidx.browser) — Google Drive API 인증을 위한 Chrome 맞춤 탭 지원. (아파치-2.0)
 </item>
         <item>
 ZXing(com.google.zxing:core) — 바코드 이미지 처리 라이브러리. (아파치-2.0)
@@ -659,7 +662,7 @@ gifencoder(com.squareup:gifencoder) — 선택한 이미지에서 애니메이�
 AndroidX ExifInterface(androidx.exifinterface:exifinterface) — JPEG, PNG, WebP, HEIF 및 DNG 이미지 형식에서 EXIF ​​및 GPS 메타데이터를 읽고 쓰고 제거하기 위한 라이브러리입니다. (아파치-2.0)
 </item>
         <item>
-Amazon Appstore SDK — Amazon 장치에서 선택적인 인앱 팁 구매를 처리합니다. (소유권)
+Amazon Appstore SDK — Amazon 장치에서 선택적 인앱 팁 구매를 처리합니다. (소유권)
 </item>
         <item>
 jaudiotagger(com.github.AdrienPoupa:jaaudiotagger) — MP3, FLAC, M4A, OGG, OPUS, WAV 및 WMA 형식의 메타데이터와 표지 아트를 읽고 편집하기 위한 오디오 태그 라이브러리입니다. (LGPL-3.0 / LGPL-2.1)

@@ -545,6 +545,9 @@ smbj (hierynomus/smbj) — يتم استخدام تطبيق Java SMB2/SMB3 لل�
 libnfs (sahlberg/libnfs) — مكتبة عملاء NFS أصلية تدعم NFSv2 وNFSv3 وNFSv4. (LGPL-2.1 / BSD-2-بند)
 </item>
         <item>
+LibRaw 0.22.3 (LibRaw/LibRaw - https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) - مكتبة فك تشفير صور RAW وAdobe DNG الأصلية للكاميرا. (CDDL-1.0 / LGPL-2.1)
+</item>
+        <item>
 Apache MINA SSHD (org.apache.sshd) — مكتبة عملاء SSHD الأساسية الشاملة وSFTP وSCP للوصول الآمن إلى مشاركة الشبكة واستضافتها. (أباتشي-2.0)
 </item>
         <item>
@@ -602,7 +605,7 @@ BouncyCastle (org.bouncycastle) — مكتبة التشفير لإنشاء زو�
 مكتبة فواتير Google Play - تعالج عمليات شراء النصائح الاختيارية داخل التطبيق؛ تخضع لسياسة خصوصية Google Play. (أباتشي-2.0)
 </item>
         <item>
-مكتبة مراجعة Google Play - تعمل على تشغيل وظيفة التقييم والمراجعة داخل التطبيق. (أباتشي-2.0)
+Google Play Review Library — powers the app\'s in-app rating and review functionality. (أباتشي-2.0)
 </item>
         <item>
 Coil (io.coil-kt.coil3) - مكتبة تحميل الصور التي تعمل على تشغيل عرض الصور المتحركة (APNG وGIF وWebP المتحركة وAVIF وJXL وSVG) في عارض الصور المدمج. (أباتشي-2.0)

@@ -1,75 +1,93 @@
-# Specification: Empty Folder Cleaner (Issue #69)
+# Specification: Full Adobe DNG & Camera RAW Image Parity
 
 ## Overview
-GitHub Issue #69 requests an empty folder cleaning tool that finds and deletes empty folders as well as folders containing only a `.nomedia` file. Over time, uninstalled apps, moved media, and file transfers leave behind cluttering empty directory trees and orphaned `.nomedia` placeholders across internal storage, SD cards, and USB drives. This feature provides a fast, safe, preview-first empty folder cleaner accessible both at the whole-drive level (via Storage Analyzer) and at the folder level (via the File Browser selection Tools FAB and Floating Quick Action Bar), working uniformly on both indexed and non-indexed local storages.
+Bring Adobe Digital Negative (`.dng`) — including standard DNG 1.0–1.5, DNG 1.6/1.7, lossy/JPEG-XL DNG, Apple ProRAW, Samsung Expert RAW, and 16-bit linear DNG — to full feature parity with standard image formats (JPEG, PNG, WebP, HEIC, AVIF, JXL) across Ultimate File Manager Pro. In addition, extend viewing, thumbnails, metadata inspection, conversion, safe editing, and image classification parity to as many common camera RAW formats as possible (such as Canon CR2/CR3, Nikon NEF/NRW, Sony ARW, Fujifilm RAF, Olympus ORF, Panasonic RW2, Pentax PEF, Samsung SRW, Hasselblad 3FR, and Leica RWL) so photographers and power users can browse, preview, inspect, organize, and convert RAW photos seamlessly across local, external, network, and cloud storage.
 
 ## Platform & Flavour Scope
 - **Platforms:** Both (Mobile and Android TV)
 - **Store Flavours:** All (Google Play, Amazon Appstore, FOSS / F-Droid)
-- **Browser Modes (if applicable):** Standalone, Tabbed, and Twin Window (for local & SAF folder-level cleaning), plus Storage Analyzer (for whole-drive cleaning)
+- **Browser Modes (if applicable):** Standalone, Tabbed, and Twin Window (for both Local/SAF and Network/Cloud browsers), plus standalone viewers, media tools, Storage Analyzer, Recent Files, Flat View, Bookmarks, DLNA Server, and System Picker
 
 ## User Stories
-- As a Mobile or Android TV power user, I want to scan an entire local drive (Internal, SD Card, or USB OTG) for empty folders from Storage Analyzer—whether the drive is indexed or not—so that I can clean up leftover clutter in one place.
-- As a user browsing local files in Standalone, Tabbed, or Twin Window mode, I want to run the Empty Folder Cleaner on a selected folder (or the current folder) from the Tools FAB or Floating Quick Action Bar so that I can tidy up a specific directory tree without scanning the whole device.
-- As a user, I want folders containing only a `.nomedia` file (and nested folders that become empty once their empty/`.nomedia`-only children are removed) to be detected and clearly labeled so that I know exactly what will be removed.
-- As a user who intentionally uses `.nomedia` files or relies on standard Android folders, I want to toggle `.nomedia`-only inclusion and standard top-level folder protection, review every matched folder in a checklist, and confirm before permanent deletion so that I never lose important folders or files.
-- As a user with automatic storage indexing enabled, I want deleted empty folders to be immediately reflected in search and storage reports without needing a manual re-index.
+- As a photographer on Mobile or Android TV, I want to open and view `.dng` (including ProRAW, Expert RAW, DNG 1.6/1.7, and linear DNG) and other camera RAW photos in full quality with zoom, pan, rotate, and slideshow support so that I do not need a separate app to review my shoots.
+- As a user browsing folders on internal storage, SD cards, USB-OTG drives, or network/cloud shares, I want fast, accurate thumbnails for `.dng` and camera RAW files—even when files exceed 15–60 MB—so that I can visually scan my photos without blank placeholders or crashes.
+- As a user editing or cropping a `.dng` or camera RAW photo in the viewer or slideshow, I want my original RAW file to remain untouched and the edited result saved as a valid high-quality JPEG (`*_edited.jpg`) with a brief notice so that I never produce a corrupted `.dng` file or lose my original negative.
+- As a user inspecting file properties or EXIF metadata on a `.dng` or camera RAW file, I want to see accurate sensor dimensions (width × height and megapixels), camera EXIF details, and use EXIF-based batch renaming, while being clearly informed that in-place EXIF stripping is not supported on RAW files.
+- As a user converting or creating media, I want to batch-compress/convert `.dng` and camera RAW files to JPEG, PNG, or WebP, include them in PDF exports and GIF creations, and pick them as custom icons or music cover art just like standard images.
+- As a user searching, analyzing storage, or browsing Recents, Flat View, Duplicates, Bookmarks, Torrents, or DLNA, I want `.dng` and supported camera RAW files to be classified and presented as Images everywhere in the app.
 
 ## Functional Requirements
-- **FR-01 (Entry Point — Storage Analyzer & Storage Switcher):** Users must be able to launch a dedicated Empty Folder Cleaner screen from an action card/button inside Storage Analyzer (working on both indexed and non-indexed drives). When opened at the drive level, the screen must include a storage/drive selector so users can switch between any available local storage volume.
-- **FR-02 (Entry Point — File Browser):** Users must be able to launch the Empty Folder Cleaner when **1 folder is selected** from the Tools FAB and Floating Quick Action Bar across Standalone, Tabbed, and Twin Window local/SAF browsers (exact trigger parity with Find Duplicates and Find Large Files, without requiring the drive to be indexed), strictly respecting the long-press / Toolbar Icons show/hide rules.
-- **FR-03 (Toolbar Customization):** The File Browser quick action for Empty Folder Cleaner must be user-toggleable in Toolbar Icons settings, consistent with other browser tools.
-- **FR-04 (Storage Coverage):** Scanning and cleaning must support all local storage types: Internal Storage, removable SD cards (including SAF-backed volumes), and USB OTG drives, on both indexed and non-indexed volumes.
-- **FR-05 (Live Ground-Truth Detection):** Detection must inspect the live storage contents directly (rather than relying on cached index state) so results are accurate even when files were added or removed by other apps or on unindexed drives.
-- **FR-06 (Empty & `.nomedia`-Only Classification):** The scanner must identify:
-  1. **Directly empty folders** (containing zero files and zero subfolders).
-  2. **`.nomedia`-only folders** (containing only a `.nomedia` file and no other files or non-empty subfolders), controlled by a user-visible option enabled by default.
-  3. **Nested empty folders** (folders whose entire subtree consists exclusively of empty folders and, when enabled, `.nomedia` files).
-- **FR-07 (Protected & Excluded Folders):**
-  - Always exclude restricted Android app/system directories (`Android/data`, `Android/obb`, `Android/media`) and UFM's own internal directories (such as Recycle Bin and Vault).
-  - Exclude standard top-level Android user directories (`DCIM`, `Pictures`, `Movies`, `Music`, `Download`, `Documents`, `Alarms`, `Notifications`, `Ringtones`, `Podcasts`, `Audiobooks`, `Recordings`) by default, with a user-visible toggle to include them if desired.
-  - When scanning a specific user-selected folder, include the target folder itself in the results (checked by default) if it is empty or becomes empty; never include or delete a storage volume root (e.g., `/storage/emulated/0`).
-- **FR-08 (Live Scan Progress & Cancellation):** While scanning, the UI must display live progress (e.g., folders scanned and empty folders found so far) and allow the user to cancel an in-progress scan cleanly at any time.
-- **FR-09 (Preview & Selection List):** Before any deletion occurs, results must be presented in a reviewable list showing each candidate folder's name, full location path, and a clear classification badge (`Empty`, `.nomedia only`, or `Nested empty`). Nested empty chains (`A/B/C`) are shown as individual selectable rows with smart parent/child checkbox synchronization (unchecking a child auto-unchecks its ancestor; checking an ancestor auto-checks its descendants). Users can Select All / Deselect All or toggle rows manually (row tap / TV D-pad Select toggles selection, with a secondary action to open/inspect the folder in the browser), accompanied by a live selected-count summary.
-- **FR-10 (Confirmation & Permanent Deletion):** Deleting selected folders must require explicit user confirmation showing the count of folders (and `.nomedia` files, if any) to be permanently removed. Empty folders are deleted permanently rather than sent to the Recycle Bin.
-- **FR-11 (Safe Bottom-Up Deletion):** Deletion must proceed bottom-up (deepest subfolders first) and re-verify each folder at deletion time so that a folder is never deleted if a non-`.nomedia` file or non-empty child appeared after the scan completed.
-- **FR-12 (Deletion Summary & Error Reporting):** After cleaning completes, display a clear summary of how many folders were deleted, how many were skipped (e.g., became non-empty or permission denied), and refresh the remaining list cleanly.
-- **FR-13 (Post-Cleanup Index Synchronization):** When folders are deleted on an indexed volume, the local search index must be automatically updated to remove the deleted folders and `.nomedia` entries.
-- **FR-14 (Mobile & Android TV Usability):** All screens, dialogs, toggles, lists, and action buttons must follow UFM's Mobile and Android TV interaction patterns, including full D-pad navigation and focus visibility on Android TV.
-- **FR-15 (Localization & Settings Backup):** All user-facing text must be translatable (no hardcoded English strings), and any persisted user preferences for the cleaner (such as default toggle states) must be registered in Settings Backup & Restore.
+
+### Viewing, Slideshow & External Intents
+- **FR-01 (Full-Resolution Viewing):** Users must be able to open and view `.dng` files (standard DNG 1.0–1.5, DNG 1.6/1.7, lossy/JPEG-XL DNG, Apple ProRAW, Samsung Expert RAW, 16-bit linear DNG) and supported camera RAW formats in the image viewer from local storage, SAF/USB-OTG volumes, network/cloud locations, and external content URIs, with correct EXIF orientation applied.
+- **FR-02 (Viewer Info Display):** When viewing a `.dng` or camera RAW image, the viewer info bar must display accurate sensor dimensions (width × height), file size, and the format indicator (e.g., `DNG` or the RAW format extension).
+- **FR-03 (Slideshow Support):** Slideshow playback on both Mobile and Android TV must render `.dng` and supported camera RAW files identically to standard images.
+- **FR-04 (Safe Draw / Crop & Save):** Drawing on or cropping a `.dng` or camera RAW photo in the image viewer or slideshow must never overwrite or write non-RAW bytes into a `.dng`/RAW extension. The original file must remain untouched, the edited image must be saved as a valid high-quality JPEG (`*_edited.jpg`), and a brief non-blocking notice must inform the user that the edited copy was saved as JPEG.
+- **FR-05 (External "Open With"):** Opening a `.dng` or supported camera RAW file from another app must launch the image viewer even when the incoming intent supplies a generic MIME type (such as `application/octet-stream` or `*/*`) as long as the URI or display name has a `.dng` or supported RAW extension.
+
+### Thumbnails (Local, External, Network, Cloud & System Picker)
+- **FR-06 (Local & SAF/USB-OTG Thumbnails):** File browsers (Standalone, Tabbed, Twin Window), Recent Files, Flat View, and Bookmarks must generate and cache thumbnails for `.dng` and supported camera RAW files on local storage and SAF/USB-OTG drives without copying full files to cache when direct file-descriptor access is available.
+- **FR-07 (Network & Cloud Thumbnails — Overcoming the 5 MB Limit):** Network and cloud thumbnail generation must support `.dng` and camera RAW files larger than 5 MB without truncating them:
+  - On random-access network shares (e.g., SMB, SFTP, NFS), thumbnail extraction must read only the file headers and embedded preview data without downloading the full multi-megabyte RAW file whenever an embedded preview is present.
+  - On stream-only network or cloud shares (e.g., FTP, WebDAV, Google Drive, OneDrive, Dropbox, S3, DLNA) or when no embedded preview is available via partial read, thumbnail generation may stream to temporary storage up to a cap of **40 MB on Mobile** and **20 MB on Android TV** (cleaning up temporary files immediately after). Files exceeding the cap or failing download must gracefully fall back to a generic DNG/RAW image icon.
+- **FR-08 (System Picker / Documents Provider Thumbnails):** The app's system file picker / documents provider must return proper thumbnails for `.dng` and supported camera RAW files.
+
+### File Properties, EXIF & Tagging
+- **FR-09 (File Properties):** File Properties for `.dng` and supported camera RAW files must display the Dimensions row with accurate sensor width × height and megapixels, along with a clear format description (e.g., `"Adobe DNG image (.dng)"` or corresponding RAW image label).
+- **FR-10 (EXIF Inspection & Batch Rename):** EXIF inspection and EXIF-based batch renaming must work on `.dng` and supported camera RAW files.
+- **FR-11 (EXIF Strip / GPS Removal Guard):** EXIF metadata on `.dng` and camera RAW files is read-only:
+  - Triggering single-file "Strip EXIF" or "Remove GPS" on a `.dng` or camera RAW file must not modify or corrupt the file and must show a clear message explaining that EXIF metadata can be viewed for RAW files, while in-place stripping is only supported for JPEG, PNG, and WebP.
+  - Running batch EXIF stripping across a mixed selection must skip `.dng` and camera RAW files gracefully without failing the batch and report the skipped count clearly.
+- **FR-12 (File Tags):** File tag reading must extract EXIF keywords from `.dng` (and supported RAW files where readable), while tag edits/writes must remain strictly in the app's local tag database without attempting to write metadata back into the RAW file.
+
+### Media Conversion, Creation & Pickers
+- **FR-13 (Image Compress / Convert):** Users must be able to select `.dng` and supported camera RAW files in Image Compress / Convert and batch-convert them to JPEG, PNG, or WebP. When "Original format" is selected for a `.dng` or RAW input, the output must cleanly default to `.jpg`.
+- **FR-14 (Convert to PDF):** Users must be able to convert `.dng` and supported camera RAW files into PDF pages with proper EXIF orientation applied.
+- **FR-15 (GIF Creator):** Users must be able to include `.dng` and supported camera RAW files as source frames when creating animated GIFs.
+- **FR-16 (Custom Icons & Music Cover Art):** Users must be able to pick `.dng` and supported camera RAW files when setting custom folder/app icons or selecting album cover art in the Music Tagger (converting the selected image cleanly for embedding as JPEG cover art).
+
+### App-Wide Image Classification & Services
+- **FR-17 (Consistent Image Classification):** `.dng` and supported camera RAW extensions must be classified as **Images** (and excluded from "Other") consistently across:
+  - Indexed Search and Storage Analyzer category breakdowns
+  - Recent Files image filtering
+  - Flat View image filtering and thumbnails
+  - Duplicate Analyzer photo/image classification
+  - Bookmarks image detection and thumbnail generation
+  - Torrent file list image classification
+- **FR-18 (DLNA Media Server):** The built-in DLNA media server must advertise `.dng` with the MIME type `image/x-adobe-dng` (and appropriate image MIME types for other supported RAW formats where applicable).
 
 ## Non-Functional Requirements
-- **NFR-01 (Performance):** Scanning a typical local storage volume (10,000–50,000 entries) should complete within a few seconds without blocking the UI thread or causing ANRs.
-- **NFR-02 (Data Safety):** Zero false-positive deletions of non-empty folders. Unreadable directories, permission errors, and concurrent file writes by other apps must fail safe (skip rather than delete).
-- **NFR-03 (Symlink Safety):** Symbolic links and mount-point loops must never be followed during traversal or deletion.
-- **NFR-04 (Memory Efficiency):** Large directory trees (100,000+ entries) must be scanned without causing OutOfMemoryError.
-- **NFR-05 (Storage Permission & SAF Compliance):** Must handle Android 11+ scoped storage / Manage All Files permissions and SAF tree permissions gracefully without crashing.
-- **NFR-06 (Accessibility & TV Focus):** All interactive elements must have clear labels, legible contrast, and predictable D-pad focus order on Android TV.
+- **NFR-01 (Thumbnail Speed):** Local thumbnails for `.dng` and RAW files containing embedded previews should render nearly instantaneously without full RAW sensor demosaicing.
+- **NFR-02 (Memory & Android TV Safety):** Decoding and viewing large 15–60 MB `.dng`/RAW files must never load the entire raw file needlessly into application heap memory and must cap decoded display resolution (e.g., 2048 px maximum dimension) so low-RAM Android TV devices and older Mobile devices do not suffer out-of-memory crashes.
+- **NFR-03 (No Unnecessary Full-File Copies):** Opening or thumbnailing `.dng`/RAW files over SAF/USB-OTG or random-access network shares (SMB/SFTP/NFS) must avoid copying entire multi-megabyte files to local cache whenever direct descriptor or range-read access is possible.
+- **NFR-04 (Plain TIFF Isolation):** Standard `.tif`/`.tiff` files must not be misidentified or broken by DNG-specific detection; DNG identification must distinguish DNG files from standard TIFF images.
+- **NFR-05 (Platform, Store & License Compliance):** All flavors (Google Play, Amazon, and FOSS / F-Droid) must build cleanly with FOSS-compatible open-source licensing, 16 KB memory page-size compatibility on Android, and release build optimization/obfuscation/shrinking scores maintained above 80%.
+- **NFR-06 (Localization & User-Facing Strings):** Any new user-facing notices (such as the JPEG save notice and RAW EXIF read-only notice) must be properly defined as string resources, and any modified existing English strings must follow the project's translation cleanup policy.
 
 ## Edge Cases & Error States
-- **Unreadable / Permission-Denied Folders:** Directories that cannot be listed (e.g., restricted `Android/data` subtrees or missing SAF permission) must be treated as **non-empty / unknown**, never as empty, and must prevent their parent folder from being flagged as empty.
-- **Concurrent File Creation (TOCTOU):** If another app creates a file inside a candidate folder between scan and delete, deletion of that folder (and its ancestors) must fail safely and report the folder as skipped without deleting the new file.
-- **Deeply Nested Empty Chains:** A chain like `A/B/C/D/` where only `D/` is empty (or contains `.nomedia`) must be handled cleanly without requiring the user to run multiple passes; if the user unchecks `A/` but keeps `B/C/D/` checked, only `B/C/D/` are deleted and `A/` remains.
-- **Folder Containing `.nomedia` + Other Hidden Files:** A folder containing `.nomedia` AND another hidden file (e.g., `.git`, `.env`, `.thumbnails`, `.DS_Store`) is **not** empty and must **not** be flagged.
-- **`.nomedia` Directory Edge Case:** If an entry named `.nomedia` is somehow a subdirectory rather than a file, it must be treated as a normal directory, not a `.nomedia` file.
-- **Read-Only or Unmounted Storage:** If an SD card or USB drive is read-only or disconnected mid-scan or mid-delete, the operation must abort gracefully with a clear error message.
-- **Zero Results Found:** When no empty folders are found in the target scope, display a clear empty-state message confirming the storage/folder is already clean.
-- **Cancelled Scan / Cancelled Delete:** Cancelling mid-scan discards partial work cleanly; cancelling mid-delete stops further deletions safely and reports how many folders were already deleted before cancellation.
-- **Missing Permissions:** If required storage or SAF write permission is missing, inform the user clearly instead of failing silently.
+- **Corrupt, truncated, or unsupported RAW/DNG file:** Must fail gracefully without crashing the viewer, slideshow, thumbnail loader, or batch tool, falling back to a clear error state in the viewer or a generic image icon in lists.
+- **DNG/RAW without an embedded JPEG preview:** Must still produce a valid full-resolution image and thumbnail via full RAW decoding rather than showing a blank tile or failing.
+- **Modern/complex DNG variants (DNG 1.6/1.7, JPEG-XL DNG, Apple ProRAW, Samsung Expert RAW, 16-bit linear DNG):** Must decode reliably even on Android versions whose built-in system decoder does not support these profiles.
+- **Plain `.tif`/`.tiff` files:** Must continue to be handled normally and not misclassified as `.dng`.
+- **Oversized stream-only network/cloud RAW files (> 40 MB Mobile / > 20 MB TV):** Must abort download safely without exhausting storage or memory and display a generic DNG/RAW placeholder icon.
+- **Temporary file cleanup:** Any temporary cache file created while streaming a network/cloud RAW thumbnail must always be deleted on both success and failure.
+- **Read-only SAF / USB-OTG storage:** Viewing, thumbnailing, properties, and EXIF reading must work on read-only volumes; attempting to save an edited copy to a read-only location must fail cleanly with a user-visible error.
+- **Mixed-format batch operations:** Batch EXIF strip, batch compress/convert, PDF export, and GIF creation with a mix of JPEG/PNG and `.dng`/RAW files must complete cleanly without aborting the entire batch on RAW items.
+- **EXIF orientation tags:** Rotated portrait/landscape `.dng` and RAW photos must display upright across thumbnails, full viewer, slideshow, PDF export, GIF frames, and converted outputs.
 
 ## Out of Scope
-- Cleaning empty folders on Network or Cloud storage (SMB, FTP, SFTP, WebDAV, RClone).
-- Deleting non-`.nomedia` hidden files or cache/junk files (e.g., `.thumbnails`, `Thumbs.db`, `.DS_Store`, `.tmp`, log files — handled separately by Junk & Old analysis).
-- Scheduled / automatic background empty-folder deletion without user confirmation.
-- Sending deleted empty folders to the Recycle Bin / Trash.
-- Root or Shizuku privileged deletion inside restricted `/data` or `Android/data` system directories.
+- Raw photographic development and non-destructive editing controls (exposure, white balance, shadows/highlights, noise reduction, lens profiles, or custom demosaic tuning).
+- Saving or re-encoding modified images back into `.dng` or proprietary camera RAW formats.
+- Writing or modifying EXIF, IPTC, or XMP metadata in-place inside `.dng` or camera RAW files.
+- Proprietary or encrypted camera RAW formats that have no open-source decoding support.
 
 ## Success Criteria
-- [ ] Users can scan and clean empty folders from Storage Analyzer on both indexed and non-indexed local drives (Internal, SD Card/SAF, USB OTG).
-- [ ] Users can launch Empty Folder Cleaner on a folder from the Tools FAB and Floating Quick Action Bar in Standalone, Tabbed, and Twin Window local/SAF browsers.
-- [ ] Directly empty folders, `.nomedia`-only folders (when toggle is ON), and nested empty folder chains are accurately detected in a single scan and removed in a single pass.
-- [ ] Unreadable folders, protected `Android/` & UFM internal folders, and folders containing any non-`.nomedia` file (including hidden files) are never deleted.
-- [ ] Standard top-level Android folders (`DCIM`, `Download`, etc.) are protected by default and only included when the user explicitly toggles them on.
-- [ ] Concurrent writes during deletion never cause data loss (folder is skipped safely).
-- [ ] On indexed volumes, deleted folders are automatically removed from the search index.
-- [ ] The entire flow works smoothly on both Mobile (touch) and Android TV (D-pad) across Google, Amazon, and FOSS flavours.
+- [ ] Standard DNG (1.0–1.5), DNG 1.6/1.7, JPEG-XL DNG, Apple ProRAW, Samsung Expert RAW, 16-bit linear DNG, and common camera RAW formats (e.g., CR2, CR3, NEF, ARW, RAF, ORF, RW2) open cleanly in the image viewer and slideshow on both Mobile and Android TV with zero OOM crashes.
+- [ ] Thumbnails generate rapidly and reliably for `.dng` and supported camera RAW files across local storage, SAF/USB-OTG, System Picker, random-access network shares (without full-file download), and stream-only network/cloud shares (up to 40 MB mobile / 20 MB TV, with graceful icon fallback beyond the cap).
+- [ ] Cropping or drawing on a `.dng` or RAW photo in the viewer or slideshow leaves the original file intact and saves a valid `*_edited.jpg` with a non-blocking user notice.
+- [ ] File Properties displays accurate sensor dimensions (W × H and MP) and format description for `.dng` and supported RAW files.
+- [ ] EXIF viewing and EXIF-based batch renaming succeed on `.dng`/RAW files; single-file EXIF strip / GPS removal shows a clear unsupported notice without modifying the file; batch EXIF strip skips RAW files cleanly and reports the skipped count.
+- [ ] Image Compress/Convert (including "Original" → `.jpg`), Convert to PDF, GIF Creator, Custom Icons, and Music Tagger cover picker all accept and accurately decode `.dng` and supported RAW files.
+- [ ] `.dng` and supported RAW files are consistently classified as Images in Indexed Search, Storage Analyzer, Recent Files, Flat View, Duplicate Analyzer, Bookmarks, Torrent file lists, and advertised properly by the DLNA server.
+- [ ] External "Open With" intents for `.dng`/RAW files (including generic MIME types) route cleanly to the image viewer.
+- [ ] Release builds succeed across Mobile and TV for Google, Amazon, and FOSS flavors, passing license checks, 16 KB page-size alignment, and maintaining > 80% R8 optimization, obfuscation, and shrinking scores.

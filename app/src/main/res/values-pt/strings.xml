@@ -18648,6 +18648,17 @@ Nenhum armazenamento local legível disponível
     <string name="empty_cleaner_error_generic">
 Não foi possível verificar o local: %1$s
 </string>
+
+    <!-- Adobe DNG & Camera RAW Parity -->
+    <string name="exif_write_unsupported_raw">
+Os metadados EXIF ​​podem ser visualizados para arquivos RAW, mas a remoção no local só é compatível com JPEG, PNG e WebP.
+</string>
+    <string name="exif_batch_skipped_raw">
+%1$d foto(s) limpa(s); ignorado %2$d arquivo(s) RAW somente leitura.
+</string>
+    <string name="raw_saved_as_jpg_notice">
+Os arquivos RAW são somente leitura – cópia editada salva como %1$s
+</string>
 </resources>
 
 

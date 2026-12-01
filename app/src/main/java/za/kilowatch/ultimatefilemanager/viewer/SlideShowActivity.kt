@@ -229,6 +229,7 @@ class SlideShowActivity : AppCompatActivity() {
                 add(AnimatedPngDecoder.Factory())
                 add(AvifDecoder.Factory())
                 add(JxlDecoder.Factory())
+                add(DngDecoder.Factory())
                 add(SvgDecoder.Factory())
                 add(SvgzDecoder.Factory())
             }
@@ -952,7 +953,9 @@ class SlideShowActivity : AppCompatActivity() {
                         minOf(srcRect.height(), resultBmp.height - maxOf(0, srcRect.top)))
                 } else resultBmp
 
-                val ext = file.extension.ifEmpty { "png" }
+                val srcExt = file.extension.lowercase()
+                val isRawSource = DngDecodeHelper.isRawExtension(srcExt)
+                val ext = if (srcExt.isEmpty()) "png" else DngDecodeHelper.writableOutputExtension(srcExt)
                 val editedName = "${file.nameWithoutExtension}_edited.$ext"
                 val outSafOrLocalPath = if (isSaf) {
                     za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getSafChildPath(file.parentFile?.absolutePath ?: "", editedName)
@@ -989,8 +992,12 @@ class SlideShowActivity : AppCompatActivity() {
 
                 runOnUiThread {
                     holder.progressBar.visibility = View.GONE
-                    Toast.makeText(this@SlideShowActivity,
-                        getString(R.string.image_saved, editedName), Toast.LENGTH_SHORT).show()
+                    val savedMsg = if (isRawSource) {
+                        getString(R.string.raw_saved_as_jpg_notice, editedName)
+                    } else {
+                        getString(R.string.image_saved, editedName)
+                    }
+                    Toast.makeText(this@SlideShowActivity, savedMsg, Toast.LENGTH_LONG).show()
                     holder.loadImage(outSafOrLocalPath)
                     
                     drawingOverlay.clearDrawing()

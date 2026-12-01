@@ -758,7 +758,13 @@ class UfmDocumentsProvider : DocumentsProvider() {
         return try {
             val hint = sizeHint ?: Point(256, 256)
             val bitmap: android.graphics.Bitmap? = if (isImage) {
-                if (ext == "jxl") {
+                if (ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.RAW_EXTENSIONS) {
+                    val maxDim = maxOf(hint.x, hint.y).coerceAtLeast(64)
+                    val ctx = context
+                    if (ctx != null) {
+                        za.kilowatch.ultimatefilemanager.viewer.DngDecodeHelper.decodeForThumbnail(ctx, file, null, maxDim)
+                    } else null
+                } else if (ext == "jxl") {
                     // BitmapFactory cannot decode JXL — use JxlCoder.decodeSampled()
                     try {
                         val bytes = file.readBytes()

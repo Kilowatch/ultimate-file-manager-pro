@@ -1812,7 +1812,9 @@ class RecentFilesActivity : AppCompatActivity() {
 
     private fun isImage(item: RecentFileItem): Boolean {
         val ext = item.displayName.substringAfterLast('.', "").lowercase()
-        return ext in setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "svg") || item.mimeType?.startsWith("image/") == true
+        return ext in setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "heif", "avif", "jxl", "svg") ||
+            ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.RAW_EXTENSIONS ||
+            item.mimeType?.startsWith("image/") == true
     }
 
     private fun isVideo(item: RecentFileItem): Boolean {

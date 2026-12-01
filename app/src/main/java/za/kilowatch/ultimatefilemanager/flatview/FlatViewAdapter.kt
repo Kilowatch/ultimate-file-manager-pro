@@ -277,7 +277,7 @@ class FlatViewAdapter(
     private fun resolveFileIcon(filename: String, mimeType: String?): Int {
         val ext = filename.substringAfterLast('.', "").lowercase()
         return when {
-            mimeType?.startsWith("image/") == true || ext in listOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "svg") ->
+            mimeType?.startsWith("image/") == true || ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS ->
                 R.drawable.ic_file_image
             mimeType?.startsWith("video/") == true || ext in listOf("mp4", "mkv", "avi", "mov", "webm", "flv", "3gp") ->
                 R.drawable.ic_file_video

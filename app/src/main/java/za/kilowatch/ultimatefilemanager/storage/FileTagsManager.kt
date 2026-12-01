@@ -126,7 +126,8 @@ object FileTagsManager {
         // 2. For local files, read EXIF if it's a supported image format
         if (file.exists() && file.isFile) {
             val ext = file.extension.lowercase()
-            if (ext in setOf("jpg", "jpeg", "png", "webp", "heic", "heif", "avif")) {
+            if (ext in setOf("jpg", "jpeg", "png", "webp", "heic", "heif", "avif") ||
+                ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.RAW_EXTENSIONS) {
                 try {
                     val exifInterface = ExifInterface(filePath)
                     // Read standard Windows/Samsung EXIF keywords

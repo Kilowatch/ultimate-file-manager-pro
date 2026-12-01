@@ -545,6 +545,9 @@ EMC ECS NFS Client (com.emc.ecs:nfs-client) — NFS v3-clientbibliotheek voor to
 libnfs (sahlberg/libnfs) — native NFS-clientbibliotheek die NFSv2, NFSv3 en NFSv4 ondersteunt. (LGPL-2.1 / BSD-2-clausule)
 </item>
         <item>
+LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — native camera RAW en Adobe DNG-beelddecoderingsbibliotheek. (CDDL-1.0 / LGPL-2.1)
+</item>
+        <item>
 Apache MINA SSHD (org.apache.sshd) - uitgebreide SSHD core-, SFTP- en SCP-clientbibliotheek voor veilige toegang tot netwerkshares en hosting. (Apache-2.0)
 </item>
         <item>
@@ -611,7 +614,7 @@ Coil (io.coil-kt.coil3) — bibliotheek voor het laden van afbeeldingen die de w
 avif-coder (io.github.awxkee) - AVIF-beelddecoderingsbibliotheek die native AVIF-ondersteuning biedt op Android API 24–30; API 31+ maakt gebruik van de ingebouwde ImageDecoder. (Apache-2.0)
 </item>
         <item>
-jxl-coder (io.github.awxkee) - JPEG XL-beelddecoderings- en coderingsbibliotheek die native JXL-ondersteuning biedt op Android API 21+. (Apache-2.0 / BSD-3-clausule)
+jxl-coder (io.github.awxkee) - JPEG XL-bibliotheek voor het decoderen en coderen van afbeeldingen die native JXL-ondersteuning biedt op Android API 21+. (Apache-2.0 / BSD-3-clausule)
 </item>
         <item>
 APNG4Android (com.github.penfeizhou.android.animation) - kernbibliotheek voor het decoderen en weergeven van geanimeerde PNG-bestanden op Android. (Apache-2.0)
@@ -641,7 +644,7 @@ ExoPlayer / Media3 (androidx.media3) — geavanceerde mediaspeler voor robuuste 
 Microsoft Authentication Library (MSAL) — verwerkt de OneDrive API-authenticatie native. (MIT)
 </item>
         <item>
-OkHttp (com.squareup.okhttp3) — robuuste HTTP- en HTTP/2-client voor netwerkverzoeken voor cloudopslag. (Apache-2.0)
+OkHttp (com.squareup.okhttp3) – robuuste HTTP- en HTTP/2-client voor netwerkverzoeken voor cloudopslag. (Apache-2.0)
 </item>
         <item>
 Gson (com.google.code.gson) - JSON-verwerkingsbibliotheek gebruikt voor integratie van cloudopslag. (Apache-2.0)
@@ -662,7 +665,7 @@ AndroidX ExifInterface (androidx.exifinterface:exifinterface) - bibliotheek voor
 Amazon Appstore SDK - verwerkt optionele in-app-tipaankopen op Amazon-apparaten. (eigendom)
 </item>
         <item>
-jaudiotagger (com.github.AdrienPoupa:jaudiotagger) - audiotaggingbibliotheek voor het lezen en bewerken van metadata en albumhoezen in MP3-, FLAC-, M4A-, OGG-, OPUS-, WAV- en WMA-formaten. (LGPL-3.0 / LGPL-2.1)
+jaudiotagger (com.github.AdrienPoupa:jaudiotagger) - bibliotheek voor audiotagging voor het lezen en bewerken van metadata en albumhoezen in de formaten MP3, FLAC, M4A, OGG, OPUS, WAV en WMA. (LGPL-3.0 / LGPL-2.1)
 </item>
         <item>
 AndroidX WebKit (androidx.webkit) - bibliotheek die WebViewAssetLoader biedt voor veilige, alleen lokale weergave van SMIL-geanimeerde SVG/SVGZ-bestanden in UFM Media Player zonder externe netwerktoegang of kwetsbaarheden in het bestandsschema. (Apache-2.0)

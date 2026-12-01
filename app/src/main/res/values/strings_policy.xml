@@ -216,6 +216,7 @@
         <item>smbj (hierynomus/smbj) — SMB2/SMB3 Java implementation used for network share access. (Apache-2.0)</item>
         <item>EMC ECS NFS Client (com.emc.ecs:nfs-client) — NFS v3 client library for network share access. (Apache-2.0)</item>
         <item>libnfs (sahlberg/libnfs) — native NFS client library supporting NFSv2, NFSv3, and NFSv4. (LGPL-2.1 / BSD-2-Clause)</item>
+        <item>LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — native camera RAW and Adobe DNG image decoding library. (CDDL-1.0 / LGPL-2.1)</item>
         <item>Apache MINA SSHD (org.apache.sshd) — comprehensive SSHD core, SFTP, and SCP client library for secure network share access and hosting. (Apache-2.0)</item>
         <item>Apache FtpServer (org.apache.ftpserver) — 100% pure Java FTP server. (Apache-2.0)</item>
         <item>Apache POI — document processing library for viewing office files. (Apache-2.0)</item>

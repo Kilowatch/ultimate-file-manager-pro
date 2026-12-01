@@ -18648,6 +18648,17 @@ Tab 手势指南
     <string name="empty_cleaner_error_generic">
 无法扫描位置：%1$s
 </string>
+
+    <!-- Adobe DNG & Camera RAW Parity -->
+    <string name="exif_write_unsupported_raw">
+可以查看 RAW 文件的 EXIF 元数据，但仅 JPEG、PNG 和 WebP 支持就地剥离。
+</string>
+    <string name="exif_batch_skipped_raw">
+已清理 %1$d 张照片；已跳过 %2$d 个只读 RAW 文件。
+</string>
+    <string name="raw_saved_as_jpg_notice">
+RAW 文件是只读的 — 将编辑后的副本保存为 %1$s
+</string>
 </resources>
 
 

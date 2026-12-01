@@ -590,13 +590,13 @@ interface FileIndexDao {
           AND storageId = :storageId
           AND (
               (:filterType = 0) OR
-              (:filterType = 1 AND (extension IN ('jpg','jpeg','png','gif','bmp','webp','svg','heic','heif','avif','jxl'))) OR
+              (:filterType = 1 AND (extension IN ('jpg','jpeg','png','gif','bmp','webp','svg','heic','heif','avif','jxl','dng','cr2','cr3','crw','nef','nrw','arw','srf','sr2','raf','rw2','orf','pef','ptx','srw','x3f','erf','kdc','dcr','k25','mrw','mos','mef','3fr','rwl','iiq','raw'))) OR
               (:filterType = 2 AND (extension IN ('mp4','mkv','avi','mov','wmv','flv','webm','3gp','m4v'))) OR
               (:filterType = 3 AND (extension IN ('mp3','wav','aac','flac','ogg','wma','m4a','opus'))) OR
               (:filterType = 4 AND (extension IN ('pdf','doc','docx','docm','dot','dotx','dotm','xls','xlsx','xlsm','xlt','xltx','xltm','xlsb','ppt','pptx','pptm','pps','ppsx','pot','potx','potm','txt','csv','rtf','odt','dat','vsd','vsdx','pub','accdb','mdb'))) OR
               (:filterType = 5 AND (extension IN ('zip','rar','7z','tar','gz','bz2','xz','iso','tgz','tbz2','zst','cab','lzma','lzh','arj'))) OR
               (:filterType = 6 AND (extension IN ('apk','xapk','apks'))) OR
-              (:filterType = 7 AND (extension NOT IN ('jpg','jpeg','png','gif','bmp','webp','svg','heic','heif','avif','jxl','mp4','mkv','avi','mov','wmv','flv','webm','3gp','m4v','mp3','wav','aac','flac','ogg','wma','m4a','opus','pdf','doc','docx','docm','dot','dotx','dotm','xls','xlsx','xlsm','xlt','xltx','xltm','xlsb','ppt','pptx','pptm','pps','ppsx','pot','potx','potm','txt','csv','rtf','odt','dat','vsd','vsdx','pub','accdb','mdb','zip','rar','7z','tar','gz','bz2','xz','iso','tgz','tbz2','zst','cab','lzma','lzh','arj','apk','xapk','apks')))
+              (:filterType = 7 AND (extension NOT IN ('jpg','jpeg','png','gif','bmp','webp','svg','heic','heif','avif','jxl','dng','cr2','cr3','crw','nef','nrw','arw','srf','sr2','raf','rw2','orf','pef','ptx','srw','x3f','erf','kdc','dcr','k25','mrw','mos','mef','3fr','rwl','iiq','raw','mp4','mkv','avi','mov','wmv','flv','webm','3gp','m4v','mp3','wav','aac','flac','ogg','wma','m4a','opus','pdf','doc','docx','docm','dot','dotx','dotm','xls','xlsx','xlsm','xlt','xltx','xltm','xlsb','ppt','pptx','pptm','pps','ppsx','pot','potx','potm','txt','csv','rtf','odt','dat','vsd','vsdx','pub','accdb','mdb','zip','rar','7z','tar','gz','bz2','xz','iso','tgz','tbz2','zst','cab','lzma','lzh','arj','apk','xapk','apks')))
           )
         ORDER BY
             CASE WHEN :sortMode = 0 AND :sortOrder = 0 THEN filename END ASC,

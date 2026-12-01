@@ -18651,6 +18651,17 @@ Bookmark Hub
     <string name="empty_cleaner_error_generic">
 غير قادر على فحص الموقع: %1$s
 </string>
+
+    <!-- Adobe DNG & Camera RAW Parity -->
+    <string name="exif_write_unsupported_raw">
+يمكن عرض بيانات تعريف EXIF ​​لملفات RAW، لكن التجريد الموضعي مدعوم فقط لملفات JPEG وPNG وWebP.
+</string>
+    <string name="exif_batch_skipped_raw">
+تم تنظيف %1$d من الصور؛ تم تخطي %2$d ملف (ملفات) RAW للقراءة فقط.
+</string>
+    <string name="raw_saved_as_jpg_notice">
+ملفات RAW للقراءة فقط - يتم حفظ النسخة المعدلة باسم %1$s
+</string>
 </resources>
 
 

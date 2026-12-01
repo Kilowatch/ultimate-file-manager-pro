@@ -18343,6 +18343,17 @@ Geen leesbare lokale opslag beschikbaar
     <string name="empty_cleaner_error_generic">
 Kan locatie niet scannen: %1$s
 </string>
+
+    <!-- Adobe DNG & Camera RAW Parity -->
+    <string name="exif_write_unsupported_raw">
+EXIF-metagegevens kunnen worden bekeken voor RAW-bestanden, maar in-place strippen wordt alleen ondersteund voor JPEG, PNG en WebP.
+</string>
+    <string name="exif_batch_skipped_raw">
+%1$d foto(\'s) schoongemaakt; heeft %2$d alleen-lezen RAW-bestanden overgeslagen.
+</string>
+    <string name="raw_saved_as_jpg_notice">
+RAW-bestanden zijn alleen-lezen: bewerkte kopie opgeslagen als %1$s
+</string>
 </resources>
 
 

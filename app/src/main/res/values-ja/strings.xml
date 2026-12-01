@@ -18650,6 +18650,17 @@ Android の標準フォルダーを保護する
     <string name="empty_cleaner_error_generic">
 場所をスキャンできません: %1$s
 </string>
+
+    <!-- Adobe DNG & Camera RAW Parity -->
+    <string name="exif_write_unsupported_raw">
+EXIF メタデータは RAW ファイルに対して表示できますが、インプレース ストリッピングは JPEG、PNG、および WebP に対してのみサポートされます。
+</string>
+    <string name="exif_batch_skipped_raw">
+%1$d 枚の写真をクリーニングしました。 %2$d 個の読み取り専用 RAW ファイルをスキップしました。
+</string>
+    <string name="raw_saved_as_jpg_notice">
+RAW ファイルは読み取り専用です - 編集したコピーを %1$s として保存します
+</string>
 </resources>
 
 

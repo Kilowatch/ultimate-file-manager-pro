@@ -545,6 +545,9 @@ EMC ECS NFS-klient (com.emc.ecs:nfs-client) — NFS v3-klientbibliotek för nät
 libnfs (sahlberg/libnfs) — inbyggt NFS-klientbibliotek som stöder NFSv2, NFSv3 och NFSv4. (LGPL-2.1 / BSD-2-klausul)
 </item>
         <item>
+LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — inbyggt kamera RAW och Adobe DNG-bildavkodningsbibliotek. (CDDL-1.0 / LGPL-2.1)
+</item>
+        <item>
 Apache MINA SSHD (org.apache.sshd) — omfattande SSHD-kärna-, SFTP- och SCP-klientbibliotek för säker nätverksdelning och värdskap. (Apache-2.0)
 </item>
         <item>
@@ -584,7 +587,7 @@ Junrar (com.github.junrar:junrar) — Java RAR-extraktionsbibliotek. (BSD-3-klau
 libadb-android (com.github.MuntashirAkon) — Android Debug Bridge-bibliotek som möjliggör säkra anslutningar till ADB-aktiverade enheter för fjärråtkomst av skal och certifikatbaserad parning. (Apache-2.0)
 </item>
         <item>
-libsu (com.github.topjohnwu.libsu) — komplett Android su-skal och rottjänstlösning. (Apache-2.0)
+libsu (com.github.topjohnwu.libsu) — complete Android su shell and root service solution. (Apache-2.0)
 </item>
         <item>
 Apache MINA SSHD (org.apache.sshd) — omfattande SSHD-kärna-, SFTP- och SCP-klientbibliotek för säker nätverksdelning. (Apache-2.0)
@@ -599,7 +602,7 @@ SLF4J Android (se.uuid.slf4j:slf4j-android) — loggningsbindning för Android s
 BouncyCastle (org.bouncycastle) — kryptografibibliotek för generering av RSA/EdDSA-nyckelpar och skapande av X.509-certifikat; version 1.83. (MIT-liknande licens)
 </item>
         <item>
-Google Play Billing Library — behandlar valfria tipsköp i appar; styrs av Google Plays sekretesspolicy. (Apache-2.0)
+Google Play Billing Library – behandlar valfria tipsköp i appar; styrs av Google Plays sekretesspolicy. (Apache-2.0)
 </item>
         <item>
 Google Play recensionsbibliotek — driver appens betygs- och recensionsfunktion i appen. (Apache-2.0)
@@ -644,7 +647,7 @@ Microsoft Authentication Library (MSAL) — hanterar OneDrive API-autentisering 
 OkHttp (com.squareup.okhttp3) — robust HTTP- och HTTP/2-klient för förfrågningar om molnlagringsnätverk. (Apache-2.0)
 </item>
         <item>
-Gson (com.google.code.gson) — JSON-behandlingsbibliotek som används för molnlagringsintegrering. (Apache-2.0)
+Gson (com.google.code.gson) — JSON-bearbetningsbibliotek som används för molnlagringsintegrering. (Apache-2.0)
 </item>
         <item>
 AndroidX Browser (androidx.browser) — Chrome Custom Tabs-stöd för Google Drive API-autentisering. (Apache-2.0)

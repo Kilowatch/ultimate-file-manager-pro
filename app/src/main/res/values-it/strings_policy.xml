@@ -545,6 +545,9 @@ EMC ECS NFS Client (com.emc.ecs:nfs-client): libreria client NFS v3 per l\'acces
 libnfs (sahlberg/libnfs) — libreria client NFS nativa che supporta NFSv2, NFSv3 e NFSv4. (Clausola LGPL-2.1 / BSD-2)
 </item>
         <item>
+LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — libreria RAW nativa per fotocamera e libreria di decodifica immagini Adobe DNG. (CDDL-1.0 / LGPL-2.1)
+</item>
+        <item>
 Apache MINA SSHD (org.apache.sshd): libreria client SSHD core, SFTP e SCP completa per accesso e hosting sicuri alla condivisione di rete. (Apache-2.0)
 </item>
         <item>

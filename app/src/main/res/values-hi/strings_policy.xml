@@ -545,6 +545,9 @@ EMC ECS NFS क्लाइंट (com.emc.ecs:nfs-client) - नेटवर्�
 libnfs (sahlberg/libnfs) - NFSv2, NFSv3 और NFSv4 का समर्थन करने वाली मूल NFS क्लाइंट लाइब्रेरी। (एलजीपीएल-2.1/बीएसडी-2-क्लॉज)
 </item>
         <item>
+LibRaw 0.22.3 (LibRaw/LibRaw - https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) - देशी कैमरा RAW और Adobe DNG इमेज डिकोडिंग लाइब्रेरी। (सीडीडीएल-1.0/एलजीपीएल-2.1)
+</item>
+        <item>
 Apache MINA SSHD (org.apache.sshd) - सुरक्षित नेटवर्क शेयर एक्सेस और होस्टिंग के लिए व्यापक SSHD कोर, SFTP और SCP क्लाइंट लाइब्रेरी। (अपाचे-2.0)
 </item>
         <item>
@@ -668,7 +671,7 @@ jaudiotagger (com.github.AdrienPoupa:jaudiotagger) - एमपी3, एफएल
 AndroidX WebKit (androidx.webkit) - बाहरी नेटवर्क एक्सेस या फ़ाइल-स्कीम कमजोरियों के बिना UFM मीडिया प्लेयर में SMIL एनिमेटेड SVG/SVGZ फ़ाइलों के सुरक्षित, स्थानीय-केवल रेंडरिंग के लिए WebViewAssetLoader प्रदान करने वाली लाइब्रेरी। (अपाचे-2.0)
 </item>
         <item>
-libtorrent4j (org.libtorrent4j) - जीरो-सीडिंग पीयर-टू-पीयर बिटटोरेंट डाउनलोडिंग के लिए रैस्टरबार लिबटोरेंट के आसपास जावा और कोटलिन जेएनआई रैपर। (बीएसडी-3-खंड/एमआईटी)
+libtorrent4j (org.libtorrent4j) - जीरो-सीडिंग पीयर-टू-पीयर बिटटोरेंट डाउनलोडिंग के लिए रैस्टरबार लिबटोरेंट के चारों ओर जावा और कोटलिन जेएनआई रैपर। (बीएसडी-3-खंड/एमआईटी)
 </item>
     </string-array>
 

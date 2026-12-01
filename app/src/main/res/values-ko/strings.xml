@@ -18649,6 +18649,17 @@ HTTP 다운로드 차단
     <string name="empty_cleaner_error_generic">
 위치를 스캔할 수 없습니다: %1$s
 </string>
+
+    <!-- Adobe DNG & Camera RAW Parity -->
+    <string name="exif_write_unsupported_raw">
+EXIF 메타데이터는 RAW 파일에 대해 볼 수 있지만 내부 제거는 JPEG, PNG 및 WebP에 대해서만 지원됩니다.
+</string>
+    <string name="exif_batch_skipped_raw">
+%1$d장의 사진을 정리했습니다. %2$d개의 읽기 전용 RAW 파일을 건너뛰었습니다.
+</string>
+    <string name="raw_saved_as_jpg_notice">
+RAW 파일은 읽기 전용입니다. 편집된 사본을 %1$s로 저장했습니다.
+</string>
 </resources>
 
 

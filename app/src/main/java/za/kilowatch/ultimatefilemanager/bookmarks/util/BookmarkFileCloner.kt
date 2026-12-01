@@ -103,7 +103,8 @@ object BookmarkFileCloner {
         val lowerMime = mime.lowercase()
         val ext = fileName.substringAfterLast('.', "").lowercase()
         return when {
-            lowerMime.startsWith("image/") || ext in setOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "avif", "heic") -> BookmarkContentType.IMAGE
+            lowerMime.startsWith("image/") || ext in setOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "avif", "heic", "heif", "jxl") ||
+                ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.RAW_EXTENSIONS -> BookmarkContentType.IMAGE
             lowerMime.startsWith("video/") || ext in setOf("mp4", "mkv", "avi", "mov", "webm", "3gp", "ts") -> BookmarkContentType.VIDEO
             lowerMime.startsWith("audio/") || ext in setOf("mp3", "m4a", "flac", "wav", "aac", "ogg", "opus") -> BookmarkContentType.AUDIO
             lowerMime.startsWith("application/pdf") || ext in setOf("pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "zip", "rar", "7z", "apk") -> BookmarkContentType.DOCUMENT
@@ -118,11 +119,15 @@ object BookmarkFileCloner {
         return try {
             when (contentType) {
                 BookmarkContentType.IMAGE -> {
-                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                    BitmapFactory.decodeFile(file.absolutePath, bounds)
-                    val sampleSize = calculateInSampleSize(bounds, 400, 400)
-                    val opts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-                    val bmp = BitmapFactory.decodeFile(file.absolutePath, opts) ?: return null
+                    val bmp = if (za.kilowatch.ultimatefilemanager.viewer.DngDecodeHelper.isRawExtension(file.extension)) {
+                        za.kilowatch.ultimatefilemanager.viewer.DngDecodeHelper.decodeForThumbnail(context, file, null, 400)
+                    } else {
+                        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                        BitmapFactory.decodeFile(file.absolutePath, bounds)
+                        val sampleSize = calculateInSampleSize(bounds, 400, 400)
+                        val opts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+                        BitmapFactory.decodeFile(file.absolutePath, opts)
+                    } ?: return null
                     FileOutputStream(thumbFile).use { out ->
                         bmp.compress(Bitmap.CompressFormat.JPEG, 85, out)
                     }

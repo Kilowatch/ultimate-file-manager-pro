@@ -469,6 +469,11 @@
     public <init>(...);
 }
 
+# ── LibRaw JNI (DNG & Camera RAW Native Decoder) ───────────────────────────
+-keepclasseswithmembernames class za.kilowatch.ultimatefilemanager.viewer.DngNativeDecoder {
+    native <methods>;
+}
+
 
 
 

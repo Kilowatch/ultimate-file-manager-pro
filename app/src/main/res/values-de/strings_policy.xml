@@ -545,6 +545,9 @@ EMC ECS NFS Client (com.emc.ecs:nfs-client) – NFS v3-Clientbibliothek für Net
 libnfs (sahlberg/libnfs) – native NFS-Client-Bibliothek, die NFSv2, NFSv3 und NFSv4 unterstützt. (LGPL-2.1 / BSD-2-Klausel)
 </item>
         <item>
+LibRaw 0.22.3 (LibRaw/LibRaw – https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) – native Kamera-RAW- und Adobe DNG-Bilddekodierungsbibliothek. (CDDL-1.0 / LGPL-2.1)
+</item>
+        <item>
 Apache MINA SSHD (org.apache.sshd) – umfassende SSHD-Kern-, SFTP- und SCP-Client-Bibliothek für sicheren Netzwerkfreigabezugriff und Hosting. (Apache-2.0)
 </item>
         <item>
@@ -611,7 +614,7 @@ Coil (io.coil-kt.coil3) – Bildladebibliothek, die das Rendern animierter Bilde
 avif-coder (io.github.awxkee) – AVIF-Bilddekodierungsbibliothek mit nativer AVIF-Unterstützung für Android API 24–30; API 31+ verwendet den integrierten ImageDecoder. (Apache-2.0)
 </item>
         <item>
-jxl-coder (io.github.awxkee) – JPEG XL-Bilddecodierungs- und -codierungsbibliothek mit nativer JXL-Unterstützung auf Android API 21+. (Apache-2.0 / BSD-3-Klausel)
+jxl-coder (io.github.awxkee) – Bibliothek zur Dekodierung und Kodierung von JPEG XL-Bildern mit nativer JXL-Unterstützung auf Android API 21+. (Apache-2.0 / BSD-3-Klausel)
 </item>
         <item>
 APNG4Android (com.github.penfeizhou.android.animation) – Kernbibliothek zum Dekodieren und Rendern animierter PNG-Dateien auf Android. (Apache-2.0)

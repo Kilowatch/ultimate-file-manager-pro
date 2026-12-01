@@ -416,7 +416,8 @@ class FilePropertiesBottomSheet : BottomSheetDialogFragment() {
 
                 // Dimensions for images
                 val ext = name.substringAfterLast('.').lowercase()
-                if (!isNetwork && ext in setOf("jpg", "jpeg", "png", "webp", "heic", "heif", "avif", "jxl", "bmp", "gif")) {
+                val isRawImage = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.RAW_EXTENSIONS
+                if (!isNetwork && (ext in setOf("jpg", "jpeg", "png", "webp", "heic", "heif", "avif", "jxl", "bmp", "gif") || isRawImage)) {
                     rowDimensions.visibility = View.VISIBLE
                     txtDimensionsValue.text = "…"
                     val ctx = context?.applicationContext
@@ -426,7 +427,18 @@ class FilePropertiesBottomSheet : BottomSheetDialogFragment() {
                                         za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(ctx, path))
                             val width: Int
                             val height: Int
-                            if (ext == "jxl") {
+                            if (isRawImage) {
+                                val safUri = if (isSaf && ctx != null) {
+                                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(ctx, path)
+                                } else null
+                                val dims = za.kilowatch.ultimatefilemanager.viewer.DngDecodeHelper.readDimensions(
+                                    ctx,
+                                    if (isSaf) null else java.io.File(path),
+                                    safUri
+                                )
+                                width = dims?.first ?: -1
+                                height = dims?.second ?: -1
+                            } else if (ext == "jxl") {
                                 // BitmapFactory cannot read JXL headers; JxlCoder has no getSize().
                                 // Decode at thumbnail size — decodeSampled returns proportional dims.
                                 val (w, h) = try {
@@ -889,6 +901,10 @@ class FilePropertiesBottomSheet : BottomSheetDialogFragment() {
             "orf" -> Pair("Olympus RAW image (.orf)", "Olympus Camera RAW Image (.orf)")
             "pef", "ptx" -> Pair("Pentax RAW image (.${ext})", "Pentax Camera RAW Image (.${ext})")
             "dng" -> Pair("Adobe DNG image (.dng)", "Digital Negative RAW Image (.dng)")
+            "3fr" -> Pair("Hasselblad RAW image (.3fr)", "Hasselblad Camera RAW Image (.3fr)")
+            "rwl" -> Pair("Leica RAW image (.rwl)", "Leica Camera RAW Image (.rwl)")
+            "iiq" -> Pair("Phase One RAW image (.iiq)", "Phase One Camera RAW Image (.iiq)")
+            "mef" -> Pair("Mamiya RAW image (.mef)", "Mamiya Camera RAW Image (.mef)")
             "srw" -> Pair("Samsung RAW image (.srw)", "Samsung Camera RAW Image (.srw)")
             "x3f" -> Pair("Sigma RAW image (.x3f)", "Sigma Foveon RAW Image (.x3f)")
             "erf" -> Pair("Epson RAW image (.erf)", "Epson Camera RAW Image (.erf)")

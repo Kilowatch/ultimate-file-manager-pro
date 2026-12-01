@@ -194,11 +194,12 @@ class AnalyzerDuplicateAdapter(
                 vh.txtSize.text   = Formatter.formatFileSize(ctx, fi.size)
 
                 val ext = fi.filename.substringAfterLast('.', "").lowercase()
-                val iconRes = when (ext) {
-                    "mp4", "mkv", "avi", "mov", "wmv", "flv", "webm", "jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "svg" -> R.drawable.ic_photo_video
-                    "mp3", "m4a", "aac", "flac", "wav", "ogg", "opus" -> R.drawable.ic_audio
-                    "apk", "apks", "xapk", "apkm" -> R.drawable.ic_apps
-                    "zip", "rar", "7z", "tar", "gz" -> R.drawable.ic_folder
+                val iconRes = when {
+                    ext in setOf("mp4", "mkv", "avi", "mov", "wmv", "flv", "webm", "jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "heif", "avif", "jxl", "svg") ||
+                        ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.RAW_EXTENSIONS -> R.drawable.ic_photo_video
+                    ext in setOf("mp3", "m4a", "aac", "flac", "wav", "ogg", "opus") -> R.drawable.ic_audio
+                    ext in setOf("apk", "apks", "xapk", "apkm") -> R.drawable.ic_apps
+                    ext in setOf("zip", "rar", "7z", "tar", "gz") -> R.drawable.ic_folder
                     else -> R.drawable.ic_file
                 }
                 vh.imgFileIcon?.setImageResource(iconRes)

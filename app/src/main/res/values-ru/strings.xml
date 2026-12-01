@@ -18649,6 +18649,17 @@ Your tip has been confirmed! У вас уже есть анонимный про
     <string name="empty_cleaner_error_generic">
 Невозможно отсканировать местоположение: %1$s
 </string>
+
+    <!-- Adobe DNG & Camera RAW Parity -->
+    <string name="exif_write_unsupported_raw">
+Метаданные EXIF ​​можно просматривать для файлов RAW, но разделение на месте поддерживается только для JPEG, PNG и WebP.
+</string>
+    <string name="exif_batch_skipped_raw">
+Убрано %1$d фото; пропущено %2$d файлов RAW, доступных только для чтения.
+</string>
+    <string name="raw_saved_as_jpg_notice">
+Файлы RAW доступны только для чтения — отредактированная копия сохраняется как %1$s
+</string>
 </resources>
 
 

@@ -101,6 +101,13 @@ object FileViewerRouter {
         "xls", "xlsx", "csv", "xlsm", "xltx", "xltm", "xlt", "xlsb"
     )
 
+    // ── Camera RAW (canonical 27-extension set used app-wide) ────────────────
+    val RAW_EXTENSIONS = setOf(
+        "dng", "cr2", "cr3", "crw", "nef", "nrw", "arw", "srf", "sr2",
+        "raf", "rw2", "orf", "pef", "ptx", "srw", "x3f", "erf",
+        "kdc", "dcr", "k25", "mrw", "mos", "mef", "3fr", "rwl", "iiq", "raw"
+    )
+
     // ── Images ───────────────────────────────────────────────────────────────
     val IMAGE_EXTENSIONS = setOf(
         // Common lossy
@@ -120,12 +127,8 @@ object FileViewerRouter {
         // Design & Graphics projects
         "psd", "psb", "ai", "xcf", "kra", "clip",
         // Stereoscopic 3D
-        "mpo", "jps", "pns",
-        // Camera RAW (routed to viewer; decoded where Android/Coil/Exif supports it)
-        "dng", "cr2", "cr3", "crw", "nef", "nrw", "arw", "srf", "sr2",
-        "raf", "rw2", "orf", "pef", "ptx", "srw", "x3f", "erf",
-        "kdc", "dcr", "k25", "mrw", "mos", "raw"
-    )
+        "mpo", "jps", "pns"
+    ) + RAW_EXTENSIONS
 
     // ── PDF ──────────────────────────────────────────────────────────────────
     private val PDF_EXTENSIONS = setOf("pdf")

@@ -90,6 +90,7 @@ class ImageViewerActivity : AppCompatActivity() {
                 add(AnimatedPngDecoder.Factory())
                 add(AvifDecoder.Factory())
                 add(JxlDecoder.Factory())
+                add(DngDecoder.Factory())
                 add(SvgDecoder.Factory())
                 add(SvgzDecoder.Factory())
             }
@@ -317,7 +318,9 @@ class ImageViewerActivity : AppCompatActivity() {
                         minOf(srcRect.height(), resultBmp.height - maxOf(0, srcRect.top)))
                 } else resultBmp
 
-                val ext = file.extension.ifEmpty { "png" }
+                val srcExt = file.extension.lowercase()
+                val isRawSource = DngDecodeHelper.isRawExtension(srcExt)
+                val ext = if (srcExt.isEmpty()) "png" else DngDecodeHelper.writableOutputExtension(srcExt)
                 val editedName = "${file.nameWithoutExtension}_edited.$ext"
                 val outSafOrLocalPath = if (isSaf) {
                     za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getSafChildPath(file.parentFile?.absolutePath ?: "", editedName)
@@ -353,8 +356,12 @@ class ImageViewerActivity : AppCompatActivity() {
                 srcBmp.recycle()
 
                 runOnUiThread {
-                    Toast.makeText(this@ImageViewerActivity,
-                        getString(R.string.image_saved, editedName), Toast.LENGTH_SHORT).show()
+                    val savedMsg = if (isRawSource) {
+                        getString(R.string.raw_saved_as_jpg_notice, editedName)
+                    } else {
+                        getString(R.string.image_saved, editedName)
+                    }
+                    Toast.makeText(this@ImageViewerActivity, savedMsg, Toast.LENGTH_LONG).show()
                 }
             } catch (oom: OutOfMemoryError) {
                 runOnUiThread {
@@ -615,8 +622,29 @@ class ImageViewerActivity : AppCompatActivity() {
                     (drawable as? Animatable)?.start()
 
                     val fileSize = formatFileSize(file.length())
-                    txtInfo.text = "${imageWidth} \u00d7 ${imageHeight}  \u2022  $fileSize"
+                    val extLower = file.extension.lowercase()
+                    val isRaw = DngDecodeHelper.isRawExtension(extLower)
+                    val resolvedUri = dataToLoad as? android.net.Uri
+                    val badge = if (isRaw) "  \u2022  ${extLower.uppercase()}" else ""
+                    txtInfo.text = "${imageWidth} \u00d7 ${imageHeight}  \u2022  $fileSize$badge"
                     txtInfo.visibility = View.VISIBLE
+
+                    if (isRaw) {
+                        lifecycleScope.launch(Dispatchers.IO) {
+                            val dims = DngDecodeHelper.readDimensions(
+                                this@ImageViewerActivity,
+                                if (resolvedUri == null) file else null,
+                                resolvedUri
+                            )
+                            if (dims != null) {
+                                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                                    if (!isFinishing && !isDestroyed) {
+                                        txtInfo.text = "${dims.first} \u00d7 ${dims.second}  \u2022  $fileSize$badge"
+                                    }
+                                }
+                            }
+                        }
+                    }
 
                     progressBar.visibility = View.GONE
 
@@ -626,15 +654,21 @@ class ImageViewerActivity : AppCompatActivity() {
                     }
                 },
                 onError = { _ ->
+                    val resolvedUri = dataToLoad as? android.net.Uri
                     lifecycleScope.launch(Dispatchers.IO) {
-                        val bmp = try {
-                            val exif = android.media.ExifInterface(file.absolutePath)
-                            exif.thumbnailBitmap ?: exif.thumbnailBytes?.let { bytes ->
-                                android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                            } ?: za.kilowatch.ultimatefilemanager.media.FFmpegThumbnailHelper.extractVideoFrame(file.absolutePath, 0, 1920, 1080)
-                        } catch (_: Throwable) {
-                            za.kilowatch.ultimatefilemanager.media.FFmpegThumbnailHelper.extractVideoFrame(file.absolutePath, 0, 1920, 1080)
-                        }
+                        val bmp = DngDecodeHelper.decodeForViewer(
+                            this@ImageViewerActivity,
+                            if (resolvedUri == null) file else null,
+                            resolvedUri,
+                            2048
+                        )
+                        val realDims = if (bmp != null && DngDecodeHelper.isRawExtension(file.extension)) {
+                            DngDecodeHelper.readDimensions(
+                                this@ImageViewerActivity,
+                                if (resolvedUri == null) file else null,
+                                resolvedUri
+                            )
+                        } else null
 
                         kotlinx.coroutines.withContext(Dispatchers.Main) {
                             if (bmp != null && !isFinishing && !isDestroyed) {
@@ -642,7 +676,11 @@ class ImageViewerActivity : AppCompatActivity() {
                                 imageHeight = bmp.height
                                 imageView.setImageBitmap(bmp)
                                 val fileSize = formatFileSize(file.length())
-                                txtInfo.text = "${imageWidth} \u00d7 ${imageHeight}  \u2022  $fileSize"
+                                val extLower = file.extension.lowercase()
+                                val badge = if (DngDecodeHelper.isRawExtension(extLower)) "  \u2022  ${extLower.uppercase()}" else ""
+                                val dispW = realDims?.first ?: imageWidth
+                                val dispH = realDims?.second ?: imageHeight
+                                txtInfo.text = "${dispW} \u00d7 ${dispH}  \u2022  $fileSize$badge"
                                 txtInfo.visibility = View.VISIBLE
                                 progressBar.visibility = View.GONE
                                 imageView.post {

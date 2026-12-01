@@ -83,26 +83,32 @@ object CustomIconManager {
         if (!file.exists() || !file.canRead()) return false
 
         val ext = file.extension.lowercase()
+        val isRaw = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.RAW_EXTENSIONS
         val supported = setOf("png", "jpg", "jpeg", "webp", "bmp", "gif", "heic", "heif")
-        if (ext !in supported) return false
+        if (ext !in supported && !isRaw) return false
 
         return try {
-            // 1. Decode bounds to compute subsampling
-            val boundsOptions = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(sourcePath, boundsOptions)
-            if (boundsOptions.outWidth <= 0 || boundsOptions.outHeight <= 0) return false
+            val decoded = if (isRaw) {
+                za.kilowatch.ultimatefilemanager.viewer.DngDecodeHelper.decodeForThumbnail(context, file, null, 512)
+                    ?: return false
+            } else {
+                // 1. Decode bounds to compute subsampling
+                val boundsOptions = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(sourcePath, boundsOptions)
+                if (boundsOptions.outWidth <= 0 || boundsOptions.outHeight <= 0) return false
 
-            var sampleSize = 1
-            while (boundsOptions.outWidth / (sampleSize * 2) >= 512 && boundsOptions.outHeight / (sampleSize * 2) >= 512) {
-                sampleSize *= 2
-            }
+                var sampleSize = 1
+                while (boundsOptions.outWidth / (sampleSize * 2) >= 512 && boundsOptions.outHeight / (sampleSize * 2) >= 512) {
+                    sampleSize *= 2
+                }
 
-            // 2. Decode sampled bitmap
-            val decodeOptions = BitmapFactory.Options().apply {
-                inSampleSize = sampleSize
-                inPreferredConfig = Bitmap.Config.ARGB_8888
+                // 2. Decode sampled bitmap
+                val decodeOptions = BitmapFactory.Options().apply {
+                    inSampleSize = sampleSize
+                    inPreferredConfig = Bitmap.Config.ARGB_8888
+                }
+                BitmapFactory.decodeFile(sourcePath, decodeOptions) ?: return false
             }
-            val decoded = BitmapFactory.decodeFile(sourcePath, decodeOptions) ?: return false
 
             // 3. Center crop to 1:1 square
             val minDim = Math.min(decoded.width, decoded.height)

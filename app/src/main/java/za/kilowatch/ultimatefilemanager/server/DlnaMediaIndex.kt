@@ -136,7 +136,35 @@ object DlnaMediaIndex {
         "bmp"  to "image/bmp",
         "webp" to "image/webp",
         "heic" to "image/heic",
-        "svg"  to "image/svg+xml"
+        "svg"  to "image/svg+xml",
+        // Adobe DNG & Camera RAW
+        "dng"  to "image/x-adobe-dng",
+        "cr2"  to "image/x-canon-cr2",
+        "cr3"  to "image/x-canon-cr3",
+        "crw"  to "image/x-canon-crw",
+        "nef"  to "image/x-nikon-nef",
+        "nrw"  to "image/x-nikon-nrw",
+        "arw"  to "image/x-sony-arw",
+        "srf"  to "image/x-sony-srf",
+        "sr2"  to "image/x-sony-sr2",
+        "orf"  to "image/x-olympus-orf",
+        "rw2"  to "image/x-panasonic-rw2",
+        "raf"  to "image/x-fuji-raf",
+        "pef"  to "image/x-pentax-pef",
+        "ptx"  to "image/x-raw",
+        "srw"  to "image/x-samsung-srw",
+        "x3f"  to "image/x-sigma-x3f",
+        "erf"  to "image/x-epson-erf",
+        "kdc"  to "image/x-kodak-kdc",
+        "dcr"  to "image/x-kodak-dcr",
+        "k25"  to "image/x-kodak-k25",
+        "mrw"  to "image/x-minolta-mrw",
+        "mos"  to "image/x-raw",
+        "mef"  to "image/x-raw",
+        "3fr"  to "image/x-hasselblad-3fr",
+        "rwl"  to "image/x-raw",
+        "iiq"  to "image/x-raw",
+        "raw"  to "image/x-raw"
     )
 
     // =================================================================

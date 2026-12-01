@@ -18649,6 +18649,17 @@ Loyalty Pass відновлено! %1$d балів синхронізовано.
     <string name="empty_cleaner_error_generic">
 Неможливо сканувати місцезнаходження: %1$s
 </string>
+
+    <!-- Adobe DNG & Camera RAW Parity -->
+    <string name="exif_write_unsupported_raw">
+Метадані EXIF ​​можна переглядати для файлів RAW, але видалення на місці підтримується лише для JPEG, PNG і WebP.
+</string>
+    <string name="exif_batch_skipped_raw">
+Очищено %1$d фотографій; пропущено файл(и) RAW лише для читання %2$d.
+</string>
+    <string name="raw_saved_as_jpg_notice">
+Файли RAW доступні лише для читання — збережена відредагована копія як %1$s
+</string>
 </resources>
 
 

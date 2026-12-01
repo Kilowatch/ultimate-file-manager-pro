@@ -545,6 +545,9 @@ EMC ECS NFS İstemcisi (com.emc.ecs:nfs-client) — Ağ paylaşım erişimi içi
 libnfs (sahlberg/libnfs) — NFSv2, NFSv3 ve NFSv4\'ü destekleyen yerel NFS istemci kitaplığı. (LGPL-2.1 / BSD-2-Maddesi)
 </item>
         <item>
+LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — yerel kamera RAW ve Adobe DNG görüntü kod çözme kitaplığı. (CDDL-1.0 / LGPL-2.1)
+</item>
+        <item>
 Apache MINA SSHD (org.apache.sshd) — güvenli ağ paylaşımı erişimi ve barındırma için kapsamlı SSHD çekirdeği, SFTP ve SCP istemci kitaplığı. (Apache-2.0)
 </item>
         <item>

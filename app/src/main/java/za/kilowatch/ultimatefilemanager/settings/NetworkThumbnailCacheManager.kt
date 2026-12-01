@@ -279,6 +279,7 @@ class NetworkThumbnailCacheManager(private val context: Context) {
         val hashName = hashBytes.joinToString("") { "%02x".format(it) } + ".webp"
         val destFile = File(cacheFolder, hashName)
 
+        val isRaw = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.RAW_EXTENSIONS
         val tempFile = if (isVideo || isApk || isAudio) File(context.cacheDir, "temp_thumb_${System.currentTimeMillis()}.$ext") else null
 
         var finalBitmap: Bitmap? = null
@@ -444,6 +445,39 @@ class NetworkThumbnailCacheManager(private val context: Context) {
                     }
                 }
 
+                if (isRaw && isRandomAccessCapable) {
+                    // ── Random-access RAW/DNG embedded preview path (reads only TIFF header + preview) ──
+                    var randomAccess: IRandomAccessFile? = null
+                    try {
+                        randomAccess = when (effectiveShare.type) {
+                            ShareType.SMB          -> SmbShareClient.openRandomAccessFile(effectiveShare, effectivePath)
+                            ShareType.SFTP,
+                            ShareType.SCP          -> SshShareClient.openRandomAccessFile(effectiveShare, effectivePath)
+                            ShareType.FTP          -> FtpShareClient.openRandomAccessFile(effectiveShare, effectivePath)
+                            ShareType.GOOGLE_DRIVE -> GoogleDriveShareClient.openRandomAccessFile(effectiveShare, effectivePath)
+                            ShareType.DROPBOX      -> DropboxShareClient.openRandomAccessFile(effectiveShare, effectivePath)
+                            ShareType.AWS_S3,
+                            ShareType.IDRIVE_E2    -> S3ShareClient.openRandomAccessFile(effectiveShare, effectivePath)
+                            ShareType.ONEDRIVE     -> OnedriveShareClient.openRandomAccessFile(effectiveShare, effectivePath)
+                            ShareType.NFS          -> NfsShareClient.openRandomAccessFile(effectiveShare, effectivePath)
+                            ShareType.DLNA         -> DlnaShareClient.openRandomAccessFile(effectiveShare, effectivePath)
+                            ShareType.WEBDAV       -> WebDavShareClient.openRandomAccessFile(effectiveShare, effectivePath)
+                            else -> null
+                        }
+                        if (randomAccess != null) {
+                            val seekable = za.kilowatch.ultimatefilemanager.viewer.DngDecodeHelper.fromIRandomAccessFile(randomAccess)
+                            withTimeout(RETRIEVER_TIMEOUT_MS) {
+                                val rawBmp = za.kilowatch.ultimatefilemanager.viewer.DngDecodeHelper.extractEmbeddedPreview(seekable, THUMB_MAX_PX)
+                                finalBitmap = rawBmp?.let { scaleBitmap(it) }
+                            }
+                        }
+                    } catch (e: Exception) {
+                        GoRoLog.d("UFM_CACHE", "Remote random-access RAW preview failed for ${networkFile.path}: ${e.message}")
+                    } finally {
+                        try { randomAccess?.close() } catch (_: Exception) {}
+                    }
+                }
+
                 if (finalBitmap == null) {
                     // ── Stream / download path ─────────────────────────────────────────────
                     try {
@@ -464,7 +498,39 @@ class NetworkThumbnailCacheManager(private val context: Context) {
                         }
 
                         inputStream.use { stream: InputStream ->
-                            if (isImage) {
+                            if (isRaw) {
+                                // Disk-backed temp-file fallback for stream-only shares or RAWs without an embedded TIFF preview.
+                                // Capped at 40 MB on Mobile and 20 MB on Android TV; falls back to generic RAW icon if exceeded.
+                                val isTv = context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)
+                                val rawLimit = if (isTv) 20L * 1024 * 1024 else 40L * 1024 * 1024
+                                if (networkFile.size <= 0L || networkFile.size <= rawLimit) {
+                                    val rawTempFile = File(context.cacheDir, "temp_raw_thumb_${System.nanoTime()}.$ext")
+                                    try {
+                                        var totalRead = 0L
+                                        var exceeded = false
+                                        FileOutputStream(rawTempFile).use { fos ->
+                                            val buf = ByteArray(65536)
+                                            var n: Int
+                                            while (stream.read(buf).also { n = it } != -1) {
+                                                totalRead += n
+                                                if (totalRead > rawLimit) {
+                                                    exceeded = true
+                                                    break
+                                                }
+                                                fos.write(buf, 0, n)
+                                            }
+                                        }
+                                        if (!exceeded && totalRead > 0L) {
+                                            val rawBmp = za.kilowatch.ultimatefilemanager.viewer.DngDecodeHelper.decodeForThumbnail(
+                                                context, rawTempFile, null, THUMB_MAX_PX
+                                            )
+                                            finalBitmap = rawBmp?.let { scaleBitmap(it) }
+                                        }
+                                    } finally {
+                                        if (rawTempFile.exists()) rawTempFile.delete()
+                                    }
+                                }
+                            } else if (isImage) {
                                 // Read the complete image (up to 5 MB) for reliable decode.
                                 // A partial-read strategy does not work for JPEG: BitmapFactory
                                 // returns a non-null but incomplete bitmap from truncated data,

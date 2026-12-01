@@ -545,6 +545,9 @@ EMC ECS NFS Client (com.emc.ecs:nfs-client) — клієнтська біблі�
 libnfs (sahlberg/libnfs) — власна клієнтська бібліотека NFS, що підтримує NFSv2, NFSv3 і NFSv4. (LGPL-2.1 / BSD-2-Clause)
 </item>
         <item>
+LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — рідна бібліотека для декодування зображень RAW і Adobe DNG. (CDDL-1.0 / LGPL-2.1)
+</item>
+        <item>
 Apache MINA SSHD (org.apache.sshd) — комплексна клієнтська бібліотека ядра SSHD, SFTP і SCP для безпечного спільного доступу до мережі та розміщення. (Apache-2.0)
 </item>
         <item>
@@ -563,10 +566,10 @@ Firebase Analytics — аналітична платформа Google, яка д
 Компоненти матеріального дизайну — бібліотека інтерфейсу Google для чіткого, узгодженого інтерфейсу. (Apache-2.0)
 </item>
         <item>
-Room Persistence Library — рівень абстракції SQLite для локального індексування метаданих. (Apache-2.0)
+Room Persistence Library — SQLite abstraction layer for local metadata indexing. (Apache-2.0)
 </item>
         <item>
-zip4j (net.lingala.zip4j) — вдосконалена бібліотека ZIP для архівів, захищених паролем і зашифрованих AES. (Apache-2.0)
+zip4j (net.lingala.zip4j) — advanced ZIP library for password-protected and AES-encrypted archives. (Apache-2.0)
 </item>
         <item>
 Apache Commons Compress — бібліотека для читання та запису різних форматів архівів (7z, zip, tar тощо). (Apache-2.0)
@@ -626,7 +629,7 @@ ViewPager2 — бібліотека Android для ковзання між фр�
 Lottie (com.airbnb.android:lottie) v6.3.0 — бібліотека анімації для рендерингу анімації Adobe After Effects на Android, яка використовується для плавної анімації інтерфейсу користувача в усій програмі. (Apache-2.0)
 </item>
         <item>
-Повітряна куля (com.github.skydoves:balloon) v1.7.6 — легка бібліотека спливаючих підказок і покажчиків для Android, яка використовується для інтерактивних інтерфейсів. (Apache-2.0)
+Balloon (com.github.skydoves:balloon) v1.7.6 — lightweight Android tooltip and directional pointer library used for interactive UI guides. (Apache-2.0)
 </item>
         <item>
 Ktor (io.ktor) — легкий веб-фреймворк, який використовується для роботи локального файлового сервера. (Apache-2.0)
@@ -653,13 +656,13 @@ Gson (com.google.code.gson) — бібліотека обробки JSON, яка
 ZXing (com.google.zxing:core) — бібліотека обробки зображень штрих-кодів. (Apache-2.0)
 </item>
         <item>
-gifencoder (com.squareup:gifencoder) — чиста бібліотека кодування GIF Java для створення анімованих файлів GIF із вибраних зображень. (Apache-2.0)
+gifencoder (com.squareup:gifencoder) — чиста бібліотека кодування GIF Java для створення анімованих GIF-файлів із вибраних зображень. (Apache-2.0)
 </item>
         <item>
 AndroidX ExifInterface (androidx.exifinterface:exifinterface) — бібліотека для читання, запису та видалення метаданих EXIF ​​і GPS у форматах зображень JPEG, PNG, WebP, HEIF і DNG. (Apache-2.0)
 </item>
         <item>
-Amazon Appstore SDK — обробляє додаткові покупки підказок у програмі на пристроях Amazon. (Власність)
+Amazon Appstore SDK — processes optional in-app tip purchases on Amazon devices. (Власний)
 </item>
         <item>
 jaudiotagger (com.github.AdrienPoupa:jaudiotagger) — бібліотека аудіотегів для читання та редагування метаданих і обкладинок у форматах MP3, FLAC, M4A, OGG, OPUS, WAV і WMA. (LGPL-3.0 / LGPL-2.1)

@@ -69,6 +69,16 @@ data class ExifPrivacyOptions(
  */
 object ExifPrivacyManager {
 
+    private val WRITABLE_EXIF_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp")
+
+    /**
+     * Returns true iff AndroidX [ExifInterface.saveAttributes] supports writing EXIF in-place.
+     * Adobe DNG and camera RAW files are read-only for EXIF operations.
+     */
+    fun isWritableFormat(file: File): Boolean {
+        return file.extension.lowercase() in WRITABLE_EXIF_EXTENSIONS
+    }
+
     private val GPS_ATTRIBUTES = arrayOf(
         ExifInterface.TAG_GPS_LATITUDE,
         ExifInterface.TAG_GPS_LATITUDE_REF,
@@ -243,6 +253,7 @@ object ExifPrivacyManager {
      * Remove GPS geotags only from a single file in-place.
      */
     fun removeGpsOnly(context: Context? = null, file: File): Boolean {
+        if (!isWritableFormat(file)) return false
         val isSaf = context != null && (file is za.kilowatch.ultimatefilemanager.storage.SafFile ||
                     za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(file.absolutePath) ||
                     za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(context, file.absolutePath))
@@ -293,6 +304,7 @@ object ExifPrivacyManager {
      * Can write in-place if destination equals source, or create a cleaned copy.
      */
     fun stripMetadata(context: Context? = null, sourceFile: File, destinationFile: File, options: ExifPrivacyOptions): Boolean {
+        if (!isWritableFormat(sourceFile)) return false
         val isSaf = context != null && (sourceFile is za.kilowatch.ultimatefilemanager.storage.SafFile ||
                     destinationFile is za.kilowatch.ultimatefilemanager.storage.SafFile ||
                     za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(sourceFile.absolutePath) ||
@@ -420,6 +432,9 @@ object ExifPrivacyManager {
 
         files.forEachIndexed { index, file ->
             onProgress(index + 1, files.size)
+            if (!isWritableFormat(file)) {
+                return@forEachIndexed
+            }
             try {
                 val destFile = if (outputDir == null) {
                     file // In-place overwrite

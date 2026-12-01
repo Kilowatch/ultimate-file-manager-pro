@@ -545,6 +545,9 @@ smbj (hierynomus/smbj) — реализация Java SMB2/SMB3, использу
 libnfs (sahlberg/libnfs) — собственная клиентская библиотека NFS, поддерживающая NFSv2, NFSv3 и NFSv4. (пункт LGPL-2.1/BSD-2)
 </item>
         <item>
+LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — встроенная библиотека декодирования изображений RAW камеры и Adobe DNG. (CDDL-1.0 / LGPL-2.1)
+</item>
+        <item>
 Apache MINA SSHD (org.apache.sshd) — комплексное ядро ​​SSHD, клиентская библиотека SFTP и SCP для безопасного доступа к общим сетевым ресурсам и хостинга. (Апач-2.0)
 </item>
         <item>
@@ -623,7 +626,7 @@ Porter SDK (com.github.d4rken-org.porter-api) — Android SDK, обеспечи�
 ViewPager2 — Android-библиотека для перемещения между фрагментами и макетами. (Апач-2.0)
 </item>
         <item>
-Lottie (com.airbnb.android:lottie) v6.3.0 — анимационная библиотека для рендеринга анимации Adobe After Effects на Android, используемая для плавной анимации пользовательского интерфейса во всем приложении. (Апач-2.0)
+Lottie (com.airbnb.android:lottie) v6.3.0 — анимационная библиотека для рендеринга анимации Adobe After Effects непосредственно на Android, используемая для плавной анимации пользовательского интерфейса во всем приложении. (Апач-2.0)
 </item>
         <item>
 Balloon (com.github.skydoves:balloon) v1.7.6 — облегченная всплывающая подсказка Android и библиотека указателей направления, используемая для интерактивных руководств по пользовательскому интерфейсу. (Апач-2.0)

@@ -18661,6 +18661,17 @@ No hay almacenamiento local legible disponible
     <string name="empty_cleaner_error_generic">
 No se puede escanear la ubicación: %1$s
 </string>
+
+    <!-- Adobe DNG & Camera RAW Parity -->
+    <string name="exif_write_unsupported_raw">
+Los metadatos EXIF ​​se pueden ver para archivos RAW, pero la eliminación in situ solo se admite para JPEG, PNG y WebP.
+</string>
+    <string name="exif_batch_skipped_raw">
+Se limpiaron %1$d fotos; omitió %2$d archivo(s) RAW de solo lectura.
+</string>
+    <string name="raw_saved_as_jpg_notice">
+Los archivos RAW son de solo lectura: copia editada guardada como %1$s
+</string>
 </resources>
 
 

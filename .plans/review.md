@@ -1,32 +1,31 @@
-# Code Review: Empty Folder Cleaner (Issue #69)
+# Code Review: Full Adobe DNG & Camera RAW Image Parity
 
 ## Summary
-The Empty Folder Cleaner implementation across `EmptyFolderCleanerEngine`, `EmptyFolderCleanerViewModel`, `EmptyFolderCleanerAdapter`, `EmptyFolderCleanerActivity`, `EmptyFolderCleanerPreferenceManager`, Storage Analyzer, and the File Browser entry points is clean, well-structured, and adheres closely to UFM's Kotlin, Coroutine, `UFMStandard`, TV/Mobile dual-layout, and registration conventions. Safety invariants (live post-order DFS, `listFiles() == null` fail-safe, symlink/loop guard, `Android/` & UFM internal exclusions, and bottom-up TOCTOU re-verified non-recursive deletion) are solid and verified by 10 passing plain-JUnit tests. No **Critical** or **Major** defects were found; 3 **Minor** edge-case improvements and 1 **Suggestion** are noted below.
+Overall implementation quality is strong. The 3-tier decoding architecture cleanly separates pure-JVM TIFF/DNG parsing (`RawTiffParser.kt`), dynamically linked native LibRaw 0.22.3 JNI (`libraw.so` + `libraw_jni.so`), and Android platform/Coil 3 integration (`DngDecodeHelper.kt`, `DngDecoder.kt`), with zero compilation errors, 11/11 passing JVM unit tests (including real-world `images/sample1.dng`), a passing `assembleMobileGoogleRelease` R8 build across all 4 ABIs, and verified translations across all 17 locales. Review identified **0 Critical**, **1 Major**, **2 Minor**, and **1 Suggestion** findings.
 
 ## Findings
 
 ### 🔴 Critical
-- None.
+None.
 
 ### 🟠 Major
-- None.
+- **[app/src/main/cpp/libraw_jni.cpp:128, 154-165, 230]** Missing JNI `env->ExceptionCheck()` / `env->ExceptionClear()` guards after `Bitmap.createBitmap` and `NewByteArray` allocations — On low-RAM Android TV devices, if `Bitmap.createBitmap` or `NewByteArray` throws `OutOfMemoryError`, a pending JNI exception remains on `JNIEnv` if any subsequent JNI call is invoked before returning to Kotlin. — *Suggested fix: Check `if (env->ExceptionCheck()) { env->ExceptionClear(); return nullptr; }` immediately after `CallStaticObjectMethod` in `createAndroidBitmap()` and after `NewByteArray()` in `nativeExtractThumbJpeg()`, and explicitly `DeleteLocalRef` temporary class/config refs.*
 
 ### 🟡 Minor
-- **[EmptyFolderCleanerActivity.kt:271-293]** *Drive spinner selection can desync on configuration change (rotation).* In Drive Mode, if the user switches from Drive 0 to Drive 1 and rotates the screen, `setupDrivePicker()` re-selects `initialTargetPath` (Drive 0) while the surviving `ViewModel` still holds Drive 1's scan results. — *Suggested fix: Expose `currentRootPath` from `EmptyFolderCleanerViewModel` and compute `initialIdx` from `viewModel.currentRootPath.ifEmpty { initialTargetPath }`.*
-- **[EmptyFolderCleanerActivity.kt:222]** *SAF-backed removable volume check requires `dir.exists()` first.* On Android 11+ mounts where POSIX `File.exists()` returns `false` even though a SAF tree grant exists, `dir.exists() && (dir.canRead() || SafTreeManager.hasTreePermissionForPath(...))` could hide an accessible SAF volume. — *Suggested fix: Change condition to `(dir.exists() && dir.canRead()) || SafTreeManager.hasTreePermissionForPath(this, dir.absolutePath)`.*
-- **[EmptyFolderCleanerActivity.kt:301-306]** *Folder Mode `selectedVolumeRootPath` fallback for `saf://` paths.* When Folder Mode is launched on a custom SAF location (`saf://<id>/sub/folder`), `IndexingRepository.resolveStorageForPath(normTarget)` returns an empty `volumeRoot` and falls back to `"/storage/emulated/0"`, which breaks `EXTRA_MOUNT_PATH` if the user taps Inspect Folder. — *Suggested fix: When `normTarget.startsWith("saf://")`, derive `selectedVolumeRootPath` as `"saf://" + normTarget.removePrefix("saf://").substringBefore("/")`.*
+- **[app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/DngDecodeHelper.kt:186, 200, 212, 231, 245, 257, 273, 285, 301, 319]** Unnecessary `!!` non-null assertions on `file` after checking `localReadable` — Violates the Kotlin Correctness checklist (`prefer safe calls or local val`). — *Suggested fix: Replace `val localReadable = file != null && file.exists() && file.canRead()` with `val readableFile = file?.takeIf { it.exists() && it.canRead() }` and use `readableFile` directly with zero `!!` assertions.*
+- **[app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/DngDecodeHelper.kt:152, 160, 192, 206, 213, 237, 251, 258, 279, 296, 304, 312, 324]** Broad `catch (_: Throwable) {}` blocks can swallow coroutine `CancellationException` and hide diagnostic details — If a decode coroutine is cancelled mid-flight (e.g., user swipes rapidly in slideshow or scrolls fast in file browser), catching `Throwable` without rethrowing `CancellationException` delays cancellation. — *Suggested fix: Rethrow `kotlinx.coroutines.CancellationException` (or catch `Exception` + `OutOfMemoryError` explicitly) and log at `GoRoLog.d`.*
 
 ### 🔵 Suggestions
-- **[EmptyFolderCleanerViewModel.kt:43-44]** *Use `SharedFlow` for one-shot deletion toast event.* `_lastDeleteResult` is currently a `MutableStateFlow<DeleteResult?>(null)` with manual `consumeDeleteResult()`. Switching to `MutableSharedFlow<DeleteResult>(extraBufferCapacity = 1)` removes the manual consume boilerplate and aligns with one-shot event best practices.
+- **[app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/DngDecoder.kt:23]** Coil `sourceResult.source.file()` for `content://` SAF URIs — Calling `source.file()` on a `content://` URI causes Coil to stream the file into its disk cache before decoding. While this is heap-safe (no 50 MB RAM copy), adding a dedicated SAF `ParcelFileDescriptor` fast-path for `content://` DNGs in the future would also avoid the temporary disk write.
 
 ## Checklist Coverage
-- **Kotlin Correctness:** Clean (zero `!!`, sealed `UiState`, immutable `data class` models, no blocking calls on Main thread).
-- **Coroutines & Flow:** Clean (`viewModelScope`, `Dispatchers.IO`, `repeatOnLifecycle(Lifecycle.State.STARTED)`, cancellable jobs, `ensureActive()`).
-- **XML Views, Layouts & UFMStandard:** Clean (56dp Mobile / 72dp TV headers, `bg_dialog_glass` + `R.style.UFM_Dialog` + transparent window + embedded buttons, custom `item_dropdown_popup` / `item_tv_spinner_dropdown` spinners, TV D-pad focus selectors, `contentDescription` on interactive icons).
-- **Android Lifecycle & Architecture:** Clean (no Context/View leaks in ViewModel, zero concrete Activity casts in `FileBrowserFragment`).
-- **Performance:** Clean (`RecyclerView` + `ListAdapter` + `DiffUtil`, throttled scan progress updates).
-- **UFM Conventions, Flavours & R8:** Clean (`attachBaseContext`, `enableEdgeToEdge()`, Mobile+TV layouts, full Icon/Toolbar/SettingsBackup registrations, flavour `app/src/foss/res/` sweep verified, zero new dependencies / R8 impact, `translate_strings.py verify` passed).
-- **Tests:** Clean (10 plain-JUnit tests in `EmptyFolderCleanerEngineTest.kt`, zero `android.util.Log` in pure engine).
+- **Kotlin Correctness:** 2 Minor findings in `DngDecodeHelper.kt` (`!!` assertions and `Throwable` catches). All other modified Kotlin files are clean.
+- **Coroutines & Flow:** Clean (`lifecycleScope.launch(Dispatchers.IO)` + `withContext(Dispatchers.Main)` + `!isFinishing && !isDestroyed` / `isAdded` guards; zero `GlobalScope` or `runBlocking`).
+- **XML Views, Layouts & UFMStandard:** Clean (`cardRawReadOnlyNotice` in `activity_exif_tools.xml` matches existing card tokens).
+- **Android Lifecycle & Architecture:** Clean (zero concrete Activity casts in Fragments; zero Context/View leaks; `FileTagsManager.writeExifTags` stays read-only for RAWs).
+- **Performance:** Clean (disk-backed Coil decoder, 2048px viewer cap, 512px thumbnail cap, `half_size = 1` downscaling, `IRandomAccessFile` range-read network preview extraction, 40 MB Mobile / 20 MB TV cap with guaranteed temp-file cleanup).
+- **UFM Conventions, Flavours & R8:** Clean (targeted JNI keep rule only, zero blanket wildcards, flavour override sweep clean, LibRaw 0.22.3 dynamically linked as `libraw.so` + `libraw_jni.so` with 16 KB alignment and CDDL-1.0 / LGPL-2.1 attribution, translations verified).
+- **Tests:** Clean (`RawTiffParser` has zero `android.util.Log` calls; 11/11 plain-JUnit tests pass including real `sample1.dng`; proved able to catch SubIFD orientation inheritance bug before going green).
 
 ## Verdict
-**Approve** — All 3 minor findings and 1 suggestion have been applied and verified (`EmptyFolderCleanerActivity.kt`, `EmptyFolderCleanerViewModel.kt`). Ready for `/securitycheck`.
+**Approve with minor fixes** — Fixing the 1 Major JNI exception-handling guard (`libraw_jni.cpp`) and the 2 Minor Kotlin hygiene items (`DngDecodeHelper.kt`) is quick and strongly recommended before proceeding to `/securitycheck`.

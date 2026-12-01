@@ -2680,61 +2680,17 @@ class FileAdapter(
             val isSaf = file is za.kilowatch.ultimatefilemanager.storage.SafFile ||
                         za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(file.absolutePath) ||
                         za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(itemView.context, file.absolutePath)
-            if (isSaf) {
-                return try {
-                    val inStream = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(itemView.context, file.absolutePath)
-                    if (inStream != null) {
-                        inStream.use { stream ->
-                            val exif = androidx.exifinterface.media.ExifInterface(stream)
-                            val exifBmp = exif.thumbnailBitmap
-                            if (exifBmp != null) return exifBmp
-                            val bytes = exif.thumbnailBytes
-                            if (bytes != null) {
-                                val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                                android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
-                                val sampledOpts = android.graphics.BitmapFactory.Options().apply {
-                                    inSampleSize = maxOf(1, maxOf(opts.outWidth, opts.outHeight) / maxDim)
-                                }
-                                return android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, sampledOpts)
-                            }
-                        }
-                    }
-                    val rawStream = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(itemView.context, file.absolutePath)
-                    if (rawStream != null) {
-                        rawStream.use { s ->
-                            val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                            android.graphics.BitmapFactory.decodeStream(s, null, opts)
-                            if (opts.outWidth > 0 && opts.outHeight > 0) {
-                                val sample = maxOf(1, maxOf(opts.outWidth, opts.outHeight) / maxDim)
-                                val decodeStream = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(itemView.context, file.absolutePath)
-                                decodeStream?.use { s2 ->
-                                    val sampledOpts = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
-                                    return android.graphics.BitmapFactory.decodeStream(s2, null, sampledOpts)
-                                }
-                            }
-                        }
-                    }
-                    null
-                } catch (_: Throwable) { null }
-            }
-            return try {
-                val exif = android.media.ExifInterface(file.absolutePath)
-                val exifBmp = exif.thumbnailBitmap
-                if (exifBmp != null) return exifBmp
-                val bytes = exif.thumbnailBytes
-                if (bytes != null) {
-                    val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                    android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
-                    val sampledOpts = android.graphics.BitmapFactory.Options().apply {
-                        inSampleSize = maxOf(1, maxOf(opts.outWidth, opts.outHeight) / maxDim)
-                    }
-                    android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, sampledOpts)
-                } else {
-                    za.kilowatch.ultimatefilemanager.media.FFmpegThumbnailHelper.extractVideoFrame(file.absolutePath, 0, maxDim, maxDim)
-                }
-            } catch (_: Throwable) {
-                za.kilowatch.ultimatefilemanager.media.FFmpegThumbnailHelper.extractVideoFrame(file.absolutePath, 0, maxDim, maxDim)
-            }
+            val safUri = if (isSaf) {
+                (file as? za.kilowatch.ultimatefilemanager.storage.SafFile)?.documentUri
+                    ?: za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(itemView.context, file.absolutePath)
+            } else null
+
+            return za.kilowatch.ultimatefilemanager.viewer.DngDecodeHelper.decodeForThumbnail(
+                itemView.context,
+                if (isSaf) null else file,
+                safUri,
+                maxDim
+            )
         }
     }
 

@@ -234,6 +234,7 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
                 add(AnimatedPngDecoder.Factory())
                 add(AvifDecoder.Factory())
                 add(JxlDecoder.Factory())
+                add(za.kilowatch.ultimatefilemanager.viewer.DngDecoder.Factory())
                 add(SvgDecoder.Factory())
                 add(za.kilowatch.ultimatefilemanager.viewer.SvgzDecoder.Factory())
             }

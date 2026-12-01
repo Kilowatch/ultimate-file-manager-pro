@@ -545,6 +545,9 @@ Client NFS EMC ECS (com.emc.ecs:nfs-client) : bibliothèque client NFS v3 pour l
 libnfs (sahlberg/libnfs) — bibliothèque client NFS native prenant en charge NFSv2, NFSv3 et NFSv4. (Clause LGPL-2.1 / BSD-2)
 </item>
         <item>
+LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — bibliothèque de décodage d\'images natives RAW et Adobe DNG. (CDDL-1.0 / LGPL-2.1)
+</item>
+        <item>
 Apache MINA SSHD (org.apache.sshd) — bibliothèque client complète SSHD, SFTP et SCP pour un accès et un hébergement sécurisés aux partages réseau. (Apache-2.0)
 </item>
         <item>

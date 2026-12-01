@@ -130,6 +130,28 @@
                 android:paddingHorizontal="16dp"
                 android:paddingTop="8dp">
 
+                <!-- Read-Only RAW Notice Banner (shown when inspecting .dng or camera RAW) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardRawReadOnlyNotice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:visibility="gone"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="?attr/colorOutline"
+                    app:strokeWidth="1dp">
+
+                    <TextView
+                        android:id="@+id/txtRawReadOnlyNotice"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="12dp"
+                        android:text="@string/exif_write_unsupported_raw"
+                        android:textColor="?android:attr/textColorSecondary"
+                        android:textSize="13sp" />
+                </com.google.android.material.card.MaterialCardView>
+
                 <!-- 📍 Location & Geotags Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardLocation"

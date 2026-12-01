@@ -18625,6 +18625,17 @@ Aucun stockage local lisible disponible
     <string name="empty_cleaner_error_generic">
 Impossible de scanner l\'emplacement : %1$s
 </string>
+
+    <!-- Adobe DNG & Camera RAW Parity -->
+    <string name="exif_write_unsupported_raw">
+Les métadonnées EXIF ​​peuvent être visualisées pour les fichiers RAW, mais la suppression sur place n\'est prise en charge que pour les fichiers JPEG, PNG et WebP.
+</string>
+    <string name="exif_batch_skipped_raw">
+%1$d photo(s) nettoyée(s) ; %2$d fichier(s) RAW en lecture seule ignoré.
+</string>
+    <string name="raw_saved_as_jpg_notice">
+Les fichiers RAW sont en lecture seule : copie modifiée enregistrée sous %1$s
+</string>
 </resources>
 
 

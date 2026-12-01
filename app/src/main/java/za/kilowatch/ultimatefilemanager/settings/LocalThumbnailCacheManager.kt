@@ -59,7 +59,7 @@ class LocalThumbnailCacheManager(private val context: Context) {
         val VIDEO_EXTENSIONS = FileViewerRouter.VIDEO_EXTENSIONS
         val IMAGE_EXTENSIONS = FileViewerRouter.IMAGE_EXTENSIONS
         val APK_EXTENSIONS = ApkIconHelper.PACKAGE_EXTENSIONS
-        val RAW_EXTENSIONS = setOf("raw", "dng", "cr2", "cr3", "nef", "nrw", "arw", "srf", "sr2", "orf", "rw2", "pef", "raf", "kdc", "dcr", "mos", "mef", "mrw")
+        val RAW_EXTENSIONS = FileViewerRouter.RAW_EXTENSIONS
 
         /** Max width/height for cached thumbnails. */
         private const val THUMB_MAX_PX = 512
@@ -376,45 +376,12 @@ class LocalThumbnailCacheManager(private val context: Context) {
                     } else {
                         // Standard or RAW sampled decode
                         if (isRaw) {
-                            try {
-                                if (isSaf && safDocUri != null) {
-                                    context.contentResolver.openInputStream(safDocUri)?.use { stream ->
-                                        val exif = androidx.exifinterface.media.ExifInterface(stream)
-                                        val exifBmp = exif.thumbnailBitmap
-                                        if (exifBmp != null) {
-                                            finalBitmap = exifBmp
-                                        } else {
-                                            val bytes = exif.thumbnailBytes
-                                            if (bytes != null) {
-                                                val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                                                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
-                                                val sample = maxOf(1, maxOf(opts.outWidth, opts.outHeight) / THUMB_MAX_PX)
-                                                val sampledOpts = BitmapFactory.Options().apply { inSampleSize = sample }
-                                                finalBitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, sampledOpts)
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    val exif = androidx.exifinterface.media.ExifInterface(file.absolutePath)
-                                    val exifBmp = exif.thumbnailBitmap
-                                    if (exifBmp != null) {
-                                        finalBitmap = exifBmp
-                                    } else {
-                                        val bytes = exif.thumbnailBytes
-                                        if (bytes != null) {
-                                            val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
-                                            val sample = maxOf(1, maxOf(opts.outWidth, opts.outHeight) / THUMB_MAX_PX)
-                                            val sampledOpts = BitmapFactory.Options().apply { inSampleSize = sample }
-                                            finalBitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, sampledOpts)
-                                        }
-                                    }
-                                }
-                            } catch (_: Throwable) {}
-
-                            if (finalBitmap == null && !isSaf) {
-                                finalBitmap = FFmpegThumbnailHelper.extractVideoFrame(file.absolutePath, 0, THUMB_MAX_PX, THUMB_MAX_PX)
-                            }
+                            finalBitmap = za.kilowatch.ultimatefilemanager.viewer.DngDecodeHelper.decodeForThumbnail(
+                                context,
+                                if (isSaf) null else file,
+                                safDocUri,
+                                THUMB_MAX_PX
+                            )
                         }
 
                         if (finalBitmap == null) {

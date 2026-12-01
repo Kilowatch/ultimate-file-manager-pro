@@ -545,13 +545,16 @@ EMC ECS NFS クライアント (com.emc.ecs:nfs-client) — ネットワーク�
 libnfs (sahlberg/libnfs) — NFSv2、NFSv3、および NFSv4 をサポートするネイティブ NFS クライアント ライブラリ。 (LGPL-2.1 / BSD-2 条項)
 </item>
         <item>
+LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — ネイティブのカメラ RAW および Adob​​e DNG 画像デコード ライブラリ。 (CDDL-1.0 / LGPL-2.1)
+</item>
+        <item>
 Apache MINA SSHD (org.apache.sshd) — 安全なネットワーク共有アクセスとホスティングのための包括的な SSHD コア、SFTP、および SCP クライアント ライブラリ。 (Apache-2.0)
 </item>
         <item>
 Apache FtpServer (org.apache.ftpserver) — 100% 純粋な Java FTP サーバー。 (Apache-2.0)
 </item>
         <item>
-Apache POI — Office ファイルを表示するための文書処理ライブラリ。 (Apache-2.0)
+Apache POI — Office ファイルを表示するためのドキュメント処理ライブラリ。 (Apache-2.0)
 </item>
         <item>
 Firebase Analytics — アプリの使用状況を把握するのに役立つ Google の分析プラットフォーム。 (Apache-2.0)

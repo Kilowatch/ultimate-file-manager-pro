@@ -18649,6 +18649,17 @@ Okunabilir yerel depolama alanı yok
     <string name="empty_cleaner_error_generic">
 Konum taranamıyor: %1$s
 </string>
+
+    <!-- Adobe DNG & Camera RAW Parity -->
+    <string name="exif_write_unsupported_raw">
+EXIF meta verileri RAW dosyaları için görüntülenebilir ancak yerinde ayırma yalnızca JPEG, PNG ve WebP için desteklenir.
+</string>
+    <string name="exif_batch_skipped_raw">
+%1$d fotoğraf temizlendi; %2$d salt okunur RAW dosyası atlandı.
+</string>
+    <string name="raw_saved_as_jpg_notice">
+RAW dosyaları salt okunurdur; düzenlenen kopya %1$s olarak kaydedilir
+</string>
 </resources>
 
 

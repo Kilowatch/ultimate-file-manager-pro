@@ -18620,6 +18620,17 @@ Ingen läsbar lokal lagring tillgänglig
     <string name="empty_cleaner_error_generic">
 Det gick inte att skanna plats: %1$s
 </string>
+
+    <!-- Adobe DNG & Camera RAW Parity -->
+    <string name="exif_write_unsupported_raw">
+EXIF-metadata kan visas för RAW-filer, men in-place stripping stöds endast för JPEG, PNG och WebP.
+</string>
+    <string name="exif_batch_skipped_raw">
+Rensade %1$d foto(n); hoppade över %2$d skrivskyddad RAW-fil(er).
+</string>
+    <string name="raw_saved_as_jpg_notice">
+RAW-filer är skrivskyddade – sparad redigerad kopia som %1$s
+</string>
 </resources>
 
 

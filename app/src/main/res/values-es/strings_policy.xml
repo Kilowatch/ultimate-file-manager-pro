@@ -545,6 +545,9 @@ Cliente EMC ECS NFS (com.emc.ecs:nfs-client): biblioteca cliente NFS v3 para acc
 libnfs (sahlberg/libnfs): biblioteca cliente NFS nativa que admite NFSv2, NFSv3 y NFSv4. (Cláusula LGPL-2.1 / BSD-2)
 </item>
         <item>
+LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3): biblioteca nativa de decodificación de imágenes RAW de cámara y Adobe DNG. (CDDL-1.0 / LGPL-2.1)
+</item>
+        <item>
 Apache MINA SSHD (org.apache.sshd): biblioteca completa de cliente SSHD core, SFTP y SCP para alojamiento y acceso seguro a recursos compartidos de red. (Apache-2.0)
 </item>
         <item>
@@ -632,7 +635,7 @@ Balloon (com.github.skydoves:balloon) v1.7.6: biblioteca ligera de información 
 Ktor (io.ktor): marco web liviano utilizado para alimentar el servidor de archivos local. (Apache-2.0)
 </item>
         <item>
-PDFBox-Android (com.tom-roush:pdfbox-android): biblioteca para renderizar y visualizar documentos PDF de forma nativa. (Apache-2.0)
+PDFBox-Android (com.tom-roush:pdfbox-android): biblioteca para renderizar y ver documentos PDF de forma nativa. (Apache-2.0)
 </item>
         <item>
 ExoPlayer / Media3 (androidx.media3): reproductor multimedia avanzado para una reproducción sólida de vídeo y audio. (Apache-2.0)

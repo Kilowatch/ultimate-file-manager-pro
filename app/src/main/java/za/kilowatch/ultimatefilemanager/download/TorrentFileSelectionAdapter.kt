@@ -42,7 +42,8 @@ class TorrentFileSelectionAdapter(
 
         private val VIDEO_EXTS = setOf("mkv", "mp4", "avi", "mov", "wmv", "flv", "webm", "m4v", "ts", "m2ts", "iso")
         private val AUDIO_EXTS = setOf("mp3", "flac", "wav", "aac", "ogg", "m4a", "wma", "opus", "alac", "ape")
-        private val IMAGE_EXTS = setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "svg", "jxl", "avif")
+        private val IMAGE_EXTS = setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "svg", "jxl", "avif", "heic", "heif") +
+            za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.RAW_EXTENSIONS
         private val ARCHIVE_EXTS = setOf("zip", "rar", "7z", "tar", "gz", "bz2", "xz", "zst", "tgz")
         private val DOC_EXTS = setOf("srt", "sub", "vtt", "pdf", "txt", "nfo", "doc", "docx", "epub", "xml", "json")
     }

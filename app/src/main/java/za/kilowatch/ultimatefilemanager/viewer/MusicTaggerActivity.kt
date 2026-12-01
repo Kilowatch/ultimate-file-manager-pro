@@ -235,9 +235,10 @@ class MusicTaggerActivity : AppCompatActivity() {
         }
 
         btnChangeCover.setOnClickListener {
+            val coverExts = (listOf("jpg", "jpeg", "png", "webp") + FileViewerRouter.RAW_EXTENSIONS).joinToString(",")
             val intent = Intent(this, StorageBrowserActivity::class.java).apply {
                 putExtra(FileBrowserActivity.EXTRA_PICKER_MODE, true)
-                putExtra(FileBrowserActivity.EXTRA_PICKER_EXTENSIONS, "jpg,jpeg,png,webp")
+                putExtra(FileBrowserActivity.EXTRA_PICKER_EXTENSIONS, coverExts)
             }
             storageImagePickerLauncher.launch(intent)
         }
@@ -394,14 +395,18 @@ class MusicTaggerActivity : AppCompatActivity() {
         try {
             val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(file.absolutePath) ||
                         za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this, file.absolutePath)
-            val inStream = (if (isSaf) {
-                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(this, file.absolutePath)
-            } else if (file.exists() && file.isFile) {
-                file.inputStream()
-            } else null) ?: return
-
-            val rawBytes = inStream.use { it.readBytes() }
-            val bmp = BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size)
+            val bmp = if (DngDecodeHelper.isRawExtension(file.extension)) {
+                val safUri = if (isSaf) za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(this, file.absolutePath) else null
+                DngDecodeHelper.decodeForViewer(this, if (isSaf) null else file, safUri, 1200)
+            } else {
+                val inStream = (if (isSaf) {
+                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(this, file.absolutePath)
+                } else if (file.exists() && file.isFile) {
+                    file.inputStream()
+                } else null) ?: return
+                val rawBytes = inStream.use { it.readBytes() }
+                BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size)
+            }
             if (bmp != null) {
                 // Compress to max 1200x1200 JPEG to avoid giant audio files
                 val scaled = if (bmp.width > 1200 || bmp.height > 1200) {

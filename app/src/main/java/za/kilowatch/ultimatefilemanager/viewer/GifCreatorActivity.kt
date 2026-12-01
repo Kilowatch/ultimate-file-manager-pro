@@ -365,6 +365,11 @@ class GifCreatorActivity : AppCompatActivity() {
         return try {
             val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(path) ||
                         za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this, path)
+            val ext = path.substringAfterLast('.', "").lowercase()
+            if (DngDecodeHelper.isRawExtension(ext)) {
+                val safUri = if (isSaf) za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(this, path) else null
+                DngDecodeHelper.readDimensions(this, if (isSaf) null else File(path), safUri)?.let { return it }
+            }
             val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             if (isSaf) {
                 za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(this, path)?.use { inStream ->
@@ -387,32 +392,42 @@ class GifCreatorActivity : AppCompatActivity() {
     private fun decodeBitmap(path: String, reqWidth: Int, reqHeight: Int): Bitmap {
         val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(path) ||
                     za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this, path)
-        val options = BitmapFactory.Options().apply {
-            inJustDecodeBounds = true
-        }
-        if (isSaf) {
-            za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(this, path)?.use { inStream ->
-                BitmapFactory.decodeStream(inStream, null, options)
+        val ext = path.substringAfterLast('.', "").lowercase()
+        val isRaw = DngDecodeHelper.isRawExtension(ext)
+
+        var bitmap = if (isRaw) {
+            val safUri = if (isSaf) za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(this, path) else null
+            val targetMax = maxOf(reqWidth, reqHeight).coerceIn(256, 2048)
+            DngDecodeHelper.decodeForViewer(this, if (isSaf) null else File(path), safUri, targetMax)
+                ?: throw IllegalStateException("Cannot decode RAW image: $path")
+        } else {
+            val options = BitmapFactory.Options().apply {
+                inJustDecodeBounds = true
             }
-        } else {
-            BitmapFactory.decodeFile(path, options)
+            if (isSaf) {
+                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(this, path)?.use { inStream ->
+                    BitmapFactory.decodeStream(inStream, null, options)
+                }
+            } else {
+                BitmapFactory.decodeFile(path, options)
+            }
+
+            if (reqWidth > 0 && reqHeight > 0) {
+                options.inSampleSize = calculateInSampleSize(options, reqWidth, reqHeight)
+            }
+            options.inJustDecodeBounds = false
+            options.inPreferredConfig = Bitmap.Config.ARGB_8888
+
+            if (isSaf) {
+                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(this, path)?.use { inStream ->
+                    BitmapFactory.decodeStream(inStream, null, options)
+                } ?: throw IllegalStateException("Cannot decode image from SAF: $path")
+            } else {
+                BitmapFactory.decodeFile(path, options) ?: throw IllegalStateException("Cannot decode image: $path")
+            }
         }
 
-        if (reqWidth > 0 && reqHeight > 0) {
-            options.inSampleSize = calculateInSampleSize(options, reqWidth, reqHeight)
-        }
-        options.inJustDecodeBounds = false
-        options.inPreferredConfig = Bitmap.Config.ARGB_8888
-
-        var bitmap = if (isSaf) {
-            za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(this, path)?.use { inStream ->
-                BitmapFactory.decodeStream(inStream, null, options)
-            } ?: throw IllegalStateException("Cannot decode image from SAF: $path")
-        } else {
-            BitmapFactory.decodeFile(path, options) ?: throw IllegalStateException("Cannot decode image: $path")
-        }
-
-        val orientation = getExifOrientation(path)
+        val orientation = if (isRaw) 0 else getExifOrientation(path)
         if (orientation != 0) {
             val matrix = Matrix().apply { postRotate(orientation.toFloat()) }
             val rotated = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)

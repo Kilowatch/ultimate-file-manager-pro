@@ -74,6 +74,7 @@ class ExifToolsActivity : AppCompatActivity() {
     private lateinit var layoutRename: LinearLayout
 
     // Inspect Tab Views
+    private lateinit var cardRawReadOnlyNotice: MaterialCardView
     private lateinit var txtCoordinates: TextView
     private lateinit var layoutLocationActions: LinearLayout
     private lateinit var btnViewMap: MaterialButton
@@ -160,6 +161,7 @@ class ExifToolsActivity : AppCompatActivity() {
         layoutRename = findViewById(R.id.layoutRename)
 
         // Inspect
+        cardRawReadOnlyNotice = findViewById(R.id.cardRawReadOnlyNotice)
         txtCoordinates = findViewById(R.id.txtCoordinates)
         layoutLocationActions = findViewById(R.id.layoutLocationActions)
         btnViewMap = findViewById(R.id.btnViewMap)
@@ -276,6 +278,13 @@ class ExifToolsActivity : AppCompatActivity() {
             val modifiedDateStr = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date(currentFile.lastModified()))
 
             withContext(Dispatchers.Main) {
+                val writable = ExifPrivacyManager.isWritableFormat(currentFile)
+                cardRawReadOnlyNotice.visibility = if (writable) View.GONE else View.VISIBLE
+                btnRemoveGpsSingle.isEnabled = writable
+                btnRemoveGpsSingle.alpha = if (writable) 1.0f else 0.45f
+                btnWipeSingle.isEnabled = writable
+                btnWipeSingle.alpha = if (writable) 1.0f else 0.45f
+
                 // Location
                 if (details.hasGps && details.latitude != null && details.longitude != null) {
                     val altText = details.altitude?.let { " (Alt: ${String.format(Locale.US, "%.1fm", it)})" } ?: ""
@@ -463,6 +472,7 @@ class ExifToolsActivity : AppCompatActivity() {
         progressDialog.show()
 
         lifecycleScope.launch(Dispatchers.IO) {
+            val skippedRawCount = files.count { !ExifPrivacyManager.isWritableFormat(it) }
             val (successCount, errors) = ExifPrivacyManager.batchStripMetadata(this@ExifToolsActivity, files, options, outputDir) { current, total ->
                 lifecycleScope.launch(Dispatchers.Main) {
                     progressDialog.setMessage(getString(R.string.exif_cleaning_progress, current, total))
@@ -471,7 +481,18 @@ class ExifToolsActivity : AppCompatActivity() {
 
             withContext(Dispatchers.Main) {
                 progressDialog.dismiss()
-                if (successCount > 0) {
+                if (skippedRawCount > 0) {
+                    val msg = if (successCount > 0) {
+                        getString(R.string.exif_batch_skipped_raw, successCount, skippedRawCount)
+                    } else {
+                        getString(R.string.exif_write_unsupported_raw)
+                    }
+                    Toast.makeText(this@ExifToolsActivity, msg, Toast.LENGTH_LONG).show()
+                    if (successCount > 0) {
+                        thumbAdapter.notifyDataSetChanged()
+                        displayCurrentPhotoMetadata()
+                    }
+                } else if (successCount > 0) {
                     Toast.makeText(this@ExifToolsActivity, getString(R.string.exif_clean_success, successCount), Toast.LENGTH_LONG).show()
                     thumbAdapter.notifyDataSetChanged()
                     displayCurrentPhotoMetadata()

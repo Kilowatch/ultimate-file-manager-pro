@@ -545,6 +545,9 @@ EMC ECS NFS 客户端 (com.emc.ecs:nfs-client) — 用于网络共享访问的 N
 libnfs (sahlberg/libnfs) — 支持 NFSv2、NFSv3 和 NFSv4 的本机 NFS 客户端库。 （LGPL-2.1 / BSD-2 条款）
 </item>
         <item>
+LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — 原生相机 RAW 和 Adob​​e DNG 图像解码库。 (CDDL-1.0 / LGPL-2.1)
+</item>
+        <item>
 Apache MINA SSHD (org.apache.sshd) — 用于安全网络共享访问和托管的综合 SSHD 核心、SFTP 和 SCP 客户端库。 （阿帕奇-2.0）
 </item>
         <item>

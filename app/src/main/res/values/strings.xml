@@ -6577,6 +6577,11 @@
     <string name="empty_cleaner_scan_cancelled">Scan cancelled</string>
     <string name="empty_cleaner_no_storage">No readable local storage available</string>
     <string name="empty_cleaner_error_generic">Unable to scan location: %1$s</string>
+
+    <!-- Adobe DNG & Camera RAW Parity -->
+    <string name="exif_write_unsupported_raw">EXIF metadata can be viewed for RAW files, but in-place stripping is only supported for JPEG, PNG, and WebP.</string>
+    <string name="exif_batch_skipped_raw">Cleaned %1$d photo(s); skipped %2$d read-only RAW file(s).</string>
+    <string name="raw_saved_as_jpg_notice">RAW files are read-only — saved edited copy as %1$s</string>
 </resources>
 
 

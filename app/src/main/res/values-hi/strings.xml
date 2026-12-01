@@ -18626,6 +18626,17 @@ HTTP डाउनलोड को रोकें
     <string name="empty_cleaner_error_generic">
 स्थान स्कैन करने में असमर्थ: %1$s
 </string>
+
+    <!-- Adobe DNG & Camera RAW Parity -->
+    <string name="exif_write_unsupported_raw">
+EXIF मेटाडेटा को RAW फ़ाइलों के लिए देखा जा सकता है, लेकिन इन-प्लेस स्ट्रिपिंग केवल JPEG, PNG और WebP के लिए समर्थित है।
+</string>
+    <string name="exif_batch_skipped_raw">
+साफ़ किया गया %1$d फ़ोटो; %2$d केवल पढ़ने योग्य RAW फ़ाइल(फ़ाइलों) को छोड़ दिया गया।
+</string>
+    <string name="raw_saved_as_jpg_notice">
+RAW फ़ाइलें केवल पढ़ने के लिए हैं - संपादित प्रति को %1$s के रूप में सहेजा गया है
+</string>
 </resources>
 
 

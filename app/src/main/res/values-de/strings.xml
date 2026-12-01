@@ -18632,6 +18632,17 @@ Kein lesbarer lokaler Speicher verfügbar
     <string name="empty_cleaner_error_generic">
 Standort konnte nicht gescannt werden: %1$s
 </string>
+
+    <!-- Adobe DNG & Camera RAW Parity -->
+    <string name="exif_write_unsupported_raw">
+EXIF-Metadaten können für RAW-Dateien angezeigt werden, das direkte Entfernen wird jedoch nur für JPEG, PNG und WebP unterstützt.
+</string>
+    <string name="exif_batch_skipped_raw">
+%1$d Foto(s) bereinigt; %2$d schreibgeschützte RAW-Datei(en) übersprungen.
+</string>
+    <string name="raw_saved_as_jpg_notice">
+RAW-Dateien sind schreibgeschützt – bearbeitete Kopie gespeichert als %1$s
+</string>
 </resources>
 
 

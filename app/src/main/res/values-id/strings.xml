@@ -18649,6 +18649,17 @@ Tidak tersedia penyimpanan lokal yang dapat dibaca
     <string name="empty_cleaner_error_generic">
 Tidak dapat memindai lokasi: %1$s
 </string>
+
+    <!-- Adobe DNG & Camera RAW Parity -->
+    <string name="exif_write_unsupported_raw">
+Metadata EXIF ​​dapat dilihat untuk file RAW, namun pengupasan di tempat hanya didukung untuk JPEG, PNG, dan WebP.
+</string>
+    <string name="exif_batch_skipped_raw">
+Membersihkan %1$d foto; melewatkan %2$d file RAW hanya-baca.
+</string>
+    <string name="raw_saved_as_jpg_notice">
+File RAW bersifat hanya-baca — menyimpan salinan yang telah diedit sebagai %1$s
+</string>
 </resources>
 
 

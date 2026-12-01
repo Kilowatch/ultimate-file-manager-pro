@@ -59,30 +59,41 @@ class PdfConverter(private val context: Context) {
 
     fun convertImageToPdf(sourcePath: String, outputPath: String, password: String?): Boolean {
         return try {
-            // ── Step 1: measure raw dimensions without allocating the full bitmap ──
-            val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            openInput(sourcePath)?.use { stream ->
-                BitmapFactory.decodeStream(stream, null, boundsOpts)
-            }
-            val rawWidth  = boundsOpts.outWidth
-            val rawHeight = boundsOpts.outHeight
-            if (rawWidth <= 0 || rawHeight <= 0) return false
-
-            // ── Step 2: calculate inSampleSize to cap longest side at MAX_DIM ──────
-            var inSampleSize = 1
-            while (rawWidth / inSampleSize > MAX_DIM || rawHeight / inSampleSize > MAX_DIM) {
-                inSampleSize *= 2
-            }
-
-            // ── Step 3: decode downsampled bitmap ────────────────────────────────
             val ext = sourcePath.substringAfterLast('.', "").lowercase()
-            val raw: Bitmap = if (ext == "jxl") {
+            val isRaw = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.RAW_EXTENSIONS
+
+            val raw: Bitmap = if (isRaw) {
+                val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSaf(context, sourcePath)
+                val safUri = if (isSaf) za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(context, sourcePath) else null
+                za.kilowatch.ultimatefilemanager.viewer.DngDecodeHelper.decodeForViewer(
+                    context,
+                    if (isSaf) null else File(sourcePath),
+                    safUri,
+                    MAX_DIM
+                ) ?: return false
+            } else if (ext == "jxl") {
                 // BitmapFactory cannot decode JXL — use JxlCoder.decodeSampled()
                 try {
                     val bytes = openInput(sourcePath)?.use { it.readBytes() } ?: return false
                     com.awxkee.jxlcoder.JxlCoder.decodeSampled(bytes, MAX_DIM, MAX_DIM)
                 } catch (_: Exception) { return false }
             } else {
+                // ── Step 1: measure raw dimensions without allocating the full bitmap ──
+                val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                openInput(sourcePath)?.use { stream ->
+                    BitmapFactory.decodeStream(stream, null, boundsOpts)
+                }
+                val rawWidth  = boundsOpts.outWidth
+                val rawHeight = boundsOpts.outHeight
+                if (rawWidth <= 0 || rawHeight <= 0) return false
+
+                // ── Step 2: calculate inSampleSize to cap longest side at MAX_DIM ──────
+                var inSampleSize = 1
+                while (rawWidth / inSampleSize > MAX_DIM || rawHeight / inSampleSize > MAX_DIM) {
+                    inSampleSize *= 2
+                }
+
+                // ── Step 3: decode downsampled bitmap ────────────────────────────────
                 val decodeOpts = BitmapFactory.Options().apply { this.inSampleSize = inSampleSize }
                 openInput(sourcePath)?.use { stream ->
                     BitmapFactory.decodeStream(stream, null, decodeOpts)
@@ -90,7 +101,7 @@ class PdfConverter(private val context: Context) {
             }
 
             // ── Step 4: apply EXIF orientation so the PDF is always upright ──────
-            val rotation = readExifRotation(sourcePath)
+            val rotation = if (isRaw) 0 else readExifRotation(sourcePath)
             val bitmap = if (rotation != 0) {
                 val matrix = Matrix().apply { postRotate(rotation.toFloat()) }
                 Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, matrix, true)

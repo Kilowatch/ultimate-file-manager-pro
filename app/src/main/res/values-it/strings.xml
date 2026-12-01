@@ -18599,6 +18599,17 @@ Nessun archivio locale leggibile disponibile
     <string name="empty_cleaner_error_generic">
 Impossibile scansionare la posizione: %1$s
 </string>
+
+    <!-- Adobe DNG & Camera RAW Parity -->
+    <string name="exif_write_unsupported_raw">
+I metadati EXIF ​​possono essere visualizzati per i file RAW, ma l\'eliminazione sul posto è supportata solo per JPEG, PNG e WebP.
+</string>
+    <string name="exif_batch_skipped_raw">
+%1$d foto/e pulite/e; %2$d file RAW di sola lettura saltati.
+</string>
+    <string name="raw_saved_as_jpg_notice">
+I file RAW sono di sola lettura: copia modificata salvata come %1$s
+</string>
 </resources>
 
 

@@ -347,33 +347,48 @@ class ImageCompressActivity : AppCompatActivity() {
                     val isSourceSaf = file is za.kilowatch.ultimatefilemanager.storage.SafFile ||
                                       za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(file.absolutePath) ||
                                       za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this@ImageCompressActivity, file.absolutePath)
-                    val rotation = readExifRotation(file)
+                    val isRawSource = DngDecodeHelper.isRawExtension(file.extension)
+                    val rotation = if (isRawSource) 0 else readExifRotation(file)
 
                     // Decode bitmap with optional resize via inSampleSize
-                    val opts = BitmapFactory.Options().apply {
-                        inJustDecodeBounds = false
-                        inPreferredConfig = Bitmap.Config.ARGB_8888
-                    }
-                    if (resizeW != null && resizeH != null) {
-                        val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    val decodedBitmap = if (isRawSource) {
+                        val safUri = if (isSourceSaf) {
+                            (file as? za.kilowatch.ultimatefilemanager.storage.SafFile)?.documentUri
+                                ?: za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(this@ImageCompressActivity, file.absolutePath)
+                        } else null
+                        val targetMax = if (resizeW != null && resizeH != null) maxOf(resizeW, resizeH).coerceIn(256, 4096) else 2048
+                        DngDecodeHelper.decodeForViewer(
+                            this@ImageCompressActivity,
+                            if (isSourceSaf) null else file,
+                            safUri,
+                            targetMax
+                        ) ?: throw Exception("Failed to decode RAW image")
+                    } else {
+                        val opts = BitmapFactory.Options().apply {
+                            inJustDecodeBounds = false
+                            inPreferredConfig = Bitmap.Config.ARGB_8888
+                        }
+                        if (resizeW != null && resizeH != null) {
+                            val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                            if (isSourceSaf) {
+                                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(this@ImageCompressActivity, file.absolutePath)?.use { inStream ->
+                                    BitmapFactory.decodeStream(inStream, null, boundsOpts)
+                                }
+                            } else {
+                                BitmapFactory.decodeFile(file.absolutePath, boundsOpts)
+                            }
+                            val targetW = if (rotation == 90 || rotation == 270) resizeH else resizeW
+                            val targetH = if (rotation == 90 || rotation == 270) resizeW else resizeH
+                            opts.inSampleSize = calculateInSampleSize(boundsOpts, targetW, targetH)
+                        }
                         if (isSourceSaf) {
                             za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(this@ImageCompressActivity, file.absolutePath)?.use { inStream ->
-                                BitmapFactory.decodeStream(inStream, null, boundsOpts)
-                            }
+                                BitmapFactory.decodeStream(inStream, null, opts)
+                            } ?: throw Exception("Failed to decode image from SAF")
                         } else {
-                            BitmapFactory.decodeFile(file.absolutePath, boundsOpts)
+                            BitmapFactory.decodeFile(file.absolutePath, opts)
+                                ?: throw Exception("Failed to decode image")
                         }
-                        val targetW = if (rotation == 90 || rotation == 270) resizeH else resizeW
-                        val targetH = if (rotation == 90 || rotation == 270) resizeW else resizeH
-                        opts.inSampleSize = calculateInSampleSize(boundsOpts, targetW, targetH)
-                    }
-                    val decodedBitmap = if (isSourceSaf) {
-                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(this@ImageCompressActivity, file.absolutePath)?.use { inStream ->
-                            BitmapFactory.decodeStream(inStream, null, opts)
-                        } ?: throw Exception("Failed to decode image from SAF")
-                    } else {
-                        BitmapFactory.decodeFile(file.absolutePath, opts)
-                            ?: throw Exception("Failed to decode image")
                     }
 
                     // Rotate bitmap upright if needed

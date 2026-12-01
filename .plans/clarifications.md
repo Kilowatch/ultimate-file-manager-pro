@@ -1,46 +1,37 @@
-# Clarifications: Empty Folder Cleaner (Issue #69)
+# Clarifications: Full Adobe DNG & Camera RAW Image Parity
 
 ## Status
-Answers received — ready for `/plan` (and `/tasks` once `/plan` is approved)
+Answers received — ready for `/plan` / `/tasks` (with minor FR-11 UX refinement noted below)
 
 ## Questions and Answers
 
-### Navigation and Entry Points
-**Q1.** How should Empty Folder Cleaner be accessed inside Storage Analyzer?
-**A:** Use a dedicated action card/button inside Storage Analyzer (works on both indexed and non-indexed drives without adding a 7th tab) that launches a **new dedicated Activity**. The Activity must:
-- Allow selecting/switching the target storage volume (storage picker) when scanning at the drive level.
-- Display each matched folder's location/path clearly.
-- Provide **Select All / Deselect All** as well as manual per-folder selection.
+### Data & Format Scope
+**Q1.** Canonical RAW Extension Set: Unify all RAW checks across the app onto a single canonical `RAW_EXTENSIONS` set (combining `dng, cr2, cr3, crw, nef, nrw, arw, srf, sr2, raf, rw2, orf, pef, ptx, srw, x3f, erf, kdc, dcr, k25, mrw, mos, mef, 3fr, rwl, iiq, raw`)?
+**A:** Yes — unify onto one canonical 27-extension `RAW_EXTENSIONS` set everywhere in the app.
 
-**Q2.** When should Empty Folder Cleaner appear in the File Browser?
-**A:** Only when **1 folder is selected** (exact match with `Find Duplicates` and `Find Large Files`), and it must follow the show/hide rules configured in the long-press / Toolbar Icons customization settings across Standalone, Tabbed, and Twin Window local/SAF browsers.
+**Q2.** DLNA Media Server MIME Types: How should non-DNG camera RAW formats be advertised by the DLNA server?
+**A:** Add `image/x-adobe-dng` for `.dng`, vendor MIME types for common RAWs (`cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`, `pef`, `srw`), and `image/x-raw` for remaining RAWs.
 
-### Business Logic and Edge Cases
-**Q3.** When scanning a specific folder (e.g. `Download/OldProject`), should the target folder itself be eligible for deletion if empty or if it becomes empty?
-**A:** Yes — include the selected target folder itself in the results (checked by default) when scanning a specific folder, while **never** including a storage volume root (e.g. `/storage/emulated/0`).
+### UI & Error States
+**Q3.** EXIF Tools UI for Read-Only RAW Files: How should Strip EXIF and Remove GPS appear when inspecting a single `.dng` or camera RAW file?
+**A:** Visually disable Strip EXIF / Remove GPS buttons and show an inline read-only banner on the EXIF Tools screen.
 
-**Q4.** How should nested empty folder chains (`A/B/C`) be displayed in the preview list?
-**A:** Show each empty folder (`A`, `A/B`, `A/B/C`) as an individual selectable row with smart parent/child checkbox synchronization (unchecking a child automatically unchecks its ancestor since the ancestor is no longer empty; checking an ancestor automatically checks its descendants).
+**Q4.** Edit/Crop Save Notice: Should Image Viewer and Slideshow show a dedicated RAW read-only notice when saving an edited RAW as `*_edited.jpg`?
+**A:** Yes — show a dedicated RAW notice (e.g., *"RAW files are read-only — saved edited copy as %1$s"*) in both `ImageViewerActivity` and `SlideShowActivity`.
 
-### UI and Layout
-**Q5.** What should tapping a folder row in the preview list do?
-**A:** Tapping a row (or pressing D-pad Select on Android TV) toggles its selection checkbox, with a secondary action (e.g., an open/inspect button or long-press) to open the folder in the browser if the user wants to inspect it.
+### Build, Native Footprint & Flavours
+**Q5.** Native Decoder Footprint & Flavours: Native RAW decoding adds ~1 MB per ABI across all 4 ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`) with FOSS-compatible licensing. Include in all flavors?
+**A:** Yes — include native RAW decoding in all flavors (Google, Amazon, FOSS) and all 4 ABIs (~1 MB/ABI).
 
-**Q6.** How should the Empty Folder Cleaner icon be handled?
-**A:** Create a new vector icon and register it across the full UFM Icon Customization, Icon Pack Export, and Toolbar Icons system.
-
-### Data and State
-**Q7.** Should the cleaner toggles (*Include `.nomedia`-only folders* and *Protect standard top-level Android folders*) be persisted?
-**A:** Yes — persist both toggle preferences in SharedPreferences (both defaulting to `true`) and register them in **Settings Backup & Restore**.
+### Testing & Acceptance
+**Q6.** Verification Scope: What level of verification should be required for sign-off?
+**A:** Automated JVM unit tests + release/licensee/16KB/R8 (>80%) build checks + manual Mobile & TV verification checklist, plus verify against the user-provided sample DNG file at `F:\Share\UFM\images\sample1.dng`.
 
 ## Spec / Plan Impact
-The following answers refine [spec.md](file:///F:/Share/UFM/.plans/spec.md) and should be reflected before proceeding:
-1. **FR-01 (Storage Analyzer Entry & Drive Switcher):** Clarify that launching from Storage Analyzer opens a new dedicated Empty Folder Cleaner screen that includes a storage/drive selector so users can scan any local storage volume from within the screen.
-2. **FR-02 (File Browser Trigger):** Narrow trigger to **single-folder selection only** (removing the "or current directory when no folder is selected" phrasing) and explicitly require respecting Toolbar Icons show/hide rules.
-3. **FR-07 (Scan Root Handling):** Resolve the open note — include the selected target folder itself when empty/becoming empty, while never deleting a volume root.
-4. **FR-09 (Preview List & Smart Sync):** Explicitly specify displaying each folder's location path, individual rows for nested chains with parent/child checkbox sync, row-tap toggling selection, and a secondary inspect/open action.
+- **FR-11 in [.plans/spec.md](file:///F:/Share/UFM/.plans/spec.md):** Clarified concrete single-file EXIF Tools UI behavior — when inspecting a `.dng` or camera RAW file, the **Strip EXIF** and **Remove GPS** buttons must be **visually disabled** and accompanied by an **inline read-only banner** (in addition to backend/service guards and batch-mode graceful skipping). Note: both mobile and TV layouts of `ExifToolsActivity` should display the inline read-only banner cleanly.
+- **FR-17 / FR-18 in [.plans/spec.md](file:///F:/Share/UFM/.plans/spec.md):** Confirmed the exact 27-extension canonical `RAW_EXTENSIONS` set and DLNA MIME mapping (`image/x-adobe-dng` + vendor RAW MIME types + `image/x-raw` fallback).
+- **Testing & Sample Asset:** `F:\Share\UFM\images\sample1.dng` is available in the workspace for real-world header, preview extraction, dimension probing, and decode verification.
+- **Note on `.plans/plan.md`:** `.plans/plan.md` currently holds the previous feature's plan (Empty Folder Cleaner); running `/plan` next will generate the full DNG & Camera RAW implementation plan incorporating `.plans/dng.md`, `.plans/spec.md`, and `.plans/clarifications.md`.
 
-*(Note: `.plans/plan.md` does not yet exist for this feature — `/plan` will incorporate all of these clarifications directly.)*
-
-## Confirmed — Ready for `/plan`
-All clarification questions have been answered and recorded. Once any desired `spec.md` updates are confirmed, proceed to `/plan` and then `/tasks`.
+## Confirmed — Ready for Next Phase
+All 6 clarifying questions have been answered and recorded. Let me know if you want FR-11 in `.plans/spec.md` updated to explicitly mention the disabled buttons + inline read-only banner, or proceed directly with `/plan` (or `/tasks`).
