@@ -1,224 +1,101 @@
-# Implementation Plan: System-Wide HTTP/HTTPS Download Interception
+# Implementation Plan: Fix 32-bit ARM Seccomp Crash (SIGSYS / Syscall 422) on Android 8–10 (Issue #68)
 
 ## Goals
-Implement all functional and non-functional requirements from `.plans/spec.md` and confirmed decisions from `.plans/clarifications.md`:
-- HTTP/HTTPS download interception is **disabled by default** on fresh installs and upgrades; UFM does not appear in system link or share choosers until opted in.
-- Inline `UFMStandard` glass toggle card inside the Download Manager on both **Mobile** and **Android TV**.
-- Switching the toggle from off to on always displays a `UFMStandard`-compliant glass confirmation popup explaining what enabling it will do, with stacked **Enable** / **Cancel** buttons.
-- When enabled, UFM intercepts downloadable HTTP/HTTPS file links and `"Download with UFM"` Share intents even when UFM is completely closed, with **zero background service overhead**.
-- Intercepted links open Download Manager and pre-fill the existing Direct Download dialog (URL + destination folder, auto-detected filename), respecting the mandatory Legal Gate, network policy, and storage preflight checks.
-- Strict URL validation (`http://`/`https://` only), clean cold-launch error handling, state persistence across restarts/reboots, Settings Backup & Restore integration, and full localization across all store flavours (`google`, `amazon`, `foss`).
-
----
+Resolve [GitHub Issue #68](https://github.com/Kilowatch/ultimate-file-manager-pro/issues/68) and satisfy all success criteria in `.plans/spec.md` and `.plans/clarifications.md`:
+1. Eliminate the `Fatal signal 31 (SIGSYS), code 1 (SYS_SECCOMP)` crash caused by disallowed 32-bit ARM syscall `422` (`futex_time64`) on Android 8.0–10 (API 26–29) devices (e.g., MiBox 3 International on Android 9).
+2. Rebuild the unified `app/libs/rclone.aar` (binding all 4 Go packages: `gomobile`, `smbclient`, `webdavclient`, `gohttp`) with **Go 1.26.11** (which includes the upstream `golang/go#77621` / `#78936` fix backported in Go 1.26.3 to skip `futex_time64` probing on `android/arm`).
+3. Preserve all 4 ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`) and mandatory 16 KB ELF page-size alignment (`Align = 0x4000`) on `arm64-v8a`.
+4. Guard `SmbSessionPool.closeAll()` so cold-startup network callbacks and `TRIM_MEMORY_COMPLETE` do not eagerly load `libgojni.so` when no SMB sessions have been opened.
+5. Verify statically via `llvm-objdump` / `llvm-readelf` and via Gradle build + unit tests + device smoke testing.
 
 ## Architecture Overview
 
-### 1. Zero-Overhead Closed-App Interception via `<activity-alias>`
-Android's `PackageManager` resolves `<intent-filter>` declarations statically even when an app process is completely stopped. To make interception opt-in and toggleable at runtime without affecting `DownloadManagerActivity` (which must remain enabled for in-app launches, `magnet:`, and `.torrent` links):
+### Root Cause
+- The current `app/libs/rclone.aar` (last built 2026-09-26) was compiled in WSL using **Go 1.26.0** (`/usr/bin/go -> ../lib/go-1.26/bin/go`).
+- Go 1.26.0 introduced a startup `futex_time64` (ARM syscall `422` / `0x1a6`) probe on 32-bit ARM Linux. On Android 8–10 (API 26–29), Zygote's seccomp filter does not whitelist syscall `422` and terminates the process with `SIGSYS` instead of returning `ENOSYS`.
+- Disassembly of `jni/armeabi-v7a/libgojni.so` at the exact crash PC from Issue #68 (`0x0094a0c8`) confirms:
+  ```arm
+  94a0c0: e30071a6   movw r7, #0x1a6   ; SYS_futex_time64 (422)
+  94a0c4: ef000000   svc  #0x0
+  94a0c8: e58d001c   str  r0, [sp, #0x1c]
+  ```
+- Upstream Go fixed this in `golang/go#77621` / `#78936` (backported to `go1.26.3`). The latest stable Go 1.26.x release is **`go1.26.11`**.
 
-- Declare an `<activity-alias>` named `.download.HttpDownloadInterceptAlias` targeting `.download.DownloadManagerActivity`:
-  - `android:enabled="false"` (disabled by default on fresh install and upgrade).
-  - `android:exported="true"`
-  - `android:label="@string/download_intercept_chooser_label"` (`"Download with UFM"`).
-- Toggle its enabled state at runtime via `PackageManager.setComponentEnabledSetting(..., DONT_KILL_APP)` inside `HttpDownloadInterceptManager`.
-- Because Android's `PackageManager` handles routing natively, **zero** background services, wake locks, or clipboard watchers are required.
-
-```mermaid
-flowchart LR
-    Browser["Browser / External App"] -->|"Tap .zip/.apk/.pdf/... or Share URL"| OS["Android PackageManager"]
-    OS -->|"Alias enabled=false (default)"| Ignored["UFM hidden from choosers"]
-    OS -->|"Alias enabled=true"| Alias["HttpDownloadInterceptAlias\n(label: Download with UFM)"]
-    Alias --> DMA["DownloadManagerActivity\n(singleTop)"]
-    DMA --> Gate{"Legal Gate\nAccepted?"}
-    Gate -->|"No"| LegalDialog["DownloadLegalGateHelper"]
-    LegalDialog -->|"Accepted"| Extract["HttpDownloadUrlExtractor"]
-    LegalDialog -->|"Declined"| Close["Finish cleanly"]
-    Gate -->|"Yes"| Extract
-    Extract -->|"Valid http(s) URL"| DirectDialog["Direct Download Dialog\n(Pre-filled URL + Folder)"]
-    Extract -->|"Invalid / Missing URL"| ErrToast["Toast Error\n(+ finish if cold-launched)"]
-```
-
-### 2. Scoped Intent Filters (Preventing Web Page Hijacking)
-Attach three `<intent-filter>` blocks to `HttpDownloadInterceptAlias`:
-1. **`ACTION_VIEW` by downloadable MIME type (`http` / `https`)**: Matches archive, installer/package, document, media (`video/*`, `audio/*`), disk image, and binary (`application/octet-stream`) MIME types. Explicitly omits `text/html` and `*/*`.
-2. **`ACTION_VIEW` by downloadable file extension (`http` / `https`, `host="*"`)**: Matches common downloadable file extensions (`.zip`, `.rar`, `.7z`, `.tar`, `.gz`, `.bz2`, `.xz`, `.apk`, `.apks`, `.xapk`, `.exe`, `.msi`, `.dmg`, `.deb`, `.rpm`, `.pdf`, `.doc`, `.docx`, `.xls`, `.xlsx`, `.ppt`, `.pptx`, `.epub`, `.csv`, `.mp4`, `.mkv`, `.avi`, `.mov`, `.webm`, `.mp3`, `.flac`, `.wav`, `.ogg`, `.m4a`, `.iso`, `.img`, `.bin`) using `pathPattern` patterns that account for Android `PATTERN_SIMPLE_GLOB` multi-dot filenames (e.g., `app-v1.2.apk`).
-3. **`ACTION_SEND` (`text/plain`)**: Enables `"Download with UFM"` in the Android Share sheet for any URL (including links without extensions or browsers that handle downloads internally).
-
-### 3. Pure-Kotlin URL Extraction & Validation
-Isolate URL extraction and validation into `HttpDownloadUrlExtractor.kt` with **zero Android framework imports** (`no android.util.Log`, `no android.net.Uri`) so it is 100% unit-testable in plain JUnit tests (`./gradlew testMobileGoogleDebugUnitTest`).
-
-### 4. `UFMStandard` UI (Mobile & Android TV)
-- **Inline Toggle Card**: Matches existing glass card design in `activity_download_manager.xml` (below Direct/Torrent cards) and `activity_download_manager_tv.xml` (left sidebar below Torrent card). Uses `SwitchMaterial` with `clickable="false"` and `focusable="false"` so the parent card handles clicks/D-pad presses cleanly without listener re-entrancy.
-- **Explanatory Confirmation Popup**: Dedicated `UFMStandard` glass dialogs (`dialog_http_intercept_explain.xml` and `dialog_http_intercept_explain_tv.xml`) using `@drawable/bg_dialog_glass`, `R.style.UFM_Dialog`, transparent window background, 3 structured explanation points reusing existing drawables (`ic_download`, `ic_link`, `ic_share`, `ic_shield_check`), and stacked embedded buttons (**Enable** on top, **Cancel** below).
-
----
+### Fix Strategy
+1. **WSL Go Toolchain Upgrade (`go1.26.0` → `go1.26.11`):**
+   - Download and install official `go1.26.11.linux-amd64.tar.gz` into `/usr/local/go` inside WSL Ubuntu.
+   - `build_rclone_aar.py` line 79 already prioritizes `/usr/local/go/bin` ahead of `/usr/bin` in `PATH`, so all `go` and `gomobile` invocations automatically use `go1.26.11`.
+   - Rebuild `gomobile` and `gobind` with `go1.26.11` and re-run `python build_rclone_aar.py` to regenerate `app/libs/rclone.aar` with all 4 packages (`gomobile`, `smbclient`, `webdavclient`, `gohttp`), all 4 ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`), and `CGO_LDFLAGS="-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384"`.
+2. **Cold-Startup Lazy-Loading Guard (`SmbSessionPool`):**
+   - Add an `AtomicBoolean` (`hasActiveSession`) and `markUsed()` to `SmbSessionPool.kt` (no `android.util.Log` calls so it stays plain-JUnit friendly).
+   - Call `SmbSessionPool.markUsed()` from `SmbShareClient.kt`, `SmbDiscovery.kt`, `SmbParallelDownload.kt`, and `SmbParallelUpload.kt` before invoking `smbclient.Smbclient.*`.
+   - Short-circuit `SmbSessionPool.closeAll()` when `!hasActiveSession.getAndSet(false)` so `smbclient.Smbclient.smbCloseAll()` (and thus `System.loadLibrary("gojni")`) is never invoked on cold startup or `TRIM_MEMORY_COMPLETE` if SMB was never used.
 
 ## Files to Create
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/download/HttpDownloadUrlExtractor.kt` — Pure-Kotlin URL Extraction & Security Validator
-- **What:** Extracts and validates `http://` / `https://` URLs from raw URLs or shared text payloads.
-- **Key details:**
-  - `const val MAX_SHARED_TEXT_LENGTH = 8192`
-  - `const val MAX_URL_LENGTH = 4096`
-  - `fun extractHttpUrl(rawText: String?): String?`: Rejects null/blank/oversized input, finds the first `http://` or `https://` token, trims trailing sentence punctuation (`.,;:!?)"]>'`), and validates via `isValidHttpUrl()`.
-  - `fun isValidHttpUrl(url: String?): Boolean`: Validates scheme is strictly `http` or `https`, length <= 4096, no whitespace or control characters, parses via `java.net.URI`, and confirms non-blank host.
-  - Pure JVM Kotlin — no `android.*` imports.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/download/HttpDownloadInterceptManager.kt` — Interception State & Component Coordinator
-- **What:** Coordinates persisted preference state in `DownloadPreferencesManager` with Android's `PackageManager` component state for `HttpDownloadInterceptAlias`.
-- **Key details:**
-  - `const val ALIAS_CLASS_NAME = "za.kilowatch.ultimatefilemanager.download.HttpDownloadInterceptAlias"`
-  - `fun isEnabled(context: Context): Boolean`
-  - `fun setEnabled(context: Context, enabled: Boolean)`: Persists flag and calls `PackageManager.setComponentEnabledSetting(componentName, state, PackageManager.DONT_KILL_APP)`.
-  - `fun syncComponentState(context: Context)`: Reconciles `PackageManager` enabled state with saved preference (invoked on backup restore and `DownloadManagerActivity.onCreate()`).
-
-### `app/src/main/res/layout/dialog_http_intercept_explain.xml` — Mobile Explanatory Confirmation Dialog (`UFMStandard`)
-- **What:** Frosted glass confirmation dialog shown every time the user switches HTTP download interception from off to on (Mobile).
-- **Key details:**
-  - Root `LinearLayout` with `android:background="@drawable/bg_dialog_glass"`, `padding="24dp"`.
-  - 56dp frosted icon badge (`@drawable/bg_btn_icon_frosted` + `@drawable/ic_download`), title (`20sp`, `sans-serif-black`), subtitle (`13sp`).
-  - Frosted `MaterialCardView` (`@color/mobile_glass_card`, `16dp` corner radius, `1dp` `@color/mobile_glass_stroke`) containing 3 icon+title+description rows (`ic_link`, `ic_share`, `ic_shield_check`).
-  - Stacked embedded buttons: `btnInterceptEnable` (`@style/Widget.Material3Expressive.Button`, 48dp, `app:backgroundTint="?attr/colorPrimary"`, 12dp radius) above `btnInterceptCancel` (`@style/Widget.Material3Expressive.Button.TextButton`, 44dp, `@color/mobile_text_secondary`).
-
-### `app/src/main/res/layout/dialog_http_intercept_explain_tv.xml` — Android TV Explanatory Confirmation Dialog (`UFMStandard`)
-- **What:** TV-optimized glass confirmation dialog shown when enabling HTTP download interception on Android TV.
-- **Key details:**
-  - Root `LinearLayout` with `android:layout_width="650dp"`, `android:background="@drawable/bg_dialog_glass"`.
-  - Compact horizontal header (40dp frosted badge + title/subtitle) + `NestedScrollView` with the 3 explanation points styled with `@color/tv_glass_white_10`, `@color/tv_glass_border_strong`, and `@color/tv_accent` icons so it fits 480dp/540dp TV heights cleanly.
-  - Stacked embedded TV buttons with explicit D-pad focus wiring:
-    - `btnInterceptEnable` (`@drawable/selector_tv_button_yellow`, `app:backgroundTint="@null"`, `@color/tv_button_focused_yellow_text`, `focusable="true"`).
-    - `btnInterceptCancel` (`@drawable/selector_tv_button`, `app:backgroundTint="@null"`, `@color/tv_button_text_selector`, `focusable="true"`).
-
-### `app/src/test/java/za/kilowatch/ultimatefilemanager/download/HttpDownloadUrlExtractorTest.kt` — Unit Tests
-- **What:** Plain-JUnit unit tests covering URL extraction, security validation, and edge cases.
-- **Key details:** Tests valid `http://` & `https://` URLs, query parameters, URLs embedded in shared text, trailing punctuation stripping, rejection of `file://`, `content://`, `javascript:`, `ftp://`, blank/malformed strings, control characters, and oversized payloads.
-
----
+### `app/src/test/java/za/kilowatch/ultimatefilemanager/network/SmbSessionPoolTest.kt` — Unit test for `SmbSessionPool` lazy-load guard
+- **What:** Plain-JUnit unit test verifying that `SmbSessionPool.closeAll()` is a safe no-op when no SMB session has been marked active (never invoking JNI `Smbclient.smbCloseAll()`), and that calling `markUsed()` enables the next `closeAll()` call and resets the flag.
+- **Key details:** Uses an injectable internal/visible-for-testing close action hook so tests run on the JVM without loading `libgojni.so`.
 
 ## Files to Modify
-
-### `app/src/main/AndroidManifest.xml` (around lines 1422–1450)
-- **What:** Add `android:launchMode="singleTop"` to `DownloadManagerActivity` and declare `<activity-alias android:name=".download.HttpDownloadInterceptAlias">`.
+### `app/libs/rclone.aar` — Unified native Go engine (RClone + SMB + WebDAV + GoHTTP)
+- **What:** Rebuilt with Go `1.26.11` via `python build_rclone_aar.py`.
 - **Key details:**
-  - `android:targetActivity=".download.DownloadManagerActivity"`
-  - `android:enabled="false"`
-  - `android:exported="true"`
-  - `android:label="@string/download_intercept_chooser_label"`
-  - Three `<intent-filter>` blocks: downloadable HTTP/HTTPS MIME types (`ACTION_VIEW`), downloadable HTTP/HTTPS path patterns (`ACTION_VIEW`), and `ACTION_SEND` (`text/plain`).
+  - Must bind all 4 packages: `rclone.wrapper/gomobile`, `rclone.wrapper/smbclient`, `rclone.wrapper/webdavclient`, `rclone.wrapper/gohttp`.
+  - Must include all 4 ABIs: `arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`.
+  - `jni/arm64-v8a/libgojni.so` must have `LOAD` segment alignment `0x4000` (16 KB).
+  - `jni/armeabi-v7a/libgojni.so` must report Go `1.26.11` and must NOT execute `movw r7, #0x1a6` (`futex_time64`) during Android runtime init.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadPreferencesManager.kt` (lines 15–86)
-- **What:** Add persistence for the HTTP download interception toggle.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/SmbSessionPool.kt` — Lazy-load guard on `closeAll()`
+- **What:** Track whether any native SMB session has been opened before calling `smbclient.Smbclient.smbCloseAll()`.
 - **Key details:**
-  - Expose `const val PREFS_NAME = "ufm_download_prefs"`.
-  - Add `private const val KEY_HTTP_INTERCEPT_ENABLED = "key_http_intercept_enabled"`.
-  - Add `fun isHttpInterceptEnabled(context: Context): Boolean` (default `false`).
-  - Add `fun setHttpInterceptEnabled(context: Context, enabled: Boolean)`.
+  - Add `private val hasActiveSession = AtomicBoolean(false)`
+  - Add `internal var closeAction: () -> Unit = { smbclient.Smbclient.smbCloseAll() }` (testable seam)
+  - Add `fun markUsed() { hasActiveSession.set(true) }`
+  - In `closeAll()`: `if (!hasActiveSession.getAndSet(false)) return; runCatching { closeAction() }`
 
-### `app/src/main/res/layout/activity_download_manager.xml` (lines 186–205)
-- **What:** Add the inline `UFMStandard` glass toggle card (`cardHttpIntercept`) between `layoutTopCards` and `txtTransfersHeader`.
-- **Key details:**
-  - Compact `MaterialCardView` (`@color/mobile_glass_card`, `14dp` radius, `1dp` `@color/mobile_glass_stroke`, `clickable="true"`, `focusable="true"`).
-  - Contains 38dp frosted `ic_download` badge, title (`@string/download_intercept_title`), status subtitle (`txtHttpInterceptStatus`), and `SwitchMaterial` (`switchHttpIntercept`, `clickable="false"`, `focusable="false"`).
-  - Update `txtTransfersHeader` top constraint to `@id/cardHttpIntercept`.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/SmbShareClient.kt` — Mark SMB pool active
+- **What:** Call `SmbSessionPool.markUsed()` before native `smbclient.Smbclient.*` calls (`listFiles`, `openInputStream`, `stat`, `readRange`, `openOutputStream`, `mkdir`, `remove`, `removeAll`, `rename`, `testConnection`).
+- **Key details:** Ensures `SmbSessionPool.closeAll()` always tears down active Go SMB connections on network change or `TRIM_MEMORY_COMPLETE`.
 
-### `app/src/main/res/layout/activity_download_manager_tv.xml` (lines 172–272)
-- **What:** Add the inline `UFMStandard` TV glass toggle card (`cardHttpIntercept`) in the left sidebar below `cardTorrentDownloads`.
-- **Key details:**
-  - `MaterialCardView` (`@color/tv_glass_white_10`, `14dp` radius, `1dp` `@color/tv_glass_border`, `foreground="@drawable/selector_tv_card"`, `clickable="true"`, `focusable="true"`).
-  - Contains frosted icon badge, title, `txtHttpInterceptStatus`, and `SwitchMaterial` (`switchHttpIntercept`, `clickable="false"`, `focusable="false"`).
-  - Update D-pad focus chain: `cardTorrentDownloads` ↔ `cardHttpIntercept` ↔ `rowDownloadLocation`, and `nextFocusRight="@id/recyclerDownloads"`.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/SmbDiscovery.kt` — Mark SMB pool active
+- **What:** Call `SmbSessionPool.markUsed()` before `smbclient.Smbclient.smbListShares(...)` (around line 144).
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadManagerActivity.kt` (lines 55–410)
-- **What:** Wire up the inline toggle card, explanatory confirmation popup, warm/cold external HTTP & Share intent handling, and dialog deduplication.
-- **Key details:**
-  - Sync component state on `onCreate()` via `HttpDownloadInterceptManager.syncComponentState(this)`.
-  - Bind `cardHttpIntercept`, `switchHttpIntercept`, `txtHttpInterceptStatus` and update visual state via `updateHttpInterceptToggleUi()`.
-  - On card click:
-    - If currently enabled → call `HttpDownloadInterceptManager.setEnabled(this, false)` and update UI immediately.
-    - If currently disabled → call `showHttpInterceptExplanationDialog()` (shows `dialog_http_intercept_explain` or `_tv`, `R.style.UFM_Dialog`, transparent window). Confirming calls `HttpDownloadInterceptManager.setEnabled(this, true)` and updates UI; cancelling/dismissing leaves it disabled.
-  - Track `private var activeDirectDownloadDialog: Dialog? = null` and dismiss any existing instance before showing a new one.
-  - Enhance `handleIncomingIntent(intent: Intent?)`:
-    - Handle `Intent.ACTION_SEND` (`text/plain`): check `HttpDownloadInterceptManager.isEnabled(this)`, extract URL via `HttpDownloadUrlExtractor.extractHttpUrl(...)`; if valid, open `showDirectDownloadInputDialog(preselectedUrl = url)`; if invalid/missing, show toast (`R.string.download_intercept_invalid_url`) and call `finish()` if `isTaskRoot` (cold-launched).
-    - Handle `Intent.ACTION_VIEW` with `http`/`https`: check `HttpDownloadInterceptManager.isEnabled(this)` (unless launched internally with an explicit internal extra if ever added), validate via `HttpDownloadUrlExtractor.isValidHttpUrl(...)`; if valid, open `showDirectDownloadInputDialog(preselectedUrl = url)`; if invalid, show toast and finish if `isTaskRoot`.
-  - In `onNewIntent(intent)`: run through `DownloadLegalGateHelper.checkAndGate(this) { handleIncomingIntent(intent) }` so warm launches also enforce the Legal Gate.
-  - Also clean up any dismissed `activeDirectDownloadDialog` reference in `onDismissListener` / `onDestroy()`.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/SmbParallelDownload.kt` — Mark SMB pool active
+- **What:** Call `SmbSessionPool.markUsed()` before opening parallel SMB handles in `downloadFileParallel`.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsBackupManager.kt` (lines 256–295, 596–655, 769–774)
-- **What:** Register `ufm_download_prefs` in Settings Backup & Restore and sync component state on restore.
-- **Key details:**
-  - In `getAvailableBackupItems()`: `add(DownloadPreferencesManager.PREFS_NAME, context.getString(R.string.backup_pref_download_manager))`
-  - In `parseBackupContent()` `prefsMapping`: `DownloadPreferencesManager.PREFS_NAME to R.string.backup_pref_download_manager`
-  - In `performRestore()` after restoring `shared_preferences`: call `HttpDownloadInterceptManager.syncComponentState(context)` so the alias enabled state immediately matches the restored preference.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/SmbParallelUpload.kt` — Mark SMB pool active
+- **What:** Call `SmbSessionPool.markUsed()` before `Smbclient.smbOpenFile(...)` in `uploadFileInParallel`.
 
-### `app/src/main/res/values/strings.xml`
-- **What:** Add translatable English string resources (no existing keys modified).
-- **Key details:**
-  - `download_intercept_chooser_label`: `"Download with UFM"`
-  - `download_intercept_title`: `"Intercept HTTP downloads"`
-  - `download_intercept_subtitle_on`: `"Active — captures file links & Share URLs"`
-  - `download_intercept_subtitle_off`: `"Disabled — tap to capture browser links"`
-  - `download_intercept_dialog_title`: `"Intercept HTTP Downloads"`
-  - `download_intercept_dialog_subtitle`: `"Let UFM handle downloadable web links even when closed"`
-  - `download_intercept_point_links_title`: `"Downloadable File Links"`
-  - `download_intercept_point_links_desc`: `"UFM will appear as a download option when you tap HTTP/HTTPS file links (such as ZIP, APK, PDF, MP4, or ISO) in browsers and other apps — even when UFM is closed."`
-  - `download_intercept_point_share_title`: `"Share from Any App"`
-  - `download_intercept_point_share_desc`: `"UFM will also appear in the Share menu as \"Download with UFM\" so you can send any link directly to the Download Manager, including links without file extensions or from browsers with built-in downloaders."`
-  - `download_intercept_point_confirm_title`: `"Always Confirm First"`
-  - `download_intercept_point_confirm_desc`: `"Every intercepted link opens the pre-filled Download dialog so you can review the URL and save folder before starting. You can disable this anytime."`
-  - `download_intercept_btn_enable`: `"Enable"`
-  - `download_intercept_invalid_url`: `"No valid HTTP or HTTPS download link found"`
-  - `download_intercept_disabled_notice`: `"HTTP download interception is disabled in Download Manager"`
-  - `backup_pref_download_manager`: `"Download Manager Settings"`
-- Note: Verified no overrides exist in `app/src/foss/res/` or `app/src/tv/res/` for any download layouts or strings.
-
-### `CHANGELOG.md`
-- **What:** Batched `### Added` entry under the current top version header at the end of `/implement` (no version bump).
-
----
+### `CHANGELOG.md` — Document bug fix (during `/implement`, no version bump)
+- **What:** Add an entry under `## [2.2.9]` → `### Fixed` describing the Issue #68 32-bit ARM Android 8–10 `SIGSYS` (`SYS_SECCOMP` syscall 422 / `futex_time64`) crash fix and `SmbSessionPool` cold-startup lazy-load guard.
 
 ## Data Model
-No Room database schema changes. One new boolean preference in existing SharedPreferences file `ufm_download_prefs`:
-
-| Prefs File | Key | Type | Default | Backed Up |
-|---|---|---|---|---|
-| `ufm_download_prefs` | `key_http_intercept_enabled` | `Boolean` | `false` | Yes (`SettingsBackupManager`) |
-
----
+No database, SharedPreferences, or schema changes.
 
 ## Dependencies
-- **No new third-party dependencies.** Uses existing Android SDK (`PackageManager`, `ComponentName`, `Intent`), Material Components (`MaterialCardView`, `MaterialButton`, `SwitchMaterial`), and existing drawables (`ic_download`, `ic_link`, `ic_share`, `ic_shield_check`).
-- **R8 / ProGuard impact:** None. `HttpDownloadInterceptAlias` is declared in `AndroidManifest.xml` (automatically kept by AAPT2 generated ProGuard rules). No custom keep rules needed.
-
----
+- **Go 1.26.11 (WSL host build toolchain only):** Upgrades WSL Go from `1.26.0` to `1.26.11` in `/usr/local/go`. No new Android or third-party app dependencies; no `licenses.json` or privacy policy changes required.
 
 ## Test Plan
-1. **Unit Tests (`./gradlew testMobileGoogleDebugUnitTest`):**
-   - `HttpDownloadUrlExtractorTest`: Valid `http`/`https` URLs, query strings, embedded URLs in shared text, trailing punctuation cleanup, rejection of `file://`, `content://`, `javascript:`, `ftp://`, blank/malformed inputs, control characters, and oversized strings (>8192 chars).
-   - `DownloadPreferencesManagerTest`: Existing tests continue passing.
-2. **Build Verification:**
-   - `./gradlew assembleMobileGoogleDebug` and `./gradlew assembleTvGoogleDebug` (and `foss` check) compile cleanly with zero resource/manifest errors.
-3. **Localization Verification:**
-   - `python -u translate_strings.py verify` passes with all new strings synced across all locale `strings.xml` files.
-4. **Device / Manual Verification (Mobile & Android TV):**
-   - **Fresh/Default state:** Confirm toggle is OFF by default and UFM does not appear in browser link choosers or Share sheet.
-   - **Explanatory popup:** Toggle ON → glass popup appears (`UFMStandard`), Cancel/Back keeps toggle OFF; toggle ON again → popup appears again → tap Enable → toggle turns ON.
-   - **Closed-app link interception:** Force-stop UFM → tap a `.zip`/`.apk`/`.pdf` HTTP/HTTPS link → choose `"Download with UFM"` → Download Manager opens with Direct Download dialog pre-filled.
-   - **Closed-app Share interception:** Force-stop UFM → Share a URL (and text containing a URL) to `"Download with UFM"` → pre-filled dialog opens. Share plain text without a URL → toast shown and app closes back to previous app.
-   - **Warm launch:** With Download Manager already open, share another URL → updates dialog cleanly without stacking activities or dialogs.
-   - **Disable immediately:** Toggle OFF → verify UFM disappears from system choosers without restarting the app.
-   - **Legal Gate & Backup/Restore:** Verify first-use Legal Gate preserves intercepted URL on acceptance; verify Settings Backup export/import restores toggle and syncs alias state.
-   - **Android TV:** Verify D-pad navigation across sidebar toggle card, glass confirmation dialog, and pre-filled Direct Download dialog.
-
----
+1. **Static Binary Verification (NFR-05, FR-01):**
+   - Inspect `jni/armeabi-v7a/libgojni.so` inside `app/libs/rclone.aar`:
+     - Verify Go toolchain version string is `go1.26.11` (no `go1.26.0`).
+     - Disassemble with NDK `llvm-objdump -d` and verify `runtime.futex_time64` / `movw r7, #0x1a6` is NOT called on the `android/arm` startup/futex path (or is absent from `libgojni.so`).
+   - Verify all 4 ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`) exist in `app/libs/rclone.aar`.
+   - Verify `jni/arm64-v8a/libgojni.so` `LOAD` segments have `Align = 0x4000` via `llvm-readelf -l` (NFR-02).
+   - Verify all 4 bound Java packages (`gomobile`, `smbclient`, `webdavclient`, `gohttp`) exist in `classes.jar` inside `app/libs/rclone.aar` (FR-04).
+2. **Unit Tests:**
+   - Run `./gradlew testMobileFossDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.network.SmbSessionPoolTest"` to confirm `SmbSessionPool` guard behavior.
+3. **Build Verification (FR-05):**
+   - Run `./gradlew assembleTvFossRelease assembleMobileGoogleDebug` (or target release/debug variants) to verify clean compilation and packaging across flavours.
+4. **Runtime Smoke Testing (per Q3):**
+   - Install and launch on connected device(s); verify clean startup, SMB share browsing, WebDAV/HTTP requests (`UfmHttpClient`), and RClone cloud storage listing.
 
 ## Risks & Mitigations
-- **Risk:** Android `PATTERN_SIMPLE_GLOB` (`android:pathPattern`) fails to match URLs containing multiple dots before the extension (e.g., `/releases/app-1.2.3.apk` with `.*\\.apk`).
-  - **Mitigation:** Declare both `.*\\.<ext>` and multi-dot patterns (`.*\\..*\\.<ext>`, `.*\\..*\\..*\\.<ext>`) alongside the MIME-type `ACTION_VIEW` filter and `"Download with UFM"` `ACTION_SEND` fallback.
-- **Risk:** Overly broad intent filters could cause UFM to appear for ordinary web browsing links (`https://example.com/page`).
-  - **Mitigation:** Never register `text/html` or `*/*` on `ACTION_VIEW` HTTP/HTTPS filters; only match explicit downloadable MIME types and downloadable file extensions.
-- **Risk:** Some mobile browsers (e.g., Chrome) handle HTTP downloads internally without firing an Android `ACTION_VIEW` chooser.
-  - **Mitigation:** Support `ACTION_SEND` (`"Download with UFM"`) in the Share menu and explicitly explain this in the confirmation popup so users know they can share any link directly to UFM.
-- **Risk:** Restoring a Settings Backup on a new device writes `ufm_download_prefs` directly to SharedPreferences without invoking the UI toggle, leaving `HttpDownloadInterceptAlias` disabled in `PackageManager`.
-  - **Mitigation:** Call `HttpDownloadInterceptManager.syncComponentState(context)` at the end of `SettingsBackupManager.performRestore()` and also in `DownloadManagerActivity.onCreate()`.
-- **Risk:** Untrusted external apps sending malformed, non-HTTP, or huge `EXTRA_TEXT` payloads to the exported alias.
-  - **Mitigation:** Strictly cap input length (8 KB text / 4 KB URL), validate scheme is exclusively `http`/`https` with a valid host via `HttpDownloadUrlExtractor`, and reject everything else gracefully.
+- **Risk:** Missing one of the 4 Go packages (`gomobile`, `smbclient`, `webdavclient`, `gohttp`) when rebuilding `rclone.aar`.
+  → **Mitigation:** Use the existing `python build_rclone_aar.py` script (which binds all 4 packages) and explicitly verify `classes.jar` inside `rclone.aar` contains all 4 package namespaces.
+- **Risk:** WSL `build_rclone_aar.py` picking up `/usr/bin/go` (`1.26.0`) instead of `/usr/local/go/bin/go` (`1.26.11`), or stale `gomobile`/`gobind` built with `1.26.0`.
+  → **Mitigation:** Verify `which go && go version` inside the exact `PATH` used by `build_rclone_aar.py`, and force-reinstall `gomobile` and `gobind` under `go1.26.11` before running `gomobile bind`.
+- **Risk:** Missing a `markUsed()` call site in an SMB helper, causing `closeAll()` to skip closing an open session.
+  → **Mitigation:** Audit every `smbclient.Smbclient.*` reference in the codebase (only 4 files: `SmbShareClient`, `SmbDiscovery`, `SmbParallelDownload`, `SmbParallelUpload`) and add `SmbSessionPool.markUsed()` to all entry points.
+- **Risk:** `go get @latest` in `build_rclone_aar.py` pulling unexpected breaking changes in `go-smb2` or `gowebdav`.
+  → **Mitigation:** Check `go.mod` diff after `go mod tidy` and verify clean compilation + SMB/WebDAV smoke tests.

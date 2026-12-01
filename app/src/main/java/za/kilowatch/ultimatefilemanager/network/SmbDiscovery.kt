@@ -141,6 +141,7 @@ object SmbDiscovery {
             )
 
             val shares = try {
+                SmbSessionPool.markUsed()
                 val json = smbclient.Smbclient.smbListShares(host, 445L, username, password, domain)
                 val jsonArray = JSONArray(json)
                 val result = mutableListOf<String>()

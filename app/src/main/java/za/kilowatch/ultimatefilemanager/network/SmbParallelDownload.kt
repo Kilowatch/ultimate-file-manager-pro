@@ -64,6 +64,7 @@ object SmbParallelDownload {
                     val expectedBytes = endOffset - startOffset + 1
 
                     async(Dispatchers.IO) {
+                        SmbSessionPool.markUsed()
                         val handleId = try {
                             Smbclient.smbOpenFile(
                                 share.host, share.effectivePort.toLong(), share.username, share.password, share.domain,

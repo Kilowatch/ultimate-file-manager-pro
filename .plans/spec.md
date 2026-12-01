@@ -1,81 +1,47 @@
-# Specification: System-Wide HTTP/HTTPS Download Interception
+# Specification: Fix 32-bit ARM Seccomp Crash (SIGSYS / Syscall 422) on Android 8–10 (Issue #68)
 
 ## Overview
-Enable Ultimate File Manager Pro's Download Manager to intercept downloadable HTTP/HTTPS file links and shared URLs from browsers and external apps—even when UFM is completely closed—so users can hand off downloads directly to UFM's Download Manager with full control over destination folder, pause/resume, and storage checks. The feature is controlled by an opt-in enable/disable option inside the Download Manager (disabled by default) and displays a `UFMStandard`-compliant explanatory confirmation popup every time the user turns it on.
+GitHub Issue #68 reports an immediate crash on launch on a 32-bit ARM Android TV device (MiBox 3 International, Android 9 / API 28, v2.2.7-FOSS) with `Fatal signal 31 (SIGSYS), code 1 (SYS_SECCOMP): seccomp prevented call to disallowed arm system call 422` (`futex_time64`). Verification against the current v2.2.9 codebase confirms this defect is **still present and unresolved**. The app must launch and operate without triggering disallowed `time64` system calls under the Android seccomp sandbox on all supported 32-bit devices (Android 8.0 / API 26 and above).
 
 ## Platform & Flavour Scope
-- **Platforms:** Both Mobile and Android TV
-- **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid)
-- **Browser Modes (if applicable):** N/A (applies to Download Manager and system-wide link/share handling)
+- **Platforms:** Both (Mobile and Android TV)
+- **Store Flavours:** All (Google Play, Amazon Appstore, FOSS / F-Droid)
+- **Browser Modes (if applicable):** N/A (process-wide native runtime initialization affecting app startup and all network/cloud storage features)
 
 ## User Stories
-- As a user browsing the web or using another app while UFM is closed, I want tapping a downloadable HTTP/HTTPS file link (such as a `.zip`, `.apk`, `.pdf`, `.mp4`, or `.iso`) to offer UFM's Download Manager so I can download it directly into my chosen folder with pause/resume support.
-- As a user encountering a download link without a recognizable file extension (or inside a browser that handles downloads internally), I want to use the system "Share" menu to send the HTTP/HTTPS link to UFM even when UFM is closed so I can still download it with UFM.
-- As a privacy- and clutter-conscious user, I want HTTP download interception to be disabled by default so UFM never appears in system link or share choosers unless I explicitly opt in.
-- As a Download Manager user, I want an easy-to-find toggle inside the Download Manager to enable or disable HTTP download interception at any time without restarting the app.
-- As a user enabling download interception, I want a clear confirmation popup explaining what enabling the feature will do—with the ability to confirm or cancel—so I understand how UFM will interact with external links before turning it on.
-- As a user intercepting a download link, I want UFM to open the Download Manager with a pre-filled download confirmation dialog so I can inspect or edit the URL, verify the filename, and choose or confirm the save folder before the transfer begins.
-- As an Android TV user, I want the Download Manager toggle, confirmation popup, and pre-filled download dialog to follow `UFMStandard` with full D-pad remote navigation.
-- As a user migrating between devices, I want my download interception preference to be included in Settings Backup & Restore so my configuration carries over seamlessly.
+- As an Android TV user on a 32-bit ARM device running Android 8.0–10 (such as MiBox 3 on Android 9), I want Ultimate File Manager Pro to launch cleanly without crashing so that I can use the app normally.
+- As a Mobile or Android TV user on a 32-bit ARM device running Android 8.0–10, I want to browse SMB shares and cloud storage providers without triggering a `SIGSYS` seccomp termination so that all network and cloud features work reliably.
+- As a user on modern 64-bit Android devices (including Android 15+ with 16 KB memory pages), I want all existing cloud storage and SMB features to remain fully functional and compliant with platform requirements without regressions.
 
 ## Functional Requirements
-- **FR-01 — Disabled by Default:** HTTP/HTTPS download interception must be disabled by default on fresh installs and for users upgrading from previous versions. While disabled, UFM must not appear in system link choosers for HTTP/HTTPS file downloads or as a download URL target in the system Share menu.
-- **FR-02 — Download Manager Toggle Control:** Add an enable/disable option inside the Download Manager screen on both Mobile and Android TV that clearly displays the current interception state (enabled/disabled) and allows the user to toggle it at any time.
-- **FR-03 — Explanatory Confirmation Popup on Enable:** Every time the user attempts to switch HTTP download interception from disabled to enabled, display a `UFMStandard`-compliant glass confirmation dialog explaining clearly what enabling the feature will do:
-  - UFM will appear as a download handler when tapping downloadable HTTP/HTTPS file links in browsers and other apps, even when UFM is closed.
-  - UFM will also appear in the system Share menu so users can share any HTTP/HTTPS link directly to the Download Manager (useful for links without file extensions or browsers that handle downloads internally).
-  - Intercepted links will open the Download Manager's pre-filled confirmation dialog before starting any download.
-- **FR-04 — Enable / Cancel Confirmation Behavior:** The explanatory popup must present stacked primary ("Enable") and secondary ("Cancel") actions following `UFMStandard`. Choosing "Enable" activates interception and saves the preference as enabled. Choosing "Cancel" or dismissing the dialog (via Back button or tapping outside) must keep interception disabled and ensure the toggle remains in the off state.
-- **FR-05 — Immediate Disable:** Switching HTTP download interception from enabled to disabled must take effect immediately without requiring an app restart, removing UFM from system HTTP/HTTPS download link and share choosers.
-- **FR-06 — Closed-App (Cold-Start) Interception & Smart Link Router (1DM-Style):** When enabled and set as the system Default Browser via Android's Default Browser prompt, tapping *any* HTTP/HTTPS link in WhatsApp, browsers, or external apps must be intercepted even when UFM is completely closed:
-  - Downloadable links (matching downloadable file extensions, downloadable MIME types, or download query hints) open UFM's Download Manager with the pre-filled Direct Download confirmation dialog.
-  - Normal web pages are transparently forwarded straight to the user's chosen Fallback Browser (e.g., Samsung Internet, Chrome, Firefox) with zero visible UI flash and strict loop protection.
-  - Disabling the toggle immediately disables the browser alias so Android reverts to the user's normal browser without requiring an app restart.
-- **FR-07 — Supported Downloadable Link Types:** When enabled, UFM must intercept common downloadable HTTP/HTTPS file links—including archives (e.g., `.zip`, `.rar`, `.7z`, `.tar`, `.gz`, `.bz2`, `.xz`), installers/packages (e.g., `.apk`, `.apks`, `.xapk`, `.exe`, `.msi`, `.dmg`, `.deb`, `.rpm`), documents (e.g., `.pdf`, `.doc`, `.docx`, `.xls`, `.xlsx`, `.ppt`, `.pptx`, `.epub`, `.csv`), media files (e.g., `.mp4`, `.mkv`, `.avi`, `.mov`, `.webm`, `.mp3`, `.flac`, `.wav`, `.ogg`, `.m4a`), and disk/binary images (e.g., `.iso`, `.img`, `.bin`)—without intercepting ordinary web pages (standard HTML browsing links).
-- **FR-08 — "Share to UFM" URL Hand-Off:** When enabled, UFM must appear in the Android system Share menu for text/URL shares so users can share any HTTP/HTTPS URL (including direct URLs without file extensions or text snippets containing an HTTP/HTTPS URL) from any app into the Download Manager.
-- **FR-09 — Pre-Filled Download Confirmation Dialog:** Upon receiving an intercepted HTTP/HTTPS link or shared URL, UFM must open the Download Manager and present the Direct Download confirmation dialog pre-filled with the intercepted URL, allowing the user to review/edit the URL, see the destination folder (or change it), and either start the download or cancel.
-- **FR-10 — Legal Gate, Network Policy & Preflight Compliance:** If the user has not yet accepted the Download Manager's mandatory first-use Legal & Non-Piracy Gate, the Legal Gate must be shown first; upon acceptance, the intercepted URL must be preserved and immediately populate the pre-filled Direct Download dialog. Existing network policy rules (Wi-Fi only vs. all networks) and storage preflight checks (writable directory, free space, FAT32 4 GB limit) must continue to apply to all intercepted downloads.
-- **FR-11 — State Persistence Across Restarts & Reboots:** The enabled/disabled interception preference must persist across app restarts and device reboots, with the system registration state always staying synchronized with the saved user preference.
-- **FR-12 — Settings Backup & Restore:** The HTTP download interception setting must be included in Settings Backup & Restore, remaining backwards-compatible with older backups (defaulting to disabled when missing) and synchronizing the system interception registration when a backup is restored.
-- **FR-13 — Localization:** All new user-facing strings (toggle label, subtitle/status, confirmation dialog title, explanation text, buttons, and validation/error messages) must be translatable and synced across all supported app languages.
+- **FR-01:** On 32-bit ARM devices running Android 8.0–10 (API 26–29), launching the app must complete without terminating due to `SIGSYS` / `SYS_SECCOMP` (specifically disallowed ARM syscall 422 / `futex_time64` or any other `time64` syscall not permitted by Android's API 26–29 seccomp policy).
+- **FR-02:** On 32-bit ARM devices running Android 8.0–10 (API 26–29), initializing and using native SMB networking (discovery, browsing, and file transfers) must succeed without triggering a seccomp violation.
+- **FR-03:** On 32-bit ARM devices running Android 8.0–10 (API 26–29), initializing and using cloud storage backends must succeed without triggering a seccomp violation.
+- **FR-04:** All currently supported cloud storage backends and native SMB functionality must remain intact across all supported ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`).
+- **FR-05:** The fix must apply uniformly across all build flavours (Mobile/TV × Google/Amazon/FOSS).
 
 ## Non-Functional Requirements
-- **NFR-01 — `UFMStandard` UI/UX Compliance:** The Download Manager toggle control and the explanatory confirmation popup must strictly follow `UFMStandard` across both Mobile (frosted glass dialog background, transparent dialog window, embedded stacked Material 3 primary/secondary buttons, theme & AMOLED support) and Android TV (650dp glass dialog width, D-pad focusable TV buttons, TV safe margins, clear focus highlights).
-- **NFR-02 — Zero Background Overhead When Closed:** Intercepting downloads while UFM is closed must not rely on a persistent background service, wake lock, or clipboard polling; it must consume zero battery and memory when UFM is not running.
-- **NFR-03 — Security & Input Validation:** All intercepted URLs and shared text from external apps must be treated as untrusted input. Only valid `http://` and `https://` URLs may be accepted into the pre-filled download dialog; non-HTTP schemes (e.g., `file://`, `content://`, `javascript://`), malformed URLs, and abnormally large text payloads must be rejected gracefully with user-friendly feedback.
-- **NFR-04 — Accessibility & Remote Navigation:** Every new control and dialog button must have clear labels, content descriptions, and predictable keyboard/D-pad focus order on Android TV.
-- **NFR-05 — Store Policy Compliance:** The feature must remain strictly opt-in, transparent in its user-facing explanation, and compliant with Google Play, Amazon Appstore, and F-Droid guidelines.
+- **NFR-01 (Platform Compatibility):** Maintain full backward compatibility from `minSdk` 26 (Android 8.0) through `targetSdk` 37 (Android 17), including devices with restrictive vendor/Android 8–10 seccomp filters.
+- **NFR-02 (16 KB Page Size Compliance):** All 64-bit native binaries must remain compliant with Android 15+ 16 KB memory page alignment requirements.
+- **NFR-03 (ABI Coverage):** All four target ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`) must be present and verified after the fix.
+- **NFR-04 (No Performance or Feature Regression):** Startup time, SMB throughput, and cloud storage operations must not regress on 64-bit or newer Android devices.
+- **NFR-05 (Binary Verification):** The resulting 32-bit ARM native binary must be statically verified to confirm it does not execute the disallowed `futex_time64` (syscall 422) probe on Android.
 
 ## Edge Cases & Error States
-- **Shared text containing extra words around a URL:** When an external app shares text such as `"Download here: https://example.com/file.zip"`, UFM should extract the first valid HTTP/HTTPS URL and pre-fill the dialog. If the shared text contains no valid HTTP/HTTPS URL, UFM must display a clear error message and avoid opening an invalid download dialog.
-- **Warm launch vs. cold launch:** Intercepting a link while UFM (or the Download Manager) is already open must populate the pre-filled download dialog cleanly without duplicating activities or stacking duplicate dialogs.
-- **Dismissing the explanatory popup:** Tapping Cancel, pressing Back, or tapping outside the confirmation popup when toggling interception on must leave the setting disabled and return the toggle visually to the off state.
-- **Cancelling the pre-filled download dialog:** Dismissing or cancelling the pre-filled download dialog must not start any transfer or create empty/partial files on disk.
-- **Declining the Legal Gate on an intercepted link:** If a first-time user intercepts a link and declines the mandatory Legal Gate, the intercepted download must be cancelled and the Download Manager must close cleanly.
-- **Storage & network constraint failures:** If the destination folder is unwritable, lacks sufficient space, hits the FAT32 4 GB file size limit, or violates the Wi-Fi-only policy, the existing Download Manager validation and dialogs must handle it gracefully.
-- **Browsers with internal download managers:** Some mobile browsers handle HTTP downloads internally without querying Android's system chooser; users can still invoke "Share" on the link to send it to UFM, and the explanatory popup should note this so expectations are clear.
-- **Restoring a backup with interception enabled:** Importing a settings backup where HTTP download interception was enabled must both restore the saved preference and activate system interception registration on the target device.
-- **Android TV environments:** On Android TV devices with limited browsers or share menus, the toggle and explanatory popup must still render cleanly, remain fully D-pad navigable, and intercept links from TV browsers or external apps whenever enabled.
+- **Android 8.0 / 8.1 / 9 / 10 on 32-bit ARM (`armeabi-v7a`):** Devices running vendor kernels with strict Zygote seccomp whitelists that kill the process immediately on syscall 422 (`SIGSYS`) instead of returning `ENOSYS`.
+- **64-bit hardware running a 32-bit Android OS:** TV boxes (such as MiBox 3 and many Amlogic/Rockchip Android TV boxes) that have 64-bit CPUs but run a 32-bit `armeabi-v7a` userspace.
+- **32-bit x86 emulators / devices on Android 8–10:** Must also not trigger disallowed `time64` syscalls under seccomp.
+- **Background worker initialization on launch:** Any background task invoked immediately after app launch (including on coroutine dispatcher threads) must not crash the process when native initialization occurs.
+- **No SMB or cloud profiles configured:** Fresh installs (as reported in Issue #68) must launch cleanly without crashing even if the user has not configured any network or cloud shares.
 
 ## Out of Scope
-- Automatically starting intercepted downloads silently in the background without showing the pre-filled confirmation dialog.
-- Intercepting browser-internal downloads that the browser never exposes to Android (e.g., via Accessibility Services, local VPN/proxy interception, or browser extensions).
-- Background clipboard monitoring while UFM is closed.
-- Intercepting non-HTTP/HTTPS protocols (such as FTP, SFTP, or magnet/torrent links, which are handled separately).
-- Per-extension or per-domain allowlists, blocklists, or custom MIME-type rules.
-- Importing third-party browser cookies or authenticated web sessions for intercepted links.
+- Adding new cloud storage providers or changing existing SMB/cloud user-facing UI or protocols.
+- Supporting Android versions below `minSdk` 26 (Android 8.0).
+- Modifying Android OS seccomp policies or requiring root/privileged workarounds.
 
 ## Success Criteria
-- [ ] HTTP/HTTPS download interception is disabled by default on fresh installs and upgrades; while disabled, UFM does not appear in system HTTP download link or share choosers.
-- [ ] Download Manager displays a `UFMStandard`-compliant toggle for HTTP download interception on both Mobile and Android TV.
-- [ ] Switching the toggle from off to on always displays a `UFMStandard`-compliant glass confirmation popup explaining what the feature does, with stacked Enable / Cancel buttons.
-- [ ] Selecting Cancel or dismissing the popup leaves interception disabled and keeps the toggle off; selecting Enable activates interception and persists the state.
-- [ ] Switching the toggle off immediately disables system interception without requiring an app restart.
-- [ ] When enabled and UFM is completely closed, tapping a downloadable HTTP/HTTPS file link (e.g., `.zip`, `.apk`, `.pdf`, `.mp4`, `.iso`) offers UFM and opens Download Manager with the Direct Download dialog pre-filled with that URL.
-- [ ] When enabled and UFM is completely closed, sharing an HTTP/HTTPS URL (or text containing one) via the Android Share menu opens Download Manager with the Direct Download dialog pre-filled with the extracted URL.
-- [ ] Ordinary web page links (HTML pages without downloadable file extensions) are not hijacked by UFM.
-- [ ] Invalid, non-HTTP/HTTPS, or URL-less shared text is rejected gracefully with clear user feedback.
-- [ ] First-use Legal Gate, network policy, and storage preflight checks all work seamlessly with intercepted links.
-- [ ] Zero background services or battery overhead are used while UFM is closed.
-- [ ] Settings Backup & Restore exports and imports the interception preference cleanly and keeps system registration synchronized on restore.
-- [ ] All new strings are localized across all supported languages, and both Mobile and Android TV layouts adhere strictly to `UFMStandard`.
+- [ ] Static binary inspection confirms the 32-bit ARM native library no longer invokes the disallowed `futex_time64` (syscall 422) probe on Android startup.
+- [ ] All four ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`) are packaged and 64-bit ARM passes 16 KB page-size alignment verification.
+- [ ] Both cloud storage backends and native SMB functionality remain present and operational.
+- [ ] App launches cleanly without `SIGSYS` (`SYS_SECCOMP`) crash on a 32-bit ARM Android 8–10 (API 26–29) device or emulator.
+- [ ] Release builds succeed across flavours with no regressions.

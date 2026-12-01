@@ -1,32 +1,25 @@
-# Clarifications: System-Wide HTTP/HTTPS Download Interception
+# Clarifications: Fix 32-bit ARM Seccomp Crash (SIGSYS / Syscall 422) on Android 8–10 (Issue #68)
 
 ## Status
-Answers received — ready for `/plan` (and `/tasks` once `/plan` is approved)
+Answers received — ready for `/plan` (and `/tasks` once plan is approved)
 
 ## Questions and Answers
 
-### UI and Layout
-**Q1.** Where in the Download Manager should the "Intercept HTTP Downloads" enable/disable toggle be placed?
-**A:** Compact glass toggle card directly on the Download Manager screen (below the Direct/Torrent cards on Mobile; in the left sidebar on TV), following `UFMStandard`.
+### Build Environment & Toolchain
+**Q1.** Upgrade Go in WSL Ubuntu from 1.26.0 to the latest Go 1.26.x patch release (containing the `golang/go#78936` fix) to rebuild `rclone.aar`?
+**A:** Yes — upgrade WSL Go from 1.26.0 to the latest Go 1.26.x patch release with the upstream fix.
 
-**Q2.** The existing Direct Download dialog has a URL field and destination folder picker (auto-detecting the filename). How should intercepted links use it?
-**A:** Reuse the existing Direct Download dialog as-is (pre-filled URL + destination folder; filename auto-detected). No separate filename input field is needed.
+### Business Logic & Scope
+**Q2.** Scope of the fix — rebuild `rclone.aar` only, or also avoid eagerly loading `libgojni.so` on cold startup when no SMB sessions exist?
+**A:** Fix `rclone.aar` AND guard `SmbSessionPool.closeAll()` so `libgojni.so` is not eagerly loaded on cold startup when no SMB sessions exist.
 
-### Navigation and Entry Points
-**Q3.** What label should appear in Android's system "Open with" and "Share" menus when HTTP download interception is enabled?
-**A:** `"Download with UFM"` (distinct, clear action label in Open-With and Share sheets; localized via `strings.xml`).
-
-### Error Handling
-**Q4.** If a user shares text containing no valid HTTP/HTTPS URL to UFM while UFM was closed, how should it behave?
-**A:** Show a toast error message and close back to the previous app if UFM was cold-launched for that share.
+### Testing and Acceptance
+**Q3.** How should runtime acceptance testing be performed?
+**A:** Static binary verification (confirming syscall 422 is absent on `android/arm`) + runtime smoke testing on connected device(s).
 
 ## Spec / Plan Impact
-- **`spec.md` minor clarification (no rewrite required):** User Story 6 mentions verifying the filename; per **Q2**, the existing Direct Download dialog is reused as-is (pre-filled URL + destination folder with automatic filename detection, no new filename text field).
-- **`plan.md`:** Not yet created for this feature. All four answers above will directly inform `/plan`:
-  - Inline `UFMStandard` glass toggle card in both Mobile (`activity_download_manager.xml`) and TV (`activity_download_manager_tv.xml`) layouts.
-  - Reuse existing `dialog_direct_download.xml` / `dialog_direct_download_tv.xml` as-is.
-  - System chooser / Share target label set to `"Download with UFM"` (translatable string resource).
-  - Invalid/missing HTTP(S) URL on cold-launched external share shows a toast and finishes the activity cleanly.
+- **Q2 (Startup Lazy-Loading):** Adds a minor functional requirement beyond the initial `spec.md`: cold startup must not eagerly load the native Go library when no SMB sessions have been opened yet (e.g., guarding `SmbSessionPool.closeAll()` on initial network connectivity callbacks). This improves cold-start speed and memory footprint on all devices in addition to eliminating unnecessary early native initialization.
+- **Q3 (Acceptance):** Success criterion #4 in `spec.md` (runtime verification on a 32-bit ARM API 26–29 device) will be satisfied via static binary disassembly verification confirming syscall 422 (`futex_time64`) is not called on `android/arm`, paired with runtime smoke testing (launch, SMB, and cloud storage) on connected device(s).
 
 ## Confirmed — Ready for Next Phase
-All ambiguities have been resolved and recorded. Since `/plan` has not been run for this feature yet, proceed with `/plan` next, followed by `/tasks`.
+All clarification questions are answered and recorded. Because `.plans/plan.md` has not yet been written for Issue #68, the next step is `/plan` (followed by `/tasks`).

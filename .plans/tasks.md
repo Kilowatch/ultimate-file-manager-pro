@@ -1,24 +1,23 @@
-# Task List: System-Wide HTTP/HTTPS Download Interception
+# Task List: Fix 32-bit ARM Seccomp Crash (SIGSYS / Syscall 422) on Android 8–10 (Issue #68)
 
 ## Setup
-- [x] [T001] [P] Add all new English string resources (toggle labels/subtitles, explanatory confirmation dialog title/subtitle/points/buttons, system chooser label `"Download with UFM"`, validation/disabled toast messages, and Download Manager backup label) to `app/src/main/res/values/strings.xml` — blocking dependency for manifest, layouts, and Kotlin code.
+- [x] [T001] [P] Upgrade Go in WSL Ubuntu to `go1.26.11` (`/usr/local/go`) — blocking prerequisite for rebuilding `rclone.aar` with the upstream `golang/go#77621` / `#78936` fix. Verify `PATH=/usr/local/go/bin:$PATH go version` reports `go1.26.11`.
 
 ## Foundation
-- [x] [T002] [P] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadPreferencesManager.kt` to expose `PREFS_NAME = "ufm_download_prefs"` and add `isHttpInterceptEnabled(context)` (default `false`) and `setHttpInterceptEnabled(context, enabled)` — foundation for state persistence and settings backup.
-- [x] [T003] [P] Create pure-Kotlin `app/src/main/java/za/kilowatch/ultimatefilemanager/download/HttpDownloadUrlExtractor.kt` (zero `android.*` imports) implementing `extractHttpUrl(rawText)` and `isValidHttpUrl(url)` with strict `http://`/`https://` scheme checks, length limits (8 KB raw text / 4 KB URL), and trailing punctuation cleanup — security gate for untrusted external intents.
-- [x] [T004] [P] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/download/HttpDownloadInterceptManager.kt` coordinating `DownloadPreferencesManager` and `PackageManager.setComponentEnabledSetting(..., DONT_KILL_APP)` for `HttpDownloadInterceptAlias` (`isEnabled`, `setEnabled`, `syncComponentState`).
-- [x] [T005] [P] Update `app/src/main/AndroidManifest.xml` to set `android:launchMode="singleTop"` on `DownloadManagerActivity` and declare `<activity-alias android:name=".download.HttpDownloadInterceptAlias">` (`enabled="false"`, `exported="true"`, `label="@string/download_intercept_chooser_label"`) with scoped downloadable MIME-type `ACTION_VIEW`, multi-dot extension `pathPattern` `ACTION_VIEW`, and `text/plain` `ACTION_SEND` intent filters.
+- [x] [T002] [P] Rebuild unified `app/libs/rclone.aar` via `python build_rclone_aar.py` using `go1.26.11` — binds all 4 packages (`gomobile`, `smbclient`, `webdavclient`, `gohttp`) across all 4 ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`) with 16 KB ELF page alignment (`CGO_LDFLAGS="-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384"`).
+- [x] [T003] [P] Statically verify rebuilt `app/libs/rclone.aar`:
+  - Confirm all 4 ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`) and all 4 bound Java packages (`gomobile`, `smbclient`, `webdavclient`, `gohttp`) are present.
+  - Confirm `jni/armeabi-v7a/libgojni.so` reports `go1.26.11` and `llvm-objdump -d` confirms syscall `422` (`0x1a6` / `futex_time64`) is no longer invoked on Android startup.
+  - Confirm `llvm-readelf -l` on `jni/arm64-v8a/libgojni.so` shows `Align = 0x4000` (16 KB) on all `LOAD` segments.
 
 ## Feature Implementation
-- [x] [T006] Create Mobile `UFMStandard` glass confirmation dialog layout `app/src/main/res/layout/dialog_http_intercept_explain.xml` (`@drawable/bg_dialog_glass`, 56dp frosted badge, 3-point frosted explanation card, stacked `btnInterceptEnable` and `btnInterceptCancel`).
-- [x] [T007] Create Android TV `UFMStandard` glass confirmation dialog layout `app/src/main/res/layout/dialog_http_intercept_explain_tv.xml` (`650dp` width, `@drawable/bg_dialog_glass`, compact horizontal header, `NestedScrollView` 3-point card, stacked D-pad focusable `btnInterceptEnable` yellow selector and `btnInterceptCancel` standard TV selector).
-- [x] [T008] Add the inline `UFMStandard` glass toggle card (`cardHttpIntercept`, `txtHttpInterceptStatus`, `switchHttpIntercept`) to Mobile `app/src/main/res/layout/activity_download_manager.xml` below `layoutTopCards` and re-anchor `txtTransfersHeader`.
-- [x] [T009] Add the inline `UFMStandard` TV glass toggle card (`cardHttpIntercept`, `txtHttpInterceptStatus`, `switchHttpIntercept`) to Android TV `app/src/main/res/layout/activity_download_manager_tv.xml` in the left sidebar below `cardTorrentDownloads` with explicit D-pad focus wiring.
-- [x] [T010] [P] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadManagerActivity.kt` to sync alias state in `onCreate()`, wire `cardHttpIntercept` click + `showHttpInterceptExplanationDialog()` (`R.style.UFM_Dialog`, transparent window, Cancel/dismiss leaves OFF), deduplicate `activeDirectDownloadDialog`, handle `ACTION_SEND` (`text/plain`) and validated `ACTION_VIEW` (`http`/`https`) intents (gating on enabled state, Legal Gate in `onNewIntent()`, and finishing cleanly on invalid cold-launched external shares).
-- [x] [T011] Register `ufm_download_prefs` in `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsBackupManager.kt` (`getAvailableBackupItems()`, `parseBackupContent()`) and invoke `HttpDownloadInterceptManager.syncComponentState(context)` in `performRestore()`.
+- [x] [T004] Add lazy-load `AtomicBoolean` guard (`hasActiveSession`), `markUsed()`, and testable `closeAction` hook to `app/src/main/java/za/kilowatch/ultimatefilemanager/network/SmbSessionPool.kt` so `closeAll()` is a no-op when no SMB session has been opened.
+- [x] [T005] Call `SmbSessionPool.markUsed()` before native `smbclient.Smbclient.*` invocations in `app/src/main/java/za/kilowatch/ultimatefilemanager/network/SmbShareClient.kt`.
+- [x] [T006] Call `SmbSessionPool.markUsed()` before `smbclient.Smbclient.smbListShares(...)` in `app/src/main/java/za/kilowatch/ultimatefilemanager/network/SmbDiscovery.kt`.
+- [x] [T007] Call `SmbSessionPool.markUsed()` before opening parallel SMB file handles in `app/src/main/java/za/kilowatch/ultimatefilemanager/network/SmbParallelDownload.kt`.
+- [x] [T008] Call `SmbSessionPool.markUsed()` before `Smbclient.smbOpenFile(...)` in `app/src/main/java/za/kilowatch/ultimatefilemanager/network/SmbParallelUpload.kt`.
 
 ## Polish & Testing
-- [x] [T012] Sweep all flavour resource source sets (`app/src/*/res/`, especially `app/src/foss/res/` and `app/src/tv/res/`) to verify no conflicting or stale overrides exist for modified Download Manager layouts or strings.
-- [x] [T013] Create plain-JUnit tests in `app/src/test/java/za/kilowatch/ultimatefilemanager/download/HttpDownloadUrlExtractorTest.kt` (verifying both positive extraction and negative rejection cases) and run `./gradlew testMobileGoogleDebugUnitTest` and `./gradlew assembleMobileGoogleDebug assembleTvGoogleDebug` to confirm green tests and builds.
-- [x] [T014] Update `CHANGELOG.md` with a batched `### Added` entry under the current top version header (no version bump).
-- [x] [T015] Run `python -u translate_strings.py verify` to sync translations across all supported locale `strings.xml` files.
+- [x] [T009] Create plain-JUnit test `app/src/test/java/za/kilowatch/ultimatefilemanager/network/SmbSessionPoolTest.kt` verifying `closeAll()` skips native teardown before `markUsed()`, invokes it once after `markUsed()`, and resets cleanly; verify the test fails if the guard is bypassed (red-to-green check) and passes with the guard in place.
+- [x] [T010] Run Gradle unit tests (`testMobileFossDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.network.SmbSessionPoolTest"`) and compile verification builds (`assembleTvFossRelease assembleMobileGoogleDebug`) to confirm zero regressions across flavours.
+- [x] [T011] Update `CHANGELOG.md` under the current `## [2.2.9]` → `### Fixed` section (no version bump) documenting the Issue #68 32-bit ARM Android 8–10 `SIGSYS` / syscall 422 fix and `SmbSessionPool` cold-startup lazy-load guard.

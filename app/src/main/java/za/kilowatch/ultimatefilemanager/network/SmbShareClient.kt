@@ -23,6 +23,7 @@ object SmbShareClient {
         if (shareName.isBlank()) {
             throw IllegalArgumentException("Cannot determine SMB share name for share.remotePath='${share.remotePath}' and remotePath='$remotePath'")
         }
+        SmbSessionPool.markUsed()
         val json = smbclient.Smbclient.smbListFiles(
             share.host, share.effectivePort.toLong(), share.username, share.password, share.domain,
             shareName, innerPath
@@ -59,6 +60,7 @@ object SmbShareClient {
         onConnectionReady: ((AutoCloseable) -> Unit)? = null
     ): InputStream {
         val (shareName, innerPath) = splitSharePath(share.remotePath, remotePath)
+        SmbSessionPool.markUsed()
         val handleId = try {
             smbclient.Smbclient.smbOpenFile(
                 share.host, share.effectivePort.toLong(), share.username, share.password, share.domain,
@@ -162,6 +164,7 @@ object SmbShareClient {
     fun getFileSize(share: NetworkShare, remotePath: String): Long? {
         return runCatching {
             val (shareName, innerPath) = splitSharePath(share.remotePath, remotePath)
+            SmbSessionPool.markUsed()
             val json = smbclient.Smbclient.smbStat(
                 share.host, share.effectivePort.toLong(), share.username, share.password, share.domain,
                 shareName, innerPath
@@ -187,6 +190,7 @@ object SmbShareClient {
     ): SmbRandomAccess {
         val (shareName, innerPath) = splitSharePath(share.remotePath, remotePath)
         val mode = if (isWrite) "rw" else "r"
+        SmbSessionPool.markUsed()
         val handleId = smbclient.Smbclient.smbOpenFile(
             share.host, share.effectivePort.toLong(), share.username, share.password, share.domain,
             shareName, innerPath, mode, dedicated
@@ -247,6 +251,7 @@ object SmbShareClient {
         onConnectionReady: ((AutoCloseable) -> Unit)? = null
     ): OutputStream {
         val (shareName, innerPath) = splitSharePath(share.remotePath, remotePath)
+        SmbSessionPool.markUsed()
         val handleId = smbclient.Smbclient.smbOpenFile(
             share.host, share.effectivePort.toLong(), share.username, share.password, share.domain,
             shareName, innerPath, "w", true
@@ -283,6 +288,7 @@ object SmbShareClient {
 
     fun mkdir(share: NetworkShare, remotePath: String) {
         val (shareName, innerPath) = splitSharePath(share.remotePath, remotePath)
+        SmbSessionPool.markUsed()
         smbclient.Smbclient.smbMkdir(
             share.host, share.effectivePort.toLong(), share.username, share.password, share.domain,
             shareName, innerPath
@@ -291,6 +297,7 @@ object SmbShareClient {
 
     suspend fun deleteFile(share: NetworkShare, remotePath: String) {
         val (shareName, innerPath) = splitSharePath(share.remotePath, remotePath)
+        SmbSessionPool.markUsed()
         smbclient.Smbclient.smbRemove(
             share.host, share.effectivePort.toLong(), share.username, share.password, share.domain,
             shareName, innerPath
@@ -299,6 +306,7 @@ object SmbShareClient {
 
     suspend fun deleteDir(share: NetworkShare, remotePath: String) {
         val (shareName, innerPath) = splitSharePath(share.remotePath, remotePath)
+        SmbSessionPool.markUsed()
         smbclient.Smbclient.smbRemoveAll(
             share.host, share.effectivePort.toLong(), share.username, share.password, share.domain,
             shareName, innerPath
@@ -308,6 +316,7 @@ object SmbShareClient {
     fun rename(share: NetworkShare, fromPath: String, toPath: String) {
         val (shareFrom, innerFrom) = splitSharePath(share.remotePath, fromPath)
         val (_, innerTo) = splitSharePath(share.remotePath, toPath)
+        SmbSessionPool.markUsed()
         smbclient.Smbclient.smbRename(
             share.host, share.effectivePort.toLong(), share.username, share.password, share.domain,
             shareFrom, innerFrom, innerTo
@@ -333,6 +342,7 @@ object SmbShareClient {
     fun testConnection(share: NetworkShare): String? {
         val (shareName, _) = splitSharePath(share.remotePath, "")
         val targetShare = if (share.isServerMode) "" else shareName
+        SmbSessionPool.markUsed()
         val err = smbclient.Smbclient.smbTestConnection(
             share.host, share.effectivePort.toLong(), share.username, share.password, share.domain,
             targetShare
@@ -347,6 +357,7 @@ object SmbShareClient {
         password: String,
         domain: String
     ): Boolean {
+        SmbSessionPool.markUsed()
         val err = smbclient.Smbclient.smbTestConnection(
             host, 445L, username, password, domain, shareName
         )

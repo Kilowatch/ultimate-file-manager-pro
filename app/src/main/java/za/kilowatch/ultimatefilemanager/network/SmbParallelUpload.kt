@@ -36,6 +36,7 @@ object SmbParallelUpload {
         val (shareName, innerPath) = splitSharePath(destShare.remotePath, destPath)
 
         // Step 1: Pre-create / truncate destination file on the SMB share with mode "w"
+        SmbSessionPool.markUsed()
         val initHandleId = try {
             Smbclient.smbOpenFile(
                 destShare.host, destShare.effectivePort.toLong(), destShare.username, destShare.password, destShare.domain,
