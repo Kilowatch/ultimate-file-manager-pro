@@ -455,6 +455,7 @@ class IconCustomizationActivity : AppCompatActivity() {
             IconItemData("settings_duplicate_retention", getString(R.string.icon_settings_duplicate_retention), R.drawable.ic_duplicate, emptyList()),
             IconItemData("settings_file_server_tiles", getString(R.string.icon_settings_file_server_tiles), R.drawable.ic_ufm_ftp, emptyList()),
             IconItemData("settings_hidden_files", getString(R.string.icon_settings_hidden_files), R.drawable.ic_eye, emptyList()),
+            IconItemData("settings_index_indicator", getString(R.string.icon_settings_index_indicator), R.drawable.ic_lightning, emptyList()),
             IconItemData("settings_flat_view", getString(R.string.icon_settings_flat_view), R.drawable.ic_flat_view, emptyList()),
             IconItemData("settings_recycle_bin", getString(R.string.icon_settings_recycle_bin), R.drawable.ic_delete, emptyList()),
             IconItemData("settings_media_thumbnails", getString(R.string.icon_settings_media_thumbnails), R.drawable.ic_photo_video, emptyList()),

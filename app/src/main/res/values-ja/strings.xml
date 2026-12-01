@@ -536,6 +536,32 @@ AMOLED ブラック
 完全な透明性とセキュリティ意識を高めるために、非表示のドットファイルとフォルダーを淡色表示のスタイルで表示します。推奨。
 </string>
 
+    <!-- Onboarding Step 10: Index Indicator Badge -->
+    <string name="onboarding_index_indicator_title">
+インデックスインジケーターバッジ
+</string>
+    <string name="onboarding_index_indicator_subtitle">
+インデックス付きファイルおよびフォルダーの稲妻バッジを表示または非表示にします。
+</string>
+    <string name="onboarding_index_indicator_section">
+インジケーター表示
+</string>
+    <string name="onboarding_index_indicator_hide">
+ライトニングボルトバッジを非表示にする
+</string>
+    <string name="onboarding_index_indicator_hide_desc">
+黄色の稲妻アイコンが表示されず、ファイルとフォルダーのリストがきれいに保たれます。インデックス作成は引き続き自動的に機能します。推奨。
+</string>
+    <string name="onboarding_index_indicator_show">
+ライトニングボルトバッジを表示
+</string>
+    <string name="onboarding_index_indicator_show_desc">
+インデックス付きのファイルとフォルダーの横に稲妻アイコンが表示され、視覚的に簡単に確認できます。
+</string>
+    <string name="onboarding_index_indicator_preview_indexed">
+インデックス付き
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 アプリのロックとセキュリティ
@@ -11954,6 +11980,7 @@ APK/XAPK抽出
     <string name="icon_settings_hidden_files">
 隠しファイル
 </string>
+    <string name="icon_settings_index_indicator">Index Indicator Badge</string>
     <string name="icon_settings_recycle_bin">
 ごみ箱
 </string>
@@ -13814,6 +13841,20 @@ MusicBrainz を検索中…
 </string>
     <string name="backup_pref_selection_checkbox">
 選択チェックボックスの表示設定
+</string>
+
+    <!-- Index Indicator (Lightning Bolt Badge) -->
+    <string name="settings_index_indicator_title">
+インデックスインジケーターバッジ
+</string>
+    <string name="settings_index_indicator_subtitle_enabled">
+インデックス付きファイルとフォルダーに稲妻バッジを表示する
+</string>
+    <string name="settings_index_indicator_subtitle_disabled">
+ファイルとフォルダーの稲妻バッジを非表示にする
+</string>
+    <string name="backup_pref_index_indicator">
+インデックスインジケーターバッジの設定
 </string>
 
     <!-- Tab Quick Transfer -->

@@ -183,6 +183,7 @@ class MediaOperationWorker(
                     val result = FFmpegMediaHelper.extractAudio(localFile, streamIndex, langTag, universalAac = universalAac)
                     if (result != null) {
                         MediaScannerConnection.scanFile(applicationContext, arrayOf(result.absolutePath), null, null)
+                        try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(result) } catch (_: Exception) {}
                         showCompletionNotification(
                             applicationContext.getString(R.string.media_op_completed_title),
                             applicationContext.getString(R.string.audio_extracted_success) + "\n" + result.name,
@@ -199,6 +200,7 @@ class MediaOperationWorker(
                     val results = FFmpegMediaHelper.extractAllAudio(localFile, audioStreams, universalAac = universalAac)
                     if (results.isNotEmpty()) {
                         MediaScannerConnection.scanFile(applicationContext, results.map { it.absolutePath }.toTypedArray(), null, null)
+                        try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFilesCreatedOrModified(results) } catch (_: Exception) {}
                         showCompletionNotification(
                             applicationContext.getString(R.string.media_op_completed_title),
                             applicationContext.getString(R.string.audio_extracted_multiple_success, results.size),
@@ -213,6 +215,7 @@ class MediaOperationWorker(
                     val result = FFmpegMediaHelper.extractSubtitles(localFile, streamIndex, langTag)
                     if (result != null) {
                         MediaScannerConnection.scanFile(applicationContext, arrayOf(result.absolutePath), null, null)
+                        try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(result) } catch (_: Exception) {}
                         showCompletionNotification(
                             applicationContext.getString(R.string.media_op_completed_title),
                             applicationContext.getString(R.string.subtitles_extracted_success) + "\n" + result.name,
@@ -229,6 +232,7 @@ class MediaOperationWorker(
                     val results = FFmpegMediaHelper.extractAllSubtitles(localFile, subStreams)
                     if (results.isNotEmpty()) {
                         MediaScannerConnection.scanFile(applicationContext, results.map { it.absolutePath }.toTypedArray(), null, null)
+                        try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFilesCreatedOrModified(results) } catch (_: Exception) {}
                         showCompletionNotification(
                             applicationContext.getString(R.string.media_op_completed_title),
                             applicationContext.getString(R.string.subtitles_extracted_multiple_success, results.size),
@@ -243,6 +247,7 @@ class MediaOperationWorker(
                     val result = FFmpegMediaHelper.convertToMp4(localFile)
                     if (result != null) {
                         MediaScannerConnection.scanFile(applicationContext, arrayOf(result.absolutePath), null, null)
+                        try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(result) } catch (_: Exception) {}
                         showCompletionNotification(
                             applicationContext.getString(R.string.media_op_completed_title),
                             applicationContext.getString(R.string.convert_to_mp4_success, result.name),
@@ -345,6 +350,7 @@ class MediaOperationWorker(
                         out.copyTo(target, overwrite = true)
                         out.delete()
                         MediaScannerConnection.scanFile(applicationContext, arrayOf(target.absolutePath), null, null)
+                        try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(target) } catch (_: Exception) {}
                     }
                 }
 
@@ -419,6 +425,7 @@ class MediaOperationWorker(
                         out.copyTo(target, overwrite = true)
                         out.delete()
                         MediaScannerConnection.scanFile(applicationContext, arrayOf(target.absolutePath), null, null)
+                        try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(target) } catch (_: Exception) {}
                     }
                 }
 

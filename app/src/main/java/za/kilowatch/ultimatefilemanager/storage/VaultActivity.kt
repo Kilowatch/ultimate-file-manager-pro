@@ -920,6 +920,9 @@ class VaultActivity : AppCompatActivity() {
                             }
                         }
                     }
+                    try {
+                        za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyPathDeleted(root.absolutePath, isDirectory = true)
+                    } catch (_: Exception) {}
 
                     val sortedRelatives = relativeList.toList()
                     val metadata = JSONObject().apply {
@@ -1056,6 +1059,9 @@ class VaultActivity : AppCompatActivity() {
                         }.awaitAll()
                     }
                     entryDir.deleteRecursively()
+                    try {
+                        za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(originalRoot)
+                    } catch (_: Exception) {}
                     true
                 } catch (e: Exception) {
                     if (BuildConfig.DEBUG) Log.e(TAG, "decryptEntry failed", e)

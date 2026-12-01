@@ -536,6 +536,32 @@ Mostrar archivos ocultos
 Revela archivos de puntos y carpetas ocultos con un estilo atenuado para una total transparencia y conciencia de seguridad. Recomendado.
 </string>
 
+    <!-- Onboarding Step 10: Index Indicator Badge -->
+    <string name="onboarding_index_indicator_title">
+Insignia indicadora de índice
+</string>
+    <string name="onboarding_index_indicator_subtitle">
+Muestre u oculte la insignia del rayo en archivos y carpetas indexados.
+</string>
+    <string name="onboarding_index_indicator_section">
+PANTALLA INDICADORA
+</string>
+    <string name="onboarding_index_indicator_hide">
+Ocultar insignia de rayo
+</string>
+    <string name="onboarding_index_indicator_hide_desc">
+Mantiene limpias las listas de archivos y carpetas sin el ícono del rayo amarillo. La indexación todavía funciona automáticamente. Recomendado.
+</string>
+    <string name="onboarding_index_indicator_show">
+Mostrar insignia de rayo
+</string>
+    <string name="onboarding_index_indicator_show_desc">
+Muestra un icono de rayo junto a los archivos y carpetas indexados para una confirmación visual rápida.
+</string>
+    <string name="onboarding_index_indicator_preview_indexed">
+Indexado
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 Bloqueo y seguridad de aplicaciones
@@ -11966,6 +11992,7 @@ Mosaicos del servidor de archivos
     <string name="icon_settings_hidden_files">
 Archivos ocultos
 </string>
+    <string name="icon_settings_index_indicator">Index Indicator Badge</string>
     <string name="icon_settings_recycle_bin">
 Papelera de reciclaje
 </string>
@@ -13826,6 +13853,20 @@ Casillas ocultas (la selección se indica resaltando la fila)
 </string>
     <string name="backup_pref_selection_checkbox">
 Ajustes de visualización de las casillas de selección
+</string>
+
+    <!-- Index Indicator (Lightning Bolt Badge) -->
+    <string name="settings_index_indicator_title">
+Insignia indicadora de índice
+</string>
+    <string name="settings_index_indicator_subtitle_enabled">
+Mostrar insignia de rayo en archivos y carpetas indexados
+</string>
+    <string name="settings_index_indicator_subtitle_disabled">
+Ocultar insignia de rayo en archivos y carpetas
+</string>
+    <string name="backup_pref_index_indicator">
+Configuración de la insignia del indicador de índice
 </string>
 
     <!-- Tab Quick Transfer -->

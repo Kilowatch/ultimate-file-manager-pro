@@ -431,6 +431,8 @@ class ImageCompressActivity : AppCompatActivity() {
                             za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction.OVERWRITE
                         )
                         outFile.delete()
+                    } else {
+                        try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(outFile) } catch (_: Exception) {}
                     }
 
                     finalBitmap.recycle()

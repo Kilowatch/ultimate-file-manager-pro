@@ -738,9 +738,36 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         }
     }
 
+    private var lastIndexIndicatorEnabled: Boolean? = null
+    private var activeFolderWatchHandle: za.kilowatch.ultimatefilemanager.indexing.IndexDirectoryChangeWatcher.ActiveWatchHandle? = null
+    private var indexChangesJob: kotlinx.coroutines.Job? = null
+    private var indexRefreshDebounceJob: kotlinx.coroutines.Job? = null
+
+    private fun updateActiveFolderWatch(dirPath: String?) {
+        if (!UfmApplication.isIndexingRepositoryInitialized()) return
+        try {
+            UfmApplication.indexingRepository.unwatchActiveFolder(activeFolderWatchHandle)
+            activeFolderWatchHandle = null
+            if (!dirPath.isNullOrBlank() &&
+                !isCategoryMode &&
+                !isRootStorage &&
+                lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+            ) {
+                activeFolderWatchHandle = UfmApplication.indexingRepository.watchActiveFolder(dirPath)
+            }
+        } catch (_: Exception) {}
+    }
+
     override fun onResume() {
         super.onResume()
-        if (::fileAdapter.isInitialized) fileAdapter.refreshFavorites(this)
+        if (::fileAdapter.isInitialized) {
+            fileAdapter.refreshFavorites(this)
+            val currentIndicatorEnabled = za.kilowatch.ultimatefilemanager.settings.IndexIndicatorPreferenceManager.isEnabled(this)
+            if (lastIndexIndicatorEnabled != null && lastIndexIndicatorEnabled != currentIndicatorEnabled) {
+                fileAdapter.notifyDataSetChanged()
+            }
+            lastIndexIndicatorEnabled = currentIndicatorEnabled
+        }
         za.kilowatch.ultimatefilemanager.storage.RootStagingManager.syncAllPendingAsync(this) { syncedCount ->
             showPremiumSnackbar(getString(R.string.root_file_saved_success, syncedCount))
         }
@@ -786,10 +813,46 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 StorageEventReceiver.register(this, storageReceiver)
             } catch (_: Exception) {}
         }
+
+        // Live index watcher & open-folder auto-refresh
+        if (::currentDir.isInitialized) {
+            updateActiveFolderWatch(SafFile.cleanSafPath(currentDir.absolutePath))
+        }
+        indexChangesJob?.cancel()
+        if (UfmApplication.isIndexingRepositoryInitialized()) {
+            indexChangesJob = lifecycleScope.launch {
+                try {
+                    UfmApplication.indexingRepository.indexChanges.collect { affectedDirs ->
+                        if (isTransferring || isSearchActive || isCategoryMode || !::currentDir.isInitialized) return@collect
+                        val curPath = SafFile.cleanSafPath(currentDir.absolutePath).trimEnd('/')
+                        val matches = affectedDirs.any { dir ->
+                            val d = dir.trimEnd('/')
+                            d == curPath || (curPath.startsWith("$d/") && d.count { it == '/' } <= 3)
+                        }
+                        if (matches) {
+                            indexRefreshDebounceJob?.cancel()
+                            indexRefreshDebounceJob = lifecycleScope.launch {
+                                kotlinx.coroutines.delay(400L)
+                                if (!isFinishing && !isDestroyed && !isTransferring && !isSearchActive && ::currentDir.isInitialized) {
+                                    loadDirectory(currentDir, preserveSelection = true)
+                                }
+                            }
+                        }
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: Exception) {}
+            }
+        }
     }
 
     override fun onPause() {
         super.onPause()
+        indexChangesJob?.cancel()
+        indexChangesJob = null
+        indexRefreshDebounceJob?.cancel()
+        indexRefreshDebounceJob = null
+        updateActiveFolderWatch(null)
         fastNavHandler.removeCallbacks(resumeThumbnailsRunnable)
         try {
             unregisterReceiver(folderChangedReceiver)
@@ -5663,6 +5726,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         storageSpaceJob?.cancel()
 
         val pathStr = SafFile.cleanSafPath(directory.absolutePath)
+        updateActiveFolderWatch(pathStr)
         val isProtected = za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.isProtectedPath(pathStr)
         val canUseRoot = directory is za.kilowatch.ultimatefilemanager.storage.RootFile ||
                 (za.kilowatch.ultimatefilemanager.settings.RootPreferenceManager.isRootEnabled(this) &&

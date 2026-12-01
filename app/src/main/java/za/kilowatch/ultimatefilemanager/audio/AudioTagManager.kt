@@ -237,6 +237,7 @@ object AudioTagManager {
             }
 
             MediaScannerConnection.scanFile(context, arrayOf(targetFile.absolutePath), null, null)
+            try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(targetFile) } catch (_: Exception) {}
             true
         } catch (e: Exception) {
             GoRoLog.e("AudioTagManager", "Failed to write tags for ${targetFile.name}: ${e.message}", e)
@@ -326,6 +327,7 @@ object AudioTagManager {
         return try {
             targetImageFile.outputStream().use { it.write(bytes) }
             MediaScannerConnection.scanFile(context, arrayOf(targetImageFile.absolutePath), null, null)
+            try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(targetImageFile) } catch (_: Exception) {}
             true
         } catch (e: Exception) {
             false
@@ -355,12 +357,14 @@ object AudioTagManager {
                 val ok = SafTreeManager.rename(context, file.absolutePath, newFilename)
                 if (ok) {
                     MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath, destination.absolutePath), null, null)
+                    try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileRenamed(file.absolutePath, destination) } catch (_: Exception) {}
                     destination
                 } else null
             } else {
                 val ok = file.renameTo(destination)
                 if (ok) {
                     MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath, destination.absolutePath), null, null)
+                    try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileRenamed(file.absolutePath, destination) } catch (_: Exception) {}
                     destination
                 } else null
             }

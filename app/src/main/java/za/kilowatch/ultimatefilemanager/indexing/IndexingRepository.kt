@@ -5,7 +5,13 @@ import android.os.Build
 import android.os.Environment
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import za.kilowatch.ultimatefilemanager.UfmApplication
 import za.kilowatch.ultimatefilemanager.storage.SafFile
@@ -13,6 +19,8 @@ import za.kilowatch.ultimatefilemanager.storage.SafLocationRepository
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 import za.kilowatch.ultimatefilemanager.util.GoRoLog
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Indexing Repository — public API facade for the entire indexing system.
@@ -40,9 +48,89 @@ class IndexingRepository(
 
     private val TAG = "IndexingRepository"
     private val dao = database.fileIndexDao()
+    private val repoScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
+    // Live change-event bus emitting affected parent folder paths for open File Browsers
+    private val _indexChanges = MutableSharedFlow<Set<String>>(extraBufferCapacity = 32)
+    val indexChanges: SharedFlow<Set<String>> = _indexChanges.asSharedFlow()
+
+    // Per-folder debounce jobs for coalescing rapid bursts (extractions, bulk moves, FileObserver)
+    private val folderDebounceJobs = ConcurrentHashMap<String, Job>()
+    private val reconcilingStorages = ConcurrentHashMap.newKeySet<String>()
+    private val lastForegroundReconcileMs = AtomicLong(0L)
 
     // Single global MediaStore observer (lazy — created on first use)
     private val mediaStoreChangeObserver by lazy { MediaStoreChangeObserver(context, this) }
+
+    // Unmount-safe FileObserver watcher for top-level user directories + active browser folder
+    private val directoryChangeWatcher by lazy {
+        IndexDirectoryChangeWatcher(
+            isStorageIndexed = { sid -> isStorageFullyIndexed(sid) && !hasUserDeclinedIndexing(sid) },
+            enumerateIndexedVolumeRoots = {
+                enumerateLocalVolumes()
+                    .filter { (sid, path, _) -> !path.startsWith("saf://") && isStorageFullyIndexed(sid) && !hasUserDeclinedIndexing(sid) }
+                    .map { it.second }
+            },
+            onFolderChanged = { folderPath ->
+                notifyFolderChanged(folderPath, recursive = false)
+            }
+        )
+    }
+
+    internal fun emitFolderChanges(paths: Collection<String>) {
+        val normalized = paths.mapNotNull { raw ->
+            val trimmed = raw.trimEnd('/')
+            trimmed.ifEmpty { null }
+        }.toSet()
+        if (normalized.isNotEmpty()) {
+            _indexChanges.tryEmit(normalized)
+        }
+    }
+
+    fun watchActiveFolder(folderPath: String): IndexDirectoryChangeWatcher.ActiveWatchHandle? =
+        directoryChangeWatcher.watchActiveFolder(folderPath)
+
+    fun unwatchActiveFolder(handle: IndexDirectoryChangeWatcher.ActiveWatchHandle?) =
+        directoryChangeWatcher.unwatchActiveFolder(handle)
+
+    /**
+     * Reconciles all mounted, already-indexed local volumes incrementally (MediaStore delta +
+     * new directories + deleted entries). Throttled by [RECONCILE_COOLDOWN_MS] unless [force] is true.
+     * Safe to call on foreground resume and removable volume remount.
+     */
+    fun reconcileAllIndexedVolumes(force: Boolean = false) {
+        val now = System.currentTimeMillis()
+        if (!force) {
+            val prev = lastForegroundReconcileMs.get()
+            if (!shouldRunReconcile(nowMs = now, lastRunMs = prev, force = false)) return
+            if (!lastForegroundReconcileMs.compareAndSet(prev, now)) return
+        } else {
+            lastForegroundReconcileMs.set(now)
+        }
+
+        repoScope.launch {
+            val volumes = enumerateLocalVolumes()
+            volumes.forEach { (storageId, storagePath, storageType) ->
+                if (isStorageFullyIndexed(storageId) && !hasUserDeclinedIndexing(storageId)) {
+                    reconcileOnStartup(storageId, storageType, storagePath)
+                }
+            }
+            directoryChangeWatcher.refreshWatchedVolumes()
+        }
+    }
+
+    /** Called when a removable storage volume is unmounted/ejected. */
+    fun onVolumeUnmounted(volumePath: String) {
+        if (volumePath.isBlank()) return
+        SharedFileObserverRegistry.releaseVolume(volumePath)
+        GoRoLog.d(TAG, "Released index FileObservers for unmounted volume: $volumePath")
+    }
+
+    /** Called when a removable storage volume is mounted/reattached. */
+    fun onVolumeMounted(volumePath: String?) {
+        GoRoLog.d(TAG, "Volume mounted ($volumePath) — triggering incremental reconcile for indexed volumes")
+        reconcileAllIndexedVolumes(force = true)
+    }
 
     // ============ INITIALIZATION ============
 
@@ -146,9 +234,14 @@ class IndexingRepository(
         if (!isStorageFullyIndexed(storageId)) {
             GoRoLog.i(TAG, "Storage not yet indexed — skipping startup reconcile: $storageId")
             return
-        } else {
-            // Incremental reconcile — catch anything that changed while the app was closed
-            CoroutineScope(Dispatchers.IO).launch {
+        }
+        if (!reconcilingStorages.add(storageId)) {
+            GoRoLog.d(TAG, "Reconcile already running for $storageId — skipping duplicate")
+            return
+        }
+        // Incremental reconcile — catch anything that changed while the app was closed/backgrounded
+        repoScope.launch {
+            try {
                 // ── DB-wipe detection ────────────────────────────────────────────────────
                 // If SharedPrefs say "fully indexed" but the DB is empty, the database was
                 // wiped (e.g. schema migration). Reset lastIndexedAt to 0 so the MediaStore
@@ -163,32 +256,43 @@ class IndexingRepository(
                 }
                 GoRoLog.i(TAG, "Storage already indexed — reconciling since $lastIndexedAt for $storageId")
 
+                var anyChanges = false
+
                 try {
                     // 1. MediaStore incremental scan — picks up new/changed FILES
                     val mediaIndexed = indexingService.incrementalIndexFromMediaStore(storageId, lastIndexedAt, storageType, storagePath)
-                    GoRoLog.d(TAG, "Startup media reconcile: $mediaIndexed entries for $storageId")
+                    if (mediaIndexed > 0) anyChanges = true
+                    GoRoLog.d(TAG, "Incremental media reconcile: $mediaIndexed entries for $storageId")
                 } catch (e: Exception) {
-                    GoRoLog.w(TAG, "Startup media reconcile failed for $storageId: ${e.message}")
+                    GoRoLog.w(TAG, "Incremental media reconcile failed for $storageId: ${e.message}")
                 }
 
                 try {
                     // 2. Directory-only filesystem walk — picks up new FOLDERS (MediaStore ignores dirs)
                     val lastIndexedAt2 = getLastIndexedAt(storageId)
                     val dirsIndexed = indexingService.reconcileNewDirectoriesSince(storageId, storagePath, lastIndexedAt2, storageType)
-                    GoRoLog.d(TAG, "Startup directory reconcile: $dirsIndexed new/changed dirs for $storageId")
+                    if (dirsIndexed > 0) anyChanges = true
+                    GoRoLog.d(TAG, "Incremental directory reconcile: $dirsIndexed new/changed dirs for $storageId")
                 } catch (e: Exception) {
-                    GoRoLog.w(TAG, "Startup directory reconcile failed for $storageId: ${e.message}")
+                    GoRoLog.w(TAG, "Incremental directory reconcile failed for $storageId: ${e.message}")
                 }
 
                 try {
                     // 3. Deletion reconcile — remove entries for files/folders deleted while closed
                     val deletedCount = indexingService.reconcileDeletedEntries(storageId, storagePath)
-                    GoRoLog.d(TAG, "Startup deletion reconcile: $deletedCount entries removed for $storageId")
+                    if (deletedCount > 0) anyChanges = true
+                    GoRoLog.d(TAG, "Incremental deletion reconcile: $deletedCount entries removed for $storageId")
                 } catch (e: Exception) {
-                    GoRoLog.w(TAG, "Startup deletion reconcile failed for $storageId: ${e.message}")
+                    GoRoLog.w(TAG, "Incremental deletion reconcile failed for $storageId: ${e.message}")
                 }
 
                 saveLastIndexedAt(storageId)
+                if (anyChanges) {
+                    // Signal volume root wildcard so any open folder under this storage refreshes
+                    emitFolderChanges(listOf(storagePath))
+                }
+            } finally {
+                reconcilingStorages.remove(storageId)
             }
         }
     }
@@ -240,6 +344,7 @@ class IndexingRepository(
     fun markStorageAsFullyIndexed(storageId: String) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putBoolean("$PREF_FULLY_INDEXED$storageId", true).apply()
+        directoryChangeWatcher.refreshWatchedVolumes()
         GoRoLog.d(TAG, "Marked as fully indexed: $storageId")
     }
 
@@ -250,6 +355,7 @@ class IndexingRepository(
     fun clearFullIndexingStatus(storageId: String) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().remove("$PREF_FULLY_INDEXED$storageId").apply()
+        directoryChangeWatcher.refreshWatchedVolumes()
     }
 
     /**
@@ -262,23 +368,24 @@ class IndexingRepository(
         return indexingService.reindexFolder(folderPath, storageId, storageType, recursive)
     }
 
-    // ============ LIVE INDEXING (called by MediaStoreChangeObserver) ============
+    // ============ LIVE INDEXING & UNIFIED MUTATION API ============
 
     /**
-     * Index or re-index a single file. Called by [MediaStoreChangeObserver] on file events.
+     * Index or re-index a single file. Only runs if [storageId] is already indexed.
      */
     fun indexFile(file: File, storageId: String, storageType: String) {
-        if (hasUserDeclinedIndexing(storageId)) return
+        if (!isStorageFullyIndexed(storageId) || hasUserDeclinedIndexing(storageId)) return
         indexingService.indexFile(file, storageId, storageType)
+        file.parent?.let { emitFolderChanges(listOf(it)) }
     }
 
     /**
-     * Index all immediate children of a folder. Called by [MediaStoreChangeObserver] on
-     * directory create/change events.
+     * Index all immediate children of a folder. Only runs if [storageId] is already indexed.
      */
     fun indexFolder(folderPath: String, storageId: String, storageType: String) {
-        if (hasUserDeclinedIndexing(storageId)) return
+        if (!isStorageFullyIndexed(storageId) || hasUserDeclinedIndexing(storageId)) return
         indexingService.indexFolder(folderPath, storageId, storageType)
+        emitFolderChanges(listOf(folderPath))
     }
 
     /**
@@ -286,13 +393,175 @@ class IndexingRepository(
      * Called by [MediaStoreChangeObserver] on deletion events.
      */
     fun handleFileDeleted(path: String, storageId: String) {
-        if (hasUserDeclinedIndexing(storageId)) return
-        CoroutineScope(Dispatchers.IO).launch {
+        if (!isStorageFullyIndexed(storageId) || hasUserDeclinedIndexing(storageId)) return
+        repoScope.launch {
             try {
                 dao.deleteByPath(path)
+                File(path).parent?.let { emitFolderChanges(listOf(it)) }
                 GoRoLog.d(TAG, "Hard-deleted from index: $path")
             } catch (e: Exception) {
                 GoRoLog.e(TAG, "Error deleting $path from index: ${e.message}")
+            }
+        }
+    }
+
+    /**
+     * Notify the index that a local file or directory was created or modified in-app.
+     * No-op if the target storage is not indexed.
+     */
+    fun notifyFileCreatedOrModified(file: File) {
+        val path = file.absolutePath
+        if (path.endsWith(".ufm_tmp")) return
+        val (storageId, storageType, _) = resolveStorageForPath(path)
+        if (!isStorageFullyIndexed(storageId) || hasUserDeclinedIndexing(storageId)) return
+
+        repoScope.launch {
+            try {
+                if (!file.exists()) return@launch
+                if (file.isDirectory) {
+                    indexingService.reindexFolder(path, storageId, storageType, recursive = true)
+                    val parents = listOfNotNull(file.parent, path)
+                    emitFolderChanges(parents)
+                } else {
+                    indexingService.indexFile(file, storageId, storageType)
+                    file.parent?.let { emitFolderChanges(listOf(it)) }
+                }
+            } catch (e: Exception) {
+                GoRoLog.w(TAG, "notifyFileCreatedOrModified failed for $path: ${e.message}")
+            }
+        }
+    }
+
+    /**
+     * Notify the index that multiple local files/folders were created or modified in-app.
+     * Coalesces by parent directory when many items are modified at once.
+     */
+    fun notifyFilesCreatedOrModified(files: Collection<File>) {
+        if (files.isEmpty()) return
+        if (files.size <= 10) {
+            files.forEach { notifyFileCreatedOrModified(it) }
+            return
+        }
+        val parentDirs = files.mapNotNull { it.parent }.toSet()
+        parentDirs.forEach { dir -> notifyFolderChanged(dir, recursive = true) }
+    }
+
+    /**
+     * Notify the index that a local file or directory was renamed from [oldPath] to [newFile].
+     */
+    fun notifyFileRenamed(oldPath: String, newFile: File) {
+        notifyFileMoved(oldPath, newFile)
+    }
+
+    /**
+     * Notify the index that a local file or directory was moved from [oldPath] to [newFile].
+     * Handles cross-storage moves cleanly (removes from source index if source is indexed,
+     * adds to destination index if destination is indexed).
+     */
+    fun notifyFileMoved(oldPath: String, newFile: File) {
+        val (srcStorageId, _, _) = resolveStorageForPath(oldPath)
+        val newPath = newFile.absolutePath
+        val (dstStorageId, dstStorageType, _) = resolveStorageForPath(newPath)
+
+        val srcIndexed = isStorageFullyIndexed(srcStorageId) && !hasUserDeclinedIndexing(srcStorageId)
+        val dstIndexed = isStorageFullyIndexed(dstStorageId) && !hasUserDeclinedIndexing(dstStorageId)
+        if (!srcIndexed && !dstIndexed) return
+
+        repoScope.launch {
+            val affectedParents = mutableSetOf<String>()
+            try {
+                if (srcIndexed) {
+                    dao.deleteByPathPrefix(oldPath)
+                    File(oldPath).parent?.let { affectedParents.add(it) }
+                }
+                if (dstIndexed && newFile.exists()) {
+                    if (newFile.isDirectory) {
+                        indexingService.reindexFolder(newPath, dstStorageId, dstStorageType, recursive = true)
+                        affectedParents.add(newPath)
+                    } else {
+                        indexingService.indexFile(newFile, dstStorageId, dstStorageType)
+                    }
+                    newFile.parent?.let { affectedParents.add(it) }
+                }
+                if (affectedParents.isNotEmpty()) {
+                    emitFolderChanges(affectedParents)
+                }
+            } catch (e: Exception) {
+                GoRoLog.w(TAG, "notifyFileMoved failed ($oldPath -> $newPath): ${e.message}")
+            }
+        }
+    }
+
+    /**
+     * Notify the index that a local file or directory at [path] was deleted.
+     */
+    fun notifyPathDeleted(path: String, isDirectory: Boolean = false) {
+        val (storageId, _, _) = resolveStorageForPath(path)
+        if (!isStorageFullyIndexed(storageId) || hasUserDeclinedIndexing(storageId)) return
+
+        repoScope.launch {
+            try {
+                if (isDirectory) {
+                    dao.deleteByPathPrefix(path)
+                } else {
+                    dao.deleteByPath(path)
+                }
+                File(path).parent?.let { emitFolderChanges(listOf(it)) }
+            } catch (e: Exception) {
+                GoRoLog.w(TAG, "notifyPathDeleted failed for $path: ${e.message}")
+            }
+        }
+    }
+
+    /**
+     * Notify the index that multiple local paths (files or directories) were deleted.
+     */
+    fun notifyPathsDeleted(paths: Collection<String>) {
+        if (paths.isEmpty()) return
+        repoScope.launch {
+            val affectedParents = mutableSetOf<String>()
+            try {
+                for (path in paths) {
+                    val (storageId, _, _) = resolveStorageForPath(path)
+                    if (!isStorageFullyIndexed(storageId) || hasUserDeclinedIndexing(storageId)) continue
+                    dao.deleteByPathPrefix(path)
+                    File(path).parent?.let { affectedParents.add(it) }
+                }
+                if (affectedParents.isNotEmpty()) {
+                    emitFolderChanges(affectedParents)
+                }
+            } catch (e: Exception) {
+                GoRoLog.w(TAG, "notifyPathsDeleted failed: ${e.message}")
+            }
+        }
+    }
+
+    /**
+     * Coalesced, debounced folder synchronization (500ms per folder).
+     * Ideal for bulk operations (archive extract, smart sort, FileObserver bursts).
+     */
+    fun notifyFolderChanged(folderPath: String, recursive: Boolean = false) {
+        val normPath = folderPath.trimEnd('/')
+        if (normPath.isEmpty() || normPath.startsWith("saf://")) return
+        val (storageId, storageType, _) = resolveStorageForPath(normPath)
+        if (!isStorageFullyIndexed(storageId) || hasUserDeclinedIndexing(storageId)) return
+
+        val key = "$normPath|$recursive"
+        folderDebounceJobs[key]?.cancel()
+        folderDebounceJobs[key] = repoScope.launch {
+            delay(FOLDER_DEBOUNCE_MS)
+            folderDebounceJobs.remove(key)
+            try {
+                val dir = File(normPath)
+                if (dir.exists() && dir.isDirectory) {
+                    indexingService.reindexFolder(normPath, storageId, storageType, recursive = recursive)
+                } else {
+                    dao.deleteByPathPrefix(normPath)
+                }
+                val affected = listOfNotNull(normPath, dir.parent)
+                emitFolderChanges(affected)
+            } catch (e: Exception) {
+                GoRoLog.w(TAG, "notifyFolderChanged failed for $normPath: ${e.message}")
             }
         }
     }
@@ -307,6 +576,7 @@ class IndexingRepository(
             paths.chunked(500).forEach { chunk ->
                 dao.deleteByPaths(chunk)
             }
+            emitFolderChanges(paths.mapNotNull { File(it).parent })
         } catch (e: Exception) {
             GoRoLog.e(TAG, "deleteFromIndex batch failed: ${e.message}")
         }
@@ -319,6 +589,7 @@ class IndexingRepository(
     suspend fun deleteFromIndex(path: String) {
         try {
             dao.deleteByPath(path)
+            File(path).parent?.let { emitFolderChanges(listOf(it)) }
         } catch (e: Exception) {
             GoRoLog.e(TAG, "deleteFromIndex failed for $path: ${e.message}")
         }
@@ -331,6 +602,8 @@ class IndexingRepository(
     suspend fun deleteTreeFromIndex(folderPath: String) {
         try {
             dao.deleteByPathPrefix(folderPath)
+            val affected = listOfNotNull(folderPath, File(folderPath).parent)
+            emitFolderChanges(affected)
         } catch (e: Exception) {
             GoRoLog.e(TAG, "deleteTreeFromIndex failed for $folderPath: ${e.message}")
         }
@@ -359,6 +632,11 @@ class IndexingRepository(
         } catch (e: Exception) {
             GoRoLog.e(TAG, "Failed to register MediaStoreChangeObserver: ${e.message}")
         }
+        try {
+            directoryChangeWatcher.start()
+        } catch (e: Exception) {
+            GoRoLog.e(TAG, "Failed to start IndexDirectoryChangeWatcher: ${e.message}")
+        }
     }
 
     private fun stopMonitoring() {
@@ -367,6 +645,11 @@ class IndexingRepository(
             GoRoLog.d(TAG, "MediaStoreChangeObserver unregistered")
         } catch (e: Exception) {
             GoRoLog.e(TAG, "Failed to unregister MediaStoreChangeObserver: ${e.message}")
+        }
+        try {
+            directoryChangeWatcher.stop()
+        } catch (e: Exception) {
+            GoRoLog.e(TAG, "Failed to stop IndexDirectoryChangeWatcher: ${e.message}")
         }
     }
 
@@ -509,6 +792,16 @@ class IndexingRepository(
         private const val PREF_FULLY_INDEXED = "fullyIndexed_"
         private const val PREF_LAST_INDEXED  = "lastIndexedAt_"
         private const val PREF_DECLINED      = "declinedIndexing_"
+        private const val RECONCILE_COOLDOWN_MS = 15_000L
+        private const val FOLDER_DEBOUNCE_MS    = 500L
+
+        /** Pure cooldown check for foreground/mount reconciliation (unit-testable without Android Log). */
+        internal fun shouldRunReconcile(
+            nowMs: Long,
+            lastRunMs: Long,
+            force: Boolean,
+            cooldownMs: Long = RECONCILE_COOLDOWN_MS
+        ): Boolean = force || (nowMs - lastRunMs >= cooldownMs)
 
         @Volatile private var INSTANCE: IndexingRepository? = null
 

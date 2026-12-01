@@ -1,33 +1,31 @@
-# Clarifications: Interactive Mobile Browser Toolbar & More Menu Quick Guide
+# Clarifications: Configurable Index Indicator & Automatic Everywhere Indexing
 
 ## Status
 Answers received — ready for `/plan` (and `/tasks` once the plan is approved)
 
 ## Questions and Answers
 
-### Strings and Localisation
-**Q1.** On Local/SD the 5th toolbar icon re-indexes storage (`btnRefreshIndex`, visible only when indexed), whereas on Network/Online it refreshes the remote directory (`btnRefresh`). How should that step's title and description be worded?
-**A:** Context-specific copy — **"Re-index Storage"** on Local/SD (when the index icon is visible) and **"Refresh Folder"** on Network/Online.
+### UI and Layout
+**Q1.** Quick Setup Wizard UI: Include a live mini preview of the lightning bolt badge?
+**A:** Yes — include a live mini file/folder row preview that toggles the lightning bolt badge on/off as the user switches between Hide and Show.
+
+**Q2.** Settings card icon: How should the lightning bolt icon be registered?
+**A:** Reuse `ic_lightning` and register it as a customizable Settings card icon in Icon Customization (following the Icon Registration Checklist for settings card icons).
 
 ### Navigation and Entry Points
-**Q2.** What label and placement do you want for the on-demand replay entry?
-**A:** **"Quick Guide"** in the More menu only, placed right above **Settings** (matching the placement and icon style of "Tab Gestures Guide" in Tabbed Mode). No separate entry in Settings is needed.
+**Q3.** Quick Setup Wizard placement: Where should the Index Indicator step appear?
+**A:** Right after Hidden Files (Step 10 of 12 on Mobile, Step 7 of 9 on TV).
 
-### Business Logic and Interaction
-**Q3.** On top-bar Steps 1–5 (Search, View Mode, Sort, New File / Folder, Refresh / Index), should tapping the highlighted icon act as a safe preview that advances the guide?
-**A:** Yes — safe preview on Steps 1–5 (tapping the highlighted icon shows a brief checkmark confirmation and advances without opening sheets/dialogs or changing view mode). Step 6 (**More**) performs the live action of opening the real More menu, and all More-menu steps (**New Tab**, **Twin Window**, **Flat View**, **Copy Folder Path**, **Safely Remove Drive**, **Settings**) act as safe non-navigating, non-destructive previews that advance the guide.
+### Business Logic & Automatic Indexing
+**Q4.** External/background change sync strategy when UFM is closed?
+**A:** Live OS monitoring while UFM is running + fast incremental reconciliation on every app launch/resume (no periodic background WorkManager job while closed).
 
-### Data, State and Lifecycle
-**Q4.** On first run, how should dismissing early (Back on Step 1) and screen rotation behave?
-**A:** Both **Skip** and **Back on Step 1** mark the guide as seen (matching Tab Gestures Guide; during replay, dismissing never alters the persisted "seen" state). Screen rotation / window resize preserves the current active step — including keeping the More menu open and re-anchored if rotated during Phase 2.
-
-### Rollout
-**Q5.** Should existing users upgrading to this version also see the quick guide once on their next browser visit?
-**A:** Yes — show once to all mobile users (both new installs and upgrading users) who have not yet seen this guide (default `false` in shared preferences).
+**Q5.** Sync UX & open folder refresh behavior when automatic indexing runs?
+**A:** Run silently (no toasts/dialogs) and auto-refresh the currently open folder's list, index badges, and folder sizes when changes affect it.
 
 ## Spec / Plan Impact
-- **spec.md:** All answers are fully aligned with [spec.md](file:///F:/Share/UFM/.plans/spec.md); no structural changes to `spec.md` are required. (Q1 refines the copy of FR-07 Step 5, Q2 locks the replay menu label/placement in FR-04, Q3–Q5 confirm exact behavior for FR-10/FR-11/FR-12/FR-02.)
-- **plan.md:** Not yet created. All 5 confirmed answers will directly inform `/plan` and `/tasks`.
+- **spec.md:** No breaking changes required — all 5 answers refine existing functional and non-functional requirements (FR-05, FR-07, FR-08, FR-13, FR-15, NFR-02).
+- **plan.md:** Not yet created. These confirmed answers will directly guide `/plan` architecture and `/tasks` breakdown.
 
-## Confirmed — Ready for Next Phase
-All clarification questions are answered and recorded. No `spec.md` changes are outstanding. Proceed to `/plan` to design the architecture before `/tasks`.
+## Confirmed — Ready for /plan & /tasks
+All clarification questions have been answered and recorded. No spec changes are outstanding. Run `/plan` next to design the implementation architecture, then `/tasks` to generate the ordered task checklist.

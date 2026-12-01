@@ -536,6 +536,32 @@ Mostra file nascosti
 Rivela file e cartelle nascosti con uno stile attenuato per la massima trasparenza e consapevolezza della sicurezza. Raccomandato.
 </string>
 
+    <!-- Onboarding Step 10: Index Indicator Badge -->
+    <string name="onboarding_index_indicator_title">
+Badge indicatore dell\'indice
+</string>
+    <string name="onboarding_index_indicator_subtitle">
+Mostra o nascondi il badge del fulmine su file e cartelle indicizzati.
+</string>
+    <string name="onboarding_index_indicator_section">
+DISPLAY DELL\'INDICATORE
+</string>
+    <string name="onboarding_index_indicator_hide">
+Nascondi il distintivo del fulmine
+</string>
+    <string name="onboarding_index_indicator_hide_desc">
+Mantiene puliti gli elenchi di file e cartelle senza l\'icona del fulmine giallo. L\'indicizzazione funziona ancora automaticamente. Raccomandato.
+</string>
+    <string name="onboarding_index_indicator_show">
+Mostra il distintivo del fulmine
+</string>
+    <string name="onboarding_index_indicator_show_desc">
+Visualizza un\'icona a forma di fulmine accanto ai file e alle cartelle indicizzati per una rapida conferma visiva.
+</string>
+    <string name="onboarding_index_indicator_preview_indexed">
+Indicizzato
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 Blocco e sicurezza dell\'app
@@ -11920,6 +11946,7 @@ Riquadri del file server
     <string name="icon_settings_hidden_files">
 File nascosti
 </string>
+    <string name="icon_settings_index_indicator">Index Indicator Badge</string>
     <string name="icon_settings_recycle_bin">
 Cestino
 </string>
@@ -13778,6 +13805,20 @@ Caselle di controllo nascoste (selezione mostrata dall\'evidenziazione della rig
 </string>
     <string name="backup_pref_selection_checkbox">
 Impostazioni visualizzazione caselle di controllo
+</string>
+
+    <!-- Index Indicator (Lightning Bolt Badge) -->
+    <string name="settings_index_indicator_title">
+Badge indicatore dell\'indice
+</string>
+    <string name="settings_index_indicator_subtitle_enabled">
+Mostra il badge del fulmine su file e cartelle indicizzati
+</string>
+    <string name="settings_index_indicator_subtitle_disabled">
+Nascondi il badge del fulmine su file e cartelle
+</string>
+    <string name="backup_pref_index_indicator">
+Impostazioni badge indicatore indice
 </string>
 
     <!-- Tab Quick Transfer -->
@@ -18380,7 +18421,6 @@ Personalizza temi, icone della barra degli strumenti, visualizzazione delle impo
     <string name="browser_guide_step_settings_hint">
 Tocca Impostazioni per terminare oppure tocca Fine
 </string>
-    <string name="tc_s3a_body">L’app offre una opzionale e facoltativa “Tazza per le mance per lo sviluppatore” (Sostieni lo Sviluppatore): tre acquisti una tantum e volontari che supporta lo sviluppo dell’app. Le offerte non sbloccano funzionalità aggiuntive; l’app resta sempre completamente gratuita.</string>
 </resources>
 
 

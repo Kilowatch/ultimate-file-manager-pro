@@ -337,6 +337,7 @@ class GifCreatorActivity : AppCompatActivity() {
                         val targetFile = File(destDir, "Animated_${System.currentTimeMillis()}.gif")
                         tempOutputFile.copyTo(targetFile, overwrite = true)
                         tempOutputFile.delete()
+                        try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(targetFile) } catch (_: Exception) {}
                         targetFile
                     }
                 }

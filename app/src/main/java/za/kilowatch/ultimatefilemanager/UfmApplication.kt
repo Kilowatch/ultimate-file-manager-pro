@@ -48,6 +48,8 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
         lateinit var indexingRepository: IndexingRepository
             private set
 
+        fun isIndexingRepositoryInitialized(): Boolean = ::indexingRepository.isInitialized
+
         /**
          * Process-lifetime coroutine scope for work that must outlive any single
          * Activity — e.g. file transfers running under [za.kilowatch.ultimatefilemanager.util.TransferManager].
@@ -171,6 +173,44 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
                 android.util.Log.w("UfmApplication", "Activity ${activity.javaClass.simpleName} saved state remains over threshold after view pruning ($remainingSize bytes), clearing viewHierarchyState")
                 outState.remove("android:viewHierarchyState")
             }
+        }
+    }
+
+    private fun registerStorageMountReceiverForIndex() {
+        try {
+            val filter = android.content.IntentFilter().apply {
+                addAction(android.content.Intent.ACTION_MEDIA_MOUNTED)
+                addAction(android.content.Intent.ACTION_MEDIA_UNMOUNTED)
+                addAction(android.content.Intent.ACTION_MEDIA_EJECT)
+                addAction(android.content.Intent.ACTION_MEDIA_REMOVED)
+                addDataScheme("file")
+            }
+            val receiver = object : android.content.BroadcastReceiver() {
+                override fun onReceive(ctx: android.content.Context?, intent: android.content.Intent?) {
+                    val action = intent?.action ?: return
+                    val path = intent.data?.path
+                    if (!isIndexingRepositoryInitialized()) return
+                    when (action) {
+                        android.content.Intent.ACTION_MEDIA_UNMOUNTED,
+                        android.content.Intent.ACTION_MEDIA_EJECT,
+                        android.content.Intent.ACTION_MEDIA_REMOVED -> {
+                            if (!path.isNullOrBlank()) {
+                                indexingRepository.onVolumeUnmounted(path)
+                            }
+                        }
+                        android.content.Intent.ACTION_MEDIA_MOUNTED -> {
+                            indexingRepository.onVolumeMounted(path)
+                        }
+                    }
+                }
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(receiver, filter, RECEIVER_EXPORTED)
+            } else {
+                registerReceiver(receiver, filter)
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to register storage mount receiver for indexing: ${e.message}")
         }
     }
 
@@ -375,7 +415,11 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
             }
             override fun onActivityStarted(activity: android.app.Activity) {
                 try {
+                    val wasInBackground = startedActivityCount == 0
                     startedActivityCount++
+                    if (wasInBackground && isIndexingRepositoryInitialized()) {
+                        indexingRepository.reconcileAllIndexedVolumes()
+                    }
                 } catch (e: Throwable) {
                     Log.w(TAG, "Error in onActivityStarted lifecycle callback", e)
                 }
@@ -511,9 +555,17 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
             try {
                 indexingRepository = IndexingRepository.getInstance(this)
                 indexingRepository.initialize()
+                registerStorageMountReceiverForIndex()
                 Log.d(TAG, "File indexing system initialized")
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to initialize file indexing system", e)
+            }
+
+            // 1a. Pre-warm IndexIndicatorPreferenceManager cache off the UI thread.
+            try {
+                za.kilowatch.ultimatefilemanager.settings.IndexIndicatorPreferenceManager.isEnabled(this@UfmApplication)
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to pre-warm IndexIndicatorPreferenceManager", e)
             }
 
             // 1b. Initialize DLNA client discovery (SSDP engine + listener).

@@ -536,6 +536,32 @@ Mostrar arquivos ocultos
 Revela arquivos de pontos e pastas ocultos com estilo esmaecido para total transparência e conscientização de segurança. Recomendado.
 </string>
 
+    <!-- Onboarding Step 10: Index Indicator Badge -->
+    <string name="onboarding_index_indicator_title">
+Emblema Indicador de Índice
+</string>
+    <string name="onboarding_index_indicator_subtitle">
+Mostre ou oculte o emblema do raio em arquivos e pastas indexados.
+</string>
+    <string name="onboarding_index_indicator_section">
+EXIBIÇÃO DO INDICADOR
+</string>
+    <string name="onboarding_index_indicator_hide">
+Ocultar emblema do relâmpago
+</string>
+    <string name="onboarding_index_indicator_hide_desc">
+Mantém as listas de arquivos e pastas limpas, sem o ícone de raio amarelo. A indexação ainda funciona automaticamente. Recomendado.
+</string>
+    <string name="onboarding_index_indicator_show">
+Mostrar emblema do relâmpago
+</string>
+    <string name="onboarding_index_indicator_show_desc">
+Exibe um ícone de raio próximo aos arquivos e pastas indexados para confirmação visual rápida.
+</string>
+    <string name="onboarding_index_indicator_preview_indexed">
+Indexado
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 Bloqueio e segurança de aplicativos
@@ -11953,6 +11979,7 @@ Blocos de Servidor de Arquivos
     <string name="icon_settings_hidden_files">
 Arquivos Ocultos
 </string>
+    <string name="icon_settings_index_indicator">Index Indicator Badge</string>
     <string name="icon_settings_recycle_bin">
 Lixeira
 </string>
@@ -13813,6 +13840,20 @@ Caixas de seleção ocultas (a seleção é indicada pelo realce da linha)
 </string>
     <string name="backup_pref_selection_checkbox">
 Configurações de exibição das caixas de seleção
+</string>
+
+    <!-- Index Indicator (Lightning Bolt Badge) -->
+    <string name="settings_index_indicator_title">
+Emblema Indicador de Índice
+</string>
+    <string name="settings_index_indicator_subtitle_enabled">
+Mostrar emblema de raio em arquivos e pastas indexados
+</string>
+    <string name="settings_index_indicator_subtitle_disabled">
+Ocultar o emblema do raio em arquivos e pastas
+</string>
+    <string name="backup_pref_index_indicator">
+Configurações do selo do indicador de índice
 </string>
 
     <!-- Tab Quick Transfer -->

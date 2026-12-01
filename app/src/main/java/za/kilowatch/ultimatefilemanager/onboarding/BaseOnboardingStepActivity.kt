@@ -20,6 +20,7 @@ import za.kilowatch.ultimatefilemanager.recycle.RecycleBinSettingsManager
 import za.kilowatch.ultimatefilemanager.security.AppSecurityManager
 import za.kilowatch.ultimatefilemanager.settings.FontSizeHelper
 import za.kilowatch.ultimatefilemanager.settings.HiddenFilesManager
+import za.kilowatch.ultimatefilemanager.settings.IndexIndicatorPreferenceManager
 import za.kilowatch.ultimatefilemanager.settings.LeftHandedFabPreferenceManager
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.LongPressDurationManager
@@ -86,8 +87,8 @@ abstract class BaseOnboardingStepActivity : AppCompatActivity() {
             insets
         }
 
-        // Step indicator (e.g. "Step 1 of 11" on mobile, "Step 1 of 8" on TV)
-        val maxSteps = if (isTv) 8 else 11
+        // Step indicator (e.g. "Step 1 of 12" on mobile, "Step 1 of 9" on TV)
+        val maxSteps = if (isTv) 9 else 12
         val displayIndex = calculateDisplayStepIndex(stepIndex)
         val txtStep = findViewById<TextView>(R.id.txtOnboardingStep)
         txtStep?.text = getString(R.string.onboarding_step_format, displayIndex, maxSteps)
@@ -291,7 +292,10 @@ abstract class BaseOnboardingStepActivity : AppCompatActivity() {
             HiddenFilesManager.init(this)
             HiddenFilesManager.isShowHiddenFilesEnabled = true
         }
-        if (stepIndex < 11) CrashReportManager.setEnabled(this, true)
+        if (stepIndex < 10 && !isReconfigureMode) {
+            IndexIndicatorPreferenceManager.setEnabled(this, false)
+        }
+        if (stepIndex < 12) CrashReportManager.setEnabled(this, true)
 
         finishOnboardingSuccess()
     }
@@ -316,7 +320,7 @@ abstract class BaseOnboardingStepActivity : AppCompatActivity() {
     }
 
     private fun isLastStep(): Boolean {
-        return stepIndex == 11
+        return stepIndex == 12
     }
 
     private fun calculateDisplayStepIndex(rawIndex: Int): Int {
@@ -331,6 +335,7 @@ abstract class BaseOnboardingStepActivity : AppCompatActivity() {
             9 -> 6
             10 -> 7
             11 -> 8
+            12 -> 9
             else -> rawIndex
         }
     }
@@ -345,8 +350,9 @@ abstract class BaseOnboardingStepActivity : AppCompatActivity() {
             6 -> OnboardingEdgeDrawerActivity::class.java
             7 -> OnboardingRecycleBinActivity::class.java
             8 -> OnboardingHiddenFilesActivity::class.java
-            9 -> if (isSecureLockSupported()) OnboardingAppLockActivity::class.java else OnboardingDiagnosticsActivity::class.java
-            10 -> OnboardingDiagnosticsActivity::class.java
+            9 -> OnboardingIndexIndicatorActivity::class.java
+            10 -> if (isSecureLockSupported()) OnboardingAppLockActivity::class.java else OnboardingDiagnosticsActivity::class.java
+            11 -> OnboardingDiagnosticsActivity::class.java
             else -> null
         } ?: return null
 
@@ -366,7 +372,8 @@ abstract class BaseOnboardingStepActivity : AppCompatActivity() {
             8 -> if (isTv) OnboardingHoldDurationActivity::class.java else OnboardingEdgeDrawerActivity::class.java
             9 -> OnboardingRecycleBinActivity::class.java
             10 -> OnboardingHiddenFilesActivity::class.java
-            11 -> if (isSecureLockSupported()) OnboardingAppLockActivity::class.java else OnboardingHiddenFilesActivity::class.java
+            11 -> OnboardingIndexIndicatorActivity::class.java
+            12 -> if (isSecureLockSupported()) OnboardingAppLockActivity::class.java else OnboardingIndexIndicatorActivity::class.java
             else -> null
         } ?: return null
 

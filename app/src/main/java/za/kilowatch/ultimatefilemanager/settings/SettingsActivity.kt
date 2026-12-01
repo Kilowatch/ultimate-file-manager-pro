@@ -99,6 +99,8 @@ class SettingsActivity : AppCompatActivity() {
 
     private lateinit var switchHiddenFiles: SwitchMaterial
     private lateinit var txtHiddenFilesSubtitle: TextView
+    private var switchIndexIndicator: SwitchMaterial? = null
+    private var txtIndexIndicatorSubtitle: TextView? = null
 
     private lateinit var txtMediaThumbnailsSubtitle: TextView
 
@@ -452,6 +454,16 @@ class SettingsActivity : AppCompatActivity() {
 
         cardHiddenFiles.setOnClickListener { toggleHiddenFiles() }
         switchHiddenFiles.setOnCheckedChangeListener(null)
+
+        // Index Indicator Badge (Lightning Bolt) toggle
+        val cardIndexIndicator = findViewById<View>(R.id.cardIndexIndicator)
+        switchIndexIndicator = findViewById(R.id.switchIndexIndicator)
+        txtIndexIndicatorSubtitle = findViewById(R.id.txtIndexIndicatorSubtitle)
+        val indexIndicatorEnabled = IndexIndicatorPreferenceManager.isEnabled(this)
+        switchIndexIndicator?.isChecked = indexIndicatorEnabled
+        updateIndexIndicatorSubtitle(indexIndicatorEnabled)
+        cardIndexIndicator?.setOnClickListener { toggleIndexIndicator() }
+        switchIndexIndicator?.setOnCheckedChangeListener(null)
 
         val cardFlatView = findViewById<View>(R.id.cardFlatView)
         cardFlatView?.setOnClickListener { showFlatViewSettingsDialog() }
@@ -950,6 +962,7 @@ class SettingsActivity : AppCompatActivity() {
             cardStorageRename?.let { setupTvCardFocus(it) }
             findViewById<View>(R.id.cardDuplicateRetention)?.let { setupTvCardFocus(it) }
             setupTvCardFocus(cardHiddenFiles)
+            findViewById<View>(R.id.cardIndexIndicator)?.let { setupTvCardFocus(it) }
             findViewById<View>(R.id.cardFlatView)?.let { setupTvCardFocus(it) }
             setupTvCardFocus(cardRecycleBin)
             setupTvCardFocus(cardMediaThumbnails)
@@ -1206,6 +1219,13 @@ class SettingsActivity : AppCompatActivity() {
             val enabled = za.kilowatch.ultimatefilemanager.settings.HiddenFilesManager.isShowHiddenFilesEnabled
             switchHiddenFiles.isChecked = enabled
             updateHiddenFilesSubtitle(enabled)
+        }
+
+        // Refresh index indicator badge toggle
+        switchIndexIndicator?.let { sw ->
+            val enabled = IndexIndicatorPreferenceManager.isEnabled(this)
+            sw.isChecked = enabled
+            updateIndexIndicatorSubtitle(enabled)
         }
 
         // Refresh All Files Access status (Mobile API 30+)
@@ -1499,6 +1519,21 @@ class SettingsActivity : AppCompatActivity() {
         switchHiddenFiles.isChecked = newValue
         za.kilowatch.ultimatefilemanager.settings.HiddenFilesManager.isShowHiddenFilesEnabled = newValue
         updateHiddenFilesSubtitle(newValue)
+    }
+
+    private fun toggleIndexIndicator() {
+        val sw = switchIndexIndicator ?: return
+        val newValue = !sw.isChecked
+        sw.isChecked = newValue
+        IndexIndicatorPreferenceManager.setEnabled(this, newValue)
+        updateIndexIndicatorSubtitle(newValue)
+    }
+
+    private fun updateIndexIndicatorSubtitle(enabled: Boolean) {
+        txtIndexIndicatorSubtitle?.text = getString(
+            if (enabled) R.string.settings_index_indicator_subtitle_enabled
+            else R.string.settings_index_indicator_subtitle_disabled
+        )
     }
 
     private fun showFlatViewSettingsDialog() {
@@ -3097,6 +3132,7 @@ class SettingsActivity : AppCompatActivity() {
             CardIcon(R.id.cardDefaultApps, "settings_default_apps", R.drawable.ic_apps),
             CardIcon(R.id.cardFileServerTiles, "settings_file_server_tiles", R.drawable.ic_ufm_ftp),
             CardIcon(R.id.cardHiddenFiles, "settings_hidden_files", R.drawable.ic_eye),
+            CardIcon(R.id.cardIndexIndicator, "settings_index_indicator", R.drawable.ic_lightning),
             CardIcon(R.id.cardFlatView, "settings_flat_view", R.drawable.ic_flat_view),
             CardIcon(R.id.cardRecycleBin, "settings_recycle_bin", R.drawable.ic_delete),
             CardIcon(R.id.cardMediaThumbnails, "settings_media_thumbnails", R.drawable.ic_photo_video),

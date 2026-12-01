@@ -1,138 +1,169 @@
-# Implementation Plan: Interactive Mobile Browser Toolbar & More Menu Quick Guide
+# Implementation Plan: Configurable Index Indicator & Automatic Everywhere Indexing
 
 ## Goals
-Implement the Mobile-only, global one-time, on-demand replayable interactive walkthrough specified in [spec.md](file:///F:/Share/UFM/.plans/spec.md) and refined in [clarifications.md](file:///F:/Share/UFM/.plans/clarifications.md):
-- Auto-launch once globally across standalone **Local**, **SD/USB**, **Network**, and **Online Cloud** browsers on Mobile (never on Android TV, never in picker/chooser modes).
-- Walk through up to **12 ordered steps** across two seamless phases:
-  - **Phase 1 (Top Bar):** Search → View Mode → Sort → New File / Folder → Refresh / Index *(conditional, context-specific copy)* → More.
-  - **Phase 2 (Open More Menu):** New Tab → Twin Window → Flat View *(conditional on indexed drives)* → Copy Folder Path → Safely Remove Drive *(conditional on removable drives)* → Settings.
-- Provide safe non-navigating, non-destructive preview taps on Steps 1–5 and all More-menu items, live opening of the More menu on Step 6, dynamic skipping of hidden/unavailable controls, rotation state preservation, Settings Backup compatibility, and on-demand replay via **"Quick Guide"** above **Settings** in the More menu.
+Deliver all success criteria from [spec.md](spec.md) and confirmed decisions from [clarifications.md](clarifications.md):
+1. **Configurable Index Indicator (Lightning Bolt Badge):**
+   - Disabled by default on fresh installs (including when skipping the Quick Setup Wizard).
+   - Automatically preserved as **enabled** for users upgrading from previous versions (backwards compatibility).
+   - Dedicated Quick Setup Wizard step (Step 10 of 12 on Mobile, Step 7 of 9 on TV — right after Hidden Files) with a live mini file/folder row preview on both Mobile and Android TV.
+   - Enable/disable toggle in Settings under Browsing / Display (alongside Hidden Files) on both Mobile and Android TV, reusing `ic_lightning` and registered in Icon Customization & Icon Pack Export.
+   - Controls file/folder lightning bolt badges across Standalone, Tabbed, and Twin Window browsers (all view layouts), leaving Search drive picker and Storage Indexer badges unchanged.
+   - Registered in Settings Backup & Restore (backwards compatible with older backups) and fully localized.
+2. **Automatic Everywhere Index Synchronization:**
+   - Complete in-app mutation coverage across all local file-mutating features and browser modes (Standalone, Tabbed, Twin Window, Recycle Bin, Archive, Vault, Document Scanner, Smart Sort, Flat View, Media/Audio Tools, Viewers/Editors, Storage Analyzer).
+   - Live OS monitoring while running (MediaStore + shared unmount-safe `FileObserver` watching top-level user directories and the currently open folder) + fast, throttled, silent incremental reconciliation on app launch, foreground resume, and removable volume remount.
+   - Auto-refresh of open file browser views (items, badges, folder sizes) when automatic index updates affect the currently viewed folder.
+   - Strict respect for indexed-only scope (never auto-indexing unindexed storages) while preserving the manual Re-index fallback.
 
 ## Architecture Overview
-Follows the **UFM Interactive Guide Standard** (`.claude/skills/guide/SKILL.md`), modeled on `tabs/TabGuide*.kt`, placed in a shared package `za.kilowatch.ultimatefilemanager.guide` so both `FileBrowserActivity` (Local & SD/USB) and `NetworkBrowserActivity` (Network & Online Cloud) use a single engine with zero duplication.
 
-### Key Architectural Decision: In-Activity Phase 2 More-Menu Host
-A standard Android `PopupWindow` renders in a separate `TYPE_APPLICATION_PANEL` window above the Activity's root view. If used during Phase 2:
-1. `TabGuideSpotlightView` (inside the Activity root) would draw *behind* the popup, making per-item spotlight cutouts impossible.
-2. Anchoring a `skydoves:balloon` (`PopupWindow`) to a view inside another `PopupWindow` risks `WindowManager.BadTokenException`.
-3. Tapping Balloon buttons could accidentally dismiss the `PopupWindow`.
+### Part A — Index Indicator Preference & Backwards-Compatible Defaulting
+- **`IndexIndicatorPreferenceManager`** (`settings/IndexIndicatorPreferenceManager.kt`) owns SharedPreferences file `index_indicator_prefs` and key `index_indicator_enabled`.
+- **Backwards Compatibility Rule:**
+  - If `prefs.contains(KEY_ENABLED)` → return stored boolean.
+  - If `!prefs.contains(KEY_ENABLED)`:
+    - Check `PolicyAcceptanceManager.isOnboardingComplete(context)`.
+    - If `true` (existing user upgrading from an older version where the key did not exist) → resolve as `true` and persist `true` so it remains stable going forward.
+    - If `false` (brand-new install) → resolve as `false`.
+- **Zero-Jank Scrolling (NFR-01):** An `@Volatile private var cachedEnabled: Boolean?` caches the resolved value in memory (pre-warmed on the startup background thread in `UfmApplication`, updated on `setEnabled()`, cleared via `clearCache()` after backup restore). `FileAdapter` reads the cached boolean on bind with zero disk I/O.
+- **Wizard Integration:** `OnboardingIndexIndicatorActivity` extends `BaseOnboardingStepActivity` (which already provides `attachBaseContext`, `EdgeToEdge.enable`, TV D-pad focus helpers, and Reconfigure mode). Inserted at raw `stepIndex = 10` (right after `OnboardingHiddenFilesActivity` at 9), shifting `OnboardingAppLockActivity` to 11 and `OnboardingDiagnosticsActivity` to 12 (`maxSteps`: 12 on Mobile, 9 on TV). On `skipRemainingAndFinish()`, `IndexIndicatorPreferenceManager.setEnabled(this, false)` is written *before* `PolicyAcceptanceManager.setOnboardingComplete(this, true)` (guarded by `!isReconfigureMode` so reconfiguring users keep their current preference).
 
-**Solution:** During Phase 2 of the guide, `BrowserGuideController` inflates the exact same `R.layout.popup_header_options_menu` layout into a dedicated in-activity `FrameLayout` (`@+id/guideMenuOverlayContainer`, `elevation="14dp"`) placed directly **beneath** `TabGuideSpotlightView` (`@+id/browserGuideSpotlight`, `elevation="16dp"`) in both `activity_file_browser.xml` and `activity_network_browser.xml`.
-- Positioned at the exact same drop-down coordinates below `btnOptionsToggle` (respecting LTR and RTL).
-- `TabGuideSpotlightView` cleanly dims inactive rows and cuts a pulsing spotlight hole around each individual menu item.
-- `Balloon` anchors to the Activity window token (zero `BadTokenException`) and flips above (`showAlignTop`) when near the bottom edge so lower items (`Safely Remove Drive`, `Settings`) never clip.
-- Outside the guide, normal `showMobileOptionsPopupMenu()` and `showMobileNetworkOptionsPopupMenu()` continue using their standard `PopupWindow` unchanged (with the new `menuItemQuickGuide` replay row added).
-
-### Component Reuse
-- **Reuses `TabGuideSpotlightView`** (already hardware-accelerated `Path.Op.DIFFERENCE`, zero allocations in `onDraw()`, selective `passThroughRect` touch pass-through, `ic_touch_app` animated pointer respecting `ValueAnimator.areAnimatorsEnabled()`).
-- **Reuses `R.layout.layout_tab_guide_callout`** (already `UFMStandard` frosted-glass `bg_dialog_glass`, `bg_storage_badge`, `bg_btn_icon_frosted`, Material 3 Expressive buttons ≥48dp).
-- **Reuses `com.github.skydoves:balloon:1.7.6`** (existing dependency; never upgrade to 2.x).
-- **Reuses `@drawable/ic_help`, `@drawable/ic_touch_app`, `@drawable/ic_check`** (zero new icon registration churn).
-- **Reuses `"ufm_prefs"`** (already registered in `SettingsBackupManager.kt`, so backup/restore works automatically).
-
----
+### Part B — Automatic Everywhere Indexing Architecture
+1. **Unified Mutation & Change-Event Hub (`IndexingRepository`):**
+   - Every mutation method checks `isStorageFullyIndexed(storageId)` before modifying the index, guaranteeing unindexed storages are never touched (FR-16).
+   - High-level mutation helpers (`notifyFileCreatedOrModified`, `notifyFilesCreatedOrModified`, `notifyFileRenamed`, `notifyFileMoved`, `notifyPathDeleted`, `notifyPathsDeleted`, `notifyFolderChanged`) resolve `(storageId, storageType)` via `resolveStorageForPath()`, handle cross-storage moves cleanly, coalesce rapid folder changes with per-folder debouncing (500ms), and execute on `IndexingRepository`'s IO scope.
+   - A `MutableSharedFlow<Set<String>>(extraBufferCapacity = 32)` (`indexChanges`) emits normalized parent folder paths whenever the DB changes (from in-app mutations, live OS watchers, or startup/resume reconciliation).
+   - `reconcileAllIndexedVolumes(force: Boolean = false)` runs the existing 3-stage incremental reconcile (MediaStore delta + directory walk + deleted entry prune) for every mounted, already-indexed local volume with a 15-second cooldown throttle so rapid activity switches don't re-scan unnecessarily.
+2. **Shared Unmount-Safe `FileObserver` Pool (`SharedFileObserverRegistry` + `IndexDirectoryChangeWatcher`):**
+   - Promote the `private object FileObserverRegistry` inside `RecentsChangeWatcher.kt` to `internal object SharedFileObserverRegistry` in `za.kilowatch.ultimatefilemanager.indexing`, keeping `RecentsChangeWatcher.releaseVolume()` and `activeUnder()` delegating directly to it so the eject/unmount pipeline releases *both* recents and indexing inotify watches atomically.
+   - Add `FileObserver.MOVED_FROM` to the watch mask and deliver `(dirPath: String, childName: String?)` to subscribers (preserving `RecentsChangeWatcher`'s dotfile filter for recents while allowing dotfiles/non-media files for indexing).
+   - `IndexDirectoryChangeWatcher` watches top-level user directories (`Download`, `Documents`, `DCIM`, `Pictures`, `Music`, `Movies`, volume roots) on indexed volumes AND exposes `watchActiveFolder(folderPath)` / `unwatchActiveFolder(token)` for `FileBrowserActivity` and `FileBrowserFragment` so external changes to non-media files or subfolders in the currently viewed folder are detected within ~500ms.
+   - Fix `MediaStoreChangeObserver` to guard on `repository.isStorageFullyIndexed(storageId)` and emit `indexChanges`.
+3. **Foreground Resume & Volume Mount/Unmount Lifecycle (`UfmApplication`):**
+   - In `ActivityLifecycleCallbacks.onActivityStarted`, when `startedActivityCount` transitions `0 → 1` (returning from background), trigger `indexingRepository.reconcileAllIndexedVolumes()` silently on `applicationScope`.
+   - Register a lightweight storage mount/unmount observer (or hook existing volume mount/unmount events) to release watches on unmount and trigger incremental reconcile on remount of an indexed SD/USB volume.
+4. **Live Open-Folder Refresh (`FileBrowserActivity` & `FileBrowserFragment`):**
+   - Collect `UfmApplication.indexingRepository.indexChanges` while resumed; when the emitted parent folder set contains `currentDirectory.absolutePath` (debounced ~400ms), silently refresh the displayed folder's file list, indexed badges, and folder sizes.
 
 ## Files to Create
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/guide/BrowserGuideStep.kt` — Step Definitions
-- **What:** Pure Kotlin enums `BrowserGuidePhase` (`TOP_BAR`, `MORE_MENU`), `BrowserGuideContext` (`LOCAL_OR_SD`, `NETWORK_OR_CLOUD`), and `BrowserGuideStep` (12 ordered entries).
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/IndexIndicatorPreferenceManager.kt` — Index Indicator Preference Manager
+- **What:** Manages the file/folder lightning bolt index indicator visibility preference with in-memory caching and backwards-compatible upgrade detection.
 - **Key details:**
-  - Zero `android.util.Log` calls (plain-JUnit safe).
-  - `titleRes(context)`, `descriptionRes(context)`, `hintRes(context)` helpers return context-specific string resources for `REFRESH_OR_INDEX` (`"Re-index Storage"` on `LOCAL_OR_SD`, `"Refresh Folder"` on `NETWORK_OR_CLOUD`).
+  - `PREFS_NAME = "index_indicator_prefs"`, `KEY_ENABLED = "index_indicator_enabled"`.
+  - Pure testable resolution function `resolveDefault(hasStoredValue: Boolean, storedValue: Boolean, isOnboardingComplete: Boolean): Boolean` (no `android.util.Log` so plain-JUnit tests run cleanly).
+  - `isEnabled(context)`, `setEnabled(context, enabled)`, `clearCache()`.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/guide/BrowserGuideStateMachine.kt` — Pure-Kotlin State Machine
-- **What:** Deterministic state machine managing active filtered steps, phase transitions, preview tap idempotency, Back press handling, replay mode, and rotation restoration.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/OnboardingIndexIndicatorActivity.kt` — Setup Wizard Step
+- **What:** Dedicated onboarding step (raw `stepIndex = 10`) allowing users to hide or show the lightning bolt index indicator with a live mini file/folder row preview.
 - **Key details:**
-  - Zero Android framework imports and zero `android.util.Log` calls.
-  - `start(activeSteps: List<BrowserGuideStep>, isReplay: Boolean, initialIndex: Int = 0): Boolean`
-  - `currentStep()`, `currentPhase()`, `isMoreMenuRequired()`, `stepNumber()`, `totalSteps()`, `isFirstStep()`, `isLastStep()`
-  - `next(): TransitionResult`, `previous(): TransitionResult`, `handleBackPress(): BackAction`, `skip()`
-  - `onPreviewTap(step: BrowserGuideStep): Boolean` — fires once per step for Steps 1–5 and all `MORE_MENU` steps.
-  - `onMoreButtonTapped(): Boolean` — fires on `MORE` and advances directly to the first `MORE_MENU` step.
-  - `shouldMarkSeenOnDismiss(): Boolean` — returns `!isReplay` (Q4: both Skip and Back-on-Step-1 mark seen on first run; replay never mutates persisted state).
+  - Extends `BaseOnboardingStepActivity` (inherits `attachBaseContext`, `EdgeToEdge.enable`, TV D-pad focus helpers, Reconfigure mode).
+  - Switches between `R.layout.activity_onboarding_index_indicator` (mobile) and `R.layout.activity_onboarding_index_indicator_tv` (TV).
+  - Defaults to `false` (Hide) on fresh install; loads `IndexIndicatorPreferenceManager.isEnabled(this)` in Reconfigure mode.
+  - Updates preview lightning bolt icons (`View.VISIBLE` / `View.GONE`) immediately when toggling between option cards.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/guide/BrowserGuidePreferences.kt` — Global Persistence
-- **What:** Reads/writes `browser_guide_seen` (`Boolean`, default `false`) in `"ufm_prefs"`.
-- **Key details:** Automatically included in `SettingsBackupManager.kt` export/import (no backup schema version bump needed).
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/guide/BrowserGuideController.kt` — Spotlight + Balloon + Phase 2 Coordinator
-- **What:** Orchestrates `BrowserGuideStateMachine`, `TabGuideSpotlightView`, in-activity `guideMenuOverlayContainer`, and `skydoves:balloon:1.7.6` across both browser Activities via a `BrowserGuideHost` interface.
+### `app/src/main/res/layout/activity_onboarding_index_indicator.xml` & `activity_onboarding_index_indicator_tv.xml` — Mobile & TV Wizard Layouts
+- **What:** Paired mobile and TV layouts modeled directly on `activity_onboarding_hidden_files.xml` and `activity_onboarding_hidden_files_tv.xml`.
 - **Key details:**
-  - `BrowserGuideHost` interface: `guideContext`, `isEligibleForAutoStart()`, `resolveTopBarTarget(step)`, `isFlatViewVisible()`, `isSafelyRemoveVisible()`.
-  - Builds the filtered `activeSteps` list dynamically from currently visible top-bar views and conditional More-menu flags (`isFlatViewVisible()`, `isSafelyRemoveVisible()`).
-  - `maybeStartFirstRun()`, `startReplay()`, `interceptTopBarClick(step): Boolean`, `onBackPressed(): Boolean`, `saveInstanceState(outState)`, `restoreInstanceState(savedInstanceState)`, `dismiss(markSeen: Boolean)`.
-  - Inflates `R.layout.popup_header_options_menu` into `guideMenuOverlayContainer` when entering Phase 2, positioned below `btnOptionsToggle` (RTL-safe), wiring each row to `onPreviewTap(step)` (non-navigating & non-destructive).
-  - Narrow exception catches (`WindowManager.BadTokenException`, `IllegalStateException`, `IllegalArgumentException`) around Balloon show/dismiss.
-  - `OnLayoutChangeListener` on `spotlightView` re-anchors menu container, cutout, and Balloon on resize/rotation; cleaned up in `dismiss()`.
+  - Includes `layout_onboarding_header` / `layout_onboarding_header_tv` and `layout_onboarding_footer` / `layout_onboarding_footer_tv`.
+  - Top Live Preview glass card showing a sample folder (`Documents`) and file (`Holiday_Photo_2026.jpg`) with `ic_lightning` badges that toggle live.
+  - Two glass option cards (`cardOptionHide` [Default] and `cardOptionShow`) with TV D-pad focus support.
 
-### `app/src/test/java/za/kilowatch/ultimatefilemanager/guide/BrowserGuideStateMachineTest.kt` — Plain-JUnit Unit Tests
-- **What:** Comprehensive pure-Kotlin JUnit tests for `BrowserGuideStateMachine` and `BrowserGuideStep`.
-- **Key details:** Covers 12-step (indexed + removable), 10-step (network/cloud), 9-step (non-indexed non-removable), customized hidden icons, Phase 1 ↔ Phase 2 transitions (`isMoreMenuRequired`), `onPreviewTap` idempotency, `onMoreButtonTapped`, `handleBackPress`, `shouldMarkSeenOnDismiss` (first run vs replay), and rotation `initialIndex` restore.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/SharedFileObserverRegistry.kt` — Shared Ref-Counted FileObserver Registry
+- **What:** Extracted, process-wide, ref-counted `FileObserver` registry shared by both `RecentsChangeWatcher` and `IndexDirectoryChangeWatcher`.
+- **Key details:**
+  - Mask includes `CREATE | MODIFY | MOVED_TO | MOVED_FROM | DELETE`.
+  - Delivers `(dirPath: String, childName: String?)` callbacks.
+  - Exposes `acquire`, `release`, `releaseVolume`, and `activeUnder` so eject/unmount teardown remains atomic across all watchers.
 
----
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/IndexDirectoryChangeWatcher.kt` — Live Local Directory Watcher for Indexing
+- **What:** Uses `SharedFileObserverRegistry` to watch top-level user directories on indexed local volumes plus any active open browser folder, coalescing bursts with a 500ms per-folder debounce before calling `IndexingRepository.notifyFolderChanged()`.
+- **Key details:**
+  - Respects `isStorageFullyIndexed(storageId)` and skips `.ufm_tmp` temp files.
+  - Exposes `start()`, `stop()`, `refreshWatchedVolumes()`, `watchActiveFolder(path)`, `unwatchActiveFolder(token)`.
+
+### `app/src/test/java/za/kilowatch/ultimatefilemanager/settings/IndexIndicatorPreferenceResolverTest.kt` — Unit Tests
+- **What:** Plain-JUnit unit tests verifying fresh-install default (`false`), upgrade backwards-compatibility (`true` when onboarding complete and key absent), explicit user override (`true`/`false`), and backup restore behavior.
 
 ## Files to Modify
 
-### `app/src/main/res/layout/popup_header_options_menu.xml` — Add Replay Entry
-- **What:** Add `menuItemQuickGuide` (`LinearLayout`, `visibility="gone"` by default, `@drawable/ic_help`, `@string/browser_guide_menu_item` = `"Quick Guide"`) directly above `menuItemSettings`.
-- **Key details:** Matches `menuItemTabGuide` styling exactly; `visibility="gone"` ensures `TabbedBrowserActivity` is completely unaffected. Verified no overrides exist in `app/src/foss/res/layout/`.
+### Part A — Index Indicator, Onboarding, Settings, Icons, Backup & Strings
+- **`app/src/main/AndroidManifest.xml`** — Register `OnboardingIndexIndicatorActivity` alongside the other onboarding activities.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/BaseOnboardingStepActivity.kt`** — Update `maxSteps` (12 mobile / 9 TV), `isLastStep()` (`stepIndex == 12`), `calculateDisplayStepIndex()`, `getNextStepIntent()`, `getPreviousStepIntent()`, and `skipRemainingAndFinish()` (persist `IndexIndicatorPreferenceManager.setEnabled(this, false)` when `stepIndex < 10 && !isReconfigureMode`).
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/OnboardingAppLockActivity.kt`** — Update `stepIndex` from `10` to `11`.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/OnboardingDiagnosticsActivity.kt`** — Update `stepIndex` from `11` to `12`.
+- **`app/src/main/res/layout/activity_settings.xml` & `activity_settings_tv.xml`** — Add `cardIndexIndicator` (with `switchIndexIndicator`, `txtIndexIndicatorSubtitle`, and `ic_lightning` icon) right below `cardHiddenFiles` in the Browsing / Display section.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsActivity.kt`** — Bind `cardIndexIndicator` / `switchIndexIndicator`, handle toggle + subtitle update, add TV D-pad focus (`setupTvCardFocus`), refresh state in `onResume()`, and add `CardIcon(R.id.cardIndexIndicator, "settings_index_indicator", R.drawable.ic_lightning)` in `applySettingsCardIcons()`.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/IconCustomizationActivity.kt`** — Register `IconItemData("settings_index_indicator", getString(R.string.icon_settings_index_indicator), R.drawable.ic_lightning, emptyList())` in the Settings category.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/IconPackExportActivity.kt`** — Add `"settings_index_indicator"` to the Settings category export list.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsBackupManager.kt`** — Register `"index_indicator_prefs"` in `getAvailableBackupItems()` and `parseBackupContent()`, and call `IndexIndicatorPreferenceManager.clearCache()` after restore.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileAdapter.kt`** — Gate `imgIndexedBadge.visibility` on `IndexIndicatorPreferenceManager.isEnabled(context) && isIndexed` (line ~1603).
+- **`app/src/main/res/values/strings.xml`** — Add new English strings for the wizard step, settings toggle, icon customization label, and backup label, followed by `python -u translate_strings.py verify`.
 
-### `app/src/main/res/layout/activity_file_browser.xml` — Add Guide Overlay Views
-- **What:** Add `FrameLayout` (`@+id/guideMenuOverlayContainer`, `match_parent`, `visibility="gone"`, `elevation="14dp"`) and `za.kilowatch.ultimatefilemanager.tabs.TabGuideSpotlightView` (`@+id/browserGuideSpotlight`, `match_parent`, `visibility="gone"`, `elevation="16dp"`) as the last two children of root `ConstraintLayout`.
-- **Key details:** Mobile layout only; `activity_file_browser_tv.xml` is untouched.
-
-### `app/src/main/res/layout/activity_network_browser.xml` — Add Guide Overlay Views
-- **What:** Add the same `guideMenuOverlayContainer` (`elevation="14dp"`) and `browserGuideSpotlight` (`elevation="16dp"`) as the last two children of root `ConstraintLayout`.
-- **Key details:** Mobile layout only; `activity_network_browser_tv.xml` is untouched.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserActivity.kt` — Integrate Guide (Local & SD/USB)
-- **What:** Wire `BrowserGuideController` (`BrowserGuideContext.LOCAL_OR_SD`) on Mobile (`!isTv`).
-- **Key details:**
-  - `isEligibleForAutoStart()` returns `false` when `isTv`, `isAnyPicker` (reusing the existing picker check at lines 800–805), selection mode is active, or a protected-folder/permission prompt is showing.
-  - `isFlatViewVisible()` matches lines 7796–7800 (`currentDir.absolutePath == rootPath && UfmApplication.indexingRepository.isStorageFullyIndexed(storageId)`).
-  - `isSafelyRemoveVisible()` matches line 7823 (`isRemovableStorage`).
-  - Add `if (browserGuideController?.interceptTopBarClick(BrowserGuideStep.*) == true) return@setOnClickListener` to `btnSearchToggle`, `btnViewToggle`, `btnSort`, `btnCreateNew`, `btnRefreshIndex`, and `btnOptionsToggle`.
-  - In `showMobileOptionsPopupMenu()` (line 7755), set `menuItemQuickGuide` to `View.VISIBLE` and on click dismiss `popupWindow` + call `browserGuideController?.startReplay()`.
-  - Trigger `browserGuideController?.maybeStartFirstRun()` after initial directory load completes (and restore via `restoreInstanceState` on rotation).
-  - Intercept Back press at the top of `onBackPressedDispatcher` callback (line 2077); hook `onSaveInstanceState` (line 829) and `onDestroy` (line 821).
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserActivity.kt` — Integrate Guide (Network & Online Cloud)
-- **What:** Wire `BrowserGuideController` (`BrowserGuideContext.NETWORK_OR_CLOUD`) on Mobile (`!isTv`).
-- **Key details:**
-  - `isEligibleForAutoStart()` returns `false` when `isTv`, any picker flag (lines 275–290) is true, selection mode is active, or an error/scope-guide/connection dialog is visible.
-  - `isFlatViewVisible()` = `false`; `isSafelyRemoveVisible()` = `false`.
-  - Add `interceptTopBarClick(...)` to `btnSearchToggle`, `btnViewToggle`, `btnSort`, `btnCreateNew`, `btnRefresh`, and `btnOptionsToggle`.
-  - In `showMobileNetworkOptionsPopupMenu()` (line 2909), set `menuItemQuickGuide` to `View.VISIBLE` and on click dismiss `popupWindow` + call `browserGuideController?.startReplay()`.
-  - Trigger `browserGuideController?.maybeStartFirstRun()` after initial directory load succeeds; hook Back press, `onSaveInstanceState`, and `onDestroy`.
-
-### `app/src/main/res/values/strings.xml` — Add Localizable Strings
-- **What:** Add `browser_guide_menu_item` (`"Quick Guide"`) and title/description/hint strings for all 12 steps (including separate Local/SD `"Re-index Storage"` and Network/Online `"Refresh Folder"` strings for Step 5).
-- **Key details:** Final implementation task runs `python -u translate_strings.py verify` to sync all locale `strings.xml` files.
-
----
+### Part B — Automatic Everywhere Indexing
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/IndexingRepository.kt`** —
+  - Add `isStorageFullyIndexed(storageId)` guards to all live/mutation methods.
+  - Add unified mutation API (`notifyFileCreatedOrModified`, `notifyFilesCreatedOrModified`, `notifyFileRenamed`, `notifyFileMoved`, `notifyPathDeleted`, `notifyPathsDeleted`, `notifyFolderChanged`) with per-folder 500ms debounced coalescing.
+  - Expose `val indexChanges: SharedFlow<Set<String>>` emitting affected parent folder paths.
+  - Add throttled `reconcileAllIndexedVolumes(force: Boolean = false)` (15s cooldown) and wire `IndexDirectoryChangeWatcher` start/stop/refresh.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/MediaStoreChangeObserver.kt`** — Guard with `repository.isStorageFullyIndexed(storageId)` before indexing, and trigger `indexChanges` emission on file/folder/delete events.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/recents/RecentsChangeWatcher.kt`** — Delegate `FileObserver` management, `releaseVolume()`, and `activeUnder()` to `SharedFileObserverRegistry` (keeping dotfile filtering for recents).
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/UfmApplication.kt`** —
+  - Pre-warm `IndexIndicatorPreferenceManager.isEnabled(this)` on startup background thread.
+  - In `ActivityLifecycleCallbacks.onActivityStarted`, trigger `indexingRepository.reconcileAllIndexedVolumes()` when transitioning `startedActivityCount` `0 → 1`.
+  - Register mount/unmount broadcast handling for removable indexed volumes (`releaseVolume` on unmount/eject, `reconcileAllIndexedVolumes` + watcher refresh on mount).
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserActivity.kt` & `FileBrowserFragment.kt`** —
+  - Ensure `onResume()` refreshes visible badge state if `IndexIndicatorPreferenceManager` changed.
+  - Subscribe to `IndexingRepository.indexChanges` while resumed and register the active folder with `IndexDirectoryChangeWatcher.watchActiveFolder()`, auto-refreshing the current folder list/badges/sizes (debounced) when affected.
+  - Audit and ensure all local create/rename/delete/paste/extract actions invoke `IndexingRepository.notify*`.
+- **In-app local file-mutating features (add `IndexingRepository.notify*` hooks):**
+  - `recycle/RecycleBinManager.kt` (move to bin, restore, permanent delete)
+  - `archive/ArchiveManager.kt` (compress output file, extract destination folder)
+  - `storage/VaultActivity.kt` & `storage/VaultBrowserActivity.kt` (encrypt/move to vault, decrypt/export from vault)
+  - `scanner/DocumentScannerActivity.kt` (saved scanned PDF/image)
+  - `smartsort/SmartSortEngine.kt` (organized file moves & undo)
+  - `flatview/FlatViewActivity.kt` (delete, rename, move, copy)
+  - `media/MediaOperationWorker.kt`, `media/FFmpegMediaHelper.kt`, `audio/AudioTagManager.kt` (output media files & tag writes)
+  - `viewer/TextViewerActivity.kt`, `viewer/GifCreatorActivity.kt`, `viewer/ImageCompressActivity.kt`, `viewer/ExifToolsActivity.kt`, `viewer/MusicTaggerActivity.kt` (saved/exported local files)
+  - `storage/StorageAnalyzerActivity.kt` (delete duplicates/large/junk files)
 
 ## Data Model
-- **SharedPreferences:** `"ufm_prefs"` → key `"browser_guide_seen"` (`Boolean`, default `false`).
-- **Saved Instance State Bundle Keys:**
-  - `"browser_guide_active"` (`Boolean`)
-  - `"browser_guide_step_index"` (`Int`)
-  - `"browser_guide_is_replay"` (`Boolean`)
+- **SharedPreferences (`index_indicator_prefs`):**
+  - `index_indicator_enabled: Boolean` (absent on pre-existing installs → resolved as `true` if `PolicyAcceptanceManager.isOnboardingComplete(context)` else `false`).
+- **Room Database (`UfmIndexingDatabase`):**
+  - No schema changes or Room migrations required. Uses existing `FileIndex` / `FileIndexDao` tables and queries.
+- **In-Memory Event Bus:**
+  - `IndexingRepository.indexChanges: SharedFlow<Set<String>>` emitting normalized parent directory paths affected by index mutations.
 
 ## Dependencies
-- **No new dependencies.** Reuses existing `libs.skydoves.balloon` (`com.github.skydoves:balloon:1.7.6`, Apache-2.0, View-based) and AndroidX/Material 3 components. Zero GMS/proprietary dependencies across `google`, `amazon`, and `foss`.
+- No new third-party dependencies required. Uses existing Android SDK (`FileObserver`, `ContentObserver`, `SharedPreferences`), Kotlin Coroutines (`SharedFlow`, `SupervisorJob`), and existing project components (`BaseOnboardingStepActivity`, `PolicyAcceptanceManager`, `SettingsBackupManager`, `IndexingRepository`).
+- No R8 / ProGuard rule changes required.
 
 ## Test Plan
-1. **Plain-JUnit Unit Tests:** `./gradlew testMobileGoogleDebugUnitTest` running `BrowserGuideStateMachineTest` covering all step combinations (9 / 10 / 11 / 12 steps), hidden icon skipping, Phase 1 ↔ Phase 2 transitions, preview tap idempotency, Back press, first-run vs replay seen-state rules, and rotation restoration.
-2. **Build Verification:** `./gradlew assembleMobileGoogleDebug` (and verify no FOSS resource conflicts).
-3. **Translation Sync:** `python -u translate_strings.py verify`.
-4. **On-Device Manual Verification (in `/test`):**
-   - First-run auto-launch on Local, SD/USB (removable + indexed), Network, and Online Cloud.
-   - Confirm global once-only behavior across all 4 sources.
-   - Confirm Refresh/Index shown only when visible, Flat View only on indexed root, Safely Remove Drive only on removable drives (and tapping it never unmounts).
-   - Confirm replay from More → Quick Guide, Back-from-New-Tab closes More menu, rotation preserves step + open More menu, picker mode suppresses guide, and Android TV never triggers guide.
+- **Unit Tests:**
+  - `IndexIndicatorPreferenceResolverTest`: verify fresh install (`false`), upgrade (`true`), explicit `true`/`false` overrides, and post-restore cache invalidation.
+- **Build Verification:**
+  - `./gradlew testMobileGoogleDebugUnitTest`
+  - `./gradlew assembleMobileGoogleDebug assembleTvGoogleDebug assembleMobileFossDebug`
+- **Translation Verification:**
+  - `python -u translate_strings.py verify`
+- **Manual / On-Device Verification (Mobile + TV):**
+  - Fresh install → wizard shows Step 10/12 (Mobile) or 7/9 (TV) defaulted to Hide with working live preview; Skip with defaults leaves badge disabled; enabling in Settings immediately shows badges in Standalone, Tabbed, and Twin Window.
+  - Upgrade scenario (existing `onboarding_complete = true`, no `index_indicator_prefs`) → badges remain enabled automatically; Reconfigure wizard pre-selects Show.
+  - Search drive picker and Storage Indexer keep showing their lightning bolts regardless of toggle.
+  - Settings Backup & Restore exports/imports `index_indicator_prefs` cleanly and imports older backups without error.
+  - In-app operations (Recycle Bin, Archive extract/compress, Vault, Document Scanner, Smart Sort, Flat View, Text Editor, Media Tools, Twin Window paste/delete) immediately update search, folder sizes, and badges without manual sync.
+  - External changes (creating/renaming/deleting a non-media file or folder via ADB or another app while UFM is open or backgrounded) automatically reconcile and refresh the open folder view.
+  - Unindexed storages remain unindexed when files change; manual Re-index still works.
 
 ## Risks & Mitigations
-- **Balloon clipping on lower More-menu items (`Safely Remove Drive`, `Settings`):** → Measure available vertical space below the target row inside `spotlightView`; dynamically flip to `showAlignTop` (`ArrowOrientation.BOTTOM`) when remaining space below is `< 190dp`.
-- **Network / Cloud async load delay or auth error modal:** → Trigger `maybeStartFirstRun()` only in the successful directory-loaded path when `!isFinishing && !isDestroyed && !isErrorStateVisible`, preventing overlap with connection/auth dialogs.
-- **Toolbar icon visibility changing dynamically (e.g., `btnRefreshIndex` updated after index state resolves):** → Resolve active steps at `start()` time from live `View.visibility == View.VISIBLE` state, and guard `renderCurrentStep()` so any newly hidden target skips cleanly instead of crashing.
-- **More menu position drift in RTL or split-screen:** → Position `guideMenuOverlayContainer`'s child menu dynamically from `btnOptionsToggle`'s measured bounds in `spotlightView` (clamped within screen width with 8dp margin) and recalculate inside `OnLayoutChangeListener`.
+- **Risk: `FileObserver` blocking removable volume eject/unmount (`vold` SIGINT).**
+  - *Mitigation:* Share the existing `FileObserverRegistry` (promoted to `SharedFileObserverRegistry`) so `RecentsChangeWatcher.releaseVolume(volumePath)` atomically stops every indexing and recents watch under the unmounting volume.
+- **Risk: Rapid bulk operations (e.g., extracting 5,000 files) flooding DB writes or UI refreshes.**
+  - *Mitigation:* Coalesce per-folder events with a 500ms debounce in `IndexingRepository` and `IndexDirectoryChangeWatcher`, and debounce UI refresh collectors in `FileBrowserActivity` / `FileBrowserFragment` (~400ms).
+- **Risk: Upgrade detection misclassifying a new install as an upgrade.**
+  - *Mitigation:* Always persist `IndexIndicatorPreferenceManager.setEnabled(this, false)` (or the user's choice) in the onboarding flow *before* `PolicyAcceptanceManager.setOnboardingComplete(this, true)` is set, so only pre-existing installs have `isOnboardingComplete == true` with `index_indicator_enabled` absent.
+- **Risk: `SettingsBackupManager` restore leaving stale cached boolean in memory.**
+  - *Mitigation:* Call `IndexIndicatorPreferenceManager.clearCache()` at the end of `SettingsBackupManager.performRestore()`.
+- **Risk: Flavour resource overrides (`app/src/foss/res/`).**
+  - *Mitigation:* Audited `app/src/foss/res/` — no overrides exist for `activity_settings*.xml`, onboarding layouts, or `strings.xml` keys touched by this feature.

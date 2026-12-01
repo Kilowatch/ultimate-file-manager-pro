@@ -387,6 +387,9 @@ object ArchiveManager {
                     TransferConflictHelper.ConflictAction.OVERWRITE
                 )
             }
+            try {
+                za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(destFile)
+            } catch (_: Exception) {}
             Result.success(Unit)
         } catch (e: OutOfMemoryError) {
             Result.failure(Exception("Not enough memory for compression", e))
@@ -691,6 +694,9 @@ object ArchiveManager {
                 }
             }
 
+            try {
+                za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFolderChanged(destDir.absolutePath, recursive = true)
+            } catch (_: Exception) {}
             Result.success(Unit)
         } catch (e: OutOfMemoryError) {
             Result.failure(Exception(context.getString(R.string.error_not_enough_memory), e))

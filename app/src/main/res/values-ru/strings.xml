@@ -536,6 +536,32 @@ AMOLED черный
 Отображает скрытые точечные файлы и папки с затемненным стилем для полной прозрачности и безопасности. Рекомендуется.
 </string>
 
+    <!-- Onboarding Step 10: Index Indicator Badge -->
+    <string name="onboarding_index_indicator_title">
+Значок индикатора индекса
+</string>
+    <string name="onboarding_index_indicator_subtitle">
+Покажите или скройте значок молнии на проиндексированных файлах и папках.
+</string>
+    <string name="onboarding_index_indicator_section">
+ИНДИКАТОР ДИСПЛЕЙ
+</string>
+    <string name="onboarding_index_indicator_hide">
+Скрыть значок молнии
+</string>
+    <string name="onboarding_index_indicator_hide_desc">
+Сохраняет списки файлов и папок чистыми без значка желтой молнии. Индексирование по-прежнему работает автоматически. Рекомендуется.
+</string>
+    <string name="onboarding_index_indicator_show">
+Показать значок молнии
+</string>
+    <string name="onboarding_index_indicator_show_desc">
+Отображает значок молнии рядом с проиндексированными файлами и папками для быстрого визуального подтверждения.
+</string>
+    <string name="onboarding_index_indicator_preview_indexed">
+Индексировано
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 Блокировка приложений и безопасность
@@ -11954,6 +11980,7 @@ Repeat One
     <string name="icon_settings_hidden_files">
 Скрытые файлы
 </string>
+    <string name="icon_settings_index_indicator">Index Indicator Badge</string>
     <string name="icon_settings_recycle_bin">
 Корзина
 </string>
@@ -13814,6 +13841,20 @@ UFM перестал отвечать во время вашего послед�
 </string>
     <string name="backup_pref_selection_checkbox">
 Настройки отображения флажков выбора
+</string>
+
+    <!-- Index Indicator (Lightning Bolt Badge) -->
+    <string name="settings_index_indicator_title">
+Значок индикатора индекса
+</string>
+    <string name="settings_index_indicator_subtitle_enabled">
+Показывать значок молнии на проиндексированных файлах и папках
+</string>
+    <string name="settings_index_indicator_subtitle_disabled">
+Скрыть значок молнии на файлах и папках
+</string>
+    <string name="backup_pref_index_indicator">
+Настройки значка индексного индикатора
 </string>
 
     <!-- Tab Quick Transfer -->

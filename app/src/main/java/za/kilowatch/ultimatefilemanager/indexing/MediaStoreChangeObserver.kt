@@ -99,8 +99,8 @@ class MediaStoreChangeObserver private constructor(
                     val file = File(path)
                     val (storageId, storageType) = resolveStorage(path).let { it.first to it.second }
 
-                    // Respect "Not Now" — don't index anything on storages the user declined.
-                    if (repository.hasUserDeclinedIndexing(storageId)) return@launch
+                    // Respect indexed-only scope — never index events on unindexed or declined storages.
+                    if (!repository.isStorageFullyIndexed(storageId) || repository.hasUserDeclinedIndexing(storageId)) return@launch
 
                     when {
                         // --- Directory created or changed ---

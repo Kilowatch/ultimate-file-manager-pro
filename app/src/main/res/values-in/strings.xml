@@ -536,6 +536,32 @@ Tampilkan File Tersembunyi
 Mengungkap dotfile dan folder tersembunyi dengan gaya redup untuk transparansi penuh dan kesadaran keamanan. Direkomendasikan.
 </string>
 
+    <!-- Onboarding Step 10: Index Indicator Badge -->
+    <string name="onboarding_index_indicator_title">
+Lencana Indikator Indeks
+</string>
+    <string name="onboarding_index_indicator_subtitle">
+Menampilkan atau menyembunyikan lencana petir pada file dan folder yang diindeks.
+</string>
+    <string name="onboarding_index_indicator_section">
+TAMPILAN INDIKATOR
+</string>
+    <string name="onboarding_index_indicator_hide">
+Sembunyikan Lencana Baut Petir
+</string>
+    <string name="onboarding_index_indicator_hide_desc">
+Menjaga daftar file dan folder tetap bersih tanpa ikon petir kuning. Pengindeksan masih berfungsi secara otomatis. Direkomendasikan.
+</string>
+    <string name="onboarding_index_indicator_show">
+Tunjukkan Lencana Baut Petir
+</string>
+    <string name="onboarding_index_indicator_show_desc">
+Menampilkan ikon petir di samping file dan folder yang diindeks untuk konfirmasi visual cepat.
+</string>
+    <string name="onboarding_index_indicator_preview_indexed">
+Terindeks
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 Kunci &amp; Keamanan Aplikasi
@@ -11954,6 +11980,7 @@ Tile Server File
     <string name="icon_settings_hidden_files">
 File Tersembunyi
 </string>
+    <string name="icon_settings_index_indicator">Index Indicator Badge</string>
     <string name="icon_settings_recycle_bin">
 Tempat Sampah
 </string>
@@ -13814,6 +13841,20 @@ Kotak centang disembunyikan (pilihan ditunjukkan dengan sorotan baris)
 </string>
     <string name="backup_pref_selection_checkbox">
 Pengaturan Tampilan Kotak Centang Pilihan
+</string>
+
+    <!-- Index Indicator (Lightning Bolt Badge) -->
+    <string name="settings_index_indicator_title">
+Lencana Indikator Indeks
+</string>
+    <string name="settings_index_indicator_subtitle_enabled">
+Tampilkan lencana petir pada file dan folder yang diindeks
+</string>
+    <string name="settings_index_indicator_subtitle_disabled">
+Sembunyikan lencana petir pada file dan folder
+</string>
+    <string name="backup_pref_index_indicator">
+Pengaturan Lencana Indikator Indeks
 </string>
 
     <!-- Tab Quick Transfer -->

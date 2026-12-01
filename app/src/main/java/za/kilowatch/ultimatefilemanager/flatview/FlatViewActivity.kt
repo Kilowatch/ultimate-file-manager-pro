@@ -987,10 +987,19 @@ class FlatViewActivity : AppCompatActivity() {
             dialog.dismiss()
             lifecycleScope.launch {
                 var deletedCount = 0
+                val deletedPaths = mutableListOf<String>()
                 withContext(Dispatchers.IO) {
                     files.forEach { file ->
-                        if (file.delete()) deletedCount++
+                        if (file.delete()) {
+                            deletedCount++
+                            deletedPaths.add(file.absolutePath)
+                        }
                     }
+                }
+                if (deletedPaths.isNotEmpty()) {
+                    try {
+                        za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyPathsDeleted(deletedPaths)
+                    } catch (_: Exception) {}
                 }
                 viewModel.setEditMode(false)
                 reloadFlatView()
@@ -1026,6 +1035,9 @@ class FlatViewActivity : AppCompatActivity() {
             if (newName.isNotEmpty() && newName != file.name) {
                 val newFile = File(file.parentFile, newName)
                 if (file.renameTo(newFile)) {
+                    try {
+                        za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileRenamed(file.absolutePath, newFile)
+                    } catch (_: Exception) {}
                     viewModel.setEditMode(false)
                     reloadFlatView()
                     Toast.makeText(this, R.string.rename_success, Toast.LENGTH_SHORT).show()
@@ -1582,8 +1594,14 @@ class FlatViewActivity : AppCompatActivity() {
                 tempMeta.renameTo(finalMeta)
 
                 if (isMove) {
+                    val movedPaths = mutableListOf<String>()
                     files.forEach { file ->
-                        file.delete()
+                        if (file.delete()) movedPaths.add(file.absolutePath)
+                    }
+                    if (movedPaths.isNotEmpty()) {
+                        try {
+                            za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyPathsDeleted(movedPaths)
+                        } catch (_: Exception) {}
                     }
                 }
             } catch (_: Exception) {

@@ -534,6 +534,32 @@ Visa dolda filer
 Avslöjar dolda punktfiler och mappar med nedtonad stil för full transparens och säkerhetsmedvetenhet. Rekommenderad.
 </string>
 
+    <!-- Onboarding Step 10: Index Indicator Badge -->
+    <string name="onboarding_index_indicator_title">
+Indexindikatormärke
+</string>
+    <string name="onboarding_index_indicator_subtitle">
+Visa eller dölj blixtmärket på indexerade filer och mappar.
+</string>
+    <string name="onboarding_index_indicator_section">
+INDIKATORVISNING
+</string>
+    <string name="onboarding_index_indicator_hide">
+Göm Lightning Bolt-emblem
+</string>
+    <string name="onboarding_index_indicator_hide_desc">
+Håller fil- och mapplistor rena utan den gula blixtikonen. Indexering fungerar fortfarande automatiskt. Rekommenderad.
+</string>
+    <string name="onboarding_index_indicator_show">
+Visa Lightning Bolt Badge
+</string>
+    <string name="onboarding_index_indicator_show_desc">
+Visar en blixtikon bredvid indexerade filer och mappar för snabb visuell bekräftelse.
+</string>
+    <string name="onboarding_index_indicator_preview_indexed">
+Indexerad
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 Applås och säkerhet
@@ -11931,6 +11957,7 @@ File Server Tiles
     <string name="icon_settings_hidden_files">
 Dolda filer
 </string>
+    <string name="icon_settings_index_indicator">Index Indicator Badge</string>
     <string name="icon_settings_recycle_bin">
 Recycle Bin
 </string>
@@ -13791,6 +13818,20 @@ Kryssrutor dolda (markering visas med radmarkering)
 </string>
     <string name="backup_pref_selection_checkbox">
 Inställningar för visning av markeringskryssrutor
+</string>
+
+    <!-- Index Indicator (Lightning Bolt Badge) -->
+    <string name="settings_index_indicator_title">
+Indexindikatormärke
+</string>
+    <string name="settings_index_indicator_subtitle_enabled">
+Visa blixtmärke på indexerade filer och mappar
+</string>
+    <string name="settings_index_indicator_subtitle_disabled">
+Dölj blixtmärket på filer och mappar
+</string>
+    <string name="backup_pref_index_indicator">
+Index Indicator Badge Inställningar
 </string>
 
     <!-- Tab Quick Transfer -->

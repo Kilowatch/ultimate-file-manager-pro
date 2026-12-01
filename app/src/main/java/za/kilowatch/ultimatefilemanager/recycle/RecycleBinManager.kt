@@ -135,6 +135,7 @@ object RecycleBinManager {
 
             if (success) {
                 try {
+                    za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyPathDeleted(origPath, isDirectory = isDir)
                     za.kilowatch.ultimatefilemanager.indexing.recents.RecentsRepository.getInstance(context).removePath(origPath)
                     context.contentResolver.delete(
                         android.provider.MediaStore.Files.getContentUri("external"),
@@ -296,7 +297,12 @@ object RecycleBinManager {
                 trashFile.delete()
             }
         }
-        if (success) dao.delete(entity.id)
+        if (success) {
+            dao.delete(entity.id)
+            try {
+                za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(File(entity.originalPath))
+            } catch (_: Exception) {}
+        }
         return success
     }
 

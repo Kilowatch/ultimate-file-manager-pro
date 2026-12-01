@@ -159,7 +159,7 @@ class IconPackExportActivity : AppCompatActivity() {
             "settings_colorblind", "settings_controls_timeout",
             "settings_toolbar_icons", "settings_favorites", "settings_folder_sort",
             "settings_custom_drive_names", "settings_duplicate_retention",
-            "settings_file_server_tiles", "settings_hidden_files", "settings_flat_view",
+            "settings_file_server_tiles", "settings_hidden_files", "settings_index_indicator", "settings_flat_view",
             "settings_recycle_bin", "settings_media_thumbnails", "settings_video_thumbnail_time",
             "settings_network_thumbnails", "settings_cache_copy", "settings_quick_transfer",
             "settings_download_manager", "settings_network_open_cache", "settings_storage_indexer",

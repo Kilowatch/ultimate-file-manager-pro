@@ -720,6 +720,7 @@ class TextViewerActivity : AppCompatActivity() {
             // If this file was opened from a network share, upload the saved content back
             // (the bridge callback handles its own threading — runs the upload on IO internally)
             runCatching { NetworkSaveBridge.onFileSaved?.invoke(targetFile) }
+            try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(targetFile) } catch (_: Exception) {}
             withContext(Dispatchers.Main) {
                 Toast.makeText(this@TextViewerActivity,
                     getString(R.string.file_saved, targetFile.name), Toast.LENGTH_SHORT).show()

@@ -198,6 +198,16 @@
     <string name="onboarding_hidden_files_show">Show Hidden Files</string>
     <string name="onboarding_hidden_files_show_desc">Reveals hidden dotfiles and folders with dimmed styling for full transparency and security awareness. Recommended.</string>
 
+    <!-- Onboarding Step 10: Index Indicator Badge -->
+    <string name="onboarding_index_indicator_title">Index Indicator Badge</string>
+    <string name="onboarding_index_indicator_subtitle">Show or hide the lightning bolt badge on indexed files and folders.</string>
+    <string name="onboarding_index_indicator_section">INDICATOR DISPLAY</string>
+    <string name="onboarding_index_indicator_hide">Hide Lightning Bolt Badge</string>
+    <string name="onboarding_index_indicator_hide_desc">Keeps file and folder lists clean without the yellow lightning bolt icon. Indexing still works automatically. Recommended.</string>
+    <string name="onboarding_index_indicator_show">Show Lightning Bolt Badge</string>
+    <string name="onboarding_index_indicator_show_desc">Displays a lightning bolt icon next to indexed files and folders for quick visual confirmation.</string>
+    <string name="onboarding_index_indicator_preview_indexed">Indexed</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">App Lock &amp; Security</string>
     <string name="onboarding_app_lock_subtitle">Require authentication each time Ultimate File Manager Pro is opened.</string>
@@ -4180,6 +4190,7 @@
     <string name="icon_settings_custom_drive_names">Custom Drive Names</string>
     <string name="icon_settings_file_server_tiles">File Server Tiles</string>
     <string name="icon_settings_hidden_files">Hidden Files</string>
+    <string name="icon_settings_index_indicator">Index Indicator Badge</string>
     <string name="icon_settings_recycle_bin">Recycle Bin</string>
     <string name="icon_settings_media_thumbnails">Media Thumbnails</string>
     <string name="icon_settings_video_thumbnail_time">Video Thumbnail Time</string>
@@ -4865,6 +4876,12 @@
     <string name="settings_selection_checkbox_subtitle_enabled">Checkboxes are visible in selection mode</string>
     <string name="settings_selection_checkbox_subtitle_disabled">Checkboxes hidden (selection shown by row highlight)</string>
     <string name="backup_pref_selection_checkbox">Selection Checkbox Display Settings</string>
+
+    <!-- Index Indicator (Lightning Bolt Badge) -->
+    <string name="settings_index_indicator_title">Index Indicator Badge</string>
+    <string name="settings_index_indicator_subtitle_enabled">Show lightning bolt badge on indexed files and folders</string>
+    <string name="settings_index_indicator_subtitle_disabled">Hide lightning bolt badge on files and folders</string>
+    <string name="backup_pref_index_indicator">Index Indicator Badge Settings</string>
 
     <!-- Tab Quick Transfer -->
     <string name="transfer_to_tab_title">Transfer to tab</string>

@@ -146,12 +146,21 @@ class LocalSmartSortStorage : SmartSortStorage {
         val dst = File(to)
         if (dst.exists()) return@withContext false
         dst.parentFile?.mkdirs()
-        if (src.renameTo(dst)) return@withContext true
-        try {
-            src.copyTo(dst, overwrite = false)
-            src.delete()
+        val moved = if (src.renameTo(dst)) {
             true
-        } catch (_: Exception) { false }
+        } else {
+            try {
+                src.copyTo(dst, overwrite = false)
+                src.delete()
+                true
+            } catch (_: Exception) { false }
+        }
+        if (moved) {
+            try {
+                za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileMoved(from, dst)
+            } catch (_: Exception) {}
+        }
+        moved
     }
 
     override suspend fun exists(path: String): Boolean = withContext(Dispatchers.IO) {

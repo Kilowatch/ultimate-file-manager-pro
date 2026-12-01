@@ -12,7 +12,7 @@ import za.kilowatch.ultimatefilemanager.support.CrashReportManager
  */
 class OnboardingDiagnosticsActivity : BaseOnboardingStepActivity() {
 
-    override val stepIndex: Int = 11
+    override val stepIndex: Int = 12
     override val stepTitleRes: Int = R.string.onboarding_diagnostics_title
 
     private var isDiagnosticsEnabled: Boolean = true

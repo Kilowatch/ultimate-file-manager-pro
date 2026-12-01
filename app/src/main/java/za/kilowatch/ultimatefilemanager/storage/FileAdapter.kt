@@ -1599,9 +1599,10 @@ class FileAdapter(
             val isFavorite = file.absolutePath in favoritePaths
             imgFavoriteBadge?.visibility = if (!isTv && isFavorite) View.VISIBLE else View.GONE
 
-            // Indexed status: lightning bolt badge
+            // Indexed status: lightning bolt badge (controlled by IndexIndicatorPreferenceManager)
             val isIndexed = showAllAsIndexed || file.absolutePath in indexedPaths
-            imgIndexedBadge.visibility = if (isIndexed) View.VISIBLE else View.GONE
+            val showIndexBolt = za.kilowatch.ultimatefilemanager.settings.IndexIndicatorPreferenceManager.isEnabled(context)
+            imgIndexedBadge.visibility = if (showIndexBolt && isIndexed) View.VISIBLE else View.GONE
 
             // Hidden status indicator
             val isItemHidden = file.absolutePath in hiddenPaths

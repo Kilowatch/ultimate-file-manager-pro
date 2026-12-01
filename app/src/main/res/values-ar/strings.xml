@@ -536,6 +536,32 @@ Ultimate File Manager Pro
 يكشف عن الملفات والمجلدات المخفية ذات التصميم الخافت للحصول على الشفافية الكاملة والوعي الأمني. مُستَحسَن.
 </string>
 
+    <!-- Onboarding Step 10: Index Indicator Badge -->
+    <string name="onboarding_index_indicator_title">
+شارة مؤشر الفهرس
+</string>
+    <string name="onboarding_index_indicator_subtitle">
+إظهار أو إخفاء شارة الصاعقة على الملفات والمجلدات المفهرسة.
+</string>
+    <string name="onboarding_index_indicator_section">
+عرض المؤشر
+</string>
+    <string name="onboarding_index_indicator_hide">
+إخفاء شارة صاعقة البرق
+</string>
+    <string name="onboarding_index_indicator_hide_desc">
+يحافظ على نظافة قوائم الملفات والمجلدات بدون أيقونة البرق الصفراء. لا تزال الفهرسة تعمل تلقائيًا. مُستَحسَن.
+</string>
+    <string name="onboarding_index_indicator_show">
+إظهار شارة صاعقة البرق
+</string>
+    <string name="onboarding_index_indicator_show_desc">
+يعرض رمز صاعقة بجوار الملفات والمجلدات المفهرسة للتأكيد المرئي السريع.
+</string>
+    <string name="onboarding_index_indicator_preview_indexed">
+مفهرسة
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 قفل التطبيق والأمن
@@ -11956,6 +11982,7 @@ Repeat One
     <string name="icon_settings_hidden_files">
 الملفات المخفية
 </string>
+    <string name="icon_settings_index_indicator">Index Indicator Badge</string>
     <string name="icon_settings_recycle_bin">
 سلة المحذوفات
 </string>
@@ -13816,6 +13843,20 @@ Review Online Tags
 </string>
     <string name="backup_pref_selection_checkbox">
 إعدادات عرض مربع اختيار التحديد
+</string>
+
+    <!-- Index Indicator (Lightning Bolt Badge) -->
+    <string name="settings_index_indicator_title">
+شارة مؤشر الفهرس
+</string>
+    <string name="settings_index_indicator_subtitle_enabled">
+إظهار شارة الصاعقة على الملفات والمجلدات المفهرسة
+</string>
+    <string name="settings_index_indicator_subtitle_disabled">
+إخفاء شارة الصاعقة على الملفات والمجلدات
+</string>
+    <string name="backup_pref_index_indicator">
+إعدادات شارة مؤشر الفهرس
 </string>
 
     <!-- Tab Quick Transfer -->

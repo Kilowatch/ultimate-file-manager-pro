@@ -546,9 +546,38 @@ class FileBrowserFragment : Fragment() {
         }
     }
 
+    private var lastIndexIndicatorEnabled: Boolean? = null
+    private var activeFolderWatchHandle: za.kilowatch.ultimatefilemanager.indexing.IndexDirectoryChangeWatcher.ActiveWatchHandle? = null
+    private var indexChangesJob: kotlinx.coroutines.Job? = null
+    private var indexRefreshDebounceJob: kotlinx.coroutines.Job? = null
+
+    private fun updateActiveFolderWatch(dirPath: String?) {
+        if (!UfmApplication.isIndexingRepositoryInitialized()) return
+        try {
+            UfmApplication.indexingRepository.unwatchActiveFolder(activeFolderWatchHandle)
+            activeFolderWatchHandle = null
+            if (!dirPath.isNullOrBlank() &&
+                isAdded &&
+                view != null &&
+                viewLifecycleOwner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+            ) {
+                activeFolderWatchHandle = UfmApplication.indexingRepository.watchActiveFolder(dirPath)
+            }
+        } catch (_: Exception) {}
+    }
+
     override fun onResume() {
         super.onResume()
-        context?.let { ctx -> if (::fileAdapter.isInitialized) fileAdapter.refreshFavorites(ctx) }
+        context?.let { ctx ->
+            if (::fileAdapter.isInitialized) {
+                fileAdapter.refreshFavorites(ctx)
+                val currentIndicatorEnabled = za.kilowatch.ultimatefilemanager.settings.IndexIndicatorPreferenceManager.isEnabled(ctx)
+                if (lastIndexIndicatorEnabled != null && lastIndexIndicatorEnabled != currentIndicatorEnabled) {
+                    fileAdapter.notifyDataSetChanged()
+                }
+                lastIndexIndicatorEnabled = currentIndicatorEnabled
+            }
+        }
         applyLeftHandedFabSettings()
         applyToolbarIconVisibility()
         updatePasteFab()
@@ -582,10 +611,46 @@ class FileBrowserFragment : Fragment() {
                 )
             } catch (_: Exception) {}
         }
+
+        // Live index watcher & open-folder auto-refresh (Tabbed & Twin Window)
+        if (::currentDir.isInitialized) {
+            updateActiveFolderWatch(SafFile.cleanSafPath(currentDir.absolutePath))
+        }
+        indexChangesJob?.cancel()
+        if (UfmApplication.isIndexingRepositoryInitialized()) {
+            indexChangesJob = viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    UfmApplication.indexingRepository.indexChanges.collect { affectedDirs ->
+                        if (isSearchActive || !::currentDir.isInitialized || !isAdded) return@collect
+                        val curPath = SafFile.cleanSafPath(currentDir.absolutePath).trimEnd('/')
+                        val matches = affectedDirs.any { dir ->
+                            val d = dir.trimEnd('/')
+                            d == curPath || (curPath.startsWith("$d/") && d.count { it == '/' } <= 3)
+                        }
+                        if (matches) {
+                            indexRefreshDebounceJob?.cancel()
+                            indexRefreshDebounceJob = viewLifecycleOwner.lifecycleScope.launch {
+                                kotlinx.coroutines.delay(400L)
+                                if (isAdded && isResumed && !isSearchActive && ::currentDir.isInitialized) {
+                                    loadDirectory(currentDir, preserveSelection = true)
+                                }
+                            }
+                        }
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: Exception) {}
+            }
+        }
     }
 
     override fun onPause() {
         super.onPause()
+        indexChangesJob?.cancel()
+        indexChangesJob = null
+        indexRefreshDebounceJob?.cancel()
+        indexRefreshDebounceJob = null
+        updateActiveFolderWatch(null)
         fastNavHandler.removeCallbacks(resumeThumbnailsRunnable)
         context?.let { ctx ->
             try {
@@ -2967,6 +3032,7 @@ class FileBrowserFragment : Fragment() {
         val internalLabel = getString(R.string.storage_internal)
 
         val pathStr = SafFile.cleanSafPath(directory.absolutePath)
+        updateActiveFolderWatch(pathStr)
         var targetDir: File = directory
         val canUseRoot = directory is RootFile ||
                 (za.kilowatch.ultimatefilemanager.settings.RootPreferenceManager.isRootEnabled(ctx) &&

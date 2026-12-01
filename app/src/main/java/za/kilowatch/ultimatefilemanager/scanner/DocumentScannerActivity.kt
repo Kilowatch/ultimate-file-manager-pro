@@ -582,6 +582,9 @@ class DocumentScannerActivity : AppCompatActivity() {
                                 inp.copyTo(out)
                             }
                         }
+                        try {
+                            za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(targetFile)
+                        } catch (_: Exception) {}
                     }
                 } finally {
                     if (tempFile.exists()) tempFile.delete()

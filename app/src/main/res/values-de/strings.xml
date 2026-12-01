@@ -536,6 +536,32 @@ Versteckte Dateien anzeigen
 Zeigt versteckte Punktdateien und Ordner mit abgeblendetem Design an, um volle Transparenz und Sicherheitsbewusstsein zu gewährleisten. Empfohlen.
 </string>
 
+    <!-- Onboarding Step 10: Index Indicator Badge -->
+    <string name="onboarding_index_indicator_title">
+Index-Indikator-Abzeichen
+</string>
+    <string name="onboarding_index_indicator_subtitle">
+Blenden Sie das Blitzsymbol für indizierte Dateien und Ordner ein oder aus.
+</string>
+    <string name="onboarding_index_indicator_section">
+ANZEIGEANZEIGE
+</string>
+    <string name="onboarding_index_indicator_hide">
+Blitzabzeichen ausblenden
+</string>
+    <string name="onboarding_index_indicator_hide_desc">
+Hält Datei- und Ordnerlisten sauber, ohne das gelbe Blitzsymbol. Die Indizierung funktioniert weiterhin automatisch. Empfohlen.
+</string>
+    <string name="onboarding_index_indicator_show">
+Blitzabzeichen vorzeigen
+</string>
+    <string name="onboarding_index_indicator_show_desc">
+Zeigt zur schnellen visuellen Bestätigung ein Blitzsymbol neben indizierten Dateien und Ordnern an.
+</string>
+    <string name="onboarding_index_indicator_preview_indexed">
+Indiziert
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 App-Sperre und Sicherheit
@@ -11939,6 +11965,7 @@ Dateiserver-Kacheln
     <string name="icon_settings_hidden_files">
 Versteckte Dateien
 </string>
+    <string name="icon_settings_index_indicator">Index Indicator Badge</string>
     <string name="icon_settings_recycle_bin">
 Papierkorb
 </string>
@@ -13799,6 +13826,20 @@ Kontrollkästchen ausgeblendet (Auswahl wird durch Zeilenhervorhebung angezeigt)
 </string>
     <string name="backup_pref_selection_checkbox">
 Anzeigeeinstellungen für Auswahl-Kontrollkästchen
+</string>
+
+    <!-- Index Indicator (Lightning Bolt Badge) -->
+    <string name="settings_index_indicator_title">
+Index-Indikator-Abzeichen
+</string>
+    <string name="settings_index_indicator_subtitle_enabled">
+Blitzsymbol auf indizierten Dateien und Ordnern anzeigen
+</string>
+    <string name="settings_index_indicator_subtitle_disabled">
+Blitzabzeichen auf Dateien und Ordnern ausblenden
+</string>
+    <string name="backup_pref_index_indicator">
+Einstellungen für Indexindikator-Abzeichen
 </string>
 
     <!-- Tab Quick Transfer -->

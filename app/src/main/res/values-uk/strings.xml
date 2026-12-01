@@ -536,6 +536,32 @@ Ultimate File Manager Pro
 Розкриває приховані dot-файли та папки з затемненим стилем для повної прозорості та безпеки. Рекомендовано.
 </string>
 
+    <!-- Onboarding Step 10: Index Indicator Badge -->
+    <string name="onboarding_index_indicator_title">
+Значок індикатора індексу
+</string>
+    <string name="onboarding_index_indicator_subtitle">
+Показати або приховати значок блискавки на проіндексованих файлах і папках.
+</string>
+    <string name="onboarding_index_indicator_section">
+ІНДИКАТОР ДИСПЛЕЙ
+</string>
+    <string name="onboarding_index_indicator_hide">
+Приховати значок блискавки
+</string>
+    <string name="onboarding_index_indicator_hide_desc">
+Зберігає списки файлів і папок чистими без жовтої піктограми блискавки. Індексація все ще працює автоматично. Рекомендовано.
+</string>
+    <string name="onboarding_index_indicator_show">
+Показати значок Lightning Bolt
+</string>
+    <string name="onboarding_index_indicator_show_desc">
+Відображає піктограму блискавки поруч із індексованими файлами та папками для швидкого візуального підтвердження.
+</string>
+    <string name="onboarding_index_indicator_preview_indexed">
+Індексовано
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 Блокування та безпека програми
@@ -11954,6 +11980,7 @@ Repeat One
     <string name="icon_settings_hidden_files">
 Приховані файли
 </string>
+    <string name="icon_settings_index_indicator">Index Indicator Badge</string>
     <string name="icon_settings_recycle_bin">
 Кошик
 </string>
@@ -13814,6 +13841,20 @@ Identify Online (MusicBrainz)
 </string>
     <string name="backup_pref_selection_checkbox">
 Налаштування відображення прапорців вибору
+</string>
+
+    <!-- Index Indicator (Lightning Bolt Badge) -->
+    <string name="settings_index_indicator_title">
+Значок індикатора індексу
+</string>
+    <string name="settings_index_indicator_subtitle_enabled">
+Показувати значок блискавки на проіндексованих файлах і папках
+</string>
+    <string name="settings_index_indicator_subtitle_disabled">
+Приховати значок блискавки на файлах і папках
+</string>
+    <string name="backup_pref_index_indicator">
+Налаштування значка індикатора індексу
 </string>
 
     <!-- Tab Quick Transfer -->

@@ -231,6 +231,9 @@
             android:name=".onboarding.OnboardingHiddenFilesActivity"
             android:exported="false" />
         <activity
+            android:name=".onboarding.OnboardingIndexIndicatorActivity"
+            android:exported="false" />
+        <activity
             android:name=".onboarding.OnboardingAppLockActivity"
             android:exported="false" />
         <activity

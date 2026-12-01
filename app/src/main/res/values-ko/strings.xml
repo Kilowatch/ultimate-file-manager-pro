@@ -536,6 +536,32 @@ Ultimate File Manager가 밝은 디스플레이, 어두운 디스플레이, OLED
 완전한 투명성과 보안 인식을 위해 흐린 스타일로 숨겨진 도트 파일과 폴더를 표시합니다. 추천합니다.
 </string>
 
+    <!-- Onboarding Step 10: Index Indicator Badge -->
+    <string name="onboarding_index_indicator_title">
+지수 표시기 배지
+</string>
+    <string name="onboarding_index_indicator_subtitle">
+색인화된 파일 및 폴더에 번개 모양 배지를 표시하거나 숨깁니다.
+</string>
+    <string name="onboarding_index_indicator_section">
+표시기 디스플레이
+</string>
+    <string name="onboarding_index_indicator_hide">
+라이트닝 볼트 배지 숨기기
+</string>
+    <string name="onboarding_index_indicator_hide_desc">
+노란색 번개 아이콘 없이 파일 및 폴더 목록을 깔끔하게 유지합니다. 인덱싱은 여전히 ​​자동으로 작동합니다. 추천합니다.
+</string>
+    <string name="onboarding_index_indicator_show">
+라이트닝 볼트 배지 표시
+</string>
+    <string name="onboarding_index_indicator_show_desc">
+빠른 시각적 확인을 위해 색인화된 파일 및 폴더 옆에 번개 모양 아이콘을 표시합니다.
+</string>
+    <string name="onboarding_index_indicator_preview_indexed">
+색인이 생성됨
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 앱 잠금 및 보안
@@ -11954,6 +11980,7 @@ APK/XAPK 추출
     <string name="icon_settings_hidden_files">
 숨김 파일
 </string>
+    <string name="icon_settings_index_indicator">Index Indicator Badge</string>
     <string name="icon_settings_recycle_bin">
 휴지통
 </string>
@@ -13814,6 +13841,20 @@ MusicBrainz 검색 중…
 </string>
     <string name="backup_pref_selection_checkbox">
 선택 확인란 표시 설정
+</string>
+
+    <!-- Index Indicator (Lightning Bolt Badge) -->
+    <string name="settings_index_indicator_title">
+지수 표시기 배지
+</string>
+    <string name="settings_index_indicator_subtitle_enabled">
+색인화된 파일 및 폴더에 번개 모양 배지 표시
+</string>
+    <string name="settings_index_indicator_subtitle_disabled">
+파일 및 폴더에서 번개 배지 숨기기
+</string>
+    <string name="backup_pref_index_indicator">
+지수 지표 배지 설정
 </string>
 
     <!-- Tab Quick Transfer -->
