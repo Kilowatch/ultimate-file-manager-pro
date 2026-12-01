@@ -18471,6 +18471,68 @@ Loyalty Pass відновлено! %1$d балів синхронізовано.
     <string name="browser_guide_step_settings_hint">
 Торкніть «Налаштування», щоб завершити, або торкніть «Готово».
 </string>
+
+    <!-- System-Wide HTTP/HTTPS Download Interception -->
+    <string name="download_intercept_chooser_label">
+Завантажити за допомогою UFM
+</string>
+    <string name="download_intercept_title">
+Перехоплення завантажень HTTP
+</string>
+    <string name="download_intercept_subtitle_on">
+Активний — фіксує посилання на файли та надсилає URL-адреси
+</string>
+    <string name="download_intercept_subtitle_on_browser">
+Активний — маршрут через %1$s
+</string>
+    <string name="download_intercept_subtitle_needs_default">
+Увімкнено — установіть UFM як браузер за замовчуванням для прямих натискань
+</string>
+    <string name="download_intercept_subtitle_off">
+Вимкнено — торкніться, щоб записати посилання на веб-переглядач і програму
+</string>
+    <string name="download_intercept_dialog_title">
+Перехопити завантаження HTTP
+</string>
+    <string name="download_intercept_dialog_subtitle">
+Перехоплювати посилання для завантаження з будь-якої програми, навіть якщо вона закрита
+</string>
+    <string name="download_intercept_point_links_title">
+Перехоплює посилання для завантаження
+</string>
+    <string name="download_intercept_point_links_desc">
+Якщо вибрано як браузер за замовчуванням, натискання посилань для завантаження (APK, ZIP, PDF, MP4, ISO тощо) у WhatsApp, браузерах або будь-якій програмі відкриває UFM Download Manager — навіть якщо UFM закрито.
+</string>
+    <string name="download_intercept_point_share_title">
+Безпроблемний перехід через браузер
+</string>
+    <string name="download_intercept_point_share_desc">
+Звичайні веб-сторінки миттєво пересилаються до вибраного нижче браузера без перерв. Ви також можете використовувати Поділитися → «Завантажити за допомогою UFM» для будь-якого посилання.
+</string>
+    <string name="download_intercept_point_confirm_title">
+Завжди підтверджувати та легко вимкнути
+</string>
+    <string name="download_intercept_point_confirm_desc">
+Кожне перехоплене завантаження спочатку відкриває попередньо заповнене діалогове вікно підтвердження. Якщо вимкнути цю функцію, веб-переглядач негайно відновиться.
+</string>
+    <string name="download_intercept_fallback_browser_label">
+Відкривайте звичайні веб-сторінки в
+</string>
+    <string name="download_intercept_no_other_browser">
+На цьому пристрої не знайдено іншого веб-браузера
+</string>
+    <string name="download_intercept_btn_enable">
+Увімкнути та встановити за замовчуванням
+</string>
+    <string name="download_intercept_invalid_url">
+Не знайдено дійсного посилання для завантаження HTTP або HTTPS
+</string>
+    <string name="download_intercept_disabled_notice">
+Перехоплення завантажень HTTP вимкнено в менеджері завантажень
+</string>
+    <string name="backup_pref_download_manager">
+Налаштування менеджера завантажень
+</string>
 </resources>
 
 

@@ -127,6 +127,12 @@
         <intent>
             <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
         </intent>
+        <!-- Query installed web browsers for Smart Link Router fallback browser passthrough -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
         <!-- Home / TV Launcher queries for shortcut and preview channel management -->
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -1423,6 +1429,7 @@
         <activity
             android:name=".download.DownloadManagerActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:label="@string/download_manager_title"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden">
             <intent-filter>
@@ -1447,6 +1454,75 @@
                 <data android:pathPattern=".*\\.torrent" />
             </intent-filter>
         </activity>
+
+        <!-- Transparent Smart Link Router (1DM-style: downloadable links -> DownloadManager, web pages -> Fallback Browser) -->
+        <activity
+            android:name=".download.HttpLinkRouterActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Opt-in System-Wide HTTP/HTTPS Download Interceptor & Smart Link Router (disabled by default) -->
+        <activity-alias
+            android:name=".download.HttpDownloadInterceptAlias"
+            android:targetActivity=".download.HttpLinkRouterActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/download_intercept_chooser_label">
+            <!-- 1. Full HTTP/HTTPS handler (qualifies for Default Browser role to intercept links from WhatsApp & all apps) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+            </intent-filter>
+
+            <!-- 2. Downloadable HTTP/HTTPS links with explicit MIME type (from browsers delegating downloads) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+                <data android:mimeType="application/x-rar-compressed" />
+                <data android:mimeType="application/vnd.rar" />
+                <data android:mimeType="application/x-7z-compressed" />
+                <data android:mimeType="application/x-tar" />
+                <data android:mimeType="application/gzip" />
+                <data android:mimeType="application/x-gzip" />
+                <data android:mimeType="application/x-bzip2" />
+                <data android:mimeType="application/x-xz" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/vnd.android.package-archive" />
+                <data android:mimeType="application/x-msdownload" />
+                <data android:mimeType="application/x-apple-diskimage" />
+                <data android:mimeType="application/vnd.debian.binary-package" />
+                <data android:mimeType="application/x-rpm" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="application/msword" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+                <data android:mimeType="application/vnd.ms-excel" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+                <data android:mimeType="application/vnd.ms-powerpoint" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+                <data android:mimeType="application/epub+zip" />
+                <data android:mimeType="text/csv" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/x-iso9660-image" />
+            </intent-filter>
+
+            <!-- 3. Share menu target ("Download with UFM") for any HTTP/HTTPS URL -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
 
         <activity
             android:name=".download.RemoteDownloadManagerActivity"

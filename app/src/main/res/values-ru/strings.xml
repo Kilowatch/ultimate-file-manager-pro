@@ -18471,6 +18471,68 @@ Your tip has been confirmed! У вас уже есть анонимный про
     <string name="browser_guide_step_settings_hint">
 Нажмите «Настройки», чтобы завершить, или нажмите «Готово».
 </string>
+
+    <!-- System-Wide HTTP/HTTPS Download Interception -->
+    <string name="download_intercept_chooser_label">
+Скачать с помощью UFM
+</string>
+    <string name="download_intercept_title">
+Перехват HTTP-загрузок
+</string>
+    <string name="download_intercept_subtitle_on">
+Активный — фиксирует ссылки на файлы и URL-адреса общего доступа.
+</string>
+    <string name="download_intercept_subtitle_on_browser">
+Активно — маршрутизация через %1$s
+</string>
+    <string name="download_intercept_subtitle_needs_default">
+Включено — установите UFM в качестве браузера по умолчанию для прямых нажатий.
+</string>
+    <string name="download_intercept_subtitle_off">
+Отключено — коснитесь, чтобы сохранить ссылки на браузер и приложение.
+</string>
+    <string name="download_intercept_dialog_title">
+Перехват HTTP-загрузок
+</string>
+    <string name="download_intercept_dialog_subtitle">
+Перехватывать ссылки для скачивания из любого приложения, даже когда оно закрыто.
+</string>
+    <string name="download_intercept_point_links_title">
+Перехваты Ссылки для скачивания
+</string>
+    <string name="download_intercept_point_links_desc">
+Если он установлен в качестве браузера по умолчанию, нажатие ссылок на скачивание (APK, ZIP, PDF, MP4, ISO и т. д.) в WhatsApp, браузерах или любом приложении открывает диспетчер загрузок UFM — даже если UFM закрыт.
+</string>
+    <string name="download_intercept_point_share_title">
+Бесшовное прохождение через браузер
+</string>
+    <string name="download_intercept_point_share_desc">
+Обычные веб-страницы мгновенно перенаправляются в выбранный вами браузер, указанный ниже, без перерывов. Вы также можете использовать «Поделиться» → «Загрузить с помощью UFM» для любой ссылки.
+</string>
+    <string name="download_intercept_point_confirm_title">
+Всегда подтверждайте и легко отключите
+</string>
+    <string name="download_intercept_point_confirm_desc">
+Каждая перехваченная загрузка сначала открывает предварительно заполненное диалоговое окно подтверждения. Отключение этого параметра немедленно восстанавливает ваш обычный браузер.
+</string>
+    <string name="download_intercept_fallback_browser_label">
+Откройте обычные веб-страницы в
+</string>
+    <string name="download_intercept_no_other_browser">
+На этом устройстве не найден другой веб-браузер
+</string>
+    <string name="download_intercept_btn_enable">
+Включить и установить значения по умолчанию
+</string>
+    <string name="download_intercept_invalid_url">
+Не найдена действительная ссылка для скачивания HTTP или HTTPS.
+</string>
+    <string name="download_intercept_disabled_notice">
+Перехват загрузки HTTP отключен в диспетчере загрузок.
+</string>
+    <string name="backup_pref_download_manager">
+Настройки диспетчера загрузок
+</string>
 </resources>
 
 

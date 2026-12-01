@@ -18165,6 +18165,68 @@ Pas thema\'s en werkbalkpictogrammen aan, bekijk standaardinstellingen, back-ups
     <string name="browser_guide_step_settings_hint">
 Tik op Instellingen om te voltooien, of tik op Gereed
 </string>
+
+    <!-- System-Wide HTTP/HTTPS Download Interception -->
+    <string name="download_intercept_chooser_label">
+Downloaden met UFM
+</string>
+    <string name="download_intercept_title">
+Onderschep HTTP-downloads
+</string>
+    <string name="download_intercept_subtitle_on">
+Actief — legt bestandslinks en deel-URL\'s vast
+</string>
+    <string name="download_intercept_subtitle_on_browser">
+Actief — routering via %1$s
+</string>
+    <string name="download_intercept_subtitle_needs_default">
+Ingeschakeld: stel UFM in als standaardbrowser voor directe tikken
+</string>
+    <string name="download_intercept_subtitle_off">
+Uitgeschakeld: tik om browser- en app-links vast te leggen
+</string>
+    <string name="download_intercept_dialog_title">
+Onderschep HTTP-downloads
+</string>
+    <string name="download_intercept_dialog_subtitle">
+Onderschep downloadbare links van elke app, zelfs als deze gesloten is
+</string>
+    <string name="download_intercept_point_links_title">
+Onderschept downloadbare links
+</string>
+    <string name="download_intercept_point_links_desc">
+Wanneer dit is ingesteld als uw standaardbrowser, kunt u door op downloadbare links (APK, ZIP, PDF, MP4, ISO en meer) in WhatsApp, browsers of welke app dan ook te tikken, UFM Download Manager openen, zelfs als UFM gesloten is.
+</string>
+    <string name="download_intercept_point_share_title">
+Naadloze browserdoorvoer
+</string>
+    <string name="download_intercept_point_share_desc">
+Normale webpagina\'s worden onmiddellijk en zonder onderbreking doorgestuurd naar de hieronder gekozen browser. U kunt voor elke link ook Delen → \"Downloaden met UFM\" gebruiken.
+</string>
+    <string name="download_intercept_point_confirm_title">
+Altijd bevestigen en eenvoudig uit te schakelen
+</string>
+    <string name="download_intercept_point_confirm_desc">
+Elke onderschepte download opent eerst het vooraf ingevulde bevestigingsvenster. Als u dit uitschakelt, wordt uw normale browser onmiddellijk hersteld.
+</string>
+    <string name="download_intercept_fallback_browser_label">
+Open normale webpagina\'s in
+</string>
+    <string name="download_intercept_no_other_browser">
+Er is geen andere webbrowser gevonden op dit apparaat
+</string>
+    <string name="download_intercept_btn_enable">
+Inschakelen en standaard instellen
+</string>
+    <string name="download_intercept_invalid_url">
+Geen geldige HTTP- of HTTPS-downloadlink gevonden
+</string>
+    <string name="download_intercept_disabled_notice">
+Onderschepping van HTTP-downloads is uitgeschakeld in Downloadbeheer
+</string>
+    <string name="backup_pref_download_manager">
+Managerinstellingen downloaden
+</string>
 </resources>
 
 

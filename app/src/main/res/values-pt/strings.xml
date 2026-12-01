@@ -18470,6 +18470,68 @@ Personalize temas, ícones da barra de ferramentas, visualize padrões, backups 
     <string name="browser_guide_step_settings_hint">
 Toque em Configurações para finalizar ou toque em Concluído
 </string>
+
+    <!-- System-Wide HTTP/HTTPS Download Interception -->
+    <string name="download_intercept_chooser_label">
+Baixe com a UFM
+</string>
+    <string name="download_intercept_title">
+Interceptar downloads HTTP
+</string>
+    <string name="download_intercept_subtitle_on">
+Ativo – captura links de arquivos e compartilha URLs
+</string>
+    <string name="download_intercept_subtitle_on_browser">
+Ativo — roteamento via %1$s
+</string>
+    <string name="download_intercept_subtitle_needs_default">
+Ativado – defina o UFM como navegador padrão para toques diretos
+</string>
+    <string name="download_intercept_subtitle_off">
+Desativado – toque para capturar links de navegador e aplicativo
+</string>
+    <string name="download_intercept_dialog_title">
+Interceptar downloads HTTP
+</string>
+    <string name="download_intercept_dialog_subtitle">
+Intercepte links para download de qualquer aplicativo, mesmo quando fechado
+</string>
+    <string name="download_intercept_point_links_title">
+Intercepta links para download
+</string>
+    <string name="download_intercept_point_links_desc">
+Quando definido como seu navegador padrão, tocar em links para download (APK, ZIP, PDF, MP4, ISO e mais) no WhatsApp, navegadores ou qualquer aplicativo abre o UFM Download Manager – mesmo quando o UFM está fechado.
+</string>
+    <string name="download_intercept_point_share_title">
+Passagem perfeita do navegador
+</string>
+    <string name="download_intercept_point_share_desc">
+As páginas normais da web são encaminhadas instantaneamente para o navegador escolhido abaixo, sem interrupção. Você também pode usar Compartilhar → \"Baixar com UFM\" para qualquer link.
+</string>
+    <string name="download_intercept_point_confirm_title">
+Sempre confirme e fácil de desativar
+</string>
+    <string name="download_intercept_point_confirm_desc">
+Cada download interceptado abre primeiro a caixa de diálogo de confirmação pré-preenchida. Desativar isso restaura seu navegador normal imediatamente.
+</string>
+    <string name="download_intercept_fallback_browser_label">
+Abra páginas da web normais em
+</string>
+    <string name="download_intercept_no_other_browser">
+Nenhum outro navegador encontrado neste dispositivo
+</string>
+    <string name="download_intercept_btn_enable">
+Ativar e definir padrão
+</string>
+    <string name="download_intercept_invalid_url">
+Nenhum link de download HTTP ou HTTPS válido encontrado
+</string>
+    <string name="download_intercept_disabled_notice">
+A interceptação de download HTTP está desabilitada no Download Manager
+</string>
+    <string name="backup_pref_download_manager">
+Configurações do gerenciador de download
+</string>
 </resources>
 
 

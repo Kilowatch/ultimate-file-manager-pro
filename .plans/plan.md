@@ -1,169 +1,224 @@
-# Implementation Plan: Configurable Index Indicator & Automatic Everywhere Indexing
+# Implementation Plan: System-Wide HTTP/HTTPS Download Interception
 
 ## Goals
-Deliver all success criteria from [spec.md](spec.md) and confirmed decisions from [clarifications.md](clarifications.md):
-1. **Configurable Index Indicator (Lightning Bolt Badge):**
-   - Disabled by default on fresh installs (including when skipping the Quick Setup Wizard).
-   - Automatically preserved as **enabled** for users upgrading from previous versions (backwards compatibility).
-   - Dedicated Quick Setup Wizard step (Step 10 of 12 on Mobile, Step 7 of 9 on TV — right after Hidden Files) with a live mini file/folder row preview on both Mobile and Android TV.
-   - Enable/disable toggle in Settings under Browsing / Display (alongside Hidden Files) on both Mobile and Android TV, reusing `ic_lightning` and registered in Icon Customization & Icon Pack Export.
-   - Controls file/folder lightning bolt badges across Standalone, Tabbed, and Twin Window browsers (all view layouts), leaving Search drive picker and Storage Indexer badges unchanged.
-   - Registered in Settings Backup & Restore (backwards compatible with older backups) and fully localized.
-2. **Automatic Everywhere Index Synchronization:**
-   - Complete in-app mutation coverage across all local file-mutating features and browser modes (Standalone, Tabbed, Twin Window, Recycle Bin, Archive, Vault, Document Scanner, Smart Sort, Flat View, Media/Audio Tools, Viewers/Editors, Storage Analyzer).
-   - Live OS monitoring while running (MediaStore + shared unmount-safe `FileObserver` watching top-level user directories and the currently open folder) + fast, throttled, silent incremental reconciliation on app launch, foreground resume, and removable volume remount.
-   - Auto-refresh of open file browser views (items, badges, folder sizes) when automatic index updates affect the currently viewed folder.
-   - Strict respect for indexed-only scope (never auto-indexing unindexed storages) while preserving the manual Re-index fallback.
+Implement all functional and non-functional requirements from `.plans/spec.md` and confirmed decisions from `.plans/clarifications.md`:
+- HTTP/HTTPS download interception is **disabled by default** on fresh installs and upgrades; UFM does not appear in system link or share choosers until opted in.
+- Inline `UFMStandard` glass toggle card inside the Download Manager on both **Mobile** and **Android TV**.
+- Switching the toggle from off to on always displays a `UFMStandard`-compliant glass confirmation popup explaining what enabling it will do, with stacked **Enable** / **Cancel** buttons.
+- When enabled, UFM intercepts downloadable HTTP/HTTPS file links and `"Download with UFM"` Share intents even when UFM is completely closed, with **zero background service overhead**.
+- Intercepted links open Download Manager and pre-fill the existing Direct Download dialog (URL + destination folder, auto-detected filename), respecting the mandatory Legal Gate, network policy, and storage preflight checks.
+- Strict URL validation (`http://`/`https://` only), clean cold-launch error handling, state persistence across restarts/reboots, Settings Backup & Restore integration, and full localization across all store flavours (`google`, `amazon`, `foss`).
+
+---
 
 ## Architecture Overview
 
-### Part A — Index Indicator Preference & Backwards-Compatible Defaulting
-- **`IndexIndicatorPreferenceManager`** (`settings/IndexIndicatorPreferenceManager.kt`) owns SharedPreferences file `index_indicator_prefs` and key `index_indicator_enabled`.
-- **Backwards Compatibility Rule:**
-  - If `prefs.contains(KEY_ENABLED)` → return stored boolean.
-  - If `!prefs.contains(KEY_ENABLED)`:
-    - Check `PolicyAcceptanceManager.isOnboardingComplete(context)`.
-    - If `true` (existing user upgrading from an older version where the key did not exist) → resolve as `true` and persist `true` so it remains stable going forward.
-    - If `false` (brand-new install) → resolve as `false`.
-- **Zero-Jank Scrolling (NFR-01):** An `@Volatile private var cachedEnabled: Boolean?` caches the resolved value in memory (pre-warmed on the startup background thread in `UfmApplication`, updated on `setEnabled()`, cleared via `clearCache()` after backup restore). `FileAdapter` reads the cached boolean on bind with zero disk I/O.
-- **Wizard Integration:** `OnboardingIndexIndicatorActivity` extends `BaseOnboardingStepActivity` (which already provides `attachBaseContext`, `EdgeToEdge.enable`, TV D-pad focus helpers, and Reconfigure mode). Inserted at raw `stepIndex = 10` (right after `OnboardingHiddenFilesActivity` at 9), shifting `OnboardingAppLockActivity` to 11 and `OnboardingDiagnosticsActivity` to 12 (`maxSteps`: 12 on Mobile, 9 on TV). On `skipRemainingAndFinish()`, `IndexIndicatorPreferenceManager.setEnabled(this, false)` is written *before* `PolicyAcceptanceManager.setOnboardingComplete(this, true)` (guarded by `!isReconfigureMode` so reconfiguring users keep their current preference).
+### 1. Zero-Overhead Closed-App Interception via `<activity-alias>`
+Android's `PackageManager` resolves `<intent-filter>` declarations statically even when an app process is completely stopped. To make interception opt-in and toggleable at runtime without affecting `DownloadManagerActivity` (which must remain enabled for in-app launches, `magnet:`, and `.torrent` links):
 
-### Part B — Automatic Everywhere Indexing Architecture
-1. **Unified Mutation & Change-Event Hub (`IndexingRepository`):**
-   - Every mutation method checks `isStorageFullyIndexed(storageId)` before modifying the index, guaranteeing unindexed storages are never touched (FR-16).
-   - High-level mutation helpers (`notifyFileCreatedOrModified`, `notifyFilesCreatedOrModified`, `notifyFileRenamed`, `notifyFileMoved`, `notifyPathDeleted`, `notifyPathsDeleted`, `notifyFolderChanged`) resolve `(storageId, storageType)` via `resolveStorageForPath()`, handle cross-storage moves cleanly, coalesce rapid folder changes with per-folder debouncing (500ms), and execute on `IndexingRepository`'s IO scope.
-   - A `MutableSharedFlow<Set<String>>(extraBufferCapacity = 32)` (`indexChanges`) emits normalized parent folder paths whenever the DB changes (from in-app mutations, live OS watchers, or startup/resume reconciliation).
-   - `reconcileAllIndexedVolumes(force: Boolean = false)` runs the existing 3-stage incremental reconcile (MediaStore delta + directory walk + deleted entry prune) for every mounted, already-indexed local volume with a 15-second cooldown throttle so rapid activity switches don't re-scan unnecessarily.
-2. **Shared Unmount-Safe `FileObserver` Pool (`SharedFileObserverRegistry` + `IndexDirectoryChangeWatcher`):**
-   - Promote the `private object FileObserverRegistry` inside `RecentsChangeWatcher.kt` to `internal object SharedFileObserverRegistry` in `za.kilowatch.ultimatefilemanager.indexing`, keeping `RecentsChangeWatcher.releaseVolume()` and `activeUnder()` delegating directly to it so the eject/unmount pipeline releases *both* recents and indexing inotify watches atomically.
-   - Add `FileObserver.MOVED_FROM` to the watch mask and deliver `(dirPath: String, childName: String?)` to subscribers (preserving `RecentsChangeWatcher`'s dotfile filter for recents while allowing dotfiles/non-media files for indexing).
-   - `IndexDirectoryChangeWatcher` watches top-level user directories (`Download`, `Documents`, `DCIM`, `Pictures`, `Music`, `Movies`, volume roots) on indexed volumes AND exposes `watchActiveFolder(folderPath)` / `unwatchActiveFolder(token)` for `FileBrowserActivity` and `FileBrowserFragment` so external changes to non-media files or subfolders in the currently viewed folder are detected within ~500ms.
-   - Fix `MediaStoreChangeObserver` to guard on `repository.isStorageFullyIndexed(storageId)` and emit `indexChanges`.
-3. **Foreground Resume & Volume Mount/Unmount Lifecycle (`UfmApplication`):**
-   - In `ActivityLifecycleCallbacks.onActivityStarted`, when `startedActivityCount` transitions `0 → 1` (returning from background), trigger `indexingRepository.reconcileAllIndexedVolumes()` silently on `applicationScope`.
-   - Register a lightweight storage mount/unmount observer (or hook existing volume mount/unmount events) to release watches on unmount and trigger incremental reconcile on remount of an indexed SD/USB volume.
-4. **Live Open-Folder Refresh (`FileBrowserActivity` & `FileBrowserFragment`):**
-   - Collect `UfmApplication.indexingRepository.indexChanges` while resumed; when the emitted parent folder set contains `currentDirectory.absolutePath` (debounced ~400ms), silently refresh the displayed folder's file list, indexed badges, and folder sizes.
+- Declare an `<activity-alias>` named `.download.HttpDownloadInterceptAlias` targeting `.download.DownloadManagerActivity`:
+  - `android:enabled="false"` (disabled by default on fresh install and upgrade).
+  - `android:exported="true"`
+  - `android:label="@string/download_intercept_chooser_label"` (`"Download with UFM"`).
+- Toggle its enabled state at runtime via `PackageManager.setComponentEnabledSetting(..., DONT_KILL_APP)` inside `HttpDownloadInterceptManager`.
+- Because Android's `PackageManager` handles routing natively, **zero** background services, wake locks, or clipboard watchers are required.
+
+```mermaid
+flowchart LR
+    Browser["Browser / External App"] -->|"Tap .zip/.apk/.pdf/... or Share URL"| OS["Android PackageManager"]
+    OS -->|"Alias enabled=false (default)"| Ignored["UFM hidden from choosers"]
+    OS -->|"Alias enabled=true"| Alias["HttpDownloadInterceptAlias\n(label: Download with UFM)"]
+    Alias --> DMA["DownloadManagerActivity\n(singleTop)"]
+    DMA --> Gate{"Legal Gate\nAccepted?"}
+    Gate -->|"No"| LegalDialog["DownloadLegalGateHelper"]
+    LegalDialog -->|"Accepted"| Extract["HttpDownloadUrlExtractor"]
+    LegalDialog -->|"Declined"| Close["Finish cleanly"]
+    Gate -->|"Yes"| Extract
+    Extract -->|"Valid http(s) URL"| DirectDialog["Direct Download Dialog\n(Pre-filled URL + Folder)"]
+    Extract -->|"Invalid / Missing URL"| ErrToast["Toast Error\n(+ finish if cold-launched)"]
+```
+
+### 2. Scoped Intent Filters (Preventing Web Page Hijacking)
+Attach three `<intent-filter>` blocks to `HttpDownloadInterceptAlias`:
+1. **`ACTION_VIEW` by downloadable MIME type (`http` / `https`)**: Matches archive, installer/package, document, media (`video/*`, `audio/*`), disk image, and binary (`application/octet-stream`) MIME types. Explicitly omits `text/html` and `*/*`.
+2. **`ACTION_VIEW` by downloadable file extension (`http` / `https`, `host="*"`)**: Matches common downloadable file extensions (`.zip`, `.rar`, `.7z`, `.tar`, `.gz`, `.bz2`, `.xz`, `.apk`, `.apks`, `.xapk`, `.exe`, `.msi`, `.dmg`, `.deb`, `.rpm`, `.pdf`, `.doc`, `.docx`, `.xls`, `.xlsx`, `.ppt`, `.pptx`, `.epub`, `.csv`, `.mp4`, `.mkv`, `.avi`, `.mov`, `.webm`, `.mp3`, `.flac`, `.wav`, `.ogg`, `.m4a`, `.iso`, `.img`, `.bin`) using `pathPattern` patterns that account for Android `PATTERN_SIMPLE_GLOB` multi-dot filenames (e.g., `app-v1.2.apk`).
+3. **`ACTION_SEND` (`text/plain`)**: Enables `"Download with UFM"` in the Android Share sheet for any URL (including links without extensions or browsers that handle downloads internally).
+
+### 3. Pure-Kotlin URL Extraction & Validation
+Isolate URL extraction and validation into `HttpDownloadUrlExtractor.kt` with **zero Android framework imports** (`no android.util.Log`, `no android.net.Uri`) so it is 100% unit-testable in plain JUnit tests (`./gradlew testMobileGoogleDebugUnitTest`).
+
+### 4. `UFMStandard` UI (Mobile & Android TV)
+- **Inline Toggle Card**: Matches existing glass card design in `activity_download_manager.xml` (below Direct/Torrent cards) and `activity_download_manager_tv.xml` (left sidebar below Torrent card). Uses `SwitchMaterial` with `clickable="false"` and `focusable="false"` so the parent card handles clicks/D-pad presses cleanly without listener re-entrancy.
+- **Explanatory Confirmation Popup**: Dedicated `UFMStandard` glass dialogs (`dialog_http_intercept_explain.xml` and `dialog_http_intercept_explain_tv.xml`) using `@drawable/bg_dialog_glass`, `R.style.UFM_Dialog`, transparent window background, 3 structured explanation points reusing existing drawables (`ic_download`, `ic_link`, `ic_share`, `ic_shield_check`), and stacked embedded buttons (**Enable** on top, **Cancel** below).
+
+---
 
 ## Files to Create
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/IndexIndicatorPreferenceManager.kt` — Index Indicator Preference Manager
-- **What:** Manages the file/folder lightning bolt index indicator visibility preference with in-memory caching and backwards-compatible upgrade detection.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/download/HttpDownloadUrlExtractor.kt` — Pure-Kotlin URL Extraction & Security Validator
+- **What:** Extracts and validates `http://` / `https://` URLs from raw URLs or shared text payloads.
 - **Key details:**
-  - `PREFS_NAME = "index_indicator_prefs"`, `KEY_ENABLED = "index_indicator_enabled"`.
-  - Pure testable resolution function `resolveDefault(hasStoredValue: Boolean, storedValue: Boolean, isOnboardingComplete: Boolean): Boolean` (no `android.util.Log` so plain-JUnit tests run cleanly).
-  - `isEnabled(context)`, `setEnabled(context, enabled)`, `clearCache()`.
+  - `const val MAX_SHARED_TEXT_LENGTH = 8192`
+  - `const val MAX_URL_LENGTH = 4096`
+  - `fun extractHttpUrl(rawText: String?): String?`: Rejects null/blank/oversized input, finds the first `http://` or `https://` token, trims trailing sentence punctuation (`.,;:!?)"]>'`), and validates via `isValidHttpUrl()`.
+  - `fun isValidHttpUrl(url: String?): Boolean`: Validates scheme is strictly `http` or `https`, length <= 4096, no whitespace or control characters, parses via `java.net.URI`, and confirms non-blank host.
+  - Pure JVM Kotlin — no `android.*` imports.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/OnboardingIndexIndicatorActivity.kt` — Setup Wizard Step
-- **What:** Dedicated onboarding step (raw `stepIndex = 10`) allowing users to hide or show the lightning bolt index indicator with a live mini file/folder row preview.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/download/HttpDownloadInterceptManager.kt` — Interception State & Component Coordinator
+- **What:** Coordinates persisted preference state in `DownloadPreferencesManager` with Android's `PackageManager` component state for `HttpDownloadInterceptAlias`.
 - **Key details:**
-  - Extends `BaseOnboardingStepActivity` (inherits `attachBaseContext`, `EdgeToEdge.enable`, TV D-pad focus helpers, Reconfigure mode).
-  - Switches between `R.layout.activity_onboarding_index_indicator` (mobile) and `R.layout.activity_onboarding_index_indicator_tv` (TV).
-  - Defaults to `false` (Hide) on fresh install; loads `IndexIndicatorPreferenceManager.isEnabled(this)` in Reconfigure mode.
-  - Updates preview lightning bolt icons (`View.VISIBLE` / `View.GONE`) immediately when toggling between option cards.
+  - `const val ALIAS_CLASS_NAME = "za.kilowatch.ultimatefilemanager.download.HttpDownloadInterceptAlias"`
+  - `fun isEnabled(context: Context): Boolean`
+  - `fun setEnabled(context: Context, enabled: Boolean)`: Persists flag and calls `PackageManager.setComponentEnabledSetting(componentName, state, PackageManager.DONT_KILL_APP)`.
+  - `fun syncComponentState(context: Context)`: Reconciles `PackageManager` enabled state with saved preference (invoked on backup restore and `DownloadManagerActivity.onCreate()`).
 
-### `app/src/main/res/layout/activity_onboarding_index_indicator.xml` & `activity_onboarding_index_indicator_tv.xml` — Mobile & TV Wizard Layouts
-- **What:** Paired mobile and TV layouts modeled directly on `activity_onboarding_hidden_files.xml` and `activity_onboarding_hidden_files_tv.xml`.
+### `app/src/main/res/layout/dialog_http_intercept_explain.xml` — Mobile Explanatory Confirmation Dialog (`UFMStandard`)
+- **What:** Frosted glass confirmation dialog shown every time the user switches HTTP download interception from off to on (Mobile).
 - **Key details:**
-  - Includes `layout_onboarding_header` / `layout_onboarding_header_tv` and `layout_onboarding_footer` / `layout_onboarding_footer_tv`.
-  - Top Live Preview glass card showing a sample folder (`Documents`) and file (`Holiday_Photo_2026.jpg`) with `ic_lightning` badges that toggle live.
-  - Two glass option cards (`cardOptionHide` [Default] and `cardOptionShow`) with TV D-pad focus support.
+  - Root `LinearLayout` with `android:background="@drawable/bg_dialog_glass"`, `padding="24dp"`.
+  - 56dp frosted icon badge (`@drawable/bg_btn_icon_frosted` + `@drawable/ic_download`), title (`20sp`, `sans-serif-black`), subtitle (`13sp`).
+  - Frosted `MaterialCardView` (`@color/mobile_glass_card`, `16dp` corner radius, `1dp` `@color/mobile_glass_stroke`) containing 3 icon+title+description rows (`ic_link`, `ic_share`, `ic_shield_check`).
+  - Stacked embedded buttons: `btnInterceptEnable` (`@style/Widget.Material3Expressive.Button`, 48dp, `app:backgroundTint="?attr/colorPrimary"`, 12dp radius) above `btnInterceptCancel` (`@style/Widget.Material3Expressive.Button.TextButton`, 44dp, `@color/mobile_text_secondary`).
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/SharedFileObserverRegistry.kt` — Shared Ref-Counted FileObserver Registry
-- **What:** Extracted, process-wide, ref-counted `FileObserver` registry shared by both `RecentsChangeWatcher` and `IndexDirectoryChangeWatcher`.
+### `app/src/main/res/layout/dialog_http_intercept_explain_tv.xml` — Android TV Explanatory Confirmation Dialog (`UFMStandard`)
+- **What:** TV-optimized glass confirmation dialog shown when enabling HTTP download interception on Android TV.
 - **Key details:**
-  - Mask includes `CREATE | MODIFY | MOVED_TO | MOVED_FROM | DELETE`.
-  - Delivers `(dirPath: String, childName: String?)` callbacks.
-  - Exposes `acquire`, `release`, `releaseVolume`, and `activeUnder` so eject/unmount teardown remains atomic across all watchers.
+  - Root `LinearLayout` with `android:layout_width="650dp"`, `android:background="@drawable/bg_dialog_glass"`.
+  - Compact horizontal header (40dp frosted badge + title/subtitle) + `NestedScrollView` with the 3 explanation points styled with `@color/tv_glass_white_10`, `@color/tv_glass_border_strong`, and `@color/tv_accent` icons so it fits 480dp/540dp TV heights cleanly.
+  - Stacked embedded TV buttons with explicit D-pad focus wiring:
+    - `btnInterceptEnable` (`@drawable/selector_tv_button_yellow`, `app:backgroundTint="@null"`, `@color/tv_button_focused_yellow_text`, `focusable="true"`).
+    - `btnInterceptCancel` (`@drawable/selector_tv_button`, `app:backgroundTint="@null"`, `@color/tv_button_text_selector`, `focusable="true"`).
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/IndexDirectoryChangeWatcher.kt` — Live Local Directory Watcher for Indexing
-- **What:** Uses `SharedFileObserverRegistry` to watch top-level user directories on indexed local volumes plus any active open browser folder, coalescing bursts with a 500ms per-folder debounce before calling `IndexingRepository.notifyFolderChanged()`.
-- **Key details:**
-  - Respects `isStorageFullyIndexed(storageId)` and skips `.ufm_tmp` temp files.
-  - Exposes `start()`, `stop()`, `refreshWatchedVolumes()`, `watchActiveFolder(path)`, `unwatchActiveFolder(token)`.
+### `app/src/test/java/za/kilowatch/ultimatefilemanager/download/HttpDownloadUrlExtractorTest.kt` — Unit Tests
+- **What:** Plain-JUnit unit tests covering URL extraction, security validation, and edge cases.
+- **Key details:** Tests valid `http://` & `https://` URLs, query parameters, URLs embedded in shared text, trailing punctuation stripping, rejection of `file://`, `content://`, `javascript:`, `ftp://`, blank/malformed strings, control characters, and oversized payloads.
 
-### `app/src/test/java/za/kilowatch/ultimatefilemanager/settings/IndexIndicatorPreferenceResolverTest.kt` — Unit Tests
-- **What:** Plain-JUnit unit tests verifying fresh-install default (`false`), upgrade backwards-compatibility (`true` when onboarding complete and key absent), explicit user override (`true`/`false`), and backup restore behavior.
+---
 
 ## Files to Modify
 
-### Part A — Index Indicator, Onboarding, Settings, Icons, Backup & Strings
-- **`app/src/main/AndroidManifest.xml`** — Register `OnboardingIndexIndicatorActivity` alongside the other onboarding activities.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/BaseOnboardingStepActivity.kt`** — Update `maxSteps` (12 mobile / 9 TV), `isLastStep()` (`stepIndex == 12`), `calculateDisplayStepIndex()`, `getNextStepIntent()`, `getPreviousStepIntent()`, and `skipRemainingAndFinish()` (persist `IndexIndicatorPreferenceManager.setEnabled(this, false)` when `stepIndex < 10 && !isReconfigureMode`).
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/OnboardingAppLockActivity.kt`** — Update `stepIndex` from `10` to `11`.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/OnboardingDiagnosticsActivity.kt`** — Update `stepIndex` from `11` to `12`.
-- **`app/src/main/res/layout/activity_settings.xml` & `activity_settings_tv.xml`** — Add `cardIndexIndicator` (with `switchIndexIndicator`, `txtIndexIndicatorSubtitle`, and `ic_lightning` icon) right below `cardHiddenFiles` in the Browsing / Display section.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsActivity.kt`** — Bind `cardIndexIndicator` / `switchIndexIndicator`, handle toggle + subtitle update, add TV D-pad focus (`setupTvCardFocus`), refresh state in `onResume()`, and add `CardIcon(R.id.cardIndexIndicator, "settings_index_indicator", R.drawable.ic_lightning)` in `applySettingsCardIcons()`.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/IconCustomizationActivity.kt`** — Register `IconItemData("settings_index_indicator", getString(R.string.icon_settings_index_indicator), R.drawable.ic_lightning, emptyList())` in the Settings category.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/IconPackExportActivity.kt`** — Add `"settings_index_indicator"` to the Settings category export list.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsBackupManager.kt`** — Register `"index_indicator_prefs"` in `getAvailableBackupItems()` and `parseBackupContent()`, and call `IndexIndicatorPreferenceManager.clearCache()` after restore.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileAdapter.kt`** — Gate `imgIndexedBadge.visibility` on `IndexIndicatorPreferenceManager.isEnabled(context) && isIndexed` (line ~1603).
-- **`app/src/main/res/values/strings.xml`** — Add new English strings for the wizard step, settings toggle, icon customization label, and backup label, followed by `python -u translate_strings.py verify`.
+### `app/src/main/AndroidManifest.xml` (around lines 1422–1450)
+- **What:** Add `android:launchMode="singleTop"` to `DownloadManagerActivity` and declare `<activity-alias android:name=".download.HttpDownloadInterceptAlias">`.
+- **Key details:**
+  - `android:targetActivity=".download.DownloadManagerActivity"`
+  - `android:enabled="false"`
+  - `android:exported="true"`
+  - `android:label="@string/download_intercept_chooser_label"`
+  - Three `<intent-filter>` blocks: downloadable HTTP/HTTPS MIME types (`ACTION_VIEW`), downloadable HTTP/HTTPS path patterns (`ACTION_VIEW`), and `ACTION_SEND` (`text/plain`).
 
-### Part B — Automatic Everywhere Indexing
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/IndexingRepository.kt`** —
-  - Add `isStorageFullyIndexed(storageId)` guards to all live/mutation methods.
-  - Add unified mutation API (`notifyFileCreatedOrModified`, `notifyFilesCreatedOrModified`, `notifyFileRenamed`, `notifyFileMoved`, `notifyPathDeleted`, `notifyPathsDeleted`, `notifyFolderChanged`) with per-folder 500ms debounced coalescing.
-  - Expose `val indexChanges: SharedFlow<Set<String>>` emitting affected parent folder paths.
-  - Add throttled `reconcileAllIndexedVolumes(force: Boolean = false)` (15s cooldown) and wire `IndexDirectoryChangeWatcher` start/stop/refresh.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/MediaStoreChangeObserver.kt`** — Guard with `repository.isStorageFullyIndexed(storageId)` before indexing, and trigger `indexChanges` emission on file/folder/delete events.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/recents/RecentsChangeWatcher.kt`** — Delegate `FileObserver` management, `releaseVolume()`, and `activeUnder()` to `SharedFileObserverRegistry` (keeping dotfile filtering for recents).
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/UfmApplication.kt`** —
-  - Pre-warm `IndexIndicatorPreferenceManager.isEnabled(this)` on startup background thread.
-  - In `ActivityLifecycleCallbacks.onActivityStarted`, trigger `indexingRepository.reconcileAllIndexedVolumes()` when transitioning `startedActivityCount` `0 → 1`.
-  - Register mount/unmount broadcast handling for removable indexed volumes (`releaseVolume` on unmount/eject, `reconcileAllIndexedVolumes` + watcher refresh on mount).
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserActivity.kt` & `FileBrowserFragment.kt`** —
-  - Ensure `onResume()` refreshes visible badge state if `IndexIndicatorPreferenceManager` changed.
-  - Subscribe to `IndexingRepository.indexChanges` while resumed and register the active folder with `IndexDirectoryChangeWatcher.watchActiveFolder()`, auto-refreshing the current folder list/badges/sizes (debounced) when affected.
-  - Audit and ensure all local create/rename/delete/paste/extract actions invoke `IndexingRepository.notify*`.
-- **In-app local file-mutating features (add `IndexingRepository.notify*` hooks):**
-  - `recycle/RecycleBinManager.kt` (move to bin, restore, permanent delete)
-  - `archive/ArchiveManager.kt` (compress output file, extract destination folder)
-  - `storage/VaultActivity.kt` & `storage/VaultBrowserActivity.kt` (encrypt/move to vault, decrypt/export from vault)
-  - `scanner/DocumentScannerActivity.kt` (saved scanned PDF/image)
-  - `smartsort/SmartSortEngine.kt` (organized file moves & undo)
-  - `flatview/FlatViewActivity.kt` (delete, rename, move, copy)
-  - `media/MediaOperationWorker.kt`, `media/FFmpegMediaHelper.kt`, `audio/AudioTagManager.kt` (output media files & tag writes)
-  - `viewer/TextViewerActivity.kt`, `viewer/GifCreatorActivity.kt`, `viewer/ImageCompressActivity.kt`, `viewer/ExifToolsActivity.kt`, `viewer/MusicTaggerActivity.kt` (saved/exported local files)
-  - `storage/StorageAnalyzerActivity.kt` (delete duplicates/large/junk files)
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadPreferencesManager.kt` (lines 15–86)
+- **What:** Add persistence for the HTTP download interception toggle.
+- **Key details:**
+  - Expose `const val PREFS_NAME = "ufm_download_prefs"`.
+  - Add `private const val KEY_HTTP_INTERCEPT_ENABLED = "key_http_intercept_enabled"`.
+  - Add `fun isHttpInterceptEnabled(context: Context): Boolean` (default `false`).
+  - Add `fun setHttpInterceptEnabled(context: Context, enabled: Boolean)`.
+
+### `app/src/main/res/layout/activity_download_manager.xml` (lines 186–205)
+- **What:** Add the inline `UFMStandard` glass toggle card (`cardHttpIntercept`) between `layoutTopCards` and `txtTransfersHeader`.
+- **Key details:**
+  - Compact `MaterialCardView` (`@color/mobile_glass_card`, `14dp` radius, `1dp` `@color/mobile_glass_stroke`, `clickable="true"`, `focusable="true"`).
+  - Contains 38dp frosted `ic_download` badge, title (`@string/download_intercept_title`), status subtitle (`txtHttpInterceptStatus`), and `SwitchMaterial` (`switchHttpIntercept`, `clickable="false"`, `focusable="false"`).
+  - Update `txtTransfersHeader` top constraint to `@id/cardHttpIntercept`.
+
+### `app/src/main/res/layout/activity_download_manager_tv.xml` (lines 172–272)
+- **What:** Add the inline `UFMStandard` TV glass toggle card (`cardHttpIntercept`) in the left sidebar below `cardTorrentDownloads`.
+- **Key details:**
+  - `MaterialCardView` (`@color/tv_glass_white_10`, `14dp` radius, `1dp` `@color/tv_glass_border`, `foreground="@drawable/selector_tv_card"`, `clickable="true"`, `focusable="true"`).
+  - Contains frosted icon badge, title, `txtHttpInterceptStatus`, and `SwitchMaterial` (`switchHttpIntercept`, `clickable="false"`, `focusable="false"`).
+  - Update D-pad focus chain: `cardTorrentDownloads` ↔ `cardHttpIntercept` ↔ `rowDownloadLocation`, and `nextFocusRight="@id/recyclerDownloads"`.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadManagerActivity.kt` (lines 55–410)
+- **What:** Wire up the inline toggle card, explanatory confirmation popup, warm/cold external HTTP & Share intent handling, and dialog deduplication.
+- **Key details:**
+  - Sync component state on `onCreate()` via `HttpDownloadInterceptManager.syncComponentState(this)`.
+  - Bind `cardHttpIntercept`, `switchHttpIntercept`, `txtHttpInterceptStatus` and update visual state via `updateHttpInterceptToggleUi()`.
+  - On card click:
+    - If currently enabled → call `HttpDownloadInterceptManager.setEnabled(this, false)` and update UI immediately.
+    - If currently disabled → call `showHttpInterceptExplanationDialog()` (shows `dialog_http_intercept_explain` or `_tv`, `R.style.UFM_Dialog`, transparent window). Confirming calls `HttpDownloadInterceptManager.setEnabled(this, true)` and updates UI; cancelling/dismissing leaves it disabled.
+  - Track `private var activeDirectDownloadDialog: Dialog? = null` and dismiss any existing instance before showing a new one.
+  - Enhance `handleIncomingIntent(intent: Intent?)`:
+    - Handle `Intent.ACTION_SEND` (`text/plain`): check `HttpDownloadInterceptManager.isEnabled(this)`, extract URL via `HttpDownloadUrlExtractor.extractHttpUrl(...)`; if valid, open `showDirectDownloadInputDialog(preselectedUrl = url)`; if invalid/missing, show toast (`R.string.download_intercept_invalid_url`) and call `finish()` if `isTaskRoot` (cold-launched).
+    - Handle `Intent.ACTION_VIEW` with `http`/`https`: check `HttpDownloadInterceptManager.isEnabled(this)` (unless launched internally with an explicit internal extra if ever added), validate via `HttpDownloadUrlExtractor.isValidHttpUrl(...)`; if valid, open `showDirectDownloadInputDialog(preselectedUrl = url)`; if invalid, show toast and finish if `isTaskRoot`.
+  - In `onNewIntent(intent)`: run through `DownloadLegalGateHelper.checkAndGate(this) { handleIncomingIntent(intent) }` so warm launches also enforce the Legal Gate.
+  - Also clean up any dismissed `activeDirectDownloadDialog` reference in `onDismissListener` / `onDestroy()`.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsBackupManager.kt` (lines 256–295, 596–655, 769–774)
+- **What:** Register `ufm_download_prefs` in Settings Backup & Restore and sync component state on restore.
+- **Key details:**
+  - In `getAvailableBackupItems()`: `add(DownloadPreferencesManager.PREFS_NAME, context.getString(R.string.backup_pref_download_manager))`
+  - In `parseBackupContent()` `prefsMapping`: `DownloadPreferencesManager.PREFS_NAME to R.string.backup_pref_download_manager`
+  - In `performRestore()` after restoring `shared_preferences`: call `HttpDownloadInterceptManager.syncComponentState(context)` so the alias enabled state immediately matches the restored preference.
+
+### `app/src/main/res/values/strings.xml`
+- **What:** Add translatable English string resources (no existing keys modified).
+- **Key details:**
+  - `download_intercept_chooser_label`: `"Download with UFM"`
+  - `download_intercept_title`: `"Intercept HTTP downloads"`
+  - `download_intercept_subtitle_on`: `"Active — captures file links & Share URLs"`
+  - `download_intercept_subtitle_off`: `"Disabled — tap to capture browser links"`
+  - `download_intercept_dialog_title`: `"Intercept HTTP Downloads"`
+  - `download_intercept_dialog_subtitle`: `"Let UFM handle downloadable web links even when closed"`
+  - `download_intercept_point_links_title`: `"Downloadable File Links"`
+  - `download_intercept_point_links_desc`: `"UFM will appear as a download option when you tap HTTP/HTTPS file links (such as ZIP, APK, PDF, MP4, or ISO) in browsers and other apps — even when UFM is closed."`
+  - `download_intercept_point_share_title`: `"Share from Any App"`
+  - `download_intercept_point_share_desc`: `"UFM will also appear in the Share menu as \"Download with UFM\" so you can send any link directly to the Download Manager, including links without file extensions or from browsers with built-in downloaders."`
+  - `download_intercept_point_confirm_title`: `"Always Confirm First"`
+  - `download_intercept_point_confirm_desc`: `"Every intercepted link opens the pre-filled Download dialog so you can review the URL and save folder before starting. You can disable this anytime."`
+  - `download_intercept_btn_enable`: `"Enable"`
+  - `download_intercept_invalid_url`: `"No valid HTTP or HTTPS download link found"`
+  - `download_intercept_disabled_notice`: `"HTTP download interception is disabled in Download Manager"`
+  - `backup_pref_download_manager`: `"Download Manager Settings"`
+- Note: Verified no overrides exist in `app/src/foss/res/` or `app/src/tv/res/` for any download layouts or strings.
+
+### `CHANGELOG.md`
+- **What:** Batched `### Added` entry under the current top version header at the end of `/implement` (no version bump).
+
+---
 
 ## Data Model
-- **SharedPreferences (`index_indicator_prefs`):**
-  - `index_indicator_enabled: Boolean` (absent on pre-existing installs → resolved as `true` if `PolicyAcceptanceManager.isOnboardingComplete(context)` else `false`).
-- **Room Database (`UfmIndexingDatabase`):**
-  - No schema changes or Room migrations required. Uses existing `FileIndex` / `FileIndexDao` tables and queries.
-- **In-Memory Event Bus:**
-  - `IndexingRepository.indexChanges: SharedFlow<Set<String>>` emitting normalized parent directory paths affected by index mutations.
+No Room database schema changes. One new boolean preference in existing SharedPreferences file `ufm_download_prefs`:
+
+| Prefs File | Key | Type | Default | Backed Up |
+|---|---|---|---|---|
+| `ufm_download_prefs` | `key_http_intercept_enabled` | `Boolean` | `false` | Yes (`SettingsBackupManager`) |
+
+---
 
 ## Dependencies
-- No new third-party dependencies required. Uses existing Android SDK (`FileObserver`, `ContentObserver`, `SharedPreferences`), Kotlin Coroutines (`SharedFlow`, `SupervisorJob`), and existing project components (`BaseOnboardingStepActivity`, `PolicyAcceptanceManager`, `SettingsBackupManager`, `IndexingRepository`).
-- No R8 / ProGuard rule changes required.
+- **No new third-party dependencies.** Uses existing Android SDK (`PackageManager`, `ComponentName`, `Intent`), Material Components (`MaterialCardView`, `MaterialButton`, `SwitchMaterial`), and existing drawables (`ic_download`, `ic_link`, `ic_share`, `ic_shield_check`).
+- **R8 / ProGuard impact:** None. `HttpDownloadInterceptAlias` is declared in `AndroidManifest.xml` (automatically kept by AAPT2 generated ProGuard rules). No custom keep rules needed.
+
+---
 
 ## Test Plan
-- **Unit Tests:**
-  - `IndexIndicatorPreferenceResolverTest`: verify fresh install (`false`), upgrade (`true`), explicit `true`/`false` overrides, and post-restore cache invalidation.
-- **Build Verification:**
-  - `./gradlew testMobileGoogleDebugUnitTest`
-  - `./gradlew assembleMobileGoogleDebug assembleTvGoogleDebug assembleMobileFossDebug`
-- **Translation Verification:**
-  - `python -u translate_strings.py verify`
-- **Manual / On-Device Verification (Mobile + TV):**
-  - Fresh install → wizard shows Step 10/12 (Mobile) or 7/9 (TV) defaulted to Hide with working live preview; Skip with defaults leaves badge disabled; enabling in Settings immediately shows badges in Standalone, Tabbed, and Twin Window.
-  - Upgrade scenario (existing `onboarding_complete = true`, no `index_indicator_prefs`) → badges remain enabled automatically; Reconfigure wizard pre-selects Show.
-  - Search drive picker and Storage Indexer keep showing their lightning bolts regardless of toggle.
-  - Settings Backup & Restore exports/imports `index_indicator_prefs` cleanly and imports older backups without error.
-  - In-app operations (Recycle Bin, Archive extract/compress, Vault, Document Scanner, Smart Sort, Flat View, Text Editor, Media Tools, Twin Window paste/delete) immediately update search, folder sizes, and badges without manual sync.
-  - External changes (creating/renaming/deleting a non-media file or folder via ADB or another app while UFM is open or backgrounded) automatically reconcile and refresh the open folder view.
-  - Unindexed storages remain unindexed when files change; manual Re-index still works.
+1. **Unit Tests (`./gradlew testMobileGoogleDebugUnitTest`):**
+   - `HttpDownloadUrlExtractorTest`: Valid `http`/`https` URLs, query strings, embedded URLs in shared text, trailing punctuation cleanup, rejection of `file://`, `content://`, `javascript:`, `ftp://`, blank/malformed inputs, control characters, and oversized strings (>8192 chars).
+   - `DownloadPreferencesManagerTest`: Existing tests continue passing.
+2. **Build Verification:**
+   - `./gradlew assembleMobileGoogleDebug` and `./gradlew assembleTvGoogleDebug` (and `foss` check) compile cleanly with zero resource/manifest errors.
+3. **Localization Verification:**
+   - `python -u translate_strings.py verify` passes with all new strings synced across all locale `strings.xml` files.
+4. **Device / Manual Verification (Mobile & Android TV):**
+   - **Fresh/Default state:** Confirm toggle is OFF by default and UFM does not appear in browser link choosers or Share sheet.
+   - **Explanatory popup:** Toggle ON → glass popup appears (`UFMStandard`), Cancel/Back keeps toggle OFF; toggle ON again → popup appears again → tap Enable → toggle turns ON.
+   - **Closed-app link interception:** Force-stop UFM → tap a `.zip`/`.apk`/`.pdf` HTTP/HTTPS link → choose `"Download with UFM"` → Download Manager opens with Direct Download dialog pre-filled.
+   - **Closed-app Share interception:** Force-stop UFM → Share a URL (and text containing a URL) to `"Download with UFM"` → pre-filled dialog opens. Share plain text without a URL → toast shown and app closes back to previous app.
+   - **Warm launch:** With Download Manager already open, share another URL → updates dialog cleanly without stacking activities or dialogs.
+   - **Disable immediately:** Toggle OFF → verify UFM disappears from system choosers without restarting the app.
+   - **Legal Gate & Backup/Restore:** Verify first-use Legal Gate preserves intercepted URL on acceptance; verify Settings Backup export/import restores toggle and syncs alias state.
+   - **Android TV:** Verify D-pad navigation across sidebar toggle card, glass confirmation dialog, and pre-filled Direct Download dialog.
+
+---
 
 ## Risks & Mitigations
-- **Risk: `FileObserver` blocking removable volume eject/unmount (`vold` SIGINT).**
-  - *Mitigation:* Share the existing `FileObserverRegistry` (promoted to `SharedFileObserverRegistry`) so `RecentsChangeWatcher.releaseVolume(volumePath)` atomically stops every indexing and recents watch under the unmounting volume.
-- **Risk: Rapid bulk operations (e.g., extracting 5,000 files) flooding DB writes or UI refreshes.**
-  - *Mitigation:* Coalesce per-folder events with a 500ms debounce in `IndexingRepository` and `IndexDirectoryChangeWatcher`, and debounce UI refresh collectors in `FileBrowserActivity` / `FileBrowserFragment` (~400ms).
-- **Risk: Upgrade detection misclassifying a new install as an upgrade.**
-  - *Mitigation:* Always persist `IndexIndicatorPreferenceManager.setEnabled(this, false)` (or the user's choice) in the onboarding flow *before* `PolicyAcceptanceManager.setOnboardingComplete(this, true)` is set, so only pre-existing installs have `isOnboardingComplete == true` with `index_indicator_enabled` absent.
-- **Risk: `SettingsBackupManager` restore leaving stale cached boolean in memory.**
-  - *Mitigation:* Call `IndexIndicatorPreferenceManager.clearCache()` at the end of `SettingsBackupManager.performRestore()`.
-- **Risk: Flavour resource overrides (`app/src/foss/res/`).**
-  - *Mitigation:* Audited `app/src/foss/res/` — no overrides exist for `activity_settings*.xml`, onboarding layouts, or `strings.xml` keys touched by this feature.
+- **Risk:** Android `PATTERN_SIMPLE_GLOB` (`android:pathPattern`) fails to match URLs containing multiple dots before the extension (e.g., `/releases/app-1.2.3.apk` with `.*\\.apk`).
+  - **Mitigation:** Declare both `.*\\.<ext>` and multi-dot patterns (`.*\\..*\\.<ext>`, `.*\\..*\\..*\\.<ext>`) alongside the MIME-type `ACTION_VIEW` filter and `"Download with UFM"` `ACTION_SEND` fallback.
+- **Risk:** Overly broad intent filters could cause UFM to appear for ordinary web browsing links (`https://example.com/page`).
+  - **Mitigation:** Never register `text/html` or `*/*` on `ACTION_VIEW` HTTP/HTTPS filters; only match explicit downloadable MIME types and downloadable file extensions.
+- **Risk:** Some mobile browsers (e.g., Chrome) handle HTTP downloads internally without firing an Android `ACTION_VIEW` chooser.
+  - **Mitigation:** Support `ACTION_SEND` (`"Download with UFM"`) in the Share menu and explicitly explain this in the confirmation popup so users know they can share any link directly to UFM.
+- **Risk:** Restoring a Settings Backup on a new device writes `ufm_download_prefs` directly to SharedPreferences without invoking the UI toggle, leaving `HttpDownloadInterceptAlias` disabled in `PackageManager`.
+  - **Mitigation:** Call `HttpDownloadInterceptManager.syncComponentState(context)` at the end of `SettingsBackupManager.performRestore()` and also in `DownloadManagerActivity.onCreate()`.
+- **Risk:** Untrusted external apps sending malformed, non-HTTP, or huge `EXTRA_TEXT` payloads to the exported alias.
+  - **Mitigation:** Strictly cap input length (8 KB text / 4 KB URL), validate scheme is exclusively `http`/`https` with a valid host via `HttpDownloadUrlExtractor`, and reject everything else gracefully.

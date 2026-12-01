@@ -18454,6 +18454,68 @@ Passen Sie Designs, Symbolleistensymbole, Standardansichten, Sicherungen und meh
     <string name="browser_guide_step_settings_hint">
 Tippen Sie auf „Einstellungen“, um den Vorgang abzuschließen, oder tippen Sie auf „Fertig“.
 </string>
+
+    <!-- System-Wide HTTP/HTTPS Download Interception -->
+    <string name="download_intercept_chooser_label">
+Mit UFM herunterladen
+</string>
+    <string name="download_intercept_title">
+HTTP-Downloads abfangen
+</string>
+    <string name="download_intercept_subtitle_on">
+Aktiv – erfasst Dateilinks und Freigabe-URLs
+</string>
+    <string name="download_intercept_subtitle_on_browser">
+Aktiv – Weiterleitung über %1$s
+</string>
+    <string name="download_intercept_subtitle_needs_default">
+Aktiviert – Legen Sie UFM als Standardbrowser für direktes Tippen fest
+</string>
+    <string name="download_intercept_subtitle_off">
+Deaktiviert: Tippen Sie hier, um Browser- und App-Links zu erfassen
+</string>
+    <string name="download_intercept_dialog_title">
+HTTP-Downloads abfangen
+</string>
+    <string name="download_intercept_dialog_subtitle">
+Fangen Sie herunterladbare Links von jeder App ab, auch wenn sie geschlossen ist
+</string>
+    <string name="download_intercept_point_links_title">
+Intercepts herunterladbare Links
+</string>
+    <string name="download_intercept_point_links_desc">
+Wenn Sie ihn als Standardbrowser festlegen, wird durch Tippen auf herunterladbare Links (APK, ZIP, PDF, MP4, ISO und mehr) in WhatsApp, Browsern oder einer anderen App der UFM-Download-Manager geöffnet – auch wenn UFM geschlossen ist.
+</string>
+    <string name="download_intercept_point_share_title">
+Nahtloser Browser-Passthrough
+</string>
+    <string name="download_intercept_point_share_desc">
+Normale Webseiten werden ohne Unterbrechung sofort an den von Ihnen unten gewählten Browser weitergeleitet. Sie können für jeden Link auch „Teilen“ → „Mit UFM herunterladen“ verwenden.
+</string>
+    <string name="download_intercept_point_confirm_title">
+Immer bestätigen und einfach deaktivieren
+</string>
+    <string name="download_intercept_point_confirm_desc">
+Bei jedem abgefangenen Download wird zunächst der vorab ausgefüllte Bestätigungsdialog geöffnet. Wenn Sie dies deaktivieren, wird Ihr normaler Browser sofort wiederhergestellt.
+</string>
+    <string name="download_intercept_fallback_browser_label">
+Öffnen Sie normale Webseiten in
+</string>
+    <string name="download_intercept_no_other_browser">
+Auf diesem Gerät wurde kein anderer Webbrowser gefunden
+</string>
+    <string name="download_intercept_btn_enable">
+Aktivieren und als Standard festlegen
+</string>
+    <string name="download_intercept_invalid_url">
+Kein gültiger HTTP- oder HTTPS-Download-Link gefunden
+</string>
+    <string name="download_intercept_disabled_notice">
+Das Abfangen von HTTP-Downloads ist im Download-Manager deaktiviert
+</string>
+    <string name="backup_pref_download_manager">
+Laden Sie die Manager-Einstellungen herunter
+</string>
 </resources>
 
 

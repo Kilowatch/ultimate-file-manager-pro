@@ -18471,6 +18471,68 @@ Temaları, araç çubuğu simgelerini, varsayılanları, yedeklemeleri ve daha f
     <string name="browser_guide_step_settings_hint">
 Bitirmek için Ayarlar\'a dokunun veya Bitti\'ye dokunun
 </string>
+
+    <!-- System-Wide HTTP/HTTPS Download Interception -->
+    <string name="download_intercept_chooser_label">
+UFM ile indirin
+</string>
+    <string name="download_intercept_title">
+HTTP indirmelerini engelle
+</string>
+    <string name="download_intercept_subtitle_on">
+Etkin — dosya bağlantılarını ve Paylaşım URL\'lerini yakalar
+</string>
+    <string name="download_intercept_subtitle_on_browser">
+Etkin — %1$s üzerinden yönlendirme
+</string>
+    <string name="download_intercept_subtitle_needs_default">
+Etkin — doğrudan dokunuşlar için UFM\'yi Varsayılan Tarayıcı olarak ayarlayın
+</string>
+    <string name="download_intercept_subtitle_off">
+Devre Dışı — tarayıcı ve uygulama bağlantılarını yakalamak için dokunun
+</string>
+    <string name="download_intercept_dialog_title">
+HTTP İndirmelerini Durdurun
+</string>
+    <string name="download_intercept_dialog_subtitle">
+Kapalıyken bile herhangi bir uygulamanın indirilebilir bağlantılarına müdahale edin
+</string>
+    <string name="download_intercept_point_links_title">
+İndirilebilir Bağlantıları Keser
+</string>
+    <string name="download_intercept_point_links_desc">
+Varsayılan Tarayıcınız olarak ayarladığınızda, WhatsApp\'ta, tarayıcılarda veya herhangi bir uygulamada indirilebilir bağlantılara (APK, ZIP, PDF, MP4, ISO ve daha fazlası) dokunduğunuzda, UFM kapalı olsa bile UFM İndirme Yöneticisi açılır.
+</string>
+    <string name="download_intercept_point_share_title">
+Kusursuz Tarayıcı Geçişi
+</string>
+    <string name="download_intercept_point_share_desc">
+Normal web sayfaları aşağıda seçtiğiniz tarayıcıya kesintisiz olarak anında iletilir. Herhangi bir bağlantı için Paylaş → \"UFM ile İndir\" seçeneğini de kullanabilirsiniz.
+</string>
+    <string name="download_intercept_point_confirm_title">
+Her Zaman Onaylayın ve Devre Dışı Bırakılması Kolay
+</string>
+    <string name="download_intercept_point_confirm_desc">
+Ele geçirilen her indirme, önce önceden doldurulmuş onay iletişim kutusunu açar. Bunu kapatmak normal tarayıcınızı hemen geri yükler.
+</string>
+    <string name="download_intercept_fallback_browser_label">
+Normal web sayfalarını açın
+</string>
+    <string name="download_intercept_no_other_browser">
+Bu cihazda başka web tarayıcısı bulunamadı
+</string>
+    <string name="download_intercept_btn_enable">
+Etkinleştir ve Varsayılanı Ayarla
+</string>
+    <string name="download_intercept_invalid_url">
+Geçerli bir HTTP veya HTTPS indirme bağlantısı bulunamadı
+</string>
+    <string name="download_intercept_disabled_notice">
+İndirme Yöneticisi\'nde HTTP indirme müdahalesi devre dışı bırakıldı
+</string>
+    <string name="backup_pref_download_manager">
+İndirme Yöneticisi Ayarları
+</string>
 </resources>
 
 

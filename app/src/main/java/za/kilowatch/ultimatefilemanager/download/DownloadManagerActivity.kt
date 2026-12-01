@@ -16,8 +16,10 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -31,6 +33,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.switchmaterial.SwitchMaterial
 import kotlinx.coroutines.launch
 import org.libtorrent4j.TorrentInfo
 import org.libtorrent4j.swig.error_code
@@ -60,6 +63,16 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
     private var txtEmptyTransfers: TextView? = null
     private var adapter: DownloadTransferAdapter? = null
     private var activeDialogSaveLocationText: TextView? = null
+    private var switchHttpIntercept: SwitchMaterial? = null
+    private var txtHttpInterceptStatus: TextView? = null
+    private var activeDirectDownloadDialog: Dialog? = null
+    private var activeInterceptExplainDialog: Dialog? = null
+
+    private val defaultBrowserRoleLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        updateHttpInterceptToggleUi()
+    }
 
     private val folderPickerLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -128,6 +141,11 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         txtCurrentLocation = findViewById(R.id.txtDownloadLocationPath)
         recyclerDownloads = findViewById(R.id.recyclerDownloads)
         txtEmptyTransfers = findViewById(R.id.txtEmptyTransfers)
+        switchHttpIntercept = findViewById(R.id.switchHttpIntercept)
+        txtHttpInterceptStatus = findViewById(R.id.txtHttpInterceptStatus)
+
+        // Ensure PackageManager alias state stays synchronized with saved preference
+        HttpDownloadInterceptManager.syncComponentState(this)
 
         findViewById<View>(R.id.btnBack)?.setOnClickListener { finish() }
 
@@ -138,6 +156,17 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         findViewById<View>(R.id.cardTorrentDownloads)?.setOnClickListener {
             showTorrentInputDialog()
         }
+
+        // Setup HTTP Download Interception Toggle Card
+        findViewById<View>(R.id.cardHttpIntercept)?.setOnClickListener {
+            if (HttpDownloadInterceptManager.isEnabled(this)) {
+                HttpDownloadInterceptManager.setEnabled(this, false)
+                updateHttpInterceptToggleUi()
+            } else {
+                showHttpInterceptExplanationDialog()
+            }
+        }
+        updateHttpInterceptToggleUi()
 
         // Setup Location row
         findViewById<View>(R.id.rowDownloadLocation)?.setOnClickListener {
@@ -180,6 +209,7 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         super.onResume()
         DownloadTransferManager.addListener(this)
         updateLocationDisplay()
+        updateHttpInterceptToggleUi()
         refreshTransfersList()
     }
 
@@ -188,10 +218,20 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         DownloadTransferManager.removeListener(this)
     }
 
+    override fun onDestroy() {
+        activeDirectDownloadDialog?.takeIf { it.isShowing }?.dismiss()
+        activeDirectDownloadDialog = null
+        activeInterceptExplainDialog?.takeIf { it.isShowing }?.dismiss()
+        activeInterceptExplainDialog = null
+        super.onDestroy()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleIncomingIntent(intent)
+        DownloadLegalGateHelper.checkAndGate(this) {
+            handleIncomingIntent(intent)
+        }
     }
 
     override fun onTransfersChanged() {
@@ -292,6 +332,116 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         }
     }
 
+    private fun updateHttpInterceptToggleUi() {
+        val enabled = HttpDownloadInterceptManager.isEnabled(this)
+        switchHttpIntercept?.isChecked = enabled
+        txtHttpInterceptStatus?.text = when {
+            !enabled -> getString(R.string.download_intercept_subtitle_off)
+            HttpDownloadInterceptManager.isDefaultBrowser(this) -> {
+                val fallback = HttpDownloadInterceptManager.resolveFallbackBrowser(this)
+                if (fallback != null) {
+                    getString(R.string.download_intercept_subtitle_on_browser, fallback.label)
+                } else {
+                    getString(R.string.download_intercept_subtitle_on)
+                }
+            }
+            else -> getString(R.string.download_intercept_subtitle_needs_default)
+        }
+    }
+
+    private fun showHttpInterceptExplanationDialog() {
+        activeInterceptExplainDialog?.takeIf { it.isShowing }?.dismiss()
+        activeInterceptExplainDialog = null
+
+        val layoutRes = if (isTv) {
+            R.layout.dialog_http_intercept_explain_tv
+        } else {
+            R.layout.dialog_http_intercept_explain
+        }
+        val dialogView = LayoutInflater.from(this).inflate(layoutRes, null, false)
+
+        val btnEnable = dialogView.findViewById<MaterialButton>(R.id.btnInterceptEnable)
+        val btnCancel = dialogView.findViewById<MaterialButton>(R.id.btnInterceptCancel)
+        val fallbackSection = dialogView.findViewById<View>(R.id.layoutFallbackBrowserSection)
+        val spinnerFallback = dialogView.findViewById<Spinner>(R.id.spinnerFallbackBrowser)
+
+        val installedBrowsers = HttpDownloadInterceptManager.getInstalledBrowsers(this)
+        val currentFallback = HttpDownloadInterceptManager.resolveFallbackBrowser(this)
+        if (installedBrowsers.isNotEmpty() && spinnerFallback != null) {
+            fallbackSection?.visibility = View.VISIBLE
+            val itemLayoutRes = if (isTv) R.layout.item_tv_spinner_dropdown else R.layout.item_dropdown_popup
+            val labels = installedBrowsers.map { it.label }
+            val padV = (8 * resources.displayMetrics.density).toInt()
+            val padH = (12 * resources.displayMetrics.density).toInt()
+            val adapter = object : ArrayAdapter<String>(this, itemLayoutRes, labels) {
+                override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
+                    val view = super.getView(position, convertView, parent)
+                    (view as? TextView)?.apply {
+                        textSize = if (isTv) 13f else 13.5f
+                        minHeight = 0
+                        setPadding(padH, padV, padH, padV)
+                    }
+                    return view
+                }
+            }
+            adapter.setDropDownViewResource(itemLayoutRes)
+            spinnerFallback.adapter = adapter
+            val selectedIndex = currentFallback?.let { fb ->
+                installedBrowsers.indexOfFirst { it.packageName == fb.packageName }
+            }?.takeIf { it >= 0 } ?: 0
+            spinnerFallback.setSelection(selectedIndex)
+        } else {
+            fallbackSection?.visibility = View.GONE
+        }
+
+        val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+
+        btnEnable?.setOnClickListener {
+            if (installedBrowsers.isNotEmpty() && spinnerFallback != null) {
+                val idx = spinnerFallback.selectedItemPosition.coerceIn(0, installedBrowsers.lastIndex)
+                HttpDownloadInterceptManager.setFallbackBrowserPackage(this, installedBrowsers[idx].packageName)
+            }
+            HttpDownloadInterceptManager.setEnabled(this, true)
+            updateHttpInterceptToggleUi()
+            dialog.dismiss()
+
+            // Prompt user to set UFM as Default Browser so direct link taps (e.g. WhatsApp) route through UFM
+            if (!HttpDownloadInterceptManager.isDefaultBrowser(this)) {
+                runCatching {
+                    defaultBrowserRoleLauncher.launch(
+                        HttpDownloadInterceptManager.createRequestDefaultBrowserIntent(this)
+                    )
+                }
+            }
+        }
+
+        btnCancel?.setOnClickListener {
+            updateHttpInterceptToggleUi()
+            dialog.dismiss()
+        }
+
+        dialog.setOnCancelListener {
+            updateHttpInterceptToggleUi()
+        }
+
+        dialog.setOnDismissListener {
+            if (activeInterceptExplainDialog === dialog) {
+                activeInterceptExplainDialog = null
+            }
+        }
+
+        activeInterceptExplainDialog = dialog
+        dialog.show()
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        if (isTv) {
+            btnEnable?.requestFocus()
+        }
+    }
+
     private fun handleIncomingIntent(intent: Intent?) {
         if (intent == null) return
         val extraPath = intent.getStringExtra("extra_torrent_path")
@@ -307,7 +457,28 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
                 return
             }
         }
-        val uri = intent.data ?: intent.clipData?.getItemAt(0)?.uri ?: return
+
+        // Handle "Share to UFM" ("Download with UFM") text/URL shares
+        if (intent.action == Intent.ACTION_SEND) {
+            if (!HttpDownloadInterceptManager.isEnabled(this)) {
+                Toast.makeText(this, R.string.download_intercept_disabled_notice, Toast.LENGTH_SHORT).show()
+                if (isTaskRoot) finish()
+                return
+            }
+            val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() }
+                ?: intent.getStringExtra(Intent.EXTRA_SUBJECT)?.takeIf { it.isNotBlank() }
+                ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()
+            val extractedUrl = HttpDownloadUrlExtractor.extractHttpUrl(sharedText)
+            if (extractedUrl != null) {
+                showDirectDownloadInputDialog(preselectedUrl = extractedUrl)
+            } else {
+                Toast.makeText(this, R.string.download_intercept_invalid_url, Toast.LENGTH_SHORT).show()
+                if (isTaskRoot) finish()
+            }
+            return
+        }
+
+        val uri = intent.data ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri ?: return
         val scheme = uri.scheme?.lowercase()
 
         when {
@@ -315,7 +486,18 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
                 showTorrentInputDialog(preselectedMagnet = uri.toString())
             }
             scheme == "http" || scheme == "https" -> {
-                showDirectDownloadInputDialog(preselectedUrl = uri.toString())
+                if (!HttpDownloadInterceptManager.isEnabled(this)) {
+                    Toast.makeText(this, R.string.download_intercept_disabled_notice, Toast.LENGTH_SHORT).show()
+                    if (isTaskRoot) finish()
+                    return
+                }
+                val rawUrl = uri.toString()
+                if (HttpDownloadUrlExtractor.isValidHttpUrl(rawUrl)) {
+                    showDirectDownloadInputDialog(preselectedUrl = rawUrl)
+                } else {
+                    Toast.makeText(this, R.string.download_intercept_invalid_url, Toast.LENGTH_SHORT).show()
+                    if (isTaskRoot) finish()
+                }
             }
             scheme == "file" -> {
                 val path = uri.path
@@ -344,6 +526,9 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
     }
 
     private fun showDirectDownloadInputDialog(preselectedUrl: String? = null) {
+        activeDirectDownloadDialog?.takeIf { it.isShowing }?.dismiss()
+        activeDirectDownloadDialog = null
+
         val layoutRes = if (isTv) R.layout.dialog_direct_download_tv else R.layout.dialog_direct_download
         val dialogView = LayoutInflater.from(this).inflate(layoutRes, null, false)
 
@@ -388,13 +573,13 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
 
         btnStart?.setOnClickListener {
             val url = editUrl?.text?.toString()?.trim() ?: ""
-            if (url.isBlank() || (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true))) {
-                editUrl?.error = "Please enter a valid HTTP or HTTPS URL"
+            if (!HttpDownloadUrlExtractor.isValidHttpUrl(url)) {
+                editUrl?.error = getString(R.string.download_intercept_invalid_url)
                 return@setOnClickListener
             }
 
             val targetDir = DownloadPreferencesManager.getDownloadDir(this)
-            val fileName = url.substringBefore("?").substringAfterLast("/").ifBlank { "download" }
+            val fileName = HttpDownloadUrlExtractor.extractSafeFileName(url)
             val destFile = File(targetDir, fileName)
 
             if (destFile.exists()) {
@@ -433,8 +618,12 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
             if (activeDialogSaveLocationText == txtLocation) {
                 activeDialogSaveLocationText = null
             }
+            if (activeDirectDownloadDialog === dialog) {
+                activeDirectDownloadDialog = null
+            }
         }
 
+        activeDirectDownloadDialog = dialog
         dialog.show()
 
         if (isTv) {

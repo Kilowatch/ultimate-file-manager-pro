@@ -12,11 +12,13 @@ import java.io.File
  */
 object DownloadPreferencesManager {
 
-    private const val PREFS_NAME = "ufm_download_prefs"
+    const val PREFS_NAME = "ufm_download_prefs"
 
     private const val KEY_DOWNLOAD_DIR = "key_download_dir"
     private const val KEY_NETWORK_POLICY = "key_network_policy"
     private const val KEY_LEGAL_ACCEPTED_TIME = "key_legal_accepted_time"
+    private const val KEY_HTTP_INTERCEPT_ENABLED = "key_http_intercept_enabled"
+    private const val KEY_FALLBACK_BROWSER_PACKAGE = "key_fallback_browser_package"
 
     enum class NetworkPolicy {
         WIFI_ONLY,
@@ -82,5 +84,38 @@ object DownloadPreferencesManager {
     fun setLegalAccepted(context: Context, accepted: Boolean = true) {
         val time = if (accepted) System.currentTimeMillis() else 0L
         prefs(context).edit().putLong(KEY_LEGAL_ACCEPTED_TIME, time).apply()
+    }
+
+    /**
+     * Returns whether system-wide HTTP/HTTPS download interception is enabled.
+     * Disabled by default on fresh installs and upgrades.
+     */
+    fun isHttpInterceptEnabled(context: Context): Boolean {
+        return prefs(context).getBoolean(KEY_HTTP_INTERCEPT_ENABLED, false)
+    }
+
+    /**
+     * Persists the HTTP/HTTPS download interception toggle state.
+     */
+    fun setHttpInterceptEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_HTTP_INTERCEPT_ENABLED, enabled).apply()
+    }
+
+    /**
+     * Returns the user-selected fallback browser package for forwarding normal web pages
+     * when UFM is acting as the Smart Link Router (Default Browser).
+     */
+    fun getFallbackBrowserPackage(context: Context): String? {
+        return prefs(context).getString(KEY_FALLBACK_BROWSER_PACKAGE, null)?.takeIf { it.isNotBlank() }
+    }
+
+    fun setFallbackBrowserPackage(context: Context, packageName: String?) {
+        val editor = prefs(context).edit()
+        if (packageName.isNullOrBlank()) {
+            editor.remove(KEY_FALLBACK_BROWSER_PACKAGE)
+        } else {
+            editor.putString(KEY_FALLBACK_BROWSER_PACKAGE, packageName)
+        }
+        editor.apply()
     }
 }

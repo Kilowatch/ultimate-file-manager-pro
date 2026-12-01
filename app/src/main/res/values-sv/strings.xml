@@ -18442,6 +18442,68 @@ Anpassa teman, verktygsfältsikoner, visa standardinställningar, säkerhetskopi
     <string name="browser_guide_step_settings_hint">
 Tryck på Inställningar för att avsluta eller tryck på Klar
 </string>
+
+    <!-- System-Wide HTTP/HTTPS Download Interception -->
+    <string name="download_intercept_chooser_label">
+Ladda ner med UFM
+</string>
+    <string name="download_intercept_title">
+Avlyssna HTTP-nedladdningar
+</string>
+    <string name="download_intercept_subtitle_on">
+Aktiv — fångar fillänkar och dela webbadresser
+</string>
+    <string name="download_intercept_subtitle_on_browser">
+Aktiv – routing via %1$s
+</string>
+    <string name="download_intercept_subtitle_needs_default">
+Aktiverad — ställ in UFM som standardwebbläsare för direkta tryck
+</string>
+    <string name="download_intercept_subtitle_off">
+Inaktiverad – tryck för att fånga webbläsar- och applänkar
+</string>
+    <string name="download_intercept_dialog_title">
+Avlyssna HTTP-nedladdningar
+</string>
+    <string name="download_intercept_dialog_subtitle">
+Fånga nedladdningsbara länkar från valfri app, även när den är stängd
+</string>
+    <string name="download_intercept_point_links_title">
+Avlyssnar nedladdningsbara länkar
+</string>
+    <string name="download_intercept_point_links_desc">
+När den är inställd som din standardwebbläsare öppnas UFM Download Manager genom att trycka på nedladdningsbara länkar (APK, ZIP, PDF, MP4, ISO och mer) i WhatsApp, webbläsare eller valfri app – även när UFM är stängt.
+</string>
+    <string name="download_intercept_point_share_title">
+Sömlös webbläsargenomföring
+</string>
+    <string name="download_intercept_point_share_desc">
+Normala webbsidor vidarebefordras omedelbart till din valda webbläsare nedan utan avbrott. Du kan också använda Dela → \"Ladda ner med UFM\" för valfri länk.
+</string>
+    <string name="download_intercept_point_confirm_title">
+Bekräfta alltid och lätt att inaktivera
+</string>
+    <string name="download_intercept_point_confirm_desc">
+Varje avlyssnad nedladdning öppnar först den förifyllda bekräftelsedialogrutan. Om du stänger av detta återställs din vanliga webbläsare omedelbart.
+</string>
+    <string name="download_intercept_fallback_browser_label">
+Öppna vanliga webbsidor i
+</string>
+    <string name="download_intercept_no_other_browser">
+Ingen annan webbläsare hittades på den här enheten
+</string>
+    <string name="download_intercept_btn_enable">
+Aktivera och ställ in som standard
+</string>
+    <string name="download_intercept_invalid_url">
+Ingen giltig HTTP- eller HTTPS-nedladdningslänk hittades
+</string>
+    <string name="download_intercept_disabled_notice">
+HTTP-nedladdningsavlyssning är inaktiverad i Download Manager
+</string>
+    <string name="backup_pref_download_manager">
+Download Manager-inställningar
+</string>
 </resources>
 
 

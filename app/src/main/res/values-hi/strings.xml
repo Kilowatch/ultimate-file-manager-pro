@@ -18448,6 +18448,68 @@ Google Play ऑर्डर आईडी %1$s हमारे रिकॉर्
     <string name="browser_guide_step_settings_hint">
 समाप्त करने के लिए सेटिंग्स टैप करें, या संपन्न टैप करें
 </string>
+
+    <!-- System-Wide HTTP/HTTPS Download Interception -->
+    <string name="download_intercept_chooser_label">
+यूएफएम के साथ डाउनलोड करें
+</string>
+    <string name="download_intercept_title">
+HTTP डाउनलोड को रोकें
+</string>
+    <string name="download_intercept_subtitle_on">
+सक्रिय - फ़ाइल लिंक और शेयर यूआरएल कैप्चर करता है
+</string>
+    <string name="download_intercept_subtitle_on_browser">
+सक्रिय - %1$s के माध्यम से रूटिंग
+</string>
+    <string name="download_intercept_subtitle_needs_default">
+सक्षम - सीधे टैप के लिए यूएफएम को डिफ़ॉल्ट ब्राउज़र के रूप में सेट करें
+</string>
+    <string name="download_intercept_subtitle_off">
+अक्षम - ब्राउज़र और ऐप लिंक कैप्चर करने के लिए टैप करें
+</string>
+    <string name="download_intercept_dialog_title">
+HTTP डाउनलोड को रोकें
+</string>
+    <string name="download_intercept_dialog_subtitle">
+किसी भी ऐप से डाउनलोड करने योग्य लिंक को इंटरसेप्ट करें, बंद होने पर भी
+</string>
+    <string name="download_intercept_point_links_title">
+डाउनलोड करने योग्य लिंक को इंटरसेप्ट करता है
+</string>
+    <string name="download_intercept_point_links_desc">
+जब आपके डिफ़ॉल्ट ब्राउज़र के रूप में सेट किया जाता है, तो व्हाट्सएप, ब्राउज़र या किसी भी ऐप में डाउनलोड करने योग्य लिंक (एपीके, ज़िप, पीडीएफ, एमपी 4, आईएसओ, और अधिक) को टैप करने से यूएफएम डाउनलोड मैनेजर खुल जाता है - तब भी जब यूएफएम बंद हो।
+</string>
+    <string name="download_intercept_point_share_title">
+निर्बाध ब्राउज़र पासथ्रू
+</string>
+    <string name="download_intercept_point_share_desc">
+सामान्य वेब पेज बिना किसी रुकावट के तुरंत आपके चुने हुए ब्राउज़र पर अग्रेषित कर दिए जाते हैं। आप किसी भी लिंक के लिए शेयर → \"डाउनलोड विद यूएफएम\" का भी उपयोग कर सकते हैं।
+</string>
+    <string name="download_intercept_point_confirm_title">
+हमेशा पुष्टि करें और अक्षम करना आसान है
+</string>
+    <string name="download_intercept_point_confirm_desc">
+प्रत्येक इंटरसेप्टेड डाउनलोड पहले पहले से भरा हुआ पुष्टिकरण संवाद खोलता है। इसे बंद करने से आपका सामान्य ब्राउज़र तुरंत बहाल हो जाता है।
+</string>
+    <string name="download_intercept_fallback_browser_label">
+सामान्य वेब पेज खोलें
+</string>
+    <string name="download_intercept_no_other_browser">
+इस डिवाइस पर कोई अन्य वेब ब्राउज़र नहीं मिला
+</string>
+    <string name="download_intercept_btn_enable">
+सक्षम करें और डिफ़ॉल्ट सेट करें
+</string>
+    <string name="download_intercept_invalid_url">
+कोई वैध HTTP या HTTPS डाउनलोड लिंक नहीं मिला
+</string>
+    <string name="download_intercept_disabled_notice">
+डाउनलोड प्रबंधक में HTTP डाउनलोड अवरोधन अक्षम है
+</string>
+    <string name="backup_pref_download_manager">
+प्रबंधक सेटिंग्स डाउनलोड करें
+</string>
 </resources>
 
 

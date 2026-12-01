@@ -18470,6 +18470,68 @@ Tab 手势指南
     <string name="browser_guide_step_settings_hint">
 点击“设置”以完成，或点击“完成”
 </string>
+
+    <!-- System-Wide HTTP/HTTPS Download Interception -->
+    <string name="download_intercept_chooser_label">
+使用 UFM 下载
+</string>
+    <string name="download_intercept_title">
+拦截HTTP下载
+</string>
+    <string name="download_intercept_subtitle_on">
+活动 — 捕获文件链接和共享 URL
+</string>
+    <string name="download_intercept_subtitle_on_browser">
+活动 — 通过 %1$s 进行路由
+</string>
+    <string name="download_intercept_subtitle_needs_default">
+已启用 — 将 UFM 设置为直接点击的默认浏览器
+</string>
+    <string name="download_intercept_subtitle_off">
+已禁用 — 点击以捕获浏览器和应用程序链接
+</string>
+    <string name="download_intercept_dialog_title">
+拦截 HTTP 下载
+</string>
+    <string name="download_intercept_dialog_subtitle">
+拦截来自任何应用程序的可下载链接，即使已关闭
+</string>
+    <string name="download_intercept_point_links_title">
+拦截可下载链接
+</string>
+    <string name="download_intercept_point_links_desc">
+当设置为默认浏览器时，点击 WhatsApp、浏览器或任何应用程序中的可下载链接（APK、ZIP、PDF、MP4、ISO 等）即可打开 UFM 下载管理器 - 即使 UFM 已关闭。
+</string>
+    <string name="download_intercept_point_share_title">
+无缝浏览器直通
+</string>
+    <string name="download_intercept_point_share_desc">
+正常网页会立即转发到您选择的下面的浏览器，不会中断。您还可以对任何链接使用共享→“使用 UFM 下载”。
+</string>
+    <string name="download_intercept_point_confirm_title">
+始终确认并易于禁用
+</string>
+    <string name="download_intercept_point_confirm_desc">
+每个拦截的下载都会首先打开预先填充的确认对话框。关闭此功能会立即恢复正常浏览器。
+</string>
+    <string name="download_intercept_fallback_browser_label">
+打开正常网页
+</string>
+    <string name="download_intercept_no_other_browser">
+此设备上未找到其他网络浏览器
+</string>
+    <string name="download_intercept_btn_enable">
+启用并设置默认值
+</string>
+    <string name="download_intercept_invalid_url">
+找不到有效的 HTTP 或 HTTPS 下载链接
+</string>
+    <string name="download_intercept_disabled_notice">
+下载管理器中禁用 HTTP 下载拦截
+</string>
+    <string name="backup_pref_download_manager">
+下载管理器设置
+</string>
 </resources>
 
 

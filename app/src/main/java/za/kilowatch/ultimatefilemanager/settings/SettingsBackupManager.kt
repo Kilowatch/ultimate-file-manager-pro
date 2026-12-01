@@ -315,6 +315,10 @@ object SettingsBackupManager {
             add("ufm_tv_server_prefs",   context.getString(R.string.backup_pref_tv_server))
         }
         add("ufm_foss_update_prefs", context.getString(R.string.backup_pref_foss_update))
+        add(
+            za.kilowatch.ultimatefilemanager.download.DownloadPreferencesManager.PREFS_NAME,
+            context.getString(R.string.backup_pref_download_manager)
+        )
 
         val shares = NetworkShareRepository.getInstance(context).getAll()
         for (share in shares) {
@@ -648,7 +652,8 @@ object SettingsBackupManager {
                 "grid_text_position_prefs"  to R.string.backup_pref_grid_text_position,
                 "ufm_view_style_prefs_v2"   to R.string.backup_pref_view_styles,
                 "prefs_duplicate_retention" to R.string.backup_pref_duplicate_retention,
-                "viewer_transfer_prefs"     to R.string.backup_pref_viewer_transfer
+                "viewer_transfer_prefs"     to R.string.backup_pref_viewer_transfer,
+                za.kilowatch.ultimatefilemanager.download.DownloadPreferencesManager.PREFS_NAME to R.string.backup_pref_download_manager
             )
             while (keys.hasNext()) {
                 val key = keys.next()
@@ -770,6 +775,7 @@ object SettingsBackupManager {
                     // next read reloads the restored file instead of serving stale pre-restore data.
                     za.kilowatch.ultimatefilemanager.storage.FileTagsManager.invalidateCache()
                     IndexIndicatorPreferenceManager.clearCache()
+                    za.kilowatch.ultimatefilemanager.download.HttpDownloadInterceptManager.syncComponentState(context)
                 }
 
                 val sharesArr = root.optJSONArray("network_shares")

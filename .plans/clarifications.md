@@ -1,31 +1,32 @@
-# Clarifications: Configurable Index Indicator & Automatic Everywhere Indexing
+# Clarifications: System-Wide HTTP/HTTPS Download Interception
 
 ## Status
-Answers received — ready for `/plan` (and `/tasks` once the plan is approved)
+Answers received — ready for `/plan` (and `/tasks` once `/plan` is approved)
 
 ## Questions and Answers
 
 ### UI and Layout
-**Q1.** Quick Setup Wizard UI: Include a live mini preview of the lightning bolt badge?
-**A:** Yes — include a live mini file/folder row preview that toggles the lightning bolt badge on/off as the user switches between Hide and Show.
+**Q1.** Where in the Download Manager should the "Intercept HTTP Downloads" enable/disable toggle be placed?
+**A:** Compact glass toggle card directly on the Download Manager screen (below the Direct/Torrent cards on Mobile; in the left sidebar on TV), following `UFMStandard`.
 
-**Q2.** Settings card icon: How should the lightning bolt icon be registered?
-**A:** Reuse `ic_lightning` and register it as a customizable Settings card icon in Icon Customization (following the Icon Registration Checklist for settings card icons).
+**Q2.** The existing Direct Download dialog has a URL field and destination folder picker (auto-detecting the filename). How should intercepted links use it?
+**A:** Reuse the existing Direct Download dialog as-is (pre-filled URL + destination folder; filename auto-detected). No separate filename input field is needed.
 
 ### Navigation and Entry Points
-**Q3.** Quick Setup Wizard placement: Where should the Index Indicator step appear?
-**A:** Right after Hidden Files (Step 10 of 12 on Mobile, Step 7 of 9 on TV).
+**Q3.** What label should appear in Android's system "Open with" and "Share" menus when HTTP download interception is enabled?
+**A:** `"Download with UFM"` (distinct, clear action label in Open-With and Share sheets; localized via `strings.xml`).
 
-### Business Logic & Automatic Indexing
-**Q4.** External/background change sync strategy when UFM is closed?
-**A:** Live OS monitoring while UFM is running + fast incremental reconciliation on every app launch/resume (no periodic background WorkManager job while closed).
-
-**Q5.** Sync UX & open folder refresh behavior when automatic indexing runs?
-**A:** Run silently (no toasts/dialogs) and auto-refresh the currently open folder's list, index badges, and folder sizes when changes affect it.
+### Error Handling
+**Q4.** If a user shares text containing no valid HTTP/HTTPS URL to UFM while UFM was closed, how should it behave?
+**A:** Show a toast error message and close back to the previous app if UFM was cold-launched for that share.
 
 ## Spec / Plan Impact
-- **spec.md:** No breaking changes required — all 5 answers refine existing functional and non-functional requirements (FR-05, FR-07, FR-08, FR-13, FR-15, NFR-02).
-- **plan.md:** Not yet created. These confirmed answers will directly guide `/plan` architecture and `/tasks` breakdown.
+- **`spec.md` minor clarification (no rewrite required):** User Story 6 mentions verifying the filename; per **Q2**, the existing Direct Download dialog is reused as-is (pre-filled URL + destination folder with automatic filename detection, no new filename text field).
+- **`plan.md`:** Not yet created for this feature. All four answers above will directly inform `/plan`:
+  - Inline `UFMStandard` glass toggle card in both Mobile (`activity_download_manager.xml`) and TV (`activity_download_manager_tv.xml`) layouts.
+  - Reuse existing `dialog_direct_download.xml` / `dialog_direct_download_tv.xml` as-is.
+  - System chooser / Share target label set to `"Download with UFM"` (translatable string resource).
+  - Invalid/missing HTTP(S) URL on cold-launched external share shows a toast and finishes the activity cleanly.
 
-## Confirmed — Ready for /plan & /tasks
-All clarification questions have been answered and recorded. No spec changes are outstanding. Run `/plan` next to design the implementation architecture, then `/tasks` to generate the ordered task checklist.
+## Confirmed — Ready for Next Phase
+All ambiguities have been resolved and recorded. Since `/plan` has not been run for this feature yet, proceed with `/plan` next, followed by `/tasks`.

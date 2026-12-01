@@ -18471,6 +18471,68 @@ Sesuaikan tema, ikon toolbar, tampilan default, cadangan, dan banyak lagi. Anda 
     <string name="browser_guide_step_settings_hint">
 Ketuk Pengaturan untuk menyelesaikan, atau ketuk Selesai
 </string>
+
+    <!-- System-Wide HTTP/HTTPS Download Interception -->
+    <string name="download_intercept_chooser_label">
+Unduh dengan UFM
+</string>
+    <string name="download_intercept_title">
+Cegat unduhan HTTP
+</string>
+    <string name="download_intercept_subtitle_on">
+Aktif — menangkap tautan file &amp; Bagikan URL
+</string>
+    <string name="download_intercept_subtitle_on_browser">
+Aktif — perutean melalui %1$s
+</string>
+    <string name="download_intercept_subtitle_needs_default">
+Diaktifkan — atur UFM sebagai Browser Default untuk ketukan langsung
+</string>
+    <string name="download_intercept_subtitle_off">
+Dinonaktifkan — ketuk untuk mengambil tautan browser &amp; aplikasi
+</string>
+    <string name="download_intercept_dialog_title">
+Cegat Unduhan HTTP
+</string>
+    <string name="download_intercept_dialog_subtitle">
+Cegat tautan yang dapat diunduh dari aplikasi apa pun, bahkan saat ditutup
+</string>
+    <string name="download_intercept_point_links_title">
+Mencegat Tautan yang Dapat Diunduh
+</string>
+    <string name="download_intercept_point_links_desc">
+Saat ditetapkan sebagai Browser Default Anda, mengetuk tautan yang dapat diunduh (APK, ZIP, PDF, MP4, ISO, dan lainnya) di WhatsApp, browser, atau aplikasi apa pun akan membuka Pengelola Unduhan UFM — bahkan saat UFM ditutup.
+</string>
+    <string name="download_intercept_point_share_title">
+Passthrough Browser yang Mulus
+</string>
+    <string name="download_intercept_point_share_desc">
+Halaman web normal diteruskan langsung ke browser pilihan Anda di bawah tanpa gangguan. Anda juga dapat menggunakan Bagikan → \"Unduh dengan UFM\" untuk tautan apa pun.
+</string>
+    <string name="download_intercept_point_confirm_title">
+Selalu Konfirmasi &amp; Mudah Dinonaktifkan
+</string>
+    <string name="download_intercept_point_confirm_desc">
+Setiap unduhan yang dicegat akan membuka dialog konfirmasi yang telah diisi sebelumnya terlebih dahulu. Mematikan ini akan segera memulihkan browser normal Anda.
+</string>
+    <string name="download_intercept_fallback_browser_label">
+Buka halaman web normal di
+</string>
+    <string name="download_intercept_no_other_browser">
+Tidak ada browser web lain yang ditemukan di perangkat ini
+</string>
+    <string name="download_intercept_btn_enable">
+Aktifkan &amp; Tetapkan Default
+</string>
+    <string name="download_intercept_invalid_url">
+Tidak ditemukan tautan unduhan HTTP atau HTTPS yang valid
+</string>
+    <string name="download_intercept_disabled_notice">
+Intersepsi unduhan HTTP dinonaktifkan di Pengelola Unduhan
+</string>
+    <string name="backup_pref_download_manager">
+Unduh Pengaturan Manajer
+</string>
 </resources>
 
 

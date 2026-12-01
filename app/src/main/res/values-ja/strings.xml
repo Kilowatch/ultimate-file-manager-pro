@@ -18472,6 +18472,68 @@ Google Play 注文 ID %1$s が記録に見つかりませんでした。\n
     <string name="browser_guide_step_settings_hint">
 「設定」をタップして終了するか、「完了」をタップします
 </string>
+
+    <!-- System-Wide HTTP/HTTPS Download Interception -->
+    <string name="download_intercept_chooser_label">
+UFMでダウンロード
+</string>
+    <string name="download_intercept_title">
+HTTPダウンロードを傍受する
+</string>
+    <string name="download_intercept_subtitle_on">
+アクティブ — ファイルリンクをキャプチャし、URL を共有します
+</string>
+    <string name="download_intercept_subtitle_on_browser">
+アクティブ — %1$s 経由のルーティング
+</string>
+    <string name="download_intercept_subtitle_needs_default">
+有効 — UFM を直接タップのデフォルトブラウザとして設定します
+</string>
+    <string name="download_intercept_subtitle_off">
+無効 — タップしてブラウザとアプリのリンクをキャプチャします
+</string>
+    <string name="download_intercept_dialog_title">
+HTTP ダウンロードを傍受する
+</string>
+    <string name="download_intercept_dialog_subtitle">
+閉じているときでも、あらゆるアプリからのダウンロード可能なリンクを傍受する
+</string>
+    <string name="download_intercept_point_links_title">
+ダウンロード可能なリンクを傍受する
+</string>
+    <string name="download_intercept_point_links_desc">
+デフォルトのブラウザとして設定すると、WhatsApp、ブラウザ、または任意のアプリでダウンロード可能なリンク (APK、ZIP、PDF、MP4、ISO など) をタップすると、UFM が閉じている場合でも UFM ダウンロード マネージャーが開きます。
+</string>
+    <string name="download_intercept_point_share_title">
+シームレスなブラウザパススルー
+</string>
+    <string name="download_intercept_point_share_desc">
+通常の Web ページは、中断されることなく、選択したブラウザに即座に転送されます。任意のリンクで [共有] → [UFM でダウンロード] を使用することもできます。
+</string>
+    <string name="download_intercept_point_confirm_title">
+常に確認&amp;簡単に無効化
+</string>
+    <string name="download_intercept_point_confirm_desc">
+ダウンロードが傍受されるたびに、最初に事前に入力された確認ダイアログが開きます。これをオフにすると、通常のブラウザがすぐに復元されます。
+</string>
+    <string name="download_intercept_fallback_browser_label">
+通常の Web ページを開く
+</string>
+    <string name="download_intercept_no_other_browser">
+このデバイスには他の Web ブラウザが見つかりません
+</string>
+    <string name="download_intercept_btn_enable">
+有効にしてデフォルトに設定
+</string>
+    <string name="download_intercept_invalid_url">
+有効な HTTP または HTTPS のダウンロード リンクが見つかりません
+</string>
+    <string name="download_intercept_disabled_notice">
+ダウンロード マネージャーで HTTP ダウンロード インターセプトが無効になっています
+</string>
+    <string name="backup_pref_download_manager">
+ダウンロードマネージャーの設定
+</string>
 </resources>
 
 

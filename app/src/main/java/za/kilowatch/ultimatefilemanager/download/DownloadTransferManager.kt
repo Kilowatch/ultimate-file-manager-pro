@@ -276,8 +276,10 @@ object DownloadTransferManager {
     fun startHttpDownload(context: Context, url: String, targetFolder: File, customFileName: String? = null) {
         initEnginesIfNeeded(context)
         val id = UUID.randomUUID().toString()
-        val defaultName = url.substringBefore("?").substringAfterLast("/").ifBlank { "download" }
-        val fileName = customFileName ?: defaultName
+        val defaultName = HttpDownloadUrlExtractor.extractSafeFileName(url)
+        val fileName = customFileName?.takeIf {
+            it.isNotBlank() && it != "." && it != ".." && !it.contains("/") && !it.contains("\\")
+        } ?: defaultName
 
         val item = TransferItem(
             id = id,

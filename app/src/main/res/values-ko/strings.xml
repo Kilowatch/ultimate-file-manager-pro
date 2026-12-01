@@ -18471,6 +18471,68 @@ Twin Window를 탭하여 미리 보거나 다음을 탭하세요.
     <string name="browser_guide_step_settings_hint">
 설정을 탭하여 완료하거나 완료를 탭하세요.
 </string>
+
+    <!-- System-Wide HTTP/HTTPS Download Interception -->
+    <string name="download_intercept_chooser_label">
+UFM으로 다운로드
+</string>
+    <string name="download_intercept_title">
+HTTP 다운로드 차단
+</string>
+    <string name="download_intercept_subtitle_on">
+활성 — 파일 링크 및 공유 URL 캡처
+</string>
+    <string name="download_intercept_subtitle_on_browser">
+활성 — %1$s을(를) 통한 라우팅
+</string>
+    <string name="download_intercept_subtitle_needs_default">
+활성화됨 - UFM을 직접 탭을 위한 기본 브라우저로 설정
+</string>
+    <string name="download_intercept_subtitle_off">
+비활성화됨 - 브라우저 및 앱 링크를 캡처하려면 탭하세요.
+</string>
+    <string name="download_intercept_dialog_title">
+HTTP 다운로드 차단
+</string>
+    <string name="download_intercept_dialog_subtitle">
+닫혀 있는 경우에도 모든 앱에서 다운로드 가능한 링크를 차단합니다.
+</string>
+    <string name="download_intercept_point_links_title">
+다운로드 가능한 링크를 가로챕니다
+</string>
+    <string name="download_intercept_point_links_desc">
+기본 브라우저로 설정한 경우 WhatsApp, 브라우저 또는 모든 앱에서 다운로드 가능한 링크(APK, ZIP, PDF, MP4, ISO 등)를 탭하면 UFM이 닫힌 경우에도 UFM 다운로드 관리자가 열립니다.
+</string>
+    <string name="download_intercept_point_share_title">
+원활한 브라우저 패스스루
+</string>
+    <string name="download_intercept_point_share_desc">
+일반 웹페이지는 중단 없이 아래에서 선택한 브라우저로 즉시 전달됩니다. 모든 링크에 대해 공유 → \"UFM으로 다운로드\"를 사용할 수도 있습니다.
+</string>
+    <string name="download_intercept_point_confirm_title">
+항상 확인하고 쉽게 비활성화할 수 있습니다.
+</string>
+    <string name="download_intercept_point_confirm_desc">
+차단된 모든 다운로드는 먼저 미리 채워진 확인 대화 상자를 엽니다. 이 기능을 끄면 일반 브라우저가 즉시 복원됩니다.
+</string>
+    <string name="download_intercept_fallback_browser_label">
+다음에서 일반 웹페이지를 엽니다.
+</string>
+    <string name="download_intercept_no_other_browser">
+이 기기에서 다른 웹 브라우저를 찾을 수 없습니다.
+</string>
+    <string name="download_intercept_btn_enable">
+기본값 활성화 및 설정
+</string>
+    <string name="download_intercept_invalid_url">
+유효한 HTTP 또는 HTTPS 다운로드 링크를 찾을 수 없습니다.
+</string>
+    <string name="download_intercept_disabled_notice">
+다운로드 관리자에서 HTTP 다운로드 차단이 비활성화되었습니다.
+</string>
+    <string name="backup_pref_download_manager">
+다운로드 관리자 설정
+</string>
 </resources>
 
 

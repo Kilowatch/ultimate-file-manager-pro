@@ -6515,6 +6515,28 @@
     <string name="browser_guide_step_settings_title">App Settings</string>
     <string name="browser_guide_step_settings_desc">Customize themes, toolbar icons, view defaults, backups, and more. You can replay this guide anytime from Quick Guide above.</string>
     <string name="browser_guide_step_settings_hint">Tap Settings to finish, or tap Done</string>
+
+    <!-- System-Wide HTTP/HTTPS Download Interception -->
+    <string name="download_intercept_chooser_label">Download with UFM</string>
+    <string name="download_intercept_title">Intercept HTTP downloads</string>
+    <string name="download_intercept_subtitle_on">Active — captures file links &amp; Share URLs</string>
+    <string name="download_intercept_subtitle_on_browser">Active — routing via %1$s</string>
+    <string name="download_intercept_subtitle_needs_default">Enabled — set UFM as Default Browser for direct taps</string>
+    <string name="download_intercept_subtitle_off">Disabled — tap to capture browser &amp; app links</string>
+    <string name="download_intercept_dialog_title">Intercept HTTP Downloads</string>
+    <string name="download_intercept_dialog_subtitle">Intercept downloadable links from any app, even when closed</string>
+    <string name="download_intercept_point_links_title">Intercepts Downloadable Links</string>
+    <string name="download_intercept_point_links_desc">When set as your Default Browser, tapping downloadable links (APK, ZIP, PDF, MP4, ISO, and more) in WhatsApp, browsers, or any app opens UFM Download Manager — even when UFM is closed.</string>
+    <string name="download_intercept_point_share_title">Seamless Browser Passthrough</string>
+    <string name="download_intercept_point_share_desc">Normal web pages are forwarded instantly to your chosen browser below with no interruption. You can also use Share → \"Download with UFM\" for any link.</string>
+    <string name="download_intercept_point_confirm_title">Always Confirm &amp; Easy to Disable</string>
+    <string name="download_intercept_point_confirm_desc">Every intercepted download opens the pre-filled confirmation dialog first. Turning this off restores your normal browser immediately.</string>
+    <string name="download_intercept_fallback_browser_label">Open normal web pages in</string>
+    <string name="download_intercept_no_other_browser">No other web browser found on this device</string>
+    <string name="download_intercept_btn_enable">Enable &amp; Set Default</string>
+    <string name="download_intercept_invalid_url">No valid HTTP or HTTPS download link found</string>
+    <string name="download_intercept_disabled_notice">HTTP download interception is disabled in Download Manager</string>
+    <string name="backup_pref_download_manager">Download Manager Settings</string>
 </resources>
 
 

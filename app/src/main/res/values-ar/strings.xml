@@ -18473,6 +18473,68 @@ Bookmark Hub
     <string name="browser_guide_step_settings_hint">
 اضغط على الإعدادات للإنهاء، أو اضغط على تم
 </string>
+
+    <!-- System-Wide HTTP/HTTPS Download Interception -->
+    <string name="download_intercept_chooser_label">
+تحميل مع UFM
+</string>
+    <string name="download_intercept_title">
+اعتراض تنزيلات HTTP
+</string>
+    <string name="download_intercept_subtitle_on">
+نشط — يلتقط روابط الملفات ويشارك عناوين URL
+</string>
+    <string name="download_intercept_subtitle_on_browser">
+نشط — التوجيه عبر %1$s
+</string>
+    <string name="download_intercept_subtitle_needs_default">
+ممكّن — قم بتعيين UFM كمتصفح افتراضي للنقرات المباشرة
+</string>
+    <string name="download_intercept_subtitle_off">
+معطل — انقر لالتقاط روابط المتصفح والتطبيق
+</string>
+    <string name="download_intercept_dialog_title">
+اعتراض تنزيلات HTTP
+</string>
+    <string name="download_intercept_dialog_subtitle">
+اعتراض الروابط القابلة للتنزيل من أي تطبيق، حتى عندما يكون مغلقًا
+</string>
+    <string name="download_intercept_point_links_title">
+يعترض الروابط القابلة للتحميل
+</string>
+    <string name="download_intercept_point_links_desc">
+عند تعيينه كمتصفح افتراضي، يؤدي النقر فوق الروابط القابلة للتنزيل (APK وZIP وPDF وMP4 وISO والمزيد) في WhatsApp أو المتصفحات أو أي تطبيق إلى فتح UFM Download Manager - حتى عندما يكون UFM مغلقًا.
+</string>
+    <string name="download_intercept_point_share_title">
+عبور متصفح سلس
+</string>
+    <string name="download_intercept_point_share_desc">
+تتم إعادة توجيه صفحات الويب العادية على الفور إلى المتصفح الذي اخترته أدناه دون انقطاع. يمكنك أيضًا استخدام مشاركة → \"التنزيل باستخدام UFM\" لأي رابط.
+</string>
+    <string name="download_intercept_point_confirm_title">
+قم دائمًا بالتأكيد وسهل التعطيل
+</string>
+    <string name="download_intercept_point_confirm_desc">
+يفتح كل تنزيل يتم اعتراضه مربع حوار التأكيد المملوء مسبقًا أولاً. يؤدي إيقاف تشغيل هذا إلى استعادة متصفحك العادي على الفور.
+</string>
+    <string name="download_intercept_fallback_browser_label">
+فتح صفحات الويب العادية في
+</string>
+    <string name="download_intercept_no_other_browser">
+لم يتم العثور على متصفح ويب آخر على هذا الجهاز
+</string>
+    <string name="download_intercept_btn_enable">
+تمكين وتعيين الافتراضي
+</string>
+    <string name="download_intercept_invalid_url">
+لم يتم العثور على رابط تنزيل HTTP أو HTTPS صالح
+</string>
+    <string name="download_intercept_disabled_notice">
+تم تعطيل اعتراض تنزيل HTTP في Download Manager
+</string>
+    <string name="backup_pref_download_manager">
+إعدادات مدير التحميل
+</string>
 </resources>
 
 
