@@ -1145,12 +1145,25 @@ object CrashReportManager {
     ): Boolean {
         if (topFrame == null) return false
 
-        // 1. Top frame must be in android.icu, java.text, or android.text.format
+        val hasFormatterBidiWrap = mainStackTrace.any { frame ->
+            frame.className == "android.text.format.Formatter" && frame.methodName == "bidiWrap"
+        }
+
+        // 1. Top frame must be in android.icu, java.text, android.text.format, or
+        //    the Formatter.bidiWrap locale/RTL helper chain (TextUtils / BidiFormatter / DisplayProperties / Optional)
         val isTopFrameFormatterOrIcu =
             topFrame.className == "android.text.format.Formatter" ||
             topFrame.className.startsWith("android.text.format.") ||
             topFrame.className.startsWith("android.icu.") ||
-            topFrame.className.startsWith("java.text.")
+            topFrame.className.startsWith("java.text.") ||
+            (hasFormatterBidiWrap && (
+                topFrame.className == "android.text.TextUtils" ||
+                topFrame.className == "android.text.BidiFormatter" ||
+                topFrame.className.startsWith("android.text.BidiFormatter$") ||
+                topFrame.className == "android.sysprop.DisplayProperties" ||
+                topFrame.className == "android.os.SystemProperties" ||
+                topFrame.className == "java.util.Optional"
+            ))
 
         if (!isTopFrameFormatterOrIcu) {
             return false

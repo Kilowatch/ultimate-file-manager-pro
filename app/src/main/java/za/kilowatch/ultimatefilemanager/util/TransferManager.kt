@@ -7,7 +7,9 @@ import android.util.Log
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.UfmApplication
 import java.util.concurrent.CopyOnWriteArraySet
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.abs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -38,11 +40,19 @@ import kotlinx.coroutines.launch
 object TransferManager {
 
     private const val TAG = "TransferManager"
+    private const val UI_PROGRESS_INTERVAL_MS = 66L // ~15 fps cap on main-thread UI progress updates
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val idGen = AtomicLong(0L)
 
     private data class Active(val handle: Long, val job: Job, val impl: SessionImpl)
+    private data class UiProgressSnapshot(
+        val fileName: String,
+        val bytesCopied: Long,
+        val totalBytes: Long,
+        val fileIndex: Int,
+        val totalFiles: Int
+    )
 
     private val activeSet = CopyOnWriteArraySet<Active>()
 
@@ -223,6 +233,7 @@ object TransferManager {
         )
         // Release the singleton UI reference now the transfer is done — prevents retaining a
         // destroyed Activity indefinitely. A recreated Activity re-attaches via observeActive.
+        impl.clearPendingUiProgress()
         val ui = interactiveUi
         interactiveUi = null
         if (ui != null) {
@@ -356,9 +367,40 @@ object TransferManager {
         private val activeInputs = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<java.io.InputStream, Boolean>())
         private val activeOutputs = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<java.io.OutputStream, Boolean>())
 
+        // UI progress throttle & latest-snapshot coalescing (prevents flooding main looper
+        // when CopyHelper emits progress on every 256 KB read or across thousands of small files).
+        private val pendingUiProgress = AtomicReference<UiProgressSnapshot?>(null)
+        private val uiProgressScheduled = AtomicBoolean(false)
+        @Volatile private var lastUiProgressMs = 0L
+        @Volatile private var lastUiFileIndex = -1
+
         // notification throttle
         @Volatile private var lastNotifMs = 0L
         @Volatile private var lastNotifPercent = -1
+
+        fun clearPendingUiProgress() {
+            pendingUiProgress.set(null)
+        }
+
+        private fun drainUiProgress() {
+            uiProgressScheduled.set(false)
+            val snapshot = pendingUiProgress.getAndSet(null) ?: return
+            val ui = interactiveUi
+            if (ui != null && uiIsAlive(ui)) {
+                runCatching {
+                    ui.onProgress(
+                        snapshot.fileName,
+                        snapshot.bytesCopied,
+                        snapshot.totalBytes,
+                        snapshot.fileIndex,
+                        snapshot.totalFiles
+                    )
+                }
+            }
+            if (pendingUiProgress.get() != null && uiProgressScheduled.compareAndSet(false, true)) {
+                postOnMain { drainUiProgress() }
+            }
+        }
 
         override fun checkCancelled() {
             if (cancelled) throw CancellationException("Transfer cancelled by user")
@@ -552,15 +594,25 @@ object TransferManager {
             fileIndex: Int,
             totalFiles: Int
         ) {
+            val now = SystemClock.elapsedRealtime()
             val ui = interactiveUi
             if (ui != null && uiIsAlive(ui)) {
-                postOnMain {
-                    runCatching { ui.onProgress(fileName, bytesCopied, totalBytes, fileIndex, totalFiles) }
+                val isBoundary = bytesCopied == 0L ||
+                    fileIndex != lastUiFileIndex ||
+                    (totalBytes > 0L && bytesCopied >= totalBytes)
+                if (isBoundary || now - lastUiProgressMs >= UI_PROGRESS_INTERVAL_MS) {
+                    lastUiProgressMs = now
+                    lastUiFileIndex = fileIndex
+                    pendingUiProgress.set(
+                        UiProgressSnapshot(fileName, bytesCopied, totalBytes, fileIndex, totalFiles)
+                    )
+                    if (uiProgressScheduled.compareAndSet(false, true)) {
+                        postOnMain { drainUiProgress() }
+                    }
                 }
             }
 
             // Throttled notification update (~every 400 ms or when % jumps ≥ 5).
-            val now = SystemClock.elapsedRealtime()
             val percent = if (totalBytes > 0) ((bytesCopied * 100L) / totalBytes).toInt() else -1
             if (now - lastNotifMs < 400L &&
                 (percent < 0 || abs(percent - lastNotifPercent) < 5)

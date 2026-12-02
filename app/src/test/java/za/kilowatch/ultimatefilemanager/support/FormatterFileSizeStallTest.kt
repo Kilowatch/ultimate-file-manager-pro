@@ -115,4 +115,51 @@ class FormatterFileSizeStallTest {
 
         assertFalse(CrashReportManager.isFormatterFileSizeStall(topFrame, stackTrace))
     }
+
+    @Test
+    fun identifiesFormatterBidiWrapDisplayPropertiesStall() {
+        val topFrame = StackTraceElement(
+            "java.util.Optional",
+            "ofNullable",
+            "Optional.java",
+            128
+        )
+        val stackTrace = arrayOf(
+            topFrame,
+            StackTraceElement("android.sysprop.DisplayProperties", "debug_force_rtl", "DisplayProperties.java", 183),
+            StackTraceElement("android.text.TextUtils", "getLayoutDirectionFromLocale", "TextUtils.java", 2116),
+            StackTraceElement("android.text.format.Formatter", "bidiWrap", "Formatter.java", 77),
+            StackTraceElement("android.text.format.Formatter", "formatFileSize", "Formatter.java", 112),
+            StackTraceElement("android.text.format.Formatter", "formatFileSize", "Formatter.java", 103),
+            StackTraceElement("jk3", "b", "r8-map-id-15a1a19c7c875c399b036af2e756d133f06df297dcb28465d746e64726387805", 30),
+            StackTraceElement("ofa", "invoke", "r8-map-id-15a1a19c7c875c399b036af2e756d133f06df297dcb28465d746e64726387805", 13),
+            StackTraceElement("x1", "run", "r8-map-id-15a1a19c7c875c399b036af2e756d133f06df297dcb28465d746e64726387805", 573),
+            StackTraceElement("android.os.Handler", "handleCallback", "Handler.java", 958),
+            StackTraceElement("android.os.Handler", "dispatchMessage", "Handler.java", 99),
+            StackTraceElement("android.os.Looper", "loopOnce", "Looper.java", 205),
+            StackTraceElement("android.os.Looper", "loop", "Looper.java", 294),
+            StackTraceElement("android.app.ActivityThread", "main", "ActivityThread.java", 8177)
+        )
+
+        assertTrue(CrashReportManager.isFormatterFileSizeStall(topFrame, stackTrace))
+    }
+
+    @Test
+    fun rejectsOptionalTopFrameWithoutBidiWrap() {
+        val topFrame = StackTraceElement(
+            "java.util.Optional",
+            "ofNullable",
+            "Optional.java",
+            128
+        )
+        val stackTrace = arrayOf(
+            topFrame,
+            StackTraceElement("android.text.format.Formatter", "formatFileSize", "Formatter.java", 112),
+            StackTraceElement("android.os.Handler", "dispatchMessage", "Handler.java", 99),
+            StackTraceElement("android.os.Looper", "loopOnce", "Looper.java", 205),
+            StackTraceElement("android.app.ActivityThread", "main", "ActivityThread.java", 8177)
+        )
+
+        assertFalse(CrashReportManager.isFormatterFileSizeStall(topFrame, stackTrace))
+    }
 }
