@@ -2072,6 +2072,113 @@ object CrashReportManager {
         return noBlockingPrimitives
     }
 
+    /**
+     * Filter 95: Main thread is sampled inside single-line `BoringLayout` / `TextLine` /
+     * `Paint.nGetRunCharacterAdvance` glyph-advance measurement while a main-looper Runnable
+     * updates a `TextView` via `TextView.setText` -> `checkForRelayout` -> `makeNewLayout` ->
+     * `makeSingleLayout` -> `BoringLayout.isBoring` -> `TextLine.metrics` -> `TextLine.measure` ->
+     * `TextLine.measureRun` -> `TextLine.handleRun` -> `TextLine.handleText` ->
+     * `TextLine.getRunAdvance` -> `Paint.getRunCharacterAdvance` -> `Paint.nGetRunCharacterAdvance`
+     * (reported on Haier Haier MatrixTV DE, Android 14 / SDK 34, app 2.2.6-GOOGLE).
+     *
+     * This is the single-line `BoringLayout` / `TextLine` / `Paint` counterpart to Filter 65
+     * (`isTextViewSetTextLineBreakerStall`) and Filter 94 (`isTextViewSetTextStaticLayoutStall`),
+     * triggered when `TextView.makeSingleLayout` evaluates `BoringLayout.isBoring` during an
+     * in-memory `TextView.setText` relayout dispatched by a main-looper Runnable (`run()` sitting
+     * directly on `Handler.handleCallback`). Standard in-memory `Paint.nGetRunCharacterAdvance` /
+     * `BoringLayout.isBoring` glyph measurement on a UI `TextView` cannot by itself hold the main
+     * thread for >5 s; the stall is CPU contention / background worker starvation on low-end
+     * Android TV hardware (concurrent network transfer, DLNA/SSDP, NanoHttpd, and coroutine
+     * workers) or a post-stall backlog sample. Genuine freezes with app business logic frames
+     * (`APP_PACKAGE`) or any blocking primitive (lock, file/network/database I/O, or binder
+     * transaction) continue to be reported.
+     */
+    fun isTextViewSetTextBoringLayoutStall(
+        topFrame: StackTraceElement?,
+        mainStackTrace: Array<StackTraceElement>
+    ): Boolean {
+        if (topFrame == null) return false
+
+        // 1. Top frame must be inside Paint glyph advance/metrics, TextLine measurement, or BoringLayout
+        val isTopFrameBoringMeasure =
+            (topFrame.className == "android.graphics.Paint" &&
+             (topFrame.methodName == "nGetRunCharacterAdvance" ||
+              topFrame.methodName == "getRunCharacterAdvance" ||
+              topFrame.methodName == "nGetRunAdvance" ||
+              topFrame.methodName == "getRunAdvance" ||
+              topFrame.methodName == "nGetFontMetricsInt" ||
+              topFrame.methodName == "getFontMetricsInt")) ||
+            (topFrame.className == "android.text.TextLine" &&
+             (topFrame.methodName == "getRunAdvance" ||
+              topFrame.methodName == "handleText" ||
+              topFrame.methodName == "handleRun" ||
+              topFrame.methodName == "measureRun" ||
+              topFrame.methodName == "measure" ||
+              topFrame.methodName == "metrics" ||
+              topFrame.methodName == "expandMetricsFromPaint")) ||
+            (topFrame.className == "android.text.BoringLayout" &&
+             (topFrame.methodName == "isBoring" ||
+              topFrame.methodName == "init" ||
+              topFrame.methodName == "make" ||
+              topFrame.methodName == "replaceOrMake"))
+        if (!isTopFrameBoringMeasure) {
+            return false
+        }
+
+        // 2. Must pass through BoringLayout and TextView layout relayout frames
+        val hasBoringLayout = mainStackTrace.any {
+            it.className == "android.text.BoringLayout" &&
+            (it.methodName == "isBoring" || it.methodName == "init" ||
+             it.methodName == "make" || it.methodName == "replaceOrMake")
+        }
+        val hasTextViewLayout = mainStackTrace.any {
+            it.className == "android.widget.TextView" &&
+            (it.methodName == "makeNewLayout" || it.methodName == "makeSingleLayout")
+        } && mainStackTrace.any {
+            it.className == "android.widget.TextView" && it.methodName == "checkForRelayout"
+        }
+        if (!hasBoringLayout || !hasTextViewLayout) {
+            return false
+        }
+
+        // 3. Must be triggered by TextView.setText
+        val hasTextViewSetText = mainStackTrace.any {
+            it.className == "android.widget.TextView" && it.methodName == "setText"
+        }
+        if (!hasTextViewSetText) {
+            return false
+        }
+
+        // 4. Must be dispatched from a main-looper Runnable directly above Handler.handleCallback
+        val hasHandlerCallbackRunnable = mainStackTrace.withIndex().any { (i, frame) ->
+            frame.methodName == "run" &&
+            PLATFORM_PREFIXES.none { frame.className.startsWith(it) } &&
+            mainStackTrace.getOrNull(i + 1)?.let { next ->
+                next.className == "android.os.Handler" && next.methodName == "handleCallback"
+            } == true
+        }
+        if (!hasHandlerCallbackRunnable) {
+            return false
+        }
+
+        // 5. Must NOT contain un-obfuscated app package business logic frames
+        if (mainStackTrace.any { it.className.startsWith(APP_PACKAGE) }) {
+            return false
+        }
+
+        // 6. Must NOT contain any blocking primitives
+        return mainStackTrace.none { frame ->
+            (frame.className == "android.os.BinderProxy" &&
+             (frame.methodName == "transact" || frame.methodName == "transactNative")) ||
+            (frame.className == "java.lang.Object" && frame.methodName == "wait") ||
+            frame.className.startsWith("java.util.concurrent.locks.LockSupport") ||
+            frame.className.startsWith("java.io.") ||
+            frame.className.startsWith("libcore.io.") ||
+            frame.className.startsWith("java.net.") ||
+            frame.className.startsWith("android.database.")
+        }
+    }
+
     @Volatile private var cachedGetActivityTokenMethod: java.lang.reflect.Method? = null
     @Volatile private var cachedGetCallbacksMethod: java.lang.reflect.Method? = null
     @Volatile private var cachedPreExecuteMethod: java.lang.reflect.Method? = null
@@ -7927,7 +8034,17 @@ object CrashReportManager {
                     val isTextViewSetTextStaticLayoutStall =
                         isTextViewSetTextStaticLayoutStall(topFrame, mainStackTrace)
 
-                    if (isTextViewSetTextStaticLayoutStall || isMaterialCheckBoxLayoutInflateStall || isActivityDestroyBackCallbackStall || isActivityConstructorInstantiationStall || isQueuedWorkWaitToFinishStall || isActivityDestroyViewDetachStall || isHonorHuaweiHiTraceLooperStall || isTextInputLayoutInflateStall || isFormatterFileSizeStall || isMaterialButtonLayoutInflateStall || isActivityStopLifecycleDispatchStall || isActivityThreadTransactionHookStall || isOplusChoreographerVsyncTraceStall || isShapeableImageViewLayoutStall || isActivityFinishBinderStall || isProgressIndicatorInflateStall || isActivityTaskDescriptionBinderStall || isConstraintLayoutTextMeasureStall || isRecyclerViewCheckBoxInflateEnqueueMessageStall || isRecyclerViewLayoutDecoratedStall || isAlertDialogLayoutTextMeasureStall || isConstraintLayoutMeasureLinearSystemStall || isResourceTypeNameLayoutInflateStall || isSnackbarInflateColorStateListStall || isSystemJobServiceCreateStall || isViewSaveAttributeStyleableInflateStall || isAccessibilityConnectionBinderStall || isCaseMapAllCapsButtonInflateStall || isActivityOnCreateCollectionIteratorStall || isTextViewSetTextLineBreakerStall || isActivityColdStartOverScrollerStall || isMediaTekBoostFwkScenarioStall || isLibraryPriorityBlockingQueueEnqueueStall || isTrimMemoryDispatchStall || isVectorDrawableNativeAllocationDrawStall || isIdleInLooper || isPureFrameworkStack || isDialogLayoutResourceStall || tickerJustRan || isServiceClassInitStall || isAnimationReflectionStall || isRecyclerViewFocusSearchStall || isServiceConnectionBinderStall || isActivityOnStartLifecycleStall || isTrivialStringBuilderStartStall || isMaterialButtonInflateStall || isAutofillSyncResultStall || isRecyclerViewFocusSearchInflateStall || isVectorDrawableStringPoolStall || isFileProviderUriEncodeStall || isSpannableSpanRemovalStall || isTextDrawFrameStall || isTextMeasurementDuringInputStall || isSystemJobServiceStartStall || isBareRunTopPostStallStall || isVendorSdkServiceLookupStall || isDeepEqualsChainStall || isActivityLaunchBinderStall || isActivityOnCreateViewLookupStall || isTextMeasureSpanQueryStall || isActivityConstructorLifecycleStall || isLibraryThreadConstructionStall || isVendorFrameSkipLoggingStall || isActivityResumedLifecycleDispatchStall || isActivityPostResumeLifecycleDispatchStall || isPostDelayedFromFreshRunStall || isVendorLooperObserverPostStall || isRecyclerViewTextLayoutStall || isColdStartLayoutInflateStall || isSystemServiceFetchBinderStall || isThreadPoolWorkerCreateStall || isFreshRunBodyEntryStall || isRecyclerViewObfuscatedBindLayoutStall || isRecyclerViewBindResourceLookupStall || isActivityOnResumeStringBuildStall || isRecyclerViewCheckBoxInflateStall || isViewPropertyAnimatorChainingStall || isActivityOnCreateLibraryInitStall || isNativeAllocationRegistryTextLayoutStall || isVendorFrameSkipTrancareBinderStall || isActivityColdStartFactoryInflateStall || isVendorRtgSchedClassInitStall || isActivityColdStartTransitionInflateStall || isTextViewFocusSetTextColorStall || isNativeAllocationRegistryButtonInflateStall || isLibraryHandlerBinderStall || isHandlerInflateXmlDrawableStall || isInsetsDispatchClassInitStall || isTextMeasureWrapContentStall || isLinkedBlockingQueueFreshRunInitStall || isSaveInstanceStateUnparcelStall || isTextMeasureBoringLayoutStall || isMediaSessionSyncBinderStall || isRecyclerViewBindSetImageResourceStall) {
+                    // 95. The main thread is sampled inside `Paint.nGetRunCharacterAdvance` /
+                    //     `TextLine` / `BoringLayout.isBoring` during a `TextView.setText` ->
+                    //     `checkForRelayout` -> `makeNewLayout` -> `makeSingleLayout` relayout
+                    //     dispatched by a main-looper Runnable (`run()` sitting directly on
+                    //     `Handler.handleCallback`), reported on Haier Haier MatrixTV DE,
+                    //     Android 14 / SDK 34, app 2.2.6-GOOGLE. Single-line `BoringLayout`
+                    //     counterpart to Filter 65 (`LineBreaker`) and Filter 94 (`StaticLayout`).
+                    val isTextViewSetTextBoringLayoutStall =
+                        isTextViewSetTextBoringLayoutStall(topFrame, mainStackTrace)
+
+                    if (isTextViewSetTextBoringLayoutStall || isTextViewSetTextStaticLayoutStall || isMaterialCheckBoxLayoutInflateStall || isActivityDestroyBackCallbackStall || isActivityConstructorInstantiationStall || isQueuedWorkWaitToFinishStall || isActivityDestroyViewDetachStall || isHonorHuaweiHiTraceLooperStall || isTextInputLayoutInflateStall || isFormatterFileSizeStall || isMaterialButtonLayoutInflateStall || isActivityStopLifecycleDispatchStall || isActivityThreadTransactionHookStall || isOplusChoreographerVsyncTraceStall || isShapeableImageViewLayoutStall || isActivityFinishBinderStall || isProgressIndicatorInflateStall || isActivityTaskDescriptionBinderStall || isConstraintLayoutTextMeasureStall || isRecyclerViewCheckBoxInflateEnqueueMessageStall || isRecyclerViewLayoutDecoratedStall || isAlertDialogLayoutTextMeasureStall || isConstraintLayoutMeasureLinearSystemStall || isResourceTypeNameLayoutInflateStall || isSnackbarInflateColorStateListStall || isSystemJobServiceCreateStall || isViewSaveAttributeStyleableInflateStall || isAccessibilityConnectionBinderStall || isCaseMapAllCapsButtonInflateStall || isActivityOnCreateCollectionIteratorStall || isTextViewSetTextLineBreakerStall || isActivityColdStartOverScrollerStall || isMediaTekBoostFwkScenarioStall || isLibraryPriorityBlockingQueueEnqueueStall || isTrimMemoryDispatchStall || isVectorDrawableNativeAllocationDrawStall || isIdleInLooper || isPureFrameworkStack || isDialogLayoutResourceStall || tickerJustRan || isServiceClassInitStall || isAnimationReflectionStall || isRecyclerViewFocusSearchStall || isServiceConnectionBinderStall || isActivityOnStartLifecycleStall || isTrivialStringBuilderStartStall || isMaterialButtonInflateStall || isAutofillSyncResultStall || isRecyclerViewFocusSearchInflateStall || isVectorDrawableStringPoolStall || isFileProviderUriEncodeStall || isSpannableSpanRemovalStall || isTextDrawFrameStall || isTextMeasurementDuringInputStall || isSystemJobServiceStartStall || isBareRunTopPostStallStall || isVendorSdkServiceLookupStall || isDeepEqualsChainStall || isActivityLaunchBinderStall || isActivityOnCreateViewLookupStall || isTextMeasureSpanQueryStall || isActivityConstructorLifecycleStall || isLibraryThreadConstructionStall || isVendorFrameSkipLoggingStall || isActivityResumedLifecycleDispatchStall || isActivityPostResumeLifecycleDispatchStall || isPostDelayedFromFreshRunStall || isVendorLooperObserverPostStall || isRecyclerViewTextLayoutStall || isColdStartLayoutInflateStall || isSystemServiceFetchBinderStall || isThreadPoolWorkerCreateStall || isFreshRunBodyEntryStall || isRecyclerViewObfuscatedBindLayoutStall || isRecyclerViewBindResourceLookupStall || isActivityOnResumeStringBuildStall || isRecyclerViewCheckBoxInflateStall || isViewPropertyAnimatorChainingStall || isActivityOnCreateLibraryInitStall || isNativeAllocationRegistryTextLayoutStall || isVendorFrameSkipTrancareBinderStall || isActivityColdStartFactoryInflateStall || isVendorRtgSchedClassInitStall || isActivityColdStartTransitionInflateStall || isTextViewFocusSetTextColorStall || isNativeAllocationRegistryButtonInflateStall || isLibraryHandlerBinderStall || isHandlerInflateXmlDrawableStall || isInsetsDispatchClassInitStall || isTextMeasureWrapContentStall || isLinkedBlockingQueueFreshRunInitStall || isSaveInstanceStateUnparcelStall || isTextMeasureBoringLayoutStall || isMediaSessionSyncBinderStall || isRecyclerViewBindSetImageResourceStall) {
                         // Reset lastTickTimestamp so false positive is cleared
                         lastTickTimestamp = SystemClock.uptimeMillis()
                     } else if (!reportWrittenThisSession) {

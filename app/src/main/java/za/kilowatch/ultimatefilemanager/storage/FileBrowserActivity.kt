@@ -5552,6 +5552,13 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         val ui = object : za.kilowatch.ultimatefilemanager.util.TransferManager.TransferUi {
             override val activity: android.app.Activity? get() = this@FileBrowserActivity
 
+            private var lastTotalBytes: Long = Long.MIN_VALUE
+            private var lastTotalStr: String = "?"
+            private var lastFileName: String? = null
+            private var lastFilesHeaderIndex: Int = -1
+            private var lastFilesHeaderTotal: Int = -1
+            private var lastDetailStr: String? = null
+
             override fun onStarted(opLabel: String, isExtract: Boolean) {
                 // Dialog already shown above.
             }
@@ -5560,12 +5567,28 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 if (isFinishing || isDestroyed) return
                 try {
                     val copiedStr = android.text.format.Formatter.formatFileSize(this@FileBrowserActivity, bytesCopied)
-                    val totalStr = if (totalBytes > 0) android.text.format.Formatter.formatFileSize(this@FileBrowserActivity, totalBytes) else "?"
-                    if (totalFiles > 1) {
+                    val totalStr = if (totalBytes == lastTotalBytes) {
+                        lastTotalStr
+                    } else {
+                        lastTotalBytes = totalBytes
+                        (if (totalBytes > 0) android.text.format.Formatter.formatFileSize(this@FileBrowserActivity, totalBytes) else "?").also {
+                            lastTotalStr = it
+                        }
+                    }
+                    if (totalFiles > 1 && (fileIndex != lastFilesHeaderIndex || totalFiles != lastFilesHeaderTotal || fileName != lastFileName)) {
+                        lastFilesHeaderIndex = fileIndex
+                        lastFilesHeaderTotal = totalFiles
                         filesText?.text = getString(R.string.file_fileindex_of_totalfiles_filename, fileIndex, totalFiles, fileName)
                     }
-                    statusText?.text = fileName
-                    detailText?.text = getString(R.string.copiedstr_totalstr, copiedStr, totalStr)
+                    if (fileName != lastFileName) {
+                        lastFileName = fileName
+                        statusText?.text = fileName
+                    }
+                    val detailStr = getString(R.string.copiedstr_totalstr, copiedStr, totalStr)
+                    if (detailStr != lastDetailStr) {
+                        lastDetailStr = detailStr
+                        detailText?.text = detailStr
+                    }
                     if (totalBytes > 0) {
                         dialogProgress?.isIndeterminate = false
                         dialogProgress?.progress = ((bytesCopied * 100L) / totalBytes).toInt()
@@ -5578,7 +5601,9 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                     if (bytesCopied == 0L) {
                         speedLastBytes = 0L
                         speedLastMs = nowMs
-                        speedText?.text = ""
+                        if (!speedText?.text.isNullOrEmpty()) {
+                            speedText?.text = ""
+                        }
                         helper.updateSpeed(0.0)
                     } else if (deltaMs >= 500L) {
                         val deltaBytes = bytesCopied - speedLastBytes
@@ -5596,6 +5621,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             override fun onRetry(fileName: String, attempt: Int, maxAttempts: Int) {
                 if (isFinishing || isDestroyed) return
                 try {
+                    lastFileName = null
                     statusText.text = getString(R.string.transfer_retrying_notif, fileName, attempt, maxAttempts)
                 } catch (_: Exception) {}
             }

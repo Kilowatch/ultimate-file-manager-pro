@@ -5381,6 +5381,13 @@ class NetworkBrowserActivity : AppCompatActivity() {
         val ui = object : za.kilowatch.ultimatefilemanager.util.TransferManager.TransferUi {
             override val activity: android.app.Activity? get() = this@NetworkBrowserActivity
 
+            private var lastTotalBytes: Long = Long.MIN_VALUE
+            private var lastTotalStr: String = "?"
+            private var lastFileName: String? = null
+            private var lastFilesHeaderIndex: Int = -1
+            private var lastFilesHeaderTotal: Int = -1
+            private var lastDetailStr: String? = null
+
             override fun onStarted(opLabel: String, isExtract: Boolean) {
                 // Dialog already shown above.
             }
@@ -5389,12 +5396,28 @@ class NetworkBrowserActivity : AppCompatActivity() {
                 if (isFinishing || isDestroyed) return
                 try {
                     val copiedStr = android.text.format.Formatter.formatFileSize(this@NetworkBrowserActivity, bytesCopied)
-                    val totalStr = if (totalBytes > 0) android.text.format.Formatter.formatFileSize(this@NetworkBrowserActivity, totalBytes) else "?"
-                    if (totalFiles > 1) {
+                    val totalStr = if (totalBytes == lastTotalBytes) {
+                        lastTotalStr
+                    } else {
+                        lastTotalBytes = totalBytes
+                        (if (totalBytes > 0) android.text.format.Formatter.formatFileSize(this@NetworkBrowserActivity, totalBytes) else "?").also {
+                            lastTotalStr = it
+                        }
+                    }
+                    if (totalFiles > 1 && (fileIndex != lastFilesHeaderIndex || totalFiles != lastFilesHeaderTotal || fileName != lastFileName)) {
+                        lastFilesHeaderIndex = fileIndex
+                        lastFilesHeaderTotal = totalFiles
                         filesText?.text = getString(R.string.file_fileindex_of_totalfiles_filename, fileIndex, totalFiles, fileName)
                     }
-                    currentFileText?.text = fileName
-                    detailText?.text = getString(R.string.copiedstr_totalstr, copiedStr, totalStr)
+                    if (fileName != lastFileName) {
+                        lastFileName = fileName
+                        currentFileText?.text = fileName
+                    }
+                    val detailStr = getString(R.string.copiedstr_totalstr, copiedStr, totalStr)
+                    if (detailStr != lastDetailStr) {
+                        lastDetailStr = detailStr
+                        detailText?.text = detailStr
+                    }
                     if (totalBytes > 0) {
                         dialogProgress?.isIndeterminate = false
                         dialogProgress?.progress = ((bytesCopied * 100L) / totalBytes).toInt()
@@ -5408,7 +5431,9 @@ class NetworkBrowserActivity : AppCompatActivity() {
                         // New file starting — reset tracker and clear speed label
                         speedLastBytes = 0L
                         speedLastMs = nowMs
-                        speedText?.text = ""
+                        if (!speedText?.text.isNullOrEmpty()) {
+                            speedText?.text = ""
+                        }
                         helper.updateSpeed(0.0)
                     } else if (deltaMs >= 500L) {
                         val deltaBytes = bytesCopied - speedLastBytes
