@@ -552,6 +552,22 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
         Thread {
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
 
+            // 0. Pre-warm ICU LocaleData / NumberFormat cache off the UI thread so the first
+            //    ProgressBar.<init> -> formatStateDescription -> NumberFormat.getPercentInstance
+            //    call during Activity layout inflation (e.g. OnboardingViewDensityActivity on
+            //    Android 11 / SDK 30 TVs) hits the in-memory LocaleData cache instead of invoking
+            //    ICU.initLocaleDataNative synchronously on the main thread under cold-start contention.
+            try {
+                java.text.NumberFormat.getPercentInstance()
+                val savedLocale = za.kilowatch.ultimatefilemanager.settings.LocaleHelper.getSavedLocale(this@UfmApplication)
+                if (savedLocale != za.kilowatch.ultimatefilemanager.settings.LocaleHelper.LOCALE_DEFAULT) {
+                    val customLocale = java.util.Locale.forLanguageTag(savedLocale.replace('_', '-'))
+                    java.text.NumberFormat.getPercentInstance(customLocale)
+                }
+            } catch (e: Throwable) {
+                Log.w(TAG, "Failed to pre-warm ICU NumberFormat/LocaleData", e)
+            }
+
             // 1. Initialize file indexing system.
             try {
                 indexingRepository = IndexingRepository.getInstance(this)
