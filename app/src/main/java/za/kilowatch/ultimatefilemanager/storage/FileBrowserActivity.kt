@@ -2109,7 +2109,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         toolbar = findViewById(R.id.toolbar)
         recyclerFiles = findViewById(R.id.recyclerFiles)
         layoutEmpty = findViewById(R.id.layoutEmpty)
-        lottieEmptyFolder = findViewById(R.id.lottieEmptyFolder)
+        lottieEmptyFolder = null
         layoutBreadcrumbsScroll = findViewById(R.id.layoutBreadcrumbsScroll)
         layoutBreadcrumbs = findViewById(R.id.layoutBreadcrumbs)
         layoutSelectionBar = findViewById(R.id.layoutSelectionBar)
@@ -7553,7 +7553,10 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         if (isEmpty) {
             layoutEmpty.visibility = View.VISIBLE
             recyclerFiles.visibility = View.GONE
-            lottieEmptyFolder?.playAnimation()
+            val lottie = lottieEmptyFolder
+                ?: (findViewById<android.view.ViewStub>(R.id.stubLottieEmptyFolder)?.inflate() as? com.airbnb.lottie.LottieAnimationView)
+                    ?.also { lottieEmptyFolder = it }
+            lottie?.playAnimation()
 
             val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(currentDir.absolutePath) ||
                     za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this, currentDir.absolutePath) ||

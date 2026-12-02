@@ -1969,7 +1969,7 @@ class StorageBrowserActivity : AppCompatActivity() {
         recyclerStorage = findViewById(R.id.recyclerStorage)
         (recyclerStorage.itemAnimator as? androidx.recyclerview.widget.SimpleItemAnimator)?.supportsChangeAnimations = false
         layoutEmptyStorage = findViewById(R.id.layoutEmptyStorage)
-        lottieEmptyStorage = findViewById(R.id.lottieEmptyStorage)
+        lottieEmptyStorage = null
 
         btnToggleGrid = findViewById(R.id.btnToggleGrid)
         btnToggleList = findViewById(R.id.btnToggleList)
@@ -6279,7 +6279,10 @@ class StorageBrowserActivity : AppCompatActivity() {
         if (isEmpty) {
             layoutEmptyStorage.visibility = View.VISIBLE
             recyclerStorage.visibility = View.GONE
-            lottieEmptyStorage?.playAnimation()
+            val lottie = lottieEmptyStorage
+                ?: (findViewById<android.view.ViewStub>(R.id.stubLottieEmptyStorage)?.inflate() as? com.airbnb.lottie.LottieAnimationView)
+                    ?.also { lottieEmptyStorage = it }
+            lottie?.playAnimation()
         } else {
             layoutEmptyStorage.visibility = View.GONE
             recyclerStorage.visibility = View.VISIBLE

@@ -871,7 +871,7 @@ class FileBrowserFragment : Fragment() {
     private fun setupViews(view: View) {
         recyclerFiles = view.findViewById(R.id.recyclerFiles)
         layoutEmpty = view.findViewById(R.id.layoutEmpty)
-        lottieEmptyFolder = view.findViewById(R.id.lottieEmptyFolder)
+        lottieEmptyFolder = null
         layoutSelectionBar = view.findViewById(R.id.layoutSelectionBar)
         layoutActionPills = view.findViewById(R.id.layoutActionPillsScroll)
         txtSelectionCount = view.findViewById(R.id.txtSelectionCount)
@@ -4937,7 +4937,10 @@ class FileBrowserFragment : Fragment() {
         if (isEmpty) {
             layoutEmpty.visibility = View.VISIBLE
             recyclerFiles.visibility = View.GONE
-            lottieEmptyFolder?.playAnimation()
+            val lottie = lottieEmptyFolder
+                ?: (view?.findViewById<android.view.ViewStub>(R.id.stubLottieEmptyFolder)?.inflate() as? com.airbnb.lottie.LottieAnimationView)
+                    ?.also { lottieEmptyFolder = it }
+            lottie?.playAnimation()
 
             val ctx = context
             val isProtected = za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.isProtectedPath(currentDir.absolutePath)

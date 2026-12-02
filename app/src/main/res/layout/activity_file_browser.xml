@@ -452,14 +452,12 @@
             LottieAnimationView — plays anim_empty_folder.json on loop.
             autoPlay + loop keep it subtly alive without being distracting.
         -->
-        <com.airbnb.lottie.LottieAnimationView
-            android:id="@+id/lottieEmptyFolder"
+        <ViewStub
+            android:id="@+id/stubLottieEmptyFolder"
+            android:inflatedId="@+id/lottieEmptyFolder"
+            android:layout="@layout/view_lottie_empty_folder"
             android:layout_width="140dp"
-            android:layout_height="140dp"
-            android:contentDescription="@null"
-            app:lottie_rawRes="@raw/anim_empty_folder"
-            app:lottie_autoPlay="true"
-            app:lottie_loop="true" />
+            android:layout_height="140dp" />
 
         <TextView
             android:id="@+id/txtEmptyFolder"

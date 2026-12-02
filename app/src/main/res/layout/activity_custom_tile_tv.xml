@@ -171,14 +171,12 @@
             android:layout_gravity="center"
             android:visibility="gone">
 
-            <com.airbnb.lottie.LottieAnimationView
-                android:id="@+id/lottieEmptyStorage"
+            <ViewStub
+                android:id="@+id/stubLottieEmptyStorage"
+                android:inflatedId="@+id/lottieEmptyStorage"
+                android:layout="@layout/view_lottie_empty_storage"
                 android:layout_width="160dp"
-                android:layout_height="160dp"
-                android:contentDescription="@null"
-                app:lottie_rawRes="@raw/anim_empty_storage"
-                app:lottie_autoPlay="true"
-                app:lottie_loop="true" />
+                android:layout_height="160dp" />
 
             <TextView
                 android:id="@+id/txtEmptyState"

@@ -48,6 +48,7 @@ class CustomTileActivity : AppCompatActivity() {
 
     private lateinit var recyclerStorage: RecyclerView
     private lateinit var layoutEmptyStorage: View
+    private var lottieEmptyStorage: com.airbnb.lottie.LottieAnimationView? = null
     private lateinit var storageAdapter: StorageAdapter
     private lateinit var btnManageTiles: ImageView
     private var btnColorTile: ImageView? = null
@@ -1050,9 +1051,14 @@ class CustomTileActivity : AppCompatActivity() {
         if (isEmpty) {
             layoutEmptyStorage.visibility = View.VISIBLE
             recyclerStorage.visibility = View.GONE
+            val lottie = lottieEmptyStorage
+                ?: (findViewById<android.view.ViewStub>(R.id.stubLottieEmptyStorage)?.inflate() as? com.airbnb.lottie.LottieAnimationView)
+                    ?.also { lottieEmptyStorage = it }
+            lottie?.playAnimation()
         } else {
             layoutEmptyStorage.visibility = View.GONE
             recyclerStorage.visibility = View.VISIBLE
+            lottieEmptyStorage?.cancelAnimation()
         }
     }
 
