@@ -1,37 +1,36 @@
-# Clarifications: Full Adobe DNG & Camera RAW Image Parity
+# Clarifications: Show / Hide File Extensions
 
 ## Status
-Answers received — ready for `/plan` / `/tasks` (with minor FR-11 UX refinement noted below)
+Answers received — ready for `/plan` (and `/tasks` once planned).
 
 ## Questions and Answers
 
-### Data & Format Scope
-**Q1.** Canonical RAW Extension Set: Unify all RAW checks across the app onto a single canonical `RAW_EXTENSIONS` set (combining `dng, cr2, cr3, crw, nef, nrw, arw, srf, sr2, raf, rw2, orf, pef, ptx, srw, x3f, erf, kdc, dcr, k25, mrw, mos, mef, 3fr, rwl, iiq, raw`)?
-**A:** Yes — unify onto one canonical 27-extension `RAW_EXTENSIONS` set everywhere in the app.
+### Navigation and Entry Points
+**Q1.** Where in the file browser should the Show / Hide File Extensions quick toggle live?
+**A:** Sort & Filter sheet (next to Show Hidden Files & Group by Date), supporting both **Global** and **Per-Folder** scope (just like Show Hidden Files) so extensions can be hidden or shown for just a selected folder.
 
-**Q2.** DLNA Media Server MIME Types: How should non-DNG camera RAW formats be advertised by the DLNA server?
-**A:** Add `image/x-adobe-dng` for `.dng`, vendor MIME types for common RAWs (`cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`, `pef`, `srw`), and `image/x-raw` for remaining RAWs.
+**Q2.** How should Settings expose Show / Hide File Extensions?
+**A:** Inside the existing File Name Display dialog (matching Onboarding's two sections: File Extensions on top + File Name Length below, reflected in the Settings card subtitle).
 
-### UI & Error States
-**Q3.** EXIF Tools UI for Read-Only RAW Files: How should Strip EXIF and Remove GPS appear when inspecting a single `.dng` or camera RAW file?
-**A:** Visually disable Strip EXIF / Remove GPS buttons and show an inline read-only banner on the EXIF Tools screen.
+### Business Logic and Edge Cases
+**Q3.** When extensions are hidden, how should compound extensions like `.tar.gz` or `.tar.xz` be handled?
+**A:** Hide known compound extensions completely (e.g., `archive.tar.gz` → `archive`, matching existing middle-truncation logic).
 
-**Q4.** Edit/Crop Save Notice: Should Image Viewer and Slideshow show a dedicated RAW read-only notice when saving an edited RAW as `*_edited.jpg`?
-**A:** Yes — show a dedicated RAW notice (e.g., *"RAW files are read-only — saved edited copy as %1$s"*) in both `ImageViewerActivity` and `SlideShowActivity`.
+**Q4.** Which secondary file-listing views should respect the Hide File Extensions setting?
+**A:** Main file browsers (Local/SAF, Network/Cloud, Search, Category, Flat View) plus Recycle Bin & Favorites. (Vault, Archive Viewer, Duplicate Finder, and Large Files Finder remain unchanged and continue showing full filenames.)
 
-### Build, Native Footprint & Flavours
-**Q5.** Native Decoder Footprint & Flavours: Native RAW decoding adds ~1 MB per ABI across all 4 ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`) with FOSS-compatible licensing. Include in all flavors?
-**A:** Yes — include native RAW decoding in all flavors (Google, Amazon, FOSS) and all 4 ABIs (~1 MB/ABI).
-
-### Testing & Acceptance
-**Q6.** Verification Scope: What level of verification should be required for sign-off?
-**A:** Automated JVM unit tests + release/licensee/16KB/R8 (>80%) build checks + manual Mobile & TV verification checklist, plus verify against the user-provided sample DNG file at `F:\Share\UFM\images\sample1.dng`.
+### UI and Layout
+**Q5.** What UI control style should the File Extensions section at the top of Onboarding (and the Settings dialog) use?
+**A:** Two glass option cards ("Show Extensions" / "Hide Extensions", matching the Show Hidden Files onboarding style).
 
 ## Spec / Plan Impact
-- **FR-11 in [.plans/spec.md](file:///F:/Share/UFM/.plans/spec.md):** Clarified concrete single-file EXIF Tools UI behavior — when inspecting a `.dng` or camera RAW file, the **Strip EXIF** and **Remove GPS** buttons must be **visually disabled** and accompanied by an **inline read-only banner** (in addition to backend/service guards and batch-mode graceful skipping). Note: both mobile and TV layouts of `ExifToolsActivity` should display the inline read-only banner cleanly.
-- **FR-17 / FR-18 in [.plans/spec.md](file:///F:/Share/UFM/.plans/spec.md):** Confirmed the exact 27-extension canonical `RAW_EXTENSIONS` set and DLNA MIME mapping (`image/x-adobe-dng` + vendor RAW MIME types + `image/x-raw` fallback).
-- **Testing & Sample Asset:** `F:\Share\UFM\images\sample1.dng` is available in the workspace for real-world header, preview extraction, dimension probing, and decode verification.
-- **Note on `.plans/plan.md`:** `.plans/plan.md` currently holds the previous feature's plan (Empty Folder Cleaner); running `/plan` next will generate the full DNG & Camera RAW implementation plan incorporating `.plans/dng.md`, `.plans/spec.md`, and `.plans/clarifications.md`.
+The following answers refine `.plans/spec.md` and should be reflected in `spec.md` (and carried into `/plan`):
+1. **Compound Extensions (Q3):** `spec.md` currently states that `archive.tar.gz` strips only `.gz` leaving `archive.tar`. Updated behavior: known compound extensions (`.tar.gz`, `.tar.bz2`, `.tar.xz`, `.tar.zst`, `.tar.br`, `.tar.lz4`, `.user.js`) are stripped completely (`archive.tar.gz` → `archive`), while non-compound multi-dot filenames (e.g., `ProjectReport.v2.Final.docx`) still strip only the final extension (`.docx`).
+2. **Browser Quick Toggle & Toolbar Customization (Q1):** FR-07 is placed in the **Sort & Filter sheet** (next to Show Hidden Files & Group by Date) and supports both **Global** and **Per-Folder** scope (matching `showHidden`). FR-10 (Toolbar Icons customization) is not needed since no standalone toolbar icon is added.
+3. **Secondary View Scope (Q4):** FR-02 specifically covers Main file browsers (Local/SAF, Network/Cloud, Search, Category, Flat View), Recycle Bin, and Favorites. Vault, Archive Viewer, Duplicate Finder, and Large Files Finder are explicitly out of scope.
+4. **Settings & Onboarding UI (Q2, Q5):** Settings exposes the option inside the existing **File Name Display** dialog (and reflects the state in the Settings card subtitle), using two glass option cards ("Show Extensions" / "Hide Extensions") in a dedicated top section matching Onboarding.
+
+*(Note: `.plans/plan.md` has not yet been written for this feature — the existing `plan.md` in `.plans/` is from an earlier feature and will be replaced during `/plan`.)*
 
 ## Confirmed — Ready for Next Phase
-All 6 clarifying questions have been answered and recorded. Let me know if you want FR-11 in `.plans/spec.md` updated to explicitly mention the disabled buttons + inline read-only banner, or proceed directly with `/plan` (or `/tasks`).
+All ambiguities are resolved. Once you confirm whether you'd like `.plans/spec.md` updated with the four refinements above, proceed to `/plan` (then `/tasks`).

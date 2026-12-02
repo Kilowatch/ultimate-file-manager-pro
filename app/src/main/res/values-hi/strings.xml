@@ -379,6 +379,12 @@ Ultimate File Manager Pro में आपका स्वागत है
     <string name="onboarding_scrolling_truncate_desc">
 फ़ाइल नामों को स्थिर रखता है और अंत को ... से क्लिप करता है
 </string>
+    <string name="onboarding_file_extensions_section">
+फाइल एक्सटेंशन
+</string>
+    <string name="onboarding_file_name_length_section">
+फ़ाइल का नाम लंबाई
+</string>
 
     <!-- Onboarding Step 4: Edit Mode Hold Duration -->
     <string name="onboarding_hold_duration_title">
@@ -987,6 +993,30 @@ Normal
 </string>
     <string name="settings_file_name_preview_sample">
 VeryLongFileName_ProjectReport_2026_Final_v2.docx
+</string>
+    <string name="settings_file_extensions_show">
+एक्सटेंशन दिखाएँ
+</string>
+    <string name="settings_file_extensions_show_desc">
+एक्सटेंशन के साथ पूर्ण फ़ाइल नाम प्रदर्शित करें (उदा. रिपोर्ट.पीडीएफ)
+</string>
+    <string name="settings_file_extensions_hide">
+एक्सटेंशन छिपाएँ
+</string>
+    <string name="settings_file_extensions_hide_desc">
+साफ़-सुथरे दृश्य के लिए फ़ाइल सूचियों में अनुवर्ती एक्सटेंशन छिपाएँ (उदाहरण के लिए रिपोर्ट)
+</string>
+    <string name="settings_file_extensions_hidden_short">
+एक्सटेंशन छिपा हुआ
+</string>
+    <string name="sort_file_extensions_label">
+फाइल एक्सटेंशन
+</string>
+    <string name="sort_file_extensions_show">
+दिखाओ
+</string>
+    <string name="sort_file_extensions_hide">
+छिपाना
 </string>
     <string name="settings_grid_indicators_title">
 लाइन नंबर और कॉलम हेडर छुपाएँ

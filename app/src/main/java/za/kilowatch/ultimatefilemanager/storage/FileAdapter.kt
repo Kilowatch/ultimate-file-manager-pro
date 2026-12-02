@@ -395,6 +395,7 @@ class FileAdapter(
     }
     private var showAllAsIndexed = false
     private var searchBasePath: String? = null
+    var showExtensionsOverride: Boolean? = null
     private var showHidden: Boolean = false
     private val childCountCache = mutableMapOf<String, Int>()
     private val folderSizeCache = mutableMapOf<String, Long>()
@@ -1856,7 +1857,9 @@ class FileAdapter(
                 isTv = isTv,
                 isGrid = isGrid,
                 isSelected = isSelected,
-                isFocused = itemView.hasFocus()
+                isFocused = itemView.hasFocus(),
+                isDirectory = file.isDirectory,
+                showExtensionsOverride = showExtensionsOverride
             )
 
             if (isGrid) {

@@ -1,6 +1,7 @@
 package za.kilowatch.ultimatefilemanager.settings
 
 import android.content.Context
+import java.util.concurrent.CopyOnWriteArraySet
 
 object ScrollingTextPreferenceManager {
 
@@ -10,6 +11,9 @@ object ScrollingTextPreferenceManager {
     private const val KEY_SCROLL_SPEED = "scrolling_text_speed"
     private const val KEY_LOOP_MODE = "scrolling_text_loop"
     private const val KEY_SCROLL_SCOPE = "scrolling_text_scope"
+    private const val KEY_SHOW_FILE_EXTENSIONS = "show_file_extensions"
+
+    private val extensionVisibilityListeners = CopyOnWriteArraySet<() -> Unit>()
 
     const val MODE_MARQUEE = "marquee"
     const val MODE_MULTILINE_2 = "multiline_2"
@@ -94,5 +98,29 @@ object ScrollingTextPreferenceManager {
             .edit()
             .putString(KEY_SCROLL_SCOPE, scope)
             .apply()
+    }
+
+    fun isShowFileExtensions(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_SHOW_FILE_EXTENSIONS, true)
+    }
+
+    fun setShowFileExtensions(context: Context, show: Boolean) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val previous = prefs.getBoolean(KEY_SHOW_FILE_EXTENSIONS, true)
+        prefs.edit()
+            .putBoolean(KEY_SHOW_FILE_EXTENSIONS, show)
+            .apply()
+        if (previous != show) {
+            extensionVisibilityListeners.forEach { it.invoke() }
+        }
+    }
+
+    fun registerExtensionVisibilityListener(listener: () -> Unit) {
+        extensionVisibilityListeners.add(listener)
+    }
+
+    fun unregisterExtensionVisibilityListener(listener: () -> Unit) {
+        extensionVisibilityListeners.remove(listener)
     }
 }

@@ -57,6 +57,7 @@ object SortFilterPreferenceManager {
     private const val SUFFIX_IS_NETWORK  = "_is_network"
     private const val SUFFIX_VIEW_MODE   = "_view_mode"
     private const val SUFFIX_IS_RECURSIVE = "_is_recursive"
+    private const val SUFFIX_SHOW_EXTENSIONS = "_show_extensions"
 
     // ── Encrypted prefs singleton & in-memory cache ──────────────────────────
     @Volatile
@@ -129,6 +130,7 @@ object SortFilterPreferenceManager {
                             try { ViewModeManager.ViewMode.valueOf(it) } catch (_: Exception) { null }
                         }
                         val isRecursive = (all[key + SUFFIX_IS_RECURSIVE] as? Boolean) ?: false
+                        val showExtensions = all[key + SUFFIX_SHOW_EXTENSIONS] as? Boolean
                         val label = (all[key + SUFFIX_LABEL] as? String) ?: key
                         val isNetwork = (all[key + SUFFIX_IS_NETWORK] as? Boolean) ?: false
 
@@ -148,7 +150,8 @@ object SortFilterPreferenceManager {
                             viewMode = viewMode,
                             isRecursive = isRecursive,
                             dateFilter = dateFilter,
-                            sizeFilter = sizeFilter
+                            sizeFilter = sizeFilter,
+                            showExtensions = showExtensions
                         )
                         folderCache[key] = state
                         labelCache[key] = label
@@ -478,6 +481,11 @@ object SortFilterPreferenceManager {
                 } else {
                     remove(key + SUFFIX_VIEW_MODE)
                 }
+                if (state.showExtensions != null) {
+                    putBoolean(key + SUFFIX_SHOW_EXTENSIONS, state.showExtensions)
+                } else {
+                    remove(key + SUFFIX_SHOW_EXTENSIONS)
+                }
             }
             .commit() // NOT apply() — see KDoc
     }
@@ -505,6 +513,7 @@ object SortFilterPreferenceManager {
             .remove(key + SUFFIX_IS_NETWORK)
             .remove(key + SUFFIX_VIEW_MODE)
             .remove(key + SUFFIX_IS_RECURSIVE)
+            .remove(key + SUFFIX_SHOW_EXTENSIONS)
             .commit() // NOT apply() — see KDoc
     }
 
@@ -670,7 +679,8 @@ object SortFilterPreferenceManager {
         val viewMode: ViewModeManager.ViewMode? = null,
         val isRecursive: Boolean = false,
         val dateFilter: SortFilterSheet.DateFilter = SortFilterSheet.DateFilter.ANY,
-        val sizeFilter: SortFilterSheet.SizeFilter = SortFilterSheet.SizeFilter.ANY
+        val sizeFilter: SortFilterSheet.SizeFilter = SortFilterSheet.SizeFilter.ANY,
+        val showExtensions: Boolean? = null
     )
 
     /**

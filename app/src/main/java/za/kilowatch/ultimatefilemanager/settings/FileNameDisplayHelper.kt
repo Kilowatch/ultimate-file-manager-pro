@@ -24,6 +24,45 @@ object FileNameDisplayHelper {
         ".tar.gz", ".tar.bz2", ".tar.xz", ".tar.zst", ".tar.br", ".tar.lz4", ".user.js"
     )
 
+    /**
+     * Returns the display name for a file or folder according to [showExtensions].
+     *
+     * Strictly visual — never alters the underlying filename on disk.
+     * - Directories are always returned unchanged (even if they contain dots).
+     * - Dotfiles without a secondary extension (e.g. `.gitignore`), extensionless files,
+     *   and trailing-dot names (e.g. `notes.`) are returned unchanged.
+     * - Known compound extensions (e.g. `.tar.gz`) are stripped completely when a non-empty
+     *   base name precedes them.
+     * - Never returns an empty, whitespace-only, or single-dot display name.
+     */
+    fun formatDisplayName(
+        fileName: String,
+        isDirectory: Boolean = false,
+        showExtensions: Boolean = true
+    ): String {
+        if (showExtensions || isDirectory || fileName.isEmpty() || fileName.endsWith('.')) {
+            return fileName
+        }
+
+        val lowerName = fileName.lowercase()
+        val compoundExt = COMPOUND_EXTENSIONS.firstOrNull { lowerName.endsWith(it) }
+        if (compoundExt != null) {
+            val splitIdx = fileName.length - compoundExt.length
+            if (splitIdx > 0) {
+                val candidate = fileName.substring(0, splitIdx)
+                if (candidate.isNotBlank() && candidate != ".") return candidate
+            }
+            return fileName
+        }
+
+        val lastDot = fileName.lastIndexOf('.')
+        if (lastDot > 0) {
+            val candidate = fileName.substring(0, lastDot)
+            if (candidate.isNotBlank() && candidate != ".") return candidate
+        }
+        return fileName
+    }
+
     private val truncationCache = object : LinkedHashMap<String, String>(64, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?): Boolean {
             return size > 256
@@ -169,10 +208,14 @@ object FileNameDisplayHelper {
         isTv: Boolean,
         isGrid: Boolean = false,
         isSelected: Boolean = false,
-        isFocused: Boolean = false
+        isFocused: Boolean = false,
+        isDirectory: Boolean = false,
+        showExtensionsOverride: Boolean? = null
     ) {
         val context = textView.context
         val mode = ScrollingTextPreferenceManager.getMode(context)
+        val showExt = showExtensionsOverride ?: ScrollingTextPreferenceManager.isShowFileExtensions(context)
+        val displayName = formatDisplayName(fileName, isDirectory = isDirectory, showExtensions = showExt)
 
         if (isTv) {
             when (mode) {
@@ -184,7 +227,7 @@ object FileNameDisplayHelper {
                         ScrollingTextPreferenceManager.isEnabled(context)
                     }
                     textView.maxLines = 1
-                    textView.text = fileName
+                    textView.text = displayName
                     ScrollingTextHelper.applyScrollingText(textView, scrollingEnabled)
                 }
                 ScrollingTextPreferenceManager.MODE_TRUNCATE_MIDDLE -> {
@@ -193,7 +236,7 @@ object FileNameDisplayHelper {
                     textView.scrollX = 0
                     textView.maxLines = 1
                     textView.ellipsize = TextUtils.TruncateAt.MIDDLE
-                    applyMiddleTruncationText(textView, fileName)
+                    applyMiddleTruncationText(textView, displayName)
                 }
                 ScrollingTextPreferenceManager.MODE_TRUNCATE -> {
                     ScrollingTextHelper.cancelScrolling(textView)
@@ -201,7 +244,7 @@ object FileNameDisplayHelper {
                     textView.scrollX = 0
                     textView.maxLines = 1
                     textView.ellipsize = TextUtils.TruncateAt.END
-                    textView.text = fileName
+                    textView.text = displayName
                 }
                 else -> {
                     // Multi-line on TV
@@ -214,7 +257,7 @@ object FileNameDisplayHelper {
                         else -> 3
                     }
                     textView.ellipsize = TextUtils.TruncateAt.END
-                    textView.text = formatForWrapping(fileName)
+                    textView.text = formatForWrapping(displayName)
                 }
             }
             return
@@ -242,7 +285,7 @@ object FileNameDisplayHelper {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 textView.breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
             }
-            textView.text = formatForWrapping(fileName)
+            textView.text = formatForWrapping(displayName)
             return
         }
 
@@ -256,9 +299,9 @@ object FileNameDisplayHelper {
                     true
                 }
                 textView.maxLines = 1
-                textView.text = fileName
+                textView.text = displayName
                 ScrollingTextHelper.applyScrollingText(textView, enabled = shouldScroll)
-                ScrollingTextHelper.attachTouchScrubbing(textView, fileName)
+                ScrollingTextHelper.attachTouchScrubbing(textView, displayName)
             }
             ScrollingTextPreferenceManager.MODE_TRUNCATE_MIDDLE -> {
                 ScrollingTextHelper.cancelScrolling(textView)
@@ -266,8 +309,8 @@ object FileNameDisplayHelper {
                 textView.scrollX = 0
                 textView.maxLines = 1
                 textView.ellipsize = TextUtils.TruncateAt.MIDDLE
-                applyMiddleTruncationText(textView, fileName)
-                ScrollingTextHelper.attachTouchScrubbing(textView, fileName)
+                applyMiddleTruncationText(textView, displayName)
+                ScrollingTextHelper.attachTouchScrubbing(textView, displayName)
             }
             ScrollingTextPreferenceManager.MODE_TRUNCATE -> {
                 ScrollingTextHelper.cancelScrolling(textView)
@@ -275,8 +318,8 @@ object FileNameDisplayHelper {
                 textView.scrollX = 0
                 textView.maxLines = 1
                 textView.ellipsize = TextUtils.TruncateAt.END
-                textView.text = fileName
-                ScrollingTextHelper.attachTouchScrubbing(textView, fileName)
+                textView.text = displayName
+                ScrollingTextHelper.attachTouchScrubbing(textView, displayName)
             }
             else -> {
                 // Multi-line modes: 2 lines, 3 lines, or unlimited
@@ -299,7 +342,7 @@ object FileNameDisplayHelper {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     textView.breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
                 }
-                textView.text = formatForWrapping(fileName)
+                textView.text = formatForWrapping(displayName)
             }
         }
     }

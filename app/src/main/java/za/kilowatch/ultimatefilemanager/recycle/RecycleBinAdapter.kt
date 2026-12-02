@@ -118,7 +118,11 @@ class RecycleBinAdapter(
         private var apkJob: kotlinx.coroutines.Job? = null
 
         fun bind(entity: RecycleBinEntity) {
-            txtFileName.text = entity.fileName
+            txtFileName.text = za.kilowatch.ultimatefilemanager.settings.FileNameDisplayHelper.formatDisplayName(
+                entity.fileName,
+                isDirectory = entity.isDirectory,
+                showExtensions = za.kilowatch.ultimatefilemanager.settings.ScrollingTextPreferenceManager.isShowFileExtensions(itemView.context)
+            )
 
             val isLocal = entity.trashPath.startsWith("/")
             val sourceTag = if (isLocal) entity.storageLabel else "${entity.storageType} · ${entity.storageLabel}"

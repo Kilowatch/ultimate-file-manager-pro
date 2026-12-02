@@ -379,6 +379,12 @@ Ultimate File Manager Pro
     <string name="onboarding_scrolling_truncate_desc">
 يحافظ على أسماء الملفات ثابتة ويقطع النهاية بـ ...
 </string>
+    <string name="onboarding_file_extensions_section">
+ملحقات الملفات
+</string>
+    <string name="onboarding_file_name_length_section">
+طول اسم الملف
+</string>
 
     <!-- Onboarding Step 4: Edit Mode Hold Duration -->
     <string name="onboarding_hold_duration_title">
@@ -988,6 +994,30 @@ Normal
 </string>
     <string name="settings_file_name_preview_sample">
 VeryLongFileName_ProjectReport_2026_Final_v2.docx
+</string>
+    <string name="settings_file_extensions_show">
+إظهار الامتدادات
+</string>
+    <string name="settings_file_extensions_show_desc">
+عرض أسماء الملفات الكاملة بامتداداتها (مثل التقرير.pdf)
+</string>
+    <string name="settings_file_extensions_hide">
+إخفاء الامتدادات
+</string>
+    <string name="settings_file_extensions_hide_desc">
+إخفاء الامتدادات اللاحقة في قوائم الملفات للحصول على عرض أكثر وضوحًا (مثل التقرير)
+</string>
+    <string name="settings_file_extensions_hidden_short">
+تم إخفاء الإضافات
+</string>
+    <string name="sort_file_extensions_label">
+ملحقات الملفات
+</string>
+    <string name="sort_file_extensions_show">
+يعرض
+</string>
+    <string name="sort_file_extensions_hide">
+يخفي
 </string>
     <string name="settings_grid_indicators_title">
 إخفاء أرقام الأسطر ورؤوس الأعمدة

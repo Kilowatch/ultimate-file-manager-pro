@@ -379,6 +379,12 @@ Potong dengan Ellipsis
     <string name="onboarding_scrolling_truncate_desc">
 Menjaga nama file tetap statis dan memotong bagian akhir dengan…
 </string>
+    <string name="onboarding_file_extensions_section">
+Ekstensi File
+</string>
+    <string name="onboarding_file_name_length_section">
+Panjang Nama File
+</string>
 
     <!-- Onboarding Step 4: Edit Mode Hold Duration -->
     <string name="onboarding_hold_duration_title">
@@ -988,6 +994,30 @@ Pratinjau Langsung
 </string>
     <string name="settings_file_name_preview_sample">
 VeryLongFileName_ProjectReport_2026_Final_v2.docx
+</string>
+    <string name="settings_file_extensions_show">
+Tampilkan Ekstensi
+</string>
+    <string name="settings_file_extensions_show_desc">
+Menampilkan nama file lengkap dengan ekstensi (mis. Report.pdf)
+</string>
+    <string name="settings_file_extensions_hide">
+Sembunyikan Ekstensi
+</string>
+    <string name="settings_file_extensions_hide_desc">
+Sembunyikan ekstensi tambahan dalam daftar file untuk tampilan yang lebih bersih (misalnya laporan)
+</string>
+    <string name="settings_file_extensions_hidden_short">
+Ekstensi disembunyikan
+</string>
+    <string name="sort_file_extensions_label">
+Ekstensi File
+</string>
+    <string name="sort_file_extensions_show">
+Menunjukkan
+</string>
+    <string name="sort_file_extensions_hide">
+Bersembunyi
 </string>
     <string name="settings_grid_indicators_title">
 Sembunyikan nomor baris dan header kolom

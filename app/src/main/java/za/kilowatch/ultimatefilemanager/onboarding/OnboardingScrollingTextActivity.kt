@@ -27,10 +27,18 @@ class OnboardingScrollingTextActivity : BaseOnboardingStepActivity() {
     override val stepIndex: Int = 4
     override val stepTitleRes: Int = R.string.onboarding_scrolling_text_title
 
+    private var selectedShowExtensions: Boolean = true
     private var selectedMode: String = ScrollingTextPreferenceManager.MODE_MARQUEE
     private var selectedSpeed: String = ScrollingTextPreferenceManager.SPEED_NORMAL
     private var selectedLoop: String = ScrollingTextPreferenceManager.LOOP_ONE_SHOT
     private var selectedScope: String = ScrollingTextPreferenceManager.SCOPE_ALL
+
+    // File Extensions Cards & Check Badges
+    private lateinit var cardExtShow: MaterialCardView
+    private lateinit var checkExtShow: ImageView
+
+    private lateinit var cardExtHide: MaterialCardView
+    private lateinit var checkExtHide: ImageView
 
     // Mode Cards & Check Badges
     private lateinit var cardMarquee: MaterialCardView
@@ -75,6 +83,13 @@ class OnboardingScrollingTextActivity : BaseOnboardingStepActivity() {
         setContentView(if (isTv) R.layout.activity_onboarding_scrolling_text_tv else R.layout.activity_onboarding_scrolling_text)
         setupCommonViews(findViewById(R.id.main))
 
+        // File Extensions Cards & Checks
+        cardExtShow = findViewById(R.id.cardOptionExtShow)
+        checkExtShow = findViewById(R.id.checkExtShow)
+
+        cardExtHide = findViewById(R.id.cardOptionExtHide)
+        checkExtHide = findViewById(R.id.checkExtHide)
+
         // Cards & Checks
         cardMarquee = findViewById(R.id.cardOptionMarquee)
         checkMarquee = findViewById(R.id.checkModeMarquee)
@@ -115,11 +130,13 @@ class OnboardingScrollingTextActivity : BaseOnboardingStepActivity() {
 
         // Load initial values
         if (isReconfigureMode) {
+            selectedShowExtensions = ScrollingTextPreferenceManager.isShowFileExtensions(this)
             selectedMode = ScrollingTextPreferenceManager.getMode(this)
             selectedSpeed = ScrollingTextPreferenceManager.getScrollSpeed(this)
             selectedLoop = ScrollingTextPreferenceManager.getLoopMode(this)
             selectedScope = ScrollingTextPreferenceManager.getScrollScope(this)
         } else {
+            selectedShowExtensions = true
             selectedMode = ScrollingTextPreferenceManager.MODE_MARQUEE
             selectedSpeed = ScrollingTextPreferenceManager.SPEED_NORMAL
             selectedLoop = ScrollingTextPreferenceManager.LOOP_ONE_SHOT
@@ -142,6 +159,10 @@ class OnboardingScrollingTextActivity : BaseOnboardingStepActivity() {
             ScrollingTextPreferenceManager.SCOPE_FOCUSED -> chipScopeFocused.isChecked = true
             else -> chipScopeAll.isChecked = true
         }
+
+        // File Extensions Card Click Listeners
+        cardExtShow.setOnClickListener { selectShowExtensions(true) }
+        cardExtHide.setOnClickListener { selectShowExtensions(false) }
 
         // Mode Card Click Listeners
         cardMarquee.setOnClickListener { selectMode(ScrollingTextPreferenceManager.MODE_MARQUEE) }
@@ -184,6 +205,8 @@ class OnboardingScrollingTextActivity : BaseOnboardingStepActivity() {
         }
 
         if (isTv) {
+            setupTvCardFocus(cardExtShow) { selectedShowExtensions }
+            setupTvCardFocus(cardExtHide) { !selectedShowExtensions }
             setupTvCardFocus(cardMarquee) { selectedMode == ScrollingTextPreferenceManager.MODE_MARQUEE }
             setupTvCardFocus(card2Lines) { selectedMode == ScrollingTextPreferenceManager.MODE_MULTILINE_2 }
             setupTvCardFocus(card3Lines) { selectedMode == ScrollingTextPreferenceManager.MODE_MULTILINE_3 }
@@ -206,15 +229,7 @@ class OnboardingScrollingTextActivity : BaseOnboardingStepActivity() {
         updatePreview(selectedMode)
 
         if (isTv) {
-            val initialCard = when (selectedMode) {
-                ScrollingTextPreferenceManager.MODE_MULTILINE_2 -> card2Lines
-                ScrollingTextPreferenceManager.MODE_MULTILINE_3 -> card3Lines
-                ScrollingTextPreferenceManager.MODE_MULTILINE_UNLIMITED -> cardUnlimited
-                ScrollingTextPreferenceManager.MODE_TRUNCATE -> cardTruncate
-                ScrollingTextPreferenceManager.MODE_TRUNCATE_MIDDLE -> cardTruncateMiddle
-                else -> cardMarquee
-            }
-            requestInitialTvFocus(initialCard)
+            requestInitialTvFocus(if (selectedShowExtensions) cardExtShow else cardExtHide)
         }
     }
 
@@ -233,6 +248,12 @@ class OnboardingScrollingTextActivity : BaseOnboardingStepActivity() {
         ScrollingTextHelper.cancelScrolling(txtPreviewFileName)
     }
 
+    private fun selectShowExtensions(show: Boolean) {
+        selectedShowExtensions = show
+        updateUI()
+        updatePreview(selectedMode)
+    }
+
     private fun selectMode(mode: String) {
         selectedMode = mode
         updateUI()
@@ -242,6 +263,9 @@ class OnboardingScrollingTextActivity : BaseOnboardingStepActivity() {
     private fun updateUI() {
         val activeColor = getActiveAccentColor()
         val inactiveStroke = getInactiveStrokeColor()
+
+        updateCardState(cardExtShow, checkExtShow, selectedShowExtensions, activeColor, inactiveStroke)
+        updateCardState(cardExtHide, checkExtHide, !selectedShowExtensions, activeColor, inactiveStroke)
 
         val isMarquee = (selectedMode == ScrollingTextPreferenceManager.MODE_MARQUEE)
         val is2Lines = (selectedMode == ScrollingTextPreferenceManager.MODE_MULTILINE_2)
@@ -281,11 +305,17 @@ class OnboardingScrollingTextActivity : BaseOnboardingStepActivity() {
         txtPreviewFileName.setHorizontallyScrolling(false)
         txtPreviewFileName.scrollX = 0
 
+        val previewText = FileNameDisplayHelper.formatDisplayName(
+            sampleText,
+            isDirectory = false,
+            showExtensions = selectedShowExtensions
+        )
+
         when (mode) {
             ScrollingTextPreferenceManager.MODE_MARQUEE -> {
                 txtPreviewFileName.maxLines = 1
                 txtPreviewFileName.ellipsize = null
-                txtPreviewFileName.text = sampleText
+                txtPreviewFileName.text = previewText
                 ScrollingTextHelper.applyScrollingText(txtPreviewFileName, enabled = true)
             }
             ScrollingTextPreferenceManager.MODE_TRUNCATE_MIDDLE -> {
@@ -293,14 +323,19 @@ class OnboardingScrollingTextActivity : BaseOnboardingStepActivity() {
                 txtPreviewFileName.ellipsize = TextUtils.TruncateAt.MIDDLE
                 val avail = (txtPreviewFileName.width - txtPreviewFileName.paddingLeft - txtPreviewFileName.paddingRight).toFloat()
                 if (avail > 0) {
-                    txtPreviewFileName.text = FileNameDisplayHelper.truncateMiddle(sampleText, txtPreviewFileName.paint, avail)
+                    txtPreviewFileName.text = FileNameDisplayHelper.truncateMiddle(previewText, txtPreviewFileName.paint, avail)
                 } else {
-                    txtPreviewFileName.text = sampleText
+                    txtPreviewFileName.text = previewText
                     txtPreviewFileName.post {
                         if (txtPreviewFileName.isAttachedToWindow && txtPreviewFileName.width > 0) {
+                            val currentPreview = FileNameDisplayHelper.formatDisplayName(
+                                sampleText,
+                                isDirectory = false,
+                                showExtensions = selectedShowExtensions
+                            )
                             val w = (txtPreviewFileName.width - txtPreviewFileName.paddingLeft - txtPreviewFileName.paddingRight).toFloat()
                             if (w > 0) {
-                                txtPreviewFileName.text = FileNameDisplayHelper.truncateMiddle(sampleText, txtPreviewFileName.paint, w)
+                                txtPreviewFileName.text = FileNameDisplayHelper.truncateMiddle(currentPreview, txtPreviewFileName.paint, w)
                             }
                         }
                     }
@@ -309,7 +344,7 @@ class OnboardingScrollingTextActivity : BaseOnboardingStepActivity() {
             ScrollingTextPreferenceManager.MODE_TRUNCATE -> {
                 txtPreviewFileName.maxLines = 1
                 txtPreviewFileName.ellipsize = TextUtils.TruncateAt.END
-                txtPreviewFileName.text = sampleText
+                txtPreviewFileName.text = previewText
             }
             else -> {
                 txtPreviewFileName.maxLines = when (mode) {
@@ -318,7 +353,7 @@ class OnboardingScrollingTextActivity : BaseOnboardingStepActivity() {
                     else -> 10
                 }
                 txtPreviewFileName.ellipsize = TextUtils.TruncateAt.END
-                txtPreviewFileName.text = FileNameDisplayHelper.formatForWrapping(sampleText)
+                txtPreviewFileName.text = FileNameDisplayHelper.formatForWrapping(previewText)
             }
         }
     }
@@ -348,6 +383,7 @@ class OnboardingScrollingTextActivity : BaseOnboardingStepActivity() {
     }
 
     override fun onSaveCurrentSelection() {
+        ScrollingTextPreferenceManager.setShowFileExtensions(this, selectedShowExtensions)
         ScrollingTextPreferenceManager.setMode(this, selectedMode)
         ScrollingTextPreferenceManager.setScrollSpeed(this, selectedSpeed)
         ScrollingTextPreferenceManager.setLoopMode(this, selectedLoop)

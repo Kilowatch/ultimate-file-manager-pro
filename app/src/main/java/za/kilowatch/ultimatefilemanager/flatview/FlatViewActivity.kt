@@ -111,6 +111,13 @@ class FlatViewActivity : AppCompatActivity() {
 
     private lateinit var adapter: FlatViewAdapter
 
+    override fun onResume() {
+        super.onResume()
+        if (::adapter.isInitialized) {
+            adapter.notifyDataSetChanged()
+        }
+    }
+
     // Activity result launchers for batch rename and tools
     private val batchRenameTvLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         viewModel.setEditMode(false)

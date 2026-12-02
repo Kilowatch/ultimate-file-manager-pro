@@ -137,6 +137,8 @@
     <string name="onboarding_scrolling_marquee_desc">Smoothly scrolls long names horizontally so full extensions are visible. Recommended.</string>
     <string name="onboarding_scrolling_truncate">Truncate with Ellipsis</string>
     <string name="onboarding_scrolling_truncate_desc">Keeps file names static and clips the end with …</string>
+    <string name="onboarding_file_extensions_section">File Extensions</string>
+    <string name="onboarding_file_name_length_section">File Name Length</string>
 
     <!-- Onboarding Step 4: Edit Mode Hold Duration -->
     <string name="onboarding_hold_duration_title">Edit Mode Hold Duration</string>
@@ -360,6 +362,14 @@
     <string name="settings_marquee_scope_focused">Focused / Selected Only</string>
     <string name="settings_file_name_preview_title">Live Preview</string>
     <string name="settings_file_name_preview_sample">VeryLongFileName_ProjectReport_2026_Final_v2.docx</string>
+    <string name="settings_file_extensions_show">Show Extensions</string>
+    <string name="settings_file_extensions_show_desc">Display full file names with extensions (e.g. report.pdf)</string>
+    <string name="settings_file_extensions_hide">Hide Extensions</string>
+    <string name="settings_file_extensions_hide_desc">Hide trailing extensions in file lists for a cleaner view (e.g. report)</string>
+    <string name="settings_file_extensions_hidden_short">Extensions hidden</string>
+    <string name="sort_file_extensions_label">File Extensions</string>
+    <string name="sort_file_extensions_show">Show</string>
+    <string name="sort_file_extensions_hide">Hide</string>
     <string name="settings_grid_indicators_title">Hide line numbers and column headers</string>
     <string name="settings_grid_indicators_subtitle_on">Line numbers and column headers are hidden</string>
     <string name="settings_grid_indicators_subtitle_off">Line numbers and column headers are visible</string>

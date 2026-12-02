@@ -48,7 +48,11 @@ class ManageFavoritesAdapter(
 
         fun bind(item: FavoritesManager.FavoriteItem) {
             val ctx = itemView.context
-            txtLabel.text = item.label
+            txtLabel.text = FileNameDisplayHelper.formatDisplayName(
+                item.label,
+                isDirectory = item.isFolder,
+                showExtensions = ScrollingTextPreferenceManager.isShowFileExtensions(ctx)
+            )
 
             val displayPath = if (item.isNetwork && item.shareId != null) {
                 val netRepo = za.kilowatch.ultimatefilemanager.network.NetworkShareRepository.getInstance(ctx)

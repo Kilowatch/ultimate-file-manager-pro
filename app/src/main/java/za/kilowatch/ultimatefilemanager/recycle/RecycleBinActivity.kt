@@ -70,6 +70,9 @@ class RecycleBinActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         updateTrashSize()
+        if (::adapter.isInitialized) {
+            adapter.notifyDataSetChanged()
+        }
     }
 
     private fun setupViews() {

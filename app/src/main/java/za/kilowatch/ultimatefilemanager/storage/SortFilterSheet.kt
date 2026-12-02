@@ -43,6 +43,7 @@ class SortFilterSheet : BottomSheetDialogFragment() {
     var currentSizeFilter = SizeFilter.ANY
     var currentShowHidden = false
     var currentGroupByDate = false
+    var currentShowExtensions = true
     var activeTags: Set<String> = emptySet()
 
     var currentFolderKey: String? = null
@@ -63,7 +64,8 @@ class SortFilterSheet : BottomSheetDialogFragment() {
         tags: Set<String>,
         scope: Scope,
         viewMode: ViewModeManager.ViewMode,
-        isRecursive: Boolean
+        isRecursive: Boolean,
+        showExtensions: Boolean
     ) -> Unit)? = null
 
     override fun onCreateDialog(savedInstanceState: Bundle?): android.app.Dialog {
@@ -303,6 +305,16 @@ class SortFilterSheet : BottomSheetDialogFragment() {
             chipGroupDateDisabled.isChecked = true
         }
 
+        // File Extensions chips
+        val cgFileExtensions = view.findViewById<ChipGroup?>(R.id.cgFileExtensions)
+        val chipExtensionsShow = view.findViewById<Chip?>(R.id.chipExtensionsShow)
+        val chipExtensionsHide = view.findViewById<Chip?>(R.id.chipExtensionsHide)
+        if (currentShowExtensions) {
+            chipExtensionsShow?.isChecked = true
+        } else {
+            chipExtensionsHide?.isChecked = true
+        }
+
         // Populate Tags filter section if tags exist (Mobile Only)
         val layoutTags = view.findViewById<android.widget.LinearLayout>(R.id.layoutTagsFilter)
         val cgTags = view.findViewById<ChipGroup>(R.id.chipGroupTags)
@@ -376,6 +388,10 @@ class SortFilterSheet : BottomSheetDialogFragment() {
                 R.id.chipGroupDateEnabled -> true
                 else -> false
             }
+            val showExtensions = when (cgFileExtensions?.checkedChipId) {
+                R.id.chipExtensionsHide -> false
+                else -> true
+            }
             val selectedTags = mutableSetOf<String>()
             if (layoutTags?.visibility == View.VISIBLE) {
                 val tagsGroup = cgTags
@@ -413,7 +429,8 @@ class SortFilterSheet : BottomSheetDialogFragment() {
             }
             onApply?.invoke(
                 sortMode, sortOrder, filterType, dateFilter, sizeFilter,
-                showHidden, groupByDate, selectedTags, scope, selectedViewMode, isRecursiveSelected
+                showHidden, groupByDate, selectedTags, scope, selectedViewMode, isRecursiveSelected,
+                showExtensions
             )
             dismiss()
         }
@@ -474,6 +491,7 @@ class SortFilterSheet : BottomSheetDialogFragment() {
             R.id.chipSizeBig, R.id.chipSizeLarge, R.id.chipSizeHuge,
             R.id.chipHiddenEnabled, R.id.chipHiddenDisabled,
             R.id.chipGroupDateEnabled, R.id.chipGroupDateDisabled,
+            R.id.chipExtensionsShow, R.id.chipExtensionsHide,
             R.id.chipViewListSmall, R.id.chipViewListMedium, R.id.chipViewListLarge, R.id.chipViewListXLarge,
             R.id.chipViewGridSmall, R.id.chipViewGridMedium, R.id.chipViewGridLarge
         ) + scopeChips + folderModeChips

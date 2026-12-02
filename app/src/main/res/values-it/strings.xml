@@ -379,6 +379,12 @@ Troncare con i puntini di sospensione
     <string name="onboarding_scrolling_truncate_desc">
 Mantiene statici i nomi dei file e ne ritaglia la fine con...
 </string>
+    <string name="onboarding_file_extensions_section">
+Estensioni dei file
+</string>
+    <string name="onboarding_file_name_length_section">
+Lunghezza nome file
+</string>
 
     <!-- Onboarding Step 4: Edit Mode Hold Duration -->
     <string name="onboarding_hold_duration_title">
@@ -986,6 +992,30 @@ Anteprima dal vivo
 </string>
     <string name="settings_file_name_preview_sample">
 VeryLongFileName_ProjectReport_2026_Final_v2.docx
+</string>
+    <string name="settings_file_extensions_show">
+Mostra estensioni
+</string>
+    <string name="settings_file_extensions_show_desc">
+Visualizza i nomi dei file completi con le estensioni (ad esempio report.pdf)
+</string>
+    <string name="settings_file_extensions_hide">
+Nascondi estensioni
+</string>
+    <string name="settings_file_extensions_hide_desc">
+Nascondi le estensioni finali negli elenchi di file per una visualizzazione più pulita (ad esempio report)
+</string>
+    <string name="settings_file_extensions_hidden_short">
+Estensioni nascoste
+</string>
+    <string name="sort_file_extensions_label">
+Estensioni dei file
+</string>
+    <string name="sort_file_extensions_show">
+Spettacolo
+</string>
+    <string name="sort_file_extensions_hide">
+Nascondere
 </string>
     <string name="settings_grid_indicators_title">
 Nascondi i numeri di riga e le intestazioni di colonna

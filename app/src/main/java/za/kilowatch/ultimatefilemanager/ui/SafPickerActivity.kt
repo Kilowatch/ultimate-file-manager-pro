@@ -712,7 +712,8 @@ class SafPickerActivity : AppCompatActivity() {
                     fileName = item.label,
                     isTv = isTv,
                     isSelected = isSelected,
-                    isFocused = itemView.hasFocus()
+                    isFocused = itemView.hasFocus(),
+                    isDirectory = item.isRoot || item.isDir
                 )
                 subtitle.text = if (item.isRoot) getString(R.string.storage_volume) else if (item.isDir) "Folder" else "File"
 

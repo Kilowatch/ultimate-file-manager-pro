@@ -174,6 +174,7 @@ class NetworkFileAdapter(
     }
 
     private var searchBasePath: String? = null
+    var showExtensionsOverride: Boolean? = null
     private var showHidden: Boolean = false
 
     private val childCountCache = mutableMapOf<String, Int>()
@@ -1359,7 +1360,9 @@ class NetworkFileAdapter(
                 isTv = isTv,
                 isGrid = isGrid,
                 isSelected = isSelected,
-                isFocused = itemView.hasFocus()
+                isFocused = itemView.hasFocus(),
+                isDirectory = file.isDirectory,
+                showExtensionsOverride = showExtensionsOverride
             )
 
             if (isGrid) {

@@ -349,6 +349,25 @@ class FileBrowserFragment : Fragment() {
      * Set in [loadDirectory]'s IO coroutine whenever a folder-specific state is loaded.
      */
     private var folderSpecificShowHidden: Boolean? = null
+    private var folderSpecificShowExtensions: Boolean? = null
+
+    private val extensionVisibilityListener: () -> Unit = {
+        activity?.runOnUiThread {
+            if (isAdded && ::fileAdapter.isInitialized) {
+                fileAdapter.notifyDataSetChanged()
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        za.kilowatch.ultimatefilemanager.settings.ScrollingTextPreferenceManager.registerExtensionVisibilityListener(extensionVisibilityListener)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        za.kilowatch.ultimatefilemanager.settings.ScrollingTextPreferenceManager.unregisterExtensionVisibilityListener(extensionVisibilityListener)
+    }
 
     /**
      * Cached folder-specific [SortFilterPreferenceManager.SortFilterState] for the current
@@ -3141,8 +3160,13 @@ class FileBrowserFragment : Fragment() {
                 currentDateFilter = state.dateFilter
                 currentSizeFilter = state.sizeFilter
                 activeTagsFilter = state.activeTags
-                // Apply folder-specific showHidden override (null = use global setting).
+                // Apply folder-specific showHidden & showExtensions overrides (null = use global setting).
                 folderSpecificShowHidden = if (hasFolderOverride) folderState?.showHidden else null
+                folderSpecificShowExtensions = if (hasFolderOverride) folderState?.showExtensions else null
+                if (::fileAdapter.isInitialized && fileAdapter.showExtensionsOverride != folderSpecificShowExtensions) {
+                    fileAdapter.showExtensionsOverride = folderSpecificShowExtensions
+                    fileAdapter.notifyDataSetChanged()
+                }
                 // Cache the state so onResume() can restore viewMode without an IO call.
                 lastAppliedFolderState = if (hasFolderOverride) folderState else null
                 // Badge: tint the sort button to signal a folder-specific override is active
@@ -4378,10 +4402,15 @@ class FileBrowserFragment : Fragment() {
         } else {
             za.kilowatch.ultimatefilemanager.settings.HiddenFilesManager.isShowHiddenFilesEnabled
         }
+        sheet.currentShowExtensions = if (hasFolderOverride && activeState?.showExtensions != null) {
+            activeState.showExtensions
+        } else {
+            za.kilowatch.ultimatefilemanager.settings.ScrollingTextPreferenceManager.isShowFileExtensions(ctx)
+        }
         sheet.currentViewMode = activeState?.viewMode
         sheet.currentIsRecursive = activeState?.isRecursive ?: false
 
-        sheet.onApply = { mode, order, filter, dateFilter, sizeFilter, showHidden, groupByDate, tags, scope, selectedViewMode, isRecursive ->
+        sheet.onApply = { mode, order, filter, dateFilter, sizeFilter, showHidden, groupByDate, tags, scope, selectedViewMode, isRecursive, showExtensions ->
             sortMode = mode
             sortOrder = order
             filterType = filter
@@ -4389,7 +4418,17 @@ class FileBrowserFragment : Fragment() {
             currentSizeFilter = sizeFilter
             activeTagsFilter = tags
             if (scope == SortFilterSheet.Scope.GLOBAL) {
+                folderSpecificShowHidden = null
+                folderSpecificShowExtensions = null
                 za.kilowatch.ultimatefilemanager.settings.HiddenFilesManager.isShowHiddenFilesEnabled = showHidden
+                za.kilowatch.ultimatefilemanager.settings.ScrollingTextPreferenceManager.setShowFileExtensions(ctx, showExtensions)
+            } else {
+                folderSpecificShowHidden = showHidden
+                folderSpecificShowExtensions = showExtensions
+            }
+            if (::fileAdapter.isInitialized) {
+                fileAdapter.showExtensionsOverride = folderSpecificShowExtensions
+                fileAdapter.notifyDataSetChanged()
             }
 
             if (!isSearchActive) {
@@ -4398,7 +4437,8 @@ class FileBrowserFragment : Fragment() {
                     viewMode = if (scope == SortFilterSheet.Scope.FOLDER) selectedViewMode else null,
                     isRecursive = if (scope == SortFilterSheet.Scope.FOLDER) isRecursive else false,
                     dateFilter = dateFilter,
-                    sizeFilter = sizeFilter
+                    sizeFilter = sizeFilter,
+                    showExtensions = if (scope == SortFilterSheet.Scope.FOLDER) showExtensions else null
                 )
                 lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
                     if (scope == SortFilterSheet.Scope.FOLDER) {

@@ -2777,7 +2777,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun updateFileNameDisplaySubtitle() {
         if (!::txtScrollingTextSubtitle.isInitialized) return
         val mode = ScrollingTextPreferenceManager.getMode(this)
-        txtScrollingTextSubtitle.text = when (mode) {
+        val baseLabel = when (mode) {
             ScrollingTextPreferenceManager.MODE_MARQUEE -> {
                 val speed = when (ScrollingTextPreferenceManager.getScrollSpeed(this)) {
                     ScrollingTextPreferenceManager.SPEED_SLOW -> getString(R.string.settings_marquee_speed_slow)
@@ -2793,12 +2793,19 @@ class SettingsActivity : AppCompatActivity() {
             ScrollingTextPreferenceManager.MODE_TRUNCATE -> getString(R.string.settings_file_name_display_truncate)
             else -> getString(R.string.settings_file_name_display_marquee)
         }
+        val showExt = ScrollingTextPreferenceManager.isShowFileExtensions(this)
+        txtScrollingTextSubtitle.text = if (showExt) {
+            baseLabel
+        } else {
+            "$baseLabel • ${getString(R.string.settings_file_extensions_hidden_short)}"
+        }
     }
 
     private fun showFileNameDisplayDialog() {
         val layoutRes = if (isTv) R.layout.dialog_file_name_display_tv else R.layout.dialog_file_name_display
         val dialogView = LayoutInflater.from(this).inflate(layoutRes, null)
         var currentMode = ScrollingTextPreferenceManager.getMode(this)
+        var currentShowExt = ScrollingTextPreferenceManager.isShowFileExtensions(this)
 
         val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
             .setView(dialogView)
@@ -2825,11 +2832,17 @@ class SettingsActivity : AppCompatActivity() {
             txtPreview.setHorizontallyScrolling(false)
             txtPreview.scrollX = 0
 
+            val previewText = FileNameDisplayHelper.formatDisplayName(
+                sampleText,
+                isDirectory = false,
+                showExtensions = currentShowExt
+            )
+
             when (mode) {
                 ScrollingTextPreferenceManager.MODE_MARQUEE -> {
                     txtPreview.maxLines = 1
                     txtPreview.ellipsize = null
-                    txtPreview.text = sampleText
+                    txtPreview.text = previewText
                     ScrollingTextHelper.applyScrollingText(txtPreview, enabled = true)
                 }
                 ScrollingTextPreferenceManager.MODE_TRUNCATE_MIDDLE -> {
@@ -2837,13 +2850,18 @@ class SettingsActivity : AppCompatActivity() {
                     txtPreview.ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
                     val avail = (txtPreview.width - txtPreview.paddingLeft - txtPreview.paddingRight).toFloat()
                     if (avail > 0) {
-                        txtPreview.text = FileNameDisplayHelper.truncateMiddle(sampleText, txtPreview.paint, avail)
+                        txtPreview.text = FileNameDisplayHelper.truncateMiddle(previewText, txtPreview.paint, avail)
                     } else {
-                        txtPreview.text = sampleText
+                        txtPreview.text = previewText
                         txtPreview.post {
                             if (txtPreview.isAttachedToWindow && txtPreview.width > 0) {
+                                val currentPreview = FileNameDisplayHelper.formatDisplayName(
+                                    sampleText,
+                                    isDirectory = false,
+                                    showExtensions = currentShowExt
+                                )
                                 val w = (txtPreview.width - txtPreview.paddingLeft - txtPreview.paddingRight).toFloat()
-                                if (w > 0) txtPreview.text = FileNameDisplayHelper.truncateMiddle(sampleText, txtPreview.paint, w)
+                                if (w > 0) txtPreview.text = FileNameDisplayHelper.truncateMiddle(currentPreview, txtPreview.paint, w)
                             }
                         }
                     }
@@ -2851,7 +2869,7 @@ class SettingsActivity : AppCompatActivity() {
                 ScrollingTextPreferenceManager.MODE_TRUNCATE -> {
                     txtPreview.maxLines = 1
                     txtPreview.ellipsize = android.text.TextUtils.TruncateAt.END
-                    txtPreview.text = sampleText
+                    txtPreview.text = previewText
                 }
                 else -> {
                     txtPreview.maxLines = when (mode) {
@@ -2860,10 +2878,30 @@ class SettingsActivity : AppCompatActivity() {
                         else -> 3
                     }
                     txtPreview.ellipsize = android.text.TextUtils.TruncateAt.END
-                    txtPreview.text = FileNameDisplayHelper.formatForWrapping(sampleText)
+                    txtPreview.text = FileNameDisplayHelper.formatForWrapping(previewText)
                 }
             }
         }
+
+        val checkExtShow = dialogView.findViewById<ImageView>(R.id.checkExtShow)
+        val checkExtHide = dialogView.findViewById<ImageView>(R.id.checkExtHide)
+        fun updateExtSelection(show: Boolean, refreshPreview: Boolean = true) {
+            currentShowExt = show
+            checkExtShow?.visibility = if (show) View.VISIBLE else View.GONE
+            checkExtHide?.visibility = if (show) View.GONE else View.VISIBLE
+            if (refreshPreview) updatePreview(currentMode)
+        }
+        dialogView.findViewById<View>(R.id.btnExtShow)?.setOnClickListener {
+            ScrollingTextPreferenceManager.setShowFileExtensions(this, true)
+            updateFileNameDisplaySubtitle()
+            updateExtSelection(true)
+        }
+        dialogView.findViewById<View>(R.id.btnExtHide)?.setOnClickListener {
+            ScrollingTextPreferenceManager.setShowFileExtensions(this, false)
+            updateFileNameDisplaySubtitle()
+            updateExtSelection(false)
+        }
+        updateExtSelection(currentShowExt, refreshPreview = false)
 
         fun updateModeSelection(selectedMode: String) {
             currentMode = selectedMode

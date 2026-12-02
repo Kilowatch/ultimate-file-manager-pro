@@ -236,6 +236,26 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
     private var isSearchIndexed = false
 
     private var folderSpecificShowHidden: Boolean? = null
+    private var folderSpecificShowExtensions: Boolean? = null
+    private var lastShowFileExtensions: Boolean? = null
+
+    private val extensionVisibilityListener: () -> Unit = {
+        runOnUiThread {
+            if (::fileAdapter.isInitialized) {
+                fileAdapter.notifyDataSetChanged()
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        za.kilowatch.ultimatefilemanager.settings.ScrollingTextPreferenceManager.registerExtensionVisibilityListener(extensionVisibilityListener)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        za.kilowatch.ultimatefilemanager.settings.ScrollingTextPreferenceManager.unregisterExtensionVisibilityListener(extensionVisibilityListener)
+    }
 
     private fun effectiveShowHidden(): Boolean {
         return folderSpecificShowHidden
@@ -780,6 +800,11 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 fileAdapter.notifyDataSetChanged()
             }
             lastIndexIndicatorEnabled = currentIndicatorEnabled
+            val currentShowExtensions = za.kilowatch.ultimatefilemanager.settings.ScrollingTextPreferenceManager.isShowFileExtensions(this)
+            if (lastShowFileExtensions != null && lastShowFileExtensions != currentShowExtensions) {
+                fileAdapter.notifyDataSetChanged()
+            }
+            lastShowFileExtensions = currentShowExtensions
         }
         za.kilowatch.ultimatefilemanager.storage.RootStagingManager.syncAllPendingAsync(this) { syncedCount ->
             showPremiumSnackbar(getString(R.string.root_file_saved_success, syncedCount))
@@ -3617,10 +3642,15 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         } else {
             za.kilowatch.ultimatefilemanager.settings.HiddenFilesManager.isShowHiddenFilesEnabled
         }
+        sheet.currentShowExtensions = if (hasFolderOverride && activeState?.showExtensions != null) {
+            activeState.showExtensions
+        } else {
+            za.kilowatch.ultimatefilemanager.settings.ScrollingTextPreferenceManager.isShowFileExtensions(this)
+        }
         sheet.currentViewMode = activeState?.viewMode
         sheet.currentIsRecursive = activeState?.isRecursive ?: false
 
-        sheet.onApply = { mode, order, filter, dateFilter, sizeFilter, showHidden, groupByDate, tags, scope, selectedViewMode, isRecursive ->
+        sheet.onApply = { mode, order, filter, dateFilter, sizeFilter, showHidden, groupByDate, tags, scope, selectedViewMode, isRecursive, showExtensions ->
             sortMode = mode
             sortOrder = order
             filterType = filter
@@ -3629,10 +3659,15 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             activeTagsFilter = tags
             if (scope == SortFilterSheet.Scope.GLOBAL) {
                 folderSpecificShowHidden = null
+                folderSpecificShowExtensions = null
                 za.kilowatch.ultimatefilemanager.settings.HiddenFilesManager.isShowHiddenFilesEnabled = showHidden
+                za.kilowatch.ultimatefilemanager.settings.ScrollingTextPreferenceManager.setShowFileExtensions(this, showExtensions)
             } else {
                 folderSpecificShowHidden = showHidden
+                folderSpecificShowExtensions = showExtensions
             }
+            fileAdapter.showExtensionsOverride = folderSpecificShowExtensions
+            fileAdapter.notifyDataSetChanged()
 
             if (isCategoryMode) {
                 val state = SortFilterPreferenceManager.SortFilterState(
@@ -3640,7 +3675,8 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                     viewMode = selectedViewMode,
                     isRecursive = false,
                     dateFilter = dateFilter,
-                    sizeFilter = sizeFilter
+                    sizeFilter = sizeFilter,
+                    showExtensions = null
                 )
                 lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
                     SortFilterPreferenceManager.saveCategory(this@FileBrowserActivity, categoryFilterType, state)
@@ -3652,7 +3688,8 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                     viewMode = if (scope == SortFilterSheet.Scope.FOLDER) selectedViewMode else null,
                     isRecursive = if (scope == SortFilterSheet.Scope.FOLDER) isRecursive else false,
                     dateFilter = dateFilter,
-                    sizeFilter = sizeFilter
+                    sizeFilter = sizeFilter,
+                    showExtensions = if (scope == SortFilterSheet.Scope.FOLDER) showExtensions else null
                 )
                 lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
                     if (scope == SortFilterSheet.Scope.FOLDER) {
@@ -5848,6 +5885,11 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                     activeTagsFilter = state.activeTags
                 }
                 folderSpecificShowHidden = if (hasFolderOverride) state.showHidden else null
+                folderSpecificShowExtensions = if (hasFolderOverride) state.showExtensions else null
+                if (fileAdapter.showExtensionsOverride != folderSpecificShowExtensions) {
+                    fileAdapter.showExtensionsOverride = folderSpecificShowExtensions
+                    fileAdapter.notifyDataSetChanged()
+                }
                 updateSortBadge(hasFolderOverride)
                 if (fileAdapter.viewMode != viewModeToApply) {
                     applyViewMode(viewModeToApply)

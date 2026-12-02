@@ -585,6 +585,38 @@
                     android:text="@string/settings_twin_window_startup_subtitle_off" />
             </com.google.android.material.chip.ChipGroup>
 
+            <!-- File Extensions -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/sort_file_extensions_label"
+                android:textColor="@color/ufm_text_secondary"
+                android:textSize="@dimen/text_sm"
+                android:layout_marginBottom="@dimen/margin_sm" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/cgFileExtensions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:singleSelection="true"
+                app:selectionRequired="true"
+                android:layout_marginBottom="@dimen/margin_lg">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipExtensionsShow"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sort_file_extensions_show" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipExtensionsHide"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sort_file_extensions_hide" />
+            </com.google.android.material.chip.ChipGroup>
+
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

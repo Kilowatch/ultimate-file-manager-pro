@@ -230,7 +230,11 @@ class FlatViewAdapter(
             val file = item.fileIndex
             val context = itemView.context
 
-            txtFileName.text = file.filename
+            txtFileName.text = za.kilowatch.ultimatefilemanager.settings.FileNameDisplayHelper.formatDisplayName(
+                file.filename,
+                isDirectory = false,
+                showExtensions = za.kilowatch.ultimatefilemanager.settings.ScrollingTextPreferenceManager.isShowFileExtensions(context)
+            )
 
             val formattedSize = Formatter.formatFileSize(context, file.size)
             val formattedDate = DateFormat.getDateFormat(context).format(Date(file.lastModified))

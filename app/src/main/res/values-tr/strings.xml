@@ -379,6 +379,12 @@ Elips ile kesme
     <string name="onboarding_scrolling_truncate_desc">
 Dosya adlarını statik tutar ve sonunu şununla keser:
 </string>
+    <string name="onboarding_file_extensions_section">
+Dosya Uzantıları
+</string>
+    <string name="onboarding_file_name_length_section">
+Dosya Adı Uzunluğu
+</string>
 
     <!-- Onboarding Step 4: Edit Mode Hold Duration -->
     <string name="onboarding_hold_duration_title">
@@ -988,6 +994,30 @@ Canlı Önizleme
 </string>
     <string name="settings_file_name_preview_sample">
 VeryLongFileName_ProjectReport_2026_Final_v2.docx
+</string>
+    <string name="settings_file_extensions_show">
+Uzantıları Göster
+</string>
+    <string name="settings_file_extensions_show_desc">
+Uzantılarla birlikte tam dosya adlarını görüntüle (ör. rapor.pdf)
+</string>
+    <string name="settings_file_extensions_hide">
+Uzantıları Gizle
+</string>
+    <string name="settings_file_extensions_hide_desc">
+Daha temiz bir görünüm için dosya listelerinde sondaki uzantıları gizleyin (ör. rapor)
+</string>
+    <string name="settings_file_extensions_hidden_short">
+Uzantılar gizlendi
+</string>
+    <string name="sort_file_extensions_label">
+Dosya Uzantıları
+</string>
+    <string name="sort_file_extensions_show">
+Göstermek
+</string>
+    <string name="sort_file_extensions_hide">
+Saklamak
 </string>
     <string name="settings_grid_indicators_title">
 Satır numaralarını ve sütun başlıklarını gizle
