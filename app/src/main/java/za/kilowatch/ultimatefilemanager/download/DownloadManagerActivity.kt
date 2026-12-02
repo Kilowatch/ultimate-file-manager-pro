@@ -34,7 +34,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.switchmaterial.SwitchMaterial
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.libtorrent4j.TorrentInfo
 import org.libtorrent4j.swig.error_code
 import org.libtorrent4j.swig.libtorrent
@@ -67,6 +69,7 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
     private var txtHttpInterceptStatus: TextView? = null
     private var activeDirectDownloadDialog: Dialog? = null
     private var activeInterceptExplainDialog: Dialog? = null
+    private var activeLegalGateDialog: Dialog? = null
 
     private val defaultBrowserRoleLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -144,8 +147,10 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         switchHttpIntercept = findViewById(R.id.switchHttpIntercept)
         txtHttpInterceptStatus = findViewById(R.id.txtHttpInterceptStatus)
 
-        // Ensure PackageManager alias state stays synchronized with saved preference
-        HttpDownloadInterceptManager.syncComponentState(this)
+        // Ensure PackageManager alias state stays synchronized with saved preference off the main thread
+        lifecycleScope.launch(Dispatchers.IO) {
+            HttpDownloadInterceptManager.syncComponentState(applicationContext)
+        }
 
         findViewById<View>(R.id.btnBack)?.setOnClickListener { finish() }
 
@@ -199,9 +204,20 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         updateLocationDisplay()
         refreshTransfersList()
 
-        // Mandatory Legal Gate check on open
-        DownloadLegalGateHelper.checkAndGate(this) {
-            handleIncomingIntent(intent)
+        // Defer Mandatory Legal Gate check until after onCreate finishes so the activity
+        // does not synchronously inflate a second Material dialog layout during launch.
+        window.decorView.post {
+            if (!isFinishing && !isDestroyed) {
+                runLegalGateForIntent(intent)
+            }
+        }
+    }
+
+    private fun runLegalGateForIntent(targetIntent: Intent?) {
+        if (activeLegalGateDialog?.isShowing == true) return
+        activeLegalGateDialog = DownloadLegalGateHelper.checkAndGate(this) {
+            activeLegalGateDialog = null
+            handleIncomingIntent(targetIntent)
         }
     }
 
@@ -219,6 +235,8 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
     }
 
     override fun onDestroy() {
+        activeLegalGateDialog?.takeIf { it.isShowing }?.dismiss()
+        activeLegalGateDialog = null
         activeDirectDownloadDialog?.takeIf { it.isShowing }?.dismiss()
         activeDirectDownloadDialog = null
         activeInterceptExplainDialog?.takeIf { it.isShowing }?.dismiss()
@@ -229,9 +247,7 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        DownloadLegalGateHelper.checkAndGate(this) {
-            handleIncomingIntent(intent)
-        }
+        runLegalGateForIntent(intent)
     }
 
     override fun onTransfersChanged() {
@@ -301,8 +317,15 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
     }
 
     private fun updateLocationDisplay() {
-        val currentDir = DownloadPreferencesManager.getDownloadDir(this)
-        txtCurrentLocation?.text = currentDir.absolutePath
+        val appCtx = applicationContext
+        lifecycleScope.launch {
+            val path = withContext(Dispatchers.IO) {
+                DownloadPreferencesManager.getDownloadDir(appCtx).absolutePath
+            }
+            if (!isFinishing && !isDestroyed) {
+                txtCurrentLocation?.text = path
+            }
+        }
     }
 
     private fun launchFolderPicker() {
@@ -333,19 +356,29 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
     }
 
     private fun updateHttpInterceptToggleUi() {
-        val enabled = HttpDownloadInterceptManager.isEnabled(this)
+        val appCtx = applicationContext
+        val enabled = HttpDownloadInterceptManager.isEnabled(appCtx)
         switchHttpIntercept?.isChecked = enabled
-        txtHttpInterceptStatus?.text = when {
-            !enabled -> getString(R.string.download_intercept_subtitle_off)
-            HttpDownloadInterceptManager.isDefaultBrowser(this) -> {
-                val fallback = HttpDownloadInterceptManager.resolveFallbackBrowser(this)
-                if (fallback != null) {
-                    getString(R.string.download_intercept_subtitle_on_browser, fallback.label)
-                } else {
-                    getString(R.string.download_intercept_subtitle_on)
+        if (!enabled) {
+            txtHttpInterceptStatus?.text = getString(R.string.download_intercept_subtitle_off)
+            return
+        }
+        lifecycleScope.launch {
+            val (isDefault, fallback) = withContext(Dispatchers.IO) {
+                val defaultHeld = HttpDownloadInterceptManager.isDefaultBrowser(appCtx)
+                val fb = if (defaultHeld) HttpDownloadInterceptManager.resolveFallbackBrowser(appCtx) else null
+                defaultHeld to fb
+            }
+            if (!isFinishing && !isDestroyed && HttpDownloadInterceptManager.isEnabled(appCtx)) {
+                txtHttpInterceptStatus?.text = when {
+                    isDefault && fallback != null ->
+                        getString(R.string.download_intercept_subtitle_on_browser, fallback.label)
+                    isDefault ->
+                        getString(R.string.download_intercept_subtitle_on)
+                    else ->
+                        getString(R.string.download_intercept_subtitle_needs_default)
                 }
             }
-            else -> getString(R.string.download_intercept_subtitle_needs_default)
         }
     }
 

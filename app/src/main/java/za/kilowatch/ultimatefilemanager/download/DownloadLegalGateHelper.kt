@@ -22,11 +22,16 @@ object DownloadLegalGateHelper {
     /**
      * Checks if the user accepted the legal gate. If not, displays the interactive gate dialog.
      * Invokes [onAccepted] once accepted. If the user cancels or dismisses, finishes the hosting activity.
+     * Returns the shown [AlertDialog], or `null` if already accepted or the activity is finishing/destroyed.
      */
-    fun checkAndGate(activity: Activity, onAccepted: () -> Unit) {
+    fun checkAndGate(activity: Activity, onAccepted: () -> Unit): AlertDialog? {
+        if (activity.isFinishing || activity.isDestroyed) {
+            return null
+        }
+
         if (DownloadPreferencesManager.isLegalAccepted(activity)) {
             onAccepted()
-            return
+            return null
         }
 
         val isTv = DeviceUtils.isTvDevice(activity)
@@ -95,6 +100,7 @@ object DownloadLegalGateHelper {
             )
             cardAgree?.requestFocus()
         }
+        return dialog
     }
 
     /**
