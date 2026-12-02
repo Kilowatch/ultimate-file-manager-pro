@@ -18,6 +18,9 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import za.kilowatch.ultimatefilemanager.R
 
 /**
@@ -30,7 +33,12 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
     private var wifiLock: WifiManager.WifiLock? = null
     private var notificationManager: NotificationManager? = null
     private val mainHandler = Handler(Looper.getMainLooper())
+    @Volatile
     private var lastNotificationUpdateTime = 0L
+    @Volatile
+    private var isDestroyed = false
+    private val pendingNotification = AtomicReference<Notification?>(null)
+    private val notifyScheduled = AtomicBoolean(false)
 
     override fun onCreate() {
         super.onCreate()
@@ -74,6 +82,8 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
     }
 
     override fun onDestroy() {
+        isDestroyed = true
+        pendingNotification.set(null)
         DownloadTransferManager.removeListener(this)
         releaseLocks()
         super.onDestroy()
@@ -171,7 +181,14 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
                 .setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .build()
-            notificationManager?.notify(TIMEOUT_NOTIFICATION_ID, notification)
+            val nm = notificationManager
+            notificationExecutor.execute {
+                try {
+                    nm?.notify(TIMEOUT_NOTIFICATION_ID, notification)
+                } catch (e: Exception) {
+                    Log.w(TAG, "Failed to show download timeout notification: ${e.message}")
+                }
+            }
         } catch (e: Exception) {
             Log.w(TAG, "Failed to show download timeout notification: ${e.message}")
         }
@@ -256,15 +273,40 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
     }
 
     private fun updateNotification(force: Boolean = false) {
+        if (isDestroyed) return
         val now = SystemClock.elapsedRealtime()
         if (!force && now - lastNotificationUpdateTime < 500L) {
             return
         }
         lastNotificationUpdateTime = now
-        try {
-            notificationManager?.notify(NOTIFICATION_ID, buildNotification())
+        val notification = try {
+            buildNotification()
         } catch (e: Exception) {
-            Log.w(TAG, "Failed to update notification: ${e.message}")
+            Log.w(TAG, "Failed to build notification: ${e.message}")
+            return
+        }
+        pendingNotification.set(notification)
+        if (!notifyScheduled.compareAndSet(false, true)) return
+        val nm = notificationManager
+        notificationExecutor.execute {
+            try {
+                while (true) {
+                    val next = pendingNotification.getAndSet(null)
+                    if (next != null && !isDestroyed) {
+                        try {
+                            nm?.notify(NOTIFICATION_ID, next)
+                        } catch (e: Exception) {
+                            Log.w(TAG, "Failed to update notification: ${e.message}")
+                        }
+                    }
+                    notifyScheduled.set(false)
+                    if (pendingNotification.get() == null || isDestroyed || !notifyScheduled.compareAndSet(false, true)) {
+                        break
+                    }
+                }
+            } catch (_: Throwable) {
+                notifyScheduled.set(false)
+            }
         }
     }
 
@@ -278,6 +320,9 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
 
     companion object {
         private const val TAG = "DownloadService"
+        private val notificationExecutor = Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, "ufm-download-notif").apply { isDaemon = true }
+        }
         const val CHANNEL_ID = "ufm_downloads"
         const val NOTIFICATION_ID = 4099
         const val TIMEOUT_NOTIFICATION_ID = 4100

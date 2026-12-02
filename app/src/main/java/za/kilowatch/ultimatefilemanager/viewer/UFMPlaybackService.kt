@@ -86,14 +86,38 @@ class UFMPlaybackService : Service() {
     private var currentNotificationMetadata: MediaMetadata? = null
     @Volatile
     private var isForegroundService: Boolean = false
+    private val pendingNotification = java.util.concurrent.atomic.AtomicReference<Notification?>(null)
+    private val notifyScheduled = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    private fun postNotificationAsync(notification: Notification) {
+        if (!alive.get()) return
+        pendingNotification.set(notification)
+        if (!notifyScheduled.compareAndSet(false, true)) return
+        notificationExecutor.execute {
+            try {
+                while (true) {
+                    val next = pendingNotification.getAndSet(null)
+                    if (next != null && alive.get()) {
+                        try {
+                            notificationManager.notify(NOTIFICATION_ID, next)
+                        } catch (e: Exception) {
+                            GoRoLog.e("UFMPlaybackService", "Failed to update notification via notify", e)
+                        }
+                    }
+                    notifyScheduled.set(false)
+                    if (pendingNotification.get() == null || !alive.get() || !notifyScheduled.compareAndSet(false, true)) {
+                        break
+                    }
+                }
+            } catch (_: Throwable) {
+                notifyScheduled.set(false)
+            }
+        }
+    }
 
     private fun safeStartForeground(notification: Notification) {
         if (isForegroundService) {
-            try {
-                notificationManager.notify(NOTIFICATION_ID, notification)
-            } catch (e: Exception) {
-                GoRoLog.e("UFMPlaybackService", "Failed to update notification via notify", e)
-            }
+            postNotificationAsync(notification)
             return
         }
 
@@ -113,9 +137,7 @@ class UFMPlaybackService : Service() {
             // Catches ForegroundServiceStartNotAllowedException on Android 12+ (SDK 31+) if resumed/started from background
             GoRoLog.e("UFMPlaybackService", "startForeground failed (likely background start restriction): ${e.message}", e)
             isForegroundService = false
-            try {
-                notificationManager.notify(NOTIFICATION_ID, notification)
-            } catch (_: Exception) {}
+            postNotificationAsync(notification)
             // Only stop if the service is not actively serving a bound client or playing audio
             if (playbackCallback == null && player?.isPlaying != true) {
                 safeStopForeground(true)
@@ -125,6 +147,7 @@ class UFMPlaybackService : Service() {
     }
 
     private fun safeStopForeground(removeNotification: Boolean) {
+        pendingNotification.set(null)
         try {
             if (isForegroundService) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -135,7 +158,13 @@ class UFMPlaybackService : Service() {
                 }
                 isForegroundService = false
             } else if (removeNotification) {
-                notificationManager.cancel(NOTIFICATION_ID)
+                notificationExecutor.execute {
+                    if (!isForegroundService) {
+                        try {
+                            notificationManager.cancel(NOTIFICATION_ID)
+                        } catch (_: Exception) {}
+                    }
+                }
             }
         } catch (e: Exception) {
             GoRoLog.e("UFMPlaybackService", "safeStopForeground failed", e)
@@ -145,6 +174,10 @@ class UFMPlaybackService : Service() {
     companion object {
         const val NOTIFICATION_ID = 7003
         const val CHANNEL_ID = "ufm_media_playback"
+
+        private val notificationExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, "ufm-playback-notif").apply { isDaemon = true }
+        }
 
         private val alive = AtomicBoolean(false)
         fun isServiceAlive(): Boolean = alive.get()
@@ -298,6 +331,7 @@ class UFMPlaybackService : Service() {
     override fun onDestroy() {
         super.onDestroy()
         alive.set(false)
+        pendingNotification.set(null)
         stopNotificationUpdates()
         safeStopForeground(true)
         metadataThread?.interrupt()
@@ -984,11 +1018,7 @@ class UFMPlaybackService : Service() {
         if (player != null) {
             val notification = buildNotification()
             if (isForegroundService) {
-                try {
-                    notificationManager.notify(NOTIFICATION_ID, notification)
-                } catch (e: Exception) {
-                    GoRoLog.e("UFMPlaybackService", "updateNotification failed", e)
-                }
+                postNotificationAsync(notification)
             } else {
                 safeStartForeground(notification)
             }
@@ -996,13 +1026,18 @@ class UFMPlaybackService : Service() {
     }
 
     private fun showErrorNotification(message: String) {
-        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
+        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_network)
             .setContentTitle(getString(R.string.notification_error_network))
             .setContentText(message)
             .setAutoCancel(true)
             .setTimeoutAfter(5000)
-        notificationManager.notify(NOTIFICATION_ID + 1, builder.build())
+            .build()
+        notificationExecutor.execute {
+            try {
+                notificationManager.notify(NOTIFICATION_ID + 1, notification)
+            } catch (_: Exception) {}
+        }
     }
 
     // ── Pending Intents for Notification Actions ────────────────────
@@ -1391,7 +1426,7 @@ class UFMPlaybackService : Service() {
         override fun run() {
             if (player?.isPlaying == true) {
                 try {
-                    notificationManager.notify(NOTIFICATION_ID, buildNotification())
+                    postNotificationAsync(buildNotification())
                 } catch (e: Exception) {
                     GoRoLog.e("UFMPlaybackService", "notificationUpdater error", e)
                 }

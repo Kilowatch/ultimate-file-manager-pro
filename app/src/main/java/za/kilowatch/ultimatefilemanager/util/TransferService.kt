@@ -16,6 +16,9 @@ import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import za.kilowatch.ultimatefilemanager.R
 
 /**
@@ -57,6 +60,15 @@ class TransferService : Service() {
         /** Live service instance, set in onStartCommand / cleared in onDestroy. */
         @Volatile
         private var activeInstance: TransferService? = null
+
+        /**
+         * Single-threaded daemon executor for NotificationManager.notify() / cancel()
+         * Binder IPCs so slow system_server notification processing cannot block the
+         * main thread and cause ANRs, while keeping notify/cancel strictly serialized.
+         */
+        private val notificationExecutor = Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, "ufm-transfer-notif").apply { isDaemon = true }
+        }
 
         fun start(context: Context, title: String? = null, text: String? = null) {
             val appContext = context.applicationContext
@@ -109,7 +121,8 @@ class TransferService : Service() {
 
         /**
          * Re-publish the live notification. No-op if the service is not currently up.
-         * Safe to call from any thread (dispatches to the main looper if needed).
+         * Safe to call from any thread; notification Binder IPCs are coalesced and
+         * dispatched asynchronously on a dedicated background thread.
          */
         fun update(context: Context, title: String, text: String, indeterminate: Boolean, percent: Int?) {
             activeInstance?.publish(title, text, indeterminate, percent)
@@ -120,6 +133,10 @@ class TransferService : Service() {
     private var wifiLock: WifiManager.WifiLock? = null
 
     private val mainHandler = Handler(Looper.getMainLooper())
+    @Volatile
+    private var isDestroyed = false
+    private val pendingNotification = AtomicReference<android.app.Notification?>(null)
+    private val notifyScheduled = AtomicBoolean(false)
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -217,17 +234,26 @@ class TransferService : Service() {
     }
 
     override fun onDestroy() {
-        activeInstance = null
+        isDestroyed = true
+        pendingNotification.set(null)
+        if (activeInstance === this) {
+            activeInstance = null
+        }
         try {
             releaseLocks()
         } catch (e: Throwable) {
             Log.w(TAG, "releaseLocks failed in onDestroy: ${e.message}")
         }
-        try {
-            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-            nm?.cancel(NOTIFICATION_ID)
-        } catch (e: Throwable) {
-            Log.w(TAG, "cancel notification failed in onDestroy: ${e.message}")
+        val appCtx = applicationContext
+        notificationExecutor.execute {
+            if (activeInstance == null) {
+                try {
+                    val nm = appCtx.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                    nm?.cancel(NOTIFICATION_ID)
+                } catch (e: Throwable) {
+                    Log.w(TAG, "cancel notification failed in onDestroy: ${e.message}")
+                }
+            }
         }
         super.onDestroy()
     }
@@ -235,19 +261,31 @@ class TransferService : Service() {
     // ── Notification (build + foreground) ──────────────────────────────────────
 
     private fun publish(title: String, text: String, indeterminate: Boolean, percent: Int?) {
+        if (isDestroyed) return
         val notification = buildNotification(title, text, indeterminate, percent)
-        val action = Runnable {
+        pendingNotification.set(notification)
+        if (!notifyScheduled.compareAndSet(false, true)) return
+        val appCtx = applicationContext
+        notificationExecutor.execute {
             try {
-                val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                nm.notify(NOTIFICATION_ID, notification)
-            } catch (_: Exception) {
-                // Service already stopping / app in background — ignore.
+                while (true) {
+                    val next = pendingNotification.getAndSet(null)
+                    if (next != null && !isDestroyed) {
+                        try {
+                            val nm = appCtx.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                            nm?.notify(NOTIFICATION_ID, next)
+                        } catch (_: Exception) {
+                            // Service already stopping / app in background — ignore.
+                        }
+                    }
+                    notifyScheduled.set(false)
+                    if (pendingNotification.get() == null || isDestroyed || !notifyScheduled.compareAndSet(false, true)) {
+                        break
+                    }
+                }
+            } catch (_: Throwable) {
+                notifyScheduled.set(false)
             }
-        }
-        if (Looper.myLooper() == Looper.getMainLooper()) {
-            action.run()
-        } else {
-            mainHandler.post(action)
         }
     }
 
