@@ -2519,6 +2519,119 @@ object CrashReportManager {
         }
     }
 
+    /**
+     * Filter 99: Main thread is sampled inside pure in-memory AndroidX / Material dialog
+     * constructor initialization (`MaterialAlertDialogBuilder.create` -> `AlertDialog$Builder.create`
+     * -> `AlertDialog.<init>` -> `AppCompatDialog.<init>` -> `ComponentDialog.<init>` ->
+     * `OnBackPressedDispatcher.<init>`, thread state RUNNABLE) triggered by a user click / D-pad
+     * press (`View.performClick` / `onClick`), reported on TCL Smart TV, Android 11 / SDK 30,
+     * app 2.2.6-GOOGLE.
+     *
+     * Counterpart to Filter 3 (`isDialogLayoutResourceStall`) and Filter 97
+     * (`isClickLayoutResourceLoadStall`). Under heavy background disk I/O contention (e.g.
+     * concurrent `Dispatchers.IO` file writes saturating low-end TV eMMC/CPU), the watchdog
+     * heartbeat can expire just as a click invokes `MaterialAlertDialogBuilder.create()`,
+     * sampling the main thread mid-constructor inside `OnBackPressedDispatcher.<init>` (pure
+     * in-memory `ArrayDeque` allocation). In R8 release builds, the AndroidX/Material dialog
+     * hierarchy is obfuscated to top-level short class names (`i70.<init>` -> `ro1.<init>` ->
+     * `hx.<init>` -> `wn.<init>` -> `vn.create` -> `f56.create`), causing `isPureFrameworkStack`
+     * to return false despite zero app business logic executing and no blocking primitives held.
+     */
+    fun isClickDialogCreateInitStall(
+        topFrame: StackTraceElement?,
+        mainStackTrace: Array<StackTraceElement>
+    ): Boolean {
+        if (topFrame == null || topFrame.methodName != "<init>") return false
+
+        // 1. Must be on the main Looper
+        val hasMainLooper = mainStackTrace.any {
+            (it.className == "android.app.ActivityThread" && it.methodName == "main") ||
+            (it.className == "android.os.Looper" && (it.methodName == "loop" || it.methodName == "loopOnce"))
+        }
+        if (!hasMainLooper) return false
+
+        // 2. Top frames must form a contiguous 3..5-deep distinct-class <init> constructor chain
+        //    (AlertDialog -> AppCompatDialog -> ComponentDialog -> OnBackPressedDispatcher [-> ArrayDeque])
+        var initDepth = 0
+        val initClasses = HashSet<String>()
+        while (initDepth < mainStackTrace.size && mainStackTrace[initDepth].methodName == "<init>") {
+            if (!initClasses.add(mainStackTrace[initDepth].className)) {
+                return false
+            }
+            initDepth++
+        }
+        if (initDepth !in 3..5 || initDepth >= mainStackTrace.size) return false
+
+        // 3. Immediately below the <init> chain must be AlertDialog$Builder.create()
+        //    (and for R8-obfuscated release builds, the MaterialAlertDialogBuilder.create() ->
+        //    AlertDialog$Builder.create() two-frame create() pair of distinct obfuscated classes)
+        val createFrame = mainStackTrace[initDepth]
+        if (createFrame.methodName != "create") return false
+
+        val isUnobfuscatedDialogCreate =
+            createFrame.className == "androidx.appcompat.app.AlertDialog\$Builder" ||
+            createFrame.className == "com.google.android.material.dialog.MaterialAlertDialogBuilder"
+
+        val isObfuscatedDialogCreatePair =
+            initDepth + 1 < mainStackTrace.size &&
+            mainStackTrace[initDepth + 1].methodName == "create" &&
+            createFrame.className != mainStackTrace[initDepth + 1].className &&
+            !createFrame.className.contains('.') &&
+            !mainStackTrace[initDepth + 1].className.contains('.') &&
+            (0 until initDepth).all { idx ->
+                val cls = mainStackTrace[idx].className
+                !cls.contains('.') ||
+                    cls.startsWith("androidx.") ||
+                    cls.startsWith("com.google.android.material.") ||
+                    cls.startsWith("kotlin.collections.")
+            }
+
+        if (!isUnobfuscatedDialogCreate && !isObfuscatedDialogCreatePair) return false
+
+        // 4. Must be triggered from a user click / D-pad press interaction (not RecyclerView)
+        val hasPerformClick = mainStackTrace.any {
+            it.className == "android.view.View" &&
+            (it.methodName == "performClick" || it.methodName == "performClickInternal")
+        }
+        val hasOnClick = mainStackTrace.any { it.methodName == "onClick" }
+        val hasRecyclerView = mainStackTrace.any {
+            it.className.startsWith("androidx.recyclerview.")
+        }
+        if (!hasPerformClick || !hasOnClick || hasRecyclerView) return false
+
+        // 5. Must NOT contain any application business logic (only Activity / Fragment / Dialog / View / Helper UI frames allowed)
+        val noAppBusinessLogic = mainStackTrace.none { frame ->
+            frame.className.startsWith(APP_PACKAGE) &&
+            !frame.className.endsWith("Activity") &&
+            !frame.className.contains("Activity$") &&
+            !frame.className.endsWith("Fragment") &&
+            !frame.className.contains("Fragment$") &&
+            !frame.className.endsWith("Dialog") &&
+            !frame.className.contains("Dialog$") &&
+            !frame.className.endsWith("DialogFragment") &&
+            !frame.className.contains("DialogFragment$") &&
+            !frame.className.endsWith("View") &&
+            !frame.className.contains("View$") &&
+            !frame.className.endsWith("DialogHelper") &&
+            !frame.className.contains("DialogHelper$") &&
+            !frame.className.startsWith("za.kilowatch.ultimatefilemanager.support.CrashReportManager")
+        }
+        if (!noAppBusinessLogic) return false
+
+        // 6. Must NOT contain any blocking primitives
+        return mainStackTrace.none { frame ->
+            (frame.className == "android.os.BinderProxy" &&
+             (frame.methodName == "transact" || frame.methodName == "transactNative")) ||
+            (frame.className == "java.lang.Object" && frame.methodName == "wait") ||
+            (frame.className == "java.lang.Thread" && frame.methodName == "sleep") ||
+            frame.className.startsWith("java.util.concurrent.locks.LockSupport") ||
+            frame.className.startsWith("java.io.") ||
+            frame.className.startsWith("libcore.io.") ||
+            frame.className.startsWith("java.net.") ||
+            frame.className.startsWith("android.database.")
+        }
+    }
+
     @Volatile private var cachedGetActivityTokenMethod: java.lang.reflect.Method? = null
     @Volatile private var cachedGetCallbacksMethod: java.lang.reflect.Method? = null
     @Volatile private var cachedPreExecuteMethod: java.lang.reflect.Method? = null
@@ -8418,7 +8531,19 @@ object CrashReportManager {
                     val isDecorViewInstallStyleStall =
                         isDecorViewInstallStyleStall(topFrame, mainStackTrace)
 
-                    if (isDecorViewInstallStyleStall || isClickLayoutResourceLoadStall || isProgressBarIcuLocaleInitInflateStall || isTextViewSetTextBoringLayoutStall || isTextViewSetTextStaticLayoutStall || isMaterialCheckBoxLayoutInflateStall || isActivityDestroyBackCallbackStall || isActivityConstructorInstantiationStall || isQueuedWorkWaitToFinishStall || isActivityDestroyViewDetachStall || isHonorHuaweiHiTraceLooperStall || isTextInputLayoutInflateStall || isFormatterFileSizeStall || isMaterialButtonLayoutInflateStall || isActivityStopLifecycleDispatchStall || isActivityThreadTransactionHookStall || isOplusChoreographerVsyncTraceStall || isShapeableImageViewLayoutStall || isActivityFinishBinderStall || isProgressIndicatorInflateStall || isActivityTaskDescriptionBinderStall || isConstraintLayoutTextMeasureStall || isRecyclerViewCheckBoxInflateEnqueueMessageStall || isRecyclerViewLayoutDecoratedStall || isAlertDialogLayoutTextMeasureStall || isConstraintLayoutMeasureLinearSystemStall || isResourceTypeNameLayoutInflateStall || isSnackbarInflateColorStateListStall || isSystemJobServiceCreateStall || isViewSaveAttributeStyleableInflateStall || isAccessibilityConnectionBinderStall || isCaseMapAllCapsButtonInflateStall || isActivityOnCreateCollectionIteratorStall || isTextViewSetTextLineBreakerStall || isActivityColdStartOverScrollerStall || isMediaTekBoostFwkScenarioStall || isLibraryPriorityBlockingQueueEnqueueStall || isTrimMemoryDispatchStall || isVectorDrawableNativeAllocationDrawStall || isIdleInLooper || isPureFrameworkStack || isDialogLayoutResourceStall || tickerJustRan || isServiceClassInitStall || isAnimationReflectionStall || isRecyclerViewFocusSearchStall || isServiceConnectionBinderStall || isActivityOnStartLifecycleStall || isTrivialStringBuilderStartStall || isMaterialButtonInflateStall || isAutofillSyncResultStall || isRecyclerViewFocusSearchInflateStall || isVectorDrawableStringPoolStall || isFileProviderUriEncodeStall || isSpannableSpanRemovalStall || isTextDrawFrameStall || isTextMeasurementDuringInputStall || isSystemJobServiceStartStall || isBareRunTopPostStallStall || isVendorSdkServiceLookupStall || isDeepEqualsChainStall || isActivityLaunchBinderStall || isActivityOnCreateViewLookupStall || isTextMeasureSpanQueryStall || isActivityConstructorLifecycleStall || isLibraryThreadConstructionStall || isVendorFrameSkipLoggingStall || isActivityResumedLifecycleDispatchStall || isActivityPostResumeLifecycleDispatchStall || isPostDelayedFromFreshRunStall || isVendorLooperObserverPostStall || isRecyclerViewTextLayoutStall || isColdStartLayoutInflateStall || isSystemServiceFetchBinderStall || isThreadPoolWorkerCreateStall || isFreshRunBodyEntryStall || isRecyclerViewObfuscatedBindLayoutStall || isRecyclerViewBindResourceLookupStall || isActivityOnResumeStringBuildStall || isRecyclerViewCheckBoxInflateStall || isViewPropertyAnimatorChainingStall || isActivityOnCreateLibraryInitStall || isNativeAllocationRegistryTextLayoutStall || isVendorFrameSkipTrancareBinderStall || isActivityColdStartFactoryInflateStall || isVendorRtgSchedClassInitStall || isActivityColdStartTransitionInflateStall || isTextViewFocusSetTextColorStall || isNativeAllocationRegistryButtonInflateStall || isLibraryHandlerBinderStall || isHandlerInflateXmlDrawableStall || isInsetsDispatchClassInitStall || isTextMeasureWrapContentStall || isLinkedBlockingQueueFreshRunInitStall || isSaveInstanceStateUnparcelStall || isTextMeasureBoringLayoutStall || isMediaSessionSyncBinderStall || isRecyclerViewBindSetImageResourceStall) {
+                    // 99. The main thread is sampled inside pure in-memory AndroidX / Material
+                    //     dialog construction (`MaterialAlertDialogBuilder.create` ->
+                    //     `AlertDialog$Builder.create` -> `AlertDialog.<init>` ->
+                    //     `AppCompatDialog.<init>` -> `ComponentDialog.<init>` ->
+                    //     `OnBackPressedDispatcher.<init>`, obfuscated in release builds)
+                    //     triggered by a user click / D-pad press (`View.performClick` /
+                    //     `onClick`), thread state RUNNABLE (reported on TCL Smart TV, Android 11
+                    //     / SDK 30, app 2.2.6-GOOGLE). Counterpart to Filter 3 and Filter 97 with
+                    //     zero app business logic and no blocking primitives held.
+                    val isClickDialogCreateInitStall =
+                        isClickDialogCreateInitStall(topFrame, mainStackTrace)
+
+                    if (isClickDialogCreateInitStall || isDecorViewInstallStyleStall || isClickLayoutResourceLoadStall || isProgressBarIcuLocaleInitInflateStall || isTextViewSetTextBoringLayoutStall || isTextViewSetTextStaticLayoutStall || isMaterialCheckBoxLayoutInflateStall || isActivityDestroyBackCallbackStall || isActivityConstructorInstantiationStall || isQueuedWorkWaitToFinishStall || isActivityDestroyViewDetachStall || isHonorHuaweiHiTraceLooperStall || isTextInputLayoutInflateStall || isFormatterFileSizeStall || isMaterialButtonLayoutInflateStall || isActivityStopLifecycleDispatchStall || isActivityThreadTransactionHookStall || isOplusChoreographerVsyncTraceStall || isShapeableImageViewLayoutStall || isActivityFinishBinderStall || isProgressIndicatorInflateStall || isActivityTaskDescriptionBinderStall || isConstraintLayoutTextMeasureStall || isRecyclerViewCheckBoxInflateEnqueueMessageStall || isRecyclerViewLayoutDecoratedStall || isAlertDialogLayoutTextMeasureStall || isConstraintLayoutMeasureLinearSystemStall || isResourceTypeNameLayoutInflateStall || isSnackbarInflateColorStateListStall || isSystemJobServiceCreateStall || isViewSaveAttributeStyleableInflateStall || isAccessibilityConnectionBinderStall || isCaseMapAllCapsButtonInflateStall || isActivityOnCreateCollectionIteratorStall || isTextViewSetTextLineBreakerStall || isActivityColdStartOverScrollerStall || isMediaTekBoostFwkScenarioStall || isLibraryPriorityBlockingQueueEnqueueStall || isTrimMemoryDispatchStall || isVectorDrawableNativeAllocationDrawStall || isIdleInLooper || isPureFrameworkStack || isDialogLayoutResourceStall || tickerJustRan || isServiceClassInitStall || isAnimationReflectionStall || isRecyclerViewFocusSearchStall || isServiceConnectionBinderStall || isActivityOnStartLifecycleStall || isTrivialStringBuilderStartStall || isMaterialButtonInflateStall || isAutofillSyncResultStall || isRecyclerViewFocusSearchInflateStall || isVectorDrawableStringPoolStall || isFileProviderUriEncodeStall || isSpannableSpanRemovalStall || isTextDrawFrameStall || isTextMeasurementDuringInputStall || isSystemJobServiceStartStall || isBareRunTopPostStallStall || isVendorSdkServiceLookupStall || isDeepEqualsChainStall || isActivityLaunchBinderStall || isActivityOnCreateViewLookupStall || isTextMeasureSpanQueryStall || isActivityConstructorLifecycleStall || isLibraryThreadConstructionStall || isVendorFrameSkipLoggingStall || isActivityResumedLifecycleDispatchStall || isActivityPostResumeLifecycleDispatchStall || isPostDelayedFromFreshRunStall || isVendorLooperObserverPostStall || isRecyclerViewTextLayoutStall || isColdStartLayoutInflateStall || isSystemServiceFetchBinderStall || isThreadPoolWorkerCreateStall || isFreshRunBodyEntryStall || isRecyclerViewObfuscatedBindLayoutStall || isRecyclerViewBindResourceLookupStall || isActivityOnResumeStringBuildStall || isRecyclerViewCheckBoxInflateStall || isViewPropertyAnimatorChainingStall || isActivityOnCreateLibraryInitStall || isNativeAllocationRegistryTextLayoutStall || isVendorFrameSkipTrancareBinderStall || isActivityColdStartFactoryInflateStall || isVendorRtgSchedClassInitStall || isActivityColdStartTransitionInflateStall || isTextViewFocusSetTextColorStall || isNativeAllocationRegistryButtonInflateStall || isLibraryHandlerBinderStall || isHandlerInflateXmlDrawableStall || isInsetsDispatchClassInitStall || isTextMeasureWrapContentStall || isLinkedBlockingQueueFreshRunInitStall || isSaveInstanceStateUnparcelStall || isTextMeasureBoringLayoutStall || isMediaSessionSyncBinderStall || isRecyclerViewBindSetImageResourceStall) {
                         // Reset lastTickTimestamp so false positive is cleared
                         lastTickTimestamp = SystemClock.uptimeMillis()
                     } else if (!reportWrittenThisSession) {
