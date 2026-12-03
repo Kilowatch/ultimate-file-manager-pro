@@ -250,6 +250,7 @@
             android:layout_height="48dp"
             android:minWidth="130dp"
             android:background="@drawable/selector_tv_button"
+            app:backgroundTint="@null"
             android:textColor="@color/tv_button_text_selector"
             android:text="@string/cancel"
             android:focusable="true"
@@ -261,7 +262,8 @@
             android:layout_height="48dp"
             android:minWidth="180dp"
             android:background="@drawable/selector_tv_button_yellow"
-            android:textColor="@color/tv_button_focused_yellow_text"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
             android:text="@string/archive_action_background"
             android:focusable="true" />
     </LinearLayout>

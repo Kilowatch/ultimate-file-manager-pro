@@ -125,8 +125,9 @@
                 android:layout_height="48dp"
                 android:layout_marginTop="14dp"
                 android:background="@drawable/selector_tv_button_yellow"
+                app:backgroundTint="@null"
                 android:text="@string/open_with_search_store"
-                android:textColor="@color/tv_button_focused_yellow_text"
+                android:textColor="@color/tv_button_text_selector"
                 android:focusable="true" />
         </LinearLayout>
     </FrameLayout>
@@ -153,8 +154,9 @@
             android:layout_weight="1"
             android:layout_marginEnd="8dp"
             android:background="@drawable/selector_tv_button_yellow"
+            app:backgroundTint="@null"
             android:text="@string/open_with_just_once"
-            android:textColor="@color/tv_button_focused_yellow_text"
+            android:textColor="@color/tv_button_text_selector"
             android:fontFamily="sans-serif-bold"
             android:textSize="14sp"
             android:focusable="true" />
@@ -166,6 +168,7 @@
             android:layout_weight="1"
             android:layout_marginEnd="8dp"
             android:background="@drawable/selector_tv_button"
+            app:backgroundTint="@null"
             android:text="@string/open_with_always"
             android:textColor="@color/tv_button_text_selector"
             android:textSize="14sp"
@@ -178,6 +181,7 @@
             android:layout_weight="1.2"
             android:layout_marginEnd="8dp"
             android:background="@drawable/selector_tv_button"
+            app:backgroundTint="@null"
             android:text="@string/open_with_system_chooser"
             android:textColor="@color/tv_button_text_selector"
             android:textSize="13sp"
@@ -189,6 +193,7 @@
             android:layout_height="48dp"
             android:layout_weight="0.8"
             android:background="@drawable/selector_tv_button"
+            app:backgroundTint="@null"
             android:text="@android:string/cancel"
             android:textColor="@color/tv_button_text_selector"
             android:textSize="14sp"

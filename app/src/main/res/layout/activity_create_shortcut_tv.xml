@@ -92,7 +92,8 @@
             android:layout_marginTop="16dp"
             android:text="@string/cancel"
             android:background="@drawable/selector_tv_button_yellow"
-            android:textColor="@color/tv_text_primary"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
             android:focusable="true" />
     </LinearLayout>
 

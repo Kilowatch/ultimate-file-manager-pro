@@ -58,7 +58,7 @@
         android:text="@string/btn_continue"
         android:textSize="16sp"
         android:fontFamily="sans-serif-black"
-        android:textColor="@color/tv_text_primary"
+        android:textColor="@color/tv_button_text_selector"
         android:background="@drawable/selector_tv_button_yellow"
         android:focusable="true"
         android:layout_marginBottom="8dp" />
@@ -70,7 +70,7 @@
         android:layout_height="48dp"
         android:text="@string/switch_to_twoway"
         android:textSize="15sp"
-        android:textColor="@color/tv_text_primary"
+        android:textColor="@color/tv_button_text_selector"
         android:background="@drawable/selector_tv_button"
         android:focusable="true"
         android:visibility="gone"
@@ -83,7 +83,7 @@
         android:layout_height="48dp"
         android:text="@string/cancel"
         android:textSize="15sp"
-        android:textColor="@color/tv_text_secondary"
+        android:textColor="@color/tv_button_text_selector"
         android:background="@drawable/selector_tv_button"
         android:focusable="true" />
 

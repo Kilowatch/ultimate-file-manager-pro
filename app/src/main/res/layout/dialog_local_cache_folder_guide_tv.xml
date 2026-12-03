@@ -103,7 +103,7 @@
         android:layout_height="52dp"
         android:text="@string/nt_cache_folder_btn_reset_default"
         android:background="@drawable/selector_tv_button"
-        android:textColor="@color/tv_text_primary"
+        android:textColor="@color/tv_button_text_selector"
         android:textSize="14sp"
         android:focusable="true"
         android:layout_marginBottom="10dp" />
@@ -115,7 +115,7 @@
         android:layout_height="52dp"
         android:text="@string/cancel"
         android:background="@drawable/selector_tv_button"
-        android:textColor="@color/tv_text_secondary"
+        android:textColor="@color/tv_button_text_selector"
         android:textSize="14sp"
         android:focusable="true" />
 

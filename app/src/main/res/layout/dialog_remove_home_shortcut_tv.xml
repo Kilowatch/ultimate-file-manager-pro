@@ -57,7 +57,7 @@
         android:layout_height="52dp"
         android:text="@string/remove_home_shortcut_disable_btn"
         android:background="@drawable/selector_tv_button_yellow"
-        android:textColor="@color/tv_button_focused_yellow_text"
+        android:textColor="@color/tv_button_text_selector"
         android:focusable="true"
         android:layout_marginBottom="12dp" />
 

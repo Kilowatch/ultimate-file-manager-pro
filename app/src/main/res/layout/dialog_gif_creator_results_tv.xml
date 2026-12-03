@@ -39,9 +39,10 @@
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:background="@drawable/selector_tv_button"
+            app:backgroundTint="@null"
             android:focusable="true"
             android:text="@string/close"
-            android:textColor="@color/tv_text_primary" />
+            android:textColor="@color/tv_button_text_selector" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnViewGif"

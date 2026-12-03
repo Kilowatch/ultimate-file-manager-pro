@@ -49,7 +49,7 @@
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:text="@string/transfer_delete_keep_files"
-        android:textColor="@color/tv_button_focused_yellow_text"
+        android:textColor="@color/tv_button_text_selector"
         android:textSize="14.5sp"
         android:fontFamily="sans-serif-bold"
         android:background="@drawable/selector_tv_button_yellow"

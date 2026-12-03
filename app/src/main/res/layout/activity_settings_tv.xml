@@ -106,8 +106,7 @@
             android:layout_height="match_parent"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingHorizontal="@dimen/margin_xl"
-            android:background="@drawable/bg_glass_card">
+            android:paddingHorizontal="@dimen/margin_xl">
 
             <ImageView
                 android:id="@+id/imgSearchIcon"
@@ -223,7 +222,7 @@
                             android:clickable="true"
                             android:focusable="true"
                             android:focusableInTouchMode="false"
-                            android:background="@drawable/bg_tv_card_selector">
+                            android:background="@android:color/transparent">
 
                             <ImageView
                                 android:layout_width="36dp"
@@ -3122,7 +3121,7 @@
                             android:clickable="true"
                             android:focusable="true"
                             android:focusableInTouchMode="false"
-                            android:background="@drawable/selector_tv_card">
+                            android:background="@android:color/transparent">
 
                             <ImageView
                                 android:layout_width="36dp"
@@ -3324,7 +3323,7 @@
                             android:gravity="center_vertical"
                             android:paddingHorizontal="@dimen/margin_xl"
                             android:paddingVertical="@dimen/margin_md"
-                            android:background="@drawable/bg_tv_card_selector"
+                            android:background="@android:color/transparent"
                             android:clickable="true"
                             android:focusable="true"
                             android:focusableInTouchMode="false">
@@ -3372,9 +3371,9 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="38dp"
                                 android:text="@string/settings_local_network_btn_manage"
-                                android:background="@drawable/selector_tv_button_yellow"
+                                android:background="@drawable/selector_tv_button"
                                 app:backgroundTint="@null"
-                                android:textColor="@color/tv_button_focused_yellow_text"
+                                android:textColor="@color/tv_button_text_selector"
                                 android:textSize="12sp"
                                 android:fontFamily="sans-serif-bold"
                                 android:focusable="false" />

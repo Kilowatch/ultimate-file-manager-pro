@@ -981,62 +981,12 @@ class SettingsActivity : AppCompatActivity() {
             showSafCopyDestinationDialog()
         }
 
-        // TV focus highlight
+        // TV focus highlight — automatically attached to every focusable Settings row
+        // inside layoutSettingsList so no current or future row can miss yellow focus.
         if (isTv) {
-            setupTvCardFocus(cardFontSize)
-            setupTvCardFocus(cardAnalytics)
-            setupTvCardFocus(cardDbViewer)
-            cardStorageRename?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardDuplicateRetention)?.let { setupTvCardFocus(it) }
-            setupTvCardFocus(cardHiddenFiles)
-            findViewById<View>(R.id.cardIndexIndicator)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardFlatView)?.let { setupTvCardFocus(it) }
-            setupTvCardFocus(cardRecycleBin)
-            setupTvCardFocus(cardMediaThumbnails)
-            findViewById<View>(R.id.cardVideoThumbnailTime)?.let { setupTvCardFocus(it) }
-            setupTvCardFocus(cardNetworkThumbnails)
-            setupTvCardFocus(cardCacheCopy)
-            findViewById<View>(R.id.cardQuickTransfer)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardDownloadManager)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardNetworkOpenCache)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardNetworkTransferThreads)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardTvBackgroundServer)?.let { setupTvCardFocus(it) }
-            cardTwinWindowLayout?.let { setupTvCardFocus(it) }
-            cardTwinWindowStartup?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardSideBySideVideo)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardAutoplayNext)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardBackgroundVideoMode)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardSkipLength)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardSubtitleStyle)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardMiniPlayer)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardResumeAfterInterruption)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardPlayerButtonToasts)?.let { setupTvCardFocus(it) }
-            cardBreadcrumbs?.let { setupTvCardFocus(it) }
-            setupTvCardFocus(cardFavorites)
-            cardFolderSort?.let { setupTvCardFocus(it) }
-            setupTvCardFocus(cardDefaultApps)
-            setupTvCardFocus(cardLongPressDuration)
-            findViewById<View>(R.id.cardControlsTimeout)?.let { setupTvCardFocus(it) }
-            cardToolbarIcons?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardDefaultStartScreen)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardLanguage)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardMainMenuViewMode)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardAppearance)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardDefaultIconColors)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardApkExtract)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardSearchResultsLimit)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardSafFileAction)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardSafCopyDestination)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardBackupRestore)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardAutoBackup)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardIcons)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardScrollingText)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardGridIndicators)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardGridTextPosition)?.let { setupTvCardFocus(it) }
-            findViewById<View>(R.id.cardTipJarPopup)?.let { setupTvCardFocus(it) }
-            // FR-20. Omitting this would leave the Colorblind card rendered but
-            // D-pad-invisible — the exact failure this feature exists to fix.
-            findViewById<View>(R.id.cardColorblind)?.let { setupTvCardFocus(it) }
+            findViewById<android.widget.LinearLayout>(R.id.layoutSettingsList)?.let {
+                attachTvSettingsRowFocus(it)
+            }
         }
 
         // Icons row
@@ -1154,34 +1104,41 @@ class SettingsActivity : AppCompatActivity() {
             edtSettingsSearch?.text = null
         }
 
-        // Focus listeners for TV search card highlighting
+        // Focus listeners for TV search card highlighting (Clarification Q4:
+        // highlight search container with bright yellow border/glow while keeping
+        // the dark interior and crisp white input text/hint readable).
         if (isTv) {
-            val yellowFill  = ColorblindPalette.focusFill(this)
-            val glassColor  = getColor(R.color.tv_glass_white_10)
-            val primaryText = getColor(R.color.tv_text_primary)
-            val secondText  = getColor(R.color.tv_text_secondary)
-            val imgSearchIcon = findViewById<ImageView>(R.id.imgSearchIcon)
+            val colors          = TvFocusHelper.colors(this)
+            val glassColor      = getColor(R.color.tv_glass_white_10)
+            val restingBorder   = getColor(R.color.tv_glass_border)
+            val primaryText     = getColor(R.color.tv_text_primary)
+            val secondText      = getColor(R.color.tv_text_secondary)
+            val imgSearchIcon   = findViewById<ImageView>(R.id.imgSearchIcon)
+            val restingStrokePx = (2 * resources.displayMetrics.density).toInt()
+            val focusedStrokePx = maxOf((3 * resources.displayMetrics.density).toInt(), colors.strokeWidthPx.toInt())
 
             val updateSearchFocus = {
-                val hasFocus = edtSettingsSearch?.hasFocus() == true || btnSearchClear?.hasFocus() == true
-                if (hasFocus) {
-                    cardSearchContainer?.setCardBackgroundColor(yellowFill)
-                    edtSettingsSearch?.setTextColor(ColorblindPalette.focusFillText(this))
-                    edtSettingsSearch?.setHintTextColor(ColorblindPalette.focusFillText(this))
-                    imgSearchIcon?.imageTintList = android.content.res.ColorStateList.valueOf(ColorblindPalette.focusFillText(this))
-                    btnSearchClear?.imageTintList = android.content.res.ColorStateList.valueOf(ColorblindPalette.focusFillText(this))
-                } else {
-                    cardSearchContainer?.setCardBackgroundColor(glassColor)
-                    edtSettingsSearch?.setTextColor(primaryText)
-                    edtSettingsSearch?.setHintTextColor(secondText)
-                    imgSearchIcon?.imageTintList = android.content.res.ColorStateList.valueOf(secondText)
-                    btnSearchClear?.imageTintList = android.content.res.ColorStateList.valueOf(secondText)
+                val editFocused = edtSettingsSearch?.hasFocus() == true
+                val clearFocused = btnSearchClear?.hasFocus() == true
+                val anyFocused = editFocused || clearFocused
+
+                cardSearchContainer?.apply {
+                    setCardBackgroundColor(glassColor)
+                    strokeColor = if (anyFocused) colors.fill else restingBorder
+                    strokeWidth = if (anyFocused) focusedStrokePx else restingStrokePx
+                    TvFocusHelper.applyMarker(this, anyFocused)
                 }
+                edtSettingsSearch?.setTextColor(primaryText)
+                edtSettingsSearch?.setHintTextColor(secondText)
+                imgSearchIcon?.imageTintList = android.content.res.ColorStateList.valueOf(
+                    if (editFocused) colors.fill else secondText
+                )
+                btnSearchClear?.imageTintList = android.content.res.ColorStateList.valueOf(
+                    if (clearFocused) colors.onFill else primaryText
+                )
             }
             edtSettingsSearch?.setOnFocusChangeListener { _, _ -> updateSearchFocus() }
             btnSearchClear?.setOnFocusChangeListener { _, _ -> updateSearchFocus() }
-            
-            cardSettingsSearch?.let { setupTvCardFocus(it) }
         }
 
         // Apply initial search container visibility from preference manager
@@ -3124,6 +3081,31 @@ class SettingsActivity : AppCompatActivity() {
      * deliberately takes a `MaterialCardView` because that is the only type whose
      * stroke can be swapped.
      */
+    /**
+     * Automatically attaches standard TV yellow focus highlighting to every
+     * focusable Settings row inside [layoutSettingsList].
+     */
+    private fun attachTvSettingsRowFocus(layoutSettingsList: android.view.ViewGroup) {
+        for (i in 0 until layoutSettingsList.childCount) {
+            val sectionView = layoutSettingsList.getChildAt(i)
+            if (sectionView.id == R.id.layoutNoResults) continue
+            if (sectionView is android.view.ViewGroup) {
+                val groupCard = findGroupCard(sectionView)
+                val container = groupCard?.getChildAt(0) as? android.view.ViewGroup
+                if (container != null) {
+                    for (j in 0 until container.childCount) {
+                        val row = container.getChildAt(j)
+                        if (row is android.view.ViewGroup && row.isFocusable && row.isClickable) {
+                            setupTvCardFocus(row)
+                        }
+                    }
+                } else if (sectionView.isFocusable && sectionView.isClickable) {
+                    setupTvCardFocus(sectionView)
+                }
+            }
+        }
+    }
+
     private fun setupTvCardFocus(card: View) {
         // Resolved once per card, outside the listener: every accessor is a
         // theme.resolveAttribute call and this fires on every D-pad move.
@@ -3161,6 +3143,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setChildTextColors(view: android.view.View, color: Int) {
+        if (view is android.widget.Button) return
         if (view is android.widget.TextView) { view.setTextColor(color); return }
         if (view is android.view.ViewGroup) {
             for (i in 0 until view.childCount) setChildTextColors(view.getChildAt(i), color)
@@ -3168,6 +3151,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setChildTextColorsTwo(view: android.view.View, primary: Int, secondary: Int) {
+        if (view is android.widget.Button) return
         if (view is android.widget.TextView) {
             view.setTextColor(if (view.textSize > resources.displayMetrics.density * 14) primary else secondary)
             return
@@ -3306,6 +3290,7 @@ class SettingsActivity : AppCompatActivity() {
                             visibleRows.add(child)
                             sectionHasVisibleRow = true
                         } else {
+                            if (child.hasFocus()) child.clearFocus()
                             child.visibility = View.GONE
                         }
                     }

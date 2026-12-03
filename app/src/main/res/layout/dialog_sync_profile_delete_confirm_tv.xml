@@ -69,7 +69,7 @@
         android:layout_height="48dp"
         android:text="@string/cancel"
         android:textSize="15sp"
-        android:textColor="@color/tv_text_secondary"
+        android:textColor="@color/tv_button_text_selector"
         android:background="@drawable/selector_tv_button"
         android:focusable="true" />
 

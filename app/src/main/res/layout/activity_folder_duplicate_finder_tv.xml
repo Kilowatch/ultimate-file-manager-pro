@@ -79,7 +79,7 @@
                 android:layout_marginEnd="8dp"
                 android:paddingHorizontal="16dp"
                 android:text="@string/duplicate_scope_this_folder"
-                android:textColor="@color/white"
+                android:textColor="@color/tv_button_text_selector"
                 android:textSize="13sp"
                 android:background="@drawable/selector_tv_button_yellow"
                 android:clickable="true"
@@ -91,7 +91,7 @@
                 android:layout_height="40dp"
                 android:paddingHorizontal="16dp"
                 android:text="@string/duplicate_scope_across_storage"
-                android:textColor="@color/white"
+                android:textColor="@color/tv_button_text_selector"
                 android:textSize="13sp"
                 android:background="@drawable/selector_tv_button"
                 android:clickable="true"
@@ -301,10 +301,11 @@
                 app:iconPadding="6dp"
                 app:iconTint="@color/tv_button_focused_yellow_text"
                 android:text="@string/analyzer_select_all_duplicates"
-                android:textColor="@color/tv_button_focused_yellow_text"
+                android:textColor="@color/tv_button_text_selector"
                 android:textSize="13sp"
                 android:fontFamily="sans-serif-bold"
                 android:background="@drawable/selector_tv_button_yellow"
+                app:backgroundTint="@null"
                 android:focusable="true" />
 
         </LinearLayout>

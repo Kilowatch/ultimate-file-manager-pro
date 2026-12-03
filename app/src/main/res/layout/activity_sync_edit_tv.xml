@@ -185,7 +185,7 @@
                                 android:layout_marginStart="10dp"
                                 android:text="@string/select_folder"
                                 android:textSize="13sp"
-                                android:textColor="@color/tv_text_primary"
+                                android:textColor="@color/tv_button_text_selector"
                                 android:background="@drawable/selector_tv_button"
                                 android:focusable="true" />
                         </LinearLayout>
@@ -264,7 +264,7 @@
                                 android:layout_marginStart="10dp"
                                 android:text="@string/browse_remote"
                                 android:textSize="13sp"
-                                android:textColor="@color/tv_text_primary"
+                                android:textColor="@color/tv_button_text_selector"
                                 android:background="@drawable/selector_tv_button"
                                 android:focusable="true" />
                         </LinearLayout>
@@ -342,7 +342,7 @@
                                 android:textSize="13sp"
                                 android:fontFamily="sans-serif-medium"
                                 android:background="@drawable/selector_tv_button"
-                                android:textColor="@color/tv_text_primary"
+                                android:textColor="@color/tv_button_text_selector"
                                 android:focusable="true" />
 
                             <Button
@@ -355,7 +355,7 @@
                                 android:textSize="13sp"
                                 android:fontFamily="sans-serif-medium"
                                 android:background="@drawable/selector_tv_button"
-                                android:textColor="@color/tv_text_primary"
+                                android:textColor="@color/tv_button_text_selector"
                                 android:focusable="true" />
                         </LinearLayout>
 
@@ -564,7 +564,7 @@
             android:paddingHorizontal="28dp"
             android:text="@string/save_profile"
             android:textSize="14sp"
-            android:textColor="@color/tv_text_primary"
+            android:textColor="@color/tv_button_text_selector"
             android:background="@drawable/selector_tv_button_yellow"
             android:focusable="true" />
     </LinearLayout>

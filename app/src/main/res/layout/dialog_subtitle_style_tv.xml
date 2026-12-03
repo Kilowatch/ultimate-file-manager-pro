@@ -152,7 +152,7 @@
                     android:layout_height="44dp"
                     android:layout_marginTop="12dp"
                     android:text="@string/subtitle_style_open_system"
-                    android:textColor="@color/tv_text_primary"
+                    android:textColor="@color/tv_button_text_selector"
                     android:textSize="14sp"
                     android:fontFamily="sans-serif-medium"
                     android:background="@drawable/selector_tv_button_yellow"
@@ -195,7 +195,7 @@
                         android:layout_height="40dp"
                         android:text="−"
                         android:textSize="18sp"
-                        android:textColor="@color/tv_text_primary"
+                        android:textColor="@color/tv_button_text_selector"
                         android:background="@drawable/selector_tv_button_yellow"
                         android:focusable="true"
                         android:clickable="true" />
@@ -216,7 +216,7 @@
                         android:layout_height="40dp"
                         android:text="+"
                         android:textSize="18sp"
-                        android:textColor="@color/tv_text_primary"
+                        android:textColor="@color/tv_button_text_selector"
                         android:background="@drawable/selector_tv_button_yellow"
                         android:focusable="true"
                         android:clickable="true" />
@@ -302,7 +302,7 @@
                         android:layout_height="40dp"
                         android:text="−"
                         android:textSize="18sp"
-                        android:textColor="@color/tv_text_primary"
+                        android:textColor="@color/tv_button_text_selector"
                         android:background="@drawable/selector_tv_button_yellow"
                         android:focusable="true"
                         android:clickable="true" />
@@ -323,7 +323,7 @@
                         android:layout_height="40dp"
                         android:text="+"
                         android:textSize="18sp"
-                        android:textColor="@color/tv_text_primary"
+                        android:textColor="@color/tv_button_text_selector"
                         android:background="@drawable/selector_tv_button_yellow"
                         android:focusable="true"
                         android:clickable="true" />
@@ -377,7 +377,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:text="@string/btn_done"
-                android:textColor="@color/tv_text_primary"
+                android:textColor="@color/tv_button_text_selector"
                 android:textSize="16sp"
                 android:fontFamily="sans-serif-bold"
                 android:background="@drawable/selector_tv_button_yellow"

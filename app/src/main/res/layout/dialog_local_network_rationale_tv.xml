@@ -97,7 +97,7 @@
             android:text="@string/local_network_btn_continue"
             android:background="@drawable/selector_tv_button_yellow"
             app:backgroundTint="@null"
-            android:textColor="@color/tv_button_focused_yellow_text"
+            android:textColor="@color/tv_button_text_selector"
             android:textSize="14sp"
             android:fontFamily="sans-serif-bold"
             android:focusable="true" />

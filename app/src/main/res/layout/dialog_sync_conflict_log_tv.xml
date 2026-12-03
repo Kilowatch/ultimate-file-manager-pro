@@ -73,7 +73,7 @@
         android:text="@string/close"
         android:textSize="16sp"
         android:fontFamily="sans-serif-black"
-        android:textColor="@color/tv_text_primary"
+        android:textColor="@color/tv_button_text_selector"
         android:background="@drawable/selector_tv_button_yellow"
         android:focusable="true" />
 

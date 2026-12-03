@@ -73,7 +73,7 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:text="@string/saf_file_action_open_viewer"
-            android:textColor="@color/tv_button_focused_yellow_text"
+            android:textColor="@color/tv_button_text_selector"
             android:background="@drawable/selector_tv_button_yellow"
             app:backgroundTint="@null"
             android:focusable="true"

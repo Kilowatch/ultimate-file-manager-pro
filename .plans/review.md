@@ -1,49 +1,30 @@
-# Code Review: Per-Folder Deletion Rules
+# Code Review: Android TV Focus Highlight & Unfocused Button Readability Standard
 
 ## Summary
-The Per-Folder Deletion Rules implementation is well-structured, compiles cleanly across both Google and FOSS flavors, and passes all 8 unit tests in `FolderDeleteRuleResolverTest`. Core path normalization, closest-ancestor resolution, UFMStandard glass dialogs, Mobile/TV dual layouts, Toolbar/Icon Customization checklists, and Fragment self-containment (zero concrete Activity casts) are clean. However, the audit uncovered **2 Major** gaps (Shizuku/Root child listing for "Delete contents only", and missing `onFolderRenamedOrMoved` hooks on Cut & Paste folder moves) and **4 Minor / Suggestion** improvements worth addressing before `/securitycheck`.
+The implementation cleanly addresses the TV Settings automatic focus attachment (`SettingsActivity.attachTvSettingsRowFocus`), TV Search Bar yellow-border focus, canonical TV focus/text selectors (`selector_tv_button_yellow.xml`, `bg_tv_button_selector.xml`, `tv_button_text_selector.xml`), legacy blue button conversions, and 157 static-color button fixes across 95 TV layouts, backed by a plain-JUnit XML guard test (`TvFocusStandardAuditTest.kt`). One **Major** issue was identified during the audit: 21 `MaterialButton` widgets across 13 TV layouts use `selector_tv_button` / `selector_tv_button_yellow` without `app:backgroundTint="@null"`, which causes Material3's default `colorPrimary` tint to override the custom TV focus selector drawable at runtime.
 
 ## Findings
 
 ### 🔴 Critical
-*None.*
+None.
 
 ### 🟠 Major
-1. **[DeleteFlowDialogHelper.kt:192-206 & FileBrowserActivity.kt:4441-4456]** `listLocalFolderChildren` / `performDeleteFolderContents` only handles SAF and `File.listFiles()`, omitting **Shizuku** (`ShizukuShellWrapper`) and **Root** (`RootShellWrapper`) directories — On Shizuku-protected paths (e.g. `Android/data/...`) or Root paths, `folder.listFiles()` returns `null`, so "Delete contents only" falsely reports `"Selected folder(s) are already empty"`. Also `FileBrowserActivity.performDeleteFolderContents` duplicates `DeleteFlowDialogHelper.listLocalFolderChildren`.
-   - *Suggested fix:* Add `ShizukuShellWrapper` and `RootShellWrapper` listing branches inside `DeleteFlowDialogHelper.listLocalFolderChildren` and have `FileBrowserActivity.performDeleteFolderContents` delegate to it.
-
-2. **[FileBrowserActivity.kt / TwinWindowActivity.kt / TabbedBrowserActivity.kt / NetworkBrowserActivity.kt]** `FolderDeleteRulesManager.onFolderRenamedOrMoved` is hooked on folder **Rename**, but not yet invoked when a folder is **Moved** via Cut & Paste (`performPaste` / `performTransfer`) — A folder with a custom Delete Rule moved into another directory would lose its rule instead of migrating to the new path (FR-15).
-   - *Suggested fix:* Hook `FolderDeleteRulesManager.onFolderRenamedOrMoved(...)` after successful directory Cut/Move paste operations in local and network transfer handlers.
+- ~~**[21 `MaterialButton` elements across 13 TV layouts]** Missing `app:backgroundTint="@null"`~~ — **Resolved:** Added `app:backgroundTint="@null"` across all 21 `MaterialButton` elements in all 13 TV layouts (`activity_create_shortcut_tv.xml`, `activity_flat_view_tv.xml`, `activity_folder_duplicate_finder_tv.xml`, `activity_presentation_viewer_tv.xml`, `activity_recent_files_tv.xml`, `activity_storage_indexer_tv.xml`, `dialog_add_storage_location_tv.xml`, `dialog_archive_progress_tv.xml`, `dialog_duplicate_completion_tv.xml`, `dialog_gif_creator_results_tv.xml`, `dialog_open_with_tv.xml`, `item_recent_category_page_tv.xml`, `sheet_duplicate_safety_tv.xml`).
 
 ### 🟡 Minor
-3. **[DeleteFlowDialogHelper.kt:229, 281, 326, 351]** Broad `catch (_: Exception)` inside `suspend fun` loops swallows `CancellationException` — If the host Activity/Fragment is destroyed mid-delete, coroutine cancellation is converted into `failCount++` instead of propagating cleanly.
-   - *Suggested fix:* Add `if (e is kotlinx.coroutines.CancellationException) throw e` before handling errors in each `catch` block.
-
-4. **[FolderDeleteRulesManager.kt:239-277]** `getAllRules(context)` re-parses JSON from `SharedPreferences` on every call — In tight loops (`FolderDuplicateFinderActivity.kt:526`, `StorageAnalyzerActivity.kt:970`), deleting hundreds of files repeatedly parses the JSON string.
-   - *Suggested fix:* Cache the parsed `List<FolderDeleteRule>` in memory inside `FolderDeleteRulesManager` (keyed/invalidated on `writeRulesLocked` and invalidated if the raw SharedPreferences string changes, e.g., after Settings Restore).
-
-5. **[SlideShowActivity.kt:1141-1180]** On SAF files with a `RECYCLE_BIN` rule (or global Recycle Bin ON), the confirmation dialog shows `"Move to Recycle Bin"`, while line 1173 (`val shouldRecycle = !isSaf && recycleEnabled`) silently falls back to `SafTreeManager.delete` (permanent delete) — Even though `RecycleBinManager.moveToTrash` already supports SAF files.
-   - *Suggested fix:* Allow `RecycleBinManager.moveToTrash` for SAF files in `SlideShowActivity.performDeleteLocal` (matching `FileBrowserActivity`), or reflect `!isSaf` in the dialog so the confirmation never contradicts the actual action.
+- ~~**[app/src/main/res/layout/fragment_twin_player_tv.xml:198-238]** Missing `android:contentDescription` on `btnPlayPause` and `btnMute`~~ — **Resolved:** Added `@string/play_pause` and `@string/player_mute`.
 
 ### 🔵 Suggestions
-6. **[FolderDeleteRulesAdapter.kt:19-23]** Uses `notifyDataSetChanged()` instead of `ListAdapter` + `DiffUtil` — Fine for small rule lists, but `DiffUtil` gives smoother item removal animations in `FolderDeleteRulesActivity`.
+- ~~**[app/src/test/java/za/kilowatch/ultimatefilemanager/settings/TvFocusStandardAuditTest.kt]** Add 5th guard test for `app:backgroundTint="@null"`~~ — **Resolved:** Added `allTvMaterialButtonsWithFocusSelectorDisableBackgroundTint()` and verified 5/5 tests pass (`BUILD SUCCESSFUL`).
 
 ## Checklist Coverage
-- **Kotlin Correctness:** Clean (zero `!!`, clean value types, pure resolver isolated). Minor finding on `CancellationException` handling (#3).
-- **Coroutines & Flow:** Clean (`lifecycleScope` / `viewModelScope`, `Dispatchers.IO` for disk/network, zero `GlobalScope` / `runBlocking`). Minor finding #3.
-- **XML Views, Layouts & UFMStandard:** Clean (`bg_dialog_glass`, `R.style.UFM_Dialog`, transparent window, embedded buttons, glass option cards, 56dp mobile / 72dp TV headers, vertical `fadeScrollbars="true"`, `contentDescription` on interactive icons).
-- **Android Lifecycle & Architecture:** Clean (zero concrete Activity casts in `FileBrowserFragment` or `NetworkBrowserFragment`, no Context/View stored in ViewModels).
-- **Performance:** Minor finding #4 (in-memory rule cache for tight batch loops).
-- **UFM Conventions, Flavours & R8:** Clean (`attachBaseContext`, `enableEdgeToEdge()`, Mobile + TV layouts, all 4 browsers synchronized, all 7 Icon Customization locations registered, `recycle_bin_prefs` backed up, FOSS flavour swept, no R8 wildcards). Major findings #1 and #2 for full Shizuku/Root and Move parity.
-- **Tests:** Clean (`FolderDeleteRuleResolverTest` pure JUnit, zero `android.util.Log` in resolver, 8/8 passing).
+- **Kotlin Correctness:** Clean — no `!!`, safe null handling, `TvFocusHelper.colors(this)` resolved once outside focus listeners in `SettingsActivity.kt`.
+- **Coroutines & Flow:** N/A (no coroutine changes).
+- **XML Views, Layouts & UFMStandard:** **1 Major finding** (`app:backgroundTint="@null"` missing on 21 `MaterialButton`s); all 57 TV Settings rows verified `focusable="true"` and `clickable="true"`; all 157 static button text colors remediated; all 5 Danger buttons verified crisp white text.
+- **Android Lifecycle & Architecture:** Clean — no leaked contexts, no Activity casts in Fragments.
+- **Performance:** Clean — zero per-focus attribute resolution or allocations inside focus listeners.
+- **UFM Conventions, Flavours & R8:** Clean — `app/src/foss/res/layout/*tv*.xml` audited and verified; `UFMStandard` and `CLAUDE.md` updated; no R8 or string changes.
+- **Tests:** Clean — `TvFocusStandardAuditTest` uses pure JDK XML parsing (no `android.util.Log`), was proven RED before remediation, and passes 4/4 GREEN.
 
 ## Verdict
-**Approved — All 6 findings (#1–#6) resolved:**
-- #1: Added Shizuku (`ShizukuShellWrapper.listFiles`) & Root (`RootShellWrapper.listFiles`) support to `DeleteFlowDialogHelper.listLocalFolderChildren` and deduplicated `FileBrowserActivity.performDeleteFolderContents`.
-- #2: Hooked `FolderDeleteRulesManager.onFolderRenamedOrMoved` (and cross-share `onFolderDeleted`) in `LocalPasteEngine.kt`, `NetworkPasteEngine.kt`, and `BatchRenameExecutor.kt`.
-- #3: Rethrew `CancellationException` in all `catch` blocks inside `DeleteFlowDialogHelper.kt`.
-- #4: Added synchronized in-memory JSON cache in `FolderDeleteRulesManager.kt` keyed on raw prefs string.
-- #5: Enabled SAF `RecycleBinManager.moveToTrash` in `SlideShowActivity.performDeleteLocal` so dialog and execution match.
-- #6: Upgraded `FolderDeleteRulesAdapter.kt` to `ListAdapter` with `DiffUtil.ItemCallback`.
-
-Ready to proceed to `/securitycheck`.
+**Approve** — All findings (1 Major, 1 Minor, 1 Suggestion) have been resolved and verified with 5/5 passing tests in `TvFocusStandardAuditTest`. Ready to proceed to `/securitycheck`.

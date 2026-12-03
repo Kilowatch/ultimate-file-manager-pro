@@ -1,39 +1,29 @@
-# Clarifications: Per-Folder Deletion Rules
+# Clarifications: Android TV Focus Highlight & Unfocused Button Readability Standard
 
 ## Status
-Answers received — ready for /plan (then /tasks)
+Answers received — ready for `/plan` (and `/tasks` once plan is approved)
 
 ## Questions and Answers
 
-### Navigation and Entry Points
-**Q1.** Where should Folder Delete Rules be accessible from?
-**A:** Settings card directly below Recycle Bin (showing count of configured rules in the subtitle) **plus** a shortcut inside the Recycle Bin screen itself.
-
-**Q2.** What should the default Toolbar / Quick Action visibility be for Delete Rules?
-**A:** Enabled by default in the selection Tools menu / toolbar and available to add to the Floating Quick Action Bar, while keeping the 5 default Quick Bar slots (`Copy`, `Move`, `Delete`, `Rename`, `More`) unchanged.
-
 ### UI and Layout
-**Q3.** Should folders with an explicit Delete Rule show a badge while browsing?
-**A:** No — keep the folder list/grid clean and rely on the Delete confirmation dialog and the Settings manager to communicate active rules.
 
-**Q4.** What should happen to Edit Mode after the Delete Rules prompt(s)?
-**A:** Automatically exit Edit Mode (clear selection) after completing the prompt(s); stay in Edit Mode with the selection intact if the user cancels.
+**Q1.** How should Primary TV buttons look when UNFOCUSED compared to the standard Cancel button?
+**A:** Unify both Primary and Cancel buttons on the same standard: frosted glass background + strong visible border + crisp white text when unfocused, transitioning to bright yellow fill + amber glow + dark text when focused (Primary buttons distinguished by bold text).
 
-**Q5.** How should the Delete Rules icon be handled?
-**A:** Create a new vector icon and register it across the full Icon Customization system (customizable and exportable in icon packs).
+**Q2.** How should specialized TV buttons (Danger/Delete red buttons and legacy Blue buttons) be handled?
+**A:** Keep Danger/Delete buttons focusing Red (with crisp white text in both unfocused and focused states), and convert legacy Blue buttons to the standard Yellow focus (white text unfocused -> yellow fill with dark text focused).
 
-### Business Logic and Edge Cases
-**Q6.** Should utility deletion tools (Storage Analyzer, Duplicate Finder, Large Files Finder, Empty Folder Cleaner) also honor per-folder rules?
-**A:** Yes — all deletion tools across the app that currently honor Recycle Bin must also honor per-folder deletion rules.
+### TV-Specific
 
-**Q7.** What should happen to a folder's Delete Rule if the folder is renamed, moved, or deleted inside UFM?
-**A:** Automatically update the stored rule path (and descendant rules) on in-app rename/move, and automatically remove the stored rule (and descendant rules) whenever the folder is deleted inside UFM (whether permanently deleted or moved to Recycle Bin) so the Settings list never shows unavailable folders. External changes outside UFM remain safely ignored and removable in Settings.
+**Q3.** How should non-button TV cards (such as storage tiles, file/media cards, and blue-glass option cards) behave when focused?
+**A:** Use solid yellow fill for all TV Settings rows, list rows, option cards, and buttons; keep glowing outline borders on media/storage tiles where thumbnails or custom card colors are shown so underlying artwork and tile colors remain visible.
 
-**Q8.** When only folder(s) are selected and the user taps Delete, should there be an optional prompt to choose between deleting the folder(s) vs. deleting only the contents?
-**A:** Yes — gated behind a new Settings toggle (**disabled by default**). When enabled and only folders are selected, Delete prompts the user to choose **Delete folder(s) & contents** (deletes the folder and removes its attached rule) or **Delete contents only** (empties the folder using that folder's own Delete Rule while keeping the folder and its rule intact).
+**Q4.** How should the pinned Search Bar in TV Settings highlight when focused via D-pad?
+**A:** Highlight the search bar container with a bright yellow border/glow while keeping the input interior dark with white text so typing, cursor, and hint remain readable.
 
 ## Spec / Plan Impact
-All confirmed answers (Q1–Q8) have been synced into `.plans/spec.md`. No contradictions remain; `.plans/plan.md` does not yet exist for this feature.
+- **spec.md:** No contradictions; all four answers concretely resolve visual details left open in `spec.md` (unifying Primary & Cancel unfocused styling, keeping Danger buttons red while converting Blue buttons to yellow, preserving outline focus on media/storage tiles with thumbnails/colors, and using a yellow border/glow on the TV Settings search bar). No rewrite of `spec.md` is required.
+- **plan.md:** Not yet generated for this specification; these confirmed answers will directly guide `/plan`.
 
 ## Confirmed — Ready for Next Phase
-All 7 clarification questions are answered and recorded. `.plans/plan.md` does not yet exist for this feature, so proceed to `/plan` next (followed by `/tasks`).
+All clarification questions have been answered and recorded. No ambiguities remain; proceed to `/plan` to design the implementation (and then `/tasks` once the plan is approved).

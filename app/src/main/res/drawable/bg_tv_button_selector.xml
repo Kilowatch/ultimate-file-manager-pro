@@ -1,5 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_focused="true" android:drawable="@drawable/bg_tv_glass_focused" />
-    <item android:drawable="@drawable/bg_tv_glass_normal" />
+    <!-- Focused: standard yellow fill + amber glow (matches selector_tv_button) -->
+    <item android:state_focused="true">
+        <layer-list>
+            <item android:bottom="-4dp" android:left="-4dp" android:right="-4dp" android:top="-4dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="?attr/ufmFocusGlow" />
+                    <corners android:radius="20dp" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="?attr/ufmFocusFill" />
+                    <corners android:radius="16dp" />
+                </shape>
+            </item>
+            <!-- FR-06 leading-edge marker; transparent when Colorblind Mode is Off. -->
+            <item android:drawable="@drawable/ufm_focus_marker_bar" />
+        </layer-list>
+    </item>
+    <!-- Default: frosted glass with strong visible outline -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/tv_glass_white_10" />
+            <stroke android:width="1dp" android:color="@color/tv_glass_border_strong" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
 </selector>

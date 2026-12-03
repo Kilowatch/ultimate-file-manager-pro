@@ -340,7 +340,7 @@
         android:layout_height="50dp"
         android:text="@string/cancel"
         android:background="@drawable/selector_tv_button"
-        android:textColor="@color/tv_text_primary"
+        android:textColor="@color/tv_button_text_selector"
         android:textSize="18sp"
         android:focusable="true"
         android:layout_marginTop="12dp" />

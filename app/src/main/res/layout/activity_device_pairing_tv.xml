@@ -79,7 +79,7 @@
                     android:focusable="true"
                     android:paddingHorizontal="20dp"
                     android:text="@string/link_mobile_app"
-                    android:textColor="?attr/ufmFocusFillText"
+                    android:textColor="@color/tv_button_text_selector"
                     android:textSize="15sp"
                     android:textAllCaps="false"
                     style="@style/Widget.Material3.Button" />

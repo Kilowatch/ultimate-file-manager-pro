@@ -252,7 +252,7 @@
             android:layout_weight="1"
             android:text="@string/compress_btn_start"
             android:background="@drawable/selector_tv_button_yellow"
-            android:textColor="?attr/ufmFocusFillText"
+            android:textColor="@color/tv_button_text_selector"
             android:focusable="true"
             android:layout_marginEnd="10dp" />
 
@@ -263,7 +263,7 @@
             android:layout_weight="1"
             android:text="@string/cancel"
             android:background="@drawable/selector_tv_button"
-            android:textColor="@color/tv_text_primary"
+            android:textColor="@color/tv_button_text_selector"
             android:focusable="true" />
 
     </LinearLayout>

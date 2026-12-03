@@ -111,7 +111,7 @@
             app:backgroundTint="@null"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:textColor="?attr/ufmFocusFillText"
+            android:textColor="@color/tv_button_text_selector"
             android:textSize="15sp"
             android:fontFamily="sans-serif-bold"
             android:focusable="true"

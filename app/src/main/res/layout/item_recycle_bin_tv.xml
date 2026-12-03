@@ -6,7 +6,7 @@
     android:layout_height="100dp"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:background="@drawable/selector_tv_item_blue"
+    android:background="@drawable/selector_tv_list_item"
     android:padding="12dp"
     android:layout_marginBottom="4dp"
     android:focusable="true"
@@ -26,13 +26,15 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:layout_marginStart="12dp"
+        android:duplicateParentState="true"
         android:orientation="vertical">
 
         <TextView
             android:id="@+id/txtFileName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/tv_text_primary"
+            android:duplicateParentState="true"
+            android:textColor="@color/selector_tv_button_text_yellow"
             android:textSize="18sp"
             android:fontFamily="sans-serif-medium"
             android:maxLines="1"
@@ -44,7 +46,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="@color/tv_text_secondary"
+            android:duplicateParentState="true"
+            android:textColor="@color/selector_tv_btn_secondary_text"
             android:textSize="14sp"
             android:maxLines="1"
             android:ellipsize="end"
@@ -54,7 +57,8 @@
             android:id="@+id/txtDateDeleted"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/tv_text_hint"
+            android:duplicateParentState="true"
+            android:textColor="@color/selector_tv_btn_secondary_text"
             android:textSize="12sp"
             tools:text="Deleted 2 hours ago" />
     </LinearLayout>
