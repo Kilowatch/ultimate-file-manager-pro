@@ -151,4 +151,56 @@ class MaterialButtonLayoutInflateStallTest {
 
         assertFalse(CrashReportManager.isMaterialButtonLayoutInflateStall(topFrame, stackTrace))
     }
+
+    @Test
+    fun identifiesMiBox4MaterialButtonRippleLayerDrawableInflateStall() {
+        val topFrame = StackTraceElement(
+            "android.graphics.drawable.LayerDrawable",
+            "addLayer",
+            "LayerDrawable.java",
+            440
+        )
+        val stackTrace = arrayOf(
+            topFrame,
+            StackTraceElement("android.graphics.drawable.LayerDrawable", "addLayer", "LayerDrawable.java", 480),
+            StackTraceElement("android.graphics.drawable.RippleDrawable", "<init>", "RippleDrawable.java", 262),
+            StackTraceElement("com.google.android.material.button.MaterialButtonHelper", "createBackground", "MaterialButtonHelper.java", 253),
+            StackTraceElement("com.google.android.material.button.MaterialButtonHelper", "updateBackground", "MaterialButtonHelper.java", 143),
+            StackTraceElement("com.google.android.material.button.MaterialButtonHelper", "loadFromAttributes", "MaterialButtonHelper.java", 132),
+            StackTraceElement("com.google.android.material.button.MaterialButton", "<init>", "MaterialButton.java", 342),
+            StackTraceElement("com.google.android.material.button.MaterialButton", "<init>", "MaterialButton.java", 288),
+            StackTraceElement("android.view.LayoutInflater", "createView", "LayoutInflater.java", 858),
+            StackTraceElement("android.view.LayoutInflater", "createViewFromTag", "LayoutInflater.java", 1010),
+            StackTraceElement("android.view.LayoutInflater", "rInflate", "LayoutInflater.java", 1127),
+            StackTraceElement("android.view.LayoutInflater", "inflate", "LayoutInflater.java", 686),
+            StackTraceElement("android.view.View", "inflate", "View.java", 27060),
+            StackTraceElement("za.kilowatch.ultimatefilemanager.viewer.NextTrackOverlayView", "<init>", "NextTrackOverlayView.kt", 33),
+            StackTraceElement("za.kilowatch.ultimatefilemanager.viewer.UFMPlayerActivity", "initViews", "UFMPlayerActivity.kt", 1752),
+            StackTraceElement("za.kilowatch.ultimatefilemanager.viewer.UFMPlayerActivity", "onCreate", "UFMPlayerActivity.kt", 903),
+            StackTraceElement("android.app.Activity", "performCreate", "Activity.java", 8051),
+            StackTraceElement("android.app.Instrumentation", "callActivityOnCreate", "Instrumentation.java", 1329),
+            StackTraceElement("android.app.ActivityThread", "performLaunchActivity", "ActivityThread.java", 3608),
+            StackTraceElement("android.app.ActivityThread", "main", "ActivityThread.java", 7839)
+        )
+
+        assertTrue(CrashReportManager.isMaterialButtonLayoutInflateStall(topFrame, stackTrace))
+    }
+
+    @Test
+    fun rejectsLayerDrawableWithoutMaterialButton() {
+        val topFrame = StackTraceElement(
+            "android.graphics.drawable.LayerDrawable",
+            "addLayer",
+            "LayerDrawable.java",
+            440
+        )
+        val stackTrace = arrayOf(
+            topFrame,
+            StackTraceElement("android.view.LayoutInflater", "inflate", "LayoutInflater.java", 686),
+            StackTraceElement("za.kilowatch.ultimatefilemanager.viewer.UFMPlayerActivity", "onCreate", "UFMPlayerActivity.kt", 903),
+            StackTraceElement("android.app.ActivityThread", "main", "ActivityThread.java", 7839)
+        )
+
+        assertFalse(CrashReportManager.isMaterialButtonLayoutInflateStall(topFrame, stackTrace))
+    }
 }

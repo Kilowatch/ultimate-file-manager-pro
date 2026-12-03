@@ -160,8 +160,25 @@ class UFMPlayerActivity : AppCompatActivity() {
     private var currentTrackInfo: QueueItem? = null
 
     // ── Next-Track Overlay ──────────────────────────────────────────
-    private lateinit var nextTrackOverlay: NextTrackOverlayView
+    private var nextTrackOverlay: NextTrackOverlayView? = null
     private var hasPendingNextTrack = false
+
+    private fun getOrCreateNextTrackOverlay(): NextTrackOverlayView {
+        nextTrackOverlay?.let { return it }
+        return NextTrackOverlayView(this).apply {
+            id = R.id.nextTrackOverlay
+            val root = findViewById<android.widget.FrameLayout>(R.id.main)
+            if (root != null) {
+                val lp = android.widget.FrameLayout.LayoutParams(
+                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.FrameLayout.LayoutParams.WRAP_CONTENT
+                )
+                lp.gravity = android.view.Gravity.BOTTOM
+                root.addView(this, lp)
+            }
+            nextTrackOverlay = this
+        }
+    }
 
     // ── PiP Helpers & Parameter Updates ────────────────────────────
 
@@ -433,7 +450,7 @@ class UFMPlayerActivity : AppCompatActivity() {
                 cinemaFallbackPromptedPath = null
                 currentTrackInfo = trackInfo
                 hasPendingNextTrack = false
-                nextTrackOverlay.hideImmediately()
+                nextTrackOverlay?.hideImmediately()
                 if (trackInfo != null && trackInfo.path.isNotEmpty()) {
                     val trackPath = trackInfo.path
                     val ext = trackPath.substringAfterLast('.', "").lowercase()
@@ -780,16 +797,16 @@ class UFMPlayerActivity : AppCompatActivity() {
                             hasPendingNextTrack = true
                             val nextDur = if (nextItem.duration > 0) formatTime(nextItem.duration.toInt()) else ""
                             val fileName = nextItem.title ?: nextItem.path.substringAfterLast("/")
-                            nextTrackOverlay.showNextTrack(
+                            getOrCreateNextTrackOverlay().showNextTrack(
                                 fileName = fileName,
                                 durationText = nextDur,
                                 onCancel = {
                                     svc.setSkipAutoplayOnce(true)
-                                    nextTrackOverlay.hideOverlay()
+                                    nextTrackOverlay?.hideOverlay()
                                 },
                                 onSkip = {
                                     svc.skipToNext()
-                                    nextTrackOverlay.hideImmediately()
+                                    nextTrackOverlay?.hideImmediately()
                                     hasPendingNextTrack = false
                                 }
                             )
@@ -797,7 +814,7 @@ class UFMPlayerActivity : AppCompatActivity() {
                     } else if ((remaining > 5000 || !canAutoAdvance) && hasPendingNextTrack) {
                         // Reset if user seeks backwards or conditions no longer allow auto advance
                         hasPendingNextTrack = false
-                        nextTrackOverlay.hideImmediately()
+                        nextTrackOverlay?.hideImmediately()
                     }
                 }
             }
@@ -1748,20 +1765,8 @@ class UFMPlayerActivity : AppCompatActivity() {
             initTvPlaylistDrawer()
         }
 
-        // ── Next-Track Overlay ──────────────────────────────────────
-        nextTrackOverlay = NextTrackOverlayView(this).apply {
-            id = R.id.nextTrackOverlay
-            // Attach to the root FrameLayout (main)
-            val root = findViewById<android.widget.FrameLayout>(R.id.main)
-            if (root != null) {
-                val lp = android.widget.FrameLayout.LayoutParams(
-                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
-                    android.widget.FrameLayout.LayoutParams.WRAP_CONTENT
-                )
-                lp.gravity = android.view.Gravity.BOTTOM
-                root.addView(this, lp)
-            }
-        }
+        // NextTrackOverlayView is lazily inflated on first showNextTrack() to avoid
+        // inflating MaterialButton/RippleDrawable on the main thread during onCreate().
     }
 
     // ── UI Helpers ──────────────────────────────────────────────────
@@ -2717,9 +2722,11 @@ class UFMPlayerActivity : AppCompatActivity() {
         val recycler = rvTvPlaylist ?: return
         recycler.layoutManager = LinearLayoutManager(this)
 
-        val queueItems = playlist.map { path ->
+        val initialPlaylistSnapshot = ArrayList(playlist)
+        val missingLocalSizes = shareId.isEmpty() && initialPlaylistSnapshot.any { sizesMap[it] == null }
+        val queueItems = initialPlaylistSnapshot.mapIndexed { idx, path ->
             val ext = path.substringAfterLast('.', "").lowercase()
-            val size = sizesMap[path] ?: if (shareId.isEmpty()) File(path).length() else (if (path == playlist.getOrNull(currentIndex)) initialFileSize else 0L)
+            val size = sizesMap[path] ?: (if (idx == currentIndex) initialFileSize else 0L)
             QueueItem(
                 path = path,
                 isVideo = !FileViewerRouter.isAudio(ext),
@@ -2747,6 +2754,31 @@ class UFMPlayerActivity : AppCompatActivity() {
         }
         recycler.adapter = tvPlaylistAdapter
         updatePlaylistCountText()
+
+        if (missingLocalSizes) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                val resolvedItems = initialPlaylistSnapshot.map { path ->
+                    val ext = path.substringAfterLast('.', "").lowercase()
+                    val size = sizesMap[path] ?: try { File(path).length() } catch (_: Exception) { 0L }
+                    QueueItem(
+                        path = path,
+                        isVideo = !FileViewerRouter.isAudio(ext),
+                        fileSize = size,
+                        shareId = null,
+                        shareHost = shareHost.ifEmpty { null },
+                        shareUsername = shareUsername.ifEmpty { null },
+                        shareName = shareName.ifEmpty { null },
+                        provider = provider.ifEmpty { null },
+                        remotePath = remotePathExtra.ifEmpty { null }
+                    )
+                }
+                withContext(Dispatchers.Main) {
+                    if (!isDestroyed && !isFinishing && playlist == initialPlaylistSnapshot) {
+                        tvPlaylistAdapter?.updateItems(resolvedItems, currentIndex)
+                    }
+                }
+            }
+        }
     }
 
     private fun toggleTvPlaylistDrawer() {
@@ -2853,6 +2885,20 @@ class UFMPlayerActivity : AppCompatActivity() {
                 } else null
 
                 if (!discoveredPaths.isNullOrEmpty() && discoveredPaths.size > 1) {
+                    val discoveredItems = discoveredPaths.map { path ->
+                        val e = path.substringAfterLast('.', "").lowercase()
+                        QueueItem(
+                            path = path,
+                            isVideo = !FileViewerRouter.isAudio(e),
+                            fileSize = if (shareId.isEmpty()) try { File(path).length() } catch (_: Exception) { 0L } else 0L,
+                            shareId = shareId.ifEmpty { null },
+                            shareHost = shareHost.ifEmpty { null },
+                            shareUsername = shareUsername.ifEmpty { null },
+                            shareName = shareName.ifEmpty { null },
+                            provider = provider.ifEmpty { null },
+                            remotePath = remotePathExtra.ifEmpty { null }
+                        )
+                    }
                     withContext(Dispatchers.Main) {
                         if (isDestroyed || isFinishing) return@withContext
                         playlist.clear()
@@ -2860,42 +2906,10 @@ class UFMPlayerActivity : AppCompatActivity() {
                         currentIndex = playlist.indexOf(initialPath).coerceAtLeast(0)
 
                         // Update service queue
-                        playbackService?.let { svc ->
-                            val items = playlist.map { path ->
-                                val e = path.substringAfterLast('.', "").lowercase()
-                                QueueItem(
-                                    path = path,
-                                    isVideo = !FileViewerRouter.isAudio(e),
-                                    fileSize = if (shareId.isEmpty()) File(path).length() else 0L,
-                                    shareId = shareId.ifEmpty { null },
-                                    shareHost = shareHost.ifEmpty { null },
-                                    shareUsername = shareUsername.ifEmpty { null },
-                                    shareName = shareName.ifEmpty { null },
-                                    provider = provider.ifEmpty { null },
-                                    remotePath = remotePathExtra.ifEmpty { null }
-                                )
-                            }
-                            svc.updateQueue(items, currentIndex)
-                        }
+                        playbackService?.updateQueue(discoveredItems, currentIndex)
 
                         if (isTv) {
-                            tvPlaylistAdapter?.updateItems(
-                                playlist.map { p ->
-                                    val e = p.substringAfterLast('.', "").lowercase()
-                                    QueueItem(
-                                        path = p,
-                                        isVideo = !FileViewerRouter.isAudio(e),
-                                        fileSize = if (shareId.isEmpty()) File(p).length() else 0L,
-                                        shareId = shareId.ifEmpty { null },
-                                        shareHost = shareHost.ifEmpty { null },
-                                        shareUsername = shareUsername.ifEmpty { null },
-                                        shareName = shareName.ifEmpty { null },
-                                        provider = provider.ifEmpty { null },
-                                        remotePath = remotePathExtra.ifEmpty { null }
-                                    )
-                                },
-                                currentIndex
-                            )
+                            tvPlaylistAdapter?.updateItems(discoveredItems, currentIndex)
                             updatePlaylistCountText()
                         }
                     }

@@ -1026,13 +1026,19 @@ object CrashReportManager {
     ): Boolean {
         if (topFrame == null) return false
 
-        // 1. Top frame must be in MaterialButton or TextView / Button / Material shape
+        // 1. Top frame must be in MaterialButton, TextView / Button, Material shape,
+        //    or framework RippleDrawable / LayerDrawable / InsetDrawable constructed by
+        //    MaterialButtonHelper.createBackground().
         val isTopFrameMaterialButtonOrTextView =
             (topFrame.className == "com.google.android.material.button.MaterialButton") ||
             (topFrame.className.startsWith("com.google.android.material.button.")) ||
             (topFrame.className == "android.widget.TextView") ||
             (topFrame.className == "android.widget.Button") ||
-            (topFrame.className.startsWith("com.google.android.material.shape."))
+            (topFrame.className.startsWith("com.google.android.material.shape.")) ||
+            (topFrame.className == "android.graphics.drawable.LayerDrawable") ||
+            (topFrame.className == "android.graphics.drawable.RippleDrawable") ||
+            (topFrame.className == "android.graphics.drawable.InsetDrawable") ||
+            (topFrame.className == "android.graphics.drawable.DrawableWrapper")
 
         if (!isTopFrameMaterialButtonOrTextView) {
             return false
