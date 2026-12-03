@@ -18824,6 +18824,29 @@ Supprime le contenu à l\'intérieur en utilisant la règle propre à chaque dos
     <string name="delete_contents_already_empty">
 Les dossiers sélectionnés sont déjà vides
 </string>
+
+    <!-- TV Contextual Selection Bar & Slide-Over Action Drawer -->
+    <string name="action_more">
+Plus
+</string>
+    <string name="tv_drawer_actions_title">
+Actes
+</string>
+    <string name="tv_drawer_back_hint">
+Appuyez sur Retour pour fermer
+</string>
+    <string name="tv_drawer_cat_selection_file">
+Sélection et fichier
+</string>
+    <string name="tv_drawer_cat_privacy_vault">
+Confidentialité et coffre-fort
+</string>
+    <string name="tv_drawer_cat_archive_media">
+Archives et médias
+</string>
+    <string name="tv_drawer_cat_tools_utilities">
+Outils et utilitaires
+</string>
 </resources>
 
 

@@ -18848,6 +18848,29 @@ Menghapus konten di dalamnya menggunakan aturan masing-masing folder (%1$d Recyc
     <string name="delete_contents_already_empty">
 Folder yang dipilih sudah kosong
 </string>
+
+    <!-- TV Contextual Selection Bar & Slide-Over Action Drawer -->
+    <string name="action_more">
+Lagi
+</string>
+    <string name="tv_drawer_actions_title">
+Tindakan
+</string>
+    <string name="tv_drawer_back_hint">
+Tekan Kembali untuk menutup
+</string>
+    <string name="tv_drawer_cat_selection_file">
+Seleksi &amp; File
+</string>
+    <string name="tv_drawer_cat_privacy_vault">
+Privasi &amp; Gudang
+</string>
+    <string name="tv_drawer_cat_archive_media">
+Arsip &amp; Media
+</string>
+    <string name="tv_drawer_cat_tools_utilities">
+Alat &amp; Utilitas
+</string>
 </resources>
 
 

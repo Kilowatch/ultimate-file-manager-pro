@@ -6035,7 +6035,14 @@
       "delete_folder_choice_contents_desc_recycle": "ef9eff66c7d6f82f52d961b6d54c20cd94495403a71bd3fd9c35d59b73486ed4",
       "delete_folder_choice_contents_desc_permanent": "282593fb89a077821f40d8d991ab833da29c7efff2168a17a3ce6660e4ac84ba",
       "delete_folder_choice_contents_desc_mixed": "738ac36aa26e9f7a18fe5e3ec94690244cead945f63f1817a35c42e8c4084e26",
-      "delete_contents_already_empty": "fd688792caeae5961f594b9aa6233c326f08aa708b5ed33cbd90e7b0a0a5ed3f"
+      "delete_contents_already_empty": "fd688792caeae5961f594b9aa6233c326f08aa708b5ed33cbd90e7b0a0a5ed3f",
+      "action_more": "d47d7cb0e4f8fd2be5ee07826694c18917d83ca77d0a01698582d05f432db996",
+      "tv_drawer_actions_title": "ff8059dc6752afdd30d275932b1d5031a2ec854b387a8c57ecc6689915293a43",
+      "tv_drawer_back_hint": "0b623bee700e9f1c8bddb33e6634f815e3483261c78a6fa88cd324f6eafc2012",
+      "tv_drawer_cat_selection_file": "99ba1e64f85d0fd8912c71af405c8872846c4e9fd3311eae21ee9478f20bf938",
+      "tv_drawer_cat_privacy_vault": "20fb1f4eacc43e1fb1c5954ec037e5020d669bb46c3d0df25dbecd0848455c68",
+      "tv_drawer_cat_archive_media": "b15c2f82dd10250797ddb138c836fc8d340fdc58e3d5dae50176a393c1090298",
+      "tv_drawer_cat_tools_utilities": "1f8b1ef3b2a877d698f979fca394f167cdab5e14b653803daf103cd38c6bf464"
     },
     "strings_policy.xml": {
       "policy_app_name": "d5812d4b4f8c66684050d9c3b2ad411c2f2e4dfb4645af8ac6c6deadb65724b9",

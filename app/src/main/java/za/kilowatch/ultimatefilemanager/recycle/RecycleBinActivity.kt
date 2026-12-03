@@ -32,6 +32,11 @@ class RecycleBinActivity : AppCompatActivity() {
     private lateinit var recyclerItems: RecyclerView
     private lateinit var layoutEmpty: View
     private lateinit var layoutSelectionBar: View
+    private var tvHeaderLayout: View? = null
+    private var txtSelectionCount: TextView? = null
+    private var btnCloseSelection: ImageView? = null
+    private var btnSelectAll: com.google.android.material.button.MaterialButton? = null
+    private var tvHeaderFocusHintHelper: za.kilowatch.ultimatefilemanager.ui.TvHeaderFocusHintHelper? = null
     private lateinit var progressBar: ProgressBar
     private lateinit var txtTitle: TextView
     private lateinit var txtTrashSize: TextView
@@ -75,10 +80,19 @@ class RecycleBinActivity : AppCompatActivity() {
         }
     }
 
+    override fun onPause() {
+        super.onPause()
+        tvHeaderFocusHintHelper?.dismiss()
+    }
+
     private fun setupViews() {
         recyclerItems = findViewById(R.id.recyclerItems)
         layoutEmpty = findViewById(R.id.layoutEmpty)
         layoutSelectionBar = findViewById(R.id.layoutSelectionBar)
+        tvHeaderLayout = findViewById(R.id.headerLayout)
+        txtSelectionCount = findViewById(R.id.txtSelectionCount)
+        btnCloseSelection = findViewById(R.id.btnCloseSelection)
+        btnSelectAll = findViewById(R.id.btnSelectAll)
         progressBar = findViewById(R.id.progressBar)
         txtTitle = findViewById(R.id.txtTitle)
         txtTrashSize = findViewById(R.id.txtTrashSize)
@@ -103,6 +117,27 @@ class RecycleBinActivity : AppCompatActivity() {
         btnRestore.setOnClickListener { restoreSelected() }
 
         btnDeletePerm.setOnClickListener { deleteSelectedPermanently() }
+
+        btnCloseSelection?.setOnClickListener { adapter.exitSelectionMode() }
+        btnSelectAll?.setOnClickListener {
+            if (adapter.getSelectedCount() >= allEntries.size && allEntries.isNotEmpty()) {
+                adapter.exitSelectionMode()
+            } else {
+                adapter.selectAll()
+            }
+        }
+
+        if (isTv) {
+            tvHeaderFocusHintHelper = za.kilowatch.ultimatefilemanager.ui.TvHeaderFocusHintHelper(this).apply {
+                attachAll(
+                    btnBack,
+                    btnClearAll,
+                    findViewById(R.id.btnDeleteRules),
+                    btnSettings,
+                    btnCloseSelection
+                )
+            }
+        }
 
         adapter = RecycleBinAdapter(
             isTv = isTv,
@@ -142,11 +177,28 @@ class RecycleBinActivity : AppCompatActivity() {
     private fun updateSelectionBar() {
         val count = adapter.getSelectedCount()
         if (count > 0) {
+            if (isTv) {
+                tvHeaderFocusHintHelper?.dismiss()
+                tvHeaderLayout?.visibility = View.GONE
+            }
             layoutSelectionBar.visibility = View.VISIBLE
+            txtSelectionCount?.text = getString(R.string.selection_count, count)
+            btnSelectAll?.let { btn ->
+                val isAll = allEntries.isNotEmpty() && count >= allEntries.size
+                btn.text = getString(if (isAll) R.string.action_deselect_all else R.string.action_select_all)
+                btn.setIconResource(if (isAll) R.drawable.ic_deselect_all else R.drawable.ic_select_all)
+            }
             btnRestore.isEnabled = true
             btnDeletePerm.isEnabled = true
         } else {
+            val wasFocusedInSelectionBar = isTv && layoutSelectionBar.hasFocus()
             layoutSelectionBar.visibility = View.GONE
+            if (isTv) {
+                tvHeaderLayout?.visibility = View.VISIBLE
+                if (wasFocusedInSelectionBar) {
+                    recyclerItems.post { recyclerItems.requestFocus() }
+                }
+            }
         }
     }
 

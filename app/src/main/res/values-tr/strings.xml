@@ -18848,6 +18848,29 @@ Her klasörün kendi kuralını (%1$d Geri Dönüşüm Kutusu, %2$d Kalıcı) ku
     <string name="delete_contents_already_empty">
 Seçilen klasör(ler) zaten boş
 </string>
+
+    <!-- TV Contextual Selection Bar & Slide-Over Action Drawer -->
+    <string name="action_more">
+Daha
+</string>
+    <string name="tv_drawer_actions_title">
+Eylemler
+</string>
+    <string name="tv_drawer_back_hint">
+Kapatmak için Geri\'ye basın
+</string>
+    <string name="tv_drawer_cat_selection_file">
+Seçim ve Dosya
+</string>
+    <string name="tv_drawer_cat_privacy_vault">
+Gizlilik ve Kasa
+</string>
+    <string name="tv_drawer_cat_archive_media">
+Arşiv ve Medya
+</string>
+    <string name="tv_drawer_cat_tools_utilities">
+Araçlar ve Yardımcı Programlar
+</string>
 </resources>
 
 

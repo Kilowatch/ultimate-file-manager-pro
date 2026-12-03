@@ -18848,6 +18848,29 @@ Loyalty Pass відновлено! %1$d балів синхронізовано.
     <string name="delete_contents_already_empty">
 Вибрані папки вже порожні
 </string>
+
+    <!-- TV Contextual Selection Bar & Slide-Over Action Drawer -->
+    <string name="action_more">
+більше
+</string>
+    <string name="tv_drawer_actions_title">
+Дії
+</string>
+    <string name="tv_drawer_back_hint">
+Натисніть Назад, щоб закрити
+</string>
+    <string name="tv_drawer_cat_selection_file">
+Вибір і файл
+</string>
+    <string name="tv_drawer_cat_privacy_vault">
+Конфіденційність і сховище
+</string>
+    <string name="tv_drawer_cat_archive_media">
+Архів та ЗМІ
+</string>
+    <string name="tv_drawer_cat_tools_utilities">
+Інструменти та утиліти
+</string>
 </resources>
 
 

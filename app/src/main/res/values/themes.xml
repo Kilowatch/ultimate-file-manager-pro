@@ -489,4 +489,9 @@
         <item name="android:windowIsFloating">true</item>
         <item name="android:backgroundDimEnabled">true</item>
     </style>
+
+    <style name="UFM_TvSideDrawerAnim" parent="@android:style/Animation.Dialog">
+        <item name="android:windowEnterAnimation">@anim/slide_in_right_tv</item>
+        <item name="android:windowExitAnimation">@anim/slide_out_right_tv</item>
+    </style>
 </resources>

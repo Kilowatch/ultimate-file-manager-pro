@@ -18848,6 +18848,29 @@ Your tip has been confirmed! У вас уже есть анонимный про
     <string name="delete_contents_already_empty">
 Выбранные папки уже пусты
 </string>
+
+    <!-- TV Contextual Selection Bar & Slide-Over Action Drawer -->
+    <string name="action_more">
+Более
+</string>
+    <string name="tv_drawer_actions_title">
+Действия
+</string>
+    <string name="tv_drawer_back_hint">
+Нажмите Назад, чтобы закрыть
+</string>
+    <string name="tv_drawer_cat_selection_file">
+Выбор и файл
+</string>
+    <string name="tv_drawer_cat_privacy_vault">
+Конфиденциальность и хранилище
+</string>
+    <string name="tv_drawer_cat_archive_media">
+Архив и медиа
+</string>
+    <string name="tv_drawer_cat_tools_utilities">
+Инструменты и утилиты
+</string>
 </resources>
 
 

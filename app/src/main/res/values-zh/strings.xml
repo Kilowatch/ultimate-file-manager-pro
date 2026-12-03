@@ -18847,6 +18847,29 @@ RAW 文件是只读的 — 将编辑后的副本保存为 %1$s
     <string name="delete_contents_already_empty">
 所选文件夹已为空
 </string>
+
+    <!-- TV Contextual Selection Bar & Slide-Over Action Drawer -->
+    <string name="action_more">
+更多的
+</string>
+    <string name="tv_drawer_actions_title">
+行动
+</string>
+    <string name="tv_drawer_back_hint">
+按返回关闭
+</string>
+    <string name="tv_drawer_cat_selection_file">
+选择和归档
+</string>
+    <string name="tv_drawer_cat_privacy_vault">
+隐私和保险库
+</string>
+    <string name="tv_drawer_cat_archive_media">
+档案与媒体
+</string>
+    <string name="tv_drawer_cat_tools_utilities">
+工具和实用程序
+</string>
 </resources>
 
 

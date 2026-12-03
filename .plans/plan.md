@@ -1,172 +1,214 @@
-# Implementation Plan: Android TV Focus Highlight & Unfocused Button Readability Standard
+# Implementation Plan: Modern Android TV Selection Bar, Slide-Over Action Drawer & Header Focus Hints
 
 ## Goals
-Deliver every success criterion in [.plans/spec.md](file:///F:/Share/UFM/.plans/spec.md) and every confirmed decision in [.plans/clarifications.md](file:///F:/Share/UFM/.plans/clarifications.md):
-1. **Complete TV Settings Hub Focus:** Every focusable row, header button, and search control in Android TV Settings highlights cleanly on D-pad focus (yellow fill + dark text/icons on rows and icon buttons; bright yellow border/glow with dark interior + white text on the search bar).
-2. **Automatic TV Settings Enforcement:** Replace the manually maintained `setupTvCardFocus(...)` call list in `SettingsActivity.kt` with automatic recursive attachment over `layoutSettingsList` so future TV Settings items cannot miss focus highlighting.
-3. **App-Wide TV Button & Layout Standard:** Audit and remediate all 393+ Android TV layouts across `main` and `foss` source sets so every Primary and Cancel/Secondary button follows the unified Cancel button standard (frosted glass + strong border + crisp white text unfocused → bright yellow fill + glow + dark text focused; Primary uses bold text), Danger buttons keep Red focus with crisp white text, legacy Blue buttons are converted to Yellow focus, and media/storage tiles preserve their glowing outline borders.
-4. **Colorblind Mode & Disabled State Fidelity:** Preserve full `?attr/ufmFocusFill`, `?attr/ufmFocusFillText`, `?attr/ufmFocusGlow`, and `ufm_focus_marker_bar` support everywhere, and add a legible `state_enabled="false"` entry to TV button text selectors.
-5. **Documentation & Automated Guard:** Update `UFMStandard` in `.claude/memory/ufm_standard.md` and `CLAUDE.md` (removing legacy guidance that prescribed static dark text on unfocused buttons), and add a plain-JUnit XML audit test (`TvFocusStandardAuditTest.kt`) to prevent regressions.
+Deliver a modern, lightweight, 10-foot-legible Android TV edit/selection experience across all TV file browsers and secondary selection screens, satisfying every requirement in `.plans/spec.md` and `.plans/clarifications.md`:
+- Replace the 4-row stacked TV selection chrome (240dp total) with a **single 72dp contextual selection bar** that swaps in-place with the normal top header (0dp extra vertical height).
+- Show **always-labeled icon + text primary pills** (`Copy`, `Move`, `Rename` [single-item only, no Batch Rename on TV], `Delete`, `More`) respecting `ToolbarIconsPreferenceManager`, plus a condensed layout for half-width **Twin Window** panes.
+- Introduce a **right-side frosted-glass slide-over "More" drawer** with full **Mobile long-press / selection tool parity** (identical per-file-type, MIME/extension, single/multi-select, storage-type, state, and toolbar-preference eligibility rules), grouped into clean categories and toggleable via the **More** pill or the TV remote **Menu** key.
+- Bring the same unified single-bar contextual header to **Recycle Bin**, **Empty Folder Cleaner**, and **Twin Window App Browser**.
+- Add a zero-layout-shift **floating frosted focus hint pill** anchored below any focused icon-only button in the normal TV top header.
+- Maintain strict **Android TV Focus & Readability Standard** compliance (yellow focus fill + dark text/icon via `?attr/ufmFocusFill`, red danger focus + white text/icon via `?attr/ufmDenied`, visible frosted glass + crisp white text/icon unfocused, and Colorblind Palette leading-edge marker support).
 
 ---
 
 ## Architecture Overview
 
-### Why Two Systemic Root Causes Exist Today
-1. **Manual Focus Registration in `SettingsActivity.kt`:** `SettingsActivity.kt` (lines 985–1040) manually calls `setupTvCardFocus(...)` for 49 individual card IDs. Eight newer Settings rows (`cardCrashReport`, `cardFolderDeleteRules`, `cardFossUpdateCheck`, `cardLocalNetworkPermission`, `cardNetworkMediaProcessCache`, `cardOnboardingWizard`, `cardPromptFolderOrContents`, `cardSideBySideVideoShowControlsOnRepeat`) were never added to that list, and three rows (`cardOnboardingWizard`, `cardNetworkTransferThreads`, `cardLocalNetworkPermission`) had mismatched XML backgrounds (`bg_tv_card_selector` / `selector_tv_card`).
-2. **Static Dark Text on Transparent Unfocused Buttons:** `UFMStandard` previously documented TV Primary buttons as `background="@drawable/selector_tv_button_yellow"` paired with static dark `textColor="@color/tv_button_focused_yellow_text"` (or `?attr/ufmFocusFillText`). Because `selector_tv_button_yellow` is near-transparent glass (`tv_glass_white_10`) when unfocused, ~152 buttons across ~100+ TV layouts render dark/black text on a dark transparent background whenever unfocused. Meanwhile, `bg_tv_button_selector` (24 layouts) still focuses to blue (`bg_tv_glass_focused`), and `selector_tv_button_blue` / `selector_tv_item_blue` focus blue instead of yellow.
+```
+┌────────────────────────────────────────────────────────────────────────────┐
+│  4 TV Browsers (Standalone Local, Tabbed/Twin Local,                       │
+│                 Standalone Network, Tabbed/Twin Network)                   │
+│                                                                            │
+│  buildSelectionToolActions(forTv: Boolean)  ◄── Single source of truth     │
+│      ├── forTv = false ──► Mobile FileToolsBottomSheet / QuickBar          │
+│      └── forTv = true  ──► TvSelectionActionPartitioner (pure Kotlin)      │
+│                                ├── primaryBarActions  ──► 72dp Top Bar     │
+│                                └── drawerSections     ──► Slide-Over Drawer│
+└────────────────────────────────────────────────────────────────────────────┘
+```
 
-### Architectural Design
-```
-                        ┌──────────────────────────────────────────────┐
-                        │   Canonical TV Button & Focus Drawables      │
-                        │  - selector_tv_button (glass+border→yellow)  │
-                        │  - selector_tv_button_yellow (aligned)       │
-                        │  - bg_tv_button_selector (blue→yellow)       │
-                        │  - selector_tv_button_danger (red focus)     │
-                        │  - tv_button_text_selector (white→dark,      │
-                        │    + legible disabled state)                 │
-                        └──────────────────────┬───────────────────────┘
-                                               │
-           ┌───────────────────────────────────┼───────────────────────────────────┐
-           ▼                                   ▼                                   ▼
-┌─────────────────────┐          ┌───────────────────────────┐       ┌──────────────────────────┐
-│  TV Settings Hub    │          │  All TV Layouts (main +   │       │  Regression Guard & Docs │
-│  SettingsActivity   │          │  foss: 393+ XML files)    │       │  - TvFocusStandardAudit  │
-│  - Auto recursive   │          │  - Fix static dark/grey   │       │    Test (plain JUnit)    │
-│    row focus attach │          │    textColor on buttons   │       │  - UFMStandard /         │
-│  - Yellow border    │          │  - Convert blue → yellow  │       │    CLAUDE.md updated     │
-│    search bar focus │          │  - Audit Settings sub-    │       │                          │
-│  - Clean XML rows   │          │    screens & dialogs      │       │                          │
-└─────────────────────┘          └───────────────────────────┘       └──────────────────────────┘
-```
+### Key Architectural Decisions
+1. **Single Source of Truth for Mobile-to-TV Selection Tool Parity:**
+   Instead of maintaining a separate, drifted list of TV buttons in XML, each of the 4 browsers extracts its existing `fabTools` contextual action builder into `buildSelectionToolActions(forTv: Boolean): List<FileToolsBottomSheet.ActionItem>`.
+   - Every per-file-type rule (`.jpg` → Image Compress / Create GIF; `.zip` → Extract; video → FFmpeg tools; folder → Duplicate/Large/Empty Folder tools; mixed types → shared actions only; storage/state/pref checks) lives in ONE place.
+   - When `forTv = true`, multi-item Batch Rename is omitted (strictly single-item `Rename` only per Q1), and existing `!DeviceUtils.isTvDevice(...)` guards automatically omit mobile-only actions (Wallpaper, Ringtone, EXIF Tools, Music Tagger).
+2. **Pure-Kotlin Partitioner (`TvSelectionActionPartitioner`):**
+   Categorizes and splits the eligible `ActionItem` list into:
+   - **Primary top-bar pills** (`copy`, `move`, `rename` [single item, non-Twin], `delete`) — honoring `ToolbarIconsPreferenceManager`.
+   - **Grouped drawer sections** (`Selection & File`, `Privacy & Vault`, `Archive & Media`, `Tools & Utilities`) — omitting empty categories and hiding the **More** button if zero secondary actions exist.
+   - Kept free of `android.util.Log` and Android framework dependencies so it is 100% testable under plain JUnit.
+3. **Reusable Slide-Over Drawer (`TvSelectionActionDrawer`):**
+   A single right-aligned frosted-glass `Dialog` (`R.style.UFM_Dialog`, transparent window, `Gravity.END`, `MATCH_PARENT` height, `420dp` width, smooth slide-in-from-right animation) shared by all 4 browsers. Handles auto-focusing the first item, vertical D-pad scrolling with fading scrollbars, `Back` / `DPAD_LEFT` dismissal returning focus to `btnMoreActions`, and immediate execution on click.
+4. **Reusable Shared Contextual Selection Bar (`view_tv_selection_header.xml`):**
+   Included in all 4 TV browser layouts at `topToTopOf="parent"` (`72dp` height) so toggling between `headerLayout` (`GONE`) and `layoutSelectionBar` (`VISIBLE`) swaps in-place with zero vertical growth.
+5. **Reusable Floating Header Focus Hint (`TvHeaderFocusHintHelper`):**
+   Attaches `OnFocusChangeListener` to normal TV header `ImageView` icons and displays a non-focusable frosted-glass `PopupWindow` pill anchored directly below the focused icon (`showAsDropDown` with horizontal screen-edge clamping). Zero layout shift, instant update across header icons, auto-dismisses when focus leaves the header or lifecycle pauses/destroys.
+6. **Fragment Isolation & Zero Activity Casts:**
+   `FileBrowserFragment`, `NetworkBrowserFragment`, and `AppBrowserFragment` remain completely self-contained (zero casts to `FileBrowserActivity` / `NetworkBrowserActivity`), exposing a clean `toggleTvMoreDrawer(): Boolean` method for `TabbedBrowserActivity` and `TwinWindowActivity` to invoke on `KEYCODE_MENU`.
+7. **FOSS / Flavour Resource Sweep:**
+   Verified `app/src/foss/res/` contains no overrides for any browser, recycle bin, empty folder cleaner, or app browser TV layouts. All new layouts, drawables, and strings live in `app/src/main/res/`.
 
 ---
 
 ## Files to Create
 
-### `app/src/test/java/za/kilowatch/ultimatefilemanager/settings/TvFocusStandardAuditTest.kt` — Plain-JUnit XML Regression Guard
-- **What:** A fast, zero-Android-dependency JUnit 4 test using JDK `DocumentBuilderFactory` that scans every `*tv*.xml` layout under `app/src/main/res/layout` and `app/src/foss/res/layout`.
+### 1. `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/TvSelectionAction.kt`
+- **What:** Pure Kotlin models and partitioner for TV contextual selection actions.
 - **Key details:**
-  - Fails if any `Button` / `MaterialButton` using `selector_tv_button`, `selector_tv_button_yellow`, `selector_tv_policy_button`, or `bg_tv_button_selector` declares a static dark/grey/hint `android:textColor` (`?attr/ufmFocusFillText`, `@color/tv_button_focused_yellow_text`, `@color/black`, `@android:color/black`, `@color/tv_text_secondary`, `@color/tv_text_hint`, `@color/mobile_text_secondary`, `#000`, `#000000`).
-  - Fails if any TV layout references legacy `selector_tv_button_blue` or `selector_tv_item_blue`.
-  - Fails if any Settings row inside `activity_settings_tv.xml` uses `bg_tv_card_selector` or `selector_tv_card`.
-  - Fails if any `selector_tv_button_danger` button uses dark/grey text instead of bright white/primary text.
-  - Pure JDK code — no `android.util.Log` or Android framework calls.
+  - `enum class TvActionCategory` (`SELECTION_AND_FILE`, `PRIVACY_AND_VAULT`, `ARCHIVE_AND_MEDIA`, `TOOLS_AND_UTILITIES`)
+  - `data class TvSelectionAction(val id: String, val label: String, val defaultIconRes: Int, val customIconId: String, val category: TvActionCategory, val isDanger: Boolean = false, val action: () -> Unit)`
+  - `data class TvDrawerSection(val category: TvActionCategory, val titleResId: Int, val actions: List<TvSelectionAction>)`
+  - `data class TvPartitionedActions(val primaryBarActions: Map<String, TvSelectionAction>, val drawerSections: List<TvDrawerSection>)`
+  - `object TvSelectionActionPartitioner`:
+    - `fun partition(items: List<FileToolsBottomSheet.ActionItem>, selectedCount: Int, isTwinWindow: Boolean, selectAllAction: TvSelectionAction? = null): TvPartitionedActions`
+    - Maps every known action ID (`copy`, `move`, `rename`, `delete`, `invert_selection`, `compare_twin`, `open_with`, `open_as`, `share`, `favorite`, `pin`, `unpin`, `upload_other_storage`, `tag`, `properties`, `copy_encrypt`, `move_encrypt`, `hide`, `unhide`, `protect`, `unprotect`, `compress`, `add_to_existing_archive`, `paste_into_archive`, `extract_here`, `image_compress`, `create_gif`, `extract_subtitles`, `extract_audio`, `convert_to_mp4`, `retrigger_thumbnails`, `checksum`, `duplicate_finder`, `large_files_finder`, `empty_folder_cleaner`, etc.) to its `TvActionCategory`.
+    - Enforces TV rules: `rename` only allowed when `selectedCount == 1`; in `isTwinWindow`, keeps `copy`, `move`, `delete` on the top bar and routes `select_all`, `rename` (if single), and `compare_twin` into the `SELECTION_AND_FILE` drawer section.
+    - Pure Kotlin (no `android.util.Log`), unit-testable with plain JUnit.
+
+### 2. `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/TvSelectionActionDrawer.kt`
+- **What:** Reusable right-aligned frosted-glass slide-over action drawer (`Dialog`) for Android TV.
+- **Key details:**
+  - Constructor/factory: `TvSelectionActionDrawer(context: Context, subtitle: String, sections: List<TvDrawerSection>, onDismissReturnFocus: () -> Unit)`
+  - Uses `R.style.UFM_Dialog`, `ColorDrawable(Color.TRANSPARENT)`, `Gravity.END`, `420dp` width × `MATCH_PARENT` height, custom slide-from-right window animation (`R.style.UFM_TvSideDrawerAnim`).
+  - Flattens `sections` into a heterogeneous `RecyclerView.Adapter` (non-focusable uppercase category headers + focusable action rows using `selector_tv_button` / `selector_tv_button_danger` and `tv_button_text_selector`).
+  - Applies user custom icons via `IconCustomizationManager.applyToView(...)`.
+  - Requests focus on the first action row when shown.
+  - Handles `KEYCODE_BACK`, `KEYCODE_MENU`, and `KEYCODE_DPAD_LEFT` to dismiss without clearing selection and invokes `onDismissReturnFocus()`.
+
+### 3. `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/TvHeaderFocusHintHelper.kt`
+- **What:** Reusable helper that displays a non-jumping floating frosted pill below any focused icon-only TV header button.
+- **Key details:**
+  - `fun attach(anchorView: View, labelProvider: () -> CharSequence?)` — wraps any existing `OnFocusChangeListener` (preserving prior listeners) so gaining focus shows the frosted pill below `anchorView` and losing focus dismisses it (unless focus moved to another attached header icon, in which case it updates in-place smoothly).
+  - `fun attachAll(vararg views: View)` — convenience method using each view's `contentDescription` as the label provider (auto-tracks dynamic descriptions like View Toggle / Select All).
+  - `fun dismiss()` — safe cleanup called in `onPause()` / `onDestroyView()`.
+  - Uses a non-focusable, non-touchable `PopupWindow` inflating `layout_tv_header_focus_hint.xml`, clamped horizontally within the window's visible bounds so edge icons (like `Back` or `Refresh`) never clip off-screen.
+
+### 4. `app/src/main/res/layout/view_tv_selection_header.xml`
+- **What:** Shared single-row `72dp` TV contextual selection header layout included by all 4 TV file browsers.
+- **Key details:**
+  - Root `LinearLayout` (`@+id/layoutSelectionBar`), `72dp` height, `@drawable/bg_tv_selection_header` (frosted glass `@color/tv_glass_white_15` with crisp subtle bottom divider), `android:paddingHorizontal="@dimen/tv_safe_horizontal"` (overridden to `12dp` in Twin Window), `android:visibility="gone"`.
+  - Left group: `btnCloseSelection` (48dp `selector_tv_icon_btn`, `ic_close`), `txtSelectionCount` (18sp `sans-serif-bold`, `@color/tv_text_primary`), `btnSelectAll` (compact `MaterialButton` with `selector_tv_button`, `tv_button_text_selector`, `ic_select_all`).
+  - Spacer (`layout_weight="1"`).
+  - Right group (`@+id/layoutPrimaryActions`, `GONE` when `count == 0`): labeled `MaterialButton` pills (`44dp` height, `13sp` bold, `18dp` icon):
+    - `btnCopy` (`selector_tv_button`, `ic_copy`, `@string/action_copy`)
+    - `btnMove` (`selector_tv_button`, `ic_move`, `@string/action_move`)
+    - `btnRename` (`selector_tv_button`, `ic_rename`, `@string/action_rename`)
+    - `btnDelete` (`selector_tv_button_danger`, `ic_delete`, `@string/action_delete`, white text/icon)
+    - `btnMoreActions` (`selector_tv_button`, `ic_more_vert` or `ic_menu`, `@string/action_more`)
+
+### 5. `app/src/main/res/layout/layout_tv_action_drawer.xml`, `item_tv_drawer_category.xml`, `item_tv_drawer_action.xml`
+- **What:** Layouts for the right-side frosted-glass slide-over action drawer.
+- **Key details:**
+  - `layout_tv_action_drawer.xml`: `420dp` width, `match_parent` height, frosted dark glass panel background (`@drawable/bg_tv_side_drawer`), header with title (`@string/tv_drawer_actions_title`), selection count subtitle (`txtDrawerSubtitle`), remote Back hint (`@string/tv_drawer_back_hint`), and `RecyclerView` (`rvDrawerActions`, `scrollbars="vertical"`, `fadeScrollbars="true"`).
+  - `item_tv_drawer_category.xml`: Non-focusable `TextView` (`12sp`, uppercase, letter-spacing, `@color/tv_text_secondary`, top padding).
+  - `item_tv_drawer_action.xml`: Focusable `LinearLayout` (`52dp` height, `selector_tv_button`, horizontal padding `16dp`) with `22dp` `ImageView` (`tint="@color/tv_button_text_selector"`) + `TextView` (`15sp`, `sans-serif-medium`, `textColor="@color/tv_button_text_selector"`, `maxLines="1"`, `ellipsize="end"`).
+
+### 6. `app/src/main/res/layout/layout_tv_header_focus_hint.xml`
+- **What:** Compact floating frosted pill layout for normal TV header icon focus hints.
+- **Key details:** `TextView` inside `@drawable/bg_tv_focus_hint_pill` (dark frosted surface `#E6161B26` with subtle white/amber border, `12dp` corner radius, `12sp` `sans-serif-medium`, crisp `@color/tv_text_primary`, elevation `8dp`).
+
+### 7. `app/src/main/res/drawable/bg_tv_side_drawer.xml`, `bg_tv_focus_hint_pill.xml`, `bg_tv_selection_header.xml`, and `app/src/main/res/anim/slide_in_right_tv.xml`, `slide_out_right_tv.xml`
+- **What:** Drawables and slide animations matching UFM's dark frosted-glass TV design language.
+
+### 8. `app/src/test/java/za/kilowatch/ultimatefilemanager/ui/TvSelectionActionPartitionerTest.kt`
+- **What:** Plain JUnit unit tests covering partitioning, categorization, per-file-type parity filtering, single-vs-multi `Rename` exclusion, Twin Window condensation, toolbar preference toggling, and empty-drawer hiding.
 
 ---
 
 ## Files to Modify
 
-### 1. Canonical TV Focus & Text Selectors
-#### `app/src/main/res/color/tv_button_text_selector.xml` & `app/src/main/res/color/selector_tv_button_text_yellow.xml`
-- **What:** Add an explicit `android:state_enabled="false"` state with a legible dimmed white color (e.g. `@color/tv_text_secondary` or `#80FFFFFF`) before the default `@color/tv_text_primary`, while keeping `android:state_focused="true"` → `?attr/ufmFocusFillText`.
-- **Key details:** Satisfies FR-07 (disabled TV buttons are clearly distinguishable from enabled-unfocused and focused while remaining readable at 10 feet).
-
-#### `app/src/main/res/drawable/selector_tv_button_yellow.xml`
-- **What:** Align unfocused and focused visuals with `selector_tv_button.xml` (Cancel button standard):
-  - Unfocused: `@color/tv_glass_white_10` fill + `1dp @color/tv_glass_border_strong` outline (upgraded from faint `tv_glass_border`).
-  - Focused: outer `?attr/ufmFocusGlow` ring + `?attr/ufmFocusFill` solid body + `ufm_focus_marker_bar`.
-- **Key details:** Preserves `20dp` corner radius (used by TV spinners and compact dialog buttons) while matching `selector_tv_button.xml`'s crisp glass-outline unfocused readability and yellow-glow focused pop.
-
-#### `app/src/main/res/drawable/bg_tv_button_selector.xml`
-- **What:** Replace the legacy blue `bg_tv_glass_focused` / `bg_tv_glass_normal` references with the standard yellow focus fill (`?attr/ufmFocusFill` + `?attr/ufmFocusGlow` + `ufm_focus_marker_bar`) and frosted glass + strong border (`@color/tv_glass_white_10` + `@color/tv_glass_border_strong`) unfocused state.
-- **Key details:** Every layout referencing `bg_tv_button_selector` (24 files) will be updated in parallel to use `@color/tv_button_text_selector` so focused text switches to dark `?attr/ufmFocusFillText` on yellow.
-
----
-
-### 2. TV Settings Hub (`activity_settings_tv.xml` & `SettingsActivity.kt`)
-#### `app/src/main/res/layout/activity_settings_tv.xml`
-- **What:** Normalize mismatched row backgrounds, fix the embedded button, and clean up the search container interior.
+### 1. `app/src/main/res/layout/activity_file_browser_tv.xml` & `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserActivity.kt`
+- **What:** Replace the 3-row `layoutSelectionBar` (lines 223–640) with `<include layout="@layout/view_tv_selection_header" />` constrained `topToTopOf="parent"`, update `barrier_header` to reference `headerLayout,layoutSelectionBar,layoutSearchRow`.
 - **Key details:**
-  - Line 110: Remove `android:background="@drawable/bg_glass_card"` from the inner `LinearLayout` inside `cardSearchContainer` so `cardSearchContainer`'s card background and dynamic yellow focus stroke render cleanly.
-  - Lines 226 (`cardOnboardingWizard`), 3125 (`cardNetworkTransferThreads`), 3327 (`cardLocalNetworkPermission`): Change `android:background` from `@drawable/bg_tv_card_selector` / `@drawable/selector_tv_card` to `@android:color/transparent` matching all other 54 Settings rows.
-  - Lines 3375–3377 (`btnLocalNetworkPermissionAction`): Change `android:background` to `@drawable/selector_tv_button` and `android:textColor` to `@color/tv_button_text_selector`.
+  - Extract `buildSelectionToolActions(forTv: Boolean)` from the existing `fabTools` listener (lines 2968–3550), skipping multi-item Batch Rename when `forTv = true`.
+  - In `updateSelectionUI()` (lines 4293–4370): swap `headerLayout.visibility = View.GONE` / `layoutSelectionBar.visibility = View.VISIBLE` (and reverse on exit); hide `layoutPrimaryActions` when `count == 0`; bind primary pills (`btnCopy`, `btnMove`, `btnRename`, `btnDelete`, `btnMoreActions`) from `TvSelectionActionPartitioner.partition(...)`.
+  - Wire `btnMoreActions` and `dispatchKeyEvent` (`KEYCODE_MENU`, lines 8351+) to open/toggle `TvSelectionActionDrawer`.
+  - Attach `TvHeaderFocusHintHelper` to normal TV header icons (`btnTvBack`, `btnSort`, `btnViewToggle`, `btnCreateNew`, `btnSearchToggle`, `btnTwinWindow`, `btnRefreshIndex`) and `btnCloseSelection`.
+  - Clean up unused TV-only icon button bindings that are now dynamically rendered via the drawer.
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsActivity.kt`
-- **What:** Replace manual per-card focus registration with automatic recursive row attachment and update the TV Search Bar focus behavior per Clarification Q4.
+### 2. `app/src/main/res/layout/fragment_file_browser_tv.xml` & `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserFragment.kt`
+- **What:** Same single-bar replacement (`view_tv_selection_header.xml`) for Tabbed Local/SAF and Twin Window Local/SAF panes.
 - **Key details:**
-  - Lines 985–1040 (and line 1184): Replace the manual `setupTvCardFocus(...)` list with a call to `attachTvSettingsRowFocus(layoutSettingsList)`:
-    - Traverses every section container inside `layoutSettingsList`, finds every focusable & clickable row (`LinearLayout` or `MaterialCardView`, excluding `cardGroup*` outer containers and excluding inner `Button`/`ImageView`/`EditText` controls that own their own selector drawables), and calls `setupTvCardFocus(row)`.
-    - Automatically covers all 57 Settings rows including the 8 previously missed rows (`cardCrashReport`, `cardFolderDeleteRules`, `cardFossUpdateCheck`, `cardLocalNetworkPermission`, `cardNetworkMediaProcessCache`, `cardOnboardingWizard`, `cardPromptFolderOrContents`, `cardSideBySideVideoShowControlsOnRepeat`) and any future rows added to `activity_settings_tv.xml`.
-  - Lines 3127–3175 (`setupTvCardFocus`, `setChildTextColors`, `setChildTextColorsTwo`, `setChildImageTints`):
-    - Skip re-coloring child `MaterialButton` / `Button` views (such as `btnLocalNetworkPermissionAction`) so they retain their own `@color/tv_button_text_selector` state list.
-    - Keep `TvFocusHelper.colors(this)` + `TvFocusHelper.applyMarker(card, hasFocus)` so Colorblind Mode palettes and the leading-edge marker work identically on every row.
-  - Lines 1158–1185 (`updateSearchFocus` for TV Search Bar):
-    - When `edtSettingsSearch` is focused: keep `cardSearchContainer` background dark glass (`@color/tv_glass_white_10`), keep `edtSettingsSearch` text `@color/tv_text_primary` and hint `@color/tv_text_secondary`, set `cardSearchContainer.strokeColor = colors.fill`, `cardSearchContainer.strokeWidth = maxOf(3dp, colors.strokeWidthPx.toInt())`, and call `TvFocusHelper.applyMarker(cardSearchContainer, true)`.
-    - When `btnSearchClear` is focused: apply `colors.onFill` tint on `btnSearchClear` (against its `selector_tv_icon_btn` yellow circle); restore `@color/tv_text_primary` / `@color/tv_text_secondary` when unfocused.
-    - When neither is focused: restore `cardSearchContainer.strokeColor = getColor(R.color.tv_glass_border)`, `strokeWidth = 2dp`, and `TvFocusHelper.applyMarker(cardSearchContainer, false)`.
-  - `filterSettings(query)`: If a view being set to `View.GONE` currently has focus, call `clearFocus()` so no stale yellow highlight remains on a hidden row.
+  - Extract `buildSelectionToolActions(forTv: Boolean)` from `fabTools` listener (line 1577+), including Twin Window `compare_twin` and self-contained pane actions (zero Activity casts).
+  - Pass `isTwinWindow = this.isTwinWindow` to `TvSelectionActionPartitioner.partition(...)` so Twin Window panes render the condensed bar (`Close · Count · Copy · Move · Delete · More`) with `Select All`, `Rename` (single), and `Compare` inside **More**.
+  - Expose `fun toggleTvSelectionDrawer(): Boolean` for `TabbedBrowserActivity` / `TwinWindowActivity` `KEYCODE_MENU` delegation.
+  - Attach `TvHeaderFocusHintHelper` to normal header icons (`btnTvBack`, `btnSort`, `btnViewToggle`, `btnCreateNew`, `btnDrivePicker`, `btnSearchToggle`, `btnCloseTwin`, `btnAppsSwitch`, `btnRefreshIndex`) and dismiss in `onDestroyView()`.
 
----
-
-### 3. App-Wide Android TV Layout Audit & Remediation (`main` + `foss`)
-#### Unreadable Unfocused Buttons Across All TV Layouts (~100+ files in `app/src/main/res/layout/*tv*.xml` and `app/src/foss/res/layout/*tv*.xml`)
-- **What:** Fix all ~152 occurrences of TV buttons using static dark/grey/hint `textColor` (`?attr/ufmFocusFillText`, `@color/tv_button_focused_yellow_text`, `@color/black`, `@color/tv_text_secondary`, `@color/tv_text_hint`, `@color/mobile_text_secondary`) on `selector_tv_button_yellow`, `selector_tv_button`, `selector_tv_policy_button`, or `bg_tv_button_selector`.
+### 3. `app/src/main/res/layout/activity_network_browser_tv.xml` & `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserActivity.kt`
+- **What:** Same single-bar replacement (`view_tv_selection_header.xml`) and Mobile-parity drawer for Standalone Network & Online Cloud browser.
 - **Key details:**
-  - Replace static dark/grey `android:textColor` with `android:textColor="@color/tv_button_text_selector"`.
-  - Keep `android:fontFamily="sans-serif-bold"` on Primary action buttons to distinguish them from Cancel/Secondary buttons while both share the unified frosted-glass-unfocused → yellow-glow-focused standard.
-  - Ensure `app:backgroundTint="@null"` is set on every `MaterialButton` using a custom TV selector drawable so Material3 theme tinting cannot wash out the selector.
-  - Sweep all 5 `app/src/foss/res/layout/*tv*.xml` files (`activity_about_tv.xml`, `activity_add_online_storage_tv.xml`, `activity_online_storage_manager_tv.xml`, `activity_rate_us_tv.xml`, `activity_supporter_loyalty_foss_tv.xml`) alongside `app/src/main/res/layout/*tv*.xml`.
+  - Extract `buildSelectionToolActions(forTv: Boolean)` from `fabTools` listener (line 1757+), excluding Batch Rename when `forTv = true`.
+  - Update `updateSelectionUI()` (lines 3485–3555) to swap `headerLayout` / `layoutSelectionBar` in-place and bind primary pills + `TvSelectionActionDrawer`.
+  - Wire `KEYCODE_MENU` in `dispatchKeyEvent` (line 8926+) and `TvHeaderFocusHintHelper` on normal header icons (`btnBack`, `btnSort`, `btnViewToggle`, `btnCreateNew`, `btnRefresh`, `btnSearchToggle`, `btnTwinWindow`).
 
-#### Legacy `bg_tv_button_selector` Callers (24 TV layouts)
-- **What:** Audit all 24 layouts using `bg_tv_button_selector` (including `activity_default_apps_tv.xml`, `activity_folder_delete_rules_tv.xml`, `activity_folder_sort_manager_tv.xml`, `activity_manage_favorites_tv.xml`, `dialog_*_confirm_tv.xml`, `item_folder_delete_rule_tv.xml`, `item_paired_device_tv.xml`).
-- **Key details:** Update their button `android:textColor` to `@color/tv_button_text_selector` so white text unfocused switches to dark `?attr/ufmFocusFillText` on yellow when focused.
-
-#### Legacy Blue Buttons (`selector_tv_button_blue` & `selector_tv_item_blue`)
-- **What:** Convert callers (`fragment_twin_player_tv.xml`, `item_recycle_bin_tv.xml`, and any remaining references) from blue focus to standard yellow focus (`selector_tv_button` / `selector_tv_list_item` + `@color/tv_button_text_selector`).
-
-#### Danger Buttons (`selector_tv_button_danger`)
-- **What:** Audit all 5 layouts (`dialog_advanced_sync_actions_tv.xml`, `dialog_sync_profile_actions_tv.xml`, `dialog_sync_profile_delete_confirm_tv.xml`, `dialog_unsaved_changes_tv.xml`, `dialog_volume_still_in_use_tv.xml`) to verify crisp `@color/tv_text_primary` / `@color/white` text in both unfocused and red-focused states.
-
-#### TV Settings Sub-Screens & Option Cards (`settings/*Activity.kt` + `bg_tv_card_selector` usages)
-- **What:** Audit all ~30 Settings sub-activities' TV layouts and focus listeners, plus `activity_smart_sort_tv.xml` and `item_paired_device_tv.xml` (`bg_tv_card_selector`):
-  - Ensure Settings sub-screen option cards and rows focus to solid yellow fill with contrasting dark text/icons (respecting `TvFocusHelper` / `ColorblindPalette`).
-  - Preserve `selector_tv_card` glowing outlines on media/storage tiles where thumbnails or custom card colors are shown (Clarification Q3).
-  - Audit Kotlin code for any programmatic `setTextColor(getColor(R.color.tv_button_focused_yellow_text))` or `ColorblindPalette.focusFillText(...)` applied outside a focus-change listener that would overwrite unfocused button text with black.
-
----
-
-### 4. Project UI Standards Documentation
-#### `.claude/memory/ufm_standard.md`
-- **What:** Update Section 2 ("TV Buttons") and add a dedicated TV Focus & Unfocused Readability subsection.
+### 4. `app/src/main/res/layout/fragment_network_browser_tv.xml` & `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserFragment.kt`
+- **What:** Same single-bar replacement (`view_tv_selection_header.xml`) and Mobile-parity drawer for Tabbed and Twin Window Network/Cloud panes.
 - **Key details:**
-  - Replace the broken Primary TV button snippet (`textColor="@color/tv_button_focused_yellow_text"`) with the unified standard (`background="@drawable/selector_tv_button"`, `app:backgroundTint="@null"`, `textColor="@color/tv_button_text_selector"`, `fontFamily="sans-serif-bold"` for Primary).
-  - Document: TV Settings automatic row focus, TV Search Bar yellow-border focus, Danger button red focus, and media/storage tile outline focus.
+  - Extract `buildSelectionToolActions(forTv: Boolean)` from `fabTools` listener (line 639+), zero Activity casts, `isTwinWindow` condensation.
+  - Update `updateSelectionUI()` (lines 1864–2015) and expose `fun toggleTvSelectionDrawer(): Boolean`.
+  - Attach `TvHeaderFocusHintHelper` to normal header icons and dismiss in `onDestroyView()`.
 
-#### `CLAUDE.md`
-- **What:** Update the `UFMStandard` Section 2 ("TV Buttons") summary (lines 139–141) to match `.claude/memory/ufm_standard.md` (both Primary and Secondary TV buttons use `@color/tv_button_text_selector`, never static dark text).
+### 5. `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabbedBrowserActivity.kt` & `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TwinWindowActivity.kt`
+- **What:** Forward `KEYCODE_MENU` (on TV) to the active tab / active Twin Window pane's `toggleTvSelectionDrawer()`.
+- **Key details:** In `TwinWindowActivity.dispatchKeyEvent` (line 2312+), resolve the currently focused pane (`leftPane` vs `rightPane`) and invoke `toggleTvSelectionDrawer()` on the active fragment without disturbing the other pane.
+
+### 6. Secondary TV Selection Screens
+- **`activity_recycle_bin_tv.xml` & `RecycleBinActivity.kt`:**
+  - Replace bottom `layoutSelectionBar` with a 72dp contextual top selection header (`Close`, count badge, `Select All`, `Restore`, `Delete Permanently`) that swaps in-place with `headerLayout` in `updateSelectionBar()` (line 142).
+  - Attach `TvHeaderFocusHintHelper` to `btnBack`, `btnClearAll`, `btnDeleteRules`, `btnSettings`.
+- **`activity_empty_folder_cleaner_tv.xml` & `EmptyFolderCleanerActivity.kt`:**
+  - Replace stacked selection bar with a 72dp contextual top selection header (`Close`, count badge, `Select All`, `Delete Selected`) swapping in-place with `toolbar`.
+  - Attach `TvHeaderFocusHintHelper` to `btnBack`.
+- **`fragment_app_browser_twin_tv.xml` & `AppBrowserFragment.kt`:**
+  - Replace stacked `layoutSelectionBar` + bottom `layoutActionPillsScroll` with a single compact contextual selection header (`Close`, count badge, `Select All`, `Extract`) swapping in-place with `headerLayout`.
+  - Fix `btnCloseSelection` and `btnSortApp` to use `@drawable/selector_tv_icon_btn` (removing `?attr/selectableItemBackgroundBorderless` which lacked TV yellow focus).
+  - Attach `TvHeaderFocusHintHelper` to `btnTvBack` and `btnSortApp`.
+
+### 7. `app/src/main/res/values/strings.xml` & `app/src/main/res/values/styles.xml`
+- **What:** Add new English strings for the contextual bar and slide-over drawer (`action_more`, `tv_drawer_actions_title`, `tv_drawer_back_hint`, `tv_drawer_cat_selection_file`, `tv_drawer_cat_privacy_vault`, `tv_drawer_cat_archive_media`, `tv_drawer_cat_tools_utilities`), plus `UFM_TvSideDrawerAnim` window animation style.
+- **Note:** No existing English strings are modified (only new strings added), so final implementation task runs `python -u translate_strings.py verify`.
 
 ---
 
 ## Data Model
-No database, SharedPreferences, or Settings Backup schema changes are required.
+No database schema or SharedPreferences changes. Reuses existing `FileToolsBottomSheet.ActionItem` and `ToolbarIconsPreferenceManager` keys. New in-memory value types in `TvSelectionAction.kt`:
+- `TvActionCategory` (4 categories)
+- `TvSelectionAction` (id, label, icon, customIconId, category, isDanger, lambda)
+- `TvDrawerSection` (category, titleResId, actions)
+- `TvPartitionedActions` (primaryBarActions map, drawerSections list)
+
+---
 
 ## Dependencies
-No new third-party dependencies are required.
+- **None** — zero new third-party dependencies. Uses existing AndroidX `RecyclerView`, `MaterialButton`, `PopupWindow`, `Dialog`, and existing UFM color/selector tokens (`?attr/ufmFocusFill`, `?attr/ufmFocusGlow`, `?attr/ufmDenied`, `ufm_focus_marker_bar`, `selector_tv_button`, `selector_tv_button_danger`, `selector_tv_icon_btn`, `tv_button_text_selector`).
+
+---
 
 ## Test Plan
-1. **Automated Unit & Guard Tests:**
-   - Run `./gradlew testMobileGoogleDebugUnitTest` to execute `TvFocusStandardAuditTest` alongside the full unit test suite.
-   - Verify `TvFocusStandardAuditTest` catches any violation (verify red → green by testing against a known bad button before remediation, then passing with 0 violations after).
-2. **Build Verification (All Affected Flavours — One Variant at a Time):**
-   - Run each Gradle assemble command individually (never combined in one invocation):
-     1. `./gradlew assembleTvGoogleDebug`
-     2. `./gradlew assembleTvFossDebug`
-     3. `./gradlew assembleMobileGoogleDebug` (to confirm zero mobile breakage)
-3. **On-Device / Emulator Android TV Verification:**
-   - **TV Settings Hub:** D-pad traverse every single section from top to bottom (including `cardOnboardingWizard`, `cardFolderDeleteRules`, `cardPromptFolderOrContents`, `cardLocalNetworkPermission`, `cardNetworkMediaProcessCache`, `cardSideBySideVideoShowControlsOnRepeat`, `cardCrashReport`, `cardFossUpdateCheck`), verifying yellow fill + dark text/icons on focus and clean restoration on blur.
-   - **TV Settings Header & Search Bar:** Focus Back, List View Size, Search Bar (`edtSettingsSearch` → yellow border/glow, dark interior, white text), Clear button, and filtered search results.
-   - **TV Dialogs & Sub-Screens:** Open Create New Folder / File, Delete Confirmations, Settings sub-screens (Font Size, Language, Theme, Colorblind, Folder Delete Rules, Backup & Restore, etc.), verifying every unfocused button has crisp white text over frosted glass with a visible border and every focused button turns yellow with dark text (or red with white text for Danger buttons).
-   - **Colorblind Mode:** Toggle Colorblind Mode presets + leading-edge focus marker and verify Settings rows, Search Bar, and dialog buttons all reflect the chosen palette.
-   - **Mobile Smoke Check:** Open Mobile Settings and a Mobile dialog to confirm zero visual regressions.
+1. **Unit Tests (`./gradlew testMobileGoogleDebugUnitTest`):**
+   - `TvSelectionActionPartitionerTest`:
+     - Verifies primary pills (`copy`, `move`, `rename`, `delete`) vs. categorized drawer sections.
+     - Verifies `rename` is present for `selectedCount == 1` and strictly excluded for `selectedCount > 1` (no Batch Rename on TV).
+     - Verifies per-file-type parity: `.jpg` actions (e.g. `image_compress`, `create_gif`) appear in `ARCHIVE_AND_MEDIA`, while `.txt` actions omit them.
+     - Verifies Twin Window condensation (`select_all`, `rename`, `compare_twin` move into drawer; `copy`, `move`, `delete` remain on bar).
+     - Verifies empty categories are omitted and empty drawer hides `More`.
+2. **Build Verification:**
+   - `./gradlew assembleMobileGoogleDebug` (and verify no resource/layout compilation issues across flavours).
+3. **On-Device / Emulator Android TV Verification (during `/test`):**
+   - Enter edit mode on Standalone Local, Standalone Network, Tabbed, and Twin Window: confirm 1 single 72dp bar replaces normal header (0dp extra vertical height), 0-item state shows only Close + "Select items…" + Select All.
+   - Select `.jpg` vs `.txt` vs `.zip` vs `.mp4` vs folder vs mixed `.jpg` + `.txt`: verify **More** drawer matches Mobile's exact per-file-type tools, and multi-select never shows Batch Rename.
+   - Press remote **Menu** key in selection mode to toggle drawer; press **Back** to close drawer without losing selection; press **Back** again to exit selection mode cleanly.
+   - Verify normal header icon focus hints float below focused icons with zero layout shift and vanish when focus moves to file list.
+   - Verify Recycle Bin, Empty Folder Cleaner, and Twin Window App Browser contextual headers.
+   - Verify Focused (yellow fill + dark text, red danger fill + white text) and Unfocused (frosted glass + crisp white text) readability with Colorblind Mode Off and On.
+
+---
 
 ## Risks & Mitigations
-- **Risk:** Updating `bg_tv_button_selector.xml` to focus yellow could leave white text on a yellow background if any caller uses static `android:textColor="@color/white"`.
-  - **Mitigation:** Update all 24 callers of `bg_tv_button_selector` to `@color/tv_button_text_selector` in the same task, and enforce this in `TvFocusStandardAuditTest` (also flagging static white text on yellow-focus buttons).
-- **Risk:** `attachTvSettingsRowFocus` in `SettingsActivity.kt` might accidentally attach row focus to a nested `Button`, `ImageView`, or `EditText` inside a Settings row.
-  - **Mitigation:** Explicitly filter to direct clickable/focusable row containers inside `cardGroup*` wrappers (excluding `Button`, `EditText`, `ImageView`, `SwitchMaterial`), and skip re-tinting child `Button`s inside `setChildTextColors*`.
-- **Risk:** FOSS flavour layouts in `app/src/foss/res/layout/` override `main/res/layout/` and could be missed if only `main` is audited.
-  - **Mitigation:** Include both `app/src/main/res/layout` and `app/src/foss/res/layout` in both the remediation sweep and `TvFocusStandardAuditTest`.
-- **Risk:** Changing `selector_tv_button_yellow.xml` affects TV Spinners (`UFMStandard` Section 3).
-  - **Mitigation:** Keep `20dp` corner radius and verify TV Spinner closed and dropdown states (`item_tv_spinner_dropdown.xml` already uses `@color/selector_tv_button_text_yellow`) look crisp and aligned.
+- **Risk:** Removing legacy TV-only `ImageView` IDs (`btnCopyEncrypt`, `btnHide`, `btnProtect`, `btnPin`, etc.) from the 4 TV browser XML layouts could cause `findViewById` NPEs if any Kotlin code still accesses them as non-null `lateinit var`s.
+  → **Mitigation:** Audit every reference to removed TV-only selection icon views across all 4 browser classes and cleanly remove/guard dead TV-only view bindings while preserving Mobile bindings untouched.
+- **Risk:** Focus loss when `headerLayout` switches to `GONE` and `layoutSelectionBar` becomes `VISIBLE` (or vice versa), or when `btnRename` hides upon selecting a 2nd item.
+  → **Mitigation:** Explicitly manage focus transitions (on exit, return focus to the active `RecyclerView` item; when `More` drawer closes, post focus back to `btnMoreActions`; keep `btnCloseSelection` / `btnCopy` as stable focus anchors).
+- **Risk:** `PopupWindow` focus hint leaking or throwing `WindowManager.BadTokenException` if an Activity/Fragment finishes while focused.
+  → **Mitigation:** Guard `showAsDropDown` with `anchor.isAttachedToWindow && !activity.isFinishing && !activity.isDestroyed`, and call `TvHeaderFocusHintHelper.dismiss()` in `onPause()` / `onDestroyView()`.
+- **Risk:** In Twin Window, a 420dp right-side drawer could feel disconnected from the left pane.
+  → **Mitigation:** Include the active pane's storage/folder title in the drawer header subtitle (e.g., `"Internal Storage · 3 selected"`) so it is unmistakable which pane's selection is being acted on.

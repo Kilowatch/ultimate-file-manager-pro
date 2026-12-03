@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rowDrawerAction"
+    android:layout_width="match_parent"
+    android:layout_height="52dp"
+    android:layout_marginVertical="3dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="16dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:focusableInTouchMode="false"
+    android:background="@drawable/selector_tv_button">
+
+    <ImageView
+        android:id="@+id/imgActionIcon"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:duplicateParentState="true"
+        android:scaleType="fitCenter"
+        app:tint="@color/tv_button_text_selector"
+        tools:src="@drawable/ic_compress" />
+
+    <TextView
+        android:id="@+id/txtActionLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="14dp"
+        android:duplicateParentState="true"
+        android:textColor="@color/tv_button_text_selector"
+        android:textSize="15sp"
+        android:fontFamily="sans-serif-bold"
+        android:maxLines="1"
+        android:ellipsize="end"
+        tools:text="Compress Image" />
+
+</LinearLayout>

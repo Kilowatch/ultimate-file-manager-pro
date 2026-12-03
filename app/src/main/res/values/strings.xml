@@ -6647,6 +6647,15 @@
     <string name="delete_folder_choice_contents_desc_permanent">Permanently deletes contents inside and keeps the empty folder(s) &amp; rules.</string>
     <string name="delete_folder_choice_contents_desc_mixed">Deletes contents inside using each folder\'s own rule (%1$d Recycle Bin, %2$d Permanent) and keeps the folder(s).</string>
     <string name="delete_contents_already_empty">Selected folder(s) are already empty</string>
+
+    <!-- TV Contextual Selection Bar & Slide-Over Action Drawer -->
+    <string name="action_more">More</string>
+    <string name="tv_drawer_actions_title">Actions</string>
+    <string name="tv_drawer_back_hint">Press Back to close</string>
+    <string name="tv_drawer_cat_selection_file">Selection &amp; File</string>
+    <string name="tv_drawer_cat_privacy_vault">Privacy &amp; Vault</string>
+    <string name="tv_drawer_cat_archive_media">Archive &amp; Media</string>
+    <string name="tv_drawer_cat_tools_utilities">Tools &amp; Utilities</string>
 </resources>
 
 

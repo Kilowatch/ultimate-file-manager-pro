@@ -18847,6 +18847,29 @@ Exclui o conteúdo interno usando a própria regra de cada pasta (%1$d Lixeira, 
     <string name="delete_contents_already_empty">
 As pastas selecionadas já estão vazias
 </string>
+
+    <!-- TV Contextual Selection Bar & Slide-Over Action Drawer -->
+    <string name="action_more">
+Mais
+</string>
+    <string name="tv_drawer_actions_title">
+Ações
+</string>
+    <string name="tv_drawer_back_hint">
+Pressione Voltar para fechar
+</string>
+    <string name="tv_drawer_cat_selection_file">
+Seleção e Arquivo
+</string>
+    <string name="tv_drawer_cat_privacy_vault">
+Privacidade e cofre
+</string>
+    <string name="tv_drawer_cat_archive_media">
+Arquivo e mídia
+</string>
+    <string name="tv_drawer_cat_tools_utilities">
+Ferramentas e utilitários
+</string>
 </resources>
 
 

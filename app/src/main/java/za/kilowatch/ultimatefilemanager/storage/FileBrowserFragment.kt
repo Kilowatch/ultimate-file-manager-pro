@@ -96,22 +96,26 @@ class FileBrowserFragment : Fragment() {
     private lateinit var btnCloseSelection: ImageView
     private lateinit var btnSelectAll: View
     private lateinit var btnDelete: View
-    private lateinit var btnCopy: ImageView
-    private lateinit var btnMove: ImageView
-    private lateinit var btnRename: ImageView
-    private lateinit var btnShare: ImageView
-    private lateinit var btnCopyEncrypt: ImageView
-    private lateinit var btnMoveEncrypt: ImageView
-    private lateinit var btnFavorite: ImageView
-    private lateinit var btnHide: ImageView
-    private lateinit var btnUnhide: ImageView
-    private lateinit var btnProtect: ImageView
-    private lateinit var btnUnprotect: ImageView
-    private var btnPin: ImageView? = null
-    private var btnUnpin: ImageView? = null
-    private lateinit var btnCompress: View
+    private lateinit var btnCopy: View
+    private lateinit var btnMove: View
+    private lateinit var btnRename: View
+    private var btnShare: ImageView? = null
+    private var btnCopyEncrypt: ImageView? = null
+    private var btnMoveEncrypt: ImageView? = null
+    private var btnFavorite: ImageView? = null
+    private var btnHide: ImageView? = null
+    private var btnUnhide: ImageView? = null
+    private var btnProtect: ImageView? = null
+    private var btnUnprotect: ImageView? = null
+    private var btnCompress: View? = null
     private var btnExtract: View? = null
-    private lateinit var btnImageCompress: View
+    private var btnImageCompress: View? = null
+    private var tvHeaderLayout: View? = null
+    private var layoutPrimaryActions: View? = null
+    private var btnMoreActions: com.google.android.material.button.MaterialButton? = null
+    private var tvActionDrawer: za.kilowatch.ultimatefilemanager.ui.TvSelectionActionDrawer? = null
+    private var tvHeaderFocusHintHelper: za.kilowatch.ultimatefilemanager.ui.TvHeaderFocusHintHelper? = null
+    private var latestTvPartition: za.kilowatch.ultimatefilemanager.ui.TvPartitionedActions? = null
     private var btnViewToggle: ImageView? = null
     private var btnSort: ImageView? = null
     private var btnOptionsToggle: View? = null
@@ -122,10 +126,6 @@ class FileBrowserFragment : Fragment() {
     private var fabTools: ExtendedFloatingActionButton? = null
     private var fabSelectAll: ExtendedFloatingActionButton? = null
     private var floatingQuickBar: za.kilowatch.ultimatefilemanager.ui.FloatingQuickActionBar? = null
-    private var btnRetriggerThumbnails: ImageView? = null
-    private var btnDuplicateFinder: ImageView? = null
-    private var btnLargeFilesFinder: ImageView? = null
-    private var btnEmptyFolderCleaner: ImageView? = null
     private var btnChecksum: ImageView? = null
 
     private var pendingExportLocalFile: File? = null
@@ -678,6 +678,8 @@ class FileBrowserFragment : Fragment() {
 
     override fun onPause() {
         super.onPause()
+        tvHeaderFocusHintHelper?.dismiss()
+        tvActionDrawer?.dismissSilently()
         indexChangesJob?.cancel()
         indexChangesJob = null
         indexRefreshDebounceJob?.cancel()
@@ -866,21 +868,18 @@ class FileBrowserFragment : Fragment() {
         btnCopy.visibility = if (pm.isIconEnabled(context, pm.KEY_COPY)) View.VISIBLE else View.GONE
         btnMove.visibility = if (pm.isIconEnabled(context, pm.KEY_MOVE)) View.VISIBLE else View.GONE
         btnRename.visibility = if (pm.isIconEnabled(context, pm.KEY_RENAME)) View.VISIBLE else View.GONE
-        btnShare.visibility = if (pm.isIconEnabled(context, pm.KEY_SHARE)) View.VISIBLE else View.GONE
-        btnCopyEncrypt.visibility = if (pm.isIconEnabled(context, pm.KEY_COPY_ENCRYPT)) View.VISIBLE else View.GONE
-        btnMoveEncrypt.visibility = if (pm.isIconEnabled(context, pm.KEY_MOVE_ENCRYPT)) View.VISIBLE else View.GONE
-        btnFavorite.visibility = if (pm.isIconEnabled(context, pm.KEY_FAVORITE)) View.VISIBLE else View.GONE
-        btnHide.visibility = if (pm.isIconEnabled(context, pm.KEY_HIDE)) View.VISIBLE else View.GONE
-        btnUnhide.visibility = if (pm.isIconEnabled(context, pm.KEY_UNHIDE)) View.VISIBLE else View.GONE
-        btnProtect.visibility = if (pm.isIconEnabled(context, pm.KEY_PROTECT)) View.VISIBLE else View.GONE
-        btnUnprotect.visibility = if (pm.isIconEnabled(context, pm.KEY_UNPROTECT)) View.VISIBLE else View.GONE
-        btnPin?.visibility = if (pm.isIconEnabled(context, pm.KEY_PIN)) View.VISIBLE else View.GONE
-        btnUnpin?.visibility = if (pm.isIconEnabled(context, pm.KEY_UNPIN)) View.VISIBLE else View.GONE
-        btnCompress.visibility = if (pm.isIconEnabled(context, pm.KEY_COMPRESS)) View.VISIBLE else View.GONE
-        btnImageCompress.visibility = View.GONE
+        btnShare?.visibility = if (pm.isIconEnabled(context, pm.KEY_SHARE)) View.VISIBLE else View.GONE
+        btnCopyEncrypt?.visibility = if (pm.isIconEnabled(context, pm.KEY_COPY_ENCRYPT)) View.VISIBLE else View.GONE
+        btnMoveEncrypt?.visibility = if (pm.isIconEnabled(context, pm.KEY_MOVE_ENCRYPT)) View.VISIBLE else View.GONE
+        btnFavorite?.visibility = if (pm.isIconEnabled(context, pm.KEY_FAVORITE)) View.VISIBLE else View.GONE
+        btnHide?.visibility = if (pm.isIconEnabled(context, pm.KEY_HIDE)) View.VISIBLE else View.GONE
+        btnUnhide?.visibility = if (pm.isIconEnabled(context, pm.KEY_UNHIDE)) View.VISIBLE else View.GONE
+        btnProtect?.visibility = if (pm.isIconEnabled(context, pm.KEY_PROTECT)) View.VISIBLE else View.GONE
+        btnUnprotect?.visibility = if (pm.isIconEnabled(context, pm.KEY_UNPROTECT)) View.VISIBLE else View.GONE
+        btnCompress?.visibility = if (pm.isIconEnabled(context, pm.KEY_COMPRESS)) View.VISIBLE else View.GONE
+        btnImageCompress?.visibility = View.GONE
         btnSelectAll.visibility = if (pm.isIconEnabled(context, pm.KEY_SELECT_ALL)) View.VISIBLE else View.GONE
         btnDelete.visibility = if (pm.isIconEnabled(context, pm.KEY_DELETE)) View.VISIBLE else View.GONE
-        btnRetriggerThumbnails?.visibility = if (pm.isIconEnabled(context, pm.KEY_RETRIGGER_THUMBNAILS)) View.VISIBLE else View.GONE
 
         val isIndexed = UfmApplication.indexingRepository.isStorageFullyIndexed(storageId)
         view?.findViewById<View>(R.id.btnRefreshIndex)?.visibility = if (isIndexed) View.VISIBLE else View.GONE
@@ -892,6 +891,13 @@ class FileBrowserFragment : Fragment() {
         layoutEmpty = view.findViewById(R.id.layoutEmpty)
         lottieEmptyFolder = null
         layoutSelectionBar = view.findViewById(R.id.layoutSelectionBar)
+        tvHeaderLayout = view.findViewById(R.id.headerLayout)
+        layoutPrimaryActions = view.findViewById(R.id.layoutPrimaryActions)
+        btnMoreActions = view.findViewById(R.id.btnMoreActions)
+        if (isTv && isTwinWindow) {
+            val padPx = (12 * resources.displayMetrics.density).toInt()
+            layoutSelectionBar.setPadding(padPx, layoutSelectionBar.paddingTop, padPx, layoutSelectionBar.paddingBottom)
+        }
         layoutActionPills = view.findViewById(R.id.layoutActionPillsScroll)
         txtSelectionCount = view.findViewById(R.id.txtSelectionCount)
         btnCloseSelection = view.findViewById(R.id.btnCloseSelection)
@@ -904,18 +910,12 @@ class FileBrowserFragment : Fragment() {
         btnFavorite = view.findViewById(R.id.btnFavorite)
         btnCopyEncrypt = view.findViewById(R.id.btnCopyEncrypt)
         btnMoveEncrypt = view.findViewById(R.id.btnMoveEncrypt)
-        btnRetriggerThumbnails = view.findViewById(R.id.btnRetriggerThumbnails)
-        btnDuplicateFinder = view.findViewById(R.id.btnDuplicateFinder)
-        btnLargeFilesFinder = view.findViewById(R.id.btnLargeFilesFinder)
-        btnEmptyFolderCleaner = view.findViewById(R.id.btnEmptyFolderCleaner)
         btnChecksum = view.findViewById(R.id.btnChecksum)
 
         btnHide = view.findViewById(R.id.btnHide)
         btnUnhide = view.findViewById(R.id.btnUnhide)
         btnProtect = view.findViewById(R.id.btnProtect)
         btnUnprotect = view.findViewById(R.id.btnUnprotect)
-        btnPin = view.findViewById(R.id.btnPin)
-        btnUnpin = view.findViewById(R.id.btnUnpin)
         btnCompress = view.findViewById(R.id.btnCompress)
         btnExtract = view.findViewById(R.id.btnExtract)
         btnImageCompress = view.findViewById(R.id.btnImageCompress)
@@ -1368,100 +1368,48 @@ class FileBrowserFragment : Fragment() {
             if (fileAdapter.isAllSelected()) fileAdapter.deselectAll() else fileAdapter.selectAll()
         }
         
-        btnDelete.setOnClickListener { (activity as? FileOperationsListener)?.onDeleteRequested(this, fileAdapter.getSelectedFiles()) }
-        btnCopy.setOnClickListener { (activity as? FileOperationsListener)?.onCopyRequested(this, fileAdapter.getSelectedFiles()) }
-        btnMove.setOnClickListener { (activity as? FileOperationsListener)?.onMoveRequested(this, fileAdapter.getSelectedFiles()) }
+        btnDelete.setOnClickListener {
+            if (isTwinWindow) {
+                onActionRequested?.invoke("delete")
+                fileAdapter.exitSelectionMode()
+            } else {
+                (activity as? FileOperationsListener)?.onDeleteRequested(this, fileAdapter.getSelectedFiles())
+            }
+        }
+        btnCopy.setOnClickListener {
+            if (isTwinWindow) {
+                onActionRequested?.invoke("copy")
+                fileAdapter.exitSelectionMode()
+            } else {
+                (activity as? FileOperationsListener)?.onCopyRequested(this, fileAdapter.getSelectedFiles())
+            }
+        }
+        btnMove.setOnClickListener {
+            if (isTwinWindow) {
+                onActionRequested?.invoke("move")
+                fileAdapter.exitSelectionMode()
+            } else {
+                (activity as? FileOperationsListener)?.onMoveRequested(this, fileAdapter.getSelectedFiles())
+            }
+        }
         btnRename.setOnClickListener {
             val selected = fileAdapter.getSelectedFiles()
             if (selected.isEmpty()) return@setOnClickListener
             if (selected.size == 1) {
                 showRenameDialog(selected.first())
-            } else {
+            } else if (!DeviceUtils.isTvDevice(requireContext())) {
                 val items = selected.map { BatchRenameItem.fromLocalFile(it) }
-                if (DeviceUtils.isTvDevice(requireContext())) {
-                    val intent = android.content.Intent(requireContext(), BatchRenameTvActivity::class.java).apply {
-                        putParcelableArrayListExtra("items", java.util.ArrayList(items))
-                    }
-                    batchRenameTvLauncher.launch(intent)
-                } else {
-                    val dialog = BatchRenameDialogFragment.newInstance(items)
-                    dialog.setOnCompleteListener { _, _, renamedMap ->
-                        onBatchRenameCompleted(renamedMap)
-                    }
-                    dialog.show(parentFragmentManager, BatchRenameDialogFragment.TAG)
+                val dialog = BatchRenameDialogFragment.newInstance(items)
+                dialog.setOnCompleteListener { _, _, renamedMap ->
+                    onBatchRenameCompleted(renamedMap)
                 }
+                dialog.show(parentFragmentManager, BatchRenameDialogFragment.TAG)
             }
         }
-        btnShare.setOnClickListener { shareFiles(fileAdapter.getSelectedFiles()) }
-
-        btnRetriggerThumbnails?.setOnClickListener {
-            val selected = fileAdapter.getSelectedFiles()
-            if (selected.isNotEmpty()) {
-                lifecycleScope.launch(Dispatchers.IO) {
-                    for (file in selected) {
-                        if (file.isDirectory) {
-                            FileAdapter.clearCacheForFolder(file.absolutePath)
-                        } else {
-                            FileAdapter.clearCacheForPath(file.absolutePath)
-                        }
-                    }
-                    withContext(Dispatchers.Main) {
-                        fileAdapter.exitSelectionMode()
-                        refresh()
-                        context?.let { ctx ->
-                            android.widget.Toast.makeText(ctx, getString(R.string.retrigger_thumbnails_success), android.widget.Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                }
-            }
+        btnMoreActions?.setOnClickListener {
+            toggleTvSelectionDrawer()
         }
-
-        btnDuplicateFinder?.setOnClickListener {
-            val selected = fileAdapter.getSelectedFiles()
-            if (selected.size == 1 && selected.first().isDirectory) {
-                val targetFolder = selected.first()
-                val (folderStorageId, _, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(targetFolder.absolutePath)
-                val isFolderIndexed = folderStorageId.isNotEmpty() && UfmApplication.indexingRepository.isStorageFullyIndexed(folderStorageId)
-                if (isFolderIndexed) {
-                    fileAdapter.exitSelectionMode()
-                    val intent = android.content.Intent(requireContext(), FolderDuplicateFinderActivity::class.java).apply {
-                        putExtra(FolderDuplicateFinderActivity.EXTRA_FOLDER_PATH, targetFolder.absolutePath)
-                        putExtra(FolderDuplicateFinderActivity.EXTRA_STORAGE_ID, folderStorageId)
-                    }
-                    folderDuplicateFinderLauncher.launch(intent)
-                }
-            }
-        }
-
-        btnLargeFilesFinder?.setOnClickListener {
-            val selected = fileAdapter.getSelectedFiles()
-            if (selected.size == 1 && selected.first().isDirectory) {
-                val targetFolder = selected.first()
-                val (folderStorageId, _, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(targetFolder.absolutePath)
-                val isFolderIndexed = folderStorageId.isNotEmpty() && UfmApplication.indexingRepository.isStorageFullyIndexed(folderStorageId)
-                if (isFolderIndexed) {
-                    fileAdapter.exitSelectionMode()
-                    val intent = android.content.Intent(requireContext(), FolderLargeFilesFinderActivity::class.java).apply {
-                        putExtra(FolderLargeFilesFinderActivity.EXTRA_FOLDER_PATH, targetFolder.absolutePath)
-                        putExtra(FolderLargeFilesFinderActivity.EXTRA_STORAGE_ID, folderStorageId)
-                    }
-                    folderLargeFilesFinderLauncher.launch(intent)
-                }
-            }
-        }
-
-        btnEmptyFolderCleaner?.setOnClickListener {
-            val selected = fileAdapter.getSelectedFiles()
-            if (selected.size == 1 && selected.first().isDirectory) {
-                val targetFolder = selected.first()
-                fileAdapter.exitSelectionMode()
-                val intent = android.content.Intent(requireContext(), EmptyFolderCleanerActivity::class.java).apply {
-                    putExtra(EmptyFolderCleanerActivity.EXTRA_IS_DRIVE_MODE, false)
-                    putExtra(EmptyFolderCleanerActivity.EXTRA_FOLDER_PATH, targetFolder.absolutePath)
-                }
-                emptyFolderCleanerLauncher.launch(intent)
-            }
-        }
+        btnShare?.setOnClickListener { shareFiles(fileAdapter.getSelectedFiles()) }
 
         btnChecksum?.setOnClickListener {
             val files = fileAdapter.getSelectedFiles().filter { !it.isDirectory }
@@ -1474,7 +1422,7 @@ class FileBrowserFragment : Fragment() {
         }
 
 
-        btnImageCompress.setOnClickListener {
+        btnImageCompress?.setOnClickListener {
             val selected = fileAdapter.getSelectedFiles()
             if (selected.isNotEmpty()) {
                 startActivity(android.content.Intent(requireContext(), za.kilowatch.ultimatefilemanager.viewer.ImageCompressActivity::class.java).apply {
@@ -1486,7 +1434,7 @@ class FileBrowserFragment : Fragment() {
             }
         }
 
-        btnProtect.setOnClickListener {
+        btnProtect?.setOnClickListener {
             val selected = fileAdapter.getSelectedFiles()
             if (selected.isNotEmpty()) {
                 lifecycleScope.launch(Dispatchers.IO) {
@@ -1502,7 +1450,7 @@ class FileBrowserFragment : Fragment() {
             }
         }
 
-        btnUnprotect.setOnClickListener {
+        btnUnprotect?.setOnClickListener {
             val selected = fileAdapter.getSelectedFiles()
             if (selected.isNotEmpty()) {
                 lifecycleScope.launch(Dispatchers.IO) {
@@ -1518,37 +1466,6 @@ class FileBrowserFragment : Fragment() {
             }
         }
 
-        btnPin?.setOnClickListener {
-            val selected = fileAdapter.getSelectedFiles()
-            if (selected.isNotEmpty()) {
-                lifecycleScope.launch(Dispatchers.IO) {
-                    for (file in selected) {
-                        za.kilowatch.ultimatefilemanager.settings.PinnedFilesManager.setPinned(requireContext(), file.absolutePath, pinned = true)
-                    }
-                    withContext(Dispatchers.Main) {
-                        fileAdapter.exitSelectionMode()
-                        loadDirectory(currentDir)
-                        android.widget.Toast.makeText(requireContext(), getString(R.string.toast_pinned_success, selected.size), android.widget.Toast.LENGTH_SHORT).show()
-                    }
-                }
-            }
-        }
-
-        btnUnpin?.setOnClickListener {
-            val selected = fileAdapter.getSelectedFiles()
-            if (selected.isNotEmpty()) {
-                lifecycleScope.launch(Dispatchers.IO) {
-                    for (file in selected) {
-                        za.kilowatch.ultimatefilemanager.settings.PinnedFilesManager.setPinned(requireContext(), file.absolutePath, pinned = false)
-                    }
-                    withContext(Dispatchers.Main) {
-                        fileAdapter.exitSelectionMode()
-                        loadDirectory(currentDir)
-                        android.widget.Toast.makeText(requireContext(), getString(R.string.toast_unpinned_success, selected.size), android.widget.Toast.LENGTH_SHORT).show()
-                    }
-                }
-            }
-        }
         
         btnExtract?.setOnClickListener {
             val selected = fileAdapter.getSelectedFiles()
@@ -1576,79 +1493,88 @@ class FileBrowserFragment : Fragment() {
 
         fabTools?.setOnClickListener {
             val selected = fileAdapter.getSelectedFiles()
-            val count = selected.size
-            val showActions = count > 0
-            if (!showActions) return@setOnClickListener
-
-            val list = mutableListOf<FileToolsBottomSheet.ActionItem>()
-            val pm = za.kilowatch.ultimatefilemanager.settings.ToolbarIconsPreferenceManager
+            if (selected.isEmpty()) return@setOnClickListener
             val context = context ?: return@setOnClickListener
-
-            // 0. Invert Selection
-            if (pm.isIconEnabled(context, pm.KEY_INVERT_SELECTION)) {
-                list.add(FileToolsBottomSheet.ActionItem("invert_selection", getString(R.string.action_invert_selection), R.drawable.ic_invert_selection, "toolbar_invert_selection") {
-                    fileAdapter.invertSelection()
-                })
+            val pm = za.kilowatch.ultimatefilemanager.settings.ToolbarIconsPreferenceManager
+            val displayList = pm.filterItemsForBottomSheet(context, buildSelectionToolActions(forTv = false))
+            if (displayList.isNotEmpty()) {
+                val title = getString(R.string.action_tools)
+                val subtitle = getString(R.string.selection_count, selected.size)
+                val sheet = FileToolsBottomSheet.newInstance(displayList, title, subtitle)
+                sheet.show(parentFragmentManager, FileToolsBottomSheet.TAG)
             }
+        }
 
-            // 1. Copy
-            if (pm.isIconEnabled(context, pm.KEY_COPY)) {
-                list.add(FileToolsBottomSheet.ActionItem("copy", getString(R.string.action_copy), R.drawable.ic_copy, "toolbar_copy") {
-                    if (isTwinWindow) {
-                        onActionRequested?.invoke("copy")
-                    } else {
-                        (activity as? FileOperationsListener)?.onCopyRequested(this@FileBrowserFragment, selected)
+        if (isTv) setupTvFocus(view)
+    }
+
+    private fun buildSelectionToolActions(forTv: Boolean): List<FileToolsBottomSheet.ActionItem> {
+        val selected = fileAdapter.getSelectedFiles()
+        val count = selected.size
+        if (count == 0) return emptyList()
+        val context = context ?: return emptyList()
+
+        val list = mutableListOf<FileToolsBottomSheet.ActionItem>()
+        val pm = za.kilowatch.ultimatefilemanager.settings.ToolbarIconsPreferenceManager
+
+        // 0. Invert Selection
+        if (pm.isIconEnabled(context, pm.KEY_INVERT_SELECTION)) {
+            list.add(FileToolsBottomSheet.ActionItem("invert_selection", getString(R.string.action_invert_selection), R.drawable.ic_invert_selection, "toolbar_invert_selection") {
+                fileAdapter.invertSelection()
+            })
+        }
+
+        // 1. Copy
+        if (pm.isIconEnabled(context, pm.KEY_COPY)) {
+            list.add(FileToolsBottomSheet.ActionItem("copy", getString(R.string.action_copy), R.drawable.ic_copy, "toolbar_copy") {
+                if (isTwinWindow) {
+                    onActionRequested?.invoke("copy")
+                } else {
+                    (activity as? FileOperationsListener)?.onCopyRequested(this@FileBrowserFragment, selected)
+                }
+                fileAdapter.exitSelectionMode()
+            })
+        }
+
+        // 2. Move (Cut)
+        if (pm.isIconEnabled(context, pm.KEY_MOVE)) {
+            list.add(FileToolsBottomSheet.ActionItem("move", getString(R.string.action_move), R.drawable.ic_move, "toolbar_move") {
+                if (isTwinWindow) {
+                    onActionRequested?.invoke("move")
+                } else {
+                    (activity as? FileOperationsListener)?.onMoveRequested(this@FileBrowserFragment, selected)
+                }
+                fileAdapter.exitSelectionMode()
+            })
+        }
+
+        // Delete
+        if (pm.isIconEnabled(context, pm.KEY_DELETE)) {
+            list.add(FileToolsBottomSheet.ActionItem("delete", getString(R.string.action_delete), R.drawable.ic_delete, "toolbar_delete") {
+                if (isTwinWindow) {
+                    onActionRequested?.invoke("delete")
+                } else {
+                    (activity as? FileOperationsListener)?.onDeleteRequested(this@FileBrowserFragment, selected)
+                }
+                fileAdapter.exitSelectionMode()
+            })
+        }
+
+        // 3. Rename (strictly single-item on TV; Batch Rename on mobile only)
+        if (pm.isIconEnabled(context, pm.KEY_RENAME) && (!forTv || count == 1)) {
+            list.add(FileToolsBottomSheet.ActionItem("rename", getString(R.string.action_rename), R.drawable.ic_edit, "toolbar_rename") {
+                if (selected.size == 1) {
+                    showRenameDialog(selected.first())
+                } else if (!forTv) {
+                    val items = selected.map { BatchRenameItem.fromLocalFile(it) }
+                    val dialog = BatchRenameDialogFragment.newInstance(items)
+                    dialog.setOnCompleteListener { _, _, renamedMap ->
+                        onBatchRenameCompleted(renamedMap)
                     }
-                    fileAdapter.exitSelectionMode()
-                })
-            }
-
-            // 2. Move (Cut)
-            if (pm.isIconEnabled(context, pm.KEY_MOVE)) {
-                list.add(FileToolsBottomSheet.ActionItem("move", getString(R.string.action_move), R.drawable.ic_move, "toolbar_move") {
-                    if (isTwinWindow) {
-                        onActionRequested?.invoke("move")
-                    } else {
-                        (activity as? FileOperationsListener)?.onMoveRequested(this@FileBrowserFragment, selected)
-                    }
-                    fileAdapter.exitSelectionMode()
-                })
-            }
-
-            // Delete
-            if (pm.isIconEnabled(context, pm.KEY_DELETE)) {
-                list.add(FileToolsBottomSheet.ActionItem("delete", getString(R.string.action_delete), R.drawable.ic_delete, "toolbar_delete") {
-                    if (isTwinWindow) {
-                        onActionRequested?.invoke("delete")
-                    } else {
-                        (activity as? FileOperationsListener)?.onDeleteRequested(this@FileBrowserFragment, selected)
-                    }
-                    fileAdapter.exitSelectionMode()
-                })
-            }
-
-            // 3. Rename
-            if (pm.isIconEnabled(context, pm.KEY_RENAME)) {
-                list.add(FileToolsBottomSheet.ActionItem("rename", getString(R.string.action_rename), R.drawable.ic_edit, "toolbar_rename") {
-                    if (selected.size == 1) {
-                        showRenameDialog(selected.first())
-                    } else {
-                        val items = selected.map { BatchRenameItem.fromLocalFile(it) }
-                        if (DeviceUtils.isTvDevice(requireContext())) {
-                            val intent = android.content.Intent(requireContext(), BatchRenameTvActivity::class.java).apply {
-                                putParcelableArrayListExtra("items", java.util.ArrayList(items))
-                            }
-                            batchRenameTvLauncher.launch(intent)
-                        } else {
-                            val dialog = BatchRenameDialogFragment.newInstance(items)
-                            dialog.setOnCompleteListener { _, _, renamedMap ->
-                                onBatchRenameCompleted(renamedMap)
-                            }
-                            dialog.show(parentFragmentManager, BatchRenameDialogFragment.TAG)
-                        }
-                    }
-                })
-            }
+                    dialog.show(parentFragmentManager, BatchRenameDialogFragment.TAG)
+                }
+            })
+        }
 
             // Upload to Other Storage
             if (pm.isIconEnabled(context, pm.KEY_UPLOAD_OTHER_STORAGE)) {
@@ -2222,17 +2148,68 @@ class FileBrowserFragment : Fragment() {
                 }
             }
 
-            val displayList = pm.filterItemsForBottomSheet(context, list)
-            if (displayList.isNotEmpty()) {
-                val title = getString(R.string.action_tools)
-                val subtitle = getString(R.string.selection_count, selected.size)
-                val sheet = FileToolsBottomSheet.newInstance(displayList, title, subtitle)
-                sheet.show(parentFragmentManager, FileToolsBottomSheet.TAG)
-            }
+        return list
+    }
+
+    fun toggleTvSelectionDrawer(): Boolean {
+        val ctx = context ?: return false
+        if (!DeviceUtils.isTvDevice(ctx) || !fileAdapter.isSelectionMode) return false
+        val count = fileAdapter.getSelectedFiles().size
+        if (count <= 0) return false
+        val currentDrawer = tvActionDrawer
+        if (currentDrawer != null && currentDrawer.isShowing) {
+            currentDrawer.dismiss()
+            return true
         }
+        val partition = latestTvPartition ?: za.kilowatch.ultimatefilemanager.ui.TvSelectionActionPartitioner.partition(
+            items = buildSelectionToolActions(forTv = true),
+            selectedCount = count,
+            isTwinWindow = isTwinWindow,
+            selectAllAction = buildTvSelectAllDrawerAction(ctx)
+        )
+        if (!partition.hasDrawerActions) return false
+        val countStr = getString(R.string.selection_count, count)
+        val subtitle = if (isTwinWindow) {
+            val paneLabel = view?.findViewById<TextView>(R.id.txtTvTitle)?.text?.toString()?.takeIf { it.isNotBlank() }
+            if (paneLabel != null) "$paneLabel · $countStr" else countStr
+        } else {
+            countStr
+        }
+        val drawer = za.kilowatch.ultimatefilemanager.ui.TvSelectionActionDrawer(
+            context = ctx,
+            subtitle = subtitle,
+            sections = partition.drawerSections,
+            onDismissReturnFocus = {
+                btnMoreActions?.post { btnMoreActions?.requestFocus() }
+            }
+        )
+        tvActionDrawer = drawer
+        drawer.show()
+        return true
+    }
 
+    private fun buildTvSelectAllDrawerAction(ctx: android.content.Context): za.kilowatch.ultimatefilemanager.ui.TvSelectionAction? {
+        val pm = za.kilowatch.ultimatefilemanager.settings.ToolbarIconsPreferenceManager
+        if (!pm.isIconEnabled(ctx, pm.KEY_SELECT_ALL)) return null
+        val isAll = fileAdapter.isAllSelected()
+        return za.kilowatch.ultimatefilemanager.ui.TvSelectionAction(
+            id = za.kilowatch.ultimatefilemanager.ui.TvSelectionActionPartitioner.ID_SELECT_ALL,
+            label = getString(if (isAll) R.string.action_deselect_all else R.string.action_select_all),
+            defaultIconRes = if (isAll) R.drawable.ic_deselect_all else R.drawable.ic_select_all,
+            customIconId = "toolbar_select_all",
+            category = za.kilowatch.ultimatefilemanager.ui.TvActionCategory.SELECTION_AND_FILE,
+            action = {
+                if (fileAdapter.isAllSelected()) fileAdapter.deselectAll() else fileAdapter.selectAll()
+            }
+        )
+    }
 
-        if (isTv) setupTvFocus(view)
+    override fun onDestroyView() {
+        tvHeaderFocusHintHelper?.dismiss()
+        tvHeaderFocusHintHelper = null
+        tvActionDrawer?.dismissSilently()
+        tvActionDrawer = null
+        super.onDestroyView()
     }
 
     private fun setupTvFocus(view: View) {
@@ -2266,9 +2243,6 @@ class FileBrowserFragment : Fragment() {
 
         wireTvIconBtn(view.findViewById(R.id.btnSearchToggle)) { toggleSearch() }
         wireTvIconBtn(view.findViewById(R.id.btnRefreshIndex)) { triggerReindex() }
-        wireTvIconBtn(view.findViewById(R.id.btnDuplicateFinder)) { }
-        wireTvIconBtn(view.findViewById(R.id.btnEmptyFolderCleaner)) { }
-        wireTvIconBtn(view.findViewById(R.id.btnChecksum)) { }
 
         wireTvIconBtn(view.findViewById(R.id.btnViewToggle)) {
             ViewModeManager.showSelectionDialog(requireContext(), fileAdapter.viewMode) { selectedMode ->
@@ -2292,17 +2266,20 @@ class FileBrowserFragment : Fragment() {
         // Update initial TV tint
         val btnSearch = view.findViewById<ImageView>(R.id.btnSearchToggle)
         btnSearch?.imageTintList = android.content.res.ColorStateList.valueOf(ColorblindPalette.denied(requireContext()))
-        
-        val tvButtons = mutableListOf(btnCloseSelection, btnCopy, btnMove, btnRename, btnFavorite, btnShare,
-               btnCopyEncrypt, btnMoveEncrypt, btnHide, btnUnhide, btnProtect, btnUnprotect)
-        btnPin?.let { tvButtons.add(it) }
-        btnUnpin?.let { tvButtons.add(it) }
-        btnRetriggerThumbnails?.let { tvButtons.add(it) }
-        tvButtons.forEach { btn ->
-            btn.imageTintList = iconTintDefault
-            btn.setOnFocusChangeListener { _, hasFocus ->
-                btn.imageTintList = if (hasFocus) iconTintFocused else iconTintDefault
-            }
+
+        tvHeaderFocusHintHelper = za.kilowatch.ultimatefilemanager.ui.TvHeaderFocusHintHelper(requireContext()).apply {
+            attachAll(
+                view.findViewById(R.id.btnTvBack),
+                view.findViewById(R.id.btnSort),
+                view.findViewById(R.id.btnViewToggle),
+                view.findViewById(R.id.btnCreateNew),
+                view.findViewById(R.id.btnDrivePicker),
+                view.findViewById(R.id.btnSearchToggle),
+                view.findViewById(R.id.btnCloseTwin),
+                view.findViewById(R.id.btnAppsSwitch),
+                view.findViewById(R.id.btnRefreshIndex),
+                btnCloseSelection
+            )
         }
 
         // Action pills yellow theme
@@ -2962,103 +2939,76 @@ class FileBrowserFragment : Fragment() {
             return
         }
 
-        if (isTwinWindow) {
-            layoutSelectionBar.visibility = View.GONE
-            layoutActionPills.visibility = if (showSelection) View.VISIBLE else View.GONE
-        } else {
-            layoutActionPills.visibility = View.GONE
-            layoutSelectionBar.visibility = if (showSelection) View.VISIBLE else View.GONE
-        }
+        layoutActionPills.visibility = View.GONE
+        val isHostedInTabs = activity is za.kilowatch.ultimatefilemanager.tabs.TabbedBrowserActivity
 
         if (showSelection) {
             val showActions = count > 0
+            val ctx = context ?: return
             val pm = za.kilowatch.ultimatefilemanager.settings.ToolbarIconsPreferenceManager
-            val context = context ?: return
-            val hasHidden = fileAdapter.hasAnySelectedHidden()
-            val hasVisible = fileAdapter.hasAnySelectedVisible()
-            val hasProtected = fileAdapter.hasAnySelectedProtected(context)
-            val hasUnprotected = fileAdapter.hasAnySelectedUnprotected(context)
-            val hasPinned = fileAdapter.hasAnySelectedPinned(context)
-            val hasUnpinned = fileAdapter.hasAnySelectedUnpinned(context)
+            tvHeaderFocusHintHelper?.dismiss()
+            tvHeaderLayout?.visibility = View.GONE
+            layoutSelectionBar.visibility = View.VISIBLE
 
             fabTools?.visibility = View.GONE
             fabSelectAll?.visibility = View.GONE
-            if (!isTwinWindow) {
-                val row2 = btnCopy.parent.parent as? View
-                if (showActions) {
-                    za.kilowatch.ultimatefilemanager.ui.SelectionAnimationHelper.stopAnimation(layoutSelectionBar)
-                    row2?.visibility = View.VISIBLE
-                } else {
-                    row2?.visibility = View.GONE
-                    za.kilowatch.ultimatefilemanager.ui.SelectionAnimationHelper.startAnimation(layoutSelectionBar)
-                }
+
+            txtSelectionCount.text = if (count == 0) {
+                getString(R.string.selection_prompt_select_item)
+            } else if (isTwinWindow) {
+                count.toString()
             } else {
-                view?.findViewById<View>(R.id.btnPillCopy)?.visibility = if (showActions) View.VISIBLE else View.GONE
-                view?.findViewById<View>(R.id.btnPillMove)?.visibility = if (showActions) View.VISIBLE else View.GONE
-                view?.findViewById<View>(R.id.btnPillSelectAll)?.visibility = View.GONE
-                view?.findViewById<View>(R.id.btnPillDelete)?.visibility = if (showActions) View.VISIBLE else View.GONE
-                // On TV twin window, hide the pills container entirely if no actions are showable
-                layoutActionPills.visibility = if (showActions) View.VISIBLE else View.GONE
+                getString(R.string.selection_count, count)
             }
-            
-            // TV-only icon/row visibility
-            btnDelete.visibility = if (showActions && pm.isIconEnabled(context, pm.KEY_DELETE)) View.VISIBLE else View.GONE
-            btnCopy.visibility = if (showActions && pm.isIconEnabled(context, pm.KEY_COPY)) View.VISIBLE else View.GONE
-            btnMove.visibility = if (showActions && pm.isIconEnabled(context, pm.KEY_MOVE)) View.VISIBLE else View.GONE
-            btnRename.visibility = if (count >= 1 && pm.isIconEnabled(context, pm.KEY_RENAME)) View.VISIBLE else View.GONE
-            btnShare.visibility = if (showActions && pm.isIconEnabled(context, pm.KEY_SHARE)) View.VISIBLE else View.GONE
-            btnCopyEncrypt.visibility = if (showActions && pm.isIconEnabled(context, pm.KEY_COPY_ENCRYPT)) View.VISIBLE else View.GONE
-            btnMoveEncrypt.visibility = if (showActions && pm.isIconEnabled(context, pm.KEY_MOVE_ENCRYPT)) View.VISIBLE else View.GONE
-            btnCompress.visibility = if (showActions && pm.isIconEnabled(context, pm.KEY_COMPRESS)) View.VISIBLE else View.GONE
-            val imgFiles = fileAdapter.getSelectedFiles()
-            val hasArchiveSelected = imgFiles.isNotEmpty() && imgFiles.any { za.kilowatch.ultimatefilemanager.archive.ArchiveManager.isSupportedArchive(it) }
-            btnExtract?.visibility = if (isTv && showActions && hasArchiveSelected && pm.isIconEnabled(context, pm.KEY_EXTRACT)) View.VISIBLE else View.GONE
-            val allImages = imgFiles.isNotEmpty() && imgFiles.all {
-                it.extension.lowercase() in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS
-            }
-            btnImageCompress.visibility = if (showActions && allImages && pm.isIconEnabled(context, pm.KEY_IMAGE_COMPRESS)) View.VISIBLE else View.GONE
-            val hasVideoOrFolder = imgFiles.isNotEmpty() && imgFiles.any {
-                it.isDirectory || it.extension.lowercase() in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.VIDEO_EXTENSIONS
-            }
-            btnRetriggerThumbnails?.visibility = if (showActions && hasVideoOrFolder && pm.isIconEnabled(context, pm.KEY_RETRIGGER_THUMBNAILS)) View.VISIBLE else View.GONE
-            
-            val isSingleFolderSel = imgFiles.size == 1 && imgFiles.first().isDirectory
-            val (selStorageId, _, _) = if (isSingleFolderSel) za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(imgFiles.first().absolutePath) else Triple("", "", "")
-            val isSelFolderIndexed = selStorageId.isNotEmpty() && UfmApplication.indexingRepository.isStorageFullyIndexed(selStorageId)
-            btnDuplicateFinder?.visibility = if (showActions && isSingleFolderSel && isSelFolderIndexed && pm.isIconEnabled(context, pm.KEY_DUPLICATE_FINDER)) View.VISIBLE else View.GONE
-            btnLargeFilesFinder?.visibility = if (showActions && isSingleFolderSel && isSelFolderIndexed && pm.isIconEnabled(context, pm.KEY_LARGE_FILES_FINDER)) View.VISIBLE else View.GONE
-            btnEmptyFolderCleaner?.visibility = if (showActions && isSingleFolderSel && pm.isIconEnabled(context, pm.KEY_EMPTY_FOLDER_CLEANER)) View.VISIBLE else View.GONE
 
-            btnHide.visibility = if (showActions && hasVisible && pm.isIconEnabled(context, pm.KEY_HIDE)) View.VISIBLE else View.GONE
-            btnUnhide.visibility = if (showActions && hasHidden && pm.isIconEnabled(context, pm.KEY_UNHIDE)) View.VISIBLE else View.GONE
-            btnProtect.visibility = if (showActions && hasUnprotected && pm.isIconEnabled(context, pm.KEY_PROTECT)) View.VISIBLE else View.GONE
-            btnUnprotect.visibility = if (showActions && hasProtected && pm.isIconEnabled(context, pm.KEY_UNPROTECT)) View.VISIBLE else View.GONE
-            btnPin?.visibility = if (showActions && hasUnpinned && pm.isIconEnabled(context, pm.KEY_PIN)) View.VISIBLE else View.GONE
-            btnUnpin?.visibility = if (showActions && hasPinned && pm.isIconEnabled(context, pm.KEY_UNPIN)) View.VISIBLE else View.GONE
-            btnFavorite.visibility = if (count == 1 && pm.isIconEnabled(context, pm.KEY_FAVORITE)) View.VISIBLE else View.GONE
+            if (showActions) {
+                za.kilowatch.ultimatefilemanager.ui.SelectionAnimationHelper.stopAnimation(layoutSelectionBar)
+                val partition = za.kilowatch.ultimatefilemanager.ui.TvSelectionActionPartitioner.partition(
+                    items = buildSelectionToolActions(forTv = true),
+                    selectedCount = count,
+                    isTwinWindow = isTwinWindow,
+                    selectAllAction = buildTvSelectAllDrawerAction(ctx)
+                )
+                latestTvPartition = partition
+                layoutPrimaryActions?.visibility = View.VISIBLE
+                btnCopy.visibility = if (partition.primaryBarActions.containsKey(za.kilowatch.ultimatefilemanager.ui.TvSelectionActionPartitioner.ID_COPY)) View.VISIBLE else View.GONE
+                btnMove.visibility = if (partition.primaryBarActions.containsKey(za.kilowatch.ultimatefilemanager.ui.TvSelectionActionPartitioner.ID_MOVE)) View.VISIBLE else View.GONE
+                btnRename.visibility = if (partition.primaryBarActions.containsKey(za.kilowatch.ultimatefilemanager.ui.TvSelectionActionPartitioner.ID_RENAME)) View.VISIBLE else View.GONE
+                btnDelete.visibility = if (partition.primaryBarActions.containsKey(za.kilowatch.ultimatefilemanager.ui.TvSelectionActionPartitioner.ID_DELETE)) View.VISIBLE else View.GONE
+                btnMoreActions?.visibility = if (partition.hasDrawerActions) View.VISIBLE else View.GONE
+            } else {
+                latestTvPartition = null
+                tvActionDrawer?.dismissSilently()
+                layoutPrimaryActions?.visibility = View.GONE
+                za.kilowatch.ultimatefilemanager.ui.SelectionAnimationHelper.startAnimation(layoutSelectionBar)
+            }
 
-            txtSelectionCount.text = if (count == 0) getString(R.string.selection_prompt_select_item) else getString(R.string.selection_count, count)
+            btnSelectAll.visibility = if ((!isTwinWindow || !showActions) && pm.isIconEnabled(ctx, pm.KEY_SELECT_ALL)) View.VISIBLE else View.GONE
             val isAll = fileAdapter.isAllSelected()
             if (btnSelectAll is MaterialButton) {
-                (btnSelectAll as MaterialButton).text = if (isAll) getString(R.string.action_deselect_all) else getString(R.string.action_select_all)
+                val mb = btnSelectAll as MaterialButton
+                mb.text = if (isAll) getString(R.string.action_deselect_all) else getString(R.string.action_select_all)
+                mb.setIconResource(if (isAll) R.drawable.ic_deselect_all else R.drawable.ic_select_all)
             }
 
-            val selectedFiles = fileAdapter.getSelectedFiles()
-            btnChecksum?.visibility = if (showActions && selectedFiles.any { !it.isDirectory } && pm.isIconEnabled(context, pm.KEY_CHECKSUM)) View.VISIBLE else View.GONE
-            val isSingleFile = selectedFiles.size == 1 && !selectedFiles.first().isDirectory
-            
-            val prefs = requireContext().getSharedPreferences("ufm_prefs", android.content.Context.MODE_PRIVATE)
-            val isMultiTaggingEnabled = prefs.getBoolean("pref_multi_file_tagging", false)
-            val isMultiFileOnly = selectedFiles.size > 1 && selectedFiles.all { !it.isDirectory }
-            
             fabProperties?.visibility = View.GONE
             updatePasteFab()
         } else {
+            val wasFocusedInSelectionBar = layoutSelectionBar.hasFocus()
+            tvActionDrawer?.dismissSilently()
+            latestTvPartition = null
+            layoutSelectionBar.visibility = View.GONE
+            if (!isHostedInTabs) {
+                tvHeaderLayout?.visibility = View.VISIBLE
+            }
             za.kilowatch.ultimatefilemanager.ui.SelectionAnimationHelper.stopAnimation(layoutSelectionBar)
             fabProperties?.visibility = View.GONE
             fabTools?.visibility = View.GONE
             fabSelectAll?.visibility = View.GONE
             updatePasteFab()
+            if (wasFocusedInSelectionBar) {
+                recyclerFiles.post { recyclerFiles.requestFocus() }
+            }
         }
     }
 

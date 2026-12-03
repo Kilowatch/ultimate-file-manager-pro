@@ -2340,6 +2340,15 @@ class TwinWindowActivity : AppCompatActivity() {
         }
 
         if (isTv) {
+            if (event.action == android.view.KeyEvent.ACTION_DOWN && event.keyCode == android.view.KeyEvent.KEYCODE_MENU) {
+                val activeFrag = getFocusedFragment()
+                val handled = when (activeFrag) {
+                    is FileBrowserFragment -> activeFrag.toggleTvSelectionDrawer()
+                    is za.kilowatch.ultimatefilemanager.network.NetworkBrowserFragment -> activeFrag.toggleTvSelectionDrawer()
+                    else -> false
+                }
+                if (handled) return true
+            }
             val isVerticalSplit = za.kilowatch.ultimatefilemanager.settings.TwinWindowPreferenceManager.isVerticalSplit(this)
             if (!isVerticalSplit) {
                 val isLeftOrRight = event.keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT || event.keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT

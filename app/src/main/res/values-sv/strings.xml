@@ -18819,6 +18819,29 @@ Tar bort innehåll inuti med varje mapps egen regel (%1$d papperskorgen, %2$d pe
     <string name="delete_contents_already_empty">
 Valda mappar är redan tomma
 </string>
+
+    <!-- TV Contextual Selection Bar & Slide-Over Action Drawer -->
+    <string name="action_more">
+Mer
+</string>
+    <string name="tv_drawer_actions_title">
+Åtgärder
+</string>
+    <string name="tv_drawer_back_hint">
+Tryck på Tillbaka för att stänga
+</string>
+    <string name="tv_drawer_cat_selection_file">
+Urval &amp; fil
+</string>
+    <string name="tv_drawer_cat_privacy_vault">
+Sekretess och valv
+</string>
+    <string name="tv_drawer_cat_archive_media">
+Arkiv &amp; Media
+</string>
+    <string name="tv_drawer_cat_tools_utilities">
+Verktyg och verktyg
+</string>
 </resources>
 
 

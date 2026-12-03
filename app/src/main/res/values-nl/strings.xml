@@ -18542,6 +18542,29 @@ Verwijdert de inhoud daarin met behulp van de eigen regel van elke map (%1$d Pru
     <string name="delete_contents_already_empty">
 Geselecteerde map(pen) zijn al leeg
 </string>
+
+    <!-- TV Contextual Selection Bar & Slide-Over Action Drawer -->
+    <string name="action_more">
+Meer
+</string>
+    <string name="tv_drawer_actions_title">
+Acties
+</string>
+    <string name="tv_drawer_back_hint">
+Druk op Terug om te sluiten
+</string>
+    <string name="tv_drawer_cat_selection_file">
+Selectie &amp; Bestand
+</string>
+    <string name="tv_drawer_cat_privacy_vault">
+Privacy en kluis
+</string>
+    <string name="tv_drawer_cat_archive_media">
+Archief &amp; Media
+</string>
+    <string name="tv_drawer_cat_tools_utilities">
+Hulpmiddelen en hulpprogramma\'s
+</string>
 </resources>
 
 

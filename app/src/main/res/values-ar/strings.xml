@@ -18850,6 +18850,29 @@ Bookmark Hub
     <string name="delete_contents_already_empty">
 المجلد (المجلدات) المحددة فارغة بالفعل
 </string>
+
+    <!-- TV Contextual Selection Bar & Slide-Over Action Drawer -->
+    <string name="action_more">
+أكثر
+</string>
+    <string name="tv_drawer_actions_title">
+الإجراءات
+</string>
+    <string name="tv_drawer_back_hint">
+اضغط على \"الرجوع\" للإغلاق
+</string>
+    <string name="tv_drawer_cat_selection_file">
+التحديد والملف
+</string>
+    <string name="tv_drawer_cat_privacy_vault">
+الخصوصية والقبو
+</string>
+    <string name="tv_drawer_cat_archive_media">
+الأرشيف والوسائط
+</string>
+    <string name="tv_drawer_cat_tools_utilities">
+الأدوات والمرافق
+</string>
 </resources>
 
 

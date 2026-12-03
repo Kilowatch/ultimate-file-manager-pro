@@ -43,6 +43,8 @@ class AppBrowserFragment : Fragment() {
 
     // Selection Bar UI
     private lateinit var layoutSelectionBar: View
+    private var tvHeaderLayout: View? = null
+    private var tvHeaderFocusHintHelper: za.kilowatch.ultimatefilemanager.ui.TvHeaderFocusHintHelper? = null
     private lateinit var txtSelectionCount: TextView
     private var layoutActionPillsScroll: View? = null
 
@@ -106,6 +108,7 @@ class AppBrowserFragment : Fragment() {
         txtEmpty        = view.findViewById(R.id.txtEmpty)
         progressLoading = view.findViewById(R.id.progressLoading)
         layoutSelectionBar  = view.findViewById(R.id.layoutSelectionBar)
+        tvHeaderLayout      = view.findViewById(R.id.headerLayout)
         txtSelectionCount   = view.findViewById(R.id.txtSelectionCount)
 
         // In twin mode the "pill" is a single MaterialButton (btnPillCopy).
@@ -165,6 +168,15 @@ class AppBrowserFragment : Fragment() {
 
         // ── Adapter ──────────────────────────────────────────────────────────
         val isTv = DeviceUtils.isTvDevice(requireContext())
+        if (isTv) {
+            tvHeaderFocusHintHelper = za.kilowatch.ultimatefilemanager.ui.TvHeaderFocusHintHelper(requireContext()).apply {
+                attachAll(
+                    view.findViewById(R.id.btnTvBack),
+                    view.findViewById(R.id.btnSortApp),
+                    view.findViewById(R.id.btnCloseSelection)
+                )
+            }
+        }
         appAdapter = AppAdapter(
             onAppClick = { app ->
                 if (appAdapter.getSelectedItems().isNotEmpty()) {
@@ -216,16 +228,40 @@ class AppBrowserFragment : Fragment() {
         }
     }
 
+    override fun onDestroyView() {
+        tvHeaderFocusHintHelper?.dismiss()
+        tvHeaderFocusHintHelper = null
+        super.onDestroyView()
+    }
+
     private fun updateSelectionUi() {
         val selected = appAdapter.getSelectedItems()
         val actionBar = view?.findViewById<View?>(R.id.layoutActionPillsScroll)
+        val isTv = context?.let { DeviceUtils.isTvDevice(it) } == true
         if (selected.isEmpty()) {
+            val wasFocusedInSelection = isTv && layoutSelectionBar.hasFocus()
             layoutSelectionBar.visibility = View.GONE
             actionBar?.visibility = View.GONE
+            if (isTv && isTwinWindow) {
+                tvHeaderLayout?.visibility = View.VISIBLE
+                if (wasFocusedInSelection) {
+                    recyclerApps.post { recyclerApps.requestFocus() }
+                }
+            }
         } else {
+            if (isTv && isTwinWindow) {
+                tvHeaderFocusHintHelper?.dismiss()
+                tvHeaderLayout?.visibility = View.GONE
+            }
             layoutSelectionBar.visibility = View.VISIBLE
             actionBar?.visibility = View.VISIBLE
-            txtSelectionCount.text = "${selected.size} selected"
+            txtSelectionCount.text = getString(R.string.selection_count, selected.size)
+            val btnSelAll = view?.findViewById<View?>(R.id.btnSelectAll)
+            if (btnSelAll is com.google.android.material.button.MaterialButton) {
+                val isAll = appAdapter.items.isNotEmpty() && selected.size >= appAdapter.items.size
+                btnSelAll.text = getString(if (isAll) R.string.action_deselect_all else R.string.action_select_all)
+                btnSelAll.setIconResource(if (isAll) R.drawable.ic_deselect_all else R.drawable.ic_select_all)
+            }
         }
     }
 

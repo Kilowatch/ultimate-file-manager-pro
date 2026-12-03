@@ -190,11 +190,18 @@
     </LinearLayout>
 
     <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrier_top_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="headerLayout,layoutSelectionBar" />
+
+    <androidx.constraintlayout.widget.Barrier
         android:id="@+id/barrier_header"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:barrierDirection="bottom"
-        app:constraint_referenced_ids="headerLayout,layoutSearchRow" />
+        app:constraint_referenced_ids="headerLayout,layoutSelectionBar,layoutSearchRow" />
 
     <!-- Search Row (TV) -->
     <LinearLayout
@@ -206,7 +213,7 @@
         android:paddingHorizontal="@dimen/tv_safe_horizontal"
         android:background="#1AFFFFFF"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/headerLayout"
+        app:layout_constraintTop_toBottomOf="@id/barrier_top_bar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         tools:visibility="visible">
@@ -255,399 +262,14 @@
 
     </LinearLayout>
 
-    <!-- Selection Action Bar (hidden by default) -->
-    <LinearLayout
-        android:id="@+id/layoutSelectionBar"
+    <!-- Single 72dp Contextual Selection Header (replaces headerLayout in-place during selection mode) -->
+    <include
+        layout="@layout/view_tv_selection_header"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="@color/tv_glass_white_15"
-        android:elevation="6dp"
-        android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/barrier_header"
+        android:layout_height="72dp"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        tools:visibility="visible">
-
-        <!-- Row 1: Close | Count -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="@dimen/tv_safe_horizontal">
-
-            <!-- Close Selection -->
-            <ImageView
-                android:id="@+id/btnCloseSelection"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:padding="8dp"
-                android:src="@drawable/ic_close"
-                android:contentDescription="@string/action_clear_selection"
-                android:clickable="true"
-                android:focusable="true"
-                android:focusableInTouchMode="false"
-                android:background="@drawable/selector_tv_icon_btn"
-                app:tint="@color/tv_text_primary" />
-
-            <!-- Selection Count -->
-            <TextView
-                android:id="@+id/txtSelectionCount"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margin_sm"
-                android:textColor="@color/tv_text_primary"
-                android:textSize="18sp"
-                android:fontFamily="sans-serif-medium"
-                tools:text="3 selected" />
-
-        </LinearLayout>
-        
-        <!-- Row 2: Scrolling Actions -->
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:scrollbars="none"
-            android:fillViewport="true"
-            android:paddingHorizontal="@dimen/tv_safe_horizontal">
-            
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-
-                    <!-- Copy -->
-                    <ImageView
-                        android:id="@+id/btnCopy"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:padding="8dp"
-                        android:layout_marginEnd="4dp"
-                        android:src="@drawable/ic_copy"
-                        android:contentDescription="@string/action_copy"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:focusableInTouchMode="false"
-                        android:background="@drawable/selector_tv_icon_btn"
-                        app:tint="@color/tv_text_primary" />
-                    <!-- Move -->
-                    <ImageView
-                        android:id="@+id/btnMove"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:padding="8dp"
-                        android:layout_marginEnd="4dp"
-                        android:src="@drawable/ic_move"
-                        android:contentDescription="@string/action_move"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:focusableInTouchMode="false"
-                        android:background="@drawable/selector_tv_icon_btn"
-                        app:tint="@color/tv_text_primary" />
-                    <!-- Rename -->
-                    <ImageView
-                        android:id="@+id/btnRename"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:padding="8dp"
-                        android:layout_marginEnd="4dp"
-                        android:src="@drawable/ic_rename"
-                        android:contentDescription="@string/action_rename"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:focusableInTouchMode="false"
-                        android:background="@drawable/selector_tv_icon_btn"
-                        app:tint="@color/tv_text_primary" />
-                    <!-- Share -->
-                    <ImageView
-                        android:id="@+id/btnShare"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:padding="8dp"
-                        android:layout_marginEnd="4dp"
-                        android:src="@drawable/ic_share"
-                        android:contentDescription="@string/action_share"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:focusableInTouchMode="false"
-                        android:background="@drawable/selector_tv_icon_btn"
-                        app:tint="@color/tv_text_primary" />
-                    <!-- Copy Encrypt -->
-                    <ImageView
-                        android:id="@+id/btnCopyEncrypt"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:padding="8dp"
-                        android:layout_marginEnd="4dp"
-                        android:src="@drawable/ic_copy_encrypt"
-                        android:contentDescription="@string/action_copy_encrypt"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:focusableInTouchMode="false"
-                        android:background="@drawable/selector_tv_icon_btn"
-                        app:tint="@color/tv_text_primary" />
-                    <!-- Move Encrypt -->
-                    <ImageView
-                        android:id="@+id/btnMoveEncrypt"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:padding="8dp"
-                        android:layout_marginEnd="4dp"
-                        android:src="@drawable/ic_move_encrypt"
-                        android:contentDescription="@string/action_move_encrypt"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:focusableInTouchMode="false"
-                        android:background="@drawable/selector_tv_icon_btn"
-                        app:tint="@color/tv_text_primary" />
-                    <!-- Favorite -->
-                    <ImageView
-                        android:id="@+id/btnFavorite"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:padding="8dp"
-                        android:layout_marginEnd="4dp"
-                        android:src="@drawable/ic_star"
-                        android:contentDescription="@string/action_favorite"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:focusableInTouchMode="false"
-                        android:background="@drawable/selector_tv_icon_btn"
-                        app:tint="@color/tv_text_primary" />
-                    <!-- Hide -->
-                    <ImageView
-                        android:id="@+id/btnHide"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:padding="8dp"
-                        android:layout_marginEnd="4dp"
-                        android:src="@drawable/ic_eye_off"
-                        android:contentDescription="@string/hide"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:focusableInTouchMode="false"
-                        android:background="@drawable/selector_tv_icon_btn"
-                        app:tint="@color/tv_text_primary" />
-                    <!-- Unhide -->
-                    <ImageView
-                        android:id="@+id/btnUnhide"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:padding="8dp"
-                        android:layout_marginEnd="4dp"
-                        android:src="@drawable/ic_eye"
-                        android:contentDescription="@string/unhide"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:focusableInTouchMode="false"
-                        android:background="@drawable/selector_tv_icon_btn"
-                        app:tint="@color/tv_text_primary" />
-
-                    <ImageView
-                        android:id="@+id/btnProtect"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:padding="8dp"
-                        android:layout_marginEnd="4dp"
-                        android:src="@drawable/ic_shield_protected"
-                        android:contentDescription="@string/protect"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:focusableInTouchMode="false"
-                        android:background="@drawable/selector_tv_icon_btn"
-                        app:tint="@color/tv_text_primary" />
-
-                    <ImageView
-                        android:id="@+id/btnUnprotect"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:padding="8dp"
-                        android:layout_marginEnd="4dp"
-                        android:src="@drawable/ic_shield_unprotected"
-                        android:contentDescription="@string/unprotect"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:focusableInTouchMode="false"
-                        android:background="@drawable/selector_tv_icon_btn"
-                        app:tint="@color/tv_text_primary" />
-
-                    <!-- Duplicate Finder -->
-                    <ImageView
-                        android:id="@+id/btnDuplicateFinder"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:padding="8dp"
-                        android:layout_marginEnd="4dp"
-                        android:src="@drawable/ic_duplicate_finder"
-                        android:contentDescription="@string/action_duplicate_finder"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:focusableInTouchMode="false"
-                        android:background="@drawable/selector_tv_icon_btn"
-                        android:visibility="gone"
-                        app:tint="@color/tv_text_primary" />
-
-                    <!-- Large Files Finder -->
-                    <ImageView
-                        android:id="@+id/btnLargeFilesFinder"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:padding="8dp"
-                        android:layout_marginEnd="4dp"
-                        android:src="@drawable/ic_folder_large_files"
-                        android:contentDescription="@string/action_large_files_finder"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:focusableInTouchMode="false"
-                        android:background="@drawable/selector_tv_icon_btn"
-                        android:visibility="gone"
-                        app:tint="@color/tv_text_primary" />
-
-                    <!-- Empty Folder Cleaner -->
-                    <ImageView
-                        android:id="@+id/btnEmptyFolderCleaner"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:padding="8dp"
-                        android:layout_marginEnd="4dp"
-                        android:src="@drawable/ic_empty_folder_cleaner"
-                        android:contentDescription="@string/action_empty_folder_cleaner"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:focusableInTouchMode="false"
-                        android:background="@drawable/selector_tv_icon_btn"
-                        android:visibility="gone"
-                        app:tint="@color/tv_text_primary" />
-
-                    <!-- Checksum Tools -->
-                    <ImageView
-                        android:id="@+id/btnChecksum"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:padding="8dp"
-                        android:layout_marginEnd="4dp"
-                        android:src="@drawable/ic_checksum"
-                        android:contentDescription="@string/action_checksum"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:focusableInTouchMode="false"
-                        android:background="@drawable/selector_tv_icon_btn"
-                        android:visibility="gone"
-                        app:tint="@color/tv_text_primary" />
-
-                    <ImageView
-                        android:id="@+id/btnRetriggerThumbnails"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:padding="8dp"
-                        android:layout_marginEnd="4dp"
-                        android:src="@drawable/ic_photo_video"
-                        android:contentDescription="@string/action_retrigger_thumbnails"
-                        android:clickable="true"
-                        android:focusable="true"
-
-                        android:focusableInTouchMode="false"
-                        android:background="@drawable/selector_tv_icon_btn"
-                        app:tint="@color/tv_text_primary" />
-
-                </LinearLayout>
-        </HorizontalScrollView>
-
-        <!-- Row 3: Select All | Delete -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="@dimen/tv_safe_horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSelectAll"
-                style="@style/Widget.Material3.Button"
-                android:background="@drawable/selector_tv_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/action_select_all"
-                android:textColor="@color/tv_button_text_selector"
-                android:focusable="true"
-                android:focusableInTouchMode="false"
-                app:backgroundTint="@null"
-                app:icon="@drawable/ic_check"
-                app:iconTint="@color/tv_button_text_selector"
-                app:iconSize="20dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnImageCompress"
-                style="@style/Widget.Material3.Button"
-                android:background="@drawable/selector_tv_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="12dp"
-                android:text="@string/action_compress_image"
-                android:textColor="@color/tv_button_text_selector"
-                android:focusable="true"
-                android:focusableInTouchMode="false"
-                app:backgroundTint="@null"
-                app:icon="@drawable/ic_compress_image"
-                app:iconTint="@color/tv_button_text_selector"
-                app:iconSize="20dp" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnCompress"
-                style="@style/Widget.Material3.Button"
-                android:background="@drawable/selector_tv_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="12dp"
-                android:text="@string/action_compress"
-                android:textColor="@color/tv_button_text_selector"
-                android:focusable="true"
-                android:focusableInTouchMode="false"
-                app:backgroundTint="@null"
-                app:icon="@drawable/ic_compress"
-                app:iconTint="@color/tv_button_text_selector"
-                app:iconSize="20dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnExtract"
-                style="@style/Widget.Material3.Button"
-                android:background="@drawable/selector_tv_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="12dp"
-                android:text="@string/action_extract_here"
-                android:textColor="@color/tv_button_text_selector"
-                android:focusable="true"
-                android:focusableInTouchMode="false"
-                app:backgroundTint="@null"
-                app:icon="@drawable/ic_extract"
-                app:iconTint="@color/tv_button_text_selector"
-                app:iconSize="20dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnDelete"
-                style="@style/Widget.Material3.Button"
-                android:background="@drawable/selector_tv_button_danger"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/action_delete"
-                android:textColor="@android:color/white"
-                android:focusable="true"
-                android:focusableInTouchMode="false"
-                app:backgroundTint="@null"
-                app:icon="@drawable/ic_delete"
-                app:iconTint="?attr/ufmDenied"
-                app:iconSize="20dp" />
-        </LinearLayout>
-
-    </LinearLayout>
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <!-- File List -->
     <androidx.recyclerview.widget.RecyclerView
@@ -658,7 +280,7 @@
         android:paddingHorizontal="@dimen/tv_safe_horizontal"
         android:paddingVertical="@dimen/margin_sm"
         android:paddingBottom="120dp"
-        app:layout_constraintTop_toBottomOf="@id/layoutSelectionBar"
+        app:layout_constraintTop_toBottomOf="@id/barrier_header"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

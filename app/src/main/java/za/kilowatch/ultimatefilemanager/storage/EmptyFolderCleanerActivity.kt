@@ -65,6 +65,9 @@ class EmptyFolderCleanerActivity : AppCompatActivity() {
     private lateinit var rowToggleProtectStandard: View
     private lateinit var checkProtectStandard: CheckBox
     private lateinit var layoutSelectionBar: View
+    private var tvToolbar: View? = null
+    private var btnCloseSelection: View? = null
+    private var tvHeaderFocusHintHelper: za.kilowatch.ultimatefilemanager.ui.TvHeaderFocusHintHelper? = null
     private lateinit var txtSelectionSummary: TextView
     private lateinit var btnSelectAll: View
     private lateinit var btnDeselectAll: View
@@ -158,6 +161,8 @@ class EmptyFolderCleanerActivity : AppCompatActivity() {
         rowToggleProtectStandard = findViewById(R.id.rowToggleProtectStandard)
         checkProtectStandard = findViewById(R.id.checkProtectStandard)
         layoutSelectionBar = findViewById(R.id.layoutSelectionBar)
+        tvToolbar = findViewById(R.id.toolbar)
+        btnCloseSelection = findViewById(R.id.btnCloseSelection)
         txtSelectionSummary = findViewById(R.id.txtSelectionSummary)
         btnSelectAll = findViewById(R.id.btnSelectAll)
         btnDeselectAll = findViewById(R.id.btnDeselectAll)
@@ -182,6 +187,12 @@ class EmptyFolderCleanerActivity : AppCompatActivity() {
         }
         btnSelectAll.setOnClickListener { viewModel.selectAll() }
         btnDeselectAll.setOnClickListener { viewModel.deselectAll() }
+        btnCloseSelection?.setOnClickListener { viewModel.deselectAll() }
+        if (isTv) {
+            tvHeaderFocusHintHelper = za.kilowatch.ultimatefilemanager.ui.TvHeaderFocusHintHelper(this).apply {
+                attachAll(btnBack, btnCloseSelection)
+            }
+        }
 
         rowToggleNomedia.setOnClickListener {
             viewModel.setIncludeNomediaOnly(!viewModel.includeNomediaOnly.value)
@@ -365,11 +376,17 @@ class EmptyFolderCleanerActivity : AppCompatActivity() {
         }
     }
 
+    override fun onPause() {
+        super.onPause()
+        tvHeaderFocusHintHelper?.dismiss()
+    }
+
     private fun renderState(state: EmptyFolderCleanerViewModel.UiState) {
         when (state) {
             is EmptyFolderCleanerViewModel.UiState.Idle -> {
                 layoutProgress.visibility = View.GONE
                 layoutSelectionBar.visibility = View.GONE
+                if (isTv) tvToolbar?.visibility = View.VISIBLE
                 recyclerEmptyFolders.visibility = View.GONE
                 fabCleanSelected?.visibility = View.GONE
                 btnCleanSelectedTv?.visibility = View.GONE
@@ -383,6 +400,7 @@ class EmptyFolderCleanerActivity : AppCompatActivity() {
                 layoutProgress.visibility = View.VISIBLE
                 btnCancelScan.visibility = View.VISIBLE
                 layoutSelectionBar.visibility = View.GONE
+                if (isTv) tvToolbar?.visibility = View.VISIBLE
                 layoutEmptyState.visibility = View.GONE
                 recyclerEmptyFolders.visibility = View.GONE
                 fabCleanSelected?.visibility = View.GONE
@@ -399,6 +417,7 @@ class EmptyFolderCleanerActivity : AppCompatActivity() {
                 layoutProgress.visibility = View.VISIBLE
                 btnCancelScan.visibility = View.GONE
                 layoutSelectionBar.visibility = View.GONE
+                if (isTv) tvToolbar?.visibility = View.VISIBLE
                 layoutEmptyState.visibility = View.GONE
                 recyclerEmptyFolders.visibility = View.GONE
                 fabCleanSelected?.visibility = View.GONE
@@ -415,6 +434,7 @@ class EmptyFolderCleanerActivity : AppCompatActivity() {
                 layoutProgress.visibility = View.GONE
                 if (state.candidates.isEmpty()) {
                     layoutSelectionBar.visibility = View.GONE
+                    if (isTv) tvToolbar?.visibility = View.VISIBLE
                     recyclerEmptyFolders.visibility = View.GONE
                     fabCleanSelected?.visibility = View.GONE
                     btnCleanSelectedTv?.visibility = View.GONE
@@ -424,11 +444,26 @@ class EmptyFolderCleanerActivity : AppCompatActivity() {
                     )
                 } else {
                     layoutEmptyState.visibility = View.GONE
-                    layoutSelectionBar.visibility = View.VISIBLE
                     recyclerEmptyFolders.visibility = View.VISIBLE
 
                     val selectedCount = state.selectedPaths.size
                     val totalCount = state.candidates.size
+                    if (isTv) {
+                        if (selectedCount > 0) {
+                            tvHeaderFocusHintHelper?.dismiss()
+                            tvToolbar?.visibility = View.GONE
+                            layoutSelectionBar.visibility = View.VISIBLE
+                        } else {
+                            val wasFocusedInSel = layoutSelectionBar.hasFocus()
+                            layoutSelectionBar.visibility = View.GONE
+                            tvToolbar?.visibility = View.VISIBLE
+                            if (wasFocusedInSel) {
+                                recyclerEmptyFolders.post { recyclerEmptyFolders.requestFocus() }
+                            }
+                        }
+                    } else {
+                        layoutSelectionBar.visibility = View.VISIBLE
+                    }
                     txtSelectionSummary.text = getString(
                         R.string.empty_cleaner_summary_selected,
                         selectedCount,
@@ -459,6 +494,7 @@ class EmptyFolderCleanerActivity : AppCompatActivity() {
             is EmptyFolderCleanerViewModel.UiState.Error -> {
                 layoutProgress.visibility = View.GONE
                 layoutSelectionBar.visibility = View.GONE
+                if (isTv) tvToolbar?.visibility = View.VISIBLE
                 recyclerEmptyFolders.visibility = View.GONE
                 fabCleanSelected?.visibility = View.GONE
                 btnCleanSelectedTv?.visibility = View.GONE

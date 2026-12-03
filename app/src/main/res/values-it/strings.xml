@@ -18798,6 +18798,29 @@ Elimina i contenuti all\'interno utilizzando la regola di ciascuna cartella (%1$
     <string name="delete_contents_already_empty">
 Le cartelle selezionate sono già vuote
 </string>
+
+    <!-- TV Contextual Selection Bar & Slide-Over Action Drawer -->
+    <string name="action_more">
+Di più
+</string>
+    <string name="tv_drawer_actions_title">
+Azioni
+</string>
+    <string name="tv_drawer_back_hint">
+Premi Indietro per chiudere
+</string>
+    <string name="tv_drawer_cat_selection_file">
+Selezione e file
+</string>
+    <string name="tv_drawer_cat_privacy_vault">
+Privacy e cassaforte
+</string>
+    <string name="tv_drawer_cat_archive_media">
+Archivio e media
+</string>
+    <string name="tv_drawer_cat_tools_utilities">
+Strumenti e utilità
+</string>
 </resources>
 
 

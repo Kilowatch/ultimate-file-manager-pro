@@ -2805,4 +2805,20 @@ class TabbedBrowserActivity : AppCompatActivity(),
             }
         }
     }
+
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this) &&
+            event.action == android.view.KeyEvent.ACTION_DOWN &&
+            event.keyCode == android.view.KeyEvent.KEYCODE_MENU
+        ) {
+            val activeFrag = getActiveFragment()
+            val handled = when (activeFrag) {
+                is FileBrowserFragment -> activeFrag.toggleTvSelectionDrawer()
+                is NetworkBrowserFragment -> activeFrag.toggleTvSelectionDrawer()
+                else -> false
+            }
+            if (handled) return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
 }

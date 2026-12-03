@@ -16,11 +16,10 @@
     <LinearLayout
         android:id="@+id/headerLayout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="72dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="10dp"
-        android:paddingVertical="12dp"
+        android:paddingHorizontal="12dp"
         android:background="@color/tv_glass_white_10"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -29,15 +28,16 @@
         <!-- Back button -->
         <ImageView
             android:id="@+id/btnTvBack"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:padding="10dp"
             android:src="@drawable/ic_arrow_back"
             android:contentDescription="@string/cd_back"
             android:clickable="true"
             android:focusable="true"
-            android:background="@drawable/selector_tv_button_yellow"
-            app:tint="@color/selector_tv_button_text" />
+            android:focusableInTouchMode="false"
+            android:background="@drawable/selector_tv_icon_btn"
+            app:tint="@color/tv_button_text_selector" />
 
         <!-- Title -->
         <TextView
@@ -48,7 +48,7 @@
             android:layout_marginHorizontal="12dp"
             android:text="@string/perm_query_apps_title"
             android:textColor="@color/tv_text_primary"
-            android:textSize="16sp"
+            android:textSize="18sp"
             android:fontFamily="sans-serif-black"
             android:maxLines="1"
             android:ellipsize="end" />
@@ -56,16 +56,117 @@
         <!-- Sort -->
         <ImageView
             android:id="@+id/btnSortApp"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:padding="10dp"
             android:src="@drawable/ic_sort"
+            android:contentDescription="@string/sort_and_filter"
             android:clickable="true"
             android:focusable="true"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            app:tint="@color/tv_icon_tint" />
+            android:focusableInTouchMode="false"
+            android:background="@drawable/selector_tv_icon_btn"
+            app:tint="@color/tv_button_text_selector" />
 
     </LinearLayout>
+
+    <!-- ─── Single 72dp Contextual Selection Header (replaces headerLayout in-place) ─── -->
+    <LinearLayout
+        android:id="@+id/layoutSelectionBar"
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="12dp"
+        android:background="@drawable/bg_tv_selection_header"
+        android:elevation="6dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/btnCloseSelection"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="10dp"
+            android:src="@drawable/ic_close"
+            android:contentDescription="@string/action_clear_selection"
+            android:clickable="true"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            android:background="@drawable/selector_tv_icon_btn"
+            app:tint="@color/tv_button_text_selector" />
+
+        <TextView
+            android:id="@+id/txtSelectionCount"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="8dp"
+            android:textColor="@color/tv_text_primary"
+            android:textSize="16sp"
+            android:fontFamily="sans-serif-black"
+            android:maxLines="1"
+            android:ellipsize="end"
+            tools:text="1 selected" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSelectAll"
+            style="@style/Widget.Material3.Button"
+            android:background="@drawable/selector_tv_button"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:layout_marginEnd="8dp"
+            android:paddingHorizontal="12dp"
+            android:text="@string/action_select_all"
+            android:textColor="@color/tv_button_text_selector"
+            android:textSize="12.5sp"
+            android:fontFamily="sans-serif-bold"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            app:backgroundTint="@null"
+            app:icon="@drawable/ic_select_all"
+            app:iconTint="@color/tv_button_text_selector"
+            app:iconSize="16dp"
+            app:iconPadding="4dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPillCopy"
+            style="@style/Widget.Material3.Button"
+            android:background="@drawable/selector_tv_button"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="14dp"
+            android:text="@string/extract"
+            android:textColor="@color/tv_button_text_selector"
+            android:textSize="12.5sp"
+            android:fontFamily="sans-serif-bold"
+            android:clickable="true"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            app:backgroundTint="@null"
+            app:icon="@drawable/ic_copy"
+            app:iconTint="@color/tv_button_text_selector"
+            app:iconSize="16dp"
+            app:iconPadding="4dp" />
+
+    </LinearLayout>
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrier_top_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="headerLayout,layoutSelectionBar" />
 
     <!-- ─── App count ───────────────────────────────────────────────── -->
     <TextView
@@ -77,112 +178,9 @@
         android:textColor="@color/tv_text_hint"
         android:textSize="12sp"
         android:fontFamily="sans-serif-medium"
-        app:layout_constraintTop_toBottomOf="@id/headerLayout"
+        app:layout_constraintTop_toBottomOf="@id/barrier_top_bar"
         app:layout_constraintStart_toStartOf="parent"
         tools:text="76 apps" />
-
-    <androidx.constraintlayout.widget.Barrier
-        android:id="@+id/barrier_header"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:barrierDirection="bottom"
-        app:constraint_referenced_ids="txtAppCount" />
-
-    <!-- ─── Selection Bar ───────────────────────────────────────────── -->
-    <LinearLayout
-        android:id="@+id/layoutSelectionBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingHorizontal="10dp"
-        android:background="@color/tv_glass_white_10"
-        android:elevation="6dp"
-        android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/barrier_header"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        tools:visibility="visible">
-
-        <ImageView
-            android:id="@+id/btnCloseSelection"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:padding="9dp"
-            android:src="@drawable/ic_close"
-            android:contentDescription="@string/action_clear_selection"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:focusable="true"
-            app:tint="@color/tv_icon_tint" />
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="6dp"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/txtSelectionCount"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/tv_text_primary"
-                android:textSize="14sp"
-                android:fontFamily="sans-serif-medium"
-                tools:text="1 selected" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSelectAll"
-                style="@style/Widget.Material3.Button"
-                android:background="@drawable/selector_tv_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/action_select_all"
-                android:textColor="@color/tv_button_text_selector"
-                android:focusable="true"
-                android:focusableInTouchMode="false"
-                app:backgroundTint="@null"
-                app:icon="@drawable/ic_check"
-                app:iconTint="@color/tv_button_text_selector"
-                app:iconSize="20dp" />
-
-        </LinearLayout>
-
-    </LinearLayout>
-
-    <!-- ─── Solid Bottom Action Bar ──────────────────────────────────── -->
-    <LinearLayout
-        android:id="@+id/layoutActionPillsScroll"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:paddingVertical="12dp"
-        android:background="@color/tv_glass_white_10"
-        android:elevation="12dp"
-        android:clickable="true"
-        android:focusable="false"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        tools:visibility="visible">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnPillCopy"
-            style="@style/Widget.Material3.Button"
-            app:backgroundTint="@null"
-            android:textColor="@color/tv_button_text_selector"
-            android:background="@drawable/selector_tv_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/extract"
-            android:clickable="true"
-            android:focusable="true"
-            app:icon="@drawable/ic_copy"
-            app:iconSize="18dp" />
-
-    </LinearLayout>
 
     <!-- ─── App List ────────────────────────────────────────────────── -->
     <androidx.recyclerview.widget.RecyclerView
@@ -192,8 +190,10 @@
         android:clipToPadding="false"
         android:nestedScrollingEnabled="true"
         android:paddingBottom="4dp"
-        app:layout_constraintTop_toBottomOf="@id/layoutSelectionBar"
-        app:layout_constraintBottom_toTopOf="@id/layoutActionPillsScroll"
+        android:scrollbars="vertical"
+        android:fadeScrollbars="true"
+        app:layout_constraintTop_toBottomOf="@id/txtAppCount"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         tools:listitem="@layout/item_app_twin_tv" />

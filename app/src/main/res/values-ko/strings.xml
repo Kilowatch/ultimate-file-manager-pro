@@ -18848,6 +18848,29 @@ RAW 파일은 읽기 전용입니다. 편집된 사본을 %1$s로 저장했습�
     <string name="delete_contents_already_empty">
 선택한 폴더가 이미 비어 있습니다.
 </string>
+
+    <!-- TV Contextual Selection Bar & Slide-Over Action Drawer -->
+    <string name="action_more">
+더
+</string>
+    <string name="tv_drawer_actions_title">
+행위
+</string>
+    <string name="tv_drawer_back_hint">
+닫으려면 뒤로를 누르세요.
+</string>
+    <string name="tv_drawer_cat_selection_file">
+선택 및 파일
+</string>
+    <string name="tv_drawer_cat_privacy_vault">
+개인정보 보호 및 금고
+</string>
+    <string name="tv_drawer_cat_archive_media">
+아카이브 및 미디어
+</string>
+    <string name="tv_drawer_cat_tools_utilities">
+도구 및 유틸리티
+</string>
 </resources>
 
 

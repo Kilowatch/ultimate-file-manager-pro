@@ -24,10 +24,11 @@
             android:layout_height="48dp"
             android:padding="10dp"
             android:src="@drawable/ic_arrow_back"
+            android:contentDescription="@string/cd_back"
             android:clickable="true"
             android:focusable="true"
             android:background="@drawable/selector_tv_icon_btn"
-            app:tint="@color/tv_text_primary" />
+            app:tint="@color/tv_button_text_selector" />
 
         <TextView
             android:id="@+id/txtTitle"
@@ -86,6 +87,130 @@
             app:tint="@color/tv_text_primary" />
     </LinearLayout>
 
+    <!-- Single 72dp Contextual Selection Header (replaces headerLayout in-place on TV) -->
+    <LinearLayout
+        android:id="@+id/layoutSelectionBar"
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="@dimen/tv_safe_horizontal"
+        android:background="@drawable/bg_tv_selection_header"
+        android:elevation="6dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/btnCloseSelection"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="10dp"
+            android:src="@drawable/ic_close"
+            android:contentDescription="@string/action_clear_selection"
+            android:clickable="true"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            android:background="@drawable/selector_tv_icon_btn"
+            app:tint="@color/tv_button_text_selector" />
+
+        <TextView
+            android:id="@+id/txtSelectionCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="12dp"
+            android:textColor="@color/tv_text_primary"
+            android:textSize="17sp"
+            android:fontFamily="sans-serif-black"
+            android:maxLines="1"
+            tools:text="3 selected" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSelectAll"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="14dp"
+            android:background="@drawable/selector_tv_button"
+            android:text="@string/action_select_all"
+            android:textColor="@color/tv_button_text_selector"
+            android:textSize="13sp"
+            android:fontFamily="sans-serif-bold"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            app:backgroundTint="@null"
+            app:icon="@drawable/ic_select_all"
+            app:iconTint="@color/tv_button_text_selector"
+            app:iconSize="18dp"
+            app:iconPadding="6dp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRestore"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:layout_marginEnd="10dp"
+            android:paddingHorizontal="16dp"
+            android:text="@string/recycle_bin_restore"
+            android:textColor="@color/tv_button_text_selector"
+            android:textSize="13sp"
+            android:fontFamily="sans-serif-bold"
+            android:background="@drawable/selector_tv_button"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            app:backgroundTint="@null"
+            app:icon="@drawable/ic_undo"
+            app:iconTint="@color/tv_button_text_selector"
+            app:iconSize="18dp"
+            app:iconPadding="6dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDeletePerm"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="16dp"
+            android:text="@string/recycle_bin_delete_perm"
+            android:textColor="@android:color/white"
+            android:textSize="13sp"
+            android:fontFamily="sans-serif-bold"
+            android:background="@drawable/selector_tv_button_danger"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            app:backgroundTint="@null"
+            app:icon="@drawable/ic_delete"
+            app:iconTint="@android:color/white"
+            app:iconSize="18dp"
+            app:iconPadding="6dp" />
+    </LinearLayout>
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrier_header"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="headerLayout,layoutSelectionBar" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerItems"
         android:layout_width="match_parent"
@@ -93,49 +218,11 @@
         android:clipToPadding="false"
         android:paddingHorizontal="@dimen/tv_safe_horizontal"
         android:paddingVertical="@dimen/margin_sm"
-        app:layout_constraintTop_toBottomOf="@id/headerLayout"
-        app:layout_constraintBottom_toTopOf="@id/layoutSelectionBar"
+        android:scrollbars="vertical"
+        android:fadeScrollbars="true"
+        app:layout_constraintTop_toBottomOf="@id/barrier_header"
+        app:layout_constraintBottom_toBottomOf="parent"
         tools:listitem="@layout/item_recycle_bin_tv" />
-
-    <LinearLayout
-        android:id="@+id/layoutSelectionBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:padding="12dp"
-        android:background="@color/tv_glass_white_15"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnRestore"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_weight="1"
-            android:layout_marginEnd="8dp"
-            android:text="@string/recycle_bin_restore"
-            android:textColor="?attr/ufmFocusFillText"
-            android:background="@drawable/bg_tv_btn_restore_selector"
-            app:backgroundTint="@null"
-            app:cornerRadius="12dp"
-            android:focusable="true"
-            android:fontFamily="sans-serif-medium" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDeletePerm"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_weight="1"
-            android:layout_marginStart="8dp"
-            android:text="@string/recycle_bin_delete_perm"
-            android:textColor="@color/white"
-            android:background="@drawable/bg_tv_btn_delete_selector"
-            app:backgroundTint="@null"
-            app:cornerRadius="12dp"
-            android:focusable="true"
-            android:fontFamily="sans-serif-medium" />
-    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/layoutEmpty"

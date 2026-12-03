@@ -18831,6 +18831,29 @@ Löscht den darin enthaltenen Inhalt mithilfe der eigenen Regel jedes Ordners (%
     <string name="delete_contents_already_empty">
 Ausgewählte Ordner sind bereits leer
 </string>
+
+    <!-- TV Contextual Selection Bar & Slide-Over Action Drawer -->
+    <string name="action_more">
+Mehr
+</string>
+    <string name="tv_drawer_actions_title">
+Aktionen
+</string>
+    <string name="tv_drawer_back_hint">
+Drücken Sie zum Schließen auf „Zurück“.
+</string>
+    <string name="tv_drawer_cat_selection_file">
+Auswahl &amp; Datei
+</string>
+    <string name="tv_drawer_cat_privacy_vault">
+Datenschutz und Tresor
+</string>
+    <string name="tv_drawer_cat_archive_media">
+Archiv &amp; Medien
+</string>
+    <string name="tv_drawer_cat_tools_utilities">
+Tools und Dienstprogramme
+</string>
 </resources>
 
 

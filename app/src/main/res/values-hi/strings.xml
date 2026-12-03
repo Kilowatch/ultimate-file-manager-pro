@@ -18825,6 +18825,29 @@ RAW फ़ाइलें केवल पढ़ने के लिए है�
     <string name="delete_contents_already_empty">
 चयनित फ़ोल्डर पहले से ही खाली हैं
 </string>
+
+    <!-- TV Contextual Selection Bar & Slide-Over Action Drawer -->
+    <string name="action_more">
+अधिक
+</string>
+    <string name="tv_drawer_actions_title">
+कार्रवाई
+</string>
+    <string name="tv_drawer_back_hint">
+बंद करने के लिए वापस दबाएँ
+</string>
+    <string name="tv_drawer_cat_selection_file">
+चयन एवं फ़ाइल
+</string>
+    <string name="tv_drawer_cat_privacy_vault">
+गोपनीयता और तिजोरी
+</string>
+    <string name="tv_drawer_cat_archive_media">
+पुरालेख और मीडिया
+</string>
+    <string name="tv_drawer_cat_tools_utilities">
+उपकरण एवं उपयोगिताएँ
+</string>
 </resources>
 
 
