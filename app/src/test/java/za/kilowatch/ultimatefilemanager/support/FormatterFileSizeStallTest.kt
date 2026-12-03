@@ -162,4 +162,63 @@ class FormatterFileSizeStallTest {
 
         assertFalse(CrashReportManager.isFormatterFileSizeStall(topFrame, stackTrace))
     }
+
+    @Test
+    fun identifiesIcuMeasureUnitHashMapGetFormatterFileSizeStall() {
+        val topFrame = StackTraceElement(
+            "java.util.HashMap",
+            "get",
+            "HashMap.java",
+            554
+        )
+        val stackTrace = arrayOf(
+            topFrame,
+            StackTraceElement("android.icu.util.MeasureUnit", "addUnit", "MeasureUnit.java", 777),
+            StackTraceElement("android.icu.util.MeasureUnit", "internalGetInstance", "MeasureUnit.java", 634),
+            StackTraceElement("android.icu.util.Currency", "getInstance", "Currency.java", 292),
+            StackTraceElement("android.icu.impl.number.CustomSymbolCurrency", "resolve", "CustomSymbolCurrency.java", 25),
+            StackTraceElement("android.icu.number.NumberPropertyMapper", "oldToNew", "NumberPropertyMapper.java", 118),
+            StackTraceElement("android.icu.number.NumberPropertyMapper", "create", "NumberPropertyMapper.java", 51),
+            StackTraceElement("android.icu.number.NumberFormatter", "fromDecimalFormat", "NumberFormatter.java", 544),
+            StackTraceElement("android.icu.text.DecimalFormat", "refreshFormatter", "DecimalFormat.java", 2377),
+            StackTraceElement("android.icu.text.DecimalFormat", "clone", "DecimalFormat.java", 503),
+            StackTraceElement("android.icu.text.NumberFormatServiceShim", "createInstance", "NumberFormatServiceShim.java", 92),
+            StackTraceElement("android.icu.text.NumberFormat", "getInstance", "NumberFormat.java", 1346),
+            StackTraceElement("android.icu.text.NumberFormat", "getInstance", "NumberFormat.java", 579),
+            StackTraceElement("android.text.format.Formatter", "getNumberFormatter", "Formatter.java", 128),
+            StackTraceElement("android.text.format.Formatter", "formatRoundedBytesResult", "Formatter.java", 163),
+            StackTraceElement("android.text.format.Formatter", "formatFileSize", "Formatter.java", 112),
+            StackTraceElement("android.text.format.Formatter", "formatFileSize", "Formatter.java", 103),
+            StackTraceElement("jk3", "b", "r8-map-id-15a1a19c7c875c399b036af2e756d133f06df297dcb28465d746e64726387805", 40),
+            StackTraceElement("ofa", "invoke", "r8-map-id-15a1a19c7c875c399b036af2e756d133f06df297dcb28465d746e64726387805", 13),
+            StackTraceElement("x1", "run", "r8-map-id-15a1a19c7c875c399b036af2e756d133f06df297dcb28465d746e64726387805", 573),
+            StackTraceElement("android.os.Handler", "handleCallback", "Handler.java", 958),
+            StackTraceElement("android.os.Handler", "dispatchMessage", "Handler.java", 99),
+            StackTraceElement("android.os.Looper", "loopOnce", "Looper.java", 205),
+            StackTraceElement("android.os.Looper", "loop", "Looper.java", 294),
+            StackTraceElement("android.app.ActivityThread", "main", "ActivityThread.java", 8177)
+        )
+
+        assertTrue(CrashReportManager.isFormatterFileSizeStall(topFrame, stackTrace))
+    }
+
+    @Test
+    fun rejectsHashMapGetWhenNotCalledByIcuOrFormatter() {
+        val topFrame = StackTraceElement(
+            "java.util.HashMap",
+            "get",
+            "HashMap.java",
+            554
+        )
+        val stackTrace = arrayOf(
+            topFrame,
+            StackTraceElement("za.kilowatch.ultimatefilemanager.storage.FileBrowserActivity", "updateUi", "FileBrowserActivity.kt", 100),
+            StackTraceElement("android.text.format.Formatter", "formatFileSize", "Formatter.java", 112),
+            StackTraceElement("android.os.Handler", "dispatchMessage", "Handler.java", 99),
+            StackTraceElement("android.os.Looper", "loopOnce", "Looper.java", 205),
+            StackTraceElement("android.app.ActivityThread", "main", "ActivityThread.java", 8177)
+        )
+
+        assertFalse(CrashReportManager.isFormatterFileSizeStall(topFrame, stackTrace))
+    }
 }

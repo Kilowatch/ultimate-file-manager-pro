@@ -374,9 +374,11 @@ object TransferManager {
         @Volatile private var lastUiProgressMs = 0L
         @Volatile private var lastUiFileIndex = -1
 
-        // notification throttle
+        // notification throttle & totalBytes formatting cache
         @Volatile private var lastNotifMs = 0L
         @Volatile private var lastNotifPercent = -1
+        private var lastNotifTotalBytes = Long.MIN_VALUE
+        private var lastNotifTotalStr = ""
 
         fun clearPendingUiProgress() {
             pendingUiProgress.set(null)
@@ -627,7 +629,14 @@ object TransferManager {
                     context.getString(R.string.file_fileindex_of_totalfiles_filename, fileIndex, totalFiles, fileName)
                 } else if (totalBytes > 0) {
                     val copied = android.text.format.Formatter.formatFileSize(context, bytesCopied)
-                    val total = android.text.format.Formatter.formatFileSize(context, totalBytes)
+                    val total = if (totalBytes == lastNotifTotalBytes) {
+                        lastNotifTotalStr
+                    } else {
+                        android.text.format.Formatter.formatFileSize(context, totalBytes).also {
+                            lastNotifTotalBytes = totalBytes
+                            lastNotifTotalStr = it
+                        }
+                    }
                     context.getString(R.string.copiedstr_totalstr, copied, total)
                 } else {
                     fileName

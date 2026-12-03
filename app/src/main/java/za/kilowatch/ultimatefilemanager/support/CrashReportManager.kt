@@ -1155,13 +1155,43 @@ object CrashReportManager {
             frame.className == "android.text.format.Formatter" && frame.methodName == "bidiWrap"
         }
 
-        // 1. Top frame must be in android.icu, java.text, android.text.format, or
-        //    the Formatter.bidiWrap locale/RTL helper chain (TextUtils / BidiFormatter / DisplayProperties / Optional)
+        // 1. Top frame must be in android.icu, java.text, android.text.format,
+        //    the Formatter.bidiWrap locale/RTL helper chain (TextUtils / BidiFormatter / DisplayProperties / Optional),
+        //    or an in-memory JDK collection/string leaf helper called directly by android.icu / android.text.format / java.text
+        //    (e.g. java.util.HashMap.get <- android.icu.util.MeasureUnit.addUnit <- Currency.getInstance <- NumberFormat.getInstance <- Formatter.getNumberFormatter)
+        val isIcuInMemoryLeafHelper =
+            (topFrame.className == "java.util.HashMap" ||
+             topFrame.className.startsWith("java.util.HashMap$") ||
+             topFrame.className == "java.util.LinkedHashMap" ||
+             topFrame.className.startsWith("java.util.LinkedHashMap$") ||
+             topFrame.className == "java.util.concurrent.ConcurrentHashMap" ||
+             topFrame.className.startsWith("java.util.concurrent.ConcurrentHashMap$") ||
+             topFrame.className == "java.util.ArrayList" ||
+             topFrame.className == "java.util.Arrays" ||
+             topFrame.className == "java.util.Locale" ||
+             topFrame.className == "java.lang.String" ||
+             topFrame.className == "java.lang.StringBuilder" ||
+             topFrame.className == "java.lang.AbstractStringBuilder") &&
+            mainStackTrace.drop(1).firstOrNull { frame ->
+                frame.className != topFrame.className &&
+                !frame.className.startsWith("java.util.HashMap") &&
+                !frame.className.startsWith("java.util.LinkedHashMap") &&
+                !frame.className.startsWith("java.util.concurrent.ConcurrentHashMap") &&
+                frame.className != "java.lang.AbstractStringBuilder" &&
+                frame.className != "java.lang.StringBuilder" &&
+                frame.className != "java.lang.String"
+            }?.let { caller ->
+                caller.className.startsWith("android.icu.") ||
+                caller.className.startsWith("android.text.format.") ||
+                caller.className.startsWith("java.text.")
+            } == true
+
         val isTopFrameFormatterOrIcu =
             topFrame.className == "android.text.format.Formatter" ||
             topFrame.className.startsWith("android.text.format.") ||
             topFrame.className.startsWith("android.icu.") ||
             topFrame.className.startsWith("java.text.") ||
+            isIcuInMemoryLeafHelper ||
             (hasFormatterBidiWrap && (
                 topFrame.className == "android.text.TextUtils" ||
                 topFrame.className == "android.text.BidiFormatter" ||
