@@ -6116,13 +6116,19 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                         val isSaf = currentDir is za.kilowatch.ultimatefilemanager.storage.SafFile ||
                                     za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(currentDir.absolutePath) ||
                                     za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this@FileBrowserActivity, currentDir.absolutePath)
+                        val trashFolder = za.kilowatch.ultimatefilemanager.recycle.RecycleBinManager.TRASH_FOLDER_NAME
                         val rawFiles = if (isSaf) {
                             za.kilowatch.ultimatefilemanager.storage.SafTreeManager.walkSafTopDown(this@FileBrowserActivity, currentDir.absolutePath)
                                 .filter { coroutineContext.ensureActive(); true }
+                                .filter {
+                                    val p = it.absolutePath
+                                    !p.contains("/$trashFolder/", ignoreCase = true) && !p.endsWith("/$trashFolder", ignoreCase = true)
+                                }
                                 .filter { !it.isDirectory && isFileVisible(it, showHidden, hiddenPaths) }
                                 .toList()
                         } else {
                             currentDir.walkTopDown()
+                                .onEnter { !it.name.equals(trashFolder, ignoreCase = true) }
                                 .filter { coroutineContext.ensureActive(); true }
                                 .filter { it.isFile && isFileVisible(it, showHidden, hiddenPaths) }
                                 .toList()
@@ -8027,9 +8033,18 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             dividerFlatView?.visibility = View.GONE
         }
 
-        popupView.findViewById<View>(R.id.menuItemCopyFolderPath)?.setOnClickListener {
-            popupWindow.dismiss()
-            copyCurrentFolderPathToClipboard()
+        val itemCopyFolderPath = popupView.findViewById<View>(R.id.menuItemCopyFolderPath)
+        val dividerCopyFolderPath = popupView.findViewById<View>(R.id.dividerCopyFolderPath)
+        if (isCategoryMode) {
+            itemCopyFolderPath?.visibility = View.GONE
+            dividerCopyFolderPath?.visibility = View.GONE
+        } else {
+            itemCopyFolderPath?.visibility = View.VISIBLE
+            dividerCopyFolderPath?.visibility = View.VISIBLE
+            itemCopyFolderPath?.setOnClickListener {
+                popupWindow.dismiss()
+                copyCurrentFolderPathToClipboard()
+            }
         }
 
         val itemEject = popupView.findViewById<View>(R.id.menuItemEjectDrive)

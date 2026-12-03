@@ -345,6 +345,8 @@ class FilesystemScanner(private val context: Context) {
     private fun shouldExclude(file: File, excludePaths: List<String>): Boolean {
         val path = file.absolutePath.lowercase()
         if (path.endsWith(".ufm_tmp")) return true
+        val trashSegment = "/${za.kilowatch.ultimatefilemanager.recycle.RecycleBinManager.TRASH_FOLDER_NAME.lowercase()}"
+        if (path.endsWith(trashSegment) || path.contains("$trashSegment/")) return true
         return excludePaths.any { path.contains(it) }
     }
 

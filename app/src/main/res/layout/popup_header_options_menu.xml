@@ -267,6 +267,7 @@
 
     <!-- Subtle Divider -->
     <View
+        android:id="@+id/dividerCopyFolderPath"
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginHorizontal="6dp"

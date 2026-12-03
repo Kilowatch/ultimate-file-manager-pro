@@ -139,6 +139,7 @@ class CategoryFilesActivity : AppCompatActivity() {
                 for (root in roots) {
                     try {
                         root.walkTopDown()
+                            .onEnter { !it.name.equals(za.kilowatch.ultimatefilemanager.recycle.RecycleBinManager.TRASH_FOLDER_NAME, ignoreCase = true) }
                             .filter { it.isFile && SortFilterSheet.matchesFilter(it, filterType) }
                             .forEach { found.add(it) }
                     } catch (_: Exception) { }

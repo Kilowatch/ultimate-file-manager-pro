@@ -256,7 +256,10 @@ class StorageAnalyzerEngine(private val context: Context) {
         var otherBytes = 0L; var otherCount = 0L
 
         try {
-            root.walkTopDown().filter { it.isFile }.forEach { file ->
+            root.walkTopDown()
+                .onEnter { !it.name.equals(za.kilowatch.ultimatefilemanager.recycle.RecycleBinManager.TRASH_FOLDER_NAME, ignoreCase = true) }
+                .filter { it.isFile }
+                .forEach { file ->
                 val ext  = file.extension.lowercase()
                 val size = file.length()
                 when {

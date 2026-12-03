@@ -195,6 +195,8 @@ interface FileIndexDao {
     @Query("""
         SELECT * FROM file_index
         WHERE isDirectory = 0 AND isHidden = 0 AND filename NOT LIKE '.%'
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
         ORDER BY lastModified DESC
         LIMIT :limit
     """)
@@ -333,6 +335,8 @@ interface FileIndexDao {
         SELECT extension, COUNT(*) as fileCount, SUM(size) as totalSize
         FROM file_index
         WHERE isDirectory = 0 AND storageId = :storageId
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
         GROUP BY extension
         ORDER BY totalSize DESC
     """)
@@ -342,6 +346,8 @@ interface FileIndexDao {
         SELECT mimeType as extension, COUNT(*) as fileCount, SUM(size) as totalSize
         FROM file_index
         WHERE isDirectory = 0 AND storageId = :storageId
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
         GROUP BY mimeType
         ORDER BY totalSize DESC
     """)
@@ -380,6 +386,8 @@ interface FileIndexDao {
     @Query("""
         SELECT * FROM file_index
         WHERE storageId = :storageId AND isDirectory = 0
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
         ORDER BY size DESC
         LIMIT :limit
     """)
@@ -390,6 +398,8 @@ interface FileIndexDao {
         WHERE isDirectory = 0 
           AND (:storageId = '' OR storageId = :storageId)
           AND size >= :minSize
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
           AND (
               folderPath = :folderPath COLLATE NOCASE
               OR folderPath = :folderPath || '/' COLLATE NOCASE
@@ -411,6 +421,8 @@ interface FileIndexDao {
         SELECT folderPath, SUM(size) as totalSize, COUNT(*) as fileCount
         FROM file_index
         WHERE isDirectory = 0 AND storageId = :storageId
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
         GROUP BY folderPath
         ORDER BY totalSize DESC
         LIMIT :limit
@@ -427,6 +439,8 @@ interface FileIndexDao {
         SELECT hash, COUNT(*) as fileCount, SUM(size) as totalSize
         FROM file_index
         WHERE hash != '' AND isDirectory = 0 AND storageId = :storageId
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
         GROUP BY hash
         HAVING fileCount > 1
         ORDER BY totalSize DESC
@@ -437,6 +451,8 @@ interface FileIndexDao {
     @Query("""
         SELECT * FROM file_index
         WHERE hash = :hash AND isDirectory = 0 AND storageId = :storageId
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
         ORDER BY path ASC
     """)
     suspend fun getFilesForHash(hash: String, storageId: String): List<FileIndex>
@@ -448,6 +464,8 @@ interface FileIndexDao {
     @Query("""
         SELECT * FROM file_index
         WHERE hash IN (:hashes) AND hash != '' AND isDirectory = 0 AND (:storageId = '' OR storageId = :storageId)
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
         ORDER BY hash, path ASC
     """)
     suspend fun getFilesForHashes(hashes: List<String>, storageId: String): List<FileIndex>
@@ -461,10 +479,14 @@ interface FileIndexDao {
         FROM file_index
         WHERE hash != '' AND isDirectory = 0 
           AND (:storageId = '' OR storageId = :storageId)
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
           AND hash IN (
               SELECT DISTINCT hash FROM file_index
               WHERE (:storageId = '' OR storageId = :storageId) 
                 AND isDirectory = 0 AND hash != ''
+                AND path NOT LIKE '%/.UFM_Recyclebin/%'
+                AND path NOT LIKE '%/.UFM_Recyclebin'
                 AND (
                     folderPath = :folderPath COLLATE NOCASE
                     OR folderPath = :folderPath || '/' COLLATE NOCASE
@@ -487,6 +509,8 @@ interface FileIndexDao {
     @Query("""
         SELECT * FROM file_index
         WHERE hash IN (:hashes) AND hash != '' AND isDirectory = 0 AND storageId = :storageId
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
           AND (folderPath = :folderPath OR folderPath LIKE :folderPath || '/%')
         ORDER BY hash, path ASC
     """)
@@ -507,6 +531,8 @@ interface FileIndexDao {
           AND lastModified < :beforeTimestamp
           AND path NOT LIKE '%/Android/data/%'
           AND path NOT LIKE '%/Android/obb/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
         ORDER BY lastModified ASC
         LIMIT :limit
     """)
@@ -521,6 +547,8 @@ interface FileIndexDao {
         SELECT * FROM file_index
         WHERE isDirectory = 0
           AND storageId = :storageId
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
           AND (
               path LIKE '%/cache/%'
            OR path LIKE '%/.cache/%'
@@ -544,6 +572,8 @@ interface FileIndexDao {
         FROM file_index
         WHERE isDirectory = 0
           AND storageId = :storageId
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
           AND (
               path LIKE '%/cache/%'
            OR path LIKE '%/.cache/%'
@@ -566,6 +596,8 @@ interface FileIndexDao {
         FROM file_index
         WHERE isDirectory = 0
           AND storageId = :storageId
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
           AND (folderPath LIKE '%/Download%' OR folderPath LIKE '%/Downloads%')
         GROUP BY extension
         ORDER BY totalSize DESC
@@ -576,6 +608,8 @@ interface FileIndexDao {
         SELECT * FROM file_index
         WHERE isDirectory = 0
           AND storageId = :storageId
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
           AND (folderPath LIKE '%/Download%' OR folderPath LIKE '%/Downloads%')
         ORDER BY size DESC
         LIMIT :limit
@@ -588,6 +622,8 @@ interface FileIndexDao {
         SELECT * FROM file_index
         WHERE isDirectory = 0
           AND storageId = :storageId
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
           AND (
               (:filterType = 0) OR
               (:filterType = 1 AND (extension IN ('jpg','jpeg','png','gif','bmp','webp','svg','heic','heif','avif','jxl','dng','cr2','cr3','crw','nef','nrw','arw','srf','sr2','raf','rw2','orf','pef','ptx','srw','x3f','erf','kdc','dcr','k25','mrw','mos','mef','3fr','rwl','iiq','raw'))) OR
@@ -636,6 +672,8 @@ interface FileIndexDao {
         SELECT * FROM file_index
         WHERE storageId = :storageId
           AND isDirectory = 0
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
           AND (:excludeSystem = 0 OR (path NOT LIKE '%/Android/data%' AND path NOT LIKE '%/Android/obb%'))
         ORDER BY folderPath ASC, filename COLLATE NOCASE ASC
     """)

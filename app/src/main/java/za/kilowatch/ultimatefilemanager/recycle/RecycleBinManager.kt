@@ -10,7 +10,7 @@ import za.kilowatch.ultimatefilemanager.network.toNetworkShare
 import java.io.File
 
 object RecycleBinManager {
-    private const val TRASH_FOLDER_NAME = ".UFM_Recyclebin"
+    const val TRASH_FOLDER_NAME = ".UFM_Recyclebin"
 
     private lateinit var dao: RecycleBinDao
     private lateinit var appContext: Context

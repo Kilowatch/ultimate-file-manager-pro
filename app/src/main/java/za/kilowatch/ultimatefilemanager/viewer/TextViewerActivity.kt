@@ -66,7 +66,9 @@ class TextViewerActivity : AppCompatActivity() {
     private lateinit var btnNextPage: ImageView
     private lateinit var txtPageIndicator: TextView
     private lateinit var btnEdit: ImageView
+    private var btnEditContainer: View? = null
     private lateinit var btnSave: View
+    private var defaultKeyListener: android.text.method.KeyListener? = null
 
     private var textSize = 13f
     private lateinit var scaleDetector: ScaleGestureDetector
@@ -195,6 +197,7 @@ class TextViewerActivity : AppCompatActivity() {
         scrollView = findViewById(R.id.scrollView)
         hScrollView = findViewById(R.id.hScrollView)
         txtContent = findViewById(R.id.txtContent)
+        defaultKeyListener = txtContent.keyListener
         txtLineNumbers = findViewById(R.id.txtLineNumbers)
         txtContent.isSaveEnabled = false
         txtLineNumbers.isSaveEnabled = false
@@ -205,6 +208,7 @@ class TextViewerActivity : AppCompatActivity() {
         btnNextPage = findViewById(R.id.btnNextPage)
         txtPageIndicator = findViewById(R.id.txtPageIndicator)
         btnEdit = findViewById(R.id.btnEdit)
+        btnEditContainer = findViewById(R.id.btnEditContainer)
         btnSave = findViewById(R.id.btnSave)
         updateCharWidths()
 
@@ -265,7 +269,7 @@ class TextViewerActivity : AppCompatActivity() {
         }
 
         btnEdit.setOnClickListener { toggleEditMode() }
-        btnSave.setOnClickListener { showSaveDialog() }
+        btnSave.setOnClickListener { onSaveClicked() }
 
         // ── In-document search setup ──────────────────────────────────
         val btnSearch = findViewById<ImageView>(R.id.btnSearch)
@@ -364,15 +368,20 @@ class TextViewerActivity : AppCompatActivity() {
     }
 
     override fun onBackPressed() {
+        if (isEditMode) updateModifiedState()
         if (isModified) {
             za.kilowatch.ultimatefilemanager.ui.UfmDialogHelper.showUnsavedChanges(
                 context = this,
-                onSave = { showSaveDialog() },
+                onSave = { onSaveClicked() },
                 onDiscard = { finish() }
             )
         } else {
             super.onBackPressed()
         }
+    }
+
+    private fun setEditButtonVisible(visible: Boolean) {
+        (btnEditContainer ?: btnEdit).visibility = if (visible) View.VISIBLE else View.GONE
     }
 
     override fun onPause() {
@@ -413,7 +422,14 @@ class TextViewerActivity : AppCompatActivity() {
             txtContent.setText(fullText)
             txtContent.textSize = textSize
             // ── Restore EditText editing capabilities (mobile and TV) ─────
-            txtContent.setKeyListener(android.text.method.TextKeyListener.getInstance())
+            // Preserve multiline inputType after restoring KeyListener; TextKeyListener.getInstance()
+            // reports single-line TYPE_CLASS_TEXT and causes TextView.setKeyListener() to call
+            // setSingleLine(true), collapsing the editor into a single line and blocking Enter.
+            txtContent.keyListener = defaultKeyListener ?: android.text.method.TextKeyListener.getInstance()
+            txtContent.inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or
+                android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            txtContent.isSingleLine = false
             txtContent.setCursorVisible(true)
             txtContent.setCustomSelectionActionModeCallback(null)
             txtContent.isEnabled = true
@@ -425,6 +441,7 @@ class TextViewerActivity : AppCompatActivity() {
                 val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
                 imm?.showSoftInput(txtContent, InputMethodManager.SHOW_IMPLICIT)
             }
+            setEditButtonVisible(false)
             btnSave.visibility = View.VISIBLE
             paginationBar.visibility = View.GONE
             txtLineNumbers.visibility = View.GONE
@@ -542,6 +559,7 @@ class TextViewerActivity : AppCompatActivity() {
                 txtContent.isFocusable = false
                 txtContent.isFocusableInTouchMode = false
             }
+            setEditButtonVisible(true)
             btnSave.visibility = View.GONE
             txtContent.background = null
             updateModifiedState()
@@ -565,6 +583,43 @@ class TextViewerActivity : AppCompatActivity() {
         val newText = txtContent.text.toString()
         val original = currentText.ifEmpty { allChunks.joinToString("\n") }
         isModified = newText != original
+    }
+
+    private fun onSaveClicked() {
+        if (!isModified && !isEditMode) return
+        val newText = if (isEditMode) txtContent.text.toString() else currentText.ifEmpty { allChunks.joinToString("\n") }
+        if (newText.isBlank()) {
+            Toast.makeText(this, R.string.cannot_save_empty_file, Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (isOfficeFile) {
+            showSaveDialog()
+        } else {
+            saveFileInPlace(newText)
+        }
+    }
+
+    private fun saveFileInPlace(content: String) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val origFile = File(originalFilePath)
+                val isRoot = (origFile is za.kilowatch.ultimatefilemanager.storage.RootFile ||
+                    za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(originalFilePath)) &&
+                    za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isAuthorized(this@TextViewerActivity)
+                val targetFile = if (isRoot) {
+                    val pDir = originalFilePath.substringBeforeLast('/', "")
+                    za.kilowatch.ultimatefilemanager.storage.RootFile(pDir, originalFileName, false)
+                } else {
+                    origFile
+                }
+                doSave(content, targetFile)
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(this@TextViewerActivity,
+                        getString(R.string.file_save_error, e.message), Toast.LENGTH_LONG).show()
+                }
+            }
+        }
     }
 
     private fun showSaveDialog() {
@@ -596,7 +651,7 @@ class TextViewerActivity : AppCompatActivity() {
                 Toast.makeText(this, R.string.filename_empty_error, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            val finalName = if (enteredName.contains(".")) enteredName else "$enteredName.$fileExtension"
+            val finalName = if (enteredName.contains(".") || fileExtension.isEmpty()) enteredName else "$enteredName.$fileExtension"
             dialog.dismiss()
             saveFile(newText, finalName)
         }
@@ -735,6 +790,14 @@ class TextViewerActivity : AppCompatActivity() {
                         emptyList()
                     }
                     isEditMode = false
+                    highlightingTextWatcher?.let { txtContent.removeTextChangedListener(it) }
+                    highlightingTextWatcher = null
+                    highlightDebounceHandler?.removeCallbacksAndMessages(null)
+                    highlightDebounceHandler = null
+                    highlightDebounceRunnable = null
+                    val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+                    imm?.hideSoftInputFromWindow(txtContent.windowToken, 0)
+                    setEditButtonVisible(true)
                     btnSave.visibility = View.GONE
                     txtContent.background = null
                     paginationBar.visibility = if (allChunks.size > 1) View.VISIBLE else View.GONE

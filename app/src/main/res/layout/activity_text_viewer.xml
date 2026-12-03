@@ -96,6 +96,7 @@
 
         <!-- Edit button -->
         <FrameLayout
+            android:id="@+id/btnEditContainer"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_marginStart="6dp"
