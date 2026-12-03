@@ -164,12 +164,13 @@
             android:focusable="true"
             android:paddingVertical="12dp"
             android:paddingHorizontal="28dp"
-            android:textColor="@color/black"
+            android:textColor="@color/tv_button_text_selector"
             android:fontFamily="sans-serif-black"
             android:textSize="18sp"
             android:textAllCaps="false"
             tools:text="Enable Elevated Access"
-            tools:visibility="visible" />
+            tools:visibility="visible" 
+        app:backgroundTint="@null"/>
 
         <!-- Download. Visible only when this manager is not installed. -->
         <com.google.android.material.button.MaterialButton
@@ -181,7 +182,7 @@
             android:focusable="true"
             android:paddingVertical="12dp"
             android:paddingHorizontal="28dp"
-            android:textColor="@color/black"
+            android:textColor="@color/tv_button_text_selector"
             android:fontFamily="sans-serif-black"
             android:textSize="18sp"
             android:textAllCaps="false"
@@ -189,7 +190,8 @@
             app:iconTint="@color/black"
             app:iconPadding="10dp"
             tools:text="Download Porter (APK)"
-            tools:visibility="visible" />
+            tools:visibility="visible" 
+        app:backgroundTint="@null"/>
 
         <!-- Open the manager app. Visible whenever it is installed. -->
         <com.google.android.material.button.MaterialButton
@@ -202,7 +204,7 @@
             android:focusable="true"
             android:paddingVertical="12dp"
             android:paddingHorizontal="28dp"
-            android:textColor="@color/black"
+            android:textColor="@color/tv_button_text_selector"
             android:fontFamily="sans-serif-black"
             android:textSize="18sp"
             android:textAllCaps="false"
@@ -211,7 +213,8 @@
             app:iconGravity="textEnd"
             app:iconPadding="10dp"
             tools:text="Open Porter Manager"
-            tools:visibility="visible" />
+            tools:visibility="visible" 
+        app:backgroundTint="@null"/>
 
     </LinearLayout>
 </LinearLayout>

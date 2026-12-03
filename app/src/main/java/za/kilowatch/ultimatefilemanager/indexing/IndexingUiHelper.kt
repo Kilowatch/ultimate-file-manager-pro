@@ -28,85 +28,32 @@ object IndexingUiHelper {
         onNotNow: () -> Unit
     ) {
         val isTv = DeviceUtils.isTvDevice(activity)
-        if (isTv) {
-            // Focus colours resolve through the palette (FR-05 / FR-07). The old
-            // try/catch is gone: `Activity.getColor` is API 23 and minSdk is 26,
-            // so it could never throw — and its `0xFFFFCC00` fallback was not even
-            // the right colour (today's focus yellow is #FFFBBF24). ColorblindPalette
-            // carries its own, correct fallback chain.
-            val yellow = ColorblindPalette.focusFill(activity)
-            val white  = activity.getColor(R.color.tv_text_primary)
-            val black  = ColorblindPalette.focusFillText(activity)
-            val glass  = 0x26FFFFFF.toInt()
+        val layoutRes = if (isTv) R.layout.dialog_indexing_offer_tv else R.layout.dialog_indexing_offer
+        val dialogView = LayoutInflater.from(activity).inflate(layoutRes, null)
+        val txtStorage = dialogView.findViewById<TextView>(R.id.txtStorageLabel)
+        txtStorage.text = storageLabel
 
-            val dialog = MaterialAlertDialogBuilder(activity, R.style.UFM_Dialog)
-                .setTitle(R.string.blazingfast_browsing)
-                .setMessage(
-                    "Indexing \"$storageLabel\" enables:\n\n" +
-                    "• Instant search across all files\n" +
-                    "• Faster folder loading\n" +
-                    "• Duplicate file detection\n\n" +
-                    activity.getString(R.string.this_only_needs_to_be_done_once_future_opens_are_always_incremental)
-                )
-                .setPositiveButton(activity.getString(R.string.index_now_recommended)) { _, _ -> onIndexNow() }
-                .setNegativeButton(activity.getString(R.string.not_now)) { _, _ ->
-                    IndexingRepository.getInstance(activity).setUserDeclinedIndexing(storageId)
-                    showIndexingReminderDialog(activity, onNotNow)
-                }
-                .create()
+        val btnIndexNow = dialogView.findViewById<android.view.View>(R.id.btnIndexNow)
+        val btnNotNow = dialogView.findViewById<android.view.View>(R.id.btnNotNow)
 
-            dialog.show()
+        val dialog = MaterialAlertDialogBuilder(activity, R.style.UFM_Dialog)
+            .setView(dialogView)
+            .create()
 
-            val yellowCsl = ColorStateList.valueOf(yellow)
-            val glassCsl  = ColorStateList.valueOf(glass)
-
-            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)?.apply {
-                backgroundTintList = yellowCsl
-                setTextColor(black)
-                // This listener is a no-op: both branches resolve to the focused
-                // fill, so the button looks identical focused or not. It predates
-                // Colorblind Mode and is left as-is rather than redesigned here —
-                // the positive button is deliberately always-highlighted. Routed
-                // through the palette all the same, so it follows the remap.
-                setOnFocusChangeListener { _, hasFocus ->
-                    backgroundTintList = if (hasFocus) ColorStateList.valueOf(ColorblindPalette.focusFill(activity)) else yellowCsl
-                }
-                requestFocus()
-            }
-            dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE)?.apply {
-                backgroundTintList = glassCsl
-                setTextColor(white)
-                setOnFocusChangeListener { _, hasFocus ->
-                    backgroundTintList = if (hasFocus) yellowCsl else glassCsl
-                    setTextColor(if (hasFocus) black else white)
-                }
-            }
-        } else {
-            val dialogView = LayoutInflater.from(activity).inflate(R.layout.dialog_indexing_offer, null)
-            val txtStorage = dialogView.findViewById<TextView>(R.id.txtStorageLabel)
-            txtStorage.text = storageLabel
-
-            val btnIndexNow = dialogView.findViewById<android.view.View>(R.id.btnIndexNow)
-            val btnNotNow = dialogView.findViewById<android.view.View>(R.id.btnNotNow)
-
-            val dialog = MaterialAlertDialogBuilder(activity, R.style.UFM_Dialog)
-                .setView(dialogView)
-                .create()
-
-            btnIndexNow.setOnClickListener {
-                dialog.dismiss()
-                onIndexNow()
-            }
-
-            btnNotNow.setOnClickListener {
-                dialog.dismiss()
-                IndexingRepository.getInstance(activity).setUserDeclinedIndexing(storageId)
-                showIndexingReminderDialog(activity, onNotNow)
-            }
-
-            dialog.show()
-            dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        btnIndexNow.setOnClickListener {
+            dialog.dismiss()
+            onIndexNow()
         }
+
+        btnNotNow.setOnClickListener {
+            dialog.dismiss()
+            IndexingRepository.getInstance(activity).setUserDeclinedIndexing(storageId)
+            showIndexingReminderDialog(activity, onNotNow)
+        }
+
+        dialog.show()
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        if (isTv) btnIndexNow.requestFocus()
     }
 
     fun showIndexingProgressDialog(
@@ -224,48 +171,22 @@ object IndexingUiHelper {
 
     fun showIndexingReminderDialog(activity: Activity, onDismiss: () -> Unit) {
         val isTv = DeviceUtils.isTvDevice(activity)
-        if (isTv) {
-            val yellow = ColorblindPalette.focusFill(activity)
-            val black  = ColorblindPalette.focusFillText(activity)
+        val layoutRes = if (isTv) R.layout.dialog_indexing_reminder_tv else R.layout.dialog_indexing_reminder
+        val dialogView = LayoutInflater.from(activity).inflate(layoutRes, null)
+        val btnOk = dialogView.findViewById<android.view.View>(R.id.btnOk)
 
-            val dialog = MaterialAlertDialogBuilder(activity, R.style.UFM_Dialog)
-                .setTitle(R.string.storage_indexer_reminder_title)
-                .setMessage(R.string.storage_indexer_reminder_message)
-                .setPositiveButton(R.string.btn_ok) { d, _ -> 
-                    d.dismiss()
-                    onDismiss()
-                }
-                .setOnCancelListener { 
-                    onDismiss()
-                }
-                .create()
+        val dialog = MaterialAlertDialogBuilder(activity, R.style.UFM_Dialog)
+            .setView(dialogView)
+            .setOnCancelListener { onDismiss() }
+            .create()
 
-            dialog.show()
-
-            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)?.apply {
-                backgroundTintList = ColorStateList.valueOf(yellow)
-                setTextColor(black)
-                setOnFocusChangeListener { _, hasFocus ->
-                    backgroundTintList = if (hasFocus) ColorStateList.valueOf(ColorblindPalette.focusFill(activity)) else ColorStateList.valueOf(yellow)
-                }
-                requestFocus()
-            }
-        } else {
-            val dialogView = LayoutInflater.from(activity).inflate(R.layout.dialog_indexing_reminder, null)
-            val btnOk = dialogView.findViewById<android.view.View>(R.id.btnOk)
-
-            val dialog = MaterialAlertDialogBuilder(activity, R.style.UFM_Dialog)
-                .setView(dialogView)
-                .setOnCancelListener { onDismiss() }
-                .create()
-
-            btnOk.setOnClickListener {
-                dialog.dismiss()
-                onDismiss()
-            }
-
-            dialog.show()
-            dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        btnOk.setOnClickListener {
+            dialog.dismiss()
+            onDismiss()
         }
+
+        dialog.show()
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        if (isTv) btnOk.requestFocus()
     }
 }

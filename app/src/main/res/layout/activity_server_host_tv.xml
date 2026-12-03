@@ -480,6 +480,9 @@
             <!-- Add Profile Button (TV Button) -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/fabAddProfile"
+                app:backgroundTint="@null"
+                android:textColor="@color/tv_button_text_selector"
+                android:background="@drawable/selector_tv_button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/add_profile"

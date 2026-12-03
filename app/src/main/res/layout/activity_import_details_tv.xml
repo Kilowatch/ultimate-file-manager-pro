@@ -170,6 +170,7 @@
             <!-- Import Button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnImportConfirm"
+                android:background="@drawable/selector_tv_button"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:text="@string/backup_import_action_btn"
@@ -177,8 +178,8 @@
                 android:insetBottom="0dp"
                 android:focusable="true"
                 app:cornerRadius="@dimen/card_radius_lg"
-                app:backgroundTint="@color/btn_save_bg_tint"
-                android:textColor="@android:color/white"
+                app:backgroundTint="@null"
+                android:textColor="@color/tv_button_text_selector"
                 app:layout_constraintBottom_toBottomOf="parent" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>

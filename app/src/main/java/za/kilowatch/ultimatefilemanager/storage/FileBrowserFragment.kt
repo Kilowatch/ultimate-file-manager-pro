@@ -3728,7 +3728,7 @@ class FileBrowserFragment : Fragment() {
 
     private fun startReindexingFlow(currentPath: String, recursive: Boolean) {
         val ctx = context ?: return
-        val dialogView = LayoutInflater.from(ctx).inflate(R.layout.dialog_reindex_progress, null)
+        val dialogView = LayoutInflater.from(ctx).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(ctx)) R.layout.dialog_reindex_progress_tv else R.layout.dialog_reindex_progress), null)
         
         val msgView = dialogView.findViewById<TextView>(R.id.txtMessage)
         if (recursive) {
@@ -4378,7 +4378,7 @@ class FileBrowserFragment : Fragment() {
 
     private fun showTargetChooserDialog(files: List<File>) {
         val ctx = context ?: return
-        val dialogView = LayoutInflater.from(ctx).inflate(R.layout.dialog_premium_target_chooser, null)
+        val dialogView = LayoutInflater.from(ctx).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(ctx)) R.layout.dialog_premium_target_chooser_tv else R.layout.dialog_premium_target_chooser), null)
         val dialog = MaterialAlertDialogBuilder(ctx, R.style.UFM_Dialog)
             .setView(dialogView)
             .create()

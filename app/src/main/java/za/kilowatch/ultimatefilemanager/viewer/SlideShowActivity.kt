@@ -1401,7 +1401,7 @@ class SlideShowActivity : AppCompatActivity() {
         val speeds = arrayOf("0.5s", "1.0s", "1.5s", "2.0s", "2.5s", "3.0s", "3.5s", "4.0s", "4.5s", "5.0s")
         val currentSelection = slideshowStep.coerceIn(0, 9)
 
-        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_slideshow_speed, null)
+        val dialogView = LayoutInflater.from(this).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_slideshow_speed_tv else R.layout.dialog_slideshow_speed), null)
         val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
             .setView(dialogView)
             .create()

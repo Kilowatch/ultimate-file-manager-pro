@@ -501,7 +501,7 @@ class BookmarkHubActivity : AppCompatActivity() {
     }
 
     private fun showCollectionHubDialog() {
-        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_bookmark_collection_hub, null)
+        val dialogView = LayoutInflater.from(this).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_bookmark_collection_hub_tv else R.layout.dialog_bookmark_collection_hub), null)
         val editSearchCollections = dialogView.findViewById<EditText>(R.id.editSearchCollections)
         val txtHubSubtitle = dialogView.findViewById<TextView>(R.id.txtHubSubtitle)
         val cardAllBookmarks = dialogView.findViewById<View>(R.id.cardAllBookmarks)
@@ -635,7 +635,7 @@ class BookmarkHubActivity : AppCompatActivity() {
     }
 
     private fun showGroupOptionsDialog(group: BookmarkGroupEntity) {
-        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_bookmark_collection_options, null)
+        val dialogView = LayoutInflater.from(this).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_bookmark_collection_options_tv else R.layout.dialog_bookmark_collection_options), null)
         val txtCollectionTitle = dialogView.findViewById<TextView>(R.id.txtCollectionTitle)
         val txtCollectionBadge = dialogView.findViewById<TextView>(R.id.txtCollectionBadge)
         val optToggleLock = dialogView.findViewById<LinearLayout>(R.id.optToggleLock)
@@ -702,7 +702,7 @@ class BookmarkHubActivity : AppCompatActivity() {
     }
 
     private fun showCreateNewGroupDialog() {
-        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_bookmark_create_group, null)
+        val dialogView = LayoutInflater.from(this).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_bookmark_create_group_tv else R.layout.dialog_bookmark_create_group), null)
         val edtGroupName = dialogView.findViewById<TextInputEditText>(R.id.edtGroupName)
         val layoutLockToggle = dialogView.findViewById<LinearLayout>(R.id.layoutLockToggle)
         val switchLockGroup = dialogView.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchLockGroup)
@@ -893,7 +893,7 @@ class BookmarkHubActivity : AppCompatActivity() {
     }
 
     private fun confirmDeleteEmptyGroup(group: BookmarkGroupEntity) {
-        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_bookmark_delete_confirm, null)
+        val dialogView = LayoutInflater.from(this).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_bookmark_delete_confirm_tv else R.layout.dialog_bookmark_delete_confirm), null)
         val txtTitle = dialogView.findViewById<TextView>(R.id.txtDeleteTitle)
         val txtMsg = dialogView.findViewById<TextView>(R.id.txtDeleteMessage)
         val btnDelete = dialogView.findViewById<MaterialButton>(R.id.btnConfirmDelete)
@@ -986,7 +986,7 @@ class BookmarkHubActivity : AppCompatActivity() {
     }
 
     private fun showNoteDialog(item: BookmarkEntity) {
-        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_bookmark_note_view, null)
+        val dialogView = LayoutInflater.from(this).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_bookmark_note_view_tv else R.layout.dialog_bookmark_note_view), null)
         val txtNoteTitle = dialogView.findViewById<TextView>(R.id.txtNoteTitle)
         val txtNoteBody = dialogView.findViewById<TextView>(R.id.txtNoteBody)
         val btnCopyText = dialogView.findViewById<MaterialButton>(R.id.btnCopyText)
@@ -1060,7 +1060,7 @@ class BookmarkHubActivity : AppCompatActivity() {
     }
 
     private fun showMoveGroupDialog(items: List<BookmarkEntity>) {
-        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_bookmark_move_group, null)
+        val dialogView = LayoutInflater.from(this).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_bookmark_move_group_tv else R.layout.dialog_bookmark_move_group), null)
         val layoutGroupItems = dialogView.findViewById<LinearLayout>(R.id.layoutGroupItems)
         val btnCancel = dialogView.findViewById<MaterialButton>(R.id.btnCancel)
 
@@ -1102,7 +1102,7 @@ class BookmarkHubActivity : AppCompatActivity() {
     }
 
     private fun showSortDialog() {
-        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_bookmark_sort, null)
+        val dialogView = LayoutInflater.from(this).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_bookmark_sort_tv else R.layout.dialog_bookmark_sort), null)
         val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
             .setView(dialogView)
             .create()
@@ -1217,7 +1217,7 @@ class BookmarkHubActivity : AppCompatActivity() {
 
     private fun performBatchDelete() {
         val itemsToDelete = allBookmarks.filter { adapter.selectedIds.contains(it.id) }
-        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_bookmark_delete_confirm, null)
+        val dialogView = LayoutInflater.from(this).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_bookmark_delete_confirm_tv else R.layout.dialog_bookmark_delete_confirm), null)
         val txtDeleteMessage = dialogView.findViewById<TextView>(R.id.txtDeleteMessage)
         val btnConfirmDelete = dialogView.findViewById<MaterialButton>(R.id.btnConfirmDelete)
         val btnCancel = dialogView.findViewById<MaterialButton>(R.id.btnCancel)
@@ -1256,7 +1256,7 @@ class BookmarkHubActivity : AppCompatActivity() {
             items.filter { it.groupId !in lockedGroupIds }
         }
 
-        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_bookmark_export, null)
+        val dialogView = LayoutInflater.from(this).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_bookmark_export_tv else R.layout.dialog_bookmark_export), null)
         val optExportHtml = dialogView.findViewById<View>(R.id.optExportHtml)
         val optExportMarkdown = dialogView.findViewById<View>(R.id.optExportMarkdown)
         val btnCancel = dialogView.findViewById<MaterialButton>(R.id.btnCancel)

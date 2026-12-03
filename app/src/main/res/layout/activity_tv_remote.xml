@@ -149,12 +149,16 @@
             <!-- ═══ Status Action Button (Directly on Background) ═══ -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnStatusAction"
+                app:backgroundTint="@null"
+                android:textColor="@color/tv_button_text_selector"
+                android:focusable="true"
+                android:background="@drawable/selector_tv_button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 android:text="@string/bt_remote_card_action_connect"
                 android:visibility="gone"
-                style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+                style="@style/Widget.Material3.Button"
                 app:strokeColor="?attr/colorPrimary" />
 
             <!-- ═══ NAV ROW: Back | Home (above D-pad, matching Google TV layout) ═══ -->
@@ -341,13 +345,16 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnDpadOk"
-                            style="@style/Widget.Material3Expressive.Button"
+                            style="@style/Widget.Material3.Button"
+                            app:backgroundTint="@null"
+                            android:focusable="true"
+                            android:background="@drawable/selector_tv_button"
                             android:layout_width="64dp"
                             android:layout_height="64dp"
                             android:layout_gravity="center"
                             android:text="OK"
                             android:textSize="14sp"
-                            android:textColor="?attr/colorOnPrimary"
+                            android:textColor="@color/tv_button_text_selector"
                             android:backgroundTint="?attr/colorPrimary"
                             app:autoSizeTextType="uniform"
                             app:autoSizeMinTextSize="10sp"
@@ -540,7 +547,11 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnKbBackspace"
-                        style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+                        style="@style/Widget.Material3.Button"
+                        app:backgroundTint="@null"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:focusable="true"
+                        android:background="@drawable/selector_tv_button"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -550,7 +561,11 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnKbClear"
-                        style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+                        style="@style/Widget.Material3.Button"
+                        app:backgroundTint="@null"
+                        android:textColor="@android:color/white"
+                        android:focusable="true"
+                        android:background="@drawable/selector_tv_button_danger"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -559,7 +574,11 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnKbEnter"
-                        style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+                        style="@style/Widget.Material3.Button"
+                        app:backgroundTint="@null"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:focusable="true"
+                        android:background="@drawable/selector_tv_button"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"

@@ -221,7 +221,7 @@ class KeyboardShortcutsActivity : AppCompatActivity() {
 
     private fun showRebindDialog(binding: KeyboardPreferenceManager.KeyBinding) {
         val currentDisplay = KeyboardPreferenceManager.getCustomBindingDisplay(this, binding.actionId)
-        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_keyboard_rebind, null)
+        val dialogView = LayoutInflater.from(this).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_keyboard_rebind_tv else R.layout.dialog_keyboard_rebind), null)
 
         val txtActionName = dialogView.findViewById<TextView>(R.id.txtActionName)
         val txtCurrentKey = dialogView.findViewById<TextView>(R.id.txtCurrentKey)
@@ -268,7 +268,7 @@ class KeyboardShortcutsActivity : AppCompatActivity() {
     }
 
     private fun showResetConfirmDialog() {
-        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_keyboard_shortcuts_reset_confirm, null)
+        val dialogView = LayoutInflater.from(this).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_keyboard_shortcuts_reset_confirm_tv else R.layout.dialog_keyboard_shortcuts_reset_confirm), null)
         val btnResetConfirm = dialogView.findViewById<View>(R.id.btnResetConfirm)
         val btnCancel = dialogView.findViewById<View>(R.id.btnCancel)
 

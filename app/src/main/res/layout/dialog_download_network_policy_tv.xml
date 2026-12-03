@@ -250,11 +250,14 @@
     <!-- Cancel Button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnCancelPolicy"
-        style="@style/Widget.Material3Expressive.Button.TextButton"
+        style="@style/Widget.Material3.Button"
+        app:backgroundTint="@null"
+        android:focusable="true"
+        android:background="@drawable/selector_tv_button"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:text="@string/cancel"
-        android:textColor="@color/tv_text_secondary"
+        android:textColor="@color/tv_button_text_selector"
         android:nextFocusUp="@id/cardReviewLegal" />
 
 </LinearLayout>

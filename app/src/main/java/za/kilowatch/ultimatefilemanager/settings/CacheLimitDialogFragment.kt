@@ -32,7 +32,7 @@ class CacheLimitDialogFragment : BottomSheetDialogFragment() {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         val themedInflater = inflater.cloneInContext(ContextThemeWrapper(requireActivity(), requireActivity().theme))
-        return themedInflater.inflate(R.layout.dialog_cache_limit_custom, container, false)
+        return themedInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(requireContext())) R.layout.dialog_cache_limit_custom_tv else R.layout.dialog_cache_limit_custom), container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

@@ -84,11 +84,12 @@
     <!-- Cancel Button (Full-width across 800dp dialog for flawless D-pad landing) -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnCancel"
+        android:background="@drawable/selector_tv_button"
         android:layout_width="match_parent"
         android:layout_height="50dp"
         android:layout_marginTop="16dp"
         android:text="@string/cancel"
-        android:textColor="@color/selector_tv_button_text_yellow"
+        android:textColor="@color/tv_button_text_selector"
         android:textSize="15sp"
         android:fontFamily="sans-serif-bold"
         android:textAllCaps="false"
@@ -96,7 +97,7 @@
         android:focusableInTouchMode="false"
         android:clickable="true"
         app:cornerRadius="25dp"
-        app:backgroundTint="@color/tv_button_bg_tint"
+        app:backgroundTint="@null"
         app:strokeColor="@color/tv_button_stroke"
         app:strokeWidth="1.5dp"
         app:rippleColor="#33000000"

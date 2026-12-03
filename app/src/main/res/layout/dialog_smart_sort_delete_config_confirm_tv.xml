@@ -59,6 +59,7 @@
     <!-- Confirm Delete Button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnDeleteConfirm"
+        android:background="@drawable/selector_tv_button_danger"
         android:layout_width="match_parent"
         android:layout_height="50dp"
         android:text="@string/smart_sort_delete_saved"
@@ -72,14 +73,16 @@
         app:iconGravity="textStart"
         app:iconPadding="8dp"
         app:iconTint="@android:color/white"
-        app:backgroundTint="?attr/ufmDenied"
+        app:backgroundTint="@null"
         android:focusable="true"
         android:layout_marginBottom="8dp" />
 
     <!-- Cancel Button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnCancel"
-        style="@style/Widget.Material3Expressive.Button.TextButton"
+        style="@style/Widget.Material3.Button"
+        app:backgroundTint="@null"
+        android:background="@drawable/selector_tv_button"
         android:layout_width="match_parent"
         android:layout_height="46dp"
         android:text="@string/cancel"
@@ -88,6 +91,6 @@
         android:insetBottom="0dp"
         app:cornerRadius="12dp"
         android:focusable="true"
-        android:textColor="@color/tv_text_secondary" />
+        android:textColor="@color/tv_button_text_selector" />
 
 </LinearLayout>

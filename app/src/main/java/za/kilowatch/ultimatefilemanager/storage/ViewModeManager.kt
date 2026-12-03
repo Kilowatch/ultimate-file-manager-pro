@@ -157,7 +157,7 @@ object ViewModeManager {
         }
 
         // Modern Mobile Dialog
-        val dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_select_view_mode, null)
+        val dialogView = LayoutInflater.from(context).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(context)) R.layout.dialog_select_view_mode_tv else R.layout.dialog_select_view_mode), null)
 
         val dialog = MaterialAlertDialogBuilder(context, R.style.UFM_Dialog)
             .setView(dialogView)

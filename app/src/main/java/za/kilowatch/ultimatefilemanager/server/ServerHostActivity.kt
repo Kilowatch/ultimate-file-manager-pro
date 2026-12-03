@@ -178,7 +178,7 @@ class ServerHostActivity : AppCompatActivity() {
                 // FTP does not support SSH key auth — require at least one profile with a password.
                 if (profileRepo.getAll().none { it.encryptedPassword.isNotEmpty() }) {
                     switchFtp.isChecked = false
-                    val dialogView = layoutInflater.inflate(R.layout.dialog_ftp_needs_password, null)
+                    val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_ftp_needs_password_tv else R.layout.dialog_ftp_needs_password), null)
                     val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
                         .setView(dialogView)
                         .create()
@@ -226,7 +226,7 @@ class ServerHostActivity : AppCompatActivity() {
                 startActivity(intent)
             },
             onDelete = { profile ->
-                val dialogView = layoutInflater.inflate(R.layout.dialog_delete_profile_confirm, null)
+                val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_delete_profile_confirm_tv else R.layout.dialog_delete_profile_confirm), null)
                 val txtMsg = dialogView.findViewById<TextView>(R.id.txtDeleteProfileMsg)
                 val btnDelete = dialogView.findViewById<View>(R.id.btnConfirmDeleteProfile)
                 val btnCancel = dialogView.findViewById<View>(R.id.btnCancelDeleteProfile)

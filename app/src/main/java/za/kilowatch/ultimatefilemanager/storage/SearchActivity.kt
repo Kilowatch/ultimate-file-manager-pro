@@ -547,7 +547,7 @@ class SearchActivity : AppCompatActivity() {
     }
 
     private fun showDriveSelectDialog() {
-        val view = layoutInflater.inflate(R.layout.dialog_search_drive_select, null)
+        val view = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_search_drive_select_tv else R.layout.dialog_search_drive_select), null)
         val layoutOptions = view.findViewById<LinearLayout>(R.id.layoutDriveOptions)
 
         val dlg = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)

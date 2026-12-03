@@ -155,10 +155,11 @@
                     android:focusable="true"
                     android:paddingVertical="12dp"
                     android:paddingHorizontal="28dp"
-                    android:textColor="@color/black"
+                    android:textColor="@color/tv_button_text_selector"
                     android:fontFamily="sans-serif-black"
                     android:textSize="18sp"
-                    android:textAllCaps="false" />
+                    android:textAllCaps="false" 
+        app:backgroundTint="@null"/>
 
                 <!-- Capability checkmarks -->
                 <LinearLayout
@@ -365,10 +366,11 @@
                 android:focusable="true"
                 android:paddingVertical="12dp"
                 android:paddingHorizontal="28dp"
-                android:textColor="@color/black"
+                android:textColor="@color/tv_button_text_selector"
                 android:fontFamily="sans-serif-black"
                 android:textSize="18sp"
-                android:textAllCaps="false" />
+                android:textAllCaps="false" 
+        app:backgroundTint="@null"/>
 
         </LinearLayout>
     </ScrollView>

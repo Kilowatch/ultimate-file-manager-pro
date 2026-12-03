@@ -43,42 +43,58 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnKbBackspace"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginEnd="4dp"
             android:text="@string/bt_remote_keyboard_backspace"
-            style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+            style="@style/Widget.Material3.Button"
             app:strokeColor="?attr/colorPrimary" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnKbTab"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginHorizontal="4dp"
             android:text="@string/bt_remote_keyboard_tab"
-            style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+            style="@style/Widget.Material3.Button"
             app:strokeColor="?attr/colorPrimary" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnKbEnter"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginHorizontal="4dp"
             android:text="@string/bt_remote_keyboard_enter"
-            style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+            style="@style/Widget.Material3.Button"
             app:strokeColor="?attr/colorPrimary" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnKbClear"
+            app:backgroundTint="@null"
+            android:textColor="@android:color/white"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button_danger"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="4dp"
             android:text="@string/bt_remote_keyboard_clear"
-            style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+            style="@style/Widget.Material3.Button"
             app:strokeColor="?attr/colorError" />
 
     </LinearLayout>
@@ -93,10 +109,14 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnKbSelectAll"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/bt_remote_keyboard_select_all"
-            style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+            style="@style/Widget.Material3.Button"
             app:strokeColor="?attr/colorPrimary" />
 
     </LinearLayout>

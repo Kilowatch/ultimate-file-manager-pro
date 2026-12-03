@@ -204,4 +204,69 @@ class TvFocusStandardAuditTest {
             violations.isEmpty()
         )
     }
+
+    @Test
+    fun noTvLayoutUsesTransparentTextButtonStyle() {
+        val layouts = collectTvLayouts()
+        val violations = mutableListOf<String>()
+        for (file in layouts) {
+            val rel = (file.parentFile?.parentFile?.parentFile?.name ?: "unknown") + "/res/layout/" + file.name
+            for (el in parseElements(file)) {
+                val tag = el.tagName
+                if (!tag.endsWith("Button") || tag.endsWith("RadioButton") || tag.endsWith("ImageButton")) continue
+                val style = el.getAttribute("style").trim()
+                if (style.contains("TextButton")) {
+                    val id = el.getAttribute("android:id").ifEmpty { "(no-id)" }
+                    violations += "$rel [$id]: uses transparent TextButton style=$style instead of selector_tv_button"
+                }
+            }
+        }
+
+        assertTrue(
+            "Found ${violations.size} TV buttons using transparent TextButton style:\n" +
+                violations.joinToString("\n"),
+            violations.isEmpty()
+        )
+    }
+
+    @Test
+    fun everyTvButtonUsesApprovedTvFocusSelectorOrStyle() {
+        val approvedBgs = yellowButtonDrawables + setOf(
+            "@drawable/selector_tv_button_danger",
+            "@drawable/bg_tv_btn_delete_selector",
+            "@drawable/bg_tv_btn_restore_selector",
+            "@drawable/tv_button_selector",
+            "@drawable/tv_button_selector_primary",
+            "@drawable/selector_tv_icon_btn",
+            "@drawable/selector_tv_media_btn"
+        )
+        val approvedStyles = setOf(
+            "@style/TvContinueButton",
+            "@style/TvGrantButton",
+            "@style/TvYellowFocusStyle"
+        )
+        val layouts = collectTvLayouts()
+        val violations = mutableListOf<String>()
+        for (file in layouts) {
+            val rel = (file.parentFile?.parentFile?.parentFile?.name ?: "unknown") + "/res/layout/" + file.name
+            for (el in parseElements(file)) {
+                val tag = el.tagName
+                if (!tag.endsWith("Button") || tag.endsWith("RadioButton") || tag.endsWith("ImageButton") || tag.contains("FloatingActionButton")) continue
+                val bg = el.getAttribute("android:background").trim()
+                val style = el.getAttribute("style").trim()
+                val tc = el.getAttribute("android:textColor").trim()
+                if (tc == "@color/selector_tv_toggle_btn_text") continue
+                if (bg !in approvedBgs && style !in approvedStyles) {
+                    val id = el.getAttribute("android:id").ifEmpty { "(no-id)" }
+                    violations += "$rel [$id]: Button missing approved TV focus selector/style (bg='$bg', style='$style', tc='$tc')"
+                }
+            }
+        }
+
+        assertTrue(
+            "Found ${violations.size} TV buttons missing an approved TV focus selector/style:\n" +
+                violations.take(40).joinToString("\n"),
+            violations.isEmpty()
+        )
+    }
 }

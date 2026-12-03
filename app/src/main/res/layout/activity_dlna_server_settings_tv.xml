@@ -278,7 +278,10 @@
                     <!-- Add Folder Button -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnAddFolder"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        style="@style/Widget.Material3.Button"
+                        app:backgroundTint="@null"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:background="@drawable/selector_tv_button"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:layout_marginTop="12dp"
@@ -312,6 +315,9 @@
             <!-- Save Button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSave"
+                app:backgroundTint="@null"
+                android:textColor="@color/tv_button_text_selector"
+                android:background="@drawable/selector_tv_button"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:text="@string/save"

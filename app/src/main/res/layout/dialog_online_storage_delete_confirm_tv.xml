@@ -91,26 +91,31 @@
         <!-- Danger Confirm Button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDeleteConfirm"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button_danger"
             android:layout_width="match_parent"
             android:layout_height="50dp"
             android:text="@string/network_delete_confirm_yes"
-            android:textColor="@color/white"
+            android:textColor="@android:color/white"
             android:textSize="15sp"
             android:fontFamily="sans-serif-bold"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             app:cornerRadius="12dp"
-            app:backgroundTint="?attr/ufmTvErrorRed" />
+            app:backgroundTint="@null" />
 
         <!-- Cancel Button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCancel"
-            style="@style/Widget.Material3Expressive.Button.TextButton"
+            style="@style/Widget.Material3.Button"
+            app:backgroundTint="@null"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button"
             android:layout_width="match_parent"
             android:layout_height="44dp"
             android:layout_marginTop="8dp"
             android:text="@string/cancel"
-            android:textColor="@color/tv_text_secondary"
+            android:textColor="@color/tv_button_text_selector"
             android:textSize="14.5sp"
             android:insetTop="0dp"
             android:insetBottom="0dp"

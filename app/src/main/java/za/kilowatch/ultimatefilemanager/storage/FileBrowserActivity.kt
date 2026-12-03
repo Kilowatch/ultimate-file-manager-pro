@@ -1042,7 +1042,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         actionIconRes: Int = R.drawable.ic_check_circle,
         onConfirm: () -> Unit
     ) {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_folder_confirm, null)
+        val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_folder_confirm_tv else R.layout.dialog_folder_confirm), null)
         val imgHero = dialogView.findViewById<ImageView>(R.id.imgPickerConfirmHero)
         val txtTitle = dialogView.findViewById<TextView>(R.id.txtPickerConfirmTitle)
         val txtSubtitle = dialogView.findViewById<TextView>(R.id.txtPickerConfirmSubtitle)
@@ -1432,7 +1432,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         val path = selectedKeyFilePath ?: return
         val fileName = java.io.File(path).name
 
-        val dialogView = layoutInflater.inflate(R.layout.dialog_confirm_use_cert, null)
+        val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_confirm_use_cert_tv else R.layout.dialog_confirm_use_cert), null)
         val txtFileName = dialogView.findViewById<TextView>(R.id.txtCertFileName)
         val txtPath = dialogView.findViewById<TextView>(R.id.txtCertPath)
         val btnConfirm = dialogView.findViewById<View>(R.id.btnConfirmUseCert)
@@ -2091,7 +2091,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
 
     private fun startReindexingFlow(currentPath: String, recursive: Boolean) {
         val ctx = this
-        val dialogView = LayoutInflater.from(ctx).inflate(R.layout.dialog_reindex_progress, null)
+        val dialogView = LayoutInflater.from(ctx).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(ctx)) R.layout.dialog_reindex_progress_tv else R.layout.dialog_reindex_progress), null)
         
         val msgView = dialogView.findViewById<TextView>(R.id.txtMessage)
         if (recursive) {
@@ -5179,7 +5179,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
     }
 
     private fun showTargetChooserDialog(files: List<File>) {
-        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_premium_target_chooser, null)
+        val dialogView = LayoutInflater.from(this).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_premium_target_chooser_tv else R.layout.dialog_premium_target_chooser), null)
         val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
             .setView(dialogView)
             .create()

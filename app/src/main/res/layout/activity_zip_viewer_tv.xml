@@ -65,22 +65,28 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnExtractAll"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
+            android:background="@drawable/selector_tv_button"
             android:layout_width="wrap_content"
             android:layout_height="40dp"
             android:text="@string/extract_all"
             android:textSize="12sp"
             android:focusable="true"
-            style="@style/Widget.Material3.Button.TonalButton" />
+            style="@style/Widget.Material3.Button" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnOptions"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
+            android:background="@drawable/selector_tv_button"
             android:layout_width="wrap_content"
             android:layout_height="40dp"
             android:layout_marginStart="8dp"
             android:text="@string/archive_item_options"
             android:textSize="12sp"
             android:focusable="true"
-            style="@style/Widget.Material3.Button.TonalButton" />
+            style="@style/Widget.Material3.Button" />
     </LinearLayout>
 
     <!-- Loading progress -->

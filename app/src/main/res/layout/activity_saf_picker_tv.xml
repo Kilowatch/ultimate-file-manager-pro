@@ -126,12 +126,13 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSelect"
+            android:background="@drawable/selector_tv_button"
             android:layout_width="wrap_content"
             android:layout_height="56dp"
             android:minWidth="300dp"
             android:text="@string/select_this_folder"
-            android:textColor="?attr/ufmFocusFillText"
-            app:backgroundTint="?attr/ufmFocusFill"
+            android:textColor="@color/tv_button_text_selector"
+            app:backgroundTint="@null"
             app:cornerRadius="12dp"
             android:focusable="true"
             android:fontFamily="sans-serif-black" />

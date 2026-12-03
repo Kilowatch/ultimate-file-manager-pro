@@ -680,7 +680,10 @@
     <!-- Apply Button (Sticky) -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnApplySort"
-        style="@style/ContinueButton"
+        style="@style/Widget.Material3.Button"
+        app:backgroundTint="@null"
+        android:textColor="@color/tv_button_text_selector"
+        android:background="@drawable/selector_tv_button"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:text="@string/apply"

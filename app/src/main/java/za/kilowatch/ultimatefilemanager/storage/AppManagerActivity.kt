@@ -554,7 +554,7 @@ class AppManagerActivity : AppCompatActivity() {
     private fun showExtractionSuccessDialog(fileName: String, wasXapk: Boolean) {
         val formatLabel = if (wasXapk) "XAPK" else "APK"
         if (!DeviceUtils.isTvDevice(this)) {
-            val dialogView = layoutInflater.inflate(R.layout.dialog_app_extract_success, null)
+            val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_app_extract_success_tv else R.layout.dialog_app_extract_success), null)
             val tvTitle = dialogView.findViewById<TextView>(R.id.tvExtractSuccessTitle)
             val tvFileName = dialogView.findViewById<TextView>(R.id.tvExtractFileName)
             val btnGotIt = dialogView.findViewById<View>(R.id.btnExtractGotIt)

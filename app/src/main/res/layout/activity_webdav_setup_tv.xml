@@ -331,6 +331,7 @@
             <!-- Connect Button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnConnect"
+                android:background="@drawable/selector_tv_button"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:text="@string/webdav_setup_connect"
@@ -339,8 +340,8 @@
                 android:focusable="true"
                 android:nextFocusUp="@+id/rowAllowInsecureTls"
                 app:cornerRadius="12dp"
-                app:backgroundTint="@color/btn_save_bg_tint"
-                android:textColor="@android:color/white" />
+                app:backgroundTint="@null"
+                android:textColor="@color/tv_button_text_selector" />
 
         </LinearLayout>
     </ScrollView>

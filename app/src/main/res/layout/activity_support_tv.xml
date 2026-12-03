@@ -737,13 +737,14 @@
                 <!-- Send Button -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSend"
-                    style="@style/Widget.MaterialComponents.Button"
+                    style="@style/Widget.Material3.Button"
+                    android:background="@drawable/selector_tv_button"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    app:backgroundTint="@color/selector_tv_button_yellow"
-                    android:textColor="@color/selector_tv_button_text_yellow"
+                    app:backgroundTint="@null"
+                    android:textColor="@color/tv_button_text_selector"
                     app:cornerRadius="26dp"
                     app:elevation="4dp"
                     android:text="@string/support_send"
@@ -754,7 +755,7 @@
                     app:iconGravity="textEnd"
                     app:iconPadding="10dp"
                     app:iconSize="20dp"
-                    app:iconTint="@color/selector_tv_button_text_yellow"
+                    app:iconTint="@color/tv_button_text_selector"
                     android:focusable="true"
                     android:clickable="true" />
 

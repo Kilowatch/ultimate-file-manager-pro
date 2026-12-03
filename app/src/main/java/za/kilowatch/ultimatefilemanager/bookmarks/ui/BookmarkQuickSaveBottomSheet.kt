@@ -183,7 +183,7 @@ class BookmarkQuickSaveBottomSheet : BottomSheetDialogFragment() {
 
     private fun showCreateNewGroupDialog() {
         val ctx = context ?: return
-        val dialogView = LayoutInflater.from(ctx).inflate(R.layout.dialog_bookmark_create_group, null)
+        val dialogView = LayoutInflater.from(ctx).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(ctx)) R.layout.dialog_bookmark_create_group_tv else R.layout.dialog_bookmark_create_group), null)
         val edtGroupName = dialogView.findViewById<TextInputEditText>(R.id.edtGroupName)
         val btnCreate = dialogView.findViewById<MaterialButton>(R.id.btnCreate)
         val btnCancel = dialogView.findViewById<MaterialButton>(R.id.btnCancel)

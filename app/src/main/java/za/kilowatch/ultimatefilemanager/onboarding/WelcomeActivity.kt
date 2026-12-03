@@ -260,7 +260,7 @@ class WelcomeActivity : AppCompatActivity() {
     }
 
     private fun showSelectedFoldersSetupDialog() {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_selected_folders_setup, null)
+        val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_selected_folders_setup_tv else R.layout.dialog_selected_folders_setup), null)
         val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
             .setView(dialogView)
             .setCancelable(true)
@@ -347,7 +347,7 @@ class WelcomeActivity : AppCompatActivity() {
     }
 
     private fun showStorageAccessChoiceDialog() {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_storage_access_choice, null)
+        val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_storage_access_choice_tv else R.layout.dialog_storage_access_choice), null)
         val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
             .setView(dialogView)
             .setCancelable(true)

@@ -64,7 +64,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:text="@string/storage_indexer_btn_exit"
-            android:textColor="@color/tv_text_secondary"
+            android:textColor="@color/tv_button_text_selector"
             android:focusable="true"
             android:layout_marginEnd="12dp" />
 

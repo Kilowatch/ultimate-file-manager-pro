@@ -229,7 +229,10 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnPickAuthorizedKeys"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.Material3.Button"
+                    app:backgroundTint="@null"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:background="@drawable/selector_tv_button"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/authorized_keys_pick"
@@ -277,7 +280,10 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSelectLocation"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.Material3.Button"
+                    app:backgroundTint="@null"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:background="@drawable/selector_tv_button"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/select_default_location"
@@ -290,6 +296,9 @@
             <!-- Save Button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSave"
+                app:backgroundTint="@null"
+                android:textColor="@color/tv_button_text_selector"
+                android:background="@drawable/selector_tv_button"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:text="@string/save"
@@ -301,6 +310,9 @@
             <!-- Delete Button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDelete"
+                app:backgroundTint="@null"
+                android:textColor="@android:color/white"
+                android:background="@drawable/selector_tv_button_danger"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:text="@string/delete"

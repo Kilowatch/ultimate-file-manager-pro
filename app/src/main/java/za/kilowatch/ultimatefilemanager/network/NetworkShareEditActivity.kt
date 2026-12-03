@@ -1770,7 +1770,7 @@ class NetworkShareEditActivity : AppCompatActivity() {
     private fun showSuccessDialog(share: NetworkShare) {
         val isTv = DeviceUtils.isTvDevice(this)
         val dialogView = LayoutInflater.from(this).inflate(
-            if (isTv) R.layout.dialog_connection_success
+            if (isTv) R.layout.dialog_connection_success_tv
             else      R.layout.dialog_connection_success_mobile,
             null
         )

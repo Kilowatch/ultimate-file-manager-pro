@@ -289,7 +289,7 @@
     <!-- TV Grant Button Style — uses backgroundTint CSL for yellow focus -->
     <style name="TvGrantButton" parent="Widget.Material3.Button.TonalButton">
         <item name="backgroundTint">@color/tv_button_bg_tint</item>
-        <item name="android:textColor">@color/tv_text_primary</item>
+        <item name="android:textColor">@color/tv_button_text_selector</item>
         <item name="cornerRadius">26dp</item>
         <item name="android:textSize">16sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
@@ -311,7 +311,7 @@
     <!-- TV Continue Button Style — yellow on focus, glass-white default -->
     <style name="TvContinueButton" parent="Widget.Material3.Button">
         <item name="backgroundTint">@color/tv_button_bg_tint</item>
-        <item name="android:textColor">@color/tv_text_primary</item>
+        <item name="android:textColor">@color/tv_button_text_selector</item>
         <item name="cornerRadius">28dp</item>
         <item name="android:textSize">16sp</item>
         <item name="android:textAllCaps">false</item>
@@ -399,6 +399,8 @@
     <!-- TV Yellow Focus style for buttons/spinners -->
     <style name="TvYellowFocusStyle">
         <item name="android:background">@drawable/selector_tv_button_yellow</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:textColor">@color/tv_button_text_selector</item>
         <item name="android:focusable">true</item>
         <item name="android:focusableInTouchMode">false</item>
         <item name="android:clickable">true</item>

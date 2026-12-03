@@ -73,23 +73,26 @@
     <!-- Confirm Button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSaveConfirm"
+        android:background="@drawable/selector_tv_button"
         android:layout_width="match_parent"
         android:layout_height="50dp"
         android:text="@string/smart_sort_save_config"
-        android:textColor="?attr/ufmFocusFillText"
+        android:textColor="@color/tv_button_text_selector"
         android:textSize="15sp"
         android:fontFamily="sans-serif-bold"
         android:insetTop="0dp"
         android:insetBottom="0dp"
         app:cornerRadius="12dp"
-        app:backgroundTint="@color/tv_accent"
+        app:backgroundTint="@null"
         android:focusable="true"
         android:layout_marginBottom="8dp" />
 
     <!-- Cancel Button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnCancel"
-        style="@style/Widget.Material3Expressive.Button.TextButton"
+        style="@style/Widget.Material3.Button"
+        app:backgroundTint="@null"
+        android:background="@drawable/selector_tv_button"
         android:layout_width="match_parent"
         android:layout_height="46dp"
         android:text="@string/cancel"
@@ -98,6 +101,6 @@
         android:insetBottom="0dp"
         app:cornerRadius="12dp"
         android:focusable="true"
-        android:textColor="@color/tv_text_secondary" />
+        android:textColor="@color/tv_button_text_selector" />
 
 </LinearLayout>

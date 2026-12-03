@@ -4209,7 +4209,7 @@ class NetworkBrowserFragment : Fragment() {
     private fun showPremiumTargetChooserDialog(localFiles: List<File>) {
         val ctx = context ?: return
         var proceeded = false
-        val dialogView = LayoutInflater.from(ctx).inflate(R.layout.dialog_premium_target_chooser, null)
+        val dialogView = LayoutInflater.from(ctx).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(ctx)) R.layout.dialog_premium_target_chooser_tv else R.layout.dialog_premium_target_chooser), null)
         val dialog = MaterialAlertDialogBuilder(ctx, com.google.android.material.R.style.ThemeOverlay_Material3_MaterialAlertDialog)
             .setView(dialogView)
             .create()

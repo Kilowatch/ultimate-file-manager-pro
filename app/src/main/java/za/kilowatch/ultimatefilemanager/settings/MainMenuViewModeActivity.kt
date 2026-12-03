@@ -241,7 +241,7 @@ class MainMenuViewModeActivity : AppCompatActivity() {
     }
 
     private fun showResetConfirmationDialog() {
-        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_reset_category_layout_confirm, null)
+        val dialogView = LayoutInflater.from(this).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_reset_category_layout_confirm_tv else R.layout.dialog_reset_category_layout_confirm), null)
         val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
             .setView(dialogView)
             .create()

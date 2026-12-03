@@ -133,7 +133,7 @@ class ViewModeBottomSheet : BottomSheetDialogFragment() {
         val cardReset = view.findViewById<View>(R.id.cardResetCategories) ?: return
         cardReset.setOnClickListener {
             val context = requireContext()
-            val dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_reset_category_layout_confirm, null)
+            val dialogView = LayoutInflater.from(context).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(context)) R.layout.dialog_reset_category_layout_confirm_tv else R.layout.dialog_reset_category_layout_confirm), null)
             val dialog = MaterialAlertDialogBuilder(context, R.style.UFM_Dialog)
                 .setView(dialogView)
                 .create()

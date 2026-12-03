@@ -102,7 +102,7 @@ object ViewerTransferHelper {
         onMoveSuccess: () -> Unit,
         onDismissOrCancel: () -> Unit = {}
     ) {
-        val dialogView = activity.layoutInflater.inflate(R.layout.dialog_viewer_transfer, null)
+        val dialogView = activity.layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(activity)) R.layout.dialog_viewer_transfer_tv else R.layout.dialog_viewer_transfer), null)
 
         val txtTitle = dialogView.findViewById<TextView>(R.id.txtTransferTitle)
         val txtSubtitle = dialogView.findViewById<TextView>(R.id.txtTransferSubtitle)

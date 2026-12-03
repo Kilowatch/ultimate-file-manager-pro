@@ -386,15 +386,16 @@
 
                         <com.google.android.material.button.MaterialButton
                              android:id="@+id/btnChangeOutput"
-                             style="@style/Widget.MaterialComponents.Button"
+                             style="@style/Widget.Material3.Button"
+                             android:background="@drawable/selector_tv_button"
                              android:layout_width="wrap_content"
                              android:layout_height="48dp"
                              android:text="@string/change"
                              android:textSize="16sp"
                              android:insetTop="0dp"
                              android:insetBottom="0dp"
-                             app:backgroundTint="@color/selector_tv_button_yellow"
-                             android:textColor="@color/selector_tv_button_text_yellow"
+                             app:backgroundTint="@null"
+                             android:textColor="@color/tv_button_text_selector"
                              app:cornerRadius="16dp"
                              android:focusable="true" />
                     </LinearLayout>
@@ -404,7 +405,8 @@
             <!-- Compress Button -->
             <com.google.android.material.button.MaterialButton
                  android:id="@+id/btnCompress"
-                 style="@style/Widget.MaterialComponents.Button"
+                 style="@style/Widget.Material3.Button"
+                 android:background="@drawable/selector_tv_button"
                  android:layout_width="match_parent"
                  android:layout_height="56dp"
                  android:layout_marginBottom="16dp"
@@ -412,8 +414,8 @@
                  android:textSize="18sp"
                  android:insetTop="0dp"
                  android:insetBottom="0dp"
-                 app:backgroundTint="@color/selector_tv_button_yellow"
-                 android:textColor="@color/selector_tv_button_text_yellow"
+                 app:backgroundTint="@null"
+                 android:textColor="@color/tv_button_text_selector"
                  app:cornerRadius="16dp"
                  android:focusable="true" />
 

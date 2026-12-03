@@ -130,14 +130,15 @@
     <!-- Apply Button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnApplySort"
+        android:background="@drawable/selector_tv_button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/apply"
-        android:textColor="@android:color/white"
+        android:textColor="@color/tv_button_text_selector"
         android:textSize="18sp"
         android:padding="12dp"
         android:focusable="true"
-        app:backgroundTint="#FF0284C7"
+        app:backgroundTint="@null"
         app:cornerRadius="8dp"
         android:layout_marginTop="@dimen/margin_lg" />
 

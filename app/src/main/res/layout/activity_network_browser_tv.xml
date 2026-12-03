@@ -485,31 +485,33 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSelectAll"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Material3.Button"
+                android:background="@drawable/selector_tv_button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/action_select_all"
-                android:textColor="@color/tv_accent"
+                android:textColor="@color/tv_button_text_selector"
                 android:focusable="true"
                 android:focusableInTouchMode="false"
-                app:backgroundTint="@color/tv_glass_white_10"
+                app:backgroundTint="@null"
                 app:icon="@drawable/ic_check"
-                app:iconTint="@color/tv_accent"
+                app:iconTint="@color/tv_button_text_selector"
                 app:iconSize="20dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnImageCompress"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Material3.Button"
+                android:background="@drawable/selector_tv_button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="12dp"
                 android:text="@string/action_compress_image"
-                android:textColor="@color/tv_accent"
+                android:textColor="@color/tv_button_text_selector"
                 android:focusable="true"
                 android:focusableInTouchMode="false"
-                app:backgroundTint="@color/tv_glass_white_10"
+                app:backgroundTint="@null"
                 app:icon="@drawable/ic_compress_image"
-                app:iconTint="@color/tv_accent"
+                app:iconTint="@color/tv_button_text_selector"
                 app:iconSize="20dp" />
 
             <View
@@ -519,44 +521,47 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCompress"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Material3.Button"
+                android:background="@drawable/selector_tv_button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="12dp"
                 android:text="@string/action_compress"
-                android:textColor="@color/tv_accent"
+                android:textColor="@color/tv_button_text_selector"
                 android:focusable="true"
                 android:focusableInTouchMode="false"
-                app:backgroundTint="@color/tv_glass_white_10"
+                app:backgroundTint="@null"
                 app:icon="@drawable/ic_compress"
-                app:iconTint="@color/tv_accent"
+                app:iconTint="@color/tv_button_text_selector"
                 app:iconSize="20dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnExtract"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Material3.Button"
+                android:background="@drawable/selector_tv_button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="12dp"
                 android:text="@string/action_extract_here"
-                android:textColor="@color/tv_accent"
+                android:textColor="@color/tv_button_text_selector"
                 android:focusable="true"
                 android:focusableInTouchMode="false"
-                app:backgroundTint="@color/tv_glass_white_10"
+                app:backgroundTint="@null"
                 app:icon="@drawable/ic_extract"
-                app:iconTint="@color/tv_accent"
+                app:iconTint="@color/tv_button_text_selector"
                 app:iconSize="20dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDelete"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Material3.Button"
+                android:background="@drawable/selector_tv_button_danger"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/action_delete"
-                android:textColor="?attr/ufmDenied"
+                android:textColor="@android:color/white"
                 android:focusable="true"
                 android:focusableInTouchMode="false"
-                app:backgroundTint="?attr/ufmDeleteTint"
+                app:backgroundTint="@null"
                 app:icon="@drawable/ic_delete"
                 app:iconTint="?attr/ufmDenied"
                 app:iconSize="20dp" />
@@ -642,14 +647,15 @@
             <!-- Clear all -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnTvClearClipboard"
+                android:background="@drawable/selector_tv_button_danger"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
                 android:layout_marginEnd="12dp"
                 android:text="@string/clear_all"
-                android:textColor="?attr/ufmDenied"
+                android:textColor="@android:color/white"
                 android:textSize="14sp"
                 android:fontFamily="sans-serif-medium"
-                app:backgroundTint="@color/tv_glass_white_10"
+                app:backgroundTint="@null"
                 app:cornerRadius="12dp"
                 android:focusable="true"
                 android:focusableInTouchMode="false" />
@@ -657,17 +663,18 @@
             <!-- Paste Here -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnTvPasteHere"
+                android:background="@drawable/selector_tv_button"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
                 android:minWidth="200dp"
                 android:text="@string/paste_here"
-                android:textColor="?attr/ufmFocusFillText"
+                android:textColor="@color/tv_button_text_selector"
                 android:textSize="14sp"
                 android:fontFamily="sans-serif-black"
-                app:backgroundTint="?attr/ufmFocusFill"
+                app:backgroundTint="@null"
                 app:cornerRadius="12dp"
                 app:icon="@drawable/ic_paste"
-                app:iconTint="?attr/ufmFocusFillText"
+                app:iconTint="@color/tv_button_text_selector"
                 android:focusable="true"
                 android:focusableInTouchMode="false" />
 

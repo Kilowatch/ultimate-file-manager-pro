@@ -100,11 +100,13 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnVpnContinue"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                style="@style/Widget.Material3.Button"
+                app:backgroundTint="@null"
+                android:background="@drawable/selector_tv_button"
                 android:layout_width="wrap_content"
                 android:layout_height="44dp"
                 android:text="@string/vpn_warning_continue"
-                android:textColor="@color/vpn_warning_amber"
+                android:textColor="@color/tv_button_text_selector"
                 android:textSize="13sp"
                 android:focusable="true"
                 android:focusableInTouchMode="false"
@@ -116,17 +118,18 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnVpnClose"
-                style="@style/Widget.MaterialComponents.Button"
+                style="@style/Widget.Material3.Button"
+                android:background="@drawable/selector_tv_button"
                 android:layout_width="wrap_content"
                 android:layout_height="44dp"
                 android:text="@string/vpn_warning_close"
-                android:textColor="@color/white"
+                android:textColor="@color/tv_button_text_selector"
                 android:textSize="13sp"
                 android:focusable="true"
                 android:focusableInTouchMode="false"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                app:backgroundTint="@color/vpn_warning_amber"
+                app:backgroundTint="@null"
                 app:cornerRadius="12dp"
                 app:elevation="0dp" />
         </LinearLayout>

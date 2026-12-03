@@ -56,12 +56,14 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnDeleteAnyway"
-        style="@style/Widget.MaterialComponents.Button"
+        style="@style/Widget.Material3.Button"
+        android:focusable="true"
+        android:background="@drawable/selector_tv_button_danger"
         android:layout_width="match_parent"
         android:layout_height="64dp"
         android:text="@string/analyzer_delete_anyway"
-        android:textColor="@color/selector_tv_btn_error_text"
-        app:backgroundTint="@color/selector_tv_btn_error_bg"
+        android:textColor="@android:color/white"
+        app:backgroundTint="@null"
         app:cornerRadius="12dp"
         android:layout_marginBottom="12dp"
         android:nextFocusDown="@id/btnCancel" />

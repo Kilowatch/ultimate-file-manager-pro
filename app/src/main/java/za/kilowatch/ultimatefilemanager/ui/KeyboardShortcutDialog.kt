@@ -18,7 +18,7 @@ object KeyboardShortcutDialog {
 
     fun show(activity: Activity) {
         if (DeviceUtils.isTvDevice(activity)) return
-        val dialogView = activity.layoutInflater.inflate(R.layout.dialog_keyboard_shortcuts, null)
+        val dialogView = activity.layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(activity)) R.layout.dialog_keyboard_shortcuts_tv else R.layout.dialog_keyboard_shortcuts), null)
 
         val recycler = dialogView.findViewById<RecyclerView>(R.id.recyclerShortcuts)
         val btnClose = dialogView.findViewById<View>(R.id.btnCloseDialog)

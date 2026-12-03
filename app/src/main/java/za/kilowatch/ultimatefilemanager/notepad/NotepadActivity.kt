@@ -302,7 +302,7 @@ class NotepadActivity : AppCompatActivity() {
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()
         } else {
-            val dialogView = layoutInflater.inflate(R.layout.dialog_notepad_format, null)
+            val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_notepad_format_tv else R.layout.dialog_notepad_format), null)
             val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
                 .setView(dialogView)
                 .setCancelable(true)

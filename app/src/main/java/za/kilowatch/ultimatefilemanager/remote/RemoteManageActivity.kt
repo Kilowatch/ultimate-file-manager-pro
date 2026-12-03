@@ -329,7 +329,7 @@ class RemoteManageActivity : AppCompatActivity() {
      * Shown whenever the user taps "Import CA Certificate".
      */
     private fun showCaInfoDialog() {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_custom_ca_info, null)
+        val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_custom_ca_info_tv else R.layout.dialog_custom_ca_info), null)
         val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
             .setView(dialogView)
             .create()
@@ -354,7 +354,7 @@ class RemoteManageActivity : AppCompatActivity() {
     }
 
     private fun promptPkcs12Password(path: String) {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_cert_password, null)
+        val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_cert_password_tv else R.layout.dialog_cert_password), null)
         val edtPassword = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.edtCertPassword)
         val btnConfirm = dialogView.findViewById<View>(R.id.btnConfirmCertPassword)
         val btnCancel = dialogView.findViewById<View>(R.id.btnCancelCertPassword)
@@ -409,7 +409,7 @@ class RemoteManageActivity : AppCompatActivity() {
     }
 
     private fun promptRemoveCert() {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_remove_cert_confirm, null)
+        val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_remove_cert_confirm_tv else R.layout.dialog_remove_cert_confirm), null)
         val btnRemove = dialogView.findViewById<View>(R.id.btnConfirmRemoveCert)
         val btnCancel = dialogView.findViewById<View>(R.id.btnCancelRemoveCert)
 

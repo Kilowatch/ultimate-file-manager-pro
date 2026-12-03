@@ -110,7 +110,7 @@ class FileTagsSettingsActivity : AppCompatActivity() {
     }
 
     private fun showDeleteConfirmDialog(tag: String) {
-        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_file_tag_delete_confirm, null)
+        val dialogView = LayoutInflater.from(this).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_file_tag_delete_confirm_tv else R.layout.dialog_file_tag_delete_confirm), null)
 
         val txtMessage = dialogView.findViewById<TextView>(R.id.txtMessage)
         val btnDeleteConfirm = dialogView.findViewById<View>(R.id.btnDeleteConfirm)
@@ -139,7 +139,7 @@ class FileTagsSettingsActivity : AppCompatActivity() {
     }
 
     private fun showClearAllConfirmDialog() {
-        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_file_tags_clear_all_confirm, null)
+        val dialogView = LayoutInflater.from(this).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_file_tags_clear_all_confirm_tv else R.layout.dialog_file_tags_clear_all_confirm), null)
 
         val btnClearConfirm = dialogView.findViewById<View>(R.id.btnClearConfirm)
         val btnCancel = dialogView.findViewById<View>(R.id.btnCancel)

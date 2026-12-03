@@ -321,7 +321,8 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAuthenticate"
-                style="@style/Widget.MaterialComponents.Button"
+                style="@style/Widget.Material3.Button"
+                android:background="@drawable/selector_tv_button"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginTop="12dp"
@@ -331,8 +332,8 @@
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 app:cornerRadius="20dp"
-                app:backgroundTint="@color/selector_tv_button_yellow"
-                android:textColor="@color/selector_tv_button_text_yellow"
+                app:backgroundTint="@null"
+                android:textColor="@color/tv_button_text_selector"
                 app:elevation="8dp"
                 android:focusable="true"
                 android:nextFocusUp="@+id/chipRclone" />

@@ -1681,7 +1681,12 @@ class StorageBrowserActivity : AppCompatActivity() {
         if (configExists) detectedItems.add("• " + getString(R.string.auto_restore_detected_config))
         if (themeExists) detectedItems.add("• " + getString(R.string.auto_restore_detected_theme))
 
-        val dialogView = layoutInflater.inflate(R.layout.dialog_auto_restore_offer, null)
+        val layoutRes = if (DeviceUtils.isTvDevice(this)) {
+            R.layout.dialog_auto_restore_offer_tv
+        } else {
+            R.layout.dialog_auto_restore_offer
+        }
+        val dialogView = layoutInflater.inflate(layoutRes, null)
         val txtDetected = dialogView.findViewById<TextView>(R.id.txtAutoRestoreDetected)
         txtDetected.text = detectedItems.joinToString("\n")
 
@@ -2552,7 +2557,7 @@ class StorageBrowserActivity : AppCompatActivity() {
 
 
     private fun showColorSelectionPopup() {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_tile_color_select, null)
+        val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_tile_color_select_tv else R.layout.dialog_tile_color_select), null)
         val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
             .setView(dialogView)
             .setCancelable(true)
@@ -4346,7 +4351,7 @@ class StorageBrowserActivity : AppCompatActivity() {
     }
 
     private fun showAddOptionsDialog() {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_add_menu_options, null)
+        val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_add_menu_options_tv else R.layout.dialog_add_menu_options), null)
         val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
             .setView(dialogView)
             .create()
@@ -4370,7 +4375,7 @@ class StorageBrowserActivity : AppCompatActivity() {
     }
 
     private fun showCreateHeaderDialog() {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_create_custom_header, null)
+        val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_create_custom_header_tv else R.layout.dialog_create_custom_header), null)
         val edtTitle = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.edtHeaderTitle)
         val tilTitle = dialogView.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilHeaderTitle)
 
@@ -4476,7 +4481,7 @@ class StorageBrowserActivity : AppCompatActivity() {
         val allIcons = za.kilowatch.ultimatefilemanager.settings.ALL_BUILTIN_ICONS
         val density = resources.displayMetrics.density
 
-        val dialogView = layoutInflater.inflate(R.layout.dialog_custom_tile_icon_picker, null)
+        val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_custom_tile_icon_picker_tv else R.layout.dialog_custom_tile_icon_picker), null)
         val rv = dialogView.findViewById<RecyclerView>(R.id.rvIconPicker)
         val btnBrowse = dialogView.findViewById<View>(R.id.btnBrowseIcon)
         val btnDone = dialogView.findViewById<View>(R.id.btnDoneIconPicker)
@@ -4623,7 +4628,7 @@ class StorageBrowserActivity : AppCompatActivity() {
                 }
                 .safeShow()
         } else {
-            val dialogView = layoutInflater.inflate(R.layout.dialog_custom_tile_options, null)
+            val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_custom_tile_options_tv else R.layout.dialog_custom_tile_options), null)
             val imgHeaderIcon = dialogView.findViewById<ImageView>(R.id.imgCustomTileHeaderIcon)
             val txtHeaderTitle = dialogView.findViewById<TextView>(R.id.txtCustomTileHeaderTitle)
             val txtHeaderSubtitle = dialogView.findViewById<TextView>(R.id.txtCustomTileHeaderSubtitle)
@@ -4928,7 +4933,7 @@ class StorageBrowserActivity : AppCompatActivity() {
                 onPositive = { deleteCustomTileInternal(item) }
             )
         } else {
-            val dialogView = layoutInflater.inflate(R.layout.dialog_delete_custom_tile_confirm, null)
+            val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_delete_custom_tile_confirm_tv else R.layout.dialog_delete_custom_tile_confirm), null)
             val txtTileName = dialogView.findViewById<TextView>(R.id.txtTileName)
             txtTileName.text = item.label
             txtTileName.visibility = View.VISIBLE
@@ -4990,7 +4995,7 @@ class StorageBrowserActivity : AppCompatActivity() {
                 onPositive = { deleteCustomHeaderInternal(catId, headerTitle) }
             )
         } else {
-            val dialogView = layoutInflater.inflate(R.layout.dialog_delete_category_header_confirm, null)
+            val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_delete_category_header_confirm_tv else R.layout.dialog_delete_category_header_confirm), null)
             val txtHeaderName = dialogView.findViewById<TextView>(R.id.txtHeaderName)
             txtHeaderName.text = headerTitle
             txtHeaderName.visibility = View.VISIBLE

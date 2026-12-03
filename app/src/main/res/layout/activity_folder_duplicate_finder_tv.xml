@@ -263,7 +263,9 @@
             <!-- Clear Action Button (TV) -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnClearSelection"
-                style="@style/Widget.Material3Expressive.Button.TextButton"
+                style="@style/Widget.Material3.Button"
+                app:backgroundTint="@null"
+                android:background="@drawable/selector_tv_button_danger"
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
                 android:minHeight="0dp"
@@ -277,7 +279,7 @@
                 app:iconPadding="4dp"
                 app:iconTint="?attr/ufmDenied"
                 android:text="@string/analyzer_clear_selection"
-                android:textColor="?attr/ufmDenied"
+                android:textColor="@android:color/white"
                 android:textSize="13sp"
                 android:fontFamily="sans-serif-bold"
                 android:focusable="true"

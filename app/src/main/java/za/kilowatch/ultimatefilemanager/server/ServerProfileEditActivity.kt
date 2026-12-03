@@ -217,7 +217,7 @@ class ServerProfileEditActivity : AppCompatActivity() {
     }
 
     private fun showSelectLocationGuide() {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_server_guide, null)
+        val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_server_guide_tv else R.layout.dialog_server_guide), null)
         val imgHero = dialogView.findViewById<ImageView>(R.id.imgGuideHero)
         val tvTitle = dialogView.findViewById<TextView>(R.id.tvGuideTitle)
         val tvDesc = dialogView.findViewById<TextView>(R.id.tvGuideDesc)
@@ -254,7 +254,7 @@ class ServerProfileEditActivity : AppCompatActivity() {
     }
 
     private fun showPickPublicKeyGuide() {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_server_guide, null)
+        val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_server_guide_tv else R.layout.dialog_server_guide), null)
         val imgHero = dialogView.findViewById<ImageView>(R.id.imgGuideHero)
         val tvTitle = dialogView.findViewById<TextView>(R.id.tvGuideTitle)
         val tvDesc = dialogView.findViewById<TextView>(R.id.tvGuideDesc)
@@ -306,7 +306,7 @@ class ServerProfileEditActivity : AppCompatActivity() {
 
         btnDelete.setOnClickListener {
             editingProfile?.let { profile ->
-                val dialogView = layoutInflater.inflate(R.layout.dialog_delete_profile_confirm, null)
+                val dialogView = layoutInflater.inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) R.layout.dialog_delete_profile_confirm_tv else R.layout.dialog_delete_profile_confirm), null)
                 val txtMsg = dialogView.findViewById<TextView>(R.id.txtDeleteProfileMsg)
                 val btnConfirm = dialogView.findViewById<View>(R.id.btnConfirmDeleteProfile)
                 val btnCancel = dialogView.findViewById<View>(R.id.btnCancelDeleteProfile)

@@ -64,6 +64,7 @@
     <!-- Overwrite -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnConflictOverwrite"
+        android:background="@drawable/selector_tv_button_danger"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:text="@string/conflict_overwrite"
@@ -73,7 +74,7 @@
         android:focusable="true"
         android:focusableInTouchMode="true"
         android:layout_marginBottom="8dp"
-        app:backgroundTint="?attr/ufmDenied"
+        app:backgroundTint="@null"
         app:cornerRadius="12dp"
         style="@style/Widget.Material3.Button" />
 
@@ -125,17 +126,18 @@
     <!-- Apply to all toggle -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnApplyToAll"
+        android:background="@drawable/selector_tv_button"
         android:layout_width="match_parent"
         android:layout_height="44dp"
         android:text="@string/conflict_apply_to_all"
-        android:textColor="@color/tv_text_secondary"
+        android:textColor="@color/tv_button_text_selector"
         android:textSize="13sp"
         android:focusable="true"
         android:focusableInTouchMode="true"
-        app:backgroundTint="#0AFFFFFF"
+        app:backgroundTint="@null"
         app:strokeColor="#33FFFFFF"
         app:strokeWidth="1dp"
         app:cornerRadius="10dp"
-        style="@style/Widget.Material3.Button.OutlinedButton" />
+        style="@style/Widget.Material3.Button" />
 
 </LinearLayout>

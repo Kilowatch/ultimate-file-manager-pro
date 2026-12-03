@@ -98,15 +98,22 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPickerCancel"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/Widget.Material3.Button"
+            app:backgroundTint="@null"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/cancel"
-            android:textColor="@color/mobile_text_secondary" />
+            android:textColor="@color/tv_button_text_selector" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPickerSelect"
             style="@style/Widget.Material3.Button"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"

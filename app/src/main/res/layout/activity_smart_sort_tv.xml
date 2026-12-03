@@ -428,7 +428,10 @@
                         android:paddingStart="24dp">
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnCatPhotosFolder"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.Material3.Button"
+                            app:backgroundTint="@null"
+                            android:textColor="@color/tv_button_text_selector"
+                            android:background="@drawable/selector_tv_button"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/smart_sort_select_folder"
@@ -481,7 +484,10 @@
                         android:paddingStart="24dp">
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnCatVideosFolder"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.Material3.Button"
+                            app:backgroundTint="@null"
+                            android:textColor="@color/tv_button_text_selector"
+                            android:background="@drawable/selector_tv_button"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/smart_sort_select_folder"
@@ -534,7 +540,10 @@
                         android:paddingStart="24dp">
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnCatAudioFolder"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.Material3.Button"
+                            app:backgroundTint="@null"
+                            android:textColor="@color/tv_button_text_selector"
+                            android:background="@drawable/selector_tv_button"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/smart_sort_select_folder"
@@ -587,7 +596,10 @@
                         android:paddingStart="24dp">
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnCatDocumentsFolder"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.Material3.Button"
+                            app:backgroundTint="@null"
+                            android:textColor="@color/tv_button_text_selector"
+                            android:background="@drawable/selector_tv_button"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/smart_sort_select_folder"
@@ -640,7 +652,10 @@
                         android:paddingStart="24dp">
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnCatArchivesFolder"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.Material3.Button"
+                            app:backgroundTint="@null"
+                            android:textColor="@color/tv_button_text_selector"
+                            android:background="@drawable/selector_tv_button"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/smart_sort_select_folder"
@@ -693,7 +708,10 @@
                         android:paddingStart="24dp">
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnCatAppsFolder"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.Material3.Button"
+                            app:backgroundTint="@null"
+                            android:textColor="@color/tv_button_text_selector"
+                            android:background="@drawable/selector_tv_button"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/smart_sort_select_folder"
@@ -746,7 +764,10 @@
                         android:paddingStart="24dp">
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnCatEbooksFolder"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.Material3.Button"
+                            app:backgroundTint="@null"
+                            android:textColor="@color/tv_button_text_selector"
+                            android:background="@drawable/selector_tv_button"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/smart_sort_select_folder"
@@ -807,7 +828,10 @@
                         android:paddingStart="24dp">
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnSizeTinyFolder"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.Material3.Button"
+                            app:backgroundTint="@null"
+                            android:textColor="@color/tv_button_text_selector"
+                            android:background="@drawable/selector_tv_button"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/smart_sort_select_folder"
@@ -859,7 +883,10 @@
                         android:paddingStart="24dp">
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnSizeSmallFolder"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.Material3.Button"
+                            app:backgroundTint="@null"
+                            android:textColor="@color/tv_button_text_selector"
+                            android:background="@drawable/selector_tv_button"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/smart_sort_select_folder"
@@ -911,7 +938,10 @@
                         android:paddingStart="24dp">
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnSizeMediumFolder"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.Material3.Button"
+                            app:backgroundTint="@null"
+                            android:textColor="@color/tv_button_text_selector"
+                            android:background="@drawable/selector_tv_button"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/smart_sort_select_folder"
@@ -963,7 +993,10 @@
                         android:paddingStart="24dp">
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnSizeLargeFolder"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.Material3.Button"
+                            app:backgroundTint="@null"
+                            android:textColor="@color/tv_button_text_selector"
+                            android:background="@drawable/selector_tv_button"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/smart_sort_select_folder"
@@ -1015,7 +1048,10 @@
                         android:paddingStart="24dp">
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnSizeHugeFolder"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.Material3.Button"
+                            app:backgroundTint="@null"
+                            android:textColor="@color/tv_button_text_selector"
+                            android:background="@drawable/selector_tv_button"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/smart_sort_select_folder"
@@ -1075,7 +1111,10 @@
                         android:paddingStart="24dp">
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnDateTodayFolder"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.Material3.Button"
+                            app:backgroundTint="@null"
+                            android:textColor="@color/tv_button_text_selector"
+                            android:background="@drawable/selector_tv_button"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/smart_sort_select_folder"
@@ -1127,7 +1166,10 @@
                         android:paddingStart="24dp">
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnDateWeekFolder"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.Material3.Button"
+                            app:backgroundTint="@null"
+                            android:textColor="@color/tv_button_text_selector"
+                            android:background="@drawable/selector_tv_button"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/smart_sort_select_folder"
@@ -1179,7 +1221,10 @@
                         android:paddingStart="24dp">
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnDateMonthFolder"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.Material3.Button"
+                            app:backgroundTint="@null"
+                            android:textColor="@color/tv_button_text_selector"
+                            android:background="@drawable/selector_tv_button"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/smart_sort_select_folder"
@@ -1231,7 +1276,10 @@
                         android:paddingStart="24dp">
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnDateYearFolder"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.Material3.Button"
+                            app:backgroundTint="@null"
+                            android:textColor="@color/tv_button_text_selector"
+                            android:background="@drawable/selector_tv_button"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/smart_sort_select_folder"
@@ -1283,7 +1331,10 @@
                         android:paddingStart="24dp">
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnDateOlderFolder"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.Material3.Button"
+                            app:backgroundTint="@null"
+                            android:textColor="@color/tv_button_text_selector"
+                            android:background="@drawable/selector_tv_button"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/smart_sort_select_folder"
@@ -1336,7 +1387,10 @@
                     android:paddingStart="24dp">
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnOtherFolder"
-                        style="@style/Widget.Material3.Button.TextButton"
+                        style="@style/Widget.Material3.Button"
+                        app:backgroundTint="@null"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:background="@drawable/selector_tv_button"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/smart_sort_select_folder"
@@ -1372,6 +1426,8 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAddRule"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:background="@drawable/selector_tv_button"
                     android:layout_width="wrap_content"
                     android:layout_height="@dimen/tv_button_height"
                     android:text="@string/smart_sort_add_rule"
@@ -1380,8 +1436,8 @@
                     android:focusableInTouchMode="false"
                     app:icon="@drawable/ic_add"
                     app:iconPadding="@dimen/margin_sm"
-                    app:iconTint="@color/tv_accent"
-                    app:backgroundTint="@color/tv_glass_white_15"
+                    app:iconTint="@color/tv_button_text_selector"
+                    app:backgroundTint="@null"
                     app:cornerRadius="@dimen/card_radius_lg"
                     android:layout_marginBottom="@dimen/margin_md" />
 
@@ -1563,6 +1619,8 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPreview"
+            android:textColor="@color/tv_button_text_selector"
+            android:background="@drawable/selector_tv_button"
             android:layout_width="0dp"
             android:layout_height="@dimen/tv_button_height"
             android:layout_weight="1"
@@ -1573,12 +1631,14 @@
             android:focusableInTouchMode="false"
             app:icon="@drawable/ic_search"
             app:iconPadding="@dimen/margin_sm"
-            app:iconTint="@color/tv_accent"
-            app:backgroundTint="@color/tv_glass_white_15"
+            app:iconTint="@color/tv_button_text_selector"
+            app:backgroundTint="@null"
             app:cornerRadius="@dimen/card_radius_lg" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnStartSort"
+            android:textColor="@color/tv_button_text_selector"
+            android:background="@drawable/selector_tv_button"
             android:layout_width="0dp"
             android:layout_height="@dimen/tv_button_height"
             android:layout_weight="1"
@@ -1589,12 +1649,14 @@
             android:focusableInTouchMode="false"
             app:icon="@drawable/ic_sort"
             app:iconPadding="@dimen/margin_sm"
-            app:iconTint="@color/tv_accent"
-            app:backgroundTint="@color/tv_glass_white_15"
+            app:iconTint="@color/tv_button_text_selector"
+            app:backgroundTint="@null"
             app:cornerRadius="@dimen/card_radius_lg" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnTvHistory"
+            android:textColor="@color/tv_button_text_selector"
+            android:background="@drawable/selector_tv_button"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/tv_button_height"
             android:layout_marginStart="@dimen/margin_sm"
@@ -1602,7 +1664,7 @@
             android:textSize="14sp"
             android:focusable="true"
             android:focusableInTouchMode="false"
-            app:backgroundTint="@color/tv_glass_white_10"
+            app:backgroundTint="@null"
             app:cornerRadius="@dimen/card_radius_lg" />
     </LinearLayout>
 

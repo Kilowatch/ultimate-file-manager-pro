@@ -90,16 +90,18 @@
     <!-- Done Button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnDone"
+        android:focusable="true"
+        android:background="@drawable/selector_tv_button"
         android:layout_width="match_parent"
         android:layout_height="50dp"
         android:layout_marginTop="20dp"
         android:text="@string/done"
-        android:textColor="?attr/ufmFocusFillText"
+        android:textColor="@color/tv_button_text_selector"
         android:textSize="15sp"
         android:fontFamily="sans-serif-bold"
         android:insetTop="0dp"
         android:insetBottom="0dp"
         app:cornerRadius="12dp"
-        app:backgroundTint="@color/selector_tv_button_yellow" />
+        app:backgroundTint="@null" />
 
 </LinearLayout>
