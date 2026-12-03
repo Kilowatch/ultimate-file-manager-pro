@@ -130,7 +130,7 @@ class IconPackExportActivity : AppCompatActivity() {
                 "toolbar_invert_selection", "toolbar_compress", "toolbar_extract",
                 "toolbar_image_compress", "toolbar_retrigger_thumbnails", "toolbar_create_gif",
                 "toolbar_delete", "toolbar_pin", "toolbar_unpin", "toolbar_duplicate_finder",
-                "toolbar_large_files_finder", "toolbar_empty_folder_cleaner", "toolbar_extract_subtitles", "toolbar_extract_audio",
+                "toolbar_large_files_finder", "toolbar_empty_folder_cleaner", "toolbar_delete_rules", "toolbar_extract_subtitles", "toolbar_extract_audio",
                 "toolbar_convert_to_mp4", "toolbar_set_home_wallpaper", "toolbar_set_lock_wallpaper",
                 "toolbar_set_ringtone", "toolbar_set_notification", "toolbar_set_alarm",
                 "toolbar_exif_cleaner", "toolbar_checksum", "toolbar_music_tagger")
@@ -160,7 +160,7 @@ class IconPackExportActivity : AppCompatActivity() {
             "settings_toolbar_icons", "settings_favorites", "settings_folder_sort",
             "settings_custom_drive_names", "settings_duplicate_retention",
             "settings_file_server_tiles", "settings_hidden_files", "settings_index_indicator", "settings_flat_view",
-            "settings_recycle_bin", "settings_media_thumbnails", "settings_video_thumbnail_time",
+            "settings_recycle_bin", "settings_folder_delete_rules", "settings_media_thumbnails", "settings_video_thumbnail_time",
             "settings_network_thumbnails", "settings_cache_copy", "settings_quick_transfer",
             "settings_download_manager", "settings_network_open_cache", "settings_storage_indexer",
             "settings_root_access", "settings_analytics", "settings_tip_jar_popup"

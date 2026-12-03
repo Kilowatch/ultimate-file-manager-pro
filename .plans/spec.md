@@ -1,66 +1,85 @@
-# Specification: Show / Hide File Extensions
+# Specification: Per-Folder Deletion Rules
 
 ## Overview
-Users can toggle whether file extensions are displayed on file names across file browsing views in Ultimate File Manager Pro. This setting is available in the Onboarding Wizard (integrated at the top of the File Name Display step with clearly separated sections), in Settings, and as a quick toggle in file browser menus, giving users a cleaner file list when desired while keeping real file names intact for all file operations.
+Users can configure individual folders to override the global Recycle Bin behavior — choosing whether items deleted inside a specific folder are **moved to the Recycle Bin** or **permanently deleted immediately**. Rules automatically inherit down to subfolders using closest-ancestor precedence, are configured from Edit/Selection Mode via a new **Delete Rules** tool (prompting each selected folder individually when multiple folders are selected), and can be reviewed, edited, or cleared from a centralized management screen in Settings.
 
 ## Platform & Flavour Scope
 - **Platforms:** Both Mobile and Android TV
 - **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid)
-- **Browser Modes (if applicable):** All — Standalone, Tabbed, and Twin Window (for both Local/SAF and Network/Cloud browsers)
+- **Browser Modes (if applicable):** All — Standalone, Tabbed, and Twin Window (for both Local/External/SAF and Network/Cloud browsers)
 
 ## User Stories
-- As a user setting up the app for the first time (or re-running the setup wizard), I want to choose whether file extensions are shown or hidden right alongside my file name length display preference, with a live preview of how names will look.
-- As a user who prefers a cleaner, less cluttered file list, I want to hide file extensions in file lists and grids while still seeing icons/thumbnails that identify each file type.
-- As a power user, I want file extensions to be shown by default and to be able to quickly toggle them on or off from either Settings or the file browser toolbar/overflow menu without losing my place.
-- As a user renaming, inspecting, or searching files with extensions hidden, I want Rename dialogs, File Properties/Details, and Search/Filter to continue showing and preserving the real file extension so I never accidentally corrupt or lose track of a file's type.
+- As a power user with global Recycle Bin enabled, I want to set temporary or download folders to **Permanently Delete** so that deleting large throwaway files frees space immediately without cluttering my Recycle Bin.
+- As a power user with global Recycle Bin disabled, I want to set specific important folders (such as Documents or Photos) to **Move to Recycle Bin** so that accidental deletions in critical folders are still recoverable.
+- As a user organizing multiple folders, I want to select several folders in Edit Mode, tap **Delete Rules**, and be prompted for each selected folder one by one so that I can assign different deletion behaviors to each folder in a single workflow.
+- As a user managing my storage settings, I want a dedicated screen in Settings (similar to Favorites / Per-Folder Sort management) where I can review all folders with custom deletion rules, change a folder's rule, remove individual rules, or clear all rules.
+- As a user deleting files, I want the delete confirmation dialog to clearly tell me whether my files will be moved to the Recycle Bin or permanently deleted so I never suffer an unexpected permanent deletion.
 
 ## Functional Requirements
-- **FR-01 — Default State:** Showing file extensions MUST be enabled (`true`) by default on fresh installs and for existing users upgrading to this version.
-- **FR-02 — Display-Only Stripping:** When file extensions are hidden, file names displayed in main file browsers (Local, SAF, Network/Cloud, Search results, Category mode, and Flat View) plus Recycle Bin and Favorites MUST omit the trailing file extension (including the dot).
-- **FR-03 — Directories Unaffected:** Folder/directory names MUST NEVER have any portion stripped, even when a folder name contains one or more dots (e.g., `Backup.2026` or `com.example.app` always displays in full).
-- **FR-04 — Real Names Preserved for Operations:** Hiding file extensions MUST be strictly visual in file listings. File operations, Rename dialogs, Batch Rename, File Properties/Details, Share/Open-With handling, Copy/Move conflict dialogs, Search matching, and Extension Filters MUST continue to display and operate on the real underlying file name and extension.
-- **FR-05 — Onboarding Wizard Integration:** The existing File Name Display onboarding step MUST be organized into two clearly identified sections:
-  1. **File Extensions** (placed at the top, before the long file name options) — lets the user choose between **Show Extensions** and **Hide Extensions** using two glass option cards (matching the Show Hidden Files onboarding style).
-  2. **File Name Length / Display** (placed below) — contains the existing long file name display modes and marquee sub-options.
-  - Both sections MUST be reflected immediately in the step's live preview (e.g., toggling extensions off removes `.docx` from the preview filename while keeping the selected wrapping/marquee/truncation behavior active).
-  - In Reconfigure Mode, the onboarding step MUST pre-select the user's currently saved extension visibility preference.
-- **FR-06 — Settings Integration:** The Settings screen MUST expose the Show / Hide File Extensions preference inside the existing **File Name Display** dialog (using the same two sections: **File Extensions** on top with two glass option cards, and **File Name Length / Display** below), updating the dialog preview in real time, reflecting the state in the Settings card subtitle, and persisting the choice immediately.
-- **FR-07 — Browser Quick Toggle (Global & Per-Folder):** File browsers MUST provide a quick toggle to show or hide file extensions inside the **Sort & Filter sheet** (next to Show Hidden Files and Group by Date), supporting both **Global** and **Per-Folder** scope (just like Show Hidden Files), synchronized across all browser containers (Standalone, Tabbed, and Twin Window) and both Local/SAF and Network/Cloud browsers.
-  - When applied with **Global** scope, it updates the global preference and clears any folder-specific extension override for the current folder.
-  - When applied with **This Folder** scope, it saves a per-folder override so extensions can be hidden (or shown) for just that folder without affecting other folders or the global setting.
-  - Navigating into a folder with an override applies that folder's setting; navigating to a folder without an override falls back to the global setting.
-- **FR-08 — Immediate UI Refresh:** Toggling the preference in a browser quick menu or returning from Settings MUST immediately refresh visible file names (including across open tabs and both panes in Twin Window) without requiring an app restart or manual directory reload.
-- **FR-09 — Settings Backup & Restore:** The Show / Hide File Extensions preference MUST be included in Settings Backup and Restore so it transfers seamlessly between devices. Old backups that do not contain this setting MUST restore cleanly without error, keeping the default (`shown`).
-- **FR-10 — Localization:** All new user-facing labels, section headers, subtitles, and toggle descriptions MUST be localized via translatable string resources (no hardcoded English text).
+- **FR-01 (Three-State Folder Rule Model):** Each folder supports three deletion rule states:
+  - **Inherit (Default):** No explicit override on this folder; inherits from the closest ancestor rule or the global Recycle Bin setting.
+  - **Move to Recycle Bin:** Deleted items inside this folder are moved to the Recycle Bin.
+  - **Permanently Delete:** Deleted items inside this folder are permanently deleted immediately without moving to the Recycle Bin.
+- **FR-02 (Closest-Ancestor Inheritance):** When determining the deletion behavior for an item, the system resolves rules starting from the item's containing folder and walking up through parent folders within the same storage/share. The closest ancestor with an explicit rule takes precedence. If no ancestor has an explicit rule, the global Recycle Bin setting applies.
+- **FR-03 (Independent of Global Recycle Bin OFF):** Explicit per-folder rules apply even when the global Recycle Bin toggle is turned OFF. Files moved to the Recycle Bin via a per-folder "Move to Recycle Bin" rule remain viewable, restorable, and subject to Recycle Bin cleanup rules in the Recycle Bin screen.
+- **FR-04 (Full Storage Coverage):** Per-folder deletion rules work across all storage types that support Recycle Bin: internal storage, SD card / USB / SAF storage, network shares (SMB, FTP, SFTP, etc.), and cloud storage.
+- **FR-05 (Edit Mode "Delete Rules" Tool & Visibility Rules):** When the user is in Edit/Selection Mode and selects **only folders** (one or more folders, with no files or other item types selected), a **Delete Rules** action is available in the selection Tools menu and Floating Quick Action bar across all browser modes (Standalone, Tabbed, Twin Window) and both Local/SAF and Network/Cloud browsers.
+  - **Strict Folder-Only Visibility:** If anything other than folders is selected (e.g., files only, or a mixed selection of files and folders), the **Delete Rules** option must be completely hidden.
+  - **Long-Press / Toolbar Icon Show/Hide Rules:** The **Delete Rules** icon must obey the user's Toolbar / Quick Action show/hide icon customization rules (just like the other long-press/selection icons). It is enabled by default in the Tools menu and available to add to the Floating Quick Action Bar (without changing the 5 default Quick Bar slots). If hidden by the user in Toolbar Icons settings, it remains hidden even when only folders are selected.
+  - **Icon Customization:** Uses a dedicated new vector icon registered across the full Icon Customization system (customizable and exportable in icon packs).
+  - **Edit Mode Behavior:** After completing the Delete Rules prompt(s), Edit Mode automatically exits (clearing selection); if cancelled, Edit Mode remains active with the selection intact.
+- **FR-06 (Single-Folder Rule Prompt):** When one folder is selected and the user activates **Delete Rules**, a dialog displays the folder's name, path/storage location, and current effective rule (indicating whether it is inherited or explicitly set), and allows selecting **Move to Recycle Bin**, **Permanently Delete**, or **Use Default (Inherit)**.
+- **FR-07 (Multi-Folder Individual Prompting):** When multiple folders are selected and the user activates **Delete Rules**, the user is prompted for **each selected folder individually** in sequence (displaying progress such as "1 of N", the folder name/path, and its current rule). For each folder, the user can choose a rule, **Skip** that folder, or **Cancel** the remaining prompts (choices already confirmed for earlier folders remain saved).
+- **FR-08 (Centralized Settings Review & Management):** Accessible both as a Settings card directly below **Recycle Bin** (with a subtitle showing the count of configured rules) and via a shortcut inside the **Recycle Bin** screen, a **Folder Delete Rules** screen (consistent with existing Favorites / Per-Folder Sort management screens) displays all folders that have explicit deletion rules, showing each folder's name, path/storage context, and active rule badge (*Recycle Bin* or *Permanently Delete*). From this screen, users can:
+  - Tap a folder entry to change its rule or revert it to Default (Inherit).
+  - Remove an individual folder rule.
+  - Clear all folder rules (with a confirmation dialog).
+  - See an empty state explaining how to set rules via Edit Mode when no rules are configured.
+- **FR-09 (Consistent Enforcement Across Deletion Entry Points):** All deletion flows that currently honor the global Recycle Bin setting — including Standalone, Tabbed, and Twin Window browsers, Flat View, Search results, Media/Slideshow viewers, and utility deletion tools (Storage Analyzer, Duplicate Finder, Large Files Finder, Empty Folder Cleaner) — evaluate and apply the effective per-folder rule for each item being deleted.
+- **FR-10 (Clear Delete Confirmation Dialog):** Whenever the user initiates deletion, the confirmation dialog reflects the effective resolved behavior (clearly distinguishing *Move to Recycle Bin* from *Permanently delete — cannot be undone*).
+- **FR-11 (Mixed-Rule Multi-Item Deletion):** When deleting multiple items spanning different folders with conflicting effective rules (e.g., from Search results or Flat View), the confirmation dialog explicitly informs the user of the split (e.g., how many items will move to Recycle Bin and how many will be permanently deleted) before proceeding, and executes each item according to its own resolved rule.
+- **FR-12 (Settings Backup & Restore):** All configured per-folder deletion rules and the optional folder-vs-contents delete prompt preference are included in Settings Backup and Restore.
+- **FR-13 (Android TV & D-Pad Support):** Both the Edit Mode **Delete Rules** prompt(s), the optional folder-vs-contents delete prompt, and the Settings **Folder Delete Rules** management screen support full Android TV layout, D-pad navigation, and focus highlighting.
+- **FR-14 (Optional "Delete Folder vs. Contents Only" Prompt):** A toggle setting in Settings (under Recycle Bin / Deletion), **disabled by default**, lets users enable a choice prompt when deleting folders:
+  - When **enabled** and the user initiates **Delete** with **only folders** selected (1 or more folders, no regular files), the confirmation prompt lets the user choose between:
+    - **Delete folder(s) & contents:** Deletes the selected folder(s) using the parent folder's resolved deletion rule and removes any stored Delete Rules on the deleted folder(s) and their subfolders.
+    - **Delete contents only (keep folder):** Deletes all files and subfolders *inside* each selected folder using **that folder's own** resolved deletion rule (and removes any rules on deleted subfolders), while keeping the selected folder(s) themselves and their own Delete Rules intact.
+  - When **disabled** (default), folder deletion proceeds directly with the standard confirmation without showing the contents-only option.
+  - Applies across Standalone, Tabbed, and Twin Window browsers for both Local/SAF and Network/Cloud storage.
+- **FR-15 (Automatic Rule Lifecycle Sync):** When a folder with an attached Delete Rule (or an ancestor of folders with Delete Rules) is deleted inside UFM (whether permanently deleted or moved to Recycle Bin), its rule and any descendant subfolder rules are automatically removed so the Settings **Folder Delete Rules** list immediately reflects only available folders. When a folder is renamed or moved inside UFM, its rule and any descendant rules are automatically updated to the new path.
 
 ## Non-Functional Requirements
-- **NFR-01 — Performance:** Determining the display name (with or without extension) MUST be lightweight and execute with zero noticeable scroll jank on large directories (thousands of files) in list and grid views.
-- **NFR-02 — Visual & Interaction Consistency:** All new or updated onboarding sections, settings rows, and menu items MUST match the app's unified UI/UX design language on both Mobile and Android TV.
-- **NFR-03 — Android TV & D-Pad Accessibility:** Every new control in the Onboarding Wizard, Settings, and Browser menus MUST be fully D-pad focusable with clear focus indicators and logical focus order on Android TV.
-- **NFR-04 — Accessibility:** New toggles and option cards MUST expose clear labels and checked/selected states for screen readers.
+- **NFR-01 (Performance):** Rule resolution must be fast enough to introduce no perceptible lag when opening delete dialogs or deleting large batches of files.
+- **NFR-02 (Fail-Safe Defaults):** If a stored rule cannot be read or is malformed, deletion must safely fall back to the global Recycle Bin setting rather than silently forcing permanent deletion.
+- **NFR-03 (Accessibility & Clarity):** Rule badges and confirmation prompts must clearly communicate *Recycle Bin* vs. *Permanent Delete* using explicit text and icons (never relying on color alone) to remain clear for colorblind and screen-reader users.
+- **NFR-04 (Localization):** All new user-facing labels, dialog messages, badges, and empty-state descriptions must use standard string resources.
 
 ## Edge Cases & Error States
-- **Dotfiles without an extension** (e.g., `.gitignore`, `.nomedia`, `.htaccess`): The leading dot denotes a hidden file, NOT an extension. The full name MUST remain displayed even when extensions are hidden.
-- **Hidden files with an extension** (e.g., `.env.local`, `.config.json`): Only the trailing extension after the last dot (`.local`, `.json`) is hidden, displaying `.env` or `.config` — never an empty string.
-- **Files with multiple dots & compound extensions:** Known compound extensions (`.tar.gz`, `.tar.bz2`, `.tar.xz`, `.tar.zst`, `.tar.br`, `.tar.lz4`, `.user.js`) are stripped completely (`archive.tar.gz` → `archive`), matching existing middle-truncation logic. For non-compound multi-dot filenames (e.g., `ProjectReport.v2.Final.docx`), only the final extension segment (`.docx`) is hidden, leaving `ProjectReport.v2.Final`.
-- **Files with no extension** (e.g., `README`, `Makefile`, `LICENSE`): Displayed unchanged.
-- **Files ending with a trailing dot** (e.g., `notes.`): Displayed unchanged (nothing after the dot to strip, and never produces an empty name).
-- **Empty base name protection:** Display stripping MUST NEVER produce an empty or whitespace-only display name; if stripping would leave an empty string, display the original name.
-- **Truncate Middle mode + Hidden Extensions:** When both "Truncate middle" and "Hide file extensions" are active, middle truncation operates on the extension-free display name cleanly without crashing or showing a phantom extension.
-- **Duplicate visible names in the same folder** (e.g., `photo.jpg` and `photo.png` both displaying as `photo`): Both items MUST remain distinct, individually selectable, and openable as their respective files; sorting and selection MUST still key off the real file identity/path, not the display name.
-- **Re-running Onboarding (Reconfigure Mode):** Must load the user's saved extension visibility state rather than resetting to default, and cancelling/backing out without saving must not overwrite the saved preference.
+- **Nested Conflicting Rules:** If `/A` is set to *Permanently Delete*, `/A/B` is set to *Move to Recycle Bin*, and `/A/B/C` has no explicit rule, deleting a file inside `/A/B/C` resolves to *Move to Recycle Bin* (closest ancestor `/A/B` wins).
+- **Deleting a Folder That Has a Rule:** Deleting items *inside* Folder X (including via "Delete contents only") uses Folder X's own rule and keeps Folder X's rule intact. Deleting Folder X *itself* uses Folder X's parent folder's resolved rule and automatically removes Folder X's rule (and any descendant folder rules) from Settings so unavailable folders do not linger in the list.
+- **Deleting Contents of an Already-Empty Folder:** If the user chooses "Delete contents only" on an empty folder, the folder remains intact and the operation completes gracefully with clear feedback.
+- **Mixed Selection (Files + Folders) in Edit Mode:** The **Delete Rules** tool is hidden/unavailable when any non-folder file is included in the selection.
+- **Cancelling Mid-Way Through Multi-Folder Prompts:** If the user selects 4 folders, configures folders 1 and 2, and taps Cancel on folder 3, the rules for folders 1 and 2 remain saved while folders 3 and 4 remain unchanged.
+- **Folder Renamed, Moved, or Deleted Externally:** Stale rules pointing to paths that no longer exist do not cause errors during browsing or deletion, remain visible in the Settings management screen so the user can remove them, and do not affect unrelated folders.
+- **Disconnected Network/Cloud Share:** Rules configured for a network or cloud folder persist when offline and can still be viewed or removed in Settings without errors.
+- **Inside the Recycle Bin Folder Itself:** Items inside the Recycle Bin (`.UFM_Recyclebin`) continue to use the Recycle Bin's own Restore and Permanent Delete actions and are not intercepted by per-folder deletion rules.
+- **Same Path Prefix Collision:** A rule on `/Download` must never accidentally match a sibling folder named `/Downloads` (matching must respect folder path boundaries).
+- **Root of Storage / Share:** Setting a rule on a root folder (e.g., internal storage root or a network share root) applies to all subfolders inside that storage/share unless overridden deeper.
 
 ## Out of Scope
-- Per-extension whitelist/blacklist rules (e.g., "hide `.jpg` but show `.pdf`").
-- Standalone customizable toolbar icon for toggling extensions (the quick toggle lives in the Sort & Filter sheet).
-- Secondary utility screens outside the confirmed scope: Vault, Archive Viewer, Duplicate Finder, and Large Files Finder continue showing full filenames.
-- Hiding extensions inside Rename dialogs or automatically re-appending hidden extensions during rename.
-- Changing how files are sorted by file type or extension.
+- Per-folder custom Recycle Bin auto-delete retention periods (retention duration remains a single global Recycle Bin setting).
+- Rules based on file type, extension, or file size (rules are strictly per-folder).
+- Changing or saving per-folder rules directly inside the delete confirmation dialog.
+- Automatic cross-device cloud sync of deletion rules outside of manual Settings Backup/Restore.
 
 ## Success Criteria
-- [ ] On a fresh install or upgrade, file extensions are shown by default everywhere.
-- [ ] Onboarding Wizard's File Name Display step presents two clearly labeled sections — **File Extensions** on top and **File Name Length / Display** below — with a live preview that updates immediately when toggling extensions or changing length mode, on both Mobile and Android TV.
-- [ ] Users can toggle Show / Hide File Extensions from Settings (Display / File Name Display) and from the file browser toolbar / overflow menu across Standalone, Tabbed, and Twin Window modes (Local/SAF and Network/Cloud).
-- [ ] When hidden, file extensions disappear from file lists and grids immediately while folders, dotfiles, and extensionless files remain intact and non-empty.
-- [ ] Rename dialogs, File Properties/Details, and Search/Filter continue to show and preserve real file names and extensions.
-- [ ] The preference persists across app restarts and is included in Settings Backup & Restore.
+- [ ] The **Delete Rules** tool is visible **only** when 1 or more folders (and nothing else) are selected, is hidden for files or mixed selections, and respects the user's long-press / toolbar icon show/hide settings.
+- [ ] A user can select a single folder in Edit Mode (Local, SAF, Network, or Cloud) across Standalone, Tabbed, and Twin Window modes, tap **Delete Rules**, and set it to *Move to Recycle Bin*, *Permanently Delete*, or *Inherit*.
+- [ ] Selecting multiple folders in Edit Mode and tapping **Delete Rules** prompts the user individually for each folder with progress indication, Skip, and Cancel support.
+- [ ] Deleting files in a folder with *Permanently Delete* deletes them immediately without moving to Trash, even when global Recycle Bin is ON.
+- [ ] Deleting files in a folder with *Move to Recycle Bin* moves them to Trash and makes them restorable, even when global Recycle Bin is OFF.
+- [ ] Subfolders inherit their closest ancestor's rule, and deeper overrides take precedence without prefix-collision bugs (`/Download` vs. `/Downloads`).
+- [ ] Deleting a mixed selection across folders with different rules clearly warns the user of both counts and applies each item's respective rule accurately.
+- [ ] The Settings **Folder Delete Rules** screen (accessible from Settings below Recycle Bin and from the Recycle Bin screen) lists all configured rules, lets the user edit, remove, or clear all rules, automatically drops rules for deleted folders, and works on both Mobile and Android TV.
+- [ ] When the optional **Delete Folder vs. Contents Only** setting is enabled (off by default) and only folders are selected, deleting prompts the user to choose between deleting the folder(s) or deleting only their contents (applying each folder's own delete rule to its contents while preserving the folder and its rule).
+- [ ] Per-folder deletion rules and the folder-vs-contents prompt setting survive Settings Backup and Restore.

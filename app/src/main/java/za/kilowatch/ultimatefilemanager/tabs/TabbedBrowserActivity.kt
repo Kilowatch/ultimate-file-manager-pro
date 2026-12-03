@@ -2199,30 +2199,67 @@ class TabbedBrowserActivity : AppCompatActivity(),
 
     override fun onDeleteRequested(fragment: FileBrowserFragment, files: List<File>) {
         if (files.isEmpty()) return
-        val msg = if (files.size == 1) {
-            getString(R.string.delete_confirm_single, files.first().name)
-        } else {
-            getString(R.string.delete_confirm_multiple, files.size)
+        val hasProtected = files.any {
+            za.kilowatch.ultimatefilemanager.settings.ProtectedFilesManager.isOrContainsProtected(this, it.absolutePath)
         }
-        za.kilowatch.ultimatefilemanager.ui.UfmDialogHelper.showConfirmation(
-            context = this,
-            title = getString(R.string.delete_title),
-            message = msg,
-            iconRes = R.drawable.ic_delete,
-            positiveText = getString(R.string.action_delete),
-            negativeText = getString(R.string.cancel),
-            onPositive = {
-                lifecycleScope.launch(Dispatchers.IO) {
-                    for (f in files) {
-                        if (f.isDirectory) f.deleteRecursively() else f.delete()
-                    }
-                    withContext(Dispatchers.Main) {
-                        fragment.refresh()
-                        Snackbar.make(findViewById(R.id.main), getString(R.string.delete_success, files.size), Snackbar.LENGTH_SHORT).show()
+        if (hasProtected) {
+            za.kilowatch.ultimatefilemanager.settings.ProtectedFilesManager.showProtectedDeleteDialog(this, DeviceUtils.isTvDevice(this))
+            return
+        }
+
+        val allFolders = files.all { it.isDirectory }
+        val folderClassification = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
+            .classifyLocalItems(this, files) { it.absolutePath }
+
+        if (allFolders && za.kilowatch.ultimatefilemanager.recycle.RecycleBinSettingsManager.isPromptFolderOrContentsEnabled(this)) {
+            val contentsClassification = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
+                .classifyLocalFoldersContents(this, files) { it.absolutePath }
+            za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper.showFolderOrContentsChoiceDialog(
+                context = this,
+                singleFolderName = if (files.size == 1) files.first().name else null,
+                folderCount = files.size,
+                folderClassification = folderClassification,
+                contentsClassification = contentsClassification,
+                onDeleteFolders = { executeTabbedLocalDelete(fragment, files) },
+                onDeleteContentsOnly = {
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        val children = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
+                            .listLocalFolderChildren(this@TabbedBrowserActivity, files)
+                        withContext(Dispatchers.Main) {
+                            if (children.isEmpty()) {
+                                Snackbar.make(findViewById(R.id.main), getString(R.string.delete_contents_already_empty), Snackbar.LENGTH_SHORT).show()
+                            } else {
+                                executeTabbedLocalDelete(fragment, children)
+                            }
+                        }
                     }
                 }
-            }
+            )
+            return
+        }
+
+        val folderCount = files.count { it.isDirectory }
+        val fileCount = files.count { !it.isDirectory }
+        za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper.showDeleteConfirmDialog(
+            context = this,
+            classification = folderClassification,
+            folderCount = folderCount,
+            fileCount = fileCount,
+            onConfirm = { executeTabbedLocalDelete(fragment, files) }
         )
+    }
+
+    private fun executeTabbedLocalDelete(fragment: FileBrowserFragment, items: List<File>) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val summary = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
+                .deleteLocalItemsWithRules(this@TabbedBrowserActivity, items)
+            withContext(Dispatchers.Main) {
+                fragment.refresh()
+                val msg = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
+                    .formatSummaryMessage(this@TabbedBrowserActivity, summary)
+                Snackbar.make(findViewById(R.id.main), msg, Snackbar.LENGTH_SHORT).show()
+            }
+        }
     }
 
     override fun onRenameRequested(fragment: FileBrowserFragment, file: File?) {
@@ -2256,30 +2293,67 @@ class TabbedBrowserActivity : AppCompatActivity(),
     override fun onNetworkDeleteRequested(fragment: NetworkBrowserFragment, files: List<NetworkFile>) {
         if (files.isEmpty()) return
         val share = fragment.getShare()
-        val msg = if (files.size == 1) {
-            getString(R.string.delete_confirm_single, files.first().name)
-        } else {
-            getString(R.string.delete_confirm_multiple, files.size)
+        val hasProtected = files.any {
+            za.kilowatch.ultimatefilemanager.settings.ProtectedFilesManager.isOrContainsProtected(this, it.path, share.id)
         }
-        za.kilowatch.ultimatefilemanager.ui.UfmDialogHelper.showConfirmation(
-            context = this,
-            title = getString(R.string.delete_title),
-            message = msg,
-            iconRes = R.drawable.ic_delete,
-            positiveText = getString(R.string.action_delete),
-            negativeText = getString(R.string.cancel),
-            onPositive = {
-                lifecycleScope.launch(Dispatchers.IO) {
-                    for (f in files) {
-                        deleteRemoteFile(share, f.path, f.isDirectory)
-                    }
-                    withContext(Dispatchers.Main) {
-                        fragment.loadDirectory()
-                        Snackbar.make(findViewById(R.id.main), getString(R.string.delete_success, files.size), Snackbar.LENGTH_SHORT).show()
+        if (hasProtected) {
+            za.kilowatch.ultimatefilemanager.settings.ProtectedFilesManager.showProtectedDeleteDialog(this, DeviceUtils.isTvDevice(this))
+            return
+        }
+
+        val allFolders = files.all { it.isDirectory }
+        val folderClassification = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
+            .classifyNetworkItems(this, share.id, files) { it.path }
+
+        if (allFolders && za.kilowatch.ultimatefilemanager.recycle.RecycleBinSettingsManager.isPromptFolderOrContentsEnabled(this)) {
+            val contentsClassification = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
+                .classifyNetworkFoldersContents(this, share.id, files) { it.path }
+            za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper.showFolderOrContentsChoiceDialog(
+                context = this,
+                singleFolderName = if (files.size == 1) files.first().name else null,
+                folderCount = files.size,
+                folderClassification = folderClassification,
+                contentsClassification = contentsClassification,
+                onDeleteFolders = { executeTabbedNetworkDelete(fragment, share, files) },
+                onDeleteContentsOnly = {
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        val children = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
+                            .listNetworkFolderChildren(share, files)
+                        withContext(Dispatchers.Main) {
+                            if (children.isEmpty()) {
+                                Snackbar.make(findViewById(R.id.main), getString(R.string.delete_contents_already_empty), Snackbar.LENGTH_SHORT).show()
+                            } else {
+                                executeTabbedNetworkDelete(fragment, share, children)
+                            }
+                        }
                     }
                 }
-            }
+            )
+            return
+        }
+
+        val folderCount = files.count { it.isDirectory }
+        val fileCount = files.count { !it.isDirectory }
+        za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper.showDeleteConfirmDialog(
+            context = this,
+            classification = folderClassification,
+            folderCount = folderCount,
+            fileCount = fileCount,
+            onConfirm = { executeTabbedNetworkDelete(fragment, share, files) }
         )
+    }
+
+    private fun executeTabbedNetworkDelete(fragment: NetworkBrowserFragment, share: NetworkShare, items: List<NetworkFile>) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val summary = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
+                .deleteNetworkItemsWithRules(this@TabbedBrowserActivity, share, items)
+            withContext(Dispatchers.Main) {
+                fragment.loadDirectory()
+                val msg = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
+                    .formatSummaryMessage(this@TabbedBrowserActivity, summary)
+                Snackbar.make(findViewById(R.id.main), msg, Snackbar.LENGTH_SHORT).show()
+            }
+        }
     }
 
     override fun onNetworkPasteRequested(fragment: NetworkBrowserFragment, destinationPath: String) {

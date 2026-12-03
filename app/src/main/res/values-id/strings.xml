@@ -18690,6 +18690,164 @@ Membersihkan %1$d foto; melewatkan %2$d file RAW hanya-baca.
     <string name="raw_saved_as_jpg_notice">
 File RAW bersifat hanya-baca — menyimpan salinan yang telah diedit sebagai %1$s
 </string>
+
+    <!-- Per-Folder Deletion Rules -->
+    <string name="action_delete_rules">
+Hapus Aturan
+</string>
+    <string name="toolbar_desc_delete_rules">
+Tetapkan aturan Recycle Bin per folder atau penghapusan permanen
+</string>
+    <string name="icon_toolbar_delete_rules">Delete Rules</string>
+    <string name="icon_settings_folder_delete_rules">Folder Delete Rules</string>
+    <string name="folder_delete_rules_title">
+Aturan Penghapusan Folder
+</string>
+    <string name="folder_delete_rules_subtitle_none">
+Tidak ada aturan folder khusus yang dikonfigurasi
+</string>
+    <string name="folder_delete_rules_subtitle_one">
+1 aturan folder dikonfigurasi
+</string>
+    <string name="folder_delete_rules_subtitle_many">
+%1$d aturan folder dikonfigurasi
+</string>
+    <string name="folder_delete_rules_info">
+Konfigurasikan masing-masing folder untuk memindahkan item yang dihapus ke Keranjang Sampah atau segera hapus secara permanen. Subfolder mewarisi aturan induk terdekat.
+</string>
+    <string name="folder_delete_rules_empty_title">
+Tidak Ada Aturan Penghapusan Folder
+</string>
+    <string name="folder_delete_rules_empty_desc">
+Pilih satu atau lebih folder dalam Mode Edit dan ketuk Hapus Aturan untuk menetapkan perilaku penghapusan khusus.
+</string>
+    <string name="folder_delete_rules_badge_recycle">
+Tempat Sampah
+</string>
+    <string name="folder_delete_rules_badge_permanent">
+Hapus Permanen
+</string>
+    <string name="folder_delete_rules_remove_title">
+Hapus Hapus Aturan?
+</string>
+    <string name="folder_delete_rules_remove_msg">
+Hapus aturan penghapusan khusus untuk \"%1$s\"? Ini akan mewarisi dari folder induknya atau pengaturan Recycle Bin global.
+</string>
+    <string name="folder_delete_rules_clear_all_title">
+Hapus Semua Aturan Folder?
+</string>
+    <string name="folder_delete_rules_clear_all_msg">
+Hapus semua aturan penghapusan folder khusus %1$d? Semua folder akan kembali ke pengaturan Recycle Bin global.
+</string>
+    <string name="folder_delete_rules_cleared">
+Semua aturan penghapusan folder dihapus
+</string>
+    <string name="folder_delete_rules_removed">
+Hapus aturan dihapus
+</string>
+    <string name="folder_delete_rules_saved">
+Hapus aturan yang disimpan untuk %1$s
+</string>
+    <string name="folder_delete_rules_progress">
+Folder %1$d dari %2$d
+</string>
+    <string name="folder_delete_rules_current_explicit">
+Aturan saat ini: %1$s (Eksplisit)
+</string>
+    <string name="folder_delete_rules_current_inherited">
+Aturan saat ini: %1$s (Diwarisi dari %2$s)
+</string>
+    <string name="folder_delete_rules_current_global">
+Aturan saat ini: %1$s (Default global)
+</string>
+    <string name="folder_delete_rules_opt_recycle_title">
+Pindah ke Keranjang Sampah
+</string>
+    <string name="folder_delete_rules_opt_recycle_desc">
+Item yang dihapus dalam folder ini akan dipindahkan ke Recycle Bin, meskipun Recycle Bin global tidak aktif.
+</string>
+    <string name="folder_delete_rules_opt_permanent_title">
+Hapus Secara Permanen
+</string>
+    <string name="folder_delete_rules_opt_permanent_desc">
+Item yang dihapus dalam folder ini akan segera dihapus secara permanen dan tidak dapat dibatalkan.
+</string>
+    <string name="folder_delete_rules_opt_inherit_title">
+Gunakan Default (Mewarisi)
+</string>
+    <string name="folder_delete_rules_opt_inherit_desc">
+Warisan: %1$s
+</string>
+    <string name="folder_delete_rules_btn_save">
+Menyimpan
+</string>
+    <string name="folder_delete_rules_btn_next">
+Simpan &amp; Berikutnya
+</string>
+    <string name="folder_delete_rules_btn_skip">
+Melewati
+</string>
+    <string name="folder_delete_rules_shortcut_desc">
+Aturan Penghapusan Folder
+</string>
+    <string name="delete_mixed_title">
+Tindakan Hapus Campuran
+</string>
+    <string name="delete_mixed_message">
+%1$d item akan dipindahkan ke Keranjang Sampah.\n
+%2$d item akan dihapus secara permanen (tidak dapat dibatalkan).
+</string>
+    <string name="delete_mixed_confirm">
+Melanjutkan
+</string>
+    <string name="delete_mixed_result">
+%1$d dipindahkan ke Recycle Bin, %2$d dihapus secara permanen
+</string>
+    <string name="settings_prompt_folder_or_contents_title">
+Hapus Folder atau Isi Prompt
+</string>
+    <string name="settings_prompt_folder_or_contents_on">
+Tanyakan apakah akan menghapus folder yang dipilih atau hanya isinya
+</string>
+    <string name="settings_prompt_folder_or_contents_off">
+Mati — menghapus folder yang dipilih akan menghapus folder secara langsung
+</string>
+    <string name="delete_folder_choice_title">
+Hapus Folder atau Isi?
+</string>
+    <string name="delete_folder_choice_subtitle_single">
+Pilih cara menghapus \"%1$s\"
+</string>
+    <string name="delete_folder_choice_subtitle_multi">
+Pilih cara menghapus %1$d folder yang dipilih
+</string>
+    <string name="delete_folder_choice_folder_title">
+Hapus folder &amp; isinya
+</string>
+    <string name="delete_folder_choice_folder_desc_recycle">
+Memindahkan folder yang dipilih ke Recycle Bin (menghapus aturan penghapusan yang terlampir).
+</string>
+    <string name="delete_folder_choice_folder_desc_permanent">
+Menghapus folder yang dipilih secara permanen (tidak dapat dibatalkan; menghapus aturan penghapusan yang terlampir).
+</string>
+    <string name="delete_folder_choice_folder_desc_mixed">
+Menghapus folder yang dipilih menggunakan aturan campuran (%1$d Recycle Bin, %2$d Permanen).
+</string>
+    <string name="delete_folder_choice_contents_title">
+Hapus konten saja
+</string>
+    <string name="delete_folder_choice_contents_desc_recycle">
+Memindahkan konten di dalam ke Recycle Bin dan menyimpan folder &amp; aturan kosong.
+</string>
+    <string name="delete_folder_choice_contents_desc_permanent">
+Menghapus konten di dalamnya secara permanen dan menyimpan folder &amp; aturan kosong.
+</string>
+    <string name="delete_folder_choice_contents_desc_mixed">
+Menghapus konten di dalamnya menggunakan aturan masing-masing folder (%1$d Recycle Bin, %2$d Permanen) dan menyimpan folder tersebut.
+</string>
+    <string name="delete_contents_already_empty">
+Folder yang dipilih sudah kosong
+</string>
 </resources>
 
 

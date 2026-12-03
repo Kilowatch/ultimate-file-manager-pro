@@ -18384,6 +18384,164 @@ EXIF-metagegevens kunnen worden bekeken voor RAW-bestanden, maar in-place stripp
     <string name="raw_saved_as_jpg_notice">
 RAW-bestanden zijn alleen-lezen: bewerkte kopie opgeslagen als %1$s
 </string>
+
+    <!-- Per-Folder Deletion Rules -->
+    <string name="action_delete_rules">
+Regels verwijderen
+</string>
+    <string name="toolbar_desc_delete_rules">
+Stel regels voor Prullenbak of permanente verwijdering per map in
+</string>
+    <string name="icon_toolbar_delete_rules">Delete Rules</string>
+    <string name="icon_settings_folder_delete_rules">Folder Delete Rules</string>
+    <string name="folder_delete_rules_title">
+Regels voor het verwijderen van mappen
+</string>
+    <string name="folder_delete_rules_subtitle_none">
+Er zijn geen aangepaste mapregels geconfigureerd
+</string>
+    <string name="folder_delete_rules_subtitle_one">
+1 mapregel geconfigureerd
+</string>
+    <string name="folder_delete_rules_subtitle_many">
+%1$d mapregels geconfigureerd
+</string>
+    <string name="folder_delete_rules_info">
+Configureer individuele mappen om verwijderde items naar de Prullenbak te verplaatsen of ze onmiddellijk permanent te verwijderen. Submappen nemen de dichtstbijzijnde bovenliggende regel over.
+</string>
+    <string name="folder_delete_rules_empty_title">
+Geen regels voor het verwijderen van mappen
+</string>
+    <string name="folder_delete_rules_empty_desc">
+Selecteer een of meer mappen in de bewerkingsmodus en tik op Regels verwijderen om aangepast verwijderingsgedrag toe te wijzen.
+</string>
+    <string name="folder_delete_rules_badge_recycle">
+Prullenbak
+</string>
+    <string name="folder_delete_rules_badge_permanent">
+Permanent verwijderen
+</string>
+    <string name="folder_delete_rules_remove_title">
+Verwijderregel verwijderen?
+</string>
+    <string name="folder_delete_rules_remove_msg">
+De aangepaste verwijderregel voor \'%1$s\' verwijderen? Het neemt over van de bovenliggende map of de globale Prullenbak-instelling.
+</string>
+    <string name="folder_delete_rules_clear_all_title">
+Alle mapregels wissen?
+</string>
+    <string name="folder_delete_rules_clear_all_msg">
+Alle %1$d aangepaste regels voor het verwijderen van mappen verwijderen? Alle mappen keren terug naar de algemene Prullenbak-instelling.
+</string>
+    <string name="folder_delete_rules_cleared">
+Alle regels voor het verwijderen van mappen zijn gewist
+</string>
+    <string name="folder_delete_rules_removed">
+Verwijderregel verwijderd
+</string>
+    <string name="folder_delete_rules_saved">
+Regel verwijderen die is opgeslagen voor %1$s
+</string>
+    <string name="folder_delete_rules_progress">
+Map %1$d van %2$d
+</string>
+    <string name="folder_delete_rules_current_explicit">
+Huidige regel: %1$s (expliciet)
+</string>
+    <string name="folder_delete_rules_current_inherited">
+Huidige regel: %1$s (overgenomen van %2$s)
+</string>
+    <string name="folder_delete_rules_current_global">
+Huidige regel: %1$s (algemene standaard)
+</string>
+    <string name="folder_delete_rules_opt_recycle_title">
+Verplaatsen naar Prullenbak
+</string>
+    <string name="folder_delete_rules_opt_recycle_desc">
+Items die in deze map worden verwijderd, worden naar de Prullenbak verplaatst, zelfs als de algemene Prullenbak is uitgeschakeld.
+</string>
+    <string name="folder_delete_rules_opt_permanent_title">
+Permanent verwijderen
+</string>
+    <string name="folder_delete_rules_opt_permanent_desc">
+Items die in deze map worden verwijderd, worden onmiddellijk definitief verwijderd en kunnen niet ongedaan worden gemaakt.
+</string>
+    <string name="folder_delete_rules_opt_inherit_title">
+Standaard gebruiken (overnemen)
+</string>
+    <string name="folder_delete_rules_opt_inherit_desc">
+Erft: %1$s
+</string>
+    <string name="folder_delete_rules_btn_save">
+Redden
+</string>
+    <string name="folder_delete_rules_btn_next">
+Opslaan en volgende
+</string>
+    <string name="folder_delete_rules_btn_skip">
+Overslaan
+</string>
+    <string name="folder_delete_rules_shortcut_desc">
+Regels voor het verwijderen van mappen
+</string>
+    <string name="delete_mixed_title">
+Gemengde verwijderactie
+</string>
+    <string name="delete_mixed_message">
+%1$d item(s) worden naar de Prullenbak verplaatst.\n
+%2$d item(s) worden definitief verwijderd (kan niet ongedaan worden gemaakt).
+</string>
+    <string name="delete_mixed_confirm">
+Doorgaan
+</string>
+    <string name="delete_mixed_result">
+%1$d verplaatst naar de Prullenbak, %2$d definitief verwijderd
+</string>
+    <string name="settings_prompt_folder_or_contents_title">
+Map of inhoud verwijderen Prompt
+</string>
+    <string name="settings_prompt_folder_or_contents_on">
+Vraag of u de geselecteerde map(pen) of alleen de inhoud ervan wilt verwijderen
+</string>
+    <string name="settings_prompt_folder_or_contents_off">
+Uit — als u geselecteerde map(pen) verwijdert, wordt de map rechtstreeks verwijderd
+</string>
+    <string name="delete_folder_choice_title">
+Map of inhoud verwijderen?
+</string>
+    <string name="delete_folder_choice_subtitle_single">
+Kies hoe u \'%1$s\' wilt verwijderen
+</string>
+    <string name="delete_folder_choice_subtitle_multi">
+Kies hoe u %1$d geselecteerde mappen wilt verwijderen
+</string>
+    <string name="delete_folder_choice_folder_title">
+Map(pen) en inhoud verwijderen
+</string>
+    <string name="delete_folder_choice_folder_desc_recycle">
+Verplaatst geselecteerde map(pen) naar de Prullenbak (verwijdert bijgevoegde verwijderregels).
+</string>
+    <string name="delete_folder_choice_folder_desc_permanent">
+Verwijdert geselecteerde map(pen) permanent (kan niet ongedaan worden gemaakt; verwijdert bijgevoegde verwijderregels).
+</string>
+    <string name="delete_folder_choice_folder_desc_mixed">
+Verwijdert geselecteerde map(pen) met behulp van gemengde regels (%1$d Prullenbak, %2$d Permanent).
+</string>
+    <string name="delete_folder_choice_contents_title">
+Alleen inhoud verwijderen
+</string>
+    <string name="delete_folder_choice_contents_desc_recycle">
+Verplaatst de inhoud naar de Prullenbak en behoudt de lege map(pen) en regels.
+</string>
+    <string name="delete_folder_choice_contents_desc_permanent">
+Verwijdert permanent de inhoud erin en behoudt de lege map(pen) en regels.
+</string>
+    <string name="delete_folder_choice_contents_desc_mixed">
+Verwijdert de inhoud daarin met behulp van de eigen regel van elke map (%1$d Prullenbak, %2$d Permanent) en behoudt de map(pen).
+</string>
+    <string name="delete_contents_already_empty">
+Geselecteerde map(pen) zijn al leeg
+</string>
 </resources>
 
 

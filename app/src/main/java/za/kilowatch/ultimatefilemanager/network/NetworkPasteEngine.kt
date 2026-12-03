@@ -178,6 +178,13 @@ object NetworkPasteEngine {
                                 ShareType.DLNA         -> throw UnsupportedOperationException("DLNA is read-only")
                             }
                         FileTagsManager.onPathMoved(appContext, source.path, effectiveDest)
+                        za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager.onFolderRenamedOrMoved(
+                            appContext,
+                            za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleResolver.networkScopeKey(share.id),
+                            source.path,
+                            effectiveDest,
+                            effectiveDest.substringAfterLast('/')
+                        )
                         session.noteSuccess()
                         return
                     }
@@ -282,6 +289,21 @@ object NetworkPasteEngine {
                                 }
                         } catch (_: Exception) {}
                         FileTagsManager.onPathMoved(appContext, source.path, effectiveDest)
+                        if (srcShare.id == share.id) {
+                            za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager.onFolderRenamedOrMoved(
+                                appContext,
+                                za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleResolver.networkScopeKey(share.id),
+                                source.path,
+                                effectiveDest,
+                                effectiveDest.substringAfterLast('/')
+                            )
+                        } else {
+                            za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager.onFolderDeleted(
+                                appContext,
+                                za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleResolver.networkScopeKey(srcShare.id),
+                                source.path
+                            )
+                        }
                     } else {
                         FileTagsManager.onPathCopied(appContext, source.path, effectiveDest)
                     }

@@ -18640,6 +18640,164 @@ I metadati EXIF ​​possono essere visualizzati per i file RAW, ma l\'eliminaz
     <string name="raw_saved_as_jpg_notice">
 I file RAW sono di sola lettura: copia modificata salvata come %1$s
 </string>
+
+    <!-- Per-Folder Deletion Rules -->
+    <string name="action_delete_rules">
+Elimina regole
+</string>
+    <string name="toolbar_desc_delete_rules">
+Imposta il Cestino per cartella o le regole di eliminazione permanente
+</string>
+    <string name="icon_toolbar_delete_rules">Delete Rules</string>
+    <string name="icon_settings_folder_delete_rules">Folder Delete Rules</string>
+    <string name="folder_delete_rules_title">
+Regole di eliminazione delle cartelle
+</string>
+    <string name="folder_delete_rules_subtitle_none">
+Nessuna regola della cartella personalizzata configurata
+</string>
+    <string name="folder_delete_rules_subtitle_one">
+1 regola cartella configurata
+</string>
+    <string name="folder_delete_rules_subtitle_many">
+%1$d regole della cartella configurate
+</string>
+    <string name="folder_delete_rules_info">
+Configura singole cartelle per spostare gli elementi eliminati nel Cestino o eliminarli definitivamente immediatamente. Le sottocartelle ereditano la regola principale più vicina.
+</string>
+    <string name="folder_delete_rules_empty_title">
+Nessuna regola di eliminazione delle cartelle
+</string>
+    <string name="folder_delete_rules_empty_desc">
+Seleziona una o più cartelle in modalità Modifica e tocca Elimina regole per assegnare un comportamento di eliminazione personalizzato.
+</string>
+    <string name="folder_delete_rules_badge_recycle">
+Cestino
+</string>
+    <string name="folder_delete_rules_badge_permanent">
+Eliminazione permanente
+</string>
+    <string name="folder_delete_rules_remove_title">
+Rimuovere la regola di eliminazione?
+</string>
+    <string name="folder_delete_rules_remove_msg">
+Rimuovere la regola di eliminazione personalizzata per \"%1$s\"? Erediterà dalla cartella principale o dall\'impostazione globale del Cestino.
+</string>
+    <string name="folder_delete_rules_clear_all_title">
+Cancella tutte le regole della cartella?
+</string>
+    <string name="folder_delete_rules_clear_all_msg">
+Rimuovere tutte le %1$d regole di eliminazione delle cartelle personalizzate? Tutte le cartelle verranno ripristinate all\'impostazione globale del Cestino.
+</string>
+    <string name="folder_delete_rules_cleared">
+Tutte le regole di eliminazione delle cartelle sono state cancellate
+</string>
+    <string name="folder_delete_rules_removed">
+Elimina regola rimossa
+</string>
+    <string name="folder_delete_rules_saved">
+Elimina la regola salvata per %1$s
+</string>
+    <string name="folder_delete_rules_progress">
+Cartella %1$d di %2$d
+</string>
+    <string name="folder_delete_rules_current_explicit">
+Regola attuale: %1$s (esplicito)
+</string>
+    <string name="folder_delete_rules_current_inherited">
+Regola attuale: %1$s (ereditata da %2$s)
+</string>
+    <string name="folder_delete_rules_current_global">
+Regola attuale: %1$s (impostazione predefinita globale)
+</string>
+    <string name="folder_delete_rules_opt_recycle_title">
+Sposta nel Cestino
+</string>
+    <string name="folder_delete_rules_opt_recycle_desc">
+Gli elementi eliminati in questa cartella vengono spostati nel Cestino, anche se il Cestino globale è disattivato.
+</string>
+    <string name="folder_delete_rules_opt_permanent_title">
+Elimina definitivamente
+</string>
+    <string name="folder_delete_rules_opt_permanent_desc">
+Gli elementi eliminati in questa cartella vengono eliminati definitivamente in modo immediato e non possono essere annullati.
+</string>
+    <string name="folder_delete_rules_opt_inherit_title">
+Usa predefinito (eredita)
+</string>
+    <string name="folder_delete_rules_opt_inherit_desc">
+Eredita: %1$s
+</string>
+    <string name="folder_delete_rules_btn_save">
+Salva
+</string>
+    <string name="folder_delete_rules_btn_next">
+Salva e Avanti
+</string>
+    <string name="folder_delete_rules_btn_skip">
+Saltare
+</string>
+    <string name="folder_delete_rules_shortcut_desc">
+Regole di eliminazione delle cartelle
+</string>
+    <string name="delete_mixed_title">
+Azione di eliminazione mista
+</string>
+    <string name="delete_mixed_message">
+%1$d elementi verranno spostati nel Cestino.\n
+%2$d elementi verranno eliminati definitivamente (l\'operazione non può essere annullata).
+</string>
+    <string name="delete_mixed_confirm">
+Continuare
+</string>
+    <string name="delete_mixed_result">
+%1$d spostato nel Cestino, %2$d eliminato definitivamente
+</string>
+    <string name="settings_prompt_folder_or_contents_title">
+Richiesta Elimina cartella o Contenuto
+</string>
+    <string name="settings_prompt_folder_or_contents_on">
+Chiedere se eliminare le cartelle selezionate o solo il loro contenuto
+</string>
+    <string name="settings_prompt_folder_or_contents_off">
+Disattivato: l\'eliminazione delle cartelle selezionate elimina direttamente la cartella
+</string>
+    <string name="delete_folder_choice_title">
+Eliminare cartella o contenuto?
+</string>
+    <string name="delete_folder_choice_subtitle_single">
+Scegli come eliminare \"%1$s\"
+</string>
+    <string name="delete_folder_choice_subtitle_multi">
+Scegli come eliminare le %1$d cartelle selezionate
+</string>
+    <string name="delete_folder_choice_folder_title">
+Elimina cartelle e contenuti
+</string>
+    <string name="delete_folder_choice_folder_desc_recycle">
+Sposta le cartelle selezionate nel Cestino (rimuove le regole di eliminazione allegate).
+</string>
+    <string name="delete_folder_choice_folder_desc_permanent">
+Elimina in modo permanente le cartelle selezionate (l\'operazione non può essere annullata; rimuove le regole di eliminazione allegate).
+</string>
+    <string name="delete_folder_choice_folder_desc_mixed">
+Elimina le cartelle selezionate utilizzando regole miste (%1$d Cestino, %2$d Permanente).
+</string>
+    <string name="delete_folder_choice_contents_title">
+Elimina solo i contenuti
+</string>
+    <string name="delete_folder_choice_contents_desc_recycle">
+Sposta i contenuti all\'interno nel Cestino e mantiene le cartelle e le regole vuote.
+</string>
+    <string name="delete_folder_choice_contents_desc_permanent">
+Elimina permanentemente i contenuti all\'interno e mantiene le cartelle e le regole vuote.
+</string>
+    <string name="delete_folder_choice_contents_desc_mixed">
+Elimina i contenuti all\'interno utilizzando la regola di ciascuna cartella (%1$d Cestino, %2$d Permanente) e conserva le cartelle.
+</string>
+    <string name="delete_contents_already_empty">
+Le cartelle selezionate sono già vuote
+</string>
 </resources>
 
 

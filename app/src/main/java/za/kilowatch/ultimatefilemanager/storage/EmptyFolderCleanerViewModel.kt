@@ -182,6 +182,14 @@ class EmptyFolderCleanerViewModel(app: Application) : AndroidViewModel(app) {
                 if (result.deletedFolders.isNotEmpty()) {
                     _hasDeletedAny.value = true
                     indexingRepo.notifyPathsDeleted(result.deletedFolders)
+                    val appCtx = getApplication<Application>()
+                    result.deletedFolders.forEach { deletedPath ->
+                        za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager.onFolderDeleted(
+                            appCtx,
+                            za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleResolver.SCOPE_LOCAL,
+                            deletedPath
+                        )
+                    }
                 }
 
                 _deleteEvents.tryEmit(result)

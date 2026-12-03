@@ -574,6 +574,10 @@
             android:name=".settings.FolderSortManagerActivity"
             android:exported="false"
             android:label="@string/folder_sort_manager_title" />
+        <activity
+            android:name=".recycle.FolderDeleteRulesActivity"
+            android:exported="false"
+            android:label="@string/folder_delete_rules_title" />
 
         <!-- Network Thumbnails Settings -->
         <activity

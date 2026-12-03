@@ -18690,6 +18690,164 @@ EXIF 메타데이터는 RAW 파일에 대해 볼 수 있지만 내부 제거는 
     <string name="raw_saved_as_jpg_notice">
 RAW 파일은 읽기 전용입니다. 편집된 사본을 %1$s로 저장했습니다.
 </string>
+
+    <!-- Per-Folder Deletion Rules -->
+    <string name="action_delete_rules">
+규칙 삭제
+</string>
+    <string name="toolbar_desc_delete_rules">
+폴더별 휴지통 또는 영구 삭제 규칙 설정
+</string>
+    <string name="icon_toolbar_delete_rules">Delete Rules</string>
+    <string name="icon_settings_folder_delete_rules">Folder Delete Rules</string>
+    <string name="folder_delete_rules_title">
+폴더 삭제 규칙
+</string>
+    <string name="folder_delete_rules_subtitle_none">
+구성된 사용자 정의 폴더 규칙이 없습니다.
+</string>
+    <string name="folder_delete_rules_subtitle_one">
+폴더 규칙 1개 구성됨
+</string>
+    <string name="folder_delete_rules_subtitle_many">
+%1$d 폴더 규칙이 구성됨
+</string>
+    <string name="folder_delete_rules_info">
+삭제된 항목을 휴지통으로 이동하거나 즉시 영구 삭제하도록 개별 폴더를 구성합니다. 하위 폴더는 가장 가까운 상위 규칙을 상속합니다.
+</string>
+    <string name="folder_delete_rules_empty_title">
+폴더 삭제 규칙 없음
+</string>
+    <string name="folder_delete_rules_empty_desc">
+편집 모드에서 하나 이상의 폴더를 선택하고 규칙 삭제를 눌러 사용자 지정 삭제 동작을 할당합니다.
+</string>
+    <string name="folder_delete_rules_badge_recycle">
+휴지통
+</string>
+    <string name="folder_delete_rules_badge_permanent">
+영구 삭제
+</string>
+    <string name="folder_delete_rules_remove_title">
+삭제 규칙을 삭제하시겠습니까?
+</string>
+    <string name="folder_delete_rules_remove_msg">
+\'%1$s\'에 대한 맞춤 삭제 규칙을 삭제하시겠습니까? 상위 폴더 또는 전역 휴지통 설정에서 상속됩니다.
+</string>
+    <string name="folder_delete_rules_clear_all_title">
+모든 폴더 규칙을 지우시겠습니까?
+</string>
+    <string name="folder_delete_rules_clear_all_msg">
+%1$d 사용자 정의 폴더 삭제 규칙을 모두 제거하시겠습니까? 모든 폴더는 전역 휴지통 설정으로 되돌아갑니다.
+</string>
+    <string name="folder_delete_rules_cleared">
+모든 폴더 삭제 규칙이 지워졌습니다.
+</string>
+    <string name="folder_delete_rules_removed">
+삭제 규칙이 삭제되었습니다.
+</string>
+    <string name="folder_delete_rules_saved">
+%1$s에 대해 저장된 규칙 삭제
+</string>
+    <string name="folder_delete_rules_progress">
+%2$d 폴더 %1$d
+</string>
+    <string name="folder_delete_rules_current_explicit">
+현재 규칙: %1$s(명시적)
+</string>
+    <string name="folder_delete_rules_current_inherited">
+현재 규칙: %1$s(%2$s에서 상속됨)
+</string>
+    <string name="folder_delete_rules_current_global">
+현재 규칙: %1$s(전역 기본값)
+</string>
+    <string name="folder_delete_rules_opt_recycle_title">
+휴지통으로 이동
+</string>
+    <string name="folder_delete_rules_opt_recycle_desc">
+전역 휴지통이 꺼져 있어도 이 폴더에서 삭제된 항목은 휴지통으로 이동됩니다.
+</string>
+    <string name="folder_delete_rules_opt_permanent_title">
+영구 삭제
+</string>
+    <string name="folder_delete_rules_opt_permanent_desc">
+이 폴더에서 삭제된 항목은 즉시 영구적으로 삭제되며 취소할 수 없습니다.
+</string>
+    <string name="folder_delete_rules_opt_inherit_title">
+기본값 사용(상속)
+</string>
+    <string name="folder_delete_rules_opt_inherit_desc">
+상속: %1$s
+</string>
+    <string name="folder_delete_rules_btn_save">
+구하다
+</string>
+    <string name="folder_delete_rules_btn_next">
+저장하고 다음
+</string>
+    <string name="folder_delete_rules_btn_skip">
+건너뛰다
+</string>
+    <string name="folder_delete_rules_shortcut_desc">
+폴더 삭제 규칙
+</string>
+    <string name="delete_mixed_title">
+혼합 삭제 작업
+</string>
+    <string name="delete_mixed_message">
+%1$d 항목이 휴지통으로 이동됩니다.\n
+%2$d 항목이 영구적으로 삭제됩니다(실행 취소할 수 없음).
+</string>
+    <string name="delete_mixed_confirm">
+계속하다
+</string>
+    <string name="delete_mixed_result">
+%1$d이(가) 휴지통으로 이동되었으며 %2$d이(가) 영구적으로 삭제되었습니다.
+</string>
+    <string name="settings_prompt_folder_or_contents_title">
+폴더 또는 내용 삭제 프롬프트
+</string>
+    <string name="settings_prompt_folder_or_contents_on">
+선택한 폴더를 삭제할지 아니면 해당 내용만 삭제할지 묻습니다.
+</string>
+    <string name="settings_prompt_folder_or_contents_off">
+끄기 - 선택한 폴더를 삭제하면 폴더가 직접 삭제됩니다.
+</string>
+    <string name="delete_folder_choice_title">
+폴더 또는 콘텐츠를 삭제하시겠습니까?
+</string>
+    <string name="delete_folder_choice_subtitle_single">
+\'%1$s\' 삭제 방법을 선택하세요.
+</string>
+    <string name="delete_folder_choice_subtitle_multi">
+선택한 폴더 %1$d 삭제 방법을 선택하세요.
+</string>
+    <string name="delete_folder_choice_folder_title">
+폴더 및 콘텐츠 삭제
+</string>
+    <string name="delete_folder_choice_folder_desc_recycle">
+선택한 폴더를 휴지통으로 이동합니다(첨부된 삭제 규칙 제거).
+</string>
+    <string name="delete_folder_choice_folder_desc_permanent">
+선택한 폴더를 영구적으로 삭제합니다(실행 취소할 수 없으며 첨부된 삭제 규칙 제거).
+</string>
+    <string name="delete_folder_choice_folder_desc_mixed">
+혼합 규칙(%1$d 휴지통, %2$d 영구)을 사용하여 선택한 폴더를 삭제합니다.
+</string>
+    <string name="delete_folder_choice_contents_title">
+내용만 삭제
+</string>
+    <string name="delete_folder_choice_contents_desc_recycle">
+내부 콘텐츠를 휴지통으로 이동하고 빈 폴더 및 규칙을 유지합니다.
+</string>
+    <string name="delete_folder_choice_contents_desc_permanent">
+내부 콘텐츠를 영구적으로 삭제하고 빈 폴더 및 규칙을 유지합니다.
+</string>
+    <string name="delete_folder_choice_contents_desc_mixed">
+각 폴더의 자체 규칙(%1$d 휴지통, %2$d 영구)을 사용하여 내부 콘텐츠를 삭제하고 폴더를 유지합니다.
+</string>
+    <string name="delete_contents_already_empty">
+선택한 폴더가 이미 비어 있습니다.
+</string>
 </resources>
 
 

@@ -3542,6 +3542,13 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 })
             }
 
+            // Per-Folder Delete Rules (strictly folders only, obeys Toolbar Icons show/hide)
+            if (count > 0 && selected.all { it.isDirectory } && pm.isIconEnabled(this, pm.KEY_DELETE_RULES)) {
+                list.add(FileToolsBottomSheet.ActionItem(pm.ACTION_DELETE_RULES, getString(R.string.action_delete_rules), R.drawable.ic_delete_rules, "toolbar_delete_rules") {
+                    openDeleteRulesForLocalFolders(selected)
+                })
+            }
+
             // Checksum Tools
             if (count > 0 && selected.any { !it.isDirectory } && pm.isIconEnabled(this, pm.KEY_CHECKSUM)) {
                 list.add(FileToolsBottomSheet.ActionItem("checksum", getString(R.string.action_checksum), R.drawable.ic_checksum, "toolbar_checksum") {
@@ -4036,6 +4043,11 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                         .show(supportFragmentManager, za.kilowatch.ultimatefilemanager.checksum.ChecksumDialogFragment.TAG)
                 }
             }
+            pm.ACTION_DELETE_RULES -> {
+                if (selected.isNotEmpty() && selected.all { it.isDirectory }) {
+                    openDeleteRulesForLocalFolders(selected)
+                }
+            }
             pm.ACTION_MUSIC_TAGGER -> {
                 val audioFiles = selected.filter { it.isFile && za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isAudio(it.extension) }
                 if (audioFiles.isNotEmpty()) {
@@ -4253,7 +4265,8 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                         allVideosSelected = imgFiles.isNotEmpty() && imgFiles.all {
                             it.isFile && za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isVideo(it.extension)
                         },
-                        hasDirectories = imgFiles.any { it.isDirectory }
+                        hasDirectories = imgFiles.any { it.isDirectory },
+                        allDirectoriesSelected = imgFiles.isNotEmpty() && imgFiles.all { it.isDirectory }
                     )
                     floatingQuickBar?.bindSelection(state)
                     floatingQuickBar?.showAnimated { updateFabPositions() }
@@ -4371,69 +4384,146 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             return
         }
 
-        val recycleEnabled = za.kilowatch.ultimatefilemanager.recycle.RecycleBinManager.isEnabled
-        val isOnTv = DeviceUtils.isTvDevice(this)
-        val layoutRes = if (isOnTv) R.layout.dialog_file_delete_confirm_tv else R.layout.dialog_file_delete_confirm
-        val dialogView = LayoutInflater.from(this).inflate(layoutRes, null)
+        val allFolders = selected.isNotEmpty() && selected.all { it.isDirectory }
+        val folderClassification = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
+            .classifyLocalItems(this, selected) { it.absolutePath }
 
-        val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
-            .setView(dialogView)
-            .create()
+        if (allFolders && za.kilowatch.ultimatefilemanager.recycle.RecycleBinSettingsManager.isPromptFolderOrContentsEnabled(this)) {
+            val contentsClassification = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
+                .classifyLocalFoldersContents(this, selected) { it.absolutePath }
+            za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper.showFolderOrContentsChoiceDialog(
+                context = this,
+                singleFolderName = if (selected.size == 1) selected.first().name else null,
+                folderCount = selected.size,
+                folderClassification = folderClassification,
+                contentsClassification = contentsClassification,
+                onDeleteFolders = { performDelete(selected) },
+                onDeleteContentsOnly = { performDeleteFolderContents(selected) }
+            )
+            return
+        }
 
-        val txtTitle = dialogView.findViewById<TextView>(R.id.txtTitle)
-        val txtDeleteMessage = dialogView.findViewById<TextView>(R.id.txtDeleteMessage)
-        val btnDeleteConfirm = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnDeleteConfirm)
-        val btnCancel = dialogView.findViewById<View>(R.id.btnCancel)
+        val folders = selected.count { it.isDirectory }
+        val files = selected.count { !it.isDirectory }
+        za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper.showDeleteConfirmDialog(
+            context = this,
+            classification = folderClassification,
+            folderCount = folders,
+            fileCount = files,
+            onConfirm = { performDelete(selected) }
+        )
+    }
 
-        if (recycleEnabled) {
-            txtTitle?.text = getString(R.string.move_to_bin)
-            txtDeleteMessage?.text = getString(R.string.recycle_bin_move_confirm, selected.size)
-            btnDeleteConfirm?.text = getString(R.string.move_to_bin)
-        } else {
-            val folders = selected.count { it.isDirectory }
-            val files = selected.count { it.isFile }
-            val message = when {
-                folders > 0 && files > 0 -> getString(R.string.delete_message_mixed, folders, files)
-                folders > 0 -> getString(R.string.delete_message_folders, folders)
-                else -> getString(R.string.delete_message_files, files)
+    private fun openDeleteRulesForLocalFolders(folders: List<File>) {
+        if (folders.isEmpty() || !folders.all { it.isDirectory }) return
+        val targets = folders.map { folder ->
+            val (storageId, _, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(folder.absolutePath)
+            za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleTarget(
+                scopeKey = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleResolver.SCOPE_LOCAL,
+                folderPath = folder.absolutePath,
+                displayName = folder.name.ifBlank { folder.absolutePath },
+                storageLabel = storageId.ifBlank { getString(R.string.internal_storage) }
+            )
+        }
+        za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleDialogHelper.showForFolders(
+            context = this,
+            targets = targets,
+            onComplete = { wasCancelled ->
+                if (!wasCancelled) {
+                    fileAdapter.exitSelectionMode()
+                }
             }
-            txtTitle?.text = getString(R.string.delete_title)
-            txtDeleteMessage?.text = message
-            btnDeleteConfirm?.text = getString(R.string.delete_confirm)
-        }
+        )
+    }
 
-        btnDeleteConfirm?.setOnClickListener {
-            dialog.dismiss()
-            performDelete(selected)
+    private fun performDeleteFolderContents(folders: List<File>) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val children = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
+                .listLocalFolderChildren(this@FileBrowserActivity, folders)
+            withContext(Dispatchers.Main) {
+                if (children.isEmpty()) {
+                    fileAdapter.exitSelectionMode()
+                    showPremiumSnackbar(getString(R.string.delete_contents_already_empty))
+                } else {
+                    performDelete(children)
+                }
+            }
         }
-
-        btnCancel?.setOnClickListener {
-            dialog.dismiss()
-        }
-
-        dialog.show()
-        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
     }
 
     private fun performDelete(filesToDelete: List<File>) {
-        val recycleEnabled = za.kilowatch.ultimatefilemanager.recycle.RecycleBinManager.isEnabled
+        val classification = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
+            .classifyLocalItems(this, filesToDelete) { it.absolutePath }
+        val trashItems = classification.recycleBinItems
+        val permItems = classification.permanentDeleteItems
 
-        if (recycleEnabled) {
-            lifecycleScope.launch(Dispatchers.IO) {
+        val showProgress = permItems.isNotEmpty()
+        val folderName = if (permItems.size == 1 && permItems[0].isDirectory) permItems[0].name else ""
+        val isIndexed = if (permItems.isNotEmpty()) {
+            val (storageId, _, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(permItems[0].absolutePath)
+            UfmApplication.indexingRepository.isStorageFullyIndexed(storageId) && !UfmApplication.indexingRepository.hasUserDeclinedIndexing(storageId)
+        } else false
+        val progressDialog = if (showProgress) {
+            za.kilowatch.ultimatefilemanager.indexing.IndexingUiHelper.showDeletionProgressDialog(this, folderName, isIndexing = isIndexed)
+        } else null
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
                 var movedCount = 0
+                var deletedCount = 0
                 var failedCount = 0
                 val hasProtected = filesToDelete.any { za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.isProtectedPath(it.absolutePath) }
                 val shizukuAuthorized = za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.isAuthorized()
 
-                for (file in filesToDelete) {
+                for (file in trashItems) {
+                    val wasDir = file.isDirectory
                     val (storageId, storageType, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(file.absolutePath)
-                    val storageLabel = storageId
                     val success = za.kilowatch.ultimatefilemanager.recycle.RecycleBinManager.moveToTrash(
-                        this@FileBrowserActivity, file, storageType, storageId, storageLabel
+                        this@FileBrowserActivity, file, storageType, storageId, storageId
                     )
                     if (success) {
                         UfmApplication.indexingRepository.deleteTreeFromIndex(file.absolutePath)
+                        if (wasDir) {
+                            za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager.onFolderDeleted(
+                                this@FileBrowserActivity,
+                                za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleResolver.SCOPE_LOCAL,
+                                file.absolutePath
+                            )
+                        }
                         movedCount++
+                    } else {
+                        failedCount++
+                    }
+                }
+
+                for (file in permItems) {
+                    val wasDir = file.isDirectory
+                    val isSaf = file is za.kilowatch.ultimatefilemanager.storage.SafFile ||
+                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(file.absolutePath) ||
+                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this@FileBrowserActivity, file.absolutePath)
+                    val isRoot = file is za.kilowatch.ultimatefilemanager.storage.RootFile ||
+                        za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(file.absolutePath)
+                    val success = if (isRoot) {
+                        za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.delete(file.absolutePath)
+                    } else if (za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(file.absolutePath)) {
+                        za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.delete(file.absolutePath)
+                    } else if (isSaf) {
+                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.deleteRecursively(this@FileBrowserActivity, file.absolutePath)
+                    } else if (wasDir) {
+                        file.deleteRecursively()
+                    } else {
+                        file.delete()
+                    }
+                    if (success) {
+                        UfmApplication.indexingRepository.deleteTreeFromIndex(file.absolutePath)
+                        if (wasDir) {
+                            za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager.onFolderDeleted(
+                                this@FileBrowserActivity,
+                                za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleResolver.SCOPE_LOCAL,
+                                file.absolutePath
+                            )
+                        }
+                        deletedCount++
                     } else {
                         failedCount++
                     }
@@ -4445,7 +4535,15 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                     fileAdapter.exitSelectionMode()
                     loadDirectory(currentDir)
                     if (failedCount == 0) {
-                        showPremiumSnackbar(getString(R.string.recycle_bin_move_success, movedCount))
+                        val msg = when {
+                            movedCount > 0 && deletedCount > 0 ->
+                                getString(R.string.delete_mixed_result, movedCount, deletedCount)
+                            movedCount > 0 ->
+                                getString(R.string.recycle_bin_move_success, movedCount)
+                            else ->
+                                getString(R.string.delete_success, deletedCount)
+                        }
+                        showPremiumSnackbar(msg)
                     } else {
                         val msg = if (hasProtected && !shizukuAuthorized) {
                             getString(R.string.delete_error_shizuku_required)
@@ -4455,67 +4553,9 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                         showPremiumSnackbar(msg)
                     }
                 }
-            }
-        } else {
-            val folderName = if (filesToDelete.size == 1 && filesToDelete[0].isDirectory) filesToDelete[0].name else ""
-            
-            val isIndexed = if (filesToDelete.isNotEmpty()) {
-                val (storageId, _, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(filesToDelete[0].absolutePath)
-                UfmApplication.indexingRepository.isStorageFullyIndexed(storageId) && !UfmApplication.indexingRepository.hasUserDeclinedIndexing(storageId)
-            } else false
-            
-            val progressDialog = za.kilowatch.ultimatefilemanager.indexing.IndexingUiHelper.showDeletionProgressDialog(this, folderName, isIndexing = isIndexed)
-
-            lifecycleScope.launch(Dispatchers.IO) {
-                try {
-                    var deletedCount = 0
-                    var failedCount = 0
-                    val hasProtected = filesToDelete.any { za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.isProtectedPath(it.absolutePath) }
-                    val shizukuAuthorized = za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.isAuthorized()
-
-                    for (file in filesToDelete) {
-                        val isSaf = file is za.kilowatch.ultimatefilemanager.storage.SafFile || za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(file.absolutePath) || za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this@FileBrowserActivity, file.absolutePath)
-                        val isRoot = file is za.kilowatch.ultimatefilemanager.storage.RootFile || za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(file.absolutePath)
-                        val success = if (isRoot) {
-                            za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.delete(file.absolutePath)
-                        } else if (za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(file.absolutePath)) {
-                            za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.delete(file.absolutePath)
-                        } else if (isSaf) {
-                            za.kilowatch.ultimatefilemanager.storage.SafTreeManager.deleteRecursively(this@FileBrowserActivity, file.absolutePath)
-                        } else if (file.isDirectory) {
-                            file.deleteRecursively()
-                        } else {
-                            file.delete()
-                        }
-                        if (success) {
-                            UfmApplication.indexingRepository.deleteTreeFromIndex(file.absolutePath)
-                            deletedCount++
-                        } else {
-                            failedCount++
-                        }
-                    }
-
-                    syncFolderWithIndex(currentDir)
-
-                    withContext(Dispatchers.Main) {
-                        fileAdapter.exitSelectionMode()
-                        loadDirectory(currentDir)
-                        
-                        if (failedCount == 0) {
-                            showPremiumSnackbar(getString(R.string.delete_success, deletedCount))
-                        } else {
-                            val msg = if (hasProtected && !shizukuAuthorized) {
-                                getString(R.string.delete_error_shizuku_required)
-                            } else {
-                                getString(R.string.delete_error)
-                            }
-                            showPremiumSnackbar(msg)
-                        }
-                    }
-                } finally {
-                    withContext(Dispatchers.Main) {
-                        progressDialog.dismiss()
-                    }
+            } finally {
+                withContext(Dispatchers.Main) {
+                    progressDialog?.dismiss()
                 }
             }
         }
@@ -4564,6 +4604,13 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                     }
                     if (success) {
                         FileTagsManager.onPathMoved(this@FileBrowserActivity, file.absolutePath, newFile.absolutePath)
+                        za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager.onFolderRenamedOrMoved(
+                            this@FileBrowserActivity,
+                            za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleResolver.SCOPE_LOCAL,
+                            file.absolutePath,
+                            newFile.absolutePath,
+                            newName
+                        )
                         MediaScannerNotifier.scanFiles(this@FileBrowserActivity, listOf(file.absolutePath, newFile.absolutePath))
                         lifecycleScope.launch(Dispatchers.IO) {
                             try {

@@ -96,6 +96,10 @@ class RecycleBinActivity : AppCompatActivity() {
             startActivity(Intent(this, RecycleBinAutoDeleteActivity::class.java))
         }
 
+        findViewById<ImageView?>(R.id.btnDeleteRules)?.setOnClickListener {
+            startActivity(Intent(this, FolderDeleteRulesActivity::class.java))
+        }
+
         btnRestore.setOnClickListener { restoreSelected() }
 
         btnDeletePerm.setOnClickListener { deleteSelectedPermanently() }

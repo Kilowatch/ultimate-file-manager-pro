@@ -2133,6 +2133,13 @@ class NetworkBrowserActivity : AppCompatActivity() {
                 })
             }
 
+            // Per-Folder Delete Rules (strictly folders only, obeys Toolbar Icons show/hide)
+            if (count > 0 && !share.readOnly && selected.all { it.isDirectory } && pm.isIconEnabled(this, pm.KEY_DELETE_RULES)) {
+                list.add(FileToolsBottomSheet.ActionItem(pm.ACTION_DELETE_RULES, getString(R.string.action_delete_rules), R.drawable.ic_delete_rules, "toolbar_delete_rules") {
+                    openDeleteRulesForNetworkFolders(selected)
+                })
+            }
+
             // Checksum Tools
             if (count > 0 && selected.any { !it.isDirectory } && pm.isIconEnabled(this, pm.KEY_CHECKSUM)) {
                 list.add(FileToolsBottomSheet.ActionItem("checksum", getString(R.string.action_checksum), R.drawable.ic_checksum, "toolbar_checksum") {
@@ -3269,6 +3276,11 @@ class NetworkBrowserActivity : AppCompatActivity() {
                         .show(supportFragmentManager, za.kilowatch.ultimatefilemanager.checksum.ChecksumDialogFragment.TAG)
                 }
             }
+            pm.ACTION_DELETE_RULES -> {
+                if (!share.readOnly && selected.isNotEmpty() && selected.all { it.isDirectory }) {
+                    openDeleteRulesForNetworkFolders(selected)
+                }
+            }
             pm.ACTION_MUSIC_TAGGER -> {
                 val audioFiles = selected.filter {
                     !it.isDirectory && za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isAudio(it.name.substringAfterLast('.'))
@@ -3445,7 +3457,8 @@ class NetworkBrowserActivity : AppCompatActivity() {
                         allVideosSelected = netFiles.isNotEmpty() && netFiles.all {
                             !it.isDirectory && za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isVideo(it.name.substringAfterLast('.'))
                         },
-                        hasDirectories = netFiles.any { it.isDirectory }
+                        hasDirectories = netFiles.any { it.isDirectory },
+                        allDirectoriesSelected = !share.readOnly && netFiles.isNotEmpty() && netFiles.all { it.isDirectory }
                     )
                     floatingQuickBar?.bindSelection(state)
                     floatingQuickBar?.showAnimated { updateFabPositions() }
@@ -5203,6 +5216,15 @@ class NetworkBrowserActivity : AppCompatActivity() {
                             ShareType.NFS -> NfsShareClient.rename(share, file.path, targetPath)
                             ShareType.DLNA -> throw UnsupportedOperationException("DLNA is read-only")
                         }
+                        if (file.isDirectory) {
+                            za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager.onFolderRenamedOrMoved(
+                                this@NetworkBrowserActivity,
+                                za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleResolver.networkScopeKey(share.id),
+                                file.path,
+                                targetPath,
+                                targetPath.substringAfterLast('/')
+                            )
+                        }
                         withContext(Dispatchers.Main) {
                             fileAdapter.exitSelectionMode()
                             if (isSearchActive) {
@@ -5253,119 +5275,102 @@ class NetworkBrowserActivity : AppCompatActivity() {
             return
         }
 
-        val recycleEnabled = za.kilowatch.ultimatefilemanager.recycle.RecycleBinManager.isEnabled
-        val isOnTv = DeviceUtils.isTvDevice(this)
-        val layoutRes = if (isOnTv) R.layout.dialog_file_delete_confirm_tv else R.layout.dialog_file_delete_confirm
-        val dialogView = LayoutInflater.from(this).inflate(layoutRes, null)
+        val allFolders = selected.isNotEmpty() && selected.all { it.isDirectory }
+        val folderClassification = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
+            .classifyNetworkItems(this, share.id, selected) { it.path }
 
-        val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
-            .setView(dialogView)
-            .create()
+        if (allFolders && za.kilowatch.ultimatefilemanager.recycle.RecycleBinSettingsManager.isPromptFolderOrContentsEnabled(this)) {
+            val contentsClassification = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
+                .classifyNetworkFoldersContents(this, share.id, selected) { it.path }
+            za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper.showFolderOrContentsChoiceDialog(
+                context = this,
+                singleFolderName = if (selected.size == 1) selected.first().name else null,
+                folderCount = selected.size,
+                folderClassification = folderClassification,
+                contentsClassification = contentsClassification,
+                onDeleteFolders = { performNetworkDelete(selected) },
+                onDeleteContentsOnly = { performNetworkDeleteFolderContents(selected) }
+            )
+            return
+        }
 
-        val txtTitle = dialogView.findViewById<TextView>(R.id.txtTitle)
-        val txtDeleteMessage = dialogView.findViewById<TextView>(R.id.txtDeleteMessage)
-        val btnDeleteConfirm = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnDeleteConfirm)
-        val btnCancel = dialogView.findViewById<View>(R.id.btnCancel)
+        val folders = selected.count { it.isDirectory }
+        val files = selected.count { !it.isDirectory }
+        za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper.showDeleteConfirmDialog(
+            context = this,
+            classification = folderClassification,
+            folderCount = folders,
+            fileCount = files,
+            onConfirm = { performNetworkDelete(selected) }
+        )
+    }
 
-        if (recycleEnabled) {
-            txtTitle?.text = getString(R.string.move_to_bin)
-            txtDeleteMessage?.text = getString(R.string.recycle_bin_move_confirm, selected.size)
-            btnDeleteConfirm?.text = getString(R.string.move_to_bin)
-            btnDeleteConfirm?.setOnClickListener {
-                dialog.dismiss()
-                lifecycleScope.launch(Dispatchers.IO) {
-                    try {
-                        var movedCount = 0
-                        var failCount = 0
-                        for (f in selected) {
-                            try {
-                                val success = za.kilowatch.ultimatefilemanager.recycle.RecycleBinManager.moveNetworkToTrash(
-                                    this@NetworkBrowserActivity,
-                                    share,
-                                    f.path,
-                                    f.name,
-                                    f.isDirectory,
-                                    f.size
-                                )
-                                if (success) movedCount++ else failCount++
-                            } catch (e: Exception) {
-                                failCount++
-                            }
-                        }
-                        withContext(Dispatchers.Main) {
-                            fileAdapter.exitSelectionMode()
-                            loadDirectory()
-                            if (failCount == 0) showPremiumSnackbar(getString(R.string.recycle_bin_move_success, movedCount))
-                            else showPremiumSnackbar(getString(R.string.delete_completed_with_errors_failcount_failed, failCount))
-                        }
-                    } finally {
-                        withContext(Dispatchers.Main) { /* no progress dialog for recycle bin */ }
-                    }
+    private fun openDeleteRulesForNetworkFolders(folders: List<NetworkFile>) {
+        if (folders.isEmpty() || !folders.all { it.isDirectory }) return
+        val scopeKey = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleResolver.networkScopeKey(share.id)
+        val targets = folders.map { folder ->
+            za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleTarget(
+                scopeKey = scopeKey,
+                folderPath = folder.path,
+                displayName = folder.name.ifBlank { folder.path },
+                storageLabel = share.name
+            )
+        }
+        za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleDialogHelper.showForFolders(
+            context = this,
+            targets = targets,
+            onComplete = { wasCancelled ->
+                if (!wasCancelled) {
+                    fileAdapter.exitSelectionMode()
                 }
             }
-        } else {
-            val folders = selected.count { it.isDirectory }
-            val files = selected.count { !it.isDirectory }
-            val message = when {
-                folders > 0 && files > 0 -> getString(R.string.delete_message_mixed, folders, files)
-                folders > 0 -> getString(R.string.delete_message_folders, folders)
-                else -> getString(R.string.delete_message_files, files)
-            }
-            txtTitle?.text = getString(R.string.delete_title)
-            txtDeleteMessage?.text = message
-            btnDeleteConfirm?.text = getString(R.string.delete_confirm)
-            btnDeleteConfirm?.setOnClickListener {
-                dialog.dismiss()
-                val folderName = if (selected.size == 1 && selected[0].isDirectory) selected[0].name else ""
-                val progressDialog = za.kilowatch.ultimatefilemanager.indexing.IndexingUiHelper.showDeletionProgressDialog(this, folderName, isIndexing = false)
+        )
+    }
 
-                lifecycleScope.launch(Dispatchers.IO) {
-                    try {
-                        var failCount = 0
-                        for (f in selected) {
-                            try {
-                                if (f.isDirectory) {
-                                    za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.deleteNetworkDirRecursively(share, f.path)
-                                } else {
-                                    when (share.type) {
-                                        ShareType.SMB -> SmbShareClient.deleteFile(share, f.path)
-                                        ShareType.FTP -> FtpShareClient.deleteFile(share, f.path)
-                                        ShareType.TV  -> if (f.isDirectory) TvShareClient.deleteDir(share, f.path) else TvShareClient.deleteFile(share, f.path)
-                                        ShareType.SFTP, ShareType.SCP -> SshShareClient.delete(share, f.path, false)
-                                        ShareType.ONEDRIVE -> OnedriveShareClient.deleteFile(share, f.path)
-                                        ShareType.GOOGLE_DRIVE -> GoogleDriveShareClient.deleteFile(share, f.path)
-                                        ShareType.DROPBOX -> DropboxShareClient.deleteFile(share, f.path)
-                                        ShareType.AWS_S3, ShareType.IDRIVE_E2 -> S3ShareClient.deleteFile(share, f.path)
-                                        ShareType.WEBDAV -> if (f.isDirectory) WebDavShareClient.deleteDir(share, f.path) else WebDavShareClient.deleteFile(share, f.path)
-                                        ShareType.NFS -> if (f.isDirectory) NfsShareClient.deleteDir(share, f.path) else NfsShareClient.deleteFile(share, f.path)
-                                        ShareType.DLNA -> throw UnsupportedOperationException("DLNA is read-only")
-                                    }
-                                }
-                            } catch (e: Exception) {
-                                failCount++
-                            }
-                        }
-                        withContext(Dispatchers.Main) {
-                            fileAdapter.exitSelectionMode()
-                            loadDirectory()
-                            if (failCount == 0) showPremiumSnackbar(getString(R.string.delete_success, selected.size))
-                            else showPremiumSnackbar(getString(R.string.delete_completed_with_errors_failcount_failed, failCount))
-                        }
-                    } finally {
-                        withContext(Dispatchers.Main) {
-                            progressDialog.dismiss()
-                        }
-                    }
+    private fun performNetworkDeleteFolderContents(folders: List<NetworkFile>) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val children = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
+                .listNetworkFolderChildren(share, folders)
+            withContext(Dispatchers.Main) {
+                if (children.isEmpty()) {
+                    fileAdapter.exitSelectionMode()
+                    showPremiumSnackbar(getString(R.string.delete_contents_already_empty))
+                } else {
+                    performNetworkDelete(children)
                 }
             }
         }
+    }
 
-        btnCancel?.setOnClickListener {
-            dialog.dismiss()
+    private fun performNetworkDelete(items: List<NetworkFile>) {
+        val classification = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
+            .classifyNetworkItems(this, share.id, items) { it.path }
+        val showProgress = classification.permanentDeleteItems.isNotEmpty()
+        val folderName = if (classification.permanentDeleteItems.size == 1 && classification.permanentDeleteItems[0].isDirectory) {
+            classification.permanentDeleteItems[0].name
+        } else ""
+        val progressDialog = if (showProgress) {
+            za.kilowatch.ultimatefilemanager.indexing.IndexingUiHelper.showDeletionProgressDialog(this, folderName, isIndexing = false)
+        } else null
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val summary = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
+                    .deleteNetworkItemsWithRules(this@NetworkBrowserActivity, share, items)
+                withContext(Dispatchers.Main) {
+                    fileAdapter.exitSelectionMode()
+                    loadDirectory()
+                    showPremiumSnackbar(
+                        za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
+                            .formatSummaryMessage(this@NetworkBrowserActivity, summary)
+                    )
+                }
+            } finally {
+                withContext(Dispatchers.Main) {
+                    progressDialog?.dismiss()
+                }
+            }
         }
-
-        dialog.show()
-        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
     }
 
     private fun performPaste(targetSlotId: Long? = null) {

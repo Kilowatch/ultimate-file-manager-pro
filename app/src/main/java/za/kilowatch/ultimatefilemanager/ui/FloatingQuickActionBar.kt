@@ -42,7 +42,8 @@ class FloatingQuickActionBar @JvmOverloads constructor(
         val allImagesSelected: Boolean = false,
         val allAudioSelected: Boolean = false,
         val allVideosSelected: Boolean = false,
-        val hasDirectories: Boolean = false
+        val hasDirectories: Boolean = false,
+        val allDirectoriesSelected: Boolean = false
     )
 
     private val cardPill: MaterialCardView
@@ -98,6 +99,7 @@ class FloatingQuickActionBar @JvmOverloads constructor(
                 pm.ACTION_SELECT_ALL -> pm.isIconEnabled(context, pm.KEY_SELECT_ALL)
                 pm.ACTION_INVERT_SELECTION -> pm.isIconEnabled(context, pm.KEY_INVERT_SELECTION)
                 pm.ACTION_CHECKSUM -> pm.isIconEnabled(context, pm.KEY_CHECKSUM)
+                pm.ACTION_DELETE_RULES -> pm.isIconEnabled(context, pm.KEY_DELETE_RULES) && state.selectedCount > 0 && state.allDirectoriesSelected
                 pm.ACTION_UPLOAD_OTHER_STORAGE -> pm.isIconEnabled(context, pm.KEY_UPLOAD_OTHER_STORAGE)
                 pm.ACTION_MORE -> true
                 else -> true
@@ -285,6 +287,11 @@ class FloatingQuickActionBar @JvmOverloads constructor(
                     resolvedIconRes = R.drawable.ic_checksum
                     resolvedNameRes = R.string.action_checksum
                     customIconKey = "toolbar_checksum"
+                }
+                pm.ACTION_DELETE_RULES -> {
+                    resolvedIconRes = R.drawable.ic_delete_rules
+                    resolvedNameRes = R.string.action_delete_rules
+                    customIconKey = "toolbar_delete_rules"
                 }
                 pm.ACTION_UPLOAD_OTHER_STORAGE -> {
                     resolvedIconRes = R.drawable.ic_cloud

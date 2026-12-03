@@ -18690,6 +18690,164 @@ Your tip has been confirmed! У вас уже есть анонимный про
     <string name="raw_saved_as_jpg_notice">
 Файлы RAW доступны только для чтения — отредактированная копия сохраняется как %1$s
 </string>
+
+    <!-- Per-Folder Deletion Rules -->
+    <string name="action_delete_rules">
+Удалить правила
+</string>
+    <string name="toolbar_desc_delete_rules">
+Установите правила корзины для каждой папки или правила постоянного удаления.
+</string>
+    <string name="icon_toolbar_delete_rules">Delete Rules</string>
+    <string name="icon_settings_folder_delete_rules">Folder Delete Rules</string>
+    <string name="folder_delete_rules_title">
+Правила удаления папок
+</string>
+    <string name="folder_delete_rules_subtitle_none">
+Правила для пользовательских папок не настроены
+</string>
+    <string name="folder_delete_rules_subtitle_one">
+Настроено 1 правило для папок
+</string>
+    <string name="folder_delete_rules_subtitle_many">
+%1$d настроены правила для папки
+</string>
+    <string name="folder_delete_rules_info">
+Настройте отдельные папки для перемещения удаленных элементов в корзину или немедленного их окончательного удаления. Подпапки наследуют ближайшее родительское правило.
+</string>
+    <string name="folder_delete_rules_empty_title">
+Нет правил удаления папок
+</string>
+    <string name="folder_delete_rules_empty_desc">
+Выберите одну или несколько папок в режиме редактирования и нажмите «Удалить правила», чтобы назначить собственное поведение удаления.
+</string>
+    <string name="folder_delete_rules_badge_recycle">
+Корзина
+</string>
+    <string name="folder_delete_rules_badge_permanent">
+Постоянное удаление
+</string>
+    <string name="folder_delete_rules_remove_title">
+Удалить Удалить правило?
+</string>
+    <string name="folder_delete_rules_remove_msg">
+Удалить собственное правило удаления для «%1$s»? Он будет наследоваться от своей родительской папки или глобальной настройки корзины.
+</string>
+    <string name="folder_delete_rules_clear_all_title">
+Очистить все правила для папок?
+</string>
+    <string name="folder_delete_rules_clear_all_msg">
+Удалить все правила удаления %1$d пользовательских папок? Все папки вернутся к глобальной настройке корзины.
+</string>
+    <string name="folder_delete_rules_cleared">
+Все правила удаления папок удалены.
+</string>
+    <string name="folder_delete_rules_removed">
+Удалить правило удалено
+</string>
+    <string name="folder_delete_rules_saved">
+Удалить правило, сохраненное для %1$s
+</string>
+    <string name="folder_delete_rules_progress">
+Папка %1$d из %2$d
+</string>
+    <string name="folder_delete_rules_current_explicit">
+Текущее правило: %1$s (явное)
+</string>
+    <string name="folder_delete_rules_current_inherited">
+Текущее правило: %1$s (Унаследовано от %2$s)
+</string>
+    <string name="folder_delete_rules_current_global">
+Текущее правило: %1$s (глобальное по умолчанию)
+</string>
+    <string name="folder_delete_rules_opt_recycle_title">
+Переместить в корзину
+</string>
+    <string name="folder_delete_rules_opt_recycle_desc">
+Элементы, удаленные из этой папки, перемещаются в корзину, даже если глобальная корзина отключена.
+</string>
+    <string name="folder_delete_rules_opt_permanent_title">
+Удалить навсегда
+</string>
+    <string name="folder_delete_rules_opt_permanent_desc">
+Элементы, удаленные в этой папке, немедленно удаляются без возможности восстановления и не могут быть отменены.
+</string>
+    <string name="folder_delete_rules_opt_inherit_title">
+Использовать значение по умолчанию (наследовать)
+</string>
+    <string name="folder_delete_rules_opt_inherit_desc">
+Наследует: %1$s
+</string>
+    <string name="folder_delete_rules_btn_save">
+Сохранять
+</string>
+    <string name="folder_delete_rules_btn_next">
+Сохранить и далее
+</string>
+    <string name="folder_delete_rules_btn_skip">
+Пропускать
+</string>
+    <string name="folder_delete_rules_shortcut_desc">
+Правила удаления папок
+</string>
+    <string name="delete_mixed_title">
+Смешанное действие удаления
+</string>
+    <string name="delete_mixed_message">
+Элементы %1$d будут перемещены в корзину.\n
+Элементы %2$d будут удалены без возможности восстановления (отменить действие невозможно).
+</string>
+    <string name="delete_mixed_confirm">
+Продолжать
+</string>
+    <string name="delete_mixed_result">
+%1$d перемещен в корзину, %2$d удален навсегда
+</string>
+    <string name="settings_prompt_folder_or_contents_title">
+Удалить папку или запрос на содержимое
+</string>
+    <string name="settings_prompt_folder_or_contents_on">
+Спросить, удалить ли выбранные папки или только их содержимое.
+</string>
+    <string name="settings_prompt_folder_or_contents_off">
+Выкл. — удаление выбранных папок приводит к непосредственному удалению папки.
+</string>
+    <string name="delete_folder_choice_title">
+Удалить папку или содержимое?
+</string>
+    <string name="delete_folder_choice_subtitle_single">
+Выберите способ удаления \"%1$s\"
+</string>
+    <string name="delete_folder_choice_subtitle_multi">
+Выберите способ удаления %1$d выбранных папок
+</string>
+    <string name="delete_folder_choice_folder_title">
+Удалить папку(и) и содержимое
+</string>
+    <string name="delete_folder_choice_folder_desc_recycle">
+Перемещает выбранные папки в корзину (удаляет прикрепленные правила удаления).
+</string>
+    <string name="delete_folder_choice_folder_desc_permanent">
+Безвозвратно удаляет выбранные папки (невозможно отменить; удаляет прикрепленные правила удаления).
+</string>
+    <string name="delete_folder_choice_folder_desc_mixed">
+Удаляет выбранные папки с использованием смешанных правил (%1$d Корзина, %2$d Постоянно).
+</string>
+    <string name="delete_folder_choice_contents_title">
+Удалить только содержимое
+</string>
+    <string name="delete_folder_choice_contents_desc_recycle">
+Перемещает содержимое в корзину и сохраняет пустые папки и правила.
+</string>
+    <string name="delete_folder_choice_contents_desc_permanent">
+Безвозвратно удаляет содержимое внутри и сохраняет пустые папки и правила.
+</string>
+    <string name="delete_folder_choice_contents_desc_mixed">
+Удаляет содержимое внутри, используя собственное правило каждой папки (%1$d Корзина, %2$d Постоянное) и сохраняет папки.
+</string>
+    <string name="delete_contents_already_empty">
+Выбранные папки уже пусты
+</string>
 </resources>
 
 

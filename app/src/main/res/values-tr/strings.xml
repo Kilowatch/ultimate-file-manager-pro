@@ -18690,6 +18690,164 @@ EXIF meta verileri RAW dosyaları için görüntülenebilir ancak yerinde ayırm
     <string name="raw_saved_as_jpg_notice">
 RAW dosyaları salt okunurdur; düzenlenen kopya %1$s olarak kaydedilir
 </string>
+
+    <!-- Per-Folder Deletion Rules -->
+    <string name="action_delete_rules">
+Kuralları Sil
+</string>
+    <string name="toolbar_desc_delete_rules">
+Klasör başına Geri Dönüşüm Kutusu\'nu veya kalıcı silme kurallarını ayarlayın
+</string>
+    <string name="icon_toolbar_delete_rules">Delete Rules</string>
+    <string name="icon_settings_folder_delete_rules">Folder Delete Rules</string>
+    <string name="folder_delete_rules_title">
+Klasör Silme Kuralları
+</string>
+    <string name="folder_delete_rules_subtitle_none">
+Özel klasör kuralı yapılandırılmadı
+</string>
+    <string name="folder_delete_rules_subtitle_one">
+1 klasör kuralı yapılandırıldı
+</string>
+    <string name="folder_delete_rules_subtitle_many">
+%1$d klasör kuralları yapılandırıldı
+</string>
+    <string name="folder_delete_rules_info">
+Silinen öğeleri Geri Dönüşüm Kutusu\'na taşımak veya bunları hemen kalıcı olarak silmek için ayrı klasörleri yapılandırın. Alt klasörler en yakın üst kuralı devralır.
+</string>
+    <string name="folder_delete_rules_empty_title">
+Klasör Silme Kuralı Yok
+</string>
+    <string name="folder_delete_rules_empty_desc">
+Düzenleme Modunda bir veya daha fazla klasör seçin ve özel silme davranışı atamak için Kuralları Sil\'e dokunun.
+</string>
+    <string name="folder_delete_rules_badge_recycle">
+Geri Dönüşüm Kutusu
+</string>
+    <string name="folder_delete_rules_badge_permanent">
+Kalıcı Silme
+</string>
+    <string name="folder_delete_rules_remove_title">
+Kural Silme Kaldırılsın mı?
+</string>
+    <string name="folder_delete_rules_remove_msg">
+\"%1$s\" için özel silme kuralı kaldırılsın mı? Üst klasöründen veya genel Geri Dönüşüm Kutusu ayarından devralınacaktır.
+</string>
+    <string name="folder_delete_rules_clear_all_title">
+Tüm Klasör Kuralları Temizlensin mi?
+</string>
+    <string name="folder_delete_rules_clear_all_msg">
+Tüm %1$d özel klasör silme kuralları kaldırılsın mı? Tüm klasörler genel Geri Dönüşüm Kutusu ayarına geri dönecektir.
+</string>
+    <string name="folder_delete_rules_cleared">
+Tüm klasör silme kuralları temizlendi
+</string>
+    <string name="folder_delete_rules_removed">
+Silme kuralı kaldırıldı
+</string>
+    <string name="folder_delete_rules_saved">
+%1$s için kaydedilen kuralı sil
+</string>
+    <string name="folder_delete_rules_progress">
+%2$d klasöründen %1$d klasörü
+</string>
+    <string name="folder_delete_rules_current_explicit">
+Mevcut kural: %1$s (Açık)
+</string>
+    <string name="folder_delete_rules_current_inherited">
+Mevcut kural: %1$s (%2$s kaynağından devralındı)
+</string>
+    <string name="folder_delete_rules_current_global">
+Mevcut kural: %1$s (Genel varsayılan)
+</string>
+    <string name="folder_delete_rules_opt_recycle_title">
+Geri Dönüşüm Kutusu\'na Taşı
+</string>
+    <string name="folder_delete_rules_opt_recycle_desc">
+Bu klasörde silinen öğeler, genel Geri Dönüşüm Kutusu kapalı olsa bile Geri Dönüşüm Kutusu\'na taşınır.
+</string>
+    <string name="folder_delete_rules_opt_permanent_title">
+Kalıcı Olarak Sil
+</string>
+    <string name="folder_delete_rules_opt_permanent_desc">
+Bu klasörde silinen öğeler anında kalıcı olarak silinir ve geri alınamaz.
+</string>
+    <string name="folder_delete_rules_opt_inherit_title">
+Varsayılanı Kullan (Devral)
+</string>
+    <string name="folder_delete_rules_opt_inherit_desc">
+Miras Alır: %1$s
+</string>
+    <string name="folder_delete_rules_btn_save">
+Kaydetmek
+</string>
+    <string name="folder_delete_rules_btn_next">
+Kaydet ve İleri
+</string>
+    <string name="folder_delete_rules_btn_skip">
+Atlamak
+</string>
+    <string name="folder_delete_rules_shortcut_desc">
+Klasör Silme Kuralları
+</string>
+    <string name="delete_mixed_title">
+Karışık Silme Eylemi
+</string>
+    <string name="delete_mixed_message">
+%1$d öğe Geri Dönüşüm Kutusu\'na taşınacak.\n
+%2$d öğe kalıcı olarak silinecek (geri alınamaz).
+</string>
+    <string name="delete_mixed_confirm">
+Devam etmek
+</string>
+    <string name="delete_mixed_result">
+%1$d Geri Dönüşüm Kutusu\'na taşındı, %2$d kalıcı olarak silindi
+</string>
+    <string name="settings_prompt_folder_or_contents_title">
+Klasörü veya İçeriği Sil İstemi
+</string>
+    <string name="settings_prompt_folder_or_contents_on">
+Seçilen klasör(ler)in mi yoksa yalnızca içeriklerinin mi silineceğini sor
+</string>
+    <string name="settings_prompt_folder_or_contents_off">
+Kapalı — seçili klasörün/klasörlerin silinmesi, klasörün doğrudan silinmesine neden olur
+</string>
+    <string name="delete_folder_choice_title">
+Klasörü veya İçeriği Silinsin mi?
+</string>
+    <string name="delete_folder_choice_subtitle_single">
+\"%1$s\" ifadesinin nasıl silineceğini seçin
+</string>
+    <string name="delete_folder_choice_subtitle_multi">
+Seçilen %1$d klasörün nasıl silineceğini seçin
+</string>
+    <string name="delete_folder_choice_folder_title">
+Klasörleri ve içerikleri silin
+</string>
+    <string name="delete_folder_choice_folder_desc_recycle">
+Seçilen klasörleri Geri Dönüşüm Kutusu\'na taşır (ekli silme kurallarını kaldırır).
+</string>
+    <string name="delete_folder_choice_folder_desc_permanent">
+Seçilen klasörleri kalıcı olarak siler (geri alınamaz; ekli silme kurallarını kaldırır).
+</string>
+    <string name="delete_folder_choice_folder_desc_mixed">
+Seçilen klasörleri karma kurallar (%1$d Geri Dönüşüm Kutusu, %2$d Kalıcı) kullanarak siler.
+</string>
+    <string name="delete_folder_choice_contents_title">
+Yalnızca içeriği sil
+</string>
+    <string name="delete_folder_choice_contents_desc_recycle">
+İçeriği Geri Dönüşüm Kutusu\'na taşır ve boş klasörleri ve kuralları saklar.
+</string>
+    <string name="delete_folder_choice_contents_desc_permanent">
+İçerideki içerikleri kalıcı olarak siler ve boş klasörleri ve kuralları korur.
+</string>
+    <string name="delete_folder_choice_contents_desc_mixed">
+Her klasörün kendi kuralını (%1$d Geri Dönüşüm Kutusu, %2$d Kalıcı) kullanarak içindeki içerikleri siler ve klasörleri saklar.
+</string>
+    <string name="delete_contents_already_empty">
+Seçilen klasör(ler) zaten boş
+</string>
 </resources>
 
 

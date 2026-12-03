@@ -480,6 +480,33 @@ class SettingsActivity : AppCompatActivity() {
         cardRecycleBin.setOnClickListener { toggleRecycleBin() }
         switchRecycleBin.setOnCheckedChangeListener(null)
 
+        // Per-Folder Deletion Rules management
+        findViewById<View>(R.id.cardFolderDeleteRules)?.setOnClickListener {
+            startActivity(Intent(this, za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesActivity::class.java))
+        }
+        updateFolderDeleteRulesSubtitle()
+
+        // Optional Delete Folder vs. Contents Only prompt toggle (default OFF)
+        val cardPromptFolderOrContents = findViewById<View>(R.id.cardPromptFolderOrContents)
+        val switchPromptFolderOrContents = findViewById<com.google.android.material.switchmaterial.SwitchMaterial>(R.id.switchPromptFolderOrContents)
+        val txtPromptFolderOrContentsSubtitle = findViewById<TextView>(R.id.txtPromptFolderOrContentsSubtitle)
+        val promptEnabled = za.kilowatch.ultimatefilemanager.recycle.RecycleBinSettingsManager.isPromptFolderOrContentsEnabled(this)
+        switchPromptFolderOrContents?.isChecked = promptEnabled
+        txtPromptFolderOrContentsSubtitle?.text = getString(
+            if (promptEnabled) R.string.settings_prompt_folder_or_contents_on
+            else R.string.settings_prompt_folder_or_contents_off
+        )
+        cardPromptFolderOrContents?.setOnClickListener {
+            val newVal = !za.kilowatch.ultimatefilemanager.recycle.RecycleBinSettingsManager.isPromptFolderOrContentsEnabled(this)
+            za.kilowatch.ultimatefilemanager.recycle.RecycleBinSettingsManager.setPromptFolderOrContentsEnabled(this, newVal)
+            switchPromptFolderOrContents?.isChecked = newVal
+            txtPromptFolderOrContentsSubtitle?.text = getString(
+                if (newVal) R.string.settings_prompt_folder_or_contents_on
+                else R.string.settings_prompt_folder_or_contents_off
+            )
+        }
+        switchPromptFolderOrContents?.setOnCheckedChangeListener(null)
+
         // Media Thumbnails row
         val cardMediaThumbnails = findViewById<View>(R.id.cardMediaThumbnails)
         txtMediaThumbnailsSubtitle = findViewById(R.id.txtMediaThumbnailsSubtitle)
@@ -1169,6 +1196,7 @@ class SettingsActivity : AppCompatActivity() {
         applyListSize()
         updateColorblindSubtitle()
         updateDownloadManagerSubtitle()
+        updateFolderDeleteRulesSubtitle()
         // Refresh the font size subtitle
         val txtFontSizeSubtitle = findViewById<TextView?>(R.id.txtFontSizeSubtitle)
         txtFontSizeSubtitle?.text = when (FontSizeHelper.getSavedSize(this)) {
@@ -1852,6 +1880,16 @@ class SettingsActivity : AppCompatActivity() {
             getString(R.string.recycle_bin_title)
         } else {
             getString(R.string.settings_recycle_bin_summary)
+        }
+    }
+
+    private fun updateFolderDeleteRulesSubtitle() {
+        val txt = findViewById<TextView?>(R.id.txtFolderDeleteRulesSubtitle) ?: return
+        val count = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager.getRuleCount(this)
+        txt.text = when (count) {
+            0 -> getString(R.string.folder_delete_rules_subtitle_none)
+            1 -> getString(R.string.folder_delete_rules_subtitle_one)
+            else -> getString(R.string.folder_delete_rules_subtitle_many, count)
         }
     }
 
@@ -3173,6 +3211,7 @@ class SettingsActivity : AppCompatActivity() {
             CardIcon(R.id.cardIndexIndicator, "settings_index_indicator", R.drawable.ic_lightning),
             CardIcon(R.id.cardFlatView, "settings_flat_view", R.drawable.ic_flat_view),
             CardIcon(R.id.cardRecycleBin, "settings_recycle_bin", R.drawable.ic_delete),
+            CardIcon(R.id.cardFolderDeleteRules, "settings_folder_delete_rules", R.drawable.ic_delete_rules),
             CardIcon(R.id.cardMediaThumbnails, "settings_media_thumbnails", R.drawable.ic_photo_video),
             CardIcon(R.id.cardVideoThumbnailTime, "settings_video_thumbnail_time", R.drawable.ic_photo_video),
             CardIcon(R.id.cardNetworkThumbnails, "settings_network_thumbnails", R.drawable.ic_cloud),

@@ -18692,6 +18692,164 @@ Bookmark Hub
     <string name="raw_saved_as_jpg_notice">
 ملفات RAW للقراءة فقط - يتم حفظ النسخة المعدلة باسم %1$s
 </string>
+
+    <!-- Per-Folder Deletion Rules -->
+    <string name="action_delete_rules">
+حذف القواعد
+</string>
+    <string name="toolbar_desc_delete_rules">
+قم بتعيين سلة المحذوفات لكل مجلد أو قواعد الحذف الدائم
+</string>
+    <string name="icon_toolbar_delete_rules">Delete Rules</string>
+    <string name="icon_settings_folder_delete_rules">Folder Delete Rules</string>
+    <string name="folder_delete_rules_title">
+قواعد حذف المجلد
+</string>
+    <string name="folder_delete_rules_subtitle_none">
+لم يتم تكوين قواعد المجلدات المخصصة
+</string>
+    <string name="folder_delete_rules_subtitle_one">
+تم تكوين قاعدة مجلد واحدة
+</string>
+    <string name="folder_delete_rules_subtitle_many">
+%1$d تم تكوين قواعد المجلد
+</string>
+    <string name="folder_delete_rules_info">
+قم بتكوين المجلدات الفردية لنقل العناصر المحذوفة إلى سلة المحذوفات أو حذفها نهائيًا على الفور. ترث المجلدات الفرعية القاعدة الأصلية الأقرب.
+</string>
+    <string name="folder_delete_rules_empty_title">
+لا توجد قواعد لحذف المجلد
+</string>
+    <string name="folder_delete_rules_empty_desc">
+حدد مجلدًا واحدًا أو أكثر في وضع التحرير، ثم انقر فوق حذف القواعد لتعيين سلوك الحذف المخصص.
+</string>
+    <string name="folder_delete_rules_badge_recycle">
+سلة المحذوفات
+</string>
+    <string name="folder_delete_rules_badge_permanent">
+الحذف الدائم
+</string>
+    <string name="folder_delete_rules_remove_title">
+هل تريد إزالة قاعدة الحذف؟
+</string>
+    <string name="folder_delete_rules_remove_msg">
+هل تريد إزالة قاعدة الحذف المخصصة لـ \"%1$s\"؟ سوف يرث من المجلد الأصلي الخاص به أو من إعداد سلة المحذوفات العامة.
+</string>
+    <string name="folder_delete_rules_clear_all_title">
+مسح كافة قواعد المجلد؟
+</string>
+    <string name="folder_delete_rules_clear_all_msg">
+هل تريد إزالة جميع قواعد حذف المجلدات %1$d المخصصة؟ سيتم إرجاع كافة المجلدات إلى إعداد \"سلة المحذوفات\" العامة.
+</string>
+    <string name="folder_delete_rules_cleared">
+تم مسح جميع قواعد حذف المجلدات
+</string>
+    <string name="folder_delete_rules_removed">
+تمت إزالة قاعدة الحذف
+</string>
+    <string name="folder_delete_rules_saved">
+حذف القاعدة المحفوظة لـ %1$s
+</string>
+    <string name="folder_delete_rules_progress">
+المجلد %1$d من %2$d
+</string>
+    <string name="folder_delete_rules_current_explicit">
+القاعدة الحالية: %1$s (صريحة)
+</string>
+    <string name="folder_delete_rules_current_inherited">
+القاعدة الحالية: %1$s (موروثة من %2$s)
+</string>
+    <string name="folder_delete_rules_current_global">
+القاعدة الحالية: %1$s (الافتراضي العام)
+</string>
+    <string name="folder_delete_rules_opt_recycle_title">
+الانتقال إلى سلة المحذوفات
+</string>
+    <string name="folder_delete_rules_opt_recycle_desc">
+يتم نقل العناصر المحذوفة في هذا المجلد إلى سلة المحذوفات، حتى إذا كانت سلة المحذوفات العامة متوقفة عن التشغيل.
+</string>
+    <string name="folder_delete_rules_opt_permanent_title">
+حذف نهائيا
+</string>
+    <string name="folder_delete_rules_opt_permanent_desc">
+يتم حذف العناصر المحذوفة في هذا المجلد نهائيًا على الفور ولا يمكن التراجع عنها.
+</string>
+    <string name="folder_delete_rules_opt_inherit_title">
+استخدم الافتراضي (وراثة)
+</string>
+    <string name="folder_delete_rules_opt_inherit_desc">
+يرث: %1$s
+</string>
+    <string name="folder_delete_rules_btn_save">
+يحفظ
+</string>
+    <string name="folder_delete_rules_btn_next">
+حفظ والتالي
+</string>
+    <string name="folder_delete_rules_btn_skip">
+يتخطى
+</string>
+    <string name="folder_delete_rules_shortcut_desc">
+قواعد حذف المجلد
+</string>
+    <string name="delete_mixed_title">
+إجراء الحذف المختلط
+</string>
+    <string name="delete_mixed_message">
+سيتم نقل %1$d من العناصر إلى سلة المحذوفات.\n
+%2$d سيتم حذف العناصر نهائيًا (لا يمكن التراجع عنها).
+</string>
+    <string name="delete_mixed_confirm">
+يكمل
+</string>
+    <string name="delete_mixed_result">
+تم نقل %1$d إلى سلة المحذوفات، وتم حذف %2$d نهائيًا
+</string>
+    <string name="settings_prompt_folder_or_contents_title">
+حذف مجلد أو مطالبة المحتويات
+</string>
+    <string name="settings_prompt_folder_or_contents_on">
+اسأل ما إذا كنت تريد حذف المجلد (المجلدات) المحدد أم محتوياتها فقط
+</string>
+    <string name="settings_prompt_folder_or_contents_off">
+إيقاف — يؤدي حذف المجلد (المجلدات) المحددة إلى حذف المجلد مباشرة
+</string>
+    <string name="delete_folder_choice_title">
+حذف المجلد أو المحتويات؟
+</string>
+    <string name="delete_folder_choice_subtitle_single">
+اختر كيفية حذف \"%1$s\"
+</string>
+    <string name="delete_folder_choice_subtitle_multi">
+اختر كيفية حذف %1$d المجلدات المحددة
+</string>
+    <string name="delete_folder_choice_folder_title">
+حذف المجلد (المجلدات) والمحتويات
+</string>
+    <string name="delete_folder_choice_folder_desc_recycle">
+ينقل المجلد (المجلدات) المحددة إلى سلة المحذوفات (يزيل قواعد الحذف المرفقة).
+</string>
+    <string name="delete_folder_choice_folder_desc_permanent">
+يحذف المجلد (المجلدات) المحدد نهائيًا (لا يمكن التراجع عنه؛ يزيل قواعد الحذف المرفقة).
+</string>
+    <string name="delete_folder_choice_folder_desc_mixed">
+يحذف المجلد (المجلدات) المحددة باستخدام قواعد مختلطة (%1$d سلة المحذوفات، %2$d دائمة).
+</string>
+    <string name="delete_folder_choice_contents_title">
+حذف المحتويات فقط
+</string>
+    <string name="delete_folder_choice_contents_desc_recycle">
+ينقل المحتويات إلى سلة المحذوفات ويحتفظ بالمجلد (المجلدات) والقواعد الفارغة.
+</string>
+    <string name="delete_folder_choice_contents_desc_permanent">
+يحذف المحتويات الموجودة بالداخل نهائيًا ويحتفظ بالمجلد (المجلدات) والقواعد الفارغة.
+</string>
+    <string name="delete_folder_choice_contents_desc_mixed">
+يحذف المحتويات الموجودة بالداخل باستخدام القاعدة الخاصة بكل مجلد (%1$d سلة المحذوفات، %2$d دائمة) ويحتفظ بالمجلد (المجلدات).
+</string>
+    <string name="delete_contents_already_empty">
+المجلد (المجلدات) المحددة فارغة بالفعل
+</string>
 </resources>
 
 

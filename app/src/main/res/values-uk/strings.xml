@@ -18690,6 +18690,164 @@ Loyalty Pass відновлено! %1$d балів синхронізовано.
     <string name="raw_saved_as_jpg_notice">
 Файли RAW доступні лише для читання — збережена відредагована копія як %1$s
 </string>
+
+    <!-- Per-Folder Deletion Rules -->
+    <string name="action_delete_rules">
+Видалити правила
+</string>
+    <string name="toolbar_desc_delete_rules">
+Встановіть кошик для кожної папки або правила постійного видалення
+</string>
+    <string name="icon_toolbar_delete_rules">Delete Rules</string>
+    <string name="icon_settings_folder_delete_rules">Folder Delete Rules</string>
+    <string name="folder_delete_rules_title">
+Правила видалення папок
+</string>
+    <string name="folder_delete_rules_subtitle_none">
+Не налаштовано спеціальні правила для папок
+</string>
+    <string name="folder_delete_rules_subtitle_one">
+Налаштовано 1 правило папки
+</string>
+    <string name="folder_delete_rules_subtitle_many">
+Налаштовано правила папки %1$d.
+</string>
+    <string name="folder_delete_rules_info">
+Налаштуйте окремі папки для переміщення видалених елементів у кошик або негайно видаліть їх назавжди. Підпапки успадковують найближче батьківське правило.
+</string>
+    <string name="folder_delete_rules_empty_title">
+Немає правил видалення папок
+</string>
+    <string name="folder_delete_rules_empty_desc">
+Виберіть одну або кілька папок у режимі редагування та торкніться «Правила видалення», щоб призначити спеціальну поведінку видалення.
+</string>
+    <string name="folder_delete_rules_badge_recycle">
+Кошик
+</string>
+    <string name="folder_delete_rules_badge_permanent">
+Видалення назавжди
+</string>
+    <string name="folder_delete_rules_remove_title">
+Видалити правило видалення?
+</string>
+    <string name="folder_delete_rules_remove_msg">
+Видалити спеціальне правило видалення для \"%1$s\"? Він успадкує параметри батьківської папки або глобального кошика.
+</string>
+    <string name="folder_delete_rules_clear_all_title">
+Очистити всі правила папок?
+</string>
+    <string name="folder_delete_rules_clear_all_msg">
+Видалити всі %1$d правила видалення спеціальної папки? Усі папки повернеться до глобальних налаштувань кошика.
+</string>
+    <string name="folder_delete_rules_cleared">
+Усі правила видалення папок видалено
+</string>
+    <string name="folder_delete_rules_removed">
+Правило видалення видалено
+</string>
+    <string name="folder_delete_rules_saved">
+Видалити правило, збережене для %1$s
+</string>
+    <string name="folder_delete_rules_progress">
+Папка %1$d з %2$d
+</string>
+    <string name="folder_delete_rules_current_explicit">
+Поточне правило: %1$s (Відвертий характер)
+</string>
+    <string name="folder_delete_rules_current_inherited">
+Поточне правило: %1$s (успадковано від %2$s)
+</string>
+    <string name="folder_delete_rules_current_global">
+Поточне правило: %1$s (загальне правило за умовчанням)
+</string>
+    <string name="folder_delete_rules_opt_recycle_title">
+Перемістити до кошика
+</string>
+    <string name="folder_delete_rules_opt_recycle_desc">
+Елементи, видалені в цій папці, переміщуються до кошика, навіть якщо глобальний кошик вимкнено.
+</string>
+    <string name="folder_delete_rules_opt_permanent_title">
+Видалити назавжди
+</string>
+    <string name="folder_delete_rules_opt_permanent_desc">
+Елементи, видалені в цій папці, негайно видаляються назавжди, і їх неможливо скасувати.
+</string>
+    <string name="folder_delete_rules_opt_inherit_title">
+Використовувати за умовчанням (успадкувати)
+</string>
+    <string name="folder_delete_rules_opt_inherit_desc">
+Успадковує: %1$s
+</string>
+    <string name="folder_delete_rules_btn_save">
+зберегти
+</string>
+    <string name="folder_delete_rules_btn_next">
+Зберегти й далі
+</string>
+    <string name="folder_delete_rules_btn_skip">
+Пропустити
+</string>
+    <string name="folder_delete_rules_shortcut_desc">
+Правила видалення папок
+</string>
+    <string name="delete_mixed_title">
+Змішана дія видалення
+</string>
+    <string name="delete_mixed_message">
+%1$d елемент(и) буде переміщено до кошика.\n
+%2$d елемент(и) буде остаточно видалено (не можна скасувати).
+</string>
+    <string name="delete_mixed_confirm">
+Продовжити
+</string>
+    <string name="delete_mixed_result">
+%1$d переміщено до кошика, %2$d видалено назавжди
+</string>
+    <string name="settings_prompt_folder_or_contents_title">
+Запит на видалення папки або вмісту
+</string>
+    <string name="settings_prompt_folder_or_contents_on">
+Запитайте, видалити вибрані папки чи лише їхній вміст
+</string>
+    <string name="settings_prompt_folder_or_contents_off">
+Вимк. — видалення вибраних папок призводить до безпосереднього видалення папки
+</string>
+    <string name="delete_folder_choice_title">
+Видалити папку чи вміст?
+</string>
+    <string name="delete_folder_choice_subtitle_single">
+Виберіть спосіб видалення \"%1$s\"
+</string>
+    <string name="delete_folder_choice_subtitle_multi">
+Виберіть спосіб видалення %1$d вибраних папок
+</string>
+    <string name="delete_folder_choice_folder_title">
+Видалити папку(и) і вміст
+</string>
+    <string name="delete_folder_choice_folder_desc_recycle">
+Переміщує вибрані папки до кошика (видаляє додані правила видалення).
+</string>
+    <string name="delete_folder_choice_folder_desc_permanent">
+Назавжди видаляє вибрані папки (неможливо скасувати; видаляє вкладені правила видалення).
+</string>
+    <string name="delete_folder_choice_folder_desc_mixed">
+Видаляє вибрані папки за змішаними правилами (%1$d кошик, %2$d постійний).
+</string>
+    <string name="delete_folder_choice_contents_title">
+Видалити лише вміст
+</string>
+    <string name="delete_folder_choice_contents_desc_recycle">
+Переміщує вміст у кошик і зберігає порожні папки та правила.
+</string>
+    <string name="delete_folder_choice_contents_desc_permanent">
+Назавжди видаляє вміст усередині та зберігає порожні папки та правила.
+</string>
+    <string name="delete_folder_choice_contents_desc_mixed">
+Видаляє вміст усередині за допомогою власного правила для кожної папки (%1$d Кошик, %2$d Постійно) і зберігає папку(и).
+</string>
+    <string name="delete_contents_already_empty">
+Вибрані папки вже порожні
+</string>
 </resources>
 
 

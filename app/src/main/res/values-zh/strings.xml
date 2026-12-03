@@ -18689,6 +18689,164 @@ Tab 手势指南
     <string name="raw_saved_as_jpg_notice">
 RAW 文件是只读的 — 将编辑后的副本保存为 %1$s
 </string>
+
+    <!-- Per-Folder Deletion Rules -->
+    <string name="action_delete_rules">
+删除规则
+</string>
+    <string name="toolbar_desc_delete_rules">
+设置每个文件夹回收站或永久删除规则
+</string>
+    <string name="icon_toolbar_delete_rules">Delete Rules</string>
+    <string name="icon_settings_folder_delete_rules">Folder Delete Rules</string>
+    <string name="folder_delete_rules_title">
+文件夹删除规则
+</string>
+    <string name="folder_delete_rules_subtitle_none">
+未配置自定义文件夹规则
+</string>
+    <string name="folder_delete_rules_subtitle_one">
+配置了 1 个文件夹规则
+</string>
+    <string name="folder_delete_rules_subtitle_many">
+已配置 %1$d 文件夹规则
+</string>
+    <string name="folder_delete_rules_info">
+配置各个文件夹以将已删除的项目移至回收站或立即永久删除它们。子文件夹继承最接近的父规则。
+</string>
+    <string name="folder_delete_rules_empty_title">
+无文件夹删除规则
+</string>
+    <string name="folder_delete_rules_empty_desc">
+在编辑模式下选择一个或多个文件夹，然后点击删除规则以分配自定义删除行为。
+</string>
+    <string name="folder_delete_rules_badge_recycle">
+回收站
+</string>
+    <string name="folder_delete_rules_badge_permanent">
+永久删除
+</string>
+    <string name="folder_delete_rules_remove_title">
+删除删除规则？
+</string>
+    <string name="folder_delete_rules_remove_msg">
+删除“%1$s”的自定义删除规则吗？它将继承其父文件夹或全局回收站设置。
+</string>
+    <string name="folder_delete_rules_clear_all_title">
+清除所有文件夹规则吗？
+</string>
+    <string name="folder_delete_rules_clear_all_msg">
+删除所有 %1$d 自定义文件夹删除规则吗？所有文件夹将恢复为全局回收站设置。
+</string>
+    <string name="folder_delete_rules_cleared">
+清除所有文件夹删除规则
+</string>
+    <string name="folder_delete_rules_removed">
+删除规则已删除
+</string>
+    <string name="folder_delete_rules_saved">
+删除为 %1$s 保存的规则
+</string>
+    <string name="folder_delete_rules_progress">
+%2$d 的文件夹 %1$d
+</string>
+    <string name="folder_delete_rules_current_explicit">
+当前规则：%1$s（显式）
+</string>
+    <string name="folder_delete_rules_current_inherited">
+当前规则：%1$s（继承自%2$s）
+</string>
+    <string name="folder_delete_rules_current_global">
+当前规则：%1$s（全局默认）
+</string>
+    <string name="folder_delete_rules_opt_recycle_title">
+移至回收站
+</string>
+    <string name="folder_delete_rules_opt_recycle_desc">
+即使全局回收站已关闭，此文件夹中删除的项目也会移至回收站。
+</string>
+    <string name="folder_delete_rules_opt_permanent_title">
+永久删除
+</string>
+    <string name="folder_delete_rules_opt_permanent_desc">
+在此文件夹中删除的项目将立即永久删除且无法撤消。
+</string>
+    <string name="folder_delete_rules_opt_inherit_title">
+使用默认值（继承）
+</string>
+    <string name="folder_delete_rules_opt_inherit_desc">
+继承：%1$s
+</string>
+    <string name="folder_delete_rules_btn_save">
+节省
+</string>
+    <string name="folder_delete_rules_btn_next">
+保存并下一步
+</string>
+    <string name="folder_delete_rules_btn_skip">
+跳过
+</string>
+    <string name="folder_delete_rules_shortcut_desc">
+文件夹删除规则
+</string>
+    <string name="delete_mixed_title">
+混合删除操作
+</string>
+    <string name="delete_mixed_message">
+%1$d 个项目将移至回收站。\n
+%2$d 个项目将被永久删除（无法撤消）。
+</string>
+    <string name="delete_mixed_confirm">
+继续
+</string>
+    <string name="delete_mixed_result">
+%1$d 已移至回收站，%2$d 已永久删除
+</string>
+    <string name="settings_prompt_folder_or_contents_title">
+删除文件夹或内容提示
+</string>
+    <string name="settings_prompt_folder_or_contents_on">
+询问是否删除选定的文件夹或仅删除其内容
+</string>
+    <string name="settings_prompt_folder_or_contents_off">
+关 — 删除选定的文件夹会直接删除该文件夹
+</string>
+    <string name="delete_folder_choice_title">
+删除文件夹或内容？
+</string>
+    <string name="delete_folder_choice_subtitle_single">
+选择如何删除“%1$s”
+</string>
+    <string name="delete_folder_choice_subtitle_multi">
+选择如何删除 %1$d 个选定的文件夹
+</string>
+    <string name="delete_folder_choice_folder_title">
+删除文件夹和内容
+</string>
+    <string name="delete_folder_choice_folder_desc_recycle">
+将选定的文件夹移动到回收站（删除附加的删除规则）。
+</string>
+    <string name="delete_folder_choice_folder_desc_permanent">
+永久删除选定的文件夹（无法撤消；删除附加的删除规则）。
+</string>
+    <string name="delete_folder_choice_folder_desc_mixed">
+使用混合规则（%1$d 回收站、%2$d 永久）删除选定的文件夹。
+</string>
+    <string name="delete_folder_choice_contents_title">
+仅删除内容
+</string>
+    <string name="delete_folder_choice_contents_desc_recycle">
+将内容移至回收站并保留空文件夹和规则。
+</string>
+    <string name="delete_folder_choice_contents_desc_permanent">
+永久删除其中的内容并保留空文件夹和规则。
+</string>
+    <string name="delete_folder_choice_contents_desc_mixed">
+使用每个文件夹自己的规则（%1$d 回收站、%2$d 永久）删除其中的内容并保留文件夹。
+</string>
+    <string name="delete_contents_already_empty">
+所选文件夹已为空
+</string>
 </resources>
 
 

@@ -522,14 +522,23 @@ class FolderDuplicateFinderActivity : AppCompatActivity() {
 
                 for (path in paths) {
                     val f = File(path)
-                    val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(path) ||
-                                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this@FolderDuplicateFinderActivity, path)
-                    val success = if (isSaf) {
-                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.delete(this@FolderDuplicateFinderActivity, path)
-                    } else if (ShizukuShellWrapper.canUseShizukuForPath(path)) {
-                        ShizukuShellWrapper.delete(path)
+                    val resolvedRule = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
+                        .resolveForLocalItem(this@FolderDuplicateFinderActivity, f)
+                    val success = if (resolvedRule.shouldMoveToRecycleBin) {
+                        val (storageId, storageType, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(path)
+                        za.kilowatch.ultimatefilemanager.recycle.RecycleBinManager.moveToTrash(
+                            this@FolderDuplicateFinderActivity, f, storageType, storageId, storageId
+                        )
                     } else {
-                        f.exists() && f.delete()
+                        val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(path) ||
+                                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this@FolderDuplicateFinderActivity, path)
+                        if (isSaf) {
+                            za.kilowatch.ultimatefilemanager.storage.SafTreeManager.delete(this@FolderDuplicateFinderActivity, path)
+                        } else if (ShizukuShellWrapper.canUseShizukuForPath(path)) {
+                            ShizukuShellWrapper.delete(path)
+                        } else {
+                            f.exists() && f.delete()
+                        }
                     }
 
                     if (success) {

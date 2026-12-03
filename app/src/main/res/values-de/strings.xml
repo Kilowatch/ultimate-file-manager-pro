@@ -18673,6 +18673,164 @@ EXIF-Metadaten können für RAW-Dateien angezeigt werden, das direkte Entfernen 
     <string name="raw_saved_as_jpg_notice">
 RAW-Dateien sind schreibgeschützt – bearbeitete Kopie gespeichert als %1$s
 </string>
+
+    <!-- Per-Folder Deletion Rules -->
+    <string name="action_delete_rules">
+Regeln löschen
+</string>
+    <string name="toolbar_desc_delete_rules">
+Legen Sie Regeln für den Papierkorb pro Ordner oder für das dauerhafte Löschen fest
+</string>
+    <string name="icon_toolbar_delete_rules">Delete Rules</string>
+    <string name="icon_settings_folder_delete_rules">Folder Delete Rules</string>
+    <string name="folder_delete_rules_title">
+Regeln zum Löschen von Ordnern
+</string>
+    <string name="folder_delete_rules_subtitle_none">
+Keine benutzerdefinierten Ordnerregeln konfiguriert
+</string>
+    <string name="folder_delete_rules_subtitle_one">
+1 Ordnerregel konfiguriert
+</string>
+    <string name="folder_delete_rules_subtitle_many">
+%1$d Ordnerregeln konfiguriert
+</string>
+    <string name="folder_delete_rules_info">
+Konfigurieren Sie einzelne Ordner, um gelöschte Elemente in den Papierkorb zu verschieben oder sie sofort dauerhaft zu löschen. Unterordner erben die Regel für das nächste übergeordnete Element.
+</string>
+    <string name="folder_delete_rules_empty_title">
+Keine Regeln zum Löschen von Ordnern
+</string>
+    <string name="folder_delete_rules_empty_desc">
+Wählen Sie im Bearbeitungsmodus einen oder mehrere Ordner aus und tippen Sie auf Regeln löschen, um ein benutzerdefiniertes Löschverhalten festzulegen.
+</string>
+    <string name="folder_delete_rules_badge_recycle">
+Papierkorb
+</string>
+    <string name="folder_delete_rules_badge_permanent">
+Dauerhafte Löschung
+</string>
+    <string name="folder_delete_rules_remove_title">
+Löschregel entfernen?
+</string>
+    <string name="folder_delete_rules_remove_msg">
+Benutzerdefinierte Löschregel für „%1$s“ entfernen? Es erbt von seinem übergeordneten Ordner oder der globalen Papierkorbeinstellung.
+</string>
+    <string name="folder_delete_rules_clear_all_title">
+Alle Ordnerregeln löschen?
+</string>
+    <string name="folder_delete_rules_clear_all_msg">
+Alle %1$d benutzerdefinierten Ordnerlöschregeln entfernen? Alle Ordner werden auf die globale Papierkorbeinstellung zurückgesetzt.
+</string>
+    <string name="folder_delete_rules_cleared">
+Alle Regeln zum Löschen von Ordnern wurden gelöscht
+</string>
+    <string name="folder_delete_rules_removed">
+Löschregel entfernt
+</string>
+    <string name="folder_delete_rules_saved">
+Regel löschen, die für %1$s gespeichert wurde
+</string>
+    <string name="folder_delete_rules_progress">
+Ordner %1$d von %2$d
+</string>
+    <string name="folder_delete_rules_current_explicit">
+Aktuelle Regel: %1$s (Explizit)
+</string>
+    <string name="folder_delete_rules_current_inherited">
+Aktuelle Regel: %1$s (Geerbt von %2$s)
+</string>
+    <string name="folder_delete_rules_current_global">
+Aktuelle Regel: %1$s (Globaler Standard)
+</string>
+    <string name="folder_delete_rules_opt_recycle_title">
+In den Papierkorb verschieben
+</string>
+    <string name="folder_delete_rules_opt_recycle_desc">
+In diesem Ordner gelöschte Elemente werden in den Papierkorb verschoben, auch wenn der globale Papierkorb deaktiviert ist.
+</string>
+    <string name="folder_delete_rules_opt_permanent_title">
+Endgültig löschen
+</string>
+    <string name="folder_delete_rules_opt_permanent_desc">
+In diesem Ordner gelöschte Elemente werden sofort endgültig gelöscht und können nicht rückgängig gemacht werden.
+</string>
+    <string name="folder_delete_rules_opt_inherit_title">
+Standard verwenden (Erben)
+</string>
+    <string name="folder_delete_rules_opt_inherit_desc">
+Erbt: %1$s
+</string>
+    <string name="folder_delete_rules_btn_save">
+Speichern
+</string>
+    <string name="folder_delete_rules_btn_next">
+Speichern und weiter
+</string>
+    <string name="folder_delete_rules_btn_skip">
+Überspringen
+</string>
+    <string name="folder_delete_rules_shortcut_desc">
+Regeln zum Löschen von Ordnern
+</string>
+    <string name="delete_mixed_title">
+Gemischte Löschaktion
+</string>
+    <string name="delete_mixed_message">
+%1$d Elemente werden in den Papierkorb verschoben.\n
+%2$d Elemente werden dauerhaft gelöscht (kann nicht rückgängig gemacht werden).
+</string>
+    <string name="delete_mixed_confirm">
+Weitermachen
+</string>
+    <string name="delete_mixed_result">
+%1$d in den Papierkorb verschoben, %2$d endgültig gelöscht
+</string>
+    <string name="settings_prompt_folder_or_contents_title">
+Eingabeaufforderung zum Löschen eines Ordners oder Inhalts
+</string>
+    <string name="settings_prompt_folder_or_contents_on">
+Fragen Sie, ob der/die ausgewählte(n) Ordner oder nur deren Inhalt gelöscht werden soll
+</string>
+    <string name="settings_prompt_folder_or_contents_off">
+Aus – Durch das Löschen ausgewählter Ordner wird der Ordner direkt gelöscht
+</string>
+    <string name="delete_folder_choice_title">
+Ordner oder Inhalt löschen?
+</string>
+    <string name="delete_folder_choice_subtitle_single">
+Wählen Sie aus, wie „%1$s“ gelöscht werden soll.
+</string>
+    <string name="delete_folder_choice_subtitle_multi">
+Wählen Sie aus, wie %1$d ausgewählte Ordner gelöscht werden sollen
+</string>
+    <string name="delete_folder_choice_folder_title">
+Ordner und Inhalte löschen
+</string>
+    <string name="delete_folder_choice_folder_desc_recycle">
+Verschiebt ausgewählte(n) Ordner in den Papierkorb (entfernt angehängte Löschregeln).
+</string>
+    <string name="delete_folder_choice_folder_desc_permanent">
+Löscht ausgewählte Ordner dauerhaft (kann nicht rückgängig gemacht werden; entfernt angehängte Löschregeln).
+</string>
+    <string name="delete_folder_choice_folder_desc_mixed">
+Löscht ausgewählte Ordner mithilfe gemischter Regeln (%1$d Papierkorb, %2$d Permanent).
+</string>
+    <string name="delete_folder_choice_contents_title">
+Nur Inhalte löschen
+</string>
+    <string name="delete_folder_choice_contents_desc_recycle">
+Verschiebt den Inhalt in den Papierkorb und behält die leeren Ordner und Regeln bei.
+</string>
+    <string name="delete_folder_choice_contents_desc_permanent">
+Löscht den darin enthaltenen Inhalt dauerhaft und behält die leeren Ordner und Regeln bei.
+</string>
+    <string name="delete_folder_choice_contents_desc_mixed">
+Löscht den darin enthaltenen Inhalt mithilfe der eigenen Regel jedes Ordners (%1$d Papierkorb, %2$d Permanent) und behält die Ordner bei.
+</string>
+    <string name="delete_contents_already_empty">
+Ausgewählte Ordner sind bereits leer
+</string>
 </resources>
 
 

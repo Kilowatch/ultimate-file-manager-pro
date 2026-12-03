@@ -425,6 +425,13 @@ object LocalPasteEngine {
                         }
                     } catch (_: Exception) {}
                     FileTagsManager.onPathMoved(appContext, source.absolutePath, effectiveDest.absolutePath)
+                    za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager.onFolderRenamedOrMoved(
+                        appContext,
+                        za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleResolver.SCOPE_LOCAL,
+                        source.absolutePath,
+                        effectiveDest.absolutePath,
+                        effectiveDest.name
+                    )
                     try {
                         za.kilowatch.ultimatefilemanager.indexing.recents.RecentsRepository.getInstance(appContext).onFileMoved(source.absolutePath, effectiveDest)
                         appContext.contentResolver.delete(

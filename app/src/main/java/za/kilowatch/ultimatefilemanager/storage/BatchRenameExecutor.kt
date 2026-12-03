@@ -109,6 +109,13 @@ object BatchRenameExecutor {
                 if (ok) {
                     successCount++
                     FileTagsManager.onPathMoved(context, localFile.absolutePath, newFile.absolutePath)
+                    za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager.onFolderRenamedOrMoved(
+                        context,
+                        za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleResolver.SCOPE_LOCAL,
+                        localFile.absolutePath,
+                        newFile.absolutePath,
+                        newFile.name
+                    )
                     renamedMap[localFile.absolutePath] = newFile.absolutePath
                     scannedOldPaths.add(localFile.absolutePath)
                     scannedNewPaths.add(newFile.absolutePath)
@@ -199,6 +206,15 @@ object BatchRenameExecutor {
                     }
                     successCount++
                     FileTagsManager.onPathMoved(context, nf.path, targetPath)
+                    if (nf.isDirectory) {
+                        za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager.onFolderRenamedOrMoved(
+                            context,
+                            za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleResolver.networkScopeKey(share.id),
+                            nf.path,
+                            targetPath,
+                            targetPath.substringAfterLast('/')
+                        )
+                    }
                     renamedMap[nf.path] = targetPath
                 } catch (e: Exception) {
                     failures.add(item to (e.message ?: "Unknown error"))

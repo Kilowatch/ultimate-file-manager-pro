@@ -6592,6 +6592,61 @@
     <string name="exif_write_unsupported_raw">EXIF metadata can be viewed for RAW files, but in-place stripping is only supported for JPEG, PNG, and WebP.</string>
     <string name="exif_batch_skipped_raw">Cleaned %1$d photo(s); skipped %2$d read-only RAW file(s).</string>
     <string name="raw_saved_as_jpg_notice">RAW files are read-only — saved edited copy as %1$s</string>
+
+    <!-- Per-Folder Deletion Rules -->
+    <string name="action_delete_rules">Delete Rules</string>
+    <string name="toolbar_desc_delete_rules">Set per-folder Recycle Bin or permanent delete rules</string>
+    <string name="icon_toolbar_delete_rules">Delete Rules</string>
+    <string name="icon_settings_folder_delete_rules">Folder Delete Rules</string>
+    <string name="folder_delete_rules_title">Folder Delete Rules</string>
+    <string name="folder_delete_rules_subtitle_none">No custom folder rules configured</string>
+    <string name="folder_delete_rules_subtitle_one">1 folder rule configured</string>
+    <string name="folder_delete_rules_subtitle_many">%1$d folder rules configured</string>
+    <string name="folder_delete_rules_info">Configure individual folders to move deleted items to the Recycle Bin or permanently delete them immediately. Subfolders inherit the closest parent rule.</string>
+    <string name="folder_delete_rules_empty_title">No Folder Delete Rules</string>
+    <string name="folder_delete_rules_empty_desc">Select one or more folders in Edit Mode and tap Delete Rules to assign custom deletion behavior.</string>
+    <string name="folder_delete_rules_badge_recycle">Recycle Bin</string>
+    <string name="folder_delete_rules_badge_permanent">Permanent Delete</string>
+    <string name="folder_delete_rules_remove_title">Remove Delete Rule?</string>
+    <string name="folder_delete_rules_remove_msg">Remove the custom delete rule for \"%1$s\"? It will inherit from its parent folder or the global Recycle Bin setting.</string>
+    <string name="folder_delete_rules_clear_all_title">Clear All Folder Rules?</string>
+    <string name="folder_delete_rules_clear_all_msg">Remove all %1$d custom folder delete rules? All folders will revert to the global Recycle Bin setting.</string>
+    <string name="folder_delete_rules_cleared">All folder delete rules cleared</string>
+    <string name="folder_delete_rules_removed">Delete rule removed</string>
+    <string name="folder_delete_rules_saved">Delete rule saved for %1$s</string>
+    <string name="folder_delete_rules_progress">Folder %1$d of %2$d</string>
+    <string name="folder_delete_rules_current_explicit">Current rule: %1$s (Explicit)</string>
+    <string name="folder_delete_rules_current_inherited">Current rule: %1$s (Inherited from %2$s)</string>
+    <string name="folder_delete_rules_current_global">Current rule: %1$s (Global default)</string>
+    <string name="folder_delete_rules_opt_recycle_title">Move to Recycle Bin</string>
+    <string name="folder_delete_rules_opt_recycle_desc">Items deleted in this folder move to Recycle Bin, even if global Recycle Bin is off.</string>
+    <string name="folder_delete_rules_opt_permanent_title">Permanently Delete</string>
+    <string name="folder_delete_rules_opt_permanent_desc">Items deleted in this folder are permanently deleted immediately and cannot be undone.</string>
+    <string name="folder_delete_rules_opt_inherit_title">Use Default (Inherit)</string>
+    <string name="folder_delete_rules_opt_inherit_desc">Inherits: %1$s</string>
+    <string name="folder_delete_rules_btn_save">Save</string>
+    <string name="folder_delete_rules_btn_next">Save &amp; Next</string>
+    <string name="folder_delete_rules_btn_skip">Skip</string>
+    <string name="folder_delete_rules_shortcut_desc">Folder Delete Rules</string>
+    <string name="delete_mixed_title">Mixed Delete Action</string>
+    <string name="delete_mixed_message">%1$d item(s) will be moved to the Recycle Bin.\n%2$d item(s) will be permanently deleted (cannot be undone).</string>
+    <string name="delete_mixed_confirm">Continue</string>
+    <string name="delete_mixed_result">%1$d moved to Recycle Bin, %2$d permanently deleted</string>
+    <string name="settings_prompt_folder_or_contents_title">Delete Folder or Contents Prompt</string>
+    <string name="settings_prompt_folder_or_contents_on">Ask whether to delete selected folder(s) or only their contents</string>
+    <string name="settings_prompt_folder_or_contents_off">Off — deleting selected folder(s) deletes the folder directly</string>
+    <string name="delete_folder_choice_title">Delete Folder or Contents?</string>
+    <string name="delete_folder_choice_subtitle_single">Choose how to delete \"%1$s\"</string>
+    <string name="delete_folder_choice_subtitle_multi">Choose how to delete %1$d selected folders</string>
+    <string name="delete_folder_choice_folder_title">Delete folder(s) &amp; contents</string>
+    <string name="delete_folder_choice_folder_desc_recycle">Moves selected folder(s) to Recycle Bin (removes attached delete rules).</string>
+    <string name="delete_folder_choice_folder_desc_permanent">Permanently deletes selected folder(s) (cannot be undone; removes attached delete rules).</string>
+    <string name="delete_folder_choice_folder_desc_mixed">Deletes selected folder(s) using mixed rules (%1$d Recycle Bin, %2$d Permanent).</string>
+    <string name="delete_folder_choice_contents_title">Delete contents only</string>
+    <string name="delete_folder_choice_contents_desc_recycle">Moves contents inside to Recycle Bin and keeps the empty folder(s) &amp; rules.</string>
+    <string name="delete_folder_choice_contents_desc_permanent">Permanently deletes contents inside and keeps the empty folder(s) &amp; rules.</string>
+    <string name="delete_folder_choice_contents_desc_mixed">Deletes contents inside using each folder\'s own rule (%1$d Recycle Bin, %2$d Permanent) and keeps the folder(s).</string>
+    <string name="delete_contents_already_empty">Selected folder(s) are already empty</string>
 </resources>
 
 

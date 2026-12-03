@@ -62,6 +62,18 @@
             app:tint="@color/tv_text_primary" />
 
         <ImageView
+            android:id="@+id/btnDeleteRules"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="10dp"
+            android:src="@drawable/ic_delete_rules"
+            android:contentDescription="@string/folder_delete_rules_shortcut_desc"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_icon_btn"
+            app:tint="@color/tv_text_primary" />
+
+        <ImageView
             android:id="@+id/btnSettings"
             android:layout_width="48dp"
             android:layout_height="48dp"

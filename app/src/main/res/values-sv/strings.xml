@@ -18661,6 +18661,164 @@ Rensade %1$d foto(n); hoppade över %2$d skrivskyddad RAW-fil(er).
     <string name="raw_saved_as_jpg_notice">
 RAW-filer är skrivskyddade – sparad redigerad kopia som %1$s
 </string>
+
+    <!-- Per-Folder Deletion Rules -->
+    <string name="action_delete_rules">
+Ta bort regler
+</string>
+    <string name="toolbar_desc_delete_rules">
+Ställ in papperskorgen per mapp eller regler för permanent borttagning
+</string>
+    <string name="icon_toolbar_delete_rules">Delete Rules</string>
+    <string name="icon_settings_folder_delete_rules">Folder Delete Rules</string>
+    <string name="folder_delete_rules_title">
+Mapp radera regler
+</string>
+    <string name="folder_delete_rules_subtitle_none">
+Inga anpassade mappregler har konfigurerats
+</string>
+    <string name="folder_delete_rules_subtitle_one">
+1 mappregel konfigurerad
+</string>
+    <string name="folder_delete_rules_subtitle_many">
+%1$d mappregler har konfigurerats
+</string>
+    <string name="folder_delete_rules_info">
+Konfigurera enskilda mappar för att flytta borttagna objekt till papperskorgen eller ta bort dem permanent omedelbart. Undermappar ärver den närmaste överordnade regeln.
+</string>
+    <string name="folder_delete_rules_empty_title">
+Inga regler för mappradering
+</string>
+    <string name="folder_delete_rules_empty_desc">
+Välj en eller flera mappar i redigeringsläge och tryck på Ta bort regler för att tilldela anpassat borttagningsbeteende.
+</string>
+    <string name="folder_delete_rules_badge_recycle">
+Papperskorgen
+</string>
+    <string name="folder_delete_rules_badge_permanent">
+Ta bort permanent
+</string>
+    <string name="folder_delete_rules_remove_title">
+Ta bort raderingsregel?
+</string>
+    <string name="folder_delete_rules_remove_msg">
+Vill du ta bort den anpassade raderingsregeln för \"%1$s\"? Det kommer att ärva från sin överordnade mapp eller den globala papperskorgen.
+</string>
+    <string name="folder_delete_rules_clear_all_title">
+Rensa alla mappregler?
+</string>
+    <string name="folder_delete_rules_clear_all_msg">
+Vill du ta bort alla %1$d regler för borttagning av anpassade mappar? Alla mappar kommer att återgå till den globala papperskorgen.
+</string>
+    <string name="folder_delete_rules_cleared">
+Alla mappraderingsregler raderades
+</string>
+    <string name="folder_delete_rules_removed">
+Ta bort regel borttagen
+</string>
+    <string name="folder_delete_rules_saved">
+Ta bort regel som sparats för %1$s
+</string>
+    <string name="folder_delete_rules_progress">
+Mapp %1$d av %2$d
+</string>
+    <string name="folder_delete_rules_current_explicit">
+Nuvarande regel: %1$s (Explicit)
+</string>
+    <string name="folder_delete_rules_current_inherited">
+Nuvarande regel: %1$s (ärvt från %2$s)
+</string>
+    <string name="folder_delete_rules_current_global">
+Aktuell regel: %1$s (global standard)
+</string>
+    <string name="folder_delete_rules_opt_recycle_title">
+Flytta till papperskorgen
+</string>
+    <string name="folder_delete_rules_opt_recycle_desc">
+Objekt som tas bort i den här mappen flyttas till papperskorgen, även om den globala papperskorgen är avstängd.
+</string>
+    <string name="folder_delete_rules_opt_permanent_title">
+Ta bort permanent
+</string>
+    <string name="folder_delete_rules_opt_permanent_desc">
+Objekt som raderas i den här mappen raderas permanent omedelbart och kan inte ångras.
+</string>
+    <string name="folder_delete_rules_opt_inherit_title">
+Använd standard (ärv)
+</string>
+    <string name="folder_delete_rules_opt_inherit_desc">
+Ärver: %1$s
+</string>
+    <string name="folder_delete_rules_btn_save">
+Spara
+</string>
+    <string name="folder_delete_rules_btn_next">
+Spara &amp; Nästa
+</string>
+    <string name="folder_delete_rules_btn_skip">
+Hoppa
+</string>
+    <string name="folder_delete_rules_shortcut_desc">
+Mapp radera regler
+</string>
+    <string name="delete_mixed_title">
+Blandad raderingsåtgärd
+</string>
+    <string name="delete_mixed_message">
+%1$d objekt(er) kommer att flyttas till papperskorgen.\n
+%2$d objekt(er) kommer att raderas permanent (kan inte ångras).
+</string>
+    <string name="delete_mixed_confirm">
+Fortsätta
+</string>
+    <string name="delete_mixed_result">
+%1$d flyttade till papperskorgen, %2$d raderades permanent
+</string>
+    <string name="settings_prompt_folder_or_contents_title">
+Ta bort mapp eller innehållsuppmaning
+</string>
+    <string name="settings_prompt_folder_or_contents_on">
+Fråga om du vill ta bort valda mappar eller bara deras innehåll
+</string>
+    <string name="settings_prompt_folder_or_contents_off">
+Av — om du tar bort valda mapp(ar) raderas mappen direkt
+</string>
+    <string name="delete_folder_choice_title">
+Ta bort mapp eller innehåll?
+</string>
+    <string name="delete_folder_choice_subtitle_single">
+Välj hur du vill ta bort \"%1$s\"
+</string>
+    <string name="delete_folder_choice_subtitle_multi">
+Välj hur du vill radera %1$d valda mappar
+</string>
+    <string name="delete_folder_choice_folder_title">
+Ta bort mapp(ar) och innehåll
+</string>
+    <string name="delete_folder_choice_folder_desc_recycle">
+Flyttar valda mapp(ar) till papperskorgen (tar bort bifogade raderingsregler).
+</string>
+    <string name="delete_folder_choice_folder_desc_permanent">
+Tar bort markerade mappar permanent (kan inte ångras; tar bort bifogade raderingsregler).
+</string>
+    <string name="delete_folder_choice_folder_desc_mixed">
+Tar bort markerade mappar med blandade regler (%1$d Papperskorgen, %2$d Permanent).
+</string>
+    <string name="delete_folder_choice_contents_title">
+Ta bara bort innehåll
+</string>
+    <string name="delete_folder_choice_contents_desc_recycle">
+Flyttar innehållet till papperskorgen och behåller de tomma mapparna och reglerna.
+</string>
+    <string name="delete_folder_choice_contents_desc_permanent">
+Tar permanent bort innehåll inuti och behåller de tomma mapparna och reglerna.
+</string>
+    <string name="delete_folder_choice_contents_desc_mixed">
+Tar bort innehåll inuti med varje mapps egen regel (%1$d papperskorgen, %2$d permanent) och behåller mapparna.
+</string>
+    <string name="delete_contents_already_empty">
+Valda mappar är redan tomma
+</string>
 </resources>
 
 

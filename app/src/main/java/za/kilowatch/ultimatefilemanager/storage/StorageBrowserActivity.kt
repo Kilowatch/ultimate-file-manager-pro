@@ -610,8 +610,10 @@ class StorageBrowserActivity : AppCompatActivity() {
                 items.add(StorageItem(id = "extracts_tile", label = context.getString(R.string.apk_xapk_extracts), iconRes = R.drawable.ic_apps, totalBytes = 0, usedBytes = 0, mountPath = extractsDir.absolutePath, isExtractsTile = true))
             }
 
-            // Recycle Bin (only if enabled)
-            if (za.kilowatch.ultimatefilemanager.recycle.RecycleBinSettingsManager.isEnabled(context)) {
+            // Recycle Bin (shown if global Recycle Bin is enabled OR any folder has a Move-to-Trash rule)
+            if (za.kilowatch.ultimatefilemanager.recycle.RecycleBinSettingsManager.isEnabled(context) ||
+                za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager.hasAnyTrashRule(context)
+            ) {
                 items.add(StorageItem(id = "recycle_bin_tile", label = context.getString(R.string.recycle_bin_title), iconRes = R.drawable.ic_delete, totalBytes = 0, usedBytes = 0, mountPath = "", isRecycleBinTile = true))
             }
 
@@ -5647,8 +5649,10 @@ class StorageBrowserActivity : AppCompatActivity() {
                     ))
                 }
 
-                // Add Recycle Bin tile (only when enabled)
-                if (za.kilowatch.ultimatefilemanager.recycle.RecycleBinSettingsManager.isEnabled(this@StorageBrowserActivity)) {
+                // Add Recycle Bin tile (when global Recycle Bin is enabled OR any folder has a Move-to-Trash rule)
+                if (za.kilowatch.ultimatefilemanager.recycle.RecycleBinSettingsManager.isEnabled(this@StorageBrowserActivity) ||
+                    za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager.hasAnyTrashRule(this@StorageBrowserActivity)
+                ) {
                     storageItems.add(StorageItem(
                         id = "recycle_bin_tile",
                         label = getString(R.string.recycle_bin_title),

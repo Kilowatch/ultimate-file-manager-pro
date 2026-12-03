@@ -1,36 +1,39 @@
-# Clarifications: Show / Hide File Extensions
+# Clarifications: Per-Folder Deletion Rules
 
 ## Status
-Answers received — ready for `/plan` (and `/tasks` once planned).
+Answers received — ready for /plan (then /tasks)
 
 ## Questions and Answers
 
 ### Navigation and Entry Points
-**Q1.** Where in the file browser should the Show / Hide File Extensions quick toggle live?
-**A:** Sort & Filter sheet (next to Show Hidden Files & Group by Date), supporting both **Global** and **Per-Folder** scope (just like Show Hidden Files) so extensions can be hidden or shown for just a selected folder.
+**Q1.** Where should Folder Delete Rules be accessible from?
+**A:** Settings card directly below Recycle Bin (showing count of configured rules in the subtitle) **plus** a shortcut inside the Recycle Bin screen itself.
 
-**Q2.** How should Settings expose Show / Hide File Extensions?
-**A:** Inside the existing File Name Display dialog (matching Onboarding's two sections: File Extensions on top + File Name Length below, reflected in the Settings card subtitle).
-
-### Business Logic and Edge Cases
-**Q3.** When extensions are hidden, how should compound extensions like `.tar.gz` or `.tar.xz` be handled?
-**A:** Hide known compound extensions completely (e.g., `archive.tar.gz` → `archive`, matching existing middle-truncation logic).
-
-**Q4.** Which secondary file-listing views should respect the Hide File Extensions setting?
-**A:** Main file browsers (Local/SAF, Network/Cloud, Search, Category, Flat View) plus Recycle Bin & Favorites. (Vault, Archive Viewer, Duplicate Finder, and Large Files Finder remain unchanged and continue showing full filenames.)
+**Q2.** What should the default Toolbar / Quick Action visibility be for Delete Rules?
+**A:** Enabled by default in the selection Tools menu / toolbar and available to add to the Floating Quick Action Bar, while keeping the 5 default Quick Bar slots (`Copy`, `Move`, `Delete`, `Rename`, `More`) unchanged.
 
 ### UI and Layout
-**Q5.** What UI control style should the File Extensions section at the top of Onboarding (and the Settings dialog) use?
-**A:** Two glass option cards ("Show Extensions" / "Hide Extensions", matching the Show Hidden Files onboarding style).
+**Q3.** Should folders with an explicit Delete Rule show a badge while browsing?
+**A:** No — keep the folder list/grid clean and rely on the Delete confirmation dialog and the Settings manager to communicate active rules.
+
+**Q4.** What should happen to Edit Mode after the Delete Rules prompt(s)?
+**A:** Automatically exit Edit Mode (clear selection) after completing the prompt(s); stay in Edit Mode with the selection intact if the user cancels.
+
+**Q5.** How should the Delete Rules icon be handled?
+**A:** Create a new vector icon and register it across the full Icon Customization system (customizable and exportable in icon packs).
+
+### Business Logic and Edge Cases
+**Q6.** Should utility deletion tools (Storage Analyzer, Duplicate Finder, Large Files Finder, Empty Folder Cleaner) also honor per-folder rules?
+**A:** Yes — all deletion tools across the app that currently honor Recycle Bin must also honor per-folder deletion rules.
+
+**Q7.** What should happen to a folder's Delete Rule if the folder is renamed, moved, or deleted inside UFM?
+**A:** Automatically update the stored rule path (and descendant rules) on in-app rename/move, and automatically remove the stored rule (and descendant rules) whenever the folder is deleted inside UFM (whether permanently deleted or moved to Recycle Bin) so the Settings list never shows unavailable folders. External changes outside UFM remain safely ignored and removable in Settings.
+
+**Q8.** When only folder(s) are selected and the user taps Delete, should there be an optional prompt to choose between deleting the folder(s) vs. deleting only the contents?
+**A:** Yes — gated behind a new Settings toggle (**disabled by default**). When enabled and only folders are selected, Delete prompts the user to choose **Delete folder(s) & contents** (deletes the folder and removes its attached rule) or **Delete contents only** (empties the folder using that folder's own Delete Rule while keeping the folder and its rule intact).
 
 ## Spec / Plan Impact
-The following answers refine `.plans/spec.md` and should be reflected in `spec.md` (and carried into `/plan`):
-1. **Compound Extensions (Q3):** `spec.md` currently states that `archive.tar.gz` strips only `.gz` leaving `archive.tar`. Updated behavior: known compound extensions (`.tar.gz`, `.tar.bz2`, `.tar.xz`, `.tar.zst`, `.tar.br`, `.tar.lz4`, `.user.js`) are stripped completely (`archive.tar.gz` → `archive`), while non-compound multi-dot filenames (e.g., `ProjectReport.v2.Final.docx`) still strip only the final extension (`.docx`).
-2. **Browser Quick Toggle & Toolbar Customization (Q1):** FR-07 is placed in the **Sort & Filter sheet** (next to Show Hidden Files & Group by Date) and supports both **Global** and **Per-Folder** scope (matching `showHidden`). FR-10 (Toolbar Icons customization) is not needed since no standalone toolbar icon is added.
-3. **Secondary View Scope (Q4):** FR-02 specifically covers Main file browsers (Local/SAF, Network/Cloud, Search, Category, Flat View), Recycle Bin, and Favorites. Vault, Archive Viewer, Duplicate Finder, and Large Files Finder are explicitly out of scope.
-4. **Settings & Onboarding UI (Q2, Q5):** Settings exposes the option inside the existing **File Name Display** dialog (and reflects the state in the Settings card subtitle), using two glass option cards ("Show Extensions" / "Hide Extensions") in a dedicated top section matching Onboarding.
-
-*(Note: `.plans/plan.md` has not yet been written for this feature — the existing `plan.md` in `.plans/` is from an earlier feature and will be replaced during `/plan`.)*
+All confirmed answers (Q1–Q8) have been synced into `.plans/spec.md`. No contradictions remain; `.plans/plan.md` does not yet exist for this feature.
 
 ## Confirmed — Ready for Next Phase
-All ambiguities are resolved. Once you confirm whether you'd like `.plans/spec.md` updated with the four refinements above, proceed to `/plan` (then `/tasks`).
+All 7 clarification questions are answered and recorded. `.plans/plan.md` does not yet exist for this feature, so proceed to `/plan` next (followed by `/tasks`).

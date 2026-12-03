@@ -2170,6 +2170,13 @@ class FileBrowserFragment : Fragment() {
                 })
             }
 
+            // Per-Folder Delete Rules (strictly folders only, self-contained with zero Activity casts)
+            if (count > 0 && selected.all { it.isDirectory } && pm.isIconEnabled(context, pm.KEY_DELETE_RULES)) {
+                list.add(FileToolsBottomSheet.ActionItem(pm.ACTION_DELETE_RULES, getString(R.string.action_delete_rules), R.drawable.ic_delete_rules, "toolbar_delete_rules") {
+                    openDeleteRulesForLocalFolders(selected)
+                })
+            }
+
             // Checksum Tools
             if (count > 0 && selected.any { !it.isDirectory } && pm.isIconEnabled(context, pm.KEY_CHECKSUM)) {
                 list.add(FileToolsBottomSheet.ActionItem("checksum", getString(R.string.action_checksum), R.drawable.ic_checksum, "toolbar_checksum") {
@@ -2693,6 +2700,11 @@ class FileBrowserFragment : Fragment() {
                         .show(parentFragmentManager, za.kilowatch.ultimatefilemanager.checksum.ChecksumDialogFragment.TAG)
                 }
             }
+            pm.ACTION_DELETE_RULES -> {
+                if (selected.isNotEmpty() && selected.all { it.isDirectory }) {
+                    openDeleteRulesForLocalFolders(selected)
+                }
+            }
             pm.ACTION_MUSIC_TAGGER -> {
                 val audioFiles = selected.filter { it.isFile && za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isAudio(it.extension) }
                 if (audioFiles.isNotEmpty()) {
@@ -2922,7 +2934,8 @@ class FileBrowserFragment : Fragment() {
                         allVideosSelected = imgFiles.isNotEmpty() && imgFiles.all {
                             it.isFile && za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isVideo(it.extension)
                         },
-                        hasDirectories = imgFiles.any { it.isDirectory }
+                        hasDirectories = imgFiles.any { it.isDirectory },
+                        allDirectoriesSelected = imgFiles.isNotEmpty() && imgFiles.all { it.isDirectory }
                     )
                     floatingQuickBar?.bindSelection(state)
                     floatingQuickBar?.showAnimated { updateFabPositions() }
@@ -3856,6 +3869,29 @@ class FileBrowserFragment : Fragment() {
         }
     }
 
+    private fun openDeleteRulesForLocalFolders(folders: List<File>) {
+        val ctx = context ?: return
+        if (folders.isEmpty() || !folders.all { it.isDirectory }) return
+        val targets = folders.map { folder ->
+            val (storageId, _, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(folder.absolutePath)
+            za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleTarget(
+                scopeKey = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleResolver.SCOPE_LOCAL,
+                folderPath = folder.absolutePath,
+                displayName = folder.name.ifBlank { folder.absolutePath },
+                storageLabel = storageId.ifBlank { getString(R.string.internal_storage) }
+            )
+        }
+        za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleDialogHelper.showForFolders(
+            context = ctx,
+            targets = targets,
+            onComplete = { wasCancelled ->
+                if (!wasCancelled) {
+                    fileAdapter.exitSelectionMode()
+                }
+            }
+        )
+    }
+
     private fun showRenameDialog(file: File) {
         val ctx = context ?: return
         val isOnTv = DeviceUtils.isTvDevice(ctx)
@@ -3900,6 +3936,13 @@ class FileBrowserFragment : Fragment() {
                         file.renameTo(newFile)
                     }
                     if (success) {
+                        za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager.onFolderRenamedOrMoved(
+                            ctx,
+                            za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRuleResolver.SCOPE_LOCAL,
+                            file.absolutePath,
+                            newFile.absolutePath,
+                            newName
+                        )
                         if (!isRoot) {
                             FileTagsManager.onPathMoved(ctx, file.absolutePath, newFile.absolutePath)
                             MediaScannerNotifier.scanFiles(ctx, listOf(file.absolutePath, newFile.absolutePath))

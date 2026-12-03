@@ -18689,6 +18689,164 @@ Os metadados EXIF ​​podem ser visualizados para arquivos RAW, mas a remoçã
     <string name="raw_saved_as_jpg_notice">
 Os arquivos RAW são somente leitura – cópia editada salva como %1$s
 </string>
+
+    <!-- Per-Folder Deletion Rules -->
+    <string name="action_delete_rules">
+Excluir regras
+</string>
+    <string name="toolbar_desc_delete_rules">
+Defina a Lixeira por pasta ou regras de exclusão permanente
+</string>
+    <string name="icon_toolbar_delete_rules">Delete Rules</string>
+    <string name="icon_settings_folder_delete_rules">Folder Delete Rules</string>
+    <string name="folder_delete_rules_title">
+Regras de exclusão de pasta
+</string>
+    <string name="folder_delete_rules_subtitle_none">
+Nenhuma regra de pasta personalizada configurada
+</string>
+    <string name="folder_delete_rules_subtitle_one">
+1 regra de pasta configurada
+</string>
+    <string name="folder_delete_rules_subtitle_many">
+%1$d regras de pasta configuradas
+</string>
+    <string name="folder_delete_rules_info">
+Configure pastas individuais para mover itens excluídos para a Lixeira ou exclua-os permanentemente imediatamente. As subpastas herdam a regra pai mais próxima.
+</string>
+    <string name="folder_delete_rules_empty_title">
+Nenhuma regra de exclusão de pasta
+</string>
+    <string name="folder_delete_rules_empty_desc">
+Selecione uma ou mais pastas no Modo de Edição e toque em Regras de Exclusão para atribuir um comportamento de exclusão personalizado.
+</string>
+    <string name="folder_delete_rules_badge_recycle">
+Lixeira
+</string>
+    <string name="folder_delete_rules_badge_permanent">
+Exclusão permanente
+</string>
+    <string name="folder_delete_rules_remove_title">
+Remover regra de exclusão?
+</string>
+    <string name="folder_delete_rules_remove_msg">
+Remover a regra de exclusão personalizada de \"%1$s\"? Ele herdará de sua pasta pai ou da configuração global da Lixeira.
+</string>
+    <string name="folder_delete_rules_clear_all_title">
+Limpar todas as regras de pasta?
+</string>
+    <string name="folder_delete_rules_clear_all_msg">
+Remover todas as %1$d regras de exclusão de pastas personalizadas? Todas as pastas serão revertidas para a configuração global da Lixeira.
+</string>
+    <string name="folder_delete_rules_cleared">
+Todas as regras de exclusão de pasta foram apagadas
+</string>
+    <string name="folder_delete_rules_removed">
+Excluir regra removida
+</string>
+    <string name="folder_delete_rules_saved">
+Excluir regra salva para %1$s
+</string>
+    <string name="folder_delete_rules_progress">
+Pasta %1$d de %2$d
+</string>
+    <string name="folder_delete_rules_current_explicit">
+Regra atual: %1$s (Explícito)
+</string>
+    <string name="folder_delete_rules_current_inherited">
+Regra atual: %1$s (herdado de %2$s)
+</string>
+    <string name="folder_delete_rules_current_global">
+Regra atual: %1$s (padrão global)
+</string>
+    <string name="folder_delete_rules_opt_recycle_title">
+Mover para a Lixeira
+</string>
+    <string name="folder_delete_rules_opt_recycle_desc">
+Os itens excluídos nesta pasta são movidos para a Lixeira, mesmo que a Lixeira global esteja desativada.
+</string>
+    <string name="folder_delete_rules_opt_permanent_title">
+Excluir permanentemente
+</string>
+    <string name="folder_delete_rules_opt_permanent_desc">
+Os itens excluídos nesta pasta são excluídos permanentemente imediatamente e não podem ser desfeitos.
+</string>
+    <string name="folder_delete_rules_opt_inherit_title">
+Usar padrão (herdar)
+</string>
+    <string name="folder_delete_rules_opt_inherit_desc">
+Herda: %1$s
+</string>
+    <string name="folder_delete_rules_btn_save">
+Salvar
+</string>
+    <string name="folder_delete_rules_btn_next">
+Salvar e Próximo
+</string>
+    <string name="folder_delete_rules_btn_skip">
+Pular
+</string>
+    <string name="folder_delete_rules_shortcut_desc">
+Regras de exclusão de pasta
+</string>
+    <string name="delete_mixed_title">
+Ação de exclusão mista
+</string>
+    <string name="delete_mixed_message">
+%1$d itens serão movidos para a Lixeira.\n
+%2$d itens serão excluídos permanentemente (não podem ser desfeitos).
+</string>
+    <string name="delete_mixed_confirm">
+Continuar
+</string>
+    <string name="delete_mixed_result">
+%1$d movido para a Lixeira, %2$d excluído permanentemente
+</string>
+    <string name="settings_prompt_folder_or_contents_title">
+Excluir pasta ou prompt de conteúdo
+</string>
+    <string name="settings_prompt_folder_or_contents_on">
+Pergunte se deseja excluir as pastas selecionadas ou apenas seu conteúdo
+</string>
+    <string name="settings_prompt_folder_or_contents_off">
+Desativado — excluir pasta(s) selecionada(s) exclui a pasta diretamente
+</string>
+    <string name="delete_folder_choice_title">
+Excluir pasta ou conteúdo?
+</string>
+    <string name="delete_folder_choice_subtitle_single">
+Escolha como excluir \"%1$s\"
+</string>
+    <string name="delete_folder_choice_subtitle_multi">
+Escolha como excluir %1$d pastas selecionadas
+</string>
+    <string name="delete_folder_choice_folder_title">
+Excluir pasta(s) e conteúdo
+</string>
+    <string name="delete_folder_choice_folder_desc_recycle">
+Move as pastas selecionadas para a Lixeira (remove as regras de exclusão anexadas).
+</string>
+    <string name="delete_folder_choice_folder_desc_permanent">
+Exclui permanentemente as pastas selecionadas (não pode ser desfeita; remove as regras de exclusão anexadas).
+</string>
+    <string name="delete_folder_choice_folder_desc_mixed">
+Exclui pasta(s) selecionada(s) usando regras mistas (%1$d Lixeira, %2$d Permanente).
+</string>
+    <string name="delete_folder_choice_contents_title">
+Excluir apenas conteúdo
+</string>
+    <string name="delete_folder_choice_contents_desc_recycle">
+Move o conteúdo para a Lixeira e mantém as pastas e regras vazias.
+</string>
+    <string name="delete_folder_choice_contents_desc_permanent">
+Exclui permanentemente o conteúdo interno e mantém as pastas e regras vazias.
+</string>
+    <string name="delete_folder_choice_contents_desc_mixed">
+Exclui o conteúdo interno usando a própria regra de cada pasta (%1$d Lixeira, %2$d Permanente) e mantém a(s) pasta(s).
+</string>
+    <string name="delete_contents_already_empty">
+As pastas selecionadas já estão vazias
+</string>
 </resources>
 
 

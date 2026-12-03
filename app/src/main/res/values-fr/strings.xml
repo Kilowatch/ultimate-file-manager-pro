@@ -18666,6 +18666,164 @@ Les métadonnées EXIF ​​peuvent être visualisées pour les fichiers RAW, m
     <string name="raw_saved_as_jpg_notice">
 Les fichiers RAW sont en lecture seule : copie modifiée enregistrée sous %1$s
 </string>
+
+    <!-- Per-Folder Deletion Rules -->
+    <string name="action_delete_rules">
+Supprimer les règles
+</string>
+    <string name="toolbar_desc_delete_rules">
+Définir des règles de corbeille ou de suppression permanente par dossier
+</string>
+    <string name="icon_toolbar_delete_rules">Delete Rules</string>
+    <string name="icon_settings_folder_delete_rules">Folder Delete Rules</string>
+    <string name="folder_delete_rules_title">
+Règles de suppression de dossiers
+</string>
+    <string name="folder_delete_rules_subtitle_none">
+Aucune règle de dossier personnalisé configurée
+</string>
+    <string name="folder_delete_rules_subtitle_one">
+1 règle de dossier configurée
+</string>
+    <string name="folder_delete_rules_subtitle_many">
+%1$d règles de dossier configurées
+</string>
+    <string name="folder_delete_rules_info">
+Configurez des dossiers individuels pour déplacer les éléments supprimés vers la corbeille ou supprimez-les définitivement immédiatement. Les sous-dossiers héritent de la règle parent la plus proche.
+</string>
+    <string name="folder_delete_rules_empty_title">
+Aucune règle de suppression de dossier
+</string>
+    <string name="folder_delete_rules_empty_desc">
+Sélectionnez un ou plusieurs dossiers en mode édition et appuyez sur Supprimer les règles pour attribuer un comportement de suppression personnalisé.
+</string>
+    <string name="folder_delete_rules_badge_recycle">
+Corbeille
+</string>
+    <string name="folder_delete_rules_badge_permanent">
+Suppression définitive
+</string>
+    <string name="folder_delete_rules_remove_title">
+Supprimer la règle de suppression ?
+</string>
+    <string name="folder_delete_rules_remove_msg">
+Supprimer la règle de suppression personnalisée pour \"%1$s\" ? Il héritera de son dossier parent ou du paramètre global de la corbeille.
+</string>
+    <string name="folder_delete_rules_clear_all_title">
+Effacer toutes les règles des dossiers ?
+</string>
+    <string name="folder_delete_rules_clear_all_msg">
+Supprimer toutes les règles de suppression de dossiers personnalisés %1$d ? Tous les dossiers reviendront au paramètre global de la corbeille.
+</string>
+    <string name="folder_delete_rules_cleared">
+Toutes les règles de suppression de dossiers effacées
+</string>
+    <string name="folder_delete_rules_removed">
+Supprimer la règle supprimée
+</string>
+    <string name="folder_delete_rules_saved">
+Supprimer la règle enregistrée pour %1$s
+</string>
+    <string name="folder_delete_rules_progress">
+Dossier %1$d sur %2$d
+</string>
+    <string name="folder_delete_rules_current_explicit">
+Règle actuelle : %1$s (explicite)
+</string>
+    <string name="folder_delete_rules_current_inherited">
+Règle actuelle : %1$s (hérité de %2$s)
+</string>
+    <string name="folder_delete_rules_current_global">
+Règle actuelle : %1$s (valeur globale par défaut)
+</string>
+    <string name="folder_delete_rules_opt_recycle_title">
+Déplacer vers la corbeille
+</string>
+    <string name="folder_delete_rules_opt_recycle_desc">
+Les éléments supprimés dans ce dossier sont déplacés vers la Corbeille, même si la Corbeille globale est désactivée.
+</string>
+    <string name="folder_delete_rules_opt_permanent_title">
+Supprimer définitivement
+</string>
+    <string name="folder_delete_rules_opt_permanent_desc">
+Les éléments supprimés dans ce dossier sont immédiatement supprimés définitivement et ne peuvent pas être annulés.
+</string>
+    <string name="folder_delete_rules_opt_inherit_title">
+Utiliser la valeur par défaut (hériter)
+</string>
+    <string name="folder_delete_rules_opt_inherit_desc">
+Héritage : %1$s
+</string>
+    <string name="folder_delete_rules_btn_save">
+Sauvegarder
+</string>
+    <string name="folder_delete_rules_btn_next">
+Enregistrer et suivant
+</string>
+    <string name="folder_delete_rules_btn_skip">
+Sauter
+</string>
+    <string name="folder_delete_rules_shortcut_desc">
+Règles de suppression de dossiers
+</string>
+    <string name="delete_mixed_title">
+Action de suppression mixte
+</string>
+    <string name="delete_mixed_message">
+%1$d élément(s) seront déplacés vers la corbeille.\n
+%2$d élément(s) seront définitivement supprimés (ne peuvent pas être annulés).
+</string>
+    <string name="delete_mixed_confirm">
+Continuer
+</string>
+    <string name="delete_mixed_result">
+%1$d déplacé vers la corbeille, %2$d définitivement supprimé
+</string>
+    <string name="settings_prompt_folder_or_contents_title">
+Supprimer le dossier ou l\'invite de contenu
+</string>
+    <string name="settings_prompt_folder_or_contents_on">
+Demander s\'il faut supprimer les dossiers sélectionnés ou uniquement leur contenu
+</string>
+    <string name="settings_prompt_folder_or_contents_off">
+Désactivé : la suppression du ou des dossiers sélectionnés supprime directement le dossier.
+</string>
+    <string name="delete_folder_choice_title">
+Supprimer le dossier ou le contenu ?
+</string>
+    <string name="delete_folder_choice_subtitle_single">
+Choisissez comment supprimer \"%1$s\"
+</string>
+    <string name="delete_folder_choice_subtitle_multi">
+Choisissez comment supprimer les %1$d dossiers sélectionnés
+</string>
+    <string name="delete_folder_choice_folder_title">
+Supprimer le(s) dossier(s) et son contenu
+</string>
+    <string name="delete_folder_choice_folder_desc_recycle">
+Déplace le(s) dossier(s) sélectionné(s) vers la Corbeille (supprime les règles de suppression jointes).
+</string>
+    <string name="delete_folder_choice_folder_desc_permanent">
+Supprime définitivement les dossiers sélectionnés (ne peut pas être annulé ; supprime les règles de suppression attachées).
+</string>
+    <string name="delete_folder_choice_folder_desc_mixed">
+Supprime les dossiers sélectionnés à l\'aide de règles mixtes (%1$d Corbeille, %2$d Permanent).
+</string>
+    <string name="delete_folder_choice_contents_title">
+Supprimer uniquement le contenu
+</string>
+    <string name="delete_folder_choice_contents_desc_recycle">
+Déplace le contenu vers la Corbeille et conserve le(s) dossier(s) vide(s) et les règles.
+</string>
+    <string name="delete_folder_choice_contents_desc_permanent">
+Supprime définitivement le contenu à l\'intérieur et conserve le(s) dossier(s) vides et les règles.
+</string>
+    <string name="delete_folder_choice_contents_desc_mixed">
+Supprime le contenu à l\'intérieur en utilisant la règle propre à chaque dossier (%1$d Corbeille, %2$d Permanent) et conserve le(s) dossier(s).
+</string>
+    <string name="delete_contents_already_empty">
+Les dossiers sélectionnés sont déjà vides
+</string>
 </resources>
 
 

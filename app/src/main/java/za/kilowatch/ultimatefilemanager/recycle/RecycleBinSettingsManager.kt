@@ -6,6 +6,7 @@ object RecycleBinSettingsManager {
     private const val PREFS_NAME = "recycle_bin_prefs"
     private const val KEY_ENABLED = "recycle_bin_enabled"
     private const val KEY_AUTO_DELETE_DAYS = "recycle_bin_auto_delete_days"
+    private const val KEY_PROMPT_FOLDER_OR_CONTENTS = "prompt_delete_folder_or_contents"
     const val DEFAULT_AUTO_DELETE_DAYS = 30
 
     fun isEnabled(context: Context): Boolean {
@@ -29,6 +30,18 @@ object RecycleBinSettingsManager {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
             .putInt(KEY_AUTO_DELETE_DAYS, days)
+            .apply()
+    }
+
+    fun isPromptFolderOrContentsEnabled(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_PROMPT_FOLDER_OR_CONTENTS, false)
+    }
+
+    fun setPromptFolderOrContentsEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_PROMPT_FOLDER_OR_CONTENTS, enabled)
             .apply()
     }
 }

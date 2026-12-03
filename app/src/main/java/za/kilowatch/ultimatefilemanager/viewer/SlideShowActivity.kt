@@ -1138,7 +1138,10 @@ class SlideShowActivity : AppCompatActivity() {
         val btnDeleteConfirm = dialogView.findViewById<View>(R.id.btnDeleteConfirm)
         val btnCancel = dialogView.findViewById<View>(R.id.btnCancel)
 
-        val recycleEnabled = isLocal && RecycleBinManager.isEnabled
+        val recycleEnabled = isLocal &&
+            za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
+                .resolveForLocalItem(this, file)
+                .shouldMoveToRecycleBin
         if (recycleEnabled) {
             txtTitle?.text = getString(R.string.move_to_bin)
             txtDeleteMessage?.text = getString(R.string.recycle_bin_move_confirm, 1)
@@ -1170,14 +1173,14 @@ class SlideShowActivity : AppCompatActivity() {
         val fileName = file.name
         val filePath = file.absolutePath
         val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSaf(this@SlideShowActivity, filePath)
-        val shouldRecycle = !isSaf && recycleEnabled
+        val shouldRecycle = recycleEnabled
 
         lifecycleScope.launch(Dispatchers.IO) {
-            val success = if (isSaf) {
-                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.delete(this@SlideShowActivity, filePath)
-            } else if (shouldRecycle) {
+            val success = if (shouldRecycle) {
                 val (storageId, storageType, _) = IndexingRepository.resolveStorageForPath(filePath)
                 RecycleBinManager.moveToTrash(this@SlideShowActivity, file, storageType, storageId, storageId)
+            } else if (isSaf) {
+                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.delete(this@SlideShowActivity, filePath)
             } else {
                 file.delete()
             }

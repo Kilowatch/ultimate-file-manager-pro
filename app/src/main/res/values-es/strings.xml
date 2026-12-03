@@ -18702,6 +18702,164 @@ Se limpiaron %1$d fotos; omitió %2$d archivo(s) RAW de solo lectura.
     <string name="raw_saved_as_jpg_notice">
 Los archivos RAW son de solo lectura: copia editada guardada como %1$s
 </string>
+
+    <!-- Per-Folder Deletion Rules -->
+    <string name="action_delete_rules">
+Eliminar reglas
+</string>
+    <string name="toolbar_desc_delete_rules">
+Establecer papelera de reciclaje por carpeta o reglas de eliminación permanente
+</string>
+    <string name="icon_toolbar_delete_rules">Delete Rules</string>
+    <string name="icon_settings_folder_delete_rules">Folder Delete Rules</string>
+    <string name="folder_delete_rules_title">
+Reglas de eliminación de carpetas
+</string>
+    <string name="folder_delete_rules_subtitle_none">
+No hay reglas de carpeta personalizadas configuradas
+</string>
+    <string name="folder_delete_rules_subtitle_one">
+1 regla de carpeta configurada
+</string>
+    <string name="folder_delete_rules_subtitle_many">
+%1$d reglas de carpeta configuradas
+</string>
+    <string name="folder_delete_rules_info">
+Configure carpetas individuales para mover elementos eliminados a la Papelera de reciclaje o elimínelos permanentemente de inmediato. Las subcarpetas heredan la regla principal más cercana.
+</string>
+    <string name="folder_delete_rules_empty_title">
+Sin reglas de eliminación de carpetas
+</string>
+    <string name="folder_delete_rules_empty_desc">
+Seleccione una o más carpetas en el modo de edición y toque Eliminar reglas para asignar un comportamiento de eliminación personalizado.
+</string>
+    <string name="folder_delete_rules_badge_recycle">
+Papelera de reciclaje
+</string>
+    <string name="folder_delete_rules_badge_permanent">
+Eliminación permanente
+</string>
+    <string name="folder_delete_rules_remove_title">
+¿Eliminar la regla de eliminación?
+</string>
+    <string name="folder_delete_rules_remove_msg">
+¿Eliminar la regla de eliminación personalizada para \"%1$s\"? Heredará de su carpeta principal o de la configuración global de la Papelera de reciclaje.
+</string>
+    <string name="folder_delete_rules_clear_all_title">
+¿Borrar todas las reglas de la carpeta?
+</string>
+    <string name="folder_delete_rules_clear_all_msg">
+¿Eliminar todas las reglas de eliminación de carpetas personalizadas %1$d? Todas las carpetas volverán a la configuración global de la Papelera de reciclaje.
+</string>
+    <string name="folder_delete_rules_cleared">
+Se borraron todas las reglas de eliminación de carpetas
+</string>
+    <string name="folder_delete_rules_removed">
+Eliminar regla eliminada
+</string>
+    <string name="folder_delete_rules_saved">
+Eliminar regla guardada para %1$s
+</string>
+    <string name="folder_delete_rules_progress">
+Carpeta %1$d de %2$d
+</string>
+    <string name="folder_delete_rules_current_explicit">
+Regla actual: %1$s (explícita)
+</string>
+    <string name="folder_delete_rules_current_inherited">
+Regla actual: %1$s (Heredada de %2$s)
+</string>
+    <string name="folder_delete_rules_current_global">
+Regla actual: %1$s (valor predeterminado global)
+</string>
+    <string name="folder_delete_rules_opt_recycle_title">
+Mover a la papelera de reciclaje
+</string>
+    <string name="folder_delete_rules_opt_recycle_desc">
+Los elementos eliminados en esta carpeta se mueven a la Papelera de reciclaje, incluso si la Papelera de reciclaje global está desactivada.
+</string>
+    <string name="folder_delete_rules_opt_permanent_title">
+Eliminar permanentemente
+</string>
+    <string name="folder_delete_rules_opt_permanent_desc">
+Los elementos eliminados en esta carpeta se eliminan permanentemente inmediatamente y no se pueden deshacer.
+</string>
+    <string name="folder_delete_rules_opt_inherit_title">
+Usar valor predeterminado (heredar)
+</string>
+    <string name="folder_delete_rules_opt_inherit_desc">
+Hereda: %1$s
+</string>
+    <string name="folder_delete_rules_btn_save">
+Ahorrar
+</string>
+    <string name="folder_delete_rules_btn_next">
+Guardar y siguiente
+</string>
+    <string name="folder_delete_rules_btn_skip">
+Saltar
+</string>
+    <string name="folder_delete_rules_shortcut_desc">
+Reglas de eliminación de carpetas
+</string>
+    <string name="delete_mixed_title">
+Acción de eliminación mixta
+</string>
+    <string name="delete_mixed_message">
+%1$d elementos se moverán a la Papelera de reciclaje.\n
+%2$d elementos se eliminarán permanentemente (no se pueden deshacer).
+</string>
+    <string name="delete_mixed_confirm">
+Continuar
+</string>
+    <string name="delete_mixed_result">
+%1$d movido a la Papelera de reciclaje, %2$d eliminado permanentemente
+</string>
+    <string name="settings_prompt_folder_or_contents_title">
+Eliminar carpeta o mensaje de contenido
+</string>
+    <string name="settings_prompt_folder_or_contents_on">
+Preguntar si desea eliminar las carpetas seleccionadas o solo su contenido
+</string>
+    <string name="settings_prompt_folder_or_contents_off">
+Desactivado: al eliminar las carpetas seleccionadas se elimina la carpeta directamente
+</string>
+    <string name="delete_folder_choice_title">
+¿Eliminar carpeta o contenido?
+</string>
+    <string name="delete_folder_choice_subtitle_single">
+Elige cómo eliminar \"%1$s\"
+</string>
+    <string name="delete_folder_choice_subtitle_multi">
+Elija cómo eliminar %1$d carpetas seleccionadas
+</string>
+    <string name="delete_folder_choice_folder_title">
+Eliminar carpeta(s) y contenido
+</string>
+    <string name="delete_folder_choice_folder_desc_recycle">
+Mueve las carpetas seleccionadas a la Papelera de reciclaje (elimina las reglas de eliminación adjuntas).
+</string>
+    <string name="delete_folder_choice_folder_desc_permanent">
+Elimina permanentemente las carpetas seleccionadas (no se puede deshacer; elimina las reglas de eliminación adjuntas).
+</string>
+    <string name="delete_folder_choice_folder_desc_mixed">
+Elimina las carpetas seleccionadas usando reglas mixtas (%1$d Papelera de reciclaje, %2$d Permanente).
+</string>
+    <string name="delete_folder_choice_contents_title">
+Eliminar solo contenidos
+</string>
+    <string name="delete_folder_choice_contents_desc_recycle">
+Mueve el contenido a la Papelera de reciclaje y mantiene las carpetas y reglas vacías.
+</string>
+    <string name="delete_folder_choice_contents_desc_permanent">
+Elimina permanentemente el contenido del interior y mantiene las carpetas y reglas vacías.
+</string>
+    <string name="delete_folder_choice_contents_desc_mixed">
+Elimina el contenido dentro usando la regla propia de cada carpeta (%1$d Papelera de reciclaje, %2$d Permanente) y conserva las carpetas.
+</string>
+    <string name="delete_contents_already_empty">
+Las carpetas seleccionadas ya están vacías
+</string>
 </resources>
 
 

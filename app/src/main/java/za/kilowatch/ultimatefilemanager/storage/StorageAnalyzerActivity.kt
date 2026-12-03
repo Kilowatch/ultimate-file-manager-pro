@@ -966,7 +966,14 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
                     val f = File(path)
                     val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(path) ||
                                 za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this@StorageAnalyzerActivity, path)
-                    val success = if (isSaf) {
+                    val resolvedRule = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
+                        .resolveForLocalItem(this@StorageAnalyzerActivity, f)
+                    val success = if (resolvedRule.shouldMoveToRecycleBin) {
+                        val (storageId, storageType, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(path)
+                        za.kilowatch.ultimatefilemanager.recycle.RecycleBinManager.moveToTrash(
+                            this@StorageAnalyzerActivity, f, storageType, storageId, storageId
+                        )
+                    } else if (isSaf) {
                         za.kilowatch.ultimatefilemanager.storage.SafTreeManager.delete(this@StorageAnalyzerActivity, path)
                     } else if (za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(path)) {
                         za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.delete(path)
@@ -1173,7 +1180,14 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
                 val f = File(path)
                 val isSaf = SafTreeManager.isSafPath(path) ||
                             SafTreeManager.hasTreePermissionForPath(this@StorageAnalyzerActivity, path)
-                val deleted = if (isSaf) {
+                val resolvedRule = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
+                    .resolveForLocalItem(this@StorageAnalyzerActivity, f)
+                val deleted = if (resolvedRule.shouldMoveToRecycleBin) {
+                    val (storageId, storageType, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(path)
+                    za.kilowatch.ultimatefilemanager.recycle.RecycleBinManager.moveToTrash(
+                        this@StorageAnalyzerActivity, f, storageType, storageId, storageId
+                    )
+                } else if (isSaf) {
                     SafTreeManager.delete(this@StorageAnalyzerActivity, path)
                 } else if (ShizukuShellWrapper.canUseShizukuForPath(path)) {
                     ShizukuShellWrapper.delete(path)

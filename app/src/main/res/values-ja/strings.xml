@@ -18691,6 +18691,164 @@ EXIF メタデータは RAW ファイルに対して表示できますが、イ�
     <string name="raw_saved_as_jpg_notice">
 RAW ファイルは読み取り専用です - 編集したコピーを %1$s として保存します
 </string>
+
+    <!-- Per-Folder Deletion Rules -->
+    <string name="action_delete_rules">
+ルールの削除
+</string>
+    <string name="toolbar_desc_delete_rules">
+フォルダーごとのごみ箱または完全な削除ルールを設定する
+</string>
+    <string name="icon_toolbar_delete_rules">Delete Rules</string>
+    <string name="icon_settings_folder_delete_rules">Folder Delete Rules</string>
+    <string name="folder_delete_rules_title">
+フォルダー削除ルール
+</string>
+    <string name="folder_delete_rules_subtitle_none">
+カスタムフォルダールールが設定されていません
+</string>
+    <string name="folder_delete_rules_subtitle_one">
+1 つのフォルダー ルールが構成されています
+</string>
+    <string name="folder_delete_rules_subtitle_many">
+%1$d フォルダー ルールが設定されました
+</string>
+    <string name="folder_delete_rules_info">
+削除されたアイテムをごみ箱に移動するか、すぐに完全に削除するように個別のフォルダーを構成します。サブフォルダーは最も近い親のルールを継承します。
+</string>
+    <string name="folder_delete_rules_empty_title">
+フォルダー削除ルールなし
+</string>
+    <string name="folder_delete_rules_empty_desc">
+編集モードで 1 つ以上のフォルダーを選択し、「ルールの削除」をタップしてカスタムの削除動作を割り当てます。
+</string>
+    <string name="folder_delete_rules_badge_recycle">
+ごみ箱
+</string>
+    <string name="folder_delete_rules_badge_permanent">
+永久削除
+</string>
+    <string name="folder_delete_rules_remove_title">
+削除ルールを削除しますか?
+</string>
+    <string name="folder_delete_rules_remove_msg">
+「%1$s」のカスタム削除ルールを削除しますか?これは、親フォルダーまたはグローバルなごみ箱設定を継承します。
+</string>
+    <string name="folder_delete_rules_clear_all_title">
+すべてのフォルダー ルールをクリアしますか?
+</string>
+    <string name="folder_delete_rules_clear_all_msg">
+%1$d のカスタム フォルダ削除ルールをすべて削除しますか?すべてのフォルダーはグローバルなごみ箱設定に戻ります。
+</string>
+    <string name="folder_delete_rules_cleared">
+すべてのフォルダー削除ルールがクリアされました
+</string>
+    <string name="folder_delete_rules_removed">
+削除ルールが削除されました
+</string>
+    <string name="folder_delete_rules_saved">
+%1$s に保存されたルールを削除します
+</string>
+    <string name="folder_delete_rules_progress">
+フォルダ %1$d/%2$d
+</string>
+    <string name="folder_delete_rules_current_explicit">
+現在のルール: %1$s (明示的)
+</string>
+    <string name="folder_delete_rules_current_inherited">
+現在のルール: %1$s (%2$s から継承)
+</string>
+    <string name="folder_delete_rules_current_global">
+現在のルール: %1$s (グローバルデフォルト)
+</string>
+    <string name="folder_delete_rules_opt_recycle_title">
+ごみ箱に移動
+</string>
+    <string name="folder_delete_rules_opt_recycle_desc">
+このフォルダーで削除されたアイテムは、グローバルなごみ箱がオフになっている場合でも、ごみ箱に移動します。
+</string>
+    <string name="folder_delete_rules_opt_permanent_title">
+完全に削除
+</string>
+    <string name="folder_delete_rules_opt_permanent_desc">
+このフォルダーで削除されたアイテムはすぐに完全に削除され、元に戻すことはできません。
+</string>
+    <string name="folder_delete_rules_opt_inherit_title">
+デフォルトを使用 (継承)
+</string>
+    <string name="folder_delete_rules_opt_inherit_desc">
+継承: %1$s
+</string>
+    <string name="folder_delete_rules_btn_save">
+保存
+</string>
+    <string name="folder_delete_rules_btn_next">
+保存して次へ
+</string>
+    <string name="folder_delete_rules_btn_skip">
+スキップ
+</string>
+    <string name="folder_delete_rules_shortcut_desc">
+フォルダー削除ルール
+</string>
+    <string name="delete_mixed_title">
+混合削除アクション
+</string>
+    <string name="delete_mixed_message">
+%1$d 個のアイテムはごみ箱に移動されます。\n
+%2$d 個のアイテムは完全に削除されます (元に戻すことはできません)。
+</string>
+    <string name="delete_mixed_confirm">
+続く
+</string>
+    <string name="delete_mixed_result">
+%1$d はごみ箱に移動され、%2$d は完全に削除されました
+</string>
+    <string name="settings_prompt_folder_or_contents_title">
+フォルダーまたはコンテンツの削除プロンプト
+</string>
+    <string name="settings_prompt_folder_or_contents_on">
+選択したフォルダーを削除するか、その内容のみを削除するかを尋ねます
+</string>
+    <string name="settings_prompt_folder_or_contents_off">
+オフ — 選択したフォルダーを削除すると、フォルダーが直接削除されます。
+</string>
+    <string name="delete_folder_choice_title">
+フォルダまたはコンテンツを削除しますか?
+</string>
+    <string name="delete_folder_choice_subtitle_single">
+「%1$s」を削除する方法を選択してください
+</string>
+    <string name="delete_folder_choice_subtitle_multi">
+選択した %1$d フォルダを削除する方法を選択してください
+</string>
+    <string name="delete_folder_choice_folder_title">
+フォルダーとコンテンツを削除する
+</string>
+    <string name="delete_folder_choice_folder_desc_recycle">
+選択したフォルダーをごみ箱に移動します (添付された削除ルールを削除します)。
+</string>
+    <string name="delete_folder_choice_folder_desc_permanent">
+選択したフォルダーを完全に削除します (元に戻すことはできません。添付された削除ルールは削除されます)。
+</string>
+    <string name="delete_folder_choice_folder_desc_mixed">
+混合ルール (%1$d ごみ箱、%2$d 永続) を使用して、選択したフォルダーを削除します。
+</string>
+    <string name="delete_folder_choice_contents_title">
+コンテンツのみを削除する
+</string>
+    <string name="delete_folder_choice_contents_desc_recycle">
+内部のコンテンツをごみ箱に移動し、空のフォルダーとルールを保持します。
+</string>
+    <string name="delete_folder_choice_contents_desc_permanent">
+内部のコンテンツを完全に削除し、空のフォルダーとルールを保持します。
+</string>
+    <string name="delete_folder_choice_contents_desc_mixed">
+各フォルダー独自のルール (%1$d ごみ箱、%2$d 永続) を使用して内部のコンテンツを削除し、フォルダーを保持します。
+</string>
+    <string name="delete_contents_already_empty">
+選択したフォルダーはすでに空です
+</string>
 </resources>
 
 

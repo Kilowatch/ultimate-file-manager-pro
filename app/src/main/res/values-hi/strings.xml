@@ -18667,6 +18667,164 @@ EXIF मेटाडेटा को RAW फ़ाइलों के लिए 
     <string name="raw_saved_as_jpg_notice">
 RAW फ़ाइलें केवल पढ़ने के लिए हैं - संपादित प्रति को %1$s के रूप में सहेजा गया है
 </string>
+
+    <!-- Per-Folder Deletion Rules -->
+    <string name="action_delete_rules">
+नियम हटाएँ
+</string>
+    <string name="toolbar_desc_delete_rules">
+प्रति फ़ोल्डर रीसायकल बिन या स्थायी डिलीट नियम सेट करें
+</string>
+    <string name="icon_toolbar_delete_rules">Delete Rules</string>
+    <string name="icon_settings_folder_delete_rules">Folder Delete Rules</string>
+    <string name="folder_delete_rules_title">
+फ़ोल्डर हटाने के नियम
+</string>
+    <string name="folder_delete_rules_subtitle_none">
+कोई कस्टम फ़ोल्डर नियम कॉन्फ़िगर नहीं किया गया
+</string>
+    <string name="folder_delete_rules_subtitle_one">
+1 फ़ोल्डर नियम कॉन्फ़िगर किया गया
+</string>
+    <string name="folder_delete_rules_subtitle_many">
+%1$d फ़ोल्डर नियम कॉन्फ़िगर किए गए
+</string>
+    <string name="folder_delete_rules_info">
+हटाए गए आइटम को रीसायकल बिन में ले जाने या उन्हें तुरंत स्थायी रूप से हटाने के लिए अलग-अलग फ़ोल्डर कॉन्फ़िगर करें। सबफ़ोल्डर्स को निकटतम मूल नियम विरासत में मिलता है।
+</string>
+    <string name="folder_delete_rules_empty_title">
+कोई फ़ोल्डर हटाने का नियम नहीं
+</string>
+    <string name="folder_delete_rules_empty_desc">
+संपादन मोड में एक या अधिक फ़ोल्डर्स का चयन करें और कस्टम विलोपन व्यवहार निर्दिष्ट करने के लिए नियम हटाएं पर टैप करें।
+</string>
+    <string name="folder_delete_rules_badge_recycle">
+रीसायकल बिन
+</string>
+    <string name="folder_delete_rules_badge_permanent">
+स्थायी हटाएँ
+</string>
+    <string name="folder_delete_rules_remove_title">
+हटाएँ नियम हटाएँ?
+</string>
+    <string name="folder_delete_rules_remove_msg">
+\"%1$s\" के लिए कस्टम डिलीट नियम हटाएं? यह अपने मूल फ़ोल्डर या वैश्विक रीसायकल बिन सेटिंग से प्राप्त होगा।
+</string>
+    <string name="folder_delete_rules_clear_all_title">
+सभी फ़ोल्डर नियम साफ़ करें?
+</string>
+    <string name="folder_delete_rules_clear_all_msg">
+सभी %1$d कस्टम फ़ोल्डर हटाएँ नियम हटाएँ? सभी फ़ोल्डर वैश्विक रीसायकल बिन सेटिंग पर वापस आ जाएंगे।
+</string>
+    <string name="folder_delete_rules_cleared">
+सभी फ़ोल्डर हटाने के नियम साफ़ कर दिए गए
+</string>
+    <string name="folder_delete_rules_removed">
+हटाएँ नियम हटा दिया गया
+</string>
+    <string name="folder_delete_rules_saved">
+%1$s के लिए सहेजा गया हटाएँ नियम
+</string>
+    <string name="folder_delete_rules_progress">
+%2$d में से फ़ोल्डर %1$d
+</string>
+    <string name="folder_delete_rules_current_explicit">
+वर्तमान नियम: %1$s (स्पष्ट)
+</string>
+    <string name="folder_delete_rules_current_inherited">
+वर्तमान नियम: %1$s (%2$s से प्राप्त)
+</string>
+    <string name="folder_delete_rules_current_global">
+वर्तमान नियम: %1$s (वैश्विक डिफ़ॉल्ट)
+</string>
+    <string name="folder_delete_rules_opt_recycle_title">
+रीसायकल बिन में ले जाएँ
+</string>
+    <string name="folder_delete_rules_opt_recycle_desc">
+इस फ़ोल्डर में हटाए गए आइटम रीसायकल बिन में चले जाते हैं, भले ही वैश्विक रीसायकल बिन बंद हो।
+</string>
+    <string name="folder_delete_rules_opt_permanent_title">
+स्थायी रूप से हटाना
+</string>
+    <string name="folder_delete_rules_opt_permanent_desc">
+इस फ़ोल्डर में हटाए गए आइटम तुरंत स्थायी रूप से हटा दिए जाते हैं और उन्हें पूर्ववत नहीं किया जा सकता है।
+</string>
+    <string name="folder_delete_rules_opt_inherit_title">
+डिफ़ॉल्ट का उपयोग करें (विरासत प्राप्त करें)
+</string>
+    <string name="folder_delete_rules_opt_inherit_desc">
+विरासत: %1$s
+</string>
+    <string name="folder_delete_rules_btn_save">
+बचाना
+</string>
+    <string name="folder_delete_rules_btn_next">
+सहेजें और अगला
+</string>
+    <string name="folder_delete_rules_btn_skip">
+छोडना
+</string>
+    <string name="folder_delete_rules_shortcut_desc">
+फ़ोल्डर हटाने के नियम
+</string>
+    <string name="delete_mixed_title">
+मिश्रित हटाएँ कार्रवाई
+</string>
+    <string name="delete_mixed_message">
+%1$d आइटम को रीसायकल बिन में ले जाया जाएगा।\n
+%2$d आइटम को स्थायी रूप से हटा दिया जाएगा (पूर्ववत नहीं किया जा सकता)।
+</string>
+    <string name="delete_mixed_confirm">
+जारी रखना
+</string>
+    <string name="delete_mixed_result">
+%1$d को रीसायकल बिन में ले जाया गया, %2$d को स्थायी रूप से हटा दिया गया
+</string>
+    <string name="settings_prompt_folder_or_contents_title">
+फ़ोल्डर या सामग्री हटाएँ संकेत
+</string>
+    <string name="settings_prompt_folder_or_contents_on">
+पूछें कि क्या चयनित फ़ोल्डर को हटाना है या केवल उनकी सामग्री को
+</string>
+    <string name="settings_prompt_folder_or_contents_off">
+बंद - चयनित फ़ोल्डर को हटाने से फ़ोल्डर सीधे हट जाता है
+</string>
+    <string name="delete_folder_choice_title">
+फ़ोल्डर या सामग्री हटाएं?
+</string>
+    <string name="delete_folder_choice_subtitle_single">
+\"%1$s\" को हटाने का तरीका चुनें
+</string>
+    <string name="delete_folder_choice_subtitle_multi">
+%1$d चयनित फ़ोल्डरों को हटाने का तरीका चुनें
+</string>
+    <string name="delete_folder_choice_folder_title">
+फ़ोल्डर(फ़ोल्डर्स) और सामग्री हटाएं
+</string>
+    <string name="delete_folder_choice_folder_desc_recycle">
+चयनित फ़ोल्डर को रीसायकल बिन में ले जाता है (संलग्न डिलीट नियमों को हटा देता है)।
+</string>
+    <string name="delete_folder_choice_folder_desc_permanent">
+चयनित फ़ोल्डर(फ़ोल्डरों) को स्थायी रूप से हटा देता है (पूर्ववत नहीं किया जा सकता; संलग्न हटाए गए नियमों को हटा देता है)।
+</string>
+    <string name="delete_folder_choice_folder_desc_mixed">
+मिश्रित नियमों (%1$d रीसायकल बिन, %2$d स्थायी) का उपयोग करके चयनित फ़ोल्डर को हटा देता है।
+</string>
+    <string name="delete_folder_choice_contents_title">
+केवल सामग्री हटाएँ
+</string>
+    <string name="delete_folder_choice_contents_desc_recycle">
+सामग्री को रीसायकल बिन में ले जाता है और खाली फ़ोल्डर और नियमों को रखता है।
+</string>
+    <string name="delete_folder_choice_contents_desc_permanent">
+अंदर की सामग्री को स्थायी रूप से हटा देता है और खाली फ़ोल्डर और नियमों को रखता है।
+</string>
+    <string name="delete_folder_choice_contents_desc_mixed">
+प्रत्येक फ़ोल्डर के अपने नियम (%1$d रीसायकल बिन, %2$d स्थायी) का उपयोग करके अंदर की सामग्री को हटाता है और फ़ोल्डर रखता है।
+</string>
+    <string name="delete_contents_already_empty">
+चयनित फ़ोल्डर पहले से ही खाली हैं
+</string>
 </resources>
 
 
