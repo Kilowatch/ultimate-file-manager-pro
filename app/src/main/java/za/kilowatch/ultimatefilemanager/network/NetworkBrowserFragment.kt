@@ -709,6 +709,17 @@ class NetworkBrowserFragment : Fragment() {
             btnCloseTwin.visibility = if (isTwinWindow) View.VISIBLE else View.GONE
             btnCloseTwin.setOnClickListener { onCloseTwinWindow?.invoke() }
         }
+
+        if (isTv && isTwinWindow) {
+            za.kilowatch.ultimatefilemanager.ui.TvTwinHeaderHelper.applyCompactHeader(
+                rootView = view,
+                titleId = R.id.txtTitle,
+                subtitleId = R.id.txtSubtitle,
+                backId = R.id.btnBack,
+                R.id.btnBack, R.id.btnSort, R.id.btnViewToggle, R.id.btnCreateNew,
+                R.id.btnDrivePicker, R.id.btnRefresh, R.id.btnSearchToggle, R.id.btnCloseTwin
+            )
+        }
         
         btnOptionsToggle = view.findViewById(R.id.btnOptionsToggle)
         layoutOptionsRow = view.findViewById(R.id.layoutOptionsRow)
@@ -2663,6 +2674,7 @@ class NetworkBrowserFragment : Fragment() {
                 view.findViewById(R.id.btnCreateNew),
                 view.findViewById(R.id.btnRefresh),
                 view.findViewById(R.id.btnSearchToggle),
+                view.findViewById(R.id.btnSearchClear),
                 view.findViewById(R.id.btnDrivePicker),
                 view.findViewById(R.id.btnCloseTwin),
                 view.findViewById(R.id.btnCloseSelection)

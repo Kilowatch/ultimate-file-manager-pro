@@ -13,6 +13,21 @@
             <item android:drawable="@drawable/ufm_focus_marker_bar" />
         </layer-list>
     </item>
+    <!-- Checked / Selected (unfocused): distinct accent surface + 2dp accent border -->
+    <item android:state_checked="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/ufmFocusAccentSurface" />
+            <stroke android:width="2dp" android:color="?attr/ufmFocusAccent" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/ufmFocusAccentSurface" />
+            <stroke android:width="2dp" android:color="?attr/ufmFocusAccent" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
     <!-- Default: theme-aware glass surface -->
     <item>
         <shape android:shape="rectangle">

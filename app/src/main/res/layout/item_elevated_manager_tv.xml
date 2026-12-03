@@ -1,14 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  One elevated-access manager card (TV). Inflated once per manager, in the order
-  ElevatedManager.entries declares — the container never chooses the order.
+  One elevated-access manager card (Android TV — compact dashboard card).
 
-  View IDs are identical to item_elevated_manager.xml; only dimensions, styles and focus
-  behaviour differ, so ElevatedAccessRenderer serves both. The icon is a bare ImageView here
-  too — installed launcher icons are never drawn inside a circle on either form factor.
-
-  D-pad: each card's buttons are focusable and chained vertically; the host layout owns the
-  cross-card wiring because only it knows how many cards exist.
+  Inflated once per manager in ElevatedManager.entries order. View IDs are identical to
+  item_elevated_manager.xml so ElevatedAccessRenderer serves both form factors.
+  The icon is a bare ImageView (no circle/frame around installed launcher icons).
 -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -17,25 +13,24 @@
     android:id="@+id/cardManager"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="20dp"
+    android:layout_marginBottom="10dp"
     android:background="@drawable/bg_glass_card"
     android:orientation="vertical"
-    android:padding="28dp">
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="12dp">
 
+    <!-- Header Row: Bare Icon | Title + Badge + Desc | Inline Status -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
-        <!--
-          Bare icon. No background, no frame, no circle — same rule as mobile.
-          Tint is the not-installed placeholder only; the renderer clears it for a real launcher icon.
-        -->
+        <!-- Bare icon: tint is the not-installed placeholder only; cleared for real launcher icons. -->
         <ImageView
             android:id="@+id/imgManagerIcon"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:scaleType="fitCenter"
             android:contentDescription="@null"
             app:tint="@color/tv_accent"
@@ -45,7 +40,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="20dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
             android:orientation="vertical">
 
             <LinearLayout
@@ -59,8 +55,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="@color/tv_text_primary"
-                    android:textSize="22sp"
+                    android:textSize="16sp"
                     android:fontFamily="sans-serif-black"
+                    android:maxLines="1"
+                    android:ellipsize="end"
                     tools:text="Porter" />
 
                 <!-- "Recommended" pill. GONE on every manager except Porter. -->
@@ -68,65 +66,71 @@
                     android:id="@+id/txtRecommendedBadge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
+                    android:layout_marginStart="8dp"
                     android:background="@drawable/bg_status_badge_accent"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="4dp"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="2dp"
                     android:text="@string/shizuku_manager_recommended"
                     android:textColor="@color/tv_accent"
-                    android:textSize="14sp"
+                    android:textSize="11sp"
                     android:fontFamily="sans-serif-black"
+                    android:maxLines="1"
                     android:visibility="gone"
                     tools:visibility="visible" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/txtManagerDesc"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="2dp"
                 android:textColor="@color/tv_text_secondary"
-                android:textSize="16sp"
+                android:textSize="12sp"
+                android:maxLines="2"
+                android:ellipsize="end"
                 tools:text="Actively maintained Shizuku continuation" />
         </LinearLayout>
+
+        <!-- Manager state aligned inline on the trailing side to keep card height compact -->
+        <TextView
+            android:id="@+id/txtManagerState"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:textColor="@color/tv_text_secondary"
+            android:textSize="13sp"
+            android:fontFamily="sans-serif-bold"
+            android:maxLines="2"
+            android:ellipsize="end"
+            tools:text="Service not running" />
     </LinearLayout>
 
-    <!-- This manager's state, or "Status unavailable" when UFM cannot observe it. -->
-    <TextView
-        android:id="@+id/txtManagerState"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
-        android:textColor="@color/tv_text_secondary"
-        android:textSize="18sp"
-        android:fontFamily="sans-serif-black"
-        tools:text="Service not running" />
-
-    <!-- FR-26 hold-out notice. Only ever shown on the Porter card. -->
+    <!-- Hold-out notice. Only ever shown on the Porter card. -->
     <TextView
         android:id="@+id/txtPorterWaiting"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="6dp"
         android:text="@string/shizuku_porter_waiting_desc"
         android:textColor="@color/tv_text_secondary"
-        android:textSize="15sp"
+        android:textSize="12sp"
         android:lineSpacingExtra="2dp"
         android:visibility="gone" />
 
-    <!-- Allow App Access toggle switch for this application on TV -->
+    <!-- Allow App Access toggle row (TV focus-safe text color via duplicateParentState) -->
     <LinearLayout
         android:id="@+id/layoutAppAccess"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="8dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:focusable="true"
+        android:focusableInTouchMode="false"
         android:clickable="true"
         android:background="@drawable/selector_tv_list_item"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="10dp"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="4dp"
         android:visibility="gone"
         tools:visibility="visible">
 
@@ -135,86 +139,118 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:duplicateParentState="true"
             android:text="@string/shizuku_allow_app_access"
-            android:textColor="@color/tv_text_primary"
-            android:textSize="18sp"
-            android:fontFamily="sans-serif-black" />
+            android:textColor="@color/tv_button_text_selector"
+            android:textSize="13sp"
+            android:fontFamily="sans-serif-bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/switchAppAccess"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:minHeight="0dp"
             android:focusable="false"
             android:clickable="false" />
     </LinearLayout>
 
+    <!-- Compact Action Buttons Row -->
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:orientation="horizontal">
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
 
         <!-- Start service / Authorize. Visible only when reachable but not usable. -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnManagerAction"
-            style="@style/TvYellowFocusStyle"
+            style="@style/Widget.Material3.Button"
             android:layout_width="wrap_content"
-            android:layout_height="56dp"
+            android:layout_height="40dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:layout_marginEnd="10dp"
+            android:paddingHorizontal="16dp"
+            android:background="@drawable/selector_tv_button_yellow"
             android:visibility="gone"
             android:focusable="true"
-            android:paddingVertical="12dp"
-            android:paddingHorizontal="28dp"
+            android:focusableInTouchMode="false"
             android:textColor="@color/tv_button_text_selector"
-            android:fontFamily="sans-serif-black"
-            android:textSize="18sp"
+            android:fontFamily="sans-serif-bold"
+            android:textSize="13sp"
             android:textAllCaps="false"
+            android:maxLines="1"
+            android:ellipsize="end"
+            app:backgroundTint="@null"
+            app:iconTint="@color/tv_button_text_selector"
+            app:iconSize="16dp"
+            app:iconPadding="6dp"
             tools:text="Enable Elevated Access"
-            tools:visibility="visible" 
-        app:backgroundTint="@null"/>
+            tools:visibility="visible" />
 
         <!-- Download. Visible only when this manager is not installed. -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnManagerDownload"
-            style="@style/TvYellowFocusStyle"
+            style="@style/Widget.Material3.Button"
             android:layout_width="wrap_content"
-            android:layout_height="56dp"
+            android:layout_height="40dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="16dp"
+            android:background="@drawable/selector_tv_button"
             android:visibility="gone"
             android:focusable="true"
-            android:paddingVertical="12dp"
-            android:paddingHorizontal="28dp"
+            android:focusableInTouchMode="false"
             android:textColor="@color/tv_button_text_selector"
-            android:fontFamily="sans-serif-black"
-            android:textSize="18sp"
+            android:fontFamily="sans-serif-bold"
+            android:textSize="13sp"
             android:textAllCaps="false"
+            android:maxLines="1"
+            android:ellipsize="end"
+            app:backgroundTint="@null"
             app:icon="@drawable/ic_direction_download"
-            app:iconTint="@color/black"
-            app:iconPadding="10dp"
+            app:iconTint="@color/tv_button_text_selector"
+            app:iconSize="16dp"
+            app:iconPadding="8dp"
             tools:text="Download Porter (APK)"
-            tools:visibility="visible" 
-        app:backgroundTint="@null"/>
+            tools:visibility="visible" />
 
         <!-- Open the manager app. Visible whenever it is installed. -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnManagerOpen"
-            style="@style/TvYellowFocusStyle"
+            style="@style/Widget.Material3.Button"
             android:layout_width="wrap_content"
-            android:layout_height="56dp"
-            android:layout_marginStart="16dp"
+            android:layout_height="40dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="16dp"
+            android:background="@drawable/selector_tv_button"
             android:visibility="gone"
             android:focusable="true"
-            android:paddingVertical="12dp"
-            android:paddingHorizontal="28dp"
+            android:focusableInTouchMode="false"
             android:textColor="@color/tv_button_text_selector"
-            android:fontFamily="sans-serif-black"
-            android:textSize="18sp"
+            android:fontFamily="sans-serif-bold"
+            android:textSize="13sp"
             android:textAllCaps="false"
+            android:maxLines="1"
+            android:ellipsize="end"
+            app:backgroundTint="@null"
             app:icon="@drawable/ic_arrow_forward"
-            app:iconTint="@color/black"
+            app:iconTint="@color/tv_button_text_selector"
             app:iconGravity="textEnd"
-            app:iconPadding="10dp"
+            app:iconSize="16dp"
+            app:iconPadding="8dp"
             tools:text="Open Porter Manager"
-            tools:visibility="visible" 
-        app:backgroundTint="@null"/>
+            tools:visibility="visible" />
 
     </LinearLayout>
 </LinearLayout>

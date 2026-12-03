@@ -1,31 +1,30 @@
-# Code Review: Modern Android TV Selection Bar, Slide-Over Action Drawer & Header Focus Hints
+# Code Review: Android TV Focus, Selection Highlight, Header Tip Pills & Twin Window Header
 
 ## Summary
-The implementation is clean, well-structured, and adheres closely to `plan.md`, `clarifications.md`, and `UFMStandard`. Extracting `buildSelectionToolActions(forTv: Boolean)` across all 4 browsers guarantees true Mobile-to-TV per-file-type tool parity from a single source of truth, `TvSelectionActionPartitioner` is pure Kotlin (zero `android.util.Log`, verified red-before-green in plain JUnit), `TvSelectionActionDrawer` and `TvHeaderFocusHintHelper` are cleanly lifecycle-managed, and zero concrete Activity casts were introduced in any Fragment. No Critical or Major issues were found; two Minor cleanup items and one optional Suggestion are noted below.
+Reviewed all recent changes across the Android TV focus & selection selectors (`selector_tv_button.xml`, `selector_tv_button_yellow.xml`, `bg_tv_button_selector.xml`, `selector_tv_list_item.xml`, `selector_tv_item_row.xml`, `tv_button_bg_tint.xml`, `tv_button_stroke.xml`), all 4 TV browser implementations (`NetworkBrowserActivity.kt`, `NetworkBrowserFragment.kt`, `FileBrowserActivity.kt`, `FileBrowserFragment.kt`), all 4 TV browser layouts (`activity_file_browser_tv.xml`, `fragment_file_browser_tv.xml`, `activity_network_browser_tv.xml`, `fragment_network_browser_tv.xml`), and the expanded regression guard test (`TvFocusStandardAuditTest.kt`). The implementation is clean, safe, idiomatic Kotlin with zero Critical or Major findings.
 
 ## Findings
 
 ### 🔴 Critical
-*None.*
+None.
 
 ### 🟠 Major
-*None.*
+None.
 
 ### 🟡 Minor
-- ~~**[app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserFragment.kt:844-858]**~~ **Resolved** — Replaced with `else if (!isTv)` so Batch Rename is excluded on TV everywhere.
-- ~~**[app/src/main/java/za/kilowatch/ultimatefilemanager/ui/TvHeaderFocusHintHelper.kt:101, 112]**~~ **Resolved** — Narrowed catches to `WindowManager.BadTokenException` and `IllegalArgumentException`.
+None.
 
 ### 🔵 Suggestions
-- ~~**[FileBrowserActivity.kt, FileBrowserFragment.kt, NetworkBrowserActivity.kt]**~~ **Resolved** — Removed all dead always-null legacy TV button fields and listeners (`btnPin`, `btnUnpin`, `btnRetriggerThumbnails`, `btnDuplicateFinder`, `btnLargeFilesFinder`, `btnEmptyFolderCleaner`).
+- ~~**[FileBrowserFragment.kt:985-1024 & NetworkBrowserFragment.kt:716-754]** Extract shared Twin Window compact TV header helper~~ — **Resolved:** Extracted [TvTwinHeaderHelper.kt](file:///F:/Share/UFM/app/src/main/java/za/kilowatch/ultimatefilemanager/ui/TvTwinHeaderHelper.kt) and replaced both duplicated blocks with `TvTwinHeaderHelper.applyCompactHeader(...)`.
 
 ## Checklist Coverage
-- **Kotlin Correctness:** Clean (zero `!!` in new code, `data class` / `sealed class` / `enum class` used idiomatically, no blocking calls on main thread; minor raw `Exception` catch noted in `TvHeaderFocusHintHelper.kt`).
-- **Coroutines & Flow:** Clean (no new `GlobalScope`, `runBlocking`, or main-thread IO introduced).
-- **XML Views, Layouts & UFMStandard:** Clean (`72dp` TV contextual headers, `selector_tv_button` / `selector_tv_button_danger` / `selector_tv_icon_btn`, `tv_button_text_selector`, Colorblind Palette compatibility, fading vertical scrollbars on drawer and Recycle Bin / Twin Apps `RecyclerView`s, `contentDescription` on all interactive `ImageView`s).
-- **Android Lifecycle & Architecture:** Clean (`TvHeaderFocusHintHelper` and `TvSelectionActionDrawer` dismissed in `onPause()` / `onDestroyView()`, zero concrete Activity casts added in Fragments, Twin Window `isTwinWindow` isolation preserved).
-- **Performance:** Clean (zero allocations in `onDraw`/`measure`, `RecyclerView` used for categorized drawer rows, zero layout shifts from `PopupWindow` focus hints).
-- **UFM Conventions, Flavours & R8:** Clean (flavour sweep confirmed zero conflicting overrides in `foss`/`tv`/`amazon`/`google`, translations verified with `python -u translate_strings.py verify`, zero new dependencies or R8 wildcard rules, single batched `CHANGELOG.md` entry with no version bump).
-- **Tests:** Clean (`TvSelectionActionPartitionerTest` is pure plain-JUnit with zero `android.util.Log`, proved red-before-green, and all 6 tests pass; `assembleTvGoogleDebug` succeeds).
+- **Kotlin Correctness:** Clean — no `!!`, safe nullable casts (`as? ViewGroup.MarginLayoutParams`), `btnSearchClear` verified initialized at `NetworkBrowserActivity.kt:1086` well before `attachAll` at line 1843, RTL-safe `marginStart`/`marginEnd`.
+- **Coroutines & Flow:** Clean — no coroutine changes.
+- **XML Views, Layouts & UFMStandard:** Clean — all 7 shared TV selectors implement the 3-state visual hierarchy (Focused = yellow + glow + dark text; Checked/Selected unfocused = `?attr/ufmFocusAccentSurface` + `2dp ?attr/ufmFocusAccent` border + white text; Unfocused = frosted glass + visible border + white text); all focusable header icons in all 4 TV browser layouts declare `android:contentDescription` so `TvHeaderFocusHintHelper` displays tip pills consistently; Twin Window headers fit cleanly inside 50% width (~479dp) with zero overflow behind Pane 2.
+- **Android Lifecycle & Architecture:** Clean — zero concrete Activity casts in Fragments (`FileBrowserFragment`, `NetworkBrowserFragment`); `TvHeaderFocusHintHelper.attachAll` now executes last in `NetworkBrowserActivity.kt` so existing focus tint listeners on `btnSort`, `btnSearchToggle`, and `btnTwinWindow` are wrapped rather than overwritten.
+- **Performance:** Clean — compact layout params are applied once during `onViewCreated` / `setupViews`.
+- **UFM Conventions, Flavours & R8:** Clean — uses existing `@string/search_clear` (zero new or modified strings), Colorblind-Palette-aware theme attributes (`?attr/ufmFocusFill`, `?attr/ufmFocusAccent`, `?attr/ufmFocusAccentSurface`), and updated `/specify`, `UFMStandard`, and `CLAUDE.md`.
+- **Tests:** Clean — `TvFocusStandardAuditTest.kt` uses pure JDK XML parsing (zero `android.util.Log`), now covering 9 regression checks including `state_checked`/`state_selected` selector states and TV browser header `contentDescription` presence.
 
 ## Verdict
-**Approve with minor fixes** — zero Critical or Major findings. You may optionally apply the two minor fixes above, or proceed directly to `/securitycheck`.
+**Approve** — 0 Critical, 0 Major, 0 Minor findings. Ready to proceed to `/securitycheck`.

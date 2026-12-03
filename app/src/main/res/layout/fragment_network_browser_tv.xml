@@ -239,6 +239,7 @@
             android:layout_height="48dp"
             android:padding="12dp"
             android:src="@drawable/ic_close"
+            android:contentDescription="@string/search_clear"
             android:clickable="true"
             android:focusable="true"
             android:background="@drawable/selector_tv_icon_btn"
@@ -257,6 +258,28 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <!-- Progress Indicator -->
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:indeterminateTint="@color/ufm_primary"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/barrier_header"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Local Network Permission Recovery Banner (TV) -->
+    <include
+        android:id="@+id/cardLocalNetBanner"
+        layout="@layout/item_banner_local_network_permission_tv"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/barrier_header"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <!-- File List -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerFiles"
@@ -267,7 +290,7 @@
         android:paddingVertical="@dimen/margin_sm"
         android:paddingBottom="120dp"
         android:nextFocusDown="@id/btnPillCopy"
-        app:layout_constraintTop_toBottomOf="@id/bannerLocalNetworkPermission"
+        app:layout_constraintTop_toBottomOf="@id/cardLocalNetBanner"
         app:layout_constraintBottom_toTopOf="@id/layoutTvClipboardPanel"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

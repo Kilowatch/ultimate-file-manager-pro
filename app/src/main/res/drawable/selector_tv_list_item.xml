@@ -20,6 +20,21 @@
             <corners android:radius="12dp" />
         </shape>
     </item>
+    <!-- Checked / Selected (unfocused): distinct accent surface + 2dp accent border -->
+    <item android:state_checked="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/ufmFocusAccentSurface" />
+            <stroke android:width="2dp" android:color="?attr/ufmFocusAccent" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/ufmFocusAccentSurface" />
+            <stroke android:width="2dp" android:color="?attr/ufmFocusAccent" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
     <!-- Default: transparent -->
     <item>
         <shape android:shape="rectangle">

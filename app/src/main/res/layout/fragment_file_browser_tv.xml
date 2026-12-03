@@ -253,6 +253,7 @@
             android:layout_height="48dp"
             android:padding="12dp"
             android:src="@drawable/ic_close"
+            android:contentDescription="@string/search_clear"
             android:clickable="true"
             android:focusable="true"
             android:background="@drawable/selector_tv_icon_btn"

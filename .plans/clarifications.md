@@ -1,38 +1,24 @@
-# Clarifications: Modern Android TV Selection Bar, Slide-Over Action Drawer & Header Focus Hints
+# Clarifications: Android TV Elevated Access Redesign & Network Browser Crash Fix
 
 ## Status
-Answers received — minor spec.md alignment flagged below before proceeding to `/plan` / `/tasks`
+Answers received — ready for `/plan` (and `/tasks`)
 
 ## Questions and Answers
 
-### Business Logic and Edge Cases
-**Q1.** When 2+ items are selected, how should Rename / Batch Rename behave on the TV contextual top bar?
-**A:** We should not be able to do batch rename on TV. (Rename is strictly single-item only on TV — shown when exactly 1 eligible item is selected, and hidden from both the top bar and the "More" drawer when 2+ items are selected.)
-
-**Q2.** When edit mode is active with 0 items selected yet, how should the contextual top bar appear?
-**A:** Show only Close (`×`), the `"Select items…"` prompt, and `Select All` until ≥1 item is checked.
-
 ### UI and Layout
-**Q3.** Where should the focus hint label appear when highlighting an icon on the normal TV header?
-**A:** Floating frosted pill anchored just below the focused header icon (zero layout shift).
+**Q1.** What horizontal split proportion do you prefer for the two-column Elevated Access TV dashboard?
+**A:** ~40% Left (Status, Active Service Info & Setup Guide) / ~60% Right (Manager cards). This gives the manager cards generous horizontal room so icons, titles, badges, status lines, Allow App Access toggles, and action buttons stay crisp and never wrap awkwardly.
 
-### Navigation and Entry Points
-**Q4.** Should pressing the TV remote's Menu button while items are selected open the "More" side drawer directly?
-**A:** Yes — pressing the remote's Menu button in selection mode (when ≥1 item is selected) toggles the "More" drawer directly.
+**Q3.** When content overflows on smaller displays (720p) or with long translations, how should the two columns scroll?
+**A:** Independent vertical scrolling per column (with fading vertical scrollbars), so the Hero Status remains visible in the left column even if the right column scrolls on smaller viewports or when all conditional elements are expanded.
 
-### Data and State
-**Q5.** Should user preferences in Settings → Toolbar Icons hide disabled actions from the TV primary top bar as well as the "More" drawer?
-**A:** Yes — respect Toolbar Icons settings for both primary top-bar pills and the "More" drawer (matching Mobile).
+### TV-Specific Navigation & Focus
+**Q2.** Where should initial D-pad focus land when opening the Elevated Access screen on TV?
+**A:** First interactive control in the Managers column (Porter's primary action/download/toggle), falling back to Recheck Status / Back if no manager control is focusable yet.
 
 ## Spec / Plan Impact
-The following confirmed answers refine `.plans/spec.md` and should be reflected in `spec.md`:
-1. **FR-10 (Remove Batch Rename on TV):** Remove `Batch Rename` from the TV "More" drawer examples and explicitly state that **Batch Rename is excluded on TV** (Rename is strictly single-item only).
-2. **FR-03 / Edge Cases (0-item edit mode state):** Explicitly note that when edit mode is active with `0` items selected, only Close, `"Select items…"`, and `Select All` are shown until ≥1 item is selected.
-3. **FR-08 (Remote Menu Key Shortcut):** Add that pressing the TV remote's **Menu** button while ≥1 item is selected toggles the "More" slide-over drawer directly.
-4. **FR-15 (Focus Hint Placement):** Specify that the normal TV header focus hint renders as a **floating frosted pill anchored just below the focused header icon**.
-5. **FR-04 (Toolbar Preferences on Primary Bar):** Clarify that user Toolbar Icons visibility preferences apply to both the primary top-bar pills and the "More" drawer.
+- **No changes required to `spec.md`:** All three answers refine concrete layout and focus details within the existing requirements (`FR-01`, `FR-07`, `FR-08`).
+- **`plan.md`:** Not yet created; these confirmed decisions will be incorporated directly into `/plan`.
 
-*(Note: `.plans/plan.md` does not exist yet — run `/plan` before `/tasks` per the SDD pipeline.)*
-
-## Confirmed — Next Steps
-All clarification questions are answered and recorded. Once the minor `spec.md` updates above are confirmed/applied, run `/plan` to design the implementation architecture, followed by `/tasks`.
+## Confirmed — Ready for /plan
+All ambiguities are resolved and no spec changes are outstanding. Proceed with `/plan` (then `/tasks`).

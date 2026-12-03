@@ -979,6 +979,18 @@ class FileBrowserFragment : Fragment() {
             btnCloseTwin.setOnClickListener { onCloseTwinWindow?.invoke() }
         }
 
+        if (isTv && isTwinWindow) {
+            za.kilowatch.ultimatefilemanager.ui.TvTwinHeaderHelper.applyCompactHeader(
+                rootView = view,
+                titleId = R.id.txtTvTitle,
+                subtitleId = R.id.txtTvSubtitle,
+                backId = R.id.btnTvBack,
+                R.id.btnTvBack, R.id.btnSort, R.id.btnViewToggle, R.id.btnCreateNew,
+                R.id.btnDrivePicker, R.id.btnSearchToggle, R.id.btnCloseTwin,
+                R.id.btnAppsSwitch, R.id.btnRefreshIndex
+            )
+        }
+
         view.findViewById<ImageView>(R.id.btnCreateNew)?.setOnClickListener { showCreateNewMenu() }
         view.findViewById<ImageView>(R.id.btnRefreshIndex)?.setOnClickListener { triggerReindex() }
         view.findViewById<View>(R.id.btnDrivePicker)?.setOnClickListener { 
@@ -2275,6 +2287,7 @@ class FileBrowserFragment : Fragment() {
                 view.findViewById(R.id.btnCreateNew),
                 view.findViewById(R.id.btnDrivePicker),
                 view.findViewById(R.id.btnSearchToggle),
+                view.findViewById(R.id.btnSearchClear),
                 view.findViewById(R.id.btnCloseTwin),
                 view.findViewById(R.id.btnAppsSwitch),
                 view.findViewById(R.id.btnRefreshIndex),

@@ -147,6 +147,7 @@ class ElevatedAccessActivity : AppCompatActivity() {
      * [refresh] so the progress bar appears on first load only, not on every resume.
      */
     private var hasRenderedResolvedState = false
+    private var hasRequestedInitialTvFocus = false
 
     /** The manager whose card was tapped while a start attempt is running, or null. */
     private var startingManager: ElevatedManager? = null
@@ -336,6 +337,33 @@ class ElevatedAccessActivity : AppCompatActivity() {
         // This is the only path that draws a resolved state, so it is what releases the gate in
         // refresh(). Set last, after the screen is actually consistent.
         hasRenderedResolvedState = true
+        requestInitialTvFocusIfNeeded()
+    }
+
+    private fun requestInitialTvFocusIfNeeded() {
+        if (!isTv || hasRequestedInitialTvFocus) return
+        hasRequestedInitialTvFocus = true
+        refs.root.post {
+            if (isFinishing || isDestroyed) return@post
+            val firstManagerTarget = findFirstVisibleFocusable(refs.managersContainer)
+            when {
+                firstManagerTarget != null -> firstManagerTarget.requestFocus()
+                refs.recheckButton.visibility == View.VISIBLE -> refs.recheckButton.requestFocus()
+                else -> refs.backButton.requestFocus()
+            }
+        }
+    }
+
+    private fun findFirstVisibleFocusable(view: View): View? {
+        if (view.visibility != View.VISIBLE) return null
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) {
+                val found = findFirstVisibleFocusable(view.getChildAt(i))
+                if (found != null) return found
+            }
+            return if (view.isFocusable) view else null
+        }
+        return if (view.isFocusable) view else null
     }
 
     /**

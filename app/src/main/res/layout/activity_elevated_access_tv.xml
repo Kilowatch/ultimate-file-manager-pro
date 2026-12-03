@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Elevated Access, TV.
+  Elevated Access, Android TV — Two-Column Widescreen Dashboard (40% Left / 60% Right).
 
-  Rebuilt rather than adapted: the previous `activity_shizuku_tv.xml` was a flat status block with
-  two hard-coded download buttons and no manager concept at all. This layout carries the SAME view
-  IDs as `activity_elevated_access.xml` so one Activity class serves both — the IDs are the contract
-  between the two files, and the Activity resolves them through a refs holder rather than a binding.
+  Preserves the exact 22 view IDs required by ElevatedAccessScreenRefs so ElevatedAccessActivity
+  serves both mobile and TV from a single class.
 
-  The manager cards are NOT declared here. They are inflated from `item_elevated_manager_tv.xml` into
-  `layoutManagersContainer`, one per ElevatedManager entry, so a fourth manager needs no change to
-  this file. Cross-card D-pad wiring is left to default focus traversal because the number of cards
-  is only known at runtime.
+  - Top Header (72dp): Back button, Screen title, and trailing Recheck Status action button.
+  - Left Column (40%): Independent ScrollView with compact Hero Status card, conditional Active
+    Service Info card, and inline Setup Guide card (mutually exclusive with Service Info).
+  - Right Column (60%): Independent ScrollView with initial detection progress indicator and
+    compact runtime-inflated manager cards (Porter -> Shizuku -> Shevery).
 -->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -21,6 +20,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_tv_gradient">
 
+    <!-- 72dp TV Header Bar -->
     <LinearLayout
         android:id="@+id/layoutToolbar"
         android:layout_width="match_parent"
@@ -29,7 +29,9 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/tv_safe_horizontal"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
         <ImageView
             android:id="@+id/btnBack"
@@ -39,339 +41,432 @@
             android:background="@drawable/selector_tv_icon_btn"
             android:src="@drawable/ic_arrow_back"
             android:contentDescription="@string/back"
+            android:clickable="true"
             android:focusable="true"
-            app:tint="@color/tv_text_primary"
-            android:nextFocusDown="@id/btnShizukuEnable" />
+            android:focusableInTouchMode="false"
+            app:tint="@color/tv_button_text_selector" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="20dp"
+            android:layout_weight="1"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
             android:text="@string/shizuku_title"
             android:textColor="@color/tv_text_primary"
             android:textSize="22sp"
-            android:fontFamily="sans-serif-black" />
+            android:fontFamily="sans-serif-black"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRecheckStatus"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="18dp"
+            android:background="@drawable/selector_tv_button"
+            android:text="@string/shizuku_recheck_status"
+            android:textColor="@color/tv_button_text_selector"
+            android:fontFamily="sans-serif-bold"
+            android:textSize="13sp"
+            android:textAllCaps="false"
+            android:maxLines="1"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            app:backgroundTint="@null"
+            app:icon="@drawable/ic_refresh"
+            app:iconTint="@color/tv_button_text_selector"
+            app:iconSize="18dp"
+            app:iconPadding="8dp" />
     </LinearLayout>
 
-    <ScrollView
-        android:id="@+id/scrollView"
+    <!-- Two-Column Widescreen Dashboard Body -->
+    <LinearLayout
+        android:id="@+id/layoutDashboardColumns"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:orientation="horizontal"
+        android:baselineAligned="false"
         android:paddingHorizontal="@dimen/tv_safe_horizontal"
-        android:clipToPadding="false"
+        android:paddingTop="14dp"
+        android:paddingBottom="16dp"
         app:layout_constraintTop_toBottomOf="@id/layoutToolbar"
-        app:layout_constraintBottom_toBottomOf="parent">
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingBottom="40dp">
+        <!-- Left Column (40%): Hero Status + Service Info / Setup Guide -->
+        <ScrollView
+            android:id="@+id/scrollView"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.40"
+            android:layout_marginEnd="18dp"
+            android:fillViewport="true"
+            android:scrollbars="vertical"
+            android:fadeScrollbars="true"
+            android:clipToPadding="false">
 
-            <!-- Hero: overall status -->
             <LinearLayout
-                android:id="@+id/cardStatusHero"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:background="@drawable/bg_glass_card"
                 android:orientation="vertical"
-                android:padding="32dp">
+                android:paddingBottom="12dp">
 
-                <FrameLayout
-                    android:id="@+id/layoutStatusIconBg"
-                    android:layout_width="72dp"
-                    android:layout_height="72dp"
-                    android:layout_gravity="center_horizontal"
-                    android:background="@drawable/bg_status_badge_accent">
-
-                    <ImageView
-                        android:id="@+id/imgStatusIcon"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_gravity="center"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_shield_check"
-                        android:contentDescription="@null"
-                        app:tint="@color/tv_accent" />
-                </FrameLayout>
-
-                <TextView
-                    android:id="@+id/txtHeroAppName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:layout_gravity="center_horizontal"
-                    android:textColor="@color/tv_text_primary"
-                    android:textSize="24sp"
-                    android:fontFamily="sans-serif-black"
-                    tools:text="Porter" />
-
-                <TextView
-                    android:id="@+id/txtShizukuStatus"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/shizuku_not_installed"
-                    android:textColor="@color/tv_text_primary"
-                    android:textSize="26sp"
-                    android:fontFamily="sans-serif-black"
-                    android:gravity="center" />
-
-                <TextView
-                    android:id="@+id/txtStatusBadge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:layout_gravity="center_horizontal"
-                    android:background="@drawable/bg_status_badge_accent"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="6dp"
-                    android:text="@string/shizuku_badge_unavailable"
-                    android:textColor="@color/tv_text_primary"
-                    android:textSize="14sp"
-                    android:fontFamily="sans-serif-black"
-                    android:visibility="gone"
-                    tools:visibility="visible" />
-
-                <TextView
-                    android:id="@+id/txtShizukuDescription"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:text="@string/shizuku_description"
-                    android:textColor="@color/tv_text_primary"
-                    android:textSize="18sp"
-                    android:lineSpacingExtra="4dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnShizukuEnable"
-                    style="@style/TvYellowFocusStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="56dp"
-                    android:layout_marginTop="20dp"
-                    android:text="@string/shizuku_btn_enable"
-                    android:visibility="gone"
-                    android:focusable="true"
-                    android:paddingVertical="12dp"
-                    android:paddingHorizontal="28dp"
-                    android:textColor="@color/tv_button_text_selector"
-                    android:fontFamily="sans-serif-black"
-                    android:textSize="18sp"
-                    android:textAllCaps="false" 
-        app:backgroundTint="@null"/>
-
-                <!-- Capability checkmarks -->
+                <!-- Compact Hero Status Card -->
                 <LinearLayout
+                    android:id="@+id/cardStatusHero"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:orientation="horizontal">
+                    android:background="@drawable/bg_glass_card"
+                    android:orientation="vertical"
+                    android:padding="18dp">
 
-                    <ImageView
-                        android:id="@+id/icProtectedCheck"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:src="@drawable/ic_check_circle"
-                        android:contentDescription="@null"
-                        android:visibility="gone"
-                        app:tint="?attr/ufmShizukuOk"
-                        tools:visibility="visible" />
+                    <!-- Identity Row: Icon + App Name / Status / Badge -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
 
-                    <ImageView
-                        android:id="@+id/icSpeedCheck"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:layout_marginStart="20dp"
-                        android:src="@drawable/ic_check_circle"
-                        android:contentDescription="@null"
-                        android:visibility="gone"
-                        app:tint="?attr/ufmShizukuOk"
-                        tools:visibility="visible" />
+                        <FrameLayout
+                            android:id="@+id/layoutStatusIconBg"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="@drawable/bg_status_badge_accent">
 
-                    <ImageView
-                        android:id="@+id/icSecurityCheck"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:layout_marginStart="20dp"
-                        android:src="@drawable/ic_check_circle"
-                        android:contentDescription="@null"
-                        android:visibility="gone"
-                        app:tint="?attr/ufmShizukuOk"
-                        tools:visibility="visible" />
-                </LinearLayout>
-            </LinearLayout>
+                            <ImageView
+                                android:id="@+id/imgStatusIcon"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:layout_gravity="center"
+                                android:scaleType="fitCenter"
+                                android:src="@drawable/ic_shield_check"
+                                android:contentDescription="@null"
+                                app:tint="@color/tv_accent" />
+                        </FrameLayout>
 
-            <!-- Detection in progress (NFR-07 / E-18). Shown only until the first resolve lands,
-                 so the manager cards below are never read as a settled "nothing installed". -->
-            <com.google.android.material.progressindicator.LinearProgressIndicator
-                android:id="@+id/progressDetection"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:visibility="gone"
-                app:trackCornerRadius="4dp"
-                app:indicatorColor="@color/tv_accent"
-                app:trackColor="#1AFFFFFF" />
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="14dp"
+                            android:orientation="vertical">
 
-            <!-- One card per manager, inflated at runtime in ElevatedManager order. -->
-            <LinearLayout
-                android:id="@+id/layoutManagersSection"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:orientation="vertical">
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="14dp"
-                    android:text="@string/shizuku_section_managers"
-                    android:textColor="@color/tv_text_secondary"
-                    android:textSize="16sp"
-                    android:fontFamily="sans-serif-black"
-                    android:textAllCaps="true"
-                    android:letterSpacing="0.06" />
+                                <TextView
+                                    android:id="@+id/txtHeroAppName"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:textColor="@color/tv_text_secondary"
+                                    android:textSize="13sp"
+                                    android:fontFamily="sans-serif-bold"
+                                    android:maxLines="1"
+                                    android:ellipsize="end"
+                                    tools:text="Porter" />
 
-                <LinearLayout
-                    android:id="@+id/layoutManagersContainer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical" />
-            </LinearLayout>
+                                <TextView
+                                    android:id="@+id/txtStatusBadge"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="8dp"
+                                    android:background="@drawable/bg_status_badge_accent"
+                                    android:paddingHorizontal="10dp"
+                                    android:paddingVertical="3dp"
+                                    android:text="@string/shizuku_badge_unavailable"
+                                    android:textColor="@color/tv_text_primary"
+                                    android:textSize="11sp"
+                                    android:fontFamily="sans-serif-black"
+                                    android:maxLines="1"
+                                    android:visibility="gone"
+                                    tools:visibility="visible" />
+                            </LinearLayout>
 
-            <!-- Active service information -->
-            <LinearLayout
-                android:id="@+id/cardServiceInfo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:background="@drawable/bg_glass_card"
-                android:orientation="vertical"
-                android:padding="28dp"
-                android:visibility="gone"
-                tools:visibility="visible">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/shizuku_service_info_title"
-                    android:textColor="@color/tv_text_secondary"
-                    android:textSize="16sp"
-                    android:fontFamily="sans-serif-black"
-                    android:textAllCaps="true" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:orientation="horizontal">
+                            <TextView
+                                android:id="@+id/txtShizukuStatus"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/shizuku_not_installed"
+                                android:textColor="@color/tv_text_primary"
+                                android:textSize="18sp"
+                                android:fontFamily="sans-serif-black"
+                                android:maxLines="2"
+                                android:ellipsize="end" />
+                        </LinearLayout>
+                    </LinearLayout>
 
                     <TextView
-                        android:layout_width="0dp"
+                        android:id="@+id/txtShizukuDescription"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/shizuku_service_provider_label"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/shizuku_description"
                         android:textColor="@color/tv_text_secondary"
-                        android:textSize="16sp" />
+                        android:textSize="13sp"
+                        android:lineSpacingExtra="2dp" />
 
-                    <TextView
-                        android:id="@+id/txtServiceProviderVal"
-                        android:layout_width="0dp"
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnShizukuEnable"
+                        style="@style/Widget.Material3.Button"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:layout_marginTop="14dp"
+                        android:paddingHorizontal="18dp"
+                        android:background="@drawable/selector_tv_button_yellow"
+                        android:text="@string/shizuku_btn_enable"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:fontFamily="sans-serif-bold"
+                        android:textSize="14sp"
+                        android:textAllCaps="false"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:visibility="gone"
+                        android:focusable="true"
+                        android:focusableInTouchMode="false"
+                        app:backgroundTint="@null"
+                        app:iconTint="@color/tv_button_text_selector"
+                        app:iconSize="18dp"
+                        app:iconPadding="8dp"
+                        tools:visibility="visible" />
+
+                    <!-- Compact Capability Indicators (shown only when connected) -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:textColor="@color/tv_text_primary"
-                        android:textSize="16sp"
-                        android:fontFamily="sans-serif-black"
-                        tools:text="Porter Service" />
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <ImageView
+                            android:id="@+id/icProtectedCheck"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_marginTop="10dp"
+                            android:src="@drawable/ic_check_circle"
+                            android:contentDescription="@null"
+                            android:visibility="gone"
+                            app:tint="?attr/ufmShizukuOk"
+                            tools:visibility="visible" />
+
+                        <ImageView
+                            android:id="@+id/icSpeedCheck"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_marginStart="12dp"
+                            android:layout_marginTop="10dp"
+                            android:src="@drawable/ic_check_circle"
+                            android:contentDescription="@null"
+                            android:visibility="gone"
+                            app:tint="?attr/ufmShizukuOk"
+                            tools:visibility="visible" />
+
+                        <ImageView
+                            android:id="@+id/icSecurityCheck"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_marginStart="12dp"
+                            android:layout_marginTop="10dp"
+                            android:src="@drawable/ic_check_circle"
+                            android:contentDescription="@null"
+                            android:visibility="gone"
+                            app:tint="?attr/ufmShizukuOk"
+                            tools:visibility="visible" />
+                    </LinearLayout>
                 </LinearLayout>
 
+                <!-- Active Service Information (shown when connected) -->
                 <LinearLayout
+                    android:id="@+id/cardServiceInfo"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:orientation="horizontal">
+                    android:background="@drawable/bg_glass_card"
+                    android:orientation="vertical"
+                    android:padding="16dp"
+                    android:visibility="gone"
+                    tools:visibility="visible">
 
                     <TextView
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/shizuku_service_permission_label"
+                        android:text="@string/shizuku_service_info_title"
                         android:textColor="@color/tv_text_secondary"
-                        android:textSize="16sp" />
+                        android:textSize="12sp"
+                        android:fontFamily="sans-serif-black"
+                        android:textAllCaps="true"
+                        android:letterSpacing="0.06" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/shizuku_service_provider_label"
+                            android:textColor="@color/tv_text_secondary"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/txtServiceProviderVal"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="end"
+                            android:textColor="@color/tv_text_primary"
+                            android:textSize="13sp"
+                            android:fontFamily="sans-serif-bold"
+                            tools:text="Porter" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/shizuku_service_permission_label"
+                            android:textColor="@color/tv_text_secondary"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/txtServicePermissionVal"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="end"
+                            android:textColor="@color/tv_text_primary"
+                            android:textSize="13sp"
+                            android:fontFamily="sans-serif-bold"
+                            tools:text="Granted (API v23)" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Compact Inline Setup Guide (shown when disconnected) -->
+                <LinearLayout
+                    android:id="@+id/cardSetupGuide"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_glass_card"
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
                     <TextView
-                        android:id="@+id/txtServicePermissionVal"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:textColor="@color/tv_text_primary"
-                        android:textSize="16sp"
+                        android:text="@string/shizuku_section_setup_guide"
+                        android:textColor="@color/tv_text_secondary"
+                        android:textSize="12sp"
                         android:fontFamily="sans-serif-black"
-                        tools:text="Granted (API v23)" />
+                        android:textAllCaps="true"
+                        android:letterSpacing="0.06" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/shizuku_step_1"
+                        android:textColor="@color/tv_text_primary"
+                        android:textSize="13sp"
+                        android:lineSpacingExtra="2dp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/shizuku_step_2"
+                        android:textColor="@color/tv_text_primary"
+                        android:textSize="13sp"
+                        android:lineSpacingExtra="2dp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/shizuku_step_3"
+                        android:textColor="@color/tv_text_primary"
+                        android:textSize="13sp"
+                        android:lineSpacingExtra="2dp" />
                 </LinearLayout>
             </LinearLayout>
+        </ScrollView>
 
-            <!-- Setup guide -->
+        <!-- Right Column (60%): Elevated Access Managers -->
+        <ScrollView
+            android:id="@+id/scrollManagersPane"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.60"
+            android:fillViewport="true"
+            android:scrollbars="vertical"
+            android:fadeScrollbars="true"
+            android:clipToPadding="false">
+
             <LinearLayout
-                android:id="@+id/cardSetupGuide"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:background="@drawable/bg_glass_card"
                 android:orientation="vertical"
-                android:padding="28dp">
+                android:paddingBottom="12dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/shizuku_section_setup_guide"
-                    android:textColor="@color/tv_text_secondary"
-                    android:textSize="16sp"
-                    android:fontFamily="sans-serif-black"
-                    android:textAllCaps="true" />
-
-                <TextView
+                <!-- Initial Detection Progress Indicator -->
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/progressDetection"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:text="@string/shizuku_step_1"
-                    android:textColor="@color/tv_text_primary"
-                    android:textSize="17sp" />
+                    android:layout_marginBottom="10dp"
+                    android:visibility="gone"
+                    app:trackCornerRadius="4dp"
+                    app:indicatorColor="@color/tv_accent"
+                    app:trackColor="#1AFFFFFF" />
 
-                <TextView
+                <!-- Managers Section -->
+                <LinearLayout
+                    android:id="@+id/layoutManagersSection"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/shizuku_step_2"
-                    android:textColor="@color/tv_text_primary"
-                    android:textSize="17sp" />
+                    android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/shizuku_step_3"
-                    android:textColor="@color/tv_text_primary"
-                    android:textSize="17sp" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:text="@string/shizuku_section_managers"
+                        android:textColor="@color/tv_text_secondary"
+                        android:textSize="12sp"
+                        android:fontFamily="sans-serif-black"
+                        android:textAllCaps="true"
+                        android:letterSpacing="0.06" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutManagersContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
             </LinearLayout>
+        </ScrollView>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnRecheckStatus"
-                style="@style/TvYellowFocusStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="56dp"
-                android:layout_marginTop="28dp"
-                android:text="@string/shizuku_recheck_status"
-                android:focusable="true"
-                android:paddingVertical="12dp"
-                android:paddingHorizontal="28dp"
-                android:textColor="@color/tv_button_text_selector"
-                android:fontFamily="sans-serif-black"
-                android:textSize="18sp"
-                android:textAllCaps="false" 
-        app:backgroundTint="@null"/>
-
-        </LinearLayout>
-    </ScrollView>
+    </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

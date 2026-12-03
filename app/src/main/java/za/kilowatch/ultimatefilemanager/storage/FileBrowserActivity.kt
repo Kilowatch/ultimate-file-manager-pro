@@ -2883,6 +2883,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                     findViewById(R.id.btnViewToggle),
                     findViewById(R.id.btnCreateNew),
                     findViewById(R.id.btnSearchToggle),
+                    findViewById(R.id.btnSearchClear),
                     findViewById(R.id.btnTwinWindow),
                     findViewById(R.id.btnRefreshIndex),
                     btnCloseSelection

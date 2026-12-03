@@ -1766,19 +1766,6 @@ class NetworkBrowserActivity : AppCompatActivity() {
                 }
             }
 
-            tvHeaderFocusHintHelper = za.kilowatch.ultimatefilemanager.ui.TvHeaderFocusHintHelper(this).apply {
-                attachAll(
-                    btnBack,
-                    btnSort,
-                    btnViewToggle,
-                    btnCreateNew,
-                    btnRefresh,
-                    findViewById(R.id.btnSearchToggle),
-                    findViewById(R.id.btnTwinWindow),
-                    btnCloseSelection
-                )
-            }
-            
             btnSort?.let { sortBtn ->
                 sortBtn.imageTintList = iconTintDefault
                 sortBtn.setOnFocusChangeListener { _, hasFocus ->
@@ -1842,8 +1829,21 @@ class NetworkBrowserActivity : AppCompatActivity() {
                 }
                 startActivity(intent)
             }
-            btnTwinWindowTv?.setOnFocusChangeListener { _, hasFocus ->
-                btnTwinWindowTv.imageTintList = if (hasFocus) iconTintFocused else iconTintDefault
+
+            // Attach floating focus hint pills LAST so every header icon's existing
+            // focus tint listener is wrapped rather than overwritten.
+            tvHeaderFocusHintHelper = za.kilowatch.ultimatefilemanager.ui.TvHeaderFocusHintHelper(this).apply {
+                attachAll(
+                    btnBack,
+                    btnSort,
+                    btnViewToggle,
+                    btnCreateNew,
+                    btnRefresh,
+                    btnSearchToggle,
+                    btnSearchClear,
+                    btnTwinWindowTv,
+                    btnCloseSelection
+                )
             }
         }
     }

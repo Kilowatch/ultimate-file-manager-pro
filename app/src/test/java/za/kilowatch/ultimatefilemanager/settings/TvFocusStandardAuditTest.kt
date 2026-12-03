@@ -269,4 +269,184 @@ class TvFocusStandardAuditTest {
             violations.isEmpty()
         )
     }
+
+    @Test
+    fun tvButtonAndListSelectorsHighlightCheckedAndSelectedStates() {
+        val appDir = resolveAppDir()
+        val selectorFiles = listOf(
+            "src/main/res/drawable/selector_tv_button.xml",
+            "src/main/res/drawable/selector_tv_button_yellow.xml",
+            "src/main/res/drawable/bg_tv_button_selector.xml",
+            "src/main/res/drawable/selector_tv_list_item.xml",
+            "src/main/res/drawable/selector_tv_item_row.xml",
+            "src/main/res/color/tv_button_bg_tint.xml",
+            "src/main/res/color/tv_button_stroke.xml"
+        )
+        val violations = mutableListOf<String>()
+        for (rel in selectorFiles) {
+            val file = File(appDir, rel)
+            val content = file.readText()
+            if (!content.contains("android:state_checked=\"true\"")) {
+                violations += "$rel is missing android:state_checked=\"true\" highlight state"
+            }
+            if (!content.contains("android:state_selected=\"true\"")) {
+                violations += "$rel is missing android:state_selected=\"true\" highlight state"
+            }
+        }
+        assertTrue(
+            "Found ${violations.size} TV selectors missing checked/selected highlight:\n" +
+                violations.joinToString("\n"),
+            violations.isEmpty()
+        )
+    }
+
+    @Test
+    fun allTvBrowserHeaderIconsHaveContentDescriptionForFocusHintPill() {
+        val appDir = resolveAppDir()
+        val browserLayouts = listOf(
+            "src/main/res/layout/activity_file_browser_tv.xml",
+            "src/main/res/layout/fragment_file_browser_tv.xml",
+            "src/main/res/layout/activity_network_browser_tv.xml",
+            "src/main/res/layout/fragment_network_browser_tv.xml"
+        )
+        val violations = mutableListOf<String>()
+        for (rel in browserLayouts) {
+            val file = File(appDir, rel)
+            for (el in parseElements(file)) {
+                val tag = el.tagName
+                if (!tag.endsWith("ImageView") && !tag.endsWith("ImageButton")) continue
+                if (el.getAttribute("android:focusable").trim() != "true") continue
+                val cd = el.getAttribute("android:contentDescription").trim()
+                if (cd.isEmpty() || cd == "@null") {
+                    val id = el.getAttribute("android:id").ifEmpty { "(no-id)" }
+                    violations += "$rel [$id]: focusable TV browser icon is missing android:contentDescription (tip pill won't show)"
+                }
+            }
+        }
+        assertTrue(
+            "Found ${violations.size} focusable TV browser icons missing contentDescription:\n" +
+                violations.joinToString("\n"),
+            violations.isEmpty()
+        )
+    }
+
+    private fun collectDeclaredIdsRecursive(
+        file: File,
+        layoutDir: File,
+        skipRootId: Boolean = false,
+        visited: MutableSet<String> = mutableSetOf()
+    ): Set<String> {
+        if (!file.isFile || !visited.add(file.absolutePath)) return emptySet()
+        val ids = mutableSetOf<String>()
+        val idRegex = Regex("@\\+?id/(\\w+)")
+        val layoutRegex = Regex("@layout/(\\w+)")
+        val elements = parseElements(file)
+        for ((index, el) in elements.withIndex()) {
+            val idAttr = el.getAttribute("android:id").trim()
+            val extractedId = idRegex.find(idAttr)?.groupValues?.get(1)
+            if (extractedId != null && !(skipRootId && index == 0)) {
+                ids += extractedId
+            }
+            if (el.tagName == "include") {
+                val incLayout = el.getAttribute("layout").trim()
+                layoutRegex.find(incLayout)?.groupValues?.get(1)?.let { incName ->
+                    ids += collectDeclaredIdsRecursive(
+                        file = File(layoutDir, "$incName.xml"),
+                        layoutDir = layoutDir,
+                        skipRootId = extractedId != null,
+                        visited = visited
+                    )
+                }
+            }
+        }
+        return ids
+    }
+
+    @Test
+    fun noTvLayoutHasBrokenConstraintIdReferences() {
+        val layouts = collectTvLayouts()
+        val violations = mutableListOf<String>()
+        val idRefRegex = Regex("@\\+?id/(\\w+)")
+        for (file in layouts) {
+            val layoutDir = file.parentFile ?: continue
+            val declaredIds = collectDeclaredIdsRecursive(file, layoutDir)
+            val rel = (file.parentFile?.parentFile?.parentFile?.name ?: "unknown") + "/res/layout/" + file.name
+            for (el in parseElements(file)) {
+                val attrs = el.attributes
+                for (i in 0 until attrs.length) {
+                    val attr = attrs.item(i)
+                    val name = attr.nodeName
+                    val value = attr.nodeValue.trim()
+                    if (name == "app:constraint_referenced_ids") {
+                        value.split(",").map { it.trim() }.filter { it.isNotEmpty() }.forEach { refId ->
+                            if (refId !in declaredIds) {
+                                violations += "$rel: constraint_referenced_ids references missing id '$refId'"
+                            }
+                        }
+                    } else if (name.startsWith("app:layout_constraint")) {
+                        idRefRegex.findAll(value).forEach { match ->
+                            val refId = match.groupValues[1]
+                            if (refId != "parent" && refId !in declaredIds) {
+                                violations += "$rel: $name references missing id '$refId'"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue(
+            "Found ${violations.size} broken ConstraintLayout @id references in TV layouts:\n" +
+                violations.joinToString("\n"),
+            violations.isEmpty()
+        )
+    }
+
+    @Test
+    fun tvNetworkBrowserLayoutsDeclareProgressBarAndPermissionBanner() {
+        val layoutDir = File(resolveAppDir(), "src/main/res/layout")
+        val targets = listOf("activity_network_browser_tv.xml", "fragment_network_browser_tv.xml")
+        val violations = mutableListOf<String>()
+        for (name in targets) {
+            val file = File(layoutDir, name)
+            assertTrue("$name must exist", file.isFile)
+            val ids = collectDeclaredIdsRecursive(file, layoutDir)
+            if ("progressBar" !in ids) {
+                violations += "$name is missing required R.id.progressBar"
+            }
+            if ("cardLocalNetBanner" !in ids) {
+                violations += "$name is missing required R.id.cardLocalNetBanner"
+            }
+        }
+        assertTrue(
+            "Found ${violations.size} missing TV Network Browser views:\n" +
+                violations.joinToString("\n"),
+            violations.isEmpty()
+        )
+    }
+
+    @Test
+    fun tvYellowFocusButtonsNeverUseStaticDarkIconTint() {
+        val layouts = collectTvLayouts()
+        val darkIconTints = setOf("@color/black", "@android:color/black", "#000", "#000000", "#FF000000")
+        val violations = mutableListOf<String>()
+        for (file in layouts) {
+            val rel = (file.parentFile?.parentFile?.parentFile?.name ?: "unknown") + "/res/layout/" + file.name
+            for (el in parseElements(file)) {
+                if (!el.tagName.endsWith("MaterialButton")) continue
+                val bg = el.getAttribute("android:background").trim()
+                val style = el.getAttribute("style").trim()
+                if (bg !in yellowButtonDrawables && style != "@style/TvYellowFocusStyle") continue
+                val iconTint = el.getAttribute("app:iconTint").trim()
+                if (iconTint in darkIconTints) {
+                    val id = el.getAttribute("android:id").ifEmpty { "(no-id)" }
+                    violations += "$rel [$id]: uses unreadable static dark app:iconTint=$iconTint (use @color/tv_button_text_selector)"
+                }
+            }
+        }
+        assertTrue(
+            "Found ${violations.size} TV yellow-focus buttons with static dark iconTint:\n" +
+                violations.joinToString("\n"),
+            violations.isEmpty()
+        )
+    }
 }

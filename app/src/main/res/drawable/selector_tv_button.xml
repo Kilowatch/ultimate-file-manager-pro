@@ -31,6 +31,22 @@
         </layer-list>
     </item>
 
+    <!-- Checked / Selected (unfocused): distinct accent surface + 2dp accent border so active selection is always visible -->
+    <item android:state_checked="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/ufmFocusAccentSurface" />
+            <stroke android:width="2dp" android:color="?attr/ufmFocusAccent" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/ufmFocusAccentSurface" />
+            <stroke android:width="2dp" android:color="?attr/ufmFocusAccent" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+
     <!-- Default: subtle glass outline -->
     <item>
         <shape android:shape="rectangle">
