@@ -627,6 +627,7 @@ class NetworkBrowserFragment : Fragment() {
         fabPaste = view.findViewById(R.id.fabPaste)
         fabTools = view.findViewById(R.id.fabTools)
         floatingQuickBar = view.findViewById(R.id.floatingQuickBar)
+        floatingQuickBar?.attachToScrollable(recyclerFiles)
         floatingQuickBar?.setOnActionClickListener { actionId ->
             handleQuickActionClick(actionId)
         }

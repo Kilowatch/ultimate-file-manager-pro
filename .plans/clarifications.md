@@ -1,24 +1,31 @@
-# Clarifications: Android TV Elevated Access Redesign & Network Browser Crash Fix
+# Clarifications: Bottom Floating Bar & Edit Mode Action Bar Improvements
 
 ## Status
-Answers received — ready for `/plan` (and `/tasks`)
+Answers received — ready for `/plan` (and then `/tasks`)
 
 ## Questions and Answers
 
 ### UI and Layout
-**Q1.** What horizontal split proportion do you prefer for the two-column Elevated Access TV dashboard?
-**A:** ~40% Left (Status, Active Service Info & Setup Guide) / ~60% Right (Manager cards). This gives the manager cards generous horizontal room so icons, titles, badges, status lines, Allow App Access toggles, and action buttons stay crisp and never wrap awkwardly.
+**Q1.** Since both bars launch actions/shortcuts rather than staying on a permanently selected tab, how should the liquid-glass lens behave?
+**A:** Appears on touch and glides smoothly as you drag across items, activating the item under your finger on release (horizontal scroll still works when the dock overflows).
 
-**Q3.** When content overflows on smaller displays (720p) or with long translations, how should the two columns scroll?
-**A:** Independent vertical scrolling per column (with fading vertical scrollbars), so the Hero Status remains visible in the left column even if the right column scrolls on smaller viewports or when all conditional elements are expanded.
+**Q2.** When Bar Effects & Animations is ON and only a few tiles are docked on the main menu, how wide should the Bottom Floating Bar be?
+**A:** Wrap content and center horizontally like a sleek floating pill (expanding up to screen width minus side margins, and scrolling horizontally when many tiles are docked).
 
-### TV-Specific Navigation & Focus
-**Q2.** Where should initial D-pad focus land when opening the Elevated Access screen on TV?
-**A:** First interactive control in the Managers column (Porter's primary action/download/toggle), falling back to Recheck Status / Back if no manager control is focusable yet.
+### Business Logic and Edge Cases
+**Q3.** When Auto-hide on Scroll hides the Edit Mode Action Bar in file browsers, what should happen to the Tools FAB?
+**A:** Keep the Tools FAB and other FABs in place and only slide the Edit Mode Action Bar down/up so FABs never jump mid-scroll.
+
+### Anything Else
+**Q4.** Should we cleanly revert the previous broken code edits (the 9 modified feature files) before starting implementation?
+**A:** Yes — cleanly revert the previous attempt's broken edits before implementing the new plan.
 
 ## Spec / Plan Impact
-- **No changes required to `spec.md`:** All three answers refine concrete layout and focus details within the existing requirements (`FR-01`, `FR-07`, `FR-08`).
-- **`plan.md`:** Not yet created; these confirmed decisions will be incorporated directly into `/plan`.
+- No contradictions with `.plans/spec.md`. All four answers refine concrete interaction and layout behavior:
+  - Liquid-glass lens is touch-driven (appears on press, glides smoothly across visible items during drag, activates the hovered item on release or cancels if dragged off; yields to horizontal scrolling when the dock overflows).
+  - Main menu Bottom Floating Bar wraps content and centers horizontally when Bar Effects & Animations is ON (capped at available width with horizontal scrolling for overflow).
+  - Edit Mode Auto-hide on Scroll only translates `FloatingQuickActionBar` without moving or jumping `fabTools` / `fabPaste`.
+  - Cleanly revert the previous broken edits in the 9 feature files before executing the new implementation.
 
 ## Confirmed — Ready for /plan
-All ambiguities are resolved and no spec changes are outstanding. Proceed with `/plan` (then `/tasks`).
+All clarifying questions are answered and recorded. No open ambiguities remain. Proceed to `/plan` (then `/tasks`).

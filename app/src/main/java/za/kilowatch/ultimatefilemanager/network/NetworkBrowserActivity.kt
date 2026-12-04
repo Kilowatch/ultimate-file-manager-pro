@@ -1072,6 +1072,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
         fabPaste = findViewById(R.id.fabPaste)
         fabTools = findViewById(R.id.fabTools)
         floatingQuickBar = findViewById(R.id.floatingQuickBar)
+        floatingQuickBar?.attachToScrollable(recyclerFiles)
         floatingQuickBar?.setOnActionClickListener { actionId ->
             handleQuickActionClick(actionId)
         }

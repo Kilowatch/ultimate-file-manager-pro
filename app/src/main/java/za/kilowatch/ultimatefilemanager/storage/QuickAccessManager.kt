@@ -149,4 +149,86 @@ object QuickAccessManager {
             setItemIds(context, current)
         }
     }
+
+    // ── Bottom Floating Bar & Edit Mode Action Bar options (zero-change upgrade defaults) ──
+    const val KEY_SHOW_ADD = "pref_floating_bar_show_add"
+    const val KEY_EFFECTS = "pref_floating_bar_effects"
+    const val KEY_AUTO_HIDE = "pref_floating_bar_auto_hide"
+
+    const val DEFAULT_SHOW_ADD = true
+    const val DEFAULT_EFFECTS = false
+    const val DEFAULT_AUTO_HIDE = false
+
+    fun isShowAddButton(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_SHOW_ADD, DEFAULT_SHOW_ADD)
+    }
+
+    fun setShowAddButton(context: Context, show: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_SHOW_ADD, show)
+            .apply()
+    }
+
+    /** Controls static frosted glass styling & live backdrop blur on both floating bars. */
+    fun isEffectsEnabled(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_EFFECTS, DEFAULT_EFFECTS)
+    }
+
+    fun setEffectsEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_EFFECTS, enabled)
+            .apply()
+    }
+
+    /** Controls scroll-driven auto-hide on both the Bottom Floating Bar and Edit Mode Action Bar. */
+    fun isAutoHideOnScroll(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_AUTO_HIDE, DEFAULT_AUTO_HIDE)
+    }
+
+    fun setAutoHideOnScroll(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_AUTO_HIDE, enabled)
+            .apply()
+    }
+
+    /** Pure helper for plain-JUnit testing: motion animations require effects ON and non-zero system scale. */
+    fun shouldAnimate(effectsEnabled: Boolean, animatorDurationScale: Float): Boolean {
+        return effectsEnabled && animatorDurationScale != 0f
+    }
+
+    /** True when Bar Effects & Animations is ON and system "Remove animations" is OFF. */
+    fun areAnimationsActive(context: Context): Boolean {
+        val enabled = isEffectsEnabled(context)
+        if (!enabled) return false
+        val scale = try {
+            android.provider.Settings.Global.getFloat(
+                context.contentResolver,
+                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f
+            )
+        } catch (_: Exception) {
+            1f
+        }
+        return shouldAnimate(enabled, scale)
+    }
+
+    /** True when Android's system "Remove animations" is NOT active. */
+    fun areSystemAnimationsEnabled(context: Context): Boolean {
+        val scale = try {
+            android.provider.Settings.Global.getFloat(
+                context.contentResolver,
+                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f
+            )
+        } catch (_: Exception) {
+            1f
+        }
+        return scale != 0f
+    }
 }

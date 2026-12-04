@@ -16763,6 +16763,24 @@ Hex / Binary Viewer
     <string name="quick_access_hide_tiles_desc">
 Тримайте головну інформаційну панель чистою, приховуючи плитки, закріплені в швидкому доступі
 </string>
+    <string name="quick_access_show_add_title">
+Показати кнопку «Додати» (+).
+</string>
+    <string name="quick_access_show_add_desc">
+Показати кнопку + у кінці нижньої плаваючої панелі
+</string>
+    <string name="quick_access_effects_title">
+Панелі ефектів і анімації
+</string>
+    <string name="quick_access_effects_desc">
+Матове скло, живе розмиття та анімація рідкого скла для нижньої плаваючої панелі та панелі дій режиму редагування
+</string>
+    <string name="quick_access_auto_hide_title">
+Автоматичне приховування під час прокручування
+</string>
+    <string name="quick_access_auto_hide_desc">
+Приховати нижню плаваючу панель і панель дій режиму редагування під час прокручування вниз і показувати їх під час прокручування вгору
+</string>
     <string name="quick_access_manage_tiles">
 Керування плитками
 </string>

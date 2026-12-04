@@ -5919,6 +5919,12 @@
     <string name="quick_access_edge_handle_desc">Show a subtle indicator on the screen edge for easy opening</string>
     <string name="quick_access_hide_tiles_title">Hide Docked Tiles on Main Menu</string>
     <string name="quick_access_hide_tiles_desc">Keep the main dashboard clean by hiding tiles docked in Quick Access</string>
+    <string name="quick_access_show_add_title">Show Add (+) Button</string>
+    <string name="quick_access_show_add_desc">Show the + button at the end of the bottom floating bar</string>
+    <string name="quick_access_effects_title">Bar Effects &amp; Animations</string>
+    <string name="quick_access_effects_desc">Frosted glass, live blur, and liquid-glass animations for both the Bottom Floating Bar and Edit Mode Action Bar</string>
+    <string name="quick_access_auto_hide_title">Auto-hide on Scroll</string>
+    <string name="quick_access_auto_hide_desc">Hide the Bottom Floating Bar and Edit Mode Action Bar while scrolling down, and show them when scrolling up</string>
     <string name="quick_access_manage_tiles">Manage Tiles</string>
     <string name="quick_access_empty_hint">No tiles docked yet.\nTap Manage Tiles to add shortcuts.</string>
     <string name="quick_access_mode_disabled_desc">Disable quick access shortcuts</string>

@@ -2368,6 +2368,30 @@ class SettingsActivity : AppCompatActivity() {
             startActivity(Intent(this, FloatingBarManageActivity::class.java))
         }
 
+        val swShowAdd = findViewById<SwitchMaterial>(R.id.switchQuickAccessShowAdd)
+        findViewById<View>(R.id.cardQuickAccessShowAdd)?.setOnClickListener {
+            swShowAdd?.let { it.isChecked = !it.isChecked }
+        }
+        swShowAdd?.setOnCheckedChangeListener { _, isChecked ->
+            QuickAccessManager.setShowAddButton(this, isChecked)
+        }
+
+        val swEffects = findViewById<SwitchMaterial>(R.id.switchQuickAccessEffects)
+        findViewById<View>(R.id.cardQuickAccessEffects)?.setOnClickListener {
+            swEffects?.let { it.isChecked = !it.isChecked }
+        }
+        swEffects?.setOnCheckedChangeListener { _, isChecked ->
+            QuickAccessManager.setEffectsEnabled(this, isChecked)
+        }
+
+        val swAutoHide = findViewById<SwitchMaterial>(R.id.switchQuickAccessAutoHide)
+        findViewById<View>(R.id.cardQuickAccessAutoHide)?.setOnClickListener {
+            swAutoHide?.let { it.isChecked = !it.isChecked }
+        }
+        swAutoHide?.setOnCheckedChangeListener { _, isChecked ->
+            QuickAccessManager.setAutoHideOnScroll(this, isChecked)
+        }
+
         updateQuickAccessSettingsUi()
     }
 
@@ -2472,6 +2496,22 @@ class SettingsActivity : AppCompatActivity() {
 
         switchQuickAccessEdgeHandle?.isChecked = QuickAccessManager.isEdgeHandleEnabled(this)
         switchQuickAccessHideTiles?.isChecked = QuickAccessManager.isHideMainTilesEnabled(this)
+
+        val isBottomBar = mode == QuickAccessManager.MODE_BOTTOM_BAR
+        val showAddVis = if (isBottomBar) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.cardQuickAccessShowAdd)?.visibility = showAddVis
+        findViewById<View>(R.id.dividerQuickAccessShowAdd)?.visibility = showAddVis
+
+        // Bar Effects & Animations and Auto-hide on Scroll also apply to the Edit Mode Action Bar,
+        // so both remain accessible in every Quick Access mode.
+        findViewById<View>(R.id.cardQuickAccessEffects)?.visibility = View.VISIBLE
+        findViewById<View>(R.id.dividerQuickAccessEffects)?.visibility = View.VISIBLE
+        findViewById<View>(R.id.cardQuickAccessAutoHide)?.visibility = View.VISIBLE
+        findViewById<View>(R.id.dividerQuickAccessAutoHide)?.visibility = View.VISIBLE
+
+        findViewById<SwitchMaterial>(R.id.switchQuickAccessShowAdd)?.isChecked = QuickAccessManager.isShowAddButton(this)
+        findViewById<SwitchMaterial>(R.id.switchQuickAccessEffects)?.isChecked = QuickAccessManager.isEffectsEnabled(this)
+        findViewById<SwitchMaterial>(R.id.switchQuickAccessAutoHide)?.isChecked = QuickAccessManager.isAutoHideOnScroll(this)
 
         cardFloatingBarManage?.visibility = if (isEnabled) View.VISIBLE else View.GONE
         dividerQuickAccessManage?.visibility = if (isEnabled) View.VISIBLE else View.GONE

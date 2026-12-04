@@ -16775,6 +16775,24 @@ Ocultar mosaicos acoplados en el menú principal
     <string name="quick_access_hide_tiles_desc">
 Mantenga limpio el panel principal ocultando los mosaicos acoplados en Acceso rápido
 </string>
+    <string name="quick_access_show_add_title">
+Mostrar botón Agregar (+)
+</string>
+    <string name="quick_access_show_add_desc">
+Muestra el botón + al final de la barra flotante inferior
+</string>
+    <string name="quick_access_effects_title">
+Efectos de barra y animaciones
+</string>
+    <string name="quick_access_effects_desc">
+Animaciones de vidrio esmerilado, desenfoque en vivo y vidrio líquido tanto para la barra flotante inferior como para la barra de acción del modo de edición
+</string>
+    <string name="quick_access_auto_hide_title">
+Ocultar automáticamente al desplazarse
+</string>
+    <string name="quick_access_auto_hide_desc">
+Oculte la barra flotante inferior y la barra de acción del modo de edición mientras se desplaza hacia abajo y muéstrelas cuando se desplaza hacia arriba.
+</string>
     <string name="quick_access_manage_tiles">
 Administrar mosaicos
 </string>

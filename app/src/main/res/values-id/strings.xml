@@ -16763,6 +16763,24 @@ Sembunyikan Ubin Berlabuh di Menu Utama
     <string name="quick_access_hide_tiles_desc">
 Jaga kebersihan dasbor utama dengan menyembunyikan ubin yang dipasang di Akses Cepat
 </string>
+    <string name="quick_access_show_add_title">
+Tampilkan Tombol Tambah (+).
+</string>
+    <string name="quick_access_show_add_desc">
+Tampilkan tombol + di ujung floating bar bawah
+</string>
+    <string name="quick_access_effects_title">
+Efek &amp; Animasi Bar
+</string>
+    <string name="quick_access_effects_desc">
+Animasi kaca buram, blur langsung, dan kaca cair untuk Bilah Mengambang Bawah dan Bilah Tindakan Mode Edit
+</string>
+    <string name="quick_access_auto_hide_title">
+Sembunyikan otomatis di Gulir
+</string>
+    <string name="quick_access_auto_hide_desc">
+Sembunyikan Bilah Mengambang Bawah dan Bilah Tindakan Mode Edit saat menggulir ke bawah, dan menampilkannya saat menggulir ke atas
+</string>
     <string name="quick_access_manage_tiles">
 Kelola Ubin
 </string>

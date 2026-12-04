@@ -16763,6 +16763,24 @@ M4Aに変換する
     <string name="quick_access_hide_tiles_desc">
 クイック アクセスにドッキングされているタイルを非表示にして、メイン ダッシュボードをクリーンな状態に保ちます
 </string>
+    <string name="quick_access_show_add_title">
+追加(+)ボタンを表示
+</string>
+    <string name="quick_access_show_add_desc">
+下部のフローティングバーの端に + ボタンを表示します
+</string>
+    <string name="quick_access_effects_title">
+バーのエフェクトとアニメーション
+</string>
+    <string name="quick_access_effects_desc">
+ボトムフローティングバーと編集モードアクションバーの両方の曇りガラス、ライブブラー、液体ガラスアニメーション
+</string>
+    <string name="quick_access_auto_hide_title">
+スクロール時に自動非表示
+</string>
+    <string name="quick_access_auto_hide_desc">
+下にスクロールしている間は下部のフローティング バーと編集モード アクション バーを非表示にし、上にスクロールすると表示します
+</string>
     <string name="quick_access_manage_tiles">
 タイルの管理
 </string>

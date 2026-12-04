@@ -29,11 +29,36 @@ class FloatingBarAdapter(
     }
 
     private val items = mutableListOf<StorageItem>()
+
+    /** Whether the trailing "+ Add" tile is rendered. */
+    var showAddButton: Boolean = true
+        set(value) {
+            if (field != value) {
+                field = value
+                notifyDataSetChanged()
+            }
+        }
+
+    /** Whether list changes animate via DiffUtil. */
+    var animationsEnabled: Boolean = false
     private var tileColors: Map<String, TileColorConfig> = emptyMap()
     private var tileIcons: Map<String, String> = emptyMap()
     private var tileIconRes: Map<String, Int> = emptyMap()
 
     fun submitItems(newItems: List<StorageItem>) {
+        if (animationsEnabled && items.isNotEmpty()) {
+            val old = items.toList()
+            val diff = androidx.recyclerview.widget.DiffUtil.calculateDiff(object : androidx.recyclerview.widget.DiffUtil.Callback() {
+                override fun getOldListSize() = old.size
+                override fun getNewListSize() = newItems.size
+                override fun areItemsTheSame(o: Int, n: Int) = old[o].id == newItems[n].id
+                override fun areContentsTheSame(o: Int, n: Int) = old[o] == newItems[n]
+            })
+            items.clear()
+            items.addAll(newItems)
+            diff.dispatchUpdatesTo(this)
+            return
+        }
         items.clear()
         items.addAll(newItems)
         notifyDataSetChanged()
@@ -102,10 +127,14 @@ class FloatingBarAdapter(
                 holder.containerIcon.backgroundTintList = null
             }
             bindTileIcon(item, holder.imgIcon, holder.containerIcon)
+            holder.itemView.scaleX = 1f
+            holder.itemView.scaleY = 1f
             holder.itemView.setOnClickListener {
                 onTileClick(item)
             }
         } else if (holder is AddViewHolder) {
+            holder.itemView.scaleX = 1f
+            holder.itemView.scaleY = 1f
             holder.itemView.setOnClickListener {
                 onAddClick()
             }
@@ -113,8 +142,7 @@ class FloatingBarAdapter(
     }
 
     override fun getItemCount(): Int {
-        // Items + 1 for trailing "+ Add" button
-        return items.size + 1
+        return items.size + if (showAddButton) 1 else 0
     }
 
     private fun bindTileIcon(item: StorageItem, imgView: ImageView, container: FrameLayout) {

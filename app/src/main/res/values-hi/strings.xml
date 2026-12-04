@@ -16740,6 +16740,24 @@ M4A में कनवर्ट करें
     <string name="quick_access_hide_tiles_desc">
 क्विक एक्सेस में डॉक की गई टाइलों को छिपाकर मुख्य डैशबोर्ड को साफ रखें
 </string>
+    <string name="quick_access_show_add_title">
+जोड़ें (+) बटन दिखाएँ
+</string>
+    <string name="quick_access_show_add_desc">
+नीचे फ़्लोटिंग बार के अंत में + बटन दिखाएँ
+</string>
+    <string name="quick_access_effects_title">
+बार प्रभाव एवं एनिमेशन
+</string>
+    <string name="quick_access_effects_desc">
+बॉटम फ्लोटिंग बार और एडिट मोड एक्शन बार दोनों के लिए फ्रॉस्टेड ग्लास, लाइव ब्लर और लिक्विड-ग्लास एनिमेशन
+</string>
+    <string name="quick_access_auto_hide_title">
+स्क्रॉल पर स्वतः-छिपाएँ
+</string>
+    <string name="quick_access_auto_hide_desc">
+नीचे स्क्रॉल करते समय बॉटम फ़्लोटिंग बार और एडिट मोड एक्शन बार छिपाएँ, और ऊपर स्क्रॉल करते समय उन्हें दिखाएँ
+</string>
     <string name="quick_access_manage_tiles">
 टाइल्स प्रबंधित करें
 </string>

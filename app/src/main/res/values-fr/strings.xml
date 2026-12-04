@@ -16739,6 +16739,24 @@ Masquer les vignettes ancrées dans le menu principal
     <string name="quick_access_hide_tiles_desc">
 Gardez le tableau de bord principal propre en masquant les vignettes ancrées dans Accès rapide
 </string>
+    <string name="quick_access_show_add_title">
+Afficher le bouton Ajouter (+)
+</string>
+    <string name="quick_access_show_add_desc">
+Afficher le bouton + à la fin de la barre flottante inférieure
+</string>
+    <string name="quick_access_effects_title">
+Effets de barre et animations
+</string>
+    <string name="quick_access_effects_desc">
+Animations en verre dépoli, flou en direct et verre liquide pour la barre flottante inférieure et la barre d\'action du mode édition
+</string>
+    <string name="quick_access_auto_hide_title">
+Masquer automatiquement lors du défilement
+</string>
+    <string name="quick_access_auto_hide_desc">
+Masquer la barre flottante inférieure et la barre d\'action du mode édition lors du défilement vers le bas, et les afficher lors du défilement vers le haut
+</string>
     <string name="quick_access_manage_tiles">
 Gérer les vignettes
 </string>

@@ -1,94 +1,98 @@
-# Specification: Android TV Elevated Access Redesign & Network Browser Crash Fix
+# Specification: Bottom Floating Bar & Edit Mode Action Bar Improvements
 
 ## Overview
-This specification covers two Android TV UI fixes and improvements:
-1. **Elevated Access Screen Redesign:** The current Android TV Elevated Access screen uses an oversized single-column vertical layout with disproportionately large typography, icons, and card padding, causing the Hero Status card to consume most of the TV viewport and forcing heavy scrolling. It will be completely redesigned into a clean, balanced, professional two-column widescreen dashboard that fits primary content at a glance while adhering to all Android TV D-pad and readability standards.
-2. **TV Network Browser Launch Crash Fix:** Opening any network or cloud share (SMB, SFTP, FTP, NFS, WebDAV, or cloud storage) on Android TV currently crashes immediately on launch across Standalone, Tabbed, and Twin Window modes due to missing loading indicator and local network permission banner elements after the recent TV selection header update. Both must be restored and properly positioned so network browsing works reliably without crashes.
+Based on GitHub Issue #72 (*"[Feature] Bottom Navigation Bar improvements"*), this feature upgrades both mobile floating bottom bars in Ultimate File Manager Pro: the main menu **Bottom Floating Bar** (Quick Access dock) and the file-selection **Edit Mode Action Bar**. Users gain three opt-in controls: hiding the trailing `+` button on the main menu dock, enabling modern frosted glass effects with live backdrop blur and fluid animations on both bars, and enabling scroll-aware auto-hide on both bars. All new visual and behavioral changes are disabled by default so upgrading users see zero unexpected changes until they opt in.
 
 ## Platform & Flavour Scope
-- **Platforms:** Android TV only (Mobile layouts remain untouched)
-- **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid)
-- **Browser Modes (if applicable):**
-  - Elevated Access screen: Standalone Settings / Elevated Access screen
-  - Network Browser crash fix: Standalone, Tabbed, and Twin Window modes
+- **Platforms:** Mobile only (phones, tablets, foldables). Android TV is explicitly excluded and remains unchanged.
+- **Store Flavours:** All mobile store flavours — Google Play, Amazon, and FOSS (F-Droid).
+- **Browser Modes (if applicable):** Standalone, Tabbed, and Twin Window (for both Local/SAF and Network/Cloud storage), plus Flat View, Recent Files, and Search wherever the Edit Mode Action Bar is displayed.
 
 ## User Stories
-- As an Android TV user, I want the Elevated Access screen to present my current status and all available managers at a glance on one widescreen view so that I do not have to scroll through oversized cards to see what is installed or active.
-- As an Android TV user navigating with a D-pad remote, I want to reach the Recheck Status action immediately from the top header bar and move smoothly between the status panel and manager cards without getting lost or trapped.
-- As an Android TV user viewing from across the room (10-foot UI), I want every button, toggle, icon, and status badge to have crisp contrast whether focused or unfocused, including when a Colorblind Palette is active.
-- As a power user managing Porter, Shizuku, or Shevery on Android TV, I want each manager card to display its status, app-access toggle, and action buttons in a compact, organized format without clipping or overlapping text.
-- As an Android TV user opening an SMB or other network/cloud share in Standalone, Tabbed, or Twin Window mode, I want the network browser to open cleanly, show loading feedback while connecting/listing files, and display the local network permission recovery banner when local network access is denied — without crashing.
+- As an upgrading user, I want my Bottom Floating Bar and Edit Mode Action Bar to look and behave identically to before after updating, so nothing changes unless I explicitly opt in.
+- As a minimalist user who has finished setting up my main menu shortcuts, I want to hide the trailing `+` button on the Bottom Floating Bar so the dock looks clean and uncluttered while still letting me manage shortcuts in Settings.
+- As a mobile user who wants a modern interface, I want to enable a sleek frosted-glass look with real live backdrop blur, subtle highlights, and smooth animations on both the Bottom Floating Bar and the Edit Mode Action Bar.
+- As a user browsing long lists of storages or files, I want both the Bottom Floating Bar and the Edit Mode Action Bar to auto-hide while scrolling down and smoothly reappear when scrolling up or reaching the top, so I get maximum screen space without the bars ever getting stuck hidden.
+- As a user who uses Edge Swipe Menu or turns Quick Access off, I still want to configure Bar Effects & Animations and Auto-hide on Scroll for my Edit Mode Action Bar without being forced to switch to Bottom Floating Bar mode.
 
 ## Functional Requirements
 
-### Part A — Android TV Elevated Access Screen Redesign
-- **FR-01 — Two-Column Widescreen Dashboard Layout:** Replace the full-width single-column vertical stack with a balanced two-column widescreen dashboard below the TV header bar, optimized for 16:9 TV displays (both 1080p and 720p safe areas):
-  - **Left Column (Status & Guidance Pane):** Contains the compact Hero Status card, the conditional Active Service Information card, and the compact Setup Guide card.
-  - **Right Column (Managers Pane):** Contains the initial detection progress indicator, the Managers section heading, and all manager cards stacked cleanly in canonical order (Porter → Shizuku → Shevery).
-- **FR-02 — Header Bar with Quick Recheck Action:** Place the **Recheck Status** button in the top TV header bar (aligned to the trailing edge, opposite the Back button and screen title) so users can trigger a status refresh immediately via D-pad without scrolling to the bottom of the screen.
-- **FR-03 — Compact, Proportionate Hero Status Card:** Redesign the Hero Status card so it occupies a compact, well-proportioned footprint in the left column rather than dominating the entire screen:
-  - Display the status icon/badge, active manager name (when applicable), overall status headline, status pill badge, concise status description, capability indicators (Protected folders, Speed, Security — visible when active), and the conditional primary enable/authorize action button.
-  - Scale typography, icon sizes, and padding down to balanced TV dashboard proportions so the Hero card, Service Info (when visible), and Setup Guide coexist cleanly in the left column.
-- **FR-04 — Compact Active Service Info & Setup Guide Cards:**
-  - Keep Active Service Information (Provider and Permission) visible in the left column whenever an elevated service is active, using compact key-value rows.
-  - Keep the 3-step Setup Guide inline in the left column with concise spacing and readable TV typography so it stays helpful without pushing core controls off-screen.
-- **FR-05 — Compact Manager Cards:** Redesign the TV manager card layout so all three manager cards (Porter, Shizuku, Shevery) fit comfortably on screen at a glance in the right column:
-  - Preserve canonical display order (Porter with "Recommended" badge, Shizuku, Shevery).
-  - Display each manager's bare icon (no circular backdrop/frame around installed launcher icons), title, optional "Recommended" badge, concise subtitle/description, and current status text in a tight, scannable header/body arrangement.
-  - Preserve the Porter waiting/hold-out notice when applicable.
-  - Preserve the conditional "Allow App Access" toggle row with clear label and switch state.
-  - Preserve all conditional manager action buttons (Start/Enable/Authorize, Download, Open Manager) arranged cleanly in a compact horizontal action row.
-- **FR-06 — Preserve All Existing Screen States & Behaviors:** Retain 100% of existing Elevated Access functionality, including initial detection progress indication, live status updates, manager actions (enable/authorize, download, open), per-manager app access toggling, neutral placeholder state before detection completes, and status recheck feedback.
-- **FR-07 — Scroll Fallback & Scrollbar Standard:** Both columns (or the dashboard content area) must support smooth vertical scrolling as a fallback when content grows (for example, when Active Service Info, Porter waiting notice, and all buttons are simultaneously visible, or with long localized strings or large system font sizes), displaying fading vertical scrollbars when scrollable.
-- **FR-08 — Predictable D-Pad Navigation:**
-  - Provide clean, predictable D-pad traversal across the top header bar (Back ↔ Recheck Status), Left column interactive controls (e.g., Hero Enable button when visible), and Right column manager controls (Allow App Access rows and manager action buttons).
-  - Switching focus between the Left column and Right column via D-pad Left/Right must work intuitively without dead ends or focus traps.
-  - Refreshing screen state (e.g., after pressing Recheck Status or returning from a manager app) must not unexpectedly lose D-pad focus.
-- **FR-09 — Android TV Focus, Selection & Unfocused Readability Standard:**
-  - **Focused State:** Every focusable element (Back button, Recheck Status button, Hero Enable button, Allow App Access rows, and all manager action buttons) must display the standard TV yellow focus fill (respecting the active Colorblind Palette focus fill and leading-edge focus marker when enabled) paired with high-contrast dark text and dark icons.
-  - **Selected / Checked State (Unfocused):** Any toggleable or checked control (such as the Allow App Access toggle state) must remain clearly distinguishable when unfocused, respecting the active Colorblind Palette.
-  - **Unfocused State:** Every unfocused button and interactive control must render with a visible frosted glass surface/outline and crisp bright white text and icons — eliminating any dark/black icons or low-contrast text on dark translucent glass (specifically fixing unfocused Download and Open button icons and focused Allow App Access row text contrast).
+### Settings & Defaults (Zero-Change Upgrade Parity)
+- **FR-01**: Provide three independent mobile settings under **Settings → Quick Access**:
+  1. **Show Add (+) Button** — **ON** by default.
+  2. **Bar Effects & Animations** — **OFF** by default.
+  3. **Auto-hide on Scroll** — **OFF** by default.
+- **FR-02**: With default settings, neither the Bottom Floating Bar nor the Edit Mode Action Bar changes appearance, corner shape, shadow, or scroll behavior compared to the existing app.
+- **FR-03**: Settings visibility rules under **Settings → Quick Access** (updated immediately when the user changes Quick Access Style):
+  - **Show Add (+) Button**: Visible **only** when Quick Access Style is set to **Bottom Floating Bar**; hidden when set to **Disabled** or **Edge Swipe Menu**.
+  - **Bar Effects & Animations**: Visible in **all** Quick Access modes (Disabled, Bottom Floating Bar, Edge Swipe Menu), with a clear description noting it applies to both the Bottom Floating Bar and the Edit Mode Action Bar.
+  - **Auto-hide on Scroll**: Visible in **all** Quick Access modes (Disabled, Bottom Floating Bar, Edge Swipe Menu), with a clear description noting it applies to both the Bottom Floating Bar and the Edit Mode Action Bar.
+- **FR-04**: All three settings must persist across app restarts and be included in Settings Backup & Restore.
+- **FR-05**: None of the three settings appear on Android TV.
 
-### Part B — Android TV Network Browser Launch Crash Fix
-- **FR-10 — Restore Loading Indicator on TV Network Browsers:** Ensure the loading progress indicator is present and centered in the content area of the Android TV network browser across Standalone, Tabbed, and Twin Window modes so opening any SMB, SFTP, FTP, NFS, WebDAV, or cloud share never crashes on launch and visibly indicates loading progress.
-- **FR-11 — Restore Local Network Permission Recovery Banner on TV Network Browsers:** Restore the TV-styled local network permission recovery banner in Standalone, Tabbed, and Twin Window TV network browsers, positioned directly below the active top bar/selection header/search bar and above the file list, so that:
-  - The file list anchors cleanly below the banner without broken layout references.
-  - When local network permission is denied on Android 17+, the banner appears properly and its Grant action button is D-pad focusable and compliant with the Android TV focus/readability standard.
-  - When local network permission is granted (or not required), the banner remains hidden and takes no vertical space.
+### Hide "+" Button (Main Menu Bottom Floating Bar)
+- **FR-06**: When **Show Add (+) Button** is **ON**, the trailing `+ Add` tile appears at the end of the Bottom Floating Bar as today.
+- **FR-07**: When **Show Add (+) Button** is **OFF**, the trailing `+ Add` tile is omitted completely with no trailing blank gap.
+- **FR-08**: When **Show Add (+) Button** is **OFF** and zero shortcuts are docked, the entire Bottom Floating Bar is hidden and main-menu bottom scroll clearance returns to normal so an empty bar is never shown.
+- **FR-09**: Users remain able to add, remove, and reorder docked shortcuts from **Settings → Quick Access → Manage Floating Bar** even when the `+` button is hidden.
+
+### Modern Glass Effects, Real Backdrop Blur & Animations (Both Bars)
+- **FR-10 (Frosted Glass Pill & Live Backdrop Blur)**: When **Bar Effects & Animations** is **ON**, **both** the main menu Bottom Floating Bar and the Edit Mode Action Bar display a clearly distinguishable modern liquid-glass style modeled after the Issue #72 reference video:
+  - Translucent frosted glass capsule surface with a subtle top-edge specular light sheen, soft glossy rim bevel, and clean outer shadow that never bleeds dark grey through the translucent interior.
+  - Real, live backdrop blur of the content scrolling behind each bar on supported modern Android versions (Android 12+), with a rich translucent frosted fallback on older supported Android versions (Android 8.0–11).
+  - Full readability and visual balance across Light, Dark, and AMOLED themes, as well as user-configured custom tile colors on the main menu.
+- **FR-11 (Capsule Shape & Tile Clearance)**: When **Bar Effects & Animations** is **ON**, the main menu Bottom Floating Bar uses a sleek floating pill/capsule shape with sufficient inner horizontal padding so the first and last docked tiles are never clipped by the rounded ends.
+- **FR-12 (Interactive Liquid-Glass Lens & Fluid Animations)**: When **Bar Effects & Animations** is **ON**, both bars include smooth, modern liquid-glass interactions and animations:
+  - **Interactive Glass Lens / Indicator Pill**: Pressing or sliding across items on the bar displays a glowing, translucent liquid-glass lens pill with a crisp bright glass border that expands slightly on touch, glides smoothly across items with fluid spring motion, and applies a liquid-glass magnification/refraction lens effect (on supported Android 13+ devices, with a smooth frosted-pill highlight fallback on Android 8–12) over the icon and label beneath it before settling cleanly on release.
+  - **Entrance & exit animations**: Smooth slide-up, fade-in, and subtle scale entrance when shown, and clean slide-down/fade exit when dismissed.
+  - **Tactile press feedback**: Subtle scale/spring response on tap without interfering with horizontal scrolling or tap recognition.
+  - **Animated dock updates**: Smooth animated transitions when docked items are added, removed, or reordered on the main menu bar.
+- **FR-13**: When Android's system "Remove animations" accessibility setting is enabled while **Bar Effects & Animations** is **ON**, the static frosted glass look and live blur remain visible, and only motion animations are skipped (instant show/hide/press).
+- **FR-14**: When **Bar Effects & Animations** is **OFF**, both bars display their exact original flat styling, corner shape, shadow, and behavior.
+
+### Auto-Hide on Scroll (Both Bars)
+- **FR-15**: When **Auto-hide on Scroll** is **ON**:
+  - **Main Menu Bottom Floating Bar**: Scrolling the main storage list downward past a small dead-zone threshold smoothly slides the bar off the bottom of the screen; scrolling upward past the threshold or reaching the top smoothly slides it back in.
+  - **Edit Mode Action Bar**: While in selection mode in any supported browser or file list screen, scrolling the file list downward past a small dead-zone threshold smoothly slides the Edit Mode Action Bar off the bottom of the screen; scrolling upward past the threshold or reaching the top smoothly slides it back in.
+- **FR-16**: Auto-hide works regardless of whether **Bar Effects & Animations** is ON or OFF (using smooth slide transitions when animations are active, or crisp/instant hide-and-show when system animations are disabled).
+- **FR-17**: While auto-hidden, neither bar may intercept touches or trigger accidental taps.
+- **FR-18**: Neither bar may ever get stranded hidden. Each bar must automatically reappear when:
+  - The user scrolls back up or reaches the top of the list.
+  - The screen resumes or orientation/configuration changes.
+  - The list shrinks so it is no longer scrollable.
+  - Selection state changes (for the Edit Mode Action Bar, e.g., selecting or deselecting another item).
+  - The user turns **Auto-hide on Scroll** OFF.
+- **FR-19**: Hiding or revealing either bar must never cause the underlying list to jump, shift, or clip the bottom-most items.
 
 ## Non-Functional Requirements
-- **NFR-01 — 10-Foot Readability & Visual Polish:** Typography, spacing, card surfaces, and visual hierarchy on the Elevated Access screen must feel cohesive with the rest of UFM's Android TV glass aesthetic — compact enough to look refined and modern, yet clearly legible from normal living-room viewing distance.
-- **NFR-02 — Overscan Safe Area Compliance:** All content must respect TV horizontal and vertical overscan safe margins so nothing is clipped on TVs with overscan enabled.
-- **NFR-03 — Single-Screen At-a-Glance Density:** On standard 1080p and 720p Android TV displays at default font scale, the overall status, active service info/setup guide, and all three manager cards should be visible simultaneously with minimal or zero scrolling required in common states.
-- **NFR-04 — Localization Resilience:** All labels, badges, descriptions, and button captions must wrap or ellipsize gracefully without overlapping or pushing buttons off-card in longer non-English translations.
-- **NFR-05 — No Mobile Regression:** Mobile Elevated Access and Mobile Network Browser layouts and behaviors must remain completely unchanged.
-- **NFR-06 — Zero Missing-View Crash Guarantee on TV Browsers:** All TV browser screens (Network Browser and Local File Browser across Standalone, Tabbed, and Twin Window modes) must launch cleanly without missing-view runtime exceptions or broken layout references.
+- **NFR-01 (Smoothness & Performance)**: Live backdrop blur and scroll-driven auto-hide must maintain smooth, responsive scrolling without noticeable lag, stuttering, or frame drops on mid-range devices.
+- **NFR-02 (Platform Compatibility)**: Must work reliably across all supported Android versions (Android 8.0 through current Android releases) with zero crashes, including on devices using hardware-accelerated images and thumbnails.
+- **NFR-03 (Accessibility)**: Respect system "Remove animations" for motion while preserving visual clarity and contrast in Light, Dark, and AMOLED themes.
+- **NFR-04 (Localization Integrity)**: Only add new translatable strings; do not alter existing English strings or break existing translations.
+- **NFR-05 (Cross-Container Consistency)**: The Edit Mode Action Bar behavior (glass styling, blur, animations, and auto-hide) must work identically across Standalone, Tabbed, and Twin Window modes for both Local/SAF and Network/Cloud storage.
+- **NFR-06 (Dependencies)**: External open-source Android libraries (FOSS/F-Droid compatible) are permitted if required to deliver genuine, high-performance live backdrop blur and liquid-glass effects reliably.
 
 ## Edge Cases & Error States
-- **Initial Detection in Progress (Elevated Access):** Before the first status probe completes, the progress indicator is visible in the managers pane, and the Hero Status card displays neutral styling (never an error color) until resolved.
-- **All Managers Not Installed:** Hero card shows the unavailable state; all three manager cards display their not-installed state and Download buttons cleanly without awkward empty gaps.
-- **Multiple Managers Installed Simultaneously:** All three cards display their respective states, "Allow App Access" toggles, and Open/Action buttons without overflowing card widths or clipping vertically; scroll fallback activates cleanly if total height exceeds the viewport.
-- **Porter Hold-Out / Waiting Notice Visible:** When Porter displays its additional waiting notice alongside the Allow App Access toggle and action buttons, the card expands cleanly and scrolling remains smooth with D-pad focus staying visible.
-- **Long Translated Button Labels:** Download/Open/Enable buttons with longer localized text must remain inside card bounds and stay legible without truncating critical meaning or colliding with neighboring buttons.
-- **720p TV / High Font Scale / High Display Scaling:** When viewport height is constrained, scrollable panes allow full D-pad access to every card, toggle, button, and the Setup Guide without clipping.
-- **Colorblind Palette Enabled:** Focused highlights, leading-edge focus markers, status indicators, and checkmarks adapt to the active Colorblind Palette with high contrast.
-- **TV Network Browser with Search Row or Selection Header Active:** Showing the search bar or entering multi-select mode on TV must not overlap the local network permission banner or file list.
-- **TV Network Browser Permission Denied → Granted Recovery:** When a user denies local network permission, the recovery banner appears above the file list; after granting permission and returning to the browser, the banner hides cleanly and the share reloads.
+- **Empty dock with `+` hidden**: When the user removes the last docked shortcut while **Show Add (+) Button** is OFF, the Bottom Floating Bar hides completely rather than showing an empty pill.
+- **Short / non-scrollable lists**: When all items fit on screen without scrolling, auto-hide does not trigger; if a list shrinks while a bar is hidden, the bar immediately reappears.
+- **Rapid scroll reversals**: Quickly flicking down then up does not leave either bar stuck half-translated, invisible, or desynced from its touchable state.
+- **Hardware-accelerated thumbnails & custom icons**: Scrolling image thumbnails, custom tile icons, or animated views behind either blurred bar must never crash or blank out the blur.
+- **Twin Window mode**: Auto-hide and blur in one pane must not interfere with or hide the Edit Mode Action Bar in the other pane.
+- **Exiting selection mode while Edit Mode bar is auto-hidden**: Exiting Edit Mode cleanly resets the Edit Mode Action Bar state so the next selection always shows it visibly at the bottom.
+- **Picker modes & Android TV**: File/folder picker flows and Android TV screens never show the main menu Bottom Floating Bar or the new mobile settings.
 
 ## Out of Scope
-- Mobile Elevated Access and Mobile Network Browser layout or styling changes.
-- TV Elevated Access dialogs (authorization dialog, service starting dialog).
-- Changes to elevated access detection logic, manager priority order, Porter/Shizuku/Shevery integration, or download workflows.
-- Adding new elevated access managers or new functional settings.
-- Changes to the native `rclone.aar` / SMB networking engine.
+- Any visual or behavioral changes on Android TV.
+- Changes to the Edge Swipe Menu drawer appearance or behavior.
+- Adding, removing, or reconfiguring which action buttons appear on the Edit Mode Action Bar (already managed by Toolbar Icons settings).
+- Re-implementing the entire main menu or file browser screens in a different UI framework.
 
 ## Success Criteria
-- [ ] On a 1080p Android TV display (and emulator), the redesigned two-column Elevated Access dashboard displays the Hero Status, Setup Guide (and Service Info when active) on the left and all 3 manager cards (Porter, Shizuku, Shevery) on the right at a glance without feeling oversized or cramped.
-- [ ] The Recheck Status button is accessible directly from the top TV header bar without scrolling.
-- [ ] Every focusable control on the TV Elevated Access screen and the TV Network Browser permission banner displays the standard TV yellow focus highlight (respecting Colorblind Palette focus fill and leading-edge focus marker) with high-contrast dark text and dark icons when focused.
-- [ ] Every unfocused TV button and interactive control displays a visible frosted glass surface/outline with crisp bright white text and bright white icons (no black icons or low-contrast grey text on dark glass).
-- [ ] Every toggleable/checked control (such as Allow App Access) clearly indicates its active/inactive state even when unfocused, respecting Colorblind Palette.
-- [ ] D-pad navigation moves cleanly across header buttons, left-column controls, and all right-column manager cards/toggles/buttons with no dead ends, no focus traps, and no lost focus on refresh.
-- [ ] Scroll fallback with fading vertical scrollbars works cleanly on smaller viewports (720p) or when all conditional elements (Service Info, Porter waiting notice, toggles, multiple buttons) are simultaneously visible.
-- [ ] Opening an SMB (or any other network/cloud) share on Android TV succeeds without crashing across Standalone, Tabbed, and Twin Window modes, displaying the loading indicator during connection and properly supporting the local network permission banner below the top bar/search row.
-- [ ] Mobile Elevated Access and Mobile Network Browser layouts and behaviors remain completely unchanged and functional.
+- [ ] Upgrading users with untouched settings see zero visual or behavioral changes on both bars (Show `+` ON, Effects OFF, Auto-hide OFF).
+- [ ] Under Settings → Quick Access on Mobile, **Show Add (+) Button** is visible only in Bottom Floating Bar mode, while **Bar Effects & Animations** and **Auto-hide on Scroll** are visible in all Quick Access modes; none appear on Android TV.
+- [ ] All three settings persist across restarts and Settings Backup & Restore.
+- [ ] Turning **Show Add (+) Button** OFF removes the `+` tile cleanly; with 0 docked items, the bar hides completely.
+- [ ] Turning **Bar Effects & Animations** ON produces a clearly visible frosted glass pill with specular highlight, crisp border, and real live backdrop blur on Android 12+ (and rich frosted glass on Android 8–11) on **both** the Bottom Floating Bar and the Edit Mode Action Bar across Light, Dark, AMOLED, and custom tile colors, with no clipped outer tiles and no muddy shadow bleed.
+- [ ] Turning **Bar Effects & Animations** ON enables the interactive liquid-glass lens indicator (with smooth gliding/spring motion and magnification/refraction on Android 13+, frosted pill highlight fallback on Android 8–12), smooth entrance/exit, tactile press feedback, and animated dock updates; when system "Remove animations" is ON, static glass & blur remain visible while motion is skipped.
+- [ ] Turning **Auto-hide on Scroll** ON hides and reveals **both** the Bottom Floating Bar and the Edit Mode Action Bar smoothly on scroll across all supported screens (Standalone, Tabbed, Twin Window, Flat View, Recent Files, Search), with zero ghost taps, zero list jumps, and never getting stranded hidden.
+- [ ] Android TV, Picker modes, and Edge Swipe Menu remain completely unaffected.

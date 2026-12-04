@@ -16734,6 +16734,24 @@ Dölj dockade brickor på huvudmenyn
     <string name="quick_access_hide_tiles_desc">
 Håll huvudinstrumentpanelen ren genom att dölja brickor som är dockade i snabbåtkomst
 </string>
+    <string name="quick_access_show_add_title">
+Visa knappen Lägg till (+).
+</string>
+    <string name="quick_access_show_add_desc">
+Visa +-knappen i slutet av den nedre flytande stapeln
+</string>
+    <string name="quick_access_effects_title">
+Bareffekter och animationer
+</string>
+    <string name="quick_access_effects_desc">
+Frostat glas, live oskärpa och flytande glasanimationer för både Bottom Floating Bar och Edit Mode Action Bar
+</string>
+    <string name="quick_access_auto_hide_title">
+Dölj automatiskt på Scroll
+</string>
+    <string name="quick_access_auto_hide_desc">
+Dölj den nedre flytande stapeln och åtgärdsfältet för redigeringsläge när du rullar nedåt och visa dem när du rullar uppåt
+</string>
     <string name="quick_access_manage_tiles">
 Hantera plattor
 </string>

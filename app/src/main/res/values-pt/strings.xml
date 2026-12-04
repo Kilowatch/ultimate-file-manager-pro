@@ -16762,6 +16762,24 @@ Ocultar blocos encaixados no menu principal
     <string name="quick_access_hide_tiles_desc">
 Mantenha o painel principal limpo, ocultando os blocos encaixados no Acesso Rápido
 </string>
+    <string name="quick_access_show_add_title">
+Mostrar botão Adicionar (+)
+</string>
+    <string name="quick_access_show_add_desc">
+Mostre o botão + no final da barra flutuante inferior
+</string>
+    <string name="quick_access_effects_title">
+Efeitos e animações de barra
+</string>
+    <string name="quick_access_effects_desc">
+Vidro fosco, desfoque ao vivo e animações de vidro líquido para a barra flutuante inferior e a barra de ação do modo de edição
+</string>
+    <string name="quick_access_auto_hide_title">
+Ocultar automaticamente na rolagem
+</string>
+    <string name="quick_access_auto_hide_desc">
+Oculte a barra flutuante inferior e a barra de ação do modo de edição ao rolar para baixo e mostre-as ao rolar para cima
+</string>
     <string name="quick_access_manage_tiles">
 Gerenciar blocos
 </string>

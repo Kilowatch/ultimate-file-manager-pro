@@ -308,6 +308,7 @@ class SearchActivity : AppCompatActivity() {
             }
         } else {
             val floatingQuickBar = findViewById<FloatingQuickActionBar>(R.id.floatingQuickBar)
+            floatingQuickBar?.attachToScrollable(recyclerResults)
             floatingQuickBar?.setOnActionClickListener { actionId ->
                 val pm = za.kilowatch.ultimatefilemanager.settings.ToolbarIconsPreferenceManager
                 val selectedFiles = fileAdapter.getSelectedFiles()

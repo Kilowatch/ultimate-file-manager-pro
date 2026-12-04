@@ -16763,6 +16763,24 @@ OTG-флешка (тестовая)
     <string name="quick_access_hide_tiles_desc">
 Поддерживайте чистоту главной панели управления, скрывая плитки, прикрепленные к панели быстрого доступа.
 </string>
+    <string name="quick_access_show_add_title">
+Показать кнопку «Добавить» (+)
+</string>
+    <string name="quick_access_show_add_desc">
+Показывать кнопку + в конце нижней плавающей панели.
+</string>
+    <string name="quick_access_effects_title">
+Барные эффекты и анимация
+</string>
+    <string name="quick_access_effects_desc">
+Матовое стекло, живое размытие и анимация жидкого стекла как для нижней плавающей панели, так и для панели действий в режиме редактирования.
+</string>
+    <string name="quick_access_auto_hide_title">
+Автоматическое скрытие при прокрутке
+</string>
+    <string name="quick_access_auto_hide_desc">
+Скрыть нижнюю плавающую панель и панель действий режима редактирования при прокрутке вниз и показать их при прокрутке вверх.
+</string>
     <string name="quick_access_manage_tiles">
 Управление плитками
 </string>

@@ -16763,6 +16763,24 @@ M4A로 변환
     <string name="quick_access_hide_tiles_desc">
 Quick Access에 도킹된 타일을 숨겨 메인 대시보드를 깔끔하게 유지하세요.
 </string>
+    <string name="quick_access_show_add_title">
+추가(+) 버튼 표시
+</string>
+    <string name="quick_access_show_add_desc">
+하단 플로팅 바 끝에 + 버튼 표시
+</string>
+    <string name="quick_access_effects_title">
+바 효과 및 애니메이션
+</string>
+    <string name="quick_access_effects_desc">
+하단 플로팅 바 및 편집 모드 작업 바 모두에 대한 반투명 유리, 라이브 블러 및 액체 유리 애니메이션
+</string>
+    <string name="quick_access_auto_hide_title">
+스크롤 시 자동 숨기기
+</string>
+    <string name="quick_access_auto_hide_desc">
+아래로 스크롤하는 동안 하단 플로팅 바와 편집 모드 작업 표시줄을 숨기고 위로 스크롤할 때 표시
+</string>
     <string name="quick_access_manage_tiles">
 타일 ​​관리
 </string>

@@ -16457,6 +16457,24 @@ Verberg gedockte tegels in het hoofdmenu
     <string name="quick_access_hide_tiles_desc">
 Houd het hoofddashboard schoon door tegels te verbergen die zijn gekoppeld aan Snelle toegang
 </string>
+    <string name="quick_access_show_add_title">
+Knop Toevoegen (+) tonen
+</string>
+    <string name="quick_access_show_add_desc">
+Toon de + knop aan het einde van de onderste zwevende balk
+</string>
+    <string name="quick_access_effects_title">
+Balkeffecten en animaties
+</string>
+    <string name="quick_access_effects_desc">
+Matglas, live onscherpte en vloeistofglasanimaties voor zowel de onderste zwevende balk als de actiebalk in de bewerkingsmodus
+</string>
+    <string name="quick_access_auto_hide_title">
+Automatisch verbergen bij scrollen
+</string>
+    <string name="quick_access_auto_hide_desc">
+Verberg de onderste zwevende balk en de actiebalk van de bewerkingsmodus terwijl u naar beneden scrollt, en toon ze wanneer u naar boven scrollt
+</string>
     <string name="quick_access_manage_tiles">
 Beheer tegels
 </string>

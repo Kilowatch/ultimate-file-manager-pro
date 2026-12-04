@@ -16765,6 +16765,24 @@ Hide Docked Tiles on Main Menu
     <string name="quick_access_hide_tiles_desc">
 Keep the main dashboard clean by hiding tiles docked in Quick Access
 </string>
+    <string name="quick_access_show_add_title">
+إظهار زر إضافة (+).
+</string>
+    <string name="quick_access_show_add_desc">
+أظهر الزر + في نهاية الشريط العائم السفلي
+</string>
+    <string name="quick_access_effects_title">
+تأثيرات الشريط والرسوم المتحركة
+</string>
+    <string name="quick_access_effects_desc">
+الزجاج المصنفر، والتمويه المباشر، والرسوم المتحركة بالزجاج السائل لكل من الشريط العائم السفلي وشريط إجراءات وضع التحرير
+</string>
+    <string name="quick_access_auto_hide_title">
+الإخفاء التلقائي عند التمرير
+</string>
+    <string name="quick_access_auto_hide_desc">
+إخفاء الشريط العائم السفلي وشريط إجراءات وضع التحرير أثناء التمرير لأسفل، وإظهارهما عند التمرير لأعلى
+</string>
     <string name="quick_access_manage_tiles">
 Manage Tiles
 </string>

@@ -303,6 +303,9 @@ class RecentFilesActivity : AppCompatActivity() {
                 super.onPageSelected(position)
                 exitAllSelectionModes()
                 updateSubtitle()
+                if (!isTv) {
+                    floatingQuickBar?.attachToScrollable(categoryRecyclers[position])
+                }
             }
         })
     }
@@ -1737,6 +1740,8 @@ class RecentFilesActivity : AppCompatActivity() {
             .show()
     }
 
+    private val categoryRecyclers = mutableMapOf<Int, RecyclerView>()
+
     inner class CategoryPageAdapter : RecyclerView.Adapter<CategoryPageAdapter.CategoryViewHolder>() {
 
         inner class CategoryViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -1758,6 +1763,10 @@ class RecentFilesActivity : AppCompatActivity() {
         override fun onBindViewHolder(holder: CategoryViewHolder, position: Int) {
             val category = Category.entries[position]
             val adapter = categoryAdapters[category] ?: return
+            categoryRecyclers[position] = holder.recyclerCategoryFiles
+            if (!isTv && position == viewPager.currentItem) {
+                floatingQuickBar?.attachToScrollable(holder.recyclerCategoryFiles)
+            }
 
             val isGrid = ViewModeManager.isGrid(currentViewMode)
             val span = if (isGrid) ViewModeManager.spanCount(holder.itemView.context, currentViewMode) else 1

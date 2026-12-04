@@ -16746,6 +16746,24 @@ Angedockte Kacheln im Hauptmenü ausblenden
     <string name="quick_access_hide_tiles_desc">
 Halten Sie das Haupt-Dashboard sauber, indem Sie im Schnellzugriff angedockte Kacheln ausblenden
 </string>
+    <string name="quick_access_show_add_title">
+Schaltfläche „Hinzufügen“ (+) anzeigen
+</string>
+    <string name="quick_access_show_add_desc">
+Zeigen Sie die Schaltfläche „+“ am Ende der unteren schwebenden Leiste an
+</string>
+    <string name="quick_access_effects_title">
+Bareffekte und Animationen
+</string>
+    <string name="quick_access_effects_desc">
+Milchglas-, Live-Unschärfe- und Flüssigglas-Animationen sowohl für die untere schwebende Leiste als auch für die Aktionsleiste im Bearbeitungsmodus
+</string>
+    <string name="quick_access_auto_hide_title">
+Beim Scrollen automatisch ausblenden
+</string>
+    <string name="quick_access_auto_hide_desc">
+Blenden Sie die untere schwebende Leiste und die Aktionsleiste im Bearbeitungsmodus aus, während Sie nach unten scrollen, und zeigen Sie sie an, wenn Sie nach oben scrollen
+</string>
     <string name="quick_access_manage_tiles">
 Kacheln verwalten
 </string>

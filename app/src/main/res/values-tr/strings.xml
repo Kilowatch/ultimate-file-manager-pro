@@ -16763,6 +16763,24 @@ Ana Menüdeki Yerleştirilmiş Döşemeleri Gizle
     <string name="quick_access_hide_tiles_desc">
 Hızlı Erişim\'e yerleştirilmiş kutucukları gizleyerek ana kontrol panelini temiz tutun
 </string>
+    <string name="quick_access_show_add_title">
+Ekle (+) Düğmesini Göster
+</string>
+    <string name="quick_access_show_add_desc">
+Alttaki kayan çubuğun sonundaki + düğmesini göster
+</string>
+    <string name="quick_access_effects_title">
+Bar Efektleri ve Animasyonlar
+</string>
+    <string name="quick_access_effects_desc">
+Hem Alt Kayan Çubuk hem de Düzenleme Modu Eylem Çubuğu için buzlu cam, canlı bulanıklık ve sıvı cam animasyonları
+</string>
+    <string name="quick_access_auto_hide_title">
+Kaydırırken otomatik gizle
+</string>
+    <string name="quick_access_auto_hide_desc">
+Aşağı kaydırırken Alt Kayan Çubuğu ve Düzenleme Modu Eylem Çubuğunu gizleyin ve yukarı kaydırırken bunları gösterin
+</string>
     <string name="quick_access_manage_tiles">
 Kutucukları Yönet
 </string>

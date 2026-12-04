@@ -3,19 +3,24 @@ package za.kilowatch.ultimatefilemanager.ui
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.content.Context
+import android.graphics.Color
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
-import com.google.android.material.card.MaterialCardView
+import androidx.recyclerview.widget.RecyclerView
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.IconCustomizationManager
+import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import za.kilowatch.ultimatefilemanager.settings.ToolbarIconsPreferenceManager
+import za.kilowatch.ultimatefilemanager.storage.QuickAccessManager
 
 /**
  * Floating pill-shaped bottom action bar for mobile selection mode.
@@ -46,16 +51,77 @@ class FloatingQuickActionBar @JvmOverloads constructor(
         val allDirectoriesSelected: Boolean = false
     )
 
-    private val cardPill: MaterialCardView
+    private val cardPill: LiquidGlassBarView
     private val actionsContainer: LinearLayout
+    private val lensOverlay: LiquidGlassLensOverlay
     private var actionClickListener: ((actionId: String) -> Unit)? = null
+    private var autoHideController: AutoHideScrollController? = null
     private var isAnimating = false
 
     init {
         val view = LayoutInflater.from(context).inflate(R.layout.layout_floating_quick_bar, this, true)
         cardPill = view.findViewById(R.id.cardQuickBarPill)
         actionsContainer = view.findViewById(R.id.layoutQuickActionsContainer)
+        lensOverlay = view.findViewById(R.id.lensQuickBar)
+        lensOverlay.attach(cardPill, actionsContainer)
+        applyGlassStyle()
         visibility = View.GONE
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        cardPill.setBackdropSource(parent as? ViewGroup)
+        applyGlassStyle()
+    }
+
+    override fun onDetachedFromWindow() {
+        autoHideController?.detach()
+        super.onDetachedFromWindow()
+    }
+
+    /**
+     * Attaches scroll-driven auto-hide to the host screen's file list [RecyclerView].
+     * Translates only this bar without changing its visibility so sibling FAB anchors never jump.
+     */
+    fun attachToScrollable(recyclerView: RecyclerView?) {
+        if (recyclerView == null) return
+        val controller = autoHideController ?: AutoHideScrollController(
+            barView = this,
+            touchBlocker = { blocked -> cardPill.touchBlocked = blocked },
+            isFeatureEnabled = { QuickAccessManager.isAutoHideOnScroll(context) },
+            areAnimationsEnabled = { QuickAccessManager.areSystemAnimationsEnabled(context) },
+            isBarActive = { visibility == View.VISIBLE && !isAnimating }
+        ).also { autoHideController = it }
+        controller.attach(recyclerView)
+    }
+
+    private fun applyGlassStyle() {
+        val effects = QuickAccessManager.isEffectsEnabled(context)
+        val animations = QuickAccessManager.areAnimationsActive(context)
+        val theme = ThemeHelper.getSavedTheme(context)
+        val isLight = theme == ThemeHelper.THEME_LIGHT
+        val screenBg = if (theme == ThemeHelper.THEME_AMOLED) Color.BLACK else ContextCompat.getColor(context, R.color.tv_bg_gradient_end)
+        val bg = ContextCompat.getColor(context, R.color.quick_bar_bg)
+        val stroke = ContextCompat.getColor(context, R.color.quick_bar_stroke)
+
+        cardPill.configureFlatStyle(
+            bgColor = bg,
+            strokeColor = stroke,
+            cornerRadiusDp = 28f,
+            elevationDp = 10f
+        )
+        cardPill.configureGlassStyle(
+            baseTintColor = bg,
+            baseStrokeColor = stroke,
+            screenBgColor = screenBg,
+            lightTheme = isLight
+        )
+        cardPill.pillMode = effects
+        cardPill.glassEnabled = effects
+
+        lensOverlay.isLightTheme = isLight
+        lensOverlay.lensEnabled = effects
+        lensOverlay.animationsEnabled = animations
     }
 
     fun setOnActionClickListener(listener: (actionId: String) -> Unit) {
@@ -107,6 +173,11 @@ class FloatingQuickActionBar @JvmOverloads constructor(
         }
         val inflater = LayoutInflater.from(context)
 
+        applyGlassStyle()
+        // Selection changes must always reveal an auto-hidden Edit Mode bar
+        if (visibility == View.VISIBLE) {
+            autoHideController?.reveal(animate = true)
+        }
         actionsContainer.removeAllViews()
 
         for (actionId in actionIds) {
@@ -351,19 +422,42 @@ class FloatingQuickActionBar @JvmOverloads constructor(
      * Shows the quick bar with a smooth slide-up and fade-in animation.
      */
     fun showAnimated(onShown: (() -> Unit)? = null) {
-        if (visibility == View.VISIBLE && alpha > 0.9f) {
+        applyGlassStyle()
+        if (visibility == View.VISIBLE && alpha > 0.9f && autoHideController?.isHidden != true) {
             onShown?.invoke()
             return
         }
+        autoHideController?.reset()
         animate().cancel()
+        val effectsAnim = QuickAccessManager.areAnimationsActive(context)
+        val systemAnim = QuickAccessManager.areSystemAnimationsEnabled(context)
+        if (!systemAnim) {
+            alpha = 1f
+            translationY = 0f
+            scaleX = 1f
+            scaleY = 1f
+            visibility = View.VISIBLE
+            isAnimating = false
+            onShown?.invoke()
+            return
+        }
         isAnimating = true
         alpha = 0f
         translationY = (36 * resources.displayMetrics.density)
+        if (effectsAnim) {
+            scaleX = 0.92f
+            scaleY = 0.92f
+        } else {
+            scaleX = 1f
+            scaleY = 1f
+        }
         visibility = View.VISIBLE
         animate()
             .alpha(1f)
             .translationY(0f)
-            .setDuration(220)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(if (effectsAnim) 260L else 220L)
             .setInterpolator(FastOutSlowInInterpolator())
             .setListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
@@ -378,20 +472,36 @@ class FloatingQuickActionBar @JvmOverloads constructor(
      * Hides the quick bar with a smooth slide-down and fade-out animation.
      */
     fun hideAnimated(onHidden: (() -> Unit)? = null) {
+        autoHideController?.reset()
         if (visibility != View.VISIBLE) {
             onHidden?.invoke()
             return
         }
         animate().cancel()
+        if (!QuickAccessManager.areSystemAnimationsEnabled(context)) {
+            visibility = View.GONE
+            alpha = 1f
+            translationY = 0f
+            scaleX = 1f
+            scaleY = 1f
+            isAnimating = false
+            onHidden?.invoke()
+            return
+        }
+        val effectsAnim = QuickAccessManager.areAnimationsActive(context)
         isAnimating = true
         animate()
             .alpha(0f)
             .translationY((36 * resources.displayMetrics.density))
+            .scaleX(if (effectsAnim) 0.94f else 1f)
+            .scaleY(if (effectsAnim) 0.94f else 1f)
             .setDuration(180)
             .setInterpolator(DecelerateInterpolator())
             .setListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
                     visibility = View.GONE
+                    scaleX = 1f
+                    scaleY = 1f
                     isAnimating = false
                     onHidden?.invoke()
                 }

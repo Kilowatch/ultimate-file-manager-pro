@@ -107,9 +107,13 @@ class StorageBrowserActivity : AppCompatActivity() {
     private var savedScrollPosition: Int = RecyclerView.NO_POSITION
     private var savedScrollOffset: Int = 0
 
-    private var cardFloatingBar: com.google.android.material.card.MaterialCardView? = null
+    private var cardFloatingBar: za.kilowatch.ultimatefilemanager.ui.LiquidGlassBarView? = null
     private var recyclerFloatingBar: RecyclerView? = null
+    private var lensFloatingBar: za.kilowatch.ultimatefilemanager.ui.LiquidGlassLensOverlay? = null
     private var floatingBarAdapter: FloatingBarAdapter? = null
+    private var dockAutoHideController: za.kilowatch.ultimatefilemanager.ui.AutoHideScrollController? = null
+    private var dockWasVisible = false
+    private var dockEntranceRunning = false
 
     private val isAnyPickerMode: Boolean
         get() = isPickerMode || isLocationPickerMode || isSyncFolderPickerMode ||
@@ -1502,6 +1506,7 @@ class StorageBrowserActivity : AppCompatActivity() {
         applyViewMode()
         applyDynamicThemeColors()
         if (!isTv) {
+            dockAutoHideController?.reveal(animate = false)
             updateFloatingBarUi()
             updateHeaderActionButtons()
             updateToolbarLogo()
@@ -1956,6 +1961,8 @@ class StorageBrowserActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        dockAutoHideController?.detach()
+        lensFloatingBar?.detach()
         handler.removeCallbacksAndMessages(null)
         try {
             unregisterReceiver(storageReceiver)
@@ -2390,6 +2397,7 @@ class StorageBrowserActivity : AppCompatActivity() {
     private fun setupFloatingBar() {
         cardFloatingBar = findViewById(R.id.cardFloatingBar)
         recyclerFloatingBar = findViewById(R.id.recyclerFloatingBar)
+        lensFloatingBar = findViewById(R.id.lensFloatingBar)
 
         recyclerFloatingBar?.let { rv ->
             rv.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
@@ -2402,21 +2410,51 @@ class StorageBrowserActivity : AppCompatActivity() {
                 }
             )
             rv.adapter = floatingBarAdapter
+            cardFloatingBar?.let { bar ->
+                lensFloatingBar?.attach(bar, rv)
+            }
+        }
+
+        cardFloatingBar?.let { bar ->
+            dockAutoHideController = za.kilowatch.ultimatefilemanager.ui.AutoHideScrollController(
+                barView = bar,
+                touchBlocker = { blocked -> bar.touchBlocked = blocked },
+                isFeatureEnabled = { QuickAccessManager.isAutoHideOnScroll(this) },
+                areAnimationsEnabled = { QuickAccessManager.areSystemAnimationsEnabled(this) },
+                isBarActive = {
+                    !isTv &&
+                        !isAnyPickerMode &&
+                        QuickAccessManager.getMode(this) == QuickAccessManager.MODE_BOTTOM_BAR &&
+                        bar.visibility == View.VISIBLE
+                }
+            )
+            if (::recyclerStorage.isInitialized) {
+                dockAutoHideController?.attach(recyclerStorage)
+            }
         }
     }
 
     private fun updateFloatingBarUi() {
         if (isTv || isAnyPickerMode || QuickAccessManager.getMode(this) != QuickAccessManager.MODE_BOTTOM_BAR) {
-            cardFloatingBar?.visibility = View.GONE
-            updateFloatingBarScrollClearance(false)
+            hideDockCompletely()
             return
         }
 
         val dockedIds = QuickAccessManager.getItemIds(this)
         val itemMap = lastFullTileList.associateBy { it.id }
         val dockedItems = dockedIds.mapNotNull { itemMap[it] }
+        val showAdd = QuickAccessManager.isShowAddButton(this)
+        val effects = QuickAccessManager.isEffectsEnabled(this)
+        val animations = QuickAccessManager.areAnimationsActive(this)
+
+        if (dockedItems.isEmpty() && !showAdd) {
+            hideDockCompletely()
+            return
+        }
 
         floatingBarAdapter?.apply {
+            this.animationsEnabled = animations
+            this.showAddButton = showAdd
             updateTileDecorations(
                 colors = TileColorManager.loadTileColors(this@StorageBrowserActivity),
                 icons  = TileIconManager.getAllTileIcons(this@StorageBrowserActivity),
@@ -2425,10 +2463,96 @@ class StorageBrowserActivity : AppCompatActivity() {
             submitList(dockedItems)
         }
 
-        cardFloatingBar?.setCardBackgroundColor(resolveTileBackgroundColor())
-        cardFloatingBar?.strokeColor = resolveTileStrokeColor()
-        cardFloatingBar?.visibility = View.VISIBLE
+        applyFloatingBarStyle(effects, animations)
+
+        val bar = cardFloatingBar
+        val becameVisible = bar != null && (bar.visibility != View.VISIBLE || !dockWasVisible)
+        bar?.visibility = View.VISIBLE
+
+        if (!QuickAccessManager.isAutoHideOnScroll(this)) {
+            dockAutoHideController?.reset()
+        }
+
+        if (becameVisible && animations && bar != null) {
+            bar.animate().cancel()
+            bar.alpha = 0f
+            bar.translationY = 36f * resources.displayMetrics.density
+            bar.scaleX = 0.94f
+            bar.scaleY = 0.94f
+            dockEntranceRunning = true
+            bar.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(280L)
+                .setInterpolator(androidx.interpolator.view.animation.FastOutSlowInInterpolator())
+                .withEndAction { dockEntranceRunning = false }
+                .start()
+        } else if (bar != null && !dockEntranceRunning && dockAutoHideController?.isHidden != true) {
+            bar.alpha = 1f
+            bar.scaleX = 1f
+            bar.scaleY = 1f
+            bar.translationY = 0f
+        }
+
+        dockWasVisible = true
         updateFloatingBarScrollClearance(true)
+    }
+
+    private fun hideDockCompletely() {
+        dockEntranceRunning = false
+        dockWasVisible = false
+        dockAutoHideController?.reset()
+        cardFloatingBar?.visibility = View.GONE
+        updateFloatingBarScrollClearance(false)
+    }
+
+    private fun applyFloatingBarStyle(effects: Boolean, animations: Boolean) {
+        val bar = cardFloatingBar ?: return
+        val rv = recyclerFloatingBar
+        val density = resources.displayMetrics.density
+        val bg = resolveTileBackgroundColor()
+        val stroke = resolveTileStrokeColor()
+        val isLight = za.kilowatch.ultimatefilemanager.settings.ThemeHelper.getSavedTheme(this) ==
+            za.kilowatch.ultimatefilemanager.settings.ThemeHelper.THEME_LIGHT
+
+        bar.configureFlatStyle(
+            bgColor = bg,
+            strokeColor = stroke,
+            cornerRadiusDp = 20f,
+            elevationDp = 0f
+        )
+        bar.configureGlassStyle(
+            baseTintColor = bg,
+            baseStrokeColor = stroke,
+            screenBgColor = getScreenBackgroundColor(),
+            lightTheme = isLight
+        )
+        bar.pillMode = effects
+        bar.glassEnabled = effects
+
+        lensFloatingBar?.apply {
+            isLightTheme = isLight
+            lensEnabled = effects
+            animationsEnabled = animations
+        }
+
+        // Centered wrap-content floating pill when Effects ON; full-width original bar when OFF
+        val lp = bar.layoutParams as? androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
+        val desiredWidth = if (effects) ViewGroup.LayoutParams.WRAP_CONTENT else ViewGroup.LayoutParams.MATCH_PARENT
+        if (lp != null && lp.width != desiredWidth) {
+            lp.width = desiredWidth
+            lp.constrainedWidth = true
+            bar.layoutParams = lp
+        }
+
+        // Generous horizontal padding in pill mode so outer tiles are never clipped by rounded ends
+        val padH = ((if (effects) 18f else 8f) * density).roundToInt()
+        val padV = (10f * density).roundToInt()
+        if (rv != null && (rv.paddingLeft != padH || rv.paddingRight != padH)) {
+            rv.setPadding(padH, padV, padH, padV)
+        }
     }
 
     private fun getScreenBackgroundColor(): Int {
@@ -2545,8 +2669,10 @@ class StorageBrowserActivity : AppCompatActivity() {
         btnEdgeMenuLeft?.imageTintList = android.content.res.ColorStateList.valueOf(if (isTv) iconTint else getColor(R.color.mobile_icon_tint))
         btnEdgeMenuRight?.imageTintList = android.content.res.ColorStateList.valueOf(if (isTv) iconTint else getColor(R.color.mobile_icon_tint))
         if (!isTv) {
-            cardFloatingBar?.setCardBackgroundColor(resolveTileBackgroundColor())
-            cardFloatingBar?.strokeColor = resolveTileStrokeColor()
+            applyFloatingBarStyle(
+                effects = QuickAccessManager.isEffectsEnabled(this),
+                animations = QuickAccessManager.areAnimationsActive(this)
+            )
         }
         updateToggleVisuals()
     }

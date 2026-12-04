@@ -16713,6 +16713,24 @@ Nascondi i riquadri ancorati nel menu principale
     <string name="quick_access_hide_tiles_desc">
 Mantieni pulita la dashboard principale nascondendo i riquadri ancorati in Accesso rapido
 </string>
+    <string name="quick_access_show_add_title">
+Mostra il pulsante Aggiungi (+).
+</string>
+    <string name="quick_access_show_add_desc">
+Mostra il pulsante + alla fine della barra mobile inferiore
+</string>
+    <string name="quick_access_effects_title">
+Effetti e animazioni della barra
+</string>
+    <string name="quick_access_effects_desc">
+Animazioni di vetro smerigliato, sfocatura dal vivo e vetro liquido sia per la barra mobile inferiore che per la barra delle azioni della modalità Modifica
+</string>
+    <string name="quick_access_auto_hide_title">
+Nascondi automaticamente durante lo scorrimento
+</string>
+    <string name="quick_access_auto_hide_desc">
+Nascondi la barra mobile inferiore e la barra delle azioni della modalità modifica mentre scorri verso il basso e mostrale quando scorri verso l\'alto
+</string>
     <string name="quick_access_manage_tiles">
 Gestisci riquadri
 </string>

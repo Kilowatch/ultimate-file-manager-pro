@@ -16762,6 +16762,24 @@ UFM 幻灯片
     <string name="quick_access_hide_tiles_desc">
 通过隐藏快速访问中停靠的图块来保持主仪表板干净
 </string>
+    <string name="quick_access_show_add_title">
+显示添加 (+) 按钮
+</string>
+    <string name="quick_access_show_add_desc">
+在底部浮动栏的末尾显示 + 按钮
+</string>
+    <string name="quick_access_effects_title">
+条形效果和动画
+</string>
+    <string name="quick_access_effects_desc">
+底部浮动栏和编辑模式操作栏的磨砂玻璃、实时模糊和液体玻璃动画
+</string>
+    <string name="quick_access_auto_hide_title">
+滚动时自动隐藏
+</string>
+    <string name="quick_access_auto_hide_desc">
+向下滚动时隐藏底部浮动栏和编辑模式操作栏，向上滚动时显示它们
+</string>
     <string name="quick_access_manage_tiles">
 管理图块
 </string>

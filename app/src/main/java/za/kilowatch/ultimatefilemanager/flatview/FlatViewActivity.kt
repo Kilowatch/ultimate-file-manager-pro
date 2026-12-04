@@ -226,6 +226,7 @@ class FlatViewActivity : AppCompatActivity() {
         btnSearchClear = findViewById(R.id.btnSearchClear)
         fabTools = findViewById(R.id.fabTools)
         floatingQuickBar = findViewById(R.id.floatingQuickBar)
+        floatingQuickBar?.attachToScrollable(recyclerFlatView)
 
         txtHeaderTitle?.text = storageLabel
     }
