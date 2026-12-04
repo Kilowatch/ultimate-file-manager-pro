@@ -374,11 +374,22 @@ object TransferManager {
         @Volatile private var lastUiProgressMs = 0L
         @Volatile private var lastUiFileIndex = -1
 
-        // notification throttle & totalBytes formatting cache
+        // notification throttle, totalBytes formatting cache, and cached string templates
+        // (avoids repeated AssetManager / ApkAssets / StringBlock monitor acquisitions on every tick)
         @Volatile private var lastNotifMs = 0L
         @Volatile private var lastNotifPercent = -1
         private var lastNotifTotalBytes = Long.MIN_VALUE
         private var lastNotifTotalStr = ""
+        private val notifLocale: java.util.Locale by lazy {
+            appContext.resources.configuration.locales.get(0) ?: java.util.Locale.getDefault()
+        }
+        private val notifTitle: String by lazy { appContext.getString(R.string.ufm_file_transfer) }
+        private val notifFileIndexFmt: String by lazy {
+            appContext.getString(R.string.file_fileindex_of_totalfiles_filename)
+        }
+        private val notifCopiedTotalFmt: String by lazy {
+            appContext.getString(R.string.copiedstr_totalstr)
+        }
 
         fun clearPendingUiProgress() {
             pendingUiProgress.set(null)
@@ -623,10 +634,10 @@ object TransferManager {
             lastNotifPercent = percent
 
             val context = appContext
-            val title = context.getString(R.string.ufm_file_transfer)
+            val title = notifTitle
             val text: String = try {
                 if (totalFiles > 1) {
-                    context.getString(R.string.file_fileindex_of_totalfiles_filename, fileIndex, totalFiles, fileName)
+                    String.format(notifLocale, notifFileIndexFmt, fileIndex, totalFiles, fileName)
                 } else if (totalBytes > 0) {
                     val copied = android.text.format.Formatter.formatFileSize(context, bytesCopied)
                     val total = if (totalBytes == lastNotifTotalBytes) {
@@ -637,7 +648,7 @@ object TransferManager {
                             lastNotifTotalStr = it
                         }
                     }
-                    context.getString(R.string.copiedstr_totalstr, copied, total)
+                    String.format(notifLocale, notifCopiedTotalFmt, copied, total)
                 } else {
                     fileName
                 }

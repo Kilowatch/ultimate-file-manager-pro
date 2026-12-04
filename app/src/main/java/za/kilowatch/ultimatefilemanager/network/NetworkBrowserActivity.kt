@@ -5389,6 +5389,12 @@ class NetworkBrowserActivity : AppCompatActivity() {
         val ui = object : za.kilowatch.ultimatefilemanager.util.TransferManager.TransferUi {
             override val activity: android.app.Activity? get() = this@NetworkBrowserActivity
 
+            private val formatLocale: java.util.Locale =
+                resources.configuration.locales.get(0) ?: java.util.Locale.getDefault()
+            private val fileIndexFmt: String = getString(R.string.file_fileindex_of_totalfiles_filename)
+            private val copiedTotalFmt: String = getString(R.string.copiedstr_totalstr)
+            private val speedFmt: String = getString(R.string.transfer_speed_mbs)
+
             private var lastTotalBytes: Long = Long.MIN_VALUE
             private var lastTotalStr: String = "?"
             private var lastFileName: String? = null
@@ -5415,13 +5421,13 @@ class NetworkBrowserActivity : AppCompatActivity() {
                     if (totalFiles > 1 && (fileIndex != lastFilesHeaderIndex || totalFiles != lastFilesHeaderTotal || fileName != lastFileName)) {
                         lastFilesHeaderIndex = fileIndex
                         lastFilesHeaderTotal = totalFiles
-                        filesText?.text = getString(R.string.file_fileindex_of_totalfiles_filename, fileIndex, totalFiles, fileName)
+                        filesText?.text = String.format(formatLocale, fileIndexFmt, fileIndex, totalFiles, fileName)
                     }
                     if (fileName != lastFileName) {
                         lastFileName = fileName
                         currentFileText?.text = fileName
                     }
-                    val detailStr = getString(R.string.copiedstr_totalstr, copiedStr, totalStr)
+                    val detailStr = String.format(formatLocale, copiedTotalFmt, copiedStr, totalStr)
                     if (detailStr != lastDetailStr) {
                         lastDetailStr = detailStr
                         detailText?.text = detailStr
@@ -5447,7 +5453,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
                         val deltaBytes = bytesCopied - speedLastBytes
                         if (deltaBytes > 0) {
                             val mbps = (deltaBytes.toDouble() / (deltaMs / 1000.0)) / (1024.0 * 1024.0)
-                            speedText?.text = getString(R.string.transfer_speed_mbs, mbps)
+                            speedText?.text = String.format(formatLocale, speedFmt, mbps)
                             helper.updateSpeed(mbps)
                         }
                         speedLastBytes = bytesCopied
