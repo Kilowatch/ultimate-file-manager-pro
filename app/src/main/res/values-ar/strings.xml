@@ -15245,6 +15245,21 @@ SuperSU
     <string name="root_symlink_target">
 هدف الارتباط
 </string>
+    <string name="root_error_title">
+فشل الوصول إلى الجذر
+</string>
+    <string name="root_error_desc_denied">
+تم رفض إذن المستخدم المتميز أو إبطاله. قم بمنح حق الوصول إلى الجذر إلى Ultimate File Manager Pro في مدير الجذر الخاص بك وحاول مرة أخرى.
+</string>
+    <string name="root_error_desc_timeout">
+انتهت مهلة الصدفة الجذرية أثناء قراءة هذا المجلد. حاول مرة أخرى أو تحقق من مدير الجذر الخاص بك.
+</string>
+    <string name="root_error_desc_generic">
+لا يمكن قراءة هذا المجلد بامتيازات الجذر. تحقق من مدير الجذر وحاول مرة أخرى.
+</string>
+    <string name="root_error_retry">
+أعد المحاولة
+</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

@@ -15243,6 +15243,21 @@ SELinux コンテキスト
     <string name="root_symlink_target">
 リンクターゲット
 </string>
+    <string name="root_error_title">
+ルートアクセスに失敗しました
+</string>
+    <string name="root_error_desc_denied">
+スーパーユーザー権限が拒否または取り消されました。ルート マネージャーで Ultimate File Manager Pro への root アクセスを許可し、再試行してください。
+</string>
+    <string name="root_error_desc_timeout">
+このフォルダーの読み取り中に root シェルがタイムアウトしました。もう一度試すか、ルートマネージャーを確認してください。
+</string>
+    <string name="root_error_desc_generic">
+root 権限でこのフォルダーを読み取ることができませんでした。ルートマネージャーを確認して、再試行してください。
+</string>
+    <string name="root_error_retry">
+リトライ
+</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

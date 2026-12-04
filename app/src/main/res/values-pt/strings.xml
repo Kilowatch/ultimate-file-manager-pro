@@ -15242,6 +15242,21 @@ Proprietário/Grupo
     <string name="root_symlink_target">
 Alvo do link
 </string>
+    <string name="root_error_title">
+Falha no acesso raiz
+</string>
+    <string name="root_error_desc_denied">
+A permissão de superusuário foi negada ou revogada. Conceda acesso root ao Ultimate File Manager Pro em seu gerenciador root e tente novamente.
+</string>
+    <string name="root_error_desc_timeout">
+O shell root expirou durante a leitura desta pasta. Tente novamente ou verifique seu gerenciador root.
+</string>
+    <string name="root_error_desc_generic">
+Não foi possível ler esta pasta com privilégios de root. Verifique seu gerenciador root e tente novamente.
+</string>
+    <string name="root_error_retry">
+Tentar novamente
+</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

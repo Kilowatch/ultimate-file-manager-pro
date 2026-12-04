@@ -15220,6 +15220,21 @@ SELinux kontext
     <string name="root_symlink_target">
 Länkmål
 </string>
+    <string name="root_error_title">
+Rootåtkomst misslyckades
+</string>
+    <string name="root_error_desc_denied">
+Superanvändarbehörighet nekades eller återkallades. Ge root-åtkomst till Ultimate File Manager Pro i din roothanterare och försök igen.
+</string>
+    <string name="root_error_desc_timeout">
+Rotskalet tog timeout när den här mappen lästes. Försök igen eller kontrollera din rothanterare.
+</string>
+    <string name="root_error_desc_generic">
+Det gick inte att läsa den här mappen med root-privilegier. Kontrollera din rothanterare och försök igen.
+</string>
+    <string name="root_error_retry">
+Försöka igen
+</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

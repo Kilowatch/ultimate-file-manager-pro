@@ -1,11 +1,11 @@
 package za.kilowatch.ultimatefilemanager.settings
 
 import android.content.Context
-import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import za.kilowatch.ultimatefilemanager.storage.RootShellWrapper
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 
 /**
@@ -77,9 +77,9 @@ object RootPreferenceManager {
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                // Shell.getShell() connects to su daemon and prompts user if not already granted
-                val shell = Shell.getShell()
-                val isRoot = shell.isRoot
+                // Acquires root shell with automatic mount-master -> standard su fallback
+                val shell = RootShellWrapper.getActiveShell(forceRefresh = true)
+                val isRoot = shell != null && shell.isAlive && shell.isRoot
 
                 if (isRoot) {
                     setLastGrantedTime(context, System.currentTimeMillis())
@@ -103,9 +103,6 @@ object RootPreferenceManager {
      * Gracefully closes any cached active root shell.
      */
     fun closeShell() {
-        try {
-            Shell.getCachedShell()?.close()
-        } catch (_: Exception) {
-        }
+        RootShellWrapper.closeShell()
     }
 }

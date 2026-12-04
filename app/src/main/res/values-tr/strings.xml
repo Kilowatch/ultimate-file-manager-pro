@@ -15243,6 +15243,21 @@ Sahip / Grup
     <string name="root_symlink_target">
 Bağlantı Hedefi
 </string>
+    <string name="root_error_title">
+Kök erişimi başarısız oldu
+</string>
+    <string name="root_error_desc_denied">
+Süper kullanıcı izni reddedildi veya iptal edildi. Kök yöneticinizde Ultimate File Manager Pro\'ya kök erişimi verin ve tekrar deneyin.
+</string>
+    <string name="root_error_desc_timeout">
+Bu klasör okunurken kök kabuk zaman aşımına uğradı. Tekrar deneyin veya kök yöneticinizi kontrol edin.
+</string>
+    <string name="root_error_desc_generic">
+Bu klasör kök ayrıcalıklarıyla okunamadı. Kök yöneticinizi kontrol edin ve tekrar deneyin.
+</string>
+    <string name="root_error_retry">
+Yeniden dene
+</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

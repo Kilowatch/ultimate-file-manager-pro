@@ -1,33 +1,33 @@
-# Code Review: Bottom Floating Bar & Edit Mode Action Bar Improvements
+# Code Review: Restore Root Storage Access & Error Reporting Hotfix
 
 ## Summary
-The implementation cleanly separates the frosted glass/GPU backdrop blur (`LiquidGlassBarView`), interactive liquid-glass lens (`LiquidGlassLensOverlay`), and scroll auto-hide (`AutoHideScrollController`) into reusable, zero-dependency components wired across both the Main Menu Bottom Floating Bar and all 7 Edit Mode Action Bar hosts without Activity casts in Fragments. Both Mobile FOSS Debug and TV FOSS Debug compile cleanly and unit tests pass. However, the audit caught **2 Major findings** (one visual bug when toggling glass mode on an already-laid-out view, and one first-frame `RenderNode` invalidation edge case) plus **3 Minor findings** that should be fixed before proceeding to `/securitycheck`.
+The implementation cleanly resolves all three root causes of the v2.2.7 Root Storage regression (`libsu` `FLAG_MOUNT_MASTER` silent non-root shell caching, Toybox 8-column `ls -la` / `stat %N` listing drops, and Android 11+ missing `<queries>` declarations for passive root detection) and adds a consistent centered error/retry state across Standalone, Tabbed, and Twin Window Mobile browsers. Architecture boundaries are respected: pure-Kotlin parsing lives in `RootListingParser.kt` with zero `android.util.Log` dependencies, `FileBrowserFragment` contains zero Activity casts, `RootPreferenceManager`'s Mobile-only SEC-POLICY is preserved, all three Mobile flavours compile cleanly, and all 17 locale translations passed verification. No Critical or Major issues were found; only minor polish items remain.
 
 ## Findings
 
 ### 🔴 Critical
-- None.
+None.
 
 ### 🟠 Major
-- **[LiquidGlassBarView.kt:88-96]** `glassEnabled` setter calls `applyModeVisuals()` but does **not** call `rebuildGeometry(width, height)` or `rebuildGradients(width, height)`. Because both `StorageBrowserActivity.applyFloatingBarStyle()` and `FloatingQuickActionBar.applyGlassStyle()` call `configureGlassStyle(...)` *before* setting `glassEnabled = true`, `configureGlassStyle` skips `rebuildGradients` (since `glassEnabled` is still `false`), and `glassEnabled = true` never builds `sheenPaint.shader`, `bottomShadePaint.shader`, or `strokePaint.shader` until a future `onSizeChanged` — causing the sheen/stroke paints to render with `null` shaders (solid black) when toggling glass ON for an already-laid-out bar. — *Suggested fix: Call `rebuildGeometry(width, height)` and `rebuildGradients(width, height)` inside the `glassEnabled` setter whenever `width > 0 && height > 0`.*
-- **[LiquidGlassBarView.kt:275-305]** `captureBackdropNode()` records `backdropNode` inside `OnPreDrawListener`, but never calls `invalidate()` on the one-time transition from `!hadDisplayList` → `node.hasDisplayList()`. If `LiquidGlassBarView.dispatchDraw()` ran once before `backdropNode` had a display list, HWUI's recorded display list for `LiquidGlassBarView` will not contain the `drawRenderNode(backdropNode)` command until the next invalidation of the bar itself. — *Suggested fix: Track `val hadList = backdropNode?.hasDisplayList() == true` before recording and call `invalidate()` once when `!hadList && node.hasDisplayList()` (zero infinite redraw loop).*
+None.
 
 ### 🟡 Minor
-- **[LiquidGlassLensOverlay.kt:302-322]** `onDraw()` allocates two `LinearGradient` objects (plus `intArrayOf`/`floatArrayOf`) on every animation frame while the liquid-glass lens is gliding or fading. — *Suggested fix: Build a single unit-height shader pair once (or rebuild only when `lensRect.height()` changes) and modulate opacity via `Paint.alpha` + `Shader.setLocalMatrix` to eliminate per-frame allocations inside `onDraw`.*
-- **[StorageBrowserActivity.kt:1966-1982]** `onDestroy()` does not explicitly call `dockAutoHideController?.detach()` or `lensFloatingBar?.detach()`. While both are scoped to the Activity and freed with its views, explicit cleanup in `onDestroy()` is cleaner lifecycle hygiene. — *Suggested fix: Add `dockAutoHideController?.detach()` and `lensFloatingBar?.detach()` in `onDestroy()`.*
-- **[SearchActivity.kt:311, 2151]** `floatingQuickBar?.attachToScrollable(recyclerResults)` is duplicated in `updateSelectionBar()` (line 2151) in addition to `setupViews()` (line 311), and both lines have 8-space instead of 12-space indentation. — *Suggested fix: Remove the redundant call at line 2151 and align indentation at line 311.*
+- ~~**[RootShellWrapper.kt:238–244]**~~ **Fixed** — `test -d` failure on an alive root shell now maps to `RootFailureReason.COMMAND_FAILED` unless stderr indicates `Permission denied`.
+- ~~**[UfmApplication.kt:379] & [RootShellWrapper.kt:67,90]**~~ **Fixed** — Removed deprecated `Shell.FLAG_REDIRECT_STDERR` from `UfmApplication` and `RootShellWrapper`.
+- ~~**[RootDetector.kt:241]**~~ **Fixed** — Removed redundant `(fsType == "overlay" && source == "ksu")` check and unused `fsType` variable.
+- ~~**[FileBrowserFragment.kt:5035]**~~ **Fixed** — Switched Retry click coroutine to `viewLifecycleOwner.lifecycleScope.launch`.
 
 ### 🔵 Suggestions
-- **[LiquidGlassBarView.kt:287]** Consider caching `blurRadiusPx` or allowing a subtle brightness/saturation boost on API 31+ (`RenderEffect.createChainEffect` with a light `ColorMatrixColorFilter`) if on-device testing shows the blurred backdrop behind dark themes looks too subtle.
+- **[RootListingParser.kt:152](file:///F:/Share/UFM/app/src/main/java/za/kilowatch/ultimatefilemanager/storage/RootListingParser.kt#L152)** In the `ls -la` fallback (`parseLsOutput`), symlinks (`lrwxrwxrwx`) default to `isDir = false` since `ls -la` does not dereference targets (whereas the primary `stat` loop accurately marks directory symlinks via `[ -d "$f" ]`). Acceptable as a fallback since `stat` is primary on Android Toybox/BusyBox.
 
 ## Checklist Coverage
-- **Kotlin Correctness**: Clean — no `!!`, explicit null handling, safe `try/catch` around `RuntimeShader` and `RenderNode` recording, no main-thread blocking calls.
-- **Coroutines & Flow**: N/A (UI view/scroll callbacks only).
-- **XML Views, Layouts & UFMStandard**: Clean — Settings rows match `UFMStandard` card pattern, `importantForAccessibility="no"` on decorative icons, no legacy spinners/dialogs touched.
-- **Android Lifecycle & Architecture**: Clean on zero Activity casts in Fragments (`FileBrowserFragment`, `NetworkBrowserFragment`), `onDetachedFromWindow` cleanup in `LiquidGlassBarView`, `LiquidGlassLensOverlay`, and `FloatingQuickActionBar`; minor cleanup item noted in `StorageBrowserActivity.onDestroy()`.
-- **Performance**: 1 Minor finding (`LinearGradient` allocations inside `LiquidGlassLensOverlay.onDraw()`). `RenderNode` hardware blur has zero CPU bitmap allocations.
-- **UFM Conventions, Flavours & R8**: Clean — zero flavour overrides conflicted, `floating_bar_prefs` already registered in `SettingsBackupManager.kt`, no new dependencies, no blanket R8 keep rules, `translate_strings.py verify` passed all 17 languages.
-- **Tests**: Clean — `FloatingBarBehaviorTest` has zero `android.util.Log` calls and passes cleanly on plain JUnit.
+- **Kotlin Correctness:** Clean (no `!!`, sealed `RootListResult`, explicit nullability, no main-thread blocking).
+- **Coroutines & Flow:** Clean (`Dispatchers.IO` for shell calls, `ensureActive()` / `isAdded` guards, no `GlobalScope` or `runBlocking`; minor `viewLifecycleOwner.lifecycleScope` suggestion in Fragment).
+- **XML Views, Layouts & UFMStandard:** Clean (`imgRootErrorIcon` uses existing `ic_status_warning` & `?attr/colorError`, reuses `layoutEmpty` / `layoutProtectedPrompt` across Standalone, Tabbed, and Twin Window).
+- **Android Lifecycle & Architecture:** Clean (zero concrete Activity casts in `FileBrowserFragment`; Mobile-only SEC-POLICY intact).
+- **Performance:** Clean (lazy `ViewStub` for Lottie preserved; zero main-thread I/O).
+- **UFM Conventions, Flavours & R8:** Clean (all 3 Mobile flavours compiled cleanly, no `foss/res` overrides broken, no new dependencies/icons/R8 rules, `CHANGELOG.md` updated without version bump, `translate_strings.py verify` passed for 17 languages).
+- **Tests:** Clean (plain-JUnit `RootListingParserTest` with zero `android.util.Log` imports + Robolectric `RootShellWrapperTest` all pass).
 
 ## Verdict
-**Approve** — all 2 Major findings and all 3 Minor findings have been fixed. Ready to proceed to `/securitycheck`.
+**Approve** — All 4 Minor findings resolved and verified; zero Critical, Major, or Minor findings remain open. Proceed to `/securitycheck`.

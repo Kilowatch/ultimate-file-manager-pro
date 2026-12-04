@@ -74,6 +74,10 @@ object RootDetector {
         "/system/bin/su",
         "/system/xbin/su",
         "/sbin/su",
+        "/debug_ramdisk/su",
+        "/vendor/bin/su",
+        "/odm/bin/su",
+        "/product/bin/su",
         "/system/sd/xbin/su",
         "/system/bin/failsafe/su",
         "/data/local/xbin/su",
@@ -83,8 +87,13 @@ object RootDetector {
         "/apex/com.android.runtime/bin/su",
         "/system/bin/magisk",
         "/system/xbin/magisk",
+        "/sbin/.magisk",
+        "/dev/.magisk",
         "/data/adb/ksud",
+        "/data/adb/ksu/bin/su",
         "/data/adb/ap/bin/su",
+        "/data/adb/ap/bin/apd",
+        "/data/adb/magisk/magisk",
         "/data/adb/magisk/magisk64",
         "/data/adb/magisk/magisk32",
         "/system/xbin/daemonsu"
@@ -93,9 +102,13 @@ object RootDetector {
     private val KNOWN_ROOT_PACKAGES = mapOf(
         "com.topjohnwu.magisk" to RootType.MAGISK,
         "io.github.vvb2060.magisk" to RootType.MAGISK,
+        "io.github.huskydg.magisk" to RootType.MAGISK,
         "me.weishu.kernelsu" to RootType.KERNEL_SU,
         "com.rifsxd.ksunext" to RootType.KERNEL_SU,
+        "com.shirkneko.ksu.next" to RootType.KERNEL_SU,
+        "com.sukisu.ultra" to RootType.KERNEL_SU,
         "me.bmax.apatch" to RootType.APATCH,
+        "me.garfieldhan.apatch.next" to RootType.APATCH,
         "eu.chainfire.supersu" to RootType.SUPERSU,
         "com.noshufou.android.su" to RootType.GENERIC_SU,
         "com.koushikdutta.superuser" to RootType.GENERIC_SU,
@@ -133,7 +146,7 @@ object RootDetector {
                 if (file.exists()) {
                     detectedBinaries.add(path)
                     when {
-                        path.contains("ksud") -> if (foundRootType == RootType.NONE) foundRootType = RootType.KERNEL_SU
+                        path.contains("ksu") -> if (foundRootType == RootType.NONE) foundRootType = RootType.KERNEL_SU
                         path.contains("/ap/") -> if (foundRootType == RootType.NONE) foundRootType = RootType.APATCH
                         path.contains("magisk") -> if (foundRootType == RootType.NONE) foundRootType = RootType.MAGISK
                         path.contains("daemonsu") -> if (foundRootType == RootType.NONE) foundRootType = RootType.SUPERSU
@@ -196,7 +209,27 @@ object RootDetector {
             }
         }
 
-        // 5. Check build tags (e.g. test-keys)
+        // 5. Passive /proc/self/mounts check for root mount markers (zero su calls)
+        val mountRootType = try {
+            val mountsFile = File("/proc/self/mounts")
+            if (mountsFile.canRead()) {
+                parseMountMarkers(mountsFile.readLines())
+            } else {
+                RootType.NONE
+            }
+        } catch (_: Exception) {
+            RootType.NONE
+        }
+        if (mountRootType != RootType.NONE) {
+            if (!detectedBinaries.contains("/proc/self/mounts (${mountRootType.displayName})")) {
+                detectedBinaries.add("/proc/self/mounts (${mountRootType.displayName})")
+            }
+            if (foundRootType == RootType.NONE || foundRootType == RootType.GENERIC_SU) {
+                foundRootType = mountRootType
+            }
+        }
+
+        // 6. Check build tags (e.g. test-keys)
         val buildTags = Build.TAGS
         val hasTestKeys = buildTags != null && buildTags.contains("test-keys")
 
@@ -230,6 +263,48 @@ object RootDetector {
      */
     fun getRootType(context: Context): RootType {
         return detect(context).rootType
+    }
+
+    /**
+     * Pure-Kotlin parser for `/proc/self/mounts` lines detecting explicit root-framework
+     * mount artifacts (Magisk, KernelSU, APatch) without false positives on stock Android mounts.
+     */
+    fun parseMountMarkers(lines: List<String>): RootType {
+        for (rawLine in lines) {
+            val line = rawLine.lowercase()
+            if (line.isBlank()) continue
+            val tokens = line.split(Regex("\\s+"))
+            if (tokens.size < 3) continue
+            val source = tokens[0]
+            val mountPoint = tokens[1]
+            val options = if (tokens.size >= 4) tokens[3] else ""
+
+            if (source == "magisk" ||
+                mountPoint.contains("/.magisk") ||
+                mountPoint.startsWith("/sbin/.magisk") ||
+                mountPoint.startsWith("/dev/.magisk") ||
+                options.contains("/data/adb/magisk")
+            ) {
+                return RootType.MAGISK
+            }
+            if (source == "ksu" ||
+                source == "kernelsu" ||
+                mountPoint.contains("/data/adb/ksu") ||
+                options.contains("/data/adb/ksu")
+            ) {
+                return RootType.KERNEL_SU
+            }
+            if (source == "apatch" ||
+                mountPoint.contains("/data/adb/ap") ||
+                options.contains("/data/adb/ap")
+            ) {
+                return RootType.APATCH
+            }
+            if (mountPoint.startsWith("/data/adb/modules") || options.contains("/data/adb/modules")) {
+                return RootType.GENERIC_SU
+            }
+        }
+        return RootType.NONE
     }
 
     /**

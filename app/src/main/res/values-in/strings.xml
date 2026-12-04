@@ -15243,6 +15243,21 @@ Pemilik / Grup
     <string name="root_symlink_target">
 Tautan Sasaran
 </string>
+    <string name="root_error_title">
+Akses root gagal
+</string>
+    <string name="root_error_desc_denied">
+Izin pengguna super ditolak atau dicabut. Berikan akses root ke Ultimate File Manager Pro di root manager Anda dan coba lagi.
+</string>
+    <string name="root_error_desc_timeout">
+Waktu shell root habis saat membaca folder ini. Coba lagi atau periksa root manager Anda.
+</string>
+    <string name="root_error_desc_generic">
+Tidak dapat membaca folder ini dengan hak akses root. Periksa root manager Anda dan coba lagi.
+</string>
+    <string name="root_error_retry">
+Mencoba kembali
+</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

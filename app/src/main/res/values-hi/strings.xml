@@ -15242,6 +15242,21 @@ SELinux प्रसंग
     <string name="root_symlink_target">
 लिंक लक्ष्य
 </string>
+    <string name="root_error_title">
+रूट पहुंच विफल रही
+</string>
+    <string name="root_error_desc_denied">
+सुपरयूजर अनुमति अस्वीकार कर दी गई या रद्द कर दी गई। अपने रूट मैनेजर में अल्टीमेट फाइल मैनेजर प्रो को रूट एक्सेस प्रदान करें और पुनः प्रयास करें।
+</string>
+    <string name="root_error_desc_timeout">
+इस फ़ोल्डर को पढ़ते समय रूट शेल का समय समाप्त हो गया। पुनः प्रयास करें या अपने रूट मैनेजर की जाँच करें।
+</string>
+    <string name="root_error_desc_generic">
+रूट विशेषाधिकारों के साथ इस फ़ोल्डर को नहीं पढ़ा जा सका. अपने रूट मैनेजर की जाँच करें और पुनः प्रयास करें।
+</string>
+    <string name="root_error_retry">
+पुन: प्रयास करें
+</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

@@ -523,6 +523,15 @@
             android:layout_width="140dp"
             android:layout_height="140dp" />
 
+        <ImageView
+            android:id="@+id/imgRootErrorIcon"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:src="@drawable/ic_status_warning"
+            android:visibility="gone"
+            android:contentDescription="@null"
+            app:tint="?attr/colorError" />
+
         <TextView
             android:id="@+id/txtEmptyFolder"
             android:layout_width="wrap_content"

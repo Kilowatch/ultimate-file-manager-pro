@@ -90,6 +90,7 @@ class FileBrowserFragment : Fragment() {
     private lateinit var recyclerFiles: RecyclerView
     private lateinit var layoutEmpty: LinearLayout
     private var lottieEmptyFolder: com.airbnb.lottie.LottieAnimationView? = null
+    private var lastRootError: RootListResult.Failure? = null
     private lateinit var layoutSelectionBar: LinearLayout
     private lateinit var layoutActionPills: View
     private lateinit var txtSelectionCount: TextView
@@ -3199,16 +3200,34 @@ class FileBrowserFragment : Fragment() {
             fileAdapter.exitSelectionMode()
         }
 
+        lastRootError = null
         if (isRoot) {
             folderFlowJob?.cancel()
-            lifecycleScope.launch(Dispatchers.IO) {
+            folderFlowJob = lifecycleScope.launch(Dispatchers.IO) {
+                val appCtx = context?.applicationContext ?: return@launch
                 val showHidden = effectiveShowHidden()
-                val hiddenPaths = za.kilowatch.ultimatefilemanager.settings.HiddenFilesDatabase.getInstance(requireContext().applicationContext).hiddenFileDao().getAllPaths().toSet()
-                val rawFiles = za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.listFiles(targetDir.absolutePath)
-                val visibleFiles = rawFiles.filter { isFileVisible(it, showHidden, hiddenPaths) }
-                val sorted = sortAndFilterFiles(visibleFiles)
-                withContext(Dispatchers.Main) {
-                    submitAdapterList(sorted, false, hiddenPaths, showHidden)
+                val hiddenPaths = za.kilowatch.ultimatefilemanager.settings.HiddenFilesDatabase.getInstance(appCtx).hiddenFileDao().getAllPaths().toSet()
+                when (val result = za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.listFilesDetailed(targetDir.absolutePath)) {
+                    is RootListResult.Success -> {
+                        val visibleFiles = result.files.filter { isFileVisible(it, showHidden, hiddenPaths) }
+                        val sorted = sortAndFilterFiles(visibleFiles)
+                        withContext(Dispatchers.Main) {
+                            if (!isAdded) return@withContext
+                            lastRootError = null
+                            submitAdapterList(sorted, false, hiddenPaths, showHidden)
+                        }
+                    }
+                    is RootListResult.Failure -> {
+                        android.util.Log.w(
+                            "FileBrowserFragment",
+                            "Root listing failed for ${targetDir.absolutePath}: reason=${result.reason}, exitCode=${result.exitCode}, mountMaster=${RootShellWrapper.isMountMaster()}"
+                        )
+                        withContext(Dispatchers.Main) {
+                            if (!isAdded) return@withContext
+                            lastRootError = result
+                            submitAdapterList(emptyList(), false, hiddenPaths, showHidden)
+                        }
+                    }
                 }
             }
             return
@@ -4981,15 +5000,60 @@ class FileBrowserFragment : Fragment() {
         }
     }
     private fun updateEmptyState(isEmpty: Boolean) {
+        val imgRootErrorIcon = view?.findViewById<ImageView>(R.id.imgRootErrorIcon)
         if (isEmpty) {
             layoutEmpty.visibility = View.VISIBLE
             recyclerFiles.visibility = View.GONE
+
+            val ctx = context
+            val layoutProtected = view?.findViewById<View>(R.id.layoutProtectedPrompt)
+            val txtEmptyFolder = view?.findViewById<View>(R.id.txtEmptyFolder)
+            val txtProtectedTitle = view?.findViewById<TextView>(R.id.txtProtectedTitle)
+            val txtProtectedDesc = view?.findViewById<TextView>(R.id.txtProtectedDesc)
+            val btnEnableElevated = view?.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnEnableElevated)
+            val btnGrantSaf = view?.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnGrantSaf)
+
+            val rootErr = lastRootError
+            if (rootErr != null && ctx != null) {
+                lottieEmptyFolder?.cancelAnimation()
+                lottieEmptyFolder?.visibility = View.GONE
+                imgRootErrorIcon?.visibility = View.VISIBLE
+                layoutProtected?.visibility = View.VISIBLE
+                txtEmptyFolder?.visibility = View.GONE
+                txtProtectedTitle?.text = ctx.getString(R.string.root_error_title)
+                txtProtectedDesc?.text = when (rootErr.reason) {
+                    RootFailureReason.NOT_AUTHORIZED,
+                    RootFailureReason.SHELL_UNAVAILABLE,
+                    RootFailureReason.PERMISSION_DENIED -> ctx.getString(R.string.root_error_desc_denied)
+                    RootFailureReason.TIMEOUT -> ctx.getString(R.string.root_error_desc_timeout)
+                    RootFailureReason.COMMAND_FAILED -> ctx.getString(R.string.root_error_desc_generic)
+                }
+                btnEnableElevated?.visibility = View.VISIBLE
+                btnEnableElevated?.text = ctx.getString(R.string.root_error_retry)
+                btnEnableElevated?.setIconResource(R.drawable.ic_refresh)
+                btnEnableElevated?.setOnClickListener {
+                    btnEnableElevated.isEnabled = false
+                    viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+                        RootShellWrapper.getActiveShell(forceRefresh = true)
+                        withContext(Dispatchers.Main) {
+                            if (!isAdded) return@withContext
+                            btnEnableElevated.isEnabled = true
+                            lastRootError = null
+                            loadDirectory(currentDir)
+                        }
+                    }
+                }
+                btnGrantSaf?.visibility = View.GONE
+                return
+            }
+
+            imgRootErrorIcon?.visibility = View.GONE
             val lottie = lottieEmptyFolder
                 ?: (view?.findViewById<android.view.ViewStub>(R.id.stubLottieEmptyFolder)?.inflate() as? com.airbnb.lottie.LottieAnimationView)
                     ?.also { lottieEmptyFolder = it }
+            lottie?.visibility = View.VISIBLE
             lottie?.playAnimation()
 
-            val ctx = context
             val isProtected = za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.isProtectedPath(currentDir.absolutePath)
             val canUseShizuku = isProtected && za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(currentDir.absolutePath)
             val hasSaf = ctx != null && (za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(currentDir.absolutePath) || za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(ctx, currentDir.absolutePath))
@@ -4997,12 +5061,15 @@ class FileBrowserFragment : Fragment() {
                     (ctx != null && za.kilowatch.ultimatefilemanager.settings.RootPreferenceManager.isRootEnabled(ctx) &&
                      za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isAuthorized(ctx))
 
-            val layoutProtected = view?.findViewById<View>(R.id.layoutProtectedPrompt)
-            val txtEmptyFolder = view?.findViewById<View>(R.id.txtEmptyFolder)
             if (isProtected && !canUseShizuku && !hasSaf && !hasRoot && ctx != null) {
                 layoutProtected?.visibility = View.VISIBLE
                 txtEmptyFolder?.visibility = View.GONE
-                view?.findViewById<View>(R.id.btnEnableElevated)?.setOnClickListener {
+                txtProtectedTitle?.text = ctx.getString(R.string.protected_folder_title)
+                txtProtectedDesc?.text = ctx.getString(R.string.protected_folder_desc)
+                btnEnableElevated?.visibility = View.VISIBLE
+                btnEnableElevated?.text = ctx.getString(R.string.protected_folder_btn_shizuku)
+                btnEnableElevated?.setIconResource(R.drawable.ic_shield_protected)
+                btnEnableElevated?.setOnClickListener {
                     // No isTv branch — ElevatedAccessActivity selects its own layout. Note this is a
                     // Fragment: it launches the Activity, it does not cast to any browser Activity.
                     startActivity(
@@ -5012,7 +5079,10 @@ class FileBrowserFragment : Fragment() {
                         )
                     )
                 }
-                view?.findViewById<View>(R.id.btnGrantSaf)?.setOnClickListener {
+                btnGrantSaf?.visibility = View.VISIBLE
+                btnGrantSaf?.text = ctx.getString(R.string.protected_folder_btn_saf)
+                btnGrantSaf?.setIconResource(R.drawable.ic_folder)
+                btnGrantSaf?.setOnClickListener {
                     launchSafTreePicker(currentDir.absolutePath)
                 }
             } else {
@@ -5023,6 +5093,7 @@ class FileBrowserFragment : Fragment() {
             layoutEmpty.visibility = View.GONE
             recyclerFiles.visibility = View.VISIBLE
             lottieEmptyFolder?.cancelAnimation()
+            imgRootErrorIcon?.visibility = View.GONE
         }
     }
 

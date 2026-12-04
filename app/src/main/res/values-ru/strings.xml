@@ -15243,6 +15243,21 @@ Ultimate File Manager Pro запросит права суперпользова
     <string name="root_symlink_target">
 Цель ссылки
 </string>
+    <string name="root_error_title">
+root-доступ не удался
+</string>
+    <string name="root_error_desc_denied">
+Разрешение суперпользователя было отклонено или отозвано. Предоставьте root-доступ к Ultimate File Manager Pro в корневом менеджере и повторите попытку.
+</string>
+    <string name="root_error_desc_timeout">
+Время ожидания корневой оболочки при чтении этой папки. Попробуйте еще раз или проверьте корневой менеджер.
+</string>
+    <string name="root_error_desc_generic">
+Не удалось прочитать эту папку с правами root. Проверьте свой корневой менеджер и повторите попытку.
+</string>
+    <string name="root_error_retry">
+Повторить попытку
+</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

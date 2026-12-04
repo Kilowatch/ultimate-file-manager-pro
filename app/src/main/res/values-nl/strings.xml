@@ -14971,6 +14971,21 @@ Eigenaar / Groep
     <string name="root_symlink_target">
 Doel koppelen
 </string>
+    <string name="root_error_title">
+Root-toegang is mislukt
+</string>
+    <string name="root_error_desc_denied">
+De toestemming van de superuser is geweigerd of ingetrokken. Verleen root-toegang tot Ultimate File Manager Pro in uw rootmanager en probeer het opnieuw.
+</string>
+    <string name="root_error_desc_timeout">
+Er is een time-out opgetreden in de rootshell tijdens het lezen van deze map. Probeer het opnieuw of controleer uw rootmanager.
+</string>
+    <string name="root_error_desc_generic">
+Kon deze map niet lezen met rootrechten. Controleer uw rootmanager en probeer het opnieuw.
+</string>
+    <string name="root_error_retry">
+Opnieuw proberen
+</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

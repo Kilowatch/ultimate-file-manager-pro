@@ -15243,6 +15243,21 @@ Root-дозвіл заборонено
     <string name="root_symlink_target">
 Link Target
 </string>
+    <string name="root_error_title">
+Помилка кореневого доступу
+</string>
+    <string name="root_error_desc_denied">
+Дозвіл суперкористувача було відмовлено або скасовано. Надайте кореневий доступ до Ultimate File Manager Pro у вашому кореневому менеджері та повторіть спробу.
+</string>
+    <string name="root_error_desc_timeout">
+Минув час очікування кореневої оболонки під час читання цієї папки. Повторіть спробу або перевірте кореневий менеджер.
+</string>
+    <string name="root_error_desc_generic">
+Не вдалося прочитати цю папку з правами root. Перевірте свій кореневий менеджер і повторіть спробу.
+</string>
+    <string name="root_error_retry">
+Повторіть спробу
+</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

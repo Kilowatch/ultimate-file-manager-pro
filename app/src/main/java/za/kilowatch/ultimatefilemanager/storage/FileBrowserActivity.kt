@@ -103,6 +103,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
     private lateinit var recyclerFiles: RecyclerView
     private lateinit var layoutEmpty: LinearLayout
     private var lottieEmptyFolder: com.airbnb.lottie.LottieAnimationView? = null
+    private var lastRootError: RootListResult.Failure? = null
     private lateinit var layoutSelectionBar: LinearLayout
     private lateinit var txtSelectionCount: TextView
     private lateinit var btnCloseSelection: ImageView
@@ -5970,6 +5971,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         // 1. If indexing is NOT declined, collect from Room Flow for reactive updates.
         // 2. If indexing IS declined, fetch directly from filesystem via listFiles().
         folderFlowJob?.cancel()
+        lastRootError = null
 
         val isRootDir = isRootStorage || targetDir is za.kilowatch.ultimatefilemanager.storage.RootFile || za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(targetDir.absolutePath)
         if (isRootDir) {
@@ -5977,14 +5979,31 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 val showHidden = effectiveShowHidden()
                 val hiddenPaths = za.kilowatch.ultimatefilemanager.settings.HiddenFilesDatabase.getInstance(applicationContext).hiddenFileDao().getAllPaths().toSet()
                 coroutineContext.ensureActive()
-                val rawFiles = za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.listFiles(targetDir.absolutePath)
-                val visibleFiles = rawFiles.filter { isFileVisible(it, showHidden, hiddenPaths) }
-                val sorted = sortAndFilterFiles(visibleFiles)
-                withContext(Dispatchers.Main) {
-                    submitAdapterList {
-                        fileAdapter.submitList(sorted, showAllAsIndexed = false, hiddenPaths = hiddenPaths, showHidden = showHidden)
-                        updateEmptyState(sorted.isEmpty())
-                        applyFileFocus()
+                when (val result = za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.listFilesDetailed(targetDir.absolutePath)) {
+                    is RootListResult.Success -> {
+                        val visibleFiles = result.files.filter { isFileVisible(it, showHidden, hiddenPaths) }
+                        val sorted = sortAndFilterFiles(visibleFiles)
+                        withContext(Dispatchers.Main) {
+                            lastRootError = null
+                            submitAdapterList {
+                                fileAdapter.submitList(sorted, showAllAsIndexed = false, hiddenPaths = hiddenPaths, showHidden = showHidden)
+                                updateEmptyState(sorted.isEmpty())
+                                applyFileFocus()
+                            }
+                        }
+                    }
+                    is RootListResult.Failure -> {
+                        Log.w(
+                            "FileBrowser",
+                            "Root listing failed for ${targetDir.absolutePath}: reason=${result.reason}, exitCode=${result.exitCode}, mountMaster=${RootShellWrapper.isMountMaster()}"
+                        )
+                        withContext(Dispatchers.Main) {
+                            lastRootError = result
+                            submitAdapterList {
+                                fileAdapter.submitList(emptyList(), showAllAsIndexed = false, hiddenPaths = hiddenPaths, showHidden = showHidden)
+                                updateEmptyState(true)
+                            }
+                        }
                     }
                 }
             }
@@ -7571,12 +7590,56 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
     }
 
     private fun updateEmptyState(isEmpty: Boolean) {
+        val imgRootErrorIcon = findViewById<ImageView>(R.id.imgRootErrorIcon)
         if (isEmpty) {
             layoutEmpty.visibility = View.VISIBLE
             recyclerFiles.visibility = View.GONE
+
+            val layoutProtected = findViewById<View>(R.id.layoutProtectedPrompt)
+            val txtEmptyFolder = findViewById<TextView>(R.id.txtEmptyFolder)
+            val txtProtectedTitle = findViewById<TextView>(R.id.txtProtectedTitle)
+            val txtProtectedDesc = findViewById<TextView>(R.id.txtProtectedDesc)
+            val btnEnableElevated = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnEnableElevated)
+            val btnGrantSaf = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnGrantSaf)
+
+            val rootErr = lastRootError
+            if (rootErr != null) {
+                lottieEmptyFolder?.cancelAnimation()
+                lottieEmptyFolder?.visibility = View.GONE
+                imgRootErrorIcon?.visibility = View.VISIBLE
+                layoutProtected?.visibility = View.VISIBLE
+                txtEmptyFolder?.visibility = View.GONE
+                txtProtectedTitle?.text = getString(R.string.root_error_title)
+                txtProtectedDesc?.text = when (rootErr.reason) {
+                    RootFailureReason.NOT_AUTHORIZED,
+                    RootFailureReason.SHELL_UNAVAILABLE,
+                    RootFailureReason.PERMISSION_DENIED -> getString(R.string.root_error_desc_denied)
+                    RootFailureReason.TIMEOUT -> getString(R.string.root_error_desc_timeout)
+                    RootFailureReason.COMMAND_FAILED -> getString(R.string.root_error_desc_generic)
+                }
+                btnEnableElevated?.visibility = View.VISIBLE
+                btnEnableElevated?.text = getString(R.string.root_error_retry)
+                btnEnableElevated?.setIconResource(R.drawable.ic_refresh)
+                btnEnableElevated?.setOnClickListener {
+                    btnEnableElevated.isEnabled = false
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        RootShellWrapper.getActiveShell(forceRefresh = true)
+                        withContext(Dispatchers.Main) {
+                            btnEnableElevated.isEnabled = true
+                            lastRootError = null
+                            loadDirectory(currentDir)
+                        }
+                    }
+                }
+                btnGrantSaf?.visibility = View.GONE
+                return
+            }
+
+            imgRootErrorIcon?.visibility = View.GONE
             val lottie = lottieEmptyFolder
                 ?: (findViewById<android.view.ViewStub>(R.id.stubLottieEmptyFolder)?.inflate() as? com.airbnb.lottie.LottieAnimationView)
                     ?.also { lottieEmptyFolder = it }
+            lottie?.visibility = View.VISIBLE
             lottie?.playAnimation()
 
             val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(currentDir.absolutePath) ||
@@ -7591,13 +7654,6 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             val hasRoot = currentDir is za.kilowatch.ultimatefilemanager.storage.RootFile ||
                           (za.kilowatch.ultimatefilemanager.settings.RootPreferenceManager.isRootEnabled(this) &&
                            za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isAuthorized(this))
-
-            val layoutProtected = findViewById<View>(R.id.layoutProtectedPrompt)
-            val txtEmptyFolder = findViewById<TextView>(R.id.txtEmptyFolder)
-            val txtProtectedTitle = findViewById<TextView>(R.id.txtProtectedTitle)
-            val txtProtectedDesc = findViewById<TextView>(R.id.txtProtectedDesc)
-            val btnEnableElevated = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnEnableElevated)
-            val btnGrantSaf = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnGrantSaf)
 
             if (isRestrictedRoot) {
                 layoutProtected?.visibility = View.VISIBLE
@@ -7642,6 +7698,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             layoutEmpty.visibility = View.GONE
             recyclerFiles.visibility = View.VISIBLE
             lottieEmptyFolder?.cancelAnimation()
+            imgRootErrorIcon?.visibility = View.GONE
         }
     }
 

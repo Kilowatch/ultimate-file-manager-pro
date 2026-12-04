@@ -15243,6 +15243,21 @@ SELinux 上下文
     <string name="root_symlink_target">
 链接目标
 </string>
+    <string name="root_error_title">
+root 访问失败
+</string>
+    <string name="root_error_desc_denied">
+超级用户权限被拒绝或撤销。在根管理器中授予对 Ultimate File Manager Pro 的根访问权限，然后重试。
+</string>
+    <string name="root_error_desc_timeout">
+读取此文件夹时 root shell 超时。再试一次或检查您的根管理器。
+</string>
+    <string name="root_error_desc_generic">
+无法使用 root 权限读取此文件夹。检查您的根管理器并重试。
+</string>
+    <string name="root_error_retry">
+重试
+</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

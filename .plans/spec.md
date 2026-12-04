@@ -1,98 +1,58 @@
-# Specification: Bottom Floating Bar & Edit Mode Action Bar Improvements
+# Specification: Restore Root Storage Access & Error Reporting Hotfix
 
 ## Overview
-Based on GitHub Issue #72 (*"[Feature] Bottom Navigation Bar improvements"*), this feature upgrades both mobile floating bottom bars in Ultimate File Manager Pro: the main menu **Bottom Floating Bar** (Quick Access dock) and the file-selection **Edit Mode Action Bar**. Users gain three opt-in controls: hiding the trailing `+` button on the main menu dock, enabling modern frosted glass effects with live backdrop blur and fluid animations on both bars, and enabling scroll-aware auto-hide on both bars. All new visual and behavioral changes are disabled by default so upgrading users see zero unexpected changes until they opt in.
+Since v2.2.7, rooted users who have granted superuser access to Ultimate File Manager Pro experience a regression where opening **Root Storage** (`/`) displays *"This folder is empty"* instead of listing the root filesystem. This hotfix restores reliable Root Storage directory listing, navigation, and file operations across rooted environments, and replaces misleading empty-folder states with a clear, actionable error and retry state whenever root enumeration fails.
 
 ## Platform & Flavour Scope
-- **Platforms:** Mobile only (phones, tablets, foldables). Android TV is explicitly excluded and remains unchanged.
-- **Store Flavours:** All mobile store flavours — Google Play, Amazon, and FOSS (F-Droid).
-- **Browser Modes (if applicable):** Standalone, Tabbed, and Twin Window (for both Local/SAF and Network/Cloud storage), plus Flat View, Recent Files, and Search wherever the Edit Mode Action Bar is displayed.
+- **Platforms:** Mobile only (matching existing `RootPreferenceManager` SEC-POLICY; Android TV remains intentionally excluded from Root Access)
+- **Store Flavours:** All (Google, Amazon, FOSS / F-Droid)
+- **Browser Modes (if applicable):** Standalone, Tabbed, Twin Window
 
 ## User Stories
-- As an upgrading user, I want my Bottom Floating Bar and Edit Mode Action Bar to look and behave identically to before after updating, so nothing changes unless I explicitly opt in.
-- As a minimalist user who has finished setting up my main menu shortcuts, I want to hide the trailing `+` button on the Bottom Floating Bar so the dock looks clean and uncluttered while still letting me manage shortcuts in Settings.
-- As a mobile user who wants a modern interface, I want to enable a sleek frosted-glass look with real live backdrop blur, subtle highlights, and smooth animations on both the Bottom Floating Bar and the Edit Mode Action Bar.
-- As a user browsing long lists of storages or files, I want both the Bottom Floating Bar and the Edit Mode Action Bar to auto-hide while scrolling down and smoothly reappear when scrolling up or reaching the top, so I get maximum screen space without the bars ever getting stuck hidden.
-- As a user who uses Edge Swipe Menu or turns Quick Access off, I still want to configure Bar Effects & Animations and Auto-hide on Scroll for my Edit Mode Action Bar without being forced to switch to Bottom Floating Bar mode.
+- As a user on any rooted Android device, I want UFM to reliably detect that my device is rooted and grant access to **Root Storage** (`/`) just as it did prior to v2.2.7 so that no rooted device is mistakenly treated as unrooted or locked out.
+- As a rooted power user, I want opening **Root Storage** (`/`) to immediately display all root directories, files, and symlinks so that I can browse and manage system and protected folders as expected.
+- As a rooted power user, I want to navigate into root-protected subdirectories (such as `/data`, `/data/data`, `/system`, `/vendor`) and perform standard file operations (open/view, copy, move, rename, delete, properties) reliably without silent failures.
+- As a user encountering a root permission denial, timeout, or enumeration failure, I want to see a clear error message with a **Retry** action rather than a misleading *"This folder is empty"* screen so that I know root access failed and can recover immediately.
 
 ## Functional Requirements
-
-### Settings & Defaults (Zero-Change Upgrade Parity)
-- **FR-01**: Provide three independent mobile settings under **Settings → Quick Access**:
-  1. **Show Add (+) Button** — **ON** by default.
-  2. **Bar Effects & Animations** — **OFF** by default.
-  3. **Auto-hide on Scroll** — **OFF** by default.
-- **FR-02**: With default settings, neither the Bottom Floating Bar nor the Edit Mode Action Bar changes appearance, corner shape, shadow, or scroll behavior compared to the existing app.
-- **FR-03**: Settings visibility rules under **Settings → Quick Access** (updated immediately when the user changes Quick Access Style):
-  - **Show Add (+) Button**: Visible **only** when Quick Access Style is set to **Bottom Floating Bar**; hidden when set to **Disabled** or **Edge Swipe Menu**.
-  - **Bar Effects & Animations**: Visible in **all** Quick Access modes (Disabled, Bottom Floating Bar, Edge Swipe Menu), with a clear description noting it applies to both the Bottom Floating Bar and the Edit Mode Action Bar.
-  - **Auto-hide on Scroll**: Visible in **all** Quick Access modes (Disabled, Bottom Floating Bar, Edge Swipe Menu), with a clear description noting it applies to both the Bottom Floating Bar and the Edit Mode Action Bar.
-- **FR-04**: All three settings must persist across app restarts and be included in Settings Backup & Restore.
-- **FR-05**: None of the three settings appear on Android TV.
-
-### Hide "+" Button (Main Menu Bottom Floating Bar)
-- **FR-06**: When **Show Add (+) Button** is **ON**, the trailing `+ Add` tile appears at the end of the Bottom Floating Bar as today.
-- **FR-07**: When **Show Add (+) Button** is **OFF**, the trailing `+ Add` tile is omitted completely with no trailing blank gap.
-- **FR-08**: When **Show Add (+) Button** is **OFF** and zero shortcuts are docked, the entire Bottom Floating Bar is hidden and main-menu bottom scroll clearance returns to normal so an empty bar is never shown.
-- **FR-09**: Users remain able to add, remove, and reorder docked shortcuts from **Settings → Quick Access → Manage Floating Bar** even when the `+` button is hidden.
-
-### Modern Glass Effects, Real Backdrop Blur & Animations (Both Bars)
-- **FR-10 (Frosted Glass Pill & Live Backdrop Blur)**: When **Bar Effects & Animations** is **ON**, **both** the main menu Bottom Floating Bar and the Edit Mode Action Bar display a clearly distinguishable modern liquid-glass style modeled after the Issue #72 reference video:
-  - Translucent frosted glass capsule surface with a subtle top-edge specular light sheen, soft glossy rim bevel, and clean outer shadow that never bleeds dark grey through the translucent interior.
-  - Real, live backdrop blur of the content scrolling behind each bar on supported modern Android versions (Android 12+), with a rich translucent frosted fallback on older supported Android versions (Android 8.0–11).
-  - Full readability and visual balance across Light, Dark, and AMOLED themes, as well as user-configured custom tile colors on the main menu.
-- **FR-11 (Capsule Shape & Tile Clearance)**: When **Bar Effects & Animations** is **ON**, the main menu Bottom Floating Bar uses a sleek floating pill/capsule shape with sufficient inner horizontal padding so the first and last docked tiles are never clipped by the rounded ends.
-- **FR-12 (Interactive Liquid-Glass Lens & Fluid Animations)**: When **Bar Effects & Animations** is **ON**, both bars include smooth, modern liquid-glass interactions and animations:
-  - **Interactive Glass Lens / Indicator Pill**: Pressing or sliding across items on the bar displays a glowing, translucent liquid-glass lens pill with a crisp bright glass border that expands slightly on touch, glides smoothly across items with fluid spring motion, and applies a liquid-glass magnification/refraction lens effect (on supported Android 13+ devices, with a smooth frosted-pill highlight fallback on Android 8–12) over the icon and label beneath it before settling cleanly on release.
-  - **Entrance & exit animations**: Smooth slide-up, fade-in, and subtle scale entrance when shown, and clean slide-down/fade exit when dismissed.
-  - **Tactile press feedback**: Subtle scale/spring response on tap without interfering with horizontal scrolling or tap recognition.
-  - **Animated dock updates**: Smooth animated transitions when docked items are added, removed, or reordered on the main menu bar.
-- **FR-13**: When Android's system "Remove animations" accessibility setting is enabled while **Bar Effects & Animations** is **ON**, the static frosted glass look and live blur remain visible, and only motion animations are skipped (instant show/hide/press).
-- **FR-14**: When **Bar Effects & Animations** is **OFF**, both bars display their exact original flat styling, corner shape, shadow, and behavior.
-
-### Auto-Hide on Scroll (Both Bars)
-- **FR-15**: When **Auto-hide on Scroll** is **ON**:
-  - **Main Menu Bottom Floating Bar**: Scrolling the main storage list downward past a small dead-zone threshold smoothly slides the bar off the bottom of the screen; scrolling upward past the threshold or reaching the top smoothly slides it back in.
-  - **Edit Mode Action Bar**: While in selection mode in any supported browser or file list screen, scrolling the file list downward past a small dead-zone threshold smoothly slides the Edit Mode Action Bar off the bottom of the screen; scrolling upward past the threshold or reaching the top smoothly slides it back in.
-- **FR-16**: Auto-hide works regardless of whether **Bar Effects & Animations** is ON or OFF (using smooth slide transitions when animations are active, or crisp/instant hide-and-show when system animations are disabled).
-- **FR-17**: While auto-hidden, neither bar may intercept touches or trigger accidental taps.
-- **FR-18**: Neither bar may ever get stranded hidden. Each bar must automatically reappear when:
-  - The user scrolls back up or reaches the top of the list.
-  - The screen resumes or orientation/configuration changes.
-  - The list shrinks so it is no longer scrollable.
-  - Selection state changes (for the Edit Mode Action Bar, e.g., selecting or deselecting another item).
-  - The user turns **Auto-hide on Scroll** OFF.
-- **FR-19**: Hiding or revealing either bar must never cause the underlying list to jump, shift, or clip the bottom-most items.
+- **FR-01 (Universal Passive Root Detection & Access Parity):** UFM's passive root-detection check remains the strict gate for showing/enabling the Root Access toggle in Settings (zero `su` calls at startup), and must be expanded (additional known binaries, root manager packages with Android 11+ package visibility `<queries>`, and filesystem/kernel markers) to reliably identify any rooted Android device (including Magisk, KernelSU, KernelSU Next, APatch, SuperSU, and generic or custom-path `su` setups) without false negatives, ensuring **Root Storage** is detectable, accessible, and functional just as it was before the v2.2.7 regression.
+- **FR-02 (Root Directory Enumeration):** When root access is granted and the user opens **Root Storage** (`/`), the browser must accurately list all entries in `/` (directories, files, and symlinks), respecting the active *Show hidden files* preference and sort/filter settings.
+- **FR-03 (Subdirectory Navigation & Symlinks):** Navigating from `/` into root-protected directories (e.g., `/data`, `/data/data`, `/system`, `/vendor`, `/proc`) and following symlinks at `/` (e.g., `/sdcard`, `/bin`, `/etc`) must list their contents accurately without falling back to an empty list when root access is available.
+- **FR-04 (Root Environment Compatibility):** Root detection, directory listing, metadata reading (name, size, timestamp, permissions, symlink target, directory status), and file operations must work consistently across all common Android root providers (Magisk, KernelSU, KernelSU Next, APatch, SuperSU, and generic `su`) and standard device shell toolsets (Toybox, BusyBox, and stock Android shells), regardless of locale, SELinux context output, or whitespace/special characters in file names.
+- **FR-05 (Root File Operations Parity):** Standard file operations performed inside Root Storage (view/open, copy, move, rename, delete, create file/folder, view properties) must continue to function reliably with root privileges when navigating from Root Storage.
+- **FR-06 (Distinguish Empty Folder vs. Root Failure):** The browser must distinguish between a genuinely empty directory and a failed root listing (e.g., permission denied, shell error, output parse failure, or command timeout). A genuinely empty directory may show *"This folder is empty"*; a failed root enumeration must never show *"This folder is empty"*.
+- **FR-07 (Actionable Error & Retry State):** When root enumeration fails inside Root Storage or any root-protected directory, the browser must display a clear, localized error state explaining that root access or directory listing failed, accompanied by a **Retry** action that re-checks root availability and reloads the current directory.
+- **FR-08 (Container Parity):** Root Storage detection, listing, navigation, file operations, and error/retry states must behave identically across Standalone, Tabbed, and Twin Window browser modes on Mobile.
 
 ## Non-Functional Requirements
-- **NFR-01 (Smoothness & Performance)**: Live backdrop blur and scroll-driven auto-hide must maintain smooth, responsive scrolling without noticeable lag, stuttering, or frame drops on mid-range devices.
-- **NFR-02 (Platform Compatibility)**: Must work reliably across all supported Android versions (Android 8.0 through current Android releases) with zero crashes, including on devices using hardware-accelerated images and thumbnails.
-- **NFR-03 (Accessibility)**: Respect system "Remove animations" for motion while preserving visual clarity and contrast in Light, Dark, and AMOLED themes.
-- **NFR-04 (Localization Integrity)**: Only add new translatable strings; do not alter existing English strings or break existing translations.
-- **NFR-05 (Cross-Container Consistency)**: The Edit Mode Action Bar behavior (glass styling, blur, animations, and auto-hide) must work identically across Standalone, Tabbed, and Twin Window modes for both Local/SAF and Network/Cloud storage.
-- **NFR-06 (Dependencies)**: External open-source Android libraries (FOSS/F-Droid compatible) are permitted if required to deliver genuine, high-performance live backdrop blur and liquid-glass effects reliably.
+- **NFR-01 (Responsiveness & ANR Safety):** All root checks, directory listings, and retry attempts must execute off the main thread with bounded timeouts so the UI remains responsive and never triggers an ANR.
+- **NFR-02 (Startup & Non-Rooted Impact):** Non-rooted devices and users who do not open Root Storage must not experience extra superuser prompts, startup delays, or regressions in normal Local, SD/USB/SAF, Network, or Cloud browsing.
+- **NFR-03 (Localization):** Any newly introduced user-facing error or retry strings must be localized via standard string resources and synchronized across supported locales without breaking existing translations.
+- **NFR-04 (Security & Command Safety):** File paths containing spaces, quotes, newlines, or shell metacharacters inside Root Storage must be handled safely without command injection or broken listing output.
 
 ## Edge Cases & Error States
-- **Empty dock with `+` hidden**: When the user removes the last docked shortcut while **Show Add (+) Button** is OFF, the Bottom Floating Bar hides completely rather than showing an empty pill.
-- **Short / non-scrollable lists**: When all items fit on screen without scrolling, auto-hide does not trigger; if a list shrinks while a bar is hidden, the bar immediately reappears.
-- **Rapid scroll reversals**: Quickly flicking down then up does not leave either bar stuck half-translated, invisible, or desynced from its touchable state.
-- **Hardware-accelerated thumbnails & custom icons**: Scrolling image thumbnails, custom tile icons, or animated views behind either blurred bar must never crash or blank out the blur.
-- **Twin Window mode**: Auto-hide and blur in one pane must not interfere with or hide the Edit Mode Action Bar in the other pane.
-- **Exiting selection mode while Edit Mode bar is auto-hidden**: Exiting Edit Mode cleanly resets the Edit Mode Action Bar state so the next selection always shows it visibly at the bottom.
-- **Picker modes & Android TV**: File/folder picker flows and Android TV screens never show the main menu Bottom Floating Bar or the new mobile settings.
+- **Diverse root implementations & detection:** Devices using Magisk (including DenyList/Zygisk configurations where UFM is granted root), KernelSU / KernelSU Next (mountless / app-profile root where `su` may only be visible or executable once granted), APatch, SuperSU, or non-standard `su` locations must still be reliably detected as rooted and able to access Root Storage.
+- **Root granted before launch vs. granted on demand:** Opening Root Storage when root was previously granted (no prompt shown) or granted interactively on first access must both immediately populate `/`.
+- **Root revoked mid-session:** If the user revokes UFM's superuser grant in Magisk/KernelSU/APatch while browsing Root Storage and navigates or refreshes, the browser must display the root error/retry state instead of *"This folder is empty"*.
+- **Root daemon timeout or busy shell:** If the `su` process hangs or times out during enumeration, the operation must abort cleanly within a bounded time and display the error/retry state without freezing the UI.
+- **Special characters & symlinks:** Entries at `/` or in subdirectories with spaces, unicode characters, broken symlinks, or special device/socket/FIFO nodes must not abort listing of the remaining entries in the directory.
+- **Read-only system partitions:** Navigating read-only partitions (e.g., `/system`, `/vendor`) must still list contents normally, and write operations on read-only partitions must surface a clear failure message rather than failing silently.
+- **Empty root subdirectory:** Navigating into a genuinely empty directory inside Root Storage (e.g., an empty folder under `/data/local/tmp/`) must still show *"This folder is empty"* (not an error).
+- **Twin Window & Tabbed switching:** Switching tabs or refreshing either pane in Twin Window while viewing Root Storage must preserve root listing state independently per tab/pane.
 
 ## Out of Scope
-- Any visual or behavioral changes on Android TV.
-- Changes to the Edge Swipe Menu drawer appearance or behavior.
-- Adding, removing, or reconfiguring which action buttons appear on the Edit Mode Action Bar (already managed by Toolbar Icons settings).
-- Re-implementing the entire main menu or file browser screens in a different UI framework.
+- Enabling Root Access or Root Storage on Android TV (remains Mobile-only per `RootPreferenceManager` SEC-POLICY).
+- Adding new root-only features (such as a partition remount manager, SELinux policy editor, or custom root shell terminal).
+- Modifying non-root elevated access backends (Shizuku, Porter, Shevery) or Android/data SAF workflows unless directly impacted by Root Storage.
+- Adding new Main Menu tiles or changing Root Storage tile visibility rules on non-rooted devices.
+- Version bumping for release (handled separately during `/release`).
 
 ## Success Criteria
-- [ ] Upgrading users with untouched settings see zero visual or behavioral changes on both bars (Show `+` ON, Effects OFF, Auto-hide OFF).
-- [ ] Under Settings → Quick Access on Mobile, **Show Add (+) Button** is visible only in Bottom Floating Bar mode, while **Bar Effects & Animations** and **Auto-hide on Scroll** are visible in all Quick Access modes; none appear on Android TV.
-- [ ] All three settings persist across restarts and Settings Backup & Restore.
-- [ ] Turning **Show Add (+) Button** OFF removes the `+` tile cleanly; with 0 docked items, the bar hides completely.
-- [ ] Turning **Bar Effects & Animations** ON produces a clearly visible frosted glass pill with specular highlight, crisp border, and real live backdrop blur on Android 12+ (and rich frosted glass on Android 8–11) on **both** the Bottom Floating Bar and the Edit Mode Action Bar across Light, Dark, AMOLED, and custom tile colors, with no clipped outer tiles and no muddy shadow bleed.
-- [ ] Turning **Bar Effects & Animations** ON enables the interactive liquid-glass lens indicator (with smooth gliding/spring motion and magnification/refraction on Android 13+, frosted pill highlight fallback on Android 8–12), smooth entrance/exit, tactile press feedback, and animated dock updates; when system "Remove animations" is ON, static glass & blur remain visible while motion is skipped.
-- [ ] Turning **Auto-hide on Scroll** ON hides and reveals **both** the Bottom Floating Bar and the Edit Mode Action Bar smoothly on scroll across all supported screens (Standalone, Tabbed, Twin Window, Flat View, Recent Files, Search), with zero ghost taps, zero list jumps, and never getting stranded hidden.
-- [ ] Android TV, Picker modes, and Edge Swipe Menu remain completely unaffected.
+- [ ] Any rooted device (Magisk, KernelSU / KernelSU Next, APatch, SuperSU, and generic/custom-path `su`) is reliably detected as rooted and can access **Root Storage** (`/`) just as it could prior to v2.2.7, without false negatives or unwanted prompts on non-rooted devices.
+- [ ] Opening **Root Storage** (`/`) on a rooted device with root access granted displays all root filesystem entries instead of *"This folder is empty"* across Standalone, Tabbed, and Twin Window modes.
+- [ ] Navigating into root-protected subdirectories (e.g., `/data`, `/data/data`, `/system`) and symlinks at `/` lists their contents accurately across Magisk, KernelSU/KernelSU Next, APatch, and generic `su` environments (Toybox and BusyBox).
+- [ ] Standard file operations (open/view, copy, move, rename, delete, properties) continue to work reliably inside Root Storage.
+- [ ] When root enumeration fails (revoked grant, denied permission, or shell timeout), the browser displays a clear error state with a working **Retry** action rather than *"This folder is empty"*.
+- [ ] A genuinely empty directory inside Root Storage still displays *"This folder is empty"*.
+- [ ] All root operations run off the main thread with bounded timeouts and no ANRs; non-rooted browsing experiences zero regressions or unwanted root prompts.
+- [ ] Automated tests verify root shell fallback behavior, root listing parsing/edge cases (Toybox 8-column & BusyBox 9-column, symlinks, special characters), and distinction between empty directories and enumeration failures.

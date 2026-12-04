@@ -16,6 +16,12 @@ import java.io.OutputStream
 object RootShellWrapper {
 
     private const val TAG = "RootShellWrapper"
+    private const val SHELL_TIMEOUT_SECONDS = 15L
+
+    private val shellLock = Any()
+
+    @Volatile
+    private var managedShell: Shell? = null
 
     @Volatile
     private var isMountMasterActive = true
@@ -26,37 +32,93 @@ object RootShellWrapper {
     fun isMountMaster(): Boolean = isMountMasterActive
 
     /**
-     * Acquires an active root shell instance with automatic fallback.
-     * If spawning with FLAG_MOUNT_MASTER fails on legacy su binaries, falls back
-     * gracefully to FLAG_REDIRECT_STDERR without mount-master.
+     * Acquires an active root shell instance with automatic mount-master → standard `su` fallback.
+     *
+     * Uses isolated [Shell.Builder.build] instances so a non-root fallback shell from libsu's
+     * global singleton never poisons subsequent root requests. Non-root or dead shells are
+     * immediately closed and never cached.
      */
-    fun getActiveShell(): Shell? {
-        return try {
-            val shell = Shell.getShell()
-            if (shell.isRoot) {
-                shell
-            } else {
-                null
-            }
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to get shell with master mount flags, attempting fallback", e)
-            try {
-                Shell.setDefaultBuilder(
-                    Shell.Builder.create()
-                        .setTimeout(15)
-                )
-                val fallbackShell = Shell.getShell()
-                if (fallbackShell.isRoot) {
-                    isMountMasterActive = false
-                    fallbackShell
-                } else {
-                    null
+    fun getActiveShell(forceRefresh: Boolean = false): Shell? {
+        if (!forceRefresh) {
+            managedShell?.let { existing ->
+                if (existing.isAlive && existing.isRoot) {
+                    return existing
                 }
-            } catch (fallbackEx: Exception) {
-                Log.e(TAG, "Root shell acquisition completely failed", fallbackEx)
-                null
             }
         }
+
+        synchronized(shellLock) {
+            if (!forceRefresh) {
+                managedShell?.let { existing ->
+                    if (existing.isAlive && existing.isRoot) {
+                        return existing
+                    }
+                }
+            }
+
+            managedShell?.let { stale ->
+                runCatching { stale.close() }
+                managedShell = null
+            }
+
+            // Attempt 1: Global mount namespace (--mount-master)
+            val mountMasterShell = try {
+                Shell.Builder.create()
+                    .setFlags(Shell.FLAG_MOUNT_MASTER)
+                    .setTimeout(SHELL_TIMEOUT_SECONDS)
+                    .build()
+            } catch (e: Exception) {
+                Log.w(TAG, "Mount-master shell build threw exception, falling back to standard su", e)
+                null
+            }
+
+            if (mountMasterShell != null && mountMasterShell.isAlive && mountMasterShell.isRoot) {
+                managedShell = mountMasterShell
+                isMountMasterActive = true
+                return mountMasterShell
+            } else if (mountMasterShell != null) {
+                Log.w(
+                    TAG,
+                    "Mount-master shell unavailable (isRoot=${mountMasterShell.isRoot}, isAlive=${mountMasterShell.isAlive}); closing and falling back to standard su"
+                )
+                runCatching { mountMasterShell.close() }
+            }
+
+            // Attempt 2: Standard su without --mount-master
+            val standardShell = try {
+                Shell.Builder.create()
+                    .setTimeout(SHELL_TIMEOUT_SECONDS)
+                    .build()
+            } catch (e: Exception) {
+                Log.e(TAG, "Standard root shell acquisition failed", e)
+                null
+            }
+
+            if (standardShell != null && standardShell.isAlive && standardShell.isRoot) {
+                managedShell = standardShell
+                isMountMasterActive = false
+                return standardShell
+            } else if (standardShell != null) {
+                Log.w(
+                    TAG,
+                    "Standard shell returned non-root (isRoot=${standardShell.isRoot}, isAlive=${standardShell.isAlive}); closing without caching"
+                )
+                runCatching { standardShell.close() }
+            }
+
+            return null
+        }
+    }
+
+    /**
+     * Closes and clears any cached root shell instance.
+     */
+    fun closeShell() {
+        synchronized(shellLock) {
+            managedShell?.let { runCatching { it.close() } }
+            managedShell = null
+        }
+        runCatching { Shell.getCachedShell()?.close() }
     }
 
     /**
@@ -69,9 +131,12 @@ object RootShellWrapper {
         }
         return try {
             if (Looper.myLooper() == Looper.getMainLooper()) {
-                Shell.isAppGrantedRoot() == true || Shell.getCachedShell()?.isRoot == true
+                managedShell?.let { it.isAlive && it.isRoot } == true ||
+                    Shell.isAppGrantedRoot() == true ||
+                    Shell.getCachedShell()?.isRoot == true
             } else {
-                Shell.isAppGrantedRoot() == true || (Shell.isAppGrantedRoot() == null && getActiveShell()?.isRoot == true)
+                managedShell?.let { it.isAlive && it.isRoot } == true ||
+                    getActiveShell()?.isRoot == true
             }
         } catch (_: Exception) {
             false
@@ -107,21 +172,25 @@ object RootShellWrapper {
     }
 
     fun escapeShellPath(path: String): String {
-        return path.replace("'", "'\\''")
+        return RootListingParser.escapeShellPath(path)
     }
 
-    fun runCommand(cmd: String): Pair<Int, List<String>> {
+    private fun runCommandOnShell(shell: Shell, cmd: String): Pair<Int, List<String>> {
         return try {
-            val shell = getActiveShell()
-            if (shell == null || !shell.isRoot) {
-                return Pair(-1, emptyList())
-            }
             val result = shell.newJob().add(cmd).exec()
             Pair(result.code, result.out)
         } catch (e: Exception) {
             Log.e(TAG, "Error executing root cmd: $cmd", e)
             Pair(-1, emptyList())
         }
+    }
+
+    fun runCommand(cmd: String): Pair<Int, List<String>> {
+        val shell = getActiveShell()
+        if (shell == null || !shell.isAlive || !shell.isRoot) {
+            return Pair(-1, emptyList())
+        }
+        return runCommandOnShell(shell, cmd)
     }
 
     /**
@@ -164,111 +233,84 @@ object RootShellWrapper {
     }
 
     /**
-     * Lists children of [path] as [RootFile] objects with detailed POSIX metadata.
+     * Lists children of [path] as [RootFile] objects with detailed POSIX metadata,
+     * distinguishing a genuinely empty directory ([RootListResult.Success] with empty list)
+     * from a root shell, permission, or timeout failure ([RootListResult.Failure]).
      */
-    fun listFiles(path: String): List<File> {
-        val normPath = if (path.endsWith("/") && path.length > 1) path.trimEnd('/') else path
+    fun listFilesDetailed(path: String): RootListResult {
+        val normPath = RootListingParser.normalizeRootPath(path)
         val safePath = escapeShellPath(normPath)
 
-        val cmd = "for f in '$safePath'/* '$safePath'/.*; do " +
-                "if [ -e \"\$f\" ] || [ -L \"\$f\" ]; then " +
-                "if [ \"\$f\" != '$safePath/.' ] && [ \"\$f\" != '$safePath/..' ]; then " +
-                "stat -c \"%F|%s|%Y|%A (%a)|%U:%G|%N\" \"\$f\" 2>/dev/null || ls -ld \"\$f\" 2>/dev/null; " +
-                "fi; " +
-                "fi; " +
-                "done"
+        val shell = getActiveShell()
+        if (shell == null || !shell.isAlive || !shell.isRoot) {
+            return RootListResult.Failure(
+                reason = RootFailureReason.SHELL_UNAVAILABLE,
+                exitCode = -1,
+                detail = "Root shell unavailable or superuser permission not granted"
+            )
+        }
 
-        val (code, output) = runCommand(cmd)
-        val results = mutableListOf<File>()
+        // Verify target directory exists and is accessible before enumerating
+        val (dirCode, dirOut) = runCommandOnShell(shell, "test -d '$safePath'")
+        if (dirCode != 0) {
+            if (!shell.isAlive) {
+                closeShell()
+                return RootListResult.Failure(
+                    reason = RootFailureReason.TIMEOUT,
+                    exitCode = dirCode,
+                    detail = "Root shell disconnected or timed out"
+                )
+            }
+            val denied = dirOut.any { it.contains("Permission denied", ignoreCase = true) }
+            return RootListResult.Failure(
+                reason = if (denied) RootFailureReason.PERMISSION_DENIED else RootFailureReason.COMMAND_FAILED,
+                exitCode = dirCode,
+                detail = dirOut.firstOrNull().orEmpty()
+            )
+        }
 
-        if (code == 0 && output.isNotEmpty()) {
-            for (line in output) {
-                val parts = line.split("|", limit = 6)
-                if (parts.size >= 6) {
-                    val fType = parts[0]
-                    val size = parts[1].toLongOrNull() ?: 0L
-                    val modified = (parts[2].toLongOrNull() ?: 0L) * 1000L
-                    val perms = parts[3]
-                    val ownerGroup = parts[4]
-                    val nameRaw = parts[5]
-
-                    var fileName = nameRaw.trim().trim('\'', '`', '"')
-                    var isSymlink = false
-                    var symlinkTarget = ""
-
-                    if (fileName.contains(" -> ")) {
-                        val symParts = fileName.split(" -> ", limit = 2)
-                        fileName = symParts[0].trim().trim('\'', '`', '"')
-                        symlinkTarget = symParts[1].trim().trim('\'', '`', '"')
-                        isSymlink = true
-                    }
-
-                    fileName = fileName.substringAfterLast('/')
-                    if (fileName.isEmpty() || fileName == "." || fileName == "..") continue
-
-                    val isDir = fType.contains("directory", ignoreCase = true)
-
-                    results.add(
-                        RootFile(
-                            parentPath = normPath,
-                            docName = fileName,
-                            isDir = isDir,
-                            docLength = size,
-                            docLastModified = modified,
-                            posixPermissions = perms,
-                            ownerGroup = ownerGroup,
-                            isSymlink = isSymlink,
-                            symlinkTarget = symlinkTarget
-                        )
-                    )
-                }
+        // Primary enumeration: POSIX stat loop (with %N fallback & directory-symlink detection)
+        val statCmd = RootListingParser.buildStatListCommand(normPath)
+        val (statCode, statOut) = runCommandOnShell(shell, statCmd)
+        if (statCode == 0 && statOut.isNotEmpty()) {
+            val parsedStat = RootListingParser.parseStatOutput(normPath, statOut)
+            if (parsedStat.isNotEmpty()) {
+                return RootListResult.Success(parsedStat)
             }
         }
 
-        // Fallback to ls -la if stat loop output was empty
-        if (results.isEmpty()) {
-            val (lsCode, lsOut) = runCommand("ls -la '$safePath' 2>/dev/null")
-            if (lsCode == 0) {
-                for (line in lsOut) {
-                    val trimmed = line.trim()
-                    if (trimmed.startsWith("total") || trimmed.isEmpty()) continue
-                    val tokens = trimmed.split(Regex("\\s+"), limit = 9)
-                    if (tokens.size < 9) continue
-                    val perms = tokens[0]
-                    val owner = tokens[2]
-                    val group = tokens[3]
-                    val size = tokens[4].toLongOrNull() ?: 0L
-                    val rawEntry = tokens[8]
-                    val isSymlink = perms.startsWith("l") || rawEntry.contains("->")
-                    val isDir = perms.startsWith("d")
-
-                    val (name, target) = if (rawEntry.contains("->")) {
-                        val s = rawEntry.split("->", limit = 2)
-                        s[0].trim() to s[1].trim()
-                    } else {
-                        rawEntry.trim() to ""
-                    }
-                    val docName = name.substringAfterLast('/')
-                    if (docName.isEmpty() || docName == "." || docName == "..") continue
-
-                    results.add(
-                        RootFile(
-                            parentPath = normPath,
-                            docName = docName,
-                            isDir = isDir,
-                            docLength = size,
-                            docLastModified = System.currentTimeMillis(),
-                            posixPermissions = perms,
-                            ownerGroup = "$owner:$group",
-                            isSymlink = isSymlink,
-                            symlinkTarget = target
-                        )
-                    )
-                }
+        // Fallback enumeration: ls -la (supports Toybox 8-column ISO & BusyBox 9-column)
+        val (lsCode, lsOut) = runCommandOnShell(shell, "ls -la '$safePath'")
+        if (lsCode != 0) {
+            if (!shell.isAlive) {
+                closeShell()
+                return RootListResult.Failure(
+                    reason = RootFailureReason.TIMEOUT,
+                    exitCode = lsCode,
+                    detail = "Root shell disconnected or timed out during ls"
+                )
             }
+            val denied = lsOut.any { it.contains("Permission denied", ignoreCase = true) }
+            return RootListResult.Failure(
+                reason = if (denied) RootFailureReason.PERMISSION_DENIED else RootFailureReason.COMMAND_FAILED,
+                exitCode = lsCode,
+                detail = lsOut.firstOrNull().orEmpty()
+            )
         }
 
-        return results
+        val parsedLs = RootListingParser.parseLsOutput(normPath, lsOut)
+        return RootListResult.Success(parsedLs)
+    }
+
+    /**
+     * Lists children of [path] as [RootFile] objects with detailed POSIX metadata.
+     * Prefer [listFilesDetailed] when callers need to distinguish empty folders from errors.
+     */
+    fun listFiles(path: String): List<File> {
+        return when (val result = listFilesDetailed(path)) {
+            is RootListResult.Success -> result.files
+            is RootListResult.Failure -> emptyList()
+        }
     }
 
     /**
@@ -431,7 +473,8 @@ object RootShellWrapper {
      * Opens an [InputStream] to read a root-protected file.
      */
     fun openInputStream(path: String): InputStream {
-        if (!isAuthorized()) {
+        // Ensure shell & isMountMasterActive have been probed before spawning su
+        if (getActiveShell() == null) {
             throw java.io.IOException("Root access is not available or not authorized")
         }
         val safePath = escapeShellPath(path)
@@ -441,13 +484,7 @@ object RootShellWrapper {
             arrayOf("su", "-c", "cat '$safePath'")
         }
         val process = try {
-            val p = ProcessBuilder(*suArgs).start()
-            if (isMountMasterActive && !p.isAlive && p.exitValue() != 0) {
-                isMountMasterActive = false
-                ProcessBuilder("su", "-c", "cat '$safePath'").start()
-            } else {
-                p
-            }
+            ProcessBuilder(*suArgs).start()
         } catch (e: Exception) {
             isMountMasterActive = false
             ProcessBuilder("su", "-c", "cat '$safePath'").start()
@@ -459,7 +496,8 @@ object RootShellWrapper {
      * Opens an [OutputStream] to write to a root-protected file.
      */
     fun openOutputStream(path: String): OutputStream {
-        if (!isAuthorized()) {
+        // Ensure shell & isMountMasterActive have been probed before spawning su
+        if (getActiveShell() == null) {
             throw java.io.IOException("Root access is not available or not authorized")
         }
         remount(path, rw = true)
@@ -470,13 +508,7 @@ object RootShellWrapper {
             arrayOf("su", "-c", "cat > '$safePath'")
         }
         val process = try {
-            val p = ProcessBuilder(*suArgs).start()
-            if (isMountMasterActive && !p.isAlive && p.exitValue() != 0) {
-                isMountMasterActive = false
-                ProcessBuilder("su", "-c", "cat > '$safePath'").start()
-            } else {
-                p
-            }
+            ProcessBuilder(*suArgs).start()
         } catch (e: Exception) {
             isMountMasterActive = false
             ProcessBuilder("su", "-c", "cat > '$safePath'").start()

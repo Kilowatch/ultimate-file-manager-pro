@@ -5385,6 +5385,11 @@
     <string name="root_selinux_context">SELinux Context</string>
     <string name="root_owner_group">Owner / Group</string>
     <string name="root_symlink_target">Link Target</string>
+    <string name="root_error_title">Root access failed</string>
+    <string name="root_error_desc_denied">Superuser permission was denied or revoked. Grant root access to Ultimate File Manager Pro in your root manager and try again.</string>
+    <string name="root_error_desc_timeout">The root shell timed out while reading this folder. Try again or check your root manager.</string>
+    <string name="root_error_desc_generic">Could not read this folder with root privileges. Check your root manager and try again.</string>
+    <string name="root_error_retry">Retry</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">Check for Updates</string>

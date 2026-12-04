@@ -15228,6 +15228,21 @@ Eigentümer / Gruppe
     <string name="root_symlink_target">
 Linkziel
 </string>
+    <string name="root_error_title">
+Der Root-Zugriff ist fehlgeschlagen
+</string>
+    <string name="root_error_desc_denied">
+Die Superuser-Berechtigung wurde verweigert oder widerrufen. Gewähren Sie in Ihrem Root-Manager Root-Zugriff auf Ultimate File Manager Pro und versuchen Sie es erneut.
+</string>
+    <string name="root_error_desc_timeout">
+Beim Lesen dieses Ordners ist in der Root-Shell eine Zeitüberschreitung aufgetreten. Versuchen Sie es erneut oder überprüfen Sie Ihren Root-Manager.
+</string>
+    <string name="root_error_desc_generic">
+Dieser Ordner konnte mit Root-Rechten nicht gelesen werden. Überprüfen Sie Ihren Root-Manager und versuchen Sie es erneut.
+</string>
+    <string name="root_error_retry">
+Wiederholen
+</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

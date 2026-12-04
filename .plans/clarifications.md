@@ -1,31 +1,30 @@
-# Clarifications: Bottom Floating Bar & Edit Mode Action Bar Improvements
+# Clarifications: Restore Root Storage Access & Error Reporting Hotfix
 
 ## Status
-Answers received — ready for `/plan` (and then `/tasks`)
+Answers received — `spec.md` updated to Mobile-only scope & passive-gate detail; ready for `/plan` & `/tasks`
 
 ## Questions and Answers
 
-### UI and Layout
-**Q1.** Since both bars launch actions/shortcuts rather than staying on a permanently selected tab, how should the liquid-glass lens behave?
-**A:** Appears on touch and glides smoothly as you drag across items, activating the item under your finger on release (horizontal scroll still works when the dock overflows).
+### Android & UFM-Specific Conventions / Platform Scope
+**Q1.** Existing code enforces a Mobile-only SEC-POLICY for Root Access (hiding Root Storage and the Root Settings card on Android TV), whereas `spec.md` lists Both Mobile and Android TV. Which should apply?
+**A:** Keep Root Access Mobile-only (matching existing `RootPreferenceManager` SEC-POLICY and Main Menu tile behavior).
 
-**Q2.** When Bar Effects & Animations is ON and only a few tiles are docked on the main menu, how wide should the Bottom Floating Bar be?
-**A:** Wrap content and center horizontally like a sleek floating pill (expanding up to screen width minus side margins, and scrolling horizontally when many tiles are docked).
+### Business Logic and Edge Cases / Root Detection
+**Q2.** Some root solutions (KernelSU / APatch mountless root, repackaged/hidden Magisk) can evade passive file/package checks. How should Settings handle root detection?
+**A:** Keep passive `RootDetector` as the strict gate to show/enable the Settings toggle, and expand its known binaries, packages, and markers (including Android 11+ package visibility `<queries>`).
 
-### Business Logic and Edge Cases
-**Q3.** When Auto-hide on Scroll hides the Edit Mode Action Bar in file browsers, what should happen to the Tools FAB?
-**A:** Keep the Tools FAB and other FABs in place and only slide the Edit Mode Action Bar down/up so FABs never jump mid-scroll.
+### Data and State / Root Shell Strategy
+**Q3.** What should the root shell mount-namespace strategy be?
+**A:** Prefer global mount namespace (`--mount-master`) when supported, and automatically fall back to standard `su` whenever mount-master fails or returns a non-root shell (never caching a broken non-root shell).
 
-### Anything Else
-**Q4.** Should we cleanly revert the previous broken code edits (the 9 modified feature files) before starting implementation?
-**A:** Yes — cleanly revert the previous attempt's broken edits before implementing the new plan.
+### UI and Layout / Error Handling
+**Q4.** How should the root enumeration error & Retry state be displayed inside the file browser?
+**A:** Reuse the browser pane's centered empty-state area: show a warning icon, localized root-error message, and a **Retry** button right below it.
 
 ## Spec / Plan Impact
-- No contradictions with `.plans/spec.md`. All four answers refine concrete interaction and layout behavior:
-  - Liquid-glass lens is touch-driven (appears on press, glides smoothly across visible items during drag, activates the hovered item on release or cancels if dragged off; yields to horizontal scrolling when the dock overflows).
-  - Main menu Bottom Floating Bar wraps content and centers horizontally when Bar Effects & Animations is ON (capped at available width with horizontal scrolling for overflow).
-  - Edit Mode Auto-hide on Scroll only translates `FloatingQuickActionBar` without moving or jumping `fabTools` / `fabPaste`.
-  - Cleanly revert the previous broken edits in the 9 feature files before executing the new implementation.
+- **`spec.md` update needed (Q1 — Platform Scope):** Update `Platform & Flavour Scope` from `Both (Mobile and Android TV)` to `Mobile only` (preserving the existing Mobile-only `RootPreferenceManager` SEC-POLICY), remove the Android TV User Story, `FR-09`, and TV Success Criterion, and clarify that Android TV remains intentionally excluded from Root Access.
+- **`spec.md` refinement (Q2 — Root Detection Gate):** Clarify in `FR-01` that passive detection remains the strict gate for surfacing/enabling Root Access in Settings (zero `su` calls at startup), expanded to cover broader binaries, root manager packages, and markers.
+- **`plan.md`:** No `plan.md` exists yet for this hotfix; Q1–Q4 will directly guide `/plan` once `spec.md` is updated.
 
-## Confirmed — Ready for /plan
-All clarifying questions are answered and recorded. No open ambiguities remain. Proceed to `/plan` (then `/tasks`).
+## Confirmed — Ready for /tasks
+All clarification questions are answered and `spec.md` has been updated to match Q1 (Mobile-only) and Q2 (passive-gate). Proceed to `/plan` and `/tasks`.

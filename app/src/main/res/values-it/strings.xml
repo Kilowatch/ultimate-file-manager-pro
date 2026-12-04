@@ -15199,6 +15199,21 @@ Proprietario/Gruppo
     <string name="root_symlink_target">
 Obiettivo del collegamento
 </string>
+    <string name="root_error_title">
+Accesso root non riuscito
+</string>
+    <string name="root_error_desc_denied">
+L\'autorizzazione di superutente è stata negata o revocata. Concedi l\'accesso root a Ultimate File Manager Pro nel tuo root manager e riprova.
+</string>
+    <string name="root_error_desc_timeout">
+La shell root è scaduta durante la lettura di questa cartella. Riprova o controlla il tuo root manager.
+</string>
+    <string name="root_error_desc_generic">
+Impossibile leggere questa cartella con i privilegi di root. Controlla il tuo root manager e riprova.
+</string>
+    <string name="root_error_retry">
+Riprova
+</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

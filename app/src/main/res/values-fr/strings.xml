@@ -15219,6 +15219,21 @@ Propriétaire / Groupe
     <string name="root_symlink_target">
 Cible du lien
 </string>
+    <string name="root_error_title">
+L\'accès root a échoué
+</string>
+    <string name="root_error_desc_denied">
+L\'autorisation du superutilisateur a été refusée ou révoquée. Accordez l\'accès root à Ultimate File Manager Pro dans votre gestionnaire racine et réessayez.
+</string>
+    <string name="root_error_desc_timeout">
+Le shell racine a expiré lors de la lecture de ce dossier. Réessayez ou vérifiez votre gestionnaire racine.
+</string>
+    <string name="root_error_desc_generic">
+Impossible de lire ce dossier avec les privilèges root. Vérifiez votre gestionnaire racine et réessayez.
+</string>
+    <string name="root_error_retry">
+Réessayer
+</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

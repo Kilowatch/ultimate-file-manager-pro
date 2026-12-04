@@ -123,4 +123,15 @@ class RootShellWrapperTest {
     fun testMountMasterDefault() {
         assertTrue(RootShellWrapper.isMountMaster())
     }
+
+    @Test
+    fun testCloseShellIsSafeWhenNoShellIsOpen() {
+        RootShellWrapper.closeShell()
+        assertFalse(RootShellWrapper.isAuthorized())
+    }
+
+    @Test
+    fun testEscapeShellPathDelegatesConsistently() {
+        assertEquals("a'\\''b", RootShellWrapper.escapeShellPath("a'b"))
+    }
 }

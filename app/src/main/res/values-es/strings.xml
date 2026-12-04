@@ -15255,6 +15255,21 @@ Propietario / Grupo
     <string name="root_symlink_target">
 Destino del enlace
 </string>
+    <string name="root_error_title">
+Error de acceso raíz
+</string>
+    <string name="root_error_desc_denied">
+Se denegó o revocó el permiso de superusuario. Conceda acceso raíz a Ultimate File Manager Pro en su administrador raíz e inténtelo nuevamente.
+</string>
+    <string name="root_error_desc_timeout">
+Se agotó el tiempo de espera del shell raíz mientras leía esta carpeta. Inténtalo de nuevo o consulta tu administrador raíz.
+</string>
+    <string name="root_error_desc_generic">
+No se pudo leer esta carpeta con privilegios de root. Verifique su administrador raíz y vuelva a intentarlo.
+</string>
+    <string name="root_error_retry">
+Rever
+</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">
