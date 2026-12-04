@@ -23,63 +23,46 @@ class FloatingBarBehaviorTest {
     }
 
     @Test
-    fun autoHideStateMachine_hidesDownRevealsUpAndRespectsDeadZone() {
+    fun autoHideStateMachine_hidesOnScrollEitherDirectionAndRevealsOnIdle() {
         val sm = AutoHideStateMachine(thresholdPx = 30)
 
         // Small jitter below threshold does not hide
         assertFalse(sm.onScrolled(dy = 15, canScrollUp = true, featureEnabled = true))
         assertFalse(sm.isHidden)
 
-        // Cumulative downward scroll past threshold hides
+        // Scrolling down (dy > 0) past threshold hides
         assertTrue(sm.onScrolled(dy = 20, canScrollUp = true, featureEnabled = true))
         assertTrue(sm.isHidden)
 
-        // Small upward jitter below threshold stays hidden
-        assertFalse(sm.onScrolled(dy = -10, canScrollUp = true, featureEnabled = true))
+        // Stopping scroll (SCROLL_STATE_IDLE) reveals
+        assertTrue(sm.onScrollIdle())
+        assertFalse(sm.isHidden)
+
+        // Scrolling up (dy < 0) past threshold ALSO hides
+        assertTrue(sm.onScrolled(dy = -35, canScrollUp = true, featureEnabled = true))
         assertTrue(sm.isHidden)
 
-        // Cumulative upward scroll past threshold reveals
-        assertTrue(sm.onScrolled(dy = -25, canScrollUp = true, featureEnabled = true))
+        // Stopping scroll reveals again
+        assertTrue(sm.onScrollIdle())
         assertFalse(sm.isHidden)
     }
 
     @Test
-    fun autoHideStateMachine_neverStrandsHiddenAtTopOrNonScrollableOrDisabled() {
+    fun autoHideStateMachine_neverStrandsHiddenWhenNonScrollableOrDisabled() {
         val sm = AutoHideStateMachine(thresholdPx = 20)
 
         // Hide first
         assertTrue(sm.onScrolled(dy = 40, canScrollUp = true, featureEnabled = true))
         assertTrue(sm.isHidden)
 
-        // Reaching top of list reveals immediately
-        assertTrue(sm.onScrolled(dy = 0, canScrollUp = false, featureEnabled = true))
-        assertFalse(sm.isHidden)
-
-        // Hide again, then shrink list so it is non-scrollable
-        assertTrue(sm.onScrolled(dy = 40, canScrollUp = true, featureEnabled = true))
-        assertTrue(sm.isHidden)
+        // Shrink list so it is non-scrollable -> reveals immediately
         assertTrue(sm.ensureReachable(canScrollUp = false, canScrollDown = false))
         assertFalse(sm.isHidden)
 
-        // Hide again, then disable feature
+        // Hide again, then disable feature -> reveals immediately
         assertTrue(sm.onScrolled(dy = 40, canScrollUp = true, featureEnabled = true))
         assertTrue(sm.isHidden)
         assertTrue(sm.onScrolled(dy = 10, canScrollUp = true, featureEnabled = false))
         assertFalse(sm.isHidden)
-    }
-
-    @Test
-    fun autoHideStateMachine_directionReversalResetsAccumulator() {
-        val sm = AutoHideStateMachine(thresholdPx = 30)
-
-        // Scroll down 25 (just under 30), then reverse up 5, then down 20 -> total down is 20 (still < 30)
-        assertFalse(sm.onScrolled(dy = 25, canScrollUp = true, featureEnabled = true))
-        assertFalse(sm.onScrolled(dy = -5, canScrollUp = true, featureEnabled = true))
-        assertFalse(sm.onScrolled(dy = 20, canScrollUp = true, featureEnabled = true))
-        assertFalse(sm.isHidden)
-
-        // Another 15 down -> 35 > 30 -> hides
-        assertTrue(sm.onScrolled(dy = 15, canScrollUp = true, featureEnabled = true))
-        assertTrue(sm.isHidden)
     }
 }

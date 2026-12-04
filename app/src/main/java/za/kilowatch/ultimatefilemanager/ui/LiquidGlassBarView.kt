@@ -6,49 +6,42 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Outline
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.RectF
-import android.graphics.RenderEffect
-import android.graphics.RenderNode
 import android.graphics.Shader
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewGroup
 import android.view.ViewOutlineProvider
-import android.view.ViewTreeObserver
-import android.widget.FrameLayout
-import androidx.annotation.RequiresApi
 import androidx.core.graphics.ColorUtils
+import eightbitlab.com.blurview.BlurTarget
+import eightbitlab.com.blurview.BlurView
 
 /**
- * Hardware-accelerated frosted glass & live backdrop blur container for UFM's mobile floating bars
- * (Main Menu Bottom Floating Bar and Edit Mode Floating Quick Action Bar).
+ * Real-time frosted glass & backdrop blur container built on Dimezis [BlurView] (v4.0.0).
  *
- * - When [glassEnabled] is false: renders the exact original flat rounded-rectangle look with zero
- *   backdrop capture overhead.
- * - When [glassEnabled] is true:
- *   - API 31+: captures the parent/backdrop [ViewGroup] into a GPU [RenderNode] using a hardware
- *     RecordingCanvas (100% safe with hardware bitmaps, Coil thumbnails, and Lottie) and blurs it
- *     with [RenderEffect.createBlurEffect].
- *   - API 26-30: falls back to a rich multi-layer translucent frosted fill with specular top sheen
- *     and crisp glass rim.
+ * - When [glassEnabled] is false: disables BlurView completely and draws the exact original flat
+ *   rounded card look with zero blur overhead.
+ * - When [glassEnabled] is true: enables real-time BlurView backdrop blur across API 26–37
+ *   (RenderEffect on API 31+, OpenGL on API 29–30, RenderScript on API 26–28), layers a subtle
+ *   top specular light sheen and crisp glass rim border on top, and clips cleanly to pill corners.
  * - Supports [touchBlocked] so an auto-hidden bar never intercepts touches or triggers ghost taps.
  */
 class LiquidGlassBarView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : FrameLayout(context, attrs, defStyleAttr) {
+) : BlurView(context, attrs, defStyleAttr) {
 
     private val density = resources.displayMetrics.density
 
-    private val clipPath = Path()
     private val rectF = RectF()
     private val strokeRectF = RectF()
 
-    private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val flatBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val fallbackGlassPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val sheenPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val bottomShadePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -66,12 +59,10 @@ class LiquidGlassBarView @JvmOverloads constructor(
     private var screenFallbackBgColor: Int = Color.BLACK
     private var isLightTheme: Boolean = false
 
-    private var customBackdropSource: ViewGroup? = null
-    private var backdropNode: RenderNode? = null
-    private var isCapturingBackdrop = false
-    private var preDrawAttached = false
-    private val myLoc = IntArray(2)
-    private val rootLoc = IntArray(2)
+    private var isBlurTargetBound = false
+
+    /** Optional touch observer (used by [LiquidGlassLensOverlay] for drag-to-glide lens). */
+    var touchObserver: ((MotionEvent) -> Boolean)? = null
 
     var glassEnabled: Boolean = false
         set(value) {
@@ -82,7 +73,6 @@ class LiquidGlassBarView @JvmOverloads constructor(
                     rebuildGeometry(width, height)
                     rebuildGradients(width, height)
                 }
-                syncPreDrawListener()
                 invalidateOutline()
                 invalidate()
             }
@@ -92,27 +82,24 @@ class LiquidGlassBarView @JvmOverloads constructor(
         set(value) {
             if (field != value) {
                 field = value
-                rebuildGeometry(width, height)
+                if (width > 0 && height > 0) {
+                    rebuildGeometry(width, height)
+                }
                 invalidateOutline()
                 invalidate()
             }
         }
 
-    /** Blocks all touch events and pauses backdrop capture while auto-hidden off-screen. */
+    /** Blocks all touch events and pauses BlurView auto-updates while auto-hidden off-screen. */
     var touchBlocked: Boolean = false
         set(value) {
             if (field != value) {
                 field = value
-                syncPreDrawListener()
+                if (isBlurTargetBound && glassEnabled) {
+                    setBlurAutoUpdate(!value)
+                }
             }
         }
-
-    private val preDrawListener = ViewTreeObserver.OnPreDrawListener {
-        if (shouldCaptureBackdrop()) {
-            captureBackdropNode()
-        }
-        true
-    }
 
     init {
         setWillNotDraw(false)
@@ -123,6 +110,22 @@ class LiquidGlassBarView @JvmOverloads constructor(
                 outline.setRoundRect(0, 0, view.width, view.height, currentCornerRadius())
             }
         }
+        setBlurEnabled(false)
+        setBlurAutoUpdate(false)
+    }
+
+    /**
+     * Binds this bar to a [BlurTarget] wrapping the scrolling content behind it.
+     * Must NOT contain this [LiquidGlassBarView] inside [target].
+     */
+    fun setupBlurTarget(target: BlurTarget?, frameClearDrawable: Drawable? = null) {
+        if (target == null) return
+        val clearBg = frameClearDrawable ?: ColorDrawable(screenFallbackBgColor)
+        setupWith(target)
+            .setFrameClearDrawable(clearBg)
+            .setBlurRadius(20f)
+        isBlurTargetBound = true
+        applyModeVisuals()
     }
 
     fun configureFlatStyle(
@@ -160,14 +163,6 @@ class LiquidGlassBarView @JvmOverloads constructor(
         }
     }
 
-    fun setBackdropSource(source: ViewGroup?) {
-        customBackdropSource = source
-        if (shouldCaptureBackdrop()) {
-            captureBackdropNode()
-            invalidate()
-        }
-    }
-
     private fun currentCornerRadius(): Float {
         return if (glassEnabled && pillMode && height > 0) {
             height / 2f
@@ -180,22 +175,32 @@ class LiquidGlassBarView @JvmOverloads constructor(
 
     private fun applyModeVisuals() {
         if (glassEnabled) {
-            val hasLiveBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
             val tintAlpha = when {
-                hasLiveBlur && isLightTheme -> 0x9E   // Bright frosted glass over live blur
-                hasLiveBlur -> 0x82                   // Rich dark glass over live blur
-                isLightTheme -> 0xE6                  // API 26-30 frosted light fallback
-                else -> 0xDA                          // API 26-30 frosted dark fallback
+                isBlurTargetBound && isLightTheme -> 0x99
+                isBlurTargetBound -> 0x7A
+                isLightTheme -> 0xE2
+                else -> 0xD4
             }
-            bgPaint.color = ColorUtils.setAlphaComponent(glassTintColor, tintAlpha)
+            val overlayColor = ColorUtils.setAlphaComponent(glassTintColor, tintAlpha)
+            fallbackGlassPaint.color = overlayColor
+            if (isBlurTargetBound) {
+                setOverlayColor(overlayColor)
+                setBlurEnabled(true)
+                setBlurAutoUpdate(!touchBlocked)
+            } else {
+                setBlurEnabled(false)
+                setBlurAutoUpdate(false)
+            }
             strokePaint.strokeWidth = 1.25f * density
-            elevation = if (hasLiveBlur) 8f * density else 6f * density
+            elevation = 8f * density
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 outlineSpotShadowColor = if (isLightTheme) 0x33000000 else 0x88000000.toInt()
                 outlineAmbientShadowColor = if (isLightTheme) 0x1A000000 else 0x44000000
             }
         } else {
-            bgPaint.color = flatBgColor
+            setBlurEnabled(false)
+            setBlurAutoUpdate(false)
+            flatBgPaint.color = flatBgColor
             strokePaint.shader = null
             strokePaint.color = flatStrokeColor
             strokePaint.strokeWidth = 1f * density
@@ -208,31 +213,25 @@ class LiquidGlassBarView @JvmOverloads constructor(
         rebuildGeometry(w, h)
         rebuildGradients(w, h)
         invalidateOutline()
-        if (shouldCaptureBackdrop()) {
-            captureBackdropNode()
-        }
     }
 
     private fun rebuildGeometry(w: Int, h: Int) {
         if (w <= 0 || h <= 0) return
-        val r = currentCornerRadius()
         rectF.set(0f, 0f, w.toFloat(), h.toFloat())
         val halfStroke = strokePaint.strokeWidth / 2f
         strokeRectF.set(halfStroke, halfStroke, w - halfStroke, h - halfStroke)
-        clipPath.reset()
-        clipPath.addRoundRect(rectF, r, r, Path.Direction.CW)
     }
 
     private fun rebuildGradients(w: Int, h: Int) {
         if (w <= 0 || h <= 0 || !glassEnabled) return
-        val topSheenStart = if (isLightTheme) 0x70FFFFFF else 0x30FFFFFF
+        val topSheenStart = if (isLightTheme) 0x72FFFFFF else 0x36FFFFFF
         sheenPaint.shader = LinearGradient(
             0f, 0f, 0f, h * 0.52f,
             intArrayOf(topSheenStart, 0x00FFFFFF),
             floatArrayOf(0f, 1f),
             Shader.TileMode.CLAMP
         )
-        val bottomShadeEnd = if (isLightTheme) 0x12000000 else 0x28000000
+        val bottomShadeEnd = if (isLightTheme) 0x12000000 else 0x26000000
         bottomShadePaint.shader = LinearGradient(
             0f, h * 0.62f, 0f, h.toFloat(),
             intArrayOf(0x00000000, bottomShadeEnd),
@@ -240,9 +239,9 @@ class LiquidGlassBarView @JvmOverloads constructor(
             Shader.TileMode.CLAMP
         )
         val rimTop = if (isLightTheme) {
-            ColorUtils.setAlphaComponent(Color.WHITE, 0xE0)
+            ColorUtils.setAlphaComponent(Color.WHITE, 0xE6)
         } else {
-            ColorUtils.setAlphaComponent(ColorUtils.blendARGB(glassStrokeColor, Color.WHITE, 0.55f), 0xB8)
+            ColorUtils.setAlphaComponent(ColorUtils.blendARGB(glassStrokeColor, Color.WHITE, 0.58f), 0xC4)
         }
         val rimBottom = if (isLightTheme) {
             ColorUtils.setAlphaComponent(glassStrokeColor, 0x55)
@@ -257,102 +256,6 @@ class LiquidGlassBarView @JvmOverloads constructor(
         )
     }
 
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        applyModeVisuals()
-        syncPreDrawListener()
-    }
-
-    override fun onDetachedFromWindow() {
-        detachPreDrawListener()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            backdropNode?.discardDisplayList()
-        }
-        backdropNode = null
-        super.onDetachedFromWindow()
-    }
-
-    override fun onVisibilityChanged(changedView: View, visibility: Int) {
-        super.onVisibilityChanged(changedView, visibility)
-        syncPreDrawListener()
-    }
-
-    private fun shouldCaptureBackdrop(): Boolean {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            isAttachedToWindow &&
-            glassEnabled &&
-            !touchBlocked &&
-            isShown &&
-            width > 0 &&
-            height > 0
-    }
-
-    private fun syncPreDrawListener() {
-        val want = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            isAttachedToWindow &&
-            glassEnabled &&
-            !touchBlocked &&
-            visibility == VISIBLE
-        if (want && !preDrawAttached) {
-            viewTreeObserver.addOnPreDrawListener(preDrawListener)
-            preDrawAttached = true
-        } else if (!want && preDrawAttached) {
-            detachPreDrawListener()
-        }
-    }
-
-    private fun detachPreDrawListener() {
-        if (preDrawAttached) {
-            if (viewTreeObserver.isAlive) {
-                viewTreeObserver.removeOnPreDrawListener(preDrawListener)
-            }
-            preDrawAttached = false
-        }
-    }
-
-    @RequiresApi(Build.VERSION_CODES.S)
-    private fun captureBackdropNode() {
-        val backdropRoot = customBackdropSource ?: (parent as? ViewGroup) ?: return
-        if (isCapturingBackdrop || width <= 0 || height <= 0) return
-
-        val hadList = backdropNode?.hasDisplayList() == true
-        val node = backdropNode ?: RenderNode("LiquidGlassBackdrop").also {
-            val blurPx = 18f * density
-            it.setRenderEffect(RenderEffect.createBlurEffect(blurPx, blurPx, Shader.TileMode.CLAMP))
-            backdropNode = it
-        }
-
-        getLocationInWindow(myLoc)
-        backdropRoot.getLocationInWindow(rootLoc)
-
-        isCapturingBackdrop = true
-        try {
-            node.setPosition(0, 0, width, height)
-            val recordingCanvas = node.beginRecording(width, height)
-            try {
-                recordingCanvas.drawColor(screenFallbackBgColor)
-                recordingCanvas.translate(
-                    (rootLoc[0] - myLoc[0]).toFloat(),
-                    (rootLoc[1] - myLoc[1]).toFloat()
-                )
-                backdropRoot.draw(recordingCanvas)
-            } finally {
-                node.endRecording()
-            }
-            if (!hadList && node.hasDisplayList()) {
-                invalidate()
-            }
-        } catch (_: Exception) {
-            // Safely fall back to translucent frosted fill if recording ever fails
-            node.discardDisplayList()
-        } finally {
-            isCapturingBackdrop = false
-        }
-    }
-
-    /** Optional touch observer (used by [LiquidGlassLensOverlay] for drag-to-glide lens). */
-    var touchObserver: ((MotionEvent) -> Boolean)? = null
-
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         if (touchBlocked) return false
         val consumedByOverlay = touchObserver?.invoke(ev) == true
@@ -361,47 +264,32 @@ class LiquidGlassBarView @JvmOverloads constructor(
     }
 
     override fun draw(canvas: Canvas) {
-        if (isCapturingBackdrop) return
-        super.draw(canvas)
+        if (glassEnabled && isBlurTargetBound) {
+            // Let Dimezis BlurView draw the live blurred backdrop + overlay tint + children
+            super.draw(canvas)
+        } else {
+            // Flat mode OR glass mode without a BlurTarget: draw background directly, then children
+            val r = currentCornerRadius()
+            if (width > 0 && height > 0) {
+                canvas.drawRoundRect(rectF, r, r, if (glassEnabled) fallbackGlassPaint else flatBgPaint)
+            }
+            super.draw(canvas)
+        }
     }
 
     override fun dispatchDraw(canvas: Canvas) {
-        if (isCapturingBackdrop) return
-        val w = width
-        val h = height
-        if (w <= 0 || h <= 0) {
-            super.dispatchDraw(canvas)
-            return
-        }
-
         val r = currentCornerRadius()
-        val saveCount = canvas.save()
-        canvas.clipPath(clipPath)
-
-        // 1. Live GPU-blurred backdrop (API 31+, hardware canvas)
-        if (glassEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && canvas.isHardwareAccelerated) {
-            val node = backdropNode
-            if (node != null && node.hasDisplayList()) {
-                canvas.drawRenderNode(node)
-            }
-        }
-
-        // 2. Translucent glass tint (or flat opaque fill when glassEnabled == false)
-        canvas.drawRoundRect(rectF, r, r, bgPaint)
-
-        // 3. Top specular highlight sheen + subtle bottom depth shade (glass mode only)
-        if (glassEnabled) {
+        if (glassEnabled && width > 0 && height > 0) {
+            // Specular top sheen & subtle bottom depth over the blurred backdrop, behind children
             canvas.drawRoundRect(rectF, r, r, sheenPaint)
             canvas.drawRoundRect(rectF, r, r, bottomShadePaint)
         }
 
-        // 4. Child content (tiles / action buttons + LiquidGlassLensOverlay)
         super.dispatchDraw(canvas)
 
-        // 5. Crisp glass rim border (or 1dp flat border)
-        val strokeR = (r - strokePaint.strokeWidth / 2f).coerceAtLeast(0f)
-        canvas.drawRoundRect(strokeRectF, strokeR, strokeR, strokePaint)
-
-        canvas.restoreToCount(saveCount)
+        if (width > 0 && height > 0) {
+            val strokeR = (r - strokePaint.strokeWidth / 2f).coerceAtLeast(0f)
+            canvas.drawRoundRect(strokeRectF, strokeR, strokeR, strokePaint)
+        }
     }
 }

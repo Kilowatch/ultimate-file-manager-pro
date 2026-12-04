@@ -632,6 +632,9 @@ Lottie (com.airbnb.android:lottie) v6.3.0 — bibliothèque d\'animations pour l
 Balloon (com.github.skydoves:balloon) v1.7.6 — bibliothèque légère d\'info-bulles Android et de pointeurs directionnels utilisée pour les guides d\'interface utilisateur interactifs. (Apache-2.0)
 </item>
         <item>
+BlurView (com.github.Dimezis:BlurView) v4.0.0 — bibliothèque de flou d\'arrière-plan accéléré par le matériel en temps réel utilisée pour les barres flottantes en verre dépoli. (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor) — framework Web léger utilisé pour alimenter le serveur de fichiers local. (Apache-2.0)
 </item>
         <item>
@@ -1705,6 +1708,9 @@ Animations Lottie
         <item>
 Info-bulles et guides interactifs
 </item>
+        <item>
+Flou de fond en temps réel
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1745,6 +1751,9 @@ Rend des animations UI fluides dans toute l\'application via la bibliothèque Lo
 </item>
         <item>
 Affiche des info-bulles directionnelles locales sur l\'appareil et des guides interactifs via la bibliothèque Balloon v1.7.6 (com.github.skydoves:balloon) ; ne collecte aucune donnée
+</item>
+        <item>
+Rend le flou de fond en verre dépoli local sur l\'appareil sur les barres flottantes via la bibliothèque BlurView v4.0.0 (com.github.Dimezis:BlurView) ; ne collecte aucune donnée
 </item>
     </string-array>
 

@@ -404,21 +404,28 @@
     </RelativeLayout>
 
     <!-- ══════════════════════════════════════════════════
-         STORAGE LIST — vertical full-width cards
+         STORAGE LIST — wrapped in BlurTarget for live BlurView backdrop
          ══════════════════════════════════════════════════ -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerStorage"
-        android:layout_width="match_parent"
+    <eightbitlab.com.blurview.BlurTarget
+        android:id="@+id/blurTargetStorage"
+        android:layout_width="0dp"
         android:layout_height="0dp"
-        android:clipToPadding="false"
-        android:paddingTop="@dimen/margin_sm"
-        android:paddingBottom="@dimen/margin_xl"
         app:layout_constraintTop_toBottomOf="@id/layoutSectionHeader"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        tools:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        tools:listitem="@layout/item_storage_card" />
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerStorage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingTop="@dimen/margin_sm"
+            android:paddingBottom="@dimen/margin_xl"
+            tools:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:listitem="@layout/item_storage_card" />
+
+    </eightbitlab.com.blurview.BlurTarget>
 
     <!-- Empty State — Lottie animation + label, shown when no storage volumes are found -->
     <LinearLayout
@@ -469,7 +476,7 @@
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerFloatingBar"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:clipToPadding="false"

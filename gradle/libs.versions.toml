@@ -44,6 +44,7 @@ jaudiotagger = "2.2.3"
 webkit = "1.16.0"
 libtorrent4j = "2.1.0-39"
 balloon = "1.7.6"
+blurview = "version-4.0.0"
 [libraries]
 androidx-exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version.ref = "exifinterface" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -107,6 +108,7 @@ libtorrent4j-arm64 = { group = "org.libtorrent4j", name = "libtorrent4j-android-
 libtorrent4j-x86 = { group = "org.libtorrent4j", name = "libtorrent4j-android-x86", version.ref = "libtorrent4j" }
 libtorrent4j-x8664 = { group = "org.libtorrent4j", name = "libtorrent4j-android-x86_64", version.ref = "libtorrent4j" }
 skydoves-balloon = { group = "com.github.skydoves", name = "balloon", version.ref = "balloon" }
+blurview = { group = "com.github.Dimezis", name = "BlurView", version.ref = "blurview" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -53,13 +53,24 @@
         android:background="?attr/colorOutlineVariant"
         android:layout_marginHorizontal="24dp" />
 
-    <!-- Actions Grid/List -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvTools"
+    <!-- Actions Grid/List with optional 2D liquid-glass lens overlay -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:paddingHorizontal="12dp"
-        android:overScrollMode="never" />
+        android:layout_marginTop="12dp">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvTools"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="12dp"
+            android:overScrollMode="never" />
+
+        <za.kilowatch.ultimatefilemanager.ui.LiquidGlassLensOverlay
+            android:id="@+id/lensTools"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+    </FrameLayout>
 
 </LinearLayout>

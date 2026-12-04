@@ -65,8 +65,13 @@ class LiquidGlassLensOverlay @JvmOverloads constructor(
             }
         }
 
+    /** True when overlaying a 2D grid (e.g. More -> Tools bottom sheet) instead of a 1D bar. */
+    var isGridMode: Boolean = false
+
     private var itemsContainer: ViewGroup? = null
     private var parentBar: LiquidGlassBarView? = null
+    private var attachedGridRecycler: androidx.recyclerview.widget.RecyclerView? = null
+    private var gridTouchListener: androidx.recyclerview.widget.RecyclerView.OnItemTouchListener? = null
 
     // Touch & drag state
     private var downX = 0f
@@ -80,8 +85,12 @@ class LiquidGlassLensOverlay @JvmOverloads constructor(
     // Spring-interpolated lens geometry (in this overlay's coordinate space)
     private var currentCenterX = 0f
     private var targetCenterX = 0f
+    private var currentCenterY = 0f
+    private var targetCenterY = 0f
     private var currentWidth = 0f
     private var targetWidth = 0f
+    private var currentHeight = 0f
+    private var targetHeight = 0f
     private var currentAlpha = 0f
     private var targetAlpha = 0f
     private var currentScale = 0.92f
@@ -114,19 +123,25 @@ class LiquidGlassLensOverlay @JvmOverloads constructor(
             if (!animRunning) return
             val lerp = 0.28f
             currentCenterX += (targetCenterX - currentCenterX) * lerp
+            currentCenterY += (targetCenterY - currentCenterY) * lerp
             currentWidth += (targetWidth - currentWidth) * lerp
+            currentHeight += (targetHeight - currentHeight) * lerp
             currentAlpha += (targetAlpha - currentAlpha) * 0.25f
             currentScale += (targetScale - currentScale) * 0.26f
 
             val settled =
                 abs(targetCenterX - currentCenterX) < 0.5f &&
+                abs(targetCenterY - currentCenterY) < 0.5f &&
                 abs(targetWidth - currentWidth) < 0.5f &&
+                abs(targetHeight - currentHeight) < 0.5f &&
                 abs(targetAlpha - currentAlpha) < 0.01f &&
                 abs(targetScale - currentScale) < 0.005f
 
             if (settled) {
                 currentCenterX = targetCenterX
+                currentCenterY = targetCenterY
                 currentWidth = targetWidth
+                currentHeight = targetHeight
                 currentAlpha = targetAlpha
                 currentScale = targetScale
                 animRunning = false
@@ -142,15 +157,57 @@ class LiquidGlassLensOverlay @JvmOverloads constructor(
         isFocusable = false
     }
 
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        // Report 0x0 during FrameLayout's initial wrap_content pass (AT_MOST/UNSPECIFIED) so this
+        // overlay never inflates its parent bar to full screen; take the exact size on the
+        // second pass when FrameLayout passes MeasureSpec.EXACTLY for MATCH_PARENT children.
+        val w = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.EXACTLY) {
+            MeasureSpec.getSize(widthMeasureSpec)
+        } else {
+            0
+        }
+        val h = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) {
+            MeasureSpec.getSize(heightMeasureSpec)
+        } else {
+            0
+        }
+        setMeasuredDimension(w, h)
+    }
+
     fun attach(bar: LiquidGlassBarView, container: ViewGroup) {
+        isGridMode = false
         parentBar = bar
         itemsContainer = container
         bar.touchObserver = { ev -> handleBarTouch(ev) }
     }
 
+    /** Attaches in 2D grid mode to a RecyclerView (e.g. More -> Tools bottom sheet). */
+    fun attachToGridRecycler(recyclerView: androidx.recyclerview.widget.RecyclerView) {
+        detach()
+        isGridMode = true
+        itemsContainer = recyclerView
+        attachedGridRecycler = recyclerView
+        val listener = object : androidx.recyclerview.widget.RecyclerView.OnItemTouchListener {
+            override fun onInterceptTouchEvent(rv: androidx.recyclerview.widget.RecyclerView, e: MotionEvent): Boolean {
+                return handleGridTouch(rv, e)
+            }
+            override fun onTouchEvent(rv: androidx.recyclerview.widget.RecyclerView, e: MotionEvent) {
+                handleGridTouch(rv, e)
+            }
+            override fun onRequestDisallowInterceptTouchEvent(disallowIntercept: Boolean) {
+                if (disallowIntercept) fadeOutLens()
+            }
+        }
+        gridTouchListener = listener
+        recyclerView.addOnItemTouchListener(listener)
+    }
+
     fun detach() {
         parentBar?.touchObserver = null
         parentBar = null
+        gridTouchListener?.let { l -> attachedGridRecycler?.removeOnItemTouchListener(l) }
+        gridTouchListener = null
+        attachedGridRecycler = null
         itemsContainer = null
         resetImmediately()
     }
@@ -250,7 +307,86 @@ class LiquidGlassLensOverlay @JvmOverloads constructor(
         return false
     }
 
-    private fun setHoveredChild(child: View, snapPosition: Boolean, overrideCenterX: Float? = null) {
+    private fun handleGridTouch(rv: androidx.recyclerview.widget.RecyclerView, ev: MotionEvent): Boolean {
+        if (!lensEnabled || !animationsEnabled) return false
+        if (rv.childCount == 0) return false
+
+        val ox = ev.x + rv.left
+        val oy = ev.y + rv.top
+
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = ox
+                downY = oy
+                yieldedToScroll = false
+                isDraggingAcrossItems = false
+                val hit = rv.findChildViewUnder(ev.x, ev.y)
+                initialChild = hit
+                if (hit != null) {
+                    isTracking = true
+                    setHoveredChild(hit, snapPosition = true)
+                    targetAlpha = 1f
+                    targetScale = 1.06f
+                    startAnimationLoop()
+                }
+                return false
+            }
+
+            MotionEvent.ACTION_MOVE -> {
+                if (!isTracking || yieldedToScroll) return false
+                val dx = abs(ox - downX)
+                val dy = abs(oy - downY)
+
+                val canScrollV = rv.canScrollVertically(-1) || rv.canScrollVertically(1)
+                if (canScrollV && dy > touchSlop && dy > dx) {
+                    yieldedToScroll = true
+                    fadeOutLens()
+                    return false
+                }
+
+                if (dx > touchSlop * 0.7f || (!canScrollV && dy > touchSlop * 0.7f)) {
+                    isDraggingAcrossItems = true
+                    val hit = rv.findChildViewUnder(ev.x, ev.y)
+                    if (hit != null) {
+                        val cx = childCenterXInOverlay(rv, hit)
+                        val cy = childCenterYInOverlay(rv, hit)
+                        setHoveredChild(
+                            hit,
+                            snapPosition = false,
+                            overrideCenterX = cx * 0.45f + ox * 0.55f,
+                            overrideCenterY = cy * 0.45f + oy * 0.55f
+                        )
+                    }
+                    return true
+                }
+                return false
+            }
+
+            MotionEvent.ACTION_UP -> {
+                val targetToActivate = if (isDraggingAcrossItems && !yieldedToScroll) hoveredChild else null
+                val wasDragging = isDraggingAcrossItems
+                fadeOutLens()
+                if (targetToActivate != null) {
+                    targetToActivate.performClick()
+                    return true
+                }
+                return wasDragging
+            }
+
+            MotionEvent.ACTION_CANCEL -> {
+                fadeOutLens()
+                return false
+            }
+        }
+        return false
+    }
+
+    private fun setHoveredChild(
+        child: View,
+        snapPosition: Boolean,
+        overrideCenterX: Float? = null,
+        overrideCenterY: Float? = null
+    ) {
         val container = itemsContainer ?: return
         if (hoveredChild !== child) {
             restoreChildScale(hoveredChild)
@@ -259,12 +395,26 @@ class LiquidGlassLensOverlay @JvmOverloads constructor(
             child.animate().scaleX(1.05f).scaleY(1.05f).setDuration(130).start()
         }
         val center = overrideCenterX ?: childCenterXInOverlay(container, child)
-        val desiredW = (child.width + 12f * density).coerceIn(56f * density, (width - 8f * density).coerceAtLeast(56f * density))
+        val centerY = overrideCenterY ?: childCenterYInOverlay(container, child)
+        val desiredW = if (isGridMode) {
+            (child.width + 6f * density).coerceIn(56f * density, (width - 8f * density).coerceAtLeast(56f * density))
+        } else {
+            (child.width + 12f * density).coerceIn(56f * density, (width - 8f * density).coerceAtLeast(56f * density))
+        }
+        val desiredH = if (isGridMode) {
+            (child.height + 4f * density).coerceIn(56f * density, (height - 4f * density).coerceAtLeast(56f * density))
+        } else {
+            (height - 6f * density).coerceAtLeast(24f * density)
+        }
         targetCenterX = center
+        targetCenterY = centerY
         targetWidth = desiredW
+        targetHeight = desiredH
         if (snapPosition) {
             currentCenterX = center
+            currentCenterY = centerY
             currentWidth = desiredW
+            currentHeight = desiredH
         }
         startAnimationLoop()
     }
@@ -317,6 +467,10 @@ class LiquidGlassLensOverlay @JvmOverloads constructor(
         return container.left + child.left + child.translationX + child.width * 0.5f
     }
 
+    private fun childCenterYInOverlay(container: ViewGroup, child: View): Float {
+        return container.top + child.top + child.translationY + child.height * 0.5f
+    }
+
     override fun onDetachedFromWindow() {
         removeCallbacks(frameTick)
         animRunning = false
@@ -330,16 +484,26 @@ class LiquidGlassLensOverlay @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         if (isCapturingContent || currentAlpha <= 0.01f || width <= 0 || height <= 0) return
 
-        val insetV = 3f * density
-        val lensH = (height - insetV * 2f).coerceAtLeast(24f * density) * currentScale
         val lensW = (currentWidth * currentScale).coerceAtMost(width - 4f * density)
         val halfW = lensW * 0.5f
         val cx = currentCenterX.coerceIn(halfW + 2f * density, (width - halfW - 2f * density).coerceAtLeast(halfW))
-        val cy = height * 0.5f
-        val halfH = (lensH * 0.5f).coerceAtMost(height * 0.5f - 1f * density)
-
-        lensRect.set(cx - halfW, cy - halfH, cx + halfW, cy + halfH)
-        val radius = halfH
+        val lensH: Float
+        val cy: Float
+        val radius: Float
+        if (isGridMode) {
+            lensH = (currentHeight * currentScale).coerceAtMost(height - 4f * density)
+            val halfH = lensH * 0.5f
+            cy = currentCenterY.coerceIn(halfH + 2f * density, (height - halfH - 2f * density).coerceAtLeast(halfH))
+            lensRect.set(cx - halfW, cy - halfH, cx + halfW, cy + halfH)
+            radius = (22f * density).coerceAtMost(minOf(halfW, halfH))
+        } else {
+            val insetV = 3f * density
+            lensH = (height - insetV * 2f).coerceAtLeast(24f * density) * currentScale
+            cy = height * 0.5f
+            val halfH = (lensH * 0.5f).coerceAtMost(height * 0.5f - 1f * density)
+            lensRect.set(cx - halfW, cy - halfH, cx + halfW, cy + halfH)
+            radius = halfH
+        }
 
         // API 33+: real AGSL liquid-glass lens magnification & edge refraction
         val drewShader = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && canvas.isHardwareAccelerated) {

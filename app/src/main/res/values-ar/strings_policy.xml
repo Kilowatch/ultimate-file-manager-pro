@@ -632,6 +632,9 @@ Lottie (com.airbnb.android:lottie) v6.3.0 — مكتبة الرسوم المتح
 Balloon (com.github.skydoves:balloon) v1.7.6 - تلميح أدوات Android خفيف الوزن ومكتبة مؤشر الاتجاه المستخدمة لأدلة واجهة المستخدم التفاعلية. (أباتشي-2.0)
 </item>
         <item>
+BlurView (com.github.Dimezis:BlurView) v4.0.0 - مكتبة تمويه الخلفية المسرّعة بالأجهزة في الوقت الفعلي تُستخدم في الأشرطة العائمة المصنوعة من الزجاج المصنفر. (أباتشي-2.0)
+</item>
+        <item>
 Ktor (io.ktor) — إطار عمل ويب خفيف الوزن يُستخدم لتشغيل خادم الملفات المحلي. (أباتشي-2.0)
 </item>
         <item>
@@ -1703,6 +1706,9 @@ Amazon Web Services والموفرون المتوافقون
         <item>
 تلميحات الأدوات والأدلة التفاعلية
 </item>
+        <item>
+طمس الخلفية في الوقت الحقيقي
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1743,6 +1749,9 @@ Amazon Web Services والموفرون المتوافقون
 </item>
         <item>
 يعرض تلميحات أدوات توجيهية محلية على الجهاز وأدلة تفاعلية عبر الإصدار 1.7.6 من مكتبة Balloon (com.github.skydoves:balloon)؛ لا يجمع أي بيانات
+</item>
+        <item>
+يعرض خلفية زجاجية بلوري محلية على الجهاز على أشرطة عائمة عبر مكتبة BlurView v4.0.0 (com.github.Dimezis:BlurView)؛ لا يجمع أي بيانات
 </item>
     </string-array>
 

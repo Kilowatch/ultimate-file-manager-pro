@@ -632,6 +632,9 @@ Lottie (com.airbnb.android:lottie) v6.3.0: libreria di animazioni per il renderi
 Balloon (com.github.skydoves:balloon) v1.7.6: libreria di suggerimenti e puntatori direzionali leggera per Android utilizzata per le guide interattive dell\'interfaccia utente. (Apache-2.0)
 </item>
         <item>
+BlurView (com.github.Dimezis:BlurView) v4.0.0: libreria di sfocatura dello sfondo con accelerazione hardware in tempo reale utilizzata per barre mobili in vetro smerigliato. (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor) — framework web leggero utilizzato per alimentare il file server locale. (Apache-2.0)
 </item>
         <item>
@@ -1701,6 +1704,9 @@ Animazioni di Lottie
         <item>
 Suggerimenti e guide interattive
 </item>
+        <item>
+Sfocatura dello sfondo in tempo reale
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1741,6 +1747,9 @@ Rende animazioni dell\'interfaccia utente fluide in tutta l\'app tramite la libr
 </item>
         <item>
 Visualizza suggerimenti direzionali locali sul dispositivo e guide interattive tramite la libreria Balloon v1.7.6 (com.github.skydoves:balloon); non raccoglie dati
+</item>
+        <item>
+Rende la sfocatura dello sfondo in vetro smerigliato locale sul dispositivo su barre mobili tramite la libreria BlurView v4.0.0 (com.github.Dimezis:BlurView); non raccoglie dati
 </item>
     </string-array>
 

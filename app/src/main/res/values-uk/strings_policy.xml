@@ -632,6 +632,9 @@ Lottie (com.airbnb.android:lottie) v6.3.0 — бібліотека анімац�
 Balloon (com.github.skydoves:balloon) v1.7.6 — lightweight Android tooltip and directional pointer library used for interactive UI guides. (Apache-2.0)
 </item>
         <item>
+BlurView (com.github.Dimezis:BlurView) v4.0.0 — апаратно-прискорена бібліотека розмиття заднього фону в реальному часі, яка використовується для плаваючих смуг із матового скла. (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor) — легкий веб-фреймворк, який використовується для роботи локального файлового сервера. (Apache-2.0)
 </item>
         <item>
@@ -656,13 +659,13 @@ Gson (com.google.code.gson) — бібліотека обробки JSON, яка
 ZXing (com.google.zxing:core) — бібліотека обробки зображень штрих-кодів. (Apache-2.0)
 </item>
         <item>
-gifencoder (com.squareup:gifencoder) — чиста бібліотека кодування GIF Java для створення анімованих GIF-файлів із вибраних зображень. (Apache-2.0)
+gifencoder (com.squareup:gifencoder) — чиста бібліотека кодування GIF Java для створення анімованих файлів GIF із вибраних зображень. (Apache-2.0)
 </item>
         <item>
 AndroidX ExifInterface (androidx.exifinterface:exifinterface) — бібліотека для читання, запису та видалення метаданих EXIF ​​і GPS у форматах зображень JPEG, PNG, WebP, HEIF і DNG. (Apache-2.0)
 </item>
         <item>
-Amazon Appstore SDK — processes optional in-app tip purchases on Amazon devices. (Власний)
+Amazon Appstore SDK — обробляє додаткові покупки підказок у програмі на пристроях Amazon. (Власний)
 </item>
         <item>
 jaudiotagger (com.github.AdrienPoupa:jaudiotagger) — бібліотека аудіотегів для читання та редагування метаданих і обкладинок у форматах MP3, FLAC, M4A, OGG, OPUS, WAV і WMA. (LGPL-3.0 / LGPL-2.1)
@@ -1703,6 +1706,9 @@ Amazon Web Services та сумісні провайдери
         <item>
 Інтерактивні підказки та посібники
 </item>
+        <item>
+Розмиття фону в реальному часі
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1743,6 +1749,9 @@ Google Play In-App Review API для збору відгуків користу�
 </item>
         <item>
 Відображає локальні спливаючі підказки та інтерактивні посібники на пристрої через бібліотеку Balloon v1.7.6 (com.github.skydoves:balloon); не збирає дані
+</item>
+        <item>
+Рендерить локальне розмиття тла матового скла на пристрої на плаваючих смугах за допомогою бібліотеки BlurView v4.0.0 (com.github.Dimezis:BlurView); не збирає дані
 </item>
     </string-array>
 

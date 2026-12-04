@@ -2399,6 +2399,11 @@ class StorageBrowserActivity : AppCompatActivity() {
         recyclerFloatingBar = findViewById(R.id.recyclerFloatingBar)
         lensFloatingBar = findViewById(R.id.lensFloatingBar)
 
+        cardFloatingBar?.setupBlurTarget(
+            target = findViewById(R.id.blurTargetStorage),
+            frameClearDrawable = window?.decorView?.background
+        )
+
         recyclerFloatingBar?.let { rv ->
             rv.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
             floatingBarAdapter = FloatingBarAdapter(
@@ -2538,16 +2543,16 @@ class StorageBrowserActivity : AppCompatActivity() {
             animationsEnabled = animations
         }
 
-        // Centered wrap-content floating pill when Effects ON; full-width original bar when OFF
-        val lp = bar.layoutParams as? androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
-        val desiredWidth = if (effects) ViewGroup.LayoutParams.WRAP_CONTENT else ViewGroup.LayoutParams.MATCH_PARENT
-        if (lp != null && lp.width != desiredWidth) {
-            lp.width = desiredWidth
-            lp.constrainedWidth = true
+        // Keep full-width container (never collapses a horizontal RecyclerView to 0px) with
+        // sleek pill margins and generous horizontal inner padding so outer tiles never clip
+        val lp = bar.layoutParams as? ViewGroup.MarginLayoutParams
+        val marginH = ((if (effects) 20f else 16f) * density).roundToInt()
+        if (lp != null && (lp.marginStart != marginH || lp.marginEnd != marginH)) {
+            lp.marginStart = marginH
+            lp.marginEnd = marginH
             bar.layoutParams = lp
         }
 
-        // Generous horizontal padding in pill mode so outer tiles are never clipped by rounded ends
         val padH = ((if (effects) 18f else 8f) * density).roundToInt()
         val padV = (10f * density).roundToInt()
         if (rv != null && (rv.paddingLeft != padH || rv.paddingRight != padH)) {

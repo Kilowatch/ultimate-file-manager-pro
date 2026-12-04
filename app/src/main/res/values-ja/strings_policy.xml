@@ -632,6 +632,9 @@ Lottie (com.airbnb.android:lottie) v6.3.0 — Android 上で Adob​​e After E
 Balloon (com.github.skydoves:balloon) v1.7.6 — インタラクティブ UI ガイドに使用される軽量の Android ツールチップと方向ポインター ライブラリ。 (Apache-2.0)
 </item>
         <item>
+BlurView (com.github.Dimezis:BlurView) v4.0.0 — 曇りガラスのフローティング バーに使用される、リアルタイムのハードウェア アクセラレーションによる背景ブラー ライブラリ。 (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor) — ローカル ファイル サーバーを強化するために使用される軽量の Web フレームワーク。 (Apache-2.0)
 </item>
         <item>
@@ -1703,6 +1706,9 @@ Lottieアニメーション
         <item>
 インタラクティブなツールチップとガイド
 </item>
+        <item>
+リアルタイムの背景ぼかし
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1743,6 +1749,9 @@ Lottieライブラリv6.3.0 (com.airbnb.android:lottie) を使用して、アプ
 </item>
         <item>
 Balloon ライブラリ v1.7.6 (com.github.skydoves:balloon) を介して、ローカルのオンデバイス方向ツールチップとインタラクティブ ガイドを表示します。データを収集しない
+</item>
+        <item>
+BlurView ライブラリ v4.0.0 (com.github.Dimezis:BlurView) を介して、フローティング バーにローカルのオンデバイスの曇ったガラスの背景ブラーをレンダリングします。データを収集しない
 </item>
     </string-array>
 

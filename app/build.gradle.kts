@@ -479,6 +479,7 @@ dependencies {
     implementation(libs.libsu.nio)
     implementation(libs.lottie)
     implementation(libs.skydoves.balloon)
+    implementation(libs.blurview)
     implementation("com.tom-roush:pdfbox-android:2.0.27.0") {
         exclude(group = "org.bouncycastle")
     }

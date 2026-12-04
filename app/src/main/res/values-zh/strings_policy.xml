@@ -632,6 +632,9 @@ Lottie (com.airbnb.android:lottie) v6.3.0 — 用于在 Android 上原生渲染 
 Balloon (com.github.skydoves:balloon) v1.7.6 — 用于交互式 UI 指南的轻量级 Android 工具提示和方向指针库。 （阿帕奇-2.0）
 </item>
         <item>
+BlurView (com.github.Dimezis:BlurView) v4.0.0 — 用于磨砂玻璃浮动条的实时硬件加速背景模糊库。 （阿帕奇-2.0）
+</item>
+        <item>
 Ktor (io.ktor) — 用于为本地文件服务器提供支持的轻量级 Web 框架。 （阿帕奇-2.0）
 </item>
         <item>
@@ -1701,6 +1704,9 @@ AVIF 图像支持
         <item>
 交互式工具提示和指南
 </item>
+        <item>
+实时背景模糊
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1741,6 +1747,9 @@ AVIF 图像支持
 </item>
         <item>
 通过 Balloon 库 v1.7.6 (com.github.skydoves:balloon) 显示本地设备上的定向工具提示和交互式指南；不收集任何数据
+</item>
+        <item>
+通过 BlurView 库 v4.0.0 (com.github.Dimezis:BlurView) 在浮动条上渲染本地设备上的磨砂玻璃背景模糊；不收集任何数据
 </item>
     </string-array>
 

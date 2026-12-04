@@ -632,10 +632,13 @@ Lottie (com.airbnb.android:lottie) v6.3.0: biblioteca de animación para renderi
 Balloon (com.github.skydoves:balloon) v1.7.6: biblioteca ligera de información sobre herramientas de Android y punteros direccionales utilizada para guías de interfaz de usuario interactivas. (Apache-2.0)
 </item>
         <item>
+BlurView (com.github.Dimezis:BlurView) v4.0.0: biblioteca de desenfoque de fondo acelerada por hardware en tiempo real utilizada para barras flotantes de vidrio esmerilado. (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor): marco web liviano utilizado para alimentar el servidor de archivos local. (Apache-2.0)
 </item>
         <item>
-PDFBox-Android (com.tom-roush:pdfbox-android): biblioteca para renderizar y ver documentos PDF de forma nativa. (Apache-2.0)
+PDFBox-Android (com.tom-roush:pdfbox-android): biblioteca para renderizar y visualizar documentos PDF de forma nativa. (Apache-2.0)
 </item>
         <item>
 ExoPlayer / Media3 (androidx.media3): reproductor multimedia avanzado para una reproducción sólida de vídeo y audio. (Apache-2.0)
@@ -1705,6 +1708,9 @@ Animaciones Lottie
         <item>
 Información sobre herramientas y guías interactivas
 </item>
+        <item>
+Desenfoque del fondo en tiempo real
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1745,6 +1751,9 @@ Renderiza animaciones de interfaz fluidas en toda la aplicación mediante la bib
 </item>
         <item>
 Muestra información sobre herramientas direccionales locales en el dispositivo y guías interactivas a través de la biblioteca Balloon v1.7.6 (com.github.skydoves:balloon); no recopila datos
+</item>
+        <item>
+Representa el desenfoque del fondo de vidrio esmerilado local en el dispositivo en barras flotantes a través de la biblioteca BlurView v4.0.0 (com.github.Dimezis:BlurView); no recopila datos
 </item>
     </string-array>
 

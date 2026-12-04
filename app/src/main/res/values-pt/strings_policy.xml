@@ -632,6 +632,9 @@ Lottie (com.airbnb.android:lottie) v6.3.0 — biblioteca de animação para rend
 Balloon (com.github.skydoves:balloon) v1.7.6 — dica de ferramenta Android leve e biblioteca de ponteiro direcional usada para guias de IU interativos. (Apache-2.0)
 </item>
         <item>
+BlurView (com.github.Dimezis:BlurView) v4.0.0 — biblioteca de desfoque de fundo acelerada por hardware em tempo real usada para barras flutuantes de vidro fosco. (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor) — estrutura web leve usada para alimentar o servidor de arquivos local. (Apache-2.0)
 </item>
         <item>
@@ -1701,6 +1704,9 @@ Animações Lottie
         <item>
 Dicas e guias interativos
 </item>
+        <item>
+Desfoque de fundo em tempo real
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1741,6 +1747,9 @@ Renderiza animações de UI suaves em todo o aplicativo por meio da biblioteca L
 </item>
         <item>
 Exibe dicas de ferramentas direcionais locais no dispositivo e guias interativos por meio da biblioteca Balloon v1.7.6 (com.github.skydoves:balloon); não coleta dados
+</item>
+        <item>
+Renderiza desfoque de fundo de vidro fosco local no dispositivo em barras flutuantes por meio da biblioteca BlurView v4.0.0 (com.github.Dimezis:BlurView); não coleta dados
 </item>
     </string-array>
 

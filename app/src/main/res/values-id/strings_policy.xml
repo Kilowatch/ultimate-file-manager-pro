@@ -632,6 +632,9 @@ Lottie (com.airbnb.android:lottie) v6.3.0 — pustaka animasi untuk merender ani
 Balloon (com.github.skydoves:balloon) v1.7.6 — tooltip Android ringan dan pustaka penunjuk arah yang digunakan untuk panduan UI interaktif. (Apache-2.0)
 </item>
         <item>
+BlurView (com.github.Dimezis:BlurView) v4.0.0 — pustaka blur latar belakang yang dipercepat perangkat keras secara real-time yang digunakan untuk floating bar kaca buram. (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor) — kerangka web ringan yang digunakan untuk memberi daya pada Server File lokal. (Apache-2.0)
 </item>
         <item>
@@ -665,7 +668,7 @@ AndroidX ExifInterface (androidx.exifinterface:exifinterface) — perpustakaan u
 Amazon Appstore SDK — memproses pembelian tip dalam aplikasi opsional di perangkat Amazon. (Hak milik)
 </item>
         <item>
-jaudiotagger (com.github.AdrienPoupa:jaudiotagger) — perpustakaan penandaan audio untuk membaca dan mengedit metadata dan sampul dalam format MP3, FLAC, M4A, OGG, OPUS, WAV, dan WMA. (LGPL-3.0 / LGPL-2.1)
+jaudiotagger (com.github.AdrienPoupa:jaudiotagger) — perpustakaan penandaan audio untuk membaca dan mengedit metadata dan sampul seni dalam format MP3, FLAC, M4A, OGG, OPUS, WAV, dan WMA. (LGPL-3.0 / LGPL-2.1)
 </item>
         <item>
 AndroidX WebKit (androidx.webkit) — pustaka yang menyediakan WebViewAssetLoader untuk rendering file SVG/SVGZ animasi SMIL yang aman dan hanya lokal di UFM Media Player tanpa akses jaringan eksternal atau kerentanan skema file. (Apache-2.0)
@@ -1703,6 +1706,9 @@ Animasi Lottie
         <item>
 Tooltip &amp; Panduan Interaktif
 </item>
+        <item>
+Latar Belakang Buram Waktu Nyata
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1743,6 +1749,9 @@ Merender animasi UI yang halus di seluruh aplikasi melalui pustaka Lottie v6.3.0
 </item>
         <item>
 Menampilkan tooltip arah lokal pada perangkat dan panduan interaktif melalui perpustakaan Balloon v1.7.6 (com.github.skydoves:balloon); tidak mengumpulkan data
+</item>
+        <item>
+Merender keburaman latar belakang kaca buram lokal pada bilah mengambang melalui perpustakaan BlurView v4.0.0 (com.github.Dimezis:BlurView); tidak mengumpulkan data
 </item>
     </string-array>
 

@@ -632,6 +632,9 @@ Lottie(com.airbnb.android:lottie) v6.3.0 — Android에서 기본적으로 Adobe
 Balloon(com.github.skydoves:balloon) v1.7.6 — 대화형 UI 가이드에 사용되는 경량 Android 툴팁 및 방향 포인터 라이브러리입니다. (아파치-2.0)
 </item>
         <item>
+BlurView (com.github.Dimezis:BlurView) v4.0.0 — 반투명 유리 플로팅 바에 사용되는 실시간 하드웨어 가속 배경 흐림 라이브러리입니다. (아파치-2.0)
+</item>
+        <item>
 Ktor(io.ktor) — 로컬 파일 서버를 구동하는 데 사용되는 경량 웹 프레임워크입니다. (아파치-2.0)
 </item>
         <item>
@@ -656,7 +659,7 @@ AndroidX 브라우저(androidx.browser) — Google Drive API 인증을 위한 Ch
 ZXing(com.google.zxing:core) — 바코드 이미지 처리 라이브러리. (아파치-2.0)
 </item>
         <item>
-gifencoder(com.squareup:gifencoder) — 선택한 이미지에서 애니메이션 GIF 파일을 생성하기 위한 순수 Java GIF 인코딩 라이브러리입니다. (아파치-2.0)
+gifencoder (com.squareup:gifencoder) — 선택한 이미지에서 애니메이션 GIF 파일을 생성하기 위한 순수 Java GIF 인코딩 라이브러리입니다. (아파치-2.0)
 </item>
         <item>
 AndroidX ExifInterface(androidx.exifinterface:exifinterface) — JPEG, PNG, WebP, HEIF 및 DNG 이미지 형식에서 EXIF ​​및 GPS 메타데이터를 읽고 쓰고 제거하기 위한 라이브러리입니다. (아파치-2.0)
@@ -1703,6 +1706,9 @@ Lottie 애니메이션
         <item>
 대화형 도구 설명 및 가이드
 </item>
+        <item>
+실시간 배경 흐림
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1743,6 +1749,9 @@ Lottie 라이브러리 v6.3.0(com.airbnb.android:lottie)을 통해 앱 전체에
 </item>
         <item>
 Balloon 라이브러리 v1.7.6(com.github.skydoves:balloon)을 통해 로컬 장치 내 방향 도구 설명 및 대화형 가이드를 표시합니다. 데이터를 수집하지 않습니다
+</item>
+        <item>
+BlurView 라이브러리 v4.0.0(com.github.Dimezis:BlurView)을 통해 부동 막대에 로컬 장치 내 반투명 유리 배경 흐림을 렌더링합니다. 데이터를 수집하지 않습니다
 </item>
     </string-array>
 

@@ -632,6 +632,9 @@ Lottie (com.airbnb.android:lottie) v6.3.0 — Adobe After Effects animasyonları
 Balon (com.github.skydoves:balloon) v1.7.6 — Etkileşimli kullanıcı arayüzü kılavuzları için kullanılan hafif Android araç ipucu ve yön işaretçisi kitaplığı. (Apache-2.0)
 </item>
         <item>
+BlurView (com.github.Dimezis:BlurView) v4.0.0 — buzlu cam kayan çubuklar için kullanılan gerçek zamanlı donanım hızlandırmalı arka plan bulanıklaştırma kitaplığı. (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor) — yerel Dosya Sunucusuna güç sağlamak için kullanılan hafif web çerçevesi. (Apache-2.0)
 </item>
         <item>
@@ -1705,6 +1708,9 @@ Lottie Animasyonları
         <item>
 İnteraktif Araç İpuçları ve Kılavuzlar
 </item>
+        <item>
+Gerçek Zamanlı Arka Plan Bulanıklığı
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1745,6 +1751,9 @@ Lottie kütüphanesi v6.3.0 (com.airbnb.android:lottie) ile uygulama genelinde a
 </item>
         <item>
 Balon kitaplığı v1.7.6 (com.github.skydoves:balloon) aracılığıyla yerel cihaz içi yönlendirme araç ipuçlarını ve etkileşimli kılavuzları görüntüler; hiçbir veri toplamaz
+</item>
+        <item>
+BlurView kütüphanesi v4.0.0 (com.github.Dimezis:BlurView) aracılığıyla, kayan çubuklarda yerel cihaz içi buzlu cam arka plan bulanıklığını oluşturur; hiçbir veri toplamaz
 </item>
     </string-array>
 

@@ -632,6 +632,9 @@ Lottie (com.airbnb.android:lottie) v6.3.0 – Animationsbibliothek zum nativen R
 Balloon (com.github.skydoves:balloon) v1.7.6 – leichte Android-Tooltip- und Richtungszeigerbibliothek für interaktive UI-Anleitungen. (Apache-2.0)
 </item>
         <item>
+BlurView (com.github.Dimezis:BlurView) v4.0.0 – Echtzeit-Hardware-beschleunigte Hintergrundunschärfebibliothek für schwebende Milchglasbalken. (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor) – leichtes Web-Framework, das zur Stromversorgung des lokalen Dateiservers verwendet wird. (Apache-2.0)
 </item>
         <item>
@@ -1701,6 +1704,9 @@ Lottie-Animationen
         <item>
 Interaktive Tooltips und Anleitungen
 </item>
+        <item>
+Hintergrundunschärfe in Echtzeit
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1741,6 +1747,9 @@ Rendert flüssige UI-Animationen in der gesamten App über die Lottie-Bibliothek
 </item>
         <item>
 Zeigt lokale Richtungs-Tooltips und interaktive Anleitungen auf dem Gerät über die Balloon-Bibliothek v1.7.6 (com.github.skydoves:balloon) an; sammelt keine Daten
+</item>
+        <item>
+Rendert über die BlurView-Bibliothek v4.0.0 (com.github.Dimezis:BlurView) lokale Hintergrundunschärfe aus Milchglas auf schwebenden Balken auf dem Gerät. sammelt keine Daten
 </item>
     </string-array>
 

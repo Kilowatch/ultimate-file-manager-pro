@@ -1,11 +1,14 @@
 package za.kilowatch.ultimatefilemanager.storage
 
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -13,6 +16,8 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.IconCustomizationManager
+import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
+import za.kilowatch.ultimatefilemanager.ui.LiquidGlassLensOverlay
 
 class FileToolsBottomSheet : BottomSheetDialogFragment() {
 
@@ -61,6 +66,18 @@ class FileToolsBottomSheet : BottomSheetDialogFragment() {
                 behavior.state = BottomSheetBehavior.STATE_EXPANDED
                 behavior.skipCollapsed = true
             }
+            val ctx = context
+            if (ctx != null && QuickAccessManager.isEffectsEnabled(ctx) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                try {
+                    dialog.window?.let { win ->
+                        win.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                        win.attributes = win.attributes.apply { blurBehindRadius = 36 }
+                        win.setBackgroundBlurRadius(32)
+                    }
+                } catch (_: Exception) {
+                    // Gracefully skip on devices where window blur is disabled
+                }
+            }
         }
         return dialog
     }
@@ -89,17 +106,40 @@ class FileToolsBottomSheet : BottomSheetDialogFragment() {
             txtSubtitle.visibility = View.VISIBLE
         }
         
+        val ctx = requireContext()
+        val effects = QuickAccessManager.isEffectsEnabled(ctx)
+        val animations = QuickAccessManager.areAnimationsActive(ctx)
+        val isLight = ThemeHelper.getSavedTheme(ctx) == ThemeHelper.THEME_LIGHT
+
         val rvTools = view.findViewById<RecyclerView>(R.id.rvTools)
-        rvTools.layoutManager = androidx.recyclerview.widget.GridLayoutManager(context, 4)
-        rvTools.adapter = ToolsAdapter(actions) {
+        rvTools.layoutManager = androidx.recyclerview.widget.GridLayoutManager(ctx, 4)
+        rvTools.adapter = ToolsAdapter(actions, animations) {
             dismiss()
         }
+
+        val lensTools = view.findViewById<LiquidGlassLensOverlay>(R.id.lensTools)
+        if (effects) {
+            lensTools?.apply {
+                isLightTheme = isLight
+                lensEnabled = true
+                animationsEnabled = animations
+                attachToGridRecycler(rvTools)
+            }
+        }
+    }
+
+    override fun onDestroyView() {
+        view?.findViewById<LiquidGlassLensOverlay>(R.id.lensTools)?.detach()
+        super.onDestroyView()
     }
 
     private class ToolsAdapter(
         private val items: List<ActionItem>,
+        private val animationsEnabled: Boolean,
         private val onItemClick: () -> Unit
     ) : RecyclerView.Adapter<ToolsAdapter.ViewHolder>() {
+
+        private val animatedPositions = HashSet<Int>()
 
         class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
             val imgIcon: ImageView = view.findViewById(R.id.imgIcon)
@@ -116,6 +156,28 @@ class FileToolsBottomSheet : BottomSheetDialogFragment() {
             val item = items[position]
             holder.txtLabel.text = item.label
             
+            holder.itemView.scaleX = 1f
+            holder.itemView.scaleY = 1f
+            if (animationsEnabled && animatedPositions.add(position)) {
+                val density = holder.itemView.resources.displayMetrics.density
+                holder.itemView.alpha = 0f
+                holder.itemView.translationY = 12f * density
+                holder.itemView.scaleX = 0.88f
+                holder.itemView.scaleY = 0.88f
+                holder.itemView.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setStartDelay((position * 14L).coerceAtMost(160L))
+                    .setDuration(220L)
+                    .setInterpolator(FastOutSlowInInterpolator())
+                    .start()
+            } else {
+                holder.itemView.alpha = 1f
+                holder.itemView.translationY = 0f
+            }
+
             // Apply customization / default icon
             IconCustomizationManager.applyToView(
                 holder.itemView.context,

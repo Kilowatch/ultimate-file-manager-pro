@@ -632,6 +632,9 @@ Lottie (com.airbnb.android:lottie) v6.3.0 — animatiebibliotheek voor het nativ
 Balloon (com.github.skydoves:balloon) v1.7.6 - lichtgewicht Android-tooltip en richtingaanwijzerbibliotheek gebruikt voor interactieve UI-gidsen. (Apache-2.0)
 </item>
         <item>
+BlurView (com.github.Dimezis:BlurView) v4.0.0 - real-time hardware-versnelde achtergrondvervagingsbibliotheek gebruikt voor zwevende balken van matglas. (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor) — lichtgewicht webframework dat wordt gebruikt om de lokale bestandsserver van stroom te voorzien. (Apache-2.0)
 </item>
         <item>
@@ -1701,6 +1704,9 @@ Lottie-animaties
         <item>
 Interactieve tooltips en handleidingen
 </item>
+        <item>
+Realtime achtergrondvervaging
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1741,6 +1747,9 @@ Geeft vloeiende UI-animaties weer in de hele app via de Lottie-bibliotheek v6.3.
 </item>
         <item>
 Toont lokale directionele tooltips en interactieve handleidingen op het apparaat via de Balloon-bibliotheek v1.7.6 (com.github.skydoves:balloon); verzamelt geen gegevens
+</item>
+        <item>
+Geeft lokale achtergrondvervaging van matglas op het apparaat op zwevende balken weer via de BlurView-bibliotheek v4.0.0 (com.github.Dimezis:BlurView); verzamelt geen gegevens
 </item>
     </string-array>
 

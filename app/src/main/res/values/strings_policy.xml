@@ -245,6 +245,7 @@
         <item>ViewPager2 — Android library for sliding between fragments and layouts. (Apache-2.0)</item>
         <item>Lottie (com.airbnb.android:lottie) v6.3.0 — animation library for rendering Adobe After Effects animations natively on Android, used for smooth UI animations throughout the app. (Apache-2.0)</item>
         <item>Balloon (com.github.skydoves:balloon) v1.7.6 — lightweight Android tooltip and directional pointer library used for interactive UI guides. (Apache-2.0)</item>
+        <item>BlurView (com.github.Dimezis:BlurView) v4.0.0 — real-time hardware-accelerated backdrop blur library used for frosted glass floating bars. (Apache-2.0)</item>
         <item>Ktor (io.ktor) — lightweight web framework used to power the local File Server. (Apache-2.0)</item>
         <item>PDFBox-Android (com.tom-roush:pdfbox-android) — library for rendering and viewing PDF documents natively. (Apache-2.0)</item>
         <item>ExoPlayer / Media3 (androidx.media3) — advanced media player for robust video and audio playback. (Apache-2.0)</item>
@@ -693,6 +694,7 @@
         <item>AVIF Image Support</item>
         <item>Lottie Animations</item>
         <item>Interactive Tooltips &amp; Guides</item>
+        <item>Real-Time Backdrop Blur</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>File browsing and management</item>
@@ -708,6 +710,7 @@
         <item>Decodes and displays AVIF images in the built-in viewer via avif-coder (io.github.awxkee) on API 24–30; API 31+ uses the built-in ImageDecoder</item>
         <item>Renders smooth UI animations throughout the app via the Lottie library v6.3.0 (com.airbnb.android:lottie)</item>
         <item>Displays local on-device directional tooltips and interactive guides via the Balloon library v1.7.6 (com.github.skydoves:balloon); collects no data</item>
+        <item>Renders local on-device frosted glass backdrop blur on floating bars via the BlurView library v4.0.0 (com.github.Dimezis:BlurView); collects no data</item>
     </string-array>
 
 

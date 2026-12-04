@@ -632,6 +632,9 @@ Lottie (com.airbnb.android:lottie) v6.3.0 — animationsbibliotek för att rende
 Balloon (com.github.skydoves:balloon) v1.7.6 — lätt Android-verktygstips och riktningspekarbibliotek som används för interaktiva UI-guider. (Apache-2.0)
 </item>
         <item>
+BlurView (com.github.Dimezis:BlurView) v4.0.0 — maskinvaruaccelererat bakgrundsskärpa i realtid som används för flytande barer av frostat glas. (Apache-2.0)
+</item>
+        <item>
 Ktor (io.ktor) — lätt webbramverk som används för att driva den lokala filservern. (Apache-2.0)
 </item>
         <item>
@@ -647,7 +650,7 @@ Microsoft Authentication Library (MSAL) — hanterar OneDrive API-autentisering 
 OkHttp (com.squareup.okhttp3) — robust HTTP- och HTTP/2-klient för förfrågningar om molnlagringsnätverk. (Apache-2.0)
 </item>
         <item>
-Gson (com.google.code.gson) — JSON-bearbetningsbibliotek som används för molnlagringsintegrering. (Apache-2.0)
+Gson (com.google.code.gson) — JSON-behandlingsbibliotek som används för molnlagringsintegrering. (Apache-2.0)
 </item>
         <item>
 AndroidX Browser (androidx.browser) — Chrome Custom Tabs-stöd för Google Drive API-autentisering. (Apache-2.0)
@@ -1701,6 +1704,9 @@ Lottie animationer
         <item>
 Interaktiva verktygstips och guider
 </item>
+        <item>
+Bakgrundsskärpa i realtid
+</item>
     </string-array>
     <string-array name="pp_compliance_details">
         <item>
@@ -1741,6 +1747,9 @@ Avkodar och visar AVIF-bilder i den inbyggda visningsprogrammet via avif-coder (
 </item>
         <item>
 Visar lokala verktygstips på enheten och interaktiva guider via ballongbiblioteket v1.7.6 (com.github.skydoves:balloon); samlar ingen data
+</item>
+        <item>
+Gör en lokal oskärpa i bakgrunden av frostat glas på enheten på flytande stänger via BlurView-biblioteket v4.0.0 (com.github.Dimezis:BlurView); samlar ingen data
 </item>
     </string-array>
 

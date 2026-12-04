@@ -70,7 +70,16 @@ class FloatingQuickActionBar @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        cardPill.setBackdropSource(parent as? ViewGroup)
+        val parentGroup = parent as? ViewGroup
+        if (parentGroup != null) {
+            for (i in 0 until parentGroup.childCount) {
+                val child = parentGroup.getChildAt(i)
+                if (child is eightbitlab.com.blurview.BlurTarget) {
+                    cardPill.setupBlurTarget(child)
+                    break
+                }
+            }
+        }
         applyGlassStyle()
     }
 

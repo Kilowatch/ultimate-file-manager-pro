@@ -4,9 +4,16 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.recyclerview.widget.RecyclerView
+import kotlin.math.abs
 
 /**
  * Pure Kotlin state machine for scroll-driven auto-hide logic (unit-testable with plain JUnit).
+ *
+ * Behavior:
+ * - Hides while actively scrolling in EITHER direction (up or down) once cumulative movement
+ *   exceeds [thresholdPx].
+ * - Reveals smoothly when scrolling stops ([onScrollIdle]), when the list can no longer scroll,
+ *   or when the feature is disabled.
  */
 class AutoHideStateMachine(private val thresholdPx: Int) {
 
@@ -22,37 +29,25 @@ class AutoHideStateMachine(private val thresholdPx: Int) {
         if (!featureEnabled) {
             return reveal()
         }
-        if (!canScrollUp) {
-            scrollAccum = 0
-            return reveal()
-        }
         if (dy == 0) return false
 
-        // Reset accumulator on direction reversal so small flicks feel responsive
-        scrollAccum = if ((dy > 0 && scrollAccum < 0) || (dy < 0 && scrollAccum > 0)) {
-            dy
-        } else {
-            scrollAccum + dy
+        scrollAccum += abs(dy)
+        if (scrollAccum > thresholdPx && !isHidden) {
+            isHidden = true
+            scrollAccum = 0
+            return true
         }
-
-        return when {
-            scrollAccum > thresholdPx && !isHidden -> {
-                isHidden = true
-                scrollAccum = 0
-                true
-            }
-            scrollAccum < -thresholdPx && isHidden -> {
-                isHidden = false
-                scrollAccum = 0
-                true
-            }
-            else -> false
-        }
+        return false
     }
 
-    /** Reveals if list is idle at top or can no longer scroll in either direction. */
+    /** Called when the user stops scrolling (RecyclerView enters SCROLL_STATE_IDLE). */
+    fun onScrollIdle(): Boolean {
+        return reveal()
+    }
+
+    /** Reveals if list can no longer scroll in either direction. */
     fun ensureReachable(canScrollUp: Boolean, canScrollDown: Boolean): Boolean {
-        if (isHidden && (!canScrollUp || (!canScrollUp && !canScrollDown))) {
+        if (isHidden && !canScrollUp && !canScrollDown) {
             return reveal()
         }
         return false
@@ -75,8 +70,10 @@ class AutoHideStateMachine(private val thresholdPx: Int) {
  * Shared auto-hide on scroll controller for both the Main Menu Bottom Floating Bar and the
  * Edit Mode Floating Quick Action Bar.
  *
- * Translates [barView] off the bottom without changing its `visibility` (preventing ConstraintLayout
- * FAB anchors from jumping mid-scroll) and blocks touches on [touchBlocker] while hidden.
+ * - Hides smoothly while scrolling in either direction (up or down).
+ * - Automatically slides back into view shortly after scrolling stops (SCROLL_STATE_IDLE).
+ * - Translates [barView] off the bottom without changing `visibility` (so sibling FABs never jump)
+ *   and blocks touches on [touchBlocker] while hidden.
  */
 class AutoHideScrollController(
     private val barView: View,
@@ -86,17 +83,27 @@ class AutoHideScrollController(
     private val isBarActive: () -> Boolean
 ) {
     private val density = barView.resources.displayMetrics.density
-    private val stateMachine = AutoHideStateMachine((10f * density).toInt().coerceAtLeast(1))
+    private val stateMachine = AutoHideStateMachine((8f * density).toInt().coerceAtLeast(1))
 
     private var attachedRecycler: RecyclerView? = null
+
+    private val idleRevealRunnable = Runnable {
+        if (stateMachine.onScrollIdle()) {
+            applyHiddenState(hidden = false, animate = true)
+        }
+    }
 
     private val scrollListener = object : RecyclerView.OnScrollListener() {
         override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
             if (!isBarActive()) return
             val enabled = isFeatureEnabled()
             if (!enabled) {
+                barView.removeCallbacks(idleRevealRunnable)
                 if (stateMachine.reveal()) applyHiddenState(hidden = false, animate = false)
                 return
+            }
+            if (dy != 0) {
+                barView.removeCallbacks(idleRevealRunnable)
             }
             val changed = stateMachine.onScrolled(
                 dy = dy,
@@ -104,14 +111,22 @@ class AutoHideScrollController(
                 featureEnabled = true
             )
             if (changed) {
-                applyHiddenState(hidden = stateMachine.isHidden, animate = true)
+                applyHiddenState(hidden = true, animate = true)
             }
         }
 
         override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-            if (newState == RecyclerView.SCROLL_STATE_IDLE && !recyclerView.canScrollVertically(-1)) {
-                if (stateMachine.reveal()) {
-                    applyHiddenState(hidden = false, animate = true)
+            if (!isBarActive()) return
+            when (newState) {
+                RecyclerView.SCROLL_STATE_DRAGGING,
+                RecyclerView.SCROLL_STATE_SETTLING -> {
+                    barView.removeCallbacks(idleRevealRunnable)
+                }
+                RecyclerView.SCROLL_STATE_IDLE -> {
+                    if (stateMachine.isHidden) {
+                        barView.removeCallbacks(idleRevealRunnable)
+                        barView.postDelayed(idleRevealRunnable, REVEAL_ON_IDLE_DELAY_MS)
+                    }
                 }
             }
         }
@@ -120,6 +135,7 @@ class AutoHideScrollController(
     private val layoutChangeListener = View.OnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
         val rv = v as? RecyclerView ?: return@OnLayoutChangeListener
         if (stateMachine.ensureReachable(rv.canScrollVertically(-1), rv.canScrollVertically(1))) {
+            barView.removeCallbacks(idleRevealRunnable)
             applyHiddenState(hidden = false, animate = true)
         }
     }
@@ -136,6 +152,7 @@ class AutoHideScrollController(
     }
 
     fun detach() {
+        barView.removeCallbacks(idleRevealRunnable)
         attachedRecycler?.let { rv ->
             rv.removeOnScrollListener(scrollListener)
             rv.removeOnLayoutChangeListener(layoutChangeListener)
@@ -144,6 +161,7 @@ class AutoHideScrollController(
     }
 
     fun reveal(animate: Boolean = true) {
+        barView.removeCallbacks(idleRevealRunnable)
         val wasHidden = stateMachine.isHidden
         stateMachine.reveal()
         if (wasHidden || barView.translationY != 0f || barView.alpha != 1f) {
@@ -152,6 +170,7 @@ class AutoHideScrollController(
     }
 
     fun reset() {
+        barView.removeCallbacks(idleRevealRunnable)
         stateMachine.reset()
         barView.animate().cancel()
         barView.translationY = 0f
@@ -175,12 +194,16 @@ class AutoHideScrollController(
             barView.animate()
                 .translationY(targetY)
                 .alpha(targetAlpha)
-                .setDuration(if (hidden) 190L else 220L)
+                .setDuration(if (hidden) 180L else 240L)
                 .setInterpolator(FastOutSlowInInterpolator())
                 .start()
         } else {
             barView.translationY = targetY
             barView.alpha = targetAlpha
         }
+    }
+
+    companion object {
+        private const val REVEAL_ON_IDLE_DELAY_MS = 280L
     }
 }
