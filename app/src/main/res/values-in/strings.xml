@@ -18904,6 +18904,90 @@ Arsip &amp; Media
     <string name="tv_drawer_cat_tools_utilities">
 Alat &amp; Utilitas
 </string>
+
+    <!-- Read-Only Destination & Connection Dialogs -->
+    <string name="dialog_readonly_connection_title">
+Koneksi Hanya Baca
+</string>
+    <string name="dialog_readonly_connection_msg">
+\"%1$s\" dikonfigurasi sebagai Hanya-Baca di UFM. Alihkan koneksi ke Baca-Tulis di Pengaturan Koneksi untuk mengizinkan penempelan atau modifikasi file.
+</string>
+    <string name="dialog_readonly_folder_title">
+Folder Hanya-Baca
+</string>
+    <string name="dialog_readonly_server_msg">
+Lokasi ini bersifat read-only dan tidak mengizinkan penulisan atau modifikasi file.
+</string>
+    <string name="action_edit_connection">
+Sunting Koneksi
+</string>
+    <string name="paste_readonly_label">
+Hanya Baca (%1$d)
+</string>
+
+    <!-- Truthful Transfer Outcome & Error Summary -->
+    <string name="transfer_result_partial_title">
+%1$s Selesai Dengan Kesalahan
+</string>
+    <string name="transfer_result_failed_title">
+%1$s Gagal
+</string>
+    <string name="transfer_result_summary">
+%1$d berhasil, %2$d gagal
+</string>
+    <string name="transfer_result_summary_with_skipped">
+%1$d berhasil, %2$d gagal, %3$d dilewati
+</string>
+    <string name="transfer_result_all_failed_summary">
+%1$d item gagal
+</string>
+    <string name="transfer_result_more_items">
+…dan %1$d lainnya
+</string>
+    <string name="transfer_skipped_only">
+%1$d item dilewati (tidak ada yang disalin)
+</string>
+    <string name="transfer_err_readonly_setting">
+Koneksi dikonfigurasikan sebagai Read-Only
+</string>
+    <string name="transfer_err_readonly_server">
+Tujuan bersifat read-only di server
+</string>
+    <string name="transfer_err_permission_denied">
+Izin ditolak (tidak ada akses tulis)
+</string>
+    <string name="transfer_err_size_mismatch">
+Verifikasi tulis gagal (file hilang atau tidak lengkap)
+</string>
+    <string name="transfer_err_stale_handle">
+Pegangan jarak jauh kedaluwarsa (pegangan NFS basi)
+</string>
+    <string name="transfer_err_not_found">
+File atau folder tidak ditemukan
+</string>
+    <string name="transfer_err_network_io">
+Kesalahan jaringan atau I/O
+</string>
+    <string name="transfer_err_unknown">
+Operasi gagal
+</string>
+
+    <!-- Twin Window & Shared Clipboard Actions -->
+    <string name="action_remove_from_clipboard">
+Hapus dari Papan Klip
+</string>
+    <string name="action_clear_clipboard">
+Hapus Papan Klip
+</string>
+    <string name="clipboard_removed_undo">
+Dihapus dari papan klip
+</string>
+    <string name="clipboard_cleared_undo">
+Papan klip dibersihkan
+</string>
+    <string name="action_undo">
+Membuka
+</string>
 </resources>
 
 

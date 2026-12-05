@@ -18905,6 +18905,90 @@ RAW ファイルは読み取り専用です - 編集したコピーを %1$s と�
     <string name="tv_drawer_cat_tools_utilities">
 ツールとユーティリティ
 </string>
+
+    <!-- Read-Only Destination & Connection Dialogs -->
+    <string name="dialog_readonly_connection_title">
+読み取り専用接続
+</string>
+    <string name="dialog_readonly_connection_msg">
+「%1$s」は、UFM で読み取り専用として設定されています。ファイルの貼り付けまたは変更を可能にするには、接続設定で接続を読み取り/書き込みに切り替えます。
+</string>
+    <string name="dialog_readonly_folder_title">
+読み取り専用フォルダー
+</string>
+    <string name="dialog_readonly_server_msg">
+この場所は読み取り専用であり、ファイルの書き込みや変更は許可されません。
+</string>
+    <string name="action_edit_connection">
+接続の編集
+</string>
+    <string name="paste_readonly_label">
+読み取り専用 (%1$d)
+</string>
+
+    <!-- Truthful Transfer Outcome & Error Summary -->
+    <string name="transfer_result_partial_title">
+%1$s エラーありで完了しました
+</string>
+    <string name="transfer_result_failed_title">
+%1$s 失敗しました
+</string>
+    <string name="transfer_result_summary">
+%1$d は成功しました、%2$d は失敗しました
+</string>
+    <string name="transfer_result_summary_with_skipped">
+%1$d は成功しました、%2$d は失敗しました、%3$d はスキップされました
+</string>
+    <string name="transfer_result_all_failed_summary">
+%1$d 個のアイテムが失敗しました
+</string>
+    <string name="transfer_result_more_items">
+…その他 %1$d
+</string>
+    <string name="transfer_skipped_only">
+%1$d 個のアイテムがスキップされました (何もコピーされません)
+</string>
+    <string name="transfer_err_readonly_setting">
+接続は読み取り専用として構成されています
+</string>
+    <string name="transfer_err_readonly_server">
+宛先はサーバー上で読み取り専用です
+</string>
+    <string name="transfer_err_permission_denied">
+許可が拒否されました (書き込みアクセスがありません)
+</string>
+    <string name="transfer_err_size_mismatch">
+書き込み検証に失敗しました (ファイルが見つからないか不完全です)
+</string>
+    <string name="transfer_err_stale_handle">
+リモート ハンドルの有効期限が切れました (古い NFS ハンドル)
+</string>
+    <string name="transfer_err_not_found">
+ファイルまたはフォルダーが見つかりません
+</string>
+    <string name="transfer_err_network_io">
+ネットワークまたは I/O エラー
+</string>
+    <string name="transfer_err_unknown">
+操作が失敗しました
+</string>
+
+    <!-- Twin Window & Shared Clipboard Actions -->
+    <string name="action_remove_from_clipboard">
+クリップボードから削除
+</string>
+    <string name="action_clear_clipboard">
+クリップボードをクリア
+</string>
+    <string name="clipboard_removed_undo">
+クリップボードから削除されました
+</string>
+    <string name="clipboard_cleared_undo">
+クリップボードがクリアされました
+</string>
+    <string name="action_undo">
+元に戻す
+</string>
 </resources>
 
 

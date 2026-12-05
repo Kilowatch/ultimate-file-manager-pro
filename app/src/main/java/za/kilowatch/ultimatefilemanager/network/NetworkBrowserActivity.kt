@@ -87,64 +87,10 @@ import za.kilowatch.ultimatefilemanager.util.TransferSummaryText
 import za.kilowatch.ultimatefilemanager.ui.KeyboardShortcutDialog
 import kotlin.coroutines.cancellation.CancellationException
 
-object NetworkClipboard {
-    enum class Operation { COPY, MOVE }
-
-    data class Entry(
-        val file: NetworkFile,
-        val operation: Operation,
-        val sourceShareId: String,
-        val sourceRemotePath: String = ""
-    )
-
-    val entries: List<Entry>
-        get() = za.kilowatch.ultimatefilemanager.storage.FileClipboard.slots.flatMap { slot ->
-            slot.items.filterIsInstance<za.kilowatch.ultimatefilemanager.storage.FileClipboard.ClipItem.Remote>().map { r ->
-                Entry(
-                    r.file,
-                    if (r.operation == za.kilowatch.ultimatefilemanager.storage.FileClipboard.Operation.MOVE) Operation.MOVE else Operation.COPY,
-                    r.sourceShareId,
-                    r.sourceRemotePath
-                )
-            }
-        }
-
-    // Backward-compat aliases
-    val files: List<NetworkFile> get() = entries.map { it.file }
-    val operation: Operation get() = entries.firstOrNull()?.operation ?: Operation.COPY
-    val sourceShareId: String get() = entries.firstOrNull()?.sourceShareId ?: ""
-    val sourceRemotePath: String get() = entries.firstOrNull()?.sourceRemotePath ?: ""
-
-    /** Append [items] with [op] from [shareId], delegating to unified clipboard. */
-    fun add(items: List<NetworkFile>, op: Operation, shareId: String, sourceRemotePath: String = "") {
-        val fcOp = if (op == Operation.MOVE) za.kilowatch.ultimatefilemanager.storage.FileClipboard.Operation.MOVE else za.kilowatch.ultimatefilemanager.storage.FileClipboard.Operation.COPY
-        val recent = za.kilowatch.ultimatefilemanager.storage.FileClipboard.getRecentSlot()
-        if (recent != null) {
-            za.kilowatch.ultimatefilemanager.storage.FileClipboard.addRemoteToSlot(recent.id, items, fcOp, shareId, sourceRemotePath)
-        } else {
-            za.kilowatch.ultimatefilemanager.storage.FileClipboard.pushRemoteSlot(items, fcOp, shareId, sourceRemotePath)
-        }
-    }
-
-    /** Legacy alias — replaces entire clipboard. */
-    fun set(items: List<NetworkFile>, op: Operation, shareId: String, sourceRemotePath: String = "") {
-        za.kilowatch.ultimatefilemanager.storage.FileClipboard.clear()
-        val fcOp = if (op == Operation.MOVE) za.kilowatch.ultimatefilemanager.storage.FileClipboard.Operation.MOVE else za.kilowatch.ultimatefilemanager.storage.FileClipboard.Operation.COPY
-        za.kilowatch.ultimatefilemanager.storage.FileClipboard.pushRemoteSlot(items, fcOp, shareId, sourceRemotePath)
-    }
-
-    fun remove(file: NetworkFile) {
-        za.kilowatch.ultimatefilemanager.storage.FileClipboard.removeNetwork(file)
-    }
-
-    fun clear() {
-        za.kilowatch.ultimatefilemanager.storage.FileClipboard.clear()
-    }
-
-    fun hasItems(): Boolean = za.kilowatch.ultimatefilemanager.storage.FileClipboard.slots.any { it.hasRemote }
-}
-
 class NetworkBrowserActivity : AppCompatActivity() {
+
+    private val navGuard = DirectoryNavigationGuard("")
+    private var currentWriteAccess: DestinationWritabilityChecker.WriteAccess = DestinationWritabilityChecker.WriteAccess.UNKNOWN
 
     companion object {
         const val EXTRA_SHARE_ID = "extra_share_id"
@@ -435,7 +381,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
     ) { result ->
         pendingQuickTransferFiles = null
         if (result.resultCode != RESULT_OK) {
-            NetworkClipboard.clear()
+            za.kilowatch.ultimatefilemanager.storage.FileClipboard.clear()
             updatePasteFab()
             return@registerForActivityResult
         }
@@ -479,7 +425,13 @@ class NetworkBrowserActivity : AppCompatActivity() {
             currentPath.isNotBlank() -> currentPath
             else -> ""
         }
-        NetworkClipboard.set(files, if (isMove) NetworkClipboard.Operation.MOVE else NetworkClipboard.Operation.COPY, share.id, effectiveRemotePath)
+        za.kilowatch.ultimatefilemanager.storage.FileClipboard.clear()
+        za.kilowatch.ultimatefilemanager.storage.FileClipboard.pushRemoteSlot(
+            files,
+            if (isMove) za.kilowatch.ultimatefilemanager.storage.FileClipboard.Operation.MOVE else za.kilowatch.ultimatefilemanager.storage.FileClipboard.Operation.COPY,
+            share.id,
+            effectiveRemotePath
+        )
         
         val intent = Intent(this, za.kilowatch.ultimatefilemanager.storage.StorageBrowserActivity::class.java).apply {
             putExtra(FileBrowserActivity.EXTRA_QUICK_TRANSFER_PICKER, true)
@@ -848,6 +800,16 @@ class NetworkBrowserActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (::share.isInitialized) {
+            val updated = NetworkShareRepository.getInstance(this).getById(share.id)
+            if (updated != null && updated.readOnly != share.readOnly) {
+                share = if (share.isServerMode) updated.copy(remotePath = share.remotePath) else updated
+                if (::fileAdapter.isInitialized) fileAdapter.share = share
+                DestinationWritabilityChecker.invalidate(share.id)
+                currentWriteAccess = DestinationWritabilityChecker.peekNetwork(share, currentPath)
+                updatePasteFab()
+            }
+        }
         if (::share.isInitialized && !LocalNetworkPermissionManager.isLoopbackAddress(share.host)) {
             val banner = findViewById<View>(R.id.cardLocalNetBanner)
             val wasShowingBanner = banner?.visibility == View.VISIBLE
@@ -1314,8 +1276,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
                     saveCurrentFolderScroll(targetChildPath = file.path)
                     val nextPath = if (share.type == ShareType.TV || share.type == ShareType.DLNA || share.type == ShareType.SFTP || share.type == ShareType.SCP) file.path else if (currentPath.isEmpty()) file.name else "$currentPath/${file.name}"
                     folderScrollStates.remove(nextPath)
-                    currentPath = nextPath
-                    loadDirectory()
+                    loadDirectory(targetPath = nextPath, forceReload = false)
                 } else if (isPickerMode) {
                     downloadAndReturnFile(file)
                 } else {
@@ -1368,8 +1329,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
                             saveCurrentFolderScroll(targetChildPath = file.path)
                             val nextPath = if (share.type == ShareType.TV || share.type == ShareType.DLNA || share.type == ShareType.SFTP || share.type == ShareType.SCP) file.path else if (currentPath.isEmpty()) file.name else "$currentPath/${file.name}"
                             folderScrollStates.remove(nextPath)
-                            currentPath = nextPath
-                            loadDirectory()
+                            loadDirectory(targetPath = nextPath, forceReload = false)
                         } else {
                             openNetworkFile(file)
                         }
@@ -1680,7 +1640,16 @@ class NetworkBrowserActivity : AppCompatActivity() {
             }
         }
 
-        fabPaste.setOnClickListener { showClipboardSheet() }
+        fabPaste.setOnClickListener {
+            val access = DestinationWritabilityChecker.peekNetwork(share, currentPath).let {
+                if (it == DestinationWritabilityChecker.WriteAccess.UNKNOWN) currentWriteAccess else it
+            }
+            if (access.isKnownReadOnly) {
+                za.kilowatch.ultimatefilemanager.ui.ReadOnlyDialogHelper.showReadOnlyDialog(this, share, access)
+            } else {
+                showClipboardSheet()
+            }
+        }
 
         fabProperties?.setOnClickListener {
             val selected = fileAdapter.getSelectedFiles()
@@ -1730,7 +1699,14 @@ class NetworkBrowserActivity : AppCompatActivity() {
             val btnClearAll  = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnTvClearClipboard)
 
             btnPasteHere?.setOnClickListener {
-                showClipboardSheet()
+                val access = DestinationWritabilityChecker.peekNetwork(share, currentPath).let {
+                    if (it == DestinationWritabilityChecker.WriteAccess.UNKNOWN) currentWriteAccess else it
+                }
+                if (access.isKnownReadOnly) {
+                    za.kilowatch.ultimatefilemanager.ui.ReadOnlyDialogHelper.showReadOnlyDialog(this, share, access)
+                } else {
+                    showClipboardSheet()
+                }
             }
             btnPasteHere?.setOnFocusChangeListener { _, hasFocus ->
                 // Default: yellow bg + black text. Focused: white bg + black text (inverted highlight)
@@ -1740,7 +1716,6 @@ class NetworkBrowserActivity : AppCompatActivity() {
             }
 
             btnClearAll?.setOnClickListener {
-                NetworkClipboard.clear()
                 za.kilowatch.ultimatefilemanager.storage.FileClipboard.clear()
                 updatePasteFab()
             }
@@ -2476,27 +2451,22 @@ class NetworkBrowserActivity : AppCompatActivity() {
             return
         }
         if (currentPath.isNotEmpty()) {
-            if (share.type == ShareType.TV) {
+            val nextPath = if (share.type == ShareType.TV) {
                 // TV shares use absolute paths (e.g., /storage/emulated/0/Download)
                 if (currentPath == initialRootPath) {
-                    currentPath = "" // We hit the volume root, bail back to Drive Selection
+                    "" // We hit the volume root, bail back to Drive Selection
                 } else {
                     val file = java.io.File(currentPath)
                     val parent = file.parent
                     // Fallback boundary check
-                    currentPath = if (parent == null || parent == "/") "" else parent
+                    if (parent == null || parent == "/") "" else parent
                 }
             } else {
                 // SMB/FTP use relative prefix appending
                 val lastSlash = currentPath.lastIndexOf('/')
-                currentPath = if (lastSlash > 0) currentPath.substring(0, lastSlash) else ""
+                if (lastSlash > 0) currentPath.substring(0, lastSlash) else ""
             }
-            // Reset share path when returning to server root in server-mode SMB
-            if (share.isServerMode && currentPath.isEmpty()) {
-                share = share.copy(remotePath = originalRemotePath)
-                fileAdapter.share = share
-            }
-            loadDirectory()
+            loadDirectory(targetPath = nextPath, forceReload = false)
         } else {
             if (isTaskRoot) {
                 val intent = Intent(this, za.kilowatch.ultimatefilemanager.storage.StorageBrowserActivity::class.java)
@@ -3364,6 +3334,33 @@ class NetworkBrowserActivity : AppCompatActivity() {
                 })
             }
 
+            // Clipboard management actions (synchronized with Fragment Tools FAB)
+            val inClipboard = selected.filter {
+                za.kilowatch.ultimatefilemanager.storage.FileClipboard.getRemoteOperation(share.id, it.path) != null
+            }
+            if (inClipboard.isNotEmpty()) {
+                list.add(FileToolsBottomSheet.ActionItem("remove_from_clipboard", getString(R.string.action_remove_from_clipboard), R.drawable.ic_delete, "toolbar_delete") {
+                    val snapshot = za.kilowatch.ultimatefilemanager.storage.FileClipboard.snapshot()
+                    za.kilowatch.ultimatefilemanager.storage.FileClipboard.removeByRemoteFiles(share.id, inClipboard.map { it.path })
+                    fileAdapter.exitSelectionMode()
+                    updatePasteFab()
+                    za.kilowatch.ultimatefilemanager.ui.ClipboardSheetHelper.showUndoSnackbar(
+                        findViewById(android.R.id.content), snapshot, R.string.clipboard_removed_undo
+                    ) { updatePasteFab() }
+                })
+            }
+            if (za.kilowatch.ultimatefilemanager.storage.FileClipboard.hasItems()) {
+                list.add(FileToolsBottomSheet.ActionItem("clear_clipboard", getString(R.string.action_clear_clipboard), R.drawable.ic_delete, "toolbar_delete") {
+                    val snapshot = za.kilowatch.ultimatefilemanager.storage.FileClipboard.snapshot()
+                    za.kilowatch.ultimatefilemanager.storage.FileClipboard.clear()
+                    fileAdapter.exitSelectionMode()
+                    updatePasteFab()
+                    za.kilowatch.ultimatefilemanager.ui.ClipboardSheetHelper.showUndoSnackbar(
+                        findViewById(android.R.id.content), snapshot, R.string.clipboard_cleared_undo
+                    ) { updatePasteFab() }
+                })
+            }
+
         return list
     }
 
@@ -3536,12 +3533,6 @@ class NetworkBrowserActivity : AppCompatActivity() {
             return
         }
 
-        if (share.readOnly) {
-            fabPaste.visibility = View.GONE
-            if (isTv) updateTvClipboardPanel()
-            return
-        }
-
         // At root of an SMB server in server mode, there is no share open to paste into!
         if (share.type == ShareType.SMB && share.isServerMode && currentPath.isEmpty()) {
             fabPaste.visibility = View.GONE
@@ -3549,16 +3540,25 @@ class NetworkBrowserActivity : AppCompatActivity() {
             updateFabPositions()
             return
         }
-        
+
         val total = za.kilowatch.ultimatefilemanager.storage.FileClipboard.totalItemCount()
+        val access = DestinationWritabilityChecker.peekNetwork(share, currentPath).let {
+            if (it == DestinationWritabilityChecker.WriteAccess.UNKNOWN) currentWriteAccess else it
+        }
 
         if (total > 0) {
-            if (za.kilowatch.ultimatefilemanager.storage.FileClipboard.slots.any { it.isExtract }) {
+            if (access.isKnownReadOnly) {
+                fabPaste.text = getString(R.string.paste_readonly_label, total)
+                fabPaste.setIconResource(R.drawable.ic_lock)
+                fabPaste.alpha = 0.65f
+            } else if (za.kilowatch.ultimatefilemanager.storage.FileClipboard.slots.any { it.isExtract }) {
                 fabPaste.text = "${getString(R.string.extract_here)} ($total)"
                 fabPaste.setIconResource(R.drawable.ic_extract)
+                fabPaste.alpha = 1.0f
             } else {
                 fabPaste.text = "${getString(R.string.action_paste)} ($total)"
                 fabPaste.setIconResource(R.drawable.ic_paste)
+                fabPaste.alpha = 1.0f
             }
             fabPaste.visibility = if (isTv) View.GONE else View.VISIBLE
         } else {
@@ -3574,9 +3574,11 @@ class NetworkBrowserActivity : AppCompatActivity() {
      */
     private fun updateTvClipboardPanel() {
         val panel = tvClipboardPanel ?: return
-        val netCount = if (NetworkClipboard.hasItems()) NetworkClipboard.files.size else 0
-        val localCount = if (za.kilowatch.ultimatefilemanager.storage.FileClipboard.hasItems()) za.kilowatch.ultimatefilemanager.storage.FileClipboard.files.size else 0
-        val total = netCount + localCount
+        if (isPickerMode || (::share.isInitialized && share.type == ShareType.SMB && share.isServerMode && currentPath.isEmpty())) {
+            panel.visibility = View.GONE
+            return
+        }
+        val total = za.kilowatch.ultimatefilemanager.storage.FileClipboard.totalItemCount()
 
         if (total == 0) {
             panel.visibility = View.GONE
@@ -3588,12 +3590,14 @@ class NetworkBrowserActivity : AppCompatActivity() {
         panel.visibility = View.VISIBLE
     }
 
-    private fun loadDirectory() {
+    private fun loadDirectory(targetPath: String = currentPath, forceReload: Boolean = true) {
         if (isTransferring) return   // Don't refresh while a copy/move is in progress
-        Log.d("NetBrowser", "loadDirectory: share=${share.name} type=${share.type} currentPath='$currentPath'")
+        val navToken = navGuard.beginNavigation(targetPath, forceReload = forceReload) ?: return
+        Log.d("NetBrowser", "loadDirectory: share=${share.name} type=${share.type} targetPath='$targetPath'")
 
         if (::share.isInitialized && !LocalNetworkPermissionManager.isLoopbackAddress(share.host)) {
             if (!LocalNetworkPermissionManager.hasPermission(this)) {
+                navGuard.rollbackFailure(navToken)
                 showLocalNetworkBanner(true)
                 progressBar.visibility = View.GONE
                 layoutEmpty.visibility = View.VISIBLE
@@ -3630,16 +3634,9 @@ class NetworkBrowserActivity : AppCompatActivity() {
         }
 
         progressBar.visibility = View.VISIBLE
-        recyclerFiles.visibility = View.GONE
         layoutEmpty.visibility = View.GONE
-        // NOTE: Do NOT call fileAdapter.exitSelectionMode() here. loadDirectory() runs
-        // an async network call (1-3s on SMB), so the user may enter selection mode
-        // while the listing is in-flight. Clearing selection synchronously here races
-        // against that user action and destroys their selection state.
-
-        updateSubtitle()
-        updateBreadcrumbs()
-        updatePasteFab()
+        // NOTE: Do NOT mutate currentPath, subtitle, or breadcrumbs until listFiles() succeeds
+        // (FR-19 / Issue 5). Header and breadcrumbs stay synced with committed content.
 
         loadJob?.cancel()
         loadJob = lifecycleScope.launch(Dispatchers.IO) {
@@ -3647,16 +3644,21 @@ class NetworkBrowserActivity : AppCompatActivity() {
                 // Server-mode SMB: intercept at root to discover shares
                 if (share.type == ShareType.SMB && share.isServerMode) {
                     kotlinx.coroutines.withTimeout(35_000L) {
-                        val cleanPath = currentPath.trimStart('/')
+                        val cleanPath = targetPath.trimStart('/')
                         if (cleanPath.isEmpty()) {
-                            if (share.remotePath != originalRemotePath) {
-                                share = share.copy(remotePath = originalRemotePath)
-                                withContext(Dispatchers.Main) {
+                            val effectiveShare = if (share.remotePath != originalRemotePath) {
+                                share.copy(remotePath = originalRemotePath)
+                            } else share
+                            val discovered = discoverServerShares(effectiveShare)
+                            withContext(Dispatchers.Main) {
+                                if (!navGuard.commitSuccess(navToken, targetPath)) return@withContext
+                                if (effectiveShare != share) {
+                                    share = effectiveShare
                                     fileAdapter.share = share
                                 }
-                            }
-                            val discovered = discoverServerShares(share)
-                            withContext(Dispatchers.Main) {
+                                currentPath = targetPath
+                                updateSubtitle()
+                                updateBreadcrumbs()
                                 if (discovered.isEmpty()) {
                                     progressBar.visibility = View.GONE
                                     layoutEmpty.visibility = View.VISIBLE
@@ -3668,6 +3670,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
                                 } else {
                                     currentFiles = discovered
                                     applyData()
+                                    updatePasteFab()
                                 }
                             }
                         } else {
@@ -3675,17 +3678,25 @@ class NetworkBrowserActivity : AppCompatActivity() {
                             val shareName = cleanPath.substringBefore('/')
                             val innerPath = if (cleanPath.contains('/')) cleanPath.substringAfter('/') else ""
                             val targetRemotePath = "/$shareName"
-                            if (share.remotePath != targetRemotePath) {
-                                share = share.copy(remotePath = targetRemotePath)
-                                withContext(Dispatchers.Main) {
+                            val effectiveShare = if (share.remotePath != targetRemotePath) {
+                                share.copy(remotePath = targetRemotePath)
+                            } else share
+                            var files = SmbShareClient.listFiles(effectiveShare, innerPath)
+                            files = files.filter { it.name != ".." }
+                            val checkedAccess = DestinationWritabilityChecker.checkNetwork(effectiveShare, targetPath, forceRefresh = forceReload)
+                            withContext(Dispatchers.Main) {
+                                if (!navGuard.commitSuccess(navToken, targetPath)) return@withContext
+                                if (effectiveShare != share) {
+                                    share = effectiveShare
                                     fileAdapter.share = share
                                 }
-                            }
-                            var files = SmbShareClient.listFiles(share, innerPath)
-                            files = files.filter { it.name != ".." }
-                            withContext(Dispatchers.Main) {
+                                currentPath = targetPath
+                                currentWriteAccess = checkedAccess
                                 currentFiles = files
+                                updateSubtitle()
+                                updateBreadcrumbs()
                                 applyData()
+                                updatePasteFab()
                             }
                         }
                     }
@@ -3694,20 +3705,20 @@ class NetworkBrowserActivity : AppCompatActivity() {
 
                 var files = kotlinx.coroutines.withTimeout(35_000L) {
                     when (share.type) {
-                        ShareType.SMB -> SmbShareClient.listFiles(share, currentPath)
-                        ShareType.FTP -> FtpShareClient.listFiles(share, currentPath)
-                        ShareType.TV  -> TvShareClient.listFiles(share, currentPath)
-                        ShareType.SFTP, ShareType.SCP -> SshShareClient.listFiles(share, currentPath)
-                        ShareType.ONEDRIVE -> OnedriveShareClient.listFiles(share, currentPath)
-                        ShareType.GOOGLE_DRIVE -> GoogleDriveShareClient.listFiles(share, currentPath)
-                        ShareType.DROPBOX -> DropboxShareClient.listFiles(share, currentPath)
-                        ShareType.AWS_S3, ShareType.IDRIVE_E2 -> S3ShareClient.listFiles(share, currentPath)
-                        ShareType.WEBDAV                      -> WebDavShareClient.listFiles(share, currentPath)
-                        ShareType.NFS                         -> NfsShareClient.listFiles(share, currentPath)
-                        ShareType.DLNA                        -> DlnaShareClient.listFiles(share, currentPath)
+                        ShareType.SMB -> SmbShareClient.listFiles(share, targetPath)
+                        ShareType.FTP -> FtpShareClient.listFiles(share, targetPath)
+                        ShareType.TV  -> TvShareClient.listFiles(share, targetPath)
+                        ShareType.SFTP, ShareType.SCP -> SshShareClient.listFiles(share, targetPath)
+                        ShareType.ONEDRIVE -> OnedriveShareClient.listFiles(share, targetPath)
+                        ShareType.GOOGLE_DRIVE -> GoogleDriveShareClient.listFiles(share, targetPath)
+                        ShareType.DROPBOX -> DropboxShareClient.listFiles(share, targetPath)
+                        ShareType.AWS_S3, ShareType.IDRIVE_E2 -> S3ShareClient.listFiles(share, targetPath)
+                        ShareType.WEBDAV                      -> WebDavShareClient.listFiles(share, targetPath)
+                        ShareType.NFS                         -> NfsShareClient.listFiles(share, targetPath)
+                        ShareType.DLNA                        -> DlnaShareClient.listFiles(share, targetPath)
                     }
                 }
-                
+
                 // Remove '..' for safety on UI
                 files = files.filter { it.name != ".." }
 
@@ -3715,16 +3726,38 @@ class NetworkBrowserActivity : AppCompatActivity() {
                 if (isPickerMode && pickerExtensions.isNotEmpty()) {
                     files = files.filter { it.isDirectory || it.name.substringAfterLast('.', "").lowercase() in pickerExtensions }
                 }
-                
-                currentFiles = files
+
+                val checkedAccess = DestinationWritabilityChecker.checkNetwork(share, targetPath, forceRefresh = forceReload)
 
                 withContext(Dispatchers.Main) {
+                    if (!navGuard.commitSuccess(navToken, targetPath)) return@withContext
+                    currentPath = targetPath
+                    currentWriteAccess = checkedAccess
+                    currentFiles = files
+                    updateSubtitle()
+                    updateBreadcrumbs()
                     applyData()
+                    updatePasteFab()
                 }
             } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException && e !is kotlinx.coroutines.TimeoutCancellationException) throw e
+                if (e is kotlinx.coroutines.CancellationException && e !is kotlinx.coroutines.TimeoutCancellationException) {
+                    navGuard.rollbackFailure(navToken)
+                    throw e
+                }
                 withContext(Dispatchers.Main) {
+                    navGuard.rollbackFailure(navToken)
                     progressBar.visibility = View.GONE
+                    // If we already have committed files displayed from a parent directory, keep them visible
+                    // and report the error via snackbar instead of desyncing the header and list (FR-19).
+                    if (currentFiles.isNotEmpty() && targetPath != currentPath) {
+                        val errMsg = if (e is kotlinx.coroutines.TimeoutCancellationException) {
+                            getString(R.string.network_server_connection_failed)
+                        } else {
+                            getString(R.string.error_loading_emessage, e.message ?: "Unknown error")
+                        }
+                        showPremiumSnackbar(errMsg)
+                        return@withContext
+                    }
                     layoutEmpty.visibility = View.VISIBLE
                     
                     val errMessage = if (e is kotlinx.coroutines.TimeoutCancellationException) "Connection timed out" else (e.message ?: "")
@@ -5347,6 +5380,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
         val targetSlots = if (targetSlotId != null) za.kilowatch.ultimatefilemanager.storage.FileClipboard.slots.filter { it.id == targetSlotId } else za.kilowatch.ultimatefilemanager.storage.FileClipboard.slots
         if (targetSlots.isEmpty()) return
         val isExtractOperation = targetSlots.any { it.isExtract }
+        val outcomeTracker = za.kilowatch.ultimatefilemanager.util.TransferOutcomeTracker()
 
         // Ensure effective share remotePath is resolved when in server mode inside a share
         if (share.type == ShareType.SMB && share.isServerMode && currentPath.isNotEmpty()) {
@@ -5491,17 +5525,34 @@ class NetworkBrowserActivity : AppCompatActivity() {
                 updatePasteFab()
                 loadDirectory()
                 if (!summary.cancelled) {
-                    showPremiumSnackbar(
-                        TransferSummaryText.pasteResult(
-                            // `this` here is the anonymous TransferUi, not the Activity.
+                    if (outcomeTracker.failedCount > 0 || outcomeTracker.isAllSkipped) {
+                        za.kilowatch.ultimatefilemanager.ui.TransferResultDialogHelper.showOutcome(
                             context = this@NetworkBrowserActivity,
-                            successCount = summary.successCount,
-                            failCount = summary.failCount,
-                            skippedCount = summary.skippedCount,
-                            message = summary.message,
-                            isExtract = summary.isExtract
+                            operationLabel = getString(R.string.action_paste),
+                            successMessage = TransferSummaryText.pasteResult(
+                                context = this@NetworkBrowserActivity,
+                                successCount = summary.successCount,
+                                failCount = summary.failCount,
+                                skippedCount = summary.skippedCount,
+                                message = summary.message,
+                                isExtract = summary.isExtract
+                            ),
+                            tracker = outcomeTracker,
+                            onSuccessFeedback = { msg -> showPremiumSnackbar(msg) }
                         )
-                    )
+                    } else {
+                        showPremiumSnackbar(
+                            TransferSummaryText.pasteResult(
+                                // `this` here is the anonymous TransferUi, not the Activity.
+                                context = this@NetworkBrowserActivity,
+                                successCount = summary.successCount,
+                                failCount = summary.failCount,
+                                skippedCount = summary.skippedCount,
+                                message = summary.message,
+                                isExtract = summary.isExtract
+                            )
+                        )
+                    }
                 }
             }
         }
@@ -5519,7 +5570,8 @@ class NetworkBrowserActivity : AppCompatActivity() {
             destPath = currentPath,
             destChildren = currentFiles,
             slots = targetSlots,
-            targetSlotId = targetSlotId
+            targetSlotId = targetSlotId,
+            outcomeTracker = outcomeTracker
         )
 
         za.kilowatch.ultimatefilemanager.util.TransferManager.submit(ui, currentPath, isExtractOperation) { session ->
@@ -6187,209 +6239,13 @@ class NetworkBrowserActivity : AppCompatActivity() {
      */
     private fun showClipboardSheet() {
         if (!za.kilowatch.ultimatefilemanager.storage.FileClipboard.hasItems()) return
-
-        val colorCopy = getColor(R.color.ufm_primary)
-        val colorCut = ColorblindPalette.denied(this)
-
-        val layoutRes = if (isTv) R.layout.dialog_clipboard_tv else R.layout.bottom_sheet_clipboard
-        val itemLayoutRes = if (isTv) R.layout.item_clipboard_entry_tv else R.layout.item_clipboard_entry
-        val contentView = layoutInflater.inflate(layoutRes, null)
-
-        val tabLayout = contentView.findViewById<com.google.android.material.tabs.TabLayout>(R.id.tabClipboardSlots)
-        val viewPager = contentView.findViewById<androidx.viewpager2.widget.ViewPager2>(R.id.vpClipboardSlots)
-        val btnPasteHere = contentView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnPasteHere)
-        val btnPasteSlot = contentView.findViewById<com.google.android.material.button.MaterialButton?>(R.id.btnPasteSlot)
-        val btnRemoveSlot = contentView.findViewById<com.google.android.material.button.MaterialButton?>(R.id.btnRemoveSlot)
-        val btnClearAll = contentView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnClearClipboard)
-        val txtTitle = contentView.findViewById<android.widget.TextView>(R.id.txtClipboardTitle)
-        val layoutSlotActions = contentView.findViewById<View?>(R.id.layoutSlotActions)
-
-        if (isTv) {
-            viewPager.isUserInputEnabled = false
-        }
-
-        val dialog: android.app.Dialog = if (isTv) {
-            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setView(contentView)
-                .create()
-        } else {
-            com.google.android.material.bottomsheet.BottomSheetDialog(this).apply {
-                setContentView(contentView)
-            }
-        }
-
-        fun updateUI() {
-            val slots = za.kilowatch.ultimatefilemanager.storage.FileClipboard.slots
-            val total = za.kilowatch.ultimatefilemanager.storage.FileClipboard.totalItemCount()
-            if (slots.isEmpty() || total == 0) {
-                dialog.dismiss()
-                updatePasteFab()
-                return
-            }
-
-            if (slots.size <= 1) {
-                txtTitle.text = if (total == 1) getString(R.string.clipboard_1_file) else getString(R.string.clipboard_total_files, total)
-                tabLayout.visibility = View.GONE
-                btnPasteHere.text = getString(R.string.paste_here)
-                layoutSlotActions?.visibility = View.GONE
-            } else {
-                txtTitle.text = getString(R.string.clipboard_slots_title, slots.size, total)
-                tabLayout.visibility = View.VISIBLE
-                btnPasteHere.text = getString(R.string.paste_all_slots)
-                layoutSlotActions?.visibility = View.VISIBLE
-            }
-            updatePasteFab()
-        }
-
-        class SlotItemViewHolder(val v: View) : androidx.recyclerview.widget.RecyclerView.ViewHolder(v)
-
-        class SlotPageViewHolder(val view: View) : androidx.recyclerview.widget.RecyclerView.ViewHolder(view) {
-            val recycler: androidx.recyclerview.widget.RecyclerView = view.findViewById(R.id.recyclerSlotItems)
-        }
-
-        val pagerAdapter = object : androidx.recyclerview.widget.RecyclerView.Adapter<SlotPageViewHolder>() {
-            override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): SlotPageViewHolder {
-                val v = layoutInflater.inflate(R.layout.item_clipboard_slot_page, parent, false)
-                return SlotPageViewHolder(v)
-            }
-
-            override fun getItemCount(): Int = za.kilowatch.ultimatefilemanager.storage.FileClipboard.slots.size
-
-            override fun onBindViewHolder(holder: SlotPageViewHolder, position: Int) {
-                val slot = za.kilowatch.ultimatefilemanager.storage.FileClipboard.slots.getOrNull(position) ?: return
-                val itemsRecycler = holder.recycler
-                itemsRecycler.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this@NetworkBrowserActivity)
-
-                itemsRecycler.adapter = object : androidx.recyclerview.widget.RecyclerView.Adapter<SlotItemViewHolder>() {
-                    override fun onCreateViewHolder(p: android.view.ViewGroup, vt: Int) =
-                        SlotItemViewHolder(layoutInflater.inflate(itemLayoutRes, p, false))
-
-                    override fun getItemCount() = slot.items.size
-
-                    override fun onBindViewHolder(h: SlotItemViewHolder, itemPos: Int) {
-                        val item = slot.items.getOrNull(itemPos) ?: return
-                        val v = h.itemView
-                        val txtOp = v.findViewById<android.widget.TextView>(R.id.txtOperation)
-                        val txtName = v.findViewById<android.widget.TextView>(R.id.txtFileName)
-                        val btnRemove = v.findViewById<android.widget.ImageView>(R.id.btnRemoveClipboard)
-
-                        val isMove = item.operation == za.kilowatch.ultimatefilemanager.storage.FileClipboard.Operation.MOVE
-                        txtOp.text = when (item.operation) {
-                            za.kilowatch.ultimatefilemanager.storage.FileClipboard.Operation.MOVE -> "CUT"
-                            za.kilowatch.ultimatefilemanager.storage.FileClipboard.Operation.COPY -> "COPY"
-                            za.kilowatch.ultimatefilemanager.storage.FileClipboard.Operation.EXTRACT -> "EXTRACT"
-                        }
-                        (txtOp.background as? android.graphics.drawable.GradientDrawable)?.setColor(
-                            if (isMove) colorCut else colorCopy
-                        )
-
-                        val prefix = if (item is za.kilowatch.ultimatefilemanager.storage.FileClipboard.ClipItem.Remote) "[Remote] " else ""
-                        txtName.text = "$prefix${item.name}"
-
-                        if (isTv) {
-                            // `this` here is the inner anonymous adapter; `v` is the row.
-                            val yellowTint = android.content.res.ColorStateList.valueOf(ColorblindPalette.focusFill(v.context))
-                            val redTint = android.content.res.ColorStateList.valueOf(ColorblindPalette.denied(v.context))
-                            btnRemove.setOnFocusChangeListener { _, hasFocus ->
-                                btnRemove.imageTintList = if (hasFocus) yellowTint else redTint
-                            }
-                        }
-
-                        btnRemove.setOnClickListener {
-                            za.kilowatch.ultimatefilemanager.storage.FileClipboard.removeItem(slot.id, item)
-                            updateUI()
-                            notifyDataSetChanged()
-                            viewPager.adapter?.notifyDataSetChanged()
-                        }
-                    }
-                }
-            }
-        }
-
-        viewPager.adapter = pagerAdapter
-
-        com.google.android.material.tabs.TabLayoutMediator(tabLayout, viewPager) { tab, position ->
-            val slot = za.kilowatch.ultimatefilemanager.storage.FileClipboard.slots.getOrNull(position)
-            tab.text = slot?.let { "${it.label} (${it.totalCount})" } ?: "Slot ${position + 1}"
-        }.attach()
-
-        updateUI()
-
-        btnPasteHere.setOnClickListener {
-            dialog.dismiss()
-            performPaste()
-        }
-
-        btnPasteSlot?.setOnClickListener {
-            val currentPos = viewPager.currentItem
-            val slot = za.kilowatch.ultimatefilemanager.storage.FileClipboard.slots.getOrNull(currentPos)
-            if (slot != null) {
-                dialog.dismiss()
-                performPaste(targetSlotId = slot.id)
-            }
-        }
-
-        btnRemoveSlot?.setOnClickListener {
-            val currentPos = viewPager.currentItem
-            val slot = za.kilowatch.ultimatefilemanager.storage.FileClipboard.slots.getOrNull(currentPos)
-            if (slot != null) {
-                za.kilowatch.ultimatefilemanager.storage.FileClipboard.removeSlot(slot.id)
-                updateUI()
-                pagerAdapter.notifyDataSetChanged()
-            }
-        }
-
-        btnClearAll.setOnClickListener {
-            za.kilowatch.ultimatefilemanager.storage.FileClipboard.clear()
-            updatePasteFab()
-            dialog.dismiss()
-        }
-
-        if (isTv) {
-            val yellowCsl = android.content.res.ColorStateList.valueOf(ColorblindPalette.focusFill(this))
-            val blackText = ColorblindPalette.focusFillText(this)
-            val whiteCsl = android.content.res.ColorStateList.valueOf(getColor(R.color.tv_text_primary))
-            val glassCsl = android.content.res.ColorStateList.valueOf(0x26FFFFFF.toInt())
-
-            btnPasteHere.isFocusable = true
-            btnPasteHere.isFocusableInTouchMode = true
-            btnPasteHere.setOnFocusChangeListener { _, hasFocus ->
-                btnPasteHere.backgroundTintList = if (hasFocus) whiteCsl else yellowCsl
-                btnPasteHere.setTextColor(blackText)
-                btnPasteHere.iconTint = android.content.res.ColorStateList.valueOf(blackText)
-            }
-
-            btnPasteSlot?.isFocusable = true
-            btnPasteSlot?.isFocusableInTouchMode = true
-            btnPasteSlot?.setOnFocusChangeListener { _, hasFocus ->
-                btnPasteSlot.backgroundTintList = if (hasFocus) yellowCsl else glassCsl
-                btnPasteSlot.setTextColor(if (hasFocus) blackText else getColor(R.color.tv_text_primary))
-            }
-
-            btnRemoveSlot?.isFocusable = true
-            btnRemoveSlot?.isFocusableInTouchMode = true
-            btnRemoveSlot?.setOnFocusChangeListener { _, hasFocus ->
-                btnRemoveSlot.backgroundTintList = if (hasFocus) yellowCsl else glassCsl
-                btnRemoveSlot.setTextColor(if (hasFocus) blackText else ColorblindPalette.denied(this))
-            }
-
-            btnClearAll.isFocusable = true
-            btnClearAll.isFocusableInTouchMode = true
-            btnClearAll.setOnFocusChangeListener { _, hasFocus ->
-                btnClearAll.backgroundTintList = if (hasFocus) yellowCsl else glassCsl
-                btnClearAll.setTextColor(if (hasFocus) blackText else ColorblindPalette.denied(this))
-            }
-        }
-
-        dialog.show()
-
-        if (isTv) {
-            dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
-            dialog.window?.setLayout(
-                (resources.displayMetrics.widthPixels * 0.75).toInt().coerceAtLeast((680 * resources.displayMetrics.density).toInt()),
-                android.view.WindowManager.LayoutParams.WRAP_CONTENT
-            )
-        }
+        za.kilowatch.ultimatefilemanager.ui.ClipboardSheetHelper.show(
+            activity = this,
+            anchorView = findViewById(android.R.id.content),
+            onPasteAll = { performPaste() },
+            onPasteSlot = { slotId -> performPaste(targetSlotId = slotId) },
+            onClipboardMutated = { updatePasteFab() }
+        )
     }
 
     /**
@@ -8868,16 +8724,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
                         isFocusable = false
                     } else {
                         setOnClickListener {
-                            currentPath = item.second
-                            // In server-mode SMB, navigating back to the server root via
-                            // a breadcrumb must also reset share.remotePath — otherwise the
-                            // next share selection inherits the old share name (e.g. /C)
-                            // and produces paths like \\server\C\Open instead of \\server\Open.
-                            if (share.isServerMode && currentPath.isEmpty()) {
-                                share = share.copy(remotePath = originalRemotePath)
-                                fileAdapter.share = share
-                            }
-                            loadDirectory()
+                            loadDirectory(targetPath = item.second, forceReload = false)
                         }
                     }
                 }

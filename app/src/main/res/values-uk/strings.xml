@@ -18904,6 +18904,90 @@ Loyalty Pass відновлено! %1$d балів синхронізовано.
     <string name="tv_drawer_cat_tools_utilities">
 Інструменти та утиліти
 </string>
+
+    <!-- Read-Only Destination & Connection Dialogs -->
+    <string name="dialog_readonly_connection_title">
+Підключення лише для читання
+</string>
+    <string name="dialog_readonly_connection_msg">
+\"%1$s\" налаштовано як лише для читання в UFM. Щоб дозволити вставляти або змінювати файли, перемкніть з’єднання на читання-запис у налаштуваннях з’єднання.
+</string>
+    <string name="dialog_readonly_folder_title">
+Папка лише для читання
+</string>
+    <string name="dialog_readonly_server_msg">
+Це розташування доступне лише для читання та не дозволяє записувати або змінювати файли.
+</string>
+    <string name="action_edit_connection">
+Редагувати підключення
+</string>
+    <string name="paste_readonly_label">
+Лише читання (%1$d)
+</string>
+
+    <!-- Truthful Transfer Outcome & Error Summary -->
+    <string name="transfer_result_partial_title">
+%1$s Виконано з помилками
+</string>
+    <string name="transfer_result_failed_title">
+%1$s Помилка
+</string>
+    <string name="transfer_result_summary">
+%1$d вдалося, %2$d не вдалося
+</string>
+    <string name="transfer_result_summary_with_skipped">
+%1$d успішно, %2$d не вдалося, %3$d пропущено
+</string>
+    <string name="transfer_result_all_failed_summary">
+Не вдалося виконати %1$d елемент(ів).
+</string>
+    <string name="transfer_result_more_items">
+…та ще %1$d.
+</string>
+    <string name="transfer_skipped_only">
+%1$d елемент(ів) пропущено (нічого не скопійовано)
+</string>
+    <string name="transfer_err_readonly_setting">
+Підключення налаштовано як «Тільки для читання».
+</string>
+    <string name="transfer_err_readonly_server">
+Призначення на сервері доступне лише для читання
+</string>
+    <string name="transfer_err_permission_denied">
+У дозволі відмовлено (доступ на запис відсутній)
+</string>
+    <string name="transfer_err_size_mismatch">
+Не вдалося перевірити запис (відсутній або неповний файл)
+</string>
+    <string name="transfer_err_stale_handle">
+Термін дії віддаленого маркера закінчився (застарілий маркер NFS)
+</string>
+    <string name="transfer_err_not_found">
+Файл або папку не знайдено
+</string>
+    <string name="transfer_err_network_io">
+Помилка мережі або введення/виведення
+</string>
+    <string name="transfer_err_unknown">
+Операція не вдалася
+</string>
+
+    <!-- Twin Window & Shared Clipboard Actions -->
+    <string name="action_remove_from_clipboard">
+Видалити з буфера обміну
+</string>
+    <string name="action_clear_clipboard">
+Очистити буфер обміну
+</string>
+    <string name="clipboard_removed_undo">
+Видалено з буфера обміну
+</string>
+    <string name="clipboard_cleared_undo">
+Буфер обміну очищено
+</string>
+    <string name="action_undo">
+Скасувати
+</string>
 </resources>
 
 

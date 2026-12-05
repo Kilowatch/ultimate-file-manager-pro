@@ -1363,6 +1363,7 @@ object TransferConflictHelper {
                 }
                 return
             } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
                 GoRoLog.w("TransferConflictHelper", "Native recursive delete failed for $dirPath: ${e.message}. Falling back to manual traversal.")
             }
         }
@@ -1381,10 +1382,17 @@ object TransferConflictHelper {
             ShareType.DLNA -> throw UnsupportedOperationException("DLNA is read-only")
         }
         GoRoLog.d("TransferConflictHelper", "deleteNetworkDirRecursively: found ${children.size} items in $dirPath")
+        var firstError: Exception? = null
         for (child in children) {
             coroutineContext.ensureActive() // Check for cancellation
             if (child.isDirectory) {
-                deleteNetworkDirRecursively(share, child.path)
+                try {
+                    deleteNetworkDirRecursively(share, child.path)
+                } catch (e: Exception) {
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    GoRoLog.w("TransferConflictHelper", "deleteNetworkDirRecursively: failed to delete subdir ${child.path}: ${e.message}")
+                    if (firstError == null) firstError = e
+                }
             } else {
                 try {
                     GoRoLog.d("TransferConflictHelper", "deleteNetworkDirRecursively: deleting file ${child.path}")
@@ -1402,7 +1410,9 @@ object TransferConflictHelper {
                         ShareType.DLNA -> throw UnsupportedOperationException("DLNA is read-only")
                     }
                 } catch (e: Exception) {
+                    if (e is kotlinx.coroutines.CancellationException) throw e
                     GoRoLog.w("TransferConflictHelper", "deleteNetworkDirRecursively: failed to delete ${child.path}: ${e.message}")
+                    if (firstError == null) firstError = e
                 }
             }
         }
@@ -1422,7 +1432,12 @@ object TransferConflictHelper {
                 ShareType.DLNA -> throw UnsupportedOperationException("DLNA is read-only")
             }
         } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
             GoRoLog.w("TransferConflictHelper", "deleteNetworkDirRecursively: failed to rmdir $dirPath: ${e.message}")
+            throw firstError ?: e
+        }
+        if (firstError != null) {
+            throw firstError
         }
     }
 
@@ -1661,7 +1676,9 @@ object TransferConflictHelper {
                     // SMB has dedicated getFileSize — use it when available
                     za.kilowatch.ultimatefilemanager.network.SmbShareClient.getFileSize(share, remotePath)
                         ?: za.kilowatch.ultimatefilemanager.network.SmbShareClient.listFiles(share, parent)
-                            .firstOrNull { it.name == name }?.size ?: -1L
+                            .firstOrNull { it.name == name }?.size?.let {
+                                if (it == za.kilowatch.ultimatefilemanager.network.SmbShareClient.SIZE_UNKNOWN_SENTINEL) 0L else it
+                            } ?: -1L
                 }
                 ShareType.FTP -> za.kilowatch.ultimatefilemanager.network.FtpShareClient.getFileSize(share, remotePath)
                     ?: (za.kilowatch.ultimatefilemanager.network.FtpShareClient.listFiles(share, parent)
@@ -1672,8 +1689,11 @@ object TransferConflictHelper {
                     // Direct lstat on the file path — avoids stale directory-listing
                     // metadata that can lag after a write and cause false 0-byte results.
                     za.kilowatch.ultimatefilemanager.network.SshShareClient.getFileSize(share, remotePath)
-                ShareType.NFS -> za.kilowatch.ultimatefilemanager.network.NfsShareClient.listFiles(share, parent)
-                    .firstOrNull { it.name == name }?.size ?: -1L
+                ShareType.NFS -> {
+                    za.kilowatch.ultimatefilemanager.network.NfsShareClient.getFileSize(share, remotePath)
+                        ?: (za.kilowatch.ultimatefilemanager.network.NfsShareClient.listFiles(share, parent)
+                            .firstOrNull { it.name == name }?.size ?: -1L)
+                }
                 ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.listFiles(share, parent)
                     .firstOrNull { it.name == name }?.size ?: -1L
                 ShareType.ONEDRIVE -> za.kilowatch.ultimatefilemanager.network.OnedriveShareClient.listFiles(share, parent)
@@ -1699,6 +1719,10 @@ object TransferConflictHelper {
                             .firstOrNull { it.name == name }?.size ?: -1L
                         ShareType.DROPBOX -> za.kilowatch.ultimatefilemanager.network.DropboxShareClient.listFiles(share, parent)
                             .firstOrNull { it.name == name }?.size ?: -1L
+                        ShareType.AWS_S3, ShareType.IDRIVE_E2 -> za.kilowatch.ultimatefilemanager.network.S3ShareClient.listFiles(share, parent)
+                            .firstOrNull { it.name == name }?.size ?: -1L
+                        ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.listFiles(share, parent)
+                            .firstOrNull { it.name == name }?.size ?: -1L
                         else -> s
                     }
                     if (s > 0L) return s
@@ -1707,8 +1731,31 @@ object TransferConflictHelper {
 
             size
         } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
             GoRoLog.w("TransferConflictHelper", "getRemoteFileSize failed for $remotePath: ${e.message}")
             -1L
+        }
+    }
+
+    /**
+     * Post-write verification for SMB and NFS destinations (FR-03 / Q6).
+     * Confirms the written file exists on the remote share and matches [expectedSize].
+     * Treats SMB SIZE_UNKNOWN_SENTINEL as unknown expected size (verifies existence only).
+     * Throws [java.io.IOException] on missing file or size mismatch.
+     */
+    suspend fun verifyRemoteWriteSize(
+        share: NetworkShare,
+        remotePath: String,
+        expectedSize: Long
+    ) {
+        if (share.type != ShareType.SMB && share.type != ShareType.NFS) return
+        val actual = getRemoteFileSize(share, remotePath)
+        val hasKnownExpectedSize = expectedSize >= 0L &&
+            expectedSize != za.kilowatch.ultimatefilemanager.network.SmbShareClient.SIZE_UNKNOWN_SENTINEL
+        if (actual < 0L || (hasKnownExpectedSize && actual != expectedSize)) {
+            throw java.io.IOException(
+                "Post-write verification failed for $remotePath: expected $expectedSize bytes, found $actual"
+            )
         }
     }
 

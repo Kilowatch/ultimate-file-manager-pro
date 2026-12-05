@@ -41,6 +41,10 @@ object NfsShareClient {
         return LibNfsClient.getFileSize(share, remotePath)
     }
 
+    fun checkWritable(share: NetworkShare, remotePath: String): DestinationWritabilityChecker.WriteAccess {
+        return LibNfsClient.checkWritable(share, remotePath)
+    }
+
     fun openInputStream(share: NetworkShare, remotePath: String): InputStream {
         return LibNfsClient.openInputStream(share, remotePath)
     }

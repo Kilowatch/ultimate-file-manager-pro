@@ -18904,6 +18904,90 @@ RAW 파일은 읽기 전용입니다. 편집된 사본을 %1$s로 저장했습�
     <string name="tv_drawer_cat_tools_utilities">
 도구 및 유틸리티
 </string>
+
+    <!-- Read-Only Destination & Connection Dialogs -->
+    <string name="dialog_readonly_connection_title">
+읽기 전용 연결
+</string>
+    <string name="dialog_readonly_connection_msg">
+\"%1$s\"는 UFM에서 읽기 전용으로 구성되었습니다. 파일 붙여넣기 또는 수정을 허용하려면 연결 설정에서 연결을 읽기-쓰기로 전환하세요.
+</string>
+    <string name="dialog_readonly_folder_title">
+읽기 전용 폴더
+</string>
+    <string name="dialog_readonly_server_msg">
+이 위치는 읽기 전용이며 파일 쓰기 또는 수정을 허용하지 않습니다.
+</string>
+    <string name="action_edit_connection">
+연결 편집
+</string>
+    <string name="paste_readonly_label">
+읽기 전용(%1$d)
+</string>
+
+    <!-- Truthful Transfer Outcome & Error Summary -->
+    <string name="transfer_result_partial_title">
+%1$s 완료되었지만 오류가 있음
+</string>
+    <string name="transfer_result_failed_title">
+%1$s 실패
+</string>
+    <string name="transfer_result_summary">
+%1$d 성공, %2$d 실패
+</string>
+    <string name="transfer_result_summary_with_skipped">
+%1$d 성공, %2$d 실패, %3$d 건너뛰기
+</string>
+    <string name="transfer_result_all_failed_summary">
+%1$d 항목이 실패했습니다.
+</string>
+    <string name="transfer_result_more_items">
+...외 %1$d개 더보기
+</string>
+    <string name="transfer_skipped_only">
+%1$d 항목을 건너뛰었습니다(복사된 항목 없음).
+</string>
+    <string name="transfer_err_readonly_setting">
+연결이 읽기 전용으로 구성되었습니다.
+</string>
+    <string name="transfer_err_readonly_server">
+대상이 서버에서 읽기 전용입니다.
+</string>
+    <string name="transfer_err_permission_denied">
+권한이 거부되었습니다(쓰기 권한 없음).
+</string>
+    <string name="transfer_err_size_mismatch">
+쓰기 확인 실패(파일이 없거나 불완전함)
+</string>
+    <string name="transfer_err_stale_handle">
+원격 핸들이 만료되었습니다(오래된 NFS 핸들).
+</string>
+    <string name="transfer_err_not_found">
+파일 또는 폴더를 찾을 수 없습니다
+</string>
+    <string name="transfer_err_network_io">
+네트워크 또는 I/O 오류
+</string>
+    <string name="transfer_err_unknown">
+작업 실패
+</string>
+
+    <!-- Twin Window & Shared Clipboard Actions -->
+    <string name="action_remove_from_clipboard">
+클립보드에서 제거
+</string>
+    <string name="action_clear_clipboard">
+클립보드 지우기
+</string>
+    <string name="clipboard_removed_undo">
+클립보드에서 삭제되었습니다.
+</string>
+    <string name="clipboard_cleared_undo">
+클립보드가 삭제되었습니다.
+</string>
+    <string name="action_undo">
+끄르다
+</string>
 </resources>
 
 

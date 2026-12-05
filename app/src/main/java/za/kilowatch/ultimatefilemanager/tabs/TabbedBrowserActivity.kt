@@ -53,7 +53,6 @@ import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.network.NetworkBrowserActivity
 import za.kilowatch.ultimatefilemanager.network.NetworkBrowserFragment
-import za.kilowatch.ultimatefilemanager.network.NetworkClipboard
 import za.kilowatch.ultimatefilemanager.network.DlnaShareClient
 import za.kilowatch.ultimatefilemanager.network.DropboxShareClient
 import za.kilowatch.ultimatefilemanager.network.FtpShareClient
@@ -1495,140 +1494,13 @@ class TabbedBrowserActivity : AppCompatActivity(),
 
     private fun showClipboardSheet() {
         if (!FileClipboard.hasItems()) return
-        val colorCopy = getColor(R.color.ufm_primary)
-        val colorCut = ColorblindPalette.denied(this)
-
-        val contentView = layoutInflater.inflate(R.layout.bottom_sheet_clipboard, null)
-        val tabLayout = contentView.findViewById<TabLayout>(R.id.tabClipboardSlots)
-        val viewPager = contentView.findViewById<ViewPager2>(R.id.vpClipboardSlots)
-        val btnPasteHere = contentView.findViewById<MaterialButton>(R.id.btnPasteHere)
-        val btnPasteSlot = contentView.findViewById<MaterialButton?>(R.id.btnPasteSlot)
-        val btnRemoveSlot = contentView.findViewById<MaterialButton?>(R.id.btnRemoveSlot)
-        val btnClearAll = contentView.findViewById<MaterialButton>(R.id.btnClearClipboard)
-        val txtTitle = contentView.findViewById<TextView>(R.id.txtClipboardTitle)
-        val layoutSlotActions = contentView.findViewById<View?>(R.id.layoutSlotActions)
-
-        val dialog = BottomSheetDialog(this).apply {
-            setContentView(contentView)
-        }
-
-        fun updateUI() {
-            val slots = FileClipboard.slots
-            val total = FileClipboard.totalItemCount()
-            if (slots.isEmpty() || total == 0) {
-                dialog.dismiss()
-                updatePasteFab()
-                return
-            }
-
-            if (slots.size <= 1) {
-                txtTitle.text = if (total == 1) getString(R.string.clipboard_1_file) else getString(R.string.clipboard_total_files, total)
-                tabLayout.visibility = View.GONE
-                btnPasteHere.text = getString(R.string.paste_here)
-                layoutSlotActions?.visibility = View.GONE
-            } else {
-                txtTitle.text = getString(R.string.clipboard_slots_title, slots.size, total)
-                tabLayout.visibility = View.VISIBLE
-                btnPasteHere.text = getString(R.string.paste_all_slots)
-                layoutSlotActions?.visibility = View.VISIBLE
-            }
-            updatePasteFab()
-        }
-
-        class SlotItemViewHolder(val v: View) : RecyclerView.ViewHolder(v)
-        class SlotPageViewHolder(val view: View) : RecyclerView.ViewHolder(view) {
-            val recycler: RecyclerView = view.findViewById(R.id.recyclerSlotItems)
-        }
-
-        val pagerAdapter = object : RecyclerView.Adapter<SlotPageViewHolder>() {
-            override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SlotPageViewHolder {
-                val v = layoutInflater.inflate(R.layout.item_clipboard_slot_page, parent, false)
-                return SlotPageViewHolder(v)
-            }
-
-            override fun getItemCount(): Int = FileClipboard.slots.size
-
-            override fun onBindViewHolder(holder: SlotPageViewHolder, position: Int) {
-                val slot = FileClipboard.slots.getOrNull(position) ?: return
-                val itemsRecycler = holder.recycler
-                itemsRecycler.layoutManager = LinearLayoutManager(this@TabbedBrowserActivity)
-                itemsRecycler.adapter = object : RecyclerView.Adapter<SlotItemViewHolder>() {
-                    override fun onCreateViewHolder(p: ViewGroup, vt: Int) =
-                        SlotItemViewHolder(layoutInflater.inflate(R.layout.item_clipboard_entry, p, false))
-
-                    override fun getItemCount() = slot.items.size
-
-                    override fun onBindViewHolder(h: SlotItemViewHolder, itemPos: Int) {
-                        val item = slot.items.getOrNull(itemPos) ?: return
-                        val v = h.itemView
-                        val txtOp = v.findViewById<TextView>(R.id.txtOperation)
-                        val txtName = v.findViewById<TextView>(R.id.txtFileName)
-                        val btnRemove = v.findViewById<ImageView>(R.id.btnRemoveClipboard)
-
-                        val isMove = item.operation == FileClipboard.Operation.MOVE
-                        txtOp.text = when (item.operation) {
-                            FileClipboard.Operation.MOVE -> "CUT"
-                            FileClipboard.Operation.COPY -> "COPY"
-                            FileClipboard.Operation.EXTRACT -> "EXTRACT"
-                        }
-                        (txtOp.background as? GradientDrawable)?.setColor(
-                            if (isMove) colorCut else colorCopy
-                        )
-
-                        val prefix = if (item is FileClipboard.ClipItem.Remote) "[Remote] " else ""
-                        txtName.text = "$prefix${item.name}"
-
-                        btnRemove.setOnClickListener {
-                            FileClipboard.removeItem(slot.id, item)
-                            updateUI()
-                            notifyDataSetChanged()
-                            viewPager.adapter?.notifyDataSetChanged()
-                        }
-                    }
-                }
-            }
-        }
-
-        viewPager.adapter = pagerAdapter
-
-        TabLayoutMediator(tabLayout, viewPager) { tab, position ->
-            val slot = FileClipboard.slots.getOrNull(position)
-            tab.text = slot?.let { "${it.label} (${it.totalCount})" } ?: "Slot ${position + 1}"
-        }.attach()
-
-        updateUI()
-
-        btnPasteHere.setOnClickListener {
-            dialog.dismiss()
-            performPasteSlots()
-        }
-
-        btnPasteSlot?.setOnClickListener {
-            val currentPos = viewPager.currentItem
-            val slot = FileClipboard.slots.getOrNull(currentPos)
-            if (slot != null) {
-                dialog.dismiss()
-                performPasteSlots(targetSlotId = slot.id)
-            }
-        }
-
-        btnRemoveSlot?.setOnClickListener {
-            val currentPos = viewPager.currentItem
-            val slot = FileClipboard.slots.getOrNull(currentPos)
-            if (slot != null) {
-                FileClipboard.removeSlot(slot.id)
-                updateUI()
-                pagerAdapter.notifyDataSetChanged()
-            }
-        }
-
-        btnClearAll.setOnClickListener {
-            FileClipboard.clear()
-            updatePasteFab()
-            dialog.dismiss()
-        }
-
-        dialog.show()
+        za.kilowatch.ultimatefilemanager.ui.ClipboardSheetHelper.show(
+            activity = this,
+            anchorView = findViewById(R.id.main),
+            onPasteAll = { performPasteSlots() },
+            onPasteSlot = { slotId -> performPasteSlots(targetSlotId = slotId) },
+            onClipboardMutated = { updatePasteFab() }
+        )
     }
 
     private fun performPasteSlots(targetSlotId: Long? = null, overrideTargetTab: TabModel? = null) {
@@ -1637,6 +1509,7 @@ class TabbedBrowserActivity : AppCompatActivity(),
         val targetSlots = if (targetSlotId != null) FileClipboard.slots.filter { it.id == targetSlotId } else FileClipboard.slots.toList()
         if (targetSlots.isEmpty()) return
 
+        val outcomeTracker = za.kilowatch.ultimatefilemanager.util.TransferOutcomeTracker()
         val totalItems = targetSlots.sumOf { it.items.size }
         if (totalItems == 0) return
 
@@ -1930,6 +1803,30 @@ class TabbedBrowserActivity : AppCompatActivity(),
                     val rawDst = targetTab.currentPath
                     val dstPath = if (dstShare.type == ShareType.TV) rawDst else rawDst.removePrefix(dstShare.docIdPrefix).removePrefix("/")
 
+                    fun recordNetFailure(name: String, err: Throwable?, destDir: String) {
+                        val cat = za.kilowatch.ultimatefilemanager.util.TransferErrorClassifier.classify(err)
+                        if (za.kilowatch.ultimatefilemanager.util.TransferErrorClassifier.isReadOnlyOrAccessDenied(cat)) {
+                            za.kilowatch.ultimatefilemanager.network.DestinationWritabilityChecker.markServerReadOnly(dstShare.id, destDir)
+                        }
+                        outcomeTracker.recordFailure(name, err)
+                    }
+
+                    val preAccess = za.kilowatch.ultimatefilemanager.network.DestinationWritabilityChecker.checkNetwork(dstShare, dstPath)
+                    if (preAccess.isKnownReadOnly) {
+                        val errCat = if (preAccess == za.kilowatch.ultimatefilemanager.network.DestinationWritabilityChecker.WriteAccess.READ_ONLY_SETTING) {
+                            za.kilowatch.ultimatefilemanager.util.TransferErrorCategory.READ_ONLY_SETTING
+                        } else {
+                            za.kilowatch.ultimatefilemanager.util.TransferErrorCategory.READ_ONLY_SERVER
+                        }
+                        targetSlots.forEach { slot ->
+                            slot.items.forEach { item -> outcomeTracker.recordFailure(item.name, errCat) }
+                            FileClipboard.removeSlot(slot.id)
+                        }
+                        if (targetSlotId == null) {
+                            FileClipboard.clear()
+                        }
+                    } else {
+
                     suspend fun processNetTarget(item: FileClipboard.ClipItem, currentDestPath: String) {
                         if (isCancelled) throw kotlinx.coroutines.CancellationException()
                         val itemName = item.name
@@ -1963,7 +1860,10 @@ class TabbedBrowserActivity : AppCompatActivity(),
                                             isCancelled = true
                                             throw kotlinx.coroutines.CancellationException()
                                         }
-                                        TransferConflictHelper.ConflictAction.SKIP -> return
+                                        TransferConflictHelper.ConflictAction.SKIP -> {
+                                            outcomeTracker.recordSkipped()
+                                            return
+                                        }
                                         TransferConflictHelper.ConflictAction.KEEP_BOTH -> {
                                             effectiveDest = TransferConflictHelper.uniqueNetworkPath(currentDestPath, itemName, destChildren, isFolder = true)
                                         }
@@ -1973,12 +1873,21 @@ class TabbedBrowserActivity : AppCompatActivity(),
                                     }
                                 }
 
+                                var dirCreatedOrExists = hasConflict
                                 try {
                                     makeRemoteDir(dstShare, effectiveDest)
+                                    dirCreatedOrExists = true
+                                } catch (e: kotlinx.coroutines.CancellationException) {
+                                    throw e
                                 } catch (e: Exception) {
                                     za.kilowatch.ultimatefilemanager.util.GoRoLog.e("TabbedBrowser", "mkdir failed for $effectiveDest: ${e.message}", e)
+                                    if (!dirCreatedOrExists) {
+                                        recordNetFailure(itemName, e, currentDestPath)
+                                        return
+                                    }
                                 }
 
+                                val failuresBeforeDir = outcomeTracker.failedCount
                                 val children = if (isSrcSaf) {
                                     SafTreeManager.listFiles(this@TabbedBrowserActivity, actualItem.absolutePath)
                                 } else {
@@ -1992,7 +1901,11 @@ class TabbedBrowserActivity : AppCompatActivity(),
                                         processNetTarget(childClip, effectiveDest)
                                     }
                                 }
-                                if (isMove && !isCancelled) {
+                                val dirHadChildFailure = outcomeTracker.failedCount > failuresBeforeDir
+                                if (children.isNullOrEmpty()) {
+                                    outcomeTracker.recordSuccess()
+                                }
+                                if (isMove && !isCancelled && !dirHadChildFailure) {
                                     if (isSrcSaf) {
                                         SafTreeManager.deleteRecursively(this@TabbedBrowserActivity, actualItem.absolutePath)
                                     } else {
@@ -2020,26 +1933,44 @@ class TabbedBrowserActivity : AppCompatActivity(),
                                     isCancelled = true
                                     throw kotlinx.coroutines.CancellationException()
                                 }
-                                if (resolvedAction == TransferConflictHelper.ConflictAction.SKIP) return
+                                if (resolvedAction == TransferConflictHelper.ConflictAction.SKIP) {
+                                    outcomeTracker.recordSkipped()
+                                    return
+                                }
 
                                 val finalPath = if (resolvedAction == TransferConflictHelper.ConflictAction.KEEP_BOTH)
                                     TransferConflictHelper.uniqueNetworkPath(currentDestPath, itemName, destChildren)
                                 else targetPath
 
                                 fileCounter++
-                                TransferConflictHelper.uploadLocalToNetworkAtomic(
-                                    actualItem, dstShare, finalPath,
-                                    onProgress = { c, t -> onProgress(itemName, c, t, fileCounter, totalItems) },
-                                    onConnectionReady = { conn -> currentTransferConnection = conn }
-                                )
-                                currentTransferConnection = null
+                                val expectedSize = if (isSrcSaf) {
+                                    SafTreeManager.getFileSize(this@TabbedBrowserActivity, actualItem.absolutePath)
+                                } else {
+                                    actualItem.length()
+                                }
+                                try {
+                                    TransferConflictHelper.uploadLocalToNetworkAtomic(
+                                        actualItem, dstShare, finalPath,
+                                        onProgress = { c, t -> onProgress(itemName, c, t, fileCounter, totalItems) },
+                                        onConnectionReady = { conn -> currentTransferConnection = conn }
+                                    )
+                                    currentTransferConnection = null
+                                    TransferConflictHelper.verifyRemoteWriteSize(dstShare, finalPath, expectedSize)
 
-                                if (isMove) {
-                                    if (isSrcSaf) {
-                                        SafTreeManager.delete(this@TabbedBrowserActivity, actualItem.absolutePath)
-                                    } else {
-                                        actualItem.delete()
+                                    if (isMove) {
+                                        if (isSrcSaf) {
+                                            SafTreeManager.delete(this@TabbedBrowserActivity, actualItem.absolutePath)
+                                        } else {
+                                            actualItem.delete()
+                                        }
                                     }
+                                    outcomeTracker.recordSuccess()
+                                } catch (e: kotlinx.coroutines.CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    if (isCancelled) throw kotlinx.coroutines.CancellationException()
+                                    za.kilowatch.ultimatefilemanager.util.GoRoLog.e("TabbedBrowser", "Upload failed for $itemName: ${e.message}", e)
+                                    recordNetFailure(itemName, e, currentDestPath)
                                 }
                             }
                         } else if (item is FileClipboard.ClipItem.Remote) {
@@ -2067,7 +1998,10 @@ class TabbedBrowserActivity : AppCompatActivity(),
                                             isCancelled = true
                                             throw kotlinx.coroutines.CancellationException()
                                         }
-                                        TransferConflictHelper.ConflictAction.SKIP -> return
+                                        TransferConflictHelper.ConflictAction.SKIP -> {
+                                            outcomeTracker.recordSkipped()
+                                            return
+                                        }
                                         TransferConflictHelper.ConflictAction.KEEP_BOTH -> {
                                             effectiveDest = TransferConflictHelper.uniqueNetworkPath(currentDestPath, itemName, destChildren, isFolder = true)
                                         }
@@ -2077,12 +2011,21 @@ class TabbedBrowserActivity : AppCompatActivity(),
                                     }
                                 }
 
+                                var dirCreatedOrExists = hasConflict
                                 try {
                                     makeRemoteDir(dstShare, effectiveDest)
+                                    dirCreatedOrExists = true
+                                } catch (e: kotlinx.coroutines.CancellationException) {
+                                    throw e
                                 } catch (e: Exception) {
                                     za.kilowatch.ultimatefilemanager.util.GoRoLog.e("TabbedBrowser", "mkdir failed for $effectiveDest: ${e.message}", e)
+                                    if (!dirCreatedOrExists) {
+                                        recordNetFailure(itemName, e, currentDestPath)
+                                        return
+                                    }
                                 }
 
+                                val failuresBeforeDir = outcomeTracker.failedCount
                                 val children = listRemoteFiles(srcShare, actualItem.path)
                                 for (child in children) {
                                     if (isCancelled) break
@@ -2090,7 +2033,11 @@ class TabbedBrowserActivity : AppCompatActivity(),
                                     val childClip = FileClipboard.ClipItem.Remote(child, item.operation, item.sourceShareId, item.sourceRemotePath)
                                     processNetTarget(childClip, effectiveDest)
                                 }
-                                if (isMove && !isCancelled) {
+                                val dirHadChildFailure = outcomeTracker.failedCount > failuresBeforeDir
+                                if (children.isEmpty()) {
+                                    outcomeTracker.recordSuccess()
+                                }
+                                if (isMove && !isCancelled && !dirHadChildFailure) {
                                     deleteRemoteFile(srcShare, actualItem.path, isDir = true)
                                 }
                             } else {
@@ -2114,33 +2061,47 @@ class TabbedBrowserActivity : AppCompatActivity(),
                                     isCancelled = true
                                     throw kotlinx.coroutines.CancellationException()
                                 }
-                                if (resolvedAction == TransferConflictHelper.ConflictAction.SKIP) return
+                                if (resolvedAction == TransferConflictHelper.ConflictAction.SKIP) {
+                                    outcomeTracker.recordSkipped()
+                                    return
+                                }
 
                                 val finalPath = if (resolvedAction == TransferConflictHelper.ConflictAction.KEEP_BOTH)
                                     TransferConflictHelper.uniqueNetworkPath(currentDestPath, itemName, destChildren)
                                 else targetPath
 
                                 fileCounter++
-                                val useTmp = dstShare.type != ShareType.AWS_S3 && dstShare.type != ShareType.IDRIVE_E2 && dstShare.type != ShareType.WEBDAV && dstShare.type != ShareType.NFS
-                                val tmpPath = if (useTmp) "$finalPath.ufm_tmp" else finalPath
+                                try {
+                                    val useTmp = dstShare.type != ShareType.AWS_S3 && dstShare.type != ShareType.IDRIVE_E2 && dstShare.type != ShareType.WEBDAV && dstShare.type != ShareType.NFS
+                                    val tmpPath = if (useTmp) "$finalPath.ufm_tmp" else finalPath
 
-                                onProgress(itemName, 0, actualItem.size, fileCounter, totalItems)
-                                TransferConflictHelper.copyNetworkFileToNetwork(
-                                    srcShare, actualItem, dstShare, tmpPath, onProgress, fileCounter, totalItems,
-                                    onConnectionReady = { conn -> currentTransferConnection = conn }
-                                )
-                                currentTransferConnection = null
+                                    onProgress(itemName, 0, actualItem.size, fileCounter, totalItems)
+                                    TransferConflictHelper.copyNetworkFileToNetwork(
+                                        srcShare, actualItem, dstShare, tmpPath, onProgress, fileCounter, totalItems,
+                                        onConnectionReady = { conn -> currentTransferConnection = conn }
+                                    )
+                                    currentTransferConnection = null
 
-                                if (resolvedAction == TransferConflictHelper.ConflictAction.OVERWRITE && useTmp) {
-                                    try { deleteRemoteFile(dstShare, finalPath, false) } catch (_: Exception) {}
-                                }
+                                    if (resolvedAction == TransferConflictHelper.ConflictAction.OVERWRITE && useTmp) {
+                                        try { deleteRemoteFile(dstShare, finalPath, false) } catch (_: Exception) {}
+                                    }
 
-                                if (useTmp) {
-                                    renameRemoteFile(dstShare, tmpPath, finalPath, false)
-                                }
+                                    if (useTmp) {
+                                        renameRemoteFile(dstShare, tmpPath, finalPath, false)
+                                    }
 
-                                if (isMove) {
-                                    deleteRemoteFile(srcShare, actualItem.path, false)
+                                    TransferConflictHelper.verifyRemoteWriteSize(dstShare, finalPath, actualItem.size)
+
+                                    if (isMove) {
+                                        deleteRemoteFile(srcShare, actualItem.path, false)
+                                    }
+                                    outcomeTracker.recordSuccess()
+                                } catch (e: kotlinx.coroutines.CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    if (isCancelled) throw kotlinx.coroutines.CancellationException()
+                                    za.kilowatch.ultimatefilemanager.util.GoRoLog.e("TabbedBrowser", "Net copy failed for $itemName: ${e.message}", e)
+                                    recordNetFailure(itemName, e, currentDestPath)
                                 }
                             }
                         }
@@ -2153,12 +2114,17 @@ class TabbedBrowserActivity : AppCompatActivity(),
                         }
                         FileClipboard.removeSlot(slot.id)
                     }
+                    if (targetSlotId == null) {
+                        FileClipboard.clear()
+                    }
+                    } // end else !preAccess.isKnownReadOnly
                 }
             } catch (e: Exception) {
                 if (isCancelled || e is kotlinx.coroutines.CancellationException) {
                     // user cancelled
                 } else {
                     za.kilowatch.ultimatefilemanager.util.GoRoLog.e("TabbedBrowser", "Paste failed: ${e.message}", e)
+                    outcomeTracker.recordFailure(getString(R.string.action_paste), e)
                 }
             } finally {
                 withContext(Dispatchers.Main) {
@@ -2179,7 +2145,20 @@ class TabbedBrowserActivity : AppCompatActivity(),
                         }
                     }
                     if (!isCancelled) {
-                        Toast.makeText(this@TabbedBrowserActivity, getString(R.string.transfer_complete), Toast.LENGTH_SHORT).show()
+                        val isNetTarget = targetTab.storageType != StorageType.LOCAL && targetTab.storageType != StorageType.SAF
+                        if (isNetTarget || outcomeTracker.failedCount > 0 || outcomeTracker.isAllSkipped) {
+                            za.kilowatch.ultimatefilemanager.ui.TransferResultDialogHelper.showOutcome(
+                                context = this@TabbedBrowserActivity,
+                                operationLabel = getString(R.string.action_paste),
+                                successMessage = getString(R.string.transfer_complete),
+                                tracker = outcomeTracker,
+                                onSuccessFeedback = { msg ->
+                                    Toast.makeText(this@TabbedBrowserActivity, msg, Toast.LENGTH_SHORT).show()
+                                }
+                            )
+                        } else {
+                            Toast.makeText(this@TabbedBrowserActivity, getString(R.string.transfer_complete), Toast.LENGTH_SHORT).show()
+                        }
                     }
                 }
             }
@@ -2357,6 +2336,12 @@ class TabbedBrowserActivity : AppCompatActivity(),
     }
 
     override fun onNetworkPasteRequested(fragment: NetworkBrowserFragment, destinationPath: String) {
+        val share = fragment.getShare()
+        val access = za.kilowatch.ultimatefilemanager.network.DestinationWritabilityChecker.peekNetwork(share, destinationPath)
+        if (access.isKnownReadOnly) {
+            za.kilowatch.ultimatefilemanager.ui.ReadOnlyDialogHelper.showReadOnlyDialog(this, share, access)
+            return
+        }
         showClipboardSheet()
     }
 
@@ -2452,8 +2437,16 @@ class TabbedBrowserActivity : AppCompatActivity(),
         itemNewFolder?.setOnClickListener {
             popupWindow.dismiss()
             val frag = getActiveFragment()
-            if (frag is FileBrowserFragment) frag.showCreateFolderDialog()
-            else if (frag is NetworkBrowserFragment) frag.showCreateFolderDialog()
+            if (frag is FileBrowserFragment) {
+                frag.showCreateFolderDialog()
+            } else if (frag is NetworkBrowserFragment) {
+                val access = za.kilowatch.ultimatefilemanager.network.DestinationWritabilityChecker.peekNetwork(frag.getShare(), frag.getCurrentPath())
+                if (access.isKnownReadOnly) {
+                    za.kilowatch.ultimatefilemanager.ui.ReadOnlyDialogHelper.showReadOnlyDialog(this, frag.getShare(), access)
+                } else {
+                    frag.showCreateFolderDialog()
+                }
+            }
         }
 
         val itemNewFile = popupView.findViewById<View>(R.id.menuItemNewFile)
@@ -2461,8 +2454,16 @@ class TabbedBrowserActivity : AppCompatActivity(),
         itemNewFile?.setOnClickListener {
             popupWindow.dismiss()
             val frag = getActiveFragment()
-            if (frag is FileBrowserFragment) frag.showCreateTextFileDialog()
-            else if (frag is NetworkBrowserFragment) frag.showCreateTextFileDialog()
+            if (frag is FileBrowserFragment) {
+                frag.showCreateTextFileDialog()
+            } else if (frag is NetworkBrowserFragment) {
+                val access = za.kilowatch.ultimatefilemanager.network.DestinationWritabilityChecker.peekNetwork(frag.getShare(), frag.getCurrentPath())
+                if (access.isKnownReadOnly) {
+                    za.kilowatch.ultimatefilemanager.ui.ReadOnlyDialogHelper.showReadOnlyDialog(this, frag.getShare(), access)
+                } else {
+                    frag.showCreateTextFileDialog()
+                }
+            }
         }
 
         popupView.findViewById<View>(R.id.dividerNewItems)?.visibility = View.VISIBLE

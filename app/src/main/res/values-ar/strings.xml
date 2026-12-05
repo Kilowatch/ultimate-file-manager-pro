@@ -18906,6 +18906,90 @@ Bookmark Hub
     <string name="tv_drawer_cat_tools_utilities">
 الأدوات والمرافق
 </string>
+
+    <!-- Read-Only Destination & Connection Dialogs -->
+    <string name="dialog_readonly_connection_title">
+اتصال للقراءة فقط
+</string>
+    <string name="dialog_readonly_connection_msg">
+تم تكوين \"%1$s\" للقراءة فقط في UFM. قم بتبديل الاتصال إلى القراءة والكتابة في إعدادات الاتصال للسماح بلصق الملفات أو تعديلها.
+</string>
+    <string name="dialog_readonly_folder_title">
+مجلد للقراءة فقط
+</string>
+    <string name="dialog_readonly_server_msg">
+هذا الموقع للقراءة فقط ولا يسمح بكتابة الملفات أو تعديلها.
+</string>
+    <string name="action_edit_connection">
+تحرير الاتصال
+</string>
+    <string name="paste_readonly_label">
+للقراءة فقط (%1$d)
+</string>
+
+    <!-- Truthful Transfer Outcome & Error Summary -->
+    <string name="transfer_result_partial_title">
+%1$s اكتمل مع وجود أخطاء
+</string>
+    <string name="transfer_result_failed_title">
+%1$s فشل
+</string>
+    <string name="transfer_result_summary">
+نجح %1$d، وفشل %2$d
+</string>
+    <string name="transfer_result_summary_with_skipped">
+نجح %1$d، وفشل %2$d، وتم تخطي %3$d.
+</string>
+    <string name="transfer_result_all_failed_summary">
+%1$d فشل العنصر (العناصر).
+</string>
+    <string name="transfer_result_more_items">
+...و%1$d المزيد
+</string>
+    <string name="transfer_skipped_only">
+%1$d تم تخطي العنصر (العناصر) (لم يتم نسخ أي شيء)
+</string>
+    <string name="transfer_err_readonly_setting">
+تم تكوين الاتصال للقراءة فقط
+</string>
+    <string name="transfer_err_readonly_server">
+الوجهة للقراءة فقط على الخادم
+</string>
+    <string name="transfer_err_permission_denied">
+تم رفض الإذن (لا يوجد حق الوصول للكتابة)
+</string>
+    <string name="transfer_err_size_mismatch">
+فشل التحقق من الكتابة (ملف مفقود أو غير كامل)
+</string>
+    <string name="transfer_err_stale_handle">
+انتهت صلاحية المقبض البعيد (مقبض NFS القديم)
+</string>
+    <string name="transfer_err_not_found">
+لم يتم العثور على الملف أو المجلد
+</string>
+    <string name="transfer_err_network_io">
+خطأ في الشبكة أو الإدخال/الإخراج
+</string>
+    <string name="transfer_err_unknown">
+فشلت العملية
+</string>
+
+    <!-- Twin Window & Shared Clipboard Actions -->
+    <string name="action_remove_from_clipboard">
+إزالة من الحافظة
+</string>
+    <string name="action_clear_clipboard">
+مسح الحافظة
+</string>
+    <string name="clipboard_removed_undo">
+تمت إزالتها من الحافظة
+</string>
+    <string name="clipboard_cleared_undo">
+تم مسح الحافظة
+</string>
+    <string name="action_undo">
+تراجع
+</string>
 </resources>
 
 

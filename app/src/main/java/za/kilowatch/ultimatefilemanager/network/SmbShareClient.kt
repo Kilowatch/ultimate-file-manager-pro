@@ -256,8 +256,11 @@ object SmbShareClient {
             share.host, share.effectivePort.toLong(), share.username, share.password, share.domain,
             shareName, innerPath, "w", true
         )
+        val handleClosed = java.util.concurrent.atomic.AtomicBoolean(false)
         val closeable = AutoCloseable {
-            runCatching { smbclient.Smbclient.smbCloseFile(handleId) }
+            if (handleClosed.compareAndSet(false, true)) {
+                runCatching { smbclient.Smbclient.smbCloseFile(handleId) }
+            }
         }
         onConnectionReady?.invoke(closeable)
 
@@ -272,15 +275,30 @@ object SmbShareClient {
             override fun write(b: ByteArray, off: Int, len: Int) {
                 if (closed) throw java.io.IOException("Stream closed")
                 if (len <= 0) return
-                val data = if (off == 0 && len == b.size) b else b.copyOfRange(off, off + len)
-                val written = smbclient.Smbclient.smbWriteAt(handleId, pos, data)
-                pos += written
+                var remaining = len
+                var currentOff = off
+                while (remaining > 0) {
+                    val data = if (currentOff == 0 && remaining == b.size) b else b.copyOfRange(currentOff, currentOff + remaining)
+                    val written = smbclient.Smbclient.smbWriteAt(handleId, pos, data).toInt()
+                    if (written <= 0) {
+                        throw java.io.IOException("SMB short/zero write at offset $pos for $remotePath")
+                    }
+                    pos += written
+                    currentOff += written
+                    remaining -= written
+                }
             }
 
             override fun close() {
                 if (!closed) {
                     closed = true
-                    closeable.close()
+                    if (handleClosed.compareAndSet(false, true)) {
+                        try {
+                            smbclient.Smbclient.smbCloseFile(handleId)
+                        } catch (e: Exception) {
+                            throw java.io.IOException("SMB close/flush failed for $remotePath: ${e.message}", e)
+                        }
+                    }
                 }
             }
         }

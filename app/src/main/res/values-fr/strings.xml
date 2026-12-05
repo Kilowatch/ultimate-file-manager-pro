@@ -18880,6 +18880,90 @@ Archives et médias
     <string name="tv_drawer_cat_tools_utilities">
 Outils et utilitaires
 </string>
+
+    <!-- Read-Only Destination & Connection Dialogs -->
+    <string name="dialog_readonly_connection_title">
+Connexion en lecture seule
+</string>
+    <string name="dialog_readonly_connection_msg">
+\"%1$s\" est configuré en lecture seule dans UFM. Basculez la connexion en lecture-écriture dans les paramètres de connexion pour autoriser le collage ou la modification de fichiers.
+</string>
+    <string name="dialog_readonly_folder_title">
+Dossier en lecture seule
+</string>
+    <string name="dialog_readonly_server_msg">
+Cet emplacement est en lecture seule et ne permet pas d\'écrire ou de modifier des fichiers.
+</string>
+    <string name="action_edit_connection">
+Modifier la connexion
+</string>
+    <string name="paste_readonly_label">
+Lecture seule (%1$d)
+</string>
+
+    <!-- Truthful Transfer Outcome & Error Summary -->
+    <string name="transfer_result_partial_title">
+%1$s Terminé avec des erreurs
+</string>
+    <string name="transfer_result_failed_title">
+%1$s Échec
+</string>
+    <string name="transfer_result_summary">
+%1$d a réussi, %2$d a échoué
+</string>
+    <string name="transfer_result_summary_with_skipped">
+%1$d réussi, %2$d échoué, %3$d ignoré
+</string>
+    <string name="transfer_result_all_failed_summary">
+%1$d élément(s) a échoué
+</string>
+    <string name="transfer_result_more_items">
+…et %1$d plus
+</string>
+    <string name="transfer_skipped_only">
+%1$d élément(s) ignoré(s) (rien n\'a été copié)
+</string>
+    <string name="transfer_err_readonly_setting">
+La connexion est configurée en lecture seule
+</string>
+    <string name="transfer_err_readonly_server">
+La destination est en lecture seule sur le serveur
+</string>
+    <string name="transfer_err_permission_denied">
+Autorisation refusée (pas d\'accès en écriture)
+</string>
+    <string name="transfer_err_size_mismatch">
+Échec de la vérification en écriture (fichier manquant ou incomplet)
+</string>
+    <string name="transfer_err_stale_handle">
+Handle distant expiré (handle NFS obsolète)
+</string>
+    <string name="transfer_err_not_found">
+Fichier ou dossier introuvable
+</string>
+    <string name="transfer_err_network_io">
+Erreur réseau ou E/S
+</string>
+    <string name="transfer_err_unknown">
+L\'opération a échoué
+</string>
+
+    <!-- Twin Window & Shared Clipboard Actions -->
+    <string name="action_remove_from_clipboard">
+Supprimer du Presse-papiers
+</string>
+    <string name="action_clear_clipboard">
+Effacer le Presse-papiers
+</string>
+    <string name="clipboard_removed_undo">
+Supprimé du presse-papiers
+</string>
+    <string name="clipboard_cleared_undo">
+Presse-papiers effacé
+</string>
+    <string name="action_undo">
+Défaire
+</string>
 </resources>
 
 

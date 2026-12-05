@@ -18887,6 +18887,90 @@ Archiv &amp; Medien
     <string name="tv_drawer_cat_tools_utilities">
 Tools und Dienstprogramme
 </string>
+
+    <!-- Read-Only Destination & Connection Dialogs -->
+    <string name="dialog_readonly_connection_title">
+Nur-Lese-Verbindung
+</string>
+    <string name="dialog_readonly_connection_msg">
+„%1$s“ ist in UFM als schreibgeschützt konfiguriert. Schalten Sie die Verbindung in den Verbindungseinstellungen auf „Lesen/Schreiben“ um, um das Einfügen oder Ändern von Dateien zu ermöglichen.
+</string>
+    <string name="dialog_readonly_folder_title">
+Schreibgeschützter Ordner
+</string>
+    <string name="dialog_readonly_server_msg">
+Dieser Speicherort ist schreibgeschützt und erlaubt kein Schreiben oder Ändern von Dateien.
+</string>
+    <string name="action_edit_connection">
+Verbindung bearbeiten
+</string>
+    <string name="paste_readonly_label">
+Schreibgeschützt (%1$d)
+</string>
+
+    <!-- Truthful Transfer Outcome & Error Summary -->
+    <string name="transfer_result_partial_title">
+%1$s Mit Fehlern abgeschlossen
+</string>
+    <string name="transfer_result_failed_title">
+%1$s Fehlgeschlagen
+</string>
+    <string name="transfer_result_summary">
+%1$d erfolgreich, %2$d fehlgeschlagen
+</string>
+    <string name="transfer_result_summary_with_skipped">
+%1$d erfolgreich, %2$d fehlgeschlagen, %3$d übersprungen
+</string>
+    <string name="transfer_result_all_failed_summary">
+%1$d Element(e) fehlgeschlagen
+</string>
+    <string name="transfer_result_more_items">
+…und %1$d mehr
+</string>
+    <string name="transfer_skipped_only">
+%1$d Element(e) übersprungen (nichts kopiert)
+</string>
+    <string name="transfer_err_readonly_setting">
+Die Verbindung ist als schreibgeschützt konfiguriert
+</string>
+    <string name="transfer_err_readonly_server">
+Das Ziel ist auf dem Server schreibgeschützt
+</string>
+    <string name="transfer_err_permission_denied">
+Berechtigung verweigert (kein Schreibzugriff)
+</string>
+    <string name="transfer_err_size_mismatch">
+Schreibüberprüfung fehlgeschlagen (fehlende oder unvollständige Datei)
+</string>
+    <string name="transfer_err_stale_handle">
+Remote-Handle abgelaufen (veraltetes NFS-Handle)
+</string>
+    <string name="transfer_err_not_found">
+Datei oder Ordner nicht gefunden
+</string>
+    <string name="transfer_err_network_io">
+Netzwerk- oder E/A-Fehler
+</string>
+    <string name="transfer_err_unknown">
+Der Vorgang ist fehlgeschlagen
+</string>
+
+    <!-- Twin Window & Shared Clipboard Actions -->
+    <string name="action_remove_from_clipboard">
+Aus der Zwischenablage entfernen
+</string>
+    <string name="action_clear_clipboard">
+Zwischenablage löschen
+</string>
+    <string name="clipboard_removed_undo">
+Aus der Zwischenablage entfernt
+</string>
+    <string name="clipboard_cleared_undo">
+Zwischenablage geleert
+</string>
+    <string name="action_undo">
+Rückgängig machen
+</string>
 </resources>
 
 

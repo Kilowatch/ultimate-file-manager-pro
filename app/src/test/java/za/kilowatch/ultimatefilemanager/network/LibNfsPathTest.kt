@@ -84,6 +84,20 @@ class LibNfsPathTest {
     }
 
     @Test
+    fun testStripExportPrefix_relativeSubfolderMatchingExportNameIsNotStripped() {
+        val share = NetworkShare(
+            id = "nfs1",
+            type = ShareType.NFS,
+            name = "AShare",
+            host = "192.168.1.50",
+            remotePath = "/A"
+        )
+        // Relative child folder "A" inside export "/A" must stay "/A", not collapse to "/"
+        val result = LibNfsClient.stripExportPrefix(share, "A")
+        assertEquals("/A", result)
+    }
+
+    @Test
     fun testChunkSizesAreSafe() {
         // Must be exactly 64 KB to balance RPC throughput with socket/poll timeouts
         assertEquals(65536, LibNfsClient.NFS_READ_CHUNK_SIZE)

@@ -12,7 +12,12 @@
 #include <string.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <unistd.h>
+#include <sys/statvfs.h>
 #include <android/log.h>
+#ifndef ST_RDONLY
+#define ST_RDONLY 1
+#endif
 
 #include "libnfs.h"
 #include "libnfs-raw.h"
@@ -749,4 +754,36 @@ Java_za_kilowatch_ultimatefilemanager_network_LibNfsBridge_nfsFindLocalServers(
     free_nfs_srvr_list(srvrs);
     LOGI("nfsFindLocalServers: returning %d servers OK", count);
     return result;
+}
+
+/*
+ * int nfsCheckWritable(long handle, String path)
+ * Passive write-permission check (no temporary probe files):
+ * Checks nfs_access(nfs, path, W_OK) via NFS ACCESS RPC.
+ * Returns:
+ *   1  = writable
+ *   0  = read-only / access denied (EROFS or EACCES)
+ *  -1  = unknown / transient error
+ */
+JNIEXPORT jint JNICALL
+Java_za_kilowatch_ultimatefilemanager_network_LibNfsBridge_nfsCheckWritable(
+        JNIEnv *env, jclass clazz, jlong handle, jstring jPath) {
+    struct nfs_context *nfs = ctx_from_handle(handle);
+    if (!nfs || !jPath) return -1;
+    const char *path = (*env)->GetStringUTFChars(env, jPath, NULL);
+    if (!path) return -1;
+
+    int accessRet = nfs_access(nfs, path, W_OK);
+    (*env)->ReleaseStringUTFChars(env, jPath, path);
+
+    if (accessRet == 0) {
+        return 1;
+    }
+    /* Note: do NOT match -EPERM (-1) unconditionally since libnfs returns -1 on generic local setup failures. */
+    if (accessRet == -EACCES || accessRet == -EROFS) {
+        LOGI("nfsCheckWritable: access(W_OK) denied (ret=%d) -> read-only", accessRet);
+        return 0;
+    }
+    LOGW("nfsCheckWritable: inconclusive (ret=%d) -> unknown", accessRet);
+    return -1;
 }

@@ -150,7 +150,13 @@ object LibNfsClient {
      * paths are relative to the mounted NFS export root (preventing path doubling).
      */
     fun stripExportPrefix(share: NetworkShare, path: String): String {
-        val normPath = normalizePath(path)
+        val trimmed = path.trim()
+        val normPath = normalizePath(trimmed)
+        // A relative child path (no leading '/' or '\') is already relative to the mounted export root.
+        // Do not strip when a child subfolder happens to share the same name as share.remotePath.
+        val hasLeadingSep = trimmed.startsWith("/") || trimmed.startsWith("\\")
+        if (!hasLeadingSep) return normPath
+
         val export = normalizePath(share.remotePath)
         if (export.isNotEmpty() && export != "/") {
             if (normPath == export) return "/"
@@ -506,33 +512,72 @@ object LibNfsClient {
     }
 
     fun listFiles(share: NetworkShare, remotePath: String): List<NetworkFile> {
-        val (handle, mountErr) = mountContext(share)
-        if (mountErr != null) {
-            Log.e(TAG, "listFiles mount failed for $remotePath: $mountErr")
-            return emptyList()
+        var lastError: Exception? = null
+        for (attempt in 1..2) {
+            val (handle, mountErr) = mountContext(share)
+            if (mountErr != null) {
+                Log.e(TAG, "listFiles mount failed (attempt $attempt) for $remotePath: $mountErr")
+                val err = IOException("NFS mount failed: $mountErr")
+                if (attempt == 1 && classifyError(mountErr) == ErrorSentinel.STALE_HANDLE) {
+                    lastError = err
+                    continue
+                }
+                throw err
+            }
+
+            try {
+                val path = stripExportPrefix(share, remotePath)
+                val entries = LibNfsBridge.nfsListDir(handle, path)
+                    ?: throw IOException("NFS directory listing returned null for $remotePath")
+                return entries.map { raw ->
+                    // Format: "name\ttype\tsize\tmtime"
+                    val parts = raw.split("\t")
+                    val name = parts.getOrElse(0) { "" }
+                    val type = parts.getOrElse(1) { "f" }
+                    val size = parts.getOrElse(2) { "0" }.toLongOrNull() ?: 0L
+                    val mtime = (parts.getOrElse(3) { "0" }.toLongOrNull() ?: 0L) * 1000L
+                    NetworkFile(
+                        name = name,
+                        path = "/" + buildChildPath(remotePath, name).trimStart('/'),
+                        isDirectory = type == "d",
+                        size = if (type == "d") 0L else size,
+                        lastModified = mtime
+                    )
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "listFiles failed (attempt $attempt) for path=$remotePath", e)
+                lastError = e
+                if (attempt == 1 && classifyError(e.message ?: "") == ErrorSentinel.STALE_HANDLE) {
+                    Log.w(TAG, "listFiles: retrying once after STALE_HANDLE for $remotePath")
+                    continue
+                }
+                throw if (e is IOException) e else IOException(e.message ?: "NFS listFiles failed", e)
+            } finally {
+                LibNfsBridge.nfsDestroy(handle)
+            }
         }
+        throw lastError ?: IOException("NFS listFiles failed for $remotePath")
+    }
+
+    /**
+     * Passive write-permission check via NFS statvfs (ST_RDONLY) and ACCESS (W_OK).
+     * Never creates temporary probe files.
+     */
+    fun checkWritable(share: NetworkShare, remotePath: String): DestinationWritabilityChecker.WriteAccess {
+        if (share.readOnly) return DestinationWritabilityChecker.WriteAccess.READ_ONLY_SETTING
+        val (handle, mountErr) = mountContext(share)
+        if (mountErr != null) return DestinationWritabilityChecker.WriteAccess.UNKNOWN
 
         return try {
             val path = stripExportPrefix(share, remotePath)
-            val entries = LibNfsBridge.nfsListDir(handle, path) ?: return emptyList()
-            entries.map { raw ->
-                // Format: "name\ttype\tsize\tmtime"
-                val parts = raw.split("\t")
-                val name = parts.getOrElse(0) { "" }
-                val type = parts.getOrElse(1) { "f" }
-                val size = parts.getOrElse(2) { "0" }.toLongOrNull() ?: 0L
-                val mtime = (parts.getOrElse(3) { "0" }.toLongOrNull() ?: 0L) * 1000L
-                NetworkFile(
-                    name = name,
-                    path = "/" + buildChildPath(remotePath, name).trimStart('/'),
-                    isDirectory = type == "d",
-                    size = if (type == "d") 0L else size,
-                    lastModified = mtime
-                )
+            when (LibNfsBridge.nfsCheckWritable(handle, path)) {
+                1 -> DestinationWritabilityChecker.WriteAccess.WRITABLE
+                0 -> DestinationWritabilityChecker.WriteAccess.READ_ONLY_SERVER
+                else -> DestinationWritabilityChecker.WriteAccess.UNKNOWN
             }
         } catch (e: Exception) {
-            Log.e(TAG, "listFiles failed for path=$remotePath", e)
-            emptyList()
+            Log.w(TAG, "checkWritable failed for $remotePath: ${e.message}")
+            DestinationWritabilityChecker.WriteAccess.UNKNOWN
         } finally {
             LibNfsBridge.nfsDestroy(handle)
         }
@@ -561,8 +606,8 @@ object LibNfsClient {
         val path = stripExportPrefix(share, remotePath)
         val fh = LibNfsBridge.nfsOpen(handle, path, 0)
         if (fh == 0L) {
-            LibNfsBridge.nfsDestroy(handle)
             val rpcErr = LibNfsBridge.nfsGetLastRpcError(handle)
+            LibNfsBridge.nfsDestroy(handle)
             Log.e(TAG, "openInputStream FAILED for $path: $rpcErr")
             throw IOException("Failed to open file for reading ($path): ${rpcErr.ifEmpty { "Permission denied or missing file" }}")
         }

@@ -183,6 +183,8 @@ class NetworkBrowserFragment : Fragment() {
     private var btnOptionsToggle: View? = null
     private var layoutOptionsRow: LinearLayout? = null
     private var isOptionsVisible = false
+    private val navGuard = DirectoryNavigationGuard("")
+    private var currentWriteAccess: DestinationWritabilityChecker.WriteAccess = DestinationWritabilityChecker.WriteAccess.UNKNOWN
     private var pendingExportLocalFile: File? = null
     private var pendingExportProvider: MountedDocumentProvider? = null
     private var stagedExportTempDir: File? = null
@@ -363,6 +365,15 @@ class NetworkBrowserFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         val ctx = context
+        if (ctx != null && ::share.isInitialized) {
+            val updated = NetworkShareRepository.getInstance(ctx).getById(share.id)
+            if (updated != null && updated.readOnly != share.readOnly) {
+                share = if (share.isServerMode) updated.copy(remotePath = share.remotePath) else updated
+                if (::fileAdapter.isInitialized) fileAdapter.share = share
+                DestinationWritabilityChecker.invalidate(share.id)
+                currentWriteAccess = DestinationWritabilityChecker.peekNetwork(share, currentPath)
+            }
+        }
         if (ctx != null && ::share.isInitialized && !LocalNetworkPermissionManager.isLoopbackAddress(share.host)) {
             val banner = view?.findViewById<View>(R.id.cardLocalNetBanner)
             val wasShowingBanner = banner?.visibility == View.VISIBLE
@@ -636,6 +647,17 @@ class NetworkBrowserFragment : Fragment() {
             if (fileAdapter.isAllSelected()) fileAdapter.deselectAll() else fileAdapter.selectAll()
         }
         fabPaste?.setOnClickListener {
+            val ctx = context ?: return@setOnClickListener
+            val shareObj = if (::share.isInitialized) share else null
+            val access = if (shareObj != null) {
+                DestinationWritabilityChecker.peekNetwork(shareObj, currentPath).let {
+                    if (it == DestinationWritabilityChecker.WriteAccess.UNKNOWN) currentWriteAccess else it
+                }
+            } else currentWriteAccess
+            if (access.isKnownReadOnly) {
+                za.kilowatch.ultimatefilemanager.ui.ReadOnlyDialogHelper.showReadOnlyDialog(ctx, shareObj, access)
+                return@setOnClickListener
+            }
             val act = activity
             if (act is TwinWindowActivity) {
                 act.onPasteRequested(this)
@@ -879,12 +901,11 @@ class NetworkBrowserFragment : Fragment() {
                         "${currentPath.trimEnd('/')}/${file.name}"
                     }
                     folderScrollStates.remove(nextPath)
-                    currentPath = nextPath
-                    loadDirectory()
+                    loadDirectory(targetPath = nextPath, forceReload = false)
                 } else {
                     val ext = file.name.substringAfterLast(".").lowercase()
                     if (onMediaFileSelected != null && (za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isAudio(ext) || za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isVideo(ext))) {
-                        onMediaFileSelected!!(file)
+                        onMediaFileSelected?.invoke(file)
                     } else if (onFileSelected != null) {
                         onFileSelected?.invoke(file)
                     } else {
@@ -977,14 +998,17 @@ class NetworkBrowserFragment : Fragment() {
         updateSubtitle()
     }
 
-    fun loadDirectory() {
+    fun loadDirectory(targetPath: String = currentPath, forceReload: Boolean = true) {
         val isTv = context?.packageManager?.hasSystemFeature("android.software.leanback") == true
         val ctx = context ?: return
+
+        val navToken = navGuard.beginNavigation(targetPath, forceReload = forceReload) ?: return
 
         if (::share.isInitialized && !LocalNetworkPermissionManager.isLoopbackAddress(share.host)) {
             val hasPerm = LocalNetworkPermissionManager.hasPermission(ctx)
             showLocalNetworkBanner(!hasPerm)
             if (!hasPerm) {
+                navGuard.rollbackFailure(navToken)
                 progressBar.visibility = View.GONE
                 layoutEmpty?.visibility = View.VISIBLE
                 return
@@ -1001,59 +1025,63 @@ class NetworkBrowserFragment : Fragment() {
             }
         }
 
-        za.kilowatch.ultimatefilemanager.util.GoRoLog.d("NetFragment", "[${hashCode()}] Loading directory: $currentPath")
+        za.kilowatch.ultimatefilemanager.util.GoRoLog.d("NetFragment", "[${hashCode()}] Loading directory: $targetPath")
         progressBar.visibility = View.VISIBLE
         loadJob?.cancel()
         loadJob = lifecycleScope.launch(Dispatchers.IO) {
-            val state = za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.loadForPath(ctx, currentPath, share.id)
+            val state = za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.loadForPath(ctx, targetPath, share.id)
                 ?: za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.loadGlobal(ctx)
-            val hasFolderOverride = za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.hasFolderOverride(ctx, currentPath, share.id)
+            val hasFolderOverride = za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.hasFolderOverride(ctx, targetPath, share.id)
             val viewModeToApply = state.viewMode ?: ViewModeManager.load(ctx)
 
             try {
                 // Server-mode SMB: intercept at root to discover shares
+                var effectiveShare = share
                 val files = kotlinx.coroutines.withTimeout(35_000L) {
-                    if (share.type == ShareType.SMB && share.isServerMode) {
-                        val cleanPath = currentPath.trimStart('/')
+                    if (effectiveShare.type == ShareType.SMB && effectiveShare.isServerMode) {
+                        val cleanPath = targetPath.trimStart('/')
                         if (cleanPath.isEmpty()) {
-                            if (share.remotePath != originalRemotePath) {
-                                share = share.copy(remotePath = originalRemotePath)
-                                withContext(Dispatchers.Main) {
-                                    fileAdapter.share = share
-                                }
+                            if (effectiveShare.remotePath != originalRemotePath) {
+                                effectiveShare = effectiveShare.copy(remotePath = originalRemotePath)
                             }
-                            discoverServerShares(share)
+                            discoverServerShares(effectiveShare)
                         } else {
                             // Inside a discovered share: first segment is ALWAYS the SMB share name
                             val shareName = cleanPath.substringBefore('/')
                             val innerPath = if (cleanPath.contains('/')) cleanPath.substringAfter('/') else ""
                             val targetRemotePath = "/$shareName"
-                            if (share.remotePath != targetRemotePath) {
-                                share = share.copy(remotePath = targetRemotePath)
-                                withContext(Dispatchers.Main) {
-                                    fileAdapter.share = share
-                                }
+                            if (effectiveShare.remotePath != targetRemotePath) {
+                                effectiveShare = effectiveShare.copy(remotePath = targetRemotePath)
                             }
-                            SmbShareClient.listFiles(share, innerPath).filter { it.name != ".." }
+                            SmbShareClient.listFiles(effectiveShare, innerPath).filter { it.name != ".." }
                         }
                     } else {
-                        when (share.type) {
-                            ShareType.SMB          -> SmbShareClient.listFiles(share, currentPath)
-                            ShareType.FTP          -> FtpShareClient.listFiles(share, currentPath)
-                            ShareType.TV           -> TvShareClient.listFiles(share, currentPath)
-                            ShareType.SFTP, ShareType.SCP -> SshShareClient.listFiles(share, currentPath)
-                            ShareType.NFS          -> NfsShareClient.listFiles(share, currentPath)
-                            ShareType.ONEDRIVE     -> OnedriveShareClient.listFiles(share, currentPath)
-                            ShareType.GOOGLE_DRIVE -> GoogleDriveShareClient.listFiles(share, currentPath)
-                            ShareType.DROPBOX      -> DropboxShareClient.listFiles(share, currentPath)
-                            ShareType.AWS_S3, ShareType.IDRIVE_E2 -> S3ShareClient.listFiles(share, currentPath)
-                            ShareType.WEBDAV       -> WebDavShareClient.listFiles(share, currentPath)
-                            ShareType.DLNA         -> DlnaShareClient.listFiles(share, currentPath)
+                        when (effectiveShare.type) {
+                            ShareType.SMB          -> SmbShareClient.listFiles(effectiveShare, targetPath)
+                            ShareType.FTP          -> FtpShareClient.listFiles(effectiveShare, targetPath)
+                            ShareType.TV           -> TvShareClient.listFiles(effectiveShare, targetPath)
+                            ShareType.SFTP, ShareType.SCP -> SshShareClient.listFiles(effectiveShare, targetPath)
+                            ShareType.NFS          -> NfsShareClient.listFiles(effectiveShare, targetPath)
+                            ShareType.ONEDRIVE     -> OnedriveShareClient.listFiles(effectiveShare, targetPath)
+                            ShareType.GOOGLE_DRIVE -> GoogleDriveShareClient.listFiles(effectiveShare, targetPath)
+                            ShareType.DROPBOX      -> DropboxShareClient.listFiles(effectiveShare, targetPath)
+                            ShareType.AWS_S3, ShareType.IDRIVE_E2 -> S3ShareClient.listFiles(effectiveShare, targetPath)
+                            ShareType.WEBDAV       -> WebDavShareClient.listFiles(effectiveShare, targetPath)
+                            ShareType.DLNA         -> DlnaShareClient.listFiles(effectiveShare, targetPath)
                         }
                     }
                 }
 
+                val checkedAccess = DestinationWritabilityChecker.checkNetwork(effectiveShare, targetPath, forceRefresh = forceReload)
+
                 withContext(Dispatchers.Main) {
+                    if (!navGuard.commitSuccess(navToken, targetPath)) return@withContext
+                    if (effectiveShare != share) {
+                        share = effectiveShare
+                        fileAdapter.share = share
+                    }
+                    currentPath = targetPath
+                    currentWriteAccess = checkedAccess
                     sortMode  = state.sortMode
                     sortOrder = state.sortOrder
                     filterType = state.filterType
@@ -1080,11 +1108,16 @@ class NetworkBrowserFragment : Fragment() {
                         performSearch(edtSearch?.text?.toString()?.trim() ?: "")
                     }
                     updateSubtitle()
+                    updatePasteFab()
                     onDirectoryChanged?.invoke(currentPath)
                 }
             } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException && e !is kotlinx.coroutines.TimeoutCancellationException) throw e
+                if (e is kotlinx.coroutines.CancellationException && e !is kotlinx.coroutines.TimeoutCancellationException) {
+                    navGuard.rollbackFailure(navToken)
+                    throw e
+                }
                 withContext(Dispatchers.Main) {
+                    navGuard.rollbackFailure(navToken)
                     progressBar.visibility = View.GONE
                     val errMsg = if (e is kotlinx.coroutines.TimeoutCancellationException) {
                         if (share.type == ShareType.TV) {
@@ -1826,6 +1859,33 @@ class NetworkBrowserFragment : Fragment() {
                 })
             }
 
+            // Clipboard management actions (Remove selected from clipboard / Clear clipboard)
+            val inClipboard = selected.filter {
+                za.kilowatch.ultimatefilemanager.storage.FileClipboard.getRemoteOperation(share.id, it.path) != null
+            }
+            if (inClipboard.isNotEmpty()) {
+                list.add(FileToolsBottomSheet.ActionItem("remove_from_clipboard", getString(R.string.action_remove_from_clipboard), R.drawable.ic_delete, "toolbar_delete") {
+                    val snapshot = za.kilowatch.ultimatefilemanager.storage.FileClipboard.snapshot()
+                    za.kilowatch.ultimatefilemanager.storage.FileClipboard.removeByRemoteFiles(share.id, inClipboard.map { it.path })
+                    fileAdapter.exitSelectionMode()
+                    updatePasteFab()
+                    za.kilowatch.ultimatefilemanager.ui.ClipboardSheetHelper.showUndoSnackbar(
+                        view, snapshot, R.string.clipboard_removed_undo
+                    ) { updatePasteFab() }
+                })
+            }
+            if (za.kilowatch.ultimatefilemanager.storage.FileClipboard.hasItems()) {
+                list.add(FileToolsBottomSheet.ActionItem("clear_clipboard", getString(R.string.action_clear_clipboard), R.drawable.ic_delete, "toolbar_delete") {
+                    val snapshot = za.kilowatch.ultimatefilemanager.storage.FileClipboard.snapshot()
+                    za.kilowatch.ultimatefilemanager.storage.FileClipboard.clear()
+                    fileAdapter.exitSelectionMode()
+                    updatePasteFab()
+                    za.kilowatch.ultimatefilemanager.ui.ClipboardSheetHelper.showUndoSnackbar(
+                        view, snapshot, R.string.clipboard_cleared_undo
+                    ) { updatePasteFab() }
+                })
+            }
+
         return list
     }
 
@@ -2060,17 +2120,8 @@ class NetworkBrowserFragment : Fragment() {
         val clean = currentPath.trimStart('/')
         val lastSlash = clean.lastIndexOf('/')
         lastExitedPath = currentPath
-        currentPath = if (lastSlash <= 0) {
-            // Reset share path when returning to server root in server-mode SMB
-            if (share.isServerMode) {
-                share = share.copy(remotePath = originalRemotePath)
-                fileAdapter.share = share
-            }
-            ""
-        } else {
-            clean.substring(0, lastSlash)
-        }
-        loadDirectory()
+        val nextPath = if (lastSlash <= 0) "" else clean.substring(0, lastSlash)
+        loadDirectory(targetPath = nextPath, forceReload = false)
         return true
     }
 
@@ -2577,8 +2628,7 @@ class NetworkBrowserFragment : Fragment() {
     }
     fun navigateTo(path: String) {
         saveCurrentFolderScroll()
-        currentPath = path
-        loadDirectory()
+        loadDirectory(targetPath = path, forceReload = false)
     }
     fun search(query: String) {
         performSearch(query)
@@ -2909,14 +2959,29 @@ class NetworkBrowserFragment : Fragment() {
     }
 
     fun updatePasteFab() {
+        if (!isAdded) return
         val fab = fabPaste ?: return
-        val hasLocal = za.kilowatch.ultimatefilemanager.storage.FileClipboard.hasItems()
-        val hasNet = NetworkClipboard.hasItems()
-        val total = za.kilowatch.ultimatefilemanager.storage.FileClipboard.totalItemCount() + (if (hasNet) NetworkClipboard.files.size else 0)
+        val total = za.kilowatch.ultimatefilemanager.storage.FileClipboard.totalItemCount()
 
         if (total > 0) {
-            val label = "${getString(R.string.action_paste)} ($total)"
-            fab.text = label
+            val access = if (::share.isInitialized) {
+                DestinationWritabilityChecker.peekNetwork(share, currentPath).let {
+                    if (it == DestinationWritabilityChecker.WriteAccess.UNKNOWN) currentWriteAccess else it
+                }
+            } else currentWriteAccess
+            if (access.isKnownReadOnly) {
+                fab.text = getString(R.string.paste_readonly_label, total)
+                fab.setIconResource(R.drawable.ic_lock)
+                fab.alpha = 0.65f
+            } else if (za.kilowatch.ultimatefilemanager.storage.FileClipboard.slots.any { it.isExtract }) {
+                fab.text = "${getString(R.string.extract_here)} ($total)"
+                fab.setIconResource(R.drawable.ic_extract)
+                fab.alpha = 1.0f
+            } else {
+                fab.text = "${getString(R.string.action_paste)} ($total)"
+                fab.setIconResource(R.drawable.ic_paste)
+                fab.alpha = 1.0f
+            }
             fab.visibility = View.VISIBLE
         } else {
             fab.visibility = View.GONE

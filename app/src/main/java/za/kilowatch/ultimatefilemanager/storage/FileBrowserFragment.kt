@@ -1489,6 +1489,18 @@ class FileBrowserFragment : Fragment() {
         }
 
         fabPaste?.setOnClickListener {
+            val ctx = context ?: return@setOnClickListener
+            val isSpecialLocal = currentDir is SafFile || currentDir is RootFile ||
+                SafTreeManager.isSafPath(currentDir.absolutePath) ||
+                RootShellWrapper.isRootPath(currentDir.absolutePath) ||
+                ShizukuShellWrapper.canUseShizukuForPath(currentDir.absolutePath)
+            if (!isSpecialLocal) {
+                val access = za.kilowatch.ultimatefilemanager.network.DestinationWritabilityChecker.checkLocal(currentDir)
+                if (access.isKnownReadOnly) {
+                    za.kilowatch.ultimatefilemanager.ui.ReadOnlyDialogHelper.showReadOnlyDialog(ctx, null, access)
+                    return@setOnClickListener
+                }
+            }
             val act = activity
             if (act is TwinWindowActivity) {
                 act.onPasteRequested(this)
@@ -2160,6 +2172,31 @@ class FileBrowserFragment : Fragment() {
                         ).show(parentFragmentManager, za.kilowatch.ultimatefilemanager.checksum.ChecksumManifestVerifyDialogFragment.TAG)
                     })
                 }
+            }
+
+            // Clipboard management actions (Remove selected from clipboard / Clear clipboard)
+            val inClipboard = selected.filter { FileClipboard.getLocalOperation(it) != null }
+            if (inClipboard.isNotEmpty()) {
+                list.add(FileToolsBottomSheet.ActionItem("remove_from_clipboard", getString(R.string.action_remove_from_clipboard), R.drawable.ic_delete, "toolbar_delete") {
+                    val snapshot = FileClipboard.snapshot()
+                    FileClipboard.removeByLocalFiles(inClipboard)
+                    fileAdapter.exitSelectionMode()
+                    updatePasteFab()
+                    za.kilowatch.ultimatefilemanager.ui.ClipboardSheetHelper.showUndoSnackbar(
+                        view, snapshot, R.string.clipboard_removed_undo
+                    ) { updatePasteFab() }
+                })
+            }
+            if (FileClipboard.hasItems()) {
+                list.add(FileToolsBottomSheet.ActionItem("clear_clipboard", getString(R.string.action_clear_clipboard), R.drawable.ic_delete, "toolbar_delete") {
+                    val snapshot = FileClipboard.snapshot()
+                    FileClipboard.clear()
+                    fileAdapter.exitSelectionMode()
+                    updatePasteFab()
+                    za.kilowatch.ultimatefilemanager.ui.ClipboardSheetHelper.showUndoSnackbar(
+                        view, snapshot, R.string.clipboard_cleared_undo
+                    ) { updatePasteFab() }
+                })
             }
 
         return list
@@ -3504,18 +3541,35 @@ class FileBrowserFragment : Fragment() {
     }
 
     fun updatePasteFab() {
+        if (!isAdded) return
         val fab = fabPaste ?: return
-        val hasLocal = FileClipboard.hasItems()
-        val hasNet = za.kilowatch.ultimatefilemanager.network.NetworkClipboard.hasItems()
-        val total = FileClipboard.totalItemCount() + (if (hasNet) za.kilowatch.ultimatefilemanager.network.NetworkClipboard.files.size else 0)
+        val total = FileClipboard.totalItemCount()
 
         if (total > 0) {
-            if (hasLocal && FileClipboard.operation == FileClipboard.Operation.EXTRACT) {
+            val isSpecialLocal = ::currentDir.isInitialized && (
+                currentDir is SafFile || currentDir is RootFile ||
+                SafTreeManager.isSafPath(currentDir.absolutePath) ||
+                RootShellWrapper.isRootPath(currentDir.absolutePath) ||
+                ShizukuShellWrapper.canUseShizukuForPath(currentDir.absolutePath)
+            )
+            val access = if (::currentDir.isInitialized && !isSpecialLocal) {
+                za.kilowatch.ultimatefilemanager.network.DestinationWritabilityChecker.checkLocal(currentDir)
+            } else {
+                za.kilowatch.ultimatefilemanager.network.DestinationWritabilityChecker.WriteAccess.WRITABLE
+            }
+
+            if (access.isKnownReadOnly) {
+                fab.text = getString(R.string.paste_readonly_label, total)
+                fab.setIconResource(R.drawable.ic_lock)
+                fab.alpha = 0.65f
+            } else if (FileClipboard.slots.any { it.isExtract }) {
                 fab.text = "${getString(R.string.extract_here)} ($total)"
                 fab.setIconResource(R.drawable.ic_extract)
+                fab.alpha = 1.0f
             } else {
                 fab.text = "${getString(R.string.action_paste)} ($total)"
                 fab.setIconResource(R.drawable.ic_paste)
+                fab.alpha = 1.0f
             }
             fab.visibility = View.VISIBLE
         } else {

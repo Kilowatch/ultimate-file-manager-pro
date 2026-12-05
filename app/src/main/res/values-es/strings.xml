@@ -18916,6 +18916,90 @@ Archivo y medios
     <string name="tv_drawer_cat_tools_utilities">
 Herramientas y utilidades
 </string>
+
+    <!-- Read-Only Destination & Connection Dialogs -->
+    <string name="dialog_readonly_connection_title">
+Conexión de sólo lectura
+</string>
+    <string name="dialog_readonly_connection_msg">
+\"%1$s\" está configurado como de solo lectura en UFM. Cambie la conexión a Lectura-Escritura en Configuración de conexión para permitir pegar o modificar archivos.
+</string>
+    <string name="dialog_readonly_folder_title">
+Carpeta de solo lectura
+</string>
+    <string name="dialog_readonly_server_msg">
+Esta ubicación es de sólo lectura y no permite escribir ni modificar archivos.
+</string>
+    <string name="action_edit_connection">
+Editar conexión
+</string>
+    <string name="paste_readonly_label">
+Sólo lectura (%1$d)
+</string>
+
+    <!-- Truthful Transfer Outcome & Error Summary -->
+    <string name="transfer_result_partial_title">
+%1$s Completado con errores
+</string>
+    <string name="transfer_result_failed_title">
+%1$s Error
+</string>
+    <string name="transfer_result_summary">
+%1$d tuvo éxito, %2$d falló
+</string>
+    <string name="transfer_result_summary_with_skipped">
+%1$d tuvo éxito, %2$d falló, %3$d se omitió
+</string>
+    <string name="transfer_result_all_failed_summary">
+%1$d elementos fallidos
+</string>
+    <string name="transfer_result_more_items">
+…y %1$d más
+</string>
+    <string name="transfer_skipped_only">
+%1$d elementos omitidos (nada copiado)
+</string>
+    <string name="transfer_err_readonly_setting">
+La conexión está configurada como de solo lectura
+</string>
+    <string name="transfer_err_readonly_server">
+El destino es de solo lectura en el servidor
+</string>
+    <string name="transfer_err_permission_denied">
+Permiso denegado (sin acceso de escritura)
+</string>
+    <string name="transfer_err_size_mismatch">
+Error en la verificación de escritura (archivo faltante o incompleto)
+</string>
+    <string name="transfer_err_stale_handle">
+El identificador remoto expiró (identificador NFS obsoleto)
+</string>
+    <string name="transfer_err_not_found">
+Archivo o carpeta no encontrado
+</string>
+    <string name="transfer_err_network_io">
+Error de red o de E/S
+</string>
+    <string name="transfer_err_unknown">
+Operación fallida
+</string>
+
+    <!-- Twin Window & Shared Clipboard Actions -->
+    <string name="action_remove_from_clipboard">
+Quitar del portapapeles
+</string>
+    <string name="action_clear_clipboard">
+Borrar portapapeles
+</string>
+    <string name="clipboard_removed_undo">
+Eliminado del portapapeles
+</string>
+    <string name="clipboard_cleared_undo">
+Portapapeles borrado
+</string>
+    <string name="action_undo">
+Deshacer
+</string>
 </resources>
 
 

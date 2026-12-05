@@ -99,8 +99,53 @@ class TwinWindowActivity : AppCompatActivity() {
         za.kilowatch.ultimatefilemanager.storage.LastLocationManager.recordTwinWindow(this)
     }
 
+    private val clipboardListener = FileClipboard.ClipboardChangeListener {
+        updateBothPanesPasteFab()
+    }
+
+    private fun updateBothPanesPasteFab() {
+        (getPane1() as? FileBrowserFragment)?.updatePasteFab()
+        (getPane1() as? NetworkBrowserFragment)?.updatePasteFab()
+        (getPane2() as? FileBrowserFragment)?.updatePasteFab()
+        (getPane2() as? NetworkBrowserFragment)?.updatePasteFab()
+    }
+
+    private fun checkTargetReadOnlyAndPrompt(fragment: Fragment): Boolean {
+        return when (fragment) {
+            is NetworkBrowserFragment -> {
+                val share = fragment.getShare()
+                val access = za.kilowatch.ultimatefilemanager.network.DestinationWritabilityChecker.peekNetwork(
+                    share, fragment.getCurrentPath()
+                )
+                if (access.isKnownReadOnly) {
+                    za.kilowatch.ultimatefilemanager.ui.ReadOnlyDialogHelper.showReadOnlyDialog(this, share, access)
+                    true
+                } else {
+                    false
+                }
+            }
+            is FileBrowserFragment -> {
+                val dir = fragment.getCurrentDir()
+                val isSpecialLocal = dir is SafFile || dir is RootFile ||
+                    SafTreeManager.isSafPath(dir.absolutePath) ||
+                    RootShellWrapper.isRootPath(dir.absolutePath) ||
+                    ShizukuShellWrapper.canUseShizukuForPath(dir.absolutePath)
+                if (isSpecialLocal) return false
+                val access = za.kilowatch.ultimatefilemanager.network.DestinationWritabilityChecker.checkLocal(dir)
+                if (access.isKnownReadOnly) {
+                    za.kilowatch.ultimatefilemanager.ui.ReadOnlyDialogHelper.showReadOnlyDialog(this, null, access)
+                    true
+                } else {
+                    false
+                }
+            }
+            else -> false
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
+        FileClipboard.removeListener(clipboardListener)
         volumeReceiver?.let {
             try {
                 unregisterReceiver(it)
@@ -207,6 +252,7 @@ class TwinWindowActivity : AppCompatActivity() {
         enableEdgeToEdge()
         ThemeHelper.applyTheme(this)
         super.onCreate(null)
+        FileClipboard.addListener(clipboardListener)
         
         val isTv = DeviceUtils.isTvDevice(this)
         val isVerticalSplit = za.kilowatch.ultimatefilemanager.settings.TwinWindowPreferenceManager.isVerticalSplit(this)
@@ -1042,9 +1088,18 @@ class TwinWindowActivity : AppCompatActivity() {
         if (sourceFiles.isEmpty()) return
 
         when (action) {
-            "copy" -> showConfirmDialog(sourceFiles, targetFragment, isMove = false)
-            "move" -> showConfirmDialog(sourceFiles, targetFragment, isMove = true)
-            "delete" -> showDeleteConfirm(sourceFiles, sourceFragment)
+            "copy" -> {
+                if (checkTargetReadOnlyAndPrompt(targetFragment)) return
+                showConfirmDialog(sourceFiles, targetFragment, isMove = false)
+            }
+            "move" -> {
+                if (checkTargetReadOnlyAndPrompt(targetFragment)) return
+                showConfirmDialog(sourceFiles, targetFragment, isMove = true)
+            }
+            "delete" -> {
+                if (checkTargetReadOnlyAndPrompt(sourceFragment)) return
+                showDeleteConfirm(sourceFiles, sourceFragment)
+            }
             "compare" -> showTwinCompare(sourceFiles, targetFragment)
         }
     }
@@ -1313,19 +1368,29 @@ class TwinWindowActivity : AppCompatActivity() {
         }
     }
 
-    private fun performTransfer(files: List<Any>, target: Fragment, isMove: Boolean) {
+    private fun performTransfer(
+        files: List<Any>,
+        target: Fragment,
+        isMove: Boolean,
+        overrideSrcShare: NetworkShare? = null,
+        onCompleted: ((succeeded: Boolean) -> Unit)? = null
+    ) {
         var isCancelled = false
+        val outcomeTracker = za.kilowatch.ultimatefilemanager.util.TransferOutcomeTracker()
         val targetIsLocal = target is FileBrowserFragment
         val targetIsDir = if (targetIsLocal) (target as FileBrowserFragment).getCurrentDir() else null
         val targetNetShare = if (!targetIsLocal) (target as NetworkBrowserFragment).getShare() else null
         val targetNetPath = if (!targetIsLocal) (target as NetworkBrowserFragment).getCurrentPath() else null
         val sourceFragment = if (target === getPane1()) getPane2() else getPane1()
-        val srcShare = (sourceFragment as? NetworkBrowserFragment)?.getShare()
+        val srcShare = overrideSrcShare
+            ?: (sourceFragment as? NetworkBrowserFragment)?.getShare()
             ?: (files.firstOrNull() as? NetworkFile)?.let {
                 val shareId = (sourceFragment as? NetworkBrowserFragment)?.arguments?.getString("share_id")
-                    ?: za.kilowatch.ultimatefilemanager.network.NetworkClipboard.sourceShareId
+                    ?: FileClipboard.remoteEntries.firstOrNull()?.sourceShareId
+                    ?: ""
                 if (shareId.isNotEmpty()) {
                     za.kilowatch.ultimatefilemanager.network.NetworkShareRepository.getInstance(this@TwinWindowActivity).getById(shareId)
+                        ?: za.kilowatch.ultimatefilemanager.network.OnlineStorageRepository.getInstance(this@TwinWindowActivity).getById(shareId)?.toNetworkShare()
                 } else null
             }
 
@@ -1823,6 +1888,25 @@ class TwinWindowActivity : AppCompatActivity() {
                         val applyToAllRef = booleanArrayOf(false)
                         var globalAction: za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction? = null
 
+                        fun recordNetFailure(name: String, err: Throwable?, destDir: String) {
+                            val cat = za.kilowatch.ultimatefilemanager.util.TransferErrorClassifier.classify(err)
+                            if (za.kilowatch.ultimatefilemanager.util.TransferErrorClassifier.isReadOnlyOrAccessDenied(cat)) {
+                                za.kilowatch.ultimatefilemanager.network.DestinationWritabilityChecker.markServerReadOnly(dstShare.id, destDir)
+                            }
+                            outcomeTracker.recordFailure(name, err)
+                        }
+
+                        // Pre-check destination writability BEFORE any conflict dialog can be shown (FR-05, FR-07).
+                        val preAccess = za.kilowatch.ultimatefilemanager.network.DestinationWritabilityChecker.checkNetwork(dstShare, dstPath)
+                        if (preAccess.isKnownReadOnly) {
+                            val errCat = if (preAccess == za.kilowatch.ultimatefilemanager.network.DestinationWritabilityChecker.WriteAccess.READ_ONLY_SETTING) {
+                                za.kilowatch.ultimatefilemanager.util.TransferErrorCategory.READ_ONLY_SETTING
+                            } else {
+                                za.kilowatch.ultimatefilemanager.util.TransferErrorCategory.READ_ONLY_SERVER
+                            }
+                            files.forEach { f -> outcomeTracker.recordFailure(itemBaseName(f), errCat) }
+                        } else {
+
                         suspend fun processItemNet(item: Any, currentDestPath: String) {
                             if (isCancelled) throw CancellationException()
                             val itemName = itemBaseName(item)
@@ -1867,7 +1951,10 @@ class TwinWindowActivity : AppCompatActivity() {
                                                 isCancelled = true
                                                 throw CancellationException()
                                             }
-                                            za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction.SKIP -> return
+                                            za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction.SKIP -> {
+                                                outcomeTracker.recordSkipped()
+                                                return
+                                            }
                                             za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction.KEEP_BOTH -> {
                                                 effectiveDest = za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.uniqueNetworkPath(currentDestPath, itemName, destChildren, isFolder = true)
                                             }
@@ -1877,6 +1964,7 @@ class TwinWindowActivity : AppCompatActivity() {
                                         }
                                     }
 
+                                    var dirCreatedOrExists = hasConflict
                                     try {
                                         when(dstShare.type) {
                                             ShareType.SMB -> SmbShareClient.mkdir(dstShare, effectiveDest)
@@ -1891,22 +1979,34 @@ class TwinWindowActivity : AppCompatActivity() {
                                             ShareType.NFS -> NfsShareClient.mkdir(dstShare, effectiveDest)
                                             ShareType.DLNA -> throw UnsupportedOperationException("DLNA is read-only")
                                         }
-                                    } catch(e: Exception) {
+                                        dirCreatedOrExists = true
+                                    } catch (e: CancellationException) {
+                                        throw e
+                                    } catch (e: Exception) {
                                         za.kilowatch.ultimatefilemanager.util.GoRoLog.e("TwinWindow", "mkdir failed for effectiveDest=$effectiveDest: ${e.message}", e)
+                                        if (!dirCreatedOrExists) {
+                                            recordNetFailure(itemName, e, currentDestPath)
+                                            return
+                                        }
                                     }
+                                    val failuresBeforeDir = outcomeTracker.failedCount
                                     val children = if (isSrcSaf) {
                                         za.kilowatch.ultimatefilemanager.storage.SafTreeManager.listFiles(this@TwinWindowActivity, actualItem.absolutePath)
                                     } else {
                                         actualItem.listFiles()?.toList()
                                     }
                                     if (children != null) {
-                                        for (child in children) { 
+                                        for (child in children) {
                                             if (isCancelled) break
                                             coroutineContext.ensureActive()
-                                            processItemNet(child, effectiveDest) 
+                                            processItemNet(child, effectiveDest)
                                         }
                                     }
-                                    if (isMove && !isCancelled && item !is AppItem) {
+                                    val dirHadChildFailure = outcomeTracker.failedCount > failuresBeforeDir
+                                    if (children.isNullOrEmpty()) {
+                                        outcomeTracker.recordSuccess()
+                                    }
+                                    if (isMove && !isCancelled && !dirHadChildFailure && item !is AppItem) {
                                         try {
                                             if (isSrcSaf) {
                                                 za.kilowatch.ultimatefilemanager.storage.SafTreeManager.deleteRecursively(this@TwinWindowActivity, actualItem.absolutePath)
@@ -1954,13 +2054,21 @@ class TwinWindowActivity : AppCompatActivity() {
                                         isCancelled = true
                                         throw CancellationException()
                                     }
-                                    if (resolvedAction == za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction.SKIP) return
+                                    if (resolvedAction == za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction.SKIP) {
+                                        outcomeTracker.recordSkipped()
+                                        return
+                                    }
 
                                     val finalPath = if (resolvedAction == za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction.KEEP_BOTH)
                                         za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.uniqueNetworkPath(currentDestPath, itemName, destChildren)
                                     else targetPath
 
                                     fileCounter[0]++
+                                    val expectedSize = if (isSrcSaf) {
+                                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getFileSize(this@TwinWindowActivity, actualItem.absolutePath)
+                                    } else {
+                                        actualItem.length()
+                                    }
                                     try {
                                         za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.uploadLocalToNetworkAtomic(
                                             actualItem, dstShare, finalPath,
@@ -1968,6 +2076,7 @@ class TwinWindowActivity : AppCompatActivity() {
                                             onConnectionReady = { conn -> currentTransferConnection = conn }
                                         )
                                         currentTransferConnection = null
+                                        za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.verifyRemoteWriteSize(dstShare, finalPath, expectedSize)
                                         if (isMove && item !is AppItem) {
                                             if (isSrcSaf) {
                                                 val deleted = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.deleteRecursively(this@TwinWindowActivity, actualItem.absolutePath)
@@ -1984,9 +2093,11 @@ class TwinWindowActivity : AppCompatActivity() {
                                         } else if (item !is AppItem) {
                                             FileTagsManager.onPathCopied(this@TwinWindowActivity, actualItem.absolutePath, finalPath)
                                         }
+                                        outcomeTracker.recordSuccess()
                                     } catch (e: Exception) {
-                                        if (isCancelled) throw CancellationException()
+                                        if (isCancelled || e is CancellationException) throw CancellationException()
                                         za.kilowatch.ultimatefilemanager.util.GoRoLog.e("TwinWindow", "Error: ${e.message}")
+                                        recordNetFailure(itemName, e, currentDestPath)
                                     }
                                 }
                             } else if (actualItem is NetworkFile && srcShare != null) {
@@ -2023,7 +2134,10 @@ class TwinWindowActivity : AppCompatActivity() {
                                                 isCancelled = true
                                                 throw CancellationException()
                                             }
-                                            za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction.SKIP -> return
+                                            za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction.SKIP -> {
+                                                outcomeTracker.recordSkipped()
+                                                return
+                                            }
                                             za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction.KEEP_BOTH -> {
                                                 effectiveDest = za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.uniqueNetworkPath(currentDestPath, itemName, destChildren, isFolder = true)
                                             }
@@ -2033,6 +2147,7 @@ class TwinWindowActivity : AppCompatActivity() {
                                         }
                                     }
 
+                                    var dirCreatedOrExists = hasConflict
                                     try {
                                         when(dstShare.type) {
                                             ShareType.SMB -> SmbShareClient.mkdir(dstShare, effectiveDest)
@@ -2047,9 +2162,17 @@ class TwinWindowActivity : AppCompatActivity() {
                                             ShareType.NFS -> NfsShareClient.mkdir(dstShare, effectiveDest)
                                             ShareType.DLNA -> throw UnsupportedOperationException("DLNA is read-only")
                                         }
-                                    } catch(e: Exception) {
+                                        dirCreatedOrExists = true
+                                    } catch (e: CancellationException) {
+                                        throw e
+                                    } catch (e: Exception) {
                                         za.kilowatch.ultimatefilemanager.util.GoRoLog.e("TwinWindow", "mkdir failed for effectiveDest=$effectiveDest: ${e.message}", e)
+                                        if (!dirCreatedOrExists) {
+                                            recordNetFailure(itemName, e, currentDestPath)
+                                            return
+                                        }
                                     }
+                                    val failuresBeforeDir = outcomeTracker.failedCount
                                     val children = when(srcShare.type) {
                                         ShareType.SMB -> SmbShareClient.listFiles(srcShare, actualItem.path)
                                         ShareType.FTP -> FtpShareClient.listFiles(srcShare, actualItem.path)
@@ -2063,12 +2186,16 @@ class TwinWindowActivity : AppCompatActivity() {
                                         ShareType.NFS -> NfsShareClient.listFiles(srcShare, actualItem.path)
                                         ShareType.DLNA -> DlnaShareClient.listFiles(srcShare, actualItem.path)
                                     }
-                                    for (child in children) { 
+                                    for (child in children) {
                                         if (isCancelled) break
                                         coroutineContext.ensureActive()
-                                        processItemNet(child, effectiveDest) 
+                                        processItemNet(child, effectiveDest)
                                     }
-                                    if (isMove && !isCancelled) {
+                                    val dirHadChildFailure = outcomeTracker.failedCount > failuresBeforeDir
+                                    if (children.isEmpty()) {
+                                        outcomeTracker.recordSuccess()
+                                    }
+                                    if (isMove && !isCancelled && !dirHadChildFailure) {
                                         try { TransferConflictHelper.deleteNetworkDirRecursively(srcShare, actualItem.path) } catch (_: Exception) {}
                                         FileTagsManager.onPathMoved(this@TwinWindowActivity, actualItem.path, effectiveDest)
                                     } else if (!isCancelled) {
@@ -2107,7 +2234,10 @@ class TwinWindowActivity : AppCompatActivity() {
                                         isCancelled = true
                                         throw kotlinx.coroutines.CancellationException()
                                     }
-                                    if (resolvedAction == za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction.SKIP) return
+                                    if (resolvedAction == za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction.SKIP) {
+                                        outcomeTracker.recordSkipped()
+                                        return
+                                    }
 
                                     val finalPath = if (resolvedAction == za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction.KEEP_BOTH)
                                         za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.uniqueNetworkPath(currentDestPath, itemName, destChildren)
@@ -2157,7 +2287,9 @@ class TwinWindowActivity : AppCompatActivity() {
                                             ShareType.DLNA -> throw UnsupportedOperationException("DLNA is read-only")
                                             }
                                         }
-                                        
+
+                                        za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.verifyRemoteWriteSize(dstShare, finalPath, actualItem.size)
+
                                         if (isMove) {
                                             when (srcShare.type) {
                                                 ShareType.SMB -> SmbShareClient.deleteFile(srcShare, actualItem.path)
@@ -2176,18 +2308,21 @@ class TwinWindowActivity : AppCompatActivity() {
                                         } else {
                                             FileTagsManager.onPathCopied(this@TwinWindowActivity, actualItem.path, finalPath)
                                         }
+                                        outcomeTracker.recordSuccess()
                                     } catch (e: Exception) {
-                                        if (isCancelled) throw CancellationException()
+                                        if (isCancelled || e is CancellationException) throw CancellationException()
                                         za.kilowatch.ultimatefilemanager.util.GoRoLog.e("TwinWindow", "Error: ${e.message}")
+                                        recordNetFailure(itemName, e, currentDestPath)
                                     }
                                 }
                             }
                         }
-                        
+
                         for (it in files) {
                             coroutineContext.ensureActive()
                             processItemNet(it, dstPath)
                         }
+                        } // end else !preAccess.isKnownReadOnly
                 }
             } finally {
                 withContext(Dispatchers.Main) {
@@ -2196,7 +2331,7 @@ class TwinWindowActivity : AppCompatActivity() {
                     }
                     refreshFragment(getPane1())
                     refreshFragment(getPane2())
-                     
+
                     // Clear selections
                     (getPane1() as? FileBrowserFragment)?.exitSelectionMode()
                     (getPane1() as? NetworkBrowserFragment)?.exitSelectionMode()
@@ -2209,8 +2344,21 @@ class TwinWindowActivity : AppCompatActivity() {
                         (target as? FileBrowserFragment)?.getCurrentDir()?.let { destDir ->
                             za.kilowatch.ultimatefilemanager.sync.advanced.InstantSyncWatcher.notifyDirectoryChanged(this@TwinWindowActivity, destDir.absolutePath)
                         }
-                        showPremiumSnackbar(if (isMove) getString(R.string.move_complete) else getString(R.string.copy_complete))
+                        val opLabel = if (isMove) getString(R.string.action_move) else getString(R.string.action_copy)
+                        val successMsg = if (isMove) getString(R.string.move_complete) else getString(R.string.copy_complete)
+                        if (target is NetworkBrowserFragment || outcomeTracker.failedCount > 0 || outcomeTracker.isAllSkipped) {
+                            za.kilowatch.ultimatefilemanager.ui.TransferResultDialogHelper.showOutcome(
+                                context = this@TwinWindowActivity,
+                                operationLabel = opLabel,
+                                successMessage = successMsg,
+                                tracker = outcomeTracker,
+                                onSuccessFeedback = { msg -> showPremiumSnackbar(msg) }
+                            )
+                        } else {
+                            showPremiumSnackbar(successMsg)
+                        }
                     }
+                    onCompleted?.invoke(!isCancelled && outcomeTracker.failedCount == 0)
                 }
             }
         }
@@ -2417,68 +2565,103 @@ class TwinWindowActivity : AppCompatActivity() {
     }
 
     fun onPasteRequested(targetFragment: Fragment) {
-        val hasNet = za.kilowatch.ultimatefilemanager.network.NetworkClipboard.hasItems()
-        val hasLocal = za.kilowatch.ultimatefilemanager.storage.FileClipboard.hasItems()
-        if (!hasNet && !hasLocal) return
+        if (!FileClipboard.hasItems()) return
+        if (checkTargetReadOnlyAndPrompt(targetFragment)) return
 
-        val clipboardItems = mutableListOf<Any>()
-        val isExtract = (!hasNet && hasLocal && za.kilowatch.ultimatefilemanager.storage.FileClipboard.operation == za.kilowatch.ultimatefilemanager.storage.FileClipboard.Operation.EXTRACT)
-        val isMove = if (hasNet) {
-            za.kilowatch.ultimatefilemanager.network.NetworkClipboard.operation == za.kilowatch.ultimatefilemanager.network.NetworkClipboard.Operation.MOVE
+        za.kilowatch.ultimatefilemanager.ui.ClipboardSheetHelper.show(
+            activity = this,
+            anchorView = findViewById(android.R.id.content),
+            onPasteAll = { pasteClipboardSlots(targetFragment, targetSlotId = null) },
+            onPasteSlot = { slotId -> pasteClipboardSlots(targetFragment, targetSlotId = slotId) },
+            onClipboardMutated = { updateBothPanesPasteFab() }
+        )
+    }
+
+    private fun pasteClipboardSlots(targetFragment: Fragment, targetSlotId: Long?) {
+        val slotsToPaste = if (targetSlotId != null) {
+            FileClipboard.slots.filter { it.id == targetSlotId }
         } else {
-            za.kilowatch.ultimatefilemanager.storage.FileClipboard.operation == za.kilowatch.ultimatefilemanager.storage.FileClipboard.Operation.MOVE || isExtract
+            FileClipboard.slots.toList()
+        }
+        if (slotsToPaste.isEmpty()) return
+
+        data class TransferBatch(
+            val slotId: Long,
+            val items: List<Any>,
+            val isMove: Boolean,
+            val srcShare: NetworkShare?,
+            val isLastBatchInSlot: Boolean
+        )
+
+        val repo = za.kilowatch.ultimatefilemanager.network.NetworkShareRepository.getInstance(this)
+        val onlineRepo = za.kilowatch.ultimatefilemanager.network.OnlineStorageRepository.getInstance(this)
+        val batches = mutableListOf<TransferBatch>()
+
+        for (slot in slotsToPaste) {
+            // Group items within each slot by (isMove, sourceShareId, sourceRemotePath) so COPY and MOVE
+            // operations never mix and each remote share resolves to its own NetworkShare.
+            val grouped = linkedMapOf<Triple<Boolean, String, String>, MutableList<Any>>()
+            for (item in slot.items) {
+                val itemIsMove = item.operation == FileClipboard.Operation.MOVE || item.operation == FileClipboard.Operation.EXTRACT
+                val key = when (item) {
+                    is FileClipboard.ClipItem.Local -> Triple(itemIsMove, "", "")
+                    is FileClipboard.ClipItem.Remote -> Triple(itemIsMove, item.sourceShareId, item.sourceRemotePath)
+                }
+                val payload: Any = when (item) {
+                    is FileClipboard.ClipItem.Local -> item.file
+                    is FileClipboard.ClipItem.Remote -> item.file
+                }
+                grouped.getOrPut(key) { mutableListOf() }.add(payload)
+            }
+
+            val entries = grouped.entries.toList()
+            entries.forEachIndexed { idx, (key, payloadList) ->
+                val (batchIsMove, shareId, remotePath) = key
+                val resolvedShare = if (shareId.isNotEmpty()) {
+                    var fromRepo = repo.getById(shareId)
+                    if (fromRepo?.isServerMode == true && remotePath.isNotEmpty()) {
+                        fromRepo = fromRepo.copy(remotePath = remotePath)
+                    }
+                    fromRepo ?: onlineRepo.getById(shareId)?.toNetworkShare()
+                } else null
+                batches.add(
+                    TransferBatch(
+                        slotId = slot.id,
+                        items = payloadList,
+                        isMove = batchIsMove,
+                        srcShare = resolvedShare,
+                        isLastBatchInSlot = idx == entries.lastIndex
+                    )
+                )
+            }
         }
 
-        if (hasLocal) {
-            clipboardItems.addAll(za.kilowatch.ultimatefilemanager.storage.FileClipboard.files)
+        if (batches.isEmpty()) return
+
+        fun runBatch(index: Int) {
+            if (index >= batches.size) {
+                if (targetSlotId == null) {
+                    FileClipboard.clear()
+                }
+                updateBothPanesPasteFab()
+                return
+            }
+            val batch = batches[index]
+            performTransfer(
+                files = batch.items,
+                target = targetFragment,
+                isMove = batch.isMove,
+                overrideSrcShare = batch.srcShare,
+                onCompleted = { _ ->
+                    if (batch.isLastBatchInSlot) {
+                        FileClipboard.removeSlot(batch.slotId)
+                    }
+                    updateBothPanesPasteFab()
+                    runBatch(index + 1)
+                }
+            )
         }
-        if (hasNet) {
-            clipboardItems.addAll(za.kilowatch.ultimatefilemanager.network.NetworkClipboard.files)
-        }
-
-        val actionLabel = if (isExtract) getString(R.string.extract_here) else if (isMove) getString(R.string.action_move) else getString(R.string.action_copy)
-        val destName = getDestName(targetFragment)
-        val message = getString(R.string.actionlabel_filessize_items_to_destname, actionLabel, clipboardItems.size, destName)
-
-        val isTv = za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)
-        val layoutRes = if (isTv) R.layout.dialog_support_message_tv else R.layout.dialog_support_message
-        val dialogView = layoutInflater.inflate(layoutRes, null)
-        val imgIcon = dialogView.findViewById<android.widget.ImageView>(R.id.imgDialogIcon)
-        val txtTitle = dialogView.findViewById<TextView>(R.id.txtDialogTitle)
-        val txtMessage = dialogView.findViewById<TextView>(R.id.txtDialogMessage)
-        val btnPositive = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnDialogPositive)
-        val btnNegative = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnDialogNegative)
-
-        imgIcon?.setImageResource(if (isExtract) R.drawable.ic_extract else if (isMove) R.drawable.ic_move else R.drawable.ic_copy)
-        txtTitle?.text = actionLabel
-        txtMessage?.text = message
-        btnPositive?.text = actionLabel
-        btnNegative?.visibility = View.VISIBLE
-        btnNegative?.setText(R.string.cancel)
-
-        val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
-            .setView(dialogView)
-            .create()
-
-        btnPositive?.setOnClickListener {
-            dialog.dismiss()
-            performTransfer(clipboardItems, targetFragment, isMove = isMove)
-            // Clear clipboard
-            za.kilowatch.ultimatefilemanager.storage.FileClipboard.clear()
-            za.kilowatch.ultimatefilemanager.network.NetworkClipboard.clear()
-            // Update paste fab on both fragments
-            (getPane1() as? FileBrowserFragment)?.updatePasteFab()
-            (getPane1() as? NetworkBrowserFragment)?.updatePasteFab()
-            (getPane2() as? FileBrowserFragment)?.updatePasteFab()
-            (getPane2() as? NetworkBrowserFragment)?.updatePasteFab()
-        }
-
-        btnNegative?.setOnClickListener {
-            dialog.dismiss()
-        }
-
-        dialog.show()
-        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        runBatch(0)
     }
 
     private fun showPremiumSnackbar(message: String) {

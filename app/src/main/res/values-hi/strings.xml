@@ -18881,6 +18881,90 @@ RAW फ़ाइलें केवल पढ़ने के लिए है�
     <string name="tv_drawer_cat_tools_utilities">
 उपकरण एवं उपयोगिताएँ
 </string>
+
+    <!-- Read-Only Destination & Connection Dialogs -->
+    <string name="dialog_readonly_connection_title">
+केवल पढ़ने योग्य कनेक्शन
+</string>
+    <string name="dialog_readonly_connection_msg">
+\"%1$s\" को UFM में रीड-ओनली के रूप में कॉन्फ़िगर किया गया है। फ़ाइलों को चिपकाने या संशोधित करने की अनुमति देने के लिए कनेक्शन सेटिंग्स में कनेक्शन को रीड-राइट पर स्विच करें।
+</string>
+    <string name="dialog_readonly_folder_title">
+केवल पढ़ने योग्य फ़ोल्डर
+</string>
+    <string name="dialog_readonly_server_msg">
+यह स्थान केवल पढ़ने के लिए है और फ़ाइलों को लिखने या संशोधित करने की अनुमति नहीं देता है।
+</string>
+    <string name="action_edit_connection">
+कनेक्शन संपादित करें
+</string>
+    <string name="paste_readonly_label">
+केवल पढ़ने के लिए (%1$d)
+</string>
+
+    <!-- Truthful Transfer Outcome & Error Summary -->
+    <string name="transfer_result_partial_title">
+%1$s त्रुटियों से परिपूर्ण
+</string>
+    <string name="transfer_result_failed_title">
+%1$s विफल
+</string>
+    <string name="transfer_result_summary">
+%1$d सफल हुआ, %2$d विफल रहा
+</string>
+    <string name="transfer_result_summary_with_skipped">
+%1$d सफल हुआ, %2$d विफल रहा, %3$d छोड़ दिया गया
+</string>
+    <string name="transfer_result_all_failed_summary">
+%1$d आइटम विफल रहे
+</string>
+    <string name="transfer_result_more_items">
+…और %1$d और भी
+</string>
+    <string name="transfer_skipped_only">
+%1$d आइटम छोड़ दिए गए (कुछ भी कॉपी नहीं किया गया)
+</string>
+    <string name="transfer_err_readonly_setting">
+कनेक्शन को केवल पढ़ने योग्य के रूप में कॉन्फ़िगर किया गया है
+</string>
+    <string name="transfer_err_readonly_server">
+गंतव्य सर्वर पर केवल-पढ़ने के लिए है
+</string>
+    <string name="transfer_err_permission_denied">
+अनुमति अस्वीकृत (लिखने की अनुमति नहीं)
+</string>
+    <string name="transfer_err_size_mismatch">
+लेखन सत्यापन विफल (गुम या अपूर्ण फ़ाइल)
+</string>
+    <string name="transfer_err_stale_handle">
+रिमोट हैंडल की समय सीमा समाप्त हो गई (पुरानी एनएफएस हैंडल)
+</string>
+    <string name="transfer_err_not_found">
+फ़ाइल या फ़ोल्डर नहीं मिला
+</string>
+    <string name="transfer_err_network_io">
+नेटवर्क या I/O त्रुटि
+</string>
+    <string name="transfer_err_unknown">
+प्रचालन विफल रहा
+</string>
+
+    <!-- Twin Window & Shared Clipboard Actions -->
+    <string name="action_remove_from_clipboard">
+क्लिपबोर्ड से निकालें
+</string>
+    <string name="action_clear_clipboard">
+क्लिपबोर्ड साफ़ करें
+</string>
+    <string name="clipboard_removed_undo">
+क्लिपबोर्ड से हटा दिया गया
+</string>
+    <string name="clipboard_cleared_undo">
+क्लिपबोर्ड साफ़ किया गया
+</string>
+    <string name="action_undo">
+पूर्ववत
+</string>
 </resources>
 
 

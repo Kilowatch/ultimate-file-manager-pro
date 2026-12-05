@@ -6667,6 +6667,38 @@
     <string name="tv_drawer_cat_privacy_vault">Privacy &amp; Vault</string>
     <string name="tv_drawer_cat_archive_media">Archive &amp; Media</string>
     <string name="tv_drawer_cat_tools_utilities">Tools &amp; Utilities</string>
+
+    <!-- Read-Only Destination & Connection Dialogs -->
+    <string name="dialog_readonly_connection_title">Read-Only Connection</string>
+    <string name="dialog_readonly_connection_msg">\"%1$s\" is configured as Read-Only in UFM. Switch the connection to Read-Write in Connection Settings to allow pasting or modifying files.</string>
+    <string name="dialog_readonly_folder_title">Read-Only Folder</string>
+    <string name="dialog_readonly_server_msg">This location is read-only and does not allow writing or modifying files.</string>
+    <string name="action_edit_connection">Edit Connection</string>
+    <string name="paste_readonly_label">Read-Only (%1$d)</string>
+
+    <!-- Truthful Transfer Outcome & Error Summary -->
+    <string name="transfer_result_partial_title">%1$s Completed With Errors</string>
+    <string name="transfer_result_failed_title">%1$s Failed</string>
+    <string name="transfer_result_summary">%1$d succeeded, %2$d failed</string>
+    <string name="transfer_result_summary_with_skipped">%1$d succeeded, %2$d failed, %3$d skipped</string>
+    <string name="transfer_result_all_failed_summary">%1$d item(s) failed</string>
+    <string name="transfer_result_more_items">…and %1$d more</string>
+    <string name="transfer_skipped_only">%1$d item(s) skipped (nothing copied)</string>
+    <string name="transfer_err_readonly_setting">Connection is configured as Read-Only</string>
+    <string name="transfer_err_readonly_server">Destination is read-only on the server</string>
+    <string name="transfer_err_permission_denied">Permission denied (no write access)</string>
+    <string name="transfer_err_size_mismatch">Write verification failed (missing or incomplete file)</string>
+    <string name="transfer_err_stale_handle">Remote handle expired (stale NFS handle)</string>
+    <string name="transfer_err_not_found">File or folder not found</string>
+    <string name="transfer_err_network_io">Network or I/O error</string>
+    <string name="transfer_err_unknown">Operation failed</string>
+
+    <!-- Twin Window & Shared Clipboard Actions -->
+    <string name="action_remove_from_clipboard">Remove from Clipboard</string>
+    <string name="action_clear_clipboard">Clear Clipboard</string>
+    <string name="clipboard_removed_undo">Removed from clipboard</string>
+    <string name="clipboard_cleared_undo">Clipboard cleared</string>
+    <string name="action_undo">Undo</string>
 </resources>
 
 

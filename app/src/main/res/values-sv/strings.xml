@@ -18875,6 +18875,90 @@ Arkiv &amp; Media
     <string name="tv_drawer_cat_tools_utilities">
 Verktyg och verktyg
 </string>
+
+    <!-- Read-Only Destination & Connection Dialogs -->
+    <string name="dialog_readonly_connection_title">
+Skrivskyddad anslutning
+</string>
+    <string name="dialog_readonly_connection_msg">
+\"%1$s\" är konfigurerad som skrivskyddad i UFM. Växla anslutningen till Läs-Skriv i anslutningsinställningar för att tillåta att klistra in eller ändra filer.
+</string>
+    <string name="dialog_readonly_folder_title">
+Skrivskyddad mapp
+</string>
+    <string name="dialog_readonly_server_msg">
+Denna plats är skrivskyddad och tillåter inte att skriva eller ändra filer.
+</string>
+    <string name="action_edit_connection">
+Redigera anslutning
+</string>
+    <string name="paste_readonly_label">
+Skrivskyddad (%1$d)
+</string>
+
+    <!-- Truthful Transfer Outcome & Error Summary -->
+    <string name="transfer_result_partial_title">
+%1$s Slutförd med fel
+</string>
+    <string name="transfer_result_failed_title">
+%1$s Misslyckades
+</string>
+    <string name="transfer_result_summary">
+%1$d lyckades, %2$d misslyckades
+</string>
+    <string name="transfer_result_summary_with_skipped">
+%1$d lyckades, %2$d misslyckades, %3$d hoppade över
+</string>
+    <string name="transfer_result_all_failed_summary">
+%1$d objekt(er) misslyckades
+</string>
+    <string name="transfer_result_more_items">
+…och %1$d till
+</string>
+    <string name="transfer_skipped_only">
+%1$d objekt(er) hoppas över (inget kopieras)
+</string>
+    <string name="transfer_err_readonly_setting">
+Anslutningen är konfigurerad som skrivskyddad
+</string>
+    <string name="transfer_err_readonly_server">
+Destinationen är skrivskyddad på servern
+</string>
+    <string name="transfer_err_permission_denied">
+Behörighet nekad (ingen skrivåtkomst)
+</string>
+    <string name="transfer_err_size_mismatch">
+Skrivverifiering misslyckades (fil saknas eller är ofullständig)
+</string>
+    <string name="transfer_err_stale_handle">
+Fjärrhandtag har gått ut (gammalt NFS-handtag)
+</string>
+    <string name="transfer_err_not_found">
+Fil eller mapp hittades inte
+</string>
+    <string name="transfer_err_network_io">
+Nätverks- eller I/O-fel
+</string>
+    <string name="transfer_err_unknown">
+Åtgärden misslyckades
+</string>
+
+    <!-- Twin Window & Shared Clipboard Actions -->
+    <string name="action_remove_from_clipboard">
+Ta bort från Urklipp
+</string>
+    <string name="action_clear_clipboard">
+Rensa Urklipp
+</string>
+    <string name="clipboard_removed_undo">
+Borttagen från urklipp
+</string>
+    <string name="clipboard_cleared_undo">
+Urklipp har rensats
+</string>
+    <string name="action_undo">
+Ångra
+</string>
 </resources>
 
 

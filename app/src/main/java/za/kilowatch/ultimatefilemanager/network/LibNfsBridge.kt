@@ -85,6 +85,12 @@ object LibNfsBridge {
     /** Remove a directory. Returns null on success. */
     @JvmStatic external fun nfsRmdir(handle: Long, path: String): String?
 
+    /**
+     * Passive write-permission check (statvfs ST_RDONLY + nfs_access W_OK).
+     * Returns 1 = writable, 0 = read-only, -1 = unknown.
+     */
+    @JvmStatic external fun nfsCheckWritable(handle: Long, path: String): Int
+
     /* ── File Operations ───────────────────────────────────────────────────── */
 
     /** Get file size. Returns -1 on error. */

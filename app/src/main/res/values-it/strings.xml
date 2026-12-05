@@ -18854,6 +18854,90 @@ Archivio e media
     <string name="tv_drawer_cat_tools_utilities">
 Strumenti e utilità
 </string>
+
+    <!-- Read-Only Destination & Connection Dialogs -->
+    <string name="dialog_readonly_connection_title">
+Connessione di sola lettura
+</string>
+    <string name="dialog_readonly_connection_msg">
+\"%1$s\" è configurato come di sola lettura in UFM. Cambia la connessione su Lettura-Scrittura nelle Impostazioni di connessione per consentire di incollare o modificare file.
+</string>
+    <string name="dialog_readonly_folder_title">
+Cartella di sola lettura
+</string>
+    <string name="dialog_readonly_server_msg">
+Questa posizione è di sola lettura e non consente la scrittura o la modifica di file.
+</string>
+    <string name="action_edit_connection">
+Modifica connessione
+</string>
+    <string name="paste_readonly_label">
+Sola lettura (%1$d)
+</string>
+
+    <!-- Truthful Transfer Outcome & Error Summary -->
+    <string name="transfer_result_partial_title">
+%1$s Completato con errori
+</string>
+    <string name="transfer_result_failed_title">
+%1$s Non riuscito
+</string>
+    <string name="transfer_result_summary">
+%1$d è riuscito, %2$d non è riuscito
+</string>
+    <string name="transfer_result_summary_with_skipped">
+%1$d riuscito, %2$d fallito, %3$d saltato
+</string>
+    <string name="transfer_result_all_failed_summary">
+%1$d elemento/i non riuscito
+</string>
+    <string name="transfer_result_more_items">
+…e %1$d altro ancora
+</string>
+    <string name="transfer_skipped_only">
+%1$d elemento/i saltato/i (niente copiato)
+</string>
+    <string name="transfer_err_readonly_setting">
+La connessione è configurata come di sola lettura
+</string>
+    <string name="transfer_err_readonly_server">
+La destinazione è di sola lettura sul server
+</string>
+    <string name="transfer_err_permission_denied">
+Autorizzazione negata (nessun accesso in scrittura)
+</string>
+    <string name="transfer_err_size_mismatch">
+Verifica di scrittura fallita (file mancante o incompleto)
+</string>
+    <string name="transfer_err_stale_handle">
+Handle remoto scaduto (handle NFS obsoleto)
+</string>
+    <string name="transfer_err_not_found">
+File o cartella non trovato
+</string>
+    <string name="transfer_err_network_io">
+Errore di rete o I/O
+</string>
+    <string name="transfer_err_unknown">
+Operazione fallita
+</string>
+
+    <!-- Twin Window & Shared Clipboard Actions -->
+    <string name="action_remove_from_clipboard">
+Rimuovi dagli appunti
+</string>
+    <string name="action_clear_clipboard">
+Cancella appunti
+</string>
+    <string name="clipboard_removed_undo">
+Rimosso dagli appunti
+</string>
+    <string name="clipboard_cleared_undo">
+Appunti cancellati
+</string>
+    <string name="action_undo">
+Disfare
+</string>
 </resources>
 
 

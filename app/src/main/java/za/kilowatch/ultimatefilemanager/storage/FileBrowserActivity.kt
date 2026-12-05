@@ -3510,6 +3510,31 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 }
             }
 
+            // Clipboard management actions (synchronized with Fragment Tools FAB)
+            val inClipboard = selected.filter { FileClipboard.getLocalOperation(it) != null }
+            if (inClipboard.isNotEmpty()) {
+                list.add(FileToolsBottomSheet.ActionItem("remove_from_clipboard", getString(R.string.action_remove_from_clipboard), R.drawable.ic_delete, "toolbar_delete") {
+                    val snapshot = FileClipboard.snapshot()
+                    FileClipboard.removeByLocalFiles(inClipboard)
+                    fileAdapter.exitSelectionMode()
+                    updatePasteFab()
+                    za.kilowatch.ultimatefilemanager.ui.ClipboardSheetHelper.showUndoSnackbar(
+                        findViewById(android.R.id.content), snapshot, R.string.clipboard_removed_undo
+                    ) { updatePasteFab() }
+                })
+            }
+            if (FileClipboard.hasItems()) {
+                list.add(FileToolsBottomSheet.ActionItem("clear_clipboard", getString(R.string.action_clear_clipboard), R.drawable.ic_delete, "toolbar_delete") {
+                    val snapshot = FileClipboard.snapshot()
+                    FileClipboard.clear()
+                    fileAdapter.exitSelectionMode()
+                    updatePasteFab()
+                    za.kilowatch.ultimatefilemanager.ui.ClipboardSheetHelper.showUndoSnackbar(
+                        findViewById(android.R.id.content), snapshot, R.string.clipboard_cleared_undo
+                    ) { updatePasteFab() }
+                })
+            }
+
         return list
     }
 
@@ -5281,212 +5306,14 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
     }
 
     private fun showClipboardSheet() {
-        val isOnTv = DeviceUtils.isTvDevice(this)
         if (!FileClipboard.hasItems()) return
-
-        val colorCopy = getColor(R.color.ufm_primary)
-        val colorCut = ColorblindPalette.denied(this)
-
-        val layoutRes = if (isOnTv) R.layout.dialog_clipboard_tv else R.layout.bottom_sheet_clipboard
-        val itemLayoutRes = if (isOnTv) R.layout.item_clipboard_entry_tv else R.layout.item_clipboard_entry
-        val contentView = layoutInflater.inflate(layoutRes, null)
-
-        val tabLayout = contentView.findViewById<com.google.android.material.tabs.TabLayout>(R.id.tabClipboardSlots)
-        val viewPager = contentView.findViewById<androidx.viewpager2.widget.ViewPager2>(R.id.vpClipboardSlots)
-        val btnPasteHere = contentView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnPasteHere)
-        val btnPasteSlot = contentView.findViewById<com.google.android.material.button.MaterialButton?>(R.id.btnPasteSlot)
-        val btnRemoveSlot = contentView.findViewById<com.google.android.material.button.MaterialButton?>(R.id.btnRemoveSlot)
-        val btnClearAll = contentView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnClearClipboard)
-        val txtTitle = contentView.findViewById<android.widget.TextView>(R.id.txtClipboardTitle)
-        val layoutSlotActions = contentView.findViewById<View?>(R.id.layoutSlotActions)
-
-        if (isOnTv) {
-            viewPager.isUserInputEnabled = false
-        }
-
-        val dialog: android.app.Dialog = if (isOnTv) {
-            MaterialAlertDialogBuilder(this)
-                .setView(contentView)
-                .create()
-        } else {
-            com.google.android.material.bottomsheet.BottomSheetDialog(this).apply {
-                setContentView(contentView)
-            }
-        }
-
-        fun updateUI() {
-            val slots = FileClipboard.slots
-            val total = FileClipboard.totalItemCount()
-            if (slots.isEmpty() || total == 0) {
-                dialog.dismiss()
-                updatePasteFab()
-                return
-            }
-
-            if (slots.size <= 1) {
-                txtTitle.text = if (total == 1) getString(R.string.clipboard_1_file) else getString(R.string.clipboard_total_files, total)
-                tabLayout.visibility = View.GONE
-                btnPasteHere.text = getString(R.string.paste_here)
-                layoutSlotActions?.visibility = View.GONE
-            } else {
-                txtTitle.text = getString(R.string.clipboard_slots_title, slots.size, total)
-                tabLayout.visibility = View.VISIBLE
-                btnPasteHere.text = getString(R.string.paste_all_slots)
-                layoutSlotActions?.visibility = View.VISIBLE
-            }
-            updatePasteFab()
-        }
-
-        class SlotItemViewHolder(val v: View) : androidx.recyclerview.widget.RecyclerView.ViewHolder(v)
-
-        class SlotPageViewHolder(val view: View) : androidx.recyclerview.widget.RecyclerView.ViewHolder(view) {
-            val recycler: androidx.recyclerview.widget.RecyclerView = view.findViewById(R.id.recyclerSlotItems)
-        }
-
-        val pagerAdapter = object : androidx.recyclerview.widget.RecyclerView.Adapter<SlotPageViewHolder>() {
-            override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): SlotPageViewHolder {
-                val v = layoutInflater.inflate(R.layout.item_clipboard_slot_page, parent, false)
-                return SlotPageViewHolder(v)
-            }
-
-            override fun getItemCount(): Int = FileClipboard.slots.size
-
-            override fun onBindViewHolder(holder: SlotPageViewHolder, position: Int) {
-                val slot = FileClipboard.slots.getOrNull(position) ?: return
-                val itemsRecycler = holder.recycler
-                itemsRecycler.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this@FileBrowserActivity)
-
-                itemsRecycler.adapter = object : androidx.recyclerview.widget.RecyclerView.Adapter<SlotItemViewHolder>() {
-                    override fun onCreateViewHolder(p: android.view.ViewGroup, vt: Int) =
-                        SlotItemViewHolder(layoutInflater.inflate(itemLayoutRes, p, false))
-
-                    override fun getItemCount() = slot.items.size
-
-                    override fun onBindViewHolder(h: SlotItemViewHolder, itemPos: Int) {
-                        val item = slot.items.getOrNull(itemPos) ?: return
-                        val v = h.itemView
-                        val txtOp = v.findViewById<android.widget.TextView>(R.id.txtOperation)
-                        val txtName = v.findViewById<android.widget.TextView>(R.id.txtFileName)
-                        val btnRemove = v.findViewById<android.widget.ImageView>(R.id.btnRemoveClipboard)
-
-                        val isMove = item.operation == FileClipboard.Operation.MOVE
-                        txtOp.text = when (item.operation) {
-                            FileClipboard.Operation.MOVE -> "CUT"
-                            FileClipboard.Operation.COPY -> "COPY"
-                            FileClipboard.Operation.EXTRACT -> "EXTRACT"
-                        }
-                        (txtOp.background as? android.graphics.drawable.GradientDrawable)?.setColor(
-                            if (isMove) colorCut else colorCopy
-                        )
-
-                        val prefix = if (item is FileClipboard.ClipItem.Remote) "[Remote] " else ""
-                        txtName.text = "$prefix${item.name}"
-
-                        if (isOnTv) {
-                            // `this` here is the inner anonymous adapter; `v` is the row.
-                            val yellowTint = android.content.res.ColorStateList.valueOf(ColorblindPalette.focusFill(v.context))
-                            val redTint = android.content.res.ColorStateList.valueOf(ColorblindPalette.denied(v.context))
-                            btnRemove.setOnFocusChangeListener { _, hasFocus ->
-                                btnRemove.imageTintList = if (hasFocus) yellowTint else redTint
-                            }
-                        }
-
-                        btnRemove.setOnClickListener {
-                            FileClipboard.removeItem(slot.id, item)
-                            updateUI()
-                            notifyDataSetChanged()
-                            viewPager.adapter?.notifyDataSetChanged()
-                        }
-                    }
-                }
-            }
-        }
-
-        viewPager.adapter = pagerAdapter
-
-        com.google.android.material.tabs.TabLayoutMediator(tabLayout, viewPager) { tab, position ->
-            val slot = FileClipboard.slots.getOrNull(position)
-            tab.text = slot?.let { "${it.label} (${it.totalCount})" } ?: "Slot ${position + 1}"
-        }.attach()
-
-        updateUI()
-
-        btnPasteHere.setOnClickListener {
-            dialog.dismiss()
-            performPaste()
-        }
-
-        btnPasteSlot?.setOnClickListener {
-            val currentPos = viewPager.currentItem
-            val slot = FileClipboard.slots.getOrNull(currentPos)
-            if (slot != null) {
-                dialog.dismiss()
-                performPaste(targetSlotId = slot.id)
-            }
-        }
-
-        btnRemoveSlot?.setOnClickListener {
-            val currentPos = viewPager.currentItem
-            val slot = FileClipboard.slots.getOrNull(currentPos)
-            if (slot != null) {
-                FileClipboard.removeSlot(slot.id)
-                updateUI()
-                pagerAdapter.notifyDataSetChanged()
-            }
-        }
-
-        btnClearAll.setOnClickListener {
-            FileClipboard.clear()
-            updatePasteFab()
-            dialog.dismiss()
-        }
-
-        // TV: add yellow-focus D-pad states to action buttons
-        if (isOnTv) {
-            val yellowCsl = android.content.res.ColorStateList.valueOf(ColorblindPalette.focusFill(this))
-            val blackText = ColorblindPalette.focusFillText(this)
-            val whiteCsl = android.content.res.ColorStateList.valueOf(getColor(R.color.tv_text_primary))
-            val glassCsl = android.content.res.ColorStateList.valueOf(0x26FFFFFF.toInt())
-
-            btnPasteHere.isFocusable = true
-            btnPasteHere.isFocusableInTouchMode = true
-            btnPasteHere.setOnFocusChangeListener { _, hasFocus ->
-                btnPasteHere.backgroundTintList = if (hasFocus) whiteCsl else yellowCsl
-                btnPasteHere.setTextColor(blackText)
-                btnPasteHere.iconTint = android.content.res.ColorStateList.valueOf(blackText)
-            }
-
-            btnPasteSlot?.isFocusable = true
-            btnPasteSlot?.isFocusableInTouchMode = true
-            btnPasteSlot?.setOnFocusChangeListener { _, hasFocus ->
-                btnPasteSlot.backgroundTintList = if (hasFocus) yellowCsl else glassCsl
-                btnPasteSlot.setTextColor(if (hasFocus) blackText else getColor(R.color.tv_text_primary))
-            }
-
-            btnRemoveSlot?.isFocusable = true
-            btnRemoveSlot?.isFocusableInTouchMode = true
-            btnRemoveSlot?.setOnFocusChangeListener { _, hasFocus ->
-                btnRemoveSlot.backgroundTintList = if (hasFocus) yellowCsl else glassCsl
-                btnRemoveSlot.setTextColor(if (hasFocus) blackText else ColorblindPalette.denied(this))
-            }
-
-            btnClearAll.isFocusable = true
-            btnClearAll.isFocusableInTouchMode = true
-            btnClearAll.setOnFocusChangeListener { _, hasFocus ->
-                btnClearAll.backgroundTintList = if (hasFocus) yellowCsl else glassCsl
-                btnClearAll.setTextColor(if (hasFocus) blackText else ColorblindPalette.denied(this))
-            }
-        }
-
-        dialog.show()
-
-        if (isOnTv) {
-            dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
-            dialog.window?.setLayout(
-                (resources.displayMetrics.widthPixels * 0.75).toInt().coerceAtLeast((680 * resources.displayMetrics.density).toInt()),
-                android.view.WindowManager.LayoutParams.WRAP_CONTENT
-            )
-        }
+        za.kilowatch.ultimatefilemanager.ui.ClipboardSheetHelper.show(
+            activity = this,
+            anchorView = findViewById(android.R.id.content),
+            onPasteAll = { performPaste() },
+            onPasteSlot = { slotId -> performPaste(targetSlotId = slotId) },
+            onClipboardMutated = { updatePasteFab() }
+        )
     }
 
     private fun performPaste(targetSlotId: Long? = null) {

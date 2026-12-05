@@ -18904,6 +18904,90 @@ Arşiv ve Medya
     <string name="tv_drawer_cat_tools_utilities">
 Araçlar ve Yardımcı Programlar
 </string>
+
+    <!-- Read-Only Destination & Connection Dialogs -->
+    <string name="dialog_readonly_connection_title">
+Salt Okunur Bağlantı
+</string>
+    <string name="dialog_readonly_connection_msg">
+\"%1$s\", UFM\'de Salt Okunur olarak yapılandırılmıştır. Dosyaların yapıştırılmasına veya değiştirilmesine izin vermek için Bağlantı Ayarlarında bağlantıyı Okuma-Yazma olarak değiştirin.
+</string>
+    <string name="dialog_readonly_folder_title">
+Salt Okunur Klasör
+</string>
+    <string name="dialog_readonly_server_msg">
+Bu konum salt okunurdur ve dosyaların yazılmasına veya değiştirilmesine izin vermez.
+</string>
+    <string name="action_edit_connection">
+Bağlantıyı Düzenle
+</string>
+    <string name="paste_readonly_label">
+Salt Okunur (%1$d)
+</string>
+
+    <!-- Truthful Transfer Outcome & Error Summary -->
+    <string name="transfer_result_partial_title">
+%1$s Hatalarla Tamamlandı
+</string>
+    <string name="transfer_result_failed_title">
+%1$s Başarısız oldu
+</string>
+    <string name="transfer_result_summary">
+%1$d başarılı oldu, %2$d başarısız oldu
+</string>
+    <string name="transfer_result_summary_with_skipped">
+%1$d başarılı oldu, %2$d başarısız oldu, %3$d atlandı
+</string>
+    <string name="transfer_result_all_failed_summary">
+%1$d öğe başarısız oldu
+</string>
+    <string name="transfer_result_more_items">
+…ve %1$d tane daha
+</string>
+    <string name="transfer_skipped_only">
+%1$d öğe atlandı (hiçbir şey kopyalanmadı)
+</string>
+    <string name="transfer_err_readonly_setting">
+Bağlantı Salt Okunur olarak yapılandırıldı
+</string>
+    <string name="transfer_err_readonly_server">
+Hedef sunucuda salt okunurdur
+</string>
+    <string name="transfer_err_permission_denied">
+İzin reddedildi (yazma erişimi yok)
+</string>
+    <string name="transfer_err_size_mismatch">
+Yazma doğrulaması başarısız oldu (eksik veya eksik dosya)
+</string>
+    <string name="transfer_err_stale_handle">
+Uzak tanıtıcının süresi doldu (eski NFS tanıtıcısı)
+</string>
+    <string name="transfer_err_not_found">
+Dosya veya klasör bulunamadı
+</string>
+    <string name="transfer_err_network_io">
+Ağ veya G/Ç hatası
+</string>
+    <string name="transfer_err_unknown">
+İşlem başarısız oldu
+</string>
+
+    <!-- Twin Window & Shared Clipboard Actions -->
+    <string name="action_remove_from_clipboard">
+Panodan kaldır
+</string>
+    <string name="action_clear_clipboard">
+Panoyu Temizle
+</string>
+    <string name="clipboard_removed_undo">
+Panodan kaldırıldı
+</string>
+    <string name="clipboard_cleared_undo">
+Pano temizlendi
+</string>
+    <string name="action_undo">
+Geri al
+</string>
 </resources>
 
 

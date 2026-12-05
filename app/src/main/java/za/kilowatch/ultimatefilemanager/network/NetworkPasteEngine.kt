@@ -47,7 +47,9 @@ object NetworkPasteEngine {
         val destChildren: List<NetworkFile>,
         /** Clipboard slots selected for this paste (already filtered by targetSlotId). */
         val slots: List<FileClipboard.Slot>,
-        val targetSlotId: Long?
+        val targetSlotId: Long?,
+        /** Optional detailed per-item outcome tracker for truthful summary/error dialogs. */
+        val outcomeTracker: za.kilowatch.ultimatefilemanager.util.TransferOutcomeTracker? = null
     )
 
     suspend fun pasteIntoNetwork(session: TransferManager.TransferSession, ctx: NetworkPasteContext) {
@@ -56,6 +58,42 @@ object NetworkPasteEngine {
         val currentFiles = ctx.destChildren
         val targetSlots = ctx.slots
         val appContext = ctx.appContext
+        val tracker = ctx.outcomeTracker
+
+        fun recordFailure(itemName: String, err: Throwable?, destDir: String = currentPath) {
+            val cat = za.kilowatch.ultimatefilemanager.util.TransferErrorClassifier.classify(err)
+            if (za.kilowatch.ultimatefilemanager.util.TransferErrorClassifier.isReadOnlyOrAccessDenied(cat)) {
+                DestinationWritabilityChecker.markServerReadOnly(share.id, destDir)
+            }
+            tracker?.recordFailure(itemName, err)
+            session.noteFailure(err?.message)
+        }
+
+        // Pre-check destination writability BEFORE any conflict dialog can be shown (FR-05, FR-07).
+        val writeAccess = DestinationWritabilityChecker.checkNetwork(share, currentPath)
+        if (writeAccess.isKnownReadOnly) {
+            val errCat = if (writeAccess == DestinationWritabilityChecker.WriteAccess.READ_ONLY_SETTING) {
+                za.kilowatch.ultimatefilemanager.util.TransferErrorCategory.READ_ONLY_SETTING
+            } else {
+                za.kilowatch.ultimatefilemanager.util.TransferErrorCategory.READ_ONLY_SERVER
+            }
+            val reason = if (writeAccess == DestinationWritabilityChecker.WriteAccess.READ_ONLY_SETTING) {
+                "Connection is configured as Read-Only"
+            } else {
+                "Destination is read-only on the server"
+            }
+            for (slot in targetSlots) {
+                for (item in slot.items) {
+                    tracker?.recordFailure(item.name, errCat, reason)
+                    session.noteFailure(reason)
+                }
+                FileClipboard.removeSlot(slot.id)
+            }
+            if (ctx.targetSlotId == null) {
+                FileClipboard.clear()
+            }
+            return
+        }
 
         val applyToAllRef = booleanArrayOf(false)
         var globalAction: TransferConflictHelper.ConflictAction? = null
@@ -138,7 +176,7 @@ object NetworkPasteEngine {
                 op: FileClipboard.Operation,
                 currentDest: String,
                 destChildren: List<NetworkFile>
-            ) {
+            ): Boolean {
                 session.checkCancelled()
                 val itemName = source.name
                 val cleanDest = stripSharePrefix(currentDest)
@@ -151,7 +189,10 @@ object NetworkPasteEngine {
                         val resolvedAction = askConflict(itemName, true, -1L)
                         when (resolvedAction) {
                             TransferConflictHelper.ConflictAction.CANCEL -> throw CancellationException()
-                            TransferConflictHelper.ConflictAction.SKIP -> { session.noteSuccess(); return }
+                            TransferConflictHelper.ConflictAction.SKIP -> {
+                                tracker?.recordSkipped()
+                                return false
+                            }
                             TransferConflictHelper.ConflictAction.KEEP_BOTH -> {
                                 effectiveDest = TransferConflictHelper.uniqueNetworkPath(cleanDest, itemName, destChildren, isFolder = true)
                             }
@@ -185,10 +226,12 @@ object NetworkPasteEngine {
                             effectiveDest,
                             effectiveDest.substringAfterLast('/')
                         )
+                        tracker?.recordSuccess()
                         session.noteSuccess()
-                        return
+                        return true
                     }
 
+                    var dirCreatedOrExists = hasConflict
                     try {
                         when (share.type) {
                             ShareType.SMB          -> SmbShareClient.mkdir(share, effectiveDest)
@@ -203,7 +246,15 @@ object NetworkPasteEngine {
                             ShareType.WEBDAV       -> WebDavShareClient.mkdir(share, effectiveDest)
                             ShareType.DLNA         -> throw UnsupportedOperationException("DLNA is read-only")
                         }
-                    } catch (_: Exception) {}
+                        dirCreatedOrExists = true
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        if (!dirCreatedOrExists) {
+                            recordFailure(itemName, e, currentDest)
+                            return false
+                        }
+                    }
 
                     val children = when (srcShare.type) {
                         ShareType.SMB          -> SmbShareClient.listFiles(srcShare, source.path)
@@ -235,23 +286,37 @@ object NetworkPasteEngine {
                         }
                     } catch (_: Exception) { emptyList<NetworkFile>() }
 
+                    val childIncomplete = java.util.concurrent.atomic.AtomicBoolean(false)
                     if (concurrency > 1) {
                         coroutineScope {
                             for (child in children) {
                                 session.checkCancelled()
                                 if (child.isDirectory) {
-                                    processNetItem(srcShare, child, op, effectiveDest, effectiveDestChildren)
+                                    try {
+                                        if (!processNetItem(srcShare, child, op, effectiveDest, effectiveDestChildren)) {
+                                            childIncomplete.set(true)
+                                        }
+                                    } catch (e: CancellationException) {
+                                        throw e
+                                    } catch (e: Exception) {
+                                        session.checkCancelled()
+                                        childIncomplete.set(true)
+                                        recordFailure(child.name, e, currentPath)
+                                    }
                                 } else {
                                     launch(Dispatchers.IO) {
                                         semaphore.withPermit {
                                             session.checkCancelled()
                                             try {
-                                                processNetItem(srcShare, child, op, effectiveDest, effectiveDestChildren)
+                                                if (!processNetItem(srcShare, child, op, effectiveDest, effectiveDestChildren)) {
+                                                    childIncomplete.set(true)
+                                                }
                                             } catch (e: CancellationException) {
                                                 throw e
                                             } catch (e: Exception) {
                                                 session.checkCancelled()
-                                                session.noteFailure(e.message)
+                                                childIncomplete.set(true)
+                                                recordFailure(child.name, e, currentPath)
                                             }
                                         }
                                     }
@@ -262,17 +327,25 @@ object NetworkPasteEngine {
                         for (child in children) {
                             session.checkCancelled()
                             try {
-                                processNetItem(srcShare, child, op, effectiveDest, effectiveDestChildren)
+                                if (!processNetItem(srcShare, child, op, effectiveDest, effectiveDestChildren)) {
+                                    childIncomplete.set(true)
+                                }
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: Exception) {
                                 session.checkCancelled()
-                                session.noteFailure(e.message)
+                                childIncomplete.set(true)
+                                recordFailure(child.name, e, currentPath)
                             }
                         }
                     }
 
-                    if (op == FileClipboard.Operation.MOVE) {
+                    val allChildrenComplete = !childIncomplete.get()
+                    if (children.isEmpty()) {
+                        tracker?.recordSuccess()
+                        session.noteSuccess()
+                    }
+                    if (op == FileClipboard.Operation.MOVE && allChildrenComplete) {
                         try {
                                 when (srcShare.type) {
                                     ShareType.SMB          -> SmbShareClient.deleteDir(srcShare, source.path)
@@ -307,6 +380,7 @@ object NetworkPasteEngine {
                     } else {
                         FileTagsManager.onPathCopied(appContext, source.path, effectiveDest)
                     }
+                    return allChildrenComplete
                 } else {
                     val currentIndex = fileIndexCounter.incrementAndGet()
                     val hasConflict = TransferConflictHelper.networkFileExists(itemName, destChildren)
@@ -316,7 +390,7 @@ object NetworkPasteEngine {
                     } else TransferConflictHelper.ConflictAction.KEEP_BOTH
 
                     if (resolvedAction == TransferConflictHelper.ConflictAction.CANCEL) throw CancellationException()
-                    if (resolvedAction == TransferConflictHelper.ConflictAction.SKIP) { session.noteSuccess(); return }
+                    if (resolvedAction == TransferConflictHelper.ConflictAction.SKIP) { tracker?.recordSkipped(); return false }
 
                     val finalPath = if (resolvedAction == TransferConflictHelper.ConflictAction.KEEP_BOTH)
                         TransferConflictHelper.uniqueNetworkPath(cleanDest, itemName, destChildren)
@@ -340,8 +414,9 @@ object NetworkPasteEngine {
                                 ShareType.DLNA         -> throw UnsupportedOperationException("DLNA is read-only")
                             }
                         FileTagsManager.onPathMoved(appContext, source.path, finalPath)
+                        tracker?.recordSuccess()
                         session.noteSuccess()
-                        return
+                        return true
                     }
 
                     var connToUnregister: AutoCloseable? = null
@@ -358,6 +433,7 @@ object NetworkPasteEngine {
                                 appContext.cacheDir
                             )
                         }
+                        TransferConflictHelper.verifyRemoteWriteSize(share, finalPath, source.size)
                     } finally {
                         connToUnregister?.let { session.unregisterConnection(it) }
                     }
@@ -383,7 +459,9 @@ object NetworkPasteEngine {
                     } else {
                         FileTagsManager.onPathCopied(appContext, source.path, finalPath)
                     }
+                    tracker?.recordSuccess()
                     session.noteSuccess()
+                    return true
                 }
             }
 
@@ -392,7 +470,7 @@ object NetworkPasteEngine {
                 op: FileClipboard.Operation,
                 currentDest: String,
                 destChildren: List<NetworkFile>
-            ) {
+            ): Boolean {
                 session.checkCancelled()
                 val isSrcSaf = source is za.kilowatch.ultimatefilemanager.storage.SafFile ||
                     SafTreeManager.isSafPath(source.absolutePath) ||
@@ -408,7 +486,10 @@ object NetworkPasteEngine {
                         val resolvedAction = askConflict(itemName, true, -1L)
                         when (resolvedAction) {
                             TransferConflictHelper.ConflictAction.CANCEL -> throw CancellationException()
-                            TransferConflictHelper.ConflictAction.SKIP -> { session.noteSuccess(); return }
+                            TransferConflictHelper.ConflictAction.SKIP -> {
+                                tracker?.recordSkipped()
+                                return false
+                            }
                             TransferConflictHelper.ConflictAction.KEEP_BOTH -> {
                                 effectiveDest = TransferConflictHelper.uniqueNetworkPath(cleanDest, itemName, destChildren, isFolder = true)
                             }
@@ -418,6 +499,7 @@ object NetworkPasteEngine {
                         }
                     }
 
+                    var dirCreatedOrExists = hasConflict
                     try {
                         when (share.type) {
                             ShareType.SMB          -> SmbShareClient.mkdir(share, effectiveDest)
@@ -432,7 +514,15 @@ object NetworkPasteEngine {
                             ShareType.WEBDAV       -> WebDavShareClient.mkdir(share, effectiveDest)
                             ShareType.DLNA         -> throw UnsupportedOperationException("DLNA is read-only")
                         }
-                    } catch (_: Exception) {}
+                        dirCreatedOrExists = true
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        if (!dirCreatedOrExists) {
+                            recordFailure(itemName, e, currentDest)
+                            return false
+                        }
+                    }
 
                     val effectiveDestChildren = try {
                         when (share.type) {
@@ -450,6 +540,7 @@ object NetworkPasteEngine {
                         }
                     } catch (_: Exception) { emptyList<NetworkFile>() }
 
+                    val childIncomplete = java.util.concurrent.atomic.AtomicBoolean(false)
                     val children = if (isSrcSaf) {
                         SafTreeManager.listFiles(appContext, source.absolutePath)
                     } else {
@@ -461,18 +552,31 @@ object NetworkPasteEngine {
                                 for (child in children) {
                                     session.checkCancelled()
                                     if (child.isDirectory) {
-                                        processLocalItem(child, op, effectiveDest, effectiveDestChildren)
+                                        try {
+                                            if (!processLocalItem(child, op, effectiveDest, effectiveDestChildren)) {
+                                                childIncomplete.set(true)
+                                            }
+                                        } catch (e: CancellationException) {
+                                            throw e
+                                        } catch (e: Exception) {
+                                            session.checkCancelled()
+                                            childIncomplete.set(true)
+                                            recordFailure(child.name, e, currentPath)
+                                        }
                                     } else {
                                         launch(Dispatchers.IO) {
                                             semaphore.withPermit {
                                                 session.checkCancelled()
                                                 try {
-                                                    processLocalItem(child, op, effectiveDest, effectiveDestChildren)
+                                                    if (!processLocalItem(child, op, effectiveDest, effectiveDestChildren)) {
+                                                        childIncomplete.set(true)
+                                                    }
                                                 } catch (e: CancellationException) {
                                                     throw e
                                                 } catch (e: Exception) {
                                                     session.checkCancelled()
-                                                    session.noteFailure(e.message)
+                                                    childIncomplete.set(true)
+                                                    recordFailure(child.name, e, currentPath)
                                                 }
                                             }
                                         }
@@ -483,17 +587,25 @@ object NetworkPasteEngine {
                             for (child in children) {
                                 session.checkCancelled()
                                 try {
-                                    processLocalItem(child, op, effectiveDest, effectiveDestChildren)
+                                    if (!processLocalItem(child, op, effectiveDest, effectiveDestChildren)) {
+                                        childIncomplete.set(true)
+                                    }
                                 } catch (e: CancellationException) {
                                     throw e
                                 } catch (e: Exception) {
                                     session.checkCancelled()
-                                    session.noteFailure(e.message)
+                                    childIncomplete.set(true)
+                                    recordFailure(child.name, e, currentPath)
                                 }
                             }
                         }
                     }
-                    if (op == FileClipboard.Operation.MOVE || op == FileClipboard.Operation.EXTRACT) {
+                    val allChildrenComplete = !childIncomplete.get()
+                    if (children.isNullOrEmpty()) {
+                        tracker?.recordSuccess()
+                        session.noteSuccess()
+                    }
+                    if ((op == FileClipboard.Operation.MOVE || op == FileClipboard.Operation.EXTRACT) && allChildrenComplete) {
                         try {
                             if (isSrcSaf) {
                                 SafTreeManager.deleteRecursively(appContext, source.absolutePath)
@@ -508,6 +620,7 @@ object NetworkPasteEngine {
                     } else {
                         FileTagsManager.onPathCopied(appContext, source.absolutePath, effectiveDest)
                     }
+                    return allChildrenComplete
                 } else {
                     val hasConflict = TransferConflictHelper.networkFileExists(itemName, destChildren)
                     val resolvedAction = if (hasConflict) {
@@ -516,7 +629,7 @@ object NetworkPasteEngine {
                     } else TransferConflictHelper.ConflictAction.KEEP_BOTH
 
                     if (resolvedAction == TransferConflictHelper.ConflictAction.CANCEL) throw CancellationException()
-                    if (resolvedAction == TransferConflictHelper.ConflictAction.SKIP) { session.noteSuccess(); return }
+                    if (resolvedAction == TransferConflictHelper.ConflictAction.SKIP) { tracker?.recordSkipped(); return false }
 
                     val finalPath = if (resolvedAction == TransferConflictHelper.ConflictAction.KEEP_BOTH)
                         TransferConflictHelper.uniqueNetworkPath(cleanDest, itemName, destChildren)
@@ -542,16 +655,13 @@ object NetworkPasteEngine {
                                     }
                                 )
                             }
+                            TransferConflictHelper.verifyRemoteWriteSize(share, finalPath, sourceSize)
                         } finally {
                             connToUnregister?.let { session.unregisterConnection(it) }
                         }
                         if (op == FileClipboard.Operation.MOVE || op == FileClipboard.Operation.EXTRACT) {
                             val remoteSize = TransferConflictHelper.getRemoteFileSize(share, finalPath)
-                            val isSafeToDelete = if (remoteSize <= 0L && sourceSize > 0L) {
-                                true
-                            } else {
-                                FileTransferGuard.requireSourceSafeToDelete(remoteSize, sourceSize, source.name)
-                            }
+                            val isSafeToDelete = FileTransferGuard.requireSourceSafeToDelete(remoteSize, sourceSize, source.name)
                             if (isSafeToDelete) {
                                 try {
                                     if (isSrcSaf) {
@@ -571,37 +681,54 @@ object NetworkPasteEngine {
                         } else {
                             FileTagsManager.onPathCopied(appContext, source.absolutePath, finalPath)
                         }
+                        tracker?.recordSuccess()
                         session.noteSuccess()
+                        return true
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
                         session.checkCancelled()
-                        session.noteFailure(e.message)
+                        recordFailure(itemName, e, currentDest)
+                        return false
                     }
                 }
             }
 
-            // Process target slots
-            if (concurrency > 1) {
-                coroutineScope {
-                    for (slot in targetSlots) {
+            // Process target slots — wait for each slot's concurrent work to finish before removing it!
+            for (slot in targetSlots) {
+                val slotHadFailure = java.util.concurrent.atomic.AtomicBoolean(false)
+                if (concurrency > 1) {
+                    coroutineScope {
                         for (item in slot.items) {
                             session.checkCancelled()
                             when (item) {
                                 is FileClipboard.ClipItem.Local -> {
                                     if (item.file.isDirectory) {
-                                        processLocalItem(item.file, item.operation, currentPath, currentFiles)
+                                        try {
+                                            if (!processLocalItem(item.file, item.operation, currentPath, currentFiles)) {
+                                                slotHadFailure.set(true)
+                                            }
+                                        } catch (e: CancellationException) {
+                                            throw e
+                                        } catch (e: Exception) {
+                                            session.checkCancelled()
+                                            slotHadFailure.set(true)
+                                            recordFailure(item.name, e, currentPath)
+                                        }
                                     } else {
                                         launch(Dispatchers.IO) {
                                             semaphore.withPermit {
                                                 session.checkCancelled()
                                                 try {
-                                                    processLocalItem(item.file, item.operation, currentPath, currentFiles)
+                                                    if (!processLocalItem(item.file, item.operation, currentPath, currentFiles)) {
+                                                        slotHadFailure.set(true)
+                                                    }
                                                 } catch (e: CancellationException) {
                                                     throw e
                                                 } catch (e: Exception) {
                                                     session.checkCancelled()
-                                                    session.noteFailure(e.message)
+                                                    slotHadFailure.set(true)
+                                                    recordFailure(item.name, e, currentPath)
                                                 }
                                             }
                                         }
@@ -611,65 +738,83 @@ object NetworkPasteEngine {
                                     val srcShare = resolveShare(item.sourceShareId, item.sourceRemotePath)
                                     if (srcShare != null) {
                                         if (item.file.isDirectory) {
-                                            processNetItem(srcShare, item.file, item.operation, currentPath, currentFiles)
+                                            try {
+                                                if (!processNetItem(srcShare, item.file, item.operation, currentPath, currentFiles)) {
+                                                    slotHadFailure.set(true)
+                                                }
+                                            } catch (e: CancellationException) {
+                                                throw e
+                                            } catch (e: Exception) {
+                                                session.checkCancelled()
+                                                slotHadFailure.set(true)
+                                                recordFailure(item.name, e, currentPath)
+                                            }
                                         } else {
                                             launch(Dispatchers.IO) {
                                                 semaphore.withPermit {
                                                     session.checkCancelled()
                                                     try {
-                                                        processNetItem(srcShare, item.file, item.operation, currentPath, currentFiles)
+                                                        if (!processNetItem(srcShare, item.file, item.operation, currentPath, currentFiles)) {
+                                                            slotHadFailure.set(true)
+                                                        }
                                                     } catch (e: CancellationException) {
                                                         throw e
                                                     } catch (e: Exception) {
                                                         session.checkCancelled()
-                                                        session.noteFailure(e.message)
+                                                        slotHadFailure.set(true)
+                                                        recordFailure(item.name, e, currentPath)
                                                     }
                                                 }
                                             }
                                         }
                                     } else {
-                                        session.noteFailure(null)
+                                        slotHadFailure.set(true)
+                                        recordFailure(item.name, java.io.IOException("Source share unavailable"), currentPath)
                                     }
                                 }
                             }
                         }
-                        FileClipboard.removeSlot(slot.id)
                     }
-                }
-            } else {
-                for (slot in targetSlots) {
+                } else {
                     for (item in slot.items) {
                         session.checkCancelled()
                         when (item) {
                             is FileClipboard.ClipItem.Local -> {
                                 try {
-                                    processLocalItem(item.file, item.operation, currentPath, currentFiles)
+                                    if (!processLocalItem(item.file, item.operation, currentPath, currentFiles)) {
+                                        slotHadFailure.set(true)
+                                    }
                                 } catch (e: CancellationException) {
                                     throw e
                                 } catch (e: Exception) {
                                     session.checkCancelled()
-                                    session.noteFailure(e.message)
+                                    slotHadFailure.set(true)
+                                    recordFailure(item.name, e, currentPath)
                                 }
                             }
                             is FileClipboard.ClipItem.Remote -> {
                                 val srcShare = resolveShare(item.sourceShareId, item.sourceRemotePath)
                                 if (srcShare != null) {
                                     try {
-                                        processNetItem(srcShare, item.file, item.operation, currentPath, currentFiles)
+                                        if (!processNetItem(srcShare, item.file, item.operation, currentPath, currentFiles)) {
+                                            slotHadFailure.set(true)
+                                        }
                                     } catch (e: CancellationException) {
                                         throw e
                                     } catch (e: Exception) {
                                         session.checkCancelled()
-                                        session.noteFailure(e.message)
+                                        slotHadFailure.set(true)
+                                        recordFailure(item.name, e, currentPath)
                                     }
                                 } else {
-                                    session.noteFailure(null)
+                                    slotHadFailure.set(true)
+                                    recordFailure(item.name, java.io.IOException("Source share unavailable"), currentPath)
                                 }
                             }
                         }
                     }
-                    FileClipboard.removeSlot(slot.id)
                 }
+                FileClipboard.removeSlot(slot.id)
             }
 
             if (ctx.targetSlotId == null) {

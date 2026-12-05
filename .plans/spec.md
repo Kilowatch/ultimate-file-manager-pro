@@ -1,58 +1,104 @@
-# Specification: Restore Root Storage Access & Error Reporting Hotfix
+# Specification: Network Read-Only Handling, Unified Twin Window Clipboard & NFS Navigation Fixes
 
 ## Overview
-Since v2.2.7, rooted users who have granted superuser access to Ultimate File Manager Pro experience a regression where opening **Root Storage** (`/`) displays *"This folder is empty"* instead of listing the root filesystem. This hotfix restores reliable Root Storage directory listing, navigation, and file operations across rooted environments, and replaces misleading empty-folder states with a clear, actionable error and retry state whenever root enumeration fails.
+This specification addresses five user-reported reliability and usability issues discovered during NFS (WinNFSd 2.4.0) and SMB (Windows 11) testing in Twin Window mode, while ensuring consistent behavior across all browser modes and network/online storage types. It establishes truthful outcome reporting for copy and other write operations, proper gating and a dedicated dialog for read-only connections and unwritable destinations, a single shared clipboard with full management in Twin Window, and atomic NFS folder navigation that prevents duplicate breadcrumbs.
 
 ## Platform & Flavour Scope
-- **Platforms:** Mobile only (matching existing `RootPreferenceManager` SEC-POLICY; Android TV remains intentionally excluded from Root Access)
-- **Store Flavours:** All (Google, Amazon, FOSS / F-Droid)
-- **Browser Modes (if applicable):** Standalone, Tabbed, Twin Window
+- **Platforms:** Both Mobile and Android TV
+- **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid)
+- **Browser Modes:** All three modes — Standalone, Tabbed, and Twin Window
 
 ## User Stories
-- As a user on any rooted Android device, I want UFM to reliably detect that my device is rooted and grant access to **Root Storage** (`/`) just as it did prior to v2.2.7 so that no rooted device is mistakenly treated as unrooted or locked out.
-- As a rooted power user, I want opening **Root Storage** (`/`) to immediately display all root directories, files, and symlinks so that I can browse and manage system and protected folders as expected.
-- As a rooted power user, I want to navigate into root-protected subdirectories (such as `/data`, `/data/data`, `/system`, `/vendor`) and perform standard file operations (open/view, copy, move, rename, delete, properties) reliably without silent failures.
-- As a user encountering a root permission denial, timeout, or enumeration failure, I want to see a clear error message with a **Retry** action rather than a misleading *"This folder is empty"* screen so that I know root access failed and can recover immediately.
+- As a user copying or modifying files on a network or online share, I want accurate success, partial-failure, or error feedback so that I am never misled into believing data was written when a destination is read-only or an operation failed.
+- As a user who configured a network or online connection as Read-Only (or is browsing a read-only server location), I want write actions and Paste to be properly gated and show a dedicated Read-Only dialog instead of writable-destination dialogs so that I immediately understand why writing is blocked.
+- As a Twin Window user, I want the Paste count to reflect the exact number of unique items in the clipboard so that it matches single-pane mode and never double-counts items.
+- As a Twin Window user, I want to view, remove individual items from, or clear the clipboard directly within Twin Window (with brief Undo support) so that I do not have to leave dual-pane mode to manage copied items.
+- As an NFS user connecting to servers such as WinNFSd, I want the first folder in a directory to open on the first tap with an accurate breadcrumb trail so that the header and folder contents never go out of sync or duplicate path segments.
 
 ## Functional Requirements
-- **FR-01 (Universal Passive Root Detection & Access Parity):** UFM's passive root-detection check remains the strict gate for showing/enabling the Root Access toggle in Settings (zero `su` calls at startup), and must be expanded (additional known binaries, root manager packages with Android 11+ package visibility `<queries>`, and filesystem/kernel markers) to reliably identify any rooted Android device (including Magisk, KernelSU, KernelSU Next, APatch, SuperSU, and generic or custom-path `su` setups) without false negatives, ensuring **Root Storage** is detectable, accessible, and functional just as it was before the v2.2.7 regression.
-- **FR-02 (Root Directory Enumeration):** When root access is granted and the user opens **Root Storage** (`/`), the browser must accurately list all entries in `/` (directories, files, and symlinks), respecting the active *Show hidden files* preference and sort/filter settings.
-- **FR-03 (Subdirectory Navigation & Symlinks):** Navigating from `/` into root-protected directories (e.g., `/data`, `/data/data`, `/system`, `/vendor`, `/proc`) and following symlinks at `/` (e.g., `/sdcard`, `/bin`, `/etc`) must list their contents accurately without falling back to an empty list when root access is available.
-- **FR-04 (Root Environment Compatibility):** Root detection, directory listing, metadata reading (name, size, timestamp, permissions, symlink target, directory status), and file operations must work consistently across all common Android root providers (Magisk, KernelSU, KernelSU Next, APatch, SuperSU, and generic `su`) and standard device shell toolsets (Toybox, BusyBox, and stock Android shells), regardless of locale, SELinux context output, or whitespace/special characters in file names.
-- **FR-05 (Root File Operations Parity):** Standard file operations performed inside Root Storage (view/open, copy, move, rename, delete, create file/folder, view properties) must continue to function reliably with root privileges when navigating from Root Storage.
-- **FR-06 (Distinguish Empty Folder vs. Root Failure):** The browser must distinguish between a genuinely empty directory and a failed root listing (e.g., permission denied, shell error, output parse failure, or command timeout). A genuinely empty directory may show *"This folder is empty"*; a failed root enumeration must never show *"This folder is empty"*.
-- **FR-07 (Actionable Error & Retry State):** When root enumeration fails inside Root Storage or any root-protected directory, the browser must display a clear, localized error state explaining that root access or directory listing failed, accompanied by a **Retry** action that re-checks root availability and reloads the current directory.
-- **FR-08 (Container Parity):** Root Storage detection, listing, navigation, file operations, and error/retry states must behave identically across Standalone, Tabbed, and Twin Window browser modes on Mobile.
+
+### 1. Truthful File Operation Outcomes & Error Reporting
+- **FR-01:** Every file in a copy or transfer operation MUST produce an explicit outcome: `succeeded`, `failed` (with a user-facing reason), `skipped`, or `cancelled`.
+- **FR-02:** Permission-denied, read-only, and protocol write errors from all network and online backends (including SMB and NFS) and local storage MUST be propagated to the UI and mapped to clear, human-readable error reasons rather than being swallowed or treated as silent completion.
+- **FR-03:** After writing each file on **SMB and NFS** backends, the destination MUST be verified to confirm the file exists and has the expected size; any discrepancy MUST be recorded as a failure.
+- **FR-04:** Completion feedback MUST accurately reflect per-item outcomes:
+  - **All succeeded:** Show the standard completion message (e.g., "Copy complete").
+  - **Partial success:** Immediately display a `UFMStandard` summary dialog reporting how many items succeeded, failed, and skipped, listing up to 15 failed items with their error reasons (plus `"...and N more"` if larger).
+  - **All failed:** Immediately display a `UFMStandard` error dialog naming the cause (e.g., no write permission / read-only destination) and failed item summary, never a neutral success toast.
+  - **Skipped items:** Never count skipped items as copied or succeeded.
+- **FR-05:** Conflict resolution dialogs (such as "Already exists / Keep Both") MUST NOT be shown if the destination is known to be read-only or unwritable.
+- **FR-06:** Move, Delete, Rename, and Create Folder operations MUST be audited and use the same honest error propagation and user-facing failure reporting so none of them silently report success on failure.
+
+### 2. Read-Only Connection & Destination Gating
+- **FR-07:** Writability checks MUST account for both:
+  - The user-configured **Read-Only** connection setting on network share connections (SMB, FTP, SFTP, SCP, NFS, WebDAV, DLNA); Online Storage connections remain Read-Write unless the server denies writes (handled by FR-01 through FR-06).
+  - Server-reported or OS-reported write permissions (including local/SAF permissions, SMB share/folder access rights, and NFS read-only export/access checks).
+- **FR-08:** When a destination connection is configured as Read-Only (or the current location is known to be unwritable):
+  - Standard writable Paste, conflict, or write dialogs MUST NOT be shown.
+  - The Paste FAB remains visible in read-only/disabled styling; tapping it (or attempting any write/paste action against a Read-Only connection) MUST present a **dedicated Read-Only dialog** (distinct from the dialog used for connections with write access) clearly informing the user that the connection/location is Read-Only, with an **OK / Close** button plus an **Edit Connection** shortcut button (when read-only is due to the UFM network share setting).
+  - Other write actions in that pane (New Folder, Rename, Delete, Move) MUST follow the same read-only gating rule.
+- **FR-09:** Writability state MUST be evaluated per pane and per current folder, and refreshed on navigation, manual refresh, and reconnect (with optional caching per connection and folder). A writable pane (such as a local storage pane in Twin Window) MUST remain completely unaffected when the opposite pane is read-only.
+- **FR-10:** On a Read-Write connection where server-side write permission cannot be determined reliably without writing, writability MUST be treated as unknown: leave Paste enabled and rely on honest error reporting (FR-01 through FR-06). Temporary probe files MUST NEVER be created on a user's server without explicit consent.
+
+### 3. Single Shared Clipboard & Accurate Paste Count
+- **FR-11:** There MUST be a single app-wide clipboard state shared across Standalone, Tabbed, and Twin Window modes, with no per-pane duplicate clipboard copies.
+- **FR-12:** Clipboard entries MUST be deduplicated by connection/storage identity plus path so the same item cannot be added or counted twice.
+- **FR-13:** Paste button counts in all browser modes MUST be derived solely from the shared clipboard and match single-pane behavior (1 item shows `(1)`, N distinct items show `(N)`, and a copied folder counts as 1 item).
+
+### 4. Clipboard Management in Twin Window
+- **FR-14:** Twin Window MUST reuse the existing single-pane clipboard list UI (rather than introducing a separate duplicate UI) to allow inspecting queued items, removing individual items, and clearing all items without leaving Twin Window.
+- **FR-15:** Twin Window MUST expose clipboard removal actions in the following places:
+  - Opening the shared clipboard list from the Paste area (with per-item removal and "Clear all").
+  - "Clear clipboard" in the overflow menu whenever the clipboard is non-empty.
+  - "Remove from clipboard" in the Tools menu or via the Copy badge on an item already in the clipboard.
+- **FR-16:** Removing one or more items or clearing the clipboard MUST immediately update both Twin Window panes (and any other active views): Copy badges disappear from thumbnails/items, the Paste count updates accurately, and Paste hides when the clipboard becomes empty.
+- **FR-17:** Removing items from or clearing the clipboard MUST offer a brief Undo action (such as a snackbar with Undo) that restores the removed items and immediately updates badges and counts.
+- **FR-18:** Preserve UFM's existing **multi-slot clipboard (up to 10 slots)** across Standalone, Tabbed, and Twin Window modes, retiring the duplicate legacy network clipboard store so counts are never doubled and reusing the existing slot picker (per-slot delete + Clear All) in Twin Window.
+
+### 5. NFS Navigation State & WinNFSd First-Folder Handling
+- **FR-19:** Directory navigation MUST commit the new path and update the header/breadcrumb ONLY after the directory listing succeeds. If listing fails, the user MUST remain on the previous directory and see an error message so the header and content can never disagree.
+- **FR-20:** Navigating to the current folder or rapidly tapping the same folder while a load is in flight MUST result in at most one navigation and MUST NEVER push duplicate segments onto the breadcrumb path.
+- **FR-21:** NFS directory listing and open handling MUST:
+  - Identify `.` and `..` entries by name rather than by position in the listing.
+  - Perform a follow-up lookup if a directory entry arrives without a file handle or attributes instead of failing silently.
+  - Respect protocol paging cookies, verifiers, and the end-of-listing flag.
+  - Handle errors cleanly on first open, including retrying or refreshing stale handles where applicable.
+- **FR-22:** Opening the first folder (e.g., `A`) on a WinNFSd 2.4.0 server MUST succeed on the first tap with an accurate breadcrumb (e.g., `Movies > A`), while preserving existing working behavior with haneWIN NFS Server.
 
 ## Non-Functional Requirements
-- **NFR-01 (Responsiveness & ANR Safety):** All root checks, directory listings, and retry attempts must execute off the main thread with bounded timeouts so the UI remains responsive and never triggers an ANR.
-- **NFR-02 (Startup & Non-Rooted Impact):** Non-rooted devices and users who do not open Root Storage must not experience extra superuser prompts, startup delays, or regressions in normal Local, SD/USB/SAF, Network, or Cloud browsing.
-- **NFR-03 (Localization):** Any newly introduced user-facing error or retry strings must be localized via standard string resources and synchronized across supported locales without breaking existing translations.
-- **NFR-04 (Security & Command Safety):** File paths containing spaces, quotes, newlines, or shell metacharacters inside Root Storage must be handled safely without command injection or broken listing output.
+- **NFR-01 (No Regressions):** Existing working workflows — local copy/move, single-pane clipboard, and NFS browsing/transfers with haneWIN NFS Server — MUST remain unaffected.
+- **NFR-02 (Non-Intrusive Probing):** Read-only detection MUST NEVER write temporary test/probe files to remote servers without user consent.
+- **NFR-03 (Cross-Mode Consistency):** Shared clipboard state, writability checks, and honest error handling MUST be unified across Standalone, Tabbed, and Twin Window modes so behavior cannot diverge.
+- **NFR-04 (Localization):** All new or updated UI strings (Read-Only dialog text, error reasons, clipboard removal labels, Undo prompts) MUST use translatable string resources, and any modified English strings MUST have stale non-English translations cleaned up.
+- **NFR-05 (Android TV Focus & Button Readability Standard):** Every focusable control and dialog touched by these changes on Android TV (including the dedicated Read-Only dialog, transfer error/partial-failure dialogs, Paste controls, shared clipboard list items, per-item remove icons, Clear All, Undo actions, and overflow/Tools menu items) MUST satisfy:
+  - **Focused State:** Standard yellow focus background highlight (respecting the active Colorblind Palette focus fill and leading-edge focus marker when enabled) with high-contrast dark text and icons when focused via D-pad.
+  - **Selected / Checked State (Unfocused):** Active selected/checked controls visibly highlighted even when unfocused (accent-tinted surface + 2dp bright accent border with crisp white text, respecting Colorblind Palette).
+  - **Unfocused State:** Clearly readable with a visible frosted glass surface/outline and crisp bright white text and icons — never static dark/black or low-contrast greyish text on a near-transparent dark background.
+- **NFR-06 (Testability):** Automated unit tests MUST be added or updated (where test infrastructure exists) covering per-file outcome aggregation, clipboard deduplication/count, and navigation path commit/deduplication guards.
 
 ## Edge Cases & Error States
-- **Diverse root implementations & detection:** Devices using Magisk (including DenyList/Zygisk configurations where UFM is granted root), KernelSU / KernelSU Next (mountless / app-profile root where `su` may only be visible or executable once granted), APatch, SuperSU, or non-standard `su` locations must still be reliably detected as rooted and able to access Root Storage.
-- **Root granted before launch vs. granted on demand:** Opening Root Storage when root was previously granted (no prompt shown) or granted interactively on first access must both immediately populate `/`.
-- **Root revoked mid-session:** If the user revokes UFM's superuser grant in Magisk/KernelSU/APatch while browsing Root Storage and navigates or refreshes, the browser must display the root error/retry state instead of *"This folder is empty"*.
-- **Root daemon timeout or busy shell:** If the `su` process hangs or times out during enumeration, the operation must abort cleanly within a bounded time and display the error/retry state without freezing the UI.
-- **Special characters & symlinks:** Entries at `/` or in subdirectories with spaces, unicode characters, broken symlinks, or special device/socket/FIFO nodes must not abort listing of the remaining entries in the directory.
-- **Read-only system partitions:** Navigating read-only partitions (e.g., `/system`, `/vendor`) must still list contents normally, and write operations on read-only partitions must surface a clear failure message rather than failing silently.
-- **Empty root subdirectory:** Navigating into a genuinely empty directory inside Root Storage (e.g., an empty folder under `/data/local/tmp/`) must still show *"This folder is empty"* (not an error).
-- **Twin Window & Tabbed switching:** Switching tabs or refreshing either pane in Twin Window while viewing Root Storage must preserve root listing state independently per tab/pane.
+- **Read-Only Connection vs. Server-Enforced Read-Only:** A connection set to Read-Only in UFM triggers the dedicated Read-Only dialog immediately without contacting the server for write conflict checks. A connection set to Read-Write in UFM pointing to a server-enforced read-only SMB share or NFS export detects read-only where supported, or reports the exact server permission-denied error on write attempt without showing "Copy complete".
+- **Partial Batch Failure:** Copying 5 files where 3 succeed, 1 fails with permission denied, and 1 is skipped reports 3 succeeded and 1 failed (not 4 succeeded), with a concise details view naming the failed item and reason.
+- **Mixed Twin Window Panes:** One pane on a read-only network share and the other on writable local storage — Paste and write actions are gated only on the read-only pane while working normally on the local pane.
+- **Duplicate Copy Triggers:** Copying an item already in the clipboard or triggering Copy across panes never creates duplicate entries or inflates the Paste count.
+- **Undo Clipboard Removal:** Undoing a single-item removal or Clear All immediately restores the item(s), Copy badges, and Paste count across both panes.
+- **Rapid Double-Tap / Slow NFS Server:** Tapping an NFS folder twice before the first listing returns triggers only one navigation and produces `Movies > A`, never `Movies > A > A`.
+- **WinNFSd First-Entry Quirk:** When WinNFSd omits attributes/handle on the first entry or orders `.`/`..` unexpectedly, the entry is resolved via lookup and opens on the first tap.
+- **Post-Write Size Mismatch:** If a remote write reports no exception but the resulting file is missing or truncated, it is treated as a failed copy with an explicit error reason.
 
 ## Out of Scope
-- Enabling Root Access or Root Storage on Android TV (remains Mobile-only per `RootPreferenceManager` SEC-POLICY).
-- Adding new root-only features (such as a partition remount manager, SELinux policy editor, or custom root shell terminal).
-- Modifying non-root elevated access backends (Shizuku, Porter, Shevery) or Android/data SAF workflows unless directly impacted by Root Storage.
-- Adding new Main Menu tiles or changing Root Storage tile visibility rules on non-rooted devices.
-- Version bumping for release (handled separately during `/release`).
+- An optional manual "test write access" action that writes and deletes a probe file on servers whose write permissions cannot be detected passively.
+- A full scrollable per-item error report UI for very large batch copies (hundreds or thousands of items).
+- Adding a Read-Only connection toggle to local device storage.
 
 ## Success Criteria
-- [ ] Any rooted device (Magisk, KernelSU / KernelSU Next, APatch, SuperSU, and generic/custom-path `su`) is reliably detected as rooted and can access **Root Storage** (`/`) just as it could prior to v2.2.7, without false negatives or unwanted prompts on non-rooted devices.
-- [ ] Opening **Root Storage** (`/`) on a rooted device with root access granted displays all root filesystem entries instead of *"This folder is empty"* across Standalone, Tabbed, and Twin Window modes.
-- [ ] Navigating into root-protected subdirectories (e.g., `/data`, `/data/data`, `/system`) and symlinks at `/` lists their contents accurately across Magisk, KernelSU/KernelSU Next, APatch, and generic `su` environments (Toybox and BusyBox).
-- [ ] Standard file operations (open/view, copy, move, rename, delete, properties) continue to work reliably inside Root Storage.
-- [ ] When root enumeration fails (revoked grant, denied permission, or shell timeout), the browser displays a clear error state with a working **Retry** action rather than *"This folder is empty"*.
-- [ ] A genuinely empty directory inside Root Storage still displays *"This folder is empty"*.
-- [ ] All root operations run off the main thread with bounded timeouts and no ANRs; non-rooted browsing experiences zero regressions or unwanted root prompts.
-- [ ] Automated tests verify root shell fallback behavior, root listing parsing/edge cases (Toybox 8-column & BusyBox 9-column, symlinks, special characters), and distinction between empty directories and enumeration failures.
+- [ ] Pasting into a read-only SMB or NFS destination never displays "Copy complete" and never shows a conflict dialog when the destination is known to be unwritable; instead it shows a clear error naming the cause.
+- [ ] Move, Delete, Rename, and Create Folder report truthful errors on read-only or failing destinations instead of silently succeeding.
+- [ ] Post-write verification catches missing or size-mismatched destination files and reports them as failures.
+- [ ] Network and online connections configured as Read-Only gate Paste and write actions and display a dedicated Read-Only dialog (distinct from writable-destination dialogs) when write/paste is attempted.
+- [ ] Server-enforced read-only folders gate Paste per pane (refreshing on navigation, refresh, and reconnect) without affecting writable panes and without writing temporary probe files.
+- [ ] Copying 1 file in Twin Window displays `Paste Here (1)` (not `(2)`), and counts match single-pane and Tabbed modes for single files, multiple distinct items, and folders.
+- [ ] In Twin Window, users can open the shared clipboard list from the Paste area, remove individual items, clear all items (also from the overflow menu), or remove via Tools/Copy badge, with immediate two-pane sync and brief Undo support.
+- [ ] On WinNFSd 2.4.0, tapping the first folder opens it on the first tap with breadcrumb `Movies > A` (no duplicate `Movies > A > A`); rapid double-taps do not duplicate breadcrumbs; failed listings keep the user on the current folder with an error message.
+- [ ] Local copy/move, single-pane clipboard, and haneWIN NFS Server behavior remain regression-free.
+- [ ] On Android TV, all affected dialogs, buttons, clipboard controls, and menu items meet the Focused (yellow highlight + dark text/icons), Selected/Checked (accent surface + 2dp border + white text), and Unfocused (frosted glass outline + crisp white text/icons) readability standards, including with Colorblind Palette enabled.

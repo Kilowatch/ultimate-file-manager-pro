@@ -18903,6 +18903,90 @@ RAW 文件是只读的 — 将编辑后的副本保存为 %1$s
     <string name="tv_drawer_cat_tools_utilities">
 工具和实用程序
 </string>
+
+    <!-- Read-Only Destination & Connection Dialogs -->
+    <string name="dialog_readonly_connection_title">
+只读连接
+</string>
+    <string name="dialog_readonly_connection_msg">
+“%1$s”在 UFM 中配置为只读。在连接设置中将连接切换为读写以允许粘贴或修改文件。
+</string>
+    <string name="dialog_readonly_folder_title">
+只读文件夹
+</string>
+    <string name="dialog_readonly_server_msg">
+该位置是只读的，不允许写入或修改文件。
+</string>
+    <string name="action_edit_connection">
+编辑连接
+</string>
+    <string name="paste_readonly_label">
+只读 (%1$d)
+</string>
+
+    <!-- Truthful Transfer Outcome & Error Summary -->
+    <string name="transfer_result_partial_title">
+%1$s 已完成，但有错误
+</string>
+    <string name="transfer_result_failed_title">
+%1$s 失败
+</string>
+    <string name="transfer_result_summary">
+%1$d 成功，%2$d 失败
+</string>
+    <string name="transfer_result_summary_with_skipped">
+%1$d 成功，%2$d 失败，%3$d 已跳过
+</string>
+    <string name="transfer_result_all_failed_summary">
+%1$d 项失败
+</string>
+    <string name="transfer_result_more_items">
+…以及 %1$d 更多
+</string>
+    <string name="transfer_skipped_only">
+已跳过 %1$d 项（未复制任何内容）
+</string>
+    <string name="transfer_err_readonly_setting">
+连接配置为只读
+</string>
+    <string name="transfer_err_readonly_server">
+目标在服务器上是只读的
+</string>
+    <string name="transfer_err_permission_denied">
+权限被拒绝（无写访问权限）
+</string>
+    <string name="transfer_err_size_mismatch">
+写入验证失败（文件丢失或不完整）
+</string>
+    <string name="transfer_err_stale_handle">
+远程句柄已过期（过时的 NFS 句柄）
+</string>
+    <string name="transfer_err_not_found">
+找不到文件或文件夹
+</string>
+    <string name="transfer_err_network_io">
+网络或 I/O 错误
+</string>
+    <string name="transfer_err_unknown">
+操作失败
+</string>
+
+    <!-- Twin Window & Shared Clipboard Actions -->
+    <string name="action_remove_from_clipboard">
+从剪贴板中删除
+</string>
+    <string name="action_clear_clipboard">
+清除剪贴板
+</string>
+    <string name="clipboard_removed_undo">
+已从剪贴板中删除
+</string>
+    <string name="clipboard_cleared_undo">
+剪贴板已清除
+</string>
+    <string name="action_undo">
+撤消
+</string>
 </resources>
 
 

@@ -16,6 +16,7 @@ object FileClipboard {
         abstract val name: String
         abstract val isDirectory: Boolean
         abstract val operation: Operation
+        abstract val uniqueKey: String
 
         data class Local(
             val file: File,
@@ -23,6 +24,7 @@ object FileClipboard {
         ) : ClipItem() {
             override val name: String get() = file.name
             override val isDirectory: Boolean get() = file.isDirectory
+            override val uniqueKey: String get() = "local:${file.absolutePath}"
         }
 
         data class Remote(
@@ -33,8 +35,15 @@ object FileClipboard {
         ) : ClipItem() {
             override val name: String get() = file.name
             override val isDirectory: Boolean get() = file.isDirectory
+            override val uniqueKey: String get() = "remote:$sourceShareId:${file.path}"
         }
     }
+
+    data class Snapshot(val slots: List<Slot>)
+
+    private val nextSlotIdGen = java.util.concurrent.atomic.AtomicLong(System.currentTimeMillis())
+
+    private fun nextSlotId(): Long = nextSlotIdGen.incrementAndGet()
 
     data class Entry(val file: File, val operation: Operation)
 
@@ -51,8 +60,10 @@ object FileClipboard {
         val isExtract: Boolean get() = items.any { it.operation == Operation.EXTRACT }
     }
 
+    private val lock = Any()
     private val _slots: MutableList<Slot> = mutableListOf()
-    val slots: List<Slot> get() = _slots.toList()
+    val slots: List<Slot>
+        get() = synchronized(lock) { _slots.map { Slot(it.id, it.label, it.items.toMutableList()) } }
 
     /** Listener notified whenever items or slots in FileClipboard change. */
     fun interface ClipboardChangeListener {
@@ -77,23 +88,37 @@ object FileClipboard {
     private val remoteClipMap = java.util.concurrent.ConcurrentHashMap<String, Operation>()
 
     private fun rebuildIndexAndNotify() {
-        localClipMap.clear()
-        remoteClipMap.clear()
-        for (slot in _slots) {
-            for (item in slot.items) {
-                when (item) {
-                    is ClipItem.Local -> localClipMap[item.file.absolutePath] = item.operation
-                    is ClipItem.Remote -> remoteClipMap["${item.sourceShareId}:${item.file.path}"] = item.operation
+        val newLocal = HashMap<String, Operation>()
+        val newRemote = HashMap<String, Operation>()
+        synchronized(lock) {
+            for (slot in _slots) {
+                for (item in slot.items) {
+                    when (item) {
+                        is ClipItem.Local -> newLocal[item.file.absolutePath] = item.operation
+                        is ClipItem.Remote -> newRemote["${item.sourceShareId}:${item.file.path}"] = item.operation
+                    }
                 }
             }
         }
-        val mainLooper = android.os.Looper.getMainLooper()
-        if (android.os.Looper.myLooper() == mainLooper) {
-            listeners.forEach { it.onClipboardChanged() }
-        } else {
-            android.os.Handler(mainLooper).post {
+        localClipMap.clear()
+        localClipMap.putAll(newLocal)
+        remoteClipMap.clear()
+        remoteClipMap.putAll(newRemote)
+        val dispatched = try {
+            val mainLooper = android.os.Looper.getMainLooper()
+            if (mainLooper == null || android.os.Looper.myLooper() == mainLooper) {
                 listeners.forEach { it.onClipboardChanged() }
+            } else {
+                android.os.Handler(mainLooper).post {
+                    listeners.forEach { it.onClipboardChanged() }
+                }
             }
+            true
+        } catch (_: Throwable) {
+            false
+        }
+        if (!dispatched) {
+            listeners.forEach { it.onClipboardChanged() }
         }
     }
 
@@ -149,33 +174,55 @@ object FileClipboard {
     val operation: Operation get() = _slots.firstOrNull()?.items?.firstOrNull()?.operation ?: Operation.COPY
 
     /** Returns true if slot limit reached (10 slots) */
-    val isFull: Boolean get() = _slots.size >= MAX_SLOTS
+    val isFull: Boolean get() = synchronized(lock) { _slots.size >= MAX_SLOTS }
 
     /** Returns the most recently active slot */
-    fun getRecentSlot(): Slot? = _slots.lastOrNull()
+    fun getRecentSlot(): Slot? = synchronized(lock) { _slots.lastOrNull() }
+
+    private fun willHaveCapacityAfterRemovingLocked(keys: Set<String>): Boolean {
+        if (_slots.size < MAX_SLOTS) return true
+        // If removing [keys] empties at least one existing slot, capacity will be freed.
+        return _slots.any { slot -> slot.items.all { it.uniqueKey in keys } }
+    }
+
+    private fun removeKeysAcrossSlotsLocked(keys: Set<String>) {
+        if (keys.isEmpty()) return
+        for (slot in _slots.toList()) {
+            slot.items.removeAll { it.uniqueKey in keys }
+            if (slot.items.isEmpty()) {
+                _slots.remove(slot)
+            }
+        }
+    }
 
     /**
      * Push a new slot for local files. Returns false if already at MAX_SLOTS.
      */
     fun pushLocalSlot(selectedFiles: List<File>, op: Operation, sourceDir: String = ""): Boolean {
-        if (isFull) return false
-        if (op != Operation.EXTRACT) {
-            clearTempDir()
+        val deduped = selectedFiles.distinctBy { it.absolutePath }
+        if (deduped.isEmpty()) return false
+        val newKeys = deduped.map { "local:${it.absolutePath}" }.toSet()
+        synchronized(lock) {
+            if (!willHaveCapacityAfterRemovingLocked(newKeys)) return false
+            removeKeysAcrossSlotsLocked(newKeys)
+            if (op != Operation.EXTRACT) {
+                clearTempDir()
+            }
+            val folderName = if (sourceDir.isNotEmpty()) {
+                File(sourceDir).name.ifEmpty { sourceDir }
+            } else {
+                deduped.firstOrNull()?.parentFile?.name ?: "Files"
+            }
+            val opLabel = when (op) {
+                Operation.COPY -> "COPY"
+                Operation.MOVE -> "CUT"
+                Operation.EXTRACT -> "EXTRACT"
+            }
+            val label = "$folderName · $opLabel"
+            val items = deduped.map<File, ClipItem> { ClipItem.Local(it, op) }.toMutableList()
+            val slot = Slot(nextSlotId(), label, items)
+            _slots.add(slot)
         }
-        val folderName = if (sourceDir.isNotEmpty()) {
-            File(sourceDir).name.ifEmpty { sourceDir }
-        } else {
-            selectedFiles.firstOrNull()?.parentFile?.name ?: "Files"
-        }
-        val opLabel = when (op) {
-            Operation.COPY -> "COPY"
-            Operation.MOVE -> "CUT"
-            Operation.EXTRACT -> "EXTRACT"
-        }
-        val label = "$folderName · $opLabel"
-        val items = selectedFiles.map<File, ClipItem> { ClipItem.Local(it, op) }.toMutableList()
-        val slot = Slot(System.currentTimeMillis(), label, items)
-        _slots.add(slot)
         rebuildIndexAndNotify()
         return true
     }
@@ -190,44 +237,66 @@ object FileClipboard {
         sourceRemotePath: String = "",
         customLabel: String = ""
     ): Boolean {
-        if (isFull) return false
-        val folderName = when {
-            customLabel.isNotEmpty() -> customLabel
-            sourceRemotePath.isNotEmpty() -> sourceRemotePath.trimEnd('/').substringAfterLast('/').ifEmpty { "Network" }
-            else -> items.firstOrNull()?.name ?: "Network"
+        val deduped = items.distinctBy { it.path }
+        if (deduped.isEmpty()) return false
+        val newKeys = deduped.map { "remote:$shareId:${it.path}" }.toSet()
+        synchronized(lock) {
+            if (!willHaveCapacityAfterRemovingLocked(newKeys)) return false
+            removeKeysAcrossSlotsLocked(newKeys)
+            val folderName = when {
+                customLabel.isNotEmpty() -> customLabel
+                sourceRemotePath.isNotEmpty() -> sourceRemotePath.trimEnd('/').substringAfterLast('/').ifEmpty { "Network" }
+                else -> deduped.firstOrNull()?.name ?: "Network"
+            }
+            val opLabel = when (op) {
+                Operation.COPY -> "COPY"
+                Operation.MOVE -> "CUT"
+                Operation.EXTRACT -> "EXTRACT"
+            }
+            val label = "$folderName · $opLabel"
+            val clipItems = deduped.map<NetworkFile, ClipItem> { ClipItem.Remote(it, op, shareId, sourceRemotePath) }.toMutableList()
+            val slot = Slot(nextSlotId(), label, clipItems)
+            _slots.add(slot)
         }
-        val opLabel = when (op) {
-            Operation.COPY -> "COPY"
-            Operation.MOVE -> "CUT"
-            Operation.EXTRACT -> "EXTRACT"
-        }
-        val label = "$folderName · $opLabel"
-        val clipItems = items.map<NetworkFile, ClipItem> { ClipItem.Remote(it, op, shareId, sourceRemotePath) }.toMutableList()
-        val slot = Slot(System.currentTimeMillis(), label, clipItems)
-        _slots.add(slot)
         rebuildIndexAndNotify()
         return true
     }
 
     /**
-     * Appends local files to an existing slot, replacing if path already exists.
+     * Appends local files to an existing slot, deduplicating across all slots by uniqueKey.
      */
     fun addLocalToSlot(slotId: Long, selectedFiles: List<File>, op: Operation) {
-        val slot = _slots.find { it.id == slotId } ?: run {
-            pushLocalSlot(selectedFiles, op)
-            return
+        val deduped = selectedFiles.distinctBy { it.absolutePath }
+        if (deduped.isEmpty()) return
+        val newKeys = deduped.map { "local:${it.absolutePath}" }.toSet()
+        var pushedInstead = false
+        synchronized(lock) {
+            for (other in _slots.toList()) {
+                if (other.id != slotId) {
+                    other.items.removeAll { it.uniqueKey in newKeys }
+                    if (other.items.isEmpty()) _slots.remove(other)
+                }
+            }
+            val slot = _slots.find { it.id == slotId }
+            if (slot == null) {
+                pushedInstead = true
+            } else {
+                slot.items.removeAll { it.uniqueKey in newKeys }
+                deduped.forEach { slot.items.add(ClipItem.Local(it, op)) }
+                if (slot.hasLocal && slot.hasRemote) {
+                    slot.label = "Combined (${slot.totalCount} items)"
+                }
+            }
         }
-        val newPaths = selectedFiles.map { it.absolutePath }.toSet()
-        slot.items.removeAll { it is ClipItem.Local && it.file.absolutePath in newPaths }
-        selectedFiles.forEach { slot.items.add(ClipItem.Local(it, op)) }
-        if (slot.hasLocal && slot.hasRemote) {
-            slot.label = "Combined (${slot.totalCount} items)"
+        if (pushedInstead) {
+            pushLocalSlot(deduped, op)
+            return
         }
         rebuildIndexAndNotify()
     }
 
     /**
-     * Appends remote files to an existing slot, replacing if path already exists.
+     * Appends remote files to an existing slot, deduplicating across all slots by uniqueKey.
      */
     fun addRemoteToSlot(
         slotId: Long,
@@ -236,15 +305,31 @@ object FileClipboard {
         shareId: String,
         sourceRemotePath: String = ""
     ) {
-        val slot = _slots.find { it.id == slotId } ?: run {
-            pushRemoteSlot(selectedFiles, op, shareId, sourceRemotePath)
-            return
+        val deduped = selectedFiles.distinctBy { it.path }
+        if (deduped.isEmpty()) return
+        val newKeys = deduped.map { "remote:$shareId:${it.path}" }.toSet()
+        var pushedInstead = false
+        synchronized(lock) {
+            for (other in _slots.toList()) {
+                if (other.id != slotId) {
+                    other.items.removeAll { it.uniqueKey in newKeys }
+                    if (other.items.isEmpty()) _slots.remove(other)
+                }
+            }
+            val slot = _slots.find { it.id == slotId }
+            if (slot == null) {
+                pushedInstead = true
+            } else {
+                slot.items.removeAll { it.uniqueKey in newKeys }
+                deduped.forEach { slot.items.add(ClipItem.Remote(it, op, shareId, sourceRemotePath)) }
+                if (slot.hasLocal && slot.hasRemote) {
+                    slot.label = "Combined (${slot.totalCount} items)"
+                }
+            }
         }
-        val newPaths = selectedFiles.map { it.path }.toSet()
-        slot.items.removeAll { it is ClipItem.Remote && it.file.path in newPaths }
-        selectedFiles.forEach { slot.items.add(ClipItem.Remote(it, op, shareId, sourceRemotePath)) }
-        if (slot.hasLocal && slot.hasRemote) {
-            slot.label = "Combined (${slot.totalCount} items)"
+        if (pushedInstead) {
+            pushRemoteSlot(deduped, op, shareId, sourceRemotePath)
+            return
         }
         rebuildIndexAndNotify()
     }
@@ -253,9 +338,11 @@ object FileClipboard {
      * Removes a specific slot by id.
      */
     fun removeSlot(slotId: Long) {
-        _slots.removeAll { it.id == slotId }
-        if (_slots.isEmpty()) {
-            clearTempDir()
+        synchronized(lock) {
+            _slots.removeAll { it.id == slotId }
+            if (_slots.isEmpty()) {
+                clearTempDir()
+            }
         }
         rebuildIndexAndNotify()
     }
@@ -264,13 +351,15 @@ object FileClipboard {
      * Removes a specific item from a slot.
      */
     fun removeItem(slotId: Long, item: ClipItem) {
-        val slot = _slots.find { it.id == slotId } ?: return
-        slot.items.remove(item)
-        if (slot.items.isEmpty()) {
-            removeSlot(slotId)
-        } else {
-            rebuildIndexAndNotify()
+        synchronized(lock) {
+            val slot = _slots.find { it.id == slotId } ?: return
+            slot.items.remove(item)
+            if (slot.items.isEmpty()) {
+                _slots.removeAll { it.id == slotId }
+                if (_slots.isEmpty()) clearTempDir()
+            }
         }
+        rebuildIndexAndNotify()
     }
 
     /** Legacy single-slot set - clears and pushes 1 local slot */
@@ -291,11 +380,14 @@ object FileClipboard {
 
     /** Sets clipboard for archive extraction */
     fun setExtract(extractedFiles: List<File>, tempDir: File) {
-        clear()
-        activeTempExtractDir = tempDir
-        val items = extractedFiles.map<File, ClipItem> { ClipItem.Local(it, Operation.EXTRACT) }.toMutableList()
-        val slot = Slot(System.currentTimeMillis(), "Extract (${extractedFiles.size} items)", items)
-        _slots.add(slot)
+        synchronized(lock) {
+            _slots.clear()
+            clearTempDir()
+            activeTempExtractDir = tempDir
+            val items = extractedFiles.map<File, ClipItem> { ClipItem.Local(it, Operation.EXTRACT) }.toMutableList()
+            val slot = Slot(nextSlotId(), "Extract (${extractedFiles.size} items)", items)
+            _slots.add(slot)
+        }
         rebuildIndexAndNotify()
     }
 
@@ -334,13 +426,58 @@ object FileClipboard {
         rebuildIndexAndNotify()
     }
 
-    fun hasItems(): Boolean = _slots.any { it.items.isNotEmpty() }
+    fun snapshot(): Snapshot = synchronized(lock) {
+        Snapshot(_slots.map { Slot(it.id, it.label, it.items.toMutableList()) })
+    }
 
-    fun totalItemCount(): Int = _slots.sumOf { it.items.size }
+    fun restoreSnapshot(snapshot: Snapshot) {
+        synchronized(lock) {
+            _slots.clear()
+            snapshot.slots.forEach { slot ->
+                _slots.add(Slot(slot.id, slot.label, slot.items.toMutableList()))
+            }
+        }
+        rebuildIndexAndNotify()
+    }
+
+    fun removeByLocalFiles(files: List<File>): Boolean {
+        val keys = files.map { "local:${it.absolutePath}" }.toSet()
+        val changed = synchronized(lock) {
+            val before = _slots.sumOf { it.items.size }
+            removeKeysAcrossSlotsLocked(keys)
+            if (_slots.isEmpty()) clearTempDir()
+            _slots.sumOf { it.items.size } != before
+        }
+        if (changed) rebuildIndexAndNotify()
+        return changed
+    }
+
+    fun removeByRemoteFiles(shareId: String, paths: List<String>): Boolean {
+        val keys = paths.map { "remote:$shareId:$it" }.toSet()
+        val changed = synchronized(lock) {
+            val before = _slots.sumOf { it.items.size }
+            removeKeysAcrossSlotsLocked(keys)
+            if (_slots.isEmpty()) clearTempDir()
+            _slots.sumOf { it.items.size } != before
+        }
+        if (changed) rebuildIndexAndNotify()
+        return changed
+    }
+
+    fun hasRemoteItems(): Boolean = synchronized(lock) { _slots.any { it.hasRemote } }
+
+    val remoteEntries: List<ClipItem.Remote>
+        get() = synchronized(lock) { _slots.flatMap { it.remoteEntries } }
+
+    fun hasItems(): Boolean = synchronized(lock) { _slots.any { it.items.isNotEmpty() } }
+
+    fun totalItemCount(): Int = synchronized(lock) { _slots.sumOf { it.items.size } }
 
     fun clear() {
-        _slots.clear()
-        clearTempDir()
+        synchronized(lock) {
+            _slots.clear()
+            clearTempDir()
+        }
         rebuildIndexAndNotify()
     }
 }

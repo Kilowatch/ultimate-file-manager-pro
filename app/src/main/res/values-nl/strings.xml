@@ -18598,6 +18598,90 @@ Archief &amp; Media
     <string name="tv_drawer_cat_tools_utilities">
 Hulpmiddelen en hulpprogramma\'s
 </string>
+
+    <!-- Read-Only Destination & Connection Dialogs -->
+    <string name="dialog_readonly_connection_title">
+Alleen-lezen-verbinding
+</string>
+    <string name="dialog_readonly_connection_msg">
+\"%1$s\" is geconfigureerd als alleen-lezen in UFM. Schakel de verbinding naar Lezen-Schrijven in Verbindingsinstellingen om het plakken of wijzigen van bestanden toe te staan.
+</string>
+    <string name="dialog_readonly_folder_title">
+Alleen-lezen map
+</string>
+    <string name="dialog_readonly_server_msg">
+Deze locatie is alleen-lezen en staat het schrijven of wijzigen van bestanden niet toe.
+</string>
+    <string name="action_edit_connection">
+Verbinding bewerken
+</string>
+    <string name="paste_readonly_label">
+Alleen-lezen (%1$d)
+</string>
+
+    <!-- Truthful Transfer Outcome & Error Summary -->
+    <string name="transfer_result_partial_title">
+%1$s Voltooid met fouten
+</string>
+    <string name="transfer_result_failed_title">
+%1$s Mislukt
+</string>
+    <string name="transfer_result_summary">
+%1$d geslaagd, %2$d mislukt
+</string>
+    <string name="transfer_result_summary_with_skipped">
+%1$d geslaagd, %2$d mislukt, %3$d overgeslagen
+</string>
+    <string name="transfer_result_all_failed_summary">
+%1$d artikel(en) mislukt
+</string>
+    <string name="transfer_result_more_items">
+…en %1$d meer
+</string>
+    <string name="transfer_skipped_only">
+%1$d item(s) overgeslagen (niets gekopieerd)
+</string>
+    <string name="transfer_err_readonly_setting">
+De verbinding is geconfigureerd als alleen-lezen
+</string>
+    <string name="transfer_err_readonly_server">
+Bestemming is alleen-lezen op de server
+</string>
+    <string name="transfer_err_permission_denied">
+Toestemming geweigerd (geen schrijftoegang)
+</string>
+    <string name="transfer_err_size_mismatch">
+Schrijfverificatie mislukt (ontbrekend of onvolledig bestand)
+</string>
+    <string name="transfer_err_stale_handle">
+Externe handle is verlopen (verouderde NFS-handle)
+</string>
+    <string name="transfer_err_not_found">
+Bestand of map niet gevonden
+</string>
+    <string name="transfer_err_network_io">
+Netwerk- of I/O-fout
+</string>
+    <string name="transfer_err_unknown">
+Operatie mislukt
+</string>
+
+    <!-- Twin Window & Shared Clipboard Actions -->
+    <string name="action_remove_from_clipboard">
+Verwijderen van klembord
+</string>
+    <string name="action_clear_clipboard">
+Duidelijk Klembord
+</string>
+    <string name="clipboard_removed_undo">
+Verwijderd van klembord
+</string>
+    <string name="clipboard_cleared_undo">
+Klembord gewist
+</string>
+    <string name="action_undo">
+Ongedaan maken
+</string>
 </resources>
 
 

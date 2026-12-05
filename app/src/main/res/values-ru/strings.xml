@@ -18904,6 +18904,90 @@ Your tip has been confirmed! У вас уже есть анонимный про
     <string name="tv_drawer_cat_tools_utilities">
 Инструменты и утилиты
 </string>
+
+    <!-- Read-Only Destination & Connection Dialogs -->
+    <string name="dialog_readonly_connection_title">
+Соединение только для чтения
+</string>
+    <string name="dialog_readonly_connection_msg">
+«%1$s» настроен как доступный только для чтения в UFM. Переключите соединение на чтение и запись в настройках соединения, чтобы разрешить вставку или изменение файлов.
+</string>
+    <string name="dialog_readonly_folder_title">
+Папка только для чтения
+</string>
+    <string name="dialog_readonly_server_msg">
+Это расположение доступно только для чтения и не позволяет записывать или изменять файлы.
+</string>
+    <string name="action_edit_connection">
+Изменить соединение
+</string>
+    <string name="paste_readonly_label">
+Только чтение (%1$d)
+</string>
+
+    <!-- Truthful Transfer Outcome & Error Summary -->
+    <string name="transfer_result_partial_title">
+%1$s Завершено с ошибками
+</string>
+    <string name="transfer_result_failed_title">
+%1$s Не удалось
+</string>
+    <string name="transfer_result_summary">
+%1$d удалось, %2$d не удалось
+</string>
+    <string name="transfer_result_summary_with_skipped">
+%1$d выполнено успешно, %2$d не выполнено, %3$d пропущено
+</string>
+    <string name="transfer_result_all_failed_summary">
+%1$d элемент(ы) не выполнен
+</string>
+    <string name="transfer_result_more_items">
+…и еще %1$d
+</string>
+    <string name="transfer_skipped_only">
+%1$d элемент(ы) пропущен (ничего не скопировано)
+</string>
+    <string name="transfer_err_readonly_setting">
+Соединение настроено как «Только чтение».
+</string>
+    <string name="transfer_err_readonly_server">
+Место назначения доступно только для чтения на сервере.
+</string>
+    <string name="transfer_err_permission_denied">
+Разрешение отклонено (нет доступа на запись)
+</string>
+    <string name="transfer_err_size_mismatch">
+Проверка записи не удалась (файл отсутствует или неполный)
+</string>
+    <string name="transfer_err_stale_handle">
+Срок действия удаленного дескриптора истек (устаревший дескриптор NFS)
+</string>
+    <string name="transfer_err_not_found">
+Файл или папка не найдены
+</string>
+    <string name="transfer_err_network_io">
+Ошибка сети или ввода-вывода
+</string>
+    <string name="transfer_err_unknown">
+Операция не удалась
+</string>
+
+    <!-- Twin Window & Shared Clipboard Actions -->
+    <string name="action_remove_from_clipboard">
+Удалить из буфера обмена
+</string>
+    <string name="action_clear_clipboard">
+Очистить буфер обмена
+</string>
+    <string name="clipboard_removed_undo">
+Удалено из буфера обмена
+</string>
+    <string name="clipboard_cleared_undo">
+Буфер обмена очищен
+</string>
+    <string name="action_undo">
+Отменить
+</string>
 </resources>
 
 
