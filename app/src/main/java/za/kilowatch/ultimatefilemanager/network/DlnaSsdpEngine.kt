@@ -2,7 +2,7 @@ package za.kilowatch.ultimatefilemanager.network
 
 import android.content.Context
 import android.net.wifi.WifiManager
-import android.util.Log
+import za.kilowatch.ultimatefilemanager.server.DlnaLog
 import java.io.IOException
 import java.net.BindException
 import java.net.DatagramPacket
@@ -60,19 +60,21 @@ object DlnaSsdpEngine {
     private var running = false
 
     private var lastMSearchTime = 0L
-    private val lastNotifyTime = HashMap<String, Long>()
+    private val lastNotifyTime = ConcurrentHashMap<String, Long>()
     // Registered services: NT, USN, location URL
     private data class RegisteredService(val nt: String, val usn: String, val location: String)
     private val registeredServices = CopyOnWriteArrayList<RegisteredService>()
+    private val activeHolders = java.util.Collections.synchronizedSet(HashSet<String>())
+    private var joinedGroupInterface: NetworkInterface? = null
 
-    // Background executor used to apply the random MX delay before unicast M-SEARCH responses.
-    // A bounded single-thread pool prevents memory exhaustion during SSDP discovery storms.
-    private val msearchResponseExecutor = ThreadPoolExecutor(
-        1, 1, 0L, TimeUnit.MILLISECONDS,
-        LinkedBlockingQueue(64),
-        { r -> Thread(r, "DlnaSsdpMSearchResponder").also { it.isDaemon = true } },
-        ThreadPoolExecutor.DiscardOldestPolicy()
-    )
+    private val lifecycleLock = Any()
+
+    // Background scheduled executor used to apply the random MX delay before unicast M-SEARCH responses
+    // without blocking other concurrent M-SEARCH queries behind Thread.sleep().
+    private val msearchResponseExecutor = java.util.concurrent.ScheduledThreadPoolExecutor(
+        2
+    ) { r -> Thread(r, "DlnaSsdpMSearchResponder").also { it.isDaemon = true } }
+    private val MAX_PENDING_MSEARCH_RESPONSES = 64
 
     // Dedicated background executor for outbound UDP multicast and unicast packets,
     // ensuring DatagramSocket.send never executes on the main looper. Bounded to prevent OOM.
@@ -85,114 +87,168 @@ object DlnaSsdpEngine {
 
     // ─── Public API ──────────────────────────────────────────────────────
 
+    fun acquire(context: Context, bindAddress: String = "", holderId: String): Boolean {
+        synchronized(lifecycleLock) {
+            activeHolders.add(holderId)
+            val ok = initialize(context, bindAddress)
+            if (!ok) {
+                activeHolders.remove(holderId)
+            }
+            return ok
+        }
+    }
+
+    fun release(holderId: String) {
+        synchronized(lifecycleLock) {
+            activeHolders.remove(holderId)
+            if (activeHolders.isEmpty() && listeners.isEmpty()) {
+                shutdown()
+            }
+        }
+    }
+
     fun initialize(context: Context, bindAddress: String = ""): Boolean {
-        if (running) return true
+        synchronized(lifecycleLock) {
+            if (running) return true
 
-        try {
-            val bindAddr = resolveBindAddress(bindAddress)
-            val networkInterface = findInterfaceForAddress(bindAddr)
-
-            val socket = MulticastSocket(null)
-            socket.reuseAddress = true
-            // Bind to INADDR_ANY (0.0.0.0) so the socket receives ALL multicast
-            // packets on port 1900, regardless of which interface they arrive on.
-            // Binding to the specific unicast IP (e.g. 192.168.10.76) causes Android
-            // to silently drop incoming multicast on many Android TV builds because
-            // the OS only delivers multicast to sockets bound to INADDR_ANY or the
-            // multicast group address itself.
-            socket.bind(InetSocketAddress(SSDP_PORT))
-            socket.timeToLive = 4
-            @Suppress("DEPRECATION")
-            socket.loopbackMode = false
-
-            // Direct outbound multicast through the correct physical interface.
-            if (networkInterface != null) {
-                socket.networkInterface = networkInterface
-            }
-
-            multicastSocket = socket
-
-            val groupAddress = InetAddress.getByName(SSDP_MULTICAST_ADDRESS)
-            if (networkInterface != null) {
-                socket.joinGroup(java.net.InetSocketAddress(groupAddress, SSDP_PORT), networkInterface)
-                Log.d(TAG, "Joined multicast group on ${networkInterface.name} (${bindAddr.hostAddress})")
-            } else {
-                socket.joinGroup(groupAddress)
-                Log.w(TAG, "Joined multicast group without specific network interface")
-            }
-
-            // Use safe-cast: on WiFi-absent TV builds, WifiManager can be null.
-            val wm = context.applicationContext.getSystemService(
-                Context.WIFI_SERVICE
-            ) as? WifiManager
-            if (wm != null) {
-                multicastLock = wm.createMulticastLock("UFMDlnaSsdpLock")
-                multicastLock?.setReferenceCounted(true)
-                multicastLock?.acquire()
-                Log.d(TAG, "MulticastLock acquired")
-            } else {
-                Log.w(TAG, "WifiManager unavailable — MulticastLock not acquired (TV/Ethernet-only device)")
-            }
-
-            // Pre-start core threads so native thread creation happens early
-            // rather than failing under peak memory pressure when packets arrive.
             try {
-                msearchResponseExecutor.prestartCoreThread()
-            } catch (t: Throwable) {
-                Log.w(TAG, "Failed to prestart M-SEARCH response thread", t)
-            }
-            try {
-                ssdpSendExecutor.prestartCoreThread()
-            } catch (t: Throwable) {
-                Log.w(TAG, "Failed to prestart SSDP send thread", t)
-            }
+                val bindAddr = resolveBindAddress(bindAddress)
+                val networkInterface = findInterfaceForAddress(bindAddr)
 
-            running = true
-            try {
-                startListenerThread()
-            } catch (t: Throwable) {
-                Log.e(TAG, "Failed to start SSDP listener thread", t)
-                cleanupSocketAndLock()
+                val socket = MulticastSocket(null)
+                socket.reuseAddress = true
+                // Bind to INADDR_ANY (0.0.0.0) so the socket receives ALL multicast
+                // packets on port 1900, regardless of which interface they arrive on.
+                socket.bind(InetSocketAddress(SSDP_PORT))
+                socket.timeToLive = 4
+                @Suppress("DEPRECATION")
+                socket.loopbackMode = false
+
+                // Direct outbound multicast through the correct physical interface.
+                if (networkInterface != null) {
+                    socket.networkInterface = networkInterface
+                }
+
+                multicastSocket = socket
+                joinedGroupInterface = networkInterface
+
+                val groupAddress = InetAddress.getByName(SSDP_MULTICAST_ADDRESS)
+                if (networkInterface != null) {
+                    socket.joinGroup(java.net.InetSocketAddress(groupAddress, SSDP_PORT), networkInterface)
+                    DlnaLog.d(TAG, "Joined multicast group on ${networkInterface.name} (${bindAddr.hostAddress})")
+                } else {
+                    @Suppress("DEPRECATION")
+                    socket.joinGroup(groupAddress)
+                    DlnaLog.w(TAG, "Joined multicast group without specific network interface")
+                }
+
+                // Use safe-cast: on WiFi-absent TV builds, WifiManager can be null.
+                val wm = context.applicationContext.getSystemService(
+                    Context.WIFI_SERVICE
+                ) as? WifiManager
+                if (wm != null) {
+                    multicastLock = wm.createMulticastLock("UFMDlnaSsdpLock")
+                    multicastLock?.setReferenceCounted(true)
+                    multicastLock?.acquire()
+                    DlnaLog.d(TAG, "MulticastLock acquired")
+                } else {
+                    DlnaLog.w(TAG, "WifiManager unavailable — MulticastLock not acquired (TV/Ethernet-only device)")
+                }
+
+                try {
+                    msearchResponseExecutor.prestartCoreThread()
+                } catch (t: Throwable) {
+                    DlnaLog.w(TAG, "Failed to prestart M-SEARCH response thread", t)
+                }
+                try {
+                    ssdpSendExecutor.prestartCoreThread()
+                } catch (t: Throwable) {
+                    DlnaLog.w(TAG, "Failed to prestart SSDP send thread", t)
+                }
+
+                running = true
+                try {
+                    startListenerThread()
+                } catch (t: Throwable) {
+                    DlnaLog.e(TAG, "Failed to start SSDP listener thread", t)
+                    running = false
+                    cleanupSocketAndLock()
+                    return false
+                }
+
+                DlnaLog.d(TAG, "SSDP engine initialized on ${bindAddr.hostAddress}")
+                return true
+            } catch (e: BindException) {
+                DlnaLog.e(TAG, "Failed to bind SSDP socket to port $SSDP_PORT", e)
                 running = false
+                cleanupSocketAndLock()
+                return false
+            } catch (e: IOException) {
+                DlnaLog.e(TAG, "Failed to initialize SSDP engine", e)
+                running = false
+                cleanupSocketAndLock()
+                return false
+            } catch (t: Throwable) {
+                DlnaLog.e(TAG, "Unexpected error initializing SSDP engine", t)
+                running = false
+                cleanupSocketAndLock()
                 return false
             }
-
-            Log.d(TAG, "SSDP engine initialized on ${bindAddr.hostAddress}")
-            return true
-        } catch (e: BindException) {
-            Log.e(TAG, "Failed to bind SSDP socket to port $SSDP_PORT", e)
-            cleanupSocketAndLock()
-            return false
-        } catch (e: IOException) {
-            Log.e(TAG, "Failed to initialize SSDP engine", e)
-            cleanupSocketAndLock()
-            return false
-        } catch (t: Throwable) {
-            Log.e(TAG, "Unexpected error initializing SSDP engine", t)
-            cleanupSocketAndLock()
-            return false
         }
     }
 
     fun shutdown() {
-        for ((nt, usn) in registeredServices) {
-            sendByeBye(nt, usn)
+        synchronized(lifecycleLock) {
+            running = false
+            val servicesSnapshot = registeredServices.toList()
+            registeredServices.clear()
+            for ((nt, usn) in servicesSnapshot) {
+                sendByeByeSync(nt, usn)
+            }
+            cleanupSocketAndLock()
+            try {
+                listenerThread?.interrupt()
+            } catch (_: Throwable) {}
+            listenerThread = null
+            try {
+                msearchResponseExecutor.queue.clear()
+                ssdpSendExecutor.queue.clear()
+            } catch (_: Throwable) {}
+            listeners.clear()
+            lastNotifyTime.clear()
+            msearchRateWindows.clear()
+            activeHolders.clear()
+            lastMSearchTime = 0L
+            DlnaLog.d(TAG, "SSDP engine shut down")
         }
-        registeredServices.clear()
-        cleanupSocketAndLock()
-        running = false
+    }
+
+    private fun sendByeByeSync(nt: String, usn: String) {
+        val socket = multicastSocket ?: return
+        val message = buildByeByeMessage(nt, usn)
+        val bytes = message.toByteArray(Charsets.UTF_8)
+        if (bytes.size > SSDP_MAX_PACKET_SIZE) return
         try {
-            listenerThread?.interrupt()
-        } catch (_: Throwable) {}
-        listenerThread = null
-        try {
-            msearchResponseExecutor.queue.clear()
-            ssdpSendExecutor.queue.clear()
-        } catch (_: Throwable) {}
-        listeners.clear()
-        lastNotifyTime.clear()
-        lastMSearchTime = 0L
-        Log.d(TAG, "SSDP engine shut down")
+            val packet = DatagramPacket(
+                bytes, bytes.size,
+                InetAddress.getByName(SSDP_MULTICAST_ADDRESS), SSDP_PORT
+            )
+            socket.send(packet)
+            DlnaLog.d(TAG, "Sent synchronous NOTIFY ssdp:byebye for $nt")
+        } catch (t: Throwable) {
+            DlnaLog.w(TAG, "Failed to send synchronous ssdp:byebye for $nt", t)
+        }
+    }
+
+    private fun buildByeByeMessage(nt: String, usn: String): String {
+        return buildString {
+            append("NOTIFY * HTTP/1.1\r\n")
+            append("HOST: $SSDP_MULTICAST_ADDRESS:$SSDP_PORT\r\n")
+            append("NT: $nt\r\n")
+            append("NTS: ssdp:byebye\r\n")
+            append("USN: $usn\r\n")
+            append("\r\n")
+        }
     }
 
     fun sendMSearch(
@@ -212,7 +268,7 @@ object DlnaSsdpEngine {
             append("\r\n")
         }
         sendMulticast(message)
-        Log.d(TAG, "Sent M-SEARCH for $searchTarget")
+        DlnaLog.d(TAG, "Sent M-SEARCH for $searchTarget")
     }
 
     fun sendNotifyAlive(
@@ -252,22 +308,15 @@ object DlnaSsdpEngine {
             if (service !in registeredServices) {
                 registeredServices.add(service)
             }
-            Log.d(TAG, "Sent NOTIFY ssdp:alive for $nt at $location")
+            DlnaLog.d(TAG, "Sent NOTIFY ssdp:alive for $nt at $location")
         }
     }
 
     fun sendByeBye(nt: String, usn: String) {
-        val message = buildString {
-            append("NOTIFY * HTTP/1.1\r\n")
-            append("HOST: $SSDP_MULTICAST_ADDRESS:$SSDP_PORT\r\n")
-            append("NT: $nt\r\n")
-            append("NTS: ssdp:byebye\r\n")
-            append("USN: $usn\r\n")
-            append("\r\n")
-        }
+        val message = buildByeByeMessage(nt, usn)
         sendMulticast(message)
         registeredServices.removeAll { it.nt == nt && it.usn == usn }
-        Log.d(TAG, "Sent NOTIFY ssdp:byebye for $nt")
+        DlnaLog.d(TAG, "Sent NOTIFY ssdp:byebye for $nt")
     }
 
     fun addListener(callback: SsdpListener) {
@@ -282,30 +331,36 @@ object DlnaSsdpEngine {
 
     // ─── Packet Sending ──────────────────────────────────────────────────
 
-    // Rate limit M-SEARCH responses per source IP: 10/min, burst 5
-    private val msearchResponseTimes = ConcurrentHashMap<String, Long>()
-    private val msearchResponseCounts = ConcurrentHashMap<String, Int>()
+    // Rate limit M-SEARCH responses per source IP: burst 20 per minute
+    private data class MsearchRateWindow(var windowStartMs: Long, var count: Int)
+    private val msearchRateWindows = ConcurrentHashMap<String, MsearchRateWindow>()
     private const val MSEARCH_RESPONSE_RATE_LIMIT_MS = 60_000L
-    private const val MSEARCH_RESPONSE_BURST = 5
+    private const val MSEARCH_RESPONSE_BURST = 20
 
     private fun allowMsearchResponse(sourceIp: String): Boolean {
         val now = System.currentTimeMillis()
-        val lastWindow = msearchResponseTimes.getOrDefault(sourceIp, 0L)
-        if (now - lastWindow > MSEARCH_RESPONSE_RATE_LIMIT_MS) {
-            msearchResponseTimes[sourceIp] = now
-            msearchResponseCounts[sourceIp] = 1
-            return true
+        if (msearchRateWindows.size > 100) {
+            msearchRateWindows.entries.removeIf { now - it.value.windowStartMs > MSEARCH_RESPONSE_RATE_LIMIT_MS }
         }
-        val count = msearchResponseCounts.getOrDefault(sourceIp, 0) + 1
-        msearchResponseCounts[sourceIp] = count
-        return count <= MSEARCH_RESPONSE_BURST
+        val window = msearchRateWindows.computeIfAbsent(sourceIp) {
+            MsearchRateWindow(now, 0)
+        }
+        synchronized(window) {
+            if (now - window.windowStartMs > MSEARCH_RESPONSE_RATE_LIMIT_MS) {
+                window.windowStartMs = now
+                window.count = 1
+                return true
+            }
+            window.count++
+            return window.count <= MSEARCH_RESPONSE_BURST
+        }
     }
 
     private fun sendUnicast(message: String, address: InetAddress, port: Int) {
         val socket = multicastSocket ?: return
         val bytes = message.toByteArray(Charsets.UTF_8)
         if (bytes.size > SSDP_MAX_PACKET_SIZE) {
-            Log.w(TAG, "Unicast response too large (${bytes.size} bytes), dropping")
+            DlnaLog.w(TAG, "Unicast response too large (${bytes.size} bytes), dropping")
             return
         }
         try {
@@ -314,13 +369,13 @@ object DlnaSsdpEngine {
                     val packet = DatagramPacket(bytes, bytes.size, address, port)
                     socket.send(packet)
                 } catch (e: IOException) {
-                    Log.e(TAG, "Failed to send unicast response to $address", e)
+                    DlnaLog.e(TAG, "Failed to send unicast response to $address", e)
                 } catch (t: Throwable) {
-                    Log.w(TAG, "Unexpected error in unicast send", t)
+                    DlnaLog.w(TAG, "Unexpected error in unicast send", t)
                 }
             }
         } catch (t: Throwable) {
-            Log.w(TAG, "Failed to submit unicast response", t)
+            DlnaLog.w(TAG, "Failed to submit unicast response", t)
         }
     }
 
@@ -328,7 +383,7 @@ object DlnaSsdpEngine {
         val socket = multicastSocket ?: return false
         val bytes = message.toByteArray(Charsets.UTF_8)
         if (bytes.size > SSDP_MAX_PACKET_SIZE) {
-            Log.w(
+            DlnaLog.w(
                 TAG,
                 "Packet too large (${bytes.size} bytes > $SSDP_MAX_PACKET_SIZE), dropping"
             )
@@ -343,14 +398,14 @@ object DlnaSsdpEngine {
                     )
                     socket.send(packet)
                 } catch (e: IOException) {
-                    Log.e(TAG, "Failed to send multicast packet", e)
+                    DlnaLog.e(TAG, "Failed to send multicast packet", e)
                 } catch (t: Throwable) {
-                    Log.w(TAG, "Unexpected error in multicast send", t)
+                    DlnaLog.w(TAG, "Unexpected error in multicast send", t)
                 }
             }
             true
         } catch (t: Throwable) {
-            Log.w(TAG, "Failed to submit multicast packet", t)
+            DlnaLog.w(TAG, "Failed to submit multicast packet", t)
             false
         }
     }
@@ -361,23 +416,25 @@ object DlnaSsdpEngine {
         listenerThread = Thread({
             val buffer = ByteArray(SSDP_MAX_PACKET_SIZE)
             while (running) {
+                val socket = multicastSocket ?: break
                 try {
                     val packet = DatagramPacket(buffer, buffer.size)
-                    multicastSocket?.receive(packet)
+                    socket.receive(packet)
                     val data = String(packet.data, 0, packet.length, Charsets.UTF_8)
                     processIncomingPacket(data, packet.address, packet.port)
                 } catch (e: SocketException) {
                     if (running) {
-                        Log.e(TAG, "Socket error in listener thread", e)
+                        DlnaLog.e(TAG, "Socket error in listener thread", e)
                     }
                     break
                 } catch (e: IOException) {
                     if (running) {
-                        Log.e(TAG, "IO error in listener thread", e)
+                        DlnaLog.e(TAG, "IO error in listener thread", e)
                     }
+                    break
                 } catch (oom: OutOfMemoryError) {
                     if (running) {
-                        Log.e(TAG, "OutOfMemoryError in SSDP listener thread", oom)
+                        DlnaLog.e(TAG, "OutOfMemoryError in SSDP listener thread", oom)
                         try {
                             System.gc()
                             Thread.sleep(1000L)
@@ -387,11 +444,11 @@ object DlnaSsdpEngine {
                     }
                 } catch (t: Throwable) {
                     if (running) {
-                        Log.e(TAG, "Unexpected error in SSDP listener thread", t)
+                        DlnaLog.e(TAG, "Unexpected error in SSDP listener thread", t)
                     }
                 }
             }
-            Log.d(TAG, "Listener thread stopped")
+            DlnaLog.d(TAG, "Listener thread stopped")
         }, "DlnaSsdpListener").also {
             it.isDaemon = true
             it.start()
@@ -442,21 +499,29 @@ object DlnaSsdpEngine {
                 val capturedRemotePort = remotePort
 
                 try {
-                    msearchResponseExecutor.submit {
-                        try {
-                            if (delayMs > 0) Thread.sleep(delayMs)
-                        } catch (_: InterruptedException) {
-                            return@submit
-                        }
-
+                    if (msearchResponseExecutor.queue.size >= MAX_PENDING_MSEARCH_RESPONSES) {
+                        DlnaLog.w(TAG, "M-SEARCH response queue full, dropping query from $sourceKey")
+                        return
+                    }
+                    msearchResponseExecutor.schedule({
+                        if (!running) return@schedule
                         try {
                             for (service in matchedServices) {
+                                if (!running) return@schedule
                                 // Per UPnP §1.3.2: M-SEARCH response must include DATE header.
                                 val dateStr = java.text.SimpleDateFormat(
                                     "EEE, dd MMM yyyy HH:mm:ss z",
                                     java.util.Locale.US
                                 ).apply { timeZone = java.util.TimeZone.getTimeZone("GMT") }
                                  .format(java.util.Date())
+
+                                // Per UPnP §1.3.2: for ssdp:all, each response MUST carry the
+                                // specific service/device NT in ST rather than echoing "ssdp:all".
+                                val responseSt = if (st.equals("ssdp:all", ignoreCase = true)) {
+                                    service.nt
+                                } else {
+                                    st
+                                }
 
                                 val response = buildString {
                                     append("HTTP/1.1 200 OK\r\n")
@@ -465,21 +530,20 @@ object DlnaSsdpEngine {
                                     append("EXT:\r\n")
                                     append("LOCATION: ${service.location}\r\n")
                                     append("SERVER: UFM DLNA Server/1.0\r\n")
-                                    // Per UPnP §1.2.2: response ST MUST be identical to request ST
-                                    append("ST: $st\r\n")
+                                    append("ST: $responseSt\r\n")
                                     append("USN: ${service.usn}\r\n")
                                     append("\r\n")
                                 }
 
                                 sendUnicast(response, capturedRemoteAddress, capturedRemotePort)
-                                Log.d(TAG, "Responded to M-SEARCH from $sourceKey (delay=${delayMs}ms): ST=$st -> ${service.nt}")
+                                DlnaLog.d(TAG, "Responded to M-SEARCH from $sourceKey (delay=${delayMs}ms): ST=$responseSt -> ${service.nt}")
                             }
                         } catch (t: Throwable) {
-                            Log.w(TAG, "Error generating M-SEARCH responses", t)
+                            DlnaLog.w(TAG, "Error generating M-SEARCH responses", t)
                         }
-                    }
+                    }, delayMs, TimeUnit.MILLISECONDS)
                 } catch (t: Throwable) {
-                    Log.w(TAG, "Failed to submit M-SEARCH response task", t)
+                    DlnaLog.w(TAG, "Failed to schedule M-SEARCH response task", t)
                 }
                 return
             }
@@ -499,7 +563,7 @@ object DlnaSsdpEngine {
                             try {
                                 listener.onNotifyAlive(remoteAddress, nt, usn, location, server)
                             } catch (t: Throwable) {
-                                Log.w(TAG, "Error invoking listener onNotifyAlive", t)
+                                DlnaLog.w(TAG, "Error invoking listener onNotifyAlive", t)
                             }
                         }
                     }
@@ -508,7 +572,7 @@ object DlnaSsdpEngine {
                             try {
                                 listener.onNotifyByeBye(remoteAddress, nt, usn)
                             } catch (t: Throwable) {
-                                Log.w(TAG, "Error invoking listener onNotifyByeBye", t)
+                                DlnaLog.w(TAG, "Error invoking listener onNotifyByeBye", t)
                             }
                         }
                     }
@@ -525,12 +589,12 @@ object DlnaSsdpEngine {
                     try {
                         listener.onMSearchResponse(remoteAddress, st, usn, location, server)
                     } catch (t: Throwable) {
-                        Log.w(TAG, "Error invoking listener onMSearchResponse", t)
+                        DlnaLog.w(TAG, "Error invoking listener onMSearchResponse", t)
                     }
                 }
             }
         } catch (t: Throwable) {
-            Log.w(TAG, "Error processing incoming SSDP packet", t)
+            DlnaLog.w(TAG, "Error processing incoming SSDP packet", t)
         }
     }
 
@@ -597,7 +661,7 @@ object DlnaSsdpEngine {
                     }
                 }
             } catch (t: Throwable) {
-                Log.w(TAG, "Error refreshing network subnets", t)
+                DlnaLog.w(TAG, "Error refreshing network subnets", t)
             }
             cachedSubnets = newSubnets
             lastSubnetCacheTime = System.currentTimeMillis()
@@ -618,7 +682,7 @@ object DlnaSsdpEngine {
                 }
             }
         } catch (t: Throwable) {
-            Log.w(TAG, "Error checking subnet for ${remoteAddress.hostAddress}", t)
+            DlnaLog.w(TAG, "Error checking subnet for ${remoteAddress.hostAddress}", t)
         }
         return false
     }
@@ -669,11 +733,11 @@ object DlnaSsdpEngine {
             candidates.sortBy { it.first }
             val selected = candidates.firstOrNull()?.second
             if (selected != null) {
-                Log.i(TAG, "Auto-detected bind address: ${selected.hostAddress}")
+                DlnaLog.i(TAG, "Auto-detected bind address: ${selected.hostAddress}")
                 return selected
             }
         } catch (t: Throwable) {
-            Log.w(TAG, "Failed to enumerate interfaces, falling back to localhost", t)
+            DlnaLog.w(TAG, "Failed to enumerate interfaces, falling back to localhost", t)
         }
         return InetAddress.getLocalHost()
     }
@@ -691,7 +755,7 @@ object DlnaSsdpEngine {
                 }
             }
         } catch (t: Throwable) {
-            Log.e(TAG, "Error finding network interface for ${addr.hostAddress}", t)
+            DlnaLog.e(TAG, "Error finding network interface for ${addr.hostAddress}", t)
         }
         return null
     }
@@ -700,24 +764,32 @@ object DlnaSsdpEngine {
         try {
             multicastSocket?.let { socket ->
                 try {
-                    socket.leaveGroup(InetAddress.getByName(SSDP_MULTICAST_ADDRESS))
+                    val groupAddr = InetAddress.getByName(SSDP_MULTICAST_ADDRESS)
+                    val iface = joinedGroupInterface
+                    if (iface != null) {
+                        socket.leaveGroup(InetSocketAddress(groupAddr, SSDP_PORT), iface)
+                    } else {
+                        @Suppress("DEPRECATION")
+                        socket.leaveGroup(groupAddr)
+                    }
                 } catch (t: Throwable) {
-                    Log.w(TAG, "Error leaving multicast group", t)
+                    DlnaLog.w(TAG, "Error leaving multicast group", t)
                 }
                 socket.close()
             }
         } catch (t: Throwable) {
-            Log.e(TAG, "Error closing multicast socket", t)
+            DlnaLog.e(TAG, "Error closing multicast socket", t)
         }
         multicastSocket = null
+        joinedGroupInterface = null
 
         try {
             if (multicastLock?.isHeld == true) {
                 multicastLock?.release()
-                Log.d(TAG, "MulticastLock released")
+                DlnaLog.d(TAG, "MulticastLock released")
             }
         } catch (t: Throwable) {
-            Log.e(TAG, "Error releasing MulticastLock", t)
+            DlnaLog.e(TAG, "Error releasing MulticastLock", t)
         }
         multicastLock = null
         cachedSubnets = emptyList()

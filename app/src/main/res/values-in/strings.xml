@@ -14481,7 +14481,40 @@ Streaming foto, musik, dan video ke TV pintar dan pemutar media DLNA di jaringan
 Konfigurasi tampilan perangkat Anda di jaringan lokal dan pilih direktori untuk dibagikan. Berbagi media DLNA bersifat hanya baca secara ketat.
 </string>
     <string name="dlna_empty_shared_folders_desc">
-Ketuk \'Tambah Folder\' untuk memilih folder penyimpanan internal, kartu SD, atau USB untuk ditampilkan melalui DLNA.
+Pilih \'Tambah Folder\' untuk memilih penyimpanan internal, kartu SD, USB, atau folder jaringan untuk diekspos melalui DLNA.
+</string>
+    <string name="dlna_port_info_dynamic">
+Port %1$d · Streaming media tidak terenkripsi
+</string>
+    <string name="dlna_clipboard_label_server">
+URL DLNA
+</string>
+    <string name="dlna_clipboard_label_renderer">
+Penyaji DLNA
+</string>
+    <string name="dlna_folder_unsafe_path">
+Folder sistem ini tidak dapat dibagikan melalui DLNA
+</string>
+    <string name="dlna_name_required">
+Silakan masukkan nama server dan penyaji yang valid
+</string>
+    <string name="dlna_remove_folder_cd">
+Hapus %1$s
+</string>
+    <string name="dlna_status_scanning">
+Mengindeks folder bersama…
+</string>
+    <string name="dlna_status_no_media">
+Ditemukan 0 item media yang dapat diputar — periksa folder bersama
+</string>
+    <string name="dlna_rescan_button">
+Pindai ulang
+</string>
+    <string name="dlna_folder_already_added">
+Folder sudah ada dalam daftar bersama
+</string>
+    <string name="dlna_status_indexed_items">
+Item media yang diindeks: %d
 </string>
 
     <!-- Smart Sort Modernization -->

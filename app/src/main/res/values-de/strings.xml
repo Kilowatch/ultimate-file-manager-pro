@@ -14466,7 +14466,40 @@ Streame Fotos, Musik und Videos an Smart-TVs und DLNA-Medienplayer in deinem lok
 Konfiguriere, wie dein Gerät im lokalen Netzwerk angezeigt wird, und wähle Verzeichnisse zum Freigeben aus. DLNA-Medienfreigaben sind strikt schreibgeschützt.
 </string>
     <string name="dlna_empty_shared_folders_desc">
-Tippe auf „Ordner hinzufügen“, um Ordner auf dem internen Speicher, der SD-Karte oder einem USB-Laufwerk auszuwählen, die über DLNA freigegeben werden sollen.
+Wählen Sie „Ordner hinzufügen“, um interne Speicher-, SD-Karten-, USB- oder Netzwerkordner auszuwählen, die über DLNA verfügbar gemacht werden sollen.
+</string>
+    <string name="dlna_port_info_dynamic">
+Port %1$d · Unverschlüsseltes Medienstreaming
+</string>
+    <string name="dlna_clipboard_label_server">
+DLNA-URL
+</string>
+    <string name="dlna_clipboard_label_renderer">
+DLNA-Renderer
+</string>
+    <string name="dlna_folder_unsafe_path">
+Dieser Systemordner kann nicht über DLNA freigegeben werden
+</string>
+    <string name="dlna_name_required">
+Bitte geben Sie einen gültigen Server- und Renderernamen ein
+</string>
+    <string name="dlna_remove_folder_cd">
+%1$s entfernen
+</string>
+    <string name="dlna_status_scanning">
+Freigegebene Ordner indizieren…
+</string>
+    <string name="dlna_status_no_media">
+0 abspielbare Medienelemente gefunden – überprüfen Sie die freigegebenen Ordner
+</string>
+    <string name="dlna_rescan_button">
+Erneut scannen
+</string>
+    <string name="dlna_folder_already_added">
+Der Ordner befindet sich bereits in der freigegebenen Liste
+</string>
+    <string name="dlna_status_indexed_items">
+Indizierte Medienelemente: %d
 </string>
 
     <!-- Smart Sort Modernization -->

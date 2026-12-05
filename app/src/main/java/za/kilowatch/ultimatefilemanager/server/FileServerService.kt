@@ -19,6 +19,7 @@ import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 import za.kilowatch.ultimatefilemanager.widget.FtpSftpWidgetProvider
 import java.net.Inet4Address
 import java.net.NetworkInterface
+import java.util.Locale
 import kotlinx.coroutines.*
 
 /**
@@ -47,6 +48,7 @@ class FileServerService : Service() {
         private const val ACTION_START_FTP = "action_start_ftp"
         private const val ACTION_START_DLNA = "action_start_dlna"
         private const val ACTION_STOP_DLNA = "action_stop_dlna"
+        private const val ACTION_RESCAN_DLNA = "action_rescan_dlna"
         private const val ACTION_START_RENDERER = "action_start_renderer"
         private const val ACTION_STOP_RENDERER = "action_stop_renderer"
         private const val ACTION_START_SFTP = "action_start_sftp"
@@ -65,9 +67,13 @@ class FileServerService : Service() {
         @Volatile private var isFtpStarting = false
         @Volatile private var isSftpStarting = false
         @Volatile private var dlnaServer: UfmDlnaServer? = null
+        @Volatile private var startingDlnaServer: UfmDlnaServer? = null
+        @Volatile private var dlnaStopRequested = false
         @Volatile private var dlnaRenderer: DlnaRendererServer? = null
         @Volatile private var isDlnaStarting = false
         @Volatile private var isRendererStarting = false
+        @Volatile private var cachedIpAddress: String = "0.0.0.0"
+        private val stateLock = Any()
 
         fun startFtp(context: Context) {
             val intent = Intent(context, FileServerService::class.java).apply {
@@ -121,6 +127,16 @@ class FileServerService : Service() {
         fun stopDlna(context: Context) {
             val intent = Intent(context, FileServerService::class.java).apply { action = ACTION_STOP_DLNA }
             startServiceSafely(context, intent)
+        }
+
+        fun rescanDlna(context: Context) {
+            val server = dlnaServer
+            if (server != null && server.isRunning) {
+                server.reloadFoldersAndRescan()
+                return
+            }
+            val intent = Intent(context, FileServerService::class.java).apply { action = ACTION_RESCAN_DLNA }
+            try { context.startService(intent) } catch (_: Exception) { }
         }
 
         fun startRenderer(context: Context) {
@@ -201,6 +217,12 @@ class FileServerService : Service() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
+        DlnaMediaIndex.onScanStateChanged = {
+            postCurrentStateSnapshot()
+        }
+        serviceScope.launch(Dispatchers.IO) {
+            cachedIpAddress = getDeviceIpAddress()
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -208,12 +230,20 @@ class FileServerService : Service() {
         // MUST call startForeground() within seconds, even if it is about to stop.
         val ftpRunning = ftpServer?.isRunning == true
         val sftpRunning = sftpServer?.isRunning == true
-        showForegroundNotification(ftpRunning || isFtpStarting, sftpRunning || isSftpStarting)
+        val curDlnaRunning = dlnaServer?.isRunning == true
+        val curRendererRunning = dlnaRenderer?.isRunning == true
+        showForegroundNotification(
+            ftpRunning || isFtpStarting,
+            sftpRunning || isSftpStarting,
+            curDlnaRunning || isDlnaStarting,
+            curRendererRunning || isRendererStarting
+        )
 
         when (intent?.action) {
             ACTION_START_FTP -> startFtpServer()
             ACTION_START_SFTP -> startSftpServer()
             ACTION_START_DLNA -> startDlnaServer()
+            ACTION_RESCAN_DLNA -> dlnaServer?.takeIf { it.isRunning }?.reloadFoldersAndRescan()
             ACTION_START_RENDERER -> startRendererServer()
             ACTION_STOP_FTP -> { stopFtpServer(); setFtpEnabled(this, false) }
             ACTION_STOP_SFTP -> { stopSftpServer(); setSftpEnabled(this, false) }
@@ -318,6 +348,7 @@ class FileServerService : Service() {
     }
 
     override fun onDestroy() {
+        DlnaMediaIndex.onScanStateChanged = null
         super.onDestroy()
         // Demote from foreground before any cleanup — prevents
         // ForegroundServiceDidNotStopInTimeException on Android 15.
@@ -347,8 +378,10 @@ class FileServerService : Service() {
                 withContext(Dispatchers.Main) {
                     isFtpStarting = false
                     val sRunning = sftpServer?.isRunning == true
-                    showForegroundNotification(true, sRunning || isSftpStarting)
-                    updateState(true, sRunning)
+                    val dRunning = dlnaServer?.isRunning == true
+                    val rRunning = dlnaRenderer?.isRunning == true
+                    showForegroundNotification(true, sRunning || isSftpStarting, dRunning || isDlnaStarting, rRunning || isRendererStarting)
+                    updateState(true, sRunning, dRunning, rRunning)
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to start FTP server", e)
@@ -398,8 +431,10 @@ class FileServerService : Service() {
                 withContext(Dispatchers.Main) {
                     isSftpStarting = false
                     val fRunning = ftpServer?.isRunning == true
-                    showForegroundNotification(fRunning || isFtpStarting, true)
-                    updateState(fRunning, true)
+                    val dRunning = dlnaServer?.isRunning == true
+                    val rRunning = dlnaRenderer?.isRunning == true
+                    showForegroundNotification(fRunning || isFtpStarting, true, dRunning || isDlnaStarting, rRunning || isRendererStarting)
+                    updateState(fRunning, true, dRunning, rRunning)
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to start SFTP server", e)
@@ -425,12 +460,37 @@ class FileServerService : Service() {
 
     private fun startDlnaServer() {
         if (dlnaServer?.isRunning == true || isDlnaStarting) return
+        dlnaStopRequested = false
         isDlnaStarting = true
         serviceScope.launch(Dispatchers.IO) {
+            var server: UfmDlnaServer? = null
             try {
                 val ip = getDeviceIpAddress()
-                val server = UfmDlnaServer(this@FileServerService)
-                server.start(bindAddress = ip)
+                cachedIpAddress = ip
+                server = UfmDlnaServer(this@FileServerService)
+                startingDlnaServer = server
+                if (dlnaStopRequested) {
+                    startingDlnaServer = null
+                    withContext(Dispatchers.Main) {
+                        isDlnaStarting = false
+                        checkServiceCleanup()
+                    }
+                    return@launch
+                }
+                val started = server.start(bindAddress = ip)
+                startingDlnaServer = null
+                if (!started || dlnaStopRequested) {
+                    if (started) server.stop()
+                    Log.e(TAG, "DLNA server failed or aborted start on $ip (started=$started, stopRequested=$dlnaStopRequested)")
+                    withContext(Dispatchers.Main) {
+                        isDlnaStarting = false
+                        setDlnaServerEnabled(this@FileServerService, false)
+                        FtpSftpWidgetProvider.updateAllWidgets(this@FileServerService)
+                        refreshNotificationAfterChange()
+                        checkServiceCleanup()
+                    }
+                    return@launch
+                }
                 dlnaServer = server
                 setDlnaServerEnabled(this@FileServerService, true)
                 try {
@@ -442,22 +502,33 @@ class FileServerService : Service() {
                     isDlnaStarting = false
                 }
             } catch (e: Exception) {
+                startingDlnaServer = null
+                server?.stop()
                 Log.e(TAG, "Failed to start DLNA server", e)
-                isDlnaStarting = false
-                setDlnaServerEnabled(this@FileServerService, false)
-                FtpSftpWidgetProvider.updateAllWidgets(this@FileServerService)
-                checkServiceCleanup()
+                withContext(Dispatchers.Main) {
+                    isDlnaStarting = false
+                    setDlnaServerEnabled(this@FileServerService, false)
+                    FtpSftpWidgetProvider.updateAllWidgets(this@FileServerService)
+                    refreshNotificationAfterChange()
+                    checkServiceCleanup()
+                }
             }
         }
     }
 
     private fun stopDlnaServer() {
+        dlnaStopRequested = true
         isDlnaStarting = false
         val server = dlnaServer
+        val inFlight = startingDlnaServer
         dlnaServer = null
+        startingDlnaServer = null
         // SSDP bye-bye sends UDP multicast — must run off main thread
         serverStopScope.launch {
-            server?.stop()
+            inFlight?.stop()
+            if (server != null && server !== inFlight) {
+                server.stop()
+            }
         }
     }
 
@@ -467,8 +538,20 @@ class FileServerService : Service() {
         serviceScope.launch(Dispatchers.IO) {
             try {
                 val ip = getDeviceIpAddress()
+                cachedIpAddress = ip
                 val renderer = DlnaRendererServer(this@FileServerService)
-                renderer.start(bindAddress = ip)
+                val started = renderer.start(bindAddress = ip)
+                if (!started) {
+                    Log.e(TAG, "DLNA renderer failed to start on $ip")
+                    withContext(Dispatchers.Main) {
+                        isRendererStarting = false
+                        setDlnaRendererEnabled(this@FileServerService, false)
+                        FtpSftpWidgetProvider.updateAllWidgets(this@FileServerService)
+                        refreshNotificationAfterChange()
+                        checkServiceCleanup()
+                    }
+                    return@launch
+                }
                 dlnaRenderer = renderer
                 setDlnaRendererEnabled(this@FileServerService, true)
                 try {
@@ -482,10 +565,13 @@ class FileServerService : Service() {
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to start DLNA renderer", e)
-                isRendererStarting = false
-                setDlnaRendererEnabled(this@FileServerService, false)
-                FtpSftpWidgetProvider.updateAllWidgets(this@FileServerService)
-                checkServiceCleanup()
+                withContext(Dispatchers.Main) {
+                    isRendererStarting = false
+                    setDlnaRendererEnabled(this@FileServerService, false)
+                    FtpSftpWidgetProvider.updateAllWidgets(this@FileServerService)
+                    refreshNotificationAfterChange()
+                    checkServiceCleanup()
+                }
             }
         }
     }
@@ -501,7 +587,7 @@ class FileServerService : Service() {
     }
 
     private fun showForegroundNotification(ftpRunning: Boolean, sftpRunning: Boolean, dlnaRunning: Boolean = false, rendererRunning: Boolean = false) {
-        val ip = getDeviceIpAddress()
+        val ip = cachedIpAddress
         val lines = mutableListOf<String>()
         if (ftpRunning) lines.add("FTP: $ip:${UfmFtpServer.PORT} ⚠️ Unencrypted")
         if (sftpRunning) lines.add("SFTP: $ip:${UfmSftpServer.PORT} 🔒 Encrypted")
@@ -595,17 +681,45 @@ class FileServerService : Service() {
         }
     }
 
+    private fun postCurrentStateSnapshot() {
+        synchronized(stateLock) {
+            val ftpRunning = ftpServer?.isRunning == true
+            val sftpRunning = sftpServer?.isRunning == true
+            val dlnaRunning = dlnaServer?.isRunning == true
+            val rendererRunning = dlnaRenderer?.isRunning == true
+            val dlnaPort = if (dlnaRunning) DlnaServerPrefs.getDlnaServerPort(this) else 0
+            val scan = DlnaMediaIndex.scanState
+            _serverState.postValue(ServerState(
+                ftpRunning = ftpRunning,
+                sftpRunning = sftpRunning,
+                dlnaRunning = dlnaRunning,
+                rendererRunning = rendererRunning,
+                ipAddress = cachedIpAddress,
+                dlnaPort = dlnaPort,
+                dlnaScanning = dlnaRunning && scan.isScanning,
+                dlnaIndexedCount = if (dlnaRunning) scan.indexedMediaCount else 0,
+                dlnaFolderCount = if (dlnaRunning) scan.folderCount else 0
+            ))
+        }
+    }
+
     private fun updateState(ftpRunning: Boolean, sftpRunning: Boolean, dlnaRunning: Boolean = false, rendererRunning: Boolean = false) {
-        val ip = getDeviceIpAddress()
-        val dlnaPort = if (dlnaRunning) DlnaServerPrefs.getDlnaServerPort(this) else 0
-        _serverState.postValue(ServerState(
-            ftpRunning = ftpRunning,
-            sftpRunning = sftpRunning,
-            dlnaRunning = dlnaRunning,
-            rendererRunning = rendererRunning,
-            ipAddress = ip,
-            dlnaPort = dlnaPort
-        ))
+        synchronized(stateLock) {
+            val ip = cachedIpAddress
+            val dlnaPort = if (dlnaRunning) DlnaServerPrefs.getDlnaServerPort(this) else 0
+            val scan = DlnaMediaIndex.scanState
+            _serverState.postValue(ServerState(
+                ftpRunning = ftpRunning,
+                sftpRunning = sftpRunning,
+                dlnaRunning = dlnaRunning,
+                rendererRunning = rendererRunning,
+                ipAddress = ip,
+                dlnaPort = dlnaPort,
+                dlnaScanning = dlnaRunning && scan.isScanning,
+                dlnaIndexedCount = if (dlnaRunning) scan.indexedMediaCount else 0,
+                dlnaFolderCount = if (dlnaRunning) scan.folderCount else 0
+            ))
+        }
     }
 
     fun getDeviceIpAddress(): String {
@@ -616,12 +730,12 @@ class FileServerService : Service() {
         // which causes servers to advertise http://0.0.0.0:xxxx as their LOCATION.
         if (!isTv) {
             try {
-                val wifiManager = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+                val wifiManager = applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
                 @Suppress("DEPRECATION")
-                val wifiInfo = wifiManager.connectionInfo
-                val ip = wifiInfo.ipAddress
+                val ip = wifiManager?.connectionInfo?.ipAddress ?: 0
                 if (ip != 0) {
                     return String.format(
+                        Locale.US,
                         "%d.%d.%d.%d",
                         ip and 0xff,
                         ip shr 8 and 0xff,
@@ -638,7 +752,7 @@ class FileServerService : Service() {
         try {
             val interfaces = NetworkInterface.getNetworkInterfaces()
             val candidates = mutableListOf<String>()
-            while (interfaces.hasMoreElements()) {
+            while (interfaces != null && interfaces.hasMoreElements()) {
                 val iface = interfaces.nextElement()
                 if (iface.isLoopback || !iface.isUp) continue
                 val addresses = iface.inetAddresses
@@ -671,7 +785,10 @@ data class ServerState(
     val dlnaRunning: Boolean = false,
     val rendererRunning: Boolean = false,
     val ipAddress: String = "0.0.0.0",
-    val dlnaPort: Int = 0
+    val dlnaPort: Int = 0,
+    val dlnaScanning: Boolean = false,
+    val dlnaIndexedCount: Int = 0,
+    val dlnaFolderCount: Int = 0
 ) {
     val ftpAddress: String get() = "$ipAddress:${UfmFtpServer.PORT}"
     val sftpAddress: String get() = "$ipAddress:${UfmSftpServer.PORT}"

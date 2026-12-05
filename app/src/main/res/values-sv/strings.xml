@@ -14458,7 +14458,40 @@ Strömma foton, musik och videor till smarta TV-apparater och DLNA-mediaspelare 
 Konfigurera hur din enhet visas i det lokala nätverket och välj kataloger att dela. DLNA-mediedelning är strikt skrivskyddad.
 </string>
     <string name="dlna_empty_shared_folders_desc">
-Tryck på \"Lägg till mapp\" för att välja internminne, SD-kort eller USB-mappar att exponera via DLNA.
+Välj \"Lägg till mapp\" för att välja internminne, SD-kort, USB eller nätverksmappar att exponera via DLNA.
+</string>
+    <string name="dlna_port_info_dynamic">
+Port %1$d · Okrypterad mediastreaming
+</string>
+    <string name="dlna_clipboard_label_server">
+DLNA URL
+</string>
+    <string name="dlna_clipboard_label_renderer">
+DLNA-renderare
+</string>
+    <string name="dlna_folder_unsafe_path">
+Denna systemmapp kan inte delas via DLNA
+</string>
+    <string name="dlna_name_required">
+Ange ett giltigt server- och renderarnamn
+</string>
+    <string name="dlna_remove_folder_cd">
+Ta bort %1$s
+</string>
+    <string name="dlna_status_scanning">
+Indexerar delade mappar...
+</string>
+    <string name="dlna_status_no_media">
+0 spelbara mediaobjekt hittades – kontrollera delade mappar
+</string>
+    <string name="dlna_rescan_button">
+Skanna igen
+</string>
+    <string name="dlna_folder_already_added">
+Mappen finns redan i den delade listan
+</string>
+    <string name="dlna_status_indexed_items">
+Medieobjekt indexerade: %d
 </string>
 
     <!-- Smart Sort Modernization -->

@@ -1,7 +1,7 @@
 package za.kilowatch.ultimatefilemanager.server
 
-import android.util.Log
 import org.w3c.dom.Element
+import org.w3c.dom.Node
 
 /**
  * Minimal ConnectionManager:1 SOAP service for the DLNA Media Server.
@@ -13,8 +13,7 @@ import org.w3c.dom.Element
  * - PrepareForConnection
  *
  * Every method returns a complete SOAP 1.1 response envelope as a string,
- * using the same manual concatenation style as [DlnaXmlParser.buildDidlLite]
- * with [DlnaXmlParser.sanitizeXmlText] on all dynamic values.
+ * using XML entity escaping on all dynamic values.
  */
 object DlnaConnectionManager {
 
@@ -43,15 +42,15 @@ object DlnaConnectionManager {
      * @return A well-formed SOAP 1.1 response envelope.
      */
     fun handleSoapAction(actionName: String, soapBody: Element): String {
-        Log.d(TAG, "Handling SOAP action: $actionName")
+        DlnaLog.d(TAG, "Handling SOAP action: $actionName")
         return when (actionName) {
             "GetProtocolInfo" -> buildGetProtocolInfoResponse()
             "GetCurrentConnectionIDs" -> buildGetCurrentConnectionIDsResponse()
             "GetCurrentConnectionInfo" -> buildGetCurrentConnectionInfoResponse(soapBody)
             "PrepareForConnection" -> buildPrepareForConnectionResponse()
             else -> {
-                Log.w(TAG, "Unknown or unsupported SOAP action: $actionName")
-                buildErrorResponse(actionName, "Action not supported: $actionName")
+                DlnaLog.w(TAG, "Unknown or unsupported SOAP action: $actionName")
+                buildErrorResponse("Action not supported: $actionName")
             }
         }
     }
@@ -67,7 +66,7 @@ object DlnaConnectionManager {
      * HTTP GET.  Sink is empty because this server does not receive media.
      */
     private fun buildGetProtocolInfoResponse(): String {
-        val source = DlnaXmlParser.sanitizeXmlText(
+        val source = DlnaXmlParser.encodeXmlText(
             "http-get:*:video/*:*,http-get:*:audio/*:*,http-get:*:image/*:*"
         )
         val sb = StringBuilder()
@@ -77,14 +76,9 @@ object DlnaConnectionManager {
             """    <u:GetProtocolInfoResponse """ +
                 """xmlns:u="$NS_CONNECTION_MANAGER">"""
         )
-        // Report both Source and Sink. MediaServer uses Source,
-        // MediaRenderer uses Sink. BubbleUPnP expects Sink to be a
-        // simple wildcard, not a complex MIME list.
         sb.appendLine("""      <Source>$source</Source>""")
-        // Sink is what the renderer can receive. BubbleUPnP needs
-        // at least one recognized format to list the device as usable.
-        // Use the standard minimal format accepted by most clients.
-        sb.appendLine("""      <Sink>http-get:*:*:*</Sink>""")
+        // MediaServer:1 exposes media via Source; Sink is empty.
+        sb.appendLine("""      <Sink></Sink>""")
         sb.appendLine("""    </u:GetProtocolInfoResponse>""")
         sb.appendLine("""  </s:Body>""")
         sb.appendLine("""</s:Envelope>""")
@@ -120,7 +114,7 @@ object DlnaConnectionManager {
      */
     private fun buildGetCurrentConnectionInfoResponse(soapBody: Element): String {
         val connectionId = extractIntParam(soapBody, "ConnectionID", 0)
-        Log.d(TAG, "GetCurrentConnectionInfo for ConnectionID=$connectionId")
+        DlnaLog.d(TAG, "GetCurrentConnectionInfo for ConnectionID=$connectionId")
 
         val sb = StringBuilder()
         appendEnvelopePrologue(sb)
@@ -133,7 +127,8 @@ object DlnaConnectionManager {
         sb.appendLine("""      <AVTransportID>-1</AVTransportID>""")
         sb.appendLine("""      <ProtocolInfo></ProtocolInfo>""")
         sb.appendLine("""      <PeerConnectionManager></PeerConnectionManager>""")
-        sb.appendLine("""      <Direction>Input</Direction>""")
+        sb.appendLine("""      <PeerConnectionID>-1</PeerConnectionID>""")
+        sb.appendLine("""      <Direction>Output</Direction>""")
         sb.appendLine("""      <Status>OK</Status>""")
         sb.appendLine("""    </u:GetCurrentConnectionInfoResponse>""")
         sb.appendLine("""  </s:Body>""")
@@ -172,24 +167,23 @@ object DlnaConnectionManager {
     /**
      * Builds a SOAP 1.1 fault response for an unrecognised action.
      */
-    private fun buildErrorResponse(actionName: String, detail: String): String {
-        val sanitisedDetail = DlnaXmlParser.sanitizeXmlText(detail)
-        val sanitisedAction = DlnaXmlParser.sanitizeXmlText(actionName)
+    private fun buildErrorResponse(detail: String): String {
+        val escapedDetail = DlnaXmlParser.encodeXmlText(DlnaXmlParser.stripControlChars(detail))
         val sb = StringBuilder()
         appendEnvelopePrologue(sb)
         sb.appendLine("""  <s:Body>""")
         sb.appendLine("""    <s:Fault>""")
         sb.appendLine("""      <faultcode>s:Client</faultcode>""")
-        sb.appendLine("""      <faultstring>UPnP Error</faultstring>""")
+        sb.appendLine("""      <faultstring>UPnPError</faultstring>""")
         sb.appendLine("""      <detail>""")
         sb.appendLine(
-            """        <u:UPnPError xmlns:u="$NS_CONNECTION_MANAGER">"""
+            """        <UPnPError xmlns="urn:schemas-upnp-org:control-1-0">"""
         )
         sb.appendLine("""          <errorCode>401</errorCode>""")
         sb.appendLine(
-            """          <errorDescription>$sanitisedDetail</errorDescription>"""
+            """          <errorDescription>$escapedDetail</errorDescription>"""
         )
-        sb.appendLine("""        </u:UPnPError>""")
+        sb.appendLine("""        </UPnPError>""")
         sb.appendLine("""      </detail>""")
         sb.appendLine("""    </s:Fault>""")
         sb.appendLine("""  </s:Body>""")
@@ -227,11 +221,33 @@ object DlnaConnectionManager {
         paramName: String,
         defaultValue: Int
     ): Int {
-        // Get the action element (first child of the body).
-        val actionElement = soapBody.firstChild as? Element ?: return defaultValue
-        val elements = actionElement.getElementsByTagName(paramName)
-        if (elements.length == 0) return defaultValue
-        val textContent = elements.item(0).textContent ?: return defaultValue
+        val body = findFirstChildElement(soapBody, "Body") ?: soapBody
+        val actionElement = findFirstElementChild(body) ?: return defaultValue
+        val paramEl = findFirstChildElement(actionElement, paramName) ?: return defaultValue
+        val textContent = paramEl.textContent?.trim() ?: return defaultValue
         return textContent.toIntOrNull() ?: defaultValue
+    }
+
+    private fun findFirstChildElement(parent: Element, localOrTagName: String): Element? {
+        var child = parent.firstChild
+        while (child != null) {
+            if (child.nodeType == Node.ELEMENT_NODE) {
+                val el = child as Element
+                if (el.localName == localOrTagName || el.tagName == localOrTagName || el.tagName.endsWith(":$localOrTagName")) {
+                    return el
+                }
+            }
+            child = child.nextSibling
+        }
+        return null
+    }
+
+    private fun findFirstElementChild(parent: Element): Element? {
+        var child = parent.firstChild
+        while (child != null) {
+            if (child.nodeType == Node.ELEMENT_NODE) return child as Element
+            child = child.nextSibling
+        }
+        return null
     }
 }

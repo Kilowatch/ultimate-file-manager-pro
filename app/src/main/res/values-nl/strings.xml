@@ -14211,7 +14211,40 @@ Stream foto\'s, muziek en video\'s naar smart-tv\'s en DLNA-mediaspelers op uw l
 </string>
     <string name="dlna_settings_info_notice">Configureer hoe uw apparaat op het lokale netwerk wordt getoond en kies mappen die u wilt delen. DLNA-mediashares zijn strikt alleen-lezen.</string>
     <string name="dlna_empty_shared_folders_desc">
-Tik op \'Map toevoegen\' om interne opslag-, SD-kaart- of USB-mappen te selecteren die u via DLNA wilt weergeven.
+Selecteer \'Map toevoegen\' om interne opslag, SD-kaart, USB of netwerkmappen te kiezen die u via DLNA wilt weergeven.
+</string>
+    <string name="dlna_port_info_dynamic">
+Poort %1$d · Ongecodeerde mediastreaming
+</string>
+    <string name="dlna_clipboard_label_server">
+DLNA-URL
+</string>
+    <string name="dlna_clipboard_label_renderer">
+DLNA-renderer
+</string>
+    <string name="dlna_folder_unsafe_path">
+Deze systeemmap kan niet worden gedeeld via DLNA
+</string>
+    <string name="dlna_name_required">
+Voer een geldige server- en renderernaam in
+</string>
+    <string name="dlna_remove_folder_cd">
+Verwijder %1$s
+</string>
+    <string name="dlna_status_scanning">
+Gedeelde mappen indexeren…
+</string>
+    <string name="dlna_status_no_media">
+0 afspeelbare media-items gevonden — controleer gedeelde mappen
+</string>
+    <string name="dlna_rescan_button">
+Opnieuw scannen
+</string>
+    <string name="dlna_folder_already_added">
+De map staat al in de gedeelde lijst
+</string>
+    <string name="dlna_status_indexed_items">
+Media-items geïndexeerd: %d
 </string>
 
     <!-- Smart Sort Modernization -->

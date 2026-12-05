@@ -100,7 +100,7 @@ class SafFile : File {
             } else if (p.startsWith("saf:/") && !p.startsWith("saf://")) {
                 p = "saf://" + p.removePrefix("saf:/")
             }
-            return p.trimEnd('/')
+            return if (p == "saf://" || p == "saf:///") p else p.trimEnd('/')
         }
 
         fun combineSafPath(parent: String, name: String): String {

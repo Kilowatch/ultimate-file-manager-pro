@@ -1,19 +1,33 @@
 package za.kilowatch.ultimatefilemanager.server
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import androidx.core.content.ContextCompat
 import io.ktor.http.*
+import io.ktor.http.content.OutgoingContent
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.w3c.dom.Element
+import org.w3c.dom.Node
+import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.network.DlnaSsdpEngine
+import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Embedded DLNA Media Server powered by Ktor Netty.
@@ -45,7 +59,11 @@ import java.io.IOException
  * - [DlnaSecurityFilter] provides connection limiting, rate limiting,
  *   and path-validation services that are all thread-safe.
  */
-class UfmDlnaServer(private val context: Context) {
+class UfmDlnaServer(context: Context) {
+
+    private val appContext: Context = context.applicationContext
+    private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val stopRequested = AtomicBoolean(false)
 
     companion object {
         const val TAG = "UfmDlnaServer"
@@ -56,6 +74,9 @@ class UfmDlnaServer(private val context: Context) {
 
         /** Buffer size (bytes) used for media file streaming. */
         private const val STREAM_BUFFER_SIZE = 65536
+
+        /** Hard cap on SOAP request bodies read into memory. */
+        private const val MAX_SOAP_BODY_BYTES = 65536
     }
 
     // -----------------------------------------------------------------
@@ -69,26 +90,55 @@ class UfmDlnaServer(private val context: Context) {
 
     private val notifyHandler = Handler(Looper.getMainLooper())
 
+    private fun buildAnnouncedNtTypes(): List<Pair<String, String>> {
+        val deviceType = "urn:schemas-upnp-org:device:MediaServer:1"
+        val cdsType = "urn:schemas-upnp-org:service:ContentDirectory:1"
+        val cmsType = "urn:schemas-upnp-org:service:ConnectionManager:1"
+        return listOf(
+            "upnp:rootdevice" to "uuid:$udn::upnp:rootdevice",
+            "uuid:$udn"       to "uuid:$udn",
+            deviceType        to "uuid:$udn::$deviceType",
+            cdsType           to "uuid:$udn::$cdsType",
+            cmsType           to "uuid:$udn::$cmsType"
+        )
+    }
+
+    private val cachedIconPng: ByteArray by lazy { renderServerIconPng() }
+
+    private fun renderServerIconPng(): ByteArray {
+        val size = 48
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        return try {
+            val canvas = Canvas(bitmap)
+            val drawable = ContextCompat.getDrawable(appContext, R.drawable.ic_dlna)
+                ?: ContextCompat.getDrawable(appContext, R.mipmap.ic_launcher)
+            drawable?.let {
+                it.setBounds(0, 0, size, size)
+                it.draw(canvas)
+            }
+            val out = ByteArrayOutputStream()
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            out.toByteArray()
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
     private val notifyRunnable = object : Runnable {
         override fun run() {
-            if (!isRunning) return
-            // Periodic keep-alive for all 3 UPnP NT types.
-            val nt = "urn:schemas-upnp-org:device:MediaServer:1"
-            val ntTypes = listOf(
-                "upnp:rootdevice" to "uuid:$udn::upnp:rootdevice",
-                "uuid:$udn"       to "uuid:$udn",
-                nt                to "uuid:$udn::$nt"
-            )
-            Thread {
-                if (!isRunning) return@Thread
+            if (!isRunning || stopRequested.get()) return
+            val ntTypes = buildAnnouncedNtTypes()
+            backgroundScope.launch {
+                if (!isRunning || stopRequested.get()) return@launch
                 for ((ntVal, usnVal) in ntTypes) {
                     DlnaSsdpEngine.sendNotifyAlive(
                         nt = ntVal,
                         usn = usnVal,
-                        location = serverLocation
+                        location = serverLocation,
+                        bypassRateLimit = true
                     )
                 }
-            }.start()
+            }
             notifyHandler.postDelayed(this, NOTIFY_INTERVAL_MS)
         }
     }
@@ -116,14 +166,19 @@ class UfmDlnaServer(private val context: Context) {
             Log.w(TAG, "DLNA server already running")
             return true
         }
+        stopRequested.set(false)
 
-        val port = DlnaServerPrefs.getDlnaServerPort(context)
+        val port = DlnaServerPrefs.getDlnaServerPort(appContext)
+        var ssdpAcquired = false
 
         return try {
             ktorServer = embeddedServer(Netty, port = port, host = bindAddress) {
                 routing {
                     get("/description.xml") {
                         handleDeviceDescription(call)
+                    }
+                    get("/icon.png") {
+                        handleIcon(call)
                     }
                     get("/ContentDirectory.xml") {
                         handleContentDirectoryScpd(call)
@@ -137,6 +192,12 @@ class UfmDlnaServer(private val context: Context) {
                     post("/cms/control") {
                         handleCmsControl(call)
                     }
+                    route("/cds/event") {
+                        handle { handleGenaEvent(call) }
+                    }
+                    route("/cms/event") {
+                        handle { handleGenaEvent(call) }
+                    }
                     get("/media/{id}") {
                         handleMediaStream(call)
                     }
@@ -147,32 +208,33 @@ class UfmDlnaServer(private val context: Context) {
             }
             ktorServer?.start(wait = false)
 
+            if (stopRequested.get()) {
+                cleanupStartupAbort(ssdpAcquired)
+                return false
+            }
+
             serverLocation = "http://$bindAddress:$port/description.xml"
 
             // Initialize media index and trigger background scan
-            val folders = DlnaServerPrefs.getSharedFolders(context)
-            DlnaMediaIndex.initialize(context, folders)
+            val folders = DlnaServerPrefs.getSharedFolders(appContext)
+            DlnaMediaIndex.initialize(appContext, folders)
             DlnaMediaIndex.rescan()
             Log.i(TAG, "Media index scan started for ${folders.size} folder(s)")
 
-            // Initialize SSDP engine (multicast socket, join group, acquire lock)
-            val ssdpOk = DlnaSsdpEngine.initialize(context, bindAddress)
+            // Acquire SSDP engine (multicast socket, join group, acquire lock)
+            val ssdpOk = DlnaSsdpEngine.acquire(appContext, bindAddress, "dlna_server")
+            ssdpAcquired = ssdpOk
             Log.i(TAG, "SSDP engine initialization: ${if (ssdpOk) "OK" else "FAILED"}")
 
-            // UPnP 1.0 §1.2.2: send NOTIFY for all 3 NT types in order:
-            //   1. upnp:rootdevice
-            //   2. uuid:<UDN>  (device-specific)
-            //   3. urn:...device:MediaServer:1  (device type)
-            // bypassRateLimit=true ensures all 3 packets are sent during the burst
-            // (the rate-limiter would otherwise silently drop bursts 2 and 3).
-            val nt = "urn:schemas-upnp-org:device:MediaServer:1"
+            // UPnP 1.0 §1.2.2: send NOTIFY for all 5 NT types (rootdevice, uuid,
+            // device type, ContentDirectory:1, ConnectionManager:1).
             val notifyLocation = serverLocation
-            val ntTypes = listOf(
-                "upnp:rootdevice" to "uuid:$udn::upnp:rootdevice",
-                "uuid:$udn"       to "uuid:$udn",
-                nt                to "uuid:$udn::$nt"
-            )
+            val ntTypes = buildAnnouncedNtTypes()
             for (i in 0 until 3) {
+                if (stopRequested.get()) {
+                    cleanupStartupAbort(ssdpAcquired)
+                    return false
+                }
                 for ((ntVal, usnVal) in ntTypes) {
                     DlnaSsdpEngine.sendNotifyAlive(
                         nt = ntVal,
@@ -182,7 +244,20 @@ class UfmDlnaServer(private val context: Context) {
                     )
                 }
                 Log.d(TAG, "Sent SSDP NOTIFY alive burst ${i + 1}/3")
-                if (i < 2) Thread.sleep(1000L)
+                if (i < 2) {
+                    try {
+                        Thread.sleep(1000L)
+                    } catch (_: InterruptedException) {
+                        Thread.currentThread().interrupt()
+                        cleanupStartupAbort(ssdpAcquired)
+                        return false
+                    }
+                }
+            }
+
+            if (stopRequested.get()) {
+                cleanupStartupAbort(ssdpAcquired)
+                return false
             }
 
             // Schedule periodic announcements
@@ -193,10 +268,26 @@ class UfmDlnaServer(private val context: Context) {
             true
         } catch (e: Exception) {
             Log.e(TAG, "Failed to start DLNA server on $bindAddress:$port", e)
-            ktorServer = null
-            isRunning = false
+            cleanupStartupAbort(ssdpAcquired)
             false
         }
+    }
+
+    private fun cleanupStartupAbort(ssdpAcquired: Boolean) {
+        notifyHandler.removeCallbacks(notifyRunnable)
+        if (ssdpAcquired) {
+            for ((ntVal, usnVal) in buildAnnouncedNtTypes()) {
+                DlnaSsdpEngine.sendByeBye(nt = ntVal, usn = usnVal)
+            }
+            DlnaSsdpEngine.release("dlna_server")
+        }
+        try {
+            ktorServer?.stop(500, 1000)
+        } catch (e: Exception) {
+            Log.w(TAG, "Error stopping Ktor after aborted start", e)
+        }
+        ktorServer = null
+        isRunning = false
     }
 
     /**
@@ -204,16 +295,21 @@ class UfmDlnaServer(private val context: Context) {
      * NOTIFY loop, and shuts down the Ktor server gracefully.
      */
     fun stop() {
-        if (!isRunning) {
-            Log.w(TAG, "DLNA server already stopped")
+        val wasStopRequested = stopRequested.getAndSet(true)
+        if (!isRunning && ktorServer == null) {
+            if (!wasStopRequested) {
+                Log.w(TAG, "DLNA server already stopped")
+            }
             return
         }
 
-        // Send SSDP byebye so control points know we are going away
-        DlnaSsdpEngine.sendByeBye(
-            nt = "urn:schemas-upnp-org:device:MediaServer:1",
-            usn = "uuid:$udn::urn:schemas-upnp-org:device:MediaServer:1"
-        )
+        isRunning = false
+
+        // Send SSDP byebye for all 5 announced NT types so no stale USNs remain
+        for ((ntVal, usnVal) in buildAnnouncedNtTypes()) {
+            DlnaSsdpEngine.sendByeBye(nt = ntVal, usn = usnVal)
+        }
+        DlnaSsdpEngine.release("dlna_server")
 
         // Stop the periodic NOTIFY loop
         notifyHandler.removeCallbacks(notifyRunnable)
@@ -225,11 +321,53 @@ class UfmDlnaServer(private val context: Context) {
             Log.e(TAG, "Error stopping Ktor server", e)
         }
         ktorServer = null
-        isRunning = false
         Log.i(TAG, "DLNA server stopped")
     }
 
+    /**
+     * Reloads configured shared folders from [DlnaServerPrefs] and triggers
+     * a background rescan while the server continues running.
+     */
+    fun reloadFoldersAndRescan() {
+        val folders = DlnaServerPrefs.getSharedFolders(appContext)
+        DlnaMediaIndex.initialize(appContext, folders)
+        DlnaMediaIndex.rescan()
+        Log.i(TAG, "Reloaded ${folders.size} shared folder(s) and triggered rescan")
+    }
+
     // ── Route Handlers ───────────────────────────────────────────────────────
+
+    private suspend fun handleIcon(call: ApplicationCall) {
+        if (!acquireConnection(call)) return
+        try {
+            call.respondBytes(cachedIconPng, contentType = ContentType.Image.PNG)
+        } finally {
+            releaseConnection()
+        }
+    }
+
+    private suspend fun handleGenaEvent(call: ApplicationCall) {
+        if (!acquireConnection(call)) return
+        try {
+            val method = call.request.httpMethod.value.uppercase()
+            when (method) {
+                "SUBSCRIBE" -> {
+                    val sid = call.request.headers["SID"] ?: "uuid:${java.util.UUID.randomUUID()}"
+                    call.response.header("SID", sid)
+                    call.response.header("TIMEOUT", "Second-1800")
+                    call.respond(HttpStatusCode.OK)
+                }
+                "UNSUBSCRIBE" -> {
+                    call.respond(HttpStatusCode.OK)
+                }
+                else -> {
+                    call.respond(HttpStatusCode.MethodNotAllowed)
+                }
+            }
+        } finally {
+            releaseConnection()
+        }
+    }
 
     /**
      * GET /description.xml — UPnP device description.
@@ -237,7 +375,7 @@ class UfmDlnaServer(private val context: Context) {
     private suspend fun handleDeviceDescription(call: ApplicationCall) {
         if (!acquireConnection(call)) return
         try {
-            val serverName = DlnaServerPrefs.getDlnaServerName(context)
+            val serverName = DlnaServerPrefs.getDlnaServerName(appContext)
             val description = buildDeviceDescription(serverName)
             call.respondText(description, contentType = ContentType.Text.Xml)
         } finally {
@@ -275,33 +413,61 @@ class UfmDlnaServer(private val context: Context) {
         }
     }
 
+    private suspend fun receiveBoundedSoapBytes(call: ApplicationCall, headersMap: Map<String, String>): ByteArray? {
+        val declaredLength = call.request.headers[HttpHeaders.ContentLength]?.toLongOrNull()
+        if (declaredLength != null && declaredLength > MAX_SOAP_BODY_BYTES) {
+            return null
+        }
+        if (!DlnaSecurityFilter.validateRequestSize(headersMap, null)) {
+            return null
+        }
+        val bytes = withContext(Dispatchers.IO) {
+            val stream = call.receiveStream()
+            val out = ByteArrayOutputStream()
+            val buf = ByteArray(4096)
+            var total = 0
+            while (true) {
+                val n = stream.read(buf)
+                if (n == -1) break
+                total += n
+                if (total > MAX_SOAP_BODY_BYTES) {
+                    return@withContext null
+                }
+                out.write(buf, 0, n)
+            }
+            out.toByteArray()
+        } ?: return null
+        if (!DlnaSecurityFilter.validateRequestSize(headersMap, bytes)) {
+            return null
+        }
+        return bytes
+    }
+
     /**
      * POST /cds/control — ContentDirectory SOAP action dispatch.
      */
     private suspend fun handleCdsControl(call: ApplicationCall) {
         if (!acquireConnection(call)) return
         try {
-            val bodyText = call.receiveText()
-            val bodyBytes = bodyText.toByteArray(Charsets.UTF_8)
-
-            // Validate request size before parsing
             val headersMap = buildHeadersMap(call)
-            if (!DlnaSecurityFilter.validateRequestSize(headersMap, bodyBytes)) {
+            val bodyBytes = receiveBoundedSoapBytes(call, headersMap)
+            if (bodyBytes == null) {
                 call.respondText("Payload Too Large", status = HttpStatusCode(413, "Payload Too Large"))
                 return
             }
 
             val soapActionHeader = call.request.headers["SOAPACTION"] ?: ""
             val sourceIp = call.request.local.remoteHost
-            val actionName = extractSoapActionName(soapActionHeader)
-
             val soapBody = DlnaXmlParser.parseSoapBody(bodyBytes.inputStream())
+            val actionName = extractSoapActionName(soapActionHeader).ifBlank {
+                extractActionNameFromBody(soapBody)
+            }
 
-            val allowedRoots = DlnaServerPrefs.getSharedFolders(context).map { it.uri }
+            val allowedRoots = DlnaServerPrefs.getSharedFolders(appContext).map { it.uri }
 
             // Strip "/description.xml" to get the base URL for media streams
             val mediaBaseUrl = serverLocation.removeSuffix("/description.xml")
-            val responseXml = DlnaContentDirectory.handleSoapAction(
+            val result = DlnaContentDirectory.handleSoapActionWithStatus(
                 actionName = actionName,
                 soapBody = soapBody,
                 sourceIp = sourceIp,
@@ -309,12 +475,20 @@ class UfmDlnaServer(private val context: Context) {
                 baseUrl = mediaBaseUrl
             )
 
-            call.respondText(responseXml, contentType = ContentType.Text.Xml)
+            call.response.header("EXT", "")
+            val status = if (result.isFault) HttpStatusCode.InternalServerError else HttpStatusCode.OK
+            call.respondText(
+                text = result.xml,
+                contentType = ContentType.Text.Xml.withCharset(Charsets.UTF_8),
+                status = status
+            )
         } catch (e: Exception) {
             Log.e(TAG, "Error handling CDS control action", e)
+            call.response.header("EXT", "")
             call.respondText(
-                buildSoapFault("Internal server error"),
-                contentType = ContentType.Text.Xml
+                text = buildSoapFault("Internal server error"),
+                contentType = ContentType.Text.Xml.withCharset(Charsets.UTF_8),
+                status = HttpStatusCode.InternalServerError
             )
         } finally {
             releaseConnection()
@@ -327,28 +501,35 @@ class UfmDlnaServer(private val context: Context) {
     private suspend fun handleCmsControl(call: ApplicationCall) {
         if (!acquireConnection(call)) return
         try {
-            val bodyText = call.receiveText()
-            val bodyBytes = bodyText.toByteArray(Charsets.UTF_8)
-
             val headersMap = buildHeadersMap(call)
-            if (!DlnaSecurityFilter.validateRequestSize(headersMap, bodyBytes)) {
+            val bodyBytes = receiveBoundedSoapBytes(call, headersMap)
+            if (bodyBytes == null) {
                 call.respondText("Payload Too Large", status = HttpStatusCode(413, "Payload Too Large"))
                 return
             }
 
             val soapActionHeader = call.request.headers["SOAPACTION"] ?: ""
-            val actionName = extractSoapActionName(soapActionHeader)
-
             val soapBody = DlnaXmlParser.parseSoapBody(bodyBytes.inputStream())
+            val actionName = extractSoapActionName(soapActionHeader).ifBlank {
+                extractActionNameFromBody(soapBody)
+            }
 
             val responseXml = DlnaConnectionManager.handleSoapAction(actionName, soapBody)
+            val isFault = responseXml.contains("<s:Fault>")
 
-            call.respondText(responseXml, contentType = ContentType.Text.Xml)
+            call.response.header("EXT", "")
+            call.respondText(
+                text = responseXml,
+                contentType = ContentType.Text.Xml.withCharset(Charsets.UTF_8),
+                status = if (isFault) HttpStatusCode.InternalServerError else HttpStatusCode.OK
+            )
         } catch (e: Exception) {
             Log.e(TAG, "Error handling CMS control action", e)
+            call.response.header("EXT", "")
             call.respondText(
-                buildSoapFault("Internal server error"),
-                contentType = ContentType.Text.Xml
+                text = buildSoapFault("Internal server error"),
+                contentType = ContentType.Text.Xml.withCharset(Charsets.UTF_8),
+                status = HttpStatusCode.InternalServerError
             )
         } finally {
             releaseConnection()
@@ -368,13 +549,13 @@ class UfmDlnaServer(private val context: Context) {
             }
 
             val mediaItem = DlnaMediaIndex.getItem(id)
-            if (mediaItem == null) {
+            if (mediaItem == null || mediaItem.isContainer || mediaItem.mimeType.isBlank()) {
                 call.respond(HttpStatusCode.NotFound)
                 return
             }
 
             // Validate the item's path against allowed roots
-            val allowedRoots = DlnaServerPrefs.getSharedFolders(context).map { it.uri }
+            val allowedRoots = DlnaServerPrefs.getSharedFolders(appContext).map { it.uri }
             val validatedPath = DlnaSecurityFilter.validatePath(mediaItem.uri, allowedRoots)
             if (validatedPath == null) {
                 call.respond(HttpStatusCode.Forbidden)
@@ -410,12 +591,12 @@ class UfmDlnaServer(private val context: Context) {
             }
 
             val mediaItem = DlnaMediaIndex.getItem(id)
-            if (mediaItem == null) {
+            if (mediaItem == null || mediaItem.isContainer || mediaItem.mimeType.isBlank()) {
                 call.respond(HttpStatusCode.NotFound)
                 return
             }
 
-            val allowedRoots = DlnaServerPrefs.getSharedFolders(context).map { it.uri }
+            val allowedRoots = DlnaServerPrefs.getSharedFolders(appContext).map { it.uri }
             val validatedPath = DlnaSecurityFilter.validatePath(mediaItem.uri, allowedRoots)
             if (validatedPath == null) {
                 call.respond(HttpStatusCode.Forbidden)
@@ -431,10 +612,17 @@ class UfmDlnaServer(private val context: Context) {
                 return
             }
 
-            call.response.header(HttpHeaders.ContentType, mediaItem.mimeType)
-            call.response.header(HttpHeaders.ContentLength, mediaItem.size)
-            call.response.header(HttpHeaders.AcceptRanges, "bytes")
-            call.respond(HttpStatusCode.OK)
+            val parsedContentType = ContentType.parse(mediaItem.mimeType)
+            call.respond(object : OutgoingContent.NoContent() {
+                override val status: HttpStatusCode = HttpStatusCode.OK
+                override val contentType: ContentType = parsedContentType
+                override val contentLength: Long = mediaItem.size
+                override val headers: Headers = Headers.build {
+                    append(HttpHeaders.AcceptRanges, "bytes")
+                    append("transferMode.dlna.org", "Streaming")
+                    append("contentFeatures.dlna.org", DlnaXmlParser.DLNA_CONTENT_FEATURES)
+                }
+            })
         } finally {
             releaseConnection()
         }
@@ -452,54 +640,69 @@ class UfmDlnaServer(private val context: Context) {
     ) {
         val fileSize = mediaItem.size
         val rangeHeader = call.request.headers[HttpHeaders.Range]
-        val range = parseRangeHeader(rangeHeader, fileSize)
+        val rangeOutcome = parseRangeHeader(rangeHeader, fileSize)
+        if (rangeOutcome is RangeParseResult.Unsatisfiable) {
+            call.response.header(HttpHeaders.ContentRange, "bytes */$fileSize")
+            call.respond(HttpStatusCode.RequestedRangeNotSatisfiable)
+            return
+        }
 
-        var inputStream: InputStream? = null
+        val parsedContentType = ContentType.parse(mediaItem.mimeType)
+        val startOffset = when (rangeOutcome) {
+            is RangeParseResult.Satisfiable -> rangeOutcome.start
+            else -> 0L
+        }
+
+        val openedStream: InputStream = try {
+            withContext(Dispatchers.IO) {
+                UfmFileSystemBridge.openInputStream(appContext, mediaItem.uri, startOffset)
+            }
+        } catch (e: IOException) {
+            Log.w(TAG, "Unable to open media stream for ${mediaItem.id}", e)
+            call.respond(HttpStatusCode.NotFound)
+            return
+        } catch (e: Exception) {
+            Log.e(TAG, "Error opening media stream for ${mediaItem.id}", e)
+            call.respond(HttpStatusCode.InternalServerError)
+            return
+        }
+
         try {
-            if (range != null) {
-                val (start, end) = range
+            if (rangeOutcome is RangeParseResult.Satisfiable) {
+                val start = rangeOutcome.start
+                val end = rangeOutcome.end
                 val contentLength = end - start + 1
 
-                inputStream = UfmFileSystemBridge.openInputStream(
-                    context, mediaItem.uri, start
-                )
-
-                // RFC 7233: a successful response to a Range request MUST use 206 Partial Content.
-                // Responding with 200 OK causes VLC (and most DLNA clients) to treat the server
-                // as not supporting range requests and immediately disconnect.
-                call.response.status(HttpStatusCode.PartialContent)
                 call.response.header(HttpHeaders.ContentRange, "bytes $start-$end/$fileSize")
-                call.response.header(HttpHeaders.ContentLength, contentLength)
                 call.response.header(HttpHeaders.AcceptRanges, "bytes")
+                call.response.header("transferMode.dlna.org", "Streaming")
+                call.response.header("contentFeatures.dlna.org", DlnaXmlParser.DLNA_CONTENT_FEATURES)
 
-                // Stream the requested byte range in 64KB chunks
-                call.respondOutputStream(ContentType.parse(mediaItem.mimeType), HttpStatusCode.PartialContent) {
+                call.respondOutputStream(parsedContentType, HttpStatusCode.PartialContent, contentLength) {
                     val buf = ByteArray(STREAM_BUFFER_SIZE)
                     var remaining = contentLength
-                    inputStream.use { stream ->
+                    openedStream.use { stream ->
                         while (remaining > 0) {
                             val toRead = minOf(buf.size.toLong(), remaining).toInt()
                             val n = stream.read(buf, 0, toRead)
                             if (n == -1) break
-                            // WriterScope.write only accepts ByteArray (no offset)
-                            write(if (n == buf.size) buf else buf.copyOf(n))
+                            write(buf, 0, n)
                             remaining -= n
                         }
                     }
                 }
             } else {
-                inputStream = UfmFileSystemBridge.openInputStream(
-                    context, mediaItem.uri, 0
-                )
+                call.response.header(HttpHeaders.AcceptRanges, "bytes")
+                call.response.header("transferMode.dlna.org", "Streaming")
+                call.response.header("contentFeatures.dlna.org", DlnaXmlParser.DLNA_CONTENT_FEATURES)
 
-                // Stream entire file in 64KB chunks
-                call.response.header(HttpHeaders.ContentLength, fileSize)
-                call.respondOutputStream(ContentType.parse(mediaItem.mimeType)) {
+                val lengthOpt = if (fileSize >= 0L) fileSize else null
+                call.respondOutputStream(parsedContentType, HttpStatusCode.OK, lengthOpt) {
                     val buf = ByteArray(STREAM_BUFFER_SIZE)
-                    inputStream.use { stream ->
+                    openedStream.use { stream ->
                         var n: Int
                         while (stream.read(buf).also { n = it } != -1) {
-                            write(if (n == buf.size) buf else buf.copyOf(n))
+                            write(buf, 0, n)
                         }
                     }
                 }
@@ -511,7 +714,7 @@ class UfmDlnaServer(private val context: Context) {
             Log.e(TAG, "Error streaming media: ${mediaItem.id}", e)
         } finally {
             try {
-                inputStream?.close()
+                openedStream.close()
             } catch (e: Exception) {
                 Log.w(TAG, "Error closing input stream for ${mediaItem.id}", e)
             }
@@ -569,18 +772,43 @@ class UfmDlnaServer(private val context: Context) {
     private fun extractSoapActionName(soapAction: String): String {
         val cleaned = soapAction.trim().trim('"')
         val hashIndex = cleaned.lastIndexOf('#')
-        return if (hashIndex >= 0) {
-            cleaned.substring(hashIndex + 1)
-        } else {
-            cleaned
+        return when {
+            hashIndex >= 0 -> cleaned.substring(hashIndex + 1).trim()
+            cleaned.startsWith("urn:", ignoreCase = true) -> ""
+            else -> cleaned
         }
+    }
+
+    private fun extractActionNameFromBody(envelope: Element): String {
+        var child = envelope.firstChild
+        var body: Element? = null
+        while (child != null) {
+            if (child.nodeType == Node.ELEMENT_NODE) {
+                val el = child as Element
+                if (el.localName == "Body" || el.tagName == "Body" || el.tagName.endsWith(":Body")) {
+                    body = el
+                    break
+                }
+            }
+            child = child.nextSibling
+        }
+        val target = body ?: envelope
+        var actionNode = target.firstChild
+        while (actionNode != null) {
+            if (actionNode.nodeType == Node.ELEMENT_NODE) {
+                val el = actionNode as Element
+                return el.localName ?: el.tagName.substringAfter(':')
+            }
+            actionNode = actionNode.nextSibling
+        }
+        return ""
     }
 
     /**
      * Builds a minimal SOAP 1.1 fault envelope for internal error responses.
      */
     private fun buildSoapFault(message: String): String {
-        val safeMessage = DlnaXmlParser.sanitizeXmlText(message)
+        val safeMessage = DlnaXmlParser.encodeXmlText(DlnaXmlParser.stripControlChars(message))
         return """<?xml version="1.0" encoding="UTF-8"?>
 <s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"
             s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
@@ -595,25 +823,26 @@ class UfmDlnaServer(private val context: Context) {
 
     // ── Range Header Parser ─────────────────────────────────────────────────
 
+    internal sealed interface RangeParseResult {
+        data object Absent : RangeParseResult
+        data class Satisfiable(val start: Long, val end: Long) : RangeParseResult
+        data object Unsatisfiable : RangeParseResult
+    }
+
     /**
-     * Parses an HTTP Range header and returns the (start, end) byte range,
-     * or `null` if the header is absent or cannot be parsed.
-     *
-     * Supported formats:
-     * - `bytes=0-499`   explicit range
-     * - `bytes=500-`    open-ended (from 500 to end of file)
-     * - `bytes=-500`    suffix (last 500 bytes)
+     * Parses an HTTP Range header and returns [RangeParseResult].
      */
-    private fun parseRangeHeader(
+    internal fun parseRangeHeader(
         rangeHeader: String?,
         fileSize: Long
-    ): Pair<Long, Long>? {
-        if (rangeHeader == null) return null
-        if (!rangeHeader.startsWith("bytes=", ignoreCase = true)) return null
+    ): RangeParseResult {
+        if (rangeHeader == null) return RangeParseResult.Absent
+        if (fileSize <= 0L) return RangeParseResult.Unsatisfiable
+        if (!rangeHeader.startsWith("bytes=", ignoreCase = true)) return RangeParseResult.Unsatisfiable
 
         val range = rangeHeader.substringAfter("bytes=").trim()
         val parts = range.split("-")
-        if (parts.size != 2) return null
+        if (parts.size != 2) return RangeParseResult.Unsatisfiable
 
         val startStr = parts[0].trim()
         val endStr = parts[1].trim()
@@ -621,24 +850,24 @@ class UfmDlnaServer(private val context: Context) {
         return when {
             // Suffix range: "-500" → last 500 bytes
             startStr.isEmpty() && endStr.isNotEmpty() -> {
-                val suffixLength = endStr.toLongOrNull() ?: return null
-                if (suffixLength <= 0) return null
+                val suffixLength = endStr.toLongOrNull() ?: return RangeParseResult.Unsatisfiable
+                if (suffixLength <= 0L) return RangeParseResult.Unsatisfiable
                 val start = maxOf(0L, fileSize - suffixLength)
-                Pair(start, fileSize - 1)
+                RangeParseResult.Satisfiable(start, fileSize - 1)
             }
             // Explicit or open-ended range: "0-499" or "500-"
             startStr.isNotEmpty() -> {
-                val start = startStr.toLongOrNull() ?: return null
-                if (start < 0 || start >= fileSize) return null
+                val start = startStr.toLongOrNull() ?: return RangeParseResult.Unsatisfiable
+                if (start < 0L || start >= fileSize) return RangeParseResult.Unsatisfiable
                 val end = if (endStr.isNotEmpty()) {
-                    endStr.toLongOrNull() ?: return null
+                    endStr.toLongOrNull() ?: return RangeParseResult.Unsatisfiable
                 } else {
                     fileSize - 1
                 }
-                if (end < start) return null
-                Pair(start, minOf(end, fileSize - 1))
+                if (end < start) return RangeParseResult.Unsatisfiable
+                RangeParseResult.Satisfiable(start, minOf(end, fileSize - 1))
             }
-            else -> null
+            else -> RangeParseResult.Unsatisfiable
         }
     }
 
@@ -649,7 +878,7 @@ class UfmDlnaServer(private val context: Context) {
      * device.
      */
     private fun buildDeviceDescription(friendlyName: String): String {
-        val safeName = DlnaXmlParser.sanitizeXmlText(friendlyName)
+        val safeName = DlnaXmlParser.encodeXmlText(DlnaXmlParser.stripControlChars(friendlyName))
         return """<?xml version="1.0"?>
 <root xmlns="urn:schemas-upnp-org:device-1-0">
   <specVersion>
@@ -658,6 +887,7 @@ class UfmDlnaServer(private val context: Context) {
   </specVersion>
   <device>
     <deviceType>urn:schemas-upnp-org:device:MediaServer:1</deviceType>
+    <dlna:X_DLNADOC xmlns:dlna="urn:schemas-dlna-org:device-1-0">DMS-1.50</dlna:X_DLNADOC>
     <friendlyName>$safeName</friendlyName>
     <manufacturer>UFM</manufacturer>
     <manufacturerURL></manufacturerURL>
@@ -668,7 +898,7 @@ class UfmDlnaServer(private val context: Context) {
         <mimetype>image/png</mimetype>
         <width>48</width>
         <height>48</height>
-        <depth>24</depth>
+        <depth>32</depth>
         <url>/icon.png</url>
       </icon>
     </iconList>

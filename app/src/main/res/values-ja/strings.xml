@@ -14481,7 +14481,40 @@ DLNA サービス
 ローカルネットワーク上でのデバイスの表示方法を設定し、共有するディレクトリを選択します。DLNA メディア共有は厳密に読み取り専用です。
 </string>
     <string name="dlna_empty_shared_folders_desc">
-「フォルダーを追加」をタップして、DLNA 経由で公開する内部ストレージ、SD カード、USB フォルダーを選択します。
+「フォルダーの追加」を選択して、DLNA 経由で公開する内部ストレージ、SD カード、USB、またはネットワーク フォルダーを選択します。
+</string>
+    <string name="dlna_port_info_dynamic">
+ポート %1$d · 暗号化されていないメディア ストリーミング
+</string>
+    <string name="dlna_clipboard_label_server">
+DLNA URL
+</string>
+    <string name="dlna_clipboard_label_renderer">
+DLNA レンダラー
+</string>
+    <string name="dlna_folder_unsafe_path">
+このシステムフォルダーはDLNA経由で共有できません
+</string>
+    <string name="dlna_name_required">
+有効なサーバーとレンダラー名を入力してください
+</string>
+    <string name="dlna_remove_folder_cd">
+%1$s を削除します
+</string>
+    <string name="dlna_status_scanning">
+共有フォルダーのインデックスを作成しています…
+</string>
+    <string name="dlna_status_no_media">
+再生可能なメディア アイテムが 0 件見つかりました - 共有フォルダーを確認してください
+</string>
+    <string name="dlna_rescan_button">
+再スキャン
+</string>
+    <string name="dlna_folder_already_added">
+フォルダーはすでに共有リストにあります
+</string>
+    <string name="dlna_status_indexed_items">
+インデックス付けされたメディア アイテム: %d
 </string>
 
     <!-- Smart Sort Modernization -->

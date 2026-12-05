@@ -5110,7 +5110,18 @@
     <string name="dlna_section_shared_folders">Shared Directories</string>
     <string name="dlna_info_notice">Stream photos, music, and videos to smart TVs and DLNA media players on your local Wi-Fi network, or allow other devices to cast media to this device.</string>
     <string name="dlna_settings_info_notice">Configure how your device appears on the local network and choose directories to share. DLNA media shares are strictly read-only.</string>
-    <string name="dlna_empty_shared_folders_desc">Tap \'Add Folder\' to select internal storage, SD card, or USB folders to expose via DLNA.</string>
+    <string name="dlna_empty_shared_folders_desc">Select \'Add Folder\' to choose internal storage, SD card, USB, or network folders to expose via DLNA.</string>
+    <string name="dlna_port_info_dynamic">Port %1$d · Unencrypted media streaming</string>
+    <string name="dlna_clipboard_label_server">DLNA URL</string>
+    <string name="dlna_clipboard_label_renderer">DLNA Renderer</string>
+    <string name="dlna_folder_unsafe_path">This system folder cannot be shared via DLNA</string>
+    <string name="dlna_name_required">Please enter a valid server and renderer name</string>
+    <string name="dlna_remove_folder_cd">Remove %1$s</string>
+    <string name="dlna_status_scanning">Indexing shared folders…</string>
+    <string name="dlna_status_no_media">0 playable media items found — check shared folders</string>
+    <string name="dlna_rescan_button">Rescan</string>
+    <string name="dlna_folder_already_added">Folder is already in the shared list</string>
+    <string name="dlna_status_indexed_items">Media items indexed: %d</string>
 
     <!-- Smart Sort Modernization -->
     <string name="smart_sort_empty">No storage drives found</string>

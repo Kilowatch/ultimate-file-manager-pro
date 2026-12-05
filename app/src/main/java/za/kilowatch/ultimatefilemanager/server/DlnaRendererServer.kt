@@ -253,7 +253,7 @@ class DlnaRendererServer(private val context: Context) {
             // already taken by another app), the renderer cannot be discovered at all.
             // Surface the error clearly and abort startup rather than running silently
             // invisible on the network.
-            val ssdpOk = DlnaSsdpEngine.initialize(context, bindAddress)
+            val ssdpOk = DlnaSsdpEngine.acquire(context.applicationContext, bindAddress, "dlna_renderer")
             Log.i(TAG, "SSDP engine initialization: ${if (ssdpOk) "OK" else "FAILED"}")
             if (!ssdpOk) {
                 Log.e(TAG, "Aborting renderer start — SSDP engine could not bind port 1900. " +
@@ -362,6 +362,7 @@ class DlnaRendererServer(private val context: Context) {
             Log.e(TAG, "Error stopping Ktor server", e)
         }
         ktorServer = null
+        DlnaSsdpEngine.release("dlna_renderer")
 
         // Reset playback state
         transportState = TransportState.STOPPED

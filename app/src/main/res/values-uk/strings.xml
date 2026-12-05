@@ -14481,7 +14481,40 @@ GPS-геотег не знайдено
 Налаштуйте, як ваш пристрій відображається в локальній мережі, і виберіть папки для спільного доступу. Медіаресурси DLNA суворо доступні лише для читання.
 </string>
     <string name="dlna_empty_shared_folders_desc">
-Торкніться \"Додати папку\", щоб вибрати внутрішнє сховище, SD-картку або USB-папки для доступу через DLNA.
+Виберіть «Додати папку», щоб вибрати внутрішню пам’ять, SD-карту, USB або мережеві папки для доступу через DLNA.
+</string>
+    <string name="dlna_port_info_dynamic">
+Порт %1$d · Незашифроване потокове передавання медіа
+</string>
+    <string name="dlna_clipboard_label_server">
+URL-адреса DLNA
+</string>
+    <string name="dlna_clipboard_label_renderer">
+Рендерер DLNA
+</string>
+    <string name="dlna_folder_unsafe_path">
+Ця системна папка не може бути спільною через DLNA
+</string>
+    <string name="dlna_name_required">
+Введіть дійсне ім’я сервера та рендерера
+</string>
+    <string name="dlna_remove_folder_cd">
+Видалити %1$s
+</string>
+    <string name="dlna_status_scanning">
+Індексація спільних папок…
+</string>
+    <string name="dlna_status_no_media">
+Знайдено 0 мультимедійних елементів, які можна відтворити — перевірте спільні папки
+</string>
+    <string name="dlna_rescan_button">
+Повторне сканування
+</string>
+    <string name="dlna_folder_already_added">
+Папка вже є в спільному списку
+</string>
+    <string name="dlna_status_indexed_items">
+Проіндексовано мультимедійні елементи: %d
 </string>
 
     <!-- Smart Sort Modernization -->

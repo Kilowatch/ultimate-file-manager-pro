@@ -52,6 +52,15 @@ object SafTreeManager {
 
     fun invalidatePath(path: String) {
         val norm = normalizePath(path)
+        invalidateSingleKey(norm)
+        if (norm.startsWith("saf:///")) {
+            invalidateSingleKey(norm.removePrefix("saf://"))
+        } else if (norm.startsWith("/")) {
+            invalidateSingleKey("saf://$norm")
+        }
+    }
+
+    private fun invalidateSingleKey(norm: String) {
         docIdCache.remove(norm)
         docUriCache.remove(norm)
         treeUriCache.remove(norm)
@@ -143,6 +152,9 @@ object SafTreeManager {
 
     fun hasTreePermissionForPath(context: Context, path: String): Boolean {
         val norm = normalizePath(path)
+        if (norm.startsWith("saf:///")) {
+            return hasTreePermissionForPath(context, norm.removePrefix("saf://"))
+        }
         if (norm.startsWith("saf://")) {
             val locationId = norm.removePrefix("saf://").substringBefore('/')
             val location = SafLocationRepository.getLocationById(context, locationId)
@@ -164,6 +176,9 @@ object SafTreeManager {
 
     fun getTreeUriForPath(context: Context, path: String): Uri? {
         val norm = normalizePath(path)
+        if (norm.startsWith("saf:///")) {
+            return getTreeUriForPath(context, norm.removePrefix("saf://"))
+        }
         if (norm.startsWith("saf://")) {
             val locationId = norm.removePrefix("saf://").substringBefore('/')
             val location = SafLocationRepository.getLocationById(context, locationId) ?: return null
@@ -185,6 +200,15 @@ object SafTreeManager {
         val cachedDocId = docIdCache[norm]
         if (cachedTree != null && cachedDocId != null) {
             return Pair(cachedTree, cachedDocId)
+        }
+
+        if (norm.startsWith("saf:///")) {
+            val resolved = resolveTreeAndDocId(context, norm.removePrefix("saf://"))
+            if (resolved != null) {
+                treeUriCache[norm] = resolved.first
+                docIdCache[norm] = resolved.second
+            }
+            return resolved
         }
 
         if (norm.startsWith("saf://")) {
@@ -257,10 +281,10 @@ object SafTreeManager {
                     )?.use { cursor ->
                         val idCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
                         val nameCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-                        while (cursor.moveToNext()) {
-                            val childId = cursor.getString(idCol)
-                            val name = cursor.getString(nameCol)
-                            if (name != null) {
+                        if (idCol != -1 && nameCol != -1) {
+                            while (cursor.moveToNext()) {
+                                val childId = cursor.getString(idCol) ?: continue
+                                val name = cursor.getString(nameCol) ?: continue
                                 val p = "$currentPath/$name"
                                 treeUriCache[p] = treeUri
                                 docIdCache[p] = childId
@@ -349,10 +373,10 @@ object SafTreeManager {
                 )?.use { cursor ->
                     val idCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
                     val nameCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-                    while (cursor.moveToNext()) {
-                        val childId = cursor.getString(idCol)
-                        val name = cursor.getString(nameCol)
-                        if (name != null) {
+                    if (idCol != -1 && nameCol != -1) {
+                        while (cursor.moveToNext()) {
+                            val childId = cursor.getString(idCol) ?: continue
+                            val name = cursor.getString(nameCol) ?: continue
                             val p = "$currentPath/$name"
                             treeUriCache[p] = treeUri
                             docIdCache[p] = childId
@@ -524,10 +548,11 @@ object SafTreeManager {
                 val sizeCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_SIZE)
                 val modCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_LAST_MODIFIED)
 
-                while (cursor.moveToNext()) {
-                    val childDocId = cursor.getString(idCol) ?: continue
-                    val name = cursor.getString(nameCol) ?: continue
-                    val mime = cursor.getString(mimeCol) ?: ""
+                if (idCol != -1 && nameCol != -1) {
+                    while (cursor.moveToNext()) {
+                        val childDocId = cursor.getString(idCol) ?: continue
+                        val name = cursor.getString(nameCol) ?: continue
+                        val mime = if (mimeCol != -1 && !cursor.isNull(mimeCol)) cursor.getString(mimeCol) ?: "" else ""
                     val isDir = mime == DocumentsContract.Document.MIME_TYPE_DIR
                     val size = if (sizeCol != -1 && !cursor.isNull(sizeCol)) cursor.getLong(sizeCol) else 0L
                     val lastMod = if (modCol != -1 && !cursor.isNull(modCol)) cursor.getLong(modCol) else 0L
@@ -538,16 +563,17 @@ object SafTreeManager {
                     docIdCache[childPath] = childDocId
                     docUriCache[childPath] = childDocUri
 
-                    results.add(
-                        SafFile(
-                            parentPath = norm,
-                            docName = name,
-                            isDir = isDir,
-                            docLength = size,
-                            docLastModified = lastMod,
-                            documentUri = childDocUri
+                        results.add(
+                            SafFile(
+                                parentPath = norm,
+                                docName = name,
+                                isDir = isDir,
+                                docLength = size,
+                                docLastModified = lastMod,
+                                documentUri = childDocUri
+                            )
                         )
-                    )
+                    }
                 }
             }
         } catch (e: Exception) {

@@ -1,6 +1,5 @@
 package za.kilowatch.ultimatefilemanager.server
 
-import android.util.Log
 import org.w3c.dom.Element
 import org.w3c.dom.Node
 import za.kilowatch.ultimatefilemanager.server.DlnaSecurityFilter.EndpointType
@@ -8,50 +7,53 @@ import za.kilowatch.ultimatefilemanager.server.DlnaSecurityFilter.EndpointType
 /**
  * ContentDirectory:1 SOAP service handler for the DLNA Media Server.
  *
- * Dispatches incoming UPnP Browse() actions against [DlnaMediaIndex] and
- * returns well-formed SOAP response envelopes.
- *
- * ## Thread safety
- *
- * This object is stateless — all reads flow through [DlnaMediaIndex] which is
- * guarded by a [java.util.concurrent.locks.ReentrantReadWriteLock].  Calling
- * [handleSoapAction] from multiple server threads is safe.
+ * Dispatches incoming UPnP ContentDirectory actions (`Browse`, `Search`,
+ * `GetSearchCapabilities`, `GetSortCapabilities`, `GetSystemUpdateID`)
+ * against [DlnaMediaIndex] and returns well-formed SOAP 1.1 envelopes.
  */
 object DlnaContentDirectory {
 
     private const val TAG = "DlnaContentDirectory"
 
-    /** Maximum number of children returned in a single browse page. */
+    /** Maximum number of children returned in a single browse/search page. */
     private const val MAX_PAGE_SIZE = 200
 
-    /** Content directory system update ID (incremented on index change). */
-    private const val UPDATE_ID = 1
+    /** Maximum time (ms) a Browse/Search waits for an in-progress initial scan. */
+    private const val SCAN_WAIT_TIMEOUT_MS = 5_000L
+
+    data class SoapResult(
+        val xml: String,
+        val isFault: Boolean = false
+    )
 
     // =========================================================================
     // Entry point
     // =========================================================================
 
-    /**
-     * Entry point for SOAP action dispatch.
-     *
-     * @param actionName   The UPnP action name (e.g. `"Browse"`).
-     * @param soapBody     The `<s:Body>` [Element] of the parsed SOAP envelope.
-     * @param sourceIp     The requesting client's IP address (for rate limiting).
-     * @param allowedRoots File-system root paths permitted for access.
-     * @return A complete SOAP 1.1 envelope XML string (response or fault).
-     */
     fun handleSoapAction(
         actionName: String,
         soapBody: Element,
         sourceIp: String,
         allowedRoots: List<String>,
         baseUrl: String = ""
-    ): String {
+    ): String = handleSoapActionWithStatus(actionName, soapBody, sourceIp, allowedRoots, baseUrl).xml
+
+    fun handleSoapActionWithStatus(
+        actionName: String,
+        soapBody: Element,
+        sourceIp: String,
+        allowedRoots: List<String>,
+        baseUrl: String = ""
+    ): SoapResult {
         return when (actionName) {
             "Browse" -> handleBrowse(soapBody, sourceIp, allowedRoots, baseUrl)
+            "Search" -> handleSearch(soapBody, sourceIp, allowedRoots, baseUrl)
+            "GetSearchCapabilities" -> SoapResult(buildGetSearchCapabilitiesResponse())
+            "GetSortCapabilities" -> SoapResult(buildGetSortCapabilitiesResponse())
+            "GetSystemUpdateID" -> SoapResult(buildGetSystemUpdateIdResponse())
             else -> {
-                Log.w(TAG, "Unsupported SOAP action: $actionName")
-                buildSoapFault("Unknown action: $actionName")
+                DlnaLog.w(TAG, "Unsupported SOAP action: $actionName")
+                SoapResult(buildSoapFault(401, "Invalid Action: $actionName"), isFault = true)
             }
         }
     }
@@ -60,113 +62,142 @@ object DlnaContentDirectory {
     // Browse dispatch
     // =========================================================================
 
-    /**
-     * Handle the Browse() SOAP action.
-     *
-     * Extracts parameters from the `<u:Browse>` element and dispatches to
-     * [handleBrowseMetadata] or [handleBrowseDirectChildren] depending on the
-     * [BrowseFlag] value.
-     */
     private fun handleBrowse(
         soapBody: Element,
         sourceIp: String,
         allowedRoots: List<String>,
         baseUrl: String = ""
-    ): String {
+    ): SoapResult {
         // 1. Rate-limit per source IP
         if (!DlnaSecurityFilter.allowRequest(sourceIp, EndpointType.HTTP_BROWSE)) {
-            Log.w(TAG, "Rate limit exceeded for $sourceIp")
-            return buildSoapFault("Rate limit exceeded")
+            DlnaLog.w(TAG, "Rate limit exceeded for $sourceIp")
+            return SoapResult(buildSoapFault(501, "Rate limit exceeded"), isFault = true)
         }
 
         // 2. Navigate: <s:Envelope> -> <s:Body> -> <u:Browse>
         val bodyElement = findChildElement(soapBody, "Body") ?: soapBody
         val browseElement = findChildElement(bodyElement, "Browse")
-            ?: return buildSoapFault("Malformed Browse request")
+            ?: return SoapResult(buildSoapFault(402, "Malformed Browse request"), isFault = true)
 
         // 3. Extract standard Browse parameters
         val rawObjectId = extractStringParam(browseElement, "ObjectID", "0")
-        val browseFlag = extractStringParam(browseElement, "BrowseFlag", "BrowseMetadata")
+        val browseFlag = extractStringParam(browseElement, "BrowseFlag", "BrowseDirectChildren")
         val filter = extractStringParam(browseElement, "Filter", "*")
-        val startingIndex = extractIntParam(browseElement, "StartingIndex", 0)
+        val startingIndex = extractIntParam(browseElement, "StartingIndex", 0).coerceAtLeast(0)
         var requestedCount = extractIntParam(browseElement, "RequestedCount", 0)
-        // SortCriteria is accepted but ignored in ContentDirectory:1
-        // (passed through for future-proofing / logging)
         val sortCriteria = extractStringParam(browseElement, "SortCriteria", "")
 
-        Log.d(TAG, "Browse: objectId=$rawObjectId flag=$browseFlag " +
+        DlnaLog.d(TAG, "Browse: objectId=$rawObjectId flag=$browseFlag " +
             "startIndex=$startingIndex count=$requestedCount sort=$sortCriteria")
 
         // 4. Validate object ID against path traversal
         val objectId = validateObjectId(rawObjectId)
-            ?: return buildSoapFault("Invalid object ID")
+            ?: return SoapResult(buildSoapFault(701, "No such object"), isFault = true)
 
-        // 5. Cap requested count (0 means return all, but we cap at MAX_PAGE_SIZE)
+        // 5. Wait briefly if initial scan is still running
+        DlnaMediaIndex.awaitScanIfRunning(SCAN_WAIT_TIMEOUT_MS)
+
+        // 6. Cap requested count (0 means return all, capped at MAX_PAGE_SIZE)
         if (requestedCount <= 0 || requestedCount > MAX_PAGE_SIZE) {
             requestedCount = MAX_PAGE_SIZE
         }
 
-        // 6. Dispatch by BrowseFlag
+        // 7. Dispatch by BrowseFlag
         return when (browseFlag) {
-            "BrowseMetadata" -> handleBrowseMetadata(objectId, filter, allowedRoots)
+            "BrowseMetadata" -> handleBrowseMetadata(objectId, filter, allowedRoots, baseUrl)
             "BrowseDirectChildren" -> handleBrowseDirectChildren(
                 objectId, startingIndex, requestedCount, filter, allowedRoots, baseUrl
             )
-            else -> buildSoapFault("Unsupported BrowseFlag: $browseFlag")
+            else -> SoapResult(buildSoapFault(402, "Unsupported BrowseFlag: $browseFlag"), isFault = true)
         }
+    }
+
+    // =========================================================================
+    // Search dispatch
+    // =========================================================================
+
+    private fun handleSearch(
+        soapBody: Element,
+        sourceIp: String,
+        allowedRoots: List<String>,
+        baseUrl: String = ""
+    ): SoapResult {
+        if (!DlnaSecurityFilter.allowRequest(sourceIp, EndpointType.HTTP_BROWSE)) {
+            DlnaLog.w(TAG, "Rate limit exceeded for $sourceIp")
+            return SoapResult(buildSoapFault(501, "Rate limit exceeded"), isFault = true)
+        }
+
+        val bodyElement = findChildElement(soapBody, "Body") ?: soapBody
+        val searchElement = findChildElement(bodyElement, "Search")
+            ?: return SoapResult(buildSoapFault(402, "Malformed Search request"), isFault = true)
+
+        val rawContainerId = extractStringParam(searchElement, "ContainerID", "0")
+        val searchCriteria = extractStringParam(searchElement, "SearchCriteria", "*")
+        val filter = extractStringParam(searchElement, "Filter", "*")
+        val startingIndex = extractIntParam(searchElement, "StartingIndex", 0).coerceAtLeast(0)
+        var requestedCount = extractIntParam(searchElement, "RequestedCount", 0)
+
+        DlnaLog.d(TAG, "Search: containerId=$rawContainerId criteria=$searchCriteria " +
+            "startIndex=$startingIndex count=$requestedCount")
+
+        val containerId = validateObjectId(rawContainerId)
+            ?: return SoapResult(buildSoapFault(710, "No such container"), isFault = true)
+
+        DlnaMediaIndex.awaitScanIfRunning(SCAN_WAIT_TIMEOUT_MS)
+
+        val container = DlnaMediaIndex.getItem(containerId)
+        if (container == null || !container.isContainer) {
+            return SoapResult(buildSoapFault(710, "No such container"), isFault = true)
+        }
+
+        if (requestedCount <= 0 || requestedCount > MAX_PAGE_SIZE) {
+            requestedCount = MAX_PAGE_SIZE
+        }
+
+        val (allMatched, _) = DlnaMediaIndex.search(
+            containerId = containerId,
+            searchCriteria = searchCriteria,
+            startIndex = 0,
+            count = Int.MAX_VALUE
+        )
+
+        val preparedRoots = DlnaSecurityFilter.prepareAllowedRoots(allowedRoots)
+        val validatedAll = validateAndRewriteItems(allMatched, preparedRoots, baseUrl)
+        val page = validatedAll.drop(startingIndex).take(requestedCount)
+        val didlLite = DlnaXmlParser.buildDidlLite(page, filter)
+        return SoapResult(buildSearchResponse(didlLite, page.size, validatedAll.size))
     }
 
     // =========================================================================
     // BrowseMetadata — single container / item
     // =========================================================================
 
-    /**
-     * Return metadata for a single container or item identified by [objectId].
-     *
-     * The result DIDL-Lite document contains exactly one element (the requested
-     * container or item itself).
-     */
     private fun handleBrowseMetadata(
         objectId: String,
         filter: String,
-        allowedRoots: List<String>
-    ): String {
+        allowedRoots: List<String>,
+        baseUrl: String = ""
+    ): SoapResult {
         val item = DlnaMediaIndex.getItem(objectId)
 
         if (item == null) {
-            Log.d(TAG, "Metadata requested for unknown object: $objectId")
-            return buildBrowseResponse("", 0, 0)
+            DlnaLog.d(TAG, "Metadata requested for unknown object: $objectId")
+            return SoapResult(buildSoapFault(701, "No such object"), isFault = true)
         }
 
-        // Validate file path if the item has one
-        val itemsToReturn = if (item.uri.isNotBlank()) {
-            val validatedPath = DlnaSecurityFilter.validatePath(item.uri, allowedRoots)
-            if (validatedPath != null) {
-                listOf(item)
-            } else {
-                Log.w(TAG, "Metadata path validation failed for item ${item.id}")
-                emptyList()
-            }
-        } else {
-            // Virtual container or item without a file-system URI — always safe
-            listOf(item)
+        val preparedRoots = DlnaSecurityFilter.prepareAllowedRoots(allowedRoots)
+        val itemsToReturn = validateAndRewriteItems(listOf(item), preparedRoots, baseUrl)
+        if (itemsToReturn.isEmpty()) {
+            return SoapResult(buildSoapFault(701, "No such object"), isFault = true)
         }
-
-        val didlLite = DlnaXmlParser.buildDidlLite(itemsToReturn)
-        return buildBrowseResponse(didlLite, itemsToReturn.size, itemsToReturn.size)
+        val didlLite = DlnaXmlParser.buildDidlLite(itemsToReturn, filter)
+        return SoapResult(buildBrowseResponse(didlLite, itemsToReturn.size, itemsToReturn.size))
     }
 
     // =========================================================================
     // BrowseDirectChildren — paginated child listing
     // =========================================================================
 
-    /**
-     * Return a paginated list of child items for container [objectId].
-     *
-     * All returned items have their file paths validated against [allowedRoots]
-     * via [DlnaSecurityFilter.validatePath]; items with invalid paths are
-     * silently omitted from the result.
-     */
     private fun handleBrowseDirectChildren(
         objectId: String,
         startingIndex: Int,
@@ -174,18 +205,41 @@ object DlnaContentDirectory {
         filter: String,
         allowedRoots: List<String>,
         baseUrl: String = ""
-    ): String {
+    ): SoapResult {
+        val container = DlnaMediaIndex.getItem(objectId)
+            ?: return SoapResult(buildSoapFault(701, "No such object"), isFault = true)
+        if (!container.isContainer) {
+            return SoapResult(buildSoapFault(701, "No such object"), isFault = true)
+        }
+
         val children = DlnaMediaIndex.getChildren(objectId, startingIndex, requestedCount)
         val totalMatches = DlnaMediaIndex.getTotalMatches(objectId)
 
-        // Validate every path-bearing item against the allowed roots,
-        // and map file URIs to DLNA HTTP stream URLs.
+        val preparedRoots = DlnaSecurityFilter.prepareAllowedRoots(allowedRoots)
+        val validatedChildren = validateAndRewriteItems(children, preparedRoots, baseUrl)
+        val effectiveTotal = if (startingIndex == 0 && children.size == totalMatches) {
+            validatedChildren.size
+        } else {
+            totalMatches
+        }
+
+        val didlLite = DlnaXmlParser.buildDidlLite(validatedChildren, filter)
+        DlnaLog.d(TAG, "BrowseDirectChildren: returned ${validatedChildren.size}/$effectiveTotal " +
+            "items for container $objectId")
+        return SoapResult(buildBrowseResponse(didlLite, validatedChildren.size, effectiveTotal))
+    }
+
+    private fun validateAndRewriteItems(
+        items: List<MediaItem>,
+        preparedRoots: DlnaSecurityFilter.PreparedAllowedRoots,
+        baseUrl: String
+    ): List<MediaItem> {
         val mediaBaseUrl = baseUrl.trimEnd('/')
-        val validatedChildren = children.filter { item ->
+        return items.filter { item ->
             if (item.uri.isNotBlank()) {
-                val valid = DlnaSecurityFilter.validatePath(item.uri, allowedRoots) != null
+                val valid = DlnaSecurityFilter.validatePath(item.uri, preparedRoots) != null
                 if (!valid) {
-                    Log.w(TAG, "Filtering out item ${item.id} with invalid path: ${item.uri}")
+                    DlnaLog.w(TAG, "Filtering out item ${item.id} with invalid path")
                 }
                 valid
             } else {
@@ -198,58 +252,106 @@ object DlnaContentDirectory {
                 item
             }
         }
-
-        val didlLite = DlnaXmlParser.buildDidlLite(validatedChildren)
-        Log.d(TAG, "BrowseDirectChildren: returned ${validatedChildren.size}/$totalMatches " +
-            "items for container $objectId")
-        return buildBrowseResponse(didlLite, validatedChildren.size, totalMatches)
     }
 
     // =========================================================================
     // SOAP response builders
     // =========================================================================
 
-    /**
-     * Build a complete SOAP 1.1 envelope for a BrowseResponse.
-     *
-     * The DIDL-Lite XML is placed inside a `<![CDATA[ ... ]]>` block within the
-     * `<Result>` element so that SOAP XML parsers do not attempt to interpret
-     * the embedded DIDL-Lite markup.
-     */
     private fun buildBrowseResponse(
         didlLite: String,
         numberReturned: Int,
         totalMatches: Int
     ): String {
+        val escapedResult = DlnaXmlParser.encodeXmlText(didlLite)
+        val updateId = DlnaMediaIndex.systemUpdateId
         return """<?xml version="1.0" encoding="UTF-8"?>
 <s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"
             s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
   <s:Body>
     <u:BrowseResponse xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:1">
-      <Result><![CDATA[$didlLite]]></Result>
+      <Result>$escapedResult</Result>
       <NumberReturned>$numberReturned</NumberReturned>
       <TotalMatches>$totalMatches</TotalMatches>
-      <UpdateID>$UPDATE_ID</UpdateID>
+      <UpdateID>$updateId</UpdateID>
     </u:BrowseResponse>
   </s:Body>
 </s:Envelope>"""
     }
 
-    /**
-     * Build a SOAP 1.1 fault envelope.
-     *
-     * The [message] is sanitised via [DlnaXmlParser.sanitizeXmlText] before
-     * inclusion to prevent XML injection.
-     */
-    private fun buildSoapFault(message: String): String {
-        val safeMessage = DlnaXmlParser.sanitizeXmlText(message)
+    private fun buildSearchResponse(
+        didlLite: String,
+        numberReturned: Int,
+        totalMatches: Int
+    ): String {
+        val escapedResult = DlnaXmlParser.encodeXmlText(didlLite)
+        val updateId = DlnaMediaIndex.systemUpdateId
+        return """<?xml version="1.0" encoding="UTF-8"?>
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"
+            s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
+  <s:Body>
+    <u:SearchResponse xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:1">
+      <Result>$escapedResult</Result>
+      <NumberReturned>$numberReturned</NumberReturned>
+      <TotalMatches>$totalMatches</TotalMatches>
+      <UpdateID>$updateId</UpdateID>
+    </u:SearchResponse>
+  </s:Body>
+</s:Envelope>"""
+    }
+
+    private fun buildGetSearchCapabilitiesResponse(): String {
+        return """<?xml version="1.0" encoding="UTF-8"?>
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"
+            s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
+  <s:Body>
+    <u:GetSearchCapabilitiesResponse xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:1">
+      <SearchCaps>dc:title,upnp:class</SearchCaps>
+    </u:GetSearchCapabilitiesResponse>
+  </s:Body>
+</s:Envelope>"""
+    }
+
+    private fun buildGetSortCapabilitiesResponse(): String {
+        return """<?xml version="1.0" encoding="UTF-8"?>
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"
+            s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
+  <s:Body>
+    <u:GetSortCapabilitiesResponse xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:1">
+      <SortCaps></SortCaps>
+    </u:GetSortCapabilitiesResponse>
+  </s:Body>
+</s:Envelope>"""
+    }
+
+    private fun buildGetSystemUpdateIdResponse(): String {
+        val updateId = DlnaMediaIndex.systemUpdateId
+        return """<?xml version="1.0" encoding="UTF-8"?>
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"
+            s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
+  <s:Body>
+    <u:GetSystemUpdateIDResponse xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:1">
+      <Id>$updateId</Id>
+    </u:GetSystemUpdateIDResponse>
+  </s:Body>
+</s:Envelope>"""
+    }
+
+    private fun buildSoapFault(errorCode: Int, message: String): String {
+        val safeMessage = DlnaXmlParser.encodeXmlText(message)
         return """<?xml version="1.0" encoding="UTF-8"?>
 <s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"
             s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
   <s:Body>
     <s:Fault>
       <faultcode>s:Client</faultcode>
-      <faultstring>$safeMessage</faultstring>
+      <faultstring>UPnPError</faultstring>
+      <detail>
+        <UPnPError xmlns="urn:schemas-upnp-org:control-1-0">
+          <errorCode>$errorCode</errorCode>
+          <errorDescription>$safeMessage</errorDescription>
+        </UPnPError>
+      </detail>
     </s:Fault>
   </s:Body>
 </s:Envelope>"""
@@ -299,26 +401,6 @@ object DlnaContentDirectory {
     // =========================================================================
 
     /**
-     * Find the first child [Element] of [body] whose local name or tag name
-     * matches [actionName].
-     *
-     * Handles both namespace-aware DOM parsing (where [localName] is set) and
-     * non-namespace-aware parsing (where [tagName] may carry a prefix such as
-     * `u:Browse`).
-     */
-    private fun findActionElement(body: Element, actionName: String): Element? {
-        var child = body.firstChild
-        while (child != null) {
-            if (child.nodeType == Node.ELEMENT_NODE) {
-                val el = child as Element
-                if (elementNameMatches(el, actionName)) return el
-            }
-            child = child.nextSibling
-        }
-        return null
-    }
-
-    /**
      * Find the first child [Element] of [parent] whose local name or tag name
      * matches [childName].
      */
@@ -366,8 +448,8 @@ object DlnaContentDirectory {
      */
     private fun validateObjectId(id: String): String? {
         if (id.isBlank()) return null
-        if (id.contains("..") || id.contains("/") || id.contains("\\")) {
-            Log.w(TAG, "Object ID rejected (contains traversal chars): $id")
+        if (id.contains('\u0000') || id.contains("..") || id.contains("/") || id.contains("\\")) {
+            DlnaLog.w(TAG, "Object ID rejected (contains traversal chars): $id")
             return null
         }
         return id.trim()

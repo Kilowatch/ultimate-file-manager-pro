@@ -14480,7 +14480,40 @@ Transmita fotos, músicas e vídeos para smart TVs e players de mídia DLNA na s
 Configure como seu dispositivo aparece na rede local e escolha diretórios para compartilhar. Os compartilhamentos de mídia DLNA são estritamente somente leitura.
 </string>
     <string name="dlna_empty_shared_folders_desc">
-Toque em \'Adicionar pasta\' para selecionar pastas do armazenamento interno, cartão SD ou USB para expor via DLNA.
+Selecione \'Adicionar pasta\' para escolher armazenamento interno, cartão SD, USB ou pastas de rede para expor via DLNA.
+</string>
+    <string name="dlna_port_info_dynamic">
+Porta %1$d · Streaming de mídia não criptografado
+</string>
+    <string name="dlna_clipboard_label_server">
+URL DLNA
+</string>
+    <string name="dlna_clipboard_label_renderer">
+Renderizador DLNA
+</string>
+    <string name="dlna_folder_unsafe_path">
+Esta pasta do sistema não pode ser compartilhada via DLNA
+</string>
+    <string name="dlna_name_required">
+Insira um servidor válido e um nome de renderizador
+</string>
+    <string name="dlna_remove_folder_cd">
+Remover %1$s
+</string>
+    <string name="dlna_status_scanning">
+Indexando pastas compartilhadas…
+</string>
+    <string name="dlna_status_no_media">
+Nenhum item de mídia reproduzível encontrado – verifique as pastas compartilhadas
+</string>
+    <string name="dlna_rescan_button">
+Digitalizar novamente
+</string>
+    <string name="dlna_folder_already_added">
+A pasta já está na lista compartilhada
+</string>
+    <string name="dlna_status_indexed_items">
+Itens de mídia indexados: %d
 </string>
 
     <!-- Smart Sort Modernization -->

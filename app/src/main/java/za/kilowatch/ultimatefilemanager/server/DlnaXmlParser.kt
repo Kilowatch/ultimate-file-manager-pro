@@ -1,12 +1,12 @@
 package za.kilowatch.ultimatefilemanager.server
 
-import android.util.Log
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 import org.w3c.dom.Node
 import org.xml.sax.SAXException
 import java.io.IOException
 import java.io.InputStream
+import java.util.Locale
 import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilder
 import javax.xml.parsers.DocumentBuilderFactory
@@ -36,7 +36,8 @@ data class MediaItem(
     val size: Long,
     val durationMs: Long? = null,
     val upnpClass: String,
-    val isContainer: Boolean = false
+    val isContainer: Boolean = false,
+    val childCount: Int = 0
 )
 
 /**
@@ -81,7 +82,7 @@ class DlnaXmlParser {
             } catch (e: ParserConfigurationException) {
                 if (!secureProcessingLogged) {
                     secureProcessingLogged = true
-                    Log.d(TAG, "FEATURE_SECURE_PROCESSING not supported on this platform")
+                    DlnaLog.d(TAG, "FEATURE_SECURE_PROCESSING not supported on this platform")
                 }
             }
             // Android's XML parser (Apache Harmony) does not support most
@@ -107,33 +108,33 @@ class DlnaXmlParser {
             } catch (e: ParserConfigurationException) {
                 if (!secureProcessingLogged) {
                     secureProcessingLogged = true
-                    Log.d(TAG, "FEATURE_SECURE_PROCESSING not supported on this platform")
+                    DlnaLog.d(TAG, "FEATURE_SECURE_PROCESSING not supported on this platform")
                 }
             }
             try {
                 spf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
             } catch (e: ParserConfigurationException) {
-                Log.w(TAG, "disallow-doctype-decl not supported on SAXParserFactory")
+                DlnaLog.w(TAG, "disallow-doctype-decl not supported on SAXParserFactory")
             }
             try {
                 spf.setFeature("http://xml.org/sax/features/external-general-entities", false)
             } catch (e: ParserConfigurationException) {
-                Log.w(TAG, "external-general-entities not supported on SAXParserFactory")
+                DlnaLog.w(TAG, "external-general-entities not supported on SAXParserFactory")
             }
             try {
                 spf.setFeature("http://xml.org/sax/features/external-parameter-entities", false)
             } catch (e: ParserConfigurationException) {
-                Log.w(TAG, "external-parameter-entities not supported on SAXParserFactory")
+                DlnaLog.w(TAG, "external-parameter-entities not supported on SAXParserFactory")
             }
             try {
                 spf.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
             } catch (e: ParserConfigurationException) {
-                Log.w(TAG, "load-external-dtd not supported on SAXParserFactory")
+                DlnaLog.w(TAG, "load-external-dtd not supported on SAXParserFactory")
             }
             try {
                 spf.setXIncludeAware(false)
             } catch (e: UnsupportedOperationException) {
-                Log.w(TAG, "setXIncludeAware not supported on SAXParserFactory")
+                DlnaLog.w(TAG, "setXIncludeAware not supported on SAXParserFactory")
             }
             return spf.newSAXParser()
         }
@@ -167,16 +168,16 @@ class DlnaXmlParser {
                 validateEntityDepth(document)
                 return document.documentElement
             } catch (e: SAXException) {
-                Log.e(TAG, "SOAP body XML parse failed: ${e.message}")
+                DlnaLog.e(TAG, "SOAP body XML parse failed: ${e.message}")
                 throw e
             } catch (e: IOException) {
-                Log.e(TAG, "IO error reading SOAP body: ${e.message}")
+                DlnaLog.e(TAG, "IO error reading SOAP body: ${e.message}")
                 throw e
             } finally {
                 try {
                     boundedInput.close()
                 } catch (e: IOException) {
-                    Log.w(TAG, "Error closing bounded input stream", e)
+                    DlnaLog.w(TAG, "Error closing bounded input stream", e)
                 }
             }
         }
@@ -227,74 +228,57 @@ class DlnaXmlParser {
         // -----------------------------------------------------------------
 
         /**
-         * Builds a well-formed DIDL-Lite XML document from the given list
+         * Builds a well-formed DIDL-Lite XML fragment from the given list
          * of [MediaItem]s.
          *
-         * XML is constructed by manual string concatenation after
-         * sanitizing every text value through [sanitizeXmlText], so there
-         * is no injection risk.
+         * All dynamic text and attribute values are stripped of illegal control
+         * characters and XML-entity-escaped via [encodeXmlText] / [encodeXmlAttr].
          */
-        fun buildDidlLite(items: List<MediaItem>): String {
+        fun buildDidlLite(items: List<MediaItem>, filter: String = "*"): String {
+            val includeRes = filter == "*" ||
+                filter.split(',').any { it.trim().equals("res", ignoreCase = true) }
             val sb = StringBuilder()
-            sb.appendLine("""<?xml version="1.0" encoding="UTF-8"?>""")
-            sb.appendLine(
-                """<DIDL-Lite""",
-            )
-            sb.appendLine(
-                """    xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/"""",
-            )
-            sb.appendLine(
-                """    xmlns:dc="http://purl.org/dc/elements/1.1/"""",
-            )
-            sb.appendLine(
-                """    xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/">""",
+            sb.append(
+                """<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" """ +
+                    """xmlns:dc="http://purl.org/dc/elements/1.1/" """ +
+                    """xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" """ +
+                    """xmlns:dlna="urn:schemas-dlna-org:metadata-1-0/">"""
             )
 
             for (item in items) {
+                val safeTitle = encodeXmlText(stripControlChars(item.title))
                 if (item.isContainer) {
-                    sb.appendLine(
-                        """  <container id="${sanitizeXmlText(item.id)}" """ +
-                            """parentID="${sanitizeXmlText(item.parentId)}" """ +
-                            """restricted="1">""",
+                    sb.append(
+                        """<container id="${encodeXmlAttr(stripControlChars(item.id))}" """ +
+                            """parentID="${encodeXmlAttr(stripControlChars(item.parentId))}" """ +
+                            """restricted="1" searchable="1" childCount="${item.childCount}">""" +
+                            """<dc:title>$safeTitle</dc:title>""" +
+                            """<upnp:class>${encodeXmlText(stripControlChars(item.upnpClass))}</upnp:class>""" +
+                            """</container>"""
                     )
-                    sb.appendLine(
-                        """    <dc:title>${sanitizeXmlText(item.title)}</dc:title>""",
-                    )
-                    sb.appendLine(
-                        """    <upnp:class>${sanitizeXmlText(item.upnpClass)}</upnp:class>""",
-                    )
-                    sb.appendLine("""  </container>""")
                 } else {
-                    sb.appendLine(
-                        """  <item id="${sanitizeXmlText(item.id)}" """ +
-                            """parentID="${sanitizeXmlText(item.parentId)}" """ +
-                            """restricted="1">""",
+                    sb.append(
+                        """<item id="${encodeXmlAttr(stripControlChars(item.id))}" """ +
+                            """parentID="${encodeXmlAttr(stripControlChars(item.parentId))}" """ +
+                            """restricted="1">""" +
+                            """<dc:title>$safeTitle</dc:title>""" +
+                            """<upnp:class>${encodeXmlText(stripControlChars(item.upnpClass))}</upnp:class>"""
                     )
-                    sb.appendLine(
-                        """    <dc:title>${sanitizeXmlText(item.title)}</dc:title>""",
-                    )
-                    sb.appendLine(
-                        """    <upnp:class>${sanitizeXmlText(item.upnpClass)}</upnp:class>""",
-                    )
-                    // Build protocolInfo with DLNA.org flags for better client compatibility.
-                    // 4th field: DLNA.ORG_PN=MP4 (VLC needs a profile), OP=01 (range seek),
-                    // CI=0 (not transcoded), FLAGS=8d (streaming transfer, background).
-                    val dlnaPn = dlnaProfileName(item.mimeType)
-                    val protoInfo = "http-get:*:${encodeXmlAttr(item.mimeType)}:" +
-                        "DLNA.ORG_PN=$dlnaPn;DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=8d000000000000000000000000000000"
-                    val durationAttr = if (item.durationMs != null && item.durationMs > 0) {
-                        val totalSec = item.durationMs / 1000
-                        val hh = totalSec / 3600
-                        val mm = (totalSec % 3600) / 60
-                        val ss = totalSec % 60
-                        val frac = item.durationMs % 1000
-                        """ duration="${"%02d".format(hh)}:${"%02d".format(mm)}:${"%02d".format(ss)}.${"%03d".format(frac)}" """
-                    } else ""
-                    sb.appendLine(
-                        """    <res protocolInfo="$protoInfo" """ +
-                            """size="${item.size}"${durationAttr}>${encodeXmlText(item.uri)}</res>""",
-                    )
-                    sb.appendLine("""  </item>""")
+                    if (includeRes) {
+                        val protoInfo = buildProtocolInfo(item.mimeType)
+                        val durationAttr = if (item.durationMs != null && item.durationMs > 0) {
+                            val totalSec = item.durationMs / 1000
+                            val hh = totalSec / 3600
+                            val mm = (totalSec % 3600) / 60
+                            val ss = totalSec % 60
+                            val frac = item.durationMs % 1000
+                            """ duration="${String.format(Locale.US, "%02d:%02d:%02d.%03d", hh, mm, ss, frac)}""""
+                        } else ""
+                        sb.append(
+                            """<res protocolInfo="$protoInfo" size="${item.size}"$durationAttr>${encodeXmlText(stripControlChars(item.uri))}</res>"""
+                        )
+                    }
+                    sb.append("""</item>""")
                 }
             }
 
@@ -302,46 +286,29 @@ class DlnaXmlParser {
             return sb.toString()
         }
 
+        const val DLNA_CONTENT_FEATURES =
+            "DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000"
+
+        fun buildProtocolInfo(mimeType: String): String {
+            return "http-get:*:${encodeXmlAttr(mimeType)}:$DLNA_CONTENT_FEATURES"
+        }
+
+        fun stripControlChars(s: String): String {
+            return s.filter { ch ->
+                val code = ch.code
+                code > 0x1F || code == 0x09 || code == 0x0A || code == 0x0D
+            }
+        }
+
         // -----------------------------------------------------------------
         // XML text sanitisation
         // -----------------------------------------------------------------
 
         /**
-         * Removes characters that are unsafe in XML text content:
-         *
-         * - The five predefined XML entities: `<`, `>`, `&`, `"`, `'`
-         * - Control characters in the range 0x00-0x1F **except** the
-         *   XML-legal whitespace characters: 0x09 (tab), 0x0A (LF),
-         *   0x0D (CR).
-         *
-         * This is deliberately a strip operation rather than entity
-         * escaping because the caller is responsible for choosing the
-         * appropriate encoding strategy for their context (attribute
-         * value vs element text).
+         * Strips XML special characters (`<`, `>`, `&`, `"`, `'`) and illegal
+         * control characters. Kept for legacy callers that explicitly want
+         * stripping; prefer [encodeXmlText] / [encodeXmlAttr] for protocol XML.
          */
-        /**
-         * Maps a MIME type to a DLNA profile name for protocolInfo.
-         * VLC requires a non-empty 4th field in protocolInfo to play the stream.
-         */
-        private fun dlnaProfileName(mimeType: String): String {
-            return when {
-                mimeType.startsWith("video/mp4") -> "AVC_MP4_BL_CIF15_AAC_520"
-                mimeType.startsWith("video/x-matroska") || mimeType.startsWith("video/mkv") -> "MATROSKA"
-                mimeType.startsWith("video/x-msvideo") || mimeType.startsWith("video/avi") -> "AVI"
-                mimeType.startsWith("video/quicktime") || mimeType.startsWith("video/mov") -> "QUICKTIME"
-                mimeType.startsWith("video/webm") -> "WEBM"
-                mimeType.startsWith("video/") -> "MPEG4"
-                mimeType.startsWith("audio/mpeg") || mimeType.startsWith("audio/mp3") -> "MP3"
-                mimeType.startsWith("audio/mp4") || mimeType.startsWith("audio/m4a") -> "AAC"
-                mimeType.startsWith("audio/flac") -> "FLAC"
-                mimeType.startsWith("audio/") -> "LPCM"
-                mimeType.startsWith("image/jpeg") -> "JPEG_SM"
-                mimeType.startsWith("image/png") -> "PNG_SM"
-                mimeType.startsWith("image/") -> "JPEG_SM"
-                else -> "MPEG4"
-            }
-        }
-
         fun sanitizeXmlText(s: String): String {
             return s.filter { ch ->
                 val code = ch.code
@@ -425,6 +392,8 @@ class DlnaXmlParser {
 
             val remaining = maxSize - bytesRead
             if (remaining <= 0) {
+                val extra = delegate.read()
+                if (extra == -1) return -1
                 throw SecurityException(
                     "Input stream exceeded maximum allowed size " +
                         "of $maxSize bytes"

@@ -14493,7 +14493,40 @@ Transmite fotos, música y videos a Smart TVs y reproductores DLNA en tu red Wi-
 Configura cómo aparece tu dispositivo en la red local y elige los directorios para compartir. Los recursos compartidos DLNA son estrictamente de solo lectura.
 </string>
     <string name="dlna_empty_shared_folders_desc">
-Toca \'Añadir carpeta\' para seleccionar carpetas de almacenamiento interno, tarjeta SD o USB para exponer a través de DLNA.
+Seleccione \'Agregar carpeta\' para elegir almacenamiento interno, tarjeta SD, USB o carpetas de red para exponer a través de DLNA.
+</string>
+    <string name="dlna_port_info_dynamic">
+Puerto %1$d · Transmisión de medios sin cifrar
+</string>
+    <string name="dlna_clipboard_label_server">
+URL DLNA
+</string>
+    <string name="dlna_clipboard_label_renderer">
+Representador DLNA
+</string>
+    <string name="dlna_folder_unsafe_path">
+Esta carpeta del sistema no se puede compartir a través de DLNA
+</string>
+    <string name="dlna_name_required">
+Por favor ingrese un servidor válido y un nombre de renderizador
+</string>
+    <string name="dlna_remove_folder_cd">
+Eliminar %1$s
+</string>
+    <string name="dlna_status_scanning">
+Indexando carpetas compartidas...
+</string>
+    <string name="dlna_status_no_media">
+No se encontraron 0 elementos multimedia reproducibles: verifique las carpetas compartidas
+</string>
+    <string name="dlna_rescan_button">
+Volver a escanear
+</string>
+    <string name="dlna_folder_already_added">
+La carpeta ya está en la lista compartida.
+</string>
+    <string name="dlna_status_indexed_items">
+Elementos multimedia indexados: %d
 </string>
 
     <!-- Smart Sort Modernization -->

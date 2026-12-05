@@ -1,284 +1,256 @@
-# Implementation Plan: Network Read-Only Handling, Unified Twin Window Clipboard & NFS Navigation Fixes
+# Implementation Plan: Fix DLNA Media Server Showing "No Content Found" on TVs (Issue #75)
 
 ## Goals
-Satisfy all Success Criteria in `.plans/spec.md` and confirmed decisions in `.plans/clarifications.md`:
-1. **Truthful Transfer & File-Op Outcomes (Issue 1):** Every file in Copy/Move/Delete/Rename/Create Folder has an explicit outcome (`SUCCEEDED`, `FAILED`, `SKIPPED`, `CANCELLED`); SMB/NFS post-write existence & size verification catches silent write failures; conflict dialogs never appear for known read-only destinations; partial/full failures immediately show a `UFMStandard` summary/error dialog (up to 15 failed items + reasons).
-2. **Read-Only Connection & Destination Gating (Issue 2):** Respect `NetworkShare.readOnly` across all network share types plus passive local/SAF and NFS server-side writability checks (zero probe files); keep Paste FAB visible in read-only/disabled styling and open a dedicated Read-Only dialog (`OK` + `Edit Connection` shortcut for UFM read-only shares) instead of writable/conflict dialogs; gate other write actions consistently per pane.
-3. **Single Shared Clipboard & Accurate Count (Issue 3):** Retire legacy `NetworkClipboard` wrapper; deduplicate `FileClipboard` items by connection + path; preserve UFM's multi-slot clipboard (up to 10 slots) across Standalone, Tabbed, and Twin Window so 1 copied item always displays `(1)`.
-4. **Twin Window Clipboard Management (Issue 4):** Reuse the existing single-pane/TV clipboard sheet (`bottom_sheet_clipboard.xml` / `dialog_clipboard_tv.xml`) inside Twin Window, add Undo snackbar support on removal/clear, expose "Remove from clipboard" in Tools menu and "Clear clipboard" in menu, and keep both panes' Copy badges and Paste FABs synchronized in real time.
-5. **NFS Navigation & WinNFSd First-Folder Fix (Issue 5):** Commit `currentPath` and breadcrumbs ONLY after `listFiles()` succeeds; guard against duplicate/in-flight taps; propagate NFS errors instead of returning `emptyList()`, retry stale handles once, fix `stripExportPrefix` collision, and guard `libnfs` paging against non-advancing cookies/empty `eof == 0` replies.
-6. **Android TV Compliance:** All new/modified dialogs, buttons, clipboard controls, and menu items adhere to `UFMStandard` and the Android TV Focused / Selected / Unfocused readability standard (including Colorblind Palette).
+Resolve all root causes behind Smart TVs and DLNA clients discovering the UFM DLNA Media Server but showing "no content found" or failing to browse/stream, satisfying every requirement in [spec.md](file:///F:/Share/UFM/.plans/spec.md) and [clarifications.md](file:///F:/Share/UFM/.plans/clarifications.md):
+- Reliable indexing, containment validation, and streaming across **all** selectable shared folder types (local storage, SAF / Android system file manager folders including 3-slash `saf:///...` URIs, and network/cloud shares).
+- Full UPnP ContentDirectory:1 & DLNA DMS-1.50 compliance (`Browse`, `Search` by class/title, `GetSearchCapabilities`, `GetSortCapabilities`, `GetSystemUpdateID`, XML-escaped DIDL-Lite without XML prolog, accurate container `childCount`, valid DLNA protocolInfo/flags, `/icon.png`, GENA event stubs, proper SOAP HTTP headers/faults, and compliant SSDP responses).
+- Bounded 5-second initial-scan readiness, monotonic `SystemUpdateID`, automatic live rescan on folder changes in DLNA Settings (with duplicate folder prevention + toast), and real-time indexing status + item count + manual **Rescan** button on the DLNA Host screen (Mobile & Android TV).
+- Full Android TV D-pad focus & Colorblind Palette compliance on the DLNA Host screen via `TvFocusHelper`.
+- Comprehensive plain-JUnit unit test coverage without `android.util.Log` crashes.
 
 ---
 
 ## Architecture Overview
 
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│  Standalone (FileBrowserActivity / NetworkBrowserActivity)              │
-│  Tabbed     (TabbedBrowserActivity + File/NetworkBrowserFragment)       │
-│  TwinWindow (TwinWindowActivity    + File/NetworkBrowserFragment x2)    │
-└──────────────┬─────────────────────────┬──────────────────────┬─────────┘
-               │                         │                      │
-               ▼                         ▼                      ▼
-┌──────────────────────────┐ ┌───────────────────────┐ ┌──────────────────────┐
-│ TransferOutcomeTracker   │ │ DestinationWritability│ │ FileClipboard        │
-│ TransferErrorClassifier  │ │   Checker (cached)    │ │ (single source of    │
-│ TransferResultDialog     │ │ ReadOnlyDialogHelper  │ │  truth, deduped,     │
-│   Helper (UFMStandard)   │ │                       │ │  snapshot/undo)      │
-└──────────────────────────┘ │ Local/SAF: canWrite   │ │ ClipboardSheetHelper │
-                             │ Share.readOnly: fast  │ │  (reuses existing    │
-                             │ NFS: JNI statvfs+     │ │   mobile+TV layouts) │
-                             │      nfs_access(W_OK) │ └──────────────────────┘
-                             │ SMB/Other: UNKNOWN -> │
-                             │   session cache on    │
-                             │   ACCESS_DENIED       │
-                             └───────────────────────┘
-                                         │
-                                         ▼
-                             ┌───────────────────────┐
-                             │ DirectoryNavigation   │
-                             │   Guard (atomic path  │
-                             │   commit + in-flight  │
-                             │   dedup) + LibNfs     │
-                             │   error propagation   │
-                             └───────────────────────┘
+```mermaid
+flowchart TD
+    Settings["DlnaServerSettingsActivity<br/>(Dedupe + save + trigger rescan)"] -->|"ACTION_RESCAN_DLNA"| Service["FileServerService<br/>(ServerState + live rescan)"]
+    Host["DlnaHostActivity (Mobile & TV)<br/>(Status line + Rescan btn + TV focus)"] <-->|"LiveData: ServerState + DlnaScanState"| Service
+    Service --> Server["UfmDlnaServer (Ktor Netty)<br/>(/description.xml, /icon.png, /cds/control, /cms/control, /media/{id})"]
+    Server --> SSDP["DlnaSsdpEngine<br/>(Compliant ST + service NTs + full byebye)"]
+    Server --> CDS["DlnaContentDirectory<br/>(Browse, Search, Capabilities, SystemUpdateID)"]
+    Server --> CMS["DlnaConnectionManager<br/>(Output direction, PeerConnectionID, UPnPError)"]
+    CDS --> Index["DlnaMediaIndex<br/>(awaitScan(5s), childCount, updateId, scanState)"]
+    CDS --> Filter["DlnaSecurityFilter<br/>(URI-aware validatePath, fixed TokenBucket)"]
+    CDS --> XML["DlnaXmlParser<br/>(Escaped DIDL-Lite, childCount, DLNA flags)"]
+    Index --> Bridge["UfmFileSystemBridge<br/>(Local, SAF, SMB, FTP/SFTP/NFS, Cloud, WebDAV/iDrive e2)"]
+    Server --> Bridge
+    Bridge --> SAF["SafTreeManager<br/>(Fallback for saf:///abs/path)"]
 ```
 
 ### Key Architectural Decisions
-1. **Pure-Kotlin Domain Helpers (Plain-JUnit Safe):** `TransferOutcomeTracker`, `TransferErrorClassifier`, `DestinationWritabilityCache`, and `DirectoryNavigationGuard` will contain zero `android.util.Log` calls so they run directly under plain JUnit 4 tests without Robolectric or `isReturnDefaultValues`.
-2. **Retire `NetworkClipboard` Completely:** `NetworkClipboard` (`NetworkBrowserActivity.kt:90-145`) is merely a view over `FileClipboard.slots` remote items; keeping it caused `FileBrowserFragment.kt:3510` and `NetworkBrowserFragment.kt:2915` to sum `FileClipboard.totalItemCount() + NetworkClipboard.files.size` (double-counting every remote file). All 16 references will migrate directly to `FileClipboard`.
-3. **Passive Writability Without Probe Files:**
-   - Network share `share.readOnly == true` returns `WriteAccess.READ_ONLY_SETTING` immediately (0 RPCs).
-   - NFS (`share.readOnly == false`) exposes a new JNI bridge `nfsCheckWritable(handle, path)` calling `nfs_statvfs64` (`ST_RDONLY`) + `nfs_access(W_OK)` from bundled `libnfs` (0 probe files).
-   - SMB (`share.readOnly == false`) uses prebuilt `app/libs/rclone.aar` (`smb-wrapper/smbclient.go`), which does not expose SMB share access masks without rebuilding Go AAR; therefore it starts as `WriteAccess.UNKNOWN` (leaving Paste enabled per FR-10), and if a write attempt fails with `STATUS_ACCESS_DENIED` / `STATUS_MEDIA_WRITE_PROTECTED`, the session cache records `READ_ONLY_SERVER` for `(shareId, folderPath)` until refresh/reconnect.
-4. **Shared `ClipboardSheetHelper`:** Consolidates the duplicated `showClipboardSheet()` logic (currently copy-pasted across `FileBrowserActivity`, `NetworkBrowserActivity`, and `TabbedBrowserActivity`, and missing from `TwinWindowActivity`) into one reusable helper using existing `bottom_sheet_clipboard.xml`, `dialog_clipboard_tv.xml`, `item_clipboard_slot_page.xml`, `item_clipboard_entry.xml`, and `item_clipboard_entry_tv.xml`, adding Undo snackbar support.
-5. **Atomic Navigation Commit:** `NetworkBrowserFragment` and `NetworkBrowserActivity` will pass `targetPath` into `loadDirectory(targetPath)` without mutating `currentPath` or breadcrumbs upfront. Only after `listFiles(targetPath)` succeeds does `currentPath` commit and the header/breadcrumbs update.
+1. **Safe Logging Helper for Pure-Logic DLNA Classes:** Introduce a tiny `DlnaLog` internal object (wrapping `android.util.Log` with a `try/catch (Throwable)` fallback to no-op/stderr when running under plain JUnit) so `DlnaContentDirectory`, `DlnaConnectionManager`, `DlnaXmlParser`, `DlnaSecurityFilter`, and `DlnaMediaIndex` can be thoroughly unit-tested in `app/src/test` without enabling `isReturnDefaultValues = true` (per `.claude/memory/android_util_log_breaks_plain_junit.md`).
+2. **URI-Aware Containment Validation (`DlnaSecurityFilter.validatePath`):**
+   - For `file://` URIs and bare local paths: strip `file://`, URL-decode percent escapes, resolve `File(path).canonicalPath` on both requested path and allowed roots (preserving real symlink-escape protection), and check boundary containment (`canonical == root || canonical.startsWith(root + separator)`).
+   - For virtual URI schemes (`saf://`, `smb://`, `ftp://`, `sftp://`, `nfs://`, `tv://`, `gdrive://`, `onedrive://`, `dropbox://`, `s3://`, `idrive-e2://`, `webdav://`): parse `(scheme, authority, normalizedPath)` with percent-decoding and `..` rejection/clamping, require exact `scheme` + `authority` match against an allowed root, and check path-segment boundary containment. Never call `File(...).canonicalPath` on non-`file://` URIs.
+3. **SAF 3-Slash URI Fallback (`SafTreeManager.resolveTreeAndDocId`):**
+   - When a URI starts with `saf://` and `locationId` is empty (e.g. `saf:///storage/emulated/0/Movies`, produced by `FileBrowserActivity.kt:1307` when a persisted tree permission exists outside `SafLocationRepository`), strip `saf://` to obtain `/storage/emulated/0/Movies` and fall through to `findMatchingTreeEntry(context, strippedPath)` instead of immediately returning `null`.
+4. **Standards-Compliant DIDL-Lite & ContentDirectory:1:**
+   - Remove `<![CDATA[...]]>` from `<Result>` and XML-entity-escape the DIDL-Lite string (`&lt;DIDL-Lite...&gt;`).
+   - Remove `<?xml version="1.0" encoding="UTF-8"?>` from inside the DIDL-Lite fragment.
+   - Add `xmlns:dlna="urn:schemas-dlna-org:metadata-1-0/"` on `<DIDL-Lite>`, `childCount="<n>"` and `searchable="1"` on every `<container>`, and proper `encodeXmlText()` on `<dc:title>` (instead of stripping `&`/`'`).
+   - Emit standards-compliant `protocolInfo` (`http-get:*:<mime>:DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000` — omitting bogus `DLNA.ORG_PN` values unless exact profile is known, which is standard for MiniDLNA/Jellyfin/Plex compatibility across Samsung/LG/Sony/VLC).
+   - Map `item.uri` to `$mediaBaseUrl/media/${item.id}` in **both** `handleBrowseDirectChildren()` and `handleBrowseMetadata()`.
+   - Implement `GetSearchCapabilities` (`dc:title,upnp:class`), `GetSortCapabilities` (`""`), `GetSystemUpdateID` (live monotonic counter from `DlnaMediaIndex`), and `Search` (supporting `upnp:class derivedfrom "..."`, `upnp:class = "..."`, `dc:title contains "..."`, and `*` wildcard within `ContainerID`).
+5. **Scan Readiness & Observable Indexing State (`DlnaMediaIndex`):**
+   - Add `awaitScanIfRunning(timeoutMs: Long = 5_000L)` using `scanLatch?.await(timeoutMs, TimeUnit.MILLISECONDS)` called at the start of `Browse` and `Search`.
+   - Wrap `rescan()` body in `try / finally` so `isScanning` is always cleared and `latch.countDown()` is always called even on cancellation or exception.
+   - Increment an `AtomicInteger` `systemUpdateId` whenever a rescan finishes (or when folders are cleared).
+   - When `sharedFolders` is empty on `rescan()`, still clear all non-virtual indexed items and update state to 0 items (instead of returning early with stale items).
+   - Expose `data class DlnaScanState(val isScanning: Boolean, val indexedCount: Int, val folderCount: Int)` via a thread-safe `MutableLiveData<DlnaScanState>` (or callback into `FileServerService.ServerState`) so `DlnaHostActivity` updates in real time.
 
 ---
 
 ## Files to Create
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/util/TransferOutcomeTracker.kt` — Explicit per-item transfer outcomes & error classification
-- **What:** Pure-Kotlin value types and tracker for file operations (Copy, Move, Delete, Rename, Create Folder).
-- **Key details:**
-  - `enum class ItemStatus { SUCCEEDED, FAILED, SKIPPED, CANCELLED }`
-  - `enum class TransferErrorCategory { READ_ONLY_SETTING, READ_ONLY_SERVER, PERMISSION_DENIED, SIZE_MISMATCH, NOT_FOUND, STALE_HANDLE, NETWORK_IO, UNKNOWN }`
-  - `data class FailedItem(val name: String, val category: TransferErrorCategory, val rawDetail: String?)`
-  - `class TransferOutcomeTracker`: thread-safe counters (`succeededCount`, `skippedCount`, `cancelledCount`, `failedItems: List<FailedItem>`) with `recordSuccess()`, `recordSkipped()`, `recordCancelled()`, `recordFailure(name, throwable)` / `recordFailure(name, category, detail)`.
-  - `object TransferErrorClassifier`: `classify(throwable: Throwable?): TransferErrorCategory` inspecting message/cause tokens (`STATUS_ACCESS_DENIED`, `STATUS_MEDIA_WRITE_PROTECTED`, `EACCES`, `EROFS`, `NFS3ERR_ACCES`, `NFS3ERR_ROFS`, `STALE`, `NFS3ERR_STALE`, `permission denied`, `read-only`, `size mismatch`, etc.).
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/server/DlnaLog.kt` — Unit-test-safe logging wrapper
+- **What:** Tiny internal logging facade (`d`, `i`, `w`, `e`) delegating to `android.util.Log` inside `try { ... } catch (_: Throwable) {}`.
+- **Key details:** Prevents `RuntimeException: Method ... in android.util.Log not mocked` in plain-JUnit tests across `DlnaContentDirectory`, `DlnaConnectionManager`, `DlnaXmlParser`, `DlnaSecurityFilter`, and `DlnaMediaIndex`.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/TransferResultDialogHelper.kt` — Truthful `UFMStandard` completion & error dialog
-- **What:** Shared Mobile & TV `UFMStandard` dialog presenter for `TransferOutcomeTracker` results.
-- **Key details:**
-  - `fun showOutcome(context: Context, anchorView: View?, operationLabel: String, tracker: TransferOutcomeTracker, onSuccessSnackbar: (String) -> Unit)`
-  - All succeeded (0 failed, >0 succeeded): calls `onSuccessSnackbar` (e.g., `"Copy complete"`).
-  - All skipped (0 failed, 0 succeeded, >0 skipped): neutral skipped snackbar (never `"Copy complete"`).
-  - Partial or all failed (`failedCount > 0`): immediately displays a `UFMStandard` glass dialog (`UfmDialogHelper.showConfirmation` / `dialog_confirm_action` & `_tv`) showing counts (succeeded / failed / skipped), primary error cause, and up to **15** failed items formatted as `• filename — localized reason` (plus `"...and N more"` when `failedCount > 15`).
+### `app/src/test/java/za/kilowatch/ultimatefilemanager/server/DlnaSecurityFilterTest.kt` — Unit tests for path validation & rate limiter
+- **What:** Plain-JUnit tests covering `validatePath` across `file://`, raw paths, `saf://<id>`, `saf:///storage/...`, `smb://`, `webdav://`, path traversal (`..`, `%2e%2e`, prefix-collision `/Movies2` vs `/Movies`), and `TokenBucket` refill + last-token consumption.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/DestinationWritabilityChecker.kt` — Unified per-pane writability check & cache
-- **What:** Shared capability checker for Local/SAF and Network/Online destinations with per-`(connectionId, normalizedPath)` caching.
-- **Key details:**
-  - `enum class WriteAccess { WRITABLE, READ_ONLY_SETTING, READ_ONLY_SERVER, UNKNOWN }`
-  - `fun checkLocal(dir: File): WriteAccess` (checks `dir.canWrite()`)
-  - `suspend fun checkNetwork(share: NetworkShare, remotePath: String): WriteAccess`:
-    1. If `share.readOnly` -> `WriteAccess.READ_ONLY_SETTING`
-    2. Check session cache for `(share.id, normalize(remotePath))`
-    3. If `share.type == ShareType.NFS` -> calls `NfsShareClient.checkWritable(share, remotePath)` (passive `statvfs` + `access(W_OK)`) and caches result
-    4. Otherwise -> `WriteAccess.UNKNOWN`
-  - `fun markServerReadOnly(shareId: String, remotePath: String)` (records `READ_ONLY_SERVER` when SMB/other write returns access-denied/read-only error)
-  - `fun invalidate(connectionId: String, remotePath: String? = null)` (called on manual refresh, reconnect, or after editing share settings)
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/ReadOnlyDialogHelper.kt` — Dedicated Read-Only dialog (Mobile & TV)
-- **What:** Presents the dedicated Read-Only `UFMStandard` dialog (distinct from writable Paste/transfer confirmation dialogs).
-- **Key details:**
-  - `fun showReadOnlyDialog(context: Context, share: NetworkShare?, access: WriteAccess, onEditReturned: (() -> Unit)? = null)`
-  - When `access == READ_ONLY_SETTING` and `share != null` and `share.type != ShareType.DLNA`:
-    - Title: `R.string.dialog_readonly_connection_title`
-    - Message: `R.string.dialog_readonly_connection_msg` (names `share.name` and explains it is configured as Read-Only)
-    - Positive button: `R.string.action_edit_connection` -> launches `NetworkShareEditActivity` with `EXTRA_SHARE_ID = share.id`
-    - Negative button: `android.R.string.ok` / `R.string.action_close`
-  - When `access == READ_ONLY_SERVER` or `share == null` or DLNA:
-    - Title: `R.string.dialog_readonly_folder_title`
-    - Message: `R.string.dialog_readonly_server_msg`
-    - Single OK/Close button (using `UfmDialogHelper` Mobile & TV glass dialog complying with NFR-05).
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/ClipboardSheetHelper.kt` — Shared Mobile & TV multi-slot clipboard UI with Undo
-- **What:** Reusable clipboard sheet helper extracted from `FileBrowserActivity.showClipboardSheet()` / `NetworkBrowserActivity.showClipboardSheet()` so Twin Window (and Tabbed/Standalone) share one implementation.
-- **Key details:**
-  - Reuses existing `bottom_sheet_clipboard.xml` (Mobile), `dialog_clipboard_tv.xml` (TV), `item_clipboard_slot_page.xml`, `item_clipboard_entry.xml`, and `item_clipboard_entry_tv.xml` — zero duplicate layouts.
-  - Before removing an item, removing a slot, or clearing all, captures `val snapshot = FileClipboard.snapshot()` and shows a snackbar with `"Undo"` (`FileClipboard.restoreSnapshot(snapshot)`) anchored to the host view.
-  - Exposes callbacks: `onPasteAll()`, `onPasteSlot(slotId: Long)`, `onClipboardMutated()`.
-  - Preserves TV D-pad focus listeners, yellow focus highlight, and unfocused frosted-glass button readability (NFR-05).
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/DirectoryNavigationGuard.kt` — Pure-Kotlin atomic path-commit & double-tap guard
-- **What:** Small state machine managing `committedPath` and `inFlightPath` so navigation never updates the path before listing succeeds and never pushes duplicate segments on rapid taps.
-- **Key details:**
-  - `var committedPath: String`
-  - `var inFlightPath: String?`
-  - `fun beginNavigation(targetPath: String, forceReload: Boolean = false): Boolean` — returns `false` if `!forceReload && (targetPath == inFlightPath || (inFlightPath == null && targetPath == committedPath))`; otherwise sets `inFlightPath = targetPath` and returns `true`.
-  - `fun commitSuccess(targetPath: String): Boolean` — only commits if `inFlightPath == targetPath`; sets `committedPath = targetPath`, clears `inFlightPath`.
-  - `fun rollbackFailure(targetPath: String)` — clears `inFlightPath` without touching `committedPath`.
-
-### Unit Tests to Create (`app/src/test/java/za/kilowatch/ultimatefilemanager/`)
-- `util/TransferOutcomeTrackerTest.kt` — verifies per-item counting (succeeded/failed/skipped/cancelled), SMB/NFS/local error classification, and >15 failure truncation.
-- `storage/FileClipboardDeduplicationTest.kt` — verifies local & remote deduplication by connection + path, accurate `totalItemCount()`, multi-slot behavior, and `snapshot()` / `restoreSnapshot()` Undo.
-- `network/DirectoryNavigationGuardTest.kt` — verifies atomic path commit, rollback on failure, same-path suppression, and rapid double-tap suppression (`Movies > A` never becomes `Movies > A > A`).
+### `app/src/test/java/za/kilowatch/ultimatefilemanager/server/DlnaContentDirectoryTest.kt` — Unit tests for ContentDirectory SOAP & DIDL-Lite
+- **What:** Plain-JUnit tests covering `Browse` (`BrowseMetadata` + `BrowseDirectChildren` with HTTP `/media/{id}` URLs and `childCount`), `Search` (video/audio/image class filter, title filter, `*`), `GetSearchCapabilities`, `GetSortCapabilities`, `GetSystemUpdateID`, XML-escaped `<Result>` (no CDATA, no inner XML prolog), special characters (`&`, `'`, quotes) in titles, and UPnP SOAP fault formatting.
 
 ---
 
 ## Files to Modify
 
-### Issue 1 & 2: Transfer Engine, Read-Only Checks & Silent-Failure Fixes
+### 1. Storage & URI Resolution Layer
 
-#### `app/src/main/cpp/nfs_jni.c` — Passive NFS writability check
-- **What:** Add JNI function `Java_za_kilowatch_ultimatefilemanager_network_LibNfsBridge_nfsCheckWritable(JNIEnv*, jobject, jlong handle, jstring jpath): jint`.
-- **Key details:** Calls `nfs_statvfs64(nfs, path, &svfs)` (if `svfs.f_flag & ST_RDONLY` returns `0` = read-only) and `nfs_access(nfs, path, W_OK)` (returns `1` if writable, `0` if `-EACCES`/`-EROFS`, `-1` if unknown/unsupported). Zero probe files created.
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/SafTreeManager.kt`
+- **What:** Fix `resolveTreeAndDocId()` (lines 190–196) to handle 3-slash `saf:///storage/...` URIs.
+- **Key details:** If `norm.startsWith("saf://")` and `locationId.isEmpty()` (or `getLocationById(context, locationId) == null` when the suffix after `saf://` starts with `/`), strip `saf://` to get the filesystem path (e.g. `/storage/emulated/0/Movies`) and fall through to `findMatchingTreeEntry(context, path)` at line 289. Also mirror the same fallback in `exists()` (lines 609–614) and `hasTreePermissionForPath()` (lines 146–149).
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/LibNfsBridge.kt`, `LibNfsClient.kt`, `NfsShareClient.kt`
-- **What:**
-  1. Expose `external fun nfsCheckWritable(handle: Long, path: String): Int` in `LibNfsBridge` -> `LibNfsClient.checkWritable(share, remotePath): DestinationWritabilityChecker.WriteAccess` -> `NfsShareClient.checkWritable(...)`.
-  2. **(Issue 5)** In `LibNfsClient.listFiles` (`:508-539`): throw `IOException` on mount failure, `nfsListDir == null`, or JNI `IOException` instead of returning `emptyList()`. Add single automatic retry when `classifyError` returns `STALE_HANDLE`.
-  3. **(Issue 5)** Fix `LibNfsClient.stripExportPrefix` (`:152-163`): only strip `share.remotePath` when `path` is an absolute export-prefixed path (not a relative child segment like `"A"` whose name happens to equal `share.remotePath == "/A"`).
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/server/UfmFileSystemBridge.kt`
+- **What:** Complete missing storage schemes (`idrive-e2`, `webdav`) in `listFiles()` and `openInputStream()`, fix `startOffset` skipping on `sftp` and `nfs`, and replace `!!` with safe `?: throw IOException(...)` lookups.
+- **Key details:**
+  - `listFiles()` (lines 110–193): handle `"s3", "idrive-e2"` together via `S3ShareClient.listFiles`, and add `"webdav"` via `WebDavShareClient.listFiles` (which also handles RClone remotes mapped to `ShareType.WEBDAV`).
+  - `openInputStream()` (lines 245–323): handle `"s3", "idrive-e2"` and `"webdav"`; add `if (startOffset > 0) stream.skip(startOffset)` (using a loop helper `skipFully(stream, startOffset)` since `InputStream.skip` can return partial skips) for `sftp`, `nfs`, `saf`, and all cloud/network streams; replace `!!` with `?: throw IOException(...)`.
+  - `listFiles()` for `"saf"` (line 168): if `id.isEmpty()` and `path.isNotEmpty()`, pass `"saf://$path"` cleanly to `SafTreeManager.listFiles(context, fullSafPath)` (and same in `openInputStream` line 315).
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/SmbShareClient.kt`
-- **What:** In `openOutputStream` (`:259-261`), stop swallowing `smbCloseFile(handleId)` errors via `runCatching` — propagate `IOException` if `Sync()` / `Close()` fails so write errors are never hidden on stream close.
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/server/DlnaServerPrefs.kt`
+- **What:** Fix `validateFolderUri()` (lines 124–139) so `"/storage/emulated"` does not reject valid internal storage paths like `/storage/emulated/0/Movies` (reject exact `"/storage/emulated"` only, not its `/0/...` children).
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TransferConflictHelper.kt`
-- **What:**
-  1. Fix `deleteNetworkDirRecursively` (`:1345-1427`): track child delete failures and rethrow on child or final `deleteDir` failure instead of swallowing with `GoRoLog.w`, so `DeleteFlowDialogHelper` truthfully reports failures on read-only shares.
-  2. Fix `getRemoteFileSize` (`:1675-1676`): for `ShareType.NFS`, call `NfsShareClient.getFileSize(share, remotePath)` directly (falling back to `listFiles` only if null) so post-write size verification is fast and accurate.
-  3. Add shared helper `verifyRemoteWriteSize(share: NetworkShare, remotePath: String, expectedSize: Long)` for `ShareType.SMB` and `ShareType.NFS`: calls `getRemoteFileSize`, throws `IOException("Post-write verification failed: expected $expectedSize bytes, found $actual")` on missing/mismatched size.
+---
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkPasteEngine.kt`
-- **What:**
-  1. Pre-check `DestinationWritabilityChecker.checkNetwork(ctx.destShare, ctx.destPath)` before any conflict check; if read-only, fail immediately without prompting conflict dialogs.
-  2. Stop swallowing `mkdir` failures (`:192-206`, `:421-435`): record failure via `session.noteFailure(...)` and skip recursing/deleting source on `MOVE` when `mkdir` or any child failed!
-  3. Call `TransferConflictHelper.verifyRemoteWriteSize` after SMB/NFS file writes; on `ACCESS_DENIED`/`EROFS`, call `DestinationWritabilityChecker.markServerReadOnly(...)`.
+### 2. DLNA Security, XML & Protocol Layer
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TwinWindowActivity.kt`
-- **What:**
-  1. **(Issue 1)** In `performTransfer` (`:1316-2217`):
-     - Pre-check destination writability (`DestinationWritabilityChecker`) BEFORE conflict checks (`showConfirmDialog` and `onPasteRequested` check it even earlier and show `ReadOnlyDialogHelper`).
-     - Replace swallowed `catch (e: Exception)` blocks (`:1880-1896`, `:1987-1990`, `:2036-2052`, `:2179-2182`) with `TransferOutcomeTracker` recording `SUCCEEDED` / `FAILED` / `SKIPPED` / `CANCELLED`.
-     - Never delete `MOVE` source directory/file if `mkdir` or upload/copy failed.
-     - Verify post-write size on SMB and NFS destinations via `verifyRemoteWriteSize`.
-     - In `finally` (`:2208-2213`), replace unconditional `R.string.copy_complete` snackbar with `TransferResultDialogHelper.showOutcome(...)`.
-  2. **(Issue 2)** Gate `onActionRequested("copy"|"move")` (`:1037-1050`), `onPasteRequested` (`:2419-2482`), and `showDeleteConfirm` against `DestinationWritabilityChecker`; show `ReadOnlyDialogHelper` when target is read-only.
-  3. **(Issue 3 & 4)** Replace `onPasteRequested` (`:2419-2482`) bare confirmation dialog with `ClipboardSheetHelper.show(...)` (reusing Mobile & TV clipboard layouts, with Undo snackbar, per-item/per-slot delete, and Clear All). Support `targetSlotId` pasting preserving per-`ClipItem` `sourceShareId` and `operation` (removing all `NetworkClipboard` references at `:1326`, `:2420`, `:2427`, `:2436`, `:2468`). Register `FileClipboard.ClipboardChangeListener` so both panes immediately refresh `updatePasteFab()`.
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/server/DlnaSecurityFilter.kt`
+- **What:** Fix `TokenBucket` rate-limiter lockout bugs and rewrite `validatePath()` to be URI-scheme-aware.
+- **Key details:**
+  - `TokenBucket` (lines 49–77): use fractional `Double` token accumulator (synchronized or guarded) so `tryConsume()` checks `tokens >= 1.0`, decrements by `1.0`, and returns `true` (fixing both the off-by-one on the last token and fractional refill loss).
+  - `validatePath(requestedPath, allowedRoots)` (lines 91–125):
+    - Detect scheme via `"://"`.
+    - For `file://` or bare `/...` paths: decode `%`-escapes, resolve `File(localPath).canonicalPath` for both requested and root, and verify `canonicalRequested == canonicalRoot || canonicalRequested.startsWith(rootPrefix)`.
+    - For virtual schemes (`saf`, `smb`, `ftp`, `sftp`, `nfs`, `tv`, `gdrive`, `onedrive`, `dropbox`, `s3`, `idrive-e2`, `webdav`): parse `(scheme, authority, path)`, reject raw `..` segments or null bytes after URL-decoding, require matching `scheme` + `authority`, and verify normalized path containment (`reqPath == rootPath || reqPath.startsWith(rootPrefix)`).
+  - Switch `android.util.Log` calls to `DlnaLog`.
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabbedBrowserActivity.kt`
-- **What:**
-  1. **(Issue 1 & 2)** In `onNetworkPasteRequested` (`:2359-2361`) and `performPasteSlots` (`:1927-2187`): pre-check `DestinationWritabilityChecker` (show `ReadOnlyDialogHelper` if read-only), replace swallowed `mkdir` & outer `catch` blocks with `TransferOutcomeTracker`, guard `MOVE` source deletion, verify SMB/NFS post-write size, and present completion via `TransferResultDialogHelper.showOutcome(...)`.
-  2. **(Issue 2)** In `showOptionsMenu` (`:2450-2466`): gate "New Folder" / "New File" when active `NetworkBrowserFragment`'s share/folder is read-only (show `ReadOnlyDialogHelper` or disable).
-  3. **(Issue 3 & 4)** Remove unused `NetworkClipboard` import (`:56`), delegate `showClipboardSheet()` (`:1496-1632`) to `ClipboardSheetHelper` so Tabbed mode also gets TV support + Undo snackbar.
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/server/DlnaXmlParser.kt`
+- **What:** Produce Smart TV-compatible DIDL-Lite XML with accurate `childCount`, proper XML escaping, and valid DLNA protocolInfo/flags.
+- **Key details:**
+  - Add `val childCount: Int = 0` to `MediaItem` (default `0` for backwards compatibility).
+  - In `buildDidlLite(items)`:
+    - Omit `<?xml version="1.0" encoding="UTF-8"?>` prolog.
+    - Add `xmlns:dlna="urn:schemas-dlna-org:metadata-1-0/"` to `<DIDL-Lite>`.
+    - On `<container>`: include `childCount="${item.childCount}" searchable="1"`.
+    - On `<dc:title>`: use `encodeXmlText(stripControlChars(item.title))` instead of `sanitizeXmlText()` so `&`, `'`, `"` are escaped rather than deleted.
+    - On `<res protocolInfo="...">`: emit `http-get:*:${encodeXmlAttr(item.mimeType)}:DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000` (and omit invalid/tiny `DLNA.ORG_PN` values that cause Samsung/LG TVs to reject streams).
+  - Switch `android.util.Log` calls to `DlnaLog`.
 
-### Issue 3 & 4: Unified `FileClipboard` & Browser Fragment/Activity Sync
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/server/DlnaMediaIndex.kt`
+- **What:** Add bounded scan waiting, live `systemUpdateId`, safe `try/finally` scan completion, empty-folder clearing, accurate `childCount` population, `search()` support, and observable `DlnaScanState`.
+- **Key details:**
+  - Add `data class ScanState(val isScanning: Boolean = false, val indexedMediaCount: Int = 0, val folderCount: Int = 0)` and `@Volatile var scanState` + optional listener callback (`onScanStateChanged: ((ScanState) -> Unit)?`) so `FileServerService` updates `ServerState` without `DlnaMediaIndex` depending on Android `LiveData` (keeps `DlnaMediaIndex` plain-JUnit testable).
+  - Add `val systemUpdateId: Int` backed by `AtomicInteger(1)`, incremented on every completed scan or clear.
+  - Add `fun awaitScanIfRunning(timeoutMs: Long = 5_000L)`: awaits `scanLatch` if non-null.
+  - Fix `rescan()`: if `folders.isEmpty()`, clear non-virtual items, increment `systemUpdateId`, set `isScanning = false`, notify `ScanState(false, 0, 0)`, and return. Wrap coroutine body in `try { ... } finally { isScanning = false; latch.countDown(); ... }`.
+  - Track `indexedMediaCount` (unique non-container media files, excluding virtual-category duplicates so UI shows the real file count).
+  - Populate `childCount` dynamically in `getItem(id)` and `getChildren(parentId, ...)` from `items[container.id]?.size ?: 0` so every returned container has an exact `childCount`.
+  - Add `fun search(containerId: String, searchCriteria: String, startIndex: Int, count: Int): Pair<List<MediaItem>, Int>` supporting `*`, `upnp:class derivedfrom "..."` / `upnp:class = "..."`, and `dc:title contains "..."` (case-insensitive) over the subtree of `containerId` (or root `"0"`).
+  - Fix `buildChildUri(parentUri, childName)`: preserve scheme prefix cleanly (e.g. `file:///` stays `file:///...`) and normalize bare `/...` roots to `file:///...`.
+  - Switch `android.util.Log` calls to `DlnaLog`.
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileClipboard.kt`
-- **What:**
-  1. Add canonical deduplication key helper on `ClipItem`: `val uniqueKey: String` (`"local:${file.absolutePath}"` for `Local`, `"remote:${sourceShareId}:${file.path}"` for `Remote`).
-  2. In `pushLocalSlot`, `addLocalToSlot`, `pushRemoteSlot`, `addRemoteToSlot`: deduplicate incoming items against existing items in the target slot (and remove any duplicate of the same `uniqueKey` in other slots so `totalItemCount()` always counts unique items).
-  3. Add `data class Snapshot(val slots: List<Slot>)`, `fun snapshot(): Snapshot`, `fun restoreSnapshot(snapshot: Snapshot)` for Undo support.
-  4. Add `fun removeByLocalFile(file: File): Boolean` and `fun removeByRemoteFile(shareId: String, path: String): Boolean` for direct "Remove from clipboard" from Tools menu or Copy badge.
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/server/DlnaContentDirectory.kt`
+- **What:** Implement all advertised SCPD actions, fix `BrowseMetadata` URL rewriting, await initial scan (5s), use XML-escaped `<Result>` (no CDATA), and return spec-compliant UPnP SOAP faults.
+- **Key details:**
+  - Dispatch `"Browse"`, `"Search"`, `"GetSearchCapabilities"`, `"GetSortCapabilities"`, and `"GetSystemUpdateID"` in `handleSoapAction()`.
+  - Return a `SoapResult(xml: String, isFault: Boolean)` (or helper) so `UfmDlnaServer` sends HTTP `500` on SOAP faults and `200` on success.
+  - Call `DlnaMediaIndex.awaitScanIfRunning(5_000L)` in `handleBrowse()` and `handleSearch()`.
+  - Pass `baseUrl` into `handleBrowseMetadata()` so single-item metadata responses rewrite `item.uri` to `$mediaBaseUrl/media/${item.id}`.
+  - In `buildBrowseResponse()` and `buildSearchResponse()`: use `DlnaXmlParser.encodeXmlText(didlLite)` inside `<Result>...</Result>` (no `<![CDATA[...]]>`), and use `DlnaMediaIndex.systemUpdateId` for `<UpdateID>`.
+  - In `buildSoapFault(errorCode, message)`: include `<detail><UPnPError xmlns="urn:schemas-upnp-org:control-1-0"><errorCode>$errorCode</errorCode><errorDescription>$safeMessage</errorDescription></UPnPError></detail>`.
+  - Switch `android.util.Log` calls to `DlnaLog`.
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserFragment.kt`
-- **What:**
-  1. **(Issue 3)** Fix `updatePasteFab()` (`:3508-3510`): replace `FileClipboard.totalItemCount() + (if (hasNet) NetworkClipboard.files.size else 0)` with `FileClipboard.totalItemCount()`.
-  2. **(Issue 2)** Check `DestinationWritabilityChecker.checkLocal(currentDir)` in `updatePasteFab()`; when read-only, style `fabPaste` as read-only/disabled and show `ReadOnlyDialogHelper` on click.
-  3. **(Issue 4)** In `buildSelectionToolActions` (`:1525+`): if any selected item is in `FileClipboard`, add `"Remove from clipboard"` action (with Undo snackbar); if `FileClipboard.hasItems()`, expose `"Clear clipboard"` action.
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/server/DlnaConnectionManager.kt`
+- **What:** Fix UPnP ConnectionManager:1 compliance issues.
+- **Key details:**
+  - `GetCurrentConnectionInfoResponse` (lines 121–142): add `<PeerConnectionID>-1</PeerConnectionID>` and change `<Direction>Input</Direction>` to `<Direction>Output</Direction>`.
+  - Fix `UPnPError` namespace (line 186) to `urn:schemas-upnp-org:control-1-0`.
+  - Fix `extractIntParam()` (lines 225–236) to walk `Body` -> action element properly instead of `soapBody.firstChild as? Element`.
+  - Switch `android.util.Log` calls to `DlnaLog`.
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserFragment.kt`
-- **What:**
-  1. **(Issue 3)** Fix `updatePasteFab()` (`:2911-2925`): replace double-counting expression with `FileClipboard.totalItemCount()` only (remove `NetworkClipboard` usage).
-  2. **(Issue 2)** Track `currentWriteAccess: WriteAccess` refreshed on directory commit, manual refresh, and reconnect via `DestinationWritabilityChecker.checkNetwork(share, currentPath)`. When `READ_ONLY_SETTING` or `READ_ONLY_SERVER`, keep `fabPaste` visible with read-only/disabled styling and invoke `ReadOnlyDialogHelper.showReadOnlyDialog(...)` on click (instead of `onPasteRequested`). Gate `btnCreateNew` and selection write actions consistently.
-  3. **(Issue 4)** In `buildSelectionToolActions` (`:1406+`): add `"Remove from clipboard"` when selected item(s) are in `FileClipboard` (with Undo snackbar) and `"Clear clipboard"` when clipboard is non-empty.
-  4. **(Issue 5)** Replace optimistic `currentPath = nextPath` in `onItemClick` (`:871-884`) and `navigateTo` (`:2578-2582`) with `DirectoryNavigationGuard`: pass `targetPath` to `loadDirectory(targetPath)`, ignore duplicate/in-flight taps, commit `currentPath` + `updateSubtitle()` + `onDirectoryChanged` ONLY on `listFiles` success, and rollback (leaving list & header intact + showing error snackbar) on failure.
+---
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserActivity.kt`
-- **What:**
-  1. **(Issue 3)** Remove `object NetworkClipboard` (`:90-145`) and migrate `:438`, `:482`, `:1743`, `:3577` directly to `FileClipboard`.
-  2. **(Issue 2)** Track `currentWriteAccess` via `DestinationWritabilityChecker` (refreshed on navigation/refresh/reconnect); in `updatePasteFab()` (`:3539`), keep `fabPaste` visible in read-only/disabled styling when clipboard non-empty and read-only, opening `ReadOnlyDialogHelper` on tap (instead of hiding it silently). Refresh `share` from `NetworkShareRepository` in `onResume()` in case user tapped "Edit Connection" to switch Read-Only -> Read-Write.
-  3. **(Issue 4)** Delegate `showClipboardSheet()` (`:6188-6385`) to `ClipboardSheetHelper` (retaining TV + Mobile support and gaining Undo).
-  4. **(Issue 5)** Use `DirectoryNavigationGuard` in `onItemClick` (`:1310-1318`), keyboard `onOpen` (`:1364-1372`), and `loadDirectory` (`:3625-3780`): move `updateSubtitle()` & `updateBreadcrumbs()` (`:3640-3641`) to run ONLY after `listFiles` succeeds; rollback `inFlightPath` on error without mutating `currentPath` or breadcrumbs.
+### 3. Embedded HTTP Server, SSDP & Foreground Service Layer
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserActivity.kt`
-- **What:** Delegate `showClipboardSheet()` (`:5283-5485`) to `ClipboardSheetHelper` so Standalone local shares the exact same Undo-enabled clipboard sheet, and apply `DestinationWritabilityChecker.checkLocal` read-only Paste FAB styling for read-only local paths.
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/server/UfmDlnaServer.kt`
+- **What:** Add missing routes, required DLNA/UPnP HTTP headers, DMS-1.50 device description tag, complete SSDP registration/byebye, and live rescan method.
+- **Key details:**
+  - Add `get("/icon.png")` returning a valid 48x48 PNG rendered from the app launcher/DLNA drawable (cached `ByteArray`) with `ContentType.Image.PNG`.
+  - Add minimal GENA handlers for `/cds/event` and `/cms/event` (`SUBSCRIBE` returning `200 OK` with `SID: uuid:...` & `TIMEOUT: Second-1800`; `UNSUBSCRIBE` returning `200 OK`) so TVs subscribing to events don't hit 404/405.
+  - Add `<dlna:X_DLNADOC xmlns:dlna="urn:schemas-dlna-org:device-1-0">DMS-1.50</dlna:X_DLNADOC>` inside `<device>` in `buildDeviceDescription()`.
+  - In `handleCdsControl()` and `handleCmsControl()`:
+    - Fall back to reading the action element local name from `soapBody` if `SOAPACTION` header is absent/blank.
+    - Add required `EXT: ""` header and respond with `ContentType.Text.Xml.withCharset(Charsets.UTF_8)`.
+    - Return `HttpStatusCode.InternalServerError` (`500`) for SOAP faults, `HttpStatusCode.OK` (`200`) for success.
+  - In `handleMediaHead()` and `streamMedia()`:
+    - Include `Accept-Ranges: bytes`, `transferMode.dlna.org: Streaming`, and `contentFeatures.dlna.org: DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000`.
+    - On `HEAD /media/{id}`, respond cleanly with `ContentType.parse(mediaItem.mimeType)` and `Content-Length`.
+  - Register all 5 UPnP NT types in `start()` & `notifyRunnable` (`upnp:rootdevice`, `uuid:$udn`, `MediaServer:1`, `ContentDirectory:1`, `ConnectionManager:1`) and send `byebye` for **all 5** in `stop()` so no stale USNs remain in `DlnaSsdpEngine`.
+  - Add `fun reloadFoldersAndRescan()` which reloads `DlnaServerPrefs.getSharedFolders(context)`, re-initializes `DlnaMediaIndex`, and triggers `DlnaMediaIndex.rescan()`.
 
-### Issue 5: Native `libnfs` Paging & Lookup Guard
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/DlnaSsdpEngine.kt`
+- **What:** Fix UPnP 1.0 §1.3.2 M-SEARCH response `ST` header and discovery burst handling.
+- **Key details:**
+  - At line 469, send `ST: ${service.nt}` instead of echoing `ST: $st` when `st == "ssdp:all"`.
+  - Increase `MSEARCH_RESPONSE_BURST` from `5` to `20` (allowing normal multi-target Smart TV discovery bursts while still rate-limiting floods).
+  - Use a small `ScheduledExecutorService` (e.g. 2 threads) with `schedule(..., delayMs, TimeUnit.MILLISECONDS)` instead of blocking a single thread with `Thread.sleep(delayMs)` so concurrent M-SEARCH requests don't miss their `MX` window.
 
-#### `app/src/main/cpp/libnfs/lib/nfs_v3.c`
-- **What:**
-  1. In `nfs3_opendir_cb` (`:3018-3042`) and `nfs3_opendir_2_cb` (`:2825-2847`): guard against servers (like WinNFSd) returning `eof == 0` with zero entries or a cookie identical to the previous request cookie — treat as end-of-listing instead of looping/timing out.
-  2. In `lookup_missing_attributes` (`:2706-2759`): skip per-entry `LOOKUP3` calls for `.` and `..` (which are always filtered out anyway) to avoid unnecessary WinNFSd first-entry lookup errors.
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/server/FileServerService.kt`
+- **What:** Fix DLNA lifecycle state bugs, add `ACTION_RESCAN_DLNA`, and propagate DLNA scan state to `ServerState`.
+- **Key details:**
+  - Extend `ServerState` (lines 669–680) with `val dlnaScanning: Boolean = false`, `val dlnaIndexedCount: Int = 0`, `val dlnaFolderCount: Int = 0`.
+  - Wire `DlnaMediaIndex.onScanStateChanged` to re-post `ServerState` with current scan progress/count.
+  - Check `UfmDlnaServer.start()` return value in `startDlnaServer()` (lines 433–435); if `false`, do not set `dlnaServer` or persist `dlna_server_enabled = true`.
+  - Fix `onStartCommand()` (line 211), `startFtpServer()` (lines 350–351), and `startSftpServer()` (lines 401–402) to preserve current `dlnaRunning` and `rendererRunning` flags when updating notification & state.
+  - Add `ACTION_RESCAN_DLNA` + companion helper `FileServerService.rescanDlna(context)` which calls `dlnaServer?.reloadFoldersAndRescan()` if running.
 
-### Strings & Translations
+---
+
+### 4. UI, Settings & Localization Layer
+
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/server/DlnaServerSettingsActivity.kt`
+- **What:** Prevent duplicate shared folders with a toast, and trigger live rescan on save if the DLNA server is running.
+- **Key details:**
+  - In `folderPickerLauncher` callback (lines 106–115): normalize/compare `uri` against `sharedFolders`; if already present, show `Toast` with `R.string.dlna_folder_already_added` and return without adding.
+  - In `saveSettings()` (lines 233–244): after `DlnaServerPrefs.setSharedFolders(...)`, if `FileServerService.isDlnaServerEnabled(this)` is `true`, call `FileServerService.rescanDlna(this)`.
+  - On TV: add `OnFocusChangeListener` to `btnBack` and `btnRemoveFolder` in `FolderAdapter` so icon tints invert to `ColorblindPalette.focusFillText(this)` on yellow focus fill.
+
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/server/DlnaHostActivity.kt`
+- **What:** Display indexing status & item count, wire manual **Rescan** button, and apply standard TV D-pad focus highlights across all interactive controls.
+- **Key details:**
+  - Bind `txtDlnaIndexStatus` and `btnDlnaRescan` (visible only when `state.dlnaRunning` is `true`).
+  - Render status text from `ServerState`:
+    - `state.dlnaScanning` → `@string/dlna_status_scanning` (disable Rescan button while scanning).
+    - `state.dlnaIndexedCount == 0` → `@string/dlna_status_no_media`.
+    - `state.dlnaIndexedCount > 0` → pluralized `@plurals/dlna_status_indexed_items` (e.g. `128 media items indexed`).
+  - `btnDlnaRescan` click → calls `FileServerService.rescanDlna(this)`.
+  - On TV (`isTv == true`):
+    - Resolve `val focusColors = TvFocusHelper.colors(this)` once.
+    - Apply `TvFocusHelper.applyCardFocus(...)` + child `TextView`/`ImageView` tint inversion to `layoutDlnaCard`, `layoutDlnaRendererCard`, and `layoutDlnaSettingsCard`.
+    - Apply focus tint inversion to `btnBack` (`tv_text_primary` ↔ `focusColors.onFill`).
+    - Ensure `btnDlnaRescan` uses `selector_tv_button` + `tv_button_text_selector` (and is independently focusable via D-pad).
+    - Request initial focus on `layoutDlnaCard`.
+
+#### `app/src/main/res/layout/activity_dlna_host.xml` & `app/src/main/res/layout/activity_dlna_host_tv.xml`
+- **What:** Add compact indexing status `TextView` (`txtDlnaIndexStatus`) below `txtDlnaUrl` inside the DLNA Media Server card, plus a compact **Rescan** `MaterialButton` (`btnDlnaRescan`), hidden (`visibility="gone"`) when the server is stopped.
+- **Key details:**
+  - Mobile (`activity_dlna_host.xml`): compact secondary text line + outlined/tonal compact Rescan button inside the Media Server row/column matching existing `mobile_card_text_secondary` and `?attr/colorPrimary`.
+  - TV (`activity_dlna_host_tv.xml`): high-contrast `tv_text_secondary` / `tv_text_primary` status line + `MaterialButton` using `android:background="@drawable/selector_tv_button"` and `android:textColor="@color/tv_button_text_selector"` (unfocused frosted glass with crisp white text, focused yellow fill with dark text, respecting Colorblind Palette).
 
 #### `app/src/main/res/values/strings.xml`
-- **What:** Add new translatable string resources for:
-  - Dedicated Read-Only dialog (`dialog_readonly_connection_title`, `dialog_readonly_connection_msg`, `dialog_readonly_folder_title`, `dialog_readonly_server_msg`, `action_edit_connection`, `paste_readonly_label`)
-  - Transfer outcome & error reasons (`transfer_result_partial_title`, `transfer_result_failed_title`, `transfer_result_summary`, `transfer_result_more_items`, `transfer_err_readonly`, `transfer_err_permission_denied`, `transfer_err_size_mismatch`, `transfer_err_stale_handle`, `transfer_err_not_found`, `transfer_err_network_io`, `transfer_skipped_only`)
-  - Clipboard management (`action_remove_from_clipboard`, `action_clear_clipboard`, `clipboard_removed_undo`, `action_undo`)
-- **Rule compliance:** Only add new keys (avoid modifying existing English keys unless needed; if any existing English key is modified, delete that key from all `app/src/main/res/values-*/strings.xml` per `AGENTS.md`).
+- **What:** Add new translatable English strings (no existing English strings modified, so no non-English deletions needed; run `python -u translate_strings.py verify` after adding):
+  - `dlna_status_scanning`: `Indexing shared folders…`
+  - `dlna_status_no_media`: `0 playable media items found — check shared folders`
+  - `dlna_rescan_button`: `Rescan`
+  - `dlna_folder_already_added`: `Folder is already in the shared list`
+  - `<plurals name="dlna_status_indexed_items">` (`one`: `%d media item indexed`, `other`: `%d media items indexed`)
 
 ---
 
 ## Data Model
-
-```kotlin
-// TransferOutcomeTracker.kt
-enum class TransferErrorCategory {
-    READ_ONLY_SETTING, READ_ONLY_SERVER, PERMISSION_DENIED,
-    SIZE_MISMATCH, NOT_FOUND, STALE_HANDLE, NETWORK_IO, UNKNOWN
-}
-data class FailedItem(val name: String, val category: TransferErrorCategory, val rawDetail: String?)
-
-// DestinationWritabilityChecker.kt
-enum class WriteAccess { WRITABLE, READ_ONLY_SETTING, READ_ONLY_SERVER, UNKNOWN }
-
-// FileClipboard.kt (additions)
-data class Snapshot(val slots: List<Slot>) // deep-copied slot item lists for Undo
-// ClipItem.uniqueKey: "local:${file.absolutePath}" | "remote:${sourceShareId}:${file.path}"
-```
+- **`MediaItem` (`DlnaXmlParser.kt`):** Add `val childCount: Int = 0`.
+- **`DlnaMediaIndex.ScanState` (`DlnaMediaIndex.kt`):** New lightweight immutable data class `(isScanning: Boolean, indexedMediaCount: Int, folderCount: Int)`.
+- **`ServerState` (`FileServerService.kt`):** Add `dlnaScanning: Boolean = false`, `dlnaIndexedCount: Int = 0`, `dlnaFolderCount: Int = 0`.
+- **SharedPreferences:** No new SharedPreferences keys or files; existing `"file_server_prefs"` is already backed up by `SettingsBackupManager.kt`.
 
 ---
 
 ## Dependencies
-- No new third-party dependencies required.
-- Uses existing bundled C `libnfs` (`app/src/main/cpp/libnfs`), existing `app/libs/rclone.aar` (Go SMB client), existing `UfmDialogHelper` / `UFMStandard` glass dialogs, and existing JUnit 4 + Robolectric test dependencies (`app/build.gradle.kts:503-505`).
+- No new third-party dependencies required. Uses existing Ktor Netty, Kotlin Coroutines, AndroidX, and JUnit 4 already configured in `app/build.gradle.kts`.
 
 ---
 
 ## Test Plan
-
-### Automated Unit Tests (`./gradlew testFossDebugUnitTest`)
-- **`TransferOutcomeTrackerTest`**:
-  - All succeeded -> `isAllSucceeded == true`, `failedCount == 0`.
-  - Partial (3 succeeded, 1 failed, 1 skipped) -> skipped is NOT counted as succeeded; `failedItems` has 1 entry with expected `TransferErrorCategory`.
-  - All failed -> `succeededCount == 0`, `failedCount == N`.
-  - Error classification maps `STATUS_ACCESS_DENIED`, `STATUS_MEDIA_WRITE_PROTECTED`, `EACCES`, `EROFS`, `NFS3ERR_ROFS`, `STALE_HANDLE`, and size-mismatch exceptions accurately.
-- **`FileClipboardDeduplicationTest`**:
-  - Pushing the same local or remote item twice never increments `totalItemCount()` beyond `1`.
-  - Mixed local + remote items across multiple slots report exact unique count.
-  - `snapshot()` + `clear()` + `restoreSnapshot()` restores exact slots and counts for Undo.
-- **`DirectoryNavigationGuardTest`**:
-  - `beginNavigation("A")` followed by `rollbackFailure("A")` keeps `committedPath == ""`.
-  - Rapid double-tap `beginNavigation("A")` while `"A"` is in-flight returns `false` on the second call.
-  - `beginNavigation("A")` -> `commitSuccess("A")` -> `beginNavigation("A")` (same folder) returns `false`.
-- **Existing tests**: Run existing `LibNfsPathTest`, `SmbSessionPoolTest`, `LocalNetworkAndNfsRegressionTest` to confirm zero regressions.
-
-### Manual & Device Verification (Mobile + Android TV)
-1. **Issue 1 (Read-Only SMB & NFS):** Paste single file, multi-file batch, and folder into a read-only SMB share (UFM Read-Write + Windows read-only share) and read-only NFS export -> confirm no conflict dialog when known read-only, no "Copy complete", truthful `UFMStandard` error dialog naming cause; verify Move does NOT delete source; verify Delete/Rename/Mkdir report errors.
-2. **Issue 2 (Read-Only Connection & Dedicated Dialog):** Set SMB/NFS share to Read-Only in `NetworkShareEditActivity` -> verify Paste FAB stays visible in read-only styling -> tap Paste -> dedicated Read-Only dialog appears with **OK** + **Edit Connection** -> tap **Edit Connection**, switch to Read-Write, return -> Paste becomes writable; verify local pane in Twin Window remains writable throughout.
-3. **Issue 3 (Paste Count):** Copy 1 remote file in Twin Window & Tabbed mode -> both panes show `Paste (1)`, never `(2)`. Copy 3 distinct items -> `(3)`. Copy 1 folder -> `(1)`.
-4. **Issue 4 (Twin Window Clipboard UI):** Tap Paste in Twin Window -> shared clipboard sheet opens -> remove 1 item -> snackbar shows Undo -> tap Undo -> item & badge return -> Clear All -> both panes immediately drop Copy badges and hide Paste FAB. Verify Tools menu "Remove from clipboard" and "Clear clipboard".
-5. **Issue 5 (WinNFSd + haneWIN):** Connect to WinNFSd 2.4.0 -> tap first folder `A` -> opens on first tap with `Movies > A`; rapid double-tap -> still `Movies > A`; simulate error -> stays on `Movies` with error snackbar. Verify haneWIN NFS Server and local copy/single-pane clipboard remain unchanged.
-6. **Android TV D-Pad Readability (NFR-05):** Verify focused (yellow highlight + dark text/icons), selected/checked (accent surface + 2dp border + white text), and unfocused (frosted glass outline + crisp white text/icons) on the dedicated Read-Only dialog, transfer summary/error dialog, clipboard sheet, and Tools/overflow menus, including with Colorblind Palette enabled.
+1. **Plain-JUnit Unit Tests (`./gradlew testFossDebugUnitTest`):**
+   - `DlnaSecurityFilterTest`: verify `validatePath` accepts valid `file://`, `saf://<id>`, `saf:///storage/...`, `smb://`, `webdav://` children, blocks `..` / `%2e%2e` / sibling prefix `/Movies2` / symlink escapes, and verify `TokenBucket` allows full burst + steady refill without locking out.
+   - `DlnaContentDirectoryTest`: verify `Browse` (`BrowseMetadata` & `BrowseDirectChildren`), `Search` (by `upnp:class` and `dc:title` and `*`), `GetSearchCapabilities`, `GetSortCapabilities`, `GetSystemUpdateID`, escaped `<Result>` (no CDATA, no inner `<?xml`), `childCount` on containers, HTTP `/media/{id}` rewriting in both metadata and children, special XML chars in titles, and UPnP SOAP fault XML.
+2. **Build Verification:**
+   - Compile both FOSS and Google/Amazon debug builds (`./gradlew assembleFossDebug assembleGoogleDebug`) to confirm zero flavour regressions.
+   - Run `python -u translate_strings.py verify` after adding new strings.
+3. **Manual Device / TV Verification (during `/test`):**
+   - Add a local folder, a SAF folder via Android system file manager, and (if available) an SMB/cloud folder in DLNA Settings; verify duplicate folder addition shows toast.
+   - Start DLNA Media Server; verify DLNA Host shows `Indexing shared folders…` then `<N> media items indexed` (or `0 playable media items found` for an empty folder).
+   - Browse and play video, audio, and image files from a Smart TV and VLC/Kodi; verify folders show accurate counts and playback + seeking work.
+   - Add/remove a folder while server is running; verify live auto-rescan updates the UI count and TV listing without restarting the server.
+   - Verify Android TV D-pad navigation & focus highlight (yellow fill + dark text/icons, Colorblind Palette compatibility, crisp white text on unfocused controls) on DLNA Host and DLNA Settings.
 
 ---
 
 ## Risks & Mitigations
-- **SMB server-side read-only cannot be passively queried before first write without rebuilding `rclone.aar`** → Mitigated by FR-10: treat Read-Write SMB shares as `UNKNOWN` until first write, rely on Issue 1 honest error propagation + `smbCloseFile` error surfacing + post-write size check, and cache `READ_ONLY_SERVER` for the folder in the session after the first `ACCESS_DENIED` so subsequent actions in that folder are gated immediately.
-- **Native C/JNI edits (`nfs_jni.c`, `nfs_v3.c`) require NDK build** → Mitigated by keeping C changes minimal, null-checked, and verifying full `assembleFossDebug` (which compiles CMake/NDK) before finishing `/implement`.
-- **Retiring `NetworkClipboard` touches 16 call sites across 5 files** → Mitigated by auditing all 16 call sites upfront (already enumerated) and migrating every reference to `FileClipboard` in a dedicated task verified by compilation + unit tests.
-- **Breaking `MOVE` safety when `mkdir` fails** → Mitigated by gating all `MOVE` source deletions on `itemSucceeded && !hasChildFailure` across `TwinWindowActivity`, `TabbedBrowserActivity`, and `NetworkPasteEngine`.
+- **Risk:** Large SAF or network folders taking >5 seconds to scan on startup → **Mitigation:** `awaitScanIfRunning(5_000L)` bounds the wait so TVs never time out; once the scan finishes, `systemUpdateId` increments and the DLNA Host UI updates live so a quick refresh shows all items.
+- **Risk:** `File.canonicalPath` symlink resolution on `file://` URIs when a user adds `/sdcard/Movies` vs `/storage/emulated/0/Movies` → **Mitigation:** Canonicalizing both `requestedPath` and `allowedRoots` resolves `/sdcard` and `/storage/emulated/0` to the same canonical prefix, eliminating false rejections while blocking real symlink escapes outside the shared folder.
+- **Risk:** `MaterialCardView` on TV having `btnDlnaRescan` nested inside a focusable `layoutDlnaCard` could trap or skip D-pad focus → **Mitigation:** Place `btnDlnaRescan` as a sibling row/footer control or configure `android:descendantFocusability="afterDescendants"` + explicit `nextFocusUp`/`nextFocusDown` in `activity_dlna_host_tv.xml` so D-pad navigation smoothly visits both the server toggle card and the Rescan button.
+- **Risk:** Changing DIDL-Lite from CDATA to entity-escaped XML breaking existing UFM DLNA client (`DlnaSoapClient.kt`) → **Mitigation:** Standard DOM/SAX XML parsers automatically decode both CDATA and XML entities transparently when reading `<Result>.textContent`; we will verify `DlnaSoapClient.kt` parses entity-escaped `<Result>` cleanly in unit tests.

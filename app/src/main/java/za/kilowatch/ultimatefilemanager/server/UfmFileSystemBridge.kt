@@ -1,7 +1,7 @@
 package za.kilowatch.ultimatefilemanager.server
 
 import android.content.Context
-import android.util.Log
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import za.kilowatch.ultimatefilemanager.network.*
 import za.kilowatch.ultimatefilemanager.storage.SafLocationRepository
@@ -61,15 +61,19 @@ object UfmFileSystemBridge {
     ): za.kilowatch.ultimatefilemanager.network.PairedDevice? {
         val now = System.currentTimeMillis()
         if (now - deviceCacheTimeMs > CACHE_TTL_MS) {
-            deviceCacheList = PairingManager.getInstance(context).getAllPairedDevices()
-            deviceCacheTimeMs = now
+            synchronized(this) {
+                if (System.currentTimeMillis() - deviceCacheTimeMs > CACHE_TTL_MS) {
+                    deviceCacheList = PairingManager.getInstance(context).getAllPairedDevices()
+                    deviceCacheTimeMs = System.currentTimeMillis()
+                }
+            }
         }
         return deviceCacheList.find { it.deviceId == id }
     }
 
     // ── L-2: Redacted logging helper ──────────────────────────────────────────
     // Only logs the URI scheme so no paths or credentials appear in logcat.
-    private fun schemeOf(uri: String) = uri.substringBefore("://")
+    private fun schemeOf(uri: String) = if (uri.contains("://")) uri.substringBefore("://") else "local"
 
     /** Resolves an SMB share by ID, handling server-mode remotePath override from the URI path. */
     private fun resolveSmbShare(context: Context, id: String, path: String): NetworkShare? {
@@ -89,8 +93,8 @@ object UfmFileSystemBridge {
         return try {
             val (scheme, id, path) = parseUri(uri)
             if (scheme == "saf") {
-                val fullSafPath = if (path.isEmpty() || path == "/") "saf://$id" else "saf://$id/${path.trimStart('/')}"
-                if (path.isEmpty() || path == "/") {
+                val fullSafPath = buildSafPath(id, path)
+                if (id.isNotEmpty() && (path.isEmpty() || path == "/")) {
                     SafLocationRepository.getLocationById(context, id) != null || SafTreeManager.exists(context, fullSafPath)
                 } else {
                     SafTreeManager.exists(context, fullSafPath) || getFileMetadata(context, uri) != null
@@ -159,13 +163,19 @@ object UfmFileSystemBridge {
                 val share = storageToShare(storage)
                 runBlocking { OnedriveShareClient.listFiles(share, path) }
             }
-            "s3" -> {
+            "s3", "idrive-e2" -> {
                 val storage = OnlineStorageRepository.getInstance(context).getById(id) ?: return emptyList()
                 val share = storageToShare(storage)
                 runBlocking { S3ShareClient.listFiles(share, path) }
             }
+            "webdav" -> {
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: OnlineStorageRepository.getInstance(context).getById(id)?.let { storageToShare(it) }
+                    ?: return emptyList()
+                runBlocking { WebDavShareClient.listFiles(share, path) }
+            }
             "saf" -> {
-                val fullSafPath = if (path.isEmpty() || path == "/") "saf://$id" else "saf://$id/${path.trimStart('/')}"
+                val fullSafPath = buildSafPath(id, path)
                 val files = SafTreeManager.listFiles(context, fullSafPath)
                 files.map { f ->
                     val isDir = f.isDirectory
@@ -181,7 +191,7 @@ object UfmFileSystemBridge {
             }
             else -> emptyList()
         }
-        Log.d(TAG, "listFiles [${schemeOf(uri)}] -> ${files.size} items")
+        DlnaLog.d(TAG, "listFiles [${schemeOf(uri)}] -> ${files.size} items")
 
         val cleanPath = path.trimEnd('/')
         files.forEach { file ->
@@ -210,14 +220,14 @@ object UfmFileSystemBridge {
                 SmbShareClient.listFiles(share, parentPath).find { it.name == name }
             }
             "saf" -> {
-                if (path.isEmpty() || path == "/") {
+                if (id.isNotEmpty() && (path.isEmpty() || path == "/")) {
                     val rootName = SafLocationRepository.getLocationById(context, id)?.displayName ?: "root"
                     NetworkFile(rootName, "/", true, 0, 0)
                 } else {
-                    val fullSafPath = "saf://$id/${path.trimStart('/')}"
+                    val fullSafPath = buildSafPath(id, path)
                     val parentPath = getParentPath(path)
                     val name = getFileName(path)
-                    val parentUri = buildUri("saf", id, parentPath)
+                    val parentUri = if (id.isEmpty()) "saf://$parentPath" else buildUri("saf", id, parentPath)
                     val foundInParent = listFiles(context, parentUri).find { it.name == name }
                     if (foundInParent != null) {
                         foundInParent
@@ -230,7 +240,7 @@ object UfmFileSystemBridge {
                     }
                 }
             }
-            "ftp", "sftp", "nfs", "tv", "gdrive", "onedrive", "dropbox", "s3", "webdav" -> {
+            "ftp", "sftp", "nfs", "tv", "gdrive", "onedrive", "dropbox", "s3", "idrive-e2", "webdav" -> {
                 val parentPath = getParentPath(path)
                 val name = getFileName(path)
                 if (path.isEmpty() || path == "/") return NetworkFile("root", "/", true, 0, 0)
@@ -247,75 +257,99 @@ object UfmFileSystemBridge {
         return when (scheme) {
             "file" -> {
                 val fis = File(path).inputStream()
-                if (startOffset > 0) fis.skip(startOffset)
+                if (startOffset > 0) skipFully(fis, startOffset)
                 fis
             }
             "smb" -> {
                 val share = resolveSmbShare(context, id, path) ?: throw IOException("SMB share not found: $id")
-                runBlocking {
+                runBlocking(Dispatchers.IO) {
                     val stream = SmbShareClient.openInputStream(share, path)
-                    if (startOffset > 0) stream.skip(startOffset)
+                    if (startOffset > 0) skipFully(stream, startOffset)
                     stream
                 }
             }
             "ftp" -> {
-                val share = NetworkShareRepository.getInstance(context).getById(id)!!
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: throw IOException("FTP share not found: $id")
                 runBlocking { FtpShareClient.openInputStream(share, path, startOffset) }
             }
             "sftp" -> {
-                val share = NetworkShareRepository.getInstance(context).getById(id)!!
-                runBlocking { SshShareClient.openInputStream(share, path) }
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: throw IOException("SFTP share not found: $id")
+                runBlocking {
+                    val stream = SshShareClient.openInputStream(share, path)
+                    if (startOffset > 0) skipFully(stream, startOffset)
+                    stream
+                }
             }
             "nfs" -> {
-                val share = NetworkShareRepository.getInstance(context).getById(id)!!
-                NfsShareClient.openInputStream(share, path)
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: throw IOException("NFS share not found: $id")
+                val stream = NfsShareClient.openInputStream(share, path)
+                if (startOffset > 0) skipFully(stream, startOffset)
+                stream
             }
             "tv" -> {
-                val device = getDeviceById(context, id)!!
+                val device = getDeviceById(context, id)
+                    ?: throw IOException("Paired TV device not found: $id")
                 runBlocking {
                     val stream = TvShareClient.openInputStream(deviceToShare(device), path)
-                    if (startOffset > 0) stream.skip(startOffset)
+                    if (startOffset > 0) skipFully(stream, startOffset)
                     stream
                 }
             }
             "dropbox" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("Dropbox storage not found: $id")
                 runBlocking {
                     val stream = DropboxShareClient.openInputStream(storageToShare(storage), path).first
-                    if (startOffset > 0) stream.skip(startOffset)
+                    if (startOffset > 0) skipFully(stream, startOffset)
                     stream
                 }
 
             }
             "gdrive" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("Google Drive storage not found: $id")
                 runBlocking {
                     val stream = GoogleDriveShareClient.openInputStream(storageToShare(storage), path).first
-                    if (startOffset > 0) stream.skip(startOffset)
+                    if (startOffset > 0) skipFully(stream, startOffset)
                     stream
                 }
             }
             "onedrive" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("OneDrive storage not found: $id")
                 runBlocking {
                     val stream = OnedriveShareClient.openInputStream(storageToShare(storage), path).first
-                    if (startOffset > 0) stream.skip(startOffset)
+                    if (startOffset > 0) skipFully(stream, startOffset)
                     stream
                 }
             }
-            "s3" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
+            "s3", "idrive-e2" -> {
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("S3/iDrive e2 storage not found: $id")
                 runBlocking {
                     val stream = S3ShareClient.openInputStream(storageToShare(storage), path).first
-                    if (startOffset > 0) stream.skip(startOffset)
+                    if (startOffset > 0) skipFully(stream, startOffset)
+                    stream
+                }
+            }
+            "webdav" -> {
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: OnlineStorageRepository.getInstance(context).getById(id)?.let { storageToShare(it) }
+                    ?: throw IOException("WebDAV storage not found: $id")
+                runBlocking {
+                    val stream = WebDavShareClient.openInputStream(share, path).first
+                    if (startOffset > 0) skipFully(stream, startOffset)
                     stream
                 }
             }
             "saf" -> {
-                val fullSafPath = if (path.isEmpty() || path == "/") "saf://$id" else "saf://$id/${path.trimStart('/')}"
+                val fullSafPath = buildSafPath(id, path)
                 val stream = SafTreeManager.openInputStream(context, fullSafPath)
                     ?: throw IOException("SAF file not found or inaccessible: $fullSafPath")
-                if (startOffset > 0) stream.skip(startOffset)
+                if (startOffset > 0) skipFully(stream, startOffset)
                 stream
             }
             else -> throw IOException("Unsupported scheme: $scheme")
@@ -332,24 +366,28 @@ object UfmFileSystemBridge {
                 runBlocking { SmbShareClient.openOutputStream(share, path) }
             }
             "ftp" -> {
-                val share = NetworkShareRepository.getInstance(context).getById(id)!!
-                runBlocking { FtpShareClient.openOutputStream(share, path) }
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: throw IOException("FTP share not found: $id")
+                runBlocking(Dispatchers.IO) { FtpShareClient.openOutputStream(share, path) }
             }
             "sftp" -> {
-                val share = NetworkShareRepository.getInstance(context).getById(id)!!
-                runBlocking { SshShareClient.openOutputStream(share, path) }
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: throw IOException("SFTP share not found: $id")
+                runBlocking(Dispatchers.IO) { SshShareClient.openOutputStream(share, path) }
             }
             "nfs" -> {
-                val share = NetworkShareRepository.getInstance(context).getById(id)!!
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: throw IOException("NFS share not found: $id")
                 NfsShareClient.openOutputStream(share, path)
             }
             "tv" -> {
-                val device = getDeviceById(context, id)!!
+                val device = getDeviceById(context, id)
+                    ?: throw IOException("Paired TV device not found: $id")
                 val tempFile = File(context.cacheDir, "tv_upload_${System.currentTimeMillis()}")
                 object : java.io.FileOutputStream(tempFile) {
                     override fun close() {
                         super.close()
-                        runBlocking {
+                        runBlocking(Dispatchers.IO) {
                             java.io.FileInputStream(tempFile).use { fis ->
                                 TvShareClient.uploadStream(deviceToShare(device), path, fis, tempFile.length())
                             }
@@ -359,24 +397,33 @@ object UfmFileSystemBridge {
                 }
             }
             "dropbox" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
-                runBlocking { DropboxShareClient.openOutputStream(storageToShare(storage), path) }
-
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("Dropbox storage not found: $id")
+                runBlocking(Dispatchers.IO) { DropboxShareClient.openOutputStream(storageToShare(storage), path) }
             }
             "gdrive" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
-                runBlocking { GoogleDriveShareClient.openOutputStream(storageToShare(storage), path) }
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("Google Drive storage not found: $id")
+                runBlocking(Dispatchers.IO) { GoogleDriveShareClient.openOutputStream(storageToShare(storage), path) }
             }
             "onedrive" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
-                runBlocking { OnedriveShareClient.openOutputStream(storageToShare(storage), path) }
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("OneDrive storage not found: $id")
+                runBlocking(Dispatchers.IO) { OnedriveShareClient.openOutputStream(storageToShare(storage), path) }
             }
-            "s3" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
-                runBlocking { S3ShareClient.openOutputStream(storageToShare(storage), path) }
+            "s3", "idrive-e2" -> {
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("S3/iDrive e2 storage not found: $id")
+                runBlocking(Dispatchers.IO) { S3ShareClient.openOutputStream(storageToShare(storage), path) }
+            }
+            "webdav" -> {
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: OnlineStorageRepository.getInstance(context).getById(id)?.let { storageToShare(it) }
+                    ?: throw IOException("WebDAV storage not found: $id")
+                runBlocking(Dispatchers.IO) { WebDavShareClient.openOutputStream(share, path) }
             }
             "saf" -> {
-                val fullSafPath = if (path.isEmpty() || path == "/") "saf://$id" else "saf://$id/${path.trimStart('/')}"
+                val fullSafPath = buildSafPath(id, path)
                 SafTreeManager.openOutputStream(context, fullSafPath)
                     ?: throw IOException("Failed to open SAF output stream: $fullSafPath")
             }
@@ -394,40 +441,53 @@ object UfmFileSystemBridge {
                 SmbShareClient.mkdir(share, path)
             }
             "ftp" -> {
-                val share = NetworkShareRepository.getInstance(context).getById(id)!!
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: throw IOException("FTP share not found: $id")
                 FtpShareClient.mkdir(share, path)
             }
             "sftp" -> {
-                val share = NetworkShareRepository.getInstance(context).getById(id)!!
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: throw IOException("SFTP share not found: $id")
                 SshShareClient.mkdir(share, path)
             }
             "nfs" -> {
-                val share = NetworkShareRepository.getInstance(context).getById(id)!!
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: throw IOException("NFS share not found: $id")
                 NfsShareClient.mkdir(share, path)
             }
             "tv" -> {
-                val device = getDeviceById(context, id)!!
+                val device = getDeviceById(context, id)
+                    ?: throw IOException("Paired TV device not found: $id")
                 TvShareClient.mkdir(deviceToShare(device), path)
             }
             "dropbox" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
-                runBlocking { DropboxShareClient.mkdir(storageToShare(storage), path) }
-
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("Dropbox storage not found: $id")
+                runBlocking(Dispatchers.IO) { DropboxShareClient.mkdir(storageToShare(storage), path) }
             }
             "gdrive" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
-                runBlocking { GoogleDriveShareClient.mkdir(storageToShare(storage), path) }
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("Google Drive storage not found: $id")
+                runBlocking(Dispatchers.IO) { GoogleDriveShareClient.mkdir(storageToShare(storage), path) }
             }
             "onedrive" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
-                runBlocking { OnedriveShareClient.mkdir(storageToShare(storage), path) }
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("OneDrive storage not found: $id")
+                runBlocking(Dispatchers.IO) { OnedriveShareClient.mkdir(storageToShare(storage), path) }
             }
-            "s3" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
-                runBlocking { S3ShareClient.mkdir(storageToShare(storage), path) }
+            "s3", "idrive-e2" -> {
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("S3/iDrive e2 storage not found: $id")
+                runBlocking(Dispatchers.IO) { S3ShareClient.mkdir(storageToShare(storage), path) }
+            }
+            "webdav" -> {
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: OnlineStorageRepository.getInstance(context).getById(id)?.let { storageToShare(it) }
+                    ?: throw IOException("WebDAV storage not found: $id")
+                runBlocking(Dispatchers.IO) { WebDavShareClient.mkdir(share, path) }
             }
             "saf" -> {
-                val fullSafPath = if (path.isEmpty() || path == "/") "saf://$id" else "saf://$id/${path.trimStart('/')}"
+                val fullSafPath = buildSafPath(id, path)
                 val parent = fullSafPath.substringBeforeLast('/')
                 val name = fullSafPath.substringAfterLast('/')
                 val created = SafTreeManager.mkdir(context, parent, name)
@@ -445,7 +505,7 @@ object UfmFileSystemBridge {
     fun delete(context: Context, uri: String): Boolean {
         val (scheme, id, path) = parseUri(uri)
         val metadata = getFileMetadata(context, uri) ?: run {
-            Log.d(TAG, "delete: target not found (already absent) [${schemeOf(uri)}]")
+            DlnaLog.d(TAG, "delete: target not found (already absent) [${schemeOf(uri)}]")
             return false
         }
 
@@ -463,53 +523,69 @@ object UfmFileSystemBridge {
             }
             "smb" -> {
                 val share = resolveSmbShare(context, id, path) ?: throw IOException("SMB share not found: $id")
-                runBlocking {
+                runBlocking(Dispatchers.IO) {
                     if (metadata.isDirectory) SmbShareClient.deleteDir(share, path)
                     else SmbShareClient.deleteFile(share, path)
                 }
             }
             "ftp" -> {
-                val share = NetworkShareRepository.getInstance(context).getById(id)!!
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: throw IOException("FTP share not found: $id")
                 if (metadata.isDirectory) FtpShareClient.deleteDir(share, path)
                 else FtpShareClient.deleteFile(share, path)
             }
             "sftp" -> {
-                val share = NetworkShareRepository.getInstance(context).getById(id)!!
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: throw IOException("SFTP share not found: $id")
                 SshShareClient.delete(share, path, metadata.isDirectory)
             }
             "nfs" -> {
-                val share = NetworkShareRepository.getInstance(context).getById(id)!!
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: throw IOException("NFS share not found: $id")
                 if (metadata.isDirectory) NfsShareClient.deleteDir(share, path)
                 else NfsShareClient.deleteFile(share, path)
             }
             "tv" -> {
-                val device = getDeviceById(context, id)!!
+                val device = getDeviceById(context, id)
+                    ?: throw IOException("Paired TV device not found: $id")
                 if (metadata.isDirectory) TvShareClient.deleteDir(deviceToShare(device), path)
                 else TvShareClient.deleteFile(deviceToShare(device), path)
             }
             "dropbox" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
-                runBlocking { DropboxShareClient.deleteFile(storageToShare(storage), path) }
-
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("Dropbox storage not found: $id")
+                runBlocking(Dispatchers.IO) { DropboxShareClient.deleteFile(storageToShare(storage), path) }
             }
             "gdrive" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
-                runBlocking { GoogleDriveShareClient.deleteFile(storageToShare(storage), path) }
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("Google Drive storage not found: $id")
+                runBlocking(Dispatchers.IO) { GoogleDriveShareClient.deleteFile(storageToShare(storage), path) }
             }
             "onedrive" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
-                runBlocking { OnedriveShareClient.deleteFile(storageToShare(storage), path) }
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("OneDrive storage not found: $id")
+                runBlocking(Dispatchers.IO) { OnedriveShareClient.deleteFile(storageToShare(storage), path) }
             }
             "s3", "idrive-e2" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
-                runBlocking {
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("S3/iDrive e2 storage not found: $id")
+                runBlocking(Dispatchers.IO) {
                     val share = storageToShare(storage)
                     if (metadata.isDirectory) S3ShareClient.deleteDir(share, path)
                     else S3ShareClient.deleteFile(share, path)
                 }
             }
+            "webdav" -> {
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: OnlineStorageRepository.getInstance(context).getById(id)?.let { storageToShare(it) }
+                    ?: throw IOException("WebDAV storage not found: $id")
+                runBlocking(Dispatchers.IO) {
+                    if (metadata.isDirectory) WebDavShareClient.deleteDir(share, path)
+                    else WebDavShareClient.deleteFile(share, path)
+                }
+            }
             "saf" -> {
-                val fullSafPath = if (path.isEmpty() || path == "/") "saf://$id" else "saf://$id/${path.trimStart('/')}"
+                val fullSafPath = buildSafPath(id, path)
                 val deleted = if (metadata.isDirectory) {
                     SafTreeManager.deleteRecursively(context, fullSafPath)
                 } else {
@@ -541,40 +617,54 @@ object UfmFileSystemBridge {
                 SmbShareClient.rename(share, path, newPath)
             }
             "ftp" -> {
-                val share = NetworkShareRepository.getInstance(context).getById(id)!!
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: throw IOException("FTP share not found: $id")
                 FtpShareClient.rename(share, path, newPath)
             }
             "sftp" -> {
-                val share = NetworkShareRepository.getInstance(context).getById(id)!!
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: throw IOException("SFTP share not found: $id")
                 SshShareClient.rename(share, path, newPath)
             }
             "nfs" -> {
-                val share = NetworkShareRepository.getInstance(context).getById(id)!!
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: throw IOException("NFS share not found: $id")
                 NfsShareClient.rename(share, path, newPath)
             }
             "tv" -> {
-                val device = getDeviceById(context, id)!!
+                val device = getDeviceById(context, id)
+                    ?: throw IOException("Paired TV device not found: $id")
                 TvShareClient.rename(deviceToShare(device), path, newPath)
             }
             "dropbox" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
-                runBlocking { DropboxShareClient.rename(storageToShare(storage), path, newPath) }
-
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("Dropbox storage not found: $id")
+                runBlocking(Dispatchers.IO) { DropboxShareClient.rename(storageToShare(storage), path, newPath) }
             }
             "gdrive" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
-                runBlocking { GoogleDriveShareClient.rename(storageToShare(storage), path, newPath) }
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("Google Drive storage not found: $id")
+                runBlocking(Dispatchers.IO) { GoogleDriveShareClient.rename(storageToShare(storage), path, newPath) }
             }
             "onedrive" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
-                runBlocking { OnedriveShareClient.rename(storageToShare(storage), path, newPath) }
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("OneDrive storage not found: $id")
+                runBlocking(Dispatchers.IO) { OnedriveShareClient.rename(storageToShare(storage), path, newPath) }
             }
             "s3", "idrive-e2" -> {
-                val storage = OnlineStorageRepository.getInstance(context).getById(id)!!
-                runBlocking { S3ShareClient.rename(storageToShare(storage), path, newPath) }
+                val storage = OnlineStorageRepository.getInstance(context).getById(id)
+                    ?: throw IOException("S3/iDrive e2 storage not found: $id")
+                runBlocking(Dispatchers.IO) { S3ShareClient.rename(storageToShare(storage), path, newPath) }
+            }
+            "webdav" -> {
+                val share = NetworkShareRepository.getInstance(context).getById(id)
+                    ?: OnlineStorageRepository.getInstance(context).getById(id)?.let { storageToShare(it) }
+                    ?: throw IOException("WebDAV storage not found: $id")
+                val isDir = getFileMetadata(context, uri)?.isDirectory == true
+                runBlocking(Dispatchers.IO) { WebDavShareClient.rename(share, path, newPath, isDir) }
             }
             "saf" -> {
-                val fullSafPath = if (path.isEmpty() || path == "/") "saf://$id" else "saf://$id/${path.trimStart('/')}"
+                val fullSafPath = buildSafPath(id, path)
                 val renamed = SafTreeManager.rename(context, fullSafPath, newName)
                 if (!renamed) throw IOException("Failed to rename SAF file: $fullSafPath to $newName")
             }
@@ -584,6 +674,29 @@ object UfmFileSystemBridge {
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
+
+    private fun buildSafPath(id: String, path: String): String {
+        return when {
+            id.isEmpty() -> "saf://$path"
+            path.isEmpty() || path == "/" -> "saf://$id"
+            else -> "saf://$id/${path.trimStart('/')}"
+        }
+    }
+
+    private fun skipFully(stream: InputStream, bytesToSkip: Long) {
+        var remaining = bytesToSkip
+        val scratch = ByteArray(8192)
+        while (remaining > 0) {
+            val skipped = stream.skip(remaining)
+            if (skipped > 0) {
+                remaining -= skipped
+            } else {
+                val read = stream.read(scratch, 0, minOf(scratch.size.toLong(), remaining).toInt())
+                if (read == -1) break
+                remaining -= read
+            }
+        }
+    }
 
     private fun parseUri(uri: String): Triple<String, String, String> {
         val scheme = uri.substringBefore("://")

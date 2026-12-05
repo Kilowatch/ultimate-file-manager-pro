@@ -14483,7 +14483,40 @@ Review Online Tags
 قم بتكوين كيفية ظهور جهازك على الشبكة المحلية واختر المجلدات للمشاركة. مشاركات وسائط DLNA للقراءة فقط بشكل صارم.
 </string>
     <string name="dlna_empty_shared_folders_desc">
-اضغط على \'Add Folder\' لتحديد مجلدات التخزين الداخلي أو بطاقة SD أو USB لكشفها عبر DLNA.
+حدد \"إضافة مجلد\" لاختيار وحدة التخزين الداخلية أو بطاقة SD أو USB أو مجلدات الشبكة لعرضها عبر DLNA.
+</string>
+    <string name="dlna_port_info_dynamic">
+منفذ %1$d · تدفق الوسائط غير المشفرة
+</string>
+    <string name="dlna_clipboard_label_server">
+عنوان URL لـ DLNA
+</string>
+    <string name="dlna_clipboard_label_renderer">
+عارض DLNA
+</string>
+    <string name="dlna_folder_unsafe_path">
+لا يمكن مشاركة مجلد النظام هذا عبر DLNA
+</string>
+    <string name="dlna_name_required">
+الرجاء إدخال اسم خادم وعارض صالح
+</string>
+    <string name="dlna_remove_folder_cd">
+إزالة %1$s
+</string>
+    <string name="dlna_status_scanning">
+جارٍ فهرسة المجلدات المشتركة…
+</string>
+    <string name="dlna_status_no_media">
+تم العثور على 0 عناصر وسائط قابلة للتشغيل - تحقق من المجلدات المشتركة
+</string>
+    <string name="dlna_rescan_button">
+إعادة المسح
+</string>
+    <string name="dlna_folder_already_added">
+المجلد موجود بالفعل في القائمة المشتركة
+</string>
+    <string name="dlna_status_indexed_items">
+عناصر الوسائط المفهرسة: %d
 </string>
 
     <!-- Smart Sort Modernization -->

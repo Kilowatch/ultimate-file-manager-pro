@@ -14481,7 +14481,40 @@ GPS-геометка не найдена
 Настройте, как ваше устройство отображается в локальной сети, и выберите каталоги для общего доступа. Общий доступ к медиа DLNA строго только для чтения.
 </string>
     <string name="dlna_empty_shared_folders_desc">
-Нажмите «Добавить папку», чтобы выбрать папки во внутренней памяти, на SD-карте или USB для предоставления доступа через DLNA.
+Выберите «Добавить папку», чтобы выбрать внутреннюю память, SD-карту, USB или сетевые папки для доступа через DLNA.
+</string>
+    <string name="dlna_port_info_dynamic">
+Порт %1$d · Незашифрованная потоковая передача мультимедиа
+</string>
+    <string name="dlna_clipboard_label_server">
+URL-адрес DLNA
+</string>
+    <string name="dlna_clipboard_label_renderer">
+DLNA-рендерер
+</string>
+    <string name="dlna_folder_unsafe_path">
+Эту системную папку нельзя открыть через DLNA.
+</string>
+    <string name="dlna_name_required">
+Пожалуйста, введите действительный сервер и имя средства визуализации.
+</string>
+    <string name="dlna_remove_folder_cd">
+Удалить %1$s
+</string>
+    <string name="dlna_status_scanning">
+Индексирование общих папок…
+</string>
+    <string name="dlna_status_no_media">
+Найдено 0 воспроизводимых медиафайлов — проверьте общие папки
+</string>
+    <string name="dlna_rescan_button">
+Повторное сканирование
+</string>
+    <string name="dlna_folder_already_added">
+Папка уже находится в общем списке
+</string>
+    <string name="dlna_status_indexed_items">
+Проиндексировано медиа-элементов: %d
 </string>
 
     <!-- Smart Sort Modernization -->

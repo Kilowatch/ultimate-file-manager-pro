@@ -14481,7 +14481,40 @@ DLNA 服务
 配置您的设备在本地网络上的显示方式并选择要共享的目录。 DLNA 媒体共享是严格只读的。
 </string>
     <string name="dlna_empty_shared_folders_desc">
-点击“添加文件夹”以选择内部存储、SD 卡或 USB 文件夹以通过 DLNA 公开。
+选择“添加文件夹”可选择内部存储、SD 卡、USB 或网络文件夹以通过 DLNA 公开。
+</string>
+    <string name="dlna_port_info_dynamic">
+端口 %1$d · 未加密的媒体流
+</string>
+    <string name="dlna_clipboard_label_server">
+DLNA 网址
+</string>
+    <string name="dlna_clipboard_label_renderer">
+DLNA渲染器
+</string>
+    <string name="dlna_folder_unsafe_path">
+该系统文件夹无法通过 DLNA 共享
+</string>
+    <string name="dlna_name_required">
+请输入有效的服务器和渲染器名称
+</string>
+    <string name="dlna_remove_folder_cd">
+删除 %1$s
+</string>
+    <string name="dlna_status_scanning">
+索引共享文件夹...
+</string>
+    <string name="dlna_status_no_media">
+找到 0 个可播放的媒体项目 — 检查共享文件夹
+</string>
+    <string name="dlna_rescan_button">
+重新扫描
+</string>
+    <string name="dlna_folder_already_added">
+文件夹已在共享列表中
+</string>
+    <string name="dlna_status_indexed_items">
+已编入索引的媒体项目：%d
 </string>
 
     <!-- Smart Sort Modernization -->

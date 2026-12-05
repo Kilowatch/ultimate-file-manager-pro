@@ -14469,7 +14469,40 @@ Diffusez des photos, de la musique et des vidéos vers les téléviseurs intelli
 Configurez l\'apparence de votre appareil sur le réseau local et choisissez les répertoires à partager. Les partages média DLNA sont strictement en lecture seule.
 </string>
     <string name="dlna_empty_shared_folders_desc">
-Appuyez sur \'Ajouter un dossier\' pour sélectionner des dossiers sur le stockage interne, la carte SD ou un périphérique USB à exposer via DLNA.
+Sélectionnez « Ajouter un dossier » pour choisir les dossiers de stockage interne, de carte SD, USB ou réseau à exposer via DLNA.
+</string>
+    <string name="dlna_port_info_dynamic">
+Port %1$d · Diffusion multimédia non cryptée
+</string>
+    <string name="dlna_clipboard_label_server">
+URL DLNA
+</string>
+    <string name="dlna_clipboard_label_renderer">
+Rendu DLNA
+</string>
+    <string name="dlna_folder_unsafe_path">
+Ce dossier système ne peut pas être partagé via DLNA
+</string>
+    <string name="dlna_name_required">
+Veuillez entrer un nom de serveur et de moteur de rendu valide
+</string>
+    <string name="dlna_remove_folder_cd">
+Supprimer %1$s
+</string>
+    <string name="dlna_status_scanning">
+Indexation des dossiers partagés…
+</string>
+    <string name="dlna_status_no_media">
+0 élément multimédia lisible trouvé — vérifiez les dossiers partagés
+</string>
+    <string name="dlna_rescan_button">
+Nouvelle analyse
+</string>
+    <string name="dlna_folder_already_added">
+Le dossier est déjà dans la liste partagée
+</string>
+    <string name="dlna_status_indexed_items">
+Éléments multimédias indexés : %d
 </string>
 
     <!-- Smart Sort Modernization -->

@@ -14481,7 +14481,40 @@ DLNA 서비스
 로컬 네트워크에 기기가 표시되는 방식을 구성하고 공유할 디렉터리를 선택하세요. DLNA 미디어 공유는 엄격히 읽기 전용입니다.
 </string>
     <string name="dlna_empty_shared_folders_desc">
-\'폴더 추가\'를 탭하여 DLNA를 통해 노출할 내부 저장소, SD 카드 또는 USB 폴더를 선택하세요.
+DLNA를 통해 노출할 내부 저장소, SD 카드, USB 또는 네트워크 폴더를 선택하려면 \'폴더 추가\'를 선택하세요.
+</string>
+    <string name="dlna_port_info_dynamic">
+포트 %1$d · 암호화되지 않은 미디어 스트리밍
+</string>
+    <string name="dlna_clipboard_label_server">
+DLNA URL
+</string>
+    <string name="dlna_clipboard_label_renderer">
+DLNA 렌더러
+</string>
+    <string name="dlna_folder_unsafe_path">
+이 시스템 폴더는 DLNA를 통해 공유할 수 없습니다.
+</string>
+    <string name="dlna_name_required">
+유효한 서버 및 렌더러 이름을 입력하세요.
+</string>
+    <string name="dlna_remove_folder_cd">
+%1$s 제거
+</string>
+    <string name="dlna_status_scanning">
+공유 폴더 색인 생성 중…
+</string>
+    <string name="dlna_status_no_media">
+재생 가능한 미디어 항목 0개 발견 — 공유 폴더 확인
+</string>
+    <string name="dlna_rescan_button">
+다시 스캔
+</string>
+    <string name="dlna_folder_already_added">
+폴더가 이미 공유 목록에 있습니다.
+</string>
+    <string name="dlna_status_indexed_items">
+색인이 생성된 미디어 항목: %d
 </string>
 
     <!-- Smart Sort Modernization -->

@@ -14480,7 +14480,40 @@ DLNA सेवाएं
 कॉन्फ़िगर करें कि आपका डिवाइस स्थानीय नेटवर्क पर कैसे दिखाई देता है और साझा करने के लिए निर्देशिकाएँ चुनें। DLNA मीडिया शेयर पूर्ण रूप से केवल-पठनीय हैं।
 </string>
     <string name="dlna_empty_shared_folders_desc">
-DLNA के माध्यम से प्रदर्शित करने के लिए आंतरिक स्टोरेज, SD कार्ड या USB फ़ोल्डर चुनने हेतु \'फ़ोल्डर जोड़ें\' पर टैप करें।
+डीएलएनए के माध्यम से प्रदर्शित करने के लिए आंतरिक भंडारण, एसडी कार्ड, यूएसबी, या नेटवर्क फ़ोल्डर चुनने के लिए \'फ़ोल्डर जोड़ें\' चुनें।
+</string>
+    <string name="dlna_port_info_dynamic">
+पोर्ट %1$d · अनएन्क्रिप्टेड मीडिया स्ट्रीमिंग
+</string>
+    <string name="dlna_clipboard_label_server">
+डीएलएनए यूआरएल
+</string>
+    <string name="dlna_clipboard_label_renderer">
+डीएलएनए रेंडरर
+</string>
+    <string name="dlna_folder_unsafe_path">
+यह सिस्टम फ़ोल्डर DLNA के माध्यम से साझा नहीं किया जा सकता
+</string>
+    <string name="dlna_name_required">
+कृपया एक वैध सर्वर और रेंडरर नाम दर्ज करें
+</string>
+    <string name="dlna_remove_folder_cd">
+%1$s हटाएं
+</string>
+    <string name="dlna_status_scanning">
+साझा फ़ोल्डरों को अनुक्रमित किया जा रहा है…
+</string>
+    <string name="dlna_status_no_media">
+0 बजाने योग्य मीडिया आइटम मिले - साझा किए गए फ़ोल्डरों की जाँच करें
+</string>
+    <string name="dlna_rescan_button">
+पुन: स्कैन
+</string>
+    <string name="dlna_folder_already_added">
+फ़ोल्डर पहले से ही साझा सूची में है
+</string>
+    <string name="dlna_status_indexed_items">
+मीडिया आइटम अनुक्रमित: %d
 </string>
 
     <!-- Smart Sort Modernization -->

@@ -1419,13 +1419,15 @@
         <activity
             android:name=".server.DlnaServerSettingsActivity"
             android:exported="false"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|fontScale|locale|smallestScreenSize" />
 
         <!-- DLNA Host (dedicated DLNA management screen) -->
         <activity
             android:name=".server.DlnaHostActivity"
             android:exported="false"
-            android:label="@string/dlna_host_title" />
+            android:label="@string/dlna_host_title"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|fontScale|locale|smallestScreenSize" />
 
         <!-- Boot & App Update Receiver for InstantSyncWatcher -->
         <receiver

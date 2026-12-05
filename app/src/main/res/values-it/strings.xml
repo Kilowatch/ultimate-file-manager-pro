@@ -14445,7 +14445,40 @@ Trasmetti foto, musica e video su smart TV e lettori multimediali DLNA sulla tua
 Configura come appare il tuo dispositivo sulla rete locale e scegli le directory da condividere. Le condivisioni multimediali DLNA sono rigorosamente di sola lettura.
 </string>
     <string name="dlna_empty_shared_folders_desc">
-Tocca \"Aggiungi cartella\" per selezionare la memoria interna, la scheda SD o le cartelle USB da esporre tramite DLNA.
+Seleziona \"Aggiungi cartella\" per scegliere la memoria interna, la scheda SD, l\'USB o le cartelle di rete da esporre tramite DLNA.
+</string>
+    <string name="dlna_port_info_dynamic">
+Porta %1$d · Streaming multimediale non crittografato
+</string>
+    <string name="dlna_clipboard_label_server">
+URL DLNA
+</string>
+    <string name="dlna_clipboard_label_renderer">
+Renderizzatore DLNA
+</string>
+    <string name="dlna_folder_unsafe_path">
+Questa cartella di sistema non può essere condivisa tramite DLNA
+</string>
+    <string name="dlna_name_required">
+Inserisci un nome server e renderer valido
+</string>
+    <string name="dlna_remove_folder_cd">
+Rimuovi %1$s
+</string>
+    <string name="dlna_status_scanning">
+Indicizzazione delle cartelle condivise…
+</string>
+    <string name="dlna_status_no_media">
+0 elementi multimediali riproducibili trovati: controlla le cartelle condivise
+</string>
+    <string name="dlna_rescan_button">
+Nuova scansione
+</string>
+    <string name="dlna_folder_already_added">
+La cartella è già nell\'elenco condiviso
+</string>
+    <string name="dlna_status_indexed_items">
+Elementi multimediali indicizzati: %d
 </string>
 
     <!-- Smart Sort Modernization -->

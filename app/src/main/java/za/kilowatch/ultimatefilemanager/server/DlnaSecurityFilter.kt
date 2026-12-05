@@ -1,11 +1,11 @@
 package za.kilowatch.ultimatefilemanager.server
 
-import android.util.Log
 import java.io.File
 import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.URI
+import java.net.URLDecoder
 import java.net.UnknownHostException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
@@ -37,6 +37,11 @@ object DlnaSecurityFilter {
     private val tokenBuckets = ConcurrentHashMap<String, TokenBucketEntry>()
 
     private const val RATE_LIMITER_CLEANUP_MILLIS = 5 * 60 * 1000L // 5 minutes
+    private const val RATE_LIMITER_SWEEP_INTERVAL_NANOS = 60_000_000_000L // 60 seconds
+    private val lastCleanupNanos = AtomicLong(0L)
+
+    @Volatile
+    internal var clockNanos: () -> Long = System::nanoTime
 
     enum class EndpointType(val maxTokens: Int, val refillRate: Double) {
         SSDP(5, 10.0 / 60.0),           // 10 requests/min, burst of 5
@@ -44,84 +49,234 @@ object DlnaSecurityFilter {
         HTTP_STREAM(120, 120.0 / 60.0)   // 120 requests/min
     }
 
-    private class TokenBucketEntry(val bucket: TokenBucket, var lastAccess: Long)
+    private class TokenBucketEntry(
+        val bucket: TokenBucket,
+        @Volatile var lastAccessMs: Long
+    )
 
     private class TokenBucket(
         private val maxTokens: Int,
         private val refillRate: Double // tokens per second
     ) {
-        private val currentTokens = AtomicInteger(maxTokens)
-        private val lastRefill = AtomicLong(System.currentTimeMillis())
+        private var currentTokens: Double = maxTokens.toDouble()
+        private var lastRefillNanos: Long = clockNanos()
 
+        @Synchronized
         fun tryConsume(): Boolean {
             refill()
-            return currentTokens.updateAndGet { if (it > 0) it - 1 else 0 } > 0
+            if (currentTokens >= 1.0) {
+                currentTokens -= 1.0
+                return true
+            }
+            return false
         }
 
         private fun refill() {
-            val now = System.currentTimeMillis()
-            val last = lastRefill.get()
-            val elapsed = now - last
-            if (elapsed <= 0) return
-            val tokensToAdd = (elapsed / 1000.0) * refillRate
-            if (tokensToAdd > 0) {
-                // Only one thread wins the CAS to update lastRefill
-                if (lastRefill.compareAndSet(last, now)) {
-                    currentTokens.updateAndGet { current ->
-                        val added = current + tokensToAdd.toInt()
-                        if (added > maxTokens) maxTokens else added
-                    }
-                }
+            val now = clockNanos()
+            val elapsedNanos = now - lastRefillNanos
+            if (elapsedNanos <= 0L) return
+            val added = (elapsedNanos / 1_000_000_000.0) * refillRate
+            if (added > 0.0) {
+                currentTokens = minOf(maxTokens.toDouble(), currentTokens + added)
+                lastRefillNanos = now
             }
         }
+    }
+
+    internal fun clearRateLimitsForTest() {
+        tokenBuckets.clear()
+        lastCleanupNanos.set(0L)
     }
 
     // =========================================================================
     // 1. Path Validation
     // =========================================================================
 
+    private val ALLOWED_VIRTUAL_SCHEMES = setOf(
+        "saf", "smb", "ftp", "sftp", "nfs", "tv",
+        "gdrive", "onedrive", "dropbox", "s3", "idrive-e2", "webdav", "rclone"
+    )
+
+    internal data class PreparedAllowedRoots(
+        val localCanonicalRoots: List<String>,
+        val virtualRoots: List<VirtualUriParts>
+    )
+
+    internal fun prepareAllowedRoots(allowedRoots: List<String>): PreparedAllowedRoots {
+        val localRoots = mutableListOf<String>()
+        val virtualRoots = mutableListOf<VirtualUriParts>()
+        for (root in allowedRoots) {
+            if (root.isBlank()) continue
+            val rootScheme = extractScheme(root)
+            if (rootScheme == null || rootScheme == "file") {
+                val localRoot = stripFileScheme(root)
+                val canonicalRoot = try {
+                    File(localRoot).canonicalPath
+                } catch (e: Exception) {
+                    DlnaLog.w(TAG, "validatePath: failed to resolve root path", e)
+                    continue
+                }
+                localRoots.add(canonicalRoot)
+            } else if (rootScheme in ALLOWED_VIRTUAL_SCHEMES) {
+                parseVirtualUri(root)?.let { virtualRoots.add(it) }
+            }
+        }
+        return PreparedAllowedRoots(localRoots, virtualRoots)
+    }
+
     /**
      * Validates that [requestedPath] resolves within at least one of the
-     * [allowedRoots] directories.
+     * [allowedRoots] directories across local (`file://` / filesystem paths)
+     * and virtual URI schemes (`saf://`, `smb://`, `ftp://`, `sftp://`,
+     * `nfs://`, `tv://`, cloud/WebDAV).
      *
-     * @return The canonical path if valid, or `null` if path traversal is
-     *         detected (path escapes outside all allowed roots).
+     * @return The validated canonical path / URI if valid, or `null` if path
+     *         traversal or out-of-root access is detected.
      *         Never confirms file existence.
      */
     fun validatePath(requestedPath: String, allowedRoots: List<String>): String? {
         if (requestedPath.isBlank() || allowedRoots.isEmpty()) return null
+        return validatePath(requestedPath, prepareAllowedRoots(allowedRoots))
+    }
 
-        val canonicalRequested: String = try {
-            File(requestedPath).canonicalPath
-        } catch (e: Exception) {
-            Log.w(TAG, "validatePath: failed to resolve requested path", e)
+    internal fun validatePath(requestedPath: String, prepared: PreparedAllowedRoots): String? {
+        if (requestedPath.isBlank()) return null
+        if (prepared.localCanonicalRoots.isEmpty() && prepared.virtualRoots.isEmpty()) return null
+        if (containsUnsafeTraversalEncoding(requestedPath)) {
+            DlnaLog.w(TAG, "validatePath: blocked unsafe encoded traversal")
             return null
         }
 
-        for (root in allowedRoots) {
-            if (root.isBlank()) continue
-            val canonicalRoot: String = try {
-                File(root).canonicalPath
+        val reqScheme = extractScheme(requestedPath)
+        if (reqScheme == null || reqScheme == "file") {
+            val localReq = stripFileScheme(requestedPath)
+            val canonicalRequested: String = try {
+                File(localReq).canonicalPath
             } catch (e: Exception) {
-                Log.w(TAG, "validatePath: failed to resolve root path '$root'", e)
-                continue
+                DlnaLog.w(TAG, "validatePath: failed to resolve requested local path", e)
+                return null
             }
 
-            // Ensure root ends with separator so we don't match partial names
-            val rootPrefix = if (canonicalRoot.endsWith(File.separator)) {
-                canonicalRoot
-            } else {
-                canonicalRoot + File.separator
+            for (canonicalRoot in prepared.localCanonicalRoots) {
+                val rootPrefix = if (canonicalRoot.endsWith(File.separator)) {
+                    canonicalRoot
+                } else {
+                    canonicalRoot + File.separator
+                }
+
+                if (canonicalRequested == canonicalRoot || canonicalRequested.startsWith(rootPrefix)) {
+                    return canonicalRequested
+                }
             }
 
-            if (canonicalRequested.startsWith(rootPrefix) || canonicalRequested == canonicalRoot) {
-                return canonicalRequested
+            DlnaLog.w(TAG, "validatePath: local path outside allowed roots")
+            return null
+        }
+
+        if (reqScheme !in ALLOWED_VIRTUAL_SCHEMES) {
+            DlnaLog.w(TAG, "validatePath: unsupported URI scheme '$reqScheme'")
+            return null
+        }
+
+        val parsedReq = parseVirtualUri(requestedPath) ?: return null
+
+        for (parsedRoot in prepared.virtualRoots) {
+            if (parsedRoot.scheme != reqScheme) continue
+            if (parsedReq.authority != parsedRoot.authority) continue
+
+            val withinRoot = when {
+                parsedRoot.normalizedPath == "/" -> true
+                parsedReq.normalizedPath == parsedRoot.normalizedPath -> true
+                parsedReq.normalizedPath.startsWith("${parsedRoot.normalizedPath}/") -> true
+                else -> false
+            }
+            if (withinRoot) {
+                return requestedPath
             }
         }
 
-        Log.w(TAG, "validatePath: path traversal blocked — requested='$requestedPath' " +
-                "resolved='$canonicalRequested' not within allowed roots")
+        DlnaLog.w(TAG, "validatePath: virtual URI outside allowed roots ($reqScheme)")
         return null
+    }
+
+    internal data class VirtualUriParts(
+        val scheme: String,
+        val authority: String,
+        val normalizedPath: String
+    )
+
+    private fun extractScheme(uri: String): String? {
+        val idx = uri.indexOf("://")
+        if (idx > 0) return uri.substring(0, idx).lowercase()
+        if (uri.startsWith("file:/", ignoreCase = true)) return "file"
+        return null
+    }
+
+    private fun stripFileScheme(uri: String): String {
+        val lower = uri.lowercase()
+        return when {
+            lower.startsWith("file://localhost/") -> uri.substring("file://localhost".length)
+            lower.startsWith("file://") -> uri.substring("file://".length)
+            lower.startsWith("file:/") -> uri.substring("file:".length)
+            else -> uri
+        }
+    }
+
+    private fun containsUnsafeTraversalEncoding(value: String): Boolean {
+        if (value.contains('\u0000')) return true
+        val lower = value.lowercase()
+        // Block double-encoding (%25), encoded null (%00), encoded separators (%2f / %5c), and encoded dots (%2e)
+        if (lower.contains("%00") || lower.contains("%25") ||
+            lower.contains("%2f") || lower.contains("%5c") ||
+            lower.contains("%2e")
+        ) {
+            return true
+        }
+        return false
+    }
+
+    private fun parseVirtualUri(uri: String): VirtualUriParts? {
+        val idx = uri.indexOf("://")
+        if (idx <= 0) return null
+        val scheme = uri.substring(0, idx).lowercase()
+        val rest = uri.substring(idx + 3)
+        if (rest.contains('\\') || rest.contains('?') || rest.contains('#')) return null
+
+        val authority: String
+        val rawPath: String
+        if (rest.startsWith("/")) {
+            // 3-slash URI such as saf:///storage/emulated/0/Movies
+            authority = ""
+            rawPath = rest
+        } else {
+            val slashIdx = rest.indexOf('/')
+            if (slashIdx < 0) {
+                authority = rest
+                rawPath = "/"
+            } else {
+                authority = rest.substring(0, slashIdx)
+                rawPath = rest.substring(slashIdx)
+            }
+            if (authority.isEmpty() || authority == "." || authority == "..") return null
+        }
+
+        // Reject any '..' traversal segment (including URL-decoded)
+        val rawSegments = rawPath.split('/')
+        for (seg in rawSegments) {
+            if (seg == "..") return null
+            val decoded = try {
+                URLDecoder.decode(seg.replace("+", "%2B"), "UTF-8")
+            } catch (_: Exception) {
+                return null
+            }
+            if (decoded == ".." || decoded.contains('/') || decoded.contains('\\') || decoded.contains('\u0000')) {
+                return null
+            }
+        }
+
+        val cleanSegments = rawSegments.filter { it.isNotEmpty() && it != "." }
+        val normalizedPath = "/" + cleanSegments.joinToString("/")
+        return VirtualUriParts(scheme, authority, normalizedPath)
     }
 
     // =========================================================================
@@ -142,19 +297,25 @@ object DlnaSecurityFilter {
     fun validateUrl(url: String): Boolean {
         if (url.isBlank()) return false
 
-        val host: String = try {
-            URI(url).host ?: return false
+        val parsed = try {
+            URI(url)
         } catch (e: Exception) {
-            Log.w(TAG, "validateUrl: failed to parse URL", e)
+            DlnaLog.w(TAG, "validateUrl: failed to parse URL", e)
             return false
         }
+        val scheme = parsed.scheme?.lowercase() ?: return false
+        if (scheme != "http" && scheme != "https") {
+            DlnaLog.w(TAG, "validateUrl: blocked unsupported scheme '$scheme'")
+            return false
+        }
+        val host: String = parsed.host ?: return false
 
         if (host.isBlank()) return false
 
         val addresses: Array<InetAddress> = try {
             InetAddress.getAllByName(host)
         } catch (e: UnknownHostException) {
-            Log.w(TAG, "validateUrl: DNS resolution failed for host '$host'", e)
+            DlnaLog.w(TAG, "validateUrl: DNS resolution failed for host '$host'", e)
             return false
         }
 
@@ -162,7 +323,7 @@ object DlnaSecurityFilter {
 
         for (addr in addresses) {
             if (!isAddressAllowed(addr)) {
-                Log.w(TAG, "validateUrl: blocked address ${addr.hostAddress} for host '$host'")
+                DlnaLog.w(TAG, "validateUrl: blocked address ${addr.hostAddress} for host '$host'")
                 return false
             }
         }
@@ -224,18 +385,22 @@ object DlnaSecurityFilter {
     fun allowRequest(sourceIp: String, endpoint: EndpointType): Boolean {
         if (sourceIp.isBlank()) return false
 
-        val now = System.currentTimeMillis()
+        val nowNanos = clockNanos()
+        val nowMs = nowNanos / 1_000_000L
         val key = "$sourceIp:${endpoint.name}"
         val entry = tokenBuckets.computeIfAbsent(key) {
-            TokenBucketEntry(TokenBucket(endpoint.maxTokens, endpoint.refillRate), now)
+            TokenBucketEntry(TokenBucket(endpoint.maxTokens, endpoint.refillRate), nowMs)
         }
 
-        entry.lastAccess = now
+        entry.lastAccessMs = nowMs
 
-        // Periodically scavenge stale entries (check-lock-check pattern not needed;
-        // a rare missed cleanup is harmless)
-        if (tokenBuckets.size > 100 && now % 1000 == 0L) {
-            cleanupStaleBuckets()
+        if (tokenBuckets.size > 100) {
+            val lastSweep = lastCleanupNanos.get()
+            if (nowNanos - lastSweep >= RATE_LIMITER_SWEEP_INTERVAL_NANOS &&
+                lastCleanupNanos.compareAndSet(lastSweep, nowNanos)
+            ) {
+                cleanupStaleBuckets(nowMs)
+            }
         }
 
         return entry.bucket.tryConsume()
@@ -244,10 +409,9 @@ object DlnaSecurityFilter {
     /**
      * Removes bucket entries that have seen no activity for [RATE_LIMITER_CLEANUP_MILLIS].
      */
-    private fun cleanupStaleBuckets() {
-        val now = System.currentTimeMillis()
-        val cutoff = now - RATE_LIMITER_CLEANUP_MILLIS
-        tokenBuckets.entries.removeIf { it.value.lastAccess < cutoff }
+    private fun cleanupStaleBuckets(nowMs: Long = clockNanos() / 1_000_000L) {
+        val cutoff = nowMs - RATE_LIMITER_CLEANUP_MILLIS
+        tokenBuckets.entries.removeIf { it.value.lastAccessMs < cutoff }
     }
 
     // =========================================================================
@@ -260,19 +424,19 @@ object DlnaSecurityFilter {
      * @return `true` if all size checks pass, `false` if any limit is exceeded.
      */
     fun validateRequestSize(headers: Map<String, String>, body: ByteArray?): Boolean {
-        if (headers.isEmpty().not()) {
+        if (headers.isNotEmpty()) {
             var totalHeaderSize = 0
             for ((key, value) in headers) {
                 totalHeaderSize += key.length + value.length
                 if (totalHeaderSize > MAX_HTTP_HEADER_SIZE) {
-                    Log.w(TAG, "validateRequestSize: header size exceeded ($totalHeaderSize > $MAX_HTTP_HEADER_SIZE)")
+                    DlnaLog.w(TAG, "validateRequestSize: header size exceeded ($totalHeaderSize > $MAX_HTTP_HEADER_SIZE)")
                     return false
                 }
             }
         }
 
         if (body != null && body.size > MAX_HTTP_BODY_SIZE) {
-            Log.w(TAG, "validateRequestSize: body size exceeded (${body.size} > $MAX_HTTP_BODY_SIZE)")
+            DlnaLog.w(TAG, "validateRequestSize: body size exceeded (${body.size} > $MAX_HTTP_BODY_SIZE)")
             return false
         }
 
@@ -284,7 +448,7 @@ object DlnaSecurityFilter {
      */
     fun validateUriLength(uri: String): Boolean {
         if (uri.length > MAX_URI_LENGTH) {
-            Log.w(TAG, "validateUriLength: URI too long (${uri.length} > $MAX_URI_LENGTH)")
+            DlnaLog.w(TAG, "validateUriLength: URI too long (${uri.length} > $MAX_URI_LENGTH)")
             return false
         }
         return true
@@ -300,22 +464,16 @@ object DlnaSecurityFilter {
      * @return `true` if a slot was acquired, `false` if at maximum connections.
      */
     fun tryAcquireConnection(): Boolean {
-        val current = activeConnections.get()
-        if (current >= MAX_CONCURRENT_CONNECTIONS) {
-            Log.w(TAG, "tryAcquireConnection: at max connections ($MAX_CONCURRENT_CONNECTIONS)")
-            return false
+        while (true) {
+            val current = activeConnections.get()
+            if (current >= MAX_CONCURRENT_CONNECTIONS) {
+                DlnaLog.w(TAG, "tryAcquireConnection: at max connections ($MAX_CONCURRENT_CONNECTIONS)")
+                return false
+            }
+            if (activeConnections.compareAndSet(current, current + 1)) {
+                return true
+            }
         }
-        if (activeConnections.compareAndSet(current, current + 1)) {
-            return true
-        }
-        // CAS failed — retry once
-        val updated = activeConnections.get()
-        if (updated >= MAX_CONCURRENT_CONNECTIONS) {
-            Log.w(TAG, "tryAcquireConnection: at max connections on retry ($MAX_CONCURRENT_CONNECTIONS)")
-            return false
-        }
-        activeConnections.incrementAndGet()
-        return true
     }
 
     /**

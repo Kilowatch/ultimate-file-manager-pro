@@ -1157,7 +1157,8 @@
         "onboarding_preview_sample_long_name": "abf61bee048a7b27c5a4f189202ef05108e6b1a4b188e4c184e5a78dfd1db98e",
         "dialog_claim_gpa_hint": "66e724a6f0441c1390fa8cc188d5657a5f0f8f6dc3a64bb5379484983170191e",
         "onboarding_tv_sample_report": "c5eb2e2f45c1c04755f38ac41245b057f5a81267509556d6d541a45e3a49e8fd",
-        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408"
+        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
+        "dlna_clipboard_label_server": "3de87480a23f3498f10e2d966867451e55e2df1a677e65341d18c95b0e72f6a6"
       },
       "strings_policy.xml": {
         "policy_play_store_url": "f492aeea982e6bef3764b81b7d33b2b1138ecf7d84cbd878dfd53e76dffdc233",
@@ -1208,7 +1209,8 @@
         "onboarding_preview_sample_long_name": "abf61bee048a7b27c5a4f189202ef05108e6b1a4b188e4c184e5a78dfd1db98e",
         "dialog_claim_gpa_hint": "66e724a6f0441c1390fa8cc188d5657a5f0f8f6dc3a64bb5379484983170191e",
         "onboarding_tv_sample_report": "c5eb2e2f45c1c04755f38ac41245b057f5a81267509556d6d541a45e3a49e8fd",
-        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408"
+        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
+        "dlna_clipboard_label_server": "3de87480a23f3498f10e2d966867451e55e2df1a677e65341d18c95b0e72f6a6"
       },
       "strings_policy.xml": {
         "policy_play_store_url": "f492aeea982e6bef3764b81b7d33b2b1138ecf7d84cbd878dfd53e76dffdc233",
@@ -1730,7 +1732,8 @@
         "onboarding_columns_3_sub": "ef6691545d2c5523efed00424407cb261aeb0037d165ca5792f7f8bac3381362",
         "dialog_claim_gpa_hint": "66e724a6f0441c1390fa8cc188d5657a5f0f8f6dc3a64bb5379484983170191e",
         "onboarding_tv_sample_photo": "d44de35d773a214185f27782c960f4a97a4c1f87b6a310044cc3b61ab1fd2a15",
-        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408"
+        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
+        "dlna_clipboard_label_server": "3de87480a23f3498f10e2d966867451e55e2df1a677e65341d18c95b0e72f6a6"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",

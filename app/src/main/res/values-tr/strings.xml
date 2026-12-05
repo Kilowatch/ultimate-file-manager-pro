@@ -14481,7 +14481,40 @@ Yerel Wi-Fi ağınızdaki akıllı TV\'lere ve DLNA medya oynatıcılarına foto
 Cihazınızın yerel ağda nasıl görüneceğini yapılandırın ve paylaşılacak dizinleri seçin. DLNA medya paylaşımları kesinlikle salt okunurdur.
 </string>
     <string name="dlna_empty_shared_folders_desc">
-DLNA üzerinden sunmak için dahili depolama, SD kart veya USB klasörlerini seçmek üzere \'Klasör Ekle\' öğesine dokunun.
+DLNA yoluyla gösterilecek dahili depolama, SD kart, USB veya ağ klasörlerini seçmek için \'Klasör Ekle\'yi seçin.
+</string>
+    <string name="dlna_port_info_dynamic">
+Bağlantı Noktası %1$d · Şifrelenmemiş medya akışı
+</string>
+    <string name="dlna_clipboard_label_server">
+DLNA URL\'si
+</string>
+    <string name="dlna_clipboard_label_renderer">
+DLNA Oluşturucu
+</string>
+    <string name="dlna_folder_unsafe_path">
+Bu sistem klasörü DLNA aracılığıyla paylaşılamaz
+</string>
+    <string name="dlna_name_required">
+Lütfen geçerli bir sunucu ve oluşturucu adı girin
+</string>
+    <string name="dlna_remove_folder_cd">
+%1$s öğesini kaldır
+</string>
+    <string name="dlna_status_scanning">
+Paylaşılan klasörler dizine ekleniyor…
+</string>
+    <string name="dlna_status_no_media">
+0 oynatılabilir medya öğesi bulundu — paylaşılan klasörleri kontrol edin
+</string>
+    <string name="dlna_rescan_button">
+Yeniden tara
+</string>
+    <string name="dlna_folder_already_added">
+Klasör zaten paylaşılan listede
+</string>
+    <string name="dlna_status_indexed_items">
+Dizine eklenen medya öğeleri: %d
 </string>
 
     <!-- Smart Sort Modernization -->

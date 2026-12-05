@@ -34,24 +34,28 @@
 
             <ImageView
                 android:id="@+id/btnBack"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerInside"
                 android:src="@drawable/ic_arrow_back"
                 android:contentDescription="@string/cd_back"
                 android:clickable="true"
                 android:focusable="true"
                 android:focusableInTouchMode="false"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 app:tint="@color/mobile_icon_tint" />
         </FrameLayout>
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:text="@string/dlna_server_settings"
             android:textColor="@color/mobile_text_primary"
             android:textSize="18sp"
             android:fontFamily="sans-serif-black"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:layout_marginStart="14dp" />
     </LinearLayout>
 
@@ -62,6 +66,8 @@
         android:layout_height="0dp"
         android:fillViewport="true"
         android:clipToPadding="false"
+        android:scrollbars="vertical"
+        android:fadeScrollbars="true"
         app:layout_constraintTop_toBottomOf="@id/layoutToolbar"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -155,6 +161,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:labelFor="@id/editServerName"
                         android:text="@string/dlna_server_name_label"
                         android:textColor="@color/mobile_card_text_primary"
                         android:textSize="14sp"
@@ -197,6 +204,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:labelFor="@id/editRendererName"
                         android:text="@string/dlna_renderer_name_label"
                         android:textColor="@color/mobile_card_text_primary"
                         android:textSize="14sp"
@@ -313,6 +321,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:nestedScrollingEnabled="false"
+                        android:scrollbars="vertical"
+                        android:fadeScrollbars="true"
                         android:visibility="visible" />
 
                     <!-- Add Folder Button -->
