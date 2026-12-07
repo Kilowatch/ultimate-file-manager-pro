@@ -9555,7 +9555,7 @@ Box — انتهت الجلسة
 وصول موسع
 </string>
     <string name="shizuku_subtitle">
-بورتر / شيزوكو / شيفيري
+يو اف ام / بورتر / شيزوكو / شيفيري
 </string>
     <!-- USB Access Guidance for Fire TV / FireOS (SELinux restricted) -->
     <string name="shizuku_usb_access_title">
@@ -9637,10 +9637,10 @@ Box — انتهت الجلسة
 ADB غير متصل. اتصل عبر محطة ADB لتمكين الوصول الموسع تلقائيًا.
 </string>
     <string name="shizuku_header_subtitle">
-خدمات Porter و Shizuku و Shevery
+UFM مدمج، بورتر، شيزوكو وشيفيري
 </string>
     <string name="shizuku_status_not_installed_desc">
-قم بتثبيت Porter أو Shizuku أو Shevery لفتح مجلدات Android/data المحمية والعمليات المتقدمة دون root.
+قم بإقران UFM المدمج أو تثبيت Porter أو Shizuku أو Shevery لفتح مجلدات Android/البيانات المحمية والعمليات المرتفعة بدون جذر.
 </string>
     <string name="shizuku_status_stopped_desc">
 الخدمة الموسعة مثبتة ولكنها لا تعمل حاليًا. ابدأ الخدمة عبر تصحيح الأخطاء اللاسلكي أو تطبيق الإدارة الخاص بك.
@@ -19022,6 +19022,169 @@ Bookmark Hub
 </string>
     <string name="action_undo">
 تراجع
+</string>
+
+    <!-- UFM Built-in Elevated Access (Local Wireless ADB) -->
+    <string name="elevated_ufm_builtin_title">
+UFM مدمج (ADB لاسلكي)
+</string>
+    <string name="elevated_ufm_builtin_desc">
+وصول مدمج مرتفع عبر تصحيح الأخطاء اللاسلكية - لا يلزم وجود تطبيق تابع لجهة خارجية
+</string>
+    <string name="elevated_ufm_state_not_paired">
+غير مقترن
+</string>
+    <string name="elevated_ufm_state_searching">
+جارٍ البحث عن خدمة الإقران…
+</string>
+    <string name="elevated_ufm_state_wireless_off">
+تصحيح الأخطاء اللاسلكية معطل
+</string>
+    <string name="elevated_ufm_state_connected">
+متصل (ADB لاسلكي محلي)
+</string>
+    <string name="elevated_ufm_btn_pair">
+إقران تصحيح الأخطاء اللاسلكية
+</string>
+    <string name="elevated_ufm_btn_cancel_pairing">
+إلغاء الاقتران
+</string>
+    <string name="elevated_ufm_btn_reconnect">
+أعد الاتصال
+</string>
+    <string name="elevated_ufm_btn_open_wireless_debugging">
+افتح تصحيح الأخطاء اللاسلكية
+</string>
+    <string name="elevated_ufm_btn_forget_repair">
+ننسى / إعادة الاقتران
+</string>
+    <string name="elevated_ufm_unpaired_toast">
+تم مسح الاقتران المدمج في UFM
+</string>
+    <string name="elevated_ufm_reconnected_toast">
+متصلا التصحيح اللاسلكي المحلي
+</string>
+    <string name="elevated_ufm_reconnect_failed_toast">
+لا يمكن الاتصال. تأكد من تمكين تصحيح الأخطاء اللاسلكية وتوصيل Wi-Fi.
+</string>
+    <string name="elevated_ufm_notif_permission_rationale">
+يلزم الحصول على إذن الإشعارات حتى تتمكن من إدخال رمز إقران تصحيح الأخطاء اللاسلكي المكون من 6 أرقام دون مغادرة الإعدادات.
+</string>
+    <string name="elevated_ufm_dev_options_hint">
+قم بتمكين تصحيح الأخطاء اللاسلكية وانقر على \"إقران الجهاز برمز الاقتران\".
+</string>
+
+    <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
+    <string name="local_adb_pairing_channel_name">
+إقران التصحيح اللاسلكي
+</string>
+    <string name="local_adb_pairing_channel_desc">
+يكتشف شاشة رمز إقران تصحيح الأخطاء اللاسلكية حتى تتمكن من إدخال الرمز المكون من 6 أرقام مباشرةً من مركز الإشعارات
+</string>
+    <string name="local_adb_pairing_searching_title">
+جارٍ البحث عن خدمة الإقران…
+</string>
+    <string name="local_adb_pairing_searching_text">
+افتح خيارات المطور → تصحيح الأخطاء اللاسلكية → قم بإقران الجهاز برمز الاقتران
+</string>
+    <string name="local_adb_pairing_found_title">
+تم العثور على خدمة الاقتران
+</string>
+    <string name="local_adb_pairing_found_text">
+انقر فوق \"إدخال الرمز\" أدناه واكتب رمز الاقتران المكون من 6 أرقام الموضح على الشاشة
+</string>
+    <string name="local_adb_pairing_action_enter_code">
+أدخل رمز الاقتران
+</string>
+    <string name="local_adb_pairing_code_hint">
+رمز الاقتران المكون من 6 أرقام
+</string>
+    <string name="local_adb_pairing_action_cancel">
+يلغي
+</string>
+    <string name="local_adb_pairing_in_progress_title">
+الاقتران مع تصحيح الأخطاء اللاسلكية...
+</string>
+    <string name="local_adb_pairing_success_title">
+UFM المدمج في الوصول المرتفع جاهز
+</string>
+    <string name="local_adb_pairing_success_text">
+تم الاقتران بنجاح! يمكنك الآن تصفح وفتح مجلدات Android/data &amp; obb.
+</string>
+    <string name="local_adb_pairing_failed_title">
+فشل الاقتران
+</string>
+    <string name="local_adb_pairing_failed_text">
+رمز غير صالح أو منتهي الصلاحية. اضغط على \"إدخال رمز الاقتران\" للمحاولة مرة أخرى.
+</string>
+    <string name="local_adb_pairing_timeout_text">
+توقف إقران المستمع بعد 5 دقائق من عدم النشاط.
+</string>
+
+    <!-- Protected Data Folder Access, Staging & Save-Back -->
+    <string name="protected_access_dialog_title">
+مطلوب الوصول إلى المجلد المحمي
+</string>
+    <string name="protected_access_dialog_desc_data">
+يقيد Android الوصول المباشر إلى الملفات في Android/data وAndroid/obb. قم بتمكين الوصول المرتفع المدمج في UFM (أو Porter/Shizuku) لفتح الملفات وتحريرها هنا.
+</string>
+    <string name="protected_access_dialog_desc_root">
+مطلوب الوصول إلى الجذر لفتح الملفات أو تعديلها في دليل النظام هذا. تأكد من منح الوصول إلى الجذر إلى UFM.
+</string>
+    <string name="protected_access_dialog_desc_revoked">
+الوصول العالي غير نشط حاليًا أو تم إبطاله. أعد تمكين الوصول المرتفع لفتح هذا الملف المحمي.
+</string>
+    <string name="protected_access_btn_elevated">
+تمكين الوصول المرتفع
+</string>
+    <string name="protected_access_btn_saf">
+منح الوصول إلى المجلد (SAF)
+</string>
+    <string name="protected_access_btn_root">
+افتح إعدادات الجذر
+</string>
+    <string name="protected_access_btn_dismiss">
+رفض
+</string>
+
+    <string name="protected_staging_title">
+جارٍ تحضير الملف المحمي...
+</string>
+    <string name="protected_staging_progress_bytes">%1$s / %2$s</string>
+    <string name="protected_staging_insufficient_space">
+لا توجد مساحة تخزين مجانية كافية لفتح هذا الملف (يتطلب حجم الملف بالإضافة إلى 100 ميجابايت مجانًا).
+</string>
+    <string name="protected_staging_cancelled">
+تم إلغاء فتح الملف
+</string>
+    <string name="protected_staging_failed">
+غير قادر على تحضير الملف المحمي: %1$s
+</string>
+    <string name="protected_file_synced_success">
+تم حفظ تغييرات الملفات المحمية مرة أخرى
+</string>
+
+    <string name="protected_save_error_title">
+تعذر الحفظ في المجلد المحمي
+</string>
+    <string name="protected_save_error_desc">
+لا تزال تعديلاتك غير المحفوظة سليمة في المحرر.\n
+\n
+السبب: %1$s
+</string>
+    <string name="protected_save_btn_retry">
+أعد محاولة الحفظ
+</string>
+    <string name="protected_save_btn_reauthorize">
+إعادة ترخيص الوصول
+</string>
+    <string name="protected_save_btn_save_as">
+حفظ باسم...
+</string>
+
+    <!-- Settings Backup -->
+    <string name="backup_pref_elevated_access">
+تفضيلات الوصول المرتفعة
 </string>
 </resources>
 

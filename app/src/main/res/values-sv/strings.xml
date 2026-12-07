@@ -9537,7 +9537,7 @@ Auktorisering nekades eller avbröts.
 Förhöjd tillgång
 </string>
     <string name="shizuku_subtitle">
-Porter / Shizuku / Shevery
+UFM / Porter / Shizuku / Shevery
 </string>
     <!-- USB Access Guidance for Fire TV / FireOS (SELinux restricted) -->
     <string name="shizuku_usb_access_title">
@@ -9619,10 +9619,10 @@ Förhöjd åtkomst är aktiverad och aktiv
 ADB är inte ansluten. Anslut via ADB-terminal för att aktivera förhöjd åtkomst automatiskt.
 </string>
     <string name="shizuku_header_subtitle">
-Tjänster för Porter, Shizuku &amp; Shevery
+UFM Inbyggd, Porter, Shizuku &amp; Shevery
 </string>
     <string name="shizuku_status_not_installed_desc">
-Installera Porter, Shizuku eller Shevery för att låsa upp skyddade Android/data-mappar och utökade åtgärder utan root.
+Para UFM Inbyggd eller installera Porter, Shizuku eller Shevery för att låsa upp skyddade Android-/datamappar och förhöjda operationer utan root.
 </string>
     <string name="shizuku_status_stopped_desc">
 Förhöjd tjänst är installerad men körs inte för närvarande. Starta tjänsten via Wireless Debugging eller din managerapp.
@@ -18991,6 +18991,169 @@ Urklipp har rensats
 </string>
     <string name="action_undo">
 Ångra
+</string>
+
+    <!-- UFM Built-in Elevated Access (Local Wireless ADB) -->
+    <string name="elevated_ufm_builtin_title">
+UFM inbyggd (trådlös ADB)
+</string>
+    <string name="elevated_ufm_builtin_desc">
+Inbyggd förhöjd åtkomst via trådlös felsökning – ingen app från tredje part krävs
+</string>
+    <string name="elevated_ufm_state_not_paired">
+Ej ihopkopplad
+</string>
+    <string name="elevated_ufm_state_searching">
+Söker efter kopplingstjänst...
+</string>
+    <string name="elevated_ufm_state_wireless_off">
+Trådlös felsökning av
+</string>
+    <string name="elevated_ufm_state_connected">
+Ansluten (lokal trådlös ADB)
+</string>
+    <string name="elevated_ufm_btn_pair">
+Para ihop trådlös felsökning
+</string>
+    <string name="elevated_ufm_btn_cancel_pairing">
+Avbryt ihopparningen
+</string>
+    <string name="elevated_ufm_btn_reconnect">
+Återanslut
+</string>
+    <string name="elevated_ufm_btn_open_wireless_debugging">
+Öppna Wireless Debugging
+</string>
+    <string name="elevated_ufm_btn_forget_repair">
+Glöm / Reparera
+</string>
+    <string name="elevated_ufm_unpaired_toast">
+UFM Inbyggd parning rensad
+</string>
+    <string name="elevated_ufm_reconnected_toast">
+Ansluten till lokal trådlös felsökning
+</string>
+    <string name="elevated_ufm_reconnect_failed_toast">
+Kunde inte ansluta. Se till att trådlös felsökning är aktiverad och att Wi-Fi är anslutet.
+</string>
+    <string name="elevated_ufm_notif_permission_rationale">
+Aviseringsbehörighet krävs så att du kan ange den 6-siffriga parningskoden för trådlös felsökning utan att lämna inställningarna.
+</string>
+    <string name="elevated_ufm_dev_options_hint">
+Aktivera trådlös felsökning och tryck på \"Koppla enhet med parningskod\".
+</string>
+
+    <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
+    <string name="local_adb_pairing_channel_name">
+Trådlös felsökningskoppling
+</string>
+    <string name="local_adb_pairing_channel_desc">
+Upptäcker skärmen för parningskod för trådlös felsökning så att du kan ange den 6-siffriga koden direkt från meddelandepanelen
+</string>
+    <string name="local_adb_pairing_searching_title">
+Söker efter kopplingstjänst...
+</string>
+    <string name="local_adb_pairing_searching_text">
+Öppna Utvecklaralternativ → Trådlös felsökning → Koppla enhet med ihopkopplingskod
+</string>
+    <string name="local_adb_pairing_found_title">
+Kopplingstjänst hittades
+</string>
+    <string name="local_adb_pairing_found_text">
+Tryck på Ange kod nedan och skriv in den sexsiffriga kopplingskoden som visas på skärmen
+</string>
+    <string name="local_adb_pairing_action_enter_code">
+Ange parningskod
+</string>
+    <string name="local_adb_pairing_code_hint">
+6-siffrig parningskod
+</string>
+    <string name="local_adb_pairing_action_cancel">
+Avboka
+</string>
+    <string name="local_adb_pairing_in_progress_title">
+Para ihop med trådlös felsökning...
+</string>
+    <string name="local_adb_pairing_success_title">
+UFM Inbyggd förhöjd åtkomst redo
+</string>
+    <string name="local_adb_pairing_success_text">
+Har kopplats ihop framgångsrikt! Du kan nu bläddra och öppna mappar för Android/data och obb.
+</string>
+    <string name="local_adb_pairing_failed_title">
+Det gick inte att koppla ihop
+</string>
+    <string name="local_adb_pairing_failed_text">
+Ogiltig eller utgången kod. Tryck på Ange kopplingskod för att försöka igen.
+</string>
+    <string name="local_adb_pairing_timeout_text">
+Parningslyssnaren avbröts efter 5 minuters inaktivitet.
+</string>
+
+    <!-- Protected Data Folder Access, Staging & Save-Back -->
+    <string name="protected_access_dialog_title">
+Åtkomst till skyddad mapp krävs
+</string>
+    <string name="protected_access_dialog_desc_data">
+Android begränsar direktåtkomst till filer i Android/data och Android/obb. Aktivera UFM Built-in Elevated Access (eller Porter/Shizuku) för att öppna och redigera filer här.
+</string>
+    <string name="protected_access_dialog_desc_root">
+Rotåtkomst krävs för att öppna eller ändra filer i denna systemkatalog. Se till att root-åtkomst beviljas till UFM.
+</string>
+    <string name="protected_access_dialog_desc_revoked">
+Förhöjd åtkomst är för närvarande inaktiv eller har återkallats. Återaktivera förhöjd åtkomst för att öppna den här skyddade filen.
+</string>
+    <string name="protected_access_btn_elevated">
+Aktivera förhöjd åtkomst
+</string>
+    <string name="protected_access_btn_saf">
+Bevilja mappåtkomst (SAF)
+</string>
+    <string name="protected_access_btn_root">
+Öppna rotinställningar
+</string>
+    <string name="protected_access_btn_dismiss">
+Avfärda
+</string>
+
+    <string name="protected_staging_title">
+Förbereder skyddad fil...
+</string>
+    <string name="protected_staging_progress_bytes">%1$s / %2$s</string>
+    <string name="protected_staging_insufficient_space">
+Inte tillräckligt med ledigt lagringsutrymme för att öppna den här filen (kräver filstorlek plus 100 MB ledigt).
+</string>
+    <string name="protected_staging_cancelled">
+Filöppning avbröts
+</string>
+    <string name="protected_staging_failed">
+Det gick inte att förbereda skyddad fil: %1$s
+</string>
+    <string name="protected_file_synced_success">
+Skyddade filändringar sparas tillbaka
+</string>
+
+    <string name="protected_save_error_title">
+Kunde inte spara i skyddad mapp
+</string>
+    <string name="protected_save_error_desc">
+Dina osparade redigeringar är fortfarande intakta i redigeraren.\n
+\n
+Orsak: %1$s
+</string>
+    <string name="protected_save_btn_retry">
+Försök Spara igen
+</string>
+    <string name="protected_save_btn_reauthorize">
+Återauktorisera åtkomst
+</string>
+    <string name="protected_save_btn_save_as">
+Spara som...
+</string>
+
+    <!-- Settings Backup -->
+    <string name="backup_pref_elevated_access">
+Förhöjda åtkomstinställningar
 </string>
 </resources>
 

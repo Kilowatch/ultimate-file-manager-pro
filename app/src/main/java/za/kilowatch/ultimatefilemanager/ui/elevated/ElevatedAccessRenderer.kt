@@ -114,6 +114,28 @@ class ElevatedAccessRenderer(
 
     private fun bindAppAccess(state: ManagerState) {
         val manager = state.manager
+        if (manager.isBuiltIn) {
+            val isPairedOrConnected = state.serviceState == ServiceState.CONNECTED ||
+                state.serviceState == ServiceState.DISABLED ||
+                state.serviceState == ServiceState.NOT_RUNNING
+            if (!isPairedOrConnected) {
+                refs.appAccessLayout.visibility = View.GONE
+                refs.appAccessSwitch.setOnCheckedChangeListener(null)
+                return
+            }
+            refs.appAccessLayout.visibility = View.VISIBLE
+            val isAllowed = ElevatedAccessPreferenceManager.isLocalAdbEnabled(activity)
+            refs.appAccessSwitch.setOnCheckedChangeListener(null)
+            refs.appAccessSwitch.isChecked = isAllowed
+            refs.appAccessSwitch.setOnCheckedChangeListener { _, isChecked ->
+                onToggleAccess(manager, isChecked)
+            }
+            refs.appAccessLayout.setOnClickListener {
+                refs.appAccessSwitch.toggle()
+            }
+            return
+        }
+
         if (!state.installed) {
             refs.appAccessLayout.visibility = View.GONE
             refs.appAccessSwitch.setOnCheckedChangeListener(null)
@@ -176,6 +198,15 @@ class ElevatedAccessRenderer(
      */
     private fun bindStateLine(state: ManagerState) {
         val (textRes, color) = when (state.serviceState) {
+            ServiceState.NOT_PAIRED ->
+                R.string.elevated_ufm_state_not_paired to neutralStateColor
+
+            ServiceState.SEARCHING_PAIRING ->
+                R.string.elevated_ufm_state_searching to ColorblindPalette.statusWarning(activity)
+
+            ServiceState.DISABLED ->
+                R.string.elevated_ufm_state_disabled to neutralStateColor
+
             ServiceState.NOT_INSTALLED ->
                 R.string.elevated_state_not_installed to neutralStateColor
 
@@ -183,13 +214,15 @@ class ElevatedAccessRenderer(
                 R.string.elevated_state_unknown to neutralStateColor
 
             ServiceState.NOT_RUNNING ->
-                R.string.elevated_state_not_running to ColorblindPalette.shizukuError(activity)
+                (if (state.manager.isBuiltIn) R.string.elevated_ufm_state_wireless_off else R.string.elevated_state_not_running) to
+                    ColorblindPalette.shizukuError(activity)
 
             ServiceState.RUNNING_UNAUTHORIZED ->
                 R.string.elevated_state_unauthorized to ColorblindPalette.statusWarning(activity)
 
             ServiceState.CONNECTED ->
-                R.string.elevated_state_connected to ColorblindPalette.shizukuOk(activity)
+                (if (state.manager.isBuiltIn) R.string.elevated_ufm_state_connected else R.string.elevated_state_connected) to
+                    ColorblindPalette.shizukuOk(activity)
         }
         refs.state.setText(textRes)
         refs.state.setTextColor(color)
@@ -208,6 +241,67 @@ class ElevatedAccessRenderer(
     private fun bindButtons(state: ManagerState) {
         val manager = state.manager
 
+        if (manager.isBuiltIn) {
+            when (state.serviceState) {
+                ServiceState.NOT_PAIRED,
+                ServiceState.NOT_INSTALLED,
+                ServiceState.UNKNOWN,
+                ServiceState.RUNNING_UNAUTHORIZED -> {
+                    refs.actionButton.setText(R.string.elevated_ufm_btn_pair)
+                    refs.actionButton.visibility = View.VISIBLE
+                    refs.actionButton.setOnClickListener { onAction(manager, state.serviceState) }
+                    refs.downloadButton.visibility = View.GONE
+                    refs.downloadButton.setOnClickListener(null)
+                    refs.openButton.visibility = View.GONE
+                    refs.openButton.setOnClickListener(null)
+                }
+                ServiceState.SEARCHING_PAIRING -> {
+                    refs.actionButton.setText(R.string.elevated_ufm_btn_cancel_pairing)
+                    refs.actionButton.visibility = View.VISIBLE
+                    refs.actionButton.setOnClickListener { onAction(manager, state.serviceState) }
+                    refs.downloadButton.visibility = View.GONE
+                    refs.downloadButton.setOnClickListener(null)
+                    refs.openButton.setText(R.string.elevated_ufm_btn_open_wireless_debugging)
+                    refs.openButton.visibility = View.VISIBLE
+                    refs.openButton.setOnClickListener { onOpen(manager) }
+                }
+                ServiceState.DISABLED -> {
+                    refs.actionButton.setText(R.string.elevated_ufm_btn_enable)
+                    refs.actionButton.visibility = View.VISIBLE
+                    refs.actionButton.setOnClickListener { onAction(manager, state.serviceState) }
+                    refs.downloadButton.setText(R.string.elevated_ufm_btn_forget_repair)
+                    refs.downloadButton.visibility = View.VISIBLE
+                    refs.downloadButton.setOnClickListener { onDownload(manager) }
+                    refs.openButton.setText(R.string.elevated_ufm_btn_open_wireless_debugging)
+                    refs.openButton.visibility = View.VISIBLE
+                    refs.openButton.setOnClickListener { onOpen(manager) }
+                }
+                ServiceState.NOT_RUNNING -> {
+                    refs.actionButton.setText(R.string.elevated_ufm_btn_reconnect)
+                    refs.actionButton.visibility = View.VISIBLE
+                    refs.actionButton.setOnClickListener { onAction(manager, state.serviceState) }
+                    refs.downloadButton.setText(R.string.elevated_ufm_btn_forget_repair)
+                    refs.downloadButton.visibility = View.VISIBLE
+                    refs.downloadButton.setOnClickListener { onDownload(manager) }
+                    refs.openButton.setText(R.string.elevated_ufm_btn_open_wireless_debugging)
+                    refs.openButton.visibility = View.VISIBLE
+                    refs.openButton.setOnClickListener { onOpen(manager) }
+                }
+                ServiceState.CONNECTED -> {
+                    refs.actionButton.setText(R.string.elevated_ufm_btn_disable)
+                    refs.actionButton.visibility = View.VISIBLE
+                    refs.actionButton.setOnClickListener { onAction(manager, state.serviceState) }
+                    refs.downloadButton.setText(R.string.elevated_ufm_btn_forget_repair)
+                    refs.downloadButton.visibility = View.VISIBLE
+                    refs.downloadButton.setOnClickListener { onDownload(manager) }
+                    refs.openButton.setText(R.string.elevated_ufm_btn_open_wireless_debugging)
+                    refs.openButton.visibility = View.VISIBLE
+                    refs.openButton.setOnClickListener { onOpen(manager) }
+                }
+            }
+            return
+        }
+
         when (state.serviceState) {
             // Installed and reachable, but not usable — the user's requested affordance:
             // "if the service is running, then there should be a button to allow elevated access".
@@ -225,8 +319,11 @@ class ElevatedAccessRenderer(
 
             // Connected: nothing to enable. Unavailable: no action could change it.
             ServiceState.CONNECTED,
+            ServiceState.DISABLED,
             ServiceState.UNKNOWN,
-            ServiceState.NOT_INSTALLED -> {
+            ServiceState.NOT_INSTALLED,
+            ServiceState.NOT_PAIRED,
+            ServiceState.SEARCHING_PAIRING -> {
                 refs.actionButton.visibility = View.GONE
                 refs.actionButton.setOnClickListener(null)
             }

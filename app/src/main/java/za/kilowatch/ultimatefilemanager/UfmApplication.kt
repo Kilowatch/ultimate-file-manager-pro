@@ -540,6 +540,15 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
                 try {
                     aliveActivities.remove(activity)
                     za.kilowatch.ultimatefilemanager.storage.EdgeMenuOverlayController.onActivityDestroyed(activity)
+                    if (activity.isFinishing) {
+                        val protectedOrig = activity.intent?.getStringExtra(
+                            za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.EXTRA_PROTECTED_ORIGINAL_PATH
+                        )
+                        if (!protectedOrig.isNullOrBlank()) {
+                            za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager
+                                .cleanupBuiltInViewerFile(activity.applicationContext, protectedOrig)
+                        }
+                    }
                 } catch (e: Throwable) {
                     Log.w(TAG, "Error in onActivityDestroyed lifecycle callback", e)
                 }
@@ -610,6 +619,14 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
                 Log.d(TAG, "AdbManager pre-warmed successfully")
             } catch (e: Exception) {
                 Log.e(TAG, "AdbManager pre-warm failed", e)
+            }
+
+            // 4c. Re-attach to any already-running Shizuku-style UfmShellDaemon over loopback
+            //     (zero Wireless Debugging traffic, zero OS notification).
+            try {
+                za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.tryReconnectExistingDaemon(this@UfmApplication)
+            } catch (e: Exception) {
+                Log.w(TAG, "LocalElevatedAdbManager daemon reconnect check failed", e)
             }
 
             // 5. Pre-warm NetworkShareRepository — loads network_shares.json from disk and decrypts
@@ -788,12 +805,21 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
         var count = 0
 
         files.forEach { file ->
+            // Never wipe protected/root staging caches on startup — they manage their own
+            // 24h TTL + 250 MB LRU cleanup and may hold unsynced external-editor modifications.
+            if (file.name == "root_staging" ||
+                file.name == za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.STAGING_DIR_NAME
+            ) {
+                return@forEach
+            }
             if (file.lastModified() < threshold) {
                 if (file.isDirectory) file.deleteRecursively() else file.delete()
                 count++
             }
         }
         Log.d(TAG, "Auto-cleanup: Purged $count files/folders")
+        // Also sweep any orphaned UID-2000 bridge files in externalCacheDir left by a previous crash
+        za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.sweepOrphanedBridgeFiles(this)
     }
 
     override fun onTrimMemory(level: Int) {

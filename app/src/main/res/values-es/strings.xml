@@ -9553,7 +9553,7 @@ La autorización fue denegada o cancelada.
 Acceso Elevado
 </string>
     <string name="shizuku_subtitle">
-Portero / Shizuku / Shevery
+UFM / Portero / Shizuku / Shevery
 </string>
     <!-- USB Access Guidance for Fire TV / FireOS (SELinux restricted) -->
     <string name="shizuku_usb_access_title">
@@ -9635,10 +9635,10 @@ El Acceso Elevado está habilitado y activo
 ADB no está conectado. Conéctate a través del Terminal ADB para habilitar el Acceso Elevado automáticamente.
 </string>
     <string name="shizuku_header_subtitle">
-Servicios de Porter, Shizuku y Shevery
+UFM integrado, Porter, Shizuku y Shevery
 </string>
     <string name="shizuku_status_not_installed_desc">
-Instala Porter, Shizuku o Shevery para desbloquear las carpetas protegidas Android/data y las operaciones elevadas sin root.
+Empareje UFM integrado o instale Porter, Shizuku o Shevery para desbloquear carpetas de datos/Android protegidas y operaciones elevadas sin root.
 </string>
     <string name="shizuku_status_stopped_desc">
 El servicio elevado está instalado pero actualmente no está en ejecución. Inicia el servicio mediante la Depuración inalámbrica o tu aplicación de gestión.
@@ -19032,6 +19032,169 @@ Portapapeles borrado
 </string>
     <string name="action_undo">
 Deshacer
+</string>
+
+    <!-- UFM Built-in Elevated Access (Local Wireless ADB) -->
+    <string name="elevated_ufm_builtin_title">
+UFM incorporado (ADB inalámbrico)
+</string>
+    <string name="elevated_ufm_builtin_desc">
+Acceso elevado integrado mediante depuración inalámbrica: no se requiere ninguna aplicación de terceros
+</string>
+    <string name="elevated_ufm_state_not_paired">
+No emparejado
+</string>
+    <string name="elevated_ufm_state_searching">
+Buscando servicio de emparejamiento…
+</string>
+    <string name="elevated_ufm_state_wireless_off">
+Depuración inalámbrica desactivada
+</string>
+    <string name="elevated_ufm_state_connected">
+Conectado (ADB inalámbrico local)
+</string>
+    <string name="elevated_ufm_btn_pair">
+Emparejar depuración inalámbrica
+</string>
+    <string name="elevated_ufm_btn_cancel_pairing">
+Cancelar emparejamiento
+</string>
+    <string name="elevated_ufm_btn_reconnect">
+Reconectar
+</string>
+    <string name="elevated_ufm_btn_open_wireless_debugging">
+Abrir depuración inalámbrica
+</string>
+    <string name="elevated_ufm_btn_forget_repair">
+Olvidar/Reemparejar
+</string>
+    <string name="elevated_ufm_unpaired_toast">
+Emparejamiento integrado UFM borrado
+</string>
+    <string name="elevated_ufm_reconnected_toast">
+Conectado a la depuración inalámbrica local
+</string>
+    <string name="elevated_ufm_reconnect_failed_toast">
+No se pudo conectar. Asegúrese de que la depuración inalámbrica esté habilitada y que la red Wi-Fi esté conectada.
+</string>
+    <string name="elevated_ufm_notif_permission_rationale">
+Se necesita permiso de notificación para que pueda ingresar el código de emparejamiento de depuración inalámbrica de 6 dígitos sin salir de Configuración.
+</string>
+    <string name="elevated_ufm_dev_options_hint">
+Habilite la depuración inalámbrica y toque \"Emparejar dispositivo con código de emparejamiento\".
+</string>
+
+    <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
+    <string name="local_adb_pairing_channel_name">
+Emparejamiento de depuración inalámbrica
+</string>
+    <string name="local_adb_pairing_channel_desc">
+Detecta la pantalla del código de emparejamiento de depuración inalámbrica para que puedas ingresar el código de 6 dígitos directamente desde la pantalla de notificación.
+</string>
+    <string name="local_adb_pairing_searching_title">
+Buscando servicio de emparejamiento…
+</string>
+    <string name="local_adb_pairing_searching_text">
+Abra Opciones de desarrollador → Depuración inalámbrica → Emparejar dispositivo con código de emparejamiento
+</string>
+    <string name="local_adb_pairing_found_title">
+Servicio de emparejamiento encontrado
+</string>
+    <string name="local_adb_pairing_found_text">
+Toque Ingresar código a continuación y escriba el código de emparejamiento de 6 dígitos que se muestra en la pantalla.
+</string>
+    <string name="local_adb_pairing_action_enter_code">
+Ingrese el código de emparejamiento
+</string>
+    <string name="local_adb_pairing_code_hint">
+código de emparejamiento de 6 dígitos
+</string>
+    <string name="local_adb_pairing_action_cancel">
+Cancelar
+</string>
+    <string name="local_adb_pairing_in_progress_title">
+Emparejamiento con depuración inalámbrica...
+</string>
+    <string name="local_adb_pairing_success_title">
+Listo para acceso elevado incorporado UFM
+</string>
+    <string name="local_adb_pairing_success_text">
+¡Emparejado con éxito! Ahora puede explorar y abrir carpetas Android/data y obb.
+</string>
+    <string name="local_adb_pairing_failed_title">
+El emparejamiento falló
+</string>
+    <string name="local_adb_pairing_failed_text">
+Código no válido o caducado. Toque Ingresar código de emparejamiento para intentarlo nuevamente.
+</string>
+    <string name="local_adb_pairing_timeout_text">
+El emparejamiento del oyente se detuvo después de 5 minutos de inactividad.
+</string>
+
+    <!-- Protected Data Folder Access, Staging & Save-Back -->
+    <string name="protected_access_dialog_title">
+Se requiere acceso a la carpeta protegida
+</string>
+    <string name="protected_access_dialog_desc_data">
+Android restringe el acceso directo a archivos en Android/data y Android/obb. Habilite el acceso elevado integrado de UFM (o Porter/Shizuku) para abrir y editar archivos aquí.
+</string>
+    <string name="protected_access_dialog_desc_root">
+Se requiere acceso raíz para abrir o modificar archivos en este directorio del sistema. Asegúrese de que se conceda acceso raíz a UFM.
+</string>
+    <string name="protected_access_dialog_desc_revoked">
+El acceso elevado está actualmente inactivo o fue revocado. Vuelva a habilitar el acceso elevado para abrir este archivo protegido.
+</string>
+    <string name="protected_access_btn_elevated">
+Habilitar acceso elevado
+</string>
+    <string name="protected_access_btn_saf">
+Conceder acceso a la carpeta (SAF)
+</string>
+    <string name="protected_access_btn_root">
+Abrir configuración raíz
+</string>
+    <string name="protected_access_btn_dismiss">
+Despedir
+</string>
+
+    <string name="protected_staging_title">
+Preparando archivo protegido…
+</string>
+    <string name="protected_staging_progress_bytes">%1$s / %2$s</string>
+    <string name="protected_staging_insufficient_space">
+No hay suficiente espacio de almacenamiento libre para abrir este archivo (requiere un tamaño de archivo más 100 MB libres).
+</string>
+    <string name="protected_staging_cancelled">
+Archivo abierto cancelado
+</string>
+    <string name="protected_staging_failed">
+No se puede preparar el archivo protegido: %1$s
+</string>
+    <string name="protected_file_synced_success">
+Cambios en archivos protegidos guardados nuevamente
+</string>
+
+    <string name="protected_save_error_title">
+No se pudo guardar en la carpeta protegida
+</string>
+    <string name="protected_save_error_desc">
+Tus ediciones no guardadas aún están intactas en el editor.\n
+\n
+Motivo: %1$s
+</string>
+    <string name="protected_save_btn_retry">
+Reintentar guardar
+</string>
+    <string name="protected_save_btn_reauthorize">
+Reautorizar el acceso
+</string>
+    <string name="protected_save_btn_save_as">
+Guardar como…
+</string>
+
+    <!-- Settings Backup -->
+    <string name="backup_pref_elevated_access">
+Preferencias de acceso elevadas
 </string>
 </resources>
 

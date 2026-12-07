@@ -40,6 +40,21 @@ interface ElevatedAccessProbe {
 
     /** The channel the SDK will use. */
     fun activeChannel(): ActiveChannel
+
+    /** Whether this device supports UFM Built-in local Wireless Debugging (API 30+). */
+    fun supportsLocalAdb(): Boolean = false
+
+    /** Whether UFM Built-in local Wireless Debugging has been paired on this device. */
+    fun isLocalAdbPaired(): Boolean = false
+
+    /** Whether UFM Built-in local Wireless Debugging is currently connected. */
+    fun isLocalAdbConnected(): Boolean = false
+
+    /** Whether the Shizuku-style pairing listener notification is currently searching. */
+    fun isLocalAdbPairingActive(): Boolean = false
+
+    /** Whether the user has enabled UFM Built-in in ElevatedAccessPreferenceManager. */
+    fun isLocalAdbEnabled(): Boolean = true
 }
 
 /**
@@ -107,5 +122,20 @@ class SystemElevatedAccessProbe(private val context: Context) : ElevatedAccessPr
         Log.w(tag, "activeChannel failed: ${e.message}")
         ActiveChannel.SHIZUKU
     }
+
+    override fun supportsLocalAdb(): Boolean =
+        za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isSupported()
+
+    override fun isLocalAdbPaired(): Boolean =
+        za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isPaired(context)
+
+    override fun isLocalAdbConnected(): Boolean =
+        za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isConnected()
+
+    override fun isLocalAdbPairingActive(): Boolean =
+        za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isPairingActive()
+
+    override fun isLocalAdbEnabled(): Boolean =
+        za.kilowatch.ultimatefilemanager.settings.ElevatedAccessPreferenceManager.isLocalAdbEnabled(context)
 }
 

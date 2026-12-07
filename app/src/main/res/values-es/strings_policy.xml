@@ -587,6 +587,9 @@ Junrar (com.github.junrar:junrar): biblioteca de extracción Java RAR. (BSD-3-Cl
 libadb-android (com.github.MuntashirAkon): biblioteca de Android Debug Bridge que permite conexiones seguras a dispositivos habilitados para ADB para acceso remoto a shell y emparejamiento basado en certificados. (Apache-2.0)
 </item>
         <item>
+Conscrypt Android (org.conscrypt:conscrypt-android): proveedor de seguridad Java que proporciona TLS 1.3 y exportación de material clave para el emparejamiento de depuración inalámbrica local; versión 2.10.0. (Apache-2.0)
+</item>
+        <item>
 libsu (com.github.topjohnwu.libsu): solución completa de servicio raíz y shell de Android. (Apache-2.0)
 </item>
         <item>
@@ -599,7 +602,7 @@ EdDSA para Java (net.i2p.crypto:eddsa): implementación de EdDSA (algoritmo de f
 SLF4J Android (uk.uuid.slf4j:slf4j-android): enlace de registro para Android utilizado por la biblioteca SSHD. (MIT)
 </item>
         <item>
-BouncyCastle (org.bouncycastle): biblioteca de criptografía para la generación de pares de claves RSA/EdDSA y la creación de certificados X.509; versión 1.83. (Licencia estilo MIT)
+BouncyCastle (org.bouncycastle): biblioteca de criptografía para generación de pares de claves RSA/EdDSA y creación de certificados X.509; versión 1.83. (Licencia estilo MIT)
 </item>
         <item>
 Biblioteca de facturación de Google Play: procesa compras de propinas opcionales dentro de la aplicación; regido por la Política de Privacidad de Google Play. (Apache-2.0)

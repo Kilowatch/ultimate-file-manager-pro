@@ -474,6 +474,11 @@
     native <methods>;
 }
 
+# ── UfmShellDaemon (app_process entry point for Built-in Local Elevated Access) ──
+-keep class za.kilowatch.ultimatefilemanager.network.UfmShellDaemon {
+    public static void main(java.lang.String[]);
+}
+
 
 
 

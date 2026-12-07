@@ -587,7 +587,10 @@ Junrar (com.github.junrar:junrar) — Java RAR-extraktionsbibliotek. (BSD-3-klau
 libadb-android (com.github.MuntashirAkon) — Android Debug Bridge-bibliotek som möjliggör säkra anslutningar till ADB-aktiverade enheter för fjärråtkomst av skal och certifikatbaserad parning. (Apache-2.0)
 </item>
         <item>
-libsu (com.github.topjohnwu.libsu) — complete Android su shell and root service solution. (Apache-2.0)
+Conscrypt Android (org.conscrypt:conscrypt-android) — Java-säkerhetsleverantör som tillhandahåller TLS 1.3 och export av nyckelmaterial för lokal parkoppling för trådlös felsökning; version 2.10.0. (Apache-2.0)
+</item>
+        <item>
+libsu (com.github.topjohnwu.libsu) — komplett Android su-skal och rottjänstlösning. (Apache-2.0)
 </item>
         <item>
 Apache MINA SSHD (org.apache.sshd) — omfattande SSHD-kärna-, SFTP- och SCP-klientbibliotek för säker nätverksdelning. (Apache-2.0)
@@ -602,10 +605,10 @@ SLF4J Android (se.uuid.slf4j:slf4j-android) — loggningsbindning för Android s
 BouncyCastle (org.bouncycastle) — kryptografibibliotek för generering av RSA/EdDSA-nyckelpar och skapande av X.509-certifikat; version 1.83. (MIT-liknande licens)
 </item>
         <item>
-Google Play Billing Library – behandlar valfria tipsköp i appar; styrs av Google Plays sekretesspolicy. (Apache-2.0)
+Google Play Billing Library — behandlar valfria tipsköp i appar; styrs av Google Plays sekretesspolicy. (Apache-2.0)
 </item>
         <item>
-Google Play recensionsbibliotek — driver appens betygs- och recensionsfunktion i appen. (Apache-2.0)
+Google Play recensionsbibliotek — driver appens betygs- och recensionsfunktioner i appen. (Apache-2.0)
 </item>
         <item>
 Coil (io.coil-kt.coil3) — bildladdningsbibliotek som driver animerad bildrendering (APNG, GIF, animerad WebP, AVIF, JXL, SVG) i den inbyggda bildvisaren. (Apache-2.0)

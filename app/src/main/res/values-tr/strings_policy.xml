@@ -587,6 +587,9 @@ Junrar (com.github.junrar:junrar) — Java RAR çıkarma kitaplığı. (BSD-3-Ma
 libadb-android (com.github.MuntashirAkon) — Uzaktan kabuk erişimi ve sertifika tabanlı eşleştirme için ADB özellikli cihazlara güvenli bağlantılar sağlayan Android Hata Ayıklama Köprüsü kitaplığı. (Apache-2.0)
 </item>
         <item>
+Concrypt Android (org.conscrypt:conscrypt-android) — Yerel Kablosuz Hata Ayıklama eşleştirmesi için TLS 1.3 ve anahtar malzemesi aktarımı sağlayan Java Güvenlik Sağlayıcısı; sürüm 2.10.0. (Apache-2.0)
+</item>
+        <item>
 libsu (com.github.topjohnwu.libsu) — eksiksiz Android su kabuğu ve kök hizmet çözümü. (Apache-2.0)
 </item>
         <item>

@@ -587,6 +587,9 @@ Junrar (com.github.junrar:junrar) — Java RAR 抽出ライブラリ。 (BSD-3 �
 libadb-android (com.github.MuntasirAkon) — リモート シェル アクセスと証明書ベースのペアリングのために ADB 対応デバイスへの安全な接続を可能にする Android デバッグ ブリッジ ライブラリ。 (Apache-2.0)
 </item>
         <item>
+Conscrypt Android (org.conscrypt:conscrypt-android) — TLS 1.3 とローカル ワイヤレス デバッグ ペアリング用のキーマテリアルのエクスポートを提供する Java セキュリティ プロバイダー。バージョン2.10.0。 (Apache-2.0)
+</item>
+        <item>
 libsu (com.github.topjohnwu.libsu) — 完全な Android su シェルおよびルート サービス ソリューション。 (Apache-2.0)
 </item>
         <item>
@@ -611,7 +614,7 @@ Google Play レビュー ライブラリ — アプリのアプリ内評価と�
 コイル (io.coil-kt.coil3) — 内蔵画像ビューアでのアニメーション画像レンダリング (APNG、GIF、アニメーション WebP、AVIF、JXL、SVG) を強化する画像読み込みライブラリ。 (Apache-2.0)
 </item>
         <item>
-avif-coder (io.github.awxkee) — Android API 24 ～ 30 でネイティブ AVIF サポートを提供する AVIF 画像デコード ライブラリ。 API 31+ は組み込みの ImageDecoder を使用します。 (Apache-2.0)
+avif-coder (io.github.awxkee) — Android API 24 ～ 30 でネイティブ AVIF サポートを提供する AVIF 画像デコード ライブラリ。 API 31+ は、組み込みの ImageDecoder を使用します。 (Apache-2.0)
 </item>
         <item>
 jxl-coder (io.github.awxkee) — Android API 21 以降でネイティブ JXL サポートを提供する JPEG XL 画像のデコードおよびエンコード ライブラリ。 (Apache-2.0 / BSD-3-Clause)

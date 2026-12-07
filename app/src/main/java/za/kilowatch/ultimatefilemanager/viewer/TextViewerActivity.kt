@@ -738,19 +738,95 @@ class TextViewerActivity : AppCompatActivity() {
                 (targetFile as? za.kilowatch.ultimatefilemanager.storage.SafFile)?.documentUri ?: za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(this, targetFile.absolutePath)
             } else null
 
-            if (isRoot) {
+            val protectedOrigPath = intent.getStringExtra(FileViewerRouter.EXTRA_PROTECTED_ORIGINAL_PATH)
+            val protectedBackendName = intent.getStringExtra(FileViewerRouter.EXTRA_PROTECTED_BACKEND)
+            val isStagedProtectedInPlace = !protectedOrigPath.isNullOrBlank() && targetFile.absolutePath == originalFilePath
+
+            if (isStagedProtectedInPlace) {
+                val backend = protectedBackendName?.let {
+                    runCatching {
+                        za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.ProtectedBackend.valueOf(it)
+                    }.getOrNull()
+                } ?: za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager
+                    .getBackendForStagedPath(targetFile.absolutePath)
+                    ?: za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.ProtectedBackend.SHIZUKU
+
+                // Write to a temporary file first so a failed save-back never dirties the staged copy
+                val tempOut = File(cacheDir, "protected_edit_${System.currentTimeMillis()}.${fileExtension.ifEmpty { "tmp" }}")
+                try {
+                    when (fileExtension) {
+                        "docx", "docm", "dotx", "dotm" -> saveAsDocx(content, tempOut)
+                        "xlsx", "xlsm", "xltx", "xltm" -> saveAsXlsx(content, tempOut)
+                        "pptx", "pptm", "ppsx", "potx", "potm" -> saveAsPptx(content, tempOut)
+                        "xls", "xlt", "xlsb" -> saveAsXls(content, tempOut)
+                        else -> tempOut.writeText(content, Charsets.UTF_8)
+                    }
+                    val saveResult = za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.saveBack(
+                        context = this@TextViewerActivity,
+                        originalPath = protectedOrigPath!!,
+                        sourceFile = tempOut,
+                        backend = backend,
+                        safUri = safUri
+                    )
+                    if (saveResult.isFailure) {
+                        val reason = saveResult.exceptionOrNull()?.localizedMessage ?: "Permission denied"
+                        val isRootProtected = backend == za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.ProtectedBackend.ROOT
+                        withContext(Dispatchers.Main) {
+                            za.kilowatch.ultimatefilemanager.ui.ProtectedAccessDialog.showSaveBackError(
+                                activity = this@TextViewerActivity,
+                                reason = reason,
+                                onRetry = { saveFileInPlace(content) },
+                                onReauthorize = {
+                                    val dest = if (isRootProtected) {
+                                        za.kilowatch.ultimatefilemanager.settings.SettingsActivity::class.java
+                                    } else {
+                                        za.kilowatch.ultimatefilemanager.ui.elevated.ElevatedAccessActivity::class.java
+                                    }
+                                    startActivity(android.content.Intent(this@TextViewerActivity, dest))
+                                },
+                                onSaveAs = {
+                                    lifecycleScope.launch(Dispatchers.IO) {
+                                        val savedName = saveCopyToDownloadsSafely(content, originalFileName)
+                                        withContext(Dispatchers.Main) {
+                                            if (savedName != null) {
+                                                Toast.makeText(
+                                                    this@TextViewerActivity,
+                                                    getString(R.string.file_saved, savedName),
+                                                    Toast.LENGTH_LONG
+                                                ).show()
+                                            } else {
+                                                Toast.makeText(
+                                                    this@TextViewerActivity,
+                                                    getString(R.string.file_save_error, "Downloads"),
+                                                    Toast.LENGTH_LONG
+                                                ).show()
+                                            }
+                                        }
+                                    }
+                                }
+                            )
+                        }
+                        return
+                    }
+                } finally {
+                    tempOut.delete()
+                }
+            } else if (isRoot) {
                 when (fileExtension) {
                     "docx", "docm", "dotx", "dotm", "xlsx", "xlsm", "xltx", "xltm", "pptx", "pptm", "ppsx", "potx", "potm", "xls", "xlt", "xlsb" -> {
                         val temp = File(cacheDir, "temp_save_${System.currentTimeMillis()}.$fileExtension")
-                        when (fileExtension) {
-                            "docx", "docm", "dotx", "dotm" -> saveAsDocx(content, temp)
-                            "xlsx", "xlsm", "xltx", "xltm" -> saveAsXlsx(content, temp)
-                            "pptx", "pptm", "ppsx", "potx", "potm" -> saveAsPptx(content, temp)
-                            "xls", "xlt", "xlsb" -> saveAsXls(content, temp)
+                        try {
+                            when (fileExtension) {
+                                "docx", "docm", "dotx", "dotm" -> saveAsDocx(content, temp)
+                                "xlsx", "xlsm", "xltx", "xltm" -> saveAsXlsx(content, temp)
+                                "pptx", "pptm", "ppsx", "potx", "potm" -> saveAsPptx(content, temp)
+                                "xls", "xlt", "xlsb" -> saveAsXls(content, temp)
+                            }
+                            val success = za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.copy(temp.absolutePath, targetFile.absolutePath)
+                            if (!success) throw java.io.IOException("Failed to write root file: ${targetFile.absolutePath}")
+                        } finally {
+                            temp.delete()
                         }
-                        val success = za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.copy(temp.absolutePath, targetFile.absolutePath)
-                        temp.delete()
-                        if (!success) throw java.io.IOException("Failed to write root file: ${targetFile.absolutePath}")
                     }
                     else -> {
                         val success = za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.writeText(targetFile.absolutePath, content)
@@ -772,6 +848,7 @@ class TextViewerActivity : AppCompatActivity() {
                     else -> targetFile.writeText(content, Charsets.UTF_8)
                 }
             }
+
             // If this file was opened from a network share, upload the saved content back
             // (the bridge callback handles its own threading — runs the upload on IO internally)
             runCatching { NetworkSaveBridge.onFileSaved?.invoke(targetFile) }
@@ -824,6 +901,52 @@ class TextViewerActivity : AppCompatActivity() {
                 Toast.makeText(this@TextViewerActivity,
                     getString(R.string.file_save_error, e.message), Toast.LENGTH_LONG).show()
             }
+        }
+    }
+
+    /**
+     * Scoped-Storage-safe Save As copy into Downloads without overwriting existing files and
+     * without clearing [isModified] for the unsaved original protected file.
+     */
+    private fun saveCopyToDownloadsSafely(content: String, baseFileName: String): String? {
+        return try {
+            val safeName = baseFileName.ifBlank { "edited_file.txt" }
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                val values = android.content.ContentValues().apply {
+                    put(android.provider.MediaStore.Downloads.DISPLAY_NAME, safeName)
+                    put(android.provider.MediaStore.Downloads.MIME_TYPE, "text/plain")
+                    put(android.provider.MediaStore.Downloads.IS_PENDING, 1)
+                }
+                val uri = contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                    ?: return null
+                contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(content.toByteArray(Charsets.UTF_8))
+                    out.flush()
+                } ?: return null
+                values.clear()
+                values.put(android.provider.MediaStore.Downloads.IS_PENDING, 0)
+                contentResolver.update(uri, values, null, null)
+                safeName
+            } else {
+                @Suppress("DEPRECATION")
+                val dir = android.os.Environment.getExternalStoragePublicDirectory(
+                    android.os.Environment.DIRECTORY_DOWNLOADS
+                ).apply { mkdirs() }
+                val base = safeName.substringBeforeLast('.')
+                val ext = safeName.substringAfterLast('.', "")
+                var candidate = File(dir, safeName)
+                var idx = 1
+                while (candidate.exists()) {
+                    val nextName = if (ext.isNotEmpty()) "$base ($idx).$ext" else "$base ($idx)"
+                    candidate = File(dir, nextName)
+                    idx++
+                }
+                candidate.writeText(content, Charsets.UTF_8)
+                candidate.name
+            }
+        } catch (e: Exception) {
+            android.util.Log.w("TextViewerActivity", "saveCopyToDownloadsSafely failed: ${e.message}")
+            null
         }
     }
 

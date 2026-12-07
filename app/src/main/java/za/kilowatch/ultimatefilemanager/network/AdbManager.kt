@@ -183,6 +183,9 @@ class AdbManager private constructor() {
         initialize(2048)
     }.generateKeyPair()
 
+    internal fun getAuthCredentials(): Pair<java.security.PrivateKey, Certificate> =
+        keyPair.private to cert
+
     private fun generateSelfSignedCert(kp: java.security.KeyPair): Certificate {
         return try {
             // Ensure BouncyCastle provider is available
@@ -305,6 +308,7 @@ class AdbManager private constructor() {
                 mutex.withLock {
                     try { connection?.close() } catch (_: Exception) {}
                     val c = AdbConnection.Builder(host, port)
+                        .setApi(android.os.Build.VERSION.SDK_INT)
                         .setPrivateKey(keyPair.private)
                         .setCertificate(cert)
                         .setDeviceName("UltimateFM")

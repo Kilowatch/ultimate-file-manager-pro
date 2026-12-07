@@ -587,6 +587,9 @@ Junrar (com.github.junrar:junrar) — бібліотека Java для видо�
 libadb-android (com.github.MuntashirAkon) — бібліотека Android Debug Bridge, що забезпечує безпечні з’єднання з пристроями з підтримкою ADB для віддаленого доступу до оболонки та з’єднання на основі сертифікатів. (Apache-2.0)
 </item>
         <item>
+Conscrypt Android (org.conscrypt:conscrypt-android) — постачальник безпеки Java, що забезпечує TLS 1.3 і експорт матеріалів ключа для локального з’єднання бездротового налагодження; версія 2.10.0. (Apache-2.0)
+</item>
+        <item>
 libsu (com.github.topjohnwu.libsu) — повне рішення оболонки Android su та кореневої служби. (Apache-2.0)
 </item>
         <item>
@@ -620,7 +623,7 @@ jxl-coder (io.github.awxkee) — бібліотека декодування т�
 APNG4Android (com.github.penfeizhou.android.animation) — основна бібліотека для декодування та відтворення анімованих файлів PNG на Android. (Apache-2.0)
 </item>
         <item>
-Porter SDK (com.github.d4rken-org.porter-api) — Android SDK, що забезпечує доступ до файлової системи з підвищеними правами через програми Porter, Shizuku або Shevery Manager. У ньому вбудований API Shizuku (rikka.shizuku), ліцензований MIT. (Apache-2.0)
+Porter SDK (com.github.d4rken-org.porter-api) — Android SDK, що забезпечує доступ до файлової системи з підвищеними правами через програми Porter, Shizuku або Shevery Manager. У ньому вбудовано API Shizuku (rikka.shizuku), ліцензований MIT. (Apache-2.0)
 </item>
         <item>
 ViewPager2 — бібліотека Android для ковзання між фрагментами та макетами. (Apache-2.0)
@@ -629,7 +632,7 @@ ViewPager2 — бібліотека Android для ковзання між фр�
 Lottie (com.airbnb.android:lottie) v6.3.0 — бібліотека анімації для рендерингу анімації Adobe After Effects на Android, яка використовується для плавної анімації інтерфейсу користувача в усій програмі. (Apache-2.0)
 </item>
         <item>
-Balloon (com.github.skydoves:balloon) v1.7.6 — lightweight Android tooltip and directional pointer library used for interactive UI guides. (Apache-2.0)
+Повітряна куля (com.github.skydoves:balloon) v1.7.6 — легка бібліотека спливаючих підказок і покажчиків для Android, яка використовується для інтерактивних інтерфейсів. (Apache-2.0)
 </item>
         <item>
 BlurView (com.github.Dimezis:BlurView) v4.0.0 — апаратно-прискорена бібліотека розмиття заднього фону в реальному часі, яка використовується для плаваючих смуг із матового скла. (Apache-2.0)
@@ -665,7 +668,7 @@ gifencoder (com.squareup:gifencoder) — чиста бібліотека код�
 AndroidX ExifInterface (androidx.exifinterface:exifinterface) — бібліотека для читання, запису та видалення метаданих EXIF ​​і GPS у форматах зображень JPEG, PNG, WebP, HEIF і DNG. (Apache-2.0)
 </item>
         <item>
-Amazon Appstore SDK — обробляє додаткові покупки підказок у програмі на пристроях Amazon. (Власний)
+Amazon Appstore SDK — обробляє додаткові покупки підказок у програмі на пристроях Amazon. (Власність)
 </item>
         <item>
 jaudiotagger (com.github.AdrienPoupa:jaudiotagger) — бібліотека аудіотегів для читання та редагування метаданих і обкладинок у форматах MP3, FLAC, M4A, OGG, OPUS, WAV і WMA. (LGPL-3.0 / LGPL-2.1)

@@ -1490,6 +1490,11 @@ class StorageBrowserActivity : AppCompatActivity() {
         if (!isAnyPickerActive) {
             za.kilowatch.ultimatefilemanager.storage.LastLocationManager.recordStorageBrowser(this)
         }
+        za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.syncAllPendingAsync(this) { syncedCount ->
+            if (syncedCount > 0 && !isFinishing && !isDestroyed) {
+                showPremiumSnackbar(getString(R.string.protected_file_synced_success))
+            }
+        }
 
         if (intent.getBooleanExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_STORAGE_UNAVAILABLE_REDIRECT, false)) {
             intent.removeExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_STORAGE_UNAVAILABLE_REDIRECT)
@@ -3629,31 +3634,40 @@ class StorageBrowserActivity : AppCompatActivity() {
                         startActivity(intent)
                         showPremiumSnackbar(getString(R.string.opening_itemlabel_1, item.label))
                     } else {
-                        val file = File(item.favoritePath ?: "")
-                        if (file.exists()) {
-                            if (za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.openFile(this, file)) return
-                            
-                            val uri = androidx.core.content.FileProvider.getUriForFile(
-                                this,
-                                "${packageName}.fileprovider",
-                                file
-                            )
-                            val intent = Intent(Intent.ACTION_VIEW).apply {
-                                val ext = file.extension.lowercase()
-                                val mimeType = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "*/*"
-                                setDataAndType(uri, mimeType)
-                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                za.kilowatch.ultimatefilemanager.viewer.MediaIntentHelper.attachMediaExtras(this, file.name, file.length(), mimeType)
-                            }
-                            try {
-                                if (intent.resolveActivity(packageManager) != null) {
-                                    startActivity(intent)
-                                } else {
-                                    showPremiumSnackbar(getString(R.string.no_app_found_to_open_this_file_pattern))
+                        val favPath = item.favoritePath ?: ""
+                        val file = File(favPath)
+                        val isProtectedFav = za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.isProtectedPath(favPath) ||
+                            za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(favPath)
+                        if (file.exists() || isProtectedFav) {
+                            za.kilowatch.ultimatefilemanager.viewer.ProtectedFileOpener.openFile(
+                                activity = this,
+                                scope = lifecycleScope,
+                                file = file,
+                                onFallbackExternal = { resolvedFile ->
+                                    try {
+                                        val uri = androidx.core.content.FileProvider.getUriForFile(
+                                            this,
+                                            "${packageName}.fileprovider",
+                                            resolvedFile
+                                        )
+                                        val intent = Intent(Intent.ACTION_VIEW).apply {
+                                            val ext = resolvedFile.extension.lowercase()
+                                            val mimeType = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "*/*"
+                                            setDataAndType(uri, mimeType)
+                                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                                            za.kilowatch.ultimatefilemanager.viewer.MediaIntentHelper.attachMediaExtras(this, resolvedFile.name, resolvedFile.length(), mimeType)
+                                        }
+                                        if (intent.resolveActivity(packageManager) != null) {
+                                            startActivity(intent)
+                                        } else {
+                                            showPremiumSnackbar(getString(R.string.no_app_found_to_open_this_file_type))
+                                        }
+                                    } catch (e: Exception) {
+                                        val msg = e.localizedMessage ?: e.javaClass.simpleName
+                                        showPremiumSnackbar(getString(R.string.unable_to_open_file_emessage, msg))
+                                    }
                                 }
-                            } catch (e: Exception) {
-                                showPremiumSnackbar(getString(R.string.unable_to_open_file_emessage))
-                            }
+                            )
                         } else {
                             showPremiumSnackbar(getString(R.string.file_not_found))
                         }

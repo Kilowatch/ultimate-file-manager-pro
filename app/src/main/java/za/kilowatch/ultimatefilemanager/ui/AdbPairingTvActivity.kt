@@ -36,6 +36,13 @@ class AdbPairingTvActivity : AppCompatActivity() {
         }
     }
 
+    companion object {
+        const val EXTRA_LOCAL_ELEVATED_MODE = "extra_local_elevated_mode"
+    }
+
+    private val isLocalElevatedMode: Boolean
+        get() = intent.getBooleanExtra(EXTRA_LOCAL_ELEVATED_MODE, false)
+
     private lateinit var adbManager: AdbManager
     private var currentConnectionJob: kotlinx.coroutines.Job? = null
     private var pins: List<EditText> = emptyList()
@@ -66,10 +73,22 @@ class AdbPairingTvActivity : AppCompatActivity() {
         val txtHeaderStatus = findViewById<TextView>(R.id.txtHeaderStatus)
         val btnBack = findViewById<ImageView>(R.id.btnBack)
 
-        val savedHost = AdbPreferenceManager.getLastTargetHost(this)
+        val savedHost = if (isLocalElevatedMode) "127.0.0.1" else AdbPreferenceManager.getLastTargetHost(this)
         val savedPort = AdbPreferenceManager.getLastTargetPort(this)
         editHost?.setText(savedHost)
         editPort?.setText(savedPort.toString())
+
+        if (isLocalElevatedMode) {
+            pinContainer.visibility = View.VISIBLE
+            lifecycleScope.launch {
+                za.kilowatch.ultimatefilemanager.network.LocalAdbDiscovery
+                    .observePairingService(applicationContext)
+                    .collect { endpoint ->
+                        editHost?.setText(endpoint.host)
+                        editPort?.setText(endpoint.port.toString())
+                    }
+            }
+        }
 
         pins = listOf(
             findViewById<EditText>(R.id.pin_1), findViewById(R.id.pin_2), findViewById(R.id.pin_3),
@@ -265,17 +284,45 @@ class AdbPairingTvActivity : AppCompatActivity() {
 
         currentConnectionJob = lifecycleScope.launch {
             try {
+                var effectiveHost = host
+                var effectivePort = port
                 val success = withContext(Dispatchers.IO) {
                     try {
-                        // If PIN is provided, pair first
+                        // If PIN is provided, pair first on the ephemeral pairing port
                         if (pin.isNotEmpty()) {
+                            if (isLocalElevatedMode) {
+                                val pairResult = za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager
+                                    .pair(applicationContext, host, port, pin)
+                                return@withContext pairResult.isSuccess
+                            }
                             if (!adbManager.pair(host, port, pin)) {
                                 return@withContext false
                             }
                             kotlinx.coroutines.delay(500)
+                            // Check local device address BEFORE running local NSD discovery (avoids 4s delay on remote hosts)
+                            val localIps = za.kilowatch.ultimatefilemanager.network.LocalAdbIpFilter.collectLocalInterfaceAddresses()
+                            if (za.kilowatch.ultimatefilemanager.network.LocalAdbIpFilter.isLocalDeviceAddress(host, localIps)) {
+                                za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.markPaired(applicationContext)
+                                val discovered = za.kilowatch.ultimatefilemanager.network.LocalAdbDiscovery
+                                    .discoverConnectEndpoint(applicationContext, timeoutMs = 4000L)
+                                if (discovered != null) {
+                                    effectiveHost = discovered.host
+                                    effectivePort = discovered.port
+                                }
+                            }
+                        } else if (isLocalElevatedMode) {
+                            // Only mark paired AFTER ensureConnected succeeds (never corrupt state on failure)
+                            val connected = za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager
+                                .ensureConnected(applicationContext)
+                            if (connected) {
+                                za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.markPaired(applicationContext)
+                            }
+                            return@withContext connected
                         }
 
-                        adbManager.connect(host, port)
+                        adbManager.connect(effectiveHost, effectivePort)
+                    } catch (ce: kotlinx.coroutines.CancellationException) {
+                        throw ce
                     } catch (e: Exception) {
                         Log.e("AdbPairingTvActivity", "Connection failed: ${e.message}", e)
                         false
@@ -284,7 +331,9 @@ class AdbPairingTvActivity : AppCompatActivity() {
 
                 if (success) {
                     connectionSuccess = true
-                    AdbPreferenceManager.saveTarget(this@AdbPairingTvActivity, host, port)
+                    if (!isLocalElevatedMode) {
+                        AdbPreferenceManager.saveTarget(this@AdbPairingTvActivity, effectiveHost, effectivePort)
+                    }
                     statusText.apply {
                         clearAnimation()
                         text = getString(R.string.adb_status_approved)
@@ -317,7 +366,9 @@ class AdbPairingTvActivity : AppCompatActivity() {
                         val p = findViewById<EditText>(R.id.editAdbPort).text.toString().toIntOrNull() ?: 5555
                         attemptConnection(h, p, "", statusText, headerStatusText, btnNoPIN, btnWithPin)
                     }
-                    lifecycleScope.launch(Dispatchers.IO) { adbManager.disconnectExplicit() }
+                    if (!isLocalElevatedMode) {
+                        lifecycleScope.launch(Dispatchers.IO) { adbManager.disconnectExplicit() }
+                    }
                 }
             }
         }

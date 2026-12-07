@@ -9553,7 +9553,7 @@ UFM 无法通过您的 Google 云端硬盘帐户进行身份验证。连接令�
 高架访问
 </string>
     <string name="shizuku_subtitle">
-波特/雫/谢弗里
+UFM / 波特 / 雫 / 谢弗里
 </string>
     <!-- USB Access Guidance for Fire TV / FireOS (SELinux restricted) -->
     <string name="shizuku_usb_access_title">
@@ -9635,10 +9635,10 @@ UFM 需要授权才能执行高级文件操作。请在以下系统对话框中�
 亚行未连接。通过 ADB 终端连接以自动启用提升访问。
 </string>
     <string name="shizuku_header_subtitle">
-Porter、Shizuku 和 Shevery 服务
+内置 UFM、Porter、Shizuku 和 Shevery
 </string>
     <string name="shizuku_status_not_installed_desc">
-安装 Porter、Shizuku 或 Shevery，即可无需 root 解锁受保护的 Android/data 文件夹并执行提权操作。
+配对 UFM 内置或安装 Porter、Shizuku 或 Shevery，即可解锁受保护的 Android/数据文件夹并提升操作权限，无需 root。
 </string>
     <string name="shizuku_status_stopped_desc">
 已安装提升的服务，但当前未运行。通过无线调试或管理器应用程序启动服务。
@@ -19019,6 +19019,169 @@ RAW 文件是只读的 — 将编辑后的副本保存为 %1$s
 </string>
     <string name="action_undo">
 撤消
+</string>
+
+    <!-- UFM Built-in Elevated Access (Local Wireless ADB) -->
+    <string name="elevated_ufm_builtin_title">
+内置UFM（无线ADB）
+</string>
+    <string name="elevated_ufm_builtin_desc">
+通过无线调试进行内置提升访问 - 无需第三方应用程序
+</string>
+    <string name="elevated_ufm_state_not_paired">
+未配对
+</string>
+    <string name="elevated_ufm_state_searching">
+正在搜索配对服务...
+</string>
+    <string name="elevated_ufm_state_wireless_off">
+无线调试关闭
+</string>
+    <string name="elevated_ufm_state_connected">
+已连接（本地无线 ADB）
+</string>
+    <string name="elevated_ufm_btn_pair">
+配对无线调试
+</string>
+    <string name="elevated_ufm_btn_cancel_pairing">
+取消配对
+</string>
+    <string name="elevated_ufm_btn_reconnect">
+重新连接
+</string>
+    <string name="elevated_ufm_btn_open_wireless_debugging">
+打开无线调试
+</string>
+    <string name="elevated_ufm_btn_forget_repair">
+忘记/修复
+</string>
+    <string name="elevated_ufm_unpaired_toast">
+UFM 内置配对已清除
+</string>
+    <string name="elevated_ufm_reconnected_toast">
+连接本地无线调试
+</string>
+    <string name="elevated_ufm_reconnect_failed_toast">
+无法连接。确保无线调试已启用并且 Wi-Fi 已连接。
+</string>
+    <string name="elevated_ufm_notif_permission_rationale">
+需要通知权限，以便您可以在不离开“设置”的情况下输入 6 位无线调试配对码。
+</string>
+    <string name="elevated_ufm_dev_options_hint">
+启用无线调试并点击“使用配对代码配对设备”。
+</string>
+
+    <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
+    <string name="local_adb_pairing_channel_name">
+无线调试配对
+</string>
+    <string name="local_adb_pairing_channel_desc">
+检测无线调试配对代码屏幕，以便您可以直接从通知栏输入 6 位代码
+</string>
+    <string name="local_adb_pairing_searching_title">
+正在搜索配对服务...
+</string>
+    <string name="local_adb_pairing_searching_text">
+打开开发者选项→无线调试→使用配对代码对设备进行配对
+</string>
+    <string name="local_adb_pairing_found_title">
+找到配对服务
+</string>
+    <string name="local_adb_pairing_found_text">
+点击下面的输入代码，然后输入屏幕上显示的 6 位配对代码
+</string>
+    <string name="local_adb_pairing_action_enter_code">
+输入配对码
+</string>
+    <string name="local_adb_pairing_code_hint">
+6 位配对码
+</string>
+    <string name="local_adb_pairing_action_cancel">
+取消
+</string>
+    <string name="local_adb_pairing_in_progress_title">
+与无线调试配对...
+</string>
+    <string name="local_adb_pairing_success_title">
+UFM 内置高架通道就绪
+</string>
+    <string name="local_adb_pairing_success_text">
+配对成功！您现在可以浏览并打开 Android/data 和 obb 文件夹。
+</string>
+    <string name="local_adb_pairing_failed_title">
+配对失败
+</string>
+    <string name="local_adb_pairing_failed_text">
+代码无效或过期。点击输入配对代码重试。
+</string>
+    <string name="local_adb_pairing_timeout_text">
+配对侦听器在 5 分钟不活动后停止。
+</string>
+
+    <!-- Protected Data Folder Access, Staging & Save-Back -->
+    <string name="protected_access_dialog_title">
+需要访问受保护的文件夹
+</string>
+    <string name="protected_access_dialog_desc_data">
+Android 限制直接访问 Android/data 和 Android/obb 中的文件。启用 UFM 内置提升访问（或 Porter/Shizuku）以在此处打开和编辑文件。
+</string>
+    <string name="protected_access_dialog_desc_root">
+需要 root 访问权限才能打开或修改此系统目录中的文件。确保向 UFM 授予 Root 访问权限。
+</string>
+    <string name="protected_access_dialog_desc_revoked">
+提升访问权限当前处于非活动状态或已被撤销。重新启用提升访问权限以打开此受保护的文件。
+</string>
+    <string name="protected_access_btn_elevated">
+启用提升访问权限
+</string>
+    <string name="protected_access_btn_saf">
+授予文件夹访问权限 (SAF)
+</string>
+    <string name="protected_access_btn_root">
+打开根设置
+</string>
+    <string name="protected_access_btn_dismiss">
+解雇
+</string>
+
+    <string name="protected_staging_title">
+正在准备受保护的文件...
+</string>
+    <string name="protected_staging_progress_bytes">%1$s / %2$s</string>
+    <string name="protected_staging_insufficient_space">
+可用存储空间不足，无法打开此文件（需要文件大小加上 100 MB 可用空间）。
+</string>
+    <string name="protected_staging_cancelled">
+文件打开已取消
+</string>
+    <string name="protected_staging_failed">
+无法准备受保护的文件：%1$s
+</string>
+    <string name="protected_file_synced_success">
+受保护的文件更改已保存
+</string>
+
+    <string name="protected_save_error_title">
+无法保存到受保护的文件夹
+</string>
+    <string name="protected_save_error_desc">
+您未保存的编辑在编辑器中仍然完好无损。\n
+\n
+原因：%1$s
+</string>
+    <string name="protected_save_btn_retry">
+重试保存
+</string>
+    <string name="protected_save_btn_reauthorize">
+重新授权访问
+</string>
+    <string name="protected_save_btn_save_as">
+另存为...
+</string>
+
+    <!-- Settings Backup -->
+    <string name="backup_pref_elevated_access">
+提升访问首选项
 </string>
 </resources>
 

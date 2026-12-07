@@ -624,8 +624,10 @@ class FileBrowserFragment : Fragment() {
             if (fileAdapter.viewMode != effectiveMode || (ViewModeManager.isGrid(effectiveMode) && currentSpan != targetSpan)) {
                 applyViewMode(effectiveMode)
             }
-            za.kilowatch.ultimatefilemanager.storage.RootStagingManager.syncAllPendingAsync(ctx) { syncedCount ->
-                showFeedback(getString(R.string.root_file_saved_success, syncedCount))
+            za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.syncAllPendingAsync(ctx) { syncedCount ->
+                if (syncedCount > 0 && isAdded && view != null) {
+                    showFeedback(getString(R.string.protected_file_synced_success))
+                }
             }
         }
         // Refresh file list on return from child activities (e.g. Settings toggle)
@@ -1177,7 +1179,7 @@ class FileBrowserFragment : Fragment() {
             override fun onOpen() {
                 val path = fileAdapter.focusedPath
                 if (path != null) {
-                    val file = File(path)
+                    val file = fileAdapter.getFiles().firstOrNull { it.absolutePath == path } ?: File(path)
                     if (file.isDirectory) {
                         saveCurrentFolderScroll(targetChildPath = file.absolutePath)
                         folderScrollStates.remove(file.absolutePath)
@@ -3696,20 +3698,35 @@ class FileBrowserFragment : Fragment() {
 
     private fun openFile(file: File, transitionView: View? = null) {
         val ext = file.extension.lowercase()
-        if (onMediaFileSelected != null && (za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isAudio(ext) || za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isVideo(ext))) {
+        if (onMediaFileSelected != null &&
+            !za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.isProtectedOrUnreadable(requireContext(), file) &&
+            (za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isAudio(ext) || za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isVideo(ext))
+        ) {
             onMediaFileSelected!!(file)
             return
         }
-        if (za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.openFile(requireActivity(), file, transitionView)) return
-        try {
-            za.kilowatch.ultimatefilemanager.viewer.openwith.OpenWithManager.show(
-                context = requireContext(),
-                file = file,
-                fragmentManager = parentFragmentManager
-            )
-        } catch (e: Exception) {
-            Log.e("FileBrowser", "Open error: ${e.message}")
-        }
+        za.kilowatch.ultimatefilemanager.viewer.ProtectedFileOpener.openFile(
+            activity = requireActivity(),
+            scope = viewLifecycleOwner.lifecycleScope,
+            file = file,
+            transitionView = transitionView,
+            onRequestSaf = {
+                if (isAdded) {
+                    launchSafTreePicker(file.parent ?: currentDir.absolutePath)
+                }
+            },
+            onFallbackExternal = { resolvedFile ->
+                try {
+                    za.kilowatch.ultimatefilemanager.viewer.openwith.OpenWithManager.show(
+                        context = requireContext(),
+                        file = resolvedFile,
+                        fragmentManager = parentFragmentManager
+                    )
+                } catch (e: Exception) {
+                    Log.e("FileBrowser", "Open error: ${e.message}")
+                }
+            }
+        )
     }
 
     private fun navigateBack() {

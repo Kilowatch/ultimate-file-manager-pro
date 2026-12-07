@@ -289,6 +289,47 @@ object FileViewerRouter {
     }
 
     /**
+     * Opens a staged protected file through the standard routing flow (respecting DefaultOpenManager,
+     * built-in viewers, and Open With external apps) while carrying original-path metadata for
+     * display, save-back, and immediate cleanup on built-in viewer finish.
+     */
+    fun openProtectedStagedFile(
+        context: Context,
+        handle: za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.StagedFileHandle,
+        transitionView: android.view.View? = null
+    ): Boolean {
+        if (stagedHandlesByPath.size >= 32) {
+            stagedHandlesByPath.clear()
+        }
+        stagedHandlesByPath[handle.stagedFile.absolutePath] = handle
+        return openFile(context, handle.stagedFile, transitionView = transitionView)
+    }
+
+    private val stagedHandlesByPath = java.util.concurrent.ConcurrentHashMap<
+        String,
+        za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.StagedFileHandle
+    >()
+
+    private fun resolveProtectedExtras(file: File): Triple<String?, String?, String?> {
+        stagedHandlesByPath.remove(file.absolutePath)?.let { h ->
+            return Triple(h.originalPath, h.backend.name, h.stagedFile.absolutePath)
+        }
+        val protectedOrig = za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager
+            .getOriginalPathForStagedPath(file.absolutePath)
+        if (protectedOrig != null) {
+            val backendName = za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager
+                .getBackendForStagedPath(file.absolutePath)?.name
+            return Triple(protectedOrig, backendName, file.absolutePath)
+        }
+        val rootOrig = za.kilowatch.ultimatefilemanager.storage.RootStagingManager
+            .getOriginalPathForStagedPath(file.absolutePath)
+        if (rootOrig != null) {
+            return Triple(rootOrig, za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.ProtectedBackend.ROOT.name, file.absolutePath)
+        }
+        return Triple(null, null, null)
+    }
+
+    /**
      * Opens the file directly in the appropriate built-in viewer (no dialog).
      * If [transitionView] is non-null and the target is [ImageViewerActivity],
      * launches with a shared element transition for a premium feel.
@@ -336,7 +377,16 @@ object FileViewerRouter {
             }
         }
         intent.putExtra(EXTRA_FILE_PATH, file.absolutePath)
-        intent.putExtra(EXTRA_FILE_NAME, file.name)
+        val (protectedOrigPath, protectedBackend, protectedStagedPath) = resolveProtectedExtras(file)
+        intent.putExtra(
+            EXTRA_FILE_NAME,
+            if (protectedOrigPath != null) File(protectedOrigPath).name else file.name
+        )
+        if (protectedOrigPath != null) {
+            intent.putExtra(EXTRA_PROTECTED_ORIGINAL_PATH, protectedOrigPath)
+            if (protectedBackend != null) intent.putExtra(EXTRA_PROTECTED_BACKEND, protectedBackend)
+            if (protectedStagedPath != null) intent.putExtra(EXTRA_PROTECTED_STAGED_PATH, protectedStagedPath)
+        }
         if (effectiveContentUri != null) {
             intent.putExtra(EXTRA_CONTENT_URI, effectiveContentUri.toString())
         }
@@ -383,6 +433,7 @@ object FileViewerRouter {
 
         val paths = listOf(file.absolutePath)
         val cacheKey = PlaylistCache.put(paths)
+        val (protectedOrigPath, protectedBackend, protectedStagedPath) = resolveProtectedExtras(file)
         val intent = Intent(context, UFMPlayerActivity::class.java).apply {
             putExtra(EXTRA_FILE_PATH, file.absolutePath)
             putExtra("initialPath", file.absolutePath)
@@ -391,6 +442,11 @@ object FileViewerRouter {
             putExtra("playlistDir", file.parent ?: "") // fallback scan dir
             if (contentUri != null) putExtra(EXTRA_CONTENT_URI, contentUri.toString())
             if (isExternal) putExtra(EXTRA_IS_EXTERNAL_OPEN, true)
+            if (protectedOrigPath != null) {
+                putExtra(EXTRA_PROTECTED_ORIGINAL_PATH, protectedOrigPath)
+                if (protectedBackend != null) putExtra(EXTRA_PROTECTED_BACKEND, protectedBackend)
+                if (protectedStagedPath != null) putExtra(EXTRA_PROTECTED_STAGED_PATH, protectedStagedPath)
+            }
         }
         context.startActivity(intent)
     }
@@ -892,6 +948,10 @@ object FileViewerRouter {
         val resolvedMime = MediaIntentHelper.normalizeMediaMimeType(ext, mimeType)
 
         // Delegate to unified OpenWithManager
+        // If this file was staged for viewing, mark it as external so built-in cleanup won't delete it
+        stagedHandlesByPath.remove(file.absolutePath)
+        za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.markAsExternalApp(context, file.absolutePath)
+
         za.kilowatch.ultimatefilemanager.viewer.openwith.OpenWithManager.show(
             context = context,
             file = file,
@@ -914,4 +974,10 @@ object FileViewerRouter {
     const val EXTRA_CONTENT_URI = "extra_content_uri"
     /** Indicates the viewer was opened from an external application. */
     const val EXTRA_IS_EXTERNAL_OPEN = "extra_is_external_open"
+    /** Original protected path when opening a staged copy from Android/data, Android/obb, or /data. */
+    const val EXTRA_PROTECTED_ORIGINAL_PATH = "extra_protected_original_path"
+    /** ProtectedBackend enum name used to stage & save back the protected file. */
+    const val EXTRA_PROTECTED_BACKEND = "extra_protected_backend"
+    /** Local staged cache path for immediate cleanup on built-in viewer close. */
+    const val EXTRA_PROTECTED_STAGED_PATH = "extra_protected_staged_path"
 }

@@ -1,7 +1,7 @@
-# Code Review: Fix DLNA Media Server Showing "No Content Found" on TVs (Issue #75)
+# Code Review: Protected Data Folder Access, File Opening & UFM Built-in Elevated Access
 
 ## Summary
-A comprehensive read-only code review across the Storage & Security, DLNA Protocol & Service, and UI & Conventions layers found that while the core UPnP/DIDL-Lite protocol fixes, SAF 3-slash URI fallback, plain-JUnit `DlnaLog` isolation, and 18-locale string synchronization are solid, **8 Critical** and **17 Major** defects remain — most notably Ktor 3.5.0 `UnsafeHeaderException` on `HEAD`/`GET /media/{id}`, startup/shutdown races in `UfmDlnaServer`/`DlnaSsdpEngine`/`DlnaMediaIndex`/`FileServerService`, incomplete percent-encoding traversal checks in `DlnaSecurityFilter` and `DlnaServerPrefs`, `DlnaHostActivity.loadSavedState()` firing toggle listeners on `onResume()`, and TV D-pad focus/contrast issues on `btnDlnaRescan` and `txtDlnaUrl`. These Critical and Major findings must be resolved before proceeding to `/securitycheck`.
+The overall architecture is clean and well-layered (pure-Kotlin `ProtectedStagingPolicy`, `LocalAdbIpFilter`, and `ElevatedAccessResolver` with zero `android.util.Log` calls; `UFMStandard` Mobile + TV 3-state focus dialogs; zero Fragment concrete Activity casts; proper `SettingsBackupManager` device-local key exclusion; and green unit tests & builds). However, the 4-layer parallel review uncovered **12 Critical** and **16 Major** defects—most notably UID 2000 SELinux incompatibility with `context.cacheDir` on the Shizuku/Porter/Shevery fallback, potential truncation in Local ADB `exec:` streaming, missing per-path locking in `ProtectedFileStagingManager`, `NsdManager.resolveService` concurrency failures on API 30–33, `UfmFileProvider` path canonicalization / `.meta.json` exposure, `TextViewerActivity` "Save As" silent overwrite, and lifecycle/dialog guards—that must be fixed before moving to `/securitycheck`.
 
 ---
 
@@ -9,101 +9,154 @@ A comprehensive read-only code review across the Storage & Security, DLNA Protoc
 
 ### 🔴 Critical
 
-1. **`[UfmDlnaServer.kt:527-528, 567, 593]` `UnsafeHeaderException` breaks `HEAD /media/{id}` and `GET /media/{id}` in Ktor 3.5.0** — Calling `call.response.header(HttpHeaders.ContentType, ...)` and `call.response.header(HttpHeaders.ContentLength, ...)` throws `UnsafeHeaderException` because Ktor manages `Content-Type` and `Content-Length` via `OutgoingContent`; every `HEAD` crashes with HTTP 500 and `GET` fails after opening the stream. — *Suggested fix: Respond with `OutgoingContent.NoContent` for `HEAD` and `OutgoingContent.WriteChannelContent` (or `respondBytesWriter`/`respondOutputStream` with `ContentType` + `ContentLength` inside `OutgoingContent`) instead of setting `Content-Type`/`Content-Length` headers manually.*
+1. **`ShizukuShellWrapper.kt:568-578, 623-629` & `ProtectedFileStagingManager.kt:246` — Shizuku/Porter/Shevery (UID 2000) cannot read or write `context.cacheDir`**
+   - On non-root Shizuku/Porter/Shevery setups, the shell runs as UID 2000 (`shell`). Android DAC (`0700` on `/data/user/0/<pkg>`) and SELinux block UID 2000 from accessing `context.cacheDir`, so `cp '$safeSrc' '$safeDest'` and `cp '$safeSrc' '$safeTemp'` fail with `Permission denied` whenever Local Wireless ADB is not active.
+   - *Suggested fix:* Transfer through a UID-2000-accessible intermediate directory (e.g., `context.externalCacheDir` via `getWorkingPath`, cleaned up immediately) and copy into/out of app-private `cacheDir` using UFM's own UID.
 
-2. **`[UfmDlnaServer.kt:147-262; FileServerService.kt:458-508]` Startup/shutdown race leaves zombie DLNA server & drops `ssdp:byebye`** — `UfmDlnaServer.start()` sleeps 2s during the SSDP NOTIFY burst before setting `isRunning = true` and before `FileServerService.dlnaServer` is assigned. Stopping DLNA during those 2s sees `dlnaServer == null` and `isRunning == false`, leaving Ktor and periodic NOTIFY alive as a zombie. — *Suggested fix: Set `dlnaServer` / lifecycle state with cancellation/stop flag (`AtomicBoolean`) checked across startup and clean up Ktor/SSDP if stopped mid-start.*
+2. **`ShizukuShellWrapper.kt:537-565, 597-620` — Potential silent truncation/corruption in Local ADB `exec:` streaming**
+   - `copyToLocalFile` returns `true` whenever `destFile.exists()` even if `cat` failed or dropped mid-stream (producing a 0-byte/truncated file). `writeFromLocalFile` closes `cat > '$safeTemp'` and immediately runs `mv -f '$safeTemp' '$safeDest'` on a second stream without verifying that `cat` flushed or that `$safeTemp` size matches `srcFile.length()`, risking atomic overwrite with a truncated file.
+   - *Suggested fix:* Verify written byte count against `srcFile.length()` (and `stat -c %s '$safeTemp'` before `mv -f`) and verify `destFile.length()` against expected size / non-error status in `copyToLocalFile`.
 
-3. **`[DlnaSsdpEngine.kt:174-193, 358-395, 705-710]` SSDP `shutdown()` closes socket before async `ssdp:byebye` & causes listener spin** — `shutdown()` submits `sendByeBye` asynchronously to `ssdpSendExecutor` and immediately closes `multicastSocket` before `ssdpSendExecutor` runs, and clears `multicastSocket = null` before setting `running = false`, letting `listenerThread` spin while `running` is still `true`. — *Suggested fix: Set `running = false` first, send `byebye` synchronously (or flush/await `ssdpSendExecutor`) before closing `multicastSocket`, and guard `if (socket == null) break` in `listenerThread`.*
+3. **`ProtectedFileStagingManager.kt:220-387, 417-490, 518-629` — Missing per-path locking (concurrent staging/save-back/cleanup races)**
+   - No per-path `Mutex` guards `stageFile`, `saveBack`, `cleanupBuiltInViewerFile`, and `cleanupStaleStaging`. Active copies can be deleted mid-copy by `cleanupStaleStaging` (which deletes dirs with `meta == null`), concurrent opens corrupt the same staged file, and `OnCloseListener` + `onResume` can race on `saveBack`.
+   - *Suggested fix:* Add a per-path `ConcurrentHashMap<String, Mutex>` guarding all operations per `originalPath`, write staged files to `.tmp` before renaming + writing `.meta.json`, and skip locked/recent dirs during cleanup.
 
-4. **`[DlnaMediaIndex.kt:96, 106, 336-437, 729-730]` Overlapping `rescan()` calls corrupt the index and `ScanState`** — `rescan()` cancels `scanJob` without awaiting or checking `isActive`/generation token inside `scanDirectory()`, and resets `nextItemId = 100L` under `lock.write` instead of `generateId()`'s monitor. A cancelled scan keeps mutating the index and sets `isScanning = false` in `finally` while a newer scan is still running. — *Suggested fix: Use a single shared `SupervisorJob() + Dispatchers.IO` scope, track an `AtomicLong` scan generation ID checked before every write and in `finally`, and convert `nextItemId` to `AtomicLong`.*
+4. **`ProtectedFileStagingManager.kt:564-582` — Unconditional deletion on failed `saveBack` in `cleanupBuiltInViewerFile`**
+   - When `isModified(meta)` is `true`, `cleanupBuiltInViewerFile` ignores the `Result<Unit>` from `saveBack(...)` and unconditionally executes `parentDir?.deleteRecursively()`, destroying unsynced edits if save-back fails.
+   - *Suggested fix:* Only delete `parentDir` and evict map entries when `!isModified(meta)` or `saveBack(...)` returns `isSuccess`.
 
-5. **`[DlnaSecurityFilter.kt:99-104, 193-235]` Incomplete percent-encoding / double-encoding traversal checks in `validatePath`** — `containsUnsafeTraversalEncoding` only rejects literal `%00`, `%2e%2e`, `%5c`; partial encodings (`.%2e`, `%2e.`), double-encodings (`%252e%252e`), and `%2f` (`sub%2f..%2f..`) bypass `parseVirtualUri`. — *Suggested fix: Reject any `%25` (double encoding), `%2f`/`%5c`/`%00`, and URL-decode each segment (or check decoded segments) for `..`.*
+5. **`ProtectedFileStagingManager.kt:260-276` — `stageFile` silently overwrites unsynced local edits**
+   - Cache reuse checks `!isModified(existing)`, so if unsynced user edits exist in `stagedFile`, `stageFile` falls through and overwrites them with the original file.
+   - *Suggested fix:* If `isModified(existing)` is true and `!force`, return the existing modified staged copy (or sync back first) instead of overwriting it.
 
-6. **`[DlnaServerPrefs.kt:124-141]` `validateFolderUri` allows `file:///`, `saf:///system`, traversal, and has zero callers** — `.trimEnd('/')` runs before `removePrefix("file://")`, turning `"file:///"` into `"file:"` and bypassing `dangerousExact` (`"/"`); `"file:///sdcard/../system"` and `"saf:///system"` also pass; and `validateFolderUri()` is never called anywhere. — *Suggested fix: Strip scheme before normalizing, canonicalize `..` segments, check both `file://` and `saf:///` against `dangerousExact`/`dangerousPrefixes`, and enforce it in `DlnaServerSettingsActivity` / `setSharedFolders` / `DlnaMediaIndex`.*
+6. **`UfmFileProvider.kt:41-87, 190-220, 295-319` — Path canonicalization bypass & `.meta.json` exposure**
+   - `resolveFileFromUri` constructs `File(...)` directly from `uri.path` without `.canonicalFile` containment checks (and includes `else -> File(uriPath)`), and Case 2b can serve `.meta.json` if requested under `/cache/protected_staging/<hash>/.meta.json`.
+   - *Suggested fix:* Canonicalize resolved files, enforce strict containment inside their configured root directory, reject `file.name == ".meta.json"`, and remove the `else -> File(uriPath)` fallback.
 
-7. **`[UfmFileSystemBridge.kt:239-245, 358-611]` Incomplete `"idrive-e2"` and `"webdav"` scheme coverage** — `getFileMetadata` omits `"idrive-e2"` (breaking `exists`/`isDirectory` for `idrive-e2://`), and `openOutputStream`/`mkdir`/`delete`/`rename` omit `"webdav"` and `"idrive-e2"`. — *Suggested fix: Add `"idrive-e2"` to `getFileMetadata` and handle `"webdav"` / `"idrive-e2"` consistently across all bridge methods (or document/throw explicit `UnsupportedOperationException` where read-only).*
+7. **`ShizukuShellWrapper.kt:344` — Shell injection via unescaped `uuid` in `resolveSdPrefix`**
+   - `uuid` extracted from `/storage/<uuid>` is interpolated directly into single quotes (`test -d '$cand/Android'`) without escaping single quotes.
+   - *Suggested fix:* Escape `cand` with `cand.replace("'", "'\\''")` before shell interpolation.
 
-8. **`[DlnaHostActivity.kt:85-86, 106, 311-314]` `loadSavedState()` fires toggle listeners on every `onCreate()` and `onResume()`** — Setting `switchDlna.isChecked` and `switchDlnaRenderer.isChecked` without `suppressToggleCallbacks = true` re-triggers `startDlna()`/`startRenderer()`/`ServerMonitorWorker` on every resume (or wrongly fires `stopDlna()` if stopped externally). — *Suggested fix: Wrap assignments inside `loadSavedState()` with `suppressToggleCallbacks = true` / `false`.*
+8. **`LocalAdbDiscovery.kt:150-164` — `NsdManager.resolveService` concurrency failure (`FAILURE_ALREADY_ACTIVE`) on API 30–33**
+   - Calling `nsdManager.resolveService(...)` concurrently on Android 11–13 triggers `FAILURE_ALREADY_ACTIVE` when multiple LAN devices advertise `_adb-tls-*`, silently dropping the local device's endpoint.
+   - *Suggested fix:* Serialize `resolveService` calls on API < 34 using a queue (`ArrayDeque`) + `isResolving` flag.
+
+9. **`LocalAdbDiscovery.kt:127-148, 193-214` — Async race leaking `ServiceInfoCallback` on API 34+**
+   - `onServiceFound` can still fire after `awaitClose` clears `activeInfoCallbacks` and shuts down `callbackExecutor`.
+   - *Suggested fix:* Guard callback registration with an `AtomicBoolean` `isClosed` flag inside `synchronized(activeInfoCallbacks)`.
+
+10. **`LocalAdbPairingReceiver.kt:26` & `LocalAdbPairingService.kt:50-59, 86-103` — Background `startService()` crash & FGS lifecycle guards**
+    - `LocalAdbPairingReceiver.onReceive` calls `context.startService(submitIntent)` without `try/catch`; if the service already timed out while the user is in Settings, Android throws `IllegalStateException`. `LocalAdbPairingService.start()` also lacks a `ForegroundServiceStartNotAllowedException` guard, and `ACTION_CANCEL` / `ACTION_SUBMIT_CODE` don't guard foreground promotion if started cold.
+    - *Suggested fix:* Wrap `startService` / `startForegroundService` in `try/catch`, promote/dismiss cleanly if the service is no longer running.
+
+11. **`LocalElevatedAdbManager.kt:84-95, 206-215, 236-285` — Socket leak on timeout, unguarded `disconnect()` race, and `runBlocking(Dispatchers.IO)` thread-pool starvation**
+    - If `tryConnectEndpoint` times out before `AdbConnection` stores the socket, the worker thread finishes `candidate.connect()` without closing `candidate`. `disconnect()`/`forgetPairing()` mutate `pooledConnection` outside `connectMutex` (and `disconnect()` leaves `_state` stale as `CONNECTED`). `ensureConnectedBlocking` calls `runBlocking(Dispatchers.IO)` even when already on `Dispatchers.IO`.
+    - *Suggested fix:* Close `candidate` inside the worker thread if `!cont.isActive`; guard `disconnectIfSame`/`forgetPairing` with `connectMutex` + epoch counter and update `_state`; avoid nested `runBlocking(Dispatchers.IO)`.
+
+12. **`TextViewerActivity.kt:808-816`, `ProtectedFileOpener.kt:154, 189-195`, & 5 Activities' `syncAllPendingAsync` callbacks — Save As silent overwrite / Scoped Storage & unguarded Activity UI callbacks**
+    - `TextViewerActivity` `onSaveAs` writes directly to `Environment.getExternalStoragePublicDirectory(DIRECTORY_DOWNLOADS)` without checking `exists()` (silently overwriting existing files, failing on Scoped Storage, and setting `isModified = false` while leaving `isEditMode = true`).
+    - `ProtectedFileOpener` calls `progressDialog?.dismiss()` outside `runCatching` and swallows `CancellationException`.
+    - All 5 Activities (`FileBrowserActivity.kt:810`, `SearchActivity.kt:228`, `StorageAnalyzerActivity.kt:225`, `CategoryFilesActivity.kt:193`, `StorageBrowserActivity.kt:1493`) update Snackbar/Toast in `syncAllPendingAsync` without checking `if (!isFinishing && !isDestroyed)`.
+    - *Suggested fix:* Use `showSaveDialog()` / unique filename or `MediaStore.Downloads` for `onSaveAs` without clearing `isModified` for the original file; clean up `progressDialog` in `finally` with `runCatching` and rethrow `CancellationException`; guard all 5 Activity callbacks with `if (!isFinishing && !isDestroyed)` (and `isAdded && view != null` in `FileBrowserFragment`).
 
 ---
 
 ### 🟠 Major
 
-1. **`[DlnaSsdpEngine.kt:63, 70, 85, 174, 283-284, 371-374, 442-478, 701]` `DlnaSsdpEngine` thread-safety, ref-counting & `leaveGroup` issues** — `lastNotifyTime` is an unsynchronized `HashMap`, `initialize()`/`shutdown()` lack synchronization and ref-counting across `UfmDlnaServer` + `DlnaRendererServer`, `UfmDlnaServer.stop()` never shuts down SSDP, `msearchResponseExecutor` doesn't check `if (!running)` before sending delayed responses, `listenerThread` doesn't `break` on fatal non-`SocketException` `IOException`, and `leaveGroup` uses 1-arg overload instead of 2-arg `(InetSocketAddress, NetworkInterface)`. — *Suggested fix: Synchronize `initialize`/`shutdown` with ref-counting, use `ConcurrentHashMap`, check `running` in delayed tasks, and match 2-arg `leaveGroup`.*
+1. **`ElevatedAccessResolver.kt:47-56` & `ElevatedAccessActivity.kt:448-454, 720-740` — Disabled `UFM_BUILTIN` can show `CONNECTED` and hijack the hero card**
+   - `localAdbState` resolves to `CONNECTED` even when `isLocalAdbEnabled == false`, `reconnectLocalAdb`/`forgetPairing` don't reset `setLocalAdbEnabled(true)`, and `heroManagerFor` picks the first `CONNECTED` manager without requiring `isActiveBackend`.
+   - *Suggested fix:* Gate `CONNECTED` on `probe.isLocalAdbEnabled()`, re-enable on Reconnect/Forget, and prefer `CONNECTED && isActiveBackend` in `heroManagerFor`.
 
-2. **`[FileServerService.kt:215-222, 517, 529-535, 550, 644-712]` Out-of-order `postValue` race, Main-thread network I/O, and `startRendererServer()` return value** — `DlnaMediaIndex.onScanStateChanged` calls `updateState()` from `Dispatchers.IO` and can overwrite a newer Main-thread `stopAll` state; `getDeviceIpAddress()` enumerates `NetworkInterface`s synchronously on Main; `startRendererServer()` ignores `renderer.start()`'s `Boolean` return and runs UI cleanup on `Dispatchers.IO`. — *Suggested fix: Serialize/compute `ServerState` safely with `dlnaServer?.isRunning == true`, move IP resolution off Main or cache it, and check `renderer.start()` with `withContext(Dispatchers.Main)` cleanup.*
+2. **`AdbPairingTvActivity.kt:39-85, 291-317, 350` — Missing auto-discovery, hidden PIN UI, premature `markPaired`, and 4s remote delay in `EXTRA_LOCAL_ELEVATED_MODE`**
+   - `isLocalElevatedMode` doesn't pre-fill local host/port via `LocalAdbDiscovery.observePairingService` or reveal PIN boxes; tapping Connect No PIN calls `markPaired` *before* `ensureConnected` succeeds; `saveTarget` saves the ephemeral pairing port; failure calls `adbManager.disconnectExplicit()`; and remote pairing runs a 4-second local NSD scan before checking `isLocalDeviceAddress`.
+   - *Suggested fix:* Observe local `_adb-tls-pairing._tcp` in `onCreate` when `isLocalElevatedMode`, only `markPaired` on success, check `isLocalDeviceAddress` before NSD discovery, and skip `adbManager.disconnectExplicit()` in local elevated mode.
 
-3. **`[UfmDlnaServer.kt:227-232, 359, 414, 463-532, 607-610, 748-753]` Memory DoS before size check, `/media/{containerId}` crash, and `Range` edge cases** — `receiveText()` buffers unbounded bodies before `validateRequestSize()`; `GET`/`HEAD /media/{id}` doesn't reject `mediaItem.isContainer` (causing `BadContentTypeFormatException` on `""`); `fileSize == 0` with `bytes=-500` yields `bytes 0--1/0` and invalid ranges fall back to `200` instead of `416`; `streamMedia` fails silently on `openInputStream` `IOException`; `start()` `catch` leaks `ktorServer` if SSDP init throws. — *Suggested fix: Stream bounded request bytes (`maxSize + 1`), return `404`/`400` for containers, handle `fileSize == 0` / `416 Range Not Satisfiable`, open stream before writing body/respond `404`/`500` on error, and stop `ktorServer` in `start()` `catch`.*
+3. **`LocalAdbPairingService.kt:135-139, 146-170, 256-298` — Repeated NSD `onServiceUpdated` clobbers Direct Reply / in-progress / retry notifications**
+   - `discoveryJob` updates the notification on every `onServiceUpdated` emission without deduplicating `host:port` or checking whether pairing is already submitting/retrying, and `buildPairingFoundNotification` lacks `setOnlyAlertOnce(true)`.
+   - *Suggested fix:* Deduplicate emitted endpoints, ignore discovery updates while pairing is in progress, and set `setOnlyAlertOnce(true)` on non-retry updates.
 
-4. **`[DlnaContentDirectory.kt:142-216; DlnaMediaIndex.kt:594-646; DlnaConnectionManager.kt:87, 233]` UPnP ContentDirectory & ConnectionManager deviations** — `BrowseDirectChildren` and `Search` return empty `200 OK` instead of UPnP Fault `701` / `710` on unknown IDs; `TotalMatches` is computed before `validatePath` filtering; `DlnaMediaIndex.search()` breaks `OR` criteria, matches unknown criteria against everything, conflates `=` with `derivedfrom`/`contains`, lacks dot-boundary on `derivedfrom`, and skips containers; `DlnaConnectionManager` advertises non-empty `<Sink>` on a `MediaServer:1` and `extractIntParam` fails on namespace-prefixed child tags. — *Suggested fix: Validate container existence (`701`/`710`), compute `TotalMatches` after filtering, implement a small recursive-descent/token parser for `AND`/`OR`/`=`/`derivedfrom`/`contains`, return empty `<Sink></Sink>`, and match `localName` in `extractIntParam`.*
+4. **`LocalAdbDiscovery.kt:133-136` — `hostAddresses.firstOrNull()` on API 34+ can pick IPv6 link-local over IPv4**
+   - *Suggested fix:* Filter all `updatedInfo.hostAddresses` against local device IPs and prefer `Inet4Address`.
 
-5. **`[UfmDlnaServer.kt:708, 777; DlnaConnectionManager.kt:177; DlnaXmlParser.kt:265, 273; FileServerService.kt:674]` XML stripping vs. escaping & Locale-dependent formatting** — `friendlyName`, `UfmDlnaServer.buildSoapFault`, and `DlnaConnectionManager.buildErrorResponse` call `sanitizeXmlText()` (stripping `&`/`'`/`"`) instead of `encodeXmlText()`; `duration` and IPv4 formatting use `Locale.getDefault()` instead of `Locale.US`; `item.uri` skips `stripControlChars`. — *Suggested fix: Use `encodeXmlText` + `stripControlChars` and `Locale.US` formatting.*
+5. **`LocalElevatedAdbManager.kt:130-142` — `PairingConnectionCtx.start()` has no timeout or cancellation**
+   - *Suggested fix:* Wrap `ctx.start()` in `withTimeoutOrNull` + `suspendCancellableCoroutine` with `invokeOnCancellation { ctx.close() }`.
 
-6. **`[DlnaSecurityFilter.kt:45, 343-349, 360, 412-429]` `tryAcquireConnection` CAS race & `cleanupStaleBuckets()` rare trigger** — On CAS retry, `activeConnections.incrementAndGet()` can exceed `MAX_CONCURRENT_CONNECTIONS` (20); `now % 1000 == 0L` only triggers cleanup with 1/1000 probability; `TokenBucketEntry.lastAccess` is not `@Volatile`. — *Suggested fix: Use a `while (true)` CAS loop, an interval-based `AtomicLong` cleanup timestamp, and `@Volatile var lastAccess`.*
+6. **`AdbPairingActivity.kt:304-307`, `AdbPairingTvActivity.kt:309-312`, & `ElevatedAccessActivity.kt:252, 347, 788, 849, 989, 1014, 1034` — Swallowing `CancellationException`**
+   - *Suggested fix:* Explicitly rethrow `CancellationException` before catching generic `Exception`/`Throwable`.
 
-7. **`[UfmFileSystemBridge.kt:149-171, 254-265, 365-604]` `smb`/`file` skip bug, remaining `!!` calls, and `runBlocking` on Netty threads** — `"smb"` and `"file"` `openInputStream` still call `skip()` instead of `skipFully()`, mutating methods still use `!!` instead of `?: throw IOException(...)`, and `runBlocking` blocks Ktor Netty event-loop threads without cancellation support. — *Suggested fix: Use `skipFully` for `"smb"`/`"file"`, replace `!!`, and dispatch blocking bridge calls onto `Dispatchers.IO` (`withContext(Dispatchers.IO)` in Ktor).*
+7. **`ElevatedAccessActivity.kt:331-351, 766-798, 954-968` & `ProtectedAccessDialog.kt:24-135` — Concurrent `refresh()` race, uncancelled disconnect switch, and untracked dialogs (`WindowLeaked`)**
+   - `refresh()` doesn't cancel prior in-flight `refreshJob`; pressing Back on disconnect confirmation leaves `switchAppAccess` visually OFF; dialogs aren't tracked/dismissed in `onDestroy()`.
+   - *Suggested fix:* Cancel previous `refreshJob`, add `setOnCancelListener { refresh() }` on disconnect confirmation, and return/track `AlertDialog?` for `onDestroy()` dismissal.
 
-8. **`[SafTreeManager.kt:53-61, 196-203]` Cache invalidation mismatch for `saf:///` vs `/...` & `cleanSafPath` `"saf:///"` handling** — `resolveTreeAndDocId` populates caches under both `"/..."` and `"saf:///..."`, but `invalidatePath` only evicts one key; `SafFile.cleanSafPath` strips trailing slashes on `"saf:///"` → `"saf:"`. — *Suggested fix: Invalidate both `"saf://$norm"` and stripped `"/..."` keys and preserve `"saf:///"` prefix in `cleanSafPath`.*
+8. **`dialog_protected_save_error(_tv).xml` & `dialog_protected_access(_tv).xml` — Missing `ScrollView`/`NestedScrollView` wrapper (UFMStandard §5)**
+   - 3–4 stacked buttons + dynamic multi-line message inside a plain `LinearLayout` can clip off-screen on landscape phones, large font scales, or 720p TVs.
+   - *Suggested fix:* Wrap dialog content in a `NestedScrollView` with `android:fillViewport="true"`, `android:scrollbars="vertical"`, `android:fadeScrollbars="true"`.
 
-9. **`[DlnaServerPrefs.kt:102; UfmFileSystemBridge.kt:4, 190, 478]` Direct `android.util.Log` calls break plain JUnit** — Both classes still call `android.util.Log` directly rather than `DlnaLog`. — *Suggested fix: Route through `DlnaLog`.*
+9. **`ProtectedFileStagingManager.kt:477-483, 524-538` — Stale `.meta.json` baseline after process restart causes infinite re-sync**
+   - `saveBack` only updates `.meta.json` if `activeByOriginal[originalPath]` is populated (which is empty after a process restart during `syncAllPendingAsync`).
+   - *Suggested fix:* Use `resolveMetaForOriginal(context, originalPath)` inside `saveBack`.
 
-10. **`[DlnaHostActivity.kt:352-367; activity_dlna_host_tv.xml:248-261]` TV `btnDlnaRescan` disabled/focusable state breaks contrast & traps D-pad focus** — Setting `isEnabled = false` while `btnDlnaRescan` holds focus renders grey `#CBD5E1` text (`tv_button_text_selector` `state_enabled="false"`) on bright yellow `selector_tv_button` focus fill, and disabling/hiding doesn't move focus back to `layoutDlnaCard`. — *Suggested fix: Move focus to `layoutDlnaCard` when disabling/hiding `btnDlnaRescan`, set `isFocusable = !state.dlnaScanning`, and add a disabled state to `selector_tv_button` or keep focusable resting frosted state.*
+10. **`ProtectedFileStagingManager.kt:230-240, 541-545` & `UfmApplication.kt:800-806` — `RootStagingManager.cleanupOldStaging()` is never called & Root built-in viewer files aren't cleaned up**
+    - *Suggested fix:* Call `RootStagingManager.cleanupOldStaging(appCtx)` inside `ProtectedFileStagingManager.syncAllPendingAsync` and clean up `root_staging` built-in viewer entries on finish.
 
-11. **`[DlnaHostActivity.kt:183-202; activity_dlna_host_tv.xml:219-232, 338-351]` Clickable URL `TextView`s hijack TV D-pad focus** — Calling `setOnClickListener` on `txtDlnaUrl`/`txtDlnaRendererUrl` makes them implicitly focusable inside the cards on Android O+ with no focus indicator. — *Suggested fix: Set `android:focusable="false"` on both URL `TextView`s in `activity_dlna_host_tv.xml` (or provide explicit focus styling).*
+11. **`ProtectedFileStagingManager.kt:437-460` — Root fallback `saveBack` leaks temp file on failed `mv` and doesn't restore POSIX/SELinux attributes**
+    - *Suggested fix:* Delete `tempDest` whenever `mvCode != 0` and capture/restore mode/owner/group/SELinux context (matching `RootStagingManager`).
 
-12. **`[DlnaHostActivity.kt:316-344; activity_dlna_host_tv.xml:430-435]` TV Settings card chevron icon not inverted on focus** — `collectTextViews` skips `ImageView`s, leaving `ic_chevron_right` light grey on yellow focus fill. — *Suggested fix: Also collect non-circle-badge `ImageView`s (or specifically the trailing chevron) and invert `imageTintList` to `focusColors.onFill` on focus and restore resting tint on blur.*
+12. **`UfmFileProvider.kt:76-87, 108-116, 218-235` — Duplicate failed staging attempt & `SIZE = 0L` in `query()` for un-staged protected URIs**
+    - *Suggested fix:* Skip repeating Case 2c staging in Case 3 if Case 2c already attempted it; use `ProtectedFileStagingManager.getStagedOrOriginalSize` in `query()` for protected external URIs.
 
-13. **`[DlnaServerSettingsActivity.kt:154-157]` Deprecated `onBackPressed()` override** — Uses deprecated `onBackPressed()` instead of `onBackPressedDispatcher.addCallback`. — *Suggested fix: Replace with `onBackPressedDispatcher.addCallback(this, ...)` matching `DlnaHostActivity`.*
+13. **`FileViewerRouter.kt:301-318` — Unbounded growth in `stagedHandlesByPath` & `null` backend fallback**
+    - `stagedHandlesByPath` never removes entries; fallback `resolveProtectedExtras` returns `null` backend causing `TextViewerActivity` to default to `SHIZUKU` even for `SAF`/`ROOT`/`UFM_BUILTIN`.
+    - *Suggested fix:* Evict/cap `stagedHandlesByPath` (and clear on `cleanupBuiltInViewerFile`), and read persisted `backend` from `ProtectedFileStagingManager.getBackendForStagedPath(...)`.
 
-14. **`[DlnaHostActivity.kt:108-112, 240-251; DlnaServerSettingsActivity.kt:62, 128, 145-149]` Config-change state loss & LNP callback mismatch** — `DlnaServerSettingsActivity` loses unsaved `sharedFolders` edits across `recreate()` (`onSaveInstanceState` doesn't save them); `DlnaHostActivity` loses `pendingDlnaAction` across recreation and `onGranted` doesn't update `switchDlna.isChecked = true`. — *Suggested fix: Save/restore `sharedFolders` JSON in `onSaveInstanceState` and update switch state in `onGranted`.*
+14. **`TextViewerActivity.kt:678-680, 765-821` — Staged file overwritten before `saveBack` & `onReauthorize` ignores Root paths**
+    - Writing to staged file before `saveBack` leaves it dirty if the user cancels on failure; `onReauthorize` always opens `ElevatedAccessActivity` even for `ROOT` paths; saving under a new name via `showSaveDialog()` writes into `cacheDir/protected_staging/`.
+    - *Suggested fix:* Stage editor content to a temp file before `saveBack` (only updating staged baseline on success), route `ROOT` paths to `SettingsActivity` in `onReauthorize`, and redirect Save-As parent dir out of `protected_staging`.
 
-15. **`[DlnaServerSettingsActivity.kt:238-239; strings.xml:3443]` `dlna_port_info` lacks `%d` format specifier** — `getString(R.string.dlna_port_info, port)` ignores `port` because `strings.xml:3443` has hardcoded `"8200"`. — *Suggested fix: Use `"Port %1$d · Unencrypted media streaming"` (and remember per `AGENTS.md`: delete `dlna_port_info` from all non-English `values-*/strings.xml` before running `translate_strings.py verify`) — or inspect if `dlna_port_info` is also used without args in XML (`activity_dlna_host.xml:217` uses `@string/dlna_port_info` without format args, so use a separate `dlna_port_info_dynamic` key if modifying `dlna_port_info` would display `%1$d` literally on `DlnaHostActivity`!).*
+15. **`ProtectedFileOpener.kt:124-132` — `isBuiltInViewer` misclassified when user chooses an external app**
+    - `isBuiltIn` is computed from file extension before `DefaultOpenManager` / "Open With" chooser runs.
+    - *Suggested fix:* Update `.meta.json` `isBuiltInViewer = false` inside `FileViewerRouter.openWithExternalApp(...)` when handed off to an external app.
 
-16. **`[activity_dlna_host.xml:30-46; activity_dlna_server_settings.xml:30-46]` Mobile `btnBack` 20dp touch target violates `UFMStandard`** — `btnBack` is `20dp × 20dp` inside a non-clickable `40dp` container without `selectableItemBackgroundBorderless`. — *Suggested fix: Set `match_parent × match_parent`, `scaleType="centerInside"`, and `background="?attr/selectableItemBackgroundBorderless"`.*
-
-17. **`[activity_dlna_host.xml:79-88; activity_dlna_host_tv.xml:66-75; activity_dlna_server_settings.xml:59-68, 311-316; activity_dlna_server_settings_tv.xml:51-60, 271-276]` Missing `UFMStandard` vertical fade scrollbars** — `NestedScrollView` and `RecyclerView` elements omit `android:scrollbars="vertical"` and `android:fadeScrollbars="true"`. — *Suggested fix: Add both attributes (and `id="@+id/scrollView"` on TV).*
+16. **`FileBrowserFragment.kt:3713` — `onRequestSaf` callback unguarded against Fragment detachment**
+    - *Suggested fix:* Guard with `if (!isAdded) return@openFile` (or `if (isAdded) launchSafTreePicker(...)`).
 
 ---
 
 ### 🟡 Minor
-
-1. **`[UfmDlnaServer.kt:94-108, 55, 797]`** `renderServerIconPng()` should recycle `bitmap` inside `try/finally`, store `context.applicationContext`, and declare `<depth>32</depth>` for `ARGB_8888`.
-2. **`[DlnaSsdpEngine.kt:5; UfmDlnaServer.kt:8; FileServerService.kt:13]`** `DlnaSsdpEngine` still imports `android.util.Log` directly rather than `DlnaLog`.
-3. **`[DlnaXmlParser.kt:415-432, 318-335]`** `BoundedInputStream.read(b, off, len)` throws at `bytesRead == maxSize` before checking EOF; `dlnaProfileName()` is dead code; KDoc at L234/301–313 is stale.
-4. **`[DlnaContentDirectory.kt:387-397, 445-452]`** `validateObjectId()` omits null-byte check (`'\u0000'`) despite KDoc; `findActionElement()` is dead code.
-5. **`[DlnaConnectionManager.kt:177-178]`** Unused `sanitisedAction` variable; stale KDoc at L17.
-6. **`[DlnaMediaIndex.kt:106]`** Unused `@Volatile private var isScanning` (superseded by `scanState.isScanning`).
-7. **`[UfmDlnaServer.kt:114, 582, 602, 669-677]`** `notifyRunnable` spawns an unmanaged raw `Thread`; `streamMedia` allocates `buf.copyOf(n)` unnecessarily on `OutputStream`; `extractSoapActionName` doesn't drop full URN if `#` is missing.
-8. **`[FileServerService.kt:669, 691]`** Unsafe `as WifiManager` cast (guarded only by catch) and unguarded null `NetworkInterface.getNetworkInterfaces()`.
-9. **`[UfmFileSystemBridge.kt:72, 92, 223, 409, 460, 542, 607]`** Duplicated inline `"saf://"` path construction instead of `buildSafPath()`; `schemeOf()` logs full string if `"://"` is absent.
-10. **`[DlnaSecurityFilter.kt:107-110, 179-198, 252-265]`** `file:/` single-slash and `file://localhost/` forms not stripped by `stripFileScheme()`; `TokenBucket` uses wall-clock `currentTimeMillis()` rather than `nanoTime()`; `Thread.sleep(600)` in `DlnaSecurityFilterTest.kt:93-95`.
-11. **`[SafTreeManager.kt:273-277, 365-369, 536-545]`** Missing `-1` / null checks on cursor column reads before `ConcurrentHashMap` insertion.
-12. **`[DlnaServerPrefs.kt:90-105]`** Single JSON `try/catch` discards all shared folders if one entry is malformed.
-13. **`[DlnaHostActivity.kt:179, 186, 188, 198, 264-266]`** Hardcoded `"DLNA: "` prefix stripping breaks in non-English locales (`values-fr`, `values-hi`, `values-zh`); hardcoded English clipboard labels; `ServerMonitorWorker.cancel` omits `!isDlnaRendererEnabled`; `dlnaCard?.requestFocus()` overrides saved focus on rotation.
-14. **`[activity_dlna_host_tv.xml:23, 33, 136, 226, 345, 361; activity_dlna_server_settings_tv.xml:23, 33, 155-205, 316-326; strings.xml:5113]`** Minor `UFMStandard` header padding (`24dp` vs `54dp`), `fontFamily="sans-serif-bold"` on TV buttons, `boxBackgroundColor` on TV `TextInputLayout`, static `@color/tv_accent` instead of `ColorblindPalette`, missing `nextFocus*`, `android:labelFor`/accessibility descriptions, `ime()` insets on settings, `"Tap 'Add Folder'"` phrasing on TV, `tools:text` mismatch (`http://...` vs `DLNA: ...`), and `notifyDataSetChanged()` in `FolderAdapter`.
+- **`LocalElevatedAdbManager.kt:143-144`**: Reverse `markPaired(context)` and `pairingActive = false` so `_state` doesn't transiently stay `SEARCHING_PAIRING`.
+- **`LocalElevatedAdbManager.kt:124-127, 299`**: Validate `host.isNotBlank()` / `port in 1..65535` in `pair()`; use randomized exit marker in `executeOnce()`.
+- **`LocalAdbDiscovery.kt:106`**: Allocate `callbackExecutor` lazily only on API 34+.
+- **`ProtectedFileStagingManager.kt:256, 291, 492, 656`**: Remove unused `val safeSrc`; capture `context.applicationContext` in `syncBackAsync`; avoid `Long` overflow in `InsufficientStorageException` message; query SAF `COLUMN_LAST_MODIFIED` for cache reuse.
+- **`ShizukuShellWrapper.kt:183-186, 500-502, 569-578`**: Tighten `isProtectedPath` boundary check (`/Android/data` or `/Android/data/`); only run `chmod` in `copy()` when `code == 0`; check `isCancelled()` in Porter fallback.
+- **`UfmFileProvider.kt:53, 64, 121-160`**: Attach `OnCloseListener` only when `mode` includes write (`w`), and prefer `startsWith("/cache/...")` over `.contains(...)`.
+- **`ProtectedFileOpener.kt:133-150, 169-187`**: Throttle `runOnUiThread` progress updates (~50–100 ms) with `!isFinishing && !isDestroyed`; distinguish `SecurityException` from generic `IOException` for `wasRevoked`.
+- **`StorageBrowserActivity.kt:3663`**: Use `R.string.no_app_found_to_open_this_file_type` (consistent with other 4 entry points).
+- **`StorageAnalyzerActivity.kt:1115-1120`**: Also allow SAF paths when `!f.exists()`.
+- **`ElevatedAccessActivity.kt:634, 448-454`**: Show a Local Wireless ADB permission label in Service Info for `UFM_BUILTIN`; prioritize `SEARCHING_PAIRING` in `heroManagerFor`; clean up unused imports/fields.
+- **`ElevatedAccessRenderer.kt:272`** & **`dialog_protected_staging_progress(_tv).xml:29`**: Replace `else` with exhaustive `ServiceState` branches; replace deprecated `android:singleLine="true"` with `android:maxLines="1"`.
+- **`ElevatedAccessPreferenceManager.kt:36-46`**: Delegate `isLocalAdbEnabled`/`setLocalAdbEnabled` to `isManagerEnabled(ctx, ElevatedManager.UFM_BUILTIN)`.
 
 ---
 
 ### 🔵 Suggestions
-1. **Expand tests** in `DlnaContentDirectoryTest.kt` and `DlnaSecurityFilterTest.kt` to parse `<Result>` DIDL-Lite XML via `DlnaXmlParser.newSecureDocumentBuilder()`, test `DlnaConnectionManager` and `parseRangeHeader`, test `%252e%252e` / `.%2e` / `%2f` traversal, and inject a test clock into `TokenBucket` to eliminate `Thread.sleep`.
-2. **Cache canonicalized `allowedRoots`** per `BrowseDirectChildren` / `Search` request to avoid redundant `File.canonicalPath` syscalls for 200-item pages.
-3. **Store raw IP:port in `txtDlnaUrl.tag`** (or read `serverState.value?.dlnaAddress`) for tap-to-copy instead of localized prefix stripping.
+- Expand unit test coverage in `ElevatedAccessResolverTest`, `ProtectedStagingPolicyTest`, and `LocalAdbDiscoveryFilterTest` (e.g., `localAdbEnabled = false` fallback, `Long.MAX_VALUE` overflow & exact TTL/LRU boundaries, whitespace/uppercase IPv6 zone-ID normalization).
+- Update stale KDoc comments in `ElevatedManager.kt`, `ElevatedAccessState.kt`, and `ElevatedAccessRenderer.kt` that still say "three managers" / "Porter is first".
 
 ---
 
 ## Checklist Coverage
-- **Kotlin Correctness:** Findings in `UfmDlnaServer`, `DlnaMediaIndex`, `UfmFileSystemBridge`, `DlnaSecurityFilter`, `FileServerService`.
-- **Coroutines & Flow:** Findings in `DlnaMediaIndex` (overlapping `rescan()`), `UfmFileSystemBridge` (`runBlocking` on Netty loop), `FileServerService` (cleanup on IO dispatcher).
-- **XML Views, Layouts & UFMStandard:** Findings in `activity_dlna_host(_tv).xml`, `activity_dlna_server_settings(_tv).xml`, `DlnaHostActivity`.
-- **Android Lifecycle & Architecture:** Findings in `DlnaHostActivity` (`loadSavedState`, `pendingDlnaAction`), `DlnaServerSettingsActivity` (`onBackPressed`, `sharedFolders` config change).
-- **UFM Conventions, Flavours & R8:** FOSS overrides verified clean (0 DLNA overrides); 18-locale string sync verified clean; `SettingsBackupManager` already covers `file_server_prefs`; no R8 rules modified.
-- **Tests:** `DlnaLog` cleanly isolates plain-JUnit DLNA classes (`DlnaSecurityFilterTest`, `DlnaContentDirectoryTest`), though `DlnaServerPrefs` / `UfmFileSystemBridge` / `DlnaSsdpEngine` still call `android.util.Log` and `DlnaSecurityFilterTest` uses `Thread.sleep`.
+- **Kotlin Correctness:** Findings in `LocalElevatedAdbManager`, `ProtectedFileStagingManager`, `ShizukuShellWrapper`, `TextViewerActivity`.
+- **Coroutines & Flow:** `repeatOnLifecycle` clean; findings in `CancellationException` swallowing, `runBlocking(Dispatchers.IO)`, concurrent `refresh()`, and `PairingConnectionCtx` timeout.
+- **XML Views, Layouts & UFMStandard:** TV 3-state focus & Colorblind Palette **clean**; finding for missing `NestedScrollView` on 2 tall dialog pairs.
+- **Android Lifecycle & Architecture:** Zero Fragment concrete Activity casts (**clean**); findings for `syncAllPendingAsync` Activity guards, untracked dialogs, and `FileBrowserFragment` `onRequestSaf` detachment guard.
+- **UFM Conventions, Flavours & R8:** `SettingsBackupManager` device-local key exclusion, strings/translations, and flavour overrides **clean**.
+- **Tests:** Plain-JUnit `android.util.Log` constraint **clean**; suggestions for edge-case test additions.
 
 ---
 
 ## Verdict
-**Approved — all Critical (8), Major (17), Minor (14), and Suggestion (3) findings resolved and verified:**
-- **Storage, Bridge & Security:** Hardened `DlnaSecurityFilter.validatePath()` against double/partial `%`-encoding (`%25`, `%2e`, `%2f`, `%5c`) and added `PreparedAllowedRoots` per-page caching + `while (true)` CAS `tryAcquireConnection()` + interval-based `TokenBucket` cleanup + injectable monotonic `clockNanos`. Fixed `DlnaServerPrefs.validateFolderUri()` (`file:///`, `saf:///system`, traversal canonicalization) and enforced it on folder add/save. Completed `UfmFileSystemBridge` (`idrive-e2` metadata, `webdav`/`idrive-e2` mutators, `skipFully` on `smb`/`file`, `IOException` instead of `!!`, `DlnaLog`), `SafFile.cleanSafPath`, and `SafTreeManager` dual-key cache invalidation + cursor bounds checks.
-- **Protocol, Indexing & Server:** Replaced manual `Content-Type`/`Content-Length` headers in `UfmDlnaServer` with `OutgoingContent.NoContent()` on `HEAD` and `respondOutputStream(..., contentLength)` on `GET`, bounded SOAP body reading (`receiveBoundedSoapBytes`), rejected containers on `/media/{id}`, added `416 Range Not Satisfiable`, wired `stopRequested` startup-abort & `DlnaSsdpEngine` ref-counting (`acquire`/`release`) + synchronous `byebye` before socket close + 2-arg `leaveGroup`, added `DlnaMediaIndex` generation tokens (`AtomicLong`) + boolean `Search` parser (`AND`/`OR`/`()`/dot-boundary `derivedfrom`), UPnP `701`/`710` faults, empty `<Sink>` on `ConnectionManager`, `FileServerService` serialized `ServerState` snapshots & cached IP off Main thread, `Locale.US` formatting, and XML entity escaping everywhere.
-- **UI & TV Compliance:** Wrapped `DlnaHostActivity.loadSavedState()` with `suppressToggleCallbacks`, persisted `pendingActionType`, stored raw addresses in `.tag` with localized clipboard labels, inverted TV Settings chevron tint, moved TV focus cleanly off disabled/hidden `btnDlnaRescan`, disabled focus hijacking on TV URL `TextView`s, replaced `DlnaServerSettingsActivity.onBackPressed()` with `OnBackPressedCallback`, saved `sharedFolders` across recreation, added `dlna_port_info_dynamic` + TV-neutral `dlna_empty_shared_folders_desc` (synced across all 17 non-English locales), added `UFMStandard` 40dp touch targets and vertical fade scrollbars.
-- **Verification:** `DlnaContentDirectoryTest` (7/7 passed) and `DlnaSecurityFilterTest` (7 passed, 1 skipped on Windows due to symlink privilege; 0 failures) passed via `.\gradlew.bat testMobileFossDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.server.*"`; `assembleMobileFossDebug`, `assembleTvFossDebug`, and `assembleMobileGoogleDebug` all succeeded. Ready for `/securitycheck`.
+**Approved — All Critical (12), Major (16), Minor, and Suggestion findings have been resolved and verified:**
+- **Local Wireless ADB & Pairing:** Serialized `NsdManager.resolveService` on API 30–33, added `AtomicBoolean` close guard + IPv4 preference + lazy API 34+ executor in `LocalAdbDiscovery`; added pairing timeout/cancellation, socket leak fix, epoch-synchronized `disconnectIfSame`/`forgetPairing`, and randomized exit marker in `LocalElevatedAdbManager`; added background `startService` / FGS guards and notification deduplication in `LocalAdbPairingService`/`Receiver`; wired `EXTRA_LOCAL_ELEVATED_MODE` auto-discovery, safe `markPaired`, and remote NSD guard in `AdbPairingTvActivity` & `AdbPairingActivity`.
+- **Staging, Shell Wrapper & Provider:** Added UID-2000 `externalCacheDir` bridge for Porter/Shizuku/Shevery + Local ADB byte-count verification before `mv -f` + `resolveSdPrefix` escaping + boundary-safe `isProtectedPath` in `ShizukuShellWrapper`; added per-path `Mutex`, atomic `.tmp` staging, never-overwrite-modified, never-delete-on-failed-saveBack, post-restart `.meta.json` baseline updates, Root POSIX/SELinux preservation, and `RootStagingManager.cleanupOldStaging` in `ProtectedFileStagingManager`; added canonical path containment, `.meta.json` rejection, write-only `OnCloseListener`, and `getStagedOrOriginalSize` in `UfmFileProvider`.
+- **UI, Dialogs, Viewers & Entry Points:** Fixed disabled `UFM_BUILTIN` hero/resolver state, `refreshJob` cancellation, dialog lifecycle tracking, `NestedScrollView` wrappers on tall glass dialogs, Scoped-Storage-safe `Save As` + temp-staged save-back in `TextViewerActivity`, `finally` dialog dismissal & throttled progress in `ProtectedFileOpener`, bounded `stagedHandlesByPath` + external-app marking in `FileViewerRouter`, and lifecycle guards across all 6 entry points.
+- **Verification:** Expanded unit tests (`ElevatedAccessResolverTest`, `ProtectedStagingPolicyTest`, `LocalAdbDiscoveryFilterTest`, `ShizukuShellWrapperTest`) all pass, and `assembleMobileGoogleDebug` builds cleanly. Ready for `/securitycheck`.

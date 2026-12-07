@@ -116,15 +116,48 @@ object ShizukuShellWrapper {
         }
     }
 
+    private fun resolveContext(context: Context? = null): Context? {
+        return context ?: try {
+            za.kilowatch.ultimatefilemanager.UfmApplication.instance
+        } catch (_: Exception) { null }
+    }
+
+    /**
+     * Returns true when UFM Built-in Local Wireless ADB (1st priority on API 30+) is enabled and
+     * either already connected or paired and eligible for on-demand connection.
+     */
+    fun isLocalAdbReady(context: Context? = null, requireConnected: Boolean = false): Boolean {
+        val ctx = resolveContext(context) ?: return false
+        if (!za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isSupported()) return false
+        if (!ElevatedAccessPreferenceManager.isLocalAdbEnabled(ctx)) return false
+        if (!za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isPaired(ctx)) return false
+        return if (requireConnected) {
+            za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isConnected()
+        } else {
+            true
+        }
+    }
+
     fun isAuthorized(context: Context? = null): Boolean {
+        val ctx = resolveContext(context)
+        // Priority 1: UFM Built-in Local Wireless ADB (API 30+, enabled & connected/paired)
+        if (ctx != null && isLocalAdbReady(ctx, requireConnected = false)) {
+            if (za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isConnected()) {
+                return true
+            }
+            // On background threads, lazily verify/establish the pooled local ADB connection
+            if (Looper.myLooper() != Looper.getMainLooper()) {
+                if (za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.ensureConnectedBlocking(ctx)) {
+                    return true
+                }
+            }
+        }
+
+        // Priority 2+: Porter / Shizuku / Shevery
         return try {
             val connection = Porter.connection.value ?: return false
             val isGranted = connection.permission.value is PermissionState.Granted
             if (!isGranted) return false
-
-            val ctx = context ?: try {
-                za.kilowatch.ultimatefilemanager.UfmApplication.instance
-            } catch (_: Exception) { null }
 
             if (ctx != null) {
                 val activeManager = when (connection.backend) {
@@ -148,8 +181,11 @@ object ShizukuShellWrapper {
     private val cachedSdPrefixes = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     fun isProtectedPath(path: String): Boolean {
-        val normalized = path.replace('\\', '/')
-        return normalized.contains("/Android/data") || normalized.contains("/Android/obb")
+        val normalized = path.replace('\\', '/').trimEnd('/')
+        return normalized.endsWith("/Android/data") ||
+            normalized.contains("/Android/data/") ||
+            normalized.endsWith("/Android/obb") ||
+            normalized.contains("/Android/obb/")
     }
 
     fun canUseShizukuForPath(path: String): Boolean {
@@ -234,7 +270,12 @@ object ShizukuShellWrapper {
         return path
     }
 
+    const val BRIDGE_DIR_NAME = "ufm_shizuku_bridge"
+
     private fun resolvePrimaryPrefix(userId: String = "0"): String {
+        if (userId.isEmpty() || !userId.all { it.isDigit() }) {
+            return "/storage/emulated/0"
+        }
         cachedPrimaryPrefixes[userId]?.let { return it }
         if (Looper.myLooper() == Looper.getMainLooper()) {
             return "/storage/emulated/$userId"
@@ -256,7 +297,7 @@ object ShizukuShellWrapper {
             "/data/media/$userId"
         )
         for (cand in candidates) {
-            val (code, _) = runCommand("test -d '$cand/Android'")
+            val (code, _) = runCommand("ls '$cand/Android/data' >/dev/null 2>&1 || test -d '$cand/Android/data'")
             if (code == 0) {
                 cachedPrimaryPrefixes[userId] = cand
                 Log.d("ShizukuShellWrapper", "Resolved primary prefix for user $userId: $cand")
@@ -286,7 +327,8 @@ object ShizukuShellWrapper {
             if (parts.size >= 2) {
                 val mountPoint = parts[1]
                 if (mountPoint.contains("emulated/$userId") && !mountPoint.startsWith("/storage/emulated")) {
-                    val (testCode, _) = runCommand("test -d '$mountPoint/Android'")
+                    val safeMount = mountPoint.replace("'", "'\\''")
+                    val (testCode, _) = runCommand("test -d '$safeMount/Android'")
                     if (testCode == 0) return mountPoint
                 }
             }
@@ -308,7 +350,8 @@ object ShizukuShellWrapper {
             "/storage/$uuid"
         )
         for (cand in candidates) {
-            val (code, _) = runCommand("test -d '$cand/Android' || test -d '$cand'")
+            val safeCand = cand.replace("'", "'\\''")
+            val (code, _) = runCommand("test -d '$safeCand/Android' || test -d '$safeCand'")
             if (code == 0) {
                 cachedSdPrefixes[uuid] = cand
                 Log.d("ShizukuShellWrapper", "Resolved SD prefix for $uuid: $cand")
@@ -340,6 +383,16 @@ object ShizukuShellWrapper {
         return code == 0
     }
 
+    fun isDirectory(path: String): Boolean {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            return java.io.File(path).isDirectory
+        }
+        val workingPath = getWorkingPath(path).trimEnd('/')
+        val safePath = workingPath.replace("'", "'\\''")
+        val (code, _) = runCommand("test -d '$safePath'")
+        return code == 0
+    }
+
     fun getFileSize(path: String): Long {
         if (Looper.myLooper() == Looper.getMainLooper()) {
             return 0L
@@ -361,7 +414,8 @@ object ShizukuShellWrapper {
     }
 
     /**
-     * Executes a shell command via Porter, Shizuku or Shevery.
+     * Executes a shell command via UFM Built-in Local Wireless ADB (1st priority) or
+     * Porter, Shizuku or Shevery.
      * Returns a pair of (exitCode, stdout_lines).
      *
      * Guaranteed non-blocking: Never blocks the main UI thread with runBlocking on elevated IPC.
@@ -371,7 +425,13 @@ object ShizukuShellWrapper {
             Log.w("ShizukuShellWrapper", "runCommand invoked synchronously on Main Thread: $cmd; returning non-blocking error to prevent ANR")
             return Pair(-1, emptyList())
         }
-        if (!isAuthorized()) return Pair(-1, emptyList())
+        val ctx = resolveContext()
+        if (ctx != null && isLocalAdbReady(ctx, requireConnected = false)) {
+            if (za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.ensureConnectedBlocking(ctx)) {
+                return za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.runCommand(ctx, cmd)
+            }
+        }
+        if (!isAuthorized(ctx)) return Pair(-1, emptyList())
         val connection = Porter.connection.value ?: return Pair(-1, emptyList())
         return try {
             val result = runBlocking {
@@ -389,12 +449,12 @@ object ShizukuShellWrapper {
         val workingPath = getWorkingPath(path).trimEnd('/')
         val safeWorkingPath = workingPath.replace("'", "'\\''")
 
-        // 1. Primary listing attempt: stat -c with file type, size, mtime, name
+        // 1. Primary listing attempt: stat -L -c (follows directory symlinks) with fallback to stat -c
         // Iterates safely over direct children including hidden dot-files
         val cmd = "for f in '$safeWorkingPath'/* '$safeWorkingPath'/.*; do " +
                 "if [ -e \"\$f\" ] || [ -L \"\$f\" ]; then " +
                 "if [ \"\$f\" != '$safeWorkingPath/.' ] && [ \"\$f\" != '$safeWorkingPath/..' ]; then " +
-                "stat -c \"%F|%s|%Y|%n\" \"\$f\" 2>/dev/null; " +
+                "stat -L -c \"%F|%s|%Y|%n\" \"\$f\" 2>/dev/null || stat -c \"%F|%s|%Y|%n\" \"\$f\" 2>/dev/null; " +
                 "fi; fi; done"
         val (code, output) = runCommand(cmd)
 
@@ -448,7 +508,9 @@ object ShizukuShellWrapper {
         val safeSrc = workingSrc.replace("'", "'\\''")
         val safeDest = workingDest.replace("'", "'\\''")
         val (code, _) = runCommand("cp -r '$safeSrc' '$safeDest'")
-        runCommand("chmod -R 777 '$safeDest'")
+        if (code == 0) {
+            runCommand("chmod -R 777 '$safeDest'")
+        }
         return code == 0
     }
 
@@ -466,5 +528,186 @@ object ShizukuShellWrapper {
         val safePath = workingPath.replace("'", "'\\''")
         val (code, _) = runCommand("mkdir -p '$safePath'")
         return code == 0
+    }
+
+    /**
+     * Copies a protected file at [srcPath] into an app-owned local file [destFile] with optional
+     * streaming progress callback and cooperative cancellation check.
+     *
+     * - Local Wireless ADB: streams directly via `exec:cat` and verifies byte count against
+     *   [expectedSize] (when > 0) to prevent silent truncation.
+     * - Porter / Shizuku / Shevery (UID 2000): stages through `context.externalCacheDir` (accessible
+     *   to both UID 2000 and UFM's app UID) because SELinux blocks UID 2000 from `context.cacheDir`,
+     *   then copies into app-private [destFile] under UFM's own UID and cleans up the bridge file.
+     */
+    fun copyToLocalFile(
+        context: Context,
+        srcPath: String,
+        destFile: java.io.File,
+        expectedSize: Long = -1L,
+        isCancelled: () -> Boolean = { false },
+        onProgress: ((Long) -> Unit)? = null
+    ): Boolean {
+        val workingSrc = getWorkingPath(srcPath).trimEnd('/')
+        val safeSrc = workingSrc.replace("'", "'\\''")
+        destFile.parentFile?.mkdirs()
+
+        // Fast streaming path via UFM Built-in Local Wireless ADB
+        if (isLocalAdbReady(context, requireConnected = false) &&
+            za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.ensureConnectedBlocking(context)
+        ) {
+            return try {
+                var total = 0L
+                za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager
+                    .openExecInputStream(context, "cat '$safeSrc'")
+                    .use { input ->
+                        destFile.outputStream().use { output ->
+                            val buf = ByteArray(64 * 1024)
+                            var n: Int
+                            while (input.read(buf).also { n = it } != -1) {
+                                if (isCancelled()) {
+                                    destFile.delete()
+                                    return false
+                                }
+                                output.write(buf, 0, n)
+                                total += n
+                                onProgress?.invoke(total)
+                            }
+                            output.flush()
+                        }
+                    }
+                if (expectedSize > 0L && total != expectedSize) {
+                    Log.w("ShizukuShellWrapper", "Local ADB copy size mismatch for $srcPath: expected=$expectedSize got=$total")
+                    destFile.delete()
+                    return false
+                }
+                destFile.exists()
+            } catch (e: Exception) {
+                Log.w("ShizukuShellWrapper", "Local ADB streaming copy failed for $srcPath: ${e.message}")
+                destFile.delete()
+                false
+            }
+        }
+
+        // Porter / Shizuku / Shevery (UID 2000) fallback via externalCacheDir bridge
+        if (isCancelled()) return false
+        val bridgeRoot = java.io.File(context.externalCacheDir ?: context.cacheDir, "ufm_shizuku_bridge").apply { mkdirs() }
+        val bridgeFile = java.io.File(bridgeRoot, "stage_${java.util.UUID.randomUUID()}")
+        val bridgeWorking = getWorkingPath(bridgeFile.absolutePath).trimEnd('/')
+        val safeBridge = bridgeWorking.replace("'", "'\\''")
+        return try {
+            val (code, _) = runCommand("cp '$safeSrc' '$safeBridge' 2>/dev/null || cat '$safeSrc' > '$safeBridge'")
+            if (code != 0 || isCancelled() || !bridgeFile.exists()) {
+                return false
+            }
+            if (expectedSize > 0L && bridgeFile.length() != expectedSize) {
+                Log.w("ShizukuShellWrapper", "Shizuku bridge copy size mismatch for $srcPath: expected=$expectedSize got=${bridgeFile.length()}")
+                return false
+            }
+            bridgeFile.inputStream().use { input ->
+                destFile.outputStream().use { output ->
+                    val buf = ByteArray(64 * 1024)
+                    var total = 0L
+                    var n: Int
+                    while (input.read(buf).also { n = it } != -1) {
+                        if (isCancelled()) {
+                            destFile.delete()
+                            return false
+                        }
+                        output.write(buf, 0, n)
+                        total += n
+                        onProgress?.invoke(total)
+                    }
+                    output.flush()
+                }
+            }
+            destFile.exists()
+        } catch (e: Exception) {
+            Log.w("ShizukuShellWrapper", "Shizuku bridge copy failed for $srcPath: ${e.message}")
+            destFile.delete()
+            false
+        } finally {
+            try { bridgeFile.delete() } catch (_: Exception) {}
+        }
+    }
+
+    /**
+     * Atomically writes [srcFile] back to protected [destPath] via a temp file + size verification +
+     * `mv -f` (falling back to safe overwrite if FUSE disallows rename), preventing silent truncation
+     * or file corruption on failure.
+     */
+    fun writeFromLocalFile(
+        context: Context,
+        srcFile: java.io.File,
+        destPath: String
+    ): Boolean {
+        if (!srcFile.exists()) return false
+        val expectedBytes = srcFile.length()
+        val workingDest = getWorkingPath(destPath).trimEnd('/')
+        val safeDest = workingDest.replace("'", "'\\''")
+        val tempDest = "${workingDest}.ufm_tmp_${System.currentTimeMillis()}"
+        val safeTemp = tempDest.replace("'", "'\\''")
+
+        // Streaming atomic write via UFM Built-in Local Wireless ADB
+        if (isLocalAdbReady(context, requireConnected = false) &&
+            za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.ensureConnectedBlocking(context)
+        ) {
+            return try {
+                za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager
+                    .openExecOutputStream(context, "cat > '$safeTemp'")
+                    .use { out ->
+                        srcFile.inputStream().use { input -> input.copyTo(out, 64 * 1024) }
+                        out.flush()
+                    }
+                // Wait briefly / verify remote temp file size matches srcFile.length() before atomic rename
+                var verified = false
+                for (attempt in 0 until 5) {
+                    val (statCode, statOut) = runCommand("stat -c \"%s\" '$safeTemp' 2>/dev/null")
+                    val remoteSize = if (statCode == 0 && statOut.isNotEmpty()) statOut.first().trim().toLongOrNull() ?: -1L else -1L
+                    if (remoteSize == expectedBytes) {
+                        verified = true
+                        break
+                    }
+                    try { Thread.sleep(50L) } catch (_: InterruptedException) { break }
+                }
+                if (!verified) {
+                    Log.w("ShizukuShellWrapper", "Local ADB temp write verification failed for $destPath")
+                    runCommand("rm -f '$safeTemp' 2>/dev/null")
+                    return false
+                }
+                val (mvCode, _) = runCommand("mv -f '$safeTemp' '$safeDest' 2>/dev/null")
+                if (mvCode == 0) return true
+                // Fallback direct copy from verified temp if FUSE restricts rename
+                val (cpCode, _) = runCommand("cp '$safeTemp' '$safeDest' 2>/dev/null || cat '$safeTemp' > '$safeDest'")
+                runCommand("rm -f '$safeTemp' 2>/dev/null")
+                cpCode == 0
+            } catch (e: Exception) {
+                Log.w("ShizukuShellWrapper", "Local ADB writeFromLocalFile failed for $destPath: ${e.message}")
+                runCommand("rm -f '$safeTemp' 2>/dev/null")
+                false
+            }
+        }
+
+        // Porter / Shizuku / Shevery (UID 2000) fallback via externalCacheDir bridge
+        val bridgeRoot = java.io.File(context.externalCacheDir ?: context.cacheDir, "ufm_shizuku_bridge").apply { mkdirs() }
+        val bridgeFile = java.io.File(bridgeRoot, "write_${java.util.UUID.randomUUID()}")
+        val bridgeWorking = getWorkingPath(bridgeFile.absolutePath).trimEnd('/')
+        val safeBridge = bridgeWorking.replace("'", "'\\''")
+        return try {
+            srcFile.inputStream().use { input ->
+                bridgeFile.outputStream().use { output -> input.copyTo(output, 64 * 1024) }
+            }
+            val (cpCode, _) = runCommand("cp '$safeBridge' '$safeTemp' && mv -f '$safeTemp' '$safeDest'")
+            if (cpCode == 0) return true
+            runCommand("rm -f '$safeTemp' 2>/dev/null")
+            val (catCode, _) = runCommand("cat '$safeBridge' > '$safeDest'")
+            catCode == 0
+        } catch (e: Exception) {
+            Log.w("ShizukuShellWrapper", "Shizuku bridge writeFromLocalFile failed for $destPath: ${e.message}")
+            runCommand("rm -f '$safeTemp' 2>/dev/null")
+            false
+        } finally {
+            try { bridgeFile.delete() } catch (_: Exception) {}
+        }
     }
 }

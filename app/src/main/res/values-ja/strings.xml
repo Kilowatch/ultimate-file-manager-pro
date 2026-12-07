@@ -9553,7 +9553,7 @@ Boxを認証
 昇格したアクセス
 </string>
     <string name="shizuku_subtitle">
-ポーター/シズク/シェベリー
+UFM / ポーター / 雫 / シェベリー
 </string>
     <!-- USB Access Guidance for Fire TV / FireOS (SELinux restricted) -->
     <string name="shizuku_usb_access_title">
@@ -9635,10 +9635,10 @@ UFMは高度なファイル操作を実行するために認証が必要です�
 ADBが接続されていません。ADBターミナル経由で接続すると、昇格アクセスが自動的に有効になります。
 </string>
     <string name="shizuku_header_subtitle">
-Porter、Shizuku &amp; Sheveryサービス
+UFM内蔵、ポーター、雫、シェベリー
 </string>
     <string name="shizuku_status_not_installed_desc">
-rootなしで保護されたAndroid/dataフォルダと昇格操作をアンロックするには、Porter、Shizuku、またはSheveryをインストールしてください。
+UFM ビルトインをペアリングするか、Porter、Shizuku、または Shevery をインストールして、保護された Android/データ フォルダーのロックを解除し、root なしで昇格された操作を実行します。
 </string>
     <string name="shizuku_status_stopped_desc">
 昇格サービスはインストールされていますが、現在実行されていません。ワイヤレスデバッグまたはマネージャーアプリからサービスを開始してください。
@@ -19021,6 +19021,169 @@ RAW ファイルは読み取り専用です - 編集したコピーを %1$s と�
 </string>
     <string name="action_undo">
 元に戻す
+</string>
+
+    <!-- UFM Built-in Elevated Access (Local Wireless ADB) -->
+    <string name="elevated_ufm_builtin_title">
+UFM内蔵（ワイヤレスADB）
+</string>
+    <string name="elevated_ufm_builtin_desc">
+ワイヤレス デバッグによる組み込みの昇格アクセス - サードパーティ製アプリは不要
+</string>
+    <string name="elevated_ufm_state_not_paired">
+ペアリングされていません
+</string>
+    <string name="elevated_ufm_state_searching">
+ペアリングサービスを検索中…
+</string>
+    <string name="elevated_ufm_state_wireless_off">
+ワイヤレスデバッグオフ
+</string>
+    <string name="elevated_ufm_state_connected">
+接続済み (ローカルワイヤレス ADB)
+</string>
+    <string name="elevated_ufm_btn_pair">
+ペア無線デバッグ
+</string>
+    <string name="elevated_ufm_btn_cancel_pairing">
+ペアリングのキャンセル
+</string>
+    <string name="elevated_ufm_btn_reconnect">
+再接続
+</string>
+    <string name="elevated_ufm_btn_open_wireless_debugging">
+オープンワイヤレスデバッグ
+</string>
+    <string name="elevated_ufm_btn_forget_repair">
+忘れる/再ペアリングする
+</string>
+    <string name="elevated_ufm_unpaired_toast">
+UFM 内蔵ペアリングがクリアされました
+</string>
+    <string name="elevated_ufm_reconnected_toast">
+ローカルのワイヤレス デバッグに接続されています
+</string>
+    <string name="elevated_ufm_reconnect_failed_toast">
+接続できませんでした。ワイヤレス デバッグが有効になっていて、Wi-Fi が接続されていることを確認します。
+</string>
+    <string name="elevated_ufm_notif_permission_rationale">
+設定を終了せずに 6 桁のワイヤレス デバッグ ペアリング コードを入力するには、通知の許可が必要です。
+</string>
+    <string name="elevated_ufm_dev_options_hint">
+ワイヤレスデバッグを有効にし、「ペアリングコードでデバイスをペアリング」をタップします。
+</string>
+
+    <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
+    <string name="local_adb_pairing_channel_name">
+ワイヤレスデバッグペアリング
+</string>
+    <string name="local_adb_pairing_channel_desc">
+ワイヤレス デバッグ ペアリング コード画面を検出し、通知シェードから 6 桁のコードを直接入力できるようにします。
+</string>
+    <string name="local_adb_pairing_searching_title">
+ペアリングサービスを検索中…
+</string>
+    <string name="local_adb_pairing_searching_text">
+開発者向けオプション→ワイヤレスデバッグ→ペアリングコードでデバイスをペアリングを開きます
+</string>
+    <string name="local_adb_pairing_found_title">
+ペアリングサービスが見つかりました
+</string>
+    <string name="local_adb_pairing_found_text">
+下の「コードを入力」をタップし、画面に表示されている6桁のペアリングコードを入力します。
+</string>
+    <string name="local_adb_pairing_action_enter_code">
+ペアリングコードを入力してください
+</string>
+    <string name="local_adb_pairing_code_hint">
+6桁のペアリングコード
+</string>
+    <string name="local_adb_pairing_action_cancel">
+キャンセル
+</string>
+    <string name="local_adb_pairing_in_progress_title">
+ワイヤレスデバッグとペアリング中…
+</string>
+    <string name="local_adb_pairing_success_title">
+UFM 内蔵昇格アクセス対応
+</string>
+    <string name="local_adb_pairing_success_text">
+ペアリングに成功しました！ Android/data および obb フォルダーを参照して開くことができるようになりました。
+</string>
+    <string name="local_adb_pairing_failed_title">
+ペアリングに失敗しました
+</string>
+    <string name="local_adb_pairing_failed_text">
+コードが無効または期限切れです。 「ペアリング コードを入力」をタップして再試行します。
+</string>
+    <string name="local_adb_pairing_timeout_text">
+リスナーのペアリングは、非アクティブ状態が 5 分間続くと停止しました。
+</string>
+
+    <!-- Protected Data Folder Access, Staging & Save-Back -->
+    <string name="protected_access_dialog_title">
+保護されたフォルダーへのアクセスが必要です
+</string>
+    <string name="protected_access_dialog_desc_data">
+Android では、Android/data および Android/obb 内のファイルへの直接アクセスが制限されています。ここでファイルを開いて編集するには、UFM 組み込みの昇格アクセス (または Porter/Shizuku) を有効にします。
+</string>
+    <string name="protected_access_dialog_desc_root">
+このシステム ディレクトリ内のファイルを開いたり変更したりするには、root アクセスが必要です。 UFM に root アクセスが許可されていることを確認します。
+</string>
+    <string name="protected_access_dialog_desc_revoked">
+昇格されたアクセスは現在非アクティブであるか、取り消されています。この保護されたファイルを開くには、昇格されたアクセスを再度有効にします。
+</string>
+    <string name="protected_access_btn_elevated">
+昇格されたアクセスを有効にする
+</string>
+    <string name="protected_access_btn_saf">
+フォルダーアクセスの許可 (SAF)
+</string>
+    <string name="protected_access_btn_root">
+オープンルート設定
+</string>
+    <string name="protected_access_btn_dismiss">
+却下する
+</string>
+
+    <string name="protected_staging_title">
+保護されたファイルを準備しています…
+</string>
+    <string name="protected_staging_progress_bytes">%1$s / %2$s</string>
+    <string name="protected_staging_insufficient_space">
+このファイルを開くのに十分な空きストレージがありません (ファイル サイズに加えて 100 MB の空き容量が必要です)。
+</string>
+    <string name="protected_staging_cancelled">
+ファイルオープンがキャンセルされました
+</string>
+    <string name="protected_staging_failed">
+保護されたファイルを準備できません: %1$s
+</string>
+    <string name="protected_file_synced_success">
+保護されたファイルの変更が保存されました
+</string>
+
+    <string name="protected_save_error_title">
+保護されたフォルダーに保存できませんでした
+</string>
+    <string name="protected_save_error_desc">
+未保存の編集内容はエディターにそのまま残ります。\n
+\n
+理由: %1$s
+</string>
+    <string name="protected_save_btn_retry">
+保存を再試行
+</string>
+    <string name="protected_save_btn_reauthorize">
+アクセスを再認証する
+</string>
+    <string name="protected_save_btn_save_as">
+名前を付けて保存…
+</string>
+
+    <!-- Settings Backup -->
+    <string name="backup_pref_elevated_access">
+昇格されたアクセス設定
 </string>
 </resources>
 

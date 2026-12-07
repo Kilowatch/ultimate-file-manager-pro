@@ -9553,7 +9553,7 @@ Box 인증
 고급 접근 권한
 </string>
     <string name="shizuku_subtitle">
-포터 / 시즈쿠 / 셰버리
+UFM / 포터 / 시즈쿠 / 쉐버리
 </string>
     <!-- USB Access Guidance for Fire TV / FireOS (SELinux restricted) -->
     <string name="shizuku_usb_access_title">
@@ -9635,10 +9635,10 @@ UFM이 고급 파일 작업을 수행하려면 권한 부여가 필요합니다.
 ADB가 연결되지 않았습니다. ADB 터미널을 통해 연결하여 고급 접근 권한을 자동으로 활성화하세요.
 </string>
     <string name="shizuku_header_subtitle">
-Porter, Shizuku 및 Shevery 서비스
+UFM 빌트인, 포터, 시즈쿠 &amp; 쉐버리
 </string>
     <string name="shizuku_status_not_installed_desc">
-루트 없이 보호된 Android/data 폴더와 상승된 작업을 잠금 해제하려면 Porter, Shizuku 또는 Shevery를 설치하세요.
+UFM 내장을 페어링하거나 Porter, Shizuku 또는 Shevery를 설치하여 보호된 Android/데이터 폴더를 잠금 해제하고 루트 없이 향상된 작업을 수행할 수 있습니다.
 </string>
     <string name="shizuku_status_stopped_desc">
 높은 권한 서비스가 설치되어 있지만 현재 실행 중이 아닙니다. 무선 디버깅 또는 관리자 앱을 통해 서비스를 시작하세요.
@@ -19020,6 +19020,169 @@ RAW 파일은 읽기 전용입니다. 편집된 사본을 %1$s로 저장했습�
 </string>
     <string name="action_undo">
 끄르다
+</string>
+
+    <!-- UFM Built-in Elevated Access (Local Wireless ADB) -->
+    <string name="elevated_ufm_builtin_title">
+UFM 내장(무선 ADB)
+</string>
+    <string name="elevated_ufm_builtin_desc">
+무선 디버깅을 통한 향상된 액세스 기능 내장 - 타사 앱 필요 없음
+</string>
+    <string name="elevated_ufm_state_not_paired">
+페어링되지 않음
+</string>
+    <string name="elevated_ufm_state_searching">
+페어링 서비스 검색 중…
+</string>
+    <string name="elevated_ufm_state_wireless_off">
+무선 디버깅 끄기
+</string>
+    <string name="elevated_ufm_state_connected">
+연결됨(로컬 무선 ADB)
+</string>
+    <string name="elevated_ufm_btn_pair">
+무선 디버깅 페어링
+</string>
+    <string name="elevated_ufm_btn_cancel_pairing">
+페어링 취소
+</string>
+    <string name="elevated_ufm_btn_reconnect">
+다시 연결
+</string>
+    <string name="elevated_ufm_btn_open_wireless_debugging">
+개방형 무선 디버깅
+</string>
+    <string name="elevated_ufm_btn_forget_repair">
+잊어버리기/재페어링
+</string>
+    <string name="elevated_ufm_unpaired_toast">
+UFM 내장 페어링이 지워졌습니다.
+</string>
+    <string name="elevated_ufm_reconnected_toast">
+로컬 무선 디버깅에 연결됨
+</string>
+    <string name="elevated_ufm_reconnect_failed_toast">
+연결할 수 없습니다. 무선 디버깅이 활성화되어 있고 Wi-Fi가 연결되어 있는지 확인하세요.
+</string>
+    <string name="elevated_ufm_notif_permission_rationale">
+설정에서 나가지 않고도 6자리 무선 디버깅 페어링 코드를 입력하기 위해서는 알림 권한이 필요합니다.
+</string>
+    <string name="elevated_ufm_dev_options_hint">
+무선 디버깅을 활성화하고 \"페어링 코드로 장치 페어링\"을 탭하세요.
+</string>
+
+    <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
+    <string name="local_adb_pairing_channel_name">
+무선 디버깅 페어링
+</string>
+    <string name="local_adb_pairing_channel_desc">
+알림 창에서 직접 6자리 코드를 입력할 수 있도록 무선 디버깅 페어링 코드 화면을 감지합니다.
+</string>
+    <string name="local_adb_pairing_searching_title">
+페어링 서비스 검색 중…
+</string>
+    <string name="local_adb_pairing_searching_text">
+개발자 옵션 열기 → 무선 디버깅 → 페어링 코드로 장치 페어링
+</string>
+    <string name="local_adb_pairing_found_title">
+페어링 서비스를 찾았습니다.
+</string>
+    <string name="local_adb_pairing_found_text">
+아래 코드 입력을 누르고 화면에 표시된 6자리 페어링 코드를 입력하세요.
+</string>
+    <string name="local_adb_pairing_action_enter_code">
+페어링 코드 입력
+</string>
+    <string name="local_adb_pairing_code_hint">
+6자리 페어링 코드
+</string>
+    <string name="local_adb_pairing_action_cancel">
+취소
+</string>
+    <string name="local_adb_pairing_in_progress_title">
+무선 디버깅과 페어링 중…
+</string>
+    <string name="local_adb_pairing_success_title">
+UFM 내장형 높은 액세스 지원
+</string>
+    <string name="local_adb_pairing_success_text">
+성공적으로 페어링되었습니다! 이제 Android/data 및 obb 폴더를 탐색하고 열 수 있습니다.
+</string>
+    <string name="local_adb_pairing_failed_title">
+페어링 실패
+</string>
+    <string name="local_adb_pairing_failed_text">
+코드가 잘못되었거나 만료되었습니다. 다시 시도하려면 페어링 코드 입력을 탭하세요.
+</string>
+    <string name="local_adb_pairing_timeout_text">
+5분 동안 활동이 없으면 페어링 리스너가 중지되었습니다.
+</string>
+
+    <!-- Protected Data Folder Access, Staging & Save-Back -->
+    <string name="protected_access_dialog_title">
+보호된 폴더 액세스 필요
+</string>
+    <string name="protected_access_dialog_desc_data">
+Android는 Android/data 및 Android/obb의 파일에 대한 직접 액세스를 제한합니다. 여기에서 파일을 열고 편집하려면 UFM 내장형 높은 액세스(또는 Porter/Shizuku)를 활성화하세요.
+</string>
+    <string name="protected_access_dialog_desc_root">
+이 시스템 디렉터리의 파일을 열거나 수정하려면 루트 액세스가 필요합니다. UFM에 루트 액세스 권한이 부여되었는지 확인하세요.
+</string>
+    <string name="protected_access_dialog_desc_revoked">
+높은 액세스 권한이 현재 비활성 상태이거나 취소되었습니다. 이 보호된 파일을 열려면 높은 액세스 권한을 다시 활성화하세요.
+</string>
+    <string name="protected_access_btn_elevated">
+높은 액세스 활성화
+</string>
+    <string name="protected_access_btn_saf">
+폴더 액세스 권한 부여(SAF)
+</string>
+    <string name="protected_access_btn_root">
+루트 설정 열기
+</string>
+    <string name="protected_access_btn_dismiss">
+해고하다
+</string>
+
+    <string name="protected_staging_title">
+보호된 파일 준비 중…
+</string>
+    <string name="protected_staging_progress_bytes">%1$s / %2$s</string>
+    <string name="protected_staging_insufficient_space">
+이 파일을 열 수 있는 여유 공간이 부족합니다(파일 크기와 100MB의 여유 공간 필요).
+</string>
+    <string name="protected_staging_cancelled">
+파일 열기가 취소되었습니다.
+</string>
+    <string name="protected_staging_failed">
+보호된 파일을 준비할 수 없습니다: %1$s
+</string>
+    <string name="protected_file_synced_success">
+보호된 파일 변경 사항이 다시 저장됨
+</string>
+
+    <string name="protected_save_error_title">
+보호된 폴더에 저장할 수 없습니다.
+</string>
+    <string name="protected_save_error_desc">
+저장되지 않은 편집 내용은 여전히 ​​편집기에 그대로 남아 있습니다.\n
+\n
+이유: %1$s
+</string>
+    <string name="protected_save_btn_retry">
+저장 재시도
+</string>
+    <string name="protected_save_btn_reauthorize">
+액세스 재승인
+</string>
+    <string name="protected_save_btn_save_as">
+다른 이름으로 저장…
+</string>
+
+    <!-- Settings Backup -->
+    <string name="backup_pref_elevated_access">
+높은 액세스 기본 설정
 </string>
 </resources>
 

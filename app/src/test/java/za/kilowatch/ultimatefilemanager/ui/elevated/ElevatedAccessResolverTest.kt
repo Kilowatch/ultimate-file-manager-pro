@@ -22,7 +22,12 @@ class ElevatedAccessResolverTest {
         private val installedPackages: Set<String> = emptySet(),
         private val bound: Boolean = false,
         private val authorized: Boolean = false,
-        private val channel: ActiveChannel = ActiveChannel.SHIZUKU
+        private val channel: ActiveChannel = ActiveChannel.SHIZUKU,
+        private val localAdbSupported: Boolean = false,
+        private val localAdbPaired: Boolean = false,
+        private val localAdbConnected: Boolean = false,
+        private val localAdbPairingActive: Boolean = false,
+        private val localAdbEnabled: Boolean = true
     ) : ElevatedAccessProbe {
         var launcherIconQueries = 0
             private set
@@ -39,6 +44,16 @@ class ElevatedAccessResolverTest {
         override fun isAuthorized() = authorized
 
         override fun activeChannel() = channel
+
+        override fun supportsLocalAdb() = localAdbSupported
+
+        override fun isLocalAdbPaired() = localAdbPaired
+
+        override fun isLocalAdbConnected() = localAdbConnected
+
+        override fun isLocalAdbPairingActive() = localAdbPairingActive
+
+        override fun isLocalAdbEnabled() = localAdbEnabled
     }
 
     private val porter = ElevatedManager.PORTER.packageName
@@ -54,36 +69,101 @@ class ElevatedAccessResolverTest {
     // ── Ordering and presence ────────────────────────────────────────────────
 
     @Test
-    fun `porter is declared first and is the recommended manager`() {
-        // Display order is declaration order, so this pins the "Porter on top" requirement.
-        assertEquals(ElevatedManager.PORTER, ElevatedManager.entries.first())
-        assertTrue(ElevatedManager.PORTER.isRecommended)
+    fun `ufm builtin is declared first and is the recommended manager`() {
+        assertEquals(ElevatedManager.UFM_BUILTIN, ElevatedManager.entries.first())
+        assertTrue(ElevatedManager.UFM_BUILTIN.isRecommended)
+        assertFalse(ElevatedManager.PORTER.isRecommended)
     }
 
     @Test
-    fun `shevery is last and only porter is recommended`() {
+    fun `shevery is last and only ufm builtin is recommended`() {
         assertEquals(ElevatedManager.SHEVERY, ElevatedManager.entries.last())
+        assertFalse(ElevatedManager.PORTER.isRecommended)
         assertFalse(ElevatedManager.SHIZUKU.isRecommended)
         assertFalse(ElevatedManager.SHEVERY.isRecommended)
     }
 
     @Test
-    fun `all three cards are present in order when nothing is installed`() {
-        val state = ElevatedAccessResolver(FakeProbe()).resolve()
+    fun `ufm builtin is hidden on api below 30 when local adb is unsupported`() {
+        val state = ElevatedAccessResolver(FakeProbe(localAdbSupported = false)).resolve()
 
-        assertEquals(ElevatedManager.entries.toList(), state.managers.map { it.manager })
+        assertEquals(
+            listOf(ElevatedManager.PORTER, ElevatedManager.SHIZUKU, ElevatedManager.SHEVERY),
+            state.managers.map { it.manager }
+        )
         assertFalse(state.loading)
         assertTrue(state.managers.all { it.serviceState == ServiceState.NOT_INSTALLED })
         assertTrue(state.managers.none { it.installed })
     }
 
     @Test
-    fun `loading state lists all three managers in order before detection`() {
-        val state = ElevatedAccessUiState.loading()
+    fun `ufm builtin appears first on api 30+ and transitions through pairing states`() {
+        val notPaired = ElevatedAccessResolver(FakeProbe(localAdbSupported = true)).resolve()
+        assertEquals(ElevatedManager.UFM_BUILTIN, notPaired.managers.first().manager)
+        assertEquals(ServiceState.NOT_PAIRED, notPaired.stateOf(ElevatedManager.UFM_BUILTIN))
+
+        val searching = ElevatedAccessResolver(
+            FakeProbe(localAdbSupported = true, localAdbPairingActive = true)
+        ).resolve()
+        assertEquals(ServiceState.SEARCHING_PAIRING, searching.stateOf(ElevatedManager.UFM_BUILTIN))
+
+        val wirelessOff = ElevatedAccessResolver(
+            FakeProbe(localAdbSupported = true, localAdbPaired = true, localAdbConnected = false)
+        ).resolve()
+        assertEquals(ServiceState.NOT_RUNNING, wirelessOff.stateOf(ElevatedManager.UFM_BUILTIN))
+
+        val connected = ElevatedAccessResolver(
+            FakeProbe(
+                installedPackages = setOf(porter),
+                bound = true,
+                authorized = true,
+                channel = ActiveChannel.PORTER,
+                localAdbSupported = true,
+                localAdbPaired = true,
+                localAdbConnected = true,
+                localAdbEnabled = true
+            )
+        ).resolve()
+        assertEquals(ServiceState.CONNECTED, connected.stateOf(ElevatedManager.UFM_BUILTIN))
+        assertTrue(connected.entry(ElevatedManager.UFM_BUILTIN).isActiveBackend)
+        assertFalse(connected.entry(ElevatedManager.PORTER).isActiveBackend)
+        assertFalse(connected.waitingForPorter)
+    }
+
+    @Test
+    fun `disabled ufm builtin falls back to porter and does not claim connected`() {
+        val state = ElevatedAccessResolver(
+            FakeProbe(
+                installedPackages = setOf(porter),
+                bound = true,
+                authorized = true,
+                channel = ActiveChannel.PORTER,
+                localAdbSupported = true,
+                localAdbPaired = true,
+                localAdbConnected = true,
+                localAdbEnabled = false
+            )
+        ).resolve()
+
+        assertEquals(ServiceState.DISABLED, state.stateOf(ElevatedManager.UFM_BUILTIN))
+        assertFalse(state.entry(ElevatedManager.UFM_BUILTIN).isActiveBackend)
+        assertEquals(ServiceState.CONNECTED, state.stateOf(ElevatedManager.PORTER))
+        assertTrue(state.entry(ElevatedManager.PORTER).isActiveBackend)
+    }
+
+    @Test
+    fun `loading state lists all managers in order before detection`() {
+        val state = ElevatedAccessUiState.loading(includeBuiltIn = true)
 
         assertTrue(state.loading)
         assertEquals(ElevatedManager.entries.toList(), state.managers.map { it.manager })
         assertFalse(state.waitingForPorter)
+
+        val legacyLoading = ElevatedAccessUiState.loading(includeBuiltIn = false)
+        assertEquals(
+            listOf(ElevatedManager.PORTER, ElevatedManager.SHIZUKU, ElevatedManager.SHEVERY),
+            legacyLoading.managers.map { it.manager }
+        )
     }
 
     @Test
@@ -259,5 +339,20 @@ class ElevatedAccessResolverTest {
 
         assertTrue(state.managers.none { it.isActiveBackend })
         assertEquals(ServiceState.NOT_INSTALLED, state.stateOf(ElevatedManager.PORTER))
+    }
+
+    @Test
+    fun `built-in paired but disabled reports DISABLED and is not active backend`() {
+        val state = ElevatedAccessResolver(
+            FakeProbe(
+                localAdbSupported = true,
+                localAdbPaired = true,
+                localAdbConnected = true,
+                localAdbEnabled = false
+            )
+        ).resolve()
+
+        assertEquals(ServiceState.DISABLED, state.stateOf(ElevatedManager.UFM_BUILTIN))
+        assertFalse(state.entry(ElevatedManager.UFM_BUILTIN).isActiveBackend)
     }
 }

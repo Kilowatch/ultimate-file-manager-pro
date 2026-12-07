@@ -1,5 +1,7 @@
 package za.kilowatch.ultimatefilemanager.storage
 
+import androidx.lifecycle.lifecycleScope
+
 import za.kilowatch.ultimatefilemanager.util.safeDirectoryPath
 
 import android.content.Context
@@ -186,28 +188,41 @@ class CategoryFilesActivity : AppCompatActivity() {
         return roots
     }
 
-    private fun openFile(file: File) {
-        // Try built-in viewer first
-        if (za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.openFile(this, file)) return
-
-        // Fall back to external app
-        try {
-            val extension = file.extension.lowercase()
-            val mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: "*/*"
-            val uri: Uri = FileProvider.getUriForFile(this, "${packageName}.fileprovider", file)
-            val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, mimeType)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                za.kilowatch.ultimatefilemanager.viewer.MediaIntentHelper.attachMediaExtras(this, file.name, file.length(), mimeType)
+    override fun onResume() {
+        super.onResume()
+        za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.syncAllPendingAsync(this) { syncedCount ->
+            if (syncedCount > 0 && !isFinishing && !isDestroyed) {
+                showSnackbar(getString(R.string.protected_file_synced_success))
             }
-            if (intent.resolveActivity(packageManager) != null) {
-                startActivity(intent)
-            } else {
-                showSnackbar(getString(R.string.no_app_found_to_open_this_file_type))
-            }
-        } catch (e: Exception) {
-            showSnackbar(getString(R.string.unable_to_open_file_emessage))
         }
+    }
+
+    private fun openFile(file: File) {
+        za.kilowatch.ultimatefilemanager.viewer.ProtectedFileOpener.openFile(
+            activity = this,
+            scope = lifecycleScope,
+            file = file,
+            onFallbackExternal = { resolvedFile ->
+                try {
+                    val extension = resolvedFile.extension.lowercase()
+                    val mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: "*/*"
+                    val uri: Uri = FileProvider.getUriForFile(this, "${packageName}.fileprovider", resolvedFile)
+                    val intent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, mimeType)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                        za.kilowatch.ultimatefilemanager.viewer.MediaIntentHelper.attachMediaExtras(this, resolvedFile.name, resolvedFile.length(), mimeType)
+                    }
+                    if (intent.resolveActivity(packageManager) != null) {
+                        startActivity(intent)
+                    } else {
+                        showSnackbar(getString(R.string.no_app_found_to_open_this_file_type))
+                    }
+                } catch (e: Exception) {
+                    val msg = e.localizedMessage ?: e.javaClass.simpleName
+                    showSnackbar(getString(R.string.unable_to_open_file_emessage, msg))
+                }
+            }
+        )
     }
 
     private fun showSnackbar(message: String) {

@@ -587,6 +587,9 @@ Junrar (com.github.junrar:junrar) — Java RAR 提取库。 （BSD-3 条款）
 libadb-android (com.github.MuntashirAkon) — Android 调试桥库，可安全连接到支持 ADB 的设备，以进行远程 shell 访问和基于证书的配对。 （阿帕奇-2.0）
 </item>
         <item>
+Conscrypt Android (org.conscrypt:conscrypt-android) — Java 安全提供程序，为本地无线调试配对提供 TLS 1.3 和密钥材料导出；版本 2.10.0。 （阿帕奇-2.0）
+</item>
+        <item>
 libsu (com.github.topjohnwu.libsu) — 完整的 Android su shell 和 root 服务解决方案。 （阿帕奇-2.0）
 </item>
         <item>
@@ -599,7 +602,7 @@ EdDSA for Java (net.i2p.crypto:eddsa) — Ed25519 SSH 密钥的 EdDSA（爱德�
 SLF4J Android (uk.uuid.slf4j:slf4j-android) — SSHD 库使用的 Android 日志记录绑定。 （麻省理工学院）
 </item>
         <item>
-BouncyCastle (org.bouncycastle) — 用于生成 RSA/EdDSA 密钥对和创建 X.509 证书的加密库；版本 1.83。 （麻省理工学院风格的许可证）
+BouncyCastle (org.bouncycastle) — 用于生成 RSA/EdDSA 密钥对和创建 X.509 证书的加密库； version 1.83. (MIT-style License)
 </item>
         <item>
 Google Play Billing Library — 处理可选的应用内小费购买；受 Google Play 隐私政策管辖。 （阿帕奇-2.0）

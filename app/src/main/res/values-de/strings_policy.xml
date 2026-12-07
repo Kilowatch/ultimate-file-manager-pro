@@ -587,6 +587,9 @@ Junrar (com.github.junrar:junrar) – Java RAR-Extraktionsbibliothek. (BSD-3-Kla
 libadb-android (com.github.MuntashirAkon) – Android Debug Bridge-Bibliothek, die sichere Verbindungen zu ADB-fähigen Geräten für Remote-Shell-Zugriff und zertifikatbasiertes Pairing ermöglicht. (Apache-2.0)
 </item>
         <item>
+Conscrypt Android (org.conscrypt:conscrypt-android) – Java-Sicherheitsanbieter, der TLS 1.3 und den Export von Schlüsselmaterial für die lokale drahtlose Debugging-Kopplung bereitstellt; Version 2.10.0. (Apache-2.0)
+</item>
+        <item>
 libsu (com.github.topjohnwu.libsu) – vollständige Android-SU-Shell- und Root-Service-Lösung. (Apache-2.0)
 </item>
         <item>
@@ -665,7 +668,7 @@ gifencoder (com.squareup:gifencoder) – reine Java-GIF-Kodierungsbibliothek zum
 AndroidX ExifInterface (androidx.exifinterface:exifinterface) – Bibliothek zum Lesen, Schreiben und Entfernen von EXIF- und GPS-Metadaten in den Bildformaten JPEG, PNG, WebP, HEIF und DNG. (Apache-2.0)
 </item>
         <item>
-Amazon Appstore SDK – verarbeitet optionale In-App-Tippkäufe auf Amazon-Geräten. (Eigentümer)
+Amazon Appstore SDK – verarbeitet optionale In-App-Trinkgeldkäufe auf Amazon-Geräten. (Eigentümer)
 </item>
         <item>
 jaudiotagger (com.github.AdrienPoupa:jaudiotagger) – Audio-Tagging-Bibliothek zum Lesen und Bearbeiten von Metadaten und Coverbildern in den Formaten MP3, FLAC, M4A, OGG, OPUS, WAV und WMA. (LGPL-3.0 / LGPL-2.1)

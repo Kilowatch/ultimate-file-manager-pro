@@ -587,6 +587,9 @@ Junrar (com.github.junrar:junrar) — Biblioteca de extração Java RAR. (BSD-3-
 libadb-android (com.github.MuntashirAkon) — Biblioteca Android Debug Bridge que permite conexões seguras a dispositivos habilitados para ADB para acesso remoto ao shell e emparelhamento baseado em certificado. (Apache-2.0)
 </item>
         <item>
+Conscrypt Android (org.conscrypt:conscrypt-android) — Provedor de segurança Java que fornece TLS 1.3 e exportação de material-chave para emparelhamento local de depuração sem fio; versão 2.10.0. (Apache-2.0)
+</item>
+        <item>
 libsu (com.github.topjohnwu.libsu) — solução completa de shell su para Android e serviço root. (Apache-2.0)
 </item>
         <item>

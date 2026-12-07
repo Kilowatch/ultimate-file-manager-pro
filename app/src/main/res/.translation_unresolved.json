@@ -76,7 +76,6 @@
         "androidsvg_comcaverock": "02440a504fda5895950728c7c722dce805cf6c56c44d1b5201d8fd7f323ef047",
         "q1f_mb": "5fe58f2902cce52974e2233e749e147ffb927fa61f9eb1ab223f08dc1bd1ed3b",
         "apng4android_comgithubpenfeizhou": "a922478aa6047dfccccc0b9023c990c5af82b504161d9aa821463e23d4755363",
-        "shizuku_subtitle": "bbc9fe23826d121bc999771b4c2acad22e64d6cbf19248c77cc853445256f1e8",
         "shizuku_manager_shizuku_title": "49137df6ac5efb9adb28afb3fb2e3fc5db910756daaf5320a10c711bf8e001c8",
         "shizuku_manager_shevery_title": "5ffa423f0020e40c9b5fb4dde3fcf71735eb75f13e1f09aaacd722b2e128ffe8",
         "shizuku_manager_porter_title": "6c060deeda6fd6fbca68da6ee2967b5e2872703cdd1c8b2a97c938d762bf43a7",
@@ -156,7 +155,9 @@
         "onboarding_tv_sample_photo": "d44de35d773a214185f27782c960f4a97a4c1f87b6a310044cc3b61ab1fd2a15",
         "onboarding_tv_storage_apps": "89dd748442c194857825848e1500abbbc5f52fb067ad27fb05dc9fb23eebba3b",
         "onboarding_tv_storage_manager": "8b2085f74dfa9c78a23b7d573c23d27d6d0b0e50c82a9b13138b193325be3814",
-        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408"
+        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
+        "shizuku_subtitle": "24beeaf497d35272ed0a68be620d8819e88a0f0acce89b261892bf0317061dbd",
+        "shizuku_header_subtitle": "b0a52a21c5ce240aae128c918756ab77a6b2a4bb5eafb2a2508f2b81d02c3d48"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -251,7 +252,6 @@
         "androidsvg_comcaverock": "02440a504fda5895950728c7c722dce805cf6c56c44d1b5201d8fd7f323ef047",
         "image_3": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
         "apng4android_comgithubpenfeizhou": "a922478aa6047dfccccc0b9023c990c5af82b504161d9aa821463e23d4755363",
-        "shizuku_subtitle": "bbc9fe23826d121bc999771b4c2acad22e64d6cbf19248c77cc853445256f1e8",
         "shizuku_manager_shizuku_title": "49137df6ac5efb9adb28afb3fb2e3fc5db910756daaf5320a10c711bf8e001c8",
         "shizuku_manager_shevery_title": "5ffa423f0020e40c9b5fb4dde3fcf71735eb75f13e1f09aaacd722b2e128ffe8",
         "shizuku_manager_porter_title": "6c060deeda6fd6fbca68da6ee2967b5e2872703cdd1c8b2a97c938d762bf43a7",
@@ -322,7 +322,8 @@
         "badge_points_format": "2ad19966c0f84b074738bb62e24adac415ea382c36f5de46ebeb702d8ce2086f",
         "custom_icon_points_format": "fdc8cd86ebde3699c7a4a1d3e1078746a4023aec6191997722a5ebe69bd1c6f1",
         "dialog_claim_gpa_hint": "66e724a6f0441c1390fa8cc188d5657a5f0f8f6dc3a64bb5379484983170191e",
-        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408"
+        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
+        "shizuku_subtitle": "24beeaf497d35272ed0a68be620d8819e88a0f0acce89b261892bf0317061dbd"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -763,7 +764,8 @@
         "exif_has_gps_badge": "d8c3cc94f3797da38138a97b6bf07e15c05759a9b674373fae119888c4f4e041",
         "onboarding_preview_sample_long_name": "abf61bee048a7b27c5a4f189202ef05108e6b1a4b188e4c184e5a78dfd1db98e",
         "onboarding_categorized_sub": "eef6c7f6ddd4067eb8afcea1a2104116ed5c09287b11433ed96a2b3c47cbb55c",
-        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408"
+        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
+        "shizuku_subtitle": "24beeaf497d35272ed0a68be620d8819e88a0f0acce89b261892bf0317061dbd"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -889,7 +891,8 @@
         "exif_has_gps_badge": "d8c3cc94f3797da38138a97b6bf07e15c05759a9b674373fae119888c4f4e041",
         "onboarding_preview_sample_long_name": "abf61bee048a7b27c5a4f189202ef05108e6b1a4b188e4c184e5a78dfd1db98e",
         "onboarding_categorized_sub": "eef6c7f6ddd4067eb8afcea1a2104116ed5c09287b11433ed96a2b3c47cbb55c",
-        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408"
+        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
+        "shizuku_subtitle": "24beeaf497d35272ed0a68be620d8819e88a0f0acce89b261892bf0317061dbd"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1426,7 +1429,6 @@
         "libadbandroid_comgithubmuntashirakon": "fd987f57b9ffa6b5e7ff7683c5c9c741777be21fd2ea2678321cdb77369dd55e",
         "androidsvg_comcaverock": "02440a504fda5895950728c7c722dce805cf6c56c44d1b5201d8fd7f323ef047",
         "apng4android_comgithubpenfeizhou": "a922478aa6047dfccccc0b9023c990c5af82b504161d9aa821463e23d4755363",
-        "shizuku_subtitle": "bbc9fe23826d121bc999771b4c2acad22e64d6cbf19248c77cc853445256f1e8",
         "shizuku_manager_shizuku_title": "49137df6ac5efb9adb28afb3fb2e3fc5db910756daaf5320a10c711bf8e001c8",
         "shizuku_manager_shevery_title": "5ffa423f0020e40c9b5fb4dde3fcf71735eb75f13e1f09aaacd722b2e128ffe8",
         "dlna_server_running": "f7d0944607e6be5c7eedac45a3a4d515cd1babad73bec09fc5536c0317bfde4a",
@@ -1473,7 +1475,8 @@
         "onboarding_preview_sample_long_name": "abf61bee048a7b27c5a4f189202ef05108e6b1a4b188e4c184e5a78dfd1db98e",
         "onboarding_preview_sample_hidden_name": "56d33966a076ac92d08050c7b00d77c395866d09571c0b885da2aafbc21f729d",
         "dialog_claim_gpa_hint": "66e724a6f0441c1390fa8cc188d5657a5f0f8f6dc3a64bb5379484983170191e",
-        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408"
+        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
+        "shizuku_subtitle": "24beeaf497d35272ed0a68be620d8819e88a0f0acce89b261892bf0317061dbd"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1628,7 +1631,6 @@
         "androidsvg_comcaverock": "02440a504fda5895950728c7c722dce805cf6c56c44d1b5201d8fd7f323ef047",
         "q1f_mb": "5fe58f2902cce52974e2233e749e147ffb927fa61f9eb1ab223f08dc1bd1ed3b",
         "apng4android_comgithubpenfeizhou": "a922478aa6047dfccccc0b9023c990c5af82b504161d9aa821463e23d4755363",
-        "shizuku_subtitle": "bbc9fe23826d121bc999771b4c2acad22e64d6cbf19248c77cc853445256f1e8",
         "shizuku_manager_shizuku_title": "49137df6ac5efb9adb28afb3fb2e3fc5db910756daaf5320a10c711bf8e001c8",
         "shizuku_manager_shevery_title": "5ffa423f0020e40c9b5fb4dde3fcf71735eb75f13e1f09aaacd722b2e128ffe8",
         "shizuku_manager_porter_title": "6c060deeda6fd6fbca68da6ee2967b5e2872703cdd1c8b2a97c938d762bf43a7",
@@ -1733,7 +1735,8 @@
         "dialog_claim_gpa_hint": "66e724a6f0441c1390fa8cc188d5657a5f0f8f6dc3a64bb5379484983170191e",
         "onboarding_tv_sample_photo": "d44de35d773a214185f27782c960f4a97a4c1f87b6a310044cc3b61ab1fd2a15",
         "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
-        "dlna_clipboard_label_server": "3de87480a23f3498f10e2d966867451e55e2df1a677e65341d18c95b0e72f6a6"
+        "dlna_clipboard_label_server": "3de87480a23f3498f10e2d966867451e55e2df1a677e65341d18c95b0e72f6a6",
+        "shizuku_subtitle": "24beeaf497d35272ed0a68be620d8819e88a0f0acce89b261892bf0317061dbd"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1779,8 +1782,7 @@
         "tc_permission_labels::__idx_10": "7dc954b6dc2394b40bc8c18d7ca26caa82751963ebe51ba0aeef923f98b19cd8",
         "tc_permission_labels::__idx_12": "bed61b4ca5114fde18c95a237deab077ff871db71ac725a8121c546c61b6eaeb",
         "tc_permission_labels::__idx_16": "2dc546112fb6c7e04ee08d0d3904a3848c08d645af149f6af215762685395049",
-        "pp_network_perm_labels::__idx_4": "a1d71dd09be5a4fb491cbe465c07b1c389ffdeff32d1a0242da191e148dedd84",
-        "tc_opensource::__idx_19": "c27fb30ac82bd2b3acf1de0c73745e61b349b00a22e4006dcac309c389b05551"
+        "pp_network_perm_labels::__idx_4": "a1d71dd09be5a4fb491cbe465c07b1c389ffdeff32d1a0242da191e148dedd84"
       }
     },
     "tr": {
@@ -1846,7 +1848,8 @@
         "dialog_claim_gpa_hint": "66e724a6f0441c1390fa8cc188d5657a5f0f8f6dc3a64bb5379484983170191e",
         "onboarding_tv_sample_report": "c5eb2e2f45c1c04755f38ac41245b057f5a81267509556d6d541a45e3a49e8fd",
         "onboarding_tv_sample_photo": "d44de35d773a214185f27782c960f4a97a4c1f87b6a310044cc3b61ab1fd2a15",
-        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408"
+        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
+        "shizuku_subtitle": "24beeaf497d35272ed0a68be620d8819e88a0f0acce89b261892bf0317061dbd"
       },
       "strings_policy.xml": {
         "policy_play_store_url": "f492aeea982e6bef3764b81b7d33b2b1138ecf7d84cbd878dfd53e76dffdc233",
@@ -1978,8 +1981,7 @@
         "tc_permission_labels::__idx_16": "2dc546112fb6c7e04ee08d0d3904a3848c08d645af149f6af215762685395049",
         "pp_network_perm_labels::__idx_4": "a1d71dd09be5a4fb491cbe465c07b1c389ffdeff32d1a0242da191e148dedd84",
         "tc_opensource::__idx_12": "8c481218d3859e853ff48550b9fa7312b5403283d906cd54a315eff183d72579",
-        "tc_opensource::__idx_13": "358f307518acb7513444b0d7e133c0460ef25563c7a098825eecbbdafcdceb2c",
-        "tc_opensource::__idx_33": "766a4eecf76f425c6d95bd9f983e1cae03e7a0157765124f916160af3239f9fb"
+        "tc_opensource::__idx_13": "358f307518acb7513444b0d7e133c0460ef25563c7a098825eecbbdafcdceb2c"
       }
     },
     "zh": {

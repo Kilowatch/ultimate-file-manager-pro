@@ -10,8 +10,9 @@ import za.kilowatch.ultimatefilemanager.ui.elevated.ElevatedManager
  */
 object ElevatedAccessPreferenceManager {
 
-    private const val PREFS_NAME = "elevated_access_preferences"
+    internal const val PREFS_NAME = "elevated_access_preferences"
     private const val KEY_PREFIX_ENABLED = "elevated_manager_enabled_"
+    private const val KEY_UFM_BUILTIN_ENABLED = "elevated_manager_enabled_UFM_BUILTIN"
 
     /**
      * Returns whether elevated access for the specified [manager] is enabled by the user.
@@ -30,5 +31,12 @@ object ElevatedAccessPreferenceManager {
             .edit()
             .putBoolean(KEY_PREFIX_ENABLED + manager.name, enabled)
             .apply()
+    }
+
+    fun isLocalAdbEnabled(context: Context): Boolean =
+        isManagerEnabled(context, ElevatedManager.UFM_BUILTIN)
+
+    fun setLocalAdbEnabled(context: Context, enabled: Boolean) {
+        setManagerEnabled(context, ElevatedManager.UFM_BUILTIN, enabled)
     }
 }

@@ -39,7 +39,8 @@ class UfmFileProvider : FileProvider() {
 
         // Case 1: Root path URI (content://.../root/data/adb/...)
         if (uriPath.startsWith("/root/")) {
-            val originalPath = uriPath.removePrefix("/root")
+            val originalPath = resolveSafeRootPath(ctx, uriPath)
+                ?: throw SecurityException("Blocked unsafe /root/ URI path")
             if (RootStagingManager.isRootFile(ctx, originalPath)) {
                 Log.d(TAG, "Intercepting openFile for root path: $originalPath (mode=$mode)")
                 val stagedFile = RootStagingManager.getOrStageFile(ctx, originalPath)
@@ -50,13 +51,47 @@ class UfmFileProvider : FileProvider() {
         }
 
         // Case 2: Staged file in cache path (content://.../cache/root_staging/...)
-        if (uriPath.contains("/root_staging/")) {
-            val relativePath = if (uriPath.startsWith("/cache/")) uriPath.removePrefix("/cache/") else "root_staging/" + uriPath.substringAfter("/root_staging/")
-            val stagedFile = File(ctx.cacheDir, relativePath)
+        if (uriPath.startsWith("/cache/root_staging/")) {
+            val stagedFile = resolveContainedFile(ctx.cacheDir, uriPath.removePrefix("/cache/"))
+            if (stagedFile == null || stagedFile.name == ProtectedFileStagingManager.META_FILE_NAME) {
+                throw SecurityException("Access denied to staging metadata or invalid staging path")
+            }
             val originalPath = RootStagingManager.getOriginalPathForStagedPath(stagedFile.absolutePath)
             if (originalPath != null && stagedFile.exists()) {
                 Log.d(TAG, "Serving staged cache file: ${stagedFile.absolutePath} for root: $originalPath (mode=$mode)")
                 return openStagedDescriptor(ctx, stagedFile, originalPath, mode)
+            }
+            throw FileNotFoundException("Staged root file not found")
+        }
+
+        // Case 2b: Unified protected staging cache file (content://.../cache/protected_staging/...)
+        val protectedPrefix = "/cache/${ProtectedFileStagingManager.STAGING_DIR_NAME}/"
+        if (uriPath.startsWith(protectedPrefix)) {
+            val stagedFile = resolveContainedFile(ctx.cacheDir, uriPath.removePrefix("/cache/"))
+            if (stagedFile == null || stagedFile.name == ProtectedFileStagingManager.META_FILE_NAME) {
+                throw SecurityException("Access denied to staging metadata or invalid staging path")
+            }
+            val originalPath = ProtectedFileStagingManager.getOriginalPathForStagedPath(stagedFile.absolutePath)
+            if (originalPath != null && stagedFile.exists()) {
+                Log.d(TAG, "Serving protected staged cache file: ${stagedFile.absolutePath} for: $originalPath (mode=$mode)")
+                return openProtectedStagedDescriptor(ctx, stagedFile, originalPath, mode)
+            }
+            throw FileNotFoundException("Staged protected file not found")
+        }
+
+        // Case 2c: Protected external Android/data or Android/obb URI (content://.../external/Android/data/...)
+        val resolvedExternal = resolveFileFromUri(ctx, uriPath)
+        var attemptedProtectedStaging = false
+        if (resolvedExternal != null && ShizukuShellWrapper.isProtectedPath(resolvedExternal.absolutePath)) {
+            attemptedProtectedStaging = true
+            val resolved = ProtectedFileStagingManager.resolveAuthorizedBackend(ctx, resolvedExternal)
+            if (resolved != null) {
+                val (backend, safUri) = resolved
+                val staged = ProtectedFileStagingManager.getOrStageBlocking(ctx, resolvedExternal.absolutePath, backend, safUri)
+                if (staged != null && staged.exists()) {
+                    Log.d(TAG, "Intercepting protected external URI for ${resolvedExternal.absolutePath} via $backend")
+                    return openProtectedStagedDescriptor(ctx, staged, resolvedExternal.absolutePath, mode)
+                }
             }
         }
 
@@ -70,8 +105,8 @@ class UfmFileProvider : FileProvider() {
                     (e.message?.contains("Permission denied", ignoreCase = true) == true)
 
             if (isPermissionError && uriPath.startsWith("/root/")) {
-                val originalPath = uriPath.removePrefix("/root")
-                if (RootShellWrapper.isAuthorized(ctx)) {
+                val originalPath = resolveSafeRootPath(ctx, uriPath)
+                if (originalPath != null && RootShellWrapper.isAuthorized(ctx)) {
                     Log.w(TAG, "super.openFile failed with permission error; falling back to RootStagingManager for $originalPath")
                     val staged = RootStagingManager.getOrStageFile(ctx, originalPath)
                     if (staged != null) {
@@ -79,8 +114,42 @@ class UfmFileProvider : FileProvider() {
                     }
                 }
             }
+            if (!attemptedProtectedStaging && isPermissionError && resolvedExternal != null &&
+                ShizukuShellWrapper.isProtectedPath(resolvedExternal.absolutePath)
+            ) {
+                val resolved = ProtectedFileStagingManager.resolveAuthorizedBackend(ctx, resolvedExternal)
+                if (resolved != null) {
+                    val staged = ProtectedFileStagingManager.getOrStageBlocking(ctx, resolvedExternal.absolutePath, resolved.first, resolved.second)
+                    if (staged != null && staged.exists()) {
+                        return openProtectedStagedDescriptor(ctx, staged, resolvedExternal.absolutePath, mode)
+                    }
+                }
+            }
             throw e
         }
+    }
+
+    private fun openProtectedStagedDescriptor(
+        context: android.content.Context,
+        stagedFile: File,
+        originalPath: String,
+        mode: String
+    ): ParcelFileDescriptor {
+        val modeBits = ParcelFileDescriptor.parseMode(mode)
+        // Only attach OnCloseListener when descriptor is opened with write access
+        if (!mode.contains('w', ignoreCase = true)) {
+            return ParcelFileDescriptor.open(stagedFile, modeBits)
+        }
+        val mainHandler = Handler(Looper.getMainLooper())
+        val onCloseListener = ParcelFileDescriptor.OnCloseListener { ioException ->
+            if (ioException == null) {
+                Log.d(TAG, "External app closed protected descriptor for $originalPath; syncing back")
+            } else {
+                Log.w(TAG, "External app closed protected descriptor with error for $originalPath: ${ioException.message}")
+            }
+            ProtectedFileStagingManager.syncBackAsync(context, originalPath)
+        }
+        return ParcelFileDescriptor.open(stagedFile, modeBits, mainHandler, onCloseListener)
     }
 
     private fun openStagedDescriptor(
@@ -125,27 +194,47 @@ class UfmFileProvider : FileProvider() {
         val cols = projection ?: defaultCols
 
         val isRootPath = uriPath.startsWith("/root/")
-        val isRootStaging = uriPath.contains("/root_staging/")
+        val isRootStaging = uriPath.startsWith("/cache/root_staging/")
+        val isProtectedStaging = uriPath.startsWith("/cache/${ProtectedFileStagingManager.STAGING_DIR_NAME}/")
 
         var resolvedFile: File? = null
         var isRootFile = false
+        var isProtectedStaged = false
         var originalPath: String? = null
 
         if (ctx != null && isRootPath) {
-            val rootOriginal = uriPath.removePrefix("/root")
+            val rootOriginal = resolveSafeRootPath(ctx, uriPath)
+                ?: return MatrixCursor(cols, 0)
             if (RootStagingManager.isRootFile(ctx, rootOriginal)) {
                 isRootFile = true
                 originalPath = rootOriginal
-                resolvedFile = RootStagingManager.getOrStageFile(ctx, rootOriginal) ?: File(rootOriginal)
+                resolvedFile = File(rootOriginal)
             }
         } else if (ctx != null && isRootStaging) {
-            val relativePath = if (uriPath.startsWith("/cache/")) uriPath.removePrefix("/cache/") else "root_staging/" + uriPath.substringAfter("/root_staging/")
-            val stagedFile = File(ctx.cacheDir, relativePath)
+            val stagedFile = resolveContainedFile(ctx.cacheDir, uriPath.removePrefix("/cache/"))
+            if (stagedFile == null || stagedFile.name == ProtectedFileStagingManager.META_FILE_NAME) {
+                return MatrixCursor(cols, 0)
+            }
             val rootOriginal = RootStagingManager.getOriginalPathForStagedPath(stagedFile.absolutePath)
             if (rootOriginal != null) {
                 isRootFile = true
                 originalPath = rootOriginal
                 resolvedFile = stagedFile
+            } else {
+                return MatrixCursor(cols, 0)
+            }
+        } else if (ctx != null && isProtectedStaging) {
+            val stagedFile = resolveContainedFile(ctx.cacheDir, uriPath.removePrefix("/cache/"))
+            if (stagedFile == null || stagedFile.name == ProtectedFileStagingManager.META_FILE_NAME) {
+                return MatrixCursor(cols, 0)
+            }
+            val orig = ProtectedFileStagingManager.getOriginalPathForStagedPath(stagedFile.absolutePath)
+            if (orig != null) {
+                isProtectedStaged = true
+                originalPath = orig
+                resolvedFile = stagedFile
+            } else {
+                return MatrixCursor(cols, 0)
             }
         }
 
@@ -153,21 +242,30 @@ class UfmFileProvider : FileProvider() {
             resolvedFile = resolveFileFromUri(ctx, uriPath)
         }
 
-        if (resolvedFile != null) {
+        if (resolvedFile != null && resolvedFile.name != ProtectedFileStagingManager.META_FILE_NAME) {
             val cursor = MatrixCursor(cols, 1)
             val row = cursor.newRow()
 
             val fileName = when {
-                isRootFile && originalPath != null -> File(originalPath).name
+                (isRootFile || isProtectedStaged) && originalPath != null -> File(originalPath).name
                 else -> resolvedFile.name
             }
             val fileSize = when {
                 isRootFile && originalPath != null && ctx != null ->
                     RootStagingManager.getStagedOrRootFileSize(ctx, originalPath)
+                isProtectedStaged -> resolvedFile.length()
+                ctx != null && ShizukuShellWrapper.isProtectedPath(resolvedFile.absolutePath) -> {
+                    val backend = ProtectedFileStagingManager.resolveAuthorizedBackend(ctx, resolvedFile)?.first
+                    if (backend != null) {
+                        ProtectedFileStagingManager.getStagedOrOriginalSize(ctx, resolvedFile.absolutePath, backend)
+                    } else {
+                        resolvedFile.length()
+                    }
+                }
                 else -> resolvedFile.length()
             }
             val filePath = when {
-                isRootFile && originalPath != null -> originalPath
+                (isRootFile || isProtectedStaged) && originalPath != null -> originalPath
                 else -> resolvedFile.absolutePath
             }
             val title = fileName.substringBeforeLast('.').ifBlank { fileName }
@@ -225,26 +323,58 @@ class UfmFileProvider : FileProvider() {
         }
     }
 
+    private fun resolveContainedFile(root: File, relativePath: String): File? {
+        return try {
+            val rootCanonical = root.canonicalFile
+            val candidate = File(rootCanonical, relativePath).canonicalFile
+            val rootPrefix = rootCanonical.path.trimEnd(File.separatorChar) + File.separator
+            if (candidate.path == rootCanonical.path || candidate.path.startsWith(rootPrefix)) {
+                candidate
+            } else {
+                Log.w(TAG, "Rejected path traversal URI outside ${rootCanonical.path}")
+                null
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /**
+     * Validates and canonicalizes a `/root/...` URI path, rejecting `..` path segments and
+     * blocking any target that resolves into UFM's own private application data directory.
+     */
+    private fun resolveSafeRootPath(context: android.content.Context, uriPath: String): String? {
+        return try {
+            val raw = uriPath.removePrefix("/root")
+            if (raw.isEmpty() || raw.split('/').any { it == ".." }) return null
+            val canonical = File(raw).canonicalFile.path
+            val appDataDir = File(context.applicationInfo.dataDir).canonicalFile.path.trimEnd(File.separatorChar)
+            if (canonical == appDataDir || canonical.startsWith("$appDataDir${File.separator}")) {
+                Log.w(TAG, "Blocked /root/ URI targeting app-private data directory")
+                return null
+            }
+            canonical
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     private fun resolveFileFromUri(context: android.content.Context, uriPath: String): File? {
         return try {
             when {
                 uriPath.startsWith("/external/") -> {
-                    val rel = uriPath.removePrefix("/external/")
-                    File(Environment.getExternalStorageDirectory(), rel)
+                    resolveContainedFile(Environment.getExternalStorageDirectory(), uriPath.removePrefix("/external/"))
                 }
                 uriPath.startsWith("/root/") -> {
-                    val rel = uriPath.removePrefix("/root/")
-                    File("/$rel")
+                    resolveSafeRootPath(context, uriPath)?.let { File(it) }
                 }
                 uriPath.startsWith("/cache/") -> {
-                    val rel = uriPath.removePrefix("/cache/")
-                    File(context.cacheDir, rel)
+                    resolveContainedFile(context.cacheDir, uriPath.removePrefix("/cache/"))
                 }
                 uriPath.startsWith("/files/") -> {
-                    val rel = uriPath.removePrefix("/files/")
-                    File(context.filesDir, rel)
+                    resolveContainedFile(context.filesDir, uriPath.removePrefix("/files/"))
                 }
-                else -> File(uriPath)
+                else -> null
             }
         } catch (_: Exception) {
             null

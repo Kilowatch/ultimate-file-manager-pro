@@ -9553,7 +9553,7 @@ Box — сессия истекла
 Расширенный доступ
 </string>
     <string name="shizuku_subtitle">
-Портер / Шизуку / Шевери
+УФМ / Портер / Шизуку / Шевери
 </string>
     <!-- USB Access Guidance for Fire TV / FireOS (SELinux restricted) -->
     <string name="shizuku_usb_access_title">
@@ -9635,10 +9635,10 @@ UFM требуется авторизация для выполнения рас
 ADB не подключён. Подключитесь через ADB-терминал, чтобы автоматически включить расширенный доступ.
 </string>
     <string name="shizuku_header_subtitle">
-Службы Porter, Shizuku и Shevery
+Встроенный UFM, Porter, Shizuku и Shevery
 </string>
     <string name="shizuku_status_not_installed_desc">
-Установите Porter, Shizuku или Shevery, чтобы разблокировать защищённые папки Android/data и операции с повышенными правами без root.
+Подключите встроенный UFM или установите Porter, Shizuku или Shevery, чтобы разблокировать защищенные папки Android/данных и выполнять операции с повышенными правами без рута.
 </string>
     <string name="shizuku_status_stopped_desc">
 Расширенная служба установлена, но в данный момент не запущена. Запустите службу через беспроводную отладку или приложение-менеджер.
@@ -19020,6 +19020,169 @@ Your tip has been confirmed! У вас уже есть анонимный про
 </string>
     <string name="action_undo">
 Отменить
+</string>
+
+    <!-- UFM Built-in Elevated Access (Local Wireless ADB) -->
+    <string name="elevated_ufm_builtin_title">
+Встроенный UFM (беспроводной ADB)
+</string>
+    <string name="elevated_ufm_builtin_desc">
+Встроенный повышенный доступ через беспроводную отладку — стороннее приложение не требуется.
+</string>
+    <string name="elevated_ufm_state_not_paired">
+Не в паре
+</string>
+    <string name="elevated_ufm_state_searching">
+Поиск службы сопряжения…
+</string>
+    <string name="elevated_ufm_state_wireless_off">
+Беспроводная отладка выключена
+</string>
+    <string name="elevated_ufm_state_connected">
+Подключено (локальный беспроводной ADB)
+</string>
+    <string name="elevated_ufm_btn_pair">
+Парная беспроводная отладка
+</string>
+    <string name="elevated_ufm_btn_cancel_pairing">
+Отменить сопряжение
+</string>
+    <string name="elevated_ufm_btn_reconnect">
+Восстановить соединение
+</string>
+    <string name="elevated_ufm_btn_open_wireless_debugging">
+Открытая беспроводная отладка
+</string>
+    <string name="elevated_ufm_btn_forget_repair">
+Забыть/восстановить соединение
+</string>
+    <string name="elevated_ufm_unpaired_toast">
+UFM Встроенное сопряжение удалено
+</string>
+    <string name="elevated_ufm_reconnected_toast">
+Подключен к локальной беспроводной отладке
+</string>
+    <string name="elevated_ufm_reconnect_failed_toast">
+Не удалось подключиться. Убедитесь, что беспроводная отладка включена и Wi-Fi подключен.
+</string>
+    <string name="elevated_ufm_notif_permission_rationale">
+Разрешение на уведомление необходимо, чтобы вы могли ввести 6-значный код сопряжения беспроводной отладки, не выходя из настроек.
+</string>
+    <string name="elevated_ufm_dev_options_hint">
+Включите беспроводную отладку и нажмите «Подключить устройство с помощью кода сопряжения».
+</string>
+
+    <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
+    <string name="local_adb_pairing_channel_name">
+Сопряжение для беспроводной отладки
+</string>
+    <string name="local_adb_pairing_channel_desc">
+Обнаруживает экран кода сопряжения беспроводной отладки, поэтому вы можете ввести 6-значный код непосредственно из панели уведомлений.
+</string>
+    <string name="local_adb_pairing_searching_title">
+Поиск службы сопряжения…
+</string>
+    <string name="local_adb_pairing_searching_text">
+Откройте «Параметры разработчика» → «Беспроводная отладка» → «Сопряжение устройства с кодом сопряжения».
+</string>
+    <string name="local_adb_pairing_found_title">
+Служба сопряжения найдена
+</string>
+    <string name="local_adb_pairing_found_text">
+Нажмите «Ввести код» ниже и введите 6-значный код сопряжения, показанный на экране.
+</string>
+    <string name="local_adb_pairing_action_enter_code">
+Введите код сопряжения
+</string>
+    <string name="local_adb_pairing_code_hint">
+6-значный код сопряжения
+</string>
+    <string name="local_adb_pairing_action_cancel">
+Отмена
+</string>
+    <string name="local_adb_pairing_in_progress_title">
+Сопряжение с беспроводной отладкой…
+</string>
+    <string name="local_adb_pairing_success_title">
+Встроенный UFM с повышенными правами доступа готов
+</string>
+    <string name="local_adb_pairing_success_text">
+Сопряжение успешно! Теперь вы можете просматривать и открывать папки Android/data и obb.
+</string>
+    <string name="local_adb_pairing_failed_title">
+Сопряжение не удалось
+</string>
+    <string name="local_adb_pairing_failed_text">
+Неверный или просроченный код. Нажмите «Ввести код сопряжения», чтобы повторить попытку.
+</string>
+    <string name="local_adb_pairing_timeout_text">
+Сопряжение слушателя остановлено после 5 минут бездействия.
+</string>
+
+    <!-- Protected Data Folder Access, Staging & Save-Back -->
+    <string name="protected_access_dialog_title">
+Требуется доступ к защищенной папке
+</string>
+    <string name="protected_access_dialog_desc_data">
+Android ограничивает прямой доступ к файлам в Android/data и Android/obb. Включите встроенный расширенный доступ UFM (или Porter/Shizuku), чтобы открывать и редактировать файлы здесь.
+</string>
+    <string name="protected_access_dialog_desc_root">
+Для открытия или изменения файлов в этом системном каталоге необходим root-доступ. Убедитесь, что к UFM предоставлен root-доступ.
+</string>
+    <string name="protected_access_dialog_desc_revoked">
+Повышенный доступ в настоящее время неактивен или отозван. Повторно включите повышенный доступ, чтобы открыть этот защищенный файл.
+</string>
+    <string name="protected_access_btn_elevated">
+Включить повышенный доступ
+</string>
+    <string name="protected_access_btn_saf">
+Предоставить доступ к папке (SAF)
+</string>
+    <string name="protected_access_btn_root">
+Открыть корневые настройки
+</string>
+    <string name="protected_access_btn_dismiss">
+Увольнять
+</string>
+
+    <string name="protected_staging_title">
+Подготовка защищенного файла…
+</string>
+    <string name="protected_staging_progress_bytes">%1$s / %2$s</string>
+    <string name="protected_staging_insufficient_space">
+Недостаточно свободного места для открытия этого файла (требуется размер файла плюс 100 МБ свободного места).
+</string>
+    <string name="protected_staging_cancelled">
+Открытие файла отменено
+</string>
+    <string name="protected_staging_failed">
+Невозможно подготовить защищенный файл: %1$s
+</string>
+    <string name="protected_file_synced_success">
+Изменения защищенного файла сохраняются обратно.
+</string>
+
+    <string name="protected_save_error_title">
+Не удалось сохранить в защищенную папку
+</string>
+    <string name="protected_save_error_desc">
+Ваши несохраненные изменения по-прежнему сохраняются в редакторе.\n
+\n
+Причина: %1$s
+</string>
+    <string name="protected_save_btn_retry">
+Повторить попытку сохранения
+</string>
+    <string name="protected_save_btn_reauthorize">
+Повторно авторизовать доступ
+</string>
+    <string name="protected_save_btn_save_as">
+Сохранить как…
+</string>
+
+    <!-- Settings Backup -->
+    <string name="backup_pref_elevated_access">
+Настройки расширенного доступа
 </string>
 </resources>
 

@@ -152,6 +152,9 @@ class ElevatedAccessActivity : AppCompatActivity() {
     /** The manager whose card was tapped while a start attempt is running, or null. */
     private var startingManager: ElevatedManager? = null
     private var startingDialog: AlertDialog? = null
+    private var authDialog: AlertDialog? = null
+    private var disconnectDialog: AlertDialog? = null
+    private var refreshJob: kotlinx.coroutines.Job? = null
 
     private var statusAnimator: ObjectAnimator? = null
 
@@ -172,6 +175,16 @@ class ElevatedAccessActivity : AppCompatActivity() {
 
     /** The manager the hero panel currently describes. Kept so its button knows its target. */
     private var heroState: ManagerState? = null
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            launchMobileWirelessPairing()
+        } else {
+            Toast.makeText(this, R.string.elevated_ufm_notif_permission_rationale, Toast.LENGTH_LONG).show()
+        }
+    }
 
     /**
      * System reads, behind the same seam the resolver's unit tests use. A `status` screen must not
@@ -234,12 +247,21 @@ class ElevatedAccessActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                try {
-                    Porter.connection.collect {
+                launch {
+                    try {
+                        Porter.connection.collect {
+                            refresh()
+                        }
+                    } catch (ce: kotlinx.coroutines.CancellationException) {
+                        throw ce
+                    } catch (e: Throwable) {
+                        Log.w("ElevatedAccess", "Porter.connection collection failed: ${e.message}")
+                    }
+                }
+                launch {
+                    za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.state.collect {
                         refresh()
                     }
-                } catch (e: Throwable) {
-                    Log.w("ElevatedAccess", "Porter.connection collection failed: ${e.message}")
                 }
             }
         }
@@ -249,6 +271,15 @@ class ElevatedAccessActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // If UFM Built-in is paired & enabled, lazily try connecting when returning from Settings
+        if (za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isPaired(this) &&
+            ElevatedAccessPreferenceManager.isLocalAdbEnabled(this) &&
+            !za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isConnected()
+        ) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.ensureConnected(applicationContext)
+            }
+        }
         // FR-11: a user who installs a manager and comes back sees its real icon and state without
         // restarting UFM. Nothing needs invalidating by hand — the resolver re-reads the system.
         refresh()
@@ -256,10 +287,16 @@ class ElevatedAccessActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        refreshJob?.cancel()
+        refreshJob = null
         statusAnimator?.cancel()
         statusAnimator = null
         startingDialog?.dismiss()
         startingDialog = null
+        authDialog?.dismiss()
+        authDialog = null
+        disconnectDialog?.dismiss()
+        disconnectDialog = null
     }
 
     // ── Card construction ───────────────────────────────────────────────────
@@ -277,7 +314,8 @@ class ElevatedAccessActivity : AppCompatActivity() {
         cardRenderers.clear()
 
         val inflater = LayoutInflater.from(this)
-        ElevatedManager.entries.forEach { manager ->
+        val showBuiltIn = za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isSupported()
+        ElevatedManager.entries.filter { !it.isBuiltIn || showBuiltIn }.forEach { manager ->
             val viewRefs = if (isTv) {
                 ElevatedAccessViewRefs.from(
                     ItemElevatedManagerTvBinding.inflate(inflater, container, false)
@@ -312,11 +350,14 @@ class ElevatedAccessActivity : AppCompatActivity() {
         // hide the description for a read that takes milliseconds.
         if (!hasRenderedResolvedState) renderDetecting()
 
-        lifecycleScope.launch {
+        refreshJob?.cancel()
+        refreshJob = lifecycleScope.launch {
             try {
                 // Binding and launcher-icon reads are IPC and disk; keep them off the main thread.
                 val state = withContext(Dispatchers.IO) { resolver.resolve() }
                 render(state)
+            } catch (ce: kotlinx.coroutines.CancellationException) {
+                throw ce
             } catch (e: Throwable) {
                 Log.w("ElevatedAccess", "refresh resolve failed: ${e.message}")
             }
@@ -419,7 +460,9 @@ class ElevatedAccessActivity : AppCompatActivity() {
      * problem.
      */
     private fun heroManagerFor(state: ElevatedAccessUiState): ManagerState =
-        state.managers.firstOrNull { it.serviceState == ServiceState.CONNECTED }
+        state.managers.firstOrNull { it.serviceState == ServiceState.CONNECTED && it.isActiveBackend }
+            ?: state.managers.firstOrNull { it.serviceState == ServiceState.CONNECTED }
+            ?: state.managers.firstOrNull { it.serviceState == ServiceState.SEARCHING_PAIRING }
             ?: state.managers.firstOrNull {
                 it.isActiveBackend && it.serviceState != ServiceState.NOT_INSTALLED
             }
@@ -463,12 +506,47 @@ class ElevatedAccessActivity : AppCompatActivity() {
                 enableIconRes = R.drawable.ic_check_circle
             }
 
+            ServiceState.NOT_PAIRED -> {
+                titleRes = R.string.elevated_ufm_state_not_paired
+                badgeRes = R.string.shizuku_badge_stopped
+                descriptionRes = R.string.elevated_ufm_builtin_desc
+                showEnable = true
+                enableLabelRes = R.string.elevated_ufm_btn_pair
+                enableIconRes = R.drawable.ic_shield_protected
+            }
+
+            ServiceState.SEARCHING_PAIRING -> {
+                titleRes = R.string.elevated_ufm_state_searching
+                badgeRes = R.string.shizuku_badge_auth_needed
+                descriptionRes = R.string.local_adb_pairing_searching_text
+                showEnable = true
+                enableLabelRes = R.string.elevated_ufm_btn_cancel_pairing
+                enableIconRes = R.drawable.ic_shield_protected
+            }
+
+            ServiceState.DISABLED -> {
+                titleRes = R.string.elevated_ufm_state_disabled
+                badgeRes = R.string.elevated_ufm_badge_disabled
+                descriptionRes = R.string.elevated_ufm_desc_disabled
+                showEnable = true
+                enableLabelRes = R.string.elevated_ufm_btn_enable
+                enableIconRes = R.drawable.ic_shield_check
+            }
+
             ServiceState.NOT_RUNNING -> {
-                titleRes = R.string.shizuku_service_not_running
+                titleRes = if (hero.manager.isBuiltIn) {
+                    R.string.elevated_ufm_state_wireless_off
+                } else {
+                    R.string.shizuku_service_not_running
+                }
                 badgeRes = R.string.shizuku_badge_stopped
                 descriptionRes = R.string.shizuku_status_stopped_desc
                 showEnable = true
-                enableLabelRes = R.string.shizuku_btn_start_service
+                enableLabelRes = if (hero.manager.isBuiltIn) {
+                    R.string.elevated_ufm_btn_reconnect
+                } else {
+                    R.string.shizuku_btn_start_service
+                }
                 enableIconRes = R.drawable.ic_lightning
             }
 
@@ -555,8 +633,11 @@ class ElevatedAccessActivity : AppCompatActivity() {
 
     private fun heroBadgeBackgroundFor(state: ServiceState): Int = when (state) {
         ServiceState.CONNECTED -> R.drawable.bg_badge_connected
-        ServiceState.RUNNING_UNAUTHORIZED -> R.drawable.bg_status_badge_accent
-        ServiceState.NOT_RUNNING -> R.drawable.bg_badge_inactive
+        ServiceState.RUNNING_UNAUTHORIZED,
+        ServiceState.SEARCHING_PAIRING -> R.drawable.bg_status_badge_accent
+        ServiceState.NOT_RUNNING,
+        ServiceState.NOT_PAIRED,
+        ServiceState.DISABLED -> R.drawable.bg_badge_inactive
         ServiceState.NOT_INSTALLED,
         ServiceState.UNKNOWN -> R.drawable.bg_badge_unavailable
     }
@@ -576,23 +657,44 @@ class ElevatedAccessActivity : AppCompatActivity() {
         }
         refs.serviceInfoCard.visibility = View.VISIBLE
         refs.serviceProviderValue.setText(hero.manager.titleRes)
-        refs.servicePermissionValue.setText(R.string.shizuku_permission_granted_api)
+        refs.servicePermissionValue.setText(
+            if (hero.manager.isBuiltIn) R.string.elevated_ufm_state_connected
+            else R.string.shizuku_permission_granted_api
+        )
         refs.servicePermissionValue.setTextColor(ColorblindPalette.shizukuOk(this))
     }
 
     private fun heroAccentFor(state: ServiceState): Int = when (state) {
         ServiceState.CONNECTED -> ColorblindPalette.shizukuOk(this)
-        ServiceState.RUNNING_UNAUTHORIZED -> ColorblindPalette.focusAccent(this)
+        ServiceState.RUNNING_UNAUTHORIZED,
+        ServiceState.SEARCHING_PAIRING -> ColorblindPalette.focusAccent(this)
         ServiceState.NOT_RUNNING -> ColorblindPalette.statusWarning(this)
         ServiceState.NOT_INSTALLED -> ColorblindPalette.shizukuError(this)
         // Neutral on purpose: UFM cannot observe this manager, so colouring the statement would
         // assert something it does not know. Same rule as ElevatedAccessRenderer.bindStateLine.
-        ServiceState.UNKNOWN -> heroNeutralColor
+        ServiceState.UNKNOWN,
+        ServiceState.NOT_PAIRED,
+        ServiceState.DISABLED -> heroNeutralColor
     }
 
     // ── Actions ─────────────────────────────────────────────────────────────
 
     private fun onManagerAction(manager: ElevatedManager, state: ServiceState) {
+        if (manager.isBuiltIn) {
+            when (state) {
+                ServiceState.NOT_PAIRED -> startLocalAdbPairing()
+                ServiceState.SEARCHING_PAIRING -> {
+                    za.kilowatch.ultimatefilemanager.network.LocalAdbPairingService.cancel(this)
+                    refresh()
+                }
+                ServiceState.NOT_RUNNING -> reconnectLocalAdb()
+                ServiceState.CONNECTED -> onToggleAppAccess(manager, false)
+                ServiceState.DISABLED -> enableAppAccess(manager)
+                else -> Unit
+            }
+            return
+        }
+
         when (state) {
             // FR-15: confirm, then trigger that manager's permission request.
             ServiceState.RUNNING_UNAUTHORIZED -> showAuthDialog()
@@ -602,16 +704,95 @@ class ElevatedAccessActivity : AppCompatActivity() {
 
             // The renderer offers no action in these states, so there is nothing to do.
             ServiceState.CONNECTED,
+            ServiceState.DISABLED,
             ServiceState.UNKNOWN,
-            ServiceState.NOT_INSTALLED -> Unit
+            ServiceState.NOT_INSTALLED,
+            ServiceState.NOT_PAIRED,
+            ServiceState.SEARCHING_PAIRING -> Unit
+        }
+    }
+
+    private fun startLocalAdbPairing() {
+        if (isTv) {
+            val intent = Intent(this, za.kilowatch.ultimatefilemanager.ui.AdbPairingTvActivity::class.java).apply {
+                putExtra(za.kilowatch.ultimatefilemanager.ui.AdbPairingTvActivity.EXTRA_LOCAL_ELEVATED_MODE, true)
+            }
+            startActivity(intent)
+            return
+        }
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+            androidx.core.content.ContextCompat.checkSelfPermission(
+                this,
+                android.Manifest.permission.POST_NOTIFICATIONS
+            ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            return
+        }
+        launchMobileWirelessPairing()
+    }
+
+    private fun launchMobileWirelessPairing() {
+        // Start foreground service while UFM is in the foreground (Android 14+ FGS requirement)
+        za.kilowatch.ultimatefilemanager.network.LocalAdbPairingService.start(this)
+        Toast.makeText(this, R.string.elevated_ufm_dev_options_hint, Toast.LENGTH_LONG).show()
+        openDeveloperOptions()
+    }
+
+    private fun openDeveloperOptions() {
+        try {
+            startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private fun reconnectLocalAdb() {
+        ElevatedAccessPreferenceManager.setLocalAdbEnabled(this, true)
+        lifecycleScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.ensureConnected(applicationContext)
+            }
+            Toast.makeText(
+                this@ElevatedAccessActivity,
+                if (ok) R.string.elevated_ufm_reconnected_toast else R.string.elevated_ufm_reconnect_failed_toast,
+                Toast.LENGTH_SHORT
+            ).show()
+            refresh()
         }
     }
 
     private fun onManagerDownload(manager: ElevatedManager) {
+        if (manager.isBuiltIn) {
+            disconnectDialog?.dismiss()
+            disconnectDialog = za.kilowatch.ultimatefilemanager.ui.UfmDialogHelper.showConfirmation(
+                context = this,
+                title = getString(R.string.elevated_ufm_forget_confirm_title),
+                message = getString(R.string.elevated_ufm_forget_confirm_desc),
+                iconRes = R.drawable.ic_warning,
+                positiveText = getString(R.string.elevated_ufm_forget_btn),
+                negativeText = getString(R.string.cancel),
+                onPositive = {
+                    za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.forgetPairing(this)
+                    ElevatedAccessPreferenceManager.setLocalAdbEnabled(this, true)
+                    Toast.makeText(this, R.string.elevated_ufm_unpaired_toast, Toast.LENGTH_SHORT).show()
+                    refresh()
+                },
+                onNegative = {}
+            )
+            return
+        }
         ElevatedAppDownloadManager.startDownloadFlow(this, manager.toDownloadableApp())
     }
 
     private fun onManagerOpen(manager: ElevatedManager) {
+        if (manager.isBuiltIn) {
+            openDeveloperOptions()
+            return
+        }
         openManagerApp(manager)
     }
 
@@ -743,6 +924,7 @@ class ElevatedAccessActivity : AppCompatActivity() {
         // Action to the receiver that handles it. Every one of these receivers is `exported`, which
         // is why an explicit component is enough and no permission is needed to address it.
         val (action, receiverClass) = when (manager) {
+            ElevatedManager.UFM_BUILTIN,
             ElevatedManager.PORTER -> return
             ElevatedManager.SHIZUKU ->
                 "moe.shizuku.privileged.api.START" to
@@ -785,6 +967,7 @@ class ElevatedAccessActivity : AppCompatActivity() {
             }
         }
         val action = when (manager) {
+            ElevatedManager.UFM_BUILTIN -> return
             ElevatedManager.PORTER -> "eu.darken.porter.sdk.action.BINDER_RECEIVED"
             ElevatedManager.SHIZUKU,
             ElevatedManager.SHEVERY -> "moe.shizuku.api.action.BINDER_RECEIVED"
@@ -807,6 +990,7 @@ class ElevatedAccessActivity : AppCompatActivity() {
 
     private fun ElevatedManager.toDownloadableApp(): ElevatedAppDownloadManager.ElevatedApp =
         when (this) {
+            ElevatedManager.UFM_BUILTIN,
             ElevatedManager.PORTER -> ElevatedAppDownloadManager.ElevatedApp.PORTER
             ElevatedManager.SHIZUKU -> ElevatedAppDownloadManager.ElevatedApp.SHIZUKU
             ElevatedManager.SHEVERY -> ElevatedAppDownloadManager.ElevatedApp.SHEVERY
@@ -818,7 +1002,8 @@ class ElevatedAccessActivity : AppCompatActivity() {
         val managerTitle = getString(manager.titleRes)
         if (!enable) {
             // Confirm with user before disconnecting elevated access
-            za.kilowatch.ultimatefilemanager.ui.UfmDialogHelper.showConfirmation(
+            disconnectDialog?.dismiss()
+            disconnectDialog = za.kilowatch.ultimatefilemanager.ui.UfmDialogHelper.showConfirmation(
                 context = this,
                 title = getString(R.string.elevated_disconnect_confirm_title),
                 message = getString(R.string.elevated_disconnect_confirm_desc, managerTitle),
@@ -827,7 +1012,9 @@ class ElevatedAccessActivity : AppCompatActivity() {
                 negativeText = getString(R.string.cancel),
                 onPositive = { disconnectAppAccess(manager) },
                 onNegative = { refresh() }
-            )
+            )?.apply {
+                setOnCancelListener { refresh() }
+            }
         } else {
             enableAppAccess(manager)
         }
@@ -837,7 +1024,13 @@ class ElevatedAccessActivity : AppCompatActivity() {
         val managerTitle = getString(manager.titleRes)
         lifecycleScope.launch {
             try {
-                ElevatedAccessPreferenceManager.setManagerEnabled(this@ElevatedAccessActivity, manager, false)
+                if (manager.isBuiltIn) {
+                    // Disable in UFM preferences without forgetting pairing or tearing down the
+                    // background daemon, so re-enabling later is instant and needs no re-pairing.
+                    ElevatedAccessPreferenceManager.setLocalAdbEnabled(this@ElevatedAccessActivity, false)
+                } else {
+                    ElevatedAccessPreferenceManager.setManagerEnabled(this@ElevatedAccessActivity, manager, false)
+                }
                 refresh()
                 Toast.makeText(
                     this@ElevatedAccessActivity,
@@ -854,6 +1047,14 @@ class ElevatedAccessActivity : AppCompatActivity() {
         val managerTitle = getString(manager.titleRes)
         lifecycleScope.launch {
             try {
+                if (manager.isBuiltIn) {
+                    ElevatedAccessPreferenceManager.setLocalAdbEnabled(this@ElevatedAccessActivity, true)
+                    withContext(Dispatchers.IO) {
+                        za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.ensureConnected(applicationContext)
+                    }
+                    refresh()
+                    return@launch
+                }
                 ElevatedAccessPreferenceManager.setManagerEnabled(this@ElevatedAccessActivity, manager, true)
 
                 // If root is authorized, grant permission via su shell

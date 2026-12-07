@@ -6,6 +6,15 @@ import android.graphics.drawable.Drawable
  * What UFM can say about one manager's daemon and its own authorization (FR-12).
  */
 enum class ServiceState {
+    /** Built-in Wireless ADB has not been paired with this device yet. */
+    NOT_PAIRED,
+
+    /** Built-in Wireless ADB is actively listening for the pairing code dialog. */
+    SEARCHING_PAIRING,
+
+    /** Paired/configured, but explicitly disabled by the user (can re-enable without re-pairing). */
+    DISABLED,
+
     /** Not installed — the card offers a download instead of an action. */
     NOT_INSTALLED,
 
@@ -74,17 +83,19 @@ data class ElevatedAccessUiState(
          * Built from the enum rather than hardcoded so the loading screen cannot disagree with the
          * resolved one about which managers exist or what order they go in.
          */
-        fun loading(): ElevatedAccessUiState = ElevatedAccessUiState(
+        fun loading(includeBuiltIn: Boolean = true): ElevatedAccessUiState = ElevatedAccessUiState(
             loading = true,
-            managers = ElevatedManager.entries.map { manager ->
-                ManagerState(
-                    manager = manager,
-                    installed = false,
-                    launcherIcon = null,
-                    serviceState = ServiceState.NOT_INSTALLED,
-                    isActiveBackend = false
-                )
-            },
+            managers = ElevatedManager.entries
+                .filter { !it.isBuiltIn || includeBuiltIn }
+                .map { manager ->
+                    ManagerState(
+                        manager = manager,
+                        installed = manager.isBuiltIn,
+                        launcherIcon = null,
+                        serviceState = if (manager.isBuiltIn) ServiceState.NOT_PAIRED else ServiceState.NOT_INSTALLED,
+                        isActiveBackend = false
+                    )
+                },
             waitingForPorter = false
         )
     }

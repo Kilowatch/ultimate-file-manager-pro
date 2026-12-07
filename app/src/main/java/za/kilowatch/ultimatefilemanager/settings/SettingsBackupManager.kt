@@ -320,6 +320,10 @@ object SettingsBackupManager {
             za.kilowatch.ultimatefilemanager.download.DownloadPreferencesManager.PREFS_NAME,
             context.getString(R.string.backup_pref_download_manager)
         )
+        add(
+            ElevatedAccessPreferenceManager.PREFS_NAME,
+            context.getString(R.string.backup_pref_elevated_access)
+        )
 
         val shares = NetworkShareRepository.getInstance(context).getAll()
         for (share in shares) {
@@ -655,7 +659,8 @@ object SettingsBackupManager {
                 "prefs_duplicate_retention" to R.string.backup_pref_duplicate_retention,
                 EmptyFolderCleanerPreferenceManager.PREFS_NAME to R.string.backup_pref_empty_folder_cleaner,
                 "viewer_transfer_prefs"     to R.string.backup_pref_viewer_transfer,
-                za.kilowatch.ultimatefilemanager.download.DownloadPreferencesManager.PREFS_NAME to R.string.backup_pref_download_manager
+                za.kilowatch.ultimatefilemanager.download.DownloadPreferencesManager.PREFS_NAME to R.string.backup_pref_download_manager,
+                ElevatedAccessPreferenceManager.PREFS_NAME to R.string.backup_pref_elevated_access
             )
             while (keys.hasNext()) {
                 val key = keys.next()
@@ -742,9 +747,25 @@ object SettingsBackupManager {
 
                 val prefsObj = root.optJSONObject("shared_preferences")
                 if (prefsObj != null) {
+                    val blockedDeviceLocalPrefs = setOf(
+                        "adb_keys_secure",
+                        "adb_keys",
+                        "local_adb_device_state",
+                        "vault_prefs",
+                        "file_server_prefs",
+                        "acceptance_prefs"
+                    )
                     val keys = prefsObj.keys()
                     while (keys.hasNext()) {
                         val prefsName = keys.next()
+                        if (prefsName in blockedDeviceLocalPrefs ||
+                            prefsName.contains('/') ||
+                            prefsName.contains('\\') ||
+                            prefsName.contains("..")
+                        ) {
+                            android.util.Log.w("SettingsBackupManager", "Skipping protected/invalid prefs during restore: $prefsName")
+                            continue
+                        }
                         val fileObj = prefsObj.getJSONObject(prefsName)
                         if (prefsName == "ufm_folder_sort_prefs") {
                             val map = mutableMapOf<String, Any?>()

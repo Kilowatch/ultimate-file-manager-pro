@@ -158,39 +158,16 @@
                             android:layout_marginStart="14dp"
                             android:orientation="vertical">
 
-                            <LinearLayout
+                            <TextView
+                                android:id="@+id/txtHeroAppName"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:orientation="horizontal"
-                                android:gravity="center_vertical">
-
-                                <TextView
-                                    android:id="@+id/txtHeroAppName"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:textColor="@color/tv_text_secondary"
-                                    android:textSize="13sp"
-                                    android:fontFamily="sans-serif-bold"
-                                    android:maxLines="1"
-                                    android:ellipsize="end"
-                                    tools:text="Porter" />
-
-                                <TextView
-                                    android:id="@+id/txtStatusBadge"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="8dp"
-                                    android:background="@drawable/bg_status_badge_accent"
-                                    android:paddingHorizontal="10dp"
-                                    android:paddingVertical="3dp"
-                                    android:text="@string/shizuku_badge_unavailable"
-                                    android:textColor="@color/tv_text_primary"
-                                    android:textSize="11sp"
-                                    android:fontFamily="sans-serif-black"
-                                    android:maxLines="1"
-                                    android:visibility="gone"
-                                    tools:visibility="visible" />
-                            </LinearLayout>
+                                android:textColor="@color/tv_text_secondary"
+                                android:textSize="13sp"
+                                android:fontFamily="sans-serif-bold"
+                                android:maxLines="1"
+                                android:ellipsize="end"
+                                tools:text="Porter" />
 
                             <TextView
                                 android:id="@+id/txtShizukuStatus"
@@ -215,6 +192,25 @@
                         android:textColor="@color/tv_text_secondary"
                         android:textSize="13sp"
                         android:lineSpacingExtra="2dp" />
+
+                    <!-- Full-Width Status Indicator Pill (bottom of hero text block) -->
+                    <TextView
+                        android:id="@+id/txtStatusBadge"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_status_badge_accent"
+                        android:gravity="center"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="7dp"
+                        android:text="@string/shizuku_badge_unavailable"
+                        android:textColor="@color/tv_text_primary"
+                        android:textSize="12sp"
+                        android:fontFamily="sans-serif-black"
+                        android:letterSpacing="0.06"
+                        android:maxLines="1"
+                        android:visibility="gone"
+                        tools:visibility="visible" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnShizukuEnable"

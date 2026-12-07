@@ -1,43 +1,47 @@
-# Verification Report: Modern Categorized View Expanded Category Redesign (Mobile)
+# Verification Report: Protected Data Folder Access, File Opening & UFM Built-in Elevated Access
 
 ## Summary
-**Pass.** The visual redesign of expanded category groups in Modern Categorized view mode on mobile has been implemented, audited, and verified against all functional requirements and success criteria defined in `.plans/spec.md`. Child tiles now render as unified, inset-divider list rows inside a single container card, the collapsed Storage category dynamically displays summary capacity and progress, and drag-and-drop reordering is fully preserved.
-
----
+**Pass (with device-testing caveat for `/test`)** — Every functional requirement (FR-01 through FR-12), all 13 confirmed clarifications (Q1–Q13), all 24 implementation tasks (`T001–T024`), and all code review and security audit findings have been verified against the codebase. All static, architectural, UI/TV-focus, security, translation, and unit-test criteria pass; physical Mobile & Android TV runtime verification across store flavours is deferred to `/test`.
 
 ## Prerequisites Check
-- [x] All tasks in `tasks.md` complete (`[T001]` through `[T007]`)
-- [x] `/review` passed (0 Critical, 0 Major findings)
-- [x] `/securitycheck` passed (0 vulnerabilities)
-- [x] `./gradlew assembleMobileGoogleDebug` completed successfully with exit code 0
-
----
+- [x] All tasks in `.plans/tasks.md` complete (`T001–T024` checked off `[x]`)
+- [x] `/review` passed (`.plans/review.md` — all 12 Critical, 16 Major, Minor, and Suggestion findings resolved)
+- [x] `/securitycheck` passed (`.plans/security-audit.md` — 0 Critical, 0 High; all 6 Medium & 4 Low findings plus `SettingsBackupManager` restore allowlist remediated)
 
 ## Success Criteria Check
+- [x] **UFM Built-in (Wireless ADB) appears 1st in Elevated Access (above Porter, Shizuku, Shevery) and takes priority when enabled and connected** — ✅ Confirmed in `ElevatedManager.kt:30-45` (`UFM_BUILTIN` declared 1st with `isRecommended = true`, `PORTER.isRecommended = false`), `ElevatedAccessResolver.kt:46-57` (1st-priority active backend), and `ShizukuShellWrapper.kt:135-155, 385-391` (Local ADB prioritized before Porter/Shizuku).
+- [x] **On Mobile (Android 11+), starting UFM Built-in pairing detects when the Wireless Debugging pairing code dialog is open, updates the notification with an inline Direct Reply field for the 6-digit code, pairs successfully without leaving Settings, and auto-connects** — ✅ Confirmed in `LocalAdbDiscovery.kt` (`_adb-tls-pairing._tcp.` & `_adb-tls-connect._tcp.` filtered strictly to local device IPs), `LocalAdbPairingService.kt` (FGS `connectedDevice`, `IMPORTANCE_HIGH` Direct Reply `RemoteInput` notification with `FLAG_MUTABLE`), `LocalAdbPairingReceiver.kt`, and `ElevatedAccessActivity.kt` (`startLocalAdbPairing` + `POST_NOTIFICATIONS` guard).
+- [x] **On Android TV, UFM Built-in pairing is fully D-pad navigable and auto-connects once paired** — ✅ Confirmed in `ElevatedAccessActivity.kt` (routes TV to `AdbPairingTvActivity` with `EXTRA_LOCAL_ELEVATED_MODE = true`) and `AdbPairingTvActivity.kt` (reveals PIN container, auto-discovers `_adb-tls-pairing._tcp.` on localhost, pairs via `LocalElevatedAdbManager.pair`, and auto-connects).
+- [x] **Navigating into subfolders inside `Android/data`, `Android/obb`, and `/data` succeeds with zero `EACCES` errors when Elevated Access, SAF, or Root is active** — ✅ Confirmed in `ShizukuShellWrapper.kt` (`stat -L` symlink directory detection, `Android/data` readability check in `resolvePrimaryPrefix`, boundary-safe `isProtectedPath`), `FileBrowserActivity.kt` & `FileBrowserFragment.kt` (keyboard `onOpen()` using `fileAdapter.getFiles()`, Go-To-Path & `EXTRA_INITIAL_PATH` protected checks).
+- [x] **Files inside protected data folders open cleanly in all built-in viewers across Standalone, Tabbed, Twin Window, Search, Storage Analyzer, and Categories** — ✅ Confirmed in `ProtectedFileOpener.kt`, `ProtectedFileStagingManager.kt`, `FileViewerRouter.kt` (`openProtectedStagedFile` + original-path extras), and all 6 entry points (`FileBrowserActivity`, `FileBrowserFragment`, `SearchActivity`, `StorageAnalyzerActivity`, `CategoryFilesActivity`, `StorageBrowserActivity`).
+- [x] **Files inside protected data folders open cleanly in external apps (default app and Open With) without `EACCES` or permission errors** — ✅ Confirmed in `UfmFileProvider.kt` (intercepts `/external/Android/data`, `/external/Android/obb`, and `/cache/protected_staging/`, failing closed on `.meta.json` or invalid paths) and `FileViewerRouter.openWithExternalApp()`.
+- [x] **Editing a file in the built-in editor and saving—or modifying it in an external editor and returning to UFM—writes changes back to the original protected path without corrupting the file on failure** — ✅ Confirmed in `TextViewerActivity.kt` (temp-staged atomic save-back via `ProtectedFileStagingManager.saveBack()`, 3-option failure recovery dialog keeping unsaved edits intact, Scoped-Storage-safe `Save As`), `ShizukuShellWrapper.writeFromLocalFile()` (verified byte count before `mv -f` + UID-2000 `externalCacheDir` bridge), `UfmFileProvider` write-mode `OnCloseListener`, and `syncAllPendingAsync()` in `onResume()` across all 6 entry points.
+- [x] **When Elevated Access, SAF, or Root is inactive or revoked, attempting to open a protected folder or file shows clear, actionable guidance instead of raw `EACCES` or unformatted placeholders** — ✅ Confirmed in `ProtectedAccessDialog.kt` (with Android 14+ SAF-loop guard), `ProtectedFileOpener.kt`, existing inline `layoutProtectedPrompt` in `FileBrowserActivity`/`FileBrowserFragment`, and all 5 formatted `unable_to_open_file_emessage` call sites.
+- [x] **Large protected files show responsive progress feedback with working cancellation, and temporary data is cleaned up automatically after use** — ✅ Confirmed in `ProtectedStagingPolicy.kt` (`>5 MB` immediate / `>300 ms` delayed progress, `fileSize + 100 MB` free-space margin, `24 h TTL + 250 MB LRU` skipping modified entries), `ProtectedFileOpener.kt` (cancellable glass progress dialog with throttled updates), `UfmApplication.kt` (immediate built-in viewer cleanup on `isFinishing` destroy + startup purge exclusion + orphaned bridge sweep), and `ProtectedFileStagingManager.kt`.
+- [x] **All new or updated Android TV dialogs and prompts meet the Android TV Focus & Button Readability Standard (Focused, Selected/Checked, Unfocused, Colorblind Palette)** — ✅ Confirmed in `dialog_protected_access_tv.xml`, `dialog_protected_staging_progress_tv.xml`, and `dialog_protected_save_error_tv.xml` (`650dp`, `bg_dialog_glass`, `NestedScrollView`, `selector_tv_button_yellow`/`selector_tv_button`, `tv_button_text_selector`, `?attr/ufmFocusFill`, initial D-pad focus in `ProtectedAccessDialog.kt`).
+- [~] **Verified on both Mobile and Android TV across all store flavours (Google Play, Amazon, FOSS / F-Droid)** — ⚠️ Code, layouts, flavour resource audit, unit tests (`ElevatedAccessResolverTest`, `ProtectedStagingPolicyTest`, `LocalAdbDiscoveryFilterTest`, `ShizukuShellWrapperTest`), and `assembleMobileGoogleDebug` / `assembleMobileFossDebug` builds passed; hands-on device testing on Mobile & Android TV hardware remains for `/test`.
 
-- [x] **Expanded category cards on mobile render child items as integrated divider-separated rows inside a single card container, matching `expanded.jpg`.**
-  - Confirmed by `item_storage_nested_card.xml`: child tiles are borderless (`strokeWidth="0dp"`), transparent (`cardBackgroundColor="@android:color/transparent"`), and zero-margin (`marginVertical="0dp"`), integrated directly inside the 24dp glass container.
-- [x] **Inset dividers cleanly separate child rows without extending beneath the icon badge.**
-  - Confirmed by `dividerRow` in `item_storage_nested_card.xml` with `layout_marginStart="72dp"`, dynamically hidden for row 0 and shown for rows 1+.
-- [x] **The count pill badge is removed, replaced by clean inline/subtitle text.**
-  - Confirmed by `txtCategoryInlineCount` when collapsed and `txtCategorySubtitle` when expanded in `item_storage_category_group.xml` and `StorageAdapter.kt`.
-- [x] **Collapsed Storage category shows summary progress bar and aggregate free/total storage capacity.**
-  - Confirmed by `CategoryGroupViewHolder.bind()` in `StorageAdapter.kt`: computes `sumOf { totalBytes }` and `sumOf { usedBytes }`, sets `progressCategoryStorage.progress`, and formats `"X.XX GB free of Y.YY GB"` via `R.string.storage_free_format`.
-- [x] **Category header displays subtle contrasting glass highlight with rounded top corners when expanded.**
-  - Confirmed by `bg_category_header_highlight` applied to `layoutCategoryHeader` in `CategoryGroupViewHolder.bind()`.
-- [x] **Child rows display squircle icon, bold label, descriptive subtitle, and chevron `>`.**
-  - Confirmed by `imgStorageChevron`, `iconContainer`, `txtStorageLabel`, and `txtStorageCapacity` in `item_storage_nested_card.xml`.
-- [x] **Expanding, collapsing, tapping, and dragging tiles operate cleanly without regressions.**
-  - Confirmed by preserved `setOnLongClickListener` on `cardStorage`, drop listener on `layoutCategoryItems`, and auto-expand hover on `cardCategoryGroup`.
+## Clarifications Compliance
+- [x] **Q1 (>300 ms / >5 MB cancellable glass progress dialog, `fileSize + 100 MB` safety margin)** — ✅ Confirmed in `ProtectedStagingPolicy.kt` & `ProtectedFileOpener.kt`.
+- [x] **Q2 (Immediate cleanup on built-in viewer close; 24 h TTL + 250 MB LRU on resume for external apps)** — ✅ Confirmed in `UfmApplication.onActivityDestroyed`, `ProtectedFileStagingManager.kt`, and `ProtectedStagingPolicy.kt`.
+- [x] **Q3 (External-editor auto-sync on resume for Shizuku/Porter/Shevery, Local ADB, and SAF)** — ✅ Confirmed in `ProtectedFileStagingManager.syncAllPendingAsync()`, `UfmFileProvider.kt`, and `onResume()` across all 6 entry points.
+- [x] **Q4 (`UFMStandard` Mobile + `_tv.xml` permission guidance dialog)** — ✅ Confirmed in `ProtectedAccessDialog.kt` & `dialog_protected_access(_tv).xml`.
+- [x] **Q5 (Built-in editor save-back failure keeps unsaved edits intact with Retry / Re-authorize / Save As)** — ✅ Confirmed in `TextViewerActivity.kt` & `dialog_protected_save_error(_tv).xml`.
+- [x] **Q6 (Keep inline Protected Folder card for inaccessible folders; modal dialog for files / mid-session revoke)** — ✅ Confirmed in `FileBrowserActivity.kt`, `FileBrowserFragment.kt`, and `ProtectedFileOpener.kt`.
+- [x] **Q7 (UFM Built-in 1st in Elevated Access + Shizuku-style notification pairing + TV D-pad pairing)** — ✅ Confirmed in `ElevatedManager.kt`, `LocalAdbPairingService.kt`, `LocalAdbDiscovery.kt`, and `AdbPairingTvActivity.kt`.
+- [x] **Q8 ("Recommended" badge moved to UFM Built-in and removed from Porter)** — ✅ Confirmed in `ElevatedManager.kt:38, 48` & `ElevatedAccessResolverTest.kt`.
+- [x] **Q9 (Lazy on-demand pooled connection, no permanent status-bar notification)** — ✅ Confirmed in `LocalElevatedAdbManager.kt`.
+- [x] **Q10 (Hide UFM Built-in card on Android 10 and below / API < 30)** — ✅ Confirmed in `LocalElevatedAdbManager.isSupported()`, `ElevatedAccessResolver.kt`, `ElevatedAccessActivity.kt`, and `ElevatedAccessResolverTest.kt`.
+- [x] **Q11 (5-minute auto-timeout + Cancel button on Mobile pairing notification)** — ✅ Confirmed in `LocalAdbPairingService.kt`.
+- [x] **Q12 (`elevated_access_preferences` in `SettingsBackupManager`, ADB keys & paired state device-local, Forget / Re-pair action)** — ✅ Confirmed in `SettingsBackupManager.kt`, `data_extraction_rules.xml`, `backup_rules.xml`, and `ElevatedAccessActivity.kt`.
+- [x] **Q13 (Free for all users — Free & Pro)** — ✅ Confirmed (no `PremiumDialog` / Pro gating anywhere in the feature).
 
----
-
-## Review & Security Status
-- Critical findings: None
-- Major findings: None
-- Security audit: Passed (0 vulnerabilities)
-
----
+## Review & Security Audit Status
+- **Review** — Critical/Major findings resolved: **Yes** (all 12 Critical and 16 Major findings resolved and verified in `.plans/review.md`).
+- **Security Audit** — Critical/High findings resolved: **Yes** (0 Critical / 0 High in new scope; all 6 Medium & 4 Low findings plus `SettingsBackupManager` restore allowlist resolved in `.plans/security-audit.md`).
 
 ## Issues Found
-*None.*
+- None blocking. Only physical hardware / Android TV runtime verification remains (covered in `/test`).
+
+## Overall Assessment
+**Pass** — Implementation fully satisfies [spec.md](file:///F:/Share/UFM/.plans/spec.md) and [clarifications.md](file:///F:/Share/UFM/.plans/clarifications.md) and is ready to proceed to `/test` before `/release`.

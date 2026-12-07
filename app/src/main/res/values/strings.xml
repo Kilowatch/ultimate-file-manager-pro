@@ -3311,7 +3311,7 @@
 
     <!-- Shizuku & Shevery Elevated Access Manager -->
     <string name="shizuku_title">Elevated Access</string>
-    <string name="shizuku_subtitle">Porter / Shizuku / Shevery</string>
+    <string name="shizuku_subtitle">UFM / Porter / Shizuku / Shevery</string>
     <!-- USB Access Guidance for Fire TV / FireOS (SELinux restricted) -->
     <string name="shizuku_usb_access_title">USB Drive (Restricted)</string>
     <string name="shizuku_usb_access_subtitle">Fire TV restricts direct USB access — use Porter / Shizuku / Shevery</string>
@@ -3339,8 +3339,8 @@
     <string name="shizuku_start_failed">Failed to start service. Please ensure Wireless Debugging is enabled or start it manually.</string>
     <string name="shizuku_enabled_and_active">Elevated Access is enabled and active</string>
     <string name="shizuku_adb_not_connected">ADB is not connected. Connect via ADB Terminal to enable Elevated Access automatically.</string>
-    <string name="shizuku_header_subtitle">Porter, Shizuku &amp; Shevery Services</string>
-    <string name="shizuku_status_not_installed_desc">Install Porter, Shizuku or Shevery to unlock protected Android/data folders and elevated operations without root.</string>
+    <string name="shizuku_header_subtitle">UFM Built-in, Porter, Shizuku &amp; Shevery</string>
+    <string name="shizuku_status_not_installed_desc">Pair UFM Built-in or install Porter, Shizuku or Shevery to unlock protected Android/data folders and elevated operations without root.</string>
     <string name="shizuku_status_stopped_desc">Elevated service is installed but currently not running. Start the service via Wireless Debugging or your manager app.</string>
     <string name="shizuku_status_unauthorized_desc">Service is running, but UFM requires authorization to access system-level APIs.</string>
     <string name="shizuku_status_active_desc">Elevated service is active with full permissions granted. Protected folders and elevated operations are ready.</string>
@@ -6710,6 +6710,75 @@
     <string name="clipboard_removed_undo">Removed from clipboard</string>
     <string name="clipboard_cleared_undo">Clipboard cleared</string>
     <string name="action_undo">Undo</string>
+
+    <!-- UFM Built-in Elevated Access (Local Wireless ADB) -->
+    <string name="elevated_ufm_builtin_title">UFM Built-in (Wireless ADB)</string>
+    <string name="elevated_ufm_builtin_desc">Built-in elevated access via Wireless Debugging — no third-party app required</string>
+    <string name="elevated_ufm_state_not_paired">Not Paired</string>
+    <string name="elevated_ufm_state_searching">Searching for pairing service…</string>
+    <string name="elevated_ufm_state_wireless_off">Wireless Debugging Off</string>
+    <string name="elevated_ufm_state_connected">Connected (Local Wireless ADB)</string>
+    <string name="elevated_ufm_state_disabled">Disabled</string>
+    <string name="elevated_ufm_badge_disabled">DISABLED</string>
+    <string name="elevated_ufm_desc_disabled">UFM Built-in elevated access is currently disabled. Tap Enable to turn it back on without pairing again.</string>
+    <string name="elevated_ufm_btn_enable">Enable</string>
+    <string name="elevated_ufm_btn_disable">Disable</string>
+    <string name="elevated_ufm_btn_pair">Pair Wireless Debugging</string>
+    <string name="elevated_ufm_btn_cancel_pairing">Cancel Pairing</string>
+    <string name="elevated_ufm_btn_reconnect">Reconnect</string>
+    <string name="elevated_ufm_btn_open_wireless_debugging">Open Wireless Debugging</string>
+    <string name="elevated_ufm_btn_forget_repair">Forget / Re-pair</string>
+    <string name="elevated_ufm_forget_confirm_title">Forget / Re-pair?</string>
+    <string name="elevated_ufm_forget_confirm_desc">This clears UFM\'s pairing and stops the built-in elevated service.\n\nAndroid does not allow apps to remove entries from the system Paired devices list automatically. To also remove \"UltimateFM\" from Wireless Debugging, open Wireless Debugging and tap Forget on UltimateFM.</string>
+    <string name="elevated_ufm_forget_btn">Forget</string>
+    <string name="elevated_ufm_unpaired_toast">UFM Built-in pairing cleared</string>
+    <string name="elevated_ufm_reconnected_toast">Connected to local Wireless Debugging</string>
+    <string name="elevated_ufm_reconnect_failed_toast">Could not connect. Ensure Wireless Debugging is enabled and Wi-Fi is connected.</string>
+    <string name="elevated_ufm_notif_permission_rationale">Notification permission is needed so you can enter the 6-digit Wireless Debugging pairing code without leaving Settings.</string>
+    <string name="elevated_ufm_dev_options_hint">Enable Wireless Debugging and tap "Pair device with pairing code".</string>
+
+    <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
+    <string name="local_adb_pairing_channel_name">Wireless Debugging Pairing</string>
+    <string name="local_adb_pairing_channel_desc">Detects the Wireless Debugging pairing code screen so you can enter the 6-digit code directly from the notification shade</string>
+    <string name="local_adb_pairing_searching_title">Searching for pairing service…</string>
+    <string name="local_adb_pairing_searching_text">Open Developer Options → Wireless Debugging → Pair device with pairing code</string>
+    <string name="local_adb_pairing_found_title">Pairing service found</string>
+    <string name="local_adb_pairing_found_text">Tap Enter Code below and type the 6-digit pairing code shown on screen</string>
+    <string name="local_adb_pairing_action_enter_code">Enter Pairing Code</string>
+    <string name="local_adb_pairing_code_hint">6-digit pairing code</string>
+    <string name="local_adb_pairing_action_cancel">Cancel</string>
+    <string name="local_adb_pairing_in_progress_title">Pairing with Wireless Debugging…</string>
+    <string name="local_adb_pairing_success_title">UFM Built-in Elevated Access Ready</string>
+    <string name="local_adb_pairing_success_text">Successfully paired! You can now browse and open Android/data &amp; obb folders.</string>
+    <string name="local_adb_pairing_failed_title">Pairing failed</string>
+    <string name="local_adb_pairing_failed_text">Invalid or expired code. Tap Enter Pairing Code to try again.</string>
+    <string name="local_adb_pairing_timeout_text">Pairing listener stopped after 5 minutes of inactivity.</string>
+
+    <!-- Protected Data Folder Access, Staging & Save-Back -->
+    <string name="protected_access_dialog_title">Protected Folder Access Required</string>
+    <string name="protected_access_dialog_desc_data">Android restricts direct access to files in Android/data and Android/obb. Enable UFM Built-in Elevated Access (or Porter/Shizuku) to open and edit files here.</string>
+    <string name="protected_access_dialog_desc_root">Root access is required to open or modify files in this system directory. Ensure Root access is granted to UFM.</string>
+    <string name="protected_access_dialog_desc_revoked">Elevated access is currently inactive or was revoked. Re-enable Elevated Access to open this protected file.</string>
+    <string name="protected_access_btn_elevated">Enable Elevated Access</string>
+    <string name="protected_access_btn_saf">Grant Folder Access (SAF)</string>
+    <string name="protected_access_btn_root">Open Root Settings</string>
+    <string name="protected_access_btn_dismiss">Dismiss</string>
+
+    <string name="protected_staging_title">Preparing Protected File…</string>
+    <string name="protected_staging_progress_bytes">%1$s / %2$s</string>
+    <string name="protected_staging_insufficient_space">Not enough free storage to open this file (requires file size plus 100 MB free).</string>
+    <string name="protected_staging_cancelled">File open cancelled</string>
+    <string name="protected_staging_failed">Unable to prepare protected file: %1$s</string>
+    <string name="protected_file_synced_success">Protected file changes saved back</string>
+
+    <string name="protected_save_error_title">Could Not Save to Protected Folder</string>
+    <string name="protected_save_error_desc">Your unsaved edits are still intact in the editor.\n\nReason: %1$s</string>
+    <string name="protected_save_btn_retry">Retry Save</string>
+    <string name="protected_save_btn_reauthorize">Re-authorize Access</string>
+    <string name="protected_save_btn_save_as">Save As…</string>
+
+    <!-- Settings Backup -->
+    <string name="backup_pref_elevated_access">Elevated Access Preferences</string>
 </resources>
 
 

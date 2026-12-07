@@ -9553,7 +9553,7 @@ Otorisasi ditolak atau dibatalkan.
 Akses Istimewa
 </string>
     <string name="shizuku_subtitle">
-Portir / Shizuku / Shevery
+UFM / Porter / Shizuku / Shevery
 </string>
     <!-- USB Access Guidance for Fire TV / FireOS (SELinux restricted) -->
     <string name="shizuku_usb_access_title">
@@ -9635,10 +9635,10 @@ Akses Istimewa diaktifkan dan aktif
 ADB tidak terhubung. Hubungkan melalui Terminal ADB untuk mengaktifkan Akses Istimewa secara otomatis.
 </string>
     <string name="shizuku_header_subtitle">
-Layanan Porter, Shizuku &amp; Shevery
+Bawaan UFM, Porter, Shizuku &amp; Shevery
 </string>
     <string name="shizuku_status_not_installed_desc">
-Instal Porter, Shizuku, atau Shevery untuk membuka folder Android/data yang dilindungi dan operasi tingkat lanjut tanpa root.
+Pasangkan UFM Bawaan atau instal Porter, Shizuku atau Shevery untuk membuka kunci folder Android/data yang dilindungi dan operasi yang lebih tinggi tanpa root.
 </string>
     <string name="shizuku_status_stopped_desc">
 Layanan tingkat lanjut telah diinstal tetapi saat ini tidak berjalan. Mulai layanan melalui Debugging Nirkabel atau aplikasi manajer Anda.
@@ -19020,6 +19020,169 @@ Papan klip dibersihkan
 </string>
     <string name="action_undo">
 Membuka
+</string>
+
+    <!-- UFM Built-in Elevated Access (Local Wireless ADB) -->
+    <string name="elevated_ufm_builtin_title">
+UFM Bawaan (ADB Nirkabel)
+</string>
+    <string name="elevated_ufm_builtin_desc">
+Akses bawaan yang ditingkatkan melalui Wireless Debugging — tidak diperlukan aplikasi pihak ketiga
+</string>
+    <string name="elevated_ufm_state_not_paired">
+Tidak Dipasangkan
+</string>
+    <string name="elevated_ufm_state_searching">
+Mencari layanan penyandingan…
+</string>
+    <string name="elevated_ufm_state_wireless_off">
+Debugging Nirkabel Nonaktif
+</string>
+    <string name="elevated_ufm_state_connected">
+Terhubung (ADB Nirkabel Lokal)
+</string>
+    <string name="elevated_ufm_btn_pair">
+Pasangkan Debugging Nirkabel
+</string>
+    <string name="elevated_ufm_btn_cancel_pairing">
+Batalkan Pemasangan
+</string>
+    <string name="elevated_ufm_btn_reconnect">
+Hubungkan kembali
+</string>
+    <string name="elevated_ufm_btn_open_wireless_debugging">
+Buka Debugging Nirkabel
+</string>
+    <string name="elevated_ufm_btn_forget_repair">
+Lupakan / Pasangkan kembali
+</string>
+    <string name="elevated_ufm_unpaired_toast">
+Pemasangan bawaan UFM dihapus
+</string>
+    <string name="elevated_ufm_reconnected_toast">
+Terhubung ke Wireless Debugging lokal
+</string>
+    <string name="elevated_ufm_reconnect_failed_toast">
+Tidak dapat terhubung. Pastikan Wireless Debugging diaktifkan dan Wi-Fi terhubung.
+</string>
+    <string name="elevated_ufm_notif_permission_rationale">
+Izin notifikasi diperlukan agar Anda dapat memasukkan 6 digit kode pemasangan Wireless Debugging tanpa keluar dari Pengaturan.
+</string>
+    <string name="elevated_ufm_dev_options_hint">
+Aktifkan Wireless Debugging dan ketuk \"Pasangkan perangkat dengan kode penyandingan\".
+</string>
+
+    <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
+    <string name="local_adb_pairing_channel_name">
+Pemasangan Debugging Nirkabel
+</string>
+    <string name="local_adb_pairing_channel_desc">
+Mendeteksi layar kode pemasangan Debugging Nirkabel sehingga Anda dapat memasukkan kode 6 digit langsung dari bayangan notifikasi
+</string>
+    <string name="local_adb_pairing_searching_title">
+Mencari layanan penyandingan…
+</string>
+    <string name="local_adb_pairing_searching_text">
+Buka Opsi Pengembang → Debugging Nirkabel → Pasangkan perangkat dengan kode penyandingan
+</string>
+    <string name="local_adb_pairing_found_title">
+Layanan penyandingan ditemukan
+</string>
+    <string name="local_adb_pairing_found_text">
+Ketuk Masukkan Kode di bawah dan ketik kode penyandingan 6 digit yang ditampilkan di layar
+</string>
+    <string name="local_adb_pairing_action_enter_code">
+Masukkan Kode Penyandingan
+</string>
+    <string name="local_adb_pairing_code_hint">
+Kode penyandingan 6 digit
+</string>
+    <string name="local_adb_pairing_action_cancel">
+Membatalkan
+</string>
+    <string name="local_adb_pairing_in_progress_title">
+Memasangkan dengan Debugging Nirkabel…
+</string>
+    <string name="local_adb_pairing_success_title">
+Akses Tinggi Bawaan UFM Siap
+</string>
+    <string name="local_adb_pairing_success_text">
+Berhasil dipasangkan! Anda sekarang dapat menelusuri dan membuka folder Android/data &amp; obb.
+</string>
+    <string name="local_adb_pairing_failed_title">
+Penyandingan gagal
+</string>
+    <string name="local_adb_pairing_failed_text">
+Kode tidak valid atau kedaluwarsa. Ketuk Masukkan Kode Penyandingan untuk mencoba lagi.
+</string>
+    <string name="local_adb_pairing_timeout_text">
+Penyandingan pendengar berhenti setelah 5 menit tidak aktif.
+</string>
+
+    <!-- Protected Data Folder Access, Staging & Save-Back -->
+    <string name="protected_access_dialog_title">
+Diperlukan Akses Folder Terlindungi
+</string>
+    <string name="protected_access_dialog_desc_data">
+Android membatasi akses langsung ke file di Android/data dan Android/obb. Aktifkan Akses Tinggi Bawaan UFM (atau Porter/Shizuku) untuk membuka dan mengedit file di sini.
+</string>
+    <string name="protected_access_dialog_desc_root">
+Akses root diperlukan untuk membuka atau mengubah file di direktori sistem ini. Pastikan akses Root diberikan kepada UFM.
+</string>
+    <string name="protected_access_dialog_desc_revoked">
+Akses yang ditingkatkan saat ini tidak aktif atau telah dicabut. Aktifkan kembali Akses yang Ditinggikan untuk membuka file yang dilindungi ini.
+</string>
+    <string name="protected_access_btn_elevated">
+Aktifkan Akses yang Ditinggikan
+</string>
+    <string name="protected_access_btn_saf">
+Berikan Akses Folder (SAF)
+</string>
+    <string name="protected_access_btn_root">
+Buka Pengaturan Root
+</string>
+    <string name="protected_access_btn_dismiss">
+Membubarkan
+</string>
+
+    <string name="protected_staging_title">
+Mempersiapkan File yang Dilindungi…
+</string>
+    <string name="protected_staging_progress_bytes">%1$s / %2$s</string>
+    <string name="protected_staging_insufficient_space">
+Penyimpanan gratis tidak cukup untuk membuka file ini (membutuhkan ukuran file ditambah 100 MB gratis).
+</string>
+    <string name="protected_staging_cancelled">
+Pembukaan file dibatalkan
+</string>
+    <string name="protected_staging_failed">
+Tidak dapat menyiapkan file yang dilindungi: %1$s
+</string>
+    <string name="protected_file_synced_success">
+Perubahan file yang dilindungi disimpan kembali
+</string>
+
+    <string name="protected_save_error_title">
+Tidak Dapat Menyimpan ke Folder Terlindungi
+</string>
+    <string name="protected_save_error_desc">
+Hasil edit Anda yang belum disimpan masih utuh di editor.\n
+\n
+Alasan: %1$s
+</string>
+    <string name="protected_save_btn_retry">
+Coba Simpan lagi
+</string>
+    <string name="protected_save_btn_reauthorize">
+Otorisasi ulang Akses
+</string>
+    <string name="protected_save_btn_save_as">
+Simpan Sebagai…
+</string>
+
+    <!-- Settings Backup -->
+    <string name="backup_pref_elevated_access">
+Preferensi Akses yang Ditinggikan
 </string>
 </resources>
 

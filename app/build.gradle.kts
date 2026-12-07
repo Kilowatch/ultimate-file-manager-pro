@@ -426,6 +426,9 @@ dependencies {
     implementation(libs.libadb) {
         exclude(group = "org.bouncycastle")
     }
+    // Conscrypt provides public TLS 1.3 exportKeyingMaterial() required by libadb-android
+    // PairingConnectionCtx on Android 11-16 (avoids blocked hidden com.android.org.conscrypt reflection).
+    implementation("org.conscrypt:conscrypt-android:2.10.0")
 
     // Animated image support (APNG, GIF, animated WebP, SVG)
     implementation(libs.coil.core)

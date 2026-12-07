@@ -230,6 +230,7 @@
         <item>zstd-jni (com.github.luben:zstd-jni) — JNI bindings for Zstandard compression and extraction library. (BSD-2-Clause)</item>
         <item>Junrar (com.github.junrar:junrar) — Java RAR extraction library. (BSD-3-Clause)</item>
         <item>libadb-android (com.github.MuntashirAkon) — Android Debug Bridge library enabling secure connections to ADB-enabled devices for remote shell access and certificate-based pairing. (Apache-2.0)</item>
+        <item>Conscrypt Android (org.conscrypt:conscrypt-android) — Java Security Provider providing TLS 1.3 and key-material export for local Wireless Debugging pairing; version 2.10.0. (Apache-2.0)</item>
         <item>libsu (com.github.topjohnwu.libsu) — complete Android su shell and root service solution. (Apache-2.0)</item>
         <item>Apache MINA SSHD (org.apache.sshd) — comprehensive SSHD core, SFTP, and SCP client library for secure network share access. (Apache-2.0)</item>
         <item>EdDSA for Java (net.i2p.crypto:eddsa) — implementation of EdDSA (Edwards-curve Digital Signature Algorithm) for Ed25519 SSH keys. (CC0-1.0)</item>

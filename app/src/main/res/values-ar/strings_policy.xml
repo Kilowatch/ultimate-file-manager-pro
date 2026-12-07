@@ -587,6 +587,9 @@ Junrar (com.github.junrar:junrar) — مكتبة استخراج Java RAR. (BSD-3
 libadb-android (com.github.MuntashirAkon) - مكتبة Android Debug Bridge التي تتيح اتصالات آمنة للأجهزة التي تدعم ADB للوصول إلى shell عن بعد والاقتران القائم على الشهادات. (أباتشي-2.0)
 </item>
         <item>
+Conscrypt Android (org.conscrypt:conscrypt-android) - موفر أمان Java الذي يوفر TLS 1.3 وتصدير المواد الأساسية لإقران تصحيح الأخطاء اللاسلكية المحلية؛ الإصدار 2.10.0. (أباتشي-2.0)
+</item>
+        <item>
 libsu (com.github.topjohnwu.libsu) - الحل الكامل لخدمة Android su Shell وخدمة الجذر. (أباتشي-2.0)
 </item>
         <item>
@@ -605,7 +608,7 @@ BouncyCastle (org.bouncycastle) — مكتبة التشفير لإنشاء زو�
 مكتبة فواتير Google Play - تعالج عمليات شراء النصائح الاختيارية داخل التطبيق؛ تخضع لسياسة خصوصية Google Play. (أباتشي-2.0)
 </item>
         <item>
-Google Play Review Library — powers the app\'s in-app rating and review functionality. (أباتشي-2.0)
+مكتبة مراجعة Google Play - تعمل على تشغيل وظيفة التقييم والمراجعة داخل التطبيق. (أباتشي-2.0)
 </item>
         <item>
 Coil (io.coil-kt.coil3) - مكتبة تحميل الصور التي تعمل على تشغيل عرض الصور المتحركة (APNG وGIF وWebP المتحركة وAVIF وJXL وSVG) في عارض الصور المدمج. (أباتشي-2.0)

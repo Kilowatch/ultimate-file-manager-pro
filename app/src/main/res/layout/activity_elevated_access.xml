@@ -136,35 +136,16 @@
                             android:layout_marginStart="14dp"
                             android:orientation="vertical">
 
-                            <LinearLayout
-                                android:layout_width="wrap_content"
+                            <TextView
+                                android:id="@+id/txtHeroAppName"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:orientation="horizontal"
-                                android:gravity="center_vertical">
-
-                                <TextView
-                                    android:id="@+id/txtHeroAppName"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:textColor="@color/mobile_card_text_primary"
-                                    android:textSize="17sp"
-                                    android:fontFamily="sans-serif-bold"
-                                    tools:text="Porter" />
-
-                                <TextView
-                                    android:id="@+id/txtStatusBadge"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="8dp"
-                                    android:background="@drawable/bg_badge_unavailable"
-                                    android:paddingHorizontal="8dp"
-                                    android:paddingVertical="2dp"
-                                    android:text="@string/shizuku_badge_unavailable"
-                                    android:textColor="#FFEF5350"
-                                    android:textSize="10sp"
-                                    android:fontFamily="sans-serif-bold"
-                                    android:letterSpacing="0.05" />
-                            </LinearLayout>
+                                android:textColor="@color/mobile_card_text_primary"
+                                android:textSize="17sp"
+                                android:fontFamily="sans-serif-bold"
+                                android:maxLines="2"
+                                android:ellipsize="end"
+                                tools:text="Porter" />
 
                             <TextView
                                 android:id="@+id/txtShizukuStatus"
@@ -188,6 +169,22 @@
                         android:text="@string/shizuku_status_not_installed_desc"
                         android:textColor="@color/mobile_card_text_secondary"
                         android:textSize="13.5sp" />
+
+                    <!-- Full-Width Status Indicator Pill (bottom of hero text block) -->
+                    <TextView
+                        android:id="@+id/txtStatusBadge"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/bg_badge_unavailable"
+                        android:gravity="center"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="8dp"
+                        android:text="@string/shizuku_badge_unavailable"
+                        android:textColor="#FFEF5350"
+                        android:textSize="12sp"
+                        android:fontFamily="sans-serif-bold"
+                        android:letterSpacing="0.06" />
 
                     <!-- Primary Action Button (Start / Authorize / Open) -->
                     <com.google.android.material.button.MaterialButton

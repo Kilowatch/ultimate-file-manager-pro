@@ -33,53 +33,79 @@ class ElevatedAccessResolver(private val probe: ElevatedAccessProbe) {
      * [resolveOffMainThread] — the probe does binder IPC and reads launcher icons.
      */
     fun resolve(): ElevatedAccessUiState {
-        val installed = ElevatedManager.entries.associateWith { probe.isInstalled(it.packageName) }
+        val showBuiltIn = probe.supportsLocalAdb()
+        val visibleManagers = ElevatedManager.entries.filter { !it.isBuiltIn || showBuiltIn }
+        val externalManagers = visibleManagers.filter { !it.isBuiltIn }
+
+        val installed = externalManagers.associateWith { probe.isInstalled(it.packageName) }
         val bound = probe.isServiceBound()
         // Guarded by `bound`: checkSelfPermission() throws IllegalStateException when unattached.
         val authorized = bound && probe.isAuthorized()
         val channel = probe.activeChannel()
 
-        // Channels are disjoint, and each manager belongs to exactly one.
+        // Priority 1: UFM Built-in Local Wireless ADB (API 30+)
+        val localAdbState: ServiceState = when {
+            !showBuiltIn -> ServiceState.NOT_PAIRED
+            probe.isLocalAdbPairingActive() -> ServiceState.SEARCHING_PAIRING
+            !probe.isLocalAdbPaired() -> ServiceState.NOT_PAIRED
+            !probe.isLocalAdbEnabled() -> ServiceState.DISABLED
+            probe.isLocalAdbConnected() -> ServiceState.CONNECTED
+            else -> ServiceState.NOT_RUNNING
+        }
+        val localAdbIsActiveBackend = showBuiltIn &&
+            localAdbState == ServiceState.CONNECTED &&
+            probe.isLocalAdbEnabled()
+
+        // Channels are disjoint for third-party managers, and each belongs to exactly one.
         val onActiveChannel: Set<ElevatedManager> = when (channel) {
             ActiveChannel.PORTER -> setOf(ElevatedManager.PORTER)
-            ActiveChannel.SHIZUKU -> ElevatedManager.entries
+            ActiveChannel.SHIZUKU -> externalManagers
                 .filterTo(mutableSetOf()) { it != ElevatedManager.PORTER }
         }
 
-        val managers = ElevatedManager.entries.map { manager ->
-            val isInstalled = installed.getValue(manager)
-            // An uninstalled manager has no channel to sit on, so this is false for it.
-            val isActive = isInstalled && manager in onActiveChannel
+        val managers = visibleManagers.map { manager ->
+            if (manager.isBuiltIn) {
+                ManagerState(
+                    manager = manager,
+                    installed = true,
+                    launcherIcon = null,
+                    serviceState = localAdbState,
+                    isActiveBackend = localAdbIsActiveBackend
+                )
+            } else {
+                val isInstalled = installed.getValue(manager)
+                // An uninstalled manager has no channel to sit on, so this is false for it.
+                val onChannel = isInstalled && manager in onActiveChannel
 
-            val state = when {
-                !isInstalled -> ServiceState.NOT_INSTALLED
+                val state = when {
+                    !isInstalled -> ServiceState.NOT_INSTALLED
 
-                // Installed, but on a channel we are not bound to — we cannot see its state.
-                !isActive -> ServiceState.UNKNOWN
+                    // Installed, but on a channel we are not bound to — we cannot see its state.
+                    !onChannel -> ServiceState.UNKNOWN
 
-                // If the app supplies Shizuku's protocol it can be started by the user
-                // independently of UFM either way, so the actionable branch is what we show.
-                !bound -> ServiceState.NOT_RUNNING
+                    // If the app supplies Shizuku's protocol it can be started by the user
+                    // independently of UFM either way, so the actionable branch is what we show.
+                    !bound -> ServiceState.NOT_RUNNING
 
-                !authorized -> ServiceState.RUNNING_UNAUTHORIZED
+                    !authorized -> ServiceState.RUNNING_UNAUTHORIZED
 
-                else -> ServiceState.CONNECTED
+                    else -> ServiceState.CONNECTED
+                }
+
+                ManagerState(
+                    manager = manager,
+                    installed = isInstalled,
+                    launcherIcon = if (isInstalled) probe.launcherIcon(manager.packageName) else null,
+                    serviceState = state,
+                    isActiveBackend = onChannel && !localAdbIsActiveBackend
+                )
             }
-
-            ManagerState(
-                manager = manager,
-                installed = isInstalled,
-                launcherIcon = if (isInstalled) probe.launcherIcon(manager.packageName) else null,
-                serviceState = state,
-                isActiveBackend = isActive
-            )
         }
 
         // FR-26 / E-17: Porter is installed and the SDK is routed to Porter's channel, yet nothing
-        // is bound. Because Porter's presence alone pins the SDK to its channel, an installed but
-        // stopped Porter genuinely blocks Shizuku and Shevery from taking over — which is exactly
-        // the situation the card has to explain, and why both remedies are worth offering.
-        val waitingForPorter = installed.getValue(ElevatedManager.PORTER) &&
+        // is bound (only relevant if UFM Built-in isn't already providing active elevated access).
+        val waitingForPorter = !localAdbIsActiveBackend &&
+            installed.getValue(ElevatedManager.PORTER) &&
             channel == ActiveChannel.PORTER &&
             !bound
 

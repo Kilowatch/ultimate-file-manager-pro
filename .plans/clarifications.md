@@ -1,38 +1,63 @@
-# Clarifications: Fix DLNA Media Server Showing "No Content Found" on TVs (Issue #75)
+# Clarifications: Protected Data Folder Access & File Opening (Fix EACCES Permission Denied)
 
 ## Status
-Answers received — ready for `/plan` (and `/tasks` once plan is approved)
+All answers received (Pass 1 & Pass 2) and `spec.md` aligned — ready for `/plan` and `/tasks`
 
 ## Questions and Answers
 
-### UI and Layout
-**Q1.** Where should the DLNA indexing status and item count be displayed on the DLNA Host screen, and should a manual Rescan control be included?
-**A:** Compact status line inside the DLNA Media Server card (below the URL) plus a manual Rescan action button.
+### Error Handling and Loading States
+**Q1.** For large protected files that need preparation before viewing or external handoff, how should progress feedback and storage limits work?
+**A:** Show a cancellable UFM glass progress dialog only when preparation takes >300ms (or file >5 MB), bounded by available free storage (requiring file size + 100 MB safety margin).
 
-### Protocol & ContentDirectory Behavior
-**Q2.** How should the UPnP ContentDirectory `Search` action behave when a Smart TV invokes it?
-**A:** Support class-based and title-based `Search` queries (e.g., all videos/audio/images or title contains) so TVs that use `Search` instead of `Browse` see all media.
+### Data and State
+**Q2.** When should temporary staged copies of protected files be automatically cleaned up?
+**A:** Clean up built-in viewer/editor temp files immediately on close (after save-back); clean up external-app temp files on next app resume after a 24h TTL or 250 MB LRU cap.
 
-### Data, State & Timing
-**Q3.** How long should a DLNA `Browse`/`Search` request wait if the initial folder scan is still running?
-**A:** Wait up to 5 seconds for an in-progress scan before returning current results.
+### Business Logic and Edge Cases
+**Q3.** UFM's existing Root staging already auto-syncs edits made in external editors (like QuickEdit) on resume. Should `Android/data` & `Android/obb` follow the same behavior?
+**A:** Yes — also sync back modifications made by external editors on app resume for Shizuku/Porter/Shevery & SAF (matching existing Root staging behavior).
 
-### Business Logic & Edge Cases
-**Q4.** What should happen if the user selects a folder that is already in the DLNA Shared Folders list?
-**A:** Prevent adding a duplicate folder in DLNA Settings and show a brief toast notice.
+### UI and Layout & TV-Specific
+**Q4.** What UI should appear when opening a protected file fails due to missing, stopped, or revoked Elevated Access / SAF / Root?
+**A:** UFMStandard glass dialog (mobile + `_tv.xml` with TV focus/unfocused standards) explaining the missing/revoked permission with direct action buttons (Elevated Access Setup / Grant SAF / Enable Root) and Dismiss.
 
-### TV-Specific Focus Compliance
-**Q5.** For Android TV focus compliance on the DLNA Host screen, how broadly should focus highlight styling be applied?
-**A:** Apply standard yellow D-pad focus highlight to all interactive cards/controls on the TV DLNA Host screen (including the server/renderer/settings cards).
+### Error Handling and Save-Back Failure
+**Q5.** If saving an edited file back to a protected data folder fails (e.g., service stopped or read-only file), how should the built-in editor respond?
+**A:** Keep editor open with unsaved edits intact and show a UFMStandard dialog offering Retry, Re-authorize Access, and Save As (to an accessible folder).
+
+### Navigation and Entry Points
+**Q6.** How should inaccessible protected folders vs inaccessible protected files present permission guidance?
+**A:** Keep the existing inline Protected Folder card/banner when entering an inaccessible protected folder, and show the actionable permission guidance dialog when opening a file or when permission is revoked mid-session.
+
+### Built-in Elevated Access (Added Scope)
+**Q7.** Should UFM include its own Built-in Elevated Access backend (local Wireless Debugging) placed 1st in Elevated Access ahead of Porter/Shizuku/Shevery, replicating Shizuku's automatic pairing-code detection and inline notification code entry?
+**A:** Yes — add UFM Built-in (Wireless ADB) as the 1st option in Elevated Access (above Porter, Shizuku, Shevery), with automatic detection when the Wireless Debugging pairing code dialog is shown and an inline Direct Reply notification to enter the 6-digit pairing code without leaving Settings (plus a D-pad-friendly pairing flow on Android TV).
+
+### Elevated Access UI, Lifecycle & UFM Conventions (Pass 2)
+**Q8.** In the Elevated Access screen, how should the "Recommended" badge be placed now that UFM Built-in is 1st?
+**A:** Move the "Recommended" badge to UFM Built-in (since no third-party app is needed) and remove it from Porter.
+
+**Q9.** Once paired, how should UFM Built-in manage its local Wireless Debugging connection?
+**A:** Connect on-demand (lazily when opening a protected folder or Elevated Access) and keep the session pooled while active — no permanent status-bar notification.
+
+**Q10.** How should the UFM Built-in card behave on devices running Android 10 or lower (API < 30)?
+**A:** Hide the UFM Built-in card on Android 10 and below (API < 30), since Wireless Debugging pairing requires Android 11+ and `Android/data` is already directly accessible.
+
+**Q11.** If the user starts Wireless Debugging pairing on Mobile and leaves Settings without completing it, how should the background pairing listener behave?
+**A:** Auto-stop after 5 minutes if no pairing completes, plus an explicit "Cancel" action button directly on the pairing notification.
+
+**Q12.** How should UFM Built-in settings and pairing state interact with Settings Backup and re-pairing?
+**A:** Include the enabled/disabled preference in `SettingsBackupManager`, keep ADB pairing keys device-local, and provide a "Forget / Re-pair" action on the card.
+
+**Q13.** Should UFM Built-in Elevated Access and protected folder file opening be available to all users or gated behind Pro?
+**A:** Free for all users (Free & Pro), matching existing Elevated Access (Porter / Shizuku / Shevery) and core file browsing.
 
 ## Spec / Plan Impact
-- **Spec (`spec.md`):** No contradictions; the answers refine existing requirements with concrete behavior:
-  - **FR-02:** `Search` will specifically support UPnP class-based (`upnp:class`) and title-based (`dc:title`) queries.
-  - **FR-05:** Bounded initial-scan wait timeout is confirmed as **5 seconds**.
-  - **FR-07:** Indexing status and item count will live as a compact line inside the DLNA Media Server card below the URL, accompanied by a manual **Rescan** button.
-  - **FR-09:** Standard yellow D-pad focus highlight applies to all interactive cards and controls on the TV DLNA Host screen (server, renderer, settings cards, and Rescan button).
-  - **Edge Cases (Duplicate folders):** DLNA Settings prevents adding duplicate folders and displays a brief toast.
-- **Plan (`plan.md`):** Not yet created for this feature — these confirmed answers will feed directly into `/plan`.
+- **Spec updated (`spec.md` — Overview, User Stories, FR-01..FR-12, Edge Cases, Out of Scope, Success Criteria):**
+  - Incorporated **Q3** (external-editor auto-sync-back on app resume across Root, UFM Built-in, Porter/Shizuku/Shevery, and SAF).
+  - Incorporated **Q7** (UFM Built-in Elevated Access placed 1st in Elevated Access, Shizuku-style automatic pairing service detection + Direct Reply notification code entry on Mobile, D-pad pairing on Android TV, and local auto-connect).
+  - **Q8–Q13** resolve all implementation specifics for FR-10..FR-12 with no further changes needed to `spec.md`.
+- **Plan note:** `.plans/plan.md` currently contains a previous feature's plan (DLNA Media Server) and has not yet been generated for this specification.
 
-## Confirmed — Ready for Next Phase
-All clarifying questions have been answered. No open ambiguities remain. Run `/plan` next to design the architecture and implementation plan, followed by `/tasks`.
+## Confirmed — Ready for /plan and /tasks
+All clarification questions are answered and `spec.md` is aligned. Run `/plan` to generate the implementation plan for this feature, then `/tasks`.

@@ -587,6 +587,9 @@ Junrar (com.github.junrar:junrar) — perpustakaan ekstraksi Java RAR. (Klausul 
 libadb-android (com.github.MuntashirAkon) — Pustaka Android Debug Bridge memungkinkan koneksi aman ke perangkat berkemampuan ADB untuk akses shell jarak jauh dan pemasangan berbasis sertifikat. (Apache-2.0)
 </item>
         <item>
+Conscrypt Android (org.conscrypt:conscrypt-android) — Penyedia Keamanan Java menyediakan TLS 1.3 dan ekspor material kunci untuk pemasangan Wireless Debugging lokal; versi 2.10.0. (Apache-2.0)
+</item>
+        <item>
 libsu (com.github.topjohnwu.libsu) — menyelesaikan solusi su shell dan layanan root Android. (Apache-2.0)
 </item>
         <item>
@@ -632,7 +635,7 @@ Lottie (com.airbnb.android:lottie) v6.3.0 — pustaka animasi untuk merender ani
 Balloon (com.github.skydoves:balloon) v1.7.6 — tooltip Android ringan dan pustaka penunjuk arah yang digunakan untuk panduan UI interaktif. (Apache-2.0)
 </item>
         <item>
-BlurView (com.github.Dimezis:BlurView) v4.0.0 — pustaka blur latar belakang yang dipercepat perangkat keras secara real-time yang digunakan untuk floating bar kaca buram. (Apache-2.0)
+BlurView (com.github.Dimezis:BlurView) v4.0.0 — pustaka blur latar belakang dengan akselerasi perangkat keras real-time yang digunakan untuk floating bar kaca buram. (Apache-2.0)
 </item>
         <item>
 Ktor (io.ktor) — kerangka web ringan yang digunakan untuk memberi daya pada Server File lokal. (Apache-2.0)
@@ -653,7 +656,7 @@ OkHttp (com.squareup.okhttp3) — klien HTTP &amp; HTTP/2 yang tangguh untuk per
 Gson (com.google.code.gson) — Pustaka pemrosesan JSON yang digunakan untuk integrasi penyimpanan cloud. (Apache-2.0)
 </item>
         <item>
-Browser AndroidX (androidx.browser) — Dukungan Tab Khusus Chrome untuk autentikasi API Google Drive. (Apache-2.0)
+Browser AndroidX (androidx.browser) — Dukungan Tab Kustom Chrome untuk autentikasi API Google Drive. (Apache-2.0)
 </item>
         <item>
 ZXing (com.google.zxing:core) — perpustakaan pemrosesan gambar kode batang. (Apache-2.0)

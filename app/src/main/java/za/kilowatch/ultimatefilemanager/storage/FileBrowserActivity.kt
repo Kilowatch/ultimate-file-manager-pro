@@ -656,7 +656,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.exists(cleanInit)
             } else if (isInitProtected) {
                 if (ShizukuShellWrapper.canUseShizukuForPath(cleanInit)) {
-                    cleanInit.startsWith(rootPath) && File(cleanInit).exists()
+                    cleanInit.startsWith(rootPath)
                 } else if (SafTreeManager.hasTreePermissionForPath(this, cleanInit)) {
                     SafTreeManager.exists(this, cleanInit)
                 } else if (za.kilowatch.ultimatefilemanager.settings.RootPreferenceManager.isRootEnabled(this) &&
@@ -807,8 +807,10 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             }
             lastShowFileExtensions = currentShowExtensions
         }
-        za.kilowatch.ultimatefilemanager.storage.RootStagingManager.syncAllPendingAsync(this) { syncedCount ->
-            showPremiumSnackbar(getString(R.string.root_file_saved_success, syncedCount))
+        za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.syncAllPendingAsync(this) { syncedCount ->
+            if (syncedCount > 0 && !isFinishing && !isDestroyed) {
+                showPremiumSnackbar(getString(R.string.protected_file_synced_success))
+            }
         }
         applyLeftHandedFabSettings()
         applyToolbarIconVisibility()
@@ -2517,7 +2519,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             override fun onOpen() {
                 val path = fileAdapter.focusedPath
                 if (path != null) {
-                    val file = File(path)
+                    val file = fileAdapter.getFiles().firstOrNull { it.absolutePath == path } ?: File(path)
                     if (file.isDirectory) {
                         saveCurrentFolderScroll(targetChildPath = file.absolutePath)
                         folderScrollStates.remove(file.absolutePath)
@@ -6169,37 +6171,43 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
     }
 
     private fun openFile(file: File, transitionView: android.view.View? = null) {
-        val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(file.absolutePath) || za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this, file.absolutePath)
-        val safDocUri = if (isSaf) (file as? za.kilowatch.ultimatefilemanager.storage.SafFile)?.documentUri ?: za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(this, file.absolutePath) else null
-
-        // Try built-in viewer first (with optional shared element)
-        if (za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.openFile(this, file, transitionView)) return
-
-        // Fall back to external app
-        try {
-            val extension = file.extension.lowercase()
-            val mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: "*/*"
-
-            val uri: Uri = safDocUri ?: FileProvider.getUriForFile(
-                this,
-                "${packageName}.fileprovider",
-                file
-            )
-
-            val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, mimeType)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-                za.kilowatch.ultimatefilemanager.viewer.MediaIntentHelper.attachMediaExtras(this, file.name, file.length(), mimeType)
+        za.kilowatch.ultimatefilemanager.viewer.ProtectedFileOpener.openFile(
+            activity = this,
+            scope = lifecycleScope,
+            file = file,
+            transitionView = transitionView,
+            onRequestSaf = { launchSafTreePicker(file.parent ?: currentDir.absolutePath) },
+            onFallbackExternal = { resolvedFile ->
+                val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(resolvedFile.absolutePath) ||
+                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this, resolvedFile.absolutePath)
+                val safDocUri = if (isSaf) {
+                    (resolvedFile as? za.kilowatch.ultimatefilemanager.storage.SafFile)?.documentUri
+                        ?: za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(this, resolvedFile.absolutePath)
+                } else null
+                try {
+                    val extension = resolvedFile.extension.lowercase()
+                    val mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: "*/*"
+                    val uri: Uri = safDocUri ?: FileProvider.getUriForFile(
+                        this,
+                        "${packageName}.fileprovider",
+                        resolvedFile
+                    )
+                    val intent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, mimeType)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                        za.kilowatch.ultimatefilemanager.viewer.MediaIntentHelper.attachMediaExtras(this, resolvedFile.name, resolvedFile.length(), mimeType)
+                    }
+                    if (intent.resolveActivity(packageManager) != null) {
+                        startActivity(intent)
+                    } else {
+                        showPremiumSnackbar(getString(R.string.no_app_found_to_open_this_file_type))
+                    }
+                } catch (e: Exception) {
+                    val msg = e.localizedMessage ?: e.javaClass.simpleName
+                    showPremiumSnackbar(getString(R.string.unable_to_open_file_emessage, msg))
+                }
             }
-
-            if (intent.resolveActivity(packageManager) != null) {
-                startActivity(intent)
-            } else {
-                showPremiumSnackbar(getString(R.string.no_app_found_to_open_this_file_type))
-            }
-        } catch (e: Exception) {
-            showPremiumSnackbar(getString(R.string.unable_to_open_file_emessage))
-        }
+        )
     }
 
     private fun setFolderIndexingIndicator(show: Boolean) {
@@ -8104,7 +8112,11 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             val target = File(inputPath)
             if (target.exists() && target.isDirectory) {
                 loadDirectory(target)
-            } else if (za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this, inputPath)) {
+            } else if (za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this, inputPath) ||
+                ShizukuShellWrapper.canUseShizukuForPath(inputPath) ||
+                (za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(inputPath) &&
+                    za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isAuthorized(this))
+            ) {
                 loadDirectory(File(inputPath))
             } else {
                 showPremiumSnackbar(getString(R.string.go_to_path_invalid))

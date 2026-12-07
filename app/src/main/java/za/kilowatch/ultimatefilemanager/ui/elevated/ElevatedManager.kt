@@ -22,11 +22,26 @@ enum class ElevatedManager(
     @StringRes val titleRes: Int,
     @StringRes val descriptionRes: Int,
     @DrawableRes val brandIconRes: Int,
-    /** The not-installed call to action. Names the app, because the three cards sit together. */
+    /** The not-installed call to action. Names the app, because the cards sit together. */
     @StringRes val downloadLabelRes: Int,
-    /** Porter only. Renders the "Recommended" pill beside the card title (FR-03). */
-    val isRecommended: Boolean = false
+    /** Renders the "Recommended" pill beside the card title. */
+    val isRecommended: Boolean = false,
+    /** True for UFM's built-in local Wireless ADB backend (no external manager app required). */
+    val isBuiltIn: Boolean = false,
+    /** Minimum Android API level required for this manager card to be shown (0 = all APIs). */
+    val minApiLevel: Int = 0
 ) {
+    UFM_BUILTIN(
+        packageName = "za.kilowatch.ultimatefilemanager.builtin_adb",
+        permission = "",
+        titleRes = R.string.elevated_ufm_builtin_title,
+        descriptionRes = R.string.elevated_ufm_builtin_desc,
+        brandIconRes = R.drawable.ic_shield_protected,
+        downloadLabelRes = R.string.elevated_ufm_btn_pair,
+        isRecommended = true,
+        isBuiltIn = true,
+        minApiLevel = 30
+    ),
     PORTER(
         packageName = ShizukuShellWrapper.PORTER_PACKAGE,
         permission = "eu.darken.porter.permission.API",
@@ -34,7 +49,7 @@ enum class ElevatedManager(
         descriptionRes = R.string.shizuku_manager_porter_desc,
         brandIconRes = R.drawable.ic_porter_logo,
         downloadLabelRes = R.string.shizuku_download_porter_apk,
-        isRecommended = true
+        isRecommended = false
     ),
     SHIZUKU(
         packageName = ShizukuShellWrapper.SHIZUKU_PACKAGE,

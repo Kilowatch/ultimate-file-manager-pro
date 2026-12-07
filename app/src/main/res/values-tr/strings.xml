@@ -9553,7 +9553,7 @@ Yetkilendirme reddedildi veya iptal edildi.
 Yükseltilmiş Erişim
 </string>
     <string name="shizuku_subtitle">
-Kapıcı / Shizuku / Shevery
+UFM / Porter / Shizuku / Shevery
 </string>
     <!-- USB Access Guidance for Fire TV / FireOS (SELinux restricted) -->
     <string name="shizuku_usb_access_title">
@@ -9635,10 +9635,10 @@ Yükseltilmiş Erişim etkin ve aktif
 ADB bağlı değil. Yükseltilmiş Erişimi otomatik olarak etkinleştirmek için ADB Terminali üzerinden bağlanın.
 </string>
     <string name="shizuku_header_subtitle">
-Porter, Shizuku ve Shevery Hizmetleri
+UFM Dahili, Porter, Shizuku ve Shevery
 </string>
     <string name="shizuku_status_not_installed_desc">
-Korumalı Android/data klasörlerinin kilidini açmak ve root olmadan yükseltilmiş işlemleri gerçekleştirmek için Porter, Shizuku veya Shevery\'yi yükleyin.
+Korumalı Android/veri klasörlerinin ve root olmadan yükseltilmiş işlemlerin kilidini açmak için UFM Yerleşik\'i eşleştirin veya Porter, Shizuku veya Shevery\'yi yükleyin.
 </string>
     <string name="shizuku_status_stopped_desc">
 Yükseltilmiş hizmet kurulu ancak şu anda çalışmıyor. Hizmeti Kablosuz Hata Ayıklama veya yönetici uygulamanız aracılığıyla başlatın.
@@ -19020,6 +19020,169 @@ Pano temizlendi
 </string>
     <string name="action_undo">
 Geri al
+</string>
+
+    <!-- UFM Built-in Elevated Access (Local Wireless ADB) -->
+    <string name="elevated_ufm_builtin_title">
+UFM Dahili (Kablosuz ADB)
+</string>
+    <string name="elevated_ufm_builtin_desc">
+Kablosuz Hata Ayıklama aracılığıyla yerleşik yükseltilmiş erişim — üçüncü taraf uygulaması gerekmez
+</string>
+    <string name="elevated_ufm_state_not_paired">
+Eşleştirilmedi
+</string>
+    <string name="elevated_ufm_state_searching">
+Eşleştirme hizmeti aranıyor…
+</string>
+    <string name="elevated_ufm_state_wireless_off">
+Kablosuz Hata Ayıklama Kapalı
+</string>
+    <string name="elevated_ufm_state_connected">
+Bağlı (Yerel Kablosuz ADB)
+</string>
+    <string name="elevated_ufm_btn_pair">
+Kablosuz Hata Ayıklamayı Eşleştir
+</string>
+    <string name="elevated_ufm_btn_cancel_pairing">
+Eşleştirmeyi İptal Et
+</string>
+    <string name="elevated_ufm_btn_reconnect">
+Yeniden bağlan
+</string>
+    <string name="elevated_ufm_btn_open_wireless_debugging">
+Kablosuz Hata Ayıklamayı Aç
+</string>
+    <string name="elevated_ufm_btn_forget_repair">
+Unut / Yeniden Eşleştir
+</string>
+    <string name="elevated_ufm_unpaired_toast">
+UFM Yerleşik eşleştirme temizlendi
+</string>
+    <string name="elevated_ufm_reconnected_toast">
+Yerel Kablosuz Hata Ayıklamaya bağlanıldı
+</string>
+    <string name="elevated_ufm_reconnect_failed_toast">
+Bağlantı kurulamadı. Kablosuz Hata Ayıklamanın etkinleştirildiğinden ve Wi-Fi\'nin bağlı olduğundan emin olun.
+</string>
+    <string name="elevated_ufm_notif_permission_rationale">
+Ayarlar\'dan çıkmadan 6 haneli Kablosuz Hata Ayıklama eşleştirme kodunu girebilmeniz için bildirim izni gereklidir.
+</string>
+    <string name="elevated_ufm_dev_options_hint">
+Kablosuz Hata Ayıklamayı etkinleştirin ve \"Cihazı eşleştirme koduyla eşleştir\" seçeneğine dokunun.
+</string>
+
+    <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
+    <string name="local_adb_pairing_channel_name">
+Kablosuz Hata Ayıklama Eşleştirme
+</string>
+    <string name="local_adb_pairing_channel_desc">
+Kablosuz Hata Ayıklama eşleştirme kodu ekranını algılar, böylece 6 basamaklı kodu doğrudan bildirim gölgesinden girebilirsiniz
+</string>
+    <string name="local_adb_pairing_searching_title">
+Eşleştirme hizmeti aranıyor…
+</string>
+    <string name="local_adb_pairing_searching_text">
+Geliştirici Seçeneklerini açın → Kablosuz Hata Ayıklama → Cihazı eşleştirme koduyla eşleştirin
+</string>
+    <string name="local_adb_pairing_found_title">
+Eşleştirme hizmeti bulundu
+</string>
+    <string name="local_adb_pairing_found_text">
+Aşağıdaki Kodu Girin\'e dokunun ve ekranda gösterilen 6 haneli eşleştirme kodunu yazın
+</string>
+    <string name="local_adb_pairing_action_enter_code">
+Eşleştirme Kodunu Girin
+</string>
+    <string name="local_adb_pairing_code_hint">
+6 haneli eşleştirme kodu
+</string>
+    <string name="local_adb_pairing_action_cancel">
+İptal etmek
+</string>
+    <string name="local_adb_pairing_in_progress_title">
+Kablosuz Hata Ayıklama ile Eşleştiriliyor…
+</string>
+    <string name="local_adb_pairing_success_title">
+UFM Dahili Yükseltilmiş Erişime Hazır
+</string>
+    <string name="local_adb_pairing_success_text">
+Başarıyla eşleştirildi! Artık Android/data &amp; obb klasörlerine göz atabilir ve açabilirsiniz.
+</string>
+    <string name="local_adb_pairing_failed_title">
+Eşleştirme başarısız oldu
+</string>
+    <string name="local_adb_pairing_failed_text">
+Geçersiz veya süresi dolmuş kod. Tekrar denemek için Eşleştirme Kodunu Girin\'e dokunun.
+</string>
+    <string name="local_adb_pairing_timeout_text">
+Eşleşen dinleyici, 5 dakika boyunca herhangi bir işlem yapılmadığında durduruldu.
+</string>
+
+    <!-- Protected Data Folder Access, Staging & Save-Back -->
+    <string name="protected_access_dialog_title">
+Korumalı Klasör Erişimi Gerekli
+</string>
+    <string name="protected_access_dialog_desc_data">
+Android, Android/data ve Android/obb\'daki dosyalara doğrudan erişimi kısıtlar. Dosyaları burada açmak ve düzenlemek için UFM Yerleşik Yükseltilmiş Erişimi (veya Porter/Shizuku) etkinleştirin.
+</string>
+    <string name="protected_access_dialog_desc_root">
+Bu sistem dizinindeki dosyaları açmak veya değiştirmek için kök erişimi gereklidir. UFM\'ye Kök erişiminin verildiğinden emin olun.
+</string>
+    <string name="protected_access_dialog_desc_revoked">
+Yükseltilmiş erişim şu anda etkin değil veya iptal edildi. Bu korumalı dosyayı açmak için Yükseltilmiş Erişimi yeniden etkinleştirin.
+</string>
+    <string name="protected_access_btn_elevated">
+Yükseltilmiş Erişimi Etkinleştir
+</string>
+    <string name="protected_access_btn_saf">
+Klasör Erişimi Ver (SAF)
+</string>
+    <string name="protected_access_btn_root">
+Kök Ayarlarını Aç
+</string>
+    <string name="protected_access_btn_dismiss">
+Azletmek
+</string>
+
+    <string name="protected_staging_title">
+Korumalı Dosya Hazırlanıyor…
+</string>
+    <string name="protected_staging_progress_bytes">%1$s / %2$s</string>
+    <string name="protected_staging_insufficient_space">
+Bu dosyayı açmak için yeterli boş depolama alanı yok (dosya boyutu artı 100 MB boş alan gerektirir).
+</string>
+    <string name="protected_staging_cancelled">
+Dosya açma işlemi iptal edildi
+</string>
+    <string name="protected_staging_failed">
+Korumalı dosya hazırlanamadı: %1$s
+</string>
+    <string name="protected_file_synced_success">
+Korumalı dosya değişiklikleri geri kaydedildi
+</string>
+
+    <string name="protected_save_error_title">
+Korumalı Klasöre Kaydedilemedi
+</string>
+    <string name="protected_save_error_desc">
+Kaydedilmemiş düzenlemeleriniz düzenleyicide hâlâ bozulmadan duruyor.\n
+\n
+Nedeni: %1$s
+</string>
+    <string name="protected_save_btn_retry">
+Kaydetmeyi Tekrar Dene
+</string>
+    <string name="protected_save_btn_reauthorize">
+Erişimi Yeniden Yetkilendirin
+</string>
+    <string name="protected_save_btn_save_as">
+Farklı Kaydet…
+</string>
+
+    <!-- Settings Backup -->
+    <string name="backup_pref_elevated_access">
+Yükseltilmiş Erişim Tercihleri
 </string>
 </resources>
 

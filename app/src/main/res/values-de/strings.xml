@@ -9538,7 +9538,7 @@ Autorisierung wurde verweigert oder abgebrochen.
 Erhöhter Zugriff
 </string>
     <string name="shizuku_subtitle">
-Porter / Shizuku / Shevery
+UFM / Porter / Shizuku / Shevery
 </string>
     <!-- USB Access Guidance for Fire TV / FireOS (SELinux restricted) -->
     <string name="shizuku_usb_access_title">
@@ -9620,10 +9620,10 @@ Erhöhter Zugriff ist aktiviert und aktiv
 ADB ist nicht verbunden. Verbinden Sie sich über das ADB-Terminal, um den erhöhten Zugriff automatisch zu aktivieren.
 </string>
     <string name="shizuku_header_subtitle">
-Porter-, Shizuku- &amp; Shevery-Dienste
+UFM Built-in, Porter, Shizuku &amp; Shevery
 </string>
     <string name="shizuku_status_not_installed_desc">
-Installiere Porter, Shizuku oder Shevery, um geschützte Android/data-Ordner und Vorgänge mit erhöhten Rechten ohne Root freizuschalten.
+Koppeln Sie UFM Built-in oder installieren Sie Porter, Shizuku oder Shevery, um geschützte Android-/Datenordner und erhöhte Vorgänge ohne Root freizuschalten.
 </string>
     <string name="shizuku_status_stopped_desc">
 Der erweiterte Dienst ist installiert, läuft aber derzeit nicht. Starte den Dienst über kabelloses Debugging oder deine Manager-App.
@@ -19003,6 +19003,169 @@ Zwischenablage geleert
 </string>
     <string name="action_undo">
 Rückgängig machen
+</string>
+
+    <!-- UFM Built-in Elevated Access (Local Wireless ADB) -->
+    <string name="elevated_ufm_builtin_title">
+Integriertes UFM (Wireless ADB)
+</string>
+    <string name="elevated_ufm_builtin_desc">
+Integrierter erhöhter Zugriff über Wireless Debugging – keine Drittanbieter-App erforderlich
+</string>
+    <string name="elevated_ufm_state_not_paired">
+Nicht gepaart
+</string>
+    <string name="elevated_ufm_state_searching">
+Suche nach Pairing-Dienst…
+</string>
+    <string name="elevated_ufm_state_wireless_off">
+Drahtloses Debuggen deaktiviert
+</string>
+    <string name="elevated_ufm_state_connected">
+Verbunden (Lokales drahtloses ADB)
+</string>
+    <string name="elevated_ufm_btn_pair">
+Koppeln Sie das drahtlose Debugging
+</string>
+    <string name="elevated_ufm_btn_cancel_pairing">
+Kopplung abbrechen
+</string>
+    <string name="elevated_ufm_btn_reconnect">
+Wieder verbinden
+</string>
+    <string name="elevated_ufm_btn_open_wireless_debugging">
+Öffnen Sie das Wireless-Debugging
+</string>
+    <string name="elevated_ufm_btn_forget_repair">
+Vergessen / erneut koppeln
+</string>
+    <string name="elevated_ufm_unpaired_toast">
+UFM Built-in-Pairing gelöscht
+</string>
+    <string name="elevated_ufm_reconnected_toast">
+Verbunden mit lokalem Wireless-Debugging
+</string>
+    <string name="elevated_ufm_reconnect_failed_toast">
+Es konnte keine Verbindung hergestellt werden. Stellen Sie sicher, dass das Wireless-Debugging aktiviert ist und eine WLAN-Verbindung besteht.
+</string>
+    <string name="elevated_ufm_notif_permission_rationale">
+Es ist eine Benachrichtigungsberechtigung erforderlich, damit Sie den 6-stelligen Wireless-Debugging-Kopplungscode eingeben können, ohne die Einstellungen zu verlassen.
+</string>
+    <string name="elevated_ufm_dev_options_hint">
+Aktivieren Sie Wireless Debugging und tippen Sie auf „Gerät mit Pairing-Code koppeln“.
+</string>
+
+    <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
+    <string name="local_adb_pairing_channel_name">
+Drahtloses Debugging-Pairing
+</string>
+    <string name="local_adb_pairing_channel_desc">
+Erkennt den Pairing-Code-Bildschirm für Wireless Debugging, sodass Sie den 6-stelligen Code direkt über den Benachrichtigungsbildschirm eingeben können
+</string>
+    <string name="local_adb_pairing_searching_title">
+Suche nach Pairing-Dienst…
+</string>
+    <string name="local_adb_pairing_searching_text">
+Öffnen Sie Entwickleroptionen → Wireless-Debugging → Gerät mit Pairing-Code koppeln
+</string>
+    <string name="local_adb_pairing_found_title">
+Kopplungsdienst gefunden
+</string>
+    <string name="local_adb_pairing_found_text">
+Tippen Sie unten auf „Code eingeben“ und geben Sie den auf dem Bildschirm angezeigten 6-stelligen Kopplungscode ein
+</string>
+    <string name="local_adb_pairing_action_enter_code">
+Geben Sie den Pairing-Code ein
+</string>
+    <string name="local_adb_pairing_code_hint">
+6-stelliger Pairing-Code
+</string>
+    <string name="local_adb_pairing_action_cancel">
+Stornieren
+</string>
+    <string name="local_adb_pairing_in_progress_title">
+Kopplung mit Wireless-Debugging…
+</string>
+    <string name="local_adb_pairing_success_title">
+Bereit für den integrierten UFM-Zugang mit erhöhtem Zugang
+</string>
+    <string name="local_adb_pairing_success_text">
+Erfolgreich gepaart! Sie können jetzt die Ordner „Android/data“ und „obb“ durchsuchen und öffnen.
+</string>
+    <string name="local_adb_pairing_failed_title">
+Die Kopplung ist fehlgeschlagen
+</string>
+    <string name="local_adb_pairing_failed_text">
+Ungültiger oder abgelaufener Code. Tippen Sie auf „Kopplungscode eingeben“, um es erneut zu versuchen.
+</string>
+    <string name="local_adb_pairing_timeout_text">
+Der Pairing-Listener wurde nach 5 Minuten Inaktivität gestoppt.
+</string>
+
+    <!-- Protected Data Folder Access, Staging & Save-Back -->
+    <string name="protected_access_dialog_title">
+Zugriff auf geschützten Ordner erforderlich
+</string>
+    <string name="protected_access_dialog_desc_data">
+Android schränkt den direkten Zugriff auf Dateien in Android/data und Android/obb ein. Aktivieren Sie UFM Built-in Elevated Access (oder Porter/Shizuku), um hier Dateien zu öffnen und zu bearbeiten.
+</string>
+    <string name="protected_access_dialog_desc_root">
+Zum Öffnen oder Ändern von Dateien in diesem Systemverzeichnis ist Root-Zugriff erforderlich. Stellen Sie sicher, dass UFM Root-Zugriff gewährt wird.
+</string>
+    <string name="protected_access_dialog_desc_revoked">
+Der erhöhte Zugriff ist derzeit inaktiv oder wurde widerrufen. Aktivieren Sie den erhöhten Zugriff erneut, um diese geschützte Datei zu öffnen.
+</string>
+    <string name="protected_access_btn_elevated">
+Aktivieren Sie erhöhten Zugriff
+</string>
+    <string name="protected_access_btn_saf">
+Ordnerzugriff gewähren (SAF)
+</string>
+    <string name="protected_access_btn_root">
+Öffnen Sie die Root-Einstellungen
+</string>
+    <string name="protected_access_btn_dismiss">
+Zurückweisen
+</string>
+
+    <string name="protected_staging_title">
+Geschützte Datei wird vorbereitet…
+</string>
+    <string name="protected_staging_progress_bytes">%1$s / %2$s</string>
+    <string name="protected_staging_insufficient_space">
+Nicht genügend freier Speicherplatz zum Öffnen dieser Datei (erfordert Dateigröße plus 100 MB freien Speicherplatz).
+</string>
+    <string name="protected_staging_cancelled">
+Öffnen der Datei abgebrochen
+</string>
+    <string name="protected_staging_failed">
+Geschützte Datei konnte nicht vorbereitet werden: %1$s
+</string>
+    <string name="protected_file_synced_success">
+Geschützte Dateiänderungen wurden zurückgespeichert
+</string>
+
+    <string name="protected_save_error_title">
+Konnte nicht im geschützten Ordner speichern
+</string>
+    <string name="protected_save_error_desc">
+Ihre nicht gespeicherten Änderungen sind im Editor noch intakt.\n
+\n
+Grund: %1$s
+</string>
+    <string name="protected_save_btn_retry">
+Versuchen Sie es erneut mit dem Speichern
+</string>
+    <string name="protected_save_btn_reauthorize">
+Autorisieren Sie den Zugriff erneut
+</string>
+    <string name="protected_save_btn_save_as">
+Speichern unter…
+</string>
+
+    <!-- Settings Backup -->
+    <string name="backup_pref_elevated_access">
+Erhöhte Zugriffseinstellungen
 </string>
 </resources>
 

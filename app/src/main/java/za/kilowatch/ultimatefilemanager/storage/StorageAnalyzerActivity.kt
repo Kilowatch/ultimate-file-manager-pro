@@ -222,6 +222,11 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
             recreate()
             return
         }
+        za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.syncAllPendingAsync(this) { syncedCount ->
+            if (syncedCount > 0 && !isFinishing && !isDestroyed) {
+                android.widget.Toast.makeText(this, R.string.protected_file_synced_success, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -1107,28 +1112,38 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
 
     private fun openLargeFile(file: FileIndex) {
         val f = File(file.path)
-        if (!f.exists()) {
+        val isProtectedOrSaf = za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.isProtectedPath(file.path) ||
+            za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(file.path) ||
+            za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSaf(this, f)
+        if (!f.exists() && !isProtectedOrSaf) {
             android.widget.Toast.makeText(this, R.string.error, android.widget.Toast.LENGTH_SHORT).show()
             return
         }
-        if (FileViewerRouter.openFile(this, f)) return
-        try {
-            val extension = f.extension.lowercase()
-            val mimeType = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: file.mimeType.ifEmpty { "*/*" }
-            val uri = androidx.core.content.FileProvider.getUriForFile(this, "${packageName}.fileprovider", f)
-            val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, mimeType)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-                za.kilowatch.ultimatefilemanager.viewer.MediaIntentHelper.attachMediaExtras(this, f.name, f.length(), mimeType)
+        za.kilowatch.ultimatefilemanager.viewer.ProtectedFileOpener.openFile(
+            activity = this,
+            scope = lifecycleScope,
+            file = f,
+            onFallbackExternal = { resolvedFile ->
+                try {
+                    val extension = resolvedFile.extension.lowercase()
+                    val mimeType = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: file.mimeType.ifEmpty { "*/*" }
+                    val uri = androidx.core.content.FileProvider.getUriForFile(this, "${packageName}.fileprovider", resolvedFile)
+                    val intent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, mimeType)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                        za.kilowatch.ultimatefilemanager.viewer.MediaIntentHelper.attachMediaExtras(this, resolvedFile.name, resolvedFile.length(), mimeType)
+                    }
+                    if (intent.resolveActivity(packageManager) != null) {
+                        startActivity(intent)
+                    } else {
+                        android.widget.Toast.makeText(this, R.string.no_app_found_to_open_this_file_type, android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                } catch (e: Exception) {
+                    val msg = e.localizedMessage ?: e.javaClass.simpleName
+                    android.widget.Toast.makeText(this, getString(R.string.unable_to_open_file_emessage, msg), android.widget.Toast.LENGTH_SHORT).show()
+                }
             }
-            if (intent.resolveActivity(packageManager) != null) {
-                startActivity(intent)
-            } else {
-                android.widget.Toast.makeText(this, R.string.no_app_found_to_open_this_file_type, android.widget.Toast.LENGTH_SHORT).show()
-            }
-        } catch (e: Exception) {
-            android.widget.Toast.makeText(this, R.string.unable_to_open_file_emessage, android.widget.Toast.LENGTH_SHORT).show()
-        }
+        )
     }
 
     private fun openFolderLocation(file: FileIndex) {

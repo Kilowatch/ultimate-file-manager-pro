@@ -1,5 +1,7 @@
 package za.kilowatch.ultimatefilemanager.storage
 
+import androidx.lifecycle.lifecycleScope
+
 import za.kilowatch.ultimatefilemanager.util.safeDirectoryPath
 
 import android.content.Context
@@ -223,8 +225,10 @@ class SearchActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        za.kilowatch.ultimatefilemanager.storage.RootStagingManager.syncAllPendingAsync(this) { syncedCount ->
-            showSnackbar(getString(R.string.root_file_saved_success, syncedCount))
+        za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.syncAllPendingAsync(this) { syncedCount ->
+            if (syncedCount > 0 && !isFinishing && !isDestroyed) {
+                showSnackbar(getString(R.string.protected_file_synced_success))
+            }
         }
         updateIndexingBanner()
     }
@@ -2269,33 +2273,36 @@ class SearchActivity : AppCompatActivity() {
     }
 
     private fun openFile(file: File) {
-        val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSaf(this, file)
-        val safDocUri = if (isSaf) {
-            (file as? za.kilowatch.ultimatefilemanager.storage.SafFile)?.documentUri
-                ?: za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(this, file.absolutePath)
-        } else null
-
-        // Try built-in viewer first
-        if (za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.openFile(this, file)) return
-
-        // Fall back to external app
-        try {
-            val extension = file.extension.lowercase()
-            val mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: "*/*"
-            val uri: Uri = safDocUri ?: FileProvider.getUriForFile(this, "${packageName}.fileprovider", file)
-            val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, mimeType)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-                za.kilowatch.ultimatefilemanager.viewer.MediaIntentHelper.attachMediaExtras(this, file.name, file.length(), mimeType)
+        za.kilowatch.ultimatefilemanager.viewer.ProtectedFileOpener.openFile(
+            activity = this,
+            scope = lifecycleScope,
+            file = file,
+            onFallbackExternal = { resolvedFile ->
+                val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSaf(this, resolvedFile)
+                val safDocUri = if (isSaf) {
+                    (resolvedFile as? za.kilowatch.ultimatefilemanager.storage.SafFile)?.documentUri
+                        ?: za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(this, resolvedFile.absolutePath)
+                } else null
+                try {
+                    val extension = resolvedFile.extension.lowercase()
+                    val mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: "*/*"
+                    val uri: Uri = safDocUri ?: FileProvider.getUriForFile(this, "${packageName}.fileprovider", resolvedFile)
+                    val intent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, mimeType)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                        za.kilowatch.ultimatefilemanager.viewer.MediaIntentHelper.attachMediaExtras(this, resolvedFile.name, resolvedFile.length(), mimeType)
+                    }
+                    if (intent.resolveActivity(packageManager) != null) {
+                        startActivity(intent)
+                    } else {
+                        showSnackbar(getString(R.string.no_app_found_to_open_this_file_type))
+                    }
+                } catch (e: Exception) {
+                    val msg = e.localizedMessage ?: e.javaClass.simpleName
+                    showSnackbar(getString(R.string.unable_to_open_file_emessage, msg))
+                }
             }
-            if (intent.resolveActivity(packageManager) != null) {
-                startActivity(intent)
-            } else {
-                showSnackbar(getString(R.string.no_app_found_to_open_this_file_type))
-            }
-        } catch (e: Exception) {
-            showSnackbar(getString(R.string.unable_to_open_file_emessage))
-        }
+        )
     }
 
     private fun showSnackbar(message: String) {

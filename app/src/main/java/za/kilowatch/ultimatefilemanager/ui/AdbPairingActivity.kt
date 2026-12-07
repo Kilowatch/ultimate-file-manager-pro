@@ -277,17 +277,32 @@ class AdbPairingActivity : AppCompatActivity() {
 
         currentConnectionJob = lifecycleScope.launch {
             try {
+                var effectiveHost = host
+                var effectivePort = port
                 val success = withContext(Dispatchers.IO) {
                     try {
-                        // If PIN is provided, pair first
+                        // If PIN is provided, pair first on the ephemeral pairing port
                         if (pin.isNotEmpty()) {
                             if (!adbManager.pair(host, port, pin)) {
                                 return@withContext false
                             }
                             delay(500)
+                            // Android 11+ Wireless Debugging uses a separate ephemeral connect port
+                            val localIps = za.kilowatch.ultimatefilemanager.network.LocalAdbIpFilter.collectLocalInterfaceAddresses()
+                            if (za.kilowatch.ultimatefilemanager.network.LocalAdbIpFilter.isLocalDeviceAddress(host, localIps)) {
+                                za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.markPaired(applicationContext)
+                                val discovered = za.kilowatch.ultimatefilemanager.network.LocalAdbDiscovery
+                                    .discoverConnectEndpoint(applicationContext, timeoutMs = 4000L)
+                                if (discovered != null) {
+                                    effectiveHost = discovered.host
+                                    effectivePort = discovered.port
+                                }
+                            }
                         }
 
-                        adbManager.connect(host, port)
+                        adbManager.connect(effectiveHost, effectivePort)
+                    } catch (ce: kotlinx.coroutines.CancellationException) {
+                        throw ce
                     } catch (e: Exception) {
                         Log.e("AdbPairingActivity", "Connection failed: ${e.message}", e)
                         false
@@ -296,7 +311,7 @@ class AdbPairingActivity : AppCompatActivity() {
 
                 if (success) {
                     connectionSuccess = true
-                    AdbPreferenceManager.saveTarget(this@AdbPairingActivity, host, port)
+                    AdbPreferenceManager.saveTarget(this@AdbPairingActivity, effectiveHost, effectivePort)
                     statusText.apply {
                         clearAnimation()
                         text = getString(R.string.adb_status_approved)
