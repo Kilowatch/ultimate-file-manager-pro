@@ -1,63 +1,42 @@
-# Clarifications: Protected Data Folder Access & File Opening (Fix EACCES Permission Denied)
+# Clarifications: Polish Language Localization
 
 ## Status
-All answers received (Pass 1 & Pass 2) and `spec.md` aligned — ready for `/plan` and `/tasks`
+Answers received — ready for `/plan` and `/tasks`
 
 ## Questions and Answers
 
-### Error Handling and Loading States
-**Q1.** For large protected files that need preparation before viewing or external handoff, how should progress feedback and storage limits work?
-**A:** Show a cancellable UFM glass progress dialog only when preparation takes >300ms (or file >5 MB), bounded by available free storage (requiring file size + 100 MB safety margin).
+### Strings and Localisation
 
-### Data and State
-**Q2.** When should temporary staged copies of protected files be automatically cleaned up?
-**A:** Clean up built-in viewer/editor temp files immediately on close (after save-back); clean up external-app temp files on next app resume after a 24h TTL or 250 MB LRU cap.
+**Q1.** Should we also directly translate all 125 strings in `strings_policy.xml` (privacy policy & legal notices) into Polish?
+**A:** Yes — directly translate all 125 policy/legal strings into `values-pl/strings_policy.xml`.
 
-### Business Logic and Edge Cases
-**Q3.** UFM's existing Root staging already auto-syncs edits made in external editors (like QuickEdit) on resume. Should `Android/data` & `Android/obb` follow the same behavior?
-**A:** Yes — also sync back modifications made by external editors on app resume for Shizuku/Porter/Shevery & SAF (matching existing Root staging behavior).
+**Q2.** How should the app name and feature brand names be handled in Polish?
+**A:** Keep the app name ("Ultimate File Manager" / "UFM") and technical protocols (SMB, SFTP, WebDAV, RClone, etc.) in English; translate UI feature names (Twin Window, Safe Vault, Web Share, Remote Manager, Quick Action Bar, etc.) into natural Polish.
 
-### UI and Layout & TV-Specific
-**Q4.** What UI should appear when opening a protected file fails due to missing, stopped, or revoked Elevated Access / SAF / Root?
-**A:** UFMStandard glass dialog (mobile + `_tv.xml` with TV focus/unfocused standards) explaining the missing/revoked permission with direct action buttons (Elevated Access Setup / Grant SAF / Enable Root) and Dismiss.
+### UI and Layout
 
-### Error Handling and Save-Back Failure
-**Q5.** If saving an edited file back to a protected data folder fails (e.g., service stopped or read-only file), how should the built-in editor respond?
-**A:** Keep editor open with unsaved edits intact and show a UFMStandard dialog offering Retry, Re-authorize Access, and Save As (to an accessible folder).
+**Q3.** Where should Polish appear in the language picker lists (Onboarding, Settings, Web Share, Desktop apps)?
+**A:** Append Polish at the end of the language list (matching how recent languages like Swedish & Ukrainian were added).
 
-### Navigation and Entry Points
-**Q6.** How should inaccessible protected folders vs inaccessible protected files present permission guidance?
-**A:** Keep the existing inline Protected Folder card/banner when entering an inaccessible protected folder, and show the actionable permission guidance dialog when opening a file or when permission is revoked mid-session.
+### Desktop Companion Apps
 
-### Built-in Elevated Access (Added Scope)
-**Q7.** Should UFM include its own Built-in Elevated Access backend (local Wireless Debugging) placed 1st in Elevated Access ahead of Porter/Shizuku/Shevery, replicating Shizuku's automatic pairing-code detection and inline notification code entry?
-**A:** Yes — add UFM Built-in (Wireless ADB) as the 1st option in Elevated Access (above Porter, Shizuku, Shevery), with automatic detection when the Wireless Debugging pairing code dialog is shown and an inline Direct Reply notification to enter the 6-digit pairing code without leaving Settings (plus a D-pad-friendly pairing flow on Android TV).
+**Q4.** What build scope should be used for the Windows and Linux desktop companion apps?
+**A:** Update TypeScript source files and verify frontend/TypeScript build only (no full Tauri installer rebuild).
 
-### Elevated Access UI, Lifecycle & UFM Conventions (Pass 2)
-**Q8.** In the Elevated Access screen, how should the "Recommended" badge be placed now that UFM Built-in is 1st?
-**A:** Move the "Recommended" badge to UFM Built-in (since no third-party app is needed) and remove it from Porter.
+### Testing and Acceptance
 
-**Q9.** Once paired, how should UFM Built-in manage its local Wireless Debugging connection?
-**A:** Connect on-demand (lazily when opening a protected folder or Elevated Access) and keep the session pooled while active — no permanent status-bar notification.
+**Q5.** What verification targets should be prioritized during `/test`?
+**A:** Standard coverage: Mobile & Android TV Onboarding, Language Settings (including TV focus states), Settings summary, Standalone/Tabbed/Twin Window browsers, and Web Share UI.
 
-**Q10.** How should the UFM Built-in card behave on devices running Android 10 or lower (API < 30)?
-**A:** Hide the UFM Built-in card on Android 10 and below (API < 30), since Wireless Debugging pairing requires Android 11+ and `Android/data` is already directly accessible.
+### Flag Assets (User Reminder)
 
-**Q11.** If the user starts Wireless Debugging pairing on Mobile and leaves Settings without completing it, how should the background pairing listener behave?
-**A:** Auto-stop after 5 minutes if no pairing completes, plus an explicit "Cancel" action button directly on the pairing notification.
-
-**Q12.** How should UFM Built-in settings and pairing state interact with Settings Backup and re-pairing?
-**A:** Include the enabled/disabled preference in `SettingsBackupManager`, keep ADB pairing keys device-local, and provide a "Forget / Re-pair" action on the card.
-
-**Q13.** Should UFM Built-in Elevated Access and protected folder file opening be available to all users or gated behind Pro?
-**A:** Free for all users (Free & Pro), matching existing Elevated Access (Porter / Shizuku / Shevery) and core file browsing.
+**Note:** Include the Polish flag asset in all required formats:
+- Bundled SVG (`pl.svg`) for Android Onboarding, Android Language Settings, and Web Share / Remote Manager UI (matching existing bundled SVGs such as `ua.svg`).
+- Base64-encoded PNG flag (`flagsBase64.pl`) for `UFM-Windows` and `UFM-Linux` desktop companion apps (matching the existing 40px-wide PNG flags in `translations.ts`).
 
 ## Spec / Plan Impact
-- **Spec updated (`spec.md` — Overview, User Stories, FR-01..FR-12, Edge Cases, Out of Scope, Success Criteria):**
-  - Incorporated **Q3** (external-editor auto-sync-back on app resume across Root, UFM Built-in, Porter/Shizuku/Shevery, and SAF).
-  - Incorporated **Q7** (UFM Built-in Elevated Access placed 1st in Elevated Access, Shizuku-style automatic pairing service detection + Direct Reply notification code entry on Mobile, D-pad pairing on Android TV, and local auto-connect).
-  - **Q8–Q13** resolve all implementation specifics for FR-10..FR-12 with no further changes needed to `spec.md`.
-- **Plan note:** `.plans/plan.md` currently contains a previous feature's plan (DLNA Media Server) and has not yet been generated for this specification.
+- **spec.md:** No contradictions or breaking changes. Q1 confirms that privacy policy & legal notices (`strings_policy.xml`) are included under FR-06's 100% translatable Android string coverage; Q2–Q5 confirm concrete naming, ordering, desktop verification, and testing conventions without altering the approved requirements. No edits to `spec.md` are required.
+- **plan.md:** Not yet generated for this feature — all five confirmed answers above will feed directly into `/plan` and `/tasks`.
 
-## Confirmed — Ready for /plan and /tasks
-All clarification questions are answered and `spec.md` is aligned. Run `/plan` to generate the implementation plan for this feature, then `/tasks`.
+## Confirmed — Ready for Next Phase
+All clarification questions have been answered and recorded. Since `/plan` has not yet been run for Polish Language Localization, proceed by running `/plan` next, followed by `/tasks`.

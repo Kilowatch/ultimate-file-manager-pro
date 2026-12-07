@@ -6141,7 +6141,8 @@
       "protected_save_btn_retry": "b8a271abc17e1f592836343252116423de3bf515340b06475658ba705b9b917b",
       "protected_save_btn_reauthorize": "0c5f0a034006570591c934c578d5c5891ec939f7725a6f2a9f6dd7a624fe2433",
       "protected_save_btn_save_as": "a4b76af5953353e33e865b722bb0777a2f88f6d58d0b1d156d8a981faf52e0f3",
-      "backup_pref_elevated_access": "1b75c7b8b6d367b03707219f118325255ec3a8e889240aee25458c1a4a3336b0"
+      "backup_pref_elevated_access": "1b75c7b8b6d367b03707219f118325255ec3a8e889240aee25458c1a4a3336b0",
+      "language_polish": "0f7af6b01a6275716a091a8303fc46bfac4d77b1945b89ae56f22ebfa150b426"
     },
     "strings_policy.xml": {
       "policy_app_name": "d5812d4b4f8c66684050d9c3b2ad411c2f2e4dfb4645af8ac6c6deadb65724b9",

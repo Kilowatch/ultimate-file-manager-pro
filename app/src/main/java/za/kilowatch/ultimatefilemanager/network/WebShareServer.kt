@@ -1121,7 +1121,8 @@ object WebShareServer {
             Triple("ko", "한국어", "kr"),
             Triple("zh", "中文", "cn"),
             Triple("sv", "Svenska", "se"),
-            Triple("uk", "Українська", "ua")
+            Triple("uk", "Українська", "ua"),
+            Triple("pl", "Polski", "pl")
         )
         val currentOption = options.find { it.first == currentLang } ?: options.first()
         val currentName = currentOption.second

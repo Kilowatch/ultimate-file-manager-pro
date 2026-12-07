@@ -29,6 +29,7 @@ object LocaleHelper {
     const val LOCALE_NL = "nl"
     const val LOCALE_ZH = "zh"
     const val LOCALE_SV = "sv"
+    const val LOCALE_PL = "pl"
     const val LOCALE_DEFAULT = "system"
 
     /**

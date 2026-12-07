@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- FOSS About Strings -->
+    <string name="about_foss_gpl_notice">To jest wolna i otwartoźródłowa wersja (FOSS) aplikacji Ultimate File Manager.\n\nUdostępniana na licencji GNU General Public License v3.0 (GPL-3.0). Możesz przeglądać, modyfikować i rozpowszechniać kod źródłowy w serwisie GitHub.\n\nŹródło: %s</string>
+    <string name="about_source_code">Kod źródłowy</string>
+    <string name="about_report_bug">Zgłoś błąd</string>
+
+    <!-- FOSS Donation Strings -->
+    <string name="foss_donation_title">Wesprzyj UFM</string>
+    <string name="foss_donation_subtitle">Wesprzyj rozwój otwartego oprogramowania</string>
+    <string name="foss_donation_explanation">To jest wolna i otwartoźródłowa wersja (FOSS) aplikacji Ultimate File Manager. Płatności Google Play Billing oraz Amazon IAP są wyłączone.\n\nJeśli aplikacja jest dla Ciebie przydatna, rozważ wsparcie projektu darowizną. Twoje wsparcie pozwala rozwijać UFM bez reklam!</string>
+    <string name="foss_donation_btn_github">Wesprzyj na GitHub</string>
+    <string name="foss_donation_version_format">Wersja Android SDK: %1$d (wersja FOSS)</string>
+
+    <!-- FOSS Online Storages Strings -->
+    <string name="online_storages_subtitle_foss">WebDAV, AWS i inne</string>
+
+    <!-- FOSS Rate Us Overrides -->
+    <string name="rate_us_screen_body_foss">Twoja opinia pomaga nam ulepszać aplikację i bezpośrednio wspiera jej rozwój.\n\nCzy możesz poświęcić chwilę, aby wystawić ocenę w F-Droid?</string>
+    <string name="rate_us_button_play_foss">Oceń w F-Droid</string>
+    <string name="about_rate_subtitle">Podziel się opinią w F-Droid</string>
+</resources>

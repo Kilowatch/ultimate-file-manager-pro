@@ -56,6 +56,9 @@ Chinois (中文)
     <string name="language_swedish">
 Suédois (Svenska)
 </string>
+    <string name="language_polish">
+Polonais (Polski)
+</string>
     <string name="select_language">
 Sélectionnez la langue
 </string>

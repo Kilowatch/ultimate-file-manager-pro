@@ -1182,6 +1182,7 @@ class SettingsActivity : AppCompatActivity() {
             LocaleHelper.LOCALE_NL -> getString(R.string.language_dutch)
             LocaleHelper.LOCALE_ZH -> getString(R.string.language_chinese)
             LocaleHelper.LOCALE_SV -> getString(R.string.language_swedish)
+            LocaleHelper.LOCALE_PL -> getString(R.string.language_polish)
             else                   -> getString(R.string.language_system_default)
         }
 

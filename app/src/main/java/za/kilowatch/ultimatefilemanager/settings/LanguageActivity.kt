@@ -111,7 +111,8 @@ class LanguageActivity : AppCompatActivity() {
             LanguageItem(LocaleHelper.LOCALE_PT, R.string.language_portuguese, "Português", "br.svg"),
             LanguageItem(LocaleHelper.LOCALE_RU, R.string.language_russian, "Русский", "ru.svg"),
             LanguageItem(LocaleHelper.LOCALE_TR, R.string.language_turkish, "Türkçe", "tr.svg"),
-            LanguageItem(LocaleHelper.LOCALE_UK, R.string.language_ukrainian, "Українська", "ua.svg")
+            LanguageItem(LocaleHelper.LOCALE_UK, R.string.language_ukrainian, "Українська", "ua.svg"),
+            LanguageItem(LocaleHelper.LOCALE_PL, R.string.language_polish, "Polski", "pl.svg")
         )
 
         val currentLocale = LocaleHelper.getSavedLocale(this)

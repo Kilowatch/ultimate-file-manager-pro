@@ -132,7 +132,7 @@ android {
         
         // Explicitly define supported languages to exclude invalid language resources 
         // (like 'tv') introduced by local folders or third-party libraries.
-        resourceConfigurations += setOf("en", "ar", "de", "es", "fr", "hi", "id", "in", "it", "ja", "ko", "nl", "pt", "ru", "sv", "tr", "uk", "zh")
+        resourceConfigurations += setOf("en", "ar", "de", "es", "fr", "hi", "id", "in", "it", "ja", "ko", "nl", "pl", "pt", "ru", "sv", "tr", "uk", "zh")
         
         ndk {
             abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86"))
