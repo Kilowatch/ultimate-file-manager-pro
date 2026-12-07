@@ -668,6 +668,9 @@ gifencoder (com.squareup:gifencoder) — 纯 Java GIF 编码库，用于从选�
 AndroidX ExifInterface (androidx.exifinterface:exifinterface) — 用于跨 JPEG、PNG、WebP、HEIF 和 DNG 图像格式读取、写入和剥离 EXIF 和 GPS 元数据的库。 （阿帕奇-2.0）
 </item>
         <item>
+AndroidX HeifWriter (androidx.heifwriter:heifwriter) — 用于在支持的 Android 9+ 设备上将编辑后的图像编码为 HEIF/HEIC 格式的库。 （阿帕奇-2.0）
+</item>
+        <item>
 Amazon Appstore SDK — 处理 Amazon 设备上可选的应用内小费购买。 （所有权）
 </item>
         <item>

@@ -668,6 +668,9 @@ gifencoder (com.squareup:gifencoder) — 선택한 이미지에서 애니메이�
 AndroidX ExifInterface(androidx.exifinterface:exifinterface) — JPEG, PNG, WebP, HEIF 및 DNG 이미지 형식에서 EXIF ​​및 GPS 메타데이터를 읽고 쓰고 제거하기 위한 라이브러리입니다. (아파치-2.0)
 </item>
         <item>
+AndroidX HeifWriter(androidx.heifwriter:heifwriter) — 지원되는 Android 9+ 기기에서 편집된 이미지를 HEIF/HEIC 형식으로 인코딩하기 위한 라이브러리입니다. (아파치-2.0)
+</item>
+        <item>
 Amazon Appstore SDK — Amazon 장치에서 선택적 인앱 팁 구매를 처리합니다. (소유권)
 </item>
         <item>

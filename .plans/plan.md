@@ -1,176 +1,218 @@
-# Implementation Plan: Polish Language Localization
+# Implementation Plan: Image Viewer, Image Editor & File Actions Improvements
 
 ## Goals
-Add Polish (`pl` — *Polski*) as a first-class, fully localized language across Ultimate File Manager Pro — covering Android Mobile & Android TV (Google Play, Amazon, and FOSS flavours; Standalone, Tabbed, and Twin Window browser modes), the built-in Web Share / Remote Manager web interface, and the Windows & Linux desktop companion apps — with 100% of translatable strings authored directly in natural, formal/standard Polish (without using `translate_strings.py` to auto-translate), matching all Success Criteria in `.plans/spec.md` and all confirmed decisions in `.plans/clarifications.md`.
+Deliver all 7 items in `.plans/spec.md` and `.plans/clarifications.md` across **both UFM Viewer (`ImageViewerActivity`) and UFM Slideshow (`SlideShowActivity`)**, on **Mobile and Android TV**, across **all store flavours (Google Play, Amazon, FOSS)**, in the agreed phased sequence:
+1. **Bug 1:** Lock image pan/drift at default zoom, clamp panning to image edges when zoomed in, and hand off edge swipes cleanly to `ViewPager2` paging.
+2. **Feature 1:** Smooth animated double-tap to zoom centered on tap point and double-tap to reset, consistent with pinch-to-zoom and sensible zoom limits.
+3. **Feature 5:** Redesign UFM Viewer to adopt UFM Slideshow's clean button-bar layout (viewer-appropriate buttons only), add horizontal sibling-image swipe paging to UFM Viewer, add a compact 3-dot (⋮) overflow menu (**Info, Share, Convert to PDF, Tools**) where **Tools** opens the full `FileToolsBottomSheet` (Mobile) / `TvSelectionActionDrawer` (TV), and share action handlers with long-press.
+4. **Feature 2:** Add an Image Info / EXIF Metadata dialog displaying file details and available EXIF fields (hiding missing fields cleanly), with tap-to-copy GPS, "Open in Maps", and an EXIF Tools shortcut.
+5. **Feature 4:** Add a safe Save Prompt dialog ("Save as copy" with auto-incrementing non-conflicting names, "Replace original" with destructive confirmation, "Cancel") with EXIF preservation, Local & SAF support, read-only/remote guard, MediaStore refresh, and an "Unsaved changes" guard on Back/swipe.
+6. **Bug 2:** Preserve HEIC format on save when device HEIC encoding is supported (`androidx.heifwriter:heifwriter:1.2.0`), or warn the user before saving as a JPG copy with "Replace original" disabled when HEIC encoding is unsupported.
+7. **Feature 3:** Add a full-featured **Text** annotation tool to the image editor (add, drag, resize, rotate, color, font size, Bold/Italic, curated system fonts, edit/delete placed items, full-resolution WYSIWYG baking on save, and TV D-pad controls).
+
+---
 
 ## Architecture Overview
-The codebase already uses clean, locale-driven resolution across all four surfaces:
 
-1. **Android Locale & Resource Resolution:**
-   - `LocaleHelper.applyTo()` uses `Locale.forLanguageTag(lang)`, so adding `LOCALE_PL = "pl"` resolves automatically to `res/values-pl/` with zero special-casing.
-   - `SettingsBackupManager` backs up and restores `ufm_prefs` (which holds `app_locale`) generically, so Polish persistence across backup/restore works automatically.
-   - `FFmpegMediaHelper` (L85) and `UFMPlayerActivity` (L3185, L3225) already map `"pl"` / `"pol"` → `"Polish"`.
-   - `LanguageActivity` (Settings) and `LanguageWelcomeActivity` (Onboarding) load flag SVGs via Coil 3 from `file:///android_asset/remote/flags/<flag>.svg` and build Mobile and TV layouts dynamically from their language lists — so appending Polish automatically inherits all existing Android TV Focused (yellow highlight + dark text, `ColorblindPalette`-aware), Selected/Checked (unfocused accent border/highlight + white text), and Unfocused (frosted glass + bright white text) visual states.
-   - `app/build.gradle.kts` (`resourceConfigurations`) explicitly whitelists packaged locales, so `"pl"` must be added there so release builds for Google, Amazon, and FOSS flavours retain `values-pl/`.
+To eliminate code duplication between `ImageViewerActivity` (UFM Viewer) and `SlideShowActivity` (UFM Slideshow), all new and fixed capabilities are extracted into shared, focused helper classes in `za.kilowatch.ultimatefilemanager.viewer`:
 
-2. **Built-in Web Share & Remote Manager UI:**
-   - Both `WebShareServer.kt` and `FileServer.kt` already resolve `Locale.forLanguageTag(langCode)` dynamically, serve `/api/flags/{code}.svg` for any `[a-z]{2,5}` asset in `assets/remote/flags/`, and substitute `web_portal_html_*` / `{{remote_*}}` strings from Android `values-<lang>/strings.xml`.
-   - Therefore, adding `pl.svg` + registering `"pl"` in `WebShareServer.kt` and `assets/remote/index.html` immediately localizes both Web Share and Remote Manager once `values-pl/strings.xml` is complete.
+```
+ImageViewerActivity ──┐
+                      ├──► ImageZoomGestureController + ImageZoomMath (Bug 1, Feature 1)
+SlideShowActivity   ──┤──► ViewerFileActionsHelper + FileToolsBottomSheet / TvSelectionActionDrawer (Feature 5)
+                      ├──► ImageInfoDialog + ImageInfoExtractor (Feature 2)
+                      ├──► ImageSaveDialog + ImageSaveHelper + HeicEncoderHelper (Feature 4, Bug 2)
+                      └──► DrawingOverlayView + TextAnnotation + TextAnnotationDialog (Feature 3)
+```
 
-3. **Desktop Companion Apps (`UFM-Windows` & `UFM-Linux`):**
-   - Both apps share an identical `src/hooks/translations.ts` (48 keys per language, `flagsBase64` 40×27 PNG data URIs, `languagesList`, and `translations`).
-   - `App.tsx` and `useUfmApi.ts` render the language picker and resolve translations dynamically from `translations.ts`, so no other `.ts`/`.tsx` files require edits.
-
-4. **Direct Translation & Validation Strategy (No `translate_strings.py` Auto-Translation):**
-   - `app/src/main/res/values/strings.xml` contains **6,148 `<string>` entries** (plus **125 `<string>` + 48 `<string-array>` / 396 `<item>` entries** in `strings_policy.xml`, **12 `<string>` entries** in `app/src/foss/res/values/strings.xml`, and **48 keys** in desktop `translations.ts`).
-   - To guarantee 100% direct, idiomatic, formal/standard Polish translations without dropping keys or corrupting placeholders:
-     - Partition `values/strings.xml` into ~12–15 ordered chunks (~400–500 strings each), translate each chunk directly into formal/standard UI Polish (preserving all XML attributes like `formatted="false"`, CDATA blocks, HTML tags, positional/simple format specifiers, and escape sequences), and assemble `values-pl/strings.xml`.
-     - Directly translate `values-pl/strings_policy.xml` (125 strings + 48 string-arrays), `app/src/foss/res/values-pl/strings.xml` (12 strings), desktop `translations.ts` (48 keys), and `language_polish` across English and all 17 existing non-English `values-*/strings.xml` folders.
-     - Run a dedicated read-only Python validation script (in scratch/temp, not committed) that parses every XML file with `xml.etree.ElementTree`, checks 100% key parity against English, verifies exact format-specifier multiset parity (`%s`, `%d`, `%1$s`, etc.), checks unescaped apostrophe/quote/ampersand hygiene, and checks UTF-8 encoding.
+### Key Architectural Decisions
+1. **Pure-Kotlin Math & Logic Separation (Plain JUnit 4 Testability):**
+   - `ImageZoomMath`, `ImageSaveNaming`, `ImageInfoFormatter`, `HeicCapabilityCheck`, and `TextAnnotationMath` contain zero `android.util.Log` or Android UI framework calls so they run directly on plain JUnit 4 (`./gradlew testMobileGoogleDebugUnitTest`) without Robolectric overhead.
+2. **Unified `ViewPager2` Touch Handoff (`ImageZoomGestureController`):**
+   - Replaces both `ImageViewerActivity.setupTouchHandling()` (L464–517) and `SlideShowActivity.ZoomTouchListener` (L1725–1901).
+   - Instead of toggling `viewPager.isUserInputEnabled` blindly (which broke pinch-start and prevented edge-pan handoff), the controller keeps `ViewPager2` enabled unless drawing/crop/text edit mode is active, and calls `imageView.parent?.requestDisallowInterceptTouchEvent(...)` dynamically:
+     - At default zoom (`scale <= fitScale * 1.01f`): never pans; single-finger drags call `requestDisallowInterceptTouchEvent(false)` so `ViewPager2` handles horizontal swipes with zero image drift. Multi-finger pinch calls `requestDisallowInterceptTouchEvent(true)`.
+     - When zoomed in: pans within strictly clamped bounds `[viewSize - scaledContent, 0]`; if the user drags horizontally while already at the left/right edge, calls `requestDisallowInterceptTouchEvent(false)` so `ViewPager2` smoothly hands off to the adjacent page.
+   - Tracks `activePointerId`, handles `ACTION_POINTER_UP`, and refreshes `lastTouchX/Y` during `scaleDetector.isInProgress` so lifting a finger never causes a jump.
+   - Double-tap uses a `220ms` `ValueAnimator` (`FastOutSlowInInterpolator`) interpolating `(scale, tx, ty)` smoothly around `(tapX, tapY)` (to `min(fitScale * 2.5f, maxScale)`) or back to `(fitScale, fitTx, fitTy)` while preserving `rotationDegrees`.
+3. **UFM Viewer Redesign & Sibling Paging (`ImageViewerActivity`):**
+   - Replaces the static `imageContainer` in `activity_image_viewer.xml` / `activity_image_viewer_tv.xml` with a `ViewPager2` backed by a lightweight `ImagePagerAdapter` reusing `item_slideshow_image.xml` (`ImageView` + `DrawingOverlayView` + `ProgressBar`).
+   - Discovers sibling images in the same local/SAF folder asynchronously (sorted with `NaturalSort.byName`, mirroring `SlideShowActivity.discoverSiblingMedia()`) when opened from a normal folder path; gracefully stays 1-page for external `content://` URIs or downloaded network cache files.
+   - Mobile layout adapts `activity_slideshow.xml`: Top glass header (`btnBack`, `txtTitle`/`txtInfo`, `btnInfo`, `btnMore`) + bottom glass photo action bar (`btnRotateLeft`, `btnRotateRight`, `btnDrawToggle`, `btnCropToggle`, `btnTextToggle`, `btnImageSave`).
+   - TV layout adapts `activity_slideshow_tv.xml` / `activity_image_viewer_tv.xml`: Top TV header (`btnBack`, `btnInfo`, `btnMore`, `txtTitle`/`txtInfo`) + bottom D-pad control bar (Pan L/U/D/R, Zoom +/-, Rotate L/R, Fit/Reset, Draw, Crop, Text, Save).
+4. **Compact 3-Dot Menu & Full Tools Parity (`ViewerFileActionsHelper`):**
+   - `popup_viewer_options_menu.xml` provides 4 compact items: **Info**, **Share**, **Convert to PDF** (hidden for GIF/network), and **Tools**.
+   - `popup_slideshow_options_menu.xml` adds **Info**, **Share**, and **Tools** alongside existing **Convert to PDF** and **Slideshow Speed**.
+   - Selecting **Tools** builds the full single-file `List<FileToolsBottomSheet.ActionItem>` (matching `FileBrowserActivity.buildSelectionToolActions()` when Floating Quick Action Bar is disabled — unfiltered!) and presents:
+     - **Mobile:** `FileToolsBottomSheet.newInstance(actions, file.name, subtitle)` (existing 4-column glass grid).
+     - **Android TV:** `TvSelectionActionDrawer` with `TvSelectionActionPartitioner` categories, returning focus to `btnMore` on dismiss.
+   - Long-press in both viewers delegates to the same `ViewerFileActionsHelper` callbacks.
+5. **HEIC Encoding via `androidx.heifwriter:heifwriter:1.2.0` + Atomic Save & EXIF Copy:**
+   - `DngDecodeHelper.writableOutputExtension()` is updated with a helper distinguishing natively writable formats (`jpg/jpeg/png/webp/jxl`) from HEIC (`heic/heif/hif`) which is writable iff `HeicEncoderHelper.isHeicEncodingSupported()`.
+   - `ImageSaveHelper` renders into a temp file first (applying `rotationDegrees`, scaled drawing bitmap, full-res WYSIWYG text annotations, and crop rect), copies EXIF tags via `androidx.exifinterface.media.ExifInterface` (setting `TAG_ORIENTATION = ORIENTATION_NORMAL` since pixels are baked upright), then atomically writes to Local or SAF (`SafTreeManager.openOutputStream(..., "wt")`), cleans up temp files in `finally`, and calls `MediaScannerNotifier.scanFile()`.
+6. **WYSIWYG Normalized Text Annotations (`TextAnnotation` + `DrawingOverlayView`):**
+   - Each `TextAnnotation` stores `(normX, normY)` and `fontSizeFraction` relative to the displayed image rect (`imageDisplayRect: RectF`) rather than screen pixels.
+   - `DrawingOverlayView.drawTextAnnotations(canvas, targetRect, showSelectionChrome)` is called both during on-screen `onDraw()` (with `targetRect = imageDisplayRect`, `showSelectionChrome = true`) and during `ImageSaveHelper` export (with `targetRect = RectF(0f, 0f, bmpW, bmpH)`, `showSelectionChrome = false`) — guaranteeing exact placement, scale, and rotation on every screen size and resolution.
+7. **Strict Android TV 3-State Focus & Colorblind Compliance:**
+   - Every new TV layout (`dialog_image_info_tv.xml`, `dialog_image_save_prompt_tv.xml`, `dialog_text_annotation_tv.xml`, `layout_text_style_bar_tv.xml`, updated `activity_image_viewer_tv.xml` and `activity_slideshow_tv.xml`) uses `selector_tv_button` / `selector_tv_button_danger` / `selector_tv_media_btn`, `app:backgroundTint="@null"`, `android:textColor="@color/tv_button_text_selector"`, `ColorblindPalette`-aware focus tinting, and `state_checked` accent-tinted surfaces with 2dp borders for Bold/Italic/Color/Font chips — verified by the existing `TvFocusStandardAuditTest`.
 
 ---
 
 ## Files to Create
 
-### `app/src/main/assets/remote/flags/pl.svg` — Bundled Polish Flag SVG
-- **What:** Clean vector SVG of the official Polish flag (white `#FFFFFF` top half, crimson `#DC143C` bottom half).
-- **Key details:** Single-line minimal SVG with `xmlns="http://www.w3.org/2000/svg"` and `viewBox="0 0 8 5"` (official 8:5 ratio, matching the minimal SVG convention of `ua.svg`), used offline by Coil 3 in `LanguageWelcomeActivity` & `LanguageActivity` and served via `/api/flags/pl.svg` by `WebShareServer` & `FileServer`.
+### Pure Logic & Shared Helpers (`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/`)
+- **`ImageZoomMath.kt`** — Pure-Kotlin zoom/pan/edge-handoff/double-tap calculation functions (no Android framework dependencies; plain JUnit 4 testable).
+- **`ImageZoomGestureController.kt`** — Shared touch/scale/double-tap/animator/TV-pan-zoom controller used by both `ImageViewerActivity` and `SlideShowActivity`.
+- **`ViewerFileActionsHelper.kt`** — Unified handler for Share, Rename, Delete, Transfer (Copy/Move), Convert to PDF, EXIF Tools, and full single-file **Tools** (`FileToolsBottomSheet` on Mobile, `TvSelectionActionDrawer` on TV) shared by UFM Viewer & UFM Slideshow.
+- **`ImageInfoExtractor.kt`** — Coroutine metadata loader wrapping `ExifPrivacyManager.readFullDetails()`, `ExifInterface`, and `DngDecodeHelper.readDimensions()`, plus pure-Kotlin EXIF formatting helpers (aperture, shutter speed, focal length, GPS, orientation-aware dimensions).
+- **`ImageInfoDialog.kt`** — UFMStandard glass dialog (`R.style.UFM_Dialog`, `bg_dialog_glass`) displaying available file/EXIF metadata, hiding missing fields, with Copy GPS, Open in Maps, and EXIF Tools shortcut.
+- **`HeicEncoderHelper.kt`** — Platform HEIC encoding capability probe (`Build.VERSION.SDK_INT >= 28` + `MediaCodecList` HEIC/HEVC encoder check) and `HeifWriter` encoder wrapper.
+- **`ImageSaveHelper.kt`** — Pure copy-naming resolver (`<name>_edited.<ext>`, `_edited_2`, ...) + full-resolution edit compositor (rotation + drawing + text + crop), EXIF copier, atomic Local/SAF writer, temp-file cleanup, and `MediaScannerNotifier` integration.
+- **`ImageSaveDialog.kt`** — UFMStandard Save Prompt dialog ("Save as copy", "Replace original" + destructive confirmation dialog, "Cancel", HEIC unsupported JPG-only warning mode, remote/read-only local-copy-only mode, and "Unsaved changes" Save/Discard/Cancel dialog).
+- **`TextAnnotation.kt`** — Data model (`TextAnnotation`, `TextFontFamily`), normalized coordinate/hit-test/transform math, and shared WYSIWYG `Canvas` renderer.
+- **`TextAnnotationDialog.kt`** — UFMStandard dialog for entering/editing annotation text (works on Mobile and Android TV on-screen keyboard).
 
-### `app/src/main/res/values-pl/strings.xml` — Main Polish String Resources
-- **What:** Complete direct Polish translation of all **6,149** `<string>` entries (6,148 existing + new `language_polish`) from `app/src/main/res/values/strings.xml`.
-- **Key details:**
-  - Formal/standard Polish UI terminology (e.g., *Kopiuj*, *Przenieś*, *Usuń*, *Ustawienia*, *Anuluj*, *Zapisz*).
-  - Keep app name ("Ultimate File Manager" / "UFM") and technical protocol/format acronyms (SMB, SFTP, WebDAV, FTP, RClone, APK, PDF, etc.) in English; translate UI feature names (*Podwójne okno*, *Sejf*, *Udostępnianie w sieci*, *Zdalny menedżer*, etc.) naturally.
-  - Preserve `formatted="false"` on `authorized_keys_bad_format`, `<![CDATA[...]]>` on `ufm_first_tv_setup_guide`, raw `<b>`/`<br>` tags, `&lt;font ...&gt;` markup in `tv_pairing_step2`/`tv_pairing_step3`, all 792 positional and 72 simple format specifiers, and all `\'`, `\"`, `\n`, `&amp;` escapes.
-  - Includes all `web_portal_html_*` (13 keys) and `remote_*` (233 keys) strings consumed by Web Share and Remote Manager.
+### Layouts (`app/src/main/res/layout/`)
+- **`popup_viewer_options_menu.xml`** — Compact 3-dot glass overflow menu for UFM Viewer (**Info, Share, Convert to PDF, Tools**).
+- **`dialog_image_info.xml`** & **`dialog_image_info_tv.xml`** — Mobile & TV glass dialogs for Image Info / EXIF Metadata.
+- **`dialog_image_save_prompt.xml`** & **`dialog_image_save_prompt_tv.xml`** — Mobile & TV glass dialogs for Save Prompt (including HEIC warning banner, copy filename preview, Replace Original, Cancel).
+- **`dialog_text_annotation.xml`** & **`dialog_text_annotation_tv.xml`** — Mobile & TV glass dialogs for adding/editing text annotation content.
+- **`layout_text_style_bar.xml`** & **`layout_text_style_bar_tv.xml`** — Compact Mobile & TV text styling bar (Add/Edit/Delete, Color swatches, Font size, Bold/Italic toggle chips, Font style picker, plus TV D-pad nudge/rotate/resize controls).
 
-### `app/src/main/res/values-pl/strings_policy.xml` — Polish Privacy Policy & Legal Notices
-- **What:** Complete direct Polish translation of all **125** `<string>` entries and **48** `<string-array>` entries (**396** `<item>` entries) from `app/src/main/res/values/strings_policy.xml`.
-- **Key details:** Preserve the `<b>` tag in `pp_s13b_location_body` and all escapes (`\'`, `\"`, `\n`, `&amp;`).
-
-### `app/src/foss/res/values-pl/strings.xml` — FOSS Flavour Polish String Overrides
-- **What:** Complete direct Polish translation of all **12** `<string>` entries from `app/src/foss/res/values/strings.xml` (`about_foss_gpl_notice`, `about_source_code`, `about_report_bug`, `foss_donation_*`, `online_storages_subtitle_foss`, `rate_us_*_foss`, `about_rate_subtitle`).
-- **Key details:** Preserve `%s`, `%1$d`, and `\n\n` formatting; keep GPL-3.0, GitHub, F-Droid, WebDAV, AWS, and UFM names intact.
+### Unit Tests (`app/src/test/java/za/kilowatch/ultimatefilemanager/viewer/`)
+- **`ImageZoomMathTest.kt`** — Plain JUnit 4 tests for default-zoom lock, pan clamping, edge-handoff detection, double-tap zoom/reset math, and rotation dimension swap.
+- **`ImageSaveHelperTest.kt`** — Plain JUnit 4 tests for non-conflicting copy naming (`_edited`, `_edited_2`, `_edited_3`), HEIC capability fallback decision matrix, and remote/read-only save constraints.
+- **`ImageInfoFormatterTest.kt`** — Plain JUnit 4 tests for EXIF formatting (aperture, shutter speed, ISO, focal length, GPS, missing/corrupt values) and orientation-aware dimension swapping.
+- **`TextAnnotationMathTest.kt`** — Plain JUnit 4 tests for normalized image-rect mapping, hit-testing with rotation, scale bounds, and empty-text rejection.
 
 ---
 
 ## Files to Modify
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/LocaleHelper.kt` — Register Polish Locale Constant
-- **What:** Add `const val LOCALE_PL = "pl"` after `LOCALE_SV = "sv"` (line 31).
-- **Key details:** No changes needed in `applyTo()` — `Locale.forLanguageTag("pl")` resolves `values-pl` automatically.
+- **`gradle/libs.versions.toml`** & **`app/build.gradle.kts`**
+  - Add `androidx.heifwriter:heifwriter:1.2.0` (`heifwriter = "1.2.0"`).
+- **`URL/UFMTerms.html`**, **`app/src/main/res/values/strings.xml`** (`tc_opensource` + new feature strings), **`PolicyViewBuilder.kt`**, **`app/src/main/res/raw/licenses.json`**
+  - Register `AndroidX HeifWriter` (Apache 2.0) per UFM's new-dependency checklist, and add all new localized UI strings (then run `python -u translate_strings.py` to populate/verify non-English `values-*/strings.xml` without altering any existing English keys).
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/DngDecodeHelper.kt`**
+  - Add `HEIC_EXTENSIONS` helper and update `writableOutputExtension(sourceExt, heicSupported)` so HEIC preserves `.heic`/`.heif` when supported and only falls back to `.jpg` when unsupported.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/DrawingOverlayView.kt`**
+  - Add `imageDisplayRect: RectF`, `isTextMode`, text annotation list & selection state, drag/pinch/rotate/handle touch handling, TV nudge/resize/rotate methods, `hasUnsavedEdits()`, and `renderTextAnnotationsToCanvas(...)`.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ImageViewerActivity.kt`**
+  - Migrate to `ViewPager2` + sibling image discovery + `ImageZoomGestureController`.
+  - Wire redesigned header (`btnInfo`, `btnMore`) and bottom photo bar (`btnRotateLeft`, `btnRotateRight`, `btnDrawToggle`, `btnCropToggle`, `btnTextToggle`, `btnImageSave`) + `layout_text_style_bar`.
+  - Wire `ViewerFileActionsHelper` (3-dot menu, Tools sheet/drawer, long-press), `ImageInfoDialog`, `ImageSaveDialog` + `ImageSaveHelper`, and Back/swipe unsaved-changes guard.
+- **`app/src/main/res/layout/activity_image_viewer.xml`** & **`activity_image_viewer_tv.xml`**
+  - Redesign to adopt `activity_slideshow.xml` / `activity_slideshow_tv.xml` header & bottom button bar with `ViewPager2`, `btnInfo`, `btnMore`, `btnTextToggle`, and included `layout_text_style_bar`.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/SlideShowActivity.kt`**
+  - Replace `ZoomTouchListener` with shared `ImageZoomGestureController` (fixing Bug 1 & Feature 1).
+  - Replace inline `saveImage()` with `ImageSaveDialog` + `ImageSaveHelper` (fixing Bug 2 & Feature 4) and add unsaved-changes guard.
+  - Wire `btnTextToggle` + `layout_text_style_bar` (Feature 3), `ImageInfoDialog` (Feature 2), and updated 3-dot overflow menu with **Info, Share, Convert to PDF, Slideshow Speed, Tools** via `ViewerFileActionsHelper` (Feature 5).
+- **`app/src/main/res/layout/activity_slideshow.xml`**, **`activity_slideshow_tv.xml`**, **`popup_slideshow_options_menu.xml`**
+  - Add `btnTextToggle` / `btnTextToggleTv`, `layout_text_style_bar`, and **Info / Share / Tools** items in the slideshow overflow menu.
+- **`CHANGELOG.md`**
+  - Add batched entry under current top version header at the end of `/implement` (no version bump).
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/LanguageActivity.kt` — Add Polish to Language Settings
-- **What:** Append `LanguageItem(LocaleHelper.LOCALE_PL, R.string.language_polish, "Polski", "pl.svg")` to `supportedLanguages` after `LOCALE_UK` (line 114).
-- **Key details:** Automatically populates both Mobile glass-card rows (`buildMobileLayout`) and Android TV focusable cards (`buildTvLayout`, `updateSelection`, `setupTvCardFocus`) with compliant Focused/Selected/Unfocused TV states.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/LanguageWelcomeActivity.kt` — Add Polish to Onboarding
-- **What:** Append `LanguageItem(LocaleHelper.LOCALE_PL, "Polish", "Polski", "pl.svg")` to `languages` after `LOCALE_UK` (line 61).
-- **Key details:** Automatically enables first-launch Polish device-locale detection in `detectDeviceLanguage()` (lines 136–152) and renders in both Mobile `BottomSheetDialog` and TV `DialogLanguageAdapter` with compliant TV Focused/Selected/Unfocused states.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsActivity.kt` — Update Settings Language Summary
-- **What:** Add `LocaleHelper.LOCALE_PL -> getString(R.string.language_polish)` to the `txtLanguageSubtitle` `when` expression after `LocaleHelper.LOCALE_SV` (line 1184).
-- **Key details:** Ensures the Settings screen's Language card displays the localized Polish name when Polish is active.
-
-### `app/build.gradle.kts` — Retain Polish in Packaged Resources
-- **What:** Add `"pl"` to `resourceConfigurations` on line 135:
-  `resourceConfigurations += setOf("en", "ar", "de", "es", "fr", "hi", "id", "in", "it", "ja", "ko", "nl", "pl", "pt", "ru", "sv", "tr", "uk", "zh")`.
-- **Key details:** Applies across all flavours (`google`, `amazon`, `foss`) and form factors (`mobile`, `tv`).
-
-### `app/src/main/res/values/strings.xml` — Add English `language_polish` String
-- **What:** Add `<string name="language_polish">Polish (Polski)</string>` immediately after `language_swedish` (line 20).
-- **Key details:** Additive English string only (no existing English strings modified).
-
-### `app/src/main/res/values-{ar,de,es,fr,hi,id,in,it,ja,ko,nl,pt,ru,sv,tr,uk,zh}/strings.xml` (17 files) — Localize `language_polish`
-- **What:** Insert `<string name="language_polish">` immediately after `language_swedish` (line 58, before `select_language` at line 59) in all 17 existing non-English `strings.xml` files using their existing 3-line format:
-  - `ar`: `البولندية (Polski)`
-  - `de`: `Polnisch (Polski)`
-  - `es`: `Polaco (Polski)`
-  - `fr`: `Polonais (Polski)`
-  - `hi`: `पोलिश (Polski)`
-  - `id` & `in`: `Polandia (Polski)`
-  - `it`: `Polacco (Polski)`
-  - `ja`: `ポーランド語 (Polski)`
-  - `ko`: `폴란드어 (Polski)`
-  - `nl`: `Pools (Polski)`
-  - `pt`: `Polonês (Polski)`
-  - `ru`: `Польский (Polski)`
-  - `sv`: `Polska (Polski)`
-  - `tr`: `Lehçe (Polski)`
-  - `uk`: `Польська (Polski)`
-  - `zh`: `波兰语 (Polski)`
-- **Key details:** Directly authored for all 16 existing languages (17 folders including legacy `values-in`), avoiding `translate_strings.py`.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/WebShareServer.kt` — Add Polish to Web Share Selector
-- **What:** Append `Triple("pl", "Polski", "pl")` to `options` inside `renderLangSelectorHtml()` after `Triple("uk", "Українська", "ua")` (line 1124).
-- **Key details:** `/api/flags/pl.svg` and `getLocalizedContext(context, "pl")` already work dynamically.
-
-### `app/src/main/assets/remote/index.html` — Add Polish to Remote Manager Web UI
-- **What:**
-  1. Append `<div class="lang-item" onclick="setLang('pl')"><img src="/api/flags/pl.svg" class="lang-flag"> Polski</div>` to the language dropdown after the `uk` item (line 1689).
-  2. Append `'pl': { name: 'Polski', flag: 'pl' }` to `langMap` inside `initLangUI()` after `'uk'` (line 4161).
-- **Key details:** All 233 `{{remote_*}}` template strings are automatically served in Polish by `FileServer.serveWebUI()` from `values-pl/strings.xml`.
-
-### `UFM-Windows/src/hooks/translations.ts` & `UFM-Linux/src/hooks/translations.ts` — Add Polish to Desktop Companion Apps
-- **What:** Make identical updates to both files:
-  1. Add `pl: "data:image/png;base64,..."` (40×27 PNG Polish flag, white top half `#FFFFFF`, crimson bottom half `#DC143C`) to `flagsBase64` after `sv` (line 75).
-  2. Append `{ code: "pl", name: "Polski", flag: flagsBase64.pl }` to `languagesList` after `sv` (line 95).
-  3. Append `pl: { ... }` containing all 48 directly translated Polish `TranslationSet` keys to `translations` after `sv` (line 948).
-- **Key details:** `App.tsx` and `useUfmApi.ts` consume `languagesList` and `translations` dynamically; no other desktop files require edits.
-
-### `translate_strings.py` — Register Polish for Future `verify` Checks Only
-- **What:**
-  1. Add `'pl': 'polish'` to `PONS_LANG_MAPPING` (lines 34–46).
-  2. Add `'pl': 'polish'` to `MYMEMORY_LANG_MAPPING` (lines 49–68).
-  3. Add `Choice("Polish (pl)", "pl")` to the interactive menu in `main()` (lines 1318–1332).
-- **Key details:** `get_existing_lang_codes()` (lines 1079–1086) automatically discovers `values-pl` for `verify` / `audit` modes once the folder exists. **Never execute `translate_strings.py` to generate Polish translations.**
+*(Verified: `app/src/foss/res/` has no viewer or dialog overrides, and no new File Browser FAB/Quick Action or Icon Pack icons are added — existing drawables `ic_about`, `ic_font_size`, `ic_more_vert`, `ic_share`, `ic_tune`, `ic_exif_cleaner`, `ic_copy`, `ic_delete`, `ic_edit`, `ic_crop`, `ic_save`, `ic_rotate_left`, `ic_rotate_right` are reused cleanly.)*
 
 ---
 
 ## Data Model
-No database schema changes, no new SharedPreferences files, and no new preference keys:
-- Existing preference: `ufm_prefs` → `app_locale` now accepts `"pl"` in addition to existing ISO 639-1 codes and `"system"`.
-- Existing web cookie: `ufm_lang` now accepts `"pl"`.
-- Existing desktop `localStorage`: `ufm_language` now accepts `"pl"`.
+
+```kotlin
+// ImageZoomMath.kt
+data class ZoomState(
+    val scale: Float,
+    val fitScale: Float,
+    val translateX: Float,
+    val translateY: Float,
+    val rotationDegrees: Float = 0f
+)
+
+// ImageInfoExtractor.kt
+data class ImageMetadataInfo(
+    val fileName: String,
+    val displayPath: String,
+    val width: Int?,
+    val height: Int?,
+    val fileSizeBytes: Long?,
+    val dateTaken: String?,
+    val dateModifiedMs: Long?,
+    val cameraMakeModel: String?,
+    val aperture: String?,
+    val shutterSpeed: String?,
+    val iso: String?,
+    val focalLength: String?,
+    val gpsDisplay: String?,
+    val gpsLat: Double?,
+    val gpsLon: Double?,
+    val canOpenExifTools: Boolean
+)
+
+// ImageSaveHelper.kt
+enum class SaveMode { SAVE_AS_COPY, REPLACE_ORIGINAL }
+data class SaveCapability(
+    val targetExtension: String,
+    val isHeicFallbackToJpg: Boolean,
+    val canReplaceOriginal: Boolean,
+    val replaceDisabledReason: String? = null
+)
+
+// TextAnnotation.kt
+enum class TextFontFamily { SANS, SERIF, MONOSPACE, CONDENSED, CURSIVE }
+data class TextAnnotation(
+    val id: Long,
+    var text: String,
+    var normX: Float,
+    var normY: Float,
+    var fontSizeFraction: Float,
+    var rotationDeg: Float,
+    var color: Int,
+    var fontFamily: TextFontFamily,
+    var isBold: Boolean,
+    var isItalic: Boolean
+)
+```
 
 ---
 
 ## Dependencies
-- **No new third-party dependencies.**
-- Existing tools used for verification only:
-  - Python 3 standard library (`xml.etree.ElementTree`, `re`, `zlib`/`struct` for generating the 40×27 Polish flag PNG base64)
-  - Gradle (`./gradlew assembleMobileGoogleDebug`, `./gradlew assembleMobileFossDebug`, `./gradlew assembleTvGoogleDebug`, `./gradlew testMobileGoogleDebugUnitTest`)
-  - Node/npm (`npm run build` → `tsc && vite build`) in `UFM-Windows` and `UFM-Linux`
+- **`androidx.heifwriter:heifwriter:1.2.0`** (Official AndroidX Jetpack library, Apache 2.0, ~25 KB, zero native `.so` libraries): Required to encode bitmaps into `.heic` files on Android 9+ (API 28+) devices that have a platform HEVC/HEIC `MediaCodec` encoder (FR-23). Works identically on Google Play, Amazon, and FOSS (F-Droid) flavours. No blanket R8 keep rules needed (audit bundled AAR consumer rules during implementation).
 
 ---
 
 ## Test Plan
-1. **Automated Resource & Format Integrity Validation (Python script):**
-   - Parse `values-pl/strings.xml`, `values-pl/strings_policy.xml`, `app/src/foss/res/values-pl/strings.xml`, and all 17 updated `values-*/strings.xml` as strict UTF-8 XML.
-   - Verify 100% `<string>` and `<string-array>`/`<item>` key parity against English sources (0 missing, 0 extra, 0 empty).
-   - Verify exact format-specifier parity (`%s`, `%d`, `%1$s`, `%2$d`, etc.), `formatted="false"` attribute parity, CDATA parity, HTML tag parity, and no unescaped single quotes.
-2. **Android Build & Unit Tests:**
-   - Run `./gradlew assembleMobileGoogleDebug assembleMobileFossDebug assembleTvGoogleDebug` to confirm AAPT2 resource compilation across Google, FOSS, Mobile, and TV variants (catching any invalid XML/formatting or flavour override errors).
-   - Run `./gradlew testMobileGoogleDebugUnitTest` to confirm zero regressions.
-3. **Desktop Companion Frontend Build:**
-   - Run `npm run build` (`tsc && vite build`) in both `UFM-Windows` and `UFM-Linux` to verify TypeScript `TranslationSet` completeness and Vite bundling.
-4. **On-Device Manual Verification (during `/test`):**
-   - Mobile & Android TV First-Launch Onboarding: Polish appears at end with Polish flag; selecting Polish immediately localizes onboarding; TV D-pad Focused/Selected/Unfocused states comply with `UFMStandard`.
-   - Mobile & Android TV Language Settings: Polish appears at end with Polish flag; selecting Polish updates Settings summary, Standalone, Tabbed, and Twin Window browsers, persists across restart and settings backup/restore; TV Focused/Selected/Unfocused states comply with `UFMStandard`.
-   - System Default: Device set to `pl-PL` renders app in Polish automatically when "System Default" is active.
-   - Other Languages: Switching to another language (e.g., German, French, Russian) displays Polish with its localized name + `(Polski)`.
-   - Web Share / Remote Manager: Polish appears in dropdown with Polish flag (`/api/flags/pl.svg`), selecting it switches web UI to Polish.
+
+### Automated Unit Tests
+Run via Gradle:
+```powershell
+.\gradlew.bat testMobileGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.viewer.ImageZoomMathTest" --tests "za.kilowatch.ultimatefilemanager.viewer.ImageSaveHelperTest" --tests "za.kilowatch.ultimatefilemanager.viewer.ImageInfoFormatterTest" --tests "za.kilowatch.ultimatefilemanager.viewer.TextAnnotationMathTest" --tests "za.kilowatch.ultimatefilemanager.settings.TvFocusStandardAuditTest"
+```
+- **Bug 1 & Feature 1 (`ImageZoomMathTest`):** Verify default-zoom lock, pan clamping on X/Y, edge-handoff trigger at left/right boundaries, double-tap zoom around arbitrary tap points, double-tap reset preserving rotation, and min/max scale bounds.
+- **Feature 2 (`ImageInfoFormatterTest`):** Verify aperture, shutter speed, ISO, focal length, GPS formatting, orientation-swapped dimensions, and null/corrupt EXIF graceful omission.
+- **Feature 4 & Bug 2 (`ImageSaveHelperTest`):** Verify `_edited` → `_edited_2` → `_edited_3` conflict resolution, HEIC supported vs unsupported capability matrix (`canReplaceOriginal == false` on fallback), and remote/read-only save constraints.
+- **Feature 3 (`TextAnnotationMathTest`):** Verify normalized image-rect mapping across different display/bitmap aspect ratios, rotated hit-testing, scale clamping, and empty text validation.
+- **Android TV Compliance (`TvFocusStandardAuditTest`):** Verify all new and updated `*_tv.xml` layouts pass the automated TV 3-state focus & readability audit.
+- **Build Verification:** Assemble debug builds across Mobile & TV and check FOSS flavour compilation (`assembleMobileGoogleDebug`, `assembleTvGoogleDebug`, `assembleMobileFossDebug`).
+
+### Manual Verification Checklist (Per Item, Mobile & Android TV)
+1. **Bug 1:** Swipe horizontally/vertically at default zoom in both UFM Viewer and UFM Slideshow → zero drift, clean paging; pinch-zoom in → pan clamped strictly to edges; swipe past edge → hands off to next/previous image.
+2. **Feature 1:** Double-tap off-center → smooth zoom centered on tap; double-tap again → smooth fit reset; pinch-zoom cannot shrink below fit or zoom infinitely.
+3. **Feature 5:** Verify UFM Viewer redesigned top header & bottom bar (no Slideshow-only buttons); open 3-dot (⋮) menu → verify Info, Share, Convert to PDF, Tools; press **Tools** → verify full `FileToolsBottomSheet` (Mobile) / `TvSelectionActionDrawer` (TV); verify long-press still works identically.
+4. **Feature 2:** Open Info on photo with full EXIF + GPS, photo with no EXIF, and rotated portrait photo → verify accurate dimensions, hidden missing fields, Copy GPS, Open in Maps, and EXIF Tools shortcut.
+5. **Feature 4:** Edit a local and SAF image → Save → verify Save Prompt ("Save as copy" creates `_edited` / `_edited_2`, "Replace original" requires destructive confirmation, "Cancel" preserves edits), EXIF preserved, Back/swipe with edits shows "Unsaved changes", remote image restricts to local copy.
+6. **Bug 2:** Edit a `.heic` image → on HEIC-capable device saves `.heic` via Save Prompt; when HEIC encoding is unavailable, warns before saving as JPG copy and disables "Replace original".
+7. **Feature 3:** Add multiple text annotations, drag/pinch-resize/rotate (Mobile) and D-pad nudge/resize/rotate (TV), change color/size/Bold/Italic/font style, edit and delete placed text, save and re-open full-res output to verify exact position/scale/rotation.
 
 ---
 
 ## Risks & Mitigations
-- **Risk: Format-specifier or XML escape errors across 6,149 strings causing AAPT2 build failure or runtime `IllegalFormatException`.**
-  → *Mitigation:* Run an automated Python validator comparing every single key's format specifiers, attributes, CDATA, HTML tags, and XML escaping against `values/strings.xml`, followed by full Gradle AAPT2 builds (`mobileGoogle`, `mobileFoss`, `tvGoogle`).
-- **Risk: Polish strings being significantly longer than English, causing text clipping on compact Mobile buttons or Android TV cards.**
-  → *Mitigation:* Author concise, idiomatic Polish UI labels for buttons, tabs, Quick Action Bar items, and TV labels; verify key screens on device during `/test`.
-- **Risk: Accidental invocation of `translate_strings.py` overwriting directly authored Polish translations.**
-  → *Mitigation:* Explicitly forbid running `translate_strings.py` translation commands; use our own read-only Python parity validator during implementation and only update `translate_strings.py`'s mapping dictionaries for future `verify` runs.
-- **Risk: `app/src/foss/res/values/strings.xml` silently overriding `main` strings in English on FOSS builds.**
-  → *Mitigation:* Create `app/src/foss/res/values-pl/strings.xml` with all 12 FOSS strings directly translated, and build `assembleMobileFossDebug` to verify.
-- **Risk: Missing `language_polish` in `values-in` (legacy Indonesian folder alongside `values-id`).**
-  → *Mitigation:* Explicitly update all 17 `values-*` folders including both `values-id` and `values-in`.
+- **Risk: High-megapixel OOM during edit save (50MP+ photos).**
+  → *Mitigation:* Decode with safe software allocation, recycle intermediate bitmaps (`drawingBmp`, pre-crop `srcBmp`) immediately after compositing, and catch `OutOfMemoryError` with temp-file cleanup and user-facing error message without losing in-progress edits.
+- **Risk: Text annotation misalignment between screen and saved bitmap (letterboxing or rotation).**
+  → *Mitigation:* Compute exact `imageDisplayRect` from the `ImageView` matrix and store all `TextAnnotation` coordinates normalized to `[0f..1f]` within `imageDisplayRect`; use the exact same renderer for screen preview and bitmap export.
+- **Risk: HEIC `HeifWriter` failing at runtime on buggy OEM HEVC encoders despite advertising codec support.**
+  → *Mitigation:* Wrap `HeifWriter` encoding in a `try/catch`; if encoding fails at runtime, delete the partial temp file and surface the JPG-copy fallback prompt instead of crashing or corrupting the original.
+- **Risk: `TvFocusStandardAuditTest` failure from static text colors on new TV dialog/bar buttons.**
+  → *Mitigation:* Use `@drawable/selector_tv_button`, `app:backgroundTint="@null"`, and `@color/tv_button_text_selector` on all TV buttons and run `TvFocusStandardAuditTest` during verification.
+- **Risk: `ViewPager2` swipe accidentally discarding unsaved edits.**
+  → *Mitigation:* Disable `ViewPager2` user input while Draw/Crop/Text mode is active, and intercept Back press (and page-change requests when edits exist) with the "Unsaved changes" dialog.

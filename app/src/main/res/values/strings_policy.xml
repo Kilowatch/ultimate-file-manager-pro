@@ -257,6 +257,7 @@
         <item>ZXing (com.google.zxing:core) — barcode image processing library. (Apache-2.0)</item>
         <item>gifencoder (com.squareup:gifencoder) — pure Java GIF encoding library for creating animated GIF files from selected images. (Apache-2.0)</item>
         <item>AndroidX ExifInterface (androidx.exifinterface:exifinterface) — library for reading, writing, and stripping EXIF and GPS metadata across JPEG, PNG, WebP, HEIF, and DNG image formats. (Apache-2.0)</item>
+        <item>AndroidX HeifWriter (androidx.heifwriter:heifwriter) — library for encoding edited images to HEIF/HEIC format on supported Android 9+ devices. (Apache-2.0)</item>
         <item>Amazon Appstore SDK — processes optional in-app tip purchases on Amazon devices. (Proprietary)</item>
         <item>jaudiotagger (com.github.AdrienPoupa:jaudiotagger) — audio tagging library for reading and editing metadata and cover art across MP3, FLAC, M4A, OGG, OPUS, WAV, and WMA formats. (LGPL-3.0 / LGPL-2.1)</item>
         <item>AndroidX WebKit (androidx.webkit) — library providing WebViewAssetLoader for secure, local-only rendering of SMIL animated SVG/SVGZ files in UFM Media Player without external network access or file-scheme vulnerabilities. (Apache-2.0)</item>

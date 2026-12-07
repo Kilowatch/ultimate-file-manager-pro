@@ -668,6 +668,9 @@ gifencoder (com.squareup:gifencoder) — библиотека кодирован
 AndroidX ExifInterface (androidx.exifinterface:exifinterface) — библиотека для чтения, записи и удаления метаданных EXIF ​​и GPS из форматов изображений JPEG, PNG, WebP, HEIF и DNG. (Апач-2.0)
 </item>
         <item>
+AndroidX HeifWriter (androidx.heifwriter:heifwriter) — библиотека для кодирования отредактированных изображений в формат HEIF/HEIC на поддерживаемых устройствах Android 9+. (Апач-2.0)
+</item>
+        <item>
 Amazon Appstore SDK — обрабатывает дополнительные покупки внутри приложения на устройствах Amazon. (Собственность)
 </item>
         <item>

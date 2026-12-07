@@ -19021,6 +19021,21 @@ RAW फ़ाइलें केवल पढ़ने के लिए है�
     <string name="elevated_ufm_state_connected">
 कनेक्टेड (स्थानीय वायरलेस एडीबी)
 </string>
+    <string name="elevated_ufm_state_disabled">
+अक्षम
+</string>
+    <string name="elevated_ufm_badge_disabled">
+अक्षम
+</string>
+    <string name="elevated_ufm_desc_disabled">
+यूएफएम बिल्ट-इन एलिवेटेड एक्सेस वर्तमान में अक्षम है। इसे दोबारा जोड़े बिना वापस चालू करने के लिए सक्षम करें पर टैप करें।
+</string>
+    <string name="elevated_ufm_btn_enable">
+सक्षम
+</string>
+    <string name="elevated_ufm_btn_disable">
+अक्षम करना
+</string>
     <string name="elevated_ufm_btn_pair">
 जोड़ी वायरलेस डिबगिंग
 </string>
@@ -19035,6 +19050,17 @@ RAW फ़ाइलें केवल पढ़ने के लिए है�
 </string>
     <string name="elevated_ufm_btn_forget_repair">
 भूल जाओ/पुनःजोड़ें
+</string>
+    <string name="elevated_ufm_forget_confirm_title">
+भूल गए/पुनःजोड़ें?
+</string>
+    <string name="elevated_ufm_forget_confirm_desc">
+यह यूएफएम की जोड़ी को साफ़ करता है और अंतर्निहित उन्नत सेवा को रोकता है।\n
+\n
+एंड्रॉइड ऐप्स को सिस्टम युग्मित डिवाइस सूची से प्रविष्टियों को स्वचालित रूप से हटाने की अनुमति नहीं देता है। वायरलेस डिबगिंग से \"अल्टीमेटएफएम\" को हटाने के लिए, वायरलेस डिबगिंग खोलें और अल्टीमेटएफएम पर फॉरगेट पर टैप करें।
+</string>
+    <string name="elevated_ufm_forget_btn">
+भूल जाओ
 </string>
     <string name="elevated_ufm_unpaired_toast">
 यूएफएम बिल्ट-इन पेयरिंग साफ़ हो गई
@@ -19163,6 +19189,235 @@ RAW फ़ाइलें केवल पढ़ने के लिए है�
     <!-- Settings Backup -->
     <string name="backup_pref_elevated_access">
 उन्नत पहुँच प्राथमिकताएँ
+</string>
+
+    <!-- Image Viewer, Editor, Info, Save Prompt & Text Annotations -->
+    <string name="viewer_menu_info">
+जानकारी
+</string>
+    <string name="viewer_menu_share">Share</string>
+    <string name="viewer_menu_tools">
+औजार
+</string>
+    <string name="viewer_share_error">
+इस फ़ाइल को साझा करने में असमर्थ
+</string>
+    <string name="viewer_no_maps_app">
+कोई मानचित्र आवेदन उपलब्ध नहीं है
+</string>
+    <string name="viewer_gps_copied">
+जीपीएस निर्देशांक की प्रतिलिपि बनाई गई
+</string>
+    <string name="viewer_open_in_maps">
+मानचित्र में खोलें
+</string>
+    <string name="viewer_copy_gps">
+जीपीएस कॉपी करें
+</string>
+    <string name="viewer_open_exif_tools">
+EXIF उपकरण
+</string>
+
+    <string name="image_info_title">
+छवि जानकारी
+</string>
+    <string name="image_info_file_name">
+फ़ाइल का नाम
+</string>
+    <string name="image_info_path">
+पथ
+</string>
+    <string name="image_info_resolution">
+संकल्प
+</string>
+    <string name="image_info_file_size">
+फ़ाइल का साइज़
+</string>
+    <string name="image_info_date_taken">
+दिनांक लिया गया
+</string>
+    <string name="image_info_date_modified">
+डेटा संशोधित
+</string>
+    <string name="image_info_camera">Camera</string>
+    <string name="image_info_aperture">
+छेद
+</string>
+    <string name="image_info_shutter_speed">
+शटर गति
+</string>
+    <string name="image_info_iso">ISO</string>
+    <string name="image_info_focal_length">
+फोकल लम्बाई
+</string>
+    <string name="image_info_gps">
+जीपीएस स्थान
+</string>
+    <string name="image_info_section_exif">
+EXIF विवरण
+</string>
+
+    <string name="image_save_prompt_title">
+संपादित छवि सहेजें
+</string>
+    <string name="image_save_prompt_subtitle">
+अपने संपादनों को सहेजने का तरीका चुनें:
+</string>
+    <string name="image_save_as_copy">
+कॉपी के रूप में सहेजें
+</string>
+    <string name="image_save_as_jpg_copy">
+JPG कॉपी के रूप में सहेजें
+</string>
+    <string name="image_save_as_local_copy">
+स्थानीय प्रतिलिपि के रूप में सहेजें
+</string>
+    <string name="image_save_copy_preview">
+नई फ़ाइल: %1$s
+</string>
+    <string name="image_save_replace_original">
+मूल बदलें
+</string>
+    <string name="image_save_replace_confirm_title">
+मूल छवि बदलें?
+</string>
+    <string name="image_save_replace_confirm_message">
+यह स्थायी रूप से \"%1$s\" को अधिलेखित कर देगा। इस एक्शन को वापस नहीं किया जा सकता।
+</string>
+    <string name="image_save_replace_confirm_btn">
+प्रतिस्थापित करें
+</string>
+    <string name="image_save_heic_unsupported_warning">
+इस डिवाइस पर HEIC एन्कोडिंग समर्थित नहीं है। आपकी संपादित छवि JPG प्रतिलिपि के रूप में सहेजी जाएगी, और मूल HEIC फ़ाइल अछूती रहेगी।
+</string>
+    <string name="image_save_heic_runtime_fallback">
+इस डिवाइस पर HEIC एन्कोडिंग विफल रही। क्या आप इसके बजाय JPG कॉपी के रूप में सहेजना चाहेंगे?
+</string>
+    <string name="image_save_remote_readonly_notice">
+यह छवि किसी दूरस्थ या केवल पढ़ने योग्य स्थान पर संग्रहीत है। आपके संपादन स्थानीय प्रतिलिपि के रूप में सहेजे जाएंगे।
+</string>
+    <string name="image_save_replaced_success">
+बदला गया मूल: %1$s
+</string>
+    <string name="image_save_low_storage">
+इस छवि को सहेजने के लिए पर्याप्त खाली संग्रहण स्थान नहीं है.
+</string>
+    <string name="image_save_permission_denied">
+भंडारण लिखने की अनुमति अस्वीकृत. छवि सहेजी नहीं जा सकी.
+</string>
+
+    <string name="image_unsaved_title">
+सहेजे न गए परिवर्तन
+</string>
+    <string name="image_unsaved_message">
+इस छवि पर आपके पास सहेजे न गए संपादन हैं. आप क्या करना चाहेंगे?
+</string>
+    <string name="image_unsaved_save">
+बचाना
+</string>
+    <string name="image_unsaved_discard">
+खारिज करना
+</string>
+
+    <string name="btn_text_toggle">
+पाठ एनोटेशन
+</string>
+    <string name="text_annot_mode_active">
+टेक्स्ट मोड - टेक्स्ट जोड़ने या चुनने के लिए छवि पर टैप करें
+</string>
+    <string name="text_annot_dialog_add_title">
+लेख जोड़ें
+</string>
+    <string name="text_annot_dialog_edit_title">
+संमपादित पाठ
+</string>
+    <string name="text_annot_input_hint">
+एनोटेशन टेक्स्ट दर्ज करें
+</string>
+    <string name="text_annot_add_btn">
+जोड़ना
+</string>
+    <string name="text_annot_edit_btn">
+संपादन करना
+</string>
+    <string name="text_annot_delete_btn">
+मिटाना
+</string>
+    <string name="text_annot_bold">
+बोल्ड
+</string>
+    <string name="text_annot_italic">
+तिरछा
+</string>
+    <string name="text_annot_font_sans">
+बिना
+</string>
+    <string name="text_annot_font_serif">
+सेरिफ़
+</string>
+    <string name="text_annot_font_mono">
+मोनो
+</string>
+    <string name="text_annot_font_condensed">
+संघनित
+</string>
+    <string name="text_annot_font_cursive">
+कर्सिव
+</string>
+    <string name="text_annot_size_dec">
+टेक्स्ट का आकार कम करें
+</string>
+    <string name="text_annot_size_inc">
+टेक्स्ट का आकार बढ़ाएँ
+</string>
+    <string name="text_annot_rotate_left">
+पाठ को बाएँ घुमाएँ
+</string>
+    <string name="text_annot_rotate_right">
+टेक्स्ट को दाईं ओर घुमाएँ
+</string>
+    <string name="text_annot_bold_short">B</string>
+    <string name="text_annot_italic_short">
+मैं
+</string>
+    <string name="text_annot_size_dec_short">
+ए-
+</string>
+    <string name="text_annot_size_inc_short">
+ए+
+</string>
+    <string name="text_annot_rotate_left_short">↺</string>
+    <string name="text_annot_rotate_right_short">↻</string>
+    <string name="text_annot_nudge_left_short">◀</string>
+    <string name="text_annot_nudge_up_short">▲</string>
+    <string name="text_annot_nudge_down_short">▼</string>
+    <string name="text_annot_nudge_right_short">▶</string>
+    <string name="text_annot_color_swatch">
+पाठ का रंग %1$d
+</string>
+    <string name="text_annot_empty_error">
+कृपया कुछ पाठ दर्ज करें
+</string>
+    <string name="image_save_err_decode">
+स्रोत छवि को डिकोड करने में असमर्थ
+</string>
+    <string name="image_save_err_compress">
+संपादित छवि को एनकोड करने में असमर्थ
+</string>
+    <string name="image_save_err_oom">
+इस छवि को सहेजने के लिए पर्याप्त मेमोरी नहीं है
+</string>
+    <string name="image_save_err_io">
+छवि सहेजते समय संग्रहण I/O त्रुटि
+</string>
+    <string name="image_save_err_generic">
+संपादित छवि सहेजने में असमर्थ
+</string>
+    <string name="viewer_pdf_local_only">
+पीडीएफ रूपांतरण केवल स्थानीय फ़ाइलों के लिए समर्थित है
+</string>
+    <string name="rename_invalid_filename">
+अमान्य फ़ाइल नाम
 </string>
 </resources>
 

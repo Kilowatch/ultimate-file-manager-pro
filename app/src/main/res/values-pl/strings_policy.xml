@@ -5,10 +5,16 @@
          SHARED
     ═══════════════════════════════════════════════════════════ -->
     <string name="policy_app_name">Ultimate File Manager Pro</string>
-    <string name="policy_company">KiloWatch</string>
+    <string name="policy_company">
+KiloWatch
+</string>
     <string name="policy_last_updated">Ostatnia aktualizacja: listopad 2026</string>
-    <string name="policy_play_store_url">https://play.google.com/store/apps/details?id=za.kilowatch.ultimatefilemanager</string>
-    <string name="policy_contact_email">support@kilowatch.co.za</string>
+    <string name="policy_play_store_url">
+https://play.google.com/store/apps/details?id=za.kilowatch.ultimatefilemanager
+</string>
+    <string name="policy_contact_email">
+support@kilowatch.co.za
+</string>
 
     <!-- ═══════════════════════════════════════════════════════════
          TERMS AND CONDITIONS
@@ -170,7 +176,9 @@
         <item>Powiadomienia</item>
         <item>Sieć / Wi-Fi</item>
         <item>Dostęp do sieci lokalnej (Android 17+)</item>
-        <item>Multicast</item>
+        <item>
+Multiemisji
+</item>
         <item>Stan sieci</item>
         <item>Zapytania o pakiety</item>
         <item>Instalowanie pakietów</item>
@@ -257,10 +265,21 @@
         <item>ZXing (com.google.zxing:core) — biblioteka przetwarzania obrazów kodów kreskowych i QR. (Apache-2.0)</item>
         <item>gifencoder (com.squareup:gifencoder) — czysta biblioteka Java do kodowania plików GIF służąca do tworzenia animowanych plików GIF z wybranych obrazów. (Apache-2.0)</item>
         <item>AndroidX ExifInterface (androidx.exifinterface:exifinterface) — biblioteka do odczytu, zapisu i usuwania metadanych EXIF oraz GPS w formatach obrazów JPEG, PNG, WebP, HEIF i DNG. (Apache-2.0)</item>
-        <item>Amazon Appstore SDK — obsługuje opcjonalne zakupy napiwków w aplikacji na urządzeniach Amazon. (Proprietary)</item>
-        <item>jaudiotagger (com.github.AdrienPoupa:jaudiotagger) — biblioteka tagowania audio do odczytu i edycji metadanych oraz okładek w formatach MP3, FLAC, M4A, OGG, OPUS, WAV i WMA. (LGPL-3.0 / LGPL-2.1)</item>
-        <item>AndroidX WebKit (androidx.webkit) — biblioteka udostępniająca WebViewAssetLoader do bezpiecznego, wyłącznie lokalnego renderowania animowanych plików SMIL SVG/SVGZ w Odtwarzaczu multimediów UFM bez zewnętrznego dostępu sieciowego i podatności schematu file. (Apache-2.0)</item>
-        <item>libtorrent4j (org.libtorrent4j) — wrapper JNI w językach Java i Kotlin dla biblioteki Rasterbar libtorrent, umożliwiający pobieranie peer-to-peer BitTorrent bez udostępniania (zero-seeding). (BSD-3-Clause / MIT)</item>
+        <item>
+AndroidX HeifWriter (androidx.heifwriter:heifwriter) — biblioteka do kodowania edytowanych obrazów do formatu HEIF/HEIC na obsługiwanych urządzeniach z systemem Android 9+. (Apache-2.0)
+</item>
+        <item>
+Amazon Appstore SDK — przetwarza opcjonalne zakupy napiwków w aplikacji na urządzeniach Amazon. (Prawnie zastrzeżony)
+</item>
+        <item>
+jaaudiotagger (com.github.AdrienPoupa:jaudiotagger) — biblioteka znaczników audio do odczytu i edycji metadanych oraz okładek w formatach MP3, FLAC, M4A, OGG, OPUS, WAV i WMA. (LGPL-3.0 / LGPL-2.1)
+</item>
+        <item>
+AndroidX WebKit (androidx.webkit) — biblioteka udostępniająca WebViewAssetLoader do bezpiecznego, lokalnego renderowania animowanych plików SVG/SVGZ SMIL w UFM Media Player bez dostępu do sieci zewnętrznej lub luk w zabezpieczeniach schematu plików. (Apache-2.0)
+</item>
+        <item>
+libtorrent4j (org.libtorrent4j) — opakowanie Java i Kotlin JNI wokół libtorrent Rasterbar do pobierania plików BitTorrent typu peer-to-peer bez wysiewu. (klauzula BSD-3 / MIT)
+</item>
     </string-array>
 
     <!-- Contact items (Section 11) -->
@@ -268,7 +287,9 @@
         <item>E-mail</item>
     </string-array>
     <string-array name="tc_contact_values">
-        <item>support@kilowatch.co.za</item>
+        <item>
+support@kilowatch.co.za
+</item>
     </string-array>
 
 
@@ -371,7 +392,6 @@
     <string name="pp_s7_third_heading">Usługi podmiotów trzecich, z których korzystamy</string>
     <string name="pp_s7_saf_note">Gdy zdecydujesz się otworzyć lub udostępnić plik w innej aplikacji — w tym za pośrednictwem dostawcy dokumentów Storage Access Framework (SAF) — sposób postępowania z tym plikiem reguluje polityka prywatności danej aplikacji.</string>
     <string name="pp_s7_legal_note">Możemy również ujawnić informacje, jeśli jest to wymagane przez prawo, nakaz sądowy lub żądanie organów państwowych, w zakresie dozwolonym przez obowiązujące przepisy. Nie przekazujemy ani nie ujawniamy Twoich danych osobowych ani danych użytkownika Google podmiotom trzecim w celach innych niż opisane w niniejszej Polityce prywatności.</string>
-
 
     <string name="pp_s9_body">Masz pełną kontrolę nad swoimi danymi. Oto, co możesz zrobić w dowolnym momencie.</string>
     <string name="pp_s9_delete_heading">Jak usunąć wszystkie dane aplikacji</string>
@@ -499,9 +519,15 @@
 
     <!-- Storage permissions (Section 4) -->
     <string-array name="pp_storage_perm_labels">
-        <item>MANAGE_EXTERNAL_STORAGE</item>
-        <item>READ_EXTERNAL_STORAGE</item>
-        <item>WRITE_EXTERNAL_STORAGE</item>
+        <item>
+ZARZĄDZAJ_EXTERNAL_STORAGE
+</item>
+        <item>
+CZYTAJ_EXTERNAL_STORAGE
+</item>
+        <item>
+ZAPISZ_EXTERNAL_STORAGE
+</item>
     </string-array>
     <string-array name="pp_storage_perm_details">
         <item>API 30+ · Pełne zarządzanie plikami we wszystkich pamięciach</item>
@@ -511,11 +537,21 @@
 
     <!-- Network permissions (Section 4) -->
     <string-array name="pp_network_perm_labels">
-        <item>INTERNET</item>
-        <item>ACCESS_LOCAL_NETWORK</item>
-        <item>ACCESS_WIFI_STATE</item>
-        <item>ACCESS_NETWORK_STATE</item>
-        <item>CHANGE_WIFI_MULTICAST_STATE</item>
+        <item>
+INTERNET
+</item>
+        <item>
+ACCESS_LOCAL_NETWORK
+</item>
+        <item>
+ACCESS_WIFI_STATE
+</item>
+        <item>
+ACCESS_NETWORK_STATE
+</item>
+        <item>
+ZMIEŃ_WIFI_MULTICAST_STATE
+</item>
     </string-array>
     <string-array name="pp_network_perm_details">
         <item>Umożliwia zdalne zarządzanie plikami, hostowanie lokalnych serwerów plików, dostęp do udziałów sieciowych SMB/FTP/SFTP/SCP/NFS oraz parowanie urządzeń</item>
@@ -527,14 +563,30 @@
 
     <!-- Other permissions (Section 4) -->
     <string-array name="pp_other_perm_labels">
-        <item>POST_NOTIFICATIONS</item>
-        <item>moe.shizuku.manager.permission.API_V23 / eu.darken.porter.permission.API</item>
-        <item>RECEIVE_BOOT_COMPLETED</item>
-        <item>REQUEST_IGNORE_BATTERY_OPTIMIZATIONS</item>
-        <item>REQUEST_INSTALL_PACKAGES</item>
-        <item>QUERY_ALL_PACKAGES</item>
-        <item>FOREGROUND_SERVICE / FOREGROUND_SERVICE_DATA_SYNC</item>
-        <item>WAKE_LOCK</item>
+        <item>
+POST_NOTIFIKACJE
+</item>
+        <item>
+moe.shizuku.manager.permission.API_V23 / eu.darken.porter.permission.API
+</item>
+        <item>
+RECEIVE_BOOT_COMPLETED
+</item>
+        <item>
+REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+</item>
+        <item>
+REQUEST_INSTALL_PACKAGES
+</item>
+        <item>
+QUERY_ALL_PACKAGES
+</item>
+        <item>
+FOREGROUND_SERVICE / FOREGROUND_SERVICE_DATA_SYNC
+</item>
+        <item>
+WAKE_LOCK
+</item>
     </string-array>
     <string-array name="pp_other_perm_details">
         <item>Powiadamia o zakończeniu operacji na plikach lub niskim poziomie wolnego miejsca</item>
@@ -618,21 +670,45 @@
     </string-array>
     <!-- Third parties (Section 7) -->
     <string-array name="pp_third_party_names">
-        <item>Firebase Analytics</item>
-        <item>Google Play Services</item>
-        <item>Google Play Billing</item>
-        <item>Microsoft OneDrive API</item>
-        <item>Google Drive API</item>
-        <item>Dropbox API</item>
+        <item>
+Analityka Firebase
+</item>
+        <item>
+Usługi Google Play
+</item>
+        <item>
+Rozliczenia w Google Play
+</item>
+        <item>
+Interfejs API Microsoft OneDrive
+</item>
+        <item>
+Interfejs API Dysku Google
+</item>
+        <item>
+API Dropboxa
+</item>
         <item>AWS S3 / S3-Compatible APIs (np. AWS S3, MinIO, IDrive E2)</item>
     </string-array>
     <string-array name="pp_third_party_providers">
-        <item>Google LLC</item>
-        <item>Google LLC</item>
-        <item>Google LLC</item>
-        <item>Microsoft Corporation</item>
-        <item>Google LLC</item>
-        <item>Dropbox, Inc.</item>
+        <item>
+Google spółka z ograniczoną odpowiedzialnością
+</item>
+        <item>
+Google spółka z ograniczoną odpowiedzialnością
+</item>
+        <item>
+Google spółka z ograniczoną odpowiedzialnością
+</item>
+        <item>
+Korporacja Microsoft
+</item>
+        <item>
+Google spółka z ograniczoną odpowiedzialnością
+</item>
+        <item>
+Dropbox spółka z ograniczoną odpowiedzialnością
+</item>
         <item>Amazon Web Services i zgodni dostawcy</item>
     </string-array>
     <string-array name="pp_third_party_purposes">
@@ -686,7 +762,9 @@
         <item>Uprawnienia do pamięci</item>
         <item>Uprawnienia sieciowe</item>
         <item>Stan sieci</item>
-        <item>Multicast</item>
+        <item>
+Multiemisji
+</item>
         <item>Powiadomienia</item>
         <item>Instalowanie pakietów</item>
         <item>Podwyższony dostęp (Porter, Shizuku i Shevery)</item>
@@ -721,7 +799,9 @@
         <item>E-mail</item>
     </string-array>
     <string-array name="pp_contact_values">
-        <item>support@kilowatch.co.za</item>
+        <item>
+support@kilowatch.co.za
+</item>
     </string-array>
 
 </resources>

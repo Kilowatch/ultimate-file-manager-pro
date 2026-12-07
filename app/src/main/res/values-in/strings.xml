@@ -19044,6 +19044,21 @@ Debugging Nirkabel Nonaktif
     <string name="elevated_ufm_state_connected">
 Terhubung (ADB Nirkabel Lokal)
 </string>
+    <string name="elevated_ufm_state_disabled">
+Dengan disabilitas
+</string>
+    <string name="elevated_ufm_badge_disabled">
+DENGAN DISABILITAS
+</string>
+    <string name="elevated_ufm_desc_disabled">
+Akses tinggi bawaan UFM saat ini dinonaktifkan. Ketuk Aktifkan untuk menyalakannya kembali tanpa memasangkan lagi.
+</string>
+    <string name="elevated_ufm_btn_enable">
+Memungkinkan
+</string>
+    <string name="elevated_ufm_btn_disable">
+Cacat
+</string>
     <string name="elevated_ufm_btn_pair">
 Pasangkan Debugging Nirkabel
 </string>
@@ -19058,6 +19073,17 @@ Buka Debugging Nirkabel
 </string>
     <string name="elevated_ufm_btn_forget_repair">
 Lupakan / Pasangkan kembali
+</string>
+    <string name="elevated_ufm_forget_confirm_title">
+Lupa / Pasangkan kembali?
+</string>
+    <string name="elevated_ufm_forget_confirm_desc">
+Tindakan ini akan menghapus penyandingan UFM dan menghentikan layanan bawaan yang ditinggikan.\n
+\n
+Android tidak mengizinkan aplikasi menghapus entri dari daftar perangkat yang disandingkan sistem secara otomatis. Untuk juga menghapus \"UltimateFM\" dari Wireless Debugging, buka Wireless Debugging dan ketuk Lupakan di UltimateFM.
+</string>
+    <string name="elevated_ufm_forget_btn">
+Lupa
 </string>
     <string name="elevated_ufm_unpaired_toast">
 Pemasangan bawaan UFM dihapus
@@ -19186,6 +19212,235 @@ Simpan Sebagai…
     <!-- Settings Backup -->
     <string name="backup_pref_elevated_access">
 Preferensi Akses yang Ditinggikan
+</string>
+
+    <!-- Image Viewer, Editor, Info, Save Prompt & Text Annotations -->
+    <string name="viewer_menu_info">
+Informasi
+</string>
+    <string name="viewer_menu_share">Share</string>
+    <string name="viewer_menu_tools">
+Peralatan
+</string>
+    <string name="viewer_share_error">
+Tidak dapat membagikan file ini
+</string>
+    <string name="viewer_no_maps_app">
+Tidak ada aplikasi peta yang tersedia
+</string>
+    <string name="viewer_gps_copied">
+Koordinat GPS disalin
+</string>
+    <string name="viewer_open_in_maps">
+Buka di Peta
+</string>
+    <string name="viewer_copy_gps">
+Salin GPS
+</string>
+    <string name="viewer_open_exif_tools">
+Alat EXIF
+</string>
+
+    <string name="image_info_title">
+Info Gambar
+</string>
+    <string name="image_info_file_name">
+Nama File
+</string>
+    <string name="image_info_path">
+Jalur
+</string>
+    <string name="image_info_resolution">
+Resolusi
+</string>
+    <string name="image_info_file_size">
+Ukuran Berkas
+</string>
+    <string name="image_info_date_taken">
+Tanggal Diambil
+</string>
+    <string name="image_info_date_modified">
+Tanggal Dimodifikasi
+</string>
+    <string name="image_info_camera">Camera</string>
+    <string name="image_info_aperture">
+Bukaan
+</string>
+    <string name="image_info_shutter_speed">
+Kecepatan Rana
+</string>
+    <string name="image_info_iso">ISO</string>
+    <string name="image_info_focal_length">
+Panjang Fokus
+</string>
+    <string name="image_info_gps">
+Lokasi GPS
+</string>
+    <string name="image_info_section_exif">
+Detail EXIF
+</string>
+
+    <string name="image_save_prompt_title">
+Simpan Gambar yang Diedit
+</string>
+    <string name="image_save_prompt_subtitle">
+Pilih cara menyimpan hasil edit Anda:
+</string>
+    <string name="image_save_as_copy">
+Simpan sebagai Salinan
+</string>
+    <string name="image_save_as_jpg_copy">
+Simpan sebagai Salinan JPG
+</string>
+    <string name="image_save_as_local_copy">
+Simpan sebagai Salinan Lokal
+</string>
+    <string name="image_save_copy_preview">
+Berkas baru: %1$s
+</string>
+    <string name="image_save_replace_original">
+Ganti Asli
+</string>
+    <string name="image_save_replace_confirm_title">
+Ganti Gambar Asli?
+</string>
+    <string name="image_save_replace_confirm_message">
+Ini akan menimpa \"%1$s\" secara permanen. Tindakan ini tidak dapat dibatalkan.
+</string>
+    <string name="image_save_replace_confirm_btn">
+Mengganti
+</string>
+    <string name="image_save_heic_unsupported_warning">
+Pengkodean HEIC tidak didukung pada perangkat ini. Gambar yang Anda edit akan disimpan sebagai salinan JPG, dan file HEIC asli tidak akan tersentuh.
+</string>
+    <string name="image_save_heic_runtime_fallback">
+Pengkodean HEIC gagal pada perangkat ini. Apakah Anda ingin menyimpannya sebagai salinan JPG?
+</string>
+    <string name="image_save_remote_readonly_notice">
+Gambar ini disimpan di lokasi yang jauh atau hanya-baca. Hasil edit Anda akan disimpan sebagai salinan lokal.
+</string>
+    <string name="image_save_replaced_success">
+Mengganti yang asli: %1$s
+</string>
+    <string name="image_save_low_storage">
+Ruang penyimpanan kosong tidak cukup untuk menyimpan gambar ini.
+</string>
+    <string name="image_save_permission_denied">
+Izin menulis penyimpanan ditolak. Tidak dapat menyimpan gambar.
+</string>
+
+    <string name="image_unsaved_title">
+Perubahan yang Belum Disimpan
+</string>
+    <string name="image_unsaved_message">
+Anda belum menyimpan hasil edit pada gambar ini. Apa yang ingin kamu lakukan?
+</string>
+    <string name="image_unsaved_save">
+Menyimpan
+</string>
+    <string name="image_unsaved_discard">
+Membuang
+</string>
+
+    <string name="btn_text_toggle">
+Anotasi Teks
+</string>
+    <string name="text_annot_mode_active">
+Mode teks — ketuk gambar untuk menambah atau memilih teks
+</string>
+    <string name="text_annot_dialog_add_title">
+Tambahkan Teks
+</string>
+    <string name="text_annot_dialog_edit_title">
+Sunting Teks
+</string>
+    <string name="text_annot_input_hint">
+Masukkan teks anotasi
+</string>
+    <string name="text_annot_add_btn">
+Menambahkan
+</string>
+    <string name="text_annot_edit_btn">
+Sunting
+</string>
+    <string name="text_annot_delete_btn">
+Menghapus
+</string>
+    <string name="text_annot_bold">
+Berani
+</string>
+    <string name="text_annot_italic">
+miring
+</string>
+    <string name="text_annot_font_sans">
+Tanpa
+</string>
+    <string name="text_annot_font_serif">
+Serif
+</string>
+    <string name="text_annot_font_mono">
+Mono
+</string>
+    <string name="text_annot_font_condensed">
+Kental
+</string>
+    <string name="text_annot_font_cursive">
+Kursif
+</string>
+    <string name="text_annot_size_dec">
+Kurangi ukuran teks
+</string>
+    <string name="text_annot_size_inc">
+Tingkatkan ukuran teks
+</string>
+    <string name="text_annot_rotate_left">
+Putar teks ke kiri
+</string>
+    <string name="text_annot_rotate_right">
+Putar teks ke kanan
+</string>
+    <string name="text_annot_bold_short">B</string>
+    <string name="text_annot_italic_short">
+SAYA
+</string>
+    <string name="text_annot_size_dec_short">
+A-
+</string>
+    <string name="text_annot_size_inc_short">
+SEBUAH+
+</string>
+    <string name="text_annot_rotate_left_short">↺</string>
+    <string name="text_annot_rotate_right_short">↻</string>
+    <string name="text_annot_nudge_left_short">◀</string>
+    <string name="text_annot_nudge_up_short">▲</string>
+    <string name="text_annot_nudge_down_short">▼</string>
+    <string name="text_annot_nudge_right_short">▶</string>
+    <string name="text_annot_color_swatch">
+Warna teks %1$d
+</string>
+    <string name="text_annot_empty_error">
+Silakan masukkan beberapa teks
+</string>
+    <string name="image_save_err_decode">
+Tidak dapat memecahkan kode gambar sumber
+</string>
+    <string name="image_save_err_compress">
+Tidak dapat menyandikan gambar yang diedit
+</string>
+    <string name="image_save_err_oom">
+Memori tidak cukup untuk menyimpan gambar ini
+</string>
+    <string name="image_save_err_io">
+Kesalahan penyimpanan I/O saat menyimpan gambar
+</string>
+    <string name="image_save_err_generic">
+Tidak dapat menyimpan gambar yang telah diedit
+</string>
+    <string name="viewer_pdf_local_only">
+Konversi PDF hanya didukung untuk file lokal
+</string>
+    <string name="rename_invalid_filename">
+Nama berkas tidak valid
 </string>
 </resources>
 

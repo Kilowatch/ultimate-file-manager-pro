@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mobile Image Viewer — dark immersive background -->
+<!-- Mobile Image Viewer — adapted from UFM Slideshow's clean button-bar layout -->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -10,7 +10,17 @@
     android:background="#FF0D0D1A"
     tools:context=".viewer.ImageViewerActivity">
 
-    <!-- Glass Header Bar -->
+    <!-- ViewPager2 for horizontal sibling-image paging -->
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPager"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toBottomOf="@id/toolbar"
+        app:layout_constraintBottom_toTopOf="@id/layoutTextStyleBar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Glass Header Bar (Back, Title/Info, Info, 3-dot More) -->
     <LinearLayout
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
@@ -19,46 +29,39 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/margin_md"
-        android:background="#33000000"
+        android:background="#99000000"
+        android:elevation="4dp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
+        <!-- Back -->
         <FrameLayout
+            android:id="@+id/btnBack"
             android:layout_width="44dp"
             android:layout_height="44dp"
             android:background="@drawable/bg_btn_icon_frosted"
-            android:id="@+id/btnBack">
+            android:contentDescription="@string/back"
+            android:clickable="true"
+            android:focusable="true">
 
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_arrow_back"
+                android:importantForAccessibility="no"
                 app:tint="?attr/colorPrimary" />
         </FrameLayout>
 
-        <FrameLayout
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="16dp"
-            android:background="@drawable/bg_icon_circle_accent"
-            android:id="@+id/btnConvertToPdf">
-
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_file_pdf"
-                app:tint="@android:color/white" />
-        </FrameLayout>
-
+        <!-- Title & Resolution/Size -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="vertical"
-            android:layout_marginStart="@dimen/margin_md">
+            android:layout_marginStart="@dimen/margin_md"
+            android:layout_marginEnd="8dp">
 
             <TextView
                 android:id="@+id/txtTitle"
@@ -82,128 +85,197 @@
                 tools:text="3840 × 2160  •  2.4 MB" />
         </LinearLayout>
 
-        <!-- Rotate Left -->
+        <!-- Image Info -->
         <FrameLayout
-            android:id="@+id/btnRotateLeft"
+            android:id="@+id/btnInfo"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_icon_circle"
+            android:contentDescription="@string/viewer_menu_info"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_about"
+                android:importantForAccessibility="no"
+                app:tint="@color/mobile_icon_tint" />
+        </FrameLayout>
+
+        <!-- 3-dot Overflow Menu -->
+        <FrameLayout
+            android:id="@+id/btnMore"
             android:layout_width="44dp"
             android:layout_height="44dp"
             android:background="@drawable/bg_icon_circle"
-            android:layout_marginEnd="8dp">
+            android:contentDescription="@string/menu_more_options"
+            android:clickable="true"
+            android:focusable="true">
 
             <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
                 android:layout_gravity="center"
-                android:src="@drawable/ic_rotate_left"
-                android:contentDescription="@string/rotate_left"
+                android:src="@drawable/ic_more_vert"
+                android:importantForAccessibility="no"
                 app:tint="@color/mobile_icon_tint" />
-        </FrameLayout>
-
-        <!-- Rotate Right -->
-        <FrameLayout
-            android:id="@+id/btnRotateRight"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="@drawable/bg_icon_circle">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_rotate_right"
-                android:contentDescription="@string/rotate_right"
-                app:tint="@color/mobile_icon_tint" />
-        </FrameLayout>
-
-        <!-- Draw toggle -->
-        <FrameLayout
-            android:id="@+id/btnDrawToggle"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_icon_circle_accent">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_edit"
-                android:contentDescription="@string/btn_draw_toggle"
-                app:tint="@android:color/white" />
-        </FrameLayout>
-
-        <!-- Crop toggle -->
-        <FrameLayout
-            android:id="@+id/btnCropToggle"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_icon_circle_accent"
-            android:visibility="gone">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_crop"
-                android:contentDescription="@string/btn_crop_toggle"
-                app:tint="@android:color/white" />
-        </FrameLayout>
-
-        <!-- Image Save -->
-        <FrameLayout
-            android:id="@+id/btnImageSave"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_icon_circle_accent"
-            android:visibility="gone">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_save"
-                android:contentDescription="@string/btn_draw_save"
-                app:tint="@android:color/white" />
         </FrameLayout>
     </LinearLayout>
 
-    <!-- Loading progress -->
-    <ProgressBar
-        android:id="@+id/progressBar"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:indeterminate="true"
-        android:indeterminateTint="?attr/colorPrimary"
-        android:visibility="gone"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
+    <!-- Text Annotation Style Bar -->
+    <include
+        layout="@layout/layout_text_style_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toTopOf="@id/layoutPhotoActions"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Image display with drawing overlay -->
-    <FrameLayout
-        android:id="@+id/imageContainer"
+    <!-- Bottom Photo Action Bar -->
+    <LinearLayout
+        android:id="@+id/layoutPhotoActions"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        app:layout_constraintTop_toBottomOf="@id/toolbar"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp"
+        android:background="#CC000000"
+        android:elevation="4dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <ImageView
-            android:id="@+id/imageView"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scaleType="matrix"
-            android:contentDescription="@string/image_preview" />
+        <HorizontalScrollView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:scrollbars="none"
+            android:overScrollMode="never">
 
-        <za.kilowatch.ultimatefilemanager.viewer.DrawingOverlayView
-            android:id="@+id/drawingOverlay"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:visibility="gone" />
-    </FrameLayout>
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <FrameLayout
+                    android:id="@+id/btnRotateLeft"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/bg_icon_circle"
+                    android:contentDescription="@string/rotate_left"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_rotate_left"
+                        android:importantForAccessibility="no"
+                        app:tint="@color/mobile_icon_tint" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/btnRotateRight"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_icon_circle"
+                    android:contentDescription="@string/rotate_right"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_rotate_right"
+                        android:importantForAccessibility="no"
+                        app:tint="@color/mobile_icon_tint" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/btnDrawToggle"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_icon_circle_accent"
+                    android:contentDescription="@string/btn_draw_toggle"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_edit"
+                        android:importantForAccessibility="no"
+                        app:tint="@android:color/white" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/btnCropToggle"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_icon_circle_accent"
+                    android:contentDescription="@string/btn_crop_toggle"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_crop"
+                        android:importantForAccessibility="no"
+                        app:tint="@android:color/white" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/btnTextToggle"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_icon_circle_accent"
+                    android:contentDescription="@string/btn_text_toggle"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_font_size"
+                        android:importantForAccessibility="no"
+                        app:tint="@android:color/white" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/btnImageSave"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_icon_circle_accent"
+                    android:contentDescription="@string/btn_draw_save"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_save"
+                        android:importantForAccessibility="no"
+                        app:tint="@android:color/white" />
+                </FrameLayout>
+
+            </LinearLayout>
+        </HorizontalScrollView>
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- androidx.heifwriter:1.2.0 targets API 29+; HeicEncoderHelper strictly gates all calls to API 29+ -->
+    <uses-sdk tools:overrideLibrary="androidx.heifwriter" />
+
     <!-- Permissions -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <!-- Android TV Preview Channels & Programs -->

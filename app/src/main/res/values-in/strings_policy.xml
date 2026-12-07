@@ -668,6 +668,9 @@ gifencoder (com.squareup:gifencoder) — pustaka pengkodean Java GIF murni untuk
 AndroidX ExifInterface (androidx.exifinterface:exifinterface) — perpustakaan untuk membaca, menulis, dan menghapus metadata EXIF ​​dan GPS dalam format gambar JPEG, PNG, WebP, HEIF, dan DNG. (Apache-2.0)
 </item>
         <item>
+AndroidX HeifWriter (androidx.heifwriter:heifwriter) — pustaka untuk menyandikan gambar yang diedit ke format HEIF/HEIC pada perangkat Android 9+ yang didukung. (Apache-2.0)
+</item>
+        <item>
 Amazon Appstore SDK — memproses pembelian tip dalam aplikasi opsional di perangkat Amazon. (Hak milik)
 </item>
         <item>

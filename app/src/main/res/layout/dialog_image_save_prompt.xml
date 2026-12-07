@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_dialog_glass"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/txtSaveTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/image_save_prompt_title"
+        android:textColor="@color/mobile_text_primary"
+        android:textSize="20sp"
+        android:fontFamily="sans-serif-black" />
+
+    <TextView
+        android:id="@+id/txtSaveSubtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="@string/image_save_prompt_subtitle"
+        android:textColor="@color/mobile_text_secondary"
+        android:textSize="14sp" />
+
+    <!-- Warning banner (HEIC unsupported / Remote / Read-only notice) -->
+    <TextView
+        android:id="@+id/txtSaveWarning"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:padding="12dp"
+        android:background="@drawable/bg_btn_icon_frosted"
+        android:textColor="?attr/ufmStatusWarning"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <!-- Preview of new copy filename -->
+    <TextView
+        android:id="@+id/txtCopyPreview"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:textColor="@color/mobile_text_secondary"
+        android:textSize="13sp"
+        android:singleLine="true"
+        android:ellipsize="middle" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSaveAsCopy"
+        style="@style/Widget.Material3Expressive.Button"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="16dp"
+        android:text="@string/image_save_as_copy"
+        app:backgroundTint="?attr/colorPrimary"
+        app:cornerRadius="12dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnReplaceOriginal"
+        style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:text="@string/image_save_replace_original"
+        app:cornerRadius="12dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCancelSave"
+        style="@style/Widget.Material3Expressive.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginTop="6dp"
+        android:text="@string/cancel"
+        android:textColor="@color/mobile_text_secondary" />
+
+</LinearLayout>

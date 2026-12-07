@@ -19044,6 +19044,21 @@ Your tip has been confirmed! У вас уже есть анонимный про
     <string name="elevated_ufm_state_connected">
 Подключено (локальный беспроводной ADB)
 </string>
+    <string name="elevated_ufm_state_disabled">
+Неполноценный
+</string>
+    <string name="elevated_ufm_badge_disabled">
+НЕПОЛНОЦЕННЫЙ
+</string>
+    <string name="elevated_ufm_desc_disabled">
+UFM Встроенный повышенный доступ в настоящее время отключен. Нажмите «Включить», чтобы снова включить его без повторного сопряжения.
+</string>
+    <string name="elevated_ufm_btn_enable">
+Давать возможность
+</string>
+    <string name="elevated_ufm_btn_disable">
+Запрещать
+</string>
     <string name="elevated_ufm_btn_pair">
 Парная беспроводная отладка
 </string>
@@ -19058,6 +19073,17 @@ Your tip has been confirmed! У вас уже есть анонимный про
 </string>
     <string name="elevated_ufm_btn_forget_repair">
 Забыть/восстановить соединение
+</string>
+    <string name="elevated_ufm_forget_confirm_title">
+Забыть/восстановить соединение?
+</string>
+    <string name="elevated_ufm_forget_confirm_desc">
+Это приведет к удалению сопряжения UFM и остановке встроенной службы с повышенными правами.\n
+\n
+Android не позволяет приложениям автоматически удалять записи из системного списка сопряженных устройств. Чтобы также удалить «UltimateFM» из беспроводной отладки, откройте «Беспроводная отладка» и нажмите «Забыть в UltimateFM».
+</string>
+    <string name="elevated_ufm_forget_btn">
+Забывать
 </string>
     <string name="elevated_ufm_unpaired_toast">
 UFM Встроенное сопряжение удалено
@@ -19186,6 +19212,235 @@ Android ограничивает прямой доступ к файлам в An
     <!-- Settings Backup -->
     <string name="backup_pref_elevated_access">
 Настройки расширенного доступа
+</string>
+
+    <!-- Image Viewer, Editor, Info, Save Prompt & Text Annotations -->
+    <string name="viewer_menu_info">
+Информация
+</string>
+    <string name="viewer_menu_share">Share</string>
+    <string name="viewer_menu_tools">
+Инструменты
+</string>
+    <string name="viewer_share_error">
+Невозможно поделиться этим файлом
+</string>
+    <string name="viewer_no_maps_app">
+Приложение «Карты» недоступно
+</string>
+    <string name="viewer_gps_copied">
+GPS-координаты скопированы.
+</string>
+    <string name="viewer_open_in_maps">
+Открыть в Картах
+</string>
+    <string name="viewer_copy_gps">
+Копировать GPS
+</string>
+    <string name="viewer_open_exif_tools">
+EXIF-инструменты
+</string>
+
+    <string name="image_info_title">
+Информация об изображении
+</string>
+    <string name="image_info_file_name">
+Имя файла
+</string>
+    <string name="image_info_path">
+Путь
+</string>
+    <string name="image_info_resolution">
+Разрешение
+</string>
+    <string name="image_info_file_size">
+Размер файла
+</string>
+    <string name="image_info_date_taken">
+Дата съемки
+</string>
+    <string name="image_info_date_modified">
+Дата изменения
+</string>
+    <string name="image_info_camera">Camera</string>
+    <string name="image_info_aperture">
+Диафрагма
+</string>
+    <string name="image_info_shutter_speed">
+Скорость затвора
+</string>
+    <string name="image_info_iso">ISO</string>
+    <string name="image_info_focal_length">
+Фокусное расстояние
+</string>
+    <string name="image_info_gps">
+GPS-местоположение
+</string>
+    <string name="image_info_section_exif">
+EXIF-подробности
+</string>
+
+    <string name="image_save_prompt_title">
+Сохранить отредактированное изображение
+</string>
+    <string name="image_save_prompt_subtitle">
+Выберите, как сохранить изменения:
+</string>
+    <string name="image_save_as_copy">
+Сохранить как копию
+</string>
+    <string name="image_save_as_jpg_copy">
+Сохранить как копию JPG
+</string>
+    <string name="image_save_as_local_copy">
+Сохранить как локальную копию
+</string>
+    <string name="image_save_copy_preview">
+Новый файл: %1$s
+</string>
+    <string name="image_save_replace_original">
+Заменить оригинал
+</string>
+    <string name="image_save_replace_confirm_title">
+Заменить исходное изображение?
+</string>
+    <string name="image_save_replace_confirm_message">
+Это навсегда перезапишет \"%1$s\". Это действие невозможно отменить.
+</string>
+    <string name="image_save_replace_confirm_btn">
+Заменять
+</string>
+    <string name="image_save_heic_unsupported_warning">
+Кодировка HEIC не поддерживается на этом устройстве. Отредактированное изображение будет сохранено в формате JPG, а исходный файл HEIC останется нетронутым.
+</string>
+    <string name="image_save_heic_runtime_fallback">
+На этом устройстве произошла ошибка кодирования HEIC. Хотите вместо этого сохранить копию в формате JPG?
+</string>
+    <string name="image_save_remote_readonly_notice">
+Это изображение хранится в удаленном месте или месте, доступном только для чтения. Ваши изменения будут сохранены как локальная копия.
+</string>
+    <string name="image_save_replaced_success">
+Заменено оригинал: %1$s
+</string>
+    <string name="image_save_low_storage">
+Недостаточно свободного места для сохранения этого изображения.
+</string>
+    <string name="image_save_permission_denied">
+Разрешение на запись в хранилище отклонено. Не удалось сохранить изображение.
+</string>
+
+    <string name="image_unsaved_title">
+Несохраненные изменения
+</string>
+    <string name="image_unsaved_message">
+У вас есть несохраненные изменения этого изображения. Что бы вы хотели сделать?
+</string>
+    <string name="image_unsaved_save">
+Сохранять
+</string>
+    <string name="image_unsaved_discard">
+Отказаться
+</string>
+
+    <string name="btn_text_toggle">
+Текстовая аннотация
+</string>
+    <string name="text_annot_mode_active">
+Текстовый режим — коснитесь изображения, чтобы добавить или выбрать текст.
+</string>
+    <string name="text_annot_dialog_add_title">
+Добавить текст
+</string>
+    <string name="text_annot_dialog_edit_title">
+Редактировать текст
+</string>
+    <string name="text_annot_input_hint">
+Введите текст аннотации
+</string>
+    <string name="text_annot_add_btn">
+Добавлять
+</string>
+    <string name="text_annot_edit_btn">
+Редактировать
+</string>
+    <string name="text_annot_delete_btn">
+Удалить
+</string>
+    <string name="text_annot_bold">
+Смелый
+</string>
+    <string name="text_annot_italic">
+Курсив
+</string>
+    <string name="text_annot_font_sans">
+Санс
+</string>
+    <string name="text_annot_font_serif">
+с засечками
+</string>
+    <string name="text_annot_font_mono">
+Мононуклеоз
+</string>
+    <string name="text_annot_font_condensed">
+Сжатый
+</string>
+    <string name="text_annot_font_cursive">
+Курсив
+</string>
+    <string name="text_annot_size_dec">
+Уменьшить размер текста
+</string>
+    <string name="text_annot_size_inc">
+Увеличить размер текста
+</string>
+    <string name="text_annot_rotate_left">
+Повернуть текст влево
+</string>
+    <string name="text_annot_rotate_right">
+Повернуть текст вправо
+</string>
+    <string name="text_annot_bold_short">B</string>
+    <string name="text_annot_italic_short">
+я
+</string>
+    <string name="text_annot_size_dec_short">
+А-
+</string>
+    <string name="text_annot_size_inc_short">
+А+
+</string>
+    <string name="text_annot_rotate_left_short">↺</string>
+    <string name="text_annot_rotate_right_short">↻</string>
+    <string name="text_annot_nudge_left_short">◀</string>
+    <string name="text_annot_nudge_up_short">▲</string>
+    <string name="text_annot_nudge_down_short">▼</string>
+    <string name="text_annot_nudge_right_short">▶</string>
+    <string name="text_annot_color_swatch">
+Цвет текста %1$d
+</string>
+    <string name="text_annot_empty_error">
+Пожалуйста, введите текст
+</string>
+    <string name="image_save_err_decode">
+Невозможно декодировать исходное изображение
+</string>
+    <string name="image_save_err_compress">
+Невозможно закодировать отредактированное изображение
+</string>
+    <string name="image_save_err_oom">
+Недостаточно памяти для сохранения этого изображения
+</string>
+    <string name="image_save_err_io">
+Ошибка ввода-вывода хранилища при сохранении изображения
+</string>
+    <string name="image_save_err_generic">
+Невозможно сохранить отредактированное изображение
+</string>
+    <string name="viewer_pdf_local_only">
+Преобразование PDF поддерживается только для локальных файлов.
+</string>
+    <string name="rename_invalid_filename">
+Неверное имя файла
 </string>
 </resources>
 

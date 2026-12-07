@@ -18738,6 +18738,21 @@ Draadloze foutopsporing uitgeschakeld
     <string name="elevated_ufm_state_connected">
 Verbonden (lokale draadloze ADB)
 </string>
+    <string name="elevated_ufm_state_disabled">
+Gehandicapt
+</string>
+    <string name="elevated_ufm_badge_disabled">
+GEHANDICAPT
+</string>
+    <string name="elevated_ufm_desc_disabled">
+UFM Ingebouwde verhoogde toegang is momenteel uitgeschakeld. Tik op Inschakelen om het weer in te schakelen zonder opnieuw te koppelen.
+</string>
+    <string name="elevated_ufm_btn_enable">
+Inschakelen
+</string>
+    <string name="elevated_ufm_btn_disable">
+Uitzetten
+</string>
     <string name="elevated_ufm_btn_pair">
 Koppel draadloze foutopsporing
 </string>
@@ -18752,6 +18767,17 @@ Open Draadloze foutopsporing
 </string>
     <string name="elevated_ufm_btn_forget_repair">
 Vergeten/opnieuw koppelen
+</string>
+    <string name="elevated_ufm_forget_confirm_title">
+Vergeten/opnieuw koppelen?
+</string>
+    <string name="elevated_ufm_forget_confirm_desc">
+Hierdoor wordt de koppeling van UFM gewist en wordt de ingebouwde verhoogde service gestopt.\n
+\n
+Android staat niet toe dat apps automatisch vermeldingen verwijderen uit de lijst met gekoppelde apparaten van het systeem. Om ook \"UltimateFM\" uit Wireless Debugging te verwijderen, opent u Wireless Debugging en tikt u op Vergeten op UltimateFM.
+</string>
+    <string name="elevated_ufm_forget_btn">
+Vergeten
 </string>
     <string name="elevated_ufm_unpaired_toast">
 UFM Ingebouwde koppeling gewist
@@ -18880,6 +18906,235 @@ Opslaan als…
     <!-- Settings Backup -->
     <string name="backup_pref_elevated_access">
 Verhoogde toegangsvoorkeuren
+</string>
+
+    <!-- Image Viewer, Editor, Info, Save Prompt & Text Annotations -->
+    <string name="viewer_menu_info">
+Info
+</string>
+    <string name="viewer_menu_share">Share</string>
+    <string name="viewer_menu_tools">
+Hulpmiddelen
+</string>
+    <string name="viewer_share_error">
+Kan dit bestand niet delen
+</string>
+    <string name="viewer_no_maps_app">
+Geen kaartenapplicatie beschikbaar
+</string>
+    <string name="viewer_gps_copied">
+GPS-coördinaten gekopieerd
+</string>
+    <string name="viewer_open_in_maps">
+Openen in Kaarten
+</string>
+    <string name="viewer_copy_gps">
+GPS kopiëren
+</string>
+    <string name="viewer_open_exif_tools">
+EXIF-hulpmiddelen
+</string>
+
+    <string name="image_info_title">
+Afbeeldingsinformatie
+</string>
+    <string name="image_info_file_name">
+Bestandsnaam
+</string>
+    <string name="image_info_path">
+Pad
+</string>
+    <string name="image_info_resolution">
+Oplossing
+</string>
+    <string name="image_info_file_size">
+Bestandsgrootte
+</string>
+    <string name="image_info_date_taken">
+Datum genomen
+</string>
+    <string name="image_info_date_modified">
+Datum gewijzigd
+</string>
+    <string name="image_info_camera">Camera</string>
+    <string name="image_info_aperture">
+Opening
+</string>
+    <string name="image_info_shutter_speed">
+Sluitertijd
+</string>
+    <string name="image_info_iso">ISO</string>
+    <string name="image_info_focal_length">
+Brandpuntsafstand
+</string>
+    <string name="image_info_gps">
+GPS-locatie
+</string>
+    <string name="image_info_section_exif">
+EXIF-details
+</string>
+
+    <string name="image_save_prompt_title">
+Bewerkte afbeelding opslaan
+</string>
+    <string name="image_save_prompt_subtitle">
+Kies hoe u uw bewerkingen wilt opslaan:
+</string>
+    <string name="image_save_as_copy">
+Opslaan als kopie
+</string>
+    <string name="image_save_as_jpg_copy">
+Opslaan als JPG-kopie
+</string>
+    <string name="image_save_as_local_copy">
+Opslaan als lokale kopie
+</string>
+    <string name="image_save_copy_preview">
+Nieuw bestand: %1$s
+</string>
+    <string name="image_save_replace_original">
+Origineel vervangen
+</string>
+    <string name="image_save_replace_confirm_title">
+Originele afbeelding vervangen?
+</string>
+    <string name="image_save_replace_confirm_message">
+Hierdoor wordt \"%1$s\" permanent overschreven. Deze actie kan niet ongedaan worden gemaakt.
+</string>
+    <string name="image_save_replace_confirm_btn">
+Vervangen
+</string>
+    <string name="image_save_heic_unsupported_warning">
+HEIC-codering wordt niet ondersteund op dit apparaat. Uw bewerkte afbeelding wordt opgeslagen als een JPG-kopie en het originele HEIC-bestand blijft onaangeroerd.
+</string>
+    <string name="image_save_heic_runtime_fallback">
+HEIC-codering is mislukt op dit apparaat. Wilt u het bestand opslaan als JPG-kopie?
+</string>
+    <string name="image_save_remote_readonly_notice">
+Deze afbeelding wordt opgeslagen op een externe of alleen-lezen locatie. Uw bewerkingen worden opgeslagen als een lokale kopie.
+</string>
+    <string name="image_save_replaced_success">
+Origineel vervangen: %1$s
+</string>
+    <string name="image_save_low_storage">
+Onvoldoende vrije opslagruimte om deze afbeelding op te slaan.
+</string>
+    <string name="image_save_permission_denied">
+Schrijfrechten voor opslag geweigerd. Kan afbeelding niet opslaan.
+</string>
+
+    <string name="image_unsaved_title">
+Niet-opgeslagen wijzigingen
+</string>
+    <string name="image_unsaved_message">
+Je hebt niet-opgeslagen bewerkingen voor deze afbeelding. Wat zou je graag willen doen?
+</string>
+    <string name="image_unsaved_save">
+Redden
+</string>
+    <string name="image_unsaved_discard">
+Weggooien
+</string>
+
+    <string name="btn_text_toggle">
+Tekstannotatie
+</string>
+    <string name="text_annot_mode_active">
+Tekstmodus: tik op de afbeelding om tekst toe te voegen of te selecteren
+</string>
+    <string name="text_annot_dialog_add_title">
+Tekst toevoegen
+</string>
+    <string name="text_annot_dialog_edit_title">
+Tekst bewerken
+</string>
+    <string name="text_annot_input_hint">
+Voer annotatietekst in
+</string>
+    <string name="text_annot_add_btn">
+Toevoegen
+</string>
+    <string name="text_annot_edit_btn">
+Bewerking
+</string>
+    <string name="text_annot_delete_btn">
+Verwijderen
+</string>
+    <string name="text_annot_bold">
+Vetgedrukt
+</string>
+    <string name="text_annot_italic">
+Cursief
+</string>
+    <string name="text_annot_font_sans">
+Zonder
+</string>
+    <string name="text_annot_font_serif">
+Serif
+</string>
+    <string name="text_annot_font_mono">
+Mono
+</string>
+    <string name="text_annot_font_condensed">
+Gecondenseerd
+</string>
+    <string name="text_annot_font_cursive">
+Cursief
+</string>
+    <string name="text_annot_size_dec">
+Verklein de tekstgrootte
+</string>
+    <string name="text_annot_size_inc">
+Vergroot de tekstgrootte
+</string>
+    <string name="text_annot_rotate_left">
+Roteer tekst naar links
+</string>
+    <string name="text_annot_rotate_right">
+Roteer tekst naar rechts
+</string>
+    <string name="text_annot_bold_short">B</string>
+    <string name="text_annot_italic_short">
+I
+</string>
+    <string name="text_annot_size_dec_short">
+A-
+</string>
+    <string name="text_annot_size_inc_short">
+EEN+
+</string>
+    <string name="text_annot_rotate_left_short">↺</string>
+    <string name="text_annot_rotate_right_short">↻</string>
+    <string name="text_annot_nudge_left_short">◀</string>
+    <string name="text_annot_nudge_up_short">▲</string>
+    <string name="text_annot_nudge_down_short">▼</string>
+    <string name="text_annot_nudge_right_short">▶</string>
+    <string name="text_annot_color_swatch">
+Tekstkleur %1$d
+</string>
+    <string name="text_annot_empty_error">
+Voer wat tekst in
+</string>
+    <string name="image_save_err_decode">
+Kan bronafbeelding niet decoderen
+</string>
+    <string name="image_save_err_compress">
+Kan bewerkte afbeelding niet coderen
+</string>
+    <string name="image_save_err_oom">
+Onvoldoende geheugen om deze afbeelding op te slaan
+</string>
+    <string name="image_save_err_io">
+I/O-fout bij opslag tijdens opslaan van afbeelding
+</string>
+    <string name="image_save_err_generic">
+Kan bewerkte afbeelding niet opslaan
+</string>
+    <string name="viewer_pdf_local_only">
+PDF-conversie wordt alleen ondersteund voor lokale bestanden
+</string>
+    <string name="rename_invalid_filename">
+Ongeldige bestandsnaam
 </string>
 </resources>
 

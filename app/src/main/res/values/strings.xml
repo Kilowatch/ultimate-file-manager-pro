@@ -6780,6 +6780,93 @@
 
     <!-- Settings Backup -->
     <string name="backup_pref_elevated_access">Elevated Access Preferences</string>
+
+    <!-- Image Viewer, Editor, Info, Save Prompt & Text Annotations -->
+    <string name="viewer_menu_info">Info</string>
+    <string name="viewer_menu_share">Share</string>
+    <string name="viewer_menu_tools">Tools</string>
+    <string name="viewer_share_error">Unable to share this file</string>
+    <string name="viewer_no_maps_app">No maps application available</string>
+    <string name="viewer_gps_copied">GPS coordinates copied</string>
+    <string name="viewer_open_in_maps">Open in Maps</string>
+    <string name="viewer_copy_gps">Copy GPS</string>
+    <string name="viewer_open_exif_tools">EXIF Tools</string>
+
+    <string name="image_info_title">Image Info</string>
+    <string name="image_info_file_name">File Name</string>
+    <string name="image_info_path">Path</string>
+    <string name="image_info_resolution">Resolution</string>
+    <string name="image_info_file_size">File Size</string>
+    <string name="image_info_date_taken">Date Taken</string>
+    <string name="image_info_date_modified">Date Modified</string>
+    <string name="image_info_camera">Camera</string>
+    <string name="image_info_aperture">Aperture</string>
+    <string name="image_info_shutter_speed">Shutter Speed</string>
+    <string name="image_info_iso">ISO</string>
+    <string name="image_info_focal_length">Focal Length</string>
+    <string name="image_info_gps">GPS Location</string>
+    <string name="image_info_section_exif">EXIF Details</string>
+
+    <string name="image_save_prompt_title">Save Edited Image</string>
+    <string name="image_save_prompt_subtitle">Choose how to save your edits:</string>
+    <string name="image_save_as_copy">Save as Copy</string>
+    <string name="image_save_as_jpg_copy">Save as JPG Copy</string>
+    <string name="image_save_as_local_copy">Save as Local Copy</string>
+    <string name="image_save_copy_preview">New file: %1$s</string>
+    <string name="image_save_replace_original">Replace Original</string>
+    <string name="image_save_replace_confirm_title">Replace Original Image?</string>
+    <string name="image_save_replace_confirm_message">This will permanently overwrite \"%1$s\". This action cannot be undone.</string>
+    <string name="image_save_replace_confirm_btn">Replace</string>
+    <string name="image_save_heic_unsupported_warning">HEIC encoding is not supported on this device. Your edited image will be saved as a JPG copy, and the original HEIC file will remain untouched.</string>
+    <string name="image_save_heic_runtime_fallback">HEIC encoding failed on this device. Would you like to save as a JPG copy instead?</string>
+    <string name="image_save_remote_readonly_notice">This image is stored on a remote or read-only location. Your edits will be saved as a local copy.</string>
+    <string name="image_save_replaced_success">Replaced original: %1$s</string>
+    <string name="image_save_low_storage">Not enough free storage space to save this image.</string>
+    <string name="image_save_permission_denied">Storage write permission denied. Could not save image.</string>
+
+    <string name="image_unsaved_title">Unsaved Changes</string>
+    <string name="image_unsaved_message">You have unsaved edits on this image. What would you like to do?</string>
+    <string name="image_unsaved_save">Save</string>
+    <string name="image_unsaved_discard">Discard</string>
+
+    <string name="btn_text_toggle">Text Annotation</string>
+    <string name="text_annot_mode_active">Text mode — tap image to add or select text</string>
+    <string name="text_annot_dialog_add_title">Add Text</string>
+    <string name="text_annot_dialog_edit_title">Edit Text</string>
+    <string name="text_annot_input_hint">Enter annotation text</string>
+    <string name="text_annot_add_btn">Add</string>
+    <string name="text_annot_edit_btn">Edit</string>
+    <string name="text_annot_delete_btn">Delete</string>
+    <string name="text_annot_bold">Bold</string>
+    <string name="text_annot_italic">Italic</string>
+    <string name="text_annot_font_sans">Sans</string>
+    <string name="text_annot_font_serif">Serif</string>
+    <string name="text_annot_font_mono">Mono</string>
+    <string name="text_annot_font_condensed">Condensed</string>
+    <string name="text_annot_font_cursive">Cursive</string>
+    <string name="text_annot_size_dec">Decrease text size</string>
+    <string name="text_annot_size_inc">Increase text size</string>
+    <string name="text_annot_rotate_left">Rotate text left</string>
+    <string name="text_annot_rotate_right">Rotate text right</string>
+    <string name="text_annot_bold_short">B</string>
+    <string name="text_annot_italic_short">I</string>
+    <string name="text_annot_size_dec_short">A-</string>
+    <string name="text_annot_size_inc_short">A+</string>
+    <string name="text_annot_rotate_left_short">↺</string>
+    <string name="text_annot_rotate_right_short">↻</string>
+    <string name="text_annot_nudge_left_short">◀</string>
+    <string name="text_annot_nudge_up_short">▲</string>
+    <string name="text_annot_nudge_down_short">▼</string>
+    <string name="text_annot_nudge_right_short">▶</string>
+    <string name="text_annot_color_swatch">Text color %1$d</string>
+    <string name="text_annot_empty_error">Please enter some text</string>
+    <string name="image_save_err_decode">Unable to decode source image</string>
+    <string name="image_save_err_compress">Unable to encode edited image</string>
+    <string name="image_save_err_oom">Not enough memory to save this image</string>
+    <string name="image_save_err_io">Storage I/O error while saving image</string>
+    <string name="image_save_err_generic">Unable to save edited image</string>
+    <string name="viewer_pdf_local_only">PDF conversion is only supported for local files</string>
+    <string name="rename_invalid_filename">Invalid file name</string>
 </resources>
 
 

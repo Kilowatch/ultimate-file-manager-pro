@@ -33,16 +33,28 @@ object DngDecodeHelper {
     private const val TAG = "DngDecodeHelper"
 
     private val WRITABLE_IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "jxl")
+    val HEIC_EXTENSIONS: Set<String> get() = HeicEncoderHelper.HEIC_EXTENSIONS
 
     fun isRawExtension(ext: String): Boolean = ext.lowercase() in FileViewerRouter.RAW_EXTENSIONS
+
+    fun isHeicExtension(ext: String): Boolean = HeicEncoderHelper.isHeicExtension(ext)
 
     /**
      * Maps read-only RAW/DNG extensions to `"jpg"` when saving cropped/drawn edits so we never
      * write PNG/JPEG bytes to a `.dng` or camera RAW filename.
      */
-    fun writableOutputExtension(sourceExt: String): String {
+    fun writableOutputExtension(sourceExt: String): String =
+        writableOutputExtension(sourceExt, heicSupported = false)
+
+    /**
+     * Resolves the output extension for an edited image, preserving `.heic`/`.heif` when
+     * [heicSupported] is `true` and falling back to `"jpg"` otherwise.
+     */
+    fun writableOutputExtension(sourceExt: String, heicSupported: Boolean): String {
         val lower = sourceExt.lowercase()
-        return if (lower in WRITABLE_IMAGE_EXTENSIONS) lower else "jpg"
+        if (lower in WRITABLE_IMAGE_EXTENSIONS) return lower
+        if (lower in HEIC_EXTENSIONS && heicSupported) return if (lower == "hif") "heic" else lower
+        return "jpg"
     }
 
     /**

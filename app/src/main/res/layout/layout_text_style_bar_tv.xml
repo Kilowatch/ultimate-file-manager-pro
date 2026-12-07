@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/layoutTextStyleBar"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="#E6101020"
+    android:paddingHorizontal="@dimen/tv_safe_horizontal"
+    android:paddingVertical="10dp"
+    android:visibility="gone">
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTextAdd"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textAllCaps="false"
+                android:paddingHorizontal="14dp"
+                android:text="@string/text_annot_add_btn"
+                android:textColor="@color/tv_button_text_selector"
+                android:fontFamily="sans-serif-bold"
+                android:background="@drawable/selector_tv_button"
+                android:focusable="true"
+                app:backgroundTint="@null" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTextEdit"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginStart="8dp"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textAllCaps="false"
+                android:paddingHorizontal="14dp"
+                android:text="@string/text_annot_edit_btn"
+                android:textColor="@color/tv_button_text_selector"
+                android:fontFamily="sans-serif-bold"
+                android:background="@drawable/selector_tv_button"
+                android:focusable="true"
+                app:backgroundTint="@null" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTextDelete"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginStart="8dp"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textAllCaps="false"
+                android:paddingHorizontal="14dp"
+                android:text="@string/text_annot_delete_btn"
+                android:textColor="@android:color/white"
+                android:fontFamily="sans-serif-bold"
+                android:background="@drawable/selector_tv_button_danger"
+                android:focusable="true"
+                app:backgroundTint="@null" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTextBold"
+                android:layout_width="48dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="12dp"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textAllCaps="false"
+                android:padding="0dp"
+                android:checkable="true"
+                android:text="@string/text_annot_bold_short"
+                android:textStyle="bold"
+                android:textColor="@color/tv_button_text_selector"
+                android:fontFamily="sans-serif-bold"
+                android:background="@drawable/selector_tv_button"
+                android:focusable="true"
+                android:contentDescription="@string/text_annot_bold"
+                app:backgroundTint="@null" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTextItalic"
+                android:layout_width="48dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="6dp"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textAllCaps="false"
+                android:padding="0dp"
+                android:checkable="true"
+                android:text="@string/text_annot_italic_short"
+                android:textStyle="italic"
+                android:textColor="@color/tv_button_text_selector"
+                android:fontFamily="sans-serif-bold"
+                android:background="@drawable/selector_tv_button"
+                android:focusable="true"
+                android:contentDescription="@string/text_annot_italic"
+                app:backgroundTint="@null" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTextFontCycle"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginStart="8dp"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textAllCaps="false"
+                android:paddingHorizontal="12dp"
+                android:text="@string/text_annot_font_sans"
+                android:textColor="@color/tv_button_text_selector"
+                android:fontFamily="sans-serif-bold"
+                android:background="@drawable/selector_tv_button"
+                android:focusable="true"
+                app:backgroundTint="@null" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTextSizeDec"
+                android:layout_width="48dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="10dp"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textAllCaps="false"
+                android:padding="0dp"
+                android:text="@string/text_annot_size_dec_short"
+                android:textColor="@color/tv_button_text_selector"
+                android:fontFamily="sans-serif-bold"
+                android:background="@drawable/selector_tv_button"
+                android:focusable="true"
+                android:contentDescription="@string/text_annot_size_dec"
+                app:backgroundTint="@null" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTextSizeInc"
+                android:layout_width="48dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="6dp"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textAllCaps="false"
+                android:padding="0dp"
+                android:text="@string/text_annot_size_inc_short"
+                android:textColor="@color/tv_button_text_selector"
+                android:fontFamily="sans-serif-bold"
+                android:background="@drawable/selector_tv_button"
+                android:focusable="true"
+                android:contentDescription="@string/text_annot_size_inc"
+                app:backgroundTint="@null" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTextRotateLeft"
+                android:layout_width="48dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="10dp"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textAllCaps="false"
+                android:padding="0dp"
+                android:text="@string/text_annot_rotate_left_short"
+                android:textColor="@color/tv_button_text_selector"
+                android:fontFamily="sans-serif-bold"
+                android:background="@drawable/selector_tv_button"
+                android:focusable="true"
+                android:contentDescription="@string/text_annot_rotate_left"
+                app:backgroundTint="@null" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTextRotateRight"
+                android:layout_width="48dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="6dp"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textAllCaps="false"
+                android:padding="0dp"
+                android:text="@string/text_annot_rotate_right_short"
+                android:textColor="@color/tv_button_text_selector"
+                android:fontFamily="sans-serif-bold"
+                android:background="@drawable/selector_tv_button"
+                android:focusable="true"
+                android:contentDescription="@string/text_annot_rotate_right"
+                app:backgroundTint="@null" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTextNudgeLeft"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="10dp"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textAllCaps="false"
+                android:padding="0dp"
+                android:text="@string/text_annot_nudge_left_short"
+                android:textColor="@color/tv_button_text_selector"
+                android:fontFamily="sans-serif-bold"
+                android:background="@drawable/selector_tv_button"
+                android:focusable="true"
+                android:contentDescription="@string/pan_left"
+                app:backgroundTint="@null" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTextNudgeUp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="4dp"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textAllCaps="false"
+                android:padding="0dp"
+                android:text="@string/text_annot_nudge_up_short"
+                android:textColor="@color/tv_button_text_selector"
+                android:fontFamily="sans-serif-bold"
+                android:background="@drawable/selector_tv_button"
+                android:focusable="true"
+                android:contentDescription="@string/pan_up"
+                app:backgroundTint="@null" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTextNudgeDown"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="4dp"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textAllCaps="false"
+                android:padding="0dp"
+                android:text="@string/text_annot_nudge_down_short"
+                android:textColor="@color/tv_button_text_selector"
+                android:fontFamily="sans-serif-bold"
+                android:background="@drawable/selector_tv_button"
+                android:focusable="true"
+                android:contentDescription="@string/pan_down"
+                app:backgroundTint="@null" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTextNudgeRight"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="4dp"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textAllCaps="false"
+                android:padding="0dp"
+                android:text="@string/text_annot_nudge_right_short"
+                android:textColor="@color/tv_button_text_selector"
+                android:fontFamily="sans-serif-bold"
+                android:background="@drawable/selector_tv_button"
+                android:focusable="true"
+                android:contentDescription="@string/pan_right"
+                app:backgroundTint="@null" />
+
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:scrollbars="none"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:id="@+id/layoutTextColorSwatches"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical" />
+    </HorizontalScrollView>
+
+</LinearLayout>

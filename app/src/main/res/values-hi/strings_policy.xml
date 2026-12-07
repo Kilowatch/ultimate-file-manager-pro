@@ -668,6 +668,9 @@ gifencoder (com.squareup:gifencoder) - चयनित छवियों से
 AndroidX ExifInterface (androidx.exifinterface:exifinterface) - JPEG, PNG, WebP, HEIF और DNG छवि प्रारूपों में EXIF ​​और GPS मेटाडेटा को पढ़ने, लिखने और अलग करने के लिए लाइब्रेरी। (अपाचे-2.0)
 </item>
         <item>
+AndroidX HeifWriter (androidx.heifwriter:heifwriter) - समर्थित Android 9+ उपकरणों पर संपादित छवियों को HEIF/HEIC प्रारूप में एन्कोड करने के लिए लाइब्रेरी। (अपाचे-2.0)
+</item>
+        <item>
 अमेज़ॅन ऐपस्टोर एसडीके - अमेज़ॅन उपकरणों पर वैकल्पिक इन-ऐप टिप खरीदारी की प्रक्रिया करता है। (मालिकाना)
 </item>
         <item>

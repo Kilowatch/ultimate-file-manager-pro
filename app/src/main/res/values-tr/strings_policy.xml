@@ -668,6 +668,9 @@ gifencoder (com.squareup:gifencoder) — seçilen görüntülerden animasyonlu G
 AndroidX ExifInterface (androidx.exifinterface:exifinterface) — JPEG, PNG, WebP, HEIF ve DNG görüntü formatlarında EXIF ​​ve GPS meta verilerini okumak, yazmak ve çıkarmak için kitaplık. (Apache-2.0)
 </item>
         <item>
+AndroidX HeifWriter (androidx.heifwriter:heifwriter) — desteklenen Android 9+ cihazlarda düzenlenen görüntüleri HEIF/HEIC biçiminde kodlamak için kitaplık. (Apache-2.0)
+</item>
+        <item>
 Amazon Appstore SDK — Amazon cihazlarında isteğe bağlı uygulama içi ipucu satın alımlarını işler. (Tescilli)
 </item>
         <item>

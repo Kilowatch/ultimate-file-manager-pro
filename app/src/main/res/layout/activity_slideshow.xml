@@ -224,6 +224,15 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- Text Annotation Style Bar (Mobile) -->
+    <include
+        layout="@layout/layout_text_style_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toTopOf="@id/layoutPhotoActions"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <!-- Modern Photo Action Bar (Bottom) for mobile -->
     <LinearLayout
         android:id="@+id/layoutPhotoActions"
@@ -324,6 +333,25 @@
                         android:layout_gravity="center"
                         android:src="@drawable/ic_crop"
                         android:contentDescription="@string/btn_crop_toggle"
+                        app:tint="@android:color/white" />
+                </FrameLayout>
+
+                <!-- Text Annotation Toggle -->
+                <FrameLayout
+                    android:id="@+id/btnTextToggle"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_icon_circle_accent"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_font_size"
+                        android:contentDescription="@string/btn_text_toggle"
                         app:tint="@android:color/white" />
                 </FrameLayout>
 

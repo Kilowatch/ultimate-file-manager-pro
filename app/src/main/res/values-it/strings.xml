@@ -18994,6 +18994,21 @@ Debug wireless disattivato
     <string name="elevated_ufm_state_connected">
 Connesso (ADB wireless locale)
 </string>
+    <string name="elevated_ufm_state_disabled">
+Disabilitato
+</string>
+    <string name="elevated_ufm_badge_disabled">
+DISABILI
+</string>
+    <string name="elevated_ufm_desc_disabled">
+L\'accesso con privilegi elevati integrato UFM è attualmente disabilitato. Tocca Abilita per riattivarlo senza eseguire nuovamente l\'associazione.
+</string>
+    <string name="elevated_ufm_btn_enable">
+Abilitare
+</string>
+    <string name="elevated_ufm_btn_disable">
+Disabilita
+</string>
     <string name="elevated_ufm_btn_pair">
 Associa il debug wireless
 </string>
@@ -19008,6 +19023,17 @@ Apri Debug wireless
 </string>
     <string name="elevated_ufm_btn_forget_repair">
 Dimentica/Riassocia
+</string>
+    <string name="elevated_ufm_forget_confirm_title">
+Dimenticare/Riassociare?
+</string>
+    <string name="elevated_ufm_forget_confirm_desc">
+Ciò cancella l\'associazione di UFM e interrompe il servizio elevato integrato.\n
+\n
+Android non consente alle app di rimuovere automaticamente le voci dall\'elenco dei dispositivi associati del sistema. Per rimuovere \"UltimateFM\" anche da Wireless Debugging, apri Wireless Debugging e tocca Dimentica su UltimateFM.
+</string>
+    <string name="elevated_ufm_forget_btn">
+Dimenticare
 </string>
     <string name="elevated_ufm_unpaired_toast">
 UFM Associazione integrata cancellata
@@ -19136,6 +19162,235 @@ Salva con nome...
     <!-- Settings Backup -->
     <string name="backup_pref_elevated_access">
 Preferenze di accesso elevate
+</string>
+
+    <!-- Image Viewer, Editor, Info, Save Prompt & Text Annotations -->
+    <string name="viewer_menu_info">
+Informazioni
+</string>
+    <string name="viewer_menu_share">Share</string>
+    <string name="viewer_menu_tools">
+Utensili
+</string>
+    <string name="viewer_share_error">
+Impossibile condividere questo file
+</string>
+    <string name="viewer_no_maps_app">
+Nessuna applicazione per le mappe disponibile
+</string>
+    <string name="viewer_gps_copied">
+Coordinate GPS copiate
+</string>
+    <string name="viewer_open_in_maps">
+Apri in Mappe
+</string>
+    <string name="viewer_copy_gps">
+Copia GPS
+</string>
+    <string name="viewer_open_exif_tools">
+Strumenti EXIF
+</string>
+
+    <string name="image_info_title">
+Informazioni sull\'immagine
+</string>
+    <string name="image_info_file_name">
+Nome del file
+</string>
+    <string name="image_info_path">
+Sentiero
+</string>
+    <string name="image_info_resolution">
+Risoluzione
+</string>
+    <string name="image_info_file_size">
+Dimensioni del file
+</string>
+    <string name="image_info_date_taken">
+Data di acquisizione
+</string>
+    <string name="image_info_date_modified">
+Data di modifica
+</string>
+    <string name="image_info_camera">Camera</string>
+    <string name="image_info_aperture">
+Apertura
+</string>
+    <string name="image_info_shutter_speed">
+Velocità dell\'otturatore
+</string>
+    <string name="image_info_iso">ISO</string>
+    <string name="image_info_focal_length">
+Lunghezza focale
+</string>
+    <string name="image_info_gps">
+Posizione GPS
+</string>
+    <string name="image_info_section_exif">
+Dettagli EXIF
+</string>
+
+    <string name="image_save_prompt_title">
+Salva immagine modificata
+</string>
+    <string name="image_save_prompt_subtitle">
+Scegli come salvare le modifiche:
+</string>
+    <string name="image_save_as_copy">
+Salva come copia
+</string>
+    <string name="image_save_as_jpg_copy">
+Salva come copia JPG
+</string>
+    <string name="image_save_as_local_copy">
+Salva come copia locale
+</string>
+    <string name="image_save_copy_preview">
+Nuovo file: %1$s
+</string>
+    <string name="image_save_replace_original">
+Sostituisci originale
+</string>
+    <string name="image_save_replace_confirm_title">
+Sostituire l\'immagine originale?
+</string>
+    <string name="image_save_replace_confirm_message">
+Questo sovrascriverà permanentemente \"%1$s\". Questa azione non può essere annullata.
+</string>
+    <string name="image_save_replace_confirm_btn">
+Sostituire
+</string>
+    <string name="image_save_heic_unsupported_warning">
+La codifica HEIC non è supportata su questo dispositivo. L\'immagine modificata verrà salvata come copia JPG e il file HEIC originale rimarrà intatto.
+</string>
+    <string name="image_save_heic_runtime_fallback">
+La codifica HEIC non è riuscita su questo dispositivo. Desideri invece salvare come copia JPG?
+</string>
+    <string name="image_save_remote_readonly_notice">
+Questa immagine è archiviata in una posizione remota o di sola lettura. Le tue modifiche verranno salvate come copia locale.
+</string>
+    <string name="image_save_replaced_success">
+Originale sostituito: %1$s
+</string>
+    <string name="image_save_low_storage">
+Spazio di archiviazione libero insufficiente per salvare questa immagine.
+</string>
+    <string name="image_save_permission_denied">
+Autorizzazione di scrittura sull\'archiviazione negata. Impossibile salvare l\'immagine.
+</string>
+
+    <string name="image_unsaved_title">
+Modifiche non salvate
+</string>
+    <string name="image_unsaved_message">
+Hai modifiche non salvate su questa immagine. Cosa ti piacerebbe fare?
+</string>
+    <string name="image_unsaved_save">
+Salva
+</string>
+    <string name="image_unsaved_discard">
+Scartare
+</string>
+
+    <string name="btn_text_toggle">
+Annotazione del testo
+</string>
+    <string name="text_annot_mode_active">
+Modalità testo: tocca l\'immagine per aggiungere o selezionare il testo
+</string>
+    <string name="text_annot_dialog_add_title">
+Aggiungi testo
+</string>
+    <string name="text_annot_dialog_edit_title">
+Modifica testo
+</string>
+    <string name="text_annot_input_hint">
+Inserisci il testo dell\'annotazione
+</string>
+    <string name="text_annot_add_btn">
+Aggiungere
+</string>
+    <string name="text_annot_edit_btn">
+Modificare
+</string>
+    <string name="text_annot_delete_btn">
+Eliminare
+</string>
+    <string name="text_annot_bold">
+Grassetto
+</string>
+    <string name="text_annot_italic">
+Corsivo
+</string>
+    <string name="text_annot_font_sans">
+Sans
+</string>
+    <string name="text_annot_font_serif">
+Serif
+</string>
+    <string name="text_annot_font_mono">
+Mono
+</string>
+    <string name="text_annot_font_condensed">
+Condensato
+</string>
+    <string name="text_annot_font_cursive">
+Corsivo
+</string>
+    <string name="text_annot_size_dec">
+Diminuisci la dimensione del testo
+</string>
+    <string name="text_annot_size_inc">
+Aumenta la dimensione del testo
+</string>
+    <string name="text_annot_rotate_left">
+Ruota il testo a sinistra
+</string>
+    <string name="text_annot_rotate_right">
+Ruota il testo a destra
+</string>
+    <string name="text_annot_bold_short">B</string>
+    <string name="text_annot_italic_short">
+IO
+</string>
+    <string name="text_annot_size_dec_short">
+UN-
+</string>
+    <string name="text_annot_size_inc_short">
+A+
+</string>
+    <string name="text_annot_rotate_left_short">↺</string>
+    <string name="text_annot_rotate_right_short">↻</string>
+    <string name="text_annot_nudge_left_short">◀</string>
+    <string name="text_annot_nudge_up_short">▲</string>
+    <string name="text_annot_nudge_down_short">▼</string>
+    <string name="text_annot_nudge_right_short">▶</string>
+    <string name="text_annot_color_swatch">
+Colore del testo %1$d
+</string>
+    <string name="text_annot_empty_error">
+Inserisci del testo
+</string>
+    <string name="image_save_err_decode">
+Impossibile decodificare l\'immagine sorgente
+</string>
+    <string name="image_save_err_compress">
+Impossibile codificare l\'immagine modificata
+</string>
+    <string name="image_save_err_oom">
+Memoria insufficiente per salvare questa immagine
+</string>
+    <string name="image_save_err_io">
+Errore I/O di archiviazione durante il salvataggio dell\'immagine
+</string>
+    <string name="image_save_err_generic">
+Impossibile salvare l\'immagine modificata
+</string>
+    <string name="viewer_pdf_local_only">
+La conversione PDF è supportata solo per i file locali
+</string>
+    <string name="rename_invalid_filename">
+Nome file non valido
 </string>
 </resources>
 

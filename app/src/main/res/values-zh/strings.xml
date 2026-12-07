@@ -19043,6 +19043,21 @@ RAW 文件是只读的 — 将编辑后的副本保存为 %1$s
     <string name="elevated_ufm_state_connected">
 已连接（本地无线 ADB）
 </string>
+    <string name="elevated_ufm_state_disabled">
+残疾人
+</string>
+    <string name="elevated_ufm_badge_disabled">
+禁用
+</string>
+    <string name="elevated_ufm_desc_disabled">
+UFM 内置提升访问当前已禁用。点击启用将其重新打开，无需再次配对。
+</string>
+    <string name="elevated_ufm_btn_enable">
+使能够
+</string>
+    <string name="elevated_ufm_btn_disable">
+禁用
+</string>
     <string name="elevated_ufm_btn_pair">
 配对无线调试
 </string>
@@ -19057,6 +19072,17 @@ RAW 文件是只读的 — 将编辑后的副本保存为 %1$s
 </string>
     <string name="elevated_ufm_btn_forget_repair">
 忘记/修复
+</string>
+    <string name="elevated_ufm_forget_confirm_title">
+忘记/重新配对？
+</string>
+    <string name="elevated_ufm_forget_confirm_desc">
+这将清除 UFM 的配对并停止内置的提升服务。\n
+\n
+Android 不允许应用自动从系统配对设备列表中删除条目。要同时从无线调试中删除“UltimateFM”，请打开“无线调试”并点击“忘记 UltimateFM”。
+</string>
+    <string name="elevated_ufm_forget_btn">
+忘记
 </string>
     <string name="elevated_ufm_unpaired_toast">
 UFM 内置配对已清除
@@ -19185,6 +19211,235 @@ Android 限制直接访问 Android/data 和 Android/obb 中的文件。启用 UF
     <!-- Settings Backup -->
     <string name="backup_pref_elevated_access">
 提升访问首选项
+</string>
+
+    <!-- Image Viewer, Editor, Info, Save Prompt & Text Annotations -->
+    <string name="viewer_menu_info">
+信息
+</string>
+    <string name="viewer_menu_share">Share</string>
+    <string name="viewer_menu_tools">
+工具
+</string>
+    <string name="viewer_share_error">
+无法共享此文件
+</string>
+    <string name="viewer_no_maps_app">
+没有可用的地图应用程序
+</string>
+    <string name="viewer_gps_copied">
+已复制 GPS 坐标
+</string>
+    <string name="viewer_open_in_maps">
+在地图中打开
+</string>
+    <string name="viewer_copy_gps">
+复制 GPS
+</string>
+    <string name="viewer_open_exif_tools">
+EXIF 工具
+</string>
+
+    <string name="image_info_title">
+图像信息
+</string>
+    <string name="image_info_file_name">
+文件名
+</string>
+    <string name="image_info_path">
+小路
+</string>
+    <string name="image_info_resolution">
+解决
+</string>
+    <string name="image_info_file_size">
+文件大小
+</string>
+    <string name="image_info_date_taken">
+拍摄日期
+</string>
+    <string name="image_info_date_modified">
+修改日期
+</string>
+    <string name="image_info_camera">Camera</string>
+    <string name="image_info_aperture">
+光圈
+</string>
+    <string name="image_info_shutter_speed">
+快门速度
+</string>
+    <string name="image_info_iso">ISO</string>
+    <string name="image_info_focal_length">
+焦距
+</string>
+    <string name="image_info_gps">
+GPS定位
+</string>
+    <string name="image_info_section_exif">
+EXIF 详细信息
+</string>
+
+    <string name="image_save_prompt_title">
+保存编辑后的图像
+</string>
+    <string name="image_save_prompt_subtitle">
+选择如何保存您的编辑：
+</string>
+    <string name="image_save_as_copy">
+另存为副本
+</string>
+    <string name="image_save_as_jpg_copy">
+另存为 JPG 副本
+</string>
+    <string name="image_save_as_local_copy">
+另存为本地副本
+</string>
+    <string name="image_save_copy_preview">
+新文件：%1$s
+</string>
+    <string name="image_save_replace_original">
+替换原来的
+</string>
+    <string name="image_save_replace_confirm_title">
+替换原始图像？
+</string>
+    <string name="image_save_replace_confirm_message">
+这将永久覆盖“%1$s”。此操作无法撤消。
+</string>
+    <string name="image_save_replace_confirm_btn">
+代替
+</string>
+    <string name="image_save_heic_unsupported_warning">
+此设备不支持 HEIC 编码。您编辑的图像将保存为 JPG 副本，原始 HEIC 文件将保持不变。
+</string>
+    <string name="image_save_heic_runtime_fallback">
+HEIC 编码在此设备上失败。您想另存为 JPG 副本吗？
+</string>
+    <string name="image_save_remote_readonly_notice">
+该图像存储在远程或只读位置。您的编辑将保存为本地副本。
+</string>
+    <string name="image_save_replaced_success">
+替换原件：%1$s
+</string>
+    <string name="image_save_low_storage">
+没有足够的可用存储空间来保存此图像。
+</string>
+    <string name="image_save_permission_denied">
+存储写入权限被拒绝。无法保存图像。
+</string>
+
+    <string name="image_unsaved_title">
+未保存的更改
+</string>
+    <string name="image_unsaved_message">
+您对此图像有未保存的编辑。你想做什么？
+</string>
+    <string name="image_unsaved_save">
+节省
+</string>
+    <string name="image_unsaved_discard">
+丢弃
+</string>
+
+    <string name="btn_text_toggle">
+文字注释
+</string>
+    <string name="text_annot_mode_active">
+文本模式 — 点击图像以添加或选择文本
+</string>
+    <string name="text_annot_dialog_add_title">
+添加文本
+</string>
+    <string name="text_annot_dialog_edit_title">
+编辑文本
+</string>
+    <string name="text_annot_input_hint">
+输入注释文本
+</string>
+    <string name="text_annot_add_btn">
+添加
+</string>
+    <string name="text_annot_edit_btn">
+编辑
+</string>
+    <string name="text_annot_delete_btn">
+删除
+</string>
+    <string name="text_annot_bold">
+大胆的
+</string>
+    <string name="text_annot_italic">
+斜体
+</string>
+    <string name="text_annot_font_sans">
+桑斯
+</string>
+    <string name="text_annot_font_serif">
+衬线
+</string>
+    <string name="text_annot_font_mono">
+单核细胞增多症
+</string>
+    <string name="text_annot_font_condensed">
+浓缩
+</string>
+    <string name="text_annot_font_cursive">
+草书
+</string>
+    <string name="text_annot_size_dec">
+减小文字大小
+</string>
+    <string name="text_annot_size_inc">
+增加文字大小
+</string>
+    <string name="text_annot_rotate_left">
+向左旋转文本
+</string>
+    <string name="text_annot_rotate_right">
+向右旋转文本
+</string>
+    <string name="text_annot_bold_short">B</string>
+    <string name="text_annot_italic_short">
+我
+</string>
+    <string name="text_annot_size_dec_short">
+一个-
+</string>
+    <string name="text_annot_size_inc_short">
+A+
+</string>
+    <string name="text_annot_rotate_left_short">↺</string>
+    <string name="text_annot_rotate_right_short">↻</string>
+    <string name="text_annot_nudge_left_short">◀</string>
+    <string name="text_annot_nudge_up_short">▲</string>
+    <string name="text_annot_nudge_down_short">▼</string>
+    <string name="text_annot_nudge_right_short">▶</string>
+    <string name="text_annot_color_swatch">
+文本颜色 %1$d
+</string>
+    <string name="text_annot_empty_error">
+请输入一些文字
+</string>
+    <string name="image_save_err_decode">
+无法解码源图像
+</string>
+    <string name="image_save_err_compress">
+无法对编辑后的图像进行编码
+</string>
+    <string name="image_save_err_oom">
+内存不足，无法保存此图像
+</string>
+    <string name="image_save_err_io">
+保存图像时存储 I/O 错误
+</string>
+    <string name="image_save_err_generic">
+无法保存编辑后的图像
+</string>
+    <string name="viewer_pdf_local_only">
+仅支持本地文件的 PDF 转换
+</string>
+    <string name="rename_invalid_filename">
+文件名无效
 </string>
 </resources>
 

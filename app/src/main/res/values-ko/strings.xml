@@ -19044,6 +19044,21 @@ UFM 내장(무선 ADB)
     <string name="elevated_ufm_state_connected">
 연결됨(로컬 무선 ADB)
 </string>
+    <string name="elevated_ufm_state_disabled">
+장애가 있는
+</string>
+    <string name="elevated_ufm_badge_disabled">
+장애가 있는
+</string>
+    <string name="elevated_ufm_desc_disabled">
+UFM 내장된 높은 액세스 권한은 현재 비활성화되어 있습니다. 다시 페어링하지 않고 다시 켜려면 활성화를 탭하세요.
+</string>
+    <string name="elevated_ufm_btn_enable">
+할 수 있게 하다
+</string>
+    <string name="elevated_ufm_btn_disable">
+장애를 입히다
+</string>
     <string name="elevated_ufm_btn_pair">
 무선 디버깅 페어링
 </string>
@@ -19058,6 +19073,17 @@ UFM 내장(무선 ADB)
 </string>
     <string name="elevated_ufm_btn_forget_repair">
 잊어버리기/재페어링
+</string>
+    <string name="elevated_ufm_forget_confirm_title">
+잊어버리거나 다시 페어링하시겠습니까?
+</string>
+    <string name="elevated_ufm_forget_confirm_desc">
+이렇게 하면 UFM의 페어링이 지워지고 내장된 고급 서비스가 중지됩니다.\n
+\n
+Android에서는 앱이 시스템 페어링된 장치 목록에서 항목을 자동으로 제거하는 것을 허용하지 않습니다. 무선 디버깅에서 \"UltimateFM\"도 제거하려면 무선 디버깅을 열고 UltimateFM 무시를 탭하세요.
+</string>
+    <string name="elevated_ufm_forget_btn">
+잊다
 </string>
     <string name="elevated_ufm_unpaired_toast">
 UFM 내장 페어링이 지워졌습니다.
@@ -19186,6 +19212,235 @@ Android는 Android/data 및 Android/obb의 파일에 대한 직접 액세스를 
     <!-- Settings Backup -->
     <string name="backup_pref_elevated_access">
 높은 액세스 기본 설정
+</string>
+
+    <!-- Image Viewer, Editor, Info, Save Prompt & Text Annotations -->
+    <string name="viewer_menu_info">
+정보
+</string>
+    <string name="viewer_menu_share">Share</string>
+    <string name="viewer_menu_tools">
+도구
+</string>
+    <string name="viewer_share_error">
+이 파일을 공유할 수 없습니다.
+</string>
+    <string name="viewer_no_maps_app">
+사용 가능한 지도 애플리케이션이 없습니다.
+</string>
+    <string name="viewer_gps_copied">
+GPS 좌표가 복사되었습니다.
+</string>
+    <string name="viewer_open_in_maps">
+지도에서 열기
+</string>
+    <string name="viewer_copy_gps">
+GPS 복사
+</string>
+    <string name="viewer_open_exif_tools">
+EXIF 도구
+</string>
+
+    <string name="image_info_title">
+이미지 정보
+</string>
+    <string name="image_info_file_name">
+파일 이름
+</string>
+    <string name="image_info_path">
+길
+</string>
+    <string name="image_info_resolution">
+해결
+</string>
+    <string name="image_info_file_size">
+파일 크기
+</string>
+    <string name="image_info_date_taken">
+촬영 날짜
+</string>
+    <string name="image_info_date_modified">
+수정된 날짜
+</string>
+    <string name="image_info_camera">Camera</string>
+    <string name="image_info_aperture">
+구멍
+</string>
+    <string name="image_info_shutter_speed">
+셔터 속도
+</string>
+    <string name="image_info_iso">ISO</string>
+    <string name="image_info_focal_length">
+초점 거리
+</string>
+    <string name="image_info_gps">
+GPS 위치
+</string>
+    <string name="image_info_section_exif">
+EXIF 세부정보
+</string>
+
+    <string name="image_save_prompt_title">
+편집된 이미지 저장
+</string>
+    <string name="image_save_prompt_subtitle">
+편집 내용을 저장하는 방법을 선택하세요.
+</string>
+    <string name="image_save_as_copy">
+사본으로 저장
+</string>
+    <string name="image_save_as_jpg_copy">
+JPG 사본으로 저장
+</string>
+    <string name="image_save_as_local_copy">
+로컬 복사본으로 저장
+</string>
+    <string name="image_save_copy_preview">
+새 파일: %1$s
+</string>
+    <string name="image_save_replace_original">
+원본 교체
+</string>
+    <string name="image_save_replace_confirm_title">
+원본 이미지를 바꾸시겠습니까?
+</string>
+    <string name="image_save_replace_confirm_message">
+\"%1$s\"을 영구적으로 덮어쓰게 됩니다. 이 작업은 취소할 수 없습니다.
+</string>
+    <string name="image_save_replace_confirm_btn">
+바꾸다
+</string>
+    <string name="image_save_heic_unsupported_warning">
+이 장치에서는 HEIC 인코딩이 지원되지 않습니다. 편집한 이미지는 JPG 사본으로 저장되며 원본 HEIC 파일은 그대로 유지됩니다.
+</string>
+    <string name="image_save_heic_runtime_fallback">
+이 장치에서 HEIC 인코딩에 실패했습니다. 대신 JPG 사본으로 저장하시겠습니까?
+</string>
+    <string name="image_save_remote_readonly_notice">
+이 이미지는 원격 또는 읽기 전용 위치에 저장됩니다. 편집 내용은 로컬 복사본으로 저장됩니다.
+</string>
+    <string name="image_save_replaced_success">
+대체된 원본: %1$s
+</string>
+    <string name="image_save_low_storage">
+이 이미지를 저장할 여유 저장 공간이 부족합니다.
+</string>
+    <string name="image_save_permission_denied">
+저장소 쓰기 권한이 거부되었습니다. 이미지를 저장할 수 없습니다.
+</string>
+
+    <string name="image_unsaved_title">
+저장되지 않은 변경사항
+</string>
+    <string name="image_unsaved_message">
+이 이미지에 저장되지 않은 수정사항이 있습니다. 무엇을 하고 싶나요?
+</string>
+    <string name="image_unsaved_save">
+구하다
+</string>
+    <string name="image_unsaved_discard">
+버리다
+</string>
+
+    <string name="btn_text_toggle">
+텍스트 주석
+</string>
+    <string name="text_annot_mode_active">
+텍스트 모드 — 이미지를 탭하여 텍스트를 추가하거나 선택하세요.
+</string>
+    <string name="text_annot_dialog_add_title">
+텍스트 추가
+</string>
+    <string name="text_annot_dialog_edit_title">
+텍스트 편집
+</string>
+    <string name="text_annot_input_hint">
+주석 텍스트를 입력하세요.
+</string>
+    <string name="text_annot_add_btn">
+추가하다
+</string>
+    <string name="text_annot_edit_btn">
+편집하다
+</string>
+    <string name="text_annot_delete_btn">
+삭제
+</string>
+    <string name="text_annot_bold">
+용감한
+</string>
+    <string name="text_annot_italic">
+이탤릭체
+</string>
+    <string name="text_annot_font_sans">
+샌즈
+</string>
+    <string name="text_annot_font_serif">
+가는 장식 선
+</string>
+    <string name="text_annot_font_mono">
+단핵증
+</string>
+    <string name="text_annot_font_condensed">
+응축됨
+</string>
+    <string name="text_annot_font_cursive">
+필기체
+</string>
+    <string name="text_annot_size_dec">
+텍스트 크기 줄이기
+</string>
+    <string name="text_annot_size_inc">
+텍스트 크기 늘리기
+</string>
+    <string name="text_annot_rotate_left">
+텍스트를 왼쪽으로 회전
+</string>
+    <string name="text_annot_rotate_right">
+텍스트를 오른쪽으로 회전
+</string>
+    <string name="text_annot_bold_short">B</string>
+    <string name="text_annot_italic_short">
+나
+</string>
+    <string name="text_annot_size_dec_short">
+에이-
+</string>
+    <string name="text_annot_size_inc_short">
+A+
+</string>
+    <string name="text_annot_rotate_left_short">↺</string>
+    <string name="text_annot_rotate_right_short">↻</string>
+    <string name="text_annot_nudge_left_short">◀</string>
+    <string name="text_annot_nudge_up_short">▲</string>
+    <string name="text_annot_nudge_down_short">▼</string>
+    <string name="text_annot_nudge_right_short">▶</string>
+    <string name="text_annot_color_swatch">
+텍스트 색상 %1$d
+</string>
+    <string name="text_annot_empty_error">
+텍스트를 입력하세요.
+</string>
+    <string name="image_save_err_decode">
+소스 이미지를 디코딩할 수 없습니다.
+</string>
+    <string name="image_save_err_compress">
+편집된 이미지를 인코딩할 수 없습니다
+</string>
+    <string name="image_save_err_oom">
+이 이미지를 저장할 메모리가 부족합니다.
+</string>
+    <string name="image_save_err_io">
+이미지 저장 중 스토리지 I/O 오류
+</string>
+    <string name="image_save_err_generic">
+편집된 이미지를 저장할 수 없습니다
+</string>
+    <string name="viewer_pdf_local_only">
+PDF 변환은 로컬 파일에만 지원됩니다.
+</string>
+    <string name="rename_invalid_filename">
+잘못된 파일 이름
 </string>
 </resources>
 

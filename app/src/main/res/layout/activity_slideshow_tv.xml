@@ -222,6 +222,14 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- Text Annotation Style Bar (TV) -->
+    <include
+        layout="@layout/layout_text_style_bar_tv"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="88dp" />
+
     <!-- Controls Overlay (Bottom) for TV - Image D-pad control bar -->
     <LinearLayout
         android:id="@+id/tvImageControlBar"
@@ -474,6 +482,28 @@
                 android:layout_height="28dp"
                 android:src="@drawable/ic_crop"
                 android:contentDescription="@string/btn_crop_toggle"
+                android:focusable="false"
+                app:tint="@color/tv_icon_tint" />
+        </LinearLayout>
+
+        <!-- Text Annotation toggle (TV) -->
+        <LinearLayout
+            android:id="@+id/btnTextToggleTv"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:layout_marginStart="8dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            android:background="@drawable/selector_tv_media_btn">
+
+            <ImageView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:src="@drawable/ic_font_size"
+                android:contentDescription="@string/btn_text_toggle"
                 android:focusable="false"
                 app:tint="@color/tv_icon_tint" />
         </LinearLayout>

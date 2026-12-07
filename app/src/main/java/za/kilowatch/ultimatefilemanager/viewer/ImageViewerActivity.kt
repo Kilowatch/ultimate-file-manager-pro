@@ -1,28 +1,26 @@
 package za.kilowatch.ultimatefilemanager.viewer
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Matrix
 import android.graphics.drawable.Animatable
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.view.GestureDetector
-import android.view.MotionEvent
-import android.view.ScaleGestureDetector
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.LinearLayout
+import android.widget.PopupWindow
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.LifecycleCoroutineScope
 import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import androidx.recyclerview.widget.RecyclerView
+import androidx.viewpager2.widget.ViewPager2
 import coil3.ImageLoader
 import coil3.asDrawable
 import coil3.gif.AnimatedImageDecoder
@@ -30,55 +28,46 @@ import coil3.gif.GifDecoder
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.svg.SvgDecoder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
-import za.kilowatch.ultimatefilemanager.util.DeviceUtils
-import za.kilowatch.ultimatefilemanager.settings.FontSizeHelper
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
+import za.kilowatch.ultimatefilemanager.storage.SafFile
+import za.kilowatch.ultimatefilemanager.storage.SafTreeManager
+import za.kilowatch.ultimatefilemanager.util.DeviceUtils
+import za.kilowatch.ultimatefilemanager.util.GoRoLog
+import za.kilowatch.ultimatefilemanager.util.NaturalSort
 import java.io.File
-import java.io.FileOutputStream
 
 class ImageViewerActivity : AppCompatActivity() {
 
-    private lateinit var imageView: ImageView
-    private lateinit var progressBar: ProgressBar
+    private lateinit var viewPager: ViewPager2
     private lateinit var txtTitle: TextView
     private lateinit var txtInfo: TextView
-    private lateinit var drawingOverlay: DrawingOverlayView
     private lateinit var btnDrawToggle: View
     private lateinit var btnCropToggle: View
+    private lateinit var btnTextToggle: View
     private lateinit var btnImageSave: View
+    private lateinit var textStyleBarController: TextStyleBarController
 
-    private val matrix = Matrix()
-    private var scaleFactor = 1f
-    private var translateX = 0f
-    private var translateY = 0f
-    private var lastTouchX = 0f
-    private var lastTouchY = 0f
-    private var activePointerId = MotionEvent.INVALID_POINTER_ID
-    private var imageWidth = 0
-    private var imageHeight = 0
-    private var rotationDegrees = 0f
     private var isTv = false
-
-    private lateinit var scaleDetector: ScaleGestureDetector
-    private lateinit var gestureDetector: GestureDetector
-
-    private var currentImageFile: File? = null
-    private var isDrawMode = false
+    private val imageList = ArrayList<File>()
+    private lateinit var pagerAdapter: ImagePagerAdapter
+    private var initialContentUri: Uri? = null
 
     private val destPickerLauncher = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        if (result.resultCode == RESULT_OK && result.data != null) {
-            ViewerTransferHelper.handlePickerResult(this, result.data!!)
+        val data = result.data
+        if (result.resultCode == RESULT_OK && data != null) {
+            ViewerTransferHelper.handlePickerResult(this, data)
             showTransferDialog()
         }
     }
 
-    // Held as an explicit Lazy (rather than `by lazy`) so onDestroy can tell whether it was
-    // ever initialized before shutting it down — an Activity that never loaded an image must
-    // not construct an ImageLoader just to shut it down.
     private val coilLoaderLazy = lazy {
         ImageLoader.Builder(this)
             .components {
@@ -115,303 +104,423 @@ class ImageViewerActivity : AppCompatActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { _, insets ->
             val sb = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            // Mobile toolbar — absorbs status-bar top + landscape side insets
-            findViewById<android.view.View>(R.id.toolbar)
-                ?.setPadding(sb.left, sb.top, sb.right, 0)
-            // TV header — same treatment for consistency
-            findViewById<android.view.View>(R.id.layoutTvHeader)
-                ?.setPadding(sb.left, sb.top, sb.right, 0)
-            // Mobile image container
-            val imageContainer = findViewById<android.view.View>(R.id.imageContainer)
-            if (imageContainer != null) {
-                val topPadding = (8 * resources.displayMetrics.density).toInt()
-                imageContainer.setPadding(sb.left, topPadding, sb.right, sb.bottom)
-            }
-            // TV image container
-            val scrollContainer = findViewById<android.view.View>(R.id.scrollContainer)
-            if (scrollContainer != null) {
-                scrollContainer.setPadding(sb.left, 0, sb.right, 0)
-            }
-            // TV control bar — absorb bottom inset (navigation bar)
-            findViewById<android.view.View>(R.id.tvControlBar)
-                ?.setPadding(sb.left, 0, sb.right, sb.bottom)
+            findViewById<View>(R.id.toolbar)?.setPadding(sb.left, sb.top, sb.right, 0)
+            findViewById<View>(R.id.layoutTvHeader)?.setPadding(sb.left, sb.top, sb.right, 0)
+            findViewById<View>(R.id.layoutPhotoActions)?.setPadding(sb.left, 12, sb.right, sb.bottom + 12)
+            findViewById<View>(R.id.tvControlBar)?.setPadding(sb.left, 12, sb.right, sb.bottom + 12)
             WindowInsetsCompat.CONSUMED
         }
 
-        imageView   = findViewById(R.id.imageView)
-        progressBar = findViewById(R.id.progressBar)
-        txtTitle    = findViewById(R.id.txtTitle)
-        txtInfo     = findViewById(R.id.txtInfo)
-        drawingOverlay = findViewById(R.id.drawingOverlay)
+        viewPager = findViewById(R.id.viewPager)
+        txtTitle = findViewById(R.id.txtTitle)
+        txtInfo = findViewById(R.id.txtInfo)
 
-        intent.getStringExtra(FileViewerRouter.EXTRA_TRANSITION_NAME)?.let { name ->
-            imageView.transitionName = name
-        }
+        findViewById<View>(R.id.btnBack)?.setOnClickListener { handleBackRequest() }
+        findViewById<View>(R.id.btnInfo)?.setOnClickListener { showImageInfo() }
+        findViewById<View>(R.id.btnMore)?.setOnClickListener { showOverflowMenu(it) }
 
-        findViewById<View>(R.id.btnBack)?.setOnClickListener { finish() }
-        val pdfBtn = findViewById<View>(R.id.btnConvertToPdf)
-        if (pdfBtn != null) {
-            pdfBtn.setOnClickListener { showConvertToPdfDialog() }
-        }
-
-        imageView.scaleType = ImageView.ScaleType.MATRIX
-
-        initGestures()
-        setupTouchHandling()
+        textStyleBarController = TextStyleBarController(
+            activity = this,
+            rootBar = findViewById(R.id.layoutTextStyleBar),
+            getActiveOverlay = { getActiveHolder()?.drawingOverlay }
+        )
 
         if (isTv) {
             btnDrawToggle = findViewById(R.id.btnDrawToggleTv)
             btnCropToggle = findViewById(R.id.btnCropToggleTv)
+            btnTextToggle = findViewById(R.id.btnTextToggleTv)
             btnImageSave = findViewById(R.id.btnImageSaveTv)
             setupTvControls()
         } else {
             btnDrawToggle = findViewById(R.id.btnDrawToggle)
             btnCropToggle = findViewById(R.id.btnCropToggle)
+            btnTextToggle = findViewById(R.id.btnTextToggle)
             btnImageSave = findViewById(R.id.btnImageSave)
             setupMobileControls()
         }
 
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                handleBackRequest()
+            }
+        })
+
         setupViewer()
     }
 
-    /**
-     * Release everything this Activity holds that could keep a file open or mapped.
-     *
-     * This viewer is closed by the eject release phase before a removable volume is unmounted,
-     * and it previously had no `onDestroy` at all. Two things leaked without one:
-     *
-     *  - [coilLoader] is a **per-Activity** `ImageLoader` (not the app-wide singleton), so
-     *    nothing else ever shuts it down. It owns dispatcher threads and its own memory cache,
-     *    which retains bitmaps decoded from the volume for the life of the process.
-     *  - the displayed bitmap arrives via `BitmapFactory`/EXIF/FFmpeg rather than Coil, so it
-     *    is referenced only by the `ImageView`. Dropping the view reference is not enough on
-     *    its own; recycling frees the native memory before the unmount rather than at the next
-     *    GC.
-     *
-     * Safe here specifically because the Activity is being destroyed and nothing will draw the
-     * bitmap again — recycling a bitmap that is still displayed would throw.
-     */
     override fun onDestroy() {
         try {
-            imageView.setImageDrawable(null)
+            // Detaching adapter triggers onViewRecycled for every attached ViewHolder (active + offscreen)
+            viewPager.adapter = null
         } catch (e: Exception) {
-            za.kilowatch.ultimatefilemanager.util.GoRoLog.w("ImageViewerActivity", "onDestroy: drawable release failed: ${e.message}")
+            GoRoLog.w("ImageViewerActivity", "onDestroy: adapter cleanup failed: ${e.message}")
         }
-
         try {
             if (coilLoaderLazy.isInitialized()) coilLoader.shutdown()
         } catch (e: Exception) {
-            za.kilowatch.ultimatefilemanager.util.GoRoLog.w("ImageViewerActivity", "onDestroy: ImageLoader shutdown failed: ${e.message}")
+            GoRoLog.w("ImageViewerActivity", "onDestroy: ImageLoader shutdown failed: ${e.message}")
         }
-
         super.onDestroy()
     }
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
-        // The Activity is not recreated on rotation (configChanges declared in manifest).
-        // Re-fit the image to the new view dimensions after layout has been updated.
-        imageView.post { fitImageToView() }
+        viewPager.post { getActiveHolder()?.zoomController?.fitImageToView() }
+    }
+
+    private fun getCurrentFile(): File? = imageList.getOrNull(viewPager.currentItem)
+
+    private fun getActiveHolder(): ImagePagerAdapter.PageViewHolder? {
+        val rv = viewPager.getChildAt(0) as? RecyclerView ?: return null
+        return rv.findViewHolderForAdapterPosition(viewPager.currentItem) as? ImagePagerAdapter.PageViewHolder
+    }
+
+    private fun hasUnsavedEdits(): Boolean {
+        val holder = getActiveHolder() ?: return false
+        val rot = holder.zoomController?.rotationDegrees ?: 0f
+        return holder.drawingOverlay.hasUnsavedEdits() || rot != 0f
+    }
+
+    private fun handleBackRequest() {
+        if (hasUnsavedEdits()) {
+            ImageSaveDialog.showUnsavedChangesDialog(
+                activity = this,
+                onSave = { promptSaveImage(finishAfterSave = true) },
+                onDiscard = {
+                    clearActiveEdits()
+                    finish()
+                }
+            )
+        } else {
+            finish()
+        }
+    }
+
+    private fun clearActiveEdits() {
+        val holder = getActiveHolder() ?: return
+        holder.drawingOverlay.isDrawingMode = false
+        holder.drawingOverlay.isCropMode = false
+        holder.drawingOverlay.isTextMode = false
+        holder.drawingOverlay.clearDrawing()
+        holder.drawingOverlay.visibility = View.GONE
+        holder.zoomController?.reset()
+        textStyleBarController.hide()
+        syncEditButtonStates(holder.drawingOverlay)
+        viewPager.isUserInputEnabled = true
+    }
+
+    private fun syncEditButtonStates(overlay: DrawingOverlayView?) {
+        btnDrawToggle.isSelected = overlay?.isDrawingMode == true
+        btnCropToggle.isSelected = overlay?.isCropMode == true
+        btnTextToggle.isSelected = overlay?.isTextMode == true
+    }
+
+    private fun applyRotate(delta: Float) {
+        getActiveHolder()?.zoomController?.rotateBy(delta)
+        updatePagerSwipeLock()
+    }
+
+    private fun updatePagerSwipeLock() {
+        val holder = getActiveHolder()
+        val overlay = holder?.drawingOverlay
+        val isEditActive = overlay != null && (overlay.isDrawingMode || overlay.isCropMode || overlay.isTextMode)
+        viewPager.isUserInputEnabled = !isEditActive && !hasUnsavedEdits()
     }
 
     private fun setupMobileControls() {
+        findViewById<View>(R.id.btnRotateLeft)?.setOnClickListener { applyRotate(-90f) }
+        findViewById<View>(R.id.btnRotateRight)?.setOnClickListener { applyRotate(90f) }
         btnDrawToggle.setOnClickListener { toggleDrawMode() }
         btnCropToggle.setOnClickListener { toggleCropMode() }
-        btnImageSave.setOnClickListener { saveImage() }
+        btnTextToggle.setOnClickListener { toggleTextMode() }
+        btnImageSave.setOnClickListener { promptSaveImage() }
+    }
+
+    private fun setupTvControls() {
+        val panStep = 80f
+        val zoomIn = 1.25f
+        val zoomOut = 1f / zoomIn
+
+        findViewById<View>(R.id.btnPanLeft)?.setOnClickListener { getActiveHolder()?.zoomController?.panBy(panStep, 0f) }
+        findViewById<View>(R.id.btnPanRight)?.setOnClickListener { getActiveHolder()?.zoomController?.panBy(-panStep, 0f) }
+        findViewById<View>(R.id.btnPanUp)?.setOnClickListener { getActiveHolder()?.zoomController?.panBy(0f, panStep) }
+        findViewById<View>(R.id.btnPanDown)?.setOnClickListener { getActiveHolder()?.zoomController?.panBy(0f, -panStep) }
+        findViewById<View>(R.id.btnZoomIn)?.setOnClickListener { getActiveHolder()?.zoomController?.zoomBy(zoomIn) }
+        findViewById<View>(R.id.btnZoomOut)?.setOnClickListener { getActiveHolder()?.zoomController?.zoomBy(zoomOut) }
+        findViewById<View>(R.id.btnRotateLeft)?.setOnClickListener { applyRotate(-90f) }
+        findViewById<View>(R.id.btnRotateRight)?.setOnClickListener { applyRotate(90f) }
+        findViewById<View>(R.id.btnFitReset)?.setOnClickListener {
+            getActiveHolder()?.zoomController?.reset()
+            updatePagerSwipeLock()
+        }
+        btnDrawToggle.setOnClickListener { toggleDrawMode() }
+        btnCropToggle.setOnClickListener { toggleCropMode() }
+        btnTextToggle.setOnClickListener { toggleTextMode() }
+        btnImageSave.setOnClickListener { promptSaveImage() }
+
+        findViewById<View>(R.id.btnPanLeft)?.requestFocus()
+    }
+
+    private fun setupViewer() {
+        val filePath = intent.getStringExtra(FileViewerRouter.EXTRA_FILE_PATH) ?: run {
+            finish(); return
+        }
+        val fileName = intent.getStringExtra(FileViewerRouter.EXTRA_FILE_NAME)
+            ?: File(filePath).name.ifBlank { getString(R.string.image_3) }
+        initialContentUri = intent.getStringExtra(FileViewerRouter.EXTRA_CONTENT_URI)?.let { Uri.parse(it) }
+
+        val initialFile = if (SafTreeManager.isSafPath(filePath)) SafFile(filePath) else File(filePath)
+        txtTitle.text = fileName
+        imageList.clear()
+        imageList.add(initialFile)
+
+        pagerAdapter = ImagePagerAdapter(
+            files = imageList,
+            coilLoader = coilLoader,
+            scope = lifecycleScope,
+            initialFilePath = filePath,
+            initialContentUri = initialContentUri,
+            onMetadataReady = { position, width, height, fileSize ->
+                if (position == viewPager.currentItem) {
+                    val file = imageList.getOrNull(position)
+                    val extLower = file?.extension?.lowercase().orEmpty()
+                    val badge = if (DngDecodeHelper.isRawExtension(extLower)) "  \u2022  ${extLower.uppercase()}" else ""
+                    val sizeText = ImageInfoFormatter.formatFileSize(fileSize)
+                    val sizePart = if (!sizeText.isNullOrBlank()) "  \u2022  $sizeText" else ""
+                    txtInfo.text = "$width \u00d7 $height$sizePart$badge"
+                    txtInfo.visibility = View.VISIBLE
+                }
+            },
+            onOverlayBound = { overlay ->
+                textStyleBarController.bindOverlayCallbacks(overlay)
+            },
+            onLongPress = {
+                if (!isTv) showTransferDialog()
+            }
+        )
+
+        viewPager.adapter = pagerAdapter
+        viewPager.offscreenPageLimit = 1
+        viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                super.onPageSelected(position)
+                updateHeaderForPosition(position)
+            }
+        })
+
+        updateHeaderForPosition(0)
+        discoverSiblingImages(initialFile)
+    }
+
+    private fun updateHeaderForPosition(position: Int) {
+        val file = imageList.getOrNull(position) ?: return
+        txtTitle.text = file.name
+        val isGif = file.extension.equals("gif", ignoreCase = true)
+        val editVisibility = if (isGif) View.GONE else View.VISIBLE
+        btnDrawToggle.visibility = editVisibility
+        btnCropToggle.visibility = editVisibility
+        btnTextToggle.visibility = editVisibility
+        btnImageSave.visibility = editVisibility
+        textStyleBarController.hide()
+        syncEditButtonStates(null)
+        viewPager.isUserInputEnabled = true
+    }
+
+    private fun discoverSiblingImages(initialFile: File) {
+        if (initialContentUri != null && !SafTreeManager.isSaf(this, initialFile)) return
+        if (initialFile.absolutePath.startsWith(cacheDir.absolutePath)) return
+
+        val parentDir = initialFile.parentFile ?: return
+        lifecycleScope.launch(Dispatchers.IO) {
+            val isSaf = SafTreeManager.isSaf(this@ImageViewerActivity, initialFile)
+            val rawFiles = try {
+                if (isSaf) {
+                    SafTreeManager.listFiles(this@ImageViewerActivity, parentDir.absolutePath)
+                } else {
+                    parentDir.listFiles()?.toList() ?: emptyList()
+                }
+            } catch (_: Throwable) {
+                emptyList()
+            }
+
+            val siblings = rawFiles.filter { candidate ->
+                !candidate.isDirectory && candidate.extension.lowercase() in FileViewerRouter.IMAGE_EXTENSIONS
+            }.sortedWith(NaturalSort.byName { it.name })
+
+            if (siblings.size <= 1) return@launch
+            val targetIdx = siblings.indexOfFirst { it.absolutePath == initialFile.absolutePath }
+            if (targetIdx < 0) return@launch
+
+            withContext(Dispatchers.Main) {
+                if (isFinishing || isDestroyed) return@withContext
+                // Insert siblings around the existing initial item without rebinding the active ViewHolder
+                val before = siblings.subList(0, targetIdx)
+                val after = siblings.subList(targetIdx + 1, siblings.size)
+                if (before.isNotEmpty()) {
+                    imageList.addAll(0, before)
+                    pagerAdapter.notifyItemRangeInserted(0, before.size)
+                }
+                if (after.isNotEmpty()) {
+                    val insertPos = imageList.size
+                    imageList.addAll(after)
+                    pagerAdapter.notifyItemRangeInserted(insertPos, after.size)
+                }
+                viewPager.setCurrentItem(targetIdx, false)
+            }
+        }
+    }
+
+    private fun updateOverlayState(overlay: DrawingOverlayView) {
+        val isEditActive = overlay.isDrawingMode || overlay.isCropMode || overlay.isTextMode
+        overlay.visibility = if (isEditActive || overlay.hasUnsavedEdits()) View.VISIBLE else View.GONE
+        syncEditButtonStates(overlay)
+        updatePagerSwipeLock()
+        if (overlay.isTextMode) {
+            textStyleBarController.bindOverlayCallbacks(overlay)
+            textStyleBarController.show()
+        } else {
+            textStyleBarController.hide()
+        }
+    }
+
+    private fun toggleDrawMode() {
+        val overlay = getActiveHolder()?.drawingOverlay ?: return
+        overlay.isDrawingMode = !overlay.isDrawingMode
+        if (overlay.isDrawingMode) {
+            overlay.isCropMode = false
+            overlay.isTextMode = false
+            Toast.makeText(this, R.string.drawing_mode, Toast.LENGTH_SHORT).show()
+        }
+        updateOverlayState(overlay)
+    }
+
+    private fun toggleCropMode() {
+        val overlay = getActiveHolder()?.drawingOverlay ?: return
+        overlay.isCropMode = !overlay.isCropMode
+        if (overlay.isCropMode) {
+            overlay.isDrawingMode = false
+            overlay.isTextMode = false
+            Toast.makeText(this, R.string.crop_mode_active, Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(this, R.string.crop_mode_off, Toast.LENGTH_SHORT).show()
+        }
+        updateOverlayState(overlay)
+    }
+
+    private fun toggleTextMode() {
+        val overlay = getActiveHolder()?.drawingOverlay ?: return
+        overlay.isTextMode = !overlay.isTextMode
+        if (overlay.isTextMode) {
+            overlay.isDrawingMode = false
+            overlay.isCropMode = false
+            Toast.makeText(this, R.string.text_annot_mode_active, Toast.LENGTH_SHORT).show()
+        }
+        updateOverlayState(overlay)
+    }
+
+    private fun promptSaveImage(finishAfterSave: Boolean = false) {
+        val file = getCurrentFile() ?: return
+        val holder = getActiveHolder() ?: return
+        val uriOverride = if (file.absolutePath == intent.getStringExtra(FileViewerRouter.EXTRA_FILE_PATH)) {
+            initialContentUri
+        } else null
+        val isNetwork = file.absolutePath.startsWith(cacheDir.absolutePath)
+
+        ImageSaveDialog.showSavePrompt(
+            activity = this,
+            sourceFile = file,
+            contentUriOverride = uriOverride,
+            isNetwork = isNetwork
+        ) { mode ->
+            executeSave(file, holder, uriOverride, isNetwork, mode, forceJpg = false, finishAfterSave = finishAfterSave)
+        }
+    }
+
+    private fun executeSave(
+        file: File,
+        holder: ImagePagerAdapter.PageViewHolder,
+        uriOverride: Uri?,
+        isNetwork: Boolean,
+        mode: ImageSaveMode,
+        forceJpg: Boolean,
+        finishAfterSave: Boolean
+    ) {
+        lifecycleScope.launch {
+            val result = ImageSaveHelper.saveEditedImage(
+                context = this@ImageViewerActivity,
+                coilLoader = coilLoader,
+                sourceFile = file,
+                contentUriOverride = uriOverride,
+                isNetwork = isNetwork,
+                drawingOverlay = holder.drawingOverlay,
+                rotationDegrees = holder.zoomController?.rotationDegrees ?: 0f,
+                saveMode = mode,
+                forceJpg = forceJpg
+            )
+            if (isFinishing || isDestroyed) return@launch
+
+            when (result) {
+                is ImageSaveResult.Success -> {
+                    val msg = if (result.replacedOriginal) {
+                        getString(R.string.image_save_replaced_success, result.savedFileName)
+                    } else {
+                        getString(R.string.image_saved, result.savedFileName)
+                    }
+                    Toast.makeText(this@ImageViewerActivity, msg, Toast.LENGTH_LONG).show()
+                    clearActiveEdits()
+                    if (finishAfterSave) {
+                        finish()
+                    } else if (result.replacedOriginal) {
+                        holder.bind(file)
+                    }
+                }
+                is ImageSaveResult.HeicEncoderFailed -> {
+                    ImageSaveDialog.showHeicRuntimeFallbackPrompt(this@ImageViewerActivity) {
+                        executeSave(file, holder, uriOverride, isNetwork, ImageSaveMode.SAVE_AS_COPY, forceJpg = true, finishAfterSave = finishAfterSave)
+                    }
+                }
+                is ImageSaveResult.Error -> {
+                    val msg = when {
+                        result.isLowStorage -> getString(R.string.image_save_low_storage)
+                        result.isPermissionDenied -> getString(R.string.image_save_permission_denied)
+                        else -> getString(R.string.image_save_error, result.message)
+                    }
+                    Toast.makeText(this@ImageViewerActivity, msg, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    private fun showImageInfo() {
+        val file = getCurrentFile() ?: return
+        val uriOverride = if (file.absolutePath == intent.getStringExtra(FileViewerRouter.EXTRA_FILE_PATH)) {
+            initialContentUri
+        } else null
+        val isNetwork = file.absolutePath.startsWith(cacheDir.absolutePath)
+        val holder = getActiveHolder()
+        ImageInfoDialog.show(
+            activity = this,
+            file = file,
+            contentUriOverride = uriOverride,
+            isNetwork = isNetwork,
+            fallbackWidth = holder?.decodedWidth ?: 0,
+            fallbackHeight = holder?.decodedHeight ?: 0
+        )
     }
 
     private fun showConvertToPdfDialog() {
-        val filePath = intent.getStringExtra(FileViewerRouter.EXTRA_FILE_PATH) ?: return
-        val fileName = intent.getStringExtra(FileViewerRouter.EXTRA_FILE_NAME)
-            ?.let { File(it).nameWithoutExtension }
-            ?: File(filePath).nameWithoutExtension
+        val file = getCurrentFile() ?: return
         val dialog = za.kilowatch.ultimatefilemanager.ui.ConvertToPdfDialog().apply {
-            arguments = android.os.Bundle().apply {
-                putString("original_filename", fileName)
-                putString("image_path", filePath)
+            arguments = Bundle().apply {
+                putString("original_filename", file.nameWithoutExtension)
+                putString("image_path", file.absolutePath)
             }
         }
         dialog.show(supportFragmentManager, "ConvertToPdfDialog")
     }
 
-    private fun toggleDrawMode() {
-        isDrawMode = !isDrawMode
-        if (isDrawMode) {
-            drawingOverlay.visibility = View.VISIBLE
-            drawingOverlay.isDrawingMode = true
-            drawingOverlay.isCropMode = false
-            btnCropToggle.visibility = View.VISIBLE
-            btnImageSave.visibility = View.VISIBLE
-            Toast.makeText(this, R.string.drawing_mode, Toast.LENGTH_SHORT).show()
-        } else {
-            drawingOverlay.isDrawingMode = false
-            drawingOverlay.isCropMode = false
-            drawingOverlay.visibility = View.GONE
-            btnCropToggle.visibility = View.GONE
-            btnImageSave.visibility = View.GONE
-        }
-    }
-
-    private fun toggleCropMode() {
-        drawingOverlay.isCropMode = !drawingOverlay.isCropMode
-        if (drawingOverlay.isCropMode) {
-            drawingOverlay.isDrawingMode = false
-            Toast.makeText(this, R.string.crop_mode_active, Toast.LENGTH_SHORT).show()
-        } else {
-            Toast.makeText(this, R.string.crop_mode_off, Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    private fun saveImage() {
-        val file = currentImageFile ?: return
-        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            try {
-                val drawingBmp = drawingOverlay.getDrawingBitmap()
-                val cropRect = drawingOverlay.computeCropRect()
-
-                val contentUriStr = intent.getStringExtra(FileViewerRouter.EXTRA_CONTENT_URI)
-                val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSaf(this@ImageViewerActivity, file)
-                val dataToLoad: Any = if (contentUriStr != null) {
-                    android.net.Uri.parse(contentUriStr)
-                } else if (isSaf) {
-                    (file as? za.kilowatch.ultimatefilemanager.storage.SafFile)?.documentUri ?: za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(this@ImageViewerActivity, file.absolutePath) ?: file
-                } else {
-                    file
-                }
-
-                val srcBmp = coilLoader.execute(
-                    ImageRequest.Builder(this@ImageViewerActivity)
-                        .data(dataToLoad)
-                        .allowHardware(false)
-                        .build()
-                ).image?.asDrawable(resources)?.let {
-                    val w = it.intrinsicWidth.coerceAtLeast(1)
-                    val h = it.intrinsicHeight.coerceAtLeast(1)
-                    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-                    val c = Canvas(bmp)
-                    it.setBounds(0, 0, c.width, c.height)
-                    it.draw(c)
-                    bmp
-                } ?: return@launch
-
-                val resultBmp = if (drawingBmp != null) {
-                    val composite = srcBmp.copy(Bitmap.Config.ARGB_8888, true)
-                    val canvas = Canvas(composite)
-                    val scaleX = srcBmp.width.toFloat() / drawingOverlay.width
-                    val scaleY = srcBmp.height.toFloat() / drawingOverlay.height
-                    canvas.drawBitmap(drawingBmp, Matrix().apply { postScale(scaleX, scaleY) }, null)
-                    composite
-                } else srcBmp
-
-                val finalBmp = if (cropRect != null && drawingOverlay.isCropMode) {
-                    val scaleX = resultBmp.width.toFloat() / drawingOverlay.width
-                    val scaleY = resultBmp.height.toFloat() / drawingOverlay.height
-                    val srcRect = android.graphics.Rect(
-                        (cropRect.left * scaleX).toInt(),
-                        (cropRect.top * scaleY).toInt(),
-                        (cropRect.right * scaleX).toInt(),
-                        (cropRect.bottom * scaleY).toInt()
-                    )
-                    Bitmap.createBitmap(resultBmp,
-                        maxOf(0, srcRect.left), maxOf(0, srcRect.top),
-                        minOf(srcRect.width(), resultBmp.width - maxOf(0, srcRect.left)),
-                        minOf(srcRect.height(), resultBmp.height - maxOf(0, srcRect.top)))
-                } else resultBmp
-
-                val srcExt = file.extension.lowercase()
-                val isRawSource = DngDecodeHelper.isRawExtension(srcExt)
-                val ext = if (srcExt.isEmpty()) "png" else DngDecodeHelper.writableOutputExtension(srcExt)
-                val editedName = "${file.nameWithoutExtension}_edited.$ext"
-                val outSafOrLocalPath = if (isSaf) {
-                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getSafChildPath(file.parentFile?.absolutePath ?: "", editedName)
-                } else {
-                    File(file.parentFile, editedName).absolutePath
-                }
-
-                val outStream = if (isSaf) {
-                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openOutputStream(this@ImageViewerActivity, outSafOrLocalPath)
-                } else {
-                    FileOutputStream(File(outSafOrLocalPath))
-                }
-
-                outStream?.use { out ->
-                    when (ext.lowercase()) {
-                        "jpg", "jpeg" -> finalBmp.compress(Bitmap.CompressFormat.JPEG, 95, out)
-                        "png" -> finalBmp.compress(Bitmap.CompressFormat.PNG, 100, out)
-                        "webp" -> {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                                finalBmp.compress(Bitmap.CompressFormat.WEBP_LOSSY, 90, out)
-                            } else {
-                                @Suppress("DEPRECATION")
-                                finalBmp.compress(Bitmap.CompressFormat.WEBP, 90, out)
-                            }
-                        }
-                        "jxl" -> out.write(com.awxkee.jxlcoder.JxlCoder.encode(finalBmp))
-                        else -> finalBmp.compress(Bitmap.CompressFormat.PNG, 100, out)
-                    }
-                }
-                if (drawingBmp != null) drawingBmp.recycle()
-                if (resultBmp !== srcBmp) resultBmp.recycle()
-                if (finalBmp !== resultBmp) finalBmp.recycle()
-                srcBmp.recycle()
-
-                runOnUiThread {
-                    val savedMsg = if (isRawSource) {
-                        getString(R.string.raw_saved_as_jpg_notice, editedName)
-                    } else {
-                        getString(R.string.image_saved, editedName)
-                    }
-                    Toast.makeText(this@ImageViewerActivity, savedMsg, Toast.LENGTH_LONG).show()
-                }
-            } catch (oom: OutOfMemoryError) {
-                runOnUiThread {
-                    Toast.makeText(this@ImageViewerActivity,
-                        getString(R.string.image_save_error, oom.message ?: "Out of memory"), Toast.LENGTH_LONG).show()
-                }
-            } catch (e: Exception) {
-                runOnUiThread {
-                    Toast.makeText(this@ImageViewerActivity,
-                        getString(R.string.image_save_error, e.message), Toast.LENGTH_LONG).show()
-                }
-            }
-        }
-    }
-
-    private fun initGestures() {
-        scaleDetector = ScaleGestureDetector(this, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
-            override fun onScale(detector: ScaleGestureDetector): Boolean {
-                if (isDrawMode) return false
-                val focusX = detector.focusX
-                val focusY = detector.focusY
-                val oldScale = scaleFactor
-                scaleFactor = (scaleFactor * detector.scaleFactor).coerceIn(0.25f, 10f)
-                val r = scaleFactor / oldScale
-                translateX = focusX - (focusX - translateX) * r
-                translateY = focusY - (focusY - translateY) * r
-                updateMatrix()
-                return true
-            }
-        })
-
-        gestureDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onDoubleTap(e: MotionEvent): Boolean {
-                if (isDrawMode) return false
-                scaleFactor = 1f
-                translateX  = 0f
-                translateY  = 0f
-                fitImageToView()
-                return true
-            }
-
-            override fun onLongPress(e: MotionEvent) {
-                if (isTv || isDrawMode || (::drawingOverlay.isInitialized && drawingOverlay.isCropMode)) return
-                showTransferDialog()
-            }
-        })
-    }
-
     private fun showTransferDialog() {
-        val file = currentImageFile ?: return
+        val file = getCurrentFile() ?: return
         ViewerTransferHelper.showTransferDialog(
             activity = this,
             fileName = file.name,
@@ -421,339 +530,274 @@ class ImageViewerActivity : AppCompatActivity() {
             onRequestPickDestination = {
                 destPickerLauncher.launch(ViewerTransferHelper.createPickerIntent(this))
             },
-            onMoveSuccess = {
-                advanceToNextImageOrFinish()
-            }
+            onMoveSuccess = { onCurrentFileRemoved() }
         )
     }
 
-    private fun advanceToNextImageOrFinish() {
-        val file = currentImageFile ?: run { finish(); return }
-        val parentDir = file.parentFile ?: run { finish(); return }
+    private fun showOverflowMenu(anchor: View) {
+        val file = getCurrentFile() ?: return
+        val isNetwork = file.absolutePath.startsWith(cacheDir.absolutePath)
+        val isGif = file.extension.equals("gif", ignoreCase = true)
+        val uriOverride = if (file.absolutePath == intent.getStringExtra(FileViewerRouter.EXTRA_FILE_PATH)) {
+            initialContentUri
+        } else null
 
-        val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSaf(this, file)
-        val files = if (isSaf) {
-            za.kilowatch.ultimatefilemanager.storage.SafTreeManager.listFiles(this, parentDir.absolutePath)
-        } else {
-            parentDir.listFiles()?.toList() ?: emptyList()
+        val popupView = LayoutInflater.from(this).inflate(R.layout.popup_viewer_options_menu, null)
+        ViewerFileActionsHelper.applyTvPopupMenuStyling(this, popupView, isTv)
+
+        val popupWidth = (220 * resources.displayMetrics.density).toInt()
+        val popupWindow = PopupWindow(
+            popupView,
+            popupWidth,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            true
+        ).apply {
+            elevation = 16f
+            isOutsideTouchable = true
         }
 
-        val imageSiblings = files.filter { candidate ->
-            !candidate.isDirectory &&
-                    candidate.extension.lowercase() in FileViewerRouter.IMAGE_EXTENSIONS &&
-                    candidate.absolutePath != file.absolutePath
-        }.sortedWith(za.kilowatch.ultimatefilemanager.util.NaturalSort.byName { it.name })
+        val itemInfo = popupView.findViewById<View>(R.id.menuItemInfo)
+        val itemShare = popupView.findViewById<View>(R.id.menuItemShare)
+        val itemPdf = popupView.findViewById<View>(R.id.menuItemConvertToPdf)
+        val dividerPdf = popupView.findViewById<View>(R.id.dividerPdf)
+        val itemTools = popupView.findViewById<View>(R.id.menuItemTools)
 
-        if (imageSiblings.isEmpty()) {
+        if (isNetwork || isGif) {
+            itemPdf.visibility = View.GONE
+            dividerPdf.visibility = View.GONE
+        }
+
+        itemInfo.setOnClickListener {
+            popupWindow.dismiss()
+            showImageInfo()
+        }
+        itemShare.setOnClickListener {
+            popupWindow.dismiss()
+            ViewerFileActionsHelper.shareFile(this, file, uriOverride)
+        }
+        itemPdf.setOnClickListener {
+            popupWindow.dismiss()
+            showConvertToPdfDialog()
+        }
+        itemTools.setOnClickListener {
+            popupWindow.dismiss()
+            ViewerFileActionsHelper.showFullTools(
+                activity = this,
+                file = file,
+                isNetwork = isNetwork,
+                contentUriOverride = uriOverride,
+                callbacks = ViewerFileActionsHelper.Callbacks(
+                    onInfo = { showImageInfo() },
+                    onConvertToPdf = { showConvertToPdfDialog() },
+                    onTransfer = { showTransferDialog() },
+                    onFileRenamed = { newFile ->
+                        val pos = viewPager.currentItem
+                        if (pos in imageList.indices) {
+                            imageList[pos] = newFile
+                            pagerAdapter.notifyItemChanged(pos)
+                            updateHeaderForPosition(pos)
+                        }
+                    },
+                    onFileDeleted = { onCurrentFileRemoved() },
+                    onDismissReturnFocus = { findViewById<View>(R.id.btnMore)?.requestFocus() }
+                )
+            )
+        }
+
+        popupWindow.showAsDropDown(anchor, -popupWidth + anchor.width, (8 * resources.displayMetrics.density).toInt())
+        if (isTv) itemInfo.requestFocus()
+    }
+
+    private fun onCurrentFileRemoved() {
+        val pos = viewPager.currentItem
+        if (pos in imageList.indices) {
+            imageList.removeAt(pos)
+            pagerAdapter.notifyItemRemoved(pos)
+        }
+        if (imageList.isEmpty()) {
             finish()
         } else {
-            val nextFile = imageSiblings.firstOrNull {
-                za.kilowatch.ultimatefilemanager.util.NaturalSort.naturalCompare(it.name, file.name) > 0
-            } ?: imageSiblings.first()
-
-            currentImageFile = nextFile
-            txtTitle.text = nextFile.name
-            scaleFactor = 1f
-            translateX = 0f
-            translateY = 0f
-            rotationDegrees = 0f
-            loadImage(nextFile)
+            val next = pos.coerceAtMost(imageList.lastIndex)
+            viewPager.setCurrentItem(next, false)
+            updateHeaderForPosition(next)
         }
     }
 
-    private fun setupTouchHandling() {
-        imageView.setOnTouchListener { _, event ->
-            if (isDrawMode && drawingOverlay.visibility == View.VISIBLE) {
-                drawingOverlay.onTouchEvent(event)
-                return@setOnTouchListener true
-            }
-            scaleDetector.onTouchEvent(event)
-            gestureDetector.onTouchEvent(event)
+    // ── ViewPager2 Image Adapter ──
+    private class ImagePagerAdapter(
+        private val files: List<File>,
+        private val coilLoader: ImageLoader,
+        private val scope: LifecycleCoroutineScope,
+        private val initialFilePath: String,
+        private val initialContentUri: Uri?,
+        private val onMetadataReady: (position: Int, width: Int, height: Int, fileSize: Long?) -> Unit,
+        private val onOverlayBound: (DrawingOverlayView) -> Unit,
+        private val onLongPress: () -> Unit
+    ) : RecyclerView.Adapter<ImagePagerAdapter.PageViewHolder>() {
 
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    activePointerId = event.getPointerId(0)
-                    lastTouchX = event.x
-                    lastTouchY = event.y
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    if (!scaleDetector.isInProgress) {
-                        val pointerIndex = event.findPointerIndex(activePointerId)
-                        if (pointerIndex >= 0) {
-                            val x = event.getX(pointerIndex)
-                            val y = event.getY(pointerIndex)
-                            translateX += x - lastTouchX
-                            translateY += y - lastTouchY
-                            lastTouchX = x
-                            lastTouchY = y
-                            updateMatrix()
-                        }
-                    } else {
-                        val pointerIndex = event.findPointerIndex(activePointerId)
-                        if (pointerIndex >= 0) {
-                            lastTouchX = event.getX(pointerIndex)
-                            lastTouchY = event.getY(pointerIndex)
-                        }
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PageViewHolder {
+            val view = LayoutInflater.from(parent.context)
+                .inflate(R.layout.item_slideshow_image, parent, false)
+            return PageViewHolder(view)
+        }
+
+        override fun onBindViewHolder(holder: PageViewHolder, position: Int) {
+            holder.bind(files[position])
+        }
+
+        override fun onViewRecycled(holder: PageViewHolder) {
+            super.onViewRecycled(holder)
+            holder.recycle()
+        }
+
+        override fun getItemCount(): Int = files.size
+
+        inner class PageViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+            val imageView: ImageView = itemView.findViewById(R.id.imageView)
+            val drawingOverlay: DrawingOverlayView = itemView.findViewById(R.id.drawingOverlay)
+            val progressBar: ProgressBar = itemView.findViewById(R.id.progressBar)
+            var zoomController: ImageZoomGestureController? = null
+            var decodedWidth: Int = 0
+            var decodedHeight: Int = 0
+            private var loadJob: Job? = null
+            private var boundPath: String? = null
+
+            init {
+                imageView.scaleType = ImageView.ScaleType.MATRIX
+                imageView.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
+                    if ((r - l != or - ol || b - t != ob - ot) && (r - l > 0 && b - t > 0)) {
+                        zoomController?.fitImageToView()
                     }
                 }
-                MotionEvent.ACTION_POINTER_UP -> {
-                    val pointerIndex = event.actionIndex
-                    val pointerId = event.getPointerId(pointerIndex)
-                    if (pointerId == activePointerId) {
-                        val newPointerIndex = if (pointerIndex == 0) 1 else 0
-                        if (newPointerIndex < event.pointerCount) {
-                            lastTouchX = event.getX(newPointerIndex)
-                            lastTouchY = event.getY(newPointerIndex)
-                            activePointerId = event.getPointerId(newPointerIndex)
-                        }
+            }
+
+            fun recycle() {
+                loadJob?.cancel()
+                loadJob = null
+                boundPath = null
+                zoomController?.cancelAnimation()
+                (imageView.drawable as? Animatable)?.stop()
+                imageView.setImageDrawable(null)
+                drawingOverlay.clearDrawing()
+            }
+
+            fun bind(file: File) {
+                loadJob?.cancel()
+                loadJob = null
+                boundPath = file.absolutePath
+
+                zoomController?.cancelAnimation()
+                drawingOverlay.clearDrawing()
+                drawingOverlay.isDrawingMode = false
+                drawingOverlay.isCropMode = false
+                drawingOverlay.isTextMode = false
+                drawingOverlay.visibility = View.GONE
+                onOverlayBound(drawingOverlay)
+
+                zoomController = ImageZoomGestureController(
+                    imageView = imageView,
+                    isEditModeActive = {
+                        drawingOverlay.visibility == View.VISIBLE &&
+                            (drawingOverlay.isDrawingMode || drawingOverlay.isCropMode || drawingOverlay.isTextMode)
+                    },
+                    onLongPress = onLongPress,
+                    onDisplayRectChanged = { rect ->
+                        drawingOverlay.setImageDisplayRect(rect)
                     }
+                )
+                imageView.setOnTouchListener(zoomController)
+
+                val ctx = itemView.context
+                val uriOverride = if (file.absolutePath == initialFilePath) initialContentUri else null
+                val isSaf = SafTreeManager.isSaf(ctx, file)
+                val dataToLoad: Any = when {
+                    uriOverride != null -> uriOverride
+                    isSaf -> (file as? SafFile)?.documentUri
+                        ?: SafTreeManager.getDocumentUriForPath(ctx, file.absolutePath)
+                        ?: file
+                    else -> file
                 }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    activePointerId = MotionEvent.INVALID_POINTER_ID
-                }
-            }
-            true
-        }
-    }
 
-    private fun setupViewer() {
-        findViewById<View>(R.id.btnRotateLeft)?.setOnClickListener  { rotateImage(-90f) }
-        findViewById<View>(R.id.btnRotateRight)?.setOnClickListener { rotateImage(90f)  }
-
-        val filePath = intent.getStringExtra(FileViewerRouter.EXTRA_FILE_PATH) ?: run {
-            finish(); return
-        }
-        val fileName = intent.getStringExtra(FileViewerRouter.EXTRA_FILE_NAME)
-            ?: getString(R.string.image_3)
-        txtTitle.text = fileName
-        currentImageFile = File(filePath)
-
-        loadImage(currentImageFile!!)
-
-        val isGif = filePath.endsWith(".gif", ignoreCase = true)
-        if (isGif) {
-            findViewById<View>(R.id.btnConvertToPdf)?.visibility = View.GONE
-            findViewById<View>(R.id.btnDrawToggle)?.visibility = View.GONE
-            findViewById<View>(R.id.btnDrawToggleTv)?.visibility = View.GONE
-            findViewById<View>(R.id.btnCropToggle)?.visibility = View.GONE
-            findViewById<View>(R.id.btnCropToggleTv)?.visibility = View.GONE
-        }
-
-        if (isTv) setupTvControls()
-
-        postponeEnterTransition()
-    }
-
-    private fun setupTvControls() {
-        val panStep = 80f
-        val zoomIn  = 1.20f
-        val zoomOut = 1f / zoomIn
-
-        val iconTint  = androidx.core.content.ContextCompat.getColor(this, R.color.tv_icon_tint)
-        val blackIcon = android.graphics.Color.parseColor("#FF0F0F0F")
-
-        fun wire(btnId: Int, iconIdx: Int = 0, action: () -> Unit) {
-            val container = findViewById<android.view.ViewGroup>(btnId) ?: return
-            val icon = container.getChildAt(iconIdx) as? android.widget.ImageView
-            container.setOnClickListener { action() }
-            container.setOnFocusChangeListener { _, hasFocus ->
-                icon?.setColorFilter(if (hasFocus) blackIcon else iconTint)
-            }
-        }
-
-        wire(R.id.btnPanLeft)     { if (!isDrawMode) { translateX += panStep;  updateMatrix() } }
-        wire(R.id.btnPanRight)    { if (!isDrawMode) { translateX -= panStep;  updateMatrix() } }
-        wire(R.id.btnPanUp)       { if (!isDrawMode) { translateY += panStep;  updateMatrix() } }
-        wire(R.id.btnPanDown)     { if (!isDrawMode) { translateY -= panStep;  updateMatrix() } }
-        wire(R.id.btnZoomIn)      { if (!isDrawMode) { scaleFactor = (scaleFactor * zoomIn).coerceIn(0.25f, 10f);  updateMatrix() } }
-        wire(R.id.btnZoomOut)     { if (!isDrawMode) { scaleFactor = (scaleFactor * zoomOut).coerceIn(0.25f, 10f); updateMatrix() } }
-        wire(R.id.btnRotateLeft)  { if (!isDrawMode) { rotateImage(-90f) } }
-        wire(R.id.btnRotateRight) { if (!isDrawMode) { rotateImage(90f)  } }
-        wire(R.id.btnFitReset)    { rotationDegrees = 0f; fitImageToView() }
-        wire(R.id.btnDrawToggleTv) { toggleDrawMode() }
-        wire(R.id.btnCropToggleTv) { toggleCropMode() }
-        wire(R.id.btnImageSaveTv)  { saveImage() }
-
-        val btnBack = findViewById<android.widget.ImageView>(R.id.btnBack)
-        btnBack?.setOnFocusChangeListener { _, hasFocus ->
-            btnBack.setColorFilter(if (hasFocus) blackIcon else iconTint)
-        }
-        val btnConvertToPdf = findViewById<android.widget.ImageView>(R.id.btnConvertToPdf)
-        btnConvertToPdf?.setOnFocusChangeListener { _, hasFocus ->
-            btnConvertToPdf.setColorFilter(if (hasFocus) blackIcon else iconTint)
-        }
-
-        findViewById<android.view.View>(R.id.btnPanLeft)?.requestFocus()
-    }
-
-    private fun loadImage(file: File) {
-        progressBar.visibility = View.VISIBLE
-
-        val contentUriStr = intent.getStringExtra(FileViewerRouter.EXTRA_CONTENT_URI)
-        val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSaf(this, file)
-        val dataToLoad: Any = if (contentUriStr != null) {
-            android.net.Uri.parse(contentUriStr)
-        } else if (isSaf) {
-            (file as? za.kilowatch.ultimatefilemanager.storage.SafFile)?.documentUri ?: za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(this, file.absolutePath) ?: file
-        } else {
-            file
-        }
-
-        val request = ImageRequest.Builder(this)
-            .data(dataToLoad)
-            .allowHardware(false)
-            .listener(
-                onError = { _, result ->
-                    za.kilowatch.ultimatefilemanager.util.GoRoLog.e("ImageViewerActivity", "Failed to load image: ${file.path}", result.throwable)
-                }
-            )
-            .target(
-                onStart = {
-                    progressBar.visibility = View.VISIBLE
-                },
-                onSuccess = { image ->
-                    val drawable = image.asDrawable(resources)
-
-                    imageWidth  = drawable.intrinsicWidth.takeIf  { it > 0 } ?: imageView.width
-                    imageHeight = drawable.intrinsicHeight.takeIf { it > 0 } ?: imageView.height
-
-                    imageView.setImageDrawable(drawable)
-
-                    (drawable as? Animatable)?.start()
-
-                    val fileSize = formatFileSize(file.length())
-                    val extLower = file.extension.lowercase()
-                    val isRaw = DngDecodeHelper.isRawExtension(extLower)
-                    val resolvedUri = dataToLoad as? android.net.Uri
-                    val badge = if (isRaw) "  \u2022  ${extLower.uppercase()}" else ""
-                    txtInfo.text = "${imageWidth} \u00d7 ${imageHeight}  \u2022  $fileSize$badge"
-                    txtInfo.visibility = View.VISIBLE
-
-                    if (isRaw) {
-                        lifecycleScope.launch(Dispatchers.IO) {
-                            val dims = DngDecodeHelper.readDimensions(
-                                this@ImageViewerActivity,
-                                if (resolvedUri == null) file else null,
-                                resolvedUri
-                            )
-                            if (dims != null) {
-                                kotlinx.coroutines.withContext(Dispatchers.Main) {
-                                    if (!isFinishing && !isDestroyed) {
-                                        txtInfo.text = "${dims.first} \u00d7 ${dims.second}  \u2022  $fileSize$badge"
+                progressBar.visibility = View.VISIBLE
+                val expectedPath = file.absolutePath
+                val request = ImageRequest.Builder(ctx)
+                    .data(dataToLoad)
+                    .allowHardware(false)
+                    .target(
+                        onStart = { progressBar.visibility = View.VISIBLE },
+                        onSuccess = { image ->
+                            if (boundPath != expectedPath) return@target
+                            val drawable = image.asDrawable(ctx.resources)
+                            decodedWidth = drawable.intrinsicWidth.takeIf { it > 0 } ?: imageView.width
+                            decodedHeight = drawable.intrinsicHeight.takeIf { it > 0 } ?: imageView.height
+                            imageView.setImageDrawable(drawable)
+                            (drawable as? Animatable)?.start()
+                            progressBar.visibility = View.GONE
+                            imageView.post {
+                                if (boundPath == expectedPath) {
+                                    zoomController?.setImageDimensions(decodedWidth, decodedHeight)
+                                }
+                            }
+                            val pos = bindingAdapterPosition
+                            if (pos != RecyclerView.NO_POSITION) {
+                                loadJob = scope.launch(Dispatchers.IO) {
+                                    val size = try {
+                                        if (isSaf) SafTreeManager.getFileSize(ctx, file.absolutePath).takeIf { it > 0L }
+                                        else file.length().takeIf { it >= 0L }
+                                    } catch (_: Throwable) { null }
+                                    withContext(Dispatchers.Main) {
+                                        if (boundPath == expectedPath) {
+                                            onMetadataReady(pos, decodedWidth, decodedHeight, size)
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        onError = {
+                            if (boundPath != expectedPath) return@target
+                            val resolvedUri = dataToLoad as? Uri
+                            loadJob = scope.launch(Dispatchers.IO) {
+                                val bmp = try {
+                                    DngDecodeHelper.decodeForViewer(
+                                        ctx,
+                                        if (resolvedUri == null) file else null,
+                                        resolvedUri,
+                                        2048
+                                    )
+                                } catch (_: Throwable) { null }
+                                val size = try {
+                                    if (isSaf) SafTreeManager.getFileSize(ctx, file.absolutePath).takeIf { it > 0L }
+                                    else file.length().takeIf { it >= 0L }
+                                } catch (_: Throwable) { null }
+                                withContext(Dispatchers.Main) {
+                                    if (boundPath != expectedPath) {
+                                        bmp?.recycle()
+                                        return@withContext
+                                    }
+                                    if (bmp != null) {
+                                        decodedWidth = bmp.width
+                                        decodedHeight = bmp.height
+                                        imageView.setImageBitmap(bmp)
+                                        progressBar.visibility = View.GONE
+                                        imageView.post {
+                                            if (boundPath == expectedPath) {
+                                                zoomController?.setImageDimensions(decodedWidth, decodedHeight)
+                                            }
+                                        }
+                                        val pos = bindingAdapterPosition
+                                        if (pos != RecyclerView.NO_POSITION) {
+                                            onMetadataReady(pos, decodedWidth, decodedHeight, size)
+                                        }
+                                    } else {
+                                        progressBar.visibility = View.GONE
                                     }
                                 }
                             }
                         }
-                    }
-
-                    progressBar.visibility = View.GONE
-
-                    imageView.post {
-                        fitImageToView()
-                        startPostponedEnterTransition()
-                    }
-                },
-                onError = { _ ->
-                    val resolvedUri = dataToLoad as? android.net.Uri
-                    lifecycleScope.launch(Dispatchers.IO) {
-                        val bmp = DngDecodeHelper.decodeForViewer(
-                            this@ImageViewerActivity,
-                            if (resolvedUri == null) file else null,
-                            resolvedUri,
-                            2048
-                        )
-                        val realDims = if (bmp != null && DngDecodeHelper.isRawExtension(file.extension)) {
-                            DngDecodeHelper.readDimensions(
-                                this@ImageViewerActivity,
-                                if (resolvedUri == null) file else null,
-                                resolvedUri
-                            )
-                        } else null
-
-                        kotlinx.coroutines.withContext(Dispatchers.Main) {
-                            if (bmp != null && !isFinishing && !isDestroyed) {
-                                imageWidth = bmp.width
-                                imageHeight = bmp.height
-                                imageView.setImageBitmap(bmp)
-                                val fileSize = formatFileSize(file.length())
-                                val extLower = file.extension.lowercase()
-                                val badge = if (DngDecodeHelper.isRawExtension(extLower)) "  \u2022  ${extLower.uppercase()}" else ""
-                                val dispW = realDims?.first ?: imageWidth
-                                val dispH = realDims?.second ?: imageHeight
-                                txtInfo.text = "${dispW} \u00d7 ${dispH}  \u2022  $fileSize$badge"
-                                txtInfo.visibility = View.VISIBLE
-                                progressBar.visibility = View.GONE
-                                imageView.post {
-                                    fitImageToView()
-                                    startPostponedEnterTransition()
-                                }
-                            } else {
-                                progressBar.visibility = View.GONE
-                                txtInfo.setText(R.string.unable_to_decode_image)
-                                txtInfo.visibility = View.VISIBLE
-                                startPostponedEnterTransition()
-                            }
-                        }
-                    }
-                }
-            )
-            .build()
-
-        coilLoader.enqueue(request)
-    }
-
-    private fun fitImageToView() {
-        if (imageWidth == 0 || imageHeight == 0) return
-        val viewWidth  = imageView.width.toFloat()
-        val viewHeight = imageView.height.toFloat()
-        if (viewWidth == 0f || viewHeight == 0f) return
-
-        val isSwapped = (rotationDegrees / 90f).toInt() % 2 != 0
-        val w = if (isSwapped) imageHeight.toFloat() else imageWidth.toFloat()
-        val h = if (isSwapped) imageWidth.toFloat()  else imageHeight.toFloat()
-
-        val scaleX = viewWidth  / w
-        val scaleY = viewHeight / h
-        scaleFactor = minOf(scaleX, scaleY)
-
-        translateX = (viewWidth  - w * scaleFactor) / 2f
-        translateY = (viewHeight - h * scaleFactor) / 2f
-
-        updateMatrix()
-    }
-
-    private fun rotateImage(delta: Float) {
-        rotationDegrees = (rotationDegrees + delta) % 360f
-        if (rotationDegrees < 0) rotationDegrees += 360f
-        fitImageToView()
-    }
-
-    private fun updateMatrix() {
-        matrix.reset()
-        matrix.postRotate(rotationDegrees, imageWidth / 2f, imageHeight / 2f)
-        matrix.postScale(scaleFactor, scaleFactor)
-
-        val pts = floatArrayOf(0f, 0f, imageWidth.toFloat(), imageHeight.toFloat())
-        matrix.mapPoints(pts)
-
-        matrix.reset()
-        matrix.postRotate(rotationDegrees, imageWidth / 2f, imageHeight / 2f)
-
-        val rect = android.graphics.RectF(0f, 0f, imageWidth.toFloat(), imageHeight.toFloat())
-        matrix.mapRect(rect)
-        matrix.postTranslate(-rect.left, -rect.top)
-
-        matrix.postScale(scaleFactor, scaleFactor)
-        matrix.postTranslate(translateX, translateY)
-
-        imageView.imageMatrix = matrix
-    }
-
-    private fun formatFileSize(bytes: Long): String {
-        return when {
-            bytes < 1024 -> getString(R.string.bytes_b)
-            bytes < 1024 * 1024 -> "${bytes / 1024} KB"
-            else -> String.format(getString(R.string.q1f_mb), bytes / (1024.0 * 1024.0))
+                    )
+                    .build()
+                coilLoader.enqueue(request)
+            }
         }
     }
 }

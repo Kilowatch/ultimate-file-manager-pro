@@ -668,6 +668,9 @@ gifencoder (com.squareup:gifencoder) — biblioteca de codificação Java GIF pu
 AndroidX ExifInterface (androidx.exifinterface:exifinterface) — biblioteca para leitura, gravação e remoção de metadados EXIF ​​e GPS em formatos de imagem JPEG, PNG, WebP, HEIF e DNG. (Apache-2.0)
 </item>
         <item>
+AndroidX HeifWriter (androidx.heifwriter:heifwriter) — biblioteca para codificação de imagens editadas para o formato HEIF/HEIC em dispositivos Android 9+ compatíveis. (Apache-2.0)
+</item>
+        <item>
 SDK da Amazon Appstore — processa compras opcionais de gorjetas no aplicativo em dispositivos Amazon. (Proprietário)
 </item>
         <item>

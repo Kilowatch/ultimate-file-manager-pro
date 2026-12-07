@@ -19044,6 +19044,21 @@ Loyalty Pass відновлено! %1$d балів синхронізовано.
     <string name="elevated_ufm_state_connected">
 Підключено (локальний бездротовий ADB)
 </string>
+    <string name="elevated_ufm_state_disabled">
+Вимкнено
+</string>
+    <string name="elevated_ufm_badge_disabled">
+ВИМКНЕНО
+</string>
+    <string name="elevated_ufm_desc_disabled">
+Вбудований підвищений доступ UFM наразі вимкнено. Торкніться «Увімкнути», щоб знову ввімкнути його без повторного сполучення.
+</string>
+    <string name="elevated_ufm_btn_enable">
+Увімкнути
+</string>
+    <string name="elevated_ufm_btn_disable">
+Вимкнути
+</string>
     <string name="elevated_ufm_btn_pair">
 Парне бездротове налагодження
 </string>
@@ -19058,6 +19073,17 @@ Loyalty Pass відновлено! %1$d балів синхронізовано.
 </string>
     <string name="elevated_ufm_btn_forget_repair">
 Забути / Повторити пару
+</string>
+    <string name="elevated_ufm_forget_confirm_title">
+Забути/Підключити повторно?
+</string>
+    <string name="elevated_ufm_forget_confirm_desc">
+Це очищає сполучення UFM і зупиняє вбудовану службу з підвищеними правами.\n
+\n
+Android не дозволяє програмам автоматично видаляти записи зі списку сполучених пристроїв системи. Щоб також видалити «UltimateFM» із Wireless Debugging, відкрийте Wireless Debugging і натисніть «Забути на UltimateFM».
+</string>
+    <string name="elevated_ufm_forget_btn">
+Забути
 </string>
     <string name="elevated_ufm_unpaired_toast">
 Вбудоване сполучення UFM видалено
@@ -19186,6 +19212,235 @@ Android обмежує прямий доступ до файлів у Android/da
     <!-- Settings Backup -->
     <string name="backup_pref_elevated_access">
 Налаштування підвищеного доступу
+</string>
+
+    <!-- Image Viewer, Editor, Info, Save Prompt & Text Annotations -->
+    <string name="viewer_menu_info">
+Інформація
+</string>
+    <string name="viewer_menu_share">Share</string>
+    <string name="viewer_menu_tools">
+Інструменти
+</string>
+    <string name="viewer_share_error">
+Не вдалося поділитися цим файлом
+</string>
+    <string name="viewer_no_maps_app">
+Немає доступних програм для карт
+</string>
+    <string name="viewer_gps_copied">
+GPS-координати скопійовано
+</string>
+    <string name="viewer_open_in_maps">
+Відкрити в Картах
+</string>
+    <string name="viewer_copy_gps">
+Копіювати GPS
+</string>
+    <string name="viewer_open_exif_tools">
+Інструменти EXIF
+</string>
+
+    <string name="image_info_title">
+Інформація про зображення
+</string>
+    <string name="image_info_file_name">
+Ім\'я файлу
+</string>
+    <string name="image_info_path">
+шлях
+</string>
+    <string name="image_info_resolution">
+роздільна здатність
+</string>
+    <string name="image_info_file_size">
+Розмір файлу
+</string>
+    <string name="image_info_date_taken">
+Дата зйомки
+</string>
+    <string name="image_info_date_modified">
+Дата зміни
+</string>
+    <string name="image_info_camera">Camera</string>
+    <string name="image_info_aperture">
+Діафрагма
+</string>
+    <string name="image_info_shutter_speed">
+Витримка
+</string>
+    <string name="image_info_iso">ISO</string>
+    <string name="image_info_focal_length">
+Фокусна відстань
+</string>
+    <string name="image_info_gps">
+Розташування GPS
+</string>
+    <string name="image_info_section_exif">
+Деталі EXIF
+</string>
+
+    <string name="image_save_prompt_title">
+Зберегти відредаговане зображення
+</string>
+    <string name="image_save_prompt_subtitle">
+Виберіть спосіб збереження змін:
+</string>
+    <string name="image_save_as_copy">
+Зберегти як копію
+</string>
+    <string name="image_save_as_jpg_copy">
+Зберегти як копію JPG
+</string>
+    <string name="image_save_as_local_copy">
+Зберегти як локальну копію
+</string>
+    <string name="image_save_copy_preview">
+Новий файл: %1$s
+</string>
+    <string name="image_save_replace_original">
+Замінити оригінал
+</string>
+    <string name="image_save_replace_confirm_title">
+Замінити оригінальне зображення?
+</string>
+    <string name="image_save_replace_confirm_message">
+Це назавжди перезапише \"%1$s\". Цю дію не можна скасувати.
+</string>
+    <string name="image_save_replace_confirm_btn">
+Замінити
+</string>
+    <string name="image_save_heic_unsupported_warning">
+Кодування HEIC не підтримується на цьому пристрої. Відредаговане зображення буде збережено як копію JPG, а вихідний файл HEIC залишиться недоторканим.
+</string>
+    <string name="image_save_heic_runtime_fallback">
+Помилка кодування HEIC на цьому пристрої. Бажаєте зберегти як копію JPG?
+</string>
+    <string name="image_save_remote_readonly_notice">
+Це зображення зберігається у віддаленому місці або місці, доступному лише для читання. Ваші зміни буде збережено як локальну копію.
+</string>
+    <string name="image_save_replaced_success">
+Замінено оригінал: %1$s
+</string>
+    <string name="image_save_low_storage">
+Недостатньо вільного місця для збереження цього зображення.
+</string>
+    <string name="image_save_permission_denied">
+Дозвіл на запис у пам’ять відмовлено. Не вдалося зберегти зображення.
+</string>
+
+    <string name="image_unsaved_title">
+Незбережені зміни
+</string>
+    <string name="image_unsaved_message">
+У вас є незбережені зміни цього зображення. Що б ти хотіла зробити?
+</string>
+    <string name="image_unsaved_save">
+зберегти
+</string>
+    <string name="image_unsaved_discard">
+Відкинути
+</string>
+
+    <string name="btn_text_toggle">
+Текстова анотація
+</string>
+    <string name="text_annot_mode_active">
+Текстовий режим — торкніться зображення, щоб додати або вибрати текст
+</string>
+    <string name="text_annot_dialog_add_title">
+Додати текст
+</string>
+    <string name="text_annot_dialog_edit_title">
+Редагувати текст
+</string>
+    <string name="text_annot_input_hint">
+Введіть текст анотації
+</string>
+    <string name="text_annot_add_btn">
+додати
+</string>
+    <string name="text_annot_edit_btn">
+Редагувати
+</string>
+    <string name="text_annot_delete_btn">
+Видалити
+</string>
+    <string name="text_annot_bold">
+жирний
+</string>
+    <string name="text_annot_italic">
+Курсив
+</string>
+    <string name="text_annot_font_sans">
+Sans
+</string>
+    <string name="text_annot_font_serif">
+Засічки
+</string>
+    <string name="text_annot_font_mono">
+Мононуклеоз
+</string>
+    <string name="text_annot_font_condensed">
+Ущільнений
+</string>
+    <string name="text_annot_font_cursive">
+Курсив
+</string>
+    <string name="text_annot_size_dec">
+Зменшити розмір тексту
+</string>
+    <string name="text_annot_size_inc">
+Збільшити розмір тексту
+</string>
+    <string name="text_annot_rotate_left">
+Повернути текст ліворуч
+</string>
+    <string name="text_annot_rotate_right">
+Повернути текст праворуч
+</string>
+    <string name="text_annot_bold_short">B</string>
+    <string name="text_annot_italic_short">
+я
+</string>
+    <string name="text_annot_size_dec_short">
+А-
+</string>
+    <string name="text_annot_size_inc_short">
+A+
+</string>
+    <string name="text_annot_rotate_left_short">↺</string>
+    <string name="text_annot_rotate_right_short">↻</string>
+    <string name="text_annot_nudge_left_short">◀</string>
+    <string name="text_annot_nudge_up_short">▲</string>
+    <string name="text_annot_nudge_down_short">▼</string>
+    <string name="text_annot_nudge_right_short">▶</string>
+    <string name="text_annot_color_swatch">
+Колір тексту %1$d
+</string>
+    <string name="text_annot_empty_error">
+Будь ласка, введіть текст
+</string>
+    <string name="image_save_err_decode">
+Неможливо декодувати вихідне зображення
+</string>
+    <string name="image_save_err_compress">
+Неможливо закодувати відредаговане зображення
+</string>
+    <string name="image_save_err_oom">
+Недостатньо пам\'яті, щоб зберегти це зображення
+</string>
+    <string name="image_save_err_io">
+Помилка введення/виведення пам’яті під час збереження зображення
+</string>
+    <string name="image_save_err_generic">
+Не вдалося зберегти відредаговане зображення
+</string>
+    <string name="viewer_pdf_local_only">
+Перетворення PDF підтримується лише для локальних файлів
+</string>
+    <string name="rename_invalid_filename">
+Недійсне ім\'я файлу
 </string>
 </resources>
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- TV Image Viewer — D-pad button row for zoom/pan. Image itself is NOT focusable. -->
+<!-- TV Image Viewer — adapted from UFM Slideshow TV layout with full 3-state TV focus compliance -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -20,7 +20,7 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/tv_safe_horizontal"
-        android:background="#33000000"
+        android:background="#99000000"
         android:elevation="4dp">
 
         <ImageView
@@ -34,21 +34,7 @@
             android:focusable="true"
             android:focusableInTouchMode="false"
             android:background="@drawable/selector_tv_media_btn"
-            app:tint="@color/tv_icon_tint" />
-
-        <ImageView
-            android:id="@+id/btnConvertToPdf"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
-            android:layout_marginStart="8dp"
-            android:padding="12dp"
-            android:src="@drawable/ic_file_pdf"
-            android:contentDescription="@string/pdf_convert_title"
-            android:clickable="true"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn"
-            app:tint="@color/tv_icon_tint" />
+            app:tint="@color/tv_button_text_selector" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -78,319 +64,353 @@
                 android:visibility="gone"
                 tools:text="3840 × 2160  •  2.4 MB" />
         </LinearLayout>
+
+        <ImageView
+            android:id="@+id/btnInfo"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_marginEnd="8dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_about"
+            android:contentDescription="@string/viewer_menu_info"
+            android:clickable="true"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            android:background="@drawable/selector_tv_media_btn"
+            app:tint="@color/tv_button_text_selector" />
+
+        <ImageView
+            android:id="@+id/btnMore"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_more_vert"
+            android:contentDescription="@string/menu_more_options"
+            android:clickable="true"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            android:background="@drawable/selector_tv_media_btn"
+            app:tint="@color/tv_button_text_selector" />
     </LinearLayout>
 
-    <!-- Loading progress -->
-    <ProgressBar
-        android:id="@+id/progressBar"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:indeterminate="true"
-        android:indeterminateTint="@color/tv_accent"
-        android:visibility="gone"
-        android:layout_gravity="center" />
-
-    <!-- Image display — NOT focusable; panning/zooming driven by buttons below -->
-    <FrameLayout
-        android:id="@+id/scrollContainer"
+    <!-- ViewPager2 for sibling images — NOT focusable -->
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPager"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:focusable="false"
-        android:background="#FF0D0D1A">
+        android:focusable="false" />
 
-        <ImageView
-            android:id="@+id/imageView"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scaleType="matrix"
-            android:contentDescription="@string/image_preview"
-            android:focusable="false" />
+    <!-- Text Annotation Style Bar (TV) -->
+    <include
+        layout="@layout/layout_text_style_bar_tv"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 
-        <za.kilowatch.ultimatefilemanager.viewer.DrawingOverlayView
-            android:id="@+id/drawingOverlay"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:visibility="gone"
-            android:focusable="false" />
-    </FrameLayout>
-
-    <!-- ── D-pad control bar ── -->
-    <LinearLayout
-        android:id="@+id/tvControlBar"
+    <!-- D-pad control bar -->
+    <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:paddingHorizontal="@dimen/tv_safe_horizontal"
-        android:paddingVertical="12dp"
-        android:background="#CC000000">
+        android:background="#CC000000"
+        android:scrollbars="none"
+        android:overScrollMode="never">
 
-        <!-- Pan Left -->
         <LinearLayout
-            android:id="@+id/btnPanLeft"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
+            android:id="@+id/tvControlBar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
             android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn"
-            android:layout_marginEnd="8dp">
+            android:paddingHorizontal="@dimen/tv_safe_horizontal"
+            android:paddingVertical="12dp">
 
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_arrow_back"
+            <LinearLayout
+                android:id="@+id/btnPanLeft"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:gravity="center"
                 android:contentDescription="@string/pan_left"
-                android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
-        </LinearLayout>
+                android:clickable="true"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:background="@drawable/selector_tv_media_btn"
+                android:layout_marginEnd="8dp">
 
-        <!-- Pan Up -->
-        <LinearLayout
-            android:id="@+id/btnPanUp"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn"
-            android:layout_marginEnd="8dp">
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:src="@drawable/ic_arrow_back"
+                    android:importantForAccessibility="no"
+                    android:duplicateParentState="true"
+                    android:focusable="false"
+                    app:tint="@color/tv_button_text_selector" />
+            </LinearLayout>
 
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_arrow_up"
+            <LinearLayout
+                android:id="@+id/btnPanUp"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:gravity="center"
                 android:contentDescription="@string/pan_up"
-                android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
-        </LinearLayout>
+                android:clickable="true"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:background="@drawable/selector_tv_media_btn"
+                android:layout_marginEnd="8dp">
 
-        <!-- Pan Down -->
-        <LinearLayout
-            android:id="@+id/btnPanDown"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn"
-            android:layout_marginEnd="8dp">
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:src="@drawable/ic_arrow_up"
+                    android:importantForAccessibility="no"
+                    android:duplicateParentState="true"
+                    android:focusable="false"
+                    app:tint="@color/tv_button_text_selector" />
+            </LinearLayout>
 
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_arrow_down"
+            <LinearLayout
+                android:id="@+id/btnPanDown"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:gravity="center"
                 android:contentDescription="@string/pan_down"
-                android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
-        </LinearLayout>
+                android:clickable="true"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:background="@drawable/selector_tv_media_btn"
+                android:layout_marginEnd="8dp">
 
-        <!-- Pan Right -->
-        <LinearLayout
-            android:id="@+id/btnPanRight"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn"
-            android:layout_marginEnd="24dp">
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:src="@drawable/ic_arrow_down"
+                    android:importantForAccessibility="no"
+                    android:duplicateParentState="true"
+                    android:focusable="false"
+                    app:tint="@color/tv_button_text_selector" />
+            </LinearLayout>
 
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_arrow_forward"
+            <LinearLayout
+                android:id="@+id/btnPanRight"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:gravity="center"
                 android:contentDescription="@string/pan_right"
-                android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
-        </LinearLayout>
+                android:clickable="true"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:background="@drawable/selector_tv_media_btn"
+                android:layout_marginEnd="20dp">
 
-        <!-- Zoom In -->
-        <LinearLayout
-            android:id="@+id/btnZoomIn"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn"
-            android:layout_marginEnd="8dp">
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:src="@drawable/ic_arrow_forward"
+                    android:importantForAccessibility="no"
+                    android:duplicateParentState="true"
+                    android:focusable="false"
+                    app:tint="@color/tv_button_text_selector" />
+            </LinearLayout>
 
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_zoom_in"
+            <LinearLayout
+                android:id="@+id/btnZoomIn"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:gravity="center"
                 android:contentDescription="@string/zoom_in"
-                android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
-        </LinearLayout>
+                android:clickable="true"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:background="@drawable/selector_tv_media_btn"
+                android:layout_marginEnd="8dp">
 
-        <!-- Zoom Out -->
-        <LinearLayout
-            android:id="@+id/btnZoomOut"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn"
-            android:layout_marginEnd="24dp">
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:src="@drawable/ic_zoom_in"
+                    android:importantForAccessibility="no"
+                    android:duplicateParentState="true"
+                    android:focusable="false"
+                    app:tint="@color/tv_button_text_selector" />
+            </LinearLayout>
 
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_zoom_out"
+            <LinearLayout
+                android:id="@+id/btnZoomOut"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:gravity="center"
                 android:contentDescription="@string/zoom_out"
-                android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
-        </LinearLayout>
+                android:clickable="true"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:background="@drawable/selector_tv_media_btn"
+                android:layout_marginEnd="20dp">
 
-        <!-- Rotate Left -->
-        <LinearLayout
-            android:id="@+id/btnRotateLeft"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn"
-            android:layout_marginEnd="8dp">
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:src="@drawable/ic_zoom_out"
+                    android:importantForAccessibility="no"
+                    android:duplicateParentState="true"
+                    android:focusable="false"
+                    app:tint="@color/tv_button_text_selector" />
+            </LinearLayout>
 
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_rotate_left"
+            <LinearLayout
+                android:id="@+id/btnRotateLeft"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:gravity="center"
                 android:contentDescription="@string/rotate_left"
-                android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
-        </LinearLayout>
+                android:clickable="true"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:background="@drawable/selector_tv_media_btn"
+                android:layout_marginEnd="8dp">
 
-        <!-- Rotate Right -->
-        <LinearLayout
-            android:id="@+id/btnRotateRight"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn"
-            android:layout_marginEnd="24dp">
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:src="@drawable/ic_rotate_left"
+                    android:importantForAccessibility="no"
+                    android:duplicateParentState="true"
+                    android:focusable="false"
+                    app:tint="@color/tv_button_text_selector" />
+            </LinearLayout>
 
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_rotate_right"
+            <LinearLayout
+                android:id="@+id/btnRotateRight"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:gravity="center"
                 android:contentDescription="@string/rotate_right"
-                android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
-        </LinearLayout>
+                android:clickable="true"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:background="@drawable/selector_tv_media_btn"
+                android:layout_marginEnd="20dp">
 
-        <!-- Fit / Reset -->
-        <LinearLayout
-            android:id="@+id/btnFitReset"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn">
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:src="@drawable/ic_rotate_right"
+                    android:importantForAccessibility="no"
+                    android:duplicateParentState="true"
+                    android:focusable="false"
+                    app:tint="@color/tv_button_text_selector" />
+            </LinearLayout>
 
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_fit_screen"
+            <LinearLayout
+                android:id="@+id/btnFitReset"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:gravity="center"
                 android:contentDescription="@string/fit_to_screen"
-                android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
-        </LinearLayout>
+                android:clickable="true"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:background="@drawable/selector_tv_media_btn">
 
-        <!-- Draw toggle (TV) -->
-        <LinearLayout
-            android:id="@+id/btnDrawToggleTv"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:layout_marginStart="24dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn">
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:src="@drawable/ic_fit_screen"
+                    android:importantForAccessibility="no"
+                    android:duplicateParentState="true"
+                    android:focusable="false"
+                    app:tint="@color/tv_button_text_selector" />
+            </LinearLayout>
 
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_edit"
+            <!-- Edit Mode Toggles use selector_tv_button for 3-state Focused / Selected / Unfocused -->
+            <LinearLayout
+                android:id="@+id/btnDrawToggleTv"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:gravity="center"
+                android:layout_marginStart="20dp"
                 android:contentDescription="@string/btn_draw_toggle"
-                android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
-        </LinearLayout>
+                android:clickable="true"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:background="@drawable/selector_tv_button">
 
-        <!-- Crop toggle (TV) -->
-        <LinearLayout
-            android:id="@+id/btnCropToggleTv"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:layout_marginStart="8dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn"
-            android:visibility="gone">
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:src="@drawable/ic_edit"
+                    android:importantForAccessibility="no"
+                    android:duplicateParentState="true"
+                    android:focusable="false"
+                    app:tint="@color/tv_button_text_selector" />
+            </LinearLayout>
 
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_crop"
+            <LinearLayout
+                android:id="@+id/btnCropToggleTv"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:gravity="center"
+                android:layout_marginStart="8dp"
                 android:contentDescription="@string/btn_crop_toggle"
-                android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
-        </LinearLayout>
+                android:clickable="true"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:background="@drawable/selector_tv_button">
 
-        <!-- Image Save (TV) -->
-        <LinearLayout
-            android:id="@+id/btnImageSaveTv"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:layout_marginStart="8dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn"
-            android:visibility="gone">
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:src="@drawable/ic_crop"
+                    android:importantForAccessibility="no"
+                    android:duplicateParentState="true"
+                    android:focusable="false"
+                    app:tint="@color/tv_button_text_selector" />
+            </LinearLayout>
 
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_save"
+            <LinearLayout
+                android:id="@+id/btnTextToggleTv"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:gravity="center"
+                android:layout_marginStart="8dp"
+                android:contentDescription="@string/btn_text_toggle"
+                android:clickable="true"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:background="@drawable/selector_tv_button">
+
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:src="@drawable/ic_font_size"
+                    android:importantForAccessibility="no"
+                    android:duplicateParentState="true"
+                    android:focusable="false"
+                    app:tint="@color/tv_button_text_selector" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnImageSaveTv"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:gravity="center"
+                android:layout_marginStart="8dp"
                 android:contentDescription="@string/btn_draw_save"
-                android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
-        </LinearLayout>
+                android:clickable="true"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:background="@drawable/selector_tv_media_btn">
 
-    </LinearLayout>
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:src="@drawable/ic_save"
+                    android:importantForAccessibility="no"
+                    android:duplicateParentState="true"
+                    android:focusable="false"
+                    app:tint="@color/tv_button_text_selector" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </HorizontalScrollView>
 
 </LinearLayout>

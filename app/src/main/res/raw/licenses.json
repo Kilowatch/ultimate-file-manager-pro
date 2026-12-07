@@ -620,6 +620,22 @@
         }
     },
     {
+        "groupId": "androidx.heifwriter",
+        "artifactId": "heifwriter",
+        "version": "1.2.0",
+        "name": "HeifWriter",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
+        }
+    },
+    {
         "groupId": "androidx.fragment",
         "artifactId": "fragment",
         "version": "1.8.9",

@@ -668,6 +668,9 @@ gifencoder (com.squareup:gifencoder) — مكتبة تشفير Java GIF خالص
 AndroidX ExifInterface (androidx.exifinterface:exifinterface) — مكتبة لقراءة البيانات الوصفية لـ EXIF ​​وGPS وكتابتها وتجريدها عبر تنسيقات الصور JPEG وPNG وWebP وHEIF وDNG. (أباتشي-2.0)
 </item>
         <item>
+AndroidX HeifWriter (androidx.heifwriter:heifwriter) — مكتبة لتشفير الصور المحررة إلى تنسيق HEIF/HEIC على الأجهزة المدعومة التي تعمل بنظام التشغيل Android 9+. (أباتشي-2.0)
+</item>
+        <item>
 Amazon Appstore SDK - يعالج عمليات شراء النصائح الاختيارية داخل التطبيق على أجهزة Amazon. (الملكية)
 </item>
         <item>

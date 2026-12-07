@@ -19045,6 +19045,21 @@ UFM内蔵（ワイヤレスADB）
     <string name="elevated_ufm_state_connected">
 接続済み (ローカルワイヤレス ADB)
 </string>
+    <string name="elevated_ufm_state_disabled">
+無効
+</string>
+    <string name="elevated_ufm_badge_disabled">
+無効
+</string>
+    <string name="elevated_ufm_desc_disabled">
+UFM 組み込みの昇格アクセスは現在無効になっています。 [有効にする] をタップすると、再度ペアリングせずにオンに戻ります。
+</string>
+    <string name="elevated_ufm_btn_enable">
+有効にする
+</string>
+    <string name="elevated_ufm_btn_disable">
+無効にする
+</string>
     <string name="elevated_ufm_btn_pair">
 ペア無線デバッグ
 </string>
@@ -19059,6 +19074,17 @@ UFM内蔵（ワイヤレスADB）
 </string>
     <string name="elevated_ufm_btn_forget_repair">
 忘れる/再ペアリングする
+</string>
+    <string name="elevated_ufm_forget_confirm_title">
+ペアリングを忘れた場合/再ペアリングしますか?
+</string>
+    <string name="elevated_ufm_forget_confirm_desc">
+これにより、UFM のペアリングがクリアされ、組み込みの昇格されたサービスが停止します。\n
+\n
+Android では、アプリがシステムのペアリングされたデバイスのリストからエントリを自動的に削除することはできません。ワイヤレス デバッグから「UltimateFM」も削除するには、ワイヤレス デバッグを開き、UltimateFM で [削除] をタップします。
+</string>
+    <string name="elevated_ufm_forget_btn">
+忘れる
 </string>
     <string name="elevated_ufm_unpaired_toast">
 UFM 内蔵ペアリングがクリアされました
@@ -19187,6 +19213,235 @@ Android では、Android/data および Android/obb 内のファイルへの直�
     <!-- Settings Backup -->
     <string name="backup_pref_elevated_access">
 昇格されたアクセス設定
+</string>
+
+    <!-- Image Viewer, Editor, Info, Save Prompt & Text Annotations -->
+    <string name="viewer_menu_info">
+情報
+</string>
+    <string name="viewer_menu_share">Share</string>
+    <string name="viewer_menu_tools">
+ツール
+</string>
+    <string name="viewer_share_error">
+このファイルを共有できません
+</string>
+    <string name="viewer_no_maps_app">
+利用可能な地図アプリケーションはありません
+</string>
+    <string name="viewer_gps_copied">
+GPS 座標がコピーされました
+</string>
+    <string name="viewer_open_in_maps">
+マップで開く
+</string>
+    <string name="viewer_copy_gps">
+GPSをコピーする
+</string>
+    <string name="viewer_open_exif_tools">
+EXIF ツール
+</string>
+
+    <string name="image_info_title">
+画像情報
+</string>
+    <string name="image_info_file_name">
+ファイル名
+</string>
+    <string name="image_info_path">
+パス
+</string>
+    <string name="image_info_resolution">
+解決
+</string>
+    <string name="image_info_file_size">
+ファイルサイズ
+</string>
+    <string name="image_info_date_taken">
+撮影日
+</string>
+    <string name="image_info_date_modified">
+変更日
+</string>
+    <string name="image_info_camera">Camera</string>
+    <string name="image_info_aperture">
+絞り
+</string>
+    <string name="image_info_shutter_speed">
+シャッタースピード
+</string>
+    <string name="image_info_iso">ISO</string>
+    <string name="image_info_focal_length">
+焦点距離
+</string>
+    <string name="image_info_gps">
+GPS位置情報
+</string>
+    <string name="image_info_section_exif">
+EXIFの詳細
+</string>
+
+    <string name="image_save_prompt_title">
+編集した画像を保存する
+</string>
+    <string name="image_save_prompt_subtitle">
+編集内容を保存する方法を選択します。
+</string>
+    <string name="image_save_as_copy">
+コピーとして保存
+</string>
+    <string name="image_save_as_jpg_copy">
+JPGとして保存 コピー
+</string>
+    <string name="image_save_as_local_copy">
+ローカルコピーとして保存
+</string>
+    <string name="image_save_copy_preview">
+新しいファイル: %1$s
+</string>
+    <string name="image_save_replace_original">
+オリジナルを置き換える
+</string>
+    <string name="image_save_replace_confirm_title">
+元の画像を置き換えますか?
+</string>
+    <string name="image_save_replace_confirm_message">
+これにより、「%1$s」が永久に上書きされます。この操作は元に戻すことができません。
+</string>
+    <string name="image_save_replace_confirm_btn">
+交換する
+</string>
+    <string name="image_save_heic_unsupported_warning">
+HEIC エンコードはこのデバイスではサポートされていません。編集した画像は JPG コピーとして保存され、元の HEIC ファイルはそのまま残ります。
+</string>
+    <string name="image_save_heic_runtime_fallback">
+このデバイスで HEIC エンコードに失敗しました。代わりに JPG コピーとして保存しますか?
+</string>
+    <string name="image_save_remote_readonly_notice">
+このイメージは、リモートまたは読み取り専用の場所に保存されます。編集内容はローカル コピーとして保存されます。
+</string>
+    <string name="image_save_replaced_success">
+置き換えられたオリジナル: %1$s
+</string>
+    <string name="image_save_low_storage">
+この画像を保存するには空きストレージ容量が不足しています。
+</string>
+    <string name="image_save_permission_denied">
+ストレージの書き込み権限が拒否されました。画像を保存できませんでした。
+</string>
+
+    <string name="image_unsaved_title">
+未保存の変更
+</string>
+    <string name="image_unsaved_message">
+この画像には保存されていない編集内容があります。何をしたいですか?
+</string>
+    <string name="image_unsaved_save">
+保存
+</string>
+    <string name="image_unsaved_discard">
+破棄
+</string>
+
+    <string name="btn_text_toggle">
+テキスト注釈
+</string>
+    <string name="text_annot_mode_active">
+テキストモード — 画像をタップしてテキストを追加または選択します
+</string>
+    <string name="text_annot_dialog_add_title">
+テキストの追加
+</string>
+    <string name="text_annot_dialog_edit_title">
+テキストの編集
+</string>
+    <string name="text_annot_input_hint">
+注釈テキストを入力してください
+</string>
+    <string name="text_annot_add_btn">
+追加
+</string>
+    <string name="text_annot_edit_btn">
+編集
+</string>
+    <string name="text_annot_delete_btn">
+消去
+</string>
+    <string name="text_annot_bold">
+大胆な
+</string>
+    <string name="text_annot_italic">
+イタリック
+</string>
+    <string name="text_annot_font_sans">
+サンズ
+</string>
+    <string name="text_annot_font_serif">
+セリフ
+</string>
+    <string name="text_annot_font_mono">
+単核症
+</string>
+    <string name="text_annot_font_condensed">
+凝縮された
+</string>
+    <string name="text_annot_font_cursive">
+筆記体
+</string>
+    <string name="text_annot_size_dec">
+テキストサイズを小さくする
+</string>
+    <string name="text_annot_size_inc">
+テキストサイズを大きくする
+</string>
+    <string name="text_annot_rotate_left">
+テキストを左に回転
+</string>
+    <string name="text_annot_rotate_right">
+テキストを右に回転
+</string>
+    <string name="text_annot_bold_short">B</string>
+    <string name="text_annot_italic_short">
+私
+</string>
+    <string name="text_annot_size_dec_short">
+あ-
+</string>
+    <string name="text_annot_size_inc_short">
+A+
+</string>
+    <string name="text_annot_rotate_left_short">↺</string>
+    <string name="text_annot_rotate_right_short">↻</string>
+    <string name="text_annot_nudge_left_short">◀</string>
+    <string name="text_annot_nudge_up_short">▲</string>
+    <string name="text_annot_nudge_down_short">▼</string>
+    <string name="text_annot_nudge_right_short">▶</string>
+    <string name="text_annot_color_swatch">
+文字の色 %1$d
+</string>
+    <string name="text_annot_empty_error">
+テキストを入力してください
+</string>
+    <string name="image_save_err_decode">
+ソース画像をデコードできません
+</string>
+    <string name="image_save_err_compress">
+編集した画像をエンコードできません
+</string>
+    <string name="image_save_err_oom">
+この画像を保存するにはメモリが不足しています
+</string>
+    <string name="image_save_err_io">
+画像の保存中にストレージ I/O エラーが発生しました
+</string>
+    <string name="image_save_err_generic">
+編集した画像を保存できません
+</string>
+    <string name="viewer_pdf_local_only">
+PDF 変換はローカル ファイルに対してのみサポートされます
+</string>
+    <string name="rename_invalid_filename">
+無効なファイル名です
 </string>
 </resources>
 

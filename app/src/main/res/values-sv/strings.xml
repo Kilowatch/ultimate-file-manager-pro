@@ -19015,6 +19015,21 @@ Trådlös felsökning av
     <string name="elevated_ufm_state_connected">
 Ansluten (lokal trådlös ADB)
 </string>
+    <string name="elevated_ufm_state_disabled">
+Inaktiverad
+</string>
+    <string name="elevated_ufm_badge_disabled">
+INAKTIVERAD
+</string>
+    <string name="elevated_ufm_desc_disabled">
+UFM Inbyggd förhöjd åtkomst är för närvarande inaktiverad. Tryck på Aktivera för att slå på den igen utan att para ihop igen.
+</string>
+    <string name="elevated_ufm_btn_enable">
+Aktivera
+</string>
+    <string name="elevated_ufm_btn_disable">
+Inaktivera
+</string>
     <string name="elevated_ufm_btn_pair">
 Para ihop trådlös felsökning
 </string>
@@ -19029,6 +19044,17 @@ Avbryt ihopparningen
 </string>
     <string name="elevated_ufm_btn_forget_repair">
 Glöm / Reparera
+</string>
+    <string name="elevated_ufm_forget_confirm_title">
+Glömma / para om?
+</string>
+    <string name="elevated_ufm_forget_confirm_desc">
+Detta rensar UFM:s sammankoppling och stoppar den inbyggda förhöjda tjänsten.\n
+\n
+Android tillåter inte att appar automatiskt tar bort poster från systemets lista med ihopparade enheter. För att även ta bort \"UltimateFM\" från Wireless Debugging, öppna Wireless Debugging och tryck på Glöm på UltimateFM.
+</string>
+    <string name="elevated_ufm_forget_btn">
+Glömma
 </string>
     <string name="elevated_ufm_unpaired_toast">
 UFM Inbyggd parning rensad
@@ -19157,6 +19183,235 @@ Spara som...
     <!-- Settings Backup -->
     <string name="backup_pref_elevated_access">
 Förhöjda åtkomstinställningar
+</string>
+
+    <!-- Image Viewer, Editor, Info, Save Prompt & Text Annotations -->
+    <string name="viewer_menu_info">
+Info
+</string>
+    <string name="viewer_menu_share">Share</string>
+    <string name="viewer_menu_tools">
+Verktyg
+</string>
+    <string name="viewer_share_error">
+Det går inte att dela den här filen
+</string>
+    <string name="viewer_no_maps_app">
+Ingen kartapplikation tillgänglig
+</string>
+    <string name="viewer_gps_copied">
+GPS-koordinaterna har kopierats
+</string>
+    <string name="viewer_open_in_maps">
+Öppna i Maps
+</string>
+    <string name="viewer_copy_gps">
+Kopiera GPS
+</string>
+    <string name="viewer_open_exif_tools">
+EXIF-verktyg
+</string>
+
+    <string name="image_info_title">
+Bildinformation
+</string>
+    <string name="image_info_file_name">
+Filnamn
+</string>
+    <string name="image_info_path">
+Väg
+</string>
+    <string name="image_info_resolution">
+Upplösning
+</string>
+    <string name="image_info_file_size">
+Fil-storlek
+</string>
+    <string name="image_info_date_taken">
+Taget datum
+</string>
+    <string name="image_info_date_modified">
+Ändrad datum
+</string>
+    <string name="image_info_camera">Camera</string>
+    <string name="image_info_aperture">
+Öppning
+</string>
+    <string name="image_info_shutter_speed">
+Slutarhastighet
+</string>
+    <string name="image_info_iso">ISO</string>
+    <string name="image_info_focal_length">
+Brännvidd
+</string>
+    <string name="image_info_gps">
+GPS-plats
+</string>
+    <string name="image_info_section_exif">
+EXIF-detaljer
+</string>
+
+    <string name="image_save_prompt_title">
+Spara redigerad bild
+</string>
+    <string name="image_save_prompt_subtitle">
+Välj hur du vill spara dina ändringar:
+</string>
+    <string name="image_save_as_copy">
+Spara som kopia
+</string>
+    <string name="image_save_as_jpg_copy">
+Spara som JPG-kopia
+</string>
+    <string name="image_save_as_local_copy">
+Spara som lokal kopia
+</string>
+    <string name="image_save_copy_preview">
+Ny fil: %1$s
+</string>
+    <string name="image_save_replace_original">
+Byt ut originalet
+</string>
+    <string name="image_save_replace_confirm_title">
+Byt ut originalbilden?
+</string>
+    <string name="image_save_replace_confirm_message">
+Detta kommer att skriva över \"%1$s permanent\". Denna åtgärd kan inte ångras.
+</string>
+    <string name="image_save_replace_confirm_btn">
+Ersätta
+</string>
+    <string name="image_save_heic_unsupported_warning">
+HEIC-kodning stöds inte på den här enheten. Din redigerade bild kommer att sparas som en JPG-kopia, och den ursprungliga HEIC-filen förblir orörd.
+</string>
+    <string name="image_save_heic_runtime_fallback">
+HEIC-kodning misslyckades på den här enheten. Vill du spara som en JPG-kopia istället?
+</string>
+    <string name="image_save_remote_readonly_notice">
+Den här bilden lagras på en avlägsen eller skrivskyddad plats. Dina ändringar kommer att sparas som en lokal kopia.
+</string>
+    <string name="image_save_replaced_success">
+Ersatt original: %1$s
+</string>
+    <string name="image_save_low_storage">
+Inte tillräckligt med ledigt lagringsutrymme för att spara den här bilden.
+</string>
+    <string name="image_save_permission_denied">
+Skrivbehörighet för lagring nekades. Det gick inte att spara bilden.
+</string>
+
+    <string name="image_unsaved_title">
+Osparade ändringar
+</string>
+    <string name="image_unsaved_message">
+Du har osparade redigeringar på den här bilden. Vad skulle du vilja göra?
+</string>
+    <string name="image_unsaved_save">
+Spara
+</string>
+    <string name="image_unsaved_discard">
+Kassera
+</string>
+
+    <string name="btn_text_toggle">
+Textanteckning
+</string>
+    <string name="text_annot_mode_active">
+Textläge — tryck på bild för att lägga till eller välja text
+</string>
+    <string name="text_annot_dialog_add_title">
+Lägg till text
+</string>
+    <string name="text_annot_dialog_edit_title">
+Redigera text
+</string>
+    <string name="text_annot_input_hint">
+Ange anteckningstext
+</string>
+    <string name="text_annot_add_btn">
+Tillägga
+</string>
+    <string name="text_annot_edit_btn">
+Redigera
+</string>
+    <string name="text_annot_delete_btn">
+Radera
+</string>
+    <string name="text_annot_bold">
+Djärv
+</string>
+    <string name="text_annot_italic">
+Kursiv
+</string>
+    <string name="text_annot_font_sans">
+Sans
+</string>
+    <string name="text_annot_font_serif">
+Serif
+</string>
+    <string name="text_annot_font_mono">
+Mono
+</string>
+    <string name="text_annot_font_condensed">
+Kondenserad
+</string>
+    <string name="text_annot_font_cursive">
+Kursiv
+</string>
+    <string name="text_annot_size_dec">
+Minska textstorleken
+</string>
+    <string name="text_annot_size_inc">
+Öka textstorleken
+</string>
+    <string name="text_annot_rotate_left">
+Rotera text åt vänster
+</string>
+    <string name="text_annot_rotate_right">
+Rotera text åt höger
+</string>
+    <string name="text_annot_bold_short">B</string>
+    <string name="text_annot_italic_short">
+jag
+</string>
+    <string name="text_annot_size_dec_short">
+A-
+</string>
+    <string name="text_annot_size_inc_short">
+A+
+</string>
+    <string name="text_annot_rotate_left_short">↺</string>
+    <string name="text_annot_rotate_right_short">↻</string>
+    <string name="text_annot_nudge_left_short">◀</string>
+    <string name="text_annot_nudge_up_short">▲</string>
+    <string name="text_annot_nudge_down_short">▼</string>
+    <string name="text_annot_nudge_right_short">▶</string>
+    <string name="text_annot_color_swatch">
+Textfärg %1$d
+</string>
+    <string name="text_annot_empty_error">
+Vänligen ange lite text
+</string>
+    <string name="image_save_err_decode">
+Det gick inte att avkoda källbilden
+</string>
+    <string name="image_save_err_compress">
+Det gick inte att koda den redigerade bilden
+</string>
+    <string name="image_save_err_oom">
+Inte tillräckligt med minne för att spara den här bilden
+</string>
+    <string name="image_save_err_io">
+Storage I/O-fel när bilden sparades
+</string>
+    <string name="image_save_err_generic">
+Det gick inte att spara den redigerade bilden
+</string>
+    <string name="viewer_pdf_local_only">
+PDF-konvertering stöds endast för lokala filer
+</string>
+    <string name="rename_invalid_filename">
+Ogiltigt filnamn
 </string>
 </resources>
 

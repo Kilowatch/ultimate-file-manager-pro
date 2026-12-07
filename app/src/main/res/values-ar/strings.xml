@@ -19046,6 +19046,21 @@ UFM مدمج (ADB لاسلكي)
     <string name="elevated_ufm_state_connected">
 متصل (ADB لاسلكي محلي)
 </string>
+    <string name="elevated_ufm_state_disabled">
+عاجز
+</string>
+    <string name="elevated_ufm_badge_disabled">
+عاجز
+</string>
+    <string name="elevated_ufm_desc_disabled">
+الوصول المرتفع المدمج في UFM معطل حاليًا. انقر فوق \"تمكين\" لإعادة تشغيله دون الاقتران مرة أخرى.
+</string>
+    <string name="elevated_ufm_btn_enable">
+يُمكَِن
+</string>
+    <string name="elevated_ufm_btn_disable">
+إبطال
+</string>
     <string name="elevated_ufm_btn_pair">
 إقران تصحيح الأخطاء اللاسلكية
 </string>
@@ -19060,6 +19075,17 @@ UFM مدمج (ADB لاسلكي)
 </string>
     <string name="elevated_ufm_btn_forget_repair">
 ننسى / إعادة الاقتران
+</string>
+    <string name="elevated_ufm_forget_confirm_title">
+ننسى / إعادة الاقتران؟
+</string>
+    <string name="elevated_ufm_forget_confirm_desc">
+يؤدي هذا إلى مسح اقتران UFM وإيقاف الخدمة المتقدمة المضمنة.\n
+\n
+لا يسمح Android للتطبيقات بإزالة الإدخالات من قائمة الأجهزة المقترنة بالنظام تلقائيًا. لإزالة \"UltimateFM\" أيضًا من تصحيح الأخطاء اللاسلكية، افتح تصحيح الأخطاء اللاسلكية وانقر فوق \"نسيان\" على UltimateFM.
+</string>
+    <string name="elevated_ufm_forget_btn">
+ينسى
 </string>
     <string name="elevated_ufm_unpaired_toast">
 تم مسح الاقتران المدمج في UFM
@@ -19188,6 +19214,235 @@ UFM المدمج في الوصول المرتفع جاهز
     <!-- Settings Backup -->
     <string name="backup_pref_elevated_access">
 تفضيلات الوصول المرتفعة
+</string>
+
+    <!-- Image Viewer, Editor, Info, Save Prompt & Text Annotations -->
+    <string name="viewer_menu_info">
+معلومات
+</string>
+    <string name="viewer_menu_share">Share</string>
+    <string name="viewer_menu_tools">
+أدوات
+</string>
+    <string name="viewer_share_error">
+غير قادر على مشاركة هذا الملف
+</string>
+    <string name="viewer_no_maps_app">
+لا يوجد تطبيق خرائط متاح
+</string>
+    <string name="viewer_gps_copied">
+تم نسخ إحداثيات نظام تحديد المواقع العالمي (GPS).
+</string>
+    <string name="viewer_open_in_maps">
+افتح في الخرائط
+</string>
+    <string name="viewer_copy_gps">
+نسخ نظام تحديد المواقع
+</string>
+    <string name="viewer_open_exif_tools">
+أدوات EXIF
+</string>
+
+    <string name="image_info_title">
+معلومات الصورة
+</string>
+    <string name="image_info_file_name">
+اسم الملف
+</string>
+    <string name="image_info_path">
+طريق
+</string>
+    <string name="image_info_resolution">
+دقة
+</string>
+    <string name="image_info_file_size">
+حجم الملف
+</string>
+    <string name="image_info_date_taken">
+تاريخ الالتقاط
+</string>
+    <string name="image_info_date_modified">
+تاريخ التعديل
+</string>
+    <string name="image_info_camera">Camera</string>
+    <string name="image_info_aperture">
+فتحة
+</string>
+    <string name="image_info_shutter_speed">
+سرعة مصراع الكاميرا
+</string>
+    <string name="image_info_iso">ISO</string>
+    <string name="image_info_focal_length">
+البعد البؤري
+</string>
+    <string name="image_info_gps">
+موقع GPS
+</string>
+    <string name="image_info_section_exif">
+تفاصيل إكسيف
+</string>
+
+    <string name="image_save_prompt_title">
+حفظ الصورة المعدلة
+</string>
+    <string name="image_save_prompt_subtitle">
+اختر كيفية حفظ تعديلاتك:
+</string>
+    <string name="image_save_as_copy">
+حفظ كنسخة
+</string>
+    <string name="image_save_as_jpg_copy">
+حفظ كنسخة JPG
+</string>
+    <string name="image_save_as_local_copy">
+حفظ كنسخة محلية
+</string>
+    <string name="image_save_copy_preview">
+ملف جديد: %1$s
+</string>
+    <string name="image_save_replace_original">
+استبدال الأصلي
+</string>
+    <string name="image_save_replace_confirm_title">
+هل تريد استبدال الصورة الأصلية؟
+</string>
+    <string name="image_save_replace_confirm_message">
+سيؤدي هذا إلى استبدال \"%1$s\" بشكل دائم. لا يمكن التراجع عن هذا الإجراء.
+</string>
+    <string name="image_save_replace_confirm_btn">
+يستبدل
+</string>
+    <string name="image_save_heic_unsupported_warning">
+ترميز HEIC غير مدعوم على هذا الجهاز. سيتم حفظ صورتك المعدلة كنسخة JPG، وسيظل ملف HEIC الأصلي دون تغيير.
+</string>
+    <string name="image_save_heic_runtime_fallback">
+فشل ترميز HEIC على هذا الجهاز. هل ترغب في حفظها كنسخة JPG بدلاً من ذلك؟
+</string>
+    <string name="image_save_remote_readonly_notice">
+يتم تخزين هذه الصورة في مكان بعيد أو للقراءة فقط. سيتم حفظ تعديلاتك كنسخة محلية.
+</string>
+    <string name="image_save_replaced_success">
+تم استبدال النسخة الأصلية: %1$s
+</string>
+    <string name="image_save_low_storage">
+لا توجد مساحة تخزينية كافية لحفظ هذه الصورة.
+</string>
+    <string name="image_save_permission_denied">
+تم رفض إذن الكتابة للتخزين. لا يمكن حفظ الصورة.
+</string>
+
+    <string name="image_unsaved_title">
+التغييرات غير المحفوظة
+</string>
+    <string name="image_unsaved_message">
+لديك تعديلات غير محفوظة على هذه الصورة. ماذا تريد أن تفعل؟
+</string>
+    <string name="image_unsaved_save">
+يحفظ
+</string>
+    <string name="image_unsaved_discard">
+ينبذ
+</string>
+
+    <string name="btn_text_toggle">
+شرح النص
+</string>
+    <string name="text_annot_mode_active">
+وضع النص - اضغط على الصورة لإضافة نص أو تحديده
+</string>
+    <string name="text_annot_dialog_add_title">
+إضافة نص
+</string>
+    <string name="text_annot_dialog_edit_title">
+تحرير النص
+</string>
+    <string name="text_annot_input_hint">
+أدخل نص التعليق التوضيحي
+</string>
+    <string name="text_annot_add_btn">
+يضيف
+</string>
+    <string name="text_annot_edit_btn">
+يحرر
+</string>
+    <string name="text_annot_delete_btn">
+يمسح
+</string>
+    <string name="text_annot_bold">
+عريض
+</string>
+    <string name="text_annot_italic">
+مائل
+</string>
+    <string name="text_annot_font_sans">
+بلا
+</string>
+    <string name="text_annot_font_serif">
+شريف
+</string>
+    <string name="text_annot_font_mono">
+كثرة الوحيدات
+</string>
+    <string name="text_annot_font_condensed">
+مكثفة
+</string>
+    <string name="text_annot_font_cursive">
+مخطوطة
+</string>
+    <string name="text_annot_size_dec">
+تقليل حجم النص
+</string>
+    <string name="text_annot_size_inc">
+زيادة حجم النص
+</string>
+    <string name="text_annot_rotate_left">
+تدوير النص إلى اليسار
+</string>
+    <string name="text_annot_rotate_right">
+تدوير النص إلى اليمين
+</string>
+    <string name="text_annot_bold_short">B</string>
+    <string name="text_annot_italic_short">
+أنا
+</string>
+    <string name="text_annot_size_dec_short">
+أ-
+</string>
+    <string name="text_annot_size_inc_short">
+أ+
+</string>
+    <string name="text_annot_rotate_left_short">↺</string>
+    <string name="text_annot_rotate_right_short">↻</string>
+    <string name="text_annot_nudge_left_short">◀</string>
+    <string name="text_annot_nudge_up_short">▲</string>
+    <string name="text_annot_nudge_down_short">▼</string>
+    <string name="text_annot_nudge_right_short">▶</string>
+    <string name="text_annot_color_swatch">
+لون النص %1$d
+</string>
+    <string name="text_annot_empty_error">
+الرجاء إدخال بعض النص
+</string>
+    <string name="image_save_err_decode">
+غير قادر على فك تشفير الصورة المصدر
+</string>
+    <string name="image_save_err_compress">
+غير قادر على ترميز الصورة المعدلة
+</string>
+    <string name="image_save_err_oom">
+لا توجد ذاكرة كافية لحفظ هذه الصورة
+</string>
+    <string name="image_save_err_io">
+خطأ في إدخال/إخراج التخزين أثناء حفظ الصورة
+</string>
+    <string name="image_save_err_generic">
+غير قادر على حفظ الصورة المعدلة
+</string>
+    <string name="viewer_pdf_local_only">
+تحويل PDF مدعوم فقط للملفات المحلية
+</string>
+    <string name="rename_invalid_filename">
+اسم الملف غير صالح
 </string>
 </resources>
 

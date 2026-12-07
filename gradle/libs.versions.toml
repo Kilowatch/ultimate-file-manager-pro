@@ -39,6 +39,7 @@ media3 = "1.10.1"
 porter = "0.7.0"
 lottie = "6.3.0"
 exifinterface = "1.4.2"
+heifwriter = "1.2.0"
 libsu = "6.0.0"
 jaudiotagger = "2.2.3"
 webkit = "1.16.0"
@@ -47,6 +48,7 @@ balloon = "1.7.6"
 blurview = "version-4.0.0"
 [libraries]
 androidx-exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version.ref = "exifinterface" }
+androidx-heifwriter = { group = "androidx.heifwriter", name = "heifwriter", version.ref = "heifwriter" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }

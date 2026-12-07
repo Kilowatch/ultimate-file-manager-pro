@@ -19044,6 +19044,21 @@ Kablosuz Hata Ayıklama Kapalı
     <string name="elevated_ufm_state_connected">
 Bağlı (Yerel Kablosuz ADB)
 </string>
+    <string name="elevated_ufm_state_disabled">
+Engelli
+</string>
+    <string name="elevated_ufm_badge_disabled">
+ENGELLİ
+</string>
+    <string name="elevated_ufm_desc_disabled">
+UFM Yerleşik yükseltilmiş erişim şu anda devre dışıdır. Tekrar eşleştirmeden tekrar açmak için Etkinleştir\'e dokunun.
+</string>
+    <string name="elevated_ufm_btn_enable">
+Olanak vermek
+</string>
+    <string name="elevated_ufm_btn_disable">
+Devre dışı bırakmak
+</string>
     <string name="elevated_ufm_btn_pair">
 Kablosuz Hata Ayıklamayı Eşleştir
 </string>
@@ -19058,6 +19073,17 @@ Kablosuz Hata Ayıklamayı Aç
 </string>
     <string name="elevated_ufm_btn_forget_repair">
 Unut / Yeniden Eşleştir
+</string>
+    <string name="elevated_ufm_forget_confirm_title">
+Unutmak / Yeniden eşleştirmek mi istiyorsunuz?
+</string>
+    <string name="elevated_ufm_forget_confirm_desc">
+Bu, UFM\'nin eşleşmesini temizler ve yerleşik yükseltilmiş hizmeti durdurur.\n
+\n
+Android, uygulamaların sistem Eşlenen cihazlar listesindeki girişleri otomatik olarak kaldırmasına izin vermez. \"UltimateFM\"i Kablosuz Hata Ayıklama\'dan da kaldırmak için, Kablosuz Hata Ayıklama\'yı açın ve UltimateFM\'de Unut\'a dokunun.
+</string>
+    <string name="elevated_ufm_forget_btn">
+Unutmak
 </string>
     <string name="elevated_ufm_unpaired_toast">
 UFM Yerleşik eşleştirme temizlendi
@@ -19186,6 +19212,235 @@ Farklı Kaydet…
     <!-- Settings Backup -->
     <string name="backup_pref_elevated_access">
 Yükseltilmiş Erişim Tercihleri
+</string>
+
+    <!-- Image Viewer, Editor, Info, Save Prompt & Text Annotations -->
+    <string name="viewer_menu_info">
+Bilgi
+</string>
+    <string name="viewer_menu_share">Share</string>
+    <string name="viewer_menu_tools">
+Aletler
+</string>
+    <string name="viewer_share_error">
+Bu dosya paylaşılamıyor
+</string>
+    <string name="viewer_no_maps_app">
+Harita uygulaması yok
+</string>
+    <string name="viewer_gps_copied">
+GPS koordinatları kopyalandı
+</string>
+    <string name="viewer_open_in_maps">
+Haritalar\'da aç
+</string>
+    <string name="viewer_copy_gps">
+GPS\'i kopyala
+</string>
+    <string name="viewer_open_exif_tools">
+EXIF Araçları
+</string>
+
+    <string name="image_info_title">
+Resim Bilgisi
+</string>
+    <string name="image_info_file_name">
+Dosya adı
+</string>
+    <string name="image_info_path">
+Yol
+</string>
+    <string name="image_info_resolution">
+Çözünürlük
+</string>
+    <string name="image_info_file_size">
+Dosya Boyutu
+</string>
+    <string name="image_info_date_taken">
+Çekildiği Tarih
+</string>
+    <string name="image_info_date_modified">
+Değiştirilme Tarihi
+</string>
+    <string name="image_info_camera">Camera</string>
+    <string name="image_info_aperture">
+Diyafram
+</string>
+    <string name="image_info_shutter_speed">
+Enstantane Hızı
+</string>
+    <string name="image_info_iso">ISO</string>
+    <string name="image_info_focal_length">
+Odak Uzunluğu
+</string>
+    <string name="image_info_gps">
+GPS Konumu
+</string>
+    <string name="image_info_section_exif">
+EXIF Detayları
+</string>
+
+    <string name="image_save_prompt_title">
+Düzenlenen Resmi Kaydet
+</string>
+    <string name="image_save_prompt_subtitle">
+Düzenlemelerinizi nasıl kaydedeceğinizi seçin:
+</string>
+    <string name="image_save_as_copy">
+Kopya Olarak Kaydet
+</string>
+    <string name="image_save_as_jpg_copy">
+JPG Kopyası olarak kaydet
+</string>
+    <string name="image_save_as_local_copy">
+Yerel Kopya Olarak Kaydet
+</string>
+    <string name="image_save_copy_preview">
+Yeni dosya: %1$s
+</string>
+    <string name="image_save_replace_original">
+Orijinali Değiştir
+</string>
+    <string name="image_save_replace_confirm_title">
+Orijinal Görüntü Değiştirilsin mi?
+</string>
+    <string name="image_save_replace_confirm_message">
+Bu, kalıcı olarak \"%1$s\" öğesinin üzerine yazacaktır. Bu eylem geri alınamaz.
+</string>
+    <string name="image_save_replace_confirm_btn">
+Yer değiştirmek
+</string>
+    <string name="image_save_heic_unsupported_warning">
+HEIC kodlaması bu cihazda desteklenmiyor. Düzenlenen görseliniz JPG kopyası olarak kaydedilecek ve orijinal HEIC dosyasına dokunulmayacaktır.
+</string>
+    <string name="image_save_heic_runtime_fallback">
+Bu cihazda HEIC kodlaması başarısız oldu. Bunun yerine JPG kopyası olarak kaydetmek ister misiniz?
+</string>
+    <string name="image_save_remote_readonly_notice">
+Bu görüntü uzak veya salt okunur bir konumda depolanır. Düzenlemeleriniz yerel bir kopya olarak kaydedilecektir.
+</string>
+    <string name="image_save_replaced_success">
+Değiştirilen orijinal: %1$s
+</string>
+    <string name="image_save_low_storage">
+Bu resmi kaydetmek için yeterli boş depolama alanı yok.
+</string>
+    <string name="image_save_permission_denied">
+Depolama yazma izni reddedildi. Resim kaydedilemedi.
+</string>
+
+    <string name="image_unsaved_title">
+Kaydedilmemiş Değişiklikler
+</string>
+    <string name="image_unsaved_message">
+Bu resimde kaydedilmemiş düzenlemeleriniz var. Ne yapmak istersin?
+</string>
+    <string name="image_unsaved_save">
+Kaydetmek
+</string>
+    <string name="image_unsaved_discard">
+At
+</string>
+
+    <string name="btn_text_toggle">
+Metin Açıklaması
+</string>
+    <string name="text_annot_mode_active">
+Metin modu — metin eklemek veya seçmek için resme dokunun
+</string>
+    <string name="text_annot_dialog_add_title">
+Metin Ekle
+</string>
+    <string name="text_annot_dialog_edit_title">
+Metni Düzenle
+</string>
+    <string name="text_annot_input_hint">
+Ek açıklama metnini girin
+</string>
+    <string name="text_annot_add_btn">
+Eklemek
+</string>
+    <string name="text_annot_edit_btn">
+Düzenlemek
+</string>
+    <string name="text_annot_delete_btn">
+Silmek
+</string>
+    <string name="text_annot_bold">
+Gözü pek
+</string>
+    <string name="text_annot_italic">
+İtalik
+</string>
+    <string name="text_annot_font_sans">
+sans
+</string>
+    <string name="text_annot_font_serif">
+Serif
+</string>
+    <string name="text_annot_font_mono">
+Mono
+</string>
+    <string name="text_annot_font_condensed">
+Yoğunlaştırılmış
+</string>
+    <string name="text_annot_font_cursive">
+El yazısı
+</string>
+    <string name="text_annot_size_dec">
+Metin boyutunu azalt
+</string>
+    <string name="text_annot_size_inc">
+Metin boyutunu artır
+</string>
+    <string name="text_annot_rotate_left">
+Metni sola döndür
+</string>
+    <string name="text_annot_rotate_right">
+Metni sağa döndür
+</string>
+    <string name="text_annot_bold_short">B</string>
+    <string name="text_annot_italic_short">
+BEN
+</string>
+    <string name="text_annot_size_dec_short">
+A-
+</string>
+    <string name="text_annot_size_inc_short">
+A+
+</string>
+    <string name="text_annot_rotate_left_short">↺</string>
+    <string name="text_annot_rotate_right_short">↻</string>
+    <string name="text_annot_nudge_left_short">◀</string>
+    <string name="text_annot_nudge_up_short">▲</string>
+    <string name="text_annot_nudge_down_short">▼</string>
+    <string name="text_annot_nudge_right_short">▶</string>
+    <string name="text_annot_color_swatch">
+Metin rengi %1$d
+</string>
+    <string name="text_annot_empty_error">
+Lütfen bir metin girin
+</string>
+    <string name="image_save_err_decode">
+Kaynak görüntünün kodu çözülemiyor
+</string>
+    <string name="image_save_err_compress">
+Düzenlenen resim kodlanamıyor
+</string>
+    <string name="image_save_err_oom">
+Bu resmi kaydetmek için yeterli bellek yok
+</string>
+    <string name="image_save_err_io">
+Görüntüyü kaydederken depolama G/Ç hatası
+</string>
+    <string name="image_save_err_generic">
+Düzenlenen resim kaydedilemiyor
+</string>
+    <string name="viewer_pdf_local_only">
+PDF dönüştürme yalnızca yerel dosyalar için desteklenir
+</string>
+    <string name="rename_invalid_filename">
+Geçersiz dosya adı
 </string>
 </resources>
 
