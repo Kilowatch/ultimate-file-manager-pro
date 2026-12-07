@@ -1,158 +1,363 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     Direct HTTP/HTTPS Download Dialog — UFMStandard Glass (TV)
+    Supports basic URL + Location as well as collapsible IDM Advanced Options.
 -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="650dp"
+    android:layout_width="680dp"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:background="@drawable/bg_dialog_glass"
-    android:padding="28dp"
-    android:gravity="center_horizontal">
+    android:padding="26dp">
 
-    <!-- Header Icon -->
-    <ImageView
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:src="@drawable/ic_link"
-        app:tint="@color/tv_accent"
-        android:layout_marginBottom="10dp"
-        android:importantForAccessibility="no" />
-
-    <!-- Title -->
     <TextView
         android:id="@+id/txtTitle"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
         android:text="@string/download_direct_downloads"
         android:textColor="@color/tv_text_primary"
-        android:textSize="22sp"
+        android:textSize="21sp"
         android:fontFamily="sans-serif-black"
-        android:textAlignment="center"
-        android:layout_marginBottom="4dp" />
+        android:textAlignment="center" />
 
-    <!-- Subtitle -->
     <TextView
         android:id="@+id/txtSubtitle"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
         android:text="@string/download_enter_url_hint"
         android:textColor="@color/tv_text_secondary"
-        android:textSize="14sp"
+        android:textSize="13.5sp"
         android:textAlignment="center"
-        android:layout_marginBottom="20dp" />
+        android:layout_marginTop="2dp"
+        android:layout_marginBottom="14dp" />
 
-    <!-- URL Input Field -->
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilUrl"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="@string/download_enter_url_hint"
-        app:boxBackgroundColor="@android:color/transparent"
-        app:hintTextColor="@color/tv_text_hint"
-        android:layout_marginBottom="12dp">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/editDownloadUrl"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textUri"
-            android:singleLine="true"
-            android:textColor="@color/tv_text_primary"
-            android:textSize="15sp"
-            android:imeOptions="actionDone" />
-    </com.google.android.material.textfield.TextInputLayout>
-
-    <!-- Paste Clipboard Button -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnPasteClipboard"
-        style="@style/Widget.Material3.Button"
-        android:layout_width="wrap_content"
-        android:layout_height="42dp"
-        android:layout_gravity="end"
-        android:text="Paste URL"
-        android:background="@drawable/selector_tv_button"
-        app:backgroundTint="@null"
-        android:textColor="@color/tv_button_text_selector"
-        android:textSize="13sp"
-        android:focusable="true"
-        android:layout_marginBottom="16dp" />
-
-    <!-- Download Location Card -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/cardLocation"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:cardBackgroundColor="@color/tv_glass_white_10"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="0dp"
-        app:strokeWidth="1dp"
-        app:strokeColor="@color/tv_glass_border"
-        android:layout_marginBottom="24dp">
+        android:layout_weight="1"
+        android:scrollbars="vertical"
+        android:fadeScrollbars="true"
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="12dp">
+            android:orientation="vertical">
 
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:src="@drawable/ic_folder"
-                app:tint="@color/tv_accent" />
-
-            <LinearLayout
-                android:layout_width="0dp"
+            <!-- URL Input Field -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilUrl"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="14dp"
-                android:layout_marginEnd="8dp">
+                android:hint="@string/download_enter_url_hint"
+                app:boxBackgroundColor="@android:color/transparent"
+                app:hintTextColor="@color/tv_text_hint"
+                android:layout_marginBottom="10dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editDownloadUrl"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/download_location_label"
-                    android:textColor="@color/tv_text_secondary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/txtSaveLocation"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/tv_text_primary"
-                    android:textSize="14sp"
+                    android:inputType="textUri"
                     android:singleLine="true"
-                    android:ellipsize="middle" />
-            </LinearLayout>
+                    android:textColor="@color/tv_text_primary"
+                    android:textSize="15sp"
+                    android:imeOptions="actionDone" />
+            </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- Paste Clipboard Button -->
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnChangeLocation"
+                android:id="@+id/btnPasteClipboard"
                 style="@style/Widget.Material3.Button"
                 android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:text="@string/download_change_location"
+                android:layout_height="42dp"
+                android:layout_gravity="end"
+                android:text="@string/download_paste_url"
                 android:background="@drawable/selector_tv_button"
                 app:backgroundTint="@null"
                 android:textColor="@color/tv_button_text_selector"
-                android:textSize="12sp"
-                android:focusable="true" />
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+                android:textSize="13sp"
+                android:focusable="true"
+                android:layout_marginBottom="12dp" />
 
-    <!-- TV Action Buttons (Horizontal: Cancel on left, Start on right) -->
+            <!-- Download Location Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardLocation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/tv_glass_white_10"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/tv_glass_border"
+                android:layout_marginBottom="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:src="@drawable/ic_folder"
+                        app:tint="@color/tv_accent" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="8dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/download_location_label"
+                            android:textColor="@color/tv_text_secondary"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/txtSaveLocation"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/tv_text_primary"
+                            android:textSize="13.5sp"
+                            android:singleLine="true"
+                            android:ellipsize="middle" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnChangeLocation"
+                        style="@style/Widget.Material3.Button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:text="@string/download_change_location"
+                        android:background="@drawable/selector_tv_button"
+                        app:backgroundTint="@null"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:textSize="12sp"
+                        android:focusable="true" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Collapsible Advanced Options Toggle -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnToggleAdvanced"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:focusable="true"
+                android:background="@drawable/selector_tv_button"
+                app:backgroundTint="@null"
+                android:textColor="@color/tv_button_text_selector"
+                android:fontFamily="sans-serif-bold"
+                android:text="@string/download_advanced_options" />
+
+            <LinearLayout
+                android:id="@+id/layoutAdvancedOptions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:paddingTop="10dp">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:boxBackgroundColor="@android:color/transparent"
+                    app:hintTextColor="@color/tv_text_hint"
+                    android:hint="@string/download_custom_filename_hint"
+                    android:layout_marginBottom="8dp">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editCustomFileName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:textColor="@color/tv_text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/download_segments_label"
+                    android:textSize="13sp"
+                    android:textColor="@color/tv_text_secondary" />
+
+                <Spinner
+                    android:id="@+id/spinnerAddSegments"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="8dp"
+                    android:focusable="true"
+                    android:background="@drawable/selector_tv_button_yellow"
+                    android:popupBackground="@color/tv_dialog_background"
+                    android:spinnerMode="dropdown" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:boxBackgroundColor="@android:color/transparent"
+                    app:hintTextColor="@color/tv_text_hint"
+                    android:hint="@string/download_per_item_speed_hint"
+                    android:layout_marginBottom="8dp">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editAddSpeedLimitKb"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number"
+                        android:textColor="@color/tv_text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:boxBackgroundColor="@android:color/transparent"
+                    app:hintTextColor="@color/tv_text_hint"
+                    android:hint="@string/download_referer_hint"
+                    android:layout_marginBottom="8dp">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editAddReferer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:textColor="@color/tv_text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:boxBackgroundColor="@android:color/transparent"
+                    app:hintTextColor="@color/tv_text_hint"
+                    android:hint="@string/download_cookie_hint"
+                    android:layout_marginBottom="8dp">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editAddCookie"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:textColor="@color/tv_text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:boxBackgroundColor="@android:color/transparent"
+                    app:hintTextColor="@color/tv_text_hint"
+                    android:hint="@string/download_custom_ua_hint"
+                    android:layout_marginBottom="8dp">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editAddUserAgent"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:textColor="@color/tv_text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:boxBackgroundColor="@android:color/transparent"
+                    app:hintTextColor="@color/tv_text_hint"
+                    android:hint="@string/download_custom_headers_hint"
+                    android:layout_marginBottom="8dp">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editAddCustomHeaders"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minLines="2"
+                        android:inputType="textMultiLine"
+                        android:textColor="@color/tv_text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:boxBackgroundColor="@android:color/transparent"
+                    app:hintTextColor="@color/tv_text_hint"
+                    android:hint="@string/download_basic_auth_user_hint"
+                    android:layout_marginBottom="8dp">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editAddAuthUser"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:textColor="@color/tv_text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:boxBackgroundColor="@android:color/transparent"
+                    app:hintTextColor="@color/tv_text_hint"
+                    android:hint="@string/download_basic_auth_pass_hint"
+                    app:endIconMode="password_toggle"
+                    android:layout_marginBottom="8dp">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editAddAuthPass"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textPassword"
+                        android:singleLine="true"
+                        android:textColor="@color/tv_text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:boxBackgroundColor="@android:color/transparent"
+                    app:hintTextColor="@color/tv_text_hint"
+                    android:hint="@string/download_expected_checksum_hint"
+                    android:layout_marginBottom="8dp">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editAddExpectedChecksum"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:fontFamily="monospace"
+                        android:textSize="12sp"
+                        android:textColor="@color/tv_text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switchAddScheduled"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:focusable="true"
+                    android:paddingHorizontal="12dp"
+                    android:background="@drawable/selector_tv_button"
+                    android:text="@string/download_add_as_scheduled"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- TV Action Buttons -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
+        android:layout_marginTop="16dp"
         android:gravity="center">
 
         <com.google.android.material.button.MaterialButton

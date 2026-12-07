@@ -559,6 +559,27 @@ class TorrentEngine(private val context: Context) {
         }
     }
 
+    /**
+     * Dynamically applies a global download rate cap in bytes/sec (0 = unlimited).
+     */
+    fun setDownloadSpeedLimit(bytesPerSec: Long) {
+        val clamped = bytesPerSec.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+        runCatching {
+            val sp = org.libtorrent4j.SettingsPack()
+            sp.downloadRateLimit(clamped)
+            sessionManager.applySettings(sp)
+            // Also clear any per-handle limit when resetting to unlimited
+            for (sha1 in activeHashes.values) {
+                runCatching {
+                    val handle = sessionManager.find(sha1)
+                    if (handle != null && handle.isValid) {
+                        handle.setDownloadLimit(clamped)
+                    }
+                }
+            }
+        }
+    }
+
     fun cancel(id: String, deleteFiles: Boolean = true) {
         finishingHashes.add(id)
         lastReannounceTimes.remove(id)

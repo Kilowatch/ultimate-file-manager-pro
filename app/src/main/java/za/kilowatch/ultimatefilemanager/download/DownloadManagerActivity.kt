@@ -2,6 +2,8 @@ package za.kilowatch.ultimatefilemanager.download
 
 import android.app.Activity
 import android.app.Dialog
+import android.app.TimePickerDialog
+import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
@@ -16,12 +18,20 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
+import android.webkit.MimeTypeMap
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.content.FileProvider
+import za.kilowatch.ultimatefilemanager.download.db.DownloadDatabase
+import za.kilowatch.ultimatefilemanager.download.db.DownloadScheduleEntity
+import za.kilowatch.ultimatefilemanager.viewer.ProtectedFileOpener
+import java.util.concurrent.atomic.AtomicBoolean
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -70,6 +80,44 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
     private var activeDirectDownloadDialog: Dialog? = null
     private var activeInterceptExplainDialog: Dialog? = null
     private var activeLegalGateDialog: Dialog? = null
+    private var btnSpeedLimitPill: MaterialButton? = null
+    private var editSearchDownloads: EditText? = null
+    private var spinnerStatusFilter: Spinner? = null
+    private var spinnerCategoryFilter: Spinner? = null
+    private var cardClipboardBanner: View? = null
+    private var txtClipboardUrl: TextView? = null
+    private var statusFilterIndex: Int = 0
+    private var categoryFilterIndex: Int = 0
+    private var searchQuery: String = ""
+    private var dismissedClipboardUrl: String? = null
+    private var activeBatchUrlsEdit: EditText? = null
+    private var activeSecondaryDialog: Dialog? = null
+    private var activeDetailsItemId: String? = null
+    private var activeDetailsStatus: TextView? = null
+    private var activeDetailsProgress: SegmentedProgressView? = null
+    private var activeDetailsTelemetry: TextView? = null
+    private var activeDetailsSegmentsHeader: TextView? = null
+    private var activeDetailsSegmentsList: TextView? = null
+
+    private val batchTxtPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            lifecycleScope.launch {
+                val content = withContext(Dispatchers.IO) {
+                    runCatching {
+                        contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                    }.getOrNull()
+                }
+                if (!content.isNullOrBlank()) {
+                    val edit = activeBatchUrlsEdit
+                    val existing = edit?.text?.toString()?.trim().orEmpty()
+                    val merged = if (existing.isEmpty()) content else "$existing\n$content"
+                    edit?.setText(merged)
+                }
+            }
+        }
+    }
 
     private val defaultBrowserRoleLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -146,6 +194,14 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         txtEmptyTransfers = findViewById(R.id.txtEmptyTransfers)
         switchHttpIntercept = findViewById(R.id.switchHttpIntercept)
         txtHttpInterceptStatus = findViewById(R.id.txtHttpInterceptStatus)
+        btnSpeedLimitPill = findViewById(R.id.btnSpeedLimitPill)
+        editSearchDownloads = findViewById(R.id.editSearchDownloads)
+        spinnerStatusFilter = findViewById(R.id.spinnerStatusFilter)
+        spinnerCategoryFilter = findViewById(R.id.spinnerCategoryFilter)
+        cardClipboardBanner = findViewById(R.id.cardClipboardBanner)
+        txtClipboardUrl = findViewById(R.id.txtClipboardUrl)
+
+        DownloadTransferManager.ensureInitialized(this)
 
         // Ensure PackageManager alias state stays synchronized with saved preference off the main thread
         lifecycleScope.launch(Dispatchers.IO) {
@@ -153,6 +209,11 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         }
 
         findViewById<View>(R.id.btnBack)?.setOnClickListener { finish() }
+        btnSpeedLimitPill?.setOnClickListener { showSpeedLimitDialog() }
+        findViewById<View>(R.id.btnScheduler)?.setOnClickListener { showSchedulerDialog() }
+        findViewById<View>(R.id.btnDownloadSettings)?.setOnClickListener {
+            startActivity(Intent(this, DownloadSettingsActivity::class.java))
+        }
 
         // Setup Top Cards
         findViewById<View>(R.id.cardDirectDownloads)?.setOnClickListener {
@@ -161,6 +222,41 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         findViewById<View>(R.id.cardTorrentDownloads)?.setOnClickListener {
             showTorrentInputDialog()
         }
+        findViewById<View>(R.id.cardBatchDownloads)?.setOnClickListener {
+            showBatchDownloadDialog()
+        }
+
+        // Global queue actions & collapsible filter bar toggle
+        val layoutFiltersBar = findViewById<View>(R.id.layoutFiltersBar)
+        findViewById<View>(R.id.btnToggleFilters)?.setOnClickListener {
+            layoutFiltersBar?.visibility =
+                if (layoutFiltersBar?.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        }
+        findViewById<View>(R.id.btnPauseAll)?.setOnClickListener {
+            DownloadTransferManager.pauseAll()
+        }
+        findViewById<View>(R.id.btnResumeAll)?.setOnClickListener {
+            DownloadTransferManager.resumeAll(this)
+        }
+        findViewById<View>(R.id.btnRetryFailed)?.setOnClickListener {
+            DownloadTransferManager.retryAllFailed(this)
+        }
+
+        // Clipboard capture banner actions
+        findViewById<View>(R.id.btnClipboardDownload)?.setOnClickListener {
+            val url = txtClipboardUrl?.text?.toString()?.trim()
+            cardClipboardBanner?.visibility = View.GONE
+            if (!url.isNullOrBlank()) {
+                dismissedClipboardUrl = url
+                showDirectDownloadInputDialog(preselectedUrl = url)
+            }
+        }
+        findViewById<View>(R.id.btnClipboardDismiss)?.setOnClickListener {
+            dismissedClipboardUrl = txtClipboardUrl?.text?.toString()?.trim()
+            cardClipboardBanner?.visibility = View.GONE
+        }
+
+        setupSearchAndFilters()
 
         // Setup HTTP Download Interception Toggle Card
         findViewById<View>(R.id.cardHttpIntercept)?.setOnClickListener {
@@ -185,7 +281,9 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         adapter = DownloadTransferAdapter(
             isTv = isTv,
             onPauseResumeClicked = { item ->
-                if (item.state == DownloadTransferManager.TransferState.DOWNLOADING) {
+                if (item.state == DownloadTransferManager.TransferState.DOWNLOADING ||
+                    item.state == DownloadTransferManager.TransferState.QUEUED
+                ) {
                     DownloadTransferManager.pauseTransfer(item.id)
                 } else {
                     DownloadTransferManager.resumeTransfer(this, item.id)
@@ -195,6 +293,13 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
                 showDeleteTransferConfirmationDialog(item)
             },
             onItemClicked = { item ->
+                if (item.state == DownloadTransferManager.TransferState.COMPLETED) {
+                    openCompletedFile(item)
+                } else {
+                    showDownloadDetailsDialog(item)
+                }
+            },
+            onMoreClicked = { item ->
                 showTransferActionDialog(item)
             }
         )
@@ -202,6 +307,7 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         recyclerDownloads?.adapter = adapter
 
         updateLocationDisplay()
+        updateSpeedLimitPillUi()
         refreshTransfersList()
 
         // Defer Mandatory Legal Gate check until after onCreate finishes so the activity
@@ -226,6 +332,8 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         DownloadTransferManager.addListener(this)
         updateLocationDisplay()
         updateHttpInterceptToggleUi()
+        updateSpeedLimitPillUi()
+        checkClipboardUrlBanner()
         refreshTransfersList()
     }
 
@@ -241,6 +349,9 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         activeDirectDownloadDialog = null
         activeInterceptExplainDialog?.takeIf { it.isShowing }?.dismiss()
         activeInterceptExplainDialog = null
+        activeSecondaryDialog?.takeIf { it.isShowing }?.dismiss()
+        activeSecondaryDialog = null
+        clearActiveDetailsRefs()
         super.onDestroy()
     }
 
@@ -253,12 +364,18 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
     override fun onTransfersChanged() {
         runOnUiThread {
             refreshTransfersList()
+            activeDetailsItemId?.let { id ->
+                DownloadTransferManager.getTransferById(id)?.let { updateLiveDetailsUi(it) }
+            }
         }
     }
 
     override fun onTransferProgress(item: DownloadTransferManager.TransferItem) {
         runOnUiThread {
             refreshTransfersList()
+            if (activeDetailsItemId == item.id) {
+                updateLiveDetailsUi(item)
+            }
         }
     }
 
@@ -299,20 +416,48 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
     }
 
     private fun refreshTransfersList() {
-        val list = DownloadTransferManager.getAllTransfers()
-        adapter?.submitList(list)
-        layoutEmptyContainer?.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
-        recyclerDownloads?.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
+        val allList = DownloadTransferManager.getAllTransfers()
+        val filtered = allList.filter { item ->
+            val statusMatches = when (statusFilterIndex) {
+                1 -> item.state == DownloadTransferManager.TransferState.DOWNLOADING
+                2 -> item.state == DownloadTransferManager.TransferState.QUEUED ||
+                    item.state == DownloadTransferManager.TransferState.SCHEDULED ||
+                    item.isConstraintQueued()
+                3 -> item.state == DownloadTransferManager.TransferState.PAUSED
+                4 -> item.state == DownloadTransferManager.TransferState.COMPLETED
+                5 -> item.state == DownloadTransferManager.TransferState.ERROR
+                else -> true
+            }
+            val categoryMatches = when (categoryFilterIndex) {
+                1 -> item.category == DownloadCategoryMatcher.DownloadCategory.COMPRESSED.name
+                2 -> item.category == DownloadCategoryMatcher.DownloadCategory.DOCUMENTS.name
+                3 -> item.category == DownloadCategoryMatcher.DownloadCategory.MUSIC.name
+                4 -> item.category == DownloadCategoryMatcher.DownloadCategory.PROGRAMS.name
+                5 -> item.category == DownloadCategoryMatcher.DownloadCategory.VIDEOS.name
+                6 -> item.category == DownloadCategoryMatcher.DownloadCategory.IMAGES.name
+                7 -> item.category == DownloadCategoryMatcher.DownloadCategory.OTHER.name
+                else -> true
+            }
+            val queryMatches = searchQuery.isBlank() ||
+                item.title.contains(searchQuery, ignoreCase = true) ||
+                item.sourceUriOrUrl.contains(searchQuery, ignoreCase = true)
 
-        val activeCount = list.count { it.state == DownloadTransferManager.TransferState.DOWNLOADING }
-        val totalSpeed = list.sumOf { it.speedBytesPerSec }
+            statusMatches && categoryMatches && queryMatches
+        }
+
+        adapter?.submitList(filtered)
+        layoutEmptyContainer?.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+        recyclerDownloads?.visibility = if (filtered.isEmpty()) View.GONE else View.VISIBLE
+
+        val activeCount = allList.count { it.state == DownloadTransferManager.TransferState.DOWNLOADING }
+        val totalSpeed = allList.sumOf { it.speedBytesPerSec }
         txtSubtitle?.text = when {
-            list.isEmpty() -> getString(R.string.download_no_transfers)
+            allList.isEmpty() -> getString(R.string.download_no_transfers)
             activeCount > 0 -> {
                 val speedStr = formatSpeed(totalSpeed)
                 if (totalSpeed > 0) "$activeCount downloading • $speedStr" else "$activeCount downloading"
             }
-            else -> "${list.size} transfers"
+            else -> "${allList.size} transfers"
         }
     }
 
@@ -571,9 +716,36 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         val btnChangeLoc = dialogView.findViewById<View>(R.id.btnChangeLocation)
         val btnStart = dialogView.findViewById<MaterialButton>(R.id.btnStartDownload)
         val btnCancel = dialogView.findViewById<MaterialButton>(R.id.btnCancel)
+        val btnToggleAdvanced = dialogView.findViewById<MaterialButton>(R.id.btnToggleAdvanced)
+        val layoutAdvanced = dialogView.findViewById<View>(R.id.layoutAdvancedOptions)
+        val editCustomName = dialogView.findViewById<EditText>(R.id.editCustomFileName)
+        val spinnerSegments = dialogView.findViewById<Spinner>(R.id.spinnerAddSegments)
+        val editSpeedKb = dialogView.findViewById<EditText>(R.id.editAddSpeedLimitKb)
+        val editReferer = dialogView.findViewById<EditText>(R.id.editAddReferer)
+        val editCookie = dialogView.findViewById<EditText>(R.id.editAddCookie)
+        val editUa = dialogView.findViewById<EditText>(R.id.editAddUserAgent)
+        val editCustomHeaders = dialogView.findViewById<EditText>(R.id.editAddCustomHeaders)
+        val editAuthUser = dialogView.findViewById<EditText>(R.id.editAddAuthUser)
+        val editAuthPass = dialogView.findViewById<EditText>(R.id.editAddAuthPass)
+        val editExpectedChecksum = dialogView.findViewById<EditText>(R.id.editAddExpectedChecksum)
+        val switchScheduled = dialogView.findViewById<SwitchMaterial>(R.id.switchAddScheduled)
+
+        val segmentOptions = listOf(1, 2, 4, 6, 8, 12, 16)
+        if (spinnerSegments != null) {
+            setupUfmSpinner(spinnerSegments, segmentOptions.map { "$it" })
+            val defSeg = DownloadPreferencesManager.getDefaultSegments(this)
+            spinnerSegments.setSelection(segmentOptions.indexOf(defSeg).takeIf { it >= 0 } ?: 4, false)
+        }
+
+        btnToggleAdvanced?.setOnClickListener {
+            layoutAdvanced?.visibility = if (layoutAdvanced?.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        }
 
         if (!preselectedUrl.isNullOrBlank()) {
             editUrl?.setText(preselectedUrl)
+        } else if (DownloadPreferencesManager.isClipboardCaptureEnabled(this)) {
+            val clipUrl = readValidClipboardUrl()
+            if (clipUrl != null) editUrl?.setText(clipUrl)
         }
 
         txtLocation?.text = DownloadPreferencesManager.getDownloadDir(this).absolutePath
@@ -611,39 +783,91 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
                 return@setOnClickListener
             }
 
-            val targetDir = DownloadPreferencesManager.getDownloadDir(this)
-            val fileName = HttpDownloadUrlExtractor.extractSafeFileName(url)
-            val destFile = File(targetDir, fileName)
+            val baseDir = DownloadPreferencesManager.getDownloadDir(this)
+            val customName = editCustomName?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            val fileName = SegmentSplitter.sanitizeFileName(customName)
+                ?: HttpDownloadUrlExtractor.extractSafeFileName(url)
+            val chosenSegments = segmentOptions.getOrElse(spinnerSegments?.selectedItemPosition ?: 4) {
+                DownloadPreferencesManager.getDefaultSegments(this)
+            }
+            val perItemSpeedBps = (editSpeedKb?.text?.toString()?.trim()?.toLongOrNull() ?: 0L) * 1024L
+            val headers = DownloadCredentialStore.HttpRequestHeaders(
+                userAgent = editUa?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() },
+                referer = editReferer?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() },
+                cookie = editCookie?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() },
+                basicAuthUser = editAuthUser?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() },
+                basicAuthPassword = editAuthPass?.text?.toString()?.takeIf { it.isNotEmpty() },
+                customHeaders = DownloadCredentialStore.parseCustomHeadersText(editCustomHeaders?.text?.toString())
+            )
+            val expectedHash = editExpectedChecksum?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            val inferredAlgo = DownloadChecksumVerifier.Algorithm.inferFromHash(expectedHash)?.jcaName
+            val addScheduled = switchScheduled?.isChecked == true
 
-            if (destFile.exists()) {
-                lifecycleScope.launch {
-                    val action = TransferConflictHelper.showConflictDialog(
-                        activity = this@DownloadManagerActivity,
-                        fileName = fileName,
-                        isFolder = destFile.isDirectory,
-                        destSizeBytes = destFile.length(),
-                        applyToAllRef = booleanArrayOf(false)
-                    )
-                    when (action) {
-                        TransferConflictHelper.ConflictAction.OVERWRITE -> {
-                            destFile.delete()
-                            DownloadTransferManager.startHttpDownload(this@DownloadManagerActivity, url, targetDir, fileName)
-                            dialog.dismiss()
-                        }
-                        TransferConflictHelper.ConflictAction.KEEP_BOTH -> {
-                            val unique = TransferConflictHelper.uniqueLocalFile(targetDir, fileName, this@DownloadManagerActivity)
-                            DownloadTransferManager.startHttpDownload(this@DownloadManagerActivity, url, targetDir, unique.name)
-                            dialog.dismiss()
-                        }
-                        TransferConflictHelper.ConflictAction.SKIP,
-                        TransferConflictHelper.ConflictAction.CANCEL -> {
-                            // Leave dialog open or user cancelled
+            val baseOptions = DownloadTransferManager.HttpAddOptions(
+                targetFolder = baseDir,
+                customFileName = fileName,
+                segmentCount = chosenSegments,
+                speedLimitBytesPerSec = perItemSpeedBps,
+                headers = headers,
+                expectedChecksum = expectedHash,
+                expectedChecksumAlgo = inferredAlgo,
+                addAsScheduled = addScheduled
+            )
+
+            val resolvedDir = DownloadCategoryMatcher.resolveTargetDirectory(
+                baseDir = baseDir,
+                fileName = fileName,
+                autoCategorizeEnabled = DownloadPreferencesManager.isAutoCategorizeEnabled(this),
+                rulesJson = DownloadPreferencesManager.getCategoryRulesJson(this)
+            )
+            val destFile = File(resolvedDir, fileName)
+            val dupPolicy = DownloadPreferencesManager.getDuplicatePolicy(this)
+
+            fun proceedEnqueue() {
+                if (destFile.exists() && dupPolicy == DownloadPreferencesManager.DuplicatePolicy.ASK) {
+                    lifecycleScope.launch {
+                        val action = TransferConflictHelper.showConflictDialog(
+                            activity = this@DownloadManagerActivity,
+                            fileName = fileName,
+                            isFolder = destFile.isDirectory,
+                            destSizeBytes = destFile.length(),
+                            applyToAllRef = booleanArrayOf(false)
+                        )
+                        when (action) {
+                            TransferConflictHelper.ConflictAction.OVERWRITE -> {
+                                DownloadTransferManager.startHttpDownload(
+                                    this@DownloadManagerActivity,
+                                    url,
+                                    baseOptions.copy(duplicatePolicyOverride = DownloadPreferencesManager.DuplicatePolicy.OVERWRITE)
+                                )
+                                dialog.dismiss()
+                            }
+                            TransferConflictHelper.ConflictAction.KEEP_BOTH -> {
+                                DownloadTransferManager.startHttpDownload(
+                                    this@DownloadManagerActivity,
+                                    url,
+                                    baseOptions.copy(duplicatePolicyOverride = DownloadPreferencesManager.DuplicatePolicy.AUTO_RENAME)
+                                )
+                                dialog.dismiss()
+                            }
+                            TransferConflictHelper.ConflictAction.SKIP,
+                            TransferConflictHelper.ConflictAction.CANCEL -> Unit
                         }
                     }
+                } else {
+                    DownloadTransferManager.startHttpDownload(this, url, baseOptions)
+                    dialog.dismiss()
                 }
+            }
+
+            if (DownloadTransferManager.hasActiveOrQueuedUrl(url)) {
+                MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
+                    .setMessage(R.string.download_duplicate_url_warning)
+                    .setPositiveButton(R.string.download_action_start) { _, _ -> proceedEnqueue() }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
             } else {
-                DownloadTransferManager.startHttpDownload(this, url, targetDir, fileName)
-                dialog.dismiss()
+                proceedEnqueue()
             }
         }
 
@@ -1147,8 +1371,13 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
 
         val stateStr = when (item.state) {
             DownloadTransferManager.TransferState.DOWNLOADING -> "${getString(R.string.download_state_downloading)} (${item.progressPercent}%)"
+            DownloadTransferManager.TransferState.QUEUED -> getString(R.string.download_state_queued)
+            DownloadTransferManager.TransferState.SCHEDULED -> getString(R.string.download_state_scheduled)
             DownloadTransferManager.TransferState.PAUSED -> getString(R.string.download_state_paused)
-            DownloadTransferManager.TransferState.QUEUED_WIFI -> getString(R.string.download_state_queued)
+            DownloadTransferManager.TransferState.QUEUED_WIFI -> getString(R.string.download_state_waiting_wifi)
+            DownloadTransferManager.TransferState.QUEUED_CHARGING -> getString(R.string.download_state_waiting_charging)
+            DownloadTransferManager.TransferState.QUEUED_BATTERY -> getString(R.string.download_state_waiting_battery)
+            DownloadTransferManager.TransferState.QUEUED_ROAMING -> getString(R.string.download_state_waiting_roaming)
             DownloadTransferManager.TransferState.COMPLETED -> getString(R.string.download_state_completed)
             DownloadTransferManager.TransferState.ERROR -> "${getString(R.string.download_state_error)}: ${item.errorMessage ?: ""}"
         }
@@ -1174,23 +1403,34 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
         if (item.state == DownloadTransferManager.TransferState.COMPLETED) {
-            btnPauseResume?.visibility = View.GONE
-        } else if (item.state == DownloadTransferManager.TransferState.PAUSED ||
-            item.state == DownloadTransferManager.TransferState.QUEUED_WIFI) {
-            btnPauseResume?.text = getString(R.string.transfer_action_resume)
-            btnPauseResume?.setIconResource(R.drawable.ic_play)
-        } else {
-            btnPauseResume?.text = getString(R.string.transfer_action_pause)
-            btnPauseResume?.setIconResource(R.drawable.ic_pause)
-        }
-
-        btnPauseResume?.setOnClickListener {
-            if (item.state == DownloadTransferManager.TransferState.DOWNLOADING) {
-                DownloadTransferManager.pauseTransfer(item.id)
-            } else {
-                DownloadTransferManager.resumeTransfer(this, item.id)
+            btnPauseResume?.text = getString(R.string.download_action_details)
+            btnPauseResume?.setIconResource(R.drawable.ic_view_list)
+            btnPauseResume?.setOnClickListener {
+                dialog.dismiss()
+                showDownloadDetailsDialog(item)
             }
-            dialog.dismiss()
+        } else {
+            val isPausedOrWaiting = item.state == DownloadTransferManager.TransferState.PAUSED ||
+                item.state == DownloadTransferManager.TransferState.SCHEDULED ||
+                item.state == DownloadTransferManager.TransferState.ERROR ||
+                item.isConstraintQueued()
+            if (isPausedOrWaiting) {
+                btnPauseResume?.text = getString(R.string.transfer_action_resume)
+                btnPauseResume?.setIconResource(R.drawable.ic_play)
+            } else {
+                btnPauseResume?.text = getString(R.string.transfer_action_pause)
+                btnPauseResume?.setIconResource(R.drawable.ic_pause)
+            }
+            btnPauseResume?.setOnClickListener {
+                if (item.state == DownloadTransferManager.TransferState.DOWNLOADING ||
+                    item.state == DownloadTransferManager.TransferState.QUEUED
+                ) {
+                    DownloadTransferManager.pauseTransfer(item.id)
+                } else {
+                    DownloadTransferManager.resumeTransfer(this, item.id)
+                }
+                dialog.dismiss()
+            }
         }
 
         btnOpenFolder?.setOnClickListener {
@@ -1280,5 +1520,722 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
                 android.view.WindowManager.LayoutParams.WRAP_CONTENT
             )
         }
+    }
+
+    // ── IDM Filters, Clipboard & Completed File Open ────────────────────────
+
+    private fun setupSearchAndFilters() {
+        val statusLabels = listOf(
+            getString(R.string.download_filter_all),
+            getString(R.string.download_filter_active),
+            getString(R.string.download_filter_queued),
+            getString(R.string.download_filter_paused),
+            getString(R.string.download_filter_completed),
+            getString(R.string.download_filter_failed)
+        )
+        spinnerStatusFilter?.let { spinner ->
+            setupUfmSpinner(spinner, statusLabels)
+            spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    statusFilterIndex = position
+                    refreshTransfersList()
+                }
+                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            }
+        }
+
+        val categoryLabels = listOf(
+            getString(R.string.download_cat_all),
+            getString(R.string.download_cat_compressed),
+            getString(R.string.download_cat_documents),
+            getString(R.string.download_cat_music),
+            getString(R.string.download_cat_programs),
+            getString(R.string.download_cat_videos),
+            getString(R.string.download_cat_images),
+            getString(R.string.download_cat_other)
+        )
+        spinnerCategoryFilter?.let { spinner ->
+            setupUfmSpinner(spinner, categoryLabels)
+            spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    categoryFilterIndex = position
+                    refreshTransfersList()
+                }
+                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            }
+        }
+
+        editSearchDownloads?.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                searchQuery = s?.toString()?.trim().orEmpty()
+                refreshTransfersList()
+            }
+        })
+    }
+
+    private fun updateSpeedLimitPillUi() {
+        val enabled = DownloadPreferencesManager.isSpeedLimitEnabled(this)
+        val bps = DownloadPreferencesManager.getGlobalSpeedLimitBps(this)
+        btnSpeedLimitPill?.text = if (enabled && bps > 0L) {
+            getString(R.string.download_speed_limit_pill_on, formatSpeed(bps))
+        } else {
+            getString(R.string.download_speed_limit_pill_off)
+        }
+    }
+
+    private fun readValidClipboardUrl(): String? {
+        val clip = (getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)?.primaryClip
+            ?: return null
+        if (clip.itemCount <= 0) return null
+        val raw = clip.getItemAt(0).text?.toString()?.trim() ?: return null
+        return HttpDownloadUrlExtractor.extractHttpUrl(raw)
+    }
+
+    private fun checkClipboardUrlBanner() {
+        if (!DownloadPreferencesManager.isClipboardCaptureEnabled(this)) {
+            cardClipboardBanner?.visibility = View.GONE
+            return
+        }
+        val url = readValidClipboardUrl()
+        if (url != null && url != dismissedClipboardUrl && !DownloadTransferManager.hasActiveOrQueuedUrl(url)) {
+            txtClipboardUrl?.text = url
+            cardClipboardBanner?.visibility = View.VISIBLE
+        } else {
+            cardClipboardBanner?.visibility = View.GONE
+        }
+    }
+
+    private fun openCompletedFile(item: DownloadTransferManager.TransferItem) {
+        val target = File(item.targetFolder, item.title)
+        if (!target.exists()) {
+            showDownloadDetailsDialog(item)
+            return
+        }
+        if (target.isDirectory) {
+            showTransferActionDialog(item)
+            return
+        }
+        ProtectedFileOpener.openFile(
+            activity = this,
+            scope = lifecycleScope,
+            file = target
+        ) { fallbackFile ->
+            runCatching {
+                val uri = FileProvider.getUriForFile(this, "${packageName}.fileprovider", fallbackFile)
+                val ext = fallbackFile.extension.lowercase()
+                val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "*/*"
+                val viewIntent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, mime)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                startActivity(Intent.createChooser(viewIntent, fallbackFile.name))
+            }.onFailure {
+                Toast.makeText(this, "No app available to open ${fallbackFile.name}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    // ── Batch Downloads Dialog ──────────────────────────────────────────────
+
+    private fun showBatchDownloadDialog() {
+        val layoutRes = if (isTv) R.layout.dialog_batch_download_tv else R.layout.dialog_batch_download
+        val view = LayoutInflater.from(this).inflate(layoutRes, null, false)
+        val editUrls = view.findViewById<EditText>(R.id.editBatchUrls)
+        val txtPreview = view.findViewById<TextView>(R.id.txtBatchPreview)
+        val btnImportTxt = view.findViewById<MaterialButton>(R.id.btnBatchImportTxt)
+        val switchScheduled = view.findViewById<SwitchMaterial>(R.id.switchBatchScheduled)
+        val btnStart = view.findViewById<MaterialButton>(R.id.btnBatchStart)
+        val btnCancel = view.findViewById<MaterialButton>(R.id.btnCancel)
+
+        activeBatchUrlsEdit = editUrls
+
+        fun updatePreview(raw: String) {
+            val result = BatchUrlExpander.parseLines(raw)
+            txtPreview?.text = when {
+                result.truncatedByCap -> getString(R.string.download_batch_preview_capped, result.validUrls.size)
+                result.invalidLines.isNotEmpty() -> getString(
+                    R.string.download_batch_preview_mixed,
+                    result.validUrls.size,
+                    result.invalidLines.size
+                )
+                else -> getString(R.string.download_batch_preview_valid, result.validUrls.size)
+            }
+        }
+
+        editUrls?.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) = updatePreview(s?.toString().orEmpty())
+        })
+        updatePreview("")
+
+        btnImportTxt?.setOnClickListener {
+            batchTxtPickerLauncher.launch(arrayOf("text/plain", "*/*"))
+        }
+
+        val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
+            .setView(view)
+            .create()
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        btnStart?.setOnClickListener {
+            val parsed = BatchUrlExpander.parseLines(editUrls?.text?.toString().orEmpty())
+            if (parsed.validUrls.isEmpty()) {
+                Toast.makeText(this, R.string.download_batch_empty_error, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val added = DownloadTransferManager.enqueueBatchDownloads(
+                context = this,
+                urls = parsed.validUrls,
+                targetFolder = DownloadPreferencesManager.getDownloadDir(this),
+                addAsScheduled = switchScheduled?.isChecked == true
+            )
+            Toast.makeText(this, getString(R.string.download_batch_enqueued, added), Toast.LENGTH_SHORT).show()
+            dialog.dismiss()
+        }
+
+        btnCancel?.setOnClickListener { dialog.dismiss() }
+        dialog.setOnDismissListener {
+            if (activeBatchUrlsEdit === editUrls) activeBatchUrlsEdit = null
+            if (activeSecondaryDialog === dialog) activeSecondaryDialog = null
+        }
+
+        activeSecondaryDialog?.takeIf { it.isShowing }?.dismiss()
+        activeSecondaryDialog = dialog
+        dialog.show()
+        if (isTv) {
+            dialog.window?.setLayout(
+                (resources.displayMetrics.widthPixels * 0.55).toInt(),
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+    }
+
+    // ── Global Speed Limit Dialog ───────────────────────────────────────────
+
+    private fun showSpeedLimitDialog() {
+        val layoutRes = if (isTv) R.layout.dialog_download_speed_limit_tv else R.layout.dialog_download_speed_limit
+        val view = LayoutInflater.from(this).inflate(layoutRes, null, false)
+        val switchEnabled = view.findViewById<SwitchMaterial>(R.id.switchSpeedLimitEnabled)
+        val editKb = view.findViewById<EditText>(R.id.editSpeedLimitKb)
+
+        switchEnabled?.isChecked = DownloadPreferencesManager.isSpeedLimitEnabled(this)
+        val currentKb = DownloadPreferencesManager.getGlobalSpeedLimitBps(this) / 1024L
+        if (currentKb > 0L) editKb?.setText(currentKb.toString())
+
+        val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
+            .setView(view)
+            .create()
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        view.findViewById<View>(R.id.btnPresetMax)?.setOnClickListener {
+            switchEnabled?.isChecked = false
+            editKb?.setText("0")
+            DownloadTransferManager.setGlobalSpeedLimit(this, 0L, false)
+            updateSpeedLimitPillUi()
+            dialog.dismiss()
+        }
+        view.findViewById<View>(R.id.btnPreset500K)?.setOnClickListener {
+            switchEnabled?.isChecked = true; editKb?.setText("500")
+        }
+        view.findViewById<View>(R.id.btnPreset1M)?.setOnClickListener {
+            switchEnabled?.isChecked = true; editKb?.setText("1024")
+        }
+        view.findViewById<View>(R.id.btnPreset5M)?.setOnClickListener {
+            switchEnabled?.isChecked = true; editKb?.setText("5120")
+        }
+        view.findViewById<View>(R.id.btnPreset10M)?.setOnClickListener {
+            switchEnabled?.isChecked = true; editKb?.setText("10240")
+        }
+
+        view.findViewById<View>(R.id.btnApplySpeedLimit)?.setOnClickListener {
+            val kb = editKb?.text?.toString()?.trim()?.toLongOrNull()?.coerceAtLeast(0L) ?: 0L
+            val enabled = switchEnabled?.isChecked == true && kb > 0L
+            DownloadTransferManager.setGlobalSpeedLimit(this, kb * 1024L, enabled)
+            updateSpeedLimitPillUi()
+            dialog.dismiss()
+        }
+        view.findViewById<View>(R.id.btnCancel)?.setOnClickListener { dialog.dismiss() }
+        dialog.setOnDismissListener { if (activeSecondaryDialog === dialog) activeSecondaryDialog = null }
+
+        activeSecondaryDialog?.takeIf { it.isShowing }?.dismiss()
+        activeSecondaryDialog = dialog
+        dialog.show()
+        if (isTv) {
+            dialog.window?.setLayout(
+                (resources.displayMetrics.widthPixels * 0.50).toInt(),
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+    }
+
+    // ── Scheduler Dialog ────────────────────────────────────────────────────
+
+    private fun showSchedulerDialog() {
+        lifecycleScope.launch {
+            val existing = withContext(Dispatchers.IO) {
+                DownloadDatabase.getInstance(applicationContext).downloadDao().getScheduleSync()
+            } ?: DownloadScheduleEntity()
+
+            if (isFinishing || isDestroyed) return@launch
+
+            val layoutRes = if (isTv) R.layout.dialog_download_scheduler_tv else R.layout.dialog_download_scheduler
+            val view = LayoutInflater.from(this@DownloadManagerActivity).inflate(layoutRes, null, false)
+
+            val switchEnabled = view.findViewById<SwitchMaterial>(R.id.switchScheduleEnabled)
+            val btnStartTime = view.findViewById<MaterialButton>(R.id.btnPickStartTime)
+            val switchStop = view.findViewById<SwitchMaterial>(R.id.switchStopEnabled)
+            val rowStopTime = view.findViewById<View>(R.id.rowStopTime)
+            val btnStopTime = view.findViewById<MaterialButton>(R.id.btnPickStopTime)
+            val spinnerRecurrence = view.findViewById<Spinner>(R.id.spinnerScheduleRecurrence)
+            val rowDays = view.findViewById<View>(R.id.rowScheduleDays)
+
+            val dayButtons = listOf(
+                view.findViewById<MaterialButton>(R.id.btnDayMon),
+                view.findViewById<MaterialButton>(R.id.btnDayTue),
+                view.findViewById<MaterialButton>(R.id.btnDayWed),
+                view.findViewById<MaterialButton>(R.id.btnDayThu),
+                view.findViewById<MaterialButton>(R.id.btnDayFri),
+                view.findViewById<MaterialButton>(R.id.btnDaySat),
+                view.findViewById<MaterialButton>(R.id.btnDaySun)
+            )
+
+            var startHour = existing.startHour
+            var startMin = existing.startMinute
+            var stopHour = existing.stopHour
+            var stopMin = existing.stopMinute
+            var daysMask = existing.daysMask
+
+            fun formatHm(h: Int, m: Int) = String.format("%02d:%02d", h, m)
+
+            switchEnabled?.isChecked = existing.enabled
+            btnStartTime?.text = formatHm(startHour, startMin)
+            switchStop?.isChecked = existing.stopEnabled
+            rowStopTime?.visibility = if (existing.stopEnabled) View.VISIBLE else View.GONE
+            btnStopTime?.text = formatHm(stopHour, stopMin)
+
+            switchStop?.setOnCheckedChangeListener { _, checked ->
+                rowStopTime?.visibility = if (checked) View.VISIBLE else View.GONE
+            }
+
+            btnStartTime?.setOnClickListener {
+                TimePickerDialog(this@DownloadManagerActivity, { _, h, m ->
+                    startHour = h; startMin = m
+                    btnStartTime.text = formatHm(h, m)
+                }, startHour, startMin, true).show()
+            }
+
+            btnStopTime?.setOnClickListener {
+                TimePickerDialog(this@DownloadManagerActivity, { _, h, m ->
+                    stopHour = h; stopMin = m
+                    btnStopTime.text = formatHm(h, m)
+                }, stopHour, stopMin, true).show()
+            }
+
+            val recurrences = listOf(
+                DownloadScheduleWorker.RECURRENCE_ONCE,
+                DownloadScheduleWorker.RECURRENCE_DAILY,
+                DownloadScheduleWorker.RECURRENCE_WEEKLY
+            )
+            val recLabels = listOf(
+                getString(R.string.download_scheduler_once),
+                getString(R.string.download_scheduler_daily),
+                getString(R.string.download_scheduler_weekly)
+            )
+            if (spinnerRecurrence != null) {
+                setupUfmSpinner(spinnerRecurrence, recLabels)
+                val recIdx = recurrences.indexOf(existing.recurrence).coerceAtLeast(0)
+                spinnerRecurrence.setSelection(recIdx, false)
+                rowDays?.visibility = if (recurrences[recIdx] == DownloadScheduleWorker.RECURRENCE_WEEKLY) View.VISIBLE else View.GONE
+                spinnerRecurrence.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                    override fun onItemSelected(parent: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                        rowDays?.visibility = if (recurrences[pos] == DownloadScheduleWorker.RECURRENCE_WEEKLY) View.VISIBLE else View.GONE
+                    }
+                    override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+                }
+            }
+
+            dayButtons.forEachIndexed { idx, btn ->
+                val bit = 1 shl idx
+                val checked = (daysMask and bit) != 0
+                btn?.isChecked = checked
+                btn?.isSelected = checked
+                btn?.setOnClickListener {
+                    daysMask = daysMask xor bit
+                    val nowChecked = (daysMask and bit) != 0
+                    btn.isChecked = nowChecked
+                    btn.isSelected = nowChecked
+                }
+            }
+
+            val dialog = MaterialAlertDialogBuilder(this@DownloadManagerActivity, R.style.UFM_Dialog)
+                .setView(view)
+                .create()
+            dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+            view.findViewById<View>(R.id.btnSaveSchedule)?.setOnClickListener {
+                val chosenRec = recurrences.getOrElse(spinnerRecurrence?.selectedItemPosition ?: 1) {
+                    DownloadScheduleWorker.RECURRENCE_DAILY
+                }
+                val updated = DownloadScheduleEntity(
+                    id = 1,
+                    enabled = switchEnabled?.isChecked == true,
+                    startHour = startHour,
+                    startMinute = startMin,
+                    stopEnabled = switchStop?.isChecked == true,
+                    stopHour = stopHour,
+                    stopMinute = stopMin,
+                    recurrence = chosenRec,
+                    daysMask = if (daysMask and 0x7F == 0) 0x7F else (daysMask and 0x7F)
+                )
+                lifecycleScope.launch(Dispatchers.IO) {
+                    DownloadDatabase.getInstance(applicationContext).downloadDao().upsertScheduleSync(updated)
+                    DownloadScheduleWorker.scheduleFromDb(applicationContext)
+                }
+                Toast.makeText(this@DownloadManagerActivity, R.string.download_scheduler_saved, Toast.LENGTH_SHORT).show()
+                dialog.dismiss()
+            }
+
+            view.findViewById<View>(R.id.btnCancel)?.setOnClickListener { dialog.dismiss() }
+            dialog.show()
+            if (isTv) {
+                dialog.window?.setLayout(
+                    (resources.displayMetrics.widthPixels * 0.55).toInt(),
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            }
+        }
+    }
+
+    // ── Download Details Dialog ─────────────────────────────────────────────
+
+    private fun showDownloadDetailsDialog(item: DownloadTransferManager.TransferItem) {
+        val layoutRes = if (isTv) R.layout.dialog_download_details_tv else R.layout.dialog_download_details
+        val view = LayoutInflater.from(this).inflate(layoutRes, null, false)
+
+        val txtStatus = view.findViewById<TextView>(R.id.txtDetailsStatus)
+        val segProgress = view.findViewById<SegmentedProgressView>(R.id.segmentedProgressDetails)
+        val txtTelemetry = view.findViewById<TextView>(R.id.txtDetailsTelemetry)
+        val txtSegHeader = view.findViewById<TextView>(R.id.txtDetailsSegmentsHeader)
+        val txtSegList = view.findViewById<TextView>(R.id.txtDetailsSegmentsList)
+
+        activeDetailsItemId = item.id
+        activeDetailsStatus = txtStatus
+        activeDetailsProgress = segProgress
+        activeDetailsTelemetry = txtTelemetry
+        activeDetailsSegmentsHeader = txtSegHeader
+        activeDetailsSegmentsList = txtSegList
+
+        view.findViewById<TextView>(R.id.txtDetailsTitle)?.text = item.title
+        updateLiveDetailsUi(item)
+
+        view.findViewById<TextView>(R.id.txtDetailsRangeStatus)?.text = if (item.supportsRange) {
+            getString(R.string.download_details_range_yes)
+        } else {
+            getString(R.string.download_details_range_no)
+        }
+
+        val headersSummary = DownloadCredentialStore.redactedSummary(
+            DownloadCredentialStore.decryptHeaders(item.encryptedHeadersJson)
+        )
+        view.findViewById<TextView>(R.id.txtDetailsHeadersSummary)?.text =
+            getString(R.string.download_details_headers, headersSummary)
+
+        view.findViewById<TextView>(R.id.txtDetailsPath)?.text =
+            File(item.targetFolder, item.title).absolutePath
+
+        val mismatchBanner = view.findViewById<View>(R.id.txtValidatorMismatchBanner)
+        val btnRestartZero = view.findViewById<MaterialButton>(R.id.btnDetailsRestartZero)
+        if (item.isValidatorMismatch) {
+            mismatchBanner?.visibility = View.VISIBLE
+            btnRestartZero?.visibility = View.VISIBLE
+        }
+
+        val priorities = listOf(
+            DownloadTransferManager.TransferPriority.HIGH,
+            DownloadTransferManager.TransferPriority.NORMAL,
+            DownloadTransferManager.TransferPriority.LOW
+        )
+        val priorityLabels = listOf(
+            getString(R.string.download_priority_high),
+            getString(R.string.download_priority_normal),
+            getString(R.string.download_priority_low)
+        )
+        val spinnerPriority = view.findViewById<Spinner>(R.id.spinnerDetailsPriority)
+        if (spinnerPriority != null) {
+            setupUfmSpinner(spinnerPriority, priorityLabels)
+            spinnerPriority.setSelection(priorities.indexOf(item.priority).coerceAtLeast(0), false)
+        }
+
+        val editSpeedKb = view.findViewById<EditText>(R.id.editDetailsSpeedLimitKb)
+        if (item.speedLimitBytesPerSec > 0L) {
+            editSpeedKb?.setText((item.speedLimitBytesPerSec / 1024L).toString())
+        }
+
+        view.findViewById<TextView>(R.id.txtDetailsSegmentsHeader)?.text =
+            getString(R.string.download_details_segments, item.segments.size)
+        view.findViewById<TextView>(R.id.txtDetailsSegmentsList)?.text = if (item.segments.isEmpty()) {
+            "—"
+        } else {
+            item.segments.joinToString("\n") { seg ->
+                val pct = (seg.progressFraction * 100f).toInt()
+                "#${seg.index + 1}: $pct% (${formatBytes(seg.downloadedBytes)}) [${seg.status.name}]"
+            }
+        }
+
+        view.findViewById<TextView>(R.id.txtDetailsErrorHistory)?.text = if (item.errorHistory.isEmpty()) {
+            getString(R.string.download_details_no_errors)
+        } else {
+            item.errorHistory.joinToString("\n")
+        }
+
+        val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
+            .setView(view)
+            .create()
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        val btnRefreshUrl = view.findViewById<View>(R.id.btnDetailsRefreshUrl)
+        btnRefreshUrl?.visibility = if (item.type == DownloadTransferManager.TransferType.DIRECT_HTTP &&
+            item.state != DownloadTransferManager.TransferState.COMPLETED
+        ) View.VISIBLE else View.GONE
+        btnRefreshUrl?.setOnClickListener {
+            dialog.dismiss()
+            showRefreshUrlDialog(item)
+        }
+
+        val btnChecksum = view.findViewById<View>(R.id.btnDetailsChecksum)
+        btnChecksum?.visibility = if (item.state == DownloadTransferManager.TransferState.COMPLETED) View.VISIBLE else View.GONE
+        btnChecksum?.setOnClickListener {
+            dialog.dismiss()
+            showChecksumDialog(item)
+        }
+
+        btnRestartZero?.setOnClickListener {
+            DownloadTransferManager.resumeTransfer(this, item.id, resetOnValidatorMismatch = true)
+            dialog.dismiss()
+        }
+
+        view.findViewById<View>(R.id.btnDetailsPrimary)?.setOnClickListener {
+            val chosenPriority = priorities.getOrElse(spinnerPriority?.selectedItemPosition ?: 1) {
+                DownloadTransferManager.TransferPriority.NORMAL
+            }
+            DownloadTransferManager.setPriority(item.id, chosenPriority)
+            val kb = editSpeedKb?.text?.toString()?.trim()?.toLongOrNull()?.coerceAtLeast(0L) ?: 0L
+            DownloadTransferManager.setItemSpeedLimit(item.id, kb * 1024L)
+            dialog.dismiss()
+        }
+
+        view.findViewById<View>(R.id.btnCancel)?.setOnClickListener { dialog.dismiss() }
+        dialog.setOnDismissListener {
+            if (activeSecondaryDialog === dialog) activeSecondaryDialog = null
+            if (activeDetailsItemId == item.id) clearActiveDetailsRefs()
+        }
+
+        activeSecondaryDialog?.takeIf { it.isShowing }?.dismiss()
+        activeSecondaryDialog = dialog
+        dialog.show()
+        if (isTv) {
+            dialog.window?.setLayout(
+                (resources.displayMetrics.widthPixels * 0.56).toInt(),
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+    }
+
+    // ── Refresh Expired URL Dialog ──────────────────────────────────────────
+
+    private fun showRefreshUrlDialog(item: DownloadTransferManager.TransferItem) {
+        val layoutRes = if (isTv) R.layout.dialog_download_refresh_url_tv else R.layout.dialog_download_refresh_url
+        val view = LayoutInflater.from(this).inflate(layoutRes, null, false)
+
+        view.findViewById<TextView>(R.id.txtRefreshSubtitle)?.text =
+            getString(R.string.download_refresh_url_subtitle, formatBytes(item.downloadedBytes))
+        val editUrl = view.findViewById<EditText>(R.id.editRefreshUrl)
+        val editCookie = view.findViewById<EditText>(R.id.editRefreshCookie)
+        editUrl?.setText(item.sourceUriOrUrl)
+
+        view.findViewById<View>(R.id.btnPasteRefreshUrl)?.setOnClickListener {
+            val clipUrl = readValidClipboardUrl()
+            if (clipUrl != null) editUrl?.setText(clipUrl)
+        }
+
+        val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
+            .setView(view)
+            .create()
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        view.findViewById<View>(R.id.btnApplyRefreshUrl)?.setOnClickListener {
+            val newUrl = editUrl?.text?.toString()?.trim().orEmpty()
+            if (!HttpDownloadUrlExtractor.isValidHttpUrl(newUrl)) {
+                editUrl?.error = getString(R.string.download_intercept_invalid_url)
+                return@setOnClickListener
+            }
+            val newCookie = editCookie?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            val updatedHeaders = if (newCookie != null) {
+                DownloadCredentialStore.decryptHeaders(item.encryptedHeadersJson).copy(cookie = newCookie)
+            } else {
+                null
+            }
+            DownloadTransferManager.refreshDownloadUrl(this, item.id, newUrl, updatedHeaders)
+            dialog.dismiss()
+        }
+
+        view.findViewById<View>(R.id.btnCancel)?.setOnClickListener { dialog.dismiss() }
+        dialog.show()
+        if (isTv) {
+            dialog.window?.setLayout(
+                (resources.displayMetrics.widthPixels * 0.50).toInt(),
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+    }
+
+    // ── Checksum Verification Dialog ────────────────────────────────────────
+
+    private fun showChecksumDialog(item: DownloadTransferManager.TransferItem) {
+        val layoutRes = if (isTv) R.layout.dialog_download_checksum_tv else R.layout.dialog_download_checksum
+        val view = LayoutInflater.from(this).inflate(layoutRes, null, false)
+
+        val targetFile = File(item.targetFolder, item.title)
+        view.findViewById<TextView>(R.id.txtChecksumFileName)?.text = targetFile.name
+        val spinnerAlgo = view.findViewById<Spinner>(R.id.spinnerChecksumAlgo)
+        val editExpected = view.findViewById<EditText>(R.id.editExpectedChecksum)
+        val txtStatus = view.findViewById<TextView>(R.id.txtChecksumStatus)
+        val txtComputed = view.findViewById<TextView>(R.id.txtComputedHash)
+        val btnCopy = view.findViewById<MaterialButton>(R.id.btnCopyChecksum)
+        val btnCompute = view.findViewById<MaterialButton>(R.id.btnComputeChecksum)
+
+        val algos = listOf(
+            DownloadChecksumVerifier.Algorithm.SHA256,
+            DownloadChecksumVerifier.Algorithm.MD5
+        )
+        if (spinnerAlgo != null) {
+            setupUfmSpinner(spinnerAlgo, algos.map { it.jcaName })
+            val defaultIdx = if (item.expectedChecksumAlgo.equals("MD5", true)) 1 else 0
+            spinnerAlgo.setSelection(defaultIdx, false)
+        }
+        if (!item.expectedChecksum.isNullOrBlank()) {
+            editExpected?.setText(item.expectedChecksum)
+        }
+        if (!item.computedChecksum.isNullOrBlank()) {
+            txtComputed?.text = item.computedChecksum
+            txtComputed?.visibility = View.VISIBLE
+            btnCopy?.visibility = View.VISIBLE
+        }
+
+        val cancelFlag = AtomicBoolean(false)
+        val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
+            .setView(view)
+            .create()
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        btnCopy?.setOnClickListener {
+            val hash = txtComputed?.text?.toString()?.trim().orEmpty()
+            if (hash.isNotEmpty()) {
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                cm?.setPrimaryClip(ClipData.newPlainText("Checksum", hash))
+                Toast.makeText(this, R.string.download_checksum_copied, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        btnCompute?.setOnClickListener {
+            val algo = algos.getOrElse(spinnerAlgo?.selectedItemPosition ?: 0) {
+                DownloadChecksumVerifier.Algorithm.SHA256
+            }
+            val expected = editExpected?.text?.toString()?.trim()
+            btnCompute.isEnabled = false
+            txtStatus?.visibility = View.VISIBLE
+            txtStatus?.text = getString(R.string.download_checksum_computing, algo.jcaName, 0)
+
+            lifecycleScope.launch {
+                val result = withContext(Dispatchers.IO) {
+                    DownloadChecksumVerifier.verify(targetFile, algo, expected, cancelFlag) { pct ->
+                        runOnUiThread {
+                            txtStatus?.text = getString(R.string.download_checksum_computing, algo.jcaName, pct)
+                        }
+                    }
+                }
+                btnCompute.isEnabled = true
+                if (result != null) {
+                    DownloadTransferManager.updateComputedChecksum(item.id, result.computedHash)
+                    txtComputed?.text = result.computedHash
+                    txtComputed?.visibility = View.VISIBLE
+                    btnCopy?.visibility = View.VISIBLE
+                    when (result.isMatch) {
+                        true -> {
+                            txtStatus?.text = getString(R.string.download_checksum_match)
+                            txtStatus?.setTextColor(0xFF00E676.toInt())
+                        }
+                        false -> {
+                            txtStatus?.text = getString(R.string.download_checksum_mismatch)
+                            txtStatus?.setTextColor(0xFFFF5252.toInt())
+                        }
+                        null -> {
+                            txtStatus?.text = getString(R.string.download_checksum_computed_only, algo.jcaName)
+                        }
+                    }
+                }
+            }
+        }
+
+        view.findViewById<View>(R.id.btnCancel)?.setOnClickListener {
+            cancelFlag.set(true)
+            dialog.dismiss()
+        }
+        dialog.setOnDismissListener { cancelFlag.set(true) }
+
+        dialog.show()
+        if (isTv) {
+            dialog.window?.setLayout(
+                (resources.displayMetrics.widthPixels * 0.50).toInt(),
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+    }
+
+    private fun updateLiveDetailsUi(item: DownloadTransferManager.TransferItem) {
+        activeDetailsStatus?.text = "${item.state.name} • ${item.progressPercent}%"
+        activeDetailsProgress?.setProgressState(item.segments, item.totalBytes, item.progressPercent)
+        val downloadedStr = formatBytes(item.downloadedBytes)
+        val totalStr = if (item.totalBytes > 0L) formatBytes(item.totalBytes) else "—"
+        val speedStr = formatSpeed(item.speedBytesPerSec)
+        val etaStr = if (item.etaSeconds > 0L) formatEta(item.etaSeconds) else "--"
+        activeDetailsTelemetry?.text =
+            "$downloadedStr / $totalStr\n$speedStr • ETA: $etaStr • ${getString(R.string.download_connections_badge, item.activeConnections)}"
+        activeDetailsSegmentsHeader?.text = getString(R.string.download_details_segments, item.segments.size)
+        activeDetailsSegmentsList?.text = if (item.segments.isEmpty()) {
+            "—"
+        } else {
+            item.segments.joinToString("\n") { seg ->
+                val pct = (seg.progressFraction * 100f).toInt()
+                "#${seg.index + 1}: $pct% (${formatBytes(seg.downloadedBytes)}) [${seg.status.name}]"
+            }
+        }
+    }
+
+    private fun clearActiveDetailsRefs() {
+        activeDetailsItemId = null
+        activeDetailsStatus = null
+        activeDetailsProgress = null
+        activeDetailsTelemetry = null
+        activeDetailsSegmentsHeader = null
+        activeDetailsSegmentsList = null
+    }
+
+    private fun setupUfmSpinner(spinner: Spinner, items: List<String>) {
+        val itemLayout = if (isTv) R.layout.item_tv_spinner_dropdown else R.layout.item_dropdown_popup
+        val dp = resources.displayMetrics.density
+        val adapter = object : ArrayAdapter<String>(this, itemLayout, items) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val v = super.getView(position, convertView, parent)
+                v.minimumHeight = 0
+                v.setPadding((12 * dp).toInt(), (8 * dp).toInt(), (12 * dp).toInt(), (8 * dp).toInt())
+                return v
+            }
+        }
+        adapter.setDropDownViewResource(itemLayout)
+        spinner.adapter = adapter
     }
 }

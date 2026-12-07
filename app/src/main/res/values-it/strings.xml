@@ -19392,6 +19392,422 @@ La conversione PDF è supportata solo per i file locali
     <string name="rename_invalid_filename">
 Nome file non valido
 </string>
+
+    <!-- IDM-Level Download Manager -->
+    <string name="download_paste_url">
+Incolla l\'URL
+</string>
+    <string name="download_batch_title">
+Download in batch
+</string>
+    <string name="download_batch_subtitle">
+Incolla più URL, importa un file .txt o utilizza sequenze [01-10].
+</string>
+    <string name="download_batch_hint">
+https://example.com/file_[01-10].zip\n
+https://example.com/archive.tar.gz
+</string>
+    <string name="download_batch_import_txt">
+Importa .txt
+</string>
+    <string name="download_batch_preview_valid">
+%1$d URL validi pronti
+</string>
+    <string name="download_batch_preview_mixed">
+%1$d valido, %2$d saltato
+</string>
+    <string name="download_batch_preview_capped">
+%1$d valido (limitato a 500)
+</string>
+    <string name="download_batch_enqueued">
+Aggiunti %1$d download alla coda
+</string>
+    <string name="download_batch_empty_error">
+Nessun URL HTTP/HTTPS valido trovato
+</string>
+    <string name="download_action_pause_all">
+Metti tutto in pausa
+</string>
+    <string name="download_action_resume_all">
+Riprendi tutto
+</string>
+    <string name="download_action_retry_failed">
+Riprova non riuscita
+</string>
+    <string name="download_action_details">
+Dettagli
+</string>
+    <string name="download_action_refresh_url">
+Aggiorna URL
+</string>
+    <string name="download_action_verify_checksum">
+Verifica il checksum
+</string>
+    <string name="download_action_move_top">
+Sposta in alto
+</string>
+    <string name="download_action_open_file">
+Apri file
+</string>
+    <string name="download_action_reveal_folder">
+Rivela nella cartella
+</string>
+    <string name="download_action_schedule">
+Pianificatore
+</string>
+    <string name="download_action_settings">
+Scarica Impostazioni
+</string>
+    <string name="download_speed_limit_pill_off">
+Velocità: massima
+</string>
+    <string name="download_speed_limit_pill_on">
+Limite: %1$s
+</string>
+    <string name="download_speed_limit_title">
+Limite di velocità globale
+</string>
+    <string name="download_speed_limit_subtitle">
+Limita immediatamente la velocità di download aggregato senza riavviare i trasferimenti
+</string>
+    <string name="download_speed_limit_enable">
+Abilita il limite di velocità globale
+</string>
+    <string name="download_speed_limit_kb_hint">
+Limite in KB/s (0 = Illimitato)
+</string>
+    <string name="download_speed_unlimited">
+Illimitato
+</string>
+    <string name="download_search_hint">
+Cerca download...
+</string>
+    <string name="download_filter_all">
+Tutto
+</string>
+    <string name="download_filter_active">
+Attivo
+</string>
+    <string name="download_filter_queued">
+In coda
+</string>
+    <string name="download_filter_paused">
+In pausa
+</string>
+    <string name="download_filter_completed">
+Completato
+</string>
+    <string name="download_filter_failed">
+Fallito
+</string>
+    <string name="download_cat_all">
+Tutti i tipi
+</string>
+    <string name="download_cat_compressed">
+Archivi
+</string>
+    <string name="download_cat_documents">
+Documenti
+</string>
+    <string name="download_cat_music">Music</string>
+    <string name="download_cat_programs">
+Programmi/APK
+</string>
+    <string name="download_cat_videos">
+Video
+</string>
+    <string name="download_cat_images">
+Immagini
+</string>
+    <string name="download_cat_other">
+Altro
+</string>
+    <string name="download_state_scheduled">
+Programmato
+</string>
+    <string name="download_state_waiting_wifi">
+In attesa del Wi-Fi
+</string>
+    <string name="download_state_waiting_charging">
+In attesa del caricabatterie
+</string>
+    <string name="download_state_waiting_battery">
+In pausa: batteria scarica
+</string>
+    <string name="download_state_waiting_roaming">
+In pausa: Roaming
+</string>
+    <string name="download_priority_label">
+Priorità
+</string>
+    <string name="download_priority_high">
+Alto
+</string>
+    <string name="download_priority_normal">Normal</string>
+    <string name="download_priority_low">
+Basso
+</string>
+    <string name="download_connections_badge">
+%1$d conn
+</string>
+    <string name="download_single_stream_badge">
+Flusso singolo
+</string>
+    <string name="download_advanced_options">
+Opzioni avanzate
+</string>
+    <string name="download_custom_filename_hint">
+Nome file personalizzato (facoltativo)
+</string>
+    <string name="download_segments_label">
+Connessioni (1–16)
+</string>
+    <string name="download_per_item_speed_hint">
+Limite di velocità per download KB/s (0 = nessuno)
+</string>
+    <string name="download_user_agent_label">
+Agente utente
+</string>
+    <string name="download_ua_default">
+Predefinito (UFM)
+</string>
+    <string name="download_ua_mobile">
+Browser mobile
+</string>
+    <string name="download_ua_desktop">
+Browser da tavolo
+</string>
+    <string name="download_ua_custom">
+Costume
+</string>
+    <string name="download_custom_ua_hint">
+Stringa agente utente personalizzata
+</string>
+    <string name="download_referer_hint">
+URL di riferimento (facoltativo)
+</string>
+    <string name="download_cookie_hint">
+Intestazione del cookie (facoltativo, crittografato)
+</string>
+    <string name="download_custom_headers_hint">
+Intestazioni personalizzate (chiave: valore, una per riga)
+</string>
+    <string name="download_basic_auth_user_hint">
+Nome utente autenticazione di base (facoltativo)
+</string>
+    <string name="download_basic_auth_pass_hint">
+Password di autenticazione di base (facoltativa, crittografata)
+</string>
+    <string name="download_expected_checksum_hint">
+Checksum MD5 o SHA-256 previsto (facoltativo)
+</string>
+    <string name="download_add_as_scheduled">
+Aggiungi alla pianificazione (non iniziare immediatamente)
+</string>
+    <string name="download_duplicate_url_warning">
+Questo URL è già attivo o in coda. Scaricarlo comunque?
+</string>
+    <string name="download_clipboard_detected">
+Collegamento per il download rilevato negli appunti
+</string>
+    <string name="download_clipboard_use">
+Scaricamento
+</string>
+    <string name="download_details_title">
+Scarica i dettagli
+</string>
+    <string name="download_details_segments">
+Segmenti (%1$d)
+</string>
+    <string name="download_details_range_yes">
+Ripristinabile (intervalli di byte supportati)
+</string>
+    <string name="download_details_range_no">
+Solo flusso singolo (nessun supporto per intervallo)
+</string>
+    <string name="download_details_headers">
+Intestazioni/Autenticazione: %1$s
+</string>
+    <string name="download_details_error_history">
+Cronologia degli errori
+</string>
+    <string name="download_details_no_errors">
+Nessun errore registrato
+</string>
+    <string name="download_details_validator_mismatch">
+Il file remoto è cambiato sul server. Riavvia dallo 0% per evitare la corruzione.
+</string>
+    <string name="download_details_restart_zero">
+Riavvia dallo 0%
+</string>
+    <string name="download_refresh_url_title">
+Aggiorna URL scaduto
+</string>
+    <string name="download_refresh_url_subtitle">
+Incolla un nuovo link per il download per riprendere da %1$s senza perdere i progressi
+</string>
+    <string name="download_refresh_url_apply">
+Aggiorna e riprendi
+</string>
+    <string name="download_checksum_title">
+Verifica il checksum del file
+</string>
+    <string name="download_checksum_algo">
+Algoritmo
+</string>
+    <string name="download_checksum_expected_hint">
+Hash previsto (facoltativo)
+</string>
+    <string name="download_checksum_compute">
+Calcola hash
+</string>
+    <string name="download_checksum_copy">
+Copia hash
+</string>
+    <string name="download_checksum_copied">
+Checksum copiato negli appunti
+</string>
+    <string name="download_checksum_computing">
+Calcolo %1$s… %2$d%%
+</string>
+    <string name="download_checksum_match">
+Checksum verificato: CORRISPONDENZA
+</string>
+    <string name="download_checksum_mismatch">
+Checksum MISMATCH: il file potrebbe essere danneggiato
+</string>
+    <string name="download_checksum_computed_only">
+Checksum %1$s calcolato
+</string>
+    <string name="download_scheduler_title">
+Scarica Pianificatore
+</string>
+    <string name="download_scheduler_subtitle">
+Avvia e interrompi automaticamente i download in coda/programmati in una finestra temporale
+</string>
+    <string name="download_scheduler_enable">
+Abilita pianificazione
+</string>
+    <string name="download_scheduler_start_time">
+Ora di inizio
+</string>
+    <string name="download_scheduler_stop_enable">
+Arresto automatico all\'ora di fine
+</string>
+    <string name="download_scheduler_stop_time">
+Fermare il tempo
+</string>
+    <string name="download_scheduler_recurrence">
+Ricorrenza
+</string>
+    <string name="download_scheduler_once">
+Una volta
+</string>
+    <string name="download_scheduler_daily">
+Quotidiano
+</string>
+    <string name="download_scheduler_weekly">
+Giorni selezionati
+</string>
+    <string name="download_scheduler_saved">
+Scarica il programma salvato
+</string>
+    <string name="download_day_mon">
+Lun
+</string>
+    <string name="download_day_tue">
+Mar
+</string>
+    <string name="download_day_wed">
+Mercoledì
+</string>
+    <string name="download_day_thu">
+Gio
+</string>
+    <string name="download_day_fri">
+Ven
+</string>
+    <string name="download_day_sat">
+Sab
+</string>
+    <string name="download_day_sun">
+Sole
+</string>
+    <string name="download_settings_title">
+Scarica Impostazioni
+</string>
+    <string name="download_settings_subtitle">
+Motore multisegmento, coda, vincoli e organizzazione
+</string>
+    <string name="download_settings_section_engine">
+Motore e coda
+</string>
+    <string name="download_settings_default_segments">
+Connessioni predefinite per download
+</string>
+    <string name="download_settings_max_concurrent">
+Numero massimo di download simultanei
+</string>
+    <string name="download_settings_auto_retry">
+Conteggio tentativi automatici in caso di errore di rete
+</string>
+    <string name="download_settings_section_constraints">
+Vincoli di rete e alimentazione
+</string>
+    <string name="download_settings_wifi_only">
+Solo Wi-Fi/Ethernet
+</string>
+    <string name="download_settings_pause_roaming">
+Pausa sui dati mobili in roaming
+</string>
+    <string name="download_settings_require_charging">
+Scarica solo durante la ricarica
+</string>
+    <string name="download_settings_low_battery">
+Pausa sotto il livello della batteria
+</string>
+    <string name="download_settings_battery_off">
+Disabilitato
+</string>
+    <string name="download_settings_section_organization">
+Organizzazione e automazione
+</string>
+    <string name="download_settings_auto_categorize">
+Classificazione automatica in sottocartelle
+</string>
+    <string name="download_settings_edit_categories">
+Modifica regole di categoria
+</string>
+    <string name="download_settings_duplicate_policy">
+Gestione dei nomi di file duplicati
+</string>
+    <string name="download_dup_auto_rename">
+Rinomina automatica (file (1).ext)
+</string>
+    <string name="download_dup_overwrite">
+Sovrascrivi il file esistente
+</string>
+    <string name="download_dup_ask">
+Chiedi prima di scaricare
+</string>
+    <string name="download_settings_clipboard_capture">
+Cattura gli URL copiati dagli appunti
+</string>
+    <string name="download_settings_auto_resume_open">
+Riprendi automaticamente i download interrotti all\'apertura dell\'app
+</string>
+    <string name="download_category_rules_title">
+Regole di categorizzazione automatica
+</string>
+    <string name="download_category_rules_subtitle">
+Estensioni separate da virgole mappate a ciascuna sottocartella di categoria
+</string>
+    <string name="download_category_rules_reset">
+Ripristina le impostazioni predefinite
+</string>
+    <string name="download_category_rules_saved">
+Regole di categoria salvate
+</string>
 </resources>
 
 

@@ -2,10 +2,6 @@ package za.kilowatch.ultimatefilemanager.download
 
 import android.content.Context
 import android.content.Intent
-import android.net.ConnectivityManager
-import android.net.Network
-import android.net.NetworkCapabilities
-import android.net.NetworkRequest
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -14,31 +10,78 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import org.libtorrent4j.Priority
 import org.libtorrent4j.TorrentInfo
 import org.libtorrent4j.swig.error_code
 import org.libtorrent4j.swig.libtorrent
+import za.kilowatch.ultimatefilemanager.download.db.DownloadDatabase
+import za.kilowatch.ultimatefilemanager.download.db.DownloadEntity
+import za.kilowatch.ultimatefilemanager.download.db.DownloadSegmentEntity
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.Executors
 
 /**
- * Singleton orchestrator coordinating both BitTorrent and HTTP download transfers.
- * Enforces pre-flight storage validations, network policies (Wi-Fi only vs all networks),
- * fast auto-resumption when Wi-Fi connects, and foreground service lifecycle.
+ * Room-backed singleton orchestrator coordinating multi-segment HTTP/HTTPS downloads
+ * and BitTorrent / Magnet transfers with concurrency caps, priority queues, live speed limiting,
+ * automatic retries, power/network constraints, scheduling, and crash/reboot recovery.
  */
 object DownloadTransferManager {
 
     private const val TAG = "DownloadTransferMgr"
 
     enum class TransferType { DIRECT_HTTP, TORRENT, MAGNET }
-    enum class TransferState { DOWNLOADING, PAUSED, QUEUED_WIFI, COMPLETED, ERROR }
+
+    enum class TransferState {
+        QUEUED,
+        SCHEDULED,
+        DOWNLOADING,
+        PAUSED,
+        QUEUED_WIFI,
+        QUEUED_CHARGING,
+        QUEUED_BATTERY,
+        QUEUED_ROAMING,
+        COMPLETED,
+        ERROR
+    }
+
+    enum class TransferPriority(val level: Int) {
+        LOW(0),
+        NORMAL(1),
+        HIGH(2);
+
+        companion object {
+            fun fromLevel(level: Int): TransferPriority =
+                entries.firstOrNull { it.level == level } ?: NORMAL
+        }
+    }
+
+    data class HttpAddOptions(
+        val targetFolder: File? = null,
+        val customFileName: String? = null,
+        val segmentCount: Int? = null,
+        val speedLimitBytesPerSec: Long = 0L,
+        val headers: DownloadCredentialStore.HttpRequestHeaders = DownloadCredentialStore.HttpRequestHeaders(),
+        val expectedChecksum: String? = null,
+        val expectedChecksumAlgo: String? = null,
+        val addAsScheduled: Boolean = false,
+        val priority: TransferPriority = TransferPriority.NORMAL,
+        val skipAutoCategorize: Boolean = false,
+        val duplicatePolicyOverride: DownloadPreferencesManager.DuplicatePolicy? = null
+    )
 
     data class TransferItem(
         val id: String,
         var title: String,
         val type: TransferType,
-        var totalBytes: Long = 0L,
+        var totalBytes: Long = -1L,
         var downloadedBytes: Long = 0L,
         var progressPercent: Int = 0,
         var speedBytesPerSec: Long = 0L,
@@ -46,20 +89,59 @@ object DownloadTransferManager {
         var connectedPeers: Int = 0,
         var totalPeers: Int = 0,
         var connectedSeeds: Int = 0,
-        var state: TransferState = TransferState.DOWNLOADING,
-        val targetFolder: File,
-        val sourceUriOrUrl: String,
-        var errorMessage: String? = null
-    )
+        var state: TransferState = TransferState.QUEUED,
+        var targetFolder: File,
+        var sourceUriOrUrl: String,
+        var errorMessage: String? = null,
+        var category: String = DownloadCategoryMatcher.DownloadCategory.OTHER.name,
+        var priority: TransferPriority = TransferPriority.NORMAL,
+        var queueOrder: Long = 0L,
+        var supportsRange: Boolean = false,
+        var etag: String? = null,
+        var lastModified: String? = null,
+        var segmentCount: Int = DownloadPreferencesManager.DEFAULT_SEGMENTS,
+        var activeConnections: Int = 0,
+        var segments: List<SegmentSplitter.SegmentState> = emptyList(),
+        var speedLimitBytesPerSec: Long = 0L,
+        var encryptedHeadersJson: String? = null,
+        var expectedChecksum: String? = null,
+        var expectedChecksumAlgo: String? = null,
+        var computedChecksum: String? = null,
+        var retryCount: Int = 0,
+        var isValidatorMismatch: Boolean = false,
+        var lastHttpCode: Int = -1,
+        var errorHistory: MutableList<String> = mutableListOf(),
+        val createdAt: Long = System.currentTimeMillis(),
+        var completedAt: Long? = null,
+        var startTimeMillis: Long = System.currentTimeMillis(),
+        var hasExplicitFileName: Boolean = false
+    ) {
+        fun isConstraintQueued(): Boolean =
+            state == TransferState.QUEUED_WIFI ||
+                state == TransferState.QUEUED_CHARGING ||
+                state == TransferState.QUEUED_BATTERY ||
+                state == TransferState.QUEUED_ROAMING
+
+        fun isExpiredLinkError(): Boolean =
+            state == TransferState.ERROR && (lastHttpCode == 401 || lastHttpCode == 403 || lastHttpCode == 410)
+    }
 
     private val transfers = CopyOnWriteArrayList<TransferItem>()
     private val listeners = CopyOnWriteArrayList<TransferUpdateListener>()
+    private val pendingRetries = ConcurrentHashMap<String, Runnable>()
+    private val dbExecutor = Executors.newSingleThreadExecutor { r ->
+        Thread(r, "ufm-download-db").apply { isDaemon = true }
+    }
+    private val gson = Gson()
+    private val globalSpeedLimiter = DownloadSpeedLimiter(0L)
 
     @Volatile
     private var appContext: Context? = null
+    @Volatile
+    private var isHydrated = false
     private var torrentEngine: TorrentEngine? = null
     private var httpEngine: HttpDownloadEngine? = null
-    private var isNetworkCallbackRegistered = false
+    private var constraintMonitor: DownloadConstraintMonitor? = null
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -79,21 +161,50 @@ object DownloadTransferManager {
         listeners.remove(listener)
     }
 
-    fun getAllTransfers(): List<TransferItem> = transfers.toList()
+    fun getAllTransfers(): List<TransferItem> =
+        transfers.sortedWith(
+            compareByDescending<TransferItem> { stateSortRank(it.state) }
+                .thenByDescending { it.priority.level }
+                .thenBy { it.queueOrder }
+                .thenBy { it.createdAt }
+        )
+
+    fun getTransferById(id: String): TransferItem? = transfers.find { it.id == id }
+
+    fun ensureInitialized(context: Context) {
+        initEnginesIfNeeded(context)
+    }
+
+    private fun stateSortRank(state: TransferState): Int = when (state) {
+        TransferState.DOWNLOADING -> 5
+        TransferState.QUEUED -> 4
+        TransferState.QUEUED_WIFI,
+        TransferState.QUEUED_CHARGING,
+        TransferState.QUEUED_BATTERY,
+        TransferState.QUEUED_ROAMING -> 3
+        TransferState.SCHEDULED -> 2
+        TransferState.PAUSED -> 1
+        TransferState.ERROR -> 1
+        TransferState.COMPLETED -> 0
+    }
 
     private fun initEnginesIfNeeded(context: Context) {
         val appCtx = context.applicationContext
         appContext = appCtx
+
+        // Sync global speed limiter from prefs
+        val globalCap = DownloadPreferencesManager.getEffectiveGlobalSpeedLimitBps(appCtx)
+        globalSpeedLimiter.setLimitBytesPerSec(globalCap)
+
         if (torrentEngine == null) {
             torrentEngine = TorrentEngine(appCtx).apply {
+                setDownloadSpeedLimit(globalCap)
                 listener = object : TorrentEngine.TorrentListener {
                     override fun onTorrentAdded(id: String, name: String, totalBytes: Long) {
                         mainHandler.post {
                             val item = transfers.find { it.id == id || it.sourceUriOrUrl.contains(id, ignoreCase = true) }
                             if (item != null) {
-                                if (name.isNotBlank()) {
-                                    item.title = name
-                                }
+                                if (name.isNotBlank()) item.title = name
                                 if (totalBytes > 0) {
                                     item.totalBytes = totalBytes
                                     val preflight = StoragePreflightValidator.validate(appCtx, item.targetFolder, totalBytes)
@@ -102,6 +213,7 @@ object DownloadTransferManager {
                                         notifyPreflightFailed(item, preflight)
                                     }
                                 }
+                                persistItemAsync(item)
                                 notifyTransfersChanged()
                             }
                         }
@@ -138,10 +250,13 @@ object DownloadTransferManager {
                             if (item != null) {
                                 item.state = TransferState.COMPLETED
                                 item.progressPercent = 100
-                                item.downloadedBytes = item.totalBytes
+                                if (item.totalBytes > 0) item.downloadedBytes = item.totalBytes
                                 item.speedBytesPerSec = 0L
                                 item.etaSeconds = 0L
+                                item.completedAt = System.currentTimeMillis()
+                                persistItemAsync(item)
                                 notifyTransfersChanged()
+                                processQueue(appCtx)
                                 checkServiceState(appCtx)
                             }
                         }
@@ -153,7 +268,10 @@ object DownloadTransferManager {
                             if (item != null) {
                                 item.state = TransferState.ERROR
                                 item.errorMessage = error
+                                appendErrorHistory(item, error)
+                                persistItemAsync(item)
                                 notifyTransfersChanged()
+                                processQueue(appCtx)
                                 checkServiceState(appCtx)
                             }
                         }
@@ -163,16 +281,39 @@ object DownloadTransferManager {
         }
 
         if (httpEngine == null) {
-            httpEngine = HttpDownloadEngine(appCtx).apply {
+            httpEngine = HttpDownloadEngine(appCtx) { msg -> Log.d(TAG, msg) }.apply {
                 listener = object : HttpDownloadEngine.HttpListener {
-                    override fun onHttpStarted(id: String, fileName: String, totalBytes: Long) {
+                    override fun onHttpProbed(
+                        id: String,
+                        fileName: String,
+                        totalBytes: Long,
+                        supportsRange: Boolean,
+                        etag: String?,
+                        lastModified: String?
+                    ) {
                         mainHandler.post {
-                            val item = transfers.find { it.id == id }
-                            if (item != null) {
-                                item.title = fileName
-                                item.totalBytes = totalBytes
-                                notifyTransfersChanged()
+                            val item = transfers.find { it.id == id } ?: return@post
+                            item.title = fileName
+                            item.hasExplicitFileName = true
+                            item.totalBytes = totalBytes
+                            item.supportsRange = supportsRange
+                            item.etag = etag
+                            item.lastModified = lastModified
+                            item.category = DownloadCategoryMatcher.resolveCategory(
+                                fileName,
+                                DownloadPreferencesManager.getCategoryRulesJson(appCtx)
+                            )
+
+                            if (totalBytes > 0L) {
+                                val preflight = StoragePreflightValidator.validate(appCtx, item.targetFolder, totalBytes)
+                                if (!preflight.isSuccessful) {
+                                    pauseTransfer(item.id)
+                                    notifyPreflightFailed(item, preflight)
+                                    return@post
+                                }
                             }
+                            persistItemAsync(item)
+                            notifyTransfersChanged()
                         }
                     }
 
@@ -181,42 +322,96 @@ object DownloadTransferManager {
                         progressPercent: Int,
                         downloadSpeedBytesPerSec: Long,
                         etaSeconds: Long,
-                        downloadedBytes: Long
+                        downloadedBytes: Long,
+                        activeConnections: Int,
+                        segments: List<SegmentSplitter.SegmentState>
                     ) {
                         mainHandler.post {
-                            val item = transfers.find { it.id == id }
-                            if (item != null && item.state == TransferState.DOWNLOADING) {
+                            val item = transfers.find { it.id == id } ?: return@post
+                            if (item.state == TransferState.DOWNLOADING) {
                                 item.progressPercent = progressPercent
                                 item.speedBytesPerSec = downloadSpeedBytesPerSec
                                 item.etaSeconds = etaSeconds
                                 item.downloadedBytes = downloadedBytes
+                                item.activeConnections = activeConnections
+                                item.segments = segments
                                 notifyProgress(item)
                             }
                         }
                     }
 
-                    override fun onHttpFinished(id: String, file: File) {
+                    override fun onHttpSegmentsCheckpoint(
+                        id: String,
+                        segments: List<SegmentSplitter.SegmentState>,
+                        downloadedBytes: Long
+                    ) {
                         mainHandler.post {
-                            val item = transfers.find { it.id == id }
-                            if (item != null) {
-                                item.state = TransferState.COMPLETED
-                                item.progressPercent = 100
-                                item.downloadedBytes = item.totalBytes
-                                item.speedBytesPerSec = 0L
-                                item.etaSeconds = 0L
-                                notifyTransfersChanged()
-                                checkServiceState(appCtx)
+                            val item = transfers.find { it.id == id } ?: return@post
+                            item.segments = segments
+                            item.downloadedBytes = downloadedBytes
+                            if (item.totalBytes > 0L) {
+                                item.progressPercent = ((downloadedBytes * 100L) / item.totalBytes).toInt().coerceIn(0, 100)
                             }
+                            persistItemAndSegmentsAsync(item, segments)
                         }
                     }
 
-                    override fun onHttpError(id: String, error: String) {
+                    override fun onHttpFinished(id: String, file: File) {
                         mainHandler.post {
-                            val item = transfers.find { it.id == id }
-                            if (item != null) {
+                            val item = transfers.find { it.id == id } ?: return@post
+                            cancelPendingRetry(id)
+                            item.title = file.name
+                            item.state = TransferState.COMPLETED
+                            item.progressPercent = 100
+                            item.totalBytes = file.length()
+                            item.downloadedBytes = file.length()
+                            item.speedBytesPerSec = 0L
+                            item.etaSeconds = 0L
+                            item.activeConnections = 0
+                            item.errorMessage = null
+                            item.isValidatorMismatch = false
+                            item.completedAt = System.currentTimeMillis()
+                            persistItemAndSegmentsAsync(item, item.segments)
+                            notifyTransfersChanged()
+                            processQueue(appCtx)
+                            checkServiceState(appCtx)
+                        }
+                    }
+
+                    override fun onHttpError(
+                        id: String,
+                        error: String,
+                        httpCode: Int,
+                        isRetryable: Boolean,
+                        isValidatorMismatch: Boolean
+                    ) {
+                        mainHandler.post {
+                            val item = transfers.find { it.id == id } ?: return@post
+                            if (item.state == TransferState.PAUSED || item.isConstraintQueued()) {
+                                return@post
+                            }
+                            item.speedBytesPerSec = 0L
+                            item.etaSeconds = 0L
+                            item.activeConnections = 0
+                            item.lastHttpCode = httpCode
+                            item.isValidatorMismatch = isValidatorMismatch
+                            appendErrorHistory(item, error)
+
+                            val maxRetries = DownloadPreferencesManager.getAutoRetryCount(appCtx)
+                            if (isRetryable && !isValidatorMismatch && item.retryCount < maxRetries) {
+                                item.retryCount += 1
+                                val delayMs = retryBackoffMs(item.retryCount)
+                                item.state = TransferState.QUEUED
+                                item.errorMessage = "Retrying (${item.retryCount}/$maxRetries)..."
+                                persistItemAsync(item)
+                                notifyTransfersChanged()
+                                scheduleRetry(appCtx, item.id, delayMs)
+                            } else {
                                 item.state = TransferState.ERROR
                                 item.errorMessage = error
+                                persistItemAsync(item)
                                 notifyTransfersChanged()
+                                processQueue(appCtx)
                                 checkServiceState(appCtx)
                             }
                         }
@@ -225,139 +420,299 @@ object DownloadTransferManager {
             }
         }
 
-        registerNetworkMonitorIfNeeded(appCtx)
-    }
-
-    private fun registerNetworkMonitorIfNeeded(context: Context) {
-        if (isNetworkCallbackRegistered) return
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
-
-        val request = NetworkRequest.Builder()
-            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-            .build()
-
-        try {
-            cm.registerNetworkCallback(request, object : ConnectivityManager.NetworkCallback() {
-                override fun onAvailable(network: Network) {
-                    val caps = cm.getNetworkCapabilities(network)
-                    val isWifi = caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
-
-                    if (isWifi) {
-                        // Auto-resume transfers that were queued waiting for Wi-Fi
-                        mainHandler.post {
-                            for (item in transfers) {
-                                if (item.state == TransferState.QUEUED_WIFI) {
-                                    resumeTransfer(context, item.id)
-                                }
-                            }
-                        }
-                    }
+        if (constraintMonitor == null) {
+            constraintMonitor = DownloadConstraintMonitor(appCtx) { blockReason ->
+                mainHandler.post {
+                    handleConstraintChange(appCtx, blockReason)
                 }
+            }.also { it.start() }
+        }
 
-                override fun onLost(network: Network) {
-                    // If lost network and policy is WIFI_ONLY, pause active downloads
-                    if (DownloadPreferencesManager.isWifiOnly(context)) {
-                        mainHandler.post {
-                            for (item in transfers) {
-                                if (item.state == TransferState.DOWNLOADING) {
-                                    pauseTransfer(item.id, queueForWifi = true)
-                                }
-                            }
-                        }
-                    }
-                }
-            })
-            isNetworkCallbackRegistered = true
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to register NetworkCallback", e)
+        if (!isHydrated) {
+            isHydrated = true
+            hydrateFromDatabaseAsync(appCtx)
         }
     }
 
-    fun startHttpDownload(context: Context, url: String, targetFolder: File, customFileName: String? = null) {
+    private fun hydrateFromDatabaseAsync(context: Context) {
+        dbExecutor.execute {
+            try {
+                val dao = DownloadDatabase.getInstance(context).downloadDao()
+                val entities = dao.getAllDownloadsSync()
+                val hydrated = ArrayList<TransferItem>(entities.size)
+                val autoResumeIds = mutableListOf<String>()
+                val autoResumeOnOpen = DownloadPreferencesManager.isAutoResumeOnOpen(context)
+
+                for (entity in entities) {
+                    val segEntities = dao.getSegmentsForDownloadSync(entity.id)
+                    val segments = segEntities.map { it.toSegmentState() }
+                    var state = runCatching { TransferState.valueOf(entity.state) }.getOrDefault(TransferState.PAUSED)
+
+                    // Interrupted transfers from a prior process cleanly become PAUSED (or auto-resume if enabled)
+                    if (state == TransferState.DOWNLOADING) {
+                        state = TransferState.PAUSED
+                        dao.updateStateSync(entity.id, state.name, entity.errorMessage)
+                        if (autoResumeOnOpen && entity.type == TransferType.DIRECT_HTTP.name) {
+                            autoResumeIds.add(entity.id)
+                        }
+                    }
+
+                    val pct = if (entity.totalBytes > 0L) {
+                        ((entity.downloadedBytes * 100L) / entity.totalBytes).toInt().coerceIn(0, 100)
+                    } else if (state == TransferState.COMPLETED) 100 else 0
+
+                    hydrated.add(
+                        TransferItem(
+                            id = entity.id,
+                            title = entity.fileName.ifBlank { entity.title },
+                            type = runCatching { TransferType.valueOf(entity.type) }.getOrDefault(TransferType.DIRECT_HTTP),
+                            totalBytes = entity.totalBytes,
+                            downloadedBytes = entity.downloadedBytes,
+                            progressPercent = pct,
+                            state = state,
+                            targetFolder = File(entity.targetFolderPath),
+                            sourceUriOrUrl = entity.url,
+                            errorMessage = entity.errorMessage,
+                            category = entity.category,
+                            priority = TransferPriority.fromLevel(entity.priority),
+                            queueOrder = entity.queueOrder,
+                            supportsRange = entity.supportsRange,
+                            etag = entity.etag,
+                            lastModified = entity.lastModified,
+                            segmentCount = entity.segmentCount,
+                            segments = segments,
+                            speedLimitBytesPerSec = entity.speedLimitBytesPerSec,
+                            encryptedHeadersJson = entity.encryptedHeadersJson,
+                            expectedChecksum = entity.expectedChecksum,
+                            expectedChecksumAlgo = entity.expectedChecksumAlgo,
+                            computedChecksum = entity.computedChecksum,
+                            retryCount = entity.retryCount,
+                            errorHistory = parseErrorHistory(entity.errorHistoryJson),
+                            createdAt = entity.createdAt,
+                            completedAt = entity.completedAt,
+                            hasExplicitFileName = entity.downloadedBytes > 0L || entity.totalBytes > 0L
+                        )
+                    )
+                }
+
+                mainHandler.post {
+                    val existingIds = transfers.map { it.id }.toSet()
+                    for (item in hydrated) {
+                        if (item.id !in existingIds) {
+                            transfers.add(item)
+                        }
+                    }
+                    notifyTransfersChanged()
+                    if (autoResumeIds.isNotEmpty()) {
+                        for (id in autoResumeIds) {
+                            resumeTransfer(context, id)
+                        }
+                    } else {
+                        processQueue(context)
+                    }
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to hydrate downloads from Room", e)
+            }
+        }
+    }
+
+    // ── Public HTTP & Batch Entry Points ────────────────────────────────────
+
+    fun startHttpDownload(
+        context: Context,
+        url: String,
+        targetFolder: File,
+        customFileName: String? = null
+    ): TransferItem? {
+        return startHttpDownload(
+            context = context,
+            url = url,
+            options = HttpAddOptions(
+                targetFolder = targetFolder,
+                customFileName = customFileName,
+                skipAutoCategorize = true
+            )
+        )
+    }
+
+    fun startHttpDownload(
+        context: Context,
+        url: String,
+        options: HttpAddOptions = HttpAddOptions()
+    ): TransferItem? {
         initEnginesIfNeeded(context)
+        val appCtx = context.applicationContext
         val id = UUID.randomUUID().toString()
-        val defaultName = HttpDownloadUrlExtractor.extractSafeFileName(url)
-        val fileName = customFileName?.takeIf {
-            it.isNotBlank() && it != "." && it != ".." && !it.contains("/") && !it.contains("\\")
-        } ?: defaultName
+
+        val rawFileName = SegmentSplitter.sanitizeFileName(options.customFileName)
+            ?: HttpDownloadUrlExtractor.extractSafeFileName(url)
+
+        val baseDir = options.targetFolder ?: DownloadPreferencesManager.getDownloadDir(appCtx)
+        val autoCategorize = !options.skipAutoCategorize &&
+            DownloadPreferencesManager.isAutoCategorizeEnabled(appCtx)
+        val rulesJson = DownloadPreferencesManager.getCategoryRulesJson(appCtx)
+        val resolvedFolder = DownloadCategoryMatcher.resolveTargetDirectory(
+            baseDir = baseDir,
+            fileName = rawFileName,
+            autoCategorizeEnabled = autoCategorize,
+            rulesJson = rulesJson
+        )
+        if (!resolvedFolder.exists()) {
+            resolvedFolder.mkdirs()
+        }
+
+        val duplicatePolicy = options.duplicatePolicyOverride
+            ?: DownloadPreferencesManager.getDuplicatePolicy(appCtx)
+        val finalFileName = when (duplicatePolicy) {
+            DownloadPreferencesManager.DuplicatePolicy.AUTO_RENAME ->
+                DownloadCategoryMatcher.generateUniqueFileName(resolvedFolder, rawFileName)
+            DownloadPreferencesManager.DuplicatePolicy.OVERWRITE -> {
+                File(resolvedFolder, rawFileName).takeIf { it.exists() }?.delete()
+                rawFileName
+            }
+            DownloadPreferencesManager.DuplicatePolicy.ASK -> rawFileName
+        }
+
+        val preflight = StoragePreflightValidator.validate(appCtx, resolvedFolder, 0L)
+        val category = DownloadCategoryMatcher.resolveCategory(finalFileName, rulesJson)
+        val segmentsCount = (options.segmentCount ?: DownloadPreferencesManager.getDefaultSegments(appCtx))
+            .coerceIn(DownloadPreferencesManager.MIN_SEGMENTS, DownloadPreferencesManager.MAX_SEGMENTS)
+
+        val encryptedHeaders = DownloadCredentialStore.encryptHeaders(options.headers)
+        val nextOrder = (transfers.maxOfOrNull { it.queueOrder } ?: 0L) + 1L
+
+        val initialState = if (options.addAsScheduled) {
+            TransferState.SCHEDULED
+        } else {
+            val blockReason = constraintMonitor?.evaluateCurrentBlockReason()
+            blockReason?.toTransferState() ?: TransferState.QUEUED
+        }
 
         val item = TransferItem(
             id = id,
-            title = fileName,
+            title = finalFileName,
             type = TransferType.DIRECT_HTTP,
-            targetFolder = targetFolder,
-            sourceUriOrUrl = url
+            targetFolder = resolvedFolder,
+            sourceUriOrUrl = url,
+            state = initialState,
+            category = category,
+            priority = options.priority,
+            queueOrder = nextOrder,
+            segmentCount = segmentsCount,
+            speedLimitBytesPerSec = options.speedLimitBytesPerSec.coerceAtLeast(0L),
+            encryptedHeadersJson = encryptedHeaders,
+            expectedChecksum = options.expectedChecksum?.trim()?.takeIf { it.isNotEmpty() },
+            expectedChecksumAlgo = options.expectedChecksumAlgo,
+            hasExplicitFileName = !options.customFileName.isNullOrBlank()
         )
 
-        // Storage pre-flight check
-        val preflight = StoragePreflightValidator.validate(context, targetFolder, 0L)
         if (!preflight.isSuccessful) {
             notifyPreflightFailed(item, preflight)
-            return
-        }
-
-        // Network policy check
-        if (shouldQueueForWifi(context)) {
-            item.state = TransferState.QUEUED_WIFI
-            transfers.add(item)
-            notifyTransfersChanged()
-            return
+            return null
         }
 
         transfers.add(item)
+        persistItemAsync(item)
         notifyTransfersChanged()
-        httpEngine?.startDownload(id, url, targetFolder, customFileName)
-        startServiceIfNeeded(context)
+        processQueue(appCtx)
+        return item
     }
+
+    fun enqueueBatchDownloads(
+        context: Context,
+        urls: List<String>,
+        targetFolder: File,
+        addAsScheduled: Boolean = false,
+        useAutoCategorize: Boolean = DownloadPreferencesManager.isAutoCategorizeEnabled(context)
+    ): Int {
+        initEnginesIfNeeded(context)
+        var added = 0
+        for (url in urls) {
+            val item = startHttpDownload(
+                context = context,
+                url = url,
+                options = HttpAddOptions(
+                    targetFolder = targetFolder,
+                    addAsScheduled = addAsScheduled,
+                    skipAutoCategorize = !useAutoCategorize,
+                    duplicatePolicyOverride = DownloadPreferencesManager.DuplicatePolicy.AUTO_RENAME
+                )
+            )
+            if (item != null) added++
+        }
+        return added
+    }
+
+    fun hasActiveOrQueuedUrl(url: String): Boolean {
+        return transfers.any {
+            it.type == TransferType.DIRECT_HTTP &&
+                it.sourceUriOrUrl == url &&
+                it.state != TransferState.COMPLETED &&
+                it.state != TransferState.ERROR
+        }
+    }
+
+    // ── Torrent Entry Points (Preserved + Unified Queue) ────────────────────
 
     fun startTorrentDownload(context: Context, magnetUri: String, targetFolder: File) {
         initEnginesIfNeeded(context)
+        val appCtx = context.applicationContext
         val ec = error_code()
-        val p = libtorrent.parse_magnet_uri(magnetUri, ec)
-        val infoHashes = p.info_hashes
-        val sha1 = if (infoHashes != null && infoHashes.has_v1()) {
-            org.libtorrent4j.Sha1Hash(infoHashes.v1)
-        } else if (infoHashes != null) {
-            org.libtorrent4j.Sha1Hash(infoHashes.get_best())
+        val params = libtorrent.parse_magnet_uri(magnetUri, ec)
+        val infoHashes = params?.info_hashes
+        val id = if (ec.value() == 0 && infoHashes != null) {
+            val sha1 = if (infoHashes.has_v1()) {
+                org.libtorrent4j.Sha1Hash(infoHashes.v1)
+            } else {
+                org.libtorrent4j.Sha1Hash(infoHashes.get_best())
+            }
+            sha1.toHex()
         } else {
-            null
+            UUID.randomUUID().toString()
         }
-        val id = sha1?.toHex() ?: magnetUri.hashCode().toString()
 
         val existing = transfers.find { it.id == id }
         if (existing != null) {
-            if (existing.state == TransferState.PAUSED || existing.state == TransferState.QUEUED_WIFI) {
-                resumeTransfer(context, id)
+            if (existing.state == TransferState.PAUSED || existing.isConstraintQueued()) {
+                resumeTransfer(appCtx, id)
             }
             return
         }
 
+        val displayTitle = extractDisplayNameFromMagnet(magnetUri) ?: "Magnet Transfer"
+        val nextOrder = (transfers.maxOfOrNull { it.queueOrder } ?: 0L) + 1L
         val item = TransferItem(
             id = id,
-            title = "Fetching magnet metadata...",
+            title = displayTitle,
             type = TransferType.MAGNET,
             targetFolder = targetFolder,
-            sourceUriOrUrl = magnetUri
+            sourceUriOrUrl = magnetUri,
+            queueOrder = nextOrder
         )
 
-        // Storage pre-flight check
-        val preflight = StoragePreflightValidator.validate(context, targetFolder, 0L)
+        val preflight = StoragePreflightValidator.validate(appCtx, targetFolder, 0L)
         if (!preflight.isSuccessful) {
             notifyPreflightFailed(item, preflight)
             return
         }
 
-        if (shouldQueueForWifi(context)) {
-            item.state = TransferState.QUEUED_WIFI
+        val blockReason = constraintMonitor?.evaluateCurrentBlockReason()
+        if (blockReason != null) {
+            item.state = blockReason.toTransferState()
             transfers.add(item)
+            persistItemAsync(item)
             notifyTransfersChanged()
             return
         }
 
+        item.state = TransferState.DOWNLOADING
         transfers.add(item)
+        persistItemAsync(item)
         notifyTransfersChanged()
+
         torrentEngine?.downloadMagnet(magnetUri, targetFolder)
-        startServiceIfNeeded(context)
+        startServiceIfNeeded(appCtx)
     }
 
     fun startTorrentFileDownload(
@@ -367,71 +722,71 @@ object DownloadTransferManager {
         selectedFileIndices: Set<Int>? = null
     ) {
         initEnginesIfNeeded(context)
-        try {
-            val torrentInfo = TorrentInfo(torrentFile)
-            val id = torrentInfo.infoHash().toHex()
-            val name = torrentInfo.name()
-            val numFiles = torrentInfo.numFiles()
+        val appCtx = context.applicationContext
+        val info = runCatching { TorrentInfo(torrentFile) }.getOrNull()
+        val id = info?.infoHash()?.toHex() ?: UUID.randomUUID().toString()
+        val displayTitle = info?.name()?.takeIf { it.isNotBlank() } ?: torrentFile.nameWithoutExtension
 
-            val effectiveTotalBytes = if (selectedFileIndices != null) {
-                (0 until numFiles).filter { it in selectedFileIndices }.sumOf { torrentInfo.files().fileSize(it) }
-            } else {
-                torrentInfo.totalSize()
-            }
+        val totalFiles = info?.numFiles() ?: 0
+        var effectiveTotalBytes = info?.totalSize() ?: 0L
+        var filePriorities: Array<Priority>? = null
 
-            val filePriorities: Array<Priority>? = if (selectedFileIndices != null) {
-                Array(numFiles) { idx ->
-                    if (idx in selectedFileIndices) Priority.DEFAULT else Priority.IGNORE
+        if (info != null && selectedFileIndices != null && totalFiles > 0) {
+            val fs = info.files()
+            effectiveTotalBytes = 0L
+            filePriorities = Array(totalFiles) { idx ->
+                if (idx in selectedFileIndices) {
+                    effectiveTotalBytes += fs.fileSize(idx)
+                    Priority.DEFAULT
+                } else {
+                    Priority.IGNORE
                 }
-            } else {
-                null
             }
-
-            val existing = transfers.find { it.id == id }
-            if (existing != null) {
-                if (existing.state == TransferState.PAUSED || existing.state == TransferState.QUEUED_WIFI) {
-                    resumeTransfer(context, id)
-                } else if (existing.state == TransferState.DOWNLOADING) {
-                    torrentEngine?.downloadTorrentFile(torrentFile, targetFolder, filePriorities)
-                }
-                return
-            }
-
-            val item = TransferItem(
-                id = id,
-                title = name.ifBlank { torrentFile.nameWithoutExtension },
-                type = TransferType.TORRENT,
-                totalBytes = effectiveTotalBytes,
-                targetFolder = targetFolder,
-                sourceUriOrUrl = torrentFile.absolutePath
-            )
-
-            // Storage pre-flight check with selected size
-            val preflight = StoragePreflightValidator.validate(context, targetFolder, effectiveTotalBytes)
-            if (!preflight.isSuccessful) {
-                notifyPreflightFailed(item, preflight)
-                return
-            }
-
-            if (shouldQueueForWifi(context)) {
-                item.state = TransferState.QUEUED_WIFI
-                transfers.add(item)
-                notifyTransfersChanged()
-                return
-            }
-
-            transfers.add(item)
-            notifyTransfersChanged()
-            torrentEngine?.downloadTorrentFile(torrentFile, targetFolder, filePriorities)
-            startServiceIfNeeded(context)
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to inspect and start torrent file download", e)
         }
+
+        val existing = transfers.find { it.id == id }
+        if (existing != null) {
+            if (existing.state == TransferState.PAUSED || existing.isConstraintQueued()) {
+                resumeTransfer(appCtx, id)
+            }
+            return
+        }
+
+        val nextOrder = (transfers.maxOfOrNull { it.queueOrder } ?: 0L) + 1L
+        val item = TransferItem(
+            id = id,
+            title = displayTitle,
+            type = TransferType.TORRENT,
+            totalBytes = effectiveTotalBytes,
+            targetFolder = targetFolder,
+            sourceUriOrUrl = torrentFile.absolutePath,
+            queueOrder = nextOrder
+        )
+
+        val preflight = StoragePreflightValidator.validate(appCtx, targetFolder, effectiveTotalBytes)
+        if (!preflight.isSuccessful) {
+            notifyPreflightFailed(item, preflight)
+            return
+        }
+
+        val blockReason = constraintMonitor?.evaluateCurrentBlockReason()
+        if (blockReason != null) {
+            item.state = blockReason.toTransferState()
+            transfers.add(item)
+            persistItemAsync(item)
+            notifyTransfersChanged()
+            return
+        }
+
+        item.state = TransferState.DOWNLOADING
+        transfers.add(item)
+        persistItemAsync(item)
+        notifyTransfersChanged()
+
+        torrentEngine?.downloadTorrentFile(torrentFile, targetFolder, filePriorities)
+        startServiceIfNeeded(appCtx)
     }
 
-    /**
-     * Resolves magnet link metadata from the swarm via [TorrentEngine].
-     */
     fun fetchMagnetMetadata(
         context: Context,
         magnetUri: String,
@@ -439,144 +794,494 @@ object DownloadTransferManager {
         onResult: (File?) -> Unit
     ) {
         initEnginesIfNeeded(context)
-        torrentEngine?.fetchMagnetMetadata(magnetUri, timeoutSeconds, onResult) ?: onResult(null)
+        torrentEngine?.fetchMagnetMetadata(magnetUri, timeoutSeconds, onResult)
     }
 
     fun startTorrentFileDownload(context: Context, torrentUri: Uri, targetFolder: File) {
-        val file = if (torrentUri.scheme == "file" && !torrentUri.path.isNullOrBlank()) {
-            File(torrentUri.path!!)
-        } else {
-            val tempTorrentFile = File(context.cacheDir, "temp_${System.currentTimeMillis()}.torrent")
-            try {
-                context.contentResolver.openInputStream(torrentUri)?.use { input ->
-                    tempTorrentFile.outputStream().use { output ->
-                        input.copyTo(output)
-                    }
+        val tempFile = File(context.cacheDir, "temp_${System.currentTimeMillis()}.torrent")
+        try {
+            context.contentResolver.openInputStream(torrentUri)?.use { input ->
+                tempFile.outputStream().use { output ->
+                    input.copyTo(output)
                 }
-                tempTorrentFile
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to copy .torrent file to cache", e)
-                return
             }
+            if (tempFile.exists() && tempFile.length() > 0) {
+                startTorrentFileDownload(context, tempFile, targetFolder)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to read .torrent from URI", e)
         }
-        startTorrentFileDownload(context, file, targetFolder)
     }
+
+    // ── Transfer Lifecycle Controls ─────────────────────────────────────────
 
     fun pauseTransfer(id: String, queueForWifi: Boolean = false) {
-        val item = transfers.find { it.id == id } ?: return
-        item.state = if (queueForWifi) TransferState.QUEUED_WIFI else TransferState.PAUSED
-        item.speedBytesPerSec = 0L
-
-        when (item.type) {
-            TransferType.DIRECT_HTTP -> httpEngine?.pause(id)
-            TransferType.TORRENT, TransferType.MAGNET -> torrentEngine?.pause(id)
-        }
-        notifyTransfersChanged()
-        appContext?.let { checkServiceState(it) }
+        val reason = if (queueForWifi) DownloadConstraintMonitor.BlockReason.WAITING_WIFI else null
+        pauseTransferWithReason(id, reason)
     }
 
-    fun resumeTransfer(context: Context, id: String) {
-        appContext = context.applicationContext
+    private fun pauseTransferWithReason(id: String, reason: DownloadConstraintMonitor.BlockReason?) {
         val item = transfers.find { it.id == id } ?: return
-        if (shouldQueueForWifi(context)) {
-            item.state = TransferState.QUEUED_WIFI
+        if (item.state == TransferState.COMPLETED) return
+        cancelPendingRetry(id)
+
+        item.state = reason?.toTransferState() ?: TransferState.PAUSED
+        item.speedBytesPerSec = 0L
+        item.etaSeconds = 0L
+        item.activeConnections = 0
+
+        if (item.type == TransferType.DIRECT_HTTP) {
+            httpEngine?.pause(id)
+        } else {
+            torrentEngine?.pause(id)
+        }
+        persistItemAsync(item)
+        notifyTransfersChanged()
+        appContext?.let {
+            if (reason == null) processQueue(it)
+            checkServiceState(it)
+        }
+    }
+
+    fun resumeTransfer(context: Context, id: String, resetOnValidatorMismatch: Boolean = false) {
+        initEnginesIfNeeded(context)
+        val appCtx = context.applicationContext
+        val item = transfers.find { it.id == id } ?: return
+        if (item.state == TransferState.COMPLETED || item.state == TransferState.DOWNLOADING) return
+
+        cancelPendingRetry(id)
+        item.errorMessage = null
+        item.retryCount = 0
+        if (resetOnValidatorMismatch) {
+            item.isValidatorMismatch = false
+            item.segments = emptyList()
+            item.downloadedBytes = 0L
+            item.progressPercent = 0
+        }
+
+        val blockReason = constraintMonitor?.evaluateCurrentBlockReason()
+        if (blockReason != null) {
+            item.state = blockReason.toTransferState()
+            persistItemAsync(item)
             notifyTransfersChanged()
             return
         }
 
-        item.state = TransferState.DOWNLOADING
-        when (item.type) {
-            TransferType.DIRECT_HTTP -> httpEngine?.resume(id)
-            TransferType.TORRENT, TransferType.MAGNET -> torrentEngine?.resume(id)
+        if (item.type == TransferType.DIRECT_HTTP) {
+            item.state = TransferState.QUEUED
+            persistItemAsync(item)
+            notifyTransfersChanged()
+            processQueue(appCtx, forceResetId = if (resetOnValidatorMismatch) id else null)
+        } else {
+            item.state = TransferState.DOWNLOADING
+            persistItemAsync(item)
+            torrentEngine?.resume(id)
+            notifyTransfersChanged()
+            startServiceIfNeeded(appCtx)
         }
-        notifyTransfersChanged()
-        startServiceIfNeeded(context)
     }
 
     fun cancelTransfer(id: String, deleteFiles: Boolean = true) {
         val item = transfers.find { it.id == id } ?: return
-        transfers.remove(item)
-
-        when (item.type) {
-            TransferType.DIRECT_HTTP -> httpEngine?.cancel(id, deleteFiles)
-            TransferType.TORRENT, TransferType.MAGNET -> torrentEngine?.cancel(id, deleteFiles)
+        cancelPendingRetry(id)
+        if (item.type == TransferType.DIRECT_HTTP) {
+            httpEngine?.cancel(id, deleteFiles)
+        } else {
+            torrentEngine?.cancel(id, deleteFiles)
         }
-
         if (deleteFiles) {
             cleanupIncompleteFiles(item)
         }
+        transfers.remove(item)
+        deleteItemAsync(id)
+        notifyTransfersChanged()
+        appContext?.let {
+            processQueue(it)
+            checkServiceState(it)
+        }
+    }
 
+    fun pauseAll() {
+        for (item in transfers) {
+            if (item.state == TransferState.DOWNLOADING || item.state == TransferState.QUEUED) {
+                cancelPendingRetry(item.id)
+                item.state = TransferState.PAUSED
+                item.speedBytesPerSec = 0L
+                item.etaSeconds = 0L
+                item.activeConnections = 0
+                if (item.type == TransferType.DIRECT_HTTP) {
+                    httpEngine?.pause(item.id)
+                } else {
+                    torrentEngine?.pause(item.id)
+                }
+                persistItemAsync(item)
+            }
+        }
         notifyTransfersChanged()
         appContext?.let { checkServiceState(it) }
     }
 
-    private fun cleanupIncompleteFiles(item: TransferItem) {
-        try {
-            if (item.title.isNotBlank() && item.title != "Fetching magnet metadata...") {
-                val target = File(item.targetFolder, item.title)
-                if (target.exists()) {
-                    if (target.isDirectory) {
-                        target.deleteRecursively()
-                    } else {
-                        target.delete()
-                    }
+    fun resumeAll(context: Context) {
+        initEnginesIfNeeded(context)
+        val appCtx = context.applicationContext
+        val blockReason = constraintMonitor?.evaluateCurrentBlockReason()
+        for (item in transfers) {
+            if (item.state == TransferState.PAUSED || item.isConstraintQueued() || item.state == TransferState.SCHEDULED) {
+                item.errorMessage = null
+                item.retryCount = 0
+                if (blockReason != null) {
+                    item.state = blockReason.toTransferState()
+                } else if (item.type == TransferType.DIRECT_HTTP) {
+                    item.state = TransferState.QUEUED
+                } else {
+                    item.state = TransferState.DOWNLOADING
+                    torrentEngine?.resume(item.id)
                 }
-                val partFile = File(item.targetFolder, "${item.title}.part")
-                if (partFile.exists()) partFile.delete()
-                val partsFile = File(item.targetFolder, ".${item.title}.parts")
-                if (partsFile.exists()) partsFile.delete()
+                persistItemAsync(item)
             }
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to cleanup incomplete file for ${item.title}", e)
+        }
+        notifyTransfersChanged()
+        processQueue(appCtx)
+        startServiceIfNeeded(appCtx)
+    }
+
+    fun retryAllFailed(context: Context) {
+        initEnginesIfNeeded(context)
+        val appCtx = context.applicationContext
+        for (item in transfers) {
+            if (item.state == TransferState.ERROR && !item.isExpiredLinkError()) {
+                resumeTransfer(appCtx, item.id)
+            }
         }
     }
 
-    private fun shouldQueueForWifi(context: Context): Boolean {
-        if (!DownloadPreferencesManager.isWifiOnly(context)) return false
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
-        val activeNet = cm.activeNetwork ?: return true
-        val caps = cm.getNetworkCapabilities(activeNet) ?: return true
-        return !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
-               !caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+    fun setPriority(id: String, priority: TransferPriority) {
+        val item = transfers.find { it.id == id } ?: return
+        item.priority = priority
+        dbExecutor.execute {
+            appContext?.let { DownloadDatabase.getInstance(it).downloadDao().updatePrioritySync(id, priority.level) }
+        }
+        notifyTransfersChanged()
+        appContext?.let { processQueue(it) }
     }
 
-    private fun startServiceIfNeeded(context: Context) {
+    fun moveToTopOfQueue(id: String) {
+        val item = transfers.find { it.id == id } ?: return
+        val minOrder = (transfers.minOfOrNull { it.queueOrder } ?: 0L) - 1L
+        item.queueOrder = minOrder
+        dbExecutor.execute {
+            appContext?.let { DownloadDatabase.getInstance(it).downloadDao().updateQueueOrderSync(id, minOrder) }
+        }
+        notifyTransfersChanged()
+    }
+
+    /**
+     * Updates an expired/broken download URL (and optionally updated Cookie/Referer headers)
+     * on a paused or failed HTTP transfer and resumes from existing partial bytes.
+     */
+    fun refreshDownloadUrl(
+        context: Context,
+        id: String,
+        newUrl: String,
+        updatedHeaders: DownloadCredentialStore.HttpRequestHeaders? = null,
+        allowResetOnValidatorMismatch: Boolean = false
+    ): Boolean {
+        initEnginesIfNeeded(context)
+        val item = transfers.find { it.id == id } ?: return false
+        if (item.type != TransferType.DIRECT_HTTP) return false
+
+        item.sourceUriOrUrl = newUrl.trim()
+        if (updatedHeaders != null && !updatedHeaders.isEmpty()) {
+            item.encryptedHeadersJson = DownloadCredentialStore.encryptHeaders(updatedHeaders)
+        }
+        item.errorMessage = null
+        item.lastHttpCode = -1
+        item.retryCount = 0
+        if (allowResetOnValidatorMismatch) {
+            item.isValidatorMismatch = false
+        }
+        persistItemAsync(item)
+        resumeTransfer(context, id, resetOnValidatorMismatch = allowResetOnValidatorMismatch)
+        return true
+    }
+
+    fun setGlobalSpeedLimit(context: Context, bytesPerSec: Long, enabled: Boolean) {
+        val effective = if (enabled && bytesPerSec > 0L) bytesPerSec else 0L
+        val effectiveEnabled = effective > 0L
+        DownloadPreferencesManager.setGlobalSpeedLimitBps(context, effective)
+        DownloadPreferencesManager.setSpeedLimitEnabled(context, effectiveEnabled)
+        globalSpeedLimiter.setLimitBytesPerSec(effective)
+        torrentEngine?.setDownloadSpeedLimit(effective)
+        if (!effectiveEnabled) {
+            // Also clear any per-download cap when user explicitly resets to Unlimited/Max
+            for (item in transfers) {
+                if (item.speedLimitBytesPerSec > 0L) {
+                    item.speedLimitBytesPerSec = 0L
+                    httpEngine?.updatePerDownloadSpeedLimit(item.id, 0L)
+                    dbExecutor.execute {
+                        appContext?.let {
+                            DownloadDatabase.getInstance(it).downloadDao().updateSpeedLimitSync(item.id, 0L)
+                        }
+                    }
+                }
+            }
+        }
+        notifyTransfersChanged()
+    }
+
+    fun setItemSpeedLimit(id: String, bytesPerSec: Long) {
+        val item = transfers.find { it.id == id } ?: return
+        val clamped = bytesPerSec.coerceAtLeast(0L)
+        item.speedLimitBytesPerSec = clamped
+        httpEngine?.updatePerDownloadSpeedLimit(id, clamped)
+        dbExecutor.execute {
+            appContext?.let { DownloadDatabase.getInstance(it).downloadDao().updateSpeedLimitSync(id, clamped) }
+        }
+        notifyTransfersChanged()
+    }
+
+    fun updateComputedChecksum(id: String, checksum: String?) {
+        val item = transfers.find { it.id == id } ?: return
+        item.computedChecksum = checksum
+        dbExecutor.execute {
+            appContext?.let { DownloadDatabase.getInstance(it).downloadDao().updateComputedChecksumSync(id, checksum) }
+        }
+        notifyTransfersChanged()
+    }
+
+    fun reloadPreferences(context: Context) {
+        initEnginesIfNeeded(context)
         val appCtx = context.applicationContext
-        appContext = appCtx
-        val active = transfers.any { it.state == TransferState.DOWNLOADING }
-        if (active) {
-            val serviceIntent = Intent(appCtx, DownloadService::class.java)
+        val effective = DownloadPreferencesManager.getEffectiveGlobalSpeedLimitBps(appCtx)
+        globalSpeedLimiter.setLimitBytesPerSec(effective)
+        torrentEngine?.setDownloadSpeedLimit(effective)
+        constraintMonitor?.recheckNow()
+        processQueue(appCtx)
+    }
 
-            // Prefer standard startService() when the app process is in foreground.
-            // When started via startService(), the service still promotes itself to foreground
-            // in onCreate() with safeStartForeground(), but Android DOES NOT arm the fatal
-            // 5-second ForegroundServiceDidNotStartInTimeException watchdog.
-            val isForeground = try {
-                ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(
-                    Lifecycle.State.STARTED
-                )
+    // ── Scheduler Callbacks ─────────────────────────────────────────────────
+
+    fun applyScheduleWindowStart(context: Context) {
+        initEnginesIfNeeded(context)
+        val appCtx = context.applicationContext
+        mainHandler.post {
+            val blockReason = constraintMonitor?.evaluateCurrentBlockReason()
+            for (item in transfers) {
+                if (item.state == TransferState.SCHEDULED || item.state == TransferState.PAUSED) {
+                    if (blockReason != null) {
+                        item.state = blockReason.toTransferState()
+                    } else if (item.type == TransferType.DIRECT_HTTP) {
+                        item.state = TransferState.QUEUED
+                    } else {
+                        item.state = TransferState.DOWNLOADING
+                        torrentEngine?.resume(item.id)
+                    }
+                    persistItemAsync(item)
+                }
+            }
+            notifyTransfersChanged()
+            processQueue(appCtx)
+            startServiceIfNeeded(appCtx)
+        }
+    }
+
+    fun applyScheduleWindowStop(context: Context) {
+        initEnginesIfNeeded(context)
+        mainHandler.post {
+            for (item in transfers) {
+                if (item.state == TransferState.DOWNLOADING || item.state == TransferState.QUEUED) {
+                    cancelPendingRetry(item.id)
+                    item.state = TransferState.SCHEDULED
+                    item.speedBytesPerSec = 0L
+                    item.etaSeconds = 0L
+                    item.activeConnections = 0
+                    if (item.type == TransferType.DIRECT_HTTP) {
+                        httpEngine?.pause(item.id)
+                    } else {
+                        torrentEngine?.pause(item.id)
+                    }
+                    persistItemAsync(item)
+                }
+            }
+            notifyTransfersChanged()
+            checkServiceState(context.applicationContext)
+        }
+    }
+
+    // ── Queue & Constraint Orchestration ────────────────────────────────────
+
+    private fun processQueue(context: Context, forceResetId: String? = null) {
+        val blockReason = constraintMonitor?.evaluateCurrentBlockReason()
+        if (blockReason != null) {
+            return
+        }
+
+        val maxConcurrent = DownloadPreferencesManager.getMaxConcurrentDownloads(context)
+        var activeCount = transfers.count { it.state == TransferState.DOWNLOADING }
+        if (activeCount >= maxConcurrent) return
+
+        val queuedHttp = transfers
+            .filter { it.type == TransferType.DIRECT_HTTP && it.state == TransferState.QUEUED && !pendingRetries.containsKey(it.id) }
+            .sortedWith(compareByDescending<TransferItem> { it.priority.level }.thenBy { it.queueOrder }.thenBy { it.createdAt })
+
+        for (item in queuedHttp) {
+            if (activeCount >= maxConcurrent) break
+            launchHttpItem(context, item, allowReset = (item.id == forceResetId))
+            activeCount++
+        }
+    }
+
+    private fun launchHttpItem(context: Context, item: TransferItem, allowReset: Boolean) {
+        item.state = TransferState.DOWNLOADING
+        item.errorMessage = null
+        item.startTimeMillis = System.currentTimeMillis()
+        persistItemAsync(item)
+        notifyTransfersChanged()
+
+        val headers = DownloadCredentialStore.decryptHeaders(item.encryptedHeadersJson)
+        val defaultUa = DownloadPreferencesManager.resolveDefaultUserAgent(context)
+        val minSplit = DownloadPreferencesManager.getMinSplitSizeBytes(context)
+
+        val request = HttpDownloadEngine.HttpDownloadRequest(
+            id = item.id,
+            url = item.sourceUriOrUrl,
+            destinationDir = item.targetFolder,
+            customFileName = if (item.hasExplicitFileName) item.title else null,
+            requestedSegments = item.segmentCount,
+            minSplitSizeBytes = minSplit,
+            headers = headers,
+            defaultUserAgent = defaultUa,
+            perDownloadSpeedLimitBps = item.speedLimitBytesPerSec,
+            savedEtag = item.etag,
+            savedLastModified = item.lastModified,
+            existingTotalBytes = item.totalBytes,
+            existingSupportsRange = item.supportsRange,
+            existingSegments = item.segments,
+            allowResetOnValidatorMismatch = allowReset
+        )
+
+        httpEngine?.startOrResumeDownload(request, globalSpeedLimiter)
+        startServiceIfNeeded(context)
+    }
+
+    private fun handleConstraintChange(
+        context: Context,
+        blockReason: DownloadConstraintMonitor.BlockReason?
+    ) {
+        if (blockReason != null) {
+            var changed = false
+            val targetState = blockReason.toTransferState()
+            for (item in transfers) {
+                if (item.state == TransferState.DOWNLOADING) {
+                    cancelPendingRetry(item.id)
+                    item.state = targetState
+                    item.speedBytesPerSec = 0L
+                    item.etaSeconds = 0L
+                    item.activeConnections = 0
+                    if (item.type == TransferType.DIRECT_HTTP) {
+                        httpEngine?.pause(item.id)
+                    } else {
+                        torrentEngine?.pause(item.id)
+                    }
+                    persistItemAsync(item)
+                    changed = true
+                }
+            }
+            if (changed) {
+                notifyTransfersChanged()
+                checkServiceState(context)
+            }
+        } else {
+            var resumedAny = false
+            for (item in transfers) {
+                if (item.isConstraintQueued()) {
+                    if (item.type == TransferType.DIRECT_HTTP) {
+                        item.state = TransferState.QUEUED
+                        persistItemAsync(item)
+                        resumedAny = true
+                    } else {
+                        item.state = TransferState.DOWNLOADING
+                        persistItemAsync(item)
+                        torrentEngine?.resume(item.id)
+                        resumedAny = true
+                    }
+                }
+            }
+            if (resumedAny) {
+                notifyTransfersChanged()
+                processQueue(context)
+                startServiceIfNeeded(context)
+            }
+        }
+    }
+
+    private fun scheduleRetry(context: Context, id: String, delayMs: Long) {
+        cancelPendingRetry(id)
+        val runnable = Runnable {
+            pendingRetries.remove(id)
+            val item = transfers.find { it.id == id } ?: return@Runnable
+            if (item.state == TransferState.QUEUED) {
+                processQueue(context)
+            }
+        }
+        pendingRetries[id] = runnable
+        mainHandler.postDelayed(runnable, delayMs)
+    }
+
+    private fun cancelPendingRetry(id: String) {
+        pendingRetries.remove(id)?.let { mainHandler.removeCallbacks(it) }
+    }
+
+    private fun retryBackoffMs(attempt: Int): Long = when (attempt) {
+        1 -> 5_000L
+        2 -> 15_000L
+        3 -> 45_000L
+        else -> 60_000L
+    }
+
+    private fun cleanupIncompleteFiles(item: TransferItem) {
+        try {
+            val baseCanonical = item.targetFolder.canonicalFile
+            val candidates = listOf(
+                File(baseCanonical, item.title),
+                File(baseCanonical, "${item.title}${HttpDownloadEngine.PART_SUFFIX}"),
+                File(baseCanonical, "${item.title}.part"),
+                File(baseCanonical, ".${item.title}.parts")
+            )
+            for (file in candidates) {
+                val canonical = file.canonicalFile
+                if (!canonical.toPath().startsWith(baseCanonical.toPath())) continue
+                if (canonical.exists()) {
+                    if (canonical.isDirectory) canonical.deleteRecursively() else canonical.delete()
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to clean up incomplete files for ${item.title}", e)
+        }
+    }
+
+    // ── Service Lifecycle & Timeout ─────────────────────────────────────────
+
+    private fun startServiceIfNeeded(context: Context) {
+        val hasActive = transfers.any { it.state == TransferState.DOWNLOADING }
+        if (!hasActive) return
+        val appCtx = context.applicationContext
+        val serviceIntent = Intent(appCtx, DownloadService::class.java)
+        try {
+            val isInForeground = try {
+                ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
             } catch (_: Exception) {
-                true
+                false
             }
-
-            if (isForeground) {
-                try {
-                    appCtx.startService(serviceIntent)
-                    return
-                } catch (e: Exception) {
-                    Log.w(TAG, "startService failed in foreground (${e.message}), attempting startForegroundService fallback")
-                }
+            if (isInForeground) {
+                appCtx.startService(serviceIntent)
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                ContextCompat.startForegroundService(appCtx, serviceIntent)
+            } else {
+                appCtx.startService(serviceIntent)
             }
-
-            try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    ContextCompat.startForegroundService(appCtx, serviceIntent)
-                } else {
-                    appCtx.startService(serviceIntent)
-                }
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to start DownloadService: ${e.message}")
-            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Unable to start DownloadService: ${e.message}")
         }
     }
 
@@ -584,53 +1289,162 @@ object DownloadTransferManager {
         val hasActive = transfers.any { it.state == TransferState.DOWNLOADING }
         if (!hasActive) {
             try {
-                val appCtx = context.applicationContext
-                appCtx.stopService(Intent(appCtx, DownloadService::class.java))
-            } catch (e: Exception) {
-                Log.w(TAG, "Failed to stop DownloadService: ${e.message}")
+                context.applicationContext.stopService(Intent(context.applicationContext, DownloadService::class.java))
+            } catch (_: Exception) {
             }
         }
     }
 
     fun onServiceTimeout() {
         mainHandler.post {
-            var anyChanged = false
             for (item in transfers) {
                 if (item.state == TransferState.DOWNLOADING) {
                     item.state = TransferState.PAUSED
                     item.speedBytesPerSec = 0L
+                    item.etaSeconds = 0L
+                    item.activeConnections = 0
                     item.errorMessage = "Paused: Android 6-hour execution limit reached"
-                    when (item.type) {
-                        TransferType.DIRECT_HTTP -> httpEngine?.pause(item.id)
-                        TransferType.TORRENT, TransferType.MAGNET -> torrentEngine?.pause(item.id)
+                    if (item.type == TransferType.DIRECT_HTTP) {
+                        httpEngine?.pause(item.id)
+                    } else {
+                        torrentEngine?.pause(item.id)
                     }
-                    anyChanged = true
+                    persistItemAsync(item)
                 }
             }
-            if (anyChanged) {
-                notifyTransfersChanged()
-            }
+            notifyTransfersChanged()
             appContext?.let { checkServiceState(it) }
         }
     }
 
-    private fun notifyTransfersChanged() {
-        for (l in listeners) {
-            l.onTransfersChanged()
+    // ── Room Persistence Helpers ────────────────────────────────────────────
+
+    private fun persistItemAsync(item: TransferItem) {
+        val ctx = appContext ?: return
+        val entity = item.toEntity()
+        dbExecutor.execute {
+            runCatching { DownloadDatabase.getInstance(ctx).downloadDao().upsertDownloadSync(entity) }
         }
+    }
+
+    private fun persistItemAndSegmentsAsync(
+        item: TransferItem,
+        segments: List<SegmentSplitter.SegmentState>
+    ) {
+        val ctx = appContext ?: return
+        val entity = item.toEntity()
+        val segEntities = segments.map { seg ->
+            DownloadSegmentEntity(
+                downloadId = item.id,
+                segmentIndex = seg.index,
+                startByte = seg.startByte,
+                endByte = seg.endByte,
+                downloadedBytes = seg.downloadedBytes,
+                status = seg.status.name
+            )
+        }
+        dbExecutor.execute {
+            runCatching {
+                val dao = DownloadDatabase.getInstance(ctx).downloadDao()
+                dao.upsertDownloadSync(entity)
+                dao.replaceSegmentsSync(item.id, segEntities)
+            }
+        }
+    }
+
+    private fun deleteItemAsync(id: String) {
+        val ctx = appContext ?: return
+        dbExecutor.execute {
+            runCatching { DownloadDatabase.getInstance(ctx).downloadDao().deleteDownloadByIdSync(id) }
+        }
+    }
+
+    private fun TransferItem.toEntity(): DownloadEntity = DownloadEntity(
+        id = id,
+        title = title,
+        type = type.name,
+        url = sourceUriOrUrl,
+        targetFolderPath = targetFolder.absolutePath,
+        fileName = title,
+        category = category,
+        state = state.name,
+        priority = priority.level,
+        queueOrder = queueOrder,
+        totalBytes = totalBytes,
+        downloadedBytes = downloadedBytes,
+        supportsRange = supportsRange,
+        etag = etag,
+        lastModified = lastModified,
+        segmentCount = segmentCount,
+        speedLimitBytesPerSec = speedLimitBytesPerSec,
+        encryptedHeadersJson = encryptedHeadersJson,
+        expectedChecksum = expectedChecksum,
+        expectedChecksumAlgo = expectedChecksumAlgo,
+        computedChecksum = computedChecksum,
+        retryCount = retryCount,
+        errorMessage = errorMessage,
+        errorHistoryJson = if (errorHistory.isEmpty()) null else gson.toJson(errorHistory),
+        createdAt = createdAt,
+        updatedAt = System.currentTimeMillis(),
+        completedAt = completedAt
+    )
+
+    private fun DownloadSegmentEntity.toSegmentState(): SegmentSplitter.SegmentState =
+        SegmentSplitter.SegmentState(
+            index = segmentIndex,
+            startByte = startByte,
+            endByte = endByte,
+            downloadedBytes = downloadedBytes,
+            status = runCatching { SegmentSplitter.SegmentStatus.valueOf(status) }
+                .getOrDefault(SegmentSplitter.SegmentStatus.PAUSED)
+        )
+
+    private fun DownloadConstraintMonitor.BlockReason.toTransferState(): TransferState = when (this) {
+        DownloadConstraintMonitor.BlockReason.WAITING_WIFI -> TransferState.QUEUED_WIFI
+        DownloadConstraintMonitor.BlockReason.WAITING_CHARGING -> TransferState.QUEUED_CHARGING
+        DownloadConstraintMonitor.BlockReason.WAITING_BATTERY -> TransferState.QUEUED_BATTERY
+        DownloadConstraintMonitor.BlockReason.WAITING_ROAMING -> TransferState.QUEUED_ROAMING
+    }
+
+    private fun appendErrorHistory(item: TransferItem, error: String) {
+        val ts = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())
+        item.errorHistory.add(0, "[$ts] $error")
+        while (item.errorHistory.size > 10) {
+            item.errorHistory.removeAt(item.errorHistory.lastIndex)
+        }
+    }
+
+    private fun parseErrorHistory(json: String?): MutableList<String> {
+        if (json.isNullOrBlank()) return mutableListOf()
+        return try {
+            val type = object : TypeToken<MutableList<String>>() {}.type
+            gson.fromJson(json, type) ?: mutableListOf()
+        } catch (_: Exception) {
+            mutableListOf()
+        }
+    }
+
+    private fun extractDisplayNameFromMagnet(magnetUri: String): String? {
+        return try {
+            val uri = Uri.parse(magnetUri)
+            uri.getQueryParameter("dn")?.takeIf { it.isNotBlank() }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun notifyTransfersChanged() {
+        for (l in listeners) l.onTransfersChanged()
     }
 
     private fun notifyProgress(item: TransferItem) {
-        for (l in listeners) {
-            l.onTransferProgress(item)
-        }
+        for (l in listeners) l.onTransferProgress(item)
     }
 
-    private fun notifyPreflightFailed(item: TransferItem, result: StoragePreflightValidator.ValidationResult) {
-        mainHandler.post {
-            for (l in listeners) {
-                l.onPreflightFailed(item, result)
-            }
-        }
+    private fun notifyPreflightFailed(
+        item: TransferItem,
+        result: StoragePreflightValidator.ValidationResult
+    ) {
+        for (l in listeners) l.onPreflightFailed(item, result)
     }
 }

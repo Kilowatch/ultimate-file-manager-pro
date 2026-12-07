@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="650dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="26dp"
+    android:background="@drawable/bg_dialog_glass">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/download_speed_limit_title"
+        android:textSize="20sp"
+        android:fontFamily="sans-serif-black"
+        android:textColor="@color/tv_text_primary" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/download_speed_limit_subtitle"
+        android:textSize="13sp"
+        android:textColor="@color/tv_text_secondary" />
+
+    <com.google.android.material.switchmaterial.SwitchMaterial
+        android:id="@+id/switchSpeedLimitEnabled"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="12dp"
+        android:focusable="true"
+        android:paddingHorizontal="12dp"
+        android:background="@drawable/selector_tv_button"
+        android:text="@string/download_speed_limit_enable"
+        android:textColor="@color/tv_button_text_selector"
+        android:textSize="15sp" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        app:boxBackgroundColor="@android:color/transparent"
+        app:hintTextColor="@color/tv_text_hint"
+        android:hint="@string/download_speed_limit_kb_hint">
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/editSpeedLimitKb"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number"
+            android:textColor="@color/tv_text_primary" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnPresetMax"
+        style="@style/Widget.Material3.Button"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginTop="12dp"
+        android:focusable="true"
+        android:background="@drawable/selector_tv_button"
+        app:backgroundTint="@null"
+        android:textColor="@color/tv_button_text_selector"
+        android:fontFamily="sans-serif-bold"
+        android:text="@string/download_speed_unlimited"
+        android:textSize="13sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="8dp">
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnPreset500K" style="@style/Widget.Material3.Button" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:focusable="true" android:background="@drawable/selector_tv_button" app:backgroundTint="@null" android:textColor="@color/tv_button_text_selector" android:text="500 KB/s" android:textSize="12sp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnPreset1M" style="@style/Widget.Material3.Button" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:layout_marginStart="6dp" android:focusable="true" android:background="@drawable/selector_tv_button" app:backgroundTint="@null" android:textColor="@color/tv_button_text_selector" android:text="1 MB/s" android:textSize="12sp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnPreset5M" style="@style/Widget.Material3.Button" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:layout_marginStart="6dp" android:focusable="true" android:background="@drawable/selector_tv_button" app:backgroundTint="@null" android:textColor="@color/tv_button_text_selector" android:text="5 MB/s" android:textSize="12sp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnPreset10M" style="@style/Widget.Material3.Button" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:layout_marginStart="6dp" android:focusable="true" android:background="@drawable/selector_tv_button" app:backgroundTint="@null" android:textColor="@color/tv_button_text_selector" android:text="10 MB/s" android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="16dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancel"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
+            android:fontFamily="sans-serif-bold"
+            android:text="@string/cancel" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnApplySpeedLimit"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button_yellow"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
+            android:fontFamily="sans-serif-bold"
+            android:text="@string/save" />
+    </LinearLayout>
+</LinearLayout>

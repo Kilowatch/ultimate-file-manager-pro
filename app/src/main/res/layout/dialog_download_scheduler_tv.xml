@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="680dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="26dp"
+    android:background="@drawable/bg_dialog_glass">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/download_scheduler_title"
+        android:textSize="20sp"
+        android:fontFamily="sans-serif-black"
+        android:textColor="@color/tv_text_primary" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/download_scheduler_subtitle"
+        android:textSize="13sp"
+        android:textColor="@color/tv_text_secondary" />
+
+    <com.google.android.material.switchmaterial.SwitchMaterial
+        android:id="@+id/switchScheduleEnabled"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="12dp"
+        android:focusable="true"
+        android:paddingHorizontal="12dp"
+        android:background="@drawable/selector_tv_button"
+        android:text="@string/download_scheduler_enable"
+        android:textColor="@color/tv_button_text_selector"
+        android:textSize="15sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="10dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/download_scheduler_start_time"
+            android:textSize="15sp"
+            android:textColor="@color/tv_text_primary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPickStartTime"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
+            android:fontFamily="sans-serif-bold"
+            android:text="02:00" />
+    </LinearLayout>
+
+    <com.google.android.material.switchmaterial.SwitchMaterial
+        android:id="@+id/switchStopEnabled"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="10dp"
+        android:focusable="true"
+        android:paddingHorizontal="12dp"
+        android:background="@drawable/selector_tv_button"
+        android:text="@string/download_scheduler_stop_enable"
+        android:textColor="@color/tv_button_text_selector"
+        android:textSize="15sp" />
+
+    <LinearLayout
+        android:id="@+id/rowStopTime"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="8dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/download_scheduler_stop_time"
+            android:textSize="15sp"
+            android:textColor="@color/tv_text_primary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPickStopTime"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
+            android:fontFamily="sans-serif-bold"
+            android:text="06:00" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="@string/download_scheduler_recurrence"
+        android:textSize="13sp"
+        android:textColor="@color/tv_text_secondary" />
+
+    <Spinner
+        android:id="@+id/spinnerScheduleRecurrence"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="4dp"
+        android:focusable="true"
+        android:background="@drawable/selector_tv_button_yellow"
+        android:popupBackground="@color/tv_dialog_background"
+        android:spinnerMode="dropdown" />
+
+    <LinearLayout
+        android:id="@+id/rowScheduleDays"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="10dp"
+        android:visibility="gone">
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnDayMon" style="@style/Widget.Material3.Button" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:paddingHorizontal="2dp" android:focusable="true" android:checkable="true" android:background="@drawable/selector_tv_button" app:backgroundTint="@null" android:textColor="@color/tv_button_text_selector" android:text="@string/download_day_mon" android:textSize="12sp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnDayTue" style="@style/Widget.Material3.Button" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:layout_marginStart="4dp" android:paddingHorizontal="2dp" android:focusable="true" android:checkable="true" android:background="@drawable/selector_tv_button" app:backgroundTint="@null" android:textColor="@color/tv_button_text_selector" android:text="@string/download_day_tue" android:textSize="12sp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnDayWed" style="@style/Widget.Material3.Button" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:layout_marginStart="4dp" android:paddingHorizontal="2dp" android:focusable="true" android:checkable="true" android:background="@drawable/selector_tv_button" app:backgroundTint="@null" android:textColor="@color/tv_button_text_selector" android:text="@string/download_day_wed" android:textSize="12sp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnDayThu" style="@style/Widget.Material3.Button" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:layout_marginStart="4dp" android:paddingHorizontal="2dp" android:focusable="true" android:checkable="true" android:background="@drawable/selector_tv_button" app:backgroundTint="@null" android:textColor="@color/tv_button_text_selector" android:text="@string/download_day_thu" android:textSize="12sp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnDayFri" style="@style/Widget.Material3.Button" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:layout_marginStart="4dp" android:paddingHorizontal="2dp" android:focusable="true" android:checkable="true" android:background="@drawable/selector_tv_button" app:backgroundTint="@null" android:textColor="@color/tv_button_text_selector" android:text="@string/download_day_fri" android:textSize="12sp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnDaySat" style="@style/Widget.Material3.Button" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:layout_marginStart="4dp" android:paddingHorizontal="2dp" android:focusable="true" android:checkable="true" android:background="@drawable/selector_tv_button" app:backgroundTint="@null" android:textColor="@color/tv_button_text_selector" android:text="@string/download_day_sat" android:textSize="12sp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnDaySun" style="@style/Widget.Material3.Button" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:layout_marginStart="4dp" android:paddingHorizontal="2dp" android:focusable="true" android:checkable="true" android:background="@drawable/selector_tv_button" app:backgroundTint="@null" android:textColor="@color/tv_button_text_selector" android:text="@string/download_day_sun" android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="16dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancel"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
+            android:fontFamily="sans-serif-bold"
+            android:text="@string/cancel" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSaveSchedule"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button_yellow"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
+            android:fontFamily="sans-serif-bold"
+            android:text="@string/save" />
+    </LinearLayout>
+</LinearLayout>

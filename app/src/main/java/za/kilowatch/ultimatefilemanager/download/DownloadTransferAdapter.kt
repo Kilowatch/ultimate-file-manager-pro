@@ -10,14 +10,17 @@ import androidx.recyclerview.widget.RecyclerView
 import za.kilowatch.ultimatefilemanager.R
 
 /**
- * RecyclerView adapter for active and completed transfers in Download Manager.
- * Supports stable IDs and granular payload updates to guarantee Android TV D-pad focus retention.
+ * RecyclerView adapter for active, queued, scheduled, paused, failed, and completed transfers.
+ * Supports stable IDs, granular PAYLOAD_PROGRESS updates (preserving Android TV D-pad focus),
+ * per-segment progress visualization ([SegmentedProgressView]), priority/category/connection badges,
+ * and click + long-press / overflow actions.
  */
 class DownloadTransferAdapter(
     private val isTv: Boolean,
     private val onPauseResumeClicked: (DownloadTransferManager.TransferItem) -> Unit,
     private val onCancelClicked: (DownloadTransferManager.TransferItem) -> Unit,
-    private val onItemClicked: ((DownloadTransferManager.TransferItem) -> Unit)? = null
+    private val onItemClicked: ((DownloadTransferManager.TransferItem) -> Unit)? = null,
+    private val onMoreClicked: ((DownloadTransferManager.TransferItem) -> Unit)? = null
 ) : RecyclerView.Adapter<DownloadTransferAdapter.TransferViewHolder>() {
 
     companion object {
@@ -30,15 +33,13 @@ class DownloadTransferAdapter(
         setHasStableIds(true)
     }
 
-    override fun getItemId(position: Int): Long {
-        return fnv1a64(items[position].id)
-    }
+    override fun getItemId(position: Int): Long = fnv1a64(items[position].id)
 
     private fun fnv1a64(str: String): Long {
-        var hash = -0x340d631b7bdddcdbL // 0xcbf29ce484222325L (FNV-1a 64-bit offset basis)
+        var hash = -0x340d631b7bdddcdbL
         for (c in str) {
             hash = hash xor c.code.toLong()
-            hash *= 0x100000001b3L // FNV-1a 64-bit prime
+            hash *= 0x100000001b3L
         }
         return hash
     }
@@ -66,7 +67,6 @@ class DownloadTransferAdapter(
             return
         }
 
-        // Exact same item list: update in place with PAYLOAD_PROGRESS to prevent D-pad focus loss!
         for (i in newItems.indices) {
             items[i] = newItems[i]
             notifyItemChanged(i, PAYLOAD_PROGRESS)
@@ -98,9 +98,12 @@ class DownloadTransferAdapter(
         private val txtTitle: TextView? = itemView.findViewById(R.id.txtTransferTitle)
         private val txtSizeSpeed: TextView? = itemView.findViewById(R.id.txtTransferSizeSpeed)
         private val txtEtaPeers: TextView? = itemView.findViewById(R.id.txtTransferEtaPeers)
+        private val txtBadges: TextView? = itemView.findViewById(R.id.txtTransferBadges)
         private val txtPercent: TextView? = itemView.findViewById(R.id.txtTransferPercent)
         private val progressBar: ProgressBar? = itemView.findViewById(R.id.progressTransfer)
+        private val segmentedProgress: SegmentedProgressView? = itemView.findViewById(R.id.segmentedProgressTransfer)
         private val btnPauseResume: ImageView? = itemView.findViewById(R.id.btnTransferPauseResume)
+        private val btnMore: ImageView? = itemView.findViewById(R.id.btnTransferMore)
         private val btnCancel: ImageView? = itemView.findViewById(R.id.btnTransferCancel)
 
         fun bind(item: DownloadTransferManager.TransferItem) {
@@ -115,6 +118,7 @@ class DownloadTransferAdapter(
 
             if (isTv) {
                 btnPauseResume?.isFocusable = false
+                btnMore?.isFocusable = false
                 btnCancel?.isFocusable = false
             }
 
@@ -127,82 +131,157 @@ class DownloadTransferAdapter(
                     onPauseResumeClicked(item)
                 }
             }
+            itemView.setOnLongClickListener {
+                onMoreClicked?.invoke(item)
+                onMoreClicked != null
+            }
             btnPauseResume?.setOnClickListener { onPauseResumeClicked(item) }
+            btnMore?.setOnClickListener { onMoreClicked?.invoke(item) }
             btnCancel?.setOnClickListener { onCancelClicked(item) }
         }
 
         fun bindProgressOnly(item: DownloadTransferManager.TransferItem) {
-            progressBar?.progress = item.progressPercent
-            txtPercent?.text = "${item.progressPercent}%"
+            val ctx = itemView.context
+            txtTitle?.text = item.title
+
+            val useSegmented = item.type == DownloadTransferManager.TransferType.DIRECT_HTTP &&
+                item.totalBytes > 0L &&
+                item.segments.isNotEmpty()
+
+            if (useSegmented && segmentedProgress != null) {
+                progressBar?.visibility = View.GONE
+                segmentedProgress.visibility = View.VISIBLE
+                segmentedProgress.setProgressState(item.segments, item.totalBytes, item.progressPercent)
+            } else {
+                segmentedProgress?.visibility = View.GONE
+                progressBar?.visibility = View.VISIBLE
+                progressBar?.isIndeterminate =
+                    item.state == DownloadTransferManager.TransferState.DOWNLOADING && item.totalBytes <= 0L
+                progressBar?.progress = item.progressPercent
+            }
+
+            txtPercent?.text = if (item.totalBytes <= 0L && item.state == DownloadTransferManager.TransferState.DOWNLOADING) {
+                "…"
+            } else {
+                "${item.progressPercent}%"
+            }
 
             val speedText = formatSpeed(item.speedBytesPerSec)
             val downloadedText = formatSize(item.downloadedBytes)
-            val totalText = if (item.totalBytes > 0) formatSize(item.totalBytes) else ""
+            val totalText = if (item.totalBytes > 0L) formatSize(item.totalBytes) else ""
 
-            // Row 1: xx / xx Downloaded • Speed
             txtSizeSpeed?.text = when (item.state) {
                 DownloadTransferManager.TransferState.DOWNLOADING -> {
-                    if (totalText.isNotEmpty()) {
-                        "$downloadedText / $totalText • $speedText"
-                    } else {
-                        "$downloadedText • $speedText"
-                    }
+                    if (totalText.isNotEmpty()) "$downloadedText / $totalText • $speedText"
+                    else "$downloadedText • $speedText"
+                }
+                DownloadTransferManager.TransferState.QUEUED -> {
+                    if (item.errorMessage != null) item.errorMessage!!
+                    else if (totalText.isNotEmpty()) "${ctx.getString(R.string.download_state_queued)} • $downloadedText / $totalText"
+                    else ctx.getString(R.string.download_state_queued)
+                }
+                DownloadTransferManager.TransferState.SCHEDULED -> {
+                    if (totalText.isNotEmpty()) "${ctx.getString(R.string.download_state_scheduled)} • $totalText"
+                    else ctx.getString(R.string.download_state_scheduled)
                 }
                 DownloadTransferManager.TransferState.PAUSED -> {
-                    if (totalText.isNotEmpty()) "Paused • $downloadedText / $totalText" else "Paused"
+                    val label = ctx.getString(R.string.download_state_paused)
+                    if (totalText.isNotEmpty()) "$label • $downloadedText / $totalText" else label
                 }
                 DownloadTransferManager.TransferState.QUEUED_WIFI -> {
-                    if (totalText.isNotEmpty()) "Waiting for Wi-Fi • $downloadedText / $totalText" else "Waiting for Wi-Fi"
+                    ctx.getString(R.string.download_state_waiting_wifi)
+                }
+                DownloadTransferManager.TransferState.QUEUED_CHARGING -> {
+                    ctx.getString(R.string.download_state_waiting_charging)
+                }
+                DownloadTransferManager.TransferState.QUEUED_BATTERY -> {
+                    ctx.getString(R.string.download_state_waiting_battery)
+                }
+                DownloadTransferManager.TransferState.QUEUED_ROAMING -> {
+                    ctx.getString(R.string.download_state_waiting_roaming)
                 }
                 DownloadTransferManager.TransferState.COMPLETED -> {
-                    if (totalText.isNotEmpty()) "Completed • $totalText" else "Completed"
+                    val label = ctx.getString(R.string.download_state_completed)
+                    if (totalText.isNotEmpty()) "$label • $totalText" else label
                 }
                 DownloadTransferManager.TransferState.ERROR -> {
-                    "Error: ${item.errorMessage ?: "Failed"}"
+                    "${ctx.getString(R.string.download_state_error)}: ${item.errorMessage ?: ""}"
                 }
             }
 
-            // Row 2: ETA • Peers & Seeds
             txtEtaPeers?.text = when (item.state) {
                 DownloadTransferManager.TransferState.DOWNLOADING -> {
                     if (item.type == DownloadTransferManager.TransferType.TORRENT ||
-                        item.type == DownloadTransferManager.TransferType.MAGNET) {
+                        item.type == DownloadTransferManager.TransferType.MAGNET
+                    ) {
                         if (item.speedBytesPerSec == 0L && item.connectedPeers == 0) {
-                            if (item.totalPeers > 0) {
-                                "Connecting... (${item.totalPeers} in swarm)"
-                            } else {
-                                "Connecting to tracker & peers..."
-                            }
+                            if (item.totalPeers > 0) "Connecting… (${item.totalPeers} in swarm)"
+                            else "Connecting to tracker & peers…"
                         } else {
-                            val etaPart = if (item.etaSeconds > 0) "ETA: ${formatEta(item.etaSeconds)}" else "ETA: Calculating..."
+                            val etaPart = if (item.etaSeconds > 0) "ETA: ${formatEta(item.etaSeconds)}" else "ETA: Calculating…"
                             val swarmPart = if (item.totalPeers > 0) " (${item.totalPeers} in swarm)" else ""
                             "$etaPart • Peers: ${item.connectedPeers}$swarmPart • Seeds: ${item.connectedSeeds}"
                         }
                     } else {
-                        if (item.etaSeconds > 0) {
-                            "ETA: ${formatEta(item.etaSeconds)} • Direct HTTP"
+                        val connLabel = if (item.supportsRange && item.activeConnections > 0) {
+                            ctx.getString(R.string.download_connections_badge, item.activeConnections)
                         } else {
-                            "Direct HTTP"
+                            ctx.getString(R.string.download_single_stream_badge)
                         }
+                        if (item.etaSeconds > 0) "ETA: ${formatEta(item.etaSeconds)} • $connLabel"
+                        else connLabel
                     }
                 }
-                DownloadTransferManager.TransferState.PAUSED -> "Transfer paused"
-                DownloadTransferManager.TransferState.QUEUED_WIFI -> "Will resume automatically when Wi-Fi is connected"
-                DownloadTransferManager.TransferState.COMPLETED -> "Download finished"
-                DownloadTransferManager.TransferState.ERROR -> "Transfer interrupted"
+                DownloadTransferManager.TransferState.QUEUED -> ctx.getString(R.string.download_state_queued)
+                DownloadTransferManager.TransferState.SCHEDULED -> ctx.getString(R.string.download_state_scheduled)
+                DownloadTransferManager.TransferState.PAUSED -> ctx.getString(R.string.download_state_paused)
+                DownloadTransferManager.TransferState.QUEUED_WIFI -> ctx.getString(R.string.download_state_waiting_wifi)
+                DownloadTransferManager.TransferState.QUEUED_CHARGING -> ctx.getString(R.string.download_state_waiting_charging)
+                DownloadTransferManager.TransferState.QUEUED_BATTERY -> ctx.getString(R.string.download_state_waiting_battery)
+                DownloadTransferManager.TransferState.QUEUED_ROAMING -> ctx.getString(R.string.download_state_waiting_roaming)
+                DownloadTransferManager.TransferState.COMPLETED -> ctx.getString(R.string.download_state_completed)
+                DownloadTransferManager.TransferState.ERROR -> {
+                    if (item.isExpiredLinkError()) ctx.getString(R.string.download_action_refresh_url)
+                    else if (item.isValidatorMismatch) ctx.getString(R.string.download_details_validator_mismatch)
+                    else ctx.getString(R.string.download_state_error)
+                }
             }
 
-            if (item.state == DownloadTransferManager.TransferState.PAUSED ||
-                item.state == DownloadTransferManager.TransferState.QUEUED_WIFI) {
-                btnPauseResume?.setImageResource(R.drawable.ic_play)
+            // Priority • Category • Speed Cap badges
+            val badgeParts = mutableListOf<String>()
+            if (item.priority == DownloadTransferManager.TransferPriority.HIGH) {
+                badgeParts.add("▲ ${ctx.getString(R.string.download_priority_high)}")
+            } else if (item.priority == DownloadTransferManager.TransferPriority.LOW) {
+                badgeParts.add("▼ ${ctx.getString(R.string.download_priority_low)}")
+            }
+            if (item.category.isNotBlank() && item.category != DownloadCategoryMatcher.DownloadCategory.OTHER.name) {
+                badgeParts.add(item.category.lowercase().replaceFirstChar { it.uppercase() })
+            }
+            if (item.speedLimitBytesPerSec > 0L) {
+                badgeParts.add("Cap ${formatSpeed(item.speedLimitBytesPerSec)}")
+            }
+            if (badgeParts.isEmpty()) {
+                txtBadges?.visibility = View.GONE
             } else {
-                btnPauseResume?.setImageResource(R.drawable.ic_pause)
+                txtBadges?.visibility = View.VISIBLE
+                txtBadges?.text = badgeParts.joinToString(" • ")
             }
 
-            btnPauseResume?.visibility = if (item.state == DownloadTransferManager.TransferState.COMPLETED) View.GONE else View.VISIBLE
+            val showPlayIcon = item.state == DownloadTransferManager.TransferState.PAUSED ||
+                item.state == DownloadTransferManager.TransferState.SCHEDULED ||
+                item.state == DownloadTransferManager.TransferState.ERROR ||
+                item.isConstraintQueued()
+
+            btnPauseResume?.visibility = if (item.state == DownloadTransferManager.TransferState.COMPLETED) {
+                View.GONE
+            } else {
+                View.VISIBLE
+            }
+            btnPauseResume?.setImageResource(if (showPlayIcon) R.drawable.ic_play else R.drawable.ic_pause)
         }
 
         private fun formatSize(bytes: Long): String {
+            if (bytes < 0L) return "0 B"
             return when {
                 bytes >= 1024L * 1024L * 1024L -> String.format("%.2f GB", bytes / (1024.0 * 1024.0 * 1024.0))
                 bytes >= 1024L * 1024L -> String.format("%.1f MB", bytes / (1024.0 * 1024.0))
@@ -213,16 +292,22 @@ class DownloadTransferAdapter(
 
         private fun formatSpeed(bytesPerSec: Long): String {
             return when {
-                bytesPerSec >= 1024 * 1024 -> String.format("%.1f MB/s", bytesPerSec / (1024.0 * 1024.0))
-                bytesPerSec >= 1024 -> String.format("%.0f KB/s", bytesPerSec / 1024.0)
+                bytesPerSec >= 1024L * 1024L -> String.format("%.1f MB/s", bytesPerSec / (1024.0 * 1024.0))
+                bytesPerSec >= 1024L -> String.format("%.0f KB/s", bytesPerSec / 1024.0)
                 else -> "$bytesPerSec B/s"
             }
         }
 
         private fun formatEta(seconds: Long): String {
-            val mins = seconds / 60
+            if (seconds <= 0L) return "--"
+            val hrs = seconds / 3600
+            val mins = (seconds % 3600) / 60
             val secs = seconds % 60
-            return if (mins > 0) "${mins}m ${secs}s" else "${secs}s"
+            return when {
+                hrs > 0 -> "${hrs}h ${mins}m"
+                mins > 0 -> "${mins}m ${secs}s"
+                else -> "${secs}s"
+            }
         }
     }
 }

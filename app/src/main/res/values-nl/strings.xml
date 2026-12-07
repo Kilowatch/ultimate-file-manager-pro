@@ -19136,6 +19136,422 @@ PDF-conversie wordt alleen ondersteund voor lokale bestanden
     <string name="rename_invalid_filename">
 Ongeldige bestandsnaam
 </string>
+
+    <!-- IDM-Level Download Manager -->
+    <string name="download_paste_url">
+Plak de URL
+</string>
+    <string name="download_batch_title">
+Batchdownloads
+</string>
+    <string name="download_batch_subtitle">
+Plak meerdere URL\'s, importeer een .txt-bestand of gebruik [01-10]-reeksen
+</string>
+    <string name="download_batch_hint">
+https://example.com/file_[01-10].zip\n
+https://example.com/archive.tar.gz
+</string>
+    <string name="download_batch_import_txt">
+Importeer .txt
+</string>
+    <string name="download_batch_preview_valid">
+%1$d geldige URL(\'s) gereed
+</string>
+    <string name="download_batch_preview_mixed">
+%1$d geldig, %2$d overgeslagen
+</string>
+    <string name="download_batch_preview_capped">
+%1$d geldig (maximaal 500)
+</string>
+    <string name="download_batch_enqueued">
+%1$d download(s) toegevoegd aan de wachtrij
+</string>
+    <string name="download_batch_empty_error">
+Geen geldige HTTP/HTTPS-URL\'s gevonden
+</string>
+    <string name="download_action_pause_all">
+Pauzeer alles
+</string>
+    <string name="download_action_resume_all">
+Hervat alles
+</string>
+    <string name="download_action_retry_failed">
+Opnieuw proberen mislukt
+</string>
+    <string name="download_action_details">
+Details
+</string>
+    <string name="download_action_refresh_url">
+Ververs URL
+</string>
+    <string name="download_action_verify_checksum">
+Controleer de controlesom
+</string>
+    <string name="download_action_move_top">
+Verplaats naar boven
+</string>
+    <string name="download_action_open_file">
+Bestand openen
+</string>
+    <string name="download_action_reveal_folder">
+Onthullen in map
+</string>
+    <string name="download_action_schedule">
+Planner
+</string>
+    <string name="download_action_settings">
+Instellingen downloaden
+</string>
+    <string name="download_speed_limit_pill_off">
+Snelheid: Max
+</string>
+    <string name="download_speed_limit_pill_on">
+Maximaal: %1$s
+</string>
+    <string name="download_speed_limit_title">
+Mondiale snelheidslimiet
+</string>
+    <string name="download_speed_limit_subtitle">
+Verlaag de totale downloadsnelheid onmiddellijk zonder de overdracht opnieuw te starten
+</string>
+    <string name="download_speed_limit_enable">
+Schakel de mondiale snelheidslimiet in
+</string>
+    <string name="download_speed_limit_kb_hint">
+Limiet in KB/s (0 = Onbeperkt)
+</string>
+    <string name="download_speed_unlimited">
+Onbeperkt
+</string>
+    <string name="download_search_hint">
+Downloads zoeken…
+</string>
+    <string name="download_filter_all">
+Alle
+</string>
+    <string name="download_filter_active">
+Actief
+</string>
+    <string name="download_filter_queued">
+In de wachtrij
+</string>
+    <string name="download_filter_paused">
+Gepauzeerd
+</string>
+    <string name="download_filter_completed">
+Voltooid
+</string>
+    <string name="download_filter_failed">
+Mislukt
+</string>
+    <string name="download_cat_all">
+Alle soorten
+</string>
+    <string name="download_cat_compressed">
+Archief
+</string>
+    <string name="download_cat_documents">
+Documenten
+</string>
+    <string name="download_cat_music">Music</string>
+    <string name="download_cat_programs">
+Programma\'s / APK\'s
+</string>
+    <string name="download_cat_videos">
+Video\'s
+</string>
+    <string name="download_cat_images">
+Afbeeldingen
+</string>
+    <string name="download_cat_other">
+Ander
+</string>
+    <string name="download_state_scheduled">
+Gepland
+</string>
+    <string name="download_state_waiting_wifi">
+Wachten op wifi
+</string>
+    <string name="download_state_waiting_charging">
+Wachten op oplader
+</string>
+    <string name="download_state_waiting_battery">
+Gepauzeerd: batterij bijna leeg
+</string>
+    <string name="download_state_waiting_roaming">
+Gepauzeerd: Roaming
+</string>
+    <string name="download_priority_label">
+Prioriteit
+</string>
+    <string name="download_priority_high">
+Hoog
+</string>
+    <string name="download_priority_normal">Normal</string>
+    <string name="download_priority_low">
+Laag
+</string>
+    <string name="download_connections_badge">
+%1$d verbinding
+</string>
+    <string name="download_single_stream_badge">
+Enkele stroom
+</string>
+    <string name="download_advanced_options">
+Geavanceerde opties
+</string>
+    <string name="download_custom_filename_hint">
+Aangepaste bestandsnaam (optioneel)
+</string>
+    <string name="download_segments_label">
+Aansluitingen (1–16)
+</string>
+    <string name="download_per_item_speed_hint">
+Snelheidslimiet per download KB/s (0 = geen)
+</string>
+    <string name="download_user_agent_label">
+Gebruiker-agent
+</string>
+    <string name="download_ua_default">
+Standaard (UFM)
+</string>
+    <string name="download_ua_mobile">
+Mobiele browser
+</string>
+    <string name="download_ua_desktop">
+Desktopbrowser
+</string>
+    <string name="download_ua_custom">
+Aangepast
+</string>
+    <string name="download_custom_ua_hint">
+Aangepaste User-Agent-tekenreeks
+</string>
+    <string name="download_referer_hint">
+Verwijzende URL (optioneel)
+</string>
+    <string name="download_cookie_hint">
+Cookieheader (optioneel, gecodeerd)
+</string>
+    <string name="download_custom_headers_hint">
+Aangepaste headers (sleutel: waarde, één per regel)
+</string>
+    <string name="download_basic_auth_user_hint">
+Basic Auth-gebruikersnaam (optioneel)
+</string>
+    <string name="download_basic_auth_pass_hint">
+Basisverificatiewachtwoord (optioneel, gecodeerd)
+</string>
+    <string name="download_expected_checksum_hint">
+Verwachte MD5- of SHA-256-checksum (optioneel)
+</string>
+    <string name="download_add_as_scheduled">
+Toevoegen aan planning (niet meteen starten)
+</string>
+    <string name="download_duplicate_url_warning">
+Deze URL is al actief of staat in de wachtrij. Toch downloaden?
+</string>
+    <string name="download_clipboard_detected">
+Downloadlink gedetecteerd op klembord
+</string>
+    <string name="download_clipboard_use">
+Downloaden
+</string>
+    <string name="download_details_title">
+Details downloaden
+</string>
+    <string name="download_details_segments">
+Segmenten (%1$d)
+</string>
+    <string name="download_details_range_yes">
+Hervatbaar (bytebereiken ondersteund)
+</string>
+    <string name="download_details_range_no">
+Alleen single-stream (geen bereikondersteuning)
+</string>
+    <string name="download_details_headers">
+Kopteksten/authenticatie: %1$s
+</string>
+    <string name="download_details_error_history">
+Foutgeschiedenis
+</string>
+    <string name="download_details_no_errors">
+Geen fouten geregistreerd
+</string>
+    <string name="download_details_validator_mismatch">
+Het externe bestand is gewijzigd op de server. Herstart vanaf 0% om corruptie te voorkomen.
+</string>
+    <string name="download_details_restart_zero">
+Herstart vanaf 0%
+</string>
+    <string name="download_refresh_url_title">
+Vernieuwen Verlopen URL
+</string>
+    <string name="download_refresh_url_subtitle">
+Plak een nieuwe downloadlink om verder te gaan vanaf %1$s zonder voortgang te verliezen
+</string>
+    <string name="download_refresh_url_apply">
+Bijwerken en hervatten
+</string>
+    <string name="download_checksum_title">
+Controleer de bestandscontrolesom
+</string>
+    <string name="download_checksum_algo">
+Algoritme
+</string>
+    <string name="download_checksum_expected_hint">
+Verwachte hasj (optioneel)
+</string>
+    <string name="download_checksum_compute">
+Bereken hash
+</string>
+    <string name="download_checksum_copy">
+Kopieer hasj
+</string>
+    <string name="download_checksum_copied">
+Controlesom gekopieerd naar klembord
+</string>
+    <string name="download_checksum_computing">
+Computergebruik %1$s… %2$d%%
+</string>
+    <string name="download_checksum_match">
+Checksum geverifieerd - MATCH
+</string>
+    <string name="download_checksum_mismatch">
+Controlesom komt niet overeen: het bestand is mogelijk beschadigd
+</string>
+    <string name="download_checksum_computed_only">
+Berekende %1$s controlesom
+</string>
+    <string name="download_scheduler_title">
+Planner downloaden
+</string>
+    <string name="download_scheduler_subtitle">
+Start en stop automatisch in de wachtrij geplaatste/geplande downloads binnen een tijdvenster
+</string>
+    <string name="download_scheduler_enable">
+Schakel planner in
+</string>
+    <string name="download_scheduler_start_time">
+Begintijd
+</string>
+    <string name="download_scheduler_stop_enable">
+Automatische stop op eindtijd
+</string>
+    <string name="download_scheduler_stop_time">
+Stop de tijd
+</string>
+    <string name="download_scheduler_recurrence">
+Herhaling
+</string>
+    <string name="download_scheduler_once">
+Eenmaal
+</string>
+    <string name="download_scheduler_daily">
+Dagelijks
+</string>
+    <string name="download_scheduler_weekly">
+Geselecteerde dagen
+</string>
+    <string name="download_scheduler_saved">
+Downloadschema opgeslagen
+</string>
+    <string name="download_day_mon">
+ma
+</string>
+    <string name="download_day_tue">
+di
+</string>
+    <string name="download_day_wed">
+wo
+</string>
+    <string name="download_day_thu">
+Do
+</string>
+    <string name="download_day_fri">
+Vr
+</string>
+    <string name="download_day_sat">
+Zat
+</string>
+    <string name="download_day_sun">
+Zon
+</string>
+    <string name="download_settings_title">
+Instellingen downloaden
+</string>
+    <string name="download_settings_subtitle">
+Motor met meerdere segmenten, wachtrij, beperkingen en organisatie
+</string>
+    <string name="download_settings_section_engine">
+Motor en wachtrij
+</string>
+    <string name="download_settings_default_segments">
+Standaardverbindingen per download
+</string>
+    <string name="download_settings_max_concurrent">
+Maximaal gelijktijdige downloads
+</string>
+    <string name="download_settings_auto_retry">
+Aantal automatische nieuwe pogingen bij netwerkfout
+</string>
+    <string name="download_settings_section_constraints">
+Netwerk- en stroombeperkingen
+</string>
+    <string name="download_settings_wifi_only">
+Alleen Wi-Fi/Ethernet
+</string>
+    <string name="download_settings_pause_roaming">
+Pauzeer bij het roamen van mobiele data
+</string>
+    <string name="download_settings_require_charging">
+Alleen downloaden tijdens het opladen
+</string>
+    <string name="download_settings_low_battery">
+Pauzeer onder het batterijniveau
+</string>
+    <string name="download_settings_battery_off">
+Gehandicapt
+</string>
+    <string name="download_settings_section_organization">
+Organisatie &amp; Automatisering
+</string>
+    <string name="download_settings_auto_categorize">
+Automatisch categoriseren in submappen
+</string>
+    <string name="download_settings_edit_categories">
+Categorieregels bewerken
+</string>
+    <string name="download_settings_duplicate_policy">
+Behandeling van dubbele bestandsnamen
+</string>
+    <string name="download_dup_auto_rename">
+Automatisch hernoemen (bestand (1).ext)
+</string>
+    <string name="download_dup_overwrite">
+Bestaand bestand overschrijven
+</string>
+    <string name="download_dup_ask">
+Vraag het voordat u downloadt
+</string>
+    <string name="download_settings_clipboard_capture">
+Leg gekopieerde URL\'s vast van het klembord
+</string>
+    <string name="download_settings_auto_resume_open">
+Onderbroken downloads automatisch hervatten wanneer de app wordt geopend
+</string>
+    <string name="download_category_rules_title">
+Regels voor automatische categorisatie
+</string>
+    <string name="download_category_rules_subtitle">
+Door komma\'s gescheiden extensies toegewezen aan elke categoriesubmap
+</string>
+    <string name="download_category_rules_reset">
+Standaardwaarden opnieuw instellen
+</string>
+    <string name="download_category_rules_saved">
+Categorieregels opgeslagen
+</string>
 </resources>
 
 

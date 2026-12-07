@@ -1,116 +1,125 @@
-# Specification: Image Viewer, Image Editor & File Actions Improvements
+# Specification: IDM-Level Download Manager
 
 ## Overview
-This specification defines a cohesive set of bug fixes and enhancements for Ultimate File Manager Pro's image viewer (**UFM Viewer**), image editor, and file action menus. It resolves gesture drift at default zoom and silent HEIC-to-JPG conversion, redesigns UFM Viewer's button layout to adopt **UFM Slideshow**'s clean button styling, introduces double-tap zoom, an image EXIF metadata viewer, a unified three-dot (⋮) overflow menu with a full **Tools** option, a safe edit-save prompt, and a full-featured text annotation tool in the image editor.
+Upgrade Ultimate File Manager Pro's built-in HTTP/HTTPS Download Manager into a desktop-class, IDM-level download engine and queue manager while remaining 100% compliant with Google Play, Amazon Appstore, and FOSS/F-Droid policies. This upgrade introduces multi-segment parallel downloading with dynamic chunk splitting, full queue/concurrency and time-window scheduling, global and per-download bandwidth throttling, advanced link/authentication and batch-capture tools, automatic file categorization, checksum verification, and crash/reboot-resilient persistence — while sharing unified queue, scheduling, and speed-limit controls cleanly alongside existing Torrent downloads.
 
 ## Platform & Flavour Scope
 - **Platforms:** Both Mobile (Phone/Tablet) and Android TV
-- **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid)
-- **Browser Modes (if applicable):** N/A for Viewer/Editor screens; consistent action parity with Standalone, Tabbed, and Twin Window file-action/Tools flows where the three-dot (⋮) overflow menu and Tools sheet are exposed
-- **Storage Sources:** Local storage and SAF (SD card / USB) for full viewing, metadata, and editing/saving; remote/network/cloud files remain read-only or save-as-local-copy only
+- **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid) — strictly compliant with all store policies
+- **Browser Modes (if applicable):** N/A for the Download Manager screen itself; entry points from the Main Menu, Smart Link Router, Share intent, and opt-in Clipboard capture remain consistent across the app
 
 ## User Stories
-- As a user browsing photos in UFM Viewer, I want the image to stay locked at default zoom when I swipe horizontally so that I can flip between photos smoothly without the image drifting around.
-- As a user inspecting photo details, I want to double-tap to zoom smoothly into a specific area and double-tap again to return to fit-to-screen so that inspecting details feels fast and natural.
-- As a user viewing or browsing images, I want a redesigned UFM Viewer button bar inspired by UFM Slideshow and a three-dot (⋮) overflow menu (including a **Tools** entry with all file tools) so that all actions reachable by long-press are also clearly discoverable with a single tap or D-pad press.
-- As a photographer or power user, I want an **Info** option in the viewer to inspect file details and EXIF metadata (camera, exposure, ISO, focal length, GPS, dates, dimensions) without clutter from missing fields.
-- As a user editing an image, I want a clear save prompt asking whether to **Save as copy** or **Replace original** (with a destructive confirmation step) so I never accidentally overwrite my original photo.
-- As a user editing a HEIC photo, I want the app to preserve HEIC format when possible or explicitly warn me before saving as a JPG copy (with Replace Original disabled) so my original HEIC is never silently replaced or converted without consent.
-- As a user annotating images in the editor, I want a **Text** tool to add, position, resize, rotate, style, edit, and delete text overlays that bake accurately into the saved image at full resolution.
+- As a power user downloading large files, I want the Download Manager to split HTTP/HTTPS downloads into multiple parallel connections with dynamic chunk splitting so that I achieve maximum throughput and can visually track per-segment progress.
+- As a user managing multiple downloads, I want configurable concurrency limits, queue priority/reordering, pause/resume all, auto-retry, and a time-window scheduler (with Wi-Fi and charging rules) so that downloads run unattended when it suits my network and battery.
+- As a user on a shared or metered connection, I want global and per-download speed limits plus live speed/segment telemetry so that large downloads do not saturate my internet connection.
+- As a user downloading from authenticated or expiring links, I want to refresh an expired download URL without losing already-downloaded progress, configure custom HTTP headers/cookies/User-Agent/Referer/Basic Auth, import batch URL lists (including numbered sequences), and optionally capture copied download links from the clipboard.
+- As an organized user, I want completed downloads automatically sorted into category folders by file type, predictable duplicate filename handling, built-in MD5/SHA-256 checksum verification, and automatic recovery if the app or device restarts mid-download.
+- As an Android TV user, I want to configure, monitor, prioritize, and control all Download Manager features comfortably using only a D-pad remote with crisp, readable, colorblind-safe focus and selection states.
 
 ## Functional Requirements
 
-### Bug Fix 1 — Lock Pan/Drift at Default Zoom & Clean Paging Handoff
-- **FR-01:** At default (fit-to-screen / unzoomed) scale, the displayed image MUST remain locked in place; vertical, diagonal, or horizontal touch drags MUST NOT cause the image to drift or pan freely.
-- **FR-02:** At default scale, horizontal swipes MUST navigate cleanly to the previous or next image in the current folder/list.
-- **FR-03:** Panning MUST only be enabled when the image is zoomed in above default fit scale, and MUST be strictly clamped to the image's edges so the user cannot pan beyond the image bounds.
-- **FR-04:** Pan/zoom gestures MUST NOT conflict with horizontal paging swipes; when zoomed in and panned to a horizontal edge, continuing to swipe in that direction hands off cleanly to paging to the adjacent image.
+### 1. Multi-Segment Parallel HTTP/HTTPS Downloading
+- **FR-01:** The Download Manager MUST probe the remote server before starting a transfer to determine file size, filename (honoring `Content-Disposition` with safe filename sanitization before falling back to URL path), `Accept-Ranges` support, and cache validators (`ETag` / `Last-Modified`).
+- **FR-02:** When the server supports byte-range requests and the file meets a minimum size threshold, the Download Manager MUST split the download into multiple parallel segments (user-configurable default and per-download override, e.g., 1 to 16 connections).
+- **FR-03:** The engine MUST support **dynamic re-segmentation (work-stealing)**: when a segment finishes while other active segments still have a large remaining byte range, the idle connection splits the largest remaining active segment in half so all connections stay utilized until completion.
+- **FR-04:** When a server does not support byte ranges, returns an unknown content length, or rejects partial-content requests, the Download Manager MUST automatically and transparently fall back to single-stream downloading without failing the transfer.
+- **FR-05:** On resume of a paused or interrupted transfer, the Download Manager MUST validate `ETag` / `Last-Modified` (when provided by the server). If the remote file has changed since the transfer started, the user MUST be warned and offered a clean restart from zero rather than silently producing a corrupted file.
+- **FR-06:** Each active HTTP/HTTPS download MUST display per-segment progress visualization (a segmented progress bar showing each chunk's completion state) alongside overall progress percentage, downloaded/total size, active connection count, current speed, and ETA.
+- **FR-07:** Disk space preflight validation MUST run before allocating or writing a download and warn/block cleanly when insufficient storage is available.
 
-### Feature 1 — Double-Tap to Zoom
-- **FR-05:** Double-tapping an image at default fit scale MUST smoothly animate a zoom-in centered on the tapped point.
-- **FR-06:** Double-tapping an image while zoomed in MUST smoothly animate back to the default fit-to-screen view.
-- **FR-07:** Double-tap zoom state MUST stay fully consistent with pinch-to-zoom (and TV zoom controls), respecting sensible minimum (fit-to-screen; never zoom below fit) and maximum zoom bounds (no endless zoom).
+### 2. Queue Management, Concurrency & Scheduling
+- **FR-08:** Users MUST be able to configure the maximum number of simultaneous active downloads (e.g., 1 to 5, with excess downloads placed in a `Queued` state and started automatically as slots open).
+- **FR-09:** Users MUST be able to change download queue order (move to top/bottom or reorder) and assign priority levels (High, Normal, Low) so higher-priority queued items start first.
+- **FR-10:** Users MUST have global **Pause All**, **Resume All**, and **Retry Failed** controls, as well as per-item Pause, Resume, Retry, Cancel, and Delete (with an option to delete the partial/downloaded file from storage or remove from list only).
+- **FR-11:** Failed downloads caused by transient network errors or timeouts MUST support configurable **auto-retry** (retry count and exponential/fixed backoff delay) before transitioning to a permanent `Failed` state.
+- **FR-12:** The Download Manager MUST include a **Scheduler** allowing users to define a start time, an optional stop time (time window), and recurrence (once, daily, or selected days of the week) for queued or scheduled downloads.
+- **FR-13:** Users MUST be able to configure execution constraints that pause and automatically resume downloads when conditions change:
+  - Network policy: Wi-Fi only vs. All networks (preserving existing preference).
+  - Power policy: Only while charging (optional) and pause below a configurable low-battery threshold (optional).
+  - Roaming guard: Pause on metered/roaming mobile connections (optional).
+- **FR-14:** Where applicable (global queue concurrency, Pause All / Resume All, Scheduler start/stop windows, and global speed-limit controls), the unified Download Manager UI MUST coordinate cleanly with existing Torrent downloads without altering core Torrent protocol behavior.
 
-### Feature 5 — UFM Viewer Layout Redesign, Three-Dot (⋮) Overflow Menu & "Tools" Entry
-- **FR-08:** Redesign the **UFM Viewer** action/overlay layout to adapt the button-bar layout style of **UFM Slideshow**, showing only the controls appropriate to UFM Viewer (do NOT copy over all Slideshow-specific buttons).
-- **FR-09:** Add a **three-dot (⋮) overflow menu** in UFM Viewer (and in gallery/media grid items where it fits the existing UI) providing access to the same file actions currently reachable via long-press (such as Share, Delete, Rename, Details/Info, Edit, etc.).
-- **FR-10:** Include a **"Tools"** item inside the three-dot (⋮) overflow menu. Selecting **Tools** MUST present the complete set of file tool options equivalent to opening Tools when **"Floating Quick Action Bar"** is disabled in Long Press Toolbar Icons.
-- **FR-11:** Existing long-press interactions MUST continue working unchanged; the three-dot (⋮) menu is an additional entry point, not a replacement.
-- **FR-12:** Both long-press actions and the three-dot (⋮) overflow menu MUST share the same underlying action handling so behavior stays identical and unduplicated.
+### 3. Speed Limiter & Bandwidth Telemetry
+- **FR-15:** Users MUST be able to set a **global download speed limit** (in KB/s or MB/s, or Unlimited) that dynamically caps aggregate download throughput across active downloads, with a quick toggle directly accessible from the Download Manager screen.
+- **FR-16:** Users MUST be able to set an optional **per-download speed limit** that overrides or further restricts an individual download.
+- **FR-17:** Speed limit changes MUST take effect immediately on currently running downloads without requiring a pause/restart.
+- **FR-18:** Users MUST be able to open a **Download Details** view for any item showing live speed, average speed, elapsed time, ETA, server range-support status, per-segment status/progress, final destination path, and error history (if any).
 
-### Feature 2 — Image Info / Metadata View
-- **FR-13:** Provide an **Info** option in UFM Viewer (accessible via the viewer action bar and/or three-dot overflow menu) that opens a bottom sheet or dialog displaying image metadata.
-- **FR-14:** Display the following fields when available:
-  - File name
-  - Full file path (or human-readable storage location for SAF/remote items)
-  - Resolution (`width × height`, accounting for orientation metadata)
-  - File size (formatted in human-readable units)
-  - Date taken
-  - Date modified
-  - Key EXIF metadata: camera make & model, aperture, shutter speed, ISO, focal length, and GPS coordinates (when present).
-- **FR-15:** Any field or EXIF tag that is missing, empty, or unavailable MUST be omitted/hidden cleanly — never show blank labels, `"null"`, `"0/0"`, or crash.
+### 4. Link, Authentication & Batch Capture Power Tools
+- **FR-19:** Users MUST be able to **Refresh / Update Download URL** on any paused or failed HTTP/HTTPS download (for example, when a signed/expiring download link returns HTTP 401/403/410) and resume from the exact existing downloaded bytes without losing progress, provided the new link serves the same file (verified via size / validator check with explicit user override warning if mismatched).
+- **FR-20:** When adding or editing an HTTP/HTTPS download, users MUST be able to expand an **Advanced Options** section to configure:
+  - Custom filename and custom destination folder (using the app's standard Folder Picker).
+  - Custom HTTP headers (key/value pairs), `Referer`, `Cookie`, and `User-Agent` (including presets such as Default, Mobile Browser, Desktop Browser, or Custom).
+  - HTTP Basic Authentication (username and password).
+  - Segment count override and per-download speed limit.
+  - Scheduled start toggle (add to queue/schedule without starting immediately).
+- **FR-21:** Users MUST be able to add **Batch Downloads** via:
+  - Pasting multiple URLs (one per line) into a batch dialog.
+  - Importing a plain-text (`.txt`) file containing one URL per line.
+  - Defining a wildcard/sequence pattern (e.g., `https://example.com/archive_[01-10].zip` with start, end, step, and zero-padding preview before confirming).
+- **FR-22:** Users MUST be able to enable an **opt-in Clipboard URL Capture** setting (disabled by default): when enabled and the user opens the Download Manager or taps "Add Download", a valid HTTP/HTTPS URL currently on the clipboard is pre-filled or offered with a one-tap prompt.
+- **FR-23:** Existing **Smart Link Router** (HTTP/HTTPS interception), **Share intent**, and **Legal & Non-Piracy Gate** flows MUST remain intact and route into the upgraded Add Download / preflight flow.
 
-### Feature 4 — Save Prompt for Edited Images
-- **FR-16:** Saving an edit in the image editor MUST present a save prompt dialog with three choices: **"Save as copy"**, **"Replace original"**, and **"Cancel"**.
-- **FR-17:** Selecting **"Save as copy"** MUST create a new file with a non-conflicting name alongside the original (or in a writable local destination when editing a remote/read-only source) and leave the original untouched.
-- **FR-18:** Selecting **"Replace original"** MUST require an explicit confirmation step warning the user that overwriting the original file is destructive before modifying the file.
-- **FR-19:** Saving MUST preserve existing metadata (EXIF data, orientation, date taken) where possible.
-- **FR-20:** Saving MUST properly handle Local storage and SAF (SD card / USB) permissions and scoped storage. For remote/network/cloud sources, overwriting the remote original is out of scope — saving MUST only allow saving as a local copy (with clear messaging).
-- **FR-21:** If saving fails (e.g., permission denied, read-only volume, low storage, I/O error), display a clear, actionable error message and preserve the user's in-progress edits so work is not lost.
+### 5. Auto-Categorization, Duplicate Handling, Integrity & Persistence
+- **FR-24:** Users MUST be able to enable **Auto-Categorization** (with configurable extension-to-subfolder rules) that automatically routes downloads into category folders under the configured download directory (e.g., `Compressed`, `Documents`, `Music`, `Programs / APKs`, `Videos`, `Images`, `Other`), while still allowing per-download folder override.
+- **FR-25:** Users MUST be able to configure **Duplicate Filename Handling**:
+  - Auto-rename (`file (1).ext`, `file (2).ext`) — default.
+  - Overwrite existing file.
+  - Skip / Ask user before starting.
+- **FR-26:** Users MUST be able to provide an expected **MD5 or SHA-256 checksum** (when adding a download or after completion) and trigger **Checksum Verification** on any completed download, displaying a clear Match / Mismatch result and allowing copying of the computed hash.
+- **FR-27:** Users MUST be able to filter and search the Download Manager list by status (`All`, `Active`, `Queued`, `Paused`, `Completed`, `Failed`) and by category (`Videos`, `Music`, `Documents`, `Archives`, `APKs`, `Other`), and open or reveal completed files directly in UFM's file browser.
+- **FR-28:** All download records, queue order, priorities, schedules, per-segment byte offsets, custom headers/URLs, and settings MUST be **persisted across app termination and device reboot**. On restart, previously interrupted downloads MUST cleanly transition to `Paused` (or auto-resume if the user enables "Auto-resume on launch/boot") with zero progress loss.
+- **FR-29:** All new Download Manager preferences MUST be included in UFM's **Settings Backup & Restore** system (excluding sensitive credentials such as Basic Auth passwords or Cookie values, which MUST NOT be exported in plaintext backups).
 
-### Bug Fix 2 — HEIC Edit Format Preservation & JPG Fallback Warning
-- **FR-22:** Editing a HEIC/HEIF image MUST NOT silently convert to JPG or automatically write a new file without user choice; saving MUST go through the Save Prompt (FR-16).
-- **FR-23:** When the platform/device supports HEIC encoding, edited HEIC images MUST be saved in HEIC format by default, supporting both "Save as copy" and "Replace original" (with confirmation).
-- **FR-24:** When the platform/device does **not** support HEIC encoding, the app MUST warn the user **before** saving that the output will be saved as JPG, disable **"Replace original"** (to prevent unexpected file-extension changes or accidental loss of the original HEIC), and let the user choose **"Save as JPG copy"** or **"Cancel"**.
+### 6. Android TV Focus, Selection & Unfocused Readability Standard
+- **FR-30:** Every interactive Download Manager screen, dialog, toolbar, filter chip, queue item, settings row, and action button on Android TV MUST be 100% navigable via D-pad without requiring touch input.
+- **FR-31:** **Focused State (TV):** Every focusable item MUST display the standard yellow focus background highlight (respecting the active Colorblind Palette focus fill and leading-edge focus marker when enabled) with high-contrast dark text and icons when focused.
+- **FR-32:** **Selected / Checked State (TV, Unfocused):** Every selectable, checkable, or toggleable TV control (filter chips, priority selectors, category toggles, schedule day pills, mode buttons) MUST visibly highlight its active selection when unfocused using an accent-tinted surface + 2dp bright accent border with crisp white text (respecting Colorblind Palette) so the user can simultaneously tell which option is selected and where D-pad focus is.
+- **FR-33:** **Unfocused State (TV Buttons & Controls):** Every unfocused TV button and interactive control MUST remain clearly readable with a visible frosted glass surface/outline and bright primary (white) text and icons — never static dark/black or low-contrast greyish text on a dark background.
 
-### Feature 3 — Text Annotation in the Image Editor
-- **FR-25:** Add a **Text** tool to the image editor allowing users to add one or more text annotations onto the image.
-- **FR-26:** Users MUST be able to drag a placed text item to reposition it, and resize and rotate it (via pinch/two-finger gestures and/or on-screen controls).
-- **FR-27:** Provide customization options for text annotations: text color, font size, and font styles (at minimum bold, italic, and a curated list of font styles).
-- **FR-28:** Users MUST be able to select an already-placed text item to edit its content/styling or delete it prior to saving.
-- **FR-29:** On save, all placed text annotations MUST be baked into the exported image at the exact visual position, scale, and rotation relative to the full-resolution image, independent of display resolution, aspect ratio, or EXIF orientation.
-
-### Delivery Sequence
-- **FR-30:** Implementation and verification SHOULD proceed in the following order: Bug 1 → Feature 1 → Feature 5 → Feature 2 → Feature 4 → Bug 2 → Feature 3.
+### 7. Store Policy Compliance & Privacy
+- **FR-34:** The Download Manager MUST remain strictly compliant with Google Play, Amazon Appstore, and FOSS/F-Droid policies: it MUST operate strictly as a general-purpose user-initiated file download manager for direct HTTP/HTTPS URLs, MUST enforce the existing Legal & Non-Piracy Gate on first use, and MUST NOT bundle media-platform downloaders, DRM bypass tools, or streaming-site scrapers.
 
 ## Non-Functional Requirements
-- **NFR-01 (Performance & Memory):** Handling very large high-resolution images in the viewer, metadata reader, and editor (including baking text annotations) MUST avoid out-of-memory crashes and maintain smooth gesture/animation frame rates.
-- **NFR-02 (No Unnecessary Dependencies):** Avoid introducing new third-party dependencies unless strictly required and explicitly justified.
-- **NFR-03 (Android TV Focus — Focused State):** Every focusable element on Android TV across UFM Viewer buttons, the three-dot (⋮) overflow menu, the Tools menu/sheet, the Image Info dialog, the Save Prompt and confirmation dialogs, and Image Editor controls MUST display the standard yellow focus background highlight (respecting the active Colorblind Palette focus fill and leading-edge focus marker when enabled) with high-contrast dark text and icons when focused via D-pad.
-- **NFR-04 (Android TV Focus — Selected / Checked State When Unfocused):** Every selectable, checkable, or toggleable TV button, chip, font style, color swatch, or tool control MUST visibly highlight its active selection even when unfocused (accent-tinted surface + 2dp bright accent border with crisp white text, respecting Colorblind Palette) so the user can always distinguish both the active selection and current D-pad focus.
-- **NFR-05 (Android TV Focus — Unfocused Readability):** Every unfocused TV button and interactive control MUST remain clearly readable with a visible frosted glass surface/outline and crisp bright white text and icons — never dark/grey low-contrast text on a near-transparent dark background.
-- **NFR-06 (Accessibility & Localization):** All new visible labels, buttons, dialogs, and warnings MUST use localized string resources and appropriate content descriptions.
-- **NFR-07 (Testability):** Gesture/zoom/pan clamping logic and edit save/HEIC-fallback/naming logic MUST be covered by automated tests where practical, alongside a manual verification checklist per item.
+- **NFR-01 (Performance & Throughput):** Multi-segment downloads MUST achieve measurably higher throughput than single-stream downloads on range-capable servers without causing UI jank, ANRs, or excessive memory usage (bounded stream buffers per segment).
+- **NFR-02 (Storage Safety & Security):** All resolved filenames MUST be sanitized against path traversal (`..`, path separators, illegal filesystem characters) and verified to stay within the approved destination directory. Temporary/partial files MUST be safely isolated (e.g., via a partial file suffix or atomic rename on completion) so incomplete downloads are never mistaken for finished files by media scanners or external apps.
+- **NFR-03 (Credential Security):** Per-download Basic Auth credentials and custom `Cookie` / `Authorization` headers MUST be protected at rest, masked in UI displays and logs, never written to plaintext logs/crash reports, and excluded from plaintext settings exports.
+- **NFR-04 (Battery & Background Reliability):** Active downloads MUST run reliably in a foreground service with accurate, throttled notification progress updates (no notification spam) and clean Pause/Cancel notification actions. Scheduled downloads MUST wake reliably without draining battery via busy-waiting.
+- **NFR-05 (Accessibility & Localization):** All new user-facing strings MUST be defined in translatable string resources (no hardcoded English in code), support RTL layouts, and maintain readable contrast across Light, Dark, TV, and Colorblind Palette themes.
+- **NFR-06 (App Size & Optimization):** Any new functionality MUST preserve release R8 optimization, obfuscation, and shrinking scores (>80%) and avoid unnecessary binary bloat.
 
 ## Edge Cases & Error States
-- **Very large images:** High-megapixel photos (e.g., 50MP+ / 100MP+) must not OOM during viewing, zooming, or baking text annotations on save.
-- **Images with no EXIF or corrupt EXIF:** Info view shows available file system metadata (name, path, dimensions, size, modified date) and silently omits missing EXIF entries without crashing.
-- **Orientation / rotation metadata:** Portrait/rotated images with EXIF orientation tags must display accurate dimensions in Info, zoom/pan within the visually oriented bounds, and bake text annotations in the exact visual position after save.
-- **Read-only files / read-only storage:** "Replace original" fails gracefully or is prevented with a clear explanation; user can still choose "Save as copy" to a writable location.
-- **Low storage / disk full:** Failed writes clean up any partial temporary output files so neither the original nor the directory is left corrupted, and display a clear error message.
-- **SAF (SD card / USB) permissions:** Missing or revoked SAF write permissions prompt or report a clear error rather than silently failing.
-- **Remote / network / cloud images:** Opening Info displays available metadata; editing restricts saving to a local copy rather than attempting an unsupported remote overwrite.
-- **Filename collisions on "Save as copy":** Repeatedly saving copies generates unique non-conflicting names (e.g., incrementing suffix) without overwriting prior copies.
-- **Empty or whitespace-only text annotation:** Dismissing or confirming empty text does not leave an invisible stray annotation box on the canvas.
-- **Multiple text annotations & overlapping gestures:** Selecting, dragging, resizing, or deleting one text item works cleanly without accidentally corrupting others or losing edits when cancelling save.
-- **HEIC on devices without HEIC encoder:** Explicit pre-save warning explains JPG fallback; "Replace original" is disabled so the original `.heic` cannot be silently lost.
+- **Server ignores `Range` header (returns HTTP 200 instead of 206):** Gracefully fall back to single-segment streaming from byte 0 and update UI to indicate non-resumable / single-connection mode.
+- **Server returns HTTP 416 (Range Not Satisfiable) or `ETag`/`Last-Modified` mismatch on resume:** Halt segment writes, notify the user that the remote file changed, and offer a one-tap restart from byte 0.
+- **Expired signed URL (HTTP 401/403/410) mid-download:** Pause transfer without deleting partial data and prominently offer the **Refresh URL** action.
+- **Network loss / Wi-Fi drop / battery low / charging unplugged mid-transfer:** Flush segment progress to disk, pause cleanly with a clear status reason (e.g., "Waiting for Wi-Fi", "Waiting for charger"), and auto-resume when conditions are met.
+- **Storage full mid-download:** Immediately pause all segments of the affected download, preserve already-written bytes, and display a clear "Insufficient storage space" error with retry once space is freed.
+- **Redirect chains & cross-host redirects:** Follow standard HTTP 301/302/303/307/308 redirects (up to a safe limit) while stripping sensitive `Authorization`/`Cookie` headers on cross-origin redirects; fail cleanly on redirect loops.
+- **Unknown Content-Length (chunked transfer encoding):** Disable multi-segment splitting, stream as a single connection, show downloaded bytes and live speed with indeterminate progress bar.
+- **Duplicate URL or duplicate filename:** Detect duplicate active/queued URLs (warn user) and apply the configured duplicate filename policy (auto-rename, overwrite, or ask).
+- **App killed by OS or device rebooted mid-download:** Restore all queue entries and exact per-segment progress on next launch without corrupting partial files.
+- **Invalid or empty Batch URL import / malformed wildcard sequence:** Show per-line validation summary (valid vs. skipped lines) before enqueueing so valid links can still proceed.
+- **Target folder deleted or became read-only (e.g., unmounted SD card/USB):** Pause transfer with a clear "Destination unavailable" error and allow the user to pick a new destination folder.
 
 ## Out of Scope
-- Uploading edited images back to remote network/cloud servers (SMB, FTP, SFTP, WebDAV, Cloud drives).
-- Adding all UFM Slideshow-specific playback/slideshow buttons to UFM Viewer.
-- Replacing or removing existing long-press file actions.
-- Advanced vector/layer project files (text annotations are flattened/baked into the raster image upon save).
-- Refactoring unrelated screens or non-image file viewers.
+- Built-in web browser, in-app webview link sniffer, or automated video/audio stream grabber (e.g., YouTube, social media, or DRM-protected streaming sites) — explicitly excluded to guarantee Google Play and Amazon Appstore compliance.
+- HLS (`.m3u8`) / DASH (`.mpd`) encrypted or DRM media stream ripping.
+- MPV-level video player enhancements and SD Maid-level cleaner features (will be specified separately).
+- Rewriting or overhauling the internal Torrent protocol engine (only unified queue/scheduler/speed-limit UI coordination is in scope).
+- Browser extensions for desktop/third-party mobile browsers beyond Android's standard Share intent and existing Smart Link Router.
+- Automatic post-download archive extraction or script execution (may be considered in a future spec).
 
 ## Success Criteria
-- [ ] At default zoom, swiping horizontally navigates smoothly between images with zero unintended vertical/diagonal pan or drift.
-- [ ] Panning is restricted to zoomed-in states, clamped strictly to image edges, and hands off cleanly to paging when swiping past a horizontal edge.
-- [ ] Double-tapping smoothly zooms in around the tap point and double-tapping again smoothly returns to default fit, staying consistent with pinch-to-zoom and sensible min/max limits.
-- [ ] UFM Viewer adopts UFM Slideshow's button-bar layout style (with only viewer-appropriate buttons) and includes a three-dot (⋮) overflow menu with all long-press actions plus a **Tools** entry matching the full Tools option set (when Floating Quick Action Bar is disabled).
-- [ ] Long-press menus continue to work identically and share underlying action handling with the three-dot (⋮) menu.
-- [ ] Image Info view displays all available file and EXIF metadata accurately and cleanly hides any missing fields without crashes.
-- [ ] Saving an edited image always opens the Save Prompt ("Save as copy", "Replace original" with confirmation, "Cancel"), preserves EXIF/metadata where possible, handles Local & SAF storage cleanly, and shows clear errors on failure.
-- [ ] Editing a HEIC image never silently creates a JPG; it preserves HEIC when supported, or warns the user before saving and restricts options to "Save as JPG copy" / "Cancel" (disabling "Replace original") when HEIC encoding is unsupported.
-- [ ] The Image Editor Text tool supports adding, dragging, resizing, rotating, styling (color, size, bold/italic/font styles), editing, and deleting text items, and bakes them at the exact position, scale, and rotation on full-resolution export.
-- [ ] All Android TV UI additions and updated controls pass Focused (yellow highlight / Colorblind Palette + dark text/icons), Selected/Checked unfocused (accent tint + 2dp border + crisp white text), and Unfocused (frosted glass + bright white text/icons) readability verification.
-- [ ] Automated unit tests cover core gesture clamping and save/naming/HEIC-fallback logic, and a manual test checklist is provided for all 7 items.
+- [ ] A range-capable HTTP/HTTPS file splits into the configured number of parallel segments, dynamically splits remaining chunks when a segment finishes early, and completes with byte-for-byte identical output (verified by SHA-256).
+- [ ] A non-range / unknown-length HTTP/HTTPS download automatically falls back to single-stream mode and completes cleanly without error.
+- [ ] Pausing a multi-segment download, force-closing the app (or rebooting the device), and resuming completes the file intact with zero progress loss.
+- [ ] Refreshing an expired URL on a partially downloaded file resumes from the existing byte offset and completes with a valid checksum.
+- [ ] Queue concurrency cap strictly limits active downloads to the configured maximum and automatically starts queued items in priority/order as active items finish or pause.
+- [ ] Global and per-download speed limits accurately throttle download throughput in real time without restarting the transfer.
+- [ ] Scheduled downloads start and stop automatically according to the configured time window and respect Wi-Fi, charging, and low-battery constraints.
+- [ ] Batch URL import (multi-line paste, `.txt` file, and `[01-10]` sequence pattern) previews and enqueues all valid URLs accurately.
+- [ ] Custom HTTP headers, User-Agent, Referer, Cookies, and Basic Auth are sent accurately on initial and resumed segment requests, and credentials are never leaked in logs or plaintext backups.
+- [ ] Auto-categorization routes downloaded files into the configured category subfolders, duplicate filenames follow the user's selected policy, and MD5/SHA-256 verification accurately reports matches and mismatches.
+- [ ] All Download Manager screens, dialogs, filters, and settings on Android TV are fully D-pad navigable and comply with the Focused (yellow highlight + dark text/icons), Selected/Checked (accent surface + 2dp accent border + white text), and Unfocused (frosted glass + visible border + white text/icons) standards, including Colorblind Palette support.
+- [ ] All new preferences appear in Settings Backup & Restore (with sensitive auth headers/passwords excluded) and all new strings are localized without hardcoded English.
+- [ ] Zero Google Play / Amazon Appstore policy violations (no restricted media grabbers, Legal Gate preserved).

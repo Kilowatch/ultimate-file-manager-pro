@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="22dp"
+    android:background="@drawable/bg_dialog_glass">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/download_speed_limit_title"
+        android:textSize="18sp"
+        android:fontFamily="sans-serif-black"
+        android:textColor="@color/mobile_text_primary" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/download_speed_limit_subtitle"
+        android:textSize="12sp"
+        android:textColor="@color/mobile_text_secondary" />
+
+    <com.google.android.material.switchmaterial.SwitchMaterial
+        android:id="@+id/switchSpeedLimitEnabled"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="@string/download_speed_limit_enable"
+        android:textColor="@color/mobile_text_primary"
+        android:textSize="14sp" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="@string/download_speed_limit_kb_hint">
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/editSpeedLimitKb"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number"
+            android:textColor="@color/mobile_text_primary" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnPresetMax"
+        style="@style/Widget.Material3Expressive.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:minHeight="0dp"
+        android:paddingVertical="0dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:layout_marginTop="10dp"
+        android:text="@string/download_speed_unlimited"
+        android:textSize="13sp"
+        android:fontFamily="sans-serif-bold"
+        app:cornerRadius="10dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="8dp">
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnPreset500K" style="@style/Widget.Material3Expressive.Button.TonalButton" android:layout_width="0dp" android:layout_height="38dp" android:minWidth="0dp" android:minHeight="0dp" android:paddingVertical="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:layout_weight="1" android:paddingHorizontal="4dp" android:text="500 KB/s" android:textSize="11sp" android:maxLines="1" app:cornerRadius="8dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnPreset1M" style="@style/Widget.Material3Expressive.Button.TonalButton" android:layout_width="0dp" android:layout_height="38dp" android:minWidth="0dp" android:minHeight="0dp" android:paddingVertical="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:layout_weight="1" android:layout_marginStart="4dp" android:paddingHorizontal="4dp" android:text="1 MB/s" android:textSize="11sp" android:maxLines="1" app:cornerRadius="8dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnPreset5M" style="@style/Widget.Material3Expressive.Button.TonalButton" android:layout_width="0dp" android:layout_height="38dp" android:minWidth="0dp" android:minHeight="0dp" android:paddingVertical="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:layout_weight="1" android:layout_marginStart="4dp" android:paddingHorizontal="4dp" android:text="5 MB/s" android:textSize="11sp" android:maxLines="1" app:cornerRadius="8dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnPreset10M" style="@style/Widget.Material3Expressive.Button.TonalButton" android:layout_width="0dp" android:layout_height="38dp" android:minWidth="0dp" android:minHeight="0dp" android:paddingVertical="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:layout_weight="1" android:layout_marginStart="4dp" android:paddingHorizontal="4dp" android:text="10 MB/s" android:textSize="11sp" android:maxLines="1" app:cornerRadius="8dp" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnApplySpeedLimit"
+        style="@style/Widget.Material3Expressive.Button"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="14dp"
+        android:text="@string/save"
+        app:backgroundTint="?attr/colorPrimary"
+        app:cornerRadius="12dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCancel"
+        style="@style/Widget.Material3Expressive.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:text="@string/cancel"
+        android:textColor="@color/mobile_text_secondary" />
+</LinearLayout>

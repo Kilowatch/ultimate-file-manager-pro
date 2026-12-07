@@ -15,7 +15,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="10dp">
 
         <!-- Header row: Icon, Name, Action buttons -->
         <LinearLayout
@@ -64,6 +65,17 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Pause/Resume transfer" />
 
+            <!-- Overflow menu button -->
+            <ImageView
+                android:id="@+id/btnTransferMore"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:padding="6dp"
+                android:src="@drawable/ic_more_vert"
+                app:tint="@color/mobile_text_secondary"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/download_action_details" />
+
             <!-- Cancel / Delete button -->
             <ImageView
                 android:id="@+id/btnTransferCancel"
@@ -85,16 +97,27 @@
             android:layout_marginTop="10dp"
             android:layout_marginBottom="8dp">
 
-            <ProgressBar
-                android:id="@+id/progressTransfer"
-                style="?android:attr/progressBarStyleHorizontal"
+            <FrameLayout
                 android:layout_width="0dp"
-                android:layout_height="6dp"
-                android:layout_weight="1"
-                android:progress="45"
-                android:max="100"
-                android:progressTint="#00E676"
-                android:progressBackgroundTint="@color/mobile_glass_stroke" />
+                android:layout_height="8dp"
+                android:layout_weight="1">
+
+                <ProgressBar
+                    android:id="@+id/progressTransfer"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:progress="45"
+                    android:max="100"
+                    android:progressTint="#00E676"
+                    android:progressBackgroundTint="@color/mobile_glass_stroke" />
+
+                <za.kilowatch.ultimatefilemanager.download.SegmentedProgressView
+                    android:id="@+id/segmentedProgressTransfer"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/txtTransferPercent"
@@ -121,7 +144,7 @@
             android:singleLine="true"
             android:ellipsize="end" />
 
-        <!-- Row 2: ETA • Peers & Seeds -->
+        <!-- Row 2: ETA • Peers & Seeds / Connections -->
         <TextView
             android:id="@+id/txtTransferEtaPeers"
             android:layout_width="match_parent"
@@ -132,6 +155,19 @@
             android:layout_marginTop="2dp"
             android:singleLine="true"
             android:ellipsize="end" />
+
+        <!-- Row 3: Priority • Category • Connections Badge -->
+        <TextView
+            android:id="@+id/txtTransferBadges"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="?attr/colorPrimary"
+            android:textSize="10.5sp"
+            android:fontFamily="sans-serif-medium"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:visibility="gone" />
 
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

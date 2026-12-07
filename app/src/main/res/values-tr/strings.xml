@@ -19442,6 +19442,422 @@ PDF dönüştürme yalnızca yerel dosyalar için desteklenir
     <string name="rename_invalid_filename">
 Geçersiz dosya adı
 </string>
+
+    <!-- IDM-Level Download Manager -->
+    <string name="download_paste_url">
+URL\'yi yapıştır
+</string>
+    <string name="download_batch_title">
+Toplu İndirmeler
+</string>
+    <string name="download_batch_subtitle">
+Birden çok URL yapıştırın, bir .txt dosyasını içe aktarın veya [01-10] dizilerini kullanın
+</string>
+    <string name="download_batch_hint">
+https://example.com/file_[01-10].zip\n
+https://example.com/archive.tar.gz
+</string>
+    <string name="download_batch_import_txt">
+.txt dosyasını içe aktar
+</string>
+    <string name="download_batch_preview_valid">
+%1$d geçerli URL/URL hazır
+</string>
+    <string name="download_batch_preview_mixed">
+%1$d geçerli, %2$d atlandı
+</string>
+    <string name="download_batch_preview_capped">
+%1$d geçerli (500 ile sınırlı)
+</string>
+    <string name="download_batch_enqueued">
+%1$d indirme işlemi sıraya eklendi
+</string>
+    <string name="download_batch_empty_error">
+Geçerli bir HTTP/HTTPS URL\'si bulunamadı
+</string>
+    <string name="download_action_pause_all">
+Tümünü Duraklat
+</string>
+    <string name="download_action_resume_all">
+Tümünü Sürdür
+</string>
+    <string name="download_action_retry_failed">
+Yeniden Deneme Başarısız
+</string>
+    <string name="download_action_details">
+Detaylar
+</string>
+    <string name="download_action_refresh_url">
+URL\'yi yenile
+</string>
+    <string name="download_action_verify_checksum">
+Sağlama Toplamını Doğrula
+</string>
+    <string name="download_action_move_top">
+Yukarıya Taşı
+</string>
+    <string name="download_action_open_file">
+Dosyayı Aç
+</string>
+    <string name="download_action_reveal_folder">
+Klasörde Göster
+</string>
+    <string name="download_action_schedule">
+Zamanlayıcı
+</string>
+    <string name="download_action_settings">
+Ayarları İndir
+</string>
+    <string name="download_speed_limit_pill_off">
+Hız: Maksimum
+</string>
+    <string name="download_speed_limit_pill_on">
+Sınır: %1$s
+</string>
+    <string name="download_speed_limit_title">
+Küresel Hız Sınırı
+</string>
+    <string name="download_speed_limit_subtitle">
+Aktarımları yeniden başlatmadan toplam indirme hızını anında azaltın
+</string>
+    <string name="download_speed_limit_enable">
+Küresel hız sınırını etkinleştir
+</string>
+    <string name="download_speed_limit_kb_hint">
+KB/s cinsinden sınır (0 = Sınırsız)
+</string>
+    <string name="download_speed_unlimited">
+Sınırsız
+</string>
+    <string name="download_search_hint">
+İndirilenleri ara…
+</string>
+    <string name="download_filter_all">
+Tüm
+</string>
+    <string name="download_filter_active">
+Aktif
+</string>
+    <string name="download_filter_queued">
+Sıraya alındı
+</string>
+    <string name="download_filter_paused">
+Duraklatıldı
+</string>
+    <string name="download_filter_completed">
+Tamamlanmış
+</string>
+    <string name="download_filter_failed">
+Arızalı
+</string>
+    <string name="download_cat_all">
+Tüm Türler
+</string>
+    <string name="download_cat_compressed">
+Arşivler
+</string>
+    <string name="download_cat_documents">
+Belgeler
+</string>
+    <string name="download_cat_music">Music</string>
+    <string name="download_cat_programs">
+Programlar / APK\'lar
+</string>
+    <string name="download_cat_videos">
+Videolar
+</string>
+    <string name="download_cat_images">
+Görseller
+</string>
+    <string name="download_cat_other">
+Diğer
+</string>
+    <string name="download_state_scheduled">
+planlanmış
+</string>
+    <string name="download_state_waiting_wifi">
+Wi-Fi bekleniyor
+</string>
+    <string name="download_state_waiting_charging">
+Şarj cihazı bekleniyor
+</string>
+    <string name="download_state_waiting_battery">
+Duraklatıldı: Düşük pil
+</string>
+    <string name="download_state_waiting_roaming">
+Duraklatıldı: Dolaşımda
+</string>
+    <string name="download_priority_label">
+Öncelik
+</string>
+    <string name="download_priority_high">
+Yüksek
+</string>
+    <string name="download_priority_normal">Normal</string>
+    <string name="download_priority_low">
+Düşük
+</string>
+    <string name="download_connections_badge">
+%1$d bağlantı
+</string>
+    <string name="download_single_stream_badge">
+Tek akış
+</string>
+    <string name="download_advanced_options">
+Gelişmiş Seçenekler
+</string>
+    <string name="download_custom_filename_hint">
+Özel dosya adı (isteğe bağlı)
+</string>
+    <string name="download_segments_label">
+Bağlantılar (1–16)
+</string>
+    <string name="download_per_item_speed_hint">
+İndirme başına hız sınırı KB/sn (0 = yok)
+</string>
+    <string name="download_user_agent_label">
+Kullanıcı Aracısı
+</string>
+    <string name="download_ua_default">
+Varsayılan (UFM)
+</string>
+    <string name="download_ua_mobile">
+Mobil Tarayıcı
+</string>
+    <string name="download_ua_desktop">
+Masaüstü Tarayıcı
+</string>
+    <string name="download_ua_custom">
+Gelenek
+</string>
+    <string name="download_custom_ua_hint">
+Özel Kullanıcı Aracısı dizesi
+</string>
+    <string name="download_referer_hint">
+Yönlendiren URL\'si (isteğe bağlı)
+</string>
+    <string name="download_cookie_hint">
+Çerez başlığı (isteğe bağlı, şifrelenmiş)
+</string>
+    <string name="download_custom_headers_hint">
+Özel başlıklar (Anahtar: Değer, her satıra bir tane)
+</string>
+    <string name="download_basic_auth_user_hint">
+Temel Kimlik Doğrulama kullanıcı adı (isteğe bağlı)
+</string>
+    <string name="download_basic_auth_pass_hint">
+Temel Kimlik Doğrulama şifresi (isteğe bağlı, şifreli)
+</string>
+    <string name="download_expected_checksum_hint">
+Beklenen MD5 veya SHA-256 sağlama toplamı (isteğe bağlı)
+</string>
+    <string name="download_add_as_scheduled">
+Programa ekle (hemen başlamayın)
+</string>
+    <string name="download_duplicate_url_warning">
+Bu URL zaten etkin veya sıraya alınmış. Yine de indirilsin mi?
+</string>
+    <string name="download_clipboard_detected">
+Panoda indirme bağlantısı algılandı
+</string>
+    <string name="download_clipboard_use">
+İndirmek
+</string>
+    <string name="download_details_title">
+Ayrıntıları İndir
+</string>
+    <string name="download_details_segments">
+Segmentler (%1$d)
+</string>
+    <string name="download_details_range_yes">
+Devam Edilebilir (Bayt Aralıkları desteklenir)
+</string>
+    <string name="download_details_range_no">
+Yalnızca tek akış (Aralık desteği yok)
+</string>
+    <string name="download_details_headers">
+Başlıklar / Yetkilendirme: %1$s
+</string>
+    <string name="download_details_error_history">
+Hata Geçmişi
+</string>
+    <string name="download_details_no_errors">
+Hiçbir hata kaydedilmedi
+</string>
+    <string name="download_details_validator_mismatch">
+Uzak dosya sunucuda değişti. Bozulmayı önlemek için %0\'dan yeniden başlatın.
+</string>
+    <string name="download_details_restart_zero">
+%0\'dan yeniden başlat
+</string>
+    <string name="download_refresh_url_title">
+Süresi Dolan URL\'yi Yenile
+</string>
+    <string name="download_refresh_url_subtitle">
+İlerlemenizi kaybetmeden %1$s adresinden devam etmek için yeni bir indirme bağlantısı yapıştırın
+</string>
+    <string name="download_refresh_url_apply">
+Güncelle ve Devam Ettir
+</string>
+    <string name="download_checksum_title">
+Dosya Sağlama Toplamını Doğrulayın
+</string>
+    <string name="download_checksum_algo">
+Algoritma
+</string>
+    <string name="download_checksum_expected_hint">
+Beklenen karma (isteğe bağlı)
+</string>
+    <string name="download_checksum_compute">
+Hash\'i Hesapla
+</string>
+    <string name="download_checksum_copy">
+Hash\'i kopyala
+</string>
+    <string name="download_checksum_copied">
+Sağlama toplamı panoya kopyalandı
+</string>
+    <string name="download_checksum_computing">
+Hesaplanıyor %1$s…%2$d%%
+</string>
+    <string name="download_checksum_match">
+Sağlama toplamı doğrulandı — MATCH
+</string>
+    <string name="download_checksum_mismatch">
+Sağlama toplamı MISMATCH — dosya bozulmuş olabilir
+</string>
+    <string name="download_checksum_computed_only">
+Hesaplanan %1$s sağlama toplamı
+</string>
+    <string name="download_scheduler_title">
+Zamanlayıcıyı İndir
+</string>
+    <string name="download_scheduler_subtitle">
+Sıraya alınmış/planlanmış indirmeleri belirli bir zaman aralığında otomatik olarak başlatın ve durdurun
+</string>
+    <string name="download_scheduler_enable">
+Planlayıcıyı etkinleştir
+</string>
+    <string name="download_scheduler_start_time">
+Başlangıç ​​zamanı
+</string>
+    <string name="download_scheduler_stop_enable">
+Bitiş zamanında otomatik durdurma
+</string>
+    <string name="download_scheduler_stop_time">
+Durdurma zamanı
+</string>
+    <string name="download_scheduler_recurrence">
+Tekrarlama
+</string>
+    <string name="download_scheduler_once">
+Bir kere
+</string>
+    <string name="download_scheduler_daily">
+Günlük
+</string>
+    <string name="download_scheduler_weekly">
+Seçilen Günler
+</string>
+    <string name="download_scheduler_saved">
+İndirme planı kaydedildi
+</string>
+    <string name="download_day_mon">
+Pazartesi
+</string>
+    <string name="download_day_tue">
+Salı
+</string>
+    <string name="download_day_wed">
+Çar
+</string>
+    <string name="download_day_thu">
+Per
+</string>
+    <string name="download_day_fri">
+Cuma
+</string>
+    <string name="download_day_sat">
+Doygunluk
+</string>
+    <string name="download_day_sun">
+Güneş
+</string>
+    <string name="download_settings_title">
+Ayarları İndir
+</string>
+    <string name="download_settings_subtitle">
+Çok bölümlü motor, kuyruk, kısıtlamalar ve organizasyon
+</string>
+    <string name="download_settings_section_engine">
+Motor ve Kuyruk
+</string>
+    <string name="download_settings_default_segments">
+İndirme başına varsayılan bağlantılar
+</string>
+    <string name="download_settings_max_concurrent">
+Maksimum eşzamanlı indirmeler
+</string>
+    <string name="download_settings_auto_retry">
+Ağ hatasında otomatik yeniden deneme sayısı
+</string>
+    <string name="download_settings_section_constraints">
+Ağ ve Güç Kısıtlamaları
+</string>
+    <string name="download_settings_wifi_only">
+Yalnızca Wi-Fi / Ethernet
+</string>
+    <string name="download_settings_pause_roaming">
+Mobil veri dolaşımını duraklat
+</string>
+    <string name="download_settings_require_charging">
+Yalnızca şarj olurken indirin
+</string>
+    <string name="download_settings_low_battery">
+Pil seviyesinin altında duraklat
+</string>
+    <string name="download_settings_battery_off">
+Engelli
+</string>
+    <string name="download_settings_section_organization">
+Organizasyon ve Otomasyon
+</string>
+    <string name="download_settings_auto_categorize">
+Alt klasörlere otomatik olarak kategorilere ayır
+</string>
+    <string name="download_settings_edit_categories">
+Kategori Kurallarını Düzenle
+</string>
+    <string name="download_settings_duplicate_policy">
+Yinelenen dosya adı işleme
+</string>
+    <string name="download_dup_auto_rename">
+Otomatik yeniden adlandır (dosya (1).ext)
+</string>
+    <string name="download_dup_overwrite">
+Mevcut dosyanın üzerine yaz
+</string>
+    <string name="download_dup_ask">
+İndirmeden önce sor
+</string>
+    <string name="download_settings_clipboard_capture">
+Kopyalanan URL\'leri panodan yakala
+</string>
+    <string name="download_settings_auto_resume_open">
+Uygulama açıldığında kesintiye uğrayan indirme işlemlerini otomatik olarak devam ettir
+</string>
+    <string name="download_category_rules_title">
+Otomatik Kategorizasyon Kuralları
+</string>
+    <string name="download_category_rules_subtitle">
+Her kategori alt klasörüyle eşlenen virgülle ayrılmış uzantılar
+</string>
+    <string name="download_category_rules_reset">
+Varsayılanları Sıfırla
+</string>
+    <string name="download_category_rules_saved">
+Kategori kuralları kaydedildi
+</string>
 </resources>
 
 

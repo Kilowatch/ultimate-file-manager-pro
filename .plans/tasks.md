@@ -1,68 +1,50 @@
-# Task List: Image Viewer, Image Editor & File Actions Improvements
-
-> Ordered according to the phased delivery sequence in `spec.md` (FR-30) and confirmed decisions in `clarifications.md`:
-> **Bug 1 → Feature 1 → Feature 5 → Feature 2 → Feature 4 → Bug 2 → Feature 3**
-
----
+# Task List: IDM-Level Download Manager
 
 ## Setup
-
-- [x] [T001] [P] Add `androidx.heifwriter:heifwriter:1.2.0` to `gradle/libs.versions.toml` and `app/build.gradle.kts` — blocking dependency for Bug 2 (native HEIC encoding on API 28+)
-- [x] [T002] Audit bundled R8 consumer ProGuard rules in `androidx.heifwriter:heifwriter:1.2.0` AAR and confirm no blanket `-keep` wildcard rules are added to `app/proguard-rules.pro`
-- [x] [T003] Register `AndroidX HeifWriter` (Apache 2.0) attribution in `URL/UFMTerms.html`, `app/src/main/res/values/strings.xml` (`tc_opensource`), `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/PolicyViewBuilder.kt`, and `app/src/main/res/raw/licenses.json`
-- [x] [T004] Add all new English string resources to `app/src/main/res/values/strings.xml` (Image Info labels, Save Prompt & destructive replace confirmation, HEIC JPG-fallback warning, Unsaved Changes dialog, Text Annotation tool controls, and Tools overflow item) without modifying existing English keys
-
----
+- [x] [T001] [P] Create Room entities in `app/src/main/java/za/kilowatch/ultimatefilemanager/download/db/DownloadEntity.kt` (`DownloadEntity`, `DownloadSegmentEntity` with cascade FK, `DownloadScheduleEntity`) — foundational schema for all persistence and multi-segment state
+- [x] [T002] [P] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/download/db/DownloadDao.kt` and `DownloadDatabase.kt` (`ufm_downloads.db`, version 1, singleton `getInstance(context)`) — persistence layer for queue, segments, and schedule
+- [x] [T003] Extend `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadPreferencesManager.kt` with all new primitive IDM preferences (`defaultSegments = 8`, `minSplitSizeBytes = 2MB`, `maxConcurrentDownloads = 3`, `globalSpeedLimitBps`, `isSpeedLimitEnabled`, `autoRetryCount = 3`, `isAutoCategorizeEnabled = false`, `categoryRulesJson`, `duplicatePolicy = AUTO_RENAME`, `isClipboardCaptureEnabled = false`, `isAutoResumeOnOpen = false`, `requireCharging`, `lowBatteryThreshold`, `pauseOnRoaming`, `userAgentPreset`, `customUserAgent`) inside `ufm_download_prefs`
 
 ## Foundation
-
-- [x] [T005] [P] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ImageZoomMath.kt` — pure-Kotlin fit-scale, pan-clamping, default-zoom lock, horizontal edge-handoff detection, and tap-centered double-tap zoom/reset math (zero `android.util.Log` or Android UI deps)
-- [x] [T006] [P] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ImageZoomGestureController.kt` — shared touch/pinch/double-tap (`220ms` `ValueAnimator`), `ACTION_POINTER_UP` tracking, `requestDisallowInterceptTouchEvent` `ViewPager2` handoff, `imageDisplayRect` callback, and TV D-pad pan/zoom/rotate controller
-- [x] [T007] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/HeicEncoderHelper.kt` — platform API 28+ `MediaCodecList` HEIC/HEVC encoder capability probe and `HeifWriter` encoding wrapper with temp-file cleanup
-- [x] [T008] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/DngDecodeHelper.kt` — add `HEIC_EXTENSIONS` and update `writableOutputExtension(sourceExt, heicSupported)` so HEIC preserves `.heic`/`.heif` when supported and reports `.jpg` fallback only when unsupported
-
----
+- [x] [T004] [P] Create pure-Kotlin `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadSpeedLimiter.kt` (thread-safe shared global + per-download token-bucket throttler with live cap updates, zero `android.util.Log`)
+- [x] [T005] [P] Create pure-Kotlin `app/src/main/java/za/kilowatch/ultimatefilemanager/download/SegmentSplitter.kt` (initial range partitioning, 2 MB min-split guard, dynamic work-stealing bisection, RFC 5987 + quoted `Content-Disposition` filename parser, `ETag`/`Last-Modified` validator)
+- [x] [T006] Create pure-Kotlin `app/src/main/java/za/kilowatch/ultimatefilemanager/download/BatchUrlExpander.kt` (multi-line paste, `.txt` parsing, `[01-10]` / `[1-100:2]` sequence expansion with per-line validation summary and 500-URL cap)
+- [x] [T007] Create pure-Kotlin `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadCategoryMatcher.kt` (default extension-to-subfolder rules, customizable JSON serialization/deserialization, `Other` fallback)
+- [x] [T008] Create pure-Kotlin `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadChecksumVerifier.kt` (streaming cancellable MD5 & SHA-256 computation + hash match comparison)
+- [x] [T009] [P] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadCredentialStore.kt` wrapping `VaultCrypto` (AES-256-GCM) for encrypting/decrypting per-download custom headers, Cookie, Referer, User-Agent, and Basic Auth, with log/UI redaction and cross-origin redirect header stripping
+- [x] [T010] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadConstraintMonitor.kt` (monitors Wi-Fi, roaming/metered network, charging state, and battery level threshold, notifying `DownloadTransferManager` on transitions)
+- [x] [T011] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadScheduleWorker.kt` (`CoroutineWorker` scheduling and triggering start/stop time windows via `WorkManager` `enqueueUniqueWork` for `ONCE`, `DAILY`, and `WEEKLY` schedules)
 
 ## Feature Implementation
-
-### Bug 1 & Feature 1 — Pan Lock, Clamped Pan, Edge Handoff & Double-Tap Zoom
-- [x] [T009] [P] Wire `ImageZoomGestureController` into `SlideShowActivity.kt` (`ImageViewHolder`), replacing `ZoomTouchListener` (L1725–1901) so default zoom is locked with zero drift, zoomed pan is clamped to image edges with `ViewPager2` edge handoff, and double-tap animates smoothly around tap point / resets while preserving rotation
-
-### Feature 5 — UFM Viewer Redesign, Sibling Paging, 3-Dot Overflow Menu & Full Tools
-- [x] [T010] [P] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ViewerFileActionsHelper.kt` — unified handler for Share, Rename, Delete, Transfer (Copy/Move), Convert to PDF, EXIF Tools, and full single-file **Tools** (`FileToolsBottomSheet` unfiltered on Mobile; `TvSelectionActionDrawer` on Android TV with focus return)
-- [x] [T011] Create `app/src/main/res/layout/popup_viewer_options_menu.xml` (compact glass 3-dot menu: **Info, Share, Convert to PDF, Tools**) and update `app/src/main/res/layout/popup_slideshow_options_menu.xml` to include **Info, Share, Tools** alongside Convert to PDF and Slideshow Speed
-- [x] [T012] [P] Redesign `app/src/main/res/layout/activity_image_viewer.xml` and `app/src/main/res/layout/activity_image_viewer_tv.xml` to adopt UFM Slideshow's clean header & bottom action bar with `ViewPager2` (Header: Back, Title/Info, Info, 3-dot More; Bottom bar: Rotate L/R, Draw, Crop, Text, Save; TV adds D-pad pan/zoom/fit controls with 3-state TV focus selectors)
-- [x] [T013] [P] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ImageViewerActivity.kt` to use `ViewPager2` with asynchronous sibling-image discovery (`NaturalSort`), `ImageZoomGestureController`, redesigned header/bottom bar controls, compact 3-dot overflow menu, full **Tools** sheet/drawer, and shared long-press handlers
-- [x] [T014] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/SlideShowActivity.kt` overflow menu and long-press actions to delegate to `ViewerFileActionsHelper` (**Info, Share, Convert to PDF, Slideshow Speed, Tools**)
-
-### Feature 2 — Image Info / EXIF Metadata View
-- [x] [T015] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ImageInfoExtractor.kt` — coroutine metadata extractor over `ExifPrivacyManager.readFullDetails()`, `ExifInterface`, and `DngDecodeHelper.readDimensions()` with orientation-aware dimensions and pure-Kotlin EXIF formatters (aperture, shutter speed, ISO, focal length, GPS)
-- [x] [T016] Create `app/src/main/res/layout/dialog_image_info.xml` and `app/src/main/res/layout/dialog_image_info_tv.xml` (UFMStandard glass dialog, scrollable, 3-state TV focus buttons)
-- [x] [T017] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ImageInfoDialog.kt` — displays all available metadata, hides missing/blank fields cleanly, provides Copy GPS, "Open in Maps" intent with safe fallback, and "EXIF Tools" shortcut (`ExifToolsActivity.EXTRA_FILE_PATHS`), and wire into `ImageViewerActivity` and `SlideShowActivity`
-
-### Feature 4 & Bug 2 — Save Prompt, EXIF Preservation, HEIC Handling & Unsaved Changes Guard
-- [x] [T018] [P] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ImageSaveHelper.kt` — pure non-conflicting copy naming (`<name>_edited.<ext>`, `_edited_2`, `_edited_3`), full-res edit compositor (rotation + drawing + text + crop), EXIF metadata copier (`ExifInterface`, setting `ORIENTATION_NORMAL`), atomic Local/SAF temp-file writer with error cleanup, HEIC encoding + runtime fallback handling, and `MediaScannerNotifier.scanFile()`
-- [x] [T019] Create `app/src/main/res/layout/dialog_image_save_prompt.xml` and `app/src/main/res/layout/dialog_image_save_prompt_tv.xml` (UFMStandard glass dialog with HEIC warning banner, copy filename preview, Save as Copy, Replace Original, Cancel, and TV 3-state/danger button selectors)
-- [x] [T020] [P] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ImageSaveDialog.kt` — Save Prompt ("Save as copy", "Replace original" + destructive confirmation dialog, "Cancel"), HEIC-unsupported JPG-only warning (disabling "Replace original"), remote/read-only local-copy mode, and "Unsaved changes" (Save / Discard / Cancel) dialog
-- [x] [T021] Wire `ImageSaveDialog`, `ImageSaveHelper`, and Back/swipe unsaved-changes guards into both `ImageViewerActivity.kt` and `SlideShowActivity.kt`, replacing both legacy `saveImage()` methods
-
-### Feature 3 — Text Annotation Tool in Image Editor
-- [x] [T022] [P] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/TextAnnotation.kt` — normalized `[0f..1f]` image-rect data model (`TextFontFamily`: Sans, Serif, Monospace, Condensed, Cursive + Bold/Italic), rotated hit-testing/transform math, and shared WYSIWYG `Canvas` renderer
-- [x] [T023] Create `app/src/main/res/layout/dialog_text_annotation.xml`, `dialog_text_annotation_tv.xml`, and `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/TextAnnotationDialog.kt` — UFMStandard dialog for adding/editing text content (Mobile & Android TV keyboard compatible)
-- [x] [T024] Create `app/src/main/res/layout/layout_text_style_bar.xml` and `app/src/main/res/layout/layout_text_style_bar_tv.xml` — color swatches, font size slider/stepper, Bold/Italic toggle chips (TV `state_checked` unfocused accent border), font style picker, Edit/Delete buttons, and TV D-pad nudge/resize/rotate controls
-- [x] [T025] [P] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/DrawingOverlayView.kt` — add `imageDisplayRect`, `isTextMode`, text selection/drag/pinch-resize/rotate/handle interactions, TV nudge/resize/rotate methods, `hasUnsavedEdits()`, and full-res `renderTextAnnotationsToCanvas(...)`
-- [x] [T026] Wire `btnTextToggle` / `btnTextToggleTv` and `layout_text_style_bar` into `activity_slideshow.xml`, `activity_slideshow_tv.xml`, `ImageViewerActivity.kt`, and `SlideShowActivity.kt`, connecting `imageDisplayRect` from `ImageZoomGestureController` to `DrawingOverlayView`
-
----
+- [x] [T012] [P] Upgrade `app/src/main/java/za/kilowatch/ultimatefilemanager/download/HttpDownloadEngine.kt` to multi-segment parallel HTTP/HTTPS engine (server probing, 1–16 worker threads, dynamic work-stealing, `.ufmpart` isolation + atomic rename, single-stream fallback on 200/unknown length, 416/`ETag` mismatch warning, 429/503 graceful scale-down, `DownloadSpeedLimiter`, `DownloadCredentialStore`, fixed pause/resume lifecycle, periodic segment-offset persistence callback)
+- [x] [T013] Add `setDownloadSpeedLimit(bytesPerSec: Long)` to `app/src/main/java/za/kilowatch/ultimatefilemanager/download/TorrentEngine.kt` using `SettingsPack().downloadRateLimit(...)` so global speed limit coordinates cleanly with Torrent transfers
+- [x] [T014] [P] Upgrade `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadTransferManager.kt` to Room-backed queue orchestrator (hydrate persisted transfers & segments on init, transition stale `DOWNLOADING` to `PAUSED` or auto-resume on app open, enforce `maxConcurrentDownloads`, priority + queue ordering, `pauseAll`/`resumeAll`/`retryAllFailed`, 3x exponential backoff auto-retry 5s/15s/45s, `refreshDownloadUrl`, global/per-item speed limits, batch enqueue, auto-categorization, duplicate policy handling, `DownloadConstraintMonitor` & `DownloadScheduleWorker` hooks, `.ufmpart` cleanup)
+- [x] [T015] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadService.kt` to add **Pause All** and **Cancel All** notification actions via `PendingIntent`s handled in `onStartCommand` while preserving `FOREGROUND_SERVICE_TYPE_DATA_SYNC`, WakeLock/WifiLock, 500ms coalesced updates, and Android 15 `onTimeout()`
+- [x] [T016] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsBackupManager.kt` post-restore hook so restoring `ufm_download_prefs` triggers `DownloadTransferManager.reloadPreferences(context)` and reschedules `DownloadScheduleWorker`
+- [x] [T017] Add all new translatable English strings for the IDM Download Manager, Download Settings, Scheduler, Batch Import, Details, Refresh URL, Checksum, Categories, and Constraints to `app/src/main/res/values/strings.xml` (and if any existing English string key is modified, delete that key from all non-English `app/src/main/res/values-*/strings.xml`)
+- [x] [T018] Create custom view `app/src/main/java/za/kilowatch/ultimatefilemanager/download/SegmentedProgressView.kt` rendering per-segment progress bars with theme and Colorblind Palette contrast
+- [x] [T019] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadSettingsActivity.kt`, `app/src/main/res/layout/activity_download_settings.xml`, and `app/src/main/res/layout/activity_download_settings_tv.xml` (single Activity, two layouts, `attachBaseContext(LocaleHelper.wrap)`, `EdgeToEdge.enable`, UFMStandard toolbars/spinners/scrollbars, TV 3-state focus/checked/unfocused styling) and register in `app/src/main/AndroidManifest.xml`
+- [x] [T020] Create UFMStandard glass dialog layouts (mobile + TV pairs) for:
+  - `dialog_download_details.xml` & `dialog_download_details_tv.xml`
+  - `dialog_batch_download.xml` & `dialog_batch_download_tv.xml`
+  - `dialog_download_scheduler.xml` & `dialog_download_scheduler_tv.xml`
+  - `dialog_download_refresh_url.xml` & `dialog_download_refresh_url_tv.xml`
+  - `dialog_download_checksum.xml` & `dialog_download_checksum_tv.xml`
+  - `dialog_download_speed_limit.xml` & `dialog_download_speed_limit_tv.xml`
+  - `dialog_download_category_rules.xml` & `dialog_download_category_rules_tv.xml`
+- [x] [T021] Update existing Download Manager layouts (`activity_download_manager.xml`, `activity_download_manager_tv.xml`, `item_download_transfer.xml`, `item_download_transfer_tv.xml`, `dialog_direct_download.xml`, `dialog_direct_download_tv.xml`) for toolbar Speed Limit pill, Scheduler & Settings buttons, Batch button, Pause/Resume/Retry All bar, Search + Status/Category filter chips (TV `state_checked` 3-state styling), `SegmentedProgressView`, and collapsible Advanced Options in Add Download (fixing mobile `btnPasteClipboard` label)
+- [x] [T022] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadTransferAdapter.kt` to bind `SegmentedProgressView`, connection count, priority badge, category tag, new transfer states, completed-item open vs. active/paused/failed details click, and overflow/long-press menu while preserving `setHasStableIds(true)` and `PAYLOAD_PROGRESS` for TV focus stability
+- [x] [T023] [P] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadManagerActivity.kt` to wire all new controls, filter/search bar, opt-in Clipboard URL capture, upgraded Add Download (Advanced Options), Batch Import (paste / `.txt` / wildcard), Scheduler dialog, Speed Limit pill dialog, Download Details dialog, Refresh URL dialog, Checksum Verification dialog, `DownloadSettingsActivity` launch, completed-file Open (`ProtectedFileOpener.openFile`) + Reveal in Folder, and full TV D-pad focus wiring
+- [x] [T024] Verify any newly added `ic_*.xml` drawables (if any were needed beyond existing icons) are registered in `IconCustomizationManager.kt`, `IconCustomizationActivity.kt`, `IconPackExportActivity.kt`, and `strings.xml`, and verify no conflicting resource overrides exist in `app/src/foss/res/` or `app/src/tv/res/`
 
 ## Polish & Testing
-
-- [x] [T027] Verify flavour resource source sets (`app/src/foss/res/`, `app/src/tv/res/`) have no conflicting overrides for modified viewer/dialog layouts or strings
-- [x] [T028] Create plain JUnit 4 unit tests: `ImageZoomMathTest.kt`, `ImageSaveHelperTest.kt`, `ImageInfoFormatterTest.kt`, and `TextAnnotationMathTest.kt` under `app/src/test/java/za/kilowatch/ultimatefilemanager/viewer/` (verify each test fails on defect/invalid inputs before passing on implementation)
-- [x] [T029] Run unit tests including TV focus audit: `.\gradlew.bat testMobileGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.viewer.ImageZoomMathTest" --tests "za.kilowatch.ultimatefilemanager.viewer.ImageSaveHelperTest" --tests "za.kilowatch.ultimatefilemanager.viewer.ImageInfoFormatterTest" --tests "za.kilowatch.ultimatefilemanager.viewer.TextAnnotationMathTest" --tests "za.kilowatch.ultimatefilemanager.settings.TvFocusStandardAuditTest"`
-- [ ] [T030] Build debug APKs one variant at a time to verify compilation across Mobile, TV, and FOSS:
-  - `.\gradlew.bat assembleMobileGoogleDebug`
-  - `.\gradlew.bat assembleTvGoogleDebug`
-  - `.\gradlew.bat assembleMobileFossDebug`
-- [x] [T031] Update `CHANGELOG.md` with a single batched entry under the current top version header (no version bump) covering Added, Changed, and Fixed items
-- [ ] [T032] Run `python -u translate_strings.py verify` to sync translations *(deferred to user per instruction)*
+- [x] [T025] Write pure-JUnit unit tests: `SegmentSplitterTest.kt`, `DownloadSpeedLimiterTest.kt`, `BatchUrlExpanderTest.kt`, `DownloadCategoryMatcherTest.kt`, and `DownloadChecksumVerifierTest.kt` under `app/src/test/java/za/kilowatch/ultimatefilemanager/download/`
+- [x] [T026] [P] Write `HttpDownloadEngineMultiSegmentTest.kt` using a local loopback HTTP test server to verify 8-segment parallel download + work-stealing (SHA-256 byte-identical), 200 OK single-stream fallback, 416/`ETag` mismatch handling, 401/403 Refresh URL resume, pause/resume from persisted segments, and cross-origin redirect header stripping
+- [x] [T027] Run download unit tests via `./gradlew :app:testMobileGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.download.*"` and ensure all new and existing download tests pass
+- [x] [T028] Build variants one by one to verify compilation across Mobile, TV, Google, and FOSS (built `./gradlew assembleMobileGoogleDebug` per user instruction):
+  - `./gradlew assembleMobileGoogleDebug`
+  - `./gradlew assembleTvGoogleDebug`
+  - `./gradlew assembleMobileFossDebug`
+  - `./gradlew assembleMobileGoogleRelease`
+- [x] [T029] Update `CHANGELOG.md` with a single batched entry under the current top version header (no version bump)
+- [x] [T030] Run `python -u translate_strings.py verify` to sync translations (run by user; duplicate `download_state_queued` cleaned across all locales)

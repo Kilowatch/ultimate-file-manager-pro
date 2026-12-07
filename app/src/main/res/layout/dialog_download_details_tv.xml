@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="700dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="26dp"
+    android:background="@drawable/bg_dialog_glass">
+
+    <TextView
+        android:id="@+id/txtDetailsTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/download_details_title"
+        android:textSize="20sp"
+        android:fontFamily="sans-serif-black"
+        android:textColor="@color/tv_text_primary"
+        android:maxLines="2"
+        android:ellipsize="end" />
+
+    <TextView
+        android:id="@+id/txtDetailsStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textSize="14sp"
+        android:textColor="@color/tv_text_secondary" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginTop="12dp"
+        android:scrollbars="vertical"
+        android:fadeScrollbars="true"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <za.kilowatch.ultimatefilemanager.download.SegmentedProgressView
+                android:id="@+id/segmentedProgressDetails"
+                android:layout_width="match_parent"
+                android:layout_height="14dp"
+                android:layout_marginBottom="10dp" />
+
+            <TextView
+                android:id="@+id/txtDetailsTelemetry"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:textColor="@color/tv_text_primary"
+                android:lineSpacingExtra="3dp" />
+
+            <TextView
+                android:id="@+id/txtDetailsRangeStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textSize="13sp"
+                android:textColor="@color/tv_text_secondary" />
+
+            <TextView
+                android:id="@+id/txtDetailsHeadersSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textSize="13sp"
+                android:textColor="@color/tv_text_secondary" />
+
+            <TextView
+                android:id="@+id/txtDetailsPath"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textSize="13sp"
+                android:textColor="@color/tv_text_secondary" />
+
+            <TextView
+                android:id="@+id/txtValidatorMismatchBanner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:padding="10dp"
+                android:background="@color/tv_glass_white_10"
+                android:text="@string/download_details_validator_mismatch"
+                android:textSize="13sp"
+                android:textColor="#FF8A80"
+                android:visibility="gone" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/download_priority_label"
+                android:textSize="13sp"
+                android:textColor="@color/tv_text_secondary" />
+
+            <Spinner
+                android:id="@+id/spinnerDetailsPriority"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="4dp"
+                android:focusable="true"
+                android:background="@drawable/selector_tv_button_yellow"
+                android:popupBackground="@color/tv_dialog_background"
+                android:spinnerMode="dropdown" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                app:boxBackgroundColor="@android:color/transparent"
+                app:hintTextColor="@color/tv_text_hint"
+                android:hint="@string/download_per_item_speed_hint">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editDetailsSpeedLimitKb"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number"
+                    android:textColor="@color/tv_text_primary" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/txtDetailsSegmentsHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:textSize="13sp"
+                android:textColor="@color/tv_text_secondary" />
+
+            <TextView
+                android:id="@+id/txtDetailsSegmentsList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="monospace"
+                android:textSize="12sp"
+                android:textColor="@color/tv_text_secondary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/download_details_error_history"
+                android:textSize="13sp"
+                android:textColor="@color/tv_text_secondary" />
+
+            <TextView
+                android:id="@+id/txtDetailsErrorHistory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textSize="12sp"
+                android:textColor="@color/tv_text_secondary" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="14dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDetailsRefreshUrl"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
+            android:fontFamily="sans-serif-bold"
+            android:text="@string/download_action_refresh_url" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDetailsChecksum"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
+            android:fontFamily="sans-serif-bold"
+            android:text="@string/download_action_verify_checksum" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnDetailsRestartZero"
+        style="@style/Widget.Material3.Button"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="8dp"
+        android:focusable="true"
+        android:background="@drawable/selector_tv_button_yellow"
+        app:backgroundTint="@null"
+        android:textColor="@color/tv_button_text_selector"
+        android:fontFamily="sans-serif-bold"
+        android:text="@string/download_details_restart_zero"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="10dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancel"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
+            android:fontFamily="sans-serif-bold"
+            android:text="@string/close" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDetailsPrimary"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button_yellow"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
+            android:fontFamily="sans-serif-bold"
+            android:text="@string/save" />
+    </LinearLayout>
+</LinearLayout>

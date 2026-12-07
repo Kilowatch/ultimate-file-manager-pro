@@ -19442,6 +19442,422 @@ PDF 변환은 로컬 파일에만 지원됩니다.
     <string name="rename_invalid_filename">
 잘못된 파일 이름
 </string>
+
+    <!-- IDM-Level Download Manager -->
+    <string name="download_paste_url">
+URL 붙여넣기
+</string>
+    <string name="download_batch_title">
+일괄 다운로드
+</string>
+    <string name="download_batch_subtitle">
+여러 URL을 붙여넣거나, .txt 파일을 가져오거나, [01-10] 시퀀스를 사용하세요.
+</string>
+    <string name="download_batch_hint">
+https://example.com/file_[01-10].zip\n
+https://example.com/archive.tar.gz
+</string>
+    <string name="download_batch_import_txt">
+.txt 가져오기
+</string>
+    <string name="download_batch_preview_valid">
+%1$d 유효한 URL이 준비되었습니다.
+</string>
+    <string name="download_batch_preview_mixed">
+%1$d 유효함, %2$d 건너뛰었음
+</string>
+    <string name="download_batch_preview_capped">
+%1$d 유효함(최대 500개)
+</string>
+    <string name="download_batch_enqueued">
+%1$d 다운로드를 대기열에 추가했습니다.
+</string>
+    <string name="download_batch_empty_error">
+유효한 HTTP/HTTPS URL을 찾을 수 없습니다.
+</string>
+    <string name="download_action_pause_all">
+모두 일시중지
+</string>
+    <string name="download_action_resume_all">
+모두 재개
+</string>
+    <string name="download_action_retry_failed">
+재시도 실패
+</string>
+    <string name="download_action_details">
+세부
+</string>
+    <string name="download_action_refresh_url">
+URL 새로고침
+</string>
+    <string name="download_action_verify_checksum">
+체크섬 확인
+</string>
+    <string name="download_action_move_top">
+맨 위로 이동
+</string>
+    <string name="download_action_open_file">
+파일 열기
+</string>
+    <string name="download_action_reveal_folder">
+폴더에 공개
+</string>
+    <string name="download_action_schedule">
+스케줄러
+</string>
+    <string name="download_action_settings">
+다운로드 설정
+</string>
+    <string name="download_speed_limit_pill_off">
+속도: 최대
+</string>
+    <string name="download_speed_limit_pill_on">
+캡: %1$s
+</string>
+    <string name="download_speed_limit_title">
+글로벌 속도 제한
+</string>
+    <string name="download_speed_limit_subtitle">
+전송을 다시 시작하지 않고 즉시 총 다운로드 속도를 제한합니다.
+</string>
+    <string name="download_speed_limit_enable">
+전역 속도 제한 활성화
+</string>
+    <string name="download_speed_limit_kb_hint">
+KB/s 단위 제한(0 = 무제한)
+</string>
+    <string name="download_speed_unlimited">
+제한 없는
+</string>
+    <string name="download_search_hint">
+다운로드 검색…
+</string>
+    <string name="download_filter_all">
+모두
+</string>
+    <string name="download_filter_active">
+활동적인
+</string>
+    <string name="download_filter_queued">
+대기 중
+</string>
+    <string name="download_filter_paused">
+일시중지됨
+</string>
+    <string name="download_filter_completed">
+완전한
+</string>
+    <string name="download_filter_failed">
+실패한
+</string>
+    <string name="download_cat_all">
+모든 유형
+</string>
+    <string name="download_cat_compressed">
+아카이브
+</string>
+    <string name="download_cat_documents">
+서류
+</string>
+    <string name="download_cat_music">Music</string>
+    <string name="download_cat_programs">
+프로그램/APK
+</string>
+    <string name="download_cat_videos">
+비디오
+</string>
+    <string name="download_cat_images">
+이미지
+</string>
+    <string name="download_cat_other">
+다른
+</string>
+    <string name="download_state_scheduled">
+예정됨
+</string>
+    <string name="download_state_waiting_wifi">
+Wi-Fi를 기다리는 중
+</string>
+    <string name="download_state_waiting_charging">
+충전기를 기다리는 중
+</string>
+    <string name="download_state_waiting_battery">
+일시중지됨: 배터리 부족
+</string>
+    <string name="download_state_waiting_roaming">
+일시중지됨: 로밍
+</string>
+    <string name="download_priority_label">
+우선 사항
+</string>
+    <string name="download_priority_high">
+높은
+</string>
+    <string name="download_priority_normal">Normal</string>
+    <string name="download_priority_low">
+낮은
+</string>
+    <string name="download_connections_badge">
+%1$d 연결
+</string>
+    <string name="download_single_stream_badge">
+단일 스트림
+</string>
+    <string name="download_advanced_options">
+고급 옵션
+</string>
+    <string name="download_custom_filename_hint">
+사용자 정의 파일 이름(선택 사항)
+</string>
+    <string name="download_segments_label">
+연결(1~16)
+</string>
+    <string name="download_per_item_speed_hint">
+다운로드당 속도 제한 KB/s(0 = 없음)
+</string>
+    <string name="download_user_agent_label">
+사용자 에이전트
+</string>
+    <string name="download_ua_default">
+기본값(UFM)
+</string>
+    <string name="download_ua_mobile">
+모바일 브라우저
+</string>
+    <string name="download_ua_desktop">
+데스크탑 브라우저
+</string>
+    <string name="download_ua_custom">
+관습
+</string>
+    <string name="download_custom_ua_hint">
+사용자 정의 사용자 에이전트 문자열
+</string>
+    <string name="download_referer_hint">
+추천인 URL(선택사항)
+</string>
+    <string name="download_cookie_hint">
+쿠키 헤더(선택사항, 암호화됨)
+</string>
+    <string name="download_custom_headers_hint">
+맞춤 헤더(키: 값, 한 줄에 하나씩)
+</string>
+    <string name="download_basic_auth_user_hint">
+기본 인증 사용자 이름(선택사항)
+</string>
+    <string name="download_basic_auth_pass_hint">
+기본 인증 비밀번호(선택, 암호화됨)
+</string>
+    <string name="download_expected_checksum_hint">
+예상되는 MD5 또는 SHA-256 체크섬(선택 사항)
+</string>
+    <string name="download_add_as_scheduled">
+일정에 추가(즉시 시작하지 않음)
+</string>
+    <string name="download_duplicate_url_warning">
+이 URL은 이미 활성 상태이거나 대기 중입니다. 그래도 다운로드하시겠습니까?
+</string>
+    <string name="download_clipboard_detected">
+클립보드에서 다운로드 링크가 감지되었습니다.
+</string>
+    <string name="download_clipboard_use">
+다운로드
+</string>
+    <string name="download_details_title">
+세부정보 다운로드
+</string>
+    <string name="download_details_segments">
+세그먼트(%1$d)
+</string>
+    <string name="download_details_range_yes">
+재개 가능(바이트 범위 지원)
+</string>
+    <string name="download_details_range_no">
+단일 스트림 전용(범위 지원 없음)
+</string>
+    <string name="download_details_headers">
+헤더/인증: %1$s
+</string>
+    <string name="download_details_error_history">
+오류 기록
+</string>
+    <string name="download_details_no_errors">
+기록된 오류 없음
+</string>
+    <string name="download_details_validator_mismatch">
+서버에서 원격 파일이 변경되었습니다. 손상을 방지하려면 0%에서 다시 시작하세요.
+</string>
+    <string name="download_details_restart_zero">
+0%에서 다시 시작
+</string>
+    <string name="download_refresh_url_title">
+만료된 URL 새로 고침
+</string>
+    <string name="download_refresh_url_subtitle">
+진행 상황을 잃지 않고 %1$s에서 재개하려면 새로운 다운로드 링크를 붙여넣으세요.
+</string>
+    <string name="download_refresh_url_apply">
+업데이트 및 재개
+</string>
+    <string name="download_checksum_title">
+파일 체크섬 확인
+</string>
+    <string name="download_checksum_algo">
+연산
+</string>
+    <string name="download_checksum_expected_hint">
+예상 해시(선택사항)
+</string>
+    <string name="download_checksum_compute">
+해시 계산
+</string>
+    <string name="download_checksum_copy">
+해시 복사
+</string>
+    <string name="download_checksum_copied">
+체크섬이 클립보드에 복사되었습니다.
+</string>
+    <string name="download_checksum_computing">
+%1$s… %2$d%% 계산 중
+</string>
+    <string name="download_checksum_match">
+체크섬 확인됨 — 일치
+</string>
+    <string name="download_checksum_mismatch">
+체크섬 불일치 — 파일이 손상되었을 수 있습니다.
+</string>
+    <string name="download_checksum_computed_only">
+계산된 %1$s 체크섬
+</string>
+    <string name="download_scheduler_title">
+스케줄러 다운로드
+</string>
+    <string name="download_scheduler_subtitle">
+특정 시간에 대기/예약된 다운로드를 자동으로 시작 및 중지
+</string>
+    <string name="download_scheduler_enable">
+스케줄러 활성화
+</string>
+    <string name="download_scheduler_start_time">
+시작 시간
+</string>
+    <string name="download_scheduler_stop_enable">
+종료 시간에 자동 중지
+</string>
+    <string name="download_scheduler_stop_time">
+정지 시간
+</string>
+    <string name="download_scheduler_recurrence">
+회귀
+</string>
+    <string name="download_scheduler_once">
+한 번
+</string>
+    <string name="download_scheduler_daily">
+일일
+</string>
+    <string name="download_scheduler_weekly">
+선택한 날짜
+</string>
+    <string name="download_scheduler_saved">
+다운로드 일정이 저장되었습니다.
+</string>
+    <string name="download_day_mon">
+월
+</string>
+    <string name="download_day_tue">
+화요일
+</string>
+    <string name="download_day_wed">
+수요일
+</string>
+    <string name="download_day_thu">
+목
+</string>
+    <string name="download_day_fri">
+금
+</string>
+    <string name="download_day_sat">
+앉았다
+</string>
+    <string name="download_day_sun">
+해
+</string>
+    <string name="download_settings_title">
+다운로드 설정
+</string>
+    <string name="download_settings_subtitle">
+다중 세그먼트 엔진, 대기열, 제약 조건 및 구성
+</string>
+    <string name="download_settings_section_engine">
+엔진 및 대기열
+</string>
+    <string name="download_settings_default_segments">
+다운로드당 기본 연결
+</string>
+    <string name="download_settings_max_concurrent">
+최대 동시 다운로드
+</string>
+    <string name="download_settings_auto_retry">
+네트워크 오류 시 자동 재시도 횟수
+</string>
+    <string name="download_settings_section_constraints">
+네트워크 및 전력 제약
+</string>
+    <string name="download_settings_wifi_only">
+Wi-Fi/이더넷 전용
+</string>
+    <string name="download_settings_pause_roaming">
+모바일 데이터 로밍 일시중지
+</string>
+    <string name="download_settings_require_charging">
+충전 중에만 다운로드
+</string>
+    <string name="download_settings_low_battery">
+배터리 수준 이하에서 일시중지
+</string>
+    <string name="download_settings_battery_off">
+장애가 있는
+</string>
+    <string name="download_settings_section_organization">
+조직 및 자동화
+</string>
+    <string name="download_settings_auto_categorize">
+하위 폴더로 자동 분류
+</string>
+    <string name="download_settings_edit_categories">
+카테고리 규칙 편집
+</string>
+    <string name="download_settings_duplicate_policy">
+중복된 파일 이름 처리
+</string>
+    <string name="download_dup_auto_rename">
+자동 이름 바꾸기(파일 (1).ext)
+</string>
+    <string name="download_dup_overwrite">
+기존 파일 덮어쓰기
+</string>
+    <string name="download_dup_ask">
+다운로드하기 전에 물어보세요
+</string>
+    <string name="download_settings_clipboard_capture">
+클립보드에서 복사된 URL 캡처
+</string>
+    <string name="download_settings_auto_resume_open">
+앱을 열 때 중단된 다운로드 자동 재개
+</string>
+    <string name="download_category_rules_title">
+자동 분류 규칙
+</string>
+    <string name="download_category_rules_subtitle">
+각 카테고리 하위 폴더에 매핑된 쉼표로 구분된 확장자
+</string>
+    <string name="download_category_rules_reset">
+기본값 재설정
+</string>
+    <string name="download_category_rules_saved">
+카테고리 규칙이 저장되었습니다.
+</string>
 </resources>
 
 

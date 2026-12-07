@@ -6399,7 +6399,9 @@ magnes:?xt=urna:btih:...
     <string name="download_legal_understood">Rozumiem</string>
     <string name="download_state_downloading">Pobieranie</string>
     <string name="download_state_paused">Wstrzymano</string>
-    <string name="download_state_queued">W kolejce na Wi-Fi</string>
+    <string name="download_state_queued">
+W kolejce do Wi-Fi
+</string>
     <string name="download_state_completed">Ukończono</string>
     <string name="download_state_error">Błąd</string>
     <string name="download_notif_channel_name">Transfery Menedżera pobierania</string>
@@ -7246,6 +7248,422 @@ Konwersja PDF jest obsługiwana tylko w przypadku plików lokalnych
 </string>
     <string name="rename_invalid_filename">
 Nieprawidłowa nazwa pliku
+</string>
+
+    <!-- IDM-Level Download Manager -->
+    <string name="download_paste_url">
+Wklej adres URL
+</string>
+    <string name="download_batch_title">
+Pobieranie zbiorcze
+</string>
+    <string name="download_batch_subtitle">
+Wklej wiele adresów URL, zaimportuj plik .txt lub użyj sekwencji [01-10].
+</string>
+    <string name="download_batch_hint">
+https://example.com/file_[01-10].zip\n
+https://example.com/archive.tar.gz
+</string>
+    <string name="download_batch_import_txt">
+Importuj .txt
+</string>
+    <string name="download_batch_preview_valid">
+%1$d prawidłowe adresy URL są gotowe
+</string>
+    <string name="download_batch_preview_mixed">
+%1$d ważny, %2$d pominięty
+</string>
+    <string name="download_batch_preview_capped">
+%1$d ważny (ograniczony do 500)
+</string>
+    <string name="download_batch_enqueued">
+Dodano %1$d pobrań do kolejki
+</string>
+    <string name="download_batch_empty_error">
+Nie znaleziono prawidłowych adresów URL HTTP/HTTPS
+</string>
+    <string name="download_action_pause_all">
+Wstrzymaj wszystko
+</string>
+    <string name="download_action_resume_all">
+Wznów wszystko
+</string>
+    <string name="download_action_retry_failed">
+Ponowna próba nie powiodła się
+</string>
+    <string name="download_action_details">
+Bliższe dane
+</string>
+    <string name="download_action_refresh_url">
+Odśwież adres URL
+</string>
+    <string name="download_action_verify_checksum">
+Sprawdź sumę kontrolną
+</string>
+    <string name="download_action_move_top">
+Przejdź na górę
+</string>
+    <string name="download_action_open_file">
+Otwórz plik
+</string>
+    <string name="download_action_reveal_folder">
+Pokaż w folderze
+</string>
+    <string name="download_action_schedule">
+Harmonogram
+</string>
+    <string name="download_action_settings">
+Pobierz ustawienia
+</string>
+    <string name="download_speed_limit_pill_off">
+Prędkość: maks
+</string>
+    <string name="download_speed_limit_pill_on">
+Czapka: %1$s
+</string>
+    <string name="download_speed_limit_title">
+Globalne ograniczenie prędkości
+</string>
+    <string name="download_speed_limit_subtitle">
+Natychmiast zmniejsz łączną prędkość pobierania bez konieczności ponownego uruchamiania transferu
+</string>
+    <string name="download_speed_limit_enable">
+Włącz globalne ograniczenie prędkości
+</string>
+    <string name="download_speed_limit_kb_hint">
+Limit w KB/s (0 = nieograniczony)
+</string>
+    <string name="download_speed_unlimited">
+Nieograniczony
+</string>
+    <string name="download_search_hint">
+Wyszukaj pliki do pobrania…
+</string>
+    <string name="download_filter_all">
+Wszystko
+</string>
+    <string name="download_filter_active">
+Aktywny
+</string>
+    <string name="download_filter_queued">
+W kolejce
+</string>
+    <string name="download_filter_paused">
+Wstrzymano
+</string>
+    <string name="download_filter_completed">
+Zakończony
+</string>
+    <string name="download_filter_failed">
+Przegrany
+</string>
+    <string name="download_cat_all">
+Wszystkie typy
+</string>
+    <string name="download_cat_compressed">
+Archiwa
+</string>
+    <string name="download_cat_documents">
+Dokumenty
+</string>
+    <string name="download_cat_music">Music</string>
+    <string name="download_cat_programs">
+Programy / APK
+</string>
+    <string name="download_cat_videos">
+Filmy
+</string>
+    <string name="download_cat_images">
+Obrazy
+</string>
+    <string name="download_cat_other">
+Inny
+</string>
+    <string name="download_state_scheduled">
+Zaplanowany
+</string>
+    <string name="download_state_waiting_wifi">
+Czekam na Wi-Fi
+</string>
+    <string name="download_state_waiting_charging">
+Czekam na ładowarkę
+</string>
+    <string name="download_state_waiting_battery">
+Wstrzymano: Niski poziom naładowania baterii
+</string>
+    <string name="download_state_waiting_roaming">
+Wstrzymano: w roamingu
+</string>
+    <string name="download_priority_label">
+Priorytet
+</string>
+    <string name="download_priority_high">
+Wysoki
+</string>
+    <string name="download_priority_normal">Normal</string>
+    <string name="download_priority_low">
+Niski
+</string>
+    <string name="download_connections_badge">
+%1$d połączenie
+</string>
+    <string name="download_single_stream_badge">
+Pojedynczy strumień
+</string>
+    <string name="download_advanced_options">
+Opcje zaawansowane
+</string>
+    <string name="download_custom_filename_hint">
+Niestandardowa nazwa pliku (opcjonalnie)
+</string>
+    <string name="download_segments_label">
+Połączenia (1–16)
+</string>
+    <string name="download_per_item_speed_hint">
+Ograniczenie prędkości pobierania w KB/s (0 = brak)
+</string>
+    <string name="download_user_agent_label">
+Agent użytkownika
+</string>
+    <string name="download_ua_default">
+Domyślny (UFM)
+</string>
+    <string name="download_ua_mobile">
+Przeglądarka mobilna
+</string>
+    <string name="download_ua_desktop">
+Przeglądarka na pulpicie
+</string>
+    <string name="download_ua_custom">
+Zwyczaj
+</string>
+    <string name="download_custom_ua_hint">
+Niestandardowy ciąg agenta użytkownika
+</string>
+    <string name="download_referer_hint">
+Adres URL strony odsyłającej (opcjonalnie)
+</string>
+    <string name="download_cookie_hint">
+Nagłówek pliku cookie (opcjonalny, zaszyfrowany)
+</string>
+    <string name="download_custom_headers_hint">
+Niestandardowe nagłówki (klucz: wartość, po jednym w wierszu)
+</string>
+    <string name="download_basic_auth_user_hint">
+Podstawowa nazwa użytkownika uwierzytelniania (opcjonalnie)
+</string>
+    <string name="download_basic_auth_pass_hint">
+Podstawowe hasło uwierzytelniające (opcjonalne, szyfrowane)
+</string>
+    <string name="download_expected_checksum_hint">
+Oczekiwana suma kontrolna MD5 lub SHA-256 (opcjonalnie)
+</string>
+    <string name="download_add_as_scheduled">
+Dodaj do harmonogramu (nie zaczynaj od razu)
+</string>
+    <string name="download_duplicate_url_warning">
+Ten adres URL jest już aktywny lub znajduje się w kolejce. Pobrać mimo to?
+</string>
+    <string name="download_clipboard_detected">
+Wykryto link do pobrania w schowku
+</string>
+    <string name="download_clipboard_use">
+Pobierać
+</string>
+    <string name="download_details_title">
+Pobierz szczegóły
+</string>
+    <string name="download_details_segments">
+Segmenty (%1$d)
+</string>
+    <string name="download_details_range_yes">
+Możliwość wznawiania (obsługiwane zakresy bajtów)
+</string>
+    <string name="download_details_range_no">
+Tylko pojedynczy strumień (brak obsługi zakresu)
+</string>
+    <string name="download_details_headers">
+Nagłówki / autoryzacja: %1$s
+</string>
+    <string name="download_details_error_history">
+Historia błędów
+</string>
+    <string name="download_details_no_errors">
+Nie zarejestrowano żadnych błędów
+</string>
+    <string name="download_details_validator_mismatch">
+Zdalny plik został zmieniony na serwerze. Uruchom ponownie od 0%, aby uniknąć uszkodzenia.
+</string>
+    <string name="download_details_restart_zero">
+Uruchom ponownie od 0%
+</string>
+    <string name="download_refresh_url_title">
+Odśwież wygasły adres URL
+</string>
+    <string name="download_refresh_url_subtitle">
+Wklej nowy link do pobierania, aby wznowić od %1$s bez utraty postępu
+</string>
+    <string name="download_refresh_url_apply">
+Aktualizuj i wznów
+</string>
+    <string name="download_checksum_title">
+Sprawdź sumę kontrolną pliku
+</string>
+    <string name="download_checksum_algo">
+Algorytm
+</string>
+    <string name="download_checksum_expected_hint">
+Oczekiwany skrót (opcjonalnie)
+</string>
+    <string name="download_checksum_compute">
+Oblicz hash
+</string>
+    <string name="download_checksum_copy">
+Skopiuj skrót
+</string>
+    <string name="download_checksum_copied">
+Suma kontrolna skopiowana do schowka
+</string>
+    <string name="download_checksum_computing">
+Obliczanie %1$s… %2$d%%
+</string>
+    <string name="download_checksum_match">
+Suma kontrolna zweryfikowana — MATCH
+</string>
+    <string name="download_checksum_mismatch">
+MISMATCH sumy kontrolnej — plik może być uszkodzony
+</string>
+    <string name="download_checksum_computed_only">
+Obliczona suma kontrolna %1$s.
+</string>
+    <string name="download_scheduler_title">
+Pobierz Harmonogram
+</string>
+    <string name="download_scheduler_subtitle">
+Automatycznie rozpoczynaj i zatrzymuj pliki do pobrania w kolejce/zaplanowane w określonym przedziale czasowym
+</string>
+    <string name="download_scheduler_enable">
+Włącz harmonogram
+</string>
+    <string name="download_scheduler_start_time">
+Czas rozpoczęcia
+</string>
+    <string name="download_scheduler_stop_enable">
+Automatyczne zatrzymanie w momencie zakończenia
+</string>
+    <string name="download_scheduler_stop_time">
+Zatrzymaj czas
+</string>
+    <string name="download_scheduler_recurrence">
+Nawrót
+</string>
+    <string name="download_scheduler_once">
+Raz
+</string>
+    <string name="download_scheduler_daily">
+Codziennie
+</string>
+    <string name="download_scheduler_weekly">
+Wybrane dni
+</string>
+    <string name="download_scheduler_saved">
+Harmonogram pobierania został zapisany
+</string>
+    <string name="download_day_mon">
+pon
+</string>
+    <string name="download_day_tue">
+wt
+</string>
+    <string name="download_day_wed">
+Poślubić
+</string>
+    <string name="download_day_thu">
+czw
+</string>
+    <string name="download_day_fri">
+piątek
+</string>
+    <string name="download_day_sat">
+sob
+</string>
+    <string name="download_day_sun">
+Słoneczny
+</string>
+    <string name="download_settings_title">
+Pobierz ustawienia
+</string>
+    <string name="download_settings_subtitle">
+Silnik wielosegmentowy, kolejka, ograniczenia i organizacja
+</string>
+    <string name="download_settings_section_engine">
+Silnik i kolejka
+</string>
+    <string name="download_settings_default_segments">
+Domyślne połączenia na pobranie
+</string>
+    <string name="download_settings_max_concurrent">
+Maksymalna liczba jednoczesnych pobrań
+</string>
+    <string name="download_settings_auto_retry">
+Liczba automatycznych ponownych prób w przypadku błędu sieci
+</string>
+    <string name="download_settings_section_constraints">
+Ograniczenia sieciowe i energetyczne
+</string>
+    <string name="download_settings_wifi_only">
+Tylko Wi-Fi/Ethernet
+</string>
+    <string name="download_settings_pause_roaming">
+Wstrzymaj mobilną transmisję danych w roamingu
+</string>
+    <string name="download_settings_require_charging">
+Pobieraj tylko podczas ładowania
+</string>
+    <string name="download_settings_low_battery">
+Wstrzymaj poniżej poziomu naładowania baterii
+</string>
+    <string name="download_settings_battery_off">
+Wyłączony
+</string>
+    <string name="download_settings_section_organization">
+Organizacja i automatyzacja
+</string>
+    <string name="download_settings_auto_categorize">
+Automatycznie kategoryzuj w podfoldery
+</string>
+    <string name="download_settings_edit_categories">
+Edytuj reguły kategorii
+</string>
+    <string name="download_settings_duplicate_policy">
+Obsługa zduplikowanych nazw plików
+</string>
+    <string name="download_dup_auto_rename">
+Automatyczna zmiana nazwy (plik (1).roz)
+</string>
+    <string name="download_dup_overwrite">
+Zastąp istniejący plik
+</string>
+    <string name="download_dup_ask">
+Zapytaj przed pobraniem
+</string>
+    <string name="download_settings_clipboard_capture">
+Przechwytuj skopiowane adresy URL ze schowka
+</string>
+    <string name="download_settings_auto_resume_open">
+Automatycznie wznawiaj przerwane pobieranie po otwarciu aplikacji
+</string>
+    <string name="download_category_rules_title">
+Zasady automatycznej kategoryzacji
+</string>
+    <string name="download_category_rules_subtitle">
+Rozszerzenia oddzielone przecinkami zamapowane na każdy podfolder kategorii
+</string>
+    <string name="download_category_rules_reset">
+Zresetuj ustawienia domyślne
+</string>
+    <string name="download_category_rules_saved">
+Reguły kategorii zostały zapisane
 </string>
 </resources>
 

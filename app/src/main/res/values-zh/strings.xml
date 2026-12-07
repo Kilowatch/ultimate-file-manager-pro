@@ -19441,6 +19441,422 @@ A+
     <string name="rename_invalid_filename">
 文件名无效
 </string>
+
+    <!-- IDM-Level Download Manager -->
+    <string name="download_paste_url">
+粘贴网址
+</string>
+    <string name="download_batch_title">
+批量下载
+</string>
+    <string name="download_batch_subtitle">
+粘贴多个 URL、导入 .txt 文件或使用 [01-10] 序列
+</string>
+    <string name="download_batch_hint">
+https://example.com/file_[01-10].zip\n
+https://example.com/archive.tar.gz
+</string>
+    <string name="download_batch_import_txt">
+导入.txt
+</string>
+    <string name="download_batch_preview_valid">
+%1$d 有效网址已准备就绪
+</string>
+    <string name="download_batch_preview_mixed">
+%1$d 有效，%2$d 已跳过
+</string>
+    <string name="download_batch_preview_capped">
+%1$d 有效（上限为 500）
+</string>
+    <string name="download_batch_enqueued">
+已将 %1$d 个下载添加到队列中
+</string>
+    <string name="download_batch_empty_error">
+找不到有效的 HTTP/HTTPS URL
+</string>
+    <string name="download_action_pause_all">
+全部暂停
+</string>
+    <string name="download_action_resume_all">
+恢复全部
+</string>
+    <string name="download_action_retry_failed">
+重试失败
+</string>
+    <string name="download_action_details">
+细节
+</string>
+    <string name="download_action_refresh_url">
+刷新网址
+</string>
+    <string name="download_action_verify_checksum">
+验证校验和
+</string>
+    <string name="download_action_move_top">
+移至顶部
+</string>
+    <string name="download_action_open_file">
+打开文件
+</string>
+    <string name="download_action_reveal_folder">
+在文件夹中显示
+</string>
+    <string name="download_action_schedule">
+调度程序
+</string>
+    <string name="download_action_settings">
+下载设置
+</string>
+    <string name="download_speed_limit_pill_off">
+速度：最大
+</string>
+    <string name="download_speed_limit_pill_on">
+上限：%1$s
+</string>
+    <string name="download_speed_limit_title">
+全球限速
+</string>
+    <string name="download_speed_limit_subtitle">
+立即限制聚合下载速度，无需重新启动传输
+</string>
+    <string name="download_speed_limit_enable">
+启用全局限速
+</string>
+    <string name="download_speed_limit_kb_hint">
+限制（KB/秒）（0 = 无限制）
+</string>
+    <string name="download_speed_unlimited">
+无限
+</string>
+    <string name="download_search_hint">
+搜索下载...
+</string>
+    <string name="download_filter_all">
+全部
+</string>
+    <string name="download_filter_active">
+积极的
+</string>
+    <string name="download_filter_queued">
+排队
+</string>
+    <string name="download_filter_paused">
+已暂停
+</string>
+    <string name="download_filter_completed">
+完全的
+</string>
+    <string name="download_filter_failed">
+失败的
+</string>
+    <string name="download_cat_all">
+所有类型
+</string>
+    <string name="download_cat_compressed">
+档案
+</string>
+    <string name="download_cat_documents">
+文件
+</string>
+    <string name="download_cat_music">Music</string>
+    <string name="download_cat_programs">
+程序/APK
+</string>
+    <string name="download_cat_videos">
+视频
+</string>
+    <string name="download_cat_images">
+图片
+</string>
+    <string name="download_cat_other">
+其他
+</string>
+    <string name="download_state_scheduled">
+预定
+</string>
+    <string name="download_state_waiting_wifi">
+等待 Wi-Fi
+</string>
+    <string name="download_state_waiting_charging">
+等待充电
+</string>
+    <string name="download_state_waiting_battery">
+暂停：电池电量低
+</string>
+    <string name="download_state_waiting_roaming">
+暂停：漫游
+</string>
+    <string name="download_priority_label">
+优先事项
+</string>
+    <string name="download_priority_high">
+高的
+</string>
+    <string name="download_priority_normal">Normal</string>
+    <string name="download_priority_low">
+低的
+</string>
+    <string name="download_connections_badge">
+%1$d 康涅狄格州
+</string>
+    <string name="download_single_stream_badge">
+单码流
+</string>
+    <string name="download_advanced_options">
+高级选项
+</string>
+    <string name="download_custom_filename_hint">
+自定义文件名（可选）
+</string>
+    <string name="download_segments_label">
+连接 (1–16)
+</string>
+    <string name="download_per_item_speed_hint">
+每次下载速度上限 KB/s（0 = 无）
+</string>
+    <string name="download_user_agent_label">
+用户代理
+</string>
+    <string name="download_ua_default">
+默认 (UFM)
+</string>
+    <string name="download_ua_mobile">
+手机浏览器
+</string>
+    <string name="download_ua_desktop">
+桌面浏览器
+</string>
+    <string name="download_ua_custom">
+风俗
+</string>
+    <string name="download_custom_ua_hint">
+自定义用户代理字符串
+</string>
+    <string name="download_referer_hint">
+引荐来源网址（可选）
+</string>
+    <string name="download_cookie_hint">
+Cookie 标头（可选，加密）
+</string>
+    <string name="download_custom_headers_hint">
+自定义标头（键：值，每行一个）
+</string>
+    <string name="download_basic_auth_user_hint">
+基本身份验证用户名（可选）
+</string>
+    <string name="download_basic_auth_pass_hint">
+基本身份验证密码（可选，加密）
+</string>
+    <string name="download_expected_checksum_hint">
+预期的 MD5 或 SHA-256 校验和（可选）
+</string>
+    <string name="download_add_as_scheduled">
+添加到日程表（不要立即开始）
+</string>
+    <string name="download_duplicate_url_warning">
+该 URL 已处于活动状态或已排队。还下载吗？
+</string>
+    <string name="download_clipboard_detected">
+在剪贴板中检测到下载链接
+</string>
+    <string name="download_clipboard_use">
+下载
+</string>
+    <string name="download_details_title">
+下载详情
+</string>
+    <string name="download_details_segments">
+段 (%1$d)
+</string>
+    <string name="download_details_range_yes">
+可恢复（支持字节范围）
+</string>
+    <string name="download_details_range_no">
+仅单流（不支持范围）
+</string>
+    <string name="download_details_headers">
+标头/授权：%1$s
+</string>
+    <string name="download_details_error_history">
+错误历史记录
+</string>
+    <string name="download_details_no_errors">
+没有记录错误
+</string>
+    <string name="download_details_validator_mismatch">
+远程文件在服务器上发生更改。从 0% 重新启动以避免损坏。
+</string>
+    <string name="download_details_restart_zero">
+从0%重新开始
+</string>
+    <string name="download_refresh_url_title">
+刷新过期网址
+</string>
+    <string name="download_refresh_url_subtitle">
+粘贴新的下载链接以从 %1$s 继续，而不会丢失进度
+</string>
+    <string name="download_refresh_url_apply">
+更新和恢复
+</string>
+    <string name="download_checksum_title">
+验证文件校验和
+</string>
+    <string name="download_checksum_algo">
+算法
+</string>
+    <string name="download_checksum_expected_hint">
+预期哈希值（可选）
+</string>
+    <string name="download_checksum_compute">
+计算哈希值
+</string>
+    <string name="download_checksum_copy">
+复制哈希值
+</string>
+    <string name="download_checksum_copied">
+校验和已复制到剪贴板
+</string>
+    <string name="download_checksum_computing">
+正在计算 %1$s…%2$d%%
+</string>
+    <string name="download_checksum_match">
+校验和已验证 — MATCH
+</string>
+    <string name="download_checksum_mismatch">
+校验和不匹配 — 文件可能已损坏
+</string>
+    <string name="download_checksum_computed_only">
+计算出的 %1$s 校验和
+</string>
+    <string name="download_scheduler_title">
+下载调度程序
+</string>
+    <string name="download_scheduler_subtitle">
+在时间窗口内自动启动和停止排队/计划的下载
+</string>
+    <string name="download_scheduler_enable">
+启用调度程序
+</string>
+    <string name="download_scheduler_start_time">
+开始时间
+</string>
+    <string name="download_scheduler_stop_enable">
+结束时间自动停止
+</string>
+    <string name="download_scheduler_stop_time">
+停止时间
+</string>
+    <string name="download_scheduler_recurrence">
+复发
+</string>
+    <string name="download_scheduler_once">
+一次
+</string>
+    <string name="download_scheduler_daily">
+日常的
+</string>
+    <string name="download_scheduler_weekly">
+选定日期
+</string>
+    <string name="download_scheduler_saved">
+下载计划已保存
+</string>
+    <string name="download_day_mon">
+周一
+</string>
+    <string name="download_day_tue">
+星期二
+</string>
+    <string name="download_day_wed">
+周三
+</string>
+    <string name="download_day_thu">
+星期四
+</string>
+    <string name="download_day_fri">
+周五
+</string>
+    <string name="download_day_sat">
+星期六
+</string>
+    <string name="download_day_sun">
+太阳
+</string>
+    <string name="download_settings_title">
+下载设置
+</string>
+    <string name="download_settings_subtitle">
+多段引擎、队列、约束和组织
+</string>
+    <string name="download_settings_section_engine">
+引擎和队列
+</string>
+    <string name="download_settings_default_segments">
+每次下载的默认连接数
+</string>
+    <string name="download_settings_max_concurrent">
+最大同时下载数
+</string>
+    <string name="download_settings_auto_retry">
+网络错误自动重试计数
+</string>
+    <string name="download_settings_section_constraints">
+网络和功率限制
+</string>
+    <string name="download_settings_wifi_only">
+仅 Wi-Fi/以太网
+</string>
+    <string name="download_settings_pause_roaming">
+暂停移动数据漫游
+</string>
+    <string name="download_settings_require_charging">
+仅在充电时下载
+</string>
+    <string name="download_settings_low_battery">
+低于电池电量时暂停
+</string>
+    <string name="download_settings_battery_off">
+残疾人
+</string>
+    <string name="download_settings_section_organization">
+组织与自动化
+</string>
+    <string name="download_settings_auto_categorize">
+自动分类到子文件夹中
+</string>
+    <string name="download_settings_edit_categories">
+编辑类别规则
+</string>
+    <string name="download_settings_duplicate_policy">
+重复文件名处理
+</string>
+    <string name="download_dup_auto_rename">
+自动重命名（文件(1).ext）
+</string>
+    <string name="download_dup_overwrite">
+覆盖现有文件
+</string>
+    <string name="download_dup_ask">
+下载前询问
+</string>
+    <string name="download_settings_clipboard_capture">
+从剪贴板捕获复制的 URL
+</string>
+    <string name="download_settings_auto_resume_open">
+打开应用程序时自动恢复中断的下载
+</string>
+    <string name="download_category_rules_title">
+自动分类规则
+</string>
+    <string name="download_category_rules_subtitle">
+映射到每个类别子文件夹的逗号分隔扩展名
+</string>
+    <string name="download_category_rules_reset">
+重置默认值
+</string>
+    <string name="download_category_rules_saved">
+类别规则已保存
+</string>
 </resources>
 
 

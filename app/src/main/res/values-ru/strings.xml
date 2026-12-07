@@ -19442,6 +19442,422 @@ EXIF-подробности
     <string name="rename_invalid_filename">
 Неверное имя файла
 </string>
+
+    <!-- IDM-Level Download Manager -->
+    <string name="download_paste_url">
+Вставить URL
+</string>
+    <string name="download_batch_title">
+Пакетная загрузка
+</string>
+    <string name="download_batch_subtitle">
+Вставьте несколько URL-адресов, импортируйте файл .txt или используйте последовательности [01–10].
+</string>
+    <string name="download_batch_hint">
+https://example.com/file_[01-10].zip\n
+https://example.com/archive.tar.gz
+</string>
+    <string name="download_batch_import_txt">
+Импортировать .txt
+</string>
+    <string name="download_batch_preview_valid">
+%1$d действительные URL-адреса готовы
+</string>
+    <string name="download_batch_preview_mixed">
+%1$d действительно, %2$d пропущено
+</string>
+    <string name="download_batch_preview_capped">
+%1$d действителен (ограничено 500)
+</string>
+    <string name="download_batch_enqueued">
+В очередь добавлено загрузок %1$d
+</string>
+    <string name="download_batch_empty_error">
+Не найдено действительных URL-адресов HTTP/HTTPS.
+</string>
+    <string name="download_action_pause_all">
+Приостановить все
+</string>
+    <string name="download_action_resume_all">
+Возобновить все
+</string>
+    <string name="download_action_retry_failed">
+Повторная попытка не удалась
+</string>
+    <string name="download_action_details">
+Подробности
+</string>
+    <string name="download_action_refresh_url">
+Обновить URL
+</string>
+    <string name="download_action_verify_checksum">
+Проверка контрольной суммы
+</string>
+    <string name="download_action_move_top">
+Перейти наверх
+</string>
+    <string name="download_action_open_file">
+Открыть файл
+</string>
+    <string name="download_action_reveal_folder">
+Показать в папке
+</string>
+    <string name="download_action_schedule">
+Планировщик
+</string>
+    <string name="download_action_settings">
+Загрузить настройки
+</string>
+    <string name="download_speed_limit_pill_off">
+Скорость: Макс.
+</string>
+    <string name="download_speed_limit_pill_on">
+Крышка: %1$s
+</string>
+    <string name="download_speed_limit_title">
+Глобальное ограничение скорости
+</string>
+    <string name="download_speed_limit_subtitle">
+Немедленно регулировать совокупную скорость загрузки без перезапуска передачи.
+</string>
+    <string name="download_speed_limit_enable">
+Включить глобальное ограничение скорости
+</string>
+    <string name="download_speed_limit_kb_hint">
+Ограничение в КБ/с (0 = без ограничений)
+</string>
+    <string name="download_speed_unlimited">
+Безлимитный
+</string>
+    <string name="download_search_hint">
+Поиск загрузок…
+</string>
+    <string name="download_filter_all">
+Все
+</string>
+    <string name="download_filter_active">
+Активный
+</string>
+    <string name="download_filter_queued">
+В очереди
+</string>
+    <string name="download_filter_paused">
+Приостановлено
+</string>
+    <string name="download_filter_completed">
+Завершенный
+</string>
+    <string name="download_filter_failed">
+Неуспешный
+</string>
+    <string name="download_cat_all">
+Все типы
+</string>
+    <string name="download_cat_compressed">
+Архивы
+</string>
+    <string name="download_cat_documents">
+Документы
+</string>
+    <string name="download_cat_music">Music</string>
+    <string name="download_cat_programs">
+Программы/APK
+</string>
+    <string name="download_cat_videos">
+Видео
+</string>
+    <string name="download_cat_images">
+Изображения
+</string>
+    <string name="download_cat_other">
+Другой
+</string>
+    <string name="download_state_scheduled">
+Запланировано
+</string>
+    <string name="download_state_waiting_wifi">
+Ожидание Wi-Fi
+</string>
+    <string name="download_state_waiting_charging">
+Жду зарядное устройство
+</string>
+    <string name="download_state_waiting_battery">
+Приостановлено: низкий заряд батареи.
+</string>
+    <string name="download_state_waiting_roaming">
+Приостановлено: роуминг
+</string>
+    <string name="download_priority_label">
+Приоритет
+</string>
+    <string name="download_priority_high">
+Высокий
+</string>
+    <string name="download_priority_normal">Normal</string>
+    <string name="download_priority_low">
+Низкий
+</string>
+    <string name="download_connections_badge">
+%1$d подключение
+</string>
+    <string name="download_single_stream_badge">
+Одиночный поток
+</string>
+    <string name="download_advanced_options">
+Дополнительные параметры
+</string>
+    <string name="download_custom_filename_hint">
+Пользовательское имя файла (необязательно)
+</string>
+    <string name="download_segments_label">
+Соединения (1–16)
+</string>
+    <string name="download_per_item_speed_hint">
+Ограничение скорости загрузки, КБ/с (0 = нет)
+</string>
+    <string name="download_user_agent_label">
+Пользовательский агент
+</string>
+    <string name="download_ua_default">
+По умолчанию (УФМ)
+</string>
+    <string name="download_ua_mobile">
+Мобильный браузер
+</string>
+    <string name="download_ua_desktop">
+Настольный браузер
+</string>
+    <string name="download_ua_custom">
+Обычай
+</string>
+    <string name="download_custom_ua_hint">
+Пользовательская строка пользовательского агента
+</string>
+    <string name="download_referer_hint">
+URL-адрес реферера (необязательно)
+</string>
+    <string name="download_cookie_hint">
+Заголовок файла cookie (необязательно, зашифрованный)
+</string>
+    <string name="download_custom_headers_hint">
+Пользовательские заголовки (ключ: значение, по одному в строке)
+</string>
+    <string name="download_basic_auth_user_hint">
+Имя пользователя базовой аутентификации (необязательно)
+</string>
+    <string name="download_basic_auth_pass_hint">
+Базовый пароль аутентификации (необязательный, зашифрованный)
+</string>
+    <string name="download_expected_checksum_hint">
+Ожидаемая контрольная сумма MD5 или SHA-256 (необязательно)
+</string>
+    <string name="download_add_as_scheduled">
+Добавить в расписание (не начинать сразу)
+</string>
+    <string name="download_duplicate_url_warning">
+Этот URL-адрес уже активен или находится в очереди. Все равно скачать?
+</string>
+    <string name="download_clipboard_detected">
+Ссылка для скачивания обнаружена в буфере обмена
+</string>
+    <string name="download_clipboard_use">
+Скачать
+</string>
+    <string name="download_details_title">
+Скачать Подробности
+</string>
+    <string name="download_details_segments">
+Сегменты (%1$d)
+</string>
+    <string name="download_details_range_yes">
+Возобновляемый (поддерживаются диапазоны байтов)
+</string>
+    <string name="download_details_range_no">
+Только один поток (без поддержки диапазона)
+</string>
+    <string name="download_details_headers">
+Заголовки/Аутентификация: %1$s
+</string>
+    <string name="download_details_error_history">
+История ошибок
+</string>
+    <string name="download_details_no_errors">
+Ошибок не зафиксировано
+</string>
+    <string name="download_details_validator_mismatch">
+Удаленный файл изменился на сервере. Перезапустите с 0%, чтобы избежать повреждения.
+</string>
+    <string name="download_details_restart_zero">
+Перезапустить с 0%
+</string>
+    <string name="download_refresh_url_title">
+Обновить истекший URL-адрес
+</string>
+    <string name="download_refresh_url_subtitle">
+Вставьте новую ссылку для скачивания, чтобы возобновить загрузку с %1$s без потери прогресса.
+</string>
+    <string name="download_refresh_url_apply">
+Обновление и возобновление
+</string>
+    <string name="download_checksum_title">
+Проверка контрольной суммы файла
+</string>
+    <string name="download_checksum_algo">
+Алгоритм
+</string>
+    <string name="download_checksum_expected_hint">
+Ожидаемый хэш (необязательно)
+</string>
+    <string name="download_checksum_compute">
+Вычислить хэш
+</string>
+    <string name="download_checksum_copy">
+Копировать хеш
+</string>
+    <string name="download_checksum_copied">
+Контрольная сумма скопирована в буфер обмена
+</string>
+    <string name="download_checksum_computing">
+Вычисление %1$s… %2$d%%
+</string>
+    <string name="download_checksum_match">
+Контрольная сумма проверена — ПОИСКПОЗ
+</string>
+    <string name="download_checksum_mismatch">
+НЕСООТВЕТСТВИЕ контрольной суммы — возможно, файл поврежден.
+</string>
+    <string name="download_checksum_computed_only">
+Вычисленная контрольная сумма %1$s
+</string>
+    <string name="download_scheduler_title">
+Скачать планировщик
+</string>
+    <string name="download_scheduler_subtitle">
+Автоматически запускать и останавливать загрузку в очереди/запланированную загрузку в заданном временном окне.
+</string>
+    <string name="download_scheduler_enable">
+Включить планировщик
+</string>
+    <string name="download_scheduler_start_time">
+Время начала
+</string>
+    <string name="download_scheduler_stop_enable">
+Автостоп в конце времени
+</string>
+    <string name="download_scheduler_stop_time">
+Остановить время
+</string>
+    <string name="download_scheduler_recurrence">
+Повторение
+</string>
+    <string name="download_scheduler_once">
+Один раз
+</string>
+    <string name="download_scheduler_daily">
+Ежедневно
+</string>
+    <string name="download_scheduler_weekly">
+Выбранные дни
+</string>
+    <string name="download_scheduler_saved">
+Расписание скачиваний сохранено.
+</string>
+    <string name="download_day_mon">
+Пн.
+</string>
+    <string name="download_day_tue">
+Вт
+</string>
+    <string name="download_day_wed">
+Обвенчались
+</string>
+    <string name="download_day_thu">
+Чт
+</string>
+    <string name="download_day_fri">
+Пт
+</string>
+    <string name="download_day_sat">
+Суббота
+</string>
+    <string name="download_day_sun">
+Солнце
+</string>
+    <string name="download_settings_title">
+Загрузить настройки
+</string>
+    <string name="download_settings_subtitle">
+Многосегментный механизм, очередь, ограничения и организация
+</string>
+    <string name="download_settings_section_engine">
+Двигатель и очередь
+</string>
+    <string name="download_settings_default_segments">
+Подключения по умолчанию для каждой загрузки
+</string>
+    <string name="download_settings_max_concurrent">
+Максимальное количество одновременных загрузок
+</string>
+    <string name="download_settings_auto_retry">
+Автоматический подсчет повторных попыток при сетевой ошибке
+</string>
+    <string name="download_settings_section_constraints">
+Ограничения сети и мощности
+</string>
+    <string name="download_settings_wifi_only">
+Только Wi-Fi/Ethernet
+</string>
+    <string name="download_settings_pause_roaming">
+Приостановить передачу мобильных данных в роуминге
+</string>
+    <string name="download_settings_require_charging">
+Загрузка только во время зарядки
+</string>
+    <string name="download_settings_low_battery">
+Пауза ниже уровня заряда батареи
+</string>
+    <string name="download_settings_battery_off">
+Неполноценный
+</string>
+    <string name="download_settings_section_organization">
+Организация и автоматизация
+</string>
+    <string name="download_settings_auto_categorize">
+Автоматическая классификация по подпапкам
+</string>
+    <string name="download_settings_edit_categories">
+Изменить правила категории
+</string>
+    <string name="download_settings_duplicate_policy">
+Обработка повторяющихся имен файлов
+</string>
+    <string name="download_dup_auto_rename">
+Автопереименование (файл (1).ext)
+</string>
+    <string name="download_dup_overwrite">
+Перезаписать существующий файл
+</string>
+    <string name="download_dup_ask">
+Спросите перед загрузкой
+</string>
+    <string name="download_settings_clipboard_capture">
+Захват скопированных URL-адресов из буфера обмена
+</string>
+    <string name="download_settings_auto_resume_open">
+Автоматическое возобновление прерванной загрузки при открытом приложении
+</string>
+    <string name="download_category_rules_title">
+Правила автоматической категоризации
+</string>
+    <string name="download_category_rules_subtitle">
+Расширения, разделенные запятыми, сопоставленные с каждой подпапкой категории.
+</string>
+    <string name="download_category_rules_reset">
+Сбросить настройки по умолчанию
+</string>
+    <string name="download_category_rules_saved">
+Правила категории сохранены.
+</string>
 </resources>
 
 

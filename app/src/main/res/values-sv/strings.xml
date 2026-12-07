@@ -19413,6 +19413,422 @@ PDF-konvertering stöds endast för lokala filer
     <string name="rename_invalid_filename">
 Ogiltigt filnamn
 </string>
+
+    <!-- IDM-Level Download Manager -->
+    <string name="download_paste_url">
+Klistra in URL
+</string>
+    <string name="download_batch_title">
+Batchnedladdningar
+</string>
+    <string name="download_batch_subtitle">
+Klistra in flera webbadresser, importera en .txt-fil eller använd [01-10]-sekvenser
+</string>
+    <string name="download_batch_hint">
+https://example.com/file_[01-10].zip\n
+https://example.com/archive.tar.gz
+</string>
+    <string name="download_batch_import_txt">
+Importera .txt
+</string>
+    <string name="download_batch_preview_valid">
+%1$d giltiga webbadresser är klara
+</string>
+    <string name="download_batch_preview_mixed">
+%1$d giltig, %2$d hoppade över
+</string>
+    <string name="download_batch_preview_capped">
+%1$d giltig (högst 500)
+</string>
+    <string name="download_batch_enqueued">
+Lade till %1$d nedladdning(ar) i kön
+</string>
+    <string name="download_batch_empty_error">
+Inga giltiga HTTP/HTTPS-webbadresser hittades
+</string>
+    <string name="download_action_pause_all">
+Pausa alla
+</string>
+    <string name="download_action_resume_all">
+Återuppta alla
+</string>
+    <string name="download_action_retry_failed">
+Försök igen misslyckades
+</string>
+    <string name="download_action_details">
+Detaljer
+</string>
+    <string name="download_action_refresh_url">
+Uppdatera URL
+</string>
+    <string name="download_action_verify_checksum">
+Verifiera kontrollsumma
+</string>
+    <string name="download_action_move_top">
+Flytta till toppen
+</string>
+    <string name="download_action_open_file">
+Öppna fil
+</string>
+    <string name="download_action_reveal_folder">
+Avslöja i mapp
+</string>
+    <string name="download_action_schedule">
+Schemaläggare
+</string>
+    <string name="download_action_settings">
+Nedladdningsinställningar
+</string>
+    <string name="download_speed_limit_pill_off">
+Hastighet: Max
+</string>
+    <string name="download_speed_limit_pill_on">
+Cap: %1$s
+</string>
+    <string name="download_speed_limit_title">
+Global hastighetsgräns
+</string>
+    <string name="download_speed_limit_subtitle">
+Stryp den sammanlagda nedladdningshastigheten omedelbart utan att starta om överföringar
+</string>
+    <string name="download_speed_limit_enable">
+Aktivera global hastighetsbegränsning
+</string>
+    <string name="download_speed_limit_kb_hint">
+Gräns ​​i kB/s (0 = obegränsat)
+</string>
+    <string name="download_speed_unlimited">
+Obegränsat
+</string>
+    <string name="download_search_hint">
+Sök efter nedladdningar...
+</string>
+    <string name="download_filter_all">
+Alla
+</string>
+    <string name="download_filter_active">
+Aktiv
+</string>
+    <string name="download_filter_queued">
+I kö
+</string>
+    <string name="download_filter_paused">
+Pausad
+</string>
+    <string name="download_filter_completed">
+Avslutad
+</string>
+    <string name="download_filter_failed">
+Misslyckades
+</string>
+    <string name="download_cat_all">
+Alla typer
+</string>
+    <string name="download_cat_compressed">
+Arkiv
+</string>
+    <string name="download_cat_documents">
+Dokument
+</string>
+    <string name="download_cat_music">Music</string>
+    <string name="download_cat_programs">
+Program / APK
+</string>
+    <string name="download_cat_videos">
+Videor
+</string>
+    <string name="download_cat_images">
+Bilder
+</string>
+    <string name="download_cat_other">
+Andra
+</string>
+    <string name="download_state_scheduled">
+Schemalagt
+</string>
+    <string name="download_state_waiting_wifi">
+Väntar på Wi-Fi
+</string>
+    <string name="download_state_waiting_charging">
+Väntar på laddare
+</string>
+    <string name="download_state_waiting_battery">
+Pausad: Lågt batteri
+</string>
+    <string name="download_state_waiting_roaming">
+Pausad: Roaming
+</string>
+    <string name="download_priority_label">
+Prioritet
+</string>
+    <string name="download_priority_high">
+Hög
+</string>
+    <string name="download_priority_normal">Normal</string>
+    <string name="download_priority_low">
+Låg
+</string>
+    <string name="download_connections_badge">
+%1$d anslutning
+</string>
+    <string name="download_single_stream_badge">
+Enkel ström
+</string>
+    <string name="download_advanced_options">
+Avancerade alternativ
+</string>
+    <string name="download_custom_filename_hint">
+Anpassat filnamn (valfritt)
+</string>
+    <string name="download_segments_label">
+Anslutningar (1–16)
+</string>
+    <string name="download_per_item_speed_hint">
+Hastighetstak per nedladdning KB/s (0 = inga)
+</string>
+    <string name="download_user_agent_label">
+Användaragent
+</string>
+    <string name="download_ua_default">
+Standard (UFM)
+</string>
+    <string name="download_ua_mobile">
+Mobil webbläsare
+</string>
+    <string name="download_ua_desktop">
+Desktop webbläsare
+</string>
+    <string name="download_ua_custom">
+Beställnings
+</string>
+    <string name="download_custom_ua_hint">
+Anpassad User-Agent-sträng
+</string>
+    <string name="download_referer_hint">
+Hänvisningsadress (valfritt)
+</string>
+    <string name="download_cookie_hint">
+Cookie header (valfritt, krypterad)
+</string>
+    <string name="download_custom_headers_hint">
+Anpassade rubriker (nyckel: värde, en per rad)
+</string>
+    <string name="download_basic_auth_user_hint">
+Basic Auth användarnamn (valfritt)
+</string>
+    <string name="download_basic_auth_pass_hint">
+Basic Auth-lösenord (valfritt, krypterat)
+</string>
+    <string name="download_expected_checksum_hint">
+Förväntad kontrollsumma för MD5 eller SHA-256 (valfritt)
+</string>
+    <string name="download_add_as_scheduled">
+Lägg till i schemat (börja inte omedelbart)
+</string>
+    <string name="download_duplicate_url_warning">
+Den här webbadressen är redan aktiv eller i kö. Ladda ner ändå?
+</string>
+    <string name="download_clipboard_detected">
+Nedladdningslänk upptäcktes i urklipp
+</string>
+    <string name="download_clipboard_use">
+Ladda ner
+</string>
+    <string name="download_details_title">
+Ladda ner detaljer
+</string>
+    <string name="download_details_segments">
+Segment (%1$d)
+</string>
+    <string name="download_details_range_yes">
+Återupptagbar (byteintervall stöds)
+</string>
+    <string name="download_details_range_no">
+Endast enström (inget stöd för intervall)
+</string>
+    <string name="download_details_headers">
+Rubriker / Auth: %1$s
+</string>
+    <string name="download_details_error_history">
+Felhistorik
+</string>
+    <string name="download_details_no_errors">
+Inga fel registrerade
+</string>
+    <string name="download_details_validator_mismatch">
+Fjärrfilen ändrades på servern. Starta om från 0 % för att undvika korruption.
+</string>
+    <string name="download_details_restart_zero">
+Starta om från 0 %
+</string>
+    <string name="download_refresh_url_title">
+Uppdatera utgången URL
+</string>
+    <string name="download_refresh_url_subtitle">
+Klistra in en ny nedladdningslänk för att återuppta från %1$s utan att förlora framsteg
+</string>
+    <string name="download_refresh_url_apply">
+Uppdatera och återuppta
+</string>
+    <string name="download_checksum_title">
+Verifiera filkontrollsumman
+</string>
+    <string name="download_checksum_algo">
+Algoritm
+</string>
+    <string name="download_checksum_expected_hint">
+Förväntad hash (valfritt)
+</string>
+    <string name="download_checksum_compute">
+Beräkna Hash
+</string>
+    <string name="download_checksum_copy">
+Kopiera Hash
+</string>
+    <string name="download_checksum_copied">
+Kontrollsumman har kopierats till urklipp
+</string>
+    <string name="download_checksum_computing">
+Beräknar %1$s... %2$d%%
+</string>
+    <string name="download_checksum_match">
+Kontrollsumma verifierad — MATCH
+</string>
+    <string name="download_checksum_mismatch">
+Checksum MISMATCH — filen kan vara skadad
+</string>
+    <string name="download_checksum_computed_only">
+Beräknad %1$s kontrollsumma
+</string>
+    <string name="download_scheduler_title">
+Ladda ner Schemaläggare
+</string>
+    <string name="download_scheduler_subtitle">
+Starta och stoppa automatiskt köade/schemalagda nedladdningar i ett tidsfönster
+</string>
+    <string name="download_scheduler_enable">
+Aktivera schemaläggaren
+</string>
+    <string name="download_scheduler_start_time">
+Starttid
+</string>
+    <string name="download_scheduler_stop_enable">
+Autostopp vid sluttid
+</string>
+    <string name="download_scheduler_stop_time">
+Stopptid
+</string>
+    <string name="download_scheduler_recurrence">
+Upprepning
+</string>
+    <string name="download_scheduler_once">
+En gång
+</string>
+    <string name="download_scheduler_daily">
+Dagligen
+</string>
+    <string name="download_scheduler_weekly">
+Utvalda dagar
+</string>
+    <string name="download_scheduler_saved">
+Nedladdningsschemat har sparats
+</string>
+    <string name="download_day_mon">
+mån
+</string>
+    <string name="download_day_tue">
+tis
+</string>
+    <string name="download_day_wed">
+ons
+</string>
+    <string name="download_day_thu">
+tors
+</string>
+    <string name="download_day_fri">
+fre
+</string>
+    <string name="download_day_sat">
+lö
+</string>
+    <string name="download_day_sun">
+Sol
+</string>
+    <string name="download_settings_title">
+Nedladdningsinställningar
+</string>
+    <string name="download_settings_subtitle">
+Flersegmentsmotor, kö, begränsningar och organisation
+</string>
+    <string name="download_settings_section_engine">
+Motor &amp; kö
+</string>
+    <string name="download_settings_default_segments">
+Standardanslutningar per nedladdning
+</string>
+    <string name="download_settings_max_concurrent">
+Max samtidiga nedladdningar
+</string>
+    <string name="download_settings_auto_retry">
+Räkna automatiskt igen vid nätverksfel
+</string>
+    <string name="download_settings_section_constraints">
+Nätverks- och strömbegränsningar
+</string>
+    <string name="download_settings_wifi_only">
+Endast Wi-Fi/Ethernet
+</string>
+    <string name="download_settings_pause_roaming">
+Paus vid roaming mobildata
+</string>
+    <string name="download_settings_require_charging">
+Ladda ner endast under laddning
+</string>
+    <string name="download_settings_low_battery">
+Pausa under batterinivån
+</string>
+    <string name="download_settings_battery_off">
+Inaktiverad
+</string>
+    <string name="download_settings_section_organization">
+Organisation &amp; Automation
+</string>
+    <string name="download_settings_auto_categorize">
+Automatisk kategorisera i undermappar
+</string>
+    <string name="download_settings_edit_categories">
+Redigera kategoriregler
+</string>
+    <string name="download_settings_duplicate_policy">
+Dubbletthantering av filnamn
+</string>
+    <string name="download_dup_auto_rename">
+Byt namn automatiskt (fil (1).ext)
+</string>
+    <string name="download_dup_overwrite">
+Skriv över befintlig fil
+</string>
+    <string name="download_dup_ask">
+Fråga innan du laddar ner
+</string>
+    <string name="download_settings_clipboard_capture">
+Fånga kopierade webbadresser från urklipp
+</string>
+    <string name="download_settings_auto_resume_open">
+Återuppta avbrutna nedladdningar automatiskt när appen är öppen
+</string>
+    <string name="download_category_rules_title">
+Regler för automatisk kategorisering
+</string>
+    <string name="download_category_rules_subtitle">
+Kommaseparerade tillägg mappas till varje kategoriundermapp
+</string>
+    <string name="download_category_rules_reset">
+Återställ standardvärden
+</string>
+    <string name="download_category_rules_saved">
+Kategoriregler sparade
+</string>
 </resources>
 
 

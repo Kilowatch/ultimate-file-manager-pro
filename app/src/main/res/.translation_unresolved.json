@@ -161,7 +161,9 @@
         "viewer_menu_info": "170322a32f3c35b2c61576a5553d352d7b3c8ae7086dab78f15fc891a28c067c",
         "text_annot_font_mono": "6f00156cec078cc0c6c207117b68104f4e0e06cf67a3eebc6398b2c7f5248f45",
         "text_annot_size_dec_short": "3e58f539705dd3fe5f6ae4084f4fc618190c8fc4abddbfc850c6f94adfb09a71",
-        "text_annot_size_inc_short": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca"
+        "text_annot_size_inc_short": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca",
+        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e",
+        "download_cat_videos": "c9a9639463c21952df7b8b15ebd3f526a3d49a3c2c5fdc32b0d8405263b6322f"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -332,7 +334,12 @@
         "text_annot_font_serif": "1b5e747e5031cb30527eed165111cf547edb09265bca0b7e319c72f42187c8f9",
         "text_annot_font_mono": "6f00156cec078cc0c6c207117b68104f4e0e06cf67a3eebc6398b2c7f5248f45",
         "text_annot_font_cursive": "4efd19ca17ba116bcc0337808eccab63bf68721b41425ed6dadf9146aded0e3f",
-        "text_annot_size_inc_short": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca"
+        "text_annot_size_inc_short": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca",
+        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e",
+        "download_cat_compressed": "e404aa80d8df4adb314c5c0e324a018068ee22660abde94e0dcc644bef866b31",
+        "download_cat_documents": "b4e929d8bcfe04189801a8ed61496d177d9e30d1b2826f4c9c4d00b3e705fa8b",
+        "download_cat_images": "be7e2f20129365c2899b2c11bfc465541e61b1858f45bf0248cf99b9271bc707",
+        "download_details_segments": "c039fcc90f626f35bac1a0bd23c931392e52b8e49b1107c216f601c1ffb359ec"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -440,7 +447,8 @@
         "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
         "text_annot_italic_short": "a83dd0ccbffe39d071cc317ddf6e97f5c6b1c87af91919271f9fa140b0508c6c",
         "text_annot_size_dec_short": "3e58f539705dd3fe5f6ae4084f4fc618190c8fc4abddbfc850c6f94adfb09a71",
-        "text_annot_size_inc_short": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca"
+        "text_annot_size_inc_short": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca",
+        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -558,7 +566,8 @@
         "quick_access_mode_disabled": "75081b593d15cf6e631971bc6768723f593b88b172477e40ae7d363e4829816d",
         "onboarding_preview_sample_long_name": "abf61bee048a7b27c5a4f189202ef05108e6b1a4b188e4c184e5a78dfd1db98e",
         "onboarding_tv_sample_photo": "d44de35d773a214185f27782c960f4a97a4c1f87b6a310044cc3b61ab1fd2a15",
-        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408"
+        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
+        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e"
       },
       "strings_policy.xml": {
         "policy_contact_email": "0db175d5669fe7db35d2c597adb0b43e844eb84f3061ded107dbf4c6dd4d2b26",
@@ -684,7 +693,8 @@
         "properties_sparse_allocated_pct": "79c4d1cf953cc0bc684ed03310002ceaeab385f1b86d745af01a85381eba717a",
         "music_tag_btn_search_online_cover": "15452e9a03d7f8bf6fd59df1fb309a917362820afb6c628ae2de3ed5e954f023",
         "dialog_claim_gpa_hint": "66e724a6f0441c1390fa8cc188d5657a5f0f8f6dc3a64bb5379484983170191e",
-        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408"
+        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
+        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e"
       },
       "strings_policy.xml": {
         "policy_play_store_url": "f492aeea982e6bef3764b81b7d33b2b1138ecf7d84cbd878dfd53e76dffdc233",
@@ -780,7 +790,8 @@
         "shizuku_subtitle": "24beeaf497d35272ed0a68be620d8819e88a0f0acce89b261892bf0317061dbd",
         "text_annot_font_serif": "1b5e747e5031cb30527eed165111cf547edb09265bca0b7e319c72f42187c8f9",
         "text_annot_font_mono": "6f00156cec078cc0c6c207117b68104f4e0e06cf67a3eebc6398b2c7f5248f45",
-        "text_annot_size_dec_short": "3e58f539705dd3fe5f6ae4084f4fc618190c8fc4abddbfc850c6f94adfb09a71"
+        "text_annot_size_dec_short": "3e58f539705dd3fe5f6ae4084f4fc618190c8fc4abddbfc850c6f94adfb09a71",
+        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -910,7 +921,8 @@
         "shizuku_subtitle": "24beeaf497d35272ed0a68be620d8819e88a0f0acce89b261892bf0317061dbd",
         "text_annot_font_serif": "1b5e747e5031cb30527eed165111cf547edb09265bca0b7e319c72f42187c8f9",
         "text_annot_font_mono": "6f00156cec078cc0c6c207117b68104f4e0e06cf67a3eebc6398b2c7f5248f45",
-        "text_annot_size_dec_short": "3e58f539705dd3fe5f6ae4084f4fc618190c8fc4abddbfc850c6f94adfb09a71"
+        "text_annot_size_dec_short": "3e58f539705dd3fe5f6ae4084f4fc618190c8fc4abddbfc850c6f94adfb09a71",
+        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1044,7 +1056,9 @@
         "text_annot_font_serif": "1b5e747e5031cb30527eed165111cf547edb09265bca0b7e319c72f42187c8f9",
         "text_annot_font_mono": "6f00156cec078cc0c6c207117b68104f4e0e06cf67a3eebc6398b2c7f5248f45",
         "text_annot_font_sans": "b3c18129f841744d1e5483cdfb9ab276eae459f11ccf2a5a5e17ffc553c94b09",
-        "text_annot_size_inc_short": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca"
+        "text_annot_size_inc_short": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca",
+        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e",
+        "download_connections_badge": "2df7bb346f8a883a05b8940eddb2d8a7da001d6b5a4ca930ce2280b73dd08139"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1184,7 +1198,8 @@
         "onboarding_tv_sample_report": "c5eb2e2f45c1c04755f38ac41245b057f5a81267509556d6d541a45e3a49e8fd",
         "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
         "dlna_clipboard_label_server": "3de87480a23f3498f10e2d966867451e55e2df1a677e65341d18c95b0e72f6a6",
-        "text_annot_size_inc_short": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca"
+        "text_annot_size_inc_short": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca",
+        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e"
       },
       "strings_policy.xml": {
         "policy_play_store_url": "f492aeea982e6bef3764b81b7d33b2b1138ecf7d84cbd878dfd53e76dffdc233",
@@ -1237,7 +1252,8 @@
         "onboarding_tv_sample_report": "c5eb2e2f45c1c04755f38ac41245b057f5a81267509556d6d541a45e3a49e8fd",
         "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
         "dlna_clipboard_label_server": "3de87480a23f3498f10e2d966867451e55e2df1a677e65341d18c95b0e72f6a6",
-        "text_annot_size_inc_short": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca"
+        "text_annot_size_inc_short": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca",
+        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e"
       },
       "strings_policy.xml": {
         "policy_play_store_url": "f492aeea982e6bef3764b81b7d33b2b1138ecf7d84cbd878dfd53e76dffdc233",
@@ -1394,7 +1410,9 @@
         "text_annot_font_mono": "6f00156cec078cc0c6c207117b68104f4e0e06cf67a3eebc6398b2c7f5248f45",
         "text_annot_font_serif": "1b5e747e5031cb30527eed165111cf547edb09265bca0b7e319c72f42187c8f9",
         "text_annot_italic_short": "a83dd0ccbffe39d071cc317ddf6e97f5c6b1c87af91919271f9fa140b0508c6c",
-        "text_annot_size_dec_short": "3e58f539705dd3fe5f6ae4084f4fc618190c8fc4abddbfc850c6f94adfb09a71"
+        "text_annot_size_dec_short": "3e58f539705dd3fe5f6ae4084f4fc618190c8fc4abddbfc850c6f94adfb09a71",
+        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e",
+        "download_action_details": "45989de49fb7f66dfe17a8fc26f3a02c7abcd74f7e8e6cf9f39fa0e3775780df"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1507,7 +1525,9 @@
         "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
         "shizuku_subtitle": "24beeaf497d35272ed0a68be620d8819e88a0f0acce89b261892bf0317061dbd",
         "text_annot_font_serif": "1b5e747e5031cb30527eed165111cf547edb09265bca0b7e319c72f42187c8f9",
-        "text_annot_font_mono": "6f00156cec078cc0c6c207117b68104f4e0e06cf67a3eebc6398b2c7f5248f45"
+        "text_annot_font_mono": "6f00156cec078cc0c6c207117b68104f4e0e06cf67a3eebc6398b2c7f5248f45",
+        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e",
+        "download_clipboard_use": "d6eafe82359100423c93c5ce53c352c1b51ca1e699215fcec3f5c5dd9bf12d24"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1559,7 +1579,8 @@
         "onboarding_preview_sample_long_name": "abf61bee048a7b27c5a4f189202ef05108e6b1a4b188e4c184e5a78dfd1db98e",
         "onboarding_tv_sample_photo": "d44de35d773a214185f27782c960f4a97a4c1f87b6a310044cc3b61ab1fd2a15",
         "onboarding_tv_sample_report": "c5eb2e2f45c1c04755f38ac41245b057f5a81267509556d6d541a45e3a49e8fd",
-        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408"
+        "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
+        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e"
       },
       "strings_policy.xml": {
         "policy_play_store_url": "f492aeea982e6bef3764b81b7d33b2b1138ecf7d84cbd878dfd53e76dffdc233",
@@ -1773,7 +1794,9 @@
         "text_annot_font_serif": "1b5e747e5031cb30527eed165111cf547edb09265bca0b7e319c72f42187c8f9",
         "text_annot_font_mono": "6f00156cec078cc0c6c207117b68104f4e0e06cf67a3eebc6398b2c7f5248f45",
         "text_annot_size_dec_short": "3e58f539705dd3fe5f6ae4084f4fc618190c8fc4abddbfc850c6f94adfb09a71",
-        "text_annot_size_inc_short": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca"
+        "text_annot_size_inc_short": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca",
+        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e",
+        "download_speed_limit_pill_on": "294ad79fb7af77dfe286e49c780e36f4ffa69a50dffd69d88c7207e3e9a9e4a4"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1891,7 +1914,8 @@
         "text_annot_font_serif": "1b5e747e5031cb30527eed165111cf547edb09265bca0b7e319c72f42187c8f9",
         "text_annot_font_mono": "6f00156cec078cc0c6c207117b68104f4e0e06cf67a3eebc6398b2c7f5248f45",
         "text_annot_size_inc_short": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca",
-        "text_annot_size_dec_short": "3e58f539705dd3fe5f6ae4084f4fc618190c8fc4abddbfc850c6f94adfb09a71"
+        "text_annot_size_dec_short": "3e58f539705dd3fe5f6ae4084f4fc618190c8fc4abddbfc850c6f94adfb09a71",
+        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e"
       },
       "strings_policy.xml": {
         "policy_play_store_url": "f492aeea982e6bef3764b81b7d33b2b1138ecf7d84cbd878dfd53e76dffdc233",
@@ -1991,7 +2015,9 @@
         "onboarding_tv_sample_photo": "d44de35d773a214185f27782c960f4a97a4c1f87b6a310044cc3b61ab1fd2a15",
         "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
         "text_annot_font_sans": "b3c18129f841744d1e5483cdfb9ab276eae459f11ccf2a5a5e17ffc553c94b09",
-        "text_annot_size_inc_short": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca"
+        "text_annot_size_inc_short": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca",
+        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e",
+        "download_ua_custom": "494ca78f7374e46fb2de9ad9f2dbd4aaae89b50b2ca044177a1566a59e06627e"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -2063,7 +2089,8 @@
         "dialog_claim_gpa_hint": "66e724a6f0441c1390fa8cc188d5657a5f0f8f6dc3a64bb5379484983170191e",
         "onboarding_tv_sample_report": "c5eb2e2f45c1c04755f38ac41245b057f5a81267509556d6d541a45e3a49e8fd",
         "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
-        "text_annot_size_inc_short": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca"
+        "text_annot_size_inc_short": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca",
+        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e"
       },
       "strings_policy.xml": {
         "policy_play_store_url": "f492aeea982e6bef3764b81b7d33b2b1138ecf7d84cbd878dfd53e76dffdc233",
@@ -2136,7 +2163,8 @@
         "bookmark_group_reddit": "eb0050f72303bcdbbdc071e2a3bf810c903be8d05cdf09f7c3106f2b6f9878bf",
         "dialog_claim_gpa_hint": "66e724a6f0441c1390fa8cc188d5657a5f0f8f6dc3a64bb5379484983170191e",
         "text_annot_italic_short": "a83dd0ccbffe39d071cc317ddf6e97f5c6b1c87af91919271f9fa140b0508c6c",
-        "text_annot_size_dec_short": "3e58f539705dd3fe5f6ae4084f4fc618190c8fc4abddbfc850c6f94adfb09a71"
+        "text_annot_size_dec_short": "3e58f539705dd3fe5f6ae4084f4fc618190c8fc4abddbfc850c6f94adfb09a71",
+        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e"
       },
       "strings_policy.xml": {
         "policy_contact_email": "0db175d5669fe7db35d2c597adb0b43e844eb84f3061ded107dbf4c6dd4d2b26",

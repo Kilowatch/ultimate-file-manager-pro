@@ -799,6 +799,8 @@ object SettingsBackupManager {
                     za.kilowatch.ultimatefilemanager.storage.FileTagsManager.invalidateCache()
                     IndexIndicatorPreferenceManager.clearCache()
                     za.kilowatch.ultimatefilemanager.download.HttpDownloadInterceptManager.syncComponentState(context)
+                    za.kilowatch.ultimatefilemanager.download.DownloadTransferManager.reloadPreferences(context)
+                    za.kilowatch.ultimatefilemanager.download.DownloadScheduleWorker.scheduleFromDb(context)
                 }
 
                 val sharesArr = root.optJSONArray("network_shares")

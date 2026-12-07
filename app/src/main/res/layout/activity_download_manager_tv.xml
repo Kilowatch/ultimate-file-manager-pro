@@ -67,6 +67,48 @@
                 android:ellipsize="end"
                 tools:text="0 active downloads" />
         </LinearLayout>
+
+        <!-- Speed Limit Pill (TV) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSpeedLimitPill"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:focusable="true"
+            android:background="@drawable/selector_tv_button"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
+            android:textSize="12sp"
+            android:fontFamily="sans-serif-bold"
+            android:text="@string/download_speed_limit_pill_off" />
+
+        <!-- Scheduler Icon (TV) -->
+        <ImageView
+            android:id="@+id/btnScheduler"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:padding="10dp"
+            android:focusable="true"
+            android:clickable="true"
+            android:src="@drawable/ic_time"
+            android:background="@drawable/selector_tv_icon_btn"
+            app:tint="@color/tv_text_primary"
+            android:contentDescription="@string/download_action_schedule" />
+
+        <!-- Settings Icon (TV) -->
+        <ImageView
+            android:id="@+id/btnDownloadSettings"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="6dp"
+            android:padding="10dp"
+            android:focusable="true"
+            android:clickable="true"
+            android:src="@drawable/ic_settings"
+            android:background="@drawable/selector_tv_icon_btn"
+            app:tint="@color/tv_text_primary"
+            android:contentDescription="@string/download_action_settings" />
     </LinearLayout>
 
     <!-- Split Widescreen Content -->
@@ -182,7 +224,7 @@
                 android:focusable="true"
                 android:foreground="@drawable/selector_tv_card"
                 android:nextFocusUp="@id/cardDirectDownloads"
-                android:nextFocusDown="@id/cardHttpIntercept"
+                android:nextFocusDown="@id/cardBatchDownloads"
                 android:nextFocusRight="@id/recyclerDownloads"
                 android:layout_marginBottom="10dp">
 
@@ -231,6 +273,58 @@
                             android:textSize="11.5sp"
                             android:layout_marginTop="2dp" />
                     </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Batch Downloads Card (TV) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardBatchDownloads"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/tv_glass_white_10"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/tv_glass_border"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="@drawable/selector_tv_card"
+                android:nextFocusUp="@id/cardTorrentDownloads"
+                android:nextFocusDown="@id/cardHttpIntercept"
+                android:nextFocusRight="@id/recyclerDownloads"
+                android:layout_marginBottom="10dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp">
+
+                    <FrameLayout
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_btn_icon_frosted"
+                        android:layout_marginEnd="10dp">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_view_list"
+                            app:tint="@color/tv_accent"
+                            android:importantForAccessibility="no" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/download_batch_title"
+                        android:textColor="@color/tv_text_primary"
+                        android:textSize="13.5sp"
+                        android:fontFamily="sans-serif-bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -410,7 +504,7 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <!-- Transfers Header -->
+            <!-- Transfers Header + TV Controls & Filters -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -418,16 +512,125 @@
                 android:gravity="center_vertical"
                 android:layout_marginBottom="8dp">
 
-                <TextView
+                <Spinner
+                    android:id="@+id/spinnerStatusFilter"
+                    android:layout_width="135dp"
+                    android:layout_height="40dp"
+                    android:focusable="true"
+                    android:background="@drawable/selector_tv_button_yellow"
+                    android:popupBackground="@color/tv_dialog_background"
+                    android:spinnerMode="dropdown" />
+
+                <Spinner
+                    android:id="@+id/spinnerCategoryFilter"
+                    android:layout_width="145dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:focusable="true"
+                    android:background="@drawable/selector_tv_button_yellow"
+                    android:popupBackground="@color/tv_dialog_background"
+                    android:spinnerMode="dropdown" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPauseAll"
+                    style="@style/Widget.Material3.Button"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="TRANSFERS"
-                    android:textColor="?attr/colorPrimary"
-                    android:textSize="11.5sp"
-                    android:fontFamily="sans-serif-bold"
-                    android:textAllCaps="true"
-                    android:letterSpacing="0.08" />
+                    android:layout_height="38dp"
+                    android:focusable="true"
+                    android:background="@drawable/selector_tv_button"
+                    app:backgroundTint="@null"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:textSize="12sp"
+                    android:text="@string/download_action_pause_all" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnResumeAll"
+                    style="@style/Widget.Material3.Button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="6dp"
+                    android:focusable="true"
+                    android:background="@drawable/selector_tv_button"
+                    app:backgroundTint="@null"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:textSize="12sp"
+                    android:text="@string/download_action_resume_all" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnRetryFailed"
+                    style="@style/Widget.Material3.Button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="6dp"
+                    android:focusable="true"
+                    android:background="@drawable/selector_tv_button"
+                    app:backgroundTint="@null"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:textSize="12sp"
+                    android:text="@string/download_action_retry_failed" />
             </LinearLayout>
+
+            <!-- Opt-In Clipboard URL Capture Banner (TV) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardClipboardBanner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                app:cardBackgroundColor="@color/tv_glass_white_10"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/tv_accent"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:padding="10dp">
+
+                    <TextView
+                        android:id="@+id/txtClipboardUrl"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textSize="12.5sp"
+                        android:textColor="@color/tv_text_primary"
+                        android:singleLine="true"
+                        android:ellipsize="middle" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnClipboardDownload"
+                        style="@style/Widget.Material3.Button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:focusable="true"
+                        android:background="@drawable/selector_tv_button_yellow"
+                        app:backgroundTint="@null"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:textSize="12sp"
+                        android:text="@string/download_clipboard_use" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnClipboardDismiss"
+                        style="@style/Widget.Material3.Button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:layout_marginStart="6dp"
+                        android:focusable="true"
+                        android:background="@drawable/selector_tv_button"
+                        app:backgroundTint="@null"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:textSize="12sp"
+                        android:text="@string/close" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Transfers List Container -->
             <FrameLayout
@@ -439,6 +642,8 @@
                     android:id="@+id/recyclerDownloads"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
+                    android:scrollbars="vertical"
+                    android:fadeScrollbars="true"
                     android:clipToPadding="false"
                     android:nextFocusLeft="@id/cardDirectDownloads"
                     android:descendantFocusability="afterDescendants" />

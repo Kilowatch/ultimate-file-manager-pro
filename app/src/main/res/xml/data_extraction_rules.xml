@@ -25,6 +25,7 @@
         <exclude domain="file" path="ssh_keys/"/>
         <exclude domain="file" path="rclone_encrypted.json"/>
         <exclude domain="file" path="online_storages.json"/>
+        <exclude domain="database" path="ufm_downloads.db"/>
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="acceptance_prefs.xml"/>
@@ -43,5 +44,6 @@
         <exclude domain="file" path="ssh_keys/"/>
         <exclude domain="file" path="rclone_encrypted.json"/>
         <exclude domain="file" path="online_storages.json"/>
+        <exclude domain="database" path="ufm_downloads.db"/>
     </device-transfer>
 </data-extraction-rules>

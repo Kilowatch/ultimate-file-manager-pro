@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mobile Download Manager — Premium Dark Glassmorphic Standard -->
+<!-- Mobile Download Manager — Compact Dark Glassmorphic Layout maximizing Transfers space -->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -23,7 +23,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- Back Button in 40dp Frosted Squircle -->
         <FrameLayout
             android:layout_width="40dp"
             android:layout_height="40dp"
@@ -42,7 +41,6 @@
                 app:tint="@color/mobile_icon_tint" />
         </FrameLayout>
 
-        <!-- Title + Subtitle -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -56,7 +54,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/download_manager_title"
                 android:textColor="@color/mobile_text_primary"
-                android:textSize="18sp"
+                android:textSize="17sp"
                 android:fontFamily="sans-serif-bold"
                 android:maxLines="1"
                 android:ellipsize="end" />
@@ -66,37 +64,75 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="@color/mobile_text_secondary"
-                android:textSize="12sp"
+                android:textSize="11.5sp"
                 android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
                 android:ellipsize="end"
                 tools:text="0 active downloads" />
         </LinearLayout>
+
+        <!-- Speed Limit Pill -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSpeedLimitPill"
+            style="@style/Widget.Material3Expressive.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingVertical="0dp"
+            android:paddingHorizontal="10dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/download_speed_limit_pill_off"
+            android:textSize="11sp"
+            app:cornerRadius="17dp" />
+
+        <!-- Scheduler Icon -->
+        <ImageView
+            android:id="@+id/btnScheduler"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="2dp"
+            android:padding="7dp"
+            android:src="@drawable/ic_time"
+            app:tint="@color/mobile_icon_tint"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/download_action_schedule" />
+
+        <!-- Download Settings Icon -->
+        <ImageView
+            android:id="@+id/btnDownloadSettings"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:padding="7dp"
+            android:src="@drawable/ic_settings"
+            app:tint="@color/mobile_icon_tint"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/download_action_settings" />
     </LinearLayout>
 
-    <!-- Top Action Cards: Direct Downloads vs Torrent Downloads (Fixed) -->
+    <!-- Compact Top Action Strip (64dp icon-over-2-line-label cards: Direct | Torrent | Batch) -->
     <LinearLayout
         android:id="@+id/layoutTopCards"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="8dp"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="4dp"
         android:baselineAligned="false"
         app:layout_constraintTop_toBottomOf="@id/toolbar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- Direct Downloads Card -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardDirectDownloads"
             android:layout_width="0dp"
-            android:layout_height="100dp"
+            android:layout_height="64dp"
             android:layout_weight="1"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="6dp"
             app:cardBackgroundColor="@color/mobile_glass_card"
-            app:cardCornerRadius="14dp"
+            app:cardCornerRadius="12dp"
             app:cardElevation="0dp"
             app:strokeWidth="1dp"
             app:strokeColor="@color/mobile_glass_stroke"
@@ -108,43 +144,38 @@
                 android:layout_height="match_parent"
                 android:orientation="vertical"
                 android:gravity="center"
-                android:padding="12dp">
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="6dp">
 
-                <FrameLayout
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
-                    android:background="@drawable/bg_btn_icon_frosted">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_link"
-                        app:tint="?attr/colorPrimary"
-                        android:contentDescription="@string/download_direct_downloads" />
-                </FrameLayout>
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_link"
+                    app:tint="?attr/colorPrimary"
+                    android:contentDescription="@string/download_direct_downloads" />
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="4dp"
                     android:text="@string/download_direct_downloads"
                     android:textColor="@color/mobile_text_primary"
-                    android:textSize="13sp"
+                    android:textSize="11sp"
                     android:fontFamily="sans-serif-bold"
-                    android:textAlignment="center" />
+                    android:textAlignment="center"
+                    android:lineSpacingMultiplier="0.95"
+                    android:maxLines="2" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Torrent Downloads Card -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardTorrentDownloads"
             android:layout_width="0dp"
-            android:layout_height="100dp"
+            android:layout_height="64dp"
             android:layout_weight="1"
-            android:layout_marginStart="8dp"
+            android:layout_marginHorizontal="3dp"
             app:cardBackgroundColor="@color/mobile_glass_card"
-            app:cardCornerRadius="14dp"
+            app:cardCornerRadius="12dp"
             app:cardElevation="0dp"
             app:strokeWidth="1dp"
             app:strokeColor="@color/mobile_glass_stroke"
@@ -156,45 +187,83 @@
                 android:layout_height="match_parent"
                 android:orientation="vertical"
                 android:gravity="center"
-                android:padding="12dp">
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="6dp">
 
-                <FrameLayout
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
-                    android:background="@drawable/bg_btn_icon_frosted">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_magnet"
-                        app:tint="?attr/colorPrimary"
-                        android:contentDescription="@string/download_torrent_downloads" />
-                </FrameLayout>
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_magnet"
+                    app:tint="?attr/colorPrimary"
+                    android:contentDescription="@string/download_torrent_downloads" />
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="4dp"
                     android:text="@string/download_torrent_downloads"
                     android:textColor="@color/mobile_text_primary"
-                    android:textSize="13sp"
+                    android:textSize="11sp"
                     android:fontFamily="sans-serif-bold"
-                    android:textAlignment="center" />
+                    android:textAlignment="center"
+                    android:lineSpacingMultiplier="0.95"
+                    android:maxLines="2" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardBatchDownloads"
+            android:layout_width="0dp"
+            android:layout_height="64dp"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            app:cardBackgroundColor="@color/mobile_glass_card"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="@color/mobile_glass_stroke"
+            android:clickable="true"
+            android:focusable="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="6dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_view_list"
+                    app:tint="?attr/colorPrimary"
+                    android:contentDescription="@string/download_batch_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/download_batch_title"
+                    android:textColor="@color/mobile_text_primary"
+                    android:textSize="11sp"
+                    android:fontFamily="sans-serif-bold"
+                    android:textAlignment="center"
+                    android:lineSpacingMultiplier="0.95"
+                    android:maxLines="2" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 
-    <!-- HTTP/HTTPS Download Interception Toggle Card (UFMStandard Glass) -->
+    <!-- Compact HTTP/HTTPS Interception Strip (42dp) -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardHttpIntercept"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
+        android:layout_marginHorizontal="12dp"
         android:layout_marginTop="4dp"
-        android:layout_marginBottom="4dp"
         app:cardBackgroundColor="@color/mobile_glass_card"
-        app:cardCornerRadius="14dp"
+        app:cardCornerRadius="12dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
         app:strokeColor="@color/mobile_glass_stroke"
@@ -209,37 +278,30 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingHorizontal="14dp"
-            android:paddingVertical="10dp">
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp">
 
-            <FrameLayout
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:background="@drawable/bg_btn_icon_frosted">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_download"
-                    app:tint="?attr/colorPrimary"
-                    android:importantForAccessibility="no" />
-            </FrameLayout>
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/ic_download"
+                app:tint="?attr/colorPrimary"
+                android:importantForAccessibility="no" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:layout_marginStart="12dp"
-                android:layout_marginEnd="8dp">
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="6dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/download_intercept_title"
                     android:textColor="@color/mobile_text_primary"
-                    android:textSize="13.5sp"
+                    android:textSize="12.5sp"
                     android:fontFamily="sans-serif-bold"
                     android:maxLines="1"
                     android:ellipsize="end" />
@@ -250,46 +312,212 @@
                     android:layout_height="wrap_content"
                     android:text="@string/download_intercept_subtitle_off"
                     android:textColor="@color/mobile_text_secondary"
-                    android:textSize="11.5sp"
+                    android:textSize="10.5sp"
                     android:maxLines="1"
-                    android:ellipsize="end"
-                    android:layout_marginTop="1dp" />
+                    android:ellipsize="end" />
             </LinearLayout>
 
             <com.google.android.material.switchmaterial.SwitchMaterial
                 android:id="@+id/switchHttpIntercept"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="32dp"
                 android:checked="false"
                 android:clickable="false"
                 android:focusable="false" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- Transfers Section Header (Fixed) -->
-    <TextView
-        android:id="@+id/txtTransfersHeader"
-        android:layout_width="wrap_content"
+    <!-- Opt-In Clipboard URL Capture Banner -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardClipboardBanner"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="8dp"
-        android:text="Transfers"
-        android:textColor="?attr/colorPrimary"
-        android:textSize="12sp"
-        android:fontFamily="sans-serif-bold"
-        android:textAllCaps="true"
-        android:letterSpacing="0.08"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="4dp"
+        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="1dp"
+        app:strokeColor="?attr/colorPrimary"
+        android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/cardHttpIntercept"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
-    <!-- Transfers Content (Scrollable Recycler + Empty State Container) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="6dp">
+
+            <TextView
+                android:id="@+id/txtClipboardUrl"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textSize="11.5sp"
+                android:textColor="@color/mobile_text_primary"
+                android:singleLine="true"
+                android:ellipsize="middle" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnClipboardDownload"
+                style="@style/Widget.Material3Expressive.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="@string/download_clipboard_use"
+                android:textSize="11sp"
+                app:cornerRadius="8dp" />
+
+            <ImageView
+                android:id="@+id/btnClipboardDismiss"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="4dp"
+                android:padding="4dp"
+                android:src="@drawable/ic_close"
+                app:tint="@color/mobile_text_secondary"
+                android:contentDescription="@string/close" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Transfers Header + Inline Compact Queue/Filter Controls -->
+    <LinearLayout
+        android:id="@+id/rowTransfersHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="14dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="2dp"
+        app:layout_constraintTop_toBottomOf="@id/cardClipboardBanner"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:id="@+id/txtTransfersHeader"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Transfers"
+            android:textColor="?attr/colorPrimary"
+            android:textSize="11.5sp"
+            android:fontFamily="sans-serif-bold"
+            android:textAllCaps="true"
+            android:letterSpacing="0.08" />
+
+        <ImageView
+            android:id="@+id/btnToggleFilters"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:padding="6dp"
+            android:src="@drawable/ic_search"
+            app:tint="@color/mobile_icon_tint"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/download_search_hint" />
+
+        <ImageView
+            android:id="@+id/btnPauseAll"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="2dp"
+            android:padding="6dp"
+            android:src="@drawable/ic_pause"
+            app:tint="@color/mobile_icon_tint"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/download_action_pause_all" />
+
+        <ImageView
+            android:id="@+id/btnResumeAll"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="2dp"
+            android:padding="6dp"
+            android:src="@drawable/ic_play"
+            app:tint="@color/mobile_icon_tint"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/download_action_resume_all" />
+
+        <ImageView
+            android:id="@+id/btnRetryFailed"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="2dp"
+            android:padding="6dp"
+            android:src="@drawable/ic_refresh"
+            app:tint="@color/mobile_icon_tint"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/download_action_retry_failed" />
+    </LinearLayout>
+
+    <!-- Collapsible Search & Filter Bar (hidden by default to maximize list space) -->
+    <LinearLayout
+        android:id="@+id/layoutFiltersBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingBottom="6dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/rowTransfersHeader"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <EditText
+            android:id="@+id/editSearchDownloads"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_reindex_option_card"
+            android:hint="@string/download_search_hint"
+            android:textColor="@color/mobile_text_primary"
+            android:textColorHint="@color/mobile_text_secondary"
+            android:textSize="12sp"
+            android:singleLine="true"
+            android:paddingHorizontal="10dp" />
+
+        <FrameLayout
+            android:layout_width="98dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_reindex_option_card">
+            <Spinner
+                android:id="@+id/spinnerStatusFilter"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@android:color/transparent"
+                android:popupBackground="@drawable/bg_dropdown_glass"
+                android:spinnerMode="dropdown" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="98dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_reindex_option_card">
+            <Spinner
+                android:id="@+id/spinnerCategoryFilter"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@android:color/transparent"
+                android:popupBackground="@drawable/bg_dropdown_glass"
+                android:spinnerMode="dropdown" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Hero Transfers List (takes ~70%+ of screen height) -->
     <FrameLayout
         android:id="@+id/containerTransfers"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:paddingHorizontal="16dp"
-        app:layout_constraintTop_toBottomOf="@id/txtTransfersHeader"
+        android:paddingHorizontal="12dp"
+        app:layout_constraintTop_toBottomOf="@id/layoutFiltersBar"
         app:layout_constraintBottom_toTopOf="@id/rowDownloadLocation"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -298,27 +526,28 @@
             android:id="@+id/recyclerDownloads"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:scrollbars="vertical"
+            android:fadeScrollbars="true"
             android:clipToPadding="false"
-            android:paddingBottom="8dp" />
+            android:paddingBottom="6dp" />
 
-        <!-- Empty State Container matching Document Scanner -->
         <LinearLayout
             android:id="@+id/layoutEmptyContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
             android:gravity="center"
-            android:padding="24dp">
+            android:padding="20dp">
 
             <FrameLayout
-                android:layout_width="64dp"
-                android:layout_height="64dp"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
                 android:background="@drawable/bg_btn_icon_frosted"
-                android:layout_marginBottom="14dp">
+                android:layout_marginBottom="12dp">
 
                 <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_download"
                     app:tint="?attr/colorPrimary"
@@ -331,31 +560,32 @@
                 android:layout_height="wrap_content"
                 android:text="No active downloads"
                 android:textColor="@color/mobile_text_primary"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:fontFamily="sans-serif-bold"
                 android:textAlignment="center" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Select Direct Downloads or Torrent Downloads above to start downloading."
+                android:text="Select Direct, Torrent, or Batch above to start downloading."
                 android:textColor="@color/mobile_text_secondary"
-                android:textSize="13sp"
+                android:textSize="12.5sp"
                 android:lineSpacingMultiplier="1.2"
                 android:textAlignment="center"
-                android:layout_marginTop="6dp" />
+                android:layout_marginTop="4dp" />
         </LinearLayout>
     </FrameLayout>
 
-    <!-- Bottom: Download Location Card (Fixed at bottom) -->
+    <!-- Compact Single-Row Download Location Footer (46dp) -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/rowDownloadLocation"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="14dp"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginBottom="10dp"
+        android:layout_marginTop="4dp"
         app:cardBackgroundColor="@color/mobile_glass_card"
-        app:cardCornerRadius="14dp"
+        app:cardCornerRadius="12dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
         app:strokeColor="@color/mobile_glass_stroke"
@@ -368,75 +598,46 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="14dp"
-            android:paddingVertical="12dp">
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp">
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/ic_folder"
+                app:tint="?attr/colorPrimary"
+                android:contentDescription="@string/download_location_label" />
+
+            <TextView
+                android:id="@+id/txtDownloadLocationPath"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:text="/storage/emulated/0/Download"
+                android:textColor="@color/mobile_text_primary"
+                android:textSize="12sp"
+                android:fontFamily="sans-serif-medium"
+                android:singleLine="true"
+                android:ellipsize="middle" />
 
-                <FrameLayout
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
-                    android:background="@drawable/bg_btn_icon_frosted">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_folder"
-                        app:tint="?attr/colorPrimary"
-                        android:contentDescription="@string/download_location_label" />
-                </FrameLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:layout_marginStart="12dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/download_location_label"
-                        android:textColor="@color/mobile_text_secondary"
-                        android:textSize="11.5sp" />
-
-                    <TextView
-                        android:id="@+id/txtDownloadLocationPath"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="/storage/emulated/0/Download"
-                        android:textColor="@color/mobile_text_primary"
-                        android:textSize="13.5sp"
-                        android:fontFamily="sans-serif-medium"
-                        android:singleLine="true"
-                        android:ellipsize="middle" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Change button below current location -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnChangeLocation"
                 style="@style/Widget.Material3Expressive.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:minHeight="48dp"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingVertical="0dp"
+                android:paddingHorizontal="12dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:layout_marginTop="12dp"
                 android:text="@string/download_change_location"
-                android:textSize="13.5sp"
-                android:fontFamily="sans-serif-medium"
-                app:icon="@drawable/ic_folder"
-                app:iconSize="18dp"
-                app:iconPadding="8dp"
-                app:iconGravity="textStart"
-                app:cornerRadius="12dp" />
+                android:textSize="11.5sp"
+                app:cornerRadius="8dp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 

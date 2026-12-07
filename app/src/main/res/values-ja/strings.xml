@@ -19443,6 +19443,422 @@ PDF 変換はローカル ファイルに対してのみサポートされます
     <string name="rename_invalid_filename">
 無効なファイル名です
 </string>
+
+    <!-- IDM-Level Download Manager -->
+    <string name="download_paste_url">
+URLを貼り付け
+</string>
+    <string name="download_batch_title">
+バッチダウンロード
+</string>
+    <string name="download_batch_subtitle">
+複数の URL を貼り付けるか、.txt ファイルをインポートするか、[01-10] シーケンスを使用します。
+</string>
+    <string name="download_batch_hint">
+https://example.com/file_[01-10].zip\n
+https://example.com/archive.tar.gz
+</string>
+    <string name="download_batch_import_txt">
+.txtをインポートする
+</string>
+    <string name="download_batch_preview_valid">
+%1$d の有効な URL が準備されました
+</string>
+    <string name="download_batch_preview_mixed">
+%1$d は有効、%2$d はスキップされました
+</string>
+    <string name="download_batch_preview_capped">
+%1$d 有効 (上限は 500)
+</string>
+    <string name="download_batch_enqueued">
+%1$d 個のダウンロードをキューに追加しました
+</string>
+    <string name="download_batch_empty_error">
+有効な HTTP/HTTPS URL が見つかりません
+</string>
+    <string name="download_action_pause_all">
+すべて一時停止
+</string>
+    <string name="download_action_resume_all">
+すべて再開
+</string>
+    <string name="download_action_retry_failed">
+再試行に失敗しました
+</string>
+    <string name="download_action_details">
+詳細
+</string>
+    <string name="download_action_refresh_url">
+URLを更新
+</string>
+    <string name="download_action_verify_checksum">
+チェックサムの検証
+</string>
+    <string name="download_action_move_top">
+先頭へ移動
+</string>
+    <string name="download_action_open_file">
+ファイルを開く
+</string>
+    <string name="download_action_reveal_folder">
+フォルダー内で表示
+</string>
+    <string name="download_action_schedule">
+スケジューラ
+</string>
+    <string name="download_action_settings">
+ダウンロード設定
+</string>
+    <string name="download_speed_limit_pill_off">
+速度: 最大
+</string>
+    <string name="download_speed_limit_pill_on">
+キャップ: %1$s
+</string>
+    <string name="download_speed_limit_title">
+世界の制限速度
+</string>
+    <string name="download_speed_limit_subtitle">
+転送を再開せずに、すぐに総ダウンロード速度を調整します
+</string>
+    <string name="download_speed_limit_enable">
+グローバル速度制限を有効にする
+</string>
+    <string name="download_speed_limit_kb_hint">
+KB/秒単位の制限 (0 = 無制限)
+</string>
+    <string name="download_speed_unlimited">
+無制限
+</string>
+    <string name="download_search_hint">
+ダウンロードを検索…
+</string>
+    <string name="download_filter_all">
+全て
+</string>
+    <string name="download_filter_active">
+アクティブ
+</string>
+    <string name="download_filter_queued">
+キューに入れられました
+</string>
+    <string name="download_filter_paused">
+一時停止中
+</string>
+    <string name="download_filter_completed">
+完了
+</string>
+    <string name="download_filter_failed">
+失敗した
+</string>
+    <string name="download_cat_all">
+全種類
+</string>
+    <string name="download_cat_compressed">
+アーカイブ
+</string>
+    <string name="download_cat_documents">
+書類
+</string>
+    <string name="download_cat_music">Music</string>
+    <string name="download_cat_programs">
+プログラム/APK
+</string>
+    <string name="download_cat_videos">
+動画
+</string>
+    <string name="download_cat_images">
+画像
+</string>
+    <string name="download_cat_other">
+他の
+</string>
+    <string name="download_state_scheduled">
+予定されている
+</string>
+    <string name="download_state_waiting_wifi">
+Wi-Fiを待っています
+</string>
+    <string name="download_state_waiting_charging">
+充電器を待っています
+</string>
+    <string name="download_state_waiting_battery">
+一時停止: バッテリー残量低下
+</string>
+    <string name="download_state_waiting_roaming">
+一時停止中: ローミング中
+</string>
+    <string name="download_priority_label">
+優先度
+</string>
+    <string name="download_priority_high">
+高い
+</string>
+    <string name="download_priority_normal">Normal</string>
+    <string name="download_priority_low">
+低い
+</string>
+    <string name="download_connections_badge">
+%1$d コン
+</string>
+    <string name="download_single_stream_badge">
+単一ストリーム
+</string>
+    <string name="download_advanced_options">
+詳細オプション
+</string>
+    <string name="download_custom_filename_hint">
+カスタムファイル名 (オプション)
+</string>
+    <string name="download_segments_label">
+接続 (1 ～ 16)
+</string>
+    <string name="download_per_item_speed_hint">
+ダウンロードごとの速度制限 KB/秒 (0 = なし)
+</string>
+    <string name="download_user_agent_label">
+ユーザーエージェント
+</string>
+    <string name="download_ua_default">
+デフォルト (UFM)
+</string>
+    <string name="download_ua_mobile">
+モバイルブラウザ
+</string>
+    <string name="download_ua_desktop">
+デスクトップブラウザ
+</string>
+    <string name="download_ua_custom">
+カスタム
+</string>
+    <string name="download_custom_ua_hint">
+カスタム ユーザー エージェント文字列
+</string>
+    <string name="download_referer_hint">
+リファラー URL (オプション)
+</string>
+    <string name="download_cookie_hint">
+Cookie ヘッダー (オプション、暗号化)
+</string>
+    <string name="download_custom_headers_hint">
+カスタムヘッダー (キー: 値、1 行に 1 つ)
+</string>
+    <string name="download_basic_auth_user_hint">
+基本認証ユーザー名 (オプション)
+</string>
+    <string name="download_basic_auth_pass_hint">
+Basic 認証パスワード (オプション、暗号化)
+</string>
+    <string name="download_expected_checksum_hint">
+予想される MD5 または SHA-256 チェックサム (オプション)
+</string>
+    <string name="download_add_as_scheduled">
+スケジュールに追加 (すぐに開始しないでください)
+</string>
+    <string name="download_duplicate_url_warning">
+この URL はすでにアクティブであるか、キューに登録されています。とにかくダウンロードしますか？
+</string>
+    <string name="download_clipboard_detected">
+クリップボードでダウンロードリンクが検出されました
+</string>
+    <string name="download_clipboard_use">
+ダウンロード
+</string>
+    <string name="download_details_title">
+ダウンロードの詳細
+</string>
+    <string name="download_details_segments">
+セグメント (%1$d)
+</string>
+    <string name="download_details_range_yes">
+再開可能 (バイト範囲をサポート)
+</string>
+    <string name="download_details_range_no">
+シングルストリームのみ (範囲サポートなし)
+</string>
+    <string name="download_details_headers">
+ヘッダー/認証: %1$s
+</string>
+    <string name="download_details_error_history">
+エラー履歴
+</string>
+    <string name="download_details_no_errors">
+エラーは記録されませんでした
+</string>
+    <string name="download_details_validator_mismatch">
+リモート ファイルがサーバー上で変更されました。破損を避けるため、0% から再起動してください。
+</string>
+    <string name="download_details_restart_zero">
+0%からやり直す
+</string>
+    <string name="download_refresh_url_title">
+期限切れの URL を更新する
+</string>
+    <string name="download_refresh_url_subtitle">
+新しいダウンロード リンクを貼り付けて、進行状況を失わずに %1$s から再開します
+</string>
+    <string name="download_refresh_url_apply">
+更新と再開
+</string>
+    <string name="download_checksum_title">
+ファイルのチェックサムを検証する
+</string>
+    <string name="download_checksum_algo">
+アルゴリズム
+</string>
+    <string name="download_checksum_expected_hint">
+予想されるハッシュ (オプション)
+</string>
+    <string name="download_checksum_compute">
+ハッシュを計算する
+</string>
+    <string name="download_checksum_copy">
+ハッシュのコピー
+</string>
+    <string name="download_checksum_copied">
+チェックサムがクリップボードにコピーされました
+</string>
+    <string name="download_checksum_computing">
+%1$s…%2$d%% を計算しています
+</string>
+    <string name="download_checksum_match">
+チェックサムが検証されました — MATCH
+</string>
+    <string name="download_checksum_mismatch">
+チェックサムが一致しません - ファイルが破損している可能性があります
+</string>
+    <string name="download_checksum_computed_only">
+計算された %1$s チェックサム
+</string>
+    <string name="download_scheduler_title">
+ダウンロードスケジューラ
+</string>
+    <string name="download_scheduler_subtitle">
+キューに入れられた/スケジュールされたダウンロードを時間枠で自動的に開始および停止する
+</string>
+    <string name="download_scheduler_enable">
+スケジューラを有効にする
+</string>
+    <string name="download_scheduler_start_time">
+開始時間
+</string>
+    <string name="download_scheduler_stop_enable">
+終了時間に自動停止
+</string>
+    <string name="download_scheduler_stop_time">
+時間停止
+</string>
+    <string name="download_scheduler_recurrence">
+再発
+</string>
+    <string name="download_scheduler_once">
+一度
+</string>
+    <string name="download_scheduler_daily">
+毎日
+</string>
+    <string name="download_scheduler_weekly">
+選択した日
+</string>
+    <string name="download_scheduler_saved">
+ダウンロードスケジュールが保存されました
+</string>
+    <string name="download_day_mon">
+月
+</string>
+    <string name="download_day_tue">
+火
+</string>
+    <string name="download_day_wed">
+水
+</string>
+    <string name="download_day_thu">
+木
+</string>
+    <string name="download_day_fri">
+金
+</string>
+    <string name="download_day_sat">
+土
+</string>
+    <string name="download_day_sun">
+太陽
+</string>
+    <string name="download_settings_title">
+ダウンロード設定
+</string>
+    <string name="download_settings_subtitle">
+マルチセグメント エンジン、キュー、制約、構成
+</string>
+    <string name="download_settings_section_engine">
+エンジンとキュー
+</string>
+    <string name="download_settings_default_segments">
+ダウンロードごとのデフォルト接続数
+</string>
+    <string name="download_settings_max_concurrent">
+最大同時ダウンロード数
+</string>
+    <string name="download_settings_auto_retry">
+ネットワークエラー時の自動リトライ回数
+</string>
+    <string name="download_settings_section_constraints">
+ネットワークと電力の制約
+</string>
+    <string name="download_settings_wifi_only">
+Wi-Fi / イーサネットのみ
+</string>
+    <string name="download_settings_pause_roaming">
+モバイルデータのローミングを一時停止する
+</string>
+    <string name="download_settings_require_charging">
+充電中のみダウンロード
+</string>
+    <string name="download_settings_low_battery">
+バッテリー残量以下で一時停止する
+</string>
+    <string name="download_settings_battery_off">
+無効
+</string>
+    <string name="download_settings_section_organization">
+組織と自動化
+</string>
+    <string name="download_settings_auto_categorize">
+サブフォルダーに自動分類
+</string>
+    <string name="download_settings_edit_categories">
+カテゴリルールの編集
+</string>
+    <string name="download_settings_duplicate_policy">
+重複したファイル名の処理
+</string>
+    <string name="download_dup_auto_rename">
+自動名前変更 (ファイル(1).ext)
+</string>
+    <string name="download_dup_overwrite">
+既存のファイルを上書きする
+</string>
+    <string name="download_dup_ask">
+ダウンロードする前に尋ねる
+</string>
+    <string name="download_settings_clipboard_capture">
+コピーした URL をクリップボードからキャプチャする
+</string>
+    <string name="download_settings_auto_resume_open">
+アプリを開いたときに中断されたダウンロードを自動的に再開する
+</string>
+    <string name="download_category_rules_title">
+自動分類ルール
+</string>
+    <string name="download_category_rules_subtitle">
+各カテゴリのサブフォルダにマップされたカンマ区切りの拡張子
+</string>
+    <string name="download_category_rules_reset">
+デフォルトにリセット
+</string>
+    <string name="download_category_rules_saved">
+カテゴリルールが保存されました
+</string>
 </resources>
 
 

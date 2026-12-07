@@ -19419,6 +19419,422 @@ JPG कॉपी के रूप में सहेजें
     <string name="rename_invalid_filename">
 अमान्य फ़ाइल नाम
 </string>
+
+    <!-- IDM-Level Download Manager -->
+    <string name="download_paste_url">
+यूआरएल चिपकाएँ
+</string>
+    <string name="download_batch_title">
+बैच डाउनलोड
+</string>
+    <string name="download_batch_subtitle">
+एकाधिक URL चिपकाएँ, एक .txt फ़ाइल आयात करें, या [01-10] अनुक्रमों का उपयोग करें
+</string>
+    <string name="download_batch_hint">
+https://example.com/file_[01-10].zip\n
+https://example.com/archive.tar.gz
+</string>
+    <string name="download_batch_import_txt">
+.txt आयात करें
+</string>
+    <string name="download_batch_preview_valid">
+%1$d वैध यूआरएल तैयार है
+</string>
+    <string name="download_batch_preview_mixed">
+%1$d मान्य, %2$d छोड़ दिया गया
+</string>
+    <string name="download_batch_preview_capped">
+%1$d मान्य (500 तक सीमित)
+</string>
+    <string name="download_batch_enqueued">
+%1$d डाउनलोड को कतार में जोड़ा गया
+</string>
+    <string name="download_batch_empty_error">
+कोई मान्य HTTP/HTTPS URL नहीं मिला
+</string>
+    <string name="download_action_pause_all">
+सभी को रोकें
+</string>
+    <string name="download_action_resume_all">
+सभी को फिर से शुरू करें
+</string>
+    <string name="download_action_retry_failed">
+पुनः प्रयास विफल
+</string>
+    <string name="download_action_details">
+विवरण
+</string>
+    <string name="download_action_refresh_url">
+यूआरएल ताज़ा करें
+</string>
+    <string name="download_action_verify_checksum">
+चेकसम सत्यापित करें
+</string>
+    <string name="download_action_move_top">
+शीर्ष पर जाएँ
+</string>
+    <string name="download_action_open_file">
+खुली फाइल
+</string>
+    <string name="download_action_reveal_folder">
+फ़ोल्डर में प्रकट करें
+</string>
+    <string name="download_action_schedule">
+समयबद्धक
+</string>
+    <string name="download_action_settings">
+सेटिंग्स डाउनलोड करें
+</string>
+    <string name="download_speed_limit_pill_off">
+गति: अधिकतम
+</string>
+    <string name="download_speed_limit_pill_on">
+कैप: %1$s
+</string>
+    <string name="download_speed_limit_title">
+वैश्विक गति सीमा
+</string>
+    <string name="download_speed_limit_subtitle">
+स्थानांतरण को पुनः आरंभ किए बिना तुरंत समग्र डाउनलोड गति को कम करें
+</string>
+    <string name="download_speed_limit_enable">
+वैश्विक गति सीमा सक्षम करें
+</string>
+    <string name="download_speed_limit_kb_hint">
+KB/s में सीमा (0 = असीमित)
+</string>
+    <string name="download_speed_unlimited">
+असीमित
+</string>
+    <string name="download_search_hint">
+डाउनलोड खोजें…
+</string>
+    <string name="download_filter_all">
+सभी
+</string>
+    <string name="download_filter_active">
+सक्रिय
+</string>
+    <string name="download_filter_queued">
+कतारबद्ध
+</string>
+    <string name="download_filter_paused">
+रुका हुआ
+</string>
+    <string name="download_filter_completed">
+पुरा होना।
+</string>
+    <string name="download_filter_failed">
+असफल
+</string>
+    <string name="download_cat_all">
+सभी प्रकार
+</string>
+    <string name="download_cat_compressed">
+अभिलेखागार
+</string>
+    <string name="download_cat_documents">
+दस्तावेज़
+</string>
+    <string name="download_cat_music">Music</string>
+    <string name="download_cat_programs">
+प्रोग्राम/एपीके
+</string>
+    <string name="download_cat_videos">
+वीडियो
+</string>
+    <string name="download_cat_images">
+इमेजिस
+</string>
+    <string name="download_cat_other">
+अन्य
+</string>
+    <string name="download_state_scheduled">
+अनुसूचित
+</string>
+    <string name="download_state_waiting_wifi">
+वाई-फ़ाई की प्रतीक्षा की जा रही है
+</string>
+    <string name="download_state_waiting_charging">
+चार्जर का इंतजार है
+</string>
+    <string name="download_state_waiting_battery">
+रुका हुआ: कम बैटरी
+</string>
+    <string name="download_state_waiting_roaming">
+रुका हुआ: घूम रहा है
+</string>
+    <string name="download_priority_label">
+प्राथमिकता
+</string>
+    <string name="download_priority_high">
+उच्च
+</string>
+    <string name="download_priority_normal">Normal</string>
+    <string name="download_priority_low">
+कम
+</string>
+    <string name="download_connections_badge">
+%1$d कॉन
+</string>
+    <string name="download_single_stream_badge">
+एकल धारा
+</string>
+    <string name="download_advanced_options">
+उन्नत विकल्प
+</string>
+    <string name="download_custom_filename_hint">
+कस्टम फ़ाइल नाम (वैकल्पिक)
+</string>
+    <string name="download_segments_label">
+कनेक्शन (1-16)
+</string>
+    <string name="download_per_item_speed_hint">
+प्रति-डाउनलोड गति सीमा KB/s (0 = कोई नहीं)
+</string>
+    <string name="download_user_agent_label">
+उपयोगकर्ता एजेंट
+</string>
+    <string name="download_ua_default">
+डिफ़ॉल्ट (यूएफएम)
+</string>
+    <string name="download_ua_mobile">
+मोबाइल ब्राउज़र
+</string>
+    <string name="download_ua_desktop">
+डेस्कटॉप ब्राउज़र
+</string>
+    <string name="download_ua_custom">
+रिवाज़
+</string>
+    <string name="download_custom_ua_hint">
+कस्टम उपयोगकर्ता-एजेंट स्ट्रिंग
+</string>
+    <string name="download_referer_hint">
+रेफरर यूआरएल (वैकल्पिक)
+</string>
+    <string name="download_cookie_hint">
+कुकी हेडर (वैकल्पिक, एन्क्रिप्टेड)
+</string>
+    <string name="download_custom_headers_hint">
+कस्टम हेडर (कुंजी: मान, प्रति पंक्ति एक)
+</string>
+    <string name="download_basic_auth_user_hint">
+मूल प्रामाणिक उपयोगकर्ता नाम (वैकल्पिक)
+</string>
+    <string name="download_basic_auth_pass_hint">
+मूल प्रामाणिक पासवर्ड (वैकल्पिक, एन्क्रिप्टेड)
+</string>
+    <string name="download_expected_checksum_hint">
+अपेक्षित MD5 या SHA-256 चेकसम (वैकल्पिक)
+</string>
+    <string name="download_add_as_scheduled">
+शेड्यूल में जोड़ें (तुरंत प्रारंभ न करें)
+</string>
+    <string name="download_duplicate_url_warning">
+यह यूआरएल पहले से ही सक्रिय या कतारबद्ध है। फिर भी डाउनलोड करें?
+</string>
+    <string name="download_clipboard_detected">
+क्लिपबोर्ड में डाउनलोड लिंक का पता चला
+</string>
+    <string name="download_clipboard_use">
+डाउनलोड करना
+</string>
+    <string name="download_details_title">
+विवरण डाउनलोड करें
+</string>
+    <string name="download_details_segments">
+खंड (%1$d)
+</string>
+    <string name="download_details_range_yes">
+पुनः प्रारंभ करने योग्य (बाइट रेंज समर्थित)
+</string>
+    <string name="download_details_range_no">
+केवल एकल-स्ट्रीम (कोई रेंज समर्थन नहीं)
+</string>
+    <string name="download_details_headers">
+शीर्षलेख / प्रामाणिक: %1$s
+</string>
+    <string name="download_details_error_history">
+त्रुटि इतिहास
+</string>
+    <string name="download_details_no_errors">
+कोई त्रुटि दर्ज नहीं की गई
+</string>
+    <string name="download_details_validator_mismatch">
+सर्वर पर रिमोट फ़ाइल बदल गई। भ्रष्टाचार से बचने के लिए 0% से पुनः आरंभ करें।
+</string>
+    <string name="download_details_restart_zero">
+0% से पुनः प्रारंभ करें
+</string>
+    <string name="download_refresh_url_title">
+समाप्त हो चुके यूआरएल को ताज़ा करें
+</string>
+    <string name="download_refresh_url_subtitle">
+प्रगति खोए बिना %1$s से फिर से शुरू करने के लिए एक ताज़ा डाउनलोड लिंक चिपकाएँ
+</string>
+    <string name="download_refresh_url_apply">
+अद्यतन करें और फिर से शुरू करें
+</string>
+    <string name="download_checksum_title">
+फ़ाइल चेकसम सत्यापित करें
+</string>
+    <string name="download_checksum_algo">
+एल्गोरिदम
+</string>
+    <string name="download_checksum_expected_hint">
+अपेक्षित हैश (वैकल्पिक)
+</string>
+    <string name="download_checksum_compute">
+हैश की गणना करें
+</string>
+    <string name="download_checksum_copy">
+हैश कॉपी करें
+</string>
+    <string name="download_checksum_copied">
+चेकसम को क्लिपबोर्ड पर कॉपी किया गया
+</string>
+    <string name="download_checksum_computing">
+कंप्यूटिंग %1$s… %2$d%%
+</string>
+    <string name="download_checksum_match">
+चेकसम सत्यापित - मिलान
+</string>
+    <string name="download_checksum_mismatch">
+चेकसम मिसमैच - फ़ाइल दूषित हो सकती है
+</string>
+    <string name="download_checksum_computed_only">
+%1$s चेकसम की गणना की गई
+</string>
+    <string name="download_scheduler_title">
+शेड्यूलर डाउनलोड करें
+</string>
+    <string name="download_scheduler_subtitle">
+समय विंडो पर कतारबद्ध/अनुसूचित डाउनलोड को स्वचालित रूप से प्रारंभ और बंद करें
+</string>
+    <string name="download_scheduler_enable">
+अनुसूचक सक्षम करें
+</string>
+    <string name="download_scheduler_start_time">
+समय शुरू
+</string>
+    <string name="download_scheduler_stop_enable">
+अंत समय पर स्वतः रुकें
+</string>
+    <string name="download_scheduler_stop_time">
+समय रोकें
+</string>
+    <string name="download_scheduler_recurrence">
+पुनरावृत्ति
+</string>
+    <string name="download_scheduler_once">
+एक बार
+</string>
+    <string name="download_scheduler_daily">
+दैनिक
+</string>
+    <string name="download_scheduler_weekly">
+चयनित दिन
+</string>
+    <string name="download_scheduler_saved">
+डाउनलोड शेड्यूल सहेजा गया
+</string>
+    <string name="download_day_mon">
+सोम
+</string>
+    <string name="download_day_tue">
+मंगल
+</string>
+    <string name="download_day_wed">
+बुध
+</string>
+    <string name="download_day_thu">
+गुरु
+</string>
+    <string name="download_day_fri">
+शुक्र
+</string>
+    <string name="download_day_sat">
+बैठा
+</string>
+    <string name="download_day_sun">
+सूरज
+</string>
+    <string name="download_settings_title">
+सेटिंग्स डाउनलोड करें
+</string>
+    <string name="download_settings_subtitle">
+बहु-खंड इंजन, कतार, बाधाएँ और संगठन
+</string>
+    <string name="download_settings_section_engine">
+इंजन और कतार
+</string>
+    <string name="download_settings_default_segments">
+प्रति डाउनलोड डिफ़ॉल्ट कनेक्शन
+</string>
+    <string name="download_settings_max_concurrent">
+अधिकतम एक साथ डाउनलोड
+</string>
+    <string name="download_settings_auto_retry">
+नेटवर्क त्रुटि पर स्वत: पुनः प्रयास की गणना
+</string>
+    <string name="download_settings_section_constraints">
+नेटवर्क और बिजली की कमी
+</string>
+    <string name="download_settings_wifi_only">
+केवल वाई-फाई/ईथरनेट
+</string>
+    <string name="download_settings_pause_roaming">
+रोमिंग मोबाइल डेटा पर रोक लगाएं
+</string>
+    <string name="download_settings_require_charging">
+चार्ज करते समय ही डाउनलोड करें
+</string>
+    <string name="download_settings_low_battery">
+बैटरी स्तर से नीचे रुकें
+</string>
+    <string name="download_settings_battery_off">
+अक्षम
+</string>
+    <string name="download_settings_section_organization">
+संगठन एवं स्वचालन
+</string>
+    <string name="download_settings_auto_categorize">
+सबफ़ोल्डर्स में स्वतः वर्गीकृत करें
+</string>
+    <string name="download_settings_edit_categories">
+श्रेणी नियम संपादित करें
+</string>
+    <string name="download_settings_duplicate_policy">
+डुप्लिकेट फ़ाइल नाम प्रबंधन
+</string>
+    <string name="download_dup_auto_rename">
+स्वतः-नाम बदलें (फ़ाइल (1).ext)
+</string>
+    <string name="download_dup_overwrite">
+मौजूदा फ़ाइल को अधिलेखित करें
+</string>
+    <string name="download_dup_ask">
+डाउनलोड करने से पहले पूछें
+</string>
+    <string name="download_settings_clipboard_capture">
+क्लिपबोर्ड से कॉपी किए गए यूआरएल कैप्चर करें
+</string>
+    <string name="download_settings_auto_resume_open">
+ऐप खुलने पर बाधित डाउनलोड स्वतः पुनः प्रारंभ करें
+</string>
+    <string name="download_category_rules_title">
+स्वतः-वर्गीकरण नियम
+</string>
+    <string name="download_category_rules_subtitle">
+अल्पविराम से अलग किए गए एक्सटेंशन प्रत्येक श्रेणी उपफ़ोल्डर में मैप किए गए
+</string>
+    <string name="download_category_rules_reset">
+डिफ़ॉल्ट रीसेट करें
+</string>
+    <string name="download_category_rules_saved">
+श्रेणी नियम सहेजे गए
+</string>
 </resources>
 
 

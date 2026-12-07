@@ -19442,6 +19442,422 @@ Konversi PDF hanya didukung untuk file lokal
     <string name="rename_invalid_filename">
 Nama berkas tidak valid
 </string>
+
+    <!-- IDM-Level Download Manager -->
+    <string name="download_paste_url">
+Tempel URL
+</string>
+    <string name="download_batch_title">
+Unduhan Batch
+</string>
+    <string name="download_batch_subtitle">
+Tempel beberapa URL, impor file .txt, atau gunakan urutan [01-10].
+</string>
+    <string name="download_batch_hint">
+https://example.com/file_[01-10].zip\n
+https://example.com/archive.tar.gz
+</string>
+    <string name="download_batch_import_txt">
+Impor .txt
+</string>
+    <string name="download_batch_preview_valid">
+%1$d URL yang valid sudah siap
+</string>
+    <string name="download_batch_preview_mixed">
+%1$d valid, %2$d dilewati
+</string>
+    <string name="download_batch_preview_capped">
+%1$d valid (dibatasi 500)
+</string>
+    <string name="download_batch_enqueued">
+Menambahkan %1$d unduhan ke antrean
+</string>
+    <string name="download_batch_empty_error">
+Tidak ditemukan URL HTTP/HTTPS yang valid
+</string>
+    <string name="download_action_pause_all">
+Jeda Semua
+</string>
+    <string name="download_action_resume_all">
+Lanjutkan Semua
+</string>
+    <string name="download_action_retry_failed">
+Coba Lagi Gagal
+</string>
+    <string name="download_action_details">
+Detail
+</string>
+    <string name="download_action_refresh_url">
+Segarkan URL
+</string>
+    <string name="download_action_verify_checksum">
+Verifikasi Checksum
+</string>
+    <string name="download_action_move_top">
+Pindah ke Atas
+</string>
+    <string name="download_action_open_file">
+Buka Berkas
+</string>
+    <string name="download_action_reveal_folder">
+Buka di Folder
+</string>
+    <string name="download_action_schedule">
+Penjadwal
+</string>
+    <string name="download_action_settings">
+Unduh Pengaturan
+</string>
+    <string name="download_speed_limit_pill_off">
+Kecepatan: Maks
+</string>
+    <string name="download_speed_limit_pill_on">
+Batas: %1$s
+</string>
+    <string name="download_speed_limit_title">
+Batas Kecepatan Global
+</string>
+    <string name="download_speed_limit_subtitle">
+Batasi kecepatan pengunduhan agregat dengan segera tanpa memulai ulang transfer
+</string>
+    <string name="download_speed_limit_enable">
+Aktifkan batas kecepatan global
+</string>
+    <string name="download_speed_limit_kb_hint">
+Batas dalam KB/dtk (0 = Tidak terbatas)
+</string>
+    <string name="download_speed_unlimited">
+Tak terbatas
+</string>
+    <string name="download_search_hint">
+Telusuri unduhan…
+</string>
+    <string name="download_filter_all">
+Semua
+</string>
+    <string name="download_filter_active">
+Aktif
+</string>
+    <string name="download_filter_queued">
+Mengantri
+</string>
+    <string name="download_filter_paused">
+Dijeda
+</string>
+    <string name="download_filter_completed">
+Selesai
+</string>
+    <string name="download_filter_failed">
+Gagal
+</string>
+    <string name="download_cat_all">
+Semua Jenis
+</string>
+    <string name="download_cat_compressed">
+Arsip
+</string>
+    <string name="download_cat_documents">
+Dokumen
+</string>
+    <string name="download_cat_music">Music</string>
+    <string name="download_cat_programs">
+Program / APK
+</string>
+    <string name="download_cat_videos">
+Video
+</string>
+    <string name="download_cat_images">
+Gambar
+</string>
+    <string name="download_cat_other">
+Lainnya
+</string>
+    <string name="download_state_scheduled">
+Dijadwalkan
+</string>
+    <string name="download_state_waiting_wifi">
+Menunggu Wi-Fi
+</string>
+    <string name="download_state_waiting_charging">
+Menunggu pengisi daya
+</string>
+    <string name="download_state_waiting_battery">
+Dijeda: Baterai lemah
+</string>
+    <string name="download_state_waiting_roaming">
+Dijeda: Jelajah
+</string>
+    <string name="download_priority_label">
+Prioritas
+</string>
+    <string name="download_priority_high">
+Tinggi
+</string>
+    <string name="download_priority_normal">Normal</string>
+    <string name="download_priority_low">
+Rendah
+</string>
+    <string name="download_connections_badge">
+%1$d samb
+</string>
+    <string name="download_single_stream_badge">
+Aliran tunggal
+</string>
+    <string name="download_advanced_options">
+Opsi Lanjutan
+</string>
+    <string name="download_custom_filename_hint">
+Nama file khusus (opsional)
+</string>
+    <string name="download_segments_label">
+Koneksi (1–16)
+</string>
+    <string name="download_per_item_speed_hint">
+Batas kecepatan per unduh KB/dtk (0 = tidak ada)
+</string>
+    <string name="download_user_agent_label">
+Agen-Pengguna
+</string>
+    <string name="download_ua_default">
+Bawaan (UFM)
+</string>
+    <string name="download_ua_mobile">
+Peramban Seluler
+</string>
+    <string name="download_ua_desktop">
+Peramban Desktop
+</string>
+    <string name="download_ua_custom">
+Kebiasaan
+</string>
+    <string name="download_custom_ua_hint">
+String Agen Pengguna Khusus
+</string>
+    <string name="download_referer_hint">
+URL Perujuk (opsional)
+</string>
+    <string name="download_cookie_hint">
+Header cookie (opsional, terenkripsi)
+</string>
+    <string name="download_custom_headers_hint">
+Header khusus (Kunci: Nilai, satu per baris)
+</string>
+    <string name="download_basic_auth_user_hint">
+Nama pengguna Auth Dasar (opsional)
+</string>
+    <string name="download_basic_auth_pass_hint">
+Kata sandi Auth Dasar (opsional, terenkripsi)
+</string>
+    <string name="download_expected_checksum_hint">
+Checksum MD5 atau SHA-256 yang diharapkan (opsional)
+</string>
+    <string name="download_add_as_scheduled">
+Tambahkan ke jadwal (jangan langsung dimulai)
+</string>
+    <string name="download_duplicate_url_warning">
+URL ini sudah aktif atau antri. Tetap unduh?
+</string>
+    <string name="download_clipboard_detected">
+Tautan unduhan terdeteksi di papan klip
+</string>
+    <string name="download_clipboard_use">
+Unduh
+</string>
+    <string name="download_details_title">
+Unduh Detail
+</string>
+    <string name="download_details_segments">
+Segmen (%1$d)
+</string>
+    <string name="download_details_range_yes">
+Dapat dilanjutkan (Rentang Byte didukung)
+</string>
+    <string name="download_details_range_no">
+Hanya streaming tunggal (Tanpa dukungan Jangkauan)
+</string>
+    <string name="download_details_headers">
+Header / Auth: %1$s
+</string>
+    <string name="download_details_error_history">
+Riwayat Kesalahan
+</string>
+    <string name="download_details_no_errors">
+Tidak ada kesalahan yang tercatat
+</string>
+    <string name="download_details_validator_mismatch">
+File jarak jauh diubah di server. Mulai ulang dari 0% untuk menghindari korupsi.
+</string>
+    <string name="download_details_restart_zero">
+Mulai ulang dari 0%
+</string>
+    <string name="download_refresh_url_title">
+Segarkan URL Kedaluwarsa
+</string>
+    <string name="download_refresh_url_subtitle">
+Tempelkan tautan unduhan baru untuk melanjutkan dari %1$s tanpa kehilangan kemajuan
+</string>
+    <string name="download_refresh_url_apply">
+Perbarui &amp; Lanjutkan
+</string>
+    <string name="download_checksum_title">
+Verifikasi File Checksum
+</string>
+    <string name="download_checksum_algo">
+Algoritma
+</string>
+    <string name="download_checksum_expected_hint">
+Hash yang diharapkan (opsional)
+</string>
+    <string name="download_checksum_compute">
+Hitung Hash
+</string>
+    <string name="download_checksum_copy">
+Salin Hash
+</string>
+    <string name="download_checksum_copied">
+Checksum disalin ke papan klip
+</string>
+    <string name="download_checksum_computing">
+Menghitung %1$s… %2$d%%
+</string>
+    <string name="download_checksum_match">
+Checksum terverifikasi — COCOK
+</string>
+    <string name="download_checksum_mismatch">
+Checksum MISMATCH — file mungkin rusak
+</string>
+    <string name="download_checksum_computed_only">
+Checksum %1$s yang dihitung
+</string>
+    <string name="download_scheduler_title">
+Unduh Penjadwal
+</string>
+    <string name="download_scheduler_subtitle">
+Secara otomatis memulai dan menghentikan unduhan yang antri/terjadwal pada jendela waktu
+</string>
+    <string name="download_scheduler_enable">
+Aktifkan penjadwal
+</string>
+    <string name="download_scheduler_start_time">
+Waktu mulai
+</string>
+    <string name="download_scheduler_stop_enable">
+Berhenti otomatis pada waktu berakhir
+</string>
+    <string name="download_scheduler_stop_time">
+Hentikan waktu
+</string>
+    <string name="download_scheduler_recurrence">
+Kambuh
+</string>
+    <string name="download_scheduler_once">
+Sekali
+</string>
+    <string name="download_scheduler_daily">
+Sehari-hari
+</string>
+    <string name="download_scheduler_weekly">
+Hari yang Dipilih
+</string>
+    <string name="download_scheduler_saved">
+Jadwal pengunduhan disimpan
+</string>
+    <string name="download_day_mon">
+Senin
+</string>
+    <string name="download_day_tue">
+Selasa
+</string>
+    <string name="download_day_wed">
+Menikahi
+</string>
+    <string name="download_day_thu">
+Kam
+</string>
+    <string name="download_day_fri">
+Jumat
+</string>
+    <string name="download_day_sat">
+Duduk
+</string>
+    <string name="download_day_sun">
+Matahari
+</string>
+    <string name="download_settings_title">
+Unduh Pengaturan
+</string>
+    <string name="download_settings_subtitle">
+Mesin multi-segmen, antrian, batasan &amp; organisasi
+</string>
+    <string name="download_settings_section_engine">
+Mesin &amp; Antrian
+</string>
+    <string name="download_settings_default_segments">
+Koneksi default per unduhan
+</string>
+    <string name="download_settings_max_concurrent">
+Pengunduhan simultan maksimal
+</string>
+    <string name="download_settings_auto_retry">
+Coba lagi secara otomatis mengandalkan kesalahan jaringan
+</string>
+    <string name="download_settings_section_constraints">
+Kendala Jaringan &amp; Daya
+</string>
+    <string name="download_settings_wifi_only">
+Wi-Fi / Ethernet saja
+</string>
+    <string name="download_settings_pause_roaming">
+Jeda saat roaming data seluler
+</string>
+    <string name="download_settings_require_charging">
+Unduh hanya saat mengisi daya
+</string>
+    <string name="download_settings_low_battery">
+Jeda di bawah level baterai
+</string>
+    <string name="download_settings_battery_off">
+Dengan disabilitas
+</string>
+    <string name="download_settings_section_organization">
+Organisasi &amp; Otomatisasi
+</string>
+    <string name="download_settings_auto_categorize">
+Kategorikan otomatis ke dalam subfolder
+</string>
+    <string name="download_settings_edit_categories">
+Edit Aturan Kategori
+</string>
+    <string name="download_settings_duplicate_policy">
+Penanganan nama file duplikat
+</string>
+    <string name="download_dup_auto_rename">
+Ganti nama otomatis (file (1).ext)
+</string>
+    <string name="download_dup_overwrite">
+Timpa file yang ada
+</string>
+    <string name="download_dup_ask">
+Tanyakan sebelum mengunduh
+</string>
+    <string name="download_settings_clipboard_capture">
+Ambil URL yang disalin dari clipboard
+</string>
+    <string name="download_settings_auto_resume_open">
+Melanjutkan otomatis unduhan yang terputus pada aplikasi terbuka
+</string>
+    <string name="download_category_rules_title">
+Aturan Kategorisasi Otomatis
+</string>
+    <string name="download_category_rules_subtitle">
+Ekstensi yang dipisahkan koma dipetakan ke setiap subfolder kategori
+</string>
+    <string name="download_category_rules_reset">
+Atur Ulang Default
+</string>
+    <string name="download_category_rules_saved">
+Aturan kategori disimpan
+</string>
 </resources>
 
 

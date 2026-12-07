@@ -19444,6 +19444,422 @@ UFM المدمج في الوصول المرتفع جاهز
     <string name="rename_invalid_filename">
 اسم الملف غير صالح
 </string>
+
+    <!-- IDM-Level Download Manager -->
+    <string name="download_paste_url">
+الصق عنوان URL
+</string>
+    <string name="download_batch_title">
+التنزيلات دفعة
+</string>
+    <string name="download_batch_subtitle">
+الصق عناوين URL متعددة، أو قم باستيراد ملف .txt، أو استخدم التسلسلات [01-10].
+</string>
+    <string name="download_batch_hint">
+https://example.com/file_[01-10].zip\n
+https://example.com/archive.tar.gz
+</string>
+    <string name="download_batch_import_txt">
+استيراد .txt
+</string>
+    <string name="download_batch_preview_valid">
+%1$d عنوان (عناوين) URL صالحة جاهزة
+</string>
+    <string name="download_batch_preview_mixed">
+%1$d صالح، تم تخطي %2$d
+</string>
+    <string name="download_batch_preview_capped">
+%1$d صالح (بحد أقصى 500)
+</string>
+    <string name="download_batch_enqueued">
+تمت إضافة %1$d التنزيلات إلى قائمة الانتظار
+</string>
+    <string name="download_batch_empty_error">
+لم يتم العثور على عناوين URL صالحة لـ HTTP/HTTPS
+</string>
+    <string name="download_action_pause_all">
+وقفة الكل
+</string>
+    <string name="download_action_resume_all">
+استئناف الكل
+</string>
+    <string name="download_action_retry_failed">
+فشلت إعادة المحاولة
+</string>
+    <string name="download_action_details">
+تفاصيل
+</string>
+    <string name="download_action_refresh_url">
+تحديث عنوان URL
+</string>
+    <string name="download_action_verify_checksum">
+التحقق من المجموع الاختباري
+</string>
+    <string name="download_action_move_top">
+الانتقال إلى الأعلى
+</string>
+    <string name="download_action_open_file">
+افتح الملف
+</string>
+    <string name="download_action_reveal_folder">
+كشف في المجلد
+</string>
+    <string name="download_action_schedule">
+مجدول
+</string>
+    <string name="download_action_settings">
+تحميل الإعدادات
+</string>
+    <string name="download_speed_limit_pill_off">
+السرعة: ماكس
+</string>
+    <string name="download_speed_limit_pill_on">
+الحد الأقصى: %1$s
+</string>
+    <string name="download_speed_limit_title">
+الحد الأقصى للسرعة العالمية
+</string>
+    <string name="download_speed_limit_subtitle">
+خنق سرعة التنزيل الإجمالية على الفور دون إعادة تشغيل عمليات النقل
+</string>
+    <string name="download_speed_limit_enable">
+تمكين الحد الأقصى للسرعة العالمية
+</string>
+    <string name="download_speed_limit_kb_hint">
+الحد بالكيلوبايت/ثانية (0 = غير محدود)
+</string>
+    <string name="download_speed_unlimited">
+غير محدود
+</string>
+    <string name="download_search_hint">
+بحث عن التنزيلات...
+</string>
+    <string name="download_filter_all">
+الجميع
+</string>
+    <string name="download_filter_active">
+نشيط
+</string>
+    <string name="download_filter_queued">
+في قائمة الانتظار
+</string>
+    <string name="download_filter_paused">
+متوقف مؤقتًا
+</string>
+    <string name="download_filter_completed">
+مكتمل
+</string>
+    <string name="download_filter_failed">
+فشل
+</string>
+    <string name="download_cat_all">
+جميع الأنواع
+</string>
+    <string name="download_cat_compressed">
+أرشيف
+</string>
+    <string name="download_cat_documents">
+وثائق
+</string>
+    <string name="download_cat_music">Music</string>
+    <string name="download_cat_programs">
+البرامج / ملفات APK
+</string>
+    <string name="download_cat_videos">
+فيديوهات
+</string>
+    <string name="download_cat_images">
+الصور
+</string>
+    <string name="download_cat_other">
+آخر
+</string>
+    <string name="download_state_scheduled">
+المقرر
+</string>
+    <string name="download_state_waiting_wifi">
+في انتظار خدمة الواي فاي
+</string>
+    <string name="download_state_waiting_charging">
+في انتظار الشاحن
+</string>
+    <string name="download_state_waiting_battery">
+متوقف مؤقتًا: بطارية منخفضة
+</string>
+    <string name="download_state_waiting_roaming">
+متوقف مؤقتًا: التجوال
+</string>
+    <string name="download_priority_label">
+أولوية
+</string>
+    <string name="download_priority_high">
+عالي
+</string>
+    <string name="download_priority_normal">Normal</string>
+    <string name="download_priority_low">
+قليل
+</string>
+    <string name="download_connections_badge">
+%1$d اتصال
+</string>
+    <string name="download_single_stream_badge">
+تيار واحد
+</string>
+    <string name="download_advanced_options">
+خيارات متقدمة
+</string>
+    <string name="download_custom_filename_hint">
+اسم الملف المخصص (اختياري)
+</string>
+    <string name="download_segments_label">
+التوصيلات (1-16)
+</string>
+    <string name="download_per_item_speed_hint">
+الحد الأقصى لسرعة التنزيل بالكيلو بايت/ثانية (0 = لا شيء)
+</string>
+    <string name="download_user_agent_label">
+وكيل المستخدم
+</string>
+    <string name="download_ua_default">
+الافتراضي (UFM)
+</string>
+    <string name="download_ua_mobile">
+متصفح الجوال
+</string>
+    <string name="download_ua_desktop">
+متصفح سطح المكتب
+</string>
+    <string name="download_ua_custom">
+مخصص
+</string>
+    <string name="download_custom_ua_hint">
+سلسلة وكيل المستخدم المخصصة
+</string>
+    <string name="download_referer_hint">
+عنوان URL المرجعي (اختياري)
+</string>
+    <string name="download_cookie_hint">
+رأس ملف تعريف الارتباط (اختياري، مشفر)
+</string>
+    <string name="download_custom_headers_hint">
+الرؤوس المخصصة (المفتاح: القيمة، واحد لكل سطر)
+</string>
+    <string name="download_basic_auth_user_hint">
+اسم مستخدم المصادقة الأساسية (اختياري)
+</string>
+    <string name="download_basic_auth_pass_hint">
+كلمة مرور المصادقة الأساسية (اختيارية، مشفرة)
+</string>
+    <string name="download_expected_checksum_hint">
+المجموع الاختباري المتوقع لـ MD5 أو SHA-256 (اختياري)
+</string>
+    <string name="download_add_as_scheduled">
+أضف إلى الجدول الزمني (لا تبدأ على الفور)
+</string>
+    <string name="download_duplicate_url_warning">
+عنوان URL هذا نشط بالفعل أو في قائمة الانتظار. هل تريد التنزيل على أي حال؟
+</string>
+    <string name="download_clipboard_detected">
+تم اكتشاف رابط التنزيل في الحافظة
+</string>
+    <string name="download_clipboard_use">
+تحميل
+</string>
+    <string name="download_details_title">
+تفاصيل التحميل
+</string>
+    <string name="download_details_segments">
+الشرائح (%1$d)
+</string>
+    <string name="download_details_range_yes">
+قابلة للاستئناف (نطاقات البايت مدعومة)
+</string>
+    <string name="download_details_range_no">
+تيار واحد فقط (لا يوجد دعم للنطاق)
+</string>
+    <string name="download_details_headers">
+العناوين / المصادقة: %1$s
+</string>
+    <string name="download_details_error_history">
+تاريخ الخطأ
+</string>
+    <string name="download_details_no_errors">
+لم يتم تسجيل أي أخطاء
+</string>
+    <string name="download_details_validator_mismatch">
+تم تغيير الملف البعيد على الخادم. أعد التشغيل من 0% لتجنب الفساد.
+</string>
+    <string name="download_details_restart_zero">
+إعادة التشغيل من 0%
+</string>
+    <string name="download_refresh_url_title">
+تحديث عنوان URL منتهي الصلاحية
+</string>
+    <string name="download_refresh_url_subtitle">
+الصق رابط تنزيل جديدًا للاستئناف من %1$s دون فقدان التقدم
+</string>
+    <string name="download_refresh_url_apply">
+تحديث واستئناف
+</string>
+    <string name="download_checksum_title">
+التحقق من المجموع الاختباري للملف
+</string>
+    <string name="download_checksum_algo">
+خوارزمية
+</string>
+    <string name="download_checksum_expected_hint">
+التجزئة المتوقعة (اختياري)
+</string>
+    <string name="download_checksum_compute">
+حساب التجزئة
+</string>
+    <string name="download_checksum_copy">
+نسخ التجزئة
+</string>
+    <string name="download_checksum_copied">
+تم نسخ المجموع الاختباري إلى الحافظة
+</string>
+    <string name="download_checksum_computing">
+حساب %1$s… %2$d%%
+</string>
+    <string name="download_checksum_match">
+تم التحقق من المجموع الاختباري — MATCH
+</string>
+    <string name="download_checksum_mismatch">
+المجموع الاختباري غير متطابق — قد يكون الملف تالفًا
+</string>
+    <string name="download_checksum_computed_only">
+تم حساب المجموع الاختباري %1$s
+</string>
+    <string name="download_scheduler_title">
+تنزيل المجدول
+</string>
+    <string name="download_scheduler_subtitle">
+بدء وإيقاف التنزيلات المدرجة في قائمة الانتظار/المجدولة تلقائيًا في نافذة زمنية
+</string>
+    <string name="download_scheduler_enable">
+تمكين المجدول
+</string>
+    <string name="download_scheduler_start_time">
+وقت البدء
+</string>
+    <string name="download_scheduler_stop_enable">
+التوقف التلقائي في وقت النهاية
+</string>
+    <string name="download_scheduler_stop_time">
+توقف عن الوقت
+</string>
+    <string name="download_scheduler_recurrence">
+تكرار
+</string>
+    <string name="download_scheduler_once">
+مرة واحدة
+</string>
+    <string name="download_scheduler_daily">
+يوميًا
+</string>
+    <string name="download_scheduler_weekly">
+أيام مختارة
+</string>
+    <string name="download_scheduler_saved">
+تم حفظ جدول التنزيل
+</string>
+    <string name="download_day_mon">
+الاثنين
+</string>
+    <string name="download_day_tue">
+الثلاثاء
+</string>
+    <string name="download_day_wed">
+تزوج
+</string>
+    <string name="download_day_thu">
+الخميس
+</string>
+    <string name="download_day_fri">
+الجمعة
+</string>
+    <string name="download_day_sat">
+قعد
+</string>
+    <string name="download_day_sun">
+شمس
+</string>
+    <string name="download_settings_title">
+تحميل الإعدادات
+</string>
+    <string name="download_settings_subtitle">
+محرك متعدد القطاعات وقائمة الانتظار والقيود والتنظيم
+</string>
+    <string name="download_settings_section_engine">
+المحرك وقائمة الانتظار
+</string>
+    <string name="download_settings_default_segments">
+الاتصالات الافتراضية لكل تنزيل
+</string>
+    <string name="download_settings_max_concurrent">
+الحد الأقصى للتنزيلات المتزامنة
+</string>
+    <string name="download_settings_auto_retry">
+العد التلقائي لإعادة المحاولة عند حدوث خطأ في الشبكة
+</string>
+    <string name="download_settings_section_constraints">
+قيود الشبكة والطاقة
+</string>
+    <string name="download_settings_wifi_only">
+واي فاي / إيثرنت فقط
+</string>
+    <string name="download_settings_pause_roaming">
+توقف مؤقتًا عن تجوال بيانات الهاتف المحمول
+</string>
+    <string name="download_settings_require_charging">
+التنزيل فقط أثناء الشحن
+</string>
+    <string name="download_settings_low_battery">
+توقف مؤقتًا تحت مستوى البطارية
+</string>
+    <string name="download_settings_battery_off">
+عاجز
+</string>
+    <string name="download_settings_section_organization">
+التنظيم والأتمتة
+</string>
+    <string name="download_settings_auto_categorize">
+التصنيف التلقائي إلى مجلدات فرعية
+</string>
+    <string name="download_settings_edit_categories">
+تحرير قواعد الفئة
+</string>
+    <string name="download_settings_duplicate_policy">
+معالجة اسم الملف المكرر
+</string>
+    <string name="download_dup_auto_rename">
+إعادة التسمية التلقائية (ملف (1).ext)
+</string>
+    <string name="download_dup_overwrite">
+الكتابة فوق الملف الموجود
+</string>
+    <string name="download_dup_ask">
+اسأل قبل التنزيل
+</string>
+    <string name="download_settings_clipboard_capture">
+التقاط عناوين URL المنسوخة من الحافظة
+</string>
+    <string name="download_settings_auto_resume_open">
+الاستئناف التلقائي للتنزيلات المتقطعة عند فتح التطبيق
+</string>
+    <string name="download_category_rules_title">
+قواعد التصنيف التلقائي
+</string>
+    <string name="download_category_rules_subtitle">
+تم تعيين الملحقات المفصولة بفواصل لكل مجلد فرعي للفئة
+</string>
+    <string name="download_category_rules_reset">
+إعادة تعيين الإعدادات الافتراضية
+</string>
+    <string name="download_category_rules_saved">
+تم حفظ قواعد الفئة
+</string>
 </resources>
 
 

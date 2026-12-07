@@ -59,6 +59,25 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_PAUSE_ALL -> {
+                DownloadTransferManager.pauseAll()
+                stopForegroundAndSelf()
+                return START_NOT_STICKY
+            }
+            ACTION_CANCEL_ALL -> {
+                val activeOrQueued = DownloadTransferManager.getAllTransfers().filter {
+                    it.state == DownloadTransferManager.TransferState.DOWNLOADING ||
+                        it.state == DownloadTransferManager.TransferState.QUEUED
+                }
+                for (item in activeOrQueued) {
+                    DownloadTransferManager.cancelTransfer(item.id, deleteFiles = true)
+                }
+                stopForegroundAndSelf()
+                return START_NOT_STICKY
+            }
+        }
+
         val hasActive = DownloadTransferManager.getAllTransfers().any {
             it.state == DownloadTransferManager.TransferState.DOWNLOADING
         }
@@ -240,6 +259,7 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
     private fun buildNotification(): Notification {
         val transfers = DownloadTransferManager.getAllTransfers()
         val activeTransfers = transfers.filter { it.state == DownloadTransferManager.TransferState.DOWNLOADING }
+        val queuedCount = transfers.count { it.state == DownloadTransferManager.TransferState.QUEUED }
 
         val totalSpeed = activeTransfers.sumOf { it.speedBytesPerSec }
         val speedStr = formatSpeed(totalSpeed)
@@ -254,6 +274,12 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
             activeTransfers.map { it.progressPercent }.average().toInt()
         } else 0
 
+        val contentText = if (queuedCount > 0) {
+            "$speedStr • $avgProgress% • $queuedCount queued"
+        } else {
+            "$speedStr • $avgProgress%"
+        }
+
         val contentIntent = PendingIntent.getActivity(
             this,
             0,
@@ -261,13 +287,29 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val pauseAllIntent = PendingIntent.getService(
+            this,
+            1,
+            Intent(this, DownloadService::class.java).apply { action = ACTION_PAUSE_ALL },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val cancelAllIntent = PendingIntent.getService(
+            this,
+            2,
+            Intent(this, DownloadService::class.java).apply { action = ACTION_CANCEL_ALL },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_download)
             .setContentTitle(title)
-            .setContentText("$speedStr • $avgProgress%")
+            .setContentText(contentText)
             .setProgress(100, avgProgress, false)
             .setOngoing(true)
             .setContentIntent(contentIntent)
+            .addAction(R.drawable.ic_pause, getString(R.string.download_action_pause_all), pauseAllIntent)
+            .addAction(R.drawable.ic_close, getString(R.string.cancel), cancelAllIntent)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
     }
@@ -326,5 +368,7 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
         const val CHANNEL_ID = "ufm_downloads"
         const val NOTIFICATION_ID = 4099
         const val TIMEOUT_NOTIFICATION_ID = 4100
+        const val ACTION_PAUSE_ALL = "za.kilowatch.ultimatefilemanager.download.ACTION_PAUSE_ALL"
+        const val ACTION_CANCEL_ALL = "za.kilowatch.ultimatefilemanager.download.ACTION_CANCEL_ALL"
     }
 }

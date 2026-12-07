@@ -22,4 +22,5 @@
     <exclude domain="file" path="ssh_keys/"/>
     <exclude domain="file" path="rclone_encrypted.json"/>
     <exclude domain="file" path="online_storages.json"/>
+    <exclude domain="database" path="ufm_downloads.db"/>
 </full-backup-content>
