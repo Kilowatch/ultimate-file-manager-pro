@@ -19858,6 +19858,334 @@ Atur Ulang Default
     <string name="download_category_rules_saved">
 Aturan kategori disimpan
 </string>
+
+    <!-- mpvRx-Level Dual-Engine Video Player -->
+    <string name="player_quick_menu_title">
+Alat Pemain
+</string>
+    <string name="player_section_engine">
+Mesin Pemutaran
+</string>
+    <string name="player_engine_mpv_pro">
+Mesin MPV Pro (libmpv + libass)
+</string>
+    <string name="player_engine_standard">
+Mesin Standar
+</string>
+    <string name="player_mpv_unavailable_fallback">
+Mesin MPV Pro tidak tersedia di perangkat ini — menggunakan Mesin Standar
+</string>
+    <string name="player_mpv_only_badge">
+MPV Pro
+</string>
+    <string name="player_decoder_mode_title">
+Mode Dekoder Video
+</string>
+    <string name="player_decoder_auto">Auto</string>
+    <string name="player_decoder_hw">
+HW (MediaCodec)
+</string>
+    <string name="player_decoder_hw_plus">
+HW+ (Salinan)
+</string>
+    <string name="player_decoder_sw">
+Perangkat lunak
+</string>
+    <string name="player_aspect_title">
+Rasio Aspek &amp; Pangkas
+</string>
+    <string name="player_aspect_fit">
+Bugar
+</string>
+    <string name="player_aspect_fill">
+Isi / Pangkas
+</string>
+    <string name="player_aspect_stretch">
+Menggeliat
+</string>
+    <string name="player_aspect_original">
+Asli (1:1)
+</string>
+    <string name="player_section_playback_tools">
+Kontrol Pemutaran
+</string>
+    <string name="player_action_speed">
+Kecepatan Pemutaran
+</string>
+    <string name="player_action_ab_loop">
+Lingkaran A-B
+</string>
+    <string name="player_ab_loop_off">
+Mati
+</string>
+    <string name="player_ab_loop_set_a">
+Poin Satu set
+</string>
+    <string name="player_ab_loop_active">
+Perulangan A-B
+</string>
+    <string name="player_ab_loop_cleared">
+Lingkaran A-B dihapus
+</string>
+    <string name="player_action_frame_step_forward">
+Langkah Bingkai Maju (+1f)
+</string>
+    <string name="player_action_frame_step_backward">
+Langkah Bingkai Mundur (-1f)
+</string>
+    <string name="player_action_screenshot">
+Tangkap Layar Bingkai
+</string>
+    <string name="player_screenshot_saved">
+Tangkapan layar disimpan ke Gambar/Tangkapan Layar UFM
+</string>
+    <string name="player_screenshot_failed">
+Tidak dapat mengambil bingkai video
+</string>
+    <string name="player_section_sync_chapters">
+Subtitle, Sinkronisasi &amp; Bab
+</string>
+    <string name="player_action_delay_sync">
+Penundaan Audio &amp; Subjudul
+</string>
+    <string name="player_delay_sync_title">
+Sinkronisasi Audio &amp; Subtitle
+</string>
+    <string name="player_subtitle_delay_label">
+Penundaan Subjudul
+</string>
+    <string name="player_audio_delay_label">
+Penundaan Audio
+</string>
+    <string name="player_action_load_ext_sub">
+Muat Subtitle Eksternal
+</string>
+    <string name="player_ext_sub_loaded">
+Subtitle eksternal dimuat
+</string>
+    <string name="player_ext_sub_mpv_hint">
+Beralih ke Mesin MPV Pro untuk memuat file subtitle eksternal sewenang-wenang
+</string>
+    <string name="player_action_chapters">
+bab
+</string>
+    <string name="player_chapters_none">
+Tidak ada bab
+</string>
+    <string name="player_section_tuning">
+Penyetelan Video &amp; Audio
+</string>
+    <string name="player_action_video_tuning">
+Penyetelan Gambar &amp; HDR
+</string>
+    <string name="player_picture_adjustments">
+Penyesuaian Gambar
+</string>
+    <string name="player_pic_brightness">
+Kecerahan
+</string>
+    <string name="player_pic_contrast">
+Kontras
+</string>
+    <string name="player_pic_saturation">
+Kejenuhan
+</string>
+    <string name="player_pic_gamma">
+Gamma
+</string>
+    <string name="player_pic_hue">
+Warna
+</string>
+    <string name="player_hdr_tone_mapping">
+Pemetaan Nada HDR
+</string>
+    <string name="player_deband_title">
+Debanding
+</string>
+    <string name="player_reset_defaults">
+Atur Ulang ke Default
+</string>
+    <string name="player_action_audio_tuning">
+Peningkatan Volume &amp; Ekualiser
+</string>
+    <string name="player_volume_boost_title">
+Peningkatan Volume
+</string>
+    <string name="player_eq_title">
+Ekualiser Audio
+</string>
+    <string name="player_eq_flat">
+Datar
+</string>
+    <string name="player_eq_bass">
+Peningkatan Bass
+</string>
+    <string name="player_eq_vocal">
+vokal
+</string>
+    <string name="player_eq_cinema">
+Bioskop
+</string>
+    <string name="player_eq_night">
+Malam
+</string>
+    <string name="player_eq_custom">
+Kebiasaan
+</string>
+    <string name="player_action_shaders">
+Shader GLSL Kustom
+</string>
+    <string name="player_shaders_subtitle">
+Impor dan kelola shader .glsl pengguna (mis. Anime4K)
+</string>
+    <string name="player_shaders_import">
+Impor .glsl Shader
+</string>
+    <string name="player_shaders_disable_all">
+Nonaktifkan Semua Shader
+</string>
+    <string name="player_shaders_empty">
+Belum ada shader khusus yang diimpor
+</string>
+    <string name="player_shaders_imported">
+Shader yang diimpor: %1$s
+</string>
+    <string name="player_shaders_import_error">
+Gagal mengimpor file shader
+</string>
+    <string name="player_shaders_error_disabled">
+Shader gagal dikompilasi — shader dinonaktifkan secara otomatis
+</string>
+    <string name="player_section_convenience">
+Kenyamanan &amp; Tata Letak
+</string>
+    <string name="player_action_sleep_timer">
+Pengatur Waktu Tidur
+</string>
+    <string name="player_sleep_timer_off">
+Mati
+</string>
+    <string name="player_sleep_timer_presets">
+Preset Pengatur Waktu
+</string>
+    <string name="player_sleep_timer_end_of_video">
+Akhir dari video saat ini
+</string>
+    <string name="player_sleep_timer_remaining">
+Tersisa: %1$s
+</string>
+    <string name="player_sleep_timer_extend_10m">
+Perpanjang +10 menit
+</string>
+    <string name="player_sleep_timer_cancel">
+Batalkan Pengatur Waktu Tidur
+</string>
+    <string name="player_sleep_timer_expired">
+Pengatur waktu tidur berakhir — pemutaran dijeda
+</string>
+    <string name="player_sleep_badge_end">
+Akhir
+</string>
+    <string name="player_action_history">
+Riwayat Pemutaran
+</string>
+    <string name="player_history_empty">
+Tidak ada riwayat pemutaran video terkini
+</string>
+    <string name="player_history_clear_all">
+Hapus Semua Riwayat
+</string>
+    <string name="player_history_completed">
+Selesai
+</string>
+    <string name="player_history_local_badge">
+Lokal
+</string>
+    <string name="player_history_network_badge">
+Jaringan
+</string>
+    <string name="player_history_file_missing">
+File sudah tidak ada lagi — dihapus dari riwayat
+</string>
+    <string name="player_action_customize_controls">
+Sesuaikan Kontrol Pemain
+</string>
+    <string name="player_layout_profile">
+Profil Tata Letak
+</string>
+    <string name="player_layout_portrait">Portrait</string>
+    <string name="player_layout_landscape">
+Lanskap
+</string>
+    <string name="player_layout_always_visible">
+Selalu terlihat
+</string>
+    <string name="player_layout_reset_default">
+Atur Ulang ke Tata Letak Default
+</string>
+    <string name="player_move_up">
+Pindah ke Atas
+</string>
+    <string name="player_move_down">
+Pindah ke Bawah
+</string>
+    <string name="player_screen_lock">
+Layar Kunci
+</string>
+    <string name="player_screen_unlock">
+Membuka kunci
+</string>
+    <string name="player_screen_unlocked">
+Layar tidak terkunci
+</string>
+    <string name="player_rotate_screen">
+Putar Layar
+</string>
+    <string name="player_zoom_reset">
+Mengatur ulang
+</string>
+    <string name="settings_video_engine_title">
+Mesin Pemutaran Video
+</string>
+    <string name="settings_resume_behavior_title">
+Lanjutkan Pemutaran Video
+</string>
+    <string name="settings_resume_always">
+Selalu lanjutkan
+</string>
+    <string name="settings_resume_ask">
+Tanyakan sebelum melanjutkan
+</string>
+    <string name="settings_resume_never">
+Mulai dari awal
+</string>
+    <string name="settings_playback_history_subtitle">
+Jelajahi dan lanjutkan 100 video terakhir yang Anda putar
+</string>
+    <string name="settings_customize_player_controls_subtitle">
+Tampilkan, sembunyikan, dan susun ulang tombol pemutar
+</string>
+    <string name="icon_media_engine">Player Engine</string>
+    <string name="icon_media_aspect">Aspect Ratio</string>
+    <string name="icon_media_lock">Screen Lock</string>
+    <string name="icon_media_unlock">Screen Unlock</string>
+    <string name="icon_media_rotate">Rotate Screen</string>
+    <string name="icon_media_ab_loop">A-B Loop</string>
+    <string name="icon_media_screenshot">Video Screenshot</string>
+    <string name="icon_media_tuning">Video Tuning</string>
+    <string name="icon_media_eq">Audio Equalizer</string>
+    <string name="icon_media_shaders">Custom Shaders</string>
+    <string name="icon_media_sleep_timer">Sleep Timer</string>
+    <string name="icon_media_history">Playback History</string>
+    <string name="icon_media_chapters">Chapters</string>
+    <string name="icon_media_frame_step">Frame Step</string>
+    <string name="icon_media_more">Player Tools Menu</string>
+    <string name="player_state_enabled">
+Diaktifkan
+</string>
+    <string name="player_state_disabled">
+Dengan disabilitas
+</string>
 </resources>
 
 

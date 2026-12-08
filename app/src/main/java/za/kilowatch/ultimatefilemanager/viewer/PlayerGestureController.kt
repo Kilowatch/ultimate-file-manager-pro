@@ -7,11 +7,13 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.view.GestureDetector
 import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewConfiguration
 import androidx.appcompat.app.AppCompatActivity
 import za.kilowatch.ultimatefilemanager.settings.PlayerPreferencesManager
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
+import za.kilowatch.ultimatefilemanager.viewer.engine.PlaybackControlMath
 
 /**
  * Controller for video player touch gestures:
@@ -37,15 +39,39 @@ class PlayerGestureController(
     private val onLongPress: () -> Unit,
     private val hideControls: () -> Unit,
     private val resetHideTimer: () -> Unit,
-    private val getSideControlsLayout: (() -> View?)? = null
+    private val getSideControlsLayout: (() -> View?)? = null,
+    private val isScreenLocked: () -> Boolean = { false },
+    private val onLockedTap: () -> Unit = {},
+    private val onHoldSpeedStart: () -> Unit = {},
+    private val onHoldSpeedEnd: () -> Unit = {},
+    private val onZoomAndPanChanged: (zoom: Float, panX: Float, panY: Float) -> Unit = { _, _, _ -> }
 ) {
 
     private enum class GestureType {
         NONE,
         BRIGHTNESS,
         VOLUME,
-        SEEK
+        SEEK,
+        PAN,
+        PINCH,
+        HOLD_SPEED
     }
+
+    private var currentZoom = 1.0f
+    private var currentPanX = 0f
+    private var currentPanY = 0f
+    private var panStartX = 0f
+    private var panStartY = 0f
+    private var isHoldSpeedActive = false
+
+    fun resetZoom() {
+        currentZoom = 1.0f
+        currentPanX = 0f
+        currentPanY = 0f
+        onZoomAndPanChanged(1.0f, 0f, 0f)
+    }
+
+    fun getCurrentZoom(): Float = currentZoom
 
     private val audioManager = activity.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
     private val touchSlop = ViewConfiguration.get(activity).scaledTouchSlop
@@ -114,7 +140,13 @@ class PlayerGestureController(
         }
 
         override fun onLongPress(e: MotionEvent) {
-            if (!isTouchInsideControls) {
+            if (isTouchInsideControls || isScreenLocked()) return
+            if (canHandleGestures() && currentGesture == GestureType.NONE) {
+                isHoldSpeedActive = true
+                currentGesture = GestureType.HOLD_SPEED
+                hideControls()
+                onHoldSpeedStart()
+            } else {
                 onLongPress()
             }
         }
@@ -122,12 +154,53 @@ class PlayerGestureController(
 
     private val gestureDetector = GestureDetector(activity, gestureListener)
 
+    private val scaleGestureDetector = ScaleGestureDetector(
+        activity,
+        object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+                if (isScreenLocked() || !canHandleGestures()) return false
+                currentGesture = GestureType.PINCH
+                hideControls()
+                return true
+            }
+
+            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                if (isScreenLocked() || !canHandleGestures()) return false
+                currentZoom = PlaybackControlMath.clampZoom(currentZoom * detector.scaleFactor)
+                if (currentZoom <= 1.01f) {
+                    currentZoom = 1.0f
+                    currentPanX = 0f
+                    currentPanY = 0f
+                }
+                onZoomAndPanChanged(currentZoom, currentPanX, currentPanY)
+                overlayView.showStatusPill("${(currentZoom * 100).toInt()}%", showResetZoom = currentZoom > 1.01f)
+                return true
+            }
+        }
+    )
+
     fun handleTouchEvent(event: MotionEvent): Boolean {
         // Double-check TV or disabled
         if (DeviceUtils.isTvDevice(activity)) return false
 
+        // Screen lock: suppress all playback gestures and only reveal the unlock affordance on tap
+        if (isScreenLocked()) {
+            if (event.actionMasked == MotionEvent.ACTION_UP) {
+                onLockedTap()
+            }
+            return true
+        }
+
+        // Release Hold-for-2x speed cleanly on finger lift
+        if (isHoldSpeedActive && (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL)) {
+            isHoldSpeedActive = false
+            currentGesture = GestureType.NONE
+            onHoldSpeedEnd()
+            return true
+        }
+
         // Check if touch starts on topBar, controlsLayout, or sideControlsLayout
-        if (event.action == MotionEvent.ACTION_DOWN) {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             val sideView = getSideControlsLayout?.invoke()
             isTouchInsideControls = isEventInsideVisibleView(topBar, event) ||
                                    isEventInsideVisibleView(controlsLayout, event) ||
@@ -141,8 +214,20 @@ class PlayerGestureController(
             return false
         }
 
+        // Pinch-to-zoom takes priority when 2+ fingers are active
+        if (canHandleGestures()) {
+            scaleGestureDetector.onTouchEvent(event)
+            if (scaleGestureDetector.isInProgress || currentGesture == GestureType.PINCH) {
+                if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                    currentGesture = GestureType.NONE
+                }
+                return true
+            }
+        }
+
         // Pass to gesture detector for single-tap, double-tap, and long-press
         val detectorHandled = gestureDetector.onTouchEvent(event)
+        if (isHoldSpeedActive) return true
 
         if (!canHandleGestures()) {
             return detectorHandled
@@ -171,6 +256,8 @@ class PlayerGestureController(
                 initialPosition = getCurrentPosition()
                 targetSeekPosition = initialPosition
                 seekDeltaMs = 0L
+                panStartX = currentPanX
+                panStartY = currentPanY
             }
 
             MotionEvent.ACTION_MOVE -> {
@@ -182,7 +269,10 @@ class PlayerGestureController(
                     val absY = Math.abs(deltaY)
 
                     if (absX > touchSlop || absY > touchSlop) {
-                        if (absX > absY) {
+                        if (currentZoom > 1.05f) {
+                            currentGesture = GestureType.PAN
+                            hideControls()
+                        } else if (absX > absY) {
                             currentGesture = GestureType.SEEK
                             hideControls()
                         } else {
@@ -198,6 +288,15 @@ class PlayerGestureController(
                 }
 
                 when (currentGesture) {
+                    GestureType.PAN -> {
+                        val w = activity.window.decorView.width.coerceAtLeast(1).toFloat()
+                        val h = activity.window.decorView.height.coerceAtLeast(1).toFloat()
+                        val maxPan = ((currentZoom - 1f) / currentZoom).coerceIn(0f, 0.75f)
+                        currentPanX = (panStartX + deltaX / w).coerceIn(-maxPan, maxPan)
+                        currentPanY = (panStartY + deltaY / h).coerceIn(-maxPan, maxPan)
+                        onZoomAndPanChanged(currentZoom, currentPanX, currentPanY)
+                        return true
+                    }
                     GestureType.BRIGHTNESS -> {
                         val height = activity.window.decorView.height.toFloat()
                         val percentDelta = -deltaY / (height * 0.70f)
@@ -237,7 +336,7 @@ class PlayerGestureController(
                         return true
                     }
 
-                    GestureType.NONE -> { /* waiting for slop */ }
+                    GestureType.NONE, GestureType.PINCH, GestureType.HOLD_SPEED, GestureType.PAN -> { /* handled */ }
                 }
             }
 
@@ -265,7 +364,7 @@ class PlayerGestureController(
                         return true
                     }
 
-                    GestureType.NONE -> {
+                    GestureType.PAN, GestureType.PINCH, GestureType.HOLD_SPEED, GestureType.NONE -> {
                         currentGesture = GestureType.NONE
                     }
                 }
@@ -282,10 +381,11 @@ class PlayerGestureController(
                isVideoPlaying()
     }
 
+    private val hitRect = Rect()
+
     private fun isEventInsideVisibleView(view: View, event: MotionEvent): Boolean {
         if (view.visibility != View.VISIBLE || view.alpha < 0.1f) return false
-        val rect = Rect()
-        view.getGlobalVisibleRect(rect)
-        return rect.contains(event.rawX.toInt(), event.rawY.toInt())
+        view.getGlobalVisibleRect(hitRect)
+        return hitRect.contains(event.rawX.toInt(), event.rawY.toInt())
     }
 }

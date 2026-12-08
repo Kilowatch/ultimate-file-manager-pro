@@ -11,7 +11,7 @@ Ultimate File Manager Pro
 基洛手表
 </string>
     <string name="policy_last_updated">
-最后更新时间：2026 年 11 月
+最后更新时间：2026 年 12 月
 </string>
     <string name="policy_play_store_url">
 https://play.google.com/store/apps/details?id=za.kilowatch.ultimatefilemanager
@@ -602,7 +602,7 @@ EdDSA for Java (net.i2p.crypto:eddsa) — Ed25519 SSH 密钥的 EdDSA（爱德�
 SLF4J Android (uk.uuid.slf4j:slf4j-android) — SSHD 库使用的 Android 日志记录绑定。 （麻省理工学院）
 </item>
         <item>
-BouncyCastle (org.bouncycastle) — 用于生成 RSA/EdDSA 密钥对和创建 X.509 证书的加密库； version 1.83. (MIT-style License)
+BouncyCastle (org.bouncycastle) — 用于生成 RSA/EdDSA 密钥对和创建 X.509 证书的加密库；版本 1.83。 （麻省理工学院风格的许可证）
 </item>
         <item>
 Google Play Billing Library — 处理可选的应用内小费购买；受 Google Play 隐私政策管辖。 （阿帕奇-2.0）
@@ -681,6 +681,27 @@ AndroidX WebKit (androidx.webkit) — 提供 WebViewAssetLoader 的库，用于�
 </item>
         <item>
 libtorrent4j (org.libtorrent4j) — Rasterbar libtorrent 的 Java 和 Kotlin JNI 包装器，用于零种子点对点 BitTorrent 下载。 （BSD-3 条款/麻省理工学院）
+</item>
+        <item>
+libmpv 0.41.0 (mpv-player/mpv) — 高性能本机视频播放引擎，支持硬件/软件解码、HDR 色调映射、解带、章节和自定义 GLSL 着色器。 （LGPL-2.1 或更高版本）
+</item>
+        <item>
+libass 0.17.5 (libass/libass) — 便携式 ASS/SSA 风格的字幕渲染器，具有嵌入字体和双字幕支持。 （国际标准委员会）
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) — 用于音频/视频解复用、解码和流实用程序的 LGPL 多媒体框架。 （LGPL-2.1 或更高版本）
+</item>
+        <item>
+libplacebo 7.351.0 (code.videolan.org/videolan/libplacebo) — libmpv 使用的 GPU 加速视频渲染、HDR 色调映射和自定义着色器管道。 （LGPL-2.1 或更高版本）
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org) — libass 用于嵌入字幕字体的字体渲染引擎。 (FTL/GPL-2.0)
+</item>
+        <item>
+FriBidi 1.0.16 (github.com/fribidi/fribidi) — libass 用于 RTL 字幕的 Unicode 双向算法实现。 （LGPL-2.1 或更高版本）
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz.github.io) — libass 用于复杂字幕脚本的 OpenType 文本整形引擎。 （麻省理工学院）
 </item>
     </string-array>
 

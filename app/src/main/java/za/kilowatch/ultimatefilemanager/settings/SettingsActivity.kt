@@ -750,7 +750,6 @@ class SettingsActivity : AppCompatActivity() {
         if (cardSkipLength != null) {
             txtSkipLengthSubtitle = findViewById(R.id.txtSkipLengthSubtitle)
             updateSkipLengthSubtitle()
-        updateSubtitleStyleSubtitle()
             cardSkipLength.setOnClickListener { showSkipLengthDialog() }
         }
 
@@ -764,6 +763,67 @@ class SettingsActivity : AppCompatActivity() {
                     updateSubtitleStyleSubtitle()
                 }
             }
+        }
+
+        // Dual-Engine & mpvRx Video Player settings rows
+        val cardVideoEngine = findViewById<View>(R.id.cardVideoEngine)
+        if (cardVideoEngine != null) {
+            updateVideoEngineSubtitle()
+            cardVideoEngine.setOnClickListener {
+                val cur = PlayerPreferencesManager.getVideoEngineType(this)
+                val next = if (cur == za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.MPV_PRO) {
+                    za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.STANDARD
+                } else {
+                    za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.MPV_PRO
+                }
+                PlayerPreferencesManager.setVideoEngineType(this, next)
+                updateVideoEngineSubtitle()
+            }
+        }
+        val cardVideoDecoder = findViewById<View>(R.id.cardVideoDecoder)
+        if (cardVideoDecoder != null) {
+            updateVideoDecoderSubtitle()
+            cardVideoDecoder.setOnClickListener {
+                val list = za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode.entries
+                val cur = PlayerPreferencesManager.getDecoderMode(this)
+                val next = list[(cur.ordinal + 1) % list.size]
+                PlayerPreferencesManager.setDecoderMode(this, next)
+                updateVideoDecoderSubtitle()
+            }
+        }
+        val cardResumeBehavior = findViewById<View>(R.id.cardResumeBehavior)
+        if (cardResumeBehavior != null) {
+            updateResumeBehaviorSubtitle()
+            cardResumeBehavior.setOnClickListener {
+                val list = za.kilowatch.ultimatefilemanager.viewer.engine.ResumeBehavior.entries
+                val cur = PlayerPreferencesManager.getResumeBehavior(this)
+                val next = list[(cur.ordinal + 1) % list.size]
+                PlayerPreferencesManager.setResumeBehavior(this, next)
+                updateResumeBehaviorSubtitle()
+            }
+        }
+        findViewById<View>(R.id.cardPlaybackHistory)?.setOnClickListener {
+            za.kilowatch.ultimatefilemanager.viewer.dialogs.PlaybackHistoryDialog().apply {
+                onResumeEntry = { entry ->
+                    val intent = Intent(this@SettingsActivity, za.kilowatch.ultimatefilemanager.viewer.UFMPlayerActivity::class.java).apply {
+                        putExtra("initialPath", entry.path)
+                        if (entry.shareId != null) {
+                            putExtra("shareId", entry.shareId)
+                            putExtra(
+                                za.kilowatch.ultimatefilemanager.network.NetworkBrowserActivity.EXTRA_REMOTE_PATH,
+                                entry.remotePath ?: entry.path
+                            )
+                        }
+                    }
+                    startActivity(intent)
+                }
+            }.show(supportFragmentManager, "SettingsPlaybackHistory")
+        }
+        findViewById<View>(R.id.cardCustomizePlayerControls)?.setOnClickListener {
+            za.kilowatch.ultimatefilemanager.viewer.dialogs.PlayerLayoutCustomizerDialog().apply {
+                initialProfile = if (isTv) za.kilowatch.ultimatefilemanager.viewer.tools.PlayerButtonConfig.PROFILE_TV
+                else za.kilowatch.ultimatefilemanager.viewer.tools.PlayerButtonConfig.PROFILE_PORTRAIT
+            }.show(supportFragmentManager, "SettingsLayoutCustomizer")
         }
 
         // Breadcrumbs toggle (mobile only)
@@ -1332,6 +1392,9 @@ class SettingsActivity : AppCompatActivity() {
         }
         updateSkipLengthSubtitle()
         updateSubtitleStyleSubtitle()
+        updateVideoEngineSubtitle()
+        updateVideoDecoderSubtitle()
+        updateResumeBehaviorSubtitle()
 
         // Refresh Breadcrumbs subtitle
         switchBreadcrumbs?.let { sw ->
@@ -2634,6 +2697,33 @@ class SettingsActivity : AppCompatActivity() {
         txtSubtitleStyleSubtitle?.text = PlayerPreferencesManager.formatSubtitleStyleSummary(this)
     }
 
+    private fun updateVideoEngineSubtitle() {
+        val tv = findViewById<TextView>(R.id.txtVideoEngineSubtitle) ?: return
+        tv.text = when (PlayerPreferencesManager.getVideoEngineType(this)) {
+            za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.MPV_PRO -> getString(R.string.player_engine_mpv_pro)
+            za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.STANDARD -> getString(R.string.player_engine_standard)
+        }
+    }
+
+    private fun updateVideoDecoderSubtitle() {
+        val tv = findViewById<TextView>(R.id.txtVideoDecoderSubtitle) ?: return
+        tv.text = when (PlayerPreferencesManager.getDecoderMode(this)) {
+            za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode.AUTO -> getString(R.string.player_decoder_auto)
+            za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode.HW -> getString(R.string.player_decoder_hw)
+            za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode.HW_PLUS -> getString(R.string.player_decoder_hw_plus)
+            za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode.SW -> getString(R.string.player_decoder_sw)
+        }
+    }
+
+    private fun updateResumeBehaviorSubtitle() {
+        val tv = findViewById<TextView>(R.id.txtResumeBehaviorSubtitle) ?: return
+        tv.text = when (PlayerPreferencesManager.getResumeBehavior(this)) {
+            za.kilowatch.ultimatefilemanager.viewer.engine.ResumeBehavior.ALWAYS -> getString(R.string.settings_resume_always)
+            za.kilowatch.ultimatefilemanager.viewer.engine.ResumeBehavior.ASK -> getString(R.string.settings_resume_ask)
+            za.kilowatch.ultimatefilemanager.viewer.engine.ResumeBehavior.NEVER -> getString(R.string.settings_resume_never)
+        }
+    }
+
     private fun showSkipLengthDialog() {
         val layoutRes = if (isTv) R.layout.dialog_skip_length_tv else R.layout.dialog_skip_length
         val dialogView = LayoutInflater.from(this).inflate(layoutRes, null)
@@ -2671,6 +2761,9 @@ class SettingsActivity : AppCompatActivity() {
                 PlayerPreferencesManager.setSkipLengthSeconds(this, seconds)
                 updateSkipLengthSubtitle()
         updateSubtitleStyleSubtitle()
+        updateVideoEngineSubtitle()
+        updateVideoDecoderSubtitle()
+        updateResumeBehaviorSubtitle()
                 val label = PlayerPreferencesManager.formatSkipLabel(this)
                 android.widget.Toast.makeText(this, getString(R.string.skip_length_toast_set, label), android.widget.Toast.LENGTH_SHORT).show()
             }
@@ -3253,6 +3346,11 @@ class SettingsActivity : AppCompatActivity() {
             CardIcon(R.id.cardResumeAfterInterruption, "settings_resume_interruption", R.drawable.ic_phone),
             CardIcon(R.id.cardSkipLength, "settings_skip_length", R.drawable.ic_skip_forward),
             CardIcon(R.id.cardSubtitleStyle, "settings_subtitle_style", R.drawable.ic_subtitles),
+            CardIcon(R.id.cardVideoEngine, "media_engine", R.drawable.ic_player_engine),
+            CardIcon(R.id.cardVideoDecoder, "media_tuning", R.drawable.ic_player_tuning),
+            CardIcon(R.id.cardResumeBehavior, "media_history", R.drawable.ic_player_history),
+            CardIcon(R.id.cardPlaybackHistory, "media_history", R.drawable.ic_player_history),
+            CardIcon(R.id.cardCustomizePlayerControls, "media_more", R.drawable.ic_player_more),
             CardIcon(R.id.cardRootAccess, "settings_root_access", R.drawable.ic_root_storage),
             CardIcon(R.id.cardAnalytics, "settings_analytics", R.drawable.ic_tune),
             CardIcon(R.id.cardScrollingText, "settings_scrolling_text", R.drawable.ic_font_size),

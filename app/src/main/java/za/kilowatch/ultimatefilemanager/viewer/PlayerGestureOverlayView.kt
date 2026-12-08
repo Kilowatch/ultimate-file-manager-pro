@@ -46,9 +46,18 @@ class PlayerGestureOverlayView @JvmOverloads constructor(
     private val doubleTapRightOverlay: View
     private val txtDoubleTapRight: TextView
 
+    private val holdSpeedPill: View
+    private val txtHoldSpeed: TextView
+    private val statusPill: View
+    private val txtStatusPill: TextView
+    private val btnResetZoom: TextView
+    private val screenLockOverlay: View
+
     private val hideBrightnessRunnable = Runnable { fadeOut(brightnessOverlay) }
     private val hideVolumeRunnable = Runnable { fadeOut(volumeOverlay) }
     private val hideSeekRunnable = Runnable { fadeOut(seekOverlay) }
+    private val hideStatusRunnable = Runnable { fadeOut(statusPill) }
+    private val hideLockRunnable = Runnable { fadeOut(screenLockOverlay) }
 
     init {
         LayoutInflater.from(context).inflate(R.layout.view_player_gesture_overlay, this, true)
@@ -73,6 +82,55 @@ class PlayerGestureOverlayView @JvmOverloads constructor(
         txtDoubleTapLeft = findViewById(R.id.txtDoubleTapLeft)
         doubleTapRightOverlay = findViewById(R.id.doubleTapRightOverlay)
         txtDoubleTapRight = findViewById(R.id.txtDoubleTapRight)
+
+        holdSpeedPill = findViewById(R.id.holdSpeedPill)
+        txtHoldSpeed = findViewById(R.id.txtHoldSpeed)
+        statusPill = findViewById(R.id.statusPill)
+        txtStatusPill = findViewById(R.id.txtStatusPill)
+        btnResetZoom = findViewById(R.id.btnResetZoom)
+        screenLockOverlay = findViewById(R.id.screenLockOverlay)
+    }
+
+    fun setOnUnlockClickListener(listener: () -> Unit) {
+        screenLockOverlay.setOnClickListener {
+            hideImmediately(screenLockOverlay)
+            listener()
+        }
+    }
+
+    fun setOnResetZoomClickListener(listener: () -> Unit) {
+        btnResetZoom.setOnClickListener {
+            hideImmediately(statusPill)
+            listener()
+        }
+    }
+
+    fun showHoldSpeed(multiplier: Float) {
+        txtHoldSpeed.text = String.format(java.util.Locale.US, "%.1fx >>", multiplier)
+        fadeIn(holdSpeedPill)
+    }
+
+    fun hideHoldSpeed() {
+        fadeOut(holdSpeedPill)
+    }
+
+    fun showStatusPill(text: String, showResetZoom: Boolean = false, durationMs: Long = 1400L) {
+        handler.removeCallbacks(hideStatusRunnable)
+        txtStatusPill.text = text
+        btnResetZoom.visibility = if (showResetZoom) View.VISIBLE else View.GONE
+        fadeIn(statusPill)
+        handler.postDelayed(hideStatusRunnable, durationMs)
+    }
+
+    fun showScreenLockPrompt() {
+        handler.removeCallbacks(hideLockRunnable)
+        fadeIn(screenLockOverlay)
+        handler.postDelayed(hideLockRunnable, 2500L)
+    }
+
+    fun hideScreenLockPrompt() {
+        handler.removeCallbacks(hideLockRunnable)
+        hideImmediately(screenLockOverlay)
     }
 
     fun showBrightness(percent: Int) {
@@ -103,6 +161,7 @@ class PlayerGestureOverlayView @JvmOverloads constructor(
         }
         imgVolumeIcon.setImageResource(iconRes)
         txtVolume.text = if (isMuted) "MUTED" else "$percent%"
+        txtVolume.setTextColor(if (!isMuted && percent > 100) Color.parseColor("#FBBF24") else Color.WHITE)
         progressVolume.progress = if (isMuted) 0 else percent.coerceIn(0, 100)
 
         fadeIn(volumeOverlay)
@@ -181,18 +240,26 @@ class PlayerGestureOverlayView @JvmOverloads constructor(
         handler.removeCallbacks(hideBrightnessRunnable)
         handler.removeCallbacks(hideVolumeRunnable)
         handler.removeCallbacks(hideSeekRunnable)
+        handler.removeCallbacks(hideStatusRunnable)
+        handler.removeCallbacks(hideLockRunnable)
         if (immediate) {
             hideImmediately(brightnessOverlay)
             hideImmediately(volumeOverlay)
             hideImmediately(seekOverlay)
             hideImmediately(doubleTapLeftOverlay)
             hideImmediately(doubleTapRightOverlay)
+            hideImmediately(holdSpeedPill)
+            hideImmediately(statusPill)
+            hideImmediately(screenLockOverlay)
         } else {
             fadeOut(brightnessOverlay)
             fadeOut(volumeOverlay)
             fadeOut(seekOverlay)
             fadeOut(doubleTapLeftOverlay)
             fadeOut(doubleTapRightOverlay)
+            fadeOut(holdSpeedPill)
+            fadeOut(statusPill)
+            fadeOut(screenLockOverlay)
         }
     }
 
@@ -224,6 +291,12 @@ class PlayerGestureOverlayView @JvmOverloads constructor(
         view.visibility = View.GONE
     }
 
+    override fun onDetachedFromWindow() {
+        handler.removeCallbacksAndMessages(null)
+        hideAll(immediate = true)
+        super.onDetachedFromWindow()
+    }
+
     private fun formatTime(ms: Long): String {
         var s = (ms.coerceAtLeast(0) / 1000).toInt()
         val h = s / 3600
@@ -231,9 +304,9 @@ class PlayerGestureOverlayView @JvmOverloads constructor(
         val m = s / 60
         s %= 60
         return if (h > 0) {
-            String.format("%02d:%02d:%02d", h, m, s)
+            String.format(java.util.Locale.US, "%02d:%02d:%02d", h, m, s)
         } else {
-            String.format("%02d:%02d", m, s)
+            String.format(java.util.Locale.US, "%02d:%02d", m, s)
         }
     }
 }

@@ -19857,6 +19857,334 @@ Cookie 标头（可选，加密）
     <string name="download_category_rules_saved">
 类别规则已保存
 </string>
+
+    <!-- mpvRx-Level Dual-Engine Video Player -->
+    <string name="player_quick_menu_title">
+玩家工具
+</string>
+    <string name="player_section_engine">
+播放引擎
+</string>
+    <string name="player_engine_mpv_pro">
+MPV Pro 引擎（libmpv + libass）
+</string>
+    <string name="player_engine_standard">
+标准发动机
+</string>
+    <string name="player_mpv_unavailable_fallback">
+MPV Pro 引擎在此设备上不可用 — 使用标准引擎
+</string>
+    <string name="player_mpv_only_badge">
+多功能车专业版
+</string>
+    <string name="player_decoder_mode_title">
+视频解码模式
+</string>
+    <string name="player_decoder_auto">Auto</string>
+    <string name="player_decoder_hw">
+硬件（媒体编解码器）
+</string>
+    <string name="player_decoder_hw_plus">
+硬件+（副本）
+</string>
+    <string name="player_decoder_sw">
+软件
+</string>
+    <string name="player_aspect_title">
+纵横比和裁剪
+</string>
+    <string name="player_aspect_fit">
+合身
+</string>
+    <string name="player_aspect_fill">
+填充/裁剪
+</string>
+    <string name="player_aspect_stretch">
+拉紧
+</string>
+    <string name="player_aspect_original">
+原版 (1:1)
+</string>
+    <string name="player_section_playback_tools">
+播放控制
+</string>
+    <string name="player_action_speed">
+播放速度
+</string>
+    <string name="player_action_ab_loop">
+A-B循环
+</string>
+    <string name="player_ab_loop_off">
+离开
+</string>
+    <string name="player_ab_loop_set_a">
+A点设定
+</string>
+    <string name="player_ab_loop_active">
+循环A-B
+</string>
+    <string name="player_ab_loop_cleared">
+A-B循环已清除
+</string>
+    <string name="player_action_frame_step_forward">
+向前步进帧 (+1f)
+</string>
+    <string name="player_action_frame_step_backward">
+向后步进框架 (-1f)
+</string>
+    <string name="player_action_screenshot">
+捕获帧截图
+</string>
+    <string name="player_screenshot_saved">
+屏幕截图保存到图片/UFM 屏幕截图
+</string>
+    <string name="player_screenshot_failed">
+无法捕获视频帧
+</string>
+    <string name="player_section_sync_chapters">
+字幕、同步和章节
+</string>
+    <string name="player_action_delay_sync">
+音频和字幕延迟
+</string>
+    <string name="player_delay_sync_title">
+音频和字幕同步
+</string>
+    <string name="player_subtitle_delay_label">
+字幕延迟
+</string>
+    <string name="player_audio_delay_label">
+音频延迟
+</string>
+    <string name="player_action_load_ext_sub">
+加载外部字幕
+</string>
+    <string name="player_ext_sub_loaded">
+外部字幕已加载
+</string>
+    <string name="player_ext_sub_mpv_hint">
+切换到 MPV Pro Engine 加载任意外部字幕文件
+</string>
+    <string name="player_action_chapters">
+章节
+</string>
+    <string name="player_chapters_none">
+没有章节
+</string>
+    <string name="player_section_tuning">
+视频和音频调整
+</string>
+    <string name="player_action_video_tuning">
+图片和 HDR 调整
+</string>
+    <string name="player_picture_adjustments">
+画面调整
+</string>
+    <string name="player_pic_brightness">
+亮度
+</string>
+    <string name="player_pic_contrast">
+对比
+</string>
+    <string name="player_pic_saturation">
+饱和
+</string>
+    <string name="player_pic_gamma">
+伽玛
+</string>
+    <string name="player_pic_hue">
+色调
+</string>
+    <string name="player_hdr_tone_mapping">
+HDR 色调映射
+</string>
+    <string name="player_deband_title">
+解带
+</string>
+    <string name="player_reset_defaults">
+重置为默认值
+</string>
+    <string name="player_action_audio_tuning">
+音量增强和均衡器
+</string>
+    <string name="player_volume_boost_title">
+音量增强
+</string>
+    <string name="player_eq_title">
+音频均衡器
+</string>
+    <string name="player_eq_flat">
+平坦的
+</string>
+    <string name="player_eq_bass">
+低音增强
+</string>
+    <string name="player_eq_vocal">
+声乐
+</string>
+    <string name="player_eq_cinema">
+电影
+</string>
+    <string name="player_eq_night">
+夜晚
+</string>
+    <string name="player_eq_custom">
+风俗
+</string>
+    <string name="player_action_shaders">
+自定义 GLSL 着色器
+</string>
+    <string name="player_shaders_subtitle">
+导入和管理用户 .glsl 着色器（例如 Anime4K）
+</string>
+    <string name="player_shaders_import">
+导入 .glsl 着色器
+</string>
+    <string name="player_shaders_disable_all">
+禁用所有着色器
+</string>
+    <string name="player_shaders_empty">
+尚未导入自定义着色器
+</string>
+    <string name="player_shaders_imported">
+导入的着色器：%1$s
+</string>
+    <string name="player_shaders_import_error">
+导入着色器文件失败
+</string>
+    <string name="player_shaders_error_disabled">
+着色器编译失败 - 着色器自动禁用
+</string>
+    <string name="player_section_convenience">
+便利性和布局
+</string>
+    <string name="player_action_sleep_timer">
+睡眠定时器
+</string>
+    <string name="player_sleep_timer_off">
+离开
+</string>
+    <string name="player_sleep_timer_presets">
+定时器预设
+</string>
+    <string name="player_sleep_timer_end_of_video">
+当前视频结束
+</string>
+    <string name="player_sleep_timer_remaining">
+剩余：%1$s
+</string>
+    <string name="player_sleep_timer_extend_10m">
+延长+10分钟
+</string>
+    <string name="player_sleep_timer_cancel">
+取消睡眠定时器
+</string>
+    <string name="player_sleep_timer_expired">
+睡眠定时器结束 — 播放暂停
+</string>
+    <string name="player_sleep_badge_end">
+结尾
+</string>
+    <string name="player_action_history">
+播放历史记录
+</string>
+    <string name="player_history_empty">
+没有最近的视频播放历史记录
+</string>
+    <string name="player_history_clear_all">
+清除所有历史记录
+</string>
+    <string name="player_history_completed">
+完全的
+</string>
+    <string name="player_history_local_badge">
+当地的
+</string>
+    <string name="player_history_network_badge">
+网络
+</string>
+    <string name="player_history_file_missing">
+文件不再存在 - 从历史记录中删除
+</string>
+    <string name="player_action_customize_controls">
+自定义播放器控件
+</string>
+    <string name="player_layout_profile">
+布局简介
+</string>
+    <string name="player_layout_portrait">Portrait</string>
+    <string name="player_layout_landscape">
+景观
+</string>
+    <string name="player_layout_always_visible">
+始终可见
+</string>
+    <string name="player_layout_reset_default">
+重置为默认布局
+</string>
+    <string name="player_move_up">
+向上移动
+</string>
+    <string name="player_move_down">
+下移
+</string>
+    <string name="player_screen_lock">
+锁屏
+</string>
+    <string name="player_screen_unlock">
+开锁
+</string>
+    <string name="player_screen_unlocked">
+屏幕已解锁
+</string>
+    <string name="player_rotate_screen">
+旋转屏幕
+</string>
+    <string name="player_zoom_reset">
+重置
+</string>
+    <string name="settings_video_engine_title">
+视频播放引擎
+</string>
+    <string name="settings_resume_behavior_title">
+恢复视频播放
+</string>
+    <string name="settings_resume_always">
+始终恢复
+</string>
+    <string name="settings_resume_ask">
+恢复前询问
+</string>
+    <string name="settings_resume_never">
+从头开始
+</string>
+    <string name="settings_playback_history_subtitle">
+浏览并恢复最近播放的 100 个视频
+</string>
+    <string name="settings_customize_player_controls_subtitle">
+显示、隐藏和重新排序播放器按钮
+</string>
+    <string name="icon_media_engine">Player Engine</string>
+    <string name="icon_media_aspect">Aspect Ratio</string>
+    <string name="icon_media_lock">Screen Lock</string>
+    <string name="icon_media_unlock">Screen Unlock</string>
+    <string name="icon_media_rotate">Rotate Screen</string>
+    <string name="icon_media_ab_loop">A-B Loop</string>
+    <string name="icon_media_screenshot">Video Screenshot</string>
+    <string name="icon_media_tuning">Video Tuning</string>
+    <string name="icon_media_eq">Audio Equalizer</string>
+    <string name="icon_media_shaders">Custom Shaders</string>
+    <string name="icon_media_sleep_timer">Sleep Timer</string>
+    <string name="icon_media_history">Playback History</string>
+    <string name="icon_media_chapters">Chapters</string>
+    <string name="icon_media_frame_step">Frame Step</string>
+    <string name="icon_media_more">Player Tools Menu</string>
+    <string name="player_state_enabled">
+启用
+</string>
+    <string name="player_state_disabled">
+残疾人
+</string>
 </resources>
 
 

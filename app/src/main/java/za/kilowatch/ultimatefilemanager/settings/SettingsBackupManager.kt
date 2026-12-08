@@ -567,6 +567,36 @@ object SettingsBackupManager {
                 root.put("icon_files", iconFilesObj)
             }
 
+            // Export custom MPV GLSL shaders (base64) alongside ufm_player_prefs
+            if (selectedIds.contains("ufm_player_prefs")) {
+                val shaderDir = java.io.File(context.filesDir, za.kilowatch.ultimatefilemanager.viewer.tools.ShaderManager.SHADERS_DIR_NAME)
+                if (shaderDir.exists() && shaderDir.isDirectory) {
+                    val canonicalDir = shaderDir.canonicalFile
+                    val shaderFilesObj = JSONObject()
+                    var exportedCount = 0
+                    var exportedTotalBytes = 0L
+                    shaderDir.listFiles()?.forEach { file ->
+                        if (exportedCount >= za.kilowatch.ultimatefilemanager.viewer.tools.ShaderManifestCodec.MAX_SHADER_FILES) return@forEach
+                        if (!file.isFile || java.nio.file.Files.isSymbolicLink(file.toPath())) return@forEach
+                        val canonicalFile = file.canonicalFile
+                        if (!canonicalFile.path.startsWith(canonicalDir.path + java.io.File.separator)) return@forEach
+                        val len = canonicalFile.length()
+                        if (za.kilowatch.ultimatefilemanager.viewer.tools.ShaderManifestCodec.isSafeRelativeFileName(canonicalFile.name) &&
+                            len <= za.kilowatch.ultimatefilemanager.viewer.tools.ShaderManifestCodec.MAX_SHADER_BYTES &&
+                            exportedTotalBytes + len <= za.kilowatch.ultimatefilemanager.viewer.tools.ShaderManifestCodec.MAX_TOTAL_SHADER_BYTES
+                        ) {
+                            val b64 = android.util.Base64.encodeToString(canonicalFile.readBytes(), android.util.Base64.NO_WRAP)
+                            shaderFilesObj.put(canonicalFile.name, b64)
+                            exportedCount++
+                            exportedTotalBytes += len
+                        }
+                    }
+                    if (shaderFilesObj.length() > 0) {
+                        root.put("shader_files", shaderFilesObj)
+                    }
+                }
+            }
+
             val jsonString = root.toString(2)
             val encryptedData = if (password != null && password.isNotEmpty()) {
                 encryptBackupV3(jsonString, password)
@@ -959,6 +989,36 @@ object SettingsBackupManager {
                     // absolute paths stored in the prefs JSON need to be rewritten.
                     fixIconPathsInPrefs(context, "tile_icons_prefs", "tile_icons", "tile_icons")
                     fixIconPathsInPrefs(context, "icon_customization_prefs", "icon_overrides", "custom_icons")
+                }
+
+                // Restore custom MPV GLSL shader files (base64) with strict path-traversal validation
+                val shaderFilesObj = root.optJSONObject("shader_files")
+                if (shaderFilesObj != null) {
+                    val shaderDir = java.io.File(context.filesDir, za.kilowatch.ultimatefilemanager.viewer.tools.ShaderManager.SHADERS_DIR_NAME)
+                    shaderDir.mkdirs()
+                    val canonicalDir = shaderDir.canonicalFile
+                    val sKeys = shaderFilesObj.keys()
+                    var restoredCount = 0
+                    var restoredTotalBytes = 0L
+                    while (sKeys.hasNext() && restoredCount < za.kilowatch.ultimatefilemanager.viewer.tools.ShaderManifestCodec.MAX_SHADER_FILES) {
+                        val fileName = sKeys.next()
+                        if (!za.kilowatch.ultimatefilemanager.viewer.tools.ShaderManifestCodec.isSafeRelativeFileName(fileName)) continue
+                        try {
+                            val outFile = java.io.File(shaderDir, fileName).canonicalFile
+                            if (!outFile.path.startsWith(canonicalDir.path + java.io.File.separator)) continue
+                            val b64 = shaderFilesObj.getString(fileName)
+                            if (b64.length > za.kilowatch.ultimatefilemanager.viewer.tools.ShaderManifestCodec.MAX_SHADER_BYTES * 2) continue
+                            val bytes = android.util.Base64.decode(b64, android.util.Base64.NO_WRAP)
+                            if (restoredTotalBytes + bytes.size > za.kilowatch.ultimatefilemanager.viewer.tools.ShaderManifestCodec.MAX_TOTAL_SHADER_BYTES) break
+                            if (za.kilowatch.ultimatefilemanager.viewer.tools.ShaderManifestCodec.validateShaderBytes(bytes)) {
+                                outFile.writeBytes(bytes)
+                                restoredCount++
+                                restoredTotalBytes += bytes.size
+                            }
+                        } catch (e: Exception) {
+                            Log.w(TAG, "Failed to restore shader file: $fileName", e)
+                        }
+                    }
                 }
 
                 // Advanced Sync profiles — restore the full JSON file content

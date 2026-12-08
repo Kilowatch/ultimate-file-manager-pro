@@ -19829,6 +19829,334 @@ Kommaseparerade tillägg mappas till varje kategoriundermapp
     <string name="download_category_rules_saved">
 Kategoriregler sparade
 </string>
+
+    <!-- mpvRx-Level Dual-Engine Video Player -->
+    <string name="player_quick_menu_title">
+Spelarens verktyg
+</string>
+    <string name="player_section_engine">
+Uppspelningsmotor
+</string>
+    <string name="player_engine_mpv_pro">
+MPV Pro Engine (libmpv + libass)
+</string>
+    <string name="player_engine_standard">
+Standardmotor
+</string>
+    <string name="player_mpv_unavailable_fallback">
+MPV Pro Engine är inte tillgänglig på den här enheten — med standardmotor
+</string>
+    <string name="player_mpv_only_badge">
+MPV Pro
+</string>
+    <string name="player_decoder_mode_title">
+Videodekoderläge
+</string>
+    <string name="player_decoder_auto">Auto</string>
+    <string name="player_decoder_hw">
+HW (MediaCodec)
+</string>
+    <string name="player_decoder_hw_plus">
+HW+ (Kopiera)
+</string>
+    <string name="player_decoder_sw">
+Programvara
+</string>
+    <string name="player_aspect_title">
+Bildförhållande och beskärning
+</string>
+    <string name="player_aspect_fit">
+Färdig
+</string>
+    <string name="player_aspect_fill">
+Fyll / Beskär
+</string>
+    <string name="player_aspect_stretch">
+Sträcka
+</string>
+    <string name="player_aspect_original">
+Original (1:1)
+</string>
+    <string name="player_section_playback_tools">
+Uppspelningskontroller
+</string>
+    <string name="player_action_speed">
+Uppspelningshastighet
+</string>
+    <string name="player_action_ab_loop">
+A-B loop
+</string>
+    <string name="player_ab_loop_off">
+Av
+</string>
+    <string name="player_ab_loop_set_a">
+Punkt A uppsättning
+</string>
+    <string name="player_ab_loop_active">
+Slinga A-B
+</string>
+    <string name="player_ab_loop_cleared">
+A-B slinga rensad
+</string>
+    <string name="player_action_frame_step_forward">
+Steg ram framåt (+1f)
+</string>
+    <string name="player_action_frame_step_backward">
+Steg ram bakåt (-1f)
+</string>
+    <string name="player_action_screenshot">
+Capture Frame Skärmdump
+</string>
+    <string name="player_screenshot_saved">
+Skärmdump sparad till Bilder/UFM Skärmdumpar
+</string>
+    <string name="player_screenshot_failed">
+Det gick inte att fånga videoramen
+</string>
+    <string name="player_section_sync_chapters">
+Undertexter, synkronisering och kapitel
+</string>
+    <string name="player_action_delay_sync">
+Ljud- och undertextfördröjning
+</string>
+    <string name="player_delay_sync_title">
+Synkronisering av ljud och undertexter
+</string>
+    <string name="player_subtitle_delay_label">
+Undertextfördröjning
+</string>
+    <string name="player_audio_delay_label">
+Ljudfördröjning
+</string>
+    <string name="player_action_load_ext_sub">
+Ladda extern undertext
+</string>
+    <string name="player_ext_sub_loaded">
+Extern undertext har laddats
+</string>
+    <string name="player_ext_sub_mpv_hint">
+Byt till MPV Pro Engine för att ladda godtyckliga externa undertextfiler
+</string>
+    <string name="player_action_chapters">
+Kapitel
+</string>
+    <string name="player_chapters_none">
+Inga kapitel
+</string>
+    <string name="player_section_tuning">
+Tuning av video och ljud
+</string>
+    <string name="player_action_video_tuning">
+Bild- och HDR-justering
+</string>
+    <string name="player_picture_adjustments">
+Bildjusteringar
+</string>
+    <string name="player_pic_brightness">
+Ljusstyrka
+</string>
+    <string name="player_pic_contrast">
+Kontrast
+</string>
+    <string name="player_pic_saturation">
+Mättnad
+</string>
+    <string name="player_pic_gamma">
+Gamma
+</string>
+    <string name="player_pic_hue">
+Nyans
+</string>
+    <string name="player_hdr_tone_mapping">
+HDR Tone-Mapping
+</string>
+    <string name="player_deband_title">
+Avbandning
+</string>
+    <string name="player_reset_defaults">
+Återställ till standardinställningar
+</string>
+    <string name="player_action_audio_tuning">
+Volume Boost &amp; Equalizer
+</string>
+    <string name="player_volume_boost_title">
+Volymhöjning
+</string>
+    <string name="player_eq_title">
+Audio Equalizer
+</string>
+    <string name="player_eq_flat">
+Platt
+</string>
+    <string name="player_eq_bass">
+Basförstärkning
+</string>
+    <string name="player_eq_vocal">
+Sång
+</string>
+    <string name="player_eq_cinema">
+Bio
+</string>
+    <string name="player_eq_night">
+Natt
+</string>
+    <string name="player_eq_custom">
+Beställnings
+</string>
+    <string name="player_action_shaders">
+Anpassade GLSL Shaders
+</string>
+    <string name="player_shaders_subtitle">
+Importera och hantera användarens .glsl shaders (t.ex. Anime4K)
+</string>
+    <string name="player_shaders_import">
+Importera .glsl Shader
+</string>
+    <string name="player_shaders_disable_all">
+Inaktivera alla shaders
+</string>
+    <string name="player_shaders_empty">
+Inga anpassade shaders har importerats än
+</string>
+    <string name="player_shaders_imported">
+Importerad skuggning: %1$s
+</string>
+    <string name="player_shaders_import_error">
+Det gick inte att importera skuggningsfil
+</string>
+    <string name="player_shaders_error_disabled">
+Shader misslyckades med att kompilera — shaders inaktiverades automatiskt
+</string>
+    <string name="player_section_convenience">
+Bekvämlighet &amp; layout
+</string>
+    <string name="player_action_sleep_timer">
+Insomningstimer
+</string>
+    <string name="player_sleep_timer_off">
+Av
+</string>
+    <string name="player_sleep_timer_presets">
+Timer förinställningar
+</string>
+    <string name="player_sleep_timer_end_of_video">
+Slut på aktuell video
+</string>
+    <string name="player_sleep_timer_remaining">
+Återstående: %1$s
+</string>
+    <string name="player_sleep_timer_extend_10m">
+Förläng +10 min
+</string>
+    <string name="player_sleep_timer_cancel">
+Avbryt insomningstimern
+</string>
+    <string name="player_sleep_timer_expired">
+Insomningstimern avslutad — uppspelningen pausad
+</string>
+    <string name="player_sleep_badge_end">
+Avsluta
+</string>
+    <string name="player_action_history">
+Uppspelningshistorik
+</string>
+    <string name="player_history_empty">
+Ingen senaste videouppspelningshistorik
+</string>
+    <string name="player_history_clear_all">
+Rensa all historik
+</string>
+    <string name="player_history_completed">
+Avslutad
+</string>
+    <string name="player_history_local_badge">
+Lokal
+</string>
+    <string name="player_history_network_badge">
+Nätverk
+</string>
+    <string name="player_history_file_missing">
+Filen finns inte längre – borttagen från historiken
+</string>
+    <string name="player_action_customize_controls">
+Anpassa spelarkontroller
+</string>
+    <string name="player_layout_profile">
+Layoutprofil
+</string>
+    <string name="player_layout_portrait">Portrait</string>
+    <string name="player_layout_landscape">
+Landskap
+</string>
+    <string name="player_layout_always_visible">
+Alltid synlig
+</string>
+    <string name="player_layout_reset_default">
+Återställ till standardlayout
+</string>
+    <string name="player_move_up">
+Flytta upp
+</string>
+    <string name="player_move_down">
+Flytta ner
+</string>
+    <string name="player_screen_lock">
+Låsskärm
+</string>
+    <string name="player_screen_unlock">
+Låsa upp
+</string>
+    <string name="player_screen_unlocked">
+Skärmen upplåst
+</string>
+    <string name="player_rotate_screen">
+Rotera skärmen
+</string>
+    <string name="player_zoom_reset">
+Återställa
+</string>
+    <string name="settings_video_engine_title">
+Motor för videouppspelning
+</string>
+    <string name="settings_resume_behavior_title">
+Återuppta videouppspelning
+</string>
+    <string name="settings_resume_always">
+Fortsätt alltid
+</string>
+    <string name="settings_resume_ask">
+Fråga innan du fortsätter
+</string>
+    <string name="settings_resume_never">
+Börja från början
+</string>
+    <string name="settings_playback_history_subtitle">
+Bläddra och återuppta dina senaste 100 spelade videor
+</string>
+    <string name="settings_customize_player_controls_subtitle">
+Visa, dölj och ändra ordning på spelarknappar
+</string>
+    <string name="icon_media_engine">Player Engine</string>
+    <string name="icon_media_aspect">Aspect Ratio</string>
+    <string name="icon_media_lock">Screen Lock</string>
+    <string name="icon_media_unlock">Screen Unlock</string>
+    <string name="icon_media_rotate">Rotate Screen</string>
+    <string name="icon_media_ab_loop">A-B Loop</string>
+    <string name="icon_media_screenshot">Video Screenshot</string>
+    <string name="icon_media_tuning">Video Tuning</string>
+    <string name="icon_media_eq">Audio Equalizer</string>
+    <string name="icon_media_shaders">Custom Shaders</string>
+    <string name="icon_media_sleep_timer">Sleep Timer</string>
+    <string name="icon_media_history">Playback History</string>
+    <string name="icon_media_chapters">Chapters</string>
+    <string name="icon_media_frame_step">Frame Step</string>
+    <string name="icon_media_more">Player Tools Menu</string>
+    <string name="player_state_enabled">
+Aktiverad
+</string>
+    <string name="player_state_disabled">
+Inaktiverad
+</string>
 </resources>
 
 

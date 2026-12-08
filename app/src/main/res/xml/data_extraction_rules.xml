@@ -26,6 +26,8 @@
         <exclude domain="file" path="rclone_encrypted.json"/>
         <exclude domain="file" path="online_storages.json"/>
         <exclude domain="database" path="ufm_downloads.db"/>
+        <exclude domain="database" path="ufm_playback_history.db"/>
+        <exclude domain="file" path="proxy_streaming_sessions.json"/>
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="acceptance_prefs.xml"/>
@@ -45,5 +47,7 @@
         <exclude domain="file" path="rclone_encrypted.json"/>
         <exclude domain="file" path="online_storages.json"/>
         <exclude domain="database" path="ufm_downloads.db"/>
+        <exclude domain="database" path="ufm_playback_history.db"/>
+        <exclude domain="file" path="proxy_streaming_sessions.json"/>
     </device-transfer>
 </data-extraction-rules>

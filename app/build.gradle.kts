@@ -535,6 +535,7 @@ licensee {
 
     // New additions
     allow("CC0-1.0")
+    allow("ISC")
     allowUrl("https://developer.android.com/studio/terms.html")
     allowUrl("https://www.bouncycastle.org/licence.html")
     allowUrl("https://www.gnu.org/licenses/lgpl.txt")

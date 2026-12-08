@@ -19858,6 +19858,334 @@ Varsayılanları Sıfırla
     <string name="download_category_rules_saved">
 Kategori kuralları kaydedildi
 </string>
+
+    <!-- mpvRx-Level Dual-Engine Video Player -->
+    <string name="player_quick_menu_title">
+Oyuncu Araçları
+</string>
+    <string name="player_section_engine">
+Oynatma Motoru
+</string>
+    <string name="player_engine_mpv_pro">
+MPV Pro Motoru (libmpv + libass)
+</string>
+    <string name="player_engine_standard">
+Standart Motor
+</string>
+    <string name="player_mpv_unavailable_fallback">
+MPV Pro Engine bu cihazda kullanılamıyor — Standard Engine kullanılıyor
+</string>
+    <string name="player_mpv_only_badge">
+MPV Pro
+</string>
+    <string name="player_decoder_mode_title">
+Video Kod Çözücü Modu
+</string>
+    <string name="player_decoder_auto">Auto</string>
+    <string name="player_decoder_hw">
+Donanım (Medya Kodlayıcısı)
+</string>
+    <string name="player_decoder_hw_plus">
+Donanım+ (Kopyalama)
+</string>
+    <string name="player_decoder_sw">
+Yazılım
+</string>
+    <string name="player_aspect_title">
+En Boy Oranı ve Kırpma
+</string>
+    <string name="player_aspect_fit">
+Yerleştirmek
+</string>
+    <string name="player_aspect_fill">
+Doldur / Kırp
+</string>
+    <string name="player_aspect_stretch">
+Uzatmak
+</string>
+    <string name="player_aspect_original">
+Orijinal (1:1)
+</string>
+    <string name="player_section_playback_tools">
+Oynatma Kontrolleri
+</string>
+    <string name="player_action_speed">
+Oynatma Hızı
+</string>
+    <string name="player_action_ab_loop">
+A-B Döngüsü
+</string>
+    <string name="player_ab_loop_off">
+Kapalı
+</string>
+    <string name="player_ab_loop_set_a">
+A noktası seti
+</string>
+    <string name="player_ab_loop_active">
+A-B döngüsü
+</string>
+    <string name="player_ab_loop_cleared">
+A-B döngüsü temizlendi
+</string>
+    <string name="player_action_frame_step_forward">
+Çerçeveyi İleriye Adımla (+1f)
+</string>
+    <string name="player_action_frame_step_backward">
+Çerçeveyi Geriye Adımla (-1f)
+</string>
+    <string name="player_action_screenshot">
+Çerçeve Ekran Görüntüsü Yakala
+</string>
+    <string name="player_screenshot_saved">
+Ekran görüntüsü Resimlere/UFM Ekran Görüntülerine kaydedildi
+</string>
+    <string name="player_screenshot_failed">
+Video karesi yakalanamıyor
+</string>
+    <string name="player_section_sync_chapters">
+Altyazılar, Senkronizasyon ve Bölümler
+</string>
+    <string name="player_action_delay_sync">
+Ses ve Altyazı Gecikmesi
+</string>
+    <string name="player_delay_sync_title">
+Ses ve Altyazı Senkronizasyonu
+</string>
+    <string name="player_subtitle_delay_label">
+Altyazı Gecikmesi
+</string>
+    <string name="player_audio_delay_label">
+Ses Gecikmesi
+</string>
+    <string name="player_action_load_ext_sub">
+Harici Altyazı Yükle
+</string>
+    <string name="player_ext_sub_loaded">
+Harici altyazı yüklendi
+</string>
+    <string name="player_ext_sub_mpv_hint">
+İsteğe bağlı harici altyazı dosyalarını yüklemek için MPV Pro Engine\'e geçin
+</string>
+    <string name="player_action_chapters">
+Bölümler
+</string>
+    <string name="player_chapters_none">
+Bölüm yok
+</string>
+    <string name="player_section_tuning">
+Video ve Ses Ayarlama
+</string>
+    <string name="player_action_video_tuning">
+Resim ve HDR Ayarlama
+</string>
+    <string name="player_picture_adjustments">
+Resim Ayarlamaları
+</string>
+    <string name="player_pic_brightness">
+Parlaklık
+</string>
+    <string name="player_pic_contrast">
+Zıtlık
+</string>
+    <string name="player_pic_saturation">
+Doygunluk
+</string>
+    <string name="player_pic_gamma">
+Gama
+</string>
+    <string name="player_pic_hue">
+renk tonu
+</string>
+    <string name="player_hdr_tone_mapping">
+HDR Ton Eşleme
+</string>
+    <string name="player_deband_title">
+Banttan çıkarma
+</string>
+    <string name="player_reset_defaults">
+Varsayılanlara Sıfırla
+</string>
+    <string name="player_action_audio_tuning">
+Ses Yükseltici ve Ekolayzer
+</string>
+    <string name="player_volume_boost_title">
+Ses Yükseltme
+</string>
+    <string name="player_eq_title">
+Ses Ekolayzer
+</string>
+    <string name="player_eq_flat">
+Düz
+</string>
+    <string name="player_eq_bass">
+Bas Güçlendirme
+</string>
+    <string name="player_eq_vocal">
+Vokal
+</string>
+    <string name="player_eq_cinema">
+Sinema
+</string>
+    <string name="player_eq_night">
+Gece
+</string>
+    <string name="player_eq_custom">
+Gelenek
+</string>
+    <string name="player_action_shaders">
+Özel GLSL Gölgelendiriciler
+</string>
+    <string name="player_shaders_subtitle">
+Kullanıcı .glsl gölgelendiricilerini içe aktarın ve yönetin (ör. Anime4K)
+</string>
+    <string name="player_shaders_import">
+.glsl Gölgelendiriciyi içe aktar
+</string>
+    <string name="player_shaders_disable_all">
+Tüm Gölgelendiricileri Devre Dışı Bırak
+</string>
+    <string name="player_shaders_empty">
+Henüz içe aktarılan özel gölgelendirici yok
+</string>
+    <string name="player_shaders_imported">
+İçe aktarılan gölgelendirici: %1$s
+</string>
+    <string name="player_shaders_import_error">
+Gölgelendirici dosyası içe aktarılamadı
+</string>
+    <string name="player_shaders_error_disabled">
+Gölgelendirici derlenemedi; gölgelendiriciler otomatik olarak devre dışı bırakıldı
+</string>
+    <string name="player_section_convenience">
+Kolaylık ve Düzen
+</string>
+    <string name="player_action_sleep_timer">
+Uyku Zamanlayıcısı
+</string>
+    <string name="player_sleep_timer_off">
+Kapalı
+</string>
+    <string name="player_sleep_timer_presets">
+Zamanlayıcı Ön Ayarları
+</string>
+    <string name="player_sleep_timer_end_of_video">
+Mevcut videonun sonu
+</string>
+    <string name="player_sleep_timer_remaining">
+Kalan: %1$s
+</string>
+    <string name="player_sleep_timer_extend_10m">
++10 dakikayı uzat
+</string>
+    <string name="player_sleep_timer_cancel">
+Uyku Zamanlayıcısını İptal Et
+</string>
+    <string name="player_sleep_timer_expired">
+Uyku zamanlayıcısı sona erdi — oynatma duraklatıldı
+</string>
+    <string name="player_sleep_badge_end">
+Son
+</string>
+    <string name="player_action_history">
+Oynatma Geçmişi
+</string>
+    <string name="player_history_empty">
+Yakın zamanda video oynatma geçmişi yok
+</string>
+    <string name="player_history_clear_all">
+Tüm Geçmişi Temizle
+</string>
+    <string name="player_history_completed">
+Tamamlanmış
+</string>
+    <string name="player_history_local_badge">
+Yerel
+</string>
+    <string name="player_history_network_badge">
+Ağ
+</string>
+    <string name="player_history_file_missing">
+Dosya artık mevcut değil; geçmişten kaldırıldı
+</string>
+    <string name="player_action_customize_controls">
+Oynatıcı Kontrollerini Özelleştirin
+</string>
+    <string name="player_layout_profile">
+Düzen Profili
+</string>
+    <string name="player_layout_portrait">Portrait</string>
+    <string name="player_layout_landscape">
+Manzara
+</string>
+    <string name="player_layout_always_visible">
+Her zaman görünür
+</string>
+    <string name="player_layout_reset_default">
+Varsayılan Düzene Sıfırla
+</string>
+    <string name="player_move_up">
+Yukarı Taşı
+</string>
+    <string name="player_move_down">
+Aşağı Taşı
+</string>
+    <string name="player_screen_lock">
+Kilit Ekranı
+</string>
+    <string name="player_screen_unlock">
+Kilidi aç
+</string>
+    <string name="player_screen_unlocked">
+Ekran kilidi açıldı
+</string>
+    <string name="player_rotate_screen">
+Ekranı Döndür
+</string>
+    <string name="player_zoom_reset">
+Sıfırla
+</string>
+    <string name="settings_video_engine_title">
+Video Oynatma Motoru
+</string>
+    <string name="settings_resume_behavior_title">
+Video Oynatmaya Devam Et
+</string>
+    <string name="settings_resume_always">
+Her zaman devam ettir
+</string>
+    <string name="settings_resume_ask">
+Devam etmeden önce sor
+</string>
+    <string name="settings_resume_never">
+Baştan başla
+</string>
+    <string name="settings_playback_history_subtitle">
+Oynatılan son 100 videonuza göz atın ve devam ettirin
+</string>
+    <string name="settings_customize_player_controls_subtitle">
+Oynatıcı düğmelerini gösterme, gizleme ve yeniden sıralama
+</string>
+    <string name="icon_media_engine">Player Engine</string>
+    <string name="icon_media_aspect">Aspect Ratio</string>
+    <string name="icon_media_lock">Screen Lock</string>
+    <string name="icon_media_unlock">Screen Unlock</string>
+    <string name="icon_media_rotate">Rotate Screen</string>
+    <string name="icon_media_ab_loop">A-B Loop</string>
+    <string name="icon_media_screenshot">Video Screenshot</string>
+    <string name="icon_media_tuning">Video Tuning</string>
+    <string name="icon_media_eq">Audio Equalizer</string>
+    <string name="icon_media_shaders">Custom Shaders</string>
+    <string name="icon_media_sleep_timer">Sleep Timer</string>
+    <string name="icon_media_history">Playback History</string>
+    <string name="icon_media_chapters">Chapters</string>
+    <string name="icon_media_frame_step">Frame Step</string>
+    <string name="icon_media_more">Player Tools Menu</string>
+    <string name="player_state_enabled">
+Etkinleştirilmiş
+</string>
+    <string name="player_state_disabled">
+Engelli
+</string>
 </resources>
 
 

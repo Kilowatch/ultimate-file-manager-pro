@@ -6,7 +6,7 @@
     ═══════════════════════════════════════════════════════════ -->
     <string name="policy_app_name">Ultimate File Manager Pro</string>
     <string name="policy_company">KiloWatch</string>
-    <string name="policy_last_updated">Last Updated: November 2026</string>
+    <string name="policy_last_updated">Last Updated: December 2026</string>
     <string name="policy_play_store_url">https://play.google.com/store/apps/details?id=za.kilowatch.ultimatefilemanager</string>
     <string name="policy_contact_email">support@kilowatch.co.za</string>
 
@@ -262,6 +262,13 @@
         <item>jaudiotagger (com.github.AdrienPoupa:jaudiotagger) — audio tagging library for reading and editing metadata and cover art across MP3, FLAC, M4A, OGG, OPUS, WAV, and WMA formats. (LGPL-3.0 / LGPL-2.1)</item>
         <item>AndroidX WebKit (androidx.webkit) — library providing WebViewAssetLoader for secure, local-only rendering of SMIL animated SVG/SVGZ files in UFM Media Player without external network access or file-scheme vulnerabilities. (Apache-2.0)</item>
         <item>libtorrent4j (org.libtorrent4j) — Java and Kotlin JNI wrapper around Rasterbar libtorrent for zero-seeding peer-to-peer BitTorrent downloading. (BSD-3-Clause / MIT)</item>
+        <item>libmpv 0.41.0 (mpv-player/mpv) — high-performance native video playback engine supporting hardware/software decoding, HDR tone-mapping, debanding, chapters, and custom GLSL shaders. (LGPL-2.1-or-later)</item>
+        <item>libass 0.17.5 (libass/libass) — portable ASS/SSA styled subtitle renderer with embedded font and dual-subtitle support. (ISC)</item>
+        <item>FFmpeg 8.1.2 (ffmpeg.org) — LGPL multimedia framework for audio/video demuxing, decoding, and stream utilities. (LGPL-2.1-or-later)</item>
+        <item>libplacebo 7.351.0 (code.videolan.org/videolan/libplacebo) — GPU-accelerated video rendering, HDR tone-mapping, and custom shader pipeline used by libmpv. (LGPL-2.1-or-later)</item>
+        <item>FreeType 2.13.3 (freetype.org) — font rendering engine used by libass for embedded subtitle fonts. (FTL / GPL-2.0)</item>
+        <item>FriBidi 1.0.16 (github.com/fribidi/fribidi) — Unicode Bidirectional Algorithm implementation used by libass for RTL subtitles. (LGPL-2.1-or-later)</item>
+        <item>HarfBuzz 10.4.0 (harfbuzz.github.io) — OpenType text shaping engine used by libass for complex subtitle scripts. (MIT)</item>
     </string-array>
 
     <!-- Contact items (Section 11) -->

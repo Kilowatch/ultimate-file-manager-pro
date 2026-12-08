@@ -19858,6 +19858,334 @@ URL-адрес реферера (необязательно)
     <string name="download_category_rules_saved">
 Правила категории сохранены.
 </string>
+
+    <!-- mpvRx-Level Dual-Engine Video Player -->
+    <string name="player_quick_menu_title">
+Инструменты игрока
+</string>
+    <string name="player_section_engine">
+Механизм воспроизведения
+</string>
+    <string name="player_engine_mpv_pro">
+MPV Pro Engine (libmpv + libass)
+</string>
+    <string name="player_engine_standard">
+Стандартный двигатель
+</string>
+    <string name="player_mpv_unavailable_fallback">
+MPV Pro Engine недоступен на этом устройстве — используется Standard Engine.
+</string>
+    <string name="player_mpv_only_badge">
+МПВ Про
+</string>
+    <string name="player_decoder_mode_title">
+Режим видеодекодера
+</string>
+    <string name="player_decoder_auto">Auto</string>
+    <string name="player_decoder_hw">
+Аппаратное обеспечение (Медиакодек)
+</string>
+    <string name="player_decoder_hw_plus">
+HW+ (Копировать)
+</string>
+    <string name="player_decoder_sw">
+Программное обеспечение
+</string>
+    <string name="player_aspect_title">
+Соотношение сторон и кадрирование
+</string>
+    <string name="player_aspect_fit">
+Соответствовать
+</string>
+    <string name="player_aspect_fill">
+Заполнить/обрезать
+</string>
+    <string name="player_aspect_stretch">
+Потягиваться
+</string>
+    <string name="player_aspect_original">
+Оригинал (1:1)
+</string>
+    <string name="player_section_playback_tools">
+Элементы управления воспроизведением
+</string>
+    <string name="player_action_speed">
+Скорость воспроизведения
+</string>
+    <string name="player_action_ab_loop">
+Петля A-B
+</string>
+    <string name="player_ab_loop_off">
+Выключенный
+</string>
+    <string name="player_ab_loop_set_a">
+Набор точек А
+</string>
+    <string name="player_ab_loop_active">
+Цикл A-B
+</string>
+    <string name="player_ab_loop_cleared">
+Петля A-B очищена
+</string>
+    <string name="player_action_frame_step_forward">
+Шаг вперед (+1f)
+</string>
+    <string name="player_action_frame_step_backward">
+Шаг кадра назад (-1f)
+</string>
+    <string name="player_action_screenshot">
+Скриншот кадра захвата
+</string>
+    <string name="player_screenshot_saved">
+Скриншот сохранен в папке «Изображения/скриншоты UFM».
+</string>
+    <string name="player_screenshot_failed">
+Невозможно захватить видеокадр
+</string>
+    <string name="player_section_sync_chapters">
+Субтитры, синхронизация и главы
+</string>
+    <string name="player_action_delay_sync">
+Задержка звука и субтитров
+</string>
+    <string name="player_delay_sync_title">
+Синхронизация аудио и субтитров
+</string>
+    <string name="player_subtitle_delay_label">
+Задержка субтитров
+</string>
+    <string name="player_audio_delay_label">
+Задержка звука
+</string>
+    <string name="player_action_load_ext_sub">
+Загрузить внешние субтитры
+</string>
+    <string name="player_ext_sub_loaded">
+Внешний субтитр загружен.
+</string>
+    <string name="player_ext_sub_mpv_hint">
+Переключитесь на MPV Pro Engine для загрузки произвольных внешних файлов субтитров.
+</string>
+    <string name="player_action_chapters">
+Главы
+</string>
+    <string name="player_chapters_none">
+Нет глав
+</string>
+    <string name="player_section_tuning">
+Настройка видео и аудио
+</string>
+    <string name="player_action_video_tuning">
+Настройка изображения и HDR
+</string>
+    <string name="player_picture_adjustments">
+Регулировка изображения
+</string>
+    <string name="player_pic_brightness">
+Яркость
+</string>
+    <string name="player_pic_contrast">
+Контраст
+</string>
+    <string name="player_pic_saturation">
+Насыщенность
+</string>
+    <string name="player_pic_gamma">
+Гамма
+</string>
+    <string name="player_pic_hue">
+Хюэ
+</string>
+    <string name="player_hdr_tone_mapping">
+HDR-тонирование
+</string>
+    <string name="player_deband_title">
+Дебандинг
+</string>
+    <string name="player_reset_defaults">
+Сброс к настройкам по умолчанию
+</string>
+    <string name="player_action_audio_tuning">
+Увеличение громкости и эквалайзер
+</string>
+    <string name="player_volume_boost_title">
+Увеличение громкости
+</string>
+    <string name="player_eq_title">
+Аудио эквалайзер
+</string>
+    <string name="player_eq_flat">
+Плоский
+</string>
+    <string name="player_eq_bass">
+Усиление басов
+</string>
+    <string name="player_eq_vocal">
+Вокал
+</string>
+    <string name="player_eq_cinema">
+Кино
+</string>
+    <string name="player_eq_night">
+Ночь
+</string>
+    <string name="player_eq_custom">
+Обычай
+</string>
+    <string name="player_action_shaders">
+Пользовательские шейдеры GLSL
+</string>
+    <string name="player_shaders_subtitle">
+Импортируйте пользовательские шейдеры .glsl и управляйте ими (например, Anime4K).
+</string>
+    <string name="player_shaders_import">
+Импортировать шейдер .glsl
+</string>
+    <string name="player_shaders_disable_all">
+Отключить все шейдеры
+</string>
+    <string name="player_shaders_empty">
+Пользовательские шейдеры пока не импортированы.
+</string>
+    <string name="player_shaders_imported">
+Импортированный шейдер: %1$s
+</string>
+    <string name="player_shaders_import_error">
+Не удалось импортировать файл шейдера.
+</string>
+    <string name="player_shaders_error_disabled">
+Не удалось скомпилировать шейдер — шейдеры отключены автоматически.
+</string>
+    <string name="player_section_convenience">
+Удобство и планировка
+</string>
+    <string name="player_action_sleep_timer">
+Таймер сна
+</string>
+    <string name="player_sleep_timer_off">
+Выключенный
+</string>
+    <string name="player_sleep_timer_presets">
+Предустановки таймера
+</string>
+    <string name="player_sleep_timer_end_of_video">
+Конец текущего видео
+</string>
+    <string name="player_sleep_timer_remaining">
+Осталось: %1$s
+</string>
+    <string name="player_sleep_timer_extend_10m">
+Продлить +10 мин.
+</string>
+    <string name="player_sleep_timer_cancel">
+Отменить таймер сна
+</string>
+    <string name="player_sleep_timer_expired">
+Таймер сна закончился — воспроизведение приостановлено
+</string>
+    <string name="player_sleep_badge_end">
+Конец
+</string>
+    <string name="player_action_history">
+История воспроизведения
+</string>
+    <string name="player_history_empty">
+Нет недавней истории воспроизведения видео
+</string>
+    <string name="player_history_clear_all">
+Очистить всю историю
+</string>
+    <string name="player_history_completed">
+Завершенный
+</string>
+    <string name="player_history_local_badge">
+Местный
+</string>
+    <string name="player_history_network_badge">
+Сеть
+</string>
+    <string name="player_history_file_missing">
+Файл больше не существует — удален из истории
+</string>
+    <string name="player_action_customize_controls">
+Настройте элементы управления игроком
+</string>
+    <string name="player_layout_profile">
+Профиль макета
+</string>
+    <string name="player_layout_portrait">Portrait</string>
+    <string name="player_layout_landscape">
+Пейзаж
+</string>
+    <string name="player_layout_always_visible">
+Всегда виден
+</string>
+    <string name="player_layout_reset_default">
+Сброс к макету по умолчанию
+</string>
+    <string name="player_move_up">
+Двигаться вверх
+</string>
+    <string name="player_move_down">
+Вниз
+</string>
+    <string name="player_screen_lock">
+Экран блокировки
+</string>
+    <string name="player_screen_unlock">
+Разблокировать
+</string>
+    <string name="player_screen_unlocked">
+Экран разблокирован
+</string>
+    <string name="player_rotate_screen">
+Поворот экрана
+</string>
+    <string name="player_zoom_reset">
+Перезагрузить
+</string>
+    <string name="settings_video_engine_title">
+Механизм воспроизведения видео
+</string>
+    <string name="settings_resume_behavior_title">
+Возобновить воспроизведение видео
+</string>
+    <string name="settings_resume_always">
+Всегда возобновлять
+</string>
+    <string name="settings_resume_ask">
+Спросите, прежде чем продолжить
+</string>
+    <string name="settings_resume_never">
+Начать с начала
+</string>
+    <string name="settings_playback_history_subtitle">
+Просмотрите и возобновите просмотр последних 100 видео.
+</string>
+    <string name="settings_customize_player_controls_subtitle">
+Показать, скрыть и изменить порядок кнопок проигрывателя
+</string>
+    <string name="icon_media_engine">Player Engine</string>
+    <string name="icon_media_aspect">Aspect Ratio</string>
+    <string name="icon_media_lock">Screen Lock</string>
+    <string name="icon_media_unlock">Screen Unlock</string>
+    <string name="icon_media_rotate">Rotate Screen</string>
+    <string name="icon_media_ab_loop">A-B Loop</string>
+    <string name="icon_media_screenshot">Video Screenshot</string>
+    <string name="icon_media_tuning">Video Tuning</string>
+    <string name="icon_media_eq">Audio Equalizer</string>
+    <string name="icon_media_shaders">Custom Shaders</string>
+    <string name="icon_media_sleep_timer">Sleep Timer</string>
+    <string name="icon_media_history">Playback History</string>
+    <string name="icon_media_chapters">Chapters</string>
+    <string name="icon_media_frame_step">Frame Step</string>
+    <string name="icon_media_more">Player Tools Menu</string>
+    <string name="player_state_enabled">
+Включено
+</string>
+    <string name="player_state_disabled">
+Неполноценный
+</string>
 </resources>
 
 

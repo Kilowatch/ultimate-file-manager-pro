@@ -484,7 +484,7 @@ class IconCustomizationActivity : AppCompatActivity() {
             "settings", getString(R.string.category_settings), settingsIcons
         ))
 
-        // Media Player (10)
+        // Media Player (26)
         categories.add(IconCategoryData(
             "media_player", getString(R.string.category_media_player), listOf(
                 IconItemData("media_play", getString(R.string.icon_media_play), R.drawable.ic_play, emptyList()),
@@ -497,7 +497,22 @@ class IconCustomizationActivity : AppCompatActivity() {
                 IconItemData("media_fullscreen", getString(R.string.icon_media_fullscreen), R.drawable.ic_fullscreen, emptyList()),
                 IconItemData("media_fullscreen_exit", getString(R.string.icon_media_fullscreen_exit), R.drawable.ic_fullscreen_exit, emptyList()),
                 IconItemData("media_volume", getString(R.string.icon_media_volume), R.drawable.ic_volume_down, emptyList()),
-                IconItemData("media_volume_off", getString(R.string.icon_media_volume_off), R.drawable.ic_volume_off, emptyList())
+                IconItemData("media_volume_off", getString(R.string.icon_media_volume_off), R.drawable.ic_volume_off, emptyList()),
+                IconItemData("media_engine", getString(R.string.icon_media_engine), R.drawable.ic_player_engine, emptyList()),
+                IconItemData("media_aspect", getString(R.string.icon_media_aspect), R.drawable.ic_player_aspect, emptyList()),
+                IconItemData("media_lock", getString(R.string.icon_media_lock), R.drawable.ic_player_lock, emptyList()),
+                IconItemData("media_unlock", getString(R.string.icon_media_unlock), R.drawable.ic_player_unlock, emptyList()),
+                IconItemData("media_rotate", getString(R.string.icon_media_rotate), R.drawable.ic_player_rotate, emptyList()),
+                IconItemData("media_ab_loop", getString(R.string.icon_media_ab_loop), R.drawable.ic_player_ab_loop, emptyList()),
+                IconItemData("media_screenshot", getString(R.string.icon_media_screenshot), R.drawable.ic_player_screenshot, emptyList()),
+                IconItemData("media_tuning", getString(R.string.icon_media_tuning), R.drawable.ic_player_tuning, emptyList()),
+                IconItemData("media_eq", getString(R.string.icon_media_eq), R.drawable.ic_player_eq, emptyList()),
+                IconItemData("media_shaders", getString(R.string.icon_media_shaders), R.drawable.ic_player_shaders, emptyList()),
+                IconItemData("media_sleep_timer", getString(R.string.icon_media_sleep_timer), R.drawable.ic_player_sleep_timer, emptyList()),
+                IconItemData("media_history", getString(R.string.icon_media_history), R.drawable.ic_player_history, emptyList()),
+                IconItemData("media_chapters", getString(R.string.icon_media_chapters), R.drawable.ic_player_chapters, emptyList()),
+                IconItemData("media_frame_step", getString(R.string.icon_media_frame_step), R.drawable.ic_player_frame_step, emptyList()),
+                IconItemData("media_more", getString(R.string.icon_media_more), R.drawable.ic_player_more, emptyList())
             )
         ))
 

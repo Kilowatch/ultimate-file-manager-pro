@@ -11,7 +11,7 @@ Ultimate File Manager Pro
 KiloWatch
 </string>
     <string name="policy_last_updated">
-Terakhir Diperbarui: November 2026
+Terakhir Diperbarui: Desember 2026
 </string>
     <string name="policy_play_store_url">
 https://play.google.com/store/apps/details?id=za.kilowatch.ultimatefilemanager
@@ -681,6 +681,27 @@ AndroidX WebKit (androidx.webkit) — pustaka yang menyediakan WebViewAssetLoade
 </item>
         <item>
 libtorrent4j (org.libtorrent4j) — Java dan Kotlin JNI membungkus Rasterbar libtorrent untuk pengunduhan BitTorrent peer-to-peer tanpa penyemaian. (Klausul BSD-3 / MIT)
+</item>
+        <item>
+libmpv 0.41.0 (mpv-player/mpv) — mesin pemutaran video asli berkinerja tinggi yang mendukung decoding perangkat keras/perangkat lunak, pemetaan nada HDR, debanding, chapter, dan shader GLSL khusus. (LGPL-2.1-atau-lebih baru)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) — penyaji subtitle bergaya ASS/SSA portabel dengan font tertanam dan dukungan subtitle ganda. (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) — Kerangka kerja multimedia LGPL untuk demuxing audio/video, decoding, dan utilitas streaming. (LGPL-2.1-atau-lebih baru)
+</item>
+        <item>
+libplacebo 7.351.0 (code.videolan.org/videolan/libplacebo) — Render video dengan akselerasi GPU, pemetaan nada HDR, dan pipeline shader khusus yang digunakan oleh libmpv. (LGPL-2.1-atau-lebih baru)
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org) — mesin rendering font yang digunakan oleh libass untuk font subtitle yang disematkan. (FTL/GPL-2.0)
+</item>
+        <item>
+FriBidi 1.0.16 (github.com/fribidi/fribidi) — Implementasi Algoritma Dua Arah Unicode yang digunakan oleh libass untuk subtitle RTL. (LGPL-2.1-atau-lebih baru)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz.github.io) — Mesin pembentuk teks OpenType yang digunakan oleh libass untuk skrip subtitle yang kompleks. (MIT)
 </item>
     </string-array>
 

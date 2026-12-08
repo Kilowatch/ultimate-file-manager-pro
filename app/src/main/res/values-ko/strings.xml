@@ -19858,6 +19858,334 @@ Wi-Fi/이더넷 전용
     <string name="download_category_rules_saved">
 카테고리 규칙이 저장되었습니다.
 </string>
+
+    <!-- mpvRx-Level Dual-Engine Video Player -->
+    <string name="player_quick_menu_title">
+플레이어 도구
+</string>
+    <string name="player_section_engine">
+재생 엔진
+</string>
+    <string name="player_engine_mpv_pro">
+MPV Pro 엔진(libmpv + libass)
+</string>
+    <string name="player_engine_standard">
+표준 엔진
+</string>
+    <string name="player_mpv_unavailable_fallback">
+이 장치에서는 MPV Pro 엔진을 사용할 수 없습니다 — 표준 엔진 사용
+</string>
+    <string name="player_mpv_only_badge">
+MPV 프로
+</string>
+    <string name="player_decoder_mode_title">
+비디오 디코더 모드
+</string>
+    <string name="player_decoder_auto">Auto</string>
+    <string name="player_decoder_hw">
+HW(미디어 코덱)
+</string>
+    <string name="player_decoder_hw_plus">
+HW+(복사)
+</string>
+    <string name="player_decoder_sw">
+소프트웨어
+</string>
+    <string name="player_aspect_title">
+종횡비 및 자르기
+</string>
+    <string name="player_aspect_fit">
+맞다
+</string>
+    <string name="player_aspect_fill">
+채우기 / 자르기
+</string>
+    <string name="player_aspect_stretch">
+뻗기
+</string>
+    <string name="player_aspect_original">
+원본(1:1)
+</string>
+    <string name="player_section_playback_tools">
+재생 제어
+</string>
+    <string name="player_action_speed">
+재생 속도
+</string>
+    <string name="player_action_ab_loop">
+A-B 루프
+</string>
+    <string name="player_ab_loop_off">
+끄다
+</string>
+    <string name="player_ab_loop_set_a">
+포인트 A 세트
+</string>
+    <string name="player_ab_loop_active">
+A-B 반복
+</string>
+    <string name="player_ab_loop_cleared">
+A-B 루프가 지워졌습니다.
+</string>
+    <string name="player_action_frame_step_forward">
+프레임 앞으로 단계(+1f)
+</string>
+    <string name="player_action_frame_step_backward">
+프레임을 뒤로 단계(-1f)
+</string>
+    <string name="player_action_screenshot">
+프레임 스크린샷 캡처
+</string>
+    <string name="player_screenshot_saved">
+사진/UFM 스크린샷에 저장된 스크린샷
+</string>
+    <string name="player_screenshot_failed">
+비디오 프레임을 캡처할 수 없습니다
+</string>
+    <string name="player_section_sync_chapters">
+자막, 동기화 및 챕터
+</string>
+    <string name="player_action_delay_sync">
+오디오 및 자막 지연
+</string>
+    <string name="player_delay_sync_title">
+오디오 및 자막 동기화
+</string>
+    <string name="player_subtitle_delay_label">
+자막 지연
+</string>
+    <string name="player_audio_delay_label">
+오디오 지연
+</string>
+    <string name="player_action_load_ext_sub">
+외부 자막 로드
+</string>
+    <string name="player_ext_sub_loaded">
+외부 자막이 로드되었습니다.
+</string>
+    <string name="player_ext_sub_mpv_hint">
+임의의 외부 자막 파일을 로드하려면 MPV Pro 엔진으로 전환하세요.
+</string>
+    <string name="player_action_chapters">
+장
+</string>
+    <string name="player_chapters_none">
+챕터 없음
+</string>
+    <string name="player_section_tuning">
+비디오 및 오디오 튜닝
+</string>
+    <string name="player_action_video_tuning">
+사진 및 HDR 조정
+</string>
+    <string name="player_picture_adjustments">
+그림 조정
+</string>
+    <string name="player_pic_brightness">
+명도
+</string>
+    <string name="player_pic_contrast">
+차이
+</string>
+    <string name="player_pic_saturation">
+포화
+</string>
+    <string name="player_pic_gamma">
+감마
+</string>
+    <string name="player_pic_hue">
+색조
+</string>
+    <string name="player_hdr_tone_mapping">
+HDR 톤 매핑
+</string>
+    <string name="player_deband_title">
+밴드 해제
+</string>
+    <string name="player_reset_defaults">
+기본값으로 재설정
+</string>
+    <string name="player_action_audio_tuning">
+볼륨 부스트 및 이퀄라이저
+</string>
+    <string name="player_volume_boost_title">
+볼륨 부스트
+</string>
+    <string name="player_eq_title">
+오디오 이퀄라이저
+</string>
+    <string name="player_eq_flat">
+평평한
+</string>
+    <string name="player_eq_bass">
+베이스 부스트
+</string>
+    <string name="player_eq_vocal">
+보컬
+</string>
+    <string name="player_eq_cinema">
+영화
+</string>
+    <string name="player_eq_night">
+밤
+</string>
+    <string name="player_eq_custom">
+관습
+</string>
+    <string name="player_action_shaders">
+맞춤형 GLSL 셰이더
+</string>
+    <string name="player_shaders_subtitle">
+사용자 .glsl 셰이더 가져오기 및 관리(예: Anime4K)
+</string>
+    <string name="player_shaders_import">
+.glsl 셰이더 가져오기
+</string>
+    <string name="player_shaders_disable_all">
+모든 셰이더 비활성화
+</string>
+    <string name="player_shaders_empty">
+아직 가져온 커스텀 셰이더가 없습니다.
+</string>
+    <string name="player_shaders_imported">
+가져온 셰이더: %1$s
+</string>
+    <string name="player_shaders_import_error">
+셰이더 파일을 가져오지 못했습니다.
+</string>
+    <string name="player_shaders_error_disabled">
+셰이더 컴파일 실패 - 셰이더가 자동으로 비활성화됨
+</string>
+    <string name="player_section_convenience">
+편의성 및 레이아웃
+</string>
+    <string name="player_action_sleep_timer">
+수면 타이머
+</string>
+    <string name="player_sleep_timer_off">
+끄다
+</string>
+    <string name="player_sleep_timer_presets">
+타이머 사전 설정
+</string>
+    <string name="player_sleep_timer_end_of_video">
+현재 영상 끝
+</string>
+    <string name="player_sleep_timer_remaining">
+남은 시간: %1$s
+</string>
+    <string name="player_sleep_timer_extend_10m">
++10분 연장
+</string>
+    <string name="player_sleep_timer_cancel">
+수면 타이머 취소
+</string>
+    <string name="player_sleep_timer_expired">
+취침 타이머 종료됨 - 재생이 일시 중지되었습니다.
+</string>
+    <string name="player_sleep_badge_end">
+끝
+</string>
+    <string name="player_action_history">
+재생 기록
+</string>
+    <string name="player_history_empty">
+최근 동영상 재생 기록이 없습니다.
+</string>
+    <string name="player_history_clear_all">
+모든 기록 지우기
+</string>
+    <string name="player_history_completed">
+완전한
+</string>
+    <string name="player_history_local_badge">
+현지의
+</string>
+    <string name="player_history_network_badge">
+회로망
+</string>
+    <string name="player_history_file_missing">
+파일이 더 이상 존재하지 않습니다. 기록에서 제거되었습니다.
+</string>
+    <string name="player_action_customize_controls">
+플레이어 컨트롤 사용자 정의
+</string>
+    <string name="player_layout_profile">
+레이아웃 프로필
+</string>
+    <string name="player_layout_portrait">Portrait</string>
+    <string name="player_layout_landscape">
+풍경
+</string>
+    <string name="player_layout_always_visible">
+항상 표시
+</string>
+    <string name="player_layout_reset_default">
+기본 레이아웃으로 재설정
+</string>
+    <string name="player_move_up">
+위로 이동
+</string>
+    <string name="player_move_down">
+아래로 이동
+</string>
+    <string name="player_screen_lock">
+잠금 화면
+</string>
+    <string name="player_screen_unlock">
+터놓다
+</string>
+    <string name="player_screen_unlocked">
+화면 잠금 해제됨
+</string>
+    <string name="player_rotate_screen">
+화면 회전
+</string>
+    <string name="player_zoom_reset">
+다시 놓기
+</string>
+    <string name="settings_video_engine_title">
+비디오 재생 엔진
+</string>
+    <string name="settings_resume_behavior_title">
+비디오 재생 재개
+</string>
+    <string name="settings_resume_always">
+항상 재개
+</string>
+    <string name="settings_resume_ask">
+재개하기 전에 물어보세요
+</string>
+    <string name="settings_resume_never">
+처음부터 시작하세요
+</string>
+    <string name="settings_playback_history_subtitle">
+최근 재생한 100개의 동영상을 찾아보고 재개하세요.
+</string>
+    <string name="settings_customize_player_controls_subtitle">
+플레이어 버튼 표시, 숨기기 및 재정렬
+</string>
+    <string name="icon_media_engine">Player Engine</string>
+    <string name="icon_media_aspect">Aspect Ratio</string>
+    <string name="icon_media_lock">Screen Lock</string>
+    <string name="icon_media_unlock">Screen Unlock</string>
+    <string name="icon_media_rotate">Rotate Screen</string>
+    <string name="icon_media_ab_loop">A-B Loop</string>
+    <string name="icon_media_screenshot">Video Screenshot</string>
+    <string name="icon_media_tuning">Video Tuning</string>
+    <string name="icon_media_eq">Audio Equalizer</string>
+    <string name="icon_media_shaders">Custom Shaders</string>
+    <string name="icon_media_sleep_timer">Sleep Timer</string>
+    <string name="icon_media_history">Playback History</string>
+    <string name="icon_media_chapters">Chapters</string>
+    <string name="icon_media_frame_step">Frame Step</string>
+    <string name="icon_media_more">Player Tools Menu</string>
+    <string name="player_state_enabled">
+활성화됨
+</string>
+    <string name="player_state_disabled">
+장애가 있는
+</string>
 </resources>
 
 

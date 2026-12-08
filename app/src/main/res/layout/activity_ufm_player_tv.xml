@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="@color/ufm_background">
 
-    <!-- Video Surface -->
+    <!-- Video Surface (Standard Engine) -->
     <androidx.media3.ui.PlayerView
         android:id="@+id/playerView"
         android:layout_width="match_parent"
@@ -18,6 +18,15 @@
         app:surface_type="surface_view"
         app:resize_mode="fit"
         android:focusable="false" />
+
+    <!-- Video Surface (MPV Pro Engine — libmpv + libass) -->
+    <SurfaceView
+        android:id="@+id/mpvSurfaceView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:focusable="false"
+        android:visibility="gone" />
 
     <!-- SVG Animation Player Surface -->
     <za.kilowatch.ultimatefilemanager.viewer.SvgAnimationPlayerView
@@ -113,12 +122,53 @@
             android:marqueeRepeatLimit="marquee_forever"
             android:singleLine="true"
             android:scrollHorizontally="true"
-            android:focusable="true"
-            android:focusableInTouchMode="true"
-            android:text="Media Title"
+            android:focusable="false"
+            android:text="@string/app_name"
             android:textColor="?android:attr/textColorPrimary"
             android:textSize="22sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtEngineBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="12dp"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="5dp"
+            android:background="@drawable/bg_tv_side_dock"
+            android:textColor="#FBBF24"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/txtSleepTimerBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="8dp"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="5dp"
+            android:background="@drawable/bg_tv_side_dock"
+            android:textColor="@android:color/white"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/txtAbLoopBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="8dp"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="5dp"
+            android:background="@drawable/bg_tv_side_dock"
+            android:textColor="#38BDF8"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- Side Controls Dock (Left) for TV -->
@@ -135,14 +185,31 @@
         android:elevation="8dp">
 
         <ImageButton
-            android:id="@+id/btnSubtitles"
+            android:id="@+id/btnQuickMenu"
             android:layout_width="44dp"
             android:layout_height="44dp"
             android:padding="10dp"
             android:scaleType="fitCenter"
             android:background="@drawable/tv_button_selector"
+            android:src="@drawable/ic_player_more"
+            app:tint="@color/selector_tv_icon_tint_yellow"
+            android:focusable="true"
+            android:nextFocusUp="@+id/btnBack"
+            android:nextFocusDown="@+id/btnSubtitles"
+            android:nextFocusRight="@+id/btnPrev"
+            android:contentDescription="@string/player_quick_menu_title" />
+
+        <ImageButton
+            android:id="@+id/btnSubtitles"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginTop="10dp"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:background="@drawable/tv_button_selector"
             android:src="@drawable/ic_subtitles"
             android:focusable="true"
+            android:nextFocusUp="@+id/btnQuickMenu"
             android:nextFocusDown="@+id/btnAudioTrack"
             android:nextFocusRight="@+id/btnPrev"
             android:contentDescription="@string/subtitles" />
@@ -203,8 +270,24 @@
             android:src="@drawable/ic_about"
             android:focusable="true"
             android:nextFocusUp="@+id/btnShuffle"
+            android:nextFocusDown="@+id/btnAspectMode"
             android:nextFocusRight="@+id/btnPrev"
             android:contentDescription="@string/video_info_title" />
+
+        <ImageButton
+            android:id="@+id/btnAspectMode"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginTop="10dp"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:background="@drawable/tv_button_selector"
+            android:src="@drawable/ic_player_aspect"
+            app:tint="@color/selector_tv_icon_tint_yellow"
+            android:focusable="true"
+            android:nextFocusUp="@+id/btnInfo"
+            android:nextFocusRight="@+id/btnPrev"
+            android:contentDescription="@string/player_aspect_title" />
 
         <!-- Dedicated SVG Animation Controls for TV -->
         <ImageButton
@@ -365,7 +448,7 @@
                 android:textSize="14sp"
                 android:fontFamily="monospace" />
 
-            <SeekBar
+            <za.kilowatch.ultimatefilemanager.viewer.EnhancedPlayerSeekBar
                 android:id="@+id/seekBar"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"

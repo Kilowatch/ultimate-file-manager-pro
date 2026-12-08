@@ -4324,5 +4324,117 @@
         "scm": {
             "url": "https://github.com/nomis/slf4j-android/"
         }
+    },
+    {
+        "groupId": "org.mpv",
+        "artifactId": "libmpv",
+        "version": "0.41.0",
+        "name": "libmpv",
+        "spdxLicenses": [
+            {
+                "identifier": "LGPL-2.1-or-later",
+                "name": "GNU Lesser General Public License v2.1 or later",
+                "url": "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/mpv-player/mpv"
+        }
+    },
+    {
+        "groupId": "org.libass",
+        "artifactId": "libass",
+        "version": "0.17.5",
+        "name": "libass",
+        "spdxLicenses": [
+            {
+                "identifier": "ISC",
+                "name": "ISC License",
+                "url": "https://opensource.org/license/isc-license-txt"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/libass/libass"
+        }
+    },
+    {
+        "groupId": "org.ffmpeg",
+        "artifactId": "ffmpeg",
+        "version": "8.1.2",
+        "name": "FFmpeg",
+        "spdxLicenses": [
+            {
+                "identifier": "LGPL-2.1-or-later",
+                "name": "GNU Lesser General Public License v2.1 or later",
+                "url": "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html"
+            }
+        ],
+        "scm": {
+            "url": "https://ffmpeg.org/"
+        }
+    },
+    {
+        "groupId": "org.videolan",
+        "artifactId": "libplacebo",
+        "version": "7.351.0",
+        "name": "libplacebo",
+        "spdxLicenses": [
+            {
+                "identifier": "LGPL-2.1-or-later",
+                "name": "GNU Lesser General Public License v2.1 or later",
+                "url": "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html"
+            }
+        ],
+        "scm": {
+            "url": "https://code.videolan.org/videolan/libplacebo"
+        }
+    },
+    {
+        "groupId": "org.freetype",
+        "artifactId": "freetype",
+        "version": "2.13.3",
+        "name": "FreeType",
+        "spdxLicenses": [
+            {
+                "identifier": "FTL",
+                "name": "Freetype Project License",
+                "url": "https://freetype.org/FTL.TXT"
+            }
+        ],
+        "scm": {
+            "url": "https://freetype.org/"
+        }
+    },
+    {
+        "groupId": "org.fribidi",
+        "artifactId": "fribidi",
+        "version": "1.0.16",
+        "name": "FriBidi",
+        "spdxLicenses": [
+            {
+                "identifier": "LGPL-2.1-or-later",
+                "name": "GNU Lesser General Public License v2.1 or later",
+                "url": "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/fribidi/fribidi"
+        }
+    },
+    {
+        "groupId": "org.harfbuzz",
+        "artifactId": "harfbuzz",
+        "version": "10.4.0",
+        "name": "HarfBuzz",
+        "spdxLicenses": [
+            {
+                "identifier": "MIT",
+                "name": "MIT License",
+                "url": "https://opensource.org/license/mit/"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/harfbuzz/harfbuzz"
+        }
     }
 ]

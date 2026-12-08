@@ -65,6 +65,10 @@ if (ANDROID_ABI STREQUAL "arm64-v8a" OR ANDROID_ABI STREQUAL "armeabi-v7a")
         ${CMAKE_CURRENT_SOURCE_DIR}/ffmpeg_include
     )
 
+    target_link_options(ffmpeg_jni PRIVATE
+        -Wl,-z,max-page-size=16384
+    )
+
     target_link_libraries(ffmpeg_jni
         avformat
         avcodec
@@ -74,6 +78,36 @@ if (ANDROID_ABI STREQUAL "arm64-v8a" OR ANDROID_ABI STREQUAL "armeabi-v7a")
         jnigraphics
         log
     )
+
+    # ── libmpv + libass JNI bridge (optional until built via scripts/build_mpv_android.sh) ──
+    set(MPV_SO "${FFMPEG_LIBS_DIR}/libmpv.so")
+    set(MPV_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/mpv_include/mpv/client.h")
+    if (EXISTS "${MPV_SO}" AND EXISTS "${MPV_HEADER}")
+        add_library(mpv SHARED IMPORTED)
+        set_target_properties(mpv PROPERTIES
+            IMPORTED_LOCATION "${MPV_SO}"
+        )
+
+        add_library(mpv_jni SHARED mpv_jni.cpp)
+        target_include_directories(mpv_jni PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/mpv_include
+            ${CMAKE_CURRENT_SOURCE_DIR}/ffmpeg_include
+        )
+        target_compile_options(mpv_jni PRIVATE
+            -std=c++17
+            -O2
+            -fvisibility=hidden
+        )
+        target_link_options(mpv_jni PRIVATE
+            -Wl,-z,max-page-size=16384
+        )
+        target_link_libraries(mpv_jni
+            mpv
+            avcodec
+            android
+            log
+        )
+    endif()
 endif()
 
 # ── LibRaw 0.22.3 shared library (CDDL-1.0 / LGPL-2.1) + JNI wrapper ────────

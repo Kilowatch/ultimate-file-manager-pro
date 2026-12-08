@@ -11,7 +11,7 @@ Ultimate File Manager Pro
 KiloWatch
 </string>
     <string name="policy_last_updated">
-Ultimo aggiornamento: novembre 2026
+Ultimo aggiornamento: dicembre 2026
 </string>
     <string name="policy_play_store_url">
 https://play.google.com/store/apps/details?id=za.kilowatch.ultimatefilemanager
@@ -681,6 +681,27 @@ AndroidX WebKit (androidx.webkit): libreria che fornisce WebViewAssetLoader per 
 </item>
         <item>
 libtorrent4j (org.libtorrent4j) — Wrapper Java e Kotlin JNI attorno a Rasterbar libtorrent per il download di BitTorrent peer-to-peer con seeding zero. (Clausola BSD-3/MIT)
+</item>
+        <item>
+libmpv 0.41.0 (mpv-player/mpv) — motore di riproduzione video nativo ad alte prestazioni che supporta decodifica hardware/software, mappatura dei toni HDR, debanding, capitoli e shader GLSL personalizzati. (LGPL-2.1 o successivo)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) — renderer di sottotitoli portatile in stile ASS/SSA con font incorporato e supporto per doppi sottotitoli. (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) — Framework multimediale LGPL per demuxing, decodifica e utilità di streaming audio/video. (LGPL-2.1 o successivo)
+</item>
+        <item>
+libplacebo 7.351.0 (code.videolan.org/videolan/libplacebo) — Rendering video accelerato dalla GPU, mappatura dei toni HDR e pipeline shader personalizzata utilizzata da libmpv. (LGPL-2.1 o successivo)
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org) — motore di rendering dei caratteri utilizzato da libass per i caratteri dei sottotitoli incorporati. (FTL/GPL-2.0)
+</item>
+        <item>
+FriBidi 1.0.16 (github.com/fribidi/fribidi) — Implementazione dell\'algoritmo bidirezionale Unicode utilizzato da libass per i sottotitoli RTL. (LGPL-2.1 o successivo)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz.github.io) — Motore di modellazione del testo OpenType utilizzato da libass per script di sottotitoli complessi. (MIT)
 </item>
     </string-array>
 

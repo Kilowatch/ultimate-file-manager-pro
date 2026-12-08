@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="@color/ufm_background">
 
-    <!-- Video Surface -->
+    <!-- Video Surface (Standard Engine) -->
     <androidx.media3.ui.PlayerView
         android:id="@+id/playerView"
         android:layout_width="match_parent"
@@ -16,6 +16,14 @@
         app:use_controller="false"
         app:surface_type="surface_view"
         app:resize_mode="fit" />
+
+    <!-- Video Surface (MPV Pro Engine — libmpv + libass) -->
+    <SurfaceView
+        android:id="@+id/mpvSurfaceView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:visibility="gone" />
 
     <!-- SVG Animation Player Surface -->
     <za.kilowatch.ultimatefilemanager.viewer.SvgAnimationPlayerView
@@ -102,6 +110,75 @@
             android:textColor="@android:color/white"
             android:textSize="18sp"
             android:fontFamily="sans-serif-black" />
+
+        <TextView
+            android:id="@+id/txtEngineBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:background="@drawable/bg_btn_icon_frosted"
+            android:textColor="#FBBF24"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/txtSleepTimerBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:background="@drawable/bg_btn_icon_frosted"
+            android:textColor="@android:color/white"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/txtAbLoopBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:background="@drawable/bg_btn_icon_frosted"
+            android:textColor="#38BDF8"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <ImageButton
+            android:id="@+id/btnScreenLock"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
+            android:background="?selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_player_lock"
+            android:contentDescription="@string/player_screen_lock"
+            app:tint="@android:color/white" />
+
+        <ImageButton
+            android:id="@+id/btnRotateScreen"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="2dp"
+            android:background="?selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_player_rotate"
+            android:contentDescription="@string/player_rotate_screen"
+            app:tint="@android:color/white" />
+
+        <ImageButton
+            android:id="@+id/btnQuickMenu"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="2dp"
+            android:background="?selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_player_more"
+            android:contentDescription="@string/player_quick_menu_title"
+            app:tint="@android:color/white" />
     </LinearLayout>
 
     <LinearLayout
@@ -212,7 +289,7 @@
                 android:textColor="@android:color/white"
                 android:textSize="12sp" />
 
-            <androidx.appcompat.widget.AppCompatSeekBar
+            <za.kilowatch.ultimatefilemanager.viewer.EnhancedPlayerSeekBar
                 android:id="@+id/seekBar"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -345,6 +422,26 @@
                 android:background="?selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_subtitles"
                 android:contentDescription="@string/subtitles"
+                app:tint="@android:color/white" />
+
+            <ImageButton
+                android:id="@+id/btnAspectMode"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="2dp"
+                android:background="?selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_player_aspect"
+                android:contentDescription="@string/player_aspect_title"
+                app:tint="@android:color/white" />
+
+            <ImageButton
+                android:id="@+id/btnScreenshot"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="2dp"
+                android:background="?selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_player_screenshot"
+                android:contentDescription="@string/player_action_screenshot"
                 app:tint="@android:color/white" />
 
             <!-- Dedicated SVG Animation Controls -->

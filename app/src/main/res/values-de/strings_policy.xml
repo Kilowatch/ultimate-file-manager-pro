@@ -11,7 +11,7 @@ Ultimate File Manager Pro
 KiloWatch
 </string>
     <string name="policy_last_updated">
-Letzte Aktualisierung: November 2026
+Letzte Aktualisierung: Dezember 2026
 </string>
     <string name="policy_play_store_url">
 https://play.google.com/store/apps/details?id=za.kilowatch.ultimatefilemanager
@@ -681,6 +681,27 @@ AndroidX WebKit (androidx.webkit) – Bibliothek, die WebViewAssetLoader für si
 </item>
         <item>
 libtorrent4j (org.libtorrent4j) – Java- und Kotlin-JNI-Wrapper um Rasterbar libtorrent für Zero-Seeding-Peer-to-Peer-BitTorrent-Downloads. (BSD-3-Klausel / MIT)
+</item>
+        <item>
+libmpv 0.41.0 (mpv-player/mpv) – leistungsstarke native Videowiedergabe-Engine, die Hardware-/Software-Dekodierung, HDR-Tonzuordnung, Debanding, Kapitel und benutzerdefinierte GLSL-Shader unterstützt. (LGPL-2.1 oder höher)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) – tragbarer Untertitel-Renderer im ASS/SSA-Stil mit eingebetteter Schriftart und Unterstützung für zwei Untertitel. (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) – LGPL-Multimedia-Framework für Audio-/Video-Demuxing, Dekodierung und Stream-Dienstprogramme. (LGPL-2.1 oder höher)
+</item>
+        <item>
+libplacebo 7.351.0 (code.videolan.org/videolan/libplacebo) – GPU-beschleunigtes Video-Rendering, HDR-Tonzuordnung und benutzerdefinierte Shader-Pipeline, die von libmpv verwendet wird. (LGPL-2.1 oder höher)
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org) – Schriftarten-Rendering-Engine, die von libass für eingebettete Untertitelschriftarten verwendet wird. (FTL / GPL-2.0)
+</item>
+        <item>
+FriBidi 1.0.16 (github.com/fribidi/fribidi) – Implementierung des bidirektionalen Unicode-Algorithmus, der von libass für RTL-Untertitel verwendet wird. (LGPL-2.1 oder höher)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz.github.io) – OpenType-Textformungs-Engine, die von libass für komplexe Untertitelskripte verwendet wird. (MIT)
 </item>
     </string-array>
 

@@ -19859,6 +19859,334 @@ Wi-Fi / イーサネットのみ
     <string name="download_category_rules_saved">
 カテゴリルールが保存されました
 </string>
+
+    <!-- mpvRx-Level Dual-Engine Video Player -->
+    <string name="player_quick_menu_title">
+プレーヤーツール
+</string>
+    <string name="player_section_engine">
+再生エンジン
+</string>
+    <string name="player_engine_mpv_pro">
+MPV プロ エンジン (libmpv + libass)
+</string>
+    <string name="player_engine_standard">
+標準エンジン
+</string>
+    <string name="player_mpv_unavailable_fallback">
+MPV Pro エンジンはこのデバイスでは利用できません — 標準エンジンを使用
+</string>
+    <string name="player_mpv_only_badge">
+MPV プロ
+</string>
+    <string name="player_decoder_mode_title">
+ビデオデコーダモード
+</string>
+    <string name="player_decoder_auto">Auto</string>
+    <string name="player_decoder_hw">
+HW (メディアコーデック)
+</string>
+    <string name="player_decoder_hw_plus">
+HW+（コピー）
+</string>
+    <string name="player_decoder_sw">
+ソフトウェア
+</string>
+    <string name="player_aspect_title">
+アスペクト比とクロップ
+</string>
+    <string name="player_aspect_fit">
+フィット
+</string>
+    <string name="player_aspect_fill">
+塗りつぶし/切り抜き
+</string>
+    <string name="player_aspect_stretch">
+ストレッチ
+</string>
+    <string name="player_aspect_original">
+オリジナル (1:1)
+</string>
+    <string name="player_section_playback_tools">
+再生コントロール
+</string>
+    <string name="player_action_speed">
+再生速度
+</string>
+    <string name="player_action_ab_loop">
+A-B ループ
+</string>
+    <string name="player_ab_loop_off">
+オフ
+</string>
+    <string name="player_ab_loop_set_a">
+ポイントAセット
+</string>
+    <string name="player_ab_loop_active">
+A-B のループ
+</string>
+    <string name="player_ab_loop_cleared">
+A-B ループがクリアされました
+</string>
+    <string name="player_action_frame_step_forward">
+フレームを前進させる (+1f)
+</string>
+    <string name="player_action_frame_step_backward">
+フレームを後方にステップ移動 (-1f)
+</string>
+    <string name="player_action_screenshot">
+キャプチャフレームのスクリーンショット
+</string>
+    <string name="player_screenshot_saved">
+スクリーンショットはピクチャ/UFM スクリーンショットに保存されました
+</string>
+    <string name="player_screenshot_failed">
+ビデオフレームをキャプチャできません
+</string>
+    <string name="player_section_sync_chapters">
+字幕、同期、チャプター
+</string>
+    <string name="player_action_delay_sync">
+音声と字幕の遅延
+</string>
+    <string name="player_delay_sync_title">
+音声と字幕の同期
+</string>
+    <string name="player_subtitle_delay_label">
+字幕の遅延
+</string>
+    <string name="player_audio_delay_label">
+音声の遅延
+</string>
+    <string name="player_action_load_ext_sub">
+外部字幕をロードする
+</string>
+    <string name="player_ext_sub_loaded">
+外部字幕をロードしました
+</string>
+    <string name="player_ext_sub_mpv_hint">
+MPV Pro Engine に切り替えて、任意の外部字幕ファイルをロードします
+</string>
+    <string name="player_action_chapters">
+章
+</string>
+    <string name="player_chapters_none">
+章なし
+</string>
+    <string name="player_section_tuning">
+ビデオとオーディオのチューニング
+</string>
+    <string name="player_action_video_tuning">
+画像と HDR のチューニング
+</string>
+    <string name="player_picture_adjustments">
+画像の調整
+</string>
+    <string name="player_pic_brightness">
+輝度
+</string>
+    <string name="player_pic_contrast">
+対比
+</string>
+    <string name="player_pic_saturation">
+飽和
+</string>
+    <string name="player_pic_gamma">
+ガンマ
+</string>
+    <string name="player_pic_hue">
+色相
+</string>
+    <string name="player_hdr_tone_mapping">
+HDRトーンマッピング
+</string>
+    <string name="player_deband_title">
+バンディング除去
+</string>
+    <string name="player_reset_defaults">
+デフォルトにリセット
+</string>
+    <string name="player_action_audio_tuning">
+ボリュームブーストとイコライザー
+</string>
+    <string name="player_volume_boost_title">
+ボリュームブースト
+</string>
+    <string name="player_eq_title">
+オーディオイコライザー
+</string>
+    <string name="player_eq_flat">
+フラット
+</string>
+    <string name="player_eq_bass">
+低音ブースト
+</string>
+    <string name="player_eq_vocal">
+ボーカル
+</string>
+    <string name="player_eq_cinema">
+シネマ
+</string>
+    <string name="player_eq_night">
+夜
+</string>
+    <string name="player_eq_custom">
+カスタム
+</string>
+    <string name="player_action_shaders">
+カスタム GLSL シェーダ
+</string>
+    <string name="player_shaders_subtitle">
+ユーザーの .glsl シェーダ (例: Anime4K) のインポートと管理
+</string>
+    <string name="player_shaders_import">
+.glsl シェーダーのインポート
+</string>
+    <string name="player_shaders_disable_all">
+すべてのシェーダーを無効にする
+</string>
+    <string name="player_shaders_empty">
+カスタム シェーダはまだインポートされていません
+</string>
+    <string name="player_shaders_imported">
+インポートされたシェーダ: %1$s
+</string>
+    <string name="player_shaders_import_error">
+シェーダファイルのインポートに失敗しました
+</string>
+    <string name="player_shaders_error_disabled">
+シェーダのコンパイルに失敗しました — シェーダは自動的に無効になります
+</string>
+    <string name="player_section_convenience">
+利便性とレイアウト
+</string>
+    <string name="player_action_sleep_timer">
+スリープタイマー
+</string>
+    <string name="player_sleep_timer_off">
+オフ
+</string>
+    <string name="player_sleep_timer_presets">
+タイマーのプリセット
+</string>
+    <string name="player_sleep_timer_end_of_video">
+現在のビデオの終わり
+</string>
+    <string name="player_sleep_timer_remaining">
+残り: %1$s
+</string>
+    <string name="player_sleep_timer_extend_10m">
++10分延長
+</string>
+    <string name="player_sleep_timer_cancel">
+スリープタイマーをキャンセルする
+</string>
+    <string name="player_sleep_timer_expired">
+スリープ タイマーが終了しました — 再生が一時停止されました
+</string>
+    <string name="player_sleep_badge_end">
+終わり
+</string>
+    <string name="player_action_history">
+再生履歴
+</string>
+    <string name="player_history_empty">
+最近の動画再生履歴はありません
+</string>
+    <string name="player_history_clear_all">
+すべての履歴をクリア
+</string>
+    <string name="player_history_completed">
+完了
+</string>
+    <string name="player_history_local_badge">
+地元
+</string>
+    <string name="player_history_network_badge">
+ネットワーク
+</string>
+    <string name="player_history_file_missing">
+ファイルはもう存在しません - 履歴から削除されました
+</string>
+    <string name="player_action_customize_controls">
+プレーヤーのコントロールをカスタマイズする
+</string>
+    <string name="player_layout_profile">
+レイアウトプロファイル
+</string>
+    <string name="player_layout_portrait">Portrait</string>
+    <string name="player_layout_landscape">
+風景
+</string>
+    <string name="player_layout_always_visible">
+常に表示される
+</string>
+    <string name="player_layout_reset_default">
+デフォルトのレイアウトにリセット
+</string>
+    <string name="player_move_up">
+上に移動
+</string>
+    <string name="player_move_down">
+下に移動
+</string>
+    <string name="player_screen_lock">
+ロック画面
+</string>
+    <string name="player_screen_unlock">
+ロックを解除する
+</string>
+    <string name="player_screen_unlocked">
+画面ロックが解除されました
+</string>
+    <string name="player_rotate_screen">
+画面を回転する
+</string>
+    <string name="player_zoom_reset">
+リセット
+</string>
+    <string name="settings_video_engine_title">
+ビデオ再生エンジン
+</string>
+    <string name="settings_resume_behavior_title">
+ビデオ再生を再開する
+</string>
+    <string name="settings_resume_always">
+常に再開する
+</string>
+    <string name="settings_resume_ask">
+再開する前に質問する
+</string>
+    <string name="settings_resume_never">
+最初から始める
+</string>
+    <string name="settings_playback_history_subtitle">
+最後に再生した 100 本のビデオを参照して再開します
+</string>
+    <string name="settings_customize_player_controls_subtitle">
+プレーヤーボタンの表示、非表示、および並べ替え
+</string>
+    <string name="icon_media_engine">Player Engine</string>
+    <string name="icon_media_aspect">Aspect Ratio</string>
+    <string name="icon_media_lock">Screen Lock</string>
+    <string name="icon_media_unlock">Screen Unlock</string>
+    <string name="icon_media_rotate">Rotate Screen</string>
+    <string name="icon_media_ab_loop">A-B Loop</string>
+    <string name="icon_media_screenshot">Video Screenshot</string>
+    <string name="icon_media_tuning">Video Tuning</string>
+    <string name="icon_media_eq">Audio Equalizer</string>
+    <string name="icon_media_shaders">Custom Shaders</string>
+    <string name="icon_media_sleep_timer">Sleep Timer</string>
+    <string name="icon_media_history">Playback History</string>
+    <string name="icon_media_chapters">Chapters</string>
+    <string name="icon_media_frame_step">Frame Step</string>
+    <string name="icon_media_more">Player Tools Menu</string>
+    <string name="player_state_enabled">
+有効
+</string>
+    <string name="player_state_disabled">
+無効
+</string>
 </resources>
 
 

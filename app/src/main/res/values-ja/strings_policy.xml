@@ -11,7 +11,7 @@ Ultimate File Manager Pro
 キロウォッチ
 </string>
     <string name="policy_last_updated">
-最終更新日: 2026 年 11 月
+最終更新日: 2026 年 12 月
 </string>
     <string name="policy_play_store_url">
 https://play.google.com/store/apps/details?id=za.kilowatch.ultimatefilemanager
@@ -548,13 +548,13 @@ libnfs (sahlberg/libnfs) — NFSv2、NFSv3、および NFSv4 をサポートす�
 LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — ネイティブのカメラ RAW および Adob​​e DNG 画像デコード ライブラリ。 (CDDL-1.0 / LGPL-2.1)
 </item>
         <item>
-Apache MINA SSHD (org.apache.sshd) — 安全なネットワーク共有アクセスとホスティングのための包括的な SSHD コア、SFTP、および SCP クライアント ライブラリ。 (Apache-2.0)
+Apache MINA SSHD (org.apache.sshd) — comprehensive SSHD core, SFTP, and SCP client library for secure network share access and hosting. (Apache-2.0)
 </item>
         <item>
 Apache FtpServer (org.apache.ftpserver) — 100% 純粋な Java FTP サーバー。 (Apache-2.0)
 </item>
         <item>
-Apache POI — Office ファイルを表示するためのドキュメント処理ライブラリ。 (Apache-2.0)
+Apache POI — Office ファイルを表示するための文書処理ライブラリ。 (Apache-2.0)
 </item>
         <item>
 Firebase Analytics — アプリの使用状況を把握するのに役立つ Google の分析プラットフォーム。 (Apache-2.0)
@@ -681,6 +681,27 @@ AndroidX WebKit (androidx.webkit) — 外部ネットワーク アクセスや�
 </item>
         <item>
 libtorrent4j (org.libtorrent4j) — ゼロシーディングのピアツーピア BitTorrent ダウンロード用の Rasterbar libtorrent の Java および Kotlin JNI ラッパー。 (BSD-3 条項 / MIT)
+</item>
+        <item>
+libmpv 0.41.0 (mpv-player/mpv) — ハードウェア/ソフトウェア デコード、HDR トーン マッピング、デバンド、チャプタ、およびカスタム GLSL シェーダをサポートする高性能ネイティブ ビデオ再生エンジン。 (LGPL-2.1以降)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) — 埋め込みフォントとデュアル字幕サポートを備えたポータブルな ASS/SSA スタイルの字幕レンダラー。 (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) — オーディオ/ビデオの逆多重化、デコード、およびストリーム ユーティリティ用の LGPL マルチメディア フレームワーク。 (LGPL-2.1以降)
+</item>
+        <item>
+libplacebo 7.351.0 (code.videolan.org/videolan/libplacebo) — libmpv で使用される GPU アクセラレーションによるビデオ レンダリング、HDR トーン マッピング、およびカスタム シェーダー パイプライン。 (LGPL-2.1以降)
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org) — 埋め込み字幕フォント用に libass によって使用されるフォント レンダリング エンジン。 (FTL/GPL-2.0)
+</item>
+        <item>
+FriBidi 1.0.16 (github.com/fribidi/fribidi) — RTL 字幕の libass によって使用される Unicode 双方向アルゴリズム実装。 (LGPL-2.1以降)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz.github.io) — 複雑な字幕スクリプト用に libass によって使用される OpenType テキスト整形エンジン。 (マサチューセッツ工科大学)
 </item>
     </string-array>
 

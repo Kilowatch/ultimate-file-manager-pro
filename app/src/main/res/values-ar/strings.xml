@@ -19860,6 +19860,334 @@ https://example.com/archive.tar.gz
     <string name="download_category_rules_saved">
 تم حفظ قواعد الفئة
 </string>
+
+    <!-- mpvRx-Level Dual-Engine Video Player -->
+    <string name="player_quick_menu_title">
+أدوات المشغل
+</string>
+    <string name="player_section_engine">
+محرك التشغيل
+</string>
+    <string name="player_engine_mpv_pro">
+محرك MPV Pro (libmpv + libass)
+</string>
+    <string name="player_engine_standard">
+المحرك القياسي
+</string>
+    <string name="player_mpv_unavailable_fallback">
+محرك MPV Pro غير متوفر على هذا الجهاز — باستخدام المحرك القياسي
+</string>
+    <string name="player_mpv_only_badge">
+MPV برو
+</string>
+    <string name="player_decoder_mode_title">
+وضع فك تشفير الفيديو
+</string>
+    <string name="player_decoder_auto">Auto</string>
+    <string name="player_decoder_hw">
+الأب (ميديا ​​كوديك)
+</string>
+    <string name="player_decoder_hw_plus">
+الأب + (نسخة)
+</string>
+    <string name="player_decoder_sw">
+برمجة
+</string>
+    <string name="player_aspect_title">
+نسبة الارتفاع والمحاصيل
+</string>
+    <string name="player_aspect_fit">
+ملائم
+</string>
+    <string name="player_aspect_fill">
+ملء / المحاصيل
+</string>
+    <string name="player_aspect_stretch">
+تمتد
+</string>
+    <string name="player_aspect_original">
+أصلي (1:1)
+</string>
+    <string name="player_section_playback_tools">
+ضوابط التشغيل
+</string>
+    <string name="player_action_speed">
+سرعة التشغيل
+</string>
+    <string name="player_action_ab_loop">
+حلقة أ-ب
+</string>
+    <string name="player_ab_loop_off">
+عن
+</string>
+    <string name="player_ab_loop_set_a">
+نقطة مجموعة
+</string>
+    <string name="player_ab_loop_active">
+التكرار أ-ب
+</string>
+    <string name="player_ab_loop_cleared">
+تم مسح حلقة A-B
+</string>
+    <string name="player_action_frame_step_forward">
+إطار الخطوة للأمام (+1f)
+</string>
+    <string name="player_action_frame_step_backward">
+إطار الخطوة للخلف (-1f)
+</string>
+    <string name="player_action_screenshot">
+التقاط لقطة شاشة للإطار
+</string>
+    <string name="player_screenshot_saved">
+تم حفظ لقطة الشاشة في الصور/لقطات شاشة UFM
+</string>
+    <string name="player_screenshot_failed">
+غير قادر على التقاط إطار الفيديو
+</string>
+    <string name="player_section_sync_chapters">
+الترجمات والمزامنة والفصول
+</string>
+    <string name="player_action_delay_sync">
+تأخير الصوت والترجمة
+</string>
+    <string name="player_delay_sync_title">
+مزامنة الصوت والترجمة
+</string>
+    <string name="player_subtitle_delay_label">
+تأخير الترجمة
+</string>
+    <string name="player_audio_delay_label">
+تأخير الصوت
+</string>
+    <string name="player_action_load_ext_sub">
+تحميل الترجمة الخارجية
+</string>
+    <string name="player_ext_sub_loaded">
+تم تحميل الترجمة الخارجية
+</string>
+    <string name="player_ext_sub_mpv_hint">
+قم بالتبديل إلى MPV Pro Engine لتحميل ملفات الترجمة الخارجية العشوائية
+</string>
+    <string name="player_action_chapters">
+فصول
+</string>
+    <string name="player_chapters_none">
+لا فصول
+</string>
+    <string name="player_section_tuning">
+ضبط الفيديو والصوت
+</string>
+    <string name="player_action_video_tuning">
+ضبط الصورة وHDR
+</string>
+    <string name="player_picture_adjustments">
+تعديلات الصورة
+</string>
+    <string name="player_pic_brightness">
+سطوع
+</string>
+    <string name="player_pic_contrast">
+مقابلة
+</string>
+    <string name="player_pic_saturation">
+التشبع
+</string>
+    <string name="player_pic_gamma">
+جاما
+</string>
+    <string name="player_pic_hue">
+هوى
+</string>
+    <string name="player_hdr_tone_mapping">
+رسم خرائط نغمة HDR
+</string>
+    <string name="player_deband_title">
+تفكيك
+</string>
+    <string name="player_reset_defaults">
+إعادة التعيين إلى الإعدادات الافتراضية
+</string>
+    <string name="player_action_audio_tuning">
+زيادة حجم الصوت والمعادل
+</string>
+    <string name="player_volume_boost_title">
+زيادة الحجم
+</string>
+    <string name="player_eq_title">
+معادل الصوت
+</string>
+    <string name="player_eq_flat">
+مستوي
+</string>
+    <string name="player_eq_bass">
+تعزيز الجهير
+</string>
+    <string name="player_eq_vocal">
+صوتي
+</string>
+    <string name="player_eq_cinema">
+سينما
+</string>
+    <string name="player_eq_night">
+ليلة
+</string>
+    <string name="player_eq_custom">
+مخصص
+</string>
+    <string name="player_action_shaders">
+تظليل GLSL مخصص
+</string>
+    <string name="player_shaders_subtitle">
+استيراد وإدارة تظليل .glsl للمستخدم (مثل Anime4K)
+</string>
+    <string name="player_shaders_import">
+استيراد .glsl شادر
+</string>
+    <string name="player_shaders_disable_all">
+تعطيل جميع التظليل
+</string>
+    <string name="player_shaders_empty">
+لم يتم استيراد تظليلات مخصصة حتى الآن
+</string>
+    <string name="player_shaders_imported">
+التظليل المستورد: %1$s
+</string>
+    <string name="player_shaders_import_error">
+فشل استيراد ملف التظليل
+</string>
+    <string name="player_shaders_error_disabled">
+فشل تجميع Shader — تم تعطيل التظليل تلقائيًا
+</string>
+    <string name="player_section_convenience">
+الراحة والتخطيط
+</string>
+    <string name="player_action_sleep_timer">
+مؤقت النوم
+</string>
+    <string name="player_sleep_timer_off">
+عن
+</string>
+    <string name="player_sleep_timer_presets">
+إعدادات الموقت المسبقة
+</string>
+    <string name="player_sleep_timer_end_of_video">
+نهاية الفيديو الحالي
+</string>
+    <string name="player_sleep_timer_remaining">
+المتبقي: %1$s
+</string>
+    <string name="player_sleep_timer_extend_10m">
+تمديد +10 دقيقة
+</string>
+    <string name="player_sleep_timer_cancel">
+إلغاء مؤقت النوم
+</string>
+    <string name="player_sleep_timer_expired">
+انتهى مؤقت النوم — توقف التشغيل مؤقتًا
+</string>
+    <string name="player_sleep_badge_end">
+نهاية
+</string>
+    <string name="player_action_history">
+تاريخ التشغيل
+</string>
+    <string name="player_history_empty">
+لا يوجد سجل تشغيل فيديو حديث
+</string>
+    <string name="player_history_clear_all">
+مسح كل التاريخ
+</string>
+    <string name="player_history_completed">
+مكتمل
+</string>
+    <string name="player_history_local_badge">
+محلي
+</string>
+    <string name="player_history_network_badge">
+شبكة
+</string>
+    <string name="player_history_file_missing">
+الملف لم يعد موجودًا — تمت إزالته من السجل
+</string>
+    <string name="player_action_customize_controls">
+تخصيص عناصر التحكم في المشغل
+</string>
+    <string name="player_layout_profile">
+الملف الشخصي للتخطيط
+</string>
+    <string name="player_layout_portrait">Portrait</string>
+    <string name="player_layout_landscape">
+منظر جمالي
+</string>
+    <string name="player_layout_always_visible">
+مرئية دائما
+</string>
+    <string name="player_layout_reset_default">
+إعادة التعيين إلى التخطيط الافتراضي
+</string>
+    <string name="player_move_up">
+تحرك لأعلى
+</string>
+    <string name="player_move_down">
+تحرك للأسفل
+</string>
+    <string name="player_screen_lock">
+قفل الشاشة
+</string>
+    <string name="player_screen_unlock">
+فتح
+</string>
+    <string name="player_screen_unlocked">
+الشاشة مقفلة
+</string>
+    <string name="player_rotate_screen">
+تدوير الشاشة
+</string>
+    <string name="player_zoom_reset">
+إعادة ضبط
+</string>
+    <string name="settings_video_engine_title">
+محرك تشغيل الفيديو
+</string>
+    <string name="settings_resume_behavior_title">
+استئناف تشغيل الفيديو
+</string>
+    <string name="settings_resume_always">
+استئناف دائما
+</string>
+    <string name="settings_resume_ask">
+اسأل قبل الاستئناف
+</string>
+    <string name="settings_resume_never">
+ابدأ من البداية
+</string>
+    <string name="settings_playback_history_subtitle">
+تصفح واستأنف آخر 100 مقطع فيديو تم تشغيله
+</string>
+    <string name="settings_customize_player_controls_subtitle">
+إظهار وإخفاء وإعادة ترتيب أزرار المشغل
+</string>
+    <string name="icon_media_engine">Player Engine</string>
+    <string name="icon_media_aspect">Aspect Ratio</string>
+    <string name="icon_media_lock">Screen Lock</string>
+    <string name="icon_media_unlock">Screen Unlock</string>
+    <string name="icon_media_rotate">Rotate Screen</string>
+    <string name="icon_media_ab_loop">A-B Loop</string>
+    <string name="icon_media_screenshot">Video Screenshot</string>
+    <string name="icon_media_tuning">Video Tuning</string>
+    <string name="icon_media_eq">Audio Equalizer</string>
+    <string name="icon_media_shaders">Custom Shaders</string>
+    <string name="icon_media_sleep_timer">Sleep Timer</string>
+    <string name="icon_media_history">Playback History</string>
+    <string name="icon_media_chapters">Chapters</string>
+    <string name="icon_media_frame_step">Frame Step</string>
+    <string name="icon_media_more">Player Tools Menu</string>
+    <string name="player_state_enabled">
+ممكّن
+</string>
+    <string name="player_state_disabled">
+عاجز
+</string>
 </resources>
 
 

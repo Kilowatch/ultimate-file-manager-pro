@@ -2,6 +2,13 @@ package za.kilowatch.ultimatefilemanager.settings
 
 import android.content.Context
 import za.kilowatch.ultimatefilemanager.R
+import za.kilowatch.ultimatefilemanager.viewer.engine.AspectMode
+import za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode
+import za.kilowatch.ultimatefilemanager.viewer.engine.EqPreset
+import za.kilowatch.ultimatefilemanager.viewer.engine.HdrToneMappingMode
+import za.kilowatch.ultimatefilemanager.viewer.engine.PictureSettings
+import za.kilowatch.ultimatefilemanager.viewer.engine.ResumeBehavior
+import za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType
 
 enum class BackgroundVideoMode(val value: String) {
     PIP("pip"),
@@ -232,7 +239,7 @@ object PlayerPreferencesManager {
 
     fun getSubtitleStyleMode(context: Context): Int {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getInt(KEY_SUBTITLE_STYLE_MODE, SUBTITLE_MODE_SYSTEM)
+            .getInt(KEY_SUBTITLE_STYLE_MODE, SUBTITLE_MODE_CUSTOM)
     }
 
     fun setSubtitleStyleMode(context: Context, mode: Int) {
@@ -350,5 +357,237 @@ object PlayerPreferencesManager {
             if (getSubtitleStyleMode(context) == SUBTITLE_MODE_SYSTEM) "System caption style"
             else "UFM custom style"
         }
+    }
+
+    // ── Dual-Engine & mpvRx Video Player Settings ────────────────────
+
+    private const val KEY_VIDEO_ENGINE_TYPE = "video_engine_type"
+    private const val KEY_DECODER_MODE = "decoder_mode"
+    private const val KEY_RESUME_BEHAVIOR = "resume_behavior"
+    private const val KEY_HOLD_SPEED_MULTIPLIER = "hold_speed_multiplier"
+    private const val KEY_ASPECT_MODE = "default_aspect_mode"
+    private const val KEY_VOLUME_BOOST_ENABLED = "volume_boost_enabled"
+    private const val KEY_VOLUME_BOOST_PERCENT = "volume_boost_percent"
+    private const val KEY_EQ_ENABLED = "eq_enabled"
+    private const val KEY_EQ_PRESET = "eq_preset"
+    private const val KEY_EQ_BAND_LEVELS = "eq_band_levels"
+    private const val KEY_PIC_BRIGHTNESS = "picture_brightness"
+    private const val KEY_PIC_CONTRAST = "picture_contrast"
+    private const val KEY_PIC_SATURATION = "picture_saturation"
+    private const val KEY_PIC_GAMMA = "picture_gamma"
+    private const val KEY_PIC_HUE = "picture_hue"
+    private const val KEY_HDR_TONE_MAPPING = "hdr_tone_mapping_mode"
+    private const val KEY_DEBAND_ENABLED = "deband_enabled"
+    private const val KEY_SCREENSHOT_INCLUDE_SUBTITLES = "screenshot_include_subtitles"
+    private const val KEY_PLAYBACK_HISTORY_ENABLED = "playback_history_enabled"
+    private const val KEY_BUTTONS_PORTRAIT = "player_buttons_portrait"
+    private const val KEY_BUTTONS_LANDSCAPE = "player_buttons_landscape"
+    private const val KEY_BUTTONS_TV = "player_buttons_tv"
+    private const val KEY_SHADERS_MANIFEST = "mpv_shaders_manifest"
+
+    val HOLD_SPEED_OPTIONS = floatArrayOf(1.5f, 2.0f, 2.5f, 3.0f)
+
+    fun getVideoEngineType(context: Context): VideoEngineType {
+        val v = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_VIDEO_ENGINE_TYPE, VideoEngineType.MPV_PRO.value)
+        return VideoEngineType.fromValue(v)
+    }
+
+    fun setVideoEngineType(context: Context, type: VideoEngineType) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_VIDEO_ENGINE_TYPE, type.value).apply()
+    }
+
+    fun getDecoderMode(context: Context): DecoderMode {
+        val v = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_DECODER_MODE, DecoderMode.AUTO.value)
+        return DecoderMode.fromValue(v)
+    }
+
+    fun setDecoderMode(context: Context, mode: DecoderMode) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_DECODER_MODE, mode.value).apply()
+    }
+
+    fun getResumeBehavior(context: Context): ResumeBehavior {
+        val v = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_RESUME_BEHAVIOR, ResumeBehavior.ALWAYS.value)
+        return ResumeBehavior.fromValue(v)
+    }
+
+    fun setResumeBehavior(context: Context, behavior: ResumeBehavior) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_RESUME_BEHAVIOR, behavior.value).apply()
+    }
+
+    fun getHoldSpeedMultiplier(context: Context): Float {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getFloat(KEY_HOLD_SPEED_MULTIPLIER, 2.0f).coerceIn(1.25f, 4.0f)
+    }
+
+    fun setHoldSpeedMultiplier(context: Context, multiplier: Float) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putFloat(KEY_HOLD_SPEED_MULTIPLIER, multiplier.coerceIn(1.25f, 4.0f)).apply()
+    }
+
+    fun getDefaultAspectMode(context: Context): AspectMode {
+        val v = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_ASPECT_MODE, AspectMode.FIT.value)
+        return AspectMode.fromValue(v)
+    }
+
+    fun setDefaultAspectMode(context: Context, mode: AspectMode) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_ASPECT_MODE, mode.value).apply()
+    }
+
+    fun isVolumeBoostEnabled(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_VOLUME_BOOST_ENABLED, false)
+    }
+
+    fun setVolumeBoostEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_VOLUME_BOOST_ENABLED, enabled).apply()
+    }
+
+    fun getVolumeBoostPercent(context: Context): Int {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getInt(KEY_VOLUME_BOOST_PERCENT, 100).coerceIn(100, 200)
+    }
+
+    fun setVolumeBoostPercent(context: Context, percent: Int) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putInt(KEY_VOLUME_BOOST_PERCENT, percent.coerceIn(100, 200)).apply()
+    }
+
+    fun isEqEnabled(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_EQ_ENABLED, false)
+    }
+
+    fun setEqEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_EQ_ENABLED, enabled).apply()
+    }
+
+    fun getEqPreset(context: Context): EqPreset {
+        val v = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_EQ_PRESET, EqPreset.FLAT.value)
+        return EqPreset.fromValue(v)
+    }
+
+    fun setEqPreset(context: Context, preset: EqPreset) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_EQ_PRESET, preset.value).apply()
+    }
+
+    fun getEqBandLevels(context: Context): IntArray {
+        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_EQ_BAND_LEVELS, "0,0,0,0,0") ?: "0,0,0,0,0"
+        val parts = raw.split(",")
+        return IntArray(5) { idx ->
+            parts.getOrNull(idx)?.trim()?.toIntOrNull()?.coerceIn(-12, 12) ?: 0
+        }
+    }
+
+    fun setEqBandLevels(context: Context, bandsDb: IntArray) {
+        val csv = (0 until 5).joinToString(",") { idx ->
+            (bandsDb.getOrNull(idx) ?: 0).coerceIn(-12, 12).toString()
+        }
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_EQ_BAND_LEVELS, csv).apply()
+    }
+
+    fun getPictureSettings(context: Context): PictureSettings {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return PictureSettings(
+            brightness = prefs.getInt(KEY_PIC_BRIGHTNESS, 0).coerceIn(-100, 100),
+            contrast = prefs.getInt(KEY_PIC_CONTRAST, 0).coerceIn(-100, 100),
+            saturation = prefs.getInt(KEY_PIC_SATURATION, 0).coerceIn(-100, 100),
+            gamma = prefs.getInt(KEY_PIC_GAMMA, 0).coerceIn(-100, 100),
+            hue = prefs.getInt(KEY_PIC_HUE, 0).coerceIn(-100, 100)
+        )
+    }
+
+    fun setPictureSettings(context: Context, settings: PictureSettings) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .putInt(KEY_PIC_BRIGHTNESS, settings.brightness.coerceIn(-100, 100))
+            .putInt(KEY_PIC_CONTRAST, settings.contrast.coerceIn(-100, 100))
+            .putInt(KEY_PIC_SATURATION, settings.saturation.coerceIn(-100, 100))
+            .putInt(KEY_PIC_GAMMA, settings.gamma.coerceIn(-100, 100))
+            .putInt(KEY_PIC_HUE, settings.hue.coerceIn(-100, 100))
+            .apply()
+    }
+
+    fun getHdrToneMappingMode(context: Context): HdrToneMappingMode {
+        val v = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_HDR_TONE_MAPPING, HdrToneMappingMode.AUTO.value)
+        return HdrToneMappingMode.fromValue(v)
+    }
+
+    fun setHdrToneMappingMode(context: Context, mode: HdrToneMappingMode) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_HDR_TONE_MAPPING, mode.value).apply()
+    }
+
+    fun isDebandEnabled(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_DEBAND_ENABLED, false)
+    }
+
+    fun setDebandEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_DEBAND_ENABLED, enabled).apply()
+    }
+
+    fun isScreenshotIncludeSubtitles(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_SCREENSHOT_INCLUDE_SUBTITLES, false)
+    }
+
+    fun setScreenshotIncludeSubtitles(context: Context, include: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_SCREENSHOT_INCLUDE_SUBTITLES, include).apply()
+    }
+
+    fun isPlaybackHistoryEnabled(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_PLAYBACK_HISTORY_ENABLED, true)
+    }
+
+    fun setPlaybackHistoryEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_PLAYBACK_HISTORY_ENABLED, enabled).apply()
+    }
+
+    fun getButtonConfigJson(context: Context, profile: String): String? {
+        val key = when (profile) {
+            "landscape" -> KEY_BUTTONS_LANDSCAPE
+            "tv" -> KEY_BUTTONS_TV
+            else -> KEY_BUTTONS_PORTRAIT
+        }
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(key, null)
+    }
+
+    fun setButtonConfigJson(context: Context, profile: String, json: String?) {
+        val key = when (profile) {
+            "landscape" -> KEY_BUTTONS_LANDSCAPE
+            "tv" -> KEY_BUTTONS_TV
+            else -> KEY_BUTTONS_PORTRAIT
+        }
+        val editor = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+        if (json == null) editor.remove(key) else editor.putString(key, json)
+        editor.apply()
+    }
+
+    fun getShadersManifestJson(context: Context): String? {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_SHADERS_MANIFEST, null)
+    }
+
+    fun setShadersManifestJson(context: Context, json: String) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_SHADERS_MANIFEST, json).apply()
     }
 }

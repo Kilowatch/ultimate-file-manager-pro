@@ -23,4 +23,6 @@
     <exclude domain="file" path="rclone_encrypted.json"/>
     <exclude domain="file" path="online_storages.json"/>
     <exclude domain="database" path="ufm_downloads.db"/>
+    <exclude domain="database" path="ufm_playback_history.db"/>
+    <exclude domain="file" path="proxy_streaming_sessions.json"/>
 </full-backup-content>

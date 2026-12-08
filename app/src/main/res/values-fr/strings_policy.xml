@@ -11,7 +11,7 @@ Ultimate File Manager Pro
 KiloWatch
 </string>
     <string name="policy_last_updated">
-Dernière mise à jour : novembre 2026
+Dernière mise à jour : décembre 2026
 </string>
     <string name="policy_play_store_url">
 https://play.google.com/store/apps/details?id=za.kilowatch.ultimatefilemanager
@@ -681,6 +681,27 @@ AndroidX WebKit (androidx.webkit) — bibliothèque fournissant WebViewAssetLoad
 </item>
         <item>
 libtorrent4j (org.libtorrent4j) — Wrapper Java et Kotlin JNI autour de Rasterbar libtorrent pour le téléchargement BitTorrent peer-to-peer sans amorçage. (Clause BSD-3 / MIT)
+</item>
+        <item>
+libmpv 0.41.0 (mpv-player/mpv) — moteur de lecture vidéo natif hautes performances prenant en charge le décodage matériel/logiciel, le mappage de tons HDR, la débandage, les chapitres et les shaders GLSL personnalisés. (LGPL-2.1 ou version ultérieure)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) — moteur de rendu de sous-titres portable de style ASS/SSA avec police intégrée et prise en charge de deux sous-titres. (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) — Cadre multimédia LGPL pour les utilitaires de démultiplexage, de décodage et de flux audio/vidéo. (LGPL-2.1 ou version ultérieure)
+</item>
+        <item>
+libplacebo 7.351.0 (code.videolan.org/videolan/libplacebo) — Rendu vidéo accéléré par GPU, mappage de tons HDR et pipeline de shader personnalisé utilisé par libmpv. (LGPL-2.1 ou version ultérieure)
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org) — moteur de rendu de polices utilisé par libass pour les polices de sous-titres intégrées. (FTL/GPL-2.0)
+</item>
+        <item>
+FriBidi 1.0.16 (github.com/fribidi/fribidi) — Implémentation de l\'algorithme bidirectionnel Unicode utilisée par libass pour les sous-titres RTL. (LGPL-2.1 ou version ultérieure)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz.github.io) — Moteur de mise en forme de texte OpenType utilisé par libass pour les scripts de sous-titres complexes. (MIT)
 </item>
     </string-array>
 

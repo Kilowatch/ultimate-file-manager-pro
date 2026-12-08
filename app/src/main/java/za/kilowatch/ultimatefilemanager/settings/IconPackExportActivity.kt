@@ -189,12 +189,15 @@ class IconPackExportActivity : AppCompatActivity() {
             ))
         }
 
-        // Media Player (10)
+        // Media Player (26)
         categories.add(CategorySelection(
             "media_player", getString(R.string.category_media_player),
             listOf("media_play", "media_pause", "media_skip_next", "media_skip_previous",
                 "media_shuffle", "media_repeat", "media_repeat_one", "media_fullscreen",
-                "media_fullscreen_exit", "media_volume", "media_volume_off")
+                "media_fullscreen_exit", "media_volume", "media_volume_off",
+                "media_engine", "media_aspect", "media_lock", "media_unlock", "media_rotate",
+                "media_ab_loop", "media_screenshot", "media_tuning", "media_eq", "media_shaders",
+                "media_sleep_timer", "media_history", "media_chapters", "media_frame_step", "media_more")
         ))
 
         // Utility / Action (13)

@@ -19835,6 +19835,334 @@ KB/s में सीमा (0 = असीमित)
     <string name="download_category_rules_saved">
 श्रेणी नियम सहेजे गए
 </string>
+
+    <!-- mpvRx-Level Dual-Engine Video Player -->
+    <string name="player_quick_menu_title">
+प्लेयर उपकरण
+</string>
+    <string name="player_section_engine">
+प्लेबैक इंजन
+</string>
+    <string name="player_engine_mpv_pro">
+एमपीवी प्रो इंजन (libmpv + libass)
+</string>
+    <string name="player_engine_standard">
+मानक इंजन
+</string>
+    <string name="player_mpv_unavailable_fallback">
+इस डिवाइस पर एमपीवी प्रो इंजन अनुपलब्ध है - मानक इंजन का उपयोग करते हुए
+</string>
+    <string name="player_mpv_only_badge">
+एमपीवी प्रो
+</string>
+    <string name="player_decoder_mode_title">
+वीडियो डिकोडर मोड
+</string>
+    <string name="player_decoder_auto">Auto</string>
+    <string name="player_decoder_hw">
+HW (मीडियाकोडेक)
+</string>
+    <string name="player_decoder_hw_plus">
+HW+ (कॉपी)
+</string>
+    <string name="player_decoder_sw">
+सॉफ़्टवेयर
+</string>
+    <string name="player_aspect_title">
+पहलू अनुपात और फसल
+</string>
+    <string name="player_aspect_fit">
+उपयुक्त
+</string>
+    <string name="player_aspect_fill">
+भरें/काटें
+</string>
+    <string name="player_aspect_stretch">
+खींचना
+</string>
+    <string name="player_aspect_original">
+मूल (1:1)
+</string>
+    <string name="player_section_playback_tools">
+प्लेबैक नियंत्रण
+</string>
+    <string name="player_action_speed">
+प्लेबैक गति
+</string>
+    <string name="player_action_ab_loop">
+ए-बी लूप
+</string>
+    <string name="player_ab_loop_off">
+बंद
+</string>
+    <string name="player_ab_loop_set_a">
+प्वाइंट ए सेट
+</string>
+    <string name="player_ab_loop_active">
+लूपिंग ए-बी
+</string>
+    <string name="player_ab_loop_cleared">
+ए-बी लूप साफ़ हो गया
+</string>
+    <string name="player_action_frame_step_forward">
+चरण फ़्रेम आगे (+1f)
+</string>
+    <string name="player_action_frame_step_backward">
+चरण फ़्रेम पीछे की ओर (-1f)
+</string>
+    <string name="player_action_screenshot">
+फ़्रेम स्क्रीनशॉट कैप्चर करें
+</string>
+    <string name="player_screenshot_saved">
+स्क्रीनशॉट को पिक्चर्स/यूएफएम स्क्रीनशॉट में सहेजा गया
+</string>
+    <string name="player_screenshot_failed">
+वीडियो फ़्रेम कैप्चर करने में असमर्थ
+</string>
+    <string name="player_section_sync_chapters">
+उपशीर्षक, सिंक और अध्याय
+</string>
+    <string name="player_action_delay_sync">
+ऑडियो एवं उपशीर्षक विलंब
+</string>
+    <string name="player_delay_sync_title">
+ऑडियो और उपशीर्षक समन्वयन
+</string>
+    <string name="player_subtitle_delay_label">
+उपशीर्षक विलंब
+</string>
+    <string name="player_audio_delay_label">
+ऑडियो विलंब
+</string>
+    <string name="player_action_load_ext_sub">
+बाहरी उपशीर्षक लोड करें
+</string>
+    <string name="player_ext_sub_loaded">
+बाहरी उपशीर्षक लोड किया गया
+</string>
+    <string name="player_ext_sub_mpv_hint">
+मनमानी बाहरी उपशीर्षक फ़ाइलों को लोड करने के लिए एमपीवी प्रो इंजन पर स्विच करें
+</string>
+    <string name="player_action_chapters">
+अध्याय
+</string>
+    <string name="player_chapters_none">
+कोई अध्याय नहीं
+</string>
+    <string name="player_section_tuning">
+वीडियो और ऑडियो ट्यूनिंग
+</string>
+    <string name="player_action_video_tuning">
+चित्र और एचडीआर ट्यूनिंग
+</string>
+    <string name="player_picture_adjustments">
+चित्र समायोजन
+</string>
+    <string name="player_pic_brightness">
+चमक
+</string>
+    <string name="player_pic_contrast">
+अंतर
+</string>
+    <string name="player_pic_saturation">
+परिपूर्णता
+</string>
+    <string name="player_pic_gamma">
+गामा
+</string>
+    <string name="player_pic_hue">
+रंग
+</string>
+    <string name="player_hdr_tone_mapping">
+एचडीआर टोन-मैपिंग
+</string>
+    <string name="player_deband_title">
+डिबैंडिंग
+</string>
+    <string name="player_reset_defaults">
+डिफ़ॉल्ट पर पुनः सेट करें
+</string>
+    <string name="player_action_audio_tuning">
+वॉल्यूम बूस्ट और इक्वलाइज़र
+</string>
+    <string name="player_volume_boost_title">
+वॉल्यूम बूस्ट
+</string>
+    <string name="player_eq_title">
+ऑडियो तुल्यकारक
+</string>
+    <string name="player_eq_flat">
+समतल
+</string>
+    <string name="player_eq_bass">
+मंद्र को बढ़ाना
+</string>
+    <string name="player_eq_vocal">
+स्वर
+</string>
+    <string name="player_eq_cinema">
+सिनेमा
+</string>
+    <string name="player_eq_night">
+रात
+</string>
+    <string name="player_eq_custom">
+रिवाज़
+</string>
+    <string name="player_action_shaders">
+कस्टम जीएलएसएल शेडर्स
+</string>
+    <string name="player_shaders_subtitle">
+उपयोगकर्ता .glsl शेडर्स को आयात और प्रबंधित करें (उदा. Anime4K)
+</string>
+    <string name="player_shaders_import">
+.glsl शेडर आयात करें
+</string>
+    <string name="player_shaders_disable_all">
+सभी शेडर्स अक्षम करें
+</string>
+    <string name="player_shaders_empty">
+अभी तक कोई कस्टम शेडर आयात नहीं किया गया
+</string>
+    <string name="player_shaders_imported">
+आयातित शेडर: %1$s
+</string>
+    <string name="player_shaders_import_error">
+शेडर फ़ाइल आयात करने में विफल
+</string>
+    <string name="player_shaders_error_disabled">
+शेडर संकलित करने में विफल रहा - शेडर स्वचालित रूप से अक्षम हो गया
+</string>
+    <string name="player_section_convenience">
+सुविधा एवं लेआउट
+</string>
+    <string name="player_action_sleep_timer">
+सोने का टाइमर
+</string>
+    <string name="player_sleep_timer_off">
+बंद
+</string>
+    <string name="player_sleep_timer_presets">
+टाइमर प्रीसेट
+</string>
+    <string name="player_sleep_timer_end_of_video">
+वर्तमान वीडियो का अंत
+</string>
+    <string name="player_sleep_timer_remaining">
+शेष: %1$s
+</string>
+    <string name="player_sleep_timer_extend_10m">
++10 मिनट बढ़ाएँ
+</string>
+    <string name="player_sleep_timer_cancel">
+स्लीप टाइमर रद्द करें
+</string>
+    <string name="player_sleep_timer_expired">
+स्लीप टाइमर समाप्त हो गया - प्लेबैक रुक गया
+</string>
+    <string name="player_sleep_badge_end">
+अंत
+</string>
+    <string name="player_action_history">
+प्लेबैक इतिहास
+</string>
+    <string name="player_history_empty">
+कोई हालिया वीडियो प्लेबैक इतिहास नहीं
+</string>
+    <string name="player_history_clear_all">
+सारा इतिहास साफ़ करें
+</string>
+    <string name="player_history_completed">
+पुरा होना।
+</string>
+    <string name="player_history_local_badge">
+स्थानीय
+</string>
+    <string name="player_history_network_badge">
+नेटवर्क
+</string>
+    <string name="player_history_file_missing">
+फ़ाइल अब मौजूद नहीं है - इतिहास से हटा दी गई है
+</string>
+    <string name="player_action_customize_controls">
+प्लेयर नियंत्रणों को अनुकूलित करें
+</string>
+    <string name="player_layout_profile">
+लेआउट प्रोफ़ाइल
+</string>
+    <string name="player_layout_portrait">Portrait</string>
+    <string name="player_layout_landscape">
+परिदृश्य
+</string>
+    <string name="player_layout_always_visible">
+सदैव दृश्य
+</string>
+    <string name="player_layout_reset_default">
+डिफ़ॉल्ट लेआउट पर रीसेट करें
+</string>
+    <string name="player_move_up">
+बढ़ाना
+</string>
+    <string name="player_move_down">
+नीचे की ओर
+</string>
+    <string name="player_screen_lock">
+लॉक स्क्रीन
+</string>
+    <string name="player_screen_unlock">
+अनलॉक
+</string>
+    <string name="player_screen_unlocked">
+स्क्रीन अनलॉक हो गई
+</string>
+    <string name="player_rotate_screen">
+स्क्रीन घुमाएँ
+</string>
+    <string name="player_zoom_reset">
+रीसेट करें
+</string>
+    <string name="settings_video_engine_title">
+वीडियो प्लेबैक इंजन
+</string>
+    <string name="settings_resume_behavior_title">
+वीडियो प्लेबैक फिर से शुरू करें
+</string>
+    <string name="settings_resume_always">
+हमेशा फिर से शुरू करें
+</string>
+    <string name="settings_resume_ask">
+दोबारा शुरू करने से पहले पूछें
+</string>
+    <string name="settings_resume_never">
+शुरू से शुरू करो
+</string>
+    <string name="settings_playback_history_subtitle">
+अपने पिछले 100 चलाए गए वीडियो ब्राउज़ करें और फिर से शुरू करें
+</string>
+    <string name="settings_customize_player_controls_subtitle">
+प्लेयर बटन दिखाएँ, छिपाएँ और पुनः व्यवस्थित करें
+</string>
+    <string name="icon_media_engine">Player Engine</string>
+    <string name="icon_media_aspect">Aspect Ratio</string>
+    <string name="icon_media_lock">Screen Lock</string>
+    <string name="icon_media_unlock">Screen Unlock</string>
+    <string name="icon_media_rotate">Rotate Screen</string>
+    <string name="icon_media_ab_loop">A-B Loop</string>
+    <string name="icon_media_screenshot">Video Screenshot</string>
+    <string name="icon_media_tuning">Video Tuning</string>
+    <string name="icon_media_eq">Audio Equalizer</string>
+    <string name="icon_media_shaders">Custom Shaders</string>
+    <string name="icon_media_sleep_timer">Sleep Timer</string>
+    <string name="icon_media_history">Playback History</string>
+    <string name="icon_media_chapters">Chapters</string>
+    <string name="icon_media_frame_step">Frame Step</string>
+    <string name="icon_media_more">Player Tools Menu</string>
+    <string name="player_state_enabled">
+सक्रिय
+</string>
+    <string name="player_state_disabled">
+अक्षम
+</string>
 </resources>
 
 

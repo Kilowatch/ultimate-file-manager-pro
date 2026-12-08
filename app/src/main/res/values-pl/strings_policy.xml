@@ -8,7 +8,9 @@
     <string name="policy_company">
 KiloWatch
 </string>
-    <string name="policy_last_updated">Ostatnia aktualizacja: listopad 2026</string>
+    <string name="policy_last_updated">
+Ostatnia aktualizacja: grudzień 2026 r
+</string>
     <string name="policy_play_store_url">
 https://play.google.com/store/apps/details?id=za.kilowatch.ultimatefilemanager
 </string>
@@ -219,52 +221,144 @@ Multiemisji
 
     <!-- Open-source list (Section 7) -->
     <string-array name="tc_opensource">
-        <item>NanoHTTPD — lekki serwer HTTP obsługujący funkcję Zdalnego zarządzania. (BSD-3-Clause)</item>
-        <item>jcifs-ng (AgNO3 GmbH / eu.agno3.jcifs:jcifs-ng) — biblioteka klienta SMB2/SMB3 do przeglądania udziałów sieciowych i Synchronizacji folderów. (LGPL-2.1)</item>
-        <item>smbj (hierynomus/smbj) — implementacja SMB2/SMB3 w języku Java używana do dostępu do udziałów sieciowych. (Apache-2.0)</item>
-        <item>EMC ECS NFS Client (com.emc.ecs:nfs-client) — biblioteka klienta NFS v3 do dostępu do udziałów sieciowych. (Apache-2.0)</item>
-        <item>libnfs (sahlberg/libnfs) — natywna biblioteka klienta NFS obsługująca NFSv2, NFSv3 i NFSv4. (LGPL-2.1 / BSD-2-Clause)</item>
-        <item>LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — natywna biblioteka dekodowania obrazów RAW z aparatów oraz Adobe DNG. (CDDL-1.0 / LGPL-2.1)</item>
-        <item>Apache MINA SSHD (org.apache.sshd) — kompleksowa biblioteka rdzenia SSHD oraz klienta SFTP i SCP do bezpiecznego dostępu i hostowania udziałów sieciowych. (Apache-2.0)</item>
-        <item>Apache FtpServer (org.apache.ftpserver) — w 100% napisany w języku Java serwer FTP. (Apache-2.0)</item>
-        <item>Apache POI — biblioteka przetwarzania dokumentów służąca do przeglądania plików biurowych. (Apache-2.0)</item>
-        <item>Firebase Analytics — platforma analityczna Google pomagająca nam zrozumieć sposób korzystania z aplikacji. (Apache-2.0)</item>
-        <item>AndroidX Libraries (w tym Leanback dla Android TV) — komponenty Google Jetpack do nowoczesnego tworzenia aplikacji Android. (Apache-2.0)</item>
-        <item>Material Design Components — biblioteka interfejsu użytkownika Google zapewniająca czysty i spójny wygląd. (Apache-2.0)</item>
-        <item>Room Persistence Library — warstwa abstrakcji SQLite używana do lokalnego indeksowania metadanych. (Apache-2.0)</item>
-        <item>zip4j (net.lingala.zip4j) — zaawansowana biblioteka ZIP obsługująca archiwa chronione hasłem i szyfrowane algorytmem AES. (Apache-2.0)</item>
-        <item>Apache Commons Compress — biblioteka do odczytu i zapisu różnych formatów archiwów (7z, zip, tar itp.). (Apache-2.0)</item>
-        <item>XZ for Java (org.tukaani.xz) — implementacja kompresji XZ oraz LZMA. (Public Domain)</item>
-        <item>zstd-jni (com.github.luben:zstd-jni) — powiązania JNI dla biblioteki kompresji i dekompresji Zstandard. (BSD-2-Clause)</item>
-        <item>Junrar (com.github.junrar:junrar) — biblioteka Java do rozpakowywania archiwów RAR. (BSD-3-Clause)</item>
-        <item>libadb-android (com.github.MuntashirAkon) — biblioteka Android Debug Bridge umożliwiająca bezpieczne połączenia z urządzeniami obsługującymi ADB na potrzeby zdalnego dostępu do powłoki i parowania opartego na certyfikatach. (Apache-2.0)</item>
-        <item>Conscrypt Android (org.conscrypt:conscrypt-android) — dostawca zabezpieczeń Java (Java Security Provider) zapewniający TLS 1.3 i eksport materiału kluczy do lokalnego parowania bezprzewodowego debugowania; wersja 2.10.0. (Apache-2.0)</item>
-        <item>libsu (com.github.topjohnwu.libsu) — kompletne rozwiązanie powłoki su i usług root dla systemu Android. (Apache-2.0)</item>
-        <item>Apache MINA SSHD (org.apache.sshd) — kompleksowa biblioteka rdzenia SSHD oraz klienta SFTP i SCP do bezpiecznego dostępu do udziałów sieciowych. (Apache-2.0)</item>
-        <item>EdDSA for Java (net.i2p.crypto:eddsa) — implementacja algorytmu EdDSA (Edwards-curve Digital Signature Algorithm) dla kluczy SSH Ed25519. (CC0-1.0)</item>
-        <item>SLF4J Android (uk.uuid.slf4j:slf4j-android) — powiązanie logowania dla systemu Android używane przez bibliotekę SSHD. (MIT)</item>
-        <item>BouncyCastle (org.bouncycastle) — biblioteka kryptograficzna do generowania par kluczy RSA/EdDSA i tworzenia certyfikatów X.509; wersja 1.83. (MIT-style License)</item>
-        <item>Google Play Billing Library — obsługuje opcjonalne zakupy napiwków w aplikacji; podlega Polityce prywatności Google Play. (Apache-2.0)</item>
-        <item>Google Play Review Library — obsługuje wbudowaną funkcję oceniania i recenzowania aplikacji. (Apache-2.0)</item>
-        <item>Coil (io.coil-kt.coil3) — biblioteka ładowania obrazów obsługująca renderowanie obrazów animowanych (APNG, GIF, animowany WebP, AVIF, JXL, SVG) we wbudowanej przeglądarce obrazów. (Apache-2.0)</item>
-        <item>avif-coder (io.github.awxkee) — biblioteka dekodowania obrazów AVIF zapewniająca natywną obsługę AVIF w systemie Android API 24–30; API 31+ korzysta z wbudowanego ImageDecoder. (Apache-2.0)</item>
-        <item>jxl-coder (io.github.awxkee) — biblioteka dekodowania i kodowania obrazów JPEG XL zapewniająca natywną obsługę JXL w systemie Android API 21+. (Apache-2.0 / BSD-3-Clause)</item>
-        <item>APNG4Android (com.github.penfeizhou.android.animation) — podstawowa biblioteka do dekodowania i renderowania animowanych plików PNG w systemie Android. (Apache-2.0)</item>
-        <item>Porter SDK (com.github.d4rken-org.porter-api) — pakiet SDK dla systemu Android umożliwiający podwyższony dostęp do systemu plików za pośrednictwem aplikacji Porter, Shizuku lub Shevery Manager. Zawiera osadzone API Shizuku (rikka.shizuku) na licencji MIT. (Apache-2.0)</item>
-        <item>ViewPager2 — biblioteka Android do przewijania między fragmentami i układami. (Apache-2.0)</item>
-        <item>Lottie (com.airbnb.android:lottie) v6.3.0 — biblioteka animacji służąca do natywnego renderowania animacji Adobe After Effects w systemie Android, wykorzystywana do płynnych animacji interfejsu w całej aplikacji. (Apache-2.0)</item>
-        <item>Balloon (com.github.skydoves:balloon) v1.7.6 — lekka biblioteka podpowiedzi i wskaźników kierunkowych dla systemu Android używana w interaktywnych przewodnikach po interfejsie. (Apache-2.0)</item>
-        <item>BlurView (com.github.Dimezis:BlurView) v4.0.0 — biblioteka sprzętowo przyspieszanego rozmycia tła w czasie rzeczywistym, używana dla pływających pasków z efektem matowego szkła. (Apache-2.0)</item>
-        <item>Ktor (io.ktor) — lekki framework webowy obsługujący lokalny Serwer plików. (Apache-2.0)</item>
-        <item>PDFBox-Android (com.tom-roush:pdfbox-android) — biblioteka do natywnego renderowania i przeglądania dokumentów PDF. (Apache-2.0)</item>
-        <item>ExoPlayer / Media3 (androidx.media3) — zaawansowany odtwarzacz multimediów zapewniający niezawodne odtwarzanie wideo i audio. (Apache-2.0)</item>
-        <item>Microsoft Authentication Library (MSAL) — natywnie obsługuje uwierzytelnianie API OneDrive. (MIT)</item>
-        <item>OkHttp (com.squareup.okhttp3) — niezawodny klient HTTP i HTTP/2 do żądań sieciowych usług przechowywania w chmurze. (Apache-2.0)</item>
-        <item>Gson (com.google.code.gson) — biblioteka przetwarzania JSON używana do integracji z chmurą. (Apache-2.0)</item>
-        <item>AndroidX Browser (androidx.browser) — obsługa Chrome Custom Tabs na potrzeby uwierzytelniania Google Drive API. (Apache-2.0)</item>
-        <item>ZXing (com.google.zxing:core) — biblioteka przetwarzania obrazów kodów kreskowych i QR. (Apache-2.0)</item>
-        <item>gifencoder (com.squareup:gifencoder) — czysta biblioteka Java do kodowania plików GIF służąca do tworzenia animowanych plików GIF z wybranych obrazów. (Apache-2.0)</item>
-        <item>AndroidX ExifInterface (androidx.exifinterface:exifinterface) — biblioteka do odczytu, zapisu i usuwania metadanych EXIF oraz GPS w formatach obrazów JPEG, PNG, WebP, HEIF i DNG. (Apache-2.0)</item>
+        <item>
+NanoHTTPD — lekki serwer HTTP obsługujący zdalne zarządzanie. (klauzula BSD-3)
+</item>
+        <item>
+jcifs-ng (AgNO3 GmbH / eu.agno3.jcifs:jcifs-ng) — biblioteka klienta SMB2/SMB3 do przeglądania udziałów sieciowych i synchronizacji folderów. (LGPL-2.1)
+</item>
+        <item>
+smbj (hierynomus/smbj) — implementacja Java SMB2/SMB3 używana do dostępu do udziałów sieciowych. (Apache-2.0)
+</item>
+        <item>
+Klient EMC ECS NFS (com.emc.ecs:nfs-client) — biblioteka klienta NFS v3 zapewniająca dostęp do udziałów sieciowych. (Apache-2.0)
+</item>
+        <item>
+libnfs (sahlberg/libnfs) — natywna biblioteka klienta NFS obsługująca NFSv2, NFSv3 i NFSv4. (Klauzula LGPL-2.1 / BSD-2)
+</item>
+        <item>
+LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — natywna biblioteka dekodowania obrazów RAW i Adobe DNG z aparatu. (CDDL-1.0 / LGPL-2.1)
+</item>
+        <item>
+Apache MINA SSHD (org.apache.sshd) — kompleksowa biblioteka klientów SSHD core, SFTP i SCP zapewniająca bezpieczny dostęp do udziałów sieciowych i hosting. (Apache-2.0)
+</item>
+        <item>
+Apache FtpServer (org.apache.ftpserver) — serwer FTP w 100% czysty w Javie. (Apache-2.0)
+</item>
+        <item>
+Apache POI — biblioteka przetwarzania dokumentów do przeglądania plików biurowych. (Apache-2.0)
+</item>
+        <item>
+Firebase Analytics — platforma analityczna Google, która pomaga nam zrozumieć sposób korzystania z aplikacji. (Apache-2.0)
+</item>
+        <item>
+Biblioteki AndroidX (w tym Leanback dla Android TV) — komponenty Google Jetpack do tworzenia nowoczesnych systemów Android. (Apache-2.0)
+</item>
+        <item>
+Material Design Components — biblioteka interfejsu użytkownika Google zapewniająca przejrzysty i spójny interfejs. (Apache-2.0)
+</item>
+        <item>
+Room Persistence Library — warstwa abstrakcji SQLite do lokalnego indeksowania metadanych. (Apache-2.0)
+</item>
+        <item>
+zip4j (net.lingala.zip4j) — zaawansowana biblioteka ZIP do archiwów chronionych hasłem i szyfrowanych AES. (Apache-2.0)
+</item>
+        <item>
+Apache Commons Compress — biblioteka do odczytu i zapisu różnych formatów archiwów (7z, zip, tar itp.). (Apache-2.0)
+</item>
+        <item>
+XZ dla Javy (org.tukaani.xz) — implementacja kompresji XZ i LZMA. (domena publiczna)
+</item>
+        <item>
+zstd-jni (com.github.luben:zstd-jni) — powiązania JNI dla biblioteki kompresji i ekstrakcji Zstandard. (klauzula BSD-2)
+</item>
+        <item>
+Junrar (com.github.junrar:junrar) — biblioteka ekstrakcyjna Java RAR. (klauzula BSD-3)
+</item>
+        <item>
+libadb-android (com.github.MuntashirAkon) — biblioteka Android Debug Bridge umożliwiająca bezpieczne połączenia z urządzeniami obsługującymi ADB w celu zdalnego dostępu do powłoki i parowania w oparciu o certyfikaty. (Apache-2.0)
+</item>
+        <item>
+Conscrypt Android (org.conscrypt:conscrypt-android) — dostawca zabezpieczeń Java zapewniający protokół TLS 1.3 i eksport materiałów kluczowych na potrzeby lokalnego parowania bezprzewodowego debugowania; wersja 2.10.0. (Apache-2.0)
+</item>
+        <item>
+libsu (com.github.topjohnwu.libsu) — kompletne rozwiązanie powłoki i usług root dla systemu Android. (Apache-2.0)
+</item>
+        <item>
+Apache MINA SSHD (org.apache.sshd) — kompleksowa biblioteka klientów SSHD core, SFTP i SCP zapewniająca bezpieczny dostęp do udziałów sieciowych. (Apache-2.0)
+</item>
+        <item>
+EdDSA for Java (net.i2p.crypto:eddsa) — implementacja EdDSA (Edwards-curve Digital Signature Algorithm) dla kluczy SSH Ed25519. (CC0-1.0)
+</item>
+        <item>
+SLF4J Android (uk.uuid.slf4j:slf4j-android) — powiązanie logowania dla Androida używane przez bibliotekę SSHD. (MIT)
+</item>
+        <item>
+BouncyCastle (org.bouncycastle) — biblioteka kryptograficzna do generowania par kluczy RSA/EdDSA i tworzenia certyfikatów X.509; wersja 1.83. (Licencja w stylu MIT)
+</item>
+        <item>
+Biblioteka rozliczeniowa Google Play — przetwarza opcjonalne zakupy napiwków w aplikacji; podlegają Polityce prywatności Google Play. (Apache-2.0)
+</item>
+        <item>
+Biblioteka recenzji Google Play — obsługuje funkcję oceniania i recenzowania aplikacji w aplikacji. (Apache-2.0)
+</item>
+        <item>
+Coil (io.coil-kt.coil3) — biblioteka ładująca obrazy, która umożliwia renderowanie animowanych obrazów (APNG, GIF, animowany WebP, AVIF, JXL, SVG) we wbudowanej przeglądarce obrazów. (Apache-2.0)
+</item>
+        <item>
+avif-coder (io.github.awxkee) — biblioteka dekodująca obrazy AVIF zapewniająca natywną obsługę AVIF w interfejsach API systemu Android 24–30; API 31+ wykorzystuje wbudowany ImageDecoder. (Apache-2.0)
+</item>
+        <item>
+jxl-coder (io.github.awxkee) — biblioteka dekodowania i kodowania obrazów JPEG XL zapewniająca natywną obsługę JXL w interfejsie API systemu Android 21+. (klauzula Apache-2.0 / BSD-3)
+</item>
+        <item>
+APNG4Android (com.github.penfeizhou.android.animation) — podstawowa biblioteka do dekodowania i renderowania animowanych plików PNG na Androidzie. (Apache-2.0)
+</item>
+        <item>
+Porter SDK (com.github.d4rken-org.porter-api) — zestaw SDK dla systemu Android umożliwiający podwyższony dostęp do systemu plików za pośrednictwem aplikacji Porter, Shizuku lub Shevery Manager. Zawiera interfejs API Shizuku (rikka.shizuku) na licencji MIT. (Apache-2.0)
+</item>
+        <item>
+ViewPager2 — biblioteka Androida do przesuwania pomiędzy fragmentami i układami. (Apache-2.0)
+</item>
+        <item>
+Lottie (com.airbnb.android:lottie) v6.3.0 — biblioteka animacji do renderowania animacji Adobe After Effects natywnie na Androidzie, używana do płynnych animacji interfejsu użytkownika w całej aplikacji. (Apache-2.0)
+</item>
+        <item>
+Balloon (com.github.skydoves:balloon) v1.7.6 — lekka biblioteka podpowiedzi i wskaźników kierunkowych dla Androida używana w interaktywnych przewodnikach po interfejsie użytkownika. (Apache-2.0)
+</item>
+        <item>
+BlurView (com.github.Dimezis:BlurView) v4.0.0 — przyspieszana sprzętowo biblioteka rozmycia tła w czasie rzeczywistym, używana dla pływających pasków z matowego szkła. (Apache-2.0)
+</item>
+        <item>
+Ktor (io.ktor) — lekki framework sieciowy używany do obsługi lokalnego serwera plików. (Apache-2.0)
+</item>
+        <item>
+PDFBox-Android (com.tom-roush:pdfbox-android) — biblioteka do natywnego renderowania i przeglądania dokumentów PDF. (Apache-2.0)
+</item>
+        <item>
+ExoPlayer / Media3 (androidx.media3) — zaawansowany odtwarzacz multimedialny zapewniający niezawodne odtwarzanie wideo i audio. (Apache-2.0)
+</item>
+        <item>
+Biblioteka uwierzytelniania Microsoft (MSAL) — natywnie obsługuje uwierzytelnianie API OneDrive. (MIT)
+</item>
+        <item>
+OkHttp (com.squareup.okhttp3) — solidny klient HTTP i HTTP/2 dla żądań sieciowych przechowywania w chmurze. (Apache-2.0)
+</item>
+        <item>
+Gson (com.google.code.gson) — biblioteka przetwarzająca JSON używana do integracji pamięci masowej w chmurze. (Apache-2.0)
+</item>
+        <item>
+Przeglądarka AndroidX (androidx.browser) — obsługa kart niestandardowych Chrome w celu uwierzytelnienia API Dysku Google. (Apache-2.0)
+</item>
+        <item>
+ZXing (com.google.zxing:core) — biblioteka do przetwarzania obrazu kodów kreskowych. (Apache-2.0)
+</item>
+        <item>
+gifencoder (com.squareup:gifencoder) — biblioteka kodowania GIF w czystej Javie do tworzenia animowanych plików GIF z wybranych obrazów. (Apache-2.0)
+</item>
+        <item>
+AndroidX ExifInterface (androidx.exifinterface:exifinterface) — biblioteka do odczytu, zapisu i usuwania metadanych EXIF ​​i GPS w formatach obrazów JPEG, PNG, WebP, HEIF i DNG. (Apache-2.0)
+</item>
         <item>
 AndroidX HeifWriter (androidx.heifwriter:heifwriter) — biblioteka do kodowania edytowanych obrazów do formatu HEIF/HEIC na obsługiwanych urządzeniach z systemem Android 9+. (Apache-2.0)
 </item>
@@ -279,6 +373,27 @@ AndroidX WebKit (androidx.webkit) — biblioteka udostępniająca WebViewAssetLo
 </item>
         <item>
 libtorrent4j (org.libtorrent4j) — opakowanie Java i Kotlin JNI wokół libtorrent Rasterbar do pobierania plików BitTorrent typu peer-to-peer bez wysiewu. (klauzula BSD-3 / MIT)
+</item>
+        <item>
+libmpv 0.41.0 (mpv-player/mpv) — wysokowydajny natywny silnik odtwarzania wideo obsługujący dekodowanie sprzętowe/programowe, mapowanie tonów HDR, usuwanie pasm, rozdziały i niestandardowe shadery GLSL. (LGPL-2.1 lub nowszy)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) — przenośny moduł renderowania napisów w stylu ASS/SSA z osadzoną czcionką i obsługą podwójnych napisów. (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) — multimedialna platforma LGPL do demultipleksowania, dekodowania i przesyłania strumieniowego audio/wideo. (LGPL-2.1 lub nowszy)
+</item>
+        <item>
+libplacebo 7.351.0 (code.videolan.org/videolan/libplacebo) — renderowanie wideo przyspieszane przez GPU, mapowanie tonów HDR i niestandardowy potok shaderów używany przez libmpv. (LGPL-2.1 lub nowszy)
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org) — silnik renderowania czcionek używany przez libass do osadzonych czcionek napisów. (FTL/GPL-2.0)
+</item>
+        <item>
+FriBidi 1.0.16 (github.com/fribidi/fribidi) — implementacja algorytmu dwukierunkowego Unicode używana przez libass dla napisów RTL. (LGPL-2.1 lub nowszy)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz.github.io) — silnik kształtowania tekstu OpenType używany przez libass do złożonych skryptów napisów. (MIT)
 </item>
     </string-array>
 

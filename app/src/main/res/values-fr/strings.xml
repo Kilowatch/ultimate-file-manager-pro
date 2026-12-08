@@ -19834,6 +19834,334 @@ Réinitialiser les paramètres par défaut
     <string name="download_category_rules_saved">
 Règles de catégorie enregistrées
 </string>
+
+    <!-- mpvRx-Level Dual-Engine Video Player -->
+    <string name="player_quick_menu_title">
+Outils du lecteur
+</string>
+    <string name="player_section_engine">
+Moteur de lecture
+</string>
+    <string name="player_engine_mpv_pro">
+Moteur MPV Pro (libmpv + libass)
+</string>
+    <string name="player_engine_standard">
+Moteur standard
+</string>
+    <string name="player_mpv_unavailable_fallback">
+MPV Pro Engine n\'est pas disponible sur cet appareil (utilisation du moteur standard)
+</string>
+    <string name="player_mpv_only_badge">
+MPV Pro
+</string>
+    <string name="player_decoder_mode_title">
+Mode décodeur vidéo
+</string>
+    <string name="player_decoder_auto">Auto</string>
+    <string name="player_decoder_hw">
+Matériel (MediaCodec)
+</string>
+    <string name="player_decoder_hw_plus">
+HW+ (Copie)
+</string>
+    <string name="player_decoder_sw">
+Logiciel
+</string>
+    <string name="player_aspect_title">
+Rapport hauteur/largeur et recadrage
+</string>
+    <string name="player_aspect_fit">
+Ajuster
+</string>
+    <string name="player_aspect_fill">
+Remplir / Recadrer
+</string>
+    <string name="player_aspect_stretch">
+Extensible
+</string>
+    <string name="player_aspect_original">
+Originale (1:1)
+</string>
+    <string name="player_section_playback_tools">
+Commandes de lecture
+</string>
+    <string name="player_action_speed">
+Vitesse de lecture
+</string>
+    <string name="player_action_ab_loop">
+Boucle A-B
+</string>
+    <string name="player_ab_loop_off">
+Désactivé
+</string>
+    <string name="player_ab_loop_set_a">
+Ensemble de points A
+</string>
+    <string name="player_ab_loop_active">
+Boucle A-B
+</string>
+    <string name="player_ab_loop_cleared">
+Boucle A-B effacée
+</string>
+    <string name="player_action_frame_step_forward">
+Avancer du cadre (+1f)
+</string>
+    <string name="player_action_frame_step_backward">
+Reculer le cadre (-1f)
+</string>
+    <string name="player_action_screenshot">
+Capture d\'écran du cadre de capture
+</string>
+    <string name="player_screenshot_saved">
+Capture d\'écran enregistrée dans Images/Captures d\'écran UFM
+</string>
+    <string name="player_screenshot_failed">
+Impossible de capturer l\'image vidéo
+</string>
+    <string name="player_section_sync_chapters">
+Sous-titres, synchronisation et chapitres
+</string>
+    <string name="player_action_delay_sync">
+Retard audio et sous-titres
+</string>
+    <string name="player_delay_sync_title">
+Synchronisation audio et sous-titres
+</string>
+    <string name="player_subtitle_delay_label">
+Retard des sous-titres
+</string>
+    <string name="player_audio_delay_label">
+Retard audio
+</string>
+    <string name="player_action_load_ext_sub">
+Charger le sous-titre externe
+</string>
+    <string name="player_ext_sub_loaded">
+Sous-titre externe chargé
+</string>
+    <string name="player_ext_sub_mpv_hint">
+Basculez vers MPV Pro Engine pour charger des fichiers de sous-titres externes arbitraires
+</string>
+    <string name="player_action_chapters">
+Chapitres
+</string>
+    <string name="player_chapters_none">
+Aucun chapitre
+</string>
+    <string name="player_section_tuning">
+Réglage vidéo et audio
+</string>
+    <string name="player_action_video_tuning">
+Réglage de l\'image et du HDR
+</string>
+    <string name="player_picture_adjustments">
+Ajustements de l\'image
+</string>
+    <string name="player_pic_brightness">
+Luminosité
+</string>
+    <string name="player_pic_contrast">
+Contraste
+</string>
+    <string name="player_pic_saturation">
+Saturation
+</string>
+    <string name="player_pic_gamma">
+Gamma
+</string>
+    <string name="player_pic_hue">
+Teinte
+</string>
+    <string name="player_hdr_tone_mapping">
+Cartographie des tons HDR
+</string>
+    <string name="player_deband_title">
+Débandage
+</string>
+    <string name="player_reset_defaults">
+Réinitialiser aux valeurs par défaut
+</string>
+    <string name="player_action_audio_tuning">
+Augmentation du volume et égaliseur
+</string>
+    <string name="player_volume_boost_title">
+Augmentation du volume
+</string>
+    <string name="player_eq_title">
+Égaliseur audio
+</string>
+    <string name="player_eq_flat">
+Plat
+</string>
+    <string name="player_eq_bass">
+Augmentation des basses
+</string>
+    <string name="player_eq_vocal">
+Vocal
+</string>
+    <string name="player_eq_cinema">
+Cinéma
+</string>
+    <string name="player_eq_night">
+Nuit
+</string>
+    <string name="player_eq_custom">
+Coutume
+</string>
+    <string name="player_action_shaders">
+Shaders GLSL personnalisés
+</string>
+    <string name="player_shaders_subtitle">
+Importer et gérer les shaders .glsl utilisateur (par exemple Anime4K)
+</string>
+    <string name="player_shaders_import">
+Importer un shader .glsl
+</string>
+    <string name="player_shaders_disable_all">
+Désactiver tous les shaders
+</string>
+    <string name="player_shaders_empty">
+Aucun shader personnalisé importé pour le moment
+</string>
+    <string name="player_shaders_imported">
+Shader importé : %1$s
+</string>
+    <string name="player_shaders_import_error">
+Échec de l\'importation du fichier shader
+</string>
+    <string name="player_shaders_error_disabled">
+Le shader n\'a pas pu être compilé - les shaders sont automatiquement désactivés
+</string>
+    <string name="player_section_convenience">
+Commodité et disposition
+</string>
+    <string name="player_action_sleep_timer">
+Minuterie de mise en veille
+</string>
+    <string name="player_sleep_timer_off">
+Désactivé
+</string>
+    <string name="player_sleep_timer_presets">
+Préréglages de minuterie
+</string>
+    <string name="player_sleep_timer_end_of_video">
+Fin de la vidéo en cours
+</string>
+    <string name="player_sleep_timer_remaining">
+Restant : %1$s
+</string>
+    <string name="player_sleep_timer_extend_10m">
+Prolonger +10 min
+</string>
+    <string name="player_sleep_timer_cancel">
+Annuler la minuterie de mise en veille
+</string>
+    <string name="player_sleep_timer_expired">
+Minuterie de mise en veille terminée – lecture en pause
+</string>
+    <string name="player_sleep_badge_end">
+Fin
+</string>
+    <string name="player_action_history">
+Historique de lecture
+</string>
+    <string name="player_history_empty">
+Aucun historique de lecture vidéo récent
+</string>
+    <string name="player_history_clear_all">
+Effacer tout l\'historique
+</string>
+    <string name="player_history_completed">
+Complété
+</string>
+    <string name="player_history_local_badge">
+Locale
+</string>
+    <string name="player_history_network_badge">
+Réseau
+</string>
+    <string name="player_history_file_missing">
+Le fichier n\'existe plus – supprimé de l\'historique
+</string>
+    <string name="player_action_customize_controls">
+Personnaliser les commandes du lecteur
+</string>
+    <string name="player_layout_profile">
+Profil de mise en page
+</string>
+    <string name="player_layout_portrait">Portrait</string>
+    <string name="player_layout_landscape">
+Paysage
+</string>
+    <string name="player_layout_always_visible">
+Toujours visible
+</string>
+    <string name="player_layout_reset_default">
+Réinitialiser à la mise en page par défaut
+</string>
+    <string name="player_move_up">
+Monter
+</string>
+    <string name="player_move_down">
+Descendre
+</string>
+    <string name="player_screen_lock">
+Écran de verrouillage
+</string>
+    <string name="player_screen_unlock">
+Ouvrir
+</string>
+    <string name="player_screen_unlocked">
+Écran déverrouillé
+</string>
+    <string name="player_rotate_screen">
+Faire pivoter l\'écran
+</string>
+    <string name="player_zoom_reset">
+Réinitialiser
+</string>
+    <string name="settings_video_engine_title">
+Moteur de lecture vidéo
+</string>
+    <string name="settings_resume_behavior_title">
+Reprendre la lecture vidéo
+</string>
+    <string name="settings_resume_always">
+Reprendre toujours
+</string>
+    <string name="settings_resume_ask">
+Demander avant de reprendre
+</string>
+    <string name="settings_resume_never">
+Recommencer depuis le début
+</string>
+    <string name="settings_playback_history_subtitle">
+Parcourez et reprenez vos 100 dernières vidéos lues
+</string>
+    <string name="settings_customize_player_controls_subtitle">
+Afficher, masquer et réorganiser les boutons du lecteur
+</string>
+    <string name="icon_media_engine">Player Engine</string>
+    <string name="icon_media_aspect">Aspect Ratio</string>
+    <string name="icon_media_lock">Screen Lock</string>
+    <string name="icon_media_unlock">Screen Unlock</string>
+    <string name="icon_media_rotate">Rotate Screen</string>
+    <string name="icon_media_ab_loop">A-B Loop</string>
+    <string name="icon_media_screenshot">Video Screenshot</string>
+    <string name="icon_media_tuning">Video Tuning</string>
+    <string name="icon_media_eq">Audio Equalizer</string>
+    <string name="icon_media_shaders">Custom Shaders</string>
+    <string name="icon_media_sleep_timer">Sleep Timer</string>
+    <string name="icon_media_history">Playback History</string>
+    <string name="icon_media_chapters">Chapters</string>
+    <string name="icon_media_frame_step">Frame Step</string>
+    <string name="icon_media_more">Player Tools Menu</string>
+    <string name="player_state_enabled">
+Activé
+</string>
+    <string name="player_state_disabled">
+Désactivé
+</string>
 </resources>
 
 

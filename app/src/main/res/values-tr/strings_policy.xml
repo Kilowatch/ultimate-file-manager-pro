@@ -11,7 +11,7 @@ Ultimate File Manager Pro
 Kiloİzle
 </string>
     <string name="policy_last_updated">
-Son Güncelleme: Kasım 2026
+Son Güncelleme: Aralık 2026
 </string>
     <string name="policy_play_store_url">
 https://play.google.com/store/apps/details?id=za.kilowatch.ultimatefilemanager
@@ -681,6 +681,27 @@ AndroidX WebKit (androidx.webkit) — SMIL animasyonlu SVG/SVGZ dosyalarının h
 </item>
         <item>
 libtorrent4j (org.libtorrent4j) — Sıfır tohumlamalı eşler arası BitTorrent indirmesi için Rasterbar libtorrent\'in etrafındaki Java ve Kotlin JNI sarmalayıcısı. (BSD-3-Madde / MİT)
+</item>
+        <item>
+libmpv 0.41.0 (mpv-player/mpv) — donanım/yazılım kod çözme, HDR ton eşleme, bant kaldırma, bölümler ve özel GLSL gölgelendiricileri destekleyen yüksek performanslı yerel video oynatma motoru. (LGPL-2.1-veya üzeri)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) — gömülü yazı tipi ve çift altyazı desteğine sahip taşınabilir ASS/SSA tarzı altyazı oluşturucu. (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) — Ses/video demuxing, kod çözme ve akış yardımcı programları için LGPL multimedya çerçevesi. (LGPL-2.1-veya üzeri)
+</item>
+        <item>
+libplacebo 7.351.0 (code.videolan.org/videolan/libplacebo) — GPU ile hızlandırılmış video oluşturma, HDR ton eşleme ve libmpv tarafından kullanılan özel gölgelendirici ardışık düzeni. (LGPL-2.1-veya üzeri)
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org) — libass tarafından gömülü altyazı yazı tipleri için kullanılan yazı tipi oluşturma motoru. (FTL / GPL-2.0)
+</item>
+        <item>
+FriBidi 1.0.16 (github.com/fribidi/fribidi) — libass tarafından RTL altyazıları için kullanılan Unicode Çift Yönlü Algoritma uygulaması. (LGPL-2.1-veya üzeri)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz.github.io) — Libass tarafından karmaşık altyazı komut dosyaları için kullanılan OpenType metin şekillendirme motoru. (MİT)
 </item>
     </string-array>
 

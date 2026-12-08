@@ -11,7 +11,7 @@ Ultimate File Manager Pro
 킬로워치
 </string>
     <string name="policy_last_updated">
-최종 업데이트: 2026년 11월
+최종 업데이트: 2026년 12월
 </string>
     <string name="policy_play_store_url">
 https://play.google.com/store/apps/details?id=za.kilowatch.ultimatefilemanager
@@ -681,6 +681,27 @@ AndroidX WebKit(androidx.webkit) — 외부 네트워크 액세스나 파일 구
 </item>
         <item>
 libtorrent4j (org.libtorrent4j) — 제로 시딩 P2P BitTorrent 다운로드를 위해 Rasterbar libtorrent를 둘러싼 Java 및 Kotlin JNI 래퍼입니다. (BSD-3 조항 / MIT)
+</item>
+        <item>
+libmpv 0.41.0(mpv-player/mpv) — 하드웨어/소프트웨어 디코딩, HDR 톤 매핑, 디밴딩, 챕터 및 사용자 정의 GLSL 셰이더를 지원하는 고성능 기본 비디오 재생 엔진입니다. (LGPL-2.1 이상)
+</item>
+        <item>
+libass 0.17.5(libass/libass) — 글꼴이 내장되어 있고 이중 자막을 지원하는 휴대용 ASS/SSA 스타일 자막 렌더러입니다. (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2(ffmpeg.org) — 오디오/비디오 역다중화, 디코딩 및 스트림 유틸리티를 위한 LGPL 멀티미디어 프레임워크입니다. (LGPL-2.1 이상)
+</item>
+        <item>
+libplacebo 7.351.0(code.videolan.org/videolan/libplacebo) — libmpv에서 사용하는 GPU 가속 비디오 렌더링, HDR 톤 매핑 및 사용자 정의 셰이더 파이프라인. (LGPL-2.1 이상)
+</item>
+        <item>
+FreeType 2.13.3(freetype.org) — 내장 자막 글꼴을 위해 libass에서 사용하는 글꼴 렌더링 엔진입니다. (FTL/GPL-2.0)
+</item>
+        <item>
+FriBidi 1.0.16(github.com/fribidi/fribidi) — RTL 자막용 libass에서 사용하는 유니코드 양방향 알고리즘 구현입니다. (LGPL-2.1 이상)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz.github.io) — 복잡한 자막 스크립트를 위해 libass에서 사용하는 OpenType 텍스트 변형 엔진입니다. (MIT)
 </item>
     </string-array>
 

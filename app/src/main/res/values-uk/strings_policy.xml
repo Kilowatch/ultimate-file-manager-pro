@@ -11,7 +11,7 @@ Ultimate File Manager Pro
 KiloWatch
 </string>
     <string name="policy_last_updated">
-Останнє оновлення: листопад 2026 р
+Останнє оновлення: грудень 2026 р
 </string>
     <string name="policy_play_store_url">
 https://play.google.com/store/apps/details?id=za.kilowatch.ultimatefilemanager
@@ -566,10 +566,10 @@ Firebase Analytics — аналітична платформа Google, яка д
 Компоненти матеріального дизайну — бібліотека інтерфейсу Google для чіткого, узгодженого інтерфейсу. (Apache-2.0)
 </item>
         <item>
-Room Persistence Library — SQLite abstraction layer for local metadata indexing. (Apache-2.0)
+Room Persistence Library — рівень абстракції SQLite для локального індексування метаданих. (Apache-2.0)
 </item>
         <item>
-zip4j (net.lingala.zip4j) — advanced ZIP library for password-protected and AES-encrypted archives. (Apache-2.0)
+zip4j (net.lingala.zip4j) — розширена бібліотека ZIP для архівів, захищених паролем і зашифрованих AES. (Apache-2.0)
 </item>
         <item>
 Apache Commons Compress — бібліотека для читання та запису різних форматів архівів (7z, zip, tar тощо). (Apache-2.0)
@@ -681,6 +681,27 @@ AndroidX WebKit (androidx.webkit) — бібліотека, яка надає We
 </item>
         <item>
 libtorrent4j (org.libtorrent4j) — обгортка Java і Kotlin JNI навколо Rasterbar libtorrent для однорангового завантаження BitTorrent з нульовим заповненням. (BSD-3-Clause / MIT)
+</item>
+        <item>
+libmpv 0.41.0 (mpv-player/mpv) — високопродуктивний власний механізм відтворення відео, який підтримує апаратне/програмне декодування, відображення тонів HDR, дебандування, розділи та спеціальні шейдери GLSL. (LGPL-2.1 або новішої версії)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) — портативний рендерер субтитрів у стилі ASS/SSA із вбудованим шрифтом і підтримкою подвійних субтитрів. (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) — мультимедійний фреймворк LGPL для демультифікації, декодування та потокового передавання аудіо/відео. (LGPL-2.1 або новішої версії)
+</item>
+        <item>
+libplacebo 7.351.0 (code.videolan.org/videolan/libplacebo) — рендеринг відео з прискоренням графічного процесора, відображення тонів HDR і спеціальний конвеєр шейдерів, який використовує libmpv. (LGPL-2.1 або новішої версії)
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org) — механізм відтворення шрифтів, який використовується libass для вбудованих шрифтів субтитрів. (FTL / GPL-2.0)
+</item>
+        <item>
+FriBidi 1.0.16 (github.com/fribidi/fribidi) — Реалізація двонаправленого алгоритму Unicode, який використовується libass для субтитрів справа справа. (LGPL-2.1 або новішої версії)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz.github.io) — механізм формування тексту OpenType, який використовується libass для складних сценаріїв субтитрів. (MIT)
 </item>
     </string-array>
 

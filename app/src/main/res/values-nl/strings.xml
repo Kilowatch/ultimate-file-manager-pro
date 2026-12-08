@@ -19552,6 +19552,334 @@ Standaardwaarden opnieuw instellen
     <string name="download_category_rules_saved">
 Categorieregels opgeslagen
 </string>
+
+    <!-- mpvRx-Level Dual-Engine Video Player -->
+    <string name="player_quick_menu_title">
+Spelerhulpmiddelen
+</string>
+    <string name="player_section_engine">
+Afspeelmotor
+</string>
+    <string name="player_engine_mpv_pro">
+MPV Pro-engine (libmpv + libass)
+</string>
+    <string name="player_engine_standard">
+Standaard motor
+</string>
+    <string name="player_mpv_unavailable_fallback">
+MPV Pro Engine niet beschikbaar op dit apparaat — met behulp van Standard Engine
+</string>
+    <string name="player_mpv_only_badge">
+MPV Pro
+</string>
+    <string name="player_decoder_mode_title">
+Videodecodermodus
+</string>
+    <string name="player_decoder_auto">Auto</string>
+    <string name="player_decoder_hw">
+HW (MediaCodec)
+</string>
+    <string name="player_decoder_hw_plus">
+HW+ (kopie)
+</string>
+    <string name="player_decoder_sw">
+Software
+</string>
+    <string name="player_aspect_title">
+Beeldverhouding en bijsnijden
+</string>
+    <string name="player_aspect_fit">
+Fit
+</string>
+    <string name="player_aspect_fill">
+Vullen/bijsnijden
+</string>
+    <string name="player_aspect_stretch">
+Strek
+</string>
+    <string name="player_aspect_original">
+Origineel (1:1)
+</string>
+    <string name="player_section_playback_tools">
+Afspeelbedieningen
+</string>
+    <string name="player_action_speed">
+Afspeelsnelheid
+</string>
+    <string name="player_action_ab_loop">
+A-B lus
+</string>
+    <string name="player_ab_loop_off">
+Uit
+</string>
+    <string name="player_ab_loop_set_a">
+Punt A ingesteld
+</string>
+    <string name="player_ab_loop_active">
+Looping A-B
+</string>
+    <string name="player_ab_loop_cleared">
+A-B-lus gewist
+</string>
+    <string name="player_action_frame_step_forward">
+Stap frame vooruit (+1f)
+</string>
+    <string name="player_action_frame_step_backward">
+Stapframe achteruit (-1f)
+</string>
+    <string name="player_action_screenshot">
+Frame-screenshot vastleggen
+</string>
+    <string name="player_screenshot_saved">
+Screenshot opgeslagen in Afbeeldingen/UFM Screenshots
+</string>
+    <string name="player_screenshot_failed">
+Kan videoframe niet vastleggen
+</string>
+    <string name="player_section_sync_chapters">
+Ondertitels, synchronisatie en hoofdstukken
+</string>
+    <string name="player_action_delay_sync">
+Audio- en ondertitelvertraging
+</string>
+    <string name="player_delay_sync_title">
+Audio- en ondertitelsynchronisatie
+</string>
+    <string name="player_subtitle_delay_label">
+Ondertitelvertraging
+</string>
+    <string name="player_audio_delay_label">
+Audiovertraging
+</string>
+    <string name="player_action_load_ext_sub">
+Externe ondertiteling laden
+</string>
+    <string name="player_ext_sub_loaded">
+Externe ondertiteling geladen
+</string>
+    <string name="player_ext_sub_mpv_hint">
+Schakel over naar MPV Pro Engine om willekeurige externe ondertitelbestanden te laden
+</string>
+    <string name="player_action_chapters">
+Hoofdstukken
+</string>
+    <string name="player_chapters_none">
+Geen hoofdstukken
+</string>
+    <string name="player_section_tuning">
+Video- en audioafstemming
+</string>
+    <string name="player_action_video_tuning">
+Beeld- en HDR-afstemming
+</string>
+    <string name="player_picture_adjustments">
+Beeldaanpassingen
+</string>
+    <string name="player_pic_brightness">
+Helderheid
+</string>
+    <string name="player_pic_contrast">
+Contrast
+</string>
+    <string name="player_pic_saturation">
+Verzadiging
+</string>
+    <string name="player_pic_gamma">
+Gamma
+</string>
+    <string name="player_pic_hue">
+Tint
+</string>
+    <string name="player_hdr_tone_mapping">
+HDR-toonmapping
+</string>
+    <string name="player_deband_title">
+Ontbinding
+</string>
+    <string name="player_reset_defaults">
+Terugzetten naar standaardwaarden
+</string>
+    <string name="player_action_audio_tuning">
+Volumeboost en equalizer
+</string>
+    <string name="player_volume_boost_title">
+Volumeboost
+</string>
+    <string name="player_eq_title">
+Audio-equalizer
+</string>
+    <string name="player_eq_flat">
+Vlak
+</string>
+    <string name="player_eq_bass">
+Basversterking
+</string>
+    <string name="player_eq_vocal">
+Vocaal
+</string>
+    <string name="player_eq_cinema">
+Bioscoop
+</string>
+    <string name="player_eq_night">
+Nacht
+</string>
+    <string name="player_eq_custom">
+Aangepast
+</string>
+    <string name="player_action_shaders">
+Aangepaste GLSL-shaders
+</string>
+    <string name="player_shaders_subtitle">
+Importeer en beheer .glsl-shaders van gebruikers (bijv. Anime4K)
+</string>
+    <string name="player_shaders_import">
+Importeer .glsl-shader
+</string>
+    <string name="player_shaders_disable_all">
+Schakel alle shaders uit
+</string>
+    <string name="player_shaders_empty">
+Er zijn nog geen aangepaste shaders geïmporteerd
+</string>
+    <string name="player_shaders_imported">
+Geïmporteerde arcering: %1$s
+</string>
+    <string name="player_shaders_import_error">
+Kan shaderbestand niet importeren
+</string>
+    <string name="player_shaders_error_disabled">
+Shader kan niet worden gecompileerd: shaders worden automatisch uitgeschakeld
+</string>
+    <string name="player_section_convenience">
+Gemak en indeling
+</string>
+    <string name="player_action_sleep_timer">
+Slaaptimer
+</string>
+    <string name="player_sleep_timer_off">
+Uit
+</string>
+    <string name="player_sleep_timer_presets">
+Timervoorinstellingen
+</string>
+    <string name="player_sleep_timer_end_of_video">
+Einde van huidige video
+</string>
+    <string name="player_sleep_timer_remaining">
+Resterend: %1$s
+</string>
+    <string name="player_sleep_timer_extend_10m">
+Verleng +10 min
+</string>
+    <string name="player_sleep_timer_cancel">
+Annuleer de slaaptimer
+</string>
+    <string name="player_sleep_timer_expired">
+Slaaptimer beëindigd — afspelen gepauzeerd
+</string>
+    <string name="player_sleep_badge_end">
+Einde
+</string>
+    <string name="player_action_history">
+Afspeelgeschiedenis
+</string>
+    <string name="player_history_empty">
+Geen recente video-afspeelgeschiedenis
+</string>
+    <string name="player_history_clear_all">
+Wis alle geschiedenis
+</string>
+    <string name="player_history_completed">
+Voltooid
+</string>
+    <string name="player_history_local_badge">
+Lokaal
+</string>
+    <string name="player_history_network_badge">
+Netwerk
+</string>
+    <string name="player_history_file_missing">
+Bestand bestaat niet meer - verwijderd uit de geschiedenis
+</string>
+    <string name="player_action_customize_controls">
+Pas de spelerbediening aan
+</string>
+    <string name="player_layout_profile">
+Indeling profiel
+</string>
+    <string name="player_layout_portrait">Portrait</string>
+    <string name="player_layout_landscape">
+Landschap
+</string>
+    <string name="player_layout_always_visible">
+Altijd zichtbaar
+</string>
+    <string name="player_layout_reset_default">
+Terugzetten naar standaardindeling
+</string>
+    <string name="player_move_up">
+Ga omhoog
+</string>
+    <string name="player_move_down">
+Ga naar beneden
+</string>
+    <string name="player_screen_lock">
+Vergrendelscherm
+</string>
+    <string name="player_screen_unlock">
+Ontgrendelen
+</string>
+    <string name="player_screen_unlocked">
+Scherm ontgrendeld
+</string>
+    <string name="player_rotate_screen">
+Scherm draaien
+</string>
+    <string name="player_zoom_reset">
+Opnieuw instellen
+</string>
+    <string name="settings_video_engine_title">
+Videoafspeelmotor
+</string>
+    <string name="settings_resume_behavior_title">
+Hervat het afspelen van video
+</string>
+    <string name="settings_resume_always">
+Altijd hervatten
+</string>
+    <string name="settings_resume_ask">
+Vraag het voordat u verdergaat
+</string>
+    <string name="settings_resume_never">
+Begin vanaf het begin
+</string>
+    <string name="settings_playback_history_subtitle">
+Blader door uw laatste 100 afgespeelde video\'s en hervat deze
+</string>
+    <string name="settings_customize_player_controls_subtitle">
+Spelerknoppen weergeven, verbergen en opnieuw rangschikken
+</string>
+    <string name="icon_media_engine">Player Engine</string>
+    <string name="icon_media_aspect">Aspect Ratio</string>
+    <string name="icon_media_lock">Screen Lock</string>
+    <string name="icon_media_unlock">Screen Unlock</string>
+    <string name="icon_media_rotate">Rotate Screen</string>
+    <string name="icon_media_ab_loop">A-B Loop</string>
+    <string name="icon_media_screenshot">Video Screenshot</string>
+    <string name="icon_media_tuning">Video Tuning</string>
+    <string name="icon_media_eq">Audio Equalizer</string>
+    <string name="icon_media_shaders">Custom Shaders</string>
+    <string name="icon_media_sleep_timer">Sleep Timer</string>
+    <string name="icon_media_history">Playback History</string>
+    <string name="icon_media_chapters">Chapters</string>
+    <string name="icon_media_frame_step">Frame Step</string>
+    <string name="icon_media_more">Player Tools Menu</string>
+    <string name="player_state_enabled">
+Ingeschakeld
+</string>
+    <string name="player_state_disabled">
+Gehandicapt
+</string>
 </resources>
 
 

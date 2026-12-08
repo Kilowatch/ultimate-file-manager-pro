@@ -16,8 +16,39 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.view.GestureDetector
+import android.view.SurfaceView
 import android.view.View
 import android.view.WindowManager
+import android.content.pm.ActivityInfo
+import androidx.activity.result.contract.ActivityResultContracts
+import za.kilowatch.ultimatefilemanager.viewer.dialogs.AudioTuningDialog
+import za.kilowatch.ultimatefilemanager.viewer.dialogs.ChapterPickerDialog
+import za.kilowatch.ultimatefilemanager.viewer.dialogs.DelaySyncDialog
+import za.kilowatch.ultimatefilemanager.viewer.dialogs.PlaybackHistoryDialog
+import za.kilowatch.ultimatefilemanager.viewer.dialogs.PlayerLayoutCustomizerDialog
+import za.kilowatch.ultimatefilemanager.viewer.dialogs.PlayerQuickMenuDialog
+import za.kilowatch.ultimatefilemanager.viewer.dialogs.ShaderManagerDialog
+import za.kilowatch.ultimatefilemanager.viewer.dialogs.SleepTimerDialog
+import za.kilowatch.ultimatefilemanager.viewer.dialogs.VideoTuningDialog
+import za.kilowatch.ultimatefilemanager.viewer.engine.AspectMode
+import za.kilowatch.ultimatefilemanager.viewer.engine.ChapterInfo
+import za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode
+import za.kilowatch.ultimatefilemanager.viewer.engine.MediaSourceRequest
+import za.kilowatch.ultimatefilemanager.viewer.engine.MpvNativeBridge
+import za.kilowatch.ultimatefilemanager.viewer.engine.MpvVideoEngine
+import za.kilowatch.ultimatefilemanager.viewer.engine.PlaybackControlMath
+import za.kilowatch.ultimatefilemanager.viewer.engine.PlayerTrackInfo
+import za.kilowatch.ultimatefilemanager.viewer.engine.ResumeBehavior
+import za.kilowatch.ultimatefilemanager.viewer.engine.StandardVideoEngine
+import za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType
+import za.kilowatch.ultimatefilemanager.viewer.engine.VideoPlaybackEngine
+import za.kilowatch.ultimatefilemanager.viewer.history.PlaybackHistoryRepository
+import za.kilowatch.ultimatefilemanager.viewer.history.PlaybackResumePolicy
+import za.kilowatch.ultimatefilemanager.viewer.tools.PlayerButtonConfig
+import za.kilowatch.ultimatefilemanager.viewer.tools.ShaderManager
+import za.kilowatch.ultimatefilemanager.viewer.tools.SleepTimerEngine
+import za.kilowatch.ultimatefilemanager.viewer.tools.SleepTimerManager
+import za.kilowatch.ultimatefilemanager.viewer.tools.SleepTimerMode
 import android.view.View.GONE
 import android.view.View.VISIBLE
 import android.widget.ImageButton
@@ -158,6 +189,77 @@ class UFMPlayerActivity : AppCompatActivity() {
     private var gestureOverlay: PlayerGestureOverlayView? = null
     private var gestureController: PlayerGestureController? = null
     private var currentTrackInfo: QueueItem? = null
+
+    // ── Dual-Engine & mpvRx Pro Controls ────────────────────────────
+    private var mpvSurfaceView: SurfaceView? = null
+    private var txtEngineBadge: TextView? = null
+    private var txtSleepTimerBadge: TextView? = null
+    private var txtAbLoopBadge: TextView? = null
+    private var btnQuickMenu: ImageButton? = null
+    private var btnScreenLock: ImageButton? = null
+    private var btnRotateScreen: ImageButton? = null
+    private var btnAspectMode: ImageButton? = null
+    private var btnScreenshot: ImageButton? = null
+
+    private var activeEngineType: VideoEngineType = VideoEngineType.STANDARD
+    private var activeVideoEngine: VideoPlaybackEngine? = null
+    private var mpvEngine: MpvVideoEngine? = null
+    private var standardEngine: StandardVideoEngine? = null
+    private var activeAspectMode: AspectMode = AspectMode.FIT
+    private var isScreenLocked: Boolean = false
+    private var abLoopPointA: Long? = null
+    private var abLoopPointB: Long? = null
+    private var holdSpeedPrevious: Float = 1.0f
+    private var mpvAudioTracks: List<PlayerTrackInfo> = emptyList()
+    private var mpvSubTracks: List<PlayerTrackInfo> = emptyList()
+    private var mpvSecondarySubId: Int? = null
+    private var mpvChapters: List<ChapterInfo> = emptyList()
+    private var sleepTimerManager: SleepTimerManager? = null
+    private val historyRepository by lazy { PlaybackHistoryRepository(this) }
+
+    private val shaderImportLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val name = uri.lastPathSegment?.substringAfterLast('/') ?: "custom.glsl"
+        lifecycleScope.launch(Dispatchers.IO) {
+            val mgr = ShaderManager(this@UFMPlayerActivity)
+            val res = mgr.importShader(uri, name)
+            val enabledPaths = if (res.isSuccess) mgr.getEnabledShaderPaths() else emptyList()
+            withContext(Dispatchers.Main) {
+                if (isFinishing || isDestroyed) return@withContext
+                if (res.isSuccess) {
+                    Toast.makeText(
+                        this@UFMPlayerActivity,
+                        getString(R.string.player_shaders_imported, res.getOrNull()?.name ?: name),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    (supportFragmentManager.findFragmentByTag("ShaderManager") as? ShaderManagerDialog)?.refreshList()
+                    if (activeEngineType == VideoEngineType.MPV_PRO) {
+                        activeVideoEngine?.applyShaders(enabledPaths)
+                    }
+                } else {
+                    Toast.makeText(
+                        this@UFMPlayerActivity,
+                        res.exceptionOrNull()?.message ?: getString(R.string.player_shaders_import_error),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
+    }
+
+    private val externalSubPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+        if (activeEngineType == VideoEngineType.MPV_PRO) {
+            activeVideoEngine?.addExternalSubtitle(uri.toString(), isUri = true)
+            Toast.makeText(this, getString(R.string.player_ext_sub_loaded), Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(this, getString(R.string.player_ext_sub_mpv_hint), Toast.LENGTH_SHORT).show()
+        }
+    }
 
     // ── Next-Track Overlay ──────────────────────────────────────────
     private var nextTrackOverlay: NextTrackOverlayView? = null
@@ -417,6 +519,7 @@ class UFMPlayerActivity : AppCompatActivity() {
     private val activityPlayerListener = object : Player.Listener {
         override fun onTracksChanged(tracks: Tracks) {
             runOnUiThread {
+                if (activeEngineType == VideoEngineType.MPV_PRO) return@runOnUiThread
                 detectAndUpdateTracks(tracks)
             }
         }
@@ -535,8 +638,8 @@ class UFMPlayerActivity : AppCompatActivity() {
                         audioPoster.visibility = View.GONE
                         audioPosterScrim.visibility = View.GONE
                         audioPlaceholder.visibility = View.GONE
-                        playerView.visibility = View.VISIBLE
                         btnSubtitles.visibility = View.VISIBLE
+                        initDualEngineForVideoTrack(trackInfo)
                     }
 
                     // Reset external subtitles for the new track, then scan in parallel
@@ -625,12 +728,14 @@ class UFMPlayerActivity : AppCompatActivity() {
 
         override fun onTracksChanged(tracks: Tracks) {
             runOnUiThread {
+                if (activeEngineType == VideoEngineType.MPV_PRO) return@runOnUiThread
                 detectAndUpdateTracks(tracks)
             }
         }
 
         override fun onError(error: String) {
             runOnUiThread {
+                if (activeEngineType == VideoEngineType.MPV_PRO) return@runOnUiThread
                 bufferingLayout.visibility = View.GONE
                 if (!checkAndPromptCinemaAudioFallback(error)) {
                     Toast.makeText(this@UFMPlayerActivity, error, Toast.LENGTH_LONG).show()
@@ -1024,6 +1129,7 @@ class UFMPlayerActivity : AppCompatActivity() {
             audioPosterScrim.visibility = View.GONE
             playerView.visibility = View.GONE
             subtitleView?.visibility = View.GONE
+        setupDualEngineViews()
             btnSubtitles.visibility = View.GONE
             updateAlpha(btnAudioTrack, false)
             btnAudioTrack.isEnabled = false
@@ -1089,6 +1195,10 @@ class UFMPlayerActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        saveCurrentPlaybackProgress()
+        if (activeEngineType == VideoEngineType.MPV_PRO && !isPiP) {
+            activeVideoEngine?.pause()
+        }
         if (::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE) {
             svgPlayerView.onPause()
         }
@@ -1104,6 +1214,14 @@ class UFMPlayerActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        saveCurrentPlaybackProgress()
+        sleepTimerManager?.cancel()
+        sleepTimerManager = null
+        mpvEngine?.release()
+        mpvEngine = null
+        standardEngine?.release()
+        standardEngine = null
+        activeVideoEngine = null
         captioningObserver?.unregister()
         captioningObserver = null
         if (::svgPlayerView.isInitialized) {
@@ -1149,9 +1267,11 @@ class UFMPlayerActivity : AppCompatActivity() {
         super.onUserLeaveHint()
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O && !isTv) {
             val svc = playbackService
-            if (svc?.isPlaying == true) {
-                val item = svc.currentQueueItem
-                if (item?.isVideo == true &&
+            val isMpvPlaying = activeEngineType == VideoEngineType.MPV_PRO && activeVideoEngine?.isPlaying() == true
+            val isAnyPlaying = isMpvPlaying || svc?.isPlaying == true
+            if (isAnyPlaying) {
+                val isVideoItem = currentTrackInfo?.isVideo ?: (svc?.currentQueueItem?.isVideo == true)
+                if (isVideoItem &&
                     PlayerPreferencesManager.getBackgroundVideoMode(this) == BackgroundVideoMode.PIP
                 ) {
                     if (!isInPictureInPictureMode) {
@@ -1160,7 +1280,7 @@ class UFMPlayerActivity : AppCompatActivity() {
                             enterPictureInPictureMode(pipBuilder.build())
                         } catch (_: Exception) {}
                     }
-                } else {
+                } else if (!isMpvPlaying) {
                     // Audio-only or PiP disabled — finish activity, playback service continues
                     finish()
                 }
@@ -1213,17 +1333,39 @@ class UFMPlayerActivity : AppCompatActivity() {
         setContentView(R.layout.activity_ufm_player)
         initViews()
 
-        if (wasSvgActive && currentSvgBytes != null) {
-            val bytes = currentSvgBytes!!
+        val svgBytes = currentSvgBytes
+        if (wasSvgActive && svgBytes != null) {
             svgPlayerView.visibility = View.VISIBLE
             playerView.visibility = View.GONE
-            svgPlayerView.loadSvg(bytes, autoPlay = prevSvgPlaying)
+            svgPlayerView.loadSvg(svgBytes, autoPlay = prevSvgPlaying)
             if (currentSvgPos > 0L) {
                 svgPlayerView.seekTo(currentSvgPos)
             }
             updatePlayPauseIcon()
             updateSvgControlsVisibility(true)
             setSvgInteractiveMode(prevSvgMode)
+        } else if (activeEngineType == VideoEngineType.MPV_PRO && currentTrackInfo?.isVideo == true) {
+            playerView.visibility = View.GONE
+            mpvSurfaceView?.visibility = View.VISIBLE
+            mpvSurfaceView?.let { mpvEngine?.attachSurface(it) }
+            btnSubtitles.visibility = View.VISIBLE
+            updateAlpha(btnAudioTrack, mpvAudioTracks.isNotEmpty())
+            updateAlpha(btnSubtitles, mpvSubTracks.isNotEmpty())
+            updateEngineBadge()
+            sleepTimerManager?.getState()?.let { updateSleepTimerBadge(it) }
+            val currentPos = activeVideoEngine?.getCurrentPositionMs() ?: 0L
+            val dur = activeVideoEngine?.getDurationMs() ?: 0L
+            if (dur > 0) {
+                seekBar.max = dur.toInt()
+                seekBar.progress = currentPos.toInt()
+                updateTimeLabels(currentPos.toInt(), dur.toInt())
+                (seekBar as? EnhancedPlayerSeekBar)?.let { esb ->
+                    esb.setDurationMs(dur)
+                    esb.setChapterMarkers(mpvChapters.map { it.startTimeMs }, dur)
+                    esb.setAbLoopMarkers(abLoopPointA, abLoopPointB, dur)
+                }
+            }
+            updatePlayPauseIcon()
         } else {
             // Re-attach player to newly inflated PlayerView
             playbackService?.getPlayer()?.let { p ->
@@ -1371,6 +1513,8 @@ class UFMPlayerActivity : AppCompatActivity() {
                     getCurrentPosition = {
                         if (::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE) {
                             svgPlayerView.currentPositionMs
+                        } else if (activeEngineType == VideoEngineType.MPV_PRO) {
+                            activeVideoEngine?.getCurrentPositionMs() ?: 0L
                         } else {
                             mjpegPlayer?.currentPositionMs ?: (playbackService?.currentPosition ?: 0L)
                         }
@@ -1378,6 +1522,8 @@ class UFMPlayerActivity : AppCompatActivity() {
                     getDuration = {
                         if (::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE) {
                             svgPlayerView.durationMs
+                        } else if (activeEngineType == VideoEngineType.MPV_PRO) {
+                            activeVideoEngine?.getDurationMs() ?: 0L
                         } else {
                             mjpegPlayer?.totalDurationMs ?: (playbackService?.duration ?: 0L)
                         }
@@ -1385,6 +1531,8 @@ class UFMPlayerActivity : AppCompatActivity() {
                     onSeekTo = { pos ->
                         if (::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE) {
                             svgPlayerView.seekTo(pos)
+                        } else if (activeEngineType == VideoEngineType.MPV_PRO) {
+                            activeVideoEngine?.seekTo(pos)
                         } else if (mjpegPlayer != null) {
                             mjpegPlayer?.seekTo(pos, audioPoster)
                         } else {
@@ -1405,8 +1553,32 @@ class UFMPlayerActivity : AppCompatActivity() {
                     },
                     getSideControlsLayout = {
                         sideControlsLayout
+                    },
+                    isScreenLocked = { isScreenLocked },
+                    onLockedTap = { overlay.showScreenLockPrompt() },
+                    onHoldSpeedStart = {
+                        val boost = PlayerPreferencesManager.getHoldSpeedMultiplier(this)
+                        holdSpeedPrevious = currentEffectiveSpeed()
+                        applyEffectiveSpeed(boost)
+                        overlay.showHoldSpeed(boost)
+                    },
+                    onHoldSpeedEnd = {
+                        applyEffectiveSpeed(holdSpeedPrevious)
+                        overlay.hideHoldSpeed()
+                    },
+                    onZoomAndPanChanged = { zoom, panX, panY ->
+                        activeVideoEngine?.setZoomAndPan(zoom, panX, panY)
                     }
                 )
+                overlay.setOnUnlockClickListener {
+                    isScreenLocked = false
+                    toggleControls()
+                    overlay.showStatusPill(getString(R.string.player_screen_unlocked))
+                }
+                overlay.setOnResetZoomClickListener {
+                    gestureController?.resetZoom()
+                    overlay.showStatusPill("100%")
+                }
 
                 overlay.setOnTouchListener { _, event ->
                     if (isShowingSheet) {
@@ -1427,6 +1599,7 @@ class UFMPlayerActivity : AppCompatActivity() {
         }
 
         subtitleView?.visibility = View.GONE
+        setupDualEngineViews()
 
         updateAlpha(btnAudioTrack, false)
         updateAlpha(btnSubtitles, false)
@@ -1500,6 +1673,8 @@ class UFMPlayerActivity : AppCompatActivity() {
                 val target = sb?.progress?.toLong() ?: 0L
                 if (::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE) {
                     svgPlayerView.seekTo(target)
+                } else if (activeEngineType == VideoEngineType.MPV_PRO) {
+                    activeVideoEngine?.seekTo(target)
                 } else if (mjpegPlayer != null) {
                     mjpegPlayer?.seekTo(target, audioPoster)
                 } else {
@@ -1562,6 +1737,11 @@ class UFMPlayerActivity : AppCompatActivity() {
 
         btnPlayPause.setOnClickListener {
             resetHideTimer()
+            if (activeEngineType == VideoEngineType.MPV_PRO && currentTrackInfo?.isVideo == true) {
+                activeVideoEngine?.togglePlayPause()
+                updatePlayPauseIcon()
+                return@setOnClickListener
+            }
             if (::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE) {
                 svgPlayerView.toggle()
                 updatePlayPauseIcon()
@@ -1611,6 +1791,12 @@ class UFMPlayerActivity : AppCompatActivity() {
         btnSkipBack.setOnClickListener {
             resetHideTimer()
             val skipMs = PlayerPreferencesManager.getSkipLengthMs(this)
+            if (activeEngineType == VideoEngineType.MPV_PRO && currentTrackInfo?.isVideo == true) {
+                val target = ((activeVideoEngine?.getCurrentPositionMs() ?: 0L) - skipMs).coerceAtLeast(0L)
+                activeVideoEngine?.seekTo(target)
+                PlayerToastHelper.show(this, getString(R.string.player_skip_backward_toast, PlayerPreferencesManager.formatSkipLabel(this)))
+                return@setOnClickListener
+            }
             if (::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE) {
                 val target = (svgPlayerView.currentPositionMs - skipMs).coerceAtLeast(0L)
                 svgPlayerView.seekTo(target)
@@ -1630,6 +1816,14 @@ class UFMPlayerActivity : AppCompatActivity() {
         btnSkipForward.setOnClickListener {
             resetHideTimer()
             val skipMs = PlayerPreferencesManager.getSkipLengthMs(this)
+            if (activeEngineType == VideoEngineType.MPV_PRO && currentTrackInfo?.isVideo == true) {
+                val dur = activeVideoEngine?.getDurationMs() ?: 0L
+                val raw = (activeVideoEngine?.getCurrentPositionMs() ?: 0L) + skipMs
+                val target = if (dur > 0L) raw.coerceAtMost(dur) else raw
+                activeVideoEngine?.seekTo(target)
+                PlayerToastHelper.show(this, getString(R.string.player_skip_forward_toast, PlayerPreferencesManager.formatSkipLabel(this)))
+                return@setOnClickListener
+            }
             if (::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE) {
                 val target = (svgPlayerView.currentPositionMs + skipMs).coerceAtMost(svgPlayerView.durationMs)
                 svgPlayerView.seekTo(target)
@@ -1875,11 +2069,24 @@ class UFMPlayerActivity : AppCompatActivity() {
     }
 
     private fun showSpeedSheet() {
-        if (isTv) return
-        if (playbackService?.isPlaying != true) return
-        val current = playbackService?.getPlaybackSpeed() ?: 1.0f
+        val current = currentEffectiveSpeed()
+        if (isTv) {
+            val presets = listOf(0.25f, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.5f, 3.0f, 4.0f)
+            object : za.kilowatch.ultimatefilemanager.viewer.dialogs.BasePlayerPanelDialog() {
+                override fun panelTitle(): String = getString(R.string.player_action_speed)
+                override fun buildContent(container: LinearLayout, footer: LinearLayout) {
+                    addChipRow(container, presets.map { String.format(java.util.Locale.US, "%.2fx", it) to (kotlin.math.abs(it - current) < 0.01f) }) { idx ->
+                        val chosen = presets[idx]
+                        applyEffectiveSpeed(chosen)
+                        PlayerToastHelper.show(this@UFMPlayerActivity, getString(R.string.player_speed_toast, "${chosen}x"))
+                        dismiss()
+                    }
+                }
+            }.show(supportFragmentManager, "TvSpeedPicker")
+            return
+        }
         PlaybackSpeedBottomSheet.newInstance(current) { speed ->
-            playbackService?.setPlaybackSpeed(speed)
+            applyEffectiveSpeed(speed)
             PlayerToastHelper.show(this, getString(R.string.player_speed_toast, "${speed}x"))
         }.show(supportFragmentManager, PlaybackSpeedBottomSheet.TAG)
     }
@@ -1924,10 +2131,10 @@ class UFMPlayerActivity : AppCompatActivity() {
     }
 
     private fun updatePlayPauseIcon() {
-        val isPlaying = if (::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE) {
-            svgPlayerView.isPlaying
-        } else {
-            mjpegPlayer?.isPlaying ?: (playbackService?.isPlaying ?: false)
+        val isPlaying = when {
+            ::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE -> svgPlayerView.isPlaying
+            activeEngineType == VideoEngineType.MPV_PRO && currentTrackInfo?.isVideo == true -> activeVideoEngine?.isPlaying() == true
+            else -> mjpegPlayer?.isPlaying ?: (playbackService?.isPlaying ?: false)
         }
         val icon = if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play
         if (btnPlayPause is FloatingActionButton) {
@@ -2165,6 +2372,7 @@ class UFMPlayerActivity : AppCompatActivity() {
             }
         } else {
             subtitleView?.visibility = View.GONE
+        setupDualEngineViews()
         }
     }
 
@@ -2323,6 +2531,7 @@ class UFMPlayerActivity : AppCompatActivity() {
         if (::playerView.isInitialized) {
             SubtitleStyleApplier.apply(playerView, this)
         }
+        mpvEngine?.applySubtitleStyle(this, isTv)
     }
 
     private fun toggleTrackSheet(mode: Int) {
@@ -2352,54 +2561,133 @@ class UFMPlayerActivity : AppCompatActivity() {
 
         trackSheetList.removeAllViews()
 
-        if (!isAudio) {
-            trackSheetList.addView(createTrackItemView(
-                label = getString(R.string.subtitles_off),
-                type = null,
-                isSelected = currentSubtitleTracks.none { it.isSelected },
-                isTv = isTv,
-                onClick = {
-                    applySubtitleTrack(null)
-                    dismissTrackSheet()
+        val isMpvMode = activeEngineType == VideoEngineType.MPV_PRO && currentTrackInfo?.isVideo == true
+        if (isMpvMode) {
+            if (isAudio) {
+                if (mpvAudioTracks.isEmpty()) {
+                    trackSheetList.addView(createTrackItemView(
+                        label = getString(R.string.no_alternate_audio), type = null,
+                        isSelected = false, isTv = isTv, onClick = { dismissTrackSheet() }, enabled = false
+                    ))
+                } else {
+                    for (t in mpvAudioTracks) {
+                        trackSheetList.addView(createTrackItemView(
+                            label = t.label, type = null, isSelected = t.isSelected, isTv = isTv,
+                            onClick = { activeVideoEngine?.selectAudioTrack(t.id); dismissTrackSheet() }
+                        ))
+                    }
                 }
-            ))
-        }
-
-        if (tracks.isEmpty()) {
-            val msg = if (isAudio) getString(R.string.no_alternate_audio)
-            else getString(R.string.no_subtitles_available)
-            trackSheetList.addView(createTrackItemView(
-                label = msg, type = null, isSelected = false, isTv = isTv,
-                onClick = { dismissTrackSheet() }, enabled = false
-            ))
-        } else if (isAudio) {
-            for (track in currentAudioTracks) {
+            } else {
                 trackSheetList.addView(createTrackItemView(
-                    label = track.label, type = null,
-                    isSelected = track.isSelected, isTv = isTv,
-                    onClick = { applyAudioTrack(track); dismissTrackSheet() }
+                    label = getString(R.string.subtitles_off), type = null,
+                    isSelected = mpvSubTracks.none { it.isSelected }, isTv = isTv,
+                    onClick = {
+                        activeVideoEngine?.selectSubtitleTrack(null)
+                        activeVideoEngine?.selectSecondarySubtitleTrack(null)
+                        mpvSecondarySubId = null
+                        dismissTrackSheet()
+                    }
+                ))
+                if (mpvSubTracks.isEmpty()) {
+                    trackSheetList.addView(createTrackItemView(
+                        label = getString(R.string.no_subtitles_available), type = null,
+                        isSelected = false, isTv = isTv, onClick = { dismissTrackSheet() }, enabled = false
+                    ))
+                } else {
+                    for (t in mpvSubTracks) {
+                        trackSheetList.addView(createTrackItemView(
+                            label = t.label, type = if (t.isExternal) "EXT" else "ASS/INT",
+                            isSelected = t.isSelected, isTv = isTv,
+                            onClick = { activeVideoEngine?.selectSubtitleTrack(t.id); dismissTrackSheet() }
+                        ))
+                    }
+                    // Dual subtitle selection when 2+ subtitle tracks exist
+                    if (mpvSubTracks.size >= 2) {
+                        trackSheetList.addView(createTrackItemView(
+                            label = "${getString(R.string.subtitles)} #2: ${getString(R.string.subtitles_off)}",
+                            type = "DUAL", isSelected = mpvSecondarySubId == null, isTv = isTv,
+                            onClick = {
+                                mpvSecondarySubId = null
+                                activeVideoEngine?.selectSecondarySubtitleTrack(null)
+                                dismissTrackSheet()
+                            }
+                        ))
+                        for (t in mpvSubTracks) {
+                            trackSheetList.addView(createTrackItemView(
+                                label = "${getString(R.string.subtitles)} #2: ${t.label}",
+                                type = "DUAL", isSelected = mpvSecondarySubId == t.id, isTv = isTv,
+                                onClick = {
+                                    mpvSecondarySubId = t.id
+                                    activeVideoEngine?.selectSecondarySubtitleTrack(t.id)
+                                    dismissTrackSheet()
+                                }
+                            ))
+                        }
+                    }
+                }
+                trackSheetList.addView(createTrackItemView(
+                    label = getString(R.string.player_track_sheet_subtitle_style),
+                    type = null,
+                    isSelected = false,
+                    isTv = isTv,
+                    onClick = {
+                        dismissTrackSheet()
+                        SubtitleStyleDialog.show(supportFragmentManager, this@UFMPlayerActivity) {
+                            applySubtitleStyle()
+                        }
+                    }
                 ))
             }
         } else {
-            for (track in currentSubtitleTracks) {
+            if (!isAudio) {
                 trackSheetList.addView(createTrackItemView(
-                    label = track.label, type = track.sourceType,
-                    isSelected = track.isSelected, isTv = isTv,
-                    onClick = { applySubtitleTrack(track); dismissTrackSheet() }
+                    label = getString(R.string.subtitles_off),
+                    type = null,
+                    isSelected = currentSubtitleTracks.none { it.isSelected },
+                    isTv = isTv,
+                    onClick = {
+                        applySubtitleTrack(null)
+                        dismissTrackSheet()
+                    }
                 ))
             }
-            trackSheetList.addView(createTrackItemView(
-                label = getString(R.string.player_track_sheet_subtitle_style),
-                type = null,
-                isSelected = false,
-                isTv = isTv,
-                onClick = {
-                    dismissTrackSheet()
-                    SubtitleStyleDialog.show(supportFragmentManager, this@UFMPlayerActivity) {
-                        applySubtitleStyle()
-                    }
+
+            if (tracks.isEmpty()) {
+                val msg = if (isAudio) getString(R.string.no_alternate_audio)
+                else getString(R.string.no_subtitles_available)
+                trackSheetList.addView(createTrackItemView(
+                    label = msg, type = null, isSelected = false, isTv = isTv,
+                    onClick = { dismissTrackSheet() }, enabled = false
+                ))
+            } else if (isAudio) {
+                for (track in currentAudioTracks) {
+                    trackSheetList.addView(createTrackItemView(
+                        label = track.label, type = null,
+                        isSelected = track.isSelected, isTv = isTv,
+                        onClick = { applyAudioTrack(track); dismissTrackSheet() }
+                    ))
                 }
-            ))
+            } else {
+                for (track in currentSubtitleTracks) {
+                    trackSheetList.addView(createTrackItemView(
+                        label = track.label, type = track.sourceType,
+                        isSelected = track.isSelected, isTv = isTv,
+                        onClick = { applySubtitleTrack(track); dismissTrackSheet() }
+                    ))
+                }
+                trackSheetList.addView(createTrackItemView(
+                    label = getString(R.string.player_track_sheet_subtitle_style),
+                    type = null,
+                    isSelected = false,
+                    isTv = isTv,
+                    onClick = {
+                        dismissTrackSheet()
+                        SubtitleStyleDialog.show(supportFragmentManager, this@UFMPlayerActivity) {
+                            applySubtitleStyle()
+                        }
+                    }
+                ))
+            }
         }
 
         val scrollView = findViewById<MaxHeightScrollView?>(R.id.trackSheetScrollView)
@@ -2418,7 +2706,10 @@ class UFMPlayerActivity : AppCompatActivity() {
             scrollView.maxHeightPx = maxAllowedPx
             scrollView.scrollTo(0, 0)
 
-            val selectedIdx = if (mode == MODE_AUDIO) {
+            val selectedIdx = if (isMpvMode) {
+                if (mode == MODE_AUDIO) mpvAudioTracks.indexOfFirst { it.isSelected }
+                else mpvSubTracks.indexOfFirst { it.isSelected }.let { if (it >= 0) it + 1 else 0 }
+            } else if (mode == MODE_AUDIO) {
                 currentAudioTracks.indexOfFirst { it.isSelected }
             } else {
                 currentSubtitleTracks.indexOfFirst { it.isSelected }
@@ -2454,7 +2745,12 @@ class UFMPlayerActivity : AppCompatActivity() {
             trackSheetLayout.visibility = View.GONE
             isShowingSheet = false
             currentSheetMode = -1
-            if (playbackService?.isPlaying == true) resetHideTimer()
+            val playingNow = if (activeEngineType == VideoEngineType.MPV_PRO) {
+                activeVideoEngine?.isPlaying() == true
+            } else {
+                playbackService?.isPlaying == true
+            }
+            if (playingNow) resetHideTimer()
         }.start()
     }
 
@@ -2932,6 +3228,7 @@ class UFMPlayerActivity : AppCompatActivity() {
         audioPlaceholder.visibility = View.GONE
         audioPosterScrim.visibility = View.GONE
         subtitleView?.visibility = View.GONE
+        setupDualEngineViews()
         btnSubtitles.visibility = View.GONE
         updateAlpha(btnAudioTrack, false)
         btnAudioTrack.isEnabled = false
@@ -3107,6 +3404,646 @@ class UFMPlayerActivity : AppCompatActivity() {
             }
             PlayerToastHelper.show(this@UFMPlayerActivity, "${getString(R.string.svg_playback_speed)}: ${selected}x")
         }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    // Dual-Engine (MPV Pro + Standard) & mpvRx Power Controls
+    // ═══════════════════════════════════════════════════════════════════════
+
+    private fun setupDualEngineViews() {
+        mpvSurfaceView = findViewById(R.id.mpvSurfaceView)
+        txtEngineBadge = findViewById(R.id.txtEngineBadge)
+        txtSleepTimerBadge = findViewById(R.id.txtSleepTimerBadge)
+        txtAbLoopBadge = findViewById(R.id.txtAbLoopBadge)
+        btnQuickMenu = findViewById(R.id.btnQuickMenu)
+        btnScreenLock = findViewById(R.id.btnScreenLock)
+        btnRotateScreen = findViewById(R.id.btnRotateScreen)
+        btnAspectMode = findViewById(R.id.btnAspectMode)
+        btnScreenshot = findViewById(R.id.btnScreenshot)
+
+        activeAspectMode = PlayerPreferencesManager.getDefaultAspectMode(this)
+
+        btnQuickMenu?.setOnClickListener {
+            resetHideTimer()
+            openQuickMenu()
+        }
+        btnScreenLock?.setOnClickListener {
+            isScreenLocked = true
+            hideControls()
+            gestureOverlay?.showScreenLockPrompt()
+        }
+        btnRotateScreen?.setOnClickListener {
+            resetHideTimer()
+            cycleOrientationLock()
+        }
+        btnAspectMode?.setOnClickListener {
+            resetHideTimer()
+            val next = activeAspectMode.next()
+            applyAspectMode(next)
+        }
+        btnScreenshot?.setOnClickListener {
+            resetHideTimer()
+            captureVideoScreenshot()
+        }
+
+        if (sleepTimerManager == null) {
+            sleepTimerManager = SleepTimerManager(
+                onTick = { state -> updateSleepTimerBadge(state) },
+                onExpired = {
+                    if (activeEngineType == VideoEngineType.MPV_PRO) {
+                        activeVideoEngine?.pause()
+                    } else {
+                        playbackService?.pause()
+                    }
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    Toast.makeText(this, getString(R.string.player_sleep_timer_expired), Toast.LENGTH_LONG).show()
+                }
+            )
+        }
+
+        applyConfiguredButtonVisibility()
+    }
+
+    private fun isCurrentTrackVaultOrPrivate(): Boolean {
+        val track = currentTrackInfo ?: return false
+        if (!track.shareId.isNullOrBlank()) return false
+        val canonical = try {
+            if (track.path.startsWith("/")) File(track.path).canonicalPath else track.path
+        } catch (_: Exception) {
+            track.path
+        }
+        return PlaybackResumePolicy.isPrivateOrVaultPath(
+            canonical,
+            filesDir.canonicalPath,
+            cacheDir.canonicalPath
+        )
+    }
+
+    private fun applyVaultSecurityFlags() {
+        if (isCurrentTrackVaultOrPrivate()) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            btnScreenshot?.visibility = GONE
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+    }
+
+    private fun initDualEngineForVideoTrack(trackInfo: QueueItem) {
+        applyVaultSecurityFlags()
+        val preferred = PlayerPreferencesManager.getVideoEngineType(this)
+        val mpvReady = MpvNativeBridge.isAvailable()
+        if (!mpvReady) {
+            android.util.Log.w("UFMPlayerActivity", "MPV Pro Engine unavailable: ${MpvNativeBridge.lastLoadError}")
+        }
+        val useMpv = preferred == VideoEngineType.MPV_PRO && mpvReady
+
+        // Ensure StandardVideoEngine adapter exists for Standard features (EQ/Boost/Screenshots/Zoom/AB)
+        if (standardEngine == null) {
+            standardEngine = StandardVideoEngine(
+                context = this,
+                playerProvider = { player },
+                playerViewProvider = { playerView }
+            ).also { it.initialize(createEngineCallback()) }
+        }
+
+        if (useMpv) {
+            activateMpvEngineForTrack(trackInfo, overrideStartMs = null)
+        } else {
+            activateStandardEngineForTrack(trackInfo)
+        }
+    }
+
+    private fun activateMpvEngineForTrack(
+        trackInfo: QueueItem,
+        overrideStartMs: Long?,
+        initialSpeed: Float? = null
+    ) {
+        // Stop ExoPlayer service so it does not keep decoding/throwing Source errors in background
+        playbackService?.pause()
+        playbackService?.getPlayer()?.stop()
+
+        val engine = mpvEngine ?: MpvVideoEngine(this).also { created ->
+            if (!created.initialize(createEngineCallback())) {
+                activateStandardEngineForTrack(trackInfo, overrideStartMs = overrideStartMs)
+                return
+            }
+            mpvEngine = created
+        }
+
+        activeEngineType = VideoEngineType.MPV_PRO
+        activeVideoEngine = engine
+        playerView.visibility = View.GONE
+        mpvSurfaceView?.visibility = View.VISIBLE
+        mpvSurfaceView?.let { engine.attachSurface(it) }
+        updateEngineBadge()
+
+        // Apply saved preferences before loading
+        engine.setDecoderMode(PlayerPreferencesManager.getDecoderMode(this))
+        engine.setAspectMode(activeAspectMode)
+        applyAllSavedTuning(engine)
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            val resumeMs = overrideStartMs ?: resolveResumePositionMs(trackInfo)
+            val share = resolveNetworkShareForTrack(trackInfo)
+            withContext(Dispatchers.Main) {
+                if (isFinishing || isDestroyed) return@withContext
+                engine.loadMedia(
+                    MediaSourceRequest(
+                        title = trackInfo.title ?: trackInfo.path.substringAfterLast('/'),
+                        localPathOrUri = trackInfo.path,
+                        networkShare = share,
+                        remotePath = trackInfo.remotePath ?: trackInfo.path,
+                        fileSize = trackInfo.fileSize,
+                        startPositionMs = resumeMs
+                    )
+                )
+                if (initialSpeed != null) {
+                    engine.setPlaybackSpeed(initialSpeed)
+                }
+            }
+        }
+    }
+
+    private fun activateStandardEngineForTrack(trackInfo: QueueItem, overrideStartMs: Long? = null) {
+        mpvEngine?.pause()
+        mpvEngine?.detachSurface()
+        mpvSurfaceView?.visibility = View.GONE
+        playerView.visibility = View.VISIBLE
+        activeEngineType = VideoEngineType.STANDARD
+        activeVideoEngine = standardEngine
+        updateEngineBadge()
+        standardEngine?.let { eng ->
+            eng.setAspectMode(activeAspectMode)
+            applyAllSavedTuning(eng)
+        }
+        if (playbackService?.getPlayer()?.playbackState == Player.STATE_IDLE) {
+            playbackService?.getPlayer()?.prepare()
+        }
+        if (overrideStartMs != null) {
+            playbackService?.seekTo(overrideStartMs)
+            return
+        }
+        lifecycleScope.launch(Dispatchers.IO) {
+            val resumeMs = resolveResumePositionMs(trackInfo)
+            if (resumeMs > 0L) {
+                withContext(Dispatchers.Main) {
+                    playbackService?.seekTo(resumeMs)
+                }
+            }
+        }
+    }
+
+    private fun switchVideoEngineMidPlayback(target: VideoEngineType) {
+        val track = currentTrackInfo ?: return
+        if (!track.isVideo) return
+        if (target == VideoEngineType.MPV_PRO && !MpvNativeBridge.isAvailable()) {
+            Toast.makeText(this, getString(R.string.player_mpv_unavailable_fallback), Toast.LENGTH_LONG).show()
+            return
+        }
+        val currentPos = if (activeEngineType == VideoEngineType.MPV_PRO) {
+            activeVideoEngine?.getCurrentPositionMs() ?: 0L
+        } else {
+            playbackService?.currentPosition ?: 0L
+        }
+        val currentSpeed = currentEffectiveSpeed()
+        PlayerPreferencesManager.setVideoEngineType(this, target)
+
+        if (target == VideoEngineType.MPV_PRO) {
+            activateMpvEngineForTrack(track, overrideStartMs = currentPos, initialSpeed = currentSpeed)
+        } else {
+            activateStandardEngineForTrack(track, overrideStartMs = currentPos)
+            playbackService?.setPlaybackSpeed(currentSpeed)
+            playbackService?.play()
+        }
+        gestureOverlay?.showStatusPill(
+            if (target == VideoEngineType.MPV_PRO) getString(R.string.player_engine_mpv_pro)
+            else getString(R.string.player_engine_standard)
+        )
+    }
+
+    private fun createEngineCallback(): VideoPlaybackEngine.Callback = object : VideoPlaybackEngine.Callback {
+        override fun onPositionChanged(positionMs: Long, durationMs: Long) {
+            if (activeEngineType != VideoEngineType.MPV_PRO || isTracking || (isTv && isTvSeeking) || isPiP) return
+            if (durationMs > 0L) {
+                seekBar.max = durationMs.toInt()
+                seekBar.progress = positionMs.toInt()
+                (seekBar as? EnhancedPlayerSeekBar)?.setDurationMs(durationMs)
+                updateTimeLabels(positionMs.toInt(), durationMs.toInt())
+            }
+        }
+
+        override fun onPlayingChanged(isPlaying: Boolean) {
+            if (activeEngineType == VideoEngineType.MPV_PRO) {
+                updatePlayPauseIcon()
+            }
+        }
+
+        override fun onBufferingChanged(isBuffering: Boolean) {
+            if (activeEngineType == VideoEngineType.MPV_PRO) {
+                bufferingLayout.visibility = if (isBuffering) VISIBLE else GONE
+            }
+        }
+
+        override fun onTracksUpdated(audioTracks: List<PlayerTrackInfo>, subTracks: List<PlayerTrackInfo>) {
+            mpvAudioTracks = audioTracks
+            mpvSubTracks = subTracks
+            updateAlpha(btnAudioTrack, audioTracks.isNotEmpty())
+            updateAlpha(btnSubtitles, subTracks.isNotEmpty())
+        }
+
+        override fun onChaptersUpdated(chapters: List<ChapterInfo>) {
+            mpvChapters = chapters
+            val dur = activeVideoEngine?.getDurationMs() ?: 0L
+            (seekBar as? EnhancedPlayerSeekBar)?.setChapterMarkers(chapters.map { it.startTimeMs }, dur)
+        }
+
+        override fun onPlaybackEnded() {
+            if (sleepTimerManager?.onMediaEnded() == true) return
+            saveCurrentPlaybackProgress()
+        }
+
+        override fun onShaderError(shaderMessage: String) {
+            ShaderManager(this@UFMPlayerActivity).disableAll()
+            activeVideoEngine?.applyShaders(emptyList())
+            Toast.makeText(
+                this@UFMPlayerActivity,
+                getString(R.string.player_shaders_error_disabled),
+                Toast.LENGTH_LONG
+            ).show()
+        }
+
+        override fun onEngineFallbackRequired(reason: String) {
+            android.util.Log.e("UFMPlayerActivity", "MPV Pro Engine fallback triggered: $reason")
+            Toast.makeText(
+                this@UFMPlayerActivity,
+                getString(R.string.player_mpv_unavailable_fallback),
+                Toast.LENGTH_LONG
+            ).show()
+            currentTrackInfo?.let { activateStandardEngineForTrack(it) }
+            playbackService?.play()
+        }
+    }
+
+    private fun applyAllSavedTuning(engine: VideoPlaybackEngine) {
+        if (engine is MpvVideoEngine) {
+            engine.applySubtitleStyle(this, isTv)
+        }
+        if (engine.supportsPictureAdjustments) {
+            engine.applyPictureSettings(PlayerPreferencesManager.getPictureSettings(this))
+        }
+        if (engine.supportsHdrToneMapping) {
+            engine.setHdrToneMapping(PlayerPreferencesManager.getHdrToneMappingMode(this))
+        }
+        if (engine.supportsDebanding) {
+            engine.setDebandEnabled(PlayerPreferencesManager.isDebandEnabled(this))
+        }
+        if (engine.supportsShaders) {
+            engine.applyShaders(ShaderManager(this).getEnabledShaderPaths())
+        }
+        val boost = if (PlayerPreferencesManager.isVolumeBoostEnabled(this)) {
+            PlayerPreferencesManager.getVolumeBoostPercent(this)
+        } else 100
+        engine.setVolumeBoostPercent(boost)
+        engine.applyEqualizer(
+            PlayerPreferencesManager.isEqEnabled(this),
+            PlayerPreferencesManager.getEqBandLevels(this)
+        )
+    }
+
+    private suspend fun resolveResumePositionMs(track: QueueItem): Long {
+        if (track.shareId.isNullOrBlank() && PlaybackResumePolicy.isPrivateOrVaultPath(
+                track.path,
+                filesDir.canonicalPath,
+                cacheDir.canonicalPath
+            )
+        ) return 0L
+        val behavior = PlayerPreferencesManager.getResumeBehavior(this)
+        if (behavior == ResumeBehavior.NEVER) return 0L
+        val entry = historyRepository.getEntry(track.path, track.shareId, track.remotePath) ?: return 0L
+        return PlaybackResumePolicy.computeResumePositionMs(
+            savedPositionMs = entry.lastPositionMs,
+            durationMs = entry.durationMs,
+            completed = entry.completed,
+            behavior = behavior
+        )
+    }
+
+    private fun saveCurrentPlaybackProgress() {
+        val track = currentTrackInfo ?: return
+        if (!track.isVideo) return
+        if (isCurrentTrackVaultOrPrivate()) return
+        val pos = if (activeEngineType == VideoEngineType.MPV_PRO) {
+            activeVideoEngine?.getCurrentPositionMs() ?: 0L
+        } else {
+            playbackService?.currentPosition ?: 0L
+        }
+        val dur = if (activeEngineType == VideoEngineType.MPV_PRO) {
+            activeVideoEngine?.getDurationMs() ?: 0L
+        } else {
+            playbackService?.duration ?: 0L
+        }
+        lifecycleScope.launch(Dispatchers.IO) {
+            historyRepository.recordProgress(
+                title = track.title ?: track.path.substringAfterLast('/'),
+                path = track.path,
+                shareId = track.shareId,
+                remotePath = track.remotePath,
+                positionMs = pos,
+                durationMs = dur
+            )
+        }
+    }
+
+    private fun resolveNetworkShareForTrack(track: QueueItem): NetworkShare? {
+        val id = track.shareId?.takeIf { it.isNotBlank() } ?: shareId.takeIf { it.isNotBlank() } ?: return null
+        return try {
+            NetworkShareRepository.getInstance(this).getAll().firstOrNull { it.id == id }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun currentEffectiveSpeed(): Float =
+        if (activeEngineType == VideoEngineType.MPV_PRO) activeVideoEngine?.getPlaybackSpeed() ?: 1.0f
+        else playbackService?.getPlaybackSpeed() ?: 1.0f
+
+    private fun applyEffectiveSpeed(speed: Float) {
+        if (activeEngineType == VideoEngineType.MPV_PRO) {
+            activeVideoEngine?.setPlaybackSpeed(speed)
+        } else {
+            playbackService?.setPlaybackSpeed(speed)
+        }
+    }
+
+    private fun applyAspectMode(mode: AspectMode) {
+        activeAspectMode = mode
+        PlayerPreferencesManager.setDefaultAspectMode(this, mode)
+        activeVideoEngine?.setAspectMode(mode)
+        val label = when (mode) {
+            AspectMode.FIT -> getString(R.string.player_aspect_fit)
+            AspectMode.FILL -> getString(R.string.player_aspect_fill)
+            AspectMode.STRETCH -> getString(R.string.player_aspect_stretch)
+            AspectMode.ORIGINAL -> getString(R.string.player_aspect_original)
+            AspectMode.RATIO_16_9 -> "16:9"
+            AspectMode.RATIO_4_3 -> "4:3"
+            AspectMode.RATIO_21_9 -> "21:9"
+        }
+        gestureOverlay?.showStatusPill(label)
+    }
+
+    private fun cycleOrientationLock() {
+        if (isTv) return
+        requestedOrientation = when (requestedOrientation) {
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            else -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        }
+        val label = when (requestedOrientation) {
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE -> getString(R.string.player_layout_landscape)
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT -> getString(R.string.player_layout_portrait)
+            else -> getString(R.string.player_decoder_auto)
+        }
+        gestureOverlay?.showStatusPill(label)
+    }
+
+    private fun toggleAbLoop() {
+        val now = if (activeEngineType == VideoEngineType.MPV_PRO) {
+            activeVideoEngine?.getCurrentPositionMs() ?: 0L
+        } else {
+            playbackService?.currentPosition ?: 0L
+        }
+        val dur = if (activeEngineType == VideoEngineType.MPV_PRO) {
+            activeVideoEngine?.getDurationMs() ?: 0L
+        } else {
+            playbackService?.duration ?: 0L
+        }
+        when {
+            abLoopPointA == null -> {
+                abLoopPointA = now
+                abLoopPointB = null
+                txtAbLoopBadge?.text = "A: ${formatTime(now.toInt())}"
+                txtAbLoopBadge?.visibility = VISIBLE
+                (seekBar as? EnhancedPlayerSeekBar)?.setAbLoopMarkers(now, null, dur)
+                gestureOverlay?.showStatusPill(getString(R.string.player_ab_loop_set_a))
+            }
+            abLoopPointB == null -> {
+                val pointA = abLoopPointA ?: return
+                val normalized = PlaybackControlMath.normalizeAbLoop(pointA, now)
+                if (normalized != null) {
+                    abLoopPointA = normalized.first
+                    abLoopPointB = normalized.second
+                    activeVideoEngine?.setAbLoop(normalized.first, normalized.second)
+                    txtAbLoopBadge?.text = "A-B"
+                    txtAbLoopBadge?.visibility = VISIBLE
+                    (seekBar as? EnhancedPlayerSeekBar)?.setAbLoopMarkers(normalized.first, normalized.second, dur)
+                    gestureOverlay?.showStatusPill(getString(R.string.player_ab_loop_active))
+                }
+            }
+            else -> {
+                abLoopPointA = null
+                abLoopPointB = null
+                activeVideoEngine?.setAbLoop(null, null)
+                txtAbLoopBadge?.visibility = GONE
+                (seekBar as? EnhancedPlayerSeekBar)?.setAbLoopMarkers(null, null, dur)
+                gestureOverlay?.showStatusPill(getString(R.string.player_ab_loop_cleared))
+            }
+        }
+    }
+
+    private fun captureVideoScreenshot() {
+        if (isCurrentTrackVaultOrPrivate()) {
+            Toast.makeText(this, getString(R.string.player_screenshot_failed), Toast.LENGTH_SHORT).show()
+            return
+        }
+        val includeSubs = PlayerPreferencesManager.isScreenshotIncludeSubtitles(this)
+        activeVideoEngine?.captureScreenshot(includeSubs) { uri ->
+            runOnUiThread {
+                val msg = if (uri != null) {
+                    getString(R.string.player_screenshot_saved)
+                } else {
+                    getString(R.string.player_screenshot_failed)
+                }
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun updateEngineBadge() {
+        val badge = txtEngineBadge ?: return
+        if (currentTrackInfo?.isVideo == true) {
+            badge.text = if (activeEngineType == VideoEngineType.MPV_PRO) "MPV" else "STD"
+            badge.visibility = VISIBLE
+        } else {
+            badge.visibility = GONE
+        }
+    }
+
+    private fun updateSleepTimerBadge(state: za.kilowatch.ultimatefilemanager.viewer.tools.SleepTimerState) {
+        val badge = txtSleepTimerBadge ?: return
+        when (state.mode) {
+            SleepTimerMode.OFF -> badge.visibility = GONE
+            SleepTimerMode.END_OF_MEDIA -> {
+                badge.text = getString(R.string.player_sleep_badge_end)
+                badge.visibility = VISIBLE
+            }
+            SleepTimerMode.COUNTDOWN -> {
+                badge.text = SleepTimerEngine.formatRemaining(state.remainingMs)
+                badge.visibility = VISIBLE
+            }
+        }
+    }
+
+    private fun applyConfiguredButtonVisibility() {
+        val profile = when {
+            isTv -> PlayerButtonConfig.PROFILE_TV
+            resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE ->
+                PlayerButtonConfig.PROFILE_LANDSCAPE
+            else -> PlayerButtonConfig.PROFILE_PORTRAIT
+        }
+        val visibleSet = PlayerButtonConfig.load(this, profile).filter { it.visible }.map { it.actionId }.toSet()
+        btnScreenLock?.visibility = if (PlayerButtonConfig.ACTION_SCREEN_LOCK in visibleSet) VISIBLE else GONE
+        btnRotateScreen?.visibility = if (PlayerButtonConfig.ACTION_ROTATE in visibleSet) VISIBLE else GONE
+        btnAspectMode?.visibility = if (PlayerButtonConfig.ACTION_ASPECT in visibleSet) VISIBLE else GONE
+        btnScreenshot?.visibility = if (PlayerButtonConfig.ACTION_SCREENSHOT in visibleSet) VISIBLE else GONE
+    }
+
+    private fun openQuickMenu() {
+        val abSummary = when {
+            abLoopPointA != null && abLoopPointB != null -> getString(R.string.player_ab_loop_active)
+            abLoopPointA != null -> getString(R.string.player_ab_loop_set_a)
+            else -> null
+        }
+        val sleepSummary = sleepTimerManager?.getState()?.let { st ->
+            when (st.mode) {
+                SleepTimerMode.COUNTDOWN -> SleepTimerEngine.formatRemaining(st.remainingMs)
+                SleepTimerMode.END_OF_MEDIA -> getString(R.string.player_sleep_timer_end_of_video)
+                SleepTimerMode.OFF -> null
+            }
+        }
+        val dialog = PlayerQuickMenuDialog().apply {
+            activeEngine = activeEngineType
+            isMpvAvailable = MpvNativeBridge.isAvailable()
+            activeDecoder = PlayerPreferencesManager.getDecoderMode(this@UFMPlayerActivity)
+            activeAspect = activeAspectMode
+            currentSpeed = currentEffectiveSpeed()
+            abLoopSummary = abSummary
+            chapterCount = mpvChapters.size
+            sleepTimerSummary = sleepSummary
+            listener = object : PlayerQuickMenuDialog.Listener {
+                override fun onSwitchEngine(target: VideoEngineType) = switchVideoEngineMidPlayback(target)
+                override fun onSelectDecoderMode(mode: DecoderMode) {
+                    PlayerPreferencesManager.setDecoderMode(this@UFMPlayerActivity, mode)
+                    activeVideoEngine?.setDecoderMode(mode)
+                    gestureOverlay?.showStatusPill(mode.name)
+                }
+                override fun onSelectAspectMode(mode: AspectMode) = applyAspectMode(mode)
+                override fun onOpenSpeedPicker() = showSpeedSheet()
+                override fun onToggleAbLoop() = toggleAbLoop()
+                override fun onStepFrameForward() {
+                    activeVideoEngine?.stepFrameForward()
+                    gestureOverlay?.showStatusPill("+1f")
+                }
+                override fun onStepFrameBackward() {
+                    activeVideoEngine?.stepFrameBackward()
+                    gestureOverlay?.showStatusPill("-1f")
+                }
+                override fun onCaptureScreenshot() = captureVideoScreenshot()
+                override fun onOpenDelaySync() = openDelaySyncDialog()
+                override fun onOpenChapters() = openChapterPickerDialog()
+                override fun onOpenVideoTuning() = openVideoTuningDialog()
+                override fun onOpenAudioTuning() = openAudioTuningDialog()
+                override fun onOpenShaders() = openShaderManagerDialog()
+                override fun onOpenSleepTimer() = openSleepTimerDialog()
+                override fun onOpenPlaybackHistory() = openPlaybackHistoryDialog()
+                override fun onOpenLayoutCustomizer() = openLayoutCustomizerDialog()
+                override fun onAddExternalSubtitle() {
+                    externalSubPickerLauncher.launch(arrayOf("*/*"))
+                }
+            }
+        }
+        dialog.show(supportFragmentManager, "PlayerQuickMenu")
+    }
+
+    private fun openDelaySyncDialog() {
+        DelaySyncDialog().apply {
+            initialAudioDelayMs = activeVideoEngine?.getAudioDelayMs() ?: 0L
+            initialSubDelayMs = activeVideoEngine?.getSubtitleDelayMs() ?: 0L
+            supportsAudioDelay = activeVideoEngine?.supportsAudioDelay == true
+            onAudioDelayChanged = { activeVideoEngine?.setAudioDelayMs(it) }
+            onSubDelayChanged = { activeVideoEngine?.setSubtitleDelayMs(it) }
+        }.show(supportFragmentManager, "DelaySync")
+    }
+
+    private fun openChapterPickerDialog() {
+        ChapterPickerDialog().apply {
+            chapters = mpvChapters
+            currentPositionMs = activeVideoEngine?.getCurrentPositionMs() ?: 0L
+            onChapterSelected = { ch -> activeVideoEngine?.jumpToChapter(ch.index) }
+        }.show(supportFragmentManager, "ChapterPicker")
+    }
+
+    private fun openVideoTuningDialog() {
+        VideoTuningDialog().apply {
+            onPictureChanged = { activeVideoEngine?.applyPictureSettings(it) }
+            onHdrModeChanged = { activeVideoEngine?.setHdrToneMapping(it) }
+            onDebandChanged = { activeVideoEngine?.setDebandEnabled(it) }
+        }.show(supportFragmentManager, "VideoTuning")
+    }
+
+    private fun openAudioTuningDialog() {
+        AudioTuningDialog().apply {
+            onVolumeBoostChanged = { activeVideoEngine?.setVolumeBoostPercent(it) }
+            onEqualizerChanged = { enabled, bands -> activeVideoEngine?.applyEqualizer(enabled, bands) }
+        }.show(supportFragmentManager, "AudioTuning")
+    }
+
+    private fun openShaderManagerDialog() {
+        ShaderManagerDialog().apply {
+            onImportShaderRequested = { shaderImportLauncher.launch(arrayOf("*/*")) }
+            onShadersUpdated = { paths -> activeVideoEngine?.applyShaders(paths) }
+        }.show(supportFragmentManager, "ShaderManager")
+    }
+
+    private fun openSleepTimerDialog() {
+        SleepTimerDialog().apply {
+            currentState = sleepTimerManager?.getState() ?: za.kilowatch.ultimatefilemanager.viewer.tools.SleepTimerState()
+            onStartMinutes = { sleepTimerManager?.startMinutes(it) }
+            onStartEndOfMedia = { sleepTimerManager?.startEndOfMedia() }
+            onExtendMinutes = { sleepTimerManager?.extendMinutes(it) }
+            onCancelTimer = { sleepTimerManager?.cancel() }
+        }.show(supportFragmentManager, "SleepTimer")
+    }
+
+    private fun openPlaybackHistoryDialog() {
+        PlaybackHistoryDialog().apply {
+            onResumeEntry = { entry ->
+                val intent = Intent(this@UFMPlayerActivity, UFMPlayerActivity::class.java).apply {
+                    putExtra("initialPath", entry.path)
+                    if (entry.shareId != null) {
+                        putExtra("shareId", entry.shareId)
+                        putExtra(
+                            za.kilowatch.ultimatefilemanager.network.NetworkBrowserActivity.EXTRA_REMOTE_PATH,
+                            entry.remotePath ?: entry.path
+                        )
+                    }
+                }
+                this@UFMPlayerActivity.startActivity(intent)
+                this@UFMPlayerActivity.finish()
+            }
+        }.show(supportFragmentManager, "PlaybackHistory")
+    }
+
+    private fun openLayoutCustomizerDialog() {
+        val profile = when {
+            isTv -> PlayerButtonConfig.PROFILE_TV
+            resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE ->
+                PlayerButtonConfig.PROFILE_LANDSCAPE
+            else -> PlayerButtonConfig.PROFILE_PORTRAIT
+        }
+        PlayerLayoutCustomizerDialog().apply {
+            initialProfile = profile
+            onLayoutChanged = { applyConfiguredButtonVisibility() }
+        }.show(supportFragmentManager, "PlayerLayoutCustomizer")
     }
 
     companion object {
