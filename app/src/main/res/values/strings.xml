@@ -5402,6 +5402,25 @@
     <string name="root_error_desc_timeout">The root shell timed out while reading this folder. Try again or check your root manager.</string>
     <string name="root_error_desc_generic">Could not read this folder with root privileges. Check your root manager and try again.</string>
     <string name="root_error_retry">Retry</string>
+    <string name="root_status_granted">Rooted — Access Granted (%1$s)</string>
+    <string name="root_status_detected_not_granted">Root Detected — Not Granted (%1$s)</string>
+    <string name="root_status_tv_passive_note">Passive detection only on Android TV (Root Storage is Mobile-only).</string>
+    <string name="root_copy_diagnostics">Copy Diagnostics</string>
+    <string name="root_diagnostics_copied">Root diagnostics copied to clipboard</string>
+    <string name="root_test_request_action">Test / Request Root</string>
+    <string name="root_enable_and_retry">Enable &amp; Request Root</string>
+    <string name="root_error_desc_disabled">Root Access is currently disabled in Settings. Tap below to request superuser permission and enable Root Storage.</string>
+    <string name="root_error_desc_denied_guidance">Superuser permission was denied or blocked. Grant root access to Ultimate File Manager Pro in Magisk, KernelSU, or APatch (and ensure it is not on DenyList / umount list), then retry.</string>
+    <string name="root_error_desc_parse_failed">Root shell returned directory output in an unrecognized format on this device. Tap Copy Diagnostics to share details for support.</string>
+    <string name="settings_root_access_try_hidden">No root binary detected passively — tap to test KernelSU, APatch, or hidden Magisk</string>
+    <string name="root_chmod_title">Edit Permissions (chmod)</string>
+    <string name="root_chmod_hint">Octal mode (e.g. 0644 or 0755)</string>
+    <string name="root_chmod_apply">Apply</string>
+    <string name="root_chmod_invalid">Enter a valid octal mode (e.g. 0644 or 0755)</string>
+    <string name="root_chmod_success">Permissions updated to %1$s</string>
+    <string name="root_chmod_failed">Failed to update permissions (filesystem may be read-only)</string>
+    <string name="root_error_code_summary">Code: %1$s (exit %2$d)</string>
+    <string name="root_denied_details_format">%1$s\n\n%2$s</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">Check for Updates</string>

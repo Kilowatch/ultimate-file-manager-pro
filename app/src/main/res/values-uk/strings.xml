@@ -15294,6 +15294,61 @@ Link Target
     <string name="root_error_retry">
 Повторіть спробу
 </string>
+    <string name="root_status_granted">
+Rooted — Доступ надано (%1$s)
+</string>
+    <string name="root_status_detected_not_granted">
+Корінь виявлено — не надано (%1$s)
+</string>
+    <string name="root_status_tv_passive_note">
+Пасивне виявлення лише на Android TV (кореневе сховище лише для мобільних пристроїв).
+</string>
+    <string name="root_copy_diagnostics">
+Діагностика копіювання
+</string>
+    <string name="root_diagnostics_copied">
+Кореневу діагностику скопійовано в буфер обміну
+</string>
+    <string name="root_test_request_action">
+Тест / Запит рут
+</string>
+    <string name="root_enable_and_retry">
+Увімкнути та запитати root
+</string>
+    <string name="root_error_desc_disabled">
+Наразі кореневий доступ вимкнено в налаштуваннях. Торкніться нижче, щоб запитати дозвіл суперкористувача та ввімкнути кореневе сховище.
+</string>
+    <string name="root_error_desc_denied_guidance">
+Дозвіл суперкористувача було відхилено або заблоковано. Надайте кореневий доступ до Ultimate File Manager Pro у Magisk, KernelSU або APatch (і переконайтеся, що його немає в списку DenyList/umount), а потім повторіть спробу.
+</string>
+    <string name="root_error_desc_parse_failed">
+Коренева оболонка повернула вихід каталогу в нерозпізнаному форматі на цьому пристрої. Торкніться «Копіювати діагностику», щоб поділитися деталями для підтримки.
+</string>
+    <string name="settings_root_access_try_hidden">
+Пасивно не виявлено жодного кореневого двійкового файлу — торкніться, щоб перевірити KernelSU, APatch або прихований Magisk
+</string>
+    <string name="root_chmod_title">
+Права на редагування (chmod)
+</string>
+    <string name="root_chmod_hint">
+Вісімковий режим (наприклад, 0644 або 0755)
+</string>
+    <string name="root_chmod_apply">
+Застосувати
+</string>
+    <string name="root_chmod_invalid">
+Введіть дійсний вісімковий формат (наприклад, 0644 або 0755)
+</string>
+    <string name="root_chmod_success">
+Дозволи оновлено до %1$s
+</string>
+    <string name="root_chmod_failed">
+Не вдалося оновити дозволи (файлова система може бути лише для читання)
+</string>
+    <string name="root_error_code_summary">
+Код: %1$s (виїзд %2$d)
+</string>
+    <string name="root_denied_details_format">%1$s\n\n%2$s</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

@@ -1,8 +1,10 @@
 package za.kilowatch.ultimatefilemanager.settings
 
 import android.content.Context
+import android.os.Looper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.storage.RootShellWrapper
@@ -23,6 +25,8 @@ object RootPreferenceManager {
     private const val KEY_ROOT_ENABLED = "root_access_enabled"
     private const val KEY_ROOT_LAST_GRANTED = "root_last_granted_time"
 
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     /**
      * Checks whether Root Access is enabled by the user.
      * Always returns false on TV devices.
@@ -37,7 +41,8 @@ object RootPreferenceManager {
      * Updates the Root Access enabled state in private SharedPreferences.
      */
     fun setRootEnabled(context: Context, enabled: Boolean) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (DeviceUtils.isTvDevice(context) && enabled) return
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
             .putBoolean(KEY_ROOT_ENABLED, enabled)
             .apply()
@@ -70,19 +75,26 @@ object RootPreferenceManager {
      * Invokes [callback] on Dispatchers.Main with the result.
      */
     fun requestRootAccess(context: Context, callback: (granted: Boolean, message: String?) -> Unit) {
-        if (DeviceUtils.isTvDevice(context)) {
-            callback(false, "Root access is not supported on TV devices.")
+        val appContext = context.applicationContext
+        if (DeviceUtils.isTvDevice(appContext)) {
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                callback(false, "Root access is not supported on TV devices.")
+            } else {
+                scope.launch(Dispatchers.Main) {
+                    callback(false, "Root access is not supported on TV devices.")
+                }
+            }
             return
         }
 
-        CoroutineScope(Dispatchers.IO).launch {
+        scope.launch {
             try {
                 // Acquires root shell with automatic mount-master -> standard su fallback
                 val shell = RootShellWrapper.getActiveShell(forceRefresh = true)
                 val isRoot = shell != null && shell.isAlive && shell.isRoot
 
                 if (isRoot) {
-                    setLastGrantedTime(context, System.currentTimeMillis())
+                    setLastGrantedTime(appContext, System.currentTimeMillis())
                     withContext(Dispatchers.Main) {
                         callback(true, null)
                     }
@@ -96,6 +108,20 @@ object RootPreferenceManager {
                     callback(false, e.localizedMessage ?: "Failed to establish root shell.")
                 }
             }
+        }
+    }
+
+    /**
+     * Requests root access and automatically enables the Root Access setting upon grant.
+     * Used by Root Storage error recovery and About screen's "Test / Request Root" action.
+     */
+    fun requestAndEnableRootAccess(context: Context, callback: (granted: Boolean, message: String?) -> Unit) {
+        val appContext = context.applicationContext
+        requestRootAccess(appContext) { granted, message ->
+            if (granted) {
+                setRootEnabled(appContext, true)
+            }
+            callback(granted, message)
         }
     }
 

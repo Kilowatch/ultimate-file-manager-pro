@@ -15293,6 +15293,61 @@ SELinux प्रसंग
     <string name="root_error_retry">
 पुन: प्रयास करें
 </string>
+    <string name="root_status_granted">
+रूट किया गया - प्रवेश स्वीकृत (%1$s)
+</string>
+    <string name="root_status_detected_not_granted">
+रूट का पता लगाया गया - स्वीकृत नहीं (%1$s)
+</string>
+    <string name="root_status_tv_passive_note">
+निष्क्रिय पहचान केवल एंड्रॉइड टीवी पर (रूट स्टोरेज केवल मोबाइल के लिए है)।
+</string>
+    <string name="root_copy_diagnostics">
+डायग्नोस्टिक्स कॉपी करें
+</string>
+    <string name="root_diagnostics_copied">
+रूट डायग्नोस्टिक्स को क्लिपबोर्ड पर कॉपी किया गया
+</string>
+    <string name="root_test_request_action">
+परीक्षण/अनुरोध रूट
+</string>
+    <string name="root_enable_and_retry">
+सक्षम करें और रूट का अनुरोध करें
+</string>
+    <string name="root_error_desc_disabled">
+रूट एक्सेस वर्तमान में सेटिंग्स में अक्षम है। सुपरयूज़र अनुमति का अनुरोध करने और रूट स्टोरेज को सक्षम करने के लिए नीचे टैप करें।
+</string>
+    <string name="root_error_desc_denied_guidance">
+सुपरयूज़र अनुमति अस्वीकार कर दी गई या अवरुद्ध कर दी गई. Magisk, KernelSU, या APatch में अल्टीमेट फ़ाइल मैनेजर प्रो को रूट एक्सेस प्रदान करें (और सुनिश्चित करें कि यह DenyList / umount सूची में नहीं है), फिर पुनः प्रयास करें।
+</string>
+    <string name="root_error_desc_parse_failed">
+रूट शेल ने इस डिवाइस पर अज्ञात प्रारूप में डायरेक्टरी आउटपुट लौटाया। सहायता के लिए विवरण साझा करने के लिए कॉपी डायग्नोस्टिक्स पर टैप करें।
+</string>
+    <string name="settings_root_access_try_hidden">
+निष्क्रिय रूप से किसी रूट बाइनरी का पता नहीं चला - कर्नेलएसयू, एपैच, या छिपे हुए मैजिक का परीक्षण करने के लिए टैप करें
+</string>
+    <string name="root_chmod_title">
+अनुमतियाँ संपादित करें (chmod)
+</string>
+    <string name="root_chmod_hint">
+ऑक्टल मोड (जैसे 0644 या 0755)
+</string>
+    <string name="root_chmod_apply">
+आवेदन करना
+</string>
+    <string name="root_chmod_invalid">
+एक वैध ऑक्टल मोड दर्ज करें (जैसे 0644 या 0755)
+</string>
+    <string name="root_chmod_success">
+अनुमतियाँ %1$s में अपडेट की गईं
+</string>
+    <string name="root_chmod_failed">
+अनुमतियाँ अद्यतन करने में विफल (फ़ाइल सिस्टम केवल पढ़ने के लिए हो सकता है)
+</string>
+    <string name="root_error_code_summary">
+कोड: %1$s (बाहर निकलें %2$d)
+</string>
+    <string name="root_denied_details_format">%1$s\n\n%2$s</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

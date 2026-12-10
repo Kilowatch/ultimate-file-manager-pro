@@ -15,6 +15,12 @@ import java.io.File
  */
 object RootDetector {
 
+    enum class RootAccessState {
+        NOT_ROOTED,
+        ROOT_DETECTED_NOT_GRANTED,
+        ROOTED_GRANTED
+    }
+
     enum class RootType(val displayName: String) {
         NONE("None"),
         MAGISK("Magisk"),
@@ -161,7 +167,7 @@ object RootDetector {
         val pathEnv = System.getenv("PATH")
         if (!pathEnv.isNullOrEmpty()) {
             val dirs = pathEnv.split(":")
-            val targets = listOf("su", "magisk", "ksud", "busybox")
+            val targets = listOf("su", "magisk", "ksud")
             for (dir in dirs) {
                 for (target in targets) {
                     try {
@@ -265,15 +271,18 @@ object RootDetector {
         return detect(context).rootType
     }
 
+    private val WHITESPACE_REGEX = Regex("\\s+")
+
     /**
      * Pure-Kotlin parser for `/proc/self/mounts` lines detecting explicit root-framework
      * mount artifacts (Magisk, KernelSU, APatch) without false positives on stock Android mounts.
      */
     fun parseMountMarkers(lines: List<String>): RootType {
+        var foundGeneric = false
         for (rawLine in lines) {
             val line = rawLine.lowercase()
             if (line.isBlank()) continue
-            val tokens = line.split(Regex("\\s+"))
+            val tokens = line.split(WHITESPACE_REGEX)
             if (tokens.size < 3) continue
             val source = tokens[0]
             val mountPoint = tokens[1]
@@ -301,10 +310,84 @@ object RootDetector {
                 return RootType.APATCH
             }
             if (mountPoint.startsWith("/data/adb/modules") || options.contains("/data/adb/modules")) {
-                return RootType.GENERIC_SU
+                foundGeneric = true
             }
         }
-        return RootType.NONE
+        return if (foundGeneric) RootType.GENERIC_SU else RootType.NONE
+    }
+
+    /**
+     * Pure state resolver for unit testing and passive UI rendering.
+     */
+    fun resolveAccessState(
+        isDetected: Boolean,
+        isRootEnabled: Boolean,
+        isShellActive: Boolean,
+        lastGrantedTime: Long
+    ): RootAccessState {
+        if (isRootEnabled && (isShellActive || lastGrantedTime > 0L)) {
+            return RootAccessState.ROOTED_GRANTED
+        }
+        if (isDetected || lastGrantedTime > 0L) {
+            return RootAccessState.ROOT_DETECTED_NOT_GRANTED
+        }
+        return RootAccessState.NOT_ROOTED
+    }
+
+    /**
+     * Strictly passive 3-state root status check (zero `su` calls).
+     */
+    fun getAccessState(context: Context, forceRefresh: Boolean = false): RootAccessState {
+        val result = detect(context, forceRefresh = forceRefresh)
+        val isEnabled = za.kilowatch.ultimatefilemanager.settings.RootPreferenceManager.isRootEnabled(context)
+        val isActive = za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isShellActive()
+        val lastGranted = za.kilowatch.ultimatefilemanager.settings.RootPreferenceManager.getLastGrantedTime(context)
+        return resolveAccessState(result.isRooted, isEnabled, isActive, lastGranted)
+    }
+
+    /**
+     * Builds a concise, copyable technical diagnostic report for About and Root Storage error views.
+     */
+    fun buildDiagnosticReport(
+        context: Context,
+        failure: za.kilowatch.ultimatefilemanager.storage.RootListResult.Failure? = null
+    ): String {
+        val detection = detect(context)
+        val accessState = getAccessState(context)
+        val diag = failure?.diagnostics ?: za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.getLastDiagnostics()
+        val versionName = try {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "unknown"
+        } catch (_: Exception) {
+            "unknown"
+        }
+        val sb = StringBuilder()
+        sb.append("Device: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE}, API ${Build.VERSION.SDK_INT})\n")
+        sb.append("App: UFM $versionName\n")
+        sb.append("Access State: ${accessState.name}\n")
+        sb.append("Detected Type: ${detection.rootType.displayName}\n")
+        sb.append("Root Toggle Enabled: ${za.kilowatch.ultimatefilemanager.settings.RootPreferenceManager.isRootEnabled(context)}\n")
+        sb.append("Active Shell: ${za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isShellActive()} (mountMaster=${diag.mountMasterActive}, su=${diag.suPath.ifBlank { "unknown" }})\n")
+        if (detection.detectedBinaries.isNotEmpty()) {
+            sb.append("Binaries: ${detection.detectedBinaries.joinToString(", ")}\n")
+        }
+        if (detection.detectedPackages.isNotEmpty()) {
+            sb.append("Packages: ${detection.detectedPackages.joinToString(", ")}\n")
+        }
+        val reason = failure?.reason ?: diag.reason
+        if (reason != null) {
+            sb.append("Failure Reason: ${reason.name} (exit=${failure?.exitCode ?: diag.exitCode})\n")
+        }
+        if (diag.path.isNotEmpty()) {
+            sb.append("Path: ${diag.path}\n")
+        }
+        val errDetail = failure?.detail?.ifBlank { diag.stderrSummary } ?: diag.stderrSummary
+        if (errDetail.isNotBlank()) {
+            sb.append("Error: $errDetail\n")
+        }
+        if (diag.stdoutSample.isNotBlank()) {
+            sb.append("Sample Output: ${diag.stdoutSample}\n")
+        }
+        return sb.toString().trimEnd()
     }
 
     /**

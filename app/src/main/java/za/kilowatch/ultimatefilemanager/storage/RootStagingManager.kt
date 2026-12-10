@@ -103,9 +103,8 @@ object RootStagingManager {
         val canRead = try { file.canRead() } catch (_: Exception) { false }
         val canWrite = try { file.canWrite() } catch (_: Exception) { false }
 
-        val isSystemOrData = path.startsWith("/data") || path.startsWith("/system") ||
-                path.startsWith("/vendor") || path.startsWith("/apex") || path.startsWith("/sbin") ||
-                path.startsWith("/product") || path.startsWith("/system_ext")
+        val isSystemOrData = listOf("/data", "/system", "/vendor", "/apex", "/sbin", "/product", "/system_ext")
+            .any { path == it || path.startsWith("$it/") }
 
         return !canRead || !canWrite || isSystemOrData
     }
@@ -125,8 +124,9 @@ object RootStagingManager {
         try {
             val hashKey = sha256Hex(originalPath).take(16)
             val stagingDir = File(context.cacheDir, "$STAGING_DIR_NAME/$hashKey").apply { mkdirs() }
+            val contentDir = File(stagingDir, "content").apply { mkdirs() }
             val fileName = File(originalPath).name
-            val stagedFile = File(stagingDir, fileName)
+            val stagedFile = File(contentDir, fileName)
             val metaFile = File(stagingDir, META_FILE_NAME)
 
             // If already staged and not forced, check if root file was modified since
@@ -314,19 +314,26 @@ object RootStagingManager {
             } catch (e: Exception) {
                 Log.w(TAG, "Atomic temp write failed for $originalPath, attempting direct stream: ${e.message}")
             } finally {
-                // Ensure temp file is cleaned up if mv didn't consume it
-                RootShellWrapper.runCommand("rm -f '$safeTemp'")
+                // Ensure temp file is cleaned up only if mv didn't consume it
+                if (!writeSuccess) {
+                    RootShellWrapper.runCommand("rm -f '$safeTemp'")
+                }
             }
 
             // Fallback to direct stream write if atomic mv failed
             if (!writeSuccess) {
-                RootShellWrapper.openOutputStream(originalPath).use { out ->
-                    stagedFile.inputStream().use { input ->
-                        input.copyTo(out)
-                        out.flush()
+                try {
+                    RootShellWrapper.openOutputStream(originalPath).use { out ->
+                        stagedFile.inputStream().use { input ->
+                            input.copyTo(out)
+                            out.flush()
+                        }
                     }
+                    writeSuccess = true
+                } catch (e: Exception) {
+                    Log.e(TAG, "Direct root write failed for $originalPath: ${e.message}")
+                    return false
                 }
-                writeSuccess = true
             }
 
             // Restore original POSIX mode
@@ -349,7 +356,8 @@ object RootStagingManager {
             metadata.stagedInitialMtime = stagedFile.lastModified()
             metadata.stagedInitialSize = stagedFile.length()
 
-            val metaFile = File(stagedFile.parentFile, META_FILE_NAME)
+            val metaDir = if (stagedFile.parentFile?.name == "content") stagedFile.parentFile?.parentFile else stagedFile.parentFile
+            val metaFile = File(metaDir, META_FILE_NAME)
             metaFile.writeText(metadata.toJson().toString())
 
             // Notify directory change
@@ -369,8 +377,9 @@ object RootStagingManager {
      * Asynchronously syncs staged file changes back to root on an IO thread.
      */
     fun syncBackToRootAsync(context: Context, originalPath: String, onComplete: ((Boolean) -> Unit)? = null) {
+        val appContext = context.applicationContext
         scope.launch {
-            val success = syncBackToRoot(context, originalPath)
+            val success = syncBackToRoot(appContext, originalPath)
             onComplete?.invoke(success)
         }
     }
@@ -406,8 +415,9 @@ object RootStagingManager {
      * to their root destinations on an IO thread. Safe to call from UI lifecycle events (e.g. onResume).
      */
     fun syncAllPendingAsync(context: Context, onSynced: ((Int) -> Unit)? = null) {
+        val appContext = context.applicationContext
         scope.launch {
-            val count = syncAllPending(context)
+            val count = syncAllPending(appContext)
             if (count > 0 && onSynced != null) {
                 withContext(Dispatchers.Main) {
                     onSynced(count)
@@ -420,9 +430,10 @@ object RootStagingManager {
      * Cleans up staged directories older than [olderThanMs] whose content is not pending sync.
      */
     fun cleanupOldStaging(context: Context, olderThanMs: Long = 24 * 60 * 60 * 1000L) {
+        val appContext = context.applicationContext
         scope.launch {
             try {
-                val stagingBase = File(context.cacheDir, STAGING_DIR_NAME)
+                val stagingBase = File(appContext.cacheDir, STAGING_DIR_NAME)
                 if (!stagingBase.exists() || !stagingBase.isDirectory) return@launch
 
                 val now = System.currentTimeMillis()

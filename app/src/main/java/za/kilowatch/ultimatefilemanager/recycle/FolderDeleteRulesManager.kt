@@ -141,12 +141,19 @@ object FolderDeleteRulesManager {
         items: List<T>,
         pathProvider: (T) -> String
     ): DeleteBatchClassification<T> {
-        return FolderDeleteRuleResolver.classifyBatch(
-            items = items,
+        val (rootItems, normalItems) = items.partition {
+            za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(pathProvider(it))
+        }
+        val base = FolderDeleteRuleResolver.classifyBatch(
+            items = normalItems,
             scopeKeyProvider = { FolderDeleteRuleResolver.SCOPE_LOCAL },
             targetFolderPathProvider = { FolderDeleteRuleResolver.parentPathOf(pathProvider(it)) },
             rules = getAllRules(context),
             globalRecycleBinEnabled = RecycleBinSettingsManager.isEnabled(context)
+        )
+        return if (rootItems.isEmpty()) base else DeleteBatchClassification(
+            recycleBinItems = base.recycleBinItems,
+            permanentDeleteItems = base.permanentDeleteItems + rootItems
         )
     }
 
@@ -155,12 +162,19 @@ object FolderDeleteRulesManager {
         folders: List<T>,
         folderPathProvider: (T) -> String
     ): DeleteBatchClassification<T> {
-        return FolderDeleteRuleResolver.classifyBatch(
-            items = folders,
+        val (rootFolders, normalFolders) = folders.partition {
+            za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(folderPathProvider(it))
+        }
+        val base = FolderDeleteRuleResolver.classifyBatch(
+            items = normalFolders,
             scopeKeyProvider = { FolderDeleteRuleResolver.SCOPE_LOCAL },
             targetFolderPathProvider = { folderPathProvider(it) },
             rules = getAllRules(context),
             globalRecycleBinEnabled = RecycleBinSettingsManager.isEnabled(context)
+        )
+        return if (rootFolders.isEmpty()) base else DeleteBatchClassification(
+            recycleBinItems = base.recycleBinItems,
+            permanentDeleteItems = base.permanentDeleteItems + rootFolders
         )
     }
 

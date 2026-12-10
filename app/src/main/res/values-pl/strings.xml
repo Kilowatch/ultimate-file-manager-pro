@@ -5618,6 +5618,61 @@ SuperSU
     <string name="root_error_desc_timeout">Przekroczono limit czasu powłoki root podczas odczytu tego folderu. Spróbuj ponownie lub sprawdź menedżer root.</string>
     <string name="root_error_desc_generic">Nie można odczytać tego folderu z uprawnieniami root. Sprawdź menedżer root i spróbuj ponownie.</string>
     <string name="root_error_retry">Ponów</string>
+    <string name="root_status_granted">
+Zrootowany — dostęp przyznany (%1$s)
+</string>
+    <string name="root_status_detected_not_granted">
+Wykryto rootowanie — nie przyznano (%1$s)
+</string>
+    <string name="root_status_tv_passive_note">
+Wykrywanie pasywne tylko na Android TV (Root Storage jest dostępny tylko na urządzeniach mobilnych).
+</string>
+    <string name="root_copy_diagnostics">
+Kopiuj diagnostykę
+</string>
+    <string name="root_diagnostics_copied">
+Diagnostyka roota skopiowana do schowka
+</string>
+    <string name="root_test_request_action">
+Przetestuj/poproś o root
+</string>
+    <string name="root_enable_and_retry">
+Włącz i poproś o root
+</string>
+    <string name="root_error_desc_disabled">
+Dostęp do roota jest obecnie wyłączony w Ustawieniach. Kliknij poniżej, aby poprosić o pozwolenie superużytkownika i włączyć funkcję Root Storage.
+</string>
+    <string name="root_error_desc_denied_guidance">
+Odmówiono lub zablokowano uprawnienia administratora. Przyznaj uprawnienia roota do Ultimate File Manager Pro w Magisk, KernelSU lub APatch (i upewnij się, że nie ma go na liście DenyList/umount), a następnie spróbuj ponownie.
+</string>
+    <string name="root_error_desc_parse_failed">
+Powłoka root zwróciła dane wyjściowe katalogu w nierozpoznanym formacie na tym urządzeniu. Kliknij opcję Kopiuj diagnostykę, aby udostępnić szczegóły pomocy.
+</string>
+    <string name="settings_root_access_try_hidden">
+Pasywnie nie wykryto żadnego pliku głównego — dotknij, aby przetestować KernelSU, APatch lub ukryty Magisk
+</string>
+    <string name="root_chmod_title">
+Edytuj uprawnienia (chmod)
+</string>
+    <string name="root_chmod_hint">
+Tryb ósemkowy (np. 0644 lub 0755)
+</string>
+    <string name="root_chmod_apply">
+Stosować
+</string>
+    <string name="root_chmod_invalid">
+Wprowadź prawidłowy tryb ósemkowy (np. 0644 lub 0755)
+</string>
+    <string name="root_chmod_success">
+Uprawnienia zaktualizowano do %1$s
+</string>
+    <string name="root_chmod_failed">
+Nie udało się zaktualizować uprawnień (system plików może być tylko do odczytu)
+</string>
+    <string name="root_error_code_summary">
+Kod: %1$s (wyjście %2$d)
+</string>
+    <string name="root_denied_details_format">%1$s\n\n%2$s</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">Sprawdź aktualizacje</string>

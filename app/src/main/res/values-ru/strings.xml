@@ -15294,6 +15294,61 @@ root-доступ не удался
     <string name="root_error_retry">
 Повторить попытку
 </string>
+    <string name="root_status_granted">
+Укоренено — доступ разрешен (%1$s)
+</string>
+    <string name="root_status_detected_not_granted">
+Обнаружен root — не предоставлен (%1$s)
+</string>
+    <string name="root_status_tv_passive_note">
+Пассивное обнаружение только на Android TV (Root Storage доступно только на мобильных устройствах).
+</string>
+    <string name="root_copy_diagnostics">
+Копировать диагностику
+</string>
+    <string name="root_diagnostics_copied">
+Корневая диагностика скопирована в буфер обмена.
+</string>
+    <string name="root_test_request_action">
+Тест/запрос рута
+</string>
+    <string name="root_enable_and_retry">
+Включить и запросить рут
+</string>
+    <string name="root_error_desc_disabled">
+Root-доступ в настоящее время отключен в настройках. Нажмите ниже, чтобы запросить разрешение суперпользователя и включить корневое хранилище.
+</string>
+    <string name="root_error_desc_denied_guidance">
+Разрешение суперпользователя было отклонено или заблокировано. Предоставьте root-доступ к Ultimate File Manager Pro в Magisk, KernelSU или APatch (и убедитесь, что его нет в списке DenyList/umount), затем повторите попытку.
+</string>
+    <string name="root_error_desc_parse_failed">
+Корневая оболочка вернула выходные данные каталога в неизвестном формате на этом устройстве. Нажмите «Копировать диагностику», чтобы поделиться подробностями для поддержки.
+</string>
+    <string name="settings_root_access_try_hidden">
+Пассивно корневой двоичный файл не обнаружен — коснитесь, чтобы проверить KernelSU, APatch или скрытый Magisk
+</string>
+    <string name="root_chmod_title">
+Изменение разрешений (chmod)
+</string>
+    <string name="root_chmod_hint">
+Восьмеричный режим (например, 0644 или 0755)
+</string>
+    <string name="root_chmod_apply">
+Применять
+</string>
+    <string name="root_chmod_invalid">
+Введите действительный восьмеричный формат (например, 0644 или 0755).
+</string>
+    <string name="root_chmod_success">
+Разрешения обновлены до %1$s
+</string>
+    <string name="root_chmod_failed">
+Не удалось обновить разрешения (файловая система может быть доступна только для чтения).
+</string>
+    <string name="root_error_code_summary">
+Код: %1$s (выход %2$d)
+</string>
+    <string name="root_denied_details_format">%1$s\n\n%2$s</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

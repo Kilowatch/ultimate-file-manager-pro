@@ -15294,6 +15294,61 @@ root 権限でこのフォルダーを読み取ることができませんでし
     <string name="root_error_retry">
 リトライ
 </string>
+    <string name="root_status_granted">
+ルート化済み — アクセスが許可されました (%1$s)
+</string>
+    <string name="root_status_detected_not_granted">
+ルートが検出されました — 許可されていません (%1$s)
+</string>
+    <string name="root_status_tv_passive_note">
+Android TV のみでのパッシブ検出 (ルート ストレージはモバイルのみ)。
+</string>
+    <string name="root_copy_diagnostics">
+コピー診断
+</string>
+    <string name="root_diagnostics_copied">
+ルート診断がクリップボードにコピーされました
+</string>
+    <string name="root_test_request_action">
+テスト/ルートのリクエスト
+</string>
+    <string name="root_enable_and_retry">
+ルートの有効化とリクエスト
+</string>
+    <string name="root_error_desc_disabled">
+現在、ルートアクセスは設定で無効になっています。以下をタップしてスーパーユーザーの許可をリクエストし、ルートストレージを有効にします。
+</string>
+    <string name="root_error_desc_denied_guidance">
+スーパーユーザー権限が拒否またはブロックされました。 Magisk、KernelSU、または APatch で Ultimate File Manager Pro への root アクセスを許可し (DenyList / umount リストにないことを確認して)、再試行してください。
+</string>
+    <string name="root_error_desc_parse_failed">
+ルート シェルは、このデバイス上で認識されない形式でディレクトリ出力を返しました。 [診断のコピー] をタップして、サポートの詳細を共有します。
+</string>
+    <string name="settings_root_access_try_hidden">
+ルート バイナリが受動的に検出されません - タップして KernelSU、APatch、または非表示の Magisk をテストします
+</string>
+    <string name="root_chmod_title">
+権限の編集 (chmod)
+</string>
+    <string name="root_chmod_hint">
+8 進数モード (例: 0644 または 0755)
+</string>
+    <string name="root_chmod_apply">
+適用する
+</string>
+    <string name="root_chmod_invalid">
+有効な 8 進数モードを入力してください (例: 0644 または 0755)
+</string>
+    <string name="root_chmod_success">
+権限が %1$s に更新されました
+</string>
+    <string name="root_chmod_failed">
+権限の更新に失敗しました (ファイルシステムが読み取り専用である可能性があります)
+</string>
+    <string name="root_error_code_summary">
+コード: %1$s (%2$d を終了)
+</string>
+    <string name="root_denied_details_format">%1$s\n\n%2$s</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

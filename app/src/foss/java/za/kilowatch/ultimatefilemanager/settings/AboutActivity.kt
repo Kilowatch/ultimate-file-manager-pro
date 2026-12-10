@@ -101,9 +101,7 @@ class AboutActivity : AppCompatActivity() {
         }
         btnBack?.setOnClickListener { finish() }
 
-        if (!isTv) {
-            setupRootStatus()
-        }
+        setupRootStatus(isTv)
 
         // Support Email row
         findViewById<View?>(R.id.cardSupportEmail)?.setOnClickListener {
@@ -150,29 +148,51 @@ class AboutActivity : AppCompatActivity() {
         btnReportBug?.setOnClickListener { openUrl(GITHUB_ISSUES_URL) }
     }
 
-    private fun setupRootStatus() {
+    private fun setupRootStatus(isTv: Boolean) {
         val rootResult = RootDetector.detect(this)
         val txtRootStatus = findViewById<TextView?>(R.id.txtRootStatus)
         val imgRootStatusIcon = findViewById<ImageView?>(R.id.imgRootStatusIcon)
         val cardRootStatus = findViewById<View?>(R.id.cardRootStatus)
 
-        txtRootStatus?.text = rootResult.getSummary(this)
-        if (rootResult.isRooted) {
-            imgRootStatusIcon?.setImageResource(R.drawable.ic_shield_alert)
-            imgRootStatusIcon?.imageTintList = ColorStateList.valueOf(ColorblindPalette.denied(this))
+        if (isTv) {
+            txtRootStatus?.text = rootResult.getSummary(this)
+            if (rootResult.isRooted) {
+                imgRootStatusIcon?.setImageResource(R.drawable.ic_shield_alert)
+                imgRootStatusIcon?.imageTintList = ColorStateList.valueOf(ColorblindPalette.denied(this))
+            } else {
+                imgRootStatusIcon?.setImageResource(R.drawable.ic_shield_check)
+                imgRootStatusIcon?.imageTintList = ColorStateList.valueOf(ColorblindPalette.statusSuccess(this))
+            }
         } else {
-            imgRootStatusIcon?.setImageResource(R.drawable.ic_shield_check)
-            imgRootStatusIcon?.imageTintList = ColorStateList.valueOf(ColorblindPalette.statusSuccess(this))
+            val accessState = RootDetector.getAccessState(this)
+            val typeName = rootResult.rootType.getLocalizedName(this)
+            when (accessState) {
+                RootDetector.RootAccessState.ROOTED_GRANTED -> {
+                    txtRootStatus?.text = getString(R.string.root_status_granted, typeName)
+                    imgRootStatusIcon?.setImageResource(R.drawable.ic_shield_check)
+                    imgRootStatusIcon?.imageTintList = ColorStateList.valueOf(ColorblindPalette.statusSuccess(this))
+                }
+                RootDetector.RootAccessState.ROOT_DETECTED_NOT_GRANTED -> {
+                    txtRootStatus?.text = getString(R.string.root_status_detected_not_granted, typeName)
+                    imgRootStatusIcon?.setImageResource(R.drawable.ic_shield_alert)
+                    imgRootStatusIcon?.imageTintList = ColorStateList.valueOf(ColorblindPalette.denied(this))
+                }
+                RootDetector.RootAccessState.NOT_ROOTED -> {
+                    txtRootStatus?.text = getString(R.string.root_status_not_rooted)
+                    imgRootStatusIcon?.setImageResource(R.drawable.ic_shield_check)
+                    imgRootStatusIcon?.imageTintList = ColorStateList.valueOf(ColorblindPalette.statusSuccess(this))
+                }
+            }
         }
 
         cardRootStatus?.setOnClickListener {
-            showRootDiagnosticsDialog()
+            showRootDiagnosticsDialog(isTv)
         }
     }
 
-    private fun showRootDiagnosticsDialog() {
-        val result = RootDetector.detect(this)
-        val dialogView = layoutInflater.inflate(R.layout.dialog_support_message, null)
+    private fun showRootDiagnosticsDialog(isTv: Boolean) {
+        val layoutRes = if (isTv) R.layout.dialog_support_message_tv else R.layout.dialog_support_message
+        val dialogView = layoutInflater.inflate(layoutRes, null)
         val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
             .setView(dialogView)
             .create()
@@ -180,24 +200,91 @@ class AboutActivity : AppCompatActivity() {
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
         val imgIcon = dialogView.findViewById<ImageView>(R.id.imgDialogIcon)
-        imgIcon?.setImageResource(if (result.isRooted) R.drawable.ic_shield_alert else R.drawable.ic_shield_check)
-        val tintColor = if (result.isRooted) ColorblindPalette.denied(this) else ColorblindPalette.statusSuccess(this)
-        imgIcon?.imageTintList = ColorStateList.valueOf(tintColor)
-
         val txtTitle = dialogView.findViewById<TextView>(R.id.txtDialogTitle)
-        txtTitle?.text = getString(R.string.root_details_title)
-
         val txtMessage = dialogView.findViewById<TextView>(R.id.txtDialogMessage)
-        txtMessage?.text = result.getDetailedReport(this)
+        val btnPositive = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnDialogPositive)
+        val btnNegative = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnDialogNegative)
 
-        val btnOk = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnDialogPositive)
-        btnOk?.text = getString(R.string.btn_ok)
-        btnOk?.setOnClickListener { dialog.dismiss() }
+        fun refreshDialogContent() {
+            val result = RootDetector.detect(this)
+            val accessState = if (isTv) null else RootDetector.getAccessState(this)
+            val isGranted = accessState == RootDetector.RootAccessState.ROOTED_GRANTED
+            val showAlert = result.isRooted && !isGranted
+            imgIcon?.setImageResource(if (showAlert) R.drawable.ic_shield_alert else R.drawable.ic_shield_check)
+            val tintColor = if (showAlert) ColorblindPalette.denied(this) else ColorblindPalette.statusSuccess(this)
+            imgIcon?.imageTintList = ColorStateList.valueOf(tintColor)
 
-        val btnNegative = dialogView.findViewById<View?>(R.id.btnDialogNegative)
-        btnNegative?.visibility = View.GONE
+            txtTitle?.text = getString(R.string.root_details_title)
+            val report = RootDetector.buildDiagnosticReport(this)
+            txtMessage?.text = if (isTv) {
+                "$report\n\n${getString(R.string.root_status_tv_passive_note)}"
+            } else {
+                report
+            }
+        }
+
+        refreshDialogContent()
+
+        if (isTv) {
+            btnPositive?.text = getString(R.string.root_copy_diagnostics)
+            btnPositive?.setOnClickListener {
+                val report = RootDetector.buildDiagnosticReport(this)
+                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                clipboard?.setPrimaryClip(ClipData.newPlainText(getString(R.string.root_details_title), report))
+                Toast.makeText(this, R.string.root_diagnostics_copied, Toast.LENGTH_SHORT).show()
+            }
+            btnNegative?.visibility = View.VISIBLE
+            btnNegative?.text = getString(R.string.btn_ok)
+            btnNegative?.setOnClickListener { dialog.dismiss() }
+
+            val applyTvBtnFocus = { btn: com.google.android.material.button.MaterialButton ->
+                val applyStyle = { focused: Boolean ->
+                    btn.setBackgroundResource(R.drawable.selector_tv_button)
+                    btn.setTextColor(
+                        ColorStateList.valueOf(
+                            if (focused) ColorblindPalette.focusFillText(this) else getColor(R.color.tv_text_primary)
+                        )
+                    )
+                }
+                applyStyle(btn.hasFocus())
+                btn.setOnFocusChangeListener { _, hasFocus -> applyStyle(hasFocus) }
+            }
+            btnPositive?.let(applyTvBtnFocus)
+            btnNegative?.let(applyTvBtnFocus)
+        } else {
+            btnPositive?.text = getString(R.string.root_test_request_action)
+            btnPositive?.setOnClickListener {
+                btnPositive.isEnabled = false
+                Toast.makeText(this, R.string.root_requesting_title, Toast.LENGTH_SHORT).show()
+                RootPreferenceManager.requestAndEnableRootAccess(this) { granted, errorMsg ->
+                    if (isFinishing || isDestroyed) return@requestAndEnableRootAccess
+                    RootDetector.detect(this, forceRefresh = true)
+                    setupRootStatus(false)
+                    if (dialog.isShowing) {
+                        btnPositive.isEnabled = true
+                        refreshDialogContent()
+                    }
+                    if (granted) {
+                        Toast.makeText(this, R.string.settings_root_access_enabled_subtitle, Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(this, errorMsg ?: getString(R.string.root_denied_desc), Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+            btnNegative?.visibility = View.VISIBLE
+            btnNegative?.text = getString(R.string.root_copy_diagnostics)
+            btnNegative?.setOnClickListener {
+                val report = RootDetector.buildDiagnosticReport(this)
+                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                clipboard?.setPrimaryClip(ClipData.newPlainText(getString(R.string.root_details_title), report))
+                Toast.makeText(this, R.string.root_diagnostics_copied, Toast.LENGTH_SHORT).show()
+            }
+        }
 
         dialog.show()
+        if (isTv) {
+            btnPositive?.requestFocus()
+        }
     }
 
     private fun openUrl(url: String) {

@@ -3246,6 +3246,26 @@ class FileBrowserFragment : Fragment() {
                 val appCtx = context?.applicationContext ?: return@launch
                 val showHidden = effectiveShowHidden()
                 val hiddenPaths = za.kilowatch.ultimatefilemanager.settings.HiddenFilesDatabase.getInstance(appCtx).hiddenFileDao().getAllPaths().toSet()
+                if (!za.kilowatch.ultimatefilemanager.settings.RootPreferenceManager.isRootEnabled(appCtx)) {
+                    val disabledFailure = RootListResult.Failure(
+                        reason = RootFailureReason.ROOT_DISABLED,
+                        exitCode = -1,
+                        detail = "",
+                        diagnostics = RootDiagnostics(
+                            path = targetDir.absolutePath,
+                            mountMasterActive = RootShellWrapper.isMountMaster(),
+                            suPath = RootShellWrapper.getResolvedSuPath(),
+                            reason = RootFailureReason.ROOT_DISABLED,
+                            exitCode = -1
+                        )
+                    )
+                    withContext(Dispatchers.Main) {
+                        if (!isAdded) return@withContext
+                        lastRootError = disabledFailure
+                        submitAdapterList(emptyList(), false, hiddenPaths, showHidden)
+                    }
+                    return@launch
+                }
                 when (val result = za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.listFilesDetailed(targetDir.absolutePath)) {
                     is RootListResult.Success -> {
                         val visibleFiles = result.files.filter { isFileVisible(it, showHidden, hiddenPaths) }
@@ -4926,7 +4946,12 @@ class FileBrowserFragment : Fragment() {
                 val resolved = IndexingRepository.resolveStorageForPath(rootPath)
                 storageId = resolved.first
                 storageType = resolved.second
-                loadDirectory(File(rootPath))
+                val target = if (rootPath == "/" || RootShellWrapper.isRootPath(rootPath)) {
+                    RootFile(rootPath, true)
+                } else {
+                    File(rootPath)
+                }
+                loadDirectory(target)
             }
             .create()
         dialog.show()
@@ -5092,29 +5117,51 @@ class FileBrowserFragment : Fragment() {
                 layoutProtected?.visibility = View.VISIBLE
                 txtEmptyFolder?.visibility = View.GONE
                 txtProtectedTitle?.text = ctx.getString(R.string.root_error_title)
-                txtProtectedDesc?.text = when (rootErr.reason) {
+                val baseDesc = when (rootErr.reason) {
+                    RootFailureReason.ROOT_DISABLED -> ctx.getString(R.string.root_error_desc_disabled)
                     RootFailureReason.NOT_AUTHORIZED,
                     RootFailureReason.SHELL_UNAVAILABLE,
-                    RootFailureReason.PERMISSION_DENIED -> ctx.getString(R.string.root_error_desc_denied)
+                    RootFailureReason.PERMISSION_DENIED -> ctx.getString(R.string.root_error_desc_denied_guidance)
+                    RootFailureReason.PARSE_FAILED -> ctx.getString(R.string.root_error_desc_parse_failed)
                     RootFailureReason.TIMEOUT -> ctx.getString(R.string.root_error_desc_timeout)
                     RootFailureReason.COMMAND_FAILED -> ctx.getString(R.string.root_error_desc_generic)
                 }
+                val diagLine = buildString {
+                    append("\n\n")
+                    append(ctx.getString(R.string.root_error_code_summary, rootErr.reason.name, rootErr.exitCode))
+                    if (rootErr.detail.isNotBlank()) {
+                        append("\n${rootErr.detail.take(140)}")
+                    }
+                }
+                txtProtectedDesc?.text = baseDesc + diagLine
                 btnEnableElevated?.visibility = View.VISIBLE
-                btnEnableElevated?.text = ctx.getString(R.string.root_error_retry)
+                btnEnableElevated?.isEnabled = true
+                btnEnableElevated?.text = if (rootErr.reason == RootFailureReason.ROOT_DISABLED) {
+                    ctx.getString(R.string.root_enable_and_retry)
+                } else {
+                    ctx.getString(R.string.root_error_retry)
+                }
                 btnEnableElevated?.setIconResource(R.drawable.ic_refresh)
                 btnEnableElevated?.setOnClickListener {
                     btnEnableElevated.isEnabled = false
-                    viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
-                        RootShellWrapper.getActiveShell(forceRefresh = true)
-                        withContext(Dispatchers.Main) {
-                            if (!isAdded) return@withContext
-                            btnEnableElevated.isEnabled = true
+                    za.kilowatch.ultimatefilemanager.settings.RootPreferenceManager.requestAndEnableRootAccess(ctx) { granted, _ ->
+                        if (!isAdded) return@requestAndEnableRootAccess
+                        btnEnableElevated.isEnabled = true
+                        if (granted) {
                             lastRootError = null
-                            loadDirectory(currentDir)
                         }
+                        loadDirectory(currentDir)
                     }
                 }
-                btnGrantSaf?.visibility = View.GONE
+                btnGrantSaf?.visibility = View.VISIBLE
+                btnGrantSaf?.icon = null
+                btnGrantSaf?.text = ctx.getString(R.string.root_copy_diagnostics)
+                btnGrantSaf?.setOnClickListener {
+                    val report = za.kilowatch.ultimatefilemanager.util.RootDetector.buildDiagnosticReport(ctx, rootErr)
+                    val clipboard = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+                    clipboard?.setPrimaryClip(android.content.ClipData.newPlainText(ctx.getString(R.string.root_details_title), report))
+                    android.widget.Toast.makeText(ctx, R.string.root_diagnostics_copied, android.widget.Toast.LENGTH_SHORT).show()
+                }
                 return
             }
 
@@ -5936,6 +5983,7 @@ class FileBrowserFragment : Fragment() {
                         count++
                         val percent = ((count.toFloat() / total.toFloat()) * 100).toInt()
                         activity?.runOnUiThread {
+                            if (!isAdded) return@runOnUiThread
                             txtProgress.text = getString(R.string.encrypt_progress, count, total)
                             progressBar.progress = percent
                         }
@@ -5963,7 +6011,9 @@ class FileBrowserFragment : Fragment() {
 
                     if (isMove) {
                         filesToEncrypt.forEach { file ->
-                            if (za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(file.absolutePath)) {
+                            if (file is RootFile || RootShellWrapper.isRootPath(file.absolutePath)) {
+                                RootShellWrapper.delete(file.absolutePath)
+                            } else if (za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(file.absolutePath)) {
                                 za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.delete(file.absolutePath)
                             } else if (file.isDirectory) {
                                 file.deleteRecursively()
@@ -5979,6 +6029,7 @@ class FileBrowserFragment : Fragment() {
                 }
             }
 
+            if (!isAdded) return@launch
             dialog.dismiss()
             fileAdapter.exitSelectionMode()
             loadDirectory(currentDir)

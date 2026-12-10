@@ -15294,6 +15294,61 @@ Tidak dapat membaca folder ini dengan hak akses root. Periksa root manager Anda 
     <string name="root_error_retry">
 Mencoba kembali
 </string>
+    <string name="root_status_granted">
+Berakar — Akses Diberikan (%1$s)
+</string>
+    <string name="root_status_detected_not_granted">
+Root Terdeteksi — Tidak Diberikan (%1$s)
+</string>
+    <string name="root_status_tv_passive_note">
+Deteksi pasif hanya di Android TV (Root Storage hanya untuk Seluler).
+</string>
+    <string name="root_copy_diagnostics">
+Salin Diagnostik
+</string>
+    <string name="root_diagnostics_copied">
+Diagnostik root disalin ke clipboard
+</string>
+    <string name="root_test_request_action">
+Uji / Minta Root
+</string>
+    <string name="root_enable_and_retry">
+Aktifkan &amp; Minta Root
+</string>
+    <string name="root_error_desc_disabled">
+Akses Root saat ini dinonaktifkan di Pengaturan. Ketuk di bawah untuk meminta izin pengguna super dan mengaktifkan Penyimpanan Root.
+</string>
+    <string name="root_error_desc_denied_guidance">
+Izin pengguna super ditolak atau diblokir. Berikan akses root ke Ultimate File Manager Pro di Magisk, KernelSU, atau APatch (dan pastikan tidak ada di daftar DenyList/umount), lalu coba lagi.
+</string>
+    <string name="root_error_desc_parse_failed">
+Root shell mengembalikan keluaran direktori dalam format yang tidak dikenal pada perangkat ini. Ketuk Salin Diagnostik untuk membagikan detail dukungan.
+</string>
+    <string name="settings_root_access_try_hidden">
+Tidak ada biner root yang terdeteksi secara pasif — ketuk untuk menguji KernelSU, APatch, atau Magisk tersembunyi
+</string>
+    <string name="root_chmod_title">
+Edit Izin (chmod)
+</string>
+    <string name="root_chmod_hint">
+Mode oktal (misalnya 0644 atau 0755)
+</string>
+    <string name="root_chmod_apply">
+Menerapkan
+</string>
+    <string name="root_chmod_invalid">
+Masukkan mode oktal yang valid (misalnya 0644 atau 0755)
+</string>
+    <string name="root_chmod_success">
+Izin diperbarui menjadi %1$s
+</string>
+    <string name="root_chmod_failed">
+Gagal memperbarui izin (sistem file mungkin hanya baca)
+</string>
+    <string name="root_error_code_summary">
+Kode: %1$s (keluar %2$d)
+</string>
+    <string name="root_denied_details_format">%1$s\n\n%2$s</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

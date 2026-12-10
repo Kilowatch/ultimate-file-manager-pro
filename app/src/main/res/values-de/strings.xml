@@ -15279,6 +15279,61 @@ Dieser Ordner konnte mit Root-Rechten nicht gelesen werden. Überprüfen Sie Ihr
     <string name="root_error_retry">
 Wiederholen
 </string>
+    <string name="root_status_granted">
+Rooted – Zugriff gewährt (%1$s)
+</string>
+    <string name="root_status_detected_not_granted">
+Root erkannt – nicht gewährt (%1$s)
+</string>
+    <string name="root_status_tv_passive_note">
+Passive Erkennung nur auf Android TV (Root Storage ist nur für Mobilgeräte verfügbar).
+</string>
+    <string name="root_copy_diagnostics">
+Diagnose kopieren
+</string>
+    <string name="root_diagnostics_copied">
+Root-Diagnose in Zwischenablage kopiert
+</string>
+    <string name="root_test_request_action">
+Root testen/anfordern
+</string>
+    <string name="root_enable_and_retry">
+Root aktivieren und anfordern
+</string>
+    <string name="root_error_desc_disabled">
+Der Root-Zugriff ist derzeit in den Einstellungen deaktiviert. Tippen Sie unten, um die Superuser-Berechtigung anzufordern und Root Storage zu aktivieren.
+</string>
+    <string name="root_error_desc_denied_guidance">
+Die Superuser-Berechtigung wurde verweigert oder blockiert. Gewähren Sie Ultimate File Manager Pro in Magisk, KernelSU oder APatch Root-Zugriff (und stellen Sie sicher, dass es nicht auf der DenyList-/umount-Liste steht), und versuchen Sie es dann erneut.
+</string>
+    <string name="root_error_desc_parse_failed">
+Die Root-Shell hat auf diesem Gerät eine Verzeichnisausgabe in einem nicht erkannten Format zurückgegeben. Tippen Sie auf „Diagnose kopieren“, um Details an den Support weiterzugeben.
+</string>
+    <string name="settings_root_access_try_hidden">
+Keine Root-Binärdatei passiv erkannt – tippen Sie, um KernelSU, APatch oder verstecktes Magisk zu testen
+</string>
+    <string name="root_chmod_title">
+Berechtigungen bearbeiten (chmod)
+</string>
+    <string name="root_chmod_hint">
+Oktalmodus (z. B. 0644 oder 0755)
+</string>
+    <string name="root_chmod_apply">
+Anwenden
+</string>
+    <string name="root_chmod_invalid">
+Geben Sie einen gültigen Oktalmodus ein (z. B. 0644 oder 0755).
+</string>
+    <string name="root_chmod_success">
+Berechtigungen aktualisiert auf %1$s
+</string>
+    <string name="root_chmod_failed">
+Berechtigungen konnten nicht aktualisiert werden (Dateisystem ist möglicherweise schreibgeschützt)
+</string>
+    <string name="root_error_code_summary">
+Code: %1$s (Exit %2$d)
+</string>
+    <string name="root_denied_details_format">%1$s\n\n%2$s</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

@@ -15294,6 +15294,61 @@ SELinux 컨텍스트
     <string name="root_error_retry">
 다시 해 보다
 </string>
+    <string name="root_status_granted">
+루팅됨 - 액세스 권한 부여됨(%1$s)
+</string>
+    <string name="root_status_detected_not_granted">
+루트 감지됨 - 승인되지 않음(%1$s)
+</string>
+    <string name="root_status_tv_passive_note">
+Android TV에서만 수동 감지(루트 저장소는 모바일 전용).
+</string>
+    <string name="root_copy_diagnostics">
+진단 복사
+</string>
+    <string name="root_diagnostics_copied">
+루트 진단이 클립보드에 복사되었습니다.
+</string>
+    <string name="root_test_request_action">
+테스트/요청 루트
+</string>
+    <string name="root_enable_and_retry">
+루트 활성화 및 요청
+</string>
+    <string name="root_error_desc_disabled">
+현재 설정에서 루트 액세스가 비활성화되어 있습니다. 슈퍼유저 권한을 요청하고 루트 저장소를 활성화하려면 아래를 탭하세요.
+</string>
+    <string name="root_error_desc_denied_guidance">
+수퍼유저 권한이 거부되거나 차단되었습니다. Magisk, KernelSU 또는 APatch에서 Ultimate File Manager Pro에 대한 루트 액세스 권한을 부여하고(DenyList/umount 목록에 없는지 확인) 다시 시도하십시오.
+</string>
+    <string name="root_error_desc_parse_failed">
+루트 쉘이 이 장치에서 인식할 수 없는 형식의 디렉터리 출력을 반환했습니다. 지원 세부정보를 공유하려면 진단 복사를 탭하세요.
+</string>
+    <string name="settings_root_access_try_hidden">
+수동적으로 루트 바이너리가 감지되지 않습니다. 탭하여 KernelSU, APatch 또는 숨겨진 Magisk를 테스트하세요.
+</string>
+    <string name="root_chmod_title">
+권한 편집(chmod)
+</string>
+    <string name="root_chmod_hint">
+8진수 모드(예: 0644 또는 0755)
+</string>
+    <string name="root_chmod_apply">
+적용하다
+</string>
+    <string name="root_chmod_invalid">
+유효한 8진수 모드를 입력하세요(예: 0644 또는 0755).
+</string>
+    <string name="root_chmod_success">
+권한이 %1$s로 업데이트되었습니다.
+</string>
+    <string name="root_chmod_failed">
+권한을 업데이트하지 못했습니다(파일 시스템이 읽기 전용일 수 있음).
+</string>
+    <string name="root_error_code_summary">
+코드: %1$s (%2$d 종료)
+</string>
+    <string name="root_denied_details_format">%1$s\n\n%2$s</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

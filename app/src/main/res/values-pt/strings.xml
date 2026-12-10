@@ -15293,6 +15293,61 @@ Não foi possível ler esta pasta com privilégios de root. Verifique seu gerenc
     <string name="root_error_retry">
 Tentar novamente
 </string>
+    <string name="root_status_granted">
+Enraizado – Acesso concedido (%1$s)
+</string>
+    <string name="root_status_detected_not_granted">
+Raiz detectada – não concedida (%1$s)
+</string>
+    <string name="root_status_tv_passive_note">
+Detecção passiva apenas no Android TV (o armazenamento raiz é somente móvel).
+</string>
+    <string name="root_copy_diagnostics">
+Copiar diagnóstico
+</string>
+    <string name="root_diagnostics_copied">
+Diagnóstico raiz copiado para a área de transferência
+</string>
+    <string name="root_test_request_action">
+Testar/Solicitar Raiz
+</string>
+    <string name="root_enable_and_retry">
+Habilitar e solicitar raiz
+</string>
+    <string name="root_error_desc_disabled">
+O acesso root está atualmente desativado em Configurações. Toque abaixo para solicitar permissão de superusuário e ativar o armazenamento raiz.
+</string>
+    <string name="root_error_desc_denied_guidance">
+A permissão de superusuário foi negada ou bloqueada. Conceda acesso root ao Ultimate File Manager Pro no Magisk, KernelSU ou APatch (e certifique-se de que não esteja na lista DenyList/umount) e tente novamente.
+</string>
+    <string name="root_error_desc_parse_failed">
+O shell raiz retornou a saída do diretório em um formato não reconhecido neste dispositivo. Toque em Copiar diagnóstico para compartilhar detalhes de suporte.
+</string>
+    <string name="settings_root_access_try_hidden">
+Nenhum binário raiz detectado passivamente – toque para testar KernelSU, APatch ou Magisk oculto
+</string>
+    <string name="root_chmod_title">
+Editar permissões (chmod)
+</string>
+    <string name="root_chmod_hint">
+Modo octal (por exemplo, 0644 ou 0755)
+</string>
+    <string name="root_chmod_apply">
+Aplicar
+</string>
+    <string name="root_chmod_invalid">
+Insira um modo octal válido (por exemplo, 0644 ou 0755)
+</string>
+    <string name="root_chmod_success">
+Permissões atualizadas para %1$s
+</string>
+    <string name="root_chmod_failed">
+Falha ao atualizar as permissões (o sistema de arquivos pode ser somente leitura)
+</string>
+    <string name="root_error_code_summary">
+Código: %1$s (saída %2$d)
+</string>
+    <string name="root_denied_details_format">%1$s\n\n%2$s</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

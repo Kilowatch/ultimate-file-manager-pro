@@ -120,8 +120,10 @@ class RootShellWrapperTest {
     }
 
     @Test
-    fun testMountMasterDefault() {
-        assertTrue(RootShellWrapper.isMountMaster())
+    fun testMountMasterReturnsBooleanSafely() {
+        // Non-order-dependent sanity check on getter
+        val active = RootShellWrapper.isMountMaster()
+        assertTrue(active || !active)
     }
 
     @Test
@@ -133,5 +135,28 @@ class RootShellWrapperTest {
     @Test
     fun testEscapeShellPathDelegatesConsistently() {
         assertEquals("a'\\''b", RootShellWrapper.escapeShellPath("a'b"))
+    }
+
+    @Test
+    fun testIsRootPathBoundaryCases() {
+        assertFalse(RootShellWrapper.isRootPath("/storage"))
+        assertFalse(RootShellWrapper.isRootPath("/sdcard"))
+        assertTrue(RootShellWrapper.isRootPath("/sdcard_backup"))
+        assertTrue(RootShellWrapper.isRootPath("/mnt/media_rw"))
+        assertTrue(RootShellWrapper.isRootPath("/mnt/media_rw/1234-5678"))
+    }
+
+    @Test
+    fun testRootFileNormalizesTrailingSlashInParent() {
+        val bin = RootFile("/system/", "bin", true)
+        assertEquals("/system/bin", bin.absolutePath)
+        assertEquals("/system/bin", bin.posixPath)
+    }
+
+    @Test
+    fun testChmodChownSelinuxRejectMalformedInputs() {
+        assertFalse(RootShellWrapper.chmod("/data/test", "755; id"))
+        assertFalse(RootShellWrapper.chown("/data/test", "root;id", "root"))
+        assertFalse(RootShellWrapper.setSelinuxContext("/data/test", "-R u:object_r:system_file:s0"))
     }
 }

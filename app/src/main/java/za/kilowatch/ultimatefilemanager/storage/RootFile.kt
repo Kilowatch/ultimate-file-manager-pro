@@ -20,19 +20,27 @@ class RootFile(
     val selinuxContext: String = "",
     val isSymlink: Boolean = false,
     val symlinkTarget: String = ""
-) : File(if (parentPath == "/" || parentPath.isEmpty()) (if (docName.isEmpty()) "/" else "/$docName") else "$parentPath/$docName") {
+) : File(joinRootPath(parentPath, docName)) {
+
+    companion object {
+        private fun joinRootPath(parentPath: String, docName: String): String {
+            val cleanParent = parentPath.trimEnd('/')
+            val cleanName = docName.trimStart('/')
+            return if (cleanParent.isEmpty()) {
+                if (cleanName.isEmpty()) "/" else "/$cleanName"
+            } else {
+                if (cleanName.isEmpty()) cleanParent else "$cleanParent/$cleanName"
+            }
+        }
+    }
 
     constructor(fullPath: String, isDir: Boolean = true) : this(
-        if (fullPath == "/" || fullPath.isEmpty()) "/" else fullPath.substringBeforeLast('/', "").ifEmpty { "/" },
-        if (fullPath == "/" || fullPath.isEmpty()) "" else fullPath.substringAfterLast('/'),
+        if (fullPath == "/" || fullPath.isEmpty()) "/" else fullPath.trimEnd('/').substringBeforeLast('/', "").ifEmpty { "/" },
+        if (fullPath == "/" || fullPath.isEmpty()) "" else fullPath.trimEnd('/').substringAfterLast('/'),
         isDir
     )
 
-    val posixPath: String = if (parentPath == "/" || parentPath.isEmpty()) {
-        if (docName.isEmpty()) "/" else "/$docName"
-    } else {
-        "$parentPath/$docName"
-    }
+    val posixPath: String = joinRootPath(parentPath, docName)
 
     override fun getPath(): String = posixPath
     override fun getAbsolutePath(): String = posixPath
@@ -64,7 +72,10 @@ class RootFile(
     }
 
     override fun listFiles(): Array<File>? {
-        return RootShellWrapper.listFiles(posixPath).toTypedArray()
+        return when (val result = RootShellWrapper.listFilesDetailed(posixPath)) {
+            is RootListResult.Success -> result.files.toTypedArray()
+            is RootListResult.Failure -> null
+        }
     }
 
     override fun renameTo(dest: File): Boolean {

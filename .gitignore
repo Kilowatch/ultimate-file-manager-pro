@@ -57,6 +57,7 @@ URL/
 WEBSITE/
 .gemini/
 images/
+Emulator/
 
 # ── 🔴 SENSITIVE: Signing Configuration ──────────────────────
 # If you have a keystore.properties or signing.properties, block them:
@@ -178,3 +179,12 @@ UFM-Linux/*.local
 # The blanket `scripts/` rule above targets Android helper scripts; keep the
 # Linux companion release helpers tracked.
 !UFM-Linux/scripts/
+
+# ── Android Rooted Test Emulator (F:\Share\UFM\Emulator) ──────
+# Keep helper scripts (*.ps1) and README.md tracked; exclude large AVD/disk artifacts
+Emulator/avd/
+Emulator/system-images/
+Emulator/tmp/
+Emulator/*.img
+Emulator/*.qcow2
+Emulator/*.lock

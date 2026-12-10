@@ -15022,6 +15022,61 @@ Kon deze map niet lezen met rootrechten. Controleer uw rootmanager en probeer he
     <string name="root_error_retry">
 Opnieuw proberen
 </string>
+    <string name="root_status_granted">
+Geworteld — Toegang verleend (%1$s)
+</string>
+    <string name="root_status_detected_not_granted">
+Root gedetecteerd – niet toegekend (%1$s)
+</string>
+    <string name="root_status_tv_passive_note">
+Passieve detectie alleen op Android TV (rootopslag is alleen mobiel).
+</string>
+    <string name="root_copy_diagnostics">
+Diagnostische gegevens kopiëren
+</string>
+    <string name="root_diagnostics_copied">
+Root-diagnostiek gekopieerd naar klembord
+</string>
+    <string name="root_test_request_action">
+Root testen / aanvragen
+</string>
+    <string name="root_enable_and_retry">
+Root inschakelen en aanvragen
+</string>
+    <string name="root_error_desc_disabled">
+Root-toegang is momenteel uitgeschakeld in Instellingen. Tik hieronder om superuser-toestemming aan te vragen en rootopslag in te schakelen.
+</string>
+    <string name="root_error_desc_denied_guidance">
+De toestemming van de superuser is geweigerd of geblokkeerd. Verleen root-toegang tot Ultimate File Manager Pro in Magisk, KernelSU of APatch (en zorg ervoor dat het niet op de DenyList / umount-lijst staat) en probeer het vervolgens opnieuw.
+</string>
+    <string name="root_error_desc_parse_failed">
+Rootshell heeft directory-uitvoer in een niet-herkend formaat op dit apparaat geretourneerd. Tik op Diagnostische gegevens kopiëren om details voor ondersteuning te delen.
+</string>
+    <string name="settings_root_access_try_hidden">
+Geen root-binair passief gedetecteerd - tik om KernelSU, APatch of verborgen Magisk te testen
+</string>
+    <string name="root_chmod_title">
+Machtigingen bewerken (chmod)
+</string>
+    <string name="root_chmod_hint">
+Octale modus (bijv. 0644 of 0755)
+</string>
+    <string name="root_chmod_apply">
+Toepassen
+</string>
+    <string name="root_chmod_invalid">
+Voer een geldige octale modus in (bijvoorbeeld 0644 of 0755)
+</string>
+    <string name="root_chmod_success">
+Rechten geüpdatet naar %1$s
+</string>
+    <string name="root_chmod_failed">
+Kan de machtigingen niet bijwerken (bestandssysteem is mogelijk alleen-lezen)
+</string>
+    <string name="root_error_code_summary">
+Code: %1$s (afrit %2$d)
+</string>
+    <string name="root_denied_details_format">%1$s\n\n%2$s</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

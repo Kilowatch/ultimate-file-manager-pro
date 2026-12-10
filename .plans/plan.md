@@ -1,251 +1,278 @@
-# Implementation Plan: mpvRx-Level Video Player Upgrade (Dual-Engine)
+# Implementation Plan: Root Storage Reliability on Android 17+ & Rooted Emulator Test Environment
 
 ## Goals
-Deliver all 27 Functional Requirements (FR-01 – FR-27), 5 Non-Functional Requirements (NFR-01 – NFR-05), and all 8 Success Criteria in [spec.md](file:///F:/Share/UFM/.plans/spec.md):
-- Add a selectable **MPV Pro Engine** (`libmpv` 0.41.0 + `libass` 0.17.5, dynamically linked against UFM's existing bundled **FFmpeg 8.1.2** `.so` binaries) alongside the existing **Standard Engine** (`Media3 / ExoPlayer`), with mid-playback engine switching and automatic fallback on unsupported ABIs/GPUs.
-- Preserve existing audio-only playback, MediaSession notifications, Mini-Player, SVG animations, and `TwinWindowPlayerFragment` with zero regression.
-- Implement full mpvRx-level features across Mobile and Android TV (all 3 store flavours: Google Play, Amazon, FOSS): HW/HW+/SW decoding, full `libass` ASS/SSA & dual subtitles, audio/subtitle delay sync, chapters, per-video auto-resume & Playback History, pinch-to-zoom/pan, aspect/crop modes, screen & orientation lock, hold-for-2x & granular speed, frame stepping, A-B loop, video/subtitle screenshot capture, picture adjustments, HDR tone-mapping, debanding, custom `.glsl` shaders, volume boost `>100%`, multi-band audio EQ, customizable player controls, sleep timer, and Settings Backup & Restore.
-- Enforce Android 15+ / Google Play **16 KB ELF page-size alignment (`0x4000`)**, zero `--enable-nonfree` components, GPLv3/LGPL/ISC license attribution, policy date sync (**November 2026 → December 2026**), and full `UFMStandard` Android TV D-pad & Focused/Selected/Unfocused readability compliance.
+Deliver every requirement from `.plans/spec.md` and `.plans/clarifications.md`:
+1. **Fix Root Storage empty-folder & Android 17+ listing failures** across Magisk, KernelSU/KSU-Next, APatch, and standard `su` (fixing silent `Success(emptyList())` on unparseable `ls -la`, discarded entries on partial SELinux exit codes, uncaptured `stderr`, directory-symlink listing, `stat` BusyBox `%N` traps & per-file fork storms, and `SafFile.cleanSafPath("/") == ""`).
+2. **Make Root Storage file operations & container navigation reliable** across Mobile Standalone, Tabbed, and Twin Window modes (copy, move, delete bypassing Recycle Bin, rename, create, open/stage without hardcoded `su` or 0-byte truncation, chmod/properties, breadcrumbs, drive picker, and tab session preservation).
+3. **Accurate 3-state Root Status & Diagnostics**:
+   - Distinguish **Not Rooted**, **Root Detected (Not Granted)**, and **Rooted (Access Granted)** passively on About open, with tap-to-probe on Mobile and passive-only TV Root Status on Android TV About (preserving Mobile-only Root Storage `SEC-POLICY`).
+   - Add concise technical diagnostics + **Copy Diagnostics** button in About Root Status dialog and Root Storage error state.
+   - Allow requesting & auto-enabling Root Access directly from the Root Storage error state when the Settings toggle is OFF, and stop locking out KernelSU/APatch/hidden-Magisk users in Settings.
+4. **Provision a repeatable Android 17 rooted emulator environment** in `F:\Share\UFM\Emulator` using the local Android Studio SDK (`system-images;android-37.0;google_apis;x86_64` with `adb root` + grant/deny test toggles + optional Magisk `rootAVD` patch script), with large AVD/image artifacts excluded in `.gitignore`.
 
 ---
 
 ## Architecture Overview
 
-### 1. Dual-Engine Strategy (`VideoPlaybackEngine`)
-Instead of duplicating `UFMPlayerActivity` (3,425 lines), we extract a clean playback engine boundary (`VideoPlaybackEngine`) inside `viewer/engine/` while keeping `UFMPlayerActivity` as the single unified Mobile + Android TV player UI host:
-
 ```mermaid
 flowchart TD
-    UI["UFMPlayerActivity (Mobile & TV UI, Gestures, Sheets, PiP)"]
-    UI --> Facade["VideoPlaybackEngine (Interface)"]
-    Facade -->|"Standard Engine / Audio / Fallback"| Std["StandardVideoEngine (UFMPlaybackService + Media3 ExoPlayer + PlayerView)"]
-    Facade -->|"MPV Pro Engine (Video)"| Mpv["MpvVideoEngine (MpvNativeBridge + libmpv_jni.so + SurfaceView)"]
-    Mpv -->|"Local & SAF"| FD["Direct path / fd:// (ParcelFileDescriptor)"]
-    Mpv -->|"SMB / SFTP / FTP / WebDAV / DLNA / RClone"| Proxy["NetworkHttpProxyServer (127.0.0.1 HTTP Range)"]
-    Mpv --> Native["libmpv.so + libass.so (16 KB aligned)"]
-    Native --> FFmpeg["Existing app/src/main/jniLibs/*/libav*.so (FFmpeg 8.1.2)"]
-    Std -->|"Unchanged"| Audio["Audio-only / Mini-Player / SVG / TwinWindowPlayerFragment"]
+    UI["FileBrowserActivity / FileBrowserFragment\n(Standalone, Tabbed, Twin Window - Mobile Only)"]
+    About["AboutActivity (nonfoss + foss)\nMobile (passive + tap-to-probe) & TV (passive only)"]
+    Settings["SettingsActivity (Mobile Only)\nRoot Toggle + Never Lock Out Hidden Root"]
+
+    Engine["RootShellWrapper\n- libsu Shell (mount-master -> standard fallback)\n- Separate stdout/stderr capture (.to(out, err))\n- Batched stat -> command ls -la / fallback\n- Partial-error tolerance + parse-failure detection\n- Resolved su path + safe stream wrapper"]
+    Parser["RootListingParser (Pure Kotlin / JUnit)\n- Batched stat builder (no %N trap)\n- Resilient ls -la parser (Toybox/BusyBox/SELinux/ANSI)\n- Symlink-dir resolution + real timestamps\n- Parse-failure vs genuinely-empty detection"]
+    Detector["RootDetector + RootAccessState\n- 3 states: NOT_ROOTED / DETECTED_NOT_GRANTED / GRANTED\n- No busybox false positive\n- RootDiagnostics snapshot for UI & Copy"]
+
+    UI --> Engine
+    UI --> Detector
+    About --> Detector
+    Settings --> Detector
+    Settings --> Engine
+    Engine --> Parser
 ```
 
-- **Shared FFmpeg Linking (NFR-02):** UFM already ships FFmpeg 8.1.2 (`libavcodec.so`, `libavformat.so`, `libavfilter.so`, `libavutil.so`, `libswscale.so`, `libswresample.so` — ~23 MB/ABI) for `arm64-v8a` and `armeabi-v7a` in `app/src/main/jniLibs/`. `libmpv.so` and `libass.so` are compiled with NDK 28.2 (`-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384`, no `--enable-nonfree`) and linked dynamically against those exact FFmpeg `.so` SONAMEs — adding only ~5–8 MB/ABI with zero duplicate FFmpeg libraries and zero changes to `rclone.aar`.
-- **ABI & GPU Fallback:** On ABIs without native `libmpv.so` (`x86`/`x86_64` emulators) or if `libmpv` fails to initialize an OpenGL/Vulkan surface on a quirky TV box, `MpvNativeBridge.isAvailable()` / `MpvVideoEngine` cleanly falls back to `StandardVideoEngine` and shows an explanatory toast.
-- **Network & SAF Streaming on MPV:**
-  - Network/cloud shares (`networkShare != null` or SAF-backed online shares) register with `NetworkHttpProxyServer.register(...)` (`NetworkHttpProxyServer.kt:285-312`), giving `libmpv` a seekable `http://127.0.0.1:<port>/...` Range stream with zero custom protocol plugins.
-  - Local SAF `content://` URIs open a read-only `ParcelFileDescriptor` and pass `fd://<fd>` (or `fdclose://<fd>`) directly to `libmpv`.
-- **Mid-Playback Engine Switching:** Captures `{positionMs, playbackSpeed, isPlaying, activeAudioIndex, activeSubIndex}`, cleanly releases/detaches the active engine, attaches the target engine's surface (`playerView` vs `mpvSurfaceView`), reloads the current `QueueItem`, and seeks to `positionMs`.
-
-### 2. UI / Dialog Architecture (`UFMStandard` Compliant)
-All new in-player panels follow the established `VideoInfoDialogFragment` / `SubtitleStyleDialog` pattern:
-- **Mobile:** `BottomSheetDialogFragment` (`@drawable/bg_bottom_sheet_glass`, drag handle, `STATE_EXPANDED`, `skipCollapsed = true`, fading vertical scrollbar).
-- **Android TV:** Centered `DialogFragment` (`@drawable/bg_dialog_glass`, transparent window, `650–720dp` width, D-pad `-`/`+` steppers instead of touch-only `SeekBar`s, `@drawable/selector_tv_button_yellow` / `@drawable/selector_tv_button` + `@color/tv_button_text_selector`, `TvFocusHelper` + `ColorblindPalette` compliance, explicit `requestFocus()` on open, and `onDismissCallback` to restore player controls focus).
-
-### 3. Data Persistence Strategy
-- **Preferences:** Extend existing `PlayerPreferencesManager.kt` (`"ufm_player_prefs"`, already registered in `SettingsBackupManager.kt` at L285 and L633) so every new preference automatically participates in Settings Backup & Restore.
-- **Playback History:** Dedicated isolated Room database `PlaybackHistoryDatabase` (`ufm_playback_history.db`, `version = 1`, `exportSchema = false`), matching UFM's per-feature Room pattern (`DownloadDatabase`, `BookmarkDatabase`) so existing databases are never disturbed.
-- **Custom GLSL Shaders:** Stored in `File(context.filesDir, "mpv_shaders/")`, indexed in `ufm_player_prefs` as an ordered JSON manifest, and exported/restored as base64 `"shader_files"` in `SettingsBackupManager.kt` (matching the existing `"icon_files"` pattern at L544–568 & L941–962 with path-traversal validation).
+### Key Architectural Decisions
+1. **Separate `stdout` & `stderr` capture in `RootShellWrapper`**: Use `shell.newJob().add(cmd).to(stdout, stderr).exec()` (never `FLAG_REDIRECT_STDERR` globally) so `stat`/`ls` stdout stays unpolluted while `stderr` accurately drives `PERMISSION_DENIED`, `TIMEOUT`, and `RootDiagnostics`.
+2. **Fast, resilient 2-tier root listing**:
+   - **Tier 1 (Primary):** Single batched `stat` invocation (passing glob matches or `find -maxdepth 1` without per-file `$()` subshells, avoiding BusyBox literal `%N` by printing `$f` directly + `readlink "$f"` only for symlinks, and resolving `[ -d "$f" ]` for directory symlinks).
+   - **Tier 2 (Fallback):** `LC_ALL=C command ls -la '<safePath>/'` (trailing `/` so symlinked directories like `/etc`, `/bin`, `/vendor` list their contents; `command ls` bypasses color aliases; strip ANSI escapes defensively; parse both ISO and classic dates + partial `?` lines).
+   - **Partial-error tolerance:** If stdout yields valid parsed entries even when exit code is non-zero (common on Android 14–17 `/` or `/proc` due to 1–2 SELinux-restricted mounts), return `RootListResult.Success(parsed)`.
+   - **Never fake empty on parse failure:** If `ls -la` returns non-empty output (excluding `total ...`, `.`, `..`) yet 0 entries parse, return `RootListResult.Failure(RootFailureReason.PARSE_FAILED, ...)` with a sanitized stdout/stderr sample instead of `Success(emptyList())`.
+3. **Preserve `SafFile.cleanSafPath("/") == "/"`**: Fix `SafFile.kt:103` so root path `/` is never stripped to `""`, resolving Tabbed Mode, Twin Window, and Drive Picker silent fallbacks to Internal Storage.
+4. **Safe Root Streams & Staging**: Resolve the active `su` executable path (via `which su` inside the active root shell or known paths fallback) instead of hardcoded `"su"`, check stream process exit codes & drain stderr on close, and wait for process exit in `RootStagingManager` before `mv` to eliminate 0-byte truncation and write/rename races.
+5. **Preserve Mobile-Only Root Storage `SEC-POLICY` (Q1)**: Keep `RootPreferenceManager.isRootEnabled` returning `false` on Android TV; add passive-only Root Status card to both `activity_about_tv.xml` files (`main` and `foss`) using standard TV card/dialog focus styling (`dialog_support_message_tv.xml`, `selector_tv_card`, `selector_tv_button_yellow`, `ColorblindPalette`).
+6. **Self-Contained Emulator Workspace in `F:\Share\UFM\Emulator`**: Store AVD data under `F:\Share\UFM\Emulator\avd` via `ANDROID_AVD_HOME`, target `system-images;android-37.0;google_apis;x86_64` (Android 17, verified available in local SDK), provide PowerShell scripts for setup, launch, root grant/deny simulation, UFM APK deployment/testing, and optional `rootAVD` Magisk patching.
 
 ---
 
 ## Files to Create
 
-### Native Build & JNI Bridge (`libmpv` + `libass`)
-#### `scripts/build_mpv_android.sh` — Reproducible NDK 28.2 cross-compile script
-- **What:** Builds `freetype`, `fribidi`, `harfbuzz`, `libass` (0.17.5, ISC), and `libmpv` (0.41.0, LGPLv2.1+ `-Dgpl=false`, zero nonfree) for `arm64-v8a` and `armeabi-v7a` against UFM's existing `app/src/main/jniLibs/<abi>/libav*.so` (FFmpeg 8.1.2) and `app/src/main/cpp/ffmpeg_include/`.
-- **Key details:** Enforces `-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384` on every `.so`, strips debug bloat (`-s` or keeps separate unstripped copy), outputs `libmpv.so` and `libass.so` into `app/src/main/jniLibs/<abi>/` and headers into `app/src/main/cpp/mpv_include/`, and verifies all `LOAD` segments have `Align = 0x4000` via `llvm-readelf -l`.
+### `F:\Share\UFM\Emulator\setup-emulator.ps1` — Provision Android 17 Rooted AVD
+- **What:** Checks Android Studio SDK (`ANDROID_HOME` / `LOCALAPPDATA\Android\Sdk`), installs `system-images;android-37.0;google_apis;x86_64` (with fallback flag for `android-36`), accepts licenses, and creates AVD `UFM_Root_API37` inside `F:\Share\UFM\Emulator\avd` (`ANDROID_AVD_HOME=F:\Share\UFM\Emulator\avd`) with hardware profile `pixel_8`, 4GB RAM, 8GB userdata.
 
-#### `app/src/main/cpp/mpv_jni.cpp` — Thin C++ JNI bridge (`libmpv_jni.so`)
-- **What:** Bridges `libmpv` C API (`mpv/client.h`, `mpv/render.h`) to Kotlin `MpvNativeBridge`.
-- **Key details:** Exposes `nativeCreate`, `nativeInit`, `nativeAttachSurface(Surface)`, `nativeDetachSurface()`, `nativeCommand(Array<String>)`, `nativeSetOptionString`, `nativeSetPropertyString`, `nativeGetPropertyString`, `nativeObserveProperty`, `nativeDestroy`, plus a dedicated native event-loop thread forwarding `MPV_EVENT_PROPERTY_CHANGE`, `MPV_EVENT_END_FILE`, `MPV_EVENT_FILE_LOADED`, `MPV_EVENT_LOG_MESSAGE` (for shader compile errors) to Kotlin callbacks with proper `AttachCurrentThread` / `DetachCurrentThread` cleanup.
+### `F:\Share\UFM\Emulator\launch-emulator.ps1` — Launch & Verify Rooted Emulator
+- **What:** Launches `UFM_Root_API37` with `ANDROID_AVD_HOME=F:\Share\UFM\Emulator\avd`, `-writable-system` (optional switch for Magisk/remount tests), waits for `sys.boot_completed=1`, runs `adb root`, verifies `su 0 id` / `uid=0(root)`, and prints ADB status.
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvNativeBridge.kt` — Kotlin JNI wrapper
-- **What:** Loads `mpv_jni` (and dependency order `avutil`, `swresample`, `swscale`, `avcodec`, `avformat`, `avfilter`, `ass`, `mpv`, `mpv_jni`), catches `UnsatisfiedLinkError` cleanly for `isAvailable()`, and dispatches native events onto registered listeners.
-- **Key details:** Keep pure-Kotlin property/state parsing helpers free of `android.util.Log` so unit tests run cleanly on plain JUnit.
+### `F:\Share\UFM\Emulator\toggle-root-test.ps1` — Simulate Root Granted / Denied & Deploy UFM
+- **What:** Helper script supporting `-Mode granted|denied|status` to test both root-granted and root-denied flows on the emulator, plus `-InstallApk <path>` to build/install and launch UFM directly for verification.
 
-### Dual-Engine Playback Abstraction (`viewer/engine/`)
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/VideoPlaybackEngine.kt` — Unified engine interface & models
-- **What:** Defines `VideoEngineType` (`MPV_PRO`, `STANDARD`), `DecoderMode` (`AUTO`, `HW`, `HW_PLUS`, `SW`), `AspectMode` (`FIT`, `FILL`, `STRETCH`, `ORIGINAL`, `RATIO_16_9`, `RATIO_4_3`, `RATIO_21_9`), `HdrToneMappingMode` (`AUTO`, `CLIP`, `REINHARD`, `HABLE`, `BT_2390`), `ChapterInfo`, `PlayerTrackInfo`, `PictureSettings`, `EqPreset`, and the `VideoPlaybackEngine` contract.
-- **Key details:** Methods for lifecycle, media loading (local/SAF/network), seek, play/pause, speed, decoder mode, audio/subtitle tracks & dual subtitles, audio/sub delay sync, chapters, zoom/pan/aspect, frame-step, A-B loop, screenshot capture, picture/HDR/deband/shader tuning, volume boost `>100%`, and multi-band EQ.
+### `F:\Share\UFM\Emulator\patch-magisk-rootavd.ps1` — Optional Magisk Patching Helper
+- **What:** Optional repeatable helper that downloads/runs `rootAVD` against the `android-37.0;google_apis;x86_64` ramdisk in `F:\Share\UFM\Emulator\tmp\rootAVD` and installs Magisk Manager APK so developers can also test real interactive Magisk superuser grant/deny popups.
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/StandardVideoEngine.kt` — Media3/ExoPlayer adapter
-- **What:** Implements `VideoPlaybackEngine` delegating to `UFMPlaybackService` + `ExoPlayer` + `PlayerView`, plus Android `LoudnessEnhancer` (volume boost >100%) and `android.media.audiofx.Equalizer` bound to `player.audioSessionId`, `PixelCopy` screenshots, view-transform zoom/pan, and polling-based A-B loop.
-- **Key details:** Gracefully reports unsupported MPV-only capabilities (`supportsShaders = false`, `supportsDualSubtitles = false`, `supportsHdrToneMapping = false`) so UI disables or badges them cleanly.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvVideoEngine.kt` — `libmpv` + `libass` engine implementation
-- **What:** Implements `VideoPlaybackEngine` using `MpvNativeBridge` + `SurfaceView`, managing `AudioManager` focus, `ACTION_AUDIO_BECOMING_NOISY` headset unplug pause, `MediaSession` metadata/transport callbacks, `NetworkHttpProxyServer` registration for network/cloud shares, and `ParcelFileDescriptor` lifecycle for SAF URIs.
-- **Key details:** Maps all mpv properties (`hwdec`, `sid`, `secondary-sid`, `sub-add`, `audio-delay`, `sub-delay`, `chapter-list`, `video-zoom`, `video-pan-x/y`, `panscan`, `video-aspect-override`, `speed`, `ab-loop-a/b`, `brightness`, `contrast`, `saturation`, `gamma`, `hue`, `tone-mapping`, `deband`, `glsl-shaders`, `volume`, `af=lavfi=[equalizer=...]`, `screenshot-to-file`). Detects surface/init failure and fires `onEngineFallbackRequired(reason)`.
-
-### Playback History & Auto-Resume (`viewer/history/`)
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/history/PlaybackHistoryEntity.kt` — Room entity
-- **What:** `@Entity(tableName = "playback_history")` storing `mediaKey` (PK: normalized path or `shareId::remotePath`), `title`, `path`, `shareId`, `remotePath`, `isVideo`, `lastPositionMs`, `durationMs`, `lastPlayedAt`, `completed`, `thumbnailPath`.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/history/PlaybackHistoryDao.kt` — Room DAO
-- **What:** Queries for `getAllRecent(limit)`, `getByKey(mediaKey)`, `upsert(entity)`, `deleteByKey(mediaKey)`, `clearAll()`, and `pruneOlderThan(cutoffMs)`.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/history/PlaybackHistoryDatabase.kt` — Isolated Room DB
-- **What:** Dedicated Room database `"ufm_playback_history.db"` (`version = 1`, `exportSchema = false`, `@Volatile` singleton, matching `DownloadDatabase.kt`).
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/history/PlaybackHistoryRepository.kt` — Business logic & resume rules
-- **What:** Pure-Kotlin resume decision helper (`shouldResume(positionMs, durationMs, resumeMode)` — marks completed at `>= 95%`, ignores `< 5s`), plus suspend CRUD wrappers respecting `PlayerPreferencesManager.isPlaybackHistoryEnabled()`.
-
-### Shaders, Sleep Timer & Layout Customization (`viewer/tools/`)
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/tools/ShaderManager.kt` — Custom `.glsl` shader storage & validation
-- **What:** Imports `.glsl` files via SAF/file picker into `File(context.filesDir, "mpv_shaders/")`, validates UTF-8 text & size limit (`<= 512 KB`), persists ordered `List<ShaderEntry>` (id, name, filename, enabled) in `ufm_player_prefs`, builds the colon-separated `glsl-shaders` list for MPV, and supports `disableAll()` + auto-disable on compile error.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/tools/SleepTimerManager.kt` — Sleep timer state & countdown
-- **What:** Manages countdown presets (`15m`, `30m`, `45m`, `60m`, `END_OF_MEDIA`, `CUSTOM`), emits remaining-time ticks for the player overlay badge, triggers graceful pause + `FLAG_KEEP_SCREEN_ON` release on expiry, and cancels cleanly on manual player exit.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/tools/PlayerButtonConfig.kt` — Customizable button registry
-- **What:** Defines all toggleable/reorderable player action IDs (Engine, Decoder, Chapters, Delay Sync, Aspect, Speed, Frame Step, A-B Loop, Screenshot, Video Tuning, Audio Tuning, Shaders, Sleep Timer, History, Screen Lock, Rotate, Audio Track, Subtitles, Info, Shuffle, Repeat, Playlist) with separate persisted configs for `PORTRAIT`, `LANDSCAPE`, and `TV`, enforcing lockout protection (Back, Play/Pause, More/Settings Menu, and Screen Unlock cannot be hidden).
-
-### In-Player Adaptive Sheets & Dialogs (`viewer/dialogs/`)
-Each uses the `VideoInfoDialogFragment` / `SubtitleStyleDialog` dual-layout pattern (Mobile `BottomSheetDialog` + TV `DialogFragment` with `UFMStandard` glass styling, D-pad steppers, and `TvFocusHelper` / `ColorblindPalette` compliance):
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/dialogs/PlayerQuickMenuDialog.kt` (+ `dialog_player_quick_menu.xml`, `dialog_player_quick_menu_tv.xml`)
-- **What:** Central mpvRx-style power-user hub accessible from the player overlay: Engine Switch, Decoder Mode (`Auto`/`HW`/`HW+`/`SW`), Aspect Mode, Speed, A-B Loop, Frame Step, Screenshot, Delay Sync, Chapters, Video Tuning, Audio Tuning, Shaders, Sleep Timer, Playback History, and Customize Controls.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/dialogs/DelaySyncDialog.kt` (+ `dialog_delay_sync.xml`, `dialog_delay_sync_tv.xml`)
-- **What:** Real-time Audio Delay & Subtitle Delay controls (`-500ms`, `-50ms`, `+50ms`, `+500ms`, Reset to `0 ms`, clamped to `±10,000 ms`).
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/dialogs/ChapterPickerDialog.kt` (+ `dialog_chapter_picker.xml`, `dialog_chapter_picker_tv.xml`)
-- **What:** Scrollable list of embedded video chapters with start timestamps, active-chapter highlight (accent tint + 2dp border unfocused on TV), and one-click seek.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/dialogs/VideoTuningDialog.kt` (+ `dialog_video_tuning.xml`, `dialog_video_tuning_tv.xml`)
-- **What:** Real-time sliders (Mobile) / `-`/`+` D-pad steppers (TV) for Brightness, Contrast, Saturation, Gamma, Hue + HDR Tone-Mapping chips + Debanding toggle + Reset to Defaults.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/dialogs/AudioTuningDialog.kt` (+ `dialog_audio_tuning.xml`, `dialog_audio_tuning_tv.xml`)
-- **What:** Volume Boost slider/stepper (`100%–200%`), Equalizer enable toggle, EQ preset chips (Flat, Bass Boost, Vocal, Cinema, Night, Custom), and 5-band frequency sliders/steppers.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/dialogs/ShaderManagerDialog.kt` (+ `dialog_shader_manager.xml`, `dialog_shader_manager_tv.xml`)
-- **What:** Import `.glsl` file, enable/disable toggle per shader, move up/down reorder, delete, and "Disable All Shaders" safety button.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/dialogs/SleepTimerDialog.kt` (+ `dialog_sleep_timer.xml`, `dialog_sleep_timer_tv.xml`)
-- **What:** Preset chips (`15m`, `30m`, `45m`, `60m`, `End of Video`), custom minutes input, active countdown display, and Cancel/+10m Extend buttons.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/dialogs/PlaybackHistoryDialog.kt` (+ `dialog_playback_history.xml`, `dialog_playback_history_tv.xml`)
-- **What:** Recent video history list showing progress bar, timestamp, source badge (Local/Network), tap to resume, per-item remove, Clear All confirmation, and missing/offline file handling.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/dialogs/PlayerLayoutCustomizerDialog.kt` (+ `dialog_player_layout_customizer.xml`, `dialog_player_layout_customizer_tv.xml`)
-- **What:** Profile selector (Mobile Portrait / Mobile Landscape / Android TV), show/hide switches, up/down reorder buttons, and "Reset to Default Layout".
-
-### Custom SeekBar & New Drawable Icons
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/EnhancedPlayerSeekBar.kt` — Custom `AppCompatSeekBar`
-- **What:** Draws chapter tick markers and highlighted A-B loop range directly onto the seek track canvas without breaking standard `SeekBar` accessibility or Android TV D-pad seeking.
-
-#### New Vector Icons (`app/src/main/res/drawable/ic_player_*.xml`)
-- **What:** `ic_player_engine.xml`, `ic_player_aspect.xml`, `ic_player_lock.xml`, `ic_player_unlock.xml`, `ic_player_rotate.xml`, `ic_player_ab_loop.xml`, `ic_player_screenshot.xml`, `ic_player_tuning.xml`, `ic_player_eq.xml`, `ic_player_shaders.xml`, `ic_player_sleep_timer.xml`, `ic_player_history.xml`, `ic_player_chapters.xml`, `ic_player_frame_step.xml`, `ic_player_more.xml`.
-- **Key details:** Every new `ic_*.xml` will be registered in all required locations per `CLAUDE.md` Icon Registration Checklist (`IconCustomizationManager.kt`, `IconCustomizationActivity.kt`, `IconPackExportActivity.kt`, `strings.xml`, and `SettingsActivity.kt` where used as a settings card icon).
+### `F:\Share\UFM\Emulator\README.md` — Emulator Testing Guide
+- **What:** Step-by-step guide for creating, launching, toggling root-granted vs. root-denied, optional Magisk patching, and verifying all UFM Root Storage acceptance criteria on Android 17.
 
 ---
 
 ## Files to Modify
 
-### Native Build, Gradle & ProGuard
-#### `app/src/main/cpp/CMakeLists.txt` (L44–77, L195+)
-- **What:** Add `-Wl,-z,max-page-size=16384` to `ffmpeg_jni` (matching `raw`/`raw_jni` at L175–177), and add the `mpv_jni` target (`mpv_jni.cpp`) for `arm64-v8a` and `armeabi-v7a` importing `libmpv.so` and `libass.so` from `../jniLibs/${ANDROID_ABI}` with `-Wl,-z,max-page-size=16384`.
+### 1. Root Engine & Data Model
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/RootListingParser.kt`
+- **What:** Upgrade `RootFailureReason`, `RootListResult`, command builder, and `stat`/`ls` parsers.
+- **Key details:**
+  - Add `PARSE_FAILED` and `ROOT_DISABLED` to `RootFailureReason`.
+  - Add `data class RootDiagnostics(...)` (pure Kotlin, zero `android.util.Log` imports so plain JUnit runs cleanly).
+  - Refactor `buildStatListCommand(path)` (lines 66–89): avoid BusyBox literal `%N` trap by never relying on `%N` for filenames (print `$f` directly, and for symlinks append `readlink "$f"`), use `[ -d "$f" ]` for directory symlinks, handle empty directories cleanly without printing unexpanded globs.
+  - Fix `parseStatOutput` (lines 95–163): do not strip legitimate filename quotes unconditionally; only split `" -> "` when `isSymlink` is true; ignore literal `%N`.
+  - Upgrade `parseLsOutput` (lines 40–50, 169–220): strip ANSI escape sequences; tolerate missing link count or `?` metadata columns on partial SELinux errors; parse actual ISO & classic timestamps instead of hardcoding `nowMs`; accept optional symlink-dir resolution map so directory symlinks are marked `isDir = true`.
+  - Add `hasUnparsedNonTrivialLines(lines: List<String>, parsedCount: Int): Boolean` to distinguish genuinely empty directories from parse failures.
 
-#### `app/build.gradle.kts` (L514–559)
-- **What:** Ensure `licensee` allows `ISC` SPDX license (for `libass`) if any Gradle metadata is added, and verify `packaging` keeps all `libmpv.so`/`libass.so`/`libmpv_jni.so` cleanly aligned (`useLegacyPackaging = false` / default uncompressed 16 KB alignment).
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/RootShellWrapper.kt`
+- **What:** Fix shell execution, stderr capture, listing fallback, `isAuthorized`, `isRootPath`, stream safety, and diagnostics.
+- **Key details:**
+  - Add `CommandResult(code: Int, stdout: List<String>, stderr: List<String>)` and `runCommandDetailed(shell, cmd)` using `shell.newJob().add(cmd).to(out, err).exec()`.
+  - Track `lastDiagnostics: RootDiagnostics` (active shell state, mount-master vs standard `su`, resolved `su` path, last exit code, last stderr/stdout sample).
+  - Fix `getActiveShell` (lines 41–111): avoid double-prompting on explicit user denial (only fall back from `FLAG_MOUNT_MASTER` to standard `su` when mount-master flag is unsupported/fails cleanly, not when root itself was denied, or record reason clearly); resolve and cache `resolvedSuPath` (via `command -v su` / known paths) once shell is acquired.
+  - Fix `isAuthorized(context)` (lines 128–144): when `context == null`, never spawn `su` passively (check cached `managedShell` only, respecting SEC-POLICY #2); add `isShellActive(): Boolean` (strictly non-blocking, main-thread safe).
+  - Fix `isRootPath(path)` (lines 149–172): fix boundary checks (`path == "/storage" || path.startsWith("/storage/")`, `path == "/sdcard" || path.startsWith("/sdcard/")`, etc.), stop excluding `/mnt/media_rw` (requires root on Android 11–17), and exclude app's entire internal `cacheDir` & `filesDir` safely with boundary checks.
+  - Fix `listFilesDetailed(path)` (lines 240–303):
+    - Check `RootPreferenceManager.isRootEnabled` when context is provided (or return `ROOT_DISABLED`).
+    - On `stat` and `LC_ALL=C command ls -la '$lsTarget'` (with trailing `/` for directory symlinks), tolerate non-zero exit codes whenever valid stdout entries were parsed.
+    - When `ls` runs as fallback and symlink entries exist, batch-resolve directory symlinks (`[ -d "$p" ]`) in a single shell command so `/etc`, `/bin`, `/vendor`, `/sdcard` open as folders.
+    - If `ls` outputs non-trivial lines that yield 0 parsed entries, return `RootListResult.Failure(RootFailureReason.PARSE_FAILED, ...)` with diagnostics — NEVER `Success(emptyList())`.
+  - Fix `openInputStream` / `openOutputStream` (lines 475–517): use `resolvedSuPath` (not hardcoded `"su"`), wrap returned streams to drain `errorStream` on a background reader, wait for exit code on `close()`, throw `IOException` on non-zero exit (eliminating silent 0-byte truncation), and destroy process on error.
+  - Fix `chmod` / `chown` (lines 392–407) to validate/quote `mode`, `owner`, `group`; fix `remount` (lines 412–417) to skip unnecessary remounts on `/data` and resolve actual mount point via `df` / `stat`; fix `readText` (lines 522–526) to use `openInputStream`.
 
-#### `app/proguard-rules.pro` (L360–365)
-- **What:** Add surgical JNI keep rules (no blanket wildcards):
-  - `-keepclasseswithmembernames class za.kilowatch.ultimatefilemanager.viewer.engine.MpvNativeBridge { native <methods>; }` + keep only its JNI callback methods (`onMpvEvent`, `onMpvPropertyString`, `onMpvLog`).
-  - Add explicit `-keepclasseswithmembernames` for `FFmpegMediaHelper` native methods as well.
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/RootFile.kt`
+- **What:** Normalize trailing slashes in `parentPath` (lines 23, 31–35) so `posixPath` never contains `//`, and ensure `listFiles()` returns `null` on `RootListResult.Failure` instead of empty array (matching `java.io.File` contract).
 
-### Player Core, Gestures & Layouts
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/UFMPlayerActivity.kt` (L100–3425)
-- **What:** Wire `VideoPlaybackEngine` (`MpvVideoEngine` vs `StandardVideoEngine`) for video playback while leaving audio-only, MJPEG, and SVG paths intact; add mid-playback engine switching, auto-resume via `PlaybackHistoryRepository`, external/dual subtitle selection in `showTrackSheet()` (L2340–2459), Screen Lock & Orientation Lock state, Sleep Timer countdown badge, A-B loop & chapter markers on `EnhancedPlayerSeekBar`, frame-step/screenshot/tuning/shader/history/layout-customizer dialog triggers, and dynamic button ordering from `PlayerButtonConfig`.
-- **Key details:** Update `onPictureInPictureModeChanged()` (L1171–1195) and `onConfigurationChanged()` (L1197–1270) to dismiss open tuning sheets, swap portrait/landscape button configs, and preserve MPV/Standard surface attachment cleanly.
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/RootStagingManager.kt`
+- **What:** Ensure `openOutputStream(tempPath).use { ... }` awaits process exit & verifies exit code `0` before `mv -f` (lines 305–330), and never sets `writeSuccess = true` when the write fails (e.g. `EROFS`).
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/PlayerGestureController.kt` (L26–291)
-- **What:** Add Screen Lock suppression guard, `ScaleGestureDetector` pinch-to-zoom (`1.0x–4.0x`) + zoomed pan drag, and **Hold-for-2x Speed** (on long-press hold, invoke `onHoldSpeedStart()` and on `ACTION_UP`/`ACTION_CANCEL` invoke `onHoldSpeedEnd()`, replacing the old long-press speed sheet trigger which moves to the dedicated Speed button / Quick Menu).
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/SafFile.kt`
+- **What:** Preserve `"/"` in `cleanSafPath` (line 103) and handle `cleanParent == "/"` in `combineSafPath` (line 109) so `/` is never stripped to `""`.
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/PlayerGestureOverlayView.kt` & `app/src/main/res/layout/view_player_gesture_overlay.xml`
-- **What:** Add sleek pill indicators for Hold-for-2x Speed (`2.0x >>`), Pinch Zoom percentage (`150%` + tap-to-reset), Aspect Mode label, Delay Sync badge, Frame-Step timestamp, Volume Boost (`>100%` accent styling), and Screen Lock unlock button.
-
-#### `app/src/main/res/layout/activity_ufm_player.xml` (L10–441) & `app/src/main/res/layout/activity_ufm_player_tv.xml` (L11–596)
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/util/RootDetector.kt`
 - **What:**
-  - Add `SurfaceView` `@+id/mpvSurfaceView` (`visibility="gone"`) directly alongside `@+id/playerView`.
-  - Swap `SeekBar` `@+id/seekBar` to `EnhancedPlayerSeekBar`.
-  - Add top-bar status badges (active engine pill, sleep timer countdown pill, A-B loop pill) and Quick Menu / Screen Lock / Rotate / Customize buttons following `PlayerButtonConfig`.
-  - On TV (`activity_ufm_player_tv.xml`), add Quick Menu & Chapter/Tuning dock entries with explicit `nextFocusUp/Down/Left/Right` chains and `@drawable/selector_tv_button_yellow` / `@color/tv_button_text_selector`.
+  - Remove `"busybox"` from `targets` (line 164) so unrooted devices with BusyBox are not falsely marked as rooted.
+  - Add `enum class RootAccessState { NOT_ROOTED, ROOT_DETECTED_NOT_GRANTED, ROOTED_GRANTED }` and passive `getAccessState(context): RootAccessState` (zero `su` calls: checks `RootPreferenceManager.isRootEnabled` + `RootShellWrapper.isShellActive()` + `detect(context).isRooted` + `getLastGrantedTime`).
+  - Add `buildDiagnosticReport(context, failure: RootListResult.Failure? = null): String` combining device model, Android API/release, UFM version, detected root type/binaries/packages, access state, mount-master mode, and last failure exit code/stderr/sample.
 
-### Settings, Backup & Icons
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/PlayerPreferencesManager.kt` (L353)
-- **What:** Add keys & getters/setters inside `"ufm_player_prefs"` for: `video_engine_type` (`mpv_pro` / `standard`), `decoder_mode` (`auto` / `hw` / `hw_plus` / `sw`), `resume_behavior` (`always` / `ask` / `never`), `hold_speed_multiplier` (default `2.0f`), `volume_boost_enabled` & `volume_boost_max` (`200`), `eq_enabled`, `eq_preset`, `eq_band_levels`, `picture_brightness/contrast/saturation/gamma/hue`, `hdr_tone_mapping_mode`, `deband_enabled`, `screenshot_include_subtitles`, `playback_history_enabled`, `player_buttons_portrait/landscape/tv`, and `mpv_shaders_manifest`.
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/RootPreferenceManager.kt`
+- **What:** Keep Mobile-only `SEC-POLICY` (`isTvDevice` -> `false`); add `requestAndEnableRootAccess(context, callback)` helper that requests `su` via `RootShellWrapper.getActiveShell(forceRefresh = true)`, enables `KEY_ROOT_ENABLED = true` on grant, records `KEY_ROOT_LAST_GRANTED`, and returns structured failure reason/diagnostics on denial.
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsActivity.kt` (L149, L767, L1334, L2747, L3255), `activity_settings.xml` (L5227), `activity_settings_tv.xml` (L2871)
-- **What:** Add Media Playback settings cards for: **Video Playback Engine** (MPV Pro / Standard), **Video Decoder Mode**, **Resume Playback Behavior**, **Hold-to-Boost Speed**, **Volume Boost (>100%)**, **Playback History** (open history + recording toggle), and **Customize Player Controls** — following `UFMStandard` glass dialogs and TV yellow focus rows.
+---
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsBackupManager.kt` (L568, L962)
-- **What:** `ufm_player_prefs` is already registered (L285 & L633), so all primitive/JSON prefs back up automatically. Add `"shader_files"` base64 export (after L568) and import (after L962, with strict `..` / leading-`/` path-traversal check) for `File(context.filesDir, "mpv_shaders/")` whenever `"ufm_player_prefs"` is selected.
+### 2. Browser Containers & File Operations (Mobile: Standalone, Tabbed, Twin Window)
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserActivity.kt`
+- **What:**
+  - Fix `badgeStorageType` (lines 5737–5748) to show `"ROOT"` when `isRootStorage || currentDir is RootFile || RootShellWrapper.isRootPath(currentDir.absolutePath)`.
+  - Fix `loadDirectory` (lines 5805–5838): if `isRootDir` and `!RootPreferenceManager.isRootEnabled(this)`, set `lastRootError = RootListResult.Failure(RootFailureReason.ROOT_DISABLED, ...)` and show the actionable Root Error state (Q4) instead of silently listing or showing empty.
+  - Upgrade `updateEmptyState` root error branch (lines 7440–7471):
+    - Handle `ROOT_DISABLED`, `NOT_AUTHORIZED`, `SHELL_UNAVAILABLE`, `PERMISSION_DENIED`, `TIMEOUT`, `PARSE_FAILED`, `COMMAND_FAILED` with clear user-friendly guidance (including Magisk/KernelSU/APatch DenyList/umount hints).
+    - Wire `btnEnableElevated` to `RootPreferenceManager.requestAndEnableRootAccess(...)` (so granting root auto-enables Settings toggle per Q4) and reload directory on success.
+    - Wire secondary button (`btnGrantSaf` repurposed when in root error state, or dedicated `btnCopyRootDiagnostics`) to **Copy Diagnostics** to clipboard with Toast confirmation (Q3).
+  - Fix `performDelete` (lines 4376–4452): bypass Recycle Bin for root files (`RootFile` / `RootShellWrapper.isRootPath`) and permanently delete via `RootShellWrapper.delete()` (with clear confirmation/warning since Recycle Bin cannot store root system files).
+  - Fix health check (lines 7984–7985): skip `File(rootPath).canRead()` check when `isRootStorage`.
 
-#### `IconCustomizationManager.kt` (L60–65), `IconCustomizationActivity.kt` (L487–501), `IconPackExportActivity.kt` (L192–198)
-- **What:** Register all new `ic_player_*.xml` drawables in the `"media_player"` icon category.
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserFragment.kt`
+- **What:**
+  - Mirror all `FileBrowserActivity` improvements for Tabbed Mode and Twin Window (zero Activity casts!):
+    - Fix `onViewCreated` (lines 466–546) & `showDrivePicker` (lines 4922–4929) to construct `RootFile("", "")` for `"/"` and work seamlessly with fixed `SafFile.cleanSafPath("/")`.
+    - Fix `loadDirectory` (lines 3115–3273) to check `RootPreferenceManager.isRootEnabled(ctx)` -> `ROOT_DISABLED` error state when OFF.
+    - Upgrade `updateEmptyState` (lines 5087–5119) with the same actionable Root Error state, **Request Root / Retry** (auto-enabling Root Access on grant), concise diagnostic summary, and **Copy Diagnostics** button.
+    - Fix Vault encrypt-move delete (lines 5964–5974) to use `RootShellWrapper.delete()` for root files.
 
-### Localization, Policy & Licenses (November 2026 → December 2026)
-#### `app/src/main/res/values/strings.xml`
-- **What:** Add all new translatable strings for Dual-Engine settings, player controls, dialogs, toasts, error states, and `icon_media_*` labels (final implementation task runs `python -u translate_strings.py verify`).
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TabbedBrowserActivity.kt` & `TabSessionManager.kt`
+- **What:**
+  - `TabbedBrowserActivity.resolveStorageMountRoot` (lines 1016–1045): recognize `"/"` and `RootShellWrapper.isRootPath(path)` and return `"/"` instead of `internalRoot`.
+  - `TabbedBrowserActivity.updateBreadcrumbs` (lines 1066–1070): preserve leading `/` when `tab.rootPath == "/"` so clicking breadcrumb segments passes `"/system"` instead of `"system"`.
+  - `TabSessionManager.validateAndPrune` (lines 132–141): when `tab.rootPath == "/"` or `RootShellWrapper.isRootPath(tab.path)`, keep the tab if `RootPreferenceManager.isRootEnabled(context)` instead of failing on unprivileged `File("/").canRead()`.
 
-#### `app/src/main/res/values/strings_policy.xml` (L9, L105, L264–265) + `values-*/strings_policy.xml`
-- **What:** Update `policy_last_updated` (L9) from `Last Updated: November 2026` to `Last Updated: December 2026`, update the Media Player feature summary (L105), and add `libmpv` (0.41.0, LGPLv2.1+/GPLv2+) and `libass` (0.17.5, ISC) entries to `tc_opensource` (before L265). Per the **String Updates & Translation Cleanup Rule**, delete modified keys (`policy_last_updated`, updated `tc_features`/`tc_opensource` entries) from all non-English `app/src/main/res/values-*/strings_policy.xml` files.
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TwinWindowActivity.kt`
+- **What:**
+  - `isPathAccessible` (lines 175–180): allow root paths when `RootPreferenceManager.isRootEnabled(this)` (do not require `isFullStoragePermissionGranted()` or unprivileged `File(path).exists()`).
+  - `onCloseTwinWindow` (lines 490–497): pass `EXTRA_IS_ROOT_STORAGE = true` when closing to Standalone on a root path.
 
-#### `WEBSITE/UFMTerms.html` (L1078, L1871), `WEBSITE/UFMPrivacyPolicy.html` (L1101), `URL/UFMTerms.html` (L1078, L1746), `URL/UFMPrivacyPolicy.html` (L1101), `app/src/main/res/raw/licenses.json` (L4328)
-- **What:** Update `Last Updated:` badge from `November 2026` (and `April 2026` in `URL/`) to `December 2026`, and add `libmpv` (0.41.0), `libass` (0.17.5), and `FFmpeg` (8.1.2) open-source license entries in Section 07 and `licenses.json`.
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/DeleteFlowDialogHelper.kt`
+- **What:** In `deleteLocalItemsWithRules` (lines 253–271), route `RootFile` / `RootShellWrapper.isRootPath` items directly to permanent delete via `RootShellWrapper.delete()` instead of `RecycleBinManager.moveToTrash()`.
+
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FilePropertiesBottomSheet.kt`
+- **What:** Wire an optional **Edit Permissions (chmod)** action on the existing POSIX permissions row for root files (using a clean `UFMStandard` glass dialog with octal/rwx validation calling `RootShellWrapper.chmod`), fulfilling FR-05.
+
+---
+
+### 3. About Screen (Mobile + TV, Non-FOSS + FOSS) & Settings Screen (Mobile)
+#### `app/src/nonfoss/java/za/kilowatch/ultimatefilemanager/settings/AboutActivity.kt` & `app/src/foss/java/za/kilowatch/ultimatefilemanager/settings/AboutActivity.kt`
+- **What:**
+  - Call `setupRootStatus()` on **both Mobile and TV** (removing `if (!isTv)` gate), keeping it **100% passive on open** (Q2):
+    - Mobile shows all 3 states: **Not Rooted**, **Root Detected (Not Granted)**, **Rooted (Access Granted)** using `RootDetector.getAccessState(this)`.
+    - TV shows passive detection state (**Not Rooted** vs **Root Detected (Mobile-only)** / passive type) without invoking `su`.
+  - Upgrade `showRootDiagnosticsDialog()`:
+    - Inflate `R.layout.dialog_support_message_tv` on TV and `R.layout.dialog_support_message` on Mobile, with full TV Focus & Button Readability styling (`selector_tv_button_yellow`, `selector_tv_button`, `ColorblindPalette.focusFillText`, `btnPositive.requestFocus()`).
+    - Display concise diagnostic summary (`RootDetector.buildDiagnosticReport(this)`).
+    - Include **Copy Diagnostics** button (Q3).
+    - On **Mobile only**, include **Test / Request Root** button that actively invokes `RootPreferenceManager.requestAndEnableRootAccess(...)` and refreshes both the dialog and About screen Root Status immediately (FR-03, Q2).
+
+#### `app/src/main/res/layout/activity_about_tv.xml` & `app/src/foss/res/layout/activity_about_tv.xml`
+- **What:** Add a passive `cardRootStatus` `MaterialCardView` in the TV About screen matching the exact TV card styling (`selector_tv_card`, `tv_glass_white_10`, `tv_glass_border`, `bg_glass_card`, bright `tv_text_primary` / `tv_text_secondary`, D-pad focusable).
+
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsActivity.kt`
+- **What:**
+  - Lines 1763–1796: Do NOT hard-disable `switchRootAccess` when passive `RootDetector.isRooted()` is `false` — instead show a helpful subtitle (e.g. "No root binary detected passively — tap to test KernelSU / APatch / hidden Magisk") so hidden-root users can still trigger `requestRootPermission()`.
+  - Lines 1854–1882: Include concise diagnostics + **Copy Diagnostics** in `showRootDeniedDialog(errorMsg)`.
+
+---
+
+### 4. Strings, `.gitignore`, & Documentation
+#### `app/src/main/res/values/strings.xml` (and `values-*/strings.xml` cleanup if any existing key is modified)
+- **What:** Add new English string keys for:
+  - 3-state root status (`root_status_granted`, `root_status_detected_not_granted`, `root_status_tv_passive_note`)
+  - Diagnostics & actions (`root_copy_diagnostics`, `root_diagnostics_copied`, `root_test_request_action`, `root_error_desc_disabled`, `root_error_desc_parse_failed`, `root_enable_and_retry`)
+  - Settings unblocked hidden-root subtitle (`settings_root_access_try_hidden`)
+  - Chmod dialog strings (`root_chmod_title`, `root_chmod_hint`, `root_chmod_invalid`, `root_chmod_success`, `root_chmod_failed`)
+- **Rule:** If any existing English string key is modified, delete that key from all 18 `app/src/main/res/values-*/strings.xml` files per `.agents/AGENTS.md`. Prefer adding new keys to preserve existing translations.
+
+#### `.gitignore`
+- **What:** Add entries ignoring `Emulator/avd/`, `Emulator/tmp/`, `Emulator/*.img`, `Emulator/*.qcow2`, `Emulator/*.lock` while keeping `Emulator/*.ps1` and `Emulator/README.md` tracked.
+
+#### `CHANGELOG.md`
+- **What:** Batched entry under current top version header (no version bump) at end of `/implement`.
 
 ---
 
 ## Data Model
 
-### Room Entity: `PlaybackHistoryEntity` (`ufm_playback_history.db`, version 1)
-| Column | Type | Notes |
-|---|---|---|
-| `mediaKey` | `String` (PK) | Canonical key: `local::<path>` or `net::<shareId>::<remotePath>` |
-| `title` | `String` | Display filename/title |
-| `path` | `String` | Local path or SAF URI |
-| `shareId` | `String?` | Network share ID (`null` for local) |
-| `remotePath` | `String?` | Remote path on share |
-| `lastPositionMs` | `Long` | Last saved playback position |
-| `durationMs` | `Long` | Total media duration |
-| `completed` | `Boolean` | `true` when `lastPositionMs >= 0.95 * durationMs` |
-| `lastPlayedAt` | `Long` | Epoch ms for descending sort |
+```kotlin
+// Pure Kotlin (no android.util.Log) in RootListingParser.kt
+enum class RootFailureReason {
+    ROOT_DISABLED,
+    NOT_AUTHORIZED,
+    SHELL_UNAVAILABLE,
+    PERMISSION_DENIED,
+    COMMAND_FAILED,
+    PARSE_FAILED,
+    TIMEOUT
+}
 
-### JSON Models in `ufm_player_prefs`
-- `ShaderEntry(id: String, name: String, fileName: String, enabled: Boolean, order: Int)`
-- `PlayerButtonSlot(actionId: String, visible: Boolean, order: Int)` (stored per profile: `portrait`, `landscape`, `tv`)
+data class RootDiagnostics(
+    val path: String = "",
+    val mountMasterActive: Boolean = false,
+    val suPath: String = "",
+    val reason: RootFailureReason? = null,
+    val exitCode: Int = 0,
+    val stderrSummary: String = "",
+    val stdoutSample: String = ""
+)
+
+// In RootDetector.kt
+enum class RootAccessState {
+    NOT_ROOTED,
+    ROOT_DETECTED_NOT_GRANTED,
+    ROOTED_GRANTED
+}
+```
 
 ---
 
 ## Dependencies
-- **`libmpv` 0.41.0** (LGPLv2.1+ with `-Dgpl=false`, zero `--enable-nonfree`) — core video playback, HW/HW+/SW decoding, HDR tone-mapping, debanding, custom GLSL shaders, frame-exact stepping, A-B loop, audio/sub delay, chapters.
-- **`libass` 0.17.5** (ISC License) + statically linked `freetype`, `harfbuzz`, `fribidi` — full ASS/SSA styled subtitle rendering with embedded fonts and dual subtitles.
-- **Existing FFmpeg 8.1.2** (`app/src/main/jniLibs/{arm64-v8a,armeabi-v7a}/libav*.so`) — shared dynamically by both `ffmpeg_jni` and `libmpv.so` (zero duplication).
-- **Existing AndroidX Media3 1.10.1 & Room** — retained unchanged for `StandardVideoEngine`, audio-only playback, Mini-Player, `TwinWindowPlayerFragment`, and `PlaybackHistoryDatabase`.
+- **No new Gradle dependencies required.** Uses existing `libsu:6.0.0` (`com.github.topjohnwu.libsu:core`) and Android Studio SDK tools (`sdkmanager`, `avdmanager`, `emulator`, `adb`) already installed at `C:\Users\Nibiru\AppData\Local\Android\Sdk`.
+- **R8 Compliance:** Zero new ProGuard/R8 rules needed; no blanket wildcards added.
 
 ---
 
 ## Test Plan
-- **Unit Tests (Plain JUnit, zero `android.util.Log`):**
-  - `PlaybackHistoryRepositoryTest`: auto-resume thresholds (`< 5s` ignored, `>= 95%` marks completed, `Always`/`Ask`/`Never` modes).
-  - `PlayerButtonConfigTest`: serialization, reordering, profile isolation (Portrait/Landscape/TV), and lockout protection (Back/PlayPause/Menu/Unlock cannot be hidden).
-  - `DelaySyncAndLoopMathTest`: ±50 ms stepping, ±10 s clamping, A-B loop swap when `B < A`, reset per track.
-  - `ShaderManagerTest`: `.glsl` validation, size guard, ordered colon-list generation, `disableAll()`, path-traversal rejection.
-  - `SleepTimerManagerTest`: countdown ticks, End-of-Video trigger, cancel on exit.
-- **Native & Build Verification:**
-  - Verify `llvm-readelf -l` reports `Align = 0x4000` on every `LOAD` segment of `libmpv.so`, `libass.so`, `libmpv_jni.so`, and `libffmpeg_jni.so` for `arm64-v8a`.
-  - Build release variants (`assembleMobileGoogleRelease`, `assembleTvGoogleRelease`, `assembleMobileFossRelease`) and run `r8-analyzer` to confirm Optimization/Obfuscation/Shrinking scores remain `>80%`.
-- **On-Device Functional & UI Verification (Mobile + Android TV):**
-  - FR-01–FR-03: Engine toggle in Settings & mid-playback switch at same timestamp; local, SAF, and SMB/cloud playback; audio-only, Mini-Player, SVG, and Twin Window regression check.
-  - FR-04–FR-08: HW/HW+/SW decode switch, ASS/SSA styled & dual subtitles, external subtitle load, audio/sub delay sync, chapter markers & picker, auto-resume.
-  - FR-09–FR-15: Pinch-to-zoom/pan, all 7 aspect modes, screen & orientation lock, hold-for-2x & granular speed, frame step, A-B loop highlight, screenshot capture.
-  - FR-16–FR-20: Picture sliders, HDR tone-mapping, debanding, custom Anime4K `.glsl` shader import/toggle & malformed-shader recovery, volume boost `>100%`, 5-band EQ.
-  - FR-21–FR-27: Button layout customizer, sleep timer, playback history (including deleted/offline file handling), Settings Backup/Restore round-trip (including `.glsl` shaders), policy "December 2026" & licenses verification, and full Android TV D-pad + Focused/Selected/Unfocused visual check (including Colorblind Palette).
+
+### Automated Unit Tests (`.\gradlew.bat testGoogleMobileDebugUnitTest`)
+1. **`RootListingParserTest.kt`**:
+   - BusyBox literal `%N` fallback does not name files `"%N"`.
+   - Regular filename containing `" -> "` is not misclassified as symlink; filename with leading/trailing quotes is preserved.
+   - `ls -la` with ANSI color codes, Android 17 / OxygenOS Toybox formats, SELinux `?` rows, and classic BusyBox dates parses accurately with real timestamps.
+   - Directory symlinks (`/etc -> /system/etc`, `/bin -> /system/bin`) resolve to `isDir = true`.
+   - Non-empty unparseable `ls -la` output triggers `hasUnparsedNonTrivialLines == true` (maps to `PARSE_FAILED`, never `Success(emptyList())`), while genuine empty directory (`total 0`, `.`, `..`) returns `false`.
+2. **`RootShellWrapperTest.kt`**:
+   - `isRootPath` boundary tests: `/`, `/data/data`, `/mnt/media_rw` (true); `/storage`, `/storage/emulated/0`, `/sdcard`, app `cacheDir`/`filesDir` (false); `/sdcard_backup` (true).
+   - `RootFile` trailing-slash normalization (`"/system/"` + `"bin"` -> `"/system/bin"`).
+   - `SafFile.cleanSafPath("/") == "/"` and `combineSafPath("/", "system") == "/system"`.
+3. **`RootDetectorTest.kt`**:
+   - `busybox` alone in `$PATH` does not mark unrooted device as rooted.
+   - 3-state `RootAccessState` transitions (`NOT_ROOTED`, `ROOT_DETECTED_NOT_GRANTED`, `ROOTED_GRANTED`).
+4. **`RootPreferenceManagerTest.kt`**:
+   - TV device always returns `false` for `isRootEnabled` and `requestRootAccess`.
+
+### Build Verification across All Store Flavours
+- `.\gradlew.bat assembleGoogleMobileDebug assembleAmazonMobileDebug assembleFossMobileDebug assembleGoogleTvDebug assembleFossTvDebug`
+
+### Android 17 Rooted Emulator Verification (`F:\Share\UFM\Emulator`)
+1. Run `F:\Share\UFM\Emulator\setup-emulator.ps1` -> verify AVD `UFM_Root_API37` is created in `F:\Share\UFM\Emulator\avd`.
+2. Run `F:\Share\UFM\Emulator\launch-emulator.ps1` -> verify Android 17 boots and `adb shell su 0 id` returns `uid=0(root)`.
+3. Install UFM FOSS/Google Mobile debug APK and verify:
+   - About screen passively shows **Root Detected (Not Granted)** before enabling, and **Rooted (Access Granted)** after tapping **Test / Request Root** or enabling Root Access.
+   - Opening **Root Storage** in Standalone, Tabbed, and Twin Window lists `/`, `/system`, `/data`, `/etc`, `/bin` with `ROOT` badge (never `"This folder is empty"`).
+   - Copy, move, create file/folder, rename, permanent delete (with Recycle Bin ON), open/view, and chmod work cleanly.
+   - Run `toggle-root-test.ps1 -Mode denied` -> verify Root Storage shows actionable error state + **Request Root / Retry** + **Copy Diagnostics** instead of `"This folder is empty"`.
+   - Verify genuinely empty folder in Root Storage still shows `"This folder is empty"`.
+   - Verify TV About screen passive Root Status row & dialog comply with Android TV Focus & Button Readability Standard (Focused yellow + dark text, Unfocused frosted glass + bright white text).
 
 ---
 
 ## Risks & Mitigations
-- **Risk 1: FFmpeg 8.1.2 ABI/SONAME mismatch when building `libmpv.so`.** → *Mitigation:* `scripts/build_mpv_android.sh` compiles `libmpv` directly against UFM's exact `app/src/main/cpp/ffmpeg_include/` headers and `app/src/main/jniLibs/<abi>/libav*.so` binaries, and verifies `NEEDED` entries with `llvm-readelf -d`.
-- **Risk 2: 16 KB page-size rejection on Google Play / Android 15+.** → *Mitigation:* Pass `-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384` in both `build_mpv_android.sh` and `CMakeLists.txt` (`mpv_jni` and `ffmpeg_jni`), and assert `0x4000` alignment in the build script.
-- **Risk 3: OpenGL/Vulkan surface crashes on low-end Android TV boxes.** → *Mitigation:* Default MPV `vo=gpu` + `gpu-context=android` with `hwdec=auto-safe`, wrap native init/surface attach in error handling, and automatically fall back to `StandardVideoEngine` with a user toast on init failure.
-- **Risk 4: Long-press conflict between Hold-for-2x and existing Speed Sheet.** → *Mitigation:* Move the granular Speed Sheet trigger to the dedicated Speed control / Quick Menu button so long-press on the video surface is cleanly dedicated to Hold-for-2x (with configurable multiplier) and suppressed during Screen Lock.
-- **Risk 5: R8 stripping JNI callbacks or bloating DEX.** → *Mitigation:* Use surgical `-keepclasseswithmembernames` rules for `MpvNativeBridge` native methods and its 3 JNI callback methods only (zero blanket wildcards), verified with `r8-analyzer`.
-- **Risk 6: `x86` / `x86_64` emulators lacking `libmpv.so`.** → *Mitigation:* `MpvNativeBridge.isAvailable()` catches `UnsatisfiedLinkError` and transparently routes playback to `StandardVideoEngine`.
+- **Risk:** `SafFile.cleanSafPath("/")` change affecting SAF tree URIs.
+  - **Mitigation:** Only exempt exact `"/"` alongside existing `"saf://"` and `"saf:///"`; add unit tests covering both SAF URIs and `"/"`.
+- **Risk:** Android 17 `google_apis` emulator `adb root` behavior differing from real Magisk/KernelSU `su` binary paths.
+  - **Mitigation:** Verify `su` binary location on Android 17 `google_apis` image during emulator setup, and include the optional `patch-magisk-rootavd.ps1` script for real Magisk interactive testing.
+- **Risk:** Modifying existing English strings in `strings.xml` leaving stale translations.
+  - **Mitigation:** Add new keys where possible; if any existing key is edited, delete that key from all 18 `values-*/strings.xml` files and run `python -u translate_strings.py verify`.
+- **Risk:** Dual `AboutActivity.kt` (`nonfoss` + `foss`) and 4 `activity_about*.xml` layouts drifting out of sync.
+  - **Mitigation:** Update all 2 Kotlin files and all 4 XML layouts together and compile both `google` and `foss` Mobile & TV debug variants.

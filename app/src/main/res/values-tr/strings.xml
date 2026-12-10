@@ -15294,6 +15294,61 @@ Bu klasör kök ayrıcalıklarıyla okunamadı. Kök yöneticinizi kontrol edin 
     <string name="root_error_retry">
 Yeniden dene
 </string>
+    <string name="root_status_granted">
+Köklendi — Erişim Verildi (%1$s)
+</string>
+    <string name="root_status_detected_not_granted">
+Kök Algılandı — Verilmedi (%1$s)
+</string>
+    <string name="root_status_tv_passive_note">
+Yalnızca Android TV\'de pasif algılama (Kök Depolama yalnızca Mobil Cihazlardadır).
+</string>
+    <string name="root_copy_diagnostics">
+Tanılamayı Kopyala
+</string>
+    <string name="root_diagnostics_copied">
+Kök teşhisi panoya kopyalandı
+</string>
+    <string name="root_test_request_action">
+Test / Talep Kökü
+</string>
+    <string name="root_enable_and_retry">
+Etkinleştir ve Kök İste
+</string>
+    <string name="root_error_desc_disabled">
+Kök Erişimi şu anda Ayarlar\'da devre dışıdır. Süper kullanıcı izni istemek ve Kök Depolamayı etkinleştirmek için aşağıya dokunun.
+</string>
+    <string name="root_error_desc_denied_guidance">
+Süper kullanıcı izni reddedildi veya engellendi. Magisk, KernelSU veya APatch\'te Ultimate File Manager Pro\'ya kök erişimi verin (ve DenyList / umount listesinde olmadığından emin olun), ardından yeniden deneyin.
+</string>
+    <string name="root_error_desc_parse_failed">
+Kök kabuk, bu cihazda dizin çıktısını tanınmayan bir biçimde döndürdü. Destek ayrıntılarını paylaşmak için Kopyalama Teşhisi\'ne dokunun.
+</string>
+    <string name="settings_root_access_try_hidden">
+Pasif olarak kök ikili programı algılanmadı — KernelSU, APatch veya gizli Magisk\'i test etmek için dokunun
+</string>
+    <string name="root_chmod_title">
+İzinleri Düzenle (chmod)
+</string>
+    <string name="root_chmod_hint">
+Sekizli mod (örn. 0644 veya 0755)
+</string>
+    <string name="root_chmod_apply">
+Uygula
+</string>
+    <string name="root_chmod_invalid">
+Geçerli bir sekizli mod girin (ör. 0644 veya 0755)
+</string>
+    <string name="root_chmod_success">
+İzinler %1$s olarak güncellendi
+</string>
+    <string name="root_chmod_failed">
+İzinler güncellenemedi (dosya sistemi salt okunur olabilir)
+</string>
+    <string name="root_error_code_summary">
+Kod: %1$s (çıkış %2$d)
+</string>
+    <string name="root_denied_details_format">%1$s\n\n%2$s</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

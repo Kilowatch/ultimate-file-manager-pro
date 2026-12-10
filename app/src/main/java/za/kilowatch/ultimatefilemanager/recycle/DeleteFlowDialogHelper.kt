@@ -251,11 +251,16 @@ object DeleteFlowDialogHelper {
         items: List<File>
     ): DeleteExecutionSummary = withContext(Dispatchers.IO) {
         val classification = FolderDeleteRulesManager.classifyLocalItems(context, items) { it.absolutePath }
+        val (rootTrashBypass, trashItems) = classification.recycleBinItems.partition {
+            it is za.kilowatch.ultimatefilemanager.storage.RootFile ||
+                za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(it.absolutePath)
+        }
+        val permanentItems = classification.permanentDeleteItems + rootTrashBypass
         var movedCount = 0
         var deletedCount = 0
         var failCount = 0
 
-        for (file in classification.recycleBinItems) {
+        for (file in trashItems) {
             val wasDir = file.isDirectory
             val (storageId, storageType, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(file.absolutePath)
             val success = RecycleBinManager.moveToTrash(context, file, storageType, storageId, storageId)
@@ -270,7 +275,7 @@ object DeleteFlowDialogHelper {
             }
         }
 
-        for (file in classification.permanentDeleteItems) {
+        for (file in permanentItems) {
             val wasDir = file.isDirectory
             val isSaf = file is za.kilowatch.ultimatefilemanager.storage.SafFile ||
                 za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(file.absolutePath) ||

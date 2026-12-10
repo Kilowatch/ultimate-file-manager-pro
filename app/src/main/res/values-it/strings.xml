@@ -15250,6 +15250,61 @@ Impossibile leggere questa cartella con i privilegi di root. Controlla il tuo ro
     <string name="root_error_retry">
 Riprova
 </string>
+    <string name="root_status_granted">
+Radicato: accesso concesso (%1$s)
+</string>
+    <string name="root_status_detected_not_granted">
+Radice rilevata: non concessa (%1$s)
+</string>
+    <string name="root_status_tv_passive_note">
+Rilevamento passivo solo su Android TV (l\'archiviazione root è solo per dispositivi mobili).
+</string>
+    <string name="root_copy_diagnostics">
+Copia diagnostica
+</string>
+    <string name="root_diagnostics_copied">
+Diagnostica root copiata negli appunti
+</string>
+    <string name="root_test_request_action">
+Testare/richiedere root
+</string>
+    <string name="root_enable_and_retry">
+Abilita e richiedi root
+</string>
+    <string name="root_error_desc_disabled">
+L\'accesso root è attualmente disabilitato nelle Impostazioni. Tocca di seguito per richiedere l\'autorizzazione di superutente e abilitare l\'archiviazione root.
+</string>
+    <string name="root_error_desc_denied_guidance">
+L\'autorizzazione di superutente è stata negata o bloccata. Concedi l\'accesso root a Ultimate File Manager Pro in Magisk, KernelSU o APatch (e assicurati che non sia nell\'elenco DenyList/umount), quindi riprova.
+</string>
+    <string name="root_error_desc_parse_failed">
+La shell root ha restituito l\'output della directory in un formato non riconosciuto su questo dispositivo. Tocca Copia diagnostica per condividere i dettagli per ricevere supporto.
+</string>
+    <string name="settings_root_access_try_hidden">
+Nessun binario root rilevato passivamente: tocca per testare KernelSU, APatch o Magisk nascosto
+</string>
+    <string name="root_chmod_title">
+Modifica autorizzazioni (chmod)
+</string>
+    <string name="root_chmod_hint">
+Modalità ottale (ad esempio 0644 o 0755)
+</string>
+    <string name="root_chmod_apply">
+Fare domanda a
+</string>
+    <string name="root_chmod_invalid">
+Inserisci una modalità ottale valida (ad esempio 0644 o 0755)
+</string>
+    <string name="root_chmod_success">
+Autorizzazioni aggiornate a %1$s
+</string>
+    <string name="root_chmod_failed">
+Impossibile aggiornare le autorizzazioni (il file system potrebbe essere di sola lettura)
+</string>
+    <string name="root_error_code_summary">
+Codice: %1$s (uscita %2$d)
+</string>
+    <string name="root_denied_details_format">%1$s\n\n%2$s</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

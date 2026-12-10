@@ -587,6 +587,10 @@ class FilePropertiesBottomSheet : BottomSheetDialogFragment() {
                         if (posix != null) {
                             rowPermissions.visibility = View.VISIBLE
                             txtPermissionsValue.text = posix
+                            rowPermissions.isClickable = true
+                            rowPermissions.setOnClickListener {
+                                showChmodDialog(path, txtPermissionsValue.text.toString(), txtPermissionsValue)
+                            }
                         } else {
                             rowPermissions.visibility = View.GONE
                         }
@@ -1444,5 +1448,64 @@ class FilePropertiesBottomSheet : BottomSheetDialogFragment() {
         row.addView(lbl)
         row.addView(valTxt)
         tableMediaStreams.addView(row)
+    }
+
+    private fun showChmodDialog(path: String, currentPosix: String, txtPermissionsValue: TextView) {
+        val ctx = context ?: return
+        val layoutRes = if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(ctx)) {
+            R.layout.dialog_file_rename_tv
+        } else {
+            R.layout.dialog_file_rename
+        }
+        val dialogView = LayoutInflater.from(ctx).inflate(layoutRes, null)
+        val dialog = MaterialAlertDialogBuilder(ctx, R.style.UFM_Dialog)
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+
+        dialogView.findViewById<TextView>(R.id.txtTitle)?.text = getString(R.string.root_chmod_title)
+        dialogView.findViewById<TextView>(R.id.txtOriginalName)?.apply {
+            isSingleLine = false
+            maxLines = 2
+            text = "$path\n$currentPosix"
+        }
+        val inputLayout = dialogView.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.inputLayoutFileName)
+        inputLayout?.hint = getString(R.string.root_chmod_hint)
+        val editMode = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.editFileName)
+        val existingOctal = Regex("""\(([0-7]{3,4})\)""").find(currentPosix)?.groupValues?.get(1).orEmpty()
+        editMode?.setText(existingOctal)
+        editMode?.setSelection(editMode.text?.length ?: 0)
+
+        val btnApply = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSaveRename)
+        btnApply?.text = getString(R.string.root_chmod_apply)
+        btnApply?.setOnClickListener {
+            val mode = editMode?.text?.toString()?.trim().orEmpty()
+            if (!Regex("""^[0-7]{3,4}$""").matches(mode)) {
+                inputLayout?.error = getString(R.string.root_chmod_invalid)
+                return@setOnClickListener
+            }
+            inputLayout?.error = null
+            btnApply.isEnabled = false
+            viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+                val ok = RootShellWrapper.chmod(path, mode)
+                val refreshed = if (ok) RootShellWrapper.getPosixPermissions(path) else null
+                withContext(Dispatchers.Main) {
+                    if (!isAdded) return@withContext
+                    btnApply.isEnabled = true
+                    if (ok) {
+                        if (refreshed != null) txtPermissionsValue.text = refreshed
+                        android.widget.Toast.makeText(ctx, getString(R.string.root_chmod_success, mode), android.widget.Toast.LENGTH_SHORT).show()
+                        dialog.dismiss()
+                    } else {
+                        android.widget.Toast.makeText(ctx, R.string.root_chmod_failed, android.widget.Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+        dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCancel)?.setOnClickListener {
+            dialog.dismiss()
+        }
+        dialog.show()
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
     }
 }

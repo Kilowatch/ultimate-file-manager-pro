@@ -130,13 +130,19 @@ object TabSessionManager {
         for (tab in tabs) {
             val isAvailable = when (tab.storageType) {
                 StorageType.LOCAL -> {
-                    val root = File(tab.rootPath)
-                    if (tab.rootPath.startsWith("/storage/emulated") || tab.rootPath.startsWith("/sdcard")) {
-                        root.exists() && root.canRead()
-                    } else if (mountedPaths.isNotEmpty() && mountedPaths.any { tab.rootPath.startsWith(it) }) {
-                        root.exists()
+                    val isRootTab = tab.rootPath == "/" ||
+                        za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(tab.rootPath)
+                    if (isRootTab) {
+                        za.kilowatch.ultimatefilemanager.settings.RootPreferenceManager.isRootEnabled(context)
                     } else {
-                        root.exists() && root.canRead()
+                        val root = File(tab.rootPath)
+                        if (tab.rootPath.startsWith("/storage/emulated") || tab.rootPath.startsWith("/sdcard")) {
+                            root.exists() && root.canRead()
+                        } else if (mountedPaths.isNotEmpty() && mountedPaths.any { tab.rootPath.startsWith(it) }) {
+                            root.exists()
+                        } else {
+                            root.exists() && root.canRead()
+                        }
                     }
                 }
                 StorageType.SAF -> {

@@ -175,6 +175,9 @@ class TwinWindowActivity : AppCompatActivity() {
     private fun isPathAccessible(path: String?): Boolean {
         if (path.isNullOrEmpty()) return false
         if (za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSaf(this, path)) return true
+        if (path == "/" || za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(path)) {
+            return za.kilowatch.ultimatefilemanager.settings.RootPreferenceManager.isRootEnabled(this)
+        }
         if (isFullStoragePermissionGranted() && java.io.File(path).exists()) return true
         return false
     }
@@ -453,14 +456,11 @@ class TwinWindowActivity : AppCompatActivity() {
         val defaultStorages = getDefaultStoragePair()
         val defaultForPane = if (index == 1) defaultStorages.first else defaultStorages.second
 
-        val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSaf(this, path)
-        val isLocalValid = isFullStoragePermissionGranted() && java.io.File(path).exists()
-        val validPath = if (path.isNotEmpty() && (isLocalValid || isSaf)) path else defaultForPane.first
-        val validLabel = if (path.isNotEmpty() && (isLocalValid || isSaf)) label else defaultForPane.second
+        val isPathValid = isPathAccessible(path)
+        val validPath = if (isPathValid) path else defaultForPane.first
+        val validLabel = if (isPathValid) label else defaultForPane.second
 
-        val isSafInit = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSaf(this, initialPath)
-        val isInitValid = isFullStoragePermissionGranted() && java.io.File(initialPath).exists()
-        val validInit = if (initialPath.isNotEmpty() && (isInitValid || isSafInit)) initialPath else ""
+        val validInit = if (isPathAccessible(initialPath)) initialPath else ""
 
         if (index == 1) {
             pane1IsNetwork = false
@@ -487,11 +487,15 @@ class TwinWindowActivity : AppCompatActivity() {
         fragment.onCloseTwinWindow = {
             val closePath = fragment.getCurrentDir().absolutePath
             android.util.Log.d("TPath", "Close twin window (local): index=$index mountPath='${fragment.getRootPath()}' currentDir='$closePath'")
+            val rootMount = fragment.getRootPath()
+            val isClosingRoot = rootMount == "/" ||
+                za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(closePath)
             val intent = Intent(this, FileBrowserActivity::class.java).apply {
-                putExtra(FileBrowserActivity.EXTRA_MOUNT_PATH, fragment.getRootPath())
+                putExtra(FileBrowserActivity.EXTRA_MOUNT_PATH, rootMount)
                 putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL, fragment.getStorageLabel())
                 putExtra(FileBrowserActivity.EXTRA_STORAGE_ID, fragment.getStorageId())
-                putExtra(FileBrowserActivity.EXTRA_STORAGE_TYPE, fragment.getStorageType())
+                putExtra(FileBrowserActivity.EXTRA_STORAGE_TYPE, if (isClosingRoot) "ROOT" else fragment.getStorageType())
+                putExtra(FileBrowserActivity.EXTRA_IS_ROOT_STORAGE, isClosingRoot)
                 putExtra(FileBrowserActivity.EXTRA_INITIAL_PATH, closePath)
                 flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
             }

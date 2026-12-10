@@ -15271,6 +15271,61 @@ Det gick inte att läsa den här mappen med root-privilegier. Kontrollera din ro
     <string name="root_error_retry">
 Försöka igen
 </string>
+    <string name="root_status_granted">
+Rotat – åtkomst beviljad (%1$s)
+</string>
+    <string name="root_status_detected_not_granted">
+Rot upptäckt – ej beviljad (%1$s)
+</string>
+    <string name="root_status_tv_passive_note">
+Passiv upptäckt endast på Android TV (Root Storage är endast mobil).
+</string>
+    <string name="root_copy_diagnostics">
+Kopiera Diagnostik
+</string>
+    <string name="root_diagnostics_copied">
+Rotdiagnostik kopierad till urklipp
+</string>
+    <string name="root_test_request_action">
+Testa / Begär rot
+</string>
+    <string name="root_enable_and_retry">
+Aktivera och begär rot
+</string>
+    <string name="root_error_desc_disabled">
+Root Access är för närvarande inaktiverat i Inställningar. Tryck nedan för att begära superanvändarbehörighet och aktivera rotlagring.
+</string>
+    <string name="root_error_desc_denied_guidance">
+Superanvändarbehörighet nekades eller blockerades. Ge root-åtkomst till Ultimate File Manager Pro i Magisk, KernelSU eller APatch (och se till att den inte finns på DenyList / umount-listan), försök sedan igen.
+</string>
+    <string name="root_error_desc_parse_failed">
+Rotskalet returnerade katalogutdata i ett okänt format på den här enheten. Tryck på Kopiera diagnostik för att dela information för support.
+</string>
+    <string name="settings_root_access_try_hidden">
+Ingen rotbinär upptäckt passivt - tryck för att testa KernelSU, APatch eller dold Magisk
+</string>
+    <string name="root_chmod_title">
+Redigera behörigheter (chmod)
+</string>
+    <string name="root_chmod_hint">
+Oktalt läge (t.ex. 0644 eller 0755)
+</string>
+    <string name="root_chmod_apply">
+Tillämpas
+</string>
+    <string name="root_chmod_invalid">
+Ange ett giltigt oktalt läge (t.ex. 0644 eller 0755)
+</string>
+    <string name="root_chmod_success">
+Behörigheter uppdaterade till %1$s
+</string>
+    <string name="root_chmod_failed">
+Det gick inte att uppdatera behörigheter (filsystemet kan vara skrivskyddat)
+</string>
+    <string name="root_error_code_summary">
+Kod: %1$s (avsluta %2$d)
+</string>
+    <string name="root_denied_details_format">%1$s\n\n%2$s</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

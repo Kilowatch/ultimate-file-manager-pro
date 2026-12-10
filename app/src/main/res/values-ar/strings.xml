@@ -15296,6 +15296,61 @@ SuperSU
     <string name="root_error_retry">
 أعد المحاولة
 </string>
+    <string name="root_status_granted">
+تم الوصول إلى الجذر - تم منح الوصول (%1$s)
+</string>
+    <string name="root_status_detected_not_granted">
+تم اكتشاف الجذر — لم يتم منحه (%1$s)
+</string>
+    <string name="root_status_tv_passive_note">
+الاكتشاف السلبي فقط على Android TV (التخزين الجذري مخصص للجوال فقط).
+</string>
+    <string name="root_copy_diagnostics">
+نسخ التشخيص
+</string>
+    <string name="root_diagnostics_copied">
+تم نسخ تشخيصات الجذر إلى الحافظة
+</string>
+    <string name="root_test_request_action">
+اختبار / طلب الجذر
+</string>
+    <string name="root_enable_and_retry">
+تمكين وطلب الجذر
+</string>
+    <string name="root_error_desc_disabled">
+تم تعطيل الوصول إلى الجذر حاليًا في الإعدادات. انقر أدناه لطلب إذن المستخدم المتميز وتمكين تخزين الجذر.
+</string>
+    <string name="root_error_desc_denied_guidance">
+تم رفض إذن المستخدم المتميز أو حظره. امنح الوصول الجذري إلى Ultimate File Manager Pro في Magisk أو KernelSU أو APatch (وتأكد من عدم وجوده في قائمة DenyList / umount)، ثم أعد المحاولة.
+</string>
+    <string name="root_error_desc_parse_failed">
+أعادت Shell الجذر إخراج الدليل بتنسيق غير معروف على هذا الجهاز. اضغط على نسخ التشخيصات لمشاركة التفاصيل للحصول على الدعم.
+</string>
+    <string name="settings_root_access_try_hidden">
+لم يتم اكتشاف ثنائي جذر بشكل سلبي - انقر لاختبار KernelSU أو APatch أو Magisk المخفي
+</string>
+    <string name="root_chmod_title">
+تحرير الأذونات (chmod)
+</string>
+    <string name="root_chmod_hint">
+الوضع الثماني (على سبيل المثال 0644 أو 0755)
+</string>
+    <string name="root_chmod_apply">
+يتقدم
+</string>
+    <string name="root_chmod_invalid">
+أدخل وضعًا ثمانيًا صالحًا (مثل 0644 أو 0755)
+</string>
+    <string name="root_chmod_success">
+تم تحديث الأذونات إلى %1$s
+</string>
+    <string name="root_chmod_failed">
+فشل تحديث الأذونات (قد يكون نظام الملفات للقراءة فقط)
+</string>
+    <string name="root_error_code_summary">
+الكود: %1$s (مخرج %2$d)
+</string>
+    <string name="root_denied_details_format">%1$s\n\n%2$s</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">

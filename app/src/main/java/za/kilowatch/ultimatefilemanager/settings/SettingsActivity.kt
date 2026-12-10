@@ -1762,27 +1762,16 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun updateRootAccessSubtitle(enabled: Boolean) {
         val txt = txtRootAccessSubtitle ?: return
-        if (!za.kilowatch.ultimatefilemanager.util.RootDetector.isRooted(this)) {
-            txt.text = getString(R.string.settings_root_access_disabled_unrooted)
-            switchRootAccess?.isEnabled = false
-            cardRootAccess?.alpha = 0.6f
-        } else {
-            switchRootAccess?.isEnabled = true
-            cardRootAccess?.alpha = 1.0f
-            txt.text = if (enabled) {
-                getString(R.string.settings_root_access_enabled_subtitle)
-            } else {
-                getString(R.string.settings_root_access_desc)
-            }
+        switchRootAccess?.isEnabled = true
+        cardRootAccess?.alpha = 1.0f
+        txt.text = when {
+            enabled -> getString(R.string.settings_root_access_enabled_subtitle)
+            za.kilowatch.ultimatefilemanager.util.RootDetector.isRooted(this) -> getString(R.string.settings_root_access_desc)
+            else -> getString(R.string.settings_root_access_try_hidden)
         }
     }
 
     private fun toggleRootAccess() {
-        if (!za.kilowatch.ultimatefilemanager.util.RootDetector.isRooted(this)) {
-            Toast.makeText(this, R.string.settings_root_access_disabled_unrooted, Toast.LENGTH_SHORT).show()
-            return
-        }
-
         val current = switchRootAccess?.isChecked == true
         if (current) {
             // Toggling OFF
@@ -1790,7 +1779,7 @@ class SettingsActivity : AppCompatActivity() {
             switchRootAccess?.isChecked = false
             updateRootAccessSubtitle(false)
         } else {
-            // Toggling ON -> Prompt confirmation dialog first
+            // Toggling ON -> Prompt confirmation dialog first (works for KernelSU/APatch/hidden Magisk too)
             showRootGrantConfirmationDialog()
         }
     }
@@ -1837,13 +1826,13 @@ class SettingsActivity : AppCompatActivity() {
     private fun requestRootPermission() {
         Toast.makeText(this, R.string.root_requesting_title, Toast.LENGTH_SHORT).show()
         RootPreferenceManager.requestRootAccess(this) { granted, errorMsg ->
+            RootPreferenceManager.setRootEnabled(applicationContext, granted)
+            if (isFinishing || isDestroyed) return@requestRootAccess
             if (granted) {
-                RootPreferenceManager.setRootEnabled(this, true)
                 switchRootAccess?.isChecked = true
                 updateRootAccessSubtitle(true)
                 Toast.makeText(this, R.string.settings_root_access_enabled_subtitle, Toast.LENGTH_SHORT).show()
             } else {
-                RootPreferenceManager.setRootEnabled(this, false)
                 switchRootAccess?.isChecked = false
                 updateRootAccessSubtitle(false)
                 showRootDeniedDialog(errorMsg)
@@ -1868,15 +1857,25 @@ class SettingsActivity : AppCompatActivity() {
         txtTitle?.text = getString(R.string.root_denied_title)
 
         val txtMessage = dialogView.findViewById<TextView>(R.id.txtDialogMessage)
-        val details = if (!errorMsg.isNullOrBlank()) "\n\nDetails: $errorMsg" else ""
-        txtMessage?.text = getString(R.string.root_denied_desc) + details
+        txtMessage?.text = if (!errorMsg.isNullOrBlank()) {
+            getString(R.string.root_denied_details_format, getString(R.string.root_denied_desc), errorMsg)
+        } else {
+            getString(R.string.root_denied_desc)
+        }
 
         val btnPositive = dialogView.findViewById<MaterialButton>(R.id.btnDialogPositive)
         btnPositive?.text = getString(R.string.btn_ok)
         btnPositive?.setOnClickListener { dialog.dismiss() }
 
-        val btnNegative = dialogView.findViewById<View>(R.id.btnDialogNegative)
-        btnNegative?.visibility = View.GONE
+        val btnNegative = dialogView.findViewById<MaterialButton>(R.id.btnDialogNegative)
+        btnNegative?.visibility = View.VISIBLE
+        btnNegative?.text = getString(R.string.root_copy_diagnostics)
+        btnNegative?.setOnClickListener {
+            val report = za.kilowatch.ultimatefilemanager.util.RootDetector.buildDiagnosticReport(this)
+            val clipboard = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+            clipboard?.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.root_details_title), report))
+            Toast.makeText(this, R.string.root_diagnostics_copied, Toast.LENGTH_SHORT).show()
+        }
 
         dialog.show()
     }

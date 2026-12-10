@@ -1015,6 +1015,7 @@ class TabbedBrowserActivity : AppCompatActivity(),
      */
     private fun resolveStorageMountRoot(path: String): String {
         if (za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(path)) return path
+        if (path == "/" || za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(path)) return "/"
 
         val internalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
         val normalised = path.trimEnd('/')
@@ -1063,10 +1064,15 @@ class TabbedBrowserActivity : AppCompatActivity(),
             }
             if (relative.isNotEmpty()) {
                 val parts = relative.split('/')
-                var accum = tab.rootPath.trimEnd('/')
+                val isRootMount = tab.rootPath == "/"
+                var accum = if (isRootMount) "" else tab.rootPath.trimEnd('/')
                 for (part in parts) {
                     if (part.isNotEmpty()) {
-                        accum = if (accum.isEmpty()) part else "$accum/$part"
+                        accum = if (accum.isEmpty()) {
+                            if (isRootMount) "/$part" else part
+                        } else {
+                            "$accum/$part"
+                        }
                         list.add(Pair(part, accum))
                     }
                 }

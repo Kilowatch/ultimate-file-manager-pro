@@ -4376,8 +4376,11 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
     private fun performDelete(filesToDelete: List<File>) {
         val classification = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
             .classifyLocalItems(this, filesToDelete) { it.absolutePath }
-        val trashItems = classification.recycleBinItems
-        val permItems = classification.permanentDeleteItems
+        val (rootTrashBypass, trashItems) = classification.recycleBinItems.partition {
+            it is za.kilowatch.ultimatefilemanager.storage.RootFile ||
+                za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(it.absolutePath)
+        }
+        val permItems = classification.permanentDeleteItems + rootTrashBypass
 
         val showProgress = permItems.isNotEmpty()
         val folderName = if (permItems.size == 1 && permItems[0].isDirectory) permItems[0].name else ""
@@ -5740,6 +5743,8 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             badgeStorage.text = when {
                 storageLabel.contains("Vault", ignoreCase = true) -> "VAULT"
                 isCategoryMode -> "CATEGORY"
+                isRootStorage || currentDir is za.kilowatch.ultimatefilemanager.storage.RootFile ||
+                    za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(currentDir.absolutePath) -> "ROOT"
                 SafTreeManager.isSafPath(rootPath) || isRestrictedRoot -> "SAF"
                 rootPath.contains("emulated", ignoreCase = true) -> "LOCAL"
                 rootPath.contains("sdcard", ignoreCase = true) || rootPath.contains("storage/", ignoreCase = true) -> "STORAGE"
@@ -5808,6 +5813,28 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 val showHidden = effectiveShowHidden()
                 val hiddenPaths = za.kilowatch.ultimatefilemanager.settings.HiddenFilesDatabase.getInstance(applicationContext).hiddenFileDao().getAllPaths().toSet()
                 coroutineContext.ensureActive()
+                if (!za.kilowatch.ultimatefilemanager.settings.RootPreferenceManager.isRootEnabled(this@FileBrowserActivity)) {
+                    val disabledFailure = RootListResult.Failure(
+                        reason = RootFailureReason.ROOT_DISABLED,
+                        exitCode = -1,
+                        detail = "",
+                        diagnostics = RootDiagnostics(
+                            path = targetDir.absolutePath,
+                            mountMasterActive = RootShellWrapper.isMountMaster(),
+                            suPath = RootShellWrapper.getResolvedSuPath(),
+                            reason = RootFailureReason.ROOT_DISABLED,
+                            exitCode = -1
+                        )
+                    )
+                    withContext(Dispatchers.Main) {
+                        lastRootError = disabledFailure
+                        submitAdapterList {
+                            fileAdapter.submitList(emptyList(), showAllAsIndexed = false, hiddenPaths = hiddenPaths, showHidden = showHidden)
+                            updateEmptyState(true)
+                        }
+                    }
+                    return@launch
+                }
                 when (val result = za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.listFilesDetailed(targetDir.absolutePath)) {
                     is RootListResult.Success -> {
                         val visibleFiles = result.files.filter { isFileVisible(it, showHidden, hiddenPaths) }
@@ -7445,28 +7472,51 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 layoutProtected?.visibility = View.VISIBLE
                 txtEmptyFolder?.visibility = View.GONE
                 txtProtectedTitle?.text = getString(R.string.root_error_title)
-                txtProtectedDesc?.text = when (rootErr.reason) {
+                val baseDesc = when (rootErr.reason) {
+                    RootFailureReason.ROOT_DISABLED -> getString(R.string.root_error_desc_disabled)
                     RootFailureReason.NOT_AUTHORIZED,
                     RootFailureReason.SHELL_UNAVAILABLE,
-                    RootFailureReason.PERMISSION_DENIED -> getString(R.string.root_error_desc_denied)
+                    RootFailureReason.PERMISSION_DENIED -> getString(R.string.root_error_desc_denied_guidance)
+                    RootFailureReason.PARSE_FAILED -> getString(R.string.root_error_desc_parse_failed)
                     RootFailureReason.TIMEOUT -> getString(R.string.root_error_desc_timeout)
                     RootFailureReason.COMMAND_FAILED -> getString(R.string.root_error_desc_generic)
                 }
+                val diagLine = buildString {
+                    append("\n\n")
+                    append(getString(R.string.root_error_code_summary, rootErr.reason.name, rootErr.exitCode))
+                    if (rootErr.detail.isNotBlank()) {
+                        append("\n${rootErr.detail.take(140)}")
+                    }
+                }
+                txtProtectedDesc?.text = baseDesc + diagLine
                 btnEnableElevated?.visibility = View.VISIBLE
-                btnEnableElevated?.text = getString(R.string.root_error_retry)
+                btnEnableElevated?.isEnabled = true
+                btnEnableElevated?.text = if (rootErr.reason == RootFailureReason.ROOT_DISABLED) {
+                    getString(R.string.root_enable_and_retry)
+                } else {
+                    getString(R.string.root_error_retry)
+                }
                 btnEnableElevated?.setIconResource(R.drawable.ic_refresh)
                 btnEnableElevated?.setOnClickListener {
                     btnEnableElevated.isEnabled = false
-                    lifecycleScope.launch(Dispatchers.IO) {
-                        RootShellWrapper.getActiveShell(forceRefresh = true)
-                        withContext(Dispatchers.Main) {
-                            btnEnableElevated.isEnabled = true
+                    za.kilowatch.ultimatefilemanager.settings.RootPreferenceManager.requestAndEnableRootAccess(this) { granted, _ ->
+                        if (isFinishing || isDestroyed) return@requestAndEnableRootAccess
+                        btnEnableElevated.isEnabled = true
+                        if (granted) {
                             lastRootError = null
-                            loadDirectory(currentDir)
                         }
+                        loadDirectory(currentDir)
                     }
                 }
-                btnGrantSaf?.visibility = View.GONE
+                btnGrantSaf?.visibility = View.VISIBLE
+                btnGrantSaf?.icon = null
+                btnGrantSaf?.text = getString(R.string.root_copy_diagnostics)
+                btnGrantSaf?.setOnClickListener {
+                    val report = za.kilowatch.ultimatefilemanager.util.RootDetector.buildDiagnosticReport(this, rootErr)
+                    val clipboard = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+                    clipboard?.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.root_details_title), report))
+                    android.widget.Toast.makeText(this, R.string.root_diagnostics_copied, android.widget.Toast.LENGTH_SHORT).show()
+                }
                 return
             }
 
@@ -7973,7 +8023,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
     }
 
     private fun checkRemovableDriveMounted() {
-        if (!isRemovableStorage) return
+        if (!isRemovableStorage || isRootStorage) return
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val isMock = za.kilowatch.ultimatefilemanager.storage.MockUsbStorageManager.isMockUsbStorageId(storageId) ||
                 za.kilowatch.ultimatefilemanager.storage.MockUsbStorageManager.isMockUsbPath(this@FileBrowserActivity, rootPath)

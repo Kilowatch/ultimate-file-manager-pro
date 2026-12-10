@@ -157,4 +157,141 @@ class RootListingParserTest {
         val apatchMounts = stockMounts + "apatch /data/adb/ap/bin tmpfs rw 0 0"
         assertEquals(RootDetector.RootType.APATCH, RootDetector.parseMountMarkers(apatchMounts))
     }
+
+    @Test
+    fun parseStatOutputHandles8FieldFormatAndGuardsAgainstBusyBoxPercentN() {
+        val lines = listOf(
+            "1|directory|4096|1700000000|drwxr-xr-x (755)|root:root||/system",
+            "1|symbolic link|11|1700000020|lrwxrwxrwx (777)|root:root|/system/bin|/bin",
+            "0|regular file|100|1700000030|-rw-r--r-- (644)|root:root||/data/arrow -> name.txt",
+            "0|regular file|50|1700000040|-rw-r--r-- (644)|root:root||/data/'quoted'.txt",
+            "0|regular file|10|1700000050|-rw-r--r-- (644)|root:root|%N"
+        )
+        val files = RootListingParser.parseStatOutput("/", lines)
+        assertEquals(4, files.size)
+        assertEquals("system", files[0].name)
+        assertTrue(files[0].isDirectory)
+        assertEquals("bin", files[1].name)
+        assertTrue(files[1].isDirectory)
+        assertTrue(files[1].isSymlink)
+        assertEquals("/system/bin", files[1].symlinkTarget)
+        assertEquals("arrow -> name.txt", files[2].name)
+        assertFalse(files[2].isSymlink)
+        assertEquals("'quoted'.txt", files[3].name)
+    }
+
+    @Test
+    fun parseLsOutputHandlesAnsiColorsSelinuxPartialRowsAndDirSymlinks() {
+        val lines = listOf(
+            "total 16",
+            "\u001B[1;34mdrwxr-xr-x\u001B[0m 2 root root 4096 2026-06-01 12:30 system",
+            "lrwxrwxrwx 1 root root 11 2026-06-01 12:30 etc -> /system/etc",
+            "d????????? ? ? ? ? ? restricted_mount"
+        )
+        val files = RootListingParser.parseLsOutput(
+            path = "/",
+            lines = lines,
+            nowMs = 1700000000000L,
+            symlinkDirPaths = setOf("/etc")
+        )
+        assertEquals(3, files.size)
+        assertEquals("system", files[0].name)
+        assertTrue(files[0].isDirectory)
+        assertTrue(files[0].lastModified() != 1700000000000L)
+        assertEquals("etc", files[1].name)
+        assertTrue(files[1].isSymlink)
+        assertTrue(files[1].isDirectory)
+        assertEquals("restricted_mount", files[2].name)
+        assertTrue(files[2].isDirectory)
+    }
+
+    @Test
+    fun hasUnparsedNonTrivialLinesDistinguishesEmptyDirFromParseFailure() {
+        val genuineEmpty = listOf(
+            "total 0",
+            "drwxr-xr-x 2 root root 4096 2026-01-01 00:00 .",
+            "drwxr-xr-x 2 root root 4096 2026-01-01 00:00 .."
+        )
+        assertFalse(RootListingParser.hasUnparsedNonTrivialLines(genuineEmpty, 0))
+
+        val unparseableOemFormat = listOf(
+            "total 64",
+            "UNEXPECTED_OEM_FORMAT_COLUMN_1_2_3 system",
+            "UNEXPECTED_OEM_FORMAT_COLUMN_1_2_3 vendor"
+        )
+        assertTrue(RootListingParser.hasUnparsedNonTrivialLines(unparseableOemFormat, 0))
+        assertFalse(RootListingParser.hasUnparsedNonTrivialLines(unparseableOemFormat, 2))
+    }
+
+    @Test
+    fun resolveAccessStateCoversAllThreeRootStates() {
+        assertEquals(
+            RootDetector.RootAccessState.NOT_ROOTED,
+            RootDetector.resolveAccessState(isDetected = false, isRootEnabled = false, isShellActive = false, lastGrantedTime = 0L)
+        )
+        assertEquals(
+            RootDetector.RootAccessState.ROOT_DETECTED_NOT_GRANTED,
+            RootDetector.resolveAccessState(isDetected = true, isRootEnabled = false, isShellActive = false, lastGrantedTime = 0L)
+        )
+        assertEquals(
+            RootDetector.RootAccessState.ROOTED_GRANTED,
+            RootDetector.resolveAccessState(isDetected = true, isRootEnabled = true, isShellActive = true, lastGrantedTime = 0L)
+        )
+        assertEquals(
+            RootDetector.RootAccessState.ROOTED_GRANTED,
+            RootDetector.resolveAccessState(isDetected = false, isRootEnabled = true, isShellActive = false, lastGrantedTime = 123456L)
+        )
+    }
+
+    @Test
+    fun safFileCleanSafPathPreservesRootSlash() {
+        assertEquals("/", SafFile.cleanSafPath("/"))
+        assertEquals("/system", SafFile.cleanSafPath("/system/"))
+        assertEquals("/system", SafFile.combineSafPath("/", "system"))
+        assertEquals("saf://", SafFile.cleanSafPath("saf://"))
+    }
+
+    @Test
+    fun buildDirSymlinkProbeCommandHandlesEmptyAndQuotedPaths() {
+        assertEquals("", RootListingParser.buildDirSymlinkProbeCommand(emptyList()))
+        val cmd = RootListingParser.buildDirSymlinkProbeCommand(listOf("/etc", "/data/my 'link'"))
+        assertTrue(cmd.contains("'/etc'"))
+        assertTrue(cmd.contains("'/data/my '\\''link'\\'''"))
+    }
+
+    @Test
+    fun parseStatOutputHandlesPipesIn8FieldAndLegacy6FieldFormat() {
+        val lines = listOf(
+            "0|regular file|42|1700000010|-rw-r--r-- (644)|root:root||/data/a | b.txt",
+            "directory|4096|1700000020|drwxr-xr-x (755)|root:root|/vendor"
+        )
+        val files = RootListingParser.parseStatOutput("/", lines)
+        assertEquals(2, files.size)
+        assertEquals("a | b.txt", files[0].name)
+        assertFalse(files[0].isDirectory)
+        assertEquals("vendor", files[1].name)
+        assertTrue(files[1].isDirectory)
+    }
+
+    @Test
+    fun parseLsOutputHandlesFractionalSecondsAndTimezoneOffset() {
+        val lines = listOf(
+            "total 8",
+            "-rw-r--r-- 1 root root 1024 2026-06-01 12:30:45.123456789 +0000 sample.conf"
+        )
+        val files = RootListingParser.parseLsOutput("/etc", lines, nowMs = 1700000000000L)
+        assertEquals(1, files.size)
+        assertEquals("sample.conf", files[0].name)
+        assertEquals(1024L, files[0].length())
+        assertTrue(files[0].lastModified() != 1700000000000L)
+    }
+
+    @Test
+    fun parseMountMarkersDoesNotShadowSpecificFrameworkAfterGenericModules() {
+        val mounts = listOf(
+            "tmpfs /data/adb/modules/overlay tmpfs rw 0 0",
+            "ksu /system overlay rw,lowerdir=/data/adb/ksu/modules 0 0"
+        )
+        assertEquals(RootDetector.RootType.KERNEL_SU, RootDetector.parseMountMarkers(mounts))
+    }
 }

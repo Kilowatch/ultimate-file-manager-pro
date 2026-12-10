@@ -15270,6 +15270,61 @@ Impossible de lire ce dossier avec les privilèges root. Vérifiez votre gestion
     <string name="root_error_retry">
 Réessayer
 </string>
+    <string name="root_status_granted">
+Enraciné – Accès accordé (%1$s)
+</string>
+    <string name="root_status_detected_not_granted">
+Racine détectée – Non accordée (%1$s)
+</string>
+    <string name="root_status_tv_passive_note">
+Détection passive uniquement sur Android TV (le stockage racine est uniquement mobile).
+</string>
+    <string name="root_copy_diagnostics">
+Copier les diagnostics
+</string>
+    <string name="root_diagnostics_copied">
+Diagnostics racine copiés dans le presse-papiers
+</string>
+    <string name="root_test_request_action">
+Tester / Demander la racine
+</string>
+    <string name="root_enable_and_retry">
+Activer et demander la racine
+</string>
+    <string name="root_error_desc_disabled">
+L\'accès root est actuellement désactivé dans les paramètres. Appuyez ci-dessous pour demander l\'autorisation du superutilisateur et activer le stockage racine.
+</string>
+    <string name="root_error_desc_denied_guidance">
+L\'autorisation du superutilisateur a été refusée ou bloquée. Accordez l\'accès root à Ultimate File Manager Pro dans Magisk, KernelSU ou APatch (et assurez-vous qu\'il ne figure pas sur la liste DenyList/umount), puis réessayez.
+</string>
+    <string name="root_error_desc_parse_failed">
+Le shell racine a renvoyé la sortie du répertoire dans un format non reconnu sur ce périphérique. Appuyez sur Copier les diagnostics pour partager les détails de l\'assistance.
+</string>
+    <string name="settings_root_access_try_hidden">
+Aucun binaire racine détecté passivement - appuyez pour tester KernelSU, APatch ou Magisk caché
+</string>
+    <string name="root_chmod_title">
+Modifier les autorisations (chmod)
+</string>
+    <string name="root_chmod_hint">
+Mode octal (par exemple 0644 ou 0755)
+</string>
+    <string name="root_chmod_apply">
+Appliquer
+</string>
+    <string name="root_chmod_invalid">
+Entrez un mode octal valide (par exemple 0644 ou 0755)
+</string>
+    <string name="root_chmod_success">
+Autorisations mises à jour vers %1$s
+</string>
+    <string name="root_chmod_failed">
+Échec de la mise à jour des autorisations (le système de fichiers peut être en lecture seule)
+</string>
+    <string name="root_error_code_summary">
+Code : %1$s (sortie %2$d)
+</string>
+    <string name="root_denied_details_format">%1$s\n\n%2$s</string>
 
     <!-- FOSS GitHub Release Update Checker -->
     <string name="settings_foss_update_title">
