@@ -60,6 +60,9 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
     private var pendingStartPositionMs: Long = 0L
     private var currentPfd: ParcelFileDescriptor? = null
     private var currentProxyUuid: String? = null
+    private var hasLoadedCurrentFile = false
+    private var fallbackTriggeredForCurrentLoad = false
+    private var startupWatchdogRunnable: Runnable? = null
 
     private var cachedPositionMs: Long = 0L
     private var cachedDurationMs: Long = 0L
@@ -117,6 +120,13 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
             mainHandler.post {
                 when (eventId) {
                     MpvNativeBridge.MPV_EVENT_FILE_LOADED -> {
+                        hasLoadedCurrentFile = true
+                        val durSec = MpvNativeBridge.getPropertyString("duration")?.toDoubleOrNull()
+                        if (durSec != null && durSec > 0.0) {
+                            cachedDurationMs = (durSec * 1000.0).toLong()
+                            cancelStartupWatchdog()
+                            callback?.onPositionChanged(cachedPositionMs, cachedDurationMs)
+                        }
                         refreshTracksAndChapters()
                         val startMs = pendingStartPositionMs
                         if (startMs > 0L) {
@@ -128,7 +138,12 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                     MpvNativeBridge.MPV_EVENT_END_FILE -> {
                         cachedPlaying = false
                         callback?.onPlayingChanged(false)
-                        callback?.onPlaybackEnded()
+                        if (!hasLoadedCurrentFile && !fallbackTriggeredForCurrentLoad) {
+                            triggerFallbackOnce("MPV could not open or decode this video stream")
+                        } else {
+                            cancelStartupWatchdog()
+                            callback?.onPlaybackEnded()
+                        }
                     }
                 }
             }
@@ -140,11 +155,17 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                     "time-pos" -> {
                         val sec = value?.toDoubleOrNull() ?: return@post
                         cachedPositionMs = (sec * 1000.0).toLong().coerceAtLeast(0L)
+                        if (cachedPositionMs > 0L && cachedDurationMs > 0L) {
+                            cancelStartupWatchdog()
+                        }
                         callback?.onPositionChanged(cachedPositionMs, cachedDurationMs)
                     }
                     "duration" -> {
                         val sec = value?.toDoubleOrNull() ?: return@post
                         cachedDurationMs = (sec * 1000.0).toLong().coerceAtLeast(0L)
+                        if (cachedDurationMs > 0L) {
+                            cancelStartupWatchdog()
+                        }
                         callback?.onPositionChanged(cachedPositionMs, cachedDurationMs)
                     }
                     "pause" -> {
@@ -322,8 +343,13 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
     override fun loadMedia(request: MediaSourceRequest) {
         cachedAudioDelayMs = 0L
         cachedSubDelayMs = 0L
+        cachedPositionMs = 0L
+        cachedDurationMs = 0L
         cachedChapters = emptyList()
+        hasLoadedCurrentFile = false
+        fallbackTriggeredForCurrentLoad = false
         pendingStartPositionMs = request.startPositionMs
+        scheduleStartupWatchdog(loadGeneration.get() + 1L)
         if (initialized && isSurfaceAttached) {
             pendingRequest = null
             loadResolvedMedia(request)
@@ -332,8 +358,41 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
         }
     }
 
+    private fun scheduleStartupWatchdog(expectedGen: Long) {
+        cancelStartupWatchdog()
+        val runnable = Runnable {
+            if (!initialized || fallbackTriggeredForCurrentLoad) return@Runnable
+            if (loadGeneration.get() > expectedGen) return@Runnable
+            val liveDurMs = ((MpvNativeBridge.getPropertyString("duration")?.toDoubleOrNull() ?: 0.0) * 1000.0).toLong()
+            if (liveDurMs > 0L) {
+                cachedDurationMs = liveDurMs
+                callback?.onPositionChanged(cachedPositionMs, cachedDurationMs)
+                return@Runnable
+            }
+            if (cachedDurationMs <= 0L && cachedPositionMs <= 0L) {
+                triggerFallbackOnce("MPV playback stalled at 0:00 (no duration/frames after 6s)")
+            }
+        }
+        startupWatchdogRunnable = runnable
+        mainHandler.postDelayed(runnable, 6_000L)
+    }
+
+    private fun cancelStartupWatchdog() {
+        startupWatchdogRunnable?.let { mainHandler.removeCallbacks(it) }
+        startupWatchdogRunnable = null
+    }
+
+    private fun triggerFallbackOnce(reason: String) {
+        if (fallbackTriggeredForCurrentLoad) return
+        fallbackTriggeredForCurrentLoad = true
+        cancelStartupWatchdog()
+        android.util.Log.w("MpvEngine", "Triggering Standard Engine fallback: $reason")
+        callback?.onEngineFallbackRequired(reason)
+    }
+
     private fun loadResolvedMedia(request: MediaSourceRequest) {
         val gen = loadGeneration.incrementAndGet()
+        scheduleStartupWatchdog(gen)
         ioExecutor.execute {
             val (url, openedPfd, proxyUuid) = resolvePlayableUrlOffMain(request)
             mainHandler.post {
@@ -347,7 +406,7 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                 currentPfd = openedPfd
                 currentProxyUuid = proxyUuid
                 if (url == null) {
-                    callback?.onError("Unable to open media source for MPV playback")
+                    triggerFallbackOnce("Unable to open media source for MPV playback")
                     return@post
                 }
                 requestAudioFocus()
@@ -415,11 +474,16 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                 Triple(null, null, null)
             }
         }
+        val normalizedPath = if (path.startsWith("file://")) {
+            Uri.parse(path).path ?: ""
+        } else {
+            path
+        }
         // Strict allowlist: reject pseudo-protocols (edl://, lavfi://, fd://, http://, memory://, etc.)
-        if (path.contains("://") || !path.startsWith("/")) {
+        if (normalizedPath.contains("://") || !normalizedPath.startsWith("/")) {
             return Triple(null, null, null)
         }
-        val file = File(path)
+        val file = File(normalizedPath)
         if (!file.isFile) {
             return Triple(null, null, null)
         }
@@ -858,6 +922,7 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
             MpvNativeBridge.destroy()
             initialized = false
         }
+        cancelStartupWatchdog()
         closeCurrentPfd()
         unregisterCurrentProxySession()
         synchronized(tempSubFiles) {

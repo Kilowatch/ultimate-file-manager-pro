@@ -4270,10 +4270,19 @@ Beralih ke sinkronisasi dua arah jika Anda tidak ingin penghapusan.\n
 Apakah Anda ingin melanjutkan?
 </string>
     <string name="download_subfolders">
-Unduh subfolder
+Sertakan subfolder
 </string>
     <string name="download_subfolders_summary">
-Unduh file secara rekursif dari semua subfolder di tujuan
+Sinkronkan file secara rekursif di dalam semua subfolder
+</string>
+    <string name="instant_sync_channel_name">
+Monitor Sinkronisasi Instan
+</string>
+    <string name="instant_sync_monitoring_title">
+Sinkronisasi Instan Aktif
+</string>
+    <string name="instant_sync_monitoring_text">
+Memantau folder %1$d untuk file baru dan yang diperbarui
 </string>
     <string name="trigger_scheduled">
 Terjadwal

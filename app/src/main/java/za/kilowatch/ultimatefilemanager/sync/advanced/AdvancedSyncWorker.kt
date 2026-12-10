@@ -39,12 +39,90 @@ import org.json.JSONObject
 class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
     CoroutineWorker(appContext, params) {
 
+    enum class TwoWayAction { UPLOAD, DOWNLOAD, CONFLICT, NONE }
+
     companion object {
         const val TAG = "AdvancedSyncWorker"
         const val CHANNEL_ID = "advanced_sync_channel"
         const val NOTIFICATION_ID_BASE = 2000
         /** Maximum number of automatic retries before WorkManager stops retrying this run. */
         const val MAX_RETRIES = 3
+        private const val MTIME_TOLERANCE_MS = 2000L
+
+        /** Pure helper: strips [baseRemotePath] prefix from [fullPath] and normalizes separators. */
+        fun normalizeRelativePath(baseRemotePath: String, fullPath: String, fallbackName: String): String {
+            val cleanBase = baseRemotePath.trim().replace('\\', '/').trim('/')
+            val cleanFull = fullPath.trim().replace('\\', '/').trim('/')
+            val rel = if (cleanBase.isNotEmpty() && cleanFull.startsWith("$cleanBase/")) {
+                cleanFull.removePrefix("$cleanBase/")
+            } else {
+                cleanFull
+            }
+            return rel.trim('/').ifEmpty { fallbackName }
+        }
+
+        /** Pure helper: decides if a one-way sync needs to copy/upload/download a file. */
+        fun needsOneWaySync(
+            destExists: Boolean,
+            srcSize: Long,
+            destSize: Long?,
+            srcMod: Long,
+            destMod: Long
+        ): Boolean {
+            return !destExists ||
+                destSize == null ||
+                destSize != srcSize ||
+                (srcMod > destMod && srcMod > 0L)
+        }
+
+        /** Pure helper: decides two-way action before applying conflict strategy. */
+        fun decideTwoWayAction(
+            localExists: Boolean,
+            remoteExists: Boolean,
+            localSize: Long,
+            remoteSize: Long,
+            localMod: Long,
+            remoteMod: Long,
+            mtimeToleranceMs: Long = MTIME_TOLERANCE_MS
+        ): TwoWayAction {
+            if (localExists && !remoteExists) return TwoWayAction.UPLOAD
+            if (!localExists && remoteExists) return TwoWayAction.DOWNLOAD
+            if (!localExists) return TwoWayAction.NONE
+            if (localSize != remoteSize) return TwoWayAction.CONFLICT
+            val diff = kotlin.math.abs(localMod - remoteMod)
+            if ((localMod > 0L || remoteMod > 0L) && diff > mtimeToleranceMs) {
+                return TwoWayAction.CONFLICT
+            }
+            return TwoWayAction.NONE
+        }
+
+        /** Pure helper: resolves a two-way conflict according to [conflictStrategy]. */
+        fun resolveConflictStrategy(
+            conflictStrategy: String,
+            localMod: Long,
+            remoteMod: Long
+        ): TwoWayAction {
+            return when (conflictStrategy) {
+                "newest" -> if (localMod >= remoteMod) TwoWayAction.UPLOAD else TwoWayAction.DOWNLOAD
+                "keep_local" -> TwoWayAction.UPLOAD
+                "keep_remote" -> TwoWayAction.DOWNLOAD
+                else -> TwoWayAction.NONE
+            }
+        }
+
+        /** Pure helper: checks min/max age filters while guarding unknown (<= 0L) timestamps. */
+        fun passesAgeFilter(
+            lastMod: Long,
+            nowMs: Long,
+            minAgeMinutes: Long,
+            maxAgeMinutes: Long
+        ): Boolean {
+            if (lastMod <= 0L) return true
+            val age = nowMs - lastMod
+            if (minAgeMinutes > 0L && age < minAgeMinutes * 60_000L) return false
+            if (maxAgeMinutes > 0L && age > maxAgeMinutes * 60_000L) return false
+            return true
+        }
     }
 
     override suspend fun doWork(): Result {
@@ -67,67 +145,63 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
 
         Log.d(TAG, "Starting sync for profile '${profile.name}' (id=${profile.id}, dir=${profile.direction}, dest=${profile.networkShareId})")
 
-        // ── Local destination path ──────────────────────────────────────────────
-        if (profile.destLocalUri.isNotEmpty()) {
-            Log.d(TAG, "Using local destination: ${profile.destLocalUri}")
-            val localValid = SyncStorageHelper.isValidDirectory(applicationContext, profile.localUri)
-            if (!localValid) {
-                if (profile.notificationsEnabled) {
-                    showErrorNotification(
-                        applicationContext.getString(R.string.cannot_read_local_folder_for_profilename, profile.name),
-                        profile.id.hashCode() + 10
-                    )
-                }
-                return Result.failure()
-            }
-
-            var destValid = SyncStorageHelper.isValidDirectory(applicationContext, profile.destLocalUri)
-            if (!destValid) {
-                SyncStorageHelper.createFolder(applicationContext, profile.destLocalUri)
-                destValid = SyncStorageHelper.isValidDirectory(applicationContext, profile.destLocalUri)
-            }
-            if (!destValid) {
-                Log.w(TAG, "Cannot access destination directory: ${profile.destLocalUri}")
-                if (profile.notificationsEnabled) {
-                    showErrorNotification(
-                        applicationContext.getString(R.string.cannot_read_local_folder_for_profilename, profile.name),
-                        profile.id.hashCode() + 10
-                    )
-                }
-                return Result.failure()
-            }
-            val localDir = SyncStorageHelper.resolveChildFile(applicationContext, profile.localUri, "")
-            val destDir = SyncStorageHelper.resolveChildFile(applicationContext, profile.destLocalUri, "")
-            try {
-                when (profile.direction) {
-                    "upload" -> doLocalUpload(profile, localDir, destDir, notificationId)
-                    "download" -> doLocalDownload(profile, localDir, destDir, notificationId)
-                    "twoway" -> doLocalTwoway(profile, localDir, destDir, notificationId)
-                    else -> Log.w(TAG, "Unknown direction: ${profile.direction}")
-                }
-            } catch (e: Exception) {
-                Log.e(TAG, "Local sync failed", e)
-                if (profile.notificationsEnabled) {
-                    showErrorNotification(
-                        applicationContext.getString(R.string.local_sync_failed_for_profilename, profile.name),
-                        profile.id.hashCode() + 10
-                    )
-                }
-                return Result.failure()
-            }
-            if (profile.notificationsEnabled) {
-                val nm = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                nm.cancel(notificationId)
-            }
-            // Notify watcher so any pending re-trigger (files that arrived during this run)
-            // can fire a follow-up sync immediately.
-            if (profile.instantSyncEnabled) {
-                InstantSyncWatcher.onSyncCompleted(applicationContext, profile.id)
-            }
-            return Result.success()
-        }
-
         try {
+            // ── Local destination path ──────────────────────────────────────────
+            if (profile.destLocalUri.isNotEmpty()) {
+                Log.d(TAG, "Using local destination: ${profile.destLocalUri}")
+                val localValid = SyncStorageHelper.isValidDirectory(applicationContext, profile.localUri)
+                if (!localValid) {
+                    if (profile.notificationsEnabled) {
+                        showErrorNotification(
+                            applicationContext.getString(R.string.cannot_read_local_folder_for_profilename, profile.name),
+                            profile.id.hashCode() + 10
+                        )
+                    }
+                    return Result.failure()
+                }
+
+                var destValid = SyncStorageHelper.isValidDirectory(applicationContext, profile.destLocalUri)
+                if (!destValid) {
+                    SyncStorageHelper.createFolder(applicationContext, profile.destLocalUri)
+                    destValid = SyncStorageHelper.isValidDirectory(applicationContext, profile.destLocalUri)
+                }
+                if (!destValid) {
+                    Log.w(TAG, "Cannot access destination directory: ${profile.destLocalUri}")
+                    if (profile.notificationsEnabled) {
+                        showErrorNotification(
+                            applicationContext.getString(R.string.cannot_read_local_folder_for_profilename, profile.name),
+                            profile.id.hashCode() + 10
+                        )
+                    }
+                    return Result.failure()
+                }
+                val localDir = SyncStorageHelper.resolveChildFile(applicationContext, profile.localUri, "")
+                val destDir = SyncStorageHelper.resolveChildFile(applicationContext, profile.destLocalUri, "")
+                try {
+                    when (profile.direction) {
+                        "upload" -> doLocalUpload(profile, localDir, destDir, notificationId)
+                        "download" -> doLocalDownload(profile, localDir, destDir, notificationId)
+                        "twoway" -> doLocalTwoway(profile, localDir, destDir, notificationId)
+                        else -> Log.w(TAG, "Unknown direction: ${profile.direction}")
+                    }
+                } catch (e: Exception) {
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    Log.e(TAG, "Local sync failed", e)
+                    if (profile.notificationsEnabled) {
+                        showErrorNotification(
+                            applicationContext.getString(R.string.local_sync_failed_for_profilename, profile.name),
+                            profile.id.hashCode() + 10
+                        )
+                    }
+                    return Result.failure()
+                }
+                if (profile.notificationsEnabled) {
+                    val nm = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                    nm.cancel(notificationId)
+                }
+                return Result.success()
+            }
+
             // Resolve share — try network shares first, then online storages
             var share = NetworkShareRepository.getInstance(applicationContext).getById(profile.networkShareId)
             Log.d(TAG, "Share lookup: networkShareRepo returned ${share?.let { "${it.name} (${it.type})" } ?: "null"}")
@@ -211,21 +285,18 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                 else -> Log.w(TAG, "Unknown direction: ${profile.direction}")
             }
 
-            if (profile.notificationsEnabled) {
-                val nm = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                nm.cancel(notificationId)
-            }
-
             return Result.success()
 
         } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
             Log.e(TAG, "Sync failed", e)
+            return Result.failure()
+        } finally {
             if (profile.notificationsEnabled) {
                 val nm = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 nm.cancel(notificationId)
+                nm.cancel(notificationId + 1)
             }
-            return Result.failure()
-        } finally {
             if (profile.instantSyncEnabled) {
                 InstantSyncWatcher.onSyncCompleted(applicationContext, profile.id)
             }
@@ -238,48 +309,43 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
         share: NetworkShare, profile: AdvancedSyncProfile, localDir: File, notificationId: Int,
         remotePath: String
     ) {
-        val remoteFiles = listRemoteFiles(share, remotePath)
-        Log.d(TAG, "doUpload: ${remoteFiles.size} remote files, remotePath='$remotePath'")
-        val remoteSizes = remoteFiles.associate { it.name to it.size }
-        val remoteTimestamps = remoteFiles.associate { it.name to it.lastModified }
+        val remoteFiles = if (profile.downloadSubfolders) {
+            listRemoteFilesRecursive(share, remotePath, autoCreate = true)
+        } else {
+            listRemoteFiles(share, remotePath, autoCreate = true)
+        }
+        Log.d(TAG, "doUpload: ${remoteFiles.size} remote files, remotePath='$remotePath', recursive=${profile.downloadSubfolders}")
+        val remoteByRel = remoteFiles.filter { !it.isDirectory }.associateBy { rf ->
+            if (profile.downloadSubfolders) normalizeRelativePath(remotePath, rf.path, rf.name) else rf.name
+        }
 
-        val allLocalFiles = listLocalOrSafFiles(localDir)
-        val localFiles = allLocalFiles
-            .filter { passesFilters(it.name, profile, it.absolutePath) }
-            .filter { passesSizeAgeFilters(it, profile) }
-        Log.d(TAG, "doUpload: ${localFiles.size} files after filter in '${localDir.path}'")
-        val filesToUpload = mutableListOf<File>()
+        val allLocalPairs = listLocalFilesRecursive(localDir, profile.downloadSubfolders)
+        val localPairs = allLocalPairs
+            .filter { (f, _) -> passesFilters(f.name, profile, f.absolutePath) }
+            .filter { (f, _) -> passesSizeAgeFilters(f, profile) }
+        Log.d(TAG, "doUpload: ${localPairs.size} files after filter in '${localDir.path}'")
+        val filesToUpload = mutableListOf<Pair<File, String>>()
 
-        for (localFile in localFiles) {
-            val name = localFile.name
-            if (localFile.isDirectory) {
-                Log.d(TAG, "doUpload: skipping directory '$name'")
-                continue
-            }
-            val remoteSize = resolveRemoteSize(share, remoteSizes[name], name, remotePath)
-            val remoteTimestamp = remoteTimestamps[name] ?: 0L
+        for ((localFile, relPath) in localPairs) {
+            val remoteFile = remoteByRel[relPath]
+            val remoteSize = if (remoteFile != null) resolveRemoteSize(share, remoteFile.size, relPath, remotePath) else null
+            val remoteTimestamp = remoteFile?.lastModified ?: 0L
             val localSize = SyncStorageHelper.getFileSize(applicationContext, localFile)
             val localMod = SyncStorageHelper.getLastModified(applicationContext, localFile)
 
-            val needsUpload = remoteSize == null
-                || remoteSize != localSize
-                || (remoteTimestamp < localMod && localMod > 0L)
-
-            if (needsUpload) {
-                filesToUpload.add(localFile)
+            if (needsOneWaySync(remoteFile != null, localSize, remoteSize, localMod, remoteTimestamp)) {
+                filesToUpload.add(localFile to relPath)
             }
         }
 
         if (filesToUpload.isEmpty()) {
-            Log.d(TAG, "doUpload: No files to upload (local dir contents: ${allLocalFiles.size} files)")
+            Log.d(TAG, "doUpload: No files to upload (local dir contents: ${allLocalPairs.size} files)")
         } else {
             uploadFiles(share, profile, filesToUpload, notificationId, remotePath)
         }
 
         // Sync deletions (upload direction): only delete remote files that UFM previously
         // uploaded AND no longer exist in the local source folder.
-        // We use the PREVIOUS hash set to identify UFM-owned remote files; we never touch
-        // remote files that were added manually (their hashes are not in previousHashes).
         if (profile.syncDeletions && profile.syncedFileHashes.isNotBlank()) {
             val previousHashes = try {
                 org.json.JSONArray(profile.syncedFileHashes).let { arr ->
@@ -287,32 +353,24 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                 }
             } catch (e: Exception) { emptySet() }
             if (previousHashes.isNotEmpty()) {
-                val currentLocalNames = allLocalFiles.map { it.name }.toSet()
-                for (remoteFile in remoteFiles) {
-                    if (remoteFile.isDirectory) continue
-                    val hash = sha256(remoteFile.name)
-                    // Only delete if UFM uploaded it before AND it is no longer in the local folder
-                    if (hash in previousHashes && remoteFile.name !in currentLocalNames) {
+                val currentLocalRels = allLocalPairs.map { it.second }.toSet()
+                for ((relPath, remoteFile) in remoteByRel) {
+                    val wasTracked = sha256(relPath) in previousHashes ||
+                        (!relPath.contains('/') && sha256(remoteFile.name) in previousHashes)
+                    if (wasTracked && relPath !in currentLocalRels) {
                         try {
-                            deleteRemoteFileByType(share, SyncRemotePathResolver.buildRemoteFilePath(remotePath, remoteFile.name))
-                            Log.d(TAG, "Upload deletion: removed '${remoteFile.name}' from remote")
+                            deleteRemoteFileByType(share, SyncRemotePathResolver.buildRemoteFilePath(remotePath, relPath))
+                            Log.d(TAG, "Upload deletion: removed '$relPath' from remote")
                         } catch (e: Exception) {
-                            Log.e(TAG, "Failed to delete remote '${remoteFile.name}'", e)
+                            if (e is kotlinx.coroutines.CancellationException) throw e
+                            Log.e(TAG, "Failed to delete remote '$relPath'", e)
                         }
                     }
                 }
             }
         }
 
-        // Persist hash tracking: replace with the CURRENT local file set (all files that now
-        // exist locally), not an ever-growing accumulation. This ensures:
-        //  - Hashes of locally-deleted files are removed → their remote copies won't be
-        //    deleted again if they were already removed this run.
-        //  - Only files UFM currently "owns" (present locally) are tracked.
-        val currentLocalHashes = allLocalFiles
-            .filter { !it.isDirectory }
-            .map { sha256(it.name) }
-            .toSet()
+        val currentLocalHashes = allLocalPairs.map { sha256(it.second) }.toSet()
         profile.syncedFileHashes = org.json.JSONArray(currentLocalHashes.toList()).toString()
         val repo = AdvancedSyncProfileRepository.getInstance(applicationContext)
         repo.save(profile)
@@ -331,6 +389,7 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                 listRemoteFiles(share, remotePath, autoCreate = false)
             }
         } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
             Log.e(TAG, "Failed to access remote path '$remotePath' for profile '${profile.name}' — aborting download sync safely", e)
             if (profile.notificationsEnabled) {
                 showErrorNotification(
@@ -340,24 +399,27 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
             }
             return
         }
-        val remoteFiles = allRemoteFiles.filter { passesFilters(it.name, profile, it.path) }
+        val remoteFiles = allRemoteFiles
+            .filter { !it.isDirectory }
+            .filter { passesFilters(it.name, profile, it.path) }
             .filter { passesSizeAgeFilters(it, profile) }
-        val localFiles = listLocalOrSafFiles(localDir)
+        val localPairs = listLocalFilesRecursive(localDir, profile.downloadSubfolders)
 
         val filesToDownload = mutableListOf<NetworkFile>()
 
         for (remoteFile in remoteFiles) {
-            if (remoteFile.isDirectory) continue
-            val localFile = SyncStorageHelper.resolveChildFile(applicationContext, localDir.absolutePath, remoteFile.name)
+            val relPath = if (profile.downloadSubfolders) {
+                normalizeRelativePath(remotePath, remoteFile.path, remoteFile.name)
+            } else {
+                remoteFile.name
+            }
+            val localFile = SyncStorageHelper.resolveChildFile(applicationContext, localDir.absolutePath, relPath)
             val localExists = SyncStorageHelper.exists(applicationContext, localFile.absolutePath)
-            val localSize = SyncStorageHelper.getFileSize(applicationContext, localFile)
-            val localMod = SyncStorageHelper.getLastModified(applicationContext, localFile)
+            val localSize = if (localExists) SyncStorageHelper.getFileSize(applicationContext, localFile) else null
+            val localMod = if (localExists) SyncStorageHelper.getLastModified(applicationContext, localFile) else 0L
+            val resolvedRemoteSize = resolveRemoteSize(share, remoteFile.size, relPath, remotePath) ?: remoteFile.size
 
-            val needsDownload = !localExists
-                || localSize != remoteFile.size
-                || (remoteFile.lastModified > localMod && remoteFile.lastModified > 0L)
-
-            if (needsDownload) {
+            if (needsOneWaySync(localExists, resolvedRemoteSize, localSize, remoteFile.lastModified, localMod)) {
                 filesToDownload.add(remoteFile)
             }
         }
@@ -377,14 +439,16 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                 }
             } catch (e: Exception) { emptySet() }
             if (previousHashes.isNotEmpty()) {
-                val remoteNames = remoteFiles.map { it.name }.toSet()
-                for (localFile in localFiles) {
-                    if (localFile.isDirectory) continue
-                    val hash = sha256(localFile.name)
-                    // Only delete if UFM downloaded it before AND it no longer exists on the remote
-                    if (hash in previousHashes && localFile.name !in remoteNames) {
+                // Compare against ALL remote files (unfiltered) so files aging out of filters are never deleted locally
+                val allRemoteRels = allRemoteFiles.filter { !it.isDirectory }.map { rf ->
+                    if (profile.downloadSubfolders) normalizeRelativePath(remotePath, rf.path, rf.name) else rf.name
+                }.toSet()
+                for ((localFile, relPath) in localPairs) {
+                    val wasTracked = sha256(relPath) in previousHashes ||
+                        (!relPath.contains('/') && sha256(localFile.name) in previousHashes)
+                    if (wasTracked && relPath !in allRemoteRels) {
                         if (SyncStorageHelper.delete(applicationContext, localFile)) {
-                            Log.d(TAG, "Download deletion: removed '${localFile.name}' from local")
+                            Log.d(TAG, "Download deletion: removed '$relPath' from local")
                             notifyLocalFileDeleted(localFile)
                         }
                     }
@@ -392,15 +456,10 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
             }
         }
 
-        // Persist hash tracking: replace with the CURRENT remote file set (all files that
-        // now exist on remote), not an ever-growing accumulation. This ensures:
-        //  - Hashes of remotely-deleted files are removed → locally-downloaded copies
-        //    already cleaned up this run won't trigger a second delete next run.
-        //  - Only files UFM currently "owns" (present on remote) are tracked.
-        val currentRemoteHashes = remoteFiles
-            .filter { !it.isDirectory }
-            .map { sha256(it.name) }
-            .toSet()
+        val currentRemoteHashes = remoteFiles.map { rf ->
+            val relPath = if (profile.downloadSubfolders) normalizeRelativePath(remotePath, rf.path, rf.name) else rf.name
+            sha256(relPath)
+        }.toSet()
         profile.syncedFileHashes = org.json.JSONArray(currentRemoteHashes.toList()).toString()
         val repo = AdvancedSyncProfileRepository.getInstance(applicationContext)
         repo.save(profile)
@@ -412,71 +471,62 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
         share: NetworkShare, profile: AdvancedSyncProfile, localDir: File, notificationId: Int,
         remotePath: String
     ) {
-        val remoteFiles = listRemoteFiles(share, remotePath)
-        val remoteSizes = remoteFiles.associate { it.name to it.size }
-        val remoteTimestamps = remoteFiles.associate { it.name to it.lastModified }
-
-        val localFiles = listLocalOrSafFiles(localDir)
-            .filter { passesFilters(it.name, profile, it.absolutePath) }
+        val rawRemoteFiles = if (profile.downloadSubfolders) {
+            listRemoteFilesRecursive(share, remotePath, autoCreate = true)
+        } else {
+            listRemoteFiles(share, remotePath, autoCreate = true)
+        }
+        val remoteFiles = rawRemoteFiles
+            .filter { !it.isDirectory }
+            .filter { passesFilters(it.name, profile, it.path) }
             .filter { passesSizeAgeFilters(it, profile) }
-        val localMap = localFiles.associateBy { it.name }
+        val remoteByRel = remoteFiles.associateBy { rf ->
+            if (profile.downloadSubfolders) normalizeRelativePath(remotePath, rf.path, rf.name) else rf.name
+        }
 
-        val toUpload = mutableListOf<File>()
+        val localPairs = listLocalFilesRecursive(localDir, profile.downloadSubfolders)
+            .filter { (f, _) -> passesFilters(f.name, profile, f.absolutePath) }
+            .filter { (f, _) -> passesSizeAgeFilters(f, profile) }
+        val localByRel = localPairs.associate { (f, rel) -> rel to f }
+
+        val toUpload = mutableListOf<Pair<File, String>>()
         val toDownload = mutableListOf<NetworkFile>()
-        val conflicts = mutableListOf<Pair<File, NetworkFile>>()
+        val conflicts = mutableListOf<Triple<File, NetworkFile, String>>()
         val conflictLog = JSONArray()
 
-        // Two-way: upload local-only files, download remote-only files.
-        // "Sync deletions" is not applied here — two-way cannot distinguish
-        // between "file was deleted from source" and "file was added to destination"
-        // without change tracking. Deletion propagation is handled by one-way modes.
-
-        for (localFile in localFiles) {
-            if (localFile.isDirectory) continue
-            val name = localFile.name
-            val remoteSize = resolveRemoteSize(share, remoteSizes[name], name, remotePath)
-            val remoteTimestamp = remoteTimestamps[name] ?: 0L
+        for ((localFile, relPath) in localPairs) {
+            val remoteFile = remoteByRel[relPath]
             val localSize = SyncStorageHelper.getFileSize(applicationContext, localFile)
             val localMod = SyncStorageHelper.getLastModified(applicationContext, localFile)
+            val remoteSize = if (remoteFile != null) resolveRemoteSize(share, remoteFile.size, relPath, remotePath) ?: remoteFile.size else 0L
+            val remoteMod = remoteFile?.lastModified ?: 0L
 
-            if (remoteSize == null) {
-                toUpload.add(localFile)
-            } else if (remoteSize != localSize) {
-                if (localMod > remoteTimestamp && remoteTimestamp > 0L) {
-                    toUpload.add(localFile)
-                } else if (remoteTimestamp > localMod && localMod > 0L) {
-                    remoteFiles.find { it.name == name }?.let { toDownload.add(it) }
-                } else {
-                    remoteFiles.find { it.name == name }?.let { conflicts.add(Pair(localFile, it)) }
-                        ?: toUpload.add(localFile)
-                }
-            } else if (remoteTimestamp > localMod && remoteTimestamp > 0L) {
-                remoteFiles.find { it.name == name }?.let { toDownload.add(it) }
+            when (decideTwoWayAction(true, remoteFile != null, localSize, remoteSize, localMod, remoteMod)) {
+                TwoWayAction.UPLOAD -> toUpload.add(localFile to relPath)
+                TwoWayAction.DOWNLOAD -> remoteFile?.let { toDownload.add(it) }
+                TwoWayAction.CONFLICT -> if (remoteFile != null) conflicts.add(Triple(localFile, remoteFile, relPath))
+                TwoWayAction.NONE -> {}
             }
         }
 
         // Files only on remote → download to local
-        for (remoteFile in remoteFiles) {
-            if (remoteFile.isDirectory) continue
-            if (remoteFile.name !in localMap.keys) toDownload.add(remoteFile)
+        for ((relPath, remoteFile) in remoteByRel) {
+            if (relPath !in localByRel) toDownload.add(remoteFile)
         }
 
-        // Resolve conflicts
-        for ((localFile, remoteFile) in conflicts) {
+        // Resolve conflicts honoring profile.conflictStrategy
+        for ((localFile, remoteFile, relPath) in conflicts) {
             val localMod = SyncStorageHelper.getLastModified(applicationContext, localFile)
-            when (profile.conflictStrategy) {
-                "newest" -> {
-                    if (localMod >= remoteFile.lastModified) {
-                        toUpload.add(localFile)
-                        logConflict(conflictLog, localFile.name, "upload (newer locally)")
-                    } else {
-                        toDownload.add(remoteFile)
-                        logConflict(conflictLog, remoteFile.name, "download (newer remotely)")
-                    }
+            when (resolveConflictStrategy(profile.conflictStrategy, localMod, remoteFile.lastModified)) {
+                TwoWayAction.UPLOAD -> {
+                    toUpload.add(localFile to relPath)
+                    logConflict(conflictLog, relPath, "${profile.conflictStrategy} -> upload")
                 }
-                "keep_local" -> { toUpload.add(localFile); logConflict(conflictLog, localFile.name, "keep_local") }
-                "keep_remote" -> { toDownload.add(remoteFile); logConflict(conflictLog, remoteFile.name, "keep_remote") }
-                else -> logConflict(conflictLog, localFile.name, "skipped")
+                TwoWayAction.DOWNLOAD -> {
+                    toDownload.add(remoteFile)
+                    logConflict(conflictLog, relPath, "${profile.conflictStrategy} -> download")
+                }
+                else -> logConflict(conflictLog, relPath, "skipped")
             }
         }
 
@@ -487,50 +537,110 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
 
         profile.lastSyncTime = System.currentTimeMillis()
         profile.lastSyncFileCount = toUpload.size + toDownload.size
+        AdvancedSyncProfileRepository.getInstance(applicationContext).save(profile)
     }
 
     private fun listLocalOrSafFiles(dir: File): List<File> {
         return SyncStorageHelper.listFiles(applicationContext, dir.absolutePath)
     }
 
+    private fun listLocalFilesRecursive(rootDir: File, includeSubfolders: Boolean): List<Pair<File, String>> {
+        val result = mutableListOf<Pair<File, String>>()
+        val visitedDirs = HashSet<String>()
+        val queue = ArrayDeque<Pair<File, String>>()
+        val rootCanonical = try { rootDir.canonicalPath } catch (_: Exception) { rootDir.absolutePath }
+        visitedDirs.add(rootCanonical)
+        queue.add(rootDir to "")
+        while (queue.isNotEmpty()) {
+            val (dir, prefix) = queue.removeFirst()
+            val children = listLocalOrSafFiles(dir)
+            for (child in children) {
+                val rel = if (prefix.isEmpty()) child.name else "$prefix/${child.name}"
+                if (child.isDirectory) {
+                    if (includeSubfolders) {
+                        val canon = try { child.canonicalPath } catch (_: Exception) { child.absolutePath }
+                        if (visitedDirs.add(canon)) {
+                            queue.add(child to rel)
+                        }
+                    }
+                } else {
+                    result.add(child to rel)
+                }
+            }
+        }
+        return result
+    }
+
+    private fun ensureLocalParentDirs(rootDir: File, relativePath: String) {
+        if (!relativePath.contains('/')) return
+        val segments = relativePath.substringBeforeLast('/').split('/').filter { it.isNotEmpty() }
+        var acc = ""
+        for (seg in segments) {
+            acc = if (acc.isEmpty()) seg else "$acc/$seg"
+            val dir = SyncStorageHelper.resolveChildFile(applicationContext, rootDir.absolutePath, acc)
+            if (!SyncStorageHelper.isValidDirectory(applicationContext, dir.absolutePath)) {
+                SyncStorageHelper.createFolder(applicationContext, dir.absolutePath)
+            }
+        }
+    }
+
+    private suspend fun ensureRemoteParentDirs(
+        share: NetworkShare,
+        baseRemotePath: String,
+        relativePath: String,
+        createdDirs: MutableSet<String>
+    ) {
+        if (!relativePath.contains('/')) return
+        val segments = relativePath.substringBeforeLast('/').split('/').filter { it.isNotEmpty() }
+        var acc = ""
+        for (seg in segments) {
+            acc = if (acc.isEmpty()) seg else "$acc/$seg"
+            if (createdDirs.add(acc)) {
+                try {
+                    mkdirByType(share, SyncRemotePathResolver.buildRemoteFilePath(baseRemotePath, acc))
+                } catch (e: Exception) {
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    Log.d(TAG, "ensureRemoteParentDirs('$acc') note: ${e.message}")
+                }
+            }
+        }
+    }
+
     private suspend fun doLocalUpload(
         profile: AdvancedSyncProfile, srcDir: File, destDir: File, notificationId: Int
     ) {
-        val rawDestFiles = listLocalOrSafFiles(destDir)
-        val destFiles = rawDestFiles.associateBy { it.name }
-        val destSizes = destFiles.mapValues {
-            SyncStorageHelper.getFileSize(applicationContext, it.value)
-        }
-        val destTimestamps = destFiles.mapValues {
-            SyncStorageHelper.getLastModified(applicationContext, it.value)
-        }
+        val rawDestPairs = listLocalFilesRecursive(destDir, profile.downloadSubfolders)
+        val destByRel = rawDestPairs.associate { (f, rel) -> rel to f }
+        val destSizes = destByRel.mapValues { SyncStorageHelper.getFileSize(applicationContext, it.value) }
+        val destTimestamps = destByRel.mapValues { SyncStorageHelper.getLastModified(applicationContext, it.value) }
 
-        val rawSrcFiles = listLocalOrSafFiles(srcDir)
-        val srcFiles = rawSrcFiles
-            .filter { passesFilters(it.name, profile, it.absolutePath) }
-            .filter { passesSizeAgeFilters(it, profile) }
-        Log.d(TAG, "doLocalUpload: ${srcFiles.size} files after filter in '${srcDir.path}'")
+        val rawSrcPairs = listLocalFilesRecursive(srcDir, profile.downloadSubfolders)
+        val srcPairs = rawSrcPairs
+            .filter { (f, _) -> passesFilters(f.name, profile, f.absolutePath) }
+            .filter { (f, _) -> passesSizeAgeFilters(f, profile) }
+        Log.d(TAG, "doLocalUpload: ${srcPairs.size} files after filter in '${srcDir.path}', recursive=${profile.downloadSubfolders}")
 
-        val filesToCopy = srcFiles.filter { file ->
-            if (file.isDirectory) return@filter false
-            val destFile = destFiles[file.name]
+        val filesToCopy = srcPairs.filter { (file, relPath) ->
+            val destFile = destByRel[relPath]
             val srcLength = SyncStorageHelper.getFileSize(applicationContext, file)
-            val destLength = destSizes[file.name]
+            val destLength = destSizes[relPath]
             val srcMod = SyncStorageHelper.getLastModified(applicationContext, file)
-            destFile == null
-                || destLength != srcLength
-                || (destTimestamps[file.name]?.let { it < srcMod && srcMod > 0L } ?: false)
+            val destMod = destTimestamps[relPath] ?: 0L
+            needsOneWaySync(destFile != null, srcLength, destLength, srcMod, destMod)
         }
 
         var syncedCount = 0
         val copiedFiles = mutableListOf<File>()
 
-        for ((index, file) in filesToCopy.withIndex()) {
+        for ((index, pair) in filesToCopy.withIndex()) {
+            val (file, relPath) = pair
             if (profile.notificationsEnabled) {
                 notifyProgress(profile.name, index + 1, filesToCopy.size, notificationId)
             }
             try {
-                val destFile = SyncStorageHelper.resolveChildFile(applicationContext, destDir.absolutePath, file.name)
+                ensureLocalParentDirs(destDir, relPath)
+                val destFile = SyncStorageHelper.resolveChildFile(applicationContext, destDir.absolutePath, relPath)
+                InstantSyncWatcher.markWrittenByWorker(destFile.absolutePath)
                 za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.copyLocalToLocalAtomic(
                     src = file,
                     dest = destFile,
@@ -539,7 +649,8 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                 syncedCount++
                 copiedFiles.add(file)
             } catch (e: Exception) {
-                Log.e(TAG, "Failed to copy '${file.name}' locally", e)
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                Log.e(TAG, "Failed to copy '$relPath' locally", e)
             }
         }
 
@@ -560,120 +671,103 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                 }
             } catch (e: Exception) { emptySet() }
             if (previousHashes.isNotEmpty()) {
-                val currentSrcNames = rawSrcFiles.map { it.name }.toSet()
-                for (destFile in rawDestFiles) {
-                    if (destFile.isDirectory) continue
-                    val hash = sha256(destFile.name)
-                    if (hash in previousHashes && destFile.name !in currentSrcNames) {
+                val currentSrcRels = rawSrcPairs.map { it.second }.toSet()
+                for ((destFile, relPath) in rawDestPairs) {
+                    val wasTracked = sha256(relPath) in previousHashes ||
+                        (!relPath.contains('/') && sha256(destFile.name) in previousHashes)
+                    if (wasTracked && relPath !in currentSrcRels) {
                         SyncStorageHelper.delete(applicationContext, destFile)
-                        Log.d(TAG, "Local deletion: removed '${destFile.name}' from destination")
+                        Log.d(TAG, "Local deletion: removed '$relPath' from destination")
                         notifyLocalFileDeleted(destFile)
                     }
                 }
             }
         }
 
-        // Persist hash tracking
-        val currentHashes = rawSrcFiles
-            .filter { !it.isDirectory }
-            .map { sha256(it.name) }
-            .toSet()
+        val currentHashes = rawSrcPairs.map { sha256(it.second) }.toSet()
         profile.syncedFileHashes = org.json.JSONArray(currentHashes.toList()).toString()
-        val repo = AdvancedSyncProfileRepository.getInstance(applicationContext)
-        repo.save(profile)
-
         profile.lastSyncTime = System.currentTimeMillis()
         profile.lastSyncFileCount = syncedCount
+        AdvancedSyncProfileRepository.getInstance(applicationContext).save(profile)
     }
 
     private suspend fun doLocalDownload(
         profile: AdvancedSyncProfile, srcDir: File, destDir: File, notificationId: Int
     ) {
-        // For download direction, source = destDir (the "remote" local folder), dest = srcDir
-        doLocalUpload(
-            profile.copy(direction = "upload"),
-            destDir, srcDir, notificationId
-        )
+        // For local download direction, source = destDir and destination = srcDir.
+        // Pass profile directly without mutating direction so saved profile retains "download".
+        doLocalUpload(profile, destDir, srcDir, notificationId)
     }
 
     private suspend fun doLocalTwoway(
         profile: AdvancedSyncProfile, srcDir: File, destDir: File, notificationId: Int
     ) {
-        val rawDestFiles = listLocalOrSafFiles(destDir)
-        val destFiles = rawDestFiles.associateBy { it.name }
-        val destSizes = destFiles.mapValues { SyncStorageHelper.getFileSize(applicationContext, it.value) }
-        val destTimestamps = destFiles.mapValues { SyncStorageHelper.getLastModified(applicationContext, it.value) }
+        val rawDestPairs = listLocalFilesRecursive(destDir, profile.downloadSubfolders)
+            .filter { (f, _) -> passesFilters(f.name, profile, f.absolutePath) }
+            .filter { (f, _) -> passesSizeAgeFilters(f, profile) }
+        val destByRel = rawDestPairs.associate { (f, rel) -> rel to f }
+        val destSizes = destByRel.mapValues { SyncStorageHelper.getFileSize(applicationContext, it.value) }
+        val destTimestamps = destByRel.mapValues { SyncStorageHelper.getLastModified(applicationContext, it.value) }
 
-        val rawSrcFiles = listLocalOrSafFiles(srcDir)
-        val srcFiles = rawSrcFiles
-            .filter { passesFilters(it.name, profile, it.absolutePath) }
-            .filter { passesSizeAgeFilters(it, profile) }
-        val srcMap = srcFiles.associateBy { it.name }
+        val srcPairs = listLocalFilesRecursive(srcDir, profile.downloadSubfolders)
+            .filter { (f, _) -> passesFilters(f.name, profile, f.absolutePath) }
+            .filter { (f, _) -> passesSizeAgeFilters(f, profile) }
+        val srcByRel = srcPairs.associate { (f, rel) -> rel to f }
 
-        val toUpload = mutableListOf<File>()
-        val toDownloadFiles = mutableListOf<File>()
-        val conflicts = mutableListOf<Pair<File, File>>()
+        val toUpload = mutableListOf<Pair<File, String>>()
+        val toDownloadFiles = mutableListOf<Pair<File, String>>()
+        val conflicts = mutableListOf<Triple<File, File, String>>()
         val conflictLog = JSONArray()
 
-        for (srcFile in srcFiles) {
-            if (srcFile.isDirectory) continue
-            val name = srcFile.name
-            val destFile = destFiles[name]
-            val destSize = destSizes[name]
-            val destTime = destTimestamps[name] ?: 0L
+        for ((srcFile, relPath) in srcPairs) {
+            val destFile = destByRel[relPath]
+            val destSize = destSizes[relPath] ?: 0L
+            val destTime = destTimestamps[relPath] ?: 0L
             val srcSize = SyncStorageHelper.getFileSize(applicationContext, srcFile)
             val srcMod = SyncStorageHelper.getLastModified(applicationContext, srcFile)
 
-            if (destFile == null) {
-                toUpload.add(srcFile)
-            } else if (destSize != srcSize) {
-                if (srcMod > destTime && destTime > 0L) {
-                    toUpload.add(srcFile)
-                } else if (destTime > srcMod && srcMod > 0L) {
-                    toDownloadFiles.add(destFile)
-                } else {
-                    conflicts.add(Pair(srcFile, destFile))
-                }
-            } else if (destTime > srcMod && destTime > 0L) {
-                toDownloadFiles.add(destFile)
+            when (decideTwoWayAction(true, destFile != null, srcSize, destSize, srcMod, destTime)) {
+                TwoWayAction.UPLOAD -> toUpload.add(srcFile to relPath)
+                TwoWayAction.DOWNLOAD -> destFile?.let { toDownloadFiles.add(it to relPath) }
+                TwoWayAction.CONFLICT -> if (destFile != null) conflicts.add(Triple(srcFile, destFile, relPath))
+                TwoWayAction.NONE -> {}
             }
         }
 
         // Files only on destination → download to source
-        for (destFile in rawDestFiles) {
-            if (destFile.isDirectory) continue
-            if (destFile.name !in srcMap.keys) toDownloadFiles.add(destFile)
+        for ((destFile, relPath) in rawDestPairs) {
+            if (relPath !in srcByRel) toDownloadFiles.add(destFile to relPath)
         }
 
-        // Resolve conflicts
-        for ((srcFile, destFile) in conflicts) {
+        // Resolve conflicts honoring profile.conflictStrategy
+        for ((srcFile, destFile, relPath) in conflicts) {
             val srcMod = SyncStorageHelper.getLastModified(applicationContext, srcFile)
             val destMod = SyncStorageHelper.getLastModified(applicationContext, destFile)
-            when (profile.conflictStrategy) {
-                "newest" -> {
-                    if (srcMod >= destMod) {
-                        toUpload.add(srcFile)
-                        logConflict(conflictLog, srcFile.name, "upload (newer locally)")
-                    } else {
-                        toDownloadFiles.add(destFile)
-                        logConflict(conflictLog, destFile.name, "download (newer remotely)")
-                    }
+            when (resolveConflictStrategy(profile.conflictStrategy, srcMod, destMod)) {
+                TwoWayAction.UPLOAD -> {
+                    toUpload.add(srcFile to relPath)
+                    logConflict(conflictLog, relPath, "${profile.conflictStrategy} -> upload")
                 }
-                "keep_local" -> { toUpload.add(srcFile); logConflict(conflictLog, srcFile.name, "keep_local") }
-                "keep_remote" -> { toDownloadFiles.add(destFile); logConflict(conflictLog, destFile.name, "keep_remote") }
-                else -> logConflict(conflictLog, srcFile.name, "skipped")
+                TwoWayAction.DOWNLOAD -> {
+                    toDownloadFiles.add(destFile to relPath)
+                    logConflict(conflictLog, relPath, "${profile.conflictStrategy} -> download")
+                }
+                else -> logConflict(conflictLog, relPath, "skipped")
             }
         }
 
         // Execute uploads (source → dest)
         var syncedCount = 0
         if (toUpload.isNotEmpty()) {
-            for ((index, file) in toUpload.withIndex()) {
+            for ((index, pair) in toUpload.withIndex()) {
+                val (file, relPath) = pair
                 if (profile.notificationsEnabled) {
                     notifyProgress(profile.name, index + 1, toUpload.size, notificationId)
                 }
                 try {
-                    val destFile = SyncStorageHelper.resolveChildFile(applicationContext, destDir.absolutePath, file.name)
+                    ensureLocalParentDirs(destDir, relPath)
+                    val destFile = SyncStorageHelper.resolveChildFile(applicationContext, destDir.absolutePath, relPath)
+                    InstantSyncWatcher.markWrittenByWorker(destFile.absolutePath)
                     za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.copyLocalToLocalAtomic(
                         src = file,
                         dest = destFile,
@@ -681,19 +775,23 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                     )
                     syncedCount++
                 } catch (e: Exception) {
-                    Log.e(TAG, "Failed to copy '${file.name}' locally (twoway)", e)
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    Log.e(TAG, "Failed to copy '$relPath' locally (twoway)", e)
                 }
             }
         }
 
         // Execute downloads (dest → source)
         if (toDownloadFiles.isNotEmpty()) {
-            for ((index, file) in toDownloadFiles.withIndex()) {
+            for ((index, pair) in toDownloadFiles.withIndex()) {
+                val (file, relPath) = pair
                 if (profile.notificationsEnabled) {
                     notifyProgress(profile.name, index + 1, toDownloadFiles.size, notificationId + 1)
                 }
                 try {
-                    val targetSrcFile = SyncStorageHelper.resolveChildFile(applicationContext, srcDir.absolutePath, file.name)
+                    ensureLocalParentDirs(srcDir, relPath)
+                    val targetSrcFile = SyncStorageHelper.resolveChildFile(applicationContext, srcDir.absolutePath, relPath)
+                    InstantSyncWatcher.markWrittenByWorker(targetSrcFile.absolutePath)
                     za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.copyLocalToLocalAtomic(
                         src = file,
                         dest = targetSrcFile,
@@ -701,7 +799,8 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                     )
                     syncedCount++
                 } catch (e: Exception) {
-                    Log.e(TAG, "Failed to copy '${file.name}' to source (twoway)", e)
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    Log.e(TAG, "Failed to copy '$relPath' to source (twoway)", e)
                 }
             }
         }
@@ -709,6 +808,7 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
         if (conflictLog.length() > 0) profile.conflictLogJson = conflictLog.toString(2)
         profile.lastSyncTime = System.currentTimeMillis()
         profile.lastSyncFileCount = syncedCount
+        AdvancedSyncProfileRepository.getInstance(applicationContext).save(profile)
     }
 
     /** Show a progress notification during sync. */
@@ -813,6 +913,7 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
         val directSuccess = try {
             when (share.type) {
                 ShareType.SMB -> { SmbShareClient.mkdir(share, remotePath); true }
+                ShareType.FTP -> { FtpShareClient.mkdir(share, remotePath); true }
                 ShareType.NFS -> { NfsShareClient.mkdir(share, remotePath); true }
                 ShareType.SFTP, ShareType.SCP -> { SshShareClient.mkdir(share, remotePath); true }
                 ShareType.WEBDAV -> { WebDavShareClient.mkdir(share, remotePath); true }
@@ -821,6 +922,7 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                 else -> false // Try reflection
             }
         } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
             Log.w(TAG, "Direct mkdir failed for ${share.type}, trying reflection", e)
             false
         }
@@ -848,15 +950,15 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
     }
 
     private suspend fun uploadFiles(
-        share: NetworkShare, profile: AdvancedSyncProfile, files: List<File>, notificationId: Int,
+        share: NetworkShare, profile: AdvancedSyncProfile, files: List<Pair<File, String>>, notificationId: Int,
         remotePath: String
     ) {
         var syncedCount = 0
-        // Track which files were fully and verifiably uploaded so the move-files
-        // loop never deletes a source whose upload was never confirmed successful.
-        val uploadedFiles = mutableListOf<File>()
+        val uploadedFiles = mutableListOf<Pair<File, String>>()
+        val createdRemoteDirs = mutableSetOf<String>()
 
-        for ((index, file) in files.withIndex()) {
+        for ((index, pair) in files.withIndex()) {
+            val (file, relPath) = pair
             val name = file.name
             if (profile.notificationsEnabled) {
                 val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
@@ -875,17 +977,16 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
             }
 
             try {
+                ensureRemoteParentDirs(share, remotePath, relPath, createdRemoteDirs)
                 val sourceSize = SyncStorageHelper.getFileSize(applicationContext, file)
-                val remoteFilePath = SyncRemotePathResolver.buildRemoteFilePath(remotePath, name)
+                val remoteFilePath = SyncRemotePathResolver.buildRemoteFilePath(remotePath, relPath)
                 val success = za.kilowatch.ultimatefilemanager.util.FileTransferGuard.guardedCopy(
                     sourceName = name,
                     sourceSize = sourceSize,
                     verifyDestSize = { za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.getRemoteFileSize(share, remoteFilePath) },
                     doCopy = {
-                        val inStream = SyncStorageHelper.openInputStream(applicationContext, file)
-                        val outStream = openOutputStreamForType(share, remoteFilePath)
-                        inStream.use { input ->
-                            outStream.use { output ->
+                        SyncStorageHelper.openInputStream(applicationContext, file).use { input ->
+                            openOutputStreamForType(share, remoteFilePath).use { output ->
                                 CopyHelper.copy(input, output, sourceSize)
                             }
                         }
@@ -893,26 +994,25 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                 )
                 if (success) {
                     syncedCount++
-                    uploadedFiles.add(file)
+                    uploadedFiles.add(file to relPath)
                 } else {
-                    Log.e(TAG, "Upload failed after retries for $name")
+                    Log.e(TAG, "Upload failed after retries for $relPath")
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "Failed to upload file $name", e)
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                Log.e(TAG, "Failed to upload file $relPath", e)
             }
         }
 
         Log.d(TAG, "Upload complete: $syncedCount/${files.size} files synced for '${profile.name}'")
-        // Move files (cut): delete source files after successful upload.
-        // Only files in uploadedFiles (confirmed successful) are eligible for deletion.
-        if (profile.moveFiles && uploadedFiles.isNotEmpty()) {
-            for (file in uploadedFiles) {
+        if (profile.moveFiles && profile.direction != "twoway" && uploadedFiles.isNotEmpty()) {
+            for ((file, relPath) in uploadedFiles) {
                 val sourceSize = SyncStorageHelper.getFileSize(applicationContext, file)
                 val remoteSize = za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.getRemoteFileSize(
-                    share, SyncRemotePathResolver.buildRemoteFilePath(remotePath, file.name)
+                    share, SyncRemotePathResolver.buildRemoteFilePath(remotePath, relPath)
                 )
                 val isSafeToDelete = if (remoteSize <= 0L && sourceSize > 0L) {
-                    true
+                    false
                 } else {
                     za.kilowatch.ultimatefilemanager.util.FileTransferGuard.requireSourceSafeToDelete(
                         remoteSize, sourceSize, file.name
@@ -920,7 +1020,7 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                 }
                 if (isSafeToDelete) {
                     SyncStorageHelper.delete(applicationContext, file)
-                    Log.d(TAG, "Moved (deleted source): ${file.name}")
+                    Log.d(TAG, "Moved (deleted source): $relPath")
                     notifyLocalFileDeleted(file)
                 }
             }
@@ -965,6 +1065,7 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
         remotePath: String
     ) {
         var syncedCount = 0
+        val downloadedFiles = mutableListOf<NetworkFile>()
         for ((index, remoteFile) in files.withIndex()) {
             val name = remoteFile.name
             if (profile.notificationsEnabled) {
@@ -988,13 +1089,15 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                 val remoteFilePath = if (remoteFile.path.isNotEmpty() && remoteFile.path != remoteFile.name)
                     remoteFile.path else SyncRemotePathResolver.buildRemoteFilePath(remotePath, name)
                 // Preserve subdirectory structure when downloadSubfolders is enabled
-                val relativePath = if (profile.downloadSubfolders && remoteFile.path.length > name.length) {
-                    remoteFile.path.removePrefix(remotePath.trimEnd('/')).trimStart('/')
+                val relativePath = if (profile.downloadSubfolders) {
+                    normalizeRelativePath(remotePath, remoteFile.path, name)
                 } else {
                     name
                 }
+                ensureLocalParentDirs(localDir, relativePath)
                 val localFile = SyncStorageHelper.resolveChildFile(applicationContext, localDir.absolutePath, relativePath)
                 val targetPath = localFile.absolutePath
+                InstantSyncWatcher.markWrittenByWorker(targetPath)
 
                 val success = za.kilowatch.ultimatefilemanager.util.FileTransferGuard.guardedCopy(
                     sourceName = name,
@@ -1003,10 +1106,8 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                         SyncStorageHelper.getFileSize(applicationContext, targetPath)
                     },
                     doCopy = {
-                        val inStream = openInputStreamForType(share, remoteFilePath)
-                        val outStream = SyncStorageHelper.openOutputStream(applicationContext, targetPath)
-                        inStream.use { input ->
-                            outStream.use { output ->
+                        openInputStreamForType(share, remoteFilePath).use { input ->
+                            SyncStorageHelper.openOutputStream(applicationContext, targetPath).use { output ->
                                 CopyHelper.copy(input, output, remoteFile.size)
                             }
                         }
@@ -1020,23 +1121,25 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                         } catch (_: Exception) {}
                     }
                     syncedCount++
+                    downloadedFiles.add(remoteFile)
                 } else {
                     Log.e(TAG, "Download failed after retries for $name")
                 }
             } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
                 Log.e(TAG, "Failed to download file $name", e)
             }
         }
 
-        // Move files (cut): delete remote source files after successful download
-        if (profile.moveFiles && syncedCount > 0) {
-            for (remoteFile in files) {
+        // Move files (cut): delete only remote source files confirmed downloaded (never in twoway)
+        if (profile.moveFiles && profile.direction != "twoway" && downloadedFiles.isNotEmpty()) {
+            for (remoteFile in downloadedFiles) {
                 val rfPath = if (remoteFile.path.isNotEmpty() && remoteFile.path != remoteFile.name)
                     remoteFile.path else SyncRemotePathResolver.buildRemoteFilePath(remotePath, remoteFile.name)
                 // Recompute local file path matching the download loop logic
                 val rName = remoteFile.name
-                val relativePath = if (profile.downloadSubfolders && remoteFile.path.length > rName.length) {
-                    remoteFile.path.removePrefix(remotePath.trimEnd('/')).trimStart('/')
+                val relativePath = if (profile.downloadSubfolders) {
+                    normalizeRelativePath(remotePath, remoteFile.path, rName)
                 } else {
                     rName
                 }
@@ -1076,6 +1179,7 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
         val directSuccess = try {
             when (share.type) {
                 ShareType.SMB -> { SmbShareClient.deleteFile(share, remotePath); true }
+                ShareType.FTP -> { FtpShareClient.deleteFile(share, remotePath); true }
                 ShareType.NFS -> { NfsShareClient.deleteFile(share, remotePath); true }
                 ShareType.SFTP, ShareType.SCP -> { SshShareClient.delete(share, remotePath, false); true }
                 ShareType.WEBDAV -> { WebDavShareClient.deleteFile(share, remotePath); true }
@@ -1084,6 +1188,7 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                 else -> false
             }
         } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
             Log.w(TAG, "Direct deleteFile failed for ${share.type}, trying reflection", e)
             false
         }
@@ -1193,7 +1298,8 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                 isRoot = false
                 listRemoteFiles(share, dir, autoCreate = autoCreate)
             } else {
-                try { listRemoteFiles(share, dir, autoCreate = false) } catch (e: Exception) { emptyList() }
+                // Propagate errors so doDownload aborts safely before syncDeletions
+                listRemoteFiles(share, dir, autoCreate = false)
             }
             for (f in files) {
                 if (f.isDirectory) {
@@ -1260,32 +1366,17 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
         if (profile.minSizeBytes > 0L && size < profile.minSizeBytes) return false
         if (profile.maxSizeBytes > 0L && size > profile.maxSizeBytes) return false
         val lastMod = SyncStorageHelper.getLastModified(applicationContext, file)
-        if (profile.minAgeMinutes > 0L) {
-            val minAgeMs = profile.minAgeMinutes * 60 * 1000L
-            val age = System.currentTimeMillis() - lastMod
-            if (age < minAgeMs) return false // file is newer than min age
-        }
-        if (profile.maxAgeMinutes > 0L) {
-            val maxAgeMs = profile.maxAgeMinutes * 60 * 1000L
-            val age = System.currentTimeMillis() - lastMod
-            if (age > maxAgeMs) return false // file is older than max age
-        }
-        return true
+        return passesAgeFilter(lastMod, System.currentTimeMillis(), profile.minAgeMinutes, profile.maxAgeMinutes)
     }
 
     /** Check size/age filters for a remote file using its size and lastModified. */
     private fun passesSizeAgeFilters(remoteFile: NetworkFile, profile: AdvancedSyncProfile): Boolean {
-        if (profile.minSizeBytes > 0L && remoteFile.size < profile.minSizeBytes) return false
-        if (profile.maxSizeBytes > 0L && remoteFile.size > profile.maxSizeBytes) return false
-        if (profile.minAgeMinutes > 0L && remoteFile.lastModified > 0L) {
-            val age = System.currentTimeMillis() - remoteFile.lastModified
-            if (age < profile.minAgeMinutes * 60 * 1000L) return false
+        val knownSize = remoteFile.size >= 0L && remoteFile.size != SmbShareClient.SIZE_UNKNOWN_SENTINEL
+        if (knownSize) {
+            if (profile.minSizeBytes > 0L && remoteFile.size < profile.minSizeBytes) return false
+            if (profile.maxSizeBytes > 0L && remoteFile.size > profile.maxSizeBytes) return false
         }
-        if (profile.maxAgeMinutes > 0L && remoteFile.lastModified > 0L) {
-            val age = System.currentTimeMillis() - remoteFile.lastModified
-            if (age > profile.maxAgeMinutes * 60 * 1000L) return false
-        }
-        return true
+        return passesAgeFilter(remoteFile.lastModified, System.currentTimeMillis(), profile.minAgeMinutes, profile.maxAgeMinutes)
     }
 
     /** SHA-256 hash of a string, for tracking synced files without storing plain-text names. */

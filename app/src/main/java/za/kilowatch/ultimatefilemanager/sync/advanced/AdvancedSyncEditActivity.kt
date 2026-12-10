@@ -475,8 +475,11 @@ class AdvancedSyncEditActivity : AppCompatActivity() {
             if (selectedDirection == "twoway") View.VISIBLE else View.GONE
         layoutSyncDeletions?.visibility =
             if (selectedDirection == "twoway") View.GONE else View.VISIBLE
-        layoutDownloadSubfolders?.visibility =
-            if (selectedDirection == "download") View.VISIBLE else View.GONE
+        switchMoveFiles?.visibility =
+            if (selectedDirection == "twoway") View.GONE else View.VISIBLE
+        txtMoveFilesSummary?.visibility =
+            if (selectedDirection == "twoway") View.GONE else View.VISIBLE
+        layoutDownloadSubfolders?.visibility = View.VISIBLE
 
         val filterVisibility = if (selectedDirection != "twoway") View.VISIBLE else View.GONE
         txtHeaderFiltering?.visibility = filterVisibility
@@ -825,6 +828,7 @@ class AdvancedSyncEditActivity : AppCompatActivity() {
         val minIsGB = isMinSizeGB()
         val maxIsGB = isMaxSizeGB()
 
+        val existingProfile = profileId?.let { repo.getById(it) }
         val profile = AdvancedSyncProfile(
             id = profileId ?: java.util.UUID.randomUUID().toString(),
             name = name,
@@ -837,7 +841,7 @@ class AdvancedSyncEditActivity : AppCompatActivity() {
             direction = selectedDirection,
             conflictStrategy = selectedConflictStrategy,
             syncDeletions = switchSyncDeletions?.isChecked ?: false,
-            moveFiles = switchMoveFiles?.isChecked ?: false,
+            moveFiles = if (selectedDirection == "twoway") false else (switchMoveFiles?.isChecked ?: false),
             scheduleType = scheduleType,
             intervalMinutes = selectedIntervalMinutes,
             scheduledHour = timePicker?.hour ?: 0,
@@ -864,23 +868,25 @@ class AdvancedSyncEditActivity : AppCompatActivity() {
             maxAgeMinutes = (editMaxAge?.text?.toString()?.toLongOrNull() ?: 0L) * 24 * 60,
             downloadSubfolders = switchDownloadSubfolders?.isChecked ?: false,
             wifiOnly = switchWifiOnly.isChecked,
-            enabled = true,
+            enabled = existingProfile?.enabled ?: true,
             notificationsEnabled = switchNotifications.isChecked,
-            lastSyncTime = repo.getById(profileId ?: "")?.lastSyncTime ?: 0L,
-            lastSyncFileCount = repo.getById(profileId ?: "")?.lastSyncFileCount ?: 0,
-            syncedFileHashes = repo.getById(profileId ?: "")?.syncedFileHashes ?: "",
-            conflictLogJson = repo.getById(profileId ?: "")?.conflictLogJson ?: ""
+            lastSyncTime = existingProfile?.lastSyncTime ?: 0L,
+            lastSyncFileCount = existingProfile?.lastSyncFileCount ?: 0,
+            syncedFileHashes = existingProfile?.syncedFileHashes ?: "",
+            conflictLogJson = existingProfile?.conflictLogJson ?: ""
         )
 
         repo.save(profile)
         AdvancedSyncScheduler.scheduleSync(this, profile)
 
-        // Manage instant sync watcher
+        // Manage instant sync watcher, foreground service & WorkManager fallback
         if (profile.instantSyncEnabled && profile.enabled) {
             InstantSyncWatcher.startWatching(this, profile)
         } else {
             InstantSyncWatcher.stopWatching(profile.id)
         }
+        InstantSyncForegroundService.syncServiceState(applicationContext)
+        AdvancedSyncScheduler.syncInstantFallback(applicationContext)
 
         finish()
     }
@@ -890,6 +896,8 @@ class AdvancedSyncEditActivity : AppCompatActivity() {
             repo.delete(id)
             AdvancedSyncScheduler.cancelSync(this, id)
             InstantSyncWatcher.stopWatching(id)
+            InstantSyncForegroundService.syncServiceState(applicationContext)
+            AdvancedSyncScheduler.syncInstantFallback(applicationContext)
         }
         finish()
     }

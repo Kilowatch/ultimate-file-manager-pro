@@ -4270,10 +4270,19 @@ WiFi 전용
 계속하시겠습니까?
 </string>
     <string name="download_subfolders">
-하위 폴더 다운로드
+하위 폴더 포함
 </string>
     <string name="download_subfolders_summary">
-대상의 모든 하위 폴더에서 재귀적으로 파일 다운로드
+모든 하위 폴더 내의 파일을 반복적으로 동기화합니다.
+</string>
+    <string name="instant_sync_channel_name">
+인스턴트 동기화 모니터
+</string>
+    <string name="instant_sync_monitoring_title">
+인스턴트 동기화 활성
+</string>
+    <string name="instant_sync_monitoring_text">
+새 파일과 업데이트된 파일에 대해 %1$d 폴더 모니터링
 </string>
     <string name="trigger_scheduled">
 예약됨

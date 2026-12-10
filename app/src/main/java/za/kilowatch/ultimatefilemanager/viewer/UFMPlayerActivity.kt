@@ -214,6 +214,7 @@ class UFMPlayerActivity : AppCompatActivity() {
     private var mpvSubTracks: List<PlayerTrackInfo> = emptyList()
     private var mpvSecondarySubId: Int? = null
     private var mpvChapters: List<ChapterInfo> = emptyList()
+    private var mpvAttemptedForCurrentTrack: Boolean = false
     private var sleepTimerManager: SleepTimerManager? = null
     private val historyRepository by lazy { PlaybackHistoryRepository(this) }
 
@@ -533,6 +534,7 @@ class UFMPlayerActivity : AppCompatActivity() {
 
     private val playbackCallback = object : UFMPlaybackService.PlaybackCallback {
         override fun onProgressUpdate(position: Long, duration: Long) {
+            if (activeEngineType == VideoEngineType.MPV_PRO) return
             if (!isTracking && !(isTv && isTvSeeking) && !isPiP) {
                 val effDur = if (duration > 0) duration else (playbackService?.duration ?: 0L)
                 if (effDur > 0) {
@@ -736,6 +738,18 @@ class UFMPlayerActivity : AppCompatActivity() {
         override fun onError(error: String) {
             runOnUiThread {
                 if (activeEngineType == VideoEngineType.MPV_PRO) return@runOnUiThread
+                val track = currentTrackInfo
+                if (
+                    track != null &&
+                    track.isVideo &&
+                    !mpvAttemptedForCurrentTrack &&
+                    MpvNativeBridge.isAvailable()
+                ) {
+                    android.util.Log.w("UFMPlayerActivity", "Standard Engine error ($error) — auto-switching to MPV Pro Engine")
+                    mpvAttemptedForCurrentTrack = true
+                    activateMpvEngineForTrack(track, overrideStartMs = playbackService?.currentPosition)
+                    return@runOnUiThread
+                }
                 bufferingLayout.visibility = View.GONE
                 if (!checkAndPromptCinemaAudioFallback(error)) {
                     Toast.makeText(this@UFMPlayerActivity, error, Toast.LENGTH_LONG).show()
@@ -859,6 +873,25 @@ class UFMPlayerActivity : AppCompatActivity() {
 
     private val progressUpdater = object : Runnable {
         override fun run() {
+            if (activeEngineType == VideoEngineType.MPV_PRO) {
+                val eng = activeVideoEngine
+                if (eng != null && !isTracking && !(isTv && isTvSeeking) && !isPiP) {
+                    val pos = eng.getCurrentPositionMs()
+                    val dur = eng.getDurationMs()
+                    if (dur > 0L) {
+                        seekBar.max = dur.toInt()
+                        if (isTv) {
+                            val skipMs = PlayerPreferencesManager.getSkipLengthMs(this@UFMPlayerActivity).toInt()
+                            val step = if (skipMs > 0) skipMs else (dur / 100).toInt().coerceIn(5_000, 60_000)
+                            seekBar.keyProgressIncrement = step
+                        }
+                        seekBar.progress = pos.toInt()
+                        updateTimeLabels(pos.toInt(), dur.toInt())
+                    }
+                }
+                handler.postDelayed(this, 500)
+                return
+            }
             val svc = playbackService
             if (svc != null && !isTracking && !(isTv && isTvSeeking) && !isPiP) {
                 val pos = svc.currentPosition
@@ -3490,12 +3523,14 @@ class UFMPlayerActivity : AppCompatActivity() {
 
     private fun initDualEngineForVideoTrack(trackInfo: QueueItem) {
         applyVaultSecurityFlags()
+        mpvAttemptedForCurrentTrack = false
         val preferred = PlayerPreferencesManager.getVideoEngineType(this)
         val mpvReady = MpvNativeBridge.isAvailable()
+        val autoDisabled = PlayerPreferencesManager.isMpvAutoDisabledOnDevice(this)
         if (!mpvReady) {
             android.util.Log.w("UFMPlayerActivity", "MPV Pro Engine unavailable: ${MpvNativeBridge.lastLoadError}")
         }
-        val useMpv = preferred == VideoEngineType.MPV_PRO && mpvReady
+        val useMpv = preferred == VideoEngineType.MPV_PRO && mpvReady && !autoDisabled
 
         // Ensure StandardVideoEngine adapter exists for Standard features (EQ/Boost/Screenshots/Zoom/AB)
         if (standardEngine == null) {
@@ -3506,7 +3541,9 @@ class UFMPlayerActivity : AppCompatActivity() {
             ).also { it.initialize(createEngineCallback()) }
         }
 
+        // Start from Standard baseline and automatically switch to MPV Pro when supported & healthy
         if (useMpv) {
+            mpvAttemptedForCurrentTrack = true
             activateMpvEngineForTrack(trackInfo, overrideStartMs = null)
         } else {
             activateStandardEngineForTrack(trackInfo)
@@ -3626,6 +3663,11 @@ class UFMPlayerActivity : AppCompatActivity() {
             if (activeEngineType != VideoEngineType.MPV_PRO || isTracking || (isTv && isTvSeeking) || isPiP) return
             if (durationMs > 0L) {
                 seekBar.max = durationMs.toInt()
+                if (isTv) {
+                    val skipMs = PlayerPreferencesManager.getSkipLengthMs(this@UFMPlayerActivity).toInt()
+                    val step = if (skipMs > 0) skipMs else (durationMs / 100).toInt().coerceIn(5_000, 60_000)
+                    seekBar.keyProgressIncrement = step
+                }
                 seekBar.progress = positionMs.toInt()
                 (seekBar as? EnhancedPlayerSeekBar)?.setDurationMs(durationMs)
                 updateTimeLabels(positionMs.toInt(), durationMs.toInt())
@@ -3674,6 +3716,7 @@ class UFMPlayerActivity : AppCompatActivity() {
 
         override fun onEngineFallbackRequired(reason: String) {
             android.util.Log.e("UFMPlayerActivity", "MPV Pro Engine fallback triggered: $reason")
+            PlayerPreferencesManager.setMpvAutoDisabledOnDevice(this@UFMPlayerActivity, true)
             Toast.makeText(
                 this@UFMPlayerActivity,
                 getString(R.string.player_mpv_unavailable_fallback),

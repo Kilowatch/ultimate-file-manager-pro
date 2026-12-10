@@ -4270,10 +4270,19 @@ Cambie a sincronización bidireccional si no desea eliminaciones.\n
 ¿Desea continuar?
 </string>
     <string name="download_subfolders">
-Descargar subcarpetas
+Incluir subcarpetas
 </string>
     <string name="download_subfolders_summary">
-Descargar archivos recursivamente de todas las subcarpetas en el destino
+Sincronizar archivos recursivamente dentro de todas las subcarpetas
+</string>
+    <string name="instant_sync_channel_name">
+Monitor de sincronización instantánea
+</string>
+    <string name="instant_sync_monitoring_title">
+Sincronización instantánea activa
+</string>
+    <string name="instant_sync_monitoring_text">
+Monitoreando las carpetas %1$d para archivos nuevos y actualizados
 </string>
     <string name="trigger_scheduled">
 Programado

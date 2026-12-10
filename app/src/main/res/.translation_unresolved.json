@@ -1845,7 +1845,8 @@
         "player_pic_gamma": "a8ab3d5805c9214bc66b794f599cbccd5a5958dc5a6a322ee81e3a68344c6db7",
         "player_hdr_tone_mapping": "c691ae818181b4b546ff00ed8f60627ad1f53a0cb5daacacda665eec3e04c454",
         "player_eq_title": "a8587fa1e2a74ff16ae72b94f2f674cdde12851934fe192fb83b86dfbe919034",
-        "player_action_audio_tuning": "0a1583e6d315424ad5b45fe49d956fed79f2b13856d59a347571fd4a2ecd553c"
+        "player_action_audio_tuning": "0a1583e6d315424ad5b45fe49d956fed79f2b13856d59a347571fd4a2ecd553c",
+        "instant_sync_channel_name": "e1504fdaf26b9f6f9420727c786775275bb1cc7adbff92ddf647cd92c8fafcb2"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",

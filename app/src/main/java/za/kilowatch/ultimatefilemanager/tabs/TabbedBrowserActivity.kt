@@ -635,6 +635,7 @@ class TabbedBrowserActivity : AppCompatActivity(),
                         }
                     }
                     syncActiveTabSelectionState()
+                    updateSortBadgeForActiveTab()
                 }
             }
         })
@@ -748,7 +749,42 @@ class TabbedBrowserActivity : AppCompatActivity(),
         updateBadgeAndBreadcrumbs(tab)
         updatePasteFab()
         syncActiveTabSelectionState()
+        updateSortBadgeForActiveTab()
         TabSessionManager.saveSession(this, tabs, tab.id)
+    }
+
+    private var observedSortBadgeFragment: NetworkBrowserFragment? = null
+
+    private fun updateSortBadgeForActiveTab() {
+        val frag = getActiveFragment()
+        if (observedSortBadgeFragment !== frag) {
+            observedSortBadgeFragment?.onSortBadgeChanged = null
+            observedSortBadgeFragment = null
+        }
+        val hasOverride = when (frag) {
+            is NetworkBrowserFragment -> {
+                observedSortBadgeFragment = frag
+                frag.onSortBadgeChanged = { overrideActive ->
+                    if (getActiveFragment() === frag) {
+                        applyTabbedSortBadgeTint(overrideActive)
+                    }
+                }
+                frag.hasActiveFolderSortOverride
+            }
+            else -> false
+        }
+        applyTabbedSortBadgeTint(hasOverride)
+    }
+
+    private fun applyTabbedSortBadgeTint(hasOverride: Boolean) {
+        if (!::btnSort.isInitialized) return
+        val isTv = za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)
+        val color = if (hasOverride) {
+            if (isTv) za.kilowatch.ultimatefilemanager.settings.ColorblindPalette.focusFill(this) else getColor(R.color.ufm_primary)
+        } else {
+            getColor(if (isTv) R.color.tv_text_primary else R.color.mobile_icon_tint)
+        }
+        btnSort.imageTintList = android.content.res.ColorStateList.valueOf(color)
     }
 
     private fun updateBadgeAndBreadcrumbs(tab: TabModel) {
@@ -783,6 +819,7 @@ class TabbedBrowserActivity : AppCompatActivity(),
         if (tab.id == activeTabId) {
             updateBreadcrumbs(tab)
             updatePasteFab()
+            updateSortBadgeForActiveTab()
         }
         TabSessionManager.saveSession(this, tabs, activeTabId ?: "")
     }

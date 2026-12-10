@@ -1512,8 +1512,11 @@
     <string name="sync_deletions_warning_title">⚠️ Destructive Operation</string>
     <string name="sync_deletions_warning_upload">⚠️ DESTRUCTIVE OPERATION\n\nWith "Sync deletions" enabled:\n• Files you delete from source are PERMANENTLY DELETED from destination on next sync\n• Only files previously uploaded by this profile are affected\n• Files placed manually in the destination are SAFE (not tracked)\n\nSwitch to Two-way sync if you do not want deletions.\n\nDo you want to continue?</string>
     <string name="sync_deletions_warning_download">⚠️ DESTRUCTIVE OPERATION\n\nWith "Sync deletions" enabled:\n• Files deleted from destination are PERMANENTLY DELETED from your phone on next sync\n• Only files previously downloaded by this profile are affected\n• Other files on your phone are SAFE (not tracked)\n\nSwitch to Two-way sync if you do not want deletions.\n\nDo you want to continue?</string>
-    <string name="download_subfolders">Download subfolders</string>
-    <string name="download_subfolders_summary">Recursively download files from all subfolders in the destination</string>
+    <string name="download_subfolders">Include subfolders</string>
+    <string name="download_subfolders_summary">Recursively sync files inside all subfolders</string>
+    <string name="instant_sync_channel_name">Instant Sync Monitor</string>
+    <string name="instant_sync_monitoring_title">Instant Sync Active</string>
+    <string name="instant_sync_monitoring_text">Monitoring %1$d folder(s) for new and updated files</string>
     <string name="trigger_scheduled">Scheduled</string>
 
     <!-- Advanced Sync Conflict Log -->

@@ -120,6 +120,8 @@ class AdvancedSyncActivity : AppCompatActivity() {
                     } else {
                         InstantSyncWatcher.stopWatching(updated.id)
                     }
+                    InstantSyncForegroundService.syncServiceState(applicationContext)
+                    AdvancedSyncScheduler.syncInstantFallback(applicationContext)
                     loadProfiles()
                     Toast.makeText(this, if (enabled) R.string.sync_enabled else R.string.sync_disabled, Toast.LENGTH_SHORT).show()
                 },
@@ -152,8 +154,13 @@ class AdvancedSyncActivity : AppCompatActivity() {
         val inputData = workDataOf("PROFILE_ID" to profile.id)
         val workRequest = OneTimeWorkRequestBuilder<AdvancedSyncWorker>()
             .setInputData(inputData)
+            .addTag("advanced_sync")
             .build()
-        WorkManager.getInstance(this).enqueue(workRequest)
+        WorkManager.getInstance(this).enqueueUniqueWork(
+            InstantSyncWatcher.instantWorkName(profile.id),
+            androidx.work.ExistingWorkPolicy.KEEP,
+            workRequest
+        )
         Toast.makeText(this, R.string.sync_now, Toast.LENGTH_SHORT).show()
     }
 
@@ -177,6 +184,8 @@ class AdvancedSyncActivity : AppCompatActivity() {
             repo.delete(profile.id)
             AdvancedSyncScheduler.cancelSync(this, profile.id)
             InstantSyncWatcher.stopWatching(profile.id)
+            InstantSyncForegroundService.syncServiceState(applicationContext)
+            AdvancedSyncScheduler.syncInstantFallback(applicationContext)
             loadProfiles()
             Toast.makeText(this, R.string.profile_deleted, Toast.LENGTH_SHORT).show()
         }
@@ -270,6 +279,8 @@ class AdvancedSyncActivity : AppCompatActivity() {
             } else {
                 InstantSyncWatcher.stopWatching(updated.id)
             }
+            InstantSyncForegroundService.syncServiceState(applicationContext)
+            AdvancedSyncScheduler.syncInstantFallback(applicationContext)
             loadProfiles()
             Toast.makeText(this, if (updated.enabled) R.string.sync_enabled else R.string.sync_disabled, Toast.LENGTH_SHORT).show()
         }

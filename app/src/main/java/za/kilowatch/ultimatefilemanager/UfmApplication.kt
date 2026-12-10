@@ -663,7 +663,9 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
             //    (avoids synchronous profile JSON disk reads and canonicalPath/exists stat calls on UI thread)
             try {
                 za.kilowatch.ultimatefilemanager.sync.advanced.InstantSyncWatcher.rewatchAll(this@UfmApplication)
-                Log.d(TAG, "InstantSyncWatcher watchers initialized (background)")
+                za.kilowatch.ultimatefilemanager.sync.advanced.InstantSyncForegroundService.syncServiceState(this@UfmApplication)
+                za.kilowatch.ultimatefilemanager.sync.advanced.AdvancedSyncScheduler.syncInstantFallback(this@UfmApplication)
+                Log.d(TAG, "InstantSyncWatcher watchers & monitor service initialized (background)")
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to initialize InstantSyncWatcher watchers", e)
             }

@@ -1548,8 +1548,21 @@ jpg, png, mp4
     <string name="sync_deletions_warning_title">⚠️ Operacja niszcząca</string>
     <string name="sync_deletions_warning_upload">⚠️ OPERACJA NISZCZĄCA\n\nGdy opcja „Synchronizuj usuwanie” jest włączona:\n• Pliki usunięte ze źródła są TRWALE USUWANE z miejsca docelowego przy następnej synchronizacji\n• Dotyczy to wyłącznie plików przesłanych wcześniej przez ten profil\n• Pliki umieszczone ręcznie w miejscu docelowym są BEZPIECZNE (nieśledzone)\n\nPrzełącz na synchronizację dwukierunkową, jeśli nie chcesz usuwać plików.\n\nCzy chcesz kontynuować?</string>
     <string name="sync_deletions_warning_download">⚠️ OPERACJA NISZCZĄCA\n\nGdy opcja „Synchronizuj usuwanie” jest włączona:\n• Pliki usunięte z miejsca docelowego są TRWALE USUWANE z telefonu przy następnej synchronizacji\n• Dotyczy to wyłącznie plików pobranych wcześniej przez ten profil\n• Pozostałe pliki na telefonie są BEZPIECZNE (nieśledzone)\n\nPrzełącz na synchronizację dwukierunkową, jeśli nie chcesz usuwać plików.\n\nCzy chcesz kontynuować?</string>
-    <string name="download_subfolders">Pobieraj podfoldery</string>
-    <string name="download_subfolders_summary">Rekurencyjnie pobieraj pliki ze wszystkich podfolderów w miejscu docelowym</string>
+    <string name="download_subfolders">
+Uwzględnij podfoldery
+</string>
+    <string name="download_subfolders_summary">
+Rekurencyjnie synchronizuj pliki we wszystkich podfolderach
+</string>
+    <string name="instant_sync_channel_name">
+Monitor natychmiastowej synchronizacji
+</string>
+    <string name="instant_sync_monitoring_title">
+Natychmiastowa synchronizacja aktywna
+</string>
+    <string name="instant_sync_monitoring_text">
+Monitorowanie %1$d folderów pod kątem nowych i zaktualizowanych plików
+</string>
     <string name="trigger_scheduled">Zaplanowana</string>
 
     <!-- Advanced Sync Conflict Log -->

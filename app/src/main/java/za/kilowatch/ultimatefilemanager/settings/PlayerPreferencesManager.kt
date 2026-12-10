@@ -384,6 +384,7 @@ object PlayerPreferencesManager {
     private const val KEY_BUTTONS_LANDSCAPE = "player_buttons_landscape"
     private const val KEY_BUTTONS_TV = "player_buttons_tv"
     private const val KEY_SHADERS_MANIFEST = "mpv_shaders_manifest"
+    private const val KEY_MPV_AUTO_DISABLED_ON_DEVICE = "mpv_auto_disabled_on_device"
 
     val HOLD_SPEED_OPTIONS = floatArrayOf(1.5f, 2.0f, 2.5f, 3.0f)
 
@@ -394,8 +395,23 @@ object PlayerPreferencesManager {
     }
 
     fun setVideoEngineType(context: Context, type: VideoEngineType) {
+        val editor = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_VIDEO_ENGINE_TYPE, type.value)
+        if (type == VideoEngineType.MPV_PRO) {
+            // Clear any prior auto-fallback flag when the user explicitly chooses MPV Pro Engine
+            editor.putBoolean(KEY_MPV_AUTO_DISABLED_ON_DEVICE, false)
+        }
+        editor.apply()
+    }
+
+    fun isMpvAutoDisabledOnDevice(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_MPV_AUTO_DISABLED_ON_DEVICE, false)
+    }
+
+    fun setMpvAutoDisabledOnDevice(context: Context, disabled: Boolean) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit().putString(KEY_VIDEO_ENGINE_TYPE, type.value).apply()
+            .edit().putBoolean(KEY_MPV_AUTO_DISABLED_ON_DEVICE, disabled).apply()
     }
 
     fun getDecoderMode(context: Context): DecoderMode {

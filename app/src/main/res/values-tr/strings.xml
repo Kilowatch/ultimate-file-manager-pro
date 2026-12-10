@@ -4270,10 +4270,19 @@ Silme işlemi istemiyorsanız İki Yönlü senkronizasyona geçin.\n
 Devam etmek istiyor musunuz?
 </string>
     <string name="download_subfolders">
-Alt klasörleri indir
+Alt klasörleri dahil et
 </string>
     <string name="download_subfolders_summary">
-Hedefteki tüm alt klasörlerdeki dosyaları özyinelemeli olarak indir
+Tüm alt klasörlerdeki dosyaları yinelemeli olarak senkronize edin
+</string>
+    <string name="instant_sync_channel_name">
+Anında Senkronizasyon Monitörü
+</string>
+    <string name="instant_sync_monitoring_title">
+Anında Senkronizasyon Etkin
+</string>
+    <string name="instant_sync_monitoring_text">
+Yeni ve güncellenmiş dosyalar için %1$d klasörleri izleniyor
 </string>
     <string name="trigger_scheduled">
 Zamanlanmış

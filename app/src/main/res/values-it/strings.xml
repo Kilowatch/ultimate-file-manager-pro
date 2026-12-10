@@ -4248,10 +4248,19 @@ Passa alla sincronizzazione bidirezionale se non desideri eliminazioni.\n
 Vuoi continuare?
 </string>
     <string name="download_subfolders">
-Scarica sottocartelle
+Includi sottocartelle
 </string>
     <string name="download_subfolders_summary">
-Scarica in modo ricorsivo i file da tutte le sottocartelle nella destinazione
+Sincronizza ricorsivamente i file all\'interno di tutte le sottocartelle
+</string>
+    <string name="instant_sync_channel_name">
+Monitoraggio della sincronizzazione istantanea
+</string>
+    <string name="instant_sync_monitoring_title">
+Sincronizzazione istantanea attiva
+</string>
+    <string name="instant_sync_monitoring_text">
+Monitoraggio delle %1$d cartelle per file nuovi e aggiornati
 </string>
     <string name="trigger_scheduled">
 Programmato

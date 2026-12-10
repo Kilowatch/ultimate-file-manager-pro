@@ -4254,10 +4254,19 @@ Med \"Synkronisera borttagningar\" aktiverat:\n
 Vill du byta till tvåvägssynkronisering om du inte vill fortsätta synkronisera?\n
 </string>
     <string name="download_subfolders">
-Ladda ner undermappar
+Inkludera undermappar
 </string>
     <string name="download_subfolders_summary">
-Ladda ner filer rekursivt från alla undermappar på destinationen
+Synkronisera filer rekursivt inuti alla undermappar
+</string>
+    <string name="instant_sync_channel_name">
+Instant Sync Monitor
+</string>
+    <string name="instant_sync_monitoring_title">
+Instant Sync aktiv
+</string>
+    <string name="instant_sync_monitoring_text">
+Övervakar %1$d mapp(ar) efter nya och uppdaterade filer
 </string>
     <string name="trigger_scheduled">
 Schemalagt

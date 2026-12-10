@@ -316,18 +316,69 @@ object SortFilterPreferenceManager {
         "local_" + sha256(localPath).take(40)
 
     /**
+     * Pure path normalizer for network/SMB remote paths.
+     * Converts backslashes to forward slashes, collapses repeated slashes, and trims
+     * leading/trailing whitespace and slashes.
+     */
+    fun normalizeNetworkPath(remotePath: String): String =
+        remotePath.trim().replace('\\', '/').replace(Regex("/+"), "/").trim('/')
+
+    /**
+     * Pure display label formatter for network/SMB paths shown in FolderSortManagerActivity
+     * and SortFilterSheet. Avoids trailing colons at share/server root.
+     */
+    fun formatNetworkDisplayPath(shareName: String, remotePath: String): String {
+        val clean = normalizeNetworkPath(remotePath)
+        return if (clean.isEmpty()) "$shareName/" else "$shareName/$clean"
+    }
+
+    /**
+     * Returns ordered ancestor paths for a network path from closest parent up to root ("").
+     * Returns an empty list if [remotePath] is already root.
+     */
+    fun parentPathsForNetworkPath(remotePath: String): List<String> {
+        val clean = normalizeNetworkPath(remotePath)
+        if (clean.isEmpty()) return emptyList()
+        val result = mutableListOf<String>()
+        var path = clean
+        while (path.contains('/')) {
+            path = path.substringBeforeLast('/')
+            if (path.isNotEmpty()) {
+                result.add(path)
+            }
+        }
+        result.add("") // share root / server root
+        return result
+    }
+
+    /**
      * Key for a network/online remote path within a specific share.
-     * Normalizes leading and trailing slashes so paths like "docker", "/docker",
-     * "docker/", and "/docker/" produce identical keys.
+     * Normalizes slashes so paths like "docker", "/docker", "\\docker\\",
+     * "docker/", and "/docker//" produce identical keys.
      */
     fun folderKey(shareId: String, remotePath: String): String {
-        val clean = remotePath.trim().trim('/')
+        val clean = normalizeNetworkPath(remotePath)
         return "net_" + sha256("$shareId:$clean").take(40)
     }
 
     /** Legacy unnormalized key helper for backward compatibility lookup. */
     fun legacyFolderKey(shareId: String, remotePath: String): String =
         "net_" + sha256("$shareId:$remotePath").take(40)
+
+    private fun networkExactKeyVariants(shareId: String, remotePath: String): List<String> {
+        val clean = normalizeNetworkPath(remotePath)
+        val keys = LinkedHashSet<String>()
+        keys.add(folderKey(shareId, clean))
+        keys.add(legacyFolderKey(shareId, remotePath))
+        if (clean.isEmpty()) {
+            keys.add(legacyFolderKey(shareId, "/"))
+        } else {
+            keys.add(legacyFolderKey(shareId, "/$clean"))
+            keys.add(legacyFolderKey(shareId, "$clean/"))
+            keys.add(legacyFolderKey(shareId, "/$clean/"))
+        }
+        return keys.toList()
+    }
 
     private fun sha256(input: String): String {
         val bytes = MessageDigest.getInstance("SHA-256").digest(input.toByteArray(Charsets.UTF_8))
@@ -518,6 +569,36 @@ object SortFilterPreferenceManager {
     }
 
     /**
+     * Removes any non-canonical legacy key variants for a network path so saving a canonical
+     * override never leaves duplicate legacy entries in FolderSortManagerActivity.
+     * MUST be called from [kotlinx.coroutines.Dispatchers.IO].
+     */
+    fun pruneLegacyNetworkKeys(context: Context, shareId: String, remotePath: String) {
+        val canonical = folderKey(shareId, remotePath)
+        for (variant in networkExactKeyVariants(shareId, remotePath)) {
+            if (variant != canonical && folderCache.containsKey(variant)) {
+                clearFolderSpecific(context, variant)
+            }
+        }
+    }
+
+    /**
+     * Remove the per-folder override for a path, including any legacy unnormalized key variants
+     * so legacy overrides cannot resurface after clearing.
+     * MUST be called from [kotlinx.coroutines.Dispatchers.IO].
+     */
+    fun clearFolderSpecificForPath(context: Context, path: String, shareId: String? = null) {
+        val keys = if (shareId != null) {
+            networkExactKeyVariants(shareId, path)
+        } else {
+            listOf(folderKey(path), legacyFolderKey(path)).distinct()
+        }
+        for (key in keys) {
+            clearFolderSpecific(context, key)
+        }
+    }
+
+    /**
      * Remove ALL per-folder overrides.
      * MUST be called from [kotlinx.coroutines.Dispatchers.IO].
      */
@@ -571,59 +652,21 @@ object SortFilterPreferenceManager {
 
     /**
      * Load sort/filter state for a network/remote path, resolving recursive overrides from parent folders.
-     * Handles canonical normalized keys, legacy unnormalized keys, and subpaths for server-mode SMB shares.
+     * Handles canonical normalized keys and legacy unnormalized keys without cross-share collisions.
      */
     fun loadForNetworkPath(context: Context, shareId: String, remotePath: String): SortFilterState? {
-        val cleanPath = remotePath.trim().trim('/')
-        val exactKey = folderKey(shareId, cleanPath)
-        val exactState = loadForFolder(context, exactKey)
-        if (exactState != null) {
-            return exactState
+        for (exactKey in networkExactKeyVariants(shareId, remotePath)) {
+            val state = loadForFolder(context, exactKey)
+            if (state != null) return state
         }
 
-        // Backward compatibility check for legacy unnormalized key (e.g. if saved with leading slash "/docker")
-        val legacyKey = legacyFolderKey(shareId, remotePath)
-        if (legacyKey != exactKey) {
-            val legacyState = loadForFolder(context, legacyKey)
-            if (legacyState != null) return legacyState
-        }
-
-        // Backward compatibility for server-mode SMB subpaths (e.g. if saved as "subfolder" instead of "share/subfolder")
-        if (cleanPath.contains('/')) {
-            val subPath = cleanPath.substringAfter('/')
-            val subKey = folderKey(shareId, subPath)
-            if (subKey != exactKey) {
-                val subState = loadForFolder(context, subKey)
-                if (subState != null) return subState
-            }
-        }
-
-        // Walk up parents of cleanPath (e.g. "docker/projects/src" -> "docker/projects" -> "docker")
-        var path = cleanPath
-        while (path.isNotEmpty() && path.contains('/')) {
-            val idx = path.lastIndexOf('/')
-            if (idx == -1) break
-            path = path.substring(0, idx)
-            val parentKey = folderKey(shareId, path)
-            val parentState = loadForFolder(context, parentKey)
-            if (parentState != null && parentState.isRecursive) {
-                return parentState
-            }
-            val legParentKey = legacyFolderKey(shareId, path)
-            if (legParentKey != parentKey) {
-                val legParentState = loadForFolder(context, legParentKey)
-                if (legParentState != null && legParentState.isRecursive) {
-                    return legParentState
+        // Walk up parents (e.g. "ShareA/projects/src" -> "ShareA/projects" -> "ShareA" -> "")
+        for (parentPath in parentPathsForNetworkPath(remotePath)) {
+            for (parentKey in networkExactKeyVariants(shareId, parentPath)) {
+                val parentState = loadForFolder(context, parentKey)
+                if (parentState != null && parentState.isRecursive) {
+                    return parentState
                 }
-            }
-        }
-
-        // Check share root / server root ("") if cleanPath wasn't already root
-        if (cleanPath.isNotEmpty()) {
-            val rootKey = folderKey(shareId, "")
-            val rootState = loadForFolder(context, rootKey)
-            if (rootState != null && rootState.isRecursive) {
-                return rootState
             }
         }
         return null
@@ -645,6 +688,19 @@ object SortFilterPreferenceManager {
      */
     fun hasFolderOverride(context: Context, path: String, shareId: String? = null): Boolean {
         return loadForPath(context, path, shareId) != null
+    }
+
+    /**
+     * Returns true ONLY if an override is stored directly on [path] (not inherited from a recursive parent).
+     */
+    fun hasExactFolderOverride(context: Context, path: String, shareId: String? = null): Boolean {
+        return if (shareId != null) {
+            networkExactKeyVariants(shareId, path).any { loadForFolder(context, it) != null }
+        } else {
+            val exact = folderKey(path)
+            val legacy = legacyFolderKey(path)
+            loadForFolder(context, exact) != null || (legacy != exact && loadForFolder(context, legacy) != null)
+        }
     }
 
     /**

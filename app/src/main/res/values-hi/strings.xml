@@ -4269,10 +4269,19 @@ GB
 क्या आप जारी रखना चाहते हैं?
 </string>
     <string name="download_subfolders">
-उपफ़ोल्डर डाउनलोड करें
+सबफ़ोल्डर शामिल करें
 </string>
     <string name="download_subfolders_summary">
-गंतव्य में सभी उपफ़ोल्डरों से फ़ाइलें पुनरावर्ती रूप से डाउनलोड करें
+सभी सबफ़ोल्डर्स के अंदर फ़ाइलों को पुनरावर्ती रूप से सिंक करें
+</string>
+    <string name="instant_sync_channel_name">
+त्वरित सिंक मॉनिटर
+</string>
+    <string name="instant_sync_monitoring_title">
+त्वरित सिंक सक्रिय
+</string>
+    <string name="instant_sync_monitoring_text">
+नई और अद्यतन फ़ाइलों के लिए %1$d फ़ोल्डर की निगरानी करना
 </string>
     <string name="trigger_scheduled">
 अनुसूचित

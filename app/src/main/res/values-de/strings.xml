@@ -4267,10 +4267,19 @@ Wechseln Sie zur bidirektionalen Synchronisation, wenn Sie keine Löschungen wü
 Möchten Sie fortfahren?
 </string>
     <string name="download_subfolders">
-Unterordner herunterladen
+Unterordner einschließen
 </string>
     <string name="download_subfolders_summary">
-Dateien rekursiv aus allen Unterordnern im Ziel herunterladen
+Dateien in allen Unterordnern rekursiv synchronisieren
+</string>
+    <string name="instant_sync_channel_name">
+Instant-Sync-Monitor
+</string>
+    <string name="instant_sync_monitoring_title">
+Sofortige Synchronisierung aktiv
+</string>
+    <string name="instant_sync_monitoring_text">
+Überwachen Sie %1$d Ordner auf neue und aktualisierte Dateien
 </string>
     <string name="trigger_scheduled">
 Geplant

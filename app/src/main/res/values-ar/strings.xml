@@ -4270,10 +4270,19 @@ JPG، بابوا نيو غينيا، MP4
 هل تريد المتابعة؟
 </string>
     <string name="download_subfolders">
-تنزيل المجلدات الفرعية
+تضمين المجلدات الفرعية
 </string>
     <string name="download_subfolders_summary">
-تنزيل الملفات بشكل متكرر من جميع المجلدات الفرعية في الوجهة
+مزامنة الملفات بشكل متكرر داخل كافة المجلدات الفرعية
+</string>
+    <string name="instant_sync_channel_name">
+مراقبة المزامنة الفورية
+</string>
+    <string name="instant_sync_monitoring_title">
+المزامنة الفورية نشطة
+</string>
+    <string name="instant_sync_monitoring_text">
+مراقبة %1$d المجلد (المجلدات) بحثًا عن الملفات الجديدة والمحدثة
 </string>
     <string name="trigger_scheduled">
 مجدول

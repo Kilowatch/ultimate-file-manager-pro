@@ -142,6 +142,15 @@ class NetworkBrowserFragment : Fragment() {
 
     private var folderSpecificShowHidden: Boolean? = null
     private var folderSpecificShowExtensions: Boolean? = null
+    private var folderSpecificGroupByDate: Boolean? = null
+    var hasActiveFolderSortOverride: Boolean = false
+        private set
+    var onSortBadgeChanged: ((Boolean) -> Unit)? = null
+
+    private fun effectiveGroupByDate(ctx: android.content.Context): Boolean {
+        return folderSpecificGroupByDate
+            ?: za.kilowatch.ultimatefilemanager.settings.DateGroupPreferenceManager.isEnabled(ctx)
+    }
 
     private val extensionVisibilityListener: () -> Unit = {
         activity?.runOnUiThread {
@@ -398,17 +407,60 @@ class NetworkBrowserFragment : Fragment() {
         applyLeftHandedFabSettings()
         applyToolbarIconVisibility()
         updatePasteFab()
-        if (::fileAdapter.isInitialized) {
+        if (::fileAdapter.isInitialized && ::share.isInitialized) {
             context?.let { ctx ->
-                val hasFolderOverride = ::share.isInitialized && za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.hasFolderOverride(ctx, currentPath, share.id)
-                val folderState = if (hasFolderOverride) za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.loadForPath(ctx, currentPath, share.id) else null
-                val savedMode = folderState?.viewMode ?: ViewModeManager.load(ctx)
-                val currentSpan = (recyclerFiles.layoutManager as? androidx.recyclerview.widget.GridLayoutManager)?.spanCount
-                val targetSpan = if (ViewModeManager.isGrid(savedMode)) ViewModeManager.spanCount(ctx, savedMode) else 1
-                if (fileAdapter.viewMode != savedMode || (ViewModeManager.isGrid(savedMode) && currentSpan != targetSpan)) {
-                    applyViewMode(savedMode)
-                } else {
-                    fileAdapter.notifyDataSetChanged()
+                val appCtx = ctx.applicationContext
+                val resumePath = currentPath
+                val resumeShareId = share.id
+                val prevEffectiveHidden = effectiveShowHidden()
+                val prevGroupedByDate = fileAdapter.isGroupedByDate
+                lifecycleScope.launch(Dispatchers.IO) {
+                    val loadedState = SortFilterPreferenceManager.loadForPath(appCtx, resumePath, resumeShareId)
+                        ?: SortFilterPreferenceManager.loadGlobal(appCtx)
+                    val hasOverride = SortFilterPreferenceManager.hasFolderOverride(appCtx, resumePath, resumeShareId)
+                    val savedMode = loadedState.viewMode ?: ViewModeManager.load(appCtx)
+                    withContext(Dispatchers.Main) {
+                        if (!isAdded || view == null || currentPath != resumePath) return@withContext
+                        val safeCtx = context ?: return@withContext
+                        val nextEffectiveHidden = if (hasOverride) loadedState.showHidden else za.kilowatch.ultimatefilemanager.settings.HiddenFilesManager.isShowHiddenFilesEnabled
+                        val nextGroupedByDate = if (hasOverride) loadedState.groupByDate else za.kilowatch.ultimatefilemanager.settings.DateGroupPreferenceManager.isEnabled(safeCtx)
+                        val changed = sortMode != loadedState.sortMode ||
+                            sortOrder != loadedState.sortOrder ||
+                            filterType != loadedState.filterType ||
+                            currentDateFilter != loadedState.dateFilter ||
+                            currentSizeFilter != loadedState.sizeFilter ||
+                            activeTagsFilter != loadedState.activeTags ||
+                            prevEffectiveHidden != nextEffectiveHidden ||
+                            prevGroupedByDate != nextGroupedByDate ||
+                            folderSpecificShowExtensions != (if (hasOverride) loadedState.showExtensions else null)
+                        sortMode = loadedState.sortMode
+                        sortOrder = loadedState.sortOrder
+                        filterType = loadedState.filterType
+                        currentDateFilter = loadedState.dateFilter
+                        currentSizeFilter = loadedState.sizeFilter
+                        activeTagsFilter = loadedState.activeTags
+                        folderSpecificShowHidden = if (hasOverride) loadedState.showHidden else null
+                        folderSpecificShowExtensions = if (hasOverride) loadedState.showExtensions else null
+                        folderSpecificGroupByDate = if (hasOverride) loadedState.groupByDate else null
+                        if (fileAdapter.showExtensionsOverride != folderSpecificShowExtensions) {
+                            fileAdapter.showExtensionsOverride = folderSpecificShowExtensions
+                        }
+                        if (fileAdapter.isGroupedByDate != nextGroupedByDate) {
+                            fileAdapter.isGroupedByDate = nextGroupedByDate
+                            syncDateGroupDecoration()
+                        }
+                        updateSortBadge(hasOverride)
+                        val currentSpan = (recyclerFiles.layoutManager as? androidx.recyclerview.widget.GridLayoutManager)?.spanCount
+                        val targetSpan = if (ViewModeManager.isGrid(savedMode)) ViewModeManager.spanCount(safeCtx, savedMode) else 1
+                        if (fileAdapter.viewMode != savedMode || (ViewModeManager.isGrid(savedMode) && currentSpan != targetSpan)) {
+                            applyViewMode(savedMode)
+                        }
+                        if (changed && currentFiles.isNotEmpty()) {
+                            performSearch(edtSearch?.text?.toString()?.trim() ?: "")
+                        } else {
+                            fileAdapter.notifyDataSetChanged()
+                        }
+                    }
                 }
             }
         }
@@ -421,6 +473,7 @@ class NetworkBrowserFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        onSortBadgeChanged = null
         tvHeaderFocusHintHelper?.dismiss()
         tvHeaderFocusHintHelper = null
         tvActionDrawer?.dismissSilently()
@@ -784,19 +837,28 @@ class NetworkBrowserFragment : Fragment() {
         if (!isTv) {
             view.findViewById<View>(R.id.btnViewToggle)?.setOnClickListener {
                 ViewModeManager.showSelectionDialog(requireContext(), fileAdapter.viewMode) { selectedMode ->
-                    val folderKey = SortFilterPreferenceManager.folderKey(share.id, currentPath)
-                    if (SortFilterPreferenceManager.hasFolderOverride(requireContext(), currentPath, share.id)) {
-                        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                            val state = SortFilterPreferenceManager.loadForPath(requireContext(), currentPath, share.id)
+                    val appCtx = requireContext().applicationContext
+                    val targetPath = currentPath
+                    val targetShareId = share.id
+                    val shareLabel = if (share.name.isNotEmpty()) share.name else share.host
+                    val folderKey = SortFilterPreferenceManager.folderKey(targetShareId, targetPath)
+                    lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                        val hasAnyOverride = SortFilterPreferenceManager.hasFolderOverride(appCtx, targetPath, targetShareId)
+                        if (hasAnyOverride) {
+                            val hasExact = SortFilterPreferenceManager.hasExactFolderOverride(appCtx, targetPath, targetShareId)
+                            val state = SortFilterPreferenceManager.loadForPath(appCtx, targetPath, targetShareId)
                             if (state != null) {
                                 SortFilterPreferenceManager.saveFolderSpecific(
-                                    requireContext(), folderKey, "${if (share.name.isNotEmpty()) share.name else share.host}:$currentPath",
-                                    state.copy(viewMode = selectedMode), isNetwork = true
+                                    appCtx, folderKey,
+                                    SortFilterPreferenceManager.formatNetworkDisplayPath(shareLabel, targetPath),
+                                    state.copy(viewMode = selectedMode, isRecursive = if (hasExact) state.isRecursive else false),
+                                    isNetwork = true
                                 )
+                                SortFilterPreferenceManager.pruneLegacyNetworkKeys(appCtx, targetShareId, targetPath)
                             }
+                        } else {
+                            ViewModeManager.save(appCtx, selectedMode)
                         }
-                    } else {
-                        ViewModeManager.save(requireContext(), selectedMode)
                     }
                     applyViewMode(selectedMode)
                 }
@@ -920,7 +982,6 @@ class NetworkBrowserFragment : Fragment() {
         )
 
         if (isTwinWindow) {
-            view.findViewById<View>(R.id.btnSort)?.visibility = View.GONE
             view.findViewById<View>(R.id.btnRefresh)?.visibility = View.GONE
 
             view.findViewById<View>(R.id.btnPillSelectAll)?.setOnClickListener {
@@ -1090,14 +1151,24 @@ class NetworkBrowserFragment : Fragment() {
                     activeTagsFilter = state.activeTags
                     folderSpecificShowHidden = if (hasFolderOverride) state.showHidden else null
                     folderSpecificShowExtensions = if (hasFolderOverride) state.showExtensions else null
+                    folderSpecificGroupByDate = if (hasFolderOverride) state.groupByDate else null
                     if (fileAdapter.showExtensionsOverride != folderSpecificShowExtensions) {
                         fileAdapter.showExtensionsOverride = folderSpecificShowExtensions
                         fileAdapter.notifyDataSetChanged()
                     }
-                    updateSortBadge(hasFolderOverride)
-                    if (fileAdapter.viewMode != viewModeToApply) {
-                        applyViewMode(viewModeToApply)
+                    context?.let { safeCtx ->
+                        val groupByDateNow = effectiveGroupByDate(safeCtx)
+                        if (fileAdapter.isGroupedByDate != groupByDateNow) {
+                            fileAdapter.isGroupedByDate = groupByDateNow
+                            syncDateGroupDecoration()
+                        }
+                        val currentSpan = (recyclerFiles.layoutManager as? androidx.recyclerview.widget.GridLayoutManager)?.spanCount
+                        val targetSpan = if (ViewModeManager.isGrid(viewModeToApply)) ViewModeManager.spanCount(safeCtx, viewModeToApply) else 1
+                        if (fileAdapter.viewMode != viewModeToApply || (ViewModeManager.isGrid(viewModeToApply) && currentSpan != targetSpan)) {
+                            applyViewMode(viewModeToApply)
+                        }
                     }
+                    updateSortBadge(hasFolderOverride)
 
                     progressBar.visibility = View.GONE
                     currentFiles = files
@@ -2639,19 +2710,28 @@ class NetworkBrowserFragment : Fragment() {
     fun openViewModeDialog() {
         val currentMode = if (::fileAdapter.isInitialized) fileAdapter.viewMode else ViewModeManager.load(requireContext())
         ViewModeManager.showSelectionDialog(requireContext(), currentMode) { selectedMode ->
-            val folderKey = SortFilterPreferenceManager.folderKey(share.id, currentPath)
-            if (SortFilterPreferenceManager.hasFolderOverride(requireContext(), currentPath, share.id)) {
-                lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                    val state = SortFilterPreferenceManager.loadForPath(requireContext(), currentPath, share.id)
+            val appCtx = requireContext().applicationContext
+            val targetPath = currentPath
+            val targetShareId = share.id
+            val shareLabel = if (share.name.isNotEmpty()) share.name else share.host
+            val folderKey = SortFilterPreferenceManager.folderKey(targetShareId, targetPath)
+            lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                val hasAnyOverride = SortFilterPreferenceManager.hasFolderOverride(appCtx, targetPath, targetShareId)
+                if (hasAnyOverride) {
+                    val hasExact = SortFilterPreferenceManager.hasExactFolderOverride(appCtx, targetPath, targetShareId)
+                    val state = SortFilterPreferenceManager.loadForPath(appCtx, targetPath, targetShareId)
                     if (state != null) {
                         SortFilterPreferenceManager.saveFolderSpecific(
-                            requireContext(), folderKey, "${if (share.name.isNotEmpty()) share.name else share.host}:$currentPath",
-                            state.copy(viewMode = selectedMode), isNetwork = true
+                            appCtx, folderKey,
+                            SortFilterPreferenceManager.formatNetworkDisplayPath(shareLabel, targetPath),
+                            state.copy(viewMode = selectedMode, isRecursive = if (hasExact) state.isRecursive else false),
+                            isNetwork = true
                         )
+                        SortFilterPreferenceManager.pruneLegacyNetworkKeys(appCtx, targetShareId, targetPath)
                     }
+                } else {
+                    ViewModeManager.save(appCtx, selectedMode)
                 }
-            } else {
-                ViewModeManager.save(requireContext(), selectedMode)
             }
             applyViewMode(selectedMode)
         }
@@ -2693,26 +2773,7 @@ class NetworkBrowserFragment : Fragment() {
         }
         wireTvIconBtn(view.findViewById(R.id.btnDrivePicker)) { onStoragePickerRequested?.invoke() }
         wireTvIconBtn(view.findViewById(R.id.btnSearchToggle)) { toggleSearch() }
-        wireTvIconBtn(view.findViewById(R.id.btnViewToggle)) {
-            val currentMode = if (::fileAdapter.isInitialized) fileAdapter.viewMode else ViewModeManager.load(requireContext())
-            ViewModeManager.showSelectionDialog(requireContext(), currentMode) { selectedMode ->
-                val folderKey = SortFilterPreferenceManager.folderKey(share.id, currentPath)
-                if (SortFilterPreferenceManager.hasFolderOverride(requireContext(), currentPath, share.id)) {
-                    lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                        val state = SortFilterPreferenceManager.loadForPath(requireContext(), currentPath, share.id)
-                        if (state != null) {
-                            SortFilterPreferenceManager.saveFolderSpecific(
-                                requireContext(), folderKey, "${if (share.name.isNotEmpty()) share.name else share.host}:$currentPath",
-                                state.copy(viewMode = selectedMode), isNetwork = true
-                            )
-                        }
-                    }
-                } else {
-                    ViewModeManager.save(requireContext(), selectedMode)
-                }
-                applyViewMode(selectedMode)
-            }
-        }
+        wireTvIconBtn(view.findViewById(R.id.btnViewToggle)) { openViewModeDialog() }
         // Update initial TV tint
         val btnSearch = view.findViewById<ImageView>(R.id.btnSearchToggle)
         btnSearch?.imageTintList = android.content.res.ColorStateList.valueOf(ColorblindPalette.denied(requireContext()))
@@ -2996,7 +3057,7 @@ class NetworkBrowserFragment : Fragment() {
             else if (file.isDirectory) true
             else za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.matchesExtension(ext, filterType)
 
-            val matchesDate = za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.matchesDate(file.lastModified, currentDateFilter)
+            val matchesDate = file.isDirectory || za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.matchesDate(file.lastModified, currentDateFilter)
             val matchesSize = za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.matchesSize(file.size, file.isDirectory, currentSizeFilter)
 
             matchesCategory && matchesDate && matchesSize
@@ -3047,17 +3108,7 @@ class NetworkBrowserFragment : Fragment() {
                     }
                 }
                 recyclerFiles.layoutManager = lm
-                
-                for (i in 0 until recyclerFiles.itemDecorationCount) {
-                    val dec = recyclerFiles.getItemDecorationAt(i)
-                    if (dec is za.kilowatch.ultimatefilemanager.storage.DateGroupStickyHeaderDecoration) {
-                        recyclerFiles.removeItemDecoration(dec)
-                    }
-                }
-                
-                if (fileAdapter.isGroupedByDate) {
-                    recyclerFiles.addItemDecoration(za.kilowatch.ultimatefilemanager.storage.DateGroupStickyHeaderDecoration(fileAdapter, 3))
-                }
+                syncDateGroupDecoration()
 
                 view?.findViewById<ImageView>(R.id.btnViewToggle)?.setImageResource(ViewModeManager.iconRes(mode))
                 recyclerFiles.adapter = fileAdapter
@@ -3097,12 +3148,13 @@ class NetworkBrowserFragment : Fragment() {
         sheet.currentDateFilter = currentDateFilter
         sheet.currentSizeFilter = currentSizeFilter
         sheet.isSearchMode = isSearchActive
-        sheet.currentGroupByDate = za.kilowatch.ultimatefilemanager.settings.DateGroupPreferenceManager.isEnabled(ctx)
+        sheet.currentGroupByDate = effectiveGroupByDate(ctx)
         sheet.activeTags = activeTagsFilter
 
+        val shareLabel = if (share.name.isNotEmpty()) share.name else share.host
         val folderKey = za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.folderKey(share.id, currentPath)
         sheet.currentFolderKey = folderKey
-        sheet.currentFolderDisplayPath = "${if (share.name.isNotEmpty()) share.name else share.host}:$currentPath"
+        sheet.currentFolderDisplayPath = za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.formatNetworkDisplayPath(shareLabel, currentPath)
         val hasFolderOverride = za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.hasFolderOverride(ctx, currentPath, share.id)
         sheet.currentScope = if (hasFolderOverride)
             za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.Scope.FOLDER
@@ -3136,14 +3188,21 @@ class NetworkBrowserFragment : Fragment() {
             if (scope == za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.Scope.GLOBAL) {
                 folderSpecificShowHidden = null
                 folderSpecificShowExtensions = null
+                folderSpecificGroupByDate = null
                 za.kilowatch.ultimatefilemanager.settings.HiddenFilesManager.isShowHiddenFilesEnabled = showHidden
                 za.kilowatch.ultimatefilemanager.settings.ScrollingTextPreferenceManager.setShowFileExtensions(ctx, showExtensions)
+                if (groupByDate != za.kilowatch.ultimatefilemanager.settings.DateGroupPreferenceManager.isEnabled(ctx)) {
+                    za.kilowatch.ultimatefilemanager.settings.DateGroupPreferenceManager.setEnabled(ctx, groupByDate)
+                }
             } else {
                 folderSpecificShowHidden = showHidden
                 folderSpecificShowExtensions = showExtensions
+                folderSpecificGroupByDate = groupByDate
             }
             if (::fileAdapter.isInitialized) {
                 fileAdapter.showExtensionsOverride = folderSpecificShowExtensions
+                fileAdapter.isGroupedByDate = effectiveGroupByDate(ctx)
+                syncDateGroupDecoration()
                 fileAdapter.notifyDataSetChanged()
             }
 
@@ -3156,25 +3215,33 @@ class NetworkBrowserFragment : Fragment() {
                     sizeFilter = sizeFilter,
                     showExtensions = if (scope == za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.Scope.FOLDER) showExtensions else null
                 )
+                val targetPath = currentPath
+                val targetShareId = share.id
+                val appCtx = ctx.applicationContext
                 lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
                     if (scope == za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.Scope.FOLDER) {
                         za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.saveFolderSpecific(
-                            ctx, folderKey, "${if (share.name.isNotEmpty()) share.name else share.host}:$currentPath", state, isNetwork = true)
+                            appCtx, folderKey,
+                            za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.formatNetworkDisplayPath(shareLabel, targetPath),
+                            state, isNetwork = true
+                        )
+                        za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.pruneLegacyNetworkKeys(
+                            appCtx, targetShareId, targetPath
+                        )
                     } else {
-                        za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.saveGlobal(ctx, state)
-                        ViewModeManager.save(ctx, selectedViewMode)
-                        za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.clearFolderSpecific(ctx, folderKey)
+                        za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.saveGlobal(appCtx, state)
+                        ViewModeManager.save(appCtx, selectedViewMode)
+                        za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.clearFolderSpecificForPath(
+                            appCtx, targetPath, targetShareId
+                        )
                     }
-                    val hasFolderOverrideNow = za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.hasFolderOverride(ctx, currentPath, share.id)
+                    val hasFolderOverrideNow = za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.hasFolderOverride(appCtx, targetPath, targetShareId)
                     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-                        updateSortBadge(hasFolderOverrideNow)
+                        if (isAdded && view != null && currentPath == targetPath) {
+                            updateSortBadge(hasFolderOverrideNow)
+                        }
                     }
                 }
-            }
-
-            if (groupByDate != za.kilowatch.ultimatefilemanager.settings.DateGroupPreferenceManager.isEnabled(ctx)) {
-                za.kilowatch.ultimatefilemanager.settings.DateGroupPreferenceManager.setEnabled(ctx, groupByDate)
-                fileAdapter.isGroupedByDate = groupByDate
             }
 
             applyViewMode(selectedViewMode)
@@ -3183,10 +3250,27 @@ class NetworkBrowserFragment : Fragment() {
         sheet.show(parentFragmentManager, za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.TAG)
     }
 
+    private fun syncDateGroupDecoration() {
+        if (!::recyclerFiles.isInitialized || !::fileAdapter.isInitialized) return
+        for (i in recyclerFiles.itemDecorationCount - 1 downTo 0) {
+            val dec = recyclerFiles.getItemDecorationAt(i)
+            if (dec is za.kilowatch.ultimatefilemanager.storage.DateGroupStickyHeaderDecoration) {
+                recyclerFiles.removeItemDecoration(dec)
+            }
+        }
+        if (fileAdapter.isGroupedByDate) {
+            recyclerFiles.addItemDecoration(
+                za.kilowatch.ultimatefilemanager.storage.DateGroupStickyHeaderDecoration(fileAdapter, 3)
+            )
+        }
+    }
+
     /**
      * Tints the sort icon when a folder-specific sort override is active.
      */
     private fun updateSortBadge(hasFolderOverride: Boolean) {
+        hasActiveFolderSortOverride = hasFolderOverride
+        onSortBadgeChanged?.invoke(hasFolderOverride)
         val ctx = context ?: return
         val btn = view?.findViewById<android.widget.ImageView>(R.id.btnSort) ?: return
         val isTv = za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(ctx)

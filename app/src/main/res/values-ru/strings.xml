@@ -4270,10 +4270,19 @@ jpg, png, mp4
 Продолжить?
 </string>
     <string name="download_subfolders">
-Скачивать подпапки
+Включить подпапки
 </string>
     <string name="download_subfolders_summary">
-Рекурсивно скачивать файлы из всех подпапок в назначении
+Рекурсивно синхронизировать файлы во всех подпапках.
+</string>
+    <string name="instant_sync_channel_name">
+Монитор мгновенной синхронизации
+</string>
+    <string name="instant_sync_monitoring_title">
+Мгновенная синхронизация активна
+</string>
+    <string name="instant_sync_monitoring_text">
+Мониторинг папок %1$d на наличие новых и обновленных файлов
 </string>
     <string name="trigger_scheduled">
 По расписанию

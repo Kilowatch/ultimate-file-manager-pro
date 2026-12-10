@@ -1,278 +1,220 @@
-# Implementation Plan: Root Storage Reliability on Android 17+ & Rooted Emulator Test Environment
+# Implementation Plan: SMB Sort & Filter Enforcement and Advanced Sync New-File Triggering
 
 ## Goals
-Deliver every requirement from `.plans/spec.md` and `.plans/clarifications.md`:
-1. **Fix Root Storage empty-folder & Android 17+ listing failures** across Magisk, KernelSU/KSU-Next, APatch, and standard `su` (fixing silent `Success(emptyList())` on unparseable `ls -la`, discarded entries on partial SELinux exit codes, uncaptured `stderr`, directory-symlink listing, `stat` BusyBox `%N` traps & per-file fork storms, and `SafFile.cleanSafPath("/") == ""`).
-2. **Make Root Storage file operations & container navigation reliable** across Mobile Standalone, Tabbed, and Twin Window modes (copy, move, delete bypassing Recycle Bin, rename, create, open/stage without hardcoded `su` or 0-byte truncation, chmod/properties, breadcrumbs, drive picker, and tab session preservation).
-3. **Accurate 3-state Root Status & Diagnostics**:
-   - Distinguish **Not Rooted**, **Root Detected (Not Granted)**, and **Rooted (Access Granted)** passively on About open, with tap-to-probe on Mobile and passive-only TV Root Status on Android TV About (preserving Mobile-only Root Storage `SEC-POLICY`).
-   - Add concise technical diagnostics + **Copy Diagnostics** button in About Root Status dialog and Root Storage error state.
-   - Allow requesting & auto-enabling Root Access directly from the Root Storage error state when the Settings toggle is OFF, and stop locking out KernelSU/APatch/hidden-Magisk users in Settings.
-4. **Provision a repeatable Android 17 rooted emulator environment** in `F:\Share\UFM\Emulator` using the local Android Studio SDK (`system-images;android-37.0;google_apis;x86_64` with `adb root` + grant/deny test toggles + optional Magisk `rootAVD` patch script), with large AVD/image artifacts excluded in `.gitignore`.
+Satisfy all Functional Requirements (`FR-01`–`FR-14`), Non-Functional Requirements (`NFR-01`–`NFR-04`), and Success Criteria in [spec.md](file:///F:/Share/UFM/.plans/spec.md), incorporating all confirmed decisions from [clarifications.md](file:///F:/Share/UFM/.plans/clarifications.md):
+1. **SMB Sort & Filters:** Consistently load, apply, persist, and clear global and per-folder `SortFilterState` (sort mode, sort order, file-type filter, date filter, size filter, tags, show-hidden, group-by-date, view mode, show-extensions, and recursive subfolder inheritance) on SMB servers in both Server mode and Share mode across Standalone, Tabbed, and Twin Window browsers on Mobile and Android TV.
+2. **Advanced Sync New-File Triggering:** Reliably detect and synchronize brand-new and modified/overwritten files across root and nested subfolders (including newly created subfolders) in instant/real-time mode (foreground, background, app-closed, and post-reboot) and scheduled/interval mode, across `upload`, `download`, `twoway`, and local-to-local profiles.
 
 ---
 
 ## Architecture Overview
 
-```mermaid
-flowchart TD
-    UI["FileBrowserActivity / FileBrowserFragment\n(Standalone, Tabbed, Twin Window - Mobile Only)"]
-    About["AboutActivity (nonfoss + foss)\nMobile (passive + tap-to-probe) & TV (passive only)"]
-    Settings["SettingsActivity (Mobile Only)\nRoot Toggle + Never Lock Out Hidden Root"]
+### Part 1: SMB Sort & Filter Pipeline
+Root-cause analysis uncovered four systemic defects:
+1. **Stale path & coroutine race (`NetworkBrowserActivity.kt:3611–3634`):** `loadDirectory(targetPath)` loaded per-folder sort settings using `currentPath` (the *previous* folder) in a separate uncancelled coroutine racing against `loadJob`. Moving sort/filter loading *inside* `loadJob` using `targetPath` and committing it atomically with `navGuard.commitSuccess(...)` before `applyData()` eliminates both bugs.
+2. **Directory/Share wipeout on `dateFilter` (`NetworkBrowserActivity.kt:3929`, `NetworkBrowserFragment.kt:2999`):** SMB Server-mode root shares have `lastModified = 0L`, and `matchesDate()` rejects `lastModified <= 0L`. Exempting `isDirectory` from `matchesDate` (matching `matchesCategory`, `matchesSize`, and `activeTags`) protects both SMB shares and directories.
+3. **Key resolution & inheritance ambiguity (`SortFilterPreferenceManager.kt`):**
+   - Path normalization will normalize backslashes and repeated slashes (`\\` → `/`, `/+` → `/`).
+   - Recursive parent walk will check both canonical and legacy leading-slash parent keys; the unsafe pre-parent-walk `substringAfter('/')` fallback will be fixed so a non-recursive root share `"Movies"` cannot hijack `"ShareA/Movies"`.
+   - Separating `hasExactFolderOverride(...)` from `hasFolderOverride(...)` (exact or inherited) prevents view-mode toggles from cloning parent recursive rules onto child folders and allows `Scope.GLOBAL` clearing to remove exact + legacy keys cleanly.
+4. **UI Container Parity:**
+   - **Standalone (`NetworkBrowserActivity`):** Fix `presentDisplayFiles()` (`effectiveShowHidden()`), per-folder `groupByDate` load/save, `onResume()` reload, `onToggleHidden()` with folder overrides, and `performSearch()` `isTvRoot`.
+   - **Tabbed & Twin Window (`NetworkBrowserFragment` + `TabbedBrowserActivity`):** Keep `R.id.btnSort` accessible in Twin Window (`isTwinWindow == true`, matching `FileBrowserFragment`), propagate active folder override badge state to `TabbedBrowserActivity`, and apply the same `groupByDate`, `onResume()`, and clear-override fixes with zero Activity casts.
 
-    Engine["RootShellWrapper\n- libsu Shell (mount-master -> standard fallback)\n- Separate stdout/stderr capture (.to(out, err))\n- Batched stat -> command ls -la / fallback\n- Partial-error tolerance + parse-failure detection\n- Resolved su path + safe stream wrapper"]
-    Parser["RootListingParser (Pure Kotlin / JUnit)\n- Batched stat builder (no %N trap)\n- Resilient ls -la parser (Toybox/BusyBox/SELinux/ANSI)\n- Symlink-dir resolution + real timestamps\n- Parse-failure vs genuinely-empty detection"]
-    Detector["RootDetector + RootAccessState\n- 3 states: NOT_ROOTED / DETECTED_NOT_GRANTED / GRANTED\n- No busybox false positive\n- RootDiagnostics snapshot for UI & Copy"]
-
-    UI --> Engine
-    UI --> Detector
-    About --> Detector
-    Settings --> Detector
-    Settings --> Engine
-    Engine --> Parser
-```
-
-### Key Architectural Decisions
-1. **Separate `stdout` & `stderr` capture in `RootShellWrapper`**: Use `shell.newJob().add(cmd).to(stdout, stderr).exec()` (never `FLAG_REDIRECT_STDERR` globally) so `stat`/`ls` stdout stays unpolluted while `stderr` accurately drives `PERMISSION_DENIED`, `TIMEOUT`, and `RootDiagnostics`.
-2. **Fast, resilient 2-tier root listing**:
-   - **Tier 1 (Primary):** Single batched `stat` invocation (passing glob matches or `find -maxdepth 1` without per-file `$()` subshells, avoiding BusyBox literal `%N` by printing `$f` directly + `readlink "$f"` only for symlinks, and resolving `[ -d "$f" ]` for directory symlinks).
-   - **Tier 2 (Fallback):** `LC_ALL=C command ls -la '<safePath>/'` (trailing `/` so symlinked directories like `/etc`, `/bin`, `/vendor` list their contents; `command ls` bypasses color aliases; strip ANSI escapes defensively; parse both ISO and classic dates + partial `?` lines).
-   - **Partial-error tolerance:** If stdout yields valid parsed entries even when exit code is non-zero (common on Android 14–17 `/` or `/proc` due to 1–2 SELinux-restricted mounts), return `RootListResult.Success(parsed)`.
-   - **Never fake empty on parse failure:** If `ls -la` returns non-empty output (excluding `total ...`, `.`, `..`) yet 0 entries parse, return `RootListResult.Failure(RootFailureReason.PARSE_FAILED, ...)` with a sanitized stdout/stderr sample instead of `Success(emptyList())`.
-3. **Preserve `SafFile.cleanSafPath("/") == "/"`**: Fix `SafFile.kt:103` so root path `/` is never stripped to `""`, resolving Tabbed Mode, Twin Window, and Drive Picker silent fallbacks to Internal Storage.
-4. **Safe Root Streams & Staging**: Resolve the active `su` executable path (via `which su` inside the active root shell or known paths fallback) instead of hardcoded `"su"`, check stream process exit codes & drain stderr on close, and wait for process exit in `RootStagingManager` before `mv` to eliminate 0-byte truncation and write/rename races.
-5. **Preserve Mobile-Only Root Storage `SEC-POLICY` (Q1)**: Keep `RootPreferenceManager.isRootEnabled` returning `false` on Android TV; add passive-only Root Status card to both `activity_about_tv.xml` files (`main` and `foss`) using standard TV card/dialog focus styling (`dialog_support_message_tv.xml`, `selector_tv_card`, `selector_tv_button_yellow`, `ColorblindPalette`).
-6. **Self-Contained Emulator Workspace in `F:\Share\UFM\Emulator`**: Store AVD data under `F:\Share\UFM\Emulator\avd` via `ANDROID_AVD_HOME`, target `system-images;android-37.0;google_apis;x86_64` (Android 17, verified available in local SDK), provide PowerShell scripts for setup, launch, root grant/deny simulation, UFM APK deployment/testing, and optional `rootAVD` Magisk patching.
+### Part 2: Advanced Sync Reliable New-File Detection & Subfolder Sync
+Root-cause analysis uncovered five systemic defects:
+1. **Non-recursive `FileObserver` & missing `CLOSE_WRITE` (`InstantSyncWatcher.kt`):** Upgrade from one `FileObserver` per profile to a per-profile recursive directory watch map (bounded by a 256-directory safety cap to respect Android's `inotify` limits), adding `FileObserver.CLOSE_WRITE`, `DELETE_SELF`, and `MOVE_SELF`. Dynamically attach child observers when new subdirectories are created/moved in, detach on delete/move-out, and watch the correct local root(s) by direction (`upload` → `localUri`, local `download` → `destLocalUri`, local `twoway` → both, remote `download` → none).
+2. **Dropped triggers on constraints (`InstantSyncWatcher.kt:351–360`):** Remove early `return` drops for low battery and non-Wi-Fi; instead attach WorkManager `Constraints` (`setRequiresBatteryNotLow(true)` + `UNMETERED`/`CONNECTED`/`NOT_REQUIRED` as appropriate) so triggers defer cleanly until constraints are met. Check both `instant_sync_<id>` and `advanced_sync_<id>` work states to prevent concurrent execution of the same profile.
+3. **Background / App-Closed Survival (Q3):** Introduce a lightweight `InstantSyncForegroundService` (`foregroundServiceType="dataSync"`, silent `IMPORTANCE_MIN` notification channel, `START_STICKY`) started only when ≥1 enabled instant-sync profile exists and stopped automatically when none remain, backed by a WorkManager `ContentUriTrigger` + periodic catch-up fallback (`InstantSyncFallbackWorker`) in case an OEM battery killer terminates the service, plus restoration from `BootReceiver`.
+4. **Subfolder Sync & Modified-File Detection (`AdvancedSyncWorker.kt`):** Generalize `profile.downloadSubfolders` ("Include subfolders") across all 6 sync methods (`doUpload`, `doDownload`, `doTwoway`, `doLocalUpload`, `doLocalDownload`, `doLocalTwoway`). Index files by normalized `relativePath` (fixing the `doDownload` flat-name comparison bug and `syncedFileHashes` collisions), create missing remote/local parent directories, fix `doLocalDownload` overwriting `profile.direction`, honor `conflictStrategy` and modified-file mtime/size checks in `twoway`, guard `lastMod > 0L` in `passesSizeAgeFilters`, and ensure `InstantSyncWatcher.onSyncCompleted` runs in a `finally` block for *both* local and remote sync paths.
+5. **UI & Localization (`AdvancedSyncEditActivity` + Mobile/TV XML + `strings.xml`):** Make `layoutDownloadSubfolders` visible for all sync directions, default to ON (`true`) for new profiles, update the English label/summary strings to "Include subfolders", clean stale keys from all 18 non-English `values-*/strings.xml`, and run `python -u translate_strings.py verify`.
 
 ---
 
 ## Files to Create
 
-### `F:\Share\UFM\Emulator\setup-emulator.ps1` — Provision Android 17 Rooted AVD
-- **What:** Checks Android Studio SDK (`ANDROID_HOME` / `LOCALAPPDATA\Android\Sdk`), installs `system-images;android-37.0;google_apis;x86_64` (with fallback flag for `android-36`), accepts licenses, and creates AVD `UFM_Root_API37` inside `F:\Share\UFM\Emulator\avd` (`ANDROID_AVD_HOME=F:\Share\UFM\Emulator\avd`) with hardware profile `pixel_8`, 4GB RAM, 8GB userdata.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/sync/advanced/InstantSyncForegroundService.kt` — Persistent Instant Sync Monitor Service
+- **What:** Lightweight foreground `Service` that keeps `InstantSyncWatcher` `FileObserver` trees alive when UFM is backgrounded or closed, as long as at least one enabled instant-sync profile exists (for `upload`, `twoway`, or local-to-local profiles).
+- **Key details:**
+  - `foregroundServiceType="dataSync"`, `START_STICKY`.
+  - Notification channel: `CHANNEL_ID = "instant_sync_monitor_channel"`, `IMPORTANCE_MIN` (silent, no badge), `NOTIFICATION_ID = 2999`. Tap opens `AdvancedSyncActivity`.
+  - Companion helper `syncServiceState(context: Context)`: inspects `AdvancedSyncProfileRepository` on a background thread; starts service (wrapping `startForegroundService` in `try/catch` for Android 12+ `ForegroundServiceStartNotAllowedException`) if ≥1 watchable instant-sync profile is enabled, or calls `stopService` if 0 exist.
+  - `onStartCommand`: calls `startForeground(...)` immediately, then invokes `InstantSyncWatcher.rewatchAll(applicationContext)` on a background thread.
+  - `onDestroy`: releases watchers only if no watchable instant-sync profiles remain enabled.
 
-### `F:\Share\UFM\Emulator\launch-emulator.ps1` — Launch & Verify Rooted Emulator
-- **What:** Launches `UFM_Root_API37` with `ANDROID_AVD_HOME=F:\Share\UFM\Emulator\avd`, `-writable-system` (optional switch for Magisk/remount tests), waits for `sys.boot_completed=1`, runs `adb root`, verifies `su 0 id` / `uid=0(root)`, and prints ADB status.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/sync/advanced/InstantSyncFallbackWorker.kt` — WorkManager ContentUriTrigger & Catch-Up Worker
+- **What:** `CoroutineWorker` scheduled by `AdvancedSyncScheduler` whenever ≥1 watchable instant-sync profile is enabled, acting as an OEM-resilient safety net if `InstantSyncForegroundService` is killed.
+- **Key details:**
+  - Triggered via WorkManager `Constraints.Builder().addContentUriTrigger(MediaStore.Files.getContentUri("external"), true)` (API 24+) and a 15-minute periodic catch-up work request (`"instant_sync_fallback_periodic"`).
+  - On execution: re-ensures `InstantSyncForegroundService.syncServiceState(applicationContext)` (best-effort) and dispatches `InstantSyncWatcher.triggerCatchUpForEnabledProfiles(applicationContext)` (which enqueues constrained `AdvancedSyncWorker` runs for watchable instant-sync profiles if not already running) and re-arms the `ContentUriTrigger` one-shot request.
 
-### `F:\Share\UFM\Emulator\toggle-root-test.ps1` — Simulate Root Granted / Denied & Deploy UFM
-- **What:** Helper script supporting `-Mode granted|denied|status` to test both root-granted and root-denied flows on the emulator, plus `-InstallApk <path>` to build/install and launch UFM directly for verification.
+### `app/src/test/java/za/kilowatch/ultimatefilemanager/storage/SmbSortFilterNormalizationTest.kt` — Unit Tests for SMB Path Key & Override Logic
+- **What:** Pure JUnit tests (no `android.util.Log` calls in tested helpers) verifying SMB path normalization (`\`, `//`, leading/trailing `/`, empty root), `formatNetworkDisplayPath`, parent-walk ordering, and non-collision between `"ShareA/Movies"` and root share `"Movies"`.
 
-### `F:\Share\UFM\Emulator\patch-magisk-rootavd.ps1` — Optional Magisk Patching Helper
-- **What:** Optional repeatable helper that downloads/runs `rootAVD` against the `android-37.0;google_apis;x86_64` ramdisk in `F:\Share\UFM\Emulator\tmp\rootAVD` and installs Magisk Manager APK so developers can also test real interactive Magisk superuser grant/deny popups.
-
-### `F:\Share\UFM\Emulator\README.md` — Emulator Testing Guide
-- **What:** Step-by-step guide for creating, launching, toggling root-granted vs. root-denied, optional Magisk patching, and verifying all UFM Root Storage acceptance criteria on Android 17.
+### `app/src/test/java/za/kilowatch/ultimatefilemanager/sync/advanced/AdvancedSyncDecisionTest.kt` — Unit Tests for Sync Change Detection & Relative Path Helpers
+- **What:** Pure JUnit tests verifying relative path normalization, `needsSync` decision logic (new files, modified size, newer mtime, equal files), `twoway` conflict strategy resolution (`skip`, `newest`, `keep_local`, `keep_remote`), `lastMod == 0L` age filter guard, and watchable direction selection.
 
 ---
 
 ## Files to Modify
 
-### 1. Root Engine & Data Model
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/RootListingParser.kt`
-- **What:** Upgrade `RootFailureReason`, `RootListResult`, command builder, and `stat`/`ls` parsers.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/SortFilterPreferenceManager.kt` — SMB Path Normalization, Exact vs Inherited Overrides & Clean Clearing
+- **What:** Fix key normalization, parent-walk lookup, and legacy key cleanup for network/SMB paths.
 - **Key details:**
-  - Add `PARSE_FAILED` and `ROOT_DISABLED` to `RootFailureReason`.
-  - Add `data class RootDiagnostics(...)` (pure Kotlin, zero `android.util.Log` imports so plain JUnit runs cleanly).
-  - Refactor `buildStatListCommand(path)` (lines 66–89): avoid BusyBox literal `%N` trap by never relying on `%N` for filenames (print `$f` directly, and for symlinks append `readlink "$f"`), use `[ -d "$f" ]` for directory symlinks, handle empty directories cleanly without printing unexpanded globs.
-  - Fix `parseStatOutput` (lines 95–163): do not strip legitimate filename quotes unconditionally; only split `" -> "` when `isSymlink` is true; ignore literal `%N`.
-  - Upgrade `parseLsOutput` (lines 40–50, 169–220): strip ANSI escape sequences; tolerate missing link count or `?` metadata columns on partial SELinux errors; parse actual ISO & classic timestamps instead of hardcoding `nowMs`; accept optional symlink-dir resolution map so directory symlinks are marked `isDir = true`.
-  - Add `hasUnparsedNonTrivialLines(lines: List<String>, parsedCount: Int): Boolean` to distinguish genuinely empty directories from parse failures.
+  - Extract pure helper `normalizeNetworkPath(remotePath: String): String` (replaces `\` with `/`, collapses `/+` to `/`, trims whitespace and leading/trailing `/`) and `formatNetworkDisplayPath(shareName: String, remotePath: String): String` (returns `"$shareName/"` for root, `"$shareName/$clean"` otherwise).
+  - Update `folderKey(shareId, remotePath)` (L323–326) to use `normalizeNetworkPath`.
+  - Fix `loadForNetworkPath` (L576–630):
+    1. Exact match `folderKey(shareId, cleanPath)` and legacy unnormalized variants (`legacyFolderKey(shareId, remotePath)`, `"/$cleanPath"`).
+    2. Recursive parent walk (`"a/b/c"` → `"a/b"` → `"a"`): check canonical `folderKey(shareId, parent)` AND legacy `legacyFolderKey(shareId, "/$parent")` for `isRecursive == true`.
+    3. Recursive root check: `folderKey(shareId, "")` AND `legacyFolderKey(shareId, "/")` for `isRecursive == true`.
+    4. Remove the unsafe pre-parent-walk `cleanPath.substringAfter('/')` lookup that allowed root share `"Movies"` to hijack `"ShareA/Movies"`.
+  - Add `hasExactFolderOverride(context: Context, path: String, shareId: String? = null): Boolean` to distinguish an override stored directly on `path` from an inherited recursive parent override.
+  - Add `clearFolderSpecificForPath(context: Context, path: String, shareId: String? = null)` that clears both canonical and legacy key variants (`remotePath`, `clean`, `"/$clean"`, `"$clean/"`, `"/$clean/"`) so legacy overrides cannot ghost back.
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/RootShellWrapper.kt`
-- **What:** Fix shell execution, stderr capture, listing fallback, `isAuthorized`, `isRootPath`, stream safety, and diagnostics.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserActivity.kt` — Standalone SMB Sort & Filter Fixes
+- **What:** Fix stale-path loading, coroutine race, `dateFilter` wiping out SMB shares, per-folder `groupByDate`, `showHidden` in `presentDisplayFiles`, `onResume()` refresh, view-mode cloning, `onToggleHidden`, and `performSearch` `isTvRoot`.
 - **Key details:**
-  - Add `CommandResult(code: Int, stdout: List<String>, stderr: List<String>)` and `runCommandDetailed(shell, cmd)` using `shell.newJob().add(cmd).to(out, err).exec()`.
-  - Track `lastDiagnostics: RootDiagnostics` (active shell state, mount-master vs standard `su`, resolved `su` path, last exit code, last stderr/stdout sample).
-  - Fix `getActiveShell` (lines 41–111): avoid double-prompting on explicit user denial (only fall back from `FLAG_MOUNT_MASTER` to standard `su` when mount-master flag is unsupported/fails cleanly, not when root itself was denied, or record reason clearly); resolve and cache `resolvedSuPath` (via `command -v su` / known paths) once shell is acquired.
-  - Fix `isAuthorized(context)` (lines 128–144): when `context == null`, never spawn `su` passively (check cached `managedShell` only, respecting SEC-POLICY #2); add `isShellActive(): Boolean` (strictly non-blocking, main-thread safe).
-  - Fix `isRootPath(path)` (lines 149–172): fix boundary checks (`path == "/storage" || path.startsWith("/storage/")`, `path == "/sdcard" || path.startsWith("/sdcard/")`, etc.), stop excluding `/mnt/media_rw` (requires root on Android 11–17), and exclude app's entire internal `cacheDir` & `filesDir` safely with boundary checks.
-  - Fix `listFilesDetailed(path)` (lines 240–303):
-    - Check `RootPreferenceManager.isRootEnabled` when context is provided (or return `ROOT_DISABLED`).
-    - On `stat` and `LC_ALL=C command ls -la '$lsTarget'` (with trailing `/` for directory symlinks), tolerate non-zero exit codes whenever valid stdout entries were parsed.
-    - When `ls` runs as fallback and symlink entries exist, batch-resolve directory symlinks (`[ -d "$p" ]`) in a single shell command so `/etc`, `/bin`, `/vendor`, `/sdcard` open as folders.
-    - If `ls` outputs non-trivial lines that yield 0 parsed entries, return `RootListResult.Failure(RootFailureReason.PARSE_FAILED, ...)` with diagnostics — NEVER `Success(emptyList())`.
-  - Fix `openInputStream` / `openOutputStream` (lines 475–517): use `resolvedSuPath` (not hardcoded `"su"`), wrap returned streams to drain `errorStream` on a background reader, wait for exit code on `close()`, throw `IOException` on non-zero exit (eliminating silent 0-byte truncation), and destroy process on error.
-  - Fix `chmod` / `chown` (lines 392–407) to validate/quote `mode`, `owner`, `group`; fix `remount` (lines 412–417) to skip unnecessary remounts on `/data` and resolve actual mount point via `df` / `stat`; fix `readText` (lines 522–526) to use `openInputStream`.
+  - Add `private var folderSpecificGroupByDate: Boolean? = null` and `private fun effectiveGroupByDate(): Boolean = folderSpecificGroupByDate ?: DateGroupPreferenceManager.isEnabled(this)`.
+  - In `loadDirectory(targetPath, forceReload)` (L3610–3741): remove the separate `lifecycleScope.launch` (L3611–3634). Instead, load `state`, `hasFolderOverride`, and `viewModeToApply` using **`targetPath`** inside `loadJob` on `Dispatchers.IO`, and apply all sort/filter/groupByDate/viewMode/badge state on `Dispatchers.Main` right after `navGuard.commitSuccess(navToken, targetPath)` and before `applyData()`.
+  - In `computeDisplayFiles()` (L3923–3933): exempt `it.isDirectory` from `dateFilter` (`if (dateFilterNow != DateFilter.ANY) { list = list.filter { it.isDirectory || SortFilterSheet.matchesDate(it.lastModified, dateFilterNow) } }`), matching `filterType`, `sizeFilter`, and `activeTags`.
+  - In `presentDisplayFiles()` (L4092): pass `showHidden = effectiveShowHidden()` instead of `HiddenFilesManager.isShowHiddenFilesEnabled`.
+  - In `showSortFilterSheet()` (L4215–4315):
+    - Pass `sheet.currentGroupByDate = effectiveGroupByDate()`.
+    - Use `formatNetworkDisplayPath(...)` for `folderDisplayPath`.
+    - When `scope == Scope.FOLDER`: set `folderSpecificGroupByDate = groupByDate`, update `fileAdapter.isGroupedByDate = groupByDate`, and do **not** overwrite global `DateGroupPreferenceManager`.
+    - When `scope == Scope.GLOBAL`: call `SortFilterPreferenceManager.clearFolderSpecificForPath(ctx, currentPath, share.id)`, reset `folderSpecificGroupByDate = null`, and update global `DateGroupPreferenceManager`.
+  - In view-mode toggles (L1192–1208, L1760–1777): check `hasExactFolderOverride` on `Dispatchers.IO` instead of `hasFolderOverride` on main thread.
+  - In `onResume()` (L847–858): reload sort/filter state for `currentPath` on `Dispatchers.IO` and re-apply `applyData()` + `updateSortBadge()` if anything changed (e.g., after returning from `FolderSortManagerActivity`).
+  - In `onToggleHidden()` (L1419–1423): if `folderSpecificShowHidden != null`, toggle `folderSpecificShowHidden` and persist to the folder override; otherwise toggle global `HiddenFilesManager`.
+  - In `performSearch()` (L1893): fix `isTvRoot = share.type == ShareType.TV && currentPath.isEmpty() && !isTv`.
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/RootFile.kt`
-- **What:** Normalize trailing slashes in `parentPath` (lines 23, 31–35) so `posixPath` never contains `//`, and ensure `listFiles()` returns `null` on `RootListResult.Failure` instead of empty array (matching `java.io.File` contract).
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserFragment.kt` — Tabbed & Twin Window SMB Sort & Filter Fixes
+- **What:** Apply the same SMB sort/filter fixes as `NetworkBrowserActivity` and restore Sort & Filter access in Twin Window mode.
+- **Key details:**
+  - Keep `R.id.btnSort` visible in Twin Window mode (L922–923: remove `btnSort?.visibility = View.GONE`, matching `FileBrowserFragment.kt:1080–1087`).
+  - Add `var hasActiveFolderSortOverride: Boolean = false` and optional callback `var onSortBadgeChanged: ((Boolean) -> Unit)? = null` so `TabbedBrowserActivity` can update its toolbar sort badge without Activity casts.
+  - Add `folderSpecificGroupByDate` + `effectiveGroupByDate()`, apply `fileAdapter.isGroupedByDate` in `loadDirectory()` (L1085–1100), and stop leaking `Scope.FOLDER` `groupByDate` to global `DateGroupPreferenceManager` in `showSortFilterSheet()` (L3100, L3175–3178).
+  - In `sortAndFilterFiles()` (L2999): exempt `it.isDirectory` from `matchesDate`.
+  - In `showSortFilterSheet()` (L3105–3166): use `formatNetworkDisplayPath(...)` and `clearFolderSpecificForPath(...)`.
+  - In view-mode toggles (L788–797, L2643–2652, L2700–2709): use `hasExactFolderOverride` on `Dispatchers.IO`.
+  - In `onResume()` (L401–414): reload sort/filter state for `currentPath` on `Dispatchers.IO` and refresh list + badge if changed.
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/RootStagingManager.kt`
-- **What:** Ensure `openOutputStream(tempPath).use { ... }` awaits process exit & verifies exit code `0` before `mv -f` (lines 305–330), and never sets `writeSuccess = true` when the write fails (e.g. `EROFS`).
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabbedBrowserActivity.kt` — Tabbed Sort Badge Synchronization
+- **What:** Reflect active SMB/network per-folder sort overrides on the shared toolbar `btnSort` icon.
+- **Key details:**
+  - Wire `NetworkBrowserFragment.onSortBadgeChanged` and update `btnSort` tint on tab switch (`updateSortBadgeForActiveTab()`) using the same accent tint pattern as `NetworkBrowserActivity.updateSortBadge()`.
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/SafFile.kt`
-- **What:** Preserve `"/"` in `cleanSafPath` (line 103) and handle `cleanParent == "/"` in `combineSafPath` (line 109) so `/` is never stripped to `""`.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/FolderSortManagerAdapter.kt` — Summary Accuracy
+- **What:** Fix `FilterType.OTHER` mislabeled as `"All"` (L75–84) and append concise indicators when `isRecursive`, `dateFilter != ANY`, or `sizeFilter != ANY` is active.
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/util/RootDetector.kt`
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/sync/advanced/InstantSyncWatcher.kt` — Recursive Watching, `CLOSE_WRITE`, Direction Awareness & Deferred Constraints
+- **What:** Replace single-directory `FileObserver` with recursive per-profile watch trees, fix event mask, handle directions properly, defer on constraints via WorkManager, and prevent concurrent worker races.
+- **Key details:**
+  - Replace `watchers: MutableMap<String, FileObserver>` with `watchers: MutableMap<String, MutableMap<String, FileObserver>>` (profileId → normalizedDirPath → FileObserver) and `watchPaths: MutableMap<String, MutableSet<String>>`, preserving `stopWatchingVolume(volumePath)` and `activeWatchesUnder(volumePath)` contracts for safe USB/SD eject!
+  - Add `MAX_SUBDIRS_PER_PROFILE = 256` cap when attaching recursive observers.
+  - Determine watchable root directories via pure helper `getWatchedRootPaths(profile: AdvancedSyncProfile): List<String>`:
+    - Remote `download` (`destLocalUri.isEmpty() && direction == "download"`): empty list (no local watching).
+    - Remote `upload` / `twoway`: `[localUri]`.
+    - Local-to-local (`destLocalUri.isNotEmpty()`): `"upload"` → `[localUri]`, `"download"` → `[destLocalUri]`, `"twoway"` → `[localUri, destLocalUri]`.
+  - Add `hasWatchableInstantProfiles(context: Context): Boolean` helper used by `InstantSyncForegroundService` and `AdvancedSyncScheduler`.
+  - Expand `FileObserver` mask to `CREATE or CLOSE_WRITE or MODIFY or DELETE or MOVED_FROM or MOVED_TO or DELETE_SELF or MOVE_SELF`.
+  - In `onEvent(event, path)`:
+    - Ignore events for profiles currently executing a sync (`activeSyncProfiles`) if the event is caused by the worker writing downloaded files? **Correction:** Do NOT blindly ignore events during sync (external new files arriving mid-sync must set `pendingTriggers`); instead, `AdvancedSyncWorker` marks `isDownloadingToLocal` only for remote `download` (which isn't watched anyway) or records written file paths briefly (`recentlyWrittenByWorker` with 3s TTL) so `twoway` downloads don't self-trigger a redundant follow-up loop while genuine external files DO trigger `pendingTriggers`!
+    - On `CREATE` or `MOVED_TO` of a directory (when `profile.downloadSubfolders` is true): dynamically attach recursive child `FileObserver`(s) to the new directory tree and fire `onFileEvent`.
+    - On `DELETE`/`MOVED_FROM`/`DELETE_SELF`/`MOVE_SELF`: detach observers under the removed directory.
+  - In `performTrigger(context, profile)`:
+    - Remove early `if (!isBatteryOk) return` and `if (profile.wifiOnly && !isOnWifi) return` drops.
+    - Query BOTH `"instant_sync_${profile.id}"` AND `"advanced_sync_${profile.id}"` work infos; if either is `RUNNING` or `ENQUEUED`, add `profile.id` to `pendingTriggers` and return.
+    - Build `OneTimeWorkRequest` with `Constraints`:
+      - `setRequiresBatteryNotLow(true)`
+      - If remote (`profile.destLocalUri.isEmpty()`): `setRequiredNetworkType(if (profile.wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)`
+      - If local-to-local: `NetworkType.NOT_REQUIRED`
+    - Add tags `"advanced_sync"` and `"instant_sync_${profile.id}"`.
+  - Add `triggerCatchUpForEnabledProfiles(context: Context)` for `InstantSyncFallbackWorker`.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/sync/advanced/AdvancedSyncScheduler.kt` — Constraints, Fallback Scheduling & Clean Cancellation
+- **What:** Fix local-to-local network constraint, cancel instant work on `cancelSync`, and manage `InstantSyncFallbackWorker` lifecycle.
+- **Key details:**
+  - In `scheduleSync` (L18–22): use `NetworkType.NOT_REQUIRED` when `profile.destLocalUri.isNotEmpty()`; otherwise `UNMETERED`/`CONNECTED`.
+  - In `scheduleSync` (L52): clamp periodic interval with `.coerceAtLeast(15)` (matching WorkManager's `MIN_PERIODIC_INTERVAL_MILLIS`).
+  - In `cancelSync(context, profileId)` (L103–106): also cancel `"instant_sync_$profileId"`.
+  - Add `syncInstantFallback(context: Context)`: if `InstantSyncWatcher.hasWatchableInstantProfiles(context)` is true, enqueue `InstantSyncFallbackWorker` (both `ContentUriTrigger` one-shot on API 24+ and 15-min periodic unique work); otherwise cancel both fallback work names.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/sync/advanced/AdvancedSyncWorker.kt` — Recursive Subfolders, Modified-File Sync, Conflict Respect & Guaranteed `onSyncCompleted`
+- **What:** Enable recursive subfolder syncing across all 6 sync methods, fix `doDownload` relative-path comparison, fix `doLocalDownload` direction corruption, fix `twoway` conflict & same-size newer-mtime handling, fix `syncedFileHashes`, fix `passesSizeAgeFilters` `lastMod == 0L` guard, and guarantee `onSyncCompleted` on all exit paths.
+- **Key details:**
+  - Wrap BOTH the local-to-local branch (L71–128) and the network branch (L130–232) inside a single `try / finally` that calls `InstantSyncWatcher.onSyncCompleted(applicationContext, profile.id)` whenever `profile.instantSyncEnabled` is true.
+  - Add `listLocalFilesRecursive(rootDir: File, includeSubfolders: Boolean): List<Pair<File, String>>` returning `(file, relativePath)` using `/` separators (honoring `SyncStorageHelper.listFiles`).
+  - Add `ensureRemoteParentDirs(share: NetworkShare, baseRemotePath: String, relativePath: String)` using existing `mkdirByType` (caching already-created relative dir paths per sync run).
+  - Add `ensureLocalParentDirs(rootDir: File, relativePath: String)` (handles `DIRECT` `mkdirs()` and SAF/DocumentFile subdirectory creation via `SyncStorageHelper`).
+  - **`doUpload`:** When `profile.downloadSubfolders` is true, use `listLocalFilesRecursive` + `listRemoteFilesRecursive`, compare by normalized `relativePath`, create remote parent dirs before uploading, and hash `relativePath` in `syncedFileHashes` (with backward-compat match for bare `name` on root files).
+  - **`doDownload`:** Fix L351 to resolve `localFile` using `relativePath` (not `remoteFile.name`), ensure local parent dirs on download, and walk local subfolders for deletion sync when `profile.downloadSubfolders` is true.
+  - **`doTwoway`:** Support recursive listing on both sides when `profile.downloadSubfolders` is true; apply `passesFilters` + `passesSizeAgeFilters` to remote files; record worker-written local paths in `InstantSyncWatcher.markWrittenByWorker(path)` to prevent self-trigger loops; evaluate `needsUpload` / `needsDownload` / `conflicts` cleanly so `profile.conflictStrategy` (`skip`, `newest`, `keep_local`, `keep_remote`) is respected whenever both sides exist and differ (size or mtime > 2s tolerance), and save `profile` via `repo.save(profile)` at completion.
+  - **`doLocalUpload` / `doLocalDownload` / `doLocalTwoway`:**
+    - Support recursive `relativePath` listing + destination parent dir creation when `profile.downloadSubfolders` is true.
+    - Fix `doLocalDownload` (L589–597): pass an internal `persistProfile = false` or helper so it never overwrites the persisted profile's `direction` from `"download"` to `"upload"`.
+    - Update `profile.lastSyncTime` and `profile.lastSyncFileCount` **before** calling `repo.save(profile)`.
+    - Apply the same `twoway` conflict/mtime fix and `repo.save(profile)` in `doLocalTwoway`.
+  - **`passesSizeAgeFilters(file: File, profile)` (L1258–1274):** Guard `minAgeMinutes` and `maxAgeMinutes` checks with `if (lastMod > 0L)` (matching the `NetworkFile` overload).
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/sync/advanced/AdvancedSyncEditActivity.kt` & `AdvancedSyncActivity.kt` — Generalized Subfolders Toggle & Service Sync
+- **What:** Show the subfolders switch for all sync directions, default to ON for new profiles, and keep `InstantSyncForegroundService` + `AdvancedSyncScheduler.syncInstantFallback` synchronized on save/toggle/delete.
+- **Key details:**
+  - In `AdvancedSyncEditActivity.kt`:
+    - Remove the `if (selectedDirection == "download") View.VISIBLE else View.GONE` hiding in `updateDirectionSections()` (L478–479) — keep `layoutDownloadSubfolders` visible for all directions.
+    - In `onCreate()` for new profiles (`profileId == null`), set `switchDownloadSubfolders?.isChecked = true`.
+    - In `doSaveProfile()`: after saving and calling `InstantSyncWatcher` / `AdvancedSyncScheduler`, call `InstantSyncForegroundService.syncServiceState(applicationContext)` and `AdvancedSyncScheduler.syncInstantFallback(applicationContext)`.
+  - In `AdvancedSyncActivity.kt`:
+    - When toggling profile enabled/disabled or deleting a profile, call `InstantSyncForegroundService.syncServiceState(applicationContext)` and `AdvancedSyncScheduler.syncInstantFallback(applicationContext)`.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/UfmApplication.kt` & `app/src/main/java/za/kilowatch/ultimatefilemanager/receiver/BootReceiver.kt` — Startup & Reboot Restoration
+- **What:** Start `InstantSyncForegroundService` and arm WorkManager fallback on app launch and device reboot when enabled instant-sync profiles exist.
+- **Key details:**
+  - `UfmApplication.kt` (L665): call `InstantSyncForegroundService.syncServiceState(this@UfmApplication)` and `AdvancedSyncScheduler.syncInstantFallback(this@UfmApplication)` alongside `InstantSyncWatcher.rewatchAll(this@UfmApplication)`.
+  - `BootReceiver.kt` (L35): call `InstantSyncForegroundService.syncServiceState(context.applicationContext)` and `AdvancedSyncScheduler.syncInstantFallback(context.applicationContext)` (plus re-verify `AdvancedSyncScheduler.scheduleSync` for enabled scheduled/interval profiles).
+
+### `app/src/main/AndroidManifest.xml` — Service Registration
+- **What:** Register `InstantSyncForegroundService` with `android:foregroundServiceType="dataSync"` and `android:exported="false"`. (Permissions `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, and `RECEIVE_BOOT_COMPLETED` are already declared.)
+
+### `app/src/main/res/layout/activity_advanced_sync_edit.xml` & `activity_advanced_sync_edit_tv.xml` — Subfolders Toggle Visibility & Default
+- **What:** Change `layoutDownloadSubfolders` from `android:visibility="gone"` to `android:visibility="visible"` and set `android:checked="true"` on `switchDownloadSubfolders` in both Mobile (L632–655) and TV (L304–327) layouts, preserving all existing TV D-pad focus and readability attributes.
+
+### `app/src/main/res/values/strings.xml` (+ Non-English Cleanup)
 - **What:**
-  - Remove `"busybox"` from `targets` (line 164) so unrooted devices with BusyBox are not falsely marked as rooted.
-  - Add `enum class RootAccessState { NOT_ROOTED, ROOT_DETECTED_NOT_GRANTED, ROOTED_GRANTED }` and passive `getAccessState(context): RootAccessState` (zero `su` calls: checks `RootPreferenceManager.isRootEnabled` + `RootShellWrapper.isShellActive()` + `detect(context).isRooted` + `getLastGrantedTime`).
-  - Add `buildDiagnosticReport(context, failure: RootListResult.Failure? = null): String` combining device model, Android API/release, UFM version, detected root type/binaries/packages, access state, mount-master mode, and last failure exit code/stderr/sample.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/RootPreferenceManager.kt`
-- **What:** Keep Mobile-only `SEC-POLICY` (`isTvDevice` -> `false`); add `requestAndEnableRootAccess(context, callback)` helper that requests `su` via `RootShellWrapper.getActiveShell(forceRefresh = true)`, enables `KEY_ROOT_ENABLED = true` on grant, records `KEY_ROOT_LAST_GRANTED`, and returns structured failure reason/diagnostics on denial.
-
----
-
-### 2. Browser Containers & File Operations (Mobile: Standalone, Tabbed, Twin Window)
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserActivity.kt`
-- **What:**
-  - Fix `badgeStorageType` (lines 5737–5748) to show `"ROOT"` when `isRootStorage || currentDir is RootFile || RootShellWrapper.isRootPath(currentDir.absolutePath)`.
-  - Fix `loadDirectory` (lines 5805–5838): if `isRootDir` and `!RootPreferenceManager.isRootEnabled(this)`, set `lastRootError = RootListResult.Failure(RootFailureReason.ROOT_DISABLED, ...)` and show the actionable Root Error state (Q4) instead of silently listing or showing empty.
-  - Upgrade `updateEmptyState` root error branch (lines 7440–7471):
-    - Handle `ROOT_DISABLED`, `NOT_AUTHORIZED`, `SHELL_UNAVAILABLE`, `PERMISSION_DENIED`, `TIMEOUT`, `PARSE_FAILED`, `COMMAND_FAILED` with clear user-friendly guidance (including Magisk/KernelSU/APatch DenyList/umount hints).
-    - Wire `btnEnableElevated` to `RootPreferenceManager.requestAndEnableRootAccess(...)` (so granting root auto-enables Settings toggle per Q4) and reload directory on success.
-    - Wire secondary button (`btnGrantSaf` repurposed when in root error state, or dedicated `btnCopyRootDiagnostics`) to **Copy Diagnostics** to clipboard with Toast confirmation (Q3).
-  - Fix `performDelete` (lines 4376–4452): bypass Recycle Bin for root files (`RootFile` / `RootShellWrapper.isRootPath`) and permanently delete via `RootShellWrapper.delete()` (with clear confirmation/warning since Recycle Bin cannot store root system files).
-  - Fix health check (lines 7984–7985): skip `File(rootPath).canRead()` check when `isRootStorage`.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserFragment.kt`
-- **What:**
-  - Mirror all `FileBrowserActivity` improvements for Tabbed Mode and Twin Window (zero Activity casts!):
-    - Fix `onViewCreated` (lines 466–546) & `showDrivePicker` (lines 4922–4929) to construct `RootFile("", "")` for `"/"` and work seamlessly with fixed `SafFile.cleanSafPath("/")`.
-    - Fix `loadDirectory` (lines 3115–3273) to check `RootPreferenceManager.isRootEnabled(ctx)` -> `ROOT_DISABLED` error state when OFF.
-    - Upgrade `updateEmptyState` (lines 5087–5119) with the same actionable Root Error state, **Request Root / Retry** (auto-enabling Root Access on grant), concise diagnostic summary, and **Copy Diagnostics** button.
-    - Fix Vault encrypt-move delete (lines 5964–5974) to use `RootShellWrapper.delete()` for root files.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TabbedBrowserActivity.kt` & `TabSessionManager.kt`
-- **What:**
-  - `TabbedBrowserActivity.resolveStorageMountRoot` (lines 1016–1045): recognize `"/"` and `RootShellWrapper.isRootPath(path)` and return `"/"` instead of `internalRoot`.
-  - `TabbedBrowserActivity.updateBreadcrumbs` (lines 1066–1070): preserve leading `/` when `tab.rootPath == "/"` so clicking breadcrumb segments passes `"/system"` instead of `"system"`.
-  - `TabSessionManager.validateAndPrune` (lines 132–141): when `tab.rootPath == "/"` or `RootShellWrapper.isRootPath(tab.path)`, keep the tab if `RootPreferenceManager.isRootEnabled(context)` instead of failing on unprivileged `File("/").canRead()`.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TwinWindowActivity.kt`
-- **What:**
-  - `isPathAccessible` (lines 175–180): allow root paths when `RootPreferenceManager.isRootEnabled(this)` (do not require `isFullStoragePermissionGranted()` or unprivileged `File(path).exists()`).
-  - `onCloseTwinWindow` (lines 490–497): pass `EXTRA_IS_ROOT_STORAGE = true` when closing to Standalone on a root path.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/DeleteFlowDialogHelper.kt`
-- **What:** In `deleteLocalItemsWithRules` (lines 253–271), route `RootFile` / `RootShellWrapper.isRootPath` items directly to permanent delete via `RootShellWrapper.delete()` instead of `RecycleBinManager.moveToTrash()`.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FilePropertiesBottomSheet.kt`
-- **What:** Wire an optional **Edit Permissions (chmod)** action on the existing POSIX permissions row for root files (using a clean `UFMStandard` glass dialog with octal/rwx validation calling `RootShellWrapper.chmod`), fulfilling FR-05.
-
----
-
-### 3. About Screen (Mobile + TV, Non-FOSS + FOSS) & Settings Screen (Mobile)
-#### `app/src/nonfoss/java/za/kilowatch/ultimatefilemanager/settings/AboutActivity.kt` & `app/src/foss/java/za/kilowatch/ultimatefilemanager/settings/AboutActivity.kt`
-- **What:**
-  - Call `setupRootStatus()` on **both Mobile and TV** (removing `if (!isTv)` gate), keeping it **100% passive on open** (Q2):
-    - Mobile shows all 3 states: **Not Rooted**, **Root Detected (Not Granted)**, **Rooted (Access Granted)** using `RootDetector.getAccessState(this)`.
-    - TV shows passive detection state (**Not Rooted** vs **Root Detected (Mobile-only)** / passive type) without invoking `su`.
-  - Upgrade `showRootDiagnosticsDialog()`:
-    - Inflate `R.layout.dialog_support_message_tv` on TV and `R.layout.dialog_support_message` on Mobile, with full TV Focus & Button Readability styling (`selector_tv_button_yellow`, `selector_tv_button`, `ColorblindPalette.focusFillText`, `btnPositive.requestFocus()`).
-    - Display concise diagnostic summary (`RootDetector.buildDiagnosticReport(this)`).
-    - Include **Copy Diagnostics** button (Q3).
-    - On **Mobile only**, include **Test / Request Root** button that actively invokes `RootPreferenceManager.requestAndEnableRootAccess(...)` and refreshes both the dialog and About screen Root Status immediately (FR-03, Q2).
-
-#### `app/src/main/res/layout/activity_about_tv.xml` & `app/src/foss/res/layout/activity_about_tv.xml`
-- **What:** Add a passive `cardRootStatus` `MaterialCardView` in the TV About screen matching the exact TV card styling (`selector_tv_card`, `tv_glass_white_10`, `tv_glass_border`, `bg_glass_card`, bright `tv_text_primary` / `tv_text_secondary`, D-pad focusable).
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsActivity.kt`
-- **What:**
-  - Lines 1763–1796: Do NOT hard-disable `switchRootAccess` when passive `RootDetector.isRooted()` is `false` — instead show a helpful subtitle (e.g. "No root binary detected passively — tap to test KernelSU / APatch / hidden Magisk") so hidden-root users can still trigger `requestRootPermission()`.
-  - Lines 1854–1882: Include concise diagnostics + **Copy Diagnostics** in `showRootDeniedDialog(errorMsg)`.
-
----
-
-### 4. Strings, `.gitignore`, & Documentation
-#### `app/src/main/res/values/strings.xml` (and `values-*/strings.xml` cleanup if any existing key is modified)
-- **What:** Add new English string keys for:
-  - 3-state root status (`root_status_granted`, `root_status_detected_not_granted`, `root_status_tv_passive_note`)
-  - Diagnostics & actions (`root_copy_diagnostics`, `root_diagnostics_copied`, `root_test_request_action`, `root_error_desc_disabled`, `root_error_desc_parse_failed`, `root_enable_and_retry`)
-  - Settings unblocked hidden-root subtitle (`settings_root_access_try_hidden`)
-  - Chmod dialog strings (`root_chmod_title`, `root_chmod_hint`, `root_chmod_invalid`, `root_chmod_success`, `root_chmod_failed`)
-- **Rule:** If any existing English string key is modified, delete that key from all 18 `app/src/main/res/values-*/strings.xml` files per `.agents/AGENTS.md`. Prefer adding new keys to preserve existing translations.
-
-#### `.gitignore`
-- **What:** Add entries ignoring `Emulator/avd/`, `Emulator/tmp/`, `Emulator/*.img`, `Emulator/*.qcow2`, `Emulator/*.lock` while keeping `Emulator/*.ps1` and `Emulator/README.md` tracked.
-
-#### `CHANGELOG.md`
-- **What:** Batched entry under current top version header (no version bump) at end of `/implement`.
+  - Update `download_subfolders` → `"Include subfolders"` and `download_subfolders_summary` → `"Recursively sync files inside all subfolders"`.
+  - Per the **String Updates & Translation Cleanup Rule**, delete `download_subfolders` and `download_subfolders_summary` from all 18 non-English `app/src/main/res/values-*/strings.xml` files.
+  - Add new strings: `instant_sync_channel_name`, `instant_sync_monitoring_title`, `instant_sync_monitoring_text`.
+  - *(Verified: none of these strings are overridden in `app/src/foss/res/` or `app/src/tv/res/`.)*
+  - Run `python -u translate_strings.py verify` as the final implementation task.
 
 ---
 
 ## Data Model
-
-```kotlin
-// Pure Kotlin (no android.util.Log) in RootListingParser.kt
-enum class RootFailureReason {
-    ROOT_DISABLED,
-    NOT_AUTHORIZED,
-    SHELL_UNAVAILABLE,
-    PERMISSION_DENIED,
-    COMMAND_FAILED,
-    PARSE_FAILED,
-    TIMEOUT
-}
-
-data class RootDiagnostics(
-    val path: String = "",
-    val mountMasterActive: Boolean = false,
-    val suPath: String = "",
-    val reason: RootFailureReason? = null,
-    val exitCode: Int = 0,
-    val stderrSummary: String = "",
-    val stdoutSample: String = ""
-)
-
-// In RootDetector.kt
-enum class RootAccessState {
-    NOT_ROOTED,
-    ROOT_DETECTED_NOT_GRANTED,
-    ROOTED_GRANTED
-}
-```
+- **`AdvancedSyncProfile` (`advanced_sync_profiles.json`):** No breaking schema change. Reuses existing boolean field `downloadSubfolders` (JSON key `"downloadSubfolders"`). Existing saved profiles deserialize cleanly without migration; new profiles created in `AdvancedSyncEditActivity` default to `true`.
+- **`SortFilterPreferenceManager` (`ufm_folder_sort_prefs`):** No breaking schema change. Canonical network keys remain `"net_" + sha256("$shareId:$clean").take(40)`. Legacy unnormalized keys remain readable and are now cleanly removed on `clearFolderSpecificForPath`. No new `SharedPreferences` files are added (so `SettingsBackupManager.kt` already backs up both `ufm_folder_sort_prefs` and `advanced_sync_profiles.json`).
 
 ---
 
 ## Dependencies
-- **No new Gradle dependencies required.** Uses existing `libsu:6.0.0` (`com.github.topjohnwu.libsu:core`) and Android Studio SDK tools (`sdkmanager`, `avdmanager`, `emulator`, `adb`) already installed at `C:\Users\Nibiru\AppData\Local\Android\Sdk`.
-- **R8 Compliance:** Zero new ProGuard/R8 rules needed; no blanket wildcards added.
+- No new third-party dependencies required. Uses existing AndroidX WorkManager (`androidx.work`), Android `FileObserver`, `ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC`, and existing `EncryptedSharedPreferences`.
 
 ---
 
 ## Test Plan
-
-### Automated Unit Tests (`.\gradlew.bat testGoogleMobileDebugUnitTest`)
-1. **`RootListingParserTest.kt`**:
-   - BusyBox literal `%N` fallback does not name files `"%N"`.
-   - Regular filename containing `" -> "` is not misclassified as symlink; filename with leading/trailing quotes is preserved.
-   - `ls -la` with ANSI color codes, Android 17 / OxygenOS Toybox formats, SELinux `?` rows, and classic BusyBox dates parses accurately with real timestamps.
-   - Directory symlinks (`/etc -> /system/etc`, `/bin -> /system/bin`) resolve to `isDir = true`.
-   - Non-empty unparseable `ls -la` output triggers `hasUnparsedNonTrivialLines == true` (maps to `PARSE_FAILED`, never `Success(emptyList())`), while genuine empty directory (`total 0`, `.`, `..`) returns `false`.
-2. **`RootShellWrapperTest.kt`**:
-   - `isRootPath` boundary tests: `/`, `/data/data`, `/mnt/media_rw` (true); `/storage`, `/storage/emulated/0`, `/sdcard`, app `cacheDir`/`filesDir` (false); `/sdcard_backup` (true).
-   - `RootFile` trailing-slash normalization (`"/system/"` + `"bin"` -> `"/system/bin"`).
-   - `SafFile.cleanSafPath("/") == "/"` and `combineSafPath("/", "system") == "/system"`.
-3. **`RootDetectorTest.kt`**:
-   - `busybox` alone in `$PATH` does not mark unrooted device as rooted.
-   - 3-state `RootAccessState` transitions (`NOT_ROOTED`, `ROOT_DETECTED_NOT_GRANTED`, `ROOTED_GRANTED`).
-4. **`RootPreferenceManagerTest.kt`**:
-   - TV device always returns `false` for `isRootEnabled` and `requestRootAccess`.
-
-### Build Verification across All Store Flavours
-- `.\gradlew.bat assembleGoogleMobileDebug assembleAmazonMobileDebug assembleFossMobileDebug assembleGoogleTvDebug assembleFossTvDebug`
-
-### Android 17 Rooted Emulator Verification (`F:\Share\UFM\Emulator`)
-1. Run `F:\Share\UFM\Emulator\setup-emulator.ps1` -> verify AVD `UFM_Root_API37` is created in `F:\Share\UFM\Emulator\avd`.
-2. Run `F:\Share\UFM\Emulator\launch-emulator.ps1` -> verify Android 17 boots and `adb shell su 0 id` returns `uid=0(root)`.
-3. Install UFM FOSS/Google Mobile debug APK and verify:
-   - About screen passively shows **Root Detected (Not Granted)** before enabling, and **Rooted (Access Granted)** after tapping **Test / Request Root** or enabling Root Access.
-   - Opening **Root Storage** in Standalone, Tabbed, and Twin Window lists `/`, `/system`, `/data`, `/etc`, `/bin` with `ROOT` badge (never `"This folder is empty"`).
-   - Copy, move, create file/folder, rename, permanent delete (with Recycle Bin ON), open/view, and chmod work cleanly.
-   - Run `toggle-root-test.ps1 -Mode denied` -> verify Root Storage shows actionable error state + **Request Root / Retry** + **Copy Diagnostics** instead of `"This folder is empty"`.
-   - Verify genuinely empty folder in Root Storage still shows `"This folder is empty"`.
-   - Verify TV About screen passive Root Status row & dialog comply with Android TV Focus & Button Readability Standard (Focused yellow + dark text, Unfocused frosted glass + bright white text).
+1. **Automated Unit Tests (`./gradlew testMobileGoogleDebugUnitTest`):**
+   - `SmbSortFilterNormalizationTest`: verifies SMB path normalization (`\`, `//`, leading/trailing `/`, root `""`), `formatNetworkDisplayPath`, recursive parent inheritance, and non-collision between `"ShareA/Movies"` and root `"Movies"`.
+   - `AdvancedSyncDecisionTest`: verifies `getWatchedRootPaths` across all directions and local/remote modes, relative path normalization, `needsSync` for new/modified-size/newer-mtime files, `twoway` conflict resolution strategies, and `lastMod == 0L` filter guard.
+2. **Build Verification:**
+   - `./gradlew assembleMobileGoogleDebug assembleTvGoogleDebug` (and verify FOSS flavour compiles cleanly).
+3. **Manual / On-Device Verification (in `/test`):**
+   - **FR-01–FR-07:** Test SMB Server mode (root shares + drilling into shares/subfolders) and SMB Share mode across Standalone, Tabbed, and Twin Window on Mobile & Android TV: apply custom sort, date/size/type filters, `groupByDate`, `showHidden`, recursive override, view mode toggle, and clearing back to Global.
+   - **FR-08–FR-14:** Create an Advanced Sync profile with Instant Sync + Include Subfolders: add new files & modified files in root and newly created nested subfolders while app is in foreground, backgrounded, and swiped closed; verify offline/Wi-Fi-only deferral and post-reboot restoration; verify scheduled/interval runs pick up new files.
 
 ---
 
 ## Risks & Mitigations
-- **Risk:** `SafFile.cleanSafPath("/")` change affecting SAF tree URIs.
-  - **Mitigation:** Only exempt exact `"/"` alongside existing `"saf://"` and `"saf:///"`; add unit tests covering both SAF URIs and `"/"`.
-- **Risk:** Android 17 `google_apis` emulator `adb root` behavior differing from real Magisk/KernelSU `su` binary paths.
-  - **Mitigation:** Verify `su` binary location on Android 17 `google_apis` image during emulator setup, and include the optional `patch-magisk-rootavd.ps1` script for real Magisk interactive testing.
-- **Risk:** Modifying existing English strings in `strings.xml` leaving stale translations.
-  - **Mitigation:** Add new keys where possible; if any existing key is edited, delete that key from all 18 `values-*/strings.xml` files and run `python -u translate_strings.py verify`.
-- **Risk:** Dual `AboutActivity.kt` (`nonfoss` + `foss`) and 4 `activity_about*.xml` layouts drifting out of sync.
-  - **Mitigation:** Update all 2 Kotlin files and all 4 XML layouts together and compile both `google` and `foss` Mobile & TV debug variants.
+- **Android 12+ `ForegroundServiceStartNotAllowedException` when starting FGS from background/boot:** Wrap `ContextCompat.startForegroundService` in `try/catch` and fall back gracefully to in-process `InstantSyncWatcher` + `InstantSyncFallbackWorker` (WorkManager) without crashing.
+- **Android `inotify` watch limit on deeply nested watched trees:** Cap recursive `FileObserver` attachments at `MAX_SUBDIRS_PER_PROFILE = 256` per profile, log a warning if reached, and rely on `InstantSyncFallbackWorker` / scheduled runs for deeper levels.
+- **Self-trigger infinite loop in `twoway` instant sync:** Track paths recently written by `AdvancedSyncWorker` in a short-lived TTL set (`recentlyWrittenByWorker`, 3 seconds) so worker-downloaded files do not re-trigger `InstantSyncWatcher`, while external user files arriving mid-sync still queue `pendingTriggers`.
+- **USB/SD volume unmount blocked by recursive `FileObserver` inodes:** Record all watched directory paths in `watchPaths` per profile so `stopWatchingVolume(volumePath)` cleanly stops every child `FileObserver` under an ejected volume.
+- **Backward compatibility for existing `downloadSubfolders` profiles:** Keep the JSON key `"downloadSubfolders"` unchanged so existing backups and saved profiles load cleanly without data loss.

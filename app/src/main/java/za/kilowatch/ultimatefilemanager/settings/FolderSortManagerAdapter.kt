@@ -80,9 +80,19 @@ class FolderSortManagerAdapter(
                 za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.FilterType.DOCUMENTS -> ctx.getString(R.string.filter_documents)
                 za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.FilterType.ARCHIVES  -> ctx.getString(R.string.filter_archives)
                 za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.FilterType.APKS      -> ctx.getString(R.string.filter_apks)
-                else -> ctx.getString(R.string.filter_all)
+                za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.FilterType.OTHER     -> ctx.getString(R.string.analyzer_category_other)
             }
-            txtSummary.text = "$modeName · $orderName · $filterName"
+            val summaryParts = mutableListOf(modeName, orderName, filterName)
+            if (entry.state.dateFilter != za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.DateFilter.ANY) {
+                summaryParts.add(ctx.getString(R.string.filter_date_title))
+            }
+            if (entry.state.sizeFilter != za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.SizeFilter.ANY) {
+                summaryParts.add(ctx.getString(R.string.filter_size_title))
+            }
+            if (entry.state.isRecursive) {
+                summaryParts.add(ctx.getString(R.string.download_subfolders))
+            }
+            txtSummary.text = summaryParts.joinToString(" · ")
 
             // Network badge visibility
             imgNetwork?.visibility = if (entry.isNetwork) View.VISIBLE else View.GONE

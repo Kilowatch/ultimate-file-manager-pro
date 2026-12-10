@@ -4139,10 +4139,19 @@ Schakel over naar tweerichtingssynchronisatie als je geen verwijderingen wilt.\n
 Wil je doorgaan?
 </string>
     <string name="download_subfolders">
-Submappen downloaden
+Inclusief submappen
 </string>
     <string name="download_subfolders_summary">
-Download recursief bestanden uit alle submappen op de bestemming
+Synchroniseer bestanden recursief in alle submappen
+</string>
+    <string name="instant_sync_channel_name">
+Monitor voor onmiddellijke synchronisatie
+</string>
+    <string name="instant_sync_monitoring_title">
+Directe synchronisatie actief
+</string>
+    <string name="instant_sync_monitoring_text">
+Controle van %1$d map(pen) op nieuwe en bijgewerkte bestanden
 </string>
     <string name="trigger_scheduled">
 Gepland

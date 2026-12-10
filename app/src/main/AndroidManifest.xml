@@ -1346,6 +1346,12 @@
             android:foregroundServiceType="dataSync"
             android:exported="false" />
 
+        <!-- Keeps Instant Sync folder monitoring alive in background -->
+        <service
+            android:name=".sync.advanced.InstantSyncForegroundService"
+            android:foregroundServiceType="dataSync"
+            android:exported="false" />
+
 
         <receiver
             android:name=".widget.SmartSortWidgetProvider"

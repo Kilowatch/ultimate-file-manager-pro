@@ -4270,10 +4270,19 @@ WiFiのみ
 続行しますか？
 </string>
     <string name="download_subfolders">
-サブフォルダをダウンロード
+サブフォルダーを含める
 </string>
     <string name="download_subfolders_summary">
-宛先のすべてのサブフォルダからファイルを再帰的にダウンロード
+すべてのサブフォルダー内のファイルを再帰的に同期します
+</string>
+    <string name="instant_sync_channel_name">
+インスタント同期モニター
+</string>
+    <string name="instant_sync_monitoring_title">
+インスタント同期がアクティブです
+</string>
+    <string name="instant_sync_monitoring_text">
+%1$d フォルダーの新しいファイルと更新されたファイルを監視しています
 </string>
     <string name="trigger_scheduled">
 スケジュール

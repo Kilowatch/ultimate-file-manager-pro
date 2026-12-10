@@ -4270,10 +4270,19 @@ MB
 是否要继续？
 </string>
     <string name="download_subfolders">
-下载子文件夹
+包括子文件夹
 </string>
     <string name="download_subfolders_summary">
-从目标中的所有子文件夹递归下载文件
+递归同步所有子文件夹内的文件
+</string>
+    <string name="instant_sync_channel_name">
+即时同步监控
+</string>
+    <string name="instant_sync_monitoring_title">
+即时同步激活
+</string>
+    <string name="instant_sync_monitoring_text">
+监视 %1$d 文件夹中的新文件和更新文件
 </string>
     <string name="trigger_scheduled">
 预定

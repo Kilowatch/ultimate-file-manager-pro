@@ -628,20 +628,20 @@
                         android:textColor="@color/mobile_text_secondary"
                         android:textSize="12.5sp" />
 
-                    <!-- Download subfolders toggle -->
+                    <!-- Include subfolders toggle -->
                     <LinearLayout
                         android:id="@+id/layoutDownloadSubfolders"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:layout_marginTop="14dp"
-                        android:visibility="gone">
+                        android:visibility="visible">
 
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switchDownloadSubfolders"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:checked="false"
+                            android:checked="true"
                             android:textColor="@color/mobile_text_primary"
                             android:text="@string/download_subfolders" />
 

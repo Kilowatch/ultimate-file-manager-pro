@@ -4270,10 +4270,19 @@ Passez en synchronisation bidirectionnelle si vous ne voulez pas de suppressions
 Voulez-vous continuer ?
 </string>
     <string name="download_subfolders">
-Télécharger les sous-dossiers
+Inclure les sous-dossiers
 </string>
     <string name="download_subfolders_summary">
-Télécharger récursivement les fichiers de tous les sous-dossiers de la destination
+Synchronisez de manière récursive les fichiers dans tous les sous-dossiers
+</string>
+    <string name="instant_sync_channel_name">
+Moniteur de synchronisation instantanée
+</string>
+    <string name="instant_sync_monitoring_title">
+Synchronisation instantanée active
+</string>
+    <string name="instant_sync_monitoring_text">
+Surveillance du ou des dossiers %1$d pour les fichiers nouveaux et mis à jour
 </string>
     <string name="trigger_scheduled">
 Planifié

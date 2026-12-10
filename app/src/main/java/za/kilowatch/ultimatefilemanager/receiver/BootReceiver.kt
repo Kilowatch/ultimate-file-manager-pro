@@ -32,7 +32,15 @@ class BootReceiver : BroadcastReceiver() {
             Thread {
                 try {
                     try {
-                        InstantSyncWatcher.rewatchAll(context.applicationContext)
+                        val appCtx = context.applicationContext
+                        InstantSyncWatcher.rewatchAll(appCtx)
+                        za.kilowatch.ultimatefilemanager.sync.advanced.InstantSyncForegroundService.syncServiceState(appCtx)
+                        za.kilowatch.ultimatefilemanager.sync.advanced.AdvancedSyncScheduler.syncInstantFallback(appCtx)
+                        // Re-verify periodic/scheduled Advanced Sync jobs after boot/update
+                        val repo = za.kilowatch.ultimatefilemanager.sync.advanced.AdvancedSyncProfileRepository.getInstance(appCtx)
+                        repo.getAll().filter { it.enabled && it.scheduleType != "manual" }.forEach { profile ->
+                            za.kilowatch.ultimatefilemanager.sync.advanced.AdvancedSyncScheduler.scheduleSync(appCtx, profile)
+                        }
                     } catch (e: Exception) {
                         Log.e("BootReceiver", "Failed to rewatch instant sync profiles on boot", e)
                     }

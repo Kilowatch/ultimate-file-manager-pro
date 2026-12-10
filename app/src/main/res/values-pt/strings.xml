@@ -4269,10 +4269,19 @@ Altere para sincronização bidirecional se não quiser exclusões.\n
 Deseja continuar?
 </string>
     <string name="download_subfolders">
-Baixar subpastas
+Incluir subpastas
 </string>
     <string name="download_subfolders_summary">
-Baixar recursivamente arquivos de todas as subpastas no destino
+Sincronize arquivos recursivamente dentro de todas as subpastas
+</string>
+    <string name="instant_sync_channel_name">
+Monitor de sincronização instantânea
+</string>
+    <string name="instant_sync_monitoring_title">
+Sincronização instantânea ativa
+</string>
+    <string name="instant_sync_monitoring_text">
+Monitorando %1$d pasta(s) em busca de arquivos novos e atualizados
 </string>
     <string name="trigger_scheduled">
 Agendado
