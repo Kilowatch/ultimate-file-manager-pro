@@ -7052,6 +7052,7 @@
     <!-- mpvRx-Level Dual-Engine Video Player -->
     <string name="player_quick_menu_title">Player Tools</string>
     <string name="player_section_engine">Playback Engine</string>
+    <string name="player_engine_auto">Auto (Standard → MPV Pro)</string>
     <string name="player_engine_mpv_pro">MPV Pro Engine (libmpv + libass)</string>
     <string name="player_engine_standard">Standard Engine</string>
     <string name="player_mpv_unavailable_fallback">MPV Pro Engine unavailable on this device — using Standard Engine</string>

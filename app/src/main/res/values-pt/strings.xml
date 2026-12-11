@@ -19979,6 +19979,9 @@ Ferramentas do jogador
     <string name="player_section_engine">
 Mecanismo de reprodução
 </string>
+    <string name="player_engine_auto">
+Automático (Padrão → MPV Pro)
+</string>
     <string name="player_engine_mpv_pro">
 Motor MPV Pro (libmpv + libass)
 </string>

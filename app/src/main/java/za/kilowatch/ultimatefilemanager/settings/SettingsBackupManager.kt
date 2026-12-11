@@ -808,11 +808,21 @@ object SettingsBackupManager {
                             za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.restoreEntriesFromBackup(context, map)
                         } else {
                             val prefs = context.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+                            val preserveMpvAutoDisabled = if (prefsName == "ufm_player_prefs") {
+                                prefs.getBoolean("mpv_auto_disabled_on_device", false)
+                            } else {
+                                false
+                            }
                             val editor = prefs.edit()
                             editor.clear()
+                            if (prefsName == "ufm_player_prefs" && preserveMpvAutoDisabled) {
+                                editor.putBoolean("mpv_auto_disabled_on_device", true)
+                            }
                             val valKeys = fileObj.keys()
                             while (valKeys.hasNext()) {
                                 val k = valKeys.next()
+                                // Device-local hardware capability flag must not transfer across devices on restore
+                                if (prefsName == "ufm_player_prefs" && k == "mpv_auto_disabled_on_device") continue
                                 when (val v = fileObj.get(k)) {
                                     is Int -> editor.putInt(k, v)
                                     is Boolean -> editor.putBoolean(k, v)

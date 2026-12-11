@@ -7791,6 +7791,9 @@ Narzędzia gracza
     <string name="player_section_engine">
 Silnik odtwarzania
 </string>
+    <string name="player_engine_auto">
+Automatyczny (standardowy → MPV Pro)
+</string>
     <string name="player_engine_mpv_pro">
 Silnik MPV Pro (libmpv + libass)
 </string>

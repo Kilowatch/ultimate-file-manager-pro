@@ -771,10 +771,13 @@ class SettingsActivity : AppCompatActivity() {
             updateVideoEngineSubtitle()
             cardVideoEngine.setOnClickListener {
                 val cur = PlayerPreferencesManager.getVideoEngineType(this)
-                val next = if (cur == za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.MPV_PRO) {
-                    za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.STANDARD
-                } else {
-                    za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.MPV_PRO
+                val next = when (cur) {
+                    za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.AUTO ->
+                        za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.STANDARD
+                    za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.STANDARD ->
+                        za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.MPV_PRO
+                    za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.MPV_PRO ->
+                        za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.AUTO
                 }
                 PlayerPreferencesManager.setVideoEngineType(this, next)
                 updateVideoEngineSubtitle()
@@ -2699,6 +2702,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun updateVideoEngineSubtitle() {
         val tv = findViewById<TextView>(R.id.txtVideoEngineSubtitle) ?: return
         tv.text = when (PlayerPreferencesManager.getVideoEngineType(this)) {
+            za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.AUTO -> getString(R.string.player_engine_auto)
             za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.MPV_PRO -> getString(R.string.player_engine_mpv_pro)
             za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.STANDARD -> getString(R.string.player_engine_standard)
         }

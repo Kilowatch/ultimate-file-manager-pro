@@ -19951,6 +19951,9 @@ Spelarens verktyg
     <string name="player_section_engine">
 Uppspelningsmotor
 </string>
+    <string name="player_engine_auto">
+Auto (Standard → MPV Pro)
+</string>
     <string name="player_engine_mpv_pro">
 MPV Pro Engine (libmpv + libass)
 </string>

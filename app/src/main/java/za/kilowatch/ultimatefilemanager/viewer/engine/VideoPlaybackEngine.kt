@@ -5,12 +5,13 @@ import android.view.SurfaceView
 import za.kilowatch.ultimatefilemanager.network.NetworkShare
 
 enum class VideoEngineType(val value: String) {
+    AUTO("auto"),
     MPV_PRO("mpv_pro"),
     STANDARD("standard");
 
     companion object {
         fun fromValue(value: String?): VideoEngineType =
-            entries.firstOrNull { it.value == value } ?: MPV_PRO
+            entries.firstOrNull { it.value == value } ?: AUTO
     }
 }
 

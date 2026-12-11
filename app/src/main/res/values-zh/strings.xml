@@ -19979,6 +19979,9 @@ Cookie 标头（可选，加密）
     <string name="player_section_engine">
 播放引擎
 </string>
+    <string name="player_engine_auto">
+自动（标准 → MPV Pro）
+</string>
     <string name="player_engine_mpv_pro">
 MPV Pro 引擎（libmpv + libass）
 </string>

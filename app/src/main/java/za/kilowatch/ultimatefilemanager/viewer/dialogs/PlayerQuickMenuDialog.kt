@@ -53,8 +53,8 @@ class PlayerQuickMenuDialog : BasePlayerPanelDialog() {
         // 1. Engine Switcher
         addSectionHeader(container, getString(R.string.player_section_engine))
         val engines = listOf(
-            getString(R.string.player_engine_mpv_pro) to (activeEngine == VideoEngineType.MPV_PRO),
-            getString(R.string.player_engine_standard) to (activeEngine == VideoEngineType.STANDARD)
+            getString(R.string.player_engine_mpv_pro) to (isMpvAvailable && activeEngine == VideoEngineType.MPV_PRO),
+            getString(R.string.player_engine_standard) to (activeEngine == VideoEngineType.STANDARD || !isMpvAvailable)
         )
         val engineChips = addChipRow(container, engines) { idx ->
             val target = if (idx == 0) VideoEngineType.MPV_PRO else VideoEngineType.STANDARD
@@ -67,6 +67,7 @@ class PlayerQuickMenuDialog : BasePlayerPanelDialog() {
         if (!isMpvAvailable) {
             engineChips.firstOrNull()?.apply {
                 isEnabled = false
+                isFocusable = false
                 alpha = 0.45f
             }
         }

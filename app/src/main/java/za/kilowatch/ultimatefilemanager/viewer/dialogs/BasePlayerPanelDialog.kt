@@ -179,6 +179,7 @@ abstract class BasePlayerPanelDialog : DialogFragment() {
             isPrimary = false
         ).apply {
             isEnabled = enabled
+            isFocusable = enabled
             alpha = if (enabled) 1.0f else 0.45f
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
@@ -200,6 +201,7 @@ abstract class BasePlayerPanelDialog : DialogFragment() {
         val ctx = requireContext()
         val scroll = HorizontalScrollView(ctx).apply {
             isHorizontalScrollBarEnabled = false
+            isFocusable = false
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT

@@ -8,6 +8,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -59,7 +60,7 @@ class PlayerPreferencesManagerTest {
 
     @Test
     fun testSubtitleStyleDefaults() {
-        assertEquals(PlayerPreferencesManager.SUBTITLE_MODE_SYSTEM, PlayerPreferencesManager.getSubtitleStyleMode(context))
+        assertEquals(PlayerPreferencesManager.SUBTITLE_MODE_CUSTOM, PlayerPreferencesManager.getSubtitleStyleMode(context))
         assertEquals(1.0f, PlayerPreferencesManager.getSubtitleCustomTextSize(context), 0.001f)
         assertEquals(PlayerPreferencesManager.DEFAULT_SUBTITLE_TEXT_COLOR, PlayerPreferencesManager.getSubtitleCustomTextColor(context))
         assertEquals(PlayerPreferencesManager.DEFAULT_SUBTITLE_BG_COLOR, PlayerPreferencesManager.getSubtitleCustomBgColor(context))
@@ -110,5 +111,41 @@ class PlayerPreferencesManagerTest {
         PlayerPreferencesManager.setSubtitleCustomTextColor(context, PlayerPreferencesManager.DEFAULT_SUBTITLE_TEXT_COLOR)
         val customSummary = PlayerPreferencesManager.formatSubtitleStyleSummary(context)
         assertTrue(customSummary.contains("Yellow") || customSummary.isNotEmpty())
+    }
+
+    @Test
+    fun testVideoEngineTypeDefaultsToAuto() {
+        assertEquals(VideoEngineType.AUTO, PlayerPreferencesManager.getVideoEngineType(context))
+        assertEquals(VideoEngineType.AUTO, VideoEngineType.fromValue("auto"))
+        assertEquals(VideoEngineType.MPV_PRO, VideoEngineType.fromValue("mpv_pro"))
+        assertEquals(VideoEngineType.STANDARD, VideoEngineType.fromValue("standard"))
+        assertEquals(VideoEngineType.AUTO, VideoEngineType.fromValue(null))
+        assertEquals(VideoEngineType.AUTO, VideoEngineType.fromValue("unknown_engine"))
+    }
+
+    @Test
+    fun testVideoEngineTypePersistenceAndAutoDisabledFlag() {
+        assertFalse(PlayerPreferencesManager.isMpvAutoDisabledOnDevice(context))
+        PlayerPreferencesManager.setMpvAutoDisabledOnDevice(context, true)
+        assertTrue(PlayerPreferencesManager.isMpvAutoDisabledOnDevice(context))
+
+        // Selecting STANDARD or AUTO keeps device-unsupported memory intact
+        PlayerPreferencesManager.setVideoEngineType(context, VideoEngineType.STANDARD)
+        assertEquals(VideoEngineType.STANDARD, PlayerPreferencesManager.getVideoEngineType(context))
+        assertTrue(PlayerPreferencesManager.isMpvAutoDisabledOnDevice(context))
+
+        PlayerPreferencesManager.setVideoEngineType(context, VideoEngineType.AUTO)
+        assertEquals(VideoEngineType.AUTO, PlayerPreferencesManager.getVideoEngineType(context))
+        assertTrue(PlayerPreferencesManager.isMpvAutoDisabledOnDevice(context))
+
+        // Explicitly selecting MPV_PRO clears the unsupported-device flag for manual retry
+        PlayerPreferencesManager.setVideoEngineType(context, VideoEngineType.MPV_PRO)
+        assertEquals(VideoEngineType.MPV_PRO, PlayerPreferencesManager.getVideoEngineType(context))
+        assertFalse(PlayerPreferencesManager.isMpvAutoDisabledOnDevice(context))
+
+        PlayerPreferencesManager.setMpvAutoDisabledOnDevice(context, true)
+        assertTrue(PlayerPreferencesManager.isMpvAutoDisabledOnDevice(context))
+        PlayerPreferencesManager.setMpvAutoDisabledOnDevice(context, false)
+        assertFalse(PlayerPreferencesManager.isMpvAutoDisabledOnDevice(context))
     }
 }

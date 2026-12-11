@@ -19980,6 +19980,9 @@ Oyuncu Araçları
     <string name="player_section_engine">
 Oynatma Motoru
 </string>
+    <string name="player_engine_auto">
+Otomatik (Standart → MPV Pro)
+</string>
     <string name="player_engine_mpv_pro">
 MPV Pro Motoru (libmpv + libass)
 </string>

@@ -390,7 +390,7 @@ object PlayerPreferencesManager {
 
     fun getVideoEngineType(context: Context): VideoEngineType {
         val v = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_VIDEO_ENGINE_TYPE, VideoEngineType.MPV_PRO.value)
+            .getString(KEY_VIDEO_ENGINE_TYPE, VideoEngineType.AUTO.value)
         return VideoEngineType.fromValue(v)
     }
 

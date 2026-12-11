@@ -173,7 +173,8 @@
         "player_ab_loop_active": "c242fbacc1a1fc666aa68c2a27bba220f7d18c2ebe163535a89b6dd48f0ae308",
         "player_pic_gamma": "a8ab3d5805c9214bc66b794f599cbccd5a5958dc5a6a322ee81e3a68344c6db7",
         "player_deband_title": "3d3b0d9a564a85ce10e10c8f6aa2d7b082d910a94bd0b9954b7ff518e27273d9",
-        "root_error_code_summary": "f241f0a490d171f2e6fb48c0527e2e415dd4ecf1a7d2997994b9f14fc9a7636d"
+        "root_error_code_summary": "f241f0a490d171f2e6fb48c0527e2e415dd4ecf1a7d2997994b9f14fc9a7636d",
+        "player_engine_auto": "ab66e07a2a3f148a499cf23d9c55b4bc9e37c300bf849b1e6a7d429f5bfc6bd5"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1846,7 +1847,8 @@
         "player_hdr_tone_mapping": "c691ae818181b4b546ff00ed8f60627ad1f53a0cb5daacacda665eec3e04c454",
         "player_eq_title": "a8587fa1e2a74ff16ae72b94f2f674cdde12851934fe192fb83b86dfbe919034",
         "player_action_audio_tuning": "0a1583e6d315424ad5b45fe49d956fed79f2b13856d59a347571fd4a2ecd553c",
-        "instant_sync_channel_name": "e1504fdaf26b9f6f9420727c786775275bb1cc7adbff92ddf647cd92c8fafcb2"
+        "instant_sync_channel_name": "e1504fdaf26b9f6f9420727c786775275bb1cc7adbff92ddf647cd92c8fafcb2",
+        "player_engine_auto": "ab66e07a2a3f148a499cf23d9c55b4bc9e37c300bf849b1e6a7d429f5bfc6bd5"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",

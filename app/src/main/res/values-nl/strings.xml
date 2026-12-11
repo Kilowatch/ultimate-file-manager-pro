@@ -19674,6 +19674,9 @@ Spelerhulpmiddelen
     <string name="player_section_engine">
 Afspeelmotor
 </string>
+    <string name="player_engine_auto">
+Automatisch (Standaard → MPV Pro)
+</string>
     <string name="player_engine_mpv_pro">
 MPV Pro-engine (libmpv + libass)
 </string>

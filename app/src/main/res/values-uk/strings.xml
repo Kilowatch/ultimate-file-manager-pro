@@ -19980,6 +19980,9 @@ URL-адреса посилання (необов’язково)
     <string name="player_section_engine">
 Механізм відтворення
 </string>
+    <string name="player_engine_auto">
+Авто (Стандарт → MPV Pro)
+</string>
     <string name="player_engine_mpv_pro">
 MPV Pro Engine (libmpv + libass)
 </string>

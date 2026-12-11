@@ -1,179 +1,88 @@
-# Implementation Plan: Android TV UFM Built-in Elevated Access (Direct Local ADB Without PIN)
+# Implementation Plan: UFM Media Player Standard-First Startup & Seamless MPV Upgrade
 
 ## Goals
-Deliver all success criteria from [spec.md](file:///F:/Share/UFM/.plans/spec.md) and [clarifications.md](file:///F:/Share/UFM/.plans/clarifications.md):
-1. On Android TV and Fire TV (including pre-Android 11 devices), activating **UFM Built-in Elevated Access** connects directly to local ADB on `127.0.0.1:5555` (no Wireless Debugging PIN screen, no 6-digit code, no notification permission prompt).
-2. Triggering the TV's native **"Allow USB/Network debugging?"** RSA prompt immediately bootstraps the persistent `UfmShellDaemon` once approved and closes the transient ADB socket (matching Porter/Shizuku behavior across app restarts until reboot).
-3. All TV labels, status text, hero copy, setup guide steps, and card buttons use TV-accurate ADB / Developer Options wording (2 buttons: primary action + Open Developer Options, plus the Allow App Access toggle), while Mobile Wireless Debugging remains 100% unchanged.
-4. Interactive TV connection displays inline awaiting-approval feedback with a 45-second timeout and immediate Cancel / Back-button cancellation; background auto-reconnects stay fast (5 seconds).
-5. Full Android TV D-pad focus, unfocused selected/checked, and unfocused frosted-glass readability compliance (respecting Colorblind Palette) across all store flavours (Google Play, Amazon / Fire TV, FOSS / F-Droid).
-
----
+Eliminate the 6–7 second startup stall on devices that do not support MPV (such as Android TVs) by always starting video playback immediately on the Standard engine, while seamlessly upgrading to MPV in the background on supported devices.
+- Matches [spec.md](file:///F:/Share/UFM/.plans/spec.md) (FR-01 through FR-08, NFR-01 through NFR-03) and [clarifications.md](file:///F:/Share/UFM/.plans/clarifications.md) (Q1–Q6).
 
 ## Architecture Overview
-
-```mermaid
-flowchart TD
-    A["TV User clicks Connect on UFM Built-in"] --> B["ElevatedAccessActivity.startTvDirectLocalAdb()"]
-    B --> C["LocalElevatedAdbManager.connectTvDirect(ctx)"]
-    C --> D["Set pairingActive = true (UI shows inline Waiting for TV approval + Cancel)"]
-    D --> E{"Existing UfmShellDaemon alive?"}
-    E -- Yes --> I["Mark paired & enabled -> CONNECTED"]
-    E -- No --> F["Connect AdbConnection to 127.0.0.1:5555 (45s timeout, cancellable)"]
-    F --> G{"TV RSA prompt approved?"}
-    G -- "Approved" --> H["Bootstrap UfmShellDaemon & close ADB socket"]
-    H --> I
-    G -- "Denied / ADB Off / Timeout / Cancelled" --> J["Close socket, pairingActive = false, do NOT mark paired -> Show TV error toast"]
-```
-
-### Key Architectural Decisions
-1. **Form-factor-aware support gate:** Update `LocalElevatedAdbManager.isSupported(context: Context)` from `Build.VERSION.SDK_INT >= Build.VERSION_CODES.R` to `Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || DeviceUtils.isTvDevice(context)`. This unlocks UFM Built-in on pre-Android 11 Android TV / Fire TV while keeping Mobile gated to Android 11+.
-2. **Direct loopback TCP ADB on TV (`127.0.0.1:5555`):** `io.github.muntashirakon.adb.AdbConnection` (already used by `AdbManager` for TV port-5555 connections) auto-negotiates classic RSA `A_AUTH` on port 5555. On TV, `LocalElevatedAdbManager` skips Wireless Debugging mDNS (`_adb-tls-connect._tcp`) and ephemeral port scanning and connects directly to `127.0.0.1:5555`.
-3. **Reuse existing `ServiceState.SEARCHING_PAIRING` for inline connecting state:** Keeping `ElevatedAccessResolver` pure and form-factor-agnostic means `LocalAdbState.SEARCHING_PAIRING` maps cleanly to `ServiceState.SEARCHING_PAIRING` on both platforms. On TV, `ElevatedAccessRenderer` and `ElevatedAccessActivity` render it with TV copy (*"Waiting for TV approval…"* + **Cancel** button).
-4. **Add new `elevated_ufm_tv_*` string keys (never modify existing mobile keys):** Preserves all existing Mobile translations untouched while adding dedicated TV string resources verified with `python -u translate_strings.py verify`.
-5. **No new Activity or dependencies:** All UI changes live inside the existing single `ElevatedAccessActivity` + `activity_elevated_access_tv.xml` + `item_elevated_manager_tv.xml` pair.
-
----
+1. **3-Mode Engine Preference (`AUTO` default, `STANDARD`, `MPV_PRO`):**
+   - `VideoEngineType.AUTO` becomes the default for all new and unset preferences. Both `AUTO` and `MPV_PRO` start playback on `StandardVideoEngine` first and attempt a background MPV upgrade (unless `mpv_auto_disabled_on_device` is `true`). `STANDARD` stays on Standard-only and never upgrades.
+   - Selecting `MPV_PRO` in Settings clears `mpv_auto_disabled_on_device` so users can manually retry MPV.
+2. **Non-Blocking Background MPV Upgrade (Standard Keeps Playing):**
+   - `initDualEngineForVideoTrack()` (`UFMPlayerActivity.kt:3612`) always calls `activateStandardEngineForTrack()` immediately so ExoPlayer starts rendering frames with zero delay.
+   - If upgrade is eligible (`AUTO` or `MPV_PRO`, and `!isMpvAutoDisabledOnDevice`), a cancellable coroutine (`mpvUpgradeJob`) checks `MpvNativeBridge.isAvailable()` on `Dispatchers.IO`.
+   - If unavailable, it silently sets `mpv_auto_disabled_on_device = true` with no toast and stops.
+   - If available, `mpvEngine` initializes and loads in the background while `playerView` (Standard) remains visible and playing. `mpvSurfaceView` is prepared behind `playerView` with MPV muted until handoff.
+   - Once `MpvVideoEngine` fires `onReady()`, if the user is actively scrubbing (`isTracking || (isTv && isTvSeeking)`), the handoff is deferred until scrubbing finishes; otherwise it seamlessly swaps to `MPV_PRO`, syncing exact position, play/pause state, and playback speed, then pauses/stops ExoPlayer and updates `txtEngineBadge`.
+   - If MPV fails during background init, surface attach, or startup watchdog, `mpvEngine` is silently detached/hidden, `mpv_auto_disabled_on_device = true` is persisted, and Standard continues uninterrupted with no toast.
+3. **Quick Menu & Settings Synchronization:**
+   - `SettingsActivity` cycles `AUTO` → `STANDARD` → `MPV_PRO` → `AUTO`.
+   - `PlayerQuickMenuDialog` receives `isMpvAvailable = MpvNativeBridge.isAvailable() && !isMpvAutoDisabledOnDevice` and disables/greys out the MPV Pro chip (and sets `isFocusable = false` so TV D-pad focus lands on Standard) when unsupported.
+   - `SettingsBackupManager` strips `mpv_auto_disabled_on_device` on restore so device-specific hardware capability flags are not carried across devices.
 
 ## Files to Create
-None. All changes integrate cleanly into the existing Elevated Access and Local ADB modules.
-
----
+- None. (New unit tests will be added to existing `PlayerPreferencesManagerTest.kt` and a new or existing viewer unit test file if needed.)
 
 ## Files to Modify
 
-### 1. `app/src/main/java/za/kilowatch/ultimatefilemanager/network/LocalElevatedAdbManager.kt` — TV Direct Local ADB Support
-- **What:** Enable pre-Android 11 support on TV, add direct `127.0.0.1:5555` TV connection with 45s interactive timeout, and route TV `ensureConnected()` directly to port 5555.
+### 1. `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/VideoPlaybackEngine.kt`
+- **What:** Add `AUTO("auto")` to `VideoEngineType` (L7–15) and make `fromValue()` default to `AUTO` instead of `MPV_PRO`.
+- **Key details:** Keep `MPV_PRO("mpv_pro")` and `STANDARD("standard")` string values unchanged for backwards compatibility.
+
+### 2. `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/PlayerPreferencesManager.kt`
+- **What:** Default `getVideoEngineType()` (L391–395) to `VideoEngineType.AUTO.value`.
+- **Key details:** Keep `setVideoEngineType()` (L397–405) clearing `KEY_MPV_AUTO_DISABLED_ON_DEVICE = false` only when `type == VideoEngineType.MPV_PRO` (so `AUTO` respects prior unsupported-device detection, while explicit `MPV_PRO` in Settings allows manual retry).
+
+### 3. `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsActivity.kt`
+- **What:** Update `cardVideoEngine` click cycle (L773–780) and `updateVideoEngineSubtitle()` (L2699–2705) for 3-way selection (`AUTO` → `STANDARD` → `MPV_PRO` → `AUTO`).
+- **Key details:** Display `@string/player_engine_auto` for `AUTO`. Existing TV focus/unfocused handling in `attachTvSettingsRowFocus` (`SettingsActivity.kt:3221–3295`) and layouts (`activity_settings.xml`, `activity_settings_tv.xml`) already satisfy Android TV readability standards.
+
+### 4. `app/src/main/res/values/strings.xml`
+- **What:** Add `player_engine_auto` string (`"Auto (Standard → MPV Pro)"`).
+- **Key details:** No existing English strings are modified, so no `values-*/strings.xml` key deletions are required.
+
+### 5. `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsBackupManager.kt`
+- **What:** Exclude `mpv_auto_disabled_on_device` when restoring `ufm_player_prefs` (L778–826).
+- **Key details:** Prevents a backup from an unsupported TV from disabling MPV on an MPV-capable phone.
+
+### 6. `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvVideoEngine.kt`
+- **What:** Invoke `callback?.onReady()` when `MPV_EVENT_PLAYBACK_RESTART` / `MPV_EVENT_FILE_LOADED` confirms the video is ready to render, and support silent/background preparation (muted until handoff).
+- **Key details:** Keep `startupWatchdogRunnable` (`6_000L` ms) and fatal `vo`/`egl`/`anativewindow` log detection calling `triggerFallbackOnce(...)` so background upgrade failures are caught cleanly without crashing.
+
+### 7. `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/UFMPlayerActivity.kt`
+- **What:** Reverse `initDualEngineForVideoTrack` (L3612–3639) to always start on Standard, add background `mpvUpgradeJob` with scrubbing-aware handoff (`pendingMpvUpgrade`), silent fallback on auto-upgrade failure, and update `openQuickMenu()` (`isMpvAvailable` at L4056).
 - **Key details:**
-  - Add constants:
-    - `private const val TV_LOCAL_ADB_HOST = "127.0.0.1"`
-    - `private const val TV_LOCAL_ADB_PORT = 5555`
-    - `private const val TV_INTERACTIVE_CONNECT_TIMEOUT_MS = 45_000L`
-  - Change `isSupported(context: Context): Boolean`:
-    ```kotlin
-    fun isSupported(context: Context): Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || DeviceUtils.isTvDevice(context)
-    ```
-  - Update internal callers (`isPaired`, `refreshState`, `tryReconnectExistingDaemon`, `ensureConnected`, `ensureConnectedBlocking`) to pass `context` to `isSupported(context)`.
-  - Parameterize `tryConnectAdbEndpoint(context, host, port, timeoutMs = CONNECT_TIMEOUT_MS)` and `connectAndBootstrapDaemon(context, host, port, expectedEpoch, timeoutMs = CONNECT_TIMEOUT_MS)` so interactive TV connect uses `45_000L` while background reconnects keep `5_000L`.
-  - In `ensureConnected(context)`: when `DeviceUtils.isTvDevice(context)` is true, after `tryReconnectExistingDaemon(context)`, attempt `connectAndBootstrapDaemon(context, TV_LOCAL_ADB_HOST, TV_LOCAL_ADB_PORT, startEpoch, CONNECT_TIMEOUT_MS)` directly and return without running `_adb-tls-connect._tcp` NSD/mDNS or localhost ephemeral port probing.
-  - Add `suspend fun connectTvDirect(context: Context): Boolean`:
-    - Runs on `Dispatchers.IO`, serialized with `connectMutex` and guarded against overlapping interactive attempts.
-    - Sets `pairingActive = true` and calls `refreshState(context)` before attempting connection.
-    - Checks `tryReconnectExistingDaemon(context)` first; if not already alive, calls `connectAndBootstrapDaemon(context, TV_LOCAL_ADB_HOST, TV_LOCAL_ADB_PORT, startEpoch, TV_INTERACTIVE_CONNECT_TIMEOUT_MS)`.
-    - On success: saves `KEY_LAST_CONNECT_HOST = "127.0.0.1"`, `KEY_LAST_CONNECT_PORT = 5555`, calls `markPaired(context)`, sets `_state.value = LocalAdbState.CONNECTED`, returns `true`.
-    - In `finally`: resets `pairingActive = false` and calls `refreshState(context)` (never calls `markPaired` on failure or cancellation).
-  - Security: `TV_LOCAL_ADB_HOST` is hardcoded `"127.0.0.1"` and still passes through `LocalAdbIpFilter.isLocalDeviceAddress` inside `tryConnectAdbEndpoint` (NFR-01).
+  - Cancel `mpvUpgradeJob` in `onTrackChanged` (L557), `switchVideoEngineMidPlayback` (L3721), `stopPlaybackAndFinish` (L2246), and `onDestroy` (L1286).
+  - Defer handoff if `isTracking || (isTv && isTvSeeking)` and trigger deferred handoff when `onStopTrackingTouch` (L1754) or TV seek confirmation (`seekBar.setOnKeyListener` L1783 / `cancelTvSeek` L2101) completes.
+  - On background upgrade failure (`onEngineFallbackRequired` while `isAutoUpgradingToMpv`), silently set `setMpvAutoDisabledOnDevice(this, true)`, clean up `mpvEngine`, and leave Standard playing with no toast.
 
-### 2. `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/elevated/ElevatedAccessProbe.kt` — Pass Context to `isSupported`
-- **What:** Update `SystemElevatedAccessProbe.supportsLocalAdb()` (line 126-127) to call `LocalElevatedAdbManager.isSupported(context)`.
+### 8. `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/dialogs/PlayerQuickMenuDialog.kt`
+- **What:** When `!isMpvAvailable`, set `isFocusable = false` in addition to `isEnabled = false` and `alpha = 0.45f` on the MPV Pro chip (L67–72).
+- **Key details:** Ensures Android TV D-pad initial focus lands on the enabled `Standard` chip instead of a disabled chip, while keeping the disabled chip visibly styled with `tv_button_text_selector` (`state_enabled="false"`).
 
-### 3. `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/ShizukuShellWrapper.kt` — Pass Context to `isSupported`
-- **What:** Update `isLocalAdbReady()` (line 131) to call `LocalElevatedAdbManager.isSupported(ctx)` so pre-Android 11 Android TV / Fire TV devices use UFM Built-in as Priority 1 elevated backend.
-
-### 4. `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/elevated/ElevatedAccessRenderer.kt` — TV Labels & 2-Button Layout
-- **What:** Accept `private val isTv: Boolean = false` in constructor and render TV-specific labels, status text, and 2-button actions for `ElevatedManager.UFM_BUILTIN` while keeping Mobile identical.
-- **Key details:**
-  - `bindIdentity(manager)`: when `manager.isBuiltIn && isTv`, set `title` to `R.string.elevated_ufm_tv_builtin_title` and `description` to `R.string.elevated_ufm_tv_builtin_desc`.
-  - `bindStateLine(state)`: when `state.manager.isBuiltIn && isTv`, map:
-    - `NOT_PAIRED` → `R.string.elevated_ufm_tv_state_not_connected`
-    - `SEARCHING_PAIRING` → `R.string.elevated_ufm_tv_state_connecting`
-    - `NOT_RUNNING` → `R.string.elevated_ufm_tv_state_adb_off`
-    - `CONNECTED` → `R.string.elevated_ufm_tv_state_connected`
-    - `DISABLED` → `R.string.elevated_ufm_state_disabled`
-  - `bindButtons(state)`: when `manager.isBuiltIn && isTv`:
-    - `NOT_PAIRED` / fallback: `actionButton` = `R.string.elevated_ufm_tv_btn_connect` ("Connect"), `downloadButton` = GONE, `openButton` = `R.string.elevated_ufm_tv_btn_open_dev_options` ("Open Developer Options").
-    - `SEARCHING_PAIRING`: `actionButton` = `R.string.cancel` ("Cancel"), `downloadButton` = GONE, `openButton` = GONE.
-    - `DISABLED`: `actionButton` = `R.string.elevated_ufm_btn_enable` ("Enable"), `downloadButton` = GONE, `openButton` = `R.string.elevated_ufm_tv_btn_open_dev_options`.
-    - `NOT_RUNNING`: `actionButton` = `R.string.elevated_ufm_btn_reconnect` ("Reconnect"), `downloadButton` = GONE, `openButton` = `R.string.elevated_ufm_tv_btn_open_dev_options`.
-    - `CONNECTED`: `actionButton` = `R.string.elevated_ufm_btn_disable` ("Disable"), `downloadButton` = GONE, `openButton` = `R.string.elevated_ufm_tv_btn_open_dev_options`.
-  - `bindAppAccess(state)`: update `refs.appAccessLayout.isSelected = isAllowed` on TV so the unfocused toggle row visibly highlights its active/checked state (NFR-03).
-
-### 5. `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/elevated/ElevatedAccessActivity.kt` — TV Direct Connect Flow, Hero Copy, Setup Guide & Back Cancellation
-- **What:** Replace the `AdbPairingTvActivity` launch on TV with inline direct local ADB connection, update TV hero & setup guide copy, add Back-button cancellation, and preserve D-pad focus.
-- **Key details:**
-  - Add `private var tvConnectJob: kotlinx.coroutines.Job? = null`.
-  - Update `buildManagerCards()` (line 317): call `LocalElevatedAdbManager.isSupported(this)` and pass `isTv = isTv` to `ElevatedAccessRenderer`.
-  - Add optional `setupStep1`, `setupStep2`, `setupStep3` (`TextView?`) to `ElevatedAccessScreenRefs` (resolved from `R.id.txtSetupStep1/2/3`, null-safe for mobile layout).
-  - Register `onBackPressedDispatcher.addCallback`: if `tvConnectJob?.isActive == true`, cancel `tvConnectJob` and consume Back; otherwise disable callback and finish normally.
-  - Cancel `tvConnectJob` in `onDestroy()`.
-  - Update `startLocalAdbPairing()` (line 715):
-    - When `isTv` is true, call `startTvDirectLocalAdb()` instead of launching `AdbPairingTvActivity`.
-    - `startTvDirectLocalAdb()`: guard against overlapping presses (`if (tvConnectJob?.isActive == true) return`), set `ElevatedAccessPreferenceManager.setLocalAdbEnabled(this, true)`, launch `tvConnectJob` calling `LocalElevatedAdbManager.connectTvDirect(applicationContext)`, show TV-accurate Toast on success (`R.string.elevated_ufm_tv_connected_toast`) or failure (`R.string.elevated_ufm_tv_connect_failed_toast`), and call `refresh()`.
-  - Update `onManagerAction()` for `SEARCHING_PAIRING` when `isTv`: cancel `tvConnectJob` cleanly and call `refresh()`.
-  - Update `reconnectLocalAdb()`: on TV, reuse `startTvDirectLocalAdb()` (or show `elevated_ufm_tv_connected_toast` / `elevated_ufm_tv_connect_failed_toast`) so reconnecting after reboot or when ADB debugging was off gives TV-accurate feedback and allows 45s if Android TV re-prompts for RSA trust.
-  - Update `renderHero()` & `renderServiceInfo()`: when `isTv && hero.manager.isBuiltIn`, use TV-specific strings for `heroAppName`, `statusTitle`, `statusDescription`, `enableButton`, `servicePermissionValue`, and update `setupStep1/2/3` to the 3 TV ADB setup steps (restoring `shizuku_step_1/2/3` when hero is a third-party manager).
-
-### 6. `app/src/main/res/layout/activity_elevated_access_tv.xml` — Setup Guide Step IDs & TV Focus Audit
-- **What:** Add `android:id="@+id/txtSetupStep1"`, `txtSetupStep2`, `txtSetupStep3` to the 3 setup guide `TextView`s inside `cardSetupGuide` (lines 382–407).
-- **Key details:** Verify `btnRecheckStatus`, `btnShizukuEnable`, and `btnBack` comply with NFR-03 (yellow focus highlight + dark text/icons when focused; bright white text on frosted glass when unfocused).
-
-### 7. `app/src/main/res/layout/item_elevated_manager_tv.xml` — Unfocused Selected/Checked Toggle Styling Audit
-- **What:** Verify `layoutAppAccess` (`selector_tv_list_item` / selected state) and action buttons (`btnManagerAction`, `btnManagerDownload`, `btnManagerOpen`) comply with NFR-03 (Focused yellow + dark text, Unfocused Checked/Selected accent surface + 2dp border + white text, Unfocused frosted glass + white text). If `selector_tv_list_item` does not include a `state_selected="true"` accent-tinted surface + 2dp border state, use or add a dedicated TV toggle-row selector drawable that respects Colorblind Palette.
-
-### 8. `app/src/main/res/values/strings.xml` — New TV-Only String Resources
-- **What:** Add new English string keys (without modifying any existing Mobile keys):
-  - `elevated_ufm_tv_builtin_title` — `UFM Built-in (ADB)`
-  - `elevated_ufm_tv_builtin_desc` — `Built-in elevated access via local ADB — no third-party app or PIN required`
-  - `elevated_ufm_tv_state_not_connected` — `Not Connected`
-  - `elevated_ufm_tv_state_connecting` — `Waiting for TV approval…`
-  - `elevated_ufm_tv_state_adb_off` — `ADB Debugging Off`
-  - `elevated_ufm_tv_state_connected` — `Connected (Local ADB)`
-  - `elevated_ufm_tv_desc_connecting` — `Connecting to local ADB on this TV. Approve the "Allow debugging?" prompt if it appears.`
-  - `elevated_ufm_tv_desc_adb_off` — `Could not reach local ADB. Enable USB or Network Debugging in Developer Options and reconnect.`
-  - `elevated_ufm_tv_btn_connect` — `Connect`
-  - `elevated_ufm_tv_btn_open_dev_options` — `Open Developer Options`
-  - `elevated_ufm_tv_connected_toast` — `Connected to local ADB`
-  - `elevated_ufm_tv_connect_failed_toast` — `Could not connect. Enable USB / Network Debugging in Developer Options and approve the TV prompt.`
-  - `elevated_ufm_tv_setup_step_1` — `1. Enable USB / Network Debugging in Developer Options`
-  - `elevated_ufm_tv_setup_step_2` — `2. Select Connect on UFM Built-in`
-  - `elevated_ufm_tv_setup_step_3` — `3. Approve "Allow debugging?" on your TV`
-- **Verification:** Run `python -u translate_strings.py verify` after adding the new keys (no existing English strings modified, so no non-English key deletions required).
-
-### 9. `app/src/test/java/za/kilowatch/ultimatefilemanager/ui/elevated/ElevatedAccessResolverTest.kt` — Unit Tests
-- **What:** Add unit tests covering TV / pre-Android 11 `localAdbSupported = true` transitions (`NOT_PAIRED` → `SEARCHING_PAIRING` → `CONNECTED` → `DISABLED` → `NOT_RUNNING`) and ensuring `waitingForPorter` is suppressed when UFM Built-in is connected.
-
-### 10. `CHANGELOG.md` — Batched Entry (No Version Bump)
-- **What:** Add a `### Fixed` / `### Changed` entry under the current top version header describing direct PIN-free local ADB activation for UFM Built-in Elevated Access on Android TV & Fire TV (including pre-Android 11 support).
-
----
+### 9. `app/src/test/java/za/kilowatch/ultimatefilemanager/settings/PlayerPreferencesManagerTest.kt`
+- **What:** Add Robolectric unit tests for `VideoEngineType.fromValue`, default `AUTO`, 3-way persistence, and `KEY_MPV_AUTO_DISABLED_ON_DEVICE` clearing behavior.
 
 ## Data Model
-No new SharedPreferences files, database tables, or backup entries are added.
-- Reuses existing `local_adb_device_state` preferences (`local_adb_paired`, `local_adb_last_connect_host`, `local_adb_last_connect_port`, `local_adb_daemon_port`, `local_adb_daemon_token`) and `ElevatedAccessPreferenceManager.isLocalAdbEnabled(context)`.
-- On TV, `local_adb_paired` represents "previously authorized via TV RSA prompt and successfully connected" (only set **after** a real connection succeeds).
-
----
+- `VideoEngineType`: `AUTO("auto")` (default), `MPV_PRO("mpv_pro")`, `STANDARD("standard")`.
+- `ufm_player_prefs`:
+  - `video_engine_type` (String, default `"auto"`)
+  - `mpv_auto_disabled_on_device` (Boolean, default `false`)
 
 ## Dependencies
-None. Uses existing `io.github.muntashirakon:libadb-android` already bundled in the project.
-
----
+- None (uses existing Kotlin coroutines, ExoPlayer/Media3, libmpv JNI, JUnit 4, and Robolectric).
 
 ## Test Plan
-1. **Unit Tests (JVM):**
-   - Run `./gradlew testGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.ui.elevated.ElevatedAccessResolverTest" --tests "za.kilowatch.ultimatefilemanager.network.LocalAdbDiscoveryFilterTest"`.
-2. **Compilation across flavours:**
-   - Run `./gradlew assembleGoogleDebug` (and verify `assembleAmazonDebug` / `assembleFossDebug` compile cleanly with zero missing resource or signature issues).
-3. **Strings Verification:**
-   - Run `python -u translate_strings.py verify`.
-4. **Manual Verification on Android TV / Google TV (Android 11–14+):**
-   - Open Settings → Elevated Access on TV.
-   - Verify UFM Built-in card shows **"UFM Built-in (ADB)"**, **"Not Connected"**, **Connect** + **Open Developer Options** (no "Wireless Debugging" or "Pair" PIN wording), and left-column Setup Guide shows the 3 TV ADB steps.
-   - Click **Connect** with ADB Debugging enabled → verify no PIN screen opens, card/hero switches inline to **"Waiting for TV approval…"** with **Cancel**, TV's native **"Allow USB/Network debugging?"** dialog appears, and approving it transitions to **Connected (Local ADB)** with **Disable** + **Open Developer Options** + **Allow App Access** switch.
-   - Force-close and reopen UFM → verify UFM Built-in re-attaches automatically without re-prompting.
-   - Test with ADB Debugging off and with dismissing/cancelling the TV prompt → verify clean error message, no corrupt connected state, and Back-button cancellation.
-   - Verify D-pad focus highlight (yellow + dark text), unfocused checked toggle state, and unfocused button readability on frosted glass.
-   - Spot-check Mobile Elevated Access to confirm Wireless Debugging PIN pairing is completely unchanged.
-
----
+- **Unit Tests:**
+  - `./gradlew testGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.settings.PlayerPreferencesManagerTest"`
+  - `./gradlew testGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.viewer.*"`
+- **Compilation Check:**
+  - `./gradlew assembleGoogleDebug` (and `assembleFossDebug` if applicable)
+- **Manual Verification:**
+  - **Android TV (MPV unsupported):** Open local & SMB video → playback starts immediately on Standard with `STD` badge, no 6–7s stall, no fallback toast; Quick Menu shows MPV Pro chip greyed out/disabled; subsequent videos start on Standard without retrying MPV; selecting MPV Pro in Settings clears the flag and retries once.
+  - **Mobile / MPV-capable TV:** Open local & SMB video → playback starts immediately on Standard, then seamlessly upgrades to MPV (`MPV` badge) preserving position, play/pause, and speed; scrubbing during the first 1–2s defers the switch until scrub ends; selecting Standard in Settings or Quick Menu stays on Standard.
 
 ## Risks & Mitigations
-- **Risk:** Some Android TV builds have USB debugging enabled over USB only, without TCP port 5555 listening until Network Debugging is toggled on.
-  - **Mitigation:** Connection fails fast with `ConnectException` (not waiting 45s when port 5555 actively refuses), immediately showing the clear TV error toast guiding the user to enable USB / Network Debugging in Developer Options, plus the direct **Open Developer Options** button on the card.
-- **Risk:** Repeated D-pad Enter presses while waiting for the TV authorization dialog could spawn duplicate connections.
-  - **Mitigation:** Guard `startTvDirectLocalAdb()` with `if (tvConnectJob?.isActive == true) return` and serialize inside `LocalElevatedAdbManager.connectMutex`.
-- **Risk:** Rebuilding views or changing button visibility during `SEARCHING_PAIRING` → `CONNECTED` could lose D-pad focus on TV.
-  - **Mitigation:** Cards are rebound in-place (never rebuilt), and `btnManagerAction` stays visible across all states (`Connect` → `Cancel` → `Disable` / `Reconnect`), keeping focus stable on the action button.
-- **Risk:** Changing `isSupported()` signature breaks callers.
-  - **Mitigation:** All 4 call sites (`LocalElevatedAdbManager`, `ElevatedAccessProbe`, `ElevatedAccessActivity`, `ShizukuShellWrapper`) were audited and are updated together in one pass.
+- **SurfaceView Z-order / Hole-punching during background MPV prepare:** `mpvSurfaceView` behind `playerView` could flicker or obscure ExoPlayer if `SurfaceView` punches through. **Mitigation:** Keep `mpvSurfaceView` `visibility = View.GONE` until `MpvNativeBridge.isAvailable()` succeeds and we are ready to attach, or position `mpvSurfaceView` with `alpha = 0f` / `setZOrderMediaOverlay(false)` while `playerView` renders on top, swapping visibility only at `onReady()` handoff.
+- **Audio overlap during handoff:** **Mitigation:** Mute `mpvEngine` (`setPropertyString("mute", "yes")`) during background load and unmute at the exact moment ExoPlayer is paused/stopped.
+- **Scrubbing race condition:** **Mitigation:** Check `isTracking || (isTv && isTvSeeking)` right before handoff and re-read latest position/play-state/speed at handoff time.

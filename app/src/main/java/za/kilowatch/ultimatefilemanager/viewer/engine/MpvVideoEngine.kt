@@ -63,6 +63,8 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
     private var hasLoadedCurrentFile = false
     private var fallbackTriggeredForCurrentLoad = false
     private var startupWatchdogRunnable: Runnable? = null
+    @Volatile
+    private var mutedForPreload = false
 
     private var cachedPositionMs: Long = 0L
     private var cachedDurationMs: Long = 0L
@@ -209,7 +211,7 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                     (prefix.startsWith("vo") || lower.contains("video_out") || lower.contains("egl failed") || lower.contains("anativewindow"))
                 ) {
                     mainHandler.post {
-                        callback?.onEngineFallbackRequired("MPV GPU fatal error: $trimmed")
+                        triggerFallbackOnce("MPV GPU fatal error: $trimmed")
                     }
                 }
             }
@@ -409,7 +411,10 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                     triggerFallbackOnce("Unable to open media source for MPV playback")
                     return@post
                 }
-                requestAudioFocus()
+                if (!mutedForPreload) {
+                    requestAudioFocus()
+                }
+                MpvNativeBridge.setPropertyString("mute", if (mutedForPreload) "yes" else "no")
                 MpvNativeBridge.setPropertyString("audio-delay", "0")
                 MpvNativeBridge.setPropertyString("sub-delay", "0")
                 MpvNativeBridge.setPropertyString("ab-loop-a", "no")
@@ -496,6 +501,29 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
         } catch (_: Exception) {
         }
         currentPfd = null
+    }
+
+    fun setMutedForPreload(muted: Boolean) {
+        mutedForPreload = muted
+        if (!initialized) return
+        MpvNativeBridge.setPropertyString("mute", if (muted) "yes" else "no")
+        if (!muted && cachedPlaying) {
+            requestAudioFocus()
+        }
+    }
+
+    fun cancelPreload() {
+        loadGeneration.incrementAndGet()
+        cancelStartupWatchdog()
+        pendingRequest = null
+        mutedForPreload = true
+        if (initialized) {
+            MpvNativeBridge.setPropertyString("mute", "yes")
+            MpvNativeBridge.setPropertyString("pause", "yes")
+            MpvNativeBridge.command("stop")
+        }
+        closeCurrentPfd()
+        unregisterCurrentProxySession()
     }
 
     override fun play() {

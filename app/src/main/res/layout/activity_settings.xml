@@ -5271,7 +5271,7 @@
                                     android:id="@+id/txtVideoEngineSubtitle"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="@string/player_engine_mpv_pro"
+                                    android:text="@string/player_engine_auto"
                                     android:textColor="@color/mobile_text_secondary"
                                     android:textSize="12sp" />
                             </LinearLayout>

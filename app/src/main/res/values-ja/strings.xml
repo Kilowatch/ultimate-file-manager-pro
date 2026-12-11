@@ -19981,6 +19981,9 @@ Wi-Fi / イーサネットのみ
     <string name="player_section_engine">
 再生エンジン
 </string>
+    <string name="player_engine_auto">
+自動 (標準 → MPV Pro)
+</string>
     <string name="player_engine_mpv_pro">
 MPV プロ エンジン (libmpv + libass)
 </string>

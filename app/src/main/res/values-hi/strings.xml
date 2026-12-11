@@ -19957,6 +19957,9 @@ KB/s में सीमा (0 = असीमित)
     <string name="player_section_engine">
 प्लेबैक इंजन
 </string>
+    <string name="player_engine_auto">
+ऑटो (मानक → एमपीवी प्रो)
+</string>
     <string name="player_engine_mpv_pro">
 एमपीवी प्रो इंजन (libmpv + libass)
 </string>

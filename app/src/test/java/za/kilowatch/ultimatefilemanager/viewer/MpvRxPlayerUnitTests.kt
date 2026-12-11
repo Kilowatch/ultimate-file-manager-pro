@@ -149,4 +149,28 @@ class MpvRxPlayerUnitTests {
         assertFalse(ShaderManifestCodec.isSafeRelativeFileName("~~/shader.glsl"))
         assertTrue(ShaderManifestCodec.isSafeRelativeFileName("Anime4K_Restore_CNN_M.glsl"))
     }
+
+    @Test
+    fun videoEngineType_defaultsToAutoAndParsesAllValues() {
+        assertEquals(
+            za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.AUTO,
+            za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.fromValue(null)
+        )
+        assertEquals(
+            za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.AUTO,
+            za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.fromValue("unknown")
+        )
+        assertEquals(
+            za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.AUTO,
+            za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.fromValue("auto")
+        )
+        assertEquals(
+            za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.STANDARD,
+            za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.fromValue("standard")
+        )
+        assertEquals(
+            za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.MPV_PRO,
+            za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.fromValue("mpv_pro")
+        )
+    }
 }

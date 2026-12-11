@@ -7,6 +7,15 @@
     android:layout_height="match_parent"
     android:background="@color/ufm_background">
 
+    <!-- Video Surface (MPV Pro Engine — libmpv + libass, behind Standard PlayerView during preload) -->
+    <SurfaceView
+        android:id="@+id/mpvSurfaceView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:focusable="false"
+        android:visibility="gone" />
+
     <!-- Video Surface (Standard Engine) -->
     <androidx.media3.ui.PlayerView
         android:id="@+id/playerView"
@@ -18,15 +27,6 @@
         app:surface_type="surface_view"
         app:resize_mode="fit"
         android:focusable="false" />
-
-    <!-- Video Surface (MPV Pro Engine — libmpv + libass) -->
-    <SurfaceView
-        android:id="@+id/mpvSurfaceView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_gravity="center"
-        android:focusable="false"
-        android:visibility="gone" />
 
     <!-- SVG Animation Player Surface -->
     <za.kilowatch.ultimatefilemanager.viewer.SvgAnimationPlayerView

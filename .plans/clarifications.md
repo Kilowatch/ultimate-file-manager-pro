@@ -1,34 +1,38 @@
-# Clarifications: Android TV UFM Built-in Elevated Access (Direct Local ADB Without PIN)
+# Clarifications: UFM Media Player Standard-First Startup & Seamless MPV Upgrade
 
 ## Status
-Answers received — ready for `/plan` or `/tasks`
+Answers received — spec.md update recommended for FR-02 and FR-06 before /plan and /tasks.
 
 ## Questions and Answers
 
-### UI and Layout
-**Q1.** How should the connecting / awaiting TV approval state be shown on TV when UFM connects to local ADB on port 5555?
-**A:** Inline on the UFM Built-in card & hero panel (status shows awaiting TV approval, action button switches to **Cancel**), so it does not compete with Android TV's native **"Allow USB/Network debugging?"** system dialog.
-
-**Q2.** Should the left-column TV Setup Guide card (`cardSetupGuide`) be updated for UFM Built-in?
-**A:** Yes — update the TV Setup Guide steps when UFM Built-in is the hero/featured option (1. Enable ADB / Network Debugging in Developer Options, 2. Select Connect on UFM Built-in, 3. Approve "Allow debugging?" on your TV).
-
 ### Data and State
-**Q3.** Which buttons should appear on the TV UFM Built-in card once configured/connected?
-**A:** 2 buttons: **Disable** (or **Reconnect** / **Enable**) + **Open Developer Options**, plus the **Allow App Access** toggle switch. Do not show a separate **Forget / Re-pair** or **Reset** button on TV since there is no PIN pairing to forget.
+**Q1.** How should Settings represent "start Standard, auto-upgrade to MPV" vs. "Standard-only"?
+**A:** Add **Auto (Standard → MPV)** as the default, alongside **Standard** (Standard-only, never upgrades) and **MPV Pro** (explicit retry/upgrade, still starting on Standard first).
+
+**Q2.** Should Standard-first startup apply to existing users with saved preferences?
+**A:** Yes — apply Standard-first startup to **all users** (including existing installs).
+
+### UI, Notifications, and Navigation
+**Q3.** What visual/toast feedback should appear on MPV upgrade or unsupported detection?
+**A:** **Silent upgrade & silent unsupported detection** (only update the engine badge if visible; no toast interruption).
+
+**Q4.** How should the MPV chip in the Player Quick Menu behave when MPV was auto-disabled on the device?
+**A:** **Disable/grey out** the MPV chip in the Quick Menu when the device is marked unsupported (re-enable/retry via **Settings** only).
 
 ### Business Logic and Edge Cases
-**Q4.** What timeout should apply to an interactive TV **Connect** attempt while waiting for the user to approve Android TV's "Allow debugging?" prompt?
-**A:** 45 seconds (with **Cancel** and the TV remote **Back** button always aborting immediately). Silent background auto-reconnects remain fast (~5 seconds).
+**Q5.** When should the upgrade from Standard to MPV happen if the user is interacting with playback?
+**A:** Upgrade as soon as MPV is ready, **unless the user is actively scrubbing** (wait until scrub/seek finishes before switching).
 
 ### Testing and Acceptance
-**Q5.** Which TV devices/platforms will be used for verification?
-**A:** Android TV / Google TV (Android 11–14+), while still supporting pre-Android 11 Android TV / Fire TV per spec FR-05.
+**Q6.** Which devices, flavours, and sources should be prioritized in verification?
+**A:** Android TV (both unsupported MPV TVs and MPV-capable TVs) + Mobile (MPV-capable devices) across local and network/SMB sources.
 
 ## Spec / Plan Impact
-- **FR-09 (`spec.md`):** Clarified by **Q3** — on Android TV, the UFM Built-in card exposes the **Allow App Access** switch plus 2 buttons (**Disable / Reconnect / Enable** and **Open Developer Options**), without a separate "Forget / Re-pair" or "Reset" button. (No contradiction with the core spec; this makes FR-09 concrete for TV.)
-- **FR-07 (`spec.md`):** Clarified by **Q1** & **Q4** — inline connecting/awaiting-approval state on the card and hero panel, **Cancel** button + Back-button cancellation, and a 45-second interactive authorization timeout.
-- **TV Setup Guide:** Clarified by **Q2** — left-column Setup Guide updates to TV ADB steps when UFM Built-in is the hero option.
-- **No `plan.md` exists yet** for this feature — these clarifications will feed directly into `/plan` (or `/tasks`).
+Two requirements in `.plans/spec.md` are affected by these clarifications:
+1. **FR-02 (Default Engine Preference):** Update to state that **Auto (Standard → MPV)** is the default engine preference (starting on Standard and upgrading to MPV when supported), alongside explicit **Standard** (Standard-only) and **MPV Pro** (explicit retry/upgrade, still starting Standard-first).
+2. **FR-06 (Manual Override / Retry):** Update to state that when MPV is auto-disabled on an unsupported device, the Quick Menu MPV chip is disabled/greyed out, and clearing the unsupported-device flag to retry MPV is done from **Player Settings**.
 
-## Confirmed — Ready for Next Phase
-All questions have been answered and recorded. No unresolved ambiguities remain.
+(No `.plans/plan.md` exists yet for this feature; these clarifications will feed directly into `/plan` and `/tasks`.)
+
+## Confirmed — Ready for /tasks
+Pending confirmation to apply the two updates above to `.plans/spec.md`, after which you can proceed to `/plan` and `/tasks`.

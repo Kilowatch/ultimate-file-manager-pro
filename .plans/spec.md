@@ -1,62 +1,50 @@
-# Specification: Android TV UFM Built-in Elevated Access (Direct Local ADB Without PIN)
+# Specification: UFM Media Player Standard-First Startup & Seamless MPV Upgrade
 
 ## Overview
-On Android TV and Fire TV devices, Android does not provide the mobile "Wireless Debugging" 6-digit PIN pairing workflow. Currently, attempting to enable UFM Built-in Elevated Access on TV opens a Wireless Debugging PIN pairing screen, which prevents TV users from activating built-in elevated access.
-
-This specification defines a direct, PIN-free local ADB activation flow for UFM Built-in Elevated Access on Android TV so it works like Porter and Shizuku on TV—connecting directly to local ADB debugging on port 5555 using the TV's native "Allow debugging?" authorization prompt, while leaving the mobile Wireless Debugging flow unchanged.
+Currently, the UFM Media Player attempts to start video playback using the MPV engine by default. On devices that do not support MPV (such as certain Android TV devices), playback stalls for 6–7 seconds before falling back to the Standard engine. This change reverses the startup flow so video playback always begins immediately on the Standard engine on both Mobile and Android TV, and then seamlessly upgrades/fails over to MPV only if the device supports it.
 
 ## Platform & Flavour Scope
-- **Platforms:** Android TV (including Fire TV). Mobile remains unchanged.
-- **Store Flavours:** All (Google Play, Amazon Appstore / Fire TV, FOSS / F-Droid).
-- **Browser Modes (if applicable):** N/A (Elevated Access management screen and elevated storage backend used across all browser modes).
+- **Platforms:** Both (Mobile and Android TV)
+- **Store Flavours:** All (Google, Amazon, FOSS / F-Droid)
+- **Browser Modes (if applicable):** N/A (applies to UFM Media Player regardless of how media is launched)
 
 ## User Stories
-- As an Android TV or Fire TV user, I want to enable UFM Built-in Elevated Access directly without being asked for a Wireless Debugging 6-digit PIN or pairing port, so that I can activate elevated access on TV just like Porter or Shizuku.
-- As an Android TV user with ADB / Network Debugging enabled, I want tapping Enable/Connect on UFM Built-in to trigger the TV's native "Allow debugging?" prompt and immediately activate elevated access once I approve it.
-- As an Android TV user running an older Android TV or Fire TV version (below Android 11), I want UFM Built-in Elevated Access to be available on my TV since local ADB debugging does not require Android 11 Wireless Debugging.
-- As an Android TV user, I want the UFM Built-in status labels, buttons, and guidance text on TV to accurately describe ADB / Network Debugging rather than mobile Wireless Debugging or PIN pairing.
+- As a user on Android TV or Mobile, I want video playback to start immediately on the Standard engine so that I never experience a 6–7 second startup delay or black screen waiting for MPV initialization.
+- As a user on an MPV-capable device, I want the player to seamlessly upgrade from Standard to MPV once MPV support is confirmed, preserving my playback position, speed, and state without jarring interruption.
+- As a user on a device that does not support MPV, I want the player to remember that MPV is unsupported so future video playbacks stay on Standard cleanly without retrying MPV every time.
+- As a power user, I want Standard to be the default engine while still retaining the ability to explicitly choose Standard or MPV in Settings or the Player Quick Menu.
 
 ## Functional Requirements
-- **FR-01 (No Wireless PIN Pairing on TV):** On Android TV, activating UFM Built-in Elevated Access must never open a Wireless Debugging PIN pairing screen, request a 6-digit pairing code, ask for a pairing port, or request mobile notification permission for pairing-code entry.
-- **FR-02 (Direct Local ADB Connection on Port 5555):** On Android TV, initiating UFM Built-in Elevated Access must connect directly to the device's local ADB debugging endpoint on port 5555 (localhost only), allowing the TV's native system "Allow USB/Network debugging?" RSA authorization dialog to appear when UFM is not yet trusted.
-- **FR-03 (Immediate Activation & Persistent Session):** Once the local ADB connection on TV is authorized, UFM must immediately start its persistent elevated background service, mark UFM Built-in Elevated Access as active/connected, and close the transient ADB connection so elevated access remains active across app restarts until device reboot (matching Porter/Shizuku behavior).
-- **FR-04 (Automatic Reconnect & Post-Reboot Recovery):** When UFM Built-in Elevated Access has been enabled on TV, returning to the app or re-enabling after a device reboot must automatically attempt to re-attach to an already-running elevated service first, and if not running, reconnect directly via local ADB on port 5555 without requiring any PIN pairing.
-- **FR-05 (Support Below Android 11 on TV):** On Android TV, UFM Built-in Elevated Access must be visible and functional on all supported Android TV / Fire TV versions, including devices running below Android 11. On Mobile, availability remains unchanged (Android 11+ for Wireless Debugging).
-- **FR-06 (TV-Specific Labels & Guidance):** On Android TV, all visible labels, status lines, badges, buttons, and error messages for UFM Built-in Elevated Access must use TV-accurate terminology (referencing local ADB / Network Debugging and Developer Options rather than "Wireless Debugging", "Pair Wireless Debugging", "Not Paired", or "Open Wireless Debugging"). Mobile wording remains unchanged.
-- **FR-07 (Connecting & Cancellation Feedback):** While UFM is attempting to connect to local ADB on TV and waiting for the user to approve the system authorization prompt, the TV screen must clearly indicate that it is connecting / awaiting authorization and allow the user to cancel cleanly using the D-pad or Back button.
-- **FR-08 (Developer Options Shortcut):** On Android TV, the UFM Built-in card must provide a clear action to open Developer Options so the user can easily enable USB / Network / ADB Debugging if it is currently turned off.
-- **FR-09 (Enable, Disable & Reset Controls):** On Android TV, users must be able to toggle UFM Built-in Elevated Access off (disabling elevated access in UFM without losing trust or requiring re-authorization when re-enabled) and reset/disconnect the saved built-in state cleanly if needed.
-- **FR-10 (Mobile Behavior Preserved):** On Mobile devices, the existing Wireless Debugging 6-digit PIN pairing flow, notification-based pairing, and labels must remain completely unchanged.
-- **FR-11 (Coexistence with Third-Party Managers):** Porter, Shizuku, and Shevery must continue to work normally alongside UFM Built-in Elevated Access on Android TV without interference.
+- **FR-01 (Standard-First Startup):** Video playback in the UFM Media Player MUST always start immediately on the Standard engine rather than starting on MPV.
+- **FR-02 (Default Engine Preference):** **Auto (Standard → MPV)** MUST be the default video engine preference for the player (applying to all users, including existing installs, so playback always starts on Standard and upgrades to MPV when supported). Users may also explicitly select **Standard** (Standard-only, never upgrades) or **MPV Pro** (explicit retry/upgrade, still starting Standard-first).
+- **FR-03 (Seamless Upgrade / Failover to MPV):** When MPV is not disabled on the device (and the user has not restricted playback to Standard-only), the player checks MPV support without blocking initial Standard playback and seamlessly switches to MPV once MPV is confirmed ready and supported on the device.
+- **FR-04 (Seamless State Preservation on Switch):** When switching from Standard to MPV (or falling back from MPV to Standard), the player MUST preserve the current playback position, play/pause state, and playback speed so the transition feels seamless to the user.
+- **FR-05 (Device Capability Persistence):** If MPV initialization or playback fails because the device does not support MPV, the player MUST remain on (or cleanly return to) Standard and remember that MPV is unsupported on that device so subsequent video playbacks do not retry MPV automatically.
+- **FR-06 (Manual Override / Retry):** When MPV is auto-disabled on an unsupported device, the MPV chip in the Player Quick Menu MUST be disabled/greyed out. If the user explicitly selects **MPV Pro** in Player Settings, the unsupported-device flag MUST be cleared so MPV is retried on the device (still starting Standard-first). If the user explicitly selects **Standard**, the player MUST stay on Standard and not auto-upgrade to MPV.
+- **FR-07 (Scope of Media):** This startup and failover behavior applies to video playback across local, network, cloud, and SAF sources. Audio-only playback is unaffected.
+- **FR-08 (Android TV UI Compliance):** Any Android TV Settings or Quick Menu controls related to engine selection or status MUST comply with the Android TV Focus & Button Readability Standard (standard yellow focus highlight with high-contrast dark text/icons when focused; visible accent-tinted surface and border for selected/checked states when unfocused; visible frosted glass surface/outline and bright white text/icons for unfocused controls, respecting the active Colorblind Palette).
 
 ## Non-Functional Requirements
-- **NFR-01 (Localhost-Only Security):** TV UFM Built-in Elevated Access must strictly restrict connections to the local device loopback interface and never attempt to connect to external/LAN IP addresses.
-- **NFR-02 (Bounded Timeouts & Responsiveness):** Connection attempts on TV must use bounded timeouts and never block the UI thread; the screen must remain responsive to D-pad navigation and Back-button cancellation at all times.
-- **NFR-03 (Android TV D-Pad Focus & Readability Standard):**
-  - **Focused State:** Every focusable item on the Android TV Elevated Access screen and any confirmation/progress dialogs (cards, buttons, toggles, switches) must display the standard yellow focus background highlight (respecting the active Colorblind Palette focus fill and leading-edge focus marker when enabled) with high-contrast dark text and icons when focused via D-pad.
-  - **Selected / Checked State (Unfocused):** Every selectable, checkable, or toggleable TV control (such as the Allow App Access toggle) must visibly highlight its active selection even when unfocused using an accent-tinted surface and 2dp bright accent border with crisp white text (respecting Colorblind Palette).
-  - **Unfocused State:** Every unfocused TV button and interactive control must remain clearly readable with a visible frosted glass surface/outline and bright primary white text and icons—never dark/black or low-contrast grey text on a near-transparent dark background.
-- **NFR-04 (Focus Preservation):** State updates on TV (connecting, connected, failed, disabled) must preserve predictable D-pad focus without losing the focus cursor.
+- **NFR-01 (Startup Latency):** Initial video frame rendering on Standard MUST begin immediately without waiting for MPV native availability checks or initialization timeouts.
+- **NFR-02 (Reliability):** An MPV failure on an unsupported device MUST never crash the player, leave a blank/frozen video surface, or interrupt ongoing Standard playback longer than necessary to recover.
+- **NFR-03 (Consistency):** Behavior MUST be consistent across Mobile and Android TV, and across all store flavours (Google, Amazon, FOSS).
 
 ## Edge Cases & Error States
-- **ADB / Network Debugging Disabled:** If USB / Network / ADB Debugging is turned off in TV Developer Options (or port 5555 is not listening), the connection attempt must fail promptly without hanging and display clear guidance instructing the user to enable ADB / Network Debugging in Developer Options and try again.
-- **User Denies or Dismisses TV System Prompt:** If the user declines or dismisses the TV's native "Allow USB/Network debugging?" dialog, UFM must not mark itself as connected/active; it must cleanly return to a disconnected state with a clear message and allow retrying.
-- **Timeout Waiting for Approval:** If the user does not respond to the system prompt before the timeout expires, the attempt must cancel cleanly and allow the user to retry.
-- **User Cancels Mid-Connection:** Pressing Cancel or the TV remote Back button during a connection attempt must abort the attempt cleanly and restore interactive controls.
-- **Device Reboot:** After a TV reboot, the elevated background service is no longer running; UFM must accurately reflect the stopped/disconnected state and reconnect smoothly via local ADB on port 5555 once ADB debugging is active, without asking for a PIN.
-- **Older Android TV / Fire TV (Below Android 11):** UFM Built-in Elevated Access appears on the TV Elevated Access screen and connects directly via port 5555 without crashing or referencing Android 11-only Wireless Debugging APIs.
-- **Repeated Button Presses:** Rapidly pressing Connect/Enable multiple times on the TV remote must not launch overlapping connection attempts.
+- **Unsupported Device (e.g., Android TV without MPV support):** Standard starts playing immediately; MPV check determines MPV is unsupported (or fails safely in the background), marks the device as unsupported, and Standard continues uninterrupted.
+- **MPV Fails After Initial Readiness:** If MPV passes the initial check but fails during playback/decoding on a specific file or device, the player falls back to Standard at the current playback position and marks MPV unsupported if the failure indicates device incompatibility.
+- **User Seeks or Pauses Before Upgrade Completes:** If the user pauses, seeks, or changes speed on Standard before the upgrade to MPV completes, MPV MUST adopt the latest user state (position, play/pause, speed) upon switching.
+- **Rapid Track Switching / Next-Previous / Activity Exit:** If the user switches tracks or closes the player before the MPV upgrade completes, any pending MPV initialization or switch for the previous track MUST be cancelled cleanly.
+- **Existing Users With Saved Default Preference:** Existing installations that previously defaulted to MPV without an explicit user choice should transition cleanly to the new Standard-first startup behavior.
 
 ## Out of Scope
-- Changing or redesigning the Mobile Wireless Debugging (6-digit PIN) pairing flow.
-- Adding a PC-connected `adb shell` command guide or automatic root (`su`) bootstrap workflow for TV.
-- Changing the remote ADB Terminal pairing flow used to connect to *other* devices over the network.
+- Audio-only playback engine selection or behavior.
+- Adding new MPV video filters, shaders, or decoding features unrelated to startup and failover.
+- Removing the user's ability to manually switch engines in Settings or the Player Quick Menu.
 
 ## Success Criteria
-- [ ] On Android TV (including Android 11+ and pre-Android 11 / Fire TV devices), activating UFM Built-in Elevated Access never opens a Wireless Debugging PIN pairing screen or asks for a 6-digit PIN.
-- [ ] On Android TV with ADB / Network Debugging enabled, activating UFM Built-in Elevated Access connects directly on port 5555, triggers the TV's native "Allow debugging?" prompt if not yet trusted, and transitions to Connected once approved.
-- [ ] Once connected on Android TV, elevated file operations work across app restarts until reboot without re-prompting, and reconnecting after a reboot works directly without PIN pairing.
-- [ ] When ADB / Network Debugging is off or the user denies the TV authorization prompt, UFM displays a clear, TV-accurate message and remains in a clean retryable state.
-- [ ] All UFM Built-in labels, status text, and buttons on Android TV use TV-accurate ADB / Developer Options wording (no "Wireless Debugging" or "Pair" PIN references), while Mobile retains its existing Wireless Debugging flow and copy unchanged.
-- [ ] All Android TV UI elements on the Elevated Access screen and dialogs pass D-pad focus, selected/checked, and unfocused readability standards (yellow focus highlight with dark text/icons, visible unfocused selected/checked accent state, bright white text on frosted glass when unfocused, respecting Colorblind Palette).
-- [ ] Behaviour is consistent across all store flavours (Google Play, Amazon / Fire TV, FOSS / F-Droid).
+- [ ] Opening any video on Mobile or Android TV begins playback immediately on the Standard engine with no 6–7 second MPV startup delay.
+- [ ] On an MPV-capable device, playback starts on Standard and seamlessly upgrades to MPV while preserving playback position, play/pause state, and speed.
+- [ ] On a device that does not support MPV (such as the user's Android TV), playback starts on Standard, detects lack of MPV support without stalling, persists that MPV is unsupported, and does not retry MPV on subsequent playbacks.
+- [ ] Manually selecting MPV in Settings or the Player Quick Menu clears the unsupported-device memory and attempts MPV again; manually selecting Standard prevents automatic upgrade to MPV.
+- [ ] Switching tracks or closing the player mid-transition leaves no lingering audio, surface glitches, or crashes.
+- [ ] Any Android TV UI touched for engine selection or status meets Focused, Selected/Checked, and Unfocused readability standards.

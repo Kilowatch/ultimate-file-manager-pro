@@ -19980,6 +19980,9 @@ Alat Pemain
     <string name="player_section_engine">
 Mesin Pemutaran
 </string>
+    <string name="player_engine_auto">
+Otomatis (Standar → MPV Pro)
+</string>
     <string name="player_engine_mpv_pro">
 Mesin MPV Pro (libmpv + libass)
 </string>

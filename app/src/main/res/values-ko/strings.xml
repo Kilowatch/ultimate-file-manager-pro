@@ -19980,6 +19980,9 @@ Wi-Fi/이더넷 전용
     <string name="player_section_engine">
 재생 엔진
 </string>
+    <string name="player_engine_auto">
+자동(표준 → MPV Pro)
+</string>
     <string name="player_engine_mpv_pro">
 MPV Pro 엔진(libmpv + libass)
 </string>

@@ -19956,6 +19956,9 @@ Outils du lecteur
     <string name="player_section_engine">
 Moteur de lecture
 </string>
+    <string name="player_engine_auto">
+Automatique (Standard → MPV Pro)
+</string>
     <string name="player_engine_mpv_pro">
 Moteur MPV Pro (libmpv + libass)
 </string>

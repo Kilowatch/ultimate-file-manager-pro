@@ -19982,6 +19982,9 @@ https://example.com/archive.tar.gz
     <string name="player_section_engine">
 محرك التشغيل
 </string>
+    <string name="player_engine_auto">
+تلقائي (قياسي → MPV Pro)
+</string>
     <string name="player_engine_mpv_pro">
 محرك MPV Pro (libmpv + libass)
 </string>

@@ -19992,6 +19992,9 @@ Herramientas del jugador
     <string name="player_section_engine">
 Motor de reproducción
 </string>
+    <string name="player_engine_auto">
+Automático (Estándar → MPV Pro)
+</string>
     <string name="player_engine_mpv_pro">
 Motor MPV Pro (libmpv + libass)
 </string>
