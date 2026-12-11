@@ -19142,6 +19142,56 @@ RAW फ़ाइलें केवल पढ़ने के लिए है�
 वायरलेस डिबगिंग सक्षम करें और \"पेयरिंग कोड के साथ डिवाइस को पेयर करें\" पर टैप करें।
 </string>
 
+    <!-- UFM Built-in Elevated Access (Android TV Direct Local ADB) -->
+    <string name="elevated_ufm_tv_builtin_title">
+यूएफएम बिल्ट-इन (एडीबी)
+</string>
+    <string name="elevated_ufm_tv_builtin_desc">
+स्थानीय एडीबी के माध्यम से अंतर्निहित उन्नत पहुंच - किसी तीसरे पक्ष के ऐप या पिन की आवश्यकता नहीं है
+</string>
+    <string name="elevated_ufm_tv_state_not_connected">
+जुड़े नहीं हैं
+</string>
+    <string name="elevated_ufm_tv_state_connecting">
+टीवी अनुमोदन की प्रतीक्षा में...
+</string>
+    <string name="elevated_ufm_tv_state_adb_off">
+एडीबी डिबगिंग बंद
+</string>
+    <string name="elevated_ufm_tv_state_connected">
+कनेक्टेड (स्थानीय एडीबी)
+</string>
+    <string name="elevated_ufm_tv_desc_connecting">
+इस टीवी पर स्थानीय एडीबी से कनेक्ट हो रहा है। \"डीबगिंग की अनुमति दें?\" को स्वीकृत करें यदि ऐसा प्रतीत हो तो संकेत दें।
+</string>
+    <string name="elevated_ufm_tv_desc_adb_off">
+स्थानीय ADB तक नहीं पहुंच सका. डेवलपर विकल्पों में यूएसबी या नेटवर्क डिबगिंग सक्षम करें और पुनः कनेक्ट करें।
+</string>
+    <string name="elevated_ufm_tv_desc_disabled">
+यूएफएम बिल्ट-इन एलिवेटेड एक्सेस वर्तमान में अक्षम है। इसे वापस चालू करने के लिए सक्षम करें का चयन करें।
+</string>
+    <string name="elevated_ufm_tv_btn_connect">
+जोड़ना
+</string>
+    <string name="elevated_ufm_tv_btn_open_dev_options">
+डेवलपर विकल्प खोलें
+</string>
+    <string name="elevated_ufm_tv_connected_toast">
+स्थानीय एडीबी से जुड़ा
+</string>
+    <string name="elevated_ufm_tv_connect_failed_toast">
+कनेक्ट नहीं हो सका। डेवलपर विकल्पों में यूएसबी/नेटवर्क डिबगिंग सक्षम करें और टीवी प्रॉम्प्ट को स्वीकृत करें।
+</string>
+    <string name="elevated_ufm_tv_setup_step_1">
+1. डेवलपर विकल्पों में यूएसबी/नेटवर्क डिबगिंग सक्षम करें
+</string>
+    <string name="elevated_ufm_tv_setup_step_2">
+2. यूएफएम बिल्ट-इन पर कनेक्ट का चयन करें
+</string>
+    <string name="elevated_ufm_tv_setup_step_3">
+3. \"डीबगिंग की अनुमति दें?\" को मंजूरी दें आपके टीवी पर
+</string>
+
     <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
     <string name="local_adb_pairing_channel_name">
 वायरलेस डिबगिंग पेयरिंग

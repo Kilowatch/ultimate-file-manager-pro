@@ -83,6 +83,7 @@ class ElevatedAccessViewRefs(
 class ElevatedAccessRenderer(
     private val activity: Activity,
     private val refs: ElevatedAccessViewRefs,
+    private val isTv: Boolean = false,
     private val onAction: (ElevatedManager, ServiceState) -> Unit,
     private val onDownload: (ElevatedManager) -> Unit,
     private val onOpen: (ElevatedManager) -> Unit,
@@ -125,6 +126,7 @@ class ElevatedAccessRenderer(
             }
             refs.appAccessLayout.visibility = View.VISIBLE
             val isAllowed = ElevatedAccessPreferenceManager.isLocalAdbEnabled(activity)
+            refs.appAccessLayout.isSelected = isTv && isAllowed
             refs.appAccessSwitch.setOnCheckedChangeListener(null)
             refs.appAccessSwitch.isChecked = isAllowed
             refs.appAccessSwitch.setOnCheckedChangeListener { _, isChecked ->
@@ -151,6 +153,7 @@ class ElevatedAccessRenderer(
             else -> activity.checkSelfPermission(manager.permission) == android.content.pm.PackageManager.PERMISSION_GRANTED
         }
         val isAllowed = isPrefEnabled && hasPermission
+        refs.appAccessLayout.isSelected = isTv && isAllowed
         refs.appAccessSwitch.setOnCheckedChangeListener(null)
         refs.appAccessSwitch.isChecked = isAllowed
 
@@ -184,8 +187,13 @@ class ElevatedAccessRenderer(
     }
 
     private fun bindIdentity(manager: ElevatedManager) {
-        refs.title.setText(manager.titleRes)
-        refs.description.setText(manager.descriptionRes)
+        if (manager.isBuiltIn && isTv) {
+            refs.title.setText(R.string.elevated_ufm_tv_builtin_title)
+            refs.description.setText(R.string.elevated_ufm_tv_builtin_desc)
+        } else {
+            refs.title.setText(manager.titleRes)
+            refs.description.setText(manager.descriptionRes)
+        }
         // Porter's pill is the only thing that distinguishes it visually as the recommended
         // choice, so it is driven by the enum rather than by the card's position (FR-03).
         refs.recommendedBadge.visibility = if (manager.isRecommended) View.VISIBLE else View.GONE
@@ -197,12 +205,15 @@ class ElevatedAccessRenderer(
      * statement green or red would assert something the app does not know.
      */
     private fun bindStateLine(state: ManagerState) {
+        val builtInTv = state.manager.isBuiltIn && isTv
         val (textRes, color) = when (state.serviceState) {
             ServiceState.NOT_PAIRED ->
-                R.string.elevated_ufm_state_not_paired to neutralStateColor
+                (if (builtInTv) R.string.elevated_ufm_tv_state_not_connected else R.string.elevated_ufm_state_not_paired) to
+                    neutralStateColor
 
             ServiceState.SEARCHING_PAIRING ->
-                R.string.elevated_ufm_state_searching to ColorblindPalette.statusWarning(activity)
+                (if (builtInTv) R.string.elevated_ufm_tv_state_connecting else R.string.elevated_ufm_state_searching) to
+                    ColorblindPalette.statusWarning(activity)
 
             ServiceState.DISABLED ->
                 R.string.elevated_ufm_state_disabled to neutralStateColor
@@ -214,15 +225,21 @@ class ElevatedAccessRenderer(
                 R.string.elevated_state_unknown to neutralStateColor
 
             ServiceState.NOT_RUNNING ->
-                (if (state.manager.isBuiltIn) R.string.elevated_ufm_state_wireless_off else R.string.elevated_state_not_running) to
-                    ColorblindPalette.shizukuError(activity)
+                (when {
+                    builtInTv -> R.string.elevated_ufm_tv_state_adb_off
+                    state.manager.isBuiltIn -> R.string.elevated_ufm_state_wireless_off
+                    else -> R.string.elevated_state_not_running
+                }) to ColorblindPalette.shizukuError(activity)
 
             ServiceState.RUNNING_UNAUTHORIZED ->
                 R.string.elevated_state_unauthorized to ColorblindPalette.statusWarning(activity)
 
             ServiceState.CONNECTED ->
-                (if (state.manager.isBuiltIn) R.string.elevated_ufm_state_connected else R.string.elevated_state_connected) to
-                    ColorblindPalette.shizukuOk(activity)
+                (when {
+                    builtInTv -> R.string.elevated_ufm_tv_state_connected
+                    state.manager.isBuiltIn -> R.string.elevated_ufm_state_connected
+                    else -> R.string.elevated_state_connected
+                }) to ColorblindPalette.shizukuOk(activity)
         }
         refs.state.setText(textRes)
         refs.state.setTextColor(color)
@@ -242,6 +259,63 @@ class ElevatedAccessRenderer(
         val manager = state.manager
 
         if (manager.isBuiltIn) {
+            if (isTv) {
+                when (state.serviceState) {
+                    ServiceState.NOT_PAIRED,
+                    ServiceState.NOT_INSTALLED,
+                    ServiceState.UNKNOWN,
+                    ServiceState.RUNNING_UNAUTHORIZED -> {
+                        refs.actionButton.setText(R.string.elevated_ufm_tv_btn_connect)
+                        refs.actionButton.visibility = View.VISIBLE
+                        refs.actionButton.setOnClickListener { onAction(manager, state.serviceState) }
+                        refs.downloadButton.visibility = View.GONE
+                        refs.downloadButton.setOnClickListener(null)
+                        refs.openButton.setText(R.string.elevated_ufm_tv_btn_open_dev_options)
+                        refs.openButton.visibility = View.VISIBLE
+                        refs.openButton.setOnClickListener { onOpen(manager) }
+                    }
+                    ServiceState.SEARCHING_PAIRING -> {
+                        refs.actionButton.setText(R.string.cancel)
+                        refs.actionButton.visibility = View.VISIBLE
+                        refs.actionButton.setOnClickListener { onAction(manager, state.serviceState) }
+                        refs.downloadButton.visibility = View.GONE
+                        refs.downloadButton.setOnClickListener(null)
+                        refs.openButton.visibility = View.GONE
+                        refs.openButton.setOnClickListener(null)
+                    }
+                    ServiceState.DISABLED -> {
+                        refs.actionButton.setText(R.string.elevated_ufm_btn_enable)
+                        refs.actionButton.visibility = View.VISIBLE
+                        refs.actionButton.setOnClickListener { onAction(manager, state.serviceState) }
+                        refs.downloadButton.visibility = View.GONE
+                        refs.downloadButton.setOnClickListener(null)
+                        refs.openButton.setText(R.string.elevated_ufm_tv_btn_open_dev_options)
+                        refs.openButton.visibility = View.VISIBLE
+                        refs.openButton.setOnClickListener { onOpen(manager) }
+                    }
+                    ServiceState.NOT_RUNNING -> {
+                        refs.actionButton.setText(R.string.elevated_ufm_btn_reconnect)
+                        refs.actionButton.visibility = View.VISIBLE
+                        refs.actionButton.setOnClickListener { onAction(manager, state.serviceState) }
+                        refs.downloadButton.visibility = View.GONE
+                        refs.downloadButton.setOnClickListener(null)
+                        refs.openButton.setText(R.string.elevated_ufm_tv_btn_open_dev_options)
+                        refs.openButton.visibility = View.VISIBLE
+                        refs.openButton.setOnClickListener { onOpen(manager) }
+                    }
+                    ServiceState.CONNECTED -> {
+                        refs.actionButton.setText(R.string.elevated_ufm_btn_disable)
+                        refs.actionButton.visibility = View.VISIBLE
+                        refs.actionButton.setOnClickListener { onAction(manager, state.serviceState) }
+                        refs.downloadButton.visibility = View.GONE
+                        refs.downloadButton.setOnClickListener(null)
+                        refs.openButton.setText(R.string.elevated_ufm_tv_btn_open_dev_options)
+                        refs.openButton.visibility = View.VISIBLE
+                        refs.openButton.setOnClickListener { onOpen(manager) }
+                    }
+                }
+                return
+            }
             when (state.serviceState) {
                 ServiceState.NOT_PAIRED,
                 ServiceState.NOT_INSTALLED,

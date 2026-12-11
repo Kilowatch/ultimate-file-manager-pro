@@ -19141,6 +19141,56 @@ Une autorisation de notification est nécessaire pour que vous puissiez saisir l
 Activez le débogage sans fil et appuyez sur « Associer l\'appareil avec le code d\'appairage ».
 </string>
 
+    <!-- UFM Built-in Elevated Access (Android TV Direct Local ADB) -->
+    <string name="elevated_ufm_tv_builtin_title">
+UFM intégré (ADB)
+</string>
+    <string name="elevated_ufm_tv_builtin_desc">
+Accès élevé intégré via ADB local – aucune application tierce ni code PIN requis
+</string>
+    <string name="elevated_ufm_tv_state_not_connected">
+Non connecté
+</string>
+    <string name="elevated_ufm_tv_state_connecting">
+En attente de l\'approbation de la télévision…
+</string>
+    <string name="elevated_ufm_tv_state_adb_off">
+Débogage ADB désactivé
+</string>
+    <string name="elevated_ufm_tv_state_connected">
+Connecté (BAD locale)
+</string>
+    <string name="elevated_ufm_tv_desc_connecting">
+Connexion à l\'ADB local sur ce téléviseur. Approuvez le message « Autoriser le débogage ? » demander s\'il apparaît.
+</string>
+    <string name="elevated_ufm_tv_desc_adb_off">
+Impossible d\'atteindre la BAD locale. Activez le débogage USB ou réseau dans les options du développeur et reconnectez-vous.
+</string>
+    <string name="elevated_ufm_tv_desc_disabled">
+L’accès élevé intégré à l’UFM est actuellement désactivé. Sélectionnez Activer pour le réactiver.
+</string>
+    <string name="elevated_ufm_tv_btn_connect">
+Connecter
+</string>
+    <string name="elevated_ufm_tv_btn_open_dev_options">
+Ouvrir les options du développeur
+</string>
+    <string name="elevated_ufm_tv_connected_toast">
+Connecté à la BAD locale
+</string>
+    <string name="elevated_ufm_tv_connect_failed_toast">
+Impossible de se connecter. Activez le débogage USB/réseau dans les options du développeur et approuvez l\'invite du téléviseur.
+</string>
+    <string name="elevated_ufm_tv_setup_step_1">
+1. Activez le débogage USB/réseau dans les options du développeur
+</string>
+    <string name="elevated_ufm_tv_setup_step_2">
+2. Sélectionnez Connecter sur UFM intégré
+</string>
+    <string name="elevated_ufm_tv_setup_step_3">
+3. Approuvez « Autoriser le débogage ? » sur ta télé
+</string>
+
     <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
     <string name="local_adb_pairing_channel_name">
 Couplage de débogage sans fil

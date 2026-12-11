@@ -19165,6 +19165,56 @@ UFM 내장 페어링이 지워졌습니다.
 무선 디버깅을 활성화하고 \"페어링 코드로 장치 페어링\"을 탭하세요.
 </string>
 
+    <!-- UFM Built-in Elevated Access (Android TV Direct Local ADB) -->
+    <string name="elevated_ufm_tv_builtin_title">
+UFM 내장(ADB)
+</string>
+    <string name="elevated_ufm_tv_builtin_desc">
+로컬 ADB를 통한 향상된 액세스 기능 내장 - 타사 앱이나 PIN이 필요하지 않음
+</string>
+    <string name="elevated_ufm_tv_state_not_connected">
+연결되지 않음
+</string>
+    <string name="elevated_ufm_tv_state_connecting">
+TV 승인을 기다리는 중…
+</string>
+    <string name="elevated_ufm_tv_state_adb_off">
+ADB 디버깅 끄기
+</string>
+    <string name="elevated_ufm_tv_state_connected">
+연결됨(로컬 ADB)
+</string>
+    <string name="elevated_ufm_tv_desc_connecting">
+이 TV에서 로컬 ADB에 연결하는 중입니다. \"디버깅을 허용하시겠습니까?\"를 승인합니다. 나타나면 프롬프트합니다.
+</string>
+    <string name="elevated_ufm_tv_desc_adb_off">
+로컬 ADB에 연결할 수 없습니다. 개발자 옵션에서 USB 또는 네트워크 디버깅을 활성화하고 다시 연결하세요.
+</string>
+    <string name="elevated_ufm_tv_desc_disabled">
+UFM 내장된 높은 액세스 권한은 현재 비활성화되어 있습니다. 다시 켜려면 활성화를 선택하세요.
+</string>
+    <string name="elevated_ufm_tv_btn_connect">
+연결하다
+</string>
+    <string name="elevated_ufm_tv_btn_open_dev_options">
+개발자 옵션 열기
+</string>
+    <string name="elevated_ufm_tv_connected_toast">
+로컬 ADB에 연결됨
+</string>
+    <string name="elevated_ufm_tv_connect_failed_toast">
+연결할 수 없습니다. 개발자 옵션에서 USB/네트워크 디버깅을 활성화하고 TV 프롬프트를 승인하세요.
+</string>
+    <string name="elevated_ufm_tv_setup_step_1">
+1. 개발자 옵션에서 USB/네트워크 디버깅 활성화
+</string>
+    <string name="elevated_ufm_tv_setup_step_2">
+2. UFM 내장에서 연결을 선택하세요.
+</string>
+    <string name="elevated_ufm_tv_setup_step_3">
+3. \"디버깅을 허용하시겠습니까?\"를 승인합니다. 너의 TV에서
+</string>
+
     <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
     <string name="local_adb_pairing_channel_name">
 무선 디버깅 페어링

@@ -31,6 +31,7 @@ import java.security.SecureRandom
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.resume
+import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 
 /**
  * Dedicated local Wireless Debugging (TLS-ADB) backend for UFM Built-in Elevated Access.
@@ -55,6 +56,9 @@ object LocalElevatedAdbManager {
     private const val KEY_DAEMON_PORT = "local_adb_daemon_port"
     private const val KEY_DAEMON_TOKEN = "local_adb_daemon_token"
     private const val CONNECT_TIMEOUT_MS = 5000L
+    private const val TV_LOCAL_ADB_HOST = "127.0.0.1"
+    private const val TV_LOCAL_ADB_PORT = 5555
+    private const val TV_INTERACTIVE_CONNECT_TIMEOUT_MS = 45_000L
     private const val PAIR_TIMEOUT_MS = 15000L
     private const val DAEMON_CONNECT_TIMEOUT_MS = 1000
     private const val DAEMON_PING_READ_TIMEOUT_MS = 1500
@@ -86,10 +90,11 @@ object LocalElevatedAdbManager {
     private val _state = MutableStateFlow(LocalAdbState.NOT_PAIRED)
     val state: StateFlow<LocalAdbState> = _state.asStateFlow()
 
-    fun isSupported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+    fun isSupported(context: Context): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || DeviceUtils.isTvDevice(context)
 
     fun isPaired(context: Context): Boolean {
-        if (!isSupported()) return false
+        if (!isSupported(context)) return false
         return context.applicationContext
             .getSharedPreferences(DEVICE_PREFS, Context.MODE_PRIVATE)
             .getBoolean(KEY_PAIRED, false)
@@ -147,7 +152,7 @@ object LocalElevatedAdbManager {
 
     fun refreshState(context: Context): LocalAdbState {
         val next = when {
-            !isSupported() -> LocalAdbState.NOT_PAIRED
+            !isSupported(context) -> LocalAdbState.NOT_PAIRED
             pairingActive -> LocalAdbState.SEARCHING_PAIRING
             !isPaired(context) -> LocalAdbState.NOT_PAIRED
             isConnected() -> LocalAdbState.CONNECTED
@@ -163,7 +168,7 @@ object LocalElevatedAdbManager {
      * Never touches Wireless Debugging and never triggers any OS notification.
      */
     fun tryReconnectExistingDaemon(context: Context): Boolean {
-        if (!isSupported() || !isPaired(context)) return false
+        if (!isSupported(context) || !isPaired(context)) return false
         if (isDaemonAliveFast()) {
             if (pingDaemon(daemonPort, daemonToken!!)) {
                 _state.value = LocalAdbState.CONNECTED
@@ -267,13 +272,77 @@ object LocalElevatedAdbManager {
         }
 
     /**
+     * Interactive direct local ADB connection for Android TV / Fire TV on `127.0.0.1:5555`.
+     * No 6-digit Wireless Debugging PIN is required — connects directly to local ADB debugging,
+     * allowing Android TV's native "Allow USB/Network debugging?" RSA prompt to appear when
+     * not yet trusted, then bootstraps [UfmShellDaemon] and closes the transient ADB socket.
+     */
+    suspend fun connectTvDirect(context: Context): Boolean = withContext(Dispatchers.IO) {
+        if (!isSupported(context)) {
+            refreshState(context)
+            return@withContext false
+        }
+        if (isConnected()) {
+            markPaired(context)
+            _state.value = LocalAdbState.CONNECTED
+            return@withContext true
+        }
+
+        val startEpoch = connectionEpoch.get()
+        pairingActive = true
+        refreshState(context)
+        try {
+            connectMutex.withLock {
+                if (connectionEpoch.get() != startEpoch) {
+                    return@withLock false
+                }
+                if (isConnected()) {
+                    markPaired(context)
+                    _state.value = LocalAdbState.CONNECTED
+                    return@withLock true
+                }
+
+                // Priority 0: Re-attach to an already-running UfmShellDaemon without touching ADB
+                if (tryReconnectExistingDaemon(context)) {
+                    markPaired(context)
+                    return@withLock true
+                }
+
+                // Direct loopback TCP ADB on port 5555 with extended interactive timeout for TV prompt
+                if (connectAndBootstrapDaemon(
+                        context,
+                        TV_LOCAL_ADB_HOST,
+                        TV_LOCAL_ADB_PORT,
+                        startEpoch,
+                        TV_INTERACTIVE_CONNECT_TIMEOUT_MS
+                    )
+                ) {
+                    context.applicationContext
+                        .getSharedPreferences(DEVICE_PREFS, Context.MODE_PRIVATE)
+                        .edit()
+                        .putBoolean(KEY_PAIRED, true)
+                        .putString(KEY_LAST_CONNECT_HOST, TV_LOCAL_ADB_HOST)
+                        .putInt(KEY_LAST_CONNECT_PORT, TV_LOCAL_ADB_PORT)
+                        .apply()
+                    _state.value = LocalAdbState.CONNECTED
+                    return@withLock true
+                }
+                false
+            }
+        } finally {
+            pairingActive = false
+            refreshState(context)
+        }
+    }
+
+    /**
      * Ensures the Shizuku-style UID-2000 [UfmShellDaemon] (or fallback serialized ADB session)
      * is ready. Checks an already-running daemon FIRST (zero ADB, zero OS notification).
-     * Only connects to Wireless Debugging once when the daemon is not running, bootstraps it,
+     * Only connects to local ADB once when the daemon is not running, bootstraps it,
      * and immediately closes ADB so Android dismisses "Wireless debugging connected".
      */
     suspend fun ensureConnected(context: Context): Boolean = withContext(Dispatchers.IO) {
-        if (!isSupported() || !isPaired(context)) {
+        if (!isSupported(context) || !isPaired(context)) {
             refreshState(context)
             return@withContext false
         }
@@ -299,6 +368,30 @@ object LocalElevatedAdbManager {
             }
 
             val prefs = context.applicationContext.getSharedPreferences(DEVICE_PREFS, Context.MODE_PRIVATE)
+
+            // Android TV / Fire TV path: connect directly to local TCP ADB on 127.0.0.1:5555
+            // (TV has no Wireless Debugging mDNS service or ephemeral pairing ports)
+            if (DeviceUtils.isTvDevice(context)) {
+                if (connectionEpoch.get() == startEpoch &&
+                    connectAndBootstrapDaemon(
+                        context,
+                        TV_LOCAL_ADB_HOST,
+                        TV_LOCAL_ADB_PORT,
+                        startEpoch,
+                        CONNECT_TIMEOUT_MS
+                    )
+                ) {
+                    prefs.edit()
+                        .putString(KEY_LAST_CONNECT_HOST, TV_LOCAL_ADB_HOST)
+                        .putInt(KEY_LAST_CONNECT_PORT, TV_LOCAL_ADB_PORT)
+                        .apply()
+                    _state.value = LocalAdbState.CONNECTED
+                    return@withLock true
+                }
+                refreshState(context)
+                return@withLock false
+            }
+
             val cachedHost = prefs.getString(KEY_LAST_CONNECT_HOST, null)
             val cachedPort = prefs.getInt(KEY_LAST_CONNECT_PORT, -1)
 
@@ -350,7 +443,7 @@ object LocalElevatedAdbManager {
      */
     fun ensureConnectedBlocking(context: Context): Boolean {
         if (isConnected()) return true
-        if (!isSupported() || !isPaired(context)) return false
+        if (!isSupported(context) || !isPaired(context)) return false
         return try {
             runBlocking { ensureConnected(context) }
         } catch (e: Exception) {
@@ -363,9 +456,10 @@ object LocalElevatedAdbManager {
         context: Context,
         host: String,
         port: Int,
-        expectedEpoch: Long
+        expectedEpoch: Long,
+        timeoutMs: Long = CONNECT_TIMEOUT_MS
     ): Boolean {
-        val adbConn = tryConnectAdbEndpoint(context, host, port) ?: return false
+        val adbConn = tryConnectAdbEndpoint(context, host, port, timeoutMs) ?: return false
         if (connectionEpoch.get() != expectedEpoch) {
             try { adbConn.close() } catch (_: Exception) {}
             return false
@@ -417,7 +511,8 @@ object LocalElevatedAdbManager {
     private suspend fun tryConnectAdbEndpoint(
         context: Context,
         host: String,
-        port: Int
+        port: Int,
+        timeoutMs: Long = CONNECT_TIMEOUT_MS
     ): AdbConnection? {
         val localIps = LocalAdbIpFilter.collectLocalInterfaceAddresses()
         if (!LocalAdbIpFilter.isLocalDeviceAddress(host, localIps)) {
@@ -443,7 +538,7 @@ object LocalElevatedAdbManager {
             return null
         }
 
-        val connected = withTimeoutOrNull(CONNECT_TIMEOUT_MS) {
+        val connected = withTimeoutOrNull(timeoutMs) {
             suspendCancellableCoroutine<Boolean> { cont ->
                 val worker = Thread {
                     try {

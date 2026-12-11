@@ -19165,6 +19165,56 @@ Android не дозволяє програмам автоматично вида
 Увімкніть бездротове налагодження та торкніться «Створити пару з кодом з’єднання».
 </string>
 
+    <!-- UFM Built-in Elevated Access (Android TV Direct Local ADB) -->
+    <string name="elevated_ufm_tv_builtin_title">
+Вбудований UFM (ADB)
+</string>
+    <string name="elevated_ufm_tv_builtin_desc">
+Вбудований розширений доступ через локальний ADB — сторонній додаток або PIN-код не потрібні
+</string>
+    <string name="elevated_ufm_tv_state_not_connected">
+Не підключено
+</string>
+    <string name="elevated_ufm_tv_state_connecting">
+Очікування схвалення ТБ…
+</string>
+    <string name="elevated_ufm_tv_state_adb_off">
+Налагодження ADB вимкнено
+</string>
+    <string name="elevated_ufm_tv_state_connected">
+Підключено (локальний ADB)
+</string>
+    <string name="elevated_ufm_tv_desc_connecting">
+Підключення до локального ADB на цьому телевізорі. Підтвердити \"Дозволити налагодження?\" запитати, якщо воно з’явиться.
+</string>
+    <string name="elevated_ufm_tv_desc_adb_off">
+Не вдалося зв’язатися з локальним ADB. Увімкніть налагодження USB або мережі в параметрах розробника та повторно підключіться.
+</string>
+    <string name="elevated_ufm_tv_desc_disabled">
+Вбудований підвищений доступ UFM наразі вимкнено. Виберіть Увімкнути, щоб увімкнути його знову.
+</string>
+    <string name="elevated_ufm_tv_btn_connect">
+Підключитися
+</string>
+    <string name="elevated_ufm_tv_btn_open_dev_options">
+Відкрийте Параметри розробника
+</string>
+    <string name="elevated_ufm_tv_connected_toast">
+Підключено до локального ADB
+</string>
+    <string name="elevated_ufm_tv_connect_failed_toast">
+Не вдалося підключитися. Увімкніть налагодження USB / мережі в параметрах розробника та підтвердьте підказку телевізора.
+</string>
+    <string name="elevated_ufm_tv_setup_step_1">
+1. Увімкніть налагодження USB / мережі в параметрах розробника
+</string>
+    <string name="elevated_ufm_tv_setup_step_2">
+2. Виберіть Connect on UFM Built-in
+</string>
+    <string name="elevated_ufm_tv_setup_step_3">
+3. Підтвердьте \"Дозволити налагодження?\" на вашому телевізорі
+</string>
+
     <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
     <string name="local_adb_pairing_channel_name">
 Сполучення бездротового налагодження

@@ -6760,6 +6760,24 @@
     <string name="elevated_ufm_notif_permission_rationale">Notification permission is needed so you can enter the 6-digit Wireless Debugging pairing code without leaving Settings.</string>
     <string name="elevated_ufm_dev_options_hint">Enable Wireless Debugging and tap "Pair device with pairing code".</string>
 
+    <!-- UFM Built-in Elevated Access (Android TV Direct Local ADB) -->
+    <string name="elevated_ufm_tv_builtin_title">UFM Built-in (ADB)</string>
+    <string name="elevated_ufm_tv_builtin_desc">Built-in elevated access via local ADB — no third-party app or PIN required</string>
+    <string name="elevated_ufm_tv_state_not_connected">Not Connected</string>
+    <string name="elevated_ufm_tv_state_connecting">Waiting for TV approval…</string>
+    <string name="elevated_ufm_tv_state_adb_off">ADB Debugging Off</string>
+    <string name="elevated_ufm_tv_state_connected">Connected (Local ADB)</string>
+    <string name="elevated_ufm_tv_desc_connecting">Connecting to local ADB on this TV. Approve the \"Allow debugging?\" prompt if it appears.</string>
+    <string name="elevated_ufm_tv_desc_adb_off">Could not reach local ADB. Enable USB or Network Debugging in Developer Options and reconnect.</string>
+    <string name="elevated_ufm_tv_desc_disabled">UFM Built-in elevated access is currently disabled. Select Enable to turn it back on.</string>
+    <string name="elevated_ufm_tv_btn_connect">Connect</string>
+    <string name="elevated_ufm_tv_btn_open_dev_options">Open Developer Options</string>
+    <string name="elevated_ufm_tv_connected_toast">Connected to local ADB</string>
+    <string name="elevated_ufm_tv_connect_failed_toast">Could not connect. Enable USB / Network Debugging in Developer Options and approve the TV prompt.</string>
+    <string name="elevated_ufm_tv_setup_step_1">1. Enable USB / Network Debugging in Developer Options</string>
+    <string name="elevated_ufm_tv_setup_step_2">2. Select Connect on UFM Built-in</string>
+    <string name="elevated_ufm_tv_setup_step_3">3. Approve \"Allow debugging?\" on your TV</string>
+
     <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
     <string name="local_adb_pairing_channel_name">Wireless Debugging Pairing</string>
     <string name="local_adb_pairing_channel_desc">Detects the Wireless Debugging pairing code screen so you can enter the 6-digit code directly from the notification shade</string>

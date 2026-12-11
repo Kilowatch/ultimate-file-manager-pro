@@ -19177,6 +19177,56 @@ Se necesita permiso de notificación para que pueda ingresar el código de empar
 Habilite la depuración inalámbrica y toque \"Emparejar dispositivo con código de emparejamiento\".
 </string>
 
+    <!-- UFM Built-in Elevated Access (Android TV Direct Local ADB) -->
+    <string name="elevated_ufm_tv_builtin_title">
+UFM incorporado (ADB)
+</string>
+    <string name="elevated_ufm_tv_builtin_desc">
+Acceso elevado integrado a través de ADB local: no se requiere PIN ni aplicación de terceros
+</string>
+    <string name="elevated_ufm_tv_state_not_connected">
+No conectado
+</string>
+    <string name="elevated_ufm_tv_state_connecting">
+Esperando la aprobación de la televisión...
+</string>
+    <string name="elevated_ufm_tv_state_adb_off">
+Depuración ADB desactivada
+</string>
+    <string name="elevated_ufm_tv_state_connected">
+Conectado (BAD local)
+</string>
+    <string name="elevated_ufm_tv_desc_connecting">
+Conexión al ADB local en este televisor. Aprobar la opción \"¿Permitir depuración?\" avisar si aparece.
+</string>
+    <string name="elevated_ufm_tv_desc_adb_off">
+No se pudo comunicar con el BAD local. Habilite la depuración de red o USB en Opciones de desarrollador y vuelva a conectarse.
+</string>
+    <string name="elevated_ufm_tv_desc_disabled">
+El acceso elevado integrado de UFM está actualmente deshabilitado. Seleccione Activar para volver a activarlo.
+</string>
+    <string name="elevated_ufm_tv_btn_connect">
+Conectar
+</string>
+    <string name="elevated_ufm_tv_btn_open_dev_options">
+Abrir opciones de desarrollador
+</string>
+    <string name="elevated_ufm_tv_connected_toast">
+Conectado al ADB local
+</string>
+    <string name="elevated_ufm_tv_connect_failed_toast">
+No se pudo conectar. Habilite la depuración de red/USB en Opciones de desarrollador y apruebe el mensaje de TV.
+</string>
+    <string name="elevated_ufm_tv_setup_step_1">
+1. Habilite la depuración de red/USB en Opciones de desarrollador
+</string>
+    <string name="elevated_ufm_tv_setup_step_2">
+2. Seleccione Conectar en UFM incorporado
+</string>
+    <string name="elevated_ufm_tv_setup_step_3">
+3. Apruebe \"¿Permitir la depuración?\" en tu televisor
+</string>
+
     <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
     <string name="local_adb_pairing_channel_name">
 Emparejamiento de depuración inalámbrica

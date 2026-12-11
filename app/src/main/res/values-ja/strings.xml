@@ -19166,6 +19166,56 @@ UFM 内蔵ペアリングがクリアされました
 ワイヤレスデバッグを有効にし、「ペアリングコードでデバイスをペアリング」をタップします。
 </string>
 
+    <!-- UFM Built-in Elevated Access (Android TV Direct Local ADB) -->
+    <string name="elevated_ufm_tv_builtin_title">
+UFM内蔵(ADB)
+</string>
+    <string name="elevated_ufm_tv_builtin_desc">
+ローカル ADB 経由の組み込みの昇格アクセス - サードパーティのアプリや PIN は不要
+</string>
+    <string name="elevated_ufm_tv_state_not_connected">
+接続されていません
+</string>
+    <string name="elevated_ufm_tv_state_connecting">
+テレビの承認を待っています…
+</string>
+    <string name="elevated_ufm_tv_state_adb_off">
+ADBデバッグオフ
+</string>
+    <string name="elevated_ufm_tv_state_connected">
+接続済み (ローカル ADB)
+</string>
+    <string name="elevated_ufm_tv_desc_connecting">
+このテレビのローカル ADB に接続しています。 「デバッグを許可しますか?」を承認します。表示された場合はプロンプトを表示します。
+</string>
+    <string name="elevated_ufm_tv_desc_adb_off">
+ローカル ADB に到達できませんでした。開発者向けオプションで USB またはネットワーク デバッグを有効にして、再接続します。
+</string>
+    <string name="elevated_ufm_tv_desc_disabled">
+UFM 組み込みの昇格アクセスは現在無効になっています。 [有効にする] を選択してオンに戻します。
+</string>
+    <string name="elevated_ufm_tv_btn_connect">
+接続する
+</string>
+    <string name="elevated_ufm_tv_btn_open_dev_options">
+開発者向けオプションを開く
+</string>
+    <string name="elevated_ufm_tv_connected_toast">
+ローカルADBに接続
+</string>
+    <string name="elevated_ufm_tv_connect_failed_toast">
+接続できませんでした。開発者向けオプションで USB / ネットワーク デバッグを有効にし、TV プロンプトを承認します。
+</string>
+    <string name="elevated_ufm_tv_setup_step_1">
+1. 開発者向けオプションで USB / ネットワーク デバッグを有効にする
+</string>
+    <string name="elevated_ufm_tv_setup_step_2">
+2. UFM 内蔵で接続を選択します
+</string>
+    <string name="elevated_ufm_tv_setup_step_3">
+3.「デバッグを許可しますか?」を承認します。あなたのテレビで
+</string>
+
     <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
     <string name="local_adb_pairing_channel_name">
 ワイヤレスデバッグペアリング

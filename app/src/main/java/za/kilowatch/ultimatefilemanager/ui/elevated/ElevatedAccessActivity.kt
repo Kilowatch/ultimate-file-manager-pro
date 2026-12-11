@@ -89,7 +89,10 @@ private class ElevatedAccessScreenRefs(
     val serviceInfoCard: View,
     val serviceProviderValue: TextView,
     val servicePermissionValue: TextView,
-    val setupGuideCard: View
+    val setupGuideCard: View,
+    val setupStep1: TextView?,
+    val setupStep2: TextView?,
+    val setupStep3: TextView?
 ) {
     companion object {
         fun from(root: View) = ElevatedAccessScreenRefs(
@@ -113,7 +116,10 @@ private class ElevatedAccessScreenRefs(
             serviceInfoCard = root.findViewById(R.id.cardServiceInfo),
             serviceProviderValue = root.findViewById(R.id.txtServiceProviderVal),
             servicePermissionValue = root.findViewById(R.id.txtServicePermissionVal),
-            setupGuideCard = root.findViewById(R.id.cardSetupGuide)
+            setupGuideCard = root.findViewById(R.id.cardSetupGuide),
+            setupStep1 = root.findViewById(R.id.txtSetupStep1),
+            setupStep2 = root.findViewById(R.id.txtSetupStep2),
+            setupStep3 = root.findViewById(R.id.txtSetupStep3)
         )
     }
 }
@@ -155,6 +161,7 @@ class ElevatedAccessActivity : AppCompatActivity() {
     private var authDialog: AlertDialog? = null
     private var disconnectDialog: AlertDialog? = null
     private var refreshJob: kotlinx.coroutines.Job? = null
+    private var tvConnectJob: kotlinx.coroutines.Job? = null
 
     private var statusAnimator: ObjectAnimator? = null
 
@@ -226,7 +233,26 @@ class ElevatedAccessActivity : AppCompatActivity() {
         heroNeutralColor = refs.statusTitle.currentTextColor
         placeholderTint = refs.statusIcon.imageTintList
 
-        refs.backButton.setOnClickListener { finish() }
+        refs.backButton.setOnClickListener {
+            if (isTv && tvConnectJob?.isActive == true) {
+                cancelTvDirectLocalAdb()
+            } else {
+                finish()
+            }
+        }
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : androidx.activity.OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    if (isTv && tvConnectJob?.isActive == true) {
+                        cancelTvDirectLocalAdb()
+                    } else {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                    }
+                }
+            }
+        )
         refs.recheckButton.setOnClickListener {
             refresh()
             Toast.makeText(this, R.string.shizuku_recheck_status, Toast.LENGTH_SHORT).show()
@@ -287,6 +313,8 @@ class ElevatedAccessActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        tvConnectJob?.cancel()
+        tvConnectJob = null
         refreshJob?.cancel()
         refreshJob = null
         statusAnimator?.cancel()
@@ -314,7 +342,7 @@ class ElevatedAccessActivity : AppCompatActivity() {
         cardRenderers.clear()
 
         val inflater = LayoutInflater.from(this)
-        val showBuiltIn = za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isSupported()
+        val showBuiltIn = za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isSupported(this)
         ElevatedManager.entries.filter { !it.isBuiltIn || showBuiltIn }.forEach { manager ->
             val viewRefs = if (isTv) {
                 ElevatedAccessViewRefs.from(
@@ -329,6 +357,7 @@ class ElevatedAccessActivity : AppCompatActivity() {
             cardRenderers[manager] = ElevatedAccessRenderer(
                 activity = this,
                 refs = viewRefs,
+                isTv = isTv,
                 onAction = ::onManagerAction,
                 onDownload = ::onManagerDownload,
                 onOpen = ::onManagerOpen,
@@ -487,6 +516,7 @@ class ElevatedAccessActivity : AppCompatActivity() {
         val enableLabelRes: Int
         val enableIconRes: Int
 
+        val builtInTv = isTv && hero.manager.isBuiltIn
         when (hero.serviceState) {
             ServiceState.CONNECTED -> {
                 titleRes = R.string.shizuku_enabled_and_active
@@ -507,40 +537,72 @@ class ElevatedAccessActivity : AppCompatActivity() {
             }
 
             ServiceState.NOT_PAIRED -> {
-                titleRes = R.string.elevated_ufm_state_not_paired
+                titleRes = if (builtInTv) {
+                    R.string.elevated_ufm_tv_state_not_connected
+                } else {
+                    R.string.elevated_ufm_state_not_paired
+                }
                 badgeRes = R.string.shizuku_badge_stopped
-                descriptionRes = R.string.elevated_ufm_builtin_desc
+                descriptionRes = if (builtInTv) {
+                    R.string.elevated_ufm_tv_builtin_desc
+                } else {
+                    R.string.elevated_ufm_builtin_desc
+                }
                 showEnable = true
-                enableLabelRes = R.string.elevated_ufm_btn_pair
+                enableLabelRes = if (builtInTv) {
+                    R.string.elevated_ufm_tv_btn_connect
+                } else {
+                    R.string.elevated_ufm_btn_pair
+                }
                 enableIconRes = R.drawable.ic_shield_protected
             }
 
             ServiceState.SEARCHING_PAIRING -> {
-                titleRes = R.string.elevated_ufm_state_searching
+                titleRes = if (builtInTv) {
+                    R.string.elevated_ufm_tv_state_connecting
+                } else {
+                    R.string.elevated_ufm_state_searching
+                }
                 badgeRes = R.string.shizuku_badge_auth_needed
-                descriptionRes = R.string.local_adb_pairing_searching_text
+                descriptionRes = if (builtInTv) {
+                    R.string.elevated_ufm_tv_desc_connecting
+                } else {
+                    R.string.local_adb_pairing_searching_text
+                }
                 showEnable = true
-                enableLabelRes = R.string.elevated_ufm_btn_cancel_pairing
+                enableLabelRes = if (builtInTv) {
+                    R.string.cancel
+                } else {
+                    R.string.elevated_ufm_btn_cancel_pairing
+                }
                 enableIconRes = R.drawable.ic_shield_protected
             }
 
             ServiceState.DISABLED -> {
                 titleRes = R.string.elevated_ufm_state_disabled
                 badgeRes = R.string.elevated_ufm_badge_disabled
-                descriptionRes = R.string.elevated_ufm_desc_disabled
+                descriptionRes = if (builtInTv) {
+                    R.string.elevated_ufm_tv_desc_disabled
+                } else {
+                    R.string.elevated_ufm_desc_disabled
+                }
                 showEnable = true
                 enableLabelRes = R.string.elevated_ufm_btn_enable
                 enableIconRes = R.drawable.ic_shield_check
             }
 
             ServiceState.NOT_RUNNING -> {
-                titleRes = if (hero.manager.isBuiltIn) {
-                    R.string.elevated_ufm_state_wireless_off
-                } else {
-                    R.string.shizuku_service_not_running
+                titleRes = when {
+                    builtInTv -> R.string.elevated_ufm_tv_state_adb_off
+                    hero.manager.isBuiltIn -> R.string.elevated_ufm_state_wireless_off
+                    else -> R.string.shizuku_service_not_running
                 }
                 badgeRes = R.string.shizuku_badge_stopped
-                descriptionRes = R.string.shizuku_status_stopped_desc
+                descriptionRes = if (builtInTv) {
+                    R.string.elevated_ufm_tv_desc_adb_off
+                } else {
+                    R.string.shizuku_status_stopped_desc
+                }
                 showEnable = true
                 enableLabelRes = if (hero.manager.isBuiltIn) {
                     R.string.elevated_ufm_btn_reconnect
@@ -586,7 +648,9 @@ class ElevatedAccessActivity : AppCompatActivity() {
         refs.statusIcon.contentDescription = getString(hero.manager.titleRes)
 
         // Top App Name: prominent app identity
-        refs.heroAppName?.setText(hero.manager.titleRes)
+        refs.heroAppName?.setText(
+            if (builtInTv) R.string.elevated_ufm_tv_builtin_title else hero.manager.titleRes
+        )
         refs.heroAppName?.visibility = View.VISIBLE
 
         refs.statusTitle.setText(titleRes)
@@ -621,6 +685,17 @@ class ElevatedAccessActivity : AppCompatActivity() {
 
         // The guide is for getting set up; once it works it is noise.
         refs.setupGuideCard.visibility = if (active) View.GONE else View.VISIBLE
+        if (isTv && !active) {
+            if (builtInTv) {
+                refs.setupStep1?.setText(R.string.elevated_ufm_tv_setup_step_1)
+                refs.setupStep2?.setText(R.string.elevated_ufm_tv_setup_step_2)
+                refs.setupStep3?.setText(R.string.elevated_ufm_tv_setup_step_3)
+            } else {
+                refs.setupStep1?.setText(R.string.shizuku_step_1)
+                refs.setupStep2?.setText(R.string.shizuku_step_2)
+                refs.setupStep3?.setText(R.string.shizuku_step_3)
+            }
+        }
 
         if (active) {
             statusAnimator = ObjectAnimator.ofFloat(refs.statusIcon, "alpha", 1f, 0.4f, 1f).apply {
@@ -656,10 +731,16 @@ class ElevatedAccessActivity : AppCompatActivity() {
             return
         }
         refs.serviceInfoCard.visibility = View.VISIBLE
-        refs.serviceProviderValue.setText(hero.manager.titleRes)
+        val builtInTv = isTv && hero.manager.isBuiltIn
+        refs.serviceProviderValue.setText(
+            if (builtInTv) R.string.elevated_ufm_tv_builtin_title else hero.manager.titleRes
+        )
         refs.servicePermissionValue.setText(
-            if (hero.manager.isBuiltIn) R.string.elevated_ufm_state_connected
-            else R.string.shizuku_permission_granted_api
+            when {
+                builtInTv -> R.string.elevated_ufm_tv_state_connected
+                hero.manager.isBuiltIn -> R.string.elevated_ufm_state_connected
+                else -> R.string.shizuku_permission_granted_api
+            }
         )
         refs.servicePermissionValue.setTextColor(ColorblindPalette.shizukuOk(this))
     }
@@ -684,8 +765,12 @@ class ElevatedAccessActivity : AppCompatActivity() {
             when (state) {
                 ServiceState.NOT_PAIRED -> startLocalAdbPairing()
                 ServiceState.SEARCHING_PAIRING -> {
-                    za.kilowatch.ultimatefilemanager.network.LocalAdbPairingService.cancel(this)
-                    refresh()
+                    if (isTv) {
+                        cancelTvDirectLocalAdb()
+                    } else {
+                        za.kilowatch.ultimatefilemanager.network.LocalAdbPairingService.cancel(this)
+                        refresh()
+                    }
                 }
                 ServiceState.NOT_RUNNING -> reconnectLocalAdb()
                 ServiceState.CONNECTED -> onToggleAppAccess(manager, false)
@@ -714,10 +799,7 @@ class ElevatedAccessActivity : AppCompatActivity() {
 
     private fun startLocalAdbPairing() {
         if (isTv) {
-            val intent = Intent(this, za.kilowatch.ultimatefilemanager.ui.AdbPairingTvActivity::class.java).apply {
-                putExtra(za.kilowatch.ultimatefilemanager.ui.AdbPairingTvActivity.EXTRA_LOCAL_ELEVATED_MODE, true)
-            }
-            startActivity(intent)
+            startTvDirectLocalAdb()
             return
         }
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
@@ -730,6 +812,41 @@ class ElevatedAccessActivity : AppCompatActivity() {
             return
         }
         launchMobileWirelessPairing()
+    }
+
+    private fun startTvDirectLocalAdb() {
+        if (tvConnectJob?.isActive == true) return
+        ElevatedAccessPreferenceManager.setLocalAdbEnabled(this, true)
+        tvConnectJob = lifecycleScope.launch {
+            try {
+                val ok = za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager
+                    .connectTvDirect(applicationContext)
+                Toast.makeText(
+                    this@ElevatedAccessActivity,
+                    if (ok) R.string.elevated_ufm_tv_connected_toast else R.string.elevated_ufm_tv_connect_failed_toast,
+                    if (ok) Toast.LENGTH_SHORT else Toast.LENGTH_LONG
+                ).show()
+            } catch (ce: kotlinx.coroutines.CancellationException) {
+                throw ce
+            } catch (e: Throwable) {
+                Log.w("ElevatedAccess", "TV direct local ADB connect failed: ${e.message}")
+                Toast.makeText(
+                    this@ElevatedAccessActivity,
+                    R.string.elevated_ufm_tv_connect_failed_toast,
+                    Toast.LENGTH_LONG
+                ).show()
+            } finally {
+                tvConnectJob = null
+                refresh()
+            }
+        }
+    }
+
+    private fun cancelTvDirectLocalAdb() {
+        tvConnectJob?.cancel()
+        tvConnectJob = null
+        za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.setPairingActive(this, false)
+        refresh()
     }
 
     private fun launchMobileWirelessPairing() {
@@ -751,6 +868,10 @@ class ElevatedAccessActivity : AppCompatActivity() {
     }
 
     private fun reconnectLocalAdb() {
+        if (isTv) {
+            startTvDirectLocalAdb()
+            return
+        }
         ElevatedAccessPreferenceManager.setLocalAdbEnabled(this, true)
         lifecycleScope.launch {
             val ok = withContext(Dispatchers.IO) {

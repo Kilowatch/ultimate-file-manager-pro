@@ -124,7 +124,7 @@ class SystemElevatedAccessProbe(private val context: Context) : ElevatedAccessPr
     }
 
     override fun supportsLocalAdb(): Boolean =
-        za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isSupported()
+        za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isSupported(context)
 
     override fun isLocalAdbPaired(): Boolean =
         za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isPaired(context)

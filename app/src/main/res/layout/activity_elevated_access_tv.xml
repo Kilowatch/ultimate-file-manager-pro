@@ -380,6 +380,7 @@
                         android:letterSpacing="0.06" />
 
                     <TextView
+                        android:id="@+id/txtSetupStep1"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
@@ -389,6 +390,7 @@
                         android:lineSpacingExtra="2dp" />
 
                     <TextView
+                        android:id="@+id/txtSetupStep2"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
@@ -398,6 +400,7 @@
                         android:lineSpacingExtra="2dp" />
 
                     <TextView
+                        android:id="@+id/txtSetupStep3"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"

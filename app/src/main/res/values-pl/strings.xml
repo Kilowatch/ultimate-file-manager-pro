@@ -7046,6 +7046,56 @@ GPA.0000-0000-0000-00000
     <string name="elevated_ufm_notif_permission_rationale">Uprawnienie do powiadomień jest wymagane, aby można było wpisać 6-cyfrowy kod parowania Debugowania bezprzewodowego bez opuszczania Ustawień.</string>
     <string name="elevated_ufm_dev_options_hint">Włącz Debugowanie bezprzewodowe i dotknij \"Sparuj urządzenie za pomocą kodu parowania\".</string>
 
+    <!-- UFM Built-in Elevated Access (Android TV Direct Local ADB) -->
+    <string name="elevated_ufm_tv_builtin_title">
+Wbudowany UFM (ADB)
+</string>
+    <string name="elevated_ufm_tv_builtin_desc">
+Wbudowany podwyższony dostęp za pośrednictwem lokalnego ADB — nie jest wymagana żadna aplikacja innej firmy ani kod PIN
+</string>
+    <string name="elevated_ufm_tv_state_not_connected">
+Brak połączenia
+</string>
+    <string name="elevated_ufm_tv_state_connecting">
+Oczekiwanie na zgodę telewizji…
+</string>
+    <string name="elevated_ufm_tv_state_adb_off">
+Debugowanie ADB wyłączone
+</string>
+    <string name="elevated_ufm_tv_state_connected">
+Połączony (lokalny ADB)
+</string>
+    <string name="elevated_ufm_tv_desc_connecting">
+Łączenie z lokalnym ADB w tym telewizorze. Zatwierdź opcję „Zezwalaj na debugowanie?” monit, jeśli się pojawi.
+</string>
+    <string name="elevated_ufm_tv_desc_adb_off">
+Nie udało się połączyć z lokalnym ADB. Włącz debugowanie USB lub sieci w Opcjach programisty i połącz się ponownie.
+</string>
+    <string name="elevated_ufm_tv_desc_disabled">
+Wbudowany dostęp UFM z podwyższonym poziomem uprawnień jest obecnie wyłączony. Wybierz opcję Włącz, aby włączyć ją ponownie.
+</string>
+    <string name="elevated_ufm_tv_btn_connect">
+Łączyć
+</string>
+    <string name="elevated_ufm_tv_btn_open_dev_options">
+Otwórz Opcje programisty
+</string>
+    <string name="elevated_ufm_tv_connected_toast">
+Połączony z lokalnym ADB
+</string>
+    <string name="elevated_ufm_tv_connect_failed_toast">
+Nie udało się połączyć. Włącz debugowanie USB/sieci w Opcjach programisty i zatwierdź monit telewizora.
+</string>
+    <string name="elevated_ufm_tv_setup_step_1">
+1. Włącz debugowanie USB/sieci w Opcjach programisty
+</string>
+    <string name="elevated_ufm_tv_setup_step_2">
+2. Wybierz opcję Połącz na wbudowanym urządzeniu UFM
+</string>
+    <string name="elevated_ufm_tv_setup_step_3">
+3. Zatwierdź opcję „Zezwalaj na debugowanie?” na Twoim telewizorze
+</string>
+
     <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
     <string name="local_adb_pairing_channel_name">Parowanie Debugowania bezprzewodowego</string>
     <string name="local_adb_pairing_channel_desc">Wykrywa ekran kodu parowania Debugowania bezprzewodowego, umożliwiając wpisanie 6-cyfrowego kodu bezpośrednio z paska powiadomień</string>

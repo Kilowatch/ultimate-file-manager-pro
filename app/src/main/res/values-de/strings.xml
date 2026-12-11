@@ -19148,6 +19148,56 @@ Es ist eine Benachrichtigungsberechtigung erforderlich, damit Sie den 6-stellige
 Aktivieren Sie Wireless Debugging und tippen Sie auf „Gerät mit Pairing-Code koppeln“.
 </string>
 
+    <!-- UFM Built-in Elevated Access (Android TV Direct Local ADB) -->
+    <string name="elevated_ufm_tv_builtin_title">
+Integriertes UFM (ADB)
+</string>
+    <string name="elevated_ufm_tv_builtin_desc">
+Integrierter erhöhter Zugriff über lokales ADB – keine Drittanbieter-App oder PIN erforderlich
+</string>
+    <string name="elevated_ufm_tv_state_not_connected">
+Nicht verbunden
+</string>
+    <string name="elevated_ufm_tv_state_connecting">
+Warten auf TV-Genehmigung…
+</string>
+    <string name="elevated_ufm_tv_state_adb_off">
+ADB-Debugging deaktiviert
+</string>
+    <string name="elevated_ufm_tv_state_connected">
+Verbunden (Lokales ADB)
+</string>
+    <string name="elevated_ufm_tv_desc_connecting">
+Verbindung zum lokalen ADB auf diesem Fernseher herstellen. Genehmigen Sie das Kontrollkästchen „Debuggen zulassen?“. Eingabeaufforderung, falls diese angezeigt wird.
+</string>
+    <string name="elevated_ufm_tv_desc_adb_off">
+Lokale ADB konnte nicht erreicht werden. Aktivieren Sie USB- oder Netzwerk-Debugging in den Entwickleroptionen und stellen Sie die Verbindung wieder her.
+</string>
+    <string name="elevated_ufm_tv_desc_disabled">
+Der integrierte erhöhte Zugang von UFM ist derzeit deaktiviert. Wählen Sie „Aktivieren“, um es wieder einzuschalten.
+</string>
+    <string name="elevated_ufm_tv_btn_connect">
+Verbinden
+</string>
+    <string name="elevated_ufm_tv_btn_open_dev_options">
+Öffnen Sie die Entwickleroptionen
+</string>
+    <string name="elevated_ufm_tv_connected_toast">
+Verbunden mit lokaler ADB
+</string>
+    <string name="elevated_ufm_tv_connect_failed_toast">
+Es konnte keine Verbindung hergestellt werden. Aktivieren Sie das USB-/Netzwerk-Debugging in den Entwickleroptionen und genehmigen Sie die TV-Eingabeaufforderung.
+</string>
+    <string name="elevated_ufm_tv_setup_step_1">
+1. Aktivieren Sie USB-/Netzwerk-Debugging in den Entwickleroptionen
+</string>
+    <string name="elevated_ufm_tv_setup_step_2">
+2. Wählen Sie „Mit UFM-Integration verbinden“ aus
+</string>
+    <string name="elevated_ufm_tv_setup_step_3">
+3. Genehmigen Sie „Debuggen zulassen?“ auf Ihrem Fernseher
+</string>
+
     <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
     <string name="local_adb_pairing_channel_name">
 Drahtloses Debugging-Pairing

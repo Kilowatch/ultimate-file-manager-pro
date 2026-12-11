@@ -19165,6 +19165,56 @@ Izin notifikasi diperlukan agar Anda dapat memasukkan 6 digit kode pemasangan Wi
 Aktifkan Wireless Debugging dan ketuk \"Pasangkan perangkat dengan kode penyandingan\".
 </string>
 
+    <!-- UFM Built-in Elevated Access (Android TV Direct Local ADB) -->
+    <string name="elevated_ufm_tv_builtin_title">
+UFM Bawaan (ADB)
+</string>
+    <string name="elevated_ufm_tv_builtin_desc">
+Akses bawaan yang ditingkatkan melalui ADB lokal — tidak diperlukan aplikasi atau PIN pihak ketiga
+</string>
+    <string name="elevated_ufm_tv_state_not_connected">
+Tidak Terhubung
+</string>
+    <string name="elevated_ufm_tv_state_connecting">
+Menunggu persetujuan TV…
+</string>
+    <string name="elevated_ufm_tv_state_adb_off">
+Proses Debug ADB Nonaktif
+</string>
+    <string name="elevated_ufm_tv_state_connected">
+Terhubung (ADB Lokal)
+</string>
+    <string name="elevated_ufm_tv_desc_connecting">
+Menghubungkan ke ADB lokal di TV ini. Setujui \"Izinkan debugging?\" cepat jika muncul.
+</string>
+    <string name="elevated_ufm_tv_desc_adb_off">
+Tidak dapat menjangkau ADB lokal. Aktifkan USB atau Network Debugging di Opsi Pengembang dan sambungkan kembali.
+</string>
+    <string name="elevated_ufm_tv_desc_disabled">
+Akses tinggi bawaan UFM saat ini dinonaktifkan. Pilih Aktifkan untuk menyalakannya kembali.
+</string>
+    <string name="elevated_ufm_tv_btn_connect">
+Menghubungkan
+</string>
+    <string name="elevated_ufm_tv_btn_open_dev_options">
+Buka Opsi Pengembang
+</string>
+    <string name="elevated_ufm_tv_connected_toast">
+Terhubung ke ADB lokal
+</string>
+    <string name="elevated_ufm_tv_connect_failed_toast">
+Tidak dapat terhubung. Aktifkan USB / Network Debugging di Opsi Pengembang dan setujui perintah TV.
+</string>
+    <string name="elevated_ufm_tv_setup_step_1">
+1. Aktifkan Debugging USB/Jaringan di Opsi Pengembang
+</string>
+    <string name="elevated_ufm_tv_setup_step_2">
+2. Pilih Hubungkan pada UFM Bawaan
+</string>
+    <string name="elevated_ufm_tv_setup_step_3">
+3. Setujui \"Izinkan debugging?\" di TV Anda
+</string>
+
     <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
     <string name="local_adb_pairing_channel_name">
 Pemasangan Debugging Nirkabel

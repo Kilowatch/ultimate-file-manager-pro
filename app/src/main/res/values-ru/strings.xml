@@ -19165,6 +19165,56 @@ UFM Встроенное сопряжение удалено
 Включите беспроводную отладку и нажмите «Подключить устройство с помощью кода сопряжения».
 </string>
 
+    <!-- UFM Built-in Elevated Access (Android TV Direct Local ADB) -->
+    <string name="elevated_ufm_tv_builtin_title">
+Встроенный UFM (ADB)
+</string>
+    <string name="elevated_ufm_tv_builtin_desc">
+Встроенный повышенный доступ через локальный ADB — стороннее приложение или PIN-код не требуются.
+</string>
+    <string name="elevated_ufm_tv_state_not_connected">
+Не подключен
+</string>
+    <string name="elevated_ufm_tv_state_connecting">
+Ожидание одобрения по телевидению…
+</string>
+    <string name="elevated_ufm_tv_state_adb_off">
+Отладка ADB выключена
+</string>
+    <string name="elevated_ufm_tv_state_connected">
+Подключено (локальный АБР)
+</string>
+    <string name="elevated_ufm_tv_desc_connecting">
+Подключение к локальному ADB на этом телевизоре. Подтвердите параметр «Разрешить отладку?» подскажите, если появится.
+</string>
+    <string name="elevated_ufm_tv_desc_adb_off">
+Не удалось связаться с местным ADB. Включите отладку по USB или сети в настройках разработчика и повторно подключитесь.
+</string>
+    <string name="elevated_ufm_tv_desc_disabled">
+UFM Встроенный повышенный доступ в настоящее время отключен. Выберите «Включить», чтобы снова включить его.
+</string>
+    <string name="elevated_ufm_tv_btn_connect">
+Соединять
+</string>
+    <string name="elevated_ufm_tv_btn_open_dev_options">
+Открыть параметры разработчика
+</string>
+    <string name="elevated_ufm_tv_connected_toast">
+Подключен к локальному ADB
+</string>
+    <string name="elevated_ufm_tv_connect_failed_toast">
+Не удалось подключиться. Включите отладку по USB/сети в настройках разработчика и подтвердите приглашение телевизора.
+</string>
+    <string name="elevated_ufm_tv_setup_step_1">
+1. Включите отладку по USB/сети в настройках разработчика.
+</string>
+    <string name="elevated_ufm_tv_setup_step_2">
+2. Выберите «Подключиться к встроенному UFM».
+</string>
+    <string name="elevated_ufm_tv_setup_step_3">
+3. Подтвердите «Разрешить отладку?» на твоем телевизоре
+</string>
+
     <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
     <string name="local_adb_pairing_channel_name">
 Сопряжение для беспроводной отладки

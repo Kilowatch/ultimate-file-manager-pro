@@ -19164,6 +19164,56 @@ UFM 内置配对已清除
 启用无线调试并点击“使用配对代码配对设备”。
 </string>
 
+    <!-- UFM Built-in Elevated Access (Android TV Direct Local ADB) -->
+    <string name="elevated_ufm_tv_builtin_title">
+内置 UFM（ADB）
+</string>
+    <string name="elevated_ufm_tv_builtin_desc">
+通过本地 ADB 进行内置提升访问 — 无需第三方应用程序或 PIN
+</string>
+    <string name="elevated_ufm_tv_state_not_connected">
+未连接
+</string>
+    <string name="elevated_ufm_tv_state_connecting">
+等待电视台批准...
+</string>
+    <string name="elevated_ufm_tv_state_adb_off">
+ADB 调试关闭
+</string>
+    <string name="elevated_ufm_tv_state_connected">
+已连接（本地 ADB）
+</string>
+    <string name="elevated_ufm_tv_desc_connecting">
+正在连接到此电视上的本地 ADB。批准“允许调试？”如果出现则提示。
+</string>
+    <string name="elevated_ufm_tv_desc_adb_off">
+无法到达本地 ADB。在开发者选项中启用 USB 或网络调试并重新连接。
+</string>
+    <string name="elevated_ufm_tv_desc_disabled">
+UFM 内置提升访问当前已禁用。选择启用将其重新打开。
+</string>
+    <string name="elevated_ufm_tv_btn_connect">
+连接
+</string>
+    <string name="elevated_ufm_tv_btn_open_dev_options">
+打开开发者选项
+</string>
+    <string name="elevated_ufm_tv_connected_toast">
+连接本地ADB
+</string>
+    <string name="elevated_ufm_tv_connect_failed_toast">
+无法连接。在开发者选项中启用 USB/网络调试并批准电视提示。
+</string>
+    <string name="elevated_ufm_tv_setup_step_1">
+1. 在开发者选项中启用USB/网络调试
+</string>
+    <string name="elevated_ufm_tv_setup_step_2">
+2. 在 UFM 内置上选择“连接”
+</string>
+    <string name="elevated_ufm_tv_setup_step_3">
+3. 批准“允许调试？”在你的电视上
+</string>
+
     <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
     <string name="local_adb_pairing_channel_name">
 无线调试配对

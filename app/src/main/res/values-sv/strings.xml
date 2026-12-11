@@ -19136,6 +19136,56 @@ Aviseringsbehörighet krävs så att du kan ange den 6-siffriga parningskoden f�
 Aktivera trådlös felsökning och tryck på \"Koppla enhet med parningskod\".
 </string>
 
+    <!-- UFM Built-in Elevated Access (Android TV Direct Local ADB) -->
+    <string name="elevated_ufm_tv_builtin_title">
+UFM inbyggd (ADB)
+</string>
+    <string name="elevated_ufm_tv_builtin_desc">
+Inbyggd förhöjd åtkomst via lokal ADB - ingen tredjepartsapp eller PIN-kod krävs
+</string>
+    <string name="elevated_ufm_tv_state_not_connected">
+Ej ansluten
+</string>
+    <string name="elevated_ufm_tv_state_connecting">
+Väntar på TV-godkännande...
+</string>
+    <string name="elevated_ufm_tv_state_adb_off">
+ADB-felsökning av
+</string>
+    <string name="elevated_ufm_tv_state_connected">
+Ansluten (lokal ADB)
+</string>
+    <string name="elevated_ufm_tv_desc_connecting">
+Ansluter till lokal ADB på denna TV. Godkänn \"Tillåt felsökning?\" fråga om det visas.
+</string>
+    <string name="elevated_ufm_tv_desc_adb_off">
+Kunde inte nå lokal ADB. Aktivera USB- eller nätverksfelsökning i utvecklaralternativ och anslut igen.
+</string>
+    <string name="elevated_ufm_tv_desc_disabled">
+UFM Inbyggd förhöjd åtkomst är för närvarande inaktiverad. Välj Aktivera för att aktivera den igen.
+</string>
+    <string name="elevated_ufm_tv_btn_connect">
+Ansluta
+</string>
+    <string name="elevated_ufm_tv_btn_open_dev_options">
+Öppna utvecklaralternativ
+</string>
+    <string name="elevated_ufm_tv_connected_toast">
+Ansluten till lokal ADB
+</string>
+    <string name="elevated_ufm_tv_connect_failed_toast">
+Kunde inte ansluta. Aktivera USB/nätverksfelsökning i utvecklaralternativ och godkänn tv-prompten.
+</string>
+    <string name="elevated_ufm_tv_setup_step_1">
+1. Aktivera USB/nätverksfelsökning i utvecklaralternativ
+</string>
+    <string name="elevated_ufm_tv_setup_step_2">
+2. Välj Anslut på UFM Built-in
+</string>
+    <string name="elevated_ufm_tv_setup_step_3">
+3. Godkänn \"Tillåt felsökning?\" på din TV
+</string>
+
     <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
     <string name="local_adb_pairing_channel_name">
 Trådlös felsökningskoppling

@@ -19165,6 +19165,56 @@ Ayarlar\'dan çıkmadan 6 haneli Kablosuz Hata Ayıklama eşleştirme kodunu gir
 Kablosuz Hata Ayıklamayı etkinleştirin ve \"Cihazı eşleştirme koduyla eşleştir\" seçeneğine dokunun.
 </string>
 
+    <!-- UFM Built-in Elevated Access (Android TV Direct Local ADB) -->
+    <string name="elevated_ufm_tv_builtin_title">
+UFM Dahili (ADB)
+</string>
+    <string name="elevated_ufm_tv_builtin_desc">
+Yerel ADB aracılığıyla yerleşik yükseltilmiş erişim; üçüncü taraf uygulaması veya PIN gerekmez
+</string>
+    <string name="elevated_ufm_tv_state_not_connected">
+Bağlı Değil
+</string>
+    <string name="elevated_ufm_tv_state_connecting">
+TV onayı bekleniyor…
+</string>
+    <string name="elevated_ufm_tv_state_adb_off">
+ADB Hata Ayıklama Kapalı
+</string>
+    <string name="elevated_ufm_tv_state_connected">
+Bağlı (Yerel ADB)
+</string>
+    <string name="elevated_ufm_tv_desc_connecting">
+Bu TV\'deki yerel ADB\'ye bağlanılıyor. \"Hata ayıklamaya izin verilsin mi?\" seçeneğini onaylayın. görünürse isteyin.
+</string>
+    <string name="elevated_ufm_tv_desc_adb_off">
+Yerel ADB\'ye ulaşılamadı. Geliştirici Seçeneklerinde USB veya Ağ Hata Ayıklamayı etkinleştirin ve yeniden bağlanın.
+</string>
+    <string name="elevated_ufm_tv_desc_disabled">
+UFM Yerleşik yükseltilmiş erişim şu anda devre dışıdır. Tekrar açmak için Etkinleştir\'i seçin.
+</string>
+    <string name="elevated_ufm_tv_btn_connect">
+Bağlamak
+</string>
+    <string name="elevated_ufm_tv_btn_open_dev_options">
+Geliştirici Seçeneklerini Aç
+</string>
+    <string name="elevated_ufm_tv_connected_toast">
+Yerel ADB\'ye bağlı
+</string>
+    <string name="elevated_ufm_tv_connect_failed_toast">
+Bağlantı kurulamadı. Geliştirici Seçeneklerinde USB / Ağ Hata Ayıklamayı etkinleştirin ve TV istemini onaylayın.
+</string>
+    <string name="elevated_ufm_tv_setup_step_1">
+1. Geliştirici Seçeneklerinde USB / Ağ Hata Ayıklamayı Etkinleştirin
+</string>
+    <string name="elevated_ufm_tv_setup_step_2">
+2. Yerleşik UFM\'de Bağlan\'ı seçin
+</string>
+    <string name="elevated_ufm_tv_setup_step_3">
+3. \"Hata ayıklamaya izin verilsin mi?\" seçeneğini onaylayın. televizyonunda
+</string>
+
     <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
     <string name="local_adb_pairing_channel_name">
 Kablosuz Hata Ayıklama Eşleştirme

@@ -152,6 +152,51 @@ class ElevatedAccessResolverTest {
     }
 
     @Test
+    fun `tv direct local adb transitions cleanly through connecting, denied, connected, and reboot states`() {
+        // Initial TV state (including pre-Android 11 TV where localAdbSupported = true)
+        val initial = ElevatedAccessResolver(
+            FakeProbe(installedPackages = setOf(porter), channel = ActiveChannel.PORTER, localAdbSupported = true)
+        ).resolve()
+        assertEquals(ServiceState.NOT_PAIRED, initial.stateOf(ElevatedManager.UFM_BUILTIN))
+        assertFalse(initial.entry(ElevatedManager.UFM_BUILTIN).isActiveBackend)
+
+        // Waiting for TV "Allow debugging?" prompt
+        val awaitingApproval = ElevatedAccessResolver(
+            FakeProbe(localAdbSupported = true, localAdbPairingActive = true)
+        ).resolve()
+        assertEquals(ServiceState.SEARCHING_PAIRING, awaitingApproval.stateOf(ElevatedManager.UFM_BUILTIN))
+        assertFalse(awaitingApproval.entry(ElevatedManager.UFM_BUILTIN).isActiveBackend)
+
+        // Approved on TV -> connected and suppresses waitingForPorter even if Porter is stopped
+        val connected = ElevatedAccessResolver(
+            FakeProbe(
+                installedPackages = setOf(porter),
+                bound = false,
+                channel = ActiveChannel.PORTER,
+                localAdbSupported = true,
+                localAdbPaired = true,
+                localAdbConnected = true,
+                localAdbEnabled = true
+            )
+        ).resolve()
+        assertEquals(ServiceState.CONNECTED, connected.stateOf(ElevatedManager.UFM_BUILTIN))
+        assertTrue(connected.entry(ElevatedManager.UFM_BUILTIN).isActiveBackend)
+        assertFalse(connected.waitingForPorter)
+
+        // After TV reboot (daemon stopped, ADB debugging off) -> NOT_RUNNING (ready to reconnect without PIN)
+        val afterReboot = ElevatedAccessResolver(
+            FakeProbe(
+                localAdbSupported = true,
+                localAdbPaired = true,
+                localAdbConnected = false,
+                localAdbEnabled = true
+            )
+        ).resolve()
+        assertEquals(ServiceState.NOT_RUNNING, afterReboot.stateOf(ElevatedManager.UFM_BUILTIN))
+        assertFalse(afterReboot.entry(ElevatedManager.UFM_BUILTIN).isActiveBackend)
+    }
+
+    @Test
     fun `loading state lists all managers in order before detection`() {
         val state = ElevatedAccessUiState.loading(includeBuiltIn = true)
 

@@ -19115,6 +19115,56 @@ Impossibile connettersi. Assicurati che il debug wireless sia abilitato e che il
 Abilita il debug wireless e tocca \"Accoppia dispositivo con codice di accoppiamento\".
 </string>
 
+    <!-- UFM Built-in Elevated Access (Android TV Direct Local ADB) -->
+    <string name="elevated_ufm_tv_builtin_title">
+UFM integrato (ADB)
+</string>
+    <string name="elevated_ufm_tv_builtin_desc">
+Accesso elevato integrato tramite ADB locale: non sono richiesti app o PIN di terze parti
+</string>
+    <string name="elevated_ufm_tv_state_not_connected">
+Non connesso
+</string>
+    <string name="elevated_ufm_tv_state_connecting">
+In attesa dell\'approvazione televisiva...
+</string>
+    <string name="elevated_ufm_tv_state_adb_off">
+Debug ADB disattivato
+</string>
+    <string name="elevated_ufm_tv_state_connected">
+Connesso (ADB locale)
+</string>
+    <string name="elevated_ufm_tv_desc_connecting">
+Connessione all\'ADB locale su questo televisore. Approvare il messaggio \"Consentire il debug?\" chiedere se appare.
+</string>
+    <string name="elevated_ufm_tv_desc_adb_off">
+Impossibile raggiungere l\'ADB locale. Abilita il debug USB o di rete nelle Opzioni sviluppatore e riconnettiti.
+</string>
+    <string name="elevated_ufm_tv_desc_disabled">
+L\'accesso con privilegi elevati integrato UFM è attualmente disabilitato. Seleziona Abilita per riattivarlo.
+</string>
+    <string name="elevated_ufm_tv_btn_connect">
+Collegare
+</string>
+    <string name="elevated_ufm_tv_btn_open_dev_options">
+Apri Opzioni sviluppatore
+</string>
+    <string name="elevated_ufm_tv_connected_toast">
+Connesso all\'ADB locale
+</string>
+    <string name="elevated_ufm_tv_connect_failed_toast">
+Impossibile connettersi. Abilita il debug USB/rete nelle Opzioni sviluppatore e approva la richiesta della TV.
+</string>
+    <string name="elevated_ufm_tv_setup_step_1">
+1. Abilita il debug USB/rete nelle Opzioni sviluppatore
+</string>
+    <string name="elevated_ufm_tv_setup_step_2">
+2. Selezionare Connetti su UFM integrato
+</string>
+    <string name="elevated_ufm_tv_setup_step_3">
+3. Approvare \"Consentire il debug?\" sulla tua TV
+</string>
+
     <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
     <string name="local_adb_pairing_channel_name">
 Associazione debug wireless

@@ -19167,6 +19167,56 @@ UFM مدمج (ADB لاسلكي)
 قم بتمكين تصحيح الأخطاء اللاسلكية وانقر على \"إقران الجهاز برمز الاقتران\".
 </string>
 
+    <!-- UFM Built-in Elevated Access (Android TV Direct Local ADB) -->
+    <string name="elevated_ufm_tv_builtin_title">
+UFM مدمج (ADB)
+</string>
+    <string name="elevated_ufm_tv_builtin_desc">
+وصول مدمج مرتفع عبر ADB المحلي - لا يلزم تطبيق طرف ثالث أو رقم تعريف شخصي
+</string>
+    <string name="elevated_ufm_tv_state_not_connected">
+غير متصل
+</string>
+    <string name="elevated_ufm_tv_state_connecting">
+في انتظار موافقة التلفزيون…
+</string>
+    <string name="elevated_ufm_tv_state_adb_off">
+تصحيح أخطاء ADB معطل
+</string>
+    <string name="elevated_ufm_tv_state_connected">
+متصل (بنك التنمية الآسيوي المحلي)
+</string>
+    <string name="elevated_ufm_tv_desc_connecting">
+الاتصال بـ ADB المحلي على هذا التلفزيون. الموافقة على \"السماح بالتصحيح؟\" موجه إذا ظهر.
+</string>
+    <string name="elevated_ufm_tv_desc_adb_off">
+لا يمكن الوصول إلى بنك التنمية الآسيوي المحلي. قم بتمكين تصحيح أخطاء USB أو الشبكة في خيارات المطور وأعد الاتصال.
+</string>
+    <string name="elevated_ufm_tv_desc_disabled">
+الوصول المرتفع المدمج في UFM معطل حاليًا. حدد تمكين لتشغيله مرة أخرى.
+</string>
+    <string name="elevated_ufm_tv_btn_connect">
+يتصل
+</string>
+    <string name="elevated_ufm_tv_btn_open_dev_options">
+افتح خيارات المطور
+</string>
+    <string name="elevated_ufm_tv_connected_toast">
+متصلة ببنك التنمية الآسيوي المحلي
+</string>
+    <string name="elevated_ufm_tv_connect_failed_toast">
+لا يمكن الاتصال. قم بتمكين تصحيح أخطاء USB / الشبكة في خيارات المطور والموافقة على موجه التلفزيون.
+</string>
+    <string name="elevated_ufm_tv_setup_step_1">
+1. تمكين تصحيح أخطاء USB / الشبكة في خيارات المطور
+</string>
+    <string name="elevated_ufm_tv_setup_step_2">
+2. حدد الاتصال على UFM المدمج
+</string>
+    <string name="elevated_ufm_tv_setup_step_3">
+3. الموافقة على \"السماح بالتصحيح؟\" على جهاز التلفزيون الخاص بك
+</string>
+
     <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
     <string name="local_adb_pairing_channel_name">
 إقران التصحيح اللاسلكي

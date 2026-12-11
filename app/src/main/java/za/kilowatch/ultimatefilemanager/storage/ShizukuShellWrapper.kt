@@ -128,7 +128,7 @@ object ShizukuShellWrapper {
      */
     fun isLocalAdbReady(context: Context? = null, requireConnected: Boolean = false): Boolean {
         val ctx = resolveContext(context) ?: return false
-        if (!za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isSupported()) return false
+        if (!za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isSupported(ctx)) return false
         if (!ElevatedAccessPreferenceManager.isLocalAdbEnabled(ctx)) return false
         if (!za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isPaired(ctx)) return false
         return if (requireConnected) {

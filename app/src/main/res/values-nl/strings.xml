@@ -18859,6 +18859,56 @@ Er is meldingstoestemming nodig, zodat u de 6-cijferige Wireless Debugging-koppe
 Schakel Draadloos foutopsporing in en tik op \"Apparaat koppelen met koppelingscode\".
 </string>
 
+    <!-- UFM Built-in Elevated Access (Android TV Direct Local ADB) -->
+    <string name="elevated_ufm_tv_builtin_title">
+UFM ingebouwd (ADB)
+</string>
+    <string name="elevated_ufm_tv_builtin_desc">
+Ingebouwde verhoogde toegang via lokale ADB – geen app of pincode van derden vereist
+</string>
+    <string name="elevated_ufm_tv_state_not_connected">
+Niet verbonden
+</string>
+    <string name="elevated_ufm_tv_state_connecting">
+Wachten op goedkeuring van de tv…
+</string>
+    <string name="elevated_ufm_tv_state_adb_off">
+ADB-foutopsporing uitgeschakeld
+</string>
+    <string name="elevated_ufm_tv_state_connected">
+Verbonden (lokale ADB)
+</string>
+    <string name="elevated_ufm_tv_desc_connecting">
+Verbinding maken met lokale ADB op deze tv. Keur het bericht \'Foutopsporing toestaan?\' vragen als dit verschijnt.
+</string>
+    <string name="elevated_ufm_tv_desc_adb_off">
+Kan lokale ADB niet bereiken. Schakel USB- of netwerkfoutopsporing in Ontwikkelaarsopties in en maak opnieuw verbinding.
+</string>
+    <string name="elevated_ufm_tv_desc_disabled">
+UFM Ingebouwde verhoogde toegang is momenteel uitgeschakeld. Selecteer Inschakelen om het weer in te schakelen.
+</string>
+    <string name="elevated_ufm_tv_btn_connect">
+Verbinden
+</string>
+    <string name="elevated_ufm_tv_btn_open_dev_options">
+Open Ontwikkelaarsopties
+</string>
+    <string name="elevated_ufm_tv_connected_toast">
+Verbonden met lokale ADB
+</string>
+    <string name="elevated_ufm_tv_connect_failed_toast">
+Kan geen verbinding maken. Schakel USB-/netwerkfoutopsporing in in de ontwikkelaarsopties en keur de tv-prompt goed.
+</string>
+    <string name="elevated_ufm_tv_setup_step_1">
+1. Schakel USB-/netwerkfoutopsporing in in Ontwikkelaarsopties
+</string>
+    <string name="elevated_ufm_tv_setup_step_2">
+2. Selecteer Verbinden op UFM ingebouwd
+</string>
+    <string name="elevated_ufm_tv_setup_step_3">
+3. Goedkeuren \"Foutopsporing toestaan?\" op uw televisie
+</string>
+
     <!-- Wireless Debugging Pairing Notification (Shizuku-style Direct Reply) -->
     <string name="local_adb_pairing_channel_name">
 Draadloos foutopsporing koppelen
