@@ -121,6 +121,7 @@ class ToolbarIconsActivity : AppCompatActivity() {
                 listOf(
                     ToolbarItem(R.drawable.ic_copy_encrypt, R.string.action_copy_encrypt, R.string.toolbar_desc_copy_encrypt, ToolbarIconsPreferenceManager.KEY_COPY_ENCRYPT, "toolbar_copy_encrypt"),
                     ToolbarItem(R.drawable.ic_move_encrypt, R.string.action_move_encrypt, R.string.toolbar_desc_move_encrypt, ToolbarIconsPreferenceManager.KEY_MOVE_ENCRYPT, "toolbar_move_encrypt"),
+                    ToolbarItem(R.drawable.ic_file_ufm_encrypted, R.string.toolbar_icon_encrypt_decrypt, R.string.toolbar_icon_encrypt_decrypt_desc, ToolbarIconsPreferenceManager.KEY_ENCRYPT_DECRYPT, "file_ufm_encrypted"),
                     ToolbarItem(R.drawable.ic_shield_protected, R.string.protect, R.string.toolbar_desc_protect, ToolbarIconsPreferenceManager.KEY_PROTECT, "toolbar_protect"),
                     ToolbarItem(R.drawable.ic_shield_unprotected, R.string.unprotect, R.string.toolbar_desc_unprotect, ToolbarIconsPreferenceManager.KEY_UNPROTECT, "toolbar_unprotect"),
                     ToolbarItem(R.drawable.ic_eye_off, R.string.hide, R.string.toolbar_desc_hide, ToolbarIconsPreferenceManager.KEY_HIDE, "toolbar_hide"),
@@ -184,6 +185,7 @@ class ToolbarIconsActivity : AppCompatActivity() {
             pm.ACTION_OPEN_WITH -> QuickActionDef(pm.ACTION_OPEN_WITH, R.string.toolbar_open_with, R.drawable.ic_apps, "toolbar_open_with")
             pm.ACTION_OPEN_AS -> QuickActionDef(pm.ACTION_OPEN_AS, R.string.toolbar_open_as, R.drawable.ic_apps, "toolbar_open_as")
             pm.ACTION_PROTECT_UNPROTECT -> QuickActionDef(pm.ACTION_PROTECT_UNPROTECT, R.string.quick_bar_action_protect_unprotect, R.drawable.ic_shield_protected, "toolbar_protect")
+            pm.ACTION_ENCRYPT_DECRYPT -> QuickActionDef(pm.ACTION_ENCRYPT_DECRYPT, R.string.toolbar_icon_encrypt_decrypt, R.drawable.ic_file_ufm_encrypted, "file_ufm_encrypted")
             pm.ACTION_HIDE_UNHIDE -> QuickActionDef(pm.ACTION_HIDE_UNHIDE, R.string.quick_bar_action_hide_unhide, R.drawable.ic_eye_off, "toolbar_hide")
             pm.ACTION_PIN_UNPIN -> QuickActionDef(pm.ACTION_PIN_UNPIN, R.string.quick_bar_action_pin_unpin, R.drawable.ic_paperclip, "toolbar_pin")
             pm.ACTION_FAVORITE -> QuickActionDef(pm.ACTION_FAVORITE, R.string.action_favorite, R.drawable.ic_star, "toolbar_favorite")
@@ -229,6 +231,7 @@ class ToolbarIconsActivity : AppCompatActivity() {
             pm.KEY_COPY_ENCRYPT -> pm.ACTION_COPY_ENCRYPT
             pm.KEY_MOVE_ENCRYPT -> pm.ACTION_MOVE_ENCRYPT
             pm.KEY_PROTECT, pm.KEY_UNPROTECT -> pm.ACTION_PROTECT_UNPROTECT
+            pm.KEY_ENCRYPT_DECRYPT -> pm.ACTION_ENCRYPT_DECRYPT
             pm.KEY_HIDE, pm.KEY_UNHIDE -> pm.ACTION_HIDE_UNHIDE
             pm.KEY_PIN, pm.KEY_UNPIN -> pm.ACTION_PIN_UNPIN
             pm.KEY_SELECT_ALL -> pm.ACTION_SELECT_ALL

@@ -20302,6 +20302,169 @@ HDR 色调映射
     <string name="player_state_disabled">
 残疾人
 </string>
+
+    <!-- In-Place File & Folder Encryption -->
+    <string name="icon_file_ufm_encrypted">UFM Encrypted File</string>
+    <string name="action_encrypt">
+加密
+</string>
+    <string name="action_decrypt">
+解密
+</string>
+    <string name="toolbar_icon_encrypt_decrypt">
+加密/解密
+</string>
+    <string name="toolbar_icon_encrypt_decrypt_desc">
+就地加密或解密文件和文件夹
+</string>
+    <string name="settings_encryption_passkey_title">
+加密密钥
+</string>
+    <string name="settings_encryption_passkey_set">
+已保存密钥（点击即可替换或删除）
+</string>
+    <string name="settings_encryption_passkey_not_set">
+未设置（点击以创建密钥）
+</string>
+    <string name="ufm_crypto_passkey_setup_title">
+设置加密密钥
+</string>
+    <string name="ufm_crypto_passkey_replace_title">
+替换加密密钥
+</string>
+    <string name="ufm_crypto_passkey_remove_title">
+删除加密密钥
+</string>
+    <string name="ufm_crypto_passkey_manage_title">
+管理加密密钥
+</string>
+    <string name="ufm_crypto_passkey_no_recovery_warning">
+重要提示：UFM 不会保留您的密钥的任何记录。如果您的密钥被更改或丢失，则如果没有原始密钥，则无法恢复之前加密的文件。
+</string>
+    <string name="ufm_crypto_current_passkey_hint">
+当前密钥
+</string>
+    <string name="ufm_crypto_new_passkey_hint">
+新密钥（至少 4 个字符）
+</string>
+    <string name="ufm_crypto_passkey_hint">
+密钥（最少 4 个字符）
+</string>
+    <string name="ufm_crypto_confirm_passkey_hint">
+确认密钥
+</string>
+    <string name="ufm_crypto_passkey_too_short">
+密钥必须至少包含 4 个字符
+</string>
+    <string name="ufm_crypto_passkey_mismatch">
+密钥不匹配
+</string>
+    <string name="ufm_crypto_current_passkey_incorrect">
+当前密码不正确
+</string>
+    <string name="ufm_crypto_passkey_saved">
+已保存加密密钥
+</string>
+    <string name="ufm_crypto_passkey_replaced">
+加密密钥已替换
+</string>
+    <string name="ufm_crypto_passkey_removed">
+加密密钥已删除
+</string>
+    <string name="ufm_crypto_btn_save">
+保存密钥
+</string>
+    <string name="ufm_crypto_btn_replace">
+更换密钥
+</string>
+    <string name="ufm_crypto_btn_remove">
+删除密钥
+</string>
+    <string name="ufm_crypto_encrypt_options_title">
+加密选择
+</string>
+    <string name="ufm_crypto_folder_mode_label">
+文件夹加密模式
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt">
+压缩和加密
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt_desc">
+将文件夹压缩为单个 .zip.ufmenc 文件
+</string>
+    <string name="ufm_crypto_mode_individual">
+单独加密所有文件
+</string>
+    <string name="ufm_crypto_mode_individual_desc">
+加密里面的每个文件，同时保留文件夹结构
+</string>
+    <string name="ufm_crypto_delete_originals">
+验证加密后删除原始文件
+</string>
+    <string name="ufm_crypto_btn_encrypt">
+加密
+</string>
+    <string name="ufm_crypto_decrypt_title">
+解密文件
+</string>
+    <string name="ufm_crypto_decrypt_multi_title">
+解密选择
+</string>
+    <string name="ufm_crypto_decrypt_saved_note">
+输入您的密码进行解密。如果该文件是使用旧的密钥加密的，请输入该密钥。
+</string>
+    <string name="ufm_crypto_unencrypt_permanently">
+永久取消加密（恢复原始并删除.ufmenc）
+</string>
+    <string name="ufm_crypto_delete_encrypted_after">
+解密后删除.ufmenc文件
+</string>
+    <string name="ufm_crypto_btn_decrypt">
+解密
+</string>
+    <string name="ufm_crypto_btn_open">
+打开
+</string>
+    <string name="ufm_crypto_progress_encrypting">
+正在加密...
+</string>
+    <string name="ufm_crypto_progress_decrypting">
+正在解密...
+</string>
+    <string name="ufm_crypto_progress_zipping">
+正在压缩文件夹...
+</string>
+    <string name="ufm_crypto_progress_extracting">
+正在解压文件夹...
+</string>
+    <string name="ufm_crypto_progress_item_count">%1$d / %2$d</string>
+    <string name="ufm_crypto_wrong_passkey">
+密钥不正确或加密文件损坏
+</string>
+    <string name="ufm_crypto_done_encrypted">
+加密的 %1$d 项
+</string>
+    <string name="ufm_crypto_done_encrypted_skipped">
+已加密的 %1$d 项，已跳过 %2$d 项，已加密
+</string>
+    <string name="ufm_crypto_done_decrypted">
+已解密 %1$d 项
+</string>
+    <string name="ufm_crypto_done_decrypted_skipped">
+已解密 %1$d 项，已跳过 %2$d 未加密
+</string>
+    <string name="ufm_crypto_nothing_to_encrypt">
+所有选定的项目均已加密
+</string>
+    <string name="ufm_crypto_nothing_to_decrypt">
+未选择 UFM 加密 (.ufmenc) 文件
+</string>
+    <string name="ufm_crypto_cancelled">
+操作已取消
+</string>
+    <string name="ufm_crypto_failed">
+操作失败：%1$s
+</string>
 </resources>
 
 

@@ -20303,6 +20303,169 @@ HDR 톤 매핑
     <string name="player_state_disabled">
 장애가 있는
 </string>
+
+    <!-- In-Place File & Folder Encryption -->
+    <string name="icon_file_ufm_encrypted">UFM Encrypted File</string>
+    <string name="action_encrypt">
+암호화
+</string>
+    <string name="action_decrypt">
+암호 해독
+</string>
+    <string name="toolbar_icon_encrypt_decrypt">
+암호화/복호화
+</string>
+    <string name="toolbar_icon_encrypt_decrypt_desc">
+파일 및 폴더를 내부에서 암호화 또는 해독
+</string>
+    <string name="settings_encryption_passkey_title">
+암호화 패스키
+</string>
+    <string name="settings_encryption_passkey_set">
+패스키가 저장되었습니다(교체하거나 제거하려면 탭하세요).
+</string>
+    <string name="settings_encryption_passkey_not_set">
+설정되지 않음(패스키를 생성하려면 탭하세요)
+</string>
+    <string name="ufm_crypto_passkey_setup_title">
+암호화 패스키 설정
+</string>
+    <string name="ufm_crypto_passkey_replace_title">
+암호화 패스키 교체
+</string>
+    <string name="ufm_crypto_passkey_remove_title">
+암호화 패스키 제거
+</string>
+    <string name="ufm_crypto_passkey_manage_title">
+암호화 패스키 관리
+</string>
+    <string name="ufm_crypto_passkey_no_recovery_warning">
+중요: UFM은 귀하의 패스키에 대한 어떠한 기록도 보관하지 않습니다. 암호 키가 변경되거나 분실된 경우 원래 암호 키 없이는 이전에 암호화된 파일을 복구할 수 없습니다.
+</string>
+    <string name="ufm_crypto_current_passkey_hint">
+현재 패스키
+</string>
+    <string name="ufm_crypto_new_passkey_hint">
+새 암호 키(최소 4자)
+</string>
+    <string name="ufm_crypto_passkey_hint">
+패스키(최소 4자)
+</string>
+    <string name="ufm_crypto_confirm_passkey_hint">
+패스키 확인
+</string>
+    <string name="ufm_crypto_passkey_too_short">
+비밀번호는 4자 이상이어야 합니다.
+</string>
+    <string name="ufm_crypto_passkey_mismatch">
+비밀번호가 일치하지 않습니다.
+</string>
+    <string name="ufm_crypto_current_passkey_incorrect">
+현재 비밀번호가 올바르지 않습니다.
+</string>
+    <string name="ufm_crypto_passkey_saved">
+암호화 비밀번호가 저장되었습니다.
+</string>
+    <string name="ufm_crypto_passkey_replaced">
+암호화 패스키가 교체되었습니다.
+</string>
+    <string name="ufm_crypto_passkey_removed">
+암호화 패스키가 제거되었습니다.
+</string>
+    <string name="ufm_crypto_btn_save">
+패스키 저장
+</string>
+    <string name="ufm_crypto_btn_replace">
+패스키 교체
+</string>
+    <string name="ufm_crypto_btn_remove">
+패스키 제거
+</string>
+    <string name="ufm_crypto_encrypt_options_title">
+선택 항목 암호화
+</string>
+    <string name="ufm_crypto_folder_mode_label">
+폴더 암호화 모드
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt">
+우편번호 및 암호화
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt_desc">
+폴더를 단일 .zip.ufmenc 파일로 압축
+</string>
+    <string name="ufm_crypto_mode_individual">
+모든 파일을 개별적으로 암호화
+</string>
+    <string name="ufm_crypto_mode_individual_desc">
+폴더 구조를 유지하면서 내부의 각 파일을 암호화합니다.
+</string>
+    <string name="ufm_crypto_delete_originals">
+암호화 확인 후 원본 파일 삭제
+</string>
+    <string name="ufm_crypto_btn_encrypt">
+암호화
+</string>
+    <string name="ufm_crypto_decrypt_title">
+파일 암호 해독
+</string>
+    <string name="ufm_crypto_decrypt_multi_title">
+선택 항목 암호 해독
+</string>
+    <string name="ufm_crypto_decrypt_saved_note">
+암호를 해독하려면 암호 키를 입력하세요. 이 파일이 이전 암호 키로 암호화된 경우 대신 해당 암호 키를 입력하세요.
+</string>
+    <string name="ufm_crypto_unencrypt_permanently">
+영구적으로 암호화 해제(원본을 복원하고 .ufmenc 제거)
+</string>
+    <string name="ufm_crypto_delete_encrypted_after">
+복호화 후 .ufmenc 파일 삭제
+</string>
+    <string name="ufm_crypto_btn_decrypt">
+암호 해독
+</string>
+    <string name="ufm_crypto_btn_open">
+열려 있는
+</string>
+    <string name="ufm_crypto_progress_encrypting">
+암호화 중…
+</string>
+    <string name="ufm_crypto_progress_decrypting">
+복호화 중…
+</string>
+    <string name="ufm_crypto_progress_zipping">
+폴더 압축 중…
+</string>
+    <string name="ufm_crypto_progress_extracting">
+폴더 추출 중…
+</string>
+    <string name="ufm_crypto_progress_item_count">%1$d / %2$d</string>
+    <string name="ufm_crypto_wrong_passkey">
+잘못된 암호 키 또는 손상된 암호화된 파일
+</string>
+    <string name="ufm_crypto_done_encrypted">
+암호화된 %1$d 항목
+</string>
+    <string name="ufm_crypto_done_encrypted_skipped">
+%1$d 항목을 암호화했으며 이미 암호화된 %2$d 항목을 건너뛰었습니다.
+</string>
+    <string name="ufm_crypto_done_decrypted">
+%1$d 항목의 암호가 해독되었습니다.
+</string>
+    <string name="ufm_crypto_done_decrypted_skipped">
+%1$d 항목을 해독했으며 %2$d을(를) 건너뛰었습니다. 암호화되지 않았습니다.
+</string>
+    <string name="ufm_crypto_nothing_to_encrypt">
+선택한 항목은 모두 이미 암호화되어 있습니다.
+</string>
+    <string name="ufm_crypto_nothing_to_decrypt">
+UFM 암호화(.ufmenc) 파일이 선택되지 않았습니다.
+</string>
+    <string name="ufm_crypto_cancelled">
+작업이 취소되었습니다.
+</string>
+    <string name="ufm_crypto_failed">
+작업 실패: %1$s
+</string>
 </resources>
 
 

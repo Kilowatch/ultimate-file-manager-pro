@@ -42,7 +42,7 @@ val ALL_BUILTIN_ICONS = intArrayOf(
     R.drawable.ic_file_text, R.drawable.ic_file_font, R.drawable.ic_file_ebook,
     R.drawable.ic_file_iso, R.drawable.ic_file_database, R.drawable.ic_file_torrent,
     R.drawable.ic_file_subtitle, R.drawable.ic_file_3d, R.drawable.ic_file_backup,
-    R.drawable.ic_file_generic,
+    R.drawable.ic_file_ufm_encrypted, R.drawable.ic_file_generic,
     // Navigation
     R.drawable.ic_arrow_back, R.drawable.ic_arrow_forward, R.drawable.ic_arrow_up,
     R.drawable.ic_arrow_down, R.drawable.ic_expand_more,

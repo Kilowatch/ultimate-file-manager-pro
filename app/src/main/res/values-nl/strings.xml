@@ -19997,6 +19997,169 @@ Ingeschakeld
     <string name="player_state_disabled">
 Gehandicapt
 </string>
+
+    <!-- In-Place File & Folder Encryption -->
+    <string name="icon_file_ufm_encrypted">UFM Encrypted File</string>
+    <string name="action_encrypt">
+Versleutelen
+</string>
+    <string name="action_decrypt">
+Ontsleutelen
+</string>
+    <string name="toolbar_icon_encrypt_decrypt">
+Versleutelen/ontsleutelen
+</string>
+    <string name="toolbar_icon_encrypt_decrypt_desc">
+Versleutel of decodeer bestanden en mappen ter plaatse
+</string>
+    <string name="settings_encryption_passkey_title">
+Coderingswachtwoord
+</string>
+    <string name="settings_encryption_passkey_set">
+Wachtwoord opgeslagen (tik om te vervangen of te verwijderen)
+</string>
+    <string name="settings_encryption_passkey_not_set">
+Niet ingesteld (tik om een ​​toegangscode aan te maken)
+</string>
+    <string name="ufm_crypto_passkey_setup_title">
+Coderingswachtwoord instellen
+</string>
+    <string name="ufm_crypto_passkey_replace_title">
+Vervang de coderingssleutel
+</string>
+    <string name="ufm_crypto_passkey_remove_title">
+Verwijder de coderingssleutel
+</string>
+    <string name="ufm_crypto_passkey_manage_title">
+Beheer de coderingssleutel
+</string>
+    <string name="ufm_crypto_passkey_no_recovery_warning">
+Belangrijk: UFM houdt geen gegevens bij van uw toegangssleutel. Als uw toegangscode wordt gewijzigd of verloren gaat, kunnen eerder gecodeerde bestanden niet worden hersteld zonder de originele toegangscode.
+</string>
+    <string name="ufm_crypto_current_passkey_hint">
+Huidige toegangscode
+</string>
+    <string name="ufm_crypto_new_passkey_hint">
+Nieuwe toegangscode (min. 4 tekens)
+</string>
+    <string name="ufm_crypto_passkey_hint">
+Wachtwoord (min. 4 tekens)
+</string>
+    <string name="ufm_crypto_confirm_passkey_hint">
+Bevestig de toegangscode
+</string>
+    <string name="ufm_crypto_passkey_too_short">
+De toegangssleutel moet minimaal 4 tekens lang zijn
+</string>
+    <string name="ufm_crypto_passkey_mismatch">
+De toegangscodes komen niet overeen
+</string>
+    <string name="ufm_crypto_current_passkey_incorrect">
+De huidige toegangscode is onjuist
+</string>
+    <string name="ufm_crypto_passkey_saved">
+Coderingswachtwoord opgeslagen
+</string>
+    <string name="ufm_crypto_passkey_replaced">
+Encryptiewachtwoord vervangen
+</string>
+    <string name="ufm_crypto_passkey_removed">
+Coderingswachtwoord verwijderd
+</string>
+    <string name="ufm_crypto_btn_save">
+Wachtwoord opslaan
+</string>
+    <string name="ufm_crypto_btn_replace">
+Vervang de toegangssleutel
+</string>
+    <string name="ufm_crypto_btn_remove">
+Wachtwoord verwijderen
+</string>
+    <string name="ufm_crypto_encrypt_options_title">
+Versleutel selectie
+</string>
+    <string name="ufm_crypto_folder_mode_label">
+Mapversleutelingsmodus
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt">
+Zip &amp; versleutelen
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt_desc">
+Comprimeer de map in één .zip.ufmenc-bestand
+</string>
+    <string name="ufm_crypto_mode_individual">
+Versleutel alle bestanden afzonderlijk
+</string>
+    <string name="ufm_crypto_mode_individual_desc">
+Versleutel elk bestand binnenin met behoud van de mapstructuur
+</string>
+    <string name="ufm_crypto_delete_originals">
+Verwijder originele bestanden na geverifieerde codering
+</string>
+    <string name="ufm_crypto_btn_encrypt">
+Versleutelen
+</string>
+    <string name="ufm_crypto_decrypt_title">
+Bestand decoderen
+</string>
+    <string name="ufm_crypto_decrypt_multi_title">
+Selectie ontsleutelen
+</string>
+    <string name="ufm_crypto_decrypt_saved_note">
+Voer uw toegangssleutel in om te decoderen. Als dit bestand is gecodeerd met een oudere toegangssleutel, voer dan die toegangscode in.
+</string>
+    <string name="ufm_crypto_unencrypt_permanently">
+Decodering permanent ongedaan maken (origineel herstellen en .ufmenc verwijderen)
+</string>
+    <string name="ufm_crypto_delete_encrypted_after">
+Verwijder het .ufmenc-bestand na decodering
+</string>
+    <string name="ufm_crypto_btn_decrypt">
+Ontsleutelen
+</string>
+    <string name="ufm_crypto_btn_open">
+Open
+</string>
+    <string name="ufm_crypto_progress_encrypting">
+Versleutelen…
+</string>
+    <string name="ufm_crypto_progress_decrypting">
+Ontsleutelen…
+</string>
+    <string name="ufm_crypto_progress_zipping">
+Map comprimeren…
+</string>
+    <string name="ufm_crypto_progress_extracting">
+Map uitpakken…
+</string>
+    <string name="ufm_crypto_progress_item_count">%1$d / %2$d</string>
+    <string name="ufm_crypto_wrong_passkey">
+Onjuiste toegangscode of beschadigd gecodeerd bestand
+</string>
+    <string name="ufm_crypto_done_encrypted">
+Versleutelde %1$d item(s)
+</string>
+    <string name="ufm_crypto_done_encrypted_skipped">
+%1$d item(s) gecodeerd, %2$d is al gecodeerd overgeslagen
+</string>
+    <string name="ufm_crypto_done_decrypted">
+%1$d item(s) gedecodeerd
+</string>
+    <string name="ufm_crypto_done_decrypted_skipped">
+%1$d item(s) ontsleuteld, %2$d overgeslagen, niet versleuteld
+</string>
+    <string name="ufm_crypto_nothing_to_encrypt">
+Alle geselecteerde items zijn al gecodeerd
+</string>
+    <string name="ufm_crypto_nothing_to_decrypt">
+Er zijn geen UFM-gecodeerde (.ufmenc) bestanden geselecteerd
+</string>
+    <string name="ufm_crypto_cancelled">
+Bewerking geannuleerd
+</string>
+    <string name="ufm_crypto_failed">
+Bewerking mislukt: %1$s
+</string>
 </resources>
 
 

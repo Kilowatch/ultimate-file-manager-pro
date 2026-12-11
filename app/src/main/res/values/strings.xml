@@ -7171,6 +7171,63 @@
     <string name="icon_media_more">Player Tools Menu</string>
     <string name="player_state_enabled">Enabled</string>
     <string name="player_state_disabled">Disabled</string>
+
+    <!-- In-Place File & Folder Encryption -->
+    <string name="icon_file_ufm_encrypted">UFM Encrypted File</string>
+    <string name="action_encrypt">Encrypt</string>
+    <string name="action_decrypt">Decrypt</string>
+    <string name="toolbar_icon_encrypt_decrypt">Encrypt / Decrypt</string>
+    <string name="toolbar_icon_encrypt_decrypt_desc">Encrypt or decrypt files and folders in-place</string>
+    <string name="settings_encryption_passkey_title">Encryption Passkey</string>
+    <string name="settings_encryption_passkey_set">Passkey saved (tap to replace or remove)</string>
+    <string name="settings_encryption_passkey_not_set">Not set (tap to create a passkey)</string>
+    <string name="ufm_crypto_passkey_setup_title">Set Encryption Passkey</string>
+    <string name="ufm_crypto_passkey_replace_title">Replace Encryption Passkey</string>
+    <string name="ufm_crypto_passkey_remove_title">Remove Encryption Passkey</string>
+    <string name="ufm_crypto_passkey_manage_title">Manage Encryption Passkey</string>
+    <string name="ufm_crypto_passkey_no_recovery_warning">Important: UFM does not keep any record of your passkey. If your passkey is changed or lost, previously encrypted files cannot be recovered without the original passkey.</string>
+    <string name="ufm_crypto_current_passkey_hint">Current passkey</string>
+    <string name="ufm_crypto_new_passkey_hint">New passkey (min 4 characters)</string>
+    <string name="ufm_crypto_passkey_hint">Passkey (min 4 characters)</string>
+    <string name="ufm_crypto_confirm_passkey_hint">Confirm passkey</string>
+    <string name="ufm_crypto_passkey_too_short">Passkey must be at least 4 characters</string>
+    <string name="ufm_crypto_passkey_mismatch">Passkeys do not match</string>
+    <string name="ufm_crypto_current_passkey_incorrect">Current passkey is incorrect</string>
+    <string name="ufm_crypto_passkey_saved">Encryption passkey saved</string>
+    <string name="ufm_crypto_passkey_replaced">Encryption passkey replaced</string>
+    <string name="ufm_crypto_passkey_removed">Encryption passkey removed</string>
+    <string name="ufm_crypto_btn_save">Save Passkey</string>
+    <string name="ufm_crypto_btn_replace">Replace Passkey</string>
+    <string name="ufm_crypto_btn_remove">Remove Passkey</string>
+    <string name="ufm_crypto_encrypt_options_title">Encrypt Selection</string>
+    <string name="ufm_crypto_folder_mode_label">Folder encryption mode</string>
+    <string name="ufm_crypto_mode_zip_encrypt">Zip &amp; Encrypt</string>
+    <string name="ufm_crypto_mode_zip_encrypt_desc">Compress folder into a single .zip.ufmenc file</string>
+    <string name="ufm_crypto_mode_individual">Encrypt All Files Individually</string>
+    <string name="ufm_crypto_mode_individual_desc">Encrypt each file inside while keeping folder structure</string>
+    <string name="ufm_crypto_delete_originals">Delete original files after verified encryption</string>
+    <string name="ufm_crypto_btn_encrypt">Encrypt</string>
+    <string name="ufm_crypto_decrypt_title">Decrypt File</string>
+    <string name="ufm_crypto_decrypt_multi_title">Decrypt Selection</string>
+    <string name="ufm_crypto_decrypt_saved_note">Enter your passkey to decrypt. If this file was encrypted with an older passkey, enter that passkey instead.</string>
+    <string name="ufm_crypto_unencrypt_permanently">Un-encrypt permanently (restore original and remove .ufmenc)</string>
+    <string name="ufm_crypto_delete_encrypted_after">Delete .ufmenc file after decryption</string>
+    <string name="ufm_crypto_btn_decrypt">Decrypt</string>
+    <string name="ufm_crypto_btn_open">Open</string>
+    <string name="ufm_crypto_progress_encrypting">Encrypting…</string>
+    <string name="ufm_crypto_progress_decrypting">Decrypting…</string>
+    <string name="ufm_crypto_progress_zipping">Compressing folder…</string>
+    <string name="ufm_crypto_progress_extracting">Extracting folder…</string>
+    <string name="ufm_crypto_progress_item_count">%1$d / %2$d</string>
+    <string name="ufm_crypto_wrong_passkey">Incorrect passkey or corrupted encrypted file</string>
+    <string name="ufm_crypto_done_encrypted">Encrypted %1$d item(s)</string>
+    <string name="ufm_crypto_done_encrypted_skipped">Encrypted %1$d item(s), skipped %2$d already encrypted</string>
+    <string name="ufm_crypto_done_decrypted">Decrypted %1$d item(s)</string>
+    <string name="ufm_crypto_done_decrypted_skipped">Decrypted %1$d item(s), skipped %2$d not encrypted</string>
+    <string name="ufm_crypto_nothing_to_encrypt">All selected items are already encrypted</string>
+    <string name="ufm_crypto_nothing_to_decrypt">No UFM-encrypted (.ufmenc) files selected</string>
+    <string name="ufm_crypto_cancelled">Operation cancelled</string>
+    <string name="ufm_crypto_failed">Operation failed: %1$s</string>
 </resources>
 
 

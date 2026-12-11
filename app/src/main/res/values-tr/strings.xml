@@ -20303,6 +20303,169 @@ Etkinleştirilmiş
     <string name="player_state_disabled">
 Engelli
 </string>
+
+    <!-- In-Place File & Folder Encryption -->
+    <string name="icon_file_ufm_encrypted">UFM Encrypted File</string>
+    <string name="action_encrypt">
+Şifrele
+</string>
+    <string name="action_decrypt">
+Şifreyi çöz
+</string>
+    <string name="toolbar_icon_encrypt_decrypt">
+Şifrele / Şifresini Çöz
+</string>
+    <string name="toolbar_icon_encrypt_decrypt_desc">
+Dosyaları ve klasörleri yerinde şifreleyin veya şifresini çözün
+</string>
+    <string name="settings_encryption_passkey_title">
+Şifreleme Şifresi
+</string>
+    <string name="settings_encryption_passkey_set">
+Şifre kaydedildi (değiştirmek veya kaldırmak için dokunun)
+</string>
+    <string name="settings_encryption_passkey_not_set">
+Ayarlanmadı (bir geçiş anahtarı oluşturmak için dokunun)
+</string>
+    <string name="ufm_crypto_passkey_setup_title">
+Şifreleme Parolasını Ayarla
+</string>
+    <string name="ufm_crypto_passkey_replace_title">
+Şifreleme Parolasını Değiştir
+</string>
+    <string name="ufm_crypto_passkey_remove_title">
+Şifreleme Parolasını Kaldır
+</string>
+    <string name="ufm_crypto_passkey_manage_title">
+Şifreleme Parolasını Yönet
+</string>
+    <string name="ufm_crypto_passkey_no_recovery_warning">
+Önemli: UFM şifrenizin herhangi bir kaydını tutmaz. Parolanız değiştirilirse veya kaybolursa, önceden şifrelenmiş dosyalar orijinal parola olmadan kurtarılamaz.
+</string>
+    <string name="ufm_crypto_current_passkey_hint">
+Geçerli şifre
+</string>
+    <string name="ufm_crypto_new_passkey_hint">
+Yeni şifre (en az 4 karakter)
+</string>
+    <string name="ufm_crypto_passkey_hint">
+Şifre (en az 4 karakter)
+</string>
+    <string name="ufm_crypto_confirm_passkey_hint">
+Şifreyi onayla
+</string>
+    <string name="ufm_crypto_passkey_too_short">
+Şifre anahtarı en az 4 karakterden oluşmalıdır
+</string>
+    <string name="ufm_crypto_passkey_mismatch">
+Geçiş anahtarları eşleşmiyor
+</string>
+    <string name="ufm_crypto_current_passkey_incorrect">
+Mevcut geçiş anahtarı yanlış
+</string>
+    <string name="ufm_crypto_passkey_saved">
+Şifreleme şifresi kaydedildi
+</string>
+    <string name="ufm_crypto_passkey_replaced">
+Şifreleme şifresi değiştirildi
+</string>
+    <string name="ufm_crypto_passkey_removed">
+Şifreleme şifresi kaldırıldı
+</string>
+    <string name="ufm_crypto_btn_save">
+Şifreyi Kaydet
+</string>
+    <string name="ufm_crypto_btn_replace">
+Şifreyi Değiştir
+</string>
+    <string name="ufm_crypto_btn_remove">
+Şifre Anahtarını Kaldır
+</string>
+    <string name="ufm_crypto_encrypt_options_title">
+Seçimi Şifrele
+</string>
+    <string name="ufm_crypto_folder_mode_label">
+Klasör şifreleme modu
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt">
+Zip ve Şifrele
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt_desc">
+Klasörü tek bir .zip.ufmenc dosyasına sıkıştırın
+</string>
+    <string name="ufm_crypto_mode_individual">
+Tüm Dosyaları Tek Tek Şifreleyin
+</string>
+    <string name="ufm_crypto_mode_individual_desc">
+Klasör yapısını korurken içindeki her dosyayı şifreleyin
+</string>
+    <string name="ufm_crypto_delete_originals">
+Doğrulanmış şifrelemeden sonra orijinal dosyaları silin
+</string>
+    <string name="ufm_crypto_btn_encrypt">
+Şifrele
+</string>
+    <string name="ufm_crypto_decrypt_title">
+Dosyanın Şifresini Çöz
+</string>
+    <string name="ufm_crypto_decrypt_multi_title">
+Seçimin Şifresini Çöz
+</string>
+    <string name="ufm_crypto_decrypt_saved_note">
+Şifreyi çözmek için şifrenizi girin. Bu dosya daha eski bir şifreyle şifrelenmişse onun yerine o şifreyi girin.
+</string>
+    <string name="ufm_crypto_unencrypt_permanently">
+Şifrelemeyi kalıcı olarak kaldırın (orijinali geri yükleyin ve .ufmenc\'i kaldırın)
+</string>
+    <string name="ufm_crypto_delete_encrypted_after">
+Şifre çözüldükten sonra .ufmenc dosyasını silin
+</string>
+    <string name="ufm_crypto_btn_decrypt">
+Şifreyi çöz
+</string>
+    <string name="ufm_crypto_btn_open">
+Açık
+</string>
+    <string name="ufm_crypto_progress_encrypting">
+Şifreleniyor…
+</string>
+    <string name="ufm_crypto_progress_decrypting">
+Şifre çözülüyor…
+</string>
+    <string name="ufm_crypto_progress_zipping">
+Klasör sıkıştırılıyor…
+</string>
+    <string name="ufm_crypto_progress_extracting">
+Klasör çıkarılıyor…
+</string>
+    <string name="ufm_crypto_progress_item_count">%1$d / %2$d</string>
+    <string name="ufm_crypto_wrong_passkey">
+Yanlış şifre veya bozuk şifrelenmiş dosya
+</string>
+    <string name="ufm_crypto_done_encrypted">
+Şifrelenmiş %1$d öğe
+</string>
+    <string name="ufm_crypto_done_encrypted_skipped">
+Şifrelenmiş %1$d öğe, atlandı %2$d zaten şifrelenmiş
+</string>
+    <string name="ufm_crypto_done_decrypted">
+%1$d öğenin şifresi çözüldü
+</string>
+    <string name="ufm_crypto_done_decrypted_skipped">
+%1$d öğenin şifresi çözüldü, atlandı %2$d şifrelenmemiş
+</string>
+    <string name="ufm_crypto_nothing_to_encrypt">
+Seçilen öğelerin tümü zaten şifrelenmiş
+</string>
+    <string name="ufm_crypto_nothing_to_decrypt">
+UFM şifreli (.ufmenc) dosya seçilmedi
+</string>
+    <string name="ufm_crypto_cancelled">
+İşlem iptal edildi
+</string>
+    <string name="ufm_crypto_failed">
+İşlem başarısız oldu: %1$s
+</string>
 </resources>
 
 

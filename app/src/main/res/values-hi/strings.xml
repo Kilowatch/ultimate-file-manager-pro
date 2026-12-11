@@ -20280,6 +20280,169 @@ HW+ (कॉपी)
     <string name="player_state_disabled">
 अक्षम
 </string>
+
+    <!-- In-Place File & Folder Encryption -->
+    <string name="icon_file_ufm_encrypted">UFM Encrypted File</string>
+    <string name="action_encrypt">
+एन्क्रिप्ट
+</string>
+    <string name="action_decrypt">
+डिक्रिप्ट
+</string>
+    <string name="toolbar_icon_encrypt_decrypt">
+एन्क्रिप्ट/डिक्रिप्ट
+</string>
+    <string name="toolbar_icon_encrypt_decrypt_desc">
+फ़ाइलों और फ़ोल्डरों को उनके स्थान पर एन्क्रिप्ट या डिक्रिप्ट करें
+</string>
+    <string name="settings_encryption_passkey_title">
+एन्क्रिप्शन पासकी
+</string>
+    <string name="settings_encryption_passkey_set">
+पासकी सहेजी गई (बदलने या हटाने के लिए टैप करें)
+</string>
+    <string name="settings_encryption_passkey_not_set">
+सेट नहीं है (पासकी बनाने के लिए टैप करें)
+</string>
+    <string name="ufm_crypto_passkey_setup_title">
+एन्क्रिप्शन पासकी सेट करें
+</string>
+    <string name="ufm_crypto_passkey_replace_title">
+एन्क्रिप्शन पासकी बदलें
+</string>
+    <string name="ufm_crypto_passkey_remove_title">
+एन्क्रिप्शन पासकी हटाएँ
+</string>
+    <string name="ufm_crypto_passkey_manage_title">
+एन्क्रिप्शन पासकी प्रबंधित करें
+</string>
+    <string name="ufm_crypto_passkey_no_recovery_warning">
+महत्वपूर्ण: यूएफएम आपके पासकी का कोई रिकॉर्ड नहीं रखता है। यदि आपकी पासकी बदल गई है या खो गई है, तो पहले से एन्क्रिप्ट की गई फ़ाइलें मूल पासकी के बिना पुनर्प्राप्त नहीं की जा सकतीं।
+</string>
+    <string name="ufm_crypto_current_passkey_hint">
+वर्तमान पासकी
+</string>
+    <string name="ufm_crypto_new_passkey_hint">
+नई पासकी (न्यूनतम 4 अक्षर)
+</string>
+    <string name="ufm_crypto_passkey_hint">
+पासकी (न्यूनतम 4 अक्षर)
+</string>
+    <string name="ufm_crypto_confirm_passkey_hint">
+पासकी की पुष्टि करें
+</string>
+    <string name="ufm_crypto_passkey_too_short">
+पासकी कम से कम 4 अक्षर की होनी चाहिए
+</string>
+    <string name="ufm_crypto_passkey_mismatch">
+पासकीज़ मेल नहीं खातीं
+</string>
+    <string name="ufm_crypto_current_passkey_incorrect">
+वर्तमान पासकी ग़लत है
+</string>
+    <string name="ufm_crypto_passkey_saved">
+एन्क्रिप्शन पासकी सहेजी गई
+</string>
+    <string name="ufm_crypto_passkey_replaced">
+एन्क्रिप्शन पासकी बदल दी गई
+</string>
+    <string name="ufm_crypto_passkey_removed">
+एन्क्रिप्शन पासकी हटा दी गई
+</string>
+    <string name="ufm_crypto_btn_save">
+पासकी सहेजें
+</string>
+    <string name="ufm_crypto_btn_replace">
+पासकी बदलें
+</string>
+    <string name="ufm_crypto_btn_remove">
+पासकी हटाएँ
+</string>
+    <string name="ufm_crypto_encrypt_options_title">
+चयन एन्क्रिप्ट करें
+</string>
+    <string name="ufm_crypto_folder_mode_label">
+फ़ोल्डर एन्क्रिप्शन मोड
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt">
+ज़िप और एन्क्रिप्ट करें
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt_desc">
+फ़ोल्डर को एक .zip.ufmenc फ़ाइल में संपीड़ित करें
+</string>
+    <string name="ufm_crypto_mode_individual">
+सभी फ़ाइलों को व्यक्तिगत रूप से एन्क्रिप्ट करें
+</string>
+    <string name="ufm_crypto_mode_individual_desc">
+फ़ोल्डर संरचना बनाए रखते हुए प्रत्येक फ़ाइल को अंदर एन्क्रिप्ट करें
+</string>
+    <string name="ufm_crypto_delete_originals">
+सत्यापित एन्क्रिप्शन के बाद मूल फ़ाइलें हटा दें
+</string>
+    <string name="ufm_crypto_btn_encrypt">
+एन्क्रिप्ट
+</string>
+    <string name="ufm_crypto_decrypt_title">
+डिक्रिप्ट फ़ाइल
+</string>
+    <string name="ufm_crypto_decrypt_multi_title">
+डिक्रिप्ट चयन
+</string>
+    <string name="ufm_crypto_decrypt_saved_note">
+डिक्रिप्ट करने के लिए अपनी पासकी दर्ज करें। यदि यह फ़ाइल किसी पुरानी पासकी से एन्क्रिप्ट की गई थी, तो इसके बजाय वह पासकी दर्ज करें।
+</string>
+    <string name="ufm_crypto_unencrypt_permanently">
+स्थायी रूप से अनएन्क्रिप्ट करें (मूल को पुनर्स्थापित करें और .ufmenc को हटा दें)
+</string>
+    <string name="ufm_crypto_delete_encrypted_after">
+डिक्रिप्शन के बाद .ufmenc फ़ाइल हटाएँ
+</string>
+    <string name="ufm_crypto_btn_decrypt">
+डिक्रिप्ट
+</string>
+    <string name="ufm_crypto_btn_open">
+खुला
+</string>
+    <string name="ufm_crypto_progress_encrypting">
+एन्क्रिप्ट किया जा रहा है...
+</string>
+    <string name="ufm_crypto_progress_decrypting">
+डिक्रिप्ट किया जा रहा है...
+</string>
+    <string name="ufm_crypto_progress_zipping">
+फ़ोल्डर संपीड़ित हो रहा है...
+</string>
+    <string name="ufm_crypto_progress_extracting">
+फ़ोल्डर निकाला जा रहा है…
+</string>
+    <string name="ufm_crypto_progress_item_count">%1$d / %2$d</string>
+    <string name="ufm_crypto_wrong_passkey">
+गलत पासकी या दूषित एन्क्रिप्टेड फ़ाइल
+</string>
+    <string name="ufm_crypto_done_encrypted">
+एन्क्रिप्टेड %1$d आइटम
+</string>
+    <string name="ufm_crypto_done_encrypted_skipped">
+एन्क्रिप्ट किया गया %1$d आइटम, छोड़ दिया गया %2$d पहले से ही एन्क्रिप्ट किया गया है
+</string>
+    <string name="ufm_crypto_done_decrypted">
+डिक्रिप्ट किया गया %1$d आइटम
+</string>
+    <string name="ufm_crypto_done_decrypted_skipped">
+डिक्रिप्ट किया गया %1$d आइटम, छोड़ दिया गया %2$d एन्क्रिप्टेड नहीं
+</string>
+    <string name="ufm_crypto_nothing_to_encrypt">
+सभी चयनित आइटम पहले से ही एन्क्रिप्टेड हैं
+</string>
+    <string name="ufm_crypto_nothing_to_decrypt">
+कोई UFM-एन्क्रिप्टेड (.ufmenc) फ़ाइल चयनित नहीं है
+</string>
+    <string name="ufm_crypto_cancelled">
+ऑपरेशन रद्द कर दिया गया
+</string>
+    <string name="ufm_crypto_failed">
+ऑपरेशन विफल: %1$s
+</string>
 </resources>
 
 

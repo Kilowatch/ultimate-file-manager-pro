@@ -20253,6 +20253,169 @@ Abilitato
     <string name="player_state_disabled">
 Disabilitato
 </string>
+
+    <!-- In-Place File & Folder Encryption -->
+    <string name="icon_file_ufm_encrypted">UFM Encrypted File</string>
+    <string name="action_encrypt">
+Crittografare
+</string>
+    <string name="action_decrypt">
+Decifrare
+</string>
+    <string name="toolbar_icon_encrypt_decrypt">
+Crittografare/decrittografare
+</string>
+    <string name="toolbar_icon_encrypt_decrypt_desc">
+Crittografa o decrittografa file e cartelle sul posto
+</string>
+    <string name="settings_encryption_passkey_title">
+Chiave di crittografia
+</string>
+    <string name="settings_encryption_passkey_set">
+Passkey salvata (tocca per sostituire o rimuovere)
+</string>
+    <string name="settings_encryption_passkey_not_set">
+Non impostato (tocca per creare una passkey)
+</string>
+    <string name="ufm_crypto_passkey_setup_title">
+Imposta la chiave di crittografia
+</string>
+    <string name="ufm_crypto_passkey_replace_title">
+Sostituisci la chiave di crittografia
+</string>
+    <string name="ufm_crypto_passkey_remove_title">
+Rimuovi la chiave di crittografia
+</string>
+    <string name="ufm_crypto_passkey_manage_title">
+Gestisci la chiave di crittografia
+</string>
+    <string name="ufm_crypto_passkey_no_recovery_warning">
+Importante: UFM non conserva alcuna registrazione della tua passkey. Se la tua passkey viene modificata o persa, i file precedentemente crittografati non possono essere recuperati senza la passkey originale.
+</string>
+    <string name="ufm_crypto_current_passkey_hint">
+Chiave di accesso attuale
+</string>
+    <string name="ufm_crypto_new_passkey_hint">
+Nuova passkey (minimo 4 caratteri)
+</string>
+    <string name="ufm_crypto_passkey_hint">
+Chiave di accesso (minimo 4 caratteri)
+</string>
+    <string name="ufm_crypto_confirm_passkey_hint">
+Conferma la chiave di accesso
+</string>
+    <string name="ufm_crypto_passkey_too_short">
+La passkey deve contenere almeno 4 caratteri
+</string>
+    <string name="ufm_crypto_passkey_mismatch">
+Le passkey non corrispondono
+</string>
+    <string name="ufm_crypto_current_passkey_incorrect">
+La passkey corrente non è corretta
+</string>
+    <string name="ufm_crypto_passkey_saved">
+Chiave di crittografia salvata
+</string>
+    <string name="ufm_crypto_passkey_replaced">
+Chiave di crittografia sostituita
+</string>
+    <string name="ufm_crypto_passkey_removed">
+Chiave di crittografia rimossa
+</string>
+    <string name="ufm_crypto_btn_save">
+Salva chiave di accesso
+</string>
+    <string name="ufm_crypto_btn_replace">
+Sostituisci la chiave di accesso
+</string>
+    <string name="ufm_crypto_btn_remove">
+Rimuovi la chiave di accesso
+</string>
+    <string name="ufm_crypto_encrypt_options_title">
+Crittografa la selezione
+</string>
+    <string name="ufm_crypto_folder_mode_label">
+Modalità di crittografia delle cartelle
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt">
+Comprimi e crittografa
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt_desc">
+Comprimi la cartella in un unico file .zip.ufmenc
+</string>
+    <string name="ufm_crypto_mode_individual">
+Crittografa tutti i file individualmente
+</string>
+    <string name="ufm_crypto_mode_individual_desc">
+Crittografa ogni file all\'interno mantenendo la struttura delle cartelle
+</string>
+    <string name="ufm_crypto_delete_originals">
+Elimina i file originali dopo aver verificato la crittografia
+</string>
+    <string name="ufm_crypto_btn_encrypt">
+Crittografare
+</string>
+    <string name="ufm_crypto_decrypt_title">
+Decrittografa il file
+</string>
+    <string name="ufm_crypto_decrypt_multi_title">
+Decrittografa la selezione
+</string>
+    <string name="ufm_crypto_decrypt_saved_note">
+Inserisci la tua passkey per decrittografare. Se questo file è stato crittografato con una passkey precedente, inserisci invece quella passkey.
+</string>
+    <string name="ufm_crypto_unencrypt_permanently">
+Decrittografa in modo permanente (ripristina l\'originale e rimuovi .ufmenc)
+</string>
+    <string name="ufm_crypto_delete_encrypted_after">
+Elimina il file .ufmenc dopo la decrittografia
+</string>
+    <string name="ufm_crypto_btn_decrypt">
+Decifrare
+</string>
+    <string name="ufm_crypto_btn_open">
+Aprire
+</string>
+    <string name="ufm_crypto_progress_encrypting">
+Crittografia…
+</string>
+    <string name="ufm_crypto_progress_decrypting">
+Decifrare…
+</string>
+    <string name="ufm_crypto_progress_zipping">
+Compressione cartella…
+</string>
+    <string name="ufm_crypto_progress_extracting">
+Estrazione cartella…
+</string>
+    <string name="ufm_crypto_progress_item_count">%1$d / %2$d</string>
+    <string name="ufm_crypto_wrong_passkey">
+Passkey errata o file crittografato danneggiato
+</string>
+    <string name="ufm_crypto_done_encrypted">
+%1$d elemento/i crittografato/i
+</string>
+    <string name="ufm_crypto_done_encrypted_skipped">
+%1$d elementi crittografati, %2$d saltati già crittografati
+</string>
+    <string name="ufm_crypto_done_decrypted">
+%1$d elemento/i decrittografato/i
+</string>
+    <string name="ufm_crypto_done_decrypted_skipped">
+%1$d elemento/i decrittografato/i, %2$d saltato non crittografato
+</string>
+    <string name="ufm_crypto_nothing_to_encrypt">
+Tutti gli elementi selezionati sono già crittografati
+</string>
+    <string name="ufm_crypto_nothing_to_decrypt">
+Nessun file crittografato UFM (.ufmenc) selezionato
+</string>
+    <string name="ufm_crypto_cancelled">
+Operazione annullata
+</string>
+    <string name="ufm_crypto_failed">
+Operazione non riuscita: %1$s
+</string>
 </resources>
 
 

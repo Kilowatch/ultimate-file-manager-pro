@@ -1996,6 +1996,28 @@ class FileBrowserFragment : Fragment() {
                 })
             }
 
+            // In-Place Encrypt / Decrypt
+            if (pm.isIconEnabled(context, pm.KEY_ENCRYPT_DECRYPT)) {
+                val hasUnencrypted = selected.any { it.isDirectory || !za.kilowatch.ultimatefilemanager.security.UfmFileCrypto.isEncryptedFileName(it.name) }
+                val hasEncrypted = selected.any { !it.isDirectory && za.kilowatch.ultimatefilemanager.security.UfmFileCrypto.isEncryptedFileName(it.name) }
+                if (hasUnencrypted) {
+                    list.add(FileToolsBottomSheet.ActionItem("encrypt", getString(R.string.action_encrypt), R.drawable.ic_file_ufm_encrypted, "file_ufm_encrypted") {
+                        za.kilowatch.ultimatefilemanager.security.InPlaceCryptoDialogs.startEncryptFlow(requireContext(), viewLifecycleOwner.lifecycleScope, selected) {
+                            fileAdapter.exitSelectionMode()
+                            refresh()
+                        }
+                    })
+                }
+                if (hasEncrypted) {
+                    list.add(FileToolsBottomSheet.ActionItem("decrypt", getString(R.string.action_decrypt), R.drawable.ic_file_ufm_encrypted, "file_ufm_encrypted") {
+                        za.kilowatch.ultimatefilemanager.security.InPlaceCryptoDialogs.startDecryptFlow(requireContext(), viewLifecycleOwner.lifecycleScope, selected) {
+                            fileAdapter.exitSelectionMode()
+                            refresh()
+                        }
+                    })
+                }
+            }
+
             // Pin
             val hasUnpinned = fileAdapter.hasAnySelectedUnpinned(context)
             if (hasUnpinned && pm.isIconEnabled(context, pm.KEY_PIN)) {
@@ -2588,6 +2610,32 @@ class FileBrowserFragment : Fragment() {
             }
             pm.ACTION_COPY_ENCRYPT -> showVaultPickerForEncrypt(selected, isMove = false)
             pm.ACTION_MOVE_ENCRYPT -> showVaultPickerForEncrypt(selected, isMove = true)
+            "encrypt" -> {
+                za.kilowatch.ultimatefilemanager.security.InPlaceCryptoDialogs.startEncryptFlow(ctx, viewLifecycleOwner.lifecycleScope, selected) {
+                    fileAdapter.exitSelectionMode()
+                    loadDirectory(currentDir)
+                }
+            }
+            "decrypt" -> {
+                za.kilowatch.ultimatefilemanager.security.InPlaceCryptoDialogs.startDecryptFlow(ctx, viewLifecycleOwner.lifecycleScope, selected) {
+                    fileAdapter.exitSelectionMode()
+                    loadDirectory(currentDir)
+                }
+            }
+            pm.ACTION_ENCRYPT_DECRYPT -> {
+                val allEncrypted = selected.isNotEmpty() && selected.all { !it.isDirectory && za.kilowatch.ultimatefilemanager.security.UfmFileCrypto.isEncryptedFileName(it.name) }
+                if (allEncrypted) {
+                    za.kilowatch.ultimatefilemanager.security.InPlaceCryptoDialogs.startDecryptFlow(ctx, viewLifecycleOwner.lifecycleScope, selected) {
+                        fileAdapter.exitSelectionMode()
+                        loadDirectory(currentDir)
+                    }
+                } else {
+                    za.kilowatch.ultimatefilemanager.security.InPlaceCryptoDialogs.startEncryptFlow(ctx, viewLifecycleOwner.lifecycleScope, selected) {
+                        fileAdapter.exitSelectionMode()
+                        loadDirectory(currentDir)
+                    }
+                }
+            }
             pm.ACTION_IMAGE_COMPRESS -> {
                 startActivity(Intent(requireContext(), za.kilowatch.ultimatefilemanager.viewer.ImageCompressActivity::class.java).apply {
                     putStringArrayListExtra(
@@ -2966,7 +3014,10 @@ class FileBrowserFragment : Fragment() {
                             it.isFile && za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isVideo(it.extension)
                         },
                         hasDirectories = imgFiles.any { it.isDirectory },
-                        allDirectoriesSelected = imgFiles.isNotEmpty() && imgFiles.all { it.isDirectory }
+                        allDirectoriesSelected = imgFiles.isNotEmpty() && imgFiles.all { it.isDirectory },
+                        hasEncryptedFiles = imgFiles.any { !it.isDirectory && za.kilowatch.ultimatefilemanager.security.UfmFileCrypto.isEncryptedFileName(it.name) },
+                        hasUnencryptedFiles = imgFiles.any { it.isDirectory || !za.kilowatch.ultimatefilemanager.security.UfmFileCrypto.isEncryptedFileName(it.name) },
+                        allowInPlaceCrypto = true
                     )
                     floatingQuickBar?.bindSelection(state)
                     floatingQuickBar?.showAnimated { updateFabPositions() }
@@ -3717,6 +3768,20 @@ class FileBrowserFragment : Fragment() {
     }
 
     private fun openFile(file: File, transitionView: View? = null) {
+        if (!file.isDirectory && za.kilowatch.ultimatefilemanager.security.UfmFileCrypto.isEncryptedFileName(file.name)) {
+            za.kilowatch.ultimatefilemanager.security.InPlaceCryptoDialogs.showSingleTapDecryptDialog(
+                context = requireContext(),
+                scope = viewLifecycleOwner.lifecycleScope,
+                encFile = file,
+                onOpenDecryptedTemp = { tempFile ->
+                    if (isAdded) {
+                        za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.openFile(requireActivity(), tempFile, transitionView)
+                    }
+                },
+                onRefresh = { if (isAdded) refresh() }
+            )
+            return
+        }
         val ext = file.extension.lowercase()
         if (onMediaFileSelected != null &&
             !za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.isProtectedOrUnreadable(requireContext(), file) &&

@@ -6589,6 +6589,72 @@
                                 app:tint="@color/mobile_text_secondary"
                                 android:contentDescription="@null" />
                         </LinearLayout>
+
+                        <View
+                            android:id="@+id/dividerEncryptionPasskey"
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/mobile_glass_stroke"
+                            android:layout_marginHorizontal="@dimen/margin_lg" />
+
+                        <LinearLayout
+                            android:id="@+id/cardEncryptionPasskey"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="@dimen/margin_lg"
+                            android:paddingVertical="14dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:background="?attr/selectableItemBackground">
+
+                            <FrameLayout
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:background="@drawable/bg_squircle_file_bubble">
+                                <ImageView
+                                    android:id="@+id/imgEncryptionPasskeyIcon"
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/ic_file_ufm_encrypted"
+                                    app:tint="?attr/colorPrimary"
+                                    android:contentDescription="@null" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical"
+                                android:layout_marginStart="@dimen/margin_md">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/settings_encryption_passkey_title"
+                                    android:textColor="@color/mobile_card_text_primary"
+                                    android:textSize="15sp"
+                                    android:fontFamily="sans-serif-medium" />
+
+                                <TextView
+                                    android:id="@+id/txtEncryptionPasskeySubtitle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/settings_encryption_passkey_not_set"
+                                    android:textColor="@color/mobile_text_secondary"
+                                    android:textSize="12sp" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:src="@drawable/ic_arrow_down"
+                                android:rotation="-90"
+                                app:tint="@color/mobile_text_secondary"
+                                android:contentDescription="@null" />
+                        </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>

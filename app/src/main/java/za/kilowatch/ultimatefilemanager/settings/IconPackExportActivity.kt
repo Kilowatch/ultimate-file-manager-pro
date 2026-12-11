@@ -111,7 +111,8 @@ class IconPackExportActivity : AppCompatActivity() {
             listOf("file_generic", "file_image", "file_video", "file_audio", "file_pdf",
                 "file_word", "file_spreadsheet", "file_presentation", "file_apk", "file_archive",
                 "file_code", "file_xml", "file_text", "file_font", "file_ebook", "file_iso",
-                "file_database", "file_torrent", "file_subtitle", "file_3d", "file_backup")
+                "file_database", "file_torrent", "file_subtitle", "file_3d", "file_backup",
+                "file_ufm_encrypted")
         ))
 
         // Folders

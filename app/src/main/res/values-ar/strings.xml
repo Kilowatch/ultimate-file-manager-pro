@@ -20305,6 +20305,169 @@ MPV برو
     <string name="player_state_disabled">
 عاجز
 </string>
+
+    <!-- In-Place File & Folder Encryption -->
+    <string name="icon_file_ufm_encrypted">UFM Encrypted File</string>
+    <string name="action_encrypt">
+تشفير
+</string>
+    <string name="action_decrypt">
+فك التشفير
+</string>
+    <string name="toolbar_icon_encrypt_decrypt">
+تشفير / فك تشفير
+</string>
+    <string name="toolbar_icon_encrypt_decrypt_desc">
+تشفير أو فك تشفير الملفات والمجلدات في مكانها
+</string>
+    <string name="settings_encryption_passkey_title">
+مفتاح التشفير
+</string>
+    <string name="settings_encryption_passkey_set">
+تم حفظ مفتاح المرور (انقر للاستبدال أو الإزالة)
+</string>
+    <string name="settings_encryption_passkey_not_set">
+غير مضبوط (انقر لإنشاء مفتاح مرور)
+</string>
+    <string name="ufm_crypto_passkey_setup_title">
+تعيين مفتاح مرور التشفير
+</string>
+    <string name="ufm_crypto_passkey_replace_title">
+استبدال مفتاح مرور التشفير
+</string>
+    <string name="ufm_crypto_passkey_remove_title">
+إزالة مفتاح مرور التشفير
+</string>
+    <string name="ufm_crypto_passkey_manage_title">
+إدارة مفتاح مرور التشفير
+</string>
+    <string name="ufm_crypto_passkey_no_recovery_warning">
+هام: لا تحتفظ UFM بأي سجل لمفتاح المرور الخاص بك. إذا تم تغيير مفتاح المرور الخاص بك أو فقده، فلا يمكن استرداد الملفات المشفرة مسبقًا بدون مفتاح المرور الأصلي.
+</string>
+    <string name="ufm_crypto_current_passkey_hint">
+مفتاح المرور الحالي
+</string>
+    <string name="ufm_crypto_new_passkey_hint">
+مفتاح مرور جديد (4 أحرف على الأقل)
+</string>
+    <string name="ufm_crypto_passkey_hint">
+مفتاح المرور (4 أحرف على الأقل)
+</string>
+    <string name="ufm_crypto_confirm_passkey_hint">
+تأكيد مفتاح المرور
+</string>
+    <string name="ufm_crypto_passkey_too_short">
+يجب أن يتكون مفتاح المرور من 4 أحرف على الأقل
+</string>
+    <string name="ufm_crypto_passkey_mismatch">
+مفاتيح المرور غير متطابقة
+</string>
+    <string name="ufm_crypto_current_passkey_incorrect">
+مفتاح المرور الحالي غير صحيح
+</string>
+    <string name="ufm_crypto_passkey_saved">
+تم حفظ مفتاح مرور التشفير
+</string>
+    <string name="ufm_crypto_passkey_replaced">
+تم استبدال مفتاح مرور التشفير
+</string>
+    <string name="ufm_crypto_passkey_removed">
+تمت إزالة مفتاح مرور التشفير
+</string>
+    <string name="ufm_crypto_btn_save">
+حفظ مفتاح المرور
+</string>
+    <string name="ufm_crypto_btn_replace">
+استبدال مفتاح المرور
+</string>
+    <string name="ufm_crypto_btn_remove">
+إزالة مفتاح المرور
+</string>
+    <string name="ufm_crypto_encrypt_options_title">
+تشفير التحديد
+</string>
+    <string name="ufm_crypto_folder_mode_label">
+وضع تشفير المجلد
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt">
+الرمز البريدي والتشفير
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt_desc">
+ضغط المجلد في ملف .zip.ufmenc واحد
+</string>
+    <string name="ufm_crypto_mode_individual">
+تشفير كافة الملفات بشكل فردي
+</string>
+    <string name="ufm_crypto_mode_individual_desc">
+قم بتشفير كل ملف بالداخل مع الحفاظ على بنية المجلد
+</string>
+    <string name="ufm_crypto_delete_originals">
+حذف الملفات الأصلية بعد التحقق من التشفير
+</string>
+    <string name="ufm_crypto_btn_encrypt">
+تشفير
+</string>
+    <string name="ufm_crypto_decrypt_title">
+فك تشفير الملف
+</string>
+    <string name="ufm_crypto_decrypt_multi_title">
+فك تشفير التحديد
+</string>
+    <string name="ufm_crypto_decrypt_saved_note">
+أدخل مفتاح المرور الخاص بك لفك التشفير. إذا تم تشفير هذا الملف باستخدام مفتاح مرور قديم، فأدخل مفتاح المرور هذا بدلاً من ذلك.
+</string>
+    <string name="ufm_crypto_unencrypt_permanently">
+إلغاء التشفير نهائيًا (استعادة النسخة الأصلية وإزالة .ufmenc)
+</string>
+    <string name="ufm_crypto_delete_encrypted_after">
+حذف ملف .ufmenc بعد فك التشفير
+</string>
+    <string name="ufm_crypto_btn_decrypt">
+فك التشفير
+</string>
+    <string name="ufm_crypto_btn_open">
+يفتح
+</string>
+    <string name="ufm_crypto_progress_encrypting">
+جارٍ التشفير…
+</string>
+    <string name="ufm_crypto_progress_decrypting">
+جارٍ فك التشفير…
+</string>
+    <string name="ufm_crypto_progress_zipping">
+جارٍ ضغط المجلد...
+</string>
+    <string name="ufm_crypto_progress_extracting">
+جارٍ استخراج المجلد...
+</string>
+    <string name="ufm_crypto_progress_item_count">%1$d / %2$d</string>
+    <string name="ufm_crypto_wrong_passkey">
+مفتاح مرور غير صحيح أو ملف مشفر تالف
+</string>
+    <string name="ufm_crypto_done_encrypted">
+%1$d من العناصر المشفرة
+</string>
+    <string name="ufm_crypto_done_encrypted_skipped">
+تم تشفير %1$d من العناصر، وتم تخطي %2$d مشفرة بالفعل
+</string>
+    <string name="ufm_crypto_done_decrypted">
+تم فك تشفير %1$d من العناصر
+</string>
+    <string name="ufm_crypto_done_decrypted_skipped">
+تم فك تشفير %1$d من العناصر، وتم تخطي %2$d غير مشفرة
+</string>
+    <string name="ufm_crypto_nothing_to_encrypt">
+كافة العناصر المحددة مشفرة بالفعل
+</string>
+    <string name="ufm_crypto_nothing_to_decrypt">
+لم يتم تحديد ملفات مشفرة بواسطة UFM (.ufmenc).
+</string>
+    <string name="ufm_crypto_cancelled">
+تم إلغاء العملية
+</string>
+    <string name="ufm_crypto_failed">
+فشلت العملية: %1$s
+</string>
 </resources>
 
 

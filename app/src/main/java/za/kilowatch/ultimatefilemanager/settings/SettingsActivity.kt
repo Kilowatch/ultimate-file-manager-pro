@@ -75,6 +75,8 @@ class SettingsActivity : AppCompatActivity() {
     private var dividerAutoLockTimeout: View? = null
     private var cardAutoLockTimeout: View? = null
     private var txtAutoLockTimeoutSubtitle: TextView? = null
+    private var cardEncryptionPasskey: View? = null
+    private var txtEncryptionPasskeySubtitle: TextView? = null
 
     private lateinit var switchAnalytics: SwitchMaterial
     private lateinit var txtAnalyticsSubtitle: TextView
@@ -1534,6 +1536,7 @@ class SettingsActivity : AppCompatActivity() {
             val secManager = AppSecurityManager.getInstance(this)
             updateSecurityUi(secManager.isSecurityEnabled(), secManager.getSecurityMode())
         }
+        updateEncryptionPasskeySubtitle()
         updateViewAppearanceUI()
     }
 
@@ -3702,10 +3705,27 @@ class SettingsActivity : AppCompatActivity() {
 
     // ── Mobile Security & App Lock Implementation ───────────────────────────
 
+    private fun updateEncryptionPasskeySubtitle() {
+        val hasKey = za.kilowatch.ultimatefilemanager.security.UfmPasskeyManager.hasPasskey(this)
+        txtEncryptionPasskeySubtitle?.setText(
+            if (hasKey) R.string.settings_encryption_passkey_set else R.string.settings_encryption_passkey_not_set
+        )
+    }
+
     private fun setupSecuritySettings() {
         layoutSectionSecurity = findViewById(R.id.layoutSectionSecurity)
+        cardEncryptionPasskey = findViewById(R.id.cardEncryptionPasskey)
+        txtEncryptionPasskeySubtitle = findViewById(R.id.txtEncryptionPasskeySubtitle)
+        updateEncryptionPasskeySubtitle()
+        cardEncryptionPasskey?.let { card ->
+            if (isTv) setupTvCardFocus(card)
+            card.setOnClickListener {
+                za.kilowatch.ultimatefilemanager.security.InPlaceCryptoDialogs.showSettingsPasskeyManager(this) {
+                    updateEncryptionPasskeySubtitle()
+                }
+            }
+        }
         if (isTv) {
-            layoutSectionSecurity?.visibility = View.GONE
             return
         }
 

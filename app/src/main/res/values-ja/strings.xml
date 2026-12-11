@@ -20304,6 +20304,169 @@ HDRトーンマッピング
     <string name="player_state_disabled">
 無効
 </string>
+
+    <!-- In-Place File & Folder Encryption -->
+    <string name="icon_file_ufm_encrypted">UFM Encrypted File</string>
+    <string name="action_encrypt">
+暗号化する
+</string>
+    <string name="action_decrypt">
+復号化
+</string>
+    <string name="toolbar_icon_encrypt_decrypt">
+暗号化/復号化
+</string>
+    <string name="toolbar_icon_encrypt_decrypt_desc">
+ファイルとフォルダーをその場で暗号化または復号化
+</string>
+    <string name="settings_encryption_passkey_title">
+暗号化パスキー
+</string>
+    <string name="settings_encryption_passkey_set">
+パスキーが保存されました (タップして置き換えまたは削除します)
+</string>
+    <string name="settings_encryption_passkey_not_set">
+未設定 (タップしてパスキーを作成します)
+</string>
+    <string name="ufm_crypto_passkey_setup_title">
+暗号化パスキーを設定する
+</string>
+    <string name="ufm_crypto_passkey_replace_title">
+暗号化パスキーを置き換える
+</string>
+    <string name="ufm_crypto_passkey_remove_title">
+暗号化パスキーの削除
+</string>
+    <string name="ufm_crypto_passkey_manage_title">
+暗号化パスキーの管理
+</string>
+    <string name="ufm_crypto_passkey_no_recovery_warning">
+重要: UFM はパスキーの記録を保持しません。パスキーが変更または紛失した場合、元のパスキーがなければ、以前に暗号化されたファイルを復元することはできません。
+</string>
+    <string name="ufm_crypto_current_passkey_hint">
+現在のパスキー
+</string>
+    <string name="ufm_crypto_new_passkey_hint">
+新しいパスキー (最小 4 文字)
+</string>
+    <string name="ufm_crypto_passkey_hint">
+パスキー (最小 4 文字)
+</string>
+    <string name="ufm_crypto_confirm_passkey_hint">
+パスキーを確認する
+</string>
+    <string name="ufm_crypto_passkey_too_short">
+パスキーは少なくとも 4 文字である必要があります
+</string>
+    <string name="ufm_crypto_passkey_mismatch">
+パスキーが一致しません
+</string>
+    <string name="ufm_crypto_current_passkey_incorrect">
+現在のパスキーが正しくありません
+</string>
+    <string name="ufm_crypto_passkey_saved">
+暗号化パスキーが保存されました
+</string>
+    <string name="ufm_crypto_passkey_replaced">
+暗号化パスキーが置き換えられました
+</string>
+    <string name="ufm_crypto_passkey_removed">
+暗号化パスキーが削除されました
+</string>
+    <string name="ufm_crypto_btn_save">
+パスキーの保存
+</string>
+    <string name="ufm_crypto_btn_replace">
+パスキーを交換する
+</string>
+    <string name="ufm_crypto_btn_remove">
+パスキーを削除する
+</string>
+    <string name="ufm_crypto_encrypt_options_title">
+選択範囲を暗号化する
+</string>
+    <string name="ufm_crypto_folder_mode_label">
+フォルダー暗号化モード
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt">
+圧縮して暗号化する
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt_desc">
+フォルダーを単一の .zip.ufmenc ファイルに圧縮します
+</string>
+    <string name="ufm_crypto_mode_individual">
+すべてのファイルを個別に暗号化する
+</string>
+    <string name="ufm_crypto_mode_individual_desc">
+フォルダー構造を維持したまま、内部の各ファイルを暗号化します
+</string>
+    <string name="ufm_crypto_delete_originals">
+暗号化を検証した後、元のファイルを削除します
+</string>
+    <string name="ufm_crypto_btn_encrypt">
+暗号化する
+</string>
+    <string name="ufm_crypto_decrypt_title">
+ファイルの復号化
+</string>
+    <string name="ufm_crypto_decrypt_multi_title">
+選択内容を復号化する
+</string>
+    <string name="ufm_crypto_decrypt_saved_note">
+復号化するにはパスキーを入力します。このファイルが古いパスキーで暗号化されている場合は、代わりにそのパスキーを入力してください。
+</string>
+    <string name="ufm_crypto_unencrypt_permanently">
+永久に暗号化を解除します (元のファイルを復元し、.ufmenc を削除します)
+</string>
+    <string name="ufm_crypto_delete_encrypted_after">
+復号化後に .ufmenc ファイルを削除します
+</string>
+    <string name="ufm_crypto_btn_decrypt">
+復号化
+</string>
+    <string name="ufm_crypto_btn_open">
+開ける
+</string>
+    <string name="ufm_crypto_progress_encrypting">
+暗号化中…
+</string>
+    <string name="ufm_crypto_progress_decrypting">
+復号中…
+</string>
+    <string name="ufm_crypto_progress_zipping">
+フォルダーを圧縮中…
+</string>
+    <string name="ufm_crypto_progress_extracting">
+フォルダーを抽出中…
+</string>
+    <string name="ufm_crypto_progress_item_count">%1$d / %2$d</string>
+    <string name="ufm_crypto_wrong_passkey">
+間違ったパスキーまたは破損した暗号化ファイル
+</string>
+    <string name="ufm_crypto_done_encrypted">
+暗号化された %1$d アイテム
+</string>
+    <string name="ufm_crypto_done_encrypted_skipped">
+暗号化された %1$d 個のアイテム、スキップされた %2$d 個はすでに暗号化されています
+</string>
+    <string name="ufm_crypto_done_decrypted">
+%1$d 個のアイテムを復号化しました
+</string>
+    <string name="ufm_crypto_done_decrypted_skipped">
+%1$d 個のアイテムを復号化しましたが、スキップされた %2$d 個は暗号化されていませんでした
+</string>
+    <string name="ufm_crypto_nothing_to_encrypt">
+選択されたすべてのアイテムはすでに暗号化されています
+</string>
+    <string name="ufm_crypto_nothing_to_decrypt">
+UFM 暗号化 (.ufmenc) ファイルが選択されていません
+</string>
+    <string name="ufm_crypto_cancelled">
+操作がキャンセルされました
+</string>
+    <string name="ufm_crypto_failed">
+操作が失敗しました: %1$s
+</string>
 </resources>
 
 

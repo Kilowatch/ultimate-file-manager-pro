@@ -20303,6 +20303,169 @@ HDR-тонирование
     <string name="player_state_disabled">
 Неполноценный
 </string>
+
+    <!-- In-Place File & Folder Encryption -->
+    <string name="icon_file_ufm_encrypted">UFM Encrypted File</string>
+    <string name="action_encrypt">
+Шифровать
+</string>
+    <string name="action_decrypt">
+Расшифровать
+</string>
+    <string name="toolbar_icon_encrypt_decrypt">
+Зашифровать/Расшифровать
+</string>
+    <string name="toolbar_icon_encrypt_decrypt_desc">
+Шифрование или расшифровка файлов и папок на месте
+</string>
+    <string name="settings_encryption_passkey_title">
+Ключ шифрования
+</string>
+    <string name="settings_encryption_passkey_set">
+Ключ доступа сохранен (нажмите, чтобы заменить или удалить)
+</string>
+    <string name="settings_encryption_passkey_not_set">
+Не установлено (нажмите, чтобы создать ключ доступа)
+</string>
+    <string name="ufm_crypto_passkey_setup_title">
+Установить ключ шифрования
+</string>
+    <string name="ufm_crypto_passkey_replace_title">
+Заменить ключ шифрования
+</string>
+    <string name="ufm_crypto_passkey_remove_title">
+Удалить ключ шифрования
+</string>
+    <string name="ufm_crypto_passkey_manage_title">
+Управление ключом шифрования
+</string>
+    <string name="ufm_crypto_passkey_no_recovery_warning">
+Важно: UFM не сохраняет ваш ключ доступа. Если ваш ключ доступа изменен или утерян, ранее зашифрованные файлы невозможно восстановить без исходного ключа доступа.
+</string>
+    <string name="ufm_crypto_current_passkey_hint">
+Текущий ключ доступа
+</string>
+    <string name="ufm_crypto_new_passkey_hint">
+Новый пароль (минимум 4 символа)
+</string>
+    <string name="ufm_crypto_passkey_hint">
+Ключ доступа (минимум 4 символа)
+</string>
+    <string name="ufm_crypto_confirm_passkey_hint">
+Подтвердите пароль
+</string>
+    <string name="ufm_crypto_passkey_too_short">
+Ключ доступа должен содержать не менее 4 символов.
+</string>
+    <string name="ufm_crypto_passkey_mismatch">
+Ключи доступа не совпадают
+</string>
+    <string name="ufm_crypto_current_passkey_incorrect">
+Текущий ключ доступа неверен
+</string>
+    <string name="ufm_crypto_passkey_saved">
+Ключ шифрования сохранен.
+</string>
+    <string name="ufm_crypto_passkey_replaced">
+Ключ шифрования заменен.
+</string>
+    <string name="ufm_crypto_passkey_removed">
+Ключ шифрования удален.
+</string>
+    <string name="ufm_crypto_btn_save">
+Сохранить пароль
+</string>
+    <string name="ufm_crypto_btn_replace">
+Заменить ключ доступа
+</string>
+    <string name="ufm_crypto_btn_remove">
+Удалить пароль
+</string>
+    <string name="ufm_crypto_encrypt_options_title">
+Зашифровать выбор
+</string>
+    <string name="ufm_crypto_folder_mode_label">
+Режим шифрования папки
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt">
+Архивирование и шифрование
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt_desc">
+Сжать папку в один файл .zip.ufmenc.
+</string>
+    <string name="ufm_crypto_mode_individual">
+Шифрование всех файлов по отдельности
+</string>
+    <string name="ufm_crypto_mode_individual_desc">
+Зашифруйте каждый файл внутри, сохраняя структуру папок.
+</string>
+    <string name="ufm_crypto_delete_originals">
+Удалить исходные файлы после проверенного шифрования
+</string>
+    <string name="ufm_crypto_btn_encrypt">
+Шифровать
+</string>
+    <string name="ufm_crypto_decrypt_title">
+Расшифровать файл
+</string>
+    <string name="ufm_crypto_decrypt_multi_title">
+Расшифровать выделение
+</string>
+    <string name="ufm_crypto_decrypt_saved_note">
+Введите свой пароль для расшифровки. Если этот файл был зашифрован с использованием более старого ключа доступа, введите вместо него этот ключ доступа.
+</string>
+    <string name="ufm_crypto_unencrypt_permanently">
+Отменить шифрование навсегда (восстановить оригинал и удалить .ufmenc)
+</string>
+    <string name="ufm_crypto_delete_encrypted_after">
+Удалить файл .ufmenc после расшифровки
+</string>
+    <string name="ufm_crypto_btn_decrypt">
+Расшифровать
+</string>
+    <string name="ufm_crypto_btn_open">
+Открыть
+</string>
+    <string name="ufm_crypto_progress_encrypting">
+Шифрование…
+</string>
+    <string name="ufm_crypto_progress_decrypting">
+Расшифровка…
+</string>
+    <string name="ufm_crypto_progress_zipping">
+Сжатие папки…
+</string>
+    <string name="ufm_crypto_progress_extracting">
+Извлечение папки…
+</string>
+    <string name="ufm_crypto_progress_item_count">%1$d / %2$d</string>
+    <string name="ufm_crypto_wrong_passkey">
+Неверный ключ доступа или поврежден зашифрованный файл.
+</string>
+    <string name="ufm_crypto_done_encrypted">
+Зашифрованные элементы: %1$d
+</string>
+    <string name="ufm_crypto_done_encrypted_skipped">
+Зашифровано %1$d элементов, пропущено: %2$d уже зашифровано
+</string>
+    <string name="ufm_crypto_done_decrypted">
+Расшифровано %1$d элемент(ов)
+</string>
+    <string name="ufm_crypto_done_decrypted_skipped">
+Расшифровано %1$d элементов, пропущено, %2$d не зашифровано
+</string>
+    <string name="ufm_crypto_nothing_to_encrypt">
+Все выбранные элементы уже зашифрованы
+</string>
+    <string name="ufm_crypto_nothing_to_decrypt">
+Файлы с шифрованием UFM (.ufmenc) не выбраны.
+</string>
+    <string name="ufm_crypto_cancelled">
+Операция отменена
+</string>
+    <string name="ufm_crypto_failed">
+Операция не удалась: %1$s
+</string>
 </resources>
 
 

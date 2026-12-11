@@ -24,6 +24,7 @@ object ToolbarIconsPreferenceManager {
     const val KEY_CREATE_NEW = "pref_icon_create_new"
     const val KEY_PROTECT = "pref_icon_protect"
     const val KEY_UNPROTECT = "pref_icon_unprotect"
+    const val KEY_ENCRYPT_DECRYPT = "pref_icon_encrypt_decrypt"
     const val KEY_RETRIGGER_THUMBNAILS = "pref_icon_retrigger_thumbnails"
     const val KEY_PIN = "pref_icon_pin"
     const val KEY_UNPIN = "pref_icon_unpin"
@@ -63,6 +64,7 @@ object ToolbarIconsPreferenceManager {
     const val ACTION_EXTRACT_AUDIO = "extract_audio"
     const val ACTION_CONVERT_TO_MP4 = "convert_to_mp4"
     const val ACTION_PROTECT_UNPROTECT = "protect_unprotect"
+    const val ACTION_ENCRYPT_DECRYPT = "encrypt_decrypt"
     const val ACTION_HIDE_UNHIDE = "hide_unhide"
     const val ACTION_PIN_UNPIN = "pin_unpin"
     const val ACTION_FAVORITE = "favorite"
@@ -139,6 +141,7 @@ object ToolbarIconsPreferenceManager {
         return items.filter { item ->
             when (item.id) {
                 "protect", "unprotect" -> !quickItems.contains(ACTION_PROTECT_UNPROTECT)
+                "encrypt", "decrypt" -> !quickItems.contains(ACTION_ENCRYPT_DECRYPT)
                 "hide", "unhide" -> !quickItems.contains(ACTION_HIDE_UNHIDE)
                 "pin", "unpin" -> !quickItems.contains(ACTION_PIN_UNPIN)
                 "extract_here", "extract" -> !quickItems.contains(ACTION_EXTRACT)

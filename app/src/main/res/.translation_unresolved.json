@@ -174,7 +174,8 @@
         "player_pic_gamma": "a8ab3d5805c9214bc66b794f599cbccd5a5958dc5a6a322ee81e3a68344c6db7",
         "player_deband_title": "3d3b0d9a564a85ce10e10c8f6aa2d7b082d910a94bd0b9954b7ff518e27273d9",
         "root_error_code_summary": "f241f0a490d171f2e6fb48c0527e2e415dd4ecf1a7d2997994b9f14fc9a7636d",
-        "player_engine_auto": "ab66e07a2a3f148a499cf23d9c55b4bc9e37c300bf849b1e6a7d429f5bfc6bd5"
+        "player_engine_auto": "ab66e07a2a3f148a499cf23d9c55b4bc9e37c300bf849b1e6a7d429f5bfc6bd5",
+        "ufm_crypto_mode_zip_encrypt": "273e06e43cee1c4a55b4b5167790b0ff8620ff83fd4053561bb0b1054b5de55c"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1446,7 +1447,8 @@
         "player_aspect_fit": "9f872ed43d00d8bdb372b1c05bd345b22f2ad5f7f41e06656d05625602e065b1",
         "player_ab_loop_active": "c242fbacc1a1fc666aa68c2a27bba220f7d18c2ebe163535a89b6dd48f0ae308",
         "player_pic_contrast": "08795ba031bcd121e4e1ce47c1c2828a796ffbf6bb4e93daeee3937017bc7a04",
-        "player_pic_gamma": "a8ab3d5805c9214bc66b794f599cbccd5a5958dc5a6a322ee81e3a68344c6db7"
+        "player_pic_gamma": "a8ab3d5805c9214bc66b794f599cbccd5a5958dc5a6a322ee81e3a68344c6db7",
+        "ufm_crypto_btn_open": "ed077f3d8125d60dca1979c7133601bd187d47c73ed9975028f677e49e709942"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -2075,7 +2077,8 @@
         "player_mpv_only_badge": "79a48f5664ab6f10bc83e52924ac748bad424f95689393b396f50e97d3fff188",
         "player_aspect_fit": "9f872ed43d00d8bdb372b1c05bd345b22f2ad5f7f41e06656d05625602e065b1",
         "player_hdr_tone_mapping": "c691ae818181b4b546ff00ed8f60627ad1f53a0cb5daacacda665eec3e04c454",
-        "player_eq_custom": "494ca78f7374e46fb2de9ad9f2dbd4aaae89b50b2ca044177a1566a59e06627e"
+        "player_eq_custom": "494ca78f7374e46fb2de9ad9f2dbd4aaae89b50b2ca044177a1566a59e06627e",
+        "ufm_crypto_mode_zip_encrypt": "273e06e43cee1c4a55b4b5167790b0ff8620ff83fd4053561bb0b1054b5de55c"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",

@@ -20286,6 +20286,169 @@ Ermöglicht
     <string name="player_state_disabled">
 Deaktiviert
 </string>
+
+    <!-- In-Place File & Folder Encryption -->
+    <string name="icon_file_ufm_encrypted">UFM Encrypted File</string>
+    <string name="action_encrypt">
+Verschlüsseln
+</string>
+    <string name="action_decrypt">
+Entschlüsseln
+</string>
+    <string name="toolbar_icon_encrypt_decrypt">
+Verschlüsseln/Entschlüsseln
+</string>
+    <string name="toolbar_icon_encrypt_decrypt_desc">
+Verschlüsseln oder entschlüsseln Sie Dateien und Ordner direkt
+</string>
+    <string name="settings_encryption_passkey_title">
+Verschlüsselungspassschlüssel
+</string>
+    <string name="settings_encryption_passkey_set">
+Passschlüssel gespeichert (tippen, um ihn zu ersetzen oder zu entfernen)
+</string>
+    <string name="settings_encryption_passkey_not_set">
+Nicht festgelegt (tippen, um einen Passkey zu erstellen)
+</string>
+    <string name="ufm_crypto_passkey_setup_title">
+Legen Sie den Verschlüsselungspassschlüssel fest
+</string>
+    <string name="ufm_crypto_passkey_replace_title">
+Ersetzen Sie den Verschlüsselungspassschlüssel
+</string>
+    <string name="ufm_crypto_passkey_remove_title">
+Entfernen Sie den Verschlüsselungsschlüssel
+</string>
+    <string name="ufm_crypto_passkey_manage_title">
+Verschlüsselungskennwort verwalten
+</string>
+    <string name="ufm_crypto_passkey_no_recovery_warning">
+Wichtig: UFM speichert keine Aufzeichnungen über Ihren Passkey. Wenn Ihr Passschlüssel geändert wird oder verloren geht, können zuvor verschlüsselte Dateien ohne den ursprünglichen Passschlüssel nicht wiederhergestellt werden.
+</string>
+    <string name="ufm_crypto_current_passkey_hint">
+Aktueller Hauptschlüssel
+</string>
+    <string name="ufm_crypto_new_passkey_hint">
+Neuer Passkey (mindestens 4 Zeichen)
+</string>
+    <string name="ufm_crypto_passkey_hint">
+Passkey (mindestens 4 Zeichen)
+</string>
+    <string name="ufm_crypto_confirm_passkey_hint">
+Bestätigen Sie den Passkey
+</string>
+    <string name="ufm_crypto_passkey_too_short">
+Der Passkey muss mindestens 4 Zeichen lang sein
+</string>
+    <string name="ufm_crypto_passkey_mismatch">
+Passkeys stimmen nicht überein
+</string>
+    <string name="ufm_crypto_current_passkey_incorrect">
+Der aktuelle Passkey ist falsch
+</string>
+    <string name="ufm_crypto_passkey_saved">
+Verschlüsselungskennwort gespeichert
+</string>
+    <string name="ufm_crypto_passkey_replaced">
+Verschlüsselungspassschlüssel ersetzt
+</string>
+    <string name="ufm_crypto_passkey_removed">
+Verschlüsselungskennwort entfernt
+</string>
+    <string name="ufm_crypto_btn_save">
+Passkey speichern
+</string>
+    <string name="ufm_crypto_btn_replace">
+Ersetzen Sie den Passkey
+</string>
+    <string name="ufm_crypto_btn_remove">
+Passkey entfernen
+</string>
+    <string name="ufm_crypto_encrypt_options_title">
+Auswahl verschlüsseln
+</string>
+    <string name="ufm_crypto_folder_mode_label">
+Ordnerverschlüsselungsmodus
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt">
+Zip &amp; Encrypt
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt_desc">
+Komprimieren Sie den Ordner in eine einzige .zip.ufmenc-Datei
+</string>
+    <string name="ufm_crypto_mode_individual">
+Alle Dateien einzeln verschlüsseln
+</string>
+    <string name="ufm_crypto_mode_individual_desc">
+Verschlüsseln Sie jede darin enthaltene Datei und behalten Sie dabei die Ordnerstruktur bei
+</string>
+    <string name="ufm_crypto_delete_originals">
+Löschen Sie Originaldateien nach überprüfter Verschlüsselung
+</string>
+    <string name="ufm_crypto_btn_encrypt">
+Verschlüsseln
+</string>
+    <string name="ufm_crypto_decrypt_title">
+Datei entschlüsseln
+</string>
+    <string name="ufm_crypto_decrypt_multi_title">
+Auswahl entschlüsseln
+</string>
+    <string name="ufm_crypto_decrypt_saved_note">
+Geben Sie Ihren Passkey zum Entschlüsseln ein. Wenn diese Datei mit einem älteren Passkey verschlüsselt wurde, geben Sie stattdessen diesen Passkey ein.
+</string>
+    <string name="ufm_crypto_unencrypt_permanently">
+Dauerhaft entschlüsseln (Original wiederherstellen und .ufmenc entfernen)
+</string>
+    <string name="ufm_crypto_delete_encrypted_after">
+Löschen Sie die .ufmenc-Datei nach der Entschlüsselung
+</string>
+    <string name="ufm_crypto_btn_decrypt">
+Entschlüsseln
+</string>
+    <string name="ufm_crypto_btn_open">
+Offen
+</string>
+    <string name="ufm_crypto_progress_encrypting">
+Verschlüsseln…
+</string>
+    <string name="ufm_crypto_progress_decrypting">
+Entschlüsseln…
+</string>
+    <string name="ufm_crypto_progress_zipping">
+Ordner wird komprimiert…
+</string>
+    <string name="ufm_crypto_progress_extracting">
+Ordner wird extrahiert…
+</string>
+    <string name="ufm_crypto_progress_item_count">%1$d / %2$d</string>
+    <string name="ufm_crypto_wrong_passkey">
+Falscher Passschlüssel oder beschädigte verschlüsselte Datei
+</string>
+    <string name="ufm_crypto_done_encrypted">
+Verschlüsselte %1$d Elemente
+</string>
+    <string name="ufm_crypto_done_encrypted_skipped">
+Verschlüsselte %1$d Elemente, übersprungen %2$d bereits verschlüsselt
+</string>
+    <string name="ufm_crypto_done_decrypted">
+%1$d Artikel entschlüsselt
+</string>
+    <string name="ufm_crypto_done_decrypted_skipped">
+%1$d Elemente entschlüsselt, übersprungen %2$d nicht verschlüsselt
+</string>
+    <string name="ufm_crypto_nothing_to_encrypt">
+Alle ausgewählten Elemente sind bereits verschlüsselt
+</string>
+    <string name="ufm_crypto_nothing_to_decrypt">
+Keine UFM-verschlüsselten Dateien (.ufmenc) ausgewählt
+</string>
+    <string name="ufm_crypto_cancelled">
+Vorgang abgebrochen
+</string>
+    <string name="ufm_crypto_failed">
+Vorgang fehlgeschlagen: %1$s
+</string>
 </resources>
 
 

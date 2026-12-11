@@ -607,7 +607,8 @@ class IconCustomizationActivity : AppCompatActivity() {
             IconItemData("file_torrent", getString(R.string.icon_file_torrent), R.drawable.ic_file_torrent, emptyList()),
             IconItemData("file_subtitle", getString(R.string.icon_file_subtitle), R.drawable.ic_file_subtitle, emptyList()),
             IconItemData("file_3d", getString(R.string.icon_file_3d), R.drawable.ic_file_3d, emptyList()),
-            IconItemData("file_backup", getString(R.string.icon_file_backup), R.drawable.ic_file_backup, emptyList())
+            IconItemData("file_backup", getString(R.string.icon_file_backup), R.drawable.ic_file_backup, emptyList()),
+            IconItemData("file_ufm_encrypted", getString(R.string.icon_file_ufm_encrypted), R.drawable.ic_file_ufm_encrypted, emptyList())
         )
     }
 

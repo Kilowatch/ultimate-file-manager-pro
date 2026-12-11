@@ -15,6 +15,7 @@
         <!-- H-3: Exclude server credential and key files -->
         <exclude domain="sharedpref" path="file_server_prefs.xml"/>
         <exclude domain="sharedpref" path="adb_keys_secure.xml"/>
+        <exclude domain="sharedpref" path="ufm_passkey_prefs.xml"/>
         <exclude domain="sharedpref" path="local_adb_device_state.xml"/>
         <exclude domain="file" path="ftp_server_profiles.json"/>
         <exclude domain="file" path="sftp_host_key.ser"/>
@@ -36,6 +37,7 @@
         <!-- H-3: Exclude server credential and key files -->
         <exclude domain="sharedpref" path="file_server_prefs.xml"/>
         <exclude domain="sharedpref" path="adb_keys_secure.xml"/>
+        <exclude domain="sharedpref" path="ufm_passkey_prefs.xml"/>
         <exclude domain="sharedpref" path="local_adb_device_state.xml"/>
         <exclude domain="file" path="ftp_server_profiles.json"/>
         <exclude domain="file" path="sftp_host_key.ser"/>

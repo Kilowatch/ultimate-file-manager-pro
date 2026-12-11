@@ -8114,6 +8114,169 @@ Włączony
     <string name="player_state_disabled">
 Wyłączony
 </string>
+
+    <!-- In-Place File & Folder Encryption -->
+    <string name="icon_file_ufm_encrypted">UFM Encrypted File</string>
+    <string name="action_encrypt">
+Szyfruj
+</string>
+    <string name="action_decrypt">
+Odszyfruj
+</string>
+    <string name="toolbar_icon_encrypt_decrypt">
+Szyfruj/odszyfruj
+</string>
+    <string name="toolbar_icon_encrypt_decrypt_desc">
+Szyfruj lub odszyfruj pliki i foldery na miejscu
+</string>
+    <string name="settings_encryption_passkey_title">
+Klucz szyfrowania
+</string>
+    <string name="settings_encryption_passkey_set">
+Klucz dostępu został zapisany (dotknij, aby zastąpić lub usunąć)
+</string>
+    <string name="settings_encryption_passkey_not_set">
+Nie ustawiono (dotknij, aby utworzyć hasło)
+</string>
+    <string name="ufm_crypto_passkey_setup_title">
+Ustaw klucz szyfrowania
+</string>
+    <string name="ufm_crypto_passkey_replace_title">
+Wymień klucz szyfrowania
+</string>
+    <string name="ufm_crypto_passkey_remove_title">
+Usuń klucz szyfrujący
+</string>
+    <string name="ufm_crypto_passkey_manage_title">
+Zarządzaj kluczem szyfrowania
+</string>
+    <string name="ufm_crypto_passkey_no_recovery_warning">
+Ważne: UFM nie prowadzi żadnych zapisów dotyczących Twojego hasła. Jeśli hasło zostanie zmienione lub utracone, wcześniej zaszyfrowanych plików nie będzie można odzyskać bez oryginalnego hasła.
+</string>
+    <string name="ufm_crypto_current_passkey_hint">
+Aktualny klucz
+</string>
+    <string name="ufm_crypto_new_passkey_hint">
+Nowy klucz dostępu (min. 4 znaki)
+</string>
+    <string name="ufm_crypto_passkey_hint">
+Klucz dostępu (min. 4 znaki)
+</string>
+    <string name="ufm_crypto_confirm_passkey_hint">
+Potwierdź hasło
+</string>
+    <string name="ufm_crypto_passkey_too_short">
+Klucz dostępu musi mieć co najmniej 4 znaki
+</string>
+    <string name="ufm_crypto_passkey_mismatch">
+Klucze nie pasują
+</string>
+    <string name="ufm_crypto_current_passkey_incorrect">
+Bieżący klucz dostępu jest nieprawidłowy
+</string>
+    <string name="ufm_crypto_passkey_saved">
+Hasło szyfrowania zostało zapisane
+</string>
+    <string name="ufm_crypto_passkey_replaced">
+Zastąpiono klucz szyfrujący
+</string>
+    <string name="ufm_crypto_passkey_removed">
+Usunięto hasło szyfrujące
+</string>
+    <string name="ufm_crypto_btn_save">
+Zapisz klucz
+</string>
+    <string name="ufm_crypto_btn_replace">
+Wymień klucz
+</string>
+    <string name="ufm_crypto_btn_remove">
+Usuń klucz
+</string>
+    <string name="ufm_crypto_encrypt_options_title">
+Szyfruj wybór
+</string>
+    <string name="ufm_crypto_folder_mode_label">
+Tryb szyfrowania folderów
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt">
+Zapakuj i zaszyfruj
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt_desc">
+Skompresuj folder do pojedynczego pliku .zip.ufmenc
+</string>
+    <string name="ufm_crypto_mode_individual">
+Szyfruj wszystkie pliki indywidualnie
+</string>
+    <string name="ufm_crypto_mode_individual_desc">
+Zaszyfruj każdy plik wewnątrz, zachowując strukturę folderów
+</string>
+    <string name="ufm_crypto_delete_originals">
+Usuń oryginalne pliki po zweryfikowaniu szyfrowania
+</string>
+    <string name="ufm_crypto_btn_encrypt">
+Szyfruj
+</string>
+    <string name="ufm_crypto_decrypt_title">
+Odszyfruj plik
+</string>
+    <string name="ufm_crypto_decrypt_multi_title">
+Odszyfruj zaznaczenie
+</string>
+    <string name="ufm_crypto_decrypt_saved_note">
+Wprowadź hasło, aby je odszyfrować. Jeśli ten plik został zaszyfrowany starszym kluczem, wprowadź zamiast tego to hasło.
+</string>
+    <string name="ufm_crypto_unencrypt_permanently">
+Odszyfruj trwale (przywróć oryginał i usuń .ufmenc)
+</string>
+    <string name="ufm_crypto_delete_encrypted_after">
+Usuń plik .ufmenc po odszyfrowaniu
+</string>
+    <string name="ufm_crypto_btn_decrypt">
+Odszyfruj
+</string>
+    <string name="ufm_crypto_btn_open">
+Otwarte
+</string>
+    <string name="ufm_crypto_progress_encrypting">
+Szyfrowanie…
+</string>
+    <string name="ufm_crypto_progress_decrypting">
+Odszyfrowywanie…
+</string>
+    <string name="ufm_crypto_progress_zipping">
+Kompresuję folder…
+</string>
+    <string name="ufm_crypto_progress_extracting">
+Wyodrębniam folder…
+</string>
+    <string name="ufm_crypto_progress_item_count">%1$d / %2$d</string>
+    <string name="ufm_crypto_wrong_passkey">
+Nieprawidłowy klucz dostępu lub uszkodzony zaszyfrowany plik
+</string>
+    <string name="ufm_crypto_done_encrypted">
+Zaszyfrowane %1$d elementy
+</string>
+    <string name="ufm_crypto_done_encrypted_skipped">
+Zaszyfrowano %1$d elementów, pominięto %2$d już zaszyfrowanych
+</string>
+    <string name="ufm_crypto_done_decrypted">
+Odszyfrowano %1$d elementy
+</string>
+    <string name="ufm_crypto_done_decrypted_skipped">
+Odszyfrowano %1$d elementów, pominięto %2$d i nie zaszyfrowano
+</string>
+    <string name="ufm_crypto_nothing_to_encrypt">
+Wszystkie wybrane elementy są już zaszyfrowane
+</string>
+    <string name="ufm_crypto_nothing_to_decrypt">
+Nie wybrano plików zaszyfrowanych UFM (.ufmenc).
+</string>
+    <string name="ufm_crypto_cancelled">
+Operacja anulowana
+</string>
+    <string name="ufm_crypto_failed">
+Operacja nie powiodła się: %1$s
+</string>
 </resources>
 
 

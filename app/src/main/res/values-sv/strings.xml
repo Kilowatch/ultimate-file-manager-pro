@@ -20274,6 +20274,169 @@ Aktiverad
     <string name="player_state_disabled">
 Inaktiverad
 </string>
+
+    <!-- In-Place File & Folder Encryption -->
+    <string name="icon_file_ufm_encrypted">UFM Encrypted File</string>
+    <string name="action_encrypt">
+Kryptera
+</string>
+    <string name="action_decrypt">
+Dekryptera
+</string>
+    <string name="toolbar_icon_encrypt_decrypt">
+Kryptera / Dekryptera
+</string>
+    <string name="toolbar_icon_encrypt_decrypt_desc">
+Kryptera eller dekryptera filer och mappar på plats
+</string>
+    <string name="settings_encryption_passkey_title">
+Krypteringslösenord
+</string>
+    <string name="settings_encryption_passkey_set">
+Nyckeln sparad (tryck för att ersätta eller ta bort)
+</string>
+    <string name="settings_encryption_passkey_not_set">
+Inte inställt (tryck för att skapa en lösenordsnyckel)
+</string>
+    <string name="ufm_crypto_passkey_setup_title">
+Ställ in krypteringslösenord
+</string>
+    <string name="ufm_crypto_passkey_replace_title">
+Byt ut krypteringsnyckel
+</string>
+    <string name="ufm_crypto_passkey_remove_title">
+Ta bort krypteringslösenord
+</string>
+    <string name="ufm_crypto_passkey_manage_title">
+Hantera krypteringslösenord
+</string>
+    <string name="ufm_crypto_passkey_no_recovery_warning">
+Viktigt: UFM sparar inte ditt lösenord. Om din lösenordsnyckel ändras eller försvinner, kan tidigare krypterade filer inte återställas utan den ursprungliga nyckeln.
+</string>
+    <string name="ufm_crypto_current_passkey_hint">
+Nuvarande lösenord
+</string>
+    <string name="ufm_crypto_new_passkey_hint">
+Ny lösenord (minst 4 tecken)
+</string>
+    <string name="ufm_crypto_passkey_hint">
+Nyckel (minst 4 tecken)
+</string>
+    <string name="ufm_crypto_confirm_passkey_hint">
+Bekräfta lösenord
+</string>
+    <string name="ufm_crypto_passkey_too_short">
+Nyckeln måste bestå av minst 4 tecken
+</string>
+    <string name="ufm_crypto_passkey_mismatch">
+Nyckeln stämmer inte överens
+</string>
+    <string name="ufm_crypto_current_passkey_incorrect">
+Aktuellt lösenord är felaktigt
+</string>
+    <string name="ufm_crypto_passkey_saved">
+Krypteringslösenordet har sparats
+</string>
+    <string name="ufm_crypto_passkey_replaced">
+Krypteringslösenordet ersatt
+</string>
+    <string name="ufm_crypto_passkey_removed">
+Krypteringslösenordet har tagits bort
+</string>
+    <string name="ufm_crypto_btn_save">
+Spara lösenord
+</string>
+    <string name="ufm_crypto_btn_replace">
+Byt lösenord
+</string>
+    <string name="ufm_crypto_btn_remove">
+Ta bort lösenord
+</string>
+    <string name="ufm_crypto_encrypt_options_title">
+Kryptera urval
+</string>
+    <string name="ufm_crypto_folder_mode_label">
+Mappkrypteringsläge
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt">
+Zip och kryptera
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt_desc">
+Komprimera mappen till en enda .zip.ufmenc-fil
+</string>
+    <string name="ufm_crypto_mode_individual">
+Kryptera alla filer individuellt
+</string>
+    <string name="ufm_crypto_mode_individual_desc">
+Kryptera varje fil inuti samtidigt som mappstrukturen behålls
+</string>
+    <string name="ufm_crypto_delete_originals">
+Ta bort originalfiler efter verifierad kryptering
+</string>
+    <string name="ufm_crypto_btn_encrypt">
+Kryptera
+</string>
+    <string name="ufm_crypto_decrypt_title">
+Dekryptera fil
+</string>
+    <string name="ufm_crypto_decrypt_multi_title">
+Dekryptera urval
+</string>
+    <string name="ufm_crypto_decrypt_saved_note">
+Ange ditt lösenord för att dekryptera. Om den här filen var krypterad med ett äldre lösenord, ange det lösenordet istället.
+</string>
+    <string name="ufm_crypto_unencrypt_permanently">
+Avkryptera permanent (återställ originalet och ta bort .ufmenc)
+</string>
+    <string name="ufm_crypto_delete_encrypted_after">
+Ta bort .ufmenc-fil efter dekryptering
+</string>
+    <string name="ufm_crypto_btn_decrypt">
+Dekryptera
+</string>
+    <string name="ufm_crypto_btn_open">
+Öppna
+</string>
+    <string name="ufm_crypto_progress_encrypting">
+Krypterar...
+</string>
+    <string name="ufm_crypto_progress_decrypting">
+Dekrypterar...
+</string>
+    <string name="ufm_crypto_progress_zipping">
+Komprimerar mappen...
+</string>
+    <string name="ufm_crypto_progress_extracting">
+Extraherar mapp...
+</string>
+    <string name="ufm_crypto_progress_item_count">%1$d / %2$d</string>
+    <string name="ufm_crypto_wrong_passkey">
+Felaktig lösenord eller skadad krypterad fil
+</string>
+    <string name="ufm_crypto_done_encrypted">
+Krypterade %1$d objekt(er)
+</string>
+    <string name="ufm_crypto_done_encrypted_skipped">
+Krypterade %1$d objekt, hoppade över %2$d redan krypterade
+</string>
+    <string name="ufm_crypto_done_decrypted">
+Dekrypterade %1$d objekt(er)
+</string>
+    <string name="ufm_crypto_done_decrypted_skipped">
+Dekrypterade %1$d objekt, hoppade över %2$d inte krypterat
+</string>
+    <string name="ufm_crypto_nothing_to_encrypt">
+Alla valda objekt är redan krypterade
+</string>
+    <string name="ufm_crypto_nothing_to_decrypt">
+Inga UFM-krypterade (.ufmenc) filer har valts
+</string>
+    <string name="ufm_crypto_cancelled">
+Åtgärden avbröts
+</string>
+    <string name="ufm_crypto_failed">
+Åtgärden misslyckades: %1$s
+</string>
 </resources>
 
 

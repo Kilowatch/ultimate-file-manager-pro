@@ -20303,6 +20303,169 @@ Diaktifkan
     <string name="player_state_disabled">
 Dengan disabilitas
 </string>
+
+    <!-- In-Place File & Folder Encryption -->
+    <string name="icon_file_ufm_encrypted">UFM Encrypted File</string>
+    <string name="action_encrypt">
+Enkripsi
+</string>
+    <string name="action_decrypt">
+Dekripsi
+</string>
+    <string name="toolbar_icon_encrypt_decrypt">
+Enkripsi / Dekripsi
+</string>
+    <string name="toolbar_icon_encrypt_decrypt_desc">
+Enkripsi atau dekripsi file dan folder di tempatnya
+</string>
+    <string name="settings_encryption_passkey_title">
+Kunci Sandi Enkripsi
+</string>
+    <string name="settings_encryption_passkey_set">
+Kunci sandi disimpan (ketuk untuk mengganti atau menghapus)
+</string>
+    <string name="settings_encryption_passkey_not_set">
+Belum disetel (ketuk untuk membuat kunci sandi)
+</string>
+    <string name="ufm_crypto_passkey_setup_title">
+Setel Kunci Sandi Enkripsi
+</string>
+    <string name="ufm_crypto_passkey_replace_title">
+Ganti Kunci Sandi Enkripsi
+</string>
+    <string name="ufm_crypto_passkey_remove_title">
+Hapus Kunci Sandi Enkripsi
+</string>
+    <string name="ufm_crypto_passkey_manage_title">
+Kelola Kunci Sandi Enkripsi
+</string>
+    <string name="ufm_crypto_passkey_no_recovery_warning">
+Penting: UFM tidak menyimpan catatan kunci sandi Anda. Jika kunci sandi Anda diubah atau hilang, file yang dienkripsi sebelumnya tidak dapat dipulihkan tanpa kunci sandi asli.
+</string>
+    <string name="ufm_crypto_current_passkey_hint">
+Kunci sandi saat ini
+</string>
+    <string name="ufm_crypto_new_passkey_hint">
+Kunci sandi baru (min 4 karakter)
+</string>
+    <string name="ufm_crypto_passkey_hint">
+Kunci sandi (minimal 4 karakter)
+</string>
+    <string name="ufm_crypto_confirm_passkey_hint">
+Konfirmasikan kunci sandi
+</string>
+    <string name="ufm_crypto_passkey_too_short">
+Kunci sandi minimal harus terdiri dari 4 karakter
+</string>
+    <string name="ufm_crypto_passkey_mismatch">
+Kunci sandi tidak cocok
+</string>
+    <string name="ufm_crypto_current_passkey_incorrect">
+Kunci sandi saat ini salah
+</string>
+    <string name="ufm_crypto_passkey_saved">
+Kunci sandi enkripsi disimpan
+</string>
+    <string name="ufm_crypto_passkey_replaced">
+Kunci sandi enkripsi diganti
+</string>
+    <string name="ufm_crypto_passkey_removed">
+Kunci sandi enkripsi dihapus
+</string>
+    <string name="ufm_crypto_btn_save">
+Simpan Kunci Sandi
+</string>
+    <string name="ufm_crypto_btn_replace">
+Ganti Kunci Sandi
+</string>
+    <string name="ufm_crypto_btn_remove">
+Hapus Kunci Sandi
+</string>
+    <string name="ufm_crypto_encrypt_options_title">
+Enkripsi Seleksi
+</string>
+    <string name="ufm_crypto_folder_mode_label">
+Mode enkripsi folder
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt">
+Zip &amp; Enkripsi
+</string>
+    <string name="ufm_crypto_mode_zip_encrypt_desc">
+Kompres folder menjadi satu file .zip.ufmenc
+</string>
+    <string name="ufm_crypto_mode_individual">
+Enkripsi Semua File Satu per Satu
+</string>
+    <string name="ufm_crypto_mode_individual_desc">
+Enkripsi setiap file di dalamnya sambil menjaga struktur folder
+</string>
+    <string name="ufm_crypto_delete_originals">
+Hapus file asli setelah enkripsi terverifikasi
+</string>
+    <string name="ufm_crypto_btn_encrypt">
+Enkripsi
+</string>
+    <string name="ufm_crypto_decrypt_title">
+Dekripsi Berkas
+</string>
+    <string name="ufm_crypto_decrypt_multi_title">
+Dekripsi Seleksi
+</string>
+    <string name="ufm_crypto_decrypt_saved_note">
+Masukkan kunci sandi Anda untuk mendekripsi. Jika file ini dienkripsi dengan kunci sandi lama, masukkan kunci sandi tersebut.
+</string>
+    <string name="ufm_crypto_unencrypt_permanently">
+Batalkan enkripsi secara permanen (pulihkan yang asli dan hapus .ufmenc)
+</string>
+    <string name="ufm_crypto_delete_encrypted_after">
+Hapus file .ufmenc setelah dekripsi
+</string>
+    <string name="ufm_crypto_btn_decrypt">
+Dekripsi
+</string>
+    <string name="ufm_crypto_btn_open">
+Membuka
+</string>
+    <string name="ufm_crypto_progress_encrypting">
+Mengenkripsi…
+</string>
+    <string name="ufm_crypto_progress_decrypting">
+Mendekripsi…
+</string>
+    <string name="ufm_crypto_progress_zipping">
+Mengompresi folder…
+</string>
+    <string name="ufm_crypto_progress_extracting">
+Mengekstrak folder…
+</string>
+    <string name="ufm_crypto_progress_item_count">%1$d / %2$d</string>
+    <string name="ufm_crypto_wrong_passkey">
+Kunci sandi salah atau file terenkripsi rusak
+</string>
+    <string name="ufm_crypto_done_encrypted">
+%1$d item terenkripsi
+</string>
+    <string name="ufm_crypto_done_encrypted_skipped">
+%1$d item terenkripsi, dilewati %2$d sudah dienkripsi
+</string>
+    <string name="ufm_crypto_done_decrypted">
+%1$d item yang didekripsi
+</string>
+    <string name="ufm_crypto_done_decrypted_skipped">
+%1$d item yang didekripsi, %2$d yang dilewati tidak dienkripsi
+</string>
+    <string name="ufm_crypto_nothing_to_encrypt">
+Semua item yang dipilih sudah dienkripsi
+</string>
+    <string name="ufm_crypto_nothing_to_decrypt">
+Tidak ada file terenkripsi UFM (.ufmenc) yang dipilih
+</string>
+    <string name="ufm_crypto_cancelled">
+Operasi dibatalkan
+</string>
+    <string name="ufm_crypto_failed">
+Operasi gagal: %1$s
+</string>
 </resources>
 
 

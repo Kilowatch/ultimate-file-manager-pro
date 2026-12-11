@@ -130,6 +130,10 @@ object FileTypeIconProvider {
         "bak", "tmp", "temp", "swp", "old", "orig" ->
             R.drawable.ic_file_backup
 
+        // ── UFM Encrypted files ───────────────────────────────────────────────
+        "ufmenc" ->
+            R.drawable.ic_file_ufm_encrypted
+
         // ── Unknown / fallback ────────────────────────────────────────────────
         else -> R.drawable.ic_file
     }
@@ -257,6 +261,7 @@ object FileTypeIconProvider {
         "srt", "vtt", "ass", "ssa", "sub", "idx", "sup", "lrc" -> "file_subtitle"
         "obj", "fbx", "stl", "blend", "dae", "glb", "gltf", "3ds", "max" -> "file_3d"
         "bak", "tmp", "temp", "swp", "old", "orig" -> "file_backup"
+        "ufmenc" -> "file_ufm_encrypted"
         else -> "file_generic"
     }
 }

@@ -48,7 +48,10 @@ class FloatingQuickActionBar @JvmOverloads constructor(
         val allAudioSelected: Boolean = false,
         val allVideosSelected: Boolean = false,
         val hasDirectories: Boolean = false,
-        val allDirectoriesSelected: Boolean = false
+        val allDirectoriesSelected: Boolean = false,
+        val hasEncryptedFiles: Boolean = false,
+        val hasUnencryptedFiles: Boolean = false,
+        val allowInPlaceCrypto: Boolean = false
     )
 
     private val cardPill: LiquidGlassBarView
@@ -153,6 +156,7 @@ class FloatingQuickActionBar @JvmOverloads constructor(
                 pm.ACTION_EXTRACT -> pm.isIconEnabled(context, pm.KEY_EXTRACT)
                 pm.ACTION_FAVORITE -> pm.isIconEnabled(context, pm.KEY_FAVORITE)
                 pm.ACTION_PROTECT_UNPROTECT -> pm.isIconEnabled(context, pm.KEY_PROTECT) || pm.isIconEnabled(context, pm.KEY_UNPROTECT)
+                pm.ACTION_ENCRYPT_DECRYPT -> state.allowInPlaceCrypto && pm.isIconEnabled(context, pm.KEY_ENCRYPT_DECRYPT)
                 pm.ACTION_HIDE_UNHIDE -> pm.isIconEnabled(context, pm.KEY_HIDE) || pm.isIconEnabled(context, pm.KEY_UNHIDE)
                 pm.ACTION_PIN_UNPIN -> pm.isIconEnabled(context, pm.KEY_PIN) || pm.isIconEnabled(context, pm.KEY_UNPIN)
                 pm.ACTION_COPY_ENCRYPT -> pm.isIconEnabled(context, pm.KEY_COPY_ENCRYPT)
@@ -241,6 +245,19 @@ class FloatingQuickActionBar @JvmOverloads constructor(
                         resolvedNameRes = R.string.protect
                         customIconKey = "toolbar_protect"
                         effectiveActionId = "protect"
+                    }
+                }
+                pm.ACTION_ENCRYPT_DECRYPT -> {
+                    if (state.hasEncryptedFiles && !state.hasUnencryptedFiles) {
+                        resolvedIconRes = R.drawable.ic_file_ufm_encrypted
+                        resolvedNameRes = R.string.action_decrypt
+                        customIconKey = "file_ufm_encrypted"
+                        effectiveActionId = "decrypt"
+                    } else {
+                        resolvedIconRes = R.drawable.ic_file_ufm_encrypted
+                        resolvedNameRes = R.string.action_encrypt
+                        customIconKey = "file_ufm_encrypted"
+                        effectiveActionId = "encrypt"
                     }
                 }
                 pm.ACTION_HIDE_UNHIDE -> {
