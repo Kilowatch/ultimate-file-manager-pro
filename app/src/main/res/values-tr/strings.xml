@@ -12961,6 +12961,9 @@ Parlaklık
     <string name="player_gesture_volume">
 Hacim
 </string>
+    <string name="player_hold_speed_hint">
+Daha hızlı için sağa kaydırın
+</string>
 
     <!-- UFM Media Player — Button Feedback Toasts -->
     <string name="pref_player_button_toasts_title">

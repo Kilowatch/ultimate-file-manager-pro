@@ -1271,6 +1271,7 @@ class UFMPlayerActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        gestureController?.cancelHoldSpeed()
         saveCurrentPlaybackProgress()
         if (activeEngineType == VideoEngineType.MPV_PRO && !isPiP) {
             activeVideoEngine?.pause()
@@ -1653,7 +1654,7 @@ class UFMPlayerActivity : AppCompatActivity() {
                         val boost = PlayerPreferencesManager.getHoldSpeedMultiplier(this)
                         holdSpeedPrevious = currentEffectiveSpeed()
                         applyEffectiveSpeed(boost)
-                        overlay.showHoldSpeed(boost)
+                        overlay.showHoldSpeed(boost, boost)
                     },
                     onHoldSpeedEnd = {
                         applyEffectiveSpeed(holdSpeedPrevious)
@@ -1661,6 +1662,18 @@ class UFMPlayerActivity : AppCompatActivity() {
                     },
                     onZoomAndPanChanged = { zoom, panX, panY ->
                         activeVideoEngine?.setZoomAndPan(zoom, panX, panY)
+                    },
+                    isActuallyPlaying = {
+                        if (activeEngineType == VideoEngineType.MPV_PRO && currentTrackInfo?.isVideo == true) {
+                            activeVideoEngine?.isPlaying() == true
+                        } else {
+                            playbackService?.isPlaying == true
+                        }
+                    },
+                    getHoldSpeedBase = { PlayerPreferencesManager.getHoldSpeedMultiplier(this) },
+                    onHoldSpeedChanged = { speed ->
+                        applyEffectiveSpeed(speed)
+                        overlay.updateHoldSpeed(speed)
                     }
                 )
                 overlay.setOnUnlockClickListener {

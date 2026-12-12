@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
@@ -12,6 +13,7 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import za.kilowatch.ultimatefilemanager.R
+import za.kilowatch.ultimatefilemanager.viewer.engine.PlaybackControlMath
 
 /**
  * Visual feedback overlay for video player touch gestures (Brightness, Volume,
@@ -48,6 +50,9 @@ class PlayerGestureOverlayView @JvmOverloads constructor(
 
     private val holdSpeedPill: View
     private val txtHoldSpeed: TextView
+    private val txtHoldSpeedHint: TextView
+    private val holdSpeedRuler: HoldSpeedRulerView
+    private var holdSpeedBaseMultiplier: Float = 2.0f
     private val statusPill: View
     private val txtStatusPill: TextView
     private val btnResetZoom: TextView
@@ -85,6 +90,8 @@ class PlayerGestureOverlayView @JvmOverloads constructor(
 
         holdSpeedPill = findViewById(R.id.holdSpeedPill)
         txtHoldSpeed = findViewById(R.id.txtHoldSpeed)
+        txtHoldSpeedHint = findViewById(R.id.txtHoldSpeedHint)
+        holdSpeedRuler = findViewById(R.id.holdSpeedRuler)
         statusPill = findViewById(R.id.statusPill)
         txtStatusPill = findViewById(R.id.txtStatusPill)
         btnResetZoom = findViewById(R.id.btnResetZoom)
@@ -105,9 +112,40 @@ class PlayerGestureOverlayView @JvmOverloads constructor(
         }
     }
 
-    fun showHoldSpeed(multiplier: Float) {
-        txtHoldSpeed.text = String.format(java.util.Locale.US, "%.1fx >>", multiplier)
+    fun setCompactMode(compact: Boolean) {
+        holdSpeedRuler.setCompactMode(compact)
+        val lp = holdSpeedPill.layoutParams as? FrameLayout.LayoutParams
+        if (lp != null) {
+            lp.topMargin = TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP,
+                if (compact) 12f else 24f,
+                resources.displayMetrics
+            ).toInt()
+            holdSpeedPill.layoutParams = lp
+        }
+        txtHoldSpeed.textSize = if (compact) 13f else 15f
+        txtHoldSpeedHint.textSize = if (compact) 10f else 11f
+    }
+
+    fun showHoldSpeed(multiplier: Float, baseSpeed: Float = multiplier) {
+        holdSpeedBaseMultiplier = baseSpeed
+        holdSpeedRuler.configure(baseSpeed)
+        holdSpeedRuler.setSelectedSpeed(multiplier, animate = false)
+        txtHoldSpeed.text = "${PlaybackControlMath.formatHoldSpeed(multiplier)} >>"
+        txtHoldSpeedHint.visibility = if (multiplier < PlaybackControlMath.HOLD_SPEED_MAX - 0.01f && kotlin.math.abs(multiplier - baseSpeed) < 0.01f) {
+            View.VISIBLE
+        } else {
+            View.GONE
+        }
         fadeIn(holdSpeedPill)
+    }
+
+    fun updateHoldSpeed(multiplier: Float) {
+        txtHoldSpeed.text = "${PlaybackControlMath.formatHoldSpeed(multiplier)} >>"
+        holdSpeedRuler.setSelectedSpeed(multiplier, animate = true)
+        if (kotlin.math.abs(multiplier - holdSpeedBaseMultiplier) >= 0.01f) {
+            txtHoldSpeedHint.visibility = View.GONE
+        }
     }
 
     fun hideHoldSpeed() {

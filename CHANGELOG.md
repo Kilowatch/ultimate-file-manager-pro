@@ -5,6 +5,11 @@ All notable changes to **Ultimate File Manager Pro (FOSS Edition)** are document
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.2] — 2026-12-12
+
+### Added
+- **Variable Hold-to-Speed Scrubbing in UFM Media Player (`PlaybackControlMath`, `HoldSpeedRulerView`, `PlayerGestureController`, `PlayerGestureOverlayView`, `UFMPlayerActivity`, `TwinWindowPlayerFragment`, `view_player_gesture_overlay.xml`, `fragment_twin_player.xml`)**: Upgraded long-press fast-forward on mobile touchscreens so holding starts at the user's configured Hold Speed Multiplier (default `2.0x`) and sliding horizontally steps smoothly through `0.25x` increments up to `4.0x` (and back down when sliding left), with adaptive right-edge drag scaling, `CLOCK_TICK` haptic feedback per step, a floating frosted-glass speed pill + animated stepped speed ruler (`HoldSpeedRulerView`), gesture isolation while holding, Twin Window player pane support, and automatic restoration to the pre-hold playback speed on release or `onPause()`.
+
 ## [2.3.1] — 2026-12-08
 
 ### Changed

@@ -12963,6 +12963,9 @@ None
     <string name="player_gesture_volume">
 مقدار
 </string>
+    <string name="player_hold_speed_hint">
+حرك لليمين بشكل أسرع
+</string>
 
     <!-- UFM Media Player — Button Feedback Toasts -->
     <string name="pref_player_button_toasts_title">

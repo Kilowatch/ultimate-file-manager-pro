@@ -4747,6 +4747,9 @@ Magenta
     <string name="pref_player_gestures_summary">Przesuwaj, aby zmienić głośność, jasność i przewijać. Dotknij dwukrotnie, aby przewinąć.</string>
     <string name="player_gesture_brightness">Jasność</string>
     <string name="player_gesture_volume">Głośność</string>
+    <string name="player_hold_speed_hint">
+Przesuń w prawo, aby szybciej
+</string>
 
     <!-- UFM Media Player — Button Feedback Toasts -->
     <string name="pref_player_button_toasts_title">Komunikaty przycisków</string>

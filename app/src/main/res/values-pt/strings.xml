@@ -12960,6 +12960,9 @@ Brilho
     <string name="player_gesture_volume">
 Volume
 </string>
+    <string name="player_hold_speed_hint">
+Deslize para a direita para mais rápido
+</string>
 
     <!-- UFM Media Player — Button Feedback Toasts -->
     <string name="pref_player_button_toasts_title">

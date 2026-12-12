@@ -12961,6 +12961,9 @@ None
     <string name="player_gesture_volume">
 音量
 </string>
+    <string name="player_hold_speed_hint">
+右にスライドすると速くなります
+</string>
 
     <!-- UFM Media Player — Button Feedback Toasts -->
     <string name="pref_player_button_toasts_title">

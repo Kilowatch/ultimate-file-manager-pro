@@ -12973,6 +12973,9 @@ Brillo
     <string name="player_gesture_volume">
 Volumen
 </string>
+    <string name="player_hold_speed_hint">
+Desliza hacia la derecha para más rápido
+</string>
 
     <!-- UFM Media Player — Button Feedback Toasts -->
     <string name="pref_player_button_toasts_title">

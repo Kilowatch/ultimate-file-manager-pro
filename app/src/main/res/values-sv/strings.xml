@@ -12938,6 +12938,9 @@ Ljusstyrka
     <string name="player_gesture_volume">
 Volym
 </string>
+    <string name="player_hold_speed_hint">
+Skjut åt höger för snabbare
+</string>
 
     <!-- UFM Media Player — Button Feedback Toasts -->
     <string name="pref_player_button_toasts_title">

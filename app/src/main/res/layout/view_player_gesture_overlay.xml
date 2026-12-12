@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -211,29 +212,51 @@
             android:text="+10s" />
     </LinearLayout>
 
-    <!-- Hold-for-2x Speed Boost Pill (Top Center) -->
+    <!-- Variable Hold-to-Speed HUD Pill (Top Center) -->
     <LinearLayout
         android:id="@+id/holdSpeedPill"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="top|center_horizontal"
-        android:layout_marginTop="28dp"
+        android:layout_marginTop="24dp"
         android:background="@drawable/bg_player_gesture_hud"
-        android:gravity="center"
-        android:orientation="horizontal"
-        android:paddingHorizontal="18dp"
-        android:paddingVertical="8dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="10dp"
         android:elevation="10dp"
         android:visibility="gone">
 
-        <TextView
-            android:id="@+id/txtHoldSpeed"
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#FBBF24"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:text="2.0x >>" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/txtHoldSpeed"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#FBBF24"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                tools:text="2x &gt;&gt;" />
+
+            <TextView
+                android:id="@+id/txtHoldSpeedHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/player_hold_speed_hint"
+                android:textColor="#B3FFFFFF"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <za.kilowatch.ultimatefilemanager.viewer.HoldSpeedRulerView
+            android:id="@+id/holdSpeedRuler"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" />
     </LinearLayout>
 
     <!-- Generic Status Pill (Zoom %, Aspect Mode, Frame Step, Delay Sync) -->

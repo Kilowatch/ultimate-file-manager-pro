@@ -12927,6 +12927,9 @@ Luminosità
     <string name="player_gesture_volume">
 Volume
 </string>
+    <string name="player_hold_speed_hint">
+Scorri verso destra per più velocemente
+</string>
 
     <!-- UFM Media Player — Button Feedback Toasts -->
     <string name="pref_player_button_toasts_title">

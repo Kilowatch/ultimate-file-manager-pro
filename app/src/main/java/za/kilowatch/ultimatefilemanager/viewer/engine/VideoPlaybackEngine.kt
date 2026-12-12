@@ -149,6 +149,75 @@ object PlaybackControlMath {
     fun clampSpeed(speed: Float): Float = speed.coerceIn(0.25f, 4.0f)
 
     fun clampVolumeBoostPercent(percent: Int): Int = percent.coerceIn(100, 200)
+
+    const val HOLD_SPEED_STEP = 0.25f
+    const val HOLD_SPEED_MAX = 4.0f
+
+    fun buildHoldSpeedSteps(
+        baseSpeed: Float,
+        maxSpeed: Float = HOLD_SPEED_MAX,
+        step: Float = HOLD_SPEED_STEP
+    ): List<Float> {
+        val safeStep = if (step.isFinite() && step >= 0.01f) step else HOLD_SPEED_STEP
+        val rawMax = if (maxSpeed.isFinite()) maxSpeed else HOLD_SPEED_MAX
+        val clampedMax = kotlin.math.round(rawMax.coerceAtLeast(1.0f) * 100f) / 100f
+        val rawBase = if (baseSpeed.isFinite()) baseSpeed else 1.0f
+        val clampedBase = kotlin.math.round(rawBase.coerceIn(1.0f, clampedMax) * 100f) / 100f
+        if (clampedBase >= clampedMax) return listOf(clampedMax)
+
+        val steps = mutableListOf<Float>()
+        var current = clampedBase
+        while (current < clampedMax - 0.001f) {
+            steps.add(current)
+            current = kotlin.math.round((current + safeStep) * 100f) / 100f
+        }
+        steps.add(clampedMax)
+        return steps
+    }
+
+    fun computeHoldSpeedForDrag(
+        baseSpeed: Float,
+        deltaX: Float,
+        stepDistancePx: Float,
+        availableRightPx: Float,
+        maxSpeed: Float = HOLD_SPEED_MAX,
+        step: Float = HOLD_SPEED_STEP
+    ): Float {
+        val safeStep = if (step.isFinite() && step >= 0.01f) step else HOLD_SPEED_STEP
+        val rawMax = if (maxSpeed.isFinite()) maxSpeed else HOLD_SPEED_MAX
+        val clampedMax = kotlin.math.round(rawMax.coerceAtLeast(1.0f) * 100f) / 100f
+        val rawBase = if (baseSpeed.isFinite()) baseSpeed else 1.0f
+        val clampedBase = kotlin.math.round(rawBase.coerceIn(1.0f, clampedMax) * 100f) / 100f
+        if (clampedBase >= clampedMax) return clampedMax
+        if (deltaX <= 0f || stepDistancePx <= 0f || !deltaX.isFinite() || !stepDistancePx.isFinite()) {
+            return clampedBase
+        }
+
+        val numTransitions = kotlin.math.ceil(((clampedMax - clampedBase - 0.001f) / safeStep).toDouble())
+            .toInt()
+            .coerceAtLeast(1)
+        val nominalTotalPx = numTransitions * stepDistancePx
+        val effectiveStepPx = if (availableRightPx.isFinite() && availableRightPx > 0f && availableRightPx < nominalTotalPx) {
+            (availableRightPx / numTransitions).coerceAtLeast(1f)
+        } else {
+            stepDistancePx
+        }
+        val stepIndex = (deltaX / effectiveStepPx).toInt().coerceIn(0, numTransitions)
+        return if (stepIndex == numTransitions) {
+            clampedMax
+        } else {
+            kotlin.math.round((clampedBase + stepIndex * safeStep) * 100f) / 100f
+        }
+    }
+
+    fun formatHoldSpeed(multiplier: Float): String {
+        val hundredths = kotlin.math.round(multiplier * 100f).toInt()
+        return when {
+            hundredths % 100 == 0 -> "${hundredths / 100}x"
+            hundredths % 10 == 0 -> String.format(java.util.Locale.US, "%.1fx", hundredths / 100f)
+            else -> String.format(java.util.Locale.US, "%.2fx", hundredths / 100f)
+        }
+    }
 }
 
 interface VideoPlaybackEngine {

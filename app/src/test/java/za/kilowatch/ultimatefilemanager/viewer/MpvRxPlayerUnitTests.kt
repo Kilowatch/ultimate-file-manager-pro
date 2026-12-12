@@ -61,6 +61,49 @@ class MpvRxPlayerUnitTests {
     }
 
     @Test
+    fun holdSpeedMath_buildsStepsClampsAndFormats() {
+        val defaultSteps = PlaybackControlMath.buildHoldSpeedSteps(2.0f)
+        assertEquals(
+            listOf(2.0f, 2.25f, 2.5f, 2.75f, 3.0f, 3.25f, 3.5f, 3.75f, 4.0f),
+            defaultSteps
+        )
+
+        val customSteps = PlaybackControlMath.buildHoldSpeedSteps(1.5f)
+        assertEquals(1.5f, customSteps.first(), 0.001f)
+        assertEquals(4.0f, customSteps.last(), 0.001f)
+        assertEquals(11, customSteps.size)
+
+        // Dragging left or 0 stays at base
+        assertEquals(2.0f, PlaybackControlMath.computeHoldSpeedForDrag(2.0f, -50f, 30f, 500f), 0.001f)
+        assertEquals(2.0f, PlaybackControlMath.computeHoldSpeedForDrag(2.0f, 0f, 30f, 500f), 0.001f)
+
+        // Stepping right by 1, 2, and past max
+        assertEquals(2.25f, PlaybackControlMath.computeHoldSpeedForDrag(2.0f, 35f, 30f, 500f), 0.001f)
+        assertEquals(2.5f, PlaybackControlMath.computeHoldSpeedForDrag(2.0f, 65f, 30f, 500f), 0.001f)
+        assertEquals(4.0f, PlaybackControlMath.computeHoldSpeedForDrag(2.0f, 400f, 30f, 500f), 0.001f)
+
+        // Right-edge compression: only 80px available -> 10px per step, 80px reaches 4.0x
+        assertEquals(4.0f, PlaybackControlMath.computeHoldSpeedForDrag(2.0f, 80f, 30f, 80f), 0.001f)
+
+        // Clean formatting
+        assertEquals("1x", PlaybackControlMath.formatHoldSpeed(1.0f))
+        assertEquals("1.75x", PlaybackControlMath.formatHoldSpeed(1.75f))
+        assertEquals("2x", PlaybackControlMath.formatHoldSpeed(2.0f))
+        assertEquals("2.25x", PlaybackControlMath.formatHoldSpeed(2.25f))
+        assertEquals("2.5x", PlaybackControlMath.formatHoldSpeed(2.5f))
+        assertEquals("4x", PlaybackControlMath.formatHoldSpeed(4.0f))
+
+        // Boundary cases
+        assertEquals(1.0f, PlaybackControlMath.buildHoldSpeedSteps(0.5f).first(), 0.001f)
+        assertEquals(listOf(4.0f), PlaybackControlMath.buildHoldSpeedSteps(4.0f))
+        assertEquals(listOf(4.0f), PlaybackControlMath.buildHoldSpeedSteps(5.0f))
+        assertEquals(9, PlaybackControlMath.buildHoldSpeedSteps(2.0f, step = 0.001f).size)
+        assertEquals(2.0f, PlaybackControlMath.computeHoldSpeedForDrag(2.0f, 50f, 0f, 500f), 0.001f)
+        assertEquals(2.25f, PlaybackControlMath.computeHoldSpeedForDrag(2.0f, 35f, 30f, -10f), 0.001f)
+        assertEquals(4.0f, PlaybackControlMath.computeHoldSpeedForDrag(2.0f, 8f, 30f, 2f), 0.001f)
+    }
+
+    @Test
     fun shaderManifestCodec_validatesAndPreventsTraversal() {
         assertTrue(ShaderManifestCodec.isSafeRelativeFileName("Anime4K_Restore.glsl"))
         assertFalse(ShaderManifestCodec.isSafeRelativeFileName("../evil.glsl"))

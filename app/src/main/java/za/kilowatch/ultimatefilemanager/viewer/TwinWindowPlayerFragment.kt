@@ -5,7 +5,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.GestureDetector
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -64,6 +63,9 @@ class TwinWindowPlayerFragment : Fragment() {
     private lateinit var audioPlaceholder: ImageView
     private lateinit var audioPosterScrim: View
     private lateinit var rootView: View
+    private var gestureOverlay: PlayerGestureOverlayView? = null
+    private var gestureController: PlayerGestureController? = null
+    private var holdSpeedPrevious: Float = 1.0f
 
     private var filePath: String = ""
     private var fileName: String = ""
@@ -203,21 +205,69 @@ class TwinWindowPlayerFragment : Fragment() {
                 }
             } else false
         }
-        val speedDetector = GestureDetector(requireContext(), object : GestureDetector.SimpleOnGestureListener() {
-            override fun onLongPress(e: MotionEvent) {
-                showSpeedSheet()
-            }
-        })
-        view.setOnTouchListener { _, event ->
-            if (event.action == MotionEvent.ACTION_DOWN) {
-                resetHideTimer()
-            }
-            speedDetector.onTouchEvent(event)
-            false
-        }
         bindViews(view)
         setupControls()
         initPlayer()
+
+        if (!isTv) {
+            gestureOverlay = view.findViewById(R.id.gestureOverlay)
+            val overlay = gestureOverlay
+            val appCompatActivity = activity as? androidx.appcompat.app.AppCompatActivity
+            if (overlay != null && appCompatActivity != null) {
+                overlay.setCompactMode(true)
+                gestureController = PlayerGestureController(
+                    activity = appCompatActivity,
+                    overlayView = overlay,
+                    topBar = topBar,
+                    controlsLayout = controlsLayout,
+                    isGesturesEnabled = {
+                        context?.let { PlayerPreferencesManager.isGesturesEnabled(it) } ?: false
+                    },
+                    isVideoPlaying = { isVideo },
+                    getCurrentPosition = { player?.currentPosition ?: 0L },
+                    getDuration = { player?.duration?.coerceAtLeast(0L) ?: 0L },
+                    onSeekTo = { target -> player?.seekTo(target) },
+                    onSingleTap = {
+                        if (controlsLayout.visibility == View.VISIBLE) {
+                            handler.removeCallbacks(hideControlsRunnable)
+                            hideControlsRunnable.run()
+                        } else {
+                            resetHideTimer()
+                        }
+                    },
+                    onLongPress = { showSpeedSheet() },
+                    hideControls = {
+                        handler.removeCallbacks(hideControlsRunnable)
+                        controlsLayout.visibility = View.GONE
+                        topBar.visibility = View.GONE
+                    },
+                    resetHideTimer = { resetHideTimer() },
+                    onHoldSpeedStart = {
+                        val ctx = context ?: return@PlayerGestureController
+                        val p = player ?: return@PlayerGestureController
+                        val boost = PlayerPreferencesManager.getHoldSpeedMultiplier(ctx)
+                        holdSpeedPrevious = p.playbackParameters.speed
+                        p.setPlaybackSpeed(boost)
+                        overlay.showHoldSpeed(boost, boost)
+                    },
+                    onHoldSpeedEnd = {
+                        player?.setPlaybackSpeed(holdSpeedPrevious)
+                        overlay.hideHoldSpeed()
+                    },
+                    isActuallyPlaying = { player?.isPlaying == true },
+                    getHoldSpeedBase = {
+                        context?.let { PlayerPreferencesManager.getHoldSpeedMultiplier(it) } ?: 2.0f
+                    },
+                    onHoldSpeedChanged = { speed ->
+                        player?.setPlaybackSpeed(speed)
+                        overlay.updateHoldSpeed(speed)
+                    }
+                )
+                view.setOnTouchListener { _, event ->
+                    gestureController?.handleTouchEvent(event) ?: false
+                }
+            }
+        }
 
         if (isTv) {
             controlsLayout.visibility = View.VISIBLE
@@ -788,6 +838,7 @@ class TwinWindowPlayerFragment : Fragment() {
 
     override fun onPause() {
         super.onPause()
+        gestureController?.cancelHoldSpeed()
         player?.let {
             if (it.isPlaying) it.pause()
         }
@@ -810,6 +861,9 @@ class TwinWindowPlayerFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        gestureController?.cancelHoldSpeed()
+        gestureController = null
+        gestureOverlay = null
         handler.removeCallbacksAndMessages(null)
         player?.let {
             it.stop()

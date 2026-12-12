@@ -12961,6 +12961,9 @@ None
     <string name="player_gesture_volume">
 Обсяг
 </string>
+    <string name="player_hold_speed_hint">
+Посуньте праворуч, щоб швидше
+</string>
 
     <!-- UFM Media Player — Button Feedback Toasts -->
     <string name="pref_player_button_toasts_title">

@@ -4553,6 +4553,7 @@
     <string name="pref_player_gestures_summary">Swipe for volume, brightness, and seeking. Double-tap to seek.</string>
     <string name="player_gesture_brightness">Brightness</string>
     <string name="player_gesture_volume">Volume</string>
+    <string name="player_hold_speed_hint">Slide right for faster</string>
 
     <!-- UFM Media Player — Button Feedback Toasts -->
     <string name="pref_player_button_toasts_title">Button Feedback Toasts</string>

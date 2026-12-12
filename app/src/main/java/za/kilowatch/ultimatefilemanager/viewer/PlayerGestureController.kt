@@ -5,7 +5,9 @@ import android.graphics.Rect
 import android.media.AudioManager
 import android.os.SystemClock
 import android.provider.Settings
+import android.util.TypedValue
 import android.view.GestureDetector
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
@@ -44,7 +46,10 @@ class PlayerGestureController(
     private val onLockedTap: () -> Unit = {},
     private val onHoldSpeedStart: () -> Unit = {},
     private val onHoldSpeedEnd: () -> Unit = {},
-    private val onZoomAndPanChanged: (zoom: Float, panX: Float, panY: Float) -> Unit = { _, _, _ -> }
+    private val onZoomAndPanChanged: (zoom: Float, panX: Float, panY: Float) -> Unit = { _, _, _ -> },
+    private val isActuallyPlaying: () -> Boolean = { true },
+    private val getHoldSpeedBase: () -> Float = { 2.0f },
+    private val onHoldSpeedChanged: (Float) -> Unit = {}
 ) {
 
     private enum class GestureType {
@@ -63,6 +68,21 @@ class PlayerGestureController(
     private var panStartX = 0f
     private var panStartY = 0f
     private var isHoldSpeedActive = false
+    private var holdSpeedAnchorX = 0f
+    private var holdSpeedBase = 2.0f
+    private var holdSpeedCurrent = 2.0f
+    private val holdSpeedStepPx = TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_DIP,
+        30f,
+        activity.resources.displayMetrics
+    )
+
+    fun cancelHoldSpeed() {
+        if (!isHoldSpeedActive) return
+        isHoldSpeedActive = false
+        currentGesture = GestureType.NONE
+        onHoldSpeedEnd()
+    }
 
     fun resetZoom() {
         currentZoom = 1.0f
@@ -141,12 +161,18 @@ class PlayerGestureController(
 
         override fun onLongPress(e: MotionEvent) {
             if (isTouchInsideControls || isScreenLocked()) return
-            if (canHandleGestures() && currentGesture == GestureType.NONE) {
+            if (canHandleGestures() && isActuallyPlaying() && currentZoom <= 1.05f && currentGesture == GestureType.NONE) {
                 isHoldSpeedActive = true
                 currentGesture = GestureType.HOLD_SPEED
+                holdSpeedAnchorX = e.x
+                holdSpeedBase = getHoldSpeedBase().let {
+                    if (it.isFinite()) it.coerceIn(1.0f, PlaybackControlMath.HOLD_SPEED_MAX) else 2.0f
+                }
+                holdSpeedCurrent = holdSpeedBase
                 hideControls()
+                overlayView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 onHoldSpeedStart()
-            } else {
+            } else if (!canHandleGestures()) {
                 onLongPress()
             }
         }
@@ -158,7 +184,9 @@ class PlayerGestureController(
         activity,
         object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
             override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
-                if (isScreenLocked() || !canHandleGestures()) return false
+                if (isScreenLocked() || !canHandleGestures() || isHoldSpeedActive || currentGesture != GestureType.NONE) {
+                    return false
+                }
                 currentGesture = GestureType.PINCH
                 hideControls()
                 return true
@@ -185,6 +213,7 @@ class PlayerGestureController(
 
         // Screen lock: suppress all playback gestures and only reveal the unlock affordance on tap
         if (isScreenLocked()) {
+            cancelHoldSpeed()
             if (event.actionMasked == MotionEvent.ACTION_UP) {
                 onLockedTap()
             }
@@ -214,8 +243,8 @@ class PlayerGestureController(
             return false
         }
 
-        // Pinch-to-zoom takes priority when 2+ fingers are active
-        if (canHandleGestures()) {
+        // Pinch-to-zoom takes priority when 2+ fingers are active (unless hold-speed is already active)
+        if (canHandleGestures() && !isHoldSpeedActive) {
             scaleGestureDetector.onTouchEvent(event)
             if (scaleGestureDetector.isInProgress || currentGesture == GestureType.PINCH) {
                 if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
@@ -227,7 +256,25 @@ class PlayerGestureController(
 
         // Pass to gesture detector for single-tap, double-tap, and long-press
         val detectorHandled = gestureDetector.onTouchEvent(event)
-        if (isHoldSpeedActive) return true
+        if (isHoldSpeedActive) {
+            if (event.actionMasked == MotionEvent.ACTION_MOVE) {
+                val containerWidth = (overlayView.width.takeIf { it > 0 } ?: activity.window.decorView.width).toFloat()
+                val availableRightPx = (containerWidth - holdSpeedAnchorX).coerceAtLeast(1f)
+                val deltaX = event.x - holdSpeedAnchorX
+                val newSpeed = PlaybackControlMath.computeHoldSpeedForDrag(
+                    baseSpeed = holdSpeedBase,
+                    deltaX = deltaX,
+                    stepDistancePx = holdSpeedStepPx,
+                    availableRightPx = availableRightPx
+                )
+                if (kotlin.math.abs(newSpeed - holdSpeedCurrent) > 0.001f) {
+                    holdSpeedCurrent = newSpeed
+                    overlayView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    onHoldSpeedChanged(newSpeed)
+                }
+            }
+            return true
+        }
 
         if (!canHandleGestures()) {
             return detectorHandled

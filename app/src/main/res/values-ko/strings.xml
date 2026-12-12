@@ -12961,6 +12961,9 @@ None
     <string name="player_gesture_volume">
 용량
 </string>
+    <string name="player_hold_speed_hint">
+더 빠르게 보려면 오른쪽으로 슬라이드하세요.
+</string>
 
     <!-- UFM Media Player — Button Feedback Toasts -->
     <string name="pref_player_button_toasts_title">

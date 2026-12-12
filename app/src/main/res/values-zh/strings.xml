@@ -12961,6 +12961,9 @@ None
     <string name="player_gesture_volume">
 体积
 </string>
+    <string name="player_hold_speed_hint">
+向右滑动速度更快
+</string>
 
     <!-- UFM Media Player — Button Feedback Toasts -->
     <string name="pref_player_button_toasts_title">

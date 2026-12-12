@@ -37,6 +37,11 @@
         app:tint="@color/ufm_text_secondary"
         android:visibility="gone" />
 
+    <za.kilowatch.ultimatefilemanager.viewer.PlayerGestureOverlayView
+        android:id="@+id/gestureOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
     <LinearLayout
         android:id="@+id/bufferingLayout"
         android:layout_width="wrap_content"

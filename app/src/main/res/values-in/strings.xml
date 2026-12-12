@@ -12961,6 +12961,9 @@ Kecerahan
     <string name="player_gesture_volume">
 Volume
 </string>
+    <string name="player_hold_speed_hint">
+Geser ke kanan agar lebih cepat
+</string>
 
     <!-- UFM Media Player — Button Feedback Toasts -->
     <string name="pref_player_button_toasts_title">

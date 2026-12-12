@@ -12961,6 +12961,9 @@ None
     <string name="player_gesture_volume">
 Объем
 </string>
+    <string name="player_hold_speed_hint">
+Слайд вправо для ускорения
+</string>
 
     <!-- UFM Media Player — Button Feedback Toasts -->
     <string name="pref_player_button_toasts_title">
