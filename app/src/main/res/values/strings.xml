@@ -7228,6 +7228,12 @@
     <string name="ufm_crypto_nothing_to_decrypt">No UFM-encrypted (.ufmenc) files selected</string>
     <string name="ufm_crypto_cancelled">Operation cancelled</string>
     <string name="ufm_crypto_failed">Operation failed: %1$s</string>
+    <string name="usage_bars_label">Storage usage bars</string>
+    <string name="backup_pref_usage_bars">Storage usage bars</string>
+    <string name="usage_bars_sort_prompt_title">Sort by largest first?</string>
+    <string name="usage_bars_sort_prompt_message">Switch sort order to Size (Large to Small) so the biggest items appear at the top?</string>
+    <string name="usage_bars_sort_prompt_confirm">Sort by Size</string>
+    <string name="usage_bars_sort_prompt_keep">Keep current</string>
 </resources>
 
 

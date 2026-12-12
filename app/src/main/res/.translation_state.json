@@ -6584,7 +6584,13 @@
       "ufm_crypto_nothing_to_encrypt": "8277b92b1fe9b3fbdfac73bbfbe8aa8f96ad715ac1ab282c7283f080a7d1623c",
       "ufm_crypto_nothing_to_decrypt": "9783bf52352a2b374c895b4b6c44635caa2c983d5f6cb0b3dd2fe235ba3e523f",
       "ufm_crypto_cancelled": "d98027398ae9f3e5730b7f9014baa357c2ead976186fd00d0d47568a157ca064",
-      "ufm_crypto_failed": "98a423c1910104e6af3f14d9efc42851727fc27f8cd65c8a52af0cf8b0c7b9b3"
+      "ufm_crypto_failed": "98a423c1910104e6af3f14d9efc42851727fc27f8cd65c8a52af0cf8b0c7b9b3",
+      "usage_bars_label": "5239e2c878610d11948fe3137bd14518b4a8b402ca5d7ab59c3431ee39076960",
+      "backup_pref_usage_bars": "5239e2c878610d11948fe3137bd14518b4a8b402ca5d7ab59c3431ee39076960",
+      "usage_bars_sort_prompt_title": "587d09ddc1131874233f2914157c2e7af03e1c52d98b1c239769be8b7ac96a45",
+      "usage_bars_sort_prompt_message": "5070a08d4a6f112e3cd6742883f18390bee38af44c2f809071e80def865386be",
+      "usage_bars_sort_prompt_confirm": "9befc92892dcdedb99e459d6f4620cc5d167c917976d9928f5b04334f75a2771",
+      "usage_bars_sort_prompt_keep": "1c215e3e8c7c07a3c9f0c810e2f1ac8f9cb57df80a6fdf5ab15c7bd5b5927dfb"
     },
     "strings_policy.xml": {
       "policy_app_name": "d5812d4b4f8c66684050d9c3b2ad411c2f2e4dfb4645af8ac6c6deadb65724b9",

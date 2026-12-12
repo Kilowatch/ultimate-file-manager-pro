@@ -546,6 +546,7 @@ object SortFilterPreferenceManager {
      * MUST be called from [kotlinx.coroutines.Dispatchers.IO].
      */
     fun clearFolderSpecific(context: Context, key: String) {
+        UsageBarsHelper.clearFolderKey(context, key) // also drop the usage-bars override
         folderCache.remove(key)
         labelCache.remove(key)
         isNetworkCache.remove(key)
@@ -603,6 +604,7 @@ object SortFilterPreferenceManager {
      * MUST be called from [kotlinx.coroutines.Dispatchers.IO].
      */
     fun clearAllFolderSpecific(context: Context) {
+        UsageBarsHelper.clearAllFolders(context)
         folderCache.clear()
         labelCache.clear()
         isNetworkCache.clear()
@@ -779,7 +781,7 @@ object SortFilterPreferenceManager {
     ): Comparator<java.io.File> {
         val secondaryComparator: Comparator<java.io.File> = when (state.sortMode) {
             SortFilterSheet.SortMode.NAME -> compareBy(NaturalSort.order) { f: java.io.File -> f.name }
-            SortFilterSheet.SortMode.SIZE -> compareBy { f: java.io.File -> if (f.isDirectory) 0L else f.length() }
+            SortFilterSheet.SortMode.SIZE -> compareBy { f: java.io.File -> if (f.isDirectory) (UsageBarsHelper.sortSizeCache[f.absolutePath] ?: 0L) else f.length() } // folders use indexed recursive size when available
             SortFilterSheet.SortMode.DATE -> compareBy { f: java.io.File -> f.lastModified() }
             SortFilterSheet.SortMode.TYPE -> compareBy<java.io.File> { getFileTypeCategoryRank(it.extension) }
                 .thenBy(String.CASE_INSENSITIVE_ORDER) { it.extension }

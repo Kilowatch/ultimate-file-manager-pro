@@ -8277,6 +8277,24 @@ Operacja anulowana
     <string name="ufm_crypto_failed">
 Operacja nie powiodła się: %1$s
 </string>
+    <string name="usage_bars_label">
+Paski wykorzystania pamięci
+</string>
+    <string name="backup_pref_usage_bars">
+Paski wykorzystania pamięci
+</string>
+    <string name="usage_bars_sort_prompt_title">
+Sortować najpierw według największego?
+</string>
+    <string name="usage_bars_sort_prompt_message">
+Zmień kolejność sortowania na Rozmiar (duży na mały), aby największe elementy pojawiały się na górze?
+</string>
+    <string name="usage_bars_sort_prompt_confirm">
+Sortuj według rozmiaru
+</string>
+    <string name="usage_bars_sort_prompt_keep">
+Bądź na bieżąco
+</string>
 </resources>
 
 

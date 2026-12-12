@@ -20466,6 +20466,24 @@ Operasi dibatalkan
     <string name="ufm_crypto_failed">
 Operasi gagal: %1$s
 </string>
+    <string name="usage_bars_label">
+Bilah penggunaan penyimpanan
+</string>
+    <string name="backup_pref_usage_bars">
+Bilah penggunaan penyimpanan
+</string>
+    <string name="usage_bars_sort_prompt_title">
+Urutkan berdasarkan yang terbesar terlebih dahulu?
+</string>
+    <string name="usage_bars_sort_prompt_message">
+Ganti urutan pengurutan ke Ukuran (Besar ke Kecil) sehingga item terbesar muncul di atas?
+</string>
+    <string name="usage_bars_sort_prompt_confirm">
+Urutkan berdasarkan Ukuran
+</string>
+    <string name="usage_bars_sort_prompt_keep">
+Tetap terkini
+</string>
 </resources>
 
 

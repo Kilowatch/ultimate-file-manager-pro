@@ -20160,6 +20160,24 @@ Bewerking geannuleerd
     <string name="ufm_crypto_failed">
 Bewerking mislukt: %1$s
 </string>
+    <string name="usage_bars_label">
+Balken voor opslaggebruik
+</string>
+    <string name="backup_pref_usage_bars">
+Balken voor opslaggebruik
+</string>
+    <string name="usage_bars_sort_prompt_title">
+Eerst sorteren op grootste?
+</string>
+    <string name="usage_bars_sort_prompt_message">
+Sorteervolgorde wijzigen naar Grootte (groot naar klein), zodat de grootste items bovenaan verschijnen?
+</string>
+    <string name="usage_bars_sort_prompt_confirm">
+Sorteer op maat
+</string>
+    <string name="usage_bars_sort_prompt_keep">
+Blijf actueel
+</string>
 </resources>
 
 

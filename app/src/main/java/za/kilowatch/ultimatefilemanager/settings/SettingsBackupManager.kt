@@ -306,6 +306,7 @@ object SettingsBackupManager {
         add("ufm_view_style_prefs_v2",   context.getString(R.string.backup_pref_view_styles))
         add("checksum_prefs",          context.getString(R.string.backup_pref_checksum))
         add("ufm_recents_prefs",         context.getString(R.string.recent_files_title))
+        add("usage_bars_prefs",          context.getString(R.string.backup_pref_usage_bars))
         if (!za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(context)) {
             add("tabs_preferences",          context.getString(R.string.backup_pref_tabs))
             add("root_preferences",          context.getString(R.string.backup_pref_root))
@@ -682,6 +683,7 @@ object SettingsBackupManager {
                 "tabs_preferences"          to R.string.backup_pref_tabs,
                 "root_preferences"          to R.string.backup_pref_root,
                 "floating_bar_prefs"        to R.string.backup_pref_floating_bar,
+                "usage_bars_prefs"          to R.string.backup_pref_usage_bars,
                 "ufm_tv_server_prefs"       to R.string.backup_pref_tv_server,
                 "ufm_foss_update_prefs"     to R.string.backup_pref_foss_update,
                 "grid_text_position_prefs"  to R.string.backup_pref_grid_text_position,

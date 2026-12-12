@@ -141,6 +141,24 @@ interface FileIndexDao {
     """)
     suspend fun getFolderTotalSize(storageId: String, folderPath: String): Long?
 
+    /**
+     * Storage Usage Bars: aggregates indexed FILE sizes under [parentPath], grouped by the
+     * immediate child segment. For a direct file the segment is the file name (1 row);
+     * for a folder it is the folder name (sum of all descendant files).
+     * [globPrefix] must be the GLOB-escaped parent path followed by a slash and a star wildcard (GLOB is case-sensitive, like Android filesystems).
+     * [prefixLen] is parentPath.length + 2 (1-based start of the child segment).
+     */
+    @Query("""
+        SELECT substr(path, :prefixLen, instr(substr(path, :prefixLen) || '/', '/') - 1) AS childName,
+               COALESCE(SUM(size), 0) AS totalSize,
+               COUNT(*) AS fileCount
+        FROM file_index
+        WHERE storageId = :storageId
+          AND isDirectory = 0
+          AND path GLOB :globPrefix
+        GROUP BY childName
+    """)
+    suspend fun getChildUsage(storageId: String, globPrefix: String, prefixLen: Int): List<ChildUsageRow>
     @Query("SELECT path FROM file_index WHERE folderPath = :folderPath")
     suspend fun getIndexedPathsInFolder(folderPath: String): List<String>
 
@@ -693,3 +711,10 @@ data class DuplicateGroupSummary(val hash: String, val fileCount: Long, val tota
 data class JunkAggregate(val totalSize: Long, val fileCount: Long)
 
 data class AppStorageAggregate(val totalSize: Long, val fileCount: Long)
+
+/** Result row for [FileIndexDao.getChildUsage]. */
+data class ChildUsageRow(
+    val childName: String,
+    val totalSize: Long,
+    val fileCount: Int
+)

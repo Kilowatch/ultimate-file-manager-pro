@@ -3162,6 +3162,7 @@ class FileBrowserFragment : Fragment() {
 
         val pathStr = SafFile.cleanSafPath(directory.absolutePath)
         updateActiveFolderWatch(pathStr)
+        refreshUsageBars(pathStr)
         var targetDir: File = directory
         val canUseRoot = directory is RootFile ||
                 (za.kilowatch.ultimatefilemanager.settings.RootPreferenceManager.isRootEnabled(ctx) &&
@@ -3740,6 +3741,7 @@ class FileBrowserFragment : Fragment() {
             dateFilter = currentDateFilter,
             sizeFilter = currentSizeFilter
         )
+        if (state.sortMode == SortFilterSheet.SortMode.SIZE) context?.let { UsageBarsHelper.primeSortSizes(it, tagFiltered) }
         val fileComparator = SortFilterPreferenceManager.getFileComparator(state, context, directoriesFirst = true)
         return tagFiltered.sortedWith(fileComparator)
     }
@@ -4556,6 +4558,33 @@ class FileBrowserFragment : Fragment() {
         dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
     }
 
+    // --- Storage Usage Bars -------------------------------------------------
+    private var usageBarsJob: kotlinx.coroutines.Job? = null
+
+    /**
+     * Enables/disables usage bars for [path]. Active only when the user enabled the feature
+     * (global or per-folder) AND the storage is fully indexed. Room work runs on IO.
+     */
+    private fun refreshUsageBars(path: String) {
+        usageBarsJob?.cancel()
+        if (::fileAdapter.isInitialized) fileAdapter.resetUsageBars() // drop stale stats from the previous directory
+        val appCtx = context ?: return
+        val active = !path.startsWith("saf://") &&
+            UsageBarsHelper.isEnabled(appCtx, path) && UsageBarsHelper.isIndexed(path)
+        if (!active) {
+            if (::fileAdapter.isInitialized) fileAdapter.setUsageStats(false, emptyMap())
+            return
+        }
+        usageBarsJob = viewLifecycleOwner.lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val stats = try { UsageBarsHelper.load(appCtx, path) } catch (_: Exception) { emptyMap() }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                // Discard results if the user navigated away meanwhile
+                if (currentDir.absolutePath.trimEnd('/') == path.trimEnd('/')) {
+                    if (::fileAdapter.isInitialized) fileAdapter.setUsageStats(true, stats, path)
+                }
+            }
+        }
+    }
     private fun showSortFilterSheet() {
         val ctx = context ?: return
         val sheet = SortFilterSheet()
@@ -4592,7 +4621,15 @@ class FileBrowserFragment : Fragment() {
         sheet.currentViewMode = activeState?.viewMode
         sheet.currentIsRecursive = activeState?.isRecursive ?: false
 
+        // Storage Usage Bars toggle: only offered on indexed storage
+        sheet.usageBarsAvailable = !isSearchActive && UsageBarsHelper.isIndexed(currentDir.absolutePath)
+        sheet.currentUsageBars = UsageBarsHelper.isEnabled(ctx, currentDir.absolutePath)
+
         sheet.onApply = { mode, order, filter, dateFilter, sizeFilter, showHidden, groupByDate, tags, scope, selectedViewMode, isRecursive, showExtensions ->
+            if (sheet.usageBarsAvailable) {
+                UsageBarsHelper.save(ctx, currentDir.absolutePath, scope == SortFilterSheet.Scope.FOLDER, sheet.chosenUsageBars, sheet.pendingPrevSort)
+                refreshUsageBars(currentDir.absolutePath)
+            }
             sortMode = mode
             sortOrder = order
             filterType = filter

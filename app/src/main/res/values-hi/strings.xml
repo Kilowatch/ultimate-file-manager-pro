@@ -20443,6 +20443,24 @@ HW+ (कॉपी)
     <string name="ufm_crypto_failed">
 ऑपरेशन विफल: %1$s
 </string>
+    <string name="usage_bars_label">
+भंडारण उपयोग पट्टियाँ
+</string>
+    <string name="backup_pref_usage_bars">
+भंडारण उपयोग पट्टियाँ
+</string>
+    <string name="usage_bars_sort_prompt_title">
+सबसे पहले सबसे बड़े के अनुसार क्रमबद्ध करें?
+</string>
+    <string name="usage_bars_sort_prompt_message">
+क्रमबद्ध क्रम को आकार (बड़े से छोटे) में बदलें ताकि सबसे बड़े आइटम शीर्ष पर दिखाई दें?
+</string>
+    <string name="usage_bars_sort_prompt_confirm">
+आकार के अनुसार छंटाई करें
+</string>
+    <string name="usage_bars_sort_prompt_keep">
+अद्यतन बनाए रखें
+</string>
 </resources>
 
 

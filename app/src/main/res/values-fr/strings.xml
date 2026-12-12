@@ -20442,6 +20442,24 @@ Opération annulée
     <string name="ufm_crypto_failed">
 Échec de l\'opération : %1$s
 </string>
+    <string name="usage_bars_label">
+Barres d\'utilisation du stockage
+</string>
+    <string name="backup_pref_usage_bars">
+Barres d\'utilisation du stockage
+</string>
+    <string name="usage_bars_sort_prompt_title">
+Trier par le plus grand en premier ?
+</string>
+    <string name="usage_bars_sort_prompt_message">
+Changer l\'ordre de tri sur Taille (Grand à Petit) pour que les éléments les plus gros apparaissent en haut ?
+</string>
+    <string name="usage_bars_sort_prompt_confirm">
+Trier par taille
+</string>
+    <string name="usage_bars_sort_prompt_keep">
+Restez à jour
+</string>
 </resources>
 
 

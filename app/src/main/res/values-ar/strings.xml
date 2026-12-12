@@ -20468,6 +20468,24 @@ MPV برو
     <string name="ufm_crypto_failed">
 فشلت العملية: %1$s
 </string>
+    <string name="usage_bars_label">
+أشرطة استخدام التخزين
+</string>
+    <string name="backup_pref_usage_bars">
+أشرطة استخدام التخزين
+</string>
+    <string name="usage_bars_sort_prompt_title">
+الترتيب حسب الأكبر أولا؟
+</string>
+    <string name="usage_bars_sort_prompt_message">
+هل تريد تبديل ترتيب الفرز إلى الحجم (كبير إلى صغير) بحيث تظهر العناصر الأكبر في الأعلى؟
+</string>
+    <string name="usage_bars_sort_prompt_confirm">
+فرز حسب الحجم
+</string>
+    <string name="usage_bars_sort_prompt_keep">
+حافظ على التيار
+</string>
 </resources>
 
 

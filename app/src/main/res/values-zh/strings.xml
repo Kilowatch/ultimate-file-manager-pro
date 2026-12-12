@@ -20465,6 +20465,24 @@ HDR 色调映射
     <string name="ufm_crypto_failed">
 操作失败：%1$s
 </string>
+    <string name="usage_bars_label">
+存储使用栏
+</string>
+    <string name="backup_pref_usage_bars">
+存储使用栏
+</string>
+    <string name="usage_bars_sort_prompt_title">
+按最大的先排序？
+</string>
+    <string name="usage_bars_sort_prompt_message">
+将排序顺序切换为“大小”（从大到小），以便最大的项目出现在顶部？
+</string>
+    <string name="usage_bars_sort_prompt_confirm">
+按尺寸排序
+</string>
+    <string name="usage_bars_sort_prompt_keep">
+保持最新状态
+</string>
 </resources>
 
 

@@ -20465,6 +20465,24 @@ Operação cancelada
     <string name="ufm_crypto_failed">
 Falha na operação: %1$s
 </string>
+    <string name="usage_bars_label">
+Barras de uso de armazenamento
+</string>
+    <string name="backup_pref_usage_bars">
+Barras de uso de armazenamento
+</string>
+    <string name="usage_bars_sort_prompt_title">
+Classificar primeiro pelo maior?
+</string>
+    <string name="usage_bars_sort_prompt_message">
+Mudar a ordem de classificação para Tamanho (Grande para Pequeno) para que os itens maiores apareçam no topo?
+</string>
+    <string name="usage_bars_sort_prompt_confirm">
+Classificar por tamanho
+</string>
+    <string name="usage_bars_sort_prompt_keep">
+Mantenha-se atualizado
+</string>
 </resources>
 
 

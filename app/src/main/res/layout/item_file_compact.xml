@@ -14,6 +14,15 @@
     android:clickable="true"
     android:focusable="true"
     android:background="@drawable/selector_tv_list_item">
+    <!-- Usage-bars wash: very low opacity tint scaled horizontally by percentage (hidden unless Storage Usage Bars active) -->
+    <View
+        android:id="@+id/viewUsageWash"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_usage_wash"
+        android:visibility="gone"
+        android:importantForAccessibility="no"
+        android:focusable="false" />
 
     <LinearLayout
         android:id="@+id/layoutFileRow"
@@ -169,9 +178,35 @@
                 android:visibility="gone"
                 tools:text="65% used · 14.2 GB free"
                 tools:visibility="visible" />
+            <!-- Usage bar: thin rounded bar, 0..1000 scale (hidden unless Storage Usage Bars active) -->
+            <ProgressBar
+                android:id="@+id/barUsage"
+                style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="4dp"
+                android:layout_marginTop="4dp"
+                android:max="1000"
+                android:progressDrawable="@drawable/usage_bar_progress"
+                android:visibility="gone"
+                android:importantForAccessibility="no"
+                android:focusable="false" />
 
         </LinearLayout>
 
+                <!-- Usage percentage pill (tabular numbers so values align down the list) -->
+        <TextView
+            android:id="@+id/txtUsagePercent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/margin_sm"
+            android:fontFeatureSettings="tnum"
+            android:textSize="12sp"
+            android:fontFamily="sans-serif-medium"
+            android:visibility="gone"
+            android:importantForAccessibility="no"
+            android:focusable="false"
+            tools:text="42.5%"
+            tools:visibility="visible" />
         <!-- Size -->
         <TextView
             android:id="@+id/txtFileSize"

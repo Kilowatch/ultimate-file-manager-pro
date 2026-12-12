@@ -20466,6 +20466,24 @@ UFM 암호화(.ufmenc) 파일이 선택되지 않았습니다.
     <string name="ufm_crypto_failed">
 작업 실패: %1$s
 </string>
+    <string name="usage_bars_label">
+저장용량 사용량 막대
+</string>
+    <string name="backup_pref_usage_bars">
+저장용량 사용량 막대
+</string>
+    <string name="usage_bars_sort_prompt_title">
+가장 큰 것부터 정렬하시겠습니까?
+</string>
+    <string name="usage_bars_sort_prompt_message">
+정렬 순서를 크기(큰 것에서 작은 것)로 전환하여 가장 큰 항목이 맨 위에 표시되도록 하시겠습니까?
+</string>
+    <string name="usage_bars_sort_prompt_confirm">
+크기별로 정렬
+</string>
+    <string name="usage_bars_sort_prompt_keep">
+최신 상태 유지
+</string>
 </resources>
 
 

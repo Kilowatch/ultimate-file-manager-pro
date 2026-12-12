@@ -44,6 +44,13 @@ class SortFilterSheet : BottomSheetDialogFragment() {
     var currentShowHidden = false
     var currentGroupByDate = false
     var currentShowExtensions = true
+    /** Storage Usage Bars: toggle only offered when the current storage is indexed. */
+    var usageBarsAvailable = false
+    var currentUsageBars = false
+    /** Value chosen in the sheet; read by onApply handlers (avoids changing the callback signature). */
+    var chosenUsageBars = false
+    /** Sort mode/order active before switching to Size via the usage-bars prompt, restored on disable. */
+    var pendingPrevSort: Pair<SortMode, SortOrder>? = null
     var activeTags: Set<String> = emptySet()
 
     var currentFolderKey: String? = null
@@ -315,6 +322,61 @@ class SortFilterSheet : BottomSheetDialogFragment() {
             chipExtensionsHide?.isChecked = true
         }
 
+        // Storage Usage Bars chips (section hidden unless storage is indexed)
+        val layoutUsageBars = view.findViewById<android.view.View?>(R.id.layoutUsageBars)
+        val cgUsageBars = view.findViewById<ChipGroup?>(R.id.cgUsageBars)
+        chosenUsageBars = currentUsageBars
+        pendingPrevSort = if (currentUsageBars && currentFolderDisplayPath.isNotEmpty()) {
+            UsageBarsHelper.getPreviousSort(requireContext(), currentFolderDisplayPath)
+        } else null
+        if (usageBarsAvailable && layoutUsageBars != null) {
+            layoutUsageBars.visibility = View.VISIBLE
+            if (currentUsageBars) view.findViewById<Chip?>(R.id.chipUsageBarsOn)?.isChecked = true
+            else view.findViewById<Chip?>(R.id.chipUsageBarsOff)?.isChecked = true
+
+            // Offer to switch to Size (Large to Small) via UFMStandard dialog, or restore previous sort when turned off
+            cgUsageBars?.setOnCheckedStateChangeListener { _, checkedIds ->
+                if (checkedIds.contains(R.id.chipUsageBarsOn)) {
+                    if (cgSort.checkedChipId != R.id.chipSortSize || cgOrder.checkedChipId != R.id.chipDescending) {
+                        val prevMode = when (cgSort.checkedChipId) {
+                            R.id.chipSortSize -> SortMode.SIZE
+                            R.id.chipSortDate -> SortMode.DATE
+                            R.id.chipSortType -> SortMode.TYPE
+                            else -> SortMode.NAME
+                        }
+                        val prevOrder = if (cgOrder.checkedChipId == R.id.chipDescending) SortOrder.DESC else SortOrder.ASC
+                        za.kilowatch.ultimatefilemanager.ui.UfmDialogHelper.showConfirmation(
+                            context = requireContext(),
+                            title = getString(R.string.usage_bars_sort_prompt_title),
+                            message = getString(R.string.usage_bars_sort_prompt_message),
+                            iconRes = R.drawable.ic_analyzer,
+                            positiveText = getString(R.string.usage_bars_sort_prompt_confirm),
+                            negativeText = getString(R.string.usage_bars_sort_prompt_keep),
+                            onPositive = {
+                                pendingPrevSort = prevMode to prevOrder
+                                chipSize.isChecked = true
+                                chipDesc.isChecked = true
+                                updateOrderChipLabels(SortMode.SIZE)
+                            }
+                        )
+                    }
+                } else if (checkedIds.contains(R.id.chipUsageBarsOff)) {
+                    // Restore the previous sort mode/order if it was switched by the usage-bars prompt
+                    pendingPrevSort?.let { (prevMode, prevOrder) ->
+                        when (prevMode) {
+                            SortMode.NAME -> chipName.isChecked = true
+                            SortMode.SIZE -> chipSize.isChecked = true
+                            SortMode.DATE -> chipDate.isChecked = true
+                            SortMode.TYPE -> chipType.isChecked = true
+                        }
+                        if (prevOrder == SortOrder.DESC) chipDesc.isChecked = true else chipAsc.isChecked = true
+                        updateOrderChipLabels(prevMode)
+                        pendingPrevSort = null
+                    }
+                }
+            }
+        }
+
         // Populate Tags filter section if tags exist (Mobile Only)
         val layoutTags = view.findViewById<android.widget.LinearLayout>(R.id.layoutTagsFilter)
         val cgTags = view.findViewById<ChipGroup>(R.id.chipGroupTags)
@@ -391,6 +453,10 @@ class SortFilterSheet : BottomSheetDialogFragment() {
             val showExtensions = when (cgFileExtensions?.checkedChipId) {
                 R.id.chipExtensionsHide -> false
                 else -> true
+            }
+            chosenUsageBars = if (usageBarsAvailable && cgUsageBars != null) cgUsageBars.checkedChipId == R.id.chipUsageBarsOn else currentUsageBars
+            if (!chosenUsageBars || sortMode != SortMode.SIZE || sortOrder != SortOrder.DESC) {
+                pendingPrevSort = null
             }
             val selectedTags = mutableSetOf<String>()
             if (layoutTags?.visibility == View.VISIBLE) {

@@ -20466,6 +20466,24 @@ Zip &amp; Encrypt
     <string name="ufm_crypto_failed">
 Помилка операції: %1$s
 </string>
+    <string name="usage_bars_label">
+Індикатори використання сховища
+</string>
+    <string name="backup_pref_usage_bars">
+Індикатори використання сховища
+</string>
+    <string name="usage_bars_sort_prompt_title">
+Сортувати спочатку за найбільшим?
+</string>
+    <string name="usage_bars_sort_prompt_message">
+Змінити порядок сортування на розмір (від великого до малого), щоб найбільші елементи відображалися вгорі?
+</string>
+    <string name="usage_bars_sort_prompt_confirm">
+Сортувати за розміром
+</string>
+    <string name="usage_bars_sort_prompt_keep">
+Будьте в курсі
+</string>
 </resources>
 
 

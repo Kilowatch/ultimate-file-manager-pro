@@ -20449,6 +20449,24 @@ Vorgang abgebrochen
     <string name="ufm_crypto_failed">
 Vorgang fehlgeschlagen: %1$s
 </string>
+    <string name="usage_bars_label">
+Speichernutzungsbalken
+</string>
+    <string name="backup_pref_usage_bars">
+Speichernutzungsbalken
+</string>
+    <string name="usage_bars_sort_prompt_title">
+Zuerst nach dem Größten sortieren?
+</string>
+    <string name="usage_bars_sort_prompt_message">
+Sortierreihenfolge auf „Größe“ ändern (von groß auf klein), sodass die größten Elemente oben angezeigt werden?
+</string>
+    <string name="usage_bars_sort_prompt_confirm">
+Nach Größe sortieren
+</string>
+    <string name="usage_bars_sort_prompt_keep">
+Bleiben Sie auf dem Laufenden
+</string>
 </resources>
 
 

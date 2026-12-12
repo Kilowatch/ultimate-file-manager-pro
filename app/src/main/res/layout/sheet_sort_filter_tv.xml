@@ -301,6 +301,46 @@
                 </com.google.android.material.chip.ChipGroup>
             </LinearLayout>
 
+            <!-- Storage Usage Bars (shown only on indexed storage) -->
+            <LinearLayout
+                android:id="@+id/layoutUsageBars"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginBottom="12dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/usage_bars_label"
+                    android:textColor="@color/ufm_text_secondary"
+                    android:textSize="12sp"
+                    android:layout_marginBottom="6dp" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/cgUsageBars"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:singleSelection="true"
+                    app:selectionRequired="true">
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipUsageBarsOn"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_twin_window_startup_subtitle_on"
+                        android:focusable="true" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipUsageBarsOff"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_twin_window_startup_subtitle_off"
+                        android:focusable="true" />
+                </com.google.android.material.chip.ChipGroup>
+            </LinearLayout>
+
             <!-- Folder Mode (shown only for folder scope) -->
             <LinearLayout
                 android:id="@+id/layoutFolderModeSection"

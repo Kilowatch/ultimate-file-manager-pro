@@ -20466,6 +20466,24 @@ HDR-тонирование
     <string name="ufm_crypto_failed">
 Операция не удалась: %1$s
 </string>
+    <string name="usage_bars_label">
+Индикаторы использования хранилища
+</string>
+    <string name="backup_pref_usage_bars">
+Индикаторы использования хранилища
+</string>
+    <string name="usage_bars_sort_prompt_title">
+Сортировать по величине в первую очередь?
+</string>
+    <string name="usage_bars_sort_prompt_message">
+Изменить порядок сортировки на Размер (от большого к маленькому), чтобы самые большие элементы отображались вверху?
+</string>
+    <string name="usage_bars_sort_prompt_confirm">
+Сортировать по размеру
+</string>
+    <string name="usage_bars_sort_prompt_keep">
+Будьте в курсе
+</string>
 </resources>
 
 

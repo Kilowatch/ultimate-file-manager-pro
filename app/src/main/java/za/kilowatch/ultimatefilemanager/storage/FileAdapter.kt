@@ -73,6 +73,7 @@ class FileAdapter(
 
         const val PAYLOAD_METADATA = "payload_metadata"
         const val PAYLOAD_SELECTION = "payload_selection"
+        const val PAYLOAD_USAGE = "payload_usage"
 
         data class FileMeta(val isDirectory: Boolean, val size: Long, val lastModified: Long)
 
@@ -399,6 +400,29 @@ class FileAdapter(
     private var showHidden: Boolean = false
     private val childCountCache = mutableMapOf<String, Int>()
     private val folderSizeCache = mutableMapOf<String, Long>()
+
+    // --- Storage Usage Bars ---
+    /** Stats keyed by absolute child path; only consulted when [usageBarsActive] is true. */
+    private var usageStats: Map<String, DirectoryUsageStats> = emptyMap()
+    /** True only for an indexed directory with the feature enabled (never for grid mode). */
+    private var usageBarsActive = false
+    /** Directory the stats belong to; rows outside it (flat/recursive/search lists) hide the bar. */
+    private var usageParentPath: String? = null
+
+    /** Silently clears stale stats when navigating (the following submitList rebinds rows). */
+    fun resetUsageBars() { usageBarsActive = false; usageStats = emptyMap() }
+
+    /**
+     * Updates usage-bar state. Uses a payload so only bar/pill/wash views rebind
+     * (no icon flicker, scroll position preserved).
+     */
+    fun setUsageStats(active: Boolean, stats: Map<String, DirectoryUsageStats>, parentPath: String? = null) {
+        usageParentPath = parentPath?.trimEnd('/')
+        if (!active && !usageBarsActive) return
+        usageBarsActive = active
+        usageStats = if (active) stats else emptyMap()
+        if (itemCount > 0) notifyItemRangeChanged(0, itemCount, PAYLOAD_USAGE)
+    }
     private var childCountJob: Job? = null
 
     /**
@@ -926,6 +950,7 @@ class FileAdapter(
             holder.bind(item)
         } else if (holder is FileViewHolder && item is ListItem.FileEntry) {
             holder.bind(item.javaFile)
+            holder.bindUsage(item.javaFile)
         }
     }
 
@@ -934,6 +959,12 @@ class FileAdapter(
             if (payloads.contains(PAYLOAD_METADATA)) {
                 if (holder is FileViewHolder) {
                     holder.bindMetadataOnly(items.getOrNull(position) as? ListItem.FileEntry)
+                    return
+                }
+            }
+            if (payloads.contains(PAYLOAD_USAGE)) {
+                if (holder is FileViewHolder) {
+                    holder.bindUsage((items.getOrNull(position) as? ListItem.FileEntry)?.javaFile)
                     return
                 }
             }
@@ -1085,6 +1116,65 @@ class FileAdapter(
             imgAppBadge?.visibility = View.GONE
             hasLoadedThumbnail = false
             boundFile = null
+        }
+
+        // Storage Usage Bars views (null in layouts that do not include them, e.g. grid)
+        private val viewUsageWash: View? = itemView.findViewById(R.id.viewUsageWash)
+        private val barUsage: android.widget.ProgressBar? = itemView.findViewById(R.id.barUsage)
+        private val txtUsagePercent: TextView? = itemView.findViewById(R.id.txtUsagePercent)
+        private var usageSuffix: String? = null
+
+        /**
+         * Binds (or explicitly hides, for recycling safety) the usage bar, percentage pill and wash.
+         */
+        fun bindUsage(fileArg: File?) {
+            val file = fileArg ?: boundFile
+            // Always restore the original content description first
+            usageSuffix?.let { sfx ->
+                val cd = itemView.contentDescription?.toString()
+                if (cd != null && cd.endsWith(", $sfx")) itemView.contentDescription = cd.removeSuffix(", $sfx")
+            }
+            usageSuffix = null
+            if (!usageBarsActive || file == null || ViewModeManager.isGrid(viewMode) || barUsage == null || txtUsagePercent == null) {
+                viewUsageWash?.visibility = View.GONE
+                barUsage?.visibility = View.GONE
+                txtUsagePercent?.visibility = View.GONE
+                return
+            }
+            val parentOk = usageParentPath == null || file.parent?.trimEnd('/') == usageParentPath
+            if (!parentOk) {
+                viewUsageWash?.visibility = View.GONE; barUsage.visibility = View.GONE; txtUsagePercent.visibility = View.GONE
+                return
+            }
+            val stats = usageStats[file.absolutePath]
+            val isEmptyDir = stats == null && file.isDirectoryCached() && (childCountCache[file.absolutePath] ?: -1) == 0
+            val percent = stats?.percent ?: 0f
+            val text = when {
+                stats != null -> UsageBarsHelper.formatPercent(stats.percent, stats.size)
+                isEmptyDir -> "0.0%"
+                else -> "\u2014" // stale/unindexed: not in index yet
+            }
+            val color = when {
+                stats == null -> androidx.core.content.ContextCompat.getColor(itemView.context, R.color.mobile_text_secondary)
+                percent >= 50f -> 0xFFFFA000.toInt() // high usage: warm amber
+                percent >= 10f -> com.google.android.material.color.MaterialColors.getColor(itemView, androidx.appcompat.R.attr.colorPrimary)
+                else -> androidx.core.content.ContextCompat.getColor(itemView.context, R.color.mobile_text_secondary)
+            }
+            barUsage.progress = (percent * 10f).toInt().coerceIn(0, 1000) // 0..1000 for sub-1% precision
+            barUsage.progressTintList = android.content.res.ColorStateList.valueOf(color)
+            barUsage.visibility = View.VISIBLE
+            txtUsagePercent.text = text
+            txtUsagePercent.setTextColor(color)
+            txtUsagePercent.visibility = View.VISIBLE
+            viewUsageWash?.let { wash ->
+                wash.backgroundTintList = android.content.res.ColorStateList.valueOf(androidx.core.graphics.ColorUtils.setAlphaComponent(color, 26)) // ~10% opacity
+                wash.pivotX = 0f
+                wash.scaleX = (percent / 100f).coerceIn(0f, 1f)
+                wash.visibility = if (percent > 0f) View.VISIBLE else View.GONE
+            }
+            // TalkBack: append percentage only while the feature is active
+            itemView.contentDescription = "${itemView.contentDescription ?: file.name}, $text"
+            usageSuffix = text
         }
 
         fun bindMetadataOnly(item: ListItem.FileEntry?) {

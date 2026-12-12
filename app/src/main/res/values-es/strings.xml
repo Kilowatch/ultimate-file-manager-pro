@@ -20474,6 +20474,24 @@ Operación cancelada
     <string name="ufm_crypto_failed">
 Operación fallida: %1$s
 </string>
+    <string name="usage_bars_label">
+Barras de uso de almacenamiento
+</string>
+    <string name="backup_pref_usage_bars">
+Barras de uso de almacenamiento
+</string>
+    <string name="usage_bars_sort_prompt_title">
+¿Ordenar primero por el más grande?
+</string>
+    <string name="usage_bars_sort_prompt_message">
+¿Cambiar el orden de clasificación a Tamaño (de grande a pequeño) para que los elementos más grandes aparezcan en la parte superior?
+</string>
+    <string name="usage_bars_sort_prompt_confirm">
+Ordenar por tamaño
+</string>
+    <string name="usage_bars_sort_prompt_keep">
+Mantenerse actualizado
+</string>
 </resources>
 
 

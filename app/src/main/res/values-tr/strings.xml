@@ -20466,6 +20466,24 @@ UFM şifreli (.ufmenc) dosya seçilmedi
     <string name="ufm_crypto_failed">
 İşlem başarısız oldu: %1$s
 </string>
+    <string name="usage_bars_label">
+Depolama alanı kullanım çubukları
+</string>
+    <string name="backup_pref_usage_bars">
+Depolama alanı kullanım çubukları
+</string>
+    <string name="usage_bars_sort_prompt_title">
+Önce en büyüğüne göre sırala?
+</string>
+    <string name="usage_bars_sort_prompt_message">
+En büyük öğelerin en üstte görünmesi için sıralama düzenini Boyut (Büyükten Küçüğe) olarak değiştirilsin mi?
+</string>
+    <string name="usage_bars_sort_prompt_confirm">
+Boyuta Göre Sırala
+</string>
+    <string name="usage_bars_sort_prompt_keep">
+Güncelliği koru
+</string>
 </resources>
 
 

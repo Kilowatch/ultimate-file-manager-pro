@@ -20416,6 +20416,24 @@ Operazione annullata
     <string name="ufm_crypto_failed">
 Operazione non riuscita: %1$s
 </string>
+    <string name="usage_bars_label">
+Barre di utilizzo dello spazio di archiviazione
+</string>
+    <string name="backup_pref_usage_bars">
+Barre di utilizzo dello spazio di archiviazione
+</string>
+    <string name="usage_bars_sort_prompt_title">
+Ordinare prima in base al più grande?
+</string>
+    <string name="usage_bars_sort_prompt_message">
+Cambiare l\'ordinamento in Dimensioni (da grande a piccolo) in modo che gli elementi più grandi vengano visualizzati in alto?
+</string>
+    <string name="usage_bars_sort_prompt_confirm">
+Ordina per dimensione
+</string>
+    <string name="usage_bars_sort_prompt_keep">
+Tieniti aggiornato
+</string>
 </resources>
 
 

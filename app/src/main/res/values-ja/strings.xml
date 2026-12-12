@@ -20467,6 +20467,24 @@ UFM 暗号化 (.ufmenc) ファイルが選択されていません
     <string name="ufm_crypto_failed">
 操作が失敗しました: %1$s
 </string>
+    <string name="usage_bars_label">
+ストレージ使用量バー
+</string>
+    <string name="backup_pref_usage_bars">
+ストレージ使用量バー
+</string>
+    <string name="usage_bars_sort_prompt_title">
+最初に大きい順に並べ替えますか?
+</string>
+    <string name="usage_bars_sort_prompt_message">
+並べ替え順序をサイズ (大から小) に切り替えて、最大のアイテムが一番上に表示されるようにしますか?
+</string>
+    <string name="usage_bars_sort_prompt_confirm">
+サイズで並べ替え
+</string>
+    <string name="usage_bars_sort_prompt_keep">
+最新の状態を維持する
+</string>
 </resources>
 
 
