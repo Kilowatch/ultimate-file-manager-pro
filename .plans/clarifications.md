@@ -1,28 +1,27 @@
-# Clarifications: Hide Image Editing Controls Outside Editing Mode (Issue #76)
+# Clarifications: Customize Player Controls — Drag Reorder & Live Layout Preview
 
 ## Status
-Answers received — ready for /tasks
+Answers received — ready for `/tasks` (and `/plan` if not yet run)
 
 ## Questions and Answers
 
-### Navigation and Entry Points
-**Q1.** There is currently no 'Edit' mode toggle in `ImageViewerActivity`. How should the user enter (and exit) editing mode?
-**A:** Add an Edit toggle button in the bottom action bar (and TV control bar) visible for non-GIF images; tapping it enters/exits editing mode.
-
-**Q3.** What should the system Back button / header Back button do when the user is in editing mode?
-**A:** Pressing Back in editing mode exits editing mode back to viewer mode (prompting Save/Discard if there are unsaved edits, and clearing/returning to viewer mode on Discard).
-
 ### UI and Layout
-**Q2.** Should Rotate Left and Rotate Right remain visible in viewer mode, or only appear in editing mode?
-**A:** Keep Rotate Left / Rotate Right visible in viewer mode as standard viewer controls; hide only Draw, Crop, Text, and Save until editing mode is active.
+**Q1.** In the top Live Layout Preview bar inside Customize Player Controls, how should each enabled control be displayed?
+**A:** Compact icon-only buttons matching the actual player overlay icons (with tooltip/contentDescription).
 
-### Business Logic and Edge Cases
-**Q4.** After the user taps Save and saves the edited image (without closing the viewer), should the screen return to viewer mode or stay in editing mode?
-**A:** Return to viewer mode (hide Draw, Crop, Text, and Save; clear active overlay mode) after a successful save.
+**Q2.** In the live media player UI, how should the configured order and visibility of all 18-20 controls be applied?
+**A:** A single customizable control bar/strip in the player overlay (e.g., top/quick-action bar) that renders all enabled controls in exact configured order, plus hiding/showing existing fixed buttons like Repeat/Shuffle/Subtitles/Audio/Speed when toggled.
+
+**Q3.** If the user enables many controls in the live player, how should the player overlay handle overflow?
+**A:** Horizontal scrollable icon bar in the player overlay so any number of enabled controls remain accessible without crowding.
+
+### Navigation and Entry Points (Android TV)
+**Q4.** On Android TV, how should the user enter D-pad reorder mode for a control row?
+**A:** Focusable Reorder icon button on the right of each TV row (click to enter D-pad Up/Down move mode, click/Back to drop); clicking the main row toggles Enabled/Disabled.
 
 ## Spec / Plan Impact
-- **spec.md:** All four answers align directly with `FR-02`, `FR-03`, `FR-04`, and the Edge Cases already documented in `.plans/spec.md`. No changes to `spec.md` are required.
-- **plan.md:** No `plan.md` exists yet for this specification. These confirmed decisions (Edit toggle button in mobile/TV bottom bars, Rotate kept in viewer mode, Back exits editing mode to viewer mode, successful Save returns to viewer mode) will govern `/plan` and `/tasks`.
+- **spec.md:** No contradictions or invalidations. The answers provide concrete UI behavior for FR-02 (icon-only live preview bar), FR-04 (focusable Reorder icon button on TV rows), and FR-06 (horizontal scrollable customizable control bar + visibility synchronization of fixed buttons such as Repeat/Shuffle/Subtitles/Audio/Speed).
+- **plan.md:** Not yet generated; these clarifications will directly inform `/plan` and `/tasks`.
 
 ## Confirmed — Ready for /tasks
-All questions are answered and no spec changes are outstanding. Ready to proceed with `/tasks` (or `/plan` first if desired).
+All ambiguities are resolved and no spec changes are outstanding. Proceed with `/tasks` (or `/plan` first if architectural planning is desired).

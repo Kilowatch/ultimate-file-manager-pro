@@ -2303,6 +2303,15 @@ Mediauppspelning
     <string name="settings_section_player_controls">
 Spelarkontroller och gester
 </string>
+    <string name="settings_media_player_title">
+Media &amp; Spelarinställningar
+</string>
+    <string name="settings_media_player_subtitle">
+Uppspelning, kontroller, gester, undertexter och videomotor
+</string>
+    <string name="settings_media_player_search_keywords">
+media uppspelning spelare kontroller gester autoplay bakgrund pip mini-spelare skålar hoppa över längd timeout undertext stil video motor mpv dekoder återuppta historik anpassa sida vid sida upprepa avbrott hårdvara
+</string>
     <string name="settings_section_thumbnails">
 Miniatyrer och cachelagring
 </string>
@@ -16184,6 +16193,9 @@ Undertext %1$d
     <string name="player_toast_info">
 Mediainformation
 </string>
+    <string name="player_toast_settings">
+Spelarinställningar
+</string>
 
     <!-- ── Recent Files ────────────────────────────────────────── -->
     <string name="recent_files_title">
@@ -20225,6 +20237,18 @@ Alltid synlig
 </string>
     <string name="player_layout_reset_default">
 Återställ till standardlayout
+</string>
+    <string name="player_layout_preview">
+Förhandsvisning av layout
+</string>
+    <string name="player_drag_to_reorder">
+Dra för att ändra ordning
+</string>
+    <string name="player_tv_reorder">
+Ordna om
+</string>
+    <string name="player_tv_reorder_hint">
+Använd Upp/Ner för att flytta, Välj för att släppa
 </string>
     <string name="player_move_up">
 Flytta upp

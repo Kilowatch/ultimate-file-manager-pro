@@ -208,6 +208,7 @@
             android:scaleType="fitCenter"
             android:background="@drawable/tv_button_selector"
             android:src="@drawable/ic_subtitles"
+            app:tint="@color/selector_tv_icon_tint_yellow"
             android:focusable="true"
             android:nextFocusUp="@+id/btnQuickMenu"
             android:nextFocusDown="@+id/btnAudioTrack"
@@ -223,6 +224,7 @@
             android:scaleType="fitCenter"
             android:background="@drawable/tv_button_selector"
             android:src="@drawable/ic_audio_track"
+            app:tint="@color/selector_tv_icon_tint_yellow"
             android:focusable="true"
             android:nextFocusUp="@+id/btnSubtitles"
             android:nextFocusDown="@+id/btnRepeat"
@@ -238,11 +240,12 @@
             android:scaleType="fitCenter"
             android:background="@drawable/tv_button_selector"
             android:src="@drawable/ic_repeat"
+            app:tint="@color/selector_tv_icon_tint_yellow"
             android:focusable="true"
             android:nextFocusUp="@+id/btnAudioTrack"
             android:nextFocusDown="@+id/btnShuffle"
             android:nextFocusRight="@+id/btnPrev"
-            android:contentDescription="Repeat" />
+            android:contentDescription="@string/repeat" />
 
         <ImageButton
             android:id="@+id/btnShuffle"
@@ -253,26 +256,28 @@
             android:scaleType="fitCenter"
             android:background="@drawable/tv_button_selector"
             android:src="@drawable/ic_shuffle"
+            app:tint="@color/selector_tv_icon_tint_yellow"
             android:focusable="true"
             android:nextFocusUp="@+id/btnRepeat"
-            android:nextFocusDown="@+id/btnInfo"
+            android:nextFocusDown="@+id/btnSettings"
             android:nextFocusRight="@+id/btnPrev"
-            android:contentDescription="Shuffle" />
+            android:contentDescription="@string/icon_media_shuffle" />
 
         <ImageButton
-            android:id="@+id/btnInfo"
+            android:id="@+id/btnSettings"
             android:layout_width="44dp"
             android:layout_height="44dp"
             android:layout_marginTop="10dp"
             android:padding="10dp"
             android:scaleType="fitCenter"
             android:background="@drawable/tv_button_selector"
-            android:src="@drawable/ic_about"
+            android:src="@drawable/ic_gear"
+            app:tint="@color/selector_tv_icon_tint_yellow"
             android:focusable="true"
             android:nextFocusUp="@+id/btnShuffle"
             android:nextFocusDown="@+id/btnAspectMode"
             android:nextFocusRight="@+id/btnPrev"
-            android:contentDescription="@string/video_info_title" />
+            android:contentDescription="@string/settings_media_player_title" />
 
         <ImageButton
             android:id="@+id/btnAspectMode"
@@ -285,7 +290,7 @@
             android:src="@drawable/ic_player_aspect"
             app:tint="@color/selector_tv_icon_tint_yellow"
             android:focusable="true"
-            android:nextFocusUp="@+id/btnInfo"
+            android:nextFocusUp="@+id/btnSettings"
             android:nextFocusRight="@+id/btnPrev"
             android:contentDescription="@string/player_aspect_title" />
 
@@ -457,7 +462,6 @@
                 android:splitTrack="false"
                 android:focusable="true"
                 android:nextFocusDown="@+id/btnPlayPause"
-                android:nextFocusLeft="@+id/btnAudioTrack"
                 android:nextFocusRight="@+id/btnPlaylist"
                 android:progressDrawable="@drawable/tv_seek_bar_progress"
                 android:thumbTint="#FBBF24"
@@ -492,7 +496,6 @@
                 android:src="@drawable/ic_skip_previous"
                 android:focusable="true"
                 android:nextFocusUp="@+id/seekBar"
-                android:nextFocusLeft="@+id/btnAudioTrack"
                 android:nextFocusRight="@+id/btnSkipBack"
                 android:contentDescription="@string/player_toast_previous" />
 
@@ -570,6 +573,22 @@
                 android:nextFocusLeft="@+id/btnNext"
                 android:contentDescription="@string/tv_player_button_playlist" />
         </LinearLayout>
+
+        <HorizontalScrollView
+            android:id="@+id/customizableControlsScroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:fillViewport="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/customizableControlsStrip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
     </LinearLayout>
 
     <!-- Directory / Playlist Drawer (Right Side) for TV -->

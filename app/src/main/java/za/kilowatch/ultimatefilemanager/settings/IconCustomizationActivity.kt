@@ -477,6 +477,7 @@ class IconCustomizationActivity : AppCompatActivity() {
         if (isTv) {
             settingsIcons.add(IconItemData("settings_tv_background_server", getString(R.string.icon_settings_tv_background_server), R.drawable.ic_tv, emptyList()))
         }
+        settingsIcons.add(IconItemData("settings_media_player", getString(R.string.settings_media_player_title), R.drawable.ic_play, emptyList()))
         if (BuildConfig.IS_FOSS) {
             settingsIcons.add(IconItemData("settings_foss_update", getString(R.string.icon_settings_foss_update), R.drawable.ic_install, emptyList()))
         }

@@ -134,8 +134,13 @@ android {
         // (like 'tv') introduced by local folders or third-party libraries.
         resourceConfigurations += setOf("en", "ar", "de", "es", "fr", "hi", "id", "in", "it", "ja", "ko", "nl", "pl", "pt", "ru", "sv", "tr", "uk", "zh")
         
+        val devAbi = (project.findProperty("devAbi") as? String)?.trim()?.takeIf { it.isNotEmpty() }
         ndk {
-            abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86"))
+            if (devAbi != null) {
+                abiFilters.add(devAbi)
+            } else {
+                abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86"))
+            }
         }
 
     }
@@ -269,12 +274,6 @@ android {
         }
     }
     ndkVersion = "28.2.13676358"
-
-    defaultConfig {
-        ndk {
-            abiFilters += setOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
-        }
-    }
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true

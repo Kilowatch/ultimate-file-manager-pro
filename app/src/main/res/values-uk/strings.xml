@@ -2316,6 +2316,15 @@ Ultimate File Manager Pro
     <string name="settings_section_player_controls">
 Елементи керування та жести гравця
 </string>
+    <string name="settings_media_player_title">
+Налаштування медіа та плеєра
+</string>
+    <string name="settings_media_player_subtitle">
+Відтворення, елементи керування, жести, субтитри та система відео
+</string>
+    <string name="settings_media_player_search_keywords">
+керування відтворенням мультимедійних файлів програвач жести автовідтворення фон піп міні-програвач тости пропуск довжина тайм-аут стиль субтитрів відео движок mpv декодер резюме історія налаштувати пліч-о-пліч повторення переривання апаратне програмне забезпечення
+</string>
     <string name="settings_section_thumbnails">
 Мініатюри та кешування
 </string>
@@ -16207,6 +16216,9 @@ SHA-256
     <string name="player_toast_info">
 Інформація про медіа
 </string>
+    <string name="player_toast_settings">
+Налаштування плеєра
+</string>
 
     <!-- ── Recent Files ────────────────────────────────────────── -->
     <string name="recent_files_title">
@@ -20254,6 +20266,18 @@ Custom
 </string>
     <string name="player_layout_reset_default">
 Скинути макет за замовчуванням
+</string>
+    <string name="player_layout_preview">
+Попередній перегляд макета
+</string>
+    <string name="player_drag_to_reorder">
+Перетягніть, щоб змінити порядок
+</string>
+    <string name="player_tv_reorder">
+Змінити порядок
+</string>
+    <string name="player_tv_reorder_hint">
+Використовуйте Вгору/Вниз для переміщення, Виберіть для опускання
 </string>
     <string name="player_move_up">
 Рух вгору

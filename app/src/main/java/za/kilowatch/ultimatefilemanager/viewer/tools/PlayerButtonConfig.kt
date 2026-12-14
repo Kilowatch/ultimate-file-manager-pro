@@ -1,8 +1,6 @@
 package za.kilowatch.ultimatefilemanager.viewer.tools
 
 import android.content.Context
-import org.json.JSONArray
-import org.json.JSONObject
 import za.kilowatch.ultimatefilemanager.settings.PlayerPreferencesManager
 
 data class PlayerButtonSlot(
@@ -31,7 +29,7 @@ object PlayerButtonConfig {
     const val ACTION_ROTATE = "rotate"           // Mobile only
     const val ACTION_REPEAT = "repeat"
     const val ACTION_SHUFFLE = "shuffle"
-    const val ACTION_INFO = "info"
+    const val ACTION_SETTINGS = "settings"
     const val ACTION_CHAPTERS = "chapters"
     const val ACTION_DELAY_SYNC = "delay_sync"
     const val ACTION_AB_LOOP = "ab_loop"
@@ -50,13 +48,13 @@ object PlayerButtonConfig {
         val base = when (profile) {
             PROFILE_TV -> listOf(
                 ACTION_QUICK_MENU to true,
+                ACTION_SETTINGS to true,
                 ACTION_SUBTITLES to true,
                 ACTION_AUDIO_TRACK to true,
                 ACTION_ASPECT to true,
                 ACTION_SPEED to true,
                 ACTION_REPEAT to true,
                 ACTION_SHUFFLE to true,
-                ACTION_INFO to true,
                 ACTION_CHAPTERS to false,
                 ACTION_DELAY_SYNC to false,
                 ACTION_AB_LOOP to false,
@@ -72,12 +70,12 @@ object PlayerButtonConfig {
                 ACTION_QUICK_MENU to true,
                 ACTION_SCREEN_LOCK to true,
                 ACTION_ROTATE to true,
+                ACTION_SETTINGS to true,
                 ACTION_ASPECT to true,
                 ACTION_SPEED to true,
                 ACTION_AUDIO_TRACK to true,
                 ACTION_SUBTITLES to true,
                 ACTION_SCREENSHOT to true,
-                ACTION_INFO to true,
                 ACTION_REPEAT to false,
                 ACTION_SHUFFLE to false,
                 ACTION_CHAPTERS to false,
@@ -94,10 +92,10 @@ object PlayerButtonConfig {
                 ACTION_QUICK_MENU to true,
                 ACTION_SCREEN_LOCK to true,
                 ACTION_ROTATE to true,
+                ACTION_SETTINGS to true,
                 ACTION_ASPECT to true,
                 ACTION_AUDIO_TRACK to true,
                 ACTION_SUBTITLES to true,
-                ACTION_INFO to true,
                 ACTION_REPEAT to true,
                 ACTION_SHUFFLE to true,
                 ACTION_SPEED to false,
@@ -116,38 +114,35 @@ object PlayerButtonConfig {
         return base.mapIndexed { idx, (id, vis) -> PlayerButtonSlot(id, vis, idx) }
     }
 
+    private val OBJ_REGEX = Regex("""\{([^}]*)\}""")
+    private val ID_REGEX = Regex(""""id"\s*:\s*"([^"]+)"""")
+    private val VISIBLE_REGEX = Regex(""""visible"\s*:\s*(true|false)""")
+    private val ORDER_REGEX = Regex(""""order"\s*:\s*(-?\d+)""")
+
     fun encode(slots: List<PlayerButtonSlot>): String {
-        val arr = JSONArray()
-        enforceProtection(slots).forEachIndexed { idx, s ->
-            arr.put(
-                JSONObject().apply {
-                    put("id", s.actionId)
-                    put("visible", s.visible)
-                    put("order", idx)
-                }
-            )
-        }
-        return arr.toString()
+        val protected = enforceProtection(slots)
+        return protected.mapIndexed { idx, s ->
+            """{"id":"${s.actionId}","visible":${s.visible},"order":$idx}"""
+        }.joinToString(prefix = "[", postfix = "]", separator = ",")
     }
 
     fun decode(json: String?, profile: String): List<PlayerButtonSlot> {
         val defaults = defaultSlots(profile)
-        if (json.isNullOrBlank()) return defaults
+        val trimmed = json?.trim() ?: return defaults
+        if (trimmed.isEmpty() || !trimmed.startsWith("[") || !trimmed.endsWith("]")) return defaults
         return try {
-            val arr = JSONArray(json)
             val parsed = LinkedHashMap<String, PlayerButtonSlot>()
             val validIds = defaults.map { it.actionId }.toSet()
-            for (i in 0 until arr.length()) {
-                val o = arr.optJSONObject(i) ?: continue
-                val id = o.optString("id", "")
-                if (id !in validIds) continue
-                parsed[id] = PlayerButtonSlot(
-                    actionId = id,
-                    visible = o.optBoolean("visible", true),
-                    order = o.optInt("order", i)
-                )
+            OBJ_REGEX.findAll(trimmed).forEachIndexed { idx, match ->
+                val body = match.groupValues[1]
+                val rawId = ID_REGEX.find(body)?.groupValues?.get(1) ?: return@forEachIndexed
+                val id = if (rawId == "info") ACTION_SETTINGS else rawId
+                if (id !in validIds || id in parsed) return@forEachIndexed
+                val visible = VISIBLE_REGEX.find(body)?.groupValues?.get(1)?.toBooleanStrictOrNull() ?: true
+                val order = ORDER_REGEX.find(body)?.groupValues?.get(1)?.toIntOrNull() ?: idx
+                parsed[id] = PlayerButtonSlot(actionId = id, visible = visible, order = order)
             }
-            // Append any newly introduced defaults not yet present in saved JSON
+            if (parsed.isEmpty() && trimmed != "[]") return defaults
             var nextOrder = parsed.size
             for (d in defaults) {
                 if (d.actionId !in parsed) {
@@ -168,12 +163,19 @@ object PlayerButtonConfig {
     }
 
     fun move(slots: List<PlayerButtonSlot>, actionId: String, delta: Int): List<PlayerButtonSlot> {
-        val list = slots.sortedBy { it.order }.toMutableList()
+        val list = slots.sortedBy { it.order }
         val idx = list.indexOfFirst { it.actionId == actionId }
         if (idx < 0) return list
-        val target = (idx + delta).coerceIn(0, list.lastIndex)
-        if (target == idx) return list
-        val item = list.removeAt(idx)
+        return moveTo(list, idx, idx + delta)
+    }
+
+    /** Moves the slot at [fromIndex] to [toIndex] (clamped to valid bounds) and re-indexes order. */
+    fun moveTo(slots: List<PlayerButtonSlot>, fromIndex: Int, toIndex: Int): List<PlayerButtonSlot> {
+        val list = slots.sortedBy { it.order }.toMutableList()
+        if (list.isEmpty() || fromIndex !in list.indices) return enforceProtection(list)
+        val target = toIndex.coerceIn(0, list.lastIndex)
+        if (target == fromIndex) return enforceProtection(list)
+        val item = list.removeAt(fromIndex)
         list.add(target, item)
         return enforceProtection(list.mapIndexed { i, s -> s.copy(order = i) })
     }

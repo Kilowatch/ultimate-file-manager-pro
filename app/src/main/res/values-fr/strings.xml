@@ -2316,6 +2316,15 @@ Lecture multimédia
     <string name="settings_section_player_controls">
 Commandes et gestes du joueur
 </string>
+    <string name="settings_media_player_title">
+Paramètres multimédia et lecteur
+</string>
+    <string name="settings_media_player_subtitle">
+Lecture, commandes, gestes, sous-titres et moteur vidéo
+</string>
+    <string name="settings_media_player_search_keywords">
+lecture multimédia lecteur contrôles gestes lecture automatique arrière-plan pip mini-lecteur toasts sauter longueur délai d\'attente style de sous-titres moteur vidéo décodeur mpv reprendre l\'historique personnaliser côte à côte répéter interruption matériel logiciel
+</string>
     <string name="settings_section_thumbnails">
 Vignettes et cache
 </string>
@@ -16183,6 +16192,9 @@ Sous-titre %1$d
     <string name="player_toast_info">
 Informations sur le média
 </string>
+    <string name="player_toast_settings">
+Paramètres du joueur
+</string>
 
     <!-- ── Recent Files ────────────────────────────────────────── -->
     <string name="recent_files_title">
@@ -20230,6 +20242,18 @@ Toujours visible
 </string>
     <string name="player_layout_reset_default">
 Réinitialiser à la mise en page par défaut
+</string>
+    <string name="player_layout_preview">
+Aperçu de la mise en page
+</string>
+    <string name="player_drag_to_reorder">
+Faites glisser pour réorganiser
+</string>
+    <string name="player_tv_reorder">
+Réorganiser
+</string>
+    <string name="player_tv_reorder_hint">
+Utilisez Haut/Bas pour vous déplacer, Sélectionnez pour déposer
 </string>
     <string name="player_move_up">
 Monter

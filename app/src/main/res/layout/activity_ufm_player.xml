@@ -368,7 +368,7 @@
 
         </LinearLayout>
 
-        <!-- Secondary controls row: info · shuffle · repeat · audio track · subtitles -->
+        <!-- Secondary controls row: customizable horizontal strip + SVG controls -->
         <LinearLayout
             android:id="@+id/secondaryControlsRow"
             android:layout_width="match_parent"
@@ -377,13 +377,29 @@
             android:gravity="center"
             android:orientation="horizontal">
 
+            <HorizontalScrollView
+                android:id="@+id/customizableControlsScroll"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fillViewport="true"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/customizableControlsStrip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
             <ImageButton
-                android:id="@+id/btnInfo"
+                android:id="@+id/btnSettings"
                 android:layout_width="44dp"
                 android:layout_height="44dp"
                 android:background="?selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_about"
-                android:contentDescription="@string/video_info_title"
+                android:src="@drawable/ic_gear"
+                android:contentDescription="@string/settings_media_player_title"
                 app:tint="@android:color/white" />
 
             <ImageButton
@@ -393,6 +409,7 @@
                 android:layout_marginStart="2dp"
                 android:background="?selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_shuffle"
+                android:contentDescription="@string/icon_media_shuffle"
                 app:tint="@android:color/white" />
 
             <ImageButton
@@ -402,6 +419,7 @@
                 android:layout_marginStart="2dp"
                 android:background="?selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_repeat"
+                android:contentDescription="@string/repeat"
                 app:tint="@android:color/white" />
 
             <ImageButton

@@ -2316,6 +2316,15 @@ Ultimate File Manager Pro
     <string name="settings_section_player_controls">
 ضوابط اللاعب والإيماءات
 </string>
+    <string name="settings_media_player_title">
+إعدادات الوسائط والمشغل
+</string>
+    <string name="settings_media_player_subtitle">
+التشغيل وعناصر التحكم والإيماءات والترجمات ومحرك الفيديو
+</string>
+    <string name="settings_media_player_search_keywords">
+تشغيل الوسائط، عناصر التحكم، المشغل، الإيماءات، التشغيل التلقائي، الخلفية، النقطة، المشغل المصغر، الخبز المحمص، تخطي طول المهلة، نمط الترجمة، محرك الفيديو، وحدة فك ترميز MPV، السيرة الذاتية، تخصيص التاريخ جنبًا إلى جنب، تكرار انقطاع الأجهزة، البرامج
+</string>
     <string name="settings_section_thumbnails">
 الصور المصغرة والتخزين المؤقت
 </string>
@@ -16209,6 +16218,9 @@ MD5
     <string name="player_toast_info">
 معلومات الوسائط
 </string>
+    <string name="player_toast_settings">
+إعدادات اللاعب
+</string>
 
     <!-- ── Recent Files ────────────────────────────────────────── -->
     <string name="recent_files_title">
@@ -20256,6 +20268,18 @@ MPV برو
 </string>
     <string name="player_layout_reset_default">
 إعادة التعيين إلى التخطيط الافتراضي
+</string>
+    <string name="player_layout_preview">
+معاينة التخطيط
+</string>
+    <string name="player_drag_to_reorder">
+اسحب لإعادة الترتيب
+</string>
+    <string name="player_tv_reorder">
+إعادة الترتيب
+</string>
+    <string name="player_tv_reorder_hint">
+استخدم أعلى/أسفل للتحرك، حدد للإسقاط
 </string>
     <string name="player_move_up">
 تحرك لأعلى

@@ -275,7 +275,7 @@
             android:scaleType="fitCenter"
             android:background="?selectableItemBackgroundBorderless"
             android:src="@drawable/ic_repeat"
-            android:contentDescription="Repeat"
+            android:contentDescription="@string/repeat"
             app:tint="@android:color/white" />
 
         <ImageButton
@@ -287,19 +287,19 @@
             android:scaleType="fitCenter"
             android:background="?selectableItemBackgroundBorderless"
             android:src="@drawable/ic_shuffle"
-            android:contentDescription="Shuffle"
+            android:contentDescription="@string/icon_media_shuffle"
             app:tint="@android:color/white" />
 
         <ImageButton
-            android:id="@+id/btnInfo"
+            android:id="@+id/btnSettings"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_marginTop="8dp"
             android:padding="8dp"
             android:scaleType="fitCenter"
             android:background="?selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_about"
-            android:contentDescription="@string/video_info_title"
+            android:src="@drawable/ic_gear"
+            android:contentDescription="@string/settings_media_player_title"
             app:tint="@android:color/white" />
 
         <!-- Dedicated SVG Animation Controls -->
@@ -536,6 +536,22 @@
                 android:contentDescription="@string/player_toast_next" />
 
         </LinearLayout>
+
+        <HorizontalScrollView
+            android:id="@+id/customizableControlsScroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fillViewport="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/customizableControlsStrip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
     </LinearLayout>
 
     <!-- Floating Mini-HUD for SVG Interactive Mode -->

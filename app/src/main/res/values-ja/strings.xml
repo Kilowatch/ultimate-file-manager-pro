@@ -2316,6 +2316,15 @@ USBおよびローカルストレージドライブの名前を変更
     <string name="settings_section_player_controls">
 プレーヤーのコントロールとジェスチャー
 </string>
+    <string name="settings_media_player_title">
+メディアとプレーヤーの設定
+</string>
+    <string name="settings_media_player_subtitle">
+再生、コントロール、ジェスチャー、字幕、ビデオ エンジン
+</string>
+    <string name="settings_media_player_search_keywords">
+メディア再生 プレーヤー コントロール ジェスチャー 自動再生 バックグラウンド pip ミニプレーヤー トースト スキップ長 タイムアウト 字幕スタイル ビデオ エンジン mpv デコーダー 履歴の再開 カスタマイズ サイドバイサイド リピート中断 ハードウェア ソフトウェア
+</string>
     <string name="settings_section_thumbnails">
 サムネイルとキャッシュ
 </string>
@@ -16207,6 +16216,9 @@ SAF とピッカーを公開する
     <string name="player_toast_info">
 メディア情報
 </string>
+    <string name="player_toast_settings">
+プレーヤーの設定
+</string>
 
     <!-- ── Recent Files ────────────────────────────────────────── -->
     <string name="recent_files_title">
@@ -20255,6 +20267,18 @@ HDRトーンマッピング
 </string>
     <string name="player_layout_reset_default">
 デフォルトのレイアウトにリセット
+</string>
+    <string name="player_layout_preview">
+レイアウトのプレビュー
+</string>
+    <string name="player_drag_to_reorder">
+ドラッグして並べ替えます
+</string>
+    <string name="player_tv_reorder">
+再注文
+</string>
+    <string name="player_tv_reorder_hint">
+上/下を使用して移動し、選択してドロップします
 </string>
     <string name="player_move_up">
 上に移動

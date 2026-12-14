@@ -54,6 +54,15 @@
             app:backgroundTint="@null" />
     </LinearLayout>
 
+    <!-- Optional pinned header (e.g., live layout preview) -->
+    <LinearLayout
+        android:id="@+id/panelPinnedHeaderContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:orientation="vertical"
+        android:visibility="gone" />
+
     <!-- Scrollable body -->
     <androidx.core.widget.NestedScrollView
         android:id="@+id/panelScrollView"
@@ -71,6 +80,18 @@
             android:orientation="vertical"
             android:paddingBottom="8dp" />
     </androidx.core.widget.NestedScrollView>
+
+    <!-- Optional RecyclerView body (for TV D-pad reorder lists) -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/panelRecyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fadeScrollbars="false"
+        android:paddingBottom="8dp"
+        android:scrollbars="vertical"
+        android:visibility="gone" />
 
     <!-- Footer actions container -->
     <LinearLayout

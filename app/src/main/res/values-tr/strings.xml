@@ -2316,6 +2316,15 @@ Medya Oynatma
     <string name="settings_section_player_controls">
 Oyuncu Kontrolleri ve Hareketleri
 </string>
+    <string name="settings_media_player_title">
+Medya ve Oynatıcı Ayarları
+</string>
+    <string name="settings_media_player_subtitle">
+Oynatma, kontroller, hareketler, altyazılar ve video motoru
+</string>
+    <string name="settings_media_player_search_keywords">
+medya oynatma oynatıcı kontrolleri jestler otomatik oynatma arka plan pip mini oynatıcı tostlar uzunluğu atla zaman aşımı altyazı stili video motoru mpv kod çözücü özgeçmiş geçmişi yan yana özelleştirme tekrar kesinti donanım yazılımı
+</string>
     <string name="settings_section_thumbnails">
 Küçük Resimler ve Önbellek
 </string>
@@ -16207,6 +16216,9 @@ Altyazı %1$d
     <string name="player_toast_info">
 Medya Bilgisi
 </string>
+    <string name="player_toast_settings">
+Oyuncu Ayarları
+</string>
 
     <!-- ── Recent Files ────────────────────────────────────────── -->
     <string name="recent_files_title">
@@ -20254,6 +20266,18 @@ Her zaman görünür
 </string>
     <string name="player_layout_reset_default">
 Varsayılan Düzene Sıfırla
+</string>
+    <string name="player_layout_preview">
+Düzen Önizlemesi
+</string>
+    <string name="player_drag_to_reorder">
+Yeniden sıralamak için sürükleyin
+</string>
+    <string name="player_tv_reorder">
+Yeniden sırala
+</string>
+    <string name="player_tv_reorder_hint">
+Taşımak için Yukarı/Aşağı\'yı kullanın, bırakmak için seçin
 </string>
     <string name="player_move_up">
 Yukarı Taşı

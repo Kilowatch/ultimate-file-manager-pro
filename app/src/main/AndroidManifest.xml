@@ -609,6 +609,13 @@
             android:exported="false"
             android:label="@string/settings_local_thumbnails_title" />
 
+        <!-- Media & Player Settings -->
+        <activity
+            android:name=".settings.MediaPlayerSettingsActivity"
+            android:exported="false"
+            android:label="@string/settings_media_player_title"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|fontScale|locale|smallestScreenSize" />
+
         <!-- APK / XAPK Extract Settings -->
         <activity
             android:name=".settings.ExtractApkSettingsActivity"

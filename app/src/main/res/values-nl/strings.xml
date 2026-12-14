@@ -2246,6 +2246,15 @@ Media afspelen
     <string name="settings_section_player_controls">
 Spelerbediening en gebaren
 </string>
+    <string name="settings_media_player_title">
+Media- en spelerinstellingen
+</string>
+    <string name="settings_media_player_subtitle">
+Afspelen, bedieningselementen, gebaren, ondertitels en video-engine
+</string>
+    <string name="settings_media_player_search_keywords">
+media afspelen spelerbediening gebaren automatisch afspelen achtergrond pip minispeler toast overslaan lengte time-out ondertitelstijl video-engine mpv-decoder hervat geschiedenis aanpassen side-by-side herhalen onderbreking hardware software
+</string>
     <string name="settings_section_thumbnails">
 Miniaturen en caching
 </string>
@@ -15903,6 +15912,9 @@ Ondertitel %1$d
     <string name="player_toast_info">
 Media-informatie
 </string>
+    <string name="player_toast_settings">
+Spelerinstellingen
+</string>
 
     <!-- ── Recent Files ────────────────────────────────────────── -->
     <string name="recent_files_title">
@@ -19948,6 +19960,18 @@ Altijd zichtbaar
 </string>
     <string name="player_layout_reset_default">
 Terugzetten naar standaardindeling
+</string>
+    <string name="player_layout_preview">
+Lay-outvoorbeeld
+</string>
+    <string name="player_drag_to_reorder">
+Sleep om de volgorde te wijzigen
+</string>
+    <string name="player_tv_reorder">
+Opnieuw ordenen
+</string>
+    <string name="player_tv_reorder_hint">
+Gebruik Omhoog/Omlaag om te verplaatsen, Selecteer om te laten vallen
 </string>
     <string name="player_move_up">
 Ga omhoog

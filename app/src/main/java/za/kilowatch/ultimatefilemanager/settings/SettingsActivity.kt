@@ -128,27 +128,7 @@ class SettingsActivity : AppCompatActivity() {
     private var switchTwinWindowStartup: SwitchMaterial? = null
     private var txtTwinWindowStartupSubtitle: TextView? = null
 
-    private var switchSideBySideVideo: SwitchMaterial? = null
-    private var txtSideBySideVideoSubtitle: TextView? = null
-
-    private var switchSideBySideVideoShowControlsOnRepeat: SwitchMaterial? = null
-    private var txtSideBySideVideoShowControlsOnRepeatSubtitle: TextView? = null
-
-    private var switchAutoplayNext: SwitchMaterial? = null
-    private var txtAutoplayNextSubtitle: TextView? = null
-
-    // Media Player settings
-    private var switchBackgroundVideoMode: SwitchMaterial? = null
-    private var txtBackgroundVideoSubtitle: TextView? = null
-    private var txtSkipLengthSubtitle: TextView? = null
-    private var switchMiniPlayer: SwitchMaterial? = null
-    private var txtMiniPlayerSubtitle: TextView? = null
-    private var switchResumeAfterInterruption: SwitchMaterial? = null
-    private var txtResumeAfterInterruptionSubtitle: TextView? = null
-    private var switchPlayerGestures: SwitchMaterial? = null
-    private var switchPlayerButtonToasts: SwitchMaterial? = null
-    private var txtPlayerButtonToastsSubtitle: TextView? = null
-    private var txtSubtitleStyleSubtitle: TextView? = null
+    // Media & Player Settings (hosted in MediaPlayerSettingsActivity)
 
     private var switchBreadcrumbs: SwitchMaterial? = null
     private var txtBreadcrumbsSubtitle: TextView? = null
@@ -647,188 +627,9 @@ class SettingsActivity : AppCompatActivity() {
             switchTwinWindowStartup?.setOnCheckedChangeListener(null)
         }
 
-        // Side-by-Side Video toggle
-        val cardSideBySideVideo = findViewById<View>(R.id.cardSideBySideVideo)
-        if (cardSideBySideVideo != null) {
-            switchSideBySideVideo = findViewById(R.id.switchSideBySideVideo)
-            txtSideBySideVideoSubtitle = findViewById(R.id.txtSideBySideVideoSubtitle)
-
-            val sideBySideEnabled = SideBySideVideoPreferenceManager.isEnabled(this)
-            switchSideBySideVideo?.isChecked = sideBySideEnabled
-            updateSideBySideVideoSubtitle(sideBySideEnabled)
-
-            cardSideBySideVideo.setOnClickListener { toggleSideBySideVideo() }
-            switchSideBySideVideo?.setOnCheckedChangeListener(null)
-        }
-
-        // Side-by-Side Video Show Controls On Repeat toggle
-        val cardSideBySideVideoShowControlsOnRepeat = findViewById<View>(R.id.cardSideBySideVideoShowControlsOnRepeat)
-        if (cardSideBySideVideoShowControlsOnRepeat != null) {
-            switchSideBySideVideoShowControlsOnRepeat = findViewById(R.id.switchSideBySideVideoShowControlsOnRepeat)
-            txtSideBySideVideoShowControlsOnRepeatSubtitle = findViewById(R.id.txtSideBySideVideoShowControlsOnRepeatSubtitle)
-
-            val showControlsOnRepeatEnabled = SideBySideVideoPreferenceManager.isShowControlsOnRepeat(this)
-            switchSideBySideVideoShowControlsOnRepeat?.isChecked = showControlsOnRepeatEnabled
-            updateSideBySideVideoShowControlsOnRepeatSubtitle(showControlsOnRepeatEnabled)
-
-            cardSideBySideVideoShowControlsOnRepeat.setOnClickListener { toggleSideBySideVideoShowControlsOnRepeat() }
-            switchSideBySideVideoShowControlsOnRepeat?.setOnCheckedChangeListener(null)
-        }
-
-        // Auto-play Next File toggle
-        val cardAutoplayNext = findViewById<View>(R.id.cardAutoplayNext)
-        if (cardAutoplayNext != null) {
-            switchAutoplayNext = findViewById(R.id.switchAutoplayNext)
-            txtAutoplayNextSubtitle = findViewById(R.id.txtAutoplayNextSubtitle)
-
-            val autoplayEnabled = AutoplayPreferenceManager.isEnabled(this)
-            switchAutoplayNext?.isChecked = autoplayEnabled
-            updateAutoplayNextSubtitle(autoplayEnabled)
-
-            cardAutoplayNext.setOnClickListener { toggleAutoplayNext() }
-            switchAutoplayNext?.setOnCheckedChangeListener(null)
-        }
-
-        // Background Video Mode
-        val cardBackgroundVideoMode = findViewById<View>(R.id.cardBackgroundVideoMode)
-        if (cardBackgroundVideoMode != null) {
-            switchBackgroundVideoMode = findViewById(R.id.switchBackgroundVideoMode)
-            txtBackgroundVideoSubtitle = findViewById(R.id.txtBackgroundVideoSubtitle)
-            val mode = PlayerPreferencesManager.getBackgroundVideoMode(this)
-            switchBackgroundVideoMode?.isChecked = mode == BackgroundVideoMode.PIP
-            updateBackgroundVideoSubtitle(mode)
-            cardBackgroundVideoMode.setOnClickListener { toggleBackgroundVideoMode() }
-            switchBackgroundVideoMode?.setOnCheckedChangeListener(null)
-        }
-
-        // Mini-Player toggle
-        val cardMiniPlayer = findViewById<View>(R.id.cardMiniPlayer)
-        if (cardMiniPlayer != null) {
-            switchMiniPlayer = findViewById(R.id.switchMiniPlayer)
-            txtMiniPlayerSubtitle = findViewById(R.id.txtMiniPlayerSubtitle)
-            val mpEnabled = PlayerPreferencesManager.isMiniPlayerEnabled(this)
-            switchMiniPlayer?.isChecked = mpEnabled
-            updateMiniPlayerSubtitle(mpEnabled)
-            cardMiniPlayer.setOnClickListener { toggleMiniPlayer() }
-            switchMiniPlayer?.setOnCheckedChangeListener(null)
-        }
-
-        // Resume After Interruption toggle
-        val cardResumeAfterInterruption = findViewById<View>(R.id.cardResumeAfterInterruption)
-        if (cardResumeAfterInterruption != null) {
-            switchResumeAfterInterruption = findViewById(R.id.switchResumeAfterInterruption)
-            txtResumeAfterInterruptionSubtitle = findViewById(R.id.txtResumeAfterInterruptionSubtitle)
-            val resumeEnabled = PlayerPreferencesManager.isResumeAfterInterruption(this)
-            switchResumeAfterInterruption?.isChecked = resumeEnabled
-            updateResumeAfterInterruptionSubtitle(resumeEnabled)
-            cardResumeAfterInterruption.setOnClickListener { toggleResumeAfterInterruption() }
-            switchResumeAfterInterruption?.setOnCheckedChangeListener(null)
-        }
-
-        // Player Gestures toggle (mobile only)
-        val cardPlayerGestures = findViewById<View>(R.id.cardPlayerGestures)
-        if (cardPlayerGestures != null) {
-            switchPlayerGestures = findViewById(R.id.switchPlayerGestures)
-            val gesturesEnabled = PlayerPreferencesManager.isGesturesEnabled(this)
-            switchPlayerGestures?.isChecked = gesturesEnabled
-            cardPlayerGestures.setOnClickListener { togglePlayerGestures() }
-            switchPlayerGestures?.setOnCheckedChangeListener(null)
-        }
-
-        // Player Button Toasts toggle (mobile & TV)
-        val cardPlayerButtonToasts = findViewById<View>(R.id.cardPlayerButtonToasts)
-        if (cardPlayerButtonToasts != null) {
-            switchPlayerButtonToasts = findViewById(R.id.switchPlayerButtonToasts)
-            txtPlayerButtonToastsSubtitle = findViewById(R.id.txtPlayerButtonToastsSubtitle)
-            val toastsEnabled = PlayerPreferencesManager.isButtonToastsEnabled(this)
-            switchPlayerButtonToasts?.isChecked = toastsEnabled
-            updatePlayerButtonToastsSubtitle(toastsEnabled)
-            cardPlayerButtonToasts.setOnClickListener { togglePlayerButtonToasts() }
-            switchPlayerButtonToasts?.setOnCheckedChangeListener(null)
-        }
-
-        // Skip Length (forward/back seek)
-        val cardSkipLength = findViewById<View>(R.id.cardSkipLength)
-        if (cardSkipLength != null) {
-            txtSkipLengthSubtitle = findViewById(R.id.txtSkipLengthSubtitle)
-            updateSkipLengthSubtitle()
-            cardSkipLength.setOnClickListener { showSkipLengthDialog() }
-        }
-
-        // Subtitle Style row
-        val cardSubtitleStyle = findViewById<View>(R.id.cardSubtitleStyle)
-        if (cardSubtitleStyle != null) {
-            txtSubtitleStyleSubtitle = findViewById(R.id.txtSubtitleStyleSubtitle)
-            updateSubtitleStyleSubtitle()
-            cardSubtitleStyle.setOnClickListener {
-                SubtitleStyleDialog.show(supportFragmentManager, this) {
-                    updateSubtitleStyleSubtitle()
-                }
-            }
-        }
-
-        // Dual-Engine & mpvRx Video Player settings rows
-        val cardVideoEngine = findViewById<View>(R.id.cardVideoEngine)
-        if (cardVideoEngine != null) {
-            updateVideoEngineSubtitle()
-            cardVideoEngine.setOnClickListener {
-                val cur = PlayerPreferencesManager.getVideoEngineType(this)
-                val next = when (cur) {
-                    za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.AUTO ->
-                        za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.STANDARD
-                    za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.STANDARD ->
-                        za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.MPV_PRO
-                    za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.MPV_PRO ->
-                        za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.AUTO
-                }
-                PlayerPreferencesManager.setVideoEngineType(this, next)
-                updateVideoEngineSubtitle()
-            }
-        }
-        val cardVideoDecoder = findViewById<View>(R.id.cardVideoDecoder)
-        if (cardVideoDecoder != null) {
-            updateVideoDecoderSubtitle()
-            cardVideoDecoder.setOnClickListener {
-                val list = za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode.entries
-                val cur = PlayerPreferencesManager.getDecoderMode(this)
-                val next = list[(cur.ordinal + 1) % list.size]
-                PlayerPreferencesManager.setDecoderMode(this, next)
-                updateVideoDecoderSubtitle()
-            }
-        }
-        val cardResumeBehavior = findViewById<View>(R.id.cardResumeBehavior)
-        if (cardResumeBehavior != null) {
-            updateResumeBehaviorSubtitle()
-            cardResumeBehavior.setOnClickListener {
-                val list = za.kilowatch.ultimatefilemanager.viewer.engine.ResumeBehavior.entries
-                val cur = PlayerPreferencesManager.getResumeBehavior(this)
-                val next = list[(cur.ordinal + 1) % list.size]
-                PlayerPreferencesManager.setResumeBehavior(this, next)
-                updateResumeBehaviorSubtitle()
-            }
-        }
-        findViewById<View>(R.id.cardPlaybackHistory)?.setOnClickListener {
-            za.kilowatch.ultimatefilemanager.viewer.dialogs.PlaybackHistoryDialog().apply {
-                onResumeEntry = { entry ->
-                    val intent = Intent(this@SettingsActivity, za.kilowatch.ultimatefilemanager.viewer.UFMPlayerActivity::class.java).apply {
-                        putExtra("initialPath", entry.path)
-                        if (entry.shareId != null) {
-                            putExtra("shareId", entry.shareId)
-                            putExtra(
-                                za.kilowatch.ultimatefilemanager.network.NetworkBrowserActivity.EXTRA_REMOTE_PATH,
-                                entry.remotePath ?: entry.path
-                            )
-                        }
-                    }
-                    startActivity(intent)
-                }
-            }.show(supportFragmentManager, "SettingsPlaybackHistory")
-        }
-        findViewById<View>(R.id.cardCustomizePlayerControls)?.setOnClickListener {
-            za.kilowatch.ultimatefilemanager.viewer.dialogs.PlayerLayoutCustomizerDialog().apply {
-                initialProfile = if (isTv) za.kilowatch.ultimatefilemanager.viewer.tools.PlayerButtonConfig.PROFILE_TV
-                else za.kilowatch.ultimatefilemanager.viewer.tools.PlayerButtonConfig.PROFILE_PORTRAIT
-            }.show(supportFragmentManager, "SettingsLayoutCustomizer")
+        // Media & Player Settings entry card
+        findViewById<View>(R.id.cardMediaPlayerSettings)?.setOnClickListener {
+            startActivity(Intent(this, MediaPlayerSettingsActivity::class.java))
         }
 
         // Breadcrumbs toggle (mobile only)
@@ -995,13 +796,7 @@ class SettingsActivity : AppCompatActivity() {
             startActivity(Intent(this, LongPressDurationActivity::class.java))
         }
 
-        // Controls Auto-Hide Duration row
-        val cardControlsTimeout = findViewById<View>(R.id.cardControlsTimeout)
-        cardControlsTimeout.setOnClickListener {
-            startActivity(Intent(this, ControlsTimeoutActivity::class.java))
-        }
-
-        // Long Press Toolbar Icons row
+        // Long Press Duration row
         val cardToolbarIcons = findViewById<View>(R.id.cardToolbarIcons)
         cardToolbarIcons?.setOnClickListener {
             startActivity(Intent(this, ToolbarIconsActivity::class.java))
@@ -1350,57 +1145,6 @@ class SettingsActivity : AppCompatActivity() {
             updateTwinWindowStartupSubtitle(enabled)
         }
 
-        // Refresh Side-by-Side Video subtitle
-        switchSideBySideVideo?.let { sw ->
-            val enabled = SideBySideVideoPreferenceManager.isEnabled(this)
-            sw.isChecked = enabled
-            updateSideBySideVideoSubtitle(enabled)
-        }
-
-        // Refresh Side-by-Side Video Show Controls On Repeat subtitle
-        switchSideBySideVideoShowControlsOnRepeat?.let { sw ->
-            val enabled = SideBySideVideoPreferenceManager.isShowControlsOnRepeat(this)
-            sw.isChecked = enabled
-            updateSideBySideVideoShowControlsOnRepeatSubtitle(enabled)
-        }
-
-        // Refresh Auto-play Next subtitle
-        switchAutoplayNext?.let { sw ->
-            val enabled = AutoplayPreferenceManager.isEnabled(this)
-            sw.isChecked = enabled
-            updateAutoplayNextSubtitle(enabled)
-        }
-
-        // Refresh Media Player settings
-        txtBackgroundVideoSubtitle?.let {
-            val mode = PlayerPreferencesManager.getBackgroundVideoMode(this)
-            switchBackgroundVideoMode?.isChecked = mode == BackgroundVideoMode.PIP
-            updateBackgroundVideoSubtitle(mode)
-        }
-        switchMiniPlayer?.let { sw ->
-            val enabled = PlayerPreferencesManager.isMiniPlayerEnabled(this)
-            sw.isChecked = enabled
-            updateMiniPlayerSubtitle(enabled)
-        }
-        switchResumeAfterInterruption?.let { sw ->
-            val enabled = PlayerPreferencesManager.isResumeAfterInterruption(this)
-            sw.isChecked = enabled
-            updateResumeAfterInterruptionSubtitle(enabled)
-        }
-        switchPlayerGestures?.let { sw ->
-            sw.isChecked = PlayerPreferencesManager.isGesturesEnabled(this)
-        }
-        switchPlayerButtonToasts?.let { sw ->
-            val enabled = PlayerPreferencesManager.isButtonToastsEnabled(this)
-            sw.isChecked = enabled
-            updatePlayerButtonToastsSubtitle(enabled)
-        }
-        updateSkipLengthSubtitle()
-        updateSubtitleStyleSubtitle()
-        updateVideoEngineSubtitle()
-        updateVideoDecoderSubtitle()
-        updateResumeBehaviorSubtitle()
-
         // Refresh Breadcrumbs subtitle
         switchBreadcrumbs?.let { sw ->
             val enabled = BreadcrumbsPreferenceManager.isEnabled(this)
@@ -1499,10 +1243,6 @@ class SettingsActivity : AppCompatActivity() {
         // Refresh Long Press Duration subtitle
         val txtLongPressDurationSubtitle = findViewById<TextView?>(R.id.txtLongPressDurationSubtitle)
         txtLongPressDurationSubtitle?.text = LongPressDurationManager.formatSaved(this)
-
-        // Refresh Controls Auto-Hide Duration subtitle
-        val txtControlsTimeoutSubtitle = findViewById<TextView?>(R.id.txtControlsTimeoutSubtitle)
-        txtControlsTimeoutSubtitle?.text = ControlsTimeoutManager.formatSaved(this)
 
         // Refresh APK Extract subtitle
         if (::txtApkExtractSubtitle.isInitialized) {
@@ -2631,220 +2371,6 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun toggleSideBySideVideo() {
-        val sw = switchSideBySideVideo ?: return
-        val newValue = !sw.isChecked
-        sw.isChecked = newValue
-        SideBySideVideoPreferenceManager.setEnabled(this, newValue)
-        updateSideBySideVideoSubtitle(newValue)
-    }
-
-    private fun updateSideBySideVideoSubtitle(enabled: Boolean) {
-        txtSideBySideVideoSubtitle?.text = if (enabled) {
-            getString(R.string.settings_side_by_side_video_subtitle_on)
-        } else {
-            getString(R.string.settings_side_by_side_video_subtitle_off)
-        }
-    }
-
-    private fun toggleSideBySideVideoShowControlsOnRepeat() {
-        val sw = switchSideBySideVideoShowControlsOnRepeat ?: return
-        val newValue = !sw.isChecked
-        sw.isChecked = newValue
-        SideBySideVideoPreferenceManager.setShowControlsOnRepeat(this, newValue)
-        updateSideBySideVideoShowControlsOnRepeatSubtitle(newValue)
-    }
-
-    private fun updateSideBySideVideoShowControlsOnRepeatSubtitle(enabled: Boolean) {
-        txtSideBySideVideoShowControlsOnRepeatSubtitle?.text = if (enabled) {
-            getString(R.string.settings_side_by_side_video_show_controls_on_repeat_subtitle_on)
-        } else {
-            getString(R.string.settings_side_by_side_video_show_controls_on_repeat_subtitle_off)
-        }
-    }
-
-    private fun toggleAutoplayNext() {
-        val sw = switchAutoplayNext ?: return
-        val newValue = !sw.isChecked
-        sw.isChecked = newValue
-        AutoplayPreferenceManager.setEnabled(this, newValue)
-        updateAutoplayNextSubtitle(newValue)
-    }
-
-    private fun updateAutoplayNextSubtitle(enabled: Boolean) {
-        txtAutoplayNextSubtitle?.text = if (enabled) {
-            getString(R.string.settings_autoplay_next_subtitle_on)
-        } else {
-            getString(R.string.settings_autoplay_next_subtitle_off)
-        }
-    }
-
-    // ── Media Player Settings ──────────────────────────────────────
-
-    private fun toggleBackgroundVideoMode() {
-        val newMode = PlayerPreferencesManager.cycleBackgroundVideoMode(this)
-        switchBackgroundVideoMode?.isChecked = newMode == BackgroundVideoMode.PIP
-        updateBackgroundVideoSubtitle(newMode)
-    }
-
-    private fun updateBackgroundVideoSubtitle(mode: BackgroundVideoMode) {
-        txtBackgroundVideoSubtitle?.text = when (mode) {
-            BackgroundVideoMode.PIP -> getString(R.string.settings_background_video_subtitle_pip)
-            BackgroundVideoMode.AUDIO_ONLY -> getString(R.string.settings_background_video_subtitle_audio)
-        }
-    }
-
-    private fun updateSkipLengthSubtitle() {
-        txtSkipLengthSubtitle?.text = PlayerPreferencesManager.formatSkipLabel(this)
-    }
-
-    private fun updateSubtitleStyleSubtitle() {
-        txtSubtitleStyleSubtitle?.text = PlayerPreferencesManager.formatSubtitleStyleSummary(this)
-    }
-
-    private fun updateVideoEngineSubtitle() {
-        val tv = findViewById<TextView>(R.id.txtVideoEngineSubtitle) ?: return
-        tv.text = when (PlayerPreferencesManager.getVideoEngineType(this)) {
-            za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.AUTO -> getString(R.string.player_engine_auto)
-            za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.MPV_PRO -> getString(R.string.player_engine_mpv_pro)
-            za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.STANDARD -> getString(R.string.player_engine_standard)
-        }
-    }
-
-    private fun updateVideoDecoderSubtitle() {
-        val tv = findViewById<TextView>(R.id.txtVideoDecoderSubtitle) ?: return
-        tv.text = when (PlayerPreferencesManager.getDecoderMode(this)) {
-            za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode.AUTO -> getString(R.string.player_decoder_auto)
-            za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode.HW -> getString(R.string.player_decoder_hw)
-            za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode.HW_PLUS -> getString(R.string.player_decoder_hw_plus)
-            za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode.SW -> getString(R.string.player_decoder_sw)
-        }
-    }
-
-    private fun updateResumeBehaviorSubtitle() {
-        val tv = findViewById<TextView>(R.id.txtResumeBehaviorSubtitle) ?: return
-        tv.text = when (PlayerPreferencesManager.getResumeBehavior(this)) {
-            za.kilowatch.ultimatefilemanager.viewer.engine.ResumeBehavior.ALWAYS -> getString(R.string.settings_resume_always)
-            za.kilowatch.ultimatefilemanager.viewer.engine.ResumeBehavior.ASK -> getString(R.string.settings_resume_ask)
-            za.kilowatch.ultimatefilemanager.viewer.engine.ResumeBehavior.NEVER -> getString(R.string.settings_resume_never)
-        }
-    }
-
-    private fun showSkipLengthDialog() {
-        val layoutRes = if (isTv) R.layout.dialog_skip_length_tv else R.layout.dialog_skip_length
-        val dialogView = LayoutInflater.from(this).inflate(layoutRes, null)
-
-        val currentSeconds = PlayerPreferencesManager.getSkipLengthSeconds(this)
-
-        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
-            .setView(dialogView)
-            .create()
-
-        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
-
-        val options = listOf(
-            Triple(R.id.btnSkip3s, R.id.checkSkip3s, 3),
-            Triple(R.id.btnSkip5s, R.id.checkSkip5s, 5),
-            Triple(R.id.btnSkip10s, R.id.checkSkip10s, 10),
-            Triple(R.id.btnSkip20s, R.id.checkSkip20s, 20),
-            Triple(R.id.btnSkip30s, R.id.checkSkip30s, 30),
-            Triple(R.id.btnSkipDisable, R.id.checkSkipDisable, PlayerPreferencesManager.SKIP_DISABLED)
-        )
-
-        var defaultFocusView: View? = null
-
-        options.forEach { (btnId, checkId, seconds) ->
-            val btn = dialogView.findViewById<View>(btnId)
-            val check = dialogView.findViewById<ImageView>(checkId)
-            val isSelected = currentSeconds == seconds
-            check?.visibility = if (isSelected) View.VISIBLE else View.GONE
-            if (isSelected) {
-                defaultFocusView = btn
-            }
-
-            btn?.setOnClickListener {
-                dialog.dismiss()
-                PlayerPreferencesManager.setSkipLengthSeconds(this, seconds)
-                updateSkipLengthSubtitle()
-        updateSubtitleStyleSubtitle()
-        updateVideoEngineSubtitle()
-        updateVideoDecoderSubtitle()
-        updateResumeBehaviorSubtitle()
-                val label = PlayerPreferencesManager.formatSkipLabel(this)
-                android.widget.Toast.makeText(this, getString(R.string.skip_length_toast_set, label), android.widget.Toast.LENGTH_SHORT).show()
-            }
-
-            if (isTv && btn != null) {
-                setupTvCardFocus(btn)
-            }
-        }
-
-        dialogView.findViewById<View>(R.id.btnCancel)?.setOnClickListener {
-            dialog.dismiss()
-        }
-
-        dialog.show()
-
-        if (isTv) {
-            (defaultFocusView ?: dialogView.findViewById(R.id.btnSkip10s))?.requestFocus()
-        }
-    }
-
-    private fun toggleMiniPlayer() {
-        val sw = switchMiniPlayer ?: return
-        val newValue = !sw.isChecked
-        sw.isChecked = newValue
-        PlayerPreferencesManager.setMiniPlayerEnabled(this, newValue)
-        updateMiniPlayerSubtitle(newValue)
-    }
-
-    private fun updateMiniPlayerSubtitle(enabled: Boolean) {
-        txtMiniPlayerSubtitle?.text = if (enabled) {
-            getString(R.string.settings_mini_player_subtitle_on)
-        } else {
-            getString(R.string.settings_mini_player_subtitle_off)
-        }
-    }
-
-    private fun toggleResumeAfterInterruption() {
-        val sw = switchResumeAfterInterruption ?: return
-        val newValue = !sw.isChecked
-        sw.isChecked = newValue
-        PlayerPreferencesManager.setResumeAfterInterruption(this, newValue)
-        updateResumeAfterInterruptionSubtitle(newValue)
-    }
-
-    private fun updateResumeAfterInterruptionSubtitle(enabled: Boolean) {
-        txtResumeAfterInterruptionSubtitle?.text = if (enabled) {
-            getString(R.string.settings_resume_playback_subtitle_on)
-        } else {
-            getString(R.string.settings_resume_playback_subtitle_off)
-        }
-    }
-
-    private fun togglePlayerGestures() {
-        val sw = switchPlayerGestures ?: return
-        val newValue = !sw.isChecked
-        sw.isChecked = newValue
-        PlayerPreferencesManager.setGesturesEnabled(this, newValue)
-    }
-
-    private fun togglePlayerButtonToasts() {
-        val sw = switchPlayerButtonToasts ?: return
-        val newValue = !sw.isChecked
-        sw.isChecked = newValue
-        PlayerPreferencesManager.setButtonToastsEnabled(this, newValue)
-        updatePlayerButtonToastsSubtitle(newValue)
-    }
-
-    private fun updatePlayerButtonToastsSubtitle(enabled: Boolean) {
-        txtPlayerButtonToastsSubtitle?.text = if (enabled) {
-            getString(R.string.settings_player_toasts_subtitle_on)
-        } else {
-            getString(R.string.settings_player_toasts_subtitle_off)
-        }
-    }
-
     private fun toggleBreadcrumbs() {
         val sw = switchBreadcrumbs ?: return
         val newValue = !sw.isChecked
@@ -3323,7 +2849,6 @@ class SettingsActivity : AppCompatActivity() {
             CardIcon(R.id.cardSafFileAction, "settings_saf_file_action", R.drawable.ic_folder),
             CardIcon(R.id.cardSafCopyDestination, "settings_saf_copy_destination", R.drawable.ic_download),
             CardIcon(R.id.cardLongPressDuration, "settings_long_press", R.drawable.ic_long_press),
-            CardIcon(R.id.cardControlsTimeout, "settings_controls_timeout", R.drawable.ic_controls_timeout),
             CardIcon(R.id.cardToolbarIcons, "settings_toolbar_icons", R.drawable.ic_star),
             CardIcon(R.id.cardFavorites, "settings_favorites", R.drawable.ic_star),
             CardIcon(R.id.cardFolderSort, "settings_folder_sort", R.drawable.ic_sort),
@@ -3344,19 +2869,7 @@ class SettingsActivity : AppCompatActivity() {
             CardIcon(R.id.cardDownloadManager, "settings_download_manager", R.drawable.ic_download),
             CardIcon(R.id.cardNetworkOpenCache, "settings_network_open_cache", R.drawable.ic_cloud),
             CardIcon(R.id.cardTvBackgroundServer, "settings_tv_background_server", R.drawable.ic_tv),
-            CardIcon(R.id.cardSideBySideVideo, "settings_side_by_side_video", R.drawable.ic_play),
-            CardIcon(R.id.cardSideBySideVideoShowControlsOnRepeat, "settings_side_by_side_video_show_controls_on_repeat", R.drawable.ic_repeat),
-            CardIcon(R.id.cardAutoplayNext, "settings_autoplay_next", R.drawable.ic_play),
-            CardIcon(R.id.cardBackgroundVideoMode, "settings_background_video", R.drawable.ic_play),
-            CardIcon(R.id.cardMiniPlayer, "settings_mini_player", R.drawable.ic_list_view_custom),
-            CardIcon(R.id.cardResumeAfterInterruption, "settings_resume_interruption", R.drawable.ic_phone),
-            CardIcon(R.id.cardSkipLength, "settings_skip_length", R.drawable.ic_skip_forward),
-            CardIcon(R.id.cardSubtitleStyle, "settings_subtitle_style", R.drawable.ic_subtitles),
-            CardIcon(R.id.cardVideoEngine, "media_engine", R.drawable.ic_player_engine),
-            CardIcon(R.id.cardVideoDecoder, "media_tuning", R.drawable.ic_player_tuning),
-            CardIcon(R.id.cardResumeBehavior, "media_history", R.drawable.ic_player_history),
-            CardIcon(R.id.cardPlaybackHistory, "media_history", R.drawable.ic_player_history),
-            CardIcon(R.id.cardCustomizePlayerControls, "media_more", R.drawable.ic_player_more),
+            CardIcon(R.id.cardMediaPlayerSettings, "settings_media_player", R.drawable.ic_play),
             CardIcon(R.id.cardRootAccess, "settings_root_access", R.drawable.ic_root_storage),
             CardIcon(R.id.cardAnalytics, "settings_analytics", R.drawable.ic_tune),
             CardIcon(R.id.cardScrollingText, "settings_scrolling_text", R.drawable.ic_font_size),
@@ -3494,6 +3007,10 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun isCardMatching(card: View, query: String): Boolean {
         if (query.isEmpty()) return true
+        val tagText = card.tag as? String
+        if (tagText != null && tagText.contains(query, ignoreCase = true)) {
+            return true
+        }
         val sb = StringBuilder()
         getAllTextFromView(card, sb)
         val text = sb.toString()

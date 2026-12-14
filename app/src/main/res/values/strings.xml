@@ -820,6 +820,9 @@
     <string name="settings_section_media_player">Media Player &amp; Playback</string>
     <string name="settings_section_media_playback">Media Playback</string>
     <string name="settings_section_player_controls">Player Controls &amp; Gestures</string>
+    <string name="settings_media_player_title">Media &amp; Player Settings</string>
+    <string name="settings_media_player_subtitle">Playback, controls, gestures, subtitles, and video engine</string>
+    <string name="settings_media_player_search_keywords">media playback player controls gestures autoplay background pip mini-player toasts skip length timeout subtitle style video engine mpv decoder resume history customize side-by-side repeat interruption hardware software</string>
     <string name="settings_section_thumbnails">Thumbnails &amp; Caching</string>
     <string name="settings_section_network_performance">Network &amp; Performance</string>
     <string name="settings_section_transfers_downloads">Transfers &amp; Downloads</string>
@@ -5719,6 +5722,7 @@
     <string name="video_info_track_audio">Audio Track %1$d</string>
     <string name="video_info_track_subtitle">Subtitle %1$d</string>
     <string name="player_toast_info">Media Information</string>
+    <string name="player_toast_settings">Player Settings</string>
 
     <!-- ── Recent Files ────────────────────────────────────────── -->
     <string name="recent_files_title">Recent Files</string>
@@ -7145,6 +7149,10 @@
     <string name="player_layout_landscape">Landscape</string>
     <string name="player_layout_always_visible">Always visible</string>
     <string name="player_layout_reset_default">Reset to Default Layout</string>
+    <string name="player_layout_preview">Layout Preview</string>
+    <string name="player_drag_to_reorder">Drag to reorder</string>
+    <string name="player_tv_reorder">Reorder</string>
+    <string name="player_tv_reorder_hint">Use Up/Down to move, Select to drop</string>
     <string name="player_move_up">Move Up</string>
     <string name="player_move_down">Move Down</string>
     <string name="player_screen_lock">Lock Screen</string>

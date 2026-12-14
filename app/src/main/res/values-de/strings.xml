@@ -2313,6 +2313,15 @@ Medienwiedergabe
     <string name="settings_section_player_controls">
 Spielersteuerung und Gesten
 </string>
+    <string name="settings_media_player_title">
+Medien- und Player-Einstellungen
+</string>
+    <string name="settings_media_player_subtitle">
+Wiedergabe, Steuerung, Gesten, Untertitel und Video-Engine
+</string>
+    <string name="settings_media_player_search_keywords">
+Medienwiedergabe-Player steuert Gesten, automatische Wiedergabe, Hintergrund, PIP, Mini-Player, Toasts, Länge überspringen, Zeitüberschreitung, Untertitelstil, Video-Engine, MPV-Decoder, Fortsetzungsverlauf, Anpassen der Nebeneinander-Wiederholungsunterbrechung, Hardware-Software
+</string>
     <string name="settings_section_thumbnails">
 Miniaturansichten &amp; Cache
 </string>
@@ -16192,6 +16201,9 @@ Untertitel %1$d
     <string name="player_toast_info">
 Medieninformationen
 </string>
+    <string name="player_toast_settings">
+Spielereinstellungen
+</string>
 
     <!-- ── Recent Files ────────────────────────────────────────── -->
     <string name="recent_files_title">
@@ -20237,6 +20249,18 @@ Immer sichtbar
 </string>
     <string name="player_layout_reset_default">
 Auf Standardlayout zurücksetzen
+</string>
+    <string name="player_layout_preview">
+Layoutvorschau
+</string>
+    <string name="player_drag_to_reorder">
+Zum Neuanordnen ziehen
+</string>
+    <string name="player_tv_reorder">
+Neu anordnen
+</string>
+    <string name="player_tv_reorder_hint">
+Verwenden Sie die Auf-/Ab-Taste zum Verschieben und „Auswählen“ zum Ablegen
 </string>
     <string name="player_move_up">
 Nach oben bewegen

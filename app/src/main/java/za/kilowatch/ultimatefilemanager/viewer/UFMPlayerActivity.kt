@@ -44,6 +44,9 @@ import za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType
 import za.kilowatch.ultimatefilemanager.viewer.engine.VideoPlaybackEngine
 import za.kilowatch.ultimatefilemanager.viewer.history.PlaybackHistoryRepository
 import za.kilowatch.ultimatefilemanager.viewer.history.PlaybackResumePolicy
+import android.content.res.ColorStateList
+import androidx.core.widget.ImageViewCompat
+import za.kilowatch.ultimatefilemanager.viewer.tools.PlayerActionCatalog
 import za.kilowatch.ultimatefilemanager.viewer.tools.PlayerButtonConfig
 import za.kilowatch.ultimatefilemanager.viewer.tools.ShaderManager
 import za.kilowatch.ultimatefilemanager.viewer.tools.SleepTimerEngine
@@ -150,7 +153,10 @@ class UFMPlayerActivity : AppCompatActivity() {
     private lateinit var topBar: View
     private lateinit var btnAudioTrack: ImageButton
     private lateinit var btnSubtitles: ImageButton
-    private lateinit var btnInfo: ImageButton
+    private lateinit var btnSettings: ImageButton
+    private var isOpeningPlayerSettings = false
+    private var engineBeforeSettings: VideoEngineType? = null
+    private var decoderBeforeSettings: DecoderMode? = null
     private lateinit var btnSkipBack: ImageButton
     private lateinit var btnSkipForward: ImageButton
     private val subtitleView: SubtitleView? get() = if (::playerView.isInitialized) playerView.subtitleView else null
@@ -200,12 +206,15 @@ class UFMPlayerActivity : AppCompatActivity() {
     private var btnRotateScreen: ImageButton? = null
     private var btnAspectMode: ImageButton? = null
     private var btnScreenshot: ImageButton? = null
+    private var customizableControlsStrip: LinearLayout? = null
+    private val extraActionButtons = mutableMapOf<String, ImageButton>()
 
     private var activeEngineType: VideoEngineType = VideoEngineType.STANDARD
     private var activeVideoEngine: VideoPlaybackEngine? = null
     private var mpvEngine: MpvVideoEngine? = null
     private var standardEngine: StandardVideoEngine? = null
     private var activeAspectMode: AspectMode = AspectMode.FIT
+    private var aspectModeInitialized: Boolean = false
     private var isScreenLocked: Boolean = false
     private var abLoopPointA: Long? = null
     private var abLoopPointB: Long? = null
@@ -610,7 +619,7 @@ class UFMPlayerActivity : AppCompatActivity() {
                             return@runOnUiThread
                         }
                         playerView.visibility = View.GONE
-                        btnSubtitles.visibility = View.GONE
+                        applyConfiguredButtonVisibility()
 
                         val cached = za.kilowatch.ultimatefilemanager.audio.AudioCoverHelper.getCachedArt(trackInfo.path)
                         if (cached != null) {
@@ -656,7 +665,7 @@ class UFMPlayerActivity : AppCompatActivity() {
                         audioPoster.visibility = View.GONE
                         audioPosterScrim.visibility = View.GONE
                         audioPlaceholder.visibility = View.GONE
-                        btnSubtitles.visibility = View.VISIBLE
+                        applyConfiguredButtonVisibility()
                         initDualEngineForVideoTrack(trackInfo)
                     }
 
@@ -1205,7 +1214,6 @@ class UFMPlayerActivity : AppCompatActivity() {
             audioPosterScrim.visibility = View.GONE
             playerView.visibility = View.GONE
             subtitleView?.visibility = View.GONE
-        setupDualEngineViews()
             btnSubtitles.visibility = View.GONE
             updateAlpha(btnAudioTrack, false)
             btnAudioTrack.isEnabled = false
@@ -1235,7 +1243,26 @@ class UFMPlayerActivity : AppCompatActivity() {
         insetsController.isAppearanceLightStatusBars = false
         insetsController.isAppearanceLightNavigationBars = false
         updateSkipButtonVisibility()
+        if (::btnSettings.isInitialized) {
+            applyConfiguredButtonVisibility()
+        }
         isPiP = false
+        if (isOpeningPlayerSettings) {
+            isOpeningPlayerSettings = false
+            val newEngine = PlayerPreferencesManager.getVideoEngineType(this)
+            val newDecoder = PlayerPreferencesManager.getDecoderMode(this)
+            val prevEngine = engineBeforeSettings
+            val prevDecoder = decoderBeforeSettings
+            engineBeforeSettings = null
+            decoderBeforeSettings = null
+            if (prevEngine != null && newEngine != prevEngine && currentTrackInfo?.isVideo == true &&
+                !(newEngine == VideoEngineType.STANDARD && activeEngineType == VideoEngineType.STANDARD)
+            ) {
+                switchVideoEngineMidPlayback(newEngine)
+            } else if (prevDecoder != null && newDecoder != prevDecoder) {
+                activeVideoEngine?.setDecoderMode(newDecoder)
+            }
+        }
         val ext = (intent.getStringExtra("initialPath") ?: intent.getStringExtra(FileViewerRouter.EXTRA_FILE_PATH) ?: "").substringAfterLast('.', "").lowercase()
         if (::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE) {
             svgPlayerView.onResume()
@@ -1343,6 +1370,7 @@ class UFMPlayerActivity : AppCompatActivity() {
     @android.annotation.TargetApi(android.os.Build.VERSION_CODES.O)
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
+        if (isOpeningPlayerSettings) return
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O && !isTv) {
             val svc = playbackService
             val isMpvPlaying = activeEngineType == VideoEngineType.MPV_PRO && activeVideoEngine?.isPlaying() == true
@@ -1426,7 +1454,6 @@ class UFMPlayerActivity : AppCompatActivity() {
             playerView.visibility = View.GONE
             mpvSurfaceView?.visibility = View.VISIBLE
             mpvSurfaceView?.let { mpvEngine?.attachSurface(it) }
-            btnSubtitles.visibility = View.VISIBLE
             updateAlpha(btnAudioTrack, mpvAudioTracks.isNotEmpty())
             updateAlpha(btnSubtitles, mpvSubTracks.isNotEmpty())
             updateEngineBadge()
@@ -1535,7 +1562,7 @@ class UFMPlayerActivity : AppCompatActivity() {
         topBar = findViewById(R.id.topBar)
         btnAudioTrack = findViewById(R.id.btnAudioTrack)
         btnSubtitles = findViewById(R.id.btnSubtitles)
-        btnInfo = findViewById(R.id.btnInfo)
+        btnSettings = findViewById(R.id.btnSettings)
         btnSkipBack = findViewById(R.id.btnSkipBack)
         btnSkipForward = findViewById(R.id.btnSkipForward)
         btnTrackSheetSubtitleStyle = findViewById(R.id.btnTrackSheetSubtitleStyle)
@@ -1841,7 +1868,7 @@ class UFMPlayerActivity : AppCompatActivity() {
         }
 
         // Button click handlers — all go through service
-        listOf<View>(btnPlayPause, btnNext, btnPrev, btnShuffle, btnRepeat, btnAudioTrack, btnSubtitles, btnInfo).forEach {
+        listOf<View>(btnPlayPause, btnNext, btnPrev, btnShuffle, btnRepeat, btnAudioTrack, btnSubtitles, btnSettings).forEach {
             it.setOnClickListener { _ -> resetHideTimer() }
         }
 
@@ -1982,10 +2009,13 @@ class UFMPlayerActivity : AppCompatActivity() {
             PlayerToastHelper.show(this, getString(R.string.player_toast_subtitles))
         }
 
-        btnInfo.setOnClickListener {
+        btnSettings.setOnClickListener {
             resetHideTimer()
-            showVideoInfoDialog()
-            PlayerToastHelper.show(this, getString(R.string.player_toast_info))
+            PlayerToastHelper.show(this, getString(R.string.player_toast_settings))
+            isOpeningPlayerSettings = true
+            engineBeforeSettings = PlayerPreferencesManager.getVideoEngineType(this)
+            decoderBeforeSettings = PlayerPreferencesManager.getDecoderMode(this)
+            startActivity(Intent(this, za.kilowatch.ultimatefilemanager.settings.MediaPlayerSettingsActivity::class.java))
         }
 
         updateSkipButtonVisibility()
@@ -2484,7 +2514,6 @@ class UFMPlayerActivity : AppCompatActivity() {
             }
         } else {
             subtitleView?.visibility = View.GONE
-        setupDualEngineViews()
         }
     }
 
@@ -3379,7 +3408,6 @@ class UFMPlayerActivity : AppCompatActivity() {
         audioPlaceholder.visibility = View.GONE
         audioPosterScrim.visibility = View.GONE
         subtitleView?.visibility = View.GONE
-        setupDualEngineViews()
         btnSubtitles.visibility = View.GONE
         updateAlpha(btnAudioTrack, false)
         btnAudioTrack.isEnabled = false
@@ -3516,7 +3544,7 @@ class UFMPlayerActivity : AppCompatActivity() {
         if (isSvg) {
             btnAudioTrack.visibility = View.GONE
             btnSubtitles.visibility = View.GONE
-            btnInfo.visibility = View.GONE
+            btnSettings.visibility = View.GONE
             btnShuffle.visibility = View.GONE
             btnRepeat.visibility = View.GONE
 
@@ -3526,12 +3554,13 @@ class UFMPlayerActivity : AppCompatActivity() {
             val hasMultiplePanels = ::svgPlayerView.isInitialized && svgPlayerView.detectedViews.size > 1
             btnSvgPrevPanel?.visibility = if (hasMultiplePanels) View.VISIBLE else View.GONE
             btnSvgNextPanel?.visibility = if (hasMultiplePanels) View.VISIBLE else View.GONE
+            findViewById<View>(R.id.sideControlsLayout)?.visibility = View.VISIBLE
+            applyConfiguredButtonVisibility()
         } else {
-            btnAudioTrack.visibility = View.VISIBLE
-            btnSubtitles.visibility = View.VISIBLE
-            btnInfo.visibility = View.VISIBLE
-            btnShuffle.visibility = View.VISIBLE
-            btnRepeat.visibility = View.VISIBLE
+            btnAudioTrack.isEnabled = true
+            if (::btnSettings.isInitialized) {
+                applyConfiguredButtonVisibility()
+            }
 
             btnSvgModeToggle?.visibility = View.GONE
             btnSvgSpeed?.visibility = View.GONE
@@ -3571,8 +3600,13 @@ class UFMPlayerActivity : AppCompatActivity() {
         btnRotateScreen = findViewById(R.id.btnRotateScreen)
         btnAspectMode = findViewById(R.id.btnAspectMode)
         btnScreenshot = findViewById(R.id.btnScreenshot)
+        customizableControlsStrip = findViewById(R.id.customizableControlsStrip)
+        extraActionButtons.clear()
 
-        activeAspectMode = PlayerPreferencesManager.getDefaultAspectMode(this)
+        if (!aspectModeInitialized) {
+            activeAspectMode = PlayerPreferencesManager.getDefaultAspectMode(this)
+            aspectModeInitialized = true
+        }
 
         btnQuickMenu?.setOnClickListener {
             resetHideTimer()
@@ -3868,7 +3902,9 @@ class UFMPlayerActivity : AppCompatActivity() {
         cancelPendingMpvUpgrade()
         val track = currentTrackInfo ?: return
         if (!track.isVideo) return
-        if (target == VideoEngineType.MPV_PRO && !MpvNativeBridge.isAvailable()) {
+        if (target == VideoEngineType.MPV_PRO &&
+            (!MpvNativeBridge.isAvailable() || PlayerPreferencesManager.isMpvAutoDisabledOnDevice(this))
+        ) {
             Toast.makeText(this, getString(R.string.player_mpv_unavailable_fallback), Toast.LENGTH_LONG).show()
             return
         }
@@ -4198,11 +4234,177 @@ class UFMPlayerActivity : AppCompatActivity() {
                 PlayerButtonConfig.PROFILE_LANDSCAPE
             else -> PlayerButtonConfig.PROFILE_PORTRAIT
         }
-        val visibleSet = PlayerButtonConfig.load(this, profile).filter { it.visible }.map { it.actionId }.toSet()
-        btnScreenLock?.visibility = if (PlayerButtonConfig.ACTION_SCREEN_LOCK in visibleSet) VISIBLE else GONE
-        btnRotateScreen?.visibility = if (PlayerButtonConfig.ACTION_ROTATE in visibleSet) VISIBLE else GONE
-        btnAspectMode?.visibility = if (PlayerButtonConfig.ACTION_ASPECT in visibleSet) VISIBLE else GONE
-        btnScreenshot?.visibility = if (PlayerButtonConfig.ACTION_SCREENSHOT in visibleSet) VISIBLE else GONE
+        val slots = PlayerButtonConfig.load(this, profile)
+        val strip = customizableControlsStrip
+        if (strip == null) {
+            val visibleSet = slots.filter { it.visible }.map { it.actionId }.toSet()
+            btnQuickMenu?.visibility = if (PlayerButtonConfig.ACTION_QUICK_MENU in visibleSet) VISIBLE else GONE
+            btnScreenLock?.visibility = if (PlayerButtonConfig.ACTION_SCREEN_LOCK in visibleSet) VISIBLE else GONE
+            btnRotateScreen?.visibility = if (PlayerButtonConfig.ACTION_ROTATE in visibleSet) VISIBLE else GONE
+            btnAspectMode?.visibility = if (PlayerButtonConfig.ACTION_ASPECT in visibleSet) VISIBLE else GONE
+            btnScreenshot?.visibility = if (PlayerButtonConfig.ACTION_SCREENSHOT in visibleSet) VISIBLE else GONE
+            if (::btnSettings.isInitialized) btnSettings.visibility = if (PlayerButtonConfig.ACTION_SETTINGS in visibleSet) VISIBLE else GONE
+            if (::btnShuffle.isInitialized) btnShuffle.visibility = if (PlayerButtonConfig.ACTION_SHUFFLE in visibleSet) VISIBLE else GONE
+            if (::btnRepeat.isInitialized) btnRepeat.visibility = if (PlayerButtonConfig.ACTION_REPEAT in visibleSet) VISIBLE else GONE
+            if (::btnAudioTrack.isInitialized) btnAudioTrack.visibility = if (PlayerButtonConfig.ACTION_AUDIO_TRACK in visibleSet) VISIBLE else GONE
+            if (::btnSubtitles.isInitialized) btnSubtitles.visibility = if (PlayerButtonConfig.ACTION_SUBTITLES in visibleSet) VISIBLE else GONE
+            return
+        }
+
+        val isSvg = ::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE
+        val isVideo = currentTrackInfo?.isVideo == true
+        val isVaultOrPrivate = isCurrentTrackVaultOrPrivate()
+        val density = resources.displayMetrics.density
+        val btnSizePx = ((if (isTv) 44 else 42) * density).toInt()
+        val padPx = ((if (isTv) 10 else 8) * density).toInt()
+        val gapPx = ((if (isTv) 8 else 4) * density).toInt()
+        val borderlessBgRes = if (!isTv) {
+            val typedVal = android.util.TypedValue()
+            theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, typedVal, true)
+            typedVal.resourceId
+        } else {
+            0
+        }
+
+        strip.removeAllViews()
+        val visibleButtons = mutableListOf<ImageButton>()
+
+        // Keep Lock Screen, Rotate Screen, and Player Tools fixed in the top-right bar on Mobile
+        val topBarFixedActions = if (!isTv) {
+            setOf(
+                PlayerButtonConfig.ACTION_QUICK_MENU,
+                PlayerButtonConfig.ACTION_SCREEN_LOCK,
+                PlayerButtonConfig.ACTION_ROTATE
+            )
+        } else {
+            emptySet()
+        }
+        if (!isTv) {
+            val visibleMap = slots.associate { it.actionId to it.visible }
+            btnQuickMenu?.visibility = View.VISIBLE
+            btnScreenLock?.visibility = if (visibleMap[PlayerButtonConfig.ACTION_SCREEN_LOCK] == true) View.VISIBLE else View.GONE
+            btnRotateScreen?.visibility = if (visibleMap[PlayerButtonConfig.ACTION_ROTATE] == true) View.VISIBLE else View.GONE
+        }
+
+        for (slot in slots) {
+            if (slot.actionId in topBarFixedActions) continue
+            val btn = resolveButtonForAction(slot.actionId) ?: continue
+            (btn.parent as? android.view.ViewGroup)?.removeView(btn)
+
+            val contextuallyAllowed = when (slot.actionId) {
+                PlayerButtonConfig.ACTION_SUBTITLES,
+                PlayerButtonConfig.ACTION_ASPECT,
+                PlayerButtonConfig.ACTION_CHAPTERS,
+                PlayerButtonConfig.ACTION_VIDEO_TUNING,
+                PlayerButtonConfig.ACTION_SHADERS,
+                PlayerButtonConfig.ACTION_FRAME_STEP -> isVideo && !isSvg
+                PlayerButtonConfig.ACTION_SCREENSHOT -> isVideo && !isSvg && !isVaultOrPrivate
+                PlayerButtonConfig.ACTION_AUDIO_TRACK -> !isSvg
+                PlayerButtonConfig.ACTION_SETTINGS,
+                PlayerButtonConfig.ACTION_SHUFFLE,
+                PlayerButtonConfig.ACTION_REPEAT -> !isSvg
+                else -> true
+            }
+
+            if (slot.visible && contextuallyAllowed) {
+                btn.visibility = View.VISIBLE
+                btn.scaleType = ImageView.ScaleType.FIT_CENTER
+                btn.setPadding(padPx, padPx, padPx, padPx)
+                if (isTv) {
+                    btn.setBackgroundResource(R.drawable.tv_button_selector)
+                    ImageViewCompat.setImageTintList(
+                        btn,
+                        androidx.core.content.ContextCompat.getColorStateList(this, R.color.selector_tv_icon_tint_yellow)
+                    )
+                    btn.isFocusable = true
+                    btn.nextFocusUpId = R.id.btnPlayPause
+                    btn.nextFocusDownId = View.NO_ID
+                } else {
+                    btn.setBackgroundResource(borderlessBgRes)
+                    ImageViewCompat.setImageTintList(btn, ColorStateList.valueOf(android.graphics.Color.WHITE))
+                }
+                btn.layoutParams = LinearLayout.LayoutParams(btnSizePx, btnSizePx).apply {
+                    if (visibleButtons.isNotEmpty()) marginStart = gapPx
+                }
+                strip.addView(btn)
+                visibleButtons.add(btn)
+            } else {
+                btn.visibility = View.GONE
+            }
+        }
+
+        if (isTv) {
+            visibleButtons.forEachIndexed { idx, btn ->
+                btn.nextFocusLeftId = if (idx > 0) visibleButtons[idx - 1].id else View.NO_ID
+                btn.nextFocusRightId = if (idx < visibleButtons.lastIndex) visibleButtons[idx + 1].id else View.NO_ID
+            }
+            val firstStripId = visibleButtons.firstOrNull()?.id ?: View.NO_ID
+            val centerStripId = visibleButtons.getOrNull(visibleButtons.size / 2)?.id ?: firstStripId
+            listOf(R.id.btnPrev, R.id.btnSkipBack, R.id.btnSkipForward, R.id.btnNext, R.id.btnPlaylist).forEach { id ->
+                findViewById<View>(id)?.nextFocusDownId = firstStripId
+            }
+            findViewById<View>(R.id.btnPlayPause)?.nextFocusDownId = centerStripId
+        }
+
+        // Hide side dock in Landscape/TV if no SVG controls remain visible inside it
+        findViewById<android.view.ViewGroup>(R.id.sideControlsLayout)?.let { sideDock ->
+            var anyChildVisible = false
+            for (i in 0 until sideDock.childCount) {
+                if (sideDock.getChildAt(i).visibility == View.VISIBLE) {
+                    anyChildVisible = true
+                    break
+                }
+            }
+            sideDock.visibility = if (anyChildVisible) View.VISIBLE else View.GONE
+        }
+    }
+
+    private fun resolveButtonForAction(actionId: String): ImageButton? = when (actionId) {
+        PlayerButtonConfig.ACTION_QUICK_MENU -> btnQuickMenu
+        PlayerButtonConfig.ACTION_SCREEN_LOCK -> btnScreenLock
+        PlayerButtonConfig.ACTION_ROTATE -> btnRotateScreen
+        PlayerButtonConfig.ACTION_ASPECT -> btnAspectMode
+        PlayerButtonConfig.ACTION_SCREENSHOT -> btnScreenshot ?: getOrCreateExtraActionButton(actionId)
+        PlayerButtonConfig.ACTION_SETTINGS -> if (::btnSettings.isInitialized) btnSettings else null
+        PlayerButtonConfig.ACTION_SHUFFLE -> if (::btnShuffle.isInitialized) btnShuffle else null
+        PlayerButtonConfig.ACTION_REPEAT -> if (::btnRepeat.isInitialized) btnRepeat else null
+        PlayerButtonConfig.ACTION_AUDIO_TRACK -> if (::btnAudioTrack.isInitialized) btnAudioTrack else null
+        PlayerButtonConfig.ACTION_SUBTITLES -> if (::btnSubtitles.isInitialized) btnSubtitles else null
+        else -> getOrCreateExtraActionButton(actionId)
+    }
+
+    private fun getOrCreateExtraActionButton(actionId: String): ImageButton {
+        extraActionButtons[actionId]?.let { return it }
+        val btn = ImageButton(this).apply {
+            id = View.generateViewId()
+            setImageResource(PlayerActionCatalog.iconFor(actionId))
+            contentDescription = PlayerActionCatalog.titleFor(this@UFMPlayerActivity, actionId)
+            setOnClickListener {
+                resetHideTimer()
+                dispatchExtraPlayerAction(actionId)
+            }
+        }
+        extraActionButtons[actionId] = btn
+        return btn
+    }
+
+    private fun dispatchExtraPlayerAction(actionId: String) {
+        when (actionId) {
+            PlayerButtonConfig.ACTION_SPEED -> showSpeedSheet()
+            PlayerButtonConfig.ACTION_CHAPTERS -> openChapterPickerDialog()
+            PlayerButtonConfig.ACTION_DELAY_SYNC -> openDelaySyncDialog()
+            PlayerButtonConfig.ACTION_AB_LOOP -> toggleAbLoop()
+            PlayerButtonConfig.ACTION_FRAME_STEP -> {
+                activeVideoEngine?.stepFrameForward()
+                gestureOverlay?.showStatusPill("+1f")
+            }
+            PlayerButtonConfig.ACTION_SCREENSHOT -> captureVideoScreenshot()
+            PlayerButtonConfig.ACTION_VIDEO_TUNING -> openVideoTuningDialog()
+            PlayerButtonConfig.ACTION_AUDIO_TUNING -> openAudioTuningDialog()
+            PlayerButtonConfig.ACTION_SHADERS -> openShaderManagerDialog()
+            PlayerButtonConfig.ACTION_SLEEP_TIMER -> openSleepTimerDialog()
+            PlayerButtonConfig.ACTION_HISTORY -> openPlaybackHistoryDialog()
+        }
     }
 
     private fun openQuickMenu() {
@@ -4255,6 +4457,7 @@ class UFMPlayerActivity : AppCompatActivity() {
                 override fun onOpenSleepTimer() = openSleepTimerDialog()
                 override fun onOpenPlaybackHistory() = openPlaybackHistoryDialog()
                 override fun onOpenLayoutCustomizer() = openLayoutCustomizerDialog()
+                override fun onOpenMediaInfo() = showVideoInfoDialog()
                 override fun onAddExternalSubtitle() {
                     externalSubPickerLauncher.launch(arrayOf("*/*"))
                 }

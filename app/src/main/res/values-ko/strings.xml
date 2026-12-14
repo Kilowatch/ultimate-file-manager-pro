@@ -2316,6 +2316,15 @@ USB 및 로컬 저장소 드라이브 이름 바꾸기
     <string name="settings_section_player_controls">
 플레이어 컨트롤 및 제스처
 </string>
+    <string name="settings_media_player_title">
+미디어 및 플레이어 설정
+</string>
+    <string name="settings_media_player_subtitle">
+재생, 컨트롤, 제스처, 자막 및 비디오 엔진
+</string>
+    <string name="settings_media_player_search_keywords">
+미디어 재생 플레이어 제어 제스처 자동 재생 배경 pip 미니 플레이어 토스트 건너뛰기 길이 제한 시간 자막 스타일 비디오 엔진 mpv 디코더 이력서 기록 사용자 정의 병렬 반복 중단 하드웨어 소프트웨어
+</string>
     <string name="settings_section_thumbnails">
 썸네일 및 캐싱
 </string>
@@ -16207,6 +16216,9 @@ SAF 및 선택기에 노출
     <string name="player_toast_info">
 미디어 정보
 </string>
+    <string name="player_toast_settings">
+플레이어 설정
+</string>
 
     <!-- ── Recent Files ────────────────────────────────────────── -->
     <string name="recent_files_title">
@@ -20254,6 +20266,18 @@ HDR 톤 매핑
 </string>
     <string name="player_layout_reset_default">
 기본 레이아웃으로 재설정
+</string>
+    <string name="player_layout_preview">
+레이아웃 미리보기
+</string>
+    <string name="player_drag_to_reorder">
+드래그하여 재정렬하세요.
+</string>
+    <string name="player_tv_reorder">
+재정렬
+</string>
+    <string name="player_tv_reorder_hint">
+이동하려면 위/아래를 사용하고, 드롭하려면 선택하세요.
 </string>
     <string name="player_move_up">
 위로 이동

@@ -2312,6 +2312,15 @@ Riproduzione multimediale
     <string name="settings_section_player_controls">
 Controlli e gesti del giocatore
 </string>
+    <string name="settings_media_player_title">
+Impostazioni multimediali e lettore
+</string>
+    <string name="settings_media_player_subtitle">
+Riproduzione, controlli, gesti, sottotitoli e motore video
+</string>
+    <string name="settings_media_player_search_keywords">
+riproduzione multimediale lettore controlli gesti riproduzione automatica sfondo pip mini-lettore toast salta lunghezza timeout stile sottotitoli motore video decoder mpv riprendi cronologia personalizza fianco a fianco ripeti interruzione hardware software
+</string>
     <string name="settings_section_thumbnails">
 Miniature e cache
 </string>
@@ -16163,6 +16172,9 @@ Sottotitolo %1$d
     <string name="player_toast_info">
 Informazioni sui media
 </string>
+    <string name="player_toast_settings">
+Impostazioni del giocatore
+</string>
 
     <!-- ── Recent Files ────────────────────────────────────────── -->
     <string name="recent_files_title">
@@ -20204,6 +20216,18 @@ Sempre visibile
 </string>
     <string name="player_layout_reset_default">
 Ripristina il layout predefinito
+</string>
+    <string name="player_layout_preview">
+Anteprima del layout
+</string>
+    <string name="player_drag_to_reorder">
+Trascina per riordinare
+</string>
+    <string name="player_tv_reorder">
+Riordina
+</string>
+    <string name="player_tv_reorder_hint">
+Usa Su/Giù per muoverti, Seleziona per rilasciare
 </string>
     <string name="player_move_up">
 Spostati in alto

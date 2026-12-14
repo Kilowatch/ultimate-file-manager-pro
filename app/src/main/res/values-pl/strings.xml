@@ -842,6 +842,15 @@ Nieaktywny
     <string name="settings_section_media_player">Odtwarzacz multimediów i odtwarzanie</string>
     <string name="settings_section_media_playback">Odtwarzanie multimediów</string>
     <string name="settings_section_player_controls">Sterowanie odtwarzaczem i gesty</string>
+    <string name="settings_media_player_title">
+Ustawienia multimediów i odtwarzaczy
+</string>
+    <string name="settings_media_player_subtitle">
+Odtwarzanie, sterowanie, gesty, napisy i silnik wideo
+</string>
+    <string name="settings_media_player_search_keywords">
+odtwarzanie multimediów sterowanie odtwarzaczem gesty autoodtwarzanie tło pip miniodtwarzacz toasty długość pominięcia limit czasu styl napisów silnik wideo dekoder mpv historia wznawiania dostosowywanie przerywanie powtarzania side-by-side oprogramowanie sprzętowe
+</string>
     <string name="settings_section_thumbnails">Miniatury i pamięć podręczna</string>
     <string name="settings_section_network_performance">Sieć i wydajność</string>
     <string name="settings_section_transfers_downloads">Transfery i pobieranie</string>
@@ -5993,6 +6002,9 @@ Zamknij kartę
     <string name="video_info_track_audio">Ścieżka dźwiękowa %1$d</string>
     <string name="video_info_track_subtitle">Napisy %1$d</string>
     <string name="player_toast_info">Informacje o multimediach</string>
+    <string name="player_toast_settings">
+Ustawienia gracza
+</string>
 
     <!-- ── Recent Files ────────────────────────────────────────── -->
     <string name="recent_files_title">Ostatnie pliki</string>
@@ -8065,6 +8077,18 @@ Zawsze widoczny
 </string>
     <string name="player_layout_reset_default">
 Przywróć domyślny układ
+</string>
+    <string name="player_layout_preview">
+Podgląd układu
+</string>
+    <string name="player_drag_to_reorder">
+Przeciągnij, aby zmienić kolejność
+</string>
+    <string name="player_tv_reorder">
+Zmień kolejność
+</string>
+    <string name="player_tv_reorder_hint">
+Użyj Góra/Dół, aby się poruszać, Wybierz, aby upuścić
 </string>
     <string name="player_move_up">
 Podnieść

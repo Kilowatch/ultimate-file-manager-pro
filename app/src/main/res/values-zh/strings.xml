@@ -2316,6 +2316,15 @@ Ultimate File Manager Pro
     <string name="settings_section_player_controls">
 玩家控制和手势
 </string>
+    <string name="settings_media_player_title">
+媒体和播放器设置
+</string>
+    <string name="settings_media_player_subtitle">
+播放、控制、手势、字幕和视频引擎
+</string>
+    <string name="settings_media_player_search_keywords">
+媒体播放 播放器控制 手势 自动播放背景 pip 迷你播放器 toasts 跳过长度 超时 字幕样式 视频引擎 mpv 解码器 恢复历史记录 自定义并排重复 中断 硬件软件
+</string>
     <string name="settings_section_thumbnails">
 缩略图与缓存
 </string>
@@ -16206,6 +16215,9 @@ PIN 码不正确。剩余 %1$d 次尝试
     <string name="player_toast_info">
 媒体信息
 </string>
+    <string name="player_toast_settings">
+播放器设置
+</string>
 
     <!-- ── Recent Files ────────────────────────────────────────── -->
     <string name="recent_files_title">
@@ -20253,6 +20265,18 @@ HDR 色调映射
 </string>
     <string name="player_layout_reset_default">
 重置为默认布局
+</string>
+    <string name="player_layout_preview">
+布局预览
+</string>
+    <string name="player_drag_to_reorder">
+拖动以重新排序
+</string>
+    <string name="player_tv_reorder">
+重新排序
+</string>
+    <string name="player_tv_reorder_hint">
+使用向上/向下移动，选择放置
 </string>
     <string name="player_move_up">
 向上移动

@@ -2409,36 +2409,35 @@
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
-            <!-- layoutSectionMediaPlayback -->
+            <!-- layoutSectionMediaPlayer -->
             <LinearLayout
-                android:id="@+id/layoutSectionMediaPlayback"
+                android:id="@+id/layoutSectionMediaPlayer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:layout_marginBottom="24dp">
 
                 <TextView
-                    android:id="@+id/headerMediaPlayback"
+                    android:id="@+id/headerMediaPlayer"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/settings_section_media_playback"
+                    android:text="@string/settings_section_media_player"
                     android:textColor="@color/tv_accent"
                     android:textSize="14sp"
                     android:fontFamily="sans-serif-bold"
                     android:letterSpacing="0.08"
                     android:textAllCaps="true"
-                    android:layout_marginStart="12dp"
+                    android:layout_marginStart="8dp"
                     android:layout_marginBottom="10dp" />
 
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardGroupMediaPlayback"
+                    android:id="@+id/cardGroupMediaPlayer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:focusable="false"
                     app:cardBackgroundColor="@color/tv_glass_white_10"
-                    app:cardCornerRadius="@dimen/card_radius_lg"
+                    app:cardCornerRadius="16dp"
                     app:cardElevation="0dp"
-                    app:strokeWidth="2dp"
+                    app:strokeWidth="1dp"
                     app:strokeColor="@color/tv_glass_border">
 
                     <LinearLayout
@@ -2446,438 +2445,8 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical">
 
-<LinearLayout
-                            android:id="@+id/cardSideBySideVideo"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical"
-                            android:paddingHorizontal="@dimen/margin_xl"
-                            android:paddingVertical="@dimen/margin_md"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:focusableInTouchMode="false"
-                            android:background="@android:color/transparent">
-                            <ImageView
-                                                    android:layout_width="36dp"
-                                                    android:layout_height="36dp"
-                                                    android:src="@drawable/ic_play"
-                                                    android:layout_marginEnd="@dimen/margin_lg"
-                                                    app:tint="@color/tv_icon_tint"
-                                                    android:contentDescription="@string/settings_side_by_side_video_title" />
-
-                                                <LinearLayout
-                                                    android:layout_width="0dp"
-                                                    android:layout_height="wrap_content"
-                                                    android:layout_weight="1"
-                                                    android:orientation="vertical">
-
-                                                    <TextView
-                                                        android:layout_width="wrap_content"
-                                                        android:layout_height="wrap_content"
-                                                        android:text="@string/settings_side_by_side_video_title"
-                                                        android:textColor="@color/tv_text_primary"
-                                                        android:textSize="22sp"
-                                                        android:fontFamily="sans-serif-medium" />
-
-                                                    <TextView
-                                                        android:id="@+id/txtSideBySideVideoSubtitle"
-                                                        android:layout_width="wrap_content"
-                                                        android:layout_height="wrap_content"
-                                                        android:text="@string/settings_side_by_side_video_subtitle_off"
-                                                        android:textColor="@color/tv_text_secondary"
-                                                        android:textSize="14sp" />
-                                                </LinearLayout>
-
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
-                                                    android:id="@+id/switchSideBySideVideo"
-                                                    android:layout_width="wrap_content"
-                                                    android:layout_height="wrap_content"
-                                                    android:checked="false"
-                                                    android:clickable="false"
-                                                    android:focusable="false" />
-                        </LinearLayout>
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginStart="72dp"
-                            android:background="@color/tv_glass_border" />
-<LinearLayout
-                            android:id="@+id/cardSideBySideVideoShowControlsOnRepeat"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical"
-                            android:paddingHorizontal="@dimen/margin_xl"
-                            android:paddingVertical="@dimen/margin_md"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:focusableInTouchMode="false"
-                            android:background="@android:color/transparent">
-                            <ImageView
-                                                    android:layout_width="36dp"
-                                                    android:layout_height="36dp"
-                                                    android:src="@drawable/ic_repeat"
-                                                    android:layout_marginEnd="@dimen/margin_lg"
-                                                    app:tint="@color/tv_icon_tint"
-                                                    android:contentDescription="@string/settings_side_by_side_video_show_controls_on_repeat_title" />
-
-                                                <LinearLayout
-                                                    android:layout_width="0dp"
-                                                    android:layout_height="wrap_content"
-                                                    android:layout_weight="1"
-                                                    android:orientation="vertical">
-
-                                                    <TextView
-                                                        android:layout_width="wrap_content"
-                                                        android:layout_height="wrap_content"
-                                                        android:text="@string/settings_side_by_side_video_show_controls_on_repeat_title"
-                                                        android:textColor="@color/tv_text_primary"
-                                                        android:textSize="22sp"
-                                                        android:fontFamily="sans-serif-medium" />
-
-                                                    <TextView
-                                                        android:id="@+id/txtSideBySideVideoShowControlsOnRepeatSubtitle"
-                                                        android:layout_width="wrap_content"
-                                                        android:layout_height="wrap_content"
-                                                        android:text="@string/settings_side_by_side_video_show_controls_on_repeat_subtitle_off"
-                                                        android:textColor="@color/tv_text_secondary"
-                                                        android:textSize="14sp" />
-                                                </LinearLayout>
-
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
-                                                    android:id="@+id/switchSideBySideVideoShowControlsOnRepeat"
-                                                    android:layout_width="wrap_content"
-                                                    android:layout_height="wrap_content"
-                                                    android:checked="false"
-                                                    android:clickable="false"
-                                                    android:focusable="false" />
-                        </LinearLayout>
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginStart="72dp"
-                            android:background="@color/tv_glass_border" />
-<LinearLayout
-                            android:id="@+id/cardAutoplayNext"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical"
-                            android:paddingHorizontal="@dimen/margin_xl"
-                            android:paddingVertical="@dimen/margin_md"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:focusableInTouchMode="false"
-                            android:background="@android:color/transparent">
-                            <ImageView
-                                                    android:layout_width="36dp"
-                                                    android:layout_height="36dp"
-                                                    android:src="@drawable/ic_play"
-                                                    android:layout_marginEnd="@dimen/margin_lg"
-                                                    app:tint="@color/tv_icon_tint"
-                                                    android:contentDescription="@string/settings_autoplay_next_title" />
-
-                                                <LinearLayout
-                                                    android:layout_width="0dp"
-                                                    android:layout_height="wrap_content"
-                                                    android:layout_weight="1"
-                                                    android:orientation="vertical">
-
-                                                    <TextView
-                                                        android:layout_width="wrap_content"
-                                                        android:layout_height="wrap_content"
-                                                        android:text="@string/settings_autoplay_next_title"
-                                                        android:textColor="@color/tv_text_primary"
-                                                        android:textSize="22sp"
-                                                        android:fontFamily="sans-serif-medium" />
-
-                                                    <TextView
-                                                        android:id="@+id/txtAutoplayNextSubtitle"
-                                                        android:layout_width="wrap_content"
-                                                        android:layout_height="wrap_content"
-                                                        android:text="@string/settings_autoplay_next_subtitle_on"
-                                                        android:textColor="@color/tv_text_secondary"
-                                                        android:textSize="14sp" />
-                                                </LinearLayout>
-
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
-                                                    android:id="@+id/switchAutoplayNext"
-                                                    android:layout_width="wrap_content"
-                                                    android:layout_height="wrap_content"
-                                                    android:checked="true"
-                                                    android:clickable="false"
-                                                    android:focusable="false" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
-
-            <!-- layoutSectionPlayerControls -->
-            <LinearLayout
-                android:id="@+id/layoutSectionPlayerControls"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:layout_marginBottom="24dp">
-
-                <TextView
-                    android:id="@+id/headerPlayerControls"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/settings_section_player_controls"
-                    android:textColor="@color/tv_accent"
-                    android:textSize="14sp"
-                    android:fontFamily="sans-serif-bold"
-                    android:letterSpacing="0.08"
-                    android:textAllCaps="true"
-                    android:layout_marginStart="12dp"
-                    android:layout_marginBottom="10dp" />
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardGroupPlayerControls"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:focusable="false"
-                    app:cardBackgroundColor="@color/tv_glass_white_10"
-                    app:cardCornerRadius="@dimen/card_radius_lg"
-                    app:cardElevation="0dp"
-                    app:strokeWidth="2dp"
-                    app:strokeColor="@color/tv_glass_border">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-<LinearLayout
-                            android:id="@+id/cardPlayerButtonToasts"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical"
-                            android:paddingHorizontal="@dimen/margin_xl"
-                            android:paddingVertical="@dimen/margin_md"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:focusableInTouchMode="false"
-                            android:background="@android:color/transparent">
-                            <ImageView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:src="@drawable/ic_notifications"
-                                android:layout_marginEnd="@dimen/margin_lg"
-                                app:tint="@color/tv_icon_tint"
-                                android:contentDescription="@string/pref_player_button_toasts_title" />
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/pref_player_button_toasts_title"
-                                    android:textColor="@color/tv_text_primary"
-                                    android:textSize="22sp"
-                                    android:fontFamily="sans-serif-medium" />
-
-                                <TextView
-                                    android:id="@+id/txtPlayerButtonToastsSubtitle"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/settings_player_toasts_subtitle_off"
-                                    android:textColor="@color/tv_text_secondary"
-                                    android:textSize="14sp" />
-                            </LinearLayout>
-
-                            <com.google.android.material.switchmaterial.SwitchMaterial
-                                android:id="@+id/switchPlayerButtonToasts"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:checked="false"
-                                android:clickable="false"
-                                android:focusable="false" />
-                        </LinearLayout>
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginStart="72dp"
-                            android:background="@color/tv_glass_border" />
-<LinearLayout
-                            android:id="@+id/cardSkipLength"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical"
-                            android:paddingHorizontal="@dimen/margin_xl"
-                            android:paddingVertical="@dimen/margin_md"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:focusableInTouchMode="false"
-                            android:background="@android:color/transparent">
-                            <ImageView
-                                                    android:layout_width="36dp"
-                                                    android:layout_height="36dp"
-                                                    android:src="@drawable/ic_skip_forward"
-                                                    android:layout_marginEnd="@dimen/margin_lg"
-                                                    app:tint="@color/tv_icon_tint"
-                                                    android:contentDescription="@string/settings_skip_length_title" />
-
-                                                <LinearLayout
-                                                    android:layout_width="0dp"
-                                                    android:layout_height="wrap_content"
-                                                    android:layout_weight="1"
-                                                    android:orientation="vertical">
-
-                                                    <TextView
-                                                        android:layout_width="wrap_content"
-                                                        android:layout_height="wrap_content"
-                                                        android:text="@string/settings_skip_length_title"
-                                                        android:textColor="@color/tv_text_primary"
-                                                        android:textSize="22sp"
-                                                        android:fontFamily="sans-serif-medium" />
-
-                                                    <TextView
-                                                        android:id="@+id/txtSkipLengthSubtitle"
-                                                        android:layout_width="wrap_content"
-                                                        android:layout_height="wrap_content"
-                                                        android:text="@string/skip_length_option_10s"
-                                                        android:textColor="@color/tv_text_secondary"
-                                                        android:textSize="14sp" />
-                                                </LinearLayout>
-
-                                                <ImageView
-                                                    android:layout_width="24dp"
-                                                    android:layout_height="24dp"
-                                                    android:src="@drawable/ic_arrow_down"
-                                                    android:rotation="-90"
-                                                    app:tint="@color/tv_text_secondary"
-                                                    android:contentDescription="@null" />
-                        </LinearLayout>
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginStart="72dp"
-                            android:background="@color/tv_glass_border" />
-<LinearLayout
-                            android:id="@+id/cardControlsTimeout"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical"
-                            android:paddingHorizontal="@dimen/margin_xl"
-                            android:paddingVertical="@dimen/margin_md"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:focusableInTouchMode="false"
-                            android:background="@android:color/transparent">
-                            <ImageView
-                                                    android:layout_width="36dp"
-                                                    android:layout_height="36dp"
-                                                    android:src="@drawable/ic_controls_timeout"
-                                                    android:layout_marginEnd="@dimen/margin_lg"
-                                                    app:tint="@color/tv_icon_tint"
-                                                    android:contentDescription="@string/settings_controls_timeout_title" />
-
-                                                <LinearLayout
-                                                    android:layout_width="0dp"
-                                                    android:layout_height="wrap_content"
-                                                    android:layout_weight="1"
-                                                    android:orientation="vertical">
-
-                                                    <TextView
-                                                        android:layout_width="wrap_content"
-                                                        android:layout_height="wrap_content"
-                                                        android:text="@string/settings_controls_timeout_title"
-                                                        android:textColor="@color/tv_text_primary"
-                                                        android:textSize="22sp"
-                                                        android:fontFamily="sans-serif-medium" />
-
-                                                    <TextView
-                                                        android:id="@+id/txtControlsTimeoutSubtitle"
-                                                        android:layout_width="wrap_content"
-                                                        android:layout_height="wrap_content"
-                                                        android:text="3.0 s"
-                                                        android:textColor="@color/tv_text_secondary"
-                                                        android:textSize="14sp" />
-                                                </LinearLayout>
-
-                                                <ImageView
-                                                    android:layout_width="24dp"
-                                                    android:layout_height="24dp"
-                                                    android:src="@drawable/ic_arrow_down"
-                                                    android:rotation="-90"
-                                                    app:tint="@color/tv_text_secondary"
-                                                    android:contentDescription="@null" />
-                        </LinearLayout>
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginStart="72dp"
-                            android:background="@color/tv_glass_border" />
-<LinearLayout
-                            android:id="@+id/cardSubtitleStyle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical"
-                            android:paddingHorizontal="@dimen/margin_xl"
-                            android:paddingVertical="@dimen/margin_md"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:focusableInTouchMode="false"
-                            android:background="@android:color/transparent">
-                            <ImageView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:src="@drawable/ic_subtitles"
-                                android:layout_marginEnd="@dimen/margin_lg"
-                                app:tint="@color/tv_icon_tint"
-                                android:contentDescription="@string/settings_subtitle_style_title" />
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/settings_subtitle_style_title"
-                                    android:textColor="@color/tv_text_primary"
-                                    android:textSize="22sp"
-                                    android:fontFamily="sans-serif-medium" />
-
-                                <TextView
-                                    android:id="@+id/txtSubtitleStyleSubtitle"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/subtitle_style_summary_system"
-                                    android:textColor="@color/tv_text_secondary"
-                                    android:textSize="14sp" />
-                            </LinearLayout>
-
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:src="@drawable/ic_arrow_down"
-                                android:rotation="-90"
-                                app:tint="@color/tv_text_secondary"
-                                android:contentDescription="@null" />
-                        </LinearLayout>
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:background="@color/tv_glass_border" />
-
-                        <!-- Video Playback Engine (TV) -->
                         <LinearLayout
-                            android:id="@+id/cardVideoEngine"
+                            android:id="@+id/cardMediaPlayerSettings"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="horizontal"
@@ -2886,244 +2455,40 @@
                             android:paddingVertical="@dimen/margin_md"
                             android:clickable="true"
                             android:focusable="true"
+                            android:focusableInTouchMode="false"
+                            android:tag="@string/settings_media_player_search_keywords"
                             android:background="@android:color/transparent">
+
                             <ImageView
                                 android:layout_width="36dp"
                                 android:layout_height="36dp"
-                                android:src="@drawable/ic_player_engine"
+                                android:src="@drawable/ic_play"
                                 android:layout_marginEnd="@dimen/margin_lg"
                                 app:tint="@color/tv_icon_tint"
-                                android:contentDescription="@string/settings_video_engine_title" />
+                                android:contentDescription="@string/settings_media_player_title" />
+
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:orientation="vertical">
+
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="@string/settings_video_engine_title"
+                                    android:text="@string/settings_media_player_title"
                                     android:textColor="@color/tv_text_primary"
                                     android:textSize="22sp"
                                     android:fontFamily="sans-serif-medium" />
+
                                 <TextView
-                                    android:id="@+id/txtVideoEngineSubtitle"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="@string/player_engine_auto"
+                                    android:text="@string/settings_media_player_subtitle"
                                     android:textColor="@color/tv_text_secondary"
                                     android:textSize="14sp" />
                             </LinearLayout>
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:src="@drawable/ic_arrow_down"
-                                android:rotation="-90"
-                                app:tint="@color/tv_text_secondary"
-                                android:contentDescription="@null" />
-                        </LinearLayout>
 
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:background="@color/tv_glass_border" />
-
-                        <!-- Video Decoder Mode (TV) -->
-                        <LinearLayout
-                            android:id="@+id/cardVideoDecoder"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical"
-                            android:paddingHorizontal="@dimen/margin_xl"
-                            android:paddingVertical="@dimen/margin_md"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:background="@android:color/transparent">
-                            <ImageView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:src="@drawable/ic_player_tuning"
-                                android:layout_marginEnd="@dimen/margin_lg"
-                                app:tint="@color/tv_icon_tint"
-                                android:contentDescription="@string/player_decoder_mode_title" />
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/player_decoder_mode_title"
-                                    android:textColor="@color/tv_text_primary"
-                                    android:textSize="22sp"
-                                    android:fontFamily="sans-serif-medium" />
-                                <TextView
-                                    android:id="@+id/txtVideoDecoderSubtitle"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/player_decoder_auto"
-                                    android:textColor="@color/tv_text_secondary"
-                                    android:textSize="14sp" />
-                            </LinearLayout>
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:src="@drawable/ic_arrow_down"
-                                android:rotation="-90"
-                                app:tint="@color/tv_text_secondary"
-                                android:contentDescription="@null" />
-                        </LinearLayout>
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:background="@color/tv_glass_border" />
-
-                        <!-- Resume Behavior (TV) -->
-                        <LinearLayout
-                            android:id="@+id/cardResumeBehavior"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical"
-                            android:paddingHorizontal="@dimen/margin_xl"
-                            android:paddingVertical="@dimen/margin_md"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:background="@android:color/transparent">
-                            <ImageView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:src="@drawable/ic_player_history"
-                                android:layout_marginEnd="@dimen/margin_lg"
-                                app:tint="@color/tv_icon_tint"
-                                android:contentDescription="@string/settings_resume_behavior_title" />
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/settings_resume_behavior_title"
-                                    android:textColor="@color/tv_text_primary"
-                                    android:textSize="22sp"
-                                    android:fontFamily="sans-serif-medium" />
-                                <TextView
-                                    android:id="@+id/txtResumeBehaviorSubtitle"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/settings_resume_always"
-                                    android:textColor="@color/tv_text_secondary"
-                                    android:textSize="14sp" />
-                            </LinearLayout>
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:src="@drawable/ic_arrow_down"
-                                android:rotation="-90"
-                                app:tint="@color/tv_text_secondary"
-                                android:contentDescription="@null" />
-                        </LinearLayout>
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:background="@color/tv_glass_border" />
-
-                        <!-- Playback History (TV) -->
-                        <LinearLayout
-                            android:id="@+id/cardPlaybackHistory"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical"
-                            android:paddingHorizontal="@dimen/margin_xl"
-                            android:paddingVertical="@dimen/margin_md"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:background="@android:color/transparent">
-                            <ImageView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:src="@drawable/ic_player_history"
-                                android:layout_marginEnd="@dimen/margin_lg"
-                                app:tint="@color/tv_icon_tint"
-                                android:contentDescription="@string/player_action_history" />
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/player_action_history"
-                                    android:textColor="@color/tv_text_primary"
-                                    android:textSize="22sp"
-                                    android:fontFamily="sans-serif-medium" />
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/settings_playback_history_subtitle"
-                                    android:textColor="@color/tv_text_secondary"
-                                    android:textSize="14sp" />
-                            </LinearLayout>
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:src="@drawable/ic_arrow_down"
-                                android:rotation="-90"
-                                app:tint="@color/tv_text_secondary"
-                                android:contentDescription="@null" />
-                        </LinearLayout>
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:background="@color/tv_glass_border" />
-
-                        <!-- Customize Player Controls (TV) -->
-                        <LinearLayout
-                            android:id="@+id/cardCustomizePlayerControls"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical"
-                            android:paddingHorizontal="@dimen/margin_xl"
-                            android:paddingVertical="@dimen/margin_md"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:background="@android:color/transparent">
-                            <ImageView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:src="@drawable/ic_player_more"
-                                android:layout_marginEnd="@dimen/margin_lg"
-                                app:tint="@color/tv_icon_tint"
-                                android:contentDescription="@string/player_action_customize_controls" />
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/player_action_customize_controls"
-                                    android:textColor="@color/tv_text_primary"
-                                    android:textSize="22sp"
-                                    android:fontFamily="sans-serif-medium" />
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/settings_customize_player_controls_subtitle"
-                                    android:textColor="@color/tv_text_secondary"
-                                    android:textSize="14sp" />
-                            </LinearLayout>
                             <ImageView
                                 android:layout_width="24dp"
                                 android:layout_height="24dp"

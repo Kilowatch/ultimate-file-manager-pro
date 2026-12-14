@@ -2315,6 +2315,15 @@ Reprodução de mídia
     <string name="settings_section_player_controls">
 Controles e gestos do jogador
 </string>
+    <string name="settings_media_player_title">
+Configurações de mídia e player
+</string>
+    <string name="settings_media_player_subtitle">
+Reprodução, controles, gestos, legendas e mecanismo de vídeo
+</string>
+    <string name="settings_media_player_search_keywords">
+reprodutor de reprodução de mídia controla gestos reprodução automática fundo pip mini-player brindes comprimento de salto tempo limite estilo de legenda mecanismo de vídeo decodificador mpv retomar histórico personalizar lado a lado repetição interrupção software software
+</string>
     <string name="settings_section_thumbnails">
 Miniaturas e Cache
 </string>
@@ -16206,6 +16215,9 @@ Legenda %1$d
     <string name="player_toast_info">
 Informações de Mídia
 </string>
+    <string name="player_toast_settings">
+Configurações do jogador
+</string>
 
     <!-- ── Recent Files ────────────────────────────────────────── -->
     <string name="recent_files_title">
@@ -20253,6 +20265,18 @@ Sempre visível
 </string>
     <string name="player_layout_reset_default">
 Redefinir para layout padrão
+</string>
+    <string name="player_layout_preview">
+Visualização do layout
+</string>
+    <string name="player_drag_to_reorder">
+Arraste para reordenar
+</string>
+    <string name="player_tv_reorder">
+Reordenar
+</string>
+    <string name="player_tv_reorder_hint">
+Use para cima/para baixo para mover, selecione para soltar
 </string>
     <string name="player_move_up">
 Subir

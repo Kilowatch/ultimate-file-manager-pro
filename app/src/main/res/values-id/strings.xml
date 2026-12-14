@@ -2316,6 +2316,15 @@ Pemutaran Media
     <string name="settings_section_player_controls">
 Kontrol &amp; Gerakan Pemain
 </string>
+    <string name="settings_media_player_title">
+Pengaturan Media &amp; Pemutar
+</string>
+    <string name="settings_media_player_subtitle">
+Pemutaran, kontrol, gerakan, subtitle, dan mesin video
+</string>
+    <string name="settings_media_player_search_keywords">
+pemutaran media kontrol pemutar gerakan putar otomatis latar belakang pip mini-player bersulang lewati panjang batas waktu subtitle gaya mesin video dekoder mpv riwayat resume sesuaikan interupsi berulang berdampingan perangkat lunak perangkat keras
+</string>
     <string name="settings_section_thumbnails">
 Thumbnail &amp; Caching
 </string>
@@ -16207,6 +16216,9 @@ Subjudul %1$d
     <string name="player_toast_info">
 Informasi Media
 </string>
+    <string name="player_toast_settings">
+Pengaturan Pemain
+</string>
 
     <!-- ── Recent Files ────────────────────────────────────────── -->
     <string name="recent_files_title">
@@ -20254,6 +20266,18 @@ Selalu terlihat
 </string>
     <string name="player_layout_reset_default">
 Atur Ulang ke Tata Letak Default
+</string>
+    <string name="player_layout_preview">
+Pratinjau Tata Letak
+</string>
+    <string name="player_drag_to_reorder">
+Tarik untuk menyusun ulang
+</string>
+    <string name="player_tv_reorder">
+Susun ulang
+</string>
+    <string name="player_tv_reorder_hint">
+Gunakan Atas/Bawah untuk bergerak, Pilih untuk menjatuhkan
 </string>
     <string name="player_move_up">
 Pindah ke Atas

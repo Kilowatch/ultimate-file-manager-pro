@@ -28,6 +28,7 @@ class PlayerQuickMenuDialog : BasePlayerPanelDialog() {
         fun onOpenSleepTimer()
         fun onOpenPlaybackHistory()
         fun onOpenLayoutCustomizer()
+        fun onOpenMediaInfo()
         fun onAddExternalSubtitle()
     }
 
@@ -197,6 +198,10 @@ class PlayerQuickMenuDialog : BasePlayerPanelDialog() {
         addActionRow(container, getString(R.string.player_action_customize_controls)) {
             dismiss()
             listener?.onOpenLayoutCustomizer()
+        }
+        addActionRow(container, getString(R.string.video_info_title)) {
+            dismiss()
+            listener?.onOpenMediaInfo()
         }
     }
 }

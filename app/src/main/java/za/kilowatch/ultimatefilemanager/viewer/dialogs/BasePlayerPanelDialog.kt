@@ -17,6 +17,8 @@ import android.widget.SeekBar
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
@@ -34,11 +36,16 @@ abstract class BasePlayerPanelDialog : DialogFragment() {
 
     var onDismissCallback: (() -> Unit)? = null
 
+    private var recyclerViewRef: RecyclerView? = null
+
     protected val isTv: Boolean
         get() = DeviceUtils.isTvDevice(requireContext())
 
     abstract fun panelTitle(): String
     open fun panelSubtitle(): String? = null
+    protected open fun useRecyclerViewBody(): Boolean = false
+    protected open fun buildPinnedHeader(headerContainer: LinearLayout) {}
+    protected fun getRecyclerView(): RecyclerView? = recyclerViewRef
     abstract fun buildContent(container: LinearLayout, footer: LinearLayout)
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -67,6 +74,7 @@ abstract class BasePlayerPanelDialog : DialogFragment() {
         if (savedInstanceState != null) {
             // Dismiss transient player overlay dialogs cleanly on process/config recreation
             dismissAllowingStateLoss()
+            return View(requireContext())
         }
         val layoutRes = if (isTv) R.layout.dialog_player_panel_tv else R.layout.dialog_player_panel
         val root = inflater.inflate(layoutRes, container, false)
@@ -79,7 +87,24 @@ abstract class BasePlayerPanelDialog : DialogFragment() {
         }
         root.findViewById<View>(R.id.btnPanelClose).setOnClickListener { dismiss() }
 
+        val pinnedHeader = root.findViewById<LinearLayout>(R.id.panelPinnedHeaderContainer)
+        if (pinnedHeader != null) {
+            buildPinnedHeader(pinnedHeader)
+            if (pinnedHeader.childCount > 0) {
+                pinnedHeader.visibility = View.VISIBLE
+            }
+        }
+
+        val scrollView = root.findViewById<View>(R.id.panelScrollView)
         val content = root.findViewById<LinearLayout>(R.id.panelContentContainer)
+        val recycler = root.findViewById<RecyclerView>(R.id.panelRecyclerView)
+        recyclerViewRef = recycler
+        if (useRecyclerViewBody() && recycler != null) {
+            scrollView?.visibility = View.GONE
+            recycler.visibility = View.VISIBLE
+            recycler.layoutManager = LinearLayoutManager(requireContext())
+        }
+
         val footer = root.findViewById<LinearLayout>(R.id.panelFooterContainer)
         buildContent(content, footer)
         if (footer.childCount > 0) {
@@ -88,7 +113,11 @@ abstract class BasePlayerPanelDialog : DialogFragment() {
 
         if (isTv) {
             root.post {
-                val firstFocusable = findFirstFocusable(content) ?: root.findViewById(R.id.btnPanelClose)
+                val primaryBody: View = if (useRecyclerViewBody() && recycler != null) recycler else content
+                val firstFocusable = findFirstFocusable(primaryBody)
+                    ?: pinnedHeader?.let { findFirstFocusable(it) }
+                    ?: findFirstFocusable(footer)
+                    ?: root.findViewById(R.id.btnPanelClose)
                 firstFocusable?.requestFocus()
             }
         }
@@ -108,15 +137,28 @@ abstract class BasePlayerPanelDialog : DialogFragment() {
             view?.layoutParams = view?.layoutParams?.apply {
                 height = ViewGroup.LayoutParams.WRAP_CONTENT
             }
-            view?.findViewById<View>(R.id.panelScrollView)?.let { sv ->
-                sv.layoutParams = (sv.layoutParams as LinearLayout.LayoutParams).apply {
-                    height = ViewGroup.LayoutParams.WRAP_CONTENT
-                    weight = 0f
+            val bodyView = if (useRecyclerViewBody()) {
+                view?.findViewById<View>(R.id.panelRecyclerView)
+            } else {
+                view?.findViewById<View>(R.id.panelScrollView)
+            }
+            bodyView?.let { bv ->
+                val reservedDp = if ((view?.findViewById<View>(R.id.panelPinnedHeaderContainer)?.visibility ?: View.GONE) == View.VISIBLE) {
+                    210
+                } else {
+                    140
                 }
-                sv.post {
-                    if (sv.height > maxHeightPx - (140 * dm.density).toInt()) {
-                        sv.layoutParams = (sv.layoutParams as LinearLayout.LayoutParams).apply {
-                            height = maxHeightPx - (140 * dm.density).toInt()
+                val capPx = (maxHeightPx - (reservedDp * dm.density).toInt()).coerceAtLeast((180 * dm.density).toInt())
+                (bv.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
+                    lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
+                    lp.weight = 0f
+                    bv.layoutParams = lp
+                }
+                bv.post {
+                    if (bv.height > capPx) {
+                        (bv.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
+                            lp.height = capPx
+                            bv.layoutParams = lp
                         }
                     }
                 }
@@ -124,7 +166,27 @@ abstract class BasePlayerPanelDialog : DialogFragment() {
         } else {
             window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             window.setGravity(Gravity.BOTTOM)
+            if (useRecyclerViewBody()) {
+                view?.findViewById<View>(R.id.panelRecyclerView)?.let { rv ->
+                    val capPx = (dm.heightPixels * 0.48f).toInt()
+                    rv.post {
+                        if (rv.height > capPx) {
+                            (rv.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
+                                lp.height = capPx
+                                lp.weight = 0f
+                                rv.layoutParams = lp
+                            }
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    override fun onDestroyView() {
+        recyclerViewRef?.adapter = null
+        recyclerViewRef = null
+        super.onDestroyView()
     }
 
     override fun onDismiss(dialog: DialogInterface) {
@@ -133,7 +195,7 @@ abstract class BasePlayerPanelDialog : DialogFragment() {
     }
 
     private fun findFirstFocusable(view: View): View? {
-        if (view.visibility == View.VISIBLE && view.isFocusable) return view
+        if (view !is RecyclerView && view.visibility == View.VISIBLE && view.isFocusable) return view
         if (view is ViewGroup) {
             for (i in 0 until view.childCount) {
                 val found = findFirstFocusable(view.getChildAt(i))

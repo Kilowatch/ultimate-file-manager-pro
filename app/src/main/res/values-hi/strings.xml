@@ -2315,6 +2315,15 @@ USB और स्थानीय स्टोरेज ड्राइव का
     <string name="settings_section_player_controls">
 खिलाड़ी नियंत्रण और इशारे
 </string>
+    <string name="settings_media_player_title">
+मीडिया और प्लेयर सेटिंग्स
+</string>
+    <string name="settings_media_player_subtitle">
+प्लेबैक, नियंत्रण, इशारे, उपशीर्षक और वीडियो इंजन
+</string>
+    <string name="settings_media_player_search_keywords">
+मीडिया प्लेबैक प्लेयर इशारों को नियंत्रित करता है ऑटोप्ले पृष्ठभूमि पीआईपी मिनी-प्लेयर टोस्ट स्किप लेंथ टाइमआउट उपशीर्षक शैली वीडियो इंजन एमपीवी डिकोडर इतिहास फिर से शुरू करें साइड-बाय-साइड रिपीट रुकावट हार्डवेयर सॉफ्टवेयर को अनुकूलित करें
+</string>
     <string name="settings_section_thumbnails">
 थंबनेल और कैशिंग
 </string>
@@ -16206,6 +16215,9 @@ UFM के लिए एक सुरक्षित पासवर्ड द�
     <string name="player_toast_info">
 मीडिया जानकारी
 </string>
+    <string name="player_toast_settings">
+प्लेयर सेटिंग्स
+</string>
 
     <!-- ── Recent Files ────────────────────────────────────────── -->
     <string name="recent_files_title">
@@ -20231,6 +20243,18 @@ HW+ (कॉपी)
 </string>
     <string name="player_layout_reset_default">
 डिफ़ॉल्ट लेआउट पर रीसेट करें
+</string>
+    <string name="player_layout_preview">
+लेआउट पूर्वावलोकन
+</string>
+    <string name="player_drag_to_reorder">
+पुन: व्यवस्थित करने के लिए खींचें
+</string>
+    <string name="player_tv_reorder">
+पुन: व्यवस्थित करें
+</string>
+    <string name="player_tv_reorder_hint">
+स्थानांतरित करने के लिए ऊपर/नीचे का उपयोग करें, छोड़ने के लिए चयन करें
 </string>
     <string name="player_move_up">
 बढ़ाना
