@@ -616,7 +616,7 @@ object PlayerPreferencesManager {
 
     fun isLyricsEnabled(context: Context): Boolean {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_LYRICS_ENABLED, true)
+            .getBoolean(KEY_LYRICS_ENABLED, false)
     }
 
     fun setLyricsEnabled(context: Context, enabled: Boolean) {
