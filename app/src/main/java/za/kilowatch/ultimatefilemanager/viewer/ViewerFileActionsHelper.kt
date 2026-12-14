@@ -34,7 +34,6 @@ import za.kilowatch.ultimatefilemanager.settings.PinnedFilesManager
 import za.kilowatch.ultimatefilemanager.settings.ProtectedFilesManager
 import za.kilowatch.ultimatefilemanager.settings.ToolbarIconsPreferenceManager
 import za.kilowatch.ultimatefilemanager.storage.FileClipboard
-import za.kilowatch.ultimatefilemanager.storage.FilePropertiesBottomSheet
 import za.kilowatch.ultimatefilemanager.storage.FileToolsBottomSheet
 import za.kilowatch.ultimatefilemanager.storage.SafFile
 import za.kilowatch.ultimatefilemanager.storage.SafTreeManager
@@ -55,7 +54,6 @@ import java.io.File
 object ViewerFileActionsHelper {
 
     data class Callbacks(
-        val onInfo: () -> Unit,
         val onConvertToPdf: (() -> Unit)? = null,
         val onTransfer: (() -> Unit)? = null,
         val onRename: (() -> Unit)? = null,
@@ -511,30 +509,7 @@ object ViewerFileActionsHelper {
             }
         }
 
-        // 11. Image Info & File Properties
-        list.add(
-            FileToolsBottomSheet.ActionItem(
-                "image_info",
-                activity.getString(R.string.image_info_title),
-                R.drawable.ic_about,
-                "toolbar_properties"
-            ) {
-                callbacks.onInfo()
-            }
-        )
-
         if (!isNetwork) {
-            list.add(
-                FileToolsBottomSheet.ActionItem(
-                    "properties",
-                    activity.getString(R.string.action_properties),
-                    R.drawable.ic_about,
-                    "toolbar_properties"
-                ) {
-                    FilePropertiesBottomSheet.newInstanceForLocalFiles(listOf(file))
-                        .show(activity.supportFragmentManager, FilePropertiesBottomSheet.TAG)
-                }
-            )
             if (pm.isIconEnabled(activity, pm.KEY_CHECKSUM)) {
                 list.add(
                     FileToolsBottomSheet.ActionItem(

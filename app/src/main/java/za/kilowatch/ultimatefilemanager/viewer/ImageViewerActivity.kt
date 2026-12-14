@@ -649,7 +649,6 @@ class ImageViewerActivity : AppCompatActivity() {
             isOutsideTouchable = true
         }
 
-        val itemInfo = popupView.findViewById<View>(R.id.menuItemInfo)
         val itemShare = popupView.findViewById<View>(R.id.menuItemShare)
         val itemPdf = popupView.findViewById<View>(R.id.menuItemConvertToPdf)
         val dividerPdf = popupView.findViewById<View>(R.id.dividerPdf)
@@ -660,10 +659,6 @@ class ImageViewerActivity : AppCompatActivity() {
             dividerPdf.visibility = View.GONE
         }
 
-        itemInfo.setOnClickListener {
-            popupWindow.dismiss()
-            showImageInfo()
-        }
         itemShare.setOnClickListener {
             popupWindow.dismiss()
             ViewerFileActionsHelper.shareFile(this, file, uriOverride)
@@ -680,7 +675,6 @@ class ImageViewerActivity : AppCompatActivity() {
                 isNetwork = isNetwork,
                 contentUriOverride = uriOverride,
                 callbacks = ViewerFileActionsHelper.Callbacks(
-                    onInfo = { showImageInfo() },
                     onConvertToPdf = { showConvertToPdfDialog() },
                     onTransfer = { showTransferDialog() },
                     onFileRenamed = { newFile ->
@@ -698,7 +692,7 @@ class ImageViewerActivity : AppCompatActivity() {
         }
 
         popupWindow.showAsDropDown(anchor, -popupWidth + anchor.width, (8 * resources.displayMetrics.density).toInt())
-        if (isTv) itemInfo.requestFocus()
+        if (isTv) itemShare.requestFocus()
     }
 
     private fun onCurrentFileRemoved() {

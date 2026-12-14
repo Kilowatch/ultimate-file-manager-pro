@@ -16,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
@@ -36,24 +37,39 @@ object ImageInfoDialog {
         isNetwork: Boolean = false,
         displayPathOverride: String? = null,
         fallbackWidth: Int = 0,
-        fallbackHeight: Int = 0
+        fallbackHeight: Int = 0,
+        onDismiss: (() -> Unit)? = null
     ) {
         activity.lifecycleScope.launch {
-            val info = ImageInfoExtractor.extract(
-                context = activity,
-                file = file,
-                contentUriOverride = contentUriOverride,
-                isNetwork = isNetwork,
-                displayPathOverride = displayPathOverride,
-                fallbackWidth = fallbackWidth,
-                fallbackHeight = fallbackHeight
-            )
+            val info = try {
+                ImageInfoExtractor.extract(
+                    context = activity,
+                    file = file,
+                    contentUriOverride = contentUriOverride,
+                    isNetwork = isNetwork,
+                    displayPathOverride = displayPathOverride,
+                    fallbackWidth = fallbackWidth,
+                    fallbackHeight = fallbackHeight
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                if (!activity.isFinishing && !activity.isDestroyed) {
+                    onDismiss?.invoke()
+                }
+                return@launch
+            }
             if (activity.isFinishing || activity.isDestroyed) return@launch
-            showDialog(activity, file, info)
+            showDialog(activity, file, info, onDismiss)
         }
     }
 
-    private fun showDialog(activity: AppCompatActivity, file: File, info: ImageMetadataInfo) {
+    private fun showDialog(
+        activity: AppCompatActivity,
+        file: File,
+        info: ImageMetadataInfo,
+        onDismiss: (() -> Unit)?
+    ) {
         val isTv = DeviceUtils.isTvDevice(activity)
         val layoutRes = if (isTv) R.layout.dialog_image_info_tv else R.layout.dialog_image_info
         val view = LayoutInflater.from(activity).inflate(layoutRes, null)
@@ -162,6 +178,9 @@ object ImageInfoDialog {
         val btnClose = view.findViewById<View>(R.id.btnClose)
         btnClose?.setOnClickListener { dialog.dismiss() }
 
+        if (onDismiss != null) {
+            dialog.setOnDismissListener { onDismiss.invoke() }
+        }
         dialog.show()
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         if (isTv) {

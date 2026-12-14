@@ -152,6 +152,7 @@ class SlideShowActivity : AppCompatActivity() {
 
     private var wasSlideshowPlayingBeforeDialog = false
     private var wasVideoPlayingBeforeDialog = false
+    private var isInfoDialogShowing = false
 
     private val destPickerLauncher = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
@@ -483,6 +484,9 @@ class SlideShowActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnRenameTv)?.setOnClickListener { showRenameDialog() }
         findViewById<View>(R.id.btnDeleteTv)?.setOnClickListener { showDeleteConfirmation() }
 
+        // Image info
+        findViewById<View>(R.id.btnInfo)?.setOnClickListener { showCurrentItemInfo() }
+
         // More options menu (3 dots)
         findViewById<View>(R.id.btnMore)?.setOnClickListener { showOverflowMenu(it) }
 
@@ -677,6 +681,7 @@ class SlideShowActivity : AppCompatActivity() {
         wireHeaderButton(R.id.btnConvertToPdf)
         wireHeaderButton(R.id.btnRenameTv)
         wireHeaderButton(R.id.btnDeleteTv)
+        wireHeaderButton(R.id.btnInfo)
         wireHeaderButton(R.id.btnMore)
     }
 
@@ -1645,6 +1650,34 @@ class SlideShowActivity : AppCompatActivity() {
         dialog.show()
     }
 
+    private fun resolvePlaybackFile(path: String, isLocal: Boolean): File =
+        if (!isLocal) {
+            File(cacheDir, "ufm_slideshow_${path.hashCode()}.${File(path).extension}")
+        } else if (za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(path)) {
+            za.kilowatch.ultimatefilemanager.storage.SafFile(path)
+        } else {
+            File(path)
+        }
+
+    private fun showCurrentItemInfo() {
+        if (isInfoDialogShowing) return
+        val path = playlist.getOrNull(viewPager.currentItem) ?: return
+        val isLocal = shareId.isEmpty() && shareHost.isEmpty()
+        val currentFile = resolvePlaybackFile(path, isLocal)
+        isInfoDialogShowing = true
+        pausePlaybackForDialog()
+        ImageInfoDialog.show(
+            activity = this,
+            file = currentFile,
+            isNetwork = !isLocal,
+            displayPathOverride = if (!isLocal) path else null,
+            onDismiss = {
+                isInfoDialogShowing = false
+                resumePlaybackAfterDialog()
+            }
+        )
+    }
+
     private fun showOverflowMenu(anchor: View) {
         val popupView = layoutInflater.inflate(R.layout.popup_slideshow_options_menu, null)
         ViewerFileActionsHelper.applyTvPopupMenuStyling(this, popupView, isTv)
@@ -1667,33 +1700,11 @@ class SlideShowActivity : AppCompatActivity() {
         val isImage = ext in FileViewerRouter.IMAGE_EXTENSIONS
         val isLocal = shareId.isEmpty() && shareHost.isEmpty()
         val canConvertToPdf = isImage && isLocal && ext != "gif"
-        val currentFile = if (path != null) {
-            if (!isLocal) {
-                File(cacheDir, "ufm_slideshow_${path.hashCode()}.${File(path).extension}")
-            } else if (za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(path)) {
-                za.kilowatch.ultimatefilemanager.storage.SafFile(path)
-            } else {
-                File(path)
-            }
-        } else null
-
-        popupView.findViewById<View>(R.id.menuItemInfo)?.setOnClickListener {
-            popupWindow.dismiss()
-            if (currentFile != null) {
-                ImageInfoDialog.show(
-                    activity = this,
-                    file = currentFile,
-                    isNetwork = !isLocal,
-                    displayPathOverride = if (!isLocal) path else null
-                )
-            }
-        }
+        val currentFile = path?.let { resolvePlaybackFile(it, isLocal) }
 
         val itemShare = popupView.findViewById<View>(R.id.menuItemShare)
-        val dividerShare = popupView.findViewById<View>(R.id.dividerShare)
         if (!isLocal || currentFile == null) {
             itemShare?.visibility = View.GONE
-            dividerShare?.visibility = View.GONE
         } else {
             itemShare?.setOnClickListener {
                 popupWindow.dismiss()
@@ -1715,7 +1726,13 @@ class SlideShowActivity : AppCompatActivity() {
             }
         }
 
-        popupView.findViewById<View>(R.id.menuItemSlideshowSpeed)?.setOnClickListener {
+        val dividerAfterPdf = popupView.findViewById<View>(R.id.dividerAfterPdf)
+        if (itemShare?.visibility != View.VISIBLE && itemPdf?.visibility != View.VISIBLE) {
+            dividerAfterPdf?.visibility = View.GONE
+        }
+
+        val itemSpeed = popupView.findViewById<View>(R.id.menuItemSlideshowSpeed)
+        itemSpeed?.setOnClickListener {
             popupWindow.dismiss()
             showSlideshowSpeedDialog()
         }
@@ -1728,14 +1745,6 @@ class SlideShowActivity : AppCompatActivity() {
                     file = currentFile,
                     isNetwork = !isLocal,
                     callbacks = ViewerFileActionsHelper.Callbacks(
-                        onInfo = {
-                            ImageInfoDialog.show(
-                                activity = this,
-                                file = currentFile,
-                                isNetwork = !isLocal,
-                                displayPathOverride = if (!isLocal) path else null
-                            )
-                        },
                         onConvertToPdf = if (canConvertToPdf) ({ showConvertToPdfDialog() }) else null,
                         onRename = { showRenameDialog() },
                         onDelete = { showDeleteConfirmation() },
@@ -1747,7 +1756,14 @@ class SlideShowActivity : AppCompatActivity() {
 
         val xOffset = -(220 * resources.displayMetrics.density - anchor.width).toInt()
         popupWindow.showAsDropDown(anchor, xOffset, (4 * resources.displayMetrics.density).toInt())
-        if (isTv) popupView.findViewById<View>(R.id.menuItemInfo)?.requestFocus()
+        if (isTv) {
+            val firstFocusTarget = when {
+                itemShare?.visibility == View.VISIBLE -> itemShare
+                itemPdf?.visibility == View.VISIBLE -> itemPdf
+                else -> itemSpeed
+            }
+            firstFocusTarget?.requestFocus()
+        }
     }
 
     private fun resetHideTimer() {
