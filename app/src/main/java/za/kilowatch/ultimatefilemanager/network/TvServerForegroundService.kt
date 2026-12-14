@@ -220,6 +220,7 @@ class TvServerForegroundService : Service() {
         Log.d(TAG, "TvServerForegroundService onDestroy")
         unregisterNetworkCallback()
         releaseLocks()
+        serviceExecutor.shutdownNow()
     }
 
     private fun revivePairingServerAsync(reason: String) {

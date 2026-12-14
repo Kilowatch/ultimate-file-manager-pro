@@ -20606,6 +20606,75 @@ L\'optimisation de la batterie est déjà désactivée (recommandé)
     <string name="backup_pref_tv_battery_prompt_dismissed">
 L\'invite de batterie du téléviseur a été rejetée
 </string>
+
+    <!-- Media Player Lyrics Support (Issue #80) -->
+    <string name="icon_media_lyrics">Lyrics</string>
+    <string name="player_action_lyrics">
+Paroles
+</string>
+    <string name="player_lyrics_title">
+Paroles
+</string>
+    <string name="player_lyrics_off">
+Désactivé
+</string>
+    <string name="player_lyrics_none">
+Aucune parole disponible
+</string>
+    <string name="player_lyrics_load_external">
+Charger les paroles externes (.lrc)
+</string>
+    <string name="player_lyrics_embedded">
+Paroles intégrées
+</string>
+    <string name="player_lyrics_badge_sidecar">
+LRC
+</string>
+    <string name="player_lyrics_badge_embedded">
+Intégré
+</string>
+    <string name="player_lyrics_badge_external">
+Externe
+</string>
+    <string name="player_lyrics_badge_synced">
+Synchronisé
+</string>
+    <string name="player_lyrics_badge_plain">
+Plaine
+</string>
+    <string name="player_lyrics_text_size">
+Taille du texte
+</string>
+    <string name="player_lyrics_size_small">
+Petit
+</string>
+    <string name="player_lyrics_size_medium">
+Moyen
+</string>
+    <string name="player_lyrics_size_large">
+Grand
+</string>
+    <string name="player_lyrics_offset">
+Décalage de synchronisation
+</string>
+    <string name="player_lyrics_offset_reset">
+Réinitialiser
+</string>
+    <string name="player_lyrics_loaded_toast">
+Paroles chargées : %s
+</string>
+    <string name="player_lyrics_load_failed_toast">
+Impossible de lire le fichier de paroles
+</string>
+    <string name="player_toast_lyrics">
+Paroles
+</string>
+    <string name="player_lyrics_badge_cdg">
+CD+G
+</string>
+    <string name="player_lyrics_load_external_cdg">
+Charger les paroles externes (.lrc / .cdg)
+</string>
 </resources>
 
 

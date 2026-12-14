@@ -20601,6 +20601,75 @@ Batterioptimering är redan inaktiverad (rekommenderas)
     <string name="backup_pref_tv_battery_prompt_dismissed">
 Uppmaning om TV-batteri har avvisats
 </string>
+
+    <!-- Media Player Lyrics Support (Issue #80) -->
+    <string name="icon_media_lyrics">Lyrics</string>
+    <string name="player_action_lyrics">
+Text
+</string>
+    <string name="player_lyrics_title">
+Text
+</string>
+    <string name="player_lyrics_off">
+Av
+</string>
+    <string name="player_lyrics_none">
+Inga texter tillgängliga
+</string>
+    <string name="player_lyrics_load_external">
+Ladda externa sångtexter (.lrc)
+</string>
+    <string name="player_lyrics_embedded">
+Inbäddade texter
+</string>
+    <string name="player_lyrics_badge_sidecar">
+LRC
+</string>
+    <string name="player_lyrics_badge_embedded">
+Inbäddad
+</string>
+    <string name="player_lyrics_badge_external">
+Extern
+</string>
+    <string name="player_lyrics_badge_synced">
+Synkroniserad
+</string>
+    <string name="player_lyrics_badge_plain">
+Vanlig
+</string>
+    <string name="player_lyrics_text_size">
+Textstorlek
+</string>
+    <string name="player_lyrics_size_small">
+Små
+</string>
+    <string name="player_lyrics_size_medium">
+Medium
+</string>
+    <string name="player_lyrics_size_large">
+Stor
+</string>
+    <string name="player_lyrics_offset">
+Synkförskjutning
+</string>
+    <string name="player_lyrics_offset_reset">
+Återställa
+</string>
+    <string name="player_lyrics_loaded_toast">
+Laddade texter: %s
+</string>
+    <string name="player_lyrics_load_failed_toast">
+Kunde inte läsa textfilen
+</string>
+    <string name="player_toast_lyrics">
+Text
+</string>
+    <string name="player_lyrics_badge_cdg">
+CD+G
+</string>
+    <string name="player_lyrics_load_external_cdg">
+Ladda externa sångtexter (.lrc / .cdg)
+</string>
 </resources>
 
 

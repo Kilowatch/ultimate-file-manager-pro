@@ -20630,6 +20630,75 @@ Sony Bravia и Android TV 14 советов:\n
     <string name="backup_pref_tv_battery_prompt_dismissed">
 Подсказка о заряде батареи телевизора отклонена
 </string>
+
+    <!-- Media Player Lyrics Support (Issue #80) -->
+    <string name="icon_media_lyrics">Lyrics</string>
+    <string name="player_action_lyrics">
+Тексты песен
+</string>
+    <string name="player_lyrics_title">
+Тексты песен
+</string>
+    <string name="player_lyrics_off">
+Выключенный
+</string>
+    <string name="player_lyrics_none">
+Нет доступных текстов
+</string>
+    <string name="player_lyrics_load_external">
+Загрузить внешние тексты песен (.lrc)
+</string>
+    <string name="player_lyrics_embedded">
+Встроенные тексты песен
+</string>
+    <string name="player_lyrics_badge_sidecar">
+ЦУР
+</string>
+    <string name="player_lyrics_badge_embedded">
+Встроенный
+</string>
+    <string name="player_lyrics_badge_external">
+Внешний
+</string>
+    <string name="player_lyrics_badge_synced">
+Синхронизировано
+</string>
+    <string name="player_lyrics_badge_plain">
+Простой
+</string>
+    <string name="player_lyrics_text_size">
+Размер текста
+</string>
+    <string name="player_lyrics_size_small">
+Маленький
+</string>
+    <string name="player_lyrics_size_medium">
+Середина
+</string>
+    <string name="player_lyrics_size_large">
+Большой
+</string>
+    <string name="player_lyrics_offset">
+Смещение синхронизации
+</string>
+    <string name="player_lyrics_offset_reset">
+Перезагрузить
+</string>
+    <string name="player_lyrics_loaded_toast">
+Загружен текст песни: %s
+</string>
+    <string name="player_lyrics_load_failed_toast">
+Не удалось прочитать файл с текстом песни
+</string>
+    <string name="player_toast_lyrics">
+Тексты песен
+</string>
+    <string name="player_lyrics_badge_cdg">
+CD+G
+</string>
+    <string name="player_lyrics_load_external_cdg">
+Загрузить внешние тексты песен (.lrc/.cdg)
+</string>
 </resources>
 
 

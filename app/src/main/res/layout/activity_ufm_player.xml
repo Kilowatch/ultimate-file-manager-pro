@@ -64,6 +64,15 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <!-- Full-screen lyrics overlay over dimmed album art -->
+    <za.kilowatch.ultimatefilemanager.viewer.lyrics.LyricsOverlayView
+        android:id="@+id/lyricsOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="64dp"
+        android:layout_marginBottom="120dp"
+        android:visibility="gone" />
+
     <!-- Top Bar -->
     <LinearLayout
         android:id="@+id/topBar"
@@ -440,6 +449,17 @@
                 android:background="?selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_subtitles"
                 android:contentDescription="@string/subtitles"
+                app:tint="@android:color/white" />
+
+            <ImageButton
+                android:id="@+id/btnLyrics"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="2dp"
+                android:background="?selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_lyrics"
+                android:contentDescription="@string/player_action_lyrics"
+                android:visibility="gone"
                 app:tint="@android:color/white" />
 
             <ImageButton

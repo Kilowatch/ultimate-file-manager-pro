@@ -115,8 +115,13 @@ import za.kilowatch.ultimatefilemanager.util.NaturalSort
 import za.kilowatch.ultimatefilemanager.util.GoRoLog
 import java.util.ArrayList
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import za.kilowatch.ultimatefilemanager.viewer.lyrics.LyricSourceType
+import za.kilowatch.ultimatefilemanager.viewer.lyrics.LyricTrack
+import za.kilowatch.ultimatefilemanager.viewer.lyrics.LyricsOverlayView
+import za.kilowatch.ultimatefilemanager.viewer.lyrics.LyricsRepository
 import androidx.lifecycle.lifecycleScope
 import za.kilowatch.ultimatefilemanager.network.NetworkFile
 
@@ -153,6 +158,8 @@ class UFMPlayerActivity : AppCompatActivity() {
     private lateinit var topBar: View
     private lateinit var btnAudioTrack: ImageButton
     private lateinit var btnSubtitles: ImageButton
+    private var btnLyrics: ImageButton? = null
+    private var lyricsOverlay: LyricsOverlayView? = null
     private lateinit var btnSettings: ImageButton
     private var isOpeningPlayerSettings = false
     private var engineBeforeSettings: VideoEngineType? = null
@@ -264,6 +271,17 @@ class UFMPlayerActivity : AppCompatActivity() {
     }
 
     private var pendingExternalTrackIsAudio: Boolean = false
+    private var pendingExternalTrackIsLyrics: Boolean = false
+    private var availableLyricTracks: MutableList<LyricTrack> = mutableListOf()
+    private var activeLyricTrack: LyricTrack? = null
+    private var lyricsLoadJob: Job? = null
+
+    private val externalLyricsPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+        loadExternalLyricsFromPicker(uri.toString(), null)
+    }
 
     private val externalSubPickerLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -294,6 +312,10 @@ class UFMPlayerActivity : AppCompatActivity() {
         val selectedPath = result.data?.getStringExtra(
             za.kilowatch.ultimatefilemanager.storage.FileBrowserActivity.RESULT_SELECTED_PATH
         ) ?: return@registerForActivityResult
+        if (pendingExternalTrackIsLyrics) {
+            loadExternalLyricsFromPicker(selectedPath, null)
+            return@registerForActivityResult
+        }
         if (activeEngineType != VideoEngineType.MPV_PRO) {
             Toast.makeText(
                 this,
@@ -310,8 +332,8 @@ class UFMPlayerActivity : AppCompatActivity() {
         }
     }
 
-    private fun launchExternalTrackPicker(isAudio: Boolean) {
-        if (activeEngineType != VideoEngineType.MPV_PRO) {
+    private fun launchExternalTrackPicker(isAudio: Boolean, isLyrics: Boolean = false) {
+        if (!isLyrics && activeEngineType != VideoEngineType.MPV_PRO) {
             Toast.makeText(
                 this,
                 getString(if (isAudio) R.string.player_ext_audio_mpv_hint else R.string.player_ext_sub_mpv_hint),
@@ -320,17 +342,26 @@ class UFMPlayerActivity : AppCompatActivity() {
             return
         }
         pendingExternalTrackIsAudio = isAudio
-        val extensions = if (isAudio) {
-            "mp3,aac,m4a,flac,ogg,opus,ac3,dts,wav,wma,mka"
-        } else {
-            "srt,ass,ssa,vtt,sub,idx,sup,smi"
+        pendingExternalTrackIsLyrics = isLyrics
+        val extensions = when {
+            isLyrics -> "lrc,cdg"
+            isAudio -> "mp3,aac,m4a,flac,ogg,opus,ac3,dts,wav,wma,mka"
+            else -> "srt,ass,ssa,vtt,sub,idx,sup,smi"
         }
-        val titleRes = if (isAudio) R.string.player_add_external_audio else R.string.player_action_load_ext_sub
+        val titleRes = when {
+            isLyrics -> R.string.player_lyrics_load_external_cdg
+            isAudio -> R.string.player_add_external_audio
+            else -> R.string.player_action_load_ext_sub
+        }
         za.kilowatch.ultimatefilemanager.ui.UfmDialogHelper.showConfirmation(
             context = this,
             title = getString(R.string.player_picker_title),
             message = getString(titleRes),
-            iconRes = if (isAudio) R.drawable.ic_audio else R.drawable.ic_subtitles,
+            iconRes = when {
+                isLyrics -> R.drawable.ic_lyrics
+                isAudio -> R.drawable.ic_audio
+                else -> R.drawable.ic_subtitles
+            },
             positiveText = getString(R.string.player_picker_ufm),
             negativeText = getString(R.string.player_picker_system),
             onPositive = {
@@ -342,10 +373,10 @@ class UFMPlayerActivity : AppCompatActivity() {
             },
             onNegative = {
                 try {
-                    if (isAudio) {
-                        externalAudioPickerLauncher.launch(arrayOf("audio/*", "*/*"))
-                    } else {
-                        externalSubPickerLauncher.launch(arrayOf("*/*"))
+                    when {
+                        isLyrics -> externalLyricsPickerLauncher.launch(arrayOf("*/*"))
+                        isAudio -> externalAudioPickerLauncher.launch(arrayOf("audio/*", "*/*"))
+                        else -> externalSubPickerLauncher.launch(arrayOf("*/*"))
                     }
                 } catch (_: android.content.ActivityNotFoundException) {
                     Toast.makeText(this, R.string.player_picker_ufm, Toast.LENGTH_SHORT).show()
@@ -595,6 +626,10 @@ class UFMPlayerActivity : AppCompatActivity() {
                 updateRepeatButton(svc.repeatMode)
                 // Update queue display
                 playbackCallback.onQueueChanged(svc.queueManager.queue)
+                val activeAudioPath = currentTrackInfo?.takeIf { !it.isVideo }?.path
+                if (!activeAudioPath.isNullOrEmpty() && availableLyricTracks.isEmpty() && lyricsLoadJob == null) {
+                    loadLyricsForCurrentTrack(activeAudioPath)
+                }
             }
             bound = true
         }
@@ -739,7 +774,9 @@ class UFMPlayerActivity : AppCompatActivity() {
                                 }
                             }
                         }
+                        loadLyricsForCurrentTrack(trackInfo.path)
                     } else {
+                        clearLyricsState()
                         audioPoster.setImageDrawable(null)
                         audioPoster.visibility = View.GONE
                         audioPosterScrim.visibility = View.GONE
@@ -1089,6 +1126,32 @@ class UFMPlayerActivity : AppCompatActivity() {
         }
     }
 
+    private val lyricsTickRunnable = object : Runnable {
+        override fun run() {
+            val track = activeLyricTrack
+            if (track != null && track.isSynced && lyricsOverlay?.visibility == View.VISIBLE && !isFinishing && !isDestroyed) {
+                val pos = playbackService?.currentPosition ?: 0L
+                val userOffset = PlayerPreferencesManager.getLyricsOffsetMs(this@UFMPlayerActivity)
+                lyricsOverlay?.updatePosition(pos, userOffset)
+                if (playbackService?.isPlaying == true) {
+                    handler.postDelayed(this, if (track.isCdg) 100L else 250L)
+                }
+            }
+        }
+    }
+
+    private fun startLyricsTick() {
+        handler.removeCallbacks(lyricsTickRunnable)
+        val track = activeLyricTrack
+        if (track != null && track.isSynced && lyricsOverlay?.visibility == View.VISIBLE) {
+            handler.post(lyricsTickRunnable)
+        }
+    }
+
+    private fun stopLyricsTick() {
+        handler.removeCallbacks(lyricsTickRunnable)
+    }
+
     // ── Lifecycle ───────────────────────────────────────────────────
 
     override fun attachBaseContext(base: Context) {
@@ -1098,12 +1161,14 @@ class UFMPlayerActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean("pendingExternalTrackIsAudio", pendingExternalTrackIsAudio)
+        outState.putBoolean("pendingExternalTrackIsLyrics", pendingExternalTrackIsLyrics)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         za.kilowatch.ultimatefilemanager.settings.ThemeHelper.applyTheme(this)
         super.onCreate(savedInstanceState)
         pendingExternalTrackIsAudio = savedInstanceState?.getBoolean("pendingExternalTrackIsAudio", false) ?: false
+        pendingExternalTrackIsLyrics = savedInstanceState?.getBoolean("pendingExternalTrackIsLyrics", false) ?: false
 
         // Edge-to-edge with dark/black system bars
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -1403,6 +1468,8 @@ class UFMPlayerActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        stopLyricsTick()
+        lyricsLoadJob?.cancel()
         cancelPendingMpvUpgrade()
         saveCurrentPlaybackProgress()
         sleepTimerManager?.cancel()
@@ -1602,6 +1669,13 @@ class UFMPlayerActivity : AppCompatActivity() {
         )
         txtTitle.isSelected = true
 
+        if (!activeIsVideo && !wasSvgActive) {
+            btnLyrics?.let { updateAlpha(it, availableLyricTracks.isNotEmpty()) }
+            if (PlayerPreferencesManager.isLyricsEnabled(this) && activeLyricTrack != null) {
+                applyLyricTrack(activeLyricTrack, persistOff = false)
+            }
+        }
+
         if (wasSheetShowing && sheetMode != -1) {
             showTrackSheet(sheetMode)
         }
@@ -1647,6 +1721,15 @@ class UFMPlayerActivity : AppCompatActivity() {
         topBar = findViewById(R.id.topBar)
         btnAudioTrack = findViewById(R.id.btnAudioTrack)
         btnSubtitles = findViewById(R.id.btnSubtitles)
+        btnLyrics = findViewById(R.id.btnLyrics)
+        lyricsOverlay = findViewById(R.id.lyricsOverlay)
+        lyricsOverlay?.onLineSeekRequested = { timestampMs ->
+            val trackOffset = activeLyricTrack?.lrcOffsetMs ?: 0L
+            val userOffset = PlayerPreferencesManager.getLyricsOffsetMs(this)
+            val targetMs = (timestampMs - trackOffset - userOffset).coerceAtLeast(0L)
+            playbackService?.seekTo(targetMs)
+            lyricsOverlay?.updatePosition(targetMs, userOffset)
+        }
         btnSettings = findViewById(R.id.btnSettings)
         btnSkipBack = findViewById(R.id.btnSkipBack)
         btnSkipForward = findViewById(R.id.btnSkipForward)
@@ -2103,6 +2186,12 @@ class UFMPlayerActivity : AppCompatActivity() {
             PlayerToastHelper.show(this, getString(R.string.player_toast_subtitles))
         }
 
+        btnLyrics?.setOnClickListener {
+            resetHideTimer()
+            toggleTrackSheet(MODE_LYRICS)
+            PlayerToastHelper.show(this, getString(R.string.player_toast_lyrics))
+        }
+
         btnSettings.setOnClickListener {
             resetHideTimer()
             PlayerToastHelper.show(this, getString(R.string.player_toast_settings))
@@ -2377,6 +2466,7 @@ class UFMPlayerActivity : AppCompatActivity() {
         } else if (btnPlayPause is ImageButton) {
             (btnPlayPause as ImageButton).setImageResource(icon)
         }
+        if (isPlaying) startLyricsTick() else stopLyricsTick()
     }
 
     private fun updateTimeLabels(posMs: Int, durMs: Int) {
@@ -2516,6 +2606,18 @@ class UFMPlayerActivity : AppCompatActivity() {
         }
         resetHideTimer()
         return super.dispatchKeyEvent(event)
+    }
+
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent?): Boolean {
+        if (ev?.action == android.view.MotionEvent.ACTION_DOWN && isShowingSheet) {
+            val sheetRect = android.graphics.Rect()
+            trackSheetLayout.getGlobalVisibleRect(sheetRect)
+            if (!sheetRect.contains(ev.rawX.toInt(), ev.rawY.toInt())) {
+                dismissTrackSheet()
+                return true
+            }
+        }
+        return super.dispatchTouchEvent(ev)
     }
 
     override fun onTouchEvent(event: android.view.MotionEvent?): Boolean {
@@ -2788,15 +2890,23 @@ class UFMPlayerActivity : AppCompatActivity() {
         val isTv = DeviceUtils.isTvDevice(this)
         val tracks = if (mode == MODE_AUDIO) currentAudioTracks else currentSubtitleTracks
         val isAudio = mode == MODE_AUDIO
+        val isLyrics = mode == MODE_LYRICS
 
         trackSheetTitle.text = getString(
-            if (isAudio) R.string.audio_track else R.string.subtitles
+            when (mode) {
+                MODE_AUDIO -> R.string.audio_track
+                MODE_LYRICS -> R.string.player_lyrics_title
+                else -> R.string.subtitles
+            }
         )
-        btnTrackSheetSubtitleStyle?.visibility = if (isAudio) View.GONE else View.VISIBLE
+        btnTrackSheetSubtitleStyle?.visibility = if (isAudio || isLyrics) View.GONE else View.VISIBLE
 
         trackSheetList.removeAllViews()
 
         val isMpvMode = activeEngineType == VideoEngineType.MPV_PRO && currentTrackInfo?.isVideo == true
+        if (isLyrics) {
+            populateLyricsSheet(isTv)
+        } else {
         if (isMpvMode) {
             if (isAudio) {
                 if (mpvAudioTracks.isEmpty()) {
@@ -2944,6 +3054,7 @@ class UFMPlayerActivity : AppCompatActivity() {
                 ))
             }
         }
+        }
 
         val scrollView = findViewById<MaxHeightScrollView?>(R.id.trackSheetScrollView)
         if (scrollView != null) {
@@ -2992,6 +3103,225 @@ class UFMPlayerActivity : AppCompatActivity() {
         trackSheetLayout.animate().alpha(1f).setDuration(200).withEndAction {
             if (isTv) trackSheetList.getChildAt(0)?.requestFocus()
         }.start()
+    }
+
+    private fun clearLyricsState() {
+        lyricsLoadJob?.cancel()
+        lyricsLoadJob = null
+        availableLyricTracks.clear()
+        activeLyricTrack = null
+        stopLyricsTick()
+        lyricsOverlay?.setTrack(null)
+        lyricsOverlay?.visibility = View.GONE
+        btnLyrics?.let { updateAlpha(it, false) }
+    }
+
+    private fun loadLyricsForCurrentTrack(trackPath: String) {
+        clearLyricsState()
+        if (trackPath.isBlank()) return
+        lyricsLoadJob = lifecycleScope.launch {
+            val tracks = LyricsRepository.loadLyricsForTrack(this@UFMPlayerActivity, trackPath)
+            if (currentTrackInfo?.path != trackPath) return@launch
+            availableLyricTracks.clear()
+            availableLyricTracks.addAll(tracks)
+            btnLyrics?.let { updateAlpha(it, availableLyricTracks.isNotEmpty()) }
+
+            if (PlayerPreferencesManager.isLyricsEnabled(this@UFMPlayerActivity)) {
+                val best = LyricsRepository.selectBestDefaultTrack(availableLyricTracks)
+                applyLyricTrack(best, persistOff = false)
+            } else {
+                applyLyricTrack(null, persistOff = false)
+            }
+        }
+    }
+
+    private fun loadExternalLyricsFromPicker(pathOrUri: String, displayName: String?) {
+        lifecycleScope.launch {
+            val loaded = LyricsRepository.loadExternalLrc(this@UFMPlayerActivity, pathOrUri, displayName)
+            if (loaded == null) {
+                Toast.makeText(this@UFMPlayerActivity, R.string.player_lyrics_load_failed_toast, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            availableLyricTracks.removeAll { it.id == loaded.id }
+            availableLyricTracks.add(loaded)
+            btnLyrics?.let { updateAlpha(it, true) }
+            PlayerPreferencesManager.setLyricsEnabled(this@UFMPlayerActivity, true)
+            applyLyricTrack(loaded, persistOff = false)
+            Toast.makeText(
+                this@UFMPlayerActivity,
+                getString(R.string.player_lyrics_loaded_toast, loaded.label),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    private fun applyLyricTrack(track: LyricTrack?, persistOff: Boolean) {
+        if (persistOff) {
+            PlayerPreferencesManager.setLyricsEnabled(this, track != null)
+        }
+        activeLyricTrack = track
+        val overlay = lyricsOverlay
+        if (track == null || overlay == null) {
+            stopLyricsTick()
+            overlay?.setTrack(null)
+            overlay?.visibility = View.GONE
+            if (currentTrackInfo?.isVideo == false && audioPoster.visibility == View.VISIBLE) {
+                audioPosterScrim.setBackgroundColor(0x88000000.toInt())
+                audioPosterScrim.visibility = View.GONE
+            }
+            audioPlaceholder.alpha = 1.0f
+            return
+        }
+
+        overlay.applyTextSize(PlayerPreferencesManager.getLyricsTextSize(this))
+        overlay.setTrack(track)
+        overlay.visibility = View.VISIBLE
+        // Dim album art / placeholder so lyrics remain crisp and legible
+        audioPosterScrim.setBackgroundColor(0xB8000000.toInt())
+        audioPosterScrim.visibility = View.VISIBLE
+        audioPlaceholder.alpha = 0.18f
+
+        if (track.isSynced) {
+            val pos = playbackService?.currentPosition ?: 0L
+            val offset = PlayerPreferencesManager.getLyricsOffsetMs(this)
+            overlay.updatePosition(pos, offset)
+            if (playbackService?.isPlaying == true) {
+                startLyricsTick()
+            }
+        } else {
+            stopLyricsTick()
+        }
+    }
+
+    private fun populateLyricsSheet(isTv: Boolean) {
+        val lyricsEnabled = PlayerPreferencesManager.isLyricsEnabled(this)
+        trackSheetList.addView(createTrackItemView(
+            label = getString(R.string.player_lyrics_off),
+            type = null,
+            isSelected = !lyricsEnabled || activeLyricTrack == null,
+            isTv = isTv,
+            onClick = {
+                applyLyricTrack(null, persistOff = true)
+                dismissTrackSheet()
+            }
+        ))
+
+        if (availableLyricTracks.isEmpty()) {
+            trackSheetList.addView(createTrackItemView(
+                label = getString(R.string.player_lyrics_none),
+                type = null,
+                isSelected = false,
+                isTv = isTv,
+                onClick = { dismissTrackSheet() },
+                enabled = false
+            ))
+        } else {
+            for (track in availableLyricTracks) {
+                val sourceBadge = when (track.sourceType) {
+                    LyricSourceType.SIDECAR_LRC -> getString(R.string.player_lyrics_badge_sidecar)
+                    LyricSourceType.SIDECAR_CDG,
+                    LyricSourceType.EXTERNAL_CDG -> getString(R.string.player_lyrics_badge_cdg)
+                    LyricSourceType.EMBEDDED -> getString(R.string.player_lyrics_badge_embedded)
+                    LyricSourceType.EXTERNAL_LRC -> getString(R.string.player_lyrics_badge_external)
+                }
+                val syncBadge = getString(
+                    if (track.isSynced) R.string.player_lyrics_badge_synced
+                    else R.string.player_lyrics_badge_plain
+                )
+                trackSheetList.addView(createTrackItemView(
+                    label = track.label,
+                    type = "$sourceBadge • $syncBadge",
+                    isSelected = lyricsEnabled && activeLyricTrack?.id == track.id,
+                    isTv = isTv,
+                    onClick = {
+                        PlayerPreferencesManager.setLyricsEnabled(this@UFMPlayerActivity, true)
+                        applyLyricTrack(track, persistOff = false)
+                        dismissTrackSheet()
+                    }
+                ))
+            }
+        }
+
+        // Load external .lrc / .cdg file
+        trackSheetList.addView(createTrackItemView(
+            label = getString(R.string.player_lyrics_load_external_cdg),
+            type = null,
+            isSelected = false,
+            isTv = isTv,
+            onClick = {
+                dismissTrackSheet()
+                launchExternalTrackPicker(isAudio = false, isLyrics = true)
+            }
+        ))
+
+        // Text size selector (cycles Small -> Medium -> Large)
+        val currentSize = PlayerPreferencesManager.getLyricsTextSize(this)
+        val sizeLabel = when (currentSize) {
+            PlayerPreferencesManager.LYRICS_SIZE_SMALL -> getString(R.string.player_lyrics_size_small)
+            PlayerPreferencesManager.LYRICS_SIZE_LARGE -> getString(R.string.player_lyrics_size_large)
+            else -> getString(R.string.player_lyrics_size_medium)
+        }
+        trackSheetList.addView(createTrackItemView(
+            label = getString(R.string.player_lyrics_text_size),
+            type = sizeLabel,
+            isSelected = false,
+            isTv = isTv,
+            onClick = {
+                val nextSize = (currentSize + 1) % 3
+                PlayerPreferencesManager.setLyricsTextSize(this@UFMPlayerActivity, nextSize)
+                lyricsOverlay?.applyTextSize(nextSize)
+                showTrackSheet(MODE_LYRICS)
+            }
+        ))
+
+        // Sync offset control row (-500ms / -50ms / Reset / +50ms / +500ms)
+        val dp = resources.displayMetrics.density
+        val offsetMs = PlayerPreferencesManager.getLyricsOffsetMs(this)
+        val offsetFormatted = if (offsetMs >= 0) "+${offsetMs}ms" else "${offsetMs}ms"
+        val offsetRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding((16 * dp).toInt(), (8 * dp).toInt(), (16 * dp).toInt(), (8 * dp).toInt())
+        }
+        val offsetTitle = TextView(this).apply {
+            text = "${getString(R.string.player_lyrics_offset)}: $offsetFormatted"
+            setTextColor(android.graphics.Color.WHITE)
+            textSize = if (isTv) 15f else 13f
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        offsetRow.addView(offsetTitle)
+
+        fun adjustOffset(newOffset: Long) {
+            val clamped = newOffset.coerceIn(-10_000L, 10_000L)
+            PlayerPreferencesManager.setLyricsOffsetMs(this@UFMPlayerActivity, clamped)
+            val pos = playbackService?.currentPosition ?: 0L
+            lyricsOverlay?.updatePosition(pos, clamped)
+            showTrackSheet(MODE_LYRICS)
+        }
+
+        val steps = listOf(
+            "-500" to { adjustOffset(offsetMs - 500L) },
+            "-50" to { adjustOffset(offsetMs - 50L) },
+            getString(R.string.player_lyrics_offset_reset) to { adjustOffset(0L) },
+            "+50" to { adjustOffset(offsetMs + 50L) },
+            "+500" to { adjustOffset(offsetMs + 500L) }
+        )
+        for ((btnLabel, action) in steps) {
+            val chip = TextView(this).apply {
+                text = btnLabel
+                setTextColor(android.graphics.Color.WHITE)
+                textSize = if (isTv) 13f else 12f
+                setPadding((8 * dp).toInt(), (6 * dp).toInt(), (8 * dp).toInt(), (6 * dp).toInt())
+                setBackgroundResource(
+                    if (isTv) R.drawable.tv_button_selector
+                    else android.R.drawable.list_selector_background
+                )
+                isFocusable = true
+                setOnClickListener { action() }
+            }
+            offsetRow.addView(chip)
+        }
+        trackSheetList.addView(offsetRow)
     }
 
     private fun dismissTrackSheet() {
@@ -4362,6 +4692,9 @@ class UFMPlayerActivity : AppCompatActivity() {
             if (::btnRepeat.isInitialized) btnRepeat.visibility = if (PlayerButtonConfig.ACTION_REPEAT in visibleSet) VISIBLE else GONE
             if (::btnAudioTrack.isInitialized) btnAudioTrack.visibility = if (PlayerButtonConfig.ACTION_AUDIO_TRACK in visibleSet) VISIBLE else GONE
             if (::btnSubtitles.isInitialized) btnSubtitles.visibility = if (PlayerButtonConfig.ACTION_SUBTITLES in visibleSet) VISIBLE else GONE
+            val isVideoNow = currentTrackInfo?.isVideo == true
+            val isSvgNow = ::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE
+            btnLyrics?.visibility = if (PlayerButtonConfig.ACTION_LYRICS in visibleSet && !isVideoNow && !isSvgNow) VISIBLE else GONE
             return
         }
 
@@ -4413,6 +4746,7 @@ class UFMPlayerActivity : AppCompatActivity() {
                 PlayerButtonConfig.ACTION_SHADERS,
                 PlayerButtonConfig.ACTION_FRAME_STEP -> isVideo && !isSvg
                 PlayerButtonConfig.ACTION_SCREENSHOT -> isVideo && !isSvg && !isVaultOrPrivate
+                PlayerButtonConfig.ACTION_LYRICS -> !isVideo && !isSvg
                 PlayerButtonConfig.ACTION_AUDIO_TRACK -> !isSvg
                 PlayerButtonConfig.ACTION_SETTINGS,
                 PlayerButtonConfig.ACTION_SHUFFLE,
@@ -4484,6 +4818,7 @@ class UFMPlayerActivity : AppCompatActivity() {
         PlayerButtonConfig.ACTION_REPEAT -> if (::btnRepeat.isInitialized) btnRepeat else null
         PlayerButtonConfig.ACTION_AUDIO_TRACK -> if (::btnAudioTrack.isInitialized) btnAudioTrack else null
         PlayerButtonConfig.ACTION_SUBTITLES -> if (::btnSubtitles.isInitialized) btnSubtitles else null
+        PlayerButtonConfig.ACTION_LYRICS -> btnLyrics ?: getOrCreateExtraActionButton(actionId)
         else -> getOrCreateExtraActionButton(actionId)
     }
 
@@ -4505,6 +4840,7 @@ class UFMPlayerActivity : AppCompatActivity() {
     private fun dispatchExtraPlayerAction(actionId: String) {
         when (actionId) {
             PlayerButtonConfig.ACTION_SPEED -> showSpeedSheet()
+            PlayerButtonConfig.ACTION_LYRICS -> toggleTrackSheet(MODE_LYRICS)
             PlayerButtonConfig.ACTION_CHAPTERS -> openChapterPickerDialog()
             PlayerButtonConfig.ACTION_DELAY_SYNC -> openDelaySyncDialog()
             PlayerButtonConfig.ACTION_AB_LOOP -> toggleAbLoop()
@@ -4544,6 +4880,14 @@ class UFMPlayerActivity : AppCompatActivity() {
             abLoopSummary = abSummary
             chapterCount = mpvChapters.size
             sleepTimerSummary = sleepSummary
+            isAudioMode = currentTrackInfo?.isVideo == false
+            lyricsSummary = when {
+                currentTrackInfo?.isVideo != false -> null
+                !PlayerPreferencesManager.isLyricsEnabled(this@UFMPlayerActivity) -> this@UFMPlayerActivity.getString(R.string.player_lyrics_off)
+                activeLyricTrack != null -> activeLyricTrack?.label
+                availableLyricTracks.isEmpty() -> this@UFMPlayerActivity.getString(R.string.player_lyrics_none)
+                else -> this@UFMPlayerActivity.getString(R.string.player_lyrics_off)
+            }
             listener = object : PlayerQuickMenuDialog.Listener {
                 override fun onSwitchEngine(target: VideoEngineType) = switchVideoEngineMidPlayback(target)
                 override fun onSelectDecoderMode(mode: DecoderMode) {
@@ -4577,6 +4921,9 @@ class UFMPlayerActivity : AppCompatActivity() {
                 }
                 override fun onAddExternalAudio() {
                     launchExternalTrackPicker(isAudio = true)
+                }
+                override fun onOpenLyrics() {
+                    toggleTrackSheet(MODE_LYRICS)
                 }
             }
         }
@@ -4668,6 +5015,7 @@ class UFMPlayerActivity : AppCompatActivity() {
     companion object {
         const val MODE_AUDIO = 0
         const val MODE_SUBTITLE = 1
+        const val MODE_LYRICS = 2
         val SUBTITLE_EXTENSIONS = setOf("srt", "vtt", "ass", "ssa", "sub")
     }
 }

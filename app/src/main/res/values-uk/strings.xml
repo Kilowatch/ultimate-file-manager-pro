@@ -20630,6 +20630,75 @@ Sony Bravia &amp; Android TV 14 Поради:\n
     <string name="backup_pref_tv_battery_prompt_dismissed">
 Запит на батарею телевізора відхилено
 </string>
+
+    <!-- Media Player Lyrics Support (Issue #80) -->
+    <string name="icon_media_lyrics">Lyrics</string>
+    <string name="player_action_lyrics">
+Тексти пісень
+</string>
+    <string name="player_lyrics_title">
+Тексти пісень
+</string>
+    <string name="player_lyrics_off">
+Вимкнено
+</string>
+    <string name="player_lyrics_none">
+Немає текстів
+</string>
+    <string name="player_lyrics_load_external">
+Завантажити зовнішні тексти пісень (.lrc)
+</string>
+    <string name="player_lyrics_embedded">
+Вбудована лірика
+</string>
+    <string name="player_lyrics_badge_sidecar">
+LRC
+</string>
+    <string name="player_lyrics_badge_embedded">
+Вбудований
+</string>
+    <string name="player_lyrics_badge_external">
+зовнішній
+</string>
+    <string name="player_lyrics_badge_synced">
+Синхронізовано
+</string>
+    <string name="player_lyrics_badge_plain">
+Рівнина
+</string>
+    <string name="player_lyrics_text_size">
+Розмір тексту
+</string>
+    <string name="player_lyrics_size_small">
+Маленький
+</string>
+    <string name="player_lyrics_size_medium">
+Середній
+</string>
+    <string name="player_lyrics_size_large">
+Великий
+</string>
+    <string name="player_lyrics_offset">
+Зсув синхронізації
+</string>
+    <string name="player_lyrics_offset_reset">
+Скинути
+</string>
+    <string name="player_lyrics_loaded_toast">
+Завантажений текст: %s
+</string>
+    <string name="player_lyrics_load_failed_toast">
+Не вдалося прочитати файл тексту
+</string>
+    <string name="player_toast_lyrics">
+Тексти пісень
+</string>
+    <string name="player_lyrics_badge_cdg">
+CD+G
+</string>
+    <string name="player_lyrics_load_external_cdg">
+Завантажити зовнішні тексти пісень (.lrc / .cdg)
+</string>
 </resources>
 
 

@@ -20613,6 +20613,75 @@ Die Batterieoptimierung ist bereits deaktiviert (empfohlen)
     <string name="backup_pref_tv_battery_prompt_dismissed">
 Aufforderung zur Batterie des Fernsehers wurde abgelehnt
 </string>
+
+    <!-- Media Player Lyrics Support (Issue #80) -->
+    <string name="icon_media_lyrics">Lyrics</string>
+    <string name="player_action_lyrics">
+Text
+</string>
+    <string name="player_lyrics_title">
+Text
+</string>
+    <string name="player_lyrics_off">
+Aus
+</string>
+    <string name="player_lyrics_none">
+Kein Liedtext verfügbar
+</string>
+    <string name="player_lyrics_load_external">
+Externe Liedtexte laden (.lrc)
+</string>
+    <string name="player_lyrics_embedded">
+Eingebettete Liedtexte
+</string>
+    <string name="player_lyrics_badge_sidecar">
+LRC
+</string>
+    <string name="player_lyrics_badge_embedded">
+Eingebettet
+</string>
+    <string name="player_lyrics_badge_external">
+Extern
+</string>
+    <string name="player_lyrics_badge_synced">
+Synchronisiert
+</string>
+    <string name="player_lyrics_badge_plain">
+Schmucklos
+</string>
+    <string name="player_lyrics_text_size">
+Textgröße
+</string>
+    <string name="player_lyrics_size_small">
+Klein
+</string>
+    <string name="player_lyrics_size_medium">
+Medium
+</string>
+    <string name="player_lyrics_size_large">
+Groß
+</string>
+    <string name="player_lyrics_offset">
+Synchronisierungsoffset
+</string>
+    <string name="player_lyrics_offset_reset">
+Zurücksetzen
+</string>
+    <string name="player_lyrics_loaded_toast">
+Geladener Liedtext: %s
+</string>
+    <string name="player_lyrics_load_failed_toast">
+Liedtextdatei konnte nicht gelesen werden
+</string>
+    <string name="player_toast_lyrics">
+Text
+</string>
+    <string name="player_lyrics_badge_cdg">
+CD+G
+</string>
+    <string name="player_lyrics_load_external_cdg">
+Externe Liedtexte laden (.lrc / .cdg)
+</string>
 </resources>
 
 

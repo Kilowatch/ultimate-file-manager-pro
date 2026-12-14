@@ -36,16 +36,12 @@ object TvShareClient {
     private fun isTransientConnectFailure(t: Throwable): Boolean =
         t is ConnectException || t is SocketTimeoutException || t is NoRouteToHostException
 
-    private fun resolveUpdatedShare(share: NetworkShare): NetworkShare? {
+    private fun resolveCandidateShare(share: NetworkShare): Pair<PairedDevice, NetworkShare>? {
         val device = getDeviceForShare(share) ?: return null
-        val pm = PairingManager.getInstance(context())
+        if (device.certFingerprint.isNullOrBlank()) return null
         val newIp = PairingDiscovery.resolveDeviceIpBlocking(context(), device.deviceId, timeoutMs = 2000L)
             ?: return null
-        val latest = pm.getPairedDevice(device.deviceId) ?: device
-        if (newIp != latest.lastIp) {
-            pm.addOrUpdateDevice(latest.copy(lastIp = newIp))
-        }
-        return share.copy(host = newIp)
+        return Pair(device, share.copy(host = newIp))
     }
 
     private inline fun <T> withRediscoveryRetry(share: NetworkShare, block: (NetworkShare) -> T): T {
@@ -53,8 +49,15 @@ object TvShareClient {
             block(share)
         } catch (e: Exception) {
             if (!isTransientConnectFailure(e)) throw e
-            val updatedShare = resolveUpdatedShare(share) ?: throw e
-            block(updatedShare)
+            val (device, candidateShare) = resolveCandidateShare(share) ?: throw e
+            val result = block(candidateShare)
+            // Persist newIp only after pinned TLS request succeeded
+            val pm = PairingManager.getInstance(context())
+            val latest = pm.getPairedDevice(device.deviceId) ?: device
+            if (candidateShare.host != latest.lastIp) {
+                pm.addOrUpdateDevice(latest.copy(lastIp = candidateShare.host))
+            }
+            result
         }
     }
 

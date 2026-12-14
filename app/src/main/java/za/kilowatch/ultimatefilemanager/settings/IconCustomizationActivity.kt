@@ -513,7 +513,8 @@ class IconCustomizationActivity : AppCompatActivity() {
                 IconItemData("media_history", getString(R.string.icon_media_history), R.drawable.ic_player_history, emptyList()),
                 IconItemData("media_chapters", getString(R.string.icon_media_chapters), R.drawable.ic_player_chapters, emptyList()),
                 IconItemData("media_frame_step", getString(R.string.icon_media_frame_step), R.drawable.ic_player_frame_step, emptyList()),
-                IconItemData("media_more", getString(R.string.icon_media_more), R.drawable.ic_player_more, emptyList())
+                IconItemData("media_more", getString(R.string.icon_media_more), R.drawable.ic_player_more, emptyList()),
+                IconItemData("media_lyrics", getString(R.string.icon_media_lyrics), R.drawable.ic_lyrics, emptyList())
             )
         ))
 

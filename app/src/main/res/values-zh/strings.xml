@@ -20629,6 +20629,75 @@ Sony Bravia 和 Android TV 14 提示：\n
     <string name="backup_pref_tv_battery_prompt_dismissed">
 电视电池提示已取消
 </string>
+
+    <!-- Media Player Lyrics Support (Issue #80) -->
+    <string name="icon_media_lyrics">Lyrics</string>
+    <string name="player_action_lyrics">
+歌词
+</string>
+    <string name="player_lyrics_title">
+歌词
+</string>
+    <string name="player_lyrics_off">
+离开
+</string>
+    <string name="player_lyrics_none">
+没有可用的歌词
+</string>
+    <string name="player_lyrics_load_external">
+加载外部歌词 (.lrc)
+</string>
+    <string name="player_lyrics_embedded">
+嵌入歌词
+</string>
+    <string name="player_lyrics_badge_sidecar">
+LRC
+</string>
+    <string name="player_lyrics_badge_embedded">
+嵌入式
+</string>
+    <string name="player_lyrics_badge_external">
+外部的
+</string>
+    <string name="player_lyrics_badge_synced">
+已同步
+</string>
+    <string name="player_lyrics_badge_plain">
+清楚的
+</string>
+    <string name="player_lyrics_text_size">
+文字大小
+</string>
+    <string name="player_lyrics_size_small">
+小的
+</string>
+    <string name="player_lyrics_size_medium">
+中等的
+</string>
+    <string name="player_lyrics_size_large">
+大的
+</string>
+    <string name="player_lyrics_offset">
+同步偏移
+</string>
+    <string name="player_lyrics_offset_reset">
+重置
+</string>
+    <string name="player_lyrics_loaded_toast">
+已加载歌词：%s
+</string>
+    <string name="player_lyrics_load_failed_toast">
+无法读取歌词文件
+</string>
+    <string name="player_toast_lyrics">
+歌词
+</string>
+    <string name="player_lyrics_badge_cdg">
+CD+G
+</string>
+    <string name="player_lyrics_load_external_cdg">
+加载外部歌词（.lrc / .cdg）
+</string>
 </resources>
 
 

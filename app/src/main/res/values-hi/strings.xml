@@ -20607,6 +20607,75 @@ SMB, NFS, FTP, LAN पर WebDAV और वायरलेस ADB के लि�
     <string name="backup_pref_tv_battery_prompt_dismissed">
 टीवी बैटरी प्रॉम्प्ट खारिज कर दिया गया
 </string>
+
+    <!-- Media Player Lyrics Support (Issue #80) -->
+    <string name="icon_media_lyrics">Lyrics</string>
+    <string name="player_action_lyrics">
+गीत
+</string>
+    <string name="player_lyrics_title">
+गीत
+</string>
+    <string name="player_lyrics_off">
+बंद
+</string>
+    <string name="player_lyrics_none">
+कोई गीत उपलब्ध नहीं
+</string>
+    <string name="player_lyrics_load_external">
+बाहरी गीत लोड करें (.lrc)
+</string>
+    <string name="player_lyrics_embedded">
+एंबेडेड गीत
+</string>
+    <string name="player_lyrics_badge_sidecar">
+एलआरसी
+</string>
+    <string name="player_lyrics_badge_embedded">
+अंतर्निहित
+</string>
+    <string name="player_lyrics_badge_external">
+बाहरी
+</string>
+    <string name="player_lyrics_badge_synced">
+सिंक किया गया
+</string>
+    <string name="player_lyrics_badge_plain">
+मैदान
+</string>
+    <string name="player_lyrics_text_size">
+टेक्स्ट का साइज़
+</string>
+    <string name="player_lyrics_size_small">
+छोटा
+</string>
+    <string name="player_lyrics_size_medium">
+मध्यम
+</string>
+    <string name="player_lyrics_size_large">
+बड़ा
+</string>
+    <string name="player_lyrics_offset">
+सिंक ऑफसेट
+</string>
+    <string name="player_lyrics_offset_reset">
+रीसेट करें
+</string>
+    <string name="player_lyrics_loaded_toast">
+लोडेड गीत: %s
+</string>
+    <string name="player_lyrics_load_failed_toast">
+गीत फ़ाइल नहीं पढ़ सका
+</string>
+    <string name="player_toast_lyrics">
+गीत
+</string>
+    <string name="player_lyrics_badge_cdg">
+सीडी+जी
+</string>
+    <string name="player_lyrics_load_external_cdg">
+बाहरी गीत लोड करें (.lrc / .cdg)
+</string>
 </resources>
 
 

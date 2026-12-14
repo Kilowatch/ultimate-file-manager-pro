@@ -31,6 +31,7 @@ class PlayerQuickMenuDialog : BasePlayerPanelDialog() {
         fun onOpenMediaInfo()
         fun onAddExternalSubtitle()
         fun onAddExternalAudio()
+        fun onOpenLyrics()
     }
 
     var listener: Listener? = null
@@ -42,6 +43,8 @@ class PlayerQuickMenuDialog : BasePlayerPanelDialog() {
     var abLoopSummary: String? = null
     var chapterCount: Int = 0
     var sleepTimerSummary: String? = null
+    var isAudioMode: Boolean = false
+    var lyricsSummary: String? = null
 
     override fun panelTitle(): String = getString(R.string.player_quick_menu_title)
 
@@ -137,6 +140,15 @@ class PlayerQuickMenuDialog : BasePlayerPanelDialog() {
 
         // 5. Subtitles, Sync & Chapters
         addSectionHeader(container, getString(R.string.player_section_sync_chapters))
+        addActionRow(
+            container,
+            getString(R.string.player_action_lyrics),
+            lyricsSummary,
+            enabled = isAudioMode
+        ) {
+            dismiss()
+            listener?.onOpenLyrics()
+        }
         addActionRow(container, getString(R.string.player_action_delay_sync)) {
             dismiss()
             listener?.onOpenDelaySync()

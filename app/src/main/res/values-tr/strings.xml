@@ -20630,6 +20630,75 @@ Pil optimizasyonu zaten devre dışı (önerilir)
     <string name="backup_pref_tv_battery_prompt_dismissed">
 TV pil istemi reddedildi
 </string>
+
+    <!-- Media Player Lyrics Support (Issue #80) -->
+    <string name="icon_media_lyrics">Lyrics</string>
+    <string name="player_action_lyrics">
+Şarkı sözleri
+</string>
+    <string name="player_lyrics_title">
+Şarkı sözleri
+</string>
+    <string name="player_lyrics_off">
+Kapalı
+</string>
+    <string name="player_lyrics_none">
+Şarkı sözü mevcut değil
+</string>
+    <string name="player_lyrics_load_external">
+Harici şarkı sözlerini yükle (.lrc)
+</string>
+    <string name="player_lyrics_embedded">
+Gömülü şarkı sözleri
+</string>
+    <string name="player_lyrics_badge_sidecar">
+LRC
+</string>
+    <string name="player_lyrics_badge_embedded">
+Gömülü
+</string>
+    <string name="player_lyrics_badge_external">
+Harici
+</string>
+    <string name="player_lyrics_badge_synced">
+Senkronize edildi
+</string>
+    <string name="player_lyrics_badge_plain">
+Ova
+</string>
+    <string name="player_lyrics_text_size">
+Metin boyutu
+</string>
+    <string name="player_lyrics_size_small">
+Küçük
+</string>
+    <string name="player_lyrics_size_medium">
+Orta
+</string>
+    <string name="player_lyrics_size_large">
+Büyük
+</string>
+    <string name="player_lyrics_offset">
+Senkronizasyon ofseti
+</string>
+    <string name="player_lyrics_offset_reset">
+Sıfırla
+</string>
+    <string name="player_lyrics_loaded_toast">
+Yüklenen şarkı sözleri: %s
+</string>
+    <string name="player_lyrics_load_failed_toast">
+Şarkı sözü dosyası okunamadı
+</string>
+    <string name="player_toast_lyrics">
+Şarkı sözleri
+</string>
+    <string name="player_lyrics_badge_cdg">
+CD+G
+</string>
+    <string name="player_lyrics_load_external_cdg">
+Harici şarkı sözlerini yükle (.lrc / .cdg)
+</string>
 </resources>
 
 

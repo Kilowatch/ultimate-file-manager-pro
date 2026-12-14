@@ -40,6 +40,7 @@ object PlayerButtonConfig {
     const val ACTION_SHADERS = "shaders"
     const val ACTION_SLEEP_TIMER = "sleep_timer"
     const val ACTION_HISTORY = "history"
+    const val ACTION_LYRICS = "lyrics"
 
     /** Essential actions that can never be hidden so the user cannot lock themselves out. */
     val PROTECTED_ACTIONS = setOf(ACTION_QUICK_MENU)
@@ -64,7 +65,8 @@ object PlayerButtonConfig {
                 ACTION_AUDIO_TUNING to false,
                 ACTION_SHADERS to false,
                 ACTION_SLEEP_TIMER to false,
-                ACTION_HISTORY to false
+                ACTION_HISTORY to false,
+                ACTION_LYRICS to false
             )
             PROFILE_LANDSCAPE -> listOf(
                 ACTION_QUICK_MENU to true,
@@ -86,7 +88,8 @@ object PlayerButtonConfig {
                 ACTION_AUDIO_TUNING to false,
                 ACTION_SHADERS to false,
                 ACTION_SLEEP_TIMER to false,
-                ACTION_HISTORY to false
+                ACTION_HISTORY to false,
+                ACTION_LYRICS to false
             )
             else -> listOf(
                 ACTION_QUICK_MENU to true,
@@ -108,7 +111,8 @@ object PlayerButtonConfig {
                 ACTION_AUDIO_TUNING to false,
                 ACTION_SHADERS to false,
                 ACTION_SLEEP_TIMER to false,
-                ACTION_HISTORY to false
+                ACTION_HISTORY to false,
+                ACTION_LYRICS to false
             )
         }
         return base.mapIndexed { idx, (id, vis) -> PlayerButtonSlot(id, vis, idx) }

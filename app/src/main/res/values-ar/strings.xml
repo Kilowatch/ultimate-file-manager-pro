@@ -20632,6 +20632,75 @@ MPV برو
     <string name="backup_pref_tv_battery_prompt_dismissed">
 تم رفض المطالبة ببطارية التلفزيون
 </string>
+
+    <!-- Media Player Lyrics Support (Issue #80) -->
+    <string name="icon_media_lyrics">Lyrics</string>
+    <string name="player_action_lyrics">
+كلمات
+</string>
+    <string name="player_lyrics_title">
+كلمات
+</string>
+    <string name="player_lyrics_off">
+عن
+</string>
+    <string name="player_lyrics_none">
+لا توجد كلمات متاحة
+</string>
+    <string name="player_lyrics_load_external">
+تحميل كلمات الأغاني الخارجية (.lrc)
+</string>
+    <string name="player_lyrics_embedded">
+كلمات مضمنة
+</string>
+    <string name="player_lyrics_badge_sidecar">
+LRC
+</string>
+    <string name="player_lyrics_badge_embedded">
+مغروس
+</string>
+    <string name="player_lyrics_badge_external">
+خارجي
+</string>
+    <string name="player_lyrics_badge_synced">
+تمت المزامنة
+</string>
+    <string name="player_lyrics_badge_plain">
+سهل
+</string>
+    <string name="player_lyrics_text_size">
+حجم النص
+</string>
+    <string name="player_lyrics_size_small">
+صغير
+</string>
+    <string name="player_lyrics_size_medium">
+واسطة
+</string>
+    <string name="player_lyrics_size_large">
+كبير
+</string>
+    <string name="player_lyrics_offset">
+إزاحة المزامنة
+</string>
+    <string name="player_lyrics_offset_reset">
+إعادة ضبط
+</string>
+    <string name="player_lyrics_loaded_toast">
+الكلمات المحملة: %s
+</string>
+    <string name="player_lyrics_load_failed_toast">
+لا يمكن قراءة ملف كلمات الأغاني
+</string>
+    <string name="player_toast_lyrics">
+كلمات
+</string>
+    <string name="player_lyrics_badge_cdg">
+قرص مضغوط + ز
+</string>
+    <string name="player_lyrics_load_external_cdg">
+تحميل كلمات الأغاني الخارجية (.lrc / .cdg)
+</string>
 </resources>
 
 

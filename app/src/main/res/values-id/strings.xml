@@ -20630,6 +20630,75 @@ Pengoptimalan baterai sudah dinonaktifkan (disarankan)
     <string name="backup_pref_tv_battery_prompt_dismissed">
 Perintah baterai TV ditutup
 </string>
+
+    <!-- Media Player Lyrics Support (Issue #80) -->
+    <string name="icon_media_lyrics">Lyrics</string>
+    <string name="player_action_lyrics">
+Lirik
+</string>
+    <string name="player_lyrics_title">
+Lirik
+</string>
+    <string name="player_lyrics_off">
+Mati
+</string>
+    <string name="player_lyrics_none">
+Lirik tidak tersedia
+</string>
+    <string name="player_lyrics_load_external">
+Muat lirik eksternal (.lrc)
+</string>
+    <string name="player_lyrics_embedded">
+Lirik yang tertanam
+</string>
+    <string name="player_lyrics_badge_sidecar">
+LRC
+</string>
+    <string name="player_lyrics_badge_embedded">
+Tertanam
+</string>
+    <string name="player_lyrics_badge_external">
+Luar
+</string>
+    <string name="player_lyrics_badge_synced">
+Disinkronkan
+</string>
+    <string name="player_lyrics_badge_plain">
+Polos
+</string>
+    <string name="player_lyrics_text_size">
+Ukuran teks
+</string>
+    <string name="player_lyrics_size_small">
+Kecil
+</string>
+    <string name="player_lyrics_size_medium">
+Sedang
+</string>
+    <string name="player_lyrics_size_large">
+Besar
+</string>
+    <string name="player_lyrics_offset">
+Sinkronisasi offset
+</string>
+    <string name="player_lyrics_offset_reset">
+Mengatur ulang
+</string>
+    <string name="player_lyrics_loaded_toast">
+Lirik yang dimuat: %s
+</string>
+    <string name="player_lyrics_load_failed_toast">
+Tidak dapat membaca file lirik
+</string>
+    <string name="player_toast_lyrics">
+Lirik
+</string>
+    <string name="player_lyrics_badge_cdg">
+CD+G
+</string>
+    <string name="player_lyrics_load_external_cdg">
+Muat lirik eksternal (.lrc / .cdg)
+</string>
 </resources>
 
 

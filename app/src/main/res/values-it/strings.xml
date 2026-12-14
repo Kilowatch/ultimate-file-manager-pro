@@ -20580,6 +20580,75 @@ L\'ottimizzazione della batteria è già disabilitata (consigliata)
     <string name="backup_pref_tv_battery_prompt_dismissed">
 Richiesta batteria TV respinta
 </string>
+
+    <!-- Media Player Lyrics Support (Issue #80) -->
+    <string name="icon_media_lyrics">Lyrics</string>
+    <string name="player_action_lyrics">
+Testi
+</string>
+    <string name="player_lyrics_title">
+Testi
+</string>
+    <string name="player_lyrics_off">
+Spento
+</string>
+    <string name="player_lyrics_none">
+Nessun testo disponibile
+</string>
+    <string name="player_lyrics_load_external">
+Carica testi esterni (.lrc)
+</string>
+    <string name="player_lyrics_embedded">
+Testi incorporati
+</string>
+    <string name="player_lyrics_badge_sidecar">
+LRC
+</string>
+    <string name="player_lyrics_badge_embedded">
+Incorporato
+</string>
+    <string name="player_lyrics_badge_external">
+Esterno
+</string>
+    <string name="player_lyrics_badge_synced">
+Sincronizzato
+</string>
+    <string name="player_lyrics_badge_plain">
+Pianura
+</string>
+    <string name="player_lyrics_text_size">
+Dimensione del testo
+</string>
+    <string name="player_lyrics_size_small">
+Piccolo
+</string>
+    <string name="player_lyrics_size_medium">
+Medio
+</string>
+    <string name="player_lyrics_size_large">
+Grande
+</string>
+    <string name="player_lyrics_offset">
+Offset di sincronizzazione
+</string>
+    <string name="player_lyrics_offset_reset">
+Reset
+</string>
+    <string name="player_lyrics_loaded_toast">
+Testi caricati: %s
+</string>
+    <string name="player_lyrics_load_failed_toast">
+Impossibile leggere il file dei testi
+</string>
+    <string name="player_toast_lyrics">
+Testi
+</string>
+    <string name="player_lyrics_badge_cdg">
+CD+G
+</string>
+    <string name="player_lyrics_load_external_cdg">
+Carica testi esterni (.lrc / .cdg)
+</string>
 </resources>
 
 

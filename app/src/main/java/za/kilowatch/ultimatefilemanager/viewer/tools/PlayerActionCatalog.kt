@@ -37,7 +37,8 @@ object PlayerActionCatalog {
         PlayerButtonConfig.ACTION_AUDIO_TUNING to ActionMeta(R.string.player_action_audio_tuning, R.drawable.ic_player_eq),
         PlayerButtonConfig.ACTION_SHADERS to ActionMeta(R.string.player_action_shaders, R.drawable.ic_player_shaders),
         PlayerButtonConfig.ACTION_SLEEP_TIMER to ActionMeta(R.string.player_action_sleep_timer, R.drawable.ic_player_sleep_timer),
-        PlayerButtonConfig.ACTION_HISTORY to ActionMeta(R.string.player_action_history, R.drawable.ic_player_history)
+        PlayerButtonConfig.ACTION_HISTORY to ActionMeta(R.string.player_action_history, R.drawable.ic_player_history),
+        PlayerButtonConfig.ACTION_LYRICS to ActionMeta(R.string.player_action_lyrics, R.drawable.ic_lyrics)
     )
 
     fun metaFor(actionId: String): ActionMeta? = entries[actionId]

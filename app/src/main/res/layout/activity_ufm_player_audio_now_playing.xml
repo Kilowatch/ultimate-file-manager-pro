@@ -32,6 +32,15 @@
         android:importantForAccessibility="no"
         app:tint="@color/ufm_text_secondary" />
 
+    <!-- Full-screen lyrics overlay over dimmed album art -->
+    <za.kilowatch.ultimatefilemanager.viewer.lyrics.LyricsOverlayView
+        android:id="@+id/lyricsOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="56dp"
+        android:layout_marginBottom="110dp"
+        android:visibility="gone" />
+
     <!-- Metadata at bottom -->
     <LinearLayout
         android:id="@+id/audioMetadataLayout"

@@ -68,6 +68,7 @@ val ALL_BUILTIN_ICONS = intArrayOf(
     R.drawable.ic_player_screenshot, R.drawable.ic_player_tuning, R.drawable.ic_player_eq,
     R.drawable.ic_player_shaders, R.drawable.ic_player_sleep_timer, R.drawable.ic_player_history,
     R.drawable.ic_player_chapters, R.drawable.ic_player_frame_step, R.drawable.ic_player_more,
+    R.drawable.ic_lyrics,
     // Status / Alert
     R.drawable.ic_warning, R.drawable.ic_warning_badge, R.drawable.ic_check_circle,
     R.drawable.ic_shield_check, R.drawable.ic_shield_alert,

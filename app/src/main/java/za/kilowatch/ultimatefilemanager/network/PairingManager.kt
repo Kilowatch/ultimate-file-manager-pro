@@ -480,6 +480,9 @@ class PairingManager(private val context: Context) {
         device: PairedDevice,
         timeoutMs: Long = 2000L
     ): Pair<Boolean, PairedDevice> = withContext(Dispatchers.IO) {
+        if (device.certFingerprint.isNullOrBlank()) {
+            return@withContext Pair(false, device)
+        }
         val deadline = System.currentTimeMillis() + timeoutMs.coerceAtLeast(300L)
         val initialPingTimeout = minOf(800, (timeoutMs / 2).toInt().coerceAtLeast(200))
 
@@ -495,19 +498,23 @@ class PairingManager(private val context: Context) {
         val newIp = PairingDiscovery.resolveDeviceIp(context, device.deviceId, timeoutMs = resolveBudget)
             ?: return@withContext Pair(false, device)
 
-        // Re-fetch latest persisted snapshot so concurrent updates (e.g. manuallyDisconnected/authToken) aren't overwritten
+        // Re-fetch latest persisted snapshot; do NOT persist newIp until pinned TLS pingDevice succeeds
         val latest = getPairedDevice(device.deviceId) ?: device
-        val updatedDevice = if (newIp != latest.lastIp) {
-            latest.copy(lastIp = newIp).also { addOrUpdateDevice(it) }
-        } else {
-            latest
+        if (latest.certFingerprint.isNullOrBlank()) {
+            return@withContext Pair(false, latest)
         }
+        val candidate = latest.copy(lastIp = newIp)
 
         val remainingForPing = (deadline - System.currentTimeMillis()).toInt()
         if (remainingForPing < 150) {
-            return@withContext Pair(false, updatedDevice)
+            return@withContext Pair(false, latest)
         }
-        val isOnline = pingDevice(updatedDevice, remainingForPing.coerceAtMost(1200))
-        Pair(isOnline, updatedDevice)
+        val isOnline = pingDevice(candidate, remainingForPing.coerceAtMost(1200))
+        if (isOnline && newIp != latest.lastIp) {
+            addOrUpdateDevice(candidate)
+            Pair(true, candidate)
+        } else {
+            Pair(isOnline, latest)
+        }
     }
 }

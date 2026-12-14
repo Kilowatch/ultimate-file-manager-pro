@@ -20630,6 +20630,75 @@ TV 대기 및 배터리 최적화
     <string name="backup_pref_tv_battery_prompt_dismissed">
 TV 배터리 메시지가 해제되었습니다.
 </string>
+
+    <!-- Media Player Lyrics Support (Issue #80) -->
+    <string name="icon_media_lyrics">Lyrics</string>
+    <string name="player_action_lyrics">
+가사
+</string>
+    <string name="player_lyrics_title">
+가사
+</string>
+    <string name="player_lyrics_off">
+끄다
+</string>
+    <string name="player_lyrics_none">
+사용 가능한 가사가 없습니다.
+</string>
+    <string name="player_lyrics_load_external">
+외부 가사 로드(.lrc)
+</string>
+    <string name="player_lyrics_embedded">
+삽입된 가사
+</string>
+    <string name="player_lyrics_badge_sidecar">
+LRC
+</string>
+    <string name="player_lyrics_badge_embedded">
+임베디드
+</string>
+    <string name="player_lyrics_badge_external">
+외부
+</string>
+    <string name="player_lyrics_badge_synced">
+동기화됨
+</string>
+    <string name="player_lyrics_badge_plain">
+솔직한
+</string>
+    <string name="player_lyrics_text_size">
+텍스트 크기
+</string>
+    <string name="player_lyrics_size_small">
+작은
+</string>
+    <string name="player_lyrics_size_medium">
+중간
+</string>
+    <string name="player_lyrics_size_large">
+크기가 큰
+</string>
+    <string name="player_lyrics_offset">
+동기화 오프셋
+</string>
+    <string name="player_lyrics_offset_reset">
+다시 놓기
+</string>
+    <string name="player_lyrics_loaded_toast">
+로드된 가사: %s
+</string>
+    <string name="player_lyrics_load_failed_toast">
+가사 파일을 읽을 수 없습니다
+</string>
+    <string name="player_toast_lyrics">
+가사
+</string>
+    <string name="player_lyrics_badge_cdg">
+CD+G
+</string>
+    <string name="player_lyrics_load_external_cdg">
+외부 가사 로드(.lrc / .cdg)
+</string>
 </resources>
 
 

@@ -20324,6 +20324,75 @@ Batterijoptimalisatie is al uitgeschakeld (aanbevolen)
     <string name="backup_pref_tv_battery_prompt_dismissed">
 TV-batterijmelding afgewezen
 </string>
+
+    <!-- Media Player Lyrics Support (Issue #80) -->
+    <string name="icon_media_lyrics">Lyrics</string>
+    <string name="player_action_lyrics">
+Songteksten
+</string>
+    <string name="player_lyrics_title">
+Songteksten
+</string>
+    <string name="player_lyrics_off">
+Uit
+</string>
+    <string name="player_lyrics_none">
+Geen songteksten beschikbaar
+</string>
+    <string name="player_lyrics_load_external">
+Externe songteksten laden (.lrc)
+</string>
+    <string name="player_lyrics_embedded">
+Ingebedde songteksten
+</string>
+    <string name="player_lyrics_badge_sidecar">
+LRC
+</string>
+    <string name="player_lyrics_badge_embedded">
+Ingebed
+</string>
+    <string name="player_lyrics_badge_external">
+Extern
+</string>
+    <string name="player_lyrics_badge_synced">
+Gesynchroniseerd
+</string>
+    <string name="player_lyrics_badge_plain">
+Vlak
+</string>
+    <string name="player_lyrics_text_size">
+Tekstgrootte
+</string>
+    <string name="player_lyrics_size_small">
+Klein
+</string>
+    <string name="player_lyrics_size_medium">
+Medium
+</string>
+    <string name="player_lyrics_size_large">
+Groot
+</string>
+    <string name="player_lyrics_offset">
+Synchronisatie-offset
+</string>
+    <string name="player_lyrics_offset_reset">
+Opnieuw instellen
+</string>
+    <string name="player_lyrics_loaded_toast">
+Geladen songtekst: %s
+</string>
+    <string name="player_lyrics_load_failed_toast">
+Kon het songtekstbestand niet lezen
+</string>
+    <string name="player_toast_lyrics">
+Songteksten
+</string>
+    <string name="player_lyrics_badge_cdg">
+CD+G
+</string>
+    <string name="player_lyrics_load_external_cdg">
+Externe songteksten laden (.lrc / .cdg)
+</string>
 </resources>
 
 

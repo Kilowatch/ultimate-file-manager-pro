@@ -20631,6 +20631,75 @@ TVスタンバイとバッテリーの最適化
     <string name="backup_pref_tv_battery_prompt_dismissed">
 テレビのバッテリーのプロンプトが消えた
 </string>
+
+    <!-- Media Player Lyrics Support (Issue #80) -->
+    <string name="icon_media_lyrics">Lyrics</string>
+    <string name="player_action_lyrics">
+歌詞
+</string>
+    <string name="player_lyrics_title">
+歌詞
+</string>
+    <string name="player_lyrics_off">
+オフ
+</string>
+    <string name="player_lyrics_none">
+歌詞がありません
+</string>
+    <string name="player_lyrics_load_external">
+外部歌詞 (.lrc) をロードする
+</string>
+    <string name="player_lyrics_embedded">
+埋め込み歌詞
+</string>
+    <string name="player_lyrics_badge_sidecar">
+LRC
+</string>
+    <string name="player_lyrics_badge_embedded">
+埋め込み
+</string>
+    <string name="player_lyrics_badge_external">
+外部の
+</string>
+    <string name="player_lyrics_badge_synced">
+同期済み
+</string>
+    <string name="player_lyrics_badge_plain">
+無地
+</string>
+    <string name="player_lyrics_text_size">
+文字サイズ
+</string>
+    <string name="player_lyrics_size_small">
+小さい
+</string>
+    <string name="player_lyrics_size_medium">
+中くらい
+</string>
+    <string name="player_lyrics_size_large">
+大きい
+</string>
+    <string name="player_lyrics_offset">
+同期オフセット
+</string>
+    <string name="player_lyrics_offset_reset">
+リセット
+</string>
+    <string name="player_lyrics_loaded_toast">
+ロードされた歌詞: %s
+</string>
+    <string name="player_lyrics_load_failed_toast">
+歌詞ファイルを読み取れませんでした
+</string>
+    <string name="player_toast_lyrics">
+歌詞
+</string>
+    <string name="player_lyrics_badge_cdg">
+CD+G
+</string>
+    <string name="player_lyrics_load_external_cdg">
+外部歌詞（.lrc / .cdg）の読み込み
+</string>
 </resources>
 
 

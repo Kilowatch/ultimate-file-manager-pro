@@ -63,6 +63,17 @@
         app:tint="@color/tv_text_secondary"
         android:visibility="gone" />
 
+    <!-- Full-screen lyrics overlay over dimmed album art (TV) -->
+    <za.kilowatch.ultimatefilemanager.viewer.lyrics.LyricsOverlayView
+        android:id="@+id/lyricsOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginStart="80dp"
+        android:layout_marginEnd="48dp"
+        android:layout_marginTop="72dp"
+        android:layout_marginBottom="150dp"
+        android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/bufferingLayout"
         android:layout_width="wrap_content"
@@ -214,6 +225,23 @@
             android:nextFocusDown="@+id/btnAudioTrack"
             android:nextFocusRight="@+id/btnPrev"
             android:contentDescription="@string/subtitles" />
+
+        <ImageButton
+            android:id="@+id/btnLyrics"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginTop="10dp"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:background="@drawable/tv_button_selector"
+            android:src="@drawable/ic_lyrics"
+            app:tint="@color/selector_tv_icon_tint_yellow"
+            android:focusable="true"
+            android:visibility="gone"
+            android:nextFocusUp="@+id/btnQuickMenu"
+            android:nextFocusDown="@+id/btnAudioTrack"
+            android:nextFocusRight="@+id/btnPrev"
+            android:contentDescription="@string/player_action_lyrics" />
 
         <ImageButton
             android:id="@+id/btnAudioTrack"

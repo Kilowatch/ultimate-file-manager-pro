@@ -385,6 +385,13 @@ object PlayerPreferencesManager {
     private const val KEY_BUTTONS_TV = "player_buttons_tv"
     private const val KEY_SHADERS_MANIFEST = "mpv_shaders_manifest"
     private const val KEY_MPV_AUTO_DISABLED_ON_DEVICE = "mpv_auto_disabled_on_device"
+    private const val KEY_LYRICS_ENABLED = "player_lyrics_enabled"
+    private const val KEY_LYRICS_TEXT_SIZE = "player_lyrics_text_size"
+    private const val KEY_LYRICS_OFFSET_MS = "player_lyrics_offset_ms"
+
+    const val LYRICS_SIZE_SMALL = 0
+    const val LYRICS_SIZE_MEDIUM = 1
+    const val LYRICS_SIZE_LARGE = 2
 
     val HOLD_SPEED_OPTIONS = floatArrayOf(1.5f, 2.0f, 2.5f, 3.0f)
 
@@ -605,5 +612,37 @@ object PlayerPreferencesManager {
     fun setShadersManifestJson(context: Context, json: String) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putString(KEY_SHADERS_MANIFEST, json).apply()
+    }
+
+    fun isLyricsEnabled(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_LYRICS_ENABLED, true)
+    }
+
+    fun setLyricsEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_LYRICS_ENABLED, enabled).apply()
+    }
+
+    fun getLyricsTextSize(context: Context): Int {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getInt(KEY_LYRICS_TEXT_SIZE, LYRICS_SIZE_MEDIUM)
+            .coerceIn(LYRICS_SIZE_SMALL, LYRICS_SIZE_LARGE)
+    }
+
+    fun setLyricsTextSize(context: Context, size: Int) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putInt(KEY_LYRICS_TEXT_SIZE, size.coerceIn(LYRICS_SIZE_SMALL, LYRICS_SIZE_LARGE)).apply()
+    }
+
+    fun getLyricsOffsetMs(context: Context): Long {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getLong(KEY_LYRICS_OFFSET_MS, 0L)
+            .coerceIn(-10_000L, 10_000L)
+    }
+
+    fun setLyricsOffsetMs(context: Context, offsetMs: Long) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putLong(KEY_LYRICS_OFFSET_MS, offsetMs.coerceIn(-10_000L, 10_000L)).apply()
     }
 }

@@ -198,7 +198,7 @@ class IconPackExportActivity : AppCompatActivity() {
                 "media_fullscreen_exit", "media_volume", "media_volume_off",
                 "media_engine", "media_aspect", "media_lock", "media_unlock", "media_rotate",
                 "media_ab_loop", "media_screenshot", "media_tuning", "media_eq", "media_shaders",
-                "media_sleep_timer", "media_history", "media_chapters", "media_frame_step", "media_more")
+                "media_sleep_timer", "media_history", "media_chapters", "media_frame_step", "media_more", "media_lyrics")
         ))
 
         // Utility / Action (13)

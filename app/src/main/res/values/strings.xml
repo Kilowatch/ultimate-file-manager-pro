@@ -7287,6 +7287,31 @@
     <string name="settings_tv_battery_guidance_subtitle">View standby tips or exempt app from battery limits</string>
     <string name="settings_tv_battery_guidance_exempt">Battery optimization is already disabled (recommended)</string>
     <string name="backup_pref_tv_battery_prompt_dismissed">TV battery prompt dismissed</string>
+
+    <!-- Media Player Lyrics Support (Issue #80) -->
+    <string name="icon_media_lyrics">Lyrics</string>
+    <string name="player_action_lyrics">Lyrics</string>
+    <string name="player_lyrics_title">Lyrics</string>
+    <string name="player_lyrics_off">Off</string>
+    <string name="player_lyrics_none">No lyrics available</string>
+    <string name="player_lyrics_load_external">Load external lyrics (.lrc)</string>
+    <string name="player_lyrics_embedded">Embedded lyrics</string>
+    <string name="player_lyrics_badge_sidecar">LRC</string>
+    <string name="player_lyrics_badge_embedded">Embedded</string>
+    <string name="player_lyrics_badge_external">External</string>
+    <string name="player_lyrics_badge_synced">Synced</string>
+    <string name="player_lyrics_badge_plain">Plain</string>
+    <string name="player_lyrics_text_size">Text size</string>
+    <string name="player_lyrics_size_small">Small</string>
+    <string name="player_lyrics_size_medium">Medium</string>
+    <string name="player_lyrics_size_large">Large</string>
+    <string name="player_lyrics_offset">Sync offset</string>
+    <string name="player_lyrics_offset_reset">Reset</string>
+    <string name="player_lyrics_loaded_toast">Loaded lyrics: %s</string>
+    <string name="player_lyrics_load_failed_toast">Could not read lyrics file</string>
+    <string name="player_toast_lyrics">Lyrics</string>
+    <string name="player_lyrics_badge_cdg">CD+G</string>
+    <string name="player_lyrics_load_external_cdg">Load external lyrics (.lrc / .cdg)</string>
 </resources>
 
 
