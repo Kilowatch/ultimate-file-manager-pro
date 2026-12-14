@@ -448,14 +448,15 @@ class TextViewerActivity : AppCompatActivity() {
             txtContent.background = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.RECTANGLE
                 setStroke(2, za.kilowatch.ultimatefilemanager.util.ThemeColors.primary(this@TextViewerActivity))
-                setColor(0x15FFFFFF.toInt())
+                setColor(androidx.core.content.ContextCompat.getColor(
+                    this@TextViewerActivity,
+                    if (isTv) R.color.tv_glass_white_10 else R.color.mobile_glass_white_10
+                ))
                 cornerRadius = 4f
             }
-            // Only force white text for plain text files — syntax highlighting
-            // provides its own per-token colours via ForegroundColorSpan
-            if (!isHighlightedFile) {
-                txtContent.setTextColor(android.graphics.Color.parseColor("#FFFFFF"))
-            }
+            // Only set default primary text colour for plain text files — syntax
+            // highlighting provides its own per-token colours via ForegroundColorSpan
+            applyPlainTextColorIfNeeded()
 
             // ── Apply syntax highlighting in edit mode ────────────────
             if (isHighlightedFile && currentLanguage != null) {
@@ -562,6 +563,7 @@ class TextViewerActivity : AppCompatActivity() {
             setEditButtonVisible(true)
             btnSave.visibility = View.GONE
             txtContent.background = null
+            applyPlainTextColorIfNeeded()
             updateModifiedState()
             if (isModified) {
                 currentText = txtContent.text.toString()
@@ -576,6 +578,17 @@ class TextViewerActivity : AppCompatActivity() {
             paginationBar.visibility = if (allChunks.size > 1) View.VISIBLE else View.GONE
             txtLineNumbers.visibility = if (!GridIndicatorsPreferenceManager.isHidden(this)) View.VISIBLE else View.GONE
             showPage(currentPage.coerceIn(0, allChunks.lastIndex.coerceAtLeast(0)))
+        }
+    }
+
+    private fun applyPlainTextColorIfNeeded() {
+        if (!isHighlightedFile) {
+            txtContent.setTextColor(
+                androidx.core.content.ContextCompat.getColor(
+                    this@TextViewerActivity,
+                    if (isTv) R.color.tv_text_primary else R.color.mobile_text_primary
+                )
+            )
         }
     }
 
@@ -877,6 +890,7 @@ class TextViewerActivity : AppCompatActivity() {
                     setEditButtonVisible(true)
                     btnSave.visibility = View.GONE
                     txtContent.background = null
+                    applyPlainTextColorIfNeeded()
                     paginationBar.visibility = if (allChunks.size > 1) View.VISIBLE else View.GONE
                     txtLineNumbers.visibility = if (!indicatorsHidden) View.VISIBLE else View.GONE
                     if (!isTv) {

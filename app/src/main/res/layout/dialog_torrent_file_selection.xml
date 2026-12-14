@@ -156,7 +156,7 @@
                 android:text="@string/filter_all"
                 android:textSize="11.5sp"
                 android:fontFamily="sans-serif-bold"
-                android:textColor="@android:color/white"
+                android:textColor="@color/mobile_text_secondary"
                 android:background="@drawable/bg_btn_icon_frosted"
                 android:paddingHorizontal="10dp"
                 android:gravity="center"

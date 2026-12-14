@@ -15955,6 +15955,12 @@ Duplikat: %s
     <string name="close_all_tabs">
 Tutup semua tab
 </string>
+    <string name="close_current_tab">
+Tutup Tab Saat Ini
+</string>
+    <string name="cd_close_tab">
+Tutup tab
+</string>
     <string name="tab_rename">
 Ganti Nama Tab
 </string>
@@ -19277,6 +19283,9 @@ Akses root diperlukan untuk membuka atau mengubah file di direktori sistem ini. 
 </string>
     <string name="protected_access_dialog_desc_revoked">
 Akses yang ditingkatkan saat ini tidak aktif atau telah dicabut. Aktifkan kembali Akses yang Ditinggikan untuk membuka file yang dilindungi ini.
+</string>
+    <string name="protected_access_dialog_desc_rom_restricted">
+Perangkat atau ROM ini membatasi Akses Tinggi (ADB/Shizuku) dari membaca Android/data atau Android/obb. Akses root (atau akses folder SAF bila didukung oleh sistem) diperlukan untuk menelusuri folder ini.
 </string>
     <string name="protected_access_btn_elevated">
 Aktifkan Akses yang Ditinggikan

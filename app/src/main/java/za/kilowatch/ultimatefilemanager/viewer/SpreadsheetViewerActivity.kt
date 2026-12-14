@@ -462,16 +462,29 @@ class SpreadsheetViewerActivity : AppCompatActivity() {
                 val value = rowCells.getOrNull(colIdx) ?: ""
                 val dataCell = TextView(this).apply {
                     text = value
+                    val defaultCellTextColor = ContextCompat.getColor(
+                        this@SpreadsheetViewerActivity,
+                        if (isTv) R.color.tv_text_primary else R.color.mobile_text_primary
+                    )
+                    val cellFillColor = ContextCompat.getColor(
+                        this@SpreadsheetViewerActivity,
+                        if (isTv) R.color.tv_glass_white_10 else R.color.mobile_glass_white_10
+                    )
+                    val cellStrokeColor = ContextCompat.getColor(
+                        this@SpreadsheetViewerActivity,
+                        if (isTv) R.color.tv_glass_border else R.color.mobile_glass_stroke
+                    )
+
                     textSize = currentTextSize
                     setPadding(padH, padV, padH, padV)
-                    setTextColor(ContextCompat.getColor(this@SpreadsheetViewerActivity, R.color.mobile_text_primary))
+                    setTextColor(defaultCellTextColor)
                     isClickable = true
                     isFocusable = true
 
                     // Glass grid divider borders
                     val borderDrawable = GradientDrawable().apply {
-                        setColor(Color.parseColor("#08FFFFFF"))
-                        setStroke(1, ContextCompat.getColor(this@SpreadsheetViewerActivity, R.color.mobile_glass_stroke))
+                        setColor(cellFillColor)
+                        setStroke(1, cellStrokeColor)
                     }
                     background = borderDrawable
 
@@ -482,13 +495,13 @@ class SpreadsheetViewerActivity : AppCompatActivity() {
                         if (hasFocus) {
                             val focusedBorder = GradientDrawable().apply {
                                 setColor(ColorblindPalette.focusFill(this@SpreadsheetViewerActivity))
-                                setStroke(2, Color.WHITE)
+                                setStroke(2, defaultCellTextColor)
                             }
                             view.background = focusedBorder
-                            (view as TextView).setTextColor(Color.BLACK)
+                            (view as TextView).setTextColor(ColorblindPalette.focusFillText(this@SpreadsheetViewerActivity))
                         } else {
                             view.background = borderDrawable
-                            (view as TextView).setTextColor(ContextCompat.getColor(this@SpreadsheetViewerActivity, R.color.mobile_text_primary))
+                            (view as TextView).setTextColor(defaultCellTextColor)
                         }
                     }
                 }
@@ -768,13 +781,17 @@ class SpreadsheetViewerActivity : AppCompatActivity() {
             }
 
             override fun highlightMatches(matches: List<Pair<Int, Int>>, currentIndex: Int) {
+                val defaultTextColor = ContextCompat.getColor(
+                    this@SpreadsheetViewerActivity,
+                    if (isTv) R.color.tv_text_primary else R.color.mobile_text_primary
+                )
                 // First pass: reset all cells to their original border background
                 for ((_, cell) in allCellViews) {
                     val original = cell.getTag(R.id.tag_original_drawable) as? GradientDrawable
                     if (original != null) {
                         cell.background = original
                     }
-                    cell.setTextColor(Color.WHITE)
+                    cell.setTextColor(defaultTextColor)
                 }
 
                 // Second pass: apply highlight colors
@@ -791,12 +808,16 @@ class SpreadsheetViewerActivity : AppCompatActivity() {
             }
 
             override fun clearHighlights() {
+                val defaultTextColor = ContextCompat.getColor(
+                    this@SpreadsheetViewerActivity,
+                    if (isTv) R.color.tv_text_primary else R.color.mobile_text_primary
+                )
                 for ((_, cell) in allCellViews) {
                     val original = cell.getTag(R.id.tag_original_drawable) as? GradientDrawable
                     if (original != null) {
                         cell.background = original
                     }
-                    cell.setTextColor(Color.WHITE)
+                    cell.setTextColor(defaultTextColor)
                 }
             }
 

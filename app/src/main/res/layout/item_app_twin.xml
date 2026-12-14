@@ -79,7 +79,7 @@
     <View
         android:layout_width="0dp"
         android:layout_height="0.5dp"
-        android:background="#1AFFFFFF"
+        android:background="@color/mobile_glass_stroke"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@id/imgAppIcon"
         app:layout_constraintEnd_toEndOf="parent" />

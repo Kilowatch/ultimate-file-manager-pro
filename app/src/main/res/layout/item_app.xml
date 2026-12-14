@@ -78,7 +78,7 @@
             android:paddingHorizontal="8dp"
             android:paddingVertical="2dp"
             android:background="@drawable/bg_badge_step_pill"
-            android:textColor="@color/white"
+            android:textColor="@color/mobile_text_primary"
             android:textSize="10sp"
             android:textAllCaps="true"
             android:fontFamily="sans-serif-black"

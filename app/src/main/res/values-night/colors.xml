@@ -135,6 +135,8 @@
     <color name="mobile_card_text_secondary">#FFAABBD1</color>
     <color name="mobile_empty_icon_tint">#66AABBD1</color>
     <color name="mobile_glass_ripple">#2680D0F5</color>
+    <color name="mobile_glass_white_10">#1AFFFFFF</color>
+    <color name="mobile_glass_white_20">#33FFFFFF</color>
     <!-- Stop button: accent blue in dark theme (red only needed in light) -->
     <color name="mobile_stop_btn">#FF80D0F5</color>
 

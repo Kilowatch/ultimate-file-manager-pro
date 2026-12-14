@@ -15931,6 +15931,12 @@ Dupliqué : %s
     <string name="close_all_tabs">
 Fermer tous les onglets
 </string>
+    <string name="close_current_tab">
+Fermer l\'onglet actuel
+</string>
+    <string name="cd_close_tab">
+Fermer l\'onglet
+</string>
     <string name="tab_rename">
 Renommer l\'onglet
 </string>
@@ -19253,6 +19259,9 @@ Un accès root est requis pour ouvrir ou modifier des fichiers dans ce répertoi
 </string>
     <string name="protected_access_dialog_desc_revoked">
 L\'accès élevé est actuellement inactif ou a été révoqué. Réactivez l’accès élevé pour ouvrir ce fichier protégé.
+</string>
+    <string name="protected_access_dialog_desc_rom_restricted">
+Cet appareil ou ROM empêche l\'accès élevé (ADB/Shizuku) de lire Android/data ou Android/obb. L\'accès root (ou l\'accès au dossier SAF lorsqu\'il est pris en charge par le système) est requis pour parcourir ce dossier.
 </string>
     <string name="protected_access_btn_elevated">
 Activer l\'accès élevé

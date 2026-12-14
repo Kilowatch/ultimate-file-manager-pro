@@ -83,7 +83,7 @@ val ALL_BUILTIN_ICONS = intArrayOf(
     R.drawable.ic_colorblind,
     R.drawable.ic_palette, R.drawable.ic_export, R.drawable.ic_import,
     R.drawable.ic_long_press, R.drawable.ic_controls_timeout, R.drawable.ic_photo_video, R.drawable.ic_tune,
-    R.drawable.ic_policy, R.drawable.ic_coffee, R.drawable.ic_home,
+    R.drawable.ic_policy, R.drawable.ic_coffee,
     // Utility
     R.drawable.ic_more_vert, R.drawable.ic_remove_circle, R.drawable.ic_history,
     R.drawable.ic_import_code, R.drawable.ic_refresh_custom, R.drawable.ic_lightning,
@@ -159,8 +159,7 @@ object IconCustomizationManager {
                 }
             }
             if (override.builtinRes != 0) {
-                view.setImageResource(override.builtinRes)
-                view.imageTintList = defaultTint?.let { ColorStateList.valueOf(it) }
+                applyBuiltinResource(view, override.builtinRes, defaultTint)
                 return false
             }
         }
@@ -179,13 +178,11 @@ object IconCustomizationManager {
             }
             val tileRes = TileIconManager.getTileIconRes(context, tileId)
             if (tileRes != 0) {
-                view.setImageResource(tileRes)
-                view.imageTintList = defaultTint?.let { ColorStateList.valueOf(it) }
+                applyBuiltinResource(view, tileRes, defaultTint)
                 return false
             }
         }
-        view.setImageResource(defaultRes)
-        view.imageTintList = defaultTint?.let { ColorStateList.valueOf(it) }
+        applyBuiltinResource(view, defaultRes, defaultTint)
         return false
     }
 
@@ -228,7 +225,27 @@ object IconCustomizationManager {
         return applyCustomOrBuiltinIcon(context, view, iconId, defaultRes, defaultTint)
     }
 
-    fun applyToView(context: Context, view: ImageView, iconId: String, defaultRes: Int) {
+    /**
+     * Returns true when [resId] is a monochrome built-in icon that should receive
+     * a theme contrast tint, and false for semantic or multi-color icons.
+     */
+    fun shouldTintBuiltinIcon(resId: Int): Boolean =
+        BuiltinIconTintPolicy.shouldTintBuiltinIcon(resId)
+
+    private fun applyBuiltinResource(view: ImageView, resId: Int, builtinTint: Int?) {
+        view.setImageResource(resId)
+        if (builtinTint != null) {
+            view.imageTintList = if (shouldTintBuiltinIcon(resId)) {
+                ColorStateList.valueOf(builtinTint)
+            } else {
+                null
+            }
+        } else if (!shouldTintBuiltinIcon(resId)) {
+            view.imageTintList = null
+        }
+    }
+
+    fun applyToView(context: Context, view: ImageView, iconId: String, defaultRes: Int, builtinTint: Int? = null) {
         val override = getOverride(context, iconId)
         if (override != null) {
             if (!override.customPath.isNullOrEmpty()) {
@@ -240,7 +257,7 @@ object IconCustomizationManager {
                 }
             }
             if (override.builtinRes != 0) {
-                view.setImageResource(override.builtinRes)
+                applyBuiltinResource(view, override.builtinRes, builtinTint)
                 return
             }
         }
@@ -258,11 +275,11 @@ object IconCustomizationManager {
             }
             val tileRes = TileIconManager.getTileIconRes(context, tileId)
             if (tileRes != 0) {
-                view.setImageResource(tileRes)
+                applyBuiltinResource(view, tileRes, builtinTint)
                 return
             }
         }
-        view.setImageResource(defaultRes)
+        applyBuiltinResource(view, defaultRes, builtinTint)
     }
 
     fun getCustomBitmap(context: Context, iconId: String): Bitmap? {

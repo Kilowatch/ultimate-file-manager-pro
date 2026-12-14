@@ -297,7 +297,7 @@ object ShizukuShellWrapper {
             "/data/media/$userId"
         )
         for (cand in candidates) {
-            val (code, _) = runCommand("ls '$cand/Android/data' >/dev/null 2>&1 || test -d '$cand/Android/data'")
+            val (code, _) = runCommand("ls -1 '$cand/Android/data' >/dev/null 2>&1")
             if (code == 0) {
                 cachedPrimaryPrefixes[userId] = cand
                 Log.d("ShizukuShellWrapper", "Resolved primary prefix for user $userId: $cand")
@@ -314,7 +314,6 @@ object ShizukuShellWrapper {
         }
 
         val fallback = "/storage/emulated/$userId"
-        cachedPrimaryPrefixes[userId] = fallback
         Log.w("ShizukuShellWrapper", "Falling back to default prefix for user $userId: $fallback")
         return fallback
     }
@@ -326,9 +325,11 @@ object ShizukuShellWrapper {
             val parts = line.split("\\s+".toRegex())
             if (parts.size >= 2) {
                 val mountPoint = parts[1]
-                if (mountPoint.contains("emulated/$userId") && !mountPoint.startsWith("/storage/emulated")) {
+                if ((mountPoint.endsWith("/emulated/$userId") || mountPoint.contains("/emulated/$userId/")) &&
+                    !mountPoint.startsWith("/storage/emulated")
+                ) {
                     val safeMount = mountPoint.replace("'", "'\\''")
-                    val (testCode, _) = runCommand("test -d '$safeMount/Android'")
+                    val (testCode, _) = runCommand("ls -1 '$safeMount/Android/data' >/dev/null 2>&1 || ls -1 '$safeMount/Android' >/dev/null 2>&1")
                     if (testCode == 0) return mountPoint
                 }
             }
@@ -445,7 +446,39 @@ object ShizukuShellWrapper {
         }
     }
 
+    sealed class ShizukuListResult {
+        data class Success(val files: List<java.io.File>) : ShizukuListResult()
+        data class PermissionDenied(val workingPath: String, val detail: String) : ShizukuListResult()
+        data class Error(val exitCode: Int, val detail: String) : ShizukuListResult()
+    }
+
+    /**
+     * Pure classification helper for failed directory listing shell output.
+     * Kept free of android.util.Log so it can be exercised directly by plain-JUnit tests.
+     */
+    internal fun classifyListFailure(
+        workingPath: String,
+        exitCode: Int,
+        output: List<String>
+    ): ShizukuListResult {
+        val detail = output.joinToString("\n").trim()
+        val isPermissionDenied = output.any { line ->
+            line.contains("permission denied", ignoreCase = true) ||
+                line.contains("operation not permitted", ignoreCase = true) ||
+                line.contains("eacces", ignoreCase = true)
+        }
+        return if (isPermissionDenied) {
+            ShizukuListResult.PermissionDenied(workingPath, detail)
+        } else {
+            ShizukuListResult.Error(exitCode, detail)
+        }
+    }
+
     fun listFiles(path: String): List<java.io.File> {
+        return (listFilesDetailed(path) as? ShizukuListResult.Success)?.files ?: emptyList()
+    }
+
+    fun listFilesDetailed(path: String): ShizukuListResult {
         val workingPath = getWorkingPath(path).trimEnd('/')
         val safeWorkingPath = workingPath.replace("'", "'\\''")
 
@@ -456,7 +489,7 @@ object ShizukuShellWrapper {
                 "if [ \"\$f\" != '$safeWorkingPath/.' ] && [ \"\$f\" != '$safeWorkingPath/..' ]; then " +
                 "stat -L -c \"%F|%s|%Y|%n\" \"\$f\" 2>/dev/null || stat -c \"%F|%s|%Y|%n\" \"\$f\" 2>/dev/null; " +
                 "fi; fi; done"
-        val (code, output) = runCommand(cmd)
+        val (_, output) = runCommand(cmd)
 
         val results = mutableListOf<java.io.File>()
         for (line in output) {
@@ -475,11 +508,11 @@ object ShizukuShellWrapper {
             }
         }
 
-        // 2. Fallback listing attempt: if stat produced no entries (unsupported stat -c or restricted Toybox on Android TV)
+        // 2. Fallback listing attempt: if stat produced no entries (unsupported stat -c, empty dir, or permission denied)
         if (results.isEmpty()) {
-            val fbCmd = "ls -1Ap '$safeWorkingPath' 2>/dev/null"
+            val fbCmd = "ls -1Ap '$safeWorkingPath' 2>&1"
             val (fbCode, fbOutput) = runCommand(fbCmd)
-            if (fbCode == 0 && fbOutput.isNotEmpty()) {
+            if (fbCode == 0) {
                 for (rawLine in fbOutput) {
                     val entry = rawLine.trim()
                     if (entry.isEmpty() || entry == "." || entry == ".." || entry == "./" || entry == "../") continue
@@ -488,11 +521,15 @@ object ShizukuShellWrapper {
                     if (name.isEmpty()) continue
                     results.add(ShizukuFile(path, name, isDir, 0L, 0L))
                 }
+            } else {
+                val failure = classifyListFailure(workingPath, fbCode, fbOutput)
+                Log.w("ShizukuShellWrapper", "listFilesDetailed failed: path=$path -> workingPath=$workingPath, result=$failure")
+                return failure
             }
         }
 
-        Log.d("ShizukuShellWrapper", "listFiles: path=$path -> workingPath=$workingPath, count=${results.size}")
-        return results
+        Log.d("ShizukuShellWrapper", "listFilesDetailed: path=$path -> workingPath=$workingPath, count=${results.size}")
+        return ShizukuListResult.Success(results)
     }
 
     fun delete(path: String): Boolean {

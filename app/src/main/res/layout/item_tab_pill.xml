@@ -33,7 +33,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:maxWidth="160dp"
-            android:singleLine="true"
+            android:maxLines="1"
             android:ellipsize="end"
             android:textColor="@color/mobile_text_primary"
             android:textSize="13sp"
@@ -46,11 +46,11 @@
             android:layout_height="wrap_content"
             android:minWidth="60dp"
             android:maxWidth="160dp"
-            android:singleLine="true"
             android:maxLines="1"
             android:lines="1"
+            android:hint="@string/tab_rename"
             android:background="@drawable/bg_tab_rename_edit"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/mobile_text_primary"
             android:textSize="13sp"
             android:fontFamily="sans-serif-medium"
             android:imeOptions="actionDone|flagNoExtractUi"
@@ -66,9 +66,27 @@
         android:layout_height="16dp"
         android:layout_marginStart="4dp"
         android:padding="2dp"
+        android:contentDescription="@null"
         android:visibility="gone"
         tools:background="@drawable/bg_badge_bubble_cut"
         tools:src="@drawable/ic_cut"
+        tools:visibility="visible" />
+
+    <!-- Active tab close button -->
+    <ImageView
+        android:id="@+id/btnTabClose"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_marginStart="4dp"
+        android:padding="6dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_close"
+        android:contentDescription="@string/cd_close_tab"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:visibility="gone"
+        app:tint="@color/mobile_icon_tint"
         tools:visibility="visible" />
 
 </LinearLayout>

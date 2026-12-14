@@ -1,5 +1,6 @@
 package za.kilowatch.ultimatefilemanager.settings
 
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.GradientDrawable
@@ -9,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -16,6 +18,7 @@ import com.google.android.material.button.MaterialButton
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.ColorblindPalette
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
+import za.kilowatch.ultimatefilemanager.util.ThemeColors
 import java.io.File
 
 class IconPickerSheet : BottomSheetDialogFragment() {
@@ -95,9 +98,14 @@ class IconPickerSheet : BottomSheetDialogFragment() {
         val previewIcon = view.findViewById<ImageView>(R.id.imgCurrentIcon)
         if (!customIconPath.isNullOrEmpty()) {
             val bm = IconCustomizationManager.getCustomBitmap(requireContext(), iconId)
-            if (bm != null) previewIcon?.setImageBitmap(bm) else previewIcon?.setImageResource(defaultRes)
+            if (bm != null) {
+                previewIcon?.setImageBitmap(bm)
+                previewIcon?.imageTintList = null
+            } else {
+                applyPreviewResource(previewIcon, defaultRes)
+            }
         } else {
-            previewIcon?.setImageResource(defaultRes)
+            applyPreviewResource(previewIcon, defaultRes)
         }
 
         // Built-in icons grid & collapsible section
@@ -122,7 +130,7 @@ class IconPickerSheet : BottomSheetDialogFragment() {
                 recycler.adapter = BuiltinIconAdapter(builtinAlternatives) { selectedRes ->
                     pendingBuiltinRes = selectedRes
                     pendingCustomPath = null
-                    previewIcon?.setImageResource(selectedRes)
+                    applyPreviewResource(previewIcon, selectedRes)
                 }
             }
         } else {
@@ -139,7 +147,7 @@ class IconPickerSheet : BottomSheetDialogFragment() {
         view.findViewById<View>(R.id.btnResetIcon)?.setOnClickListener {
             pendingBuiltinRes = 0
             pendingCustomPath = null
-            previewIcon?.setImageResource(defaultRes)
+            applyPreviewResource(previewIcon, defaultRes)
             builtinSection?.visibility = View.GONE
             expandArrow?.rotation = 0f
         }
@@ -189,11 +197,19 @@ class IconPickerSheet : BottomSheetDialogFragment() {
 
             holder.icon.setImageResource(iconRes)
             holder.icon.setPadding(12, 12, 12, 12)
-            
+            holder.icon.imageTintList = if (!isTv && IconCustomizationManager.shouldTintBuiltinIcon(iconRes)) {
+                ColorStateList.valueOf(DefaultIconColorManager.getMobileIconTint(ctx))
+            } else {
+                null
+            }
+
+            val fillColor = ContextCompat.getColor(ctx, if (isTv) R.color.tv_glass_white_10 else R.color.mobile_glass_white_10)
+            val strokeColor = ContextCompat.getColor(ctx, if (isTv) R.color.tv_glass_border else R.color.mobile_glass_stroke)
+
             val bg = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(0x0FFFFFFF.toInt())
-                setStroke(1, 0x33FFFFFF.toInt())
+                setColor(fillColor)
+                setStroke(1, strokeColor)
             }
             holder.icon.background = bg
 
@@ -211,12 +227,16 @@ class IconPickerSheet : BottomSheetDialogFragment() {
                             setColor(yellowFill)
                             setStroke((3 * density).toInt(), yellowFill)
                         } else {
-                            setColor(0x0FFFFFFF.toInt())
-                            setStroke(1, 0x33FFFFFF.toInt())
+                            setColor(fillColor)
+                            setStroke(1, strokeColor)
                         }
                     }
                     holder.icon.background = newBg
-                    holder.icon.imageTintList = if (hasFocus) android.content.res.ColorStateList.valueOf(blackText) else null
+                    holder.icon.imageTintList = if (hasFocus && IconCustomizationManager.shouldTintBuiltinIcon(iconRes)) {
+                        ColorStateList.valueOf(blackText)
+                    } else {
+                        null
+                    }
                 }
             }
 
@@ -224,6 +244,21 @@ class IconPickerSheet : BottomSheetDialogFragment() {
         }
 
         override fun getItemCount(): Int = icons.size
+    }
+
+    private fun applyPreviewResource(previewIcon: ImageView?, resId: Int) {
+        if (previewIcon == null || resId == 0) return
+        previewIcon.setImageResource(resId)
+        previewIcon.imageTintList = if (IconCustomizationManager.shouldTintBuiltinIcon(resId)) {
+            val tint = if (isTv) {
+                ContextCompat.getColor(requireContext(), R.color.tv_text_primary)
+            } else {
+                ThemeColors.onPrimary(requireContext())
+            }
+            ColorStateList.valueOf(tint)
+        } else {
+            null
+        }
     }
 
     private fun setupTvButtonFocus(btn: MaterialButton) {

@@ -15967,6 +15967,12 @@ Duplicado: %s
     <string name="close_all_tabs">
 Cerrar todas las pestañas
 </string>
+    <string name="close_current_tab">
+Cerrar pestaña actual
+</string>
+    <string name="cd_close_tab">
+Cerrar pestaña
+</string>
     <string name="tab_rename">
 Renombrar pestaña
 </string>
@@ -19289,6 +19295,9 @@ Se requiere acceso raíz para abrir o modificar archivos en este directorio del 
 </string>
     <string name="protected_access_dialog_desc_revoked">
 El acceso elevado está actualmente inactivo o fue revocado. Vuelva a habilitar el acceso elevado para abrir este archivo protegido.
+</string>
+    <string name="protected_access_dialog_desc_rom_restricted">
+Este dispositivo o ROM impide que Elevated Access (ADB/Shizuku) lea Android/datos o Android/obb. Se requiere acceso raíz (o acceso a la carpeta SAF cuando el sistema lo admita) para explorar esta carpeta.
 </string>
     <string name="protected_access_btn_elevated">
 Habilitar acceso elevado

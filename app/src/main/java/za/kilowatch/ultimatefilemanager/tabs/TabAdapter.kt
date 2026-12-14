@@ -2,6 +2,8 @@ package za.kilowatch.ultimatefilemanager.tabs
 
 import android.app.Activity
 import android.content.Context
+import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Color
 import android.view.GestureDetector
 import android.view.HapticFeedbackConstants
@@ -17,12 +19,12 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
 import android.view.Gravity
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -60,13 +62,36 @@ class TabAdapter(
     private var attachedRecyclerView: RecyclerView? = null
 
     private val clipboardListener = za.kilowatch.ultimatefilemanager.storage.FileClipboard.ClipboardChangeListener {
-        notifyDataSetChanged()
+        val rv = attachedRecyclerView ?: return@ClipboardChangeListener
+        rv.post {
+            if (!isEditing()) {
+                notifyDataSetChanged()
+            }
+        }
     }
 
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
         super.onAttachedToRecyclerView(recyclerView)
         attachedRecyclerView = recyclerView
         za.kilowatch.ultimatefilemanager.storage.FileClipboard.addListener(clipboardListener)
+    }
+
+    override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
+        super.onViewRecycled(holder)
+        holder.itemView.animate().cancel()
+        holder.itemView.setHasTransientState(false)
+        if (holder is TabViewHolder) {
+            holder.clearPendingCallbacks()
+        }
+    }
+
+    override fun onFailedToRecycleView(holder: RecyclerView.ViewHolder): Boolean {
+        holder.itemView.animate().cancel()
+        holder.itemView.setHasTransientState(false)
+        if (holder is TabViewHolder) {
+            holder.clearPendingCallbacks()
+        }
+        return true
     }
 
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
@@ -122,19 +147,69 @@ class TabAdapter(
         }
     }
 
+    fun isEditing(): Boolean = tabs.any { it.isEditing }
+
     fun commitAllEdits() {
+        var hidIme = false
         tabs.forEachIndexed { idx, t ->
             if (t.isEditing) {
-                t.isEditing = false
-                safeNotifyItemChanged(idx)
+                val holder = attachedRecyclerView?.findViewHolderForAdapterPosition(idx) as? TabViewHolder
+                if (holder != null) {
+                    holder.commitCurrentEdit()
+                    hidIme = true
+                } else {
+                    t.isEditing = false
+                    safeNotifyItemChanged(idx)
+                }
             }
+        }
+        if (!hidIme) {
+            hideImeFromRecyclerView()
         }
     }
 
-    private val activeBgCache = mutableMapOf<Int, Drawable>()
+    /**
+     * Cancels any active inline tab rename without committing partial edits,
+     * hides the soft keyboard, and restores the previous tab title.
+     * @return true if an active rename was cancelled, false otherwise.
+     */
+    fun cancelAllEdits(): Boolean {
+        var cancelled = false
+        var hidIme = false
+        tabs.forEachIndexed { idx, t ->
+            if (t.isEditing) {
+                cancelled = true
+                // Clear editing flag and focus listener BEFORE clearing focus so OnFocusChangeListener doesn't commit.
+                t.isEditing = false
+                val holder = attachedRecyclerView?.findViewHolderForAdapterPosition(idx) as? TabViewHolder
+                if (holder != null) {
+                    holder.cancelEditUi()
+                    hidIme = true
+                }
+                safeNotifyItemChanged(idx)
+            }
+        }
+        if (cancelled && !hidIme) {
+            hideImeFromRecyclerView()
+        }
+        return cancelled
+    }
+
+    private fun hideImeFromRecyclerView() {
+        val rv = attachedRecyclerView ?: return
+        val imm = rv.context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        imm?.hideSoftInputFromWindow(rv.windowToken, 0)
+        (rv.context as? Activity)?.window?.let { window ->
+            WindowCompat.getInsetsController(window, rv).hide(WindowInsetsCompat.Type.ime())
+        }
+    }
+
+    private val activeBgCache = mutableMapOf<Pair<Int, Boolean>, Drawable.ConstantState>()
 
     private fun getActiveTabBackground(context: Context, accentColor: Int): Drawable {
-        return activeBgCache.getOrPut(accentColor) {
+        val nightMode = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        val state = activeBgCache.getOrPut(accentColor to nightMode) {
             val density = context.resources.displayMetrics.density
             val cornerRadius = 10f * density
             val radii = floatArrayOf(cornerRadius, cornerRadius, cornerRadius, cornerRadius, 0f, 0f, 0f, 0f)
@@ -142,27 +217,28 @@ class TabAdapter(
             val bgShape = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadii = radii
-                setColor(Color.parseColor("#212A3D"))
-                setStroke((1f * density).toInt(), Color.parseColor("#364966"))
+                setColor(ContextCompat.getColor(context, R.color.mobile_glass_card_thick))
+                setStroke((1f * density).toInt(), ContextCompat.getColor(context, R.color.mobile_glass_stroke))
             }
 
             val stripeShape = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadii = radii
                 setColor(accentColor)
             }
 
             val layers = LayerDrawable(arrayOf(bgShape, stripeShape)).apply {
                 setLayerHeight(1, (2.5f * density).toInt())
-                setLayerGravity(1, Gravity.TOP)
+                setLayerGravity(1, Gravity.BOTTOM)
             }
 
-            RippleDrawable(
-                ColorStateList.valueOf(Color.parseColor("#33000000")),
+            val ripple = RippleDrawable(
+                ColorStateList.valueOf(ContextCompat.getColor(context, R.color.mobile_glass_ripple)),
                 layers,
                 null
             )
+            ripple.constantState!!
         }
+        return state.newDrawable(context.resources).mutate()
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -194,6 +270,66 @@ class TabAdapter(
         private val txtTitle: TextView = itemView.findViewById(R.id.txtTabTitle)
         private val edtTitle: EditText = itemView.findViewById(R.id.edtTabTitle)
         private val imgTabClipBadge: ImageView? = itemView.findViewById(R.id.imgTabClipBadge)
+        private val btnClose: ImageView? = itemView.findViewById(R.id.btnTabClose)
+
+        private var boundTab: TabModel? = null
+        private var pendingFocusRunnable: Runnable? = null
+
+        private val gestureDetector = GestureDetector(
+            itemView.context,
+            object : GestureDetector.SimpleOnGestureListener() {
+                override fun onDown(e: MotionEvent): Boolean = true
+
+                override fun onLongPress(e: MotionEvent) {
+                    val tab = boundTab ?: return
+                    val pos = bindingAdapterPosition
+                    if (pos != RecyclerView.NO_POSITION && !tab.isEditing) {
+                        isItemDragging = true
+                        isDraggingVertical = false
+                        container.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                        onStartDrag(this@TabViewHolder)
+                    }
+                }
+            }
+        )
+
+        fun commitCurrentEdit() {
+            val tab = boundTab ?: return
+            if (!tab.isEditing) return
+            val newName = edtTitle.text.toString().trim()
+            val finalName = if (newName.isNotEmpty()) newName else tab.title
+            tab.title = finalName
+            tab.isCustomName = true
+            tab.isEditing = false
+
+            cancelEditUi()
+
+            val pos = bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION } ?: tabs.indexOf(tab)
+            if (pos >= 0) {
+                onTabRenamed(tab, finalName, pos)
+                safeNotifyItemChanged(pos, itemView)
+            }
+        }
+
+        fun clearPendingCallbacks() {
+            pendingFocusRunnable?.let { edtTitle.removeCallbacks(it) }
+            pendingFocusRunnable = null
+        }
+
+        fun cancelEditUi() {
+            pendingFocusRunnable?.let { edtTitle.removeCallbacks(it) }
+            pendingFocusRunnable = null
+            edtTitle.onFocusChangeListener = null
+            edtTitle.setOnEditorActionListener(null)
+            edtTitle.setOnKeyListener(null)
+            val context = itemView.context
+            val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+            imm?.hideSoftInputFromWindow(edtTitle.windowToken, 0)
+            (context as? Activity)?.window?.let { window ->
+                WindowCompat.getInsetsController(window, edtTitle).hide(WindowInsetsCompat.Type.ime())
+            }
+            edtTitle.clearFocus()
+        }
 
         private var startX = 0f
         private var startY = 0f
@@ -202,8 +338,15 @@ class TabAdapter(
         private var isItemDragging = false
 
         fun bind(tab: TabModel, isActive: Boolean, position: Int) {
+            boundTab = tab
             val context = itemView.context
             val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+
+            // Cancel any in-flight swipe animations & pending focus runnables before rebinding
+            itemView.animate().cancel()
+            itemView.setHasTransientState(false)
+            pendingFocusRunnable?.let { edtTitle.removeCallbacks(it) }
+            pendingFocusRunnable = null
 
             // Clear listeners first to prevent recycled views from firing stale callbacks
             edtTitle.onFocusChangeListener = null
@@ -220,20 +363,40 @@ class TabAdapter(
             isItemDragging = false
 
             val accentColor = tab.getAccentColor()
+            val readableAccent = TabModel.resolveReadableAccentColor(context, accentColor)
 
             // Background & Styling: Google Chrome style with dynamic storage-coded accent
             if (isActive) {
                 container.background = getActiveTabBackground(context, accentColor)
-                txtTitle.setTextColor(Color.WHITE)
-                imgIcon.setColorFilter(accentColor)
+                txtTitle.setTextColor(ContextCompat.getColor(context, R.color.mobile_text_primary))
+                imgIcon.setColorFilter(readableAccent)
             } else {
                 container.setBackgroundResource(R.drawable.bg_tab_pill_inactive)
-                txtTitle.setTextColor(Color.parseColor("#94A3B8"))
+                txtTitle.setTextColor(ContextCompat.getColor(context, R.color.mobile_text_secondary))
                 // Subtly tinted icon: gives an instant visual cue of the storage type even on inactive tabs!
-                imgIcon.setColorFilter(ColorUtils.setAlphaComponent(accentColor, 160))
+                imgIcon.setColorFilter(ColorUtils.setAlphaComponent(readableAccent, 180))
             }
 
             imgIcon.setImageResource(tab.getIconRes())
+
+            // Active tab close button (hidden when inactive or while inline renaming)
+            if (isActive && !tab.isEditing) {
+                btnClose?.apply {
+                    visibility = View.VISIBLE
+                    imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.mobile_icon_tint))
+                    setOnClickListener {
+                        val pos = bindingAdapterPosition
+                        if (pos != RecyclerView.NO_POSITION) {
+                            onTabClose(tab, pos)
+                        }
+                    }
+                }
+            } else {
+                btnClose?.apply {
+                    visibility = View.GONE
+                    setOnClickListener(null)
+                }
+            }
 
             // Clipboard indicator badge (Cut/Copy)
             val clipOp = za.kilowatch.ultimatefilemanager.storage.FileClipboard.hasItemsFromPath(
@@ -267,45 +430,25 @@ class TabAdapter(
                 edtTitle.isFocusable = true
                 edtTitle.isFocusableInTouchMode = true
                 edtTitle.setText(tab.title)
-                edtTitle.selectAll()
 
                 container.setOnTouchListener(null)
                 container.setOnClickListener(null)
                 container.setOnLongClickListener(null)
 
                 // Request focus & soft keyboard asynchronously with postDelayed
-                edtTitle.postDelayed({
+                val focusRunnable = Runnable {
                     if (tab.isEditing && edtTitle.isAttachedToWindow) {
                         edtTitle.requestFocus()
+                        edtTitle.selectAll()
                         val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
-                        imm?.showSoftInput(edtTitle, InputMethodManager.SHOW_FORCED)
+                        imm?.showSoftInput(edtTitle, 0)
                         (context as? Activity)?.window?.let { window ->
                             WindowCompat.getInsetsController(window, edtTitle).show(WindowInsetsCompat.Type.ime())
                         }
                     }
-                }, 150)
-
-                val commitEdit = {
-                    if (tab.isEditing) {
-                        val newName = edtTitle.text.toString().trim()
-                        val finalName = if (newName.isNotEmpty()) newName else tab.title
-                        tab.title = finalName
-                        tab.isCustomName = true
-                        tab.isEditing = false
-
-                        val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
-                        imm?.hideSoftInputFromWindow(edtTitle.windowToken, 0)
-                        (context as? Activity)?.window?.let { window ->
-                            WindowCompat.getInsetsController(window, edtTitle).hide(WindowInsetsCompat.Type.ime())
-                        }
-
-                        val pos = bindingAdapterPosition
-                        if (pos != RecyclerView.NO_POSITION) {
-                            onTabRenamed(tab, finalName, pos)
-                            safeNotifyItemChanged(pos, itemView)
-                        }
-                    }
                 }
+                pendingFocusRunnable = focusRunnable
+                edtTitle.postDelayed(focusRunnable, 150)
 
                 edtTitle.setOnEditorActionListener { _, actionId, event ->
                     if (actionId == EditorInfo.IME_ACTION_DONE ||
@@ -314,21 +457,28 @@ class TabAdapter(
                         actionId == EditorInfo.IME_ACTION_UNSPECIFIED ||
                         (event != null && event.keyCode == KeyEvent.KEYCODE_ENTER)
                     ) {
-                        commitEdit()
+                        commitCurrentEdit()
                         true
                     } else false
                 }
 
                 edtTitle.setOnKeyListener { _, keyCode, event ->
-                    if (keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_UP) {
-                        commitEdit()
-                        true
-                    } else false
+                    when {
+                        keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_UP -> {
+                            commitCurrentEdit()
+                            true
+                        }
+                        keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP -> {
+                            cancelAllEdits()
+                            true
+                        }
+                        else -> false
+                    }
                 }
 
                 edtTitle.setOnFocusChangeListener { _, hasFocus ->
                     if (!hasFocus && tab.isEditing) {
-                        commitEdit()
+                        commitCurrentEdit()
                     }
                 }
             } else {
@@ -338,20 +488,6 @@ class TabAdapter(
                 txtTitle.visibility = View.VISIBLE
                 edtTitle.visibility = View.GONE
                 txtTitle.text = tab.title
-
-                val gestureDetector = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
-                    override fun onDown(e: MotionEvent): Boolean = true
-
-                    override fun onLongPress(e: MotionEvent) {
-                        val pos = bindingAdapterPosition
-                        if (pos != RecyclerView.NO_POSITION && !tab.isEditing) {
-                            isItemDragging = true
-                            isDraggingVertical = false
-                            container.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                            onStartDrag(this@TabViewHolder)
-                        }
-                    }
-                })
 
                 container.setOnTouchListener { _, event ->
                     if (tab.isEditing) return@setOnTouchListener false

@@ -118,7 +118,7 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="16dp"
-        android:background="#0AFFFFFF"
+        android:background="@color/mobile_glass_white_10"
         app:layout_constraintTop_toBottomOf="@id/progressBar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -137,7 +137,7 @@
         <View
             android:layout_width="1dp"
             android:layout_height="14dp"
-            android:background="#26FFFFFF" />
+            android:background="@color/mobile_glass_stroke" />
 
         <TextView
             android:id="@+id/txtCharCount"

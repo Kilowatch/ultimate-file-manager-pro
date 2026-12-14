@@ -173,6 +173,22 @@ object TabSessionManager {
                         tab.currentPath = tab.rootPath
                     }
                 }
+                if (tab.storageType == StorageType.LOCAL) {
+                    val normRoot = tab.rootPath.trimEnd('/')
+                    val normCurrent = tab.currentPath.trimEnd('/')
+                    val isInternalRoot = TabModel.isInternalStorageRootPath(normRoot)
+                    if (isInternalRoot && (tab.storageLabel.isBlank() || tab.storageLabel == "0")) {
+                        tab.storageLabel = context.getString(R.string.storage_internal)
+                    }
+                    if (!tab.isCustomName && isInternalRoot) {
+                        val resolvedRoot = tab.storageLabel.ifBlank { context.getString(R.string.storage_internal) }
+                        if (normCurrent == normRoot || TabModel.isInternalStorageRootPath(normCurrent)) {
+                            tab.title = resolvedRoot
+                        } else if (tab.title == "0" || tab.title.isBlank()) {
+                            tab.title = normCurrent.substringAfterLast('/').ifEmpty { resolvedRoot }
+                        }
+                    }
+                }
                 validTabs.add(tab)
             } else {
                 closedTabNames.add(tab.title)

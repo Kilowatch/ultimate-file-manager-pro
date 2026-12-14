@@ -12,6 +12,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.storage.RootShellWrapper
+import za.kilowatch.ultimatefilemanager.storage.SafTreeManager
 import za.kilowatch.ultimatefilemanager.ui.elevated.ElevatedAccessActivity
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 
@@ -25,6 +26,7 @@ object ProtectedAccessDialog {
         activity: Activity,
         path: String,
         wasRevoked: Boolean = false,
+        romRestricted: Boolean = false,
         onRequestSaf: (() -> Unit)? = null
     ): androidx.appcompat.app.AlertDialog? {
         if (activity.isFinishing || activity.isDestroyed) return null
@@ -38,18 +40,25 @@ object ProtectedAccessDialog {
         val btnSecondary = view.findViewById<MaterialButton>(R.id.btnSecondaryAction)
         val btnDismiss = view.findViewById<MaterialButton>(R.id.btnDismiss)
 
-        if (isRootPath) {
-            txtMessage.setText(R.string.protected_access_dialog_desc_root)
+        // Avoid infinite SAF loop on Android 14+ where DocumentsUI blocks Android/data grants,
+        // and omit SAF on ROMs (e.g. Android TV) that have no ACTION_OPEN_DOCUMENT_TREE handler.
+        val canOfferSaf = onRequestSaf != null &&
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+            SafTreeManager.isDocumentTreePickerAvailable(activity)
+
+        if (isRootPath || romRestricted) {
+            txtMessage.setText(
+                if (isRootPath) R.string.protected_access_dialog_desc_root
+                else R.string.protected_access_dialog_desc_rom_restricted
+            )
             btnPrimary.setText(R.string.protected_access_btn_root)
-            btnSecondary.visibility = View.GONE
+            btnSecondary.visibility = if (!isRootPath && canOfferSaf) View.VISIBLE else View.GONE
         } else {
             txtMessage.setText(
                 if (wasRevoked) R.string.protected_access_dialog_desc_revoked
                 else R.string.protected_access_dialog_desc_data
             )
             btnPrimary.setText(R.string.protected_access_btn_elevated)
-            // Avoid infinite SAF loop on Android 14+ where DocumentsUI blocks Android/data grants
-            val canOfferSaf = onRequestSaf != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE
             btnSecondary.visibility = if (canOfferSaf) View.VISIBLE else View.GONE
         }
 
@@ -60,7 +69,7 @@ object ProtectedAccessDialog {
 
         btnPrimary.setOnClickListener {
             dialog.dismiss()
-            if (isRootPath) {
+            if (isRootPath || romRestricted) {
                 try {
                     activity.startActivity(Intent(activity, za.kilowatch.ultimatefilemanager.settings.SettingsActivity::class.java))
                 } catch (_: Exception) {

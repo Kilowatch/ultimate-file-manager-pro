@@ -29,7 +29,7 @@
             android:layout_height="28dp"
             android:layout_marginEnd="14dp"
             android:src="@drawable/ic_home"
-            app:tint="@color/tv_text_primary"
+            app:tint="@color/mobile_icon_tint"
             android:contentDescription="@null" />
 
         <LinearLayout
@@ -42,7 +42,7 @@
                 android:id="@+id/txtLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/tv_text_primary"
+                android:textColor="@color/mobile_card_text_primary"
                 android:textSize="16sp"
                 android:fontFamily="sans-serif-medium" />
 
@@ -51,7 +51,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:textColor="@color/tv_text_secondary"
+                android:textColor="@color/mobile_card_text_secondary"
                 android:textSize="12sp" />
         </LinearLayout>
 

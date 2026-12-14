@@ -281,7 +281,7 @@
     <!-- Grant Button Style (mobile, Expressive) -->
     <style name="GrantButton" parent="Widget.Material3Expressive.Button.TonalButton">
         <item name="backgroundTint">?attr/colorPrimary</item>
-        <item name="android:textColor">@color/tv_button_text</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
         <item name="android:textSize">14sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
@@ -323,14 +323,14 @@
 
     <!-- Header Title -->
     <style name="WelcomeTitle">
-        <item name="android:textColor">@color/white</item>
+        <item name="android:textColor">@color/mobile_text_primary</item>
         <item name="android:textSize">28sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
     <!-- Header Subtitle -->
     <style name="WelcomeSubtitle">
-        <item name="android:textColor">#DDFFFFFF</item>
+        <item name="android:textColor">@color/mobile_text_secondary</item>
         <item name="android:textSize">16sp</item>
         <item name="android:fontFamily">sans-serif</item>
     </style>
@@ -478,7 +478,9 @@
     -->
     <style name="ThemeOverlay.UFM.Amoled.Colors" parent="">
         <item name="colorPrimary">@color/theme_primary_amoled</item>
+        <item name="colorOnPrimary">@color/ufm_on_primary</item>
         <item name="colorPrimaryContainer">@color/theme_primary_amoled</item>
+        <item name="colorOnPrimaryContainer">@color/ufm_on_primary</item>
     </style>
 
     <style name="Theme.UFM.Translucent" parent="Theme.UltimateFileManager">

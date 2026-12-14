@@ -123,7 +123,7 @@
             android:visibility="gone"
             app:trackCornerRadius="4dp"
             app:indicatorColor="?attr/colorPrimary"
-            app:trackColor="#1AFFFFFF" />
+            app:trackColor="@color/mobile_glass_white_10" />
 
         <!-- Secondary & Dismiss Buttons Row -->
         <LinearLayout

@@ -15954,6 +15954,12 @@ UFM के लिए एक सुरक्षित पासवर्ड द�
     <string name="close_all_tabs">
 सभी टैब बंद करें
 </string>
+    <string name="close_current_tab">
+वर्तमान टैब बंद करें
+</string>
+    <string name="cd_close_tab">
+टैब बंद करें
+</string>
     <string name="tab_rename">
 टैब का नाम बदलें
 </string>
@@ -19254,6 +19260,9 @@ RAW फ़ाइलें केवल पढ़ने के लिए है�
 </string>
     <string name="protected_access_dialog_desc_revoked">
 उन्नत पहुंच वर्तमान में निष्क्रिय है या निरस्त कर दी गई है। इस संरक्षित फ़ाइल को खोलने के लिए एलिवेटेड एक्सेस को पुनः सक्षम करें।
+</string>
+    <string name="protected_access_dialog_desc_rom_restricted">
+यह डिवाइस या ROM एलिवेटेड एक्सेस (ADB/Shizuku) को Android/डेटा या Android/obb पढ़ने से प्रतिबंधित करता है। इस फ़ोल्डर को ब्राउज़ करने के लिए रूट एक्सेस (या सिस्टम द्वारा समर्थित होने पर SAF फ़ोल्डर एक्सेस) की आवश्यकता होती है।
 </string>
     <string name="protected_access_btn_elevated">
 उन्नत पहुंच सक्षम करें

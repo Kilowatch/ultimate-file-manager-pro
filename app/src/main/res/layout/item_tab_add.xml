@@ -2,13 +2,14 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/btnAddTab"
-    android:layout_width="34dp"
-    android:layout_height="34dp"
+    android:layout_width="40dp"
+    android:layout_height="40dp"
     android:layout_gravity="center_vertical"
     android:layout_marginStart="4dp"
-    android:layout_marginEnd="10dp"
+    android:layout_marginEnd="8dp"
     android:clickable="true"
     android:focusable="true"
+    android:contentDescription="@string/new_tab"
     android:background="@drawable/bg_tab_add_button">
 
     <ImageView
@@ -17,7 +18,7 @@
         android:layout_gravity="center"
         android:scaleType="centerInside"
         android:src="@drawable/ic_add"
-        android:contentDescription="@string/new_tab"
-        app:tint="#00E5FF" />
+        android:contentDescription="@null"
+        app:tint="@color/mobile_icon_tint" />
 
 </FrameLayout>

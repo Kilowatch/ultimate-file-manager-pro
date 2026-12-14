@@ -1,6 +1,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Night theme inherits from base - already dark by default -->
-    <style name="Theme.UltimateFileManager" parent="Base.Theme.UltimateFileManager" />
+    <style name="Theme.UltimateFileManager" parent="Base.Theme.UltimateFileManager">
+        <item name="colorOnPrimary">@color/ufm_on_primary</item>
+        <item name="colorOnPrimaryContainer">@color/ufm_on_primary</item>
+    </style>
     <style name="Theme.UltimateFileManager.Tv" parent="Base.Theme.UltimateFileManager.Tv" />
 
     <!-- Player theme: Always black background to avoid glitches and bleed-through -->

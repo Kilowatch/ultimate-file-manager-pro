@@ -15,7 +15,7 @@
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:background="@drawable/bg_circle_translucent"
-        android:backgroundTint="?attr/colorPrimaryContainer"
+        android:backgroundTint="@color/mobile_glass_white_10"
         android:layout_gravity="center">
 
         <ImageView
@@ -24,7 +24,7 @@
             android:layout_height="24dp"
             android:layout_gravity="center"
             android:src="@drawable/ic_copy"
-            app:tint="?attr/colorPrimary" />
+            app:tint="@color/mobile_icon_tint" />
 
     </FrameLayout>
 

@@ -7,7 +7,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="@drawable/bg_glass_card_dark"
+    android:background="@drawable/bg_dialog_glass"
     android:clipToOutline="true"
     android:padding="0dp">
 
@@ -82,8 +82,8 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="24dp"
             android:padding="12dp"
-            android:background="#20FFFFFF"
-            android:textColor="#80FFFFFF"
+            android:background="@color/mobile_glass_white_10"
+            android:textColor="@color/mobile_text_secondary"
             android:textSize="11sp"
             android:fontFamily="monospace"
             android:visibility="gone" />

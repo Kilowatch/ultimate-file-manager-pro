@@ -29,7 +29,7 @@
         android:id="@+id/divider"
         android:layout_width="2dp"
         android:layout_height="match_parent"
-        android:background="@color/tv_accent"
+        android:background="@color/mobile_glass_stroke"
         app:layout_constraintStart_toStartOf="@id/splitGuideline"
         app:layout_constraintEnd_toEndOf="@id/splitGuideline" />
 

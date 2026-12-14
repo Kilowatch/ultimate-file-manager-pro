@@ -15955,6 +15955,12 @@ Tarayıcı Sekmeleri ve Oturumlar
     <string name="close_all_tabs">
 Tüm sekmeleri kapat
 </string>
+    <string name="close_current_tab">
+Geçerli Sekmeyi Kapat
+</string>
+    <string name="cd_close_tab">
+Sekmeyi kapat
+</string>
     <string name="tab_rename">
 Sekmeyi yeniden adlandır
 </string>
@@ -19277,6 +19283,9 @@ Bu sistem dizinindeki dosyaları açmak veya değiştirmek için kök erişimi g
 </string>
     <string name="protected_access_dialog_desc_revoked">
 Yükseltilmiş erişim şu anda etkin değil veya iptal edildi. Bu korumalı dosyayı açmak için Yükseltilmiş Erişimi yeniden etkinleştirin.
+</string>
+    <string name="protected_access_dialog_desc_rom_restricted">
+Bu cihaz veya ROM, Yüksek Erişimin (ADB/Shizuku) Android/data veya Android/obb okumasını kısıtlar. Bu klasöre göz atmak için kök erişimi (veya sistem tarafından desteklendiğinde SAF klasörü erişimi) gereklidir.
 </string>
     <string name="protected_access_btn_elevated">
 Yükseltilmiş Erişimi Etkinleştir

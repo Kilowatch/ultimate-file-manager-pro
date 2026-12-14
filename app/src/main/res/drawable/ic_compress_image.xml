@@ -4,7 +4,7 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24"
-    android:tint="#FF6B7280">
+    android:tint="@color/mobile_icon_tint">
     <!-- Photo/image frame -->
     <path
         android:fillColor="@android:color/white"

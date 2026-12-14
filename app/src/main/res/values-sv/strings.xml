@@ -15932,6 +15932,12 @@ Duplicerad: %s
     <string name="close_all_tabs">
 Stäng alla flikar
 </string>
+    <string name="close_current_tab">
+Stäng aktuell flik
+</string>
+    <string name="cd_close_tab">
+Stäng fliken
+</string>
     <string name="tab_rename">
 Byt namn på flik
 </string>
@@ -19248,6 +19254,9 @@ Rotåtkomst krävs för att öppna eller ändra filer i denna systemkatalog. Se 
 </string>
     <string name="protected_access_dialog_desc_revoked">
 Förhöjd åtkomst är för närvarande inaktiv eller har återkallats. Återaktivera förhöjd åtkomst för att öppna den här skyddade filen.
+</string>
+    <string name="protected_access_dialog_desc_rom_restricted">
+Denna enhet eller ROM begränsar förhöjd åtkomst (ADB/Shizuku) från att läsa Android/data eller Android/obb. Rotåtkomst (eller SAF-mappåtkomst när det stöds av systemet) krävs för att bläddra i den här mappen.
 </string>
     <string name="protected_access_btn_elevated">
 Aktivera förhöjd åtkomst

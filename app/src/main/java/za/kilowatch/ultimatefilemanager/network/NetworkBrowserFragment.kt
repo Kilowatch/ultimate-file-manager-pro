@@ -4518,7 +4518,7 @@ class NetworkBrowserFragment : Fragment() {
 
         val listView = android.widget.ListView(ctx).apply {
             this.adapter = adapter
-            divider = android.graphics.drawable.ColorDrawable(0x1AFFFFFF.toInt())
+            divider = android.graphics.drawable.ColorDrawable(androidx.core.content.ContextCompat.getColor(ctx, if (isTv) R.color.tv_glass_border else R.color.mobile_glass_stroke))
             dividerHeight = 1
             setBackgroundColor(android.graphics.Color.TRANSPARENT)
         }

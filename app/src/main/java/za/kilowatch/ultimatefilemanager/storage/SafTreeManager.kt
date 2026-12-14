@@ -489,6 +489,16 @@ object SafTreeManager {
         return bestMatch
     }
 
+    fun isDocumentTreePickerAvailable(context: Context): Boolean {
+        return try {
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+            val handlers = context.packageManager.queryIntentActivities(intent, 0)
+            handlers.any { it.activityInfo?.packageName != context.packageName }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     fun createDocumentTreeIntent(path: String): Intent {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
         intent.addFlags(

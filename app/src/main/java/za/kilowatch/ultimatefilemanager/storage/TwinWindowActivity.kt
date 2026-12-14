@@ -2395,7 +2395,11 @@ class TwinWindowActivity : AppCompatActivity() {
             val metadataExtractor = za.kilowatch.ultimatefilemanager.indexing.MetadataExtractor(this@TwinWindowActivity)
             
             val actualFiles: List<File> = if (za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(directory.absolutePath)) {
-                za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.listFiles(directory.absolutePath)
+                when (val res = za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.listFilesDetailed(directory.absolutePath)) {
+                    is za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ShizukuListResult.Success -> res.files
+                    is za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ShizukuListResult.PermissionDenied,
+                    is za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ShizukuListResult.Error -> return
+                }
             } else if (za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this@TwinWindowActivity, directory.absolutePath)) {
                 za.kilowatch.ultimatefilemanager.storage.SafTreeManager.listFiles(this@TwinWindowActivity, directory.absolutePath)
             } else {

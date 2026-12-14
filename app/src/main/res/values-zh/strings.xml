@@ -15954,6 +15954,12 @@ PIN 码不正确。剩余 %1$d 次尝试
     <string name="close_all_tabs">
 关闭所有标签页
 </string>
+    <string name="close_current_tab">
+关闭当前选项卡
+</string>
+    <string name="cd_close_tab">
+关闭选项卡
+</string>
     <string name="tab_rename">
 重命名标签页
 </string>
@@ -19276,6 +19282,9 @@ Android 限制直接访问 Android/data 和 Android/obb 中的文件。启用 UF
 </string>
     <string name="protected_access_dialog_desc_revoked">
 提升访问权限当前处于非活动状态或已被撤销。重新启用提升访问权限以打开此受保护的文件。
+</string>
+    <string name="protected_access_dialog_desc_rom_restricted">
+此设备或 ROM 限制 Elevated Access (ADB/Shizuku) 读取 Android/data 或 Android/obb。浏览此文件夹需要根访问权限（或系统支持时的 SAF 文件夹访问权限）。
 </string>
     <string name="protected_access_btn_elevated">
 启用提升访问权限

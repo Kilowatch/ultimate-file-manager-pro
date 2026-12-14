@@ -15955,6 +15955,12 @@ PIN が間違っています。残り %1$d 回の試行回数
     <string name="close_all_tabs">
 すべてのタブを閉じる
 </string>
+    <string name="close_current_tab">
+現在のタブを閉じる
+</string>
+    <string name="cd_close_tab">
+タブを閉じる
+</string>
     <string name="tab_rename">
 タブ名を変更
 </string>
@@ -19278,6 +19284,9 @@ Android では、Android/data および Android/obb 内のファイルへの直�
 </string>
     <string name="protected_access_dialog_desc_revoked">
 昇格されたアクセスは現在非アクティブであるか、取り消されています。この保護されたファイルを開くには、昇格されたアクセスを再度有効にします。
+</string>
+    <string name="protected_access_dialog_desc_rom_restricted">
+このデバイスまたは ROM は、昇格アクセス (ADB/Shizuku) による Android/data または Android/obb の読み取りを制限します。このフォルダーを参照するには、ルート アクセス (システムでサポートされている場合は SAF フォルダー アクセス) が必要です。
 </string>
     <string name="protected_access_btn_elevated">
 昇格されたアクセスを有効にする

@@ -74,7 +74,7 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="#1AFFFFFF"
+        android:background="@color/mobile_glass_stroke"
         android:layout_marginBottom="16dp" />
 
     <!-- Action buttons -->

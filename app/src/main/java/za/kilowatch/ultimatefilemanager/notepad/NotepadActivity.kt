@@ -115,7 +115,10 @@ class NotepadActivity : AppCompatActivity() {
         val border = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.RECTANGLE
             setStroke(1, za.kilowatch.ultimatefilemanager.util.ThemeColors.withAlpha(za.kilowatch.ultimatefilemanager.util.ThemeColors.primary(this@NotepadActivity), 0x33))
-            setColor(0x0DFFFFFF.toInt())
+            setColor(androidx.core.content.ContextCompat.getColor(
+                this@NotepadActivity,
+                if (isTv) R.color.tv_glass_white_10 else R.color.mobile_glass_white_10
+            ))
             cornerRadius = 4f
         }
         editText.background = border

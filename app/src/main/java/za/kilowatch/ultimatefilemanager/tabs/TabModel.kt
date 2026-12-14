@@ -1,7 +1,11 @@
 package za.kilowatch.ultimatefilemanager.tabs
 
+import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Color
+import android.os.Environment
 import androidx.annotation.Keep
+import androidx.core.graphics.ColorUtils
 import org.json.JSONObject
 import za.kilowatch.ultimatefilemanager.R
 import java.util.UUID
@@ -24,7 +28,7 @@ data class TabModel(
     var currentPath: String,
     val shareId: String? = null,
     val protocol: String? = null,
-    val storageLabel: String,
+    var storageLabel: String,
     var isEditing: Boolean = false,
     var scrollPosition: Int = 0
 ) {
@@ -94,6 +98,18 @@ data class TabModel(
     }
 
     companion object {
+        fun isInternalStorageRootPath(path: String): Boolean {
+            val norm = path.trimEnd('/')
+            val extRoot = Environment.getExternalStorageDirectory().absolutePath.trimEnd('/')
+            return norm == extRoot || norm == "/storage/emulated/0" || norm == "/sdcard"
+        }
+
+        fun resolveReadableAccentColor(context: Context, accentColor: Int): Int {
+            val nightMode = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+            return if (nightMode) accentColor else ColorUtils.blendARGB(accentColor, Color.BLACK, 0.35f)
+        }
+
         fun fromJson(obj: JSONObject): TabModel? {
             return try {
                 val id = obj.optString("id", UUID.randomUUID().toString())

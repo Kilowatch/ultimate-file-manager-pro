@@ -15911,6 +15911,12 @@ Scheda duplicata: %s
     <string name="close_all_tabs">
 Chiudi tutte le schede
 </string>
+    <string name="close_current_tab">
+Chiudi la scheda corrente
+</string>
+    <string name="cd_close_tab">
+Chiudi scheda
+</string>
     <string name="tab_rename">
 Rinomina scheda
 </string>
@@ -19227,6 +19233,9 @@ Per aprire o modificare i file in questa directory di sistema è necessario l\'a
 </string>
     <string name="protected_access_dialog_desc_revoked">
 L\'accesso elevato è attualmente inattivo o è stato revocato. Riattiva l\'accesso elevato per aprire questo file protetto.
+</string>
+    <string name="protected_access_dialog_desc_rom_restricted">
+Questo dispositivo o ROM impedisce all\'accesso elevato (ADB/Shizuku) di leggere Android/data o Android/obb. Per esplorare questa cartella è necessario l\'accesso root (o l\'accesso alla cartella SAF se supportato dal sistema).
 </string>
     <string name="protected_access_btn_elevated">
 Abilita accesso elevato

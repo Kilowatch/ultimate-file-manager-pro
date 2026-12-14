@@ -5899,6 +5899,12 @@ Oczywisty
     <string name="backup_pref_tabs">Karty przeglądarki i sesje</string>
     <string name="tab_duplicated">Zduplikowano: %s</string>
     <string name="close_all_tabs">Zamknij wszystkie karty</string>
+    <string name="close_current_tab">
+Zamknij bieżącą kartę
+</string>
+    <string name="cd_close_tab">
+Zamknij kartę
+</string>
     <string name="tab_rename">Zmień nazwę karty</string>
     <string name="storage_network">Sieć</string>
     <string name="storage_cloud">Chmura</string>
@@ -7121,6 +7127,9 @@ Nie udało się połączyć. Włącz debugowanie USB/sieci w Opcjach programisty
     <string name="protected_access_dialog_desc_data">Android ogranicza bezpośredni dostęp do plików w Android/data i Android/obb. Włącz wbudowany podwyższony dostęp UFM (lub Porter/Shizuku), aby otwierać i edytować tutaj pliki.</string>
     <string name="protected_access_dialog_desc_root">Do otwierania lub modyfikowania plików w tym katalogu systemowym wymagany jest dostęp Root. Upewnij się, że UFM ma przyznany dostęp Root.</string>
     <string name="protected_access_dialog_desc_revoked">Podwyższony dostęp jest obecnie nieaktywny lub został cofnięty. Włącz ponownie podwyższony dostęp, aby otworzyć ten chroniony plik.</string>
+    <string name="protected_access_dialog_desc_rom_restricted">
+To urządzenie lub pamięć ROM ogranicza podwyższony dostęp (ADB/Shizuku) do odczytu systemu Android/data lub Android/obb. Do przeglądania tego folderu wymagany jest dostęp do konta root (lub dostęp do folderu SAF, jeśli jest obsługiwany przez system).
+</string>
     <string name="protected_access_btn_elevated">Włącz podwyższony dostęp</string>
     <string name="protected_access_btn_saf">Przyznaj dostęp do folderu (SAF)</string>
     <string name="protected_access_btn_root">Otwórz ustawienia Root</string>

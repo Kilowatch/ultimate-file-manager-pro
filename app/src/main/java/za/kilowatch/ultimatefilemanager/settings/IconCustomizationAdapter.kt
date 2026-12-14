@@ -145,7 +145,8 @@ class IconCustomizationAdapter(
             layoutParams = FrameLayout.LayoutParams(iconSize, iconSize, Gravity.CENTER)
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
-        IconCustomizationManager.applyToView(context, iconIv, iconItem.id, iconItem.defaultRes)
+        val builtinTint = if (!isTv) DefaultIconColorManager.getMobileIconTint(context) else null
+        IconCustomizationManager.applyToView(context, iconIv, iconItem.id, iconItem.defaultRes, builtinTint)
         iconContainer.addView(iconIv)
         child.addView(iconContainer)
 

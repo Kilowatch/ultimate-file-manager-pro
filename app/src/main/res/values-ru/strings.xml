@@ -15955,6 +15955,12 @@ MD5
     <string name="close_all_tabs">
 Закрыть все вкладки
 </string>
+    <string name="close_current_tab">
+Закрыть текущую вкладку
+</string>
+    <string name="cd_close_tab">
+Закрыть вкладку
+</string>
     <string name="tab_rename">
 Переименовать вкладку
 </string>
@@ -19277,6 +19283,9 @@ Android ограничивает прямой доступ к файлам в An
 </string>
     <string name="protected_access_dialog_desc_revoked">
 Повышенный доступ в настоящее время неактивен или отозван. Повторно включите повышенный доступ, чтобы открыть этот защищенный файл.
+</string>
+    <string name="protected_access_dialog_desc_rom_restricted">
+Это устройство или ПЗУ ограничивает доступ с повышенными правами (ADB/Shizuku) на чтение Android/data или Android/obb. Для просмотра этой папки требуется root-доступ (или доступ к папке SAF, если это поддерживается системой).
 </string>
     <string name="protected_access_btn_elevated">
 Включить повышенный доступ

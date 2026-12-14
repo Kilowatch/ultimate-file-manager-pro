@@ -15957,6 +15957,12 @@ MD5
     <string name="close_all_tabs">
 إغلاق جميع التبويبات
 </string>
+    <string name="close_current_tab">
+إغلاق علامة التبويب الحالية
+</string>
+    <string name="cd_close_tab">
+إغلاق علامة التبويب
+</string>
     <string name="tab_rename">
 إعادة تسمية التبويب
 </string>
@@ -19279,6 +19285,9 @@ UFM المدمج في الوصول المرتفع جاهز
 </string>
     <string name="protected_access_dialog_desc_revoked">
 الوصول العالي غير نشط حاليًا أو تم إبطاله. أعد تمكين الوصول المرتفع لفتح هذا الملف المحمي.
+</string>
+    <string name="protected_access_dialog_desc_rom_restricted">
+يقيد هذا الجهاز أو ROM الوصول المرتفع (ADB/Shizuku) من قراءة Android/data أو Android/obb. يلزم الوصول إلى الجذر (أو الوصول إلى مجلد SAF عندما يكون مدعومًا من قبل النظام) لتصفح هذا المجلد.
 </string>
     <string name="protected_access_btn_elevated">
 تمكين الوصول المرتفع

@@ -1,13 +1,17 @@
 package za.kilowatch.ultimatefilemanager.storage
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import za.kilowatch.ultimatefilemanager.R
+import za.kilowatch.ultimatefilemanager.settings.ColorblindPalette
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 
 /**
@@ -123,41 +127,11 @@ object ViewModeManager {
         ViewMode.GRID_LARGE  -> R.drawable.ic_view_grid_large
     }
 
-    /** Shows a single-choice dialog to select the view mode (modernized on mobile, classic single-choice on TV). */
+    /** Shows the UFMStandard glassmorphic view mode selection dialog (Mobile and Android TV). */
     fun showSelectionDialog(context: Context, currentMode: ViewMode, onSelected: (ViewMode) -> Unit) {
         val isTv = DeviceUtils.isTvDevice(context)
-        if (isTv) {
-            val modes = ViewMode.entries.toTypedArray()
-            val options = modes.map { mode ->
-                val resId = when (mode) {
-                    ViewMode.LIST_SMALL  -> R.string.view_mode_list_small
-                    ViewMode.LIST_MEDIUM -> R.string.view_mode_list_medium
-                    ViewMode.LIST_LARGE  -> R.string.view_mode_list_large
-                    ViewMode.LIST_XLARGE -> R.string.view_mode_list_xlarge
-                    ViewMode.GRID_SMALL  -> R.string.view_mode_grid_small
-                    ViewMode.GRID_MEDIUM -> R.string.view_mode_grid_medium
-                    ViewMode.GRID_LARGE  -> R.string.view_mode_grid_large
-                }
-                context.getString(resId)
-            }.toTypedArray()
-
-            val selectedIndex = modes.indexOf(currentMode)
-
-            val d = MaterialAlertDialogBuilder(context, R.style.UFM_Dialog)
-                .setTitle(R.string.dialog_view_mode_title)
-                .setSingleChoiceItems(options, selectedIndex) { dialog, which ->
-                    onSelected(modes[which])
-                    dialog.dismiss()
-                }
-                .setCancelable(true)
-                .create()
-            d.show()
-            d.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
-            return
-        }
-
-        // Modern Mobile Dialog
-        val dialogView = LayoutInflater.from(context).inflate((if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(context)) R.layout.dialog_select_view_mode_tv else R.layout.dialog_select_view_mode), null)
+        val layoutRes = if (isTv) R.layout.dialog_select_view_mode_tv else R.layout.dialog_select_view_mode
+        val dialogView = LayoutInflater.from(context).inflate(layoutRes, null)
 
         val dialog = MaterialAlertDialogBuilder(context, R.style.UFM_Dialog)
             .setView(dialogView)
@@ -191,8 +165,27 @@ object ViewModeManager {
             R.id.btnModeGridLarge to ViewMode.GRID_LARGE
         )
 
+        var activeCardView: View? = null
+        var firstCardView: View? = null
+
         for ((viewId, mode) in modeMap) {
-            dialogView.findViewById<View>(viewId)?.setOnClickListener {
+            val card = dialogView.findViewById<View>(viewId) ?: continue
+            if (firstCardView == null) firstCardView = card
+            val isSelectedMode = (mode == currentMode)
+            card.isSelected = isSelectedMode
+            if (isSelectedMode) activeCardView = card
+
+            if (isTv && card is ViewGroup) {
+                val iconDefaults = collectChildImageViews(card).map { it to it.imageTintList }
+                val focusedTint = ColorStateList.valueOf(ColorblindPalette.focusFillText(context))
+                card.setOnFocusChangeListener { _, hasFocus ->
+                    for ((img, defaultTint) in iconDefaults) {
+                        img.imageTintList = if (hasFocus) focusedTint else defaultTint
+                    }
+                }
+            }
+
+            card.setOnClickListener {
                 dialog.dismiss()
                 onSelected(mode)
             }
@@ -204,6 +197,21 @@ object ViewModeManager {
 
         dialog.show()
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        if (isTv) {
+            (activeCardView ?: firstCardView)?.requestFocus()
+        }
+    }
+
+    private fun collectChildImageViews(group: ViewGroup): List<ImageView> {
+        val result = mutableListOf<ImageView>()
+        for (i in 0 until group.childCount) {
+            val child = group.getChildAt(i)
+            when (child) {
+                is ImageView -> result.add(child)
+                is ViewGroup -> result.addAll(collectChildImageViews(child))
+            }
+        }
+        return result
     }
 }
 

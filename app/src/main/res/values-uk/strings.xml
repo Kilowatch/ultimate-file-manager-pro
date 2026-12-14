@@ -15955,6 +15955,12 @@ SHA-256
     <string name="close_all_tabs">
 Закрити всі вкладки
 </string>
+    <string name="close_current_tab">
+Закрити поточну вкладку
+</string>
+    <string name="cd_close_tab">
+Закрити вкладку
+</string>
     <string name="tab_rename">
 Перейменувати вкладку
 </string>
@@ -19277,6 +19283,9 @@ Android обмежує прямий доступ до файлів у Android/da
 </string>
     <string name="protected_access_dialog_desc_revoked">
 Розширений доступ наразі неактивний або його скасовано. Знову ввімкніть розширений доступ, щоб відкрити цей захищений файл.
+</string>
+    <string name="protected_access_dialog_desc_rom_restricted">
+Цей пристрій або ПЗУ обмежує розширений доступ (ADB/Shizuku) від читання Android/даних або Android/obb. Для перегляду цієї папки потрібен кореневий доступ (або доступ до папки SAF, якщо це підтримується системою).
 </string>
     <string name="protected_access_btn_elevated">
 Увімкнути підвищений доступ

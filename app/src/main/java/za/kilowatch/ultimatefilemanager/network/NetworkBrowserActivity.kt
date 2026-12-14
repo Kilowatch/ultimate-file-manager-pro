@@ -6173,7 +6173,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
 
         val listView = android.widget.ListView(this).apply {
             this.adapter = adapter
-            divider = android.graphics.drawable.ColorDrawable(0x1AFFFFFF.toInt())
+            divider = android.graphics.drawable.ColorDrawable(getColor(if (isTv) R.color.tv_glass_border else R.color.mobile_glass_stroke))
             dividerHeight = 1
             setBackgroundColor(android.graphics.Color.TRANSPARENT)
         }

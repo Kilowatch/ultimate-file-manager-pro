@@ -172,7 +172,7 @@
     <!-- Card secondary text: dark grey -->
     <color name="mobile_card_text_secondary">#99000000</color>
     <!-- Dimmed empty-state icon tint -->
-    <color name="mobile_empty_icon_tint">#66FFFFFF</color>
+    <color name="mobile_empty_icon_tint">#661C2B3A</color>
     <!-- Ripple on glass cards -->
     <color name="mobile_glass_ripple">#33000000</color>
     <color name="mobile_glass_white_10">#1A000000</color>

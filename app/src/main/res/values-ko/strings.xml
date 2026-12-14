@@ -15955,6 +15955,12 @@ PIN이나 비밀번호를 잊으셨나요? 복구 키 입력
     <string name="close_all_tabs">
 모든 탭 닫기
 </string>
+    <string name="close_current_tab">
+현재 탭 닫기
+</string>
+    <string name="cd_close_tab">
+탭 닫기
+</string>
     <string name="tab_rename">
 탭 이름 변경
 </string>
@@ -19277,6 +19283,9 @@ Android는 Android/data 및 Android/obb의 파일에 대한 직접 액세스를 
 </string>
     <string name="protected_access_dialog_desc_revoked">
 높은 액세스 권한이 현재 비활성 상태이거나 취소되었습니다. 이 보호된 파일을 열려면 높은 액세스 권한을 다시 활성화하세요.
+</string>
+    <string name="protected_access_dialog_desc_rom_restricted">
+이 장치 또는 ROM은 높은 수준의 액세스(ADB/Shizuku)가 Android/데이터 또는 Android/obb를 읽지 못하도록 제한합니다. 이 폴더를 검색하려면 루트 액세스(또는 시스템에서 지원하는 경우 SAF 폴더 액세스)가 필요합니다.
 </string>
     <string name="protected_access_btn_elevated">
 높은 액세스 활성화

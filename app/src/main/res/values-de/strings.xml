@@ -15940,6 +15940,12 @@ Dupliziert: %s
     <string name="close_all_tabs">
 Alle Tabs schließen
 </string>
+    <string name="close_current_tab">
+Aktuelle Registerkarte schließen
+</string>
+    <string name="cd_close_tab">
+Tab schließen
+</string>
     <string name="tab_rename">
 Tab umbenennen
 </string>
@@ -19260,6 +19266,9 @@ Zum Öffnen oder Ändern von Dateien in diesem Systemverzeichnis ist Root-Zugrif
 </string>
     <string name="protected_access_dialog_desc_revoked">
 Der erhöhte Zugriff ist derzeit inaktiv oder wurde widerrufen. Aktivieren Sie den erhöhten Zugriff erneut, um diese geschützte Datei zu öffnen.
+</string>
+    <string name="protected_access_dialog_desc_rom_restricted">
+Dieses Gerät oder ROM verhindert, dass Elevated Access (ADB/Shizuku) Android/Daten oder Android/OBB liest. Zum Durchsuchen dieses Ordners ist Root-Zugriff (oder SAF-Ordnerzugriff, sofern vom System unterstützt) erforderlich.
 </string>
     <string name="protected_access_btn_elevated">
 Aktivieren Sie erhöhten Zugriff

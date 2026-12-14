@@ -1,30 +1,29 @@
-# Clarifications: Variable Hold-to-Speed Scrubbing in UFM Media Player
+# Clarifications: Light Theme Visibility & Contrast Fixes
 
 ## Status
-Answers received — ready for /tasks
+Answers received — ready for `/plan` and `/tasks`
 
 ## Questions and Answers
 
-### Data and State
-**Q1.** Player Settings already has a Hold Speed Multiplier setting (default `2.0x`). Which starting speed should long-press use?
-**A:** Start at the user's configured Hold Speed setting (defaults to `2.0x`) and scrub up to `4.0x` in `0.25x` steps.
+### UI and Layout — Icon Tinting & Default Icon Color
+**Q1.** In the Icons customization screen and Built-in Icons picker, how should monochrome icon tinting interact with the user's Default Icon Color setting?
+**A:** Use the standard Light Theme icon tint (dark/on-surface) for monochrome default icons, and respect `DefaultIconColorManager` if configured. Multi-color/semantic icons and custom user-imported images retain their original colors.
 
-### Navigation and Entry Points
-**Q2.** Currently in Twin Window, long-pressing opens the Playback Speed bottom sheet. How should Twin Window behave?
-**A:** Replace long-press in Twin Window with variable hold-to-speed (the speed button in controls still opens the speed sheet).
+### UI and Layout — Text Editor / Notepad & Viewers
+**Q2.** For Text Editor / Notepad (and any code/text viewers), how should the editor canvas and text behave in Light Theme?
+**A:** Follow the app's active Light Theme (light surface + dark text, with Light-compatible syntax/search highlight colors).
 
-### UI and Layout / Gesture Ergonomics
-**Q3.** How should horizontal drag distance map to each `0.25x` speed step?
-**A:** Fixed compact step distance (~28–32dp per `0.25x` step, ~240dp total to reach `4.0x`), and if started near the right edge, allow reaching `4.0x` within the remaining space.
+### Scope — Full-App Mobile Layouts & Tabs
+**Q3.** Should the full-app Light Theme audit also include translucent/glass surfaces such as glass dialogs and floating action bars?
+**A:** Look at all mobile layouts, including tabs / Tabbed Browser, dialogs, floating bars, viewers, editors, and settings, and make sure that all of them follow the white/Light Theme cleanly with proper contrast.
 
-### Business Logic and Edge Cases
-**Q4.** When should the long-press variable speed gesture be active?
-**A:** Only when video is playing and gestures are enabled & unzoomed (matches current hold-to-speed gate; paused video ignores it).
+### Testing and Acceptance
+**Q4.** What theme combinations should be verified during testing?
+**A:** Verify in Light Theme (default + custom accent) and spot-check Dark & AMOLED themes for zero regressions.
 
 ## Spec / Plan Impact
-- **Minor Spec Refinement (FR-01, FR-03, FR-06):** `spec.md` currently states a fixed `2.0x` starting speed. Based on **Q1**, the starting speed is the user's configured Hold Speed Multiplier setting (default `2.0x`, clamped/stepped up to `4.0x` in `0.25x` increments). If the user has set a custom base hold speed (e.g., `1.5x` or `2.5x`), scrubbing starts from that base speed and steps in `0.25x` increments up to `4.0x` (clamped to `[baseHoldSpeed, 4.0x]`).
-- **Paused Video Edge Case:** Based on **Q4**, long-press hold-speed is explicitly ignored when video playback is paused.
-- **No `plan.md` exists yet:** `/plan` has not been run yet, so these clarifications will directly inform `/plan` and `/tasks`.
+- **Spec (`spec.md`):** No breaking changes required; **Q3** reinforces that all mobile layouts—specifically including **tabs / Tabbed Browser**, translucent/glass dialogs, and floating bars—must follow the Light (white) theme with high-contrast text and icons (already within FR-04, FR-05, and Platform & Flavour Scope).
+- **Plan (`plan.md`):** Not yet created; will incorporate all four clarifications directly.
 
 ## Confirmed — Ready for /tasks
-All 4 clarifying questions have been answered and recorded. No blocking ambiguities remain. (Note: `/plan` has not been run yet; you may run `/plan` or `/tasks` next — per the SDD pipeline, `/plan` designs the architecture before `/tasks`.)
+All clarification questions are answered and no spec changes are outstanding. Proceed to `/plan` (or `/tasks` if planning is skipped, though per the SDD pipeline `/plan` comes next).

@@ -215,7 +215,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginTop="2dp"
-                android:background="#1AFFFFFF" />
+                android:background="@color/mobile_glass_stroke" />
         </LinearLayout>
 
         <!-- Groups Section Header -->

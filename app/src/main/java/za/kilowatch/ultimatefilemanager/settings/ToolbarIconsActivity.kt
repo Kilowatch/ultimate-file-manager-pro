@@ -460,9 +460,10 @@ class ToolbarIconsActivity : AppCompatActivity() {
                         if (idx >= 0) {
                             txtQuickBarStatus.text = getString(R.string.quick_bar_in_quick_bar, idx + 1)
                             btnQuickBarToggle.background = getDrawable(R.drawable.bg_chip_selected)
-                            txtQuickBarStatus.setTextColor(getColor(R.color.black))
+                            val onPrimary = ThemeColors.onPrimary(this)
+                            txtQuickBarStatus.setTextColor(onPrimary)
                             imgQuickBarStatusIcon?.setImageResource(R.drawable.ic_check)
-                            imgQuickBarStatusIcon?.imageTintList = ColorStateList.valueOf(getColor(R.color.black))
+                            imgQuickBarStatusIcon?.imageTintList = ColorStateList.valueOf(onPrimary)
                         } else {
                             txtQuickBarStatus.setText(R.string.quick_bar_add_to_quick_bar)
                             btnQuickBarToggle.background = getDrawable(R.drawable.bg_btn_icon_frosted)

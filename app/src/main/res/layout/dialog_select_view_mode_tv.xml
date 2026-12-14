@@ -13,6 +13,7 @@
         android:layout_height="56dp"
         android:layout_gravity="center"
         android:src="@drawable/ic_view_list"
+        android:importantForAccessibility="no"
         app:tint="?attr/colorPrimary"
         android:layout_marginBottom="8dp" />
 
@@ -43,7 +44,9 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:fillViewport="true"
         android:scrollbars="vertical"
+        android:fadeScrollbars="true"
         android:overScrollMode="ifContentScrolls">
 
         <LinearLayout
@@ -58,7 +61,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:padding="12dp"
-                android:background="@drawable/bg_reindex_option_card"
+                android:background="@drawable/selector_tv_item_row"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
@@ -68,6 +71,7 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:src="@drawable/ic_view_list"
+                    android:importantForAccessibility="no"
                     app:tint="?attr/colorPrimary"
                     android:layout_marginEnd="12dp" />
 
@@ -75,13 +79,15 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:duplicateParentState="true">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/view_mode_title_list_small"
-                        android:textColor="@color/tv_text_primary"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:duplicateParentState="true"
                         android:textSize="15sp"
                         android:fontFamily="sans-serif-medium" />
 
@@ -89,7 +95,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/view_mode_desc_list_small"
-                        android:textColor="@color/tv_text_secondary"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:alpha="0.75"
+                        android:duplicateParentState="true"
                         android:textSize="11sp"
                         android:layout_marginTop="2dp" />
                 </LinearLayout>
@@ -99,6 +107,7 @@
                     android:layout_width="22dp"
                     android:layout_height="22dp"
                     android:src="@drawable/ic_check_circle"
+                    android:importantForAccessibility="no"
                     app:tint="?attr/colorPrimary"
                     android:layout_marginStart="8dp"
                     android:visibility="gone" />
@@ -111,7 +120,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:padding="12dp"
-                android:background="@drawable/bg_reindex_option_card"
+                android:background="@drawable/selector_tv_item_row"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
@@ -121,6 +130,7 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:src="@drawable/ic_view_list"
+                    android:importantForAccessibility="no"
                     app:tint="?attr/colorPrimary"
                     android:layout_marginEnd="12dp" />
 
@@ -128,13 +138,15 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:duplicateParentState="true">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/view_mode_title_list_medium"
-                        android:textColor="@color/tv_text_primary"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:duplicateParentState="true"
                         android:textSize="15sp"
                         android:fontFamily="sans-serif-medium" />
 
@@ -142,7 +154,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/view_mode_desc_list_medium"
-                        android:textColor="@color/tv_text_secondary"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:alpha="0.75"
+                        android:duplicateParentState="true"
                         android:textSize="11sp"
                         android:layout_marginTop="2dp" />
                 </LinearLayout>
@@ -152,6 +166,7 @@
                     android:layout_width="22dp"
                     android:layout_height="22dp"
                     android:src="@drawable/ic_check_circle"
+                    android:importantForAccessibility="no"
                     app:tint="?attr/colorPrimary"
                     android:layout_marginStart="8dp"
                     android:visibility="gone" />
@@ -164,7 +179,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:padding="12dp"
-                android:background="@drawable/bg_reindex_option_card"
+                android:background="@drawable/selector_tv_item_row"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
@@ -174,6 +189,7 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:src="@drawable/ic_view_list"
+                    android:importantForAccessibility="no"
                     app:tint="?attr/colorPrimary"
                     android:layout_marginEnd="12dp" />
 
@@ -181,13 +197,15 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:duplicateParentState="true">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/view_mode_title_list_large"
-                        android:textColor="@color/tv_text_primary"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:duplicateParentState="true"
                         android:textSize="15sp"
                         android:fontFamily="sans-serif-medium" />
 
@@ -195,7 +213,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/view_mode_desc_list_large"
-                        android:textColor="@color/tv_text_secondary"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:alpha="0.75"
+                        android:duplicateParentState="true"
                         android:textSize="11sp"
                         android:layout_marginTop="2dp" />
                 </LinearLayout>
@@ -205,6 +225,7 @@
                     android:layout_width="22dp"
                     android:layout_height="22dp"
                     android:src="@drawable/ic_check_circle"
+                    android:importantForAccessibility="no"
                     app:tint="?attr/colorPrimary"
                     android:layout_marginStart="8dp"
                     android:visibility="gone" />
@@ -217,7 +238,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:padding="12dp"
-                android:background="@drawable/bg_reindex_option_card"
+                android:background="@drawable/selector_tv_item_row"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
@@ -227,6 +248,7 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:src="@drawable/ic_view_list"
+                    android:importantForAccessibility="no"
                     app:tint="?attr/colorPrimary"
                     android:layout_marginEnd="12dp" />
 
@@ -234,13 +256,15 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:duplicateParentState="true">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/view_mode_title_list_xlarge"
-                        android:textColor="@color/tv_text_primary"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:duplicateParentState="true"
                         android:textSize="15sp"
                         android:fontFamily="sans-serif-medium" />
 
@@ -248,7 +272,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/view_mode_desc_list_xlarge"
-                        android:textColor="@color/tv_text_secondary"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:alpha="0.75"
+                        android:duplicateParentState="true"
                         android:textSize="11sp"
                         android:layout_marginTop="2dp" />
                 </LinearLayout>
@@ -258,6 +284,7 @@
                     android:layout_width="22dp"
                     android:layout_height="22dp"
                     android:src="@drawable/ic_check_circle"
+                    android:importantForAccessibility="no"
                     app:tint="?attr/colorPrimary"
                     android:layout_marginStart="8dp"
                     android:visibility="gone" />
@@ -270,7 +297,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:padding="12dp"
-                android:background="@drawable/bg_reindex_option_card"
+                android:background="@drawable/selector_tv_item_row"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
@@ -280,6 +307,7 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:src="@drawable/ic_view_grid_small"
+                    android:importantForAccessibility="no"
                     app:tint="?attr/colorSecondary"
                     android:layout_marginEnd="12dp" />
 
@@ -287,13 +315,15 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:duplicateParentState="true">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/view_mode_title_grid_small"
-                        android:textColor="@color/tv_text_primary"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:duplicateParentState="true"
                         android:textSize="15sp"
                         android:fontFamily="sans-serif-medium" />
 
@@ -301,7 +331,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/view_mode_desc_grid_small"
-                        android:textColor="@color/tv_text_secondary"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:alpha="0.75"
+                        android:duplicateParentState="true"
                         android:textSize="11sp"
                         android:layout_marginTop="2dp" />
                 </LinearLayout>
@@ -311,6 +343,7 @@
                     android:layout_width="22dp"
                     android:layout_height="22dp"
                     android:src="@drawable/ic_check_circle"
+                    android:importantForAccessibility="no"
                     app:tint="?attr/colorPrimary"
                     android:layout_marginStart="8dp"
                     android:visibility="gone" />
@@ -323,7 +356,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:padding="12dp"
-                android:background="@drawable/bg_reindex_option_card"
+                android:background="@drawable/selector_tv_item_row"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
@@ -333,6 +366,7 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:src="@drawable/ic_view_grid_medium"
+                    android:importantForAccessibility="no"
                     app:tint="?attr/colorSecondary"
                     android:layout_marginEnd="12dp" />
 
@@ -340,13 +374,15 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:duplicateParentState="true">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/view_mode_title_grid_medium"
-                        android:textColor="@color/tv_text_primary"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:duplicateParentState="true"
                         android:textSize="15sp"
                         android:fontFamily="sans-serif-medium" />
 
@@ -354,7 +390,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/view_mode_desc_grid_medium"
-                        android:textColor="@color/tv_text_secondary"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:alpha="0.75"
+                        android:duplicateParentState="true"
                         android:textSize="11sp"
                         android:layout_marginTop="2dp" />
                 </LinearLayout>
@@ -364,6 +402,7 @@
                     android:layout_width="22dp"
                     android:layout_height="22dp"
                     android:src="@drawable/ic_check_circle"
+                    android:importantForAccessibility="no"
                     app:tint="?attr/colorPrimary"
                     android:layout_marginStart="8dp"
                     android:visibility="gone" />
@@ -376,7 +415,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:padding="12dp"
-                android:background="@drawable/bg_reindex_option_card"
+                android:background="@drawable/selector_tv_item_row"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
@@ -386,6 +425,7 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:src="@drawable/ic_view_grid_large"
+                    android:importantForAccessibility="no"
                     app:tint="?attr/colorSecondary"
                     android:layout_marginEnd="12dp" />
 
@@ -393,13 +433,15 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:duplicateParentState="true">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/view_mode_title_grid_large"
-                        android:textColor="@color/tv_text_primary"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:duplicateParentState="true"
                         android:textSize="15sp"
                         android:fontFamily="sans-serif-medium" />
 
@@ -407,7 +449,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/view_mode_desc_grid_large"
-                        android:textColor="@color/tv_text_secondary"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:alpha="0.75"
+                        android:duplicateParentState="true"
                         android:textSize="11sp"
                         android:layout_marginTop="2dp" />
                 </LinearLayout>
@@ -417,6 +461,7 @@
                     android:layout_width="22dp"
                     android:layout_height="22dp"
                     android:src="@drawable/ic_check_circle"
+                    android:importantForAccessibility="no"
                     app:tint="?attr/colorPrimary"
                     android:layout_marginStart="8dp"
                     android:visibility="gone" />

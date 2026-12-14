@@ -5631,6 +5631,8 @@
     <string name="backup_pref_tabs">Browser Tabs &amp; Sessions</string>
     <string name="tab_duplicated">Duplicated: %s</string>
     <string name="close_all_tabs">Close all tabs</string>
+    <string name="close_current_tab">Close Current Tab</string>
+    <string name="cd_close_tab">Close tab</string>
     <string name="tab_rename">Rename Tab</string>
     <string name="storage_network">Network</string>
     <string name="storage_cloud">Cloud</string>
@@ -6801,6 +6803,7 @@
     <string name="protected_access_dialog_desc_data">Android restricts direct access to files in Android/data and Android/obb. Enable UFM Built-in Elevated Access (or Porter/Shizuku) to open and edit files here.</string>
     <string name="protected_access_dialog_desc_root">Root access is required to open or modify files in this system directory. Ensure Root access is granted to UFM.</string>
     <string name="protected_access_dialog_desc_revoked">Elevated access is currently inactive or was revoked. Re-enable Elevated Access to open this protected file.</string>
+    <string name="protected_access_dialog_desc_rom_restricted">This device or ROM restricts Elevated Access (ADB/Shizuku) from reading Android/data or Android/obb. Root access (or SAF folder access when supported by the system) is required to browse this folder.</string>
     <string name="protected_access_btn_elevated">Enable Elevated Access</string>
     <string name="protected_access_btn_saf">Grant Folder Access (SAF)</string>
     <string name="protected_access_btn_root">Open Root Settings</string>

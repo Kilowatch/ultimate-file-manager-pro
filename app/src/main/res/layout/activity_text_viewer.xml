@@ -262,9 +262,9 @@
                     android:paddingVertical="12dp"
                     android:fontFamily="monospace"
                     android:textSize="13sp"
-                    android:textColor="#66FFFFFF"
+                    android:textColor="@color/mobile_text_secondary"
                     android:gravity="end"
-                    android:background="#0AFFFFFF"
+                    android:background="@color/mobile_glass_white_10"
                     android:saveEnabled="false"
                     android:visibility="gone" />
 

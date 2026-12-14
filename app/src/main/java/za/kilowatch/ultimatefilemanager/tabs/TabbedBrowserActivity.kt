@@ -308,6 +308,9 @@ class TabbedBrowserActivity : AppCompatActivity(),
         if (::tabGuideController.isInitialized) {
             tabGuideController.dismiss(markSeen = false)
         }
+        if (::recyclerTabs.isInitialized) {
+            recyclerTabs.adapter = null
+        }
         super.onDestroy()
         storageReceiver?.let {
             try {
@@ -353,13 +356,17 @@ class TabbedBrowserActivity : AppCompatActivity(),
             }
         }
 
-        // Top Back button: goes up a level; stays at root if already at root
+        // Top Back button: cancels active tab rename first, goes up a level if possible, else navigates back
         btnBack.setOnClickListener {
+            if (tabAdapter.cancelAllEdits()) return@setOnClickListener
             val activeFrag = getActiveFragment()
-            if (activeFrag is FileBrowserFragment) {
-                activeFrag.handleBackPress()
-            } else if (activeFrag is NetworkBrowserFragment) {
-                activeFrag.handleBackPress()
+            val handled = when (activeFrag) {
+                is FileBrowserFragment -> activeFrag.handleBackPress()
+                is NetworkBrowserFragment -> activeFrag.handleBackPress()
+                else -> false
+            }
+            if (!handled) {
+                onBackPressedDispatcher.onBackPressed()
             }
         }
 
@@ -444,6 +451,9 @@ class TabbedBrowserActivity : AppCompatActivity(),
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (::tabGuideController.isInitialized && tabGuideController.onBackPressed()) {
+                    return
+                }
+                if (tabAdapter.cancelAllEdits()) {
                     return
                 }
                 val activeFrag = getActiveFragment()
@@ -595,6 +605,7 @@ class TabbedBrowserActivity : AppCompatActivity(),
         )
 
         recyclerTabs.layoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
+        recyclerTabs.itemAnimator = null
         recyclerTabs.adapter = tabAdapter
     }
 
@@ -680,15 +691,18 @@ class TabbedBrowserActivity : AppCompatActivity(),
                     }
                     val isUsb = initialPath.contains("usb", ignoreCase = true) || initialLabel.contains("usb", ignoreCase = true)
                     val protocol = if (isUsb) "USB" else if (type == StorageType.SAF) "SD" else if (type == StorageType.NETWORK) "SMB" else null
+                    val resolvedRoot = initialRoot ?: initialPath
+                    val resolvedLabel = resolveStorageRootLabel(type, resolvedRoot, initialLabel)
+                    val resolvedTitle = resolveDisplayTitleForPath(type, resolvedRoot, resolvedLabel, initialPath)
                     val newTab = TabModel(
-                        title = initialLabel,
+                        title = resolvedTitle,
                         isCustomName = false,
                         storageType = type,
-                        rootPath = initialRoot ?: initialPath,
+                        rootPath = resolvedRoot,
                         currentPath = initialPath,
                         shareId = initialShareId,
                         protocol = protocol,
-                        storageLabel = initialLabel
+                        storageLabel = resolvedLabel
                     )
                     tabs.add(newTab)
                     activeTabId = newTab.id
@@ -704,15 +718,18 @@ class TabbedBrowserActivity : AppCompatActivity(),
             }
             val isUsb = initialPath.contains("usb", ignoreCase = true) || initialLabel.contains("usb", ignoreCase = true)
             val protocol = if (isUsb) "USB" else if (type == StorageType.SAF) "SD" else if (type == StorageType.NETWORK) "SMB" else null
+            val resolvedRoot = initialRoot ?: initialPath
+            val resolvedLabel = resolveStorageRootLabel(type, resolvedRoot, initialLabel)
+            val resolvedTitle = resolveDisplayTitleForPath(type, resolvedRoot, resolvedLabel, initialPath)
             val defaultTab = TabModel(
-                title = initialLabel,
+                title = resolvedTitle,
                 isCustomName = false,
                 storageType = type,
-                rootPath = initialRoot ?: initialPath,
+                rootPath = resolvedRoot,
                 currentPath = initialPath,
                 shareId = initialShareId,
                 protocol = protocol,
-                storageLabel = initialLabel
+                storageLabel = resolvedLabel
             )
             tabs.add(defaultTab)
             activeTabId = defaultTab.id
@@ -787,6 +804,33 @@ class TabbedBrowserActivity : AppCompatActivity(),
         btnSort.imageTintList = android.content.res.ColorStateList.valueOf(color)
     }
 
+    private fun resolveStorageRootLabel(storageType: StorageType, rootPath: String, storageLabel: String): String {
+        if (storageType == StorageType.LOCAL && (storageLabel.isBlank() || storageLabel == "0") && TabModel.isInternalStorageRootPath(rootPath)) {
+            return getString(R.string.storage_internal)
+        }
+        return if (storageType == StorageType.LOCAL) {
+            storageLabel.ifBlank { getString(R.string.storage_internal) }
+        } else {
+            storageLabel
+        }
+    }
+
+    private fun resolveDisplayTitleForPath(
+        storageType: StorageType,
+        rootPath: String,
+        storageLabel: String,
+        path: String
+    ): String {
+        val normPath = path.trimEnd('/')
+        val normRoot = rootPath.trimEnd('/')
+        val resolvedRootLabel = resolveStorageRootLabel(storageType, rootPath, storageLabel)
+        if (normPath.isEmpty() || normPath == normRoot || (storageType == StorageType.LOCAL && rootPath != "/" && TabModel.isInternalStorageRootPath(normPath))) {
+            return resolvedRootLabel
+        }
+        val folderName = normPath.substringAfterLast('/')
+        return folderName.ifEmpty { resolvedRootLabel }
+    }
+
     private fun updateBadgeAndBreadcrumbs(tab: TabModel) {
         val accentColor = tab.getAccentColor()
         badgeStorageType.text = when (tab.storageType) {
@@ -795,16 +839,14 @@ class TabbedBrowserActivity : AppCompatActivity(),
             StorageType.NETWORK -> (tab.protocol ?: "NETWORK").uppercase()
             StorageType.CLOUD -> (tab.protocol ?: "CLOUD").uppercase()
         }
-        badgeStorageType.setTextColor(accentColor)
+        badgeStorageType.setTextColor(TabModel.resolveReadableAccentColor(this, accentColor))
         updateBreadcrumbs(tab)
     }
 
     private fun onTabDirectoryChanged(tab: TabModel, newPath: String) {
         tab.currentPath = newPath
         if (!tab.isCustomName && !tab.isEditing) {
-            val folderName = newPath.trimEnd('/').substringAfterLast('/')
-            val newTitle = if (folderName.isNotEmpty()) folderName else tab.storageLabel
-            tab.title = newTitle
+            tab.title = resolveDisplayTitleForPath(tab.storageType, tab.rootPath, tab.storageLabel, newPath)
             val pos = tabs.indexOf(tab)
             if (pos >= 0) {
                 if (recyclerTabs.isComputingLayout) {
@@ -833,8 +875,8 @@ class TabbedBrowserActivity : AppCompatActivity(),
         protocol: String? = null,
         isEditing: Boolean = false
     ) {
-        val folderName = currentPath.trimEnd('/').substringAfterLast('/')
-        val initialTitle = if (folderName.isNotEmpty()) folderName else label
+        val resolvedLabel = resolveStorageRootLabel(type, rootPath, label)
+        val initialTitle = resolveDisplayTitleForPath(type, rootPath, resolvedLabel, currentPath)
         val resolvedProtocol = protocol ?: when (type) {
             StorageType.LOCAL -> if (rootPath.contains("usb", ignoreCase = true) || label.contains("usb", ignoreCase = true)) "USB" else "LOCAL"
             StorageType.SAF -> if (rootPath.contains("usb", ignoreCase = true) || label.contains("usb", ignoreCase = true)) "USB" else "SD"
@@ -850,7 +892,7 @@ class TabbedBrowserActivity : AppCompatActivity(),
             currentPath = currentPath,
             shareId = shareId,
             protocol = resolvedProtocol,
-            storageLabel = label,
+            storageLabel = resolvedLabel,
             isEditing = isEditing
         )
 
@@ -1087,22 +1129,25 @@ class TabbedBrowserActivity : AppCompatActivity(),
         val inflater = LayoutInflater.from(this)
 
         val homeLabel = getString(R.string.home)
+        val rootLabel = resolveStorageRootLabel(tab.storageType, tab.rootPath, tab.storageLabel)
         val list = mutableListOf<Pair<String, String>>()
         list.add(Pair(homeLabel, ""))
-        list.add(Pair(tab.storageLabel, tab.rootPath))
+        list.add(Pair(rootLabel, tab.rootPath))
 
-        if (tab.currentPath != tab.rootPath) {
-            val relative = if (tab.rootPath.isEmpty()) {
-                tab.currentPath.trimStart('/')
-            } else if (tab.currentPath.startsWith(tab.rootPath)) {
-                tab.currentPath.removePrefix(tab.rootPath).trimStart('/')
+        val normCurrent = tab.currentPath.trimEnd('/')
+        val normRoot = tab.rootPath.trimEnd('/')
+        if (normCurrent != normRoot) {
+            val relative = if (normRoot.isEmpty()) {
+                normCurrent.trimStart('/')
+            } else if (normCurrent.startsWith(normRoot)) {
+                normCurrent.removePrefix(normRoot).trimStart('/')
             } else {
-                tab.currentPath.trimStart('/')
+                normCurrent.trimStart('/')
             }
             if (relative.isNotEmpty()) {
                 val parts = relative.split('/')
                 val isRootMount = tab.rootPath == "/"
-                var accum = if (isRootMount) "" else tab.rootPath.trimEnd('/')
+                var accum = if (isRootMount) "" else normRoot
                 for (part in parts) {
                     if (part.isNotEmpty()) {
                         accum = if (accum.isEmpty()) {
@@ -1133,7 +1178,9 @@ class TabbedBrowserActivity : AppCompatActivity(),
                         text = item.first
                     }
                     if (i == list.lastIndex) {
-                        findViewById<TextView>(R.id.txtBreadcrumbName).setTextColor(tab.getAccentColor())
+                        findViewById<TextView>(R.id.txtBreadcrumbName).setTextColor(
+                            TabModel.resolveReadableAccentColor(this@TabbedBrowserActivity, tab.getAccentColor())
+                        )
                         isClickable = false
                         isFocusable = false
                     } else {
@@ -2519,6 +2566,17 @@ class TabbedBrowserActivity : AppCompatActivity(),
             val pos = tabs.indexOf(activeTab)
             if (pos >= 0) {
                 tabAdapter.startEditingTab(pos)
+            }
+        }
+
+        val itemCloseCurrentTab = popupView.findViewById<View>(R.id.menuItemCloseCurrentTab)
+        itemCloseCurrentTab?.visibility = if (getActiveTab() != null) View.VISIBLE else View.GONE
+        itemCloseCurrentTab?.setOnClickListener {
+            popupWindow.dismiss()
+            val activeTab = getActiveTab() ?: return@setOnClickListener
+            val pos = tabs.indexOf(activeTab)
+            if (pos >= 0) {
+                closeTab(activeTab, pos)
             }
         }
 

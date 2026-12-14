@@ -18,7 +18,7 @@
         android:layout_height="56dp"
         app:cardCornerRadius="10dp"
         app:cardElevation="0dp"
-        android:backgroundTint="#26FFFFFF">
+        android:backgroundTint="@color/mobile_glass_white_10">
 
         <ImageView
             android:id="@+id/imgPage"

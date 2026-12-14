@@ -15954,6 +15954,12 @@ Duplicado: %s
     <string name="close_all_tabs">
 Fechar todas as abas
 </string>
+    <string name="close_current_tab">
+Fechar guia atual
+</string>
+    <string name="cd_close_tab">
+Fechar guia
+</string>
     <string name="tab_rename">
 Renomear aba
 </string>
@@ -19276,6 +19282,9 @@ O acesso root é necessário para abrir ou modificar arquivos neste diretório d
 </string>
     <string name="protected_access_dialog_desc_revoked">
 O acesso elevado está atualmente inativo ou foi revogado. Reative o acesso elevado para abrir este arquivo protegido.
+</string>
+    <string name="protected_access_dialog_desc_rom_restricted">
+Este dispositivo ou ROM restringe o Acesso Elevado (ADB/Shizuku) à leitura de Android/dados ou Android/obb. É necessário acesso root (ou acesso à pasta SAF quando suportado pelo sistema) para navegar nesta pasta.
 </string>
     <string name="protected_access_btn_elevated">
 Habilitar acesso elevado

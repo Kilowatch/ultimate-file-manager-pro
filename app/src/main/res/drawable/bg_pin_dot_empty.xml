@@ -4,8 +4,8 @@
     <size
         android:width="16dp"
         android:height="16dp" />
-    <solid android:color="#20FFFFFF" />
+    <solid android:color="@color/mobile_glass_white_10" />
     <stroke
         android:width="1.5dp"
-        android:color="#4DFFFFFF" />
+        android:color="@color/mobile_glass_stroke" />
 </shape>

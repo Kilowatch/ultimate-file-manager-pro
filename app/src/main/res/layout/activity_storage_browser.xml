@@ -285,11 +285,11 @@
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:text="@string/tip_jar_fuel_it_label"
-                        android:textColor="#FFFFFFFF"
+                        android:textColor="@color/mobile_card_text_primary"
                         android:textSize="12sp"
                         android:fontFamily="sans-serif-bold"
                         android:textAllCaps="false"
-                        app:backgroundTint="#261E3858"
+                        app:backgroundTint="@color/mobile_glass_white_10"
                         app:strokeColor="#6638BDF8"
                         app:strokeWidth="1dp"
                         app:rippleColor="#4038BDF8"
@@ -297,7 +297,7 @@
                         app:icon="@drawable/ic_coffee"
                         app:iconGravity="textStart"
                         app:iconPadding="4dp"
-                        app:iconTint="#FFFFFFFF" />
+                        app:iconTint="@color/mobile_icon_tint" />
 
                 </LinearLayout>
 

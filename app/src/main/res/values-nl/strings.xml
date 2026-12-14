@@ -15657,6 +15657,12 @@ Veld mag niet leeg zijn
     <string name="backup_pref_tabs">Browsertabbladen en -sessies</string>
     <string name="tab_duplicated">Gedupliceerd: %s</string>
     <string name="close_all_tabs">Alle tabbladen sluiten</string>
+    <string name="close_current_tab">
+Sluit huidig ​​tabblad
+</string>
+    <string name="cd_close_tab">
+Tabblad sluiten
+</string>
     <string name="tab_rename">Tabblad hernoemen</string>
     <string name="storage_network">Netwerk</string>
     <string name="storage_cloud">
@@ -18971,6 +18977,9 @@ Root-toegang is vereist om bestanden in deze systeemmap te openen of te wijzigen
 </string>
     <string name="protected_access_dialog_desc_revoked">
 Verhoogde toegang is momenteel inactief of is ingetrokken. Schakel Verhoogde toegang opnieuw in om dit beveiligde bestand te openen.
+</string>
+    <string name="protected_access_dialog_desc_rom_restricted">
+Dit apparaat of ROM verhindert dat Elevated Access (ADB/Shizuku) Android/data of Android/obb leest. Root-toegang (of SAF-maptoegang indien ondersteund door het systeem) is vereist om door deze map te bladeren.
 </string>
     <string name="protected_access_btn_elevated">
 Schakel verhoogde toegang in

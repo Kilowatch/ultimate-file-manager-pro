@@ -49,7 +49,7 @@
         android:layout_weight="1"
         android:layout_marginStart="8dp"
         android:textSize="14sp"
-        android:textColor="@android:color/white"
+        android:textColor="@color/ufm_text_primary"
         android:maxLines="1"
         android:ellipsize="end" />
 

@@ -15,10 +15,10 @@
     <!-- Default state: subtle translucent surface with thin border -->
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#0D000000" />
+            <solid android:color="@color/mobile_glass_white_10" />
             <stroke
                 android:width="1.5dp"
-                android:color="#40FFFFFF" />
+                android:color="@color/mobile_glass_stroke" />
             <corners android:radius="12dp" />
         </shape>
     </item>

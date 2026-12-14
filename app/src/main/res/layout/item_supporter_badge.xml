@@ -88,7 +88,7 @@
                     android:id="@+id/txtBadgeTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/mobile_card_text_primary"
                     android:textSize="15sp"
                     android:fontFamily="sans-serif-bold"
                     tools:text="10 Points Bronze Supporter" />
@@ -97,7 +97,7 @@
                     android:id="@+id/txtBadgeDesc"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="#94A3B8"
+                    android:textColor="@color/mobile_card_text_secondary"
                     android:textSize="12sp"
                     android:layout_marginTop="2dp"
                     tools:text="Earn the Bronze badge with 10 points!" />

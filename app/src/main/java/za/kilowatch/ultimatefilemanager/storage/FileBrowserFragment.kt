@@ -2284,6 +2284,8 @@ class FileBrowserFragment : Fragment() {
         tvHeaderFocusHintHelper = null
         tvActionDrawer?.dismissSilently()
         tvActionDrawer = null
+        protectedGuidanceDialog?.dismiss()
+        protectedGuidanceDialog = null
         super.onDestroyView()
     }
 
@@ -3385,20 +3387,18 @@ class FileBrowserFragment : Fragment() {
         val hasDeclined = UfmApplication.indexingRepository.hasUserDeclinedIndexing(storageId)
 
         if (hasDeclined) {
-            lifecycleScope.launch(Dispatchers.IO) {
+            folderFlowJob = lifecycleScope.launch(Dispatchers.IO) {
                 val showHidden = effectiveShowHidden()
                 val hiddenPaths = za.kilowatch.ultimatefilemanager.settings.HiddenFilesDatabase.getInstance(requireContext().applicationContext).hiddenFileDao().getAllPaths().toSet()
-                val rawFiles = if (za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(targetDir.absolutePath)) {
-                    za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.listFiles(targetDir.absolutePath)
-                } else if (za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(targetDir.absolutePath) || za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(requireContext(), targetDir.absolutePath)) {
-                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.listFiles(requireContext(), targetDir.absolutePath)
-                } else {
-                    targetDir.listFiles()?.toList() ?: emptyList()
-                }
+                val (rawFiles, shizukuPermissionDenied) = listNonRootDirectoryFiles(targetDir)
                 val visibleFiles = rawFiles.filter { isFileVisible(it, showHidden, hiddenPaths) }
                 val sorted = sortAndFilterFiles(visibleFiles)
                 withContext(Dispatchers.Main) {
+                    if (!isAdded) return@withContext
                     submitAdapterList(sorted, null, hiddenPaths, showHidden)
+                    if (shizukuPermissionDenied && currentDir.absolutePath == targetDir.absolutePath) {
+                        showRomRestrictedProtectedDialog(targetDir.absolutePath)
+                    }
                 }
             }
         } else {
@@ -3423,17 +3423,14 @@ class FileBrowserFragment : Fragment() {
                             val showHidden = effectiveShowHidden()
                             val hiddenPaths = za.kilowatch.ultimatefilemanager.settings.HiddenFilesDatabase.getInstance(requireContext().applicationContext).hiddenFileDao().getAllPaths().toSet()
                             if (fileIndices.isEmpty()) {
-                                val rawFiles = if (za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(targetDir.absolutePath)) {
-                                    za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.listFiles(targetDir.absolutePath)
-                                } else if (za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(targetDir.absolutePath) || za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(requireContext(), targetDir.absolutePath)) {
-                                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.listFiles(requireContext(), targetDir.absolutePath)
-                                } else {
-                                    targetDir.listFiles()?.toList() ?: emptyList()
-                                }
+                                val (rawFiles, shizukuPermissionDenied) = listNonRootDirectoryFiles(targetDir)
                                 val visibleFiles = rawFiles.filter { isFileVisible(it, showHidden, hiddenPaths) }
                                 val sorted = sortAndFilterFiles(visibleFiles)
                                 withContext(Dispatchers.Main) {
                                     submitAdapterList(sorted, false, hiddenPaths, showHidden)
+                                    if (shizukuPermissionDenied && currentDir.absolutePath == targetDir.absolutePath) {
+                                        showRomRestrictedProtectedDialog(targetDir.absolutePath)
+                                    }
                                 }
                             } else {
                                 val files = fileIndices.map { index ->
@@ -3480,6 +3477,39 @@ class FileBrowserFragment : Fragment() {
         lifecycleScope.launch(Dispatchers.IO) {
             syncFolderWithIndex(targetDir)
         }
+    }
+
+    private var protectedGuidanceDialog: androidx.appcompat.app.AlertDialog? = null
+
+    private suspend fun listNonRootDirectoryFiles(targetDir: File): Pair<List<File>, Boolean> {
+        val ctx = context ?: return emptyList<File>() to false
+        return if (za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(targetDir.absolutePath)) {
+            kotlin.coroutines.coroutineContext.ensureActive()
+            when (val res = za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.listFilesDetailed(targetDir.absolutePath)) {
+                is za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ShizukuListResult.Success -> res.files to false
+                is za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ShizukuListResult.PermissionDenied -> emptyList<File>() to true
+                is za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ShizukuListResult.Error -> emptyList<File>() to false
+            }
+        } else if (za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(targetDir.absolutePath) ||
+            za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(ctx, targetDir.absolutePath)
+        ) {
+            kotlin.coroutines.coroutineContext.ensureActive()
+            za.kilowatch.ultimatefilemanager.storage.SafTreeManager.listFiles(ctx, targetDir.absolutePath) to false
+        } else {
+            kotlin.coroutines.coroutineContext.ensureActive()
+            (targetDir.listFiles()?.toList() ?: emptyList()) to false
+        }
+    }
+
+    private fun showRomRestrictedProtectedDialog(path: String) {
+        val act = activity ?: return
+        if (protectedGuidanceDialog?.isShowing == true) return
+        protectedGuidanceDialog = za.kilowatch.ultimatefilemanager.ui.ProtectedAccessDialog.showPermissionGuidance(
+            activity = act,
+            path = path,
+            romRestricted = true,
+            onRequestSaf = { launchSafTreePicker(path) }
+        )
     }
 
     private var lastLoadedPath: String? = null
@@ -3665,7 +3695,11 @@ class FileBrowserFragment : Fragment() {
             val actualFiles = if (isSaf) {
                 za.kilowatch.ultimatefilemanager.storage.SafTreeManager.listFiles(requireContext(), directory.absolutePath)
             } else if (za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(directory.absolutePath)) {
-                za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.listFiles(directory.absolutePath)
+                when (val res = za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.listFilesDetailed(directory.absolutePath)) {
+                    is za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ShizukuListResult.Success -> res.files
+                    is za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ShizukuListResult.PermissionDenied,
+                    is za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ShizukuListResult.Error -> return
+                }
             } else {
                 directory.listFiles()?.toList() ?: emptyList()
             }
@@ -5915,7 +5949,7 @@ class FileBrowserFragment : Fragment() {
         val black     = ColorblindPalette.focusFillText(ctx)
         val yellow    = ColorblindPalette.focusFill(ctx)
         val yellowCsl = android.content.res.ColorStateList.valueOf(yellow)
-        val glassCsl  = android.content.res.ColorStateList.valueOf(0x26FFFFFF.toInt())
+        val glassCsl  = android.content.res.ColorStateList.valueOf(androidx.core.content.ContextCompat.getColor(ctx, if (isTv) R.color.tv_glass_white_20 else R.color.mobile_glass_white_20))
 
         val focusedDrawable = android.graphics.drawable.ColorDrawable(yellow)
         val normalDrawable  = android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)
@@ -5955,14 +5989,14 @@ class FileBrowserFragment : Fragment() {
 
         val subtitle = android.widget.TextView(ctx).apply {
             text = getString(R.string.encrypt_select_vault)
-            setTextColor(0xB3FFFFFF.toInt())
+            setTextColor(androidx.core.content.ContextCompat.getColor(ctx, if (isTv) R.color.tv_text_secondary else R.color.mobile_text_secondary))
             textSize = 13f
             setPadding(48, 16, 48, 8)
         }
         container.addView(subtitle)
 
         val topDivider = android.view.View(ctx).apply {
-            setBackgroundColor(0x1AFFFFFF.toInt())
+            setBackgroundColor(androidx.core.content.ContextCompat.getColor(ctx, if (isTv) R.color.tv_glass_border else R.color.mobile_glass_stroke))
             layoutParams = android.widget.LinearLayout.LayoutParams(
                 android.widget.LinearLayout.LayoutParams.MATCH_PARENT, 1
             )
@@ -5971,7 +6005,7 @@ class FileBrowserFragment : Fragment() {
 
         val listView = android.widget.ListView(ctx).apply {
             this.adapter = adapter
-            divider = android.graphics.drawable.ColorDrawable(0x1AFFFFFF.toInt())
+            divider = android.graphics.drawable.ColorDrawable(androidx.core.content.ContextCompat.getColor(ctx, if (isTv) R.color.tv_glass_border else R.color.mobile_glass_stroke))
             dividerHeight = 1
             setSelector(rowSelector)
             isFocusable = true
