@@ -3828,6 +3828,7 @@
 
     <!-- Image Viewer Editor -->
     <string name="btn_draw_toggle">Toggle drawing mode</string>
+    <string name="viewer_action_draw">Draw</string>
     <string name="btn_draw_save">Save image</string>
     <string name="draw_color">Draw color</string>
     <string name="btn_crop_toggle">Toggle crop mode</string>

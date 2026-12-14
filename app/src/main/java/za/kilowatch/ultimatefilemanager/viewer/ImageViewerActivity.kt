@@ -47,12 +47,15 @@ class ImageViewerActivity : AppCompatActivity() {
     private lateinit var viewPager: ViewPager2
     private lateinit var txtTitle: TextView
     private lateinit var txtInfo: TextView
+    private lateinit var btnEditMode: View
     private lateinit var btnDrawToggle: View
     private lateinit var btnCropToggle: View
     private lateinit var btnTextToggle: View
     private lateinit var btnImageSave: View
     private lateinit var textStyleBarController: TextStyleBarController
 
+    private val editState = ImageViewerEditState()
+    private var lastSelectedPath: String? = null
     private var isTv = false
     private val imageList = ArrayList<File>()
     private lateinit var pagerAdapter: ImagePagerAdapter
@@ -126,12 +129,14 @@ class ImageViewerActivity : AppCompatActivity() {
         )
 
         if (isTv) {
+            btnEditMode = findViewById(R.id.btnEditModeTv)
             btnDrawToggle = findViewById(R.id.btnDrawToggleTv)
             btnCropToggle = findViewById(R.id.btnCropToggleTv)
             btnTextToggle = findViewById(R.id.btnTextToggleTv)
             btnImageSave = findViewById(R.id.btnImageSaveTv)
             setupTvControls()
         } else {
+            btnEditMode = findViewById(R.id.btnEditMode)
             btnDrawToggle = findViewById(R.id.btnDrawToggle)
             btnCropToggle = findViewById(R.id.btnCropToggle)
             btnTextToggle = findViewById(R.id.btnTextToggle)
@@ -146,6 +151,22 @@ class ImageViewerActivity : AppCompatActivity() {
         })
 
         setupViewer()
+        if (isFinishing) return
+        val savedEditMode = savedInstanceState?.getBoolean(KEY_IS_EDIT_MODE, false) ?: false
+        if (savedEditMode) {
+            val isGif = getCurrentFile()?.extension.equals("gif", ignoreCase = true)
+            editState.restore(savedEditMode = true, isImage = true, isGif = isGif)
+            updateEditControlsVisibility(isGif)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_IS_EDIT_MODE, editState.isEditMode)
+    }
+
+    companion object {
+        private const val KEY_IS_EDIT_MODE = "key_is_edit_mode"
     }
 
     override fun onDestroy() {
@@ -182,18 +203,85 @@ class ImageViewerActivity : AppCompatActivity() {
     }
 
     private fun handleBackRequest() {
-        if (hasUnsavedEdits()) {
+        when (editState.decideBackAction(hasUnsavedEdits())) {
+            ImageViewerEditState.BackAction.PROMPT_SAVE_OR_DISCARD_EXIT_EDIT -> {
+                ImageSaveDialog.showUnsavedChangesDialog(
+                    activity = this,
+                    onSave = { promptSaveImage(finishAfterSave = false) },
+                    onDiscard = {
+                        clearActiveEdits()
+                        exitEditMode()
+                    }
+                )
+            }
+            ImageViewerEditState.BackAction.EXIT_EDIT_MODE -> {
+                clearActiveEdits()
+                exitEditMode()
+            }
+            ImageViewerEditState.BackAction.PROMPT_SAVE_OR_DISCARD_FINISH -> {
+                ImageSaveDialog.showUnsavedChangesDialog(
+                    activity = this,
+                    onSave = { promptSaveImage(finishAfterSave = true) },
+                    onDiscard = {
+                        clearActiveEdits()
+                        finish()
+                    }
+                )
+            }
+            ImageViewerEditState.BackAction.FINISH_ACTIVITY -> finish()
+        }
+    }
+
+    private fun toggleEditMode() {
+        val file = getCurrentFile() ?: return
+        val isGif = file.extension.equals("gif", ignoreCase = true)
+        if (!editState.isEditMode) {
+            if (editState.enterEditMode(isImage = true, isGif = isGif)) {
+                updateEditControlsVisibility(isGif)
+            }
+        } else if (hasUnsavedEdits()) {
             ImageSaveDialog.showUnsavedChangesDialog(
                 activity = this,
-                onSave = { promptSaveImage(finishAfterSave = true) },
+                onSave = { promptSaveImage(finishAfterSave = false) },
                 onDiscard = {
                     clearActiveEdits()
-                    finish()
+                    exitEditMode()
                 }
             )
         } else {
-            finish()
+            clearActiveEdits()
+            exitEditMode()
         }
+    }
+
+    private fun exitEditMode() {
+        editState.exitEditMode()
+        val isGif = getCurrentFile()?.extension.equals("gif", ignoreCase = true)
+        updateEditControlsVisibility(isGif)
+    }
+
+    private fun updateEditControlsVisibility(isGif: Boolean) {
+        val editBtnVis = if (editState.isEditButtonVisible(isImage = true, isGif = isGif)) View.VISIBLE else View.GONE
+        val controlsVis = if (editState.areEditControlsVisible(isImage = true, isGif = isGif)) View.VISIBLE else View.GONE
+        if (isTv) {
+            val focused = currentFocus
+            val isEditFocus = focused === btnEditMode || focused === btnDrawToggle ||
+                focused === btnCropToggle || focused === btnTextToggle || focused === btnImageSave
+            if (isEditFocus) {
+                if (editBtnVis == View.VISIBLE && controlsVis != View.VISIBLE && focused !== btnEditMode) {
+                    btnEditMode.requestFocus()
+                } else if (editBtnVis != View.VISIBLE) {
+                    findViewById<View>(R.id.btnPanLeft)?.requestFocus()
+                        ?: findViewById<View>(R.id.btnBack)?.requestFocus()
+                }
+            }
+        }
+        btnEditMode.visibility = editBtnVis
+        btnEditMode.isSelected = editState.isEditMode
+        btnDrawToggle.visibility = controlsVis
+        btnCropToggle.visibility = controlsVis
+        btnTextToggle.visibility = controlsVis
+        btnImageSave.visibility = controlsVis
     }
 
     private fun clearActiveEdits() {
@@ -230,6 +318,7 @@ class ImageViewerActivity : AppCompatActivity() {
     private fun setupMobileControls() {
         findViewById<View>(R.id.btnRotateLeft)?.setOnClickListener { applyRotate(-90f) }
         findViewById<View>(R.id.btnRotateRight)?.setOnClickListener { applyRotate(90f) }
+        btnEditMode.setOnClickListener { toggleEditMode() }
         btnDrawToggle.setOnClickListener { toggleDrawMode() }
         btnCropToggle.setOnClickListener { toggleCropMode() }
         btnTextToggle.setOnClickListener { toggleTextMode() }
@@ -253,6 +342,7 @@ class ImageViewerActivity : AppCompatActivity() {
             getActiveHolder()?.zoomController?.reset()
             updatePagerSwipeLock()
         }
+        btnEditMode.setOnClickListener { toggleEditMode() }
         btnDrawToggle.setOnClickListener { toggleDrawMode() }
         btnCropToggle.setOnClickListener { toggleCropMode() }
         btnTextToggle.setOnClickListener { toggleTextMode() }
@@ -315,15 +405,16 @@ class ImageViewerActivity : AppCompatActivity() {
     private fun updateHeaderForPosition(position: Int) {
         val file = imageList.getOrNull(position) ?: return
         txtTitle.text = file.name
+        val isNewPage = lastSelectedPath != null && lastSelectedPath != file.absolutePath
+        lastSelectedPath = file.absolutePath
+        if (isNewPage) {
+            editState.onPageChanged()
+            textStyleBarController.hide()
+            syncEditButtonStates(null)
+            viewPager.isUserInputEnabled = true
+        }
         val isGif = file.extension.equals("gif", ignoreCase = true)
-        val editVisibility = if (isGif) View.GONE else View.VISIBLE
-        btnDrawToggle.visibility = editVisibility
-        btnCropToggle.visibility = editVisibility
-        btnTextToggle.visibility = editVisibility
-        btnImageSave.visibility = editVisibility
-        textStyleBarController.hide()
-        syncEditButtonStates(null)
-        viewPager.isUserInputEnabled = true
+        updateEditControlsVisibility(isGif)
     }
 
     private fun discoverSiblingImages(initialFile: File) {
@@ -468,6 +559,8 @@ class ImageViewerActivity : AppCompatActivity() {
                     }
                     Toast.makeText(this@ImageViewerActivity, msg, Toast.LENGTH_LONG).show()
                     clearActiveEdits()
+                    editState.onSaveSucceeded()
+                    updateEditControlsVisibility(file.extension.equals("gif", ignoreCase = true))
                     if (finishAfterSave) {
                         finish()
                     } else if (result.replacedOriginal) {

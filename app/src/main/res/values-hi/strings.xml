@@ -10941,6 +10941,9 @@ WiFi रिमोट डिस्कनेक्ट हुआ
     <string name="btn_draw_toggle">
 ड्राइंग मोड टॉगल करें
 </string>
+    <string name="viewer_action_draw">
+खींचना
+</string>
     <string name="btn_draw_save">
 चित्र सहेजें
 </string>

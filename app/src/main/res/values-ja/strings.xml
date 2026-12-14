@@ -10942,6 +10942,9 @@ WiFiリモコンが切断されました
     <string name="btn_draw_toggle">
 描画モードを切り替え
 </string>
+    <string name="viewer_action_draw">
+描く
+</string>
     <string name="btn_draw_save">
 画像を保存
 </string>

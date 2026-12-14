@@ -10932,6 +10932,9 @@ Le fichier est trop volumineux pour être édité. La taille maximale est de %1$
     <string name="btn_draw_toggle">
 Activer/désactiver le mode dessin
 </string>
+    <string name="viewer_action_draw">
+Dessiner
+</string>
     <string name="btn_draw_save">
 Enregistrer l\'image
 </string>

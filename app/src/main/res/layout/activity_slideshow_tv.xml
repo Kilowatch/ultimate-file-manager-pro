@@ -441,81 +441,172 @@
                 app:tint="@color/tv_icon_tint" />
         </LinearLayout>
 
-        <!-- Draw toggle (TV) -->
+        <!-- Edit Mode toggle (TV) -->
         <LinearLayout
-            android:id="@+id/btnDrawToggleTv"
-            android:layout_width="64dp"
+            android:id="@+id/btnEditModeTv"
+            android:layout_width="wrap_content"
             android:layout_height="64dp"
+            android:minWidth="68dp"
+            android:paddingHorizontal="10dp"
             android:gravity="center"
             android:orientation="vertical"
             android:layout_marginStart="24dp"
+            android:contentDescription="@string/edit"
             android:clickable="true"
             android:focusable="true"
             android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn">
+            android:background="@drawable/selector_tv_button">
 
             <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_edit"
-                android:contentDescription="@string/btn_draw_toggle"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_tune"
+                android:importantForAccessibility="no"
+                android:duplicateParentState="true"
                 android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
+                app:tint="@color/tv_button_text_selector" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/edit"
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:focusable="false"
+                android:textColor="@color/tv_button_text_selector" />
+        </LinearLayout>
+
+        <!-- Draw toggle (TV) -->
+        <LinearLayout
+            android:id="@+id/btnDrawToggleTv"
+            android:layout_width="wrap_content"
+            android:layout_height="64dp"
+            android:minWidth="68dp"
+            android:paddingHorizontal="10dp"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:layout_marginStart="8dp"
+            android:contentDescription="@string/btn_draw_toggle"
+            android:clickable="true"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            android:background="@drawable/selector_tv_button"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_edit"
+                android:importantForAccessibility="no"
+                android:duplicateParentState="true"
+                android:focusable="false"
+                app:tint="@color/tv_button_text_selector" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/viewer_action_draw"
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:focusable="false"
+                android:textColor="@color/tv_button_text_selector" />
         </LinearLayout>
 
         <!-- Crop toggle (TV) -->
         <LinearLayout
             android:id="@+id/btnCropToggleTv"
-            android:layout_width="64dp"
+            android:layout_width="wrap_content"
             android:layout_height="64dp"
+            android:minWidth="68dp"
+            android:paddingHorizontal="10dp"
             android:gravity="center"
             android:orientation="vertical"
             android:layout_marginStart="8dp"
+            android:contentDescription="@string/btn_crop_toggle"
             android:clickable="true"
             android:focusable="true"
             android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn"
+            android:background="@drawable/selector_tv_button"
             android:visibility="gone">
 
             <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:src="@drawable/ic_crop"
-                android:contentDescription="@string/btn_crop_toggle"
+                android:importantForAccessibility="no"
+                android:duplicateParentState="true"
                 android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
+                app:tint="@color/tv_button_text_selector" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/icon_action_crop"
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:focusable="false"
+                android:textColor="@color/tv_button_text_selector" />
         </LinearLayout>
 
         <!-- Text Annotation toggle (TV) -->
         <LinearLayout
             android:id="@+id/btnTextToggleTv"
-            android:layout_width="64dp"
+            android:layout_width="wrap_content"
             android:layout_height="64dp"
+            android:minWidth="68dp"
+            android:paddingHorizontal="10dp"
             android:gravity="center"
             android:orientation="vertical"
             android:layout_marginStart="8dp"
+            android:contentDescription="@string/btn_text_toggle"
             android:clickable="true"
             android:focusable="true"
             android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn">
+            android:background="@drawable/selector_tv_button"
+            android:visibility="gone">
 
             <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:src="@drawable/ic_font_size"
-                android:contentDescription="@string/btn_text_toggle"
+                android:importantForAccessibility="no"
+                android:duplicateParentState="true"
                 android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
+                app:tint="@color/tv_button_text_selector" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/tile_color_label"
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:focusable="false"
+                android:textColor="@color/tv_button_text_selector" />
         </LinearLayout>
 
         <!-- Image Save (TV) -->
         <LinearLayout
             android:id="@+id/btnImageSaveTv"
-            android:layout_width="64dp"
+            android:layout_width="wrap_content"
             android:layout_height="64dp"
+            android:minWidth="68dp"
+            android:paddingHorizontal="10dp"
             android:gravity="center"
             android:orientation="vertical"
             android:layout_marginStart="8dp"
+            android:contentDescription="@string/btn_draw_save"
             android:clickable="true"
             android:focusable="true"
             android:focusableInTouchMode="false"
@@ -523,56 +614,101 @@
             android:visibility="gone">
 
             <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:src="@drawable/ic_save"
-                android:contentDescription="@string/btn_draw_save"
+                android:importantForAccessibility="no"
+                android:duplicateParentState="true"
                 android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
+                app:tint="@color/tv_button_text_selector" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/save"
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:focusable="false"
+                android:textColor="@color/tv_button_text_selector" />
         </LinearLayout>
 
         <!-- Rename (TV Control Bar) -->
         <LinearLayout
             android:id="@+id/btnRename"
-            android:layout_width="64dp"
+            android:layout_width="wrap_content"
             android:layout_height="64dp"
+            android:minWidth="68dp"
+            android:paddingHorizontal="10dp"
             android:gravity="center"
             android:orientation="vertical"
             android:layout_marginStart="8dp"
+            android:contentDescription="@string/rename_title"
             android:clickable="true"
             android:focusable="true"
             android:focusableInTouchMode="false"
             android:background="@drawable/selector_tv_media_btn">
 
             <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:src="@drawable/ic_rename"
-                android:contentDescription="@string/rename_title"
+                android:importantForAccessibility="no"
+                android:duplicateParentState="true"
                 android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
+                app:tint="@color/tv_button_text_selector" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/action_rename"
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:focusable="false"
+                android:textColor="@color/tv_button_text_selector" />
         </LinearLayout>
 
         <!-- Delete (TV Control Bar) -->
         <LinearLayout
             android:id="@+id/btnDelete"
-            android:layout_width="64dp"
+            android:layout_width="wrap_content"
             android:layout_height="64dp"
+            android:minWidth="68dp"
+            android:paddingHorizontal="10dp"
             android:gravity="center"
             android:orientation="vertical"
             android:layout_marginStart="8dp"
+            android:contentDescription="@string/delete_title"
             android:clickable="true"
             android:focusable="true"
             android:focusableInTouchMode="false"
             android:background="@drawable/selector_tv_media_btn">
 
             <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:src="@drawable/ic_delete"
-                android:contentDescription="@string/delete_title"
+                android:importantForAccessibility="no"
+                android:duplicateParentState="true"
                 android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
+                app:tint="@color/tv_button_text_selector" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/action_delete"
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:focusable="false"
+                android:textColor="@color/tv_button_text_selector" />
         </LinearLayout>
 
         <!-- Divider -->

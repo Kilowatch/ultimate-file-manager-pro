@@ -10942,6 +10942,9 @@ Dosya düzenlenemeyecek kadar büyük. Maksimum boyut %1$d KB.
     <string name="btn_draw_toggle">
 Çizim modunu aç/kapat
 </string>
+    <string name="viewer_action_draw">
+Çizmek
+</string>
     <string name="btn_draw_save">
 Görseli kaydet
 </string>

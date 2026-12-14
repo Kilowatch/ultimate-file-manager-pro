@@ -10942,6 +10942,9 @@ Wi-Fi-пульт отключен
     <string name="btn_draw_toggle">
 Переключить режим рисования
 </string>
+    <string name="viewer_action_draw">
+Рисовать
+</string>
     <string name="btn_draw_save">
 Сохранить изображение
 </string>

@@ -10942,6 +10942,9 @@ WiFi 리모컨 연결 해제됨
     <string name="btn_draw_toggle">
 그리기 모드 전환
 </string>
+    <string name="viewer_action_draw">
+그리다
+</string>
     <string name="btn_draw_save">
 이미지 저장
 </string>

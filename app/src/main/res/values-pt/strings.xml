@@ -10941,6 +10941,9 @@ Arquivo grande demais para editar. O tamanho máximo é %1$d KB.
     <string name="btn_draw_toggle">
 Alternar modo de desenho
 </string>
+    <string name="viewer_action_draw">
+Empate
+</string>
     <string name="btn_draw_save">
 Salvar imagem
 </string>

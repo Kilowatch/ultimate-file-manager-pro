@@ -10942,6 +10942,9 @@ File terlalu besar untuk diedit. Ukuran maksimum adalah %1$d KB.
     <string name="btn_draw_toggle">
 Alihkan mode gambar
 </string>
+    <string name="viewer_action_draw">
+Menggambar
+</string>
     <string name="btn_draw_save">
 Simpan gambar
 </string>

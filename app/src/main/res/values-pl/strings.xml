@@ -4000,6 +4000,9 @@ Patka
 
     <!-- Image Viewer Editor -->
     <string name="btn_draw_toggle">Przełącz tryb rysowania</string>
+    <string name="viewer_action_draw">
+Rysować
+</string>
     <string name="btn_draw_save">Zapisz obraz</string>
     <string name="draw_color">Kolor rysowania</string>
     <string name="btn_crop_toggle">Przełącz tryb przycinania</string>

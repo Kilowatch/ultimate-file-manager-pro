@@ -10706,6 +10706,9 @@ Bestand te groot om te bewerken. De maximale grootte is %1$d KB.
     <string name="btn_draw_toggle">
 Schakel de tekenmodus in
 </string>
+    <string name="viewer_action_draw">
+Tekenen
+</string>
     <string name="btn_draw_save">
 Afbeelding opslaan
 </string>

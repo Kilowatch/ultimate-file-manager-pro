@@ -1,29 +1,28 @@
-# Clarifications: Light Theme Visibility & Contrast Fixes
+# Clarifications: Hide Image Editing Controls Outside Editing Mode (Issue #76)
 
 ## Status
-Answers received — ready for `/plan` and `/tasks`
+Answers received — ready for /tasks
 
 ## Questions and Answers
 
-### UI and Layout — Icon Tinting & Default Icon Color
-**Q1.** In the Icons customization screen and Built-in Icons picker, how should monochrome icon tinting interact with the user's Default Icon Color setting?
-**A:** Use the standard Light Theme icon tint (dark/on-surface) for monochrome default icons, and respect `DefaultIconColorManager` if configured. Multi-color/semantic icons and custom user-imported images retain their original colors.
+### Navigation and Entry Points
+**Q1.** There is currently no 'Edit' mode toggle in `ImageViewerActivity`. How should the user enter (and exit) editing mode?
+**A:** Add an Edit toggle button in the bottom action bar (and TV control bar) visible for non-GIF images; tapping it enters/exits editing mode.
 
-### UI and Layout — Text Editor / Notepad & Viewers
-**Q2.** For Text Editor / Notepad (and any code/text viewers), how should the editor canvas and text behave in Light Theme?
-**A:** Follow the app's active Light Theme (light surface + dark text, with Light-compatible syntax/search highlight colors).
+**Q3.** What should the system Back button / header Back button do when the user is in editing mode?
+**A:** Pressing Back in editing mode exits editing mode back to viewer mode (prompting Save/Discard if there are unsaved edits, and clearing/returning to viewer mode on Discard).
 
-### Scope — Full-App Mobile Layouts & Tabs
-**Q3.** Should the full-app Light Theme audit also include translucent/glass surfaces such as glass dialogs and floating action bars?
-**A:** Look at all mobile layouts, including tabs / Tabbed Browser, dialogs, floating bars, viewers, editors, and settings, and make sure that all of them follow the white/Light Theme cleanly with proper contrast.
+### UI and Layout
+**Q2.** Should Rotate Left and Rotate Right remain visible in viewer mode, or only appear in editing mode?
+**A:** Keep Rotate Left / Rotate Right visible in viewer mode as standard viewer controls; hide only Draw, Crop, Text, and Save until editing mode is active.
 
-### Testing and Acceptance
-**Q4.** What theme combinations should be verified during testing?
-**A:** Verify in Light Theme (default + custom accent) and spot-check Dark & AMOLED themes for zero regressions.
+### Business Logic and Edge Cases
+**Q4.** After the user taps Save and saves the edited image (without closing the viewer), should the screen return to viewer mode or stay in editing mode?
+**A:** Return to viewer mode (hide Draw, Crop, Text, and Save; clear active overlay mode) after a successful save.
 
 ## Spec / Plan Impact
-- **Spec (`spec.md`):** No breaking changes required; **Q3** reinforces that all mobile layouts—specifically including **tabs / Tabbed Browser**, translucent/glass dialogs, and floating bars—must follow the Light (white) theme with high-contrast text and icons (already within FR-04, FR-05, and Platform & Flavour Scope).
-- **Plan (`plan.md`):** Not yet created; will incorporate all four clarifications directly.
+- **spec.md:** All four answers align directly with `FR-02`, `FR-03`, `FR-04`, and the Edge Cases already documented in `.plans/spec.md`. No changes to `spec.md` are required.
+- **plan.md:** No `plan.md` exists yet for this specification. These confirmed decisions (Edit toggle button in mobile/TV bottom bars, Rotate kept in viewer mode, Back exits editing mode to viewer mode, successful Save returns to viewer mode) will govern `/plan` and `/tasks`.
 
 ## Confirmed — Ready for /tasks
-All clarification questions are answered and no spec changes are outstanding. Proceed to `/plan` (or `/tasks` if planning is skipped, though per the SDD pipeline `/plan` comes next).
+All questions are answered and no spec changes are outstanding. Ready to proceed with `/tasks` (or `/plan` first if desired).

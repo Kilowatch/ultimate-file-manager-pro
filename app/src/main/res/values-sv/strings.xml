@@ -10923,6 +10923,9 @@ Filen är för stor för att redigeras. Maximal storlek är %1$d kB.
     <string name="btn_draw_toggle">
 Växla ritläge
 </string>
+    <string name="viewer_action_draw">
+Dra
+</string>
     <string name="btn_draw_save">
 Spara bild
 </string>
