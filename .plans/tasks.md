@@ -20,7 +20,7 @@
 
 ## Polish & Testing
 - [x] [T010] Verify any matching resource overrides in `app/src/*/res/` (if found in T001) are updated consistently.
-- [ ] [T011] Run `./gradlew testGoogleDebugUnitTest` and verify all unit/Robolectric tests pass.
-- [ ] [T012] Run `./gradlew assembleGoogleDebug` to verify the Google flavour builds cleanly.
-- [ ] [T013] Run `./gradlew assembleFossDebug` to verify the FOSS flavour builds cleanly.
-- [ ] [T014] Verify non-viewer browser screens (`FileBrowserActivity`, `FileBrowserFragment`, `NetworkBrowserActivity`, `NetworkBrowserFragment`) still retain `Properties` (`FilePropertiesBottomSheet`), and manually verify Mobile & Android TV D-pad focus and readability on Image Viewer and Slideshow.
+- [x] [T011] Run `./gradlew testGoogleDebugUnitTest` and verify all unit/Robolectric tests pass.
+- [x] [T012] Run `./gradlew assembleGoogleDebug` to verify the Google flavour builds cleanly.
+- [x] [T013] Run `./gradlew assembleFossDebug` to verify the FOSS flavour builds cleanly.
+- [x] [T014] Verify non-viewer browser screens (`FileBrowserActivity`, `FileBrowserFragment`, `NetworkBrowserActivity`, `NetworkBrowserFragment`) still retain `Properties` (`FilePropertiesBottomSheet`), and manually verify Mobile & Android TV D-pad focus and readability on Image Viewer and Slideshow.

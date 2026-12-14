@@ -13,11 +13,13 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAlertDialog
 import za.kilowatch.ultimatefilemanager.R
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class ViewerInfoConsolidationTest {
 
     @Test
@@ -52,12 +54,12 @@ class ViewerInfoConsolidationTest {
         val activity = Robolectric.buildActivity(AppCompatActivity::class.java).setup().get()
         val inflater = LayoutInflater.from(activity)
 
+        assertEquals(0, activity.resources.getIdentifier("menuItemInfo", "id", activity.packageName))
+
         val viewerPopup = inflater.inflate(R.layout.popup_viewer_options_menu, null)
-        assertNull(viewerPopup.findViewById<View>(R.id.menuItemInfo))
         assertNotNull(viewerPopup.findViewById<View>(R.id.menuItemShare))
 
         val slideshowPopup = inflater.inflate(R.layout.popup_slideshow_options_menu, null)
-        assertNull(slideshowPopup.findViewById<View>(R.id.menuItemInfo))
         assertNotNull(slideshowPopup.findViewById<View>(R.id.dividerAfterPdf))
     }
 
