@@ -20532,6 +20532,51 @@ Boyuta Göre Sırala
     <string name="usage_bars_sort_prompt_keep">
 Güncelliği koru
 </string>
+
+    <!-- Local Network Access Onboarding -->
+    <string name="perm_local_network_title">
+Yerel Ağ Erişimi
+</string>
+    <string name="perm_local_network_desc">
+SMB, NFS, FTP, LAN üzerinde WebDAV ve Kablosuz ADB için Android 17+ sürümlerinde gereklidir
+</string>
+
+    <!-- Player External Audio & Unified Picker -->
+    <string name="player_add_external_audio">
+Harici Ses Ekle…
+</string>
+    <string name="player_ext_audio_mpv_hint">
+Harici ses yüklemesi bir mpv (Pro) video motoru gerektirir
+</string>
+    <string name="player_ext_audio_load_failed">
+Harici ses dosyası yüklenemedi
+</string>
+    <string name="player_picker_title">
+Dosya Kaynağını Seçin
+</string>
+    <string name="player_picker_ufm">
+UFM Tarayıcı (Yerel ve Ağ)
+</string>
+    <string name="player_picker_system">
+Sistem Dosyası Seçici
+</string>
+
+    <!-- Twin Window Root Picker -->
+    <string name="twin_root_picker_title">
+Depolama Kaynağını Seçin
+</string>
+    <string name="twin_root_picker_section_local">
+Yerel ve Harici Depolama
+</string>
+    <string name="twin_root_picker_section_network">
+Ağ Paylaşımları
+</string>
+    <string name="twin_root_picker_apps">
+Yüklü Uygulamalar
+</string>
+    <string name="twin_root_picker_select_dest_toast">
+Önce diğer bölmede bir hedef klasör seçin
+</string>
 </resources>
 
 

@@ -32,12 +32,34 @@ import za.kilowatch.ultimatefilemanager.network.LocalNetworkPermissionManager
 
 class AdbPairingActivity : AppCompatActivity() {
 
+    private var pendingLocalNetAction: (() -> Unit)? = null
+
     private val localNetworkPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
-        if (!isGranted) {
+        val action = pendingLocalNetAction
+        pendingLocalNetAction = null
+        if (isGranted) {
+            action?.invoke()
+        } else {
             Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun ensureLocalNetworkPermission(onGranted: () -> Unit) {
+        pendingLocalNetAction = onGranted
+        LocalNetworkPermissionManager.checkOrRequest(
+            activity = this,
+            launcher = localNetworkPermissionLauncher,
+            onGranted = {
+                pendingLocalNetAction = null
+                onGranted()
+            },
+            onDenied = {
+                pendingLocalNetAction = null
+                Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_SHORT).show()
+            }
+        )
     }
 
     private lateinit var adbManager: AdbManager
@@ -117,7 +139,7 @@ class AdbPairingActivity : AppCompatActivity() {
         }
 
         btnScan.setOnClickListener {
-            LocalNetworkPermissionManager.checkOrRequest(this, localNetworkPermissionLauncher, onGranted = {
+            ensureLocalNetworkPermission {
                 btnScan.isEnabled = false
                 scanProgressContainer.visibility = View.VISIBLE
                 scanProgressText.setText(R.string.scanning_0254_ips_scanned)
@@ -167,9 +189,7 @@ class AdbPairingActivity : AppCompatActivity() {
                         }
                     }
                 }
-            }, onDenied = {
-                Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_SHORT).show()
-            })
+            }
         }
 
         btnConnectNoPIN.setOnClickListener {
@@ -180,11 +200,9 @@ class AdbPairingActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             if (!LocalNetworkPermissionManager.isLoopbackAddress(host) && !LocalNetworkPermissionManager.hasPermission(this)) {
-                LocalNetworkPermissionManager.checkOrRequest(this, localNetworkPermissionLauncher, onGranted = {
+                ensureLocalNetworkPermission {
                     attemptConnection(host, port, "", txtAdbStatus, txtHeaderStatus, btnConnectNoPIN, btnConnectWithPin)
-                }, onDenied = {
-                    Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_SHORT).show()
-                })
+                }
                 return@setOnClickListener
             }
             attemptConnection(host, port, "", txtAdbStatus, txtHeaderStatus, btnConnectNoPIN, btnConnectWithPin)
@@ -203,11 +221,9 @@ class AdbPairingActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             if (!LocalNetworkPermissionManager.isLoopbackAddress(host) && !LocalNetworkPermissionManager.hasPermission(this)) {
-                LocalNetworkPermissionManager.checkOrRequest(this, localNetworkPermissionLauncher, onGranted = {
+                ensureLocalNetworkPermission {
                     attemptConnection(host, port, pin, txtAdbStatus, txtHeaderStatus, btnConnectNoPIN, btnConnectWithPin)
-                }, onDenied = {
-                    Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_SHORT).show()
-                })
+                }
                 return@setOnClickListener
             }
             attemptConnection(host, port, pin, txtAdbStatus, txtHeaderStatus, btnConnectNoPIN, btnConnectWithPin)

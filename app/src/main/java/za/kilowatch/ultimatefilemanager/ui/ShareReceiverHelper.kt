@@ -15,7 +15,15 @@ data class SharedItem(
     val uri: Uri,
     val fileName: String,
     val fileSize: Long,
-    val mimeType: String
+    val mimeType: String,
+    val inlineText: String? = null
+)
+
+data class SharedTextPayload(
+    val text: String,
+    val fileName: String,
+    val mimeType: String,
+    val sizeBytes: Long
 )
 
 /**
@@ -75,28 +83,94 @@ object ShareReceiverHelper {
     }
 
     /**
+     * Extracts plain-text share payloads (`Intent.EXTRA_TEXT` or `ClipData.Item.text`),
+     * deriving a clean filename from `EXTRA_TITLE` / `EXTRA_SUBJECT` and extension from MIME type.
+     */
+    fun extractTextPayload(intent: Intent?): SharedTextPayload? {
+        if (intent == null) return null
+        val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
+            ?: run {
+                val clip = intent.clipData
+                if (clip != null && clip.itemCount > 0) {
+                    clip.getItemAt(0)?.text?.toString()
+                } else null
+            }
+        if (text.isNullOrEmpty()) return null
+
+        val mimeType = (intent.type?.takeIf { it.isNotBlank() && it != "*/*" } ?: "text/plain")
+            .substringBefore(';').trim().ifBlank { "text/plain" }
+        val rawTitle = intent.getCharSequenceExtra(Intent.EXTRA_TITLE)?.toString()
+            ?.takeIf { it.isNotBlank() }
+            ?: intent.getCharSequenceExtra(Intent.EXTRA_SUBJECT)?.toString()
+                ?.takeIf { it.isNotBlank() }
+
+        var fileName = if (rawTitle != null) sanitizeFileName(rawTitle) else "shared_text"
+        val hasExt = fileName.contains('.') && !fileName.startsWith('.') && fileName.substringAfterLast('.').length in 1..6
+        if (!hasExt) {
+            val ext = extensionForMimeType(mimeType) ?: "txt"
+            fileName = "$fileName.$ext"
+        }
+
+        val sizeBytes = text.toByteArray(Charsets.UTF_8).size.toLong()
+        return SharedTextPayload(
+            text = text,
+            fileName = fileName,
+            mimeType = mimeType,
+            sizeBytes = sizeBytes
+        )
+    }
+
+    internal fun extensionForMimeType(mimeType: String): String? {
+        return when (mimeType.lowercase().substringBefore(';').trim()) {
+            "text/plain" -> "txt"
+            "text/csv", "text/comma-separated-values", "application/csv" -> "csv"
+            "text/markdown", "text/x-markdown" -> "md"
+            "application/json", "text/json" -> "json"
+            "text/html" -> "html"
+            "application/xml", "text/xml" -> "xml"
+            else -> try {
+                MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType)
+            } catch (_: Exception) {
+                null
+            }
+        }
+    }
+
+    /**
      * Sanitizes a proposed file name by removing characters illegal in filesystems (/ \ : * ? " < > |)
-     * and trimming whitespace.
+     * and control characters while preserving Unicode characters (e.g. en/em-dashes), spaces, and dots.
      */
     fun sanitizeFileName(name: String): String {
-        val sanitized = name.replace(Regex("[/\\\\:*?\"<>|]"), "_").trim()
+        val sanitized = name
+            .replace(Regex("[/\\\\:*?\"<>|\\u0000-\\u001F\\u007F]"), "_")
+            .trim()
+            .trimEnd('.')
+            .trim()
         return sanitized.ifBlank { "shared_file" }
     }
 
     /**
+     * Formats a duplicate filename with a space-parenthesized counter before the extension:
+     * e.g. `apps-2026-12-07.json` -> `apps-2026-12-07 (1).json`.
+     */
+    fun formatDuplicateName(fileName: String, counter: Int): String {
+        val hasExtension = fileName.contains('.') && !fileName.startsWith('.')
+        val baseName = if (hasExtension) fileName.substringBeforeLast('.') else fileName
+        val ext = if (hasExtension) ".${fileName.substringAfterLast('.')}" else ""
+        return "$baseName ($counter)$ext"
+    }
+
+    /**
      * Ensures that multiple items in an incoming batch have unique filenames
-     * (e.g. "photo.jpg", "photo_(1).jpg", "photo_(2).jpg").
+     * (e.g. "photo.jpg", "photo (1).jpg", "photo (2).jpg").
      */
     fun deduplicateItemNames(items: List<SharedItem>): List<SharedItem> {
         val usedNames = mutableSetOf<String>()
         return items.map { item ->
             var candidateName = item.fileName
-            val hasExtension = candidateName.contains('.') && !candidateName.startsWith('.')
-            val baseName = if (hasExtension) candidateName.substringBeforeLast('.') else candidateName
-            val ext = if (hasExtension) ".${candidateName.substringAfterLast('.')}" else ""
             var count = 1
             while (usedNames.contains(candidateName.lowercase())) {
-                candidateName = "${baseName}_($count)$ext"
+                candidateName = formatDuplicateName(item.fileName, count)
                 count++
             }
             usedNames.add(candidateName.lowercase())

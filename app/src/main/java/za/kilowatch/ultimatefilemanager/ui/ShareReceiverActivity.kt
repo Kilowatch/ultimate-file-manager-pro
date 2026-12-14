@@ -153,13 +153,25 @@ class ShareReceiverActivity : AppCompatActivity() {
         }
 
         val rawUris = ShareReceiverHelper.extractUris(intent)
-        if (rawUris.isEmpty()) {
-            layoutEmpty.visibility = View.VISIBLE
-            return
-        }
-
         val defaultMime = intent.type ?: "*/*"
-        sharedItems = ShareReceiverHelper.resolveAllItems(contentResolver, rawUris, defaultMime)
+        sharedItems = if (rawUris.isNotEmpty()) {
+            ShareReceiverHelper.resolveAllItems(contentResolver, rawUris, defaultMime)
+        } else {
+            val textPayload = ShareReceiverHelper.extractTextPayload(intent)
+            if (textPayload != null) {
+                listOf(
+                    SharedItem(
+                        uri = Uri.EMPTY,
+                        fileName = textPayload.fileName,
+                        fileSize = textPayload.sizeBytes,
+                        mimeType = textPayload.mimeType,
+                        inlineText = textPayload.text
+                    )
+                )
+            } else {
+                emptyList()
+            }
+        }
         if (sharedItems.isEmpty()) {
             layoutEmpty.visibility = View.VISIBLE
             return
@@ -170,14 +182,14 @@ class ShareReceiverActivity : AppCompatActivity() {
     }
 
     private fun resolveCallingApp() {
-        val callingPkg = callingPackage
-        if (callingPkg != null) {
+        val pkg = callingPackage ?: referrer?.takeIf { it.scheme == "android-app" }?.host
+        if (!pkg.isNullOrBlank()) {
             try {
                 val pm = packageManager
-                val ai = pm.getApplicationInfo(callingPkg, 0)
+                val ai = pm.getApplicationInfo(pkg, 0)
                 callingAppName = pm.getApplicationLabel(ai).toString()
             } catch (_: Exception) {
-                callingAppName = callingPkg
+                callingAppName = pkg
             }
         }
     }
@@ -215,7 +227,12 @@ class ShareReceiverActivity : AppCompatActivity() {
             btnRenameFile.visibility = View.GONE
         }
 
-        txtFileSource.text = getString(R.string.share_receive_from, callingAppName)
+        if (callingAppName.isNotBlank()) {
+            txtFileSource.text = getString(R.string.share_receive_from, callingAppName)
+            txtFileSource.visibility = View.VISIBLE
+        } else {
+            txtFileSource.visibility = View.GONE
+        }
     }
 
     private fun showRenameFileDialog() {
@@ -386,44 +403,55 @@ class ShareReceiverActivity : AppCompatActivity() {
         }
     }
 
+    private fun openItemInputStream(item: SharedItem): java.io.InputStream? {
+        return item.inlineText?.let {
+            java.io.ByteArrayInputStream(it.toByteArray(Charsets.UTF_8))
+        } ?: contentResolver.openInputStream(item.uri)
+    }
+
     private fun saveToLocal(item: SharedItem, destDirPath: String): File {
         val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(destDirPath) ||
                     za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this, destDirPath)
         if (isSaf) {
-            val nameWithoutExt = item.fileName.substringBeforeLast('.')
-            val ext = if (item.fileName.contains('.') && !item.fileName.startsWith('.')) item.fileName.substringAfterLast('.') else ""
             var finalName = item.fileName
             var counter = 1
             while (za.kilowatch.ultimatefilemanager.storage.SafTreeManager.exists(this, za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getSafChildPath(destDirPath, finalName))) {
-                finalName = if (ext.isEmpty()) "${nameWithoutExt}_($counter)" else "${nameWithoutExt}_($counter).$ext"
+                finalName = ShareReceiverHelper.formatDuplicateName(item.fileName, counter)
                 counter++
             }
             val targetSafPath = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getSafChildPath(destDirPath, finalName)
             val outStream = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openOutputStream(this, targetSafPath)
                 ?: throw java.io.IOException("Cannot open SAF output stream for $targetSafPath")
-            contentResolver.openInputStream(item.uri)?.use { input ->
+            openItemInputStream(item)?.use { input ->
                 outStream.use { output ->
                     input.copyTo(output)
                 }
-            } ?: throw java.io.IOException("Cannot read shared file: ${item.fileName}")
+            } ?: run {
+                try { outStream.close() } catch (_: Exception) {}
+                throw java.io.IOException("Cannot read shared file: ${item.fileName}")
+            }
             return File(targetSafPath)
         } else {
             val dir = File(destDirPath)
             if (!dir.exists()) dir.mkdirs()
-            val destFile = File(dir, item.fileName)
-            var uniqueFile = destFile
+            var uniqueFile = File(dir, item.fileName)
             var counter = 1
             while (uniqueFile.exists()) {
-                val nameWithoutExt = item.fileName.substringBeforeLast('.')
-                val ext = if (item.fileName.contains('.') && !item.fileName.startsWith('.')) item.fileName.substringAfterLast('.') else ""
-                uniqueFile = File(dir, if (ext.isEmpty()) "${nameWithoutExt}_($counter)" else "${nameWithoutExt}_($counter).$ext")
+                uniqueFile = File(dir, ShareReceiverHelper.formatDuplicateName(item.fileName, counter))
                 counter++
             }
-            contentResolver.openInputStream(item.uri)?.use { input ->
-                FileOutputStream(uniqueFile).use { output ->
-                    input.copyTo(output)
+            try {
+                openItemInputStream(item)?.use { input ->
+                    FileOutputStream(uniqueFile).use { output ->
+                        input.copyTo(output)
+                    }
+                } ?: throw java.io.IOException("Cannot read shared file: ${item.fileName}")
+            } catch (e: Exception) {
+                if (uniqueFile.exists() && uniqueFile.length() == 0L) {
+                    uniqueFile.delete()
                 }
-            } ?: throw java.io.IOException("Cannot read shared file: ${item.fileName}")
+                throw e
+            }
 
             // Notify MediaStore so new file is indexed immediately
             za.kilowatch.ultimatefilemanager.util.MediaScannerNotifier.scanFile(this, uniqueFile)
@@ -431,11 +459,36 @@ class ShareReceiverActivity : AppCompatActivity() {
         }
     }
 
-    private suspend fun saveToNetwork(item: SharedItem, share: NetworkShare, innerPath: String) {
-        val remoteFilePath = if (innerPath.isEmpty()) item.fileName else "$innerPath/${item.fileName}"
+    private suspend fun resolveUniqueRemoteFileName(share: NetworkShare, innerPath: String, desiredName: String): String {
+        val existingNames = try {
+            val files = when (share.type) {
+                ShareType.SMB -> za.kilowatch.ultimatefilemanager.network.SmbShareClient.listFiles(share, innerPath)
+                ShareType.FTP -> za.kilowatch.ultimatefilemanager.network.FtpShareClient.listFiles(share, innerPath)
+                ShareType.SFTP, ShareType.SCP -> za.kilowatch.ultimatefilemanager.network.SshShareClient.listFiles(share, innerPath)
+                ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.listFiles(share, innerPath)
+                ShareType.NFS -> za.kilowatch.ultimatefilemanager.network.NfsShareClient.listFiles(share, innerPath)
+                ShareType.AWS_S3, ShareType.IDRIVE_E2 -> za.kilowatch.ultimatefilemanager.network.S3ShareClient.listFiles(share, innerPath)
+                ShareType.TV -> za.kilowatch.ultimatefilemanager.network.TvShareClient.listFiles(share, innerPath)
+                else -> emptyList()
+            }
+            files.map { it.name.lowercase() }.toSet()
+        } catch (_: Exception) {
+            emptySet()
+        }
+        var candidate = desiredName
+        var counter = 1
+        while (existingNames.contains(candidate.lowercase())) {
+            candidate = ShareReceiverHelper.formatDuplicateName(desiredName, counter)
+            counter++
+        }
+        return candidate
+    }
 
+    private suspend fun saveToNetwork(item: SharedItem, share: NetworkShare, innerPath: String) {
         withContext(Dispatchers.IO) {
-            contentResolver.openInputStream(item.uri)?.use { input ->
+            val uniqueName = resolveUniqueRemoteFileName(share, innerPath, item.fileName)
+            val remoteFilePath = if (innerPath.isEmpty()) uniqueName else "$innerPath/$uniqueName"
+            openItemInputStream(item)?.use { input ->
                 when (share.type) {
                     ShareType.SMB -> {
                         za.kilowatch.ultimatefilemanager.network.SmbShareClient.openOutputStream(share, remoteFilePath)

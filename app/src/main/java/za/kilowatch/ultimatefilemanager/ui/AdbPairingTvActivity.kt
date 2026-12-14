@@ -11,6 +11,7 @@ import android.view.animation.Animation
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import za.kilowatch.ultimatefilemanager.settings.ColorblindPalette
 import za.kilowatch.ultimatefilemanager.settings.FontSizeHelper
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
@@ -28,12 +29,34 @@ import za.kilowatch.ultimatefilemanager.network.LocalNetworkPermissionManager
 
 class AdbPairingTvActivity : AppCompatActivity() {
 
+    private var pendingLocalNetAction: (() -> Unit)? = null
+
     private val localNetworkPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
-        if (!isGranted) {
+        val action = pendingLocalNetAction
+        pendingLocalNetAction = null
+        if (isGranted) {
+            action?.invoke()
+        } else {
             Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun ensureLocalNetworkPermission(onGranted: () -> Unit) {
+        pendingLocalNetAction = onGranted
+        LocalNetworkPermissionManager.checkOrRequest(
+            activity = this,
+            launcher = localNetworkPermissionLauncher,
+            onGranted = {
+                pendingLocalNetAction = null
+                onGranted()
+            },
+            onDenied = {
+                pendingLocalNetAction = null
+                Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_SHORT).show()
+            }
+        )
     }
 
     companion object {
@@ -80,13 +103,17 @@ class AdbPairingTvActivity : AppCompatActivity() {
 
         if (isLocalElevatedMode) {
             pinContainer.visibility = View.VISIBLE
-            lifecycleScope.launch {
-                za.kilowatch.ultimatefilemanager.network.LocalAdbDiscovery
-                    .observePairingService(applicationContext)
-                    .collect { endpoint ->
-                        editHost?.setText(endpoint.host)
-                        editPort?.setText(endpoint.port.toString())
+            if (LocalNetworkPermissionManager.hasPermission(this)) {
+                lifecycleScope.launch {
+                    repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+                        za.kilowatch.ultimatefilemanager.network.LocalAdbDiscovery
+                            .observePairingService(applicationContext)
+                            .collect { endpoint ->
+                                editHost?.setText(endpoint.host)
+                                editPort?.setText(endpoint.port.toString())
+                            }
                     }
+                }
             }
         }
 
@@ -120,7 +147,7 @@ class AdbPairingTvActivity : AppCompatActivity() {
         }
 
         btnScan.setOnClickListener {
-            LocalNetworkPermissionManager.checkOrRequest(this, localNetworkPermissionLauncher, onGranted = {
+            ensureLocalNetworkPermission {
                 btnScan.isEnabled = false
                 scanProgressContainer.visibility = View.VISIBLE
                 scanProgressText.setText(R.string.scanning_0254_ips_scanned)
@@ -169,9 +196,7 @@ class AdbPairingTvActivity : AppCompatActivity() {
                         }
                     }
                 }
-            }, onDenied = {
-                Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_SHORT).show()
-            })
+            }
         }
 
         btnTogglePIN.setOnClickListener {
@@ -188,11 +213,9 @@ class AdbPairingTvActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             if (!LocalNetworkPermissionManager.isLoopbackAddress(host) && !LocalNetworkPermissionManager.hasPermission(this)) {
-                LocalNetworkPermissionManager.checkOrRequest(this, localNetworkPermissionLauncher, onGranted = {
+                ensureLocalNetworkPermission {
                     attemptConnection(host, port, "", txtAdbStatus, txtHeaderStatus, btnConnectNoPIN, btnConnectWithPin)
-                }, onDenied = {
-                    Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_SHORT).show()
-                })
+                }
                 return@setOnClickListener
             }
             attemptConnection(host, port, "", txtAdbStatus, txtHeaderStatus, btnConnectNoPIN, btnConnectWithPin)
@@ -211,11 +234,9 @@ class AdbPairingTvActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             if (!LocalNetworkPermissionManager.isLoopbackAddress(host) && !LocalNetworkPermissionManager.hasPermission(this)) {
-                LocalNetworkPermissionManager.checkOrRequest(this, localNetworkPermissionLauncher, onGranted = {
+                ensureLocalNetworkPermission {
                     attemptConnection(host, port, pin, txtAdbStatus, txtHeaderStatus, btnConnectNoPIN, btnConnectWithPin)
-                }, onDenied = {
-                    Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_SHORT).show()
-                })
+                }
                 return@setOnClickListener
             }
             attemptConnection(host, port, pin, txtAdbStatus, txtHeaderStatus, btnConnectNoPIN, btnConnectWithPin)

@@ -591,32 +591,121 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
     }
 
     override fun addExternalSubtitle(pathOrUri: String, isUri: Boolean) {
+        addExternalTrack(
+            mpvCommand = "sub-add",
+            pathOrUri = pathOrUri,
+            isUri = isUri,
+            tempPrefix = "mpv_ext_sub_",
+            allowedExtensions = setOf("srt", "ass", "ssa", "vtt", "sub", "sup", "idx", "smi"),
+            defaultExt = "srt",
+            maxBytes = 16L * 1024L * 1024L,
+            successResId = za.kilowatch.ultimatefilemanager.R.string.player_ext_sub_loaded,
+            failureResId = null
+        )
+    }
+
+    override fun addExternalAudio(pathOrUri: String, isUri: Boolean) {
+        addExternalTrack(
+            mpvCommand = "audio-add",
+            pathOrUri = pathOrUri,
+            isUri = isUri,
+            tempPrefix = "mpv_ext_audio_",
+            allowedExtensions = setOf("mp3", "aac", "m4a", "flac", "ogg", "opus", "ac3", "dts", "wav", "wma", "mka"),
+            defaultExt = "mka",
+            maxBytes = 512L * 1024L * 1024L,
+            successResId = null,
+            failureResId = za.kilowatch.ultimatefilemanager.R.string.player_ext_audio_load_failed
+        )
+    }
+
+    private fun addExternalTrack(
+        mpvCommand: String,
+        pathOrUri: String,
+        isUri: Boolean,
+        tempPrefix: String,
+        allowedExtensions: Set<String>,
+        defaultExt: String,
+        maxBytes: Long,
+        successResId: Int?,
+        failureResId: Int?
+    ) {
         if (!initialized) return
         val trimmed = pathOrUri.trim()
-        if (isUri && trimmed.startsWith("content://")) {
-            ioExecutor.execute {
-                val tempPath = copyContentUriToTempSub(Uri.parse(trimmed)) ?: return@execute
-                mainHandler.post {
-                    if (!initialized) return@post
-                    MpvNativeBridge.command("sub-add", tempPath, "select")
-                    mainHandler.postDelayed({ refreshTracksAndChapters() }, 250L)
+        if ((isUri || trimmed.startsWith("content://")) && trimmed.startsWith("content://")) {
+            try {
+                ioExecutor.execute {
+                    val tempPath = copyContentUriToTempFile(
+                        Uri.parse(trimmed), tempPrefix, allowedExtensions, defaultExt, maxBytes
+                    )
+                    mainHandler.post {
+                        if (!initialized) {
+                            if (tempPath != null) File(tempPath).delete()
+                            return@post
+                        }
+                        if (tempPath == null) {
+                            failureResId?.let {
+                                android.widget.Toast.makeText(appContext, it, android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                            return@post
+                        }
+                        val rc = MpvNativeBridge.command(mpvCommand, tempPath, "select")
+                        if (rc < 0) {
+                            failureResId?.let {
+                                android.widget.Toast.makeText(appContext, it, android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                        } else {
+                            successResId?.let {
+                                android.widget.Toast.makeText(appContext, it, android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                        mainHandler.postDelayed({ refreshTracksAndChapters() }, 250L)
+                    }
                 }
+            } catch (_: java.util.concurrent.RejectedExecutionException) {
+                // Engine released concurrently
             }
         } else if (trimmed.startsWith("http://127.0.0.1:")) {
-            MpvNativeBridge.command("sub-add", trimmed, "select")
+            val rc = MpvNativeBridge.command(mpvCommand, trimmed, "select")
+            if (rc < 0) {
+                failureResId?.let {
+                    android.widget.Toast.makeText(appContext, it, android.widget.Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                successResId?.let {
+                    android.widget.Toast.makeText(appContext, it, android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
             mainHandler.postDelayed({ refreshTracksAndChapters() }, 250L)
         } else if (!trimmed.contains("://") && trimmed.startsWith("/") && File(trimmed).isFile) {
-            MpvNativeBridge.command("sub-add", File(trimmed).canonicalPath, "select")
+            val rc = MpvNativeBridge.command(mpvCommand, File(trimmed).canonicalPath, "select")
+            if (rc < 0) {
+                failureResId?.let {
+                    android.widget.Toast.makeText(appContext, it, android.widget.Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                successResId?.let {
+                    android.widget.Toast.makeText(appContext, it, android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
             mainHandler.postDelayed({ refreshTracksAndChapters() }, 250L)
+        } else {
+            failureResId?.let {
+                android.widget.Toast.makeText(appContext, it, android.widget.Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
-    private fun copyContentUriToTempSub(uri: Uri): String? {
+    private fun copyContentUriToTempFile(
+        uri: Uri,
+        tempPrefix: String,
+        allowedExtensions: Set<String>,
+        defaultExt: String,
+        maxBytes: Long
+    ): String? {
         var out: File? = null
         return try {
-            val ext = resolveSubtitleExtension(uri)
-            out = File.createTempFile("mpv_ext_sub_", ".$ext", appContext.cacheDir)
-            val maxBytes = 16L * 1024L * 1024L // 16 MB subtitle safety cap
+            val ext = resolveExtensionForUri(uri, allowedExtensions, defaultExt)
+            out = File.createTempFile(tempPrefix, ".$ext", appContext.cacheDir)
             appContext.contentResolver.openInputStream(uri)?.use { input ->
                 out.outputStream().use { output ->
                     val buf = ByteArray(8192)
@@ -626,7 +715,7 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                         if (n <= 0) break
                         total += n
                         if (total > maxBytes) {
-                            throw java.io.IOException("Subtitle file exceeds 16 MB limit")
+                            throw java.io.IOException("External track exceeds size limit")
                         }
                         output.write(buf, 0, n)
                     }
@@ -643,19 +732,22 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
         }
     }
 
-    private fun resolveSubtitleExtension(uri: Uri): String {
-        val allowed = setOf("srt", "ass", "ssa", "vtt", "sub", "sup", "idx")
+    private fun resolveExtensionForUri(
+        uri: Uri,
+        allowedExtensions: Set<String>,
+        defaultExt: String
+    ): String {
         try {
             appContext.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
                 if (c.moveToFirst()) {
                     val name = c.getString(0) ?: ""
                     val ext = name.substringAfterLast('.', "").lowercase(Locale.ROOT)
-                    if (ext in allowed) return ext
+                    if (ext in allowedExtensions) return ext
                 }
             }
         } catch (_: Exception) {}
         val segExt = uri.lastPathSegment?.substringAfterLast('.', "")?.lowercase(Locale.ROOT) ?: ""
-        return if (segExt in allowed) segExt else "srt"
+        return if (segExt in allowedExtensions) segExt else defaultExt
     }
 
     override fun setAudioDelayMs(delayMs: Long) {

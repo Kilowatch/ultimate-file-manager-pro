@@ -106,6 +106,7 @@ class StandardVideoEngine(
     override fun selectSubtitleTrack(trackId: Int?) {}
     override fun selectSecondarySubtitleTrack(trackId: Int?) {}
     override fun addExternalSubtitle(pathOrUri: String, isUri: Boolean) {}
+    override fun addExternalAudio(pathOrUri: String, isUri: Boolean) {}
 
     override fun setAudioDelayMs(delayMs: Long) {}
     override fun setSubtitleDelayMs(delayMs: Long) {}

@@ -248,9 +248,22 @@ object SafTreeManager {
                     else -> "primary:$cleanSub"
                 }
                 val docUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, targetDocId)
-                treeUriCache[norm] = treeUri
-                docIdCache[norm] = targetDocId
-                docUriCache[norm] = docUri
+                // Only cache if the document actually exists; speculative URIs for non-existent files
+                // must not pollute docUriCache before createFile() runs.
+                val docExists = try {
+                    context.contentResolver.query(
+                        docUri,
+                        arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID),
+                        null, null, null
+                    )?.use { it.moveToFirst() } == true
+                } catch (_: Exception) {
+                    false
+                }
+                if (docExists) {
+                    treeUriCache[norm] = treeUri
+                    docIdCache[norm] = targetDocId
+                    docUriCache[norm] = docUri
+                }
                 return Pair(treeUri, targetDocId)
             }
 
@@ -408,7 +421,9 @@ object SafTreeManager {
 
         val (treeUri, docId) = resolveTreeAndDocId(context, norm) ?: return null
         val docUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, docId)
-        docUriCache[norm] = docUri
+        if (treeUri.authority != "com.android.externalstorage.documents") {
+            docUriCache[norm] = docUri
+        }
         return docUri
     }
 
@@ -851,7 +866,16 @@ object SafTreeManager {
         val parentDocUri = getDocumentUriForPath(context, norm) ?: return null
         val effectiveMime = if (mimeType == "*/*" || mimeType.isEmpty()) {
             val ext = name.substringAfterLast('.', "").lowercase()
-            android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "application/octet-stream"
+            when (ext) {
+                "txt" -> "text/plain"
+                "csv" -> "text/csv"
+                "md" -> "text/markdown"
+                "json" -> "application/json"
+                "srt" -> "application/x-subrip"
+                "vtt" -> "text/vtt"
+                else -> android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)
+                    ?: "application/octet-stream"
+            }
         } else mimeType
 
         return try {

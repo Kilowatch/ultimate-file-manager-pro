@@ -20532,6 +20532,51 @@ HDR-тонирование
     <string name="usage_bars_sort_prompt_keep">
 Будьте в курсе
 </string>
+
+    <!-- Local Network Access Onboarding -->
+    <string name="perm_local_network_title">
+Доступ к локальной сети
+</string>
+    <string name="perm_local_network_desc">
+Требуется на Android 17+ для SMB, NFS, FTP, WebDAV в локальной сети и беспроводного ADB.
+</string>
+
+    <!-- Player External Audio & Unified Picker -->
+    <string name="player_add_external_audio">
+Добавить внешнее аудио…
+</string>
+    <string name="player_ext_audio_mpv_hint">
+Для загрузки внешнего звука требуется видеодвижок mpv (Pro).
+</string>
+    <string name="player_ext_audio_load_failed">
+Не удалось загрузить внешний аудиофайл
+</string>
+    <string name="player_picker_title">
+Выберите источник файла
+</string>
+    <string name="player_picker_ufm">
+Браузер UFM (локальный и сетевой)
+</string>
+    <string name="player_picker_system">
+Средство выбора системных файлов
+</string>
+
+    <!-- Twin Window Root Picker -->
+    <string name="twin_root_picker_title">
+Выберите источник хранилища
+</string>
+    <string name="twin_root_picker_section_local">
+Локальное и внешнее хранилище
+</string>
+    <string name="twin_root_picker_section_network">
+Сетевые ресурсы
+</string>
+    <string name="twin_root_picker_apps">
+Установленные приложения
+</string>
+    <string name="twin_root_picker_select_dest_toast">
+Сначала выберите папку назначения на другой панели.
+</string>
 </resources>
 
 

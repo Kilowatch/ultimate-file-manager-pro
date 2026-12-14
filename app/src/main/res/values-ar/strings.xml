@@ -20534,6 +20534,51 @@ MPV برو
     <string name="usage_bars_sort_prompt_keep">
 حافظ على التيار
 </string>
+
+    <!-- Local Network Access Onboarding -->
+    <string name="perm_local_network_title">
+الوصول إلى الشبكة المحلية
+</string>
+    <string name="perm_local_network_desc">
+مطلوب على Android 17+ لـ SMB وNFS وFTP وWebDAV على LAN وWireless ADB
+</string>
+
+    <!-- Player External Audio & Unified Picker -->
+    <string name="player_add_external_audio">
+إضافة صوت خارجي...
+</string>
+    <string name="player_ext_audio_mpv_hint">
+يتطلب تحميل الصوت الخارجي محرك فيديو mpv (Pro).
+</string>
+    <string name="player_ext_audio_load_failed">
+لا يمكن تحميل ملف صوتي خارجي
+</string>
+    <string name="player_picker_title">
+اختر مصدر الملف
+</string>
+    <string name="player_picker_ufm">
+متصفح UFM (المحلي والشبكة)
+</string>
+    <string name="player_picker_system">
+منتقي ملفات النظام
+</string>
+
+    <!-- Twin Window Root Picker -->
+    <string name="twin_root_picker_title">
+حدد مصدر التخزين
+</string>
+    <string name="twin_root_picker_section_local">
+التخزين المحلي والخارجي
+</string>
+    <string name="twin_root_picker_section_network">
+مشاركات الشبكة
+</string>
+    <string name="twin_root_picker_apps">
+التطبيقات المثبتة
+</string>
+    <string name="twin_root_picker_select_dest_toast">
+حدد المجلد الوجهة في الجزء الآخر أولاً
+</string>
 </resources>
 
 

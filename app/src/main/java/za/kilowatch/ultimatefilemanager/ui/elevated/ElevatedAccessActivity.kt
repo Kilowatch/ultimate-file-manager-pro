@@ -183,14 +183,45 @@ class ElevatedAccessActivity : AppCompatActivity() {
     /** The manager the hero panel currently describes. Kept so its button knows its target. */
     private var heroState: ManagerState? = null
 
+    private var pendingLocalNetAction: (() -> Unit)? = null
+    private var mobileReconnectJob: kotlinx.coroutines.Job? = null
+
     private val notificationPermissionLauncher = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
-            launchMobileWirelessPairing()
+            ensureLocalNetworkPermission { launchMobileWirelessPairing() }
         } else {
             Toast.makeText(this, R.string.elevated_ufm_notif_permission_rationale, Toast.LENGTH_LONG).show()
         }
+    }
+
+    private val localNetworkPermissionLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val action = pendingLocalNetAction
+        pendingLocalNetAction = null
+        if (granted) {
+            action?.invoke()
+        } else {
+            Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun ensureLocalNetworkPermission(onGranted: () -> Unit) {
+        pendingLocalNetAction = onGranted
+        za.kilowatch.ultimatefilemanager.network.LocalNetworkPermissionManager.checkOrRequest(
+            activity = this,
+            launcher = localNetworkPermissionLauncher,
+            onGranted = {
+                pendingLocalNetAction = null
+                onGranted()
+            },
+            onDenied = {
+                pendingLocalNetAction = null
+                Toast.makeText(this, R.string.toast_local_network_permission_required, Toast.LENGTH_SHORT).show()
+            }
+        )
     }
 
     /**
@@ -298,7 +329,8 @@ class ElevatedAccessActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         // If UFM Built-in is paired & enabled, lazily try connecting when returning from Settings
-        if (za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isPaired(this) &&
+        if (za.kilowatch.ultimatefilemanager.network.LocalNetworkPermissionManager.hasPermission(this) &&
+            za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isPaired(this) &&
             ElevatedAccessPreferenceManager.isLocalAdbEnabled(this) &&
             !za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isConnected()
         ) {
@@ -799,7 +831,7 @@ class ElevatedAccessActivity : AppCompatActivity() {
 
     private fun startLocalAdbPairing() {
         if (isTv) {
-            startTvDirectLocalAdb()
+            ensureLocalNetworkPermission { startTvDirectLocalAdb() }
             return
         }
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
@@ -811,7 +843,7 @@ class ElevatedAccessActivity : AppCompatActivity() {
             notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             return
         }
-        launchMobileWirelessPairing()
+        ensureLocalNetworkPermission { launchMobileWirelessPairing() }
     }
 
     private fun startTvDirectLocalAdb() {
@@ -869,20 +901,27 @@ class ElevatedAccessActivity : AppCompatActivity() {
 
     private fun reconnectLocalAdb() {
         if (isTv) {
-            startTvDirectLocalAdb()
+            ensureLocalNetworkPermission { startTvDirectLocalAdb() }
             return
         }
-        ElevatedAccessPreferenceManager.setLocalAdbEnabled(this, true)
-        lifecycleScope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.ensureConnected(applicationContext)
+        ensureLocalNetworkPermission {
+            if (mobileReconnectJob?.isActive == true) return@ensureLocalNetworkPermission
+            ElevatedAccessPreferenceManager.setLocalAdbEnabled(this, true)
+            mobileReconnectJob = lifecycleScope.launch {
+                try {
+                    val ok = withContext(Dispatchers.IO) {
+                        za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.ensureConnected(applicationContext)
+                    }
+                    Toast.makeText(
+                        this@ElevatedAccessActivity,
+                        if (ok) R.string.elevated_ufm_reconnected_toast else R.string.elevated_ufm_reconnect_failed_toast,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    refresh()
+                } finally {
+                    mobileReconnectJob = null
+                }
             }
-            Toast.makeText(
-                this@ElevatedAccessActivity,
-                if (ok) R.string.elevated_ufm_reconnected_toast else R.string.elevated_ufm_reconnect_failed_toast,
-                Toast.LENGTH_SHORT
-            ).show()
-            refresh()
         }
     }
 

@@ -20532,6 +20532,51 @@ Zip &amp; Encrypt
     <string name="usage_bars_sort_prompt_keep">
 Будьте в курсі
 </string>
+
+    <!-- Local Network Access Onboarding -->
+    <string name="perm_local_network_title">
+Доступ до локальної мережі
+</string>
+    <string name="perm_local_network_desc">
+Потрібен на Android 17+ для SMB, NFS, FTP, WebDAV у локальній мережі та бездротового ADB
+</string>
+
+    <!-- Player External Audio & Unified Picker -->
+    <string name="player_add_external_audio">
+Додати зовнішній аудіо…
+</string>
+    <string name="player_ext_audio_mpv_hint">
+Для завантаження зовнішнього аудіо потрібен відеопроцесор mpv (Pro).
+</string>
+    <string name="player_ext_audio_load_failed">
+Не вдалося завантажити зовнішній аудіофайл
+</string>
+    <string name="player_picker_title">
+Виберіть Джерело файлу
+</string>
+    <string name="player_picker_ufm">
+Браузер UFM (локальний і мережевий)
+</string>
+    <string name="player_picker_system">
+Вибір системних файлів
+</string>
+
+    <!-- Twin Window Root Picker -->
+    <string name="twin_root_picker_title">
+Виберіть Джерело зберігання
+</string>
+    <string name="twin_root_picker_section_local">
+Локальна та зовнішня пам\'ять
+</string>
+    <string name="twin_root_picker_section_network">
+Спільний доступ до мережі
+</string>
+    <string name="twin_root_picker_apps">
+Встановлені програми
+</string>
+    <string name="twin_root_picker_select_dest_toast">
+Спочатку виберіть папку призначення на іншій панелі
+</string>
 </resources>
 
 

@@ -20531,6 +20531,51 @@ HDR 色调映射
     <string name="usage_bars_sort_prompt_keep">
 保持最新状态
 </string>
+
+    <!-- Local Network Access Onboarding -->
+    <string name="perm_local_network_title">
+本地网络访问
+</string>
+    <string name="perm_local_network_desc">
+Android 17+ 上需要 SMB、NFS、FTP、LAN 上的 WebDAV 和无线 ADB
+</string>
+
+    <!-- Player External Audio & Unified Picker -->
+    <string name="player_add_external_audio">
+添加外部音频...
+</string>
+    <string name="player_ext_audio_mpv_hint">
+外部音频加载需要 mpv (Pro) 视频引擎
+</string>
+    <string name="player_ext_audio_load_failed">
+无法加载外部音频文件
+</string>
+    <string name="player_picker_title">
+选择文件源
+</string>
+    <string name="player_picker_ufm">
+UFM 浏览器（本地和网络）
+</string>
+    <string name="player_picker_system">
+系统文件选择器
+</string>
+
+    <!-- Twin Window Root Picker -->
+    <string name="twin_root_picker_title">
+选择存储源
+</string>
+    <string name="twin_root_picker_section_local">
+本地和外部存储
+</string>
+    <string name="twin_root_picker_section_network">
+网络共享
+</string>
+    <string name="twin_root_picker_apps">
+已安装的应用程序
+</string>
+    <string name="twin_root_picker_select_dest_toast">
+首先在另一个窗格中选择目标文件夹
+</string>
 </resources>
 
 

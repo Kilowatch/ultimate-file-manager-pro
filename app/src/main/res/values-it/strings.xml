@@ -20482,6 +20482,51 @@ Ordina per dimensione
     <string name="usage_bars_sort_prompt_keep">
 Tieniti aggiornato
 </string>
+
+    <!-- Local Network Access Onboarding -->
+    <string name="perm_local_network_title">
+Accesso alla rete locale
+</string>
+    <string name="perm_local_network_desc">
+Richiesto su Android 17+ per SMB, NFS, FTP, WebDAV su LAN e ADB wireless
+</string>
+
+    <!-- Player External Audio & Unified Picker -->
+    <string name="player_add_external_audio">
+Aggiungi audio esterno...
+</string>
+    <string name="player_ext_audio_mpv_hint">
+Il caricamento dell\'audio esterno richiede un motore video mpv (Pro).
+</string>
+    <string name="player_ext_audio_load_failed">
+Impossibile caricare il file audio esterno
+</string>
+    <string name="player_picker_title">
+Scegli Origine file
+</string>
+    <string name="player_picker_ufm">
+Browser UFM (locale e rete)
+</string>
+    <string name="player_picker_system">
+Selettore file di sistema
+</string>
+
+    <!-- Twin Window Root Picker -->
+    <string name="twin_root_picker_title">
+Seleziona Origine di archiviazione
+</string>
+    <string name="twin_root_picker_section_local">
+Archiviazione locale ed esterna
+</string>
+    <string name="twin_root_picker_section_network">
+Condivisioni di rete
+</string>
+    <string name="twin_root_picker_apps">
+App installate
+</string>
+    <string name="twin_root_picker_select_dest_toast">
+Seleziona prima una cartella di destinazione nell\'altro riquadro
+</string>
 </resources>
 
 

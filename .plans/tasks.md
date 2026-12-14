@@ -1,21 +1,39 @@
-# Task List: Multi-Selection File Info Location & Recent Files Details
+# Task List: User-Reported Fixes & Player Enhancements (v2.3.1 Feedback)
 
 ## Setup
-- [x] [T001] [P] Add new English string resources (`properties_location_multiple`, `properties_selected_files_header`, `properties_more_items_count`) to `app/src/main/res/values/strings.xml` — required by layouts and `FilePropertiesBottomSheet` (no existing strings modified).
-- [x] [T002] Verify no conflicting overrides exist for `dialog_file_properties.xml` or `properties_*` strings across all flavour source sets (`app/src/foss/res/`, `app/src/amazon/res/`, `app/src/google/res/`).
+- [x] [T001] Add new English string resources to `app/src/main/res/values/strings.xml` for Local Network Access onboarding (`perm_local_network_title`, `perm_local_network_desc`), external audio / picker options (`player_add_external_audio`, `player_ext_audio_mpv_hint`, `player_picker_title`, `player_picker_ufm`, `player_picker_system`), and Twin Window root picker (`twin_root_picker_title`, `twin_root_picker_section_local`, `twin_root_picker_section_network`, `twin_root_picker_section_cloud`, `twin_root_picker_apps`), and check `app/src/*/res/` (including `app/src/foss/res/`) for any overriding resource keys.
 
 ## Foundation
-- [x] [T003] [P] Implement pure location resolution helpers (`extractParentPath(path, isNetwork)` and `resolveMultiLocationDisplay(filePaths, isNetwork)`) in `FilePropertiesBottomSheet.kt` (free of `android.util.Log` / `Context`) handling local filesystem paths, SAF `content://` URIs, and network paths.
-- [x] [T004] Add `ARG_IS_RECENT_FILES` (`isRecentFiles: Boolean = false`) and `MAX_RECENT_DETAIL_ITEMS = 100` to `FilePropertiesBottomSheet.kt`, and update `newInstanceForLocalFiles(files, isRecentFiles = false)` so `ARG_PARENT_PATH` is only set when all files share the same parent.
+- [x] [T002] [P] Extend `LocalNetworkPermissionManager.kt` with `extractHost(hostOrUrl)` and `isLocalOrLanHost(hostOrUrl)` (supporting URL parsing, private IPv4 ranges, link-local, `.local`/`.lan`/`.home`, single-label hostnames, and IPv6 ULA/link-local while excluding loopback) — blocking for WebDAV & onboarding.
+- [x] [T003] [P] Extend `ShareReceiverHelper.kt` with `SharedTextPayload`, `extractTextPayload(intent)` (reading `Intent.EXTRA_TEXT` / `ClipData.Item.text` + `EXTRA_SUBJECT` / `EXTRA_TITLE` + MIME extension fallback), updated `sanitizeFileName()` preserving Unicode dashes/dots, and `formatDuplicateName(fileName, counter)` (`name (1).ext`) — blocking for `ShareReceiverActivity`.
+- [x] [T004] [P] Fix `SafTreeManager.getDocumentUriForPath()` so `docUriCache[norm]` is only populated when the document actually exists, and ensure `openOutputStream()` handles unmapped MIME extensions (`.md`, `.csv`) cleanly.
+- [x] [T005] [P] Add `addExternalAudio(pathOrUri: String, isUri: Boolean = false)` to `VideoPlaybackEngine.kt` and `StandardVideoEngine.kt` (no-op), and implement it in `MpvVideoEngine.kt` via `MpvNativeBridge.command("audio-add", resolvedPath, "select")` (handling `content://` temp copy, `http://127.0.0.1:` proxy URLs, and local paths, plus `refreshTracksAndChapters()` and non-fatal error callback).
 
 ## Feature Implementation
-- [x] [T005] Create `app/src/main/res/layout/item_property_recent_file.xml` for a single file row (icon, filename, parent folder path, size + modified date/time) using `@drawable/bg_btn_icon_frosted`.
-- [x] [T006] Update `app/src/main/res/layout/dialog_file_properties.xml` to add `android:id="@+id/scrollPropertiesRoot"`, `android:scrollbars="vertical"`, `android:fadeScrollbars="true"` on the root `NestedScrollView`, and add `layoutRecentFilesDetails` (`visibility="gone"`) with divider, `lblRecentFilesDetails`, `containerRecentFilesList`, and `txtRecentFilesMoreCount`.
-- [x] [T007] [P] Update `FilePropertiesBottomSheet.kt` multi-selection branch (`setupWindowsProperties()`) to use `resolveMultiLocationDisplay(filePaths, isNetwork)` for `txtLocationValue` (displaying `R.string.properties_location_multiple` when `null`) and call `populateRecentFilesBreakdown()` when `isRecentFiles && count > 1` (capped at 100 items with `txtRecentFilesMoreCount` for overflow).
-- [x] [T008] Add Android TV D-pad focus and contrast handling in `FilePropertiesBottomSheet.kt` for `item_property_recent_file` rows (`selector_tv_item_row`, `isFocusable = true`, focus-change dark/white text & icon contrast) and D-pad vertical scrolling on `scrollPropertiesRoot`.
-- [x] [T009] Update both `FilePropertiesBottomSheet.newInstanceForLocalFiles(selected)` calls in `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/recents/RecentFilesActivity.kt` (mobile `showFileToolsSheet` and TV `showTvActionDialog`) to pass `isRecentFiles = true`.
+
+### Area 1: Local Network Access & Onboarding
+- [x] [T006] Add `local_network` `PermissionItem` (`isOptional = true`, gated by `LocalNetworkPermissionManager.isEnforced()` for Android 17+ / API 37+) in `PermissionItem.kt`, and handle it in `WelcomeActivity.kt` (`checkPermissionStatus`, `requestPermissionForItem`).
+- [x] [T007] Gate `WebDavSetupActivity.kt` `attemptConnect(...)` with `LocalNetworkPermissionManager.checkOrRequest(...)` for local/LAN hosts before `WebDavShareClient.verifyConnection`, and also prompt with retry on connection timeout/unreachable errors if `!isLoopbackAddress(host) && !hasPermission(this)`.
+- [x] [T008] Gate `ElevatedAccessActivity.kt` (`startLocalAdbPairing()`, `reconnectLocalAdb()`, and `onCreate` auto-connect) with `LocalNetworkPermissionManager.checkOrRequest(...)` before starting `LocalAdbPairingService` or `LocalElevatedAdbManager`.
+- [x] [T009] Update `AdbPairingActivity.kt` and `AdbPairingTvActivity.kt` to store `pendingLocalNetAction` so granting permission via the OS dialog immediately runs the pending Scan/Connect action, and gate `AdbPairingTvActivity.onCreate` `LocalAdbDiscovery.observePairingService` with `LocalNetworkPermissionManager.hasPermission(this)`.
+
+### Area 2: "Save to…" (`ShareReceiverActivity`)
+- [x] [T010] Update `ShareReceiverActivity.kt` `extractShareIntent()` to accept `ShareReceiverHelper.extractTextPayload(intent)` when no stream URI is present, always populate `layoutFileInfo` (`showFileInfo`), improve `resolveCallingApp()` with `referrer` fallback (hiding `txtFileSource` when unknown), and update `saveToLocal()` and `saveToNetwork()` to auto-rename collisions using `ShareReceiverHelper.formatDuplicateName(name, counter)` (`name (1).ext`).
+
+### Area 3: Internal Player (mpv Pro) — External Subtitles & Audio
+- [x] [T011] Update `PlayerQuickMenuDialog.kt` (`Listener.onAddExternalAudio()` and Section 5 action row) to expose "Add External Audio" alongside "Add External Subtitle".
+- [x] [T012] Update `UFMPlayerActivity.kt` to add `unifiedMediaPickerLauncher` (`StorageBrowserActivity` with `EXTRA_PICKER_MODE = true` and `EXTRA_PICKER_EXTENSIONS` for Local + Network/Cloud browsing, plus optional System Picker fallback), wire `onAddExternalAudio()` and `onAddExternalSubtitle()`, and add "Add External Audio…" / "Add External Subtitle…" rows directly in `showTrackSheet(MODE_AUDIO / MODE_SUBTITLE)` with full Android TV Focused/Selected/Unfocused readability compliance.
+
+### Area 4: Internal Player — Landscape Menu Button Insets
+- [x] [T013] Fix `UFMPlayerActivity.kt` `initViews()` window insets listener on `topBar` to apply `max(systemBars.left, cutout.left) + dp(16)` on the left and `max(systemBars.right, cutout.right) + dp(16)` on the right (plus `max(systemBars.top, cutout.top) + dp(8)` on top), and call `ViewCompat.requestApplyInsets(mainView)` after `onConfigurationChanged` re-inflates the layout.
+
+### Area 5: Twin Window — Independent Pane Navigation
+- [x] [T014] Create `TwinPaneRootPickerFragment.kt` and its Mobile (`fragment_twin_pane_root_picker.xml`) and Android TV (`fragment_twin_pane_root_picker_tv.xml`) layouts listing Local/SD/USB/SAF volumes, saved Network Shares, Online Cloud Storages, and Apps, following `UFMStandard` and Android TV Focus/Unfocused Readability Standards.
+- [x] [T015] Add `var onNavigateAtRoot: (() -> Unit)? = null` to `FileBrowserFragment.kt` and `NetworkBrowserFragment.kt` and invoke it instead of `activity?.onBackPressedDispatcher?.onBackPressed()` when `isTwinWindow && onNavigateAtRoot != null` and `handleBackPress()` returns `false`.
+- [x] [T016] Wire `fragment.onNavigateAtRoot = { showInPaneRootPicker(index) }` in `TwinWindowActivity.kt` (`setupLocalPane`, `setupNetworkPane`), implement `showInPaneRootPicker(paneIndex)`, preserve pending Copy/Move "Paste Here (N)" state across pane switches, and guard `onStop()` / `onActionRequested()` when a pane is showing `TwinPaneRootPickerFragment`.
 
 ## Polish & Testing
-- [x] [T010] [P] Create `app/src/test/java/za/kilowatch/ultimatefilemanager/storage/FilePropertiesLocationTest.kt` (plain JUnit 4) covering same-folder, multi-folder, network, SAF `content://` URI, empty/root, and single-item cases; verify the test fails against the old first-item-parent behavior before trusting the green pass.
-- [x] [T011] Run unit tests (`./gradlew testGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.storage.FilePropertiesLocationTest"`) and verify builds one by one (`./gradlew assembleGoogleDebug`, then `./gradlew assembleFossDebug`).
-- [x] [T012] Run `python -u translate_strings.py verify` to sync translations.
+- [x] [T017] Write unit tests `ShareReceiverHelperTest` (text payload extraction, Unicode filename sanitization, `name (1).ext` duplicate formatting) and `LocalNetworkPermissionManagerTest` (`extractHost`, `isLocalOrLanHost`), verify they fail against the pre-fix behavior before confirming green passes, and run `./gradlew testFossDebugUnitTest`.
+- [x] [T018] Build and verify compilation across flavours sequentially: run `./gradlew assembleFossDebug`, then run `./gradlew assembleGoogleDebug`.
+- [x] [T019] Update `CHANGELOG.md` under the current top version header (no version bump) with batched `### Added` and `### Fixed` entries.
+- [x] [T020] Run `python -u translate_strings.py verify` to sync translations.

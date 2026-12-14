@@ -264,6 +264,7 @@ interface VideoPlaybackEngine {
     fun selectSubtitleTrack(trackId: Int?)
     fun selectSecondarySubtitleTrack(trackId: Int?)
     fun addExternalSubtitle(pathOrUri: String, isUri: Boolean = false)
+    fun addExternalAudio(pathOrUri: String, isUri: Boolean = false)
 
     fun setAudioDelayMs(delayMs: Long)
     fun setSubtitleDelayMs(delayMs: Long)

@@ -20533,6 +20533,51 @@ UFM 暗号化 (.ufmenc) ファイルが選択されていません
     <string name="usage_bars_sort_prompt_keep">
 最新の状態を維持する
 </string>
+
+    <!-- Local Network Access Onboarding -->
+    <string name="perm_local_network_title">
+ローカルネットワークアクセス
+</string>
+    <string name="perm_local_network_desc">
+Android 17 以降では、SMB、NFS、FTP、WebDAV on LAN、およびワイヤレス ADB が必要です
+</string>
+
+    <!-- Player External Audio & Unified Picker -->
+    <string name="player_add_external_audio">
+外部オーディオを追加…
+</string>
+    <string name="player_ext_audio_mpv_hint">
+外部オーディオの読み込みには mpv (Pro) ビデオ エンジンが必要です
+</string>
+    <string name="player_ext_audio_load_failed">
+外部オーディオファイルをロードできませんでした
+</string>
+    <string name="player_picker_title">
+ファイルソースの選択
+</string>
+    <string name="player_picker_ufm">
+UFM ブラウザ (ローカルおよびネットワーク)
+</string>
+    <string name="player_picker_system">
+システム ファイル ピッカー
+</string>
+
+    <!-- Twin Window Root Picker -->
+    <string name="twin_root_picker_title">
+ストレージソースの選択
+</string>
+    <string name="twin_root_picker_section_local">
+ローカルおよび外部ストレージ
+</string>
+    <string name="twin_root_picker_section_network">
+ネットワーク共有
+</string>
+    <string name="twin_root_picker_apps">
+インストールされているアプリ
+</string>
+    <string name="twin_root_picker_select_dest_toast">
+最初に別のペインで宛先フォルダーを選択します
+</string>
 </resources>
 
 

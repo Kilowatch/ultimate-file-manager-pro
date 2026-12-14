@@ -395,6 +395,7 @@ class FileBrowserFragment : Fragment() {
     var onSwitchToApps: (() -> Unit)? = null  // set only on the left pane for local storage
     var onMediaFileSelected: ((File) -> Unit)? = null
     var onCloseTwinWindow: (() -> Unit)? = null
+    var onNavigateAtRoot: (() -> Unit)? = null
     var onDirectoryChanged: ((File) -> Unit)? = null
     private var folderFlowJob: Job? = null
     private var lastExitedDir: File? = null
@@ -3852,7 +3853,12 @@ class FileBrowserFragment : Fragment() {
 
     private fun navigateBack() {
         if (!handleBackPress()) {
-            activity?.onBackPressedDispatcher?.onBackPressed()
+            val rootCallback = onNavigateAtRoot
+            if (isTwinWindow && rootCallback != null) {
+                rootCallback.invoke()
+            } else {
+                activity?.onBackPressedDispatcher?.onBackPressed()
+            }
         }
     }
 

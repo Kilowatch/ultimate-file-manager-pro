@@ -397,7 +397,7 @@ class TwinWindowActivity : AppCompatActivity() {
         // ignores the saved p2InitialPath. Writing both values here fixes that gap.
         val prefs = za.kilowatch.ultimatefilemanager.settings.TwinWindowPreferenceManager
         val defaultPane2 = getDefaultStoragePair().second
-        when (val f = pane2) {
+        when (val f = getPane2()) {
             is FileBrowserFragment -> {
                 prefs.savePane2InitialPath(this, f.getCurrentDir().absolutePath)
                 prefs.savePane2Selection(
@@ -477,6 +477,7 @@ class TwinWindowActivity : AppCompatActivity() {
             launchStoragePicker()
         }
         fragment.onActionRequested = { action -> onActionRequested(fragment, action) }
+        fragment.onNavigateAtRoot = { showInPaneRootPicker(index) }
         // Apps-switch button only appears on the left (source) pane for local storage
         if (index == 1) {
             fragment.onSwitchToApps = { setupAppPane(1) }
@@ -522,6 +523,7 @@ class TwinWindowActivity : AppCompatActivity() {
             launchStoragePicker()
         }
         fragment.onActionRequested = { action -> onActionRequested(fragment, action) }
+        fragment.onNavigateAtRoot = { showInPaneRootPicker(index) }
         fragment.onMediaFileSelected = { networkFile ->
             val liveShare = fragment.getShare()
             val remotePath = liveShare?.remotePath ?: ""
@@ -563,6 +565,45 @@ class TwinWindowActivity : AppCompatActivity() {
             finish()
         }
         replacePane(index, fragment)
+    }
+
+    private fun showInPaneRootPicker(index: Int) {
+        val picker = TwinPaneRootPickerFragment.newInstance(index).apply {
+            onLocalSelected = { path, label ->
+                if (index == 2) {
+                    za.kilowatch.ultimatefilemanager.settings.TwinWindowPreferenceManager
+                        .savePane2Selection(this@TwinWindowActivity, "local", path = path, label = label)
+                }
+                setupLocalPane(index, path, label, requestInitialFocus = true)
+            }
+            onNetworkSelected = { shareId ->
+                if (index == 2) {
+                    za.kilowatch.ultimatefilemanager.settings.TwinWindowPreferenceManager
+                        .savePane2Selection(this@TwinWindowActivity, "network", shareId = shareId)
+                }
+                if (index == 1) {
+                    pane1IsNetwork = true
+                    pane1ShareId = shareId
+                    pane1SharePath = ""
+                }
+                setupNetworkPane(index, shareId, requestInitialFocus = true)
+            }
+            onAppsSelected = {
+                if (index == 2) {
+                    za.kilowatch.ultimatefilemanager.settings.TwinWindowPreferenceManager
+                        .savePane2Selection(this@TwinWindowActivity, "apps")
+                }
+                setupAppPane(index)
+            }
+            onCloseTwinWindow = {
+                val intent = Intent(this@TwinWindowActivity, StorageBrowserActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+                }
+                startActivity(intent)
+                finish()
+            }
+        }
+        replacePane(index, picker)
     }
 
     private fun setupAppPane(index: Int) {
@@ -1087,6 +1128,10 @@ class TwinWindowActivity : AppCompatActivity() {
     fun onActionRequested(sourceFragment: Fragment, action: String) {
         val targetFragment = if (sourceFragment === getPane1()) getPane2() else getPane1()
         if (targetFragment == null) return
+        if (targetFragment is TwinPaneRootPickerFragment && (action == "copy" || action == "move")) {
+            Toast.makeText(this, R.string.twin_root_picker_select_dest_toast, Toast.LENGTH_SHORT).show()
+            return
+        }
 
         val sourceFiles = getSelectedItems(sourceFragment)
         if (sourceFiles.isEmpty()) return

@@ -20503,6 +20503,51 @@ Sortera efter storlek
     <string name="usage_bars_sort_prompt_keep">
 Håll dig uppdaterad
 </string>
+
+    <!-- Local Network Access Onboarding -->
+    <string name="perm_local_network_title">
+Lokal nätverksåtkomst
+</string>
+    <string name="perm_local_network_desc">
+Krävs på Android 17+ för SMB, NFS, FTP, WebDAV på LAN och trådlös ADB
+</string>
+
+    <!-- Player External Audio & Unified Picker -->
+    <string name="player_add_external_audio">
+Lägg till externt ljud...
+</string>
+    <string name="player_ext_audio_mpv_hint">
+Extern ljudladdning kräver en mpv (Pro) videomotor
+</string>
+    <string name="player_ext_audio_load_failed">
+Det gick inte att ladda extern ljudfil
+</string>
+    <string name="player_picker_title">
+Välj Filkälla
+</string>
+    <string name="player_picker_ufm">
+UFM-webbläsare (lokalt och nätverk)
+</string>
+    <string name="player_picker_system">
+Systemfilväljare
+</string>
+
+    <!-- Twin Window Root Picker -->
+    <string name="twin_root_picker_title">
+Välj Lagringskälla
+</string>
+    <string name="twin_root_picker_section_local">
+Lokal och extern lagring
+</string>
+    <string name="twin_root_picker_section_network">
+Nätverksandelar
+</string>
+    <string name="twin_root_picker_apps">
+Installerade appar
+</string>
+    <string name="twin_root_picker_select_dest_toast">
+Välj en målmapp i den andra rutan först
+</string>
 </resources>
 
 

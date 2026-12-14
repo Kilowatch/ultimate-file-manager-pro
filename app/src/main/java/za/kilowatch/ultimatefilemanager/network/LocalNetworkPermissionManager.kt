@@ -53,11 +53,63 @@ object LocalNetworkPermissionManager {
      */
     fun isLoopbackAddress(host: String?): Boolean {
         if (host.isNullOrBlank()) return false
-        val trimmed = host.trim().lowercase()
+        val trimmed = extractHost(host).lowercase()
         return trimmed == "localhost" ||
                 trimmed == "127.0.0.1" ||
                 trimmed == "::1" ||
                 trimmed == "0:0:0:0:0:0:0:1"
+    }
+
+    /**
+     * Extracts the bare hostname/IP from either a full URL (e.g. `https://192.168.1.50:5006/dav`)
+     * or a raw `host[:port]` string.
+     */
+    fun extractHost(hostOrUrl: String?): String {
+        if (hostOrUrl.isNullOrBlank()) return ""
+        val trimmed = hostOrUrl.trim()
+        val candidate = if (trimmed.contains("://")) trimmed else "http://$trimmed"
+        val parsed = try {
+            java.net.URI(candidate).host
+        } catch (_: Exception) {
+            null
+        }
+        val raw = (parsed ?: trimmed.substringBefore('/').substringBefore('?')).trim()
+        return raw.removePrefix("[").removeSuffix("]")
+    }
+
+    /**
+     * Returns true when [hostOrUrl] points to a non-loopback local/LAN host
+     * (RFC1918 private IPv4, link-local IPv4, IPv6 ULA/link-local, `.local`/`.lan`/`.home`,
+     * or a single-label hostname without dots).
+     */
+    fun isLocalOrLanHost(hostOrUrl: String?): Boolean {
+        val host = extractHost(hostOrUrl).lowercase()
+        if (host.isEmpty() || isLoopbackAddress(host)) return false
+
+        // IPv4 check
+        val ipv4Parts = host.split('.')
+        if (ipv4Parts.size == 4 && ipv4Parts.all { part -> part.toIntOrNull()?.let { it in 0..255 } == true }) {
+            val a = ipv4Parts[0].toInt()
+            val b = ipv4Parts[1].toInt()
+            return a == 10 ||
+                    (a == 172 && b in 16..31) ||
+                    (a == 192 && b == 168) ||
+                    (a == 169 && b == 254)
+        }
+
+        // IPv6 check (bare address contains ':')
+        if (host.contains(':')) {
+            return host.startsWith("fe80:") ||
+                    host.startsWith("fc") ||
+                    host.startsWith("fd")
+        }
+
+        // mDNS / local domain suffixes or single-label hostname
+        return !host.contains('.') ||
+                host.endsWith(".local") ||
+                host.endsWith(".lan") ||
+                host.endsWith(".home") ||
+                host.endsWith(".internal")
     }
 
     /**
@@ -89,8 +141,14 @@ object LocalNetworkPermissionManager {
             }
             activity.startActivity(intent)
         } catch (_: Exception) {
-            val fallback = Intent(Settings.ACTION_SETTINGS)
-            activity.startActivity(fallback)
+            try {
+                val fallback = Intent(Settings.ACTION_SETTINGS).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                activity.startActivity(fallback)
+            } catch (_: Exception) {
+                // Ignore if device has no system Settings activity
+            }
         }
     }
 
@@ -126,6 +184,7 @@ object LocalNetworkPermissionManager {
         onGranted: (() -> Unit)? = null,
         onDenied: (() -> Unit)? = null
     ) {
+        if (activity.isFinishing || activity.isDestroyed) return
         val isTv = DeviceUtils.isTvDevice(activity)
         val layoutRes = if (isTv) {
             R.layout.dialog_local_network_rationale_tv
@@ -157,6 +216,7 @@ object LocalNetworkPermissionManager {
         btnPrimary?.setOnClickListener {
             dialog.dismiss()
             if (isPermDenied) {
+                onDenied?.invoke()
                 openAppPermissionSettings(activity)
             } else {
                 markRequested(activity)

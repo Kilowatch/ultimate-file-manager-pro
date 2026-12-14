@@ -30,6 +30,7 @@ class PlayerQuickMenuDialog : BasePlayerPanelDialog() {
         fun onOpenLayoutCustomizer()
         fun onOpenMediaInfo()
         fun onAddExternalSubtitle()
+        fun onAddExternalAudio()
     }
 
     var listener: Listener? = null
@@ -143,6 +144,10 @@ class PlayerQuickMenuDialog : BasePlayerPanelDialog() {
         addActionRow(container, getString(R.string.player_action_load_ext_sub)) {
             dismiss()
             listener?.onAddExternalSubtitle()
+        }
+        addActionRow(container, getString(R.string.player_add_external_audio)) {
+            dismiss()
+            listener?.onAddExternalAudio()
         }
         addActionRow(
             container,

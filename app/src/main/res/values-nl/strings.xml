@@ -20226,6 +20226,51 @@ Sorteer op maat
     <string name="usage_bars_sort_prompt_keep">
 Blijf actueel
 </string>
+
+    <!-- Local Network Access Onboarding -->
+    <string name="perm_local_network_title">
+Lokale netwerktoegang
+</string>
+    <string name="perm_local_network_desc">
+Vereist op Android 17+ voor SMB, NFS, FTP, WebDAV op LAN en draadloze ADB
+</string>
+
+    <!-- Player External Audio & Unified Picker -->
+    <string name="player_add_external_audio">
+Externe audio toevoegen…
+</string>
+    <string name="player_ext_audio_mpv_hint">
+Voor het extern laden van audio is een mpv (Pro) video-engine vereist
+</string>
+    <string name="player_ext_audio_load_failed">
+Kan extern audiobestand niet laden
+</string>
+    <string name="player_picker_title">
+Kies Bestandsbron
+</string>
+    <string name="player_picker_ufm">
+UFM-browser (lokaal en netwerk)
+</string>
+    <string name="player_picker_system">
+Systeembestandkiezer
+</string>
+
+    <!-- Twin Window Root Picker -->
+    <string name="twin_root_picker_title">
+Selecteer Opslagbron
+</string>
+    <string name="twin_root_picker_section_local">
+Lokale en externe opslag
+</string>
+    <string name="twin_root_picker_section_network">
+Netwerkaandelen
+</string>
+    <string name="twin_root_picker_apps">
+Geïnstalleerde apps
+</string>
+    <string name="twin_root_picker_select_dest_toast">
+Selecteer eerst een doelmap in het andere venster
+</string>
 </resources>
 
 

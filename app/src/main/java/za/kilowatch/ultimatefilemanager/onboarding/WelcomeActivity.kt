@@ -82,6 +82,11 @@ class WelcomeActivity : AppCompatActivity() {
             handleSettingsResult()
         }
 
+    private val localNetworkPermissionLauncher: ActivityResultLauncher<String> =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+            refreshPermissionStatuses()
+        }
+
     override fun attachBaseContext(newBase: android.content.Context) {
         super.attachBaseContext(LocaleHelper.wrap(newBase))
     }
@@ -206,6 +211,15 @@ class WelcomeActivity : AppCompatActivity() {
                 if (!launched) {
                     Toast.makeText(this, R.string.error_install_unknown_apps_instruction, Toast.LENGTH_SHORT).show()
                 }
+            }
+            // Local Network Access (Android 17+)
+            item.id == "local_network" -> {
+                za.kilowatch.ultimatefilemanager.network.LocalNetworkPermissionManager.checkOrRequest(
+                    activity = this,
+                    launcher = localNetworkPermissionLauncher,
+                    onGranted = { refreshPermissionStatuses() },
+                    onDenied = { refreshPermissionStatuses() }
+                )
             }
             // Standard runtime permissions
             else -> {
@@ -467,6 +481,13 @@ class WelcomeActivity : AppCompatActivity() {
             }
             item.id == "install_apps" -> {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && packageManager.canRequestPackageInstalls()) {
+                    PermissionStatus.GRANTED
+                } else {
+                    PermissionStatus.NOT_REQUESTED
+                }
+            }
+            item.id == "local_network" -> {
+                if (za.kilowatch.ultimatefilemanager.network.LocalNetworkPermissionManager.hasPermission(this)) {
                     PermissionStatus.GRANTED
                 } else {
                     PermissionStatus.NOT_REQUESTED

@@ -20532,6 +20532,51 @@ Urutkan berdasarkan Ukuran
     <string name="usage_bars_sort_prompt_keep">
 Tetap terkini
 </string>
+
+    <!-- Local Network Access Onboarding -->
+    <string name="perm_local_network_title">
+Akses Jaringan Lokal
+</string>
+    <string name="perm_local_network_desc">
+Diperlukan di Android 17+ untuk SMB, NFS, FTP, WebDAV di LAN, dan Wireless ADB
+</string>
+
+    <!-- Player External Audio & Unified Picker -->
+    <string name="player_add_external_audio">
+Tambahkan Audio Eksternal…
+</string>
+    <string name="player_ext_audio_mpv_hint">
+Pemuatan audio eksternal memerlukan mesin video mpv (Pro).
+</string>
+    <string name="player_ext_audio_load_failed">
+Tidak dapat memuat file audio eksternal
+</string>
+    <string name="player_picker_title">
+Pilih Sumber File
+</string>
+    <string name="player_picker_ufm">
+Browser UFM (Lokal &amp; Jaringan)
+</string>
+    <string name="player_picker_system">
+Pemilih File Sistem
+</string>
+
+    <!-- Twin Window Root Picker -->
+    <string name="twin_root_picker_title">
+Pilih Sumber Penyimpanan
+</string>
+    <string name="twin_root_picker_section_local">
+Penyimpanan Lokal &amp; Eksternal
+</string>
+    <string name="twin_root_picker_section_network">
+Berbagi Jaringan
+</string>
+    <string name="twin_root_picker_apps">
+Aplikasi Terinstal
+</string>
+    <string name="twin_root_picker_select_dest_toast">
+Pilih folder tujuan di panel lain terlebih dahulu
+</string>
 </resources>
 
 

@@ -20509,6 +20509,51 @@ HW+ (कॉपी)
     <string name="usage_bars_sort_prompt_keep">
 अद्यतन बनाए रखें
 </string>
+
+    <!-- Local Network Access Onboarding -->
+    <string name="perm_local_network_title">
+स्थानीय नेटवर्क पहुंच
+</string>
+    <string name="perm_local_network_desc">
+SMB, NFS, FTP, LAN पर WebDAV और वायरलेस ADB के लिए Android 17+ पर आवश्यक है
+</string>
+
+    <!-- Player External Audio & Unified Picker -->
+    <string name="player_add_external_audio">
+बाहरी ऑडियो जोड़ें…
+</string>
+    <string name="player_ext_audio_mpv_hint">
+बाहरी ऑडियो लोडिंग के लिए एक एमपीवी (प्रो) वीडियो इंजन की आवश्यकता होती है
+</string>
+    <string name="player_ext_audio_load_failed">
+बाहरी ऑडियो फ़ाइल लोड नहीं हो सकी
+</string>
+    <string name="player_picker_title">
+फ़ाइल स्रोत चुनें
+</string>
+    <string name="player_picker_ufm">
+यूएफएम ब्राउज़र (स्थानीय और नेटवर्क)
+</string>
+    <string name="player_picker_system">
+सिस्टम फ़ाइल पिकर
+</string>
+
+    <!-- Twin Window Root Picker -->
+    <string name="twin_root_picker_title">
+संग्रहण स्रोत का चयन करें
+</string>
+    <string name="twin_root_picker_section_local">
+स्थानीय एवं बाह्य भंडारण
+</string>
+    <string name="twin_root_picker_section_network">
+नेटवर्क शेयर
+</string>
+    <string name="twin_root_picker_apps">
+इंस्टॉल किए गए ऐप्स
+</string>
+    <string name="twin_root_picker_select_dest_toast">
+पहले दूसरे फलक में एक गंतव्य फ़ोल्डर चुनें
+</string>
 </resources>
 
 

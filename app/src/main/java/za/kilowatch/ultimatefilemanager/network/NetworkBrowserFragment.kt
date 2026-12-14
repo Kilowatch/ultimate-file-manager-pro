@@ -282,6 +282,7 @@ class NetworkBrowserFragment : Fragment() {
     var onFileSelected: ((NetworkFile) -> Unit)? = null
     var onMediaFileSelected: ((NetworkFile) -> Unit)? = null
     var onCloseTwinWindow: (() -> Unit)? = null
+    var onNavigateAtRoot: (() -> Unit)? = null
     var onSelectionChanged: ((List<NetworkFile>) -> Unit)? = null
     var onInvalidShare: (() -> Unit)? = null
     var onDirectoryChanged: ((String) -> Unit)? = null
@@ -2166,9 +2167,13 @@ class NetworkBrowserFragment : Fragment() {
 
     private fun navigateUp() {
         if (!handleBackPress()) {
-            // In full-screen NetworkBrowserActivity, back at root closes the screen.
-            // In TwinWindow, handleBackPress() returns false and the activity decides.
-            activity?.onBackPressedDispatcher?.onBackPressed()
+            val rootCallback = onNavigateAtRoot
+            if (isTwinWindow && rootCallback != null) {
+                rootCallback.invoke()
+            } else {
+                // In full-screen NetworkBrowserActivity, back at root closes the screen.
+                activity?.onBackPressedDispatcher?.onBackPressed()
+            }
         }
     }
 

@@ -13,8 +13,9 @@ import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.textfield.TextInputEditText
-import kotlinx.coroutines.CoroutineScope
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
@@ -37,6 +38,43 @@ class WebDavSetupActivity : AppCompatActivity() {
     private lateinit var repo: OnlineStorageRepository
     private var isTv = false
     private var editingStorageId: String? = null
+    private var pendingLocalNetAction: (() -> Unit)? = null
+
+    private val localNetworkPermissionLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val action = pendingLocalNetAction
+        pendingLocalNetAction = null
+        if (granted) {
+            action?.invoke()
+        } else {
+            android.widget.Toast.makeText(
+                this,
+                R.string.toast_local_network_permission_required,
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    private fun ensureLocalNetworkPermission(onGranted: () -> Unit) {
+        pendingLocalNetAction = onGranted
+        LocalNetworkPermissionManager.checkOrRequest(
+            activity = this,
+            launcher = localNetworkPermissionLauncher,
+            onGranted = {
+                pendingLocalNetAction = null
+                onGranted()
+            },
+            onDenied = {
+                pendingLocalNetAction = null
+                android.widget.Toast.makeText(
+                    this,
+                    R.string.toast_local_network_permission_required,
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+            }
+        )
+    }
 
     companion object {
         const val EXTRA_STORAGE_ID = "extra_storage_id"
@@ -175,6 +213,15 @@ class WebDavSetupActivity : AppCompatActivity() {
         progressBar: ProgressBar,
         tvStatus: TextView
     ) {
+        if (LocalNetworkPermissionManager.isLocalOrLanHost(url) &&
+            !LocalNetworkPermissionManager.hasPermission(this)
+        ) {
+            ensureLocalNetworkPermission {
+                attemptConnect(label, url, username, password, allowInsecure, btnConnect, progressBar, tvStatus)
+            }
+            return
+        }
+
         val testShare = NetworkShare(
             id               = "test_${System.currentTimeMillis()}",
             name             = label,
@@ -190,7 +237,7 @@ class WebDavSetupActivity : AppCompatActivity() {
         btnConnect.isEnabled   = false
         tvStatus.visibility    = View.GONE
 
-        CoroutineScope(Dispatchers.Main).launch {
+        lifecycleScope.launch {
             try {
                 withContext(Dispatchers.IO) {
                     WebDavShareClient.verifyConnection(testShare)
@@ -216,7 +263,8 @@ class WebDavSetupActivity : AppCompatActivity() {
                 tvStatus.text          = getString(R.string.webdav_setup_success)
                 tvStatus.visibility    = View.VISIBLE
 
-                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ finish() }, 1000)
+                delay(1000)
+                if (!isFinishing && !isDestroyed) finish()
 
             } catch (e: Exception) {
                 GoRoLog.e(TAG, "WebDAV connection test failed", e)
@@ -247,6 +295,18 @@ class WebDavSetupActivity : AppCompatActivity() {
                 btnConnect.isEnabled   = true
                 tvStatus.text          = getString(R.string.webdav_setup_error_connection, errMsg)
                 tvStatus.visibility    = View.VISIBLE
+
+                val isNetworkBlocked = errMsg.contains("timeout", ignoreCase = true) ||
+                        errMsg.contains("unreachable", ignoreCase = true) ||
+                        errMsg.contains("dial tcp", ignoreCase = true)
+                if (isNetworkBlocked &&
+                    !LocalNetworkPermissionManager.isLoopbackAddress(url) &&
+                    !LocalNetworkPermissionManager.hasPermission(this@WebDavSetupActivity)
+                ) {
+                    ensureLocalNetworkPermission {
+                        attemptConnect(label, url, username, password, allowInsecure, btnConnect, progressBar, tvStatus)
+                    }
+                }
             }
         }
     }

@@ -7250,6 +7250,25 @@
     <string name="usage_bars_sort_prompt_message">Switch sort order to Size (Large to Small) so the biggest items appear at the top?</string>
     <string name="usage_bars_sort_prompt_confirm">Sort by Size</string>
     <string name="usage_bars_sort_prompt_keep">Keep current</string>
+
+    <!-- Local Network Access Onboarding -->
+    <string name="perm_local_network_title">Local Network Access</string>
+    <string name="perm_local_network_desc">Required on Android 17+ for SMB, NFS, FTP, WebDAV on LAN, and Wireless ADB</string>
+
+    <!-- Player External Audio & Unified Picker -->
+    <string name="player_add_external_audio">Add External Audio…</string>
+    <string name="player_ext_audio_mpv_hint">External audio loading requires an mpv (Pro) video engine</string>
+    <string name="player_ext_audio_load_failed">Could not load external audio file</string>
+    <string name="player_picker_title">Choose File Source</string>
+    <string name="player_picker_ufm">UFM Browser (Local &amp; Network)</string>
+    <string name="player_picker_system">System File Picker</string>
+
+    <!-- Twin Window Root Picker -->
+    <string name="twin_root_picker_title">Select Storage Source</string>
+    <string name="twin_root_picker_section_local">Local &amp; External Storage</string>
+    <string name="twin_root_picker_section_network">Network Shares</string>
+    <string name="twin_root_picker_apps">Installed Apps</string>
+    <string name="twin_root_picker_select_dest_toast">Select a destination folder in the other pane first</string>
 </resources>
 
 

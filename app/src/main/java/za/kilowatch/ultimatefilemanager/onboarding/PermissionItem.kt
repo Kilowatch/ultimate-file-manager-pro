@@ -128,6 +128,20 @@ object PermissionItemFactory {
             }
         }
 
+        // 5. Local Network Access (optional, Android 17+ / API 37+)
+        if (za.kilowatch.ultimatefilemanager.network.LocalNetworkPermissionManager.isEnforced()) {
+            items.add(
+                PermissionItem(
+                    id = "local_network",
+                    titleRes = R.string.perm_local_network_title,
+                    descRes = R.string.perm_local_network_desc,
+                    iconRes = R.drawable.ic_network,
+                    permissions = listOf(za.kilowatch.ultimatefilemanager.network.LocalNetworkPermissionManager.PERMISSION),
+                    isOptional = true
+                )
+            )
+        }
+
         return items
     }
 }

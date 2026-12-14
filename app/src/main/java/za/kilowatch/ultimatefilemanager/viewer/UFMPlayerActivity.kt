@@ -263,16 +263,95 @@ class UFMPlayerActivity : AppCompatActivity() {
         }
     }
 
+    private var pendingExternalTrackIsAudio: Boolean = false
+
     private val externalSubPickerLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri == null) return@registerForActivityResult
         if (activeEngineType == VideoEngineType.MPV_PRO) {
             activeVideoEngine?.addExternalSubtitle(uri.toString(), isUri = true)
-            Toast.makeText(this, getString(R.string.player_ext_sub_loaded), Toast.LENGTH_SHORT).show()
         } else {
             Toast.makeText(this, getString(R.string.player_ext_sub_mpv_hint), Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private val externalAudioPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+        if (activeEngineType == VideoEngineType.MPV_PRO) {
+            activeVideoEngine?.addExternalAudio(uri.toString(), isUri = true)
+        } else {
+            Toast.makeText(this, getString(R.string.player_ext_audio_mpv_hint), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private val unifiedMediaPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode != RESULT_OK) return@registerForActivityResult
+        val selectedPath = result.data?.getStringExtra(
+            za.kilowatch.ultimatefilemanager.storage.FileBrowserActivity.RESULT_SELECTED_PATH
+        ) ?: return@registerForActivityResult
+        if (activeEngineType != VideoEngineType.MPV_PRO) {
+            Toast.makeText(
+                this,
+                getString(if (pendingExternalTrackIsAudio) R.string.player_ext_audio_mpv_hint else R.string.player_ext_sub_mpv_hint),
+                Toast.LENGTH_SHORT
+            ).show()
+            return@registerForActivityResult
+        }
+        val isUri = selectedPath.startsWith("content://")
+        if (pendingExternalTrackIsAudio) {
+            activeVideoEngine?.addExternalAudio(selectedPath, isUri = isUri)
+        } else {
+            activeVideoEngine?.addExternalSubtitle(selectedPath, isUri = isUri)
+        }
+    }
+
+    private fun launchExternalTrackPicker(isAudio: Boolean) {
+        if (activeEngineType != VideoEngineType.MPV_PRO) {
+            Toast.makeText(
+                this,
+                getString(if (isAudio) R.string.player_ext_audio_mpv_hint else R.string.player_ext_sub_mpv_hint),
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+        pendingExternalTrackIsAudio = isAudio
+        val extensions = if (isAudio) {
+            "mp3,aac,m4a,flac,ogg,opus,ac3,dts,wav,wma,mka"
+        } else {
+            "srt,ass,ssa,vtt,sub,idx,sup,smi"
+        }
+        val titleRes = if (isAudio) R.string.player_add_external_audio else R.string.player_action_load_ext_sub
+        za.kilowatch.ultimatefilemanager.ui.UfmDialogHelper.showConfirmation(
+            context = this,
+            title = getString(R.string.player_picker_title),
+            message = getString(titleRes),
+            iconRes = if (isAudio) R.drawable.ic_audio else R.drawable.ic_subtitles,
+            positiveText = getString(R.string.player_picker_ufm),
+            negativeText = getString(R.string.player_picker_system),
+            onPositive = {
+                val intent = Intent(this, za.kilowatch.ultimatefilemanager.storage.StorageBrowserActivity::class.java).apply {
+                    putExtra(za.kilowatch.ultimatefilemanager.storage.FileBrowserActivity.EXTRA_PICKER_MODE, true)
+                    putExtra(za.kilowatch.ultimatefilemanager.storage.FileBrowserActivity.EXTRA_PICKER_EXTENSIONS, extensions)
+                }
+                unifiedMediaPickerLauncher.launch(intent)
+            },
+            onNegative = {
+                try {
+                    if (isAudio) {
+                        externalAudioPickerLauncher.launch(arrayOf("audio/*", "*/*"))
+                    } else {
+                        externalSubPickerLauncher.launch(arrayOf("*/*"))
+                    }
+                } catch (_: android.content.ActivityNotFoundException) {
+                    Toast.makeText(this, R.string.player_picker_ufm, Toast.LENGTH_SHORT).show()
+                }
+            }
+        )
     }
 
     // ── Next-Track Overlay ──────────────────────────────────────────
@@ -1016,9 +1095,15 @@ class UFMPlayerActivity : AppCompatActivity() {
         super.attachBaseContext(LocaleHelper.wrap(base))
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("pendingExternalTrackIsAudio", pendingExternalTrackIsAudio)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         za.kilowatch.ultimatefilemanager.settings.ThemeHelper.applyTheme(this)
         super.onCreate(savedInstanceState)
+        pendingExternalTrackIsAudio = savedInstanceState?.getBoolean("pendingExternalTrackIsAudio", false) ?: false
 
         // Edge-to-edge with dark/black system bars
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -1741,6 +1826,10 @@ class UFMPlayerActivity : AppCompatActivity() {
         if (mainView != null) {
             ViewCompat.setOnApplyWindowInsetsListener(mainView) { v, insets ->
                 val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
+                val leftInset = systemBars.left.coerceAtLeast(cutout.left)
+                val rightInset = systemBars.right.coerceAtLeast(cutout.right)
+                val topInset = systemBars.top.coerceAtLeast(cutout.top)
                 val isTv = this.isTv
 
                 val pv = findViewById<View>(R.id.playerView)
@@ -1750,29 +1839,34 @@ class UFMPlayerActivity : AppCompatActivity() {
 
                 val topBar = findViewById<View>(R.id.topBar)
                 if (topBar != null) {
-                    val topPadding = if (isTv) dp(12) else (systemBars.top + dp(8))
-                    val sidePadding = if (isTv) dp(24) else (systemBars.left + dp(16))
-                    topBar.setPadding(sidePadding, topPadding, sidePadding, dp(8))
+                    val topPadding = if (isTv) dp(12) else (topInset + dp(8))
+                    val leftPadding = if (isTv) dp(24) else (leftInset + dp(16))
+                    val rightPadding = if (isTv) dp(24) else (rightInset + dp(16))
+                    topBar.setPadding(leftPadding, topPadding, rightPadding, dp(8))
                 }
 
                 val sc = findViewById<View>(R.id.sideControlsLayout)
                 if (sc != null && !isTv) {
-                    val leftMargin = (systemBars.left + dp(16)).coerceAtLeast(dp(16))
+                    val isRtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                    val sideInset = if (isRtl) rightInset else leftInset
+                    val startMargin = (sideInset + dp(16)).coerceAtLeast(dp(16))
                     (sc.layoutParams as? android.widget.FrameLayout.LayoutParams)?.let { lp ->
-                        lp.marginStart = leftMargin
+                        lp.marginStart = startMargin
                         sc.layoutParams = lp
                     }
                 }
 
                 val cl = findViewById<View>(R.id.controlsLayout)
                 if (cl != null) {
-                    val bottomPadding = if (isTv) dp(48) else (systemBars.bottom + dp(16))
-                    val leftPadding = if (isTv) dp(48) else (systemBars.left + dp(20))
-                    val rightPadding = if (isTv) dp(48) else (systemBars.right + dp(20))
+                    val bottomInset = systemBars.bottom.coerceAtLeast(cutout.bottom)
+                    val bottomPadding = if (isTv) dp(48) else (bottomInset + dp(16))
+                    val leftPadding = if (isTv) dp(48) else (leftInset + dp(20))
+                    val rightPadding = if (isTv) dp(48) else (rightInset + dp(20))
                     cl.setPadding(leftPadding, cl.paddingTop, rightPadding, bottomPadding)
                 }
                 WindowInsetsCompat.CONSUMED
             }
+            ViewCompat.requestApplyInsets(mainView)
         }
 
         findViewById<View>(R.id.btnBack)?.setOnClickListener {
@@ -2718,6 +2812,16 @@ class UFMPlayerActivity : AppCompatActivity() {
                         ))
                     }
                 }
+                trackSheetList.addView(createTrackItemView(
+                    label = getString(R.string.player_add_external_audio),
+                    type = null,
+                    isSelected = false,
+                    isTv = isTv,
+                    onClick = {
+                        dismissTrackSheet()
+                        launchExternalTrackPicker(isAudio = true)
+                    }
+                ))
             } else {
                 trackSheetList.addView(createTrackItemView(
                     label = getString(R.string.subtitles_off), type = null,
@@ -2766,6 +2870,16 @@ class UFMPlayerActivity : AppCompatActivity() {
                         }
                     }
                 }
+                trackSheetList.addView(createTrackItemView(
+                    label = getString(R.string.player_action_load_ext_sub),
+                    type = null,
+                    isSelected = false,
+                    isTv = isTv,
+                    onClick = {
+                        dismissTrackSheet()
+                        launchExternalTrackPicker(isAudio = false)
+                    }
+                ))
                 trackSheetList.addView(createTrackItemView(
                     label = getString(R.string.player_track_sheet_subtitle_style),
                     type = null,
@@ -4459,7 +4573,10 @@ class UFMPlayerActivity : AppCompatActivity() {
                 override fun onOpenLayoutCustomizer() = openLayoutCustomizerDialog()
                 override fun onOpenMediaInfo() = showVideoInfoDialog()
                 override fun onAddExternalSubtitle() {
-                    externalSubPickerLauncher.launch(arrayOf("*/*"))
+                    launchExternalTrackPicker(isAudio = false)
+                }
+                override fun onAddExternalAudio() {
+                    launchExternalTrackPicker(isAudio = true)
                 }
             }
         }

@@ -20532,6 +20532,51 @@ UFM 암호화(.ufmenc) 파일이 선택되지 않았습니다.
     <string name="usage_bars_sort_prompt_keep">
 최신 상태 유지
 </string>
+
+    <!-- Local Network Access Onboarding -->
+    <string name="perm_local_network_title">
+로컬 네트워크 액세스
+</string>
+    <string name="perm_local_network_desc">
+SMB, NFS, FTP, LAN의 WebDAV 및 무선 ADB의 경우 Android 17 이상에 필요합니다.
+</string>
+
+    <!-- Player External Audio & Unified Picker -->
+    <string name="player_add_external_audio">
+외부 오디오 추가…
+</string>
+    <string name="player_ext_audio_mpv_hint">
+외부 오디오 로딩에는 mpv(Pro) 비디오 엔진이 필요합니다.
+</string>
+    <string name="player_ext_audio_load_failed">
+외부 오디오 파일을 로드할 수 없습니다.
+</string>
+    <string name="player_picker_title">
+파일 소스 선택
+</string>
+    <string name="player_picker_ufm">
+UFM 브라우저(로컬 및 네트워크)
+</string>
+    <string name="player_picker_system">
+시스템 파일 선택기
+</string>
+
+    <!-- Twin Window Root Picker -->
+    <string name="twin_root_picker_title">
+스토리지 소스 선택
+</string>
+    <string name="twin_root_picker_section_local">
+로컬 및 외부 저장소
+</string>
+    <string name="twin_root_picker_section_network">
+네트워크 공유
+</string>
+    <string name="twin_root_picker_apps">
+설치된 앱
+</string>
+    <string name="twin_root_picker_select_dest_toast">
+먼저 다른 창에서 대상 폴더를 선택하세요.
+</string>
 </resources>
 
 
