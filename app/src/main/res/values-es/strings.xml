@@ -13148,6 +13148,15 @@ Carpeta
     <string name="properties_type_multiple">
 Múltiples tipos
 </string>
+    <string name="properties_location_multiple">
+Múltiples ubicaciones
+</string>
+    <string name="properties_selected_files_header">
+Archivos seleccionados
+</string>
+    <string name="properties_more_items_count">
++%1$d más elementos
+</string>
     <string name="properties_viewer_photo">
 Visor de fotos de UFM
 </string>

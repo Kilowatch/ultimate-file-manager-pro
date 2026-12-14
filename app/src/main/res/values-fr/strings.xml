@@ -13124,6 +13124,15 @@ Dossier de fichiers
     <string name="properties_type_multiple">
 Plusieurs types
 </string>
+    <string name="properties_location_multiple">
+Plusieurs emplacements
+</string>
+    <string name="properties_selected_files_header">
+Fichiers sélectionnés
+</string>
+    <string name="properties_more_items_count">
++%1$d plus d\'articles
+</string>
     <string name="properties_viewer_photo">
 Visionneuse de photos UFM
 </string>

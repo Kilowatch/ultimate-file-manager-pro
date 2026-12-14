@@ -13136,6 +13136,15 @@ Folder file
     <string name="properties_type_multiple">
 Beberapa Jenis
 </string>
+    <string name="properties_location_multiple">
+Beberapa Lokasi
+</string>
+    <string name="properties_selected_files_header">
+File yang Dipilih
+</string>
+    <string name="properties_more_items_count">
++%1$d item lainnya
+</string>
     <string name="properties_viewer_photo">
 Penampil Foto UFM
 </string>

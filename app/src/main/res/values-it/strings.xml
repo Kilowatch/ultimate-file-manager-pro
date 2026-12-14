@@ -13102,6 +13102,15 @@ Cartella di file
     <string name="properties_type_multiple">
 Tipi multipli
 </string>
+    <string name="properties_location_multiple">
+Posizioni multiple
+</string>
+    <string name="properties_selected_files_header">
+File selezionati
+</string>
+    <string name="properties_more_items_count">
++%1$d altri elementi
+</string>
     <string name="properties_viewer_photo">
 Visualizzatore di foto UFM
 </string>

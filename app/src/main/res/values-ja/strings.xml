@@ -13136,6 +13136,15 @@ UFMプレーヤー設定
     <string name="properties_type_multiple">
 複数の種類
 </string>
+    <string name="properties_location_multiple">
+複数の場所
+</string>
+    <string name="properties_selected_files_header">
+選択したファイル
+</string>
+    <string name="properties_more_items_count">
++%1$d 個以上のアイテム
+</string>
     <string name="properties_viewer_photo">
 UFMフォトビューア
 </string>

@@ -13136,6 +13136,15 @@ UFM 플레이어 설정
     <string name="properties_type_multiple">
 여러 유형
 </string>
+    <string name="properties_location_multiple">
+여러 위치
+</string>
+    <string name="properties_selected_files_header">
+선택한 파일
+</string>
+    <string name="properties_more_items_count">
++%1$d개 항목 더보기
+</string>
     <string name="properties_viewer_photo">
 UFM 사진 뷰어
 </string>

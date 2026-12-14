@@ -13136,6 +13136,15 @@ None
     <string name="properties_type_multiple">
 Кілька типів
 </string>
+    <string name="properties_location_multiple">
+Кілька місць
+</string>
+    <string name="properties_selected_files_header">
+Вибрані файли
+</string>
+    <string name="properties_more_items_count">
++ ще %1$d елементів
+</string>
     <string name="properties_viewer_photo">
 Перегляд фотографій UFM
 </string>

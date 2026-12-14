@@ -13113,6 +13113,15 @@ Filmapp
     <string name="properties_type_multiple">
 Flera typer
 </string>
+    <string name="properties_location_multiple">
+Flera platser
+</string>
+    <string name="properties_selected_files_header">
+Valda filer
+</string>
+    <string name="properties_more_items_count">
++%1$d fler artiklar
+</string>
     <string name="properties_viewer_photo">
 UFM Photo Viewer
 </string>

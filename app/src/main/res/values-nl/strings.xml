@@ -12880,6 +12880,15 @@ Bestandsmap
     <string name="properties_type_multiple">
 Meerdere typen
 </string>
+    <string name="properties_location_multiple">
+Meerdere locaties
+</string>
+    <string name="properties_selected_files_header">
+Geselecteerde bestanden
+</string>
+    <string name="properties_more_items_count">
++%1$d meer artikelen
+</string>
     <string name="properties_viewer_photo">
 UFM-fotoviewer
 </string>

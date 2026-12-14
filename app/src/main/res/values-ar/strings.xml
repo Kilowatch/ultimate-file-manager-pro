@@ -13138,6 +13138,15 @@ None
     <string name="properties_type_multiple">
 أنواع متعددة
 </string>
+    <string name="properties_location_multiple">
+مواقع متعددة
+</string>
+    <string name="properties_selected_files_header">
+الملفات المختارة
+</string>
+    <string name="properties_more_items_count">
++%1$d المزيد من العناصر
+</string>
     <string name="properties_viewer_photo">
 عارض الصور
 </string>

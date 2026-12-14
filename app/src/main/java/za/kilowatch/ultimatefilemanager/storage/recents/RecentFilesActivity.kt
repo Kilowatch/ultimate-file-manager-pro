@@ -1226,7 +1226,7 @@ class RecentFilesActivity : AppCompatActivity() {
         // 16. Properties
         if (count > 0) {
             list.add(FileToolsBottomSheet.ActionItem("properties", getString(R.string.action_properties), R.drawable.ic_about, "toolbar_properties") {
-                FilePropertiesBottomSheet.newInstanceForLocalFiles(selected)
+                FilePropertiesBottomSheet.newInstanceForLocalFiles(selected, isRecentFiles = true)
                     .show(supportFragmentManager, FilePropertiesBottomSheet.TAG)
             })
         }
@@ -1655,7 +1655,7 @@ class RecentFilesActivity : AppCompatActivity() {
         }
         list.add(Pair(getString(R.string.action_invert_selection)) { fileAdapter.invertSelection() })
         list.add(Pair(getString(R.string.action_properties)) {
-            FilePropertiesBottomSheet.newInstanceForLocalFiles(selected)
+            FilePropertiesBottomSheet.newInstanceForLocalFiles(selected, isRecentFiles = true)
                 .show(supportFragmentManager, FilePropertiesBottomSheet.TAG)
         })
 

@@ -13135,6 +13135,15 @@ Pasta de arquivos
     <string name="properties_type_multiple">
 Vários tipos
 </string>
+    <string name="properties_location_multiple">
+Vários locais
+</string>
+    <string name="properties_selected_files_header">
+Arquivos selecionados
+</string>
+    <string name="properties_more_items_count">
++%1$d mais itens
+</string>
     <string name="properties_viewer_photo">
 Visualizador de fotos UFM
 </string>

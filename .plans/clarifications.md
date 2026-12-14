@@ -1,27 +1,32 @@
-# Clarifications: Customize Player Controls — Drag Reorder & Live Layout Preview
+# Clarifications: Multi-Selection File Info Location & Recent Files Details
 
 ## Status
-Answers received — ready for `/tasks` (and `/plan` if not yet run)
+Answers received — ready for /tasks
 
 ## Questions and Answers
 
 ### UI and Layout
-**Q1.** In the top Live Layout Preview bar inside Customize Player Controls, how should each enabled control be displayed?
-**A:** Compact icon-only buttons matching the actual player overlay icons (with tooltip/contentDescription).
+**Q1.** Should the scrollable per-file details list appear only in Recent Files mode, or on all multi-location screens?
+**A:** Only in Recent Files mode (`All`, `Documents`, `Images`, `Videos`, `Audio` tabs); other screens show `"Multiple Locations"` in the summary `Location` row without the per-file breakdown.
 
-**Q2.** In the live media player UI, how should the configured order and visibility of all 18-20 controls be applied?
-**A:** A single customizable control bar/strip in the player overlay (e.g., top/quick-action bar) that renders all enabled controls in exact configured order, plus hiding/showing existing fixed buttons like Repeat/Shuffle/Subtitles/Audio/Speed when toggled.
+**Q2.** Which details should each file row show in the scrollable per-file breakdown?
+**A:** File icon + filename, parent folder path, and size + modified date/time.
 
-**Q3.** If the user enables many controls in the live player, how should the player overlay handle overflow?
-**A:** Horizontal scrollable icon bar in the player overlay so any number of enabled controls remain accessible without crowding.
+**Q3.** In Recent Files mode, how should the summary `Location` row behave when the per-file breakdown is shown?
+**A:** Show `"Multiple Locations"` in the summary `Location` row above the per-file breakdown (when parent directories differ; show the shared folder path when all selected items share the same parent directory).
 
-### Navigation and Entry Points (Android TV)
-**Q4.** On Android TV, how should the user enter D-pad reorder mode for a control row?
-**A:** Focusable Reorder icon button on the right of each TV row (click to enter D-pad Up/Down move mode, click/Back to drop); clicking the main row toggles Enabled/Disabled.
+### Business Logic and Edge Cases
+**Q4.** How should the per-file breakdown handle very large multi-selections (e.g., Select All with hundreds of files)?
+**A:** Cap the per-file breakdown at 100 items with a `"+ N more items"` note (while the summary header and totals still count all selected items).
+
+### TV-Specific
+**Q5.** Should the per-file breakdown also be shown on Android TV?
+**A:** Both Mobile and Android TV get the per-file breakdown and `"Multiple Locations"` fix, with D-pad scroll/focus support and standard TV focus/unfocused contrast.
 
 ## Spec / Plan Impact
-- **spec.md:** No contradictions or invalidations. The answers provide concrete UI behavior for FR-02 (icon-only live preview bar), FR-04 (focusable Reorder icon button on TV rows), and FR-06 (horizontal scrollable customizable control bar + visibility synchronization of fixed buttons such as Repeat/Shuffle/Subtitles/Audio/Speed).
-- **plan.md:** Not yet generated; these clarifications will directly inform `/plan` and `/tasks`.
+- All answers align with `.plans/spec.md` (`FR-01` through `FR-05` and Edge Cases).
+- No changes to `.plans/spec.md` are required before proceeding; the 100-item cap with `"+ N more items"` note concretizes the "Large Number of Selected Files" edge case for implementation.
+- `.plans/plan.md` has not been created for this feature yet.
 
 ## Confirmed — Ready for /tasks
-All ambiguities are resolved and no spec changes are outstanding. Proceed with `/tasks` (or `/plan` first if architectural planning is desired).
+All questions are answered and confirmed. Ready to proceed to `/tasks` (or `/plan` if architectural planning is desired first).

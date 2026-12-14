@@ -2,8 +2,12 @@
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/scrollPropertiesRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:fillViewport="true"
+    android:scrollbars="vertical"
+    android:fadeScrollbars="true"
     android:background="@drawable/bg_bottom_sheet_glass">
 
     <LinearLayout
@@ -923,6 +927,51 @@
                 android:layout_weight="1"
                 app:chipSpacingHorizontal="6dp"
                 app:chipSpacingVertical="4dp" />
+        </LinearLayout>
+
+        <!-- Recent Files Multi-Selection Per-File Breakdown -->
+        <LinearLayout
+            android:id="@+id/layoutRecentFilesDetails"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="16dp"
+                android:background="?attr/colorOutlineVariant" />
+
+            <TextView
+                android:id="@+id/lblRecentFilesDetails"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:text="@string/properties_selected_files_header"
+                android:textColor="@color/mobile_text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/containerRecentFilesList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/txtRecentFilesMoreCount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="13sp"
+                android:textStyle="italic"
+                android:visibility="gone"
+                tools:text="+12 more items" />
         </LinearLayout>
 
         <!-- Tags Section Container -->

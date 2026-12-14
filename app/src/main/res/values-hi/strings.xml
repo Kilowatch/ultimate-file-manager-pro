@@ -13135,6 +13135,15 @@ Partial Download (Sparse)
     <string name="properties_type_multiple">
 एकाधिक प्रकार
 </string>
+    <string name="properties_location_multiple">
+एकाधिक स्थान
+</string>
+    <string name="properties_selected_files_header">
+चयनित फ़ाइलें
+</string>
+    <string name="properties_more_items_count">
++%1$d अधिक आइटम
+</string>
     <string name="properties_viewer_photo">
 UFM फोटो व्यूअर
 </string>

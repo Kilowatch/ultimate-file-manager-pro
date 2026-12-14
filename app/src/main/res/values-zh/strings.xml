@@ -13136,6 +13136,15 @@ UFM 播放器设置
     <string name="properties_type_multiple">
 多种类型
 </string>
+    <string name="properties_location_multiple">
+多个地点
+</string>
+    <string name="properties_selected_files_header">
+选定的文件
+</string>
+    <string name="properties_more_items_count">
++%1$d更多项目
+</string>
     <string name="properties_viewer_photo">
 UFM 照片查看器
 </string>

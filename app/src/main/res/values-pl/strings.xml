@@ -4826,6 +4826,15 @@ Przesuń w prawo, aby szybciej
     <string name="properties_attr_pinned">Przypięty</string>
     <string name="properties_type_folder">Folder plików</string>
     <string name="properties_type_multiple">Wiele typów</string>
+    <string name="properties_location_multiple">
+Wiele lokalizacji
+</string>
+    <string name="properties_selected_files_header">
+Wybrane pliki
+</string>
+    <string name="properties_more_items_count">
++%1$d więcej elementów
+</string>
     <string name="properties_viewer_photo">Przeglądarka zdjęć UFM</string>
     <string name="properties_viewer_player">Odtwarzacz UFM</string>
     <string name="properties_viewer_text">Przeglądarka tekstu UFM</string>

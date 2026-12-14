@@ -1,18 +1,24 @@
 package za.kilowatch.ultimatefilemanager.storage
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.os.Bundle
 import android.text.format.Formatter
+import android.util.TypedValue
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TableLayout
 import android.widget.TableRow
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.widget.NestedScrollView
 import com.google.android.material.button.MaterialButton
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -124,6 +130,10 @@ class FilePropertiesBottomSheet : BottomSheetDialogFragment() {
     // FFmpeg Media Stream Details views
     private lateinit var layoutMediaStreamDetails: View
     private lateinit var tableMediaStreams: TableLayout
+    private lateinit var scrollPropertiesRoot: NestedScrollView
+    private lateinit var layoutRecentFilesDetails: View
+    private lateinit var containerRecentFilesList: LinearLayout
+    private lateinit var txtRecentFilesMoreCount: TextView
 
     private var filePaths: ArrayList<String> = arrayListOf()
     private var isDirList: BooleanArray = booleanArrayOf()
@@ -131,6 +141,7 @@ class FilePropertiesBottomSheet : BottomSheetDialogFragment() {
     private var lastModifiedList: LongArray = longArrayOf()
     private var isNetwork: Boolean = false
     private var parentPathArg: String = ""
+    private var isRecentFiles: Boolean = false
 
     private var calcJob: Job? = null
 
@@ -143,21 +154,83 @@ class FilePropertiesBottomSheet : BottomSheetDialogFragment() {
         private const val ARG_LAST_MODIFIED_LIST = "arg_last_modified_list"
         private const val ARG_IS_NETWORK = "arg_is_network"
         private const val ARG_PARENT_PATH = "arg_parent_path"
+        private const val ARG_IS_RECENT_FILES = "arg_is_recent_files"
+
+        const val MAX_RECENT_DETAIL_ITEMS = 100
 
         private const val ARG_FILE_PATH = "arg_file_path"
         private const val ARG_IS_DIRECTORY = "arg_is_directory"
         private const val ARG_FILE_SIZE = "arg_file_size"
         private const val ARG_LAST_MODIFIED = "arg_last_modified"
 
-        fun newInstanceForLocalFiles(files: List<File>): FilePropertiesBottomSheet {
+        /**
+         * Percent-decodes a URI/path string without converting literal '+' characters into spaces.
+         */
+        fun decodePercentSafe(value: String): String {
+            return try {
+                java.net.URLDecoder.decode(value.replace("+", "%2B"), "UTF-8")
+            } catch (_: IllegalArgumentException) {
+                value
+            } catch (_: java.io.UnsupportedEncodingException) {
+                value
+            }
+        }
+
+        /**
+         * Extracts the parent directory string for local, SAF (`content://`), or network paths.
+         * Pure JVM logic (no Android Context/Log dependencies) so it can be verified with plain JUnit.
+         */
+        fun extractParentPath(path: String, isNetwork: Boolean): String {
+            if (path.isEmpty()) return ""
+            if (isNetwork || path.startsWith("content://")) {
+                val normalized = if (path.startsWith("content://")) {
+                    decodePercentSafe(path)
+                } else {
+                    path
+                }
+                val clean = if (normalized.length > 1) normalized.trimEnd('/') else normalized
+                val schemeIdx = clean.indexOf("://")
+                val minSlashIdx = if (schemeIdx >= 0) schemeIdx + 3 else 0
+                val idx = clean.lastIndexOf('/')
+                return when {
+                    idx < minSlashIdx -> ""
+                    idx > 0 -> clean.substring(0, idx)
+                    idx == 0 -> "/"
+                    else -> ""
+                }
+            }
+            return File(path).parent ?: ""
+        }
+
+        /**
+         * Returns the shared parent folder path when all [filePaths] reside in the same directory,
+         * or `null` when items reside in two or more distinct directories ("Multiple Locations").
+         */
+        fun resolveMultiLocationDisplay(filePaths: List<String>, isNetwork: Boolean): String? {
+            if (filePaths.isEmpty()) return ""
+            val firstParent = extractParentPath(filePaths[0], isNetwork)
+            for (i in 1 until filePaths.size) {
+                if (extractParentPath(filePaths[i], isNetwork) != firstParent) {
+                    return null
+                }
+            }
+            return firstParent.ifEmpty { "/" }
+        }
+
+        fun newInstanceForLocalFiles(
+            files: List<File>,
+            isRecentFiles: Boolean = false
+        ): FilePropertiesBottomSheet {
             return FilePropertiesBottomSheet().apply {
                 arguments = Bundle().apply {
-                    putStringArrayList(ARG_FILE_PATHS, ArrayList(files.map { it.absolutePath }))
+                    val paths = ArrayList(files.map { it.absolutePath })
+                    putStringArrayList(ARG_FILE_PATHS, paths)
                     putBooleanArray(ARG_IS_DIR_LIST, files.map { it.isDirectory }.toBooleanArray())
                     putLongArray(ARG_FILE_SIZES, files.map { if (it.isDirectory) 0L else it.length() }.toLongArray())
                     putLongArray(ARG_LAST_MODIFIED_LIST, files.map { it.lastModified() }.toLongArray())
                     putBoolean(ARG_IS_NETWORK, false)
-                    putString(ARG_PARENT_PATH, files.firstOrNull()?.parent ?: "")
+                    putBoolean(ARG_IS_RECENT_FILES, isRecentFiles)
+                    putString(ARG_PARENT_PATH, resolveMultiLocationDisplay(paths, false) ?: "")
                 }
             }
         }
@@ -218,6 +291,7 @@ class FilePropertiesBottomSheet : BottomSheetDialogFragment() {
             }
             isNetwork = it.getBoolean(ARG_IS_NETWORK, false)
             parentPathArg = it.getString(ARG_PARENT_PATH) ?: ""
+            isRecentFiles = it.getBoolean(ARG_IS_RECENT_FILES, false)
         }
     }
 
@@ -248,6 +322,10 @@ class FilePropertiesBottomSheet : BottomSheetDialogFragment() {
         imgPropertiesIcon = view.findViewById(R.id.imgPropertiesIcon)
         txtFilename = view.findViewById(R.id.txtFilename)
         txtTypeSubtitle = view.findViewById(R.id.txtTypeSubtitle)
+        scrollPropertiesRoot = view.findViewById(R.id.scrollPropertiesRoot)
+        layoutRecentFilesDetails = view.findViewById(R.id.layoutRecentFilesDetails)
+        containerRecentFilesList = view.findViewById(R.id.containerRecentFilesList)
+        txtRecentFilesMoreCount = view.findViewById(R.id.txtRecentFilesMoreCount)
 
         rowType = view.findViewById(R.id.rowType)
         lblType = view.findViewById(R.id.lblType)
@@ -360,6 +438,7 @@ class FilePropertiesBottomSheet : BottomSheetDialogFragment() {
             }
 
             // 1. Header
+            layoutRecentFilesDetails.visibility = View.GONE
             txtFilename.text = name
             layoutPropertiesIconContainer.setBackgroundResource(R.drawable.bg_icon_circle)
             val density = resources.displayMetrics.density
@@ -675,14 +754,12 @@ class FilePropertiesBottomSheet : BottomSheetDialogFragment() {
             rowOpensWith.visibility = View.GONE
             rowDimensions.visibility = View.GONE
 
-            val parentPath = if (parentPathArg.isNotEmpty()) {
-                parentPathArg
-            } else if (isNetwork) {
-                filePaths.first().substringBeforeLast('/', "")
-            } else {
-                File(filePaths.first()).parent ?: ""
+            val resolvedLocation = resolveMultiLocationDisplay(filePaths, isNetwork)
+            txtLocationValue.text = when {
+                resolvedLocation != null -> resolvedLocation
+                filePaths.size <= 1 && parentPathArg.isNotEmpty() -> parentPathArg
+                else -> getString(R.string.properties_location_multiple)
             }
-            txtLocationValue.text = if (parentPath.isEmpty()) "/" else parentPath
 
             rowContains.visibility = View.VISIBLE
             txtContainsValue.text = directBreakdown
@@ -786,8 +863,189 @@ class FilePropertiesBottomSheet : BottomSheetDialogFragment() {
             // 4. Attributes
             setupAttributes(filePaths, isDirList)
 
+            // 5. Recent Files per-file scrollable breakdown
+            if (isRecentFiles && count > 1) {
+                layoutRecentFilesDetails.visibility = View.VISIBLE
+                populateRecentFilesBreakdown()
+            } else {
+                layoutRecentFilesDetails.visibility = View.GONE
+            }
+
+            // 6. TV D-pad scrollability when no focusable per-file rows are present
+            configureTvRootScrollIfNeeded()
+
             // Tags hidden for multi items
             layoutTagsSection.visibility = View.GONE
+        }
+    }
+
+    private fun populateRecentFilesBreakdown() {
+        val ctx = context ?: return
+        containerRecentFilesList.removeAllViews()
+
+        val inflater = LayoutInflater.from(ctx)
+        val isTv = za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(ctx)
+        val dateFormatter = SimpleDateFormat("d MMM yyyy, h:mm a", Locale.getDefault())
+        val displayCount = minOf(filePaths.size, MAX_RECENT_DETAIL_ITEMS)
+
+        val tvFocusTextColor = if (isTv) {
+            val tv = TypedValue()
+            if (ctx.theme.resolveAttribute(R.attr.ufmFocusFillText, tv, true)) tv.data else Color.BLACK
+        } else 0
+        val tvUnfocusedPrimary = if (isTv) ContextCompat.getColor(ctx, R.color.tv_text_primary) else 0
+        val tvUnfocusedSecondary = if (isTv) ContextCompat.getColor(ctx, R.color.tv_text_secondary) else 0
+
+        for (i in 0 until displayCount) {
+            val path = filePaths[i]
+            val isDir = isDirList.getOrNull(i) ?: false
+            val size = fileSizes.getOrNull(i) ?: 0L
+            val lastMod = lastModifiedList.getOrNull(i) ?: 0L
+
+            val decodedName = if (path.startsWith("content://")) {
+                decodePercentSafe(path).substringAfterLast('/')
+            } else {
+                path.trimEnd(File.separatorChar, '/').substringAfterLast(File.separatorChar).substringAfterLast('/')
+            }
+
+            val parentDisplay = extractParentPath(path, isNetwork).ifEmpty { "/" }
+            val sizeText = Formatter.formatFileSize(ctx, size)
+            val metaText = if (lastMod > 0L) {
+                "$sizeText · ${dateFormatter.format(Date(lastMod))}"
+            } else {
+                sizeText
+            }
+
+            val row = inflater.inflate(R.layout.item_property_recent_file, containerRecentFilesList, false)
+            val imgIcon = row.findViewById<ImageView>(R.id.imgRecentItemIcon)
+            val txtName = row.findViewById<TextView>(R.id.txtRecentItemName)
+            val txtPath = row.findViewById<TextView>(R.id.txtRecentItemPath)
+            val txtMeta = row.findViewById<TextView>(R.id.txtRecentItemMeta)
+
+            imgIcon.setImageResource(resolveIconRes(decodedName, isDir, 1))
+            txtName.text = decodedName
+            txtPath.text = parentDisplay
+            txtMeta.text = metaText
+
+            if (isTv) {
+                row.setBackgroundResource(R.drawable.selector_tv_item_row)
+                row.isFocusable = true
+                row.isFocusableInTouchMode = false
+                applyTvRowFocusColors(
+                    hasFocus = false,
+                    imgIcon = imgIcon,
+                    txtName = txtName,
+                    txtPath = txtPath,
+                    txtMeta = txtMeta,
+                    focusedColor = tvFocusTextColor,
+                    unfocusedPrimary = tvUnfocusedPrimary,
+                    unfocusedSecondary = tvUnfocusedSecondary
+                )
+                row.setOnFocusChangeListener { _, hasFocus ->
+                    applyTvRowFocusColors(
+                        hasFocus = hasFocus,
+                        imgIcon = imgIcon,
+                        txtName = txtName,
+                        txtPath = txtPath,
+                        txtMeta = txtMeta,
+                        focusedColor = tvFocusTextColor,
+                        unfocusedPrimary = tvUnfocusedPrimary,
+                        unfocusedSecondary = tvUnfocusedSecondary
+                    )
+                }
+                if (i == 0) {
+                    row.setOnKeyListener { _, keyCode, event ->
+                        if (event.action == KeyEvent.ACTION_DOWN &&
+                            keyCode == KeyEvent.KEYCODE_DPAD_UP &&
+                            scrollPropertiesRoot.canScrollVertically(-1)
+                        ) {
+                            scrollPropertiesRoot.smoothScrollTo(0, 0)
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                }
+            }
+
+            containerRecentFilesList.addView(row)
+        }
+
+        val remaining = filePaths.size - displayCount
+        if (remaining > 0) {
+            txtRecentFilesMoreCount.text = getString(R.string.properties_more_items_count, remaining)
+            txtRecentFilesMoreCount.visibility = View.VISIBLE
+            if (isTv) {
+                txtRecentFilesMoreCount.setBackgroundResource(R.drawable.selector_tv_item_row)
+                txtRecentFilesMoreCount.isFocusable = true
+                txtRecentFilesMoreCount.isFocusableInTouchMode = false
+                txtRecentFilesMoreCount.setTextColor(tvUnfocusedSecondary)
+                txtRecentFilesMoreCount.setOnFocusChangeListener { _, hasFocus ->
+                    txtRecentFilesMoreCount.setTextColor(if (hasFocus) tvFocusTextColor else tvUnfocusedSecondary)
+                }
+            }
+        } else {
+            txtRecentFilesMoreCount.visibility = View.GONE
+            txtRecentFilesMoreCount.isFocusable = false
+        }
+    }
+
+    private fun applyTvRowFocusColors(
+        hasFocus: Boolean,
+        imgIcon: ImageView,
+        txtName: TextView,
+        txtPath: TextView,
+        txtMeta: TextView,
+        focusedColor: Int,
+        unfocusedPrimary: Int,
+        unfocusedSecondary: Int
+    ) {
+        val primary = if (hasFocus) focusedColor else unfocusedPrimary
+        val secondary = if (hasFocus) focusedColor else unfocusedSecondary
+        imgIcon.imageTintList = ColorStateList.valueOf(primary)
+        txtName.setTextColor(primary)
+        txtPath.setTextColor(secondary)
+        txtMeta.setTextColor(secondary)
+    }
+
+    private fun configureTvRootScrollIfNeeded() {
+        val ctx = context ?: return
+        if (!za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(ctx)) return
+        if (isRecentFiles && filePaths.size > 1) {
+            scrollPropertiesRoot.isFocusable = false
+            scrollPropertiesRoot.setOnKeyListener(null)
+            return
+        }
+        scrollPropertiesRoot.isFocusable = true
+        scrollPropertiesRoot.setOnKeyListener { v, keyCode, event ->
+            val scrollView = v as? NestedScrollView ?: return@setOnKeyListener false
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                val step = (72 * v.resources.displayMetrics.density).toInt()
+                when (keyCode) {
+                    KeyEvent.KEYCODE_DPAD_DOWN -> {
+                        val next = android.view.FocusFinder.getInstance()
+                            .findNextFocus(scrollView, scrollView.findFocus(), View.FOCUS_DOWN)
+                        if (next == null && scrollView.canScrollVertically(1)) {
+                            scrollView.smoothScrollBy(0, step)
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    KeyEvent.KEYCODE_DPAD_UP -> {
+                        val next = android.view.FocusFinder.getInstance()
+                            .findNextFocus(scrollView, scrollView.findFocus(), View.FOCUS_UP)
+                        if (next == null && scrollView.canScrollVertically(-1)) {
+                            scrollView.smoothScrollBy(0, -step)
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    else -> false
+                }
+            } else {
+                false
+            }
         }
     }
 

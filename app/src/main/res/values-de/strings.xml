@@ -13121,6 +13121,15 @@ Dateiordner
     <string name="properties_type_multiple">
 Mehrere Typen
 </string>
+    <string name="properties_location_multiple">
+Mehrere Standorte
+</string>
+    <string name="properties_selected_files_header">
+Ausgewählte Dateien
+</string>
+    <string name="properties_more_items_count">
++%1$d weitere Artikel
+</string>
     <string name="properties_viewer_photo">
 UFM-Fotobetrachter
 </string>

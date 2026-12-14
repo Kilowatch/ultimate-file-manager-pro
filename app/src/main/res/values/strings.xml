@@ -4622,6 +4622,9 @@
     <string name="properties_attr_pinned">Pinned</string>
     <string name="properties_type_folder">File folder</string>
     <string name="properties_type_multiple">Multiple Types</string>
+    <string name="properties_location_multiple">Multiple Locations</string>
+    <string name="properties_selected_files_header">Selected Files</string>
+    <string name="properties_more_items_count">+%1$d more items</string>
     <string name="properties_viewer_photo">UFM Photo Viewer</string>
     <string name="properties_viewer_player">UFM Player</string>
     <string name="properties_viewer_text">UFM Text Viewer</string>

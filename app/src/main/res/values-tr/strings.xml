@@ -13136,6 +13136,15 @@ Dosya klasörü
     <string name="properties_type_multiple">
 Birden çok tür
 </string>
+    <string name="properties_location_multiple">
+Çoklu Konumlar
+</string>
+    <string name="properties_selected_files_header">
+Seçilen Dosyalar
+</string>
+    <string name="properties_more_items_count">
++%1$d öğe daha
+</string>
     <string name="properties_viewer_photo">
 UFM Fotoğraf Görüntüleyici
 </string>
