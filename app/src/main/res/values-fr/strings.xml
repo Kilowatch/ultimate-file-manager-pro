@@ -20553,6 +20553,59 @@ Applications installées
     <string name="twin_root_picker_select_dest_toast">
 Sélectionnez d\'abord un dossier de destination dans l\'autre volet
 </string>
+
+    <!-- TV Connection Stability, Cold-Launch Fallback & Battery Guidance -->
+    <string name="tv_unreachable_fallback_toast">
+Le téléviseur est inaccessible – retour au menu principal
+</string>
+    <string name="tv_twin_pane_reset_toast">
+Le volet TV était inaccessible et réinitialisé sur le stockage local
+</string>
+    <string name="btn_retry_connection">
+Réessayer
+</string>
+    <string name="btn_return_main_menu">
+Retour au menu principal
+</string>
+    <string name="tv_battery_guidance_title">
+Gardez les transferts TV fiables
+</string>
+    <string name="tv_battery_guidance_subtitle">
+Optimisation de la batterie et de la veille
+</string>
+    <string name="tv_battery_guidance_body">
+Android TV 14 et certains téléviseurs (y compris Sony Bravia) peuvent suspendre les connexions en arrière-plan lorsqu\'ils sont inactifs ou en veille. Exempter Ultimate File Manager Pro de l’optimisation de la batterie permet de maintenir le fonctionnement des transferts TV.
+</string>
+    <string name="tv_battery_guidance_bravia_tips">
+Sony Bravia et Android TV 14 Conseils :\n
+• Désactivez l\'économie d\'énergie/l\'économie d\'énergie pour les applications si disponibles.\n
+• Activez le Wi-Fi/la veille réseau dans les paramètres du réseau TV.\n
+• Autorisez une utilisation illimitée de la batterie pour Ultimate File Manager Pro.
+</string>
+    <string name="tv_battery_guidance_btn_allow">
+Désactiver l\'optimisation de la batterie
+</string>
+    <string name="tv_battery_guidance_btn_open_settings">
+Ouvrir les paramètres de la batterie
+</string>
+    <string name="tv_battery_guidance_btn_dont_ask">
+Ne demandez plus
+</string>
+    <string name="tv_battery_guidance_btn_later">
+Plus tard
+</string>
+    <string name="settings_tv_battery_guidance_title">
+Veille TV et optimisation de la batterie
+</string>
+    <string name="settings_tv_battery_guidance_subtitle">
+Afficher les conseils de veille ou exempter l\'application des limites de batterie
+</string>
+    <string name="settings_tv_battery_guidance_exempt">
+L\'optimisation de la batterie est déjà désactivée (recommandé)
+</string>
+    <string name="backup_pref_tv_battery_prompt_dismissed">
+L\'invite de batterie du téléviseur a été rejetée
+</string>
 </resources>
 
 

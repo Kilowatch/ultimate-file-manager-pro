@@ -1458,6 +1458,7 @@ class StorageBrowserActivity : AppCompatActivity() {
     }
 
     private var hasShownReviewPopupThisSession = false
+    private var hasCheckedTvBatteryPromptThisSession = false
     private var hasCheckedAutoBackupRestoreThisSession = false
     private var hasCheckedCrashReportThisSession = false
     private var hasCheckedFossUpdateThisSession = false
@@ -1472,6 +1473,10 @@ class StorageBrowserActivity : AppCompatActivity() {
         if (intent?.getBooleanExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_STORAGE_UNAVAILABLE_REDIRECT, false) == true) {
             intent.removeExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_STORAGE_UNAVAILABLE_REDIRECT)
             showPremiumSnackbar(getString(R.string.storage_unavailable_redirect))
+        }
+        if (intent?.getBooleanExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_TV_UNREACHABLE_REDIRECT, false) == true) {
+            intent.removeExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_TV_UNREACHABLE_REDIRECT)
+            showPremiumSnackbar(getString(R.string.tv_unreachable_fallback_toast))
         }
         if (intent?.getBooleanExtra(EXTRA_SHOW_MANAGE_TILES, false) == true) {
             intent.removeExtra(EXTRA_SHOW_MANAGE_TILES)
@@ -1499,6 +1504,10 @@ class StorageBrowserActivity : AppCompatActivity() {
         if (intent.getBooleanExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_STORAGE_UNAVAILABLE_REDIRECT, false)) {
             intent.removeExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_STORAGE_UNAVAILABLE_REDIRECT)
             showPremiumSnackbar(getString(R.string.storage_unavailable_redirect))
+        }
+        if (intent.getBooleanExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_TV_UNREACHABLE_REDIRECT, false)) {
+            intent.removeExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_TV_UNREACHABLE_REDIRECT)
+            showPremiumSnackbar(getString(R.string.tv_unreachable_fallback_toast))
         }
         if (intent.getBooleanExtra(EXTRA_SHOW_MANAGE_TILES, false)) {
             intent.removeExtra(EXTRA_SHOW_MANAGE_TILES)
@@ -1550,11 +1559,11 @@ class StorageBrowserActivity : AppCompatActivity() {
                         continue
                     }
 
-                    // 2. Network Check: Only ping if not manually disconnected.
-                    val isOnline = pairingManager.pingDevice(device)
+                    // 2. Network Check: Ping or rediscover IP if not manually disconnected.
+                    val (isOnline, updatedDevice) = pairingManager.pingOrRediscoverDevice(device, timeoutMs = 2000L)
                     if (wasConnected != isOnline) {
-                        device.isConnected = isOnline
-                        pairingManager.addOrUpdateDevice(device)
+                        updatedDevice.isConnected = isOnline
+                        pairingManager.addOrUpdateDevice(updatedDevice)
                         changed = true
                     }
                 }
@@ -1573,6 +1582,21 @@ class StorageBrowserActivity : AppCompatActivity() {
             if (shouldShow) {
                 hasShownReviewPopupThisSession = true
                 za.kilowatch.ultimatefilemanager.util.ReviewUiHelper.showReviewPopup(this)
+            }
+        }
+
+        // One-time Android TV battery/standby guidance prompt when TV background server is active
+        if (!hasCheckedTvBatteryPromptThisSession && DeviceUtils.isTvDevice(this)) {
+            hasCheckedTvBatteryPromptThisSession = true
+            lifecycleScope.launch(Dispatchers.IO) {
+                val shouldShow = za.kilowatch.ultimatefilemanager.util.TvBatteryOptimizationHelper.shouldShowPrompt(this@StorageBrowserActivity)
+                if (shouldShow) {
+                    withContext(Dispatchers.Main) {
+                        if (!isFinishing && !isDestroyed) {
+                            za.kilowatch.ultimatefilemanager.util.TvBatteryOptimizationHelper.showGuidanceDialog(this@StorageBrowserActivity, fromSettings = false)
+                        }
+                    }
+                }
             }
         }
 

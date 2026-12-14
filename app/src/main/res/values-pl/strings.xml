@@ -8388,6 +8388,59 @@ Zainstalowane aplikacje
     <string name="twin_root_picker_select_dest_toast">
 Najpierw wybierz folder docelowy w drugim panelu
 </string>
+
+    <!-- TV Connection Stability, Cold-Launch Fallback & Battery Guidance -->
+    <string name="tv_unreachable_fallback_toast">
+Telewizor jest nieosiągalny — powrót do menu głównego
+</string>
+    <string name="tv_twin_pane_reset_toast">
+Okienko telewizora było nieosiągalne i zostało zresetowane do pamięci lokalnej
+</string>
+    <string name="btn_retry_connection">
+Spróbować ponownie
+</string>
+    <string name="btn_return_main_menu">
+Wróć do menu głównego
+</string>
+    <string name="tv_battery_guidance_title">
+Zapewnij niezawodność transferów telewizyjnych
+</string>
+    <string name="tv_battery_guidance_subtitle">
+Optymalizacja baterii i trybu gotowości
+</string>
+    <string name="tv_battery_guidance_body">
+Android TV 14 i niektóre telewizory (w tym Sony Bravia) mogą wstrzymywać połączenia w tle w stanie bezczynności lub w trybie gotowości. Wyłączenie Ultimate File Manager Pro z optymalizacji baterii pomaga w utrzymaniu prawidłowego przesyłania danych telewizyjnych.
+</string>
+    <string name="tv_battery_guidance_bravia_tips">
+Wskazówki dotyczące Sony Bravia i Android TV 14:\n
+• Wyłącz opcję Oszczędzanie energii / Oszczędzanie energii w aplikacjach, jeśli są dostępne\n
+ • Ustaw tryb gotowości Wi-Fi / sieciowy na Włączony w ustawieniach sieci telewizyjnej\n
+• Zezwól na nieograniczone wykorzystanie baterii w Ultimate File Manager Pro
+</string>
+    <string name="tv_battery_guidance_btn_allow">
+Wyłącz optymalizację baterii
+</string>
+    <string name="tv_battery_guidance_btn_open_settings">
+Otwórz Ustawienia baterii
+</string>
+    <string name="tv_battery_guidance_btn_dont_ask">
+Nie pytaj ponownie
+</string>
+    <string name="tv_battery_guidance_btn_later">
+Później
+</string>
+    <string name="settings_tv_battery_guidance_title">
+Tryb czuwania telewizora i optymalizacja baterii
+</string>
+    <string name="settings_tv_battery_guidance_subtitle">
+Wyświetl wskazówki dotyczące trybu gotowości lub zwolnij aplikację z limitów baterii
+</string>
+    <string name="settings_tv_battery_guidance_exempt">
+Optymalizacja baterii jest już wyłączona (zalecane)
+</string>
+    <string name="backup_pref_tv_battery_prompt_dismissed">
+Komunikat dotyczący baterii telewizora został odrzucony
+</string>
 </resources>
 
 

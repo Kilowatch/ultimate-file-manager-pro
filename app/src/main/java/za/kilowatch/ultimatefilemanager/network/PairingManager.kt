@@ -47,21 +47,37 @@ class PairingManager(private val context: Context) {
                 INSTANCE ?: PairingManager(context.applicationContext).also { INSTANCE = it }
             }
         }
+
+        @androidx.annotation.VisibleForTesting
+        fun resetForTesting() {
+            synchronized(this) {
+                INSTANCE?.let { instance ->
+                    synchronized(instance.cacheLock) {
+                        instance.cachedDevices = null
+                        instance.cachedDeviceId = null
+                    }
+                }
+                INSTANCE = null
+            }
+        }
     }
 
     // Get or generate my unique device ID
     fun getMyDeviceId(): String {
         cachedDeviceId?.let { return it }
-        var id = prefs.getString(KEY_MY_DEVICE_ID, null)
-        if (id == null) {
-            id = UUID.randomUUID().toString()
-            val newId = id
-            ioWriter.execute {
-                prefs.edit().putString(KEY_MY_DEVICE_ID, newId).commit()
+        synchronized(cacheLock) {
+            cachedDeviceId?.let { return it }
+            var id = prefs.getString(KEY_MY_DEVICE_ID, null)
+            if (id == null) {
+                id = UUID.randomUUID().toString()
+                val newId = id
+                ioWriter.execute {
+                    prefs.edit().putString(KEY_MY_DEVICE_ID, newId).commit()
+                }
             }
+            cachedDeviceId = id
+            return id
         }
-        cachedDeviceId = id
-        return id
     }
 
     fun hasPairedDevices(): Boolean {
@@ -434,7 +450,7 @@ class PairingManager(private val context: Context) {
     /**
      * Lightweight ping to see if device HTTP server is reachable
      */
-    suspend fun pingDevice(device: PairedDevice): Boolean = withContext(Dispatchers.IO) {
+    suspend fun pingDevice(device: PairedDevice, timeoutMs: Int = 1500): Boolean = withContext(Dispatchers.IO) {
         var connection: javax.net.ssl.HttpsURLConnection? = null
         try {
             connection = LanHttpsClient.openConnection(
@@ -443,8 +459,8 @@ class PairingManager(private val context: Context) {
                 device.certFingerprint
             )
             connection.requestMethod = "GET"
-            connection.connectTimeout = 1500
-            connection.readTimeout = 1500
+            connection.connectTimeout = timeoutMs
+            connection.readTimeout = timeoutMs
             connection.responseCode
             return@withContext true
         } catch (e: Exception) {
@@ -452,5 +468,46 @@ class PairingManager(private val context: Context) {
         } finally {
             connection?.disconnect()
         }
+    }
+
+    /**
+     * Pings [device] and, if unreachable, attempts UDP IP rediscovery via [PairingDiscovery.resolveDeviceIp]
+     * within the [timeoutMs] total budget. Silently updates saved `lastIp` by `deviceId` if changed.
+     *
+     * @return Pair of (isOnline, latestDevice)
+     */
+    suspend fun pingOrRediscoverDevice(
+        device: PairedDevice,
+        timeoutMs: Long = 2000L
+    ): Pair<Boolean, PairedDevice> = withContext(Dispatchers.IO) {
+        val deadline = System.currentTimeMillis() + timeoutMs.coerceAtLeast(300L)
+        val initialPingTimeout = minOf(800, (timeoutMs / 2).toInt().coerceAtLeast(200))
+
+        if (pingDevice(device, initialPingTimeout)) {
+            return@withContext Pair(true, device)
+        }
+
+        val remainingBeforeResolve = deadline - System.currentTimeMillis()
+        if (remainingBeforeResolve < 250L) {
+            return@withContext Pair(false, device)
+        }
+        val resolveBudget = (remainingBeforeResolve - 200L).coerceAtLeast(200L)
+        val newIp = PairingDiscovery.resolveDeviceIp(context, device.deviceId, timeoutMs = resolveBudget)
+            ?: return@withContext Pair(false, device)
+
+        // Re-fetch latest persisted snapshot so concurrent updates (e.g. manuallyDisconnected/authToken) aren't overwritten
+        val latest = getPairedDevice(device.deviceId) ?: device
+        val updatedDevice = if (newIp != latest.lastIp) {
+            latest.copy(lastIp = newIp).also { addOrUpdateDevice(it) }
+        } else {
+            latest
+        }
+
+        val remainingForPing = (deadline - System.currentTimeMillis()).toInt()
+        if (remainingForPing < 150) {
+            return@withContext Pair(false, updatedDevice)
+        }
+        val isOnline = pingDevice(updatedDevice, remainingForPing.coerceAtMost(1200))
+        Pair(isOnline, updatedDevice)
     }
 }

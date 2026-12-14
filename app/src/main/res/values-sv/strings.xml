@@ -20548,6 +20548,59 @@ Installerade appar
     <string name="twin_root_picker_select_dest_toast">
 Välj en målmapp i den andra rutan först
 </string>
+
+    <!-- TV Connection Stability, Cold-Launch Fallback & Battery Guidance -->
+    <string name="tv_unreachable_fallback_toast">
+TV:n går inte att nå — återgår till huvudmenyn
+</string>
+    <string name="tv_twin_pane_reset_toast">
+TV-rutan gick inte att nå och återställdes till lokal lagring
+</string>
+    <string name="btn_retry_connection">
+Försöka igen
+</string>
+    <string name="btn_return_main_menu">
+Återgå till huvudmenyn
+</string>
+    <string name="tv_battery_guidance_title">
+Håll TV-överföringar pålitliga
+</string>
+    <string name="tv_battery_guidance_subtitle">
+Batteri- och standby-optimering
+</string>
+    <string name="tv_battery_guidance_body">
+Android TV 14 och vissa TV-apparater (inklusive Sony Bravia) kan pausa bakgrundsanslutningar när de är inaktiva eller i vänteläge. Att undanta Ultimate File Manager Pro från batterioptimering hjälper till att hålla TV-överföringar igång.
+</string>
+    <string name="tv_battery_guidance_bravia_tips">
+Tips från Sony Bravia och Android TV 14:\n
+• Inaktivera energispar/strömsparande för appar om tillgängligt\n
+• Ställ in Wi-Fi/nätverksvänteläge på På i TV:ns nätverksinställningar\n
+• Tillåt obegränsad batterianvändning för Ultimate File Manager Pro
+</string>
+    <string name="tv_battery_guidance_btn_allow">
+Inaktivera batterioptimering
+</string>
+    <string name="tv_battery_guidance_btn_open_settings">
+Öppna Batteriinställningar
+</string>
+    <string name="tv_battery_guidance_btn_dont_ask">
+Fråga inte igen
+</string>
+    <string name="tv_battery_guidance_btn_later">
+Senare
+</string>
+    <string name="settings_tv_battery_guidance_title">
+TV Standby &amp; batterioptimering
+</string>
+    <string name="settings_tv_battery_guidance_subtitle">
+Visa väntelägestips eller befri appen från batterigränser
+</string>
+    <string name="settings_tv_battery_guidance_exempt">
+Batterioptimering är redan inaktiverad (rekommenderas)
+</string>
+    <string name="backup_pref_tv_battery_prompt_dismissed">
+Uppmaning om TV-batteri har avvisats
+</string>
 </resources>
 
 

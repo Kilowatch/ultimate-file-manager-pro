@@ -20578,6 +20578,59 @@ UFM ブラウザ (ローカルおよびネットワーク)
     <string name="twin_root_picker_select_dest_toast">
 最初に別のペインで宛先フォルダーを選択します
 </string>
+
+    <!-- TV Connection Stability, Cold-Launch Fallback & Battery Guidance -->
+    <string name="tv_unreachable_fallback_toast">
+テレビにアクセスできません — メインメニューに戻ります
+</string>
+    <string name="tv_twin_pane_reset_toast">
+TV ペインにアクセスできず、ローカル ストレージにリセットされました
+</string>
+    <string name="btn_retry_connection">
+リトライ
+</string>
+    <string name="btn_return_main_menu">
+メインメニューに戻る
+</string>
+    <string name="tv_battery_guidance_title">
+TV 転送の信頼性を維持する
+</string>
+    <string name="tv_battery_guidance_subtitle">
+バッテリーとスタンバイの最適化
+</string>
+    <string name="tv_battery_guidance_body">
+Android TV 14 および一部の TV (Sony Bravia を含む) は、アイドル時またはスタンバイ時にバックグラウンド接続を一時停止する場合があります。 Ultimate File Manager Pro をバッテリーの最適化から除外すると、TV 転送の機能を維持できます。
+</string>
+    <string name="tv_battery_guidance_bravia_tips">
+Sony Bravia と Android TV 14 のヒント:\n
+• 可能な場合は、アプリの省エネ / 省電力を無効にします\n
+• テレビのネットワーク設定で Wi-Fi / ネットワーク スタンバイをオンに設定します\n
+• Ultimate File Manager Pro の無制限のバッテリー使用を許可します
+</string>
+    <string name="tv_battery_guidance_btn_allow">
+バッテリーの最適化を無効にする
+</string>
+    <string name="tv_battery_guidance_btn_open_settings">
+バッテリー設定を開く
+</string>
+    <string name="tv_battery_guidance_btn_dont_ask">
+二度と質問しないでください
+</string>
+    <string name="tv_battery_guidance_btn_later">
+後で
+</string>
+    <string name="settings_tv_battery_guidance_title">
+TVスタンバイとバッテリーの最適化
+</string>
+    <string name="settings_tv_battery_guidance_subtitle">
+スタンバイのヒントを表示したり、アプリをバッテリー制限から免除したりする
+</string>
+    <string name="settings_tv_battery_guidance_exempt">
+バッテリーの最適化はすでに無効になっています (推奨)
+</string>
+    <string name="backup_pref_tv_battery_prompt_dismissed">
+テレビのバッテリーのプロンプトが消えた
+</string>
 </resources>
 
 

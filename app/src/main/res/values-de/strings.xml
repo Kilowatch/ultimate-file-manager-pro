@@ -20560,6 +20560,59 @@ Installierte Apps
     <string name="twin_root_picker_select_dest_toast">
 Wählen Sie zunächst im anderen Bereich einen Zielordner aus
 </string>
+
+    <!-- TV Connection Stability, Cold-Launch Fallback & Battery Guidance -->
+    <string name="tv_unreachable_fallback_toast">
+Der Fernseher ist nicht erreichbar – zurück zum Hauptmenü
+</string>
+    <string name="tv_twin_pane_reset_toast">
+Der TV-Bereich war nicht erreichbar und wurde auf den lokalen Speicher zurückgesetzt
+</string>
+    <string name="btn_retry_connection">
+Wiederholen
+</string>
+    <string name="btn_return_main_menu">
+Zurück zum Hauptmenü
+</string>
+    <string name="tv_battery_guidance_title">
+Sorgen Sie für zuverlässige TV-Übertragungen
+</string>
+    <string name="tv_battery_guidance_subtitle">
+Batterie- und Standby-Optimierung
+</string>
+    <string name="tv_battery_guidance_body">
+Android TV 14 und einige Fernseher (einschließlich Sony Bravia) unterbrechen möglicherweise Hintergrundverbindungen, wenn sie inaktiv oder im Standby-Modus sind. Wenn Sie Ultimate File Manager Pro von der Batterieoptimierung ausnehmen, können Sie die TV-Übertragung aufrecht erhalten.
+</string>
+    <string name="tv_battery_guidance_bravia_tips">
+Tipps für Sony Bravia und Android TV 14:\n
+• Deaktivieren Sie den Energiesparmodus/Energiesparmodus für Apps, falls verfügbar.\n
+• Stellen Sie „WLAN/Netzwerk-Standby“ in den TV-Netzwerkeinstellungen auf „Ein“.\n
+• Erlauben Sie uneingeschränkte Akkunutzung für Ultimate File Manager Pro
+</string>
+    <string name="tv_battery_guidance_btn_allow">
+Deaktivieren Sie die Batterieoptimierung
+</string>
+    <string name="tv_battery_guidance_btn_open_settings">
+Öffnen Sie die Batterieeinstellungen
+</string>
+    <string name="tv_battery_guidance_btn_dont_ask">
+Fragen Sie nicht noch einmal
+</string>
+    <string name="tv_battery_guidance_btn_later">
+Später
+</string>
+    <string name="settings_tv_battery_guidance_title">
+TV-Standby- und Batterieoptimierung
+</string>
+    <string name="settings_tv_battery_guidance_subtitle">
+Standby-Tipps anzeigen oder App von Batterielimits befreien
+</string>
+    <string name="settings_tv_battery_guidance_exempt">
+Die Batterieoptimierung ist bereits deaktiviert (empfohlen)
+</string>
+    <string name="backup_pref_tv_battery_prompt_dismissed">
+Aufforderung zur Batterie des Fernsehers wurde abgelehnt
+</string>
 </resources>
 
 

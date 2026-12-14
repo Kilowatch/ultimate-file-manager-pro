@@ -7269,6 +7269,24 @@
     <string name="twin_root_picker_section_network">Network Shares</string>
     <string name="twin_root_picker_apps">Installed Apps</string>
     <string name="twin_root_picker_select_dest_toast">Select a destination folder in the other pane first</string>
+
+    <!-- TV Connection Stability, Cold-Launch Fallback & Battery Guidance -->
+    <string name="tv_unreachable_fallback_toast">TV is unreachable — returned to Main Menu</string>
+    <string name="tv_twin_pane_reset_toast">TV pane was unreachable and reset to local storage</string>
+    <string name="btn_retry_connection">Retry</string>
+    <string name="btn_return_main_menu">Return to Main Menu</string>
+    <string name="tv_battery_guidance_title">Keep TV Transfers Reliable</string>
+    <string name="tv_battery_guidance_subtitle">Battery &amp; Standby Optimization</string>
+    <string name="tv_battery_guidance_body">Android TV 14 and some TVs (including Sony Bravia) may pause background connections when idle or in standby. Exempting Ultimate File Manager Pro from battery optimization helps keep TV transfers working.</string>
+    <string name="tv_battery_guidance_bravia_tips">Sony Bravia &amp; Android TV 14 Tips:\n• Disable Energy Saver / Power Saving for apps if available\n• Set Wi-Fi / Networked Standby to On in TV Network settings\n• Allow unrestricted battery usage for Ultimate File Manager Pro</string>
+    <string name="tv_battery_guidance_btn_allow">Disable Battery Optimization</string>
+    <string name="tv_battery_guidance_btn_open_settings">Open Battery Settings</string>
+    <string name="tv_battery_guidance_btn_dont_ask">Don\'t Ask Again</string>
+    <string name="tv_battery_guidance_btn_later">Later</string>
+    <string name="settings_tv_battery_guidance_title">TV Standby &amp; Battery Optimization</string>
+    <string name="settings_tv_battery_guidance_subtitle">View standby tips or exempt app from battery limits</string>
+    <string name="settings_tv_battery_guidance_exempt">Battery optimization is already disabled (recommended)</string>
+    <string name="backup_pref_tv_battery_prompt_dismissed">TV battery prompt dismissed</string>
 </resources>
 
 

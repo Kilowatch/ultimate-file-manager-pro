@@ -349,9 +349,24 @@ class TwinWindowActivity : AppCompatActivity() {
         val p2PathValid   = isPathAccessible(p2Path)
         val p2InitValid   = if (p2Type == "network") p2InitialPath.isNotEmpty() else isPathAccessible(p2InitialPath)
         val p2ShareValid  = p2ShareId != null && isShareValid(p2ShareId)
+        val resetUnreachableTvPane2 = intent.getBooleanExtra(LastLocationManager.EXTRA_RESET_UNREACHABLE_TV_PANE2, false)
+        if (resetUnreachableTvPane2) {
+            intent.removeExtra(LastLocationManager.EXTRA_RESET_UNREACHABLE_TV_PANE2)
+        }
 
         when {
-            p2Type == "network" && p2ShareValid -> setupNetworkPane(2, p2ShareId!!, if (p2InitValid) p2InitialPath else "", requestInitialFocus = false)
+            p2Type == "network" && p2ShareValid && !resetUnreachableTvPane2 -> {
+                setupNetworkPane(2, p2ShareId!!, if (p2InitValid) p2InitialPath else "", requestInitialFocus = false)
+            }
+            p2Type == "network" && resetUnreachableTvPane2 -> {
+                p2PrefsManager.savePane2Selection(this, "local", path = defaultPane2.first, label = defaultPane2.second)
+                setupLocalPane(2, defaultPane2.first, defaultPane2.second, "", requestInitialFocus = false)
+                window.decorView.post {
+                    if (!isFinishing && !isDestroyed) {
+                        android.widget.Toast.makeText(this, R.string.tv_twin_pane_reset_toast, android.widget.Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
             p2Type == "apps"                         -> setupAppPane(2)
             p2Type == "local" && p2PathValid          -> setupLocalPane(2, p2Path!!, p2Label ?: defaultPane2.second, if (p2InitValid) p2InitialPath else "", requestInitialFocus = false)
             else                                     -> setupLocalPane(2, defaultPane2.first, defaultPane2.second, "", requestInitialFocus = false)
@@ -524,6 +539,7 @@ class TwinWindowActivity : AppCompatActivity() {
         }
         fragment.onActionRequested = { action -> onActionRequested(fragment, action) }
         fragment.onNavigateAtRoot = { showInPaneRootPicker(index) }
+        fragment.onExitToMainMenu = { showInPaneRootPicker(index) }
         fragment.onMediaFileSelected = { networkFile ->
             val liveShare = fragment.getShare()
             val remotePath = liveShare?.remotePath ?: ""

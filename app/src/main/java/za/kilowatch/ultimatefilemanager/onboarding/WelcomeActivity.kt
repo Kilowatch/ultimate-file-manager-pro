@@ -18,8 +18,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.launch
 import com.google.android.material.button.MaterialButton
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.ColorblindPalette
@@ -535,12 +537,18 @@ class WelcomeActivity : AppCompatActivity() {
 
     private fun navigateToDefaultStartScreen() {
         val startScreenId = za.kilowatch.ultimatefilemanager.settings.DefaultStartScreenPreferenceManager.getStartScreenId(this)
+        if (startScreenId == za.kilowatch.ultimatefilemanager.settings.DefaultStartScreenPreferenceManager.ID_LAST_OPENED) {
+            lifecycleScope.launch {
+                val resolved = za.kilowatch.ultimatefilemanager.storage.LastLocationManager.resolveStartIntentAsync(this@WelcomeActivity)
+                if (!isFinishing && !isDestroyed) {
+                    launchResolvedStartIntent(resolved)
+                }
+            }
+            return
+        }
         var intent: Intent? = null
 
         when {
-            startScreenId == za.kilowatch.ultimatefilemanager.settings.DefaultStartScreenPreferenceManager.ID_LAST_OPENED -> {
-                intent = za.kilowatch.ultimatefilemanager.storage.LastLocationManager.resolveStartIntent(this)
-            }
             startScreenId == za.kilowatch.ultimatefilemanager.settings.DefaultStartScreenPreferenceManager.ID_TWIN_WINDOW -> {
                 intent = Intent(this, za.kilowatch.ultimatefilemanager.storage.TwinWindowActivity::class.java)
             }
@@ -573,7 +581,10 @@ class WelcomeActivity : AppCompatActivity() {
         if (intent == null) {
             intent = Intent(this, za.kilowatch.ultimatefilemanager.storage.StorageBrowserActivity::class.java)
         }
+        launchResolvedStartIntent(intent)
+    }
 
+    private fun launchResolvedStartIntent(intent: Intent) {
         if (intent.component?.className == za.kilowatch.ultimatefilemanager.storage.StorageBrowserActivity::class.java.name) {
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)

@@ -864,7 +864,11 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
      * daemon thread to avoid blocking the UI looper on KeyStore/crypto and socket operations.
      */
     fun ensurePairingServerRunning() {
-        if (pairingServer != null) return
+        val current = pairingServer
+        if (current != null && current.isServerAlive()) {
+            current.ensureUdpListenerRunning()
+            return
+        }
         if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
             Thread {
                 ensurePairingServerRunning()
@@ -872,13 +876,25 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
             return
         }
         synchronized(pairingServerLock) {
+            val existing = pairingServer
+            if (existing != null) {
+                if (existing.isServerAlive()) {
+                    existing.ensureUdpListenerRunning()
+                    return
+                }
+                Log.w(TAG, "Existing PairingServer is no longer alive — recreating")
+                try { existing.stop() } catch (_: Exception) { }
+                pairingServer = null
+            }
             if (pairingServer == null) {
+                var createdServer: PairingServer? = null
                 try {
-                    val server = PairingServer(this)
-                    server.startSecure()
-                    pairingServer = server
+                    createdServer = PairingServer(this)
+                    createdServer.startSecure()
+                    pairingServer = createdServer
                     Log.d(TAG, "Global PairingServer started successfully (HTTPS)")
                 } catch (t: Throwable) {
+                    try { createdServer?.stop() } catch (_: Exception) { }
                     Log.e(TAG, "Failed to start global PairingServer in ensurePairingServerRunning", t)
                 }
             }

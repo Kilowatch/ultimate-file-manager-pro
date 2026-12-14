@@ -286,6 +286,7 @@ class NetworkBrowserFragment : Fragment() {
     var onSelectionChanged: ((List<NetworkFile>) -> Unit)? = null
     var onInvalidShare: (() -> Unit)? = null
     var onDirectoryChanged: ((String) -> Unit)? = null
+    var onExitToMainMenu: (() -> Unit)? = null
 
     private val localNetworkPermissionLauncher = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
@@ -777,6 +778,45 @@ class NetworkBrowserFragment : Fragment() {
             za.kilowatch.ultimatefilemanager.network.RCloneShareClient.clearDirListCache()
             loadDirectory()
         }
+        view.findViewById<View>(R.id.btnRetryConnection)?.setOnClickListener {
+            val ctx = context ?: return@setOnClickListener
+            if (::share.isInitialized && share.type == ShareType.TV) {
+                progressBar.visibility = View.VISIBLE
+                layoutEmpty?.visibility = View.GONE
+                view.findViewById<View>(R.id.layoutEmptyActions)?.visibility = View.GONE
+                viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+                    val pm = PairingManager.getInstance(ctx)
+                    val device = pm.getPairedDevice(share.id)
+                    val rediscovered = if (device != null) {
+                        val (online, updated) = pm.pingOrRediscoverDevice(device, 2000L)
+                        if (updated.isConnected != online) {
+                            pm.updateConnectionStatus(updated.deviceId, online)
+                        }
+                        if (online) updated else null
+                    } else null
+                    withContext(Dispatchers.Main) {
+                        if (isAdded) {
+                            if (rediscovered != null && (rediscovered.lastIp != share.host || rediscovered.lastPort != share.port)) {
+                                share = share.copy(host = rediscovered.lastIp, port = rediscovered.lastPort)
+                            }
+                            RCloneShareClient.clearDirListCache()
+                            loadDirectory()
+                        }
+                    }
+                }
+            } else {
+                RCloneShareClient.clearDirListCache()
+                loadDirectory()
+            }
+        }
+        view.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnReturnMainMenu)?.apply {
+            if (isTwinWindow) {
+                text = getString(R.string.twin_root_picker_title)
+            }
+            setOnClickListener {
+                onExitToMainMenu?.invoke() ?: activity?.onBackPressedDispatcher?.onBackPressed()
+            }
+        }
         view.findViewById<View>(R.id.btnCreateNew)?.setOnClickListener { showCreateNewMenu() }
         view.findViewById<View>(R.id.btnDrivePicker)?.setOnClickListener { onStoragePickerRequested?.invoke() }
 
@@ -1191,7 +1231,12 @@ class NetworkBrowserFragment : Fragment() {
                 withContext(Dispatchers.Main) {
                     navGuard.rollbackFailure(navToken)
                     progressBar.visibility = View.GONE
-                    val errMsg = if (e is kotlinx.coroutines.TimeoutCancellationException) {
+                    val errMsg = if (e is kotlinx.coroutines.TimeoutCancellationException ||
+                        e is java.net.ConnectException ||
+                        e is java.net.SocketTimeoutException ||
+                        e is java.net.NoRouteToHostException ||
+                        e is java.net.UnknownHostException
+                    ) {
                         if (share.type == ShareType.TV) {
                             getString(R.string.network_connection_restored_first)
                         } else {
@@ -1200,7 +1245,21 @@ class NetworkBrowserFragment : Fragment() {
                     } else {
                         getString(R.string.error_loading_emessage, e.message ?: "Unknown error")
                     }
-                    showPremiumSnackbar(errMsg)
+                    if (currentFiles.isEmpty()) {
+                        layoutEmpty?.visibility = View.VISIBLE
+                        view?.findViewById<TextView>(R.id.txtEmptyState)?.apply {
+                            text = errMsg
+                            visibility = View.VISIBLE
+                        }
+                        view?.findViewById<View>(R.id.layoutEmptyActions)?.visibility = View.VISIBLE
+                        recyclerFiles.visibility = View.GONE
+                        if (isTv) {
+                            val retryBtn = view?.findViewById<View>(R.id.btnRetryConnection)
+                            retryBtn?.post { retryBtn.requestFocus() }
+                        }
+                    } else {
+                        showPremiumSnackbar(errMsg)
+                    }
                 }
             }
         }
@@ -2963,7 +3022,15 @@ class NetworkBrowserFragment : Fragment() {
 
         submitAdapterList {
             fileAdapter.submitList(sortedAndFiltered, showHidden = showHidden)
+            recyclerFiles.visibility = if (sortedAndFiltered.isEmpty()) View.GONE else View.VISIBLE
             layoutEmpty?.visibility = if (sortedAndFiltered.isEmpty()) View.VISIBLE else View.GONE
+            if (sortedAndFiltered.isEmpty()) {
+                view?.findViewById<TextView>(R.id.txtEmptyState)?.apply {
+                    text = getString(R.string.file_empty_folder)
+                    visibility = if (isCompactMode) View.GONE else View.VISIBLE
+                }
+                view?.findViewById<View>(R.id.layoutEmptyActions)?.visibility = View.GONE
+            }
             val currentFolder = currentPath
             viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
                 try {

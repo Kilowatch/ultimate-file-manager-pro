@@ -599,6 +599,24 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
+        // TV Standby & Battery Optimization Guidance (TV only)
+        val cardTvBatteryGuidance = findViewById<View>(R.id.cardTvBatteryGuidance)
+        if (cardTvBatteryGuidance != null) {
+            if (isTv) {
+                val txtTvBatteryGuidanceSubtitle = findViewById<TextView>(R.id.txtTvBatteryGuidanceSubtitle)
+                val isExempt = za.kilowatch.ultimatefilemanager.util.TvBatteryOptimizationHelper.isIgnoringBatteryOptimizations(this)
+                txtTvBatteryGuidanceSubtitle?.text = getString(
+                    if (isExempt) R.string.settings_tv_battery_guidance_exempt
+                    else R.string.settings_tv_battery_guidance_subtitle
+                )
+                cardTvBatteryGuidance.setOnClickListener {
+                    za.kilowatch.ultimatefilemanager.util.TvBatteryOptimizationHelper.showGuidanceDialog(this, fromSettings = true)
+                }
+            } else {
+                cardTvBatteryGuidance.visibility = View.GONE
+            }
+        }
+
         // Twin Window Layout toggle
         val cardTwinWindowLayout = findViewById<View>(R.id.cardTwinWindowLayout)
         if (cardTwinWindowLayout != null) {
@@ -1014,6 +1032,14 @@ class SettingsActivity : AppCompatActivity() {
         updateColorblindSubtitle()
         updateDownloadManagerSubtitle()
         updateFolderDeleteRulesSubtitle()
+        if (isTv) {
+            val txtTvBatteryGuidanceSubtitle = findViewById<TextView?>(R.id.txtTvBatteryGuidanceSubtitle)
+            val isExempt = za.kilowatch.ultimatefilemanager.util.TvBatteryOptimizationHelper.isIgnoringBatteryOptimizations(this)
+            txtTvBatteryGuidanceSubtitle?.text = getString(
+                if (isExempt) R.string.settings_tv_battery_guidance_exempt
+                else R.string.settings_tv_battery_guidance_subtitle
+            )
+        }
         // Refresh the font size subtitle
         val txtFontSizeSubtitle = findViewById<TextView?>(R.id.txtFontSizeSubtitle)
         txtFontSizeSubtitle?.text = when (FontSizeHelper.getSavedSize(this)) {
@@ -2869,6 +2895,7 @@ class SettingsActivity : AppCompatActivity() {
             CardIcon(R.id.cardDownloadManager, "settings_download_manager", R.drawable.ic_download),
             CardIcon(R.id.cardNetworkOpenCache, "settings_network_open_cache", R.drawable.ic_cloud),
             CardIcon(R.id.cardTvBackgroundServer, "settings_tv_background_server", R.drawable.ic_tv),
+            CardIcon(R.id.cardTvBatteryGuidance, "settings_tv_background_server", R.drawable.ic_tv),
             CardIcon(R.id.cardMediaPlayerSettings, "settings_media_player", R.drawable.ic_play),
             CardIcon(R.id.cardRootAccess, "settings_root_access", R.drawable.ic_root_storage),
             CardIcon(R.id.cardAnalytics, "settings_analytics", R.drawable.ic_tune),

@@ -20576,6 +20576,59 @@ Aplicativos instalados
     <string name="twin_root_picker_select_dest_toast">
 Selecione primeiro uma pasta de destino no outro painel
 </string>
+
+    <!-- TV Connection Stability, Cold-Launch Fallback & Battery Guidance -->
+    <string name="tv_unreachable_fallback_toast">
+A TV está inacessível – retornou ao menu principal
+</string>
+    <string name="tv_twin_pane_reset_toast">
+O painel da TV estava inacessível e redefinido para armazenamento local
+</string>
+    <string name="btn_retry_connection">
+Tentar novamente
+</string>
+    <string name="btn_return_main_menu">
+Retornar ao menu principal
+</string>
+    <string name="tv_battery_guidance_title">
+Mantenha as transferências de TV confiáveis
+</string>
+    <string name="tv_battery_guidance_subtitle">
+Otimização de bateria e espera
+</string>
+    <string name="tv_battery_guidance_body">
+A Android TV 14 e algumas TVs (incluindo Sony Bravia) podem pausar as conexões em segundo plano quando ociosas ou em espera. Isentar o Ultimate File Manager Pro da otimização da bateria ajuda a manter as transferências de TV funcionando.
+</string>
+    <string name="tv_battery_guidance_bravia_tips">
+Dicas da Sony Bravia e Android TV 14:\n
+• Desative a Economia de energia/Economia de energia para aplicativos, se disponível\n
+• Defina Wi-Fi/Espera de rede como Ativado nas configurações de rede da TV\n
+• Permita o uso irrestrito da bateria para o Ultimate File Manager Pro
+</string>
+    <string name="tv_battery_guidance_btn_allow">
+Desative a otimização da bateria
+</string>
+    <string name="tv_battery_guidance_btn_open_settings">
+Abra as configurações da bateria
+</string>
+    <string name="tv_battery_guidance_btn_dont_ask">
+Não pergunte novamente
+</string>
+    <string name="tv_battery_guidance_btn_later">
+Mais tarde
+</string>
+    <string name="settings_tv_battery_guidance_title">
+Espera de TV e otimização de bateria
+</string>
+    <string name="settings_tv_battery_guidance_subtitle">
+Veja dicas de espera ou isente o aplicativo dos limites de bateria
+</string>
+    <string name="settings_tv_battery_guidance_exempt">
+A otimização da bateria já está desativada (recomendado)
+</string>
+    <string name="backup_pref_tv_battery_prompt_dismissed">
+Aviso de bateria da TV ignorado
+</string>
 </resources>
 
 

@@ -27,6 +27,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
@@ -133,7 +135,6 @@ class DevicePairingActivity : AppCompatActivity() {
         val recycler = findViewById<RecyclerView>(R.id.recyclerPairedDevices)
         recycler.layoutManager = LinearLayoutManager(this)
         recycler.adapter = adapter
-        refreshList()
     }
 
     private fun updateVisibility(devices: List<PairedDevice>) {
@@ -157,19 +158,26 @@ class DevicePairingActivity : AppCompatActivity() {
             adapter.setDevices(devices)
             updateVisibility(devices)
 
-            // Asynchronously verify connected devices are still reachable
-            for (device in devices) {
-                if (device.isConnected) {
-                    val isOnline = withContext(Dispatchers.IO) { pairingManager.pingDevice(device) }
-                    if (!isOnline) {
-                        withContext(Dispatchers.IO) {
-                            pairingManager.updateConnectionStatus(device.deviceId, false)
+            // Asynchronously verify reachability and rediscover IPs in parallel for all non-manually-disconnected devices
+            val results = withContext(Dispatchers.IO) {
+                coroutineScope {
+                    devices.filter { !it.manuallyDisconnected }.map { device ->
+                        async {
+                            val (isOnline, updated) = pairingManager.pingOrRediscoverDevice(device, timeoutMs = 2000L)
+                            val statusChanged = isOnline != device.isConnected
+                            val ipChanged = updated.lastIp != device.lastIp
+                            if (statusChanged) {
+                                pairingManager.updateConnectionStatus(device.deviceId, isOnline)
+                            }
+                            statusChanged || ipChanged
                         }
-                        val updated = withContext(Dispatchers.IO) { pairingManager.getAllPairedDevices() }
-                        adapter.setDevices(updated)
-                        updateVisibility(updated)
-                    }
+                    }.map { it.await() }
                 }
+            }
+            if (results.any { it }) {
+                val updated = withContext(Dispatchers.IO) { pairingManager.getAllPairedDevices() }
+                adapter.setDevices(updated)
+                updateVisibility(updated)
             }
         }
     }
@@ -328,6 +336,7 @@ class DevicePairingActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        refreshList()
         if (pendingDiscoveryAfterPermission && LocalNetworkPermissionManager.hasPermission(this)) {
             pendingDiscoveryAfterPermission = false
             startMobileDiscovery()
@@ -488,6 +497,7 @@ class DevicePairingActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         refreshJob?.cancel()
+        tvPairingDialog?.dismiss()
         unregisterReceiver(updateReceiver)
     }
 }

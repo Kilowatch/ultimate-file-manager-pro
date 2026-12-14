@@ -7,6 +7,10 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Handler
@@ -126,12 +130,18 @@ class TvServerForegroundService : Service() {
 
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
+    @Volatile
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    @Volatile
+    private var isServiceDestroyed = false
+    private val serviceExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "ufm-tv-server-worker").apply { isDaemon = true }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
-        isRunning = true
         Log.d(TAG, "TvServerForegroundService onCreate")
 
         // 1. Create the notification channel first.
@@ -151,6 +161,7 @@ class TvServerForegroundService : Service() {
 
         // 3. startForeground() MUST ALWAYS be called in onCreate() without fail to fulfill
         // the platform's ForegroundService contract.
+        var foregroundStarted = false
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 ServiceCompat.startForeground(
@@ -162,23 +173,28 @@ class TvServerForegroundService : Service() {
             } else {
                 startForeground(NOTIFICATION_ID, notification)
             }
+            foregroundStarted = true
         } catch (e: Exception) {
             Log.e(TAG, "Typed startForeground failed — trying standard fallback", e)
             try {
                 startForeground(NOTIFICATION_ID, notification)
+                foregroundStarted = true
             } catch (t: Throwable) {
                 Log.e(TAG, "Fallback startForeground also failed", t)
             }
         }
 
+        if (!foregroundStarted) {
+            isRunning = false
+            stopSelf()
+            return
+        }
+
+        isRunning = true
+        isServiceDestroyed = false
         acquireLocks()
-        Thread {
-            try {
-                UfmApplication.instance.ensurePairingServerRunning()
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to ensure PairingServer running on create", e)
-            }
-        }.apply { name = "ufm-tv-server-init"; isDaemon = true; start() }
+        registerNetworkCallbackAsync()
+        revivePairingServerAsync("onCreate")
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -190,13 +206,7 @@ class TvServerForegroundService : Service() {
             return START_NOT_STICKY
         }
 
-        Thread {
-            try {
-                UfmApplication.instance.ensurePairingServerRunning()
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to ensure PairingServer running on start command", e)
-            }
-        }.apply { name = "ufm-tv-server-init"; isDaemon = true; start() }
+        revivePairingServerAsync("onStartCommand")
 
         // START_STICKY: If killed under memory pressure, restart so paired mobile devices
         // continue to have access to TV storage.
@@ -205,9 +215,61 @@ class TvServerForegroundService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        isServiceDestroyed = true
         isRunning = false
         Log.d(TAG, "TvServerForegroundService onDestroy")
+        unregisterNetworkCallback()
         releaseLocks()
+    }
+
+    private fun revivePairingServerAsync(reason: String) {
+        serviceExecutor.execute {
+            if (isServiceDestroyed) return@execute
+            try {
+                UfmApplication.instance.ensurePairingServerRunning()
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to ensure PairingServer running ($reason)", e)
+            }
+        }
+    }
+
+    private fun registerNetworkCallbackAsync() {
+        serviceExecutor.execute {
+            if (isServiceDestroyed) return@execute
+            try {
+                val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return@execute
+                val request = NetworkRequest.Builder()
+                    .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+                    .build()
+                val callback = object : ConnectivityManager.NetworkCallback() {
+                    override fun onAvailable(network: Network) {
+                        Log.d(TAG, "Network available after wake/reconnect — verifying PairingServer")
+                        revivePairingServerAsync("networkAvailable")
+                    }
+                }
+                if (isServiceDestroyed) return@execute
+                cm.registerNetworkCallback(request, callback)
+                if (isServiceDestroyed) {
+                    try { cm.unregisterNetworkCallback(callback) } catch (_: Exception) { }
+                } else {
+                    networkCallback = callback
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to register NetworkCallback", e)
+            }
+        }
+    }
+
+    private fun unregisterNetworkCallback() {
+        try {
+            val cb = networkCallback ?: return
+            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            cm?.unregisterNetworkCallback(cb)
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to unregister NetworkCallback", e)
+        } finally {
+            networkCallback = null
+        }
     }
 
     private fun createNotificationChannel() {
@@ -279,9 +341,10 @@ class TvServerForegroundService : Service() {
                 wakeLock?.release()
                 Log.d(TAG, "TV Server WakeLock released")
             }
-            wakeLock = null
         } catch (e: Exception) {
             Log.e(TAG, "Error releasing TV Server WakeLock", e)
+        } finally {
+            wakeLock = null
         }
 
         try {
@@ -289,9 +352,10 @@ class TvServerForegroundService : Service() {
                 wifiLock?.release()
                 Log.d(TAG, "TV Server WifiLock released")
             }
-            wifiLock = null
         } catch (e: Exception) {
             Log.e(TAG, "Error releasing TV Server WifiLock", e)
+        } finally {
+            wifiLock = null
         }
     }
 }

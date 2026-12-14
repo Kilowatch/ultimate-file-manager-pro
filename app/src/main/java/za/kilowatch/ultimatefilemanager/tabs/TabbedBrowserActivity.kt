@@ -2902,6 +2902,9 @@ class TabbedBrowserActivity : AppCompatActivity(),
                         onDirectoryChanged = { path ->
                             onTabDirectoryChanged(tab, path)
                         }
+                        onExitToMainMenu = {
+                            exitToMainMenuAndFinish()
+                        }
                     }
                 }
             }

@@ -20577,6 +20577,59 @@ Aplikasi Terinstal
     <string name="twin_root_picker_select_dest_toast">
 Pilih folder tujuan di panel lain terlebih dahulu
 </string>
+
+    <!-- TV Connection Stability, Cold-Launch Fallback & Battery Guidance -->
+    <string name="tv_unreachable_fallback_toast">
+TV tidak dapat dijangkau — kembali ke Menu Utama
+</string>
+    <string name="tv_twin_pane_reset_toast">
+Panel TV tidak dapat dijangkau dan disetel ulang ke penyimpanan lokal
+</string>
+    <string name="btn_retry_connection">
+Mencoba kembali
+</string>
+    <string name="btn_return_main_menu">
+Kembali ke Menu Utama
+</string>
+    <string name="tv_battery_guidance_title">
+Jaga agar Transfer TV Andal
+</string>
+    <string name="tv_battery_guidance_subtitle">
+Optimasi Baterai &amp; Siaga
+</string>
+    <string name="tv_battery_guidance_body">
+Android TV 14 dan beberapa TV (termasuk Sony Bravia) mungkin menjeda koneksi latar belakang saat tidak ada aktivitas atau dalam keadaan siaga. Mengecualikan Ultimate File Manager Pro dari pengoptimalan baterai membantu menjaga transfer TV tetap berfungsi.
+</string>
+    <string name="tv_battery_guidance_bravia_tips">
+Tips Sony Bravia &amp; Android TV 14:\n
+• Nonaktifkan Penghemat Energi / Penghematan Daya untuk aplikasi jika tersedia\n
+• Setel Wi-Fi / Siaga Jaringan ke Aktif di setelan Jaringan TV\n
+• Izinkan penggunaan baterai tanpa batas untuk Ultimate File Manager Pro
+</string>
+    <string name="tv_battery_guidance_btn_allow">
+Nonaktifkan Pengoptimalan Baterai
+</string>
+    <string name="tv_battery_guidance_btn_open_settings">
+Buka Pengaturan Baterai
+</string>
+    <string name="tv_battery_guidance_btn_dont_ask">
+Jangan Bertanya Lagi
+</string>
+    <string name="tv_battery_guidance_btn_later">
+Nanti
+</string>
+    <string name="settings_tv_battery_guidance_title">
+TV Siaga &amp; Optimasi Baterai
+</string>
+    <string name="settings_tv_battery_guidance_subtitle">
+Lihat tip siaga atau bebaskan aplikasi dari batas baterai
+</string>
+    <string name="settings_tv_battery_guidance_exempt">
+Pengoptimalan baterai sudah dinonaktifkan (disarankan)
+</string>
+    <string name="backup_pref_tv_battery_prompt_dismissed">
+Perintah baterai TV ditutup
+</string>
 </resources>
 
 

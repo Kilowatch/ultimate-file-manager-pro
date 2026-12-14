@@ -20577,6 +20577,59 @@ Zip &amp; Encrypt
     <string name="twin_root_picker_select_dest_toast">
 Спочатку виберіть папку призначення на іншій панелі
 </string>
+
+    <!-- TV Connection Stability, Cold-Launch Fallback & Battery Guidance -->
+    <string name="tv_unreachable_fallback_toast">
+Телевізор недоступний — повернувся в Головне меню
+</string>
+    <string name="tv_twin_pane_reset_toast">
+Панель телевізора була недоступна та скинута до локальної пам’яті
+</string>
+    <string name="btn_retry_connection">
+Повторіть спробу
+</string>
+    <string name="btn_return_main_menu">
+Повернення до головного меню
+</string>
+    <string name="tv_battery_guidance_title">
+Надійні телепередачі
+</string>
+    <string name="tv_battery_guidance_subtitle">
+Оптимізація акумулятора та режиму очікування
+</string>
+    <string name="tv_battery_guidance_body">
+Android TV 14 і деякі телевізори (зокрема Sony Bravia) можуть призупиняти фонові з’єднання під час неактивності або в режимі очікування. Звільнення Ultimate File Manager Pro від оптимізації батареї допомагає підтримувати роботу телепередач.
+</string>
+    <string name="tv_battery_guidance_bravia_tips">
+Sony Bravia &amp; Android TV 14 Поради:\n
+• Вимкніть режим енергозбереження/енергозбереження для програм, якщо вони доступні\n
+• Увімкніть Wi-Fi/мережеве очікування в налаштуваннях мережі телевізора\n
+• Дозвольте необмежене використання акумулятора для Ultimate File Manager Pro
+</string>
+    <string name="tv_battery_guidance_btn_allow">
+Вимкнути оптимізацію батареї
+</string>
+    <string name="tv_battery_guidance_btn_open_settings">
+Відкрийте налаштування батареї
+</string>
+    <string name="tv_battery_guidance_btn_dont_ask">
+Не питай знову
+</string>
+    <string name="tv_battery_guidance_btn_later">
+Пізніше
+</string>
+    <string name="settings_tv_battery_guidance_title">
+Режим очікування телевізора та оптимізація батареї
+</string>
+    <string name="settings_tv_battery_guidance_subtitle">
+Перегляньте поради щодо режиму очікування або звільніть програму від обмежень заряду акумулятора
+</string>
+    <string name="settings_tv_battery_guidance_exempt">
+Оптимізацію батареї вже вимкнено (рекомендовано)
+</string>
+    <string name="backup_pref_tv_battery_prompt_dismissed">
+Запит на батарею телевізора відхилено
+</string>
 </resources>
 
 

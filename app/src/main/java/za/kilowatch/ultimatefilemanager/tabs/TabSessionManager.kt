@@ -3,6 +3,9 @@ package za.kilowatch.ultimatefilemanager.tabs
 import android.content.Context
 import android.os.Environment
 import android.os.storage.StorageManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import org.json.JSONArray
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.network.NetworkShareRepository
@@ -81,15 +84,29 @@ object TabSessionManager {
     fun clearSession(context: Context) {
         val appContext = context.applicationContext
         ioWriter.execute {
-            try {
-                appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                    .edit()
-                    .clear()
-                    .commit()
-            } catch (e: Exception) {
-                // Ignore write failures in background
-            }
+            clearSessionSync(appContext)
         }
+    }
+
+    fun clearSessionSync(context: Context) {
+        try {
+            context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .clear()
+                .commit()
+        } catch (_: Exception) { }
+    }
+
+    fun saveSessionSync(context: Context, tabs: List<TabModel>, activeTabId: String) {
+        try {
+            val array = JSONArray()
+            tabs.forEach { array.put(it.toJson()) }
+            context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_TABS_JSON, array.toString())
+                .putString(KEY_ACTIVE_TAB_ID, activeTabId)
+                .commit()
+        } catch (_: Exception) { }
     }
 
     /**
@@ -160,7 +177,8 @@ object TabSessionManager {
                         false
                     } else {
                         networkRepo.getById(tab.shareId) != null ||
-                        za.kilowatch.ultimatefilemanager.network.OnlineStorageRepository.getInstance(context).getById(tab.shareId) != null
+                        za.kilowatch.ultimatefilemanager.network.OnlineStorageRepository.getInstance(context).getById(tab.shareId) != null ||
+                        za.kilowatch.ultimatefilemanager.network.PairingManager.getInstance(context).getPairedDevice(tab.shareId) != null
                     }
                 }
             }
@@ -200,6 +218,56 @@ object TabSessionManager {
         }
 
         return Pair(validTabs, closedTabNames)
+    }
+
+    /**
+     * Checks whether any TV-backed tabs in [tabs] are reachable within [timeoutMs].
+     * Unreachable or manually-disconnected TV tabs are pruned and their titles returned.
+     * Does NOT insert a default tab if all tabs are pruned, allowing callers to fall back to Main Menu.
+     */
+    suspend fun pruneUnreachableTvTabs(
+        context: Context,
+        tabs: List<TabModel>,
+        timeoutMs: Long = 2000L
+    ): Pair<List<TabModel>, List<String>> = coroutineScope {
+        val pairingManager = za.kilowatch.ultimatefilemanager.network.PairingManager.getInstance(context)
+        val uniqueTvIds = tabs.mapNotNull { tab ->
+            if ((tab.storageType == StorageType.NETWORK || tab.storageType == StorageType.CLOUD) && !tab.shareId.isNullOrEmpty()) {
+                pairingManager.getPairedDevice(tab.shareId)?.deviceId
+            } else null
+        }.distinct()
+
+        val tvReachabilityDeferred = uniqueTvIds.associateWith { deviceId ->
+            async(Dispatchers.IO) {
+                val device = pairingManager.getPairedDevice(deviceId) ?: return@async false
+                if (device.manuallyDisconnected) {
+                    false
+                } else {
+                    val (online, updated) = pairingManager.pingOrRediscoverDevice(device, timeoutMs)
+                    if (updated.isConnected != online) {
+                        pairingManager.updateConnectionStatus(updated.deviceId, online)
+                    }
+                    online
+                }
+            }
+        }
+        val tvReachabilityCache = tvReachabilityDeferred.mapValues { it.value.await() }
+
+        val remaining = mutableListOf<TabModel>()
+        val prunedNames = mutableListOf<String>()
+        for (tab in tabs) {
+            val device = if ((tab.storageType == StorageType.NETWORK || tab.storageType == StorageType.CLOUD) && !tab.shareId.isNullOrEmpty()) {
+                pairingManager.getPairedDevice(tab.shareId)
+            } else {
+                null
+            }
+            if (device == null || tvReachabilityCache[device.deviceId] == true) {
+                remaining.add(tab)
+            } else {
+                prunedNames.add(tab.title)
+            }
+        }
+        Pair(remaining, prunedNames)
     }
 
     fun createDefaultTab(context: Context): TabModel {

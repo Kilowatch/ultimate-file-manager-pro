@@ -20576,6 +20576,59 @@ UFM 浏览器（本地和网络）
     <string name="twin_root_picker_select_dest_toast">
 首先在另一个窗格中选择目标文件夹
 </string>
+
+    <!-- TV Connection Stability, Cold-Launch Fallback & Battery Guidance -->
+    <string name="tv_unreachable_fallback_toast">
+无法访问电视 — 返回主菜单
+</string>
+    <string name="tv_twin_pane_reset_toast">
+电视窗格无法访问并重置为本地存储
+</string>
+    <string name="btn_retry_connection">
+重试
+</string>
+    <string name="btn_return_main_menu">
+返回主菜单
+</string>
+    <string name="tv_battery_guidance_title">
+保持电视传输的可靠性
+</string>
+    <string name="tv_battery_guidance_subtitle">
+电池和待机优化
+</string>
+    <string name="tv_battery_guidance_body">
+Android TV 14 和某些电视（包括 Sony Bravia）可能会在空闲或待机时暂停后台连接。使 Ultimate File Manager Pro 免于电池优化有助于保持电视传输正常运行。
+</string>
+    <string name="tv_battery_guidance_bravia_tips">
+Sony Bravia 和 Android TV 14 提示：\n
+• 禁用应用程序的节能/省电功能（如果有）\n
+• 在电视网络设置中将 Wi-Fi/联网待机设置为打开\n
+• 允许 Ultimate File Manager Pro 不受限制地使用电池
+</string>
+    <string name="tv_battery_guidance_btn_allow">
+禁用电池优化
+</string>
+    <string name="tv_battery_guidance_btn_open_settings">
+打开电池设置
+</string>
+    <string name="tv_battery_guidance_btn_dont_ask">
+不要再问
+</string>
+    <string name="tv_battery_guidance_btn_later">
+之后
+</string>
+    <string name="settings_tv_battery_guidance_title">
+电视待机和电池优化
+</string>
+    <string name="settings_tv_battery_guidance_subtitle">
+查看待机提示或使应用程序免受电池限制
+</string>
+    <string name="settings_tv_battery_guidance_exempt">
+电池优化已禁用（推荐）
+</string>
+    <string name="backup_pref_tv_battery_prompt_dismissed">
+电视电池提示已取消
+</string>
 </resources>
 
 

@@ -20271,6 +20271,59 @@ Geïnstalleerde apps
     <string name="twin_root_picker_select_dest_toast">
 Selecteer eerst een doelmap in het andere venster
 </string>
+
+    <!-- TV Connection Stability, Cold-Launch Fallback & Battery Guidance -->
+    <string name="tv_unreachable_fallback_toast">
+TV is onbereikbaar - keert terug naar het hoofdmenu
+</string>
+    <string name="tv_twin_pane_reset_toast">
+Het tv-paneel was onbereikbaar en werd gereset naar de lokale opslag
+</string>
+    <string name="btn_retry_connection">
+Opnieuw proberen
+</string>
+    <string name="btn_return_main_menu">
+Keer terug naar het hoofdmenu
+</string>
+    <string name="tv_battery_guidance_title">
+Houd tv-overdrachten betrouwbaar
+</string>
+    <string name="tv_battery_guidance_subtitle">
+Batterij- en standby-optimalisatie
+</string>
+    <string name="tv_battery_guidance_body">
+Android TV 14 en sommige tv\'s (waaronder Sony Bravia) kunnen achtergrondverbindingen onderbreken wanneer ze inactief zijn of in stand-by staan. Door Ultimate File Manager Pro uit te sluiten van batterijoptimalisatie, blijven tv-overdrachten werken.
+</string>
+    <string name="tv_battery_guidance_bravia_tips">
+Sony Bravia en Android TV 14 Tips:\n
+• Schakel Energiebesparing / Energiebesparing uit voor apps, indien beschikbaar\n
+• Stel Wi-Fi / Netwerkstand-by in op Aan in TV-netwerkinstellingen\n
+• Sta onbeperkt batterijgebruik toe voor Ultimate File Manager Pro
+</string>
+    <string name="tv_battery_guidance_btn_allow">
+Schakel batterijoptimalisatie uit
+</string>
+    <string name="tv_battery_guidance_btn_open_settings">
+Open Batterij-instellingen
+</string>
+    <string name="tv_battery_guidance_btn_dont_ask">
+Vraag het niet opnieuw
+</string>
+    <string name="tv_battery_guidance_btn_later">
+Later
+</string>
+    <string name="settings_tv_battery_guidance_title">
+TV-stand-by en batterijoptimalisatie
+</string>
+    <string name="settings_tv_battery_guidance_subtitle">
+Bekijk stand-bytips of stel de app vrij van batterijlimieten
+</string>
+    <string name="settings_tv_battery_guidance_exempt">
+Batterijoptimalisatie is al uitgeschakeld (aanbevolen)
+</string>
+    <string name="backup_pref_tv_battery_prompt_dismissed">
+TV-batterijmelding afgewezen
+</string>
 </resources>
 
 

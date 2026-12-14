@@ -20577,6 +20577,59 @@ Yüklü Uygulamalar
     <string name="twin_root_picker_select_dest_toast">
 Önce diğer bölmede bir hedef klasör seçin
 </string>
+
+    <!-- TV Connection Stability, Cold-Launch Fallback & Battery Guidance -->
+    <string name="tv_unreachable_fallback_toast">
+TV\'ye ulaşılamıyor — Ana Menüye dönüldü
+</string>
+    <string name="tv_twin_pane_reset_toast">
+TV bölmesine erişilemedi ve yerel depolamaya sıfırlandı
+</string>
+    <string name="btn_retry_connection">
+Yeniden dene
+</string>
+    <string name="btn_return_main_menu">
+Ana Menüye Dön
+</string>
+    <string name="tv_battery_guidance_title">
+TV Transferlerini Güvenilir Tutun
+</string>
+    <string name="tv_battery_guidance_subtitle">
+Pil ve Bekleme Optimizasyonu
+</string>
+    <string name="tv_battery_guidance_body">
+Android TV 14 ve bazı TV\'ler (Sony Bravia dahil), boşta veya bekleme modundayken arka plan bağlantılarını duraklatabilir. Ultimate File Manager Pro\'yu pil optimizasyonundan muaf tutmak, TV aktarımlarının çalışır durumda kalmasına yardımcı olur.
+</string>
+    <string name="tv_battery_guidance_bravia_tips">
+Sony Bravia ve Android TV 14 İpucu:\n
+• Varsa uygulamalar için Enerji Tasarrufunu / Güç Tasarrufunu devre dışı bırakın\n
+• TV Ağı ayarlarında Wi-Fi / Ağa Bağlı Beklemeyi Açık olarak ayarlayın\n
+• Ultimate File Manager Pro için sınırsız pil kullanımına izin verin
+</string>
+    <string name="tv_battery_guidance_btn_allow">
+Pil Optimizasyonunu Devre Dışı Bırak
+</string>
+    <string name="tv_battery_guidance_btn_open_settings">
+Pil Ayarlarını Aç
+</string>
+    <string name="tv_battery_guidance_btn_dont_ask">
+Bir daha sorma
+</string>
+    <string name="tv_battery_guidance_btn_later">
+Daha sonra
+</string>
+    <string name="settings_tv_battery_guidance_title">
+TV Bekleme ve Pil Optimizasyonu
+</string>
+    <string name="settings_tv_battery_guidance_subtitle">
+Bekleme ipuçlarını görüntüleyin veya uygulamayı pil sınırlarından muaf tutun
+</string>
+    <string name="settings_tv_battery_guidance_exempt">
+Pil optimizasyonu zaten devre dışı (önerilir)
+</string>
+    <string name="backup_pref_tv_battery_prompt_dismissed">
+TV pil istemi reddedildi
+</string>
 </resources>
 
 

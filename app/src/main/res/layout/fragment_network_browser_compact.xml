@@ -540,6 +540,7 @@
         android:orientation="vertical"
         android:gravity="center"
         android:visibility="gone"
+        app:layout_constrainedWidth="true"
         app:layout_constraintTop_toBottomOf="@id/barrier_header"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -552,6 +553,50 @@
             android:alpha="0.2"
             app:tint="@color/mobile_text_secondary"
             android:contentDescription="@null" />
+
+        <TextView
+            android:id="@+id/txtEmptyState"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_sm"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/margin_md"
+            android:text="@string/file_empty_folder"
+            android:textColor="@color/mobile_text_secondary"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/layoutEmptyActions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_md"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRetryConnection"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/btn_retry_connection"
+                android:textSize="12sp"
+                android:textAllCaps="false"
+                app:cornerRadius="19dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnReturnMainMenu"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:text="@string/btn_return_main_menu"
+                android:textSize="12sp"
+                android:textColor="@color/mobile_text_primary"
+                android:textAllCaps="false"
+                app:strokeColor="@color/mobile_glass_stroke"
+                app:cornerRadius="19dp" />
+        </LinearLayout>
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -1448,7 +1448,8 @@
         "player_ab_loop_active": "c242fbacc1a1fc666aa68c2a27bba220f7d18c2ebe163535a89b6dd48f0ae308",
         "player_pic_contrast": "08795ba031bcd121e4e1ce47c1c2828a796ffbf6bb4e93daeee3937017bc7a04",
         "player_pic_gamma": "a8ab3d5805c9214bc66b794f599cbccd5a5958dc5a6a322ee81e3a68344c6db7",
-        "ufm_crypto_btn_open": "ed077f3d8125d60dca1979c7133601bd187d47c73ed9975028f677e49e709942"
+        "ufm_crypto_btn_open": "ed077f3d8125d60dca1979c7133601bd187d47c73ed9975028f677e49e709942",
+        "tv_battery_guidance_btn_later": "73b6e48a1b552d112502d37a7b7870436efc5ea1de0bca58ccf12d6ae15d3a0c"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",

@@ -30,6 +30,8 @@ object LastLocationManager {
     private const val PREFS_NAME = "last_location_prefs"
 
     const val EXTRA_STORAGE_UNAVAILABLE_REDIRECT = "extra_storage_unavailable_redirect"
+    const val EXTRA_TV_UNREACHABLE_REDIRECT = "extra_tv_unreachable_redirect"
+    const val EXTRA_RESET_UNREACHABLE_TV_PANE2 = "extra_reset_unreachable_tv_pane2"
 
     const val TYPE_NONE = "NONE"
     const val TYPE_FILE_BROWSER = "FILE_BROWSER"
@@ -395,26 +397,7 @@ object LastLocationManager {
                 if (validTabs.size <= 1) {
                     // User has not set multiple tabs — resume in normal single browser mode
                     val tab = validTabs[0]
-                    if (tab.storageType == za.kilowatch.ultimatefilemanager.tabs.StorageType.NETWORK || tab.storageType == za.kilowatch.ultimatefilemanager.tabs.StorageType.CLOUD) {
-                        return Intent(context, NetworkBrowserActivity::class.java).apply {
-                            putExtra(NetworkBrowserActivity.EXTRA_SHARE_ID, tab.shareId)
-                            putExtra(NetworkBrowserActivity.EXTRA_INITIAL_PATH, tab.currentPath)
-                            putExtra(NetworkBrowserActivity.EXTRA_STORAGE_LABEL, tab.storageLabel)
-                        }
-                    } else {
-                        val isSaf = SafTreeManager.isSafPath(tab.rootPath) || tab.storageType == za.kilowatch.ultimatefilemanager.tabs.StorageType.SAF
-                        val tabEffectivePath = if (!tab.currentPath.isNullOrEmpty() && isPathAccessible(context, tab.currentPath, false)) {
-                            tab.currentPath
-                        } else {
-                            tab.rootPath
-                        }
-                        return Intent(context, FileBrowserActivity::class.java).apply {
-                            putExtra(FileBrowserActivity.EXTRA_MOUNT_PATH, tab.rootPath)
-                            putExtra(FileBrowserActivity.EXTRA_INITIAL_PATH, tabEffectivePath)
-                            putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL, tab.storageLabel)
-                            putExtra(FileBrowserActivity.EXTRA_STORAGE_TYPE, if (isSaf) "SAF" else "LOCAL")
-                        }
-                    }
+                    return buildIntentForSingleTab(context, tab)
                 }
                 return Intent(context, TabbedBrowserActivity::class.java)
             }
@@ -466,6 +449,178 @@ object LastLocationManager {
             else -> {
                 return Intent(context, StorageBrowserActivity::class.java)
             }
+        }
+    }
+
+    private fun buildIntentForSingleTab(
+        context: Context,
+        tab: za.kilowatch.ultimatefilemanager.tabs.TabModel
+    ): Intent {
+        if (tab.storageType == za.kilowatch.ultimatefilemanager.tabs.StorageType.NETWORK ||
+            tab.storageType == za.kilowatch.ultimatefilemanager.tabs.StorageType.CLOUD
+        ) {
+            val pairedDevice = if (!tab.shareId.isNullOrEmpty()) {
+                PairingManager.getInstance(context).getPairedDevice(tab.shareId)
+            } else {
+                null
+            }
+            return Intent(context, NetworkBrowserActivity::class.java).apply {
+                if (pairedDevice != null) {
+                    putExtra(NetworkBrowserActivity.EXTRA_PAIRED_DEVICE_ID, pairedDevice.deviceId)
+                } else {
+                    putExtra(NetworkBrowserActivity.EXTRA_SHARE_ID, tab.shareId)
+                }
+                if (tab.storageType == za.kilowatch.ultimatefilemanager.tabs.StorageType.CLOUD) {
+                    putExtra("isOnlineStorage", true)
+                }
+                putExtra(NetworkBrowserActivity.EXTRA_INITIAL_PATH, tab.currentPath)
+                putExtra(NetworkBrowserActivity.EXTRA_STORAGE_LABEL, tab.storageLabel)
+            }
+        } else {
+            val isSaf = SafTreeManager.isSafPath(tab.rootPath) ||
+                tab.storageType == za.kilowatch.ultimatefilemanager.tabs.StorageType.SAF
+            val tabEffectivePath = if (!tab.currentPath.isNullOrEmpty() && isPathAccessible(context, tab.currentPath, false)) {
+                tab.currentPath
+            } else {
+                tab.rootPath
+            }
+            return Intent(context, FileBrowserActivity::class.java).apply {
+                putExtra(FileBrowserActivity.EXTRA_MOUNT_PATH, tab.rootPath)
+                putExtra(FileBrowserActivity.EXTRA_INITIAL_PATH, tabEffectivePath)
+                putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL, tab.storageLabel)
+                putExtra(FileBrowserActivity.EXTRA_STORAGE_TYPE, if (isSaf) "SAF" else "LOCAL")
+            }
+        }
+    }
+
+    private fun recordStorageBrowserSync(context: Context) {
+        try {
+            context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_CONTAINER_TYPE, TYPE_STORAGE_BROWSER)
+                .commit()
+        } catch (_: Exception) { }
+    }
+
+    /**
+     * Asynchronous version of [resolveStartIntent] that also verifies live TV reachability
+     * within a 2-second timeout on IO threads, falling back to Main Menu (or resetting only the
+     * unreachable TV pane in Twin Window) when a paired TV is offline.
+     */
+    suspend fun resolveStartIntentAsync(
+        context: Context,
+        tvTimeoutMs: Long = 2000L
+    ): Intent = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val containerType = prefs.getString(KEY_CONTAINER_TYPE, TYPE_STORAGE_BROWSER) ?: TYPE_STORAGE_BROWSER
+
+        when (containerType) {
+            TYPE_NETWORK_BROWSER -> {
+                val shareId = prefs.getString(KEY_NET_SHARE_ID, null)
+                val pairedDeviceId = prefs.getString(KEY_NET_PAIRED_DEVICE_ID, null)
+                val effectiveTvId = pairedDeviceId?.takeIf { it.isNotEmpty() }
+                    ?: shareId?.takeIf { PairingManager.getInstance(context).getPairedDevice(it) != null }
+
+                if (!effectiveTvId.isNullOrEmpty()) {
+                    val pm = PairingManager.getInstance(context)
+                    val device = pm.getPairedDevice(effectiveTvId)
+                    val reachable = if (device == null || device.manuallyDisconnected) {
+                        false
+                    } else {
+                        kotlinx.coroutines.withTimeoutOrNull(tvTimeoutMs) {
+                            val (online, updated) = pm.pingOrRediscoverDevice(device, tvTimeoutMs)
+                            if (updated.isConnected != online) {
+                                pm.updateConnectionStatus(updated.deviceId, online)
+                            }
+                            online
+                        } ?: false
+                    }
+                    if (!reachable) {
+                        recordStorageBrowserSync(context)
+                        return@withContext Intent(context, StorageBrowserActivity::class.java).apply {
+                            putExtra(EXTRA_TV_UNREACHABLE_REDIRECT, true)
+                        }
+                    }
+                }
+                resolveStartIntent(context)
+            }
+
+            TYPE_TABBED_BROWSER -> {
+                val (savedTabs, activeId) = TabSessionManager.loadSession(context)
+                if (savedTabs.isEmpty()) {
+                    recordStorageBrowserSync(context)
+                    return@withContext Intent(context, StorageBrowserActivity::class.java)
+                }
+                val (validTabs, closedTabs) = TabSessionManager.validateAndPrune(context, savedTabs)
+                if (closedTabs.size == savedTabs.size || validTabs.isEmpty()) {
+                    TabSessionManager.clearSessionSync(context)
+                    recordStorageBrowserSync(context)
+                    return@withContext Intent(context, StorageBrowserActivity::class.java).apply {
+                        putExtra(EXTRA_STORAGE_UNAVAILABLE_REDIRECT, true)
+                    }
+                }
+                val (reachableTabs, prunedTvNames) = kotlinx.coroutines.withTimeoutOrNull(tvTimeoutMs) {
+                    TabSessionManager.pruneUnreachableTvTabs(context, validTabs, tvTimeoutMs)
+                } ?: Pair(validTabs.filter { tab ->
+                    tab.shareId.isNullOrEmpty() || PairingManager.getInstance(context).getPairedDevice(tab.shareId) == null
+                }, listOf("TV"))
+
+                if (reachableTabs.isEmpty()) {
+                    TabSessionManager.clearSessionSync(context)
+                    recordStorageBrowserSync(context)
+                    return@withContext Intent(context, StorageBrowserActivity::class.java).apply {
+                        putExtra(
+                            if (prunedTvNames.isNotEmpty()) EXTRA_TV_UNREACHABLE_REDIRECT else EXTRA_STORAGE_UNAVAILABLE_REDIRECT,
+                            true
+                        )
+                    }
+                }
+                if (prunedTvNames.isNotEmpty()) {
+                    val nextActiveId = reachableTabs.firstOrNull { it.id == activeId }?.id ?: reachableTabs.first().id
+                    TabSessionManager.saveSessionSync(context, reachableTabs, nextActiveId)
+                }
+                if (reachableTabs.size <= 1) {
+                    return@withContext buildIntentForSingleTab(context, reachableTabs[0]).apply {
+                        if (prunedTvNames.isNotEmpty()) {
+                            putExtra(EXTRA_TV_UNREACHABLE_REDIRECT, true)
+                        }
+                    }
+                }
+                Intent(context, TabbedBrowserActivity::class.java)
+            }
+
+            TYPE_TWIN_WINDOW -> {
+                val p2Type = za.kilowatch.ultimatefilemanager.settings.TwinWindowPreferenceManager.getPane2Type(context)
+                val p2ShareId = za.kilowatch.ultimatefilemanager.settings.TwinWindowPreferenceManager.getPane2ShareId(context)
+                var resetPane2 = false
+                if (p2Type == "network" && !p2ShareId.isNullOrEmpty()) {
+                    val pm = PairingManager.getInstance(context)
+                    val device = pm.getPairedDevice(p2ShareId)
+                    if (device != null) {
+                        val reachable = if (device.manuallyDisconnected) {
+                            false
+                        } else {
+                            kotlinx.coroutines.withTimeoutOrNull(tvTimeoutMs) {
+                                val (online, updated) = pm.pingOrRediscoverDevice(device, tvTimeoutMs)
+                                if (updated.isConnected != online) {
+                                    pm.updateConnectionStatus(updated.deviceId, online)
+                                }
+                                online
+                            } ?: false
+                        }
+                        if (!reachable) {
+                            resetPane2 = true
+                        }
+                    }
+                }
+                Intent(context, TwinWindowActivity::class.java).apply {
+                    if (resetPane2) {
+                        putExtra(EXTRA_RESET_UNREACHABLE_TV_PANE2, true)
+                    }
+                }
+            }
+
+            else -> resolveStartIntent(context)
         }
     }
 

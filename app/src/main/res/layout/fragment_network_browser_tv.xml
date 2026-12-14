@@ -411,9 +411,52 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/margin_md"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/margin_xl"
             android:text="@string/file_empty_folder"
             android:textColor="@color/tv_text_hint"
             android:textSize="@dimen/tv_text_sm" />
+
+        <LinearLayout
+            android:id="@+id/layoutEmptyActions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_lg"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRetryConnection"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginEnd="16dp"
+                android:paddingHorizontal="24dp"
+                android:background="@drawable/selector_tv_button_yellow"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="@string/btn_retry_connection"
+                android:textAllCaps="false"
+                android:textColor="@color/tv_button_text_selector"
+                app:backgroundTint="@null" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnReturnMainMenu"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:paddingHorizontal="24dp"
+                android:background="@drawable/selector_tv_button"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="@string/btn_return_main_menu"
+                android:textAllCaps="false"
+                android:textColor="@color/tv_button_text_selector"
+                app:backgroundTint="@null" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- Twin Window Action Pills (TV Version) -->

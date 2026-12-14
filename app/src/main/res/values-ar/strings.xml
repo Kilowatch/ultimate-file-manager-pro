@@ -20579,6 +20579,59 @@ MPV برو
     <string name="twin_root_picker_select_dest_toast">
 حدد المجلد الوجهة في الجزء الآخر أولاً
 </string>
+
+    <!-- TV Connection Stability, Cold-Launch Fallback & Battery Guidance -->
+    <string name="tv_unreachable_fallback_toast">
+التلفزيون غير قابل للوصول — تم الرجوع إلى القائمة الرئيسية
+</string>
+    <string name="tv_twin_pane_reset_toast">
+كان جزء التلفزيون غير قابل للوصول وتم إعادة ضبطه على وحدة التخزين المحلية
+</string>
+    <string name="btn_retry_connection">
+أعد المحاولة
+</string>
+    <string name="btn_return_main_menu">
+العودة إلى القائمة الرئيسية
+</string>
+    <string name="tv_battery_guidance_title">
+حافظ على موثوقية النقل التلفزيوني
+</string>
+    <string name="tv_battery_guidance_subtitle">
+تحسين البطارية والاستعداد
+</string>
+    <string name="tv_battery_guidance_body">
+قد يقوم Android TV 14 وبعض أجهزة التلفزيون (بما في ذلك Sony Bravia) بإيقاف اتصالات الخلفية مؤقتًا عندما تكون في وضع الخمول أو في وضع الاستعداد. يساعد إعفاء Ultimate File Manager Pro من تحسين البطارية على استمرار عمل عمليات النقل التلفزيوني.
+</string>
+    <string name="tv_battery_guidance_bravia_tips">
+نصائح Sony Bravia وAndroid TV 14:\n
+• تعطيل توفير الطاقة / توفير الطاقة للتطبيقات إذا كان ذلك متاحًا\n
+• ضبط Wi-Fi / الاستعداد الشبكي على وضع التشغيل في إعدادات شبكة التلفزيون\n
+• السماح باستخدام البطارية غير المقيد لـ Ultimate File Manager Pro
+</string>
+    <string name="tv_battery_guidance_btn_allow">
+تعطيل تحسين البطارية
+</string>
+    <string name="tv_battery_guidance_btn_open_settings">
+افتح إعدادات البطارية
+</string>
+    <string name="tv_battery_guidance_btn_dont_ask">
+لا تسأل مرة أخرى
+</string>
+    <string name="tv_battery_guidance_btn_later">
+لاحقاً
+</string>
+    <string name="settings_tv_battery_guidance_title">
+الاستعداد للتلفزيون وتحسين البطارية
+</string>
+    <string name="settings_tv_battery_guidance_subtitle">
+عرض نصائح الاستعداد أو إعفاء التطبيق من حدود البطارية
+</string>
+    <string name="settings_tv_battery_guidance_exempt">
+تم تعطيل تحسين البطارية بالفعل (مستحسن)
+</string>
+    <string name="backup_pref_tv_battery_prompt_dismissed">
+تم رفض المطالبة ببطارية التلفزيون
+</string>
 </resources>
 
 

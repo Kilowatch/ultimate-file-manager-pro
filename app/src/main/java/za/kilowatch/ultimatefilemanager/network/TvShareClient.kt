@@ -5,7 +5,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.IOException
 import java.io.InputStream
+import java.net.ConnectException
+import java.net.NoRouteToHostException
+import java.net.SocketTimeoutException
 import java.net.URLEncoder
 import za.kilowatch.ultimatefilemanager.UfmApplication
 
@@ -16,15 +20,41 @@ import za.kilowatch.ultimatefilemanager.UfmApplication
 object TvShareClient {
 
     private fun getBaseUrl(share: NetworkShare): String {
-        return "https://${share.host}:${share.port}"
+        val latestIp = getDeviceForShare(share)?.lastIp?.takeIf { it.isNotBlank() } ?: share.host
+        return "https://$latestIp:${share.port}"
     }
 
     private fun context(): Context = UfmApplication.instance
 
     private fun getDeviceForShare(share: NetworkShare): PairedDevice? {
         val pm = PairingManager.getInstance(context())
-        return pm.getAllPairedDevices().find {
+        return pm.getPairedDevice(share.id) ?: pm.getAllPairedDevices().find {
             it.lastIp == share.host && it.lastPort == share.port
+        }
+    }
+
+    private fun isTransientConnectFailure(t: Throwable): Boolean =
+        t is ConnectException || t is SocketTimeoutException || t is NoRouteToHostException
+
+    private fun resolveUpdatedShare(share: NetworkShare): NetworkShare? {
+        val device = getDeviceForShare(share) ?: return null
+        val pm = PairingManager.getInstance(context())
+        val newIp = PairingDiscovery.resolveDeviceIpBlocking(context(), device.deviceId, timeoutMs = 2000L)
+            ?: return null
+        val latest = pm.getPairedDevice(device.deviceId) ?: device
+        if (newIp != latest.lastIp) {
+            pm.addOrUpdateDevice(latest.copy(lastIp = newIp))
+        }
+        return share.copy(host = newIp)
+    }
+
+    private inline fun <T> withRediscoveryRetry(share: NetworkShare, block: (NetworkShare) -> T): T {
+        return try {
+            block(share)
+        } catch (e: Exception) {
+            if (!isTransientConnectFailure(e)) throw e
+            val updatedShare = resolveUpdatedShare(share) ?: throw e
+            block(updatedShare)
         }
     }
 
@@ -60,52 +90,54 @@ object TvShareClient {
 
     // A simple POST request for commands
     private fun postCommand(share: NetworkShare, endpoint: String, jsonBody: JSONObject) {
-        val urlStr = "${getBaseUrl(share)}$endpoint"
-        var connection: javax.net.ssl.HttpsURLConnection? = null
-        try {
-            connection = LanHttpsClient.openConnection(context(), urlStr, getCertFingerprintForShare(share))
-            connection.requestMethod = "POST"
-            connection.doOutput = true
-            connection.setRequestProperty("Content-Type", "application/json")
-            connection.setRequestProperty("Connection", "close") // Prevent Keep-Alive starvation
-            addAuthHeaders(connection, share)
-            connection.connectTimeout = 10000
-            connection.readTimeout = 15000
+        withRediscoveryRetry(share) { targetShare ->
+            val urlStr = "${getBaseUrl(targetShare)}$endpoint"
+            var connection: javax.net.ssl.HttpsURLConnection? = null
+            try {
+                connection = LanHttpsClient.openConnection(context(), urlStr, getCertFingerprintForShare(targetShare))
+                connection.requestMethod = "POST"
+                connection.doOutput = true
+                connection.setRequestProperty("Content-Type", "application/json")
+                connection.setRequestProperty("Connection", "close") // Prevent Keep-Alive starvation
+                addAuthHeaders(connection, targetShare)
+                connection.connectTimeout = 10000
+                connection.readTimeout = 15000
 
-            val bodyString = jsonBody.toString()
-            connection.outputStream.use { out ->
-                out.write(bodyString.toByteArray(Charsets.UTF_8))
-            }
+                val bodyString = jsonBody.toString()
+                connection.outputStream.use { out ->
+                    out.write(bodyString.toByteArray(Charsets.UTF_8))
+                }
 
-            val code = connection.responseCode
-            checkUpgradedToken(share, connection)
-            if (code !in 200..299) {
-                val errorMsg = try { connection.errorStream?.bufferedReader()?.readText() } catch (e: Exception) { "Unknown Error" }
-                throw Exception("TV Error ($code): $errorMsg")
+                val code = connection.responseCode
+                checkUpgradedToken(targetShare, connection)
+                if (code !in 200..299) {
+                    val errorMsg = try { connection.errorStream?.bufferedReader()?.readText() } catch (e: Exception) { "Unknown Error" }
+                    throw Exception("TV Error ($code): $errorMsg")
+                }
+            } finally {
+                connection?.disconnect()
             }
-        } finally {
-            connection?.disconnect()
         }
     }
 
-    fun listFiles(share: NetworkShare, path: String): List<NetworkFile> {
+    fun listFiles(share: NetworkShare, path: String): List<NetworkFile> = withRediscoveryRetry(share) { targetShare ->
         val urlStr = if (path.isEmpty()) {
-            "${getBaseUrl(share)}/tv/drives"
+            "${getBaseUrl(targetShare)}/tv/drives"
         } else {
-            "${getBaseUrl(share)}/tv/files?path=${URLEncoder.encode(path, "UTF-8")}"
+            "${getBaseUrl(targetShare)}/tv/files?path=${URLEncoder.encode(path, "UTF-8")}"
         }
 
         var connection: javax.net.ssl.HttpsURLConnection? = null
         try {
-            connection = LanHttpsClient.openConnection(context(), urlStr, getCertFingerprintForShare(share))
+            connection = LanHttpsClient.openConnection(context(), urlStr, getCertFingerprintForShare(targetShare))
             connection.requestMethod = "GET"
             connection.setRequestProperty("Connection", "close") // Prevent Keep-Alive starvation
-            addAuthHeaders(connection, share)
+            addAuthHeaders(connection, targetShare)
             connection.connectTimeout = 10000
             connection.readTimeout = 15000
 
             val code = connection.responseCode
-            checkUpgradedToken(share, connection)
+            checkUpgradedToken(targetShare, connection)
             if (code == 200) {
                 val responseString = connection.inputStream.bufferedReader().use { it.readText() }
                 val jsonArray = JSONArray(responseString)
@@ -126,7 +158,7 @@ object TvShareClient {
                         )
                     )
                 }
-                return files
+                files
             } else {
                 val errorMsg = try { connection.errorStream?.bufferedReader()?.readText() } catch (e: Exception) { "Unknown Error" }
                 throw Exception("Failed to list TV files ($code): $errorMsg")
@@ -156,22 +188,24 @@ object TvShareClient {
     }
 
     suspend fun openInputStream(device: NetworkShare, remotePath: String): InputStream = withContext(Dispatchers.IO) {
-        val urlStr = "${getBaseUrl(device)}/tv/read?path=${URLEncoder.encode(remotePath, "UTF-8")}"
-        val connection = LanHttpsClient.openConnection(context(), urlStr, getCertFingerprintForShare(device))
-        connection.requestMethod = "GET"
-        connection.setRequestProperty("Connection", "close")
-        addAuthHeaders(connection, device)
-        connection.connectTimeout = 10000
-        connection.readTimeout = 0 // Infinite read timeout while streaming
+        withRediscoveryRetry(device) { targetShare ->
+            val urlStr = "${getBaseUrl(targetShare)}/tv/read?path=${URLEncoder.encode(remotePath, "UTF-8")}"
+            val connection = LanHttpsClient.openConnection(context(), urlStr, getCertFingerprintForShare(targetShare))
+            connection.requestMethod = "GET"
+            connection.setRequestProperty("Connection", "close")
+            addAuthHeaders(connection, targetShare)
+            connection.connectTimeout = 10000
+            connection.readTimeout = 0 // Infinite read timeout while streaming
 
-        val code = connection.responseCode
-        checkUpgradedToken(device, connection)
-        if (code in 200..299) {
-            return@withContext connection.inputStream
-        } else {
-            val errorMsg = try { connection.errorStream?.bufferedReader()?.readText() } catch (e: Exception) { "Unknown Error" }
-            connection.disconnect()
-            throw Exception("Failed to open TV input stream (${connection.responseCode}): $errorMsg")
+            val code = connection.responseCode
+            checkUpgradedToken(targetShare, connection)
+            if (code in 200..299) {
+                connection.inputStream
+            } else {
+                val errorMsg = try { connection.errorStream?.bufferedReader()?.readText() } catch (e: Exception) { "Unknown Error" }
+                connection.disconnect()
+                throw IOException("Failed to open TV input stream ($code): $errorMsg")
+            }
         }
     }
 
@@ -216,16 +250,16 @@ object TvShareClient {
     /**
      * Starts an XAPK install job on the TV. Returns the jobId for status polling.
      */
-    fun installXapk(share: NetworkShare, remotePath: String): String {
-        val urlStr = "${getBaseUrl(share)}/tv/install-xapk"
+    fun installXapk(share: NetworkShare, remotePath: String): String = withRediscoveryRetry(share) { targetShare ->
+        val urlStr = "${getBaseUrl(targetShare)}/tv/install-xapk"
         var connection: javax.net.ssl.HttpsURLConnection? = null
         try {
-            connection = LanHttpsClient.openConnection(context(), urlStr, getCertFingerprintForShare(share))
+            connection = LanHttpsClient.openConnection(context(), urlStr, getCertFingerprintForShare(targetShare))
             connection.requestMethod = "POST"
             connection.doOutput = true
             connection.setRequestProperty("Content-Type", "application/json")
             connection.setRequestProperty("Connection", "close")
-            addAuthHeaders(connection, share)
+            addAuthHeaders(connection, targetShare)
             connection.connectTimeout = 10000
             connection.readTimeout = 30000
 
@@ -235,13 +269,13 @@ object TvShareClient {
             }
 
             val code = connection.responseCode
-            checkUpgradedToken(share, connection)
+            checkUpgradedToken(targetShare, connection)
             if (code in 200..299) {
                 val responseStr = connection.inputStream.bufferedReader().use { it.readText() }
-                return JSONObject(responseStr).optString("jobId", "")
+                JSONObject(responseStr).optString("jobId", "")
             } else {
                 val errorMsg = try { connection.errorStream?.bufferedReader()?.readText() } catch (e: Exception) { "Unknown Error" }
-                throw Exception("TV XAPK install error ($code): $errorMsg")
+                throw IOException("TV XAPK install error ($code): $errorMsg")
             }
         } finally {
             connection?.disconnect()
@@ -252,24 +286,24 @@ object TvShareClient {
      * Polls the XAPK install job status on the TV.
      * Returns a JSONObject with: status, current, total, currentFile, packageLabel, error
      */
-    fun getXapkInstallStatus(share: NetworkShare, jobId: String): JSONObject {
-        val urlStr = "${getBaseUrl(share)}/tv/install-xapk-status?jobId=${URLEncoder.encode(jobId, "UTF-8")}"
+    fun getXapkInstallStatus(share: NetworkShare, jobId: String): JSONObject = withRediscoveryRetry(share) { targetShare ->
+        val urlStr = "${getBaseUrl(targetShare)}/tv/install-xapk-status?jobId=${URLEncoder.encode(jobId, "UTF-8")}"
         var connection: javax.net.ssl.HttpsURLConnection? = null
         try {
-            connection = LanHttpsClient.openConnection(context(), urlStr, getCertFingerprintForShare(share))
+            connection = LanHttpsClient.openConnection(context(), urlStr, getCertFingerprintForShare(targetShare))
             connection.requestMethod = "GET"
             connection.setRequestProperty("Connection", "close")
-            addAuthHeaders(connection, share)
+            addAuthHeaders(connection, targetShare)
             connection.connectTimeout = 10000
             connection.readTimeout = 15000
 
             val code = connection.responseCode
-            checkUpgradedToken(share, connection)
+            checkUpgradedToken(targetShare, connection)
             if (code in 200..299) {
                 val responseStr = connection.inputStream.bufferedReader().use { it.readText() }
-                return JSONObject(responseStr)
+                JSONObject(responseStr)
             } else {
-                throw Exception("TV XAPK status check failed ($code)")
+                throw IOException("TV XAPK status check failed ($code)")
             }
         } finally {
             connection?.disconnect()
@@ -280,28 +314,32 @@ object TvShareClient {
      * Checks whether ADB (USB debugging) is enabled on the TV.
      */
     fun isAdbEnabled(share: NetworkShare): Boolean {
-        val urlStr = "${getBaseUrl(share)}/tv/adb-status"
-        var connection: javax.net.ssl.HttpsURLConnection? = null
         return try {
-            connection = LanHttpsClient.openConnection(context(), urlStr, getCertFingerprintForShare(share))
-            connection.requestMethod = "GET"
-            connection.setRequestProperty("Connection", "close")
-            addAuthHeaders(connection, share)
-            connection.connectTimeout = 5000
-            connection.readTimeout = 5000
+            withRediscoveryRetry(share) { targetShare ->
+                val urlStr = "${getBaseUrl(targetShare)}/tv/adb-status"
+                var connection: javax.net.ssl.HttpsURLConnection? = null
+                try {
+                    connection = LanHttpsClient.openConnection(context(), urlStr, getCertFingerprintForShare(targetShare))
+                    connection.requestMethod = "GET"
+                    connection.setRequestProperty("Connection", "close")
+                    addAuthHeaders(connection, targetShare)
+                    connection.connectTimeout = 5000
+                    connection.readTimeout = 5000
 
-            val code = connection.responseCode
-            checkUpgradedToken(share, connection)
-            if (code in 200..299) {
-                val body = connection.inputStream.bufferedReader().use { it.readText() }
-                JSONObject(body).optBoolean("adbEnabled", false)
-            } else {
-                false
+                    val code = connection.responseCode
+                    checkUpgradedToken(targetShare, connection)
+                    if (code in 200..299) {
+                        val body = connection.inputStream.bufferedReader().use { it.readText() }
+                        JSONObject(body).optBoolean("adbEnabled", false)
+                    } else {
+                        false
+                    }
+                } finally {
+                    connection?.disconnect()
+                }
             }
         } catch (e: Exception) {
             false
-        } finally {
-            connection?.disconnect()
         }
     }
 
@@ -316,29 +354,29 @@ object TvShareClient {
      * @return the HTTP response code (202 = accepted by TV, awaiting user approval)
      * @throws Exception on connection failure or non-2xx HTTP response
      */
-    fun transferSettings(share: NetworkShare, payloadBytes: ByteArray): Int {
-        val urlStr = "${getBaseUrl(share)}/tv/transfer-settings"
+    fun transferSettings(share: NetworkShare, payloadBytes: ByteArray): Int = withRediscoveryRetry(share) { targetShare ->
+        val urlStr = "${getBaseUrl(targetShare)}/tv/transfer-settings"
         var connection: javax.net.ssl.HttpsURLConnection? = null
-        return try {
-            connection = LanHttpsClient.openConnection(context(), urlStr, getCertFingerprintForShare(share))
+        try {
+            connection = LanHttpsClient.openConnection(context(), urlStr, getCertFingerprintForShare(targetShare))
             connection.requestMethod = "POST"
             connection.doOutput = true
             connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
             connection.setRequestProperty("Content-Length", payloadBytes.size.toString())
             connection.setRequestProperty("Connection", "close")
-            addAuthHeaders(connection, share)
+            addAuthHeaders(connection, targetShare)
             connection.connectTimeout = 10000
             connection.readTimeout = 15000
 
             connection.outputStream.use { out -> out.write(payloadBytes) }
 
             val code = connection.responseCode
-            checkUpgradedToken(share, connection)
+            checkUpgradedToken(targetShare, connection)
             if (code !in 200..299) {
                 val errorMsg = try {
                     connection.errorStream?.bufferedReader()?.readText()
                 } catch (e: Exception) { "Unknown Error" }
-                throw Exception("Transfer settings failed ($code): $errorMsg")
+                throw IOException("Transfer settings failed ($code): $errorMsg")
             }
             code
         } finally {
@@ -377,19 +415,21 @@ object TvShareClient {
     )
 
     fun getDownloadManagerStatus(share: NetworkShare): RemoteDownloadStatus? {
-        val urlStr = "${getBaseUrl(share)}/tv/download-manager/status"
-        var connection: javax.net.ssl.HttpsURLConnection? = null
         return try {
-            connection = LanHttpsClient.openConnection(context(), urlStr, getCertFingerprintForShare(share))
-            connection.requestMethod = "GET"
-            connection.setRequestProperty("Connection", "close")
-            addAuthHeaders(connection, share)
-            connection.connectTimeout = 8000
-            connection.readTimeout = 8000
+            withRediscoveryRetry(share) { targetShare ->
+                val urlStr = "${getBaseUrl(targetShare)}/tv/download-manager/status"
+                var connection: javax.net.ssl.HttpsURLConnection? = null
+                try {
+                    connection = LanHttpsClient.openConnection(context(), urlStr, getCertFingerprintForShare(targetShare))
+                    connection.requestMethod = "GET"
+                    connection.setRequestProperty("Connection", "close")
+                    addAuthHeaders(connection, targetShare)
+                    connection.connectTimeout = 8000
+                    connection.readTimeout = 8000
 
-            val code = connection.responseCode
-            checkUpgradedToken(share, connection)
-            if (code == 200) {
+                    val code = connection.responseCode
+                    checkUpgradedToken(targetShare, connection)
+                    if (code == 200) {
                 val text = connection.inputStream.bufferedReader().use { it.readText() }
                 val root = JSONObject(text)
                 val sObj = root.getJSONObject("settings")
@@ -425,13 +465,15 @@ object TvShareClient {
                     )
                 }
                 RemoteDownloadStatus(settings, list)
-            } else {
-                null
+                    } else {
+                        null
+                    }
+                } finally {
+                    connection?.disconnect()
+                }
             }
         } catch (e: Exception) {
             null
-        } finally {
-            connection?.disconnect()
         }
     }
 

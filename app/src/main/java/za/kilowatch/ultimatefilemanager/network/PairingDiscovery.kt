@@ -4,8 +4,9 @@ import android.content.Context
 import android.net.wifi.WifiManager
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
@@ -45,6 +46,9 @@ object PairingDiscovery {
         }
         val discoveredList = mutableListOf<DiscoveredDevice>()
         var socket: DatagramSocket? = null
+        val completionHandle = coroutineContext[Job]?.invokeOnCompletion {
+            try { socket?.close() } catch (_: Exception) { }
+        }
         try {
             socket = DatagramSocket()
             socket.broadcast = true
@@ -56,22 +60,23 @@ object PairingDiscovery {
             }
 
             // Send DISCOVER packet
-            val message = DISCOVERY_PREFIX.toByteArray()
+            val message = DISCOVERY_PREFIX.toByteArray(Charsets.UTF_8)
             val packet = DatagramPacket(message, message.size, broadcastAddress, DISCOVERY_PORT)
             socket.send(packet)
             Log.d(TAG, "Sent DISCOVER broadcast to $broadcastAddress:$DISCOVERY_PORT")
 
             // Listen for responses
-            socket.soTimeout = listenDurationMs.toInt()
             val receiveBuffer = ByteArray(1024)
-            val startTime = System.currentTimeMillis()
+            val deadline = System.currentTimeMillis() + listenDurationMs
 
-            while (System.currentTimeMillis() - startTime < listenDurationMs) {
+            while (System.currentTimeMillis() < deadline) {
+                val remaining = (deadline - System.currentTimeMillis()).toInt().coerceAtLeast(1)
+                socket.soTimeout = remaining
                 try {
                     val receivePacket = DatagramPacket(receiveBuffer, receiveBuffer.size)
                     socket.receive(receivePacket)
 
-                    val responseString = String(receivePacket.data, 0, receivePacket.length)
+                    val responseString = String(receivePacket.data, 0, receivePacket.length, Charsets.UTF_8)
                     val senderIp = receivePacket.address.hostAddress ?: continue
                     
                     Log.d(TAG, "Received broadcast response: $responseString from $senderIp")
@@ -109,6 +114,7 @@ object PairingDiscovery {
         } catch (e: Exception) {
             Log.e(TAG, "Exception during discovery", e)
         } finally {
+            completionHandle?.dispose()
             socket?.close()
         }
 
@@ -117,7 +123,8 @@ object PairingDiscovery {
 
     /**
      * Broadcasts a targeted RESOLVE packet looking for a specific Device ID.
-     * Useful for finding a paired device whose IP has changed.
+     * Useful for finding a paired device whose IP has changed or that just woke from standby.
+     * Sends up to 3 staggered probes within [timeoutMs] to tolerate UDP packet loss.
      * Returns the new IP if found within the timeout, else null.
      */
     suspend fun resolveDeviceIp(
@@ -125,47 +132,92 @@ object PairingDiscovery {
         targetDeviceId: String,
         timeoutMs: Long = 2000
     ): String? = withContext<String?>(Dispatchers.IO) {
-        var socket: DatagramSocket? = null
+        var activeSocket: DatagramSocket? = null
+        val completionHandle = coroutineContext[Job]?.invokeOnCompletion {
+            try { activeSocket?.close() } catch (_: Exception) { }
+        }
         try {
+            resolveDeviceIpBlocking(context, targetDeviceId, timeoutMs) { activeSocket = it }
+        } finally {
+            completionHandle?.dispose()
+            activeSocket?.close()
+        }
+    }
+
+    /**
+     * Blocking UDP RESOLVE helper for synchronous IO callers (e.g. [TvShareClient])
+     * without introducing `runBlocking`.
+     */
+    fun resolveDeviceIpBlocking(
+        context: Context,
+        targetDeviceId: String,
+        timeoutMs: Long = 2000,
+        onSocketCreated: ((DatagramSocket) -> Unit)? = null
+    ): String? {
+        if (!LocalNetworkPermissionManager.hasPermission(context)) {
+            Log.w(TAG, "Local network permission not granted, skipping resolveDeviceIp")
+            return null
+        }
+
+        var socket: DatagramSocket? = null
+        return try {
             socket = DatagramSocket()
             socket.broadcast = true
+            onSocketCreated?.invoke(socket)
 
-            val broadcastAddress = getBroadcastAddress(context)
-            if (broadcastAddress == null) {
-                return@withContext null as String?
+            val targets = linkedSetOf<InetAddress>()
+            getBroadcastAddress(context)?.let { targets.add(it) }
+            try {
+                targets.add(InetAddress.getByName("255.255.255.255"))
+            } catch (_: Exception) { }
+
+            if (targets.isEmpty()) {
+                return null
             }
 
-            // Send RESOLVE:DeviceId packet
-            val payload = "$RESOLVE_PREFIX$targetDeviceId"
-            val message = payload.toByteArray()
-            val packet = DatagramPacket(message, message.size, broadcastAddress, DISCOVERY_PORT)
-            socket.send(packet)
-
-            // Listen for specific RESPONSE
-            socket.soTimeout = timeoutMs.toInt()
+            val message = "$RESOLVE_PREFIX$targetDeviceId".toByteArray(Charsets.UTF_8)
             val receiveBuffer = ByteArray(1024)
-            
-            var resultIp: String? = null
-            while (true) { // Will exit on timeout exception or match
-                val receivePacket = DatagramPacket(receiveBuffer, receiveBuffer.size)
-                socket.receive(receivePacket)
+            val deadline = System.currentTimeMillis() + timeoutMs.coerceAtLeast(300L)
+            val maxAttempts = 3
+            val perAttemptWindowMs = (timeoutMs / maxAttempts).coerceIn(200L, 700L)
 
-                val responseString = String(receivePacket.data, 0, receivePacket.length)
-                val senderIp = receivePacket.address.hostAddress ?: continue
-                
-                if (responseString.startsWith(RESPONSE_PREFIX)) {
-                    val dataStr = responseString.removePrefix(RESPONSE_PREFIX)
-                    val parts = dataStr.split(":", limit = 4)
-                    if (parts.isNotEmpty() && parts[0] == targetDeviceId) {
-                        resultIp = senderIp
+            for (attempt in 0 until maxAttempts) {
+                val remaining = deadline - System.currentTimeMillis()
+                if (remaining <= 0L) break
+
+                for (target in targets) {
+                    try {
+                        socket.send(DatagramPacket(message, message.size, target, DISCOVERY_PORT))
+                    } catch (_: Exception) { }
+                }
+
+                val windowEnd = minOf(deadline, System.currentTimeMillis() + perAttemptWindowMs)
+                while (System.currentTimeMillis() < windowEnd) {
+                    val sliceTimeout = (windowEnd - System.currentTimeMillis()).toInt().coerceAtLeast(50)
+                    socket.soTimeout = sliceTimeout
+                    try {
+                        val receivePacket = DatagramPacket(receiveBuffer, receiveBuffer.size)
+                        socket.receive(receivePacket)
+
+                        val responseString = String(receivePacket.data, 0, receivePacket.length, Charsets.UTF_8)
+                        val senderIp = receivePacket.address.hostAddress ?: continue
+
+                        if (responseString.startsWith(RESPONSE_PREFIX)) {
+                            val dataStr = responseString.removePrefix(RESPONSE_PREFIX)
+                            val parts = dataStr.split(":", limit = 4)
+                            if (parts.isNotEmpty() && parts[0] == targetDeviceId) {
+                                return senderIp
+                            }
+                        }
+                    } catch (_: SocketTimeoutException) {
+                        break
+                    } catch (_: IOException) {
                         break
                     }
                 }
             }
-            resultIp
-        } catch (e: SocketTimeoutException) {
             null
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             null
         } finally {
             socket?.close()
@@ -177,8 +229,8 @@ object PairingDiscovery {
      */
     private fun getBroadcastAddress(context: Context): InetAddress? {
         try {
-            val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-            val dhcp = wifiManager.dhcpInfo
+            val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+            val dhcp = wifiManager?.dhcpInfo
             if (dhcp != null && dhcp.ipAddress != 0) {
                 val broadcast = (dhcp.ipAddress and dhcp.netmask) or dhcp.netmask.inv()
                 val quads = ByteArray(4)

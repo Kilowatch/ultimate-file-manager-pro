@@ -7,6 +7,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import za.kilowatch.ultimatefilemanager.onboarding.WelcomeActivity
 import za.kilowatch.ultimatefilemanager.storage.StorageBrowserActivity
 import za.kilowatch.ultimatefilemanager.storage.TwinWindowActivity
@@ -32,27 +34,35 @@ class MainActivity : AppCompatActivity() {
 
         val onboardingComplete = za.kilowatch.ultimatefilemanager.onboarding.PolicyAcceptanceManager.isOnboardingComplete(this)
 
-        val destination = if (onboardingComplete) {
+        if (onboardingComplete) {
             val startScreenId = za.kilowatch.ultimatefilemanager.settings.DefaultStartScreenPreferenceManager.getStartScreenId(this)
             if (startScreenId == za.kilowatch.ultimatefilemanager.settings.DefaultStartScreenPreferenceManager.ID_LAST_OPENED) {
-                za.kilowatch.ultimatefilemanager.storage.LastLocationManager.resolveStartIntent(this)
-            } else {
-                val isDefaultTwinWindow = za.kilowatch.ultimatefilemanager.settings.TwinWindowPreferenceManager.isDefaultStartup(this)
-                if (isDefaultTwinWindow || startScreenId == za.kilowatch.ultimatefilemanager.settings.DefaultStartScreenPreferenceManager.ID_TWIN_WINDOW) {
-                    Intent(this, TwinWindowActivity::class.java).also {
-                        it.putExtra(TwinWindowActivity.EXTRA_TOP_LOCAL_PATH, 
-                            android.os.Environment.getExternalStorageDirectory().absolutePath)
-                        it.putExtra(TwinWindowActivity.EXTRA_TOP_LOCAL_LABEL, 
-                            getString(R.string.storage_internal))
+                lifecycleScope.launch {
+                    val destination = za.kilowatch.ultimatefilemanager.storage.LastLocationManager.resolveStartIntentAsync(this@MainActivity)
+                    if (!isFinishing && !isDestroyed) {
+                        launchDestination(destination)
                     }
-                } else {
-                    Intent(this, StorageBrowserActivity::class.java)
                 }
+                return
             }
+            val isDefaultTwinWindow = za.kilowatch.ultimatefilemanager.settings.TwinWindowPreferenceManager.isDefaultStartup(this)
+            val destination = if (isDefaultTwinWindow || startScreenId == za.kilowatch.ultimatefilemanager.settings.DefaultStartScreenPreferenceManager.ID_TWIN_WINDOW) {
+                Intent(this, TwinWindowActivity::class.java).also {
+                    it.putExtra(TwinWindowActivity.EXTRA_TOP_LOCAL_PATH,
+                        android.os.Environment.getExternalStorageDirectory().absolutePath)
+                    it.putExtra(TwinWindowActivity.EXTRA_TOP_LOCAL_LABEL,
+                        getString(R.string.storage_internal))
+                }
+            } else {
+                Intent(this, StorageBrowserActivity::class.java)
+            }
+            launchDestination(destination)
         } else {
-            Intent(this, WelcomeActivity::class.java)
+            launchDestination(Intent(this, WelcomeActivity::class.java))
         }
+    }
 
+    private fun launchDestination(destination: Intent) {
         if (destination.component?.className == StorageBrowserActivity::class.java.name ||
             destination.component?.className == WelcomeActivity::class.java.name
         ) {

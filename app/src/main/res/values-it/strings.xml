@@ -20527,6 +20527,59 @@ App installate
     <string name="twin_root_picker_select_dest_toast">
 Seleziona prima una cartella di destinazione nell\'altro riquadro
 </string>
+
+    <!-- TV Connection Stability, Cold-Launch Fallback & Battery Guidance -->
+    <string name="tv_unreachable_fallback_toast">
+La TV non è raggiungibile: torna al menu principale
+</string>
+    <string name="tv_twin_pane_reset_toast">
+Il riquadro TV era irraggiungibile e reimpostato sulla memoria locale
+</string>
+    <string name="btn_retry_connection">
+Riprova
+</string>
+    <string name="btn_return_main_menu">
+Ritorna al menu principale
+</string>
+    <string name="tv_battery_guidance_title">
+Mantieni affidabili i trasferimenti TV
+</string>
+    <string name="tv_battery_guidance_subtitle">
+Ottimizzazione della batteria e dello standby
+</string>
+    <string name="tv_battery_guidance_body">
+Android TV 14 e alcuni televisori (incluso Sony Bravia) potrebbero mettere in pausa le connessioni in background quando inattivo o in standby. Escludere Ultimate File Manager Pro dall\'ottimizzazione della batteria aiuta a mantenere operativi i trasferimenti TV.
+</string>
+    <string name="tv_battery_guidance_bravia_tips">
+Sony Bravia e Android TV 14 Suggerimenti:\n
+• Disattiva il risparmio energetico/risparmio energetico per le app, se disponibile\n
+• Imposta Wi-Fi/Standby in rete su Sì nelle impostazioni di rete del TV\n
+• Consenti l\'utilizzo illimitato della batteria per Ultimate File Manager Pro
+</string>
+    <string name="tv_battery_guidance_btn_allow">
+Disabilita l\'ottimizzazione della batteria
+</string>
+    <string name="tv_battery_guidance_btn_open_settings">
+Apri Impostazioni batteria
+</string>
+    <string name="tv_battery_guidance_btn_dont_ask">
+Non chiedere più
+</string>
+    <string name="tv_battery_guidance_btn_later">
+Dopo
+</string>
+    <string name="settings_tv_battery_guidance_title">
+Standby TV e ottimizzazione della batteria
+</string>
+    <string name="settings_tv_battery_guidance_subtitle">
+Visualizza suggerimenti per lo standby o esenta l\'app dai limiti della batteria
+</string>
+    <string name="settings_tv_battery_guidance_exempt">
+L\'ottimizzazione della batteria è già disabilitata (consigliata)
+</string>
+    <string name="backup_pref_tv_battery_prompt_dismissed">
+Richiesta batteria TV respinta
+</string>
 </resources>
 
 

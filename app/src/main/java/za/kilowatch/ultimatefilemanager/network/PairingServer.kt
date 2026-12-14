@@ -46,9 +46,18 @@ class PairingServer(
 ) : NanoHTTPD(port) {
 
     private val pairingManager = PairingManager.getInstance(context)
-    private var isListeningUdp = false
+    private val udpScope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + Dispatchers.IO
+    )
+    private val udpLock = Any()
+    private var udpListenerJob: kotlinx.coroutines.Job? = null
+    @Volatile
+    private var shouldRunUdp = true
+    @Volatile
+    private var udpSocket: DatagramSocket? = null
 
     // If non-null, we are actively showing a PIN and accepting pairs
+    @Volatile
     private var activePin: String? = null
 
     // XAPK install job tracking (mirrors FileServer.XapkJob)
@@ -74,9 +83,7 @@ class PairingServer(
     private val PAIRING_LOCKOUT_ESCALATED_MS = 600_000L
     private val PAIRING_LOCKOUT_DEACTIVATE = 15
 
-    init {
-        startUdpListener()
-    }
+    // UDP listener is started inside startSecure() so a failed startSecure() never leaks a background socket
 
     /**
      * Starts NanoHTTPD with TLS.
@@ -161,6 +168,8 @@ class PairingServer(
             Log.e("PairingServer", "Failed to configure HTTPS, falling back to HTTP", e)
         }
         start(NanoHTTPD.SOCKET_READ_TIMEOUT, false)
+        shouldRunUdp = true
+        ensureUdpListenerRunning()
 
         // On startup, restore all non-manually-disconnected devices as connected
         // so the TV accepts requests immediately without requiring the mobile to re-connect
@@ -459,92 +468,119 @@ class PairingServer(
         return newFixedLengthResponse(Response.Status.OK, MIME_PLAINTEXT, "Not found, but considered success")
     }
 
+    fun isServerAlive(): Boolean = wasStarted() && isAlive
+
+    fun ensureUdpListenerRunning() {
+        if (!shouldRunUdp) return
+        synchronized(udpLock) {
+            if (udpListenerJob?.isActive != true) {
+                startUdpListenerLocked()
+            }
+        }
+    }
+
     // --- UDP Listener ---
-    // Listens for DISCOVER and RESOLVE packets
-    private fun startUdpListener() {
-        if (isListeningUdp) return
+    // Listens for DISCOVER and RESOLVE packets with supervised retry on standby/network bounce
+    private fun startUdpListenerLocked() {
+        if (!shouldRunUdp || udpListenerJob?.isActive == true) return
         if (!LocalNetworkPermissionManager.hasPermission(context)) {
             Log.w("PairingServer", "Local network permission not granted, skipping UDP listener")
             return
         }
-        isListeningUdp = true
 
-        GlobalScope.launch(Dispatchers.IO) {
-            var socket: DatagramSocket? = null
-            var multicastLock: WifiManager.MulticastLock? = null
-            try {
-                // Acquire MulticastLock to ensure we receive UDP broadcasts reliably in background
-                val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
-                if (wm != null) {
-                    multicastLock = wm.createMulticastLock("UFMPairingLock")
-                    multicastLock?.setReferenceCounted(true)
-                    multicastLock?.acquire()
-                    Log.d("PairingServer", "MulticastLock acquired")
-                } else {
-                    Log.w("PairingServer", "WifiManager unavailable — MulticastLock not acquired (TV/Ethernet-only device)")
-                }
-                val ds = DatagramSocket(null)
-                ds.reuseAddress = true
-                ds.bind(java.net.InetSocketAddress(PairingDiscovery.DISCOVERY_PORT))
-                socket = ds
-                socket.broadcast = true
-                val buffer = ByteArray(1024)
+        udpListenerJob = udpScope.launch {
+            var backoffMs = 1000L
+            while (shouldRunUdp) {
+                var socket: DatagramSocket? = null
+                var multicastLock: WifiManager.MulticastLock? = null
+                try {
+                    val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+                    if (wm != null) {
+                        multicastLock = wm.createMulticastLock("UFMPairingLock")
+                        multicastLock?.setReferenceCounted(false)
+                        multicastLock?.acquire()
+                        Log.d("PairingServer", "MulticastLock acquired")
+                    } else {
+                        Log.w("PairingServer", "WifiManager unavailable — MulticastLock not acquired (TV/Ethernet-only device)")
+                    }
+                    val ds = DatagramSocket(null)
+                    ds.reuseAddress = true
+                    ds.bind(java.net.InetSocketAddress(PairingDiscovery.DISCOVERY_PORT))
+                    socket = ds
+                    udpSocket = ds
+                    socket.broadcast = true
+                    val buffer = ByteArray(1024)
+                    backoffMs = 1000L
 
-                while (isListeningUdp) {
-                    val packet = DatagramPacket(buffer, buffer.size)
-                    socket.receive(packet)
+                    while (shouldRunUdp) {
+                        val packet = DatagramPacket(buffer, buffer.size)
+                        socket.receive(packet)
 
-                    val data = String(packet.data, 0, packet.length)
-                    val senderIp = packet.address
-                    
-                    Log.d("PairingServer", "UDP Packet received from ${senderIp.hostAddress}: $data")
+                        val data = String(packet.data, 0, packet.length, Charsets.UTF_8)
+                        val senderIp = packet.address
 
-                    // Only process requests, ignore our own broadcasts/responses
-                    if (data.startsWith("UFM_DISCOVER:")) {
-                        // Someone is looking for TVs/Devices. Respond with our details.
-                        val myId = pairingManager.getMyDeviceId()
-                        val myName = getDeviceName()
-                        val myTvStatus = isTvDevice()
-                        val activePort = za.kilowatch.ultimatefilemanager.remote.FileServer.getActivePort() ?: port
-                        val responsePayload = "${PairingDiscovery.RESPONSE_PREFIX}$myId:$activePort:$myTvStatus:$myName"
-                        val responseBytes = responsePayload.toByteArray()
-                        val responsePacket = DatagramPacket(responseBytes, responseBytes.size, senderIp, packet.port)
-                        socket.send(responsePacket)
-                    } else if (data.startsWith("UFM_RESOLVE:")) {
-                        // Someone is looking for a specific Device ID to get its IP
-                        val targetId = data.removePrefix("UFM_RESOLVE:")
-                        if (targetId == pairingManager.getMyDeviceId()) {
-                            // That's me! Respond so they get my new IP
+                        Log.d("PairingServer", "UDP Packet received from ${senderIp.hostAddress}: $data")
+
+                        if (data.startsWith("UFM_DISCOVER:")) {
                             val myId = pairingManager.getMyDeviceId()
                             val myName = getDeviceName()
                             val myTvStatus = isTvDevice()
                             val activePort = za.kilowatch.ultimatefilemanager.remote.FileServer.getActivePort() ?: port
                             val responsePayload = "${PairingDiscovery.RESPONSE_PREFIX}$myId:$activePort:$myTvStatus:$myName"
-                            val responseBytes = responsePayload.toByteArray()
+                            val responseBytes = responsePayload.toByteArray(Charsets.UTF_8)
                             val responsePacket = DatagramPacket(responseBytes, responseBytes.size, senderIp, packet.port)
                             socket.send(responsePacket)
+                        } else if (data.startsWith("UFM_RESOLVE:")) {
+                            val targetId = data.removePrefix("UFM_RESOLVE:")
+                            if (targetId == pairingManager.getMyDeviceId()) {
+                                val myId = pairingManager.getMyDeviceId()
+                                val myName = getDeviceName()
+                                val myTvStatus = isTvDevice()
+                                val activePort = za.kilowatch.ultimatefilemanager.remote.FileServer.getActivePort() ?: port
+                                val responsePayload = "${PairingDiscovery.RESPONSE_PREFIX}$myId:$activePort:$myTvStatus:$myName"
+                                val responseBytes = responsePayload.toByteArray(Charsets.UTF_8)
+                                val responsePacket = DatagramPacket(responseBytes, responseBytes.size, senderIp, packet.port)
+                                socket.send(responsePacket)
+                            }
                         }
                     }
-                }
-            } catch (e: Exception) {
-                Log.e("PairingServer", "UDP Listener error", e)
-            } finally {
-                socket?.close()
-                try {
-                    if (multicastLock?.isHeld == true) {
-                        multicastLock.release()
-                        Log.d("PairingServer", "MulticastLock released")
-                    }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: Exception) {
-                    Log.e("PairingServer", "Error releasing MulticastLock", e)
+                    if (shouldRunUdp) {
+                        Log.w("PairingServer", "UDP Listener interrupted (${e.message}), retrying in ${backoffMs}ms")
+                    }
+                } finally {
+                    udpSocket = null
+                    try {
+                        socket?.close()
+                    } catch (_: Exception) { }
+                    try {
+                        if (multicastLock?.isHeld == true) {
+                            multicastLock.release()
+                            Log.d("PairingServer", "MulticastLock released")
+                        }
+                    } catch (e: Exception) {
+                        Log.e("PairingServer", "Error releasing MulticastLock", e)
+                    }
                 }
-                isListeningUdp = false
+                if (shouldRunUdp) {
+                    kotlinx.coroutines.delay(backoffMs)
+                    backoffMs = (backoffMs * 2).coerceAtMost(5000L)
+                }
             }
         }
     }
 
     override fun stop() {
-        isListeningUdp = false
+        shouldRunUdp = false
+        synchronized(udpLock) {
+            udpListenerJob?.cancel()
+            udpListenerJob = null
+        }
+        try {
+            udpSocket?.close()
+        } catch (_: Exception) { }
         super.stop()
     }
 

@@ -1175,6 +1175,41 @@ class NetworkBrowserActivity : AppCompatActivity() {
             }
             loadDirectory()
         }
+        findViewById<View>(R.id.btnRetryConnection)?.setOnClickListener {
+            if (::share.isInitialized && share.type == ShareType.TV) {
+                progressBar.visibility = View.VISIBLE
+                layoutEmpty.visibility = View.GONE
+                lifecycleScope.launch(Dispatchers.IO) {
+                    val pm = PairingManager.getInstance(this@NetworkBrowserActivity)
+                    val device = pm.getPairedDevice(share.id)
+                    val rediscovered = if (device != null) {
+                        val (online, updated) = pm.pingOrRediscoverDevice(device, 2000L)
+                        if (updated.isConnected != online) {
+                            pm.updateConnectionStatus(updated.deviceId, online)
+                        }
+                        if (online) updated else null
+                    } else null
+                    withContext(Dispatchers.Main) {
+                        if (!isFinishing && !isDestroyed) {
+                            if (rediscovered != null && (rediscovered.lastIp != share.host || rediscovered.lastPort != share.port)) {
+                                share = share.copy(host = rediscovered.lastIp, port = rediscovered.lastPort)
+                            }
+                            loadDirectory()
+                        }
+                    }
+                }
+            } else {
+                loadDirectory()
+            }
+        }
+        findViewById<View>(R.id.btnReturnMainMenu)?.setOnClickListener {
+            za.kilowatch.ultimatefilemanager.storage.LastLocationManager.recordStorageBrowser(this)
+            val mainIntent = Intent(this, za.kilowatch.ultimatefilemanager.storage.StorageBrowserActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+            startActivity(mainIntent)
+            finish()
+        }
         
         btnOptionsToggle = findViewById(R.id.btnOptionsToggle)
         layoutOptionsRow = findViewById(R.id.layoutOptionsRow)
@@ -2018,6 +2053,15 @@ class NetworkBrowserActivity : AppCompatActivity() {
     private fun updateEmptyState(isEmpty: Boolean) {
         layoutEmpty.visibility = if (isEmpty) View.VISIBLE else View.GONE
         recyclerFiles.visibility = if (isEmpty) View.GONE else View.VISIBLE
+        if (isEmpty) {
+            findViewById<View>(R.id.imgEmptyIcon)?.visibility = View.VISIBLE
+            findViewById<TextView>(R.id.txtEmptyState)?.apply {
+                text = getString(R.string.file_empty_folder)
+                visibility = View.VISIBLE
+            }
+            findViewById<View>(R.id.cardScopeErrorGuide)?.visibility = View.GONE
+            findViewById<View>(R.id.layoutEmptyActions)?.visibility = View.GONE
+        }
     }
 
     /**
@@ -3728,6 +3772,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
 
         progressBar.visibility = View.VISIBLE
         layoutEmpty.visibility = View.GONE
+        findViewById<View>(R.id.layoutEmptyActions)?.visibility = View.GONE
         // NOTE: Do NOT mutate currentPath, subtitle, or breadcrumbs until listFiles() succeeds
         // (FR-19 / Issue 5). Header and breadcrumbs stay synced with committed content.
 
@@ -3896,8 +3941,10 @@ class NetworkBrowserActivity : AppCompatActivity() {
                     val cardGuide = findViewById<View>(R.id.cardScopeErrorGuide)
                     val tvGuide = findViewById<TextView>(R.id.txtScopeErrorGuide)
                     val imgEmptyIcon = findViewById<View>(R.id.imgEmptyIcon)
+                    val layoutEmptyActions = findViewById<View>(R.id.layoutEmptyActions)
 
                     if (isConnectionError) {
+                        imgEmptyIcon.visibility = View.VISIBLE
                         tvEmptyState.text = if (share.type == ShareType.TV) {
                             getString(R.string.network_connection_restored_first)
                         } else {
@@ -3905,15 +3952,18 @@ class NetworkBrowserActivity : AppCompatActivity() {
                         }
                         tvEmptyState.visibility = View.VISIBLE
                         cardGuide.visibility = View.GONE
+                        layoutEmptyActions?.visibility = View.VISIBLE
                     } else if (isGDriveScopeError) {
                         imgEmptyIcon.visibility = View.GONE
                         tvEmptyState.visibility = View.GONE
+                        layoutEmptyActions?.visibility = View.GONE
                         val guide = "${getString(R.string.gdrive_scope_error_title)}\n\n${getString(R.string.gdrive_scope_error_guide)}"
                         tvGuide.text = guide
                         cardGuide.visibility = View.VISIBLE
                     } else if (isGDriveAuthError) {
                         imgEmptyIcon.visibility = View.GONE
                         tvEmptyState.visibility = View.GONE
+                        layoutEmptyActions?.visibility = View.GONE
                         val guide = "${getString(R.string.gdrive_401_error_title)}\n\n${getString(R.string.gdrive_401_error_guide)}"
                         tvGuide.text = guide
                         cardGuide.visibility = View.VISIBLE
@@ -3924,20 +3974,29 @@ class NetworkBrowserActivity : AppCompatActivity() {
                             cm.getNetworkCapabilities(it)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
                         } ?: false
                         if (!isOnline) {
+                            imgEmptyIcon.visibility = View.VISIBLE
                             tvEmptyState.text = getString(R.string.network_connection_restored_first)
                             tvEmptyState.visibility = View.VISIBLE
                             cardGuide.visibility = View.GONE
+                            layoutEmptyActions?.visibility = View.VISIBLE
                         } else {
                             imgEmptyIcon.visibility = View.GONE
                             tvEmptyState.visibility = View.GONE
+                            layoutEmptyActions?.visibility = View.GONE
                             val guide = "${getString(R.string.rclone_box_401_error_title)}\n\n${getString(R.string.rclone_box_401_error_guide)}"
                             tvGuide.text = guide
                             cardGuide.visibility = View.VISIBLE
                         }
                     } else {
+                        imgEmptyIcon.visibility = View.VISIBLE
                         tvEmptyState.text = "Error loading directory:\n$errMessage"
                         tvEmptyState.visibility = View.VISIBLE
                         cardGuide.visibility = View.GONE
+                        layoutEmptyActions?.visibility = View.VISIBLE
+                    }
+                    if (isTv && layoutEmptyActions?.visibility == View.VISIBLE) {
+                        val retryBtn = findViewById<View>(R.id.btnRetryConnection)
+                        retryBtn?.post { retryBtn.requestFocus() }
                     }
                 }
             }

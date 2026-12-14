@@ -20577,6 +20577,59 @@ UFM 브라우저(로컬 및 네트워크)
     <string name="twin_root_picker_select_dest_toast">
 먼저 다른 창에서 대상 폴더를 선택하세요.
 </string>
+
+    <!-- TV Connection Stability, Cold-Launch Fallback & Battery Guidance -->
+    <string name="tv_unreachable_fallback_toast">
+TV에 연결할 수 없음 - 기본 메뉴로 돌아감
+</string>
+    <string name="tv_twin_pane_reset_toast">
+TV 창에 연결할 수 없으며 로컬 저장소로 재설정되었습니다.
+</string>
+    <string name="btn_retry_connection">
+다시 해 보다
+</string>
+    <string name="btn_return_main_menu">
+메인 메뉴로 돌아가기
+</string>
+    <string name="tv_battery_guidance_title">
+TV 전송을 안정적으로 유지
+</string>
+    <string name="tv_battery_guidance_subtitle">
+배터리 및 대기 최적화
+</string>
+    <string name="tv_battery_guidance_body">
+Android TV 14 및 일부 TV(Sony Bravia 포함)는 유휴 상태이거나 대기 상태일 때 백그라운드 연결을 일시중지할 수 있습니다. 배터리 최적화에서 Ultimate File Manager Pro를 제외하면 TV 전송이 계속 작동하는 데 도움이 됩니다.
+</string>
+    <string name="tv_battery_guidance_bravia_tips">
+Sony Bravia 및 Android TV 14 팁:\n
+• 가능한 경우 앱의 에너지 절약/절전 기능을 비활성화합니다.\n
+• TV 네트워크 설정에서 Wi-Fi/네트워크 대기 모드를 켜짐으로 설정합니다.\n
+• Ultimate File Manager Pro에 대해 무제한 배터리 사용을 허용합니다.
+</string>
+    <string name="tv_battery_guidance_btn_allow">
+배터리 최적화 비활성화
+</string>
+    <string name="tv_battery_guidance_btn_open_settings">
+배터리 설정 열기
+</string>
+    <string name="tv_battery_guidance_btn_dont_ask">
+다시 묻지 마세요
+</string>
+    <string name="tv_battery_guidance_btn_later">
+나중에
+</string>
+    <string name="settings_tv_battery_guidance_title">
+TV 대기 및 배터리 최적화
+</string>
+    <string name="settings_tv_battery_guidance_subtitle">
+대기 팁을 보거나 배터리 한도에서 앱을 제외하세요.
+</string>
+    <string name="settings_tv_battery_guidance_exempt">
+배터리 최적화가 이미 비활성화되어 있습니다(권장).
+</string>
+    <string name="backup_pref_tv_battery_prompt_dismissed">
+TV 배터리 메시지가 해제되었습니다.
+</string>
 </resources>
 
 

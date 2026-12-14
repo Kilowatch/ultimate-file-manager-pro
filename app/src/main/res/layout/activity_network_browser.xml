@@ -465,10 +465,42 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/margin_md"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/margin_lg"
             android:text="@string/file_empty_folder"
             android:textColor="@color/mobile_text_secondary"
             android:textSize="16sp"
             android:autoLink="web" />
+
+        <LinearLayout
+            android:id="@+id/layoutEmptyActions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_lg"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRetryConnection"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginEnd="10dp"
+                android:text="@string/btn_retry_connection"
+                android:textAllCaps="false"
+                app:cornerRadius="22dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnReturnMainMenu"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:text="@string/btn_return_main_menu"
+                android:textColor="@color/mobile_text_primary"
+                android:textAllCaps="false"
+                app:strokeColor="@color/mobile_glass_stroke"
+                app:cornerRadius="22dp" />
+        </LinearLayout>
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardScopeErrorGuide"

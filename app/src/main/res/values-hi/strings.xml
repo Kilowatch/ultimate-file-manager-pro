@@ -20554,6 +20554,59 @@ SMB, NFS, FTP, LAN पर WebDAV और वायरलेस ADB के लि�
     <string name="twin_root_picker_select_dest_toast">
 पहले दूसरे फलक में एक गंतव्य फ़ोल्डर चुनें
 </string>
+
+    <!-- TV Connection Stability, Cold-Launch Fallback & Battery Guidance -->
+    <string name="tv_unreachable_fallback_toast">
+टीवी पहुंच योग्य नहीं है - मुख्य मेनू पर लौटा दिया गया
+</string>
+    <string name="tv_twin_pane_reset_toast">
+टीवी फलक पहुंच योग्य नहीं था और स्थानीय संग्रहण पर रीसेट हो गया था
+</string>
+    <string name="btn_retry_connection">
+पुन: प्रयास करें
+</string>
+    <string name="btn_return_main_menu">
+मुख्य मेनू पर लौटें
+</string>
+    <string name="tv_battery_guidance_title">
+टीवी ट्रांसफ़र को विश्वसनीय रखें
+</string>
+    <string name="tv_battery_guidance_subtitle">
+बैटरी और स्टैंडबाय अनुकूलन
+</string>
+    <string name="tv_battery_guidance_body">
+एंड्रॉइड टीवी 14 और कुछ टीवी (सोनी ब्राविया सहित) निष्क्रिय या स्टैंडबाय में पृष्ठभूमि कनेक्शन रोक सकते हैं। अल्टीमेट फाइल मैनेजर प्रो को बैटरी ऑप्टिमाइजेशन से छूट देने से टीवी ट्रांसफर को चालू रखने में मदद मिलती है।
+</string>
+    <string name="tv_battery_guidance_bravia_tips">
+सोनी ब्राविया और एंड्रॉइड टीवी 14 टिप्स:\n
+• यदि उपलब्ध हो तो ऐप्स के लिए एनर्जी सेवर/पावर सेविंग अक्षम करें\n
+• टीवी नेटवर्क सेटिंग्स में वाई-फाई/नेटवर्क स्टैंडबाय को चालू पर सेट करें\n
+• अल्टीमेट फाइल मैनेजर प्रो के लिए अप्रतिबंधित बैटरी उपयोग की अनुमति दें
+</string>
+    <string name="tv_battery_guidance_btn_allow">
+बैटरी अनुकूलन अक्षम करें
+</string>
+    <string name="tv_battery_guidance_btn_open_settings">
+बैटरी सेटिंग खोलें
+</string>
+    <string name="tv_battery_guidance_btn_dont_ask">
+दोबारा मत पूछो
+</string>
+    <string name="tv_battery_guidance_btn_later">
+बाद में
+</string>
+    <string name="settings_tv_battery_guidance_title">
+टीवी स्टैंडबाय और बैटरी अनुकूलन
+</string>
+    <string name="settings_tv_battery_guidance_subtitle">
+स्टैंडबाय टिप्स देखें या ऐप को बैटरी सीमा से छूट दें
+</string>
+    <string name="settings_tv_battery_guidance_exempt">
+बैटरी अनुकूलन पहले से ही अक्षम है (अनुशंसित)
+</string>
+    <string name="backup_pref_tv_battery_prompt_dismissed">
+टीवी बैटरी प्रॉम्प्ट खारिज कर दिया गया
+</string>
 </resources>
 
 

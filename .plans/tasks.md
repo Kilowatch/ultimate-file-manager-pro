@@ -1,26 +1,46 @@
-# Task List: Consolidate Image Information Entry Points in Media Viewers
+# Task List: TV Connection Stability, Standby Reliability & Cold-Launch Fallback
 
 ## Setup
-- [x] [T001] [P] Audit flavour resource source sets (`app/src/*/res/`, including `app/src/foss/res/` and `app/src/tv/res/`) for any overrides of `activity_slideshow.xml`, `activity_slideshow_tv.xml`, `popup_viewer_options_menu.xml`, or `popup_slideshow_options_menu.xml` — ensures no flavour override silently masks `main/res/` changes.
+- [x] [T001] [P] Verify no restricted battery permissions are added to manifests (use permission-free `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS` / `ACTION_APPLICATION_DETAILS_SETTINGS` instead)
+- [x] [T002] Add new English string resources to `app/src/main/res/values/strings.xml` for cold-launch TV fallback toast, `Retry` / `Return to Main Menu` buttons, and the TV battery / Sony Bravia Energy Saver guidance dialog & Settings row
 
 ## Foundation
-- [x] [T002] [P] Add optional `onDismiss: (() -> Unit)? = null` callback to `ImageInfoDialog.show(...)` and wire `dialog.setOnDismissListener { onDismiss?.invoke() }` in `showDialog(...)` (`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ImageInfoDialog.kt`) — required so `SlideShowActivity` can reliably resume auto-advance when the info dialog closes.
-- [x] [T003] [P] Remove `"image_info"` and `"properties"` actions from `ViewerFileActionsHelper.buildSingleFileToolActions(...)`, remove `Callbacks.onInfo`, and remove the unused `FilePropertiesBottomSheet` import (`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ViewerFileActionsHelper.kt`) — eliminates the two redundant Tools sheet entries for both viewers without affecting non-viewer browser screens.
+- [x] [T003] [P] Upgrade `PairingDiscovery.resolveDeviceIp()` in `app/src/main/java/za/kilowatch/ultimatefilemanager/network/PairingDiscovery.kt` to check `LocalNetworkPermissionManager.hasPermission`, send 3 staggered `UFM_RESOLVE:<deviceId>` UDP probes to subnet broadcast and `255.255.255.255`, and return the fresh IP — foundational for rediscovery, cold launch, and reconnect
+- [x] [T004] [P] Add `PairingManager.pingOrRediscoverDevice(device, timeoutMs = 2000L)` in `app/src/main/java/za/kilowatch/ultimatefilemanager/network/PairingManager.kt` to ping `lastIp`, fall back to `resolveDeviceIp`, update `lastIp` via `addOrUpdateDevice`, and re-ping once — foundational for cold-launch reachability and auto-reconnect
+- [x] [T005] Extend `TvBackgroundServerPreferenceManager.kt` with `isBatteryPromptDismissed` / `setBatteryPromptDismissed` (`tv_battery_prompt_dismissed`) and register the preference in `SettingsBackupManager.kt` (`getAvailableBackupItems()` and `parseBackupContent()`)
 
 ## Feature Implementation
-- [x] [T004] Remove `menuItemInfo` and its immediately following divider from `app/src/main/res/layout/popup_viewer_options_menu.xml`.
-- [x] [T005] Update `ImageViewerActivity.kt` (`showOverflowMenu()`) to remove `menuItemInfo` click handling, remove `onInfo = { showImageInfo() }` from `ViewerFileActionsHelper.Callbacks(...)`, and set TV initial focus in `showOverflowMenu()` to `itemShare`.
-- [x] [T006] Add `btnInfo` (`44dp × 44dp`, `@drawable/bg_icon_circle`, `@drawable/ic_about`, `@string/viewer_menu_info`) between `btnSlideshowPlayPause` and `btnMore` in `app/src/main/res/layout/activity_slideshow.xml`.
-- [x] [T007] Add `btnInfo` (`52dp × 52dp`, `@drawable/selector_tv_media_btn`, `@color/tv_icon_tint`, `@drawable/ic_about`, `@string/viewer_menu_info`, `focusable="true"`, `focusableInTouchMode="false"`) to `layoutTvHeader` after `btnDeleteTv` in `app/src/main/res/layout/activity_slideshow_tv.xml`.
-- [x] [T008] Remove `menuItemInfo` and `dividerShare` above `menuItemShare` from `app/src/main/res/layout/popup_slideshow_options_menu.xml`, and ensure the divider below `menuItemShare` has an ID so hiding `menuItemShare` (`!isLocal`) does not leave a leading divider.
-- [x] [T009] [P] Update `SlideShowActivity.kt` to:
-  - Add `showCurrentItemInfo()` resolving `currentFile` (local, SAF, or network cache), calling `pausePlaybackForDialog()`, and invoking `ImageInfoDialog.show(..., onDismiss = { resumePlaybackAfterDialog() })` for both images and videos.
-  - Wire `btnInfo` click in `initViews()` and `wireHeaderButton(R.id.btnInfo)` in `setupTvImageActions()`.
-  - Remove `menuItemInfo` click handling and `Callbacks.onInfo` in `showOverflowMenu()`, update divider hiding when `!isLocal`, and set TV initial focus to the first visible item (`itemShare` if visible, else `itemPdf` if visible, else `menuItemSlideshowSpeed`).
+
+### TV Server & Android 14 Standby Resilience
+- [x] [T006] [P] Refactor `PairingServer.startUdpListener()` in `app/src/main/java/za/kilowatch/ultimatefilemanager/network/PairingServer.kt` with a supervised retry loop + `MulticastLock` re-acquisition on transient socket errors, add `ensureUdpListenerRunning()` and `isServerAlive()`, and verify `LocalNetworkPermissionManager` never blocks TV server startup
+- [x] [T007] [P] Add `ConnectivityManager.NetworkCallback` in `app/src/main/java/za/kilowatch/ultimatefilemanager/network/TvServerForegroundService.kt` to revive `PairingServer` and its UDP listener when Wi-Fi/Ethernet reconnects after standby, and harden `isRunning` state around `ServiceCompat.startForeground` on API 34+
+
+### Mobile-Side Rediscovery & Paired TVs Status
+- [x] [T008] Add automatic IP rediscovery fallback on `ConnectException` / `SocketTimeoutException` in `app/src/main/java/za/kilowatch/ultimatefilemanager/network/TvShareClient.kt` (resolving fresh IP by device ID, updating `PairedDevice`, and retrying once)
+- [x] [T009] Update `StorageBrowserActivity.onResume()` (`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageBrowserActivity.kt`) to use `pingOrRediscoverDevice()` for non-manually-disconnected paired TVs
+- [x] [T010] Update `DevicePairingActivity.kt` (`app/src/main/java/za/kilowatch/ultimatefilemanager/ui/DevicePairingActivity.kt`) to call `refreshList()` in `onResume()` and probe all non-manually-disconnected devices (connected and disconnected) using `pingOrRediscoverDevice()`
+
+### Cold-Launch Unreachable TV Fallback (2s Timeout)
+- [x] [T011] [P] Fix `TabSessionManager.validateAndPrune()` in `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabSessionManager.kt` to recognize `PairingManager` TV shares, and add an async helper to prune unreachable TV tabs within a 2s budget on cold launch
+- [x] [T012] [P] Add `LastLocationManager.resolveStartIntentAsync(context, onResolved)` in `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/LastLocationManager.kt` with a 2s `pingOrRediscoverDevice` reachability check for TV shares, fix `TYPE_TABBED_BROWSER` single-tab collapse to pass `EXTRA_PAIRED_DEVICE_ID`, and validate `TYPE_TWIN_WINDOW` Pane 2 TV reachability
+- [x] [T013] Update `MainActivity.kt` and `WelcomeActivity.kt` to call `LastLocationManager.resolveStartIntentAsync` when `startScreenId == ID_LAST_OPENED` so the 2s check runs off the main thread before launching
+- [x] [T014] Update `TwinWindowActivity.kt` (`onCreate`) to verify Pane 2 TV reachability (or consume the preflight extra), reset only an unreachable TV Pane 2 to `defaultPane2` local storage with a snackbar (keeping Pane 1 intact), and wire `NetworkBrowserFragment.onExitToMainMenu`
+
+### Recoverable `Connection Failed` Empty State (All Browsers)
+- [x] [T015] Add `btnRetryConnection` and `btnReturnMainMenu` inside `layoutEmpty` across `activity_network_browser.xml`, `activity_network_browser_tv.xml`, `fragment_network_browser.xml`, `fragment_network_browser_tv.xml`, and `fragment_network_browser_compact.xml` (adding `txtEmptyState` to compact as well), following mobile frosted pill and TV `selector_tv_button_yellow` / `selector_tv_button` focus standards
+- [x] [T016] Wire `btnRetryConnection` (with TV IP rediscovery for `ShareType.TV`) and `btnReturnMainMenu` in `NetworkBrowserActivity.kt` for all connection errors (`isConnectionError` / network / TV failures)
+- [x] [T017] Update `NetworkBrowserFragment.kt` to display `layoutEmpty` + `btnRetryConnection` + `btnReturnMainMenu` on all connection errors, add `onExitToMainMenu: (() -> Unit)?` callback (no Activity casts), and wire `TabbedBrowserActivity.kt` to `exitToMainMenuAndFinish()`
+
+### Android TV Battery / Energy-Saver Exemption & Guidance
+- [x] [T018] Create `app/src/main/res/layout/dialog_tv_battery_guidance_tv.xml` (`UFMStandard` TV glass dialog with `bg_dialog_glass`, `selector_tv_button_yellow`, `selector_tv_button`, `tv_button_text_selector`, and D-pad focus)
+- [x] [T019] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/util/TvBatteryOptimizationHelper.kt` to check `PowerManager.isIgnoringBatteryOptimizations`, show the `UFMStandard` guidance dialog (with Sony Bravia / Android 14 Energy Saver tips and "Don't ask again"), and launch `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS` with fallback to `ACTION_APPLICATION_DETAILS_SETTINGS` (no manifest permission required)
+- [x] [T020] Trigger `TvBatteryOptimizationHelper` one-time prompt on TV in `StorageBrowserActivity.onResume()` / `TvPairingActivity` when eligible, and add a TV Settings row in `SettingsActivity.kt` (plus `activity_settings_tv.xml` if needed) to reopen the guidance dialog anytime
 
 ## Polish & Testing
-- [x] [T010] Verify any matching resource overrides in `app/src/*/res/` (if found in T001) are updated consistently.
-- [x] [T011] Run `./gradlew testGoogleDebugUnitTest` and verify all unit/Robolectric tests pass.
-- [x] [T012] Run `./gradlew assembleGoogleDebug` to verify the Google flavour builds cleanly.
-- [x] [T013] Run `./gradlew assembleFossDebug` to verify the FOSS flavour builds cleanly.
-- [x] [T014] Verify non-viewer browser screens (`FileBrowserActivity`, `FileBrowserFragment`, `NetworkBrowserActivity`, `NetworkBrowserFragment`) still retain `Properties` (`FilePropertiesBottomSheet`), and manually verify Mobile & Android TV D-pad focus and readability on Image Viewer and Slideshow.
+- [x] [T021] Verify no matching resource overrides exist or are missed across `app/src/*/res/` (especially `app/src/foss/res/`) for all modified layouts and strings
+- [x] [T022] Write JUnit unit tests for `TabSessionManager.validateAndPrune` (TV share preservation), `LastLocationManager` 2s unreachable TV fallback, and `PairingManager.pingOrRediscoverDevice` IP update; verify tests fail on the defect before passing against the fix
+- [x] [T023] Run `./gradlew testDebugUnitTest` and verify all unit tests pass
+- [x] [T024] Run `./gradlew assembleMobileGoogleDebug` (and verify build succeeds cleanly)
+- [x] [T025] Run `./gradlew assembleTvGoogleDebug` (and verify build succeeds cleanly)
+- [x] [T026] Run `./gradlew assembleMobileFossDebug` (and verify build succeeds cleanly)
+- [x] [T027] Run `python -u translate_strings.py verify` to sync translations
