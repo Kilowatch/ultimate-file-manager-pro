@@ -39,14 +39,6 @@
                 android:contentDescription="@string/cd_file_icon"
                 tools:src="@drawable/ic_folder" />
 
-            <!-- Dark overlay for better text contrast if needed or for selection -->
-            <View
-                android:id="@+id/viewSelectionOverlay"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="?attr/colorPrimaryContainer"
-                android:visibility="gone" />
-
             <!-- Cut/Copy Badge at Top-Left of grid card (Bubble) -->
             <ImageView
                 android:id="@+id/imgClipboardBadge"
@@ -63,13 +55,15 @@
 
             <!-- Badge overlay in top-right corner of grid card -->
             <LinearLayout
+                android:id="@+id/layoutTopRightBadges"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top|end"
                 android:layout_margin="4dp"
                 android:orientation="vertical"
                 android:background="#66000000"
-                android:padding="2dp">
+                android:padding="2dp"
+                android:visibility="gone">
 
                 <ImageView
                     android:id="@+id/imgPinnedBadge"

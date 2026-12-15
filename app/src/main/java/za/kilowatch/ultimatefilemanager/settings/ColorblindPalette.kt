@@ -137,6 +137,55 @@ object ColorblindPalette {
     fun selectionStroke(context: Context): Int =
         color(context, R.attr.ufmSelectionStroke, R.color.ufm_selection_highlight)
 
+    /**
+     * Theme-adjustable border colour for selected grid cards.
+     * Uses the Colorblind selection stroke when Colorblind Mode is active,
+     * the user's custom accent colour if set, Material You `colorPrimary` if enabled,
+     * or `?attr/colorSecondary` (`ufm_accent`) so it stands out on both Light and Dark themes.
+     */
+    @ColorInt
+    fun gridSelectionStroke(context: Context): Int {
+        if (ColorblindPrefs.isEnabled(context)) {
+            return selectionStroke(context)
+        }
+        val customColor = DefaultIconColorManager.getCustomColor(context, ThemeHelper.getSavedTheme(context))
+        if (customColor != null) {
+            return customColor
+        }
+        if (MaterialYouPrefs.isEnabled(context)) {
+            return color(context, androidx.appcompat.R.attr.colorPrimary, R.color.ufm_accent)
+        }
+        return color(context, com.google.android.material.R.attr.colorSecondary, R.color.ufm_accent)
+    }
+
+    /**
+     * Applies or resets the theme-adjustable selection/focus border on a Grid View
+     * [com.google.android.material.card.MaterialCardView] without covering the thumbnail.
+     */
+    fun applyGridSelectionBorder(
+        card: com.google.android.material.card.MaterialCardView?,
+        isSelected: Boolean,
+        isFocused: Boolean
+    ) {
+        card ?: return
+        val context = card.context
+        val density = context.resources.displayMetrics.density
+        when {
+            isFocused -> {
+                card.strokeWidth = (4f * density).toInt()
+                card.strokeColor = focusStrokeColor(context)
+            }
+            isSelected -> {
+                card.strokeWidth = (4f * density).toInt()
+                card.strokeColor = gridSelectionStroke(context)
+            }
+            else -> {
+                card.strokeWidth = (1.5f * density).toInt()
+                card.strokeColor = ContextCompat.getColor(context, R.color.mobile_glass_stroke)
+            }
+        }
+    }
+
     // ── Status and risk (FR-10) ─────────────────────────────────────────────
 
     @ColorInt

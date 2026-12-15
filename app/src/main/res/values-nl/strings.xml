@@ -1689,6 +1689,9 @@ bespaart %1$s
     <string name="analyzer_no_incomplete_files">
 Geen onvolledige of schaarse downloads gevonden
 </string>
+    <string name="analyzer_no_junk_old_files">
+Geen ongewenste of oude bestanden gevonden
+</string>
     <string name="analyzer_incomplete_file_allocated">
 Grootte op schijf: %1$s (%2$.1f%%)
 </string>

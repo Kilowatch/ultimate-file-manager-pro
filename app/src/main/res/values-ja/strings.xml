@@ -1753,6 +1753,9 @@ Incomplete
     <string name="analyzer_no_incomplete_files">
 No incomplete or sparse downloads found
 </string>
+    <string name="analyzer_no_junk_old_files">
+ジャンクファイルや古いファイルは見つかりませんでした
+</string>
     <string name="analyzer_incomplete_file_allocated">
 Size on disk: %1$s (%2$.1f%%)
 </string>

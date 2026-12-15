@@ -1753,6 +1753,9 @@ APK
     <string name="analyzer_no_incomplete_files">
 未发现不完整或稀疏的下载
 </string>
+    <string name="analyzer_no_junk_old_files">
+未找到垃圾或旧文件
+</string>
     <string name="analyzer_incomplete_file_allocated">
 磁盘大小：%1$s (%2$.1f%%)
 </string>

@@ -1753,6 +1753,9 @@ ahorra %1$s
     <string name="analyzer_no_incomplete_files">
 No se encontraron descargas incompletas o escasas
 </string>
+    <string name="analyzer_no_junk_old_files">
+No se encontraron archivos basura o antiguos
+</string>
     <string name="analyzer_incomplete_file_allocated">
 Tamaño en disco: %1$s (%2$.1f%%)
 </string>

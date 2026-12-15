@@ -698,7 +698,7 @@ class StorageAnalyzerEngine(private val context: Context) {
                 estimatedBytes     = junk.totalBytes,
                 riskLevel          = RiskLevel.SAFE,
                 files              = junk.files,
-                targetTab          = 3 // TAB_JUNK
+                targetTab          = 4 // TAB_JUNK
             ))
         }
 

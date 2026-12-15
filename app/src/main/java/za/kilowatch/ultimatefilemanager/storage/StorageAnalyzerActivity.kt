@@ -2065,6 +2065,18 @@ class JunkOldTabFragment : AnalyzerTabFragment() {
         val v = view ?: return
         showNotIndexedIfNeeded(v, report)
         if (!report.isIndexed) return
+
+        val empty = report.junkReport.files.isEmpty() && report.oldFiles.isEmpty()
+        v.findViewById<View>(R.id.layoutEmptyState)?.visibility = if (empty) View.VISIBLE else View.GONE
+        v.findViewById<TextView>(R.id.txtListEmptyState)?.text = getString(R.string.analyzer_no_junk_old_files)
+        v.findViewById<View>(R.id.layoutDuplicateControls)?.visibility = View.GONE
+
+        if (empty) {
+            v.findViewById<RecyclerView>(R.id.recyclerAnalyzerList)?.visibility = View.GONE
+            return
+        }
+
+        v.findViewById<RecyclerView>(R.id.recyclerAnalyzerList)?.visibility = View.VISIBLE
         makeRecycler(v, R.id.recyclerAnalyzerList).adapter =
             AnalyzerJunkOldAdapter(requireContext(), report.junkReport.files, report.oldFiles, isTv) { file ->
                 val (sid, stype, volumeRoot) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(file.folderPath)
@@ -2092,6 +2104,8 @@ class SuggestionsTabFragment : AnalyzerTabFragment() {
         val v = view ?: return
         showNotIndexedIfNeeded(v, report)
         if (!report.isIndexed) return
+        v.findViewById<View>(R.id.layoutEmptyState)?.visibility = View.GONE
+        v.findViewById<RecyclerView>(R.id.recyclerAnalyzerList)?.visibility = View.VISIBLE
         makeRecycler(v, R.id.recyclerAnalyzerList).adapter =
             AnalyzerRecommendationAdapter(report.recommendations, isTv) { rec ->
                 // Navigate to relevant tab

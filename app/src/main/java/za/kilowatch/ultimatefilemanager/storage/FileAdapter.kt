@@ -1214,20 +1214,18 @@ class FileAdapter(
             checkSelect.isChecked = isSelected
 
             val isFocused = file.absolutePath == focusedPath
-            if (isSelected || isFocused) {
-                if (isGrid) {
-                    itemView.findViewById<View>(R.id.viewSelectionOverlay)?.visibility = View.VISIBLE
-                } else {
-                    val color = if (isFocused) ColorblindPalette.focusGlow(context)
-                                else ColorblindPalette.selectionFill(context)
-                    layoutRow.setBackgroundColor(color)
-                }
+            if (isGrid) {
+                ColorblindPalette.applyGridSelectionBorder(
+                    itemView.findViewById(R.id.cardFile),
+                    isSelected = isSelected,
+                    isFocused = isFocused
+                )
+            } else if (isSelected || isFocused) {
+                val color = if (isFocused) ColorblindPalette.focusGlow(context)
+                            else ColorblindPalette.selectionFill(context)
+                layoutRow.setBackgroundColor(color)
             } else {
-                if (isGrid) {
-                    itemView.findViewById<View>(R.id.viewSelectionOverlay)?.visibility = View.GONE
-                } else {
-                    layoutRow.setBackgroundColor(0x00000000)
-                }
+                layoutRow.setBackgroundColor(0x00000000)
             }
         }
 
@@ -1472,7 +1470,6 @@ class FileAdapter(
                 ImageView.ScaleType.FIT_CENTER
             }
             imgIcon.clipToOutline = false
-            itemView.findViewById<View>(R.id.viewSelectionOverlay)?.visibility = View.GONE
 
             if (!isTv && !isGrid) {
                 iconContainer?.setBackgroundResource(R.drawable.bg_squircle_file_bubble)
@@ -1707,6 +1704,10 @@ class FileAdapter(
             val isItemProtected = za.kilowatch.ultimatefilemanager.settings.ProtectedFilesManager.isProtected(context, file.absolutePath)
             itemView.findViewById<ImageView>(R.id.imgProtectedBadge)?.visibility = if (isItemProtected) View.VISIBLE else View.GONE
 
+            // Top-right badge container (grid view): only visible when at least one badge is active
+            itemView.findViewById<View>(R.id.layoutTopRightBadges)?.visibility =
+                if (isItemHidden || isItemPinned || isItemProtected) View.VISIBLE else View.GONE
+
             // Selection state
             val isSelected = file.absolutePath in selectedPaths
             val showCheckbox = isSelectionMode && (isTv || za.kilowatch.ultimatefilemanager.settings.SelectionCheckboxPreferenceManager.isEnabled(context))
@@ -1715,23 +1716,21 @@ class FileAdapter(
 
             // Highlight selected rows / cards
             val isFocused = file.absolutePath == focusedPath
-            if (isSelected || isFocused) {
-                if (isGrid) {
-                    itemView.findViewById<View>(R.id.viewSelectionOverlay)?.visibility = View.VISIBLE
-                } else {
-                    // `ufmFocusGlow` defaults to @color/tv_button_focused_yellow_glow
-                    // in both base themes, so the focused branch is byte-identical
-                    // with the mode off.
-                    val color = if (isFocused) ColorblindPalette.focusGlow(context)
-                                else ColorblindPalette.selectionFill(context)
-                    layoutRow.setBackgroundColor(color)
-                }
+            if (isGrid) {
+                ColorblindPalette.applyGridSelectionBorder(
+                    itemView.findViewById(R.id.cardFile),
+                    isSelected = isSelected,
+                    isFocused = isFocused
+                )
+            } else if (isSelected || isFocused) {
+                // `ufmFocusGlow` defaults to @color/tv_button_focused_yellow_glow
+                // in both base themes, so the focused branch is byte-identical
+                // with the mode off.
+                val color = if (isFocused) ColorblindPalette.focusGlow(context)
+                            else ColorblindPalette.selectionFill(context)
+                layoutRow.setBackgroundColor(color)
             } else {
-                if (isGrid) {
-                    itemView.findViewById<View>(R.id.viewSelectionOverlay)?.visibility = View.GONE
-                } else {
-                    layoutRow.setBackgroundColor(0x00000000) // transparent
-                }
+                layoutRow.setBackgroundColor(0x00000000) // transparent
             }
 
             // Clipboard Cut/Copy visual highlighting (Option A - MT Manager Classic)
@@ -2695,66 +2694,20 @@ class FileAdapter(
 
         private fun updateTextColorForDrawable(drawable: android.graphics.drawable.Drawable?, isThumbnail: Boolean) {
             val context = itemView.context
-            if (!isThumbnail) {
-                val themeColor = ContextCompat.getColor(context, if (isTv) R.color.tv_text_primary else R.color.mobile_card_text_primary)
-                txtName.setTextColor(themeColor)
+            val isGrid = ViewModeManager.isGrid(viewMode)
+            val file = boundFile
+            if (file != null && FileClipboard.getLocalOperation(file) != null) {
                 return
             }
-            if (drawable == null) {
-                txtName.setTextColor(0xFFFFFFFF.toInt())
-                return
-            }
-            if (drawable is android.graphics.drawable.BitmapDrawable && (drawable.bitmap == null || drawable.bitmap.isRecycled)) {
-                txtName.setTextColor(0xFFFFFFFF.toInt())
-                return
-            }
-            try {
-                val width = 16
-                val height = 16
-                val bitmap = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
-                val canvas = android.graphics.Canvas(bitmap)
-                val savedBounds = drawable.copyBounds()
-                drawable.setBounds(0, 0, width, height)
-                drawable.draw(canvas)
-                drawable.bounds = savedBounds
-
-                val bgRed = 0x12
-                val bgGreen = 0x12
-                val bgBlue = 0x12
-
-                val startRow = 10
-                val endRow = 15
-                var totalLuminance = 0.0
-                var count = 0
-
-                for (y in startRow..endRow) {
-                    for (x in 0 until width) {
-                        val pixel = bitmap.getPixel(x, y)
-                        val alpha = android.graphics.Color.alpha(pixel)
-                        val r = android.graphics.Color.red(pixel)
-                        val g = android.graphics.Color.green(pixel)
-                        val b = android.graphics.Color.blue(pixel)
-
-                        val finalR = (r * alpha + bgRed * (255 - alpha)) / 255
-                        val finalG = (g * alpha + bgGreen * (255 - alpha)) / 255
-                        val finalB = (b * alpha + bgBlue * (255 - alpha)) / 255
-
-                        val luminance = 0.2126 * finalR + 0.7152 * finalG + 0.0722 * finalB
-                        totalLuminance += luminance
-                        count++
-                    }
+            val themeColor = ContextCompat.getColor(
+                context,
+                when {
+                    isTv -> R.color.tv_text_primary
+                    isGrid -> R.color.mobile_card_text_primary
+                    else -> R.color.mobile_text_primary
                 }
-                bitmap.recycle()
-
-                val avgLuminance = if (count > 0) totalLuminance / count else 0.0
-                if (avgLuminance > 135.0) {
-                    txtName.setTextColor(0xDE000000.toInt())
-                } else {
-                    txtName.setTextColor(0xFFFFFFFF.toInt())
-                }
-            } catch (e: Exception) {
-                txtName.setTextColor(0xFFFFFFFF.toInt())
-            }
+            )
+            txtName.setTextColor(themeColor)
         }
 
         private fun applyGridTextColor(file: File) {

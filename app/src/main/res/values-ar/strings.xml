@@ -1753,6 +1753,9 @@ APK
     <string name="analyzer_no_incomplete_files">
 لم يتم العثور على تنزيلات غير كاملة أو متفرقة
 </string>
+    <string name="analyzer_no_junk_old_files">
+لم يتم العثور على ملفات غير هامة أو قديمة
+</string>
     <string name="analyzer_incomplete_file_allocated">
 الحجم على القرص: %1$s (%2$.1f%%)
 </string>

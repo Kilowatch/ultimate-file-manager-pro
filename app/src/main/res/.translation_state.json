@@ -552,6 +552,7 @@
       "analyzer_duplicate_copy_plural": "93dffa35773d2f715afcd0797dd588775a0d290314ea2bd49638fa4e6b198e4b",
       "analyzer_duplicate_saves": "b17d057c2b64441488930f1ce8ca65b5a63c87cc9349468f8a546bf5fa7d3907",
       "analyzer_no_incomplete_files": "8d39c636f1f220e84689e0eeab1497b345ecb7040a3cc1a457fb3bf24ac2df1e",
+      "analyzer_no_junk_old_files": "ac3e8f743b53e1b4752946a06918ac3a1ab94c18cd144e75dc073908eef2adb0",
       "analyzer_incomplete_file_allocated": "ae7a393c38e8259521cdff2ce6ff9310352f37ae820005869aadd3d608c181ce",
       "analyzer_info_notice": "b578cabc913d938ad0a953813c846406434eb778ddc20e66f959a54a6e5b3e58",
       "analyzer_section_storage_breakdown": "7334a8de1e3fca6360890db69efd7c8fdd26ab3d3f547b781d761659f9e479fa",

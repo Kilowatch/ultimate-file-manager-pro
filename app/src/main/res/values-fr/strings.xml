@@ -1753,6 +1753,9 @@ Suggestions
     <string name="analyzer_no_incomplete_files">
 Aucun téléchargement incomplet ou clairsemé trouvé
 </string>
+    <string name="analyzer_no_junk_old_files">
+Aucun fichier indésirable ou ancien trouvé
+</string>
     <string name="analyzer_incomplete_file_allocated">
 Taille sur le disque : %1$s (%2$.1f%%)
 </string>

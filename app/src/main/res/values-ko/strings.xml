@@ -1753,6 +1753,9 @@ APK
     <string name="analyzer_no_incomplete_files">
 불완전하거나 부족한 다운로드가 없습니다.
 </string>
+    <string name="analyzer_no_junk_old_files">
+정크 파일이나 오래된 파일을 찾을 수 없습니다.
+</string>
     <string name="analyzer_incomplete_file_allocated">
 디스크 크기: %1$s (%2$.1f%%)
 </string>

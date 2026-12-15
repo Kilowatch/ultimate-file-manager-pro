@@ -1752,6 +1752,9 @@ economiza %1$s
     <string name="analyzer_no_incomplete_files">
 Nenhum download incompleto ou esparso encontrado
 </string>
+    <string name="analyzer_no_junk_old_files">
+Nenhum lixo ou arquivo antigo encontrado
+</string>
     <string name="analyzer_incomplete_file_allocated">
 Tamanho no disco: %1$s (%2$.1f%%)
 </string>

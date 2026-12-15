@@ -1753,6 +1753,9 @@ menghemat %1$s
     <string name="analyzer_no_incomplete_files">
 Tidak ditemukan unduhan yang tidak lengkap atau jarang
 </string>
+    <string name="analyzer_no_junk_old_files">
+Tidak ada file sampah atau lama yang ditemukan
+</string>
     <string name="analyzer_incomplete_file_allocated">
 Ukuran pada disk: %1$s (%2$.1f%%)
 </string>

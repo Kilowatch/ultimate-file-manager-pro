@@ -1750,6 +1750,9 @@ spart %1$s
     <string name="analyzer_no_incomplete_files">
 Es wurden keine unvollständigen oder spärlichen Downloads gefunden
 </string>
+    <string name="analyzer_no_junk_old_files">
+Es wurden keine Junk- oder alten Dateien gefunden
+</string>
     <string name="analyzer_incomplete_file_allocated">
 Größe auf der Festplatte: %1$s (%2$.1f%%)
 </string>
