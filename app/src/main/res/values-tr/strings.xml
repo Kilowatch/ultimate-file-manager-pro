@@ -10987,6 +10987,42 @@ Kırpma modu kapalı
     <string name="drawing_mode">
 Çizim modu
 </string>
+    <string name="draw_thickness_thin">
+İnce
+</string>
+    <string name="draw_thickness_medium">
+Orta
+</string>
+    <string name="draw_thickness_thick">
+Kalın
+</string>
+    <string name="draw_color_swatch">
+Renk çiz %1$d
+</string>
+    <string name="edit_tool_done">
+Tamamlamak
+</string>
+    <string name="edit_tool_undo">
+Geri al
+</string>
+    <string name="edit_tool_cancel">
+İptal etmek
+</string>
+    <string name="edit_mode_exit">
+Tamamlamak
+</string>
+    <string name="edit_tool_discard_title">
+Değişiklikler silinsin mi?
+</string>
+    <string name="edit_tool_discard_message">
+Bu araçta taahhüt edilmemiş değişiklikleriniz var. Atılsın mı?
+</string>
+    <string name="edit_tool_discard_confirm">
+At
+</string>
+    <string name="edit_tool_keep_editing">
+Düzenlemeye devam et
+</string>
     <string name="image_saved">
 Görsel kaydedildi: %1$s
 </string>

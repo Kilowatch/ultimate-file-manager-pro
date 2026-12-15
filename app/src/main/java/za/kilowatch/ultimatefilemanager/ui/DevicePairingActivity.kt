@@ -28,6 +28,7 @@ import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -158,20 +159,31 @@ class DevicePairingActivity : AppCompatActivity() {
             adapter.setDevices(devices)
             updateVisibility(devices)
 
-            // Asynchronously verify reachability and rediscover IPs in parallel for all non-manually-disconnected devices
+            // Asynchronously verify reachability and rediscover IPs in parallel for all non-manually-disconnected devices.
+            // On Android TV, paired phone clients (!device.isTv) do not run a background PairingServer, so never
+            // TCP-ping them — instead keep them connected as long as they were not manually disconnected.
             val results = withContext(Dispatchers.IO) {
                 coroutineScope {
                     devices.filter { !it.manuallyDisconnected }.map { device ->
                         async {
-                            val (isOnline, updated) = pairingManager.pingOrRediscoverDevice(device, timeoutMs = 2000L)
-                            val statusChanged = isOnline != device.isConnected
-                            val ipChanged = updated.lastIp != device.lastIp
-                            if (statusChanged) {
-                                pairingManager.updateConnectionStatus(device.deviceId, isOnline)
+                            if (isTvMode && !device.isTv) {
+                                if (!device.isConnected) {
+                                    pairingManager.updateConnectionStatus(device.deviceId, true)
+                                    true
+                                } else {
+                                    false
+                                }
+                            } else {
+                                val (isOnline, updated) = pairingManager.pingOrRediscoverDevice(device, timeoutMs = 2000L)
+                                val statusChanged = isOnline != device.isConnected
+                                val ipChanged = updated.lastIp != device.lastIp
+                                if (statusChanged) {
+                                    pairingManager.updateConnectionStatus(device.deviceId, isOnline)
+                                }
+                                statusChanged || ipChanged
                             }
-                            statusChanged || ipChanged
                         }
-                    }.map { it.await() }
+                    }.awaitAll()
                 }
             }
             if (results.any { it }) {
@@ -183,14 +195,13 @@ class DevicePairingActivity : AppCompatActivity() {
     }
 
     private fun handleConnectClick(device: PairedDevice, connect: Boolean) {
+        refreshJob?.cancel()
         lifecycleScope.launch {
             val success = pairingManager.connectToDevice(this@DevicePairingActivity, device.deviceId, connect)
             if (success) {
                 refreshList()
             } else {
-                withContext(Dispatchers.Main) {
-                    Toast.makeText(this@DevicePairingActivity, R.string.connection_failed_make_sure_the, Toast.LENGTH_SHORT).show()
-                }
+                Toast.makeText(this@DevicePairingActivity, R.string.connection_failed_make_sure_the, Toast.LENGTH_SHORT).show()
             }
         }
     }

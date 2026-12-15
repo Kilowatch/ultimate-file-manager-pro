@@ -2000,9 +2000,13 @@ class TwinWindowActivity : AppCompatActivity() {
                                         } else {
                                             FileTagsManager.onPathCopied(this@TwinWindowActivity, actualItem.path, writtenDest.absolutePath)
                                         }
+                                        outcomeTracker.recordSuccess()
+                                    } catch (e: CancellationException) {
+                                        throw e
                                     } catch (e: Exception) {
                                         if (isCancelled) throw CancellationException()
                                         za.kilowatch.ultimatefilemanager.util.GoRoLog.e("TwinWindow", "Error: ${e.message}")
+                                        outcomeTracker.recordFailure(itemName, e)
                                     }
                                 }
                             }
@@ -2377,10 +2381,13 @@ class TwinWindowActivity : AppCompatActivity() {
                                     else targetPath
 
                                     fileCounter[0]++
+                                    val useTmp = dstShare.type != ShareType.AWS_S3 && dstShare.type != ShareType.IDRIVE_E2 && dstShare.type != ShareType.WEBDAV && dstShare.type != ShareType.NFS && dstShare.type != ShareType.TV
+                                    val tmpPath = if (useTmp) "$finalPath.ufm_tmp" else finalPath
+                                    var writeAttempted = false
+                                    var destVerified = false
                                     try {
-                                        val useTmp = dstShare.type != ShareType.AWS_S3 && dstShare.type != ShareType.IDRIVE_E2 && dstShare.type != ShareType.WEBDAV && dstShare.type != ShareType.NFS
-                                        val tmpPath = if (useTmp) "$finalPath.ufm_tmp" else finalPath
                                         onProgress(itemName, 0, actualItem.size, fileCounter[0], totalFiles)
+                                        writeAttempted = true
                                         za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.copyNetworkFileToNetwork(
                                             srcShare, actualItem, dstShare, tmpPath, onProgress, fileCounter[0], totalFiles,
                                             onConnectionReady = { conn -> currentTransferConnection = conn }
@@ -2422,6 +2429,7 @@ class TwinWindowActivity : AppCompatActivity() {
                                         }
 
                                         za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.verifyRemoteWriteSize(dstShare, finalPath, actualItem.size)
+                                        destVerified = true
 
                                         if (isMove) {
                                             when (srcShare.type) {
@@ -2442,8 +2450,48 @@ class TwinWindowActivity : AppCompatActivity() {
                                             FileTagsManager.onPathCopied(this@TwinWindowActivity, actualItem.path, finalPath)
                                         }
                                         outcomeTracker.recordSuccess()
+                                    } catch (e: CancellationException) {
+                                        if (!destVerified && (useTmp || (dstShare.type == ShareType.TV && writeAttempted))) {
+                                            withContext(kotlinx.coroutines.NonCancellable) {
+                                                runCatching {
+                                                    when (dstShare.type) {
+                                                        ShareType.SMB -> SmbShareClient.deleteFile(dstShare, tmpPath)
+                                                        ShareType.FTP -> FtpShareClient.deleteFile(dstShare, tmpPath)
+                                                        ShareType.TV -> TvShareClient.deleteFile(dstShare, tmpPath)
+                                                        ShareType.SFTP, ShareType.SCP -> SshShareClient.delete(dstShare, tmpPath, false)
+                                                        ShareType.ONEDRIVE -> OnedriveShareClient.deleteFile(dstShare, tmpPath)
+                                                        ShareType.GOOGLE_DRIVE -> GoogleDriveShareClient.deleteFile(dstShare, tmpPath)
+                                                        ShareType.DROPBOX -> DropboxShareClient.deleteFile(dstShare, tmpPath)
+                                                        ShareType.AWS_S3, ShareType.IDRIVE_E2 -> S3ShareClient.deleteFile(dstShare, tmpPath)
+                                                        ShareType.WEBDAV -> WebDavShareClient.deleteFile(dstShare, tmpPath)
+                                                        ShareType.NFS -> NfsShareClient.deleteFile(dstShare, tmpPath)
+                                                        ShareType.DLNA -> {}
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        throw e
                                     } catch (e: Exception) {
-                                        if (isCancelled || e is CancellationException) throw CancellationException()
+                                        if (!destVerified && (useTmp || (dstShare.type == ShareType.TV && writeAttempted))) {
+                                            withContext(kotlinx.coroutines.NonCancellable) {
+                                                runCatching {
+                                                    when (dstShare.type) {
+                                                        ShareType.SMB -> SmbShareClient.deleteFile(dstShare, tmpPath)
+                                                        ShareType.FTP -> FtpShareClient.deleteFile(dstShare, tmpPath)
+                                                        ShareType.TV -> TvShareClient.deleteFile(dstShare, tmpPath)
+                                                        ShareType.SFTP, ShareType.SCP -> SshShareClient.delete(dstShare, tmpPath, false)
+                                                        ShareType.ONEDRIVE -> OnedriveShareClient.deleteFile(dstShare, tmpPath)
+                                                        ShareType.GOOGLE_DRIVE -> GoogleDriveShareClient.deleteFile(dstShare, tmpPath)
+                                                        ShareType.DROPBOX -> DropboxShareClient.deleteFile(dstShare, tmpPath)
+                                                        ShareType.AWS_S3, ShareType.IDRIVE_E2 -> S3ShareClient.deleteFile(dstShare, tmpPath)
+                                                        ShareType.WEBDAV -> WebDavShareClient.deleteFile(dstShare, tmpPath)
+                                                        ShareType.NFS -> NfsShareClient.deleteFile(dstShare, tmpPath)
+                                                        ShareType.DLNA -> {}
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        if (isCancelled) throw CancellationException()
                                         za.kilowatch.ultimatefilemanager.util.GoRoLog.e("TwinWindow", "Error: ${e.message}")
                                         recordNetFailure(itemName, e, currentDestPath)
                                     }

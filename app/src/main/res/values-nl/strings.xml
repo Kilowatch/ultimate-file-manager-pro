@@ -10751,6 +10751,42 @@ Duidelijke tekening
     <string name="drawing_mode">
 Tekenmodus
 </string>
+    <string name="draw_thickness_thin">
+Dun
+</string>
+    <string name="draw_thickness_medium">
+Medium
+</string>
+    <string name="draw_thickness_thick">
+Dik
+</string>
+    <string name="draw_color_swatch">
+Tekenkleur %1$d
+</string>
+    <string name="edit_tool_done">
+Klaar
+</string>
+    <string name="edit_tool_undo">
+Ongedaan maken
+</string>
+    <string name="edit_tool_cancel">
+Annuleren
+</string>
+    <string name="edit_mode_exit">
+Klaar
+</string>
+    <string name="edit_tool_discard_title">
+Wijzigingen weggooien?
+</string>
+    <string name="edit_tool_discard_message">
+U heeft niet-vastgelegde wijzigingen in deze tool. Gooi ze weg?
+</string>
+    <string name="edit_tool_discard_confirm">
+Weggooien
+</string>
+    <string name="edit_tool_keep_editing">
+Blijf bewerken
+</string>
     <string name="image_saved">
 Afbeelding opgeslagen: %1$s
 </string>

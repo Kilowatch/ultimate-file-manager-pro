@@ -2161,11 +2161,13 @@ class TabbedBrowserActivity : AppCompatActivity(),
                                 else targetPath
 
                                 fileCounter++
+                                val useTmp = dstShare.type != ShareType.AWS_S3 && dstShare.type != ShareType.IDRIVE_E2 && dstShare.type != ShareType.WEBDAV && dstShare.type != ShareType.NFS && dstShare.type != ShareType.TV
+                                val tmpPath = if (useTmp) "$finalPath.ufm_tmp" else finalPath
+                                var writeAttempted = false
+                                var destVerified = false
                                 try {
-                                    val useTmp = dstShare.type != ShareType.AWS_S3 && dstShare.type != ShareType.IDRIVE_E2 && dstShare.type != ShareType.WEBDAV && dstShare.type != ShareType.NFS
-                                    val tmpPath = if (useTmp) "$finalPath.ufm_tmp" else finalPath
-
                                     onProgress(itemName, 0, actualItem.size, fileCounter, totalItems)
+                                    writeAttempted = true
                                     TransferConflictHelper.copyNetworkFileToNetwork(
                                         srcShare, actualItem, dstShare, tmpPath, onProgress, fileCounter, totalItems,
                                         onConnectionReady = { conn -> currentTransferConnection = conn }
@@ -2181,14 +2183,25 @@ class TabbedBrowserActivity : AppCompatActivity(),
                                     }
 
                                     TransferConflictHelper.verifyRemoteWriteSize(dstShare, finalPath, actualItem.size)
+                                    destVerified = true
 
                                     if (isMove) {
                                         deleteRemoteFile(srcShare, actualItem.path, false)
                                     }
                                     outcomeTracker.recordSuccess()
                                 } catch (e: kotlinx.coroutines.CancellationException) {
+                                    if (!destVerified && (useTmp || (dstShare.type == ShareType.TV && writeAttempted))) {
+                                        withContext(kotlinx.coroutines.NonCancellable) {
+                                            runCatching { deleteRemoteFile(dstShare, tmpPath, false) }
+                                        }
+                                    }
                                     throw e
                                 } catch (e: Exception) {
+                                    if (!destVerified && (useTmp || (dstShare.type == ShareType.TV && writeAttempted))) {
+                                        withContext(kotlinx.coroutines.NonCancellable) {
+                                            runCatching { deleteRemoteFile(dstShare, tmpPath, false) }
+                                        }
+                                    }
                                     if (isCancelled) throw kotlinx.coroutines.CancellationException()
                                     za.kilowatch.ultimatefilemanager.util.GoRoLog.e("TabbedBrowser", "Net copy failed for $itemName: ${e.message}", e)
                                     recordNetFailure(itemName, e, currentDestPath)

@@ -10987,6 +10987,42 @@ WiFi 리모컨 연결 해제됨
     <string name="drawing_mode">
 그리기 모드
 </string>
+    <string name="draw_thickness_thin">
+얇은
+</string>
+    <string name="draw_thickness_medium">
+중간
+</string>
+    <string name="draw_thickness_thick">
+두꺼운
+</string>
+    <string name="draw_color_swatch">
+색상 그리기 %1$d
+</string>
+    <string name="edit_tool_done">
+완료
+</string>
+    <string name="edit_tool_undo">
+끄르다
+</string>
+    <string name="edit_tool_cancel">
+취소
+</string>
+    <string name="edit_mode_exit">
+완료
+</string>
+    <string name="edit_tool_discard_title">
+변경사항을 취소하시겠습니까?
+</string>
+    <string name="edit_tool_discard_message">
+이 도구에 커밋되지 않은 변경사항이 있습니다. 폐기하시겠습니까?
+</string>
+    <string name="edit_tool_discard_confirm">
+버리다
+</string>
+    <string name="edit_tool_keep_editing">
+계속 수정하세요
+</string>
     <string name="image_saved">
 이미지 저장됨: %1$s
 </string>

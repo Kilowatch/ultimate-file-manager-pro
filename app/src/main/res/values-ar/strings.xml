@@ -10989,6 +10989,42 @@ Bluetooth متوقف
     <string name="drawing_mode">
 وضع الرسم
 </string>
+    <string name="draw_thickness_thin">
+رفيع
+</string>
+    <string name="draw_thickness_medium">
+واسطة
+</string>
+    <string name="draw_thickness_thick">
+سميك
+</string>
+    <string name="draw_color_swatch">
+رسم اللون %1$d
+</string>
+    <string name="edit_tool_done">
+منتهي
+</string>
+    <string name="edit_tool_undo">
+تراجع
+</string>
+    <string name="edit_tool_cancel">
+يلغي
+</string>
+    <string name="edit_mode_exit">
+منتهي
+</string>
+    <string name="edit_tool_discard_title">
+هل تريد تجاهل التغييرات؟
+</string>
+    <string name="edit_tool_discard_message">
+لديك تغييرات غير ملتزم بها في هذه الأداة. تجاهلهم؟
+</string>
+    <string name="edit_tool_discard_confirm">
+ينبذ
+</string>
+    <string name="edit_tool_keep_editing">
+استمر في التحرير
+</string>
     <string name="image_saved">
 تم حفظ الصورة: %1$s
 </string>

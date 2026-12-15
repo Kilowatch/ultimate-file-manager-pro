@@ -10977,6 +10977,42 @@ Effacer le dessin
     <string name="drawing_mode">
 Mode dessin
 </string>
+    <string name="draw_thickness_thin">
+Mince
+</string>
+    <string name="draw_thickness_medium">
+Moyen
+</string>
+    <string name="draw_thickness_thick">
+Épais
+</string>
+    <string name="draw_color_swatch">
+Dessiner la couleur %1$d
+</string>
+    <string name="edit_tool_done">
+Fait
+</string>
+    <string name="edit_tool_undo">
+Défaire
+</string>
+    <string name="edit_tool_cancel">
+Annuler
+</string>
+    <string name="edit_mode_exit">
+Fait
+</string>
+    <string name="edit_tool_discard_title">
+Supprimer les modifications ?
+</string>
+    <string name="edit_tool_discard_message">
+Vous avez des modifications non validées dans cet outil. Les jeter ?
+</string>
+    <string name="edit_tool_discard_confirm">
+Jeter
+</string>
+    <string name="edit_tool_keep_editing">
+Continuer à éditer
+</string>
     <string name="image_saved">
 Image enregistrée : %1$s
 </string>

@@ -10987,6 +10987,42 @@ WiFi-пульт відключено
     <string name="drawing_mode">
 Режим малювання
 </string>
+    <string name="draw_thickness_thin">
+Тонкий
+</string>
+    <string name="draw_thickness_medium">
+Середній
+</string>
+    <string name="draw_thickness_thick">
+товстий
+</string>
+    <string name="draw_color_swatch">
+Намалювати колір %1$d
+</string>
+    <string name="edit_tool_done">
+Готово
+</string>
+    <string name="edit_tool_undo">
+Скасувати
+</string>
+    <string name="edit_tool_cancel">
+Скасувати
+</string>
+    <string name="edit_mode_exit">
+Готово
+</string>
+    <string name="edit_tool_discard_title">
+Скасувати зміни?
+</string>
+    <string name="edit_tool_discard_message">
+У цьому інструменті є незафіксовані зміни. Відкинути їх?
+</string>
+    <string name="edit_tool_discard_confirm">
+Відкинути
+</string>
+    <string name="edit_tool_keep_editing">
+Продовжуйте редагувати
+</string>
     <string name="image_saved">
 Зображення збережено: %1$s
 </string>

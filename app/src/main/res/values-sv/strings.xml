@@ -10968,6 +10968,42 @@ Tydlig ritning
     <string name="drawing_mode">
 Ritläge
 </string>
+    <string name="draw_thickness_thin">
+Tunn
+</string>
+    <string name="draw_thickness_medium">
+Medium
+</string>
+    <string name="draw_thickness_thick">
+Tjock
+</string>
+    <string name="draw_color_swatch">
+Rita färg %1$d
+</string>
+    <string name="edit_tool_done">
+Gjort
+</string>
+    <string name="edit_tool_undo">
+Ångra
+</string>
+    <string name="edit_tool_cancel">
+Avboka
+</string>
+    <string name="edit_mode_exit">
+Gjort
+</string>
+    <string name="edit_tool_discard_title">
+Vill du ignorera ändringar?
+</string>
+    <string name="edit_tool_discard_message">
+Du har oengagerade ändringar i det här verktyget. Slänga dem?
+</string>
+    <string name="edit_tool_discard_confirm">
+Kassera
+</string>
+    <string name="edit_tool_keep_editing">
+Fortsätt redigera
+</string>
     <string name="image_saved">
 Bild sparad: %1$s
 </string>

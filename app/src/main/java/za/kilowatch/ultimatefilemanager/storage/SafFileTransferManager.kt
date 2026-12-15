@@ -416,7 +416,33 @@ object SafFileTransferManager {
                 try {
                     activity.contentResolver.openInputStream(item.uri)?.use { inStream ->
                         if (share.type == ShareType.TV) {
-                            TvShareClient.uploadStream(share, targetRemotePath, inStream, item.size)
+                            if (item.size >= 0L) {
+                                val baseCopied = overallBytesCopied
+                                TvShareClient.uploadStream(share, targetRemotePath, inStream, item.size) { copied, _ ->
+                                    if (isCancelled) throw CancellationException("Upload cancelled by user")
+                                    overallBytesCopied = baseCopied + copied
+                                }
+                            } else {
+                                val tmp = java.io.File.createTempFile("ufm_saf_tv_", ".tmp", activity.cacheDir)
+                                try {
+                                    tmp.outputStream().use { out ->
+                                        var bytesRead: Int
+                                        while (inStream.read(buffer).also { bytesRead = it } != -1) {
+                                            if (isCancelled) throw CancellationException("Upload cancelled by user")
+                                            out.write(buffer, 0, bytesRead)
+                                        }
+                                    }
+                                    val baseCopied = overallBytesCopied
+                                    tmp.inputStream().use { tmpIn ->
+                                        TvShareClient.uploadStream(share, targetRemotePath, tmpIn, tmp.length()) { copied, _ ->
+                                            if (isCancelled) throw CancellationException("Upload cancelled by user")
+                                            overallBytesCopied = baseCopied + copied
+                                        }
+                                    }
+                                } finally {
+                                    tmp.delete()
+                                }
+                            }
                         } else {
                             openRemoteOutputStream(share, targetRemotePath)?.use { outStream ->
                                 var bytesRead: Int

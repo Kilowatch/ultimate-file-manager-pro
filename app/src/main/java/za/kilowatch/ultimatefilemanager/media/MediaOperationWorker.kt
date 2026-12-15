@@ -461,6 +461,7 @@ class MediaOperationWorker(
     }
 
     private fun stripSharePrefix(share: NetworkShare, path: String): String {
+        if (share.type == ShareType.TV) return path
         val clean = path.trimStart('/')
         if (!share.isServerMode || share.remotePath.isEmpty()) return clean
         val prefix = share.remotePath.trimStart('/')
@@ -474,7 +475,7 @@ class MediaOperationWorker(
     private suspend fun uploadFileToNetwork(share: NetworkShare, localFile: File, rawRemotePath: String) {
         val cleanRemotePath = stripSharePrefix(share, rawRemotePath).replace('\\', '/')
         val parentPath = cleanRemotePath.substringBeforeLast('/', "")
-        if (parentPath.isNotEmpty()) {
+        if (parentPath.isNotEmpty() && !cleanRemotePath.startsWith("saf://")) {
             val segments = parentPath.split("/").filter { it.isNotEmpty() }
             var currentSegment = ""
             for (segment in segments) {
@@ -483,7 +484,10 @@ class MediaOperationWorker(
                     when (share.type) {
                         ShareType.SMB -> SmbShareClient.mkdir(share, currentSegment)
                         ShareType.FTP -> FtpShareClient.mkdir(share, currentSegment)
-                        ShareType.TV  -> TvShareClient.mkdir(share, currentSegment)
+                        ShareType.TV  -> TvShareClient.mkdir(
+                            share,
+                            if (cleanRemotePath.startsWith("/")) "/$currentSegment" else currentSegment
+                        )
                         ShareType.SFTP, ShareType.SCP -> SshShareClient.mkdir(share, currentSegment)
                         ShareType.ONEDRIVE -> OnedriveShareClient.mkdir(share, currentSegment)
                         ShareType.GOOGLE_DRIVE -> GoogleDriveShareClient.mkdir(share, currentSegment)
@@ -493,6 +497,8 @@ class MediaOperationWorker(
                         ShareType.NFS -> NfsShareClient.mkdir(share, currentSegment)
                         ShareType.DLNA -> throw UnsupportedOperationException("DLNA is read-only")
                     }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (_: Exception) {}
             }
         }

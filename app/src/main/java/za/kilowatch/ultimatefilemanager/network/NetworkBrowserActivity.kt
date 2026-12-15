@@ -5277,8 +5277,13 @@ class NetworkBrowserActivity : AppCompatActivity() {
                 showPremiumSnackbar(getString(R.string.new_folder_empty))
             } else {
                 dialog.dismiss()
-                val cleanPath = stripSharePrefix(currentPath.trimStart('/'))
-                val targetPath = if (cleanPath.isEmpty()) name else "$cleanPath/$name"
+                val targetPath = if (share.type == ShareType.TV) {
+                    val base = currentPath.trimEnd('/')
+                    if (base.isEmpty()) "/$name" else "$base/$name"
+                } else {
+                    val cleanPath = stripSharePrefix(currentPath.trimStart('/'))
+                    if (cleanPath.isEmpty()) name else "$cleanPath/$name"
+                }
                 lifecycleScope.launch(Dispatchers.IO) {
                     try {
                         when (share.type) {
@@ -5339,8 +5344,13 @@ class NetworkBrowserActivity : AppCompatActivity() {
         btnSaveRename?.setOnClickListener {
             val newName = editFileName?.text?.toString()?.trim().orEmpty()
             if (newName.isNotEmpty() && newName != file.name) {
-                val cleanPath = stripSharePrefix(currentPath.trimStart('/'))
-                val targetPath = if (cleanPath.isEmpty()) newName else "$cleanPath/$newName"
+                val targetPath = if (share.type == ShareType.TV) {
+                    val base = currentPath.trimEnd('/')
+                    if (base.isEmpty()) "/$newName" else "$base/$newName"
+                } else {
+                    val cleanPath = stripSharePrefix(currentPath.trimStart('/'))
+                    if (cleanPath.isEmpty()) newName else "$cleanPath/$newName"
+                }
                 lifecycleScope.launch(Dispatchers.IO) {
                     try {
                         when (share.type) {

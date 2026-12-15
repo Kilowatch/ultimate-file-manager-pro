@@ -10987,6 +10987,42 @@ Wi-Fi-пульт отключен
     <string name="drawing_mode">
 Режим рисования
 </string>
+    <string name="draw_thickness_thin">
+Тонкий
+</string>
+    <string name="draw_thickness_medium">
+Середина
+</string>
+    <string name="draw_thickness_thick">
+Толстый
+</string>
+    <string name="draw_color_swatch">
+Цвет рисования %1$d
+</string>
+    <string name="edit_tool_done">
+Сделанный
+</string>
+    <string name="edit_tool_undo">
+Отменить
+</string>
+    <string name="edit_tool_cancel">
+Отмена
+</string>
+    <string name="edit_mode_exit">
+Сделанный
+</string>
+    <string name="edit_tool_discard_title">
+Отменить изменения?
+</string>
+    <string name="edit_tool_discard_message">
+У вас есть незафиксированные изменения в этом инструменте. Выбросить их?
+</string>
+    <string name="edit_tool_discard_confirm">
+Отказаться
+</string>
+    <string name="edit_tool_keep_editing">
+Продолжайте редактировать
+</string>
     <string name="image_saved">
 Изображение сохранено: %1$s
 </string>

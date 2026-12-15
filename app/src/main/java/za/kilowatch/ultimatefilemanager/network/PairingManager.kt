@@ -148,12 +148,16 @@ class PairingManager(private val context: Context) {
         synchronized(cacheLock) {
             val currentDevices = (cachedDevices ?: getAllPairedDevices()).toMutableList()
             val index = currentDevices.indexOfFirst { it.deviceId == deviceId }
-            if (index != -1 && currentDevices[index].isConnected != isConnected) {
-                currentDevices[index] = currentDevices[index].copy(isConnected = isConnected)
-                cachedDevices = currentDevices.toList()
-                val stringSet = currentDevices.map { it.toSharedPrefsString() }.toSet()
-                ioWriter.execute {
-                    prefs.edit().putStringSet(KEY_PAIRED_DEVICES, stringSet).commit()
+            if (index != -1) {
+                // Never override an explicit manual disconnect back to connected
+                if (isConnected && currentDevices[index].manuallyDisconnected) return
+                if (currentDevices[index].isConnected != isConnected) {
+                    currentDevices[index] = currentDevices[index].copy(isConnected = isConnected)
+                    cachedDevices = currentDevices.toList()
+                    val stringSet = currentDevices.map { it.toSharedPrefsString() }.toSet()
+                    ioWriter.execute {
+                        prefs.edit().putStringSet(KEY_PAIRED_DEVICES, stringSet).commit()
+                    }
                 }
             }
         }
@@ -363,8 +367,29 @@ class PairingManager(private val context: Context) {
      * When connect=false (disconnect), marks the device as manuallyDisconnected so
      * the background ping in onResume does NOT silently restore the connection.
      */
-    suspend fun connectToDevice(context: Context, targetDeviceId: String, connect: Boolean): Boolean {
-        var device = getPairedDevice(targetDeviceId) ?: return false
+    suspend fun connectToDevice(context: Context, targetDeviceId: String, connect: Boolean): Boolean = withContext(Dispatchers.IO) {
+        var device = getPairedDevice(targetDeviceId) ?: return@withContext false
+
+        // On Android TV, paired phones connect as clients and do not run a background PairingServer.
+        // Connecting or disconnecting a paired phone on the TV controls whether the TV's PairingServer
+        // authorizes that phone (via manuallyDisconnected / isConnected), so persist immediately and
+        // notify the phone best-effort without failing if the phone is not listening on port 8085.
+        val isLocalTv = za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(context)
+        if (isLocalTv && !device.isTv) {
+            device.manuallyDisconnected = !connect
+            device.isConnected = connect
+            addOrUpdateDevice(device)
+            if (device.lastIp.isNotBlank() && !device.certFingerprint.isNullOrBlank()) {
+                val notifyJson = JSONObject().apply {
+                    put("deviceId", getMyDeviceId())
+                    put("isConnected", connect)
+                    put("manuallyDisconnected", !connect)
+                }
+                val notifyUrl = "https://${device.lastIp}:${device.lastPort}/status"
+                postJson(notifyUrl, notifyJson, timeout = 1000, certFingerprint = device.certFingerprint, authToken = device.authToken)
+            }
+            return@withContext true
+        }
 
         // DISCONNECT: persist intent eagerly so a crash mid-call still honours the
         // user's choice and onResume does not silently reconnect.
@@ -383,6 +408,7 @@ class PairingManager(private val context: Context) {
         }
 
         // Try last known IP
+        var ipResolved = false
         var url = "https://${device.lastIp}:${device.lastPort}/status"
         var response = postJson(url, json, timeout = 1500, certFingerprint = device.certFingerprint, authToken = device.authToken)
 
@@ -395,8 +421,9 @@ class PairingManager(private val context: Context) {
                 Log.d("PairingManager", "Resolved new IP: $newIp. Updating Config.")
                 // Re-fetch in case another coroutine modified the device while we awaited DNS.
                 // Carry the resolved IP in memory; it will be flushed in the single save below.
-                device = getPairedDevice(targetDeviceId) ?: return false
+                device = getPairedDevice(targetDeviceId) ?: return@withContext false
                 device.lastIp = newIp
+                ipResolved = true
 
                 // Try again via new IP
                 url = "https://${device.lastIp}:${device.lastPort}/status"
@@ -404,23 +431,23 @@ class PairingManager(private val context: Context) {
             }
         }
 
-        if (response != null) {
+        if (response != null && response != "UNAUTHORIZED") {
             // For CONNECT: write state once here, after network success (deferred save).
-            // For DISCONNECT with a resolved IP: write once more to persist the updated lastIp.
-            // Either way this is at most one write per outcome (disconnect without IP
-            // resolution already saved above and doesn't need another write here).
+            // For DISCONNECT: only write again if a new IP was resolved (already saved above otherwise).
             if (connect) {
                 device.manuallyDisconnected = false
                 device.isConnected = true
+                addOrUpdateDevice(device)
+            } else if (ipResolved) {
+                addOrUpdateDevice(device)
             }
-            addOrUpdateDevice(device)
-            return true
+            return@withContext true
         }
 
-        // Network call failed.
+        // Network call failed or was rejected (401/403).
         // Disconnect path: state was persisted eagerly above — no extra write needed.
         // Connect path: nothing to persist since we didn't succeed.
-        return connect // false for failed connect; true for disconnect (always succeeds locally)
+        return@withContext !connect // false for failed connect; true for disconnect (always succeeds locally)
     }
 
     /**

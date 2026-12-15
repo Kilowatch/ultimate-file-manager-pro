@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item android:state_focused="true">
+        <layer-list>
+            <item android:bottom="-6dp" android:left="-6dp" android:right="-6dp" android:top="-6dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="?attr/ufmFocusGlow" />
+                    <corners android:radius="20dp" />
+                </shape>
+            </item>
+            <item android:bottom="-2dp" android:left="-2dp" android:right="-2dp" android:top="-2dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="?attr/ufmFocusFill" />
+                    <corners android:radius="16dp" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="?attr/ufmFocusFill" />
+                    <corners android:radius="14dp" />
+                </shape>
+            </item>
+            <item android:drawable="@drawable/ufm_focus_marker_bar" />
+        </layer-list>
+    </item>
+
+    <!-- Unsaved changes present: red indicator -->
+    <item android:state_activated="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#DC2626" />
+            <stroke android:width="2dp" android:color="#F87171" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+
+    <!-- All changes saved (or no unsaved edits): green indicator -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#16A34A" />
+            <stroke android:width="2dp" android:color="#4ADE80" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+
+</selector>

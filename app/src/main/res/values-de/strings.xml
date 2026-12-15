@@ -10972,6 +10972,42 @@ Zeichnung löschen
     <string name="drawing_mode">
 Zeichenmodus
 </string>
+    <string name="draw_thickness_thin">
+Dünn
+</string>
+    <string name="draw_thickness_medium">
+Medium
+</string>
+    <string name="draw_thickness_thick">
+Dick
+</string>
+    <string name="draw_color_swatch">
+Farbe zeichnen %1$d
+</string>
+    <string name="edit_tool_done">
+Erledigt
+</string>
+    <string name="edit_tool_undo">
+Rückgängig machen
+</string>
+    <string name="edit_tool_cancel">
+Stornieren
+</string>
+    <string name="edit_mode_exit">
+Erledigt
+</string>
+    <string name="edit_tool_discard_title">
+Änderungen verwerfen?
+</string>
+    <string name="edit_tool_discard_message">
+Sie haben Änderungen in diesem Tool nicht übernommen. Sie wegwerfen?
+</string>
+    <string name="edit_tool_discard_confirm">
+Verwerfen
+</string>
+    <string name="edit_tool_keep_editing">
+Bearbeiten Sie weiter
+</string>
     <string name="image_saved">
 Bild gespeichert: %1$s
 </string>

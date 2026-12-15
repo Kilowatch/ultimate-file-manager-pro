@@ -115,11 +115,9 @@ sealed class ImageSaveResult {
  * Immutable snapshot of [DrawingOverlayView] captured on the Main thread before IO work.
  */
 private data class OverlaySnapshot(
-    val drawingBitmap: Bitmap?,
+    val strokes: List<NormalizedStroke>,
     val textAnnotations: List<TextAnnotation>,
-    val overlayImageRect: RectF,
-    val cropRect: RectF?,
-    val isCropActive: Boolean
+    val cropRect: NormalizedRect?
 )
 
 /**
@@ -203,18 +201,10 @@ object ImageSaveHelper {
     ): ImageSaveResult {
         // Capture View / mutable overlay state on the Main thread before entering Dispatchers.IO
         val snapshot = withContext(Dispatchers.Main.immediate) {
-            val overlayW = drawingOverlay.width.coerceAtLeast(1)
-            val overlayH = drawingOverlay.height.coerceAtLeast(1)
-            val imgRect = drawingOverlay.getImageDisplayRectCopy().let { r ->
-                if (r.width() > 1f && r.height() > 1f) r else RectF(0f, 0f, overlayW.toFloat(), overlayH.toFloat())
-            }
-            val crop = drawingOverlay.computeCropRect()
             OverlaySnapshot(
-                drawingBitmap = drawingOverlay.getDrawingBitmap(),
+                strokes = drawingOverlay.getAllStrokesCopy(),
                 textAnnotations = drawingOverlay.getTextAnnotationsCopy(),
-                overlayImageRect = imgRect,
-                cropRect = crop,
-                isCropActive = drawingOverlay.isCropMode && crop != null
+                cropRect = drawingOverlay.getEffectiveCropRect()
             )
         }
 
@@ -302,22 +292,39 @@ object ImageSaveHelper {
                     srcBmp = null
                 }
 
-                // 2. Composite freehand drawing + WYSIWYG text annotations
-                val needsComposite = snapshot.drawingBitmap != null || snapshot.textAnnotations.isNotEmpty()
+                // 2. Composite vector-normalized freehand strokes + WYSIWYG text annotations at full resolution
+                val needsComposite = snapshot.strokes.isNotEmpty() || snapshot.textAnnotations.isNotEmpty()
                 compositedBmp = if (needsComposite) {
                     val out = rotatedBmp.copy(Bitmap.Config.ARGB_8888, true)
                         ?: throw OutOfMemoryError(context.getString(R.string.image_save_err_oom))
                     val canvas = Canvas(out)
                     val fullRect = RectF(0f, 0f, out.width.toFloat(), out.height.toFloat())
 
-                    if (snapshot.drawingBitmap != null) {
-                        val scaleX = out.width.toFloat() / snapshot.overlayImageRect.width().coerceAtLeast(1f)
-                        val scaleY = out.height.toFloat() / snapshot.overlayImageRect.height().coerceAtLeast(1f)
-                        val m = Matrix().apply {
-                            postTranslate(-snapshot.overlayImageRect.left, -snapshot.overlayImageRect.top)
-                            postScale(scaleX, scaleY)
+                    if (snapshot.strokes.isNotEmpty()) {
+                        val minDim = minOf(out.width, out.height).toFloat().coerceAtLeast(1f)
+                        val strokePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                            style = android.graphics.Paint.Style.STROKE
+                            strokeCap = android.graphics.Paint.Cap.ROUND
+                            strokeJoin = android.graphics.Paint.Join.ROUND
                         }
-                        canvas.drawBitmap(snapshot.drawingBitmap, m, null)
+                        val path = android.graphics.Path()
+                        for (stroke in snapshot.strokes) {
+                            if (stroke.points.isEmpty()) continue
+                            strokePaint.color = stroke.color
+                            strokePaint.strokeWidth = (stroke.strokeWidthFraction * minDim).coerceAtLeast(2f)
+                            path.reset()
+                            val first = stroke.points[0]
+                            path.moveTo(first.x * out.width, first.y * out.height)
+                            if (stroke.points.size == 1) {
+                                path.lineTo(first.x * out.width + 0.1f, first.y * out.height + 0.1f)
+                            } else {
+                                for (i in 1 until stroke.points.size) {
+                                    val pt = stroke.points[i]
+                                    path.lineTo(pt.x * out.width, pt.y * out.height)
+                                }
+                            }
+                            canvas.drawPath(path, strokePaint)
+                        }
                     }
 
                     if (snapshot.textAnnotations.isNotEmpty()) {
@@ -338,15 +345,13 @@ object ImageSaveHelper {
                     rotatedBmp = null
                 }
 
-                // 3. Apply crop rect relative to overlayImageRect
-                finalBmp = if (snapshot.isCropActive && snapshot.cropRect != null) {
-                    val cropRect = snapshot.cropRect
-                    val scaleX = compositedBmp.width.toFloat() / snapshot.overlayImageRect.width().coerceAtLeast(1f)
-                    val scaleY = compositedBmp.height.toFloat() / snapshot.overlayImageRect.height().coerceAtLeast(1f)
-                    val left = ((cropRect.left - snapshot.overlayImageRect.left) * scaleX).toInt().coerceIn(0, compositedBmp.width - 1)
-                    val top = ((cropRect.top - snapshot.overlayImageRect.top) * scaleY).toInt().coerceIn(0, compositedBmp.height - 1)
-                    val right = ((cropRect.right - snapshot.overlayImageRect.left) * scaleX).toInt().coerceIn(left + 1, compositedBmp.width)
-                    val bottom = ((cropRect.bottom - snapshot.overlayImageRect.top) * scaleY).toInt().coerceIn(top + 1, compositedBmp.height)
+                // 3. Apply normalized crop rect directly to full-res composited bitmap
+                finalBmp = if (snapshot.cropRect != null) {
+                    val c = snapshot.cropRect.normalized()
+                    val left = (c.left * compositedBmp.width).toInt().coerceIn(0, compositedBmp.width - 1)
+                    val top = (c.top * compositedBmp.height).toInt().coerceIn(0, compositedBmp.height - 1)
+                    val right = (c.right * compositedBmp.width).toInt().coerceIn(left + 1, compositedBmp.width)
+                    val bottom = (c.bottom * compositedBmp.height).toInt().coerceIn(top + 1, compositedBmp.height)
                     val rect = Rect(left, top, right, bottom)
                     Bitmap.createBitmap(compositedBmp, rect.left, rect.top, rect.width(), rect.height())
                 } else {
@@ -511,7 +516,6 @@ object ImageSaveHelper {
             } catch (e: Exception) {
                 ImageSaveResult.Error(e.message ?: context.getString(R.string.image_save_err_generic))
             } finally {
-                snapshot.drawingBitmap?.recycle()
                 if (finalBmp != null && !finalBmp.isRecycled) finalBmp.recycle()
                 if (compositedBmp != null && !compositedBmp.isRecycled) compositedBmp.recycle()
                 if (rotatedBmp != null && !rotatedBmp.isRecycled) rotatedBmp.recycle()

@@ -10987,6 +10987,42 @@ WiFiリモコンが切断されました
     <string name="drawing_mode">
 描画モード
 </string>
+    <string name="draw_thickness_thin">
+薄い
+</string>
+    <string name="draw_thickness_medium">
+中くらい
+</string>
+    <string name="draw_thickness_thick">
+厚い
+</string>
+    <string name="draw_color_swatch">
+色を描画 %1$d
+</string>
+    <string name="edit_tool_done">
+終わり
+</string>
+    <string name="edit_tool_undo">
+元に戻す
+</string>
+    <string name="edit_tool_cancel">
+キャンセル
+</string>
+    <string name="edit_mode_exit">
+終わり
+</string>
+    <string name="edit_tool_discard_title">
+変更を破棄しますか?
+</string>
+    <string name="edit_tool_discard_message">
+このツールにはコミットされていない変更があります。それらを破棄しますか？
+</string>
+    <string name="edit_tool_discard_confirm">
+破棄
+</string>
+    <string name="edit_tool_keep_editing">
+編集を続ける
+</string>
     <string name="image_saved">
 画像を保存しました: %1$s
 </string>

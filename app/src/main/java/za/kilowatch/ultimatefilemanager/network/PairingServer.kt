@@ -76,6 +76,8 @@ class PairingServer(
     private val transferRateLimit = java.util.concurrent.ConcurrentHashMap<String, Long>() // deviceId -> lastCallMs
     private val MAX_TRANSFER_PAYLOAD_BYTES = 512 * 1024  // 512 KB
 
+    private val TRANSFER_SOCKET_READ_TIMEOUT_MS = 60_000
+
     // H-4: Brute-force protection for pairing PIN
     private val pairingFailedAttempts = java.util.concurrent.ConcurrentHashMap<String, Pair<Int, Long>>()
     private val PAIRING_MAX_ATTEMPTS = 5
@@ -167,7 +169,7 @@ class PairingServer(
         } catch (e: Exception) {
             Log.e("PairingServer", "Failed to configure HTTPS, falling back to HTTP", e)
         }
-        start(NanoHTTPD.SOCKET_READ_TIMEOUT, false)
+        start(TRANSFER_SOCKET_READ_TIMEOUT_MS, false)
         shouldRunUdp = true
         ensureUdpListenerRunning()
 
@@ -635,7 +637,9 @@ class PairingServer(
         }
 
         val authHeader = session.headers["authorization"]
-        val providedToken = authHeader?.removePrefix("Bearer ")?.trim()
+        val providedToken = if (authHeader?.startsWith("Bearer ") == true) {
+            authHeader.removePrefix("Bearer ").trim()
+        } else null
 
         var upgradedToken: String? = null
         if (device.authToken.isNullOrEmpty()) {
@@ -646,8 +650,10 @@ class PairingServer(
             upgradedToken = newToken
             Log.d("PairingServer", "Management auth: legacy device ${device.deviceId} upgraded with new token")
         } else {
-            // Strict validation
-            if (providedToken != device.authToken) {
+            // Strict constant-time validation
+            val expectedBytes = device.authToken!!.toByteArray(Charsets.UTF_8)
+            val providedBytes = (providedToken ?: "").toByteArray(Charsets.UTF_8)
+            if (!java.security.MessageDigest.isEqual(expectedBytes, providedBytes)) {
                 Log.w("PairingServer", "Management auth denied: token mismatch for device ${device.deviceId}")
                 return Pair(false, null)
             }
@@ -672,7 +678,9 @@ class PairingServer(
         }
         
         val authHeader = session.headers["authorization"]
-        val providedToken = authHeader?.removePrefix("Bearer ")?.trim()
+        val providedToken = if (authHeader?.startsWith("Bearer ") == true) {
+            authHeader.removePrefix("Bearer ").trim()
+        } else null
 
         var upgradedToken: String? = null
         if (device.authToken.isNullOrEmpty()) {
@@ -682,9 +690,25 @@ class PairingServer(
             pairingManager.addOrUpdateDevice(device)
             upgradedToken = newToken
         } else {
-            // Validate strictly
-            if (providedToken != device.authToken) {
+            // Validate strictly in constant time
+            val expectedBytes = device.authToken!!.toByteArray(Charsets.UTF_8)
+            val providedBytes = (providedToken ?: "").toByteArray(Charsets.UTF_8)
+            if (!java.security.MessageDigest.isEqual(expectedBytes, providedBytes)) {
                 return Pair(false, null)
+            }
+        }
+        val wasDisconnected = !device.isConnected
+        val ipChanged = requesterIp != "0.0.0.0" && device.lastIp != requesterIp
+        if (wasDisconnected || ipChanged) {
+            device.isConnected = true
+            if (ipChanged) {
+                device.lastIp = requesterIp
+            }
+            pairingManager.addOrUpdateDevice(device)
+            if (wasDisconnected) {
+                val intent = android.content.Intent("za.kilowatch.ufm.PAIRING_UPDATED")
+                intent.setPackage(context.packageName)
+                context.sendBroadcast(intent)
             }
         }
         return Pair(true, upgradedToken)
@@ -794,7 +818,12 @@ class PairingServer(
 
     // ─── Path Validation ────────────────────────────────────────────────
     private fun isPathAllowed(path: String): Boolean {
-        if (path.startsWith("net:") || path.startsWith("content:") || path.startsWith("saf://")) return true
+        if (path.startsWith("saf://")) {
+            return path.split('/').none { it == ".." }
+        }
+        if (path.startsWith("net:") || path.startsWith("content:")) {
+            return path.split('/').none { it == ".." }
+        }
         
         val file = File(path)
         val canonicalReq = try { file.canonicalPath } catch (e: Exception) { return false }
@@ -803,16 +832,17 @@ class PairingServer(
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
                 !Environment.isExternalStorageManager()
 
+        val sep = File.separator
         if (isRestricted) {
             val cacheDir = try { context.cacheDir.canonicalPath } catch (e: Exception) { null }
-            if (cacheDir != null && (canonicalReq == cacheDir || canonicalReq.startsWith("$cacheDir/"))) return true
+            if (cacheDir != null && (canonicalReq == cacheDir || canonicalReq.startsWith("$cacheDir$sep"))) return true
 
             if (SafTreeManager.isSaf(context, path)) return true
 
             val locations = SafLocationRepository.getLocations(context)
             return locations.any { loc ->
                 val disp = SafFile.cleanSafPath(loc.getDisplayPath())
-                disp.isNotEmpty() && (canonicalReq == disp || canonicalReq.startsWith("$disp/"))
+                disp.isNotEmpty() && (canonicalReq == disp || canonicalReq.startsWith("$disp$sep"))
             }
         }
         
@@ -823,7 +853,7 @@ class PairingServer(
                 val volume = storageManager.getStorageVolume(file)
                 if (volume != null) {
                     val dataDir = try { File(context.applicationInfo.dataDir).canonicalPath } catch (e: Exception) { null }
-                    if (dataDir != null && canonicalReq.startsWith(dataDir)) {
+                    if (dataDir != null && (canonicalReq == dataDir || canonicalReq.startsWith("$dataDir$sep"))) {
                         return false
                     }
                     return true
@@ -833,9 +863,9 @@ class PairingServer(
 
         // 2. Fallback Sandbox check for non-volume paths
         val dataDir = try { File(context.applicationInfo.dataDir).canonicalPath } catch (e: Exception) { null }
-        if (dataDir != null && canonicalReq.startsWith(dataDir)) {
+        if (dataDir != null && (canonicalReq == dataDir || canonicalReq.startsWith("$dataDir$sep"))) {
             val cacheDir = try { context.cacheDir.canonicalPath } catch (e: Exception) { null }
-            if (cacheDir != null && canonicalReq.startsWith(cacheDir)) return true
+            if (cacheDir != null && (canonicalReq == cacheDir || canonicalReq.startsWith("$cacheDir$sep"))) return true
             return false
         }
         return true
@@ -847,7 +877,7 @@ class PairingServer(
         
         Log.d("PairingServer", "handleTvFiles requesting path: [$path]")
         
-        if (!isPathAllowed(dir.absolutePath)) {
+        if (!isPathAllowed(path)) {
             return newFixedLengthResponse(Response.Status.FORBIDDEN, "application/json", "{\"error\":\"Permission denied: restricted path\"}")
         }
 
@@ -890,7 +920,7 @@ class PairingServer(
         val path = session.parms["path"] ?: ""
         val file = File(path)
         
-        if (!isPathAllowed(file.absolutePath)) {
+        if (!isPathAllowed(path)) {
             return newFixedLengthResponse(Response.Status.FORBIDDEN, MIME_PLAINTEXT, "Permission denied")
         }
 
@@ -898,7 +928,12 @@ class PairingServer(
         if (isSaf) {
             val inStream = SafTreeManager.openInputStream(context, path)
                 ?: return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "File not found or cannot open stream")
-            return newChunkedResponse(Response.Status.OK, "application/octet-stream", inStream)
+            val safSize = try { SafTreeManager.getFileSize(context, path) } catch (_: Exception) { -1L }
+            return if (safSize >= 0L) {
+                newFixedLengthResponse(Response.Status.OK, "application/octet-stream", inStream, safSize)
+            } else {
+                newChunkedResponse(Response.Status.OK, "application/octet-stream", inStream)
+            }
         }
 
         if (!file.exists() || !file.isFile) {
@@ -906,8 +941,9 @@ class PairingServer(
         }
         
         return try {
+            val fileLength = file.length()
             val fis = FileInputStream(file)
-            newChunkedResponse(Response.Status.OK, "application/octet-stream", fis)
+            newFixedLengthResponse(Response.Status.OK, "application/octet-stream", fis, fileLength)
         } catch (e: Exception) {
             newFixedLengthResponse(Response.Status.INTERNAL_ERROR, MIME_PLAINTEXT, "Cannot read file: ${e.message}")
         }
@@ -918,12 +954,28 @@ class PairingServer(
         val path = pathParam.replace("%CACHE%", context.cacheDir.absolutePath)
         val file = File(path)
         
-        if (!isPathAllowed(file.absolutePath)) {
+        if (!isPathAllowed(path)) {
             return newFixedLengthResponse(Response.Status.FORBIDDEN, "application/json", "{\"error\":\"Permission denied\"}")
         }
 
+        val isChunked = session.headers["transfer-encoding"]?.contains("chunked", ignoreCase = true) == true
+        val lenHeader = session.headers["content-length"]?.toLongOrNull()
+        if (isChunked || lenHeader == null || lenHeader < 0L) {
+            return newFixedLengthResponse(
+                Response.Status.LENGTH_REQUIRED,
+                "application/json",
+                "{\"error\":\"Valid Content-Length header is required\"}"
+            )
+        }
+
         val isSaf = SafTreeManager.isSaf(context, path)
+        var totalRead = 0L
         return try {
+            if (!isSaf) {
+                file.parentFile?.let { parent ->
+                    if (!parent.exists()) parent.mkdirs()
+                }
+            }
             val outStream = if (isSaf) {
                 SafTreeManager.openOutputStream(context, path)
                     ?: throw java.io.IOException("Cannot open SAF output stream for $path")
@@ -932,27 +984,41 @@ class PairingServer(
             }
 
             outStream.use { out ->
-                val buffer = ByteArray(8192)
-                var bytesRead = 0
-                val lenHeader = session.headers["content-length"]?.toLongOrNull()
+                val buffer = ByteArray(64 * 1024)
                 val inp = session.inputStream
-                
-                if (lenHeader != null) {
-                    var totalRead = 0L
-                    while (totalRead < lenHeader && inp.read(buffer, 0, minOf(buffer.size.toLong(), lenHeader - totalRead).toInt()).also { bytesRead = it } != -1) {
-                        out.write(buffer, 0, bytesRead)
-                        totalRead += bytesRead
-                    }
-                } else {
-                    // Chunked streaming, read until EOF (-1)
-                    while (inp.read(buffer).also { bytesRead = it } != -1) {
-                        out.write(buffer, 0, bytesRead)
-                    }
+                while (totalRead < lenHeader) {
+                    val toRead = minOf(buffer.size.toLong(), lenHeader - totalRead).toInt()
+                    val bytesRead = inp.read(buffer, 0, toRead)
+                    if (bytesRead == -1) break
+                    out.write(buffer, 0, bytesRead)
+                    totalRead += bytesRead
+                }
+                out.flush()
+                if (out is FileOutputStream) {
+                    try { out.fd.sync() } catch (_: Exception) { }
                 }
             }
+
+            if (totalRead != lenHeader) {
+                Log.w("PairingServer", "Incomplete upload to $path: expected=$lenHeader received=$totalRead — deleting partial file")
+                try {
+                    if (isSaf) SafTreeManager.delete(context, path) else file.delete()
+                } catch (_: Exception) { }
+                return newFixedLengthResponse(
+                    Response.Status.BAD_REQUEST,
+                    "application/json",
+                    "{\"error\":\"Incomplete upload: expected $lenHeader bytes, received $totalRead\"}"
+                )
+            }
+
             newFixedLengthResponse(Response.Status.OK, "application/json", "{\"success\":true}")
         } catch (e: Exception) {
-            newFixedLengthResponse(Response.Status.INTERNAL_ERROR, "application/json", "{\"error\":\"Cannot write file: ${e.message}\"}")
+            Log.e("PairingServer", "handleTvWrite failed for $path (read=$totalRead/$lenHeader)", e)
+            try {
+                if (isSaf) SafTreeManager.delete(context, path) else file.delete()
+            } catch (_: Exception) { }
+            val errJson = JSONObject().put("error", "Cannot write file: ${e.message ?: "I/O error"}").toString()
+            newFixedLengthResponse(Response.Status.INTERNAL_ERROR, "application/json", errJson)
         }
     }
 
@@ -1028,6 +1094,10 @@ class PairingServer(
         
         if (!isPathAllowed(path) || !isPathAllowed(newPath)) {
             return newFixedLengthResponse(Response.Status.FORBIDDEN, "application/json", "{\"error\":\"Permission denied\"}")
+        }
+
+        if (path == newPath) {
+            return newFixedLengthResponse(Response.Status.OK, "application/json", "{\"success\":true}")
         }
 
         val isSaf = SafTreeManager.isSaf(context, path)

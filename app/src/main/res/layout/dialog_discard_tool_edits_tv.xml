@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="650dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_dialog_glass"
+    android:padding="28dp"
+    android:gravity="center_horizontal">
+
+    <ImageView
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:src="@drawable/ic_close"
+        app:tint="?attr/ufmDenied"
+        android:layout_marginBottom="10dp"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/txtDiscardTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:text="@string/edit_tool_discard_title"
+        android:textColor="@color/tv_text_primary"
+        android:textSize="22sp"
+        android:fontFamily="sans-serif-black"
+        android:textAlignment="center"
+        android:layout_marginBottom="6dp" />
+
+    <TextView
+        android:id="@+id/txtDiscardMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/edit_tool_discard_message"
+        android:textColor="@color/tv_text_secondary"
+        android:textSize="14sp"
+        android:textAlignment="center"
+        android:lineSpacingMultiplier="1.2"
+        android:layout_marginBottom="26dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnDiscardConfirm"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:text="@string/edit_tool_discard_confirm"
+        android:background="@drawable/selector_tv_button_danger"
+        app:backgroundTint="@null"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:textColor="@android:color/white"
+        android:textSize="15sp"
+        android:fontFamily="sans-serif-bold"
+        android:focusable="true"
+        android:textAllCaps="false"
+        android:layout_marginBottom="10dp"
+        style="@style/Widget.Material3.Button" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnDiscardCancel"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:text="@string/edit_tool_keep_editing"
+        android:background="@drawable/selector_tv_button"
+        app:backgroundTint="@null"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:textColor="@color/tv_button_text_selector"
+        android:textSize="15sp"
+        android:focusable="true"
+        android:textAllCaps="false"
+        style="@style/Widget.Material3.Button" />
+
+</LinearLayout>

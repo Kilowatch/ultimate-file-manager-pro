@@ -10987,6 +10987,42 @@ WiFi远程断开
     <string name="drawing_mode">
 绘图模式
 </string>
+    <string name="draw_thickness_thin">
+薄的
+</string>
+    <string name="draw_thickness_medium">
+中等的
+</string>
+    <string name="draw_thickness_thick">
+厚的
+</string>
+    <string name="draw_color_swatch">
+绘制颜色 %1$d
+</string>
+    <string name="edit_tool_done">
+完毕
+</string>
+    <string name="edit_tool_undo">
+撤消
+</string>
+    <string name="edit_tool_cancel">
+取消
+</string>
+    <string name="edit_mode_exit">
+完毕
+</string>
+    <string name="edit_tool_discard_title">
+放弃更改？
+</string>
+    <string name="edit_tool_discard_message">
+您对此工具有未提交的更改。丢弃它们？
+</string>
+    <string name="edit_tool_discard_confirm">
+丢弃
+</string>
+    <string name="edit_tool_keep_editing">
+继续编辑
+</string>
     <string name="image_saved">
 已保存图像：%1$s
 </string>

@@ -10986,6 +10986,42 @@ Limpar desenho
     <string name="drawing_mode">
 Modo de desenho
 </string>
+    <string name="draw_thickness_thin">
+Afinar
+</string>
+    <string name="draw_thickness_medium">
+Médio
+</string>
+    <string name="draw_thickness_thick">
+Espesso
+</string>
+    <string name="draw_color_swatch">
+Desenhar cor %1$d
+</string>
+    <string name="edit_tool_done">
+Feito
+</string>
+    <string name="edit_tool_undo">
+Desfazer
+</string>
+    <string name="edit_tool_cancel">
+Cancelar
+</string>
+    <string name="edit_mode_exit">
+Feito
+</string>
+    <string name="edit_tool_discard_title">
+Descartar alterações?
+</string>
+    <string name="edit_tool_discard_message">
+Você tem alterações não confirmadas nesta ferramenta. Descartá-los?
+</string>
+    <string name="edit_tool_discard_confirm">
+Descartar
+</string>
+    <string name="edit_tool_keep_editing">
+Continue editando
+</string>
     <string name="image_saved">
 Imagem salva: %1$s
 </string>

@@ -503,7 +503,19 @@ class ShareReceiverActivity : AppCompatActivity() {
                             .use { output -> input.copyTo(output) }
                     }
                     ShareType.TV -> {
-                        za.kilowatch.ultimatefilemanager.network.TvShareClient.uploadStream(share, remoteFilePath, input, item.fileSize)
+                        if (item.fileSize >= 0L) {
+                            za.kilowatch.ultimatefilemanager.network.TvShareClient.uploadStream(share, remoteFilePath, input, item.fileSize)
+                        } else {
+                            val tmp = File.createTempFile("ufm_share_tv_", ".tmp", cacheDir)
+                            try {
+                                tmp.outputStream().use { out -> input.copyTo(out) }
+                                tmp.inputStream().use { tmpIn ->
+                                    za.kilowatch.ultimatefilemanager.network.TvShareClient.uploadStream(share, remoteFilePath, tmpIn, tmp.length())
+                                }
+                            } finally {
+                                tmp.delete()
+                            }
+                        }
                     }
                     ShareType.ONEDRIVE -> {
                         za.kilowatch.ultimatefilemanager.network.OnedriveShareClient.openOutputStream(share, remoteFilePath)

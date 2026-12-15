@@ -10987,6 +10987,42 @@ Hapus gambar
     <string name="drawing_mode">
 Mode gambar
 </string>
+    <string name="draw_thickness_thin">
+Tipis
+</string>
+    <string name="draw_thickness_medium">
+Sedang
+</string>
+    <string name="draw_thickness_thick">
+Tebal
+</string>
+    <string name="draw_color_swatch">
+Gambarlah warna %1$d
+</string>
+    <string name="edit_tool_done">
+Selesai
+</string>
+    <string name="edit_tool_undo">
+Membuka
+</string>
+    <string name="edit_tool_cancel">
+Membatalkan
+</string>
+    <string name="edit_mode_exit">
+Selesai
+</string>
+    <string name="edit_tool_discard_title">
+Hapus perubahan?
+</string>
+    <string name="edit_tool_discard_message">
+Anda memiliki perubahan yang belum dikomit pada alat ini. Buang mereka?
+</string>
+    <string name="edit_tool_discard_confirm">
+Membuang
+</string>
+    <string name="edit_tool_keep_editing">
+Lanjutkan mengedit
+</string>
     <string name="image_saved">
 Gambar disimpan: %1$s
 </string>

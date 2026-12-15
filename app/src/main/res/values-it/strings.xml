@@ -10953,6 +10953,42 @@ Disegno chiaro
     <string name="drawing_mode">
 Modalità di disegno
 </string>
+    <string name="draw_thickness_thin">
+Magro
+</string>
+    <string name="draw_thickness_medium">
+Medio
+</string>
+    <string name="draw_thickness_thick">
+Spesso
+</string>
+    <string name="draw_color_swatch">
+Disegna il colore %1$d
+</string>
+    <string name="edit_tool_done">
+Fatto
+</string>
+    <string name="edit_tool_undo">
+Disfare
+</string>
+    <string name="edit_tool_cancel">
+Cancellare
+</string>
+    <string name="edit_mode_exit">
+Fatto
+</string>
+    <string name="edit_tool_discard_title">
+Eliminare le modifiche?
+</string>
+    <string name="edit_tool_discard_message">
+Sono presenti modifiche non confermate in questo strumento. Scartarli?
+</string>
+    <string name="edit_tool_discard_confirm">
+Scartare
+</string>
+    <string name="edit_tool_keep_editing">
+Continua a modificare
+</string>
     <string name="image_saved">
 Immagine salvata: %1$s
 </string>

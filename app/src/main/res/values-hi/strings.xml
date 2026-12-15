@@ -10986,6 +10986,42 @@ WiFi रिमोट डिस्कनेक्ट हुआ
     <string name="drawing_mode">
 ड्राइंग मोड
 </string>
+    <string name="draw_thickness_thin">
+पतला
+</string>
+    <string name="draw_thickness_medium">
+मध्यम
+</string>
+    <string name="draw_thickness_thick">
+मोटा
+</string>
+    <string name="draw_color_swatch">
+रंग बनाएं %1$d
+</string>
+    <string name="edit_tool_done">
+हो गया
+</string>
+    <string name="edit_tool_undo">
+पूर्ववत
+</string>
+    <string name="edit_tool_cancel">
+रद्द करना
+</string>
+    <string name="edit_mode_exit">
+हो गया
+</string>
+    <string name="edit_tool_discard_title">
+परिवर्तनों को निरस्त करें?
+</string>
+    <string name="edit_tool_discard_message">
+इस टूल में आपके पास परिवर्तन उपलब्ध नहीं हैं. उन्हें त्यागें?
+</string>
+    <string name="edit_tool_discard_confirm">
+खारिज करना
+</string>
+    <string name="edit_tool_keep_editing">
+संपादन करते रहें
+</string>
     <string name="image_saved">
 चित्र सहेजा गया: %1$s
 </string>

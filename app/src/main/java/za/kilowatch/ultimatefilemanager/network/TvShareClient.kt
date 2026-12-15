@@ -194,20 +194,38 @@ object TvShareClient {
         withRediscoveryRetry(device) { targetShare ->
             val urlStr = "${getBaseUrl(targetShare)}/tv/read?path=${URLEncoder.encode(remotePath, "UTF-8")}"
             val connection = LanHttpsClient.openConnection(context(), urlStr, getCertFingerprintForShare(targetShare))
-            connection.requestMethod = "GET"
-            connection.setRequestProperty("Connection", "close")
-            addAuthHeaders(connection, targetShare)
-            connection.connectTimeout = 10000
-            connection.readTimeout = 0 // Infinite read timeout while streaming
+            try {
+                connection.requestMethod = "GET"
+                connection.setRequestProperty("Connection", "close")
+                addAuthHeaders(connection, targetShare)
+                connection.connectTimeout = 10000
+                connection.readTimeout = 0 // Infinite read timeout while streaming
 
-            val code = connection.responseCode
-            checkUpgradedToken(targetShare, connection)
-            if (code in 200..299) {
-                connection.inputStream
-            } else {
-                val errorMsg = try { connection.errorStream?.bufferedReader()?.readText() } catch (e: Exception) { "Unknown Error" }
+                val code = connection.responseCode
+                checkUpgradedToken(targetShare, connection)
+                if (code in 200..299) {
+                    val rawStream = connection.inputStream
+                    object : java.io.FilterInputStream(rawStream) {
+                        @Volatile
+                        private var closed = false
+                        override fun close() {
+                            if (closed) return
+                            closed = true
+                            try {
+                                super.close()
+                            } finally {
+                                connection.disconnect()
+                            }
+                        }
+                    }
+                } else {
+                    val errorMsg = try { connection.errorStream?.bufferedReader()?.readText() } catch (e: Exception) { "Unknown Error" }
+                    connection.disconnect()
+                    throw IOException("Failed to open TV input stream ($code): $errorMsg")
+                }
+            } catch (e: Exception) {
                 connection.disconnect()
-                throw IOException("Failed to open TV input stream ($code): $errorMsg")
+                throw e
             }
         }
     }
@@ -217,30 +235,42 @@ object TvShareClient {
      * NanoHTTPD cannot de-chunk Transfer-Encoding:chunked bodies on the server side,
      * so we must set the file size upfront.
      */
-    suspend fun uploadStream(device: NetworkShare, remotePath: String, inputStream: InputStream, totalSize: Long) = withContext(Dispatchers.IO) {
+    suspend fun uploadStream(
+        device: NetworkShare,
+        remotePath: String,
+        inputStream: InputStream,
+        totalSize: Long,
+        onProgress: ((bytesCopied: Long, totalBytes: Long) -> Unit)? = null
+    ) = withContext(Dispatchers.IO) {
+        require(totalSize >= 0L) { "TV upload requires known non-negative totalSize, got $totalSize" }
         val urlStr = "${getBaseUrl(device)}/tv/write?path=${URLEncoder.encode(remotePath, "UTF-8")}"
         val connection = LanHttpsClient.openConnection(context(), urlStr, getCertFingerprintForShare(device))
-        connection.requestMethod = "POST"
-        connection.doOutput = true
-        connection.setRequestProperty("Connection", "close")
-        connection.setRequestProperty("Content-Type", "application/octet-stream")
-        addAuthHeaders(connection, device)
-        connection.setFixedLengthStreamingMode(totalSize) // Explicit length — no chunked framing
-        connection.connectTimeout = 10000
-        connection.readTimeout = 0 // Streaming mode, no timeout on reads
+        try {
+            connection.requestMethod = "POST"
+            connection.doOutput = true
+            connection.setRequestProperty("Connection", "close")
+            connection.setRequestProperty("Content-Type", "application/octet-stream")
+            addAuthHeaders(connection, device)
+            connection.setFixedLengthStreamingMode(totalSize) // Explicit length — no chunked framing
+            connection.connectTimeout = 10000
+            connection.readTimeout = 60000 // Match server-side transfer timeout
 
-        connection.outputStream.use { out ->
-            za.kilowatch.ultimatefilemanager.util.CopyHelper.copy(inputStream, out, totalSize)
-        }
+            val copied = connection.outputStream.use { out ->
+                za.kilowatch.ultimatefilemanager.util.CopyHelper.copy(inputStream, out, totalSize, onProgress)
+            }
+            if (copied != totalSize) {
+                throw IOException("TV upload truncated: sent $copied of $totalSize bytes")
+            }
 
-        val code = connection.responseCode
-        checkUpgradedToken(device, connection)
-        if (code !in 200..299) {
-            val errorMsg = try { connection.errorStream?.bufferedReader()?.readText() } catch (e: Exception) { "Unknown" }
+            val code = connection.responseCode
+            checkUpgradedToken(device, connection)
+            if (code !in 200..299) {
+                val errorMsg = try { connection.errorStream?.bufferedReader()?.readText() } catch (e: Exception) { "Unknown" }
+                throw IOException("TV upload failed ($code): $errorMsg")
+            }
+        } finally {
             connection.disconnect()
-            throw Exception("TV upload failed ($code): $errorMsg")
         }
-        connection.disconnect()
     }
 
     /**

@@ -551,7 +551,7 @@ object TransferConflictHelper {
         val isSrcRoot = src is za.kilowatch.ultimatefilemanager.storage.RootFile ||
                         za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(src.absolutePath)
 
-        val useTmp = (effectiveDestShare.type != ShareType.AWS_S3 && effectiveDestShare.type != ShareType.IDRIVE_E2 && effectiveDestShare.type != ShareType.WEBDAV && effectiveDestShare.type != ShareType.NFS)
+        val useTmp = (effectiveDestShare.type != ShareType.AWS_S3 && effectiveDestShare.type != ShareType.IDRIVE_E2 && effectiveDestShare.type != ShareType.WEBDAV && effectiveDestShare.type != ShareType.NFS && effectiveDestShare.type != ShareType.TV)
             && za.kilowatch.ultimatefilemanager.settings.CacheCopyPreferenceManager.isEnabled(ctx)
         val tmpPath = if (useTmp) "$destPath.ufm_tmp" else destPath
         val sourceSize = if (isSrcSaf) {
@@ -585,20 +585,23 @@ object TransferConflictHelper {
             if (sourceSize > 0L) sourceSize else src.length()
         }
 
+        var writeAttempted = false
+        var destVerified = false
         try {
-            // Zero-byte guard with auto-retry — wraps upload + rename into a single
+            // Exact-size guard with auto-retry — wraps upload + rename into a single
             // doCopy lambda. verifyDestSize queries the final remote file size after
-            // the rename has completed.
+            // the upload/rename has completed.
             val uploadSucceeded = FileTransferGuard.guardedCopy(
                 sourceName = src.name,
                 sourceSize = effectiveSourceSize,
                 verifyDestSize = { getRemoteFileSize(effectiveDestShare, destPath) },
+                allowUnknownDestSize = isCloudStorageType(effectiveDestShare.type),
                 doCopy = {
                     if (effectiveDestShare.type == ShareType.TV) {
                         FileInputStream(actualSrc).use { inp ->
-                            TvShareClient.uploadStream(effectiveDestShare, tmpPath, inp, effectiveSourceSize)
+                            writeAttempted = true
+                            TvShareClient.uploadStream(effectiveDestShare, destPath, inp, effectiveSourceSize, onProgress)
                         }
-                        TvShareClient.rename(effectiveDestShare, tmpPath, destPath)
                     } else {
                         // Cloud providers buffer the entire file locally in openOutputStream then upload
                         // silently on close(), causing progress to jump to 100% instantly and the dialog
@@ -695,24 +698,54 @@ object TransferConflictHelper {
                 }
             )
             if (!uploadSucceeded) {
-                throw Exception("Upload failed after retries: destination is 0 bytes for ${src.name}")
+                throw Exception("Upload failed after retries: destination size verification failed for ${src.name}")
             }
+            destVerified = true
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            if (!destVerified && (useTmp || (effectiveDestShare.type == ShareType.TV && writeAttempted))) {
+                withContext(kotlinx.coroutines.NonCancellable) {
+                    runCatching {
+                        if (effectiveDestShare.type == ShareType.TV) {
+                            TvShareClient.deleteFile(effectiveDestShare, destPath)
+                        } else {
+                            when (effectiveDestShare.type) {
+                                ShareType.SMB -> SmbShareClient.deleteFile(effectiveDestShare, tmpPath)
+                                ShareType.FTP -> FtpShareClient.deleteFile(effectiveDestShare, tmpPath)
+                                ShareType.SFTP, ShareType.SCP -> za.kilowatch.ultimatefilemanager.network.SshShareClient.delete(effectiveDestShare, tmpPath, false)
+                                ShareType.NFS -> za.kilowatch.ultimatefilemanager.network.NfsShareClient.deleteFile(effectiveDestShare, tmpPath)
+                                ShareType.ONEDRIVE -> za.kilowatch.ultimatefilemanager.network.OnedriveShareClient.deleteFile(effectiveDestShare, tmpPath)
+                                ShareType.GOOGLE_DRIVE -> za.kilowatch.ultimatefilemanager.network.GoogleDriveShareClient.deleteFile(effectiveDestShare, tmpPath)
+                                ShareType.DROPBOX -> za.kilowatch.ultimatefilemanager.network.DropboxShareClient.deleteFile(effectiveDestShare, tmpPath)
+                                ShareType.AWS_S3, ShareType.IDRIVE_E2 -> za.kilowatch.ultimatefilemanager.network.S3ShareClient.deleteFile(effectiveDestShare, tmpPath)
+                                ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.deleteFile(effectiveDestShare, tmpPath)
+                                ShareType.TV, ShareType.DLNA -> {}
+                            }
+                        }
+                    }
+                }
+            }
+            throw e
         } catch (e: Exception) {
-            // Best-effort cleanup of the incomplete temp file
-            runCatching {
-                if (useTmp) {
-                    when (effectiveDestShare.type) {
-                        ShareType.SMB -> SmbShareClient.deleteFile(effectiveDestShare, tmpPath)
-                        ShareType.FTP -> FtpShareClient.deleteFile(effectiveDestShare, tmpPath)
-                        ShareType.TV  -> TvShareClient.deleteFile(effectiveDestShare, tmpPath)
-                        ShareType.SFTP, ShareType.SCP -> za.kilowatch.ultimatefilemanager.network.SshShareClient.delete(effectiveDestShare, tmpPath, false)
-                        ShareType.NFS -> za.kilowatch.ultimatefilemanager.network.NfsShareClient.deleteFile(effectiveDestShare, tmpPath)
-                        ShareType.ONEDRIVE -> za.kilowatch.ultimatefilemanager.network.OnedriveShareClient.deleteFile(effectiveDestShare, tmpPath)
-                        ShareType.GOOGLE_DRIVE -> za.kilowatch.ultimatefilemanager.network.GoogleDriveShareClient.deleteFile(effectiveDestShare, tmpPath)
-                        ShareType.DROPBOX -> za.kilowatch.ultimatefilemanager.network.DropboxShareClient.deleteFile(effectiveDestShare, tmpPath)
-                        ShareType.AWS_S3, ShareType.IDRIVE_E2 -> za.kilowatch.ultimatefilemanager.network.S3ShareClient.deleteFile(effectiveDestShare, tmpPath)
-                        ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.deleteFile(effectiveDestShare, tmpPath)
-                        ShareType.DLNA -> {}
+            // Best-effort cleanup of the incomplete file (only if not yet verified)
+            if (!destVerified) {
+                withContext(kotlinx.coroutines.NonCancellable) {
+                    runCatching {
+                        if (effectiveDestShare.type == ShareType.TV && writeAttempted) {
+                            TvShareClient.deleteFile(effectiveDestShare, destPath)
+                        } else if (useTmp) {
+                            when (effectiveDestShare.type) {
+                                ShareType.SMB -> SmbShareClient.deleteFile(effectiveDestShare, tmpPath)
+                                ShareType.FTP -> FtpShareClient.deleteFile(effectiveDestShare, tmpPath)
+                                ShareType.SFTP, ShareType.SCP -> za.kilowatch.ultimatefilemanager.network.SshShareClient.delete(effectiveDestShare, tmpPath, false)
+                                ShareType.NFS -> za.kilowatch.ultimatefilemanager.network.NfsShareClient.deleteFile(effectiveDestShare, tmpPath)
+                                ShareType.ONEDRIVE -> za.kilowatch.ultimatefilemanager.network.OnedriveShareClient.deleteFile(effectiveDestShare, tmpPath)
+                                ShareType.GOOGLE_DRIVE -> za.kilowatch.ultimatefilemanager.network.GoogleDriveShareClient.deleteFile(effectiveDestShare, tmpPath)
+                                ShareType.DROPBOX -> za.kilowatch.ultimatefilemanager.network.DropboxShareClient.deleteFile(effectiveDestShare, tmpPath)
+                                ShareType.AWS_S3, ShareType.IDRIVE_E2 -> za.kilowatch.ultimatefilemanager.network.S3ShareClient.deleteFile(effectiveDestShare, tmpPath)
+                                ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.deleteFile(effectiveDestShare, tmpPath)
+                                ShareType.TV, ShareType.DLNA -> {}
+                            }
+                        }
                     }
                 }
             }
@@ -1458,6 +1491,7 @@ object TransferConflictHelper {
             sourceName = source.name,
             sourceSize = source.size,
             verifyDestSize = { getRemoteFileSize(dstShare, dstPath) },
+            allowUnknownDestSize = isCloudStorageType(dstShare.type),
             doCopy = {
                 withContext(Dispatchers.IO) {
                     val inStream = when (srcShare.type) {
@@ -1474,42 +1508,71 @@ object TransferConflictHelper {
                         ShareType.DLNA -> throw UnsupportedOperationException("DLNA is read-only")
                     }
 
-                    if (dstShare.type == ShareType.TV) {
-                        val tempFile = File.createTempFile("ufm_nettv_", ".tmp", cacheDir)
-                        try {
-                            inStream.use { inp -> tempFile.outputStream().use { out ->
+                    inStream.use { inp ->
+                        if (dstShare.type == ShareType.TV) {
+                            var tvWriteStarted = false
+                            try {
+                                if (source.size >= 0L) {
+                                    // Stream directly to TV without creating a temp file (TVs have limited storage)
+                                    tvWriteStarted = true
+                                    TvShareClient.uploadStream(dstShare, dstPath, inp, source.size) { copied, total ->
+                                        onProgress(source.name, copied, total, fileIndex, totalFiles)
+                                    }
+                                } else {
+                                    // Fallback only when source size is truly unknown (-1)
+                                    val tempFile = File.createTempFile("ufm_nettv_", ".tmp", cacheDir)
+                                    try {
+                                        tempFile.outputStream().use { out ->
+                                            CopyHelper.copy(inp, out, source.size) { copied, total ->
+                                                onProgress(source.name, copied, total, fileIndex, totalFiles)
+                                            }
+                                        }
+                                        tempFile.inputStream().use { tmpIn ->
+                                            tvWriteStarted = true
+                                            TvShareClient.uploadStream(dstShare, dstPath, tmpIn, tempFile.length())
+                                        }
+                                    } finally { tempFile.delete() }
+                                }
+                            } catch (e: kotlinx.coroutines.CancellationException) {
+                                if (tvWriteStarted) {
+                                    withContext(kotlinx.coroutines.NonCancellable) {
+                                        runCatching { TvShareClient.deleteFile(dstShare, dstPath) }
+                                    }
+                                }
+                                throw e
+                            } catch (e: Exception) {
+                                if (tvWriteStarted) {
+                                    withContext(kotlinx.coroutines.NonCancellable) {
+                                        runCatching { TvShareClient.deleteFile(dstShare, dstPath) }
+                                    }
+                                }
+                                throw e
+                            }
+                        } else {
+                            val outStream = when (dstShare.type) {
+                                ShareType.SMB -> SmbShareClient.openOutputStream(dstShare, dstPath) { conn -> onConnectionReady?.invoke(conn) }
+                                ShareType.FTP -> FtpShareClient.openOutputStream(dstShare, dstPath)
+                                ShareType.SFTP, ShareType.SCP -> za.kilowatch.ultimatefilemanager.network.SshShareClient.openOutputStream(dstShare, dstPath)
+                                ShareType.NFS -> za.kilowatch.ultimatefilemanager.network.NfsShareClient.openOutputStream(dstShare, dstPath)
+                                ShareType.ONEDRIVE -> za.kilowatch.ultimatefilemanager.network.OnedriveShareClient.openOutputStream(dstShare, dstPath)
+                                ShareType.GOOGLE_DRIVE -> za.kilowatch.ultimatefilemanager.network.GoogleDriveShareClient.openOutputStream(dstShare, dstPath)
+                                ShareType.DROPBOX -> za.kilowatch.ultimatefilemanager.network.DropboxShareClient.openOutputStream(dstShare, dstPath)
+                                ShareType.AWS_S3, ShareType.IDRIVE_E2 -> za.kilowatch.ultimatefilemanager.network.S3ShareClient.openOutputStream(dstShare, dstPath)
+                                ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.openOutputStream(dstShare, dstPath)
+                                else -> throw Exception("Unhandled destination share type")
+                            }
+                            outStream.use { out ->
                                 CopyHelper.copy(inp, out, source.size) { copied, total ->
                                     onProgress(source.name, copied, total, fileIndex, totalFiles)
                                 }
-                            } }
-                            tempFile.inputStream().use { inp ->
-                                TvShareClient.uploadStream(dstShare, dstPath, inp, tempFile.length())
                             }
-                        } finally { tempFile.delete() }
-                    } else {
-                        val outStream = when (dstShare.type) {
-                            ShareType.SMB -> SmbShareClient.openOutputStream(dstShare, dstPath) { conn -> onConnectionReady?.invoke(conn) }
-                            ShareType.FTP -> FtpShareClient.openOutputStream(dstShare, dstPath)
-                            ShareType.SFTP, ShareType.SCP -> za.kilowatch.ultimatefilemanager.network.SshShareClient.openOutputStream(dstShare, dstPath)
-                    ShareType.NFS -> za.kilowatch.ultimatefilemanager.network.NfsShareClient.openOutputStream(dstShare, dstPath)
-                    ShareType.ONEDRIVE -> za.kilowatch.ultimatefilemanager.network.OnedriveShareClient.openOutputStream(dstShare, dstPath)
-                    ShareType.GOOGLE_DRIVE -> za.kilowatch.ultimatefilemanager.network.GoogleDriveShareClient.openOutputStream(dstShare, dstPath)
-                    ShareType.DROPBOX -> za.kilowatch.ultimatefilemanager.network.DropboxShareClient.openOutputStream(dstShare, dstPath)
-                    ShareType.AWS_S3, ShareType.IDRIVE_E2 -> za.kilowatch.ultimatefilemanager.network.S3ShareClient.openOutputStream(dstShare, dstPath)
-                    ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.openOutputStream(dstShare, dstPath)
-                            else -> throw Exception("Unhandled destination share type")
                         }
-                        inStream.use { inp -> outStream.use { out ->
-                            CopyHelper.copy(inp, out, source.size) { copied, total ->
-                                onProgress(source.name, copied, total, fileIndex, totalFiles)
-                            }
-                        } }
                     }
                 }
             }
         )
         if (!copySucceeded) {
-            throw Exception("Network-to-network copy failed after retries: destination is 0 bytes for ${source.name}")
+            throw Exception("Network-to-network copy failed after retries: destination size verification failed for ${source.name}")
         }
     }
 
@@ -1748,7 +1811,7 @@ object TransferConflictHelper {
         remotePath: String,
         expectedSize: Long
     ) {
-        if (share.type != ShareType.SMB && share.type != ShareType.NFS) return
+        if (share.type != ShareType.SMB && share.type != ShareType.NFS && share.type != ShareType.TV) return
         val actual = getRemoteFileSize(share, remotePath)
         val hasKnownExpectedSize = expectedSize >= 0L &&
             expectedSize != za.kilowatch.ultimatefilemanager.network.SmbShareClient.SIZE_UNKNOWN_SENTINEL

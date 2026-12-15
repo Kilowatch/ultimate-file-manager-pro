@@ -4031,6 +4031,42 @@ Rysować
     <string name="crop_mode_off">Tryb przycinania wyłączony</string>
     <string name="btn_clear_drawing">Wyczyść rysunek</string>
     <string name="drawing_mode">Tryb rysowania</string>
+    <string name="draw_thickness_thin">
+Cienki
+</string>
+    <string name="draw_thickness_medium">
+Średni
+</string>
+    <string name="draw_thickness_thick">
+Gruby
+</string>
+    <string name="draw_color_swatch">
+Narysuj kolor %1$d
+</string>
+    <string name="edit_tool_done">
+Zrobione
+</string>
+    <string name="edit_tool_undo">
+Anulować
+</string>
+    <string name="edit_tool_cancel">
+Anulować
+</string>
+    <string name="edit_mode_exit">
+Zrobione
+</string>
+    <string name="edit_tool_discard_title">
+Odrzucić zmiany?
+</string>
+    <string name="edit_tool_discard_message">
+Masz niezatwierdzone zmiany w tym narzędziu. Wyrzucić je?
+</string>
+    <string name="edit_tool_discard_confirm">
+Wyrzucać
+</string>
+    <string name="edit_tool_keep_editing">
+Edytuj dalej
+</string>
     <string name="image_saved">Obraz zapisany: %1$s</string>
     <string name="image_save_error">Błąd zapisywania obrazu: %1$s</string>
 

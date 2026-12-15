@@ -3843,6 +3843,18 @@
     <string name="crop_mode_off">Crop mode off</string>
     <string name="btn_clear_drawing">Clear drawing</string>
     <string name="drawing_mode">Drawing mode</string>
+    <string name="draw_thickness_thin">Thin</string>
+    <string name="draw_thickness_medium">Medium</string>
+    <string name="draw_thickness_thick">Thick</string>
+    <string name="draw_color_swatch">Draw color %1$d</string>
+    <string name="edit_tool_done">Done</string>
+    <string name="edit_tool_undo">Undo</string>
+    <string name="edit_tool_cancel">Cancel</string>
+    <string name="edit_mode_exit">Done</string>
+    <string name="edit_tool_discard_title">Discard changes?</string>
+    <string name="edit_tool_discard_message">You have uncommitted changes in this tool. Discard them?</string>
+    <string name="edit_tool_discard_confirm">Discard</string>
+    <string name="edit_tool_keep_editing">Keep editing</string>
     <string name="image_saved">Image saved: %1$s</string>
     <string name="image_save_error">Error saving image: %1$s</string>
 

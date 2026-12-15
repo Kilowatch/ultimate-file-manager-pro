@@ -48,11 +48,18 @@ class ImageViewerActivity : AppCompatActivity() {
     private lateinit var txtTitle: TextView
     private lateinit var txtInfo: TextView
     private lateinit var btnEditMode: View
+    private lateinit var btnExitEditMode: View
     private lateinit var btnDrawToggle: View
     private lateinit var btnCropToggle: View
     private lateinit var btnTextToggle: View
     private lateinit var btnImageSave: View
+    private lateinit var btnEditToolUndo: View
+    private lateinit var btnEditToolCancel: View
+    private lateinit var btnEditToolDone: View
+    private var btnRotateLeft: View? = null
+    private var btnRotateRight: View? = null
     private lateinit var textStyleBarController: TextStyleBarController
+    private lateinit var drawStyleBarController: DrawStyleBarController
 
     private val editState = ImageViewerEditState()
     private var lastSelectedPath: String? = null
@@ -127,20 +134,36 @@ class ImageViewerActivity : AppCompatActivity() {
             rootBar = findViewById(R.id.layoutTextStyleBar),
             getActiveOverlay = { getActiveHolder()?.drawingOverlay }
         )
+        drawStyleBarController = DrawStyleBarController(
+            activity = this,
+            rootBar = findViewById(R.id.layoutDrawStyleBar),
+            getActiveOverlay = { getActiveHolder()?.drawingOverlay }
+        )
+
+        btnRotateLeft = findViewById(R.id.btnRotateLeft)
+        btnRotateRight = findViewById(R.id.btnRotateRight)
 
         if (isTv) {
             btnEditMode = findViewById(R.id.btnEditModeTv)
+            btnExitEditMode = findViewById(R.id.btnExitEditModeTv)
             btnDrawToggle = findViewById(R.id.btnDrawToggleTv)
             btnCropToggle = findViewById(R.id.btnCropToggleTv)
             btnTextToggle = findViewById(R.id.btnTextToggleTv)
             btnImageSave = findViewById(R.id.btnImageSaveTv)
+            btnEditToolUndo = findViewById(R.id.btnEditToolUndoTv)
+            btnEditToolCancel = findViewById(R.id.btnEditToolCancelTv)
+            btnEditToolDone = findViewById(R.id.btnEditToolDoneTv)
             setupTvControls()
         } else {
             btnEditMode = findViewById(R.id.btnEditMode)
+            btnExitEditMode = findViewById(R.id.btnExitEditMode)
             btnDrawToggle = findViewById(R.id.btnDrawToggle)
             btnCropToggle = findViewById(R.id.btnCropToggle)
             btnTextToggle = findViewById(R.id.btnTextToggle)
             btnImageSave = findViewById(R.id.btnImageSave)
+            btnEditToolUndo = findViewById(R.id.btnEditToolUndo)
+            btnEditToolCancel = findViewById(R.id.btnEditToolCancel)
+            btnEditToolDone = findViewById(R.id.btnEditToolDone)
             setupMobileControls()
         }
 
@@ -202,8 +225,26 @@ class ImageViewerActivity : AppCompatActivity() {
         return holder.drawingOverlay.hasUnsavedEdits() || rot != 0f
     }
 
+    private fun hasUncommittedToolChanges(): Boolean {
+        val overlay = getActiveHolder()?.drawingOverlay ?: return false
+        return when (editState.activeTool) {
+            ImageViewerEditState.EditToolMode.DRAW -> overlay.hasUncommittedDrawChanges()
+            ImageViewerEditState.EditToolMode.CROP -> overlay.hasUncommittedCropChanges()
+            ImageViewerEditState.EditToolMode.TEXT -> overlay.hasUncommittedTextChanges()
+            ImageViewerEditState.EditToolMode.NONE -> false
+        }
+    }
+
     private fun handleBackRequest() {
-        when (editState.decideBackAction(hasUnsavedEdits())) {
+        when (editState.decideBackAction(hasUnsavedEdits(), hasUncommittedToolChanges())) {
+            ImageViewerEditState.BackAction.PROMPT_DISCARD_TOOL -> {
+                ImageEditDiscardDialog.show(this) {
+                    discardActiveToolSession()
+                }
+            }
+            ImageViewerEditState.BackAction.EXIT_TOOL_MODE -> {
+                discardActiveToolSession()
+            }
             ImageViewerEditState.BackAction.PROMPT_SAVE_OR_DISCARD_EXIT_EDIT -> {
                 ImageSaveDialog.showUnsavedChangesDialog(
                     activity = this,
@@ -238,19 +279,10 @@ class ImageViewerActivity : AppCompatActivity() {
         if (!editState.isEditMode) {
             if (editState.enterEditMode(isImage = true, isGif = isGif)) {
                 updateEditControlsVisibility(isGif)
+                if (isTv) btnDrawToggle.requestFocus()
             }
-        } else if (hasUnsavedEdits()) {
-            ImageSaveDialog.showUnsavedChangesDialog(
-                activity = this,
-                onSave = { promptSaveImage(finishAfterSave = false) },
-                onDiscard = {
-                    clearActiveEdits()
-                    exitEditMode()
-                }
-            )
         } else {
-            clearActiveEdits()
-            exitEditMode()
+            handleBackRequest()
         }
     }
 
@@ -262,26 +294,72 @@ class ImageViewerActivity : AppCompatActivity() {
 
     private fun updateEditControlsVisibility(isGif: Boolean) {
         val editBtnVis = if (editState.isEditButtonVisible(isImage = true, isGif = isGif)) View.VISIBLE else View.GONE
-        val controlsVis = if (editState.areEditControlsVisible(isImage = true, isGif = isGif)) View.VISIBLE else View.GONE
-        if (isTv) {
-            val focused = currentFocus
-            val isEditFocus = focused === btnEditMode || focused === btnDrawToggle ||
-                focused === btnCropToggle || focused === btnTextToggle || focused === btnImageSave
-            if (isEditFocus) {
-                if (editBtnVis == View.VISIBLE && controlsVis != View.VISIBLE && focused !== btnEditMode) {
-                    btnEditMode.requestFocus()
-                } else if (editBtnVis != View.VISIBLE) {
-                    findViewById<View>(R.id.btnPanLeft)?.requestFocus()
+        val exitEditVis = if (editState.isExitEditButtonVisible(isImage = true, isGif = isGif)) View.VISIBLE else View.GONE
+        val inEdit = editState.areEditControlsVisible(isImage = true, isGif = isGif)
+        val activeTool = editState.activeTool
+        val inTool = inEdit && activeTool != ImageViewerEditState.EditToolMode.NONE
+
+        val drawVis = if (inEdit && (!inTool || activeTool == ImageViewerEditState.EditToolMode.DRAW)) View.VISIBLE else View.GONE
+        val cropVis = if (inEdit && (!inTool || activeTool == ImageViewerEditState.EditToolMode.CROP)) View.VISIBLE else View.GONE
+        val textVis = if (inEdit && (!inTool || activeTool == ImageViewerEditState.EditToolMode.TEXT)) View.VISIBLE else View.GONE
+        val saveVis = if (inEdit && !inTool) View.VISIBLE else View.GONE
+        val rotateVis = if (!isGif && !inTool) View.VISIBLE else View.GONE
+        val undoVis = if (inEdit) View.VISIBLE else View.GONE
+        val toolActionVis = if (inTool) View.VISIBLE else View.GONE
+
+        val focused = if (isTv) currentFocus else null
+
+        btnEditMode.visibility = editBtnVis
+        btnExitEditMode.visibility = exitEditVis
+        btnDrawToggle.visibility = drawVis
+        btnCropToggle.visibility = cropVis
+        btnTextToggle.visibility = textVis
+        btnImageSave.visibility = saveVis
+        btnRotateLeft?.visibility = rotateVis
+        btnRotateRight?.visibility = rotateVis
+        btnEditToolUndo.visibility = undoVis
+        btnEditToolCancel.visibility = toolActionVis
+        btnEditToolDone.visibility = toolActionVis
+
+        if (isTv && focused != null) {
+            val isEditFocus = focused === btnEditMode || focused === btnExitEditMode ||
+                focused === btnDrawToggle || focused === btnCropToggle ||
+                focused === btnTextToggle || focused === btnImageSave ||
+                focused === btnEditToolUndo || focused === btnEditToolCancel ||
+                focused === btnEditToolDone || focused === btnRotateLeft || focused === btnRotateRight
+            if (isEditFocus && focused.visibility != View.VISIBLE) {
+                when {
+                    inTool -> btnEditToolDone.requestFocus()
+                    inEdit -> btnDrawToggle.requestFocus()
+                    editBtnVis == View.VISIBLE -> btnEditMode.requestFocus()
+                    else -> findViewById<View>(R.id.btnPanLeft)?.requestFocus()
                         ?: findViewById<View>(R.id.btnBack)?.requestFocus()
                 }
             }
         }
-        btnEditMode.visibility = editBtnVis
-        btnEditMode.isSelected = editState.isEditMode
-        btnDrawToggle.visibility = controlsVis
-        btnCropToggle.visibility = controlsVis
-        btnTextToggle.visibility = controlsVis
-        btnImageSave.visibility = controlsVis
+
+        updateSaveAndUndoIndicators()
+    }
+
+    private fun updateSaveAndUndoIndicators() {
+        val unsaved = hasUnsavedEdits()
+        if (isTv) {
+            btnImageSave.isActivated = unsaved
+        } else {
+            btnImageSave.setBackgroundResource(
+                if (unsaved) R.drawable.bg_btn_save_unsaved_red else R.drawable.bg_btn_tool_active_green
+            )
+        }
+
+        val overlay = getActiveHolder()?.drawingOverlay
+        val canUndo = when (editState.activeTool) {
+            ImageViewerEditState.EditToolMode.DRAW -> overlay?.canUndoDraw() == true
+            ImageViewerEditState.EditToolMode.CROP -> overlay?.canUndoCrop() == true
+            ImageViewerEditState.EditToolMode.TEXT -> overlay?.canUndoText() == true
+            ImageViewerEditState.EditToolMode.NONE -> editState.canUndoMain()
+        }
+        btnEditToolUndo.isEnabled = canUndo
+        btnEditToolUndo.alpha = if (canUndo) 1.0f else 0.4f
     }
 
     private fun clearActiveEdits() {
@@ -292,20 +370,47 @@ class ImageViewerActivity : AppCompatActivity() {
         holder.drawingOverlay.clearDrawing()
         holder.drawingOverlay.visibility = View.GONE
         holder.zoomController?.reset()
+        editState.clearCommittedOps()
+        drawStyleBarController.hide()
         textStyleBarController.hide()
         syncEditButtonStates(holder.drawingOverlay)
         viewPager.isUserInputEnabled = true
+        updateSaveAndUndoIndicators()
     }
 
     private fun syncEditButtonStates(overlay: DrawingOverlayView?) {
-        btnDrawToggle.isSelected = overlay?.isDrawingMode == true
-        btnCropToggle.isSelected = overlay?.isCropMode == true
-        btnTextToggle.isSelected = overlay?.isTextMode == true
+        val drawActive = overlay?.isDrawingMode == true
+        val cropActive = overlay?.isCropMode == true
+        val textActive = overlay?.isTextMode == true
+
+        btnDrawToggle.isSelected = drawActive
+        btnDrawToggle.isActivated = drawActive
+        btnCropToggle.isSelected = cropActive
+        btnCropToggle.isActivated = cropActive
+        btnTextToggle.isSelected = textActive
+        btnTextToggle.isActivated = textActive
+
+        if (!isTv) {
+            btnDrawToggle.setBackgroundResource(
+                if (drawActive) R.drawable.bg_btn_tool_active_green else R.drawable.bg_btn_accent_rounded
+            )
+            btnCropToggle.setBackgroundResource(
+                if (cropActive) R.drawable.bg_btn_tool_active_green else R.drawable.bg_btn_accent_rounded
+            )
+            btnTextToggle.setBackgroundResource(
+                if (textActive) R.drawable.bg_btn_tool_active_green else R.drawable.bg_btn_accent_rounded
+            )
+        }
     }
 
-    private fun applyRotate(delta: Float) {
-        getActiveHolder()?.zoomController?.rotateBy(delta)
-        updatePagerSwipeLock()
+    private fun applyRotate(delta: Float, recordOp: Boolean = true) {
+        val holder = getActiveHolder() ?: return
+        holder.zoomController?.rotateBy(delta)
+        holder.drawingOverlay.rotateAllLayers(delta)
+        if (recordOp && editState.isEditMode && editState.activeTool == ImageViewerEditState.EditToolMode.NONE) {
+            editState.pushCommittedOp(CommittedEditOp.RotateOp(delta))
+        }
+        updateOverlayState(holder.drawingOverlay)
     }
 
     private fun updatePagerSwipeLock() {
@@ -316,13 +421,17 @@ class ImageViewerActivity : AppCompatActivity() {
     }
 
     private fun setupMobileControls() {
-        findViewById<View>(R.id.btnRotateLeft)?.setOnClickListener { applyRotate(-90f) }
-        findViewById<View>(R.id.btnRotateRight)?.setOnClickListener { applyRotate(90f) }
+        btnRotateLeft?.setOnClickListener { applyRotate(-90f) }
+        btnRotateRight?.setOnClickListener { applyRotate(90f) }
         btnEditMode.setOnClickListener { toggleEditMode() }
+        btnExitEditMode.setOnClickListener { handleBackRequest() }
         btnDrawToggle.setOnClickListener { toggleDrawMode() }
         btnCropToggle.setOnClickListener { toggleCropMode() }
         btnTextToggle.setOnClickListener { toggleTextMode() }
         btnImageSave.setOnClickListener { promptSaveImage() }
+        btnEditToolUndo.setOnClickListener { handleUndoAction() }
+        btnEditToolCancel.setOnClickListener { handleBackRequest() }
+        btnEditToolDone.setOnClickListener { commitActiveToolSession() }
     }
 
     private fun setupTvControls() {
@@ -336,17 +445,21 @@ class ImageViewerActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnPanDown)?.setOnClickListener { getActiveHolder()?.zoomController?.panBy(0f, -panStep) }
         findViewById<View>(R.id.btnZoomIn)?.setOnClickListener { getActiveHolder()?.zoomController?.zoomBy(zoomIn) }
         findViewById<View>(R.id.btnZoomOut)?.setOnClickListener { getActiveHolder()?.zoomController?.zoomBy(zoomOut) }
-        findViewById<View>(R.id.btnRotateLeft)?.setOnClickListener { applyRotate(-90f) }
-        findViewById<View>(R.id.btnRotateRight)?.setOnClickListener { applyRotate(90f) }
+        btnRotateLeft?.setOnClickListener { applyRotate(-90f) }
+        btnRotateRight?.setOnClickListener { applyRotate(90f) }
         findViewById<View>(R.id.btnFitReset)?.setOnClickListener {
             getActiveHolder()?.zoomController?.reset()
             updatePagerSwipeLock()
         }
         btnEditMode.setOnClickListener { toggleEditMode() }
+        btnExitEditMode.setOnClickListener { handleBackRequest() }
         btnDrawToggle.setOnClickListener { toggleDrawMode() }
         btnCropToggle.setOnClickListener { toggleCropMode() }
         btnTextToggle.setOnClickListener { toggleTextMode() }
         btnImageSave.setOnClickListener { promptSaveImage() }
+        btnEditToolUndo.setOnClickListener { handleUndoAction() }
+        btnEditToolCancel.setOnClickListener { handleBackRequest() }
+        btnEditToolDone.setOnClickListener { commitActiveToolSession() }
 
         findViewById<View>(R.id.btnPanLeft)?.requestFocus()
     }
@@ -382,6 +495,7 @@ class ImageViewerActivity : AppCompatActivity() {
                 }
             },
             onOverlayBound = { overlay ->
+                overlay.onToolSessionStateChanged = { updateSaveAndUndoIndicators() }
                 textStyleBarController.bindOverlayCallbacks(overlay)
             },
             onLongPress = {
@@ -409,6 +523,7 @@ class ImageViewerActivity : AppCompatActivity() {
         lastSelectedPath = file.absolutePath
         if (isNewPage) {
             editState.onPageChanged()
+            drawStyleBarController.hide()
             textStyleBarController.hide()
             syncEditButtonStates(null)
             viewPager.isUserInputEnabled = true
@@ -466,6 +581,15 @@ class ImageViewerActivity : AppCompatActivity() {
         overlay.visibility = if (isEditActive || overlay.hasUnsavedEdits()) View.VISIBLE else View.GONE
         syncEditButtonStates(overlay)
         updatePagerSwipeLock()
+        val isGif = getCurrentFile()?.extension.equals("gif", ignoreCase = true)
+        updateEditControlsVisibility(isGif)
+
+        if (overlay.isDrawingMode) {
+            drawStyleBarController.show()
+        } else {
+            drawStyleBarController.hide()
+        }
+
         if (overlay.isTextMode) {
             textStyleBarController.bindOverlayCallbacks(overlay)
             textStyleBarController.show()
@@ -476,37 +600,118 @@ class ImageViewerActivity : AppCompatActivity() {
 
     private fun toggleDrawMode() {
         val overlay = getActiveHolder()?.drawingOverlay ?: return
-        overlay.isDrawingMode = !overlay.isDrawingMode
-        if (overlay.isDrawingMode) {
-            overlay.isCropMode = false
-            overlay.isTextMode = false
-            Toast.makeText(this, R.string.drawing_mode, Toast.LENGTH_SHORT).show()
-        }
+        if (editState.isToolActive(ImageViewerEditState.EditToolMode.DRAW)) return
+        editState.enterTool(ImageViewerEditState.EditToolMode.DRAW)
+        overlay.isDrawingMode = true
+        overlay.isCropMode = false
+        overlay.isTextMode = false
+        overlay.beginDrawSession()
+        Toast.makeText(this, R.string.drawing_mode, Toast.LENGTH_SHORT).show()
         updateOverlayState(overlay)
+        if (isTv) btnEditToolDone.requestFocus()
     }
 
     private fun toggleCropMode() {
         val overlay = getActiveHolder()?.drawingOverlay ?: return
-        overlay.isCropMode = !overlay.isCropMode
-        if (overlay.isCropMode) {
-            overlay.isDrawingMode = false
-            overlay.isTextMode = false
-            Toast.makeText(this, R.string.crop_mode_active, Toast.LENGTH_SHORT).show()
-        } else {
-            Toast.makeText(this, R.string.crop_mode_off, Toast.LENGTH_SHORT).show()
-        }
+        if (editState.isToolActive(ImageViewerEditState.EditToolMode.CROP)) return
+        editState.enterTool(ImageViewerEditState.EditToolMode.CROP)
+        overlay.isCropMode = true
+        overlay.isDrawingMode = false
+        overlay.isTextMode = false
+        overlay.beginCropSession()
+        Toast.makeText(this, R.string.crop_mode_active, Toast.LENGTH_SHORT).show()
         updateOverlayState(overlay)
+        if (isTv) btnEditToolDone.requestFocus()
     }
 
     private fun toggleTextMode() {
         val overlay = getActiveHolder()?.drawingOverlay ?: return
-        overlay.isTextMode = !overlay.isTextMode
-        if (overlay.isTextMode) {
-            overlay.isDrawingMode = false
-            overlay.isCropMode = false
-            Toast.makeText(this, R.string.text_annot_mode_active, Toast.LENGTH_SHORT).show()
-        }
+        if (editState.isToolActive(ImageViewerEditState.EditToolMode.TEXT)) return
+        editState.enterTool(ImageViewerEditState.EditToolMode.TEXT)
+        overlay.isTextMode = true
+        overlay.isDrawingMode = false
+        overlay.isCropMode = false
+        overlay.beginTextSession()
+        Toast.makeText(this, R.string.text_annot_mode_active, Toast.LENGTH_SHORT).show()
         updateOverlayState(overlay)
+        if (isTv) btnEditToolDone.requestFocus()
+    }
+
+    private fun commitActiveToolSession() {
+        val overlay = getActiveHolder()?.drawingOverlay ?: return
+        val prevTool = editState.activeTool
+        when (prevTool) {
+            ImageViewerEditState.EditToolMode.DRAW -> {
+                val count = overlay.commitDrawSession()
+                if (count > 0) editState.pushCommittedOp(CommittedEditOp.DrawSessionOp(count))
+                overlay.isDrawingMode = false
+            }
+            ImageViewerEditState.EditToolMode.CROP -> {
+                val pair = overlay.commitCropSession()
+                if (pair != null) editState.pushCommittedOp(CommittedEditOp.CropOp(pair.first, pair.second))
+                overlay.isCropMode = false
+            }
+            ImageViewerEditState.EditToolMode.TEXT -> {
+                val pair = overlay.commitTextSession()
+                if (pair != null) editState.pushCommittedOp(CommittedEditOp.TextSessionOp(pair.first, pair.second))
+                overlay.isTextMode = false
+            }
+            ImageViewerEditState.EditToolMode.NONE -> return
+        }
+        editState.exitTool()
+        updateOverlayState(overlay)
+        if (isTv) focusToolToggleButton(prevTool)
+    }
+
+    private fun discardActiveToolSession() {
+        val overlay = getActiveHolder()?.drawingOverlay ?: return
+        val prevTool = editState.activeTool
+        when (prevTool) {
+            ImageViewerEditState.EditToolMode.DRAW -> {
+                overlay.cancelDrawSession()
+                overlay.isDrawingMode = false
+            }
+            ImageViewerEditState.EditToolMode.CROP -> {
+                overlay.cancelCropSession()
+                overlay.isCropMode = false
+            }
+            ImageViewerEditState.EditToolMode.TEXT -> {
+                overlay.cancelTextSession()
+                overlay.isTextMode = false
+            }
+            ImageViewerEditState.EditToolMode.NONE -> return
+        }
+        editState.exitTool()
+        updateOverlayState(overlay)
+        if (isTv) focusToolToggleButton(prevTool)
+    }
+
+    private fun focusToolToggleButton(tool: ImageViewerEditState.EditToolMode) {
+        when (tool) {
+            ImageViewerEditState.EditToolMode.DRAW -> btnDrawToggle.requestFocus()
+            ImageViewerEditState.EditToolMode.CROP -> btnCropToggle.requestFocus()
+            ImageViewerEditState.EditToolMode.TEXT -> btnTextToggle.requestFocus()
+            ImageViewerEditState.EditToolMode.NONE -> btnEditMode.requestFocus()
+        }
+    }
+
+    private fun handleUndoAction() {
+        val overlay = getActiveHolder()?.drawingOverlay ?: return
+        when (editState.activeTool) {
+            ImageViewerEditState.EditToolMode.DRAW -> overlay.undoDrawStroke()
+            ImageViewerEditState.EditToolMode.CROP -> overlay.undoCropStep()
+            ImageViewerEditState.EditToolMode.TEXT -> overlay.undoTextStep()
+            ImageViewerEditState.EditToolMode.NONE -> {
+                val op = editState.popCommittedOp() ?: return
+                when (op) {
+                    is CommittedEditOp.DrawSessionOp -> overlay.popCommittedDrawStrokes(op.countAdded)
+                    is CommittedEditOp.CropOp -> overlay.setCommittedCropRect(op.previousCrop)
+                    is CommittedEditOp.TextSessionOp -> overlay.restoreTextAnnotations(op.previousSnapshot)
+                    is CommittedEditOp.RotateOp -> applyRotate(-op.deltaDegrees, recordOp = false)
+                }
+                updateOverlayState(overlay)
+            }
+        }
     }
 
     private fun promptSaveImage(finishAfterSave: Boolean = false) {
@@ -785,7 +990,7 @@ class ImageViewerActivity : AppCompatActivity() {
                     imageView = imageView,
                     isEditModeActive = {
                         drawingOverlay.visibility == View.VISIBLE &&
-                            (drawingOverlay.isDrawingMode || drawingOverlay.isCropMode || drawingOverlay.isTextMode)
+                            (drawingOverlay.isDrawingMode || drawingOverlay.isTextMode)
                     },
                     onLongPress = onLongPress,
                     onDisplayRectChanged = { rect ->

@@ -22,6 +22,8 @@ import android.os.Environment
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -1544,32 +1546,46 @@ class StorageBrowserActivity : AppCompatActivity() {
             lifecycleScope.launch(Dispatchers.IO) {
                 val pairingManager = za.kilowatch.ultimatefilemanager.network.PairingManager.getInstance(this@StorageBrowserActivity)
                 val devices = pairingManager.getAllPairedDevices()
-                var changed = false
-                for (device in devices) {
-                    val wasConnected = device.isConnected
+                val results = kotlinx.coroutines.coroutineScope {
+                    devices.map { device ->
+                        async {
+                            val wasConnected = device.isConnected
 
-                    // 1. Explicit Manual Override: User-triggered disconnects MUST be honored first.
-                    // This prevents background pings from auto-reconnecting a device the user chose to disconnect.
-                    if (device.manuallyDisconnected) {
-                        if (wasConnected) {
-                            device.isConnected = false
-                            pairingManager.addOrUpdateDevice(device)
-                            changed = true
+                            // 1. Explicit Manual Override: User-triggered disconnects MUST be honored first.
+                            if (device.manuallyDisconnected) {
+                                if (wasConnected) {
+                                    pairingManager.updateConnectionStatus(device.deviceId, false)
+                                    true
+                                } else {
+                                    false
+                                }
+                            } else if (isTv && !device.isTv) {
+                                // 2. Android TV Server Rule: Paired phone clients do not run a background PairingServer.
+                                // Keep non-manually-disconnected phones connected instead of pinging them.
+                                if (!wasConnected) {
+                                    pairingManager.updateConnectionStatus(device.deviceId, true)
+                                    true
+                                } else {
+                                    false
+                                }
+                            } else {
+                                // 3. Network Check: Ping or rediscover IP in parallel for TV targets.
+                                val (isOnline, _) = pairingManager.pingOrRediscoverDevice(device, timeoutMs = 2000L)
+                                if (wasConnected != isOnline) {
+                                    pairingManager.updateConnectionStatus(device.deviceId, isOnline)
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
                         }
-                        continue
-                    }
-
-                    // 2. Network Check: Ping or rediscover IP if not manually disconnected.
-                    val (isOnline, updatedDevice) = pairingManager.pingOrRediscoverDevice(device, timeoutMs = 2000L)
-                    if (wasConnected != isOnline) {
-                        updatedDevice.isConnected = isOnline
-                        pairingManager.addOrUpdateDevice(updatedDevice)
-                        changed = true
-                    }
+                    }.awaitAll()
                 }
-                if (changed) {
+                if (results.any { it }) {
                     withContext(Dispatchers.Main) {
-                        loadStorageVolumes()
+                        if (!isFinishing && !isDestroyed) {
+                            loadStorageVolumes()
+                        }
                     }
                 }
             }

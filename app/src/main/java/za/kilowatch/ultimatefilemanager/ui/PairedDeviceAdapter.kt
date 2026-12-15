@@ -4,9 +4,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
-import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.network.PairedDevice
@@ -16,14 +17,22 @@ class PairedDeviceAdapter(
     private val onConnectClick: (PairedDevice, Boolean) -> Unit,
     private val onEditNameClick: (PairedDevice) -> Unit,
     private val onDeleteClick: (PairedDevice) -> Unit
-) : RecyclerView.Adapter<PairedDeviceAdapter.ViewHolder>() {
+) : ListAdapter<PairedDevice, PairedDeviceAdapter.ViewHolder>(DiffCallback) {
 
-    private val devices = mutableListOf<PairedDevice>()
+    object DiffCallback : DiffUtil.ItemCallback<PairedDevice>() {
+        override fun areItemsTheSame(oldItem: PairedDevice, newItem: PairedDevice): Boolean =
+            oldItem.deviceId == newItem.deviceId
+
+        override fun areContentsTheSame(oldItem: PairedDevice, newItem: PairedDevice): Boolean =
+            oldItem.name == newItem.name &&
+                oldItem.lastIp == newItem.lastIp &&
+                oldItem.isConnected == newItem.isConnected &&
+                oldItem.isTv == newItem.isTv &&
+                oldItem.manuallyDisconnected == newItem.manuallyDisconnected
+    }
 
     fun setDevices(newDevices: List<PairedDevice>) {
-        devices.clear()
-        devices.addAll(newDevices)
-        notifyDataSetChanged()
+        submitList(newDevices.map { it.copy() })
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -33,10 +42,8 @@ class PairedDeviceAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(devices[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = devices.size
 
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val txtDeviceName: TextView = itemView.findViewById(R.id.txtDeviceName)
@@ -47,8 +54,13 @@ class PairedDeviceAdapter(
         private val imgIcon: ImageView = itemView.findViewById(R.id.imgDeviceIcon)
 
         fun bind(device: PairedDevice) {
+            val ctx = itemView.context
             txtDeviceName.text = device.name
-            txtStatus.text = device.lastIp.ifEmpty { device.deviceId }
+            val statusLabel = ctx.getString(
+                if (device.isConnected) R.string.paired_status_connected else R.string.paired_status_disconnected
+            )
+            val ipOrId = device.lastIp.ifEmpty { device.deviceId }
+            txtStatus.text = if (ipOrId.isNotEmpty()) "$ipOrId · $statusLabel" else statusLabel
 
             if (device.isTv) {
                 imgIcon.setImageResource(R.drawable.ic_tv)
@@ -57,15 +69,15 @@ class PairedDeviceAdapter(
             }
 
             val iconColor = if (device.isConnected) {
-                android.graphics.Color.parseColor("#4ADE80") // Green when connected
+                za.kilowatch.ultimatefilemanager.settings.ColorblindPalette.statusSuccess(ctx)
             } else {
-                android.graphics.Color.parseColor("#EF5350") // Red when disconnected
+                za.kilowatch.ultimatefilemanager.settings.ColorblindPalette.statusError(ctx)
             }
             imgIcon.imageTintList = android.content.res.ColorStateList.valueOf(iconColor)
 
-            txtStatus.setTextColor(itemView.context.getColor(
-                if (isTvLayout) R.color.tv_text_secondary else R.color.mobile_text_secondary
-            ))
+            if (!isTvLayout) {
+                txtStatus.setTextColor(ctx.getColor(R.color.mobile_text_secondary))
+            }
 
             if (device.isConnected) {
                 btnConnect.setText(R.string.disconnect)
@@ -74,6 +86,7 @@ class PairedDeviceAdapter(
                 btnConnect.setText(R.string.connect)
                 (btnConnect as? com.google.android.material.button.MaterialButton)?.setIconResource(R.drawable.ic_check_circle)
             }
+            btnConnect.isSelected = device.isConnected
 
             btnConnect.setOnClickListener {
                 onConnectClick(device, !device.isConnected)

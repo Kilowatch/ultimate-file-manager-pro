@@ -10999,6 +10999,42 @@ Borrar dibujo
     <string name="drawing_mode">
 Modo de dibujo
 </string>
+    <string name="draw_thickness_thin">
+Delgado
+</string>
+    <string name="draw_thickness_medium">
+Medio
+</string>
+    <string name="draw_thickness_thick">
+Grueso
+</string>
+    <string name="draw_color_swatch">
+Dibujar color %1$d
+</string>
+    <string name="edit_tool_done">
+Hecho
+</string>
+    <string name="edit_tool_undo">
+Deshacer
+</string>
+    <string name="edit_tool_cancel">
+Cancelar
+</string>
+    <string name="edit_mode_exit">
+Hecho
+</string>
+    <string name="edit_tool_discard_title">
+¿Descartar cambios?
+</string>
+    <string name="edit_tool_discard_message">
+Tiene cambios no confirmados en esta herramienta. ¿Descartarlos?
+</string>
+    <string name="edit_tool_discard_confirm">
+Desechar
+</string>
+    <string name="edit_tool_keep_editing">
+Sigue editando
+</string>
     <string name="image_saved">
 Imagen guardada: %1$s
 </string>

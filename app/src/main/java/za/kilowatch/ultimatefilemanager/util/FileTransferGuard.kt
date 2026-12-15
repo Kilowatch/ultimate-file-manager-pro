@@ -18,30 +18,22 @@ object FileTransferGuard {
     const val TAG = "FileTransferGuard"
 
     /**
-     * Performs a file copy with zero-byte detection and auto-retry.
+     * Performs a file copy with exact byte-length verification and auto-retry.
      *
      * After each invocation of [doCopy] the [verifyDestSize] lambda is called.
-     * If the destination size is ≤ 0 the copy is retried up to [MAX_RETRIES]
-     * additional times with [RETRY_DELAY_MS] between attempts.
+     * When [sourceSize] > 0, requires `destSize == sourceSize` (or accepts unknown
+     * `-1L` only when [allowUnknownDestSize] is `true`, e.g. cloud providers whose
+     * metadata propagation is delayed). Retries up to [MAX_RETRIES] additional times
+     * with [RETRY_DELAY_MS] between attempts.
      *
      * Edge case: if [sourceSize] is ≤ 0 (the source file itself is empty),
      * no retry is performed — the copy runs once and succeeds immediately.
-     * This prevents pointless retries on genuinely empty files.
-     *
-     * @param sourceName   Human-readable name for logging (file name or path).
-     * @param sourceSize   Size of the source file in bytes.
-     *                     When ≤ 0 the retry loop is skipped entirely.
-     * @param verifyDestSize Suspended function returning the destination file size
-     *                       in bytes, or ≤ 0 if the destination does not exist.
-     * @param doCopy       The actual copy operation. May be called multiple times.
-     *                     Each invocation must overwrite the destination completely.
-     * @return `true` if the destination exists and is > 0 bytes after the operation.
-     *         `false` if all retries were exhausted and the destination is still 0 bytes.
      */
     suspend fun guardedCopy(
         sourceName: String,
         sourceSize: Long,
         verifyDestSize: suspend () -> Long,
+        allowUnknownDestSize: Boolean = false,
         doCopy: suspend () -> Unit
     ): Boolean {
         // Edge case: source is also 0 bytes → skip retry, accept empty file as-is
@@ -51,24 +43,28 @@ object FileTransferGuard {
         }
 
         var attempt = 0
+        val maxAttempts = MAX_RETRIES + 1
         while (true) {
             attempt++
             doCopy()
             val destSize = try {
                 verifyDestSize()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
-                Log.w(TAG, "verifyDestSize threw for '$sourceName' (attempt $attempt): ${e.message}")
+                Log.w(TAG, "verifyDestSize threw for '$sourceName' (attempt $attempt/$maxAttempts): ${e.message}")
                 -1L
             }
 
-            if (destSize > 0) return true   // Success
+            if (destSize == sourceSize) return true   // Exact byte-count match
+            if (allowUnknownDestSize && destSize < 0L) return true // Cloud provider size unavailable
 
-            Log.w(TAG, "Zero-byte copy detected for '$sourceName' " +
-                       "(attempt $attempt/$MAX_RETRIES, destSize=$destSize)")
+            Log.w(TAG, "Incomplete/size-mismatch copy detected for '$sourceName' " +
+                       "(attempt $attempt/$maxAttempts, destSize=$destSize, expected=$sourceSize)")
 
-            if (attempt > MAX_RETRIES) {
-                Log.e(TAG, "All $MAX_RETRIES retries exhausted for '$sourceName', " +
-                           "file remains 0 bytes")
+            if (attempt >= maxAttempts) {
+                Log.e(TAG, "All $MAX_RETRIES retries exhausted for '$sourceName' " +
+                           "(destSize=$destSize, expected=$sourceSize)")
                 return false  // All retries exhausted
             }
 
@@ -79,8 +75,8 @@ object FileTransferGuard {
     /**
      * Verifies it is safe to delete the source file in a move/cut operation.
      *
-     * The source file MUST NOT be deleted if the destination is 0 bytes — doing
-     * so would permanently lose the file's data.
+     * The source file MUST NOT be deleted if the destination is 0 bytes or truncated
+     * relative to [sourceSize] — doing so would permanently lose the file's data.
      *
      * The only exception is when the source file itself is also 0 bytes: deleting
      * an empty source file does not lose any data.
@@ -88,21 +84,28 @@ object FileTransferGuard {
      * @param destSize   Size of the destination file in bytes.
      * @param sourceSize Size of the source file in bytes (default -1 = unknown).
      * @param sourceName Human-readable name for logging.
-     * @return `true` if the source can be safely deleted (dest > 0 or source is empty).
-     *         `false` if deletion should be blocked (dest is 0 bytes, source has data).
+     * @return `true` if the source can be safely deleted (exact size match when sourceSize > 0,
+     *         dest > 0 when sourceSize is unknown, or both empty).
+     *         `false` if deletion should be blocked.
      */
     fun requireSourceSafeToDelete(
         destSize: Long,
         sourceSize: Long = -1L,
         sourceName: String = ""
     ): Boolean {
-        if (destSize > 0) return true
-        if (sourceSize == 0L) {
+        if (sourceSize > 0L) {
+            if (destSize == sourceSize) return true
+            Log.e(TAG, "BLOCKED deletion of source '$sourceName' — destination size mismatch " +
+                        "(destSize=$destSize, sourceSize=$sourceSize)")
+            return false
+        }
+        if (destSize > 0L) return true
+        if (sourceSize == 0L && destSize == 0L) {
             // Source file is empty too — deleting it doesn't lose data
             Log.w(TAG, "Source '$sourceName' is also 0 bytes, allowing deletion")
             return true
         }
-        Log.e(TAG, "BLOCKED deletion of source '$sourceName' — destination is 0 bytes " +
+        Log.e(TAG, "BLOCKED deletion of source '$sourceName' — destination is invalid/0 bytes " +
                     "(destSize=$destSize, sourceSize=$sourceSize)")
         return false
     }

@@ -179,7 +179,8 @@
         "player_lyrics_badge_sidecar": "115021a21d5ae06693a24c2304e84201c0d44a0327b5b763da073a7a4663421a",
         "player_lyrics_size_medium": "8e588cd187741f1cd76f5fab77b7208782a8c21d764ce7d7a4cf3ac4e0968873",
         "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14",
-        "dup_details_size_exact": "5f277ba1a8113cbd6d1be3349510411bb4aa50c6dcd15c7043c60c67136b847e"
+        "dup_details_size_exact": "5f277ba1a8113cbd6d1be3349510411bb4aa50c6dcd15c7043c60c67136b847e",
+        "draw_thickness_medium": "8e588cd187741f1cd76f5fab77b7208782a8c21d764ce7d7a4cf3ac4e0968873"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1474,7 +1475,8 @@
         "player_lyrics_badge_sidecar": "115021a21d5ae06693a24c2304e84201c0d44a0327b5b763da073a7a4663421a",
         "player_lyrics_size_medium": "8e588cd187741f1cd76f5fab77b7208782a8c21d764ce7d7a4cf3ac4e0968873",
         "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14",
-        "dup_details_size_exact": "5f277ba1a8113cbd6d1be3349510411bb4aa50c6dcd15c7043c60c67136b847e"
+        "dup_details_size_exact": "5f277ba1a8113cbd6d1be3349510411bb4aa50c6dcd15c7043c60c67136b847e",
+        "draw_thickness_medium": "8e588cd187741f1cd76f5fab77b7208782a8c21d764ce7d7a4cf3ac4e0968873"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1884,7 +1886,8 @@
         "player_lyrics_badge_sidecar": "115021a21d5ae06693a24c2304e84201c0d44a0327b5b763da073a7a4663421a",
         "player_lyrics_size_medium": "8e588cd187741f1cd76f5fab77b7208782a8c21d764ce7d7a4cf3ac4e0968873",
         "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14",
-        "dup_method_content_hash": "df8ca29e9fa4f5c2d8716fca1ba3df93186e449d371bf5173069e3132ebbd79c"
+        "dup_method_content_hash": "df8ca29e9fa4f5c2d8716fca1ba3df93186e449d371bf5173069e3132ebbd79c",
+        "draw_thickness_medium": "8e588cd187741f1cd76f5fab77b7208782a8c21d764ce7d7a4cf3ac4e0968873"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",

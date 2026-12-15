@@ -236,6 +236,14 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- Draw Style Bar (TV) -->
+    <include
+        layout="@layout/layout_draw_style_bar_tv"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="88dp" />
+
     <!-- Text Annotation Style Bar (TV) -->
     <include
         layout="@layout/layout_text_style_bar_tv"
@@ -257,6 +265,19 @@
         android:background="#CC000000"
         android:elevation="4dp"
         android:visibility="gone">
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none"
+            android:overScrollMode="never">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
         <!-- Pan Left -->
         <LinearLayout
@@ -507,7 +528,7 @@
             android:clickable="true"
             android:focusable="true"
             android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_button"
+            android:background="@drawable/selector_tv_button_tool_green"
             android:visibility="gone">
 
             <ImageView
@@ -546,7 +567,7 @@
             android:clickable="true"
             android:focusable="true"
             android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_button"
+            android:background="@drawable/selector_tv_button_tool_green"
             android:visibility="gone">
 
             <ImageView
@@ -585,7 +606,7 @@
             android:clickable="true"
             android:focusable="true"
             android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_button"
+            android:background="@drawable/selector_tv_button_tool_green"
             android:visibility="gone">
 
             <ImageView
@@ -624,7 +645,7 @@
             android:clickable="true"
             android:focusable="true"
             android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn"
+            android:background="@drawable/selector_tv_button_save_state"
             android:visibility="gone">
 
             <ImageView
@@ -634,7 +655,7 @@
                 android:importantForAccessibility="no"
                 android:duplicateParentState="true"
                 android:focusable="false"
-                app:tint="@color/tv_button_text_selector" />
+                app:tint="@color/tv_button_text_white_selector" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -646,7 +667,7 @@
                 android:duplicateParentState="true"
                 android:importantForAccessibility="no"
                 android:focusable="false"
-                android:textColor="@color/tv_button_text_selector" />
+                android:textColor="@color/tv_button_text_white_selector" />
         </LinearLayout>
 
         <!-- Rename (TV Control Bar) -->
@@ -807,6 +828,161 @@
                 android:textSize="24sp"
                 android:textStyle="bold" />
         </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btnEditToolUndoTv"
+            android:layout_width="wrap_content"
+            android:layout_height="64dp"
+            android:minWidth="68dp"
+            android:paddingHorizontal="10dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:layout_marginStart="8dp"
+            android:contentDescription="@string/edit_tool_undo"
+            android:clickable="true"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            android:background="@drawable/selector_tv_button"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_undo"
+                android:importantForAccessibility="no"
+                android:duplicateParentState="true"
+                android:focusable="false"
+                app:tint="@color/tv_button_text_selector" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/edit_tool_undo"
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:focusable="false"
+                android:textColor="@color/tv_button_text_selector" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btnEditToolCancelTv"
+            android:layout_width="wrap_content"
+            android:layout_height="64dp"
+            android:minWidth="68dp"
+            android:paddingHorizontal="10dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:layout_marginStart="8dp"
+            android:contentDescription="@string/edit_tool_cancel"
+            android:clickable="true"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            android:background="@drawable/selector_tv_button"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_close"
+                android:importantForAccessibility="no"
+                android:duplicateParentState="true"
+                android:focusable="false"
+                app:tint="@color/tv_button_text_selector" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/edit_tool_cancel"
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:focusable="false"
+                android:textColor="@color/tv_button_text_selector" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btnEditToolDoneTv"
+            android:layout_width="wrap_content"
+            android:layout_height="64dp"
+            android:minWidth="68dp"
+            android:paddingHorizontal="10dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:layout_marginStart="8dp"
+            android:contentDescription="@string/edit_tool_done"
+            android:clickable="true"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            android:background="@drawable/selector_tv_button_tool_green"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_check"
+                android:importantForAccessibility="no"
+                android:duplicateParentState="true"
+                android:focusable="false"
+                app:tint="@color/tv_button_text_white_selector" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/edit_tool_done"
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:focusable="false"
+                android:textColor="@color/tv_button_text_white_selector" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btnExitEditModeTv"
+            android:layout_width="wrap_content"
+            android:layout_height="64dp"
+            android:minWidth="68dp"
+            android:paddingHorizontal="10dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:layout_marginStart="8dp"
+            android:contentDescription="@string/edit_mode_exit"
+            android:clickable="true"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            android:background="@drawable/selector_tv_button"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_check"
+                android:importantForAccessibility="no"
+                android:duplicateParentState="true"
+                android:focusable="false"
+                app:tint="@color/tv_button_text_selector" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/edit_mode_exit"
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:focusable="false"
+                android:textColor="@color/tv_button_text_selector" />
+        </LinearLayout>
+
+            </LinearLayout>
+        </HorizontalScrollView>
 
     </LinearLayout>
 
