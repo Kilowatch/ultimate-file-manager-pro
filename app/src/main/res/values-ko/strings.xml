@@ -16527,6 +16527,9 @@ USB 드라이브 연결이 끊어졌습니다. 내부 저장소로 전환했습�
     <string name="twin_window_storage_unavailable_exit">
 저장소 연결이 해제되었습니다. 메인 메뉴로 돌아갑니다.
 </string>
+    <string name="twin_window_resize_handle_desc">
+창 크기를 조정하려면 드래그하세요. 재설정하려면 두 번 탭하세요.
+</string>
     <string name="cd_safely_remove">
 드라이브를 안전하게 제거
 </string>

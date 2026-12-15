@@ -54,6 +54,57 @@ object TwinWindowPreferenceManager {
         }
     }
 
+    private const val KEY_HORIZONTAL_SPLIT_RATIO = "horizontal_split_ratio"
+    private const val KEY_VERTICAL_SPLIT_RATIO = "vertical_split_ratio"
+
+    @Volatile
+    private var cachedHorizontalRatio: Float? = null
+
+    @Volatile
+    private var cachedVerticalRatio: Float? = null
+
+    /**
+     * Returns the saved Twin Window split ratio for the given layout mode
+     * (`false` = horizontal top/bottom height ratio, `true` = vertical left/right width ratio),
+     * clamped to `[0.10f, 0.90f]`. Defaults to `0.5f`.
+     */
+    fun getSplitRatio(context: Context, isVertical: Boolean): Float {
+        val cached = if (isVertical) cachedVerticalRatio else cachedHorizontalRatio
+        if (cached != null) {
+            return za.kilowatch.ultimatefilemanager.storage.TwinWindowSplitPolicy.clampRatio(cached)
+        }
+        val key = if (isVertical) KEY_VERTICAL_SPLIT_RATIO else KEY_HORIZONTAL_SPLIT_RATIO
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val raw = try {
+            prefs.getFloat(key, za.kilowatch.ultimatefilemanager.storage.TwinWindowSplitPolicy.DEFAULT_RATIO)
+        } catch (_: ClassCastException) {
+            za.kilowatch.ultimatefilemanager.storage.TwinWindowSplitPolicy.DEFAULT_RATIO
+        }
+        return za.kilowatch.ultimatefilemanager.storage.TwinWindowSplitPolicy.clampRatio(raw)
+    }
+
+    /**
+     * Persists the Twin Window split ratio for the given layout mode, clamped to `[0.10f, 0.90f]`.
+     */
+    fun setSplitRatio(context: Context, isVertical: Boolean, ratio: Float) {
+        val key = if (isVertical) KEY_VERTICAL_SPLIT_RATIO else KEY_HORIZONTAL_SPLIT_RATIO
+        val clamped = za.kilowatch.ultimatefilemanager.storage.TwinWindowSplitPolicy.clampRatio(ratio)
+        if (isVertical) {
+            cachedVerticalRatio = clamped
+        } else {
+            cachedHorizontalRatio = clamped
+        }
+        editAsync(context) {
+            putFloat(key, clamped)
+        }
+    }
+
+    /** Clears in-memory split ratio cache (intended for unit tests). */
+    internal fun clearSplitRatioCacheForTest() {
+        cachedHorizontalRatio = null
+        cachedVerticalRatio = null
+    }
+
     private const val KEY_DEFAULT_STARTUP = "is_default_startup"
 
     /** Returns true when the user has enabled Twin Window as the default startup screen. */

@@ -145,6 +145,8 @@ class TwinWindowActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        guidelineAnimator?.cancel()
+        guidelineAnimator = null
         FileClipboard.removeListener(clipboardListener)
         volumeReceiver?.let {
             try {
@@ -206,8 +208,8 @@ class TwinWindowActivity : AppCompatActivity() {
 
     private var selectedPaneIndex: Int = 1 // 1 or 2
 
-    private enum class SwipeState { SPLIT, TOP_MIN, BOTTOM_MIN }
-    private var currentState = SwipeState.SPLIT
+    private var isVerticalSplitMode: Boolean = false
+    private var guidelineAnimator: android.animation.ValueAnimator? = null
     private var currentTransferConnection: AutoCloseable? = null // raw TCP connection — close() kills SMB socket instantly
 
     private val storagePickerLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -259,6 +261,7 @@ class TwinWindowActivity : AppCompatActivity() {
         
         val isTv = DeviceUtils.isTvDevice(this)
         val isVerticalSplit = za.kilowatch.ultimatefilemanager.settings.TwinWindowPreferenceManager.isVerticalSplit(this)
+        isVerticalSplitMode = isVerticalSplit
 
         val layoutId = if (isTv && isVerticalSplit) {
             R.layout.activity_twin_window_tv
@@ -270,6 +273,12 @@ class TwinWindowActivity : AppCompatActivity() {
             R.layout.activity_twin_window
         }
         setContentView(layoutId)
+
+        if (!isTv) {
+            val savedRatio = za.kilowatch.ultimatefilemanager.settings.TwinWindowPreferenceManager.getSplitRatio(this, isVerticalSplit)
+            applyGuidelineRatioImmediate(savedRatio)
+            setupDividerResize(isVerticalSplit)
+        }
 
         val root = findViewById<View>(android.R.id.content)
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
@@ -283,6 +292,7 @@ class TwinWindowActivity : AppCompatActivity() {
             val pane1 = findViewById<View>(p1Id)
             val pane2 = findViewById<View>(p2Id)
             val divider = findViewById<View>(R.id.divider)
+            val dividerHandle = findViewById<View>(R.id.dividerHandle)
 
             if (imeVisible && pane1 != null && pane2 != null && divider != null) {
                 val focus = currentFocus
@@ -290,10 +300,12 @@ class TwinWindowActivity : AppCompatActivity() {
                     if (isViewInPane(focus, pane2)) {
                         pane1.visibility = View.GONE
                         divider.visibility = View.GONE
+                        dividerHandle?.visibility = View.GONE
                         pane2.visibility = View.VISIBLE
                     } else if (isViewInPane(focus, pane1)) {
                         pane2.visibility = View.GONE
                         divider.visibility = View.GONE
+                        dividerHandle?.visibility = View.GONE
                         pane1.visibility = View.VISIBLE
                     }
                 }
@@ -301,6 +313,7 @@ class TwinWindowActivity : AppCompatActivity() {
                 pane1.visibility = View.VISIBLE
                 pane2.visibility = View.VISIBLE
                 divider.visibility = View.VISIBLE
+                dividerHandle?.visibility = View.VISIBLE
             }
             
             insets
@@ -370,16 +383,6 @@ class TwinWindowActivity : AppCompatActivity() {
             p2Type == "apps"                         -> setupAppPane(2)
             p2Type == "local" && p2PathValid          -> setupLocalPane(2, p2Path!!, p2Label ?: defaultPane2.second, if (p2InitValid) p2InitialPath else "", requestInitialFocus = false)
             else                                     -> setupLocalPane(2, defaultPane2.first, defaultPane2.second, "", requestInitialFocus = false)
-        }
-
-        if (!DeviceUtils.isTvDevice(this)) {
-            supportFragmentManager.registerFragmentLifecycleCallbacks(object : androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
-                override fun onFragmentViewCreated(fm: androidx.fragment.app.FragmentManager, f: Fragment, v: View, savedInstanceState: Bundle?) {
-                    if (f is FileBrowserFragment || f is NetworkBrowserFragment || f is AppBrowserFragment) {
-                        attachSwipeListener(f)
-                    }
-                }
-            }, false)
         }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -826,11 +829,20 @@ class TwinWindowActivity : AppCompatActivity() {
 
     private fun expandPane(paneIndex: Int) {
         val targetPercent = if (paneIndex == 1) 1f else 0f
+        findViewById<View>(R.id.dividerHandle)?.visibility = View.GONE
+        findViewById<View>(R.id.divider)?.visibility = View.GONE
         animateGuideline(targetPercent)
     }
 
     private fun collapsePanes() {
-        animateGuideline(0.5f)
+        findViewById<View>(R.id.divider)?.visibility = View.VISIBLE
+        findViewById<View>(R.id.dividerHandle)?.visibility = View.VISIBLE
+        val target = if (!DeviceUtils.isTvDevice(this)) {
+            za.kilowatch.ultimatefilemanager.settings.TwinWindowPreferenceManager.getSplitRatio(this, isVerticalSplitMode)
+        } else {
+            TwinWindowSplitPolicy.DEFAULT_RATIO
+        }
+        animateGuideline(target)
     }
 
     /**
@@ -995,17 +1007,39 @@ class TwinWindowActivity : AppCompatActivity() {
         }
     }
 
+    private fun applyGuidelineRatioImmediate(ratio: Float) {
+        val guideline = findViewById<Guideline>(R.id.splitGuideline) ?: return
+        val params = guideline.layoutParams as? ConstraintLayout.LayoutParams ?: return
+        params.guidePercent = ratio
+        guideline.layoutParams = params
+    }
+
     private fun animateGuideline(targetPercent: Float) {
         val guideline = findViewById<Guideline>(R.id.splitGuideline) ?: return
-        val params = guideline.layoutParams as ConstraintLayout.LayoutParams
+        guidelineAnimator?.cancel()
+        val params = guideline.layoutParams as? ConstraintLayout.LayoutParams ?: return
         val start = params.guidePercent
         val animator = android.animation.ValueAnimator.ofFloat(start, targetPercent)
         animator.duration = 300
         animator.addUpdateListener { anim ->
-            val p = guideline.layoutParams as ConstraintLayout.LayoutParams
+            val p = guideline.layoutParams as? ConstraintLayout.LayoutParams ?: return@addUpdateListener
             p.guidePercent = anim.animatedValue as Float
             guideline.layoutParams = p
         }
+        animator.addListener(object : android.animation.AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: android.animation.Animator) {
+                if (guidelineAnimator === animator) {
+                    guidelineAnimator = null
+                }
+            }
+
+            override fun onAnimationCancel(animation: android.animation.Animator) {
+                if (guidelineAnimator === animator) {
+                    guidelineAnimator = null
+                }
+            }
+        })
+        guidelineAnimator = animator
         animator.start()
     }
 
@@ -1049,37 +1083,95 @@ class TwinWindowActivity : AppCompatActivity() {
         return if (index == 1) getPane1() else getPane2()
     }
 
-    private fun attachSwipeListener(fragment: Fragment) {
-        val header = fragment.view?.findViewById<View>(R.id.headerLayout) ?: return
-        val isVerticalSplit = za.kilowatch.ultimatefilemanager.settings.TwinWindowPreferenceManager.isVerticalSplit(this)
+    private fun setupDividerResize(isVerticalSplit: Boolean) {
+        val handle = findViewById<View>(R.id.dividerHandle) ?: return
+        val guideline = findViewById<Guideline>(R.id.splitGuideline) ?: return
+        val container = guideline.parent as? View ?: return
+        val touchSlop = android.view.ViewConfiguration.get(this).scaledTouchSlop
+        val minPanePx = (56 * resources.displayMetrics.density).toInt()
 
-        header.setOnTouchListener(object : View.OnTouchListener {
-            private var startX = 0f
-            private var startY = 0f
-            private val minSwipeDistance = 100f // Slightly more for better feel
+        var suppressDragForGesture = false
+        val gestureDetector = android.view.GestureDetector(
+            this,
+            object : android.view.GestureDetector.SimpleOnGestureListener() {
+                override fun onDoubleTap(e: MotionEvent): Boolean {
+                    suppressDragForGesture = true
+                    animateGuideline(TwinWindowSplitPolicy.DEFAULT_RATIO)
+                    za.kilowatch.ultimatefilemanager.settings.TwinWindowPreferenceManager.setSplitRatio(
+                        this@TwinWindowActivity,
+                        isVerticalSplit,
+                        TwinWindowSplitPolicy.DEFAULT_RATIO
+                    )
+                    return true
+                }
+            }
+        )
+
+        handle.setOnTouchListener(object : View.OnTouchListener {
+            private var startCoord = 0f
+            private var startRatio = TwinWindowSplitPolicy.DEFAULT_RATIO
+            private var isDragging = false
 
             override fun onTouch(v: View, event: MotionEvent): Boolean {
-                when (event.action) {
+                if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                    suppressDragForGesture = false
+                }
+                if (gestureDetector.onTouchEvent(event)) {
+                    isDragging = false
+                    return true
+                }
+                if (suppressDragForGesture) {
+                    if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                        suppressDragForGesture = false
+                        v.parent?.requestDisallowInterceptTouchEvent(false)
+                    }
+                    return true
+                }
+
+                when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
-                        startX = event.rawX
-                        startY = event.rawY
+                        guidelineAnimator?.cancel()
+                        startCoord = if (isVerticalSplit) event.rawX else event.rawY
+                        startRatio = (guideline.layoutParams as? ConstraintLayout.LayoutParams)?.guidePercent
+                            ?: TwinWindowSplitPolicy.DEFAULT_RATIO
+                        isDragging = false
+                        v.parent?.requestDisallowInterceptTouchEvent(true)
                         return true
                     }
-                    MotionEvent.ACTION_UP -> {
-                        if (isVerticalSplit) {
-                            val endX = event.rawX
-                            val deltaX = endX - startX
-                            if (abs(deltaX) > minSwipeDistance) {
-                                if (deltaX > 0) onSwipeDown() else onSwipeUp() // onSwipeDown pushes guide to right (expands left), up pushes to left
-                            }
-                        } else {
-                            val endY = event.rawY
-                            val deltaY = endY - startY
-                            if (abs(deltaY) > minSwipeDistance) {
-                                if (deltaY > 0) onSwipeDown() else onSwipeUp()
-                            }
+                    MotionEvent.ACTION_MOVE -> {
+                        val currentCoord = if (isVerticalSplit) event.rawX else event.rawY
+                        val deltaPx = currentCoord - startCoord
+                        if (!isDragging && abs(deltaPx) > touchSlop) {
+                            isDragging = true
                         }
-                        v.performClick()
+                        if (isDragging) {
+                            val containerSize = if (isVerticalSplit) container.width else container.height
+                            val (minRatio, maxRatio) = TwinWindowSplitPolicy.computeBounds(containerSize, minPanePx)
+                            val newRatio = TwinWindowSplitPolicy.applyDragDelta(
+                                startRatio = startRatio,
+                                deltaPx = deltaPx,
+                                containerSizePx = containerSize,
+                                minRatio = minRatio,
+                                maxRatio = maxRatio
+                            )
+                            applyGuidelineRatioImmediate(newRatio)
+                        }
+                        return true
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        v.parent?.requestDisallowInterceptTouchEvent(false)
+                        if (isDragging) {
+                            val finalRatio = (guideline.layoutParams as? ConstraintLayout.LayoutParams)?.guidePercent
+                                ?: TwinWindowSplitPolicy.DEFAULT_RATIO
+                            za.kilowatch.ultimatefilemanager.settings.TwinWindowPreferenceManager.setSplitRatio(
+                                this@TwinWindowActivity,
+                                isVerticalSplit,
+                                finalRatio
+                            )
+                            isDragging = false
+                        } else if (event.actionMasked == MotionEvent.ACTION_UP) {
+                            v.performClick()
+                        }
                         return true
                     }
                 }
@@ -1088,47 +1180,23 @@ class TwinWindowActivity : AppCompatActivity() {
         })
     }
 
-    private fun onSwipeDown() {
-        val nextState = when (currentState) {
-            SwipeState.SPLIT -> SwipeState.BOTTOM_MIN
-            SwipeState.TOP_MIN -> SwipeState.SPLIT
-            else -> currentState
-        }
-        applyState(nextState)
-    }
-
-    private fun onSwipeUp() {
-        val nextState = when (currentState) {
-            SwipeState.SPLIT -> SwipeState.TOP_MIN
-            SwipeState.BOTTOM_MIN -> SwipeState.SPLIT
-            else -> currentState
-        }
-        applyState(nextState)
-    }
-
-    private fun applyState(state: SwipeState) {
-        if (state == currentState) return
-        currentState = state
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (DeviceUtils.isTvDevice(this)) return
         val guideline = findViewById<Guideline>(R.id.splitGuideline) ?: return
-        
-        val percent = when (state) {
-            SwipeState.SPLIT -> 0.5f
-            SwipeState.TOP_MIN -> 0.1f // ~Toolbar height
-            SwipeState.BOTTOM_MIN -> 0.9f // ~Toolbar height from bottom
+        val container = guideline.parent as? View ?: return
+        container.post {
+            if (isFinishing || isDestroyed) return@post
+            val current = (guideline.layoutParams as? ConstraintLayout.LayoutParams)?.guidePercent ?: return@post
+            if (current <= 0f || current >= 1f) return@post
+            val containerSize = if (isVerticalSplitMode) container.width else container.height
+            val minPanePx = (56 * resources.displayMetrics.density).toInt()
+            val (minRatio, maxRatio) = TwinWindowSplitPolicy.computeBounds(containerSize, minPanePx)
+            val clamped = TwinWindowSplitPolicy.clampRatio(current, minRatio, maxRatio)
+            if (clamped != current) {
+                applyGuidelineRatioImmediate(clamped)
+            }
         }
-        
-        // Animate guideline
-        val params = guideline.layoutParams as ConstraintLayout.LayoutParams
-        val start = params.guidePercent
-        
-        val animator = android.animation.ValueAnimator.ofFloat(start, percent)
-        animator.duration = 300
-        animator.addUpdateListener { anim ->
-            val p = guideline.layoutParams as ConstraintLayout.LayoutParams
-            p.guidePercent = anim.animatedValue as Float
-            guideline.layoutParams = p
-        }
-        animator.start()
     }
 
     private fun launchStoragePicker() {

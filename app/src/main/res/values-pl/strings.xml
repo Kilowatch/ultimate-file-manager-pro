@@ -6131,6 +6131,9 @@ Ustawienia gracza
          No %s placeholder: unlike Tab mode there is no user-facing title for a pane to name. -->
     <string name="twin_window_storage_unavailable_closed">Panel zamknięty — jego nośnik został odłączony.</string>
     <string name="twin_window_storage_unavailable_exit">Nośnik został odłączony. Powrót do menu głównego.</string>
+    <string name="twin_window_resize_handle_desc">
+Przeciągnij, aby zmienić rozmiar okienek, kliknij dwukrotnie, aby zresetować
+</string>
     <string name="cd_safely_remove">Bezpiecznie usuń dysk</string>
     <string name="mock_usb_title">Dysk USB (symulowany OTG)</string>
     <string name="mock_usb_subtitle">Pamięć USB OTG (symulacja / test)</string>

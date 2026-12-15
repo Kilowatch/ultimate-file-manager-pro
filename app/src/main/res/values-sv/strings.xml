@@ -16504,6 +16504,9 @@ Rutan stängdes — dess lagring kopplades bort.
     <string name="twin_window_storage_unavailable_exit">
 Lagring frånkopplad. Återgår till huvudmenyn.
 </string>
+    <string name="twin_window_resize_handle_desc">
+Dra för att ändra storlek på rutor, dubbeltryck för att återställa
+</string>
     <string name="cd_safely_remove">
 Ta bort enheten säkert
 </string>

@@ -16527,6 +16527,9 @@ USB-накопитель отключён. Переключено на внут�
     <string name="twin_window_storage_unavailable_exit">
 Накопитель отключён. Возврат в главное меню.
 </string>
+    <string name="twin_window_resize_handle_desc">
+Перетащите, чтобы изменить размер панелей, дважды коснитесь, чтобы сбросить настройки.
+</string>
     <string name="cd_safely_remove">
 Безопасно извлечь диск
 </string>

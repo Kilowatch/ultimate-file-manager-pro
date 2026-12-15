@@ -16526,6 +16526,9 @@ USB ड्राइव डिस्कनेक्ट हो गया। आं
     <string name="twin_window_storage_unavailable_exit">
 स्टोरेज डिस्कनेक्ट हो गया। मुख्य मेनू पर लौट रहे हैं।
 </string>
+    <string name="twin_window_resize_handle_desc">
+पैन का आकार बदलने के लिए खींचें, रीसेट करने के लिए डबल-टैप करें
+</string>
     <string name="cd_safely_remove">
 ड्राइव को सुरक्षित रूप से निकालें
 </string>

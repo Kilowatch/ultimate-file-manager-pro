@@ -43,4 +43,26 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <!-- Centered Drag Handle for Dynamic Height Resizing -->
+    <FrameLayout
+        android:id="@+id/dividerHandle"
+        android:layout_width="96dp"
+        android:layout_height="48dp"
+        android:clickable="true"
+        android:focusable="false"
+        android:elevation="4dp"
+        android:contentDescription="@string/twin_window_resize_handle_desc"
+        app:layout_constraintTop_toTopOf="@id/splitGuideline"
+        app:layout_constraintBottom_toBottomOf="@id/splitGuideline"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <View
+            android:layout_width="44dp"
+            android:layout_height="6dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:background="@drawable/bg_edge_menu_handle" />
+    </FrameLayout>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

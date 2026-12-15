@@ -16512,6 +16512,9 @@ Bereich geschlossen — der zugehörige Speicher wurde getrennt.
     <string name="twin_window_storage_unavailable_exit">
 Speicher getrennt. Zurück zum Hauptmenü.
 </string>
+    <string name="twin_window_resize_handle_desc">
+Ziehen Sie, um die Fenstergröße zu ändern, und tippen Sie zweimal, um sie zurückzusetzen
+</string>
     <string name="cd_safely_remove">
 Laufwerk sicher entfernen
 </string>

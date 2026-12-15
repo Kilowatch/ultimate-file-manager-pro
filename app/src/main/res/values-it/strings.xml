@@ -16483,6 +16483,9 @@ Pannello chiuso — il suo archivio è stato disconnesso.
     <string name="twin_window_storage_unavailable_exit">
 Archivio disconnesso. Ritorno al menu principale.
 </string>
+    <string name="twin_window_resize_handle_desc">
+Trascina per ridimensionare i riquadri, tocca due volte per reimpostare
+</string>
     <string name="cd_safely_remove">
 Rimuovi unità in modo sicuro
 </string>

@@ -16503,6 +16503,9 @@ Volet fermé — son stockage a été déconnecté.
     <string name="twin_window_storage_unavailable_exit">
 Stockage déconnecté. Retour au menu principal.
 </string>
+    <string name="twin_window_resize_handle_desc">
+Faites glisser pour redimensionner les volets, appuyez deux fois pour réinitialiser
+</string>
     <string name="cd_safely_remove">
 Retirer le lecteur en toute sécurité
 </string>

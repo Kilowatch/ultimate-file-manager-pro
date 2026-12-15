@@ -16223,6 +16223,9 @@ Paneel gesloten — de opslag is losgekoppeld.
     <string name="twin_window_storage_unavailable_exit">
 Opslag losgekoppeld. Terug naar het Hoofdmenu.
 </string>
+    <string name="twin_window_resize_handle_desc">
+Sleep om de grootte van deelvensters te wijzigen, dubbeltik om te resetten
+</string>
     <string name="cd_safely_remove">
 Schijf veilig verwijderen
 </string>

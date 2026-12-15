@@ -548,8 +548,68 @@ class UFMPlaybackService : Service() {
         return next
     }
 
+    enum class EndOfPlaybackAction {
+        REPLAY_CURRENT,
+        ADVANCE_NEXT,
+        STOP
+    }
+
     fun setSkipAutoplayOnce(value: Boolean) {
         skipAutoplayOnce = value
+    }
+
+    private fun resolveEndOfPlaybackAction(): EndOfPlaybackAction {
+        val autoplayEnabled = AutoplayPreferenceManager.isEnabled(this)
+        return when (repeatMode) {
+            RepeatMode.ONE -> EndOfPlaybackAction.REPLAY_CURRENT
+            RepeatMode.ALL -> {
+                if (skipAutoplayOnce) {
+                    skipAutoplayOnce = false
+                    EndOfPlaybackAction.STOP
+                } else if (queueManager.size > 1) {
+                    EndOfPlaybackAction.ADVANCE_NEXT
+                } else {
+                    EndOfPlaybackAction.REPLAY_CURRENT
+                }
+            }
+            RepeatMode.OFF -> {
+                if (!autoplayEnabled || skipAutoplayOnce) {
+                    skipAutoplayOnce = false
+                    EndOfPlaybackAction.STOP
+                } else if (queueManager.size > 1 && queueManager.currentIndex < queueManager.size - 1) {
+                    EndOfPlaybackAction.ADVANCE_NEXT
+                } else {
+                    EndOfPlaybackAction.STOP
+                }
+            }
+        }
+    }
+
+    private fun stopPlaybackCleanly(positionMs: Long) {
+        pause()
+        abandonAudioFocus()
+        safeStopForeground(true)
+        PlayerStateManager.saveState(
+            this,
+            queueManager.queue,
+            queueManager.currentIndex,
+            positionMs,
+            false, isShuffle, isRepeat
+        )
+    }
+
+    /**
+     * Evaluates end-of-playback rules for an external video engine (e.g. MPV Pro)
+     * using the same repeat, auto-play, and skip-once state as ExoPlayer.
+     */
+    fun handleExternalEnginePlaybackEnded(positionMs: Long = 0L): EndOfPlaybackAction {
+        val action = resolveEndOfPlaybackAction()
+        when (action) {
+            EndOfPlaybackAction.ADVANCE_NEXT -> skipToNext()
+            EndOfPlaybackAction.STOP -> stopPlaybackCleanly(positionMs)
+            EndOfPlaybackAction.REPLAY_CURRENT -> Unit // External engine replays in place
+        }
+        return action
     }
 
     fun getPlayer(): ExoPlayer? = player
@@ -728,9 +788,8 @@ class UFMPlaybackService : Service() {
 
             if (state == Player.STATE_ENDED) {
                 handler.post {
-                    val autoplayEnabled = AutoplayPreferenceManager.isEnabled(this@UFMPlaybackService)
-                    when (repeatMode) {
-                        RepeatMode.ONE -> {
+                    when (resolveEndOfPlaybackAction()) {
+                        EndOfPlaybackAction.REPLAY_CURRENT -> {
                             if (isCurrentLocal) {
                                 p.seekTo(0)
                                 p.play()
@@ -738,59 +797,8 @@ class UFMPlaybackService : Service() {
                                 playCurrent()
                             }
                         }
-                        RepeatMode.ALL -> {
-                            if (skipAutoplayOnce) {
-                                skipAutoplayOnce = false
-                                pause()
-                                abandonAudioFocus()
-                                safeStopForeground(true)
-                                PlayerStateManager.saveState(
-                                    this@UFMPlaybackService,
-                                    queueManager.queue,
-                                    queueManager.currentIndex,
-                                    p.currentPosition,
-                                    false, isShuffle, isRepeat
-                                )
-                            } else if (queueManager.size > 1) {
-                                skipToNext()
-                            } else {
-                                if (isCurrentLocal) {
-                                    p.seekTo(0)
-                                    p.play()
-                                } else {
-                                    playCurrent()
-                                }
-                            }
-                        }
-                        RepeatMode.OFF -> {
-                            if (!autoplayEnabled || skipAutoplayOnce) {
-                                skipAutoplayOnce = false
-                                pause()
-                                abandonAudioFocus()
-                                safeStopForeground(true)
-                                PlayerStateManager.saveState(
-                                    this@UFMPlaybackService,
-                                    queueManager.queue,
-                                    queueManager.currentIndex,
-                                    p.currentPosition,
-                                    false, isShuffle, isRepeat
-                                )
-                            } else if (queueManager.size > 1 && queueManager.currentIndex < queueManager.size - 1) {
-                                skipToNext()
-                            } else {
-                                // Reached the end of playlist with Repeat OFF — stop cleanly
-                                pause()
-                                abandonAudioFocus()
-                                safeStopForeground(true)
-                                PlayerStateManager.saveState(
-                                    this@UFMPlaybackService,
-                                    queueManager.queue,
-                                    queueManager.currentIndex,
-                                    p.currentPosition,
-                                    false, isShuffle, isRepeat
-                                )
-                            }
-                        }
+                        EndOfPlaybackAction.ADVANCE_NEXT -> skipToNext()
+                        EndOfPlaybackAction.STOP -> stopPlaybackCleanly(p.currentPosition)
                     }
                 }
             }

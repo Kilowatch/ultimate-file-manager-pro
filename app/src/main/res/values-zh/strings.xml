@@ -16526,6 +16526,9 @@ USB 驱动器已断开连接。已切换到内部存储。
     <string name="twin_window_storage_unavailable_exit">
 存储已断开连接。正在返回主菜单。
 </string>
+    <string name="twin_window_resize_handle_desc">
+拖动以调整窗格大小，双击以重置
+</string>
     <string name="cd_safely_remove">
 安全移除驱动器
 </string>

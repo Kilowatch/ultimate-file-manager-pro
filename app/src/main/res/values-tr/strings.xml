@@ -16527,6 +16527,9 @@ Bölme kapatıldı — depolama bağlantısı kesildi.
     <string name="twin_window_storage_unavailable_exit">
 Depolama bağlantısı kesildi. Ana Menüye dönülüyor.
 </string>
+    <string name="twin_window_resize_handle_desc">
+Bölmeleri yeniden boyutlandırmak için sürükleyin, sıfırlamak için iki kez dokunun
+</string>
     <string name="cd_safely_remove">
 Sürücüyü güvenle çıkar
 </string>

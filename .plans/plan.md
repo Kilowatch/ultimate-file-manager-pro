@@ -1,100 +1,84 @@
-# Implementation Plan: Recycle Bin Multi-Selection Delete & Restore Fix (Issue #83)
+# Implementation Plan: Dynamic Twin Window Resizing (Mobile & Tablets)
 
 ## Goals
-Resolve [Issue #83](https://github.com/Kilowatch/ultimate-file-manager-pro/issues/83) as specified in [spec.md](file:///F:/Share/UFM/.plans/spec.md) and [clarifications.md](file:///F:/Share/UFM/.plans/clarifications.md) across **Mobile** and **Android TV** and all store flavours (**Google**, **Amazon**, **FOSS / F-Droid**):
-1. Ensure selecting $N$ files in the Recycle Bin (via row tap, icon tap, or checkbox tap) accurately tracks all $N$ IDs in selection state.
-2. Ensure **Delete Permanently** displays the exact selected count $N$ in the confirmation dialog and permanently deletes all $N$ items upon confirmation (or preserves all $N$ selections on cancel).
-3. Ensure **Restore** restores all $N$ selected items reliably.
-4. Track per-item results for batch **Delete Permanently** and **Restore** so partial failures remove succeeded items, keep only failed items selected, and display a `Snackbar` with succeeded and failed counts.
-5. Fix the non-blocking offline-share check in `deleteSelectedPermanently()` so offline network shares block the batch before the confirmation dialog is shown while preserving selection.
-6. Audit and fix Android TV focus/selected/unfocused contrast gaps in `activity_recycle_bin_tv.xml` and `item_recycle_bin_tv.xml`.
+Implement continuous, dynamic resizing of both pane height (horizontal split) and pane width (vertical split) in Twin Window mode on mobile phones and tablets, fulfilling [spec.md](file:///F:/Share/UFM/.plans/spec.md) and [GitHub Issue #86](https://github.com/Kilowatch/ultimate-file-manager-pro/issues/86):
+- Smooth, real-time drag-to-resize via a visible divider handle in both horizontal (`activity_twin_window.xml`) and vertical (`activity_twin_window_vertical.xml`) mobile layouts.
+- Double-tap on the divider handle to animate back to a 50/50 split (`0.5f`).
+- Clamped minimum/maximum bounds (~10%–90%, or minimum usable header size) so both pane headers remain accessible.
+- Independent persistence of horizontal and vertical split ratios in `TwinWindowPreferenceManager` (automatically backed up/restored via `SettingsBackupManager`).
+- Zero impact on Android TV (`activity_twin_window_tv.xml`, `activity_twin_window_horizontal_tv.xml`).
 
 ## Architecture Overview
-The Recycle Bin UI follows a single-Activity (`RecycleBinActivity`), dual-layout (`activity_recycle_bin.xml` / `activity_recycle_bin_tv.xml`), `ListAdapter` (`RecycleBinAdapter`), and singleton repository/manager (`RecycleBinManager` + `RecycleBinDao`) architecture:
-- **Selection State:** `RecycleBinAdapter` owns `selectedIds: MutableSet<Long>` and `selectionMode: Boolean`. Making `checkSelect` non-clickable/non-focusable in `item_recycle_bin.xml` (matching `item_recycle_bin_tv.xml`) and defensively in `RecycleBinAdapter.bind()` ensures every tap on a row or its checkbox routes through `itemView.setOnClickListener` -> `toggleSelection(entity.id)`. Adding `setSelectedIds(ids: Collection<Long>)` and fixing `pruneSelection()`'s `notifyDataSetChanged()` keeps the adapter, selection bar, and TV `state_selected` visuals synchronized.
-- **Batch Operations & Partial Failures:** `RecycleBinManager` gains a pure-Kotlin `BatchOperationResult(succeededIds, failedIds)` return type and `*Detailed` batch methods (`permanentDeleteByIdsDetailed`, `restoreByIdsDetailed`) that catch per-item exceptions individually instead of aborting the whole loop. `RecycleBinActivity` uses these results to either exit selection mode on full success or retain `result.failedIds` in selection mode with a partial-failure `Snackbar`.
-- **Offline Share Pre-Check:** `deleteSelectedPermanently()` awaits the `isShareOnline` check inside a single `lifecycleScope.launch` coroutine *before* inflating/showing the confirmation dialog, matching `restoreSelected()`.
+1. **Pure-Kotlin Split Policy (`TwinWindowSplitPolicy`):**
+   Extract ratio clamping, drag-delta-to-percent conversion, and dynamic min/max bound calculation into a pure-Kotlin object with no Android `Log` or framework dependencies so it can be unit-tested with plain JUnit 4.
+2. **Preference Persistence (`TwinWindowPreferenceManager`):**
+   Add `getSplitRatio(context, isVertical)` and `setSplitRatio(context, isVertical, ratio)` backed by `horizontal_split_ratio` and `vertical_split_ratio` keys in `twin_window_prefs` (using the existing `editAsync` single-thread `commit()` writer). Because `twin_window_prefs` is already registered in `SettingsBackupManager.kt` (lines 269 and 651), backup/restore works automatically without modifying `SettingsBackupManager.kt`.
+3. **Mobile Layouts (`activity_twin_window.xml`, `activity_twin_window_vertical.xml`):**
+   Keep `splitGuideline` and the `2dp` `divider` hairline, and add a centered `dividerHandle` (`FrameLayout` with a compact pill indicator using `@drawable/bg_drag_handle` / `@drawable/bg_edge_menu_handle` and `contentDescription`) constrained to `splitGuideline`. Using a centered pill handle (`96dp × 32dp` for horizontal, `32dp × 96dp` for vertical) provides a generous grab target without blocking the left/right toolbar buttons in `pane2`'s header.
+4. **Touch, Double-Tap, Lifecycle & IME Handling (`TwinWindowActivity.kt`):**
+   - Replace the 3-preset header swipe (`SwipeState`, `attachSwipeListener`, `onSwipeUp`, `onSwipeDown`, `applyState`) on mobile with `setupDividerResize()` attached to `dividerHandle`.
+   - Use `GestureDetector` for `onDoubleTap` (animates to `0.5f` and persists) and raw pointer delta tracking on `ACTION_DOWN` / `ACTION_MOVE` / `ACTION_UP` / `ACTION_CANCEL` for lag-free real-time `splitGuideline` updates, persisting only when the gesture ends.
+   - Restore the saved split ratio on `onCreate` (non-TV) and re-clamp on `onConfigurationChanged` (rotation, tablet/foldable resize).
+   - Update IME visibility listener to also toggle `dividerHandle` visibility alongside `divider`, and update `collapsePanes()` to restore the saved split ratio instead of hardcoding `0.5f`.
 
 ## Files to Create
-### `app/src/test/java/za/kilowatch/ultimatefilemanager/recycle/RecycleBinSelectionAndBatchTest.kt` — Unit tests for selection & batch results
-- **What:** Plain JUnit 4 + Robolectric tests covering `RecycleBinAdapter` selection/checkbox behavior, `pruneSelection`, `setSelectedIds`, and `BatchOperationResult` partial-failure tracking.
-- **Key details:** Verifies that tapping `checkSelect` on `item_recycle_bin.xml` does not desync `selectedIds`, selecting 3 items yields `getSelectedCount() == 3`, and partial failures retain only failed IDs.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TwinWindowSplitPolicy.kt` — Pure split ratio math & clamping
+- **What:** Pure-Kotlin helper computing min/max bounds and clamped drag ratios.
+- **Key details:**
+  - `const val DEFAULT_RATIO = 0.5f`
+  - `const val MIN_RATIO = 0.10f`
+  - `const val MAX_RATIO = 0.90f`
+  - `fun computeBounds(containerSizePx: Int, minPaneSizePx: Int): Pair<Float, Float>` — computes effective `[min, max]` clamped within `[0.10f, 0.45f]` and `[0.55f, 0.90f]` (falls back to `0.10f..0.90f` when `containerSizePx <= 0`).
+  - `fun clampRatio(ratio: Float, minRatio: Float = MIN_RATIO, maxRatio: Float = MAX_RATIO): Float`
+  - `fun applyDragDelta(startRatio: Float, deltaPx: Float, containerSizePx: Int, minRatio: Float = MIN_RATIO, maxRatio: Float = MAX_RATIO): Float`
+
+### `app/src/test/java/za/kilowatch/ultimatefilemanager/storage/TwinWindowSplitPolicyTest.kt` — Plain JUnit 4 unit tests
+- **What:** Unit tests for `TwinWindowSplitPolicy` (bounds calculation, clamping, drag delta math, zero/negative container fallback).
+
+### `app/src/test/java/za/kilowatch/ultimatefilemanager/settings/TwinWindowPreferenceManagerTest.kt` — Robolectric preference tests
+- **What:** Tests verifying `getSplitRatio` defaults to `0.5f`, `setSplitRatio` persists horizontal and vertical ratios independently, and out-of-range values are clamped.
 
 ## Files to Modify
-### `app/src/main/res/layout/item_recycle_bin.xml` — Fix checkbox click interception
-- **What:** Add `android:clickable="false"` and `android:focusable="false"` to `checkSelect` (`AppCompatCheckBox`, lines 74–79), matching `item_recycle_bin_tv.xml` (lines 72–73).
-- **Key details:** Prevents `AppCompatCheckBox` from consuming taps and toggling its visual state without updating `RecycleBinAdapter.selectedIds`.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/TwinWindowPreferenceManager.kt`
+- **What:** Add `KEY_HORIZONTAL_SPLIT_RATIO = "horizontal_split_ratio"` and `KEY_VERTICAL_SPLIT_RATIO = "vertical_split_ratio"`, plus `getSplitRatio(context: Context, isVertical: Boolean): Float` and `setSplitRatio(context: Context, isVertical: Boolean, ratio: Float)`.
+- **Key details:** Clamps ratio to `[0.10f, 0.90f]` on read and write; persists via `editAsync` (`commit()` on background thread).
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/recycle/RecycleBinAdapter.kt` — Synchronize selection, checkbox, TV selected state, and pruning
+### `app/src/main/res/layout/activity_twin_window.xml`
+- **What:** Add a centered `FrameLayout` (`@+id/dividerHandle`, `96dp × 32dp`) constrained to `splitGuideline` with a centered `40dp × 4dp` pill `View` (`@drawable/bg_drag_handle`) and `android:contentDescription="@string/twin_window_resize_handle_desc"`.
+
+### `app/src/main/res/layout/activity_twin_window_vertical.xml`
+- **What:** Add a centered `FrameLayout` (`@+id/dividerHandle`, `32dp × 96dp`) constrained to `splitGuideline` with a centered `4dp × 40dp` pill `View` (`@drawable/bg_drag_handle`) and `android:contentDescription="@string/twin_window_resize_handle_desc"`.
+
+### `app/src/main/res/values/strings.xml`
+- **What:** Add `twin_window_resize_handle_desc` string resource for accessibility (`"Drag to resize panes, double-tap to reset"`). (Followed by `python -u translate_strings.py verify` at the end of `/implement`.)
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TwinWindowActivity.kt`
 - **What:**
-  1. In `bind()` (lines 320–325): defensively ensure `checkSelect?.isClickable = false` and `checkSelect?.isFocusable = false`; set `itemView.isSelected = selectionMode && selectedIds.contains(entity.id)` so TV `selector_tv_list_item.xml` displays the unfocused selected accent border/surface.
-  2. Add `fun setSelectedIds(ids: Collection<Long>)` to replace `selectedIds` with failed IDs after a partial failure, update `selectionMode = selectedIds.isNotEmpty()`, call `notifyDataSetChanged()`, and invoke `onSelectionChanged()`.
-  3. In `pruneSelection()` (lines 89–100): when `selectedIds.size != before` (including when `selectedIds` becomes empty and `selectionMode` becomes `false`), call `notifyDataSetChanged()` so unchanged `ListAdapter` rows hide `checkSelect` and clear `isSelected`.
-- **Key details:** Preserves existing `enterSelectionMode`, `exitSelectionMode`, `toggleSelection`, `selectAll`, and `onSelectionChanged` contracts.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/recycle/RecycleBinManager.kt` — Per-ID batch results & SAF restore verification
-- **What:**
-  1. Add pure-Kotlin `data class BatchOperationResult(val succeededIds: List<Long>, val failedIds: List<Long>)` with computed `succeededCount`, `failedCount`, and `totalCount` (no `android.util.Log` in the data class).
-  2. Add `suspend fun permanentDeleteByIdsDetailed(ids: List<Long>): BatchOperationResult` and `suspend fun restoreByIdsDetailed(ids: List<Long>): BatchOperationResult` (lines 380–404). Wrap each per-item call in `try { ... } catch (_: Exception) { false }` so one failure does not abort remaining items, and record each `id` in `succeededIds` or `failedIds`. Keep `permanentDeleteByIds` and `restoreByIds` delegating to `*Detailed(...).succeededCount` for backwards compatibility.
-  3. In `restoreLocal()` (lines 272, 279): check the boolean result of `copyLocalToLocalAtomic` and `delete()` for SAF destinations instead of unconditionally returning `true`.
-- **Key details:** Enables `RecycleBinActivity` to know exactly which IDs succeeded and which failed.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/recycle/RecycleBinActivity.kt` — Awaited offline check & partial failure UX
-- **What:**
-  1. In `deleteSelectedPermanently()` (lines 403–451): move the dialog creation/presentation *after* the awaited `withContext(Dispatchers.IO)` offline-share check inside `lifecycleScope.launch` (with `progressBar` visibility toggled cleanly), so offline shares block deletion before the confirmation dialog appears and preserve selection.
-  2. Update `deleteSelectedPermanently()` confirmation action (lines 434–443) to call `RecycleBinManager.permanentDeleteByIdsDetailed(ids)`:
-     - If `result.failedIds.isEmpty()`: `adapter.exitSelectionMode()` and show `recycle_bin_deleted_count`.
-     - If `result.failedIds.isNotEmpty()`: `adapter.setSelectedIds(result.failedIds)` and show `Snackbar` with `recycle_bin_deleted_partial` (`result.succeededCount`, `result.totalCount`, `result.failedCount`).
-  3. Update `restoreSelected()` (lines 381–401) to call `RecycleBinManager.restoreByIdsDetailed(ids)` with the same full-success vs. partial-failure handling (`recycle_bin_restored_count` vs. `recycle_bin_restored_partial`).
-- **Key details:** Cancelling the confirmation dialog leaves `selectedIds` untouched.
-
-### `app/src/main/res/layout/activity_recycle_bin_tv.xml` — Fix TV header icon focus tint
-- **What:** Change `app:tint="@color/tv_text_primary"` to `app:tint="@color/tv_button_text_selector"` on `btnClearAll` (line 63), `btnDeleteRules` (line 75), and `btnSettings` (line 87).
-- **Key details:** Ensures icons on `selector_tv_icon_btn` switch to dark (`?attr/ufmFocusFillText`) on the yellow focus background instead of white-on-yellow, matching `btnBack` and `btnCloseSelection`.
-
-### `app/src/main/res/layout/item_recycle_bin_tv.xml` — TV checkbox focus contrast
-- **What:** Add `android:duplicateParentState="true"` on `checkSelect` (lines 66–74) and use a color state list (`@color/selector_tv_checkbox_tint` or `@color/tv_button_text_selector` / `?attr/ufmFocusFillText` on focus, `?attr/ufmFocusAccent` otherwise) so the checkbox remains clearly visible against the yellow `?attr/ufmFocusFill` row highlight.
-- **Key details:** Preserves `android:clickable="false"` and `android:focusable="false"`.
-
-### `app/src/main/res/values/strings.xml` — Partial failure Snackbar strings
-- **What:** Add:
-  - `recycle_bin_deleted_partial`: `"%1$d of %2$d file(s) permanently deleted (%3$d failed)"`
-  - `recycle_bin_restored_partial`: `"%1$d of %2$d file(s) restored (%3$d failed)"`
-- **Key details:** No existing English strings are modified (so no non-English key deletions are needed); run `python -u translate_strings.py verify` after adding.
+  - On non-TV (`!isTv`), apply saved split ratio from `TwinWindowPreferenceManager.getSplitRatio(this, isVerticalSplit)` to `splitGuideline` in `onCreate` and call `setupDividerResize(isVerticalSplit)`.
+  - Remove `SwipeState`, `currentState`, `attachSwipeListener`, `onSwipeUp`, `onSwipeDown`, `applyState`, and the `FragmentLifecycleCallbacks` hook that attached header swipe listeners.
+  - Implement `setupDividerResize(isVerticalSplit: Boolean)` on `R.id.dividerHandle` with `GestureDetector.SimpleOnGestureListener.onDoubleTap` (animates to `0.5f` and persists) and `ACTION_DOWN`/`ACTION_MOVE`/`ACTION_UP`/`ACTION_CANCEL` drag tracking using `TwinWindowSplitPolicy`.
+  - Update the IME insets listener (lines 285–304) to also set `dividerHandle?.visibility = View.GONE / View.VISIBLE` alongside `divider`.
+  - Update `collapsePanes()` (lines 832–834) to animate to the saved split ratio rather than hardcoded `0.5f`.
+  - Override `onConfigurationChanged(newConfig: Configuration)` to re-clamp `splitGuideline` `guidePercent` after layout when orientation or tablet window size changes.
 
 ## Data Model
-```kotlin
-data class BatchOperationResult(
-    val succeededIds: List<Long>,
-    val failedIds: List<Long>
-) {
-    val succeededCount: Int get() = succeededIds.size
-    val failedCount: Int get() = failedIds.size
-    val totalCount: Int get() = succeededIds.size + failedIds.size
-}
-```
-No Room database schema (`RecycleBinEntity`, `RecycleBinDao`, `RecycleBinDatabase`) or `SharedPreferences` changes are required.
+Two float keys added to existing `SharedPreferences` file `"twin_window_prefs"`:
+- `"horizontal_split_ratio"`: `Float` in `[0.10f, 0.90f]`, default `0.5f`
+- `"vertical_split_ratio"`: `Float` in `[0.10f, 0.90f]`, default `0.5f`
 
 ## Dependencies
-- No new third-party dependencies. Uses existing `junit`, `org.robolectric:robolectric:4.12.1`, and `androidx.test:core:1.6.1` in `app/build.gradle.kts`.
+None. Uses standard Android `ConstraintLayout` `Guideline`, `GestureDetector`, `ValueAnimator`, and existing JUnit 4 / Robolectric test dependencies.
 
 ## Test Plan
-- **Automated Unit & Robolectric Tests:**
-  - `RecycleBinSelectionAndBatchTest`:
-    - Inflate `item_recycle_bin.xml` and verify `checkSelect` has `isClickable == false` and `isFocusable == false`.
-    - Test `RecycleBinAdapter` multi-selection across 3 items: `enterSelectionMode`, `toggleSelection`, `getSelectedCount() == 3`, `getSelectedIds()`, `setSelectedIds(failedIds)`, and `pruneSelection()` clearing `selectionMode` when empty.
-    - Test `BatchOperationResult` counts (`succeededCount`, `failedCount`, `totalCount`) and partial-failure retention.
-  - Run existing `FolderDeleteRuleResolverTest` and new tests via `./gradlew testGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.recycle.*"`.
-- **Build & String Verification:**
-  - Run `python -u translate_strings.py verify` for new English strings.
-  - Compile Mobile/TV and FOSS flavours (`assembleGoogleDebug`, `assembleFossDebug`).
-- **Manual Verification (Mobile & Android TV):**
-  - Select 3 files in Recycle Bin (including tapping checkboxes directly) -> tap **Delete Permanently** -> verify dialog says `"3 file(s) will be permanently deleted. This cannot be undone."` -> tap **Cancel** (all 3 remain selected) -> tap **Delete Permanently** -> tap **Delete Forever** -> verify all 3 are deleted and header count/size updates to 0.
-  - Select 3 files -> tap **Restore** -> verify all 3 are restored.
-  - On Android TV, verify D-pad focus on header icons (`btnClearAll`, `btnDeleteRules`, `btnSettings`), list items (`item_recycle_bin_tv`), selection bar buttons, and delete confirmation dialog buttons.
+- **Unit Tests (JVM):**
+  - `TwinWindowSplitPolicyTest`: verify `computeBounds`, `clampRatio`, and `applyDragDelta` for horizontal/vertical drags, extreme deltas, and invalid container sizes.
+  - `TwinWindowPreferenceManagerTest`: verify default `0.5f`, independent horizontal/vertical persistence, and clamping.
+- **Manual / Device Verification:**
+  - Phone (Portrait & Landscape): Horizontal split drag, vertical split drag, double-tap reset, relaunch persistence, IME open/close, rotation.
+  - Tablet: Vertical and horizontal split dragging across full width/height, multi-window resize.
+  - Android TV: Verify TV Twin Window layouts and D-pad behavior are unchanged.
 
 ## Risks & Mitigations
-- **Risk:** `ListAdapter.submitList` async diffing could race with `setSelectedIds` if Room `Flow` emits while `notifyDataSetChanged()` runs.
-  - **Mitigation:** Call `adapter.setSelectedIds(result.failedIds)` on `Dispatchers.Main` after `withContext(Dispatchers.IO)` completes; `pruneSelection()` on subsequent Room emissions will naturally retain `failedIds` that still exist in the DB.
-- **Risk:** Missing `android:buttonTint` state list in `item_recycle_bin_tv.xml` on older API levels.
-  - **Mitigation:** Use a standard `res/color/` selector referencing `?attr/ufmFocusFillText` on `state_focused="true"` and `?attr/ufmFocusAccent` as default, which AppCompat/Material `AppCompatCheckBox` supports across all minSdk levels.
+- **Touch interception over `pane2` header:** A full-width `48dp` handle would overlap `pane2`'s left/right header buttons. → *Mitigation:* Use a centered `96dp × 32dp` (horizontal) / `32dp × 96dp` (vertical) handle positioned in the middle gap away from left/right header buttons.
+- **Disk I/O stutter during drag:** Writing `SharedPreferences` on every `ACTION_MOVE` event could cause frame drops. → *Mitigation:* Update `Guideline` `guidePercent` in memory during `ACTION_MOVE`, and persist once on `ACTION_UP` / `ACTION_CANCEL` (and on double-tap reset).
+- **Tablet / rotation clamping:** A ratio valid on a tall screen might be slightly tight on a short landscape screen. → *Mitigation:* Compute dynamic bounds from `containerSizePx` and `minPanePx` (`~56dp` header height) and re-clamp in `onConfigurationChanged`.

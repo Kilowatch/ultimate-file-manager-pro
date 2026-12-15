@@ -16529,6 +16529,9 @@ MD5
     <string name="twin_window_storage_unavailable_exit">
 تم فصل وحدة التخزين. جارٍ العودة إلى القائمة الرئيسية.
 </string>
+    <string name="twin_window_resize_handle_desc">
+اسحب لتغيير حجم الأجزاء، ثم انقر نقرًا مزدوجًا لإعادة التعيين
+</string>
     <string name="cd_safely_remove">
 إخراج المحرك بأمان
 </string>

@@ -394,6 +394,7 @@ class UFMPlayerActivity : AppCompatActivity() {
     // ── Next-Track Overlay ──────────────────────────────────────────
     private var nextTrackOverlay: NextTrackOverlayView? = null
     private var hasPendingNextTrack = false
+    private var pendingAutoPlayOnTrackStart = false
 
     private fun getOrCreateNextTrackOverlay(): NextTrackOverlayView {
         nextTrackOverlay?.let { return it }
@@ -721,6 +722,7 @@ class UFMPlayerActivity : AppCompatActivity() {
                     }
 
                     if (ext == "svg" || ext == "svgz") {
+                        pendingAutoPlayOnTrackStart = false
                         loadSvgFile(trackPath)
                         return@runOnUiThread
                     } else if (::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE) {
@@ -732,6 +734,7 @@ class UFMPlayerActivity : AppCompatActivity() {
                     // Switch audio/video mode
                     val isAudio = trackInfo.isVideo.not()
                     if (isAudio) {
+                        pendingAutoPlayOnTrackStart = false
                         if (isPiP) {
                             // If advancing to an audio track while in PiP, dismiss PiP window;
                             // playback service continues seamlessly in the background.
@@ -957,6 +960,7 @@ class UFMPlayerActivity : AppCompatActivity() {
                 getString(R.string.playback_error_auto_skipped, fileName, categoryLabel),
                 Toast.LENGTH_LONG
             ).show()
+            pendingAutoPlayOnTrackStart = true
             playbackService?.skipToNext()
             return
         }
@@ -1040,6 +1044,7 @@ class UFMPlayerActivity : AppCompatActivity() {
 
         btnSkipNext.setOnClickListener {
             dialog.dismiss()
+            pendingAutoPlayOnTrackStart = true
             playbackService?.skipToNext()
         }
 
@@ -1315,6 +1320,7 @@ class UFMPlayerActivity : AppCompatActivity() {
                                     nextTrackOverlay?.hideOverlay()
                                 },
                                 onSkip = {
+                                    pendingAutoPlayOnTrackStart = true
                                     svc.skipToNext()
                                     nextTrackOverlay?.hideImmediately()
                                     hasPendingNextTrack = false
@@ -2295,6 +2301,7 @@ class UFMPlayerActivity : AppCompatActivity() {
                 }
                 return@setOnClickListener
             }
+            pendingAutoPlayOnTrackStart = true
             playbackService?.skipToNext()
             PlayerToastHelper.show(this, getString(R.string.player_toast_next))
         }
@@ -2308,6 +2315,7 @@ class UFMPlayerActivity : AppCompatActivity() {
                 }
                 return@setOnClickListener
             }
+            pendingAutoPlayOnTrackStart = true
             playbackService?.skipToPrev()
             PlayerToastHelper.show(this, getString(R.string.player_toast_previous))
         }
@@ -3697,8 +3705,8 @@ class UFMPlayerActivity : AppCompatActivity() {
             currentIndex = 0,
             onItemClick = { position ->
                 if (playbackService != null) {
-                    playbackService?.queueManager?.setCurrentIndex(position)
-                    playbackService?.skipToNext() // Actually just loads the track
+                    pendingAutoPlayOnTrackStart = true
+                    playbackService?.skipToIndex(position)
                 } else {
                     playSvgTrackAtIndex(position)
                 }
@@ -3841,6 +3849,7 @@ class UFMPlayerActivity : AppCompatActivity() {
                 isVideo = isPathVideo(path)
             )
             if (playbackService != null) {
+                pendingAutoPlayOnTrackStart = true
                 playbackService?.skipToIndex(position)
             } else {
                 playSvgTrackAtIndex(position)
@@ -4349,7 +4358,9 @@ class UFMPlayerActivity : AppCompatActivity() {
         activateStandardEngineForTrack(trackInfo)
 
         val shouldAutoUpgrade = (preferred == VideoEngineType.AUTO || preferred == VideoEngineType.MPV_PRO) && !autoDisabled
-        if (shouldAutoUpgrade) {
+        if (!shouldAutoUpgrade) {
+            pendingAutoPlayOnTrackStart = false
+        } else {
             mpvUpgradeJob = lifecycleScope.launch(Dispatchers.IO) {
                 val mpvReady = MpvNativeBridge.isAvailable()
                 if (!mpvReady) {
@@ -4419,8 +4430,10 @@ class UFMPlayerActivity : AppCompatActivity() {
             return
         }
         val currentPos = (playbackService?.currentPosition ?: 0L).coerceAtLeast(0L)
-        // Use playWhenReady so buffering/preparing on Standard still auto-plays after MPV handoff
-        val wasPlaying = playbackService?.getPlayer()?.playWhenReady ?: (playbackService?.isPlaying ?: true)
+        // Use pendingAutoPlayOnTrackStart or playWhenReady so manual skips and buffering/preparing on Standard still auto-play after MPV handoff
+        val wasPlaying = pendingAutoPlayOnTrackStart ||
+            (playbackService?.getPlayer()?.playWhenReady ?: (playbackService?.isPlaying ?: true))
+        pendingAutoPlayOnTrackStart = false
         val currentSpeed = currentEffectiveSpeed()
 
         isAutoUpgradingToMpv = false
@@ -4530,6 +4543,10 @@ class UFMPlayerActivity : AppCompatActivity() {
                 if (initialSpeed != null) {
                     engine.setPlaybackSpeed(initialSpeed)
                 }
+                if (pendingAutoPlayOnTrackStart) {
+                    pendingAutoPlayOnTrackStart = false
+                    engine.play()
+                }
             }
         }
     }
@@ -4549,9 +4566,16 @@ class UFMPlayerActivity : AppCompatActivity() {
         if (playbackService?.getPlayer()?.playbackState == Player.STATE_IDLE) {
             playbackService?.getPlayer()?.prepare()
         }
+        val shouldForcePlay = pendingAutoPlayOnTrackStart
         if (overrideStartMs != null) {
             playbackService?.seekTo(overrideStartMs)
+            if (shouldForcePlay) {
+                playbackService?.play()
+            }
             return
+        }
+        if (shouldForcePlay) {
+            playbackService?.play()
         }
         lifecycleScope.launch(Dispatchers.IO) {
             val resumeMs = resolveResumePositionMs(trackInfo)
@@ -4559,6 +4583,9 @@ class UFMPlayerActivity : AppCompatActivity() {
                 withContext(Dispatchers.Main) {
                     if (isFinishing || isDestroyed || currentTrackInfo?.path != trackInfo.path) return@withContext
                     playbackService?.seekTo(resumeMs)
+                    if (shouldForcePlay) {
+                        playbackService?.play()
+                    }
                 }
             }
         }
@@ -4651,8 +4678,31 @@ class UFMPlayerActivity : AppCompatActivity() {
         }
 
         override fun onPlaybackEnded() {
+            if (isFinishing || isDestroyed) return
             if (sleepTimerManager?.onMediaEnded() == true) return
             saveCurrentPlaybackProgress()
+            val posMs = activeVideoEngine?.getCurrentPositionMs() ?: 0L
+            // Set before handleExternalEnginePlaybackEnded() because ADVANCE_NEXT synchronously triggers onTrackChanged()
+            pendingAutoPlayOnTrackStart = true
+            when (playbackService?.handleExternalEnginePlaybackEnded(posMs)) {
+                UFMPlaybackService.EndOfPlaybackAction.REPLAY_CURRENT -> {
+                    pendingAutoPlayOnTrackStart = false
+                    val mpv = activeVideoEngine as? MpvVideoEngine
+                    if (mpv != null) {
+                        mpv.replayFromStart()
+                    } else {
+                        activeVideoEngine?.seekTo(0L)
+                        activeVideoEngine?.play()
+                    }
+                }
+                UFMPlaybackService.EndOfPlaybackAction.ADVANCE_NEXT -> Unit
+                UFMPlaybackService.EndOfPlaybackAction.STOP, null -> {
+                    pendingAutoPlayOnTrackStart = false
+                    updatePlayPauseIcon()
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    handler.removeCallbacks(hideControlsRunnable)
+                }
+            }
         }
 
         override fun onShaderError(shaderMessage: String) {

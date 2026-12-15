@@ -16527,6 +16527,9 @@ Panel ditutup — penyimpanannya terputus.
     <string name="twin_window_storage_unavailable_exit">
 Penyimpanan terputus. Kembali ke Menu Utama.
 </string>
+    <string name="twin_window_resize_handle_desc">
+Seret untuk mengubah ukuran panel, ketuk dua kali untuk mengatur ulang
+</string>
     <string name="cd_safely_remove">
 Keluarkan drive dengan aman
 </string>

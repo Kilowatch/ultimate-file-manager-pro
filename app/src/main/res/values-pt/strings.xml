@@ -16526,6 +16526,9 @@ Painel fechado — seu armazenamento foi desconectado.
     <string name="twin_window_storage_unavailable_exit">
 Armazenamento desconectado. Retornando ao Menu principal.
 </string>
+    <string name="twin_window_resize_handle_desc">
+Arraste para redimensionar os painéis, toque duas vezes para redefinir
+</string>
     <string name="cd_safely_remove">
 Remover unidade com segurança
 </string>

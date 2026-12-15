@@ -16527,6 +16527,9 @@ USB-накопичувач від’єднано. Переключено на в
     <string name="twin_window_storage_unavailable_exit">
 Сховище від\'єднано. Повернення до Головного меню.
 </string>
+    <string name="twin_window_resize_handle_desc">
+Перетягніть, щоб змінити розмір панелей, двічі торкніться, щоб скинути
+</string>
     <string name="cd_safely_remove">
 Безпечно вилучити диск
 </string>

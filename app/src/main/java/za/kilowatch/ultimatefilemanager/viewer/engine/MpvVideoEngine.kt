@@ -575,6 +575,12 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
         unregisterCurrentProxySession()
     }
 
+    fun replayFromStart() {
+        val req = lastLoadedRequest ?: return
+        mutedForPreload = false
+        loadMedia(req.copy(startPositionMs = 0L))
+    }
+
     override fun play() {
         if (!initialized) return
         requestAudioFocus()

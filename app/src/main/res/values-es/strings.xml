@@ -16539,6 +16539,9 @@ Panel cerrado: su almacenamiento se desconectó.
     <string name="twin_window_storage_unavailable_exit">
 Almacenamiento desconectado. Volviendo al menú principal.
 </string>
+    <string name="twin_window_resize_handle_desc">
+Arrastre para cambiar el tamaño de los paneles, toque dos veces para restablecer
+</string>
     <string name="cd_safely_remove">
 Expulsar unidad de forma segura
 </string>

@@ -16527,6 +16527,9 @@ USB ドライブが切断されました。内部ストレージに切り替え�
     <string name="twin_window_storage_unavailable_exit">
 ストレージが切断されました。メインメニューに戻ります。
 </string>
+    <string name="twin_window_resize_handle_desc">
+ドラッグしてペインのサイズを変更し、ダブルタップしてリセットします
+</string>
     <string name="cd_safely_remove">
 ドライブを安全に取り外す
 </string>
