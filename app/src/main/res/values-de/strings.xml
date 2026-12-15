@@ -20801,6 +20801,128 @@ Automatisches Überspringen bei Wiedergabefehler
     <string name="settings_auto_skip_on_error_summary">
 Springen Sie automatisch zum nächsten Playlist-Element, wenn eine Datei nicht abgespielt werden kann, anstatt einen Fehlerdialog anzuzeigen
 </string>
+
+    <!-- Duplicate Finder & Storage Analyzer Enhancements (Issue #81) -->
+    <string name="dup_method_label">
+Erkennung:
+</string>
+    <string name="dup_method_size_name">
+Größe + Name
+</string>
+    <string name="dup_method_content_hash">
+Inhalts-Hash
+</string>
+    <string name="dup_method_perceptual">
+Ähnliche Bilder
+</string>
+    <string name="dup_method_perceptual_badge">
+~%1$d%% ähnlich
+</string>
+    <string name="dup_size_filter_label">
+Mindestgröße:
+</string>
+    <string name="dup_size_filter_all">
+Alle
+</string>
+    <string name="dup_size_filter_100kb">&gt;= 100 KB</string>
+    <string name="dup_size_filter_1mb">&gt;= 1 MB</string>
+    <string name="dup_size_filter_5mb">&gt;= 5 MB</string>
+    <string name="dup_size_filter_10mb">&gt;= 10 MB</string>
+    <string name="dup_size_filter_50mb">&gt;= 50 MB</string>
+    <string name="dup_size_filter_custom">
+Brauch…
+</string>
+    <string name="dup_size_filter_custom_value">&gt;= %1$s</string>
+    <string name="dup_custom_size_title">
+Benutzerdefinierte Mindestgröße
+</string>
+    <string name="dup_custom_size_hint">
+Mindestdateigröße
+</string>
+    <string name="dup_custom_size_unit_mb">MB</string>
+    <string name="dup_custom_size_unit_gb">GB</string>
+    <string name="dup_custom_size_unit_tb">TB</string>
+    <string name="dup_custom_size_error_invalid">
+Geben Sie eine gültige Größe größer als 0 ein
+</string>
+    <string name="dup_custom_size_error_overflow">
+Größe ist zu groß
+</string>
+    <string name="dup_custom_size_apply">
+Anwenden
+</string>
+    <string name="dup_file_info_cd">
+Dateidetails und Aktionen
+</string>
+    <string name="dup_details_path_label">
+Vollständiger Pfad
+</string>
+    <string name="dup_details_copy_path">
+Pfad kopieren
+</string>
+    <string name="dup_details_path_copied">
+Pfad in die Zwischenablage kopiert
+</string>
+    <string name="dup_details_size_label">
+Größe
+</string>
+    <string name="dup_details_size_exact">
+%1$s (%2$s Bytes)
+</string>
+    <string name="dup_details_modified_label">
+Geändert
+</string>
+    <string name="dup_details_match_hash">
+MD5-Prüfsumme: %1$s
+</string>
+    <string name="dup_details_match_size_name">
+Passend nach Größe + Name
+</string>
+    <string name="dup_details_match_perceptual">
+Visuelle Ähnlichkeit: ~%1$d%%
+</string>
+    <string name="dup_action_open_file">
+Datei öffnen
+</string>
+    <string name="dup_action_open_folder">
+Öffnen Sie den enthaltenden Ordner
+</string>
+    <string name="dup_action_delete_file">
+Datei löschen
+</string>
+    <string name="dup_file_missing_error">
+Die Datei ist nicht mehr auf der Festplatte vorhanden
+</string>
+    <string name="dup_scan_progress_count">
+Scannen von %1$d / %2$d…
+</string>
+    <string name="dup_scan_cancel">
+Stornieren
+</string>
+    <string name="dup_scan_cancelled">
+Doppelter Scan abgebrochen
+</string>
+    <string name="dup_empty_filtered_title">
+Keine passenden Duplikate
+</string>
+    <string name="dup_empty_filtered_message">
+Keine doppelten Gruppen entsprechen dem aktuellen Filter oder der aktuellen Erkennungsmethode.
+</string>
+    <string name="dup_reset_filter">
+Filter zurücksetzen
+</string>
+    <string name="analyzer_reindex_cd">
+Speicher neu indizieren
+</string>
+    <string name="analyzer_reindexing_status">
+Speicher wird neu indiziert…
+</string>
+    <string name="analyzer_reindex_complete">
+Speicher neu indiziert
+</string>
+    <string name="analyzer_reindex_failed">
+Neuindizierung fehlgeschlagen: %1$s
+</string>
 </resources>
 
 

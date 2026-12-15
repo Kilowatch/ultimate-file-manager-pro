@@ -20820,6 +20820,128 @@ LRC
     <string name="settings_auto_skip_on_error_summary">
 انتقل تلقائيًا إلى عنصر قائمة التشغيل التالي عند فشل تشغيل الملف، بدلاً من إظهار مربع حوار الخطأ
 </string>
+
+    <!-- Duplicate Finder & Storage Analyzer Enhancements (Issue #81) -->
+    <string name="dup_method_label">
+كشف:
+</string>
+    <string name="dup_method_size_name">
+الحجم + الاسم
+</string>
+    <string name="dup_method_content_hash">
+تجزئة المحتوى
+</string>
+    <string name="dup_method_perceptual">
+صور مماثلة
+</string>
+    <string name="dup_method_perceptual_badge">
+~%1$d%% مشابه
+</string>
+    <string name="dup_size_filter_label">
+الحجم الأدنى:
+</string>
+    <string name="dup_size_filter_all">
+الجميع
+</string>
+    <string name="dup_size_filter_100kb">&gt;= 100 KB</string>
+    <string name="dup_size_filter_1mb">&gt;= 1 MB</string>
+    <string name="dup_size_filter_5mb">&gt;= 5 MB</string>
+    <string name="dup_size_filter_10mb">&gt;= 10 MB</string>
+    <string name="dup_size_filter_50mb">&gt;= 50 MB</string>
+    <string name="dup_size_filter_custom">
+مخصص…
+</string>
+    <string name="dup_size_filter_custom_value">&gt;= %1$s</string>
+    <string name="dup_custom_size_title">
+الحد الأدنى المخصص للحجم
+</string>
+    <string name="dup_custom_size_hint">
+الحد الأدنى لحجم الملف
+</string>
+    <string name="dup_custom_size_unit_mb">MB</string>
+    <string name="dup_custom_size_unit_gb">GB</string>
+    <string name="dup_custom_size_unit_tb">TB</string>
+    <string name="dup_custom_size_error_invalid">
+أدخل حجمًا صالحًا أكبر من 0
+</string>
+    <string name="dup_custom_size_error_overflow">
+الحجم كبير جدًا
+</string>
+    <string name="dup_custom_size_apply">
+يتقدم
+</string>
+    <string name="dup_file_info_cd">
+تفاصيل الملف والإجراءات
+</string>
+    <string name="dup_details_path_label">
+المسار الكامل
+</string>
+    <string name="dup_details_copy_path">
+نسخ المسار
+</string>
+    <string name="dup_details_path_copied">
+تم نسخ المسار إلى الحافظة
+</string>
+    <string name="dup_details_size_label">
+مقاس
+</string>
+    <string name="dup_details_size_exact">
+%1$s (%2$s بايت)
+</string>
+    <string name="dup_details_modified_label">
+معدل
+</string>
+    <string name="dup_details_match_hash">
+المجموع الاختباري MD5: %1$s
+</string>
+    <string name="dup_details_match_size_name">
+المتطابقة حسب الحجم + الاسم
+</string>
+    <string name="dup_details_match_perceptual">
+التشابه البصري: ~%1$d%%
+</string>
+    <string name="dup_action_open_file">
+افتح الملف
+</string>
+    <string name="dup_action_open_folder">
+فتح المجلد الذي يحتوي على
+</string>
+    <string name="dup_action_delete_file">
+حذف الملف
+</string>
+    <string name="dup_file_missing_error">
+الملف لم يعد موجودا على القرص
+</string>
+    <string name="dup_scan_progress_count">
+جارٍ المسح %1$d / %2$d…
+</string>
+    <string name="dup_scan_cancel">
+يلغي
+</string>
+    <string name="dup_scan_cancelled">
+تم إلغاء الفحص المكرر
+</string>
+    <string name="dup_empty_filtered_title">
+لا توجد تكرارات مطابقة
+</string>
+    <string name="dup_empty_filtered_message">
+لا توجد مجموعات مكررة تتطابق مع طريقة التصفية أو الكشف الحالية.
+</string>
+    <string name="dup_reset_filter">
+إعادة تعيين عامل التصفية
+</string>
+    <string name="analyzer_reindex_cd">
+إعادة فهرسة التخزين
+</string>
+    <string name="analyzer_reindexing_status">
+جارٍ إعادة فهرسة مساحة التخزين...
+</string>
+    <string name="analyzer_reindex_complete">
+تمت إعادة فهرسة التخزين
+</string>
+    <string name="analyzer_reindex_failed">
+فشلت إعادة الفهرسة: %1$s
+</string>
 </resources>
 
 

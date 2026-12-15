@@ -12,6 +12,22 @@ object DuplicateRetentionManager {
 
     private const val KEY_STRATEGY = "duplicate_retention_strategy"
     private const val KEY_REMEMBER = "duplicate_retention_remember"
+    private const val KEY_DETECTION_METHOD = "duplicate_detection_method"
+    private const val KEY_MIN_SIZE_BYTES = "duplicate_min_size_bytes"
+
+    enum class DuplicateDetectionMethod(val key: String) {
+        SIZE_AND_NAME("size_name"),
+        CONTENT_HASH("content_hash"),
+        PERCEPTUAL_SIMILARITY("perceptual_similarity");
+
+        companion object {
+            fun fromKey(key: String?): DuplicateDetectionMethod = when (key) {
+                CONTENT_HASH.key -> CONTENT_HASH
+                PERCEPTUAL_SIMILARITY.key -> PERCEPTUAL_SIMILARITY
+                else -> SIZE_AND_NAME
+            }
+        }
+    }
 
     const val MODE_ASK = "ask"
     const val MODE_OLDEST = "oldest"
@@ -50,7 +66,7 @@ object DuplicateRetentionManager {
     }
 
     /**
-     * Returns the configured mode: [MODE_ASK], [MODE_OLDEST], or [MODE_NEWEST].
+     * Returns the configured mode: [MODE_ASK], [MODE_OLDEST], [MODE_NEWEST], or [MODE_MOST_COMPLETE].
      */
     fun getPreferenceMode(context: Context): String {
         val prefs = getPrefs(context)
@@ -77,12 +93,16 @@ object DuplicateRetentionManager {
     }
 
     /**
-     * Updates the mode directly from Settings: "oldest", "newest", or "ask".
+     * Updates the mode directly from Settings: [MODE_OLDEST], [MODE_NEWEST], [MODE_MOST_COMPLETE], or [MODE_ASK].
      */
     fun setPreferenceMode(context: Context, mode: String) {
-        val remember = mode != MODE_ASK
+        val validMode = when (mode) {
+            MODE_OLDEST, MODE_NEWEST, MODE_MOST_COMPLETE -> mode
+            else -> MODE_ASK
+        }
+        val remember = validMode != MODE_ASK
         getPrefs(context).edit()
-            .putString(KEY_STRATEGY, mode)
+            .putString(KEY_STRATEGY, validMode)
             .putBoolean(KEY_REMEMBER, remember)
             .apply()
     }
@@ -94,6 +114,27 @@ object DuplicateRetentionManager {
         getPrefs(context).edit()
             .remove(KEY_STRATEGY)
             .putBoolean(KEY_REMEMBER, false)
+            .apply()
+    }
+
+    fun getDetectionMethod(context: Context): DuplicateDetectionMethod {
+        val key = getPrefs(context).getString(KEY_DETECTION_METHOD, DuplicateDetectionMethod.SIZE_AND_NAME.key)
+        return DuplicateDetectionMethod.fromKey(key)
+    }
+
+    fun saveDetectionMethod(context: Context, method: DuplicateDetectionMethod) {
+        getPrefs(context).edit()
+            .putString(KEY_DETECTION_METHOD, method.key)
+            .apply()
+    }
+
+    fun getMinSizeBytes(context: Context): Long {
+        return getPrefs(context).getLong(KEY_MIN_SIZE_BYTES, 0L).coerceAtLeast(0L)
+    }
+
+    fun saveMinSizeBytes(context: Context, minSizeBytes: Long) {
+        getPrefs(context).edit()
+            .putLong(KEY_MIN_SIZE_BYTES, minSizeBytes.coerceAtLeast(0L))
             .apply()
     }
 }

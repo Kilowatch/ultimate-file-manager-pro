@@ -13,6 +13,9 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
@@ -77,6 +80,7 @@ import za.kilowatch.ultimatefilemanager.util.FileTypeIconProvider
 interface DuplicateTabHost {
     fun showStrategyDialog(onChosen: (DuplicateRetentionManager.DuplicateRetentionPolicy) -> Unit)
     fun registerDuplicateAdapter(a: AnalyzerDuplicateAdapter)
+    fun updateDuplicateFabState()
 }
 
 interface LargeFilesTabHost {
@@ -170,6 +174,34 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
         fabDeleteDuplicates = findViewById(R.id.fabDeleteDuplicates)
 
         findViewById<View?>(R.id.btnBack)?.setOnClickListener { navigateBack() }
+        findViewById<View?>(R.id.btnReindex)?.setOnClickListener {
+            val drive = selectedDrive ?: return@setOnClickListener
+            if (viewModel.isReindexing.value) return@setOnClickListener
+            val (_, storageType, _) = IndexingRepository.resolveStorageForPath(drive.path.absolutePath)
+            lifecycleScope.launch {
+                withContext(Dispatchers.IO) {
+                    indexingRepo.clearIndexForStorage(drive.storageId)
+                }
+                if (isFinishing || isDestroyed) return@launch
+                za.kilowatch.ultimatefilemanager.indexing.IndexingUiHelper.showIndexingProgressDialog(
+                    activity = this@StorageAnalyzerActivity,
+                    storageLabel = drive.label,
+                    storageId = drive.storageId,
+                    storagePath = drive.path.absolutePath,
+                    storageType = storageType,
+                    onComplete = {
+                        selectedDrive = drive.copy(isIndexed = true)
+                        Toast.makeText(this@StorageAnalyzerActivity, R.string.analyzer_reindex_complete, Toast.LENGTH_SHORT).show()
+                        viewModel.analyze(drive.storageId, drive.path, isIndexed = true)
+                    },
+                    onCancel = {
+                        val stillIndexed = indexingRepo.isStorageFullyIndexed(drive.storageId)
+                        selectedDrive = drive.copy(isIndexed = stillIndexed)
+                        viewModel.analyze(drive.storageId, drive.path, isIndexed = stillIndexed)
+                    }
+                )
+            }
+        }
 
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -493,7 +525,7 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
                         tabLayout.getTabAt(TAB_OVERVIEW)?.view?.requestFocus()
                         return true
                     }
-                    viewPager.requestFocus()
+                    tabLayout.getTabAt(tabLayout.selectedTabPosition)?.view?.requestFocus()
                     return true
                 }
 
@@ -711,25 +743,47 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
 
     private fun observeViewModel() {
         lifecycleScope.launch {
-            viewModel.isLoading.collectLatest { loading ->
-                progressScanning.visibility = if (loading) View.VISIBLE else View.GONE
-            }
-        }
-        lifecycleScope.launch {
-            viewModel.report.collectLatest { report ->
-                report ?: return@collectLatest
-                val indexed = report.isIndexed
-                txtNotIndexedBanner.visibility = if (!indexed) View.VISIBLE else View.GONE
-
-                // Disable advanced tabs for non-indexed storage
-                for (i in TAB_LARGE..TAB_SUGGESTIONS) {
-                    tabLayout.getTabAt(i)?.view?.isEnabled = indexed
-                    tabLayout.getTabAt(i)?.view?.alpha    = if (indexed) 1f else 0.4f
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    viewModel.isLoading.collectLatest { loading ->
+                        progressScanning.visibility = if (loading || viewModel.isReindexing.value) View.VISIBLE else View.GONE
+                    }
                 }
+                launch {
+                    viewModel.isReindexing.collectLatest { reindexing ->
+                        val btnReindex = findViewById<View?>(R.id.btnReindex)
+                        btnReindex?.isEnabled = !reindexing
+                        btnReindex?.alpha = if (reindexing) 0.45f else 1f
+                        progressScanning.visibility = if (reindexing || viewModel.isLoading.value) View.VISIBLE else View.GONE
+                    }
+                }
+                launch {
+                    viewModel.errorEvent.collect { err ->
+                        val msg = if (err.isReindex) {
+                            getString(R.string.analyzer_reindex_failed, err.message)
+                        } else {
+                            err.message
+                        }
+                        Toast.makeText(this@StorageAnalyzerActivity, msg, Toast.LENGTH_LONG).show()
+                    }
+                }
+                launch {
+                    viewModel.report.collectLatest { report ->
+                        report ?: return@collectLatest
+                        val indexed = report.isIndexed
+                        txtNotIndexedBanner.visibility = if (!indexed) View.VISIBLE else View.GONE
 
-                // Notify each tab fragment
-                pagerAdapter.onReportReady(report)
-                updateDuplicateFab()
+                        // Disable advanced tabs for non-indexed storage
+                        for (i in TAB_LARGE..TAB_SUGGESTIONS) {
+                            tabLayout.getTabAt(i)?.view?.isEnabled = indexed
+                            tabLayout.getTabAt(i)?.view?.alpha    = if (indexed) 1f else 0.4f
+                        }
+
+                        // Notify each tab fragment
+                        pagerAdapter.onReportReady(report)
+                        updateDuplicateFab()
+                    }
+                }
             }
         }
     }
@@ -744,7 +798,12 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
             return
         }
         val report = viewModel.report.value
-        val hasDuplicates = report?.duplicateGroups?.isNotEmpty() == true
+        val visibleGroups = if (report != null) {
+            DuplicateCleanerUiHelper.filterGroupsByMinSize(report.duplicateGroups, viewModel.minSizeBytes.value)
+        } else {
+            emptyList()
+        }
+        val hasDuplicates = visibleGroups.isNotEmpty() && (duplicateAdapter?.itemCount ?: 1) > 0
         if (!hasDuplicates) {
             fabDeleteDuplicates.visibility = View.GONE
             return
@@ -1017,6 +1076,9 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
 
             val deletedBytes = toDelete.filter { it.path in deleted }.sumOf { it.size }
             adapter.removeFiles(deleted)
+            if (deleted.isNotEmpty()) {
+                viewModel.pruneDeletedDuplicateFiles(deleted)
+            }
             updateDuplicateFab()
 
             val frag = if (::pagerAdapter.isInitialized) pagerAdapter.getFragment(TAB_DUPLICATES) as? DuplicatesTabFragment else null
@@ -1046,6 +1108,10 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
             val frag = if (::pagerAdapter.isInitialized) pagerAdapter.getFragment(TAB_DUPLICATES) as? DuplicatesTabFragment else null
             frag?.updateControls()
         }
+        updateDuplicateFab()
+    }
+
+    override fun updateDuplicateFabState() {
         updateDuplicateFab()
     }
 
@@ -1727,6 +1793,7 @@ class DuplicatesTabFragment : AnalyzerTabFragment() {
         androidx.lifecycle.ViewModelProvider(requireActivity())[StorageAnalyzerViewModel::class.java]
     }
     private var duplicateAdapter: AnalyzerDuplicateAdapter? = null
+    private var filteredGroups: List<DuplicateGroup> = emptyList()
 
     companion object { fun newInstance() = DuplicatesTabFragment() }
 
@@ -1736,13 +1803,53 @@ class DuplicatesTabFragment : AnalyzerTabFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Observe the Phase-2 verification flag from the shared ViewModel to drive the
-        // "Verifying content…" progress indicator pinned at the bottom of the list.
+        if (isTv) {
+            DuplicateCleanerUiHelper.applyTvActionButtonStyle(view.findViewById(R.id.btnResetDupFilter), primary = true)
+            DuplicateCleanerUiHelper.applyTvActionButtonStyle(view.findViewById(R.id.btnCancelScan), danger = true)
+            DuplicateCleanerUiHelper.applyTvActionButtonStyle(view.findViewById(R.id.btnClearSelection))
+            DuplicateCleanerUiHelper.applyTvActionButtonStyle(view.findViewById(R.id.btnSelectAllDuplicates), primary = true)
+        }
+
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.isDuplicateScanRunning.collectLatest { running: Boolean ->
-                view.findViewById<View>(R.id.layoutVerifying)?.visibility =
-                    if (running) View.VISIBLE else View.GONE
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    viewModel.isDuplicateScanRunning.collectLatest { running: Boolean ->
+                        view.findViewById<View>(R.id.layoutVerifying)?.visibility =
+                            if (running) View.VISIBLE else View.GONE
+                    }
+                }
+                launch {
+                    viewModel.scanProgress.collectLatest { progress ->
+                        val txt = view.findViewById<TextView>(R.id.txtVerifying) ?: return@collectLatest
+                        txt.text = if (progress != null && progress.second > 0) {
+                            getString(R.string.dup_scan_progress_count, progress.first, progress.second)
+                        } else {
+                            getString(R.string.analyzer_dup_verifying)
+                        }
+                    }
+                }
+                launch {
+                    viewModel.detectionMethod.collectLatest {
+                        refreshFilterBar(view)
+                    }
+                }
+                launch {
+                    viewModel.minSizeBytes.collectLatest {
+                        refreshFilterBar(view)
+                        viewModel.report.value?.let { bindFilteredGroups(view, it) }
+                    }
+                }
             }
+        }
+
+        view.findViewById<View>(R.id.btnCancelScan)?.setOnClickListener {
+            viewModel.cancelDuplicateScan()
+            Toast.makeText(it.context, R.string.dup_scan_cancelled, Toast.LENGTH_SHORT).show()
+        }
+
+        view.findViewById<View>(R.id.btnResetDupFilter)?.setOnClickListener {
+            viewModel.setMinSizeBytes(0L)
+            viewModel.setDetectionMethod(DuplicateRetentionManager.DuplicateDetectionMethod.SIZE_AND_NAME)
         }
 
         view.findViewById<View>(R.id.btnSelectAllDuplicates)?.setOnClickListener {
@@ -1767,26 +1874,36 @@ class DuplicatesTabFragment : AnalyzerTabFragment() {
         }
     }
 
+    private fun refreshFilterBar(v: View) {
+        val filterBar = v.findViewById<View>(R.id.layoutDuplicateFilters) ?: return
+        DuplicateCleanerUiHelper.bindFilterBar(
+            root = filterBar,
+            isTv = isTv,
+            currentMethod = viewModel.detectionMethod.value,
+            currentMinBytes = viewModel.minSizeBytes.value,
+            onMethodSelected = { method -> viewModel.setDetectionMethod(method) },
+            onMinSizeSelected = { bytes -> viewModel.setMinSizeBytes(bytes) }
+        )
+    }
+
     fun updateControls() {
         val v = view ?: return
         val ctx = context ?: return
-        val report = viewModel.report.value ?: return
         val layoutControls = v.findViewById<View>(R.id.layoutDuplicateControls)
         val txtSummary = v.findViewById<TextView>(R.id.txtDuplicateSummary)
         val btnClear = v.findViewById<View>(R.id.btnClearSelection)
         val btnSelectAll = v.findViewById<View>(R.id.btnSelectAllDuplicates)
 
-        val groups = report.duplicateGroups
-        if (groups.isEmpty()) {
+        if (filteredGroups.isEmpty()) {
             layoutControls?.visibility = View.GONE
             return
         }
 
         layoutControls?.visibility = View.VISIBLE
-        val totalWasted = groups.sumOf { it.wastedBytes }
+        val totalWasted = filteredGroups.sumOf { it.wastedBytes }
         txtSummary?.text = getString(
             R.string.analyzer_duplicate_summary,
-            groups.size,
+            filteredGroups.size,
             Formatter.formatFileSize(ctx, totalWasted)
         )
 
@@ -1798,22 +1915,102 @@ class DuplicatesTabFragment : AnalyzerTabFragment() {
     override fun bindReport(report: AnalyzerReport) {
         val v = view ?: return
         showNotIndexedIfNeeded(v, report)
+        v.findViewById<View>(R.id.layoutDuplicateFilters)?.visibility =
+            if (report.isIndexed) View.VISIBLE else View.GONE
         if (!report.isIndexed) return
 
-        val noHash = report.duplicateGroups.isEmpty() && report.isIndexed
-        v.findViewById<TextView>(R.id.txtListEmptyState)?.visibility =
-            if (noHash) View.VISIBLE else View.GONE
-        if (noHash) {
+        refreshFilterBar(v)
+        bindFilteredGroups(v, report)
+    }
+
+    private fun bindFilteredGroups(v: View, report: AnalyzerReport) {
+        filteredGroups = DuplicateCleanerUiHelper.filterGroupsByMinSize(
+            report.duplicateGroups,
+            viewModel.minSizeBytes.value
+        )
+
+        val emptyLayout = v.findViewById<View>(R.id.layoutEmptyState)
+        val emptyTitle = v.findViewById<TextView>(R.id.txtListEmptyState)
+        val emptyDesc = v.findViewById<TextView>(R.id.txtListEmptyDesc)
+        val btnReset = v.findViewById<View>(R.id.btnResetDupFilter)
+        val recycler = makeRecycler(v, R.id.recyclerAnalyzerList)
+
+        val isFilteredOut = report.duplicateGroups.isNotEmpty() && filteredGroups.isEmpty()
+        val isEmpty = filteredGroups.isEmpty()
+
+        emptyLayout?.visibility = if (isEmpty) View.VISIBLE else View.GONE
+        emptyTitle?.visibility = if (isEmpty) View.VISIBLE else View.GONE
+        recycler.visibility = if (isEmpty) View.GONE else View.VISIBLE
+        if (isEmpty) {
+            if (isFilteredOut || viewModel.minSizeBytes.value > 0L) {
+                emptyTitle?.setText(R.string.dup_empty_filtered_title)
+                emptyDesc?.setText(R.string.dup_empty_filtered_message)
+                btnReset?.visibility = View.VISIBLE
+            } else {
+                emptyTitle?.setText(R.string.no_duplicates_found_title)
+                emptyDesc?.setText(R.string.analyzer_empty_state_desc)
+                btnReset?.visibility = View.GONE
+            }
             v.findViewById<View>(R.id.layoutDuplicateControls)?.visibility = View.GONE
+            duplicateAdapter?.submitList(emptyList())
+            duplicateAdapter?.reconcileSelectionWithVisibleGroups(emptyList())
+            (activity as? DuplicateTabHost)?.updateDuplicateFabState()
             return
         }
 
-        val adapter = AnalyzerDuplicateAdapter(report.duplicateGroups, isTv)
-        duplicateAdapter = adapter
-        (activity as? DuplicateTabHost)?.registerDuplicateAdapter(adapter)
-        makeRecycler(v, R.id.recyclerAnalyzerList).adapter = adapter
+        btnReset?.visibility = View.GONE
 
+        val adapter = duplicateAdapter ?: AnalyzerDuplicateAdapter(filteredGroups, isTv).also { created ->
+            duplicateAdapter = created
+            created.onFileInfoClick = { file, group ->
+                val act = activity as? AppCompatActivity
+                if (act != null) {
+                    DuplicateCleanerUiHelper.showFileActionsDialog(
+                        activity = act,
+                        scope = viewLifecycleOwner.lifecycleScope,
+                        isTv = isTv,
+                        file = file,
+                        group = group,
+                        onFileDeleted = { deletedFile ->
+                            removeSingleFileFromAdapter(deletedFile)
+                        },
+                        onMissingFile = { missingFile ->
+                            removeSingleFileFromAdapter(missingFile)
+                        }
+                    )
+                }
+            }
+            (activity as? DuplicateTabHost)?.registerDuplicateAdapter(created)
+            recycler.adapter = created
+        }
+
+        adapter.submitList(filteredGroups)
+        adapter.reconcileSelectionWithVisibleGroups(filteredGroups)
+        if (recycler.adapter !== adapter) {
+            recycler.adapter = adapter
+        }
         updateControls()
+        (activity as? DuplicateTabHost)?.updateDuplicateFabState()
+    }
+
+    private fun removeSingleFileFromAdapter(file: za.kilowatch.ultimatefilemanager.indexing.FileIndex) {
+        val adapter = duplicateAdapter ?: return
+        val removedSet = setOf(file.path)
+        adapter.removeFiles(removedSet)
+        viewModel.pruneDeletedDuplicateFiles(removedSet)
+        filteredGroups = filteredGroups.mapNotNull { g ->
+            val remaining = g.files.filter { it.path != file.path }
+            if (remaining.size < 2) null
+            else g.copy(files = remaining, wastedBytes = remaining.sumOf { it.size } - remaining.minOf { it.size })
+        }
+        view?.let { v ->
+            if (filteredGroups.isEmpty()) {
+                v.findViewById<View>(R.id.layoutEmptyState)?.visibility = View.VISIBLE
+                v.findViewById<View>(R.id.layoutDuplicateControls)?.visibility = View.GONE
+            }
+        }
+        updateControls()
+        (activity as? DuplicateTabHost)?.updateDuplicateFabState()
     }
 }
 

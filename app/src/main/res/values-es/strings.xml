@@ -20826,6 +20826,128 @@ Omitir automáticamente en caso de error de reproducción
     <string name="settings_auto_skip_on_error_summary">
 Saltar automáticamente al siguiente elemento de la lista de reproducción cuando un archivo no se reproduce, en lugar de mostrar un cuadro de diálogo de error
 </string>
+
+    <!-- Duplicate Finder & Storage Analyzer Enhancements (Issue #81) -->
+    <string name="dup_method_label">
+Detección:
+</string>
+    <string name="dup_method_size_name">
+Tamaño + Nombre
+</string>
+    <string name="dup_method_content_hash">
+Hash de contenido
+</string>
+    <string name="dup_method_perceptual">
+Imágenes similares
+</string>
+    <string name="dup_method_perceptual_badge">
+~%1$d%% similares
+</string>
+    <string name="dup_size_filter_label">
+Tamaño mínimo:
+</string>
+    <string name="dup_size_filter_all">
+Todo
+</string>
+    <string name="dup_size_filter_100kb">&gt;= 100 KB</string>
+    <string name="dup_size_filter_1mb">&gt;= 1 MB</string>
+    <string name="dup_size_filter_5mb">&gt;= 5 MB</string>
+    <string name="dup_size_filter_10mb">&gt;= 10 MB</string>
+    <string name="dup_size_filter_50mb">&gt;= 50 MB</string>
+    <string name="dup_size_filter_custom">
+Costumbre…
+</string>
+    <string name="dup_size_filter_custom_value">&gt;= %1$s</string>
+    <string name="dup_custom_size_title">
+Tamaño mínimo personalizado
+</string>
+    <string name="dup_custom_size_hint">
+Tamaño mínimo de archivo
+</string>
+    <string name="dup_custom_size_unit_mb">MB</string>
+    <string name="dup_custom_size_unit_gb">GB</string>
+    <string name="dup_custom_size_unit_tb">TB</string>
+    <string name="dup_custom_size_error_invalid">
+Introduzca un tamaño válido mayor que 0
+</string>
+    <string name="dup_custom_size_error_overflow">
+El tamaño es demasiado grande
+</string>
+    <string name="dup_custom_size_apply">
+Aplicar
+</string>
+    <string name="dup_file_info_cd">
+Detalles y acciones del archivo
+</string>
+    <string name="dup_details_path_label">
+Camino completo
+</string>
+    <string name="dup_details_copy_path">
+Copiar ruta
+</string>
+    <string name="dup_details_path_copied">
+Ruta copiada al portapapeles
+</string>
+    <string name="dup_details_size_label">
+Tamaño
+</string>
+    <string name="dup_details_size_exact">
+%1$s (%2$s bytes)
+</string>
+    <string name="dup_details_modified_label">
+Modificado
+</string>
+    <string name="dup_details_match_hash">
+Suma de comprobación MD5: %1$s
+</string>
+    <string name="dup_details_match_size_name">
+Emparejado por tamaño + nombre
+</string>
+    <string name="dup_details_match_perceptual">
+Similitud visual: ~%1$d%%
+</string>
+    <string name="dup_action_open_file">
+Abrir archivo
+</string>
+    <string name="dup_action_open_folder">
+Abrir carpeta contenedora
+</string>
+    <string name="dup_action_delete_file">
+Eliminar archivo
+</string>
+    <string name="dup_file_missing_error">
+El archivo ya no existe en el disco
+</string>
+    <string name="dup_scan_progress_count">
+Escaneando %1$d / %2$d…
+</string>
+    <string name="dup_scan_cancel">
+Cancelar
+</string>
+    <string name="dup_scan_cancelled">
+Escaneo duplicado cancelado
+</string>
+    <string name="dup_empty_filtered_title">
+No hay duplicados coincidentes
+</string>
+    <string name="dup_empty_filtered_message">
+Ningún grupo duplicado coincide con el filtro o método de detección actual.
+</string>
+    <string name="dup_reset_filter">
+Restablecer filtro
+</string>
+    <string name="analyzer_reindex_cd">
+Volver a indexar el almacenamiento
+</string>
+    <string name="analyzer_reindexing_status">
+Reindexando el almacenamiento...
+</string>
+    <string name="analyzer_reindex_complete">
+Almacenamiento reindexado
+</string>
+    <string name="analyzer_reindex_failed">
+Error al volver a indexar: %1$s
+</string>
 </resources>
 
 

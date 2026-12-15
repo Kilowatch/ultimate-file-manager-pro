@@ -20818,6 +20818,128 @@ CD+G
     <string name="settings_auto_skip_on_error_summary">
 Автоматично переходити до наступного елемента списку відтворення, якщо файл не відтворюється, замість показу діалогового вікна про помилку
 </string>
+
+    <!-- Duplicate Finder & Storage Analyzer Enhancements (Issue #81) -->
+    <string name="dup_method_label">
+виявлення:
+</string>
+    <string name="dup_method_size_name">
+Розмір + Ім\'я
+</string>
+    <string name="dup_method_content_hash">
+Хеш вмісту
+</string>
+    <string name="dup_method_perceptual">
+Схожі зображення
+</string>
+    <string name="dup_method_perceptual_badge">
+~%1$d%% схожі
+</string>
+    <string name="dup_size_filter_label">
+Мінімальний розмір:
+</string>
+    <string name="dup_size_filter_all">
+все
+</string>
+    <string name="dup_size_filter_100kb">&gt;= 100 KB</string>
+    <string name="dup_size_filter_1mb">&gt;= 1 MB</string>
+    <string name="dup_size_filter_5mb">&gt;= 5 MB</string>
+    <string name="dup_size_filter_10mb">&gt;= 10 MB</string>
+    <string name="dup_size_filter_50mb">&gt;= 50 MB</string>
+    <string name="dup_size_filter_custom">
+Спеціальний…
+</string>
+    <string name="dup_size_filter_custom_value">&gt;= %1$s</string>
+    <string name="dup_custom_size_title">
+Спеціальний мінімальний розмір
+</string>
+    <string name="dup_custom_size_hint">
+Мінімальний розмір файлу
+</string>
+    <string name="dup_custom_size_unit_mb">MB</string>
+    <string name="dup_custom_size_unit_gb">GB</string>
+    <string name="dup_custom_size_unit_tb">TB</string>
+    <string name="dup_custom_size_error_invalid">
+Введіть дійсний розмір, більший за 0
+</string>
+    <string name="dup_custom_size_error_overflow">
+Розмір завеликий
+</string>
+    <string name="dup_custom_size_apply">
+Застосувати
+</string>
+    <string name="dup_file_info_cd">
+Деталі файлу та дії
+</string>
+    <string name="dup_details_path_label">
+Повний шлях
+</string>
+    <string name="dup_details_copy_path">
+Копіювати шлях
+</string>
+    <string name="dup_details_path_copied">
+Шлях скопійовано в буфер обміну
+</string>
+    <string name="dup_details_size_label">
+Розмір
+</string>
+    <string name="dup_details_size_exact">
+%1$s (%2$s байт)
+</string>
+    <string name="dup_details_modified_label">
+Змінено
+</string>
+    <string name="dup_details_match_hash">
+Контрольна сума MD5: %1$s
+</string>
+    <string name="dup_details_match_size_name">
+Підібрані розмір + назва
+</string>
+    <string name="dup_details_match_perceptual">
+Візуальна схожість: ~%1$d%%
+</string>
+    <string name="dup_action_open_file">
+Відкрити файл
+</string>
+    <string name="dup_action_open_folder">
+Відкрити папку, що містить
+</string>
+    <string name="dup_action_delete_file">
+Видалити файл
+</string>
+    <string name="dup_file_missing_error">
+Файл більше не існує на диску
+</string>
+    <string name="dup_scan_progress_count">
+Сканування %1$d / %2$d…
+</string>
+    <string name="dup_scan_cancel">
+Скасувати
+</string>
+    <string name="dup_scan_cancelled">
+Сканування дублікатів скасовано
+</string>
+    <string name="dup_empty_filtered_title">
+Немає відповідних дублікатів
+</string>
+    <string name="dup_empty_filtered_message">
+Жодна повторювана група не відповідає поточному фільтру чи методу виявлення.
+</string>
+    <string name="dup_reset_filter">
+Скинути фільтр
+</string>
+    <string name="analyzer_reindex_cd">
+Переіндексувати сховище
+</string>
+    <string name="analyzer_reindexing_status">
+Переіндексація сховища…
+</string>
+    <string name="analyzer_reindex_complete">
+Зберігання переіндексовано
+</string>
+    <string name="analyzer_reindex_failed">
+Помилка повторного індексування: %1$s
+</string>
 </resources>
 
 

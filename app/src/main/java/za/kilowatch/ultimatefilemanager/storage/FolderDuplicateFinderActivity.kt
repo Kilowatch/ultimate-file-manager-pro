@@ -18,7 +18,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
@@ -200,34 +202,104 @@ class FolderDuplicateFinderActivity : AppCompatActivity() {
         btnScopeAcrossStorageTv?.setOnClickListener {
             viewModel.setScope(StorageAnalyzerEngine.DuplicateScope.ACROSS_STORAGE)
         }
+
+        findViewById<View?>(R.id.btnCancelScan)?.setOnClickListener {
+            viewModel.cancelScan()
+            Toast.makeText(this, R.string.dup_scan_cancelled, Toast.LENGTH_SHORT).show()
+        }
+
+        findViewById<View?>(R.id.btnResetDupFilter)?.setOnClickListener {
+            viewModel.setMinSizeBytes(0L)
+            viewModel.setDetectionMethod(DuplicateRetentionManager.DuplicateDetectionMethod.SIZE_AND_NAME)
+        }
+        refreshFilterBar()
     }
+
+    private fun refreshFilterBar() {
+        val filterBar = findViewById<View?>(R.id.layoutDuplicateFilters) ?: return
+        DuplicateCleanerUiHelper.bindFilterBar(
+            root = filterBar,
+            isTv = isTv,
+            currentMethod = viewModel.detectionMethod.value,
+            currentMinBytes = viewModel.minSizeBytes.value,
+            onMethodSelected = { method -> viewModel.setDetectionMethod(method) },
+            onMinSizeSelected = { bytes -> viewModel.setMinSizeBytes(bytes) }
+        )
+    }
+
+    private var rawDuplicateGroups: List<DuplicateGroup> = emptyList()
 
     private fun observeViewModel() {
         lifecycleScope.launch {
-            viewModel.isLoading.collectLatest { loading ->
-                progressBarLoading.visibility = if (loading) View.VISIBLE else View.GONE
-            }
-        }
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    viewModel.isLoading.collectLatest { loading ->
+                        progressBarLoading.visibility = if (loading) View.VISIBLE else View.GONE
+                    }
+                }
 
-        lifecycleScope.launch {
-            viewModel.isScanRunning.collectLatest { running ->
-                layoutVerifying.visibility = if (running) View.VISIBLE else View.GONE
-            }
-        }
+                launch {
+                    viewModel.isScanRunning.collectLatest { running ->
+                        layoutVerifying.visibility = if (running) View.VISIBLE else View.GONE
+                    }
+                }
 
-        lifecycleScope.launch {
-            viewModel.scope.collectLatest { scope ->
-                updateScopeUI(scope)
-            }
-        }
+                launch {
+                    viewModel.scanProgress.collectLatest { progress ->
+                        val txt = findViewById<TextView?>(R.id.txtVerifying) ?: return@collectLatest
+                        txt.text = if (progress != null && progress.second > 0) {
+                            getString(R.string.dup_scan_progress_count, progress.first, progress.second)
+                        } else {
+                            getString(R.string.analyzer_dup_verifying)
+                        }
+                    }
+                }
 
-        lifecycleScope.launch {
-            viewModel.duplicateGroups.collectLatest { groups ->
-                if (groups == null) return@collectLatest
-                currentDuplicateGroups = groups
-                updateDuplicateList(groups)
+                launch {
+                    viewModel.scope.collectLatest { scope ->
+                        updateScopeUI(scope)
+                    }
+                }
+
+                launch {
+                    viewModel.detectionMethod.collectLatest {
+                        refreshFilterBar()
+                    }
+                }
+
+                launch {
+                    viewModel.minSizeBytes.collectLatest {
+                        refreshFilterBar()
+                        if (viewModel.duplicateGroups.value != null) {
+                            applyFilteredGroups()
+                        }
+                    }
+                }
+
+                launch {
+                    viewModel.duplicateGroups.collectLatest { groups ->
+                        if (groups == null) return@collectLatest
+                        rawDuplicateGroups = groups
+                        applyFilteredGroups()
+                    }
+                }
+
+                launch {
+                    viewModel.errorEvent.collect { err ->
+                        Toast.makeText(this@FolderDuplicateFinderActivity, err, Toast.LENGTH_LONG).show()
+                    }
+                }
             }
         }
+    }
+
+    private fun applyFilteredGroups() {
+        val filtered = DuplicateCleanerUiHelper.filterGroupsByMinSize(
+            rawDuplicateGroups,
+            viewModel.minSizeBytes.value
+        )
+        currentDuplicateGroups = filtered
+        updateDuplicateList(filtered)
     }
 
     private fun updateScopeUI(scope: StorageAnalyzerEngine.DuplicateScope) {
@@ -259,25 +331,75 @@ class FolderDuplicateFinderActivity : AppCompatActivity() {
     }
 
     private fun updateDuplicateList(groups: List<DuplicateGroup>) {
+        val txtEmptyTitle = findViewById<TextView?>(R.id.txtEmptyTitle)
+        val txtEmptyMessage = findViewById<TextView?>(R.id.txtEmptyMessage)
+        val btnReset = findViewById<View?>(R.id.btnResetDupFilter)
+
         if (groups.isEmpty()) {
+            val isFilteredOut = rawDuplicateGroups.isNotEmpty() || viewModel.minSizeBytes.value > 0L
+            if (isFilteredOut) {
+                txtEmptyTitle?.setText(R.string.dup_empty_filtered_title)
+                txtEmptyMessage?.setText(R.string.dup_empty_filtered_message)
+                btnReset?.visibility = View.VISIBLE
+            } else {
+                txtEmptyTitle?.setText(R.string.no_duplicates_found_title)
+                txtEmptyMessage?.setText(R.string.no_duplicates_found_message)
+                btnReset?.visibility = View.GONE
+            }
             layoutEmptyState.visibility = View.VISIBLE
             recyclerDuplicates.visibility = View.GONE
             layoutDuplicateControls?.visibility = View.GONE
+            duplicateAdapter?.submitList(emptyList())
+            duplicateAdapter?.reconcileSelectionWithVisibleGroups(emptyList())
             updateDeleteButtonVisibility(0)
             return
         }
 
+        btnReset?.visibility = View.GONE
         layoutEmptyState.visibility = View.GONE
         recyclerDuplicates.visibility = View.VISIBLE
 
-        val adapter = AnalyzerDuplicateAdapter(groups, isTv, folderPath) { count ->
+        val adapter = duplicateAdapter ?: AnalyzerDuplicateAdapter(groups, isTv, folderPath) { count ->
             updateDeleteButtonVisibility(count)
             updateControls()
+        }.also { created ->
+            created.onFileInfoClick = { file, group ->
+                DuplicateCleanerUiHelper.showFileActionsDialog(
+                    activity = this,
+                    scope = lifecycleScope,
+                    isTv = isTv,
+                    file = file,
+                    group = group,
+                    onFileDeleted = { deletedFile ->
+                        hasDeletedFiles = true
+                        removeSingleFile(deletedFile)
+                    },
+                    onMissingFile = { missingFile ->
+                        removeSingleFile(missingFile)
+                    }
+                )
+            }
+            duplicateAdapter = created
+            recyclerDuplicates.adapter = created
         }
-        duplicateAdapter = adapter
-        recyclerDuplicates.adapter = adapter
+
+        adapter.submitList(groups)
+        adapter.reconcileSelectionWithVisibleGroups(groups)
+        if (recyclerDuplicates.adapter !== adapter) {
+            recyclerDuplicates.adapter = adapter
+        }
         updateControls()
         updateDeleteButtonVisibility(adapter.checkedFiles.size)
+    }
+
+    private fun removeSingleFile(file: FileIndex) {
+        duplicateAdapter?.removeFiles(setOf(file.path))
+        rawDuplicateGroups = rawDuplicateGroups.mapNotNull { g ->
+            val remaining = g.files.filter { it.path != file.path }
+            if (remaining.size < 2) null
+            else g.copy(files = remaining, wastedBytes = remaining.sumOf { it.size } - remaining.minOf { it.size })
+        }
+        applyFilteredGroups()
     }
 
     private fun updateControls() {
@@ -575,9 +697,15 @@ class FolderDuplicateFinderActivity : AppCompatActivity() {
                 hasDeletedFiles = true
                 val deletedBytes = toDelete.filter { it.path in deleted }.sumOf { it.size }
                 adapter.removeFiles(deleted)
-                val remainingGroups = currentDuplicateGroups.map { g ->
-                    g.copy(files = g.files.filter { it.path !in deleted })
-                }.filter { it.files.size > 1 }
+                rawDuplicateGroups = rawDuplicateGroups.mapNotNull { g ->
+                    val remaining = g.files.filter { it.path !in deleted }
+                    if (remaining.size < 2) null
+                    else g.copy(files = remaining, wastedBytes = remaining.sumOf { it.size } - remaining.minOf { it.size })
+                }
+                val remainingGroups = DuplicateCleanerUiHelper.filterGroupsByMinSize(
+                    rawDuplicateGroups,
+                    viewModel.minSizeBytes.value
+                )
 
                 currentDuplicateGroups = remainingGroups
                 if (remainingGroups.isEmpty()) {

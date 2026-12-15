@@ -20818,6 +20818,128 @@ CD+G
     <string name="settings_auto_skip_on_error_summary">
 Автоматический переход к следующему элементу списка воспроизведения, если файл не воспроизводится, вместо отображения диалогового окна ошибки.
 </string>
+
+    <!-- Duplicate Finder & Storage Analyzer Enhancements (Issue #81) -->
+    <string name="dup_method_label">
+Обнаружение:
+</string>
+    <string name="dup_method_size_name">
+Размер + Имя
+</string>
+    <string name="dup_method_content_hash">
+Хэш контента
+</string>
+    <string name="dup_method_perceptual">
+Похожие изображения
+</string>
+    <string name="dup_method_perceptual_badge">
+~%1$d%% похоже
+</string>
+    <string name="dup_size_filter_label">
+Минимальный размер:
+</string>
+    <string name="dup_size_filter_all">
+Все
+</string>
+    <string name="dup_size_filter_100kb">&gt;= 100 KB</string>
+    <string name="dup_size_filter_1mb">&gt;= 1 MB</string>
+    <string name="dup_size_filter_5mb">&gt;= 5 MB</string>
+    <string name="dup_size_filter_10mb">&gt;= 10 MB</string>
+    <string name="dup_size_filter_50mb">&gt;= 50 MB</string>
+    <string name="dup_size_filter_custom">
+Обычай…
+</string>
+    <string name="dup_size_filter_custom_value">&gt;= %1$s</string>
+    <string name="dup_custom_size_title">
+Пользовательский минимальный размер
+</string>
+    <string name="dup_custom_size_hint">
+Минимальный размер файла
+</string>
+    <string name="dup_custom_size_unit_mb">MB</string>
+    <string name="dup_custom_size_unit_gb">GB</string>
+    <string name="dup_custom_size_unit_tb">TB</string>
+    <string name="dup_custom_size_error_invalid">
+Введите допустимый размер больше 0.
+</string>
+    <string name="dup_custom_size_error_overflow">
+Размер слишком большой
+</string>
+    <string name="dup_custom_size_apply">
+Применять
+</string>
+    <string name="dup_file_info_cd">
+Сведения о файле и действия
+</string>
+    <string name="dup_details_path_label">
+Полный путь
+</string>
+    <string name="dup_details_copy_path">
+Копировать путь
+</string>
+    <string name="dup_details_path_copied">
+Путь скопирован в буфер обмена
+</string>
+    <string name="dup_details_size_label">
+Размер
+</string>
+    <string name="dup_details_size_exact">
+%1$s (%2$s байт)
+</string>
+    <string name="dup_details_modified_label">
+Модифицированный
+</string>
+    <string name="dup_details_match_hash">
+Контрольная сумма MD5: %1$s
+</string>
+    <string name="dup_details_match_size_name">
+Соответствует размеру + имени
+</string>
+    <string name="dup_details_match_perceptual">
+Визуальное сходство: ~%1$d%%
+</string>
+    <string name="dup_action_open_file">
+Открыть файл
+</string>
+    <string name="dup_action_open_folder">
+Открыть содержащую папку
+</string>
+    <string name="dup_action_delete_file">
+Удалить файл
+</string>
+    <string name="dup_file_missing_error">
+Файл больше не существует на диске
+</string>
+    <string name="dup_scan_progress_count">
+Сканирование %1$d/%2$d…
+</string>
+    <string name="dup_scan_cancel">
+Отмена
+</string>
+    <string name="dup_scan_cancelled">
+Повторное сканирование отменено
+</string>
+    <string name="dup_empty_filtered_title">
+Нет подходящих дубликатов
+</string>
+    <string name="dup_empty_filtered_message">
+Ни одна повторяющаяся группа не соответствует текущему фильтру или методу обнаружения.
+</string>
+    <string name="dup_reset_filter">
+Сбросить фильтр
+</string>
+    <string name="analyzer_reindex_cd">
+Переиндексация хранилища
+</string>
+    <string name="analyzer_reindexing_status">
+Переиндексация хранилища…
+</string>
+    <string name="analyzer_reindex_complete">
+Хранилище переиндексировано
+</string>
+    <string name="analyzer_reindex_failed">
+Не удалось переиндексировать: %1$s
+</string>
 </resources>
 
 

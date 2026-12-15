@@ -20789,6 +20789,128 @@ Automatisk överhoppning vid uppspelning
     <string name="settings_auto_skip_on_error_summary">
 Hoppa automatiskt till nästa spellista när en fil inte kan spelas upp, istället för att visa en feldialog
 </string>
+
+    <!-- Duplicate Finder & Storage Analyzer Enhancements (Issue #81) -->
+    <string name="dup_method_label">
+Upptäckt:
+</string>
+    <string name="dup_method_size_name">
+Storlek + Namn
+</string>
+    <string name="dup_method_content_hash">
+Content Hash
+</string>
+    <string name="dup_method_perceptual">
+Liknande bilder
+</string>
+    <string name="dup_method_perceptual_badge">
+~%1$d%% liknande
+</string>
+    <string name="dup_size_filter_label">
+Min storlek:
+</string>
+    <string name="dup_size_filter_all">
+Alla
+</string>
+    <string name="dup_size_filter_100kb">&gt;= 100 KB</string>
+    <string name="dup_size_filter_1mb">&gt;= 1 MB</string>
+    <string name="dup_size_filter_5mb">&gt;= 5 MB</string>
+    <string name="dup_size_filter_10mb">&gt;= 10 MB</string>
+    <string name="dup_size_filter_50mb">&gt;= 50 MB</string>
+    <string name="dup_size_filter_custom">
+Beställnings…
+</string>
+    <string name="dup_size_filter_custom_value">&gt;= %1$s</string>
+    <string name="dup_custom_size_title">
+Anpassad minimistorlek
+</string>
+    <string name="dup_custom_size_hint">
+Minsta filstorlek
+</string>
+    <string name="dup_custom_size_unit_mb">MB</string>
+    <string name="dup_custom_size_unit_gb">GB</string>
+    <string name="dup_custom_size_unit_tb">TB</string>
+    <string name="dup_custom_size_error_invalid">
+Ange en giltig storlek större än 0
+</string>
+    <string name="dup_custom_size_error_overflow">
+Storleken är för stor
+</string>
+    <string name="dup_custom_size_apply">
+Tillämpas
+</string>
+    <string name="dup_file_info_cd">
+Fildetaljer och åtgärder
+</string>
+    <string name="dup_details_path_label">
+Full väg
+</string>
+    <string name="dup_details_copy_path">
+Kopiera sökväg
+</string>
+    <string name="dup_details_path_copied">
+Sökvägen har kopierats till urklipp
+</string>
+    <string name="dup_details_size_label">
+Storlek
+</string>
+    <string name="dup_details_size_exact">
+%1$s (%2$s byte)
+</string>
+    <string name="dup_details_modified_label">
+Ändrad
+</string>
+    <string name="dup_details_match_hash">
+MD5-kontrollsumma: %1$s
+</string>
+    <string name="dup_details_match_size_name">
+Matchas efter storlek + namn
+</string>
+    <string name="dup_details_match_perceptual">
+Visuell likhet: ~%1$d%%
+</string>
+    <string name="dup_action_open_file">
+Öppna fil
+</string>
+    <string name="dup_action_open_folder">
+Öppna innehållande mapp
+</string>
+    <string name="dup_action_delete_file">
+Ta bort fil
+</string>
+    <string name="dup_file_missing_error">
+Filen finns inte längre på disken
+</string>
+    <string name="dup_scan_progress_count">
+Skannar %1$d / %2$d...
+</string>
+    <string name="dup_scan_cancel">
+Avboka
+</string>
+    <string name="dup_scan_cancelled">
+Dubblettskanningen avbröts
+</string>
+    <string name="dup_empty_filtered_title">
+Inga matchande dubbletter
+</string>
+    <string name="dup_empty_filtered_message">
+Inga dubbletter av grupper matchar det aktuella filtret eller detekteringsmetoden.
+</string>
+    <string name="dup_reset_filter">
+Återställ filter
+</string>
+    <string name="analyzer_reindex_cd">
+Omindexera lagring
+</string>
+    <string name="analyzer_reindexing_status">
+Indexerar om lagring...
+</string>
+    <string name="analyzer_reindex_complete">
+Lagring återindexeras
+</string>
+    <string name="analyzer_reindex_failed">
+Omindexering misslyckades: %1$s
+</string>
 </resources>
 
 

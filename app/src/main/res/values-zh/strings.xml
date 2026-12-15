@@ -20817,6 +20817,128 @@ CD+G
     <string name="settings_auto_skip_on_error_summary">
 当文件播放失败时自动跳到下一个播放列表项目，而不是显示错误对话框
 </string>
+
+    <!-- Duplicate Finder & Storage Analyzer Enhancements (Issue #81) -->
+    <string name="dup_method_label">
+检测：
+</string>
+    <string name="dup_method_size_name">
+尺寸+名称
+</string>
+    <string name="dup_method_content_hash">
+内容哈希
+</string>
+    <string name="dup_method_perceptual">
+类似图像
+</string>
+    <string name="dup_method_perceptual_badge">
+~%1$d%% 相似
+</string>
+    <string name="dup_size_filter_label">
+最小尺寸：
+</string>
+    <string name="dup_size_filter_all">
+全部
+</string>
+    <string name="dup_size_filter_100kb">&gt;= 100 KB</string>
+    <string name="dup_size_filter_1mb">&gt;= 1 MB</string>
+    <string name="dup_size_filter_5mb">&gt;= 5 MB</string>
+    <string name="dup_size_filter_10mb">&gt;= 10 MB</string>
+    <string name="dup_size_filter_50mb">&gt;= 50 MB</string>
+    <string name="dup_size_filter_custom">
+风俗…
+</string>
+    <string name="dup_size_filter_custom_value">&gt;= %1$s</string>
+    <string name="dup_custom_size_title">
+定制最小尺寸
+</string>
+    <string name="dup_custom_size_hint">
+最小文件大小
+</string>
+    <string name="dup_custom_size_unit_mb">MB</string>
+    <string name="dup_custom_size_unit_gb">GB</string>
+    <string name="dup_custom_size_unit_tb">TB</string>
+    <string name="dup_custom_size_error_invalid">
+输入大于 0 的有效大小
+</string>
+    <string name="dup_custom_size_error_overflow">
+尺寸太大
+</string>
+    <string name="dup_custom_size_apply">
+申请
+</string>
+    <string name="dup_file_info_cd">
+文件详细信息和操作
+</string>
+    <string name="dup_details_path_label">
+完整路径
+</string>
+    <string name="dup_details_copy_path">
+复制路径
+</string>
+    <string name="dup_details_path_copied">
+路径已复制到剪贴板
+</string>
+    <string name="dup_details_size_label">
+尺寸
+</string>
+    <string name="dup_details_size_exact">
+%1$s（%2$s 字节）
+</string>
+    <string name="dup_details_modified_label">
+修改的
+</string>
+    <string name="dup_details_match_hash">
+MD5 校验和：%1$s
+</string>
+    <string name="dup_details_match_size_name">
+按尺寸+名称匹配
+</string>
+    <string name="dup_details_match_perceptual">
+视觉相似度：~%1$d%%
+</string>
+    <string name="dup_action_open_file">
+打开文件
+</string>
+    <string name="dup_action_open_folder">
+打开包含的文件夹
+</string>
+    <string name="dup_action_delete_file">
+删除文件
+</string>
+    <string name="dup_file_missing_error">
+文件不再存在于磁盘上
+</string>
+    <string name="dup_scan_progress_count">
+正在扫描 %1$d / %2$d…
+</string>
+    <string name="dup_scan_cancel">
+取消
+</string>
+    <string name="dup_scan_cancelled">
+重复扫描已取消
+</string>
+    <string name="dup_empty_filtered_title">
+没有匹配的重复项
+</string>
+    <string name="dup_empty_filtered_message">
+没有重复的组与当前过滤器或检测方法匹配。
+</string>
+    <string name="dup_reset_filter">
+重置过滤器
+</string>
+    <string name="analyzer_reindex_cd">
+重新索引存储
+</string>
+    <string name="analyzer_reindexing_status">
+重新索引存储...
+</string>
+    <string name="analyzer_reindex_complete">
+存储重新索引
+</string>
+    <string name="analyzer_reindex_failed">
+重新索引失败：%1$s
+</string>
 </resources>
 
 

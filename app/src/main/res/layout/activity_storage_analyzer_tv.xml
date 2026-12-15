@@ -73,6 +73,21 @@
             android:focusable="true"
             android:focusableInTouchMode="false"
             android:nextFocusDown="@id/tabLayout" />
+
+        <ImageView
+            android:id="@+id/btnReindex"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="12dp"
+            android:padding="10dp"
+            android:src="@drawable/ic_refresh"
+            android:contentDescription="@string/analyzer_reindex_cd"
+            android:clickable="true"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            android:background="@drawable/selector_tv_icon_btn"
+            android:nextFocusDown="@id/tabLayout"
+            app:tint="@color/selector_tv_icon_tint_yellow" />
     </LinearLayout>
 
     <!-- Loading progress -->

@@ -9,6 +9,237 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <!-- Inline Detection Method & Size Filter Bar (Duplicates Tab only) -->
+    <LinearLayout
+        android:id="@+id/layoutDuplicateFilters"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="4dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        tools:visibility="visible">
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/txtMethodLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dup_method_label"
+                    android:textColor="@color/mobile_text_secondary"
+                    android:textSize="12sp"
+                    android:fontFamily="sans-serif-bold"
+                    android:layout_marginEnd="8dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnMethodSizeName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="12dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="@string/dup_method_size_name"
+                    android:textSize="12sp"
+                    android:fontFamily="sans-serif-medium"
+                    app:cornerRadius="17dp"
+                    app:strokeWidth="1dp"
+                    android:focusable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnMethodContentHash"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="12dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="@string/dup_method_content_hash"
+                    android:textSize="12sp"
+                    android:fontFamily="sans-serif-medium"
+                    app:cornerRadius="17dp"
+                    app:strokeWidth="1dp"
+                    android:focusable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnMethodPerceptual"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="12dp"
+                    android:text="@string/dup_method_perceptual"
+                    android:textSize="12sp"
+                    android:fontFamily="sans-serif-medium"
+                    app:cornerRadius="17dp"
+                    app:strokeWidth="1dp"
+                    android:focusable="true" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/txtSizeFilterLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dup_size_filter_label"
+                    android:textColor="@color/mobile_text_secondary"
+                    android:textSize="12sp"
+                    android:fontFamily="sans-serif-bold"
+                    android:layout_marginEnd="8dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSizeAll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="11dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="@string/dup_size_filter_all"
+                    android:textSize="11.5sp"
+                    android:fontFamily="sans-serif-medium"
+                    app:cornerRadius="16dp"
+                    app:strokeWidth="1dp"
+                    android:focusable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSize100Kb"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="11dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="@string/dup_size_filter_100kb"
+                    android:textSize="11.5sp"
+                    android:fontFamily="sans-serif-medium"
+                    app:cornerRadius="16dp"
+                    app:strokeWidth="1dp"
+                    android:focusable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSize1Mb"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="11dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="@string/dup_size_filter_1mb"
+                    android:textSize="11.5sp"
+                    android:fontFamily="sans-serif-medium"
+                    app:cornerRadius="16dp"
+                    app:strokeWidth="1dp"
+                    android:focusable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSize5Mb"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="11dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="@string/dup_size_filter_5mb"
+                    android:textSize="11.5sp"
+                    android:fontFamily="sans-serif-medium"
+                    app:cornerRadius="16dp"
+                    app:strokeWidth="1dp"
+                    android:focusable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSize10Mb"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="11dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="@string/dup_size_filter_10mb"
+                    android:textSize="11.5sp"
+                    android:fontFamily="sans-serif-medium"
+                    app:cornerRadius="16dp"
+                    app:strokeWidth="1dp"
+                    android:focusable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSize50Mb"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="11dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="@string/dup_size_filter_50mb"
+                    android:textSize="11.5sp"
+                    android:fontFamily="sans-serif-medium"
+                    app:cornerRadius="16dp"
+                    app:strokeWidth="1dp"
+                    android:focusable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSizeCustom"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="11dp"
+                    android:text="@string/dup_size_filter_custom"
+                    android:textSize="11.5sp"
+                    android:fontFamily="sans-serif-medium"
+                    app:cornerRadius="16dp"
+                    app:strokeWidth="1dp"
+                    android:focusable="true" />
+            </LinearLayout>
+        </HorizontalScrollView>
+    </LinearLayout>
+
     <!-- "Not indexed" guidance card -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/layoutNotIndexed"
@@ -68,8 +299,8 @@
         android:gravity="center_horizontal"
         android:padding="32dp"
         android:visibility="gone"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layoutDuplicateFilters"
+        app:layout_constraintBottom_toTopOf="@id/layoutVerifying"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -99,6 +330,7 @@
             tools:text="No duplicates found" />
 
         <TextView
+            android:id="@+id/txtListEmptyDesc"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
@@ -106,6 +338,24 @@
             android:textColor="@color/mobile_text_secondary"
             android:textSize="13sp"
             android:textAlignment="center" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnResetDupFilter"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:layout_marginTop="14dp"
+            android:minHeight="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="16dp"
+            android:text="@string/dup_reset_filter"
+            android:textSize="12.5sp"
+            android:fontFamily="sans-serif-bold"
+            app:cornerRadius="19dp"
+            app:backgroundTint="?attr/colorPrimary"
+            android:textColor="@android:color/white"
+            android:visibility="gone"
+            android:focusable="true" />
     </LinearLayout>
 
     <!-- "Verifying content…" progress card (Duplicates tab) -->
@@ -133,11 +383,28 @@
 
         <TextView
             android:id="@+id/txtVerifying"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:text="@string/analyzer_dup_verifying"
             android:textColor="@color/mobile_card_text_secondary"
             android:textSize="13sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancelScan"
+            style="@style/Widget.Material3Expressive.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:minHeight="0dp"
+            android:minWidth="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="12dp"
+            android:text="@string/dup_scan_cancel"
+            android:textColor="?attr/ufmDenied"
+            android:textSize="12.5sp"
+            android:fontFamily="sans-serif-bold"
+            android:focusable="true" />
 
     </LinearLayout>
 
@@ -147,7 +414,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="4dp"
         android:layout_marginBottom="4dp"
         app:cardCornerRadius="18dp"
         app:cardElevation="0dp"
@@ -155,7 +422,7 @@
         app:strokeWidth="1dp"
         app:strokeColor="@color/mobile_glass_stroke"
         android:visibility="gone"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layoutDuplicateFilters"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         tools:visibility="visible">
@@ -287,6 +554,8 @@
         android:paddingHorizontal="16dp"
         android:paddingVertical="8dp"
         android:clipToPadding="false"
+        android:scrollbars="vertical"
+        android:fadeScrollbars="true"
         app:layout_constraintTop_toBottomOf="@id/layoutDuplicateControls"
         app:layout_constraintBottom_toTopOf="@id/layoutVerifying"
         app:layout_constraintStart_toStartOf="parent"

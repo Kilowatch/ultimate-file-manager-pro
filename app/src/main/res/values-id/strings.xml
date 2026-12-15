@@ -20818,6 +20818,128 @@ Lewati otomatis pada kesalahan pemutaran
     <string name="settings_auto_skip_on_error_summary">
 Secara otomatis melompat ke item daftar putar berikutnya ketika file gagal diputar, alih-alih menampilkan dialog kesalahan
 </string>
+
+    <!-- Duplicate Finder & Storage Analyzer Enhancements (Issue #81) -->
+    <string name="dup_method_label">
+Deteksi:
+</string>
+    <string name="dup_method_size_name">
+Ukuran + Nama
+</string>
+    <string name="dup_method_content_hash">
+Hash Konten
+</string>
+    <string name="dup_method_perceptual">
+Gambar Serupa
+</string>
+    <string name="dup_method_perceptual_badge">
+~%1$d%% serupa
+</string>
+    <string name="dup_size_filter_label">
+Ukuran minimal:
+</string>
+    <string name="dup_size_filter_all">
+Semua
+</string>
+    <string name="dup_size_filter_100kb">&gt;= 100 KB</string>
+    <string name="dup_size_filter_1mb">&gt;= 1 MB</string>
+    <string name="dup_size_filter_5mb">&gt;= 5 MB</string>
+    <string name="dup_size_filter_10mb">&gt;= 10 MB</string>
+    <string name="dup_size_filter_50mb">&gt;= 50 MB</string>
+    <string name="dup_size_filter_custom">
+Kebiasaan…
+</string>
+    <string name="dup_size_filter_custom_value">&gt;= %1$s</string>
+    <string name="dup_custom_size_title">
+Ukuran Minimal Khusus
+</string>
+    <string name="dup_custom_size_hint">
+Ukuran file minimal
+</string>
+    <string name="dup_custom_size_unit_mb">MB</string>
+    <string name="dup_custom_size_unit_gb">GB</string>
+    <string name="dup_custom_size_unit_tb">TB</string>
+    <string name="dup_custom_size_error_invalid">
+Masukkan ukuran valid yang lebih besar dari 0
+</string>
+    <string name="dup_custom_size_error_overflow">
+Ukurannya terlalu besar
+</string>
+    <string name="dup_custom_size_apply">
+Menerapkan
+</string>
+    <string name="dup_file_info_cd">
+Detail file dan tindakan
+</string>
+    <string name="dup_details_path_label">
+Jalur Lengkap
+</string>
+    <string name="dup_details_copy_path">
+Salin Jalur
+</string>
+    <string name="dup_details_path_copied">
+Jalur disalin ke papan klip
+</string>
+    <string name="dup_details_size_label">
+Ukuran
+</string>
+    <string name="dup_details_size_exact">
+%1$s (%2$s byte)
+</string>
+    <string name="dup_details_modified_label">
+Dimodifikasi
+</string>
+    <string name="dup_details_match_hash">
+Jumlah Periksa MD5: %1$s
+</string>
+    <string name="dup_details_match_size_name">
+Cocok dengan Ukuran + Nama
+</string>
+    <string name="dup_details_match_perceptual">
+Kemiripan Visual: ~%1$d%%
+</string>
+    <string name="dup_action_open_file">
+Buka Berkas
+</string>
+    <string name="dup_action_open_folder">
+Buka Folder Berisi
+</string>
+    <string name="dup_action_delete_file">
+Hapus Berkas
+</string>
+    <string name="dup_file_missing_error">
+File tidak ada lagi di disk
+</string>
+    <string name="dup_scan_progress_count">
+Memindai %1$d / %2$d…
+</string>
+    <string name="dup_scan_cancel">
+Membatalkan
+</string>
+    <string name="dup_scan_cancelled">
+Pemindaian duplikat dibatalkan
+</string>
+    <string name="dup_empty_filtered_title">
+Tidak Ada Duplikat yang Cocok
+</string>
+    <string name="dup_empty_filtered_message">
+Tidak ada grup duplikat yang cocok dengan filter atau metode deteksi saat ini.
+</string>
+    <string name="dup_reset_filter">
+Setel Ulang Filter
+</string>
+    <string name="analyzer_reindex_cd">
+Indeks ulang penyimpanan
+</string>
+    <string name="analyzer_reindexing_status">
+Mengindeks ulang penyimpanan…
+</string>
+    <string name="analyzer_reindex_complete">
+Penyimpanan diindeks ulang
+</string>
+    <string name="analyzer_reindex_failed">
+Gagal mengindeks ulang: %1$s
+</string>
 </resources>
 
 

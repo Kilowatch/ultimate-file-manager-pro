@@ -10,7 +10,10 @@ import za.kilowatch.ultimatefilemanager.indexing.UfmIndexingDatabase
 import za.kilowatch.ultimatefilemanager.util.GoRoLog
 import java.io.File
 import java.security.MessageDigest
+import kotlinx.coroutines.ensureActive
 import za.kilowatch.ultimatefilemanager.R
+import za.kilowatch.ultimatefilemanager.storage.DuplicateRetentionManager.DuplicateDetectionMethod
+import kotlin.coroutines.coroutineContext
 
 /**
  * StorageAnalyzerEngine — pure analysis logic, no UI concerns.
@@ -82,23 +85,58 @@ class StorageAnalyzerEngine(private val context: Context) {
         ACROSS_STORAGE
     }
 
-    suspend fun getDuplicateGroupsReport(storageId: String): List<DuplicateGroup> {
-        return buildDuplicateGroups(storageId)
+    suspend fun getDuplicateGroupsReport(
+        storageId: String,
+        method: DuplicateDetectionMethod = DuplicateDetectionMethod.SIZE_AND_NAME,
+        onProgress: ((current: Int, total: Int) -> Unit)? = null
+    ): List<DuplicateGroup> {
+        return when (method) {
+            DuplicateDetectionMethod.SIZE_AND_NAME -> {
+                val files = dao.getSizeNameDuplicateCandidates(storageId)
+                buildSizeAndNameGroups(files, targetFolder = null, scope = null)
+            }
+            DuplicateDetectionMethod.CONTENT_HASH -> {
+                buildDuplicateGroups(storageId, onProgress)
+            }
+            DuplicateDetectionMethod.PERCEPTUAL_SIMILARITY -> {
+                val files = dao.getImageFilesForStorage(storageId)
+                buildPerceptualImageGroups(files, targetFolder = null, scope = null, onProgress = onProgress)
+            }
+        }
     }
 
     suspend fun getDuplicateGroupsReportForFolder(
         storageId: String,
         folderPath: String,
-        scope: DuplicateScope = DuplicateScope.THIS_FOLDER_ONLY
+        scope: DuplicateScope = DuplicateScope.THIS_FOLDER_ONLY,
+        method: DuplicateDetectionMethod = DuplicateDetectionMethod.SIZE_AND_NAME,
+        onProgress: ((current: Int, total: Int) -> Unit)? = null
     ): List<DuplicateGroup> {
-        val cleanFolderPath = folderPath.trimEnd('/')
-        return buildDuplicateGroupsForFolder(storageId, cleanFolderPath, scope)
+        val cleanFolderPath = folderPath.trimEnd('/').ifEmpty { "/" }
+        return when (method) {
+            DuplicateDetectionMethod.SIZE_AND_NAME -> {
+                val files = dao.getSizeNameDuplicateCandidates(storageId)
+                buildSizeAndNameGroups(files, targetFolder = cleanFolderPath, scope = scope)
+            }
+            DuplicateDetectionMethod.CONTENT_HASH -> {
+                buildDuplicateGroupsForFolder(storageId, cleanFolderPath, scope, onProgress)
+            }
+            DuplicateDetectionMethod.PERCEPTUAL_SIMILARITY -> {
+                val files = if (scope == DuplicateScope.THIS_FOLDER_ONLY) {
+                    dao.getImageFilesInFolder(storageId, cleanFolderPath)
+                } else {
+                    dao.getImageFilesForStorage(storageId)
+                }
+                buildPerceptualImageGroups(files, targetFolder = cleanFolderPath, scope = scope, onProgress = onProgress)
+            }
+        }
     }
 
     private fun isPathInFolder(fileFolderPath: String, targetFolder: String): Boolean {
-        val a = fileFolderPath.trimEnd('/')
-        val b = targetFolder.trimEnd('/')
-        return a == b || a.startsWith("$b/")
+        val a = fileFolderPath.trimEnd('/').ifEmpty { "/" }
+        val b = targetFolder.trimEnd('/').ifEmpty { "/" }
+        if (b == "/") return true
+        return a.equals(b, ignoreCase = true) || a.startsWith("$b/", ignoreCase = true)
     }
 
     suspend fun getOldFiles(storageId: String): List<FileIndex> {
@@ -297,7 +335,133 @@ class StorageAnalyzerEngine(private val context: Context) {
      *            Files larger than [FULL_HASH_MAX_BYTES] skip Phase 2 (to bound I/O) and are
      *            returned as [DuplicateGroup] with [DuplicateGroup.isVerified] = false.
      */
-    private suspend fun buildDuplicateGroups(storageId: String): List<DuplicateGroup> {
+    private suspend fun buildSizeAndNameGroups(
+        files: List<FileIndex>,
+        targetFolder: String?,
+        scope: DuplicateScope?
+    ): List<DuplicateGroup> {
+        val grouped = files.groupBy { Pair(it.size, it.filename) }
+        val result = mutableListOf<DuplicateGroup>()
+        for ((key, rawGroup) in grouped) {
+            coroutineContext.ensureActive()
+            val group = if (targetFolder != null && scope == DuplicateScope.THIS_FOLDER_ONLY) {
+                rawGroup.filter { isPathInFolder(it.folderPath, targetFolder) }
+            } else {
+                rawGroup
+            }
+            if (group.size < 2) continue
+            if (targetFolder != null && scope == DuplicateScope.ACROSS_STORAGE &&
+                group.none { isPathInFolder(it.folderPath, targetFolder) }
+            ) {
+                continue
+            }
+            val wastedBytes = group.sumOf { it.size } - group.minOf { it.size }
+            result.add(
+                DuplicateGroup(
+                    hash = "sn_${key.first}_${key.second}",
+                    files = group.sortedBy { it.path },
+                    wastedBytes = wastedBytes,
+                    isVerified = true,
+                    detectionMethod = DuplicateDetectionMethod.SIZE_AND_NAME
+                )
+            )
+        }
+        return result.sortedByDescending { it.wastedBytes }
+    }
+
+    private suspend fun buildPerceptualImageGroups(
+        files: List<FileIndex>,
+        targetFolder: String?,
+        scope: DuplicateScope?,
+        onProgress: ((current: Int, total: Int) -> Unit)?
+    ): List<DuplicateGroup> {
+        val candidateImages = files.filter { file ->
+            PerceptualImageHasher.isSupportedImage(file) &&
+                (targetFolder == null || scope != DuplicateScope.THIS_FOLDER_ONLY || isPathInFolder(file.folderPath, targetFolder))
+        }
+        if (candidateImages.size < 2) return emptyList()
+
+        val hashed = ArrayList<Pair<FileIndex, Long>>(candidateImages.size)
+        val total = candidateImages.size
+        candidateImages.forEachIndexed { index, file ->
+            coroutineContext.ensureActive()
+            val dHash = PerceptualImageHasher.computeDHash(context, file.path)
+            if (dHash != null) {
+                hashed.add(file to dHash)
+            }
+            if (index == 0 || (index + 1) % 5 == 0 || index + 1 == total) {
+                onProgress?.invoke(index + 1, total)
+            }
+        }
+        if (hashed.size < 2) return emptyList()
+
+        val visited = BooleanArray(hashed.size)
+        val result = mutableListOf<DuplicateGroup>()
+        val maxDist = PerceptualImageHasher.DEFAULT_MAX_HAMMING_DISTANCE
+
+        for (i in hashed.indices) {
+            coroutineContext.ensureActive()
+            if (visited[i]) continue
+            visited[i] = true
+
+            val queue = ArrayDeque<Int>()
+            val componentIndices = mutableListOf<Int>()
+            queue.add(i)
+            componentIndices.add(i)
+
+            while (queue.isNotEmpty()) {
+                val curr = queue.removeFirst()
+                val currHash = hashed[curr].second
+                for (j in hashed.indices) {
+                    if (!visited[j]) {
+                        val dist = PerceptualImageHasher.hammingDistance(currHash, hashed[j].second)
+                        if (dist <= maxDist) {
+                            visited[j] = true
+                            queue.add(j)
+                            componentIndices.add(j)
+                        }
+                    }
+                }
+            }
+
+            if (componentIndices.size < 2) continue
+            val groupFiles = componentIndices.map { hashed[it].first }
+            if (targetFolder != null && scope == DuplicateScope.ACROSS_STORAGE &&
+                groupFiles.none { isPathInFolder(it.folderPath, targetFolder) }
+            ) {
+                continue
+            }
+
+            val anchorHash = hashed[componentIndices.first()].second
+            var totalDist = 0
+            for (k in 1 until componentIndices.size) {
+                totalDist += PerceptualImageHasher.hammingDistance(
+                    anchorHash,
+                    hashed[componentIndices[k]].second
+                )
+            }
+            val avgDist = totalDist / (componentIndices.size - 1)
+            val simPercent = PerceptualImageHasher.similarityPercent(avgDist)
+            val wastedBytes = groupFiles.sumOf { it.size } - groupFiles.minOf { it.size }
+
+            result.add(
+                DuplicateGroup(
+                    hash = "ph_${anchorHash.toULong().toString(16)}",
+                    files = groupFiles.sortedBy { it.path },
+                    wastedBytes = wastedBytes,
+                    isVerified = true,
+                    detectionMethod = DuplicateDetectionMethod.PERCEPTUAL_SIMILARITY,
+                    similarityPercent = simPercent
+                )
+            )
+        }
+        return result.sortedByDescending { it.wastedBytes }
+    }
+
+    private suspend fun buildDuplicateGroups(
+        storageId: String,
+        onProgress: ((current: Int, total: Int) -> Unit)? = null
+    ): List<DuplicateGroup> {
         // ── Phase 1: DB query for quick-hash candidate groups ────────────────────
         val summaries = dao.getDuplicateGroups(storageId, limit = 500)
         if (summaries.isEmpty()) return emptyList()
@@ -308,44 +472,59 @@ class StorageAnalyzerEngine(private val context: Context) {
         val byQuickHash = allCandidates.groupBy { it.hash }
 
         val result = mutableListOf<DuplicateGroup>()
+        val total = summaries.size
 
-        for (summary in summaries) {
-            val candidates = byQuickHash[summary.hash] ?: continue
-            if (candidates.size < 2) continue
+        summaries.forEachIndexed { index, summary ->
+            coroutineContext.ensureActive()
+            val candidates = byQuickHash[summary.hash]
+            if (candidates != null && candidates.size >= 2) {
+                // ── Phase 2: full-hash verification ─────────────────────────────────
+                val (smallEnough, tooLarge) = candidates.partition { it.size <= FULL_HASH_MAX_BYTES }
+                val unverified = tooLarge.toMutableList()
 
-            // ── Phase 2: full-hash verification ─────────────────────────────────
-            val (smallEnough, tooLarge) = candidates.partition { it.size <= FULL_HASH_MAX_BYTES }
-
-            if (smallEnough.isNotEmpty()) {
-                val byFullHash = smallEnough.groupBy { file ->
-                    try {
-                        computeFullHash(File(file.path))
-                    } catch (e: Exception) {
-                        GoRoLog.w(TAG, "Full-hash failed for ${file.path}: ${e.message}")
-                        file.hash
+                if (smallEnough.isNotEmpty()) {
+                    val byFullHash = mutableMapOf<String, MutableList<FileIndex>>()
+                    for (file in smallEnough) {
+                        coroutineContext.ensureActive()
+                        val fullHash = try {
+                            computeFullHash(File(file.path))
+                        } catch (e: Exception) {
+                            GoRoLog.w(TAG, "Full-hash failed for ${file.path}: ${e.message}")
+                            null
+                        }
+                        if (fullHash.isNullOrEmpty()) {
+                            unverified.add(file)
+                        } else {
+                            byFullHash.getOrPut(fullHash) { mutableListOf() }.add(file)
+                        }
+                    }
+                    for ((fullHash, group) in byFullHash) {
+                        if (group.size >= 2) {
+                            val wastedBytes = group.sumOf { it.size } - group.minOf { it.size }
+                            result.add(DuplicateGroup(
+                                hash            = fullHash,
+                                files           = group,
+                                wastedBytes     = wastedBytes,
+                                isVerified      = true,
+                                detectionMethod = DuplicateDetectionMethod.CONTENT_HASH
+                            ))
+                        }
                     }
                 }
-                for ((fullHash, group) in byFullHash) {
-                    if (group.size >= 2) {
-                        val wastedBytes = group.sumOf { it.size } - group.minOf { it.size }
-                        result.add(DuplicateGroup(
-                            hash        = fullHash,
-                            files       = group,
-                            wastedBytes = wastedBytes,
-                            isVerified  = true
-                        ))
-                    }
+
+                if (unverified.size >= 2) {
+                    val wastedBytes = unverified.sumOf { it.size } - unverified.minOf { it.size }
+                    result.add(DuplicateGroup(
+                        hash            = summary.hash,
+                        files           = unverified,
+                        wastedBytes     = wastedBytes,
+                        isVerified      = false,
+                        detectionMethod = DuplicateDetectionMethod.CONTENT_HASH
+                    ))
                 }
             }
-
-            if (tooLarge.size >= 2) {
-                val wastedBytes = tooLarge.sumOf { it.size } - tooLarge.minOf { it.size }
-                result.add(DuplicateGroup(
-                    hash        = summary.hash,
-                    files       = tooLarge,
-                    wastedBytes = wastedBytes,
-                    isVerified  = false
-                ))
+            if (index == 0 || (index + 1) % 10 == 0 || index + 1 == total) {
+                onProgress?.invoke(index + 1, total)
             }
         }
 
@@ -355,7 +534,8 @@ class StorageAnalyzerEngine(private val context: Context) {
     private suspend fun buildDuplicateGroupsForFolder(
         storageId: String,
         cleanFolder: String,
-        scope: DuplicateScope = DuplicateScope.THIS_FOLDER_ONLY
+        scope: DuplicateScope = DuplicateScope.THIS_FOLDER_ONLY,
+        onProgress: ((current: Int, total: Int) -> Unit)? = null
     ): List<DuplicateGroup> {
         val summaries = dao.getDuplicateGroupsForFolder(storageId, cleanFolder, limit = 500)
         if (summaries.isEmpty()) return emptyList()
@@ -365,74 +545,91 @@ class StorageAnalyzerEngine(private val context: Context) {
         val byQuickHash = allCandidates.groupBy { it.hash }
 
         val result = mutableListOf<DuplicateGroup>()
+        val total = summaries.size
 
-        for (summary in summaries) {
-            val candidates = byQuickHash[summary.hash] ?: continue
-            val hasFileInFolder = candidates.any { isPathInFolder(it.folderPath, cleanFolder) }
-            if (!hasFileInFolder || candidates.size < 2) continue
+        summaries.forEachIndexed { index, summary ->
+            coroutineContext.ensureActive()
+            val candidates = byQuickHash[summary.hash]
+            val hasFileInFolder = candidates != null && candidates.any { isPathInFolder(it.folderPath, cleanFolder) }
+            if (candidates != null && hasFileInFolder && candidates.size >= 2) {
+                val (smallEnough, tooLarge) = candidates.partition { it.size <= FULL_HASH_MAX_BYTES }
+                val unverified = tooLarge.toMutableList()
 
-            val (smallEnough, tooLarge) = candidates.partition { it.size <= FULL_HASH_MAX_BYTES }
-
-            if (smallEnough.isNotEmpty()) {
-                val byFullHash = smallEnough.groupBy { file ->
-                    try {
-                        computeFullHash(File(file.path))
-                    } catch (e: Exception) {
-                        GoRoLog.w(TAG, "Full-hash failed for ${file.path}: ${e.message}")
-                        file.hash
+                if (smallEnough.isNotEmpty()) {
+                    val byFullHash = mutableMapOf<String, MutableList<FileIndex>>()
+                    for (file in smallEnough) {
+                        coroutineContext.ensureActive()
+                        val fullHash = try {
+                            computeFullHash(File(file.path))
+                        } catch (e: Exception) {
+                            GoRoLog.w(TAG, "Full-hash failed for ${file.path}: ${e.message}")
+                            null
+                        }
+                        if (fullHash.isNullOrEmpty()) {
+                            unverified.add(file)
+                        } else {
+                            byFullHash.getOrPut(fullHash) { mutableListOf() }.add(file)
+                        }
+                    }
+                    for ((fullHash, group) in byFullHash) {
+                        if (scope == DuplicateScope.THIS_FOLDER_ONLY) {
+                            val folderFiles = group.filter { isPathInFolder(it.folderPath, cleanFolder) }
+                            if (folderFiles.size >= 2) {
+                                val wastedBytes = folderFiles.sumOf { it.size } - folderFiles.minOf { it.size }
+                                result.add(DuplicateGroup(
+                                    hash            = fullHash,
+                                    files           = folderFiles,
+                                    wastedBytes     = wastedBytes,
+                                    isVerified      = true,
+                                    detectionMethod = DuplicateDetectionMethod.CONTENT_HASH
+                                ))
+                            }
+                        } else {
+                            val inFolderCount = group.count { isPathInFolder(it.folderPath, cleanFolder) }
+                            if (group.size >= 2 && inFolderCount > 0) {
+                                val wastedBytes = group.sumOf { it.size } - group.minOf { it.size }
+                                result.add(DuplicateGroup(
+                                    hash            = fullHash,
+                                    files           = group,
+                                    wastedBytes     = wastedBytes,
+                                    isVerified      = true,
+                                    detectionMethod = DuplicateDetectionMethod.CONTENT_HASH
+                                ))
+                            }
+                        }
                     }
                 }
-                for ((fullHash, group) in byFullHash) {
+
+                if (unverified.size >= 2) {
                     if (scope == DuplicateScope.THIS_FOLDER_ONLY) {
-                        val folderFiles = group.filter { isPathInFolder(it.folderPath, cleanFolder) }
+                        val folderFiles = unverified.filter { isPathInFolder(it.folderPath, cleanFolder) }
                         if (folderFiles.size >= 2) {
                             val wastedBytes = folderFiles.sumOf { it.size } - folderFiles.minOf { it.size }
                             result.add(DuplicateGroup(
-                                hash        = fullHash,
-                                files       = folderFiles,
-                                wastedBytes = wastedBytes,
-                                isVerified  = true
+                                hash            = summary.hash,
+                                files           = folderFiles,
+                                wastedBytes     = wastedBytes,
+                                isVerified      = false,
+                                detectionMethod = DuplicateDetectionMethod.CONTENT_HASH
                             ))
                         }
                     } else {
-                        val inFolderCount = group.count { isPathInFolder(it.folderPath, cleanFolder) }
-                        if (group.size >= 2 && inFolderCount > 0) {
-                            val wastedBytes = group.sumOf { it.size } - group.minOf { it.size }
+                        val inFolderCount = unverified.count { isPathInFolder(it.folderPath, cleanFolder) }
+                        if (inFolderCount > 0) {
+                            val wastedBytes = unverified.sumOf { it.size } - unverified.minOf { it.size }
                             result.add(DuplicateGroup(
-                                hash        = fullHash,
-                                files       = group,
-                                wastedBytes = wastedBytes,
-                                isVerified  = true
+                                hash            = summary.hash,
+                                files           = unverified,
+                                wastedBytes     = wastedBytes,
+                                isVerified      = false,
+                                detectionMethod = DuplicateDetectionMethod.CONTENT_HASH
                             ))
                         }
                     }
                 }
             }
-
-            if (tooLarge.size >= 2) {
-                if (scope == DuplicateScope.THIS_FOLDER_ONLY) {
-                    val folderFiles = tooLarge.filter { isPathInFolder(it.folderPath, cleanFolder) }
-                    if (folderFiles.size >= 2) {
-                        val wastedBytes = folderFiles.sumOf { it.size } - folderFiles.minOf { it.size }
-                        result.add(DuplicateGroup(
-                            hash        = summary.hash,
-                            files       = folderFiles,
-                            wastedBytes = wastedBytes,
-                            isVerified  = false
-                        ))
-                    }
-                } else {
-                    val inFolderCount = tooLarge.count { isPathInFolder(it.folderPath, cleanFolder) }
-                    if (inFolderCount > 0) {
-                        val wastedBytes = tooLarge.sumOf { it.size } - tooLarge.minOf { it.size }
-                        result.add(DuplicateGroup(
-                            hash        = summary.hash,
-                            files       = tooLarge,
-                            wastedBytes = wastedBytes,
-                            isVerified  = false
-                        ))
-                    }
-                }
+            if (index == 0 || (index + 1) % 10 == 0 || index + 1 == total) {
+                onProgress?.invoke(index + 1, total)
             }
         }
 
@@ -661,10 +858,12 @@ data class AnalyzerFolder(
  *                           full-hash within the analysis time budget. Treat with caution.
  */
 data class DuplicateGroup(
-    val hash        : String,
-    val files       : List<FileIndex>,
-    val wastedBytes : Long,       // total - one copy
-    val isVerified  : Boolean = true
+    val hash              : String,
+    val files             : List<FileIndex>,
+    val wastedBytes       : Long,       // total - one copy
+    val isVerified        : Boolean = true,
+    val detectionMethod   : DuplicateRetentionManager.DuplicateDetectionMethod = DuplicateRetentionManager.DuplicateDetectionMethod.CONTENT_HASH,
+    val similarityPercent : Int? = null
 )
 
 /** Aggregated junk / cache report. */

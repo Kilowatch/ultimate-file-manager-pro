@@ -136,13 +136,252 @@
             android:text="@string/duplicate_scope_desc_this_folder" />
     </LinearLayout>
 
+    <!-- Inline Detection Method & Size Filter Bar (TV) -->
+    <LinearLayout
+        android:id="@+id/layoutDuplicateFilters"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="4dp"
+        app:layout_constraintTop_toBottomOf="@id/layoutScopeDescTv"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/txtMethodLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dup_method_label"
+                    android:textColor="@color/tv_text_secondary"
+                    android:textSize="13sp"
+                    android:fontFamily="sans-serif-bold"
+                    android:layout_marginEnd="10dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnMethodSizeName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="14dp"
+                    android:layout_marginEnd="8dp"
+                    android:text="@string/dup_method_size_name"
+                    android:textSize="13sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:background="@drawable/selector_tv_button"
+                    app:backgroundTint="@null"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:focusable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnMethodContentHash"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="14dp"
+                    android:layout_marginEnd="8dp"
+                    android:text="@string/dup_method_content_hash"
+                    android:textSize="13sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:background="@drawable/selector_tv_button"
+                    app:backgroundTint="@null"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:focusable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnMethodPerceptual"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="14dp"
+                    android:text="@string/dup_method_perceptual"
+                    android:textSize="13sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:background="@drawable/selector_tv_button"
+                    app:backgroundTint="@null"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:focusable="true" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/txtSizeFilterLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dup_size_filter_label"
+                    android:textColor="@color/tv_text_secondary"
+                    android:textSize="13sp"
+                    android:fontFamily="sans-serif-bold"
+                    android:layout_marginEnd="10dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSizeAll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="12dp"
+                    android:layout_marginEnd="8dp"
+                    android:text="@string/dup_size_filter_all"
+                    android:textSize="12.5sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:background="@drawable/selector_tv_button"
+                    app:backgroundTint="@null"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:focusable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSize100Kb"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="12dp"
+                    android:layout_marginEnd="8dp"
+                    android:text="@string/dup_size_filter_100kb"
+                    android:textSize="12.5sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:background="@drawable/selector_tv_button"
+                    app:backgroundTint="@null"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:focusable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSize1Mb"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="12dp"
+                    android:layout_marginEnd="8dp"
+                    android:text="@string/dup_size_filter_1mb"
+                    android:textSize="12.5sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:background="@drawable/selector_tv_button"
+                    app:backgroundTint="@null"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:focusable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSize5Mb"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="12dp"
+                    android:layout_marginEnd="8dp"
+                    android:text="@string/dup_size_filter_5mb"
+                    android:textSize="12.5sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:background="@drawable/selector_tv_button"
+                    app:backgroundTint="@null"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:focusable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSize10Mb"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="12dp"
+                    android:layout_marginEnd="8dp"
+                    android:text="@string/dup_size_filter_10mb"
+                    android:textSize="12.5sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:background="@drawable/selector_tv_button"
+                    app:backgroundTint="@null"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:focusable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSize50Mb"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="12dp"
+                    android:layout_marginEnd="8dp"
+                    android:text="@string/dup_size_filter_50mb"
+                    android:textSize="12.5sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:background="@drawable/selector_tv_button"
+                    app:backgroundTint="@null"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:focusable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSizeCustom"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="12dp"
+                    android:text="@string/dup_size_filter_custom"
+                    android:textSize="12.5sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:background="@drawable/selector_tv_button"
+                    app:backgroundTint="@null"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:focusable="true" />
+            </LinearLayout>
+        </HorizontalScrollView>
+    </LinearLayout>
+
     <!-- Initial Loading Indicator -->
     <ProgressBar
         android:id="@+id/progressBarLoading"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/layoutScopeDescTv"
+        app:layout_constraintTop_toBottomOf="@id/layoutDuplicateFilters"
         app:layout_constraintBottom_toTopOf="@id/layoutVerifying"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -158,7 +397,7 @@
         android:layout_marginHorizontal="32dp"
         android:background="@drawable/bg_glass_card"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/layoutScopeDescTv"
+        app:layout_constraintTop_toBottomOf="@id/layoutDuplicateFilters"
         app:layout_constraintBottom_toTopOf="@id/layoutVerifying"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -191,6 +430,21 @@
             android:textSize="14sp"
             android:gravity="center" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnResetDupFilter"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:layout_marginTop="14dp"
+            android:paddingHorizontal="20dp"
+            android:text="@string/dup_reset_filter"
+            android:textSize="13.5sp"
+            android:fontFamily="sans-serif-bold"
+            android:background="@drawable/selector_tv_button_yellow"
+            app:backgroundTint="@null"
+            android:textColor="@color/tv_button_text_selector"
+            android:visibility="gone"
+            android:focusable="true" />
+
     </LinearLayout>
 
     <!-- Duplicate Bulk Controls Header Card (TV) -->
@@ -199,11 +453,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="4dp"
         android:layout_marginBottom="4dp"
         android:background="@drawable/bg_dialog_glass"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/layoutScopeDescTv"
+        app:layout_constraintTop_toBottomOf="@id/layoutDuplicateFilters"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         tools:visibility="visible">
@@ -349,11 +603,28 @@
 
         <TextView
             android:id="@+id/txtVerifying"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:text="@string/analyzer_dup_verifying"
             android:textColor="@color/tv_text_secondary"
             android:textSize="13sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancelScan"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:minHeight="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="14dp"
+            android:text="@string/dup_scan_cancel"
+            android:textSize="13sp"
+            android:fontFamily="sans-serif-bold"
+            android:background="@drawable/selector_tv_button_danger"
+            app:backgroundTint="@null"
+            android:textColor="@android:color/white"
+            android:focusable="true" />
 
     </LinearLayout>
 

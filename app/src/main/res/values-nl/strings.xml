@@ -20512,6 +20512,128 @@ Automatisch overslaan bij afspeelfout
     <string name="settings_auto_skip_on_error_summary">
 Ga automatisch naar het volgende afspeellijstitem wanneer een bestand niet kan worden afgespeeld, in plaats van dat er een foutdialoogvenster wordt weergegeven
 </string>
+
+    <!-- Duplicate Finder & Storage Analyzer Enhancements (Issue #81) -->
+    <string name="dup_method_label">
+detectie:
+</string>
+    <string name="dup_method_size_name">
+Maat + Naam
+</string>
+    <string name="dup_method_content_hash">
+Inhoud hasj
+</string>
+    <string name="dup_method_perceptual">
+Soortgelijke afbeeldingen
+</string>
+    <string name="dup_method_perceptual_badge">
+~%1$d%% vergelijkbaar
+</string>
+    <string name="dup_size_filter_label">
+Minimale maat:
+</string>
+    <string name="dup_size_filter_all">
+Alle
+</string>
+    <string name="dup_size_filter_100kb">&gt;= 100 KB</string>
+    <string name="dup_size_filter_1mb">&gt;= 1 MB</string>
+    <string name="dup_size_filter_5mb">&gt;= 5 MB</string>
+    <string name="dup_size_filter_10mb">&gt;= 10 MB</string>
+    <string name="dup_size_filter_50mb">&gt;= 50 MB</string>
+    <string name="dup_size_filter_custom">
+Aangepast…
+</string>
+    <string name="dup_size_filter_custom_value">&gt;= %1$s</string>
+    <string name="dup_custom_size_title">
+Aangepaste minimumgrootte
+</string>
+    <string name="dup_custom_size_hint">
+Minimale bestandsgrootte
+</string>
+    <string name="dup_custom_size_unit_mb">MB</string>
+    <string name="dup_custom_size_unit_gb">GB</string>
+    <string name="dup_custom_size_unit_tb">TB</string>
+    <string name="dup_custom_size_error_invalid">
+Voer een geldige maat groter dan 0 in
+</string>
+    <string name="dup_custom_size_error_overflow">
+De maat is te groot
+</string>
+    <string name="dup_custom_size_apply">
+Toepassen
+</string>
+    <string name="dup_file_info_cd">
+Bestandsdetails en acties
+</string>
+    <string name="dup_details_path_label">
+Volledig pad
+</string>
+    <string name="dup_details_copy_path">
+Kopieer pad
+</string>
+    <string name="dup_details_path_copied">
+Pad gekopieerd naar klembord
+</string>
+    <string name="dup_details_size_label">
+Maat
+</string>
+    <string name="dup_details_size_exact">
+%1$s (%2$s bytes)
+</string>
+    <string name="dup_details_modified_label">
+Gewijzigd
+</string>
+    <string name="dup_details_match_hash">
+MD5-controlesom: %1$s
+</string>
+    <string name="dup_details_match_size_name">
+Matched op maat + naam
+</string>
+    <string name="dup_details_match_perceptual">
+Visuele gelijkenis: ~%1$d%%
+</string>
+    <string name="dup_action_open_file">
+Bestand openen
+</string>
+    <string name="dup_action_open_folder">
+Open de bijbehorende map
+</string>
+    <string name="dup_action_delete_file">
+Bestand verwijderen
+</string>
+    <string name="dup_file_missing_error">
+Bestand bestaat niet meer op schijf
+</string>
+    <string name="dup_scan_progress_count">
+Scannen %1$d / %2$d…
+</string>
+    <string name="dup_scan_cancel">
+Annuleren
+</string>
+    <string name="dup_scan_cancelled">
+Dubbele scan geannuleerd
+</string>
+    <string name="dup_empty_filtered_title">
+Geen overeenkomende duplicaten
+</string>
+    <string name="dup_empty_filtered_message">
+Er komen geen dubbele groepen overeen met de huidige filter- of detectiemethode.
+</string>
+    <string name="dup_reset_filter">
+Filter opnieuw instellen
+</string>
+    <string name="analyzer_reindex_cd">
+Opslag opnieuw indexeren
+</string>
+    <string name="analyzer_reindexing_status">
+Opslag opnieuw indexeren…
+</string>
+    <string name="analyzer_reindex_complete">
+Opslag opnieuw geïndexeerd
+</string>
+    <string name="analyzer_reindex_failed">
+Opnieuw indexeren mislukt: %1$s
+</string>
 </resources>
 
 

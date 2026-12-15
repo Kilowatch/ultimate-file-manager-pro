@@ -1,0 +1,123 @@
+package za.kilowatch.ultimatefilemanager.storage
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import za.kilowatch.ultimatefilemanager.indexing.FileIndex
+import za.kilowatch.ultimatefilemanager.storage.DuplicateCleanerUiHelper.SizeUnit
+import za.kilowatch.ultimatefilemanager.storage.DuplicateRetentionManager.DuplicateDetectionMethod
+
+class DuplicateEnhancementsTest {
+
+    private fun fakeFile(path: String, size: Long, mime: String = "application/octet-stream"): FileIndex {
+        val name = path.substringAfterLast('/')
+        val folder = path.substringBeforeLast('/', "/")
+        val ext = name.substringAfterLast('.', "")
+        return FileIndex(
+            id = path,
+            path = path,
+            filename = name,
+            extension = ext,
+            folderPath = folder,
+            size = size,
+            lastModified = 1_700_000_000_000L,
+            createdDate = 1_700_000_000_000L,
+            mimeType = mime,
+            storageId = "primary",
+            storageType = "INTERNAL",
+            isDirectory = false,
+            hash = "abc123",
+            indexedAt = 1_700_000_000_000L,
+            lastScannedAt = 1_700_000_000_000L
+        )
+    }
+
+    @Test
+    fun `perceptual image hasher detects supported images and computes hamming similarity`() {
+        assertTrue(PerceptualImageHasher.isSupportedImage("photo.JPG", ""))
+        assertTrue(PerceptualImageHasher.isSupportedImage("pic.webp", ""))
+        assertTrue(PerceptualImageHasher.isSupportedImage("noext", "image/png"))
+        assertFalse(PerceptualImageHasher.isSupportedImage("video.mp4", "video/mp4"))
+        assertFalse(PerceptualImageHasher.isSupportedImage("doc.pdf", "application/pdf"))
+
+        assertEquals(0, PerceptualImageHasher.hammingDistance(0xFL, 0xFL))
+        assertEquals(4, PerceptualImageHasher.hammingDistance(0xFL, 0x0L))
+        assertEquals(100, PerceptualImageHasher.similarityPercent(0))
+        assertEquals(87, PerceptualImageHasher.similarityPercent(8))
+    }
+
+    @Test
+    fun `dHash from luma differentiates gradient directions`() {
+        val leftToRight = IntArray(9 * 8) { idx -> idx % 9 }
+        val rightToLeft = IntArray(9 * 8) { idx -> 8 - (idx % 9) }
+        val h1 = PerceptualImageHasher.computeDHashFromLuma(leftToRight)
+        val h2 = PerceptualImageHasher.computeDHashFromLuma(rightToLeft)
+        assertEquals(64, PerceptualImageHasher.hammingDistance(h1, h2))
+    }
+
+    @Test
+    fun `filterGroupsByMinSize dissolves groups below 2 files and recalculates wastedBytes`() {
+        val small1 = fakeFile("/a/small1.txt", 500_000L)
+        val small2 = fakeFile("/b/small2.txt", 500_000L)
+        val mixedSmall = fakeFile("/a/mixed.bin", 200_000L)
+        val mixedLarge = fakeFile("/b/mixed.bin", 2_000_000L)
+        val large1 = fakeFile("/a/large.mp4", 5_000_000L)
+        val large2 = fakeFile("/b/large.mp4", 5_000_000L)
+
+        val groups = listOf(
+            DuplicateGroup("h1", listOf(small1, small2), 500_000L),
+            DuplicateGroup("h2", listOf(mixedSmall, mixedLarge), 200_000L),
+            DuplicateGroup("h3", listOf(large1, large2), 5_000_000L)
+        )
+
+        val filtered = DuplicateCleanerUiHelper.filterGroupsByMinSize(groups, 1_000_000L)
+        assertEquals(1, filtered.size)
+        assertEquals("h3", filtered.first().hash)
+        assertEquals(5_000_000L, filtered.first().wastedBytes)
+    }
+
+    @Test
+    fun `computeCustomSizeBytes parses decimals and rejects invalid or overflowing values`() {
+        assertEquals((1.5 * 1024 * 1024).toLong(), DuplicateCleanerUiHelper.computeCustomSizeBytes("1.5", SizeUnit.MB))
+        assertEquals((0.5 * 1024 * 1024 * 1024).toLong(), DuplicateCleanerUiHelper.computeCustomSizeBytes("0,5", SizeUnit.GB))
+        assertEquals(2L * 1024L * 1024L * 1024L * 1024L, DuplicateCleanerUiHelper.computeCustomSizeBytes("2", SizeUnit.TB))
+
+        assertNull(DuplicateCleanerUiHelper.computeCustomSizeBytes("", SizeUnit.MB))
+        assertNull(DuplicateCleanerUiHelper.computeCustomSizeBytes("0", SizeUnit.MB))
+        assertNull(DuplicateCleanerUiHelper.computeCustomSizeBytes("-5", SizeUnit.GB))
+        assertNull(DuplicateCleanerUiHelper.computeCustomSizeBytes("abc", SizeUnit.MB))
+        assertNull(DuplicateCleanerUiHelper.computeCustomSizeBytes("999999999999", SizeUnit.TB))
+    }
+
+    @Test
+    fun `detection method fromKey defaults to SIZE_AND_NAME`() {
+        assertEquals(DuplicateDetectionMethod.SIZE_AND_NAME, DuplicateDetectionMethod.fromKey(null))
+        assertEquals(DuplicateDetectionMethod.SIZE_AND_NAME, DuplicateDetectionMethod.fromKey("unknown"))
+        assertEquals(DuplicateDetectionMethod.CONTENT_HASH, DuplicateDetectionMethod.fromKey("content_hash"))
+        assertEquals(DuplicateDetectionMethod.PERCEPTUAL_SIMILARITY, DuplicateDetectionMethod.fromKey("perceptual_similarity"))
+    }
+
+    @Test
+    fun `perceptual edge cases and retention policy fromKey`() {
+        assertEquals(0L, PerceptualImageHasher.computeDHashFromLuma(IntArray(10)))
+        assertEquals(0L, PerceptualImageHasher.computeDHashFromLuma(IntArray(9 * 8) { 128 }))
+        assertEquals(100, PerceptualImageHasher.similarityPercent(-5))
+        assertEquals(0, PerceptualImageHasher.similarityPercent(100))
+
+        assertEquals(
+            DuplicateRetentionManager.DuplicateRetentionPolicy.KEEP_OLDEST,
+            DuplicateRetentionManager.DuplicateRetentionPolicy.fromKey("oldest")
+        )
+        assertEquals(
+            DuplicateRetentionManager.DuplicateRetentionPolicy.KEEP_NEWEST,
+            DuplicateRetentionManager.DuplicateRetentionPolicy.fromKey("newest")
+        )
+        assertEquals(
+            DuplicateRetentionManager.DuplicateRetentionPolicy.KEEP_MOST_COMPLETE,
+            DuplicateRetentionManager.DuplicateRetentionPolicy.fromKey("most_complete")
+        )
+        assertNull(DuplicateRetentionManager.DuplicateRetentionPolicy.fromKey("invalid"))
+    }
+}

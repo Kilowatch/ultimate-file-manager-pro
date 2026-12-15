@@ -20795,6 +20795,128 @@ SMB, NFS, FTP, LAN पर WebDAV और वायरलेस ADB के लि�
     <string name="settings_auto_skip_on_error_summary">
 जब कोई फ़ाइल चलने में विफल हो जाती है, तो त्रुटि संवाद दिखाने के बजाय, स्वचालित रूप से अगले प्लेलिस्ट आइटम पर जाएं
 </string>
+
+    <!-- Duplicate Finder & Storage Analyzer Enhancements (Issue #81) -->
+    <string name="dup_method_label">
+जांच:
+</string>
+    <string name="dup_method_size_name">
+आकार + नाम
+</string>
+    <string name="dup_method_content_hash">
+सामग्री हैश
+</string>
+    <string name="dup_method_perceptual">
+समान छवियां
+</string>
+    <string name="dup_method_perceptual_badge">
+~%1$d%% समान
+</string>
+    <string name="dup_size_filter_label">
+न्यूनतम आकार:
+</string>
+    <string name="dup_size_filter_all">
+सभी
+</string>
+    <string name="dup_size_filter_100kb">&gt;= 100 KB</string>
+    <string name="dup_size_filter_1mb">&gt;= 1 MB</string>
+    <string name="dup_size_filter_5mb">&gt;= 5 MB</string>
+    <string name="dup_size_filter_10mb">&gt;= 10 MB</string>
+    <string name="dup_size_filter_50mb">&gt;= 50 MB</string>
+    <string name="dup_size_filter_custom">
+रिवाज़…
+</string>
+    <string name="dup_size_filter_custom_value">&gt;= %1$s</string>
+    <string name="dup_custom_size_title">
+कस्टम न्यूनतम आकार
+</string>
+    <string name="dup_custom_size_hint">
+न्यूनतम फ़ाइल आकार
+</string>
+    <string name="dup_custom_size_unit_mb">MB</string>
+    <string name="dup_custom_size_unit_gb">GB</string>
+    <string name="dup_custom_size_unit_tb">TB</string>
+    <string name="dup_custom_size_error_invalid">
+0 से बड़ा कोई मान्य आकार दर्ज करें
+</string>
+    <string name="dup_custom_size_error_overflow">
+आकार बहुत बड़ा है
+</string>
+    <string name="dup_custom_size_apply">
+आवेदन करना
+</string>
+    <string name="dup_file_info_cd">
+फ़ाइल विवरण और कार्रवाई
+</string>
+    <string name="dup_details_path_label">
+पूर्ण पथ
+</string>
+    <string name="dup_details_copy_path">
+पथ कॉपी करें
+</string>
+    <string name="dup_details_path_copied">
+पथ क्लिपबोर्ड पर कॉपी किया गया
+</string>
+    <string name="dup_details_size_label">
+आकार
+</string>
+    <string name="dup_details_size_exact">
+%1$s (%2$s बाइट्स)
+</string>
+    <string name="dup_details_modified_label">
+संशोधित
+</string>
+    <string name="dup_details_match_hash">
+एमडी5 चेकसम: %1$s
+</string>
+    <string name="dup_details_match_size_name">
+आकार + नाम से मेल खाता है
+</string>
+    <string name="dup_details_match_perceptual">
+दृश्य समानता: ~%1$d%%
+</string>
+    <string name="dup_action_open_file">
+खुली फाइल
+</string>
+    <string name="dup_action_open_folder">
+धारक फोल्डर खोलें
+</string>
+    <string name="dup_action_delete_file">
+फ़ाइल नष्ट करें
+</string>
+    <string name="dup_file_missing_error">
+फ़ाइल अब डिस्क पर मौजूद नहीं है
+</string>
+    <string name="dup_scan_progress_count">
+स्कैनिंग %1$d / %2$d...
+</string>
+    <string name="dup_scan_cancel">
+रद्द करना
+</string>
+    <string name="dup_scan_cancelled">
+डुप्लिकेट स्कैन रद्द कर दिया गया
+</string>
+    <string name="dup_empty_filtered_title">
+कोई मेल खाता डुप्लिकेट नहीं
+</string>
+    <string name="dup_empty_filtered_message">
+कोई भी डुप्लिकेट समूह वर्तमान फ़िल्टर या पता लगाने की विधि से मेल नहीं खाता।
+</string>
+    <string name="dup_reset_filter">
+फ़िल्टर रीसेट करें
+</string>
+    <string name="analyzer_reindex_cd">
+भंडारण को पुन: अनुक्रमित करें
+</string>
+    <string name="analyzer_reindexing_status">
+भंडारण को पुनः अनुक्रमित किया जा रहा है...
+</string>
+    <string name="analyzer_reindex_complete">
+भंडारण पुनः अनुक्रमित किया गया
+</string>
+    <string name="analyzer_reindex_failed">
+पुनः अनुक्रमणिका विफल: %1$s
+</string>
 </resources>
 
 

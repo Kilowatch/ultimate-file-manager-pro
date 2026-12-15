@@ -30,7 +30,7 @@ class AnalyzerDuplicateAdapter(
 
     // Flat list: alternating GROUP + FILE items
     private data class GroupItem(val group: DuplicateGroup)
-    private data class FileItem(val file: FileIndex, val groupHash: String)
+    private data class FileItem(val file: FileIndex, val group: DuplicateGroup)
     private sealed class Row { data class G(val g: GroupItem) : Row(); data class F(val f: FileItem) : Row() }
 
     private val collapsedGroups = mutableSetOf<String>()   // collapsed hash keys
@@ -42,12 +42,24 @@ class AnalyzerDuplicateAdapter(
     /** File paths designated as preserved originals by smart bulk selection. */
     val preservedPaths = mutableSetOf<String>()
 
+    /** Invoked when the user taps the file info/actions button or long-presses a file row. */
+    var onFileInfoClick: ((file: FileIndex, group: DuplicateGroup?) -> Unit)? = null
+
+    fun reconcileSelectionWithVisibleGroups(visibleGroups: List<DuplicateGroup>) {
+        val visiblePaths = visibleGroups.flatMap { it.files }.mapTo(HashSet()) { it.path }
+        val removedChecked = checkedFiles.removeAll { it.path !in visiblePaths }
+        preservedPaths.removeAll { it !in visiblePaths }
+        if (removedChecked) {
+            onSelectionChanged(checkedFiles.size)
+        }
+    }
+
     private fun buildRows(gs: List<DuplicateGroup>): List<Row> {
         val result = mutableListOf<Row>()
         for (g in gs) {
             result.add(Row.G(GroupItem(g)))
             if (!collapsedGroups.contains(g.hash)) {
-                g.files.forEach { f -> result.add(Row.F(FileItem(f, g.hash))) }
+                g.files.forEach { f -> result.add(Row.F(FileItem(f, g))) }
             }
         }
         return result
@@ -66,10 +78,8 @@ class AnalyzerDuplicateAdapter(
 
     private val allocationCache = mutableMapOf<String, za.kilowatch.ultimatefilemanager.util.FileAllocation>()
 
-    private fun getAllocation(path: String): za.kilowatch.ultimatefilemanager.util.FileAllocation {
-        return allocationCache.getOrPut(path) {
-            za.kilowatch.ultimatefilemanager.util.SparseFileUtils.getFileAllocation(java.io.File(path))
-        }
+    private fun getCachedAllocation(path: String): za.kilowatch.ultimatefilemanager.util.FileAllocation? {
+        return allocationCache[path]
     }
 
     /**
@@ -88,7 +98,7 @@ class AnalyzerDuplicateAdapter(
             val sorted = when (policy) {
                 DuplicateRetentionManager.DuplicateRetentionPolicy.KEEP_MOST_COMPLETE -> {
                     g.files.sortedWith(
-                        compareByDescending<FileIndex> { getAllocation(it.path).allocationPercentage }
+                        compareByDescending<FileIndex> { getCachedAllocation(it.path)?.allocationPercentage ?: 100 }
                             .thenBy { it.lastModified }
                             .thenBy { it.path.length }
                             .thenBy { it.path }
@@ -97,7 +107,7 @@ class AnalyzerDuplicateAdapter(
                 DuplicateRetentionManager.DuplicateRetentionPolicy.KEEP_OLDEST -> {
                     // Always protect complete files over incomplete/sparse files
                     g.files.sortedWith(
-                        compareByDescending<FileIndex> { if (getAllocation(it.path).isSparse) 0 else 1 }
+                        compareByDescending<FileIndex> { if (getCachedAllocation(it.path)?.isSparse == true) 0 else 1 }
                             .thenBy { it.lastModified }
                             .thenBy { it.path.length }
                             .thenBy { it.path }
@@ -106,7 +116,7 @@ class AnalyzerDuplicateAdapter(
                 DuplicateRetentionManager.DuplicateRetentionPolicy.KEEP_NEWEST -> {
                     // Always protect complete files over incomplete/sparse files
                     g.files.sortedWith(
-                        compareByDescending<FileIndex> { if (getAllocation(it.path).isSparse) 0 else 1 }
+                        compareByDescending<FileIndex> { if (getCachedAllocation(it.path)?.isSparse == true) 0 else 1 }
                             .thenByDescending { it.lastModified }
                             .thenBy { it.path.length }
                             .thenBy { it.path }
@@ -134,12 +144,21 @@ class AnalyzerDuplicateAdapter(
 
     /** Remove file rows for a set of paths (after deletion). */
     fun removeFiles(deletedPaths: Set<String>) {
-        val updated = groups.map { g ->
-            g.copy(files = g.files.filter { it.path !in deletedPaths })
-        }.filter { it.files.size > 1 }
-        checkedFiles.removeAll { it.path in deletedPaths }
+        val updated = groups.mapNotNull { g ->
+            val remaining = g.files.filter { it.path !in deletedPaths }
+            if (remaining.size < 2) {
+                null
+            } else {
+                val wasted = remaining.sumOf { it.size } - remaining.minOf { it.size }
+                g.copy(files = remaining, wastedBytes = wasted)
+            }
+        }
+        val removed = checkedFiles.removeAll { it.path in deletedPaths }
         preservedPaths.removeAll(deletedPaths)
         submitList(updated)
+        if (removed) {
+            onSelectionChanged(checkedFiles.size)
+        }
     }
 
     override fun getItemViewType(position: Int) =
@@ -165,7 +184,14 @@ class AnalyzerDuplicateAdapter(
                 
                 val previewName = g.files.firstOrNull()?.filename ?: ctx.getString(R.string.analyzer_tab_duplicates)
                 vh.txtFileNamePreview?.text = previewName
-                vh.txtHash.text = "SHA-256 · ⋯${g.hash.takeLast(12)}"
+                vh.txtHash.text = when (g.detectionMethod) {
+                    DuplicateRetentionManager.DuplicateDetectionMethod.SIZE_AND_NAME ->
+                        ctx.getString(R.string.dup_method_size_name)
+                    DuplicateRetentionManager.DuplicateDetectionMethod.PERCEPTUAL_SIMILARITY ->
+                        ctx.getString(R.string.dup_method_perceptual_badge, g.similarityPercent ?: PerceptualImageHasher.DEFAULT_SIMILARITY_PERCENT)
+                    DuplicateRetentionManager.DuplicateDetectionMethod.CONTENT_HASH ->
+                        "MD5 · ⋯${g.hash.takeLast(12)}"
+                }
                 
                 val countStr = if (g.files.size == 1) ctx.getString(R.string.analyzer_duplicate_copy_singular, 1) else ctx.getString(R.string.analyzer_duplicate_copy_plural, g.files.size)
                 val savesStr = ctx.getString(R.string.analyzer_duplicate_saves, Formatter.formatFileSize(ctx, g.wastedBytes))
@@ -188,6 +214,7 @@ class AnalyzerDuplicateAdapter(
             }
             is Row.F -> {
                 val fi = row.f.file
+                val parentGroup = row.f.group
                 val vh = holder as FileVH
                 vh.txtName.text   = fi.filename
                 vh.txtPath.text   = fi.folderPath
@@ -195,11 +222,11 @@ class AnalyzerDuplicateAdapter(
 
                 val ext = fi.filename.substringAfterLast('.', "").lowercase()
                 val iconRes = when {
-                    ext in setOf("mp4", "mkv", "avi", "mov", "wmv", "flv", "webm", "jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "heif", "avif", "jxl", "svg") ||
+                    ext in MEDIA_EXTS ||
                         ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.RAW_EXTENSIONS -> R.drawable.ic_photo_video
-                    ext in setOf("mp3", "m4a", "aac", "flac", "wav", "ogg", "opus") -> R.drawable.ic_audio
-                    ext in setOf("apk", "apks", "xapk", "apkm") -> R.drawable.ic_apps
-                    ext in setOf("zip", "rar", "7z", "tar", "gz") -> R.drawable.ic_folder
+                    ext in AUDIO_EXTS -> R.drawable.ic_audio
+                    ext in APK_EXTS -> R.drawable.ic_apps
+                    ext in ARCHIVE_EXTS -> R.drawable.ic_folder
                     else -> R.drawable.ic_file
                 }
                 vh.imgFileIcon?.setImageResource(iconRes)
@@ -208,9 +235,9 @@ class AnalyzerDuplicateAdapter(
                 val isPreserved = fi.path in preservedPaths && checkedFiles.isNotEmpty()
                 vh.txtPreservedBadge?.visibility = if (isPreserved) View.VISIBLE else View.GONE
 
-                // Sparse / incomplete download badge
-                val alloc = getAllocation(fi.path)
-                if (alloc.isSparse) {
+                // Sparse / incomplete download badge (cached only, zero main-thread I/O)
+                val alloc = getCachedAllocation(fi.path)
+                if (alloc != null && alloc.isSparse) {
                     vh.txtSparseBadge?.visibility = View.VISIBLE
                     vh.txtSparseBadge?.text = ctx.getString(R.string.analyzer_badge_partial, alloc.allocationPercentage)
                 } else {
@@ -242,25 +269,23 @@ class AnalyzerDuplicateAdapter(
                     vh.txtLocationBadge.visibility = View.GONE
                 }
 
+                vh.checkbox.contentDescription = fi.filename
                 vh.checkbox.setOnCheckedChangeListener(null)
-                vh.checkbox.isChecked = checkedFiles.contains(fi)
+                vh.checkbox.isChecked = checkedFiles.any { it.path == fi.path }
                 vh.checkbox.setOnCheckedChangeListener { _, checked ->
                     val wasEmpty = checkedFiles.isEmpty()
                     if (checked) {
-                        checkedFiles.add(fi)
+                        if (checkedFiles.none { it.path == fi.path }) checkedFiles.add(fi)
                     } else {
-                        checkedFiles.remove(fi)
+                        checkedFiles.removeAll { it.path == fi.path }
                     }
                     val nowEmpty = checkedFiles.isEmpty()
-                    val group = groups.firstOrNull { g -> g.files.any { it.path == fi.path } }
                     var groupBadgeRemoved = false
-                    if (group != null) {
-                        val allChecked = group.files.all { it in checkedFiles }
-                        if (allChecked) {
-                            group.files.forEach {
-                                if (preservedPaths.remove(it.path)) {
-                                    groupBadgeRemoved = true
-                                }
+                    val allChecked = parentGroup.files.all { gf -> checkedFiles.any { it.path == gf.path } }
+                    if (allChecked) {
+                        parentGroup.files.forEach {
+                            if (preservedPaths.remove(it.path)) {
+                                groupBadgeRemoved = true
                             }
                         }
                     }
@@ -273,6 +298,13 @@ class AnalyzerDuplicateAdapter(
                     }
                 }
                 vh.itemView.setOnClickListener { vh.checkbox.isChecked = !vh.checkbox.isChecked }
+                vh.itemView.setOnLongClickListener {
+                    onFileInfoClick?.invoke(fi, parentGroup)
+                    true
+                }
+                vh.btnFileInfo?.setOnClickListener {
+                    onFileInfoClick?.invoke(fi, parentGroup)
+                }
             }
         }
     }
@@ -299,10 +331,15 @@ class AnalyzerDuplicateAdapter(
         val txtLocationBadge : TextView  = v.findViewById(R.id.txtDupLocationBadge)
         val imgFileIcon      : ImageView? = v.findViewById(R.id.imgDupFileIcon)
         val checkbox         : CheckBox  = v.findViewById(R.id.checkDupFile)
+        val btnFileInfo      : ImageView? = v.findViewById(R.id.btnDupFileInfo)
     }
 
     companion object {
         private const val VIEW_GROUP = 0
         private const val VIEW_FILE  = 1
+        private val MEDIA_EXTS = setOf("mp4", "mkv", "avi", "mov", "wmv", "flv", "webm", "jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "heif", "avif", "jxl", "svg")
+        private val AUDIO_EXTS = setOf("mp3", "m4a", "aac", "flac", "wav", "ogg", "opus")
+        private val APK_EXTS = setOf("apk", "apks", "xapk", "apkm")
+        private val ARCHIVE_EXTS = setOf("zip", "rar", "7z", "tar", "gz")
     }
 }

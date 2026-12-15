@@ -7353,6 +7353,54 @@
     <string name="playback_error_trying_software">Trying software decoding…</string>
     <string name="settings_auto_skip_on_error_title">Auto-skip on playback error</string>
     <string name="settings_auto_skip_on_error_summary">Automatically skip to the next playlist item when a file fails to play, instead of showing an error dialog</string>
+
+    <!-- Duplicate Finder & Storage Analyzer Enhancements (Issue #81) -->
+    <string name="dup_method_label">Detection:</string>
+    <string name="dup_method_size_name">Size + Name</string>
+    <string name="dup_method_content_hash">Content Hash</string>
+    <string name="dup_method_perceptual">Similar Images</string>
+    <string name="dup_method_perceptual_badge">~%1$d%% similar</string>
+    <string name="dup_size_filter_label">Min size:</string>
+    <string name="dup_size_filter_all">All</string>
+    <string name="dup_size_filter_100kb">&gt;= 100 KB</string>
+    <string name="dup_size_filter_1mb">&gt;= 1 MB</string>
+    <string name="dup_size_filter_5mb">&gt;= 5 MB</string>
+    <string name="dup_size_filter_10mb">&gt;= 10 MB</string>
+    <string name="dup_size_filter_50mb">&gt;= 50 MB</string>
+    <string name="dup_size_filter_custom">Custom…</string>
+    <string name="dup_size_filter_custom_value">&gt;= %1$s</string>
+    <string name="dup_custom_size_title">Custom Minimum Size</string>
+    <string name="dup_custom_size_hint">Minimum file size</string>
+    <string name="dup_custom_size_unit_mb">MB</string>
+    <string name="dup_custom_size_unit_gb">GB</string>
+    <string name="dup_custom_size_unit_tb">TB</string>
+    <string name="dup_custom_size_error_invalid">Enter a valid size greater than 0</string>
+    <string name="dup_custom_size_error_overflow">Size is too large</string>
+    <string name="dup_custom_size_apply">Apply</string>
+    <string name="dup_file_info_cd">File details and actions</string>
+    <string name="dup_details_path_label">Full Path</string>
+    <string name="dup_details_copy_path">Copy Path</string>
+    <string name="dup_details_path_copied">Path copied to clipboard</string>
+    <string name="dup_details_size_label">Size</string>
+    <string name="dup_details_size_exact">%1$s (%2$s bytes)</string>
+    <string name="dup_details_modified_label">Modified</string>
+    <string name="dup_details_match_hash">MD5 Checksum: %1$s</string>
+    <string name="dup_details_match_size_name">Matched by Size + Name</string>
+    <string name="dup_details_match_perceptual">Visual Similarity: ~%1$d%%</string>
+    <string name="dup_action_open_file">Open File</string>
+    <string name="dup_action_open_folder">Open Containing Folder</string>
+    <string name="dup_action_delete_file">Delete File</string>
+    <string name="dup_file_missing_error">File no longer exists on disk</string>
+    <string name="dup_scan_progress_count">Scanning %1$d / %2$d…</string>
+    <string name="dup_scan_cancel">Cancel</string>
+    <string name="dup_scan_cancelled">Duplicate scan cancelled</string>
+    <string name="dup_empty_filtered_title">No Matching Duplicates</string>
+    <string name="dup_empty_filtered_message">No duplicate groups match the current filter or detection method.</string>
+    <string name="dup_reset_filter">Reset Filter</string>
+    <string name="analyzer_reindex_cd">Re-index storage</string>
+    <string name="analyzer_reindexing_status">Re-indexing storage…</string>
+    <string name="analyzer_reindex_complete">Storage re-indexed</string>
+    <string name="analyzer_reindex_failed">Re-indexing failed: %1$s</string>
 </resources>
 
 

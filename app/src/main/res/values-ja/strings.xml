@@ -20819,6 +20819,128 @@ CD+G
     <string name="settings_auto_skip_on_error_summary">
 ファイルの再生に失敗した場合、エラー ダイアログを表示する代わりに、次のプレイリスト項目に自動的にスキップします。
 </string>
+
+    <!-- Duplicate Finder & Storage Analyzer Enhancements (Issue #81) -->
+    <string name="dup_method_label">
+検出：
+</string>
+    <string name="dup_method_size_name">
+サイズ+名前
+</string>
+    <string name="dup_method_content_hash">
+コンテンツハッシュ
+</string>
+    <string name="dup_method_perceptual">
+類似した画像
+</string>
+    <string name="dup_method_perceptual_badge">
+~%1$d%% 類似
+</string>
+    <string name="dup_size_filter_label">
+最小サイズ:
+</string>
+    <string name="dup_size_filter_all">
+全て
+</string>
+    <string name="dup_size_filter_100kb">&gt;= 100 KB</string>
+    <string name="dup_size_filter_1mb">&gt;= 1 MB</string>
+    <string name="dup_size_filter_5mb">&gt;= 5 MB</string>
+    <string name="dup_size_filter_10mb">&gt;= 10 MB</string>
+    <string name="dup_size_filter_50mb">&gt;= 50 MB</string>
+    <string name="dup_size_filter_custom">
+カスタム…
+</string>
+    <string name="dup_size_filter_custom_value">&gt;= %1$s</string>
+    <string name="dup_custom_size_title">
+カスタム最小サイズ
+</string>
+    <string name="dup_custom_size_hint">
+最小ファイルサイズ
+</string>
+    <string name="dup_custom_size_unit_mb">MB</string>
+    <string name="dup_custom_size_unit_gb">GB</string>
+    <string name="dup_custom_size_unit_tb">TB</string>
+    <string name="dup_custom_size_error_invalid">
+0 より大きい有効なサイズを入力してください
+</string>
+    <string name="dup_custom_size_error_overflow">
+サイズが大きすぎます
+</string>
+    <string name="dup_custom_size_apply">
+適用する
+</string>
+    <string name="dup_file_info_cd">
+ファイルの詳細とアクション
+</string>
+    <string name="dup_details_path_label">
+フルパス
+</string>
+    <string name="dup_details_copy_path">
+パスのコピー
+</string>
+    <string name="dup_details_path_copied">
+パスがクリップボードにコピーされました
+</string>
+    <string name="dup_details_size_label">
+サイズ
+</string>
+    <string name="dup_details_size_exact">
+%1$s (%2$s バイト)
+</string>
+    <string name="dup_details_modified_label">
+修正済み
+</string>
+    <string name="dup_details_match_hash">
+MD5 チェックサム: %1$s
+</string>
+    <string name="dup_details_match_size_name">
+サイズと名前で一致
+</string>
+    <string name="dup_details_match_perceptual">
+視覚的な類似性: ~%1$d%%
+</string>
+    <string name="dup_action_open_file">
+ファイルを開く
+</string>
+    <string name="dup_action_open_folder">
+含まれているフォルダーを開く
+</string>
+    <string name="dup_action_delete_file">
+ファイルの削除
+</string>
+    <string name="dup_file_missing_error">
+ファイルはディスク上に存在しません
+</string>
+    <string name="dup_scan_progress_count">
+%1$d / %2$d をスキャン中…
+</string>
+    <string name="dup_scan_cancel">
+キャンセル
+</string>
+    <string name="dup_scan_cancelled">
+重複スキャンがキャンセルされました
+</string>
+    <string name="dup_empty_filtered_title">
+一致する重複はありません
+</string>
+    <string name="dup_empty_filtered_message">
+現在のフィルターまたは検出方法に一致する重複グループはありません。
+</string>
+    <string name="dup_reset_filter">
+フィルターをリセット
+</string>
+    <string name="analyzer_reindex_cd">
+ストレージのインデックスを再作成する
+</string>
+    <string name="analyzer_reindexing_status">
+ストレージのインデックスを再作成しています…
+</string>
+    <string name="analyzer_reindex_complete">
+ストレージのインデックスが再作成されました
+</string>
+    <string name="analyzer_reindex_failed">
+インデックスの再作成に失敗しました: %1$s
+</string>
 </resources>
 
 

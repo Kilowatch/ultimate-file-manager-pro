@@ -20818,6 +20818,128 @@ CD+G
     <string name="settings_auto_skip_on_error_summary">
 파일 재생에 실패하면 오류 대화 상자를 표시하는 대신 자동으로 다음 재생 목록 항목으로 건너뜁니다.
 </string>
+
+    <!-- Duplicate Finder & Storage Analyzer Enhancements (Issue #81) -->
+    <string name="dup_method_label">
+발각:
+</string>
+    <string name="dup_method_size_name">
+크기 + 이름
+</string>
+    <string name="dup_method_content_hash">
+콘텐츠 해시
+</string>
+    <string name="dup_method_perceptual">
+비슷한 이미지
+</string>
+    <string name="dup_method_perceptual_badge">
+~%1$d%% 유사
+</string>
+    <string name="dup_size_filter_label">
+최소 크기:
+</string>
+    <string name="dup_size_filter_all">
+모두
+</string>
+    <string name="dup_size_filter_100kb">&gt;= 100 KB</string>
+    <string name="dup_size_filter_1mb">&gt;= 1 MB</string>
+    <string name="dup_size_filter_5mb">&gt;= 5 MB</string>
+    <string name="dup_size_filter_10mb">&gt;= 10 MB</string>
+    <string name="dup_size_filter_50mb">&gt;= 50 MB</string>
+    <string name="dup_size_filter_custom">
+관습…
+</string>
+    <string name="dup_size_filter_custom_value">&gt;= %1$s</string>
+    <string name="dup_custom_size_title">
+사용자 정의 최소 크기
+</string>
+    <string name="dup_custom_size_hint">
+최소 파일 크기
+</string>
+    <string name="dup_custom_size_unit_mb">MB</string>
+    <string name="dup_custom_size_unit_gb">GB</string>
+    <string name="dup_custom_size_unit_tb">TB</string>
+    <string name="dup_custom_size_error_invalid">
+0보다 큰 유효한 크기를 입력하세요.
+</string>
+    <string name="dup_custom_size_error_overflow">
+크기가 너무 큽니다.
+</string>
+    <string name="dup_custom_size_apply">
+적용하다
+</string>
+    <string name="dup_file_info_cd">
+파일 세부정보 및 작업
+</string>
+    <string name="dup_details_path_label">
+전체 경로
+</string>
+    <string name="dup_details_copy_path">
+경로 복사
+</string>
+    <string name="dup_details_path_copied">
+경로가 클립보드에 복사되었습니다.
+</string>
+    <string name="dup_details_size_label">
+크기
+</string>
+    <string name="dup_details_size_exact">
+%1$s (%2$s 바이트)
+</string>
+    <string name="dup_details_modified_label">
+수정됨
+</string>
+    <string name="dup_details_match_hash">
+MD5 체크섬: %1$s
+</string>
+    <string name="dup_details_match_size_name">
+크기 + 이름으로 일치
+</string>
+    <string name="dup_details_match_perceptual">
+시각적 유사성: ~%1$d%%
+</string>
+    <string name="dup_action_open_file">
+파일 열기
+</string>
+    <string name="dup_action_open_folder">
+포함된 폴더 열기
+</string>
+    <string name="dup_action_delete_file">
+파일 삭제
+</string>
+    <string name="dup_file_missing_error">
+파일이 더 이상 디스크에 존재하지 않습니다.
+</string>
+    <string name="dup_scan_progress_count">
+%1$d / %2$d 스캔 중…
+</string>
+    <string name="dup_scan_cancel">
+취소
+</string>
+    <string name="dup_scan_cancelled">
+중복 스캔이 취소되었습니다.
+</string>
+    <string name="dup_empty_filtered_title">
+일치하는 중복 항목 없음
+</string>
+    <string name="dup_empty_filtered_message">
+현재 필터 또는 감지 방법과 일치하는 중복 그룹이 없습니다.
+</string>
+    <string name="dup_reset_filter">
+필터 재설정
+</string>
+    <string name="analyzer_reindex_cd">
+저장소 재인덱싱
+</string>
+    <string name="analyzer_reindexing_status">
+저장소 색인을 다시 생성하는 중…
+</string>
+    <string name="analyzer_reindex_complete">
+저장소가 다시 색인화됨
+</string>
+    <string name="analyzer_reindex_failed">
+재색인 생성 실패: %1$s
+</string>
 </resources>
 
 

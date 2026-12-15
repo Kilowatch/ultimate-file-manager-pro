@@ -20818,6 +20818,128 @@ Oynatmada otomatik atlama hatası
     <string name="settings_auto_skip_on_error_summary">
 Bir dosya oynatılamadığında hata iletişim kutusu göstermek yerine otomatik olarak bir sonraki çalma listesi öğesine atlayın
 </string>
+
+    <!-- Duplicate Finder & Storage Analyzer Enhancements (Issue #81) -->
+    <string name="dup_method_label">
+Algılama:
+</string>
+    <string name="dup_method_size_name">
+Boyut + İsim
+</string>
+    <string name="dup_method_content_hash">
+İçerik Karması
+</string>
+    <string name="dup_method_perceptual">
+Benzer Görseller
+</string>
+    <string name="dup_method_perceptual_badge">
+~%1$d%% benzer
+</string>
+    <string name="dup_size_filter_label">
+Minimum boyut:
+</string>
+    <string name="dup_size_filter_all">
+Tüm
+</string>
+    <string name="dup_size_filter_100kb">&gt;= 100 KB</string>
+    <string name="dup_size_filter_1mb">&gt;= 1 MB</string>
+    <string name="dup_size_filter_5mb">&gt;= 5 MB</string>
+    <string name="dup_size_filter_10mb">&gt;= 10 MB</string>
+    <string name="dup_size_filter_50mb">&gt;= 50 MB</string>
+    <string name="dup_size_filter_custom">
+Gelenek…
+</string>
+    <string name="dup_size_filter_custom_value">&gt;= %1$s</string>
+    <string name="dup_custom_size_title">
+Özel Minimum Boyut
+</string>
+    <string name="dup_custom_size_hint">
+Minimum dosya boyutu
+</string>
+    <string name="dup_custom_size_unit_mb">MB</string>
+    <string name="dup_custom_size_unit_gb">GB</string>
+    <string name="dup_custom_size_unit_tb">TB</string>
+    <string name="dup_custom_size_error_invalid">
+0\'dan büyük geçerli bir boyut girin
+</string>
+    <string name="dup_custom_size_error_overflow">
+Boyut çok büyük
+</string>
+    <string name="dup_custom_size_apply">
+Uygula
+</string>
+    <string name="dup_file_info_cd">
+Dosya ayrıntıları ve eylemler
+</string>
+    <string name="dup_details_path_label">
+Tam Yol
+</string>
+    <string name="dup_details_copy_path">
+Yolu Kopyala
+</string>
+    <string name="dup_details_path_copied">
+Yol panoya kopyalandı
+</string>
+    <string name="dup_details_size_label">
+Boyut
+</string>
+    <string name="dup_details_size_exact">
+%1$s (%2$s bayt)
+</string>
+    <string name="dup_details_modified_label">
+Değiştirildi
+</string>
+    <string name="dup_details_match_hash">
+MD5 Sağlama Toplamı: %1$s
+</string>
+    <string name="dup_details_match_size_name">
+Boyut + İsim ile Eşleştirildi
+</string>
+    <string name="dup_details_match_perceptual">
+Görsel Benzerlik: ~%1$d%%
+</string>
+    <string name="dup_action_open_file">
+Dosyayı Aç
+</string>
+    <string name="dup_action_open_folder">
+İçeren Klasörü Aç
+</string>
+    <string name="dup_action_delete_file">
+Dosyayı Sil
+</string>
+    <string name="dup_file_missing_error">
+Dosya artık diskte mevcut değil
+</string>
+    <string name="dup_scan_progress_count">
+%1$d / %2$d taranıyor…
+</string>
+    <string name="dup_scan_cancel">
+İptal etmek
+</string>
+    <string name="dup_scan_cancelled">
+Yinelenen tarama iptal edildi
+</string>
+    <string name="dup_empty_filtered_title">
+Eşleşen Kopya Yok
+</string>
+    <string name="dup_empty_filtered_message">
+Geçerli filtre veya algılama yöntemiyle eşleşen yinelenen grup yok.
+</string>
+    <string name="dup_reset_filter">
+Filtreyi Sıfırla
+</string>
+    <string name="analyzer_reindex_cd">
+Depolama alanını yeniden indeksleyin
+</string>
+    <string name="analyzer_reindexing_status">
+Depolama alanı yeniden indeksleniyor…
+</string>
+    <string name="analyzer_reindex_complete">
+Depolama yeniden indekslendi
+</string>
+    <string name="analyzer_reindex_failed">
+Yeniden indeksleme başarısız oldu: %1$s
+</string>
 </resources>
 
 

@@ -1,29 +1,33 @@
-# Clarifications: Favorite Home Screen, Main Menu Visibility & Breadcrumb Fix (Issue #82)
+# Clarifications: Duplicate Finder & Storage Analyzer Enhancements (Issue #81)
 
 ## Status
-Answers received — ready for /tasks (and /plan)
+Answers received — ready for /tasks
 
 ## Questions and Answers
 
-### UI and Layout / Manage Favorites
-**Q1.** In Manage Favorites (Settings), how should the user change a favorite's destination state (e.g. from Favorite only to UFM Main Menu or Both)?
-**A:** Tapping a favorite row (or an Edit action) opens a destination picker dialog with the 4 options (**Favorite only (None)**, **UFM Main Menu**, **Device Home Screen**, **Both**).
+### Data and State
+**Q1.** What should the default detection method be, and should the selected method and inline size filter persist across sessions?
+**A:** Default to **Size + Name (Fast)**; remember the last selected detection method and inline minimum size filter in `SharedPreferences` across sessions.
 
-### Navigation and Entry Points / Browser Re-Favoriting
-**Q2.** When the user selects an item in the browser that is ALREADY favorited and taps the Favorite action, what should happen?
-**A:** Keep the current toggle-off / unfavorite behavior (or confirm removal) when already favorited; users use Manage Favorites in Settings to edit the destination state.
+### UI and Layout
+**Q2.** How should users trigger File Details & Actions from a duplicate file row without conflicting with checkbox selection?
+**A:** Use a **dedicated Info/Actions icon button** on each file row (and **long-press** on the row) to open File Details & Actions, while normal row tap continues toggling the selection checkbox.
 
-### Data and State / Widget & Migration
-**Q3.** Should the home-screen Favorites Widget include "Favorite only (None)" items, and should pre-existing favorites default to "UFM Main Menu" (or "Both" if pinned)?
-**A:** Show ALL saved favorites in the Favorites Widget (including **Favorite only (None)**), and ensure full backward compatibility for upgrading users: pre-existing favorites saved without the new Main Menu visibility field default to **UFM Main Menu** (or **Both** if already pinned to Device Home Screen) so no tiles or shortcuts disappear, and older settings backups import cleanly without bumping the backup version.
+### Business Logic and Edge Cases
+**Q3.** Should the Custom minimum size filter dialog accept decimal values (e.g., 1.5 MB) or integers only?
+**A:** **Allow decimals** (e.g., `1.5 MB`, `0.5 GB`) with inline validation rejecting empty, `<= 0`, or overflow (`> Long.MAX_VALUE` bytes) values.
 
-### Business Logic and Edge Cases / Breadcrumb Scope
-**Q4.** For the duplicated folder name in the breadcrumb trail (e.g. `Home / Apps / Apps`), should the fix cover all favorite folder shortcuts?
-**A:** Fix the breadcrumb trail for ALL Main Menu favorite folder shortcuts (both Local storage and Network/Cloud shares) AND Device Home Screen shortcuts.
+### Navigation and Entry Points
+**Q4.** What should the manual Refresh / Re-index button in Storage Analyzer do?
+**A:** Trigger a **fresh filesystem re-index** of the current storage volume, then refresh all Storage Analyzer tabs upon completion; **disable / show active progress** on the button while a re-index is running to prevent concurrent scans.
+
+### Business Logic and Edge Cases
+**Q5.** For Perceptual Similarity (Images), should the similarity threshold be fixed or user-configurable?
+**A:** Use a **fixed sensible similarity threshold** (e.g., ~88% perceptual hash match) with a cancellable progress dialog — no extra threshold selector UI.
 
 ## Spec / Plan Impact
-- **spec.md:** All four answers align with and clarify the existing requirements in `spec.md` (FR-01 through FR-08); no contradictory changes are needed.
-- **plan.md:** Not yet created for this feature — run `/plan` (or proceed to `/tasks`) with these confirmed decisions as authoritative context.
+- **Spec (`spec.md`):** No contradictions or breaking changes. The answers concretize default values, persistence, row-tap vs. info-button interaction, decimal validation in the Custom size dialog, full filesystem re-index behavior, and fixed perceptual similarity threshold.
+- **Plan (`plan.md`):** Not yet created (`plan.md` does not exist yet; these clarifications will directly inform `/plan` and `/tasks`).
 
 ## Confirmed — Ready for /tasks
-All clarification questions have been answered and recorded. No spec changes are outstanding.
+All clarification questions are answered and no spec updates are required.

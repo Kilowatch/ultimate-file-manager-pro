@@ -178,7 +178,8 @@
         "ufm_crypto_mode_zip_encrypt": "273e06e43cee1c4a55b4b5167790b0ff8620ff83fd4053561bb0b1054b5de55c",
         "player_lyrics_badge_sidecar": "115021a21d5ae06693a24c2304e84201c0d44a0327b5b763da073a7a4663421a",
         "player_lyrics_size_medium": "8e588cd187741f1cd76f5fab77b7208782a8c21d764ce7d7a4cf3ac4e0968873",
-        "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14"
+        "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14",
+        "dup_details_size_exact": "5f277ba1a8113cbd6d1be3349510411bb4aa50c6dcd15c7043c60c67136b847e"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -474,7 +475,8 @@
         "player_eq_vocal": "397d4a72c59aed809a9f41401dcebda744123fd3f543225006e43825720ae70b",
         "player_history_local_badge": "8c31e6e7223097e2e4847773c47a4efab6aaf79deeecc92a7759891c74976dde",
         "player_lyrics_badge_sidecar": "115021a21d5ae06693a24c2304e84201c0d44a0327b5b763da073a7a4663421a",
-        "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14"
+        "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14",
+        "dup_details_size_exact": "5f277ba1a8113cbd6d1be3349510411bb4aa50c6dcd15c7043c60c67136b847e"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1471,7 +1473,8 @@
         "tv_battery_guidance_btn_later": "73b6e48a1b552d112502d37a7b7870436efc5ea1de0bca58ccf12d6ae15d3a0c",
         "player_lyrics_badge_sidecar": "115021a21d5ae06693a24c2304e84201c0d44a0327b5b763da073a7a4663421a",
         "player_lyrics_size_medium": "8e588cd187741f1cd76f5fab77b7208782a8c21d764ce7d7a4cf3ac4e0968873",
-        "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14"
+        "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14",
+        "dup_details_size_exact": "5f277ba1a8113cbd6d1be3349510411bb4aa50c6dcd15c7043c60c67136b847e"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1594,7 +1597,8 @@
         "player_eq_cinema": "89ec0bb81771a4212cb70663681fbe4f990f4aeea8fd455fe6ed5bd0badce2fa",
         "player_history_local_badge": "8c31e6e7223097e2e4847773c47a4efab6aaf79deeecc92a7759891c74976dde",
         "player_lyrics_badge_sidecar": "115021a21d5ae06693a24c2304e84201c0d44a0327b5b763da073a7a4663421a",
-        "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14"
+        "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14",
+        "dup_details_size_exact": "5f277ba1a8113cbd6d1be3349510411bb4aa50c6dcd15c7043c60c67136b847e"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1879,7 +1883,8 @@
         "player_engine_auto": "ab66e07a2a3f148a499cf23d9c55b4bc9e37c300bf849b1e6a7d429f5bfc6bd5",
         "player_lyrics_badge_sidecar": "115021a21d5ae06693a24c2304e84201c0d44a0327b5b763da073a7a4663421a",
         "player_lyrics_size_medium": "8e588cd187741f1cd76f5fab77b7208782a8c21d764ce7d7a4cf3ac4e0968873",
-        "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14"
+        "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14",
+        "dup_method_content_hash": "df8ca29e9fa4f5c2d8716fca1ba3df93186e449d371bf5173069e3132ebbd79c"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",

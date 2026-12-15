@@ -534,6 +534,54 @@ interface FileIndexDao {
     """)
     suspend fun getFilesForHashesInFolder(hashes: List<String>, storageId: String, folderPath: String): List<FileIndex>
 
+    /**
+     * Fetches only files that share an exact (size, filename) pair with at least one other file
+     * on [storageId] (excluding recycle bin), avoiding loading non-duplicate rows into memory.
+     */
+    @Query("""
+        SELECT f.* FROM file_index f
+        INNER JOIN (
+            SELECT size, filename FROM file_index
+            WHERE isDirectory = 0 AND storageId = :storageId
+              AND path NOT LIKE '%/.UFM_Recyclebin/%'
+              AND path NOT LIKE '%/.UFM_Recyclebin'
+            GROUP BY size, filename
+            HAVING COUNT(*) > 1
+        ) d ON f.size = d.size AND f.filename = d.filename
+        WHERE f.isDirectory = 0 AND f.storageId = :storageId
+          AND f.path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND f.path NOT LIKE '%/.UFM_Recyclebin'
+        ORDER BY f.size DESC, f.path ASC
+    """)
+    suspend fun getSizeNameDuplicateCandidates(storageId: String): List<FileIndex>
+
+    /**
+     * Fetches indexed image files on [storageId] (excluding recycle bin) for Perceptual Similarity.
+     */
+    @Query("""
+        SELECT * FROM file_index
+        WHERE isDirectory = 0 AND storageId = :storageId
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
+          AND (mimeType LIKE 'image/%' OR LOWER(extension) IN ('jpg','jpeg','png','webp','bmp','heic','heif','gif'))
+        ORDER BY size DESC, path ASC
+    """)
+    suspend fun getImageFilesForStorage(storageId: String): List<FileIndex>
+
+    /**
+     * Fetches indexed image files inside [folderPath] or its subfolders on [storageId].
+     */
+    @Query("""
+        SELECT * FROM file_index
+        WHERE isDirectory = 0 AND storageId = :storageId
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
+          AND (folderPath = :folderPath OR folderPath LIKE :folderPath || '/%')
+          AND (mimeType LIKE 'image/%' OR LOWER(extension) IN ('jpg','jpeg','png','webp','bmp','heic','heif','gif'))
+        ORDER BY size DESC, path ASC
+    """)
+    suspend fun getImageFilesInFolder(storageId: String, folderPath: String): List<FileIndex>
+
 
 
     // ============ ANALYZER — OLD FILES ============
