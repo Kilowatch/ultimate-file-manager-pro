@@ -6579,8 +6579,14 @@ Prullenbak leegmaken?
     <string name="recycle_bin_restored_count">
 %d bestand(en) hersteld
 </string>
+    <string name="recycle_bin_restored_partial">
+%1$d van %2$d bestand(en) hersteld (%3$d mislukt)
+</string>
     <string name="recycle_bin_deleted_count">
 %d bestand(en) definitief verwijderd
+</string>
+    <string name="recycle_bin_deleted_partial">
+%1$d van %2$d bestand(en) permanent verwijderd (%3$d mislukt)
 </string>
     <string name="recycle_bin_delete_perm_title">
 Permanent verwijderen?

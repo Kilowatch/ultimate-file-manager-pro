@@ -2443,7 +2443,13 @@ Falcówka
     <string name="recycle_bin_clear_confirm">Następująca liczba plików zostanie trwale usunięta: %d. Tej operacji nie można cofnąć.</string>
     <string name="recycle_bin_cleared">Trwale usunięto plików: %d</string>
     <string name="recycle_bin_restored_count">Przywrócono plików: %d</string>
+    <string name="recycle_bin_restored_partial">
+Przywrócono %1$d z %2$d plików (%3$d nie powiodło się)
+</string>
     <string name="recycle_bin_deleted_count">Trwale usunięto plików: %d</string>
+    <string name="recycle_bin_deleted_partial">
+%1$d z %2$d plików zostało trwale usunięte (%3$d nie powiodło się)
+</string>
     <string name="recycle_bin_delete_perm_title">Usunąć trwale?</string>
     <string name="recycle_bin_delete_perm_confirm">Następująca liczba plików zostanie trwale usunięta: %d. Tej operacji nie można cofnąć.</string>
     <string name="recycle_bin_file_missing">Plik nie istnieje już w Koszu</string>

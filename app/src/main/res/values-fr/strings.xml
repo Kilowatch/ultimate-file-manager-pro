@@ -6736,8 +6736,14 @@ Vider la corbeille ?
     <string name="recycle_bin_restored_count">
 %d fichier(s) restaurés
 </string>
+    <string name="recycle_bin_restored_partial">
+%1$d sur %2$d fichier(s) restauré(s) (%3$d a échoué)
+</string>
     <string name="recycle_bin_deleted_count">
 %d fichier(s) définitivement supprimés
+</string>
+    <string name="recycle_bin_deleted_partial">
+%1$d sur %2$d fichier(s) définitivement supprimé(s) (échec de %3$d)
 </string>
     <string name="recycle_bin_delete_perm_title">
 Supprimer définitivement ?

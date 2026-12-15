@@ -6714,8 +6714,14 @@ Cestino vuoto?
     <string name="recycle_bin_restored_count">
 %d file ripristinati
 </string>
+    <string name="recycle_bin_restored_partial">
+%1$d di %2$d file ripristinati (%3$d non riuscito)
+</string>
     <string name="recycle_bin_deleted_count">
 %d file eliminati definitivamente
+</string>
+    <string name="recycle_bin_deleted_partial">
+%1$d di %2$d file eliminati definitivamente (%3$d non riuscito)
 </string>
     <string name="recycle_bin_delete_perm_title">
 Eliminare definitivamente?

@@ -60,7 +60,7 @@
             android:clickable="true"
             android:focusable="true"
             android:background="@drawable/selector_tv_icon_btn"
-            app:tint="@color/tv_text_primary" />
+            app:tint="@color/tv_button_text_selector" />
 
         <ImageView
             android:id="@+id/btnDeleteRules"
@@ -72,7 +72,7 @@
             android:clickable="true"
             android:focusable="true"
             android:background="@drawable/selector_tv_icon_btn"
-            app:tint="@color/tv_text_primary" />
+            app:tint="@color/tv_button_text_selector" />
 
         <ImageView
             android:id="@+id/btnSettings"
@@ -84,7 +84,7 @@
             android:clickable="true"
             android:focusable="true"
             android:background="@drawable/selector_tv_icon_btn"
-            app:tint="@color/tv_text_primary" />
+            app:tint="@color/tv_button_text_selector" />
     </LinearLayout>
 
     <!-- Single 72dp Contextual Selection Header (replaces headerLayout in-place on TV) -->

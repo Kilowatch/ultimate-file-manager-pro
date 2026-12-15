@@ -6738,8 +6738,14 @@ UFMに保存
     <string name="recycle_bin_restored_count">
 %d 個のファイルを復元しました
 </string>
+    <string name="recycle_bin_restored_partial">
+%2$d 個のファイルのうち %1$d 個が復元されました (%3$d 個は失敗しました)
+</string>
     <string name="recycle_bin_deleted_count">
 %d 個のファイルを完全に削除しました
+</string>
+    <string name="recycle_bin_deleted_partial">
+%2$d 個のファイルのうち %1$d 個が完全に削除されました (%3$d は失敗しました)
 </string>
     <string name="recycle_bin_delete_perm_title">
 完全に削除しますか？

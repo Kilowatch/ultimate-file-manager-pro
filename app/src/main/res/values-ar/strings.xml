@@ -6738,8 +6738,14 @@ UFM لا يدعم اختيار هذه المجلدات عبر منتقي الن�
     <string name="recycle_bin_restored_count">
 تمت استعادة %d ملف (ملفات)
 </string>
+    <string name="recycle_bin_restored_partial">
+تمت استعادة %1$d من %2$d من الملفات (فشلت استعادة %3$d)
+</string>
     <string name="recycle_bin_deleted_count">
 تم حذف %d ملف (ملفات) نهائيًا
+</string>
+    <string name="recycle_bin_deleted_partial">
+تم حذف %1$d من %2$d من الملفات نهائيًا (فشل %3$d)
 </string>
     <string name="recycle_bin_delete_perm_title">
 حذف نهائي؟

@@ -6738,8 +6738,14 @@ UFM не поддерживает выбор этих папок через си
     <string name="recycle_bin_restored_count">
 %d файл(ы) восстановлен(ы)
 </string>
+    <string name="recycle_bin_restored_partial">
+%1$d из %2$d файлов восстановлено (%3$d не удалось)
+</string>
     <string name="recycle_bin_deleted_count">
 %d файл(ы) удален(ы) навсегда
+</string>
+    <string name="recycle_bin_deleted_partial">
+%1$d из %2$d файлов удалено без возможности восстановления (%3$d не удалось)
 </string>
     <string name="recycle_bin_delete_perm_title">
 Удалить навсегда?

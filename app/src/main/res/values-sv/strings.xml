@@ -6722,8 +6722,14 @@ Töm papperskorgen?
     <string name="recycle_bin_restored_count">
 %d fil(er) har återställts
 </string>
+    <string name="recycle_bin_restored_partial">
+%1$d av %2$d fil(er) har återställts (%3$d misslyckades)
+</string>
     <string name="recycle_bin_deleted_count">
 %d fil(er) raderades permanent
+</string>
+    <string name="recycle_bin_deleted_partial">
+%1$d av %2$d fil(er) raderades permanent (%3$d misslyckades)
 </string>
     <string name="recycle_bin_delete_perm_title">
 Ta bort permanent?

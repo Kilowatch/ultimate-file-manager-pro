@@ -1,33 +1,30 @@
-# Clarifications: Duplicate Finder & Storage Analyzer Enhancements (Issue #81)
+# Clarifications: Recycle Bin Multi-Selection Delete & Restore Fix (Issue #83)
 
 ## Status
-Answers received — ready for /tasks
+Answers received — ready for /plan and /tasks
 
 ## Questions and Answers
 
-### Data and State
-**Q1.** What should the default detection method be, and should the selected method and inline size filter persist across sessions?
-**A:** Default to **Size + Name (Fast)**; remember the last selected detection method and inline minimum size filter in `SharedPreferences` across sessions.
-
 ### UI and Layout
-**Q2.** How should users trigger File Details & Actions from a duplicate file row without conflicting with checkbox selection?
-**A:** Use a **dedicated Info/Actions icon button** on each file row (and **long-press** on the row) to open File Details & Actions, while normal row tap continues toggling the selection checkbox.
+**Q1.** When in selection mode, how should tapping directly on an item's checkbox behave?
+**A:** Tapping the checkbox toggles item selection identically to tapping the row (keeping the visual checkbox state and underlying selection set in sync).
+
+### Error Handling and Loading States
+**Q2.** How should partial failures during batch Delete Permanently or Restore be communicated to the user?
+**A:** Show a Snackbar with succeeded and failed counts (e.g., `"Deleted 2 of 3 items (1 failed)"` or `"Restored 2 of 3 items (1 failed)"`) and keep only failed items selected in selection mode.
 
 ### Business Logic and Edge Cases
-**Q3.** Should the Custom minimum size filter dialog accept decimal values (e.g., 1.5 MB) or integers only?
-**A:** **Allow decimals** (e.g., `1.5 MB`, `0.5 GB`) with inline validation rejecting empty, `<= 0`, or overflow (`> Long.MAX_VALUE` bytes) values.
+**Q3.** If a multi-selection includes an item from an offline network share, how should Delete Permanently / Restore behave?
+**A:** Keep current behaviour: block the batch with the offline-share Snackbar before proceeding, preserving the user's current selection.
 
-### Navigation and Entry Points
-**Q4.** What should the manual Refresh / Re-index button in Storage Analyzer do?
-**A:** Trigger a **fresh filesystem re-index** of the current storage volume, then refresh all Storage Analyzer tabs upon completion; **disable / show active progress** on the button while a re-index is running to prevent concurrent scans.
-
-### Business Logic and Edge Cases
-**Q5.** For Perceptual Similarity (Images), should the similarity threshold be fixed or user-configurable?
-**A:** Use a **fixed sensible similarity threshold** (e.g., ~88% perceptual hash match) with a cancellable progress dialog — no extra threshold selector UI.
+### TV-Specific
+**Q4.** For Android TV, how should we handle the TV layouts (item, action bar, and delete confirmation dialog) in scope?
+**A:** Audit and fix any non-compliant focus/unfocused/selected states on the Recycle Bin TV item, action bar, and delete confirmation dialog to ensure full compliance with the Android TV Focus & Button Readability Standard.
 
 ## Spec / Plan Impact
-- **Spec (`spec.md`):** No contradictions or breaking changes. The answers concretize default values, persistence, row-tap vs. info-button interaction, decimal validation in the Custom size dialog, full filesystem re-index behavior, and fixed perceptual similarity threshold.
-- **Plan (`plan.md`):** Not yet created (`plan.md` does not exist yet; these clarifications will directly inform `/plan` and `/tasks`).
+- No breaking changes to [spec.md](file:///F:/Share/UFM/.plans/spec.md) are required.
+- Answers Q1–Q4 provide concrete implementation details (checkbox-to-selection synchronization, Snackbar partial-failure messaging, offline-share pre-check preservation, and TV layout audit scope) to be carried directly into `/plan` and `/tasks`.
+- Note: `.plans/plan.md` currently holds the previous feature's plan (Issue #81), so `/plan` should be run next to generate the implementation plan for Issue #83 before `/tasks`.
 
 ## Confirmed — Ready for /tasks
-All clarification questions are answered and no spec updates are required.
+All clarification questions are answered and no `spec.md` changes are outstanding. Proceed with `/plan` (or `/tasks` if skipping `/plan`).

@@ -6738,8 +6738,14 @@ Kosongkan Tempat Sampah?
     <string name="recycle_bin_restored_count">
 %d file dipulihkan
 </string>
+    <string name="recycle_bin_restored_partial">
+%1$d dari %2$d file dipulihkan (%3$d gagal)
+</string>
     <string name="recycle_bin_deleted_count">
 %d file dihapus permanen
+</string>
+    <string name="recycle_bin_deleted_partial">
+%1$d dari %2$d file dihapus secara permanen (%3$d gagal)
 </string>
     <string name="recycle_bin_delete_perm_title">
 Hapus Permanen?

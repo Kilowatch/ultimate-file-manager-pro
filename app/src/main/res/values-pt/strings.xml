@@ -6737,8 +6737,14 @@ Esvaziar Lixeira?
     <string name="recycle_bin_restored_count">
 %d arquivo(s) restaurado(s)
 </string>
+    <string name="recycle_bin_restored_partial">
+%1$d de %2$d arquivo(s) restaurado(s) (%3$d falhou)
+</string>
     <string name="recycle_bin_deleted_count">
 %d arquivo(s) excluído(s) permanentemente
+</string>
+    <string name="recycle_bin_deleted_partial">
+%1$d de %2$d arquivos excluídos permanentemente (%3$d falhou)
 </string>
     <string name="recycle_bin_delete_perm_title">
 Excluir Permanentemente?

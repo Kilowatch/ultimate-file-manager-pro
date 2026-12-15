@@ -71,6 +71,7 @@
         android:layout_marginStart="12dp"
         android:clickable="false"
         android:focusable="false"
-        android:buttonTint="?attr/ufmFocusAccent" />
+        android:duplicateParentState="true"
+        android:buttonTint="@color/selector_tv_checkbox_tint" />
 
 </LinearLayout>

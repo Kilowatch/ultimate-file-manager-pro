@@ -2,12 +2,25 @@ package za.kilowatch.ultimatefilemanager.recycle
 
 import android.content.Context
 import android.webkit.MimeTypeMap
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.network.NetworkShare
 import za.kilowatch.ultimatefilemanager.network.ShareType
 import za.kilowatch.ultimatefilemanager.network.toNetworkShare
 import java.io.File
+
+/**
+ * Result of a batch Recycle Bin operation, tracking succeeded and failed entry IDs.
+ */
+data class BatchOperationResult(
+    val succeededIds: List<Long>,
+    val failedIds: List<Long>
+) {
+    val succeededCount: Int get() = succeededIds.size
+    val failedCount: Int get() = failedIds.size
+    val totalCount: Int get() = succeededIds.size + failedIds.size
+}
 
 object RecycleBinManager {
     const val TRASH_FOLDER_NAME = ".UFM_Recyclebin"
@@ -233,13 +246,16 @@ object RecycleBinManager {
     // ── Restore ──────────────────────────────────────────────────────────────
 
     suspend fun restore(entity: RecycleBinEntity): Boolean = withContext(Dispatchers.IO) {
+        ensureInitialized()
         try {
             if (entity.trashPath.startsWith("/")) {
                 restoreLocal(entity)
             } else {
                 restoreNetwork(entity)
             }
-        } catch (e: Exception) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
             false
         }
     }
@@ -254,13 +270,15 @@ object RecycleBinManager {
                         za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(appContext, entity.originalPath)
         val success = if (isSafDest) {
             if (entity.isDirectory) {
-                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.createFolder(appContext, entity.originalPath)
+                var allCreated = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.createFolder(appContext, entity.originalPath)
                 for (subFile in trashFile.walkTopDown()) {
                     val rel = subFile.relativeTo(trashFile).path
                     if (rel.isEmpty()) continue
                     val targetSafPath = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getSafChildPath(entity.originalPath, rel)
                     if (subFile.isDirectory) {
-                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.createFolder(appContext, targetSafPath)
+                        if (!za.kilowatch.ultimatefilemanager.storage.SafTreeManager.createFolder(appContext, targetSafPath)) {
+                            allCreated = false
+                        }
                     } else {
                         val targetSafFile = za.kilowatch.ultimatefilemanager.storage.SafFile(targetSafPath)
                         za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.copyLocalToLocalAtomic(
@@ -268,8 +286,10 @@ object RecycleBinManager {
                         )
                     }
                 }
-                trashFile.deleteRecursively()
-                true
+                if (allCreated) {
+                    trashFile.deleteRecursively()
+                }
+                allCreated
             } else {
                 val targetSafFile = za.kilowatch.ultimatefilemanager.storage.SafFile(entity.originalPath)
                 za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.copyLocalToLocalAtomic(
@@ -328,13 +348,16 @@ object RecycleBinManager {
     // ── Permanent delete ─────────────────────────────────────────────────────
 
     suspend fun permanentDelete(entity: RecycleBinEntity): Boolean = withContext(Dispatchers.IO) {
+        ensureInitialized()
         try {
             if (entity.trashPath.startsWith("/")) {
                 permanentDeleteLocal(entity)
             } else {
                 permanentDeleteNetwork(entity)
             }
-        } catch (e: Exception) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
             false
         }
     }
@@ -377,31 +400,52 @@ object RecycleBinManager {
         }
     }
 
-    suspend fun permanentDeleteByIds(ids: List<Long>): Int = withContext(Dispatchers.IO) {
-        try {
-            var count = 0
-            for (id in ids) {
-                val entry = getById(id)
-                if (entry != null && permanentDelete(entry)) count++
+    private suspend fun executeBatchByIds(
+        ids: List<Long>,
+        action: suspend (RecycleBinEntity) -> Boolean
+    ): BatchOperationResult = withContext(Dispatchers.IO) {
+        ensureInitialized()
+        val succeeded = mutableListOf<Long>()
+        val failed = mutableListOf<Long>()
+        for (id in ids) {
+            val entry = try {
+                getById(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
             }
-            count
-        } catch (e: Exception) {
-            0
+            if (entry == null) {
+                // Entry was already removed concurrently; do not re-select a non-existent ID.
+                continue
+            }
+            val ok = try {
+                action(entry)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                false
+            }
+            if (ok) {
+                succeeded.add(id)
+            } else {
+                failed.add(id)
+            }
         }
+        BatchOperationResult(succeededIds = succeeded, failedIds = failed)
     }
 
-    suspend fun restoreByIds(ids: List<Long>): Int = withContext(Dispatchers.IO) {
-        try {
-            var count = 0
-            for (id in ids) {
-                val entry = getById(id)
-                if (entry != null && restore(entry)) count++
-            }
-            count
-        } catch (e: Exception) {
-            0
-        }
-    }
+    suspend fun permanentDeleteByIdsDetailed(ids: List<Long>): BatchOperationResult =
+        executeBatchByIds(ids) { permanentDelete(it) }
+
+    suspend fun restoreByIdsDetailed(ids: List<Long>): BatchOperationResult =
+        executeBatchByIds(ids) { restore(it) }
+
+    suspend fun permanentDeleteByIds(ids: List<Long>): Int =
+        permanentDeleteByIdsDetailed(ids).succeededCount
+
+    suspend fun restoreByIds(ids: List<Long>): Int =
+        restoreByIdsDetailed(ids).succeededCount
 
     suspend fun validateEntries(): Int = withContext(Dispatchers.IO) {
         try {
@@ -427,7 +471,9 @@ object RecycleBinManager {
         try {
             val share = resolveShareFromRepo(entity.storageId, entity.storageType) ?: return@withContext false
             isNetworkShareReachable(share)
-        } catch (e: Exception) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
             false
         }
     }
@@ -490,7 +536,6 @@ object RecycleBinManager {
                 ShareType.NFS -> za.kilowatch.ultimatefilemanager.network.NfsShareClient.mkdir(share, dirPath)
                 ShareType.TV  -> za.kilowatch.ultimatefilemanager.network.TvShareClient.mkdir(share, dirPath)
                 ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.mkdir(share, dirPath)
-                ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.mkdir(share, dirPath)
                 ShareType.ONEDRIVE -> za.kilowatch.ultimatefilemanager.network.OnedriveShareClient.mkdir(share, dirPath)
                 ShareType.GOOGLE_DRIVE -> za.kilowatch.ultimatefilemanager.network.GoogleDriveShareClient.mkdir(share, dirPath)
                 ShareType.DROPBOX -> za.kilowatch.ultimatefilemanager.network.DropboxShareClient.mkdir(share, dirPath)
@@ -514,7 +559,6 @@ object RecycleBinManager {
                 ShareType.DROPBOX -> za.kilowatch.ultimatefilemanager.network.DropboxShareClient.uploadStream(share, toPath, stream, fileSize) {}
                 ShareType.AWS_S3, ShareType.IDRIVE_E2 -> za.kilowatch.ultimatefilemanager.network.S3ShareClient.uploadStream(share, toPath, stream, fileSize) {}
                 ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.uploadStream(share, toPath, stream, fileSize) {}
-                ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.uploadStream(share, toPath, stream, fileSize) {}
                 ShareType.DLNA -> za.kilowatch.ultimatefilemanager.network.DlnaShareClient.openOutputStream(share, toPath).use { out -> stream.copyTo(out) }
             }
         }
@@ -533,7 +577,6 @@ object RecycleBinManager {
                 ShareType.DROPBOX -> za.kilowatch.ultimatefilemanager.network.DropboxShareClient.openInputStream(share, path).first
                 ShareType.AWS_S3, ShareType.IDRIVE_E2 -> za.kilowatch.ultimatefilemanager.network.S3ShareClient.openInputStream(share, path).first
                 ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.openInputStream(share, path).first
-                ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.openInputStream(share, path).first
                 ShareType.DLNA -> za.kilowatch.ultimatefilemanager.network.DlnaShareClient.openInputStream(share, path)
             }
         } catch (_: Exception) { null }
@@ -551,7 +594,6 @@ object RecycleBinManager {
             ShareType.DROPBOX -> za.kilowatch.ultimatefilemanager.network.DropboxShareClient.rename(share, from, to)
             ShareType.AWS_S3, ShareType.IDRIVE_E2 -> za.kilowatch.ultimatefilemanager.network.S3ShareClient.rename(share, from, to)
             ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.rename(share, from, to)
-            ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.rename(share, from, to)
             ShareType.DLNA -> za.kilowatch.ultimatefilemanager.network.DlnaShareClient.rename(share, from, to)
         }
     }
@@ -563,7 +605,6 @@ object RecycleBinManager {
                 ShareType.FTP -> za.kilowatch.ultimatefilemanager.network.FtpShareClient.deleteDir(share, path)
                 ShareType.TV  -> za.kilowatch.ultimatefilemanager.network.TvShareClient.deleteDir(share, path)
                 ShareType.NFS -> za.kilowatch.ultimatefilemanager.network.NfsShareClient.deleteDir(share, path)
-                ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.deleteDir(share, path)
                 ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.deleteDir(share, path)
                 ShareType.DLNA -> za.kilowatch.ultimatefilemanager.network.DlnaShareClient.deleteDir(share, path)
                 else -> za.kilowatch.ultimatefilemanager.network.SmbShareClient.deleteFile(share, path)
@@ -579,7 +620,6 @@ object RecycleBinManager {
                 ShareType.DROPBOX -> za.kilowatch.ultimatefilemanager.network.DropboxShareClient.deleteFile(share, path)
                 ShareType.AWS_S3, ShareType.IDRIVE_E2 -> za.kilowatch.ultimatefilemanager.network.S3ShareClient.deleteFile(share, path)
                 ShareType.NFS -> za.kilowatch.ultimatefilemanager.network.NfsShareClient.deleteFile(share, path)
-                ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.deleteFile(share, path)
                 ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.deleteFile(share, path)
                 ShareType.DLNA -> za.kilowatch.ultimatefilemanager.network.DlnaShareClient.deleteFile(share, path)
             }
@@ -636,7 +676,6 @@ object RecycleBinManager {
                 ShareType.GOOGLE_DRIVE -> { za.kilowatch.ultimatefilemanager.network.GoogleDriveShareClient.listFiles(share, ""); true }
                 ShareType.DROPBOX -> { za.kilowatch.ultimatefilemanager.network.DropboxShareClient.listFiles(share, ""); true }
                 ShareType.AWS_S3, ShareType.IDRIVE_E2 -> { za.kilowatch.ultimatefilemanager.network.S3ShareClient.listFiles(share, ""); true }
-                ShareType.WEBDAV -> { za.kilowatch.ultimatefilemanager.network.WebDavShareClient.listFiles(share, ""); true }
                 ShareType.WEBDAV -> { za.kilowatch.ultimatefilemanager.network.WebDavShareClient.listFiles(share, ""); true }
                 ShareType.DLNA -> { za.kilowatch.ultimatefilemanager.network.DlnaShareClient.listFiles(share, ""); true }
             }

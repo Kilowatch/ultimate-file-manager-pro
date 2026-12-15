@@ -6731,8 +6731,14 @@ Papierkorb leeren?
     <string name="recycle_bin_restored_count">
 %d Datei(en) wiederhergestellt
 </string>
+    <string name="recycle_bin_restored_partial">
+%1$d von %2$d Datei(en) wiederhergestellt (%3$d fehlgeschlagen)
+</string>
     <string name="recycle_bin_deleted_count">
 %d Datei(en) endgültig gelöscht
+</string>
+    <string name="recycle_bin_deleted_partial">
+%1$d von %2$d Datei(en) dauerhaft gelöscht (%3$d fehlgeschlagen)
 </string>
     <string name="recycle_bin_delete_perm_title">
 Endgültig löschen?

@@ -2377,7 +2377,9 @@
     <string name="recycle_bin_clear_confirm">%d file(s) will be permanently deleted. This cannot be undone.</string>
     <string name="recycle_bin_cleared">%d file(s) permanently deleted</string>
     <string name="recycle_bin_restored_count">%d file(s) restored</string>
+    <string name="recycle_bin_restored_partial">%1$d of %2$d file(s) restored (%3$d failed)</string>
     <string name="recycle_bin_deleted_count">%d file(s) permanently deleted</string>
+    <string name="recycle_bin_deleted_partial">%1$d of %2$d file(s) permanently deleted (%3$d failed)</string>
     <string name="recycle_bin_delete_perm_title">Permanently Delete?</string>
     <string name="recycle_bin_delete_perm_confirm">%d file(s) will be permanently deleted. This cannot be undone.</string>
     <string name="recycle_bin_file_missing">File no longer exists in trash</string>

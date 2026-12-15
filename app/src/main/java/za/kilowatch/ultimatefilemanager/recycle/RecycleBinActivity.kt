@@ -49,6 +49,8 @@ class RecycleBinActivity : AppCompatActivity() {
     private var isTv = false
     private lateinit var adapter: RecycleBinAdapter
     private var allEntries: List<RecycleBinEntity> = emptyList()
+    private var isBatchInProgress = false
+    private var activeDialog: androidx.appcompat.app.AlertDialog? = null
 
     override fun attachBaseContext(newBase: android.content.Context) {
         super.attachBaseContext(LocaleHelper.wrap(newBase))
@@ -142,12 +144,23 @@ class RecycleBinActivity : AppCompatActivity() {
         adapter = RecycleBinAdapter(
             isTv = isTv,
             onItemClick = { entity -> onItemClicked(entity) },
-            onItemLongClick = { entity -> adapter.enterSelectionMode(entity.id) },
             onSelectionChanged = { updateSelectionBar() }
         )
 
         recyclerItems.layoutManager = LinearLayoutManager(this)
         recyclerItems.adapter = adapter
+    }
+
+    override fun onDestroy() {
+        activeDialog?.dismiss()
+        activeDialog = null
+        if (::adapter.isInitialized) {
+            adapter.cancelJobs()
+        }
+        if (::recyclerItems.isInitialized) {
+            recyclerItems.adapter = null
+        }
+        super.onDestroy()
     }
 
     private fun observeData() {
@@ -378,75 +391,138 @@ class RecycleBinActivity : AppCompatActivity() {
         dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
     }
 
+    private fun setBatchInProgress(inProgress: Boolean) {
+        isBatchInProgress = inProgress
+        progressBar.visibility = if (inProgress) View.VISIBLE else View.GONE
+        val enabled = !inProgress && adapter.getSelectedCount() > 0
+        btnRestore.isEnabled = enabled
+        btnDeletePerm.isEnabled = enabled
+    }
+
+    private suspend fun areAllSelectedSharesOnline(ids: List<Long>): Boolean {
+        val checkedStorageIds = HashSet<String>()
+        for (id in ids) {
+            val entry = RecycleBinManager.getById(id) ?: continue
+            if (entry.trashPath.startsWith("/")) continue
+            if (!checkedStorageIds.add("${entry.storageType}:${entry.storageId}")) continue
+            if (!RecycleBinManager.isShareOnline(entry)) {
+                return false
+            }
+        }
+        return true
+    }
+
+    private fun handleBatchResult(
+        result: BatchOperationResult,
+        fullSuccessRes: Int,
+        partialRes: Int
+    ) {
+        if (isFinishing || isDestroyed) return
+        if (result.failedIds.isEmpty()) {
+            adapter.exitSelectionMode()
+            Snackbar.make(
+                recyclerItems,
+                getString(fullSuccessRes, result.succeededCount),
+                Snackbar.LENGTH_SHORT
+            ).show()
+        } else {
+            adapter.setSelectedIds(result.failedIds)
+            Snackbar.make(
+                recyclerItems,
+                getString(partialRes, result.succeededCount, result.totalCount, result.failedCount),
+                Snackbar.LENGTH_LONG
+            ).show()
+        }
+    }
+
     private fun restoreSelected() {
+        if (isBatchInProgress) return
         val ids = adapter.getSelectedIds().toList()
         if (ids.isEmpty()) return
         lifecycleScope.launch {
-            progressBar.visibility = View.VISIBLE
-            // Check if any network shares are offline
-            for (id in ids) {
-                val entry = RecycleBinManager.getById(id) ?: continue
-                val isOnline = RecycleBinManager.isShareOnline(entry)
-                if (!isOnline) {
-                    progressBar.visibility = View.GONE
-                    Snackbar.make(recyclerItems, getString(R.string.recycle_bin_share_offline), Snackbar.LENGTH_LONG).show()
+            setBatchInProgress(true)
+            try {
+                if (!areAllSelectedSharesOnline(ids)) {
+                    if (!isFinishing && !isDestroyed) {
+                        Snackbar.make(recyclerItems, getString(R.string.recycle_bin_share_offline), Snackbar.LENGTH_LONG).show()
+                    }
                     return@launch
                 }
+                val result = withContext(Dispatchers.IO) { RecycleBinManager.restoreByIdsDetailed(ids) }
+                handleBatchResult(result, R.string.recycle_bin_restored_count, R.string.recycle_bin_restored_partial)
+            } finally {
+                if (!isFinishing && !isDestroyed) {
+                    setBatchInProgress(false)
+                }
             }
-            val restored = withContext(Dispatchers.IO) { RecycleBinManager.restoreByIds(ids) }
-            progressBar.visibility = View.GONE
-            adapter.exitSelectionMode()
-            Snackbar.make(recyclerItems, getString(R.string.recycle_bin_restored_count, restored), Snackbar.LENGTH_SHORT).show()
         }
     }
 
     private fun deleteSelectedPermanently() {
+        if (isBatchInProgress) return
         val ids = adapter.getSelectedIds().toList()
         if (ids.isEmpty()) return
         lifecycleScope.launch {
-            // Check if any network shares are offline
-            for (id in ids) {
-                val entry = RecycleBinManager.getById(id) ?: continue
-                val isOnline = RecycleBinManager.isShareOnline(entry)
-                if (!isOnline) {
-                    Snackbar.make(recyclerItems, getString(R.string.recycle_bin_share_offline), Snackbar.LENGTH_LONG).show()
-                    return@launch
+            setBatchInProgress(true)
+            val online = try {
+                areAllSelectedSharesOnline(ids)
+            } finally {
+                if (!isFinishing && !isDestroyed) {
+                    setBatchInProgress(false)
                 }
             }
-        }
-
-        val layoutRes = if (isTv) R.layout.dialog_file_delete_confirm_tv else R.layout.dialog_file_delete_confirm
-        val dialogView = android.view.LayoutInflater.from(this).inflate(layoutRes, null)
-
-        val txtTitle = dialogView.findViewById<TextView>(R.id.txtTitle)
-        val txtMessage = dialogView.findViewById<TextView>(R.id.txtDeleteMessage)
-        val btnConfirm = dialogView.findViewById<View>(R.id.btnDeleteConfirm)
-        val btnCancel = dialogView.findViewById<View>(R.id.btnCancel)
-
-        txtTitle?.setText(R.string.recycle_bin_delete_perm_title)
-        txtMessage?.text = getString(R.string.recycle_bin_delete_perm_confirm, ids.size)
-
-        val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
-            .setView(dialogView)
-            .setCancelable(true)
-            .create()
-
-        btnConfirm?.setOnClickListener {
-            dialog.dismiss()
-            lifecycleScope.launch {
-                progressBar.visibility = View.VISIBLE
-                val deleted = withContext(Dispatchers.IO) { RecycleBinManager.permanentDeleteByIds(ids) }
-                progressBar.visibility = View.GONE
-                adapter.exitSelectionMode()
-                Snackbar.make(recyclerItems, getString(R.string.recycle_bin_deleted_count, deleted), Snackbar.LENGTH_SHORT).show()
+            if (isFinishing || isDestroyed) return@launch
+            if (!online) {
+                Snackbar.make(recyclerItems, getString(R.string.recycle_bin_share_offline), Snackbar.LENGTH_LONG).show()
+                return@launch
             }
-        }
 
-        btnCancel?.setOnClickListener {
-            dialog.dismiss()
-        }
+            val layoutRes = if (isTv) R.layout.dialog_file_delete_confirm_tv else R.layout.dialog_file_delete_confirm
+            val dialogView = android.view.LayoutInflater.from(this@RecycleBinActivity).inflate(layoutRes, null)
 
-        dialog.show()
-        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+            val txtTitle = dialogView.findViewById<TextView>(R.id.txtTitle)
+            val txtMessage = dialogView.findViewById<TextView>(R.id.txtDeleteMessage)
+            val btnConfirm = dialogView.findViewById<View>(R.id.btnDeleteConfirm)
+            val btnCancel = dialogView.findViewById<View>(R.id.btnCancel)
+
+            txtTitle?.setText(R.string.recycle_bin_delete_perm_title)
+            txtMessage?.text = getString(R.string.recycle_bin_delete_perm_confirm, ids.size)
+
+            val dialog = MaterialAlertDialogBuilder(this@RecycleBinActivity, R.style.UFM_Dialog)
+                .setView(dialogView)
+                .setCancelable(true)
+                .create()
+            activeDialog?.dismiss()
+            activeDialog = dialog
+
+            btnConfirm?.setOnClickListener {
+                dialog.dismiss()
+                if (activeDialog === dialog) activeDialog = null
+                if (isBatchInProgress) return@setOnClickListener
+                lifecycleScope.launch {
+                    setBatchInProgress(true)
+                    try {
+                        val result = withContext(Dispatchers.IO) { RecycleBinManager.permanentDeleteByIdsDetailed(ids) }
+                        handleBatchResult(result, R.string.recycle_bin_deleted_count, R.string.recycle_bin_deleted_partial)
+                    } finally {
+                        if (!isFinishing && !isDestroyed) {
+                            setBatchInProgress(false)
+                        }
+                    }
+                }
+            }
+
+            btnCancel?.setOnClickListener {
+                dialog.dismiss()
+                if (activeDialog === dialog) activeDialog = null
+            }
+
+            dialog.setOnDismissListener {
+                if (activeDialog === dialog) activeDialog = null
+            }
+
+            dialog.show()
+            dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        }
     }
 }

@@ -6738,8 +6738,14 @@ Geri Dönüşüm Kutusu Boşaltılsın mı?
     <string name="recycle_bin_restored_count">
 %d dosya(lar) geri yüklendi
 </string>
+    <string name="recycle_bin_restored_partial">
+%2$d dosyadan %1$d tanesi geri yüklendi (%3$d başarısız oldu)
+</string>
     <string name="recycle_bin_deleted_count">
 %d dosya(lar) kalıcı olarak silindi
+</string>
+    <string name="recycle_bin_deleted_partial">
+%2$d dosyadan %1$d tanesi kalıcı olarak silindi (%3$d başarısız oldu)
 </string>
     <string name="recycle_bin_delete_perm_title">
 Kalıcı Olarak Silinsin mi?

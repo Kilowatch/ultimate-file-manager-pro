@@ -6738,8 +6738,14 @@ UFM не підтримує вибір цих папок через систем
     <string name="recycle_bin_restored_count">
 %d файл(ів) відновлено
 </string>
+    <string name="recycle_bin_restored_partial">
+%1$d із %2$d файлів відновлено (%3$d не вдалося)
+</string>
     <string name="recycle_bin_deleted_count">
 %d файл(ів) назавжди видалено
+</string>
+    <string name="recycle_bin_deleted_partial">
+%1$d із %2$d файлів видалено остаточно (%3$d не вдалося)
 </string>
     <string name="recycle_bin_delete_perm_title">
 Видалити назавжди?

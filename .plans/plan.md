@@ -1,146 +1,100 @@
-# Implementation Plan: Duplicate Finder & Storage Analyzer Enhancements (Issue #81)
+# Implementation Plan: Recycle Bin Multi-Selection Delete & Restore Fix (Issue #83)
 
 ## Goals
-Deliver all four enhancements from GitHub Issue #81 across both **Mobile** and **Android TV** and all store flavours (**Google Play**, **Amazon**, **FOSS / F-Droid**), as defined in [spec.md](file:///F:/Share/UFM/.plans/spec.md) and [clarifications.md](file:///F:/Share/UFM/.plans/clarifications.md):
-1. **File Details & Actions** in both the Storage Analyzer Duplicates tab and Folder Duplicate Finder (view full untruncated path & metadata, Open File, Open Containing Folder, Delete single file, preserving other selections).
-2. **Selectable Detection Methods** (**Size + Name**, **Content Checksum / Hash**, **Perceptual Similarity (Images)**) with cancellable progress feedback and persistence.
-3. **Inline Minimum File Size Filter** (**All**, **>= 100 KB**, **>= 1 MB**, **>= 5 MB**, **>= 10 MB**, **>= 50 MB**, **Custom...** with **MB / GB / TB** decimal support) on both duplicate-cleaning screens, reconciling selections so hidden files are never bulk-deleted.
-4. **Manual Re-indexing** button in the Storage Analyzer header (Mobile & TV) to trigger a fresh filesystem re-index and refresh all 6 analyzer tabs.
-5. **UFMStandard & Android TV Compliance:** Full D-pad navigation and Focused / Selected (Unfocused) / Unfocused readability across all new controls and dialogs.
-
----
+Resolve [Issue #83](https://github.com/Kilowatch/ultimate-file-manager-pro/issues/83) as specified in [spec.md](file:///F:/Share/UFM/.plans/spec.md) and [clarifications.md](file:///F:/Share/UFM/.plans/clarifications.md) across **Mobile** and **Android TV** and all store flavours (**Google**, **Amazon**, **FOSS / F-Droid**):
+1. Ensure selecting $N$ files in the Recycle Bin (via row tap, icon tap, or checkbox tap) accurately tracks all $N$ IDs in selection state.
+2. Ensure **Delete Permanently** displays the exact selected count $N$ in the confirmation dialog and permanently deletes all $N$ items upon confirmation (or preserves all $N$ selections on cancel).
+3. Ensure **Restore** restores all $N$ selected items reliably.
+4. Track per-item results for batch **Delete Permanently** and **Restore** so partial failures remove succeeded items, keep only failed items selected, and display a `Snackbar` with succeeded and failed counts.
+5. Fix the non-blocking offline-share check in `deleteSelectedPermanently()` so offline network shares block the batch before the confirmation dialog is shown while preserving selection.
+6. Audit and fix Android TV focus/selected/unfocused contrast gaps in `activity_recycle_bin_tv.xml` and `item_recycle_bin_tv.xml`.
 
 ## Architecture Overview
-
-### 1. Detection Engine & Perceptual Similarity
-- **`StorageAnalyzerEngine.kt`** (`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageAnalyzerEngine.kt`) will support a `DuplicateDetectionMethod` enum (`SIZE_AND_NAME`, `CONTENT_HASH`, `PERCEPTUAL_SIMILARITY`) for both storage-wide (`getDuplicateGroupsReport`) and folder-scoped (`getDuplicateGroupsReportForFolder`) scans.
-  - **Size + Name (`SIZE_AND_NAME`, default):** Fast in-memory/SQL grouping of `FileIndex` entries by `(size, filename)` (zero file I/O).
-  - **Content Checksum / Hash (`CONTENT_HASH`):** Reuses the existing two-phase MD5 pipeline (64 KB quick-hash SQL pre-filter + full-file MD5 verification up to `FULL_HASH_MAX_BYTES`), adding coroutine `ensureActive()` cancellation checks and progress callbacks.
-  - **Perceptual Similarity (`PERCEPTUAL_SIMILARITY`):** Uses a new offline, zero-dependency `PerceptualImageHasher` helper computing 64-bit difference hashes (dHash) on downsampled `9x8` grayscale bitmaps via `BitmapFactory` (supporting both `File` and `SafTreeManager.openInputStream`). Groups images with Hamming distance `<= 8` (~87.5%+ visual similarity) via connected-component clustering, recording `similarityPercent` on `DuplicateGroup`.
-- **Persistence:** `DuplicateRetentionManager.kt` (`PREFS_NAME = "prefs_duplicate_retention"`, already registered in `SettingsBackupManager.kt`) will store `KEY_DETECTION_METHOD` (default `SIZE_AND_NAME`), `KEY_MIN_SIZE_BYTES` (default `0L`), and `KEY_MIN_SIZE_PRESET` (default `"all"`).
-
-### 2. Shared Duplicate UI, Filtering & File Actions
-To avoid duplicating dialog, filtering, and file-action logic between `StorageAnalyzerActivity` (Duplicates tab) and `FolderDuplicateFinderActivity`:
-- **`DuplicateCleanerUiHelper.kt`** (new shared helper in `storage/`) will encapsulate:
-  - Filtering `List<DuplicateGroup>` by `minSizeBytes` (retaining only files `>= minSizeBytes` and groups with `size >= 2`) and reconciling `AnalyzerDuplicateAdapter.checkedFiles` so filtered-out files are never silently bulk-deleted.
-  - Showing the **Custom Minimum Size** dialog (`dialog_duplicate_custom_size(_tv).xml`) with decimal validation and **MB / GB / TB** unit selection.
-  - Showing the **File Details & Actions** dialog (`dialog_duplicate_file_actions(_tv).xml`) displaying name, full untruncated path (scrollable + copyable), formatted & exact byte size, last modified timestamp, and match context (checksum or similarity %), plus **Open File** (`ProtectedFileOpener.openFile` + `FileProvider`), **Open Containing Folder** (`FileBrowserActivity` with `EXTRA_INITIAL_PATH` & `EXTRA_FOCUS_PATH`), and **Delete File** (confirmation + single-file deletion).
-- **`AnalyzerDuplicateAdapter.kt`** will add an `onFileInfoClick: ((FileIndex) -> Unit)?` callback wired to:
-  - A dedicated Info/Actions icon button (`R.id.btnDupFileInfo`) on each file row (`item_analyzer_duplicate_file(_tv).xml`), and
-  - Long-press on the file row (`itemView.setOnLongClickListener`), while normal row tap continues toggling `checkDupFile`.
-
-### 3. Manual Re-indexing in Storage Analyzer
-- **`StorageAnalyzerViewModel.kt`** will add `reindexAndAnalyze(storageId, storagePath, storageType)` (guarded against concurrent runs via `_isReindexing: StateFlow<Boolean>`), calling `IndexingRepository` / `FileIndexingService` to clear stale index entries for `storageId`, run `firstTimeFullIndex(...)`, and then invoke `analyze(...)` to refresh all 6 tabs.
-- **`StorageAnalyzerActivity.kt`** will add `R.id.btnReindex` (`ic_refresh`) to both `activity_storage_analyzer.xml` (40dp frosted squircle) and `activity_storage_analyzer_tv.xml` (48dp `selector_tv_icon_btn`, D-pad focusable), disabling/animating it while `_isReindexing` is true.
-
----
+The Recycle Bin UI follows a single-Activity (`RecycleBinActivity`), dual-layout (`activity_recycle_bin.xml` / `activity_recycle_bin_tv.xml`), `ListAdapter` (`RecycleBinAdapter`), and singleton repository/manager (`RecycleBinManager` + `RecycleBinDao`) architecture:
+- **Selection State:** `RecycleBinAdapter` owns `selectedIds: MutableSet<Long>` and `selectionMode: Boolean`. Making `checkSelect` non-clickable/non-focusable in `item_recycle_bin.xml` (matching `item_recycle_bin_tv.xml`) and defensively in `RecycleBinAdapter.bind()` ensures every tap on a row or its checkbox routes through `itemView.setOnClickListener` -> `toggleSelection(entity.id)`. Adding `setSelectedIds(ids: Collection<Long>)` and fixing `pruneSelection()`'s `notifyDataSetChanged()` keeps the adapter, selection bar, and TV `state_selected` visuals synchronized.
+- **Batch Operations & Partial Failures:** `RecycleBinManager` gains a pure-Kotlin `BatchOperationResult(succeededIds, failedIds)` return type and `*Detailed` batch methods (`permanentDeleteByIdsDetailed`, `restoreByIdsDetailed`) that catch per-item exceptions individually instead of aborting the whole loop. `RecycleBinActivity` uses these results to either exit selection mode on full success or retain `result.failedIds` in selection mode with a partial-failure `Snackbar`.
+- **Offline Share Pre-Check:** `deleteSelectedPermanently()` awaits the `isShareOnline` check inside a single `lifecycleScope.launch` coroutine *before* inflating/showing the confirmation dialog, matching `restoreSelected()`.
 
 ## Files to Create
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/PerceptualImageHasher.kt`
-- **What:** Offline, zero-dependency perceptual image hasher using 64-bit dHash (`9x8` grayscale downsample via `BitmapFactory`).
-- **Key details:**
-  - `fun computeDHash(context: Context, filePath: String): Long?` — supports `File` and `SafFile` (`SafTreeManager.openInputStream`), skips unreadable/corrupted images safely.
-  - `fun hammingDistance(h1: Long, h2: Long): Int` (`java.lang.Long.bitCount(h1 xor h2)`).
-  - `fun similarityPercent(distance: Int): Int` (`((64 - distance) * 100) / 64`).
-  - `fun isSupportedImage(file: FileIndex): Boolean`.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/DuplicateCleanerUiHelper.kt`
-- **What:** Shared UI helper for `StorageAnalyzerActivity` and `FolderDuplicateFinderActivity` covering inline size filtering, Custom Size dialog, and File Details & Actions dialog.
-- **Key details:**
-  - `fun filterGroupsByMinSize(groups: List<DuplicateGroup>, minSizeBytes: Long): List<DuplicateGroup>`
-  - `fun showCustomSizeDialog(context: Context, isTv: Boolean, currentMinBytes: Long, onSizeConfirmed: (Long) -> Unit)`
-  - `fun showFileActionsDialog(activity: AppCompatActivity, scope: LifecycleCoroutineScope, isTv: Boolean, file: FileIndex, group: DuplicateGroup, onFileDeleted: (FileIndex) -> Unit)`
-  - Uses `ProtectedFileOpener.openFile`, `FileBrowserActivity` (`EXTRA_INITIAL_PATH`, `EXTRA_FOCUS_PATH`), and `RecycleBinManager` / `SafTreeManager` / `ShizukuShellWrapper` / `File.delete()`.
-
-### `app/src/main/res/layout/dialog_duplicate_custom_size.xml` & `dialog_duplicate_custom_size_tv.xml`
-- **What:** `UFMStandard` glassmorphic dialogs (`bg_dialog_glass`, embedded stacked buttons) for entering a decimal threshold (`TextInputLayout` OutlinedBox + `numberDecimal` `TextInputEditText`) and selecting **MB**, **GB**, or **TB** (`item_dropdown_popup` on Mobile; `selector_tv_button` / `item_tv_spinner_dropdown` on TV).
-
-### `app/src/main/res/layout/dialog_duplicate_file_actions.xml` & `dialog_duplicate_file_actions_tv.xml`
-- **What:** `UFMStandard` glassmorphic dialogs modeled on `dialog_analyzer_large_file_actions(_tv).xml`, displaying file name, full untruncated scrollable/copyable path, formatted + exact byte size, modified date, match context (hash / similarity %), and action rows (**Open File**, **Open Containing Folder**, **Delete File**, **Cancel**).
-
----
+### `app/src/test/java/za/kilowatch/ultimatefilemanager/recycle/RecycleBinSelectionAndBatchTest.kt` — Unit tests for selection & batch results
+- **What:** Plain JUnit 4 + Robolectric tests covering `RecycleBinAdapter` selection/checkbox behavior, `pruneSelection`, `setSelectedIds`, and `BatchOperationResult` partial-failure tracking.
+- **Key details:** Verifies that tapping `checkSelect` on `item_recycle_bin.xml` does not desync `selectedIds`, selecting 3 items yields `getSelectedCount() == 3`, and partial failures retain only failed IDs.
 
 ## Files to Modify
+### `app/src/main/res/layout/item_recycle_bin.xml` — Fix checkbox click interception
+- **What:** Add `android:clickable="false"` and `android:focusable="false"` to `checkSelect` (`AppCompatCheckBox`, lines 74–79), matching `item_recycle_bin_tv.xml` (lines 72–73).
+- **Key details:** Prevents `AppCompatCheckBox` from consuming taps and toggling its visual state without updating `RecycleBinAdapter.selectedIds`.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageAnalyzerEngine.kt`
-- **What:** Add `DuplicateDetectionMethod` enum (`SIZE_AND_NAME`, `CONTENT_HASH`, `PERCEPTUAL_SIMILARITY`), extend `DuplicateGroup` with `detectionMethod` and `similarityPercent: Int? = null`, and implement method-dispatching + cancellable progress callbacks in `getDuplicateGroupsReport(...)` and `getDuplicateGroupsReportForFolder(...)`.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/FileIndexDao.kt`
-- **What:** Add lightweight query `getAllNonDirFilesForStorage(storageId: String): List<FileIndex>` (or folder-scoped variant) to support fast `SIZE_AND_NAME` and `PERCEPTUAL_SIMILARITY` grouping without touching disk for non-matching files.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/DuplicateRetentionManager.kt`
-- **What:** Add persistence helpers for `KEY_DETECTION_METHOD` (default `SIZE_AND_NAME`) and `KEY_MIN_SIZE_BYTES` (default `0L`) inside `"prefs_duplicate_retention"` (already backed up by `SettingsBackupManager.kt`).
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageAnalyzerViewModel.kt`
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/recycle/RecycleBinAdapter.kt` — Synchronize selection, checkbox, TV selected state, and pruning
 - **What:**
-  - Add `detectionMethod: StateFlow<DuplicateDetectionMethod>`, `minSizeBytes: StateFlow<Long>`, `scanProgress: StateFlow<Pair<Int, Int>?>`, and `isReindexing: StateFlow<Boolean>`.
-  - Add `setDetectionMethod(method)`, `setMinSizeBytes(bytes)`, `cancelDuplicateScan()`, and `reindexAndAnalyze(storageId, storagePath, storageType)`.
-  - Ensure `analyze(...)` uses the persisted/selected `DuplicateDetectionMethod`.
+  1. In `bind()` (lines 320–325): defensively ensure `checkSelect?.isClickable = false` and `checkSelect?.isFocusable = false`; set `itemView.isSelected = selectionMode && selectedIds.contains(entity.id)` so TV `selector_tv_list_item.xml` displays the unfocused selected accent border/surface.
+  2. Add `fun setSelectedIds(ids: Collection<Long>)` to replace `selectedIds` with failed IDs after a partial failure, update `selectionMode = selectedIds.isNotEmpty()`, call `notifyDataSetChanged()`, and invoke `onSelectionChanged()`.
+  3. In `pruneSelection()` (lines 89–100): when `selectedIds.size != before` (including when `selectedIds` becomes empty and `selectionMode` becomes `false`), call `notifyDataSetChanged()` so unchanged `ListAdapter` rows hide `checkSelect` and clear `isSelected`.
+- **Key details:** Preserves existing `enterSelectionMode`, `exitSelectionMode`, `toggleSelection`, `selectAll`, and `onSelectionChanged` contracts.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FolderDuplicateFinderViewModel.kt`
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/recycle/RecycleBinManager.kt` — Per-ID batch results & SAF restore verification
 - **What:**
-  - Add `detectionMethod`, `minSizeBytes`, `scanProgress`, and explicit `scanJob: Job?` cancellation (`cancelScan()`).
-  - Add `setDetectionMethod(method)` and `setMinSizeBytes(bytes)` so changing method or filter re-evaluates/filters cleanly.
+  1. Add pure-Kotlin `data class BatchOperationResult(val succeededIds: List<Long>, val failedIds: List<Long>)` with computed `succeededCount`, `failedCount`, and `totalCount` (no `android.util.Log` in the data class).
+  2. Add `suspend fun permanentDeleteByIdsDetailed(ids: List<Long>): BatchOperationResult` and `suspend fun restoreByIdsDetailed(ids: List<Long>): BatchOperationResult` (lines 380–404). Wrap each per-item call in `try { ... } catch (_: Exception) { false }` so one failure does not abort remaining items, and record each `id` in `succeededIds` or `failedIds`. Keep `permanentDeleteByIds` and `restoreByIds` delegating to `*Detailed(...).succeededCount` for backwards compatibility.
+  3. In `restoreLocal()` (lines 272, 279): check the boolean result of `copyLocalToLocalAtomic` and `delete()` for SAF destinations instead of unconditionally returning `true`.
+- **Key details:** Enables `RecycleBinActivity` to know exactly which IDs succeeded and which failed.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/AnalyzerDuplicateAdapter.kt`
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/recycle/RecycleBinActivity.kt` — Awaited offline check & partial failure UX
 - **What:**
-  - Add `var onFileInfoClick: ((FileIndex) -> Unit)? = null`.
-  - Wire `R.id.btnDupFileInfo` click and `vh.itemView.setOnLongClickListener` to `onFileInfoClick?.invoke(fi)`.
-  - Add `reconcileSelectionWithVisibleGroups(visibleGroups: List<DuplicateGroup>)` to drop any `checkedFiles` not present in visible filtered groups.
-  - Display similarity badge/label when `group.detectionMethod == PERCEPTUAL_SIMILARITY`.
+  1. In `deleteSelectedPermanently()` (lines 403–451): move the dialog creation/presentation *after* the awaited `withContext(Dispatchers.IO)` offline-share check inside `lifecycleScope.launch` (with `progressBar` visibility toggled cleanly), so offline shares block deletion before the confirmation dialog appears and preserve selection.
+  2. Update `deleteSelectedPermanently()` confirmation action (lines 434–443) to call `RecycleBinManager.permanentDeleteByIdsDetailed(ids)`:
+     - If `result.failedIds.isEmpty()`: `adapter.exitSelectionMode()` and show `recycle_bin_deleted_count`.
+     - If `result.failedIds.isNotEmpty()`: `adapter.setSelectedIds(result.failedIds)` and show `Snackbar` with `recycle_bin_deleted_partial` (`result.succeededCount`, `result.totalCount`, `result.failedCount`).
+  3. Update `restoreSelected()` (lines 381–401) to call `RecycleBinManager.restoreByIdsDetailed(ids)` with the same full-success vs. partial-failure handling (`recycle_bin_restored_count` vs. `recycle_bin_restored_partial`).
+- **Key details:** Cancelling the confirmation dialog leaves `selectedIds` untouched.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageAnalyzerActivity.kt`
-- **What:**
-  - Wire `R.id.btnReindex` in toolbar to `viewModel.reindexAndAnalyze(...)`, disabling/showing progress while `isReindexing`.
-  - Extend `DuplicateTabHost` / `DuplicatesTabFragment` with detection method selector, inline minimum size filter (presets + Custom), cancellable progress bar, empty-filter state with quick reset, and `onFileInfoClick` -> `DuplicateCleanerUiHelper.showFileActionsDialog(...)`.
-  - Update TV `dispatchKeyEvent` / `nextFocus*` so D-pad navigation flows smoothly through `btnReindex`, method/filter controls, list items, and `fabDeleteDuplicates`.
+### `app/src/main/res/layout/activity_recycle_bin_tv.xml` — Fix TV header icon focus tint
+- **What:** Change `app:tint="@color/tv_text_primary"` to `app:tint="@color/tv_button_text_selector"` on `btnClearAll` (line 63), `btnDeleteRules` (line 75), and `btnSettings` (line 87).
+- **Key details:** Ensures icons on `selector_tv_icon_btn` switch to dark (`?attr/ufmFocusFillText`) on the yellow focus background instead of white-on-yellow, matching `btnBack` and `btnCloseSelection`.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FolderDuplicateFinderActivity.kt`
-- **What:**
-  - Wire detection method selector, inline minimum size filter (presets + Custom), cancellable scan progress, empty-filter state, and `onFileInfoClick` -> `DuplicateCleanerUiHelper.showFileActionsDialog(...)`.
-  - Ensure single-file deletion updates `hasDeletedFiles = true` and `RESULT_OK` on exit.
+### `app/src/main/res/layout/item_recycle_bin_tv.xml` — TV checkbox focus contrast
+- **What:** Add `android:duplicateParentState="true"` on `checkSelect` (lines 66–74) and use a color state list (`@color/selector_tv_checkbox_tint` or `@color/tv_button_text_selector` / `?attr/ufmFocusFillText` on focus, `?attr/ufmFocusAccent` otherwise) so the checkbox remains clearly visible against the yellow `?attr/ufmFocusFill` row highlight.
+- **Key details:** Preserves `android:clickable="false"` and `android:focusable="false"`.
 
-### Layouts & Drawables (`app/src/main/res/`)
-- `activity_storage_analyzer.xml` & `activity_storage_analyzer_tv.xml`: Add `R.id.btnReindex` (`ic_refresh`) in toolbar.
-- `fragment_analyzer_list.xml`: Add inline detection method + minimum size filter bar (`R.id.layoutDuplicateFilters`) and cancel button inside `R.id.layoutVerifying`.
-- `activity_folder_duplicate_finder.xml` & `activity_folder_duplicate_finder_tv.xml`: Add inline detection method + minimum size filter bar (`R.id.layoutDuplicateFilters`) and cancel button inside `R.id.layoutVerifying`.
-- `item_analyzer_duplicate_file.xml` & `item_analyzer_duplicate_file_tv.xml`: Add `R.id.btnDupFileInfo` (`ic_eye_preview` or new `ic_info` registered per checklist) with proper TV D-pad focusability (`selector_tv_icon_btn`).
-- `app/src/main/res/values/strings.xml`: Add all new translatable strings (method names, size presets, MB/GB/TB units, file details labels, re-index strings, empty/error states). Run `python -u translate_strings.py verify` after editing.
-
----
+### `app/src/main/res/values/strings.xml` — Partial failure Snackbar strings
+- **What:** Add:
+  - `recycle_bin_deleted_partial`: `"%1$d of %2$d file(s) permanently deleted (%3$d failed)"`
+  - `recycle_bin_restored_partial`: `"%1$d of %2$d file(s) restored (%3$d failed)"`
+- **Key details:** No existing English strings are modified (so no non-English key deletions are needed); run `python -u translate_strings.py verify` after adding.
 
 ## Data Model
-- `enum class DuplicateDetectionMethod(val key: String) { SIZE_AND_NAME("size_name"), CONTENT_HASH("content_hash"), PERCEPTUAL_SIMILARITY("perceptual_similarity") }`
-- `DuplicateGroup` extended with:
-  - `val detectionMethod: DuplicateDetectionMethod = DuplicateDetectionMethod.CONTENT_HASH`
-  - `val similarityPercent: Int? = null`
-- `FileIndexDao`: read-only `SELECT * FROM file_index WHERE storageId = :storageId AND isDirectory = 0` (no Room schema migration required).
-
----
+```kotlin
+data class BatchOperationResult(
+    val succeededIds: List<Long>,
+    val failedIds: List<Long>
+) {
+    val succeededCount: Int get() = succeededIds.size
+    val failedCount: Int get() = failedIds.size
+    val totalCount: Int get() = succeededIds.size + failedIds.size
+}
+```
+No Room database schema (`RecycleBinEntity`, `RecycleBinDao`, `RecycleBinDatabase`) or `SharedPreferences` changes are required.
 
 ## Dependencies
-- No new third-party dependencies required. All hashing (`java.security.MessageDigest`) and perceptual image hashing (`android.graphics.BitmapFactory` + 64-bit dHash) use built-in Android/Java APIs, ensuring 100% offline compatibility across Google Play, Amazon, and FOSS builds.
-
----
+- No new third-party dependencies. Uses existing `junit`, `org.robolectric:robolectric:4.12.1`, and `androidx.test:core:1.6.1` in `app/build.gradle.kts`.
 
 ## Test Plan
-- **Unit Tests (JVM):**
-  - `PerceptualImageHasher`: Hamming distance, similarity percentage, supported image extension check.
-  - `DuplicateCleanerUiHelper.filterGroupsByMinSize`: filtering thresholds, dissolving groups `< 2` files, selection reconciliation.
-  - `StorageAnalyzerEngine` `SIZE_AND_NAME` grouping logic.
-- **Build & Verification:**
-  - `./gradlew assembleGoogleDebug`, `./gradlew assembleFossDebug`, `./gradlew testGoogleDebugUnitTest`.
-- **Manual / Device Verification (Mobile & Android TV):**
-  - Verify File Details & Actions (full path, Open File, Open Containing Folder, Delete single file, selection preservation) on both Storage Analyzer Duplicates tab and Folder Duplicate Finder.
-  - Verify switching between Size + Name, Content Checksum/Hash, and Perceptual Similarity (with cancel during scan).
-  - Verify Inline Size Filter presets (`All`, `>= 100 KB`, `>= 1 MB`, `>= 5 MB`, `>= 10 MB`, `>= 50 MB`) and `Custom...` (`MB / GB / TB`, decimal validation) + bulk delete safety.
-  - Verify Manual Re-index button in Storage Analyzer refreshes all 6 tabs.
-  - Verify Android TV D-pad focus (yellow highlight + dark text), unfocused selected chips/buttons (accent surface + 2dp border + white text), and unfocused readability.
-
----
+- **Automated Unit & Robolectric Tests:**
+  - `RecycleBinSelectionAndBatchTest`:
+    - Inflate `item_recycle_bin.xml` and verify `checkSelect` has `isClickable == false` and `isFocusable == false`.
+    - Test `RecycleBinAdapter` multi-selection across 3 items: `enterSelectionMode`, `toggleSelection`, `getSelectedCount() == 3`, `getSelectedIds()`, `setSelectedIds(failedIds)`, and `pruneSelection()` clearing `selectionMode` when empty.
+    - Test `BatchOperationResult` counts (`succeededCount`, `failedCount`, `totalCount`) and partial-failure retention.
+  - Run existing `FolderDeleteRuleResolverTest` and new tests via `./gradlew testGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.recycle.*"`.
+- **Build & String Verification:**
+  - Run `python -u translate_strings.py verify` for new English strings.
+  - Compile Mobile/TV and FOSS flavours (`assembleGoogleDebug`, `assembleFossDebug`).
+- **Manual Verification (Mobile & Android TV):**
+  - Select 3 files in Recycle Bin (including tapping checkboxes directly) -> tap **Delete Permanently** -> verify dialog says `"3 file(s) will be permanently deleted. This cannot be undone."` -> tap **Cancel** (all 3 remain selected) -> tap **Delete Permanently** -> tap **Delete Forever** -> verify all 3 are deleted and header count/size updates to 0.
+  - Select 3 files -> tap **Restore** -> verify all 3 are restored.
+  - On Android TV, verify D-pad focus on header icons (`btnClearAll`, `btnDeleteRules`, `btnSettings`), list items (`item_recycle_bin_tv`), selection bar buttons, and delete confirmation dialog buttons.
 
 ## Risks & Mitigations
-- **Perceptual Similarity OOM / Slowness on large galleries:** Mitigated by `BitmapFactory.inJustDecodeBounds` + `inSampleSize` downsampling to `9x8`, coroutine cancellation (`ensureActive()`), and skipping corrupted images.
-- **Bulk delete deleting filtered-out files:** Mitigated by reconciling `adapter.checkedFiles` against visible filtered groups whenever `minSizeBytes` changes.
-- **TV D-pad focus traps with new inline filter/info buttons:** Mitigated by explicit `focusable="true"`, `selector_tv_button` / `selector_tv_icon_btn`, and testing D-pad traversal across header, tabs, filters, file rows, info buttons, and FAB.
+- **Risk:** `ListAdapter.submitList` async diffing could race with `setSelectedIds` if Room `Flow` emits while `notifyDataSetChanged()` runs.
+  - **Mitigation:** Call `adapter.setSelectedIds(result.failedIds)` on `Dispatchers.Main` after `withContext(Dispatchers.IO)` completes; `pruneSelection()` on subsequent Room emissions will naturally retain `failedIds` that still exist in the DB.
+- **Risk:** Missing `android:buttonTint` state list in `item_recycle_bin_tv.xml` on older API levels.
+  - **Mitigation:** Use a standard `res/color/` selector referencing `?attr/ufmFocusFillText` on `state_focused="true"` and `?attr/ufmFocusAccent` as default, which AppCompat/Material `AppCompatCheckBox` supports across all minSdk levels.

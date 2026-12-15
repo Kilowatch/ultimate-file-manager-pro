@@ -14,8 +14,11 @@ import coil3.load
 import coil3.request.crossfade
 import coil3.request.allowHardware
 import coil3.size.Scale
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
@@ -30,55 +33,123 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class RecycleBinAdapter(
-    private val isTv: Boolean,
-    private val onItemClick: (RecycleBinEntity) -> Unit,
-    private val onItemLongClick: (RecycleBinEntity) -> Unit,
-    private val onSelectionChanged: () -> Unit
-) : ListAdapter<RecycleBinEntity, RecycleBinAdapter.ViewHolder>(DiffCallback()) {
-
+/**
+ * Pure-Kotlin selection state tracker for Recycle Bin items, keeping multi-selection
+ * transitions testable without Android framework dependencies.
+ */
+internal class RecycleBinSelectionState {
     private val selectedIds = mutableSetOf<Long>()
-    private var selectionMode = false
+    var isSelectionMode: Boolean = false
+        private set
 
-    fun isSelectionMode() = selectionMode
+    fun isSelected(id: Long): Boolean = selectedIds.contains(id)
     fun getSelectedIds(): Set<Long> = selectedIds.toSet()
-    fun getSelectedCount() = selectedIds.size
+    fun getSelectedCount(): Int = selectedIds.size
 
     fun enterSelectionMode(id: Long) {
-        selectionMode = true
+        isSelectionMode = true
         selectedIds.add(id)
-        notifyDataSetChanged()
-        onSelectionChanged()
     }
 
     fun exitSelectionMode() {
-        selectionMode = false
+        isSelectionMode = false
         selectedIds.clear()
-        notifyDataSetChanged()
-        onSelectionChanged()
     }
 
     fun toggleSelection(id: Long) {
         if (selectedIds.contains(id)) {
             selectedIds.remove(id)
             if (selectedIds.isEmpty()) {
-                selectionMode = false
+                isSelectionMode = false
             }
         } else {
             selectedIds.add(id)
-            selectionMode = true
+            isSelectionMode = true
         }
-        notifyDataSetChanged()
+    }
+
+    fun selectAll(allIds: Iterable<Long>) {
+        selectedIds.addAll(allIds)
+        isSelectionMode = selectedIds.isNotEmpty()
+    }
+
+    fun setSelectedIds(ids: Collection<Long>) {
+        selectedIds.clear()
+        selectedIds.addAll(ids)
+        isSelectionMode = selectedIds.isNotEmpty()
+    }
+
+    fun pruneSelection(currentIds: Set<Long>): Boolean {
+        if (selectedIds.isEmpty()) return false
+        val before = selectedIds.size
+        selectedIds.retainAll(currentIds)
+        if (selectedIds.isEmpty()) {
+            isSelectionMode = false
+        }
+        return selectedIds.size != before
+    }
+}
+
+class RecycleBinAdapter(
+    private val isTv: Boolean,
+    private val onItemClick: (RecycleBinEntity) -> Unit,
+    private val onSelectionChanged: () -> Unit
+) : ListAdapter<RecycleBinEntity, RecycleBinAdapter.ViewHolder>(DiffCallback()) {
+
+    private companion object {
+        const val PAYLOAD_SELECTION = "selection"
+    }
+
+    private val adapterScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val dateFormatter = ThreadLocal.withInitial {
+        SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
+    }
+
+    private val selectionState = RecycleBinSelectionState()
+
+    fun cancelJobs() {
+        adapterScope.cancel()
+    }
+
+    fun isSelectionMode() = selectionState.isSelectionMode
+    fun getSelectedIds(): Set<Long> = selectionState.getSelectedIds()
+    fun getSelectedCount() = selectionState.getSelectedCount()
+
+    private fun notifySelectionVisuals() {
+        if (itemCount > 0) {
+            notifyItemRangeChanged(0, itemCount, PAYLOAD_SELECTION)
+        }
         onSelectionChanged()
     }
 
+    fun enterSelectionMode(id: Long) {
+        selectionState.enterSelectionMode(id)
+        notifySelectionVisuals()
+    }
+
+    fun exitSelectionMode() {
+        selectionState.exitSelectionMode()
+        notifySelectionVisuals()
+    }
+
+    fun toggleSelection(id: Long) {
+        selectionState.toggleSelection(id)
+        notifySelectionVisuals()
+    }
+
     fun selectAll() {
-        for (i in 0 until itemCount) {
-            getItem(i)?.let { selectedIds.add(it.id) }
-        }
-        selectionMode = selectedIds.isNotEmpty()
-        notifyDataSetChanged()
-        onSelectionChanged()
+        val allIds = (0 until itemCount).mapNotNull { getItem(it)?.id }
+        selectionState.selectAll(allIds)
+        notifySelectionVisuals()
+    }
+
+    /**
+     * Replaces the active selection with [ids] (e.g. retaining only failed items after a
+     * partial batch operation) and updates selection mode and row visuals accordingly.
+     */
+    fun setSelectedIds(ids: Collection<Long>) {
+        selectionState.setSelectedIds(ids)
+        notifySelectionVisuals()
     }
 
     /**
@@ -87,15 +158,9 @@ class RecycleBinAdapter(
      * [submitList] so the selection bar count reflects only still-existing entries.
      */
     fun pruneSelection(current: List<RecycleBinEntity>) {
-        if (selectedIds.isEmpty()) return
-        val currentIds = current.mapTo(HashSet<Long>()) { it.id }
-        val before = selectedIds.size
-        selectedIds.retainAll(currentIds)
-        if (selectedIds.isEmpty()) {
-            selectionMode = false
-        }
-        if (selectedIds.size != before) {
-            onSelectionChanged()
+        val currentIds = current.mapTo(HashSet()) { it.id }
+        if (selectionState.pruneSelection(currentIds)) {
+            notifySelectionVisuals()
         }
     }
 
@@ -109,15 +174,52 @@ class RecycleBinAdapter(
         holder.bind(getItem(position))
     }
 
+    override fun onBindViewHolder(holder: ViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.contains(PAYLOAD_SELECTION)) {
+            holder.bindSelectionState(getItem(position))
+        } else {
+            super.onBindViewHolder(holder, position, payloads)
+        }
+    }
+
+    override fun onViewRecycled(holder: ViewHolder) {
+        holder.cancelPendingJob()
+        super.onViewRecycled(holder)
+    }
+
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         private val imgFileIcon: ImageView = view.findViewById(R.id.imgFileIcon)
+        private val iconContainer: View = view.findViewById(R.id.iconContainer) ?: imgFileIcon
         private val txtFileName: TextView = view.findViewById(R.id.txtFileName)
         private val txtFileInfo: TextView = view.findViewById(R.id.txtFileInfo)
         private val txtDateDeleted: TextView = view.findViewById(R.id.txtDateDeleted)
         private val checkSelect: CheckBox? = view.findViewById(R.id.checkSelect)
-        private var apkJob: kotlinx.coroutines.Job? = null
+        private var apkJob: Job? = null
+
+        fun cancelPendingJob() {
+            apkJob?.cancel()
+            apkJob = null
+        }
+
+        fun bindSelectionState(entity: RecycleBinEntity) {
+            val inSelectionMode = selectionState.isSelectionMode
+            val isSelected = inSelectionMode && selectionState.isSelected(entity.id)
+            itemView.isSelected = isSelected
+            checkSelect?.isClickable = false
+            checkSelect?.isFocusable = false
+            if (inSelectionMode) {
+                checkSelect?.visibility = View.VISIBLE
+                checkSelect?.isChecked = isSelected
+            } else {
+                checkSelect?.visibility = View.GONE
+                checkSelect?.isChecked = false
+            }
+        }
 
         fun bind(entity: RecycleBinEntity) {
+            cancelPendingJob()
+            txtFileInfo.tag = entity.id
+            imgFileIcon.tag = null
             txtFileName.text = za.kilowatch.ultimatefilemanager.settings.FileNameDisplayHelper.formatDisplayName(
                 entity.fileName,
                 isDirectory = entity.isDirectory,
@@ -142,8 +244,7 @@ class RecycleBinAdapter(
                 diff < 86_400_000 -> "${diff / 3_600_000}h ago"
                 diff < 604_800_000 -> "${diff / 86_400_000}d ago"
                 else -> {
-                    val sdf = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
-                    sdf.format(Date(entity.dateDeleted))
+                    dateFormatter.get()!!.format(Date(entity.dateDeleted))
                 }
             }
 
@@ -169,8 +270,7 @@ class RecycleBinAdapter(
             if (entity.isDirectory) {
                 imgFileIcon.scaleType = ImageView.ScaleType.FIT_CENTER
                 IconCustomizationManager.applyFolderIcon(itemView.context, imgFileIcon, isNetwork = !isLocal)
-                apkJob?.cancel()
-                apkJob = GlobalScope.launch(Dispatchers.IO) {
+                apkJob = adapterScope.launch(Dispatchers.IO) {
                     try {
                         if (isLocal) {
                             val dir = File(entity.trashPath)
@@ -181,7 +281,11 @@ class RecycleBinAdapter(
                                 val totalSize = files.sumOf { if (it.isFile) it.length() else 0L }
                                 val info = buildInfoString(fileCount, folderCount, totalSize, itemView.context)
                                 if (info.isNotEmpty()) {
-                                    withContext(Dispatchers.Main) { txtFileInfo.text = "$info · $sourceTag" }
+                                    withContext(Dispatchers.Main) {
+                                        if (txtFileInfo.tag == entity.id) {
+                                            txtFileInfo.text = "$info · $sourceTag"
+                                        }
+                                    }
                                 }
                             }
                         } else {
@@ -199,7 +303,6 @@ class RecycleBinAdapter(
                                     za.kilowatch.ultimatefilemanager.network.ShareType.DROPBOX -> za.kilowatch.ultimatefilemanager.network.DropboxShareClient.listFiles(share, entity.trashPath)
                                     za.kilowatch.ultimatefilemanager.network.ShareType.AWS_S3, za.kilowatch.ultimatefilemanager.network.ShareType.IDRIVE_E2 -> za.kilowatch.ultimatefilemanager.network.S3ShareClient.listFiles(share, entity.trashPath)
                                     za.kilowatch.ultimatefilemanager.network.ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.listFiles(share, entity.trashPath)
-                                    za.kilowatch.ultimatefilemanager.network.ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.listFiles(share, entity.trashPath)
                                     za.kilowatch.ultimatefilemanager.network.ShareType.DLNA -> za.kilowatch.ultimatefilemanager.network.DlnaShareClient.listFiles(share, entity.trashPath)
                                 }
                                 val fileCount = netFiles.count { !it.isDirectory }
@@ -207,7 +310,11 @@ class RecycleBinAdapter(
                                 val totalSize = netFiles.sumOf { it.size }
                                 val info = buildInfoString(fileCount, folderCount, totalSize, itemView.context)
                                 if (info.isNotEmpty()) {
-                                    withContext(Dispatchers.Main) { txtFileInfo.text = "$info · $sourceTag" }
+                                    withContext(Dispatchers.Main) {
+                                        if (txtFileInfo.tag == entity.id) {
+                                            txtFileInfo.text = "$info · $sourceTag"
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -241,8 +348,7 @@ class RecycleBinAdapter(
                             imgFileIcon.scaleType = ImageView.ScaleType.CENTER_INSIDE
                             imgFileIcon.tag = file.absolutePath
                             imgFileIcon.setImageResource(FileTypeIconProvider.iconForFile(itemView.context, file))
-                            apkJob?.cancel()
-                            apkJob = GlobalScope.launch(Dispatchers.IO) {
+                            apkJob = adapterScope.launch(Dispatchers.IO) {
                                 val drawable = resolveApkIcon(file)
                                 withContext(Dispatchers.Main) {
                                     if (imgFileIcon.tag == file.absolutePath && drawable != null) {
@@ -279,8 +385,7 @@ class RecycleBinAdapter(
                     imgFileIcon.setImageResource(R.drawable.ic_photo_video)
                     val tag = entity.id.toString()
                     imgFileIcon.tag = tag
-                    apkJob?.cancel()
-                    apkJob = GlobalScope.launch(Dispatchers.IO) {
+                    apkJob = adapterScope.launch(Dispatchers.IO) {
                         try {
                             val share = resolveShareFromRepo(entity.storageId, entity.storageType)
                             if (share != null) {
@@ -317,32 +422,24 @@ class RecycleBinAdapter(
                 }
             }
 
-            if (selectionMode) {
-                checkSelect?.visibility = View.VISIBLE
-                checkSelect?.isChecked = selectedIds.contains(entity.id)
-            } else {
-                checkSelect?.visibility = View.GONE
-            }
+            bindSelectionState(entity)
 
             // Icon tap to enter edit/selection mode (Mobile only)
-            val targetIconView = itemView.findViewById<View>(R.id.iconContainer) ?: imgFileIcon
             if (!isTv && IconTapEditModePreferenceManager.isEnabled(itemView.context)) {
-
-                targetIconView.setOnClickListener {
-                    if (!selectionMode) {
+                iconContainer.setOnClickListener {
+                    if (!selectionState.isSelectionMode) {
                         enterSelectionMode(entity.id)
                     } else {
                         toggleSelection(entity.id)
                     }
                 }
             } else {
-                targetIconView.setOnClickListener(null)
-                targetIconView.isClickable = false
+                iconContainer.setOnClickListener(null)
+                iconContainer.isClickable = false
             }
 
             itemView.setOnClickListener {
-
-                if (selectionMode) {
+                if (selectionState.isSelectionMode) {
                     toggleSelection(entity.id)
                 } else {
                     onItemClick(entity)
@@ -350,7 +447,7 @@ class RecycleBinAdapter(
             }
 
             itemView.setOnLongClickListener {
-                if (!selectionMode) {
+                if (!selectionState.isSelectionMode) {
                     enterSelectionMode(entity.id)
                 }
                 true
@@ -378,8 +475,6 @@ class RecycleBinAdapter(
                         za.kilowatch.ultimatefilemanager.network.DropboxShareClient.openInputStream(share, path).first
                     za.kilowatch.ultimatefilemanager.network.ShareType.AWS_S3, za.kilowatch.ultimatefilemanager.network.ShareType.IDRIVE_E2 ->
                         za.kilowatch.ultimatefilemanager.network.S3ShareClient.openInputStream(share, path).first
-                    za.kilowatch.ultimatefilemanager.network.ShareType.WEBDAV ->
-                        za.kilowatch.ultimatefilemanager.network.WebDavShareClient.openInputStream(share, path).first
                     za.kilowatch.ultimatefilemanager.network.ShareType.WEBDAV ->
                         za.kilowatch.ultimatefilemanager.network.WebDavShareClient.openInputStream(share, path).first
                     za.kilowatch.ultimatefilemanager.network.ShareType.DLNA ->

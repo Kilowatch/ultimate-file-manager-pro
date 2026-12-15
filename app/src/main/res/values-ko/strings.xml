@@ -6738,8 +6738,14 @@ UFM에 저장
     <string name="recycle_bin_restored_count">
 %d개 파일이 복원되었습니다
 </string>
+    <string name="recycle_bin_restored_partial">
+%2$d개 파일 중 %1$d개 복원됨(%3$d개 실패)
+</string>
     <string name="recycle_bin_deleted_count">
 %d개 파일이 영구 삭제되었습니다
+</string>
+    <string name="recycle_bin_deleted_partial">
+%2$d개 파일 중 %1$d개가 영구적으로 삭제되었습니다(%3$d개 실패).
 </string>
     <string name="recycle_bin_delete_perm_title">
 영구 삭제하시겠습니까?

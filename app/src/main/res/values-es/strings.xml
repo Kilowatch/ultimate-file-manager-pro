@@ -6738,8 +6738,14 @@ Eliminar permanentemente
     <string name="recycle_bin_restored_count">
 %d archivo(s) restaurados
 </string>
+    <string name="recycle_bin_restored_partial">
+%1$d de %2$d archivo(s) restaurado(s) (%3$d falló)
+</string>
     <string name="recycle_bin_deleted_count">
 %d archivo(s) eliminados permanentemente
+</string>
+    <string name="recycle_bin_deleted_partial">
+%1$d de %2$d archivo(s) eliminado(s) permanentemente (%3$d falló)
 </string>
     <string name="recycle_bin_delete_perm_title">
 ¿Eliminar permanentemente?

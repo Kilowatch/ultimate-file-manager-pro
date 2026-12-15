@@ -6737,8 +6737,14 @@ UFM में सहेजें
     <string name="recycle_bin_restored_count">
 %d फ़ाइल(फ़ाइलें) पुनर्स्थापित की गईं
 </string>
+    <string name="recycle_bin_restored_partial">
+%2$d फ़ाइल(फ़ाइलों) में से %1$d को पुनर्स्थापित किया गया (%3$d विफल)
+</string>
     <string name="recycle_bin_deleted_count">
 %d फ़ाइल(फ़ाइलें) स्थायी रूप से हटा दी गईं
+</string>
+    <string name="recycle_bin_deleted_partial">
+%2$d फ़ाइल(फ़ाइलों) में से %1$d को स्थायी रूप से हटा दिया गया (%3$d विफल)
 </string>
     <string name="recycle_bin_delete_perm_title">
 स्थायी रूप से हटाएं?
