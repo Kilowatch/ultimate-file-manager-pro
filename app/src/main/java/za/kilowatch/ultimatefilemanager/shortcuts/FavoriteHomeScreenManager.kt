@@ -61,8 +61,11 @@ object FavoriteHomeScreenManager {
                     if (isOnline) {
                         putExtra("isOnlineStorage", true)
                     }
+                    val resolvedLabel = FavoritesManager.resolveStorageLabelForFavorite(
+                        context, item.path, true, shareId
+                    )
                     putExtra(NetworkBrowserActivity.EXTRA_INITIAL_PATH, item.path)
-                    putExtra(NetworkBrowserActivity.EXTRA_STORAGE_LABEL, item.label)
+                    putExtra(NetworkBrowserActivity.EXTRA_STORAGE_LABEL, resolvedLabel)
                     putExtra("favId", item.id)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
@@ -71,12 +74,15 @@ object FavoriteHomeScreenManager {
             }
         } else {
             if (item.path.startsWith("content://") || item.path.startsWith("saf://")) {
+                val resolvedLabel = FavoritesManager.resolveStorageLabelForFavorite(
+                    context, item.path, false, null
+                )
                 Intent(context, FileBrowserActivity::class.java).apply {
                     action = Intent.ACTION_VIEW
                     putExtra(FileBrowserActivity.EXTRA_MOUNT_PATH, item.path)
                     putExtra(FileBrowserActivity.EXTRA_INITIAL_PATH, item.path)
                     putExtra(FileBrowserActivity.EXTRA_STORAGE_TYPE, "saf_custom")
-                    putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL, item.label)
+                    putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL, resolvedLabel)
                     putExtra("favId", item.id)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
@@ -84,13 +90,16 @@ object FavoriteHomeScreenManager {
                 val targetFile = File(item.path)
                 if (item.isFolder || item.isStorageTileFavorite || targetFile.isDirectory) {
                     val (resolvedSid, resolvedStype, resolvedRoot) = IndexingRepository.resolveStorageForPath(targetFile.absolutePath)
+                    val resolvedLabel = FavoritesManager.resolveStorageLabelForFavorite(
+                        context, targetFile.absolutePath, false, null
+                    )
                     Intent(context, FileBrowserActivity::class.java).apply {
                         action = Intent.ACTION_VIEW
                         putExtra(FileBrowserActivity.EXTRA_MOUNT_PATH, resolvedRoot)
                         putExtra(FileBrowserActivity.EXTRA_INITIAL_PATH, targetFile.absolutePath)
                         putExtra(FileBrowserActivity.EXTRA_STORAGE_ID, resolvedSid)
                         putExtra(FileBrowserActivity.EXTRA_STORAGE_TYPE, resolvedStype)
-                        putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL, item.label)
+                        putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL, resolvedLabel)
                         putExtra("favId", item.id)
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }

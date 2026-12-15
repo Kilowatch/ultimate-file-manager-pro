@@ -618,7 +618,12 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             storageId = "internal"
             storageType = "internal"
         } else {
-            storageLabel = intent.getStringExtra(EXTRA_STORAGE_LABEL) ?: if (isRootStorage) getString(R.string.root_storage_title) else getString(R.string.storage)
+            val rawStorageLabel = intent.getStringExtra(EXTRA_STORAGE_LABEL) ?: if (isRootStorage) getString(R.string.root_storage_title) else getString(R.string.storage)
+            storageLabel = if (!isRootStorage && intent.hasExtra("favId")) {
+                za.kilowatch.ultimatefilemanager.settings.FavoritesManager.resolveStorageLabelForFavorite(this, rootPath, false, null)
+            } else {
+                rawStorageLabel
+            }
             val (resolvedSid, resolvedStype, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(rootPath)
             storageId = intent.getStringExtra(EXTRA_STORAGE_ID) ?: if (isRootStorage) "root" else resolvedSid
             storageType = intent.getStringExtra(EXTRA_STORAGE_TYPE) ?: if (isRootStorage) "ROOT" else resolvedStype

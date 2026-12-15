@@ -8772,6 +8772,9 @@ class NetworkBrowserActivity : AppCompatActivity() {
      * self-hosted network shares (SMB, FTP, SFTP, etc.) prefer the configured profile name or host.
      */
     private fun getStorageProfileLabel(): String {
+        if (intent.hasExtra("favId")) {
+            return share.name.ifEmpty { share.host }
+        }
         return if (share.type == ShareType.GOOGLE_DRIVE || share.type == ShareType.ONEDRIVE || share.type == ShareType.DROPBOX) {
             intent.getStringExtra(EXTRA_STORAGE_LABEL) ?: share.name.ifEmpty { share.host }
         } else {
