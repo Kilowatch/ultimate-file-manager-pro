@@ -2760,6 +2760,9 @@ Arsip
     <string name="filter_apks">
 APK
 </string>
+    <string name="filter_favorites">
+Favorit
+</string>
     <string name="filter_date_title">
 Tanggal Modifikasi
 </string>
@@ -17328,6 +17331,75 @@ Pilih drive atau favorit untuk ditempatkan di layar beranda Anda
     <string name="create_shortcut_empty">
 Tidak ada drive atau favorit yang tersedia
 </string>
+    <string name="fav_dest_section_title">
+Di manakah favorit ini seharusnya muncul?
+</string>
+    <string name="fav_dest_none_title">
+Hanya favorit (Tidak ada)
+</string>
+    <string name="fav_dest_none_desc">
+Simpan sebagai favorit tanpa menambahkannya ke layar beranda mana pun
+</string>
+    <string name="fav_dest_main_menu_title">
+Menu Utama UFM
+</string>
+    <string name="fav_dest_main_menu_desc">
+Tampilkan sebagai ubin di Menu Utama dalam aplikasi UFM
+</string>
+    <string name="fav_dest_device_home_title">
+Layar Beranda Perangkat
+</string>
+    <string name="fav_dest_device_home_desc_mobile">
+Sematkan pintasan ke layar beranda Android Anda
+</string>
+    <string name="fav_dest_device_home_desc_tv">
+Tambahkan ke saluran utama Android TV Anda
+</string>
+    <string name="fav_dest_both_title">
+Keduanya
+</string>
+    <string name="fav_dest_both_desc_mobile">
+Tambahkan ke Menu Utama UFM dan sematkan ke layar beranda Android Anda
+</string>
+    <string name="fav_dest_both_desc_tv">
+Tambahkan ke Menu Utama UFM dan saluran beranda Android TV
+</string>
+    <string name="fav_dest_picker_title">
+Tujuan Favorit
+</string>
+    <string name="fav_dest_picker_save">
+Menyimpan
+</string>
+    <string name="fav_dest_updated_toast">
+Tujuan favorit diperbarui
+</string>
+    <string name="fav_badge_none">
+Hanya favorit
+</string>
+    <string name="fav_badge_main_menu">
+Menu Utama UFM
+</string>
+    <string name="fav_badge_device_home">
+Beranda Perangkat
+</string>
+    <string name="fav_badge_both">
+Keduanya
+</string>
+    <string name="fav_home_remove_main_menu">
+Hapus dari Menu Utama UFM
+</string>
+    <string name="fav_home_remove_device_home">
+Hapus dari Layar Beranda Perangkat
+</string>
+    <string name="fav_home_remove_both_keep_fav">
+Hapus dari keduanya (simpan sebagai Favorit saja)
+</string>
+    <string name="fav_main_menu_removed_toast">
+Dihapus dari Menu Utama UFM
+</string>
+    <string name="fav_both_removed_toast">
+Dihapus dari Menu Utama UFM dan Layar Beranda Perangkat
+</string>
 
     <!-- Custom Open With Resolver & Chooser -->
     <string name="open_with_title">
@@ -20698,6 +20770,53 @@ CD+G
 </string>
     <string name="player_lyrics_load_external_cdg">
 Muat lirik eksternal (.lrc / .cdg)
+</string>
+
+    <!-- Playback Error Recovery & Auto-Skip -->
+    <string name="playback_error_dialog_title">
+Kesalahan Pemutaran
+</string>
+    <string name="playback_error_category_source">
+Kesalahan Baca Sumber/Jaringan
+</string>
+    <string name="playback_error_category_codec">
+Codec Audio atau Video tidak didukung
+</string>
+    <string name="playback_error_category_container">
+Kesalahan Penampung/Format
+</string>
+    <string name="playback_error_category_unknown">
+Kesalahan Pemutaran
+</string>
+    <string name="playback_error_btn_retry">
+Mencoba kembali
+</string>
+    <string name="playback_error_btn_software">
+Modus Perangkat Lunak
+</string>
+    <string name="playback_error_btn_open_with">
+Buka Dengan
+</string>
+    <string name="playback_error_btn_skip_next">
+Lewati Berikutnya
+</string>
+    <string name="playback_error_btn_close">
+Menutup
+</string>
+    <string name="playback_error_no_external_player">
+Tidak ditemukan pemutar video eksternal yang kompatibel pada perangkat ini.
+</string>
+    <string name="playback_error_auto_skipped">
+Melewati %1$s (%2$s)
+</string>
+    <string name="playback_error_trying_software">
+Mencoba decoding perangkat lunak…
+</string>
+    <string name="settings_auto_skip_on_error_title">
+Lewati otomatis pada kesalahan pemutaran
+</string>
+    <string name="settings_auto_skip_on_error_summary">
+Secara otomatis melompat ke item daftar putar berikutnya ketika file gagal diputar, alih-alih menampilkan dialog kesalahan
 </string>
 </resources>
 

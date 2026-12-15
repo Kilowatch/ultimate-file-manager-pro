@@ -980,6 +980,7 @@
     <string name="filter_documents">Documents</string>
     <string name="filter_archives">Archives</string>
     <string name="filter_apks">APKs</string>
+    <string name="filter_favorites">Favorites</string>
     <string name="filter_date_title">Modified Date</string>
     <string name="filter_date_any">Any</string>
     <string name="filter_date_today">Today</string>
@@ -6111,6 +6112,29 @@
     <string name="create_shortcut_title">Add Shortcut to Home Screen</string>
     <string name="create_shortcut_subtitle">Select a drive or favorite to place on your home screen</string>
     <string name="create_shortcut_empty">No drives or favorites available</string>
+    <string name="fav_dest_section_title">Where should this favorite appear?</string>
+    <string name="fav_dest_none_title">Favorite only (None)</string>
+    <string name="fav_dest_none_desc">Save as a favorite without adding it to any home screen</string>
+    <string name="fav_dest_main_menu_title">UFM Main Menu</string>
+    <string name="fav_dest_main_menu_desc">Show as a tile on UFM\'s in-app Main Menu</string>
+    <string name="fav_dest_device_home_title">Device Home Screen</string>
+    <string name="fav_dest_device_home_desc_mobile">Pin a shortcut to your Android home screen</string>
+    <string name="fav_dest_device_home_desc_tv">Add to your Android TV home channel</string>
+    <string name="fav_dest_both_title">Both</string>
+    <string name="fav_dest_both_desc_mobile">Add to UFM Main Menu and pin to your Android home screen</string>
+    <string name="fav_dest_both_desc_tv">Add to UFM Main Menu and Android TV home channel</string>
+    <string name="fav_dest_picker_title">Favorite Destination</string>
+    <string name="fav_dest_picker_save">Save</string>
+    <string name="fav_dest_updated_toast">Favorite destination updated</string>
+    <string name="fav_badge_none">Favorite only</string>
+    <string name="fav_badge_main_menu">UFM Main Menu</string>
+    <string name="fav_badge_device_home">Device Home</string>
+    <string name="fav_badge_both">Both</string>
+    <string name="fav_home_remove_main_menu">Remove from UFM Main Menu</string>
+    <string name="fav_home_remove_device_home">Remove from Device Home Screen</string>
+    <string name="fav_home_remove_both_keep_fav">Remove from both (keep as Favorite only)</string>
+    <string name="fav_main_menu_removed_toast">Removed from UFM Main Menu</string>
+    <string name="fav_both_removed_toast">Removed from UFM Main Menu and Device Home Screen</string>
 
     <!-- Custom Open With Resolver & Chooser -->
     <string name="open_with_title">Open with</string>
@@ -7312,6 +7336,23 @@
     <string name="player_toast_lyrics">Lyrics</string>
     <string name="player_lyrics_badge_cdg">CD+G</string>
     <string name="player_lyrics_load_external_cdg">Load external lyrics (.lrc / .cdg)</string>
+
+    <!-- Playback Error Recovery & Auto-Skip -->
+    <string name="playback_error_dialog_title">Playback Error</string>
+    <string name="playback_error_category_source">Source / Network Read Error</string>
+    <string name="playback_error_category_codec">Unsupported Audio or Video Codec</string>
+    <string name="playback_error_category_container">Container / Format Error</string>
+    <string name="playback_error_category_unknown">Playback Error</string>
+    <string name="playback_error_btn_retry">Retry</string>
+    <string name="playback_error_btn_software">Software Mode</string>
+    <string name="playback_error_btn_open_with">Open With</string>
+    <string name="playback_error_btn_skip_next">Skip Next</string>
+    <string name="playback_error_btn_close">Close</string>
+    <string name="playback_error_no_external_player">No compatible external video player found on this device.</string>
+    <string name="playback_error_auto_skipped">Skipped %1$s (%2$s)</string>
+    <string name="playback_error_trying_software">Trying software decoding…</string>
+    <string name="settings_auto_skip_on_error_title">Auto-skip on playback error</string>
+    <string name="settings_auto_skip_on_error_summary">Automatically skip to the next playlist item when a file fails to play, instead of showing an error dialog</string>
 </resources>
 
 

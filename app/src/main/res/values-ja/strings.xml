@@ -2760,6 +2760,9 @@ Z→A
     <string name="filter_apks">
 APK
 </string>
+    <string name="filter_favorites">
+お気に入り
+</string>
     <string name="filter_date_title">
 更新日
 </string>
@@ -17329,6 +17332,75 @@ OK
     <string name="create_shortcut_empty">
 利用可能なドライブまたはお気に入りがありません
 </string>
+    <string name="fav_dest_section_title">
+このお気に入りはどこに表示されますか?
+</string>
+    <string name="fav_dest_none_title">
+お気に入りのみ（なし）
+</string>
+    <string name="fav_dest_none_desc">
+ホーム画面に追加せずにお気に入りとして保存
+</string>
+    <string name="fav_dest_main_menu_title">
+UFM メインメニュー
+</string>
+    <string name="fav_dest_main_menu_desc">
+UFM のアプリ内メイン メニューにタイルとして表示
+</string>
+    <string name="fav_dest_device_home_title">
+デバイスのホーム画面
+</string>
+    <string name="fav_dest_device_home_desc_mobile">
+Android ホーム画面にショートカットを固定する
+</string>
+    <string name="fav_dest_device_home_desc_tv">
+Android TV ホームチャンネルに追加する
+</string>
+    <string name="fav_dest_both_title">
+両方
+</string>
+    <string name="fav_dest_both_desc_mobile">
+UFM メイン メニューに追加し、Android ホーム画面に固定します
+</string>
+    <string name="fav_dest_both_desc_tv">
+UFM メイン メニューと Android TV ホーム チャンネルに追加
+</string>
+    <string name="fav_dest_picker_title">
+お気に入りの目的地
+</string>
+    <string name="fav_dest_picker_save">
+保存
+</string>
+    <string name="fav_dest_updated_toast">
+お気に入りの目的地が更新されました
+</string>
+    <string name="fav_badge_none">
+お気に入りのみ
+</string>
+    <string name="fav_badge_main_menu">
+UFM メインメニュー
+</string>
+    <string name="fav_badge_device_home">
+デバイスホーム
+</string>
+    <string name="fav_badge_both">
+両方
+</string>
+    <string name="fav_home_remove_main_menu">
+UFM メインメニューから削除
+</string>
+    <string name="fav_home_remove_device_home">
+デバイスのホーム画面から削除
+</string>
+    <string name="fav_home_remove_both_keep_fav">
+両方から削除 (お気に入りとしてのみ保持)
+</string>
+    <string name="fav_main_menu_removed_toast">
+UFM メインメニューから削除されました
+</string>
+    <string name="fav_both_removed_toast">
+UFM メインメニューとデバイスのホーム画面から削除
+</string>
 
     <!-- Custom Open With Resolver & Chooser -->
     <string name="open_with_title">
@@ -20699,6 +20771,53 @@ CD+G
 </string>
     <string name="player_lyrics_load_external_cdg">
 外部歌詞（.lrc / .cdg）の読み込み
+</string>
+
+    <!-- Playback Error Recovery & Auto-Skip -->
+    <string name="playback_error_dialog_title">
+再生エラー
+</string>
+    <string name="playback_error_category_source">
+ソース/ネットワーク読み取りエラー
+</string>
+    <string name="playback_error_category_codec">
+サポートされていないオーディオまたはビデオ コーデック
+</string>
+    <string name="playback_error_category_container">
+コンテナ/フォーマットエラー
+</string>
+    <string name="playback_error_category_unknown">
+再生エラー
+</string>
+    <string name="playback_error_btn_retry">
+リトライ
+</string>
+    <string name="playback_error_btn_software">
+ソフトウェアモード
+</string>
+    <string name="playback_error_btn_open_with">
+開く
+</string>
+    <string name="playback_error_btn_skip_next">
+次へスキップ
+</string>
+    <string name="playback_error_btn_close">
+近い
+</string>
+    <string name="playback_error_no_external_player">
+このデバイスには互換性のある外部ビデオ プレーヤーが見つかりません。
+</string>
+    <string name="playback_error_auto_skipped">
+%1$s (%2$s) をスキップしました
+</string>
+    <string name="playback_error_trying_software">
+ソフトウェアデコードを試しています…
+</string>
+    <string name="settings_auto_skip_on_error_title">
+再生エラー時の自動スキップ
+</string>
+    <string name="settings_auto_skip_on_error_summary">
+ファイルの再生に失敗した場合、エラー ダイアログを表示する代わりに、次のプレイリスト項目に自動的にスキップします。
 </string>
 </resources>
 

@@ -2760,6 +2760,9 @@ Archivos comprimidos
     <string name="filter_apks">
 APK
 </string>
+    <string name="filter_favorites">
+Favoritos
+</string>
     <string name="filter_date_title">
 Fecha de modificación
 </string>
@@ -17340,6 +17343,75 @@ Selecciona una unidad o un favorito para colocarlo en la pantalla de inicio
     <string name="create_shortcut_empty">
 No hay unidades ni favoritos disponibles
 </string>
+    <string name="fav_dest_section_title">
+¿Dónde debería aparecer este favorito?
+</string>
+    <string name="fav_dest_none_title">
+Sólo favorito (Ninguno)
+</string>
+    <string name="fav_dest_none_desc">
+Guardar como favorito sin agregarlo a ninguna pantalla de inicio
+</string>
+    <string name="fav_dest_main_menu_title">
+Menú principal de la UFM
+</string>
+    <string name="fav_dest_main_menu_desc">
+Mostrar como mosaico en el menú principal de la aplicación de UFM
+</string>
+    <string name="fav_dest_device_home_title">
+Pantalla de inicio del dispositivo
+</string>
+    <string name="fav_dest_device_home_desc_mobile">
+Fija un acceso directo a la pantalla de inicio de tu Android
+</string>
+    <string name="fav_dest_device_home_desc_tv">
+Añadir a tu canal de inicio de Android TV
+</string>
+    <string name="fav_dest_both_title">
+Ambos
+</string>
+    <string name="fav_dest_both_desc_mobile">
+Agregue al menú principal de UFM y fije en la pantalla de inicio de su Android
+</string>
+    <string name="fav_dest_both_desc_tv">
+Agregar al menú principal de UFM y al canal de inicio de Android TV
+</string>
+    <string name="fav_dest_picker_title">
+Destino favorito
+</string>
+    <string name="fav_dest_picker_save">
+Ahorrar
+</string>
+    <string name="fav_dest_updated_toast">
+Destino favorito actualizado
+</string>
+    <string name="fav_badge_none">
+Sólo favorito
+</string>
+    <string name="fav_badge_main_menu">
+Menú principal de la UFM
+</string>
+    <string name="fav_badge_device_home">
+Inicio del dispositivo
+</string>
+    <string name="fav_badge_both">
+Ambos
+</string>
+    <string name="fav_home_remove_main_menu">
+Eliminar del menú principal de UFM
+</string>
+    <string name="fav_home_remove_device_home">
+Eliminar de la pantalla de inicio del dispositivo
+</string>
+    <string name="fav_home_remove_both_keep_fav">
+Eliminar de ambos (mantener solo como favorito)
+</string>
+    <string name="fav_main_menu_removed_toast">
+Eliminado del menú principal de UFM
+</string>
+    <string name="fav_both_removed_toast">
+Eliminado del menú principal de UFM y de la pantalla de inicio del dispositivo
+</string>
 
     <!-- Custom Open With Resolver & Chooser -->
     <string name="open_with_title">
@@ -20706,6 +20778,53 @@ CD+G
 </string>
     <string name="player_lyrics_load_external_cdg">
 Cargar letras externas (.lrc / .cdg)
+</string>
+
+    <!-- Playback Error Recovery & Auto-Skip -->
+    <string name="playback_error_dialog_title">
+Error de reproducción
+</string>
+    <string name="playback_error_category_source">
+Error de lectura de fuente/red
+</string>
+    <string name="playback_error_category_codec">
+Códec de audio o vídeo no compatible
+</string>
+    <string name="playback_error_category_container">
+Error de contenedor/formato
+</string>
+    <string name="playback_error_category_unknown">
+Error de reproducción
+</string>
+    <string name="playback_error_btn_retry">
+Rever
+</string>
+    <string name="playback_error_btn_software">
+Modo software
+</string>
+    <string name="playback_error_btn_open_with">
+Abrir con
+</string>
+    <string name="playback_error_btn_skip_next">
+Saltar siguiente
+</string>
+    <string name="playback_error_btn_close">
+Cerca
+</string>
+    <string name="playback_error_no_external_player">
+No se encontró ningún reproductor de video externo compatible en este dispositivo.
+</string>
+    <string name="playback_error_auto_skipped">
+Omitido %1$s (%2$s)
+</string>
+    <string name="playback_error_trying_software">
+Probando la decodificación del software...
+</string>
+    <string name="settings_auto_skip_on_error_title">
+Omitir automáticamente en caso de error de reproducción
+</string>
+    <string name="settings_auto_skip_on_error_summary">
+Saltar automáticamente al siguiente elemento de la lista de reproducción cuando un archivo no se reproduce, en lugar de mostrar un cuadro de diálogo de error
 </string>
 </resources>
 

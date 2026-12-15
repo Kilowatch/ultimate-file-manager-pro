@@ -1,53 +1,70 @@
-# Specification: TV Connection Stability, Standby Reliability & Cold-Launch Fallback
+# Specification: Favorite Home Screen & Main Menu Visibility Clarification (Issue #82)
 
 ## Overview
-Users on recent builds (post-2.2.8) are experiencing frequent TV connection dropouts, inability to reach certain TVs (such as Sony Bravia 7) unless the TV app is kept open in the foreground, and getting stuck on a "Connection Failed" TV browser screen when reopening the mobile app. This specification defines the required fixes and UX improvements to restore reliable TV connectivity, handle aggressive TV OEM standby/battery policies, and ensure the mobile app never gets trapped on an unreachable TV screen on launch.
+When a user favorites a file or folder in the browser via the "Name Favorite" dialog, the item currently always appears on UFM's Main Menu (the in-app home screen) even when the "Add to home screen" toggle is turned off, because that toggle only controls pinning a shortcut to the Android device launcher. Additionally, opening a folder from a Main Menu Favorite tile currently duplicates the folder name in the breadcrumb trail (e.g., `Home / Apps / Apps` instead of `Home / Internal Storage / Apps`). This specification clarifies and separates in-app Main Menu visibility from device launcher shortcut pinning, adds clear descriptions for each destination option, and fixes the breadcrumb path when opening a favorite folder from the Main Menu.
 
 ## Platform & Flavour Scope
-- **Platforms:** Both (Mobile and Android TV)
-- **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid)
-- **Browser Modes (if applicable):** All (Standalone, Tabbed, Twin Window)
+- **Platforms:** Both Mobile and Android TV
+- **Store Flavours:** All (Google, Amazon, FOSS / F-Droid)
+- **Browser Modes:** Standalone, Tabbed, Twin Window, and Flat View
 
 ## User Stories
-- As a mobile user with "Resume Last Location" (or saved tabs) enabled, I want the app to fall back to the Main Menu with a clear message if my last-opened TV is unreachable on cold launch, so that I am never trapped on a failed TV screen even after force-closing the app.
-- As a mobile user viewing an active TV share or the Paired TVs screen, I want the app to automatically rediscover and reconnect to my paired TVs when they wake up or change local IP address, so that connections do not stay permanently broken.
-- As an Android TV user (especially on Sony Bravia and other TVs with aggressive standby/energy-saver policies), I want the TV background server to remain stable without dropping connections, and I want clear guidance/prompts to exempt the app from battery or energy-saver restrictions so transfers work reliably even when the TV is in standby or the app is in the background.
-- As a mobile user when a TV connection fails during normal browsing, I want clear recovery options (such as Retry and Return to Main Menu) so I can recover without force-closing or clearing cache.
+- As a user, I want the "Name Favorite" dialog to clearly distinguish between adding a favorite to UFM's Main Menu and pinning a shortcut to the device launcher home screen, so I am not surprised by items appearing on a home screen when I left a toggle off.
+- As a user, I want to be able to save a favorite without it appearing on UFM's Main Menu or the device launcher unless I explicitly opt in.
+- As an Android TV user, I want all options and buttons in the "Name Favorite" dialog to have clear D-pad focus highlights and readable unfocused states.
 
 ## Functional Requirements
-- **FR-01 (Cold-Launch Unreachable TV Fallback):** When the mobile app launches and attempts to restore the last-opened location (or a saved tab/window) pointing to a TV share, if the TV is unreachable or offline, the app must gracefully fall back to the Main Menu (or prune/switch away from the unreachable TV tab) and display a non-blocking notification (toast or banner) explaining that the TV could not be reached.
-- **FR-02 (Recoverable Error State During Browsing):** When a TV connection fails while the user is actively browsing a TV share (Standalone, Tabbed, or Twin Window), the "Connection Failed" state must provide clear, accessible actions to Retry the connection or Return to Main Menu / close the failed view, rather than leaving the user with a dead-end screen.
-- **FR-03 (TV Background Server & Connection Stability):** Restore and harden TV server stability (addressing post-2.2.8 regressions) so that paired TVs do not drop active or idle connections unexpectedly, and foreground/background server lifecycle transitions on Android TV remain reliable.
-- **FR-04 (Android TV Battery / Energy-Saver Exemption & Guidance):** On Android TV, detect when battery optimization or background/energy-saver restrictions may terminate or throttle the TV background server (e.g., on Sony Bravia Google TVs). Provide an in-app prompt and/or Settings guidance allowing the user to grant battery optimization exemption (where supported by the OS) and displaying clear OEM-specific instructions (e.g., disabling Energy Saver / restricting background app limits on Sony Bravia) when needed.
-- **FR-05 (Mobile-Side TV Rediscovery & Auto-Reconnect):** Improve mobile-side TV discovery and reconnection so that when a paired TV wakes from standby, restarts its server, or receives a new local IP address on the same network, the mobile app automatically updates the connection state and reconnects without requiring the user to delete and re-pair the TV.
-- **FR-06 (Paired TVs Status Accuracy):** On the Paired TVs management screen, ensure connection status indicators (connected vs. disconnected) and Connect/Disconnect actions accurately reflect live reachability and allow one-tap reconnection when a TV comes back online.
-- **FR-07 (Android TV D-Pad Focus & Unfocused Readability):** Any new or updated Android TV UI (including the battery/energy-saver exemption prompt, guidance dialogs, and Settings entries) must comply with the Android TV Focus & Button Readability Standard:
-  - **Focused State:** Every focusable item displays the standard yellow focus background highlight (respecting the active Colorblind Palette focus fill and leading-edge focus marker when enabled) with high-contrast dark text and icons when focused via D-pad.
-  - **Selected / Checked State (Unfocused):** Any selectable, checkable, or toggleable control visibly highlights its active selection even when unfocused (accent-tinted surface + 2dp bright accent border with crisp white text, respecting Colorblind Palette).
-  - **Unfocused State:** Every unfocused TV button and interactive control remains clearly readable with a visible frosted glass surface/outline and bright primary (white) text and icons—never dark/greyish text on a near-transparent dark background.
-- **FR-08 (Localization):** All new user-facing strings must be defined as translatable string resources in English (`strings.xml`), and any modified existing string keys must be cleaned up across non-English translation files per repository rules.
+- **FR-01 (Home Screen Destination Options with Descriptions):** In the "Name Favorite" dialog across all browser modes (Standalone, Tabbed, Twin Window, Flat View) on both Mobile and Android TV, replace the single ambiguous "Add to home screen" toggle with clear destination options, each displaying a concise label and explanatory subtitle telling the user what it does:
+  1. **Favorite only (None)** — *"Save as a favorite without adding it to any home screen"* (marks the item as favorited in the browser and Favorites widget without creating a UFM Main Menu tile or device shortcut).
+  2. **UFM Main Menu** — *"Show as a tile on UFM's in-app Main Menu"* (saves the favorite and adds a quick-access tile to UFM's Main Menu only).
+  3. **Device Home Screen** — *"Pin a shortcut to your Android home screen"* (on Mobile) / *"Add to your Android TV home channel"* (on TV) (saves the favorite and pins a launcher/TV channel shortcut without adding a UFM Main Menu tile).
+  4. **Both** — *"Add to UFM Main Menu and pin to your device home screen"* (saves the favorite and adds it to both UFM's Main Menu and the device launcher / TV channel).
+- **FR-02 (Default Selection):** When opening the "Name Favorite" dialog for a new favorite, **Favorite only (None)** is selected by default (or no home screen destination is forced), so items never appear on UFM's Main Menu or the device home screen unless the user explicitly chooses one of those options.
+- **FR-03 (Unsupported Device Launcher Pinning):** On Mobile devices where the launcher does not support pinned shortcuts, **Device Home Screen** and **Both** are hidden or unavailable, leaving **Favorite only (None)** and **UFM Main Menu** available.
+- **FR-04 (Preserve Existing Favorites & Smart Bookmarks):** Keep Smart Bookmarks (including its Starred tab) and the Favorites system separate as they currently operate, and preserve existing saved Favorites without destructive migration.
+- **FR-05 (Accurate Breadcrumb Trail for Main Menu Favorite Shortcuts):** When opening a favorited folder from UFM's Main Menu, the breadcrumb trail must display the real storage hierarchy without duplicating the folder name (for example, `Home / Internal Storage / Apps` instead of `Home / Apps / Apps`), and tapping parent segments in the breadcrumb must navigate to the actual parent directory.
+- **FR-06 (Manage Favorites in Settings):** The Manage Favorites screen in Settings must clearly display a visible status label/badge on each saved favorite telling the user its current destination state (**Favorite only (None)**, **UFM Main Menu**, **Device Home Screen**, or **Both**), and allow the user to update that state consistently on both Mobile and Android TV.
+- **FR-07 (Context-Aware Delete / Remove Options in Manage Favorites):** When tapping the delete (trashcan) action on a favorite in Manage Favorites, the removal dialog must adapt to the item's active destination state:
+  - **Favorite only (None):** Prompts to delete the favorite completely.
+  - **UFM Main Menu only:** Offers **Remove from UFM Main Menu** (keeping it as **Favorite only (None)**) or **Delete favorite**.
+  - **Device Home Screen only:** Offers **Remove from Device Home Screen** (keeping it as **Favorite only (None)**) or **Delete favorite**.
+  - **Both:** Offers **Remove from UFM Main Menu**, **Remove from Device Home Screen**, **Remove from both (keep as Favorite only)**, or **Delete favorite**.
+- **FR-08 (Favorites Filter in Sort & Filter — Global & This Folder):** Add a **Favorites** filter option in **Sort & Filter** (supported for both **Global** and **This Folder** scopes) across all browser modes (Standalone, Tabbed, Twin Window) on both Mobile and Android TV, so users can filter any folder (or globally) to show only favorited files and folders—including items saved as **Favorite only (None)**.
+- **FR-09 (Android TV Focus & Readability Compliance):** On Android TV, every focusable control, option card/button, filter chip, input field, and action button in the "Name Favorite" dialog, Manage Favorites Settings screen, and Sort & Filter sheet must adhere to the Android TV Focus & Button Readability Standard:
+  - **Focused State:** Standard yellow focus highlight (respecting the active Colorblind Palette) with high-contrast dark text and icons.
+  - **Selected / Checked State (Unfocused):** The active destination option (**Favorite only**, **UFM Main Menu**, **Device Home Screen**, or **Both**) must visibly highlight its selected state even when unfocused (accent-tinted surface + 2dp bright accent border with crisp white text) so the user can always tell both which option is selected and where D-pad focus currently is.
+  - **Unfocused State:** All buttons and interactive option cards must remain clearly readable with a visible frosted glass surface/outline and bright white text/icons (never dark/grey text on transparent dark glass).
 
 ## Non-Functional Requirements
-- **NFR-01 (Fast Cold-Launch Timeout):** Cold-launch reachability checks for a restored TV location must fail fast (within a short, bounded timeout) so the user is not stuck waiting on a blank or frozen screen before falling back to the Main Menu.
-- **NFR-02 (Power & Network Efficiency):** TV rediscovery, keepalive, and reconnection checks must be lightweight and bounded so they do not cause excessive battery drain on mobile or trigger OS background abuse limits on TV.
-- **NFR-03 (Security):** All TV pairing, rediscovery, and auto-reconnect flows must continue to enforce existing device pairing authentication and never expose TV files to unpaired devices or unencrypted/unauthenticated endpoints.
+- **NFR-01 (Localization):** All new or modified user-facing labels must be defined as translatable string resources, with stale non-English translations cleaned up for any modified English keys and translation verification run for new keys.
+- **NFR-02 (Consistency):** The dialog layout, wording, and behavior must be consistent across Mobile and Android TV, and across Standalone, Tabbed, Twin Window, and Flat View browsers.
+- **NFR-03 (Performance):** Checking Main Menu visibility when loading UFM's Main Menu must not add noticeable latency.
+- **NFR-04 (Upgrade & Backup Backward Compatibility):** Upgrading from an older app version (or restoring an older settings backup) must be 100% backward compatible:
+  - Favorites saved prior to this update without an explicit Main Menu visibility flag must default to appearing on **UFM Main Menu** (or **Both** if already pinned to Device Home Screen) so existing users do not lose any Main Menu tiles or shortcuts.
+  - Settings backup/restore must import older backups cleanly without bumping the backup version, and older app versions must not break on unknown keys.
 
 ## Edge Cases & Error States
-- **TV Powered Off / Unplugged:** TV is completely offline on cold launch -> mobile app falls back to Main Menu with a clear toast/banner; paired TV remains saved in Paired TVs as disconnected.
-- **TV IP Address Changed (DHCP Lease Renewal):** TV restarts or wakes with a different local IP -> mobile rediscovers the paired TV via its device identity on the local network and reconnects seamlessly.
-- **Different Wi-Fi Network / Mobile Data:** Mobile device is not on the same LAN as the TV -> cold launch falls back to Main Menu without hanging; Paired TVs shows disconnected state cleanly.
-- **Aggressive OEM Standby (e.g., Sony Bravia):** TV OS kills background services or restricts network access in standby -> TV app surfaces clear exemption prompt/guidance when background server is enabled and detects missing exemptions; if the TV cannot be woken by software alone, the user is informed clearly.
-- **Tabbed & Twin Window Modes:** If one pane/tab is a TV share and the other is local storage, only the unreachable TV pane/tab falls back or shows the recoverable error state; the local pane remains unaffected.
+- **Empty Favorite Name:** Submitting with an empty or whitespace-only name must still show a validation message and not dismiss the dialog.
+- **Device Launcher Pinning Unsupported:** On Mobile devices where the launcher does not support pinned shortcuts, the "Pin to device home screen" row is hidden while the "Show on UFM Main Menu" toggle remains visible and functional.
+- **Re-favoriting / Updating an Existing Favorite:** If an item is already favorited, updating or toggling its Main Menu or device launcher status should not create duplicate entries.
+- **Existing Saved Favorites:** Favorites saved prior to this change that do not have an explicit Main Menu visibility flag should retain their existing Main Menu visibility so users do not unexpectedly lose existing Main Menu tiles.
 
 ## Out of Scope
-- Wake-on-LAN (WoL) magic-packet support for powering on TVs from deep hardware off/standby.
-- Modifying Sony Bravia or third-party TV firmware/OS settings outside of standard Android intents and user-facing guidance.
-- Adding new cloud or non-TV network protocols.
+- Merging Favorites into Smart Bookmarks or building a new centralized Favorites management screen.
+- Migrating existing Favorites into Smart Bookmarks' Starred tab.
+- Changing how Smart Bookmarks' own "Starred" tab or Room database works.
 
 ## Success Criteria
-- [ ] Reopening the mobile app after force-closing while on a TV share whose TV is offline automatically falls back to the Main Menu with an informative message instead of trapping the user on "Connection Failed".
-- [ ] During active browsing, a TV "Connection Failed" state offers working Retry and Return to Main Menu actions across Standalone, Tabbed, and Twin Window modes.
-- [ ] Paired TVs maintain stable connections during idle periods and transfers without the post-2.2.8 dropout regression.
-- [ ] When a paired TV wakes up or changes its local IP address, the mobile app rediscovers and reconnects to it without manual re-pairing.
-- [ ] Android TV users with the background server enabled receive clear battery/energy-saver exemption prompts and OEM guidance (including Sony Bravia tips).
-- [ ] All new/updated Android TV prompts and Settings controls pass D-pad Focused, Selected/Checked, and Unfocused readability checks (including Colorblind Palette support).
+- [ ] Saving a favorite with **Favorite only (None)** does not add a tile to UFM's Main Menu and does not pin a device launcher / TV channel shortcut.
+- [ ] Saving a favorite with **UFM Main Menu** adds a tile to UFM's Main Menu only (no device launcher / TV channel shortcut).
+- [ ] Saving a favorite with **Device Home Screen** pins a shortcut to the device launcher / TV channel only (no tile on UFM's Main Menu).
+- [ ] Saving a favorite with **Both** adds a tile to UFM's Main Menu AND pins a shortcut to the device launcher / TV channel.
+- [ ] On Mobile devices where pinned shortcuts are unsupported, **Device Home Screen** and **Both** are hidden while **Favorite only (None)** and **UFM Main Menu** work normally.
+- [ ] Behavior is consistent across Standalone, Tabbed, Twin Window, and Flat View on both Mobile and Android TV.
+- [ ] Manage Favorites in Settings shows a clear status label/badge on each item (**Favorite only (None)**, **UFM Main Menu**, **Device Home Screen**, or **Both**) and lets users update it on both Mobile and Android TV.
+- [ ] Tapping delete (trashcan) in Manage Favorites presents context-aware removal options matching the item's active destinations (**UFM Main Menu**, **Device Home Screen**, **Both**, or **Favorite only (None)**).
+- [ ] Android TV "Name Favorite" dialog and Manage Favorites Settings screen pass Focused, Selected/Checked, and Unfocused readability checks.
+- [ ] Selecting the **Favorites** filter in **Sort & Filter** works for both **Global** and **This Folder** scopes across Local and Network/Cloud browsers (Standalone, Tabbed, Twin Window) on Mobile and Android TV, showing favorited files and folders including **Favorite only (None)** items.
+- [ ] Opening a favorited folder from UFM's Main Menu displays the accurate, non-duplicated breadcrumb path (e.g., `Home / Internal Storage / Apps`).
+- [ ] Upgrading from a previous version preserves all existing saved Favorites (defaulting missing Main Menu flags to **UFM Main Menu** or **Both** if pinned) and imports older settings backups cleanly.
+- [ ] Existing Favorites and Smart Bookmarks continue to work without regressions.

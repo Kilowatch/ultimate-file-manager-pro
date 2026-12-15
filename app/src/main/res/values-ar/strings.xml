@@ -2760,6 +2760,9 @@ Thread %1$d: --
     <string name="filter_apks">
 ملفات APK
 </string>
+    <string name="filter_favorites">
+المفضلة
+</string>
     <string name="filter_date_title">
 تاريخ التعديل
 </string>
@@ -17330,6 +17333,75 @@ OK
     <string name="create_shortcut_empty">
 لا توجد محركات أقراص أو مفضلات متاحة
 </string>
+    <string name="fav_dest_section_title">
+أين يجب أن تظهر هذه المفضلة؟
+</string>
+    <string name="fav_dest_none_title">
+المفضلة فقط (لا يوجد)
+</string>
+    <string name="fav_dest_none_desc">
+احفظه كمفضل دون إضافته إلى أي شاشة رئيسية
+</string>
+    <string name="fav_dest_main_menu_title">
+القائمة الرئيسية UFM
+</string>
+    <string name="fav_dest_main_menu_desc">
+تظهر كمربع في القائمة الرئيسية داخل تطبيق UFM
+</string>
+    <string name="fav_dest_device_home_title">
+الشاشة الرئيسية للجهاز
+</string>
+    <string name="fav_dest_device_home_desc_mobile">
+قم بتثبيت اختصار على شاشة Android الرئيسية
+</string>
+    <string name="fav_dest_device_home_desc_tv">
+أضف إلى قناتك الرئيسية على Android TV
+</string>
+    <string name="fav_dest_both_title">
+كلاهما
+</string>
+    <string name="fav_dest_both_desc_mobile">
+أضف إلى قائمة UFM الرئيسية وقم بتثبيتها على شاشة Android الرئيسية
+</string>
+    <string name="fav_dest_both_desc_tv">
+أضف إلى قائمة UFM الرئيسية وقناة Android TV الرئيسية
+</string>
+    <string name="fav_dest_picker_title">
+الوجهة المفضلة
+</string>
+    <string name="fav_dest_picker_save">
+يحفظ
+</string>
+    <string name="fav_dest_updated_toast">
+تم تحديث الوجهة المفضلة
+</string>
+    <string name="fav_badge_none">
+المفضلة فقط
+</string>
+    <string name="fav_badge_main_menu">
+القائمة الرئيسية UFM
+</string>
+    <string name="fav_badge_device_home">
+الصفحة الرئيسية للجهاز
+</string>
+    <string name="fav_badge_both">
+كلاهما
+</string>
+    <string name="fav_home_remove_main_menu">
+إزالة من القائمة الرئيسية لـ UFM
+</string>
+    <string name="fav_home_remove_device_home">
+إزالة من الشاشة الرئيسية للجهاز
+</string>
+    <string name="fav_home_remove_both_keep_fav">
+إزالة من كليهما (الاحتفاظ بالمفضلة فقط)
+</string>
+    <string name="fav_main_menu_removed_toast">
+تمت الإزالة من القائمة الرئيسية لـ UFM
+</string>
+    <string name="fav_both_removed_toast">
+تمت الإزالة من القائمة الرئيسية لـ UFM والشاشة الرئيسية للجهاز
+</string>
 
     <!-- Custom Open With Resolver & Chooser -->
     <string name="open_with_title">
@@ -20700,6 +20772,53 @@ LRC
 </string>
     <string name="player_lyrics_load_external_cdg">
 تحميل كلمات الأغاني الخارجية (.lrc / .cdg)
+</string>
+
+    <!-- Playback Error Recovery & Auto-Skip -->
+    <string name="playback_error_dialog_title">
+خطأ في التشغيل
+</string>
+    <string name="playback_error_category_source">
+المصدر / خطأ في قراءة الشبكة
+</string>
+    <string name="playback_error_category_codec">
+برنامج ترميز الصوت أو الفيديو غير مدعوم
+</string>
+    <string name="playback_error_category_container">
+خطأ في الحاوية/التنسيق
+</string>
+    <string name="playback_error_category_unknown">
+خطأ في التشغيل
+</string>
+    <string name="playback_error_btn_retry">
+أعد المحاولة
+</string>
+    <string name="playback_error_btn_software">
+وضع البرمجيات
+</string>
+    <string name="playback_error_btn_open_with">
+فتح باستخدام
+</string>
+    <string name="playback_error_btn_skip_next">
+تخطي التالي
+</string>
+    <string name="playback_error_btn_close">
+يغلق
+</string>
+    <string name="playback_error_no_external_player">
+لم يتم العثور على مشغل فيديو خارجي متوافق على هذا الجهاز.
+</string>
+    <string name="playback_error_auto_skipped">
+تم تخطي %1$s (%2$s)
+</string>
+    <string name="playback_error_trying_software">
+جارٍ تجربة فك تشفير البرامج...
+</string>
+    <string name="settings_auto_skip_on_error_title">
+التخطي التلقائي عند حدوث خطأ في التشغيل
+</string>
+    <string name="settings_auto_skip_on_error_summary">
+انتقل تلقائيًا إلى عنصر قائمة التشغيل التالي عند فشل تشغيل الملف، بدلاً من إظهار مربع حوار الخطأ
 </string>
 </resources>
 

@@ -338,6 +338,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/analyzer_category_other" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFavorites"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/filter_favorites" />
             </com.google.android.material.chip.ChipGroup>
 
             <!-- Date Modified Filter -->
@@ -509,7 +516,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Tags"
+                    android:text="@string/filter_tags_label"
                     android:textColor="@color/ufm_text_secondary"
                     android:textSize="@dimen/text_sm"
                     android:layout_marginBottom="@dimen/margin_sm" />

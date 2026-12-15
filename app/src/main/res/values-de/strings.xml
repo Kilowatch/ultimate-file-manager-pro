@@ -2757,6 +2757,9 @@ Archive
     <string name="filter_apks">
 APKs
 </string>
+    <string name="filter_favorites">
+Favoriten
+</string>
     <string name="filter_date_title">
 Änderungsdatum
 </string>
@@ -17311,6 +17314,75 @@ Wählen Sie ein Laufwerk oder einen Favoriten aus, den Sie auf Ihrem Startbildsc
     <string name="create_shortcut_empty">
 Keine Laufwerke oder Favoriten verfügbar
 </string>
+    <string name="fav_dest_section_title">
+Wo soll dieser Favorit erscheinen?
+</string>
+    <string name="fav_dest_none_title">
+Nur Favorit (Keine)
+</string>
+    <string name="fav_dest_none_desc">
+Speichern Sie es als Favorit, ohne es einem Startbildschirm hinzuzufügen
+</string>
+    <string name="fav_dest_main_menu_title">
+UFM-Hauptmenü
+</string>
+    <string name="fav_dest_main_menu_desc">
+Als Kachel im In-App-Hauptmenü von UFM anzeigen
+</string>
+    <string name="fav_dest_device_home_title">
+Startbildschirm des Geräts
+</string>
+    <string name="fav_dest_device_home_desc_mobile">
+Hängen Sie eine Verknüpfung an Ihren Android-Startbildschirm an
+</string>
+    <string name="fav_dest_device_home_desc_tv">
+Fügen Sie es zu Ihrem Android TV-Heimkanal hinzu
+</string>
+    <string name="fav_dest_both_title">
+Beide
+</string>
+    <string name="fav_dest_both_desc_mobile">
+Zum UFM-Hauptmenü hinzufügen und an Ihren Android-Startbildschirm anheften
+</string>
+    <string name="fav_dest_both_desc_tv">
+Zum UFM-Hauptmenü und zum Android TV-Heimkanal hinzufügen
+</string>
+    <string name="fav_dest_picker_title">
+Lieblingsziel
+</string>
+    <string name="fav_dest_picker_save">
+Speichern
+</string>
+    <string name="fav_dest_updated_toast">
+Lieblingsziel aktualisiert
+</string>
+    <string name="fav_badge_none">
+Nur Favorit
+</string>
+    <string name="fav_badge_main_menu">
+UFM-Hauptmenü
+</string>
+    <string name="fav_badge_device_home">
+Geräte-Startseite
+</string>
+    <string name="fav_badge_both">
+Beide
+</string>
+    <string name="fav_home_remove_main_menu">
+Aus dem UFM-Hauptmenü entfernen
+</string>
+    <string name="fav_home_remove_device_home">
+Vom Startbildschirm des Geräts entfernen
+</string>
+    <string name="fav_home_remove_both_keep_fav">
+Von beiden entfernen (nur als Favorit behalten)
+</string>
+    <string name="fav_main_menu_removed_toast">
+Aus dem UFM-Hauptmenü entfernt
+</string>
+    <string name="fav_both_removed_toast">
+Aus dem UFM-Hauptmenü und dem Geräte-Startbildschirm entfernt
+</string>
 
     <!-- Custom Open With Resolver & Chooser -->
     <string name="open_with_title">
@@ -20681,6 +20753,53 @@ CD+G
 </string>
     <string name="player_lyrics_load_external_cdg">
 Externe Liedtexte laden (.lrc / .cdg)
+</string>
+
+    <!-- Playback Error Recovery & Auto-Skip -->
+    <string name="playback_error_dialog_title">
+Wiedergabefehler
+</string>
+    <string name="playback_error_category_source">
+Quell-/Netzwerk-Lesefehler
+</string>
+    <string name="playback_error_category_codec">
+Nicht unterstützter Audio- oder Video-Codec
+</string>
+    <string name="playback_error_category_container">
+Container-/Formatfehler
+</string>
+    <string name="playback_error_category_unknown">
+Wiedergabefehler
+</string>
+    <string name="playback_error_btn_retry">
+Wiederholen
+</string>
+    <string name="playback_error_btn_software">
+Softwaremodus
+</string>
+    <string name="playback_error_btn_open_with">
+Öffnen mit
+</string>
+    <string name="playback_error_btn_skip_next">
+Weiter überspringen
+</string>
+    <string name="playback_error_btn_close">
+Schließen
+</string>
+    <string name="playback_error_no_external_player">
+Auf diesem Gerät wurde kein kompatibler externer Videoplayer gefunden.
+</string>
+    <string name="playback_error_auto_skipped">
+Übersprungen %1$s (%2$s)
+</string>
+    <string name="playback_error_trying_software">
+Versuchen Sie es mit der Software-Dekodierung …
+</string>
+    <string name="settings_auto_skip_on_error_title">
+Automatisches Überspringen bei Wiedergabefehler
+</string>
+    <string name="settings_auto_skip_on_error_summary">
+Springen Sie automatisch zum nächsten Playlist-Element, wenn eine Datei nicht abgespielt werden kann, anstatt einen Fehlerdialog anzuzeigen
 </string>
 </resources>
 

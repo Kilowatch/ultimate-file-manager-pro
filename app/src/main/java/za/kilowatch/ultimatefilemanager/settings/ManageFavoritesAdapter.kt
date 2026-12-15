@@ -1,28 +1,38 @@
 package za.kilowatch.ultimatefilemanager.settings
 
-import android.graphics.Color
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.card.MaterialCardView
 import za.kilowatch.ultimatefilemanager.R
-import za.kilowatch.ultimatefilemanager.util.FileTypeIconProvider
+import za.kilowatch.ultimatefilemanager.network.NetworkShare
+import za.kilowatch.ultimatefilemanager.network.NetworkShareRepository
+import za.kilowatch.ultimatefilemanager.network.OnlineStorageRepository
+import za.kilowatch.ultimatefilemanager.network.ShareType
 import za.kilowatch.ultimatefilemanager.util.ThemeColors
 
 class ManageFavoritesAdapter(
     private val isTv: Boolean,
+    private val onItemClick: (FavoritesManager.FavoriteItem) -> Unit,
     private val onDeleteClick: (FavoritesManager.FavoriteItem) -> Unit
-) : RecyclerView.Adapter<ManageFavoritesAdapter.FavoriteViewHolder>() {
+) : ListAdapter<FavoritesManager.FavoriteItem, ManageFavoritesAdapter.FavoriteViewHolder>(FavoriteDiffCallback) {
 
-    private var favorites: MutableList<FavoritesManager.FavoriteItem> = mutableListOf()
+    private object FavoriteDiffCallback : DiffUtil.ItemCallback<FavoritesManager.FavoriteItem>() {
+        override fun areItemsTheSame(
+            oldItem: FavoritesManager.FavoriteItem,
+            newItem: FavoritesManager.FavoriteItem
+        ): Boolean = oldItem.id == newItem.id
 
-    fun submitList(newList: List<FavoritesManager.FavoriteItem>) {
-        favorites.clear()
-        favorites.addAll(newList)
-        notifyDataSetChanged()
+        override fun areContentsTheSame(
+            oldItem: FavoritesManager.FavoriteItem,
+            newItem: FavoritesManager.FavoriteItem
+        ): Boolean = oldItem == newItem
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FavoriteViewHolder {
@@ -32,21 +42,35 @@ class ManageFavoritesAdapter(
     }
 
     override fun onBindViewHolder(holder: FavoriteViewHolder, position: Int) {
-        val favorite = favorites[position]
-        holder.bind(favorite)
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = favorites.size
 
     inner class FavoriteViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val txtLabel: TextView = itemView.findViewById(R.id.txtLabel)
         private val txtPath: TextView = itemView.findViewById(R.id.txtPath)
+        private val txtDestinationBadge: TextView? = itemView.findViewById(R.id.txtDestinationBadge)
         private val imgIcon: ImageView = itemView.findViewById(R.id.imgIcon)
         private val btnDelete: ImageView = itemView.findViewById(R.id.btnDelete)
         private val btnDeleteContainer: View? = itemView.findViewById(R.id.btnDeleteContainer)
         private val card: MaterialCardView = itemView.findViewById(R.id.cardFavorite)
 
+        private var currentItem: FavoritesManager.FavoriteItem? = null
+
+        init {
+            val deleteTarget: View = btnDeleteContainer ?: btnDelete
+            deleteTarget.setOnClickListener {
+                currentItem?.let(onDeleteClick)
+            }
+            card.setOnClickListener {
+                currentItem?.let(onItemClick)
+            }
+            if (isTv) {
+                setupTvCardFocusOnce()
+            }
+        }
+
         fun bind(item: FavoritesManager.FavoriteItem) {
+            currentItem = item
             val ctx = itemView.context
             txtLabel.text = FileNameDisplayHelper.formatDisplayName(
                 item.label,
@@ -54,20 +78,21 @@ class ManageFavoritesAdapter(
                 showExtensions = ScrollingTextPreferenceManager.isShowFileExtensions(ctx)
             )
 
+            var resolvedNetShare: NetworkShare? = null
             val displayPath = if (item.isNetwork && item.shareId != null) {
-                val netRepo = za.kilowatch.ultimatefilemanager.network.NetworkShareRepository.getInstance(ctx)
-                val netShare = netRepo.getById(item.shareId)
+                val netShare = NetworkShareRepository.getInstance(ctx).getById(item.shareId)
                 if (netShare != null) {
-                    if (netShare.type == za.kilowatch.ultimatefilemanager.network.ShareType.SMB) {
+                    resolvedNetShare = netShare
+                    if (netShare.type == ShareType.SMB) {
                         val cleanPath = item.path.trimStart('/').replace('/', '\\')
                         "\\\\${netShare.host}\\$cleanPath"
                     } else {
                         "${netShare.name}:${item.path}"
                     }
                 } else {
-                    val onlineRepo = za.kilowatch.ultimatefilemanager.network.OnlineStorageRepository.getInstance(ctx)
-                    val onlineShare = onlineRepo.getById(item.shareId)
+                    val onlineShare = OnlineStorageRepository.getInstance(ctx).getById(item.shareId)
                     if (onlineShare != null) {
+                        resolvedNetShare = onlineShare.toNetworkShare()
                         "${onlineShare.displayName}:${item.path}"
                     } else {
                         item.path
@@ -76,19 +101,31 @@ class ManageFavoritesAdapter(
             } else {
                 item.path
             }
-            val proto = FavoritesManager.getFavoriteProtocolLabel(ctx, item)
+
+            val proto = FavoritesManager.getFavoriteProtocolLabel(ctx, item.isNetwork, item.shareId, resolvedNetShare)
             txtPath.text = "$proto \u2022 $displayPath"
+            txtDestinationBadge?.text = when (item.getDestination(isTv)) {
+                FavoritesManager.FavoriteDestination.NONE -> ctx.getString(R.string.fav_badge_none)
+                FavoritesManager.FavoriteDestination.MAIN_MENU -> ctx.getString(R.string.fav_badge_main_menu)
+                FavoritesManager.FavoriteDestination.DEVICE_HOME -> ctx.getString(R.string.fav_badge_device_home)
+                FavoritesManager.FavoriteDestination.BOTH -> ctx.getString(R.string.fav_badge_both)
+            }
+
             val iconTint = if (isTv) ctx.getColor(R.color.tv_accent) else ThemeColors.primary(ctx)
             if (item.isFolder) {
-                val isNetwork = !item.path.startsWith("/") && !item.path.startsWith("content://")
-                val isCustomBitmap = IconCustomizationManager.applyFolderIcon(ctx, imgIcon, isNetwork = isNetwork, defaultTint = iconTint)
+                val isNetworkFolder = !item.path.startsWith("/") && !item.path.startsWith("content://")
+                val isCustomBitmap = IconCustomizationManager.applyFolderIcon(
+                    ctx, imgIcon, isNetwork = isNetworkFolder, defaultTint = iconTint
+                )
                 if (isCustomBitmap) {
                     imgIcon.clearColorFilter()
                 } else {
                     imgIcon.setColorFilter(iconTint)
                 }
             } else {
-                val isCustomBitmap = IconCustomizationManager.applyFileExtensionIcon(ctx, imgIcon, item.path.substringAfterLast('.', ""), defaultTint = iconTint)
+                val isCustomBitmap = IconCustomizationManager.applyFileExtensionIcon(
+                    ctx, imgIcon, item.path.substringAfterLast('.', ""), defaultTint = iconTint
+                )
                 if (isCustomBitmap) {
                     imgIcon.clearColorFilter()
                 } else {
@@ -96,64 +133,51 @@ class ManageFavoritesAdapter(
                 }
             }
 
-            val deleteAction = { onDeleteClick(item) }
-            btnDelete.setOnClickListener { deleteAction() }
-            btnDeleteContainer?.setOnClickListener { deleteAction() }
-
             if (isTv) {
-                card.setOnClickListener { deleteAction() }
-                setupTvCardFocus(card, btnDelete)
+                applyTvFocusState(card.isFocused, btnDelete.isFocused)
             } else {
                 card.setCardBackgroundColor(ctx.getColor(R.color.mobile_glass_card))
                 txtLabel.setTextColor(ctx.getColor(R.color.mobile_card_text_primary))
                 txtPath.setTextColor(ctx.getColor(R.color.mobile_text_secondary))
+                txtDestinationBadge?.setTextColor(ThemeColors.primary(ctx))
             }
         }
 
-        private fun setupTvCardFocus(card: MaterialCardView, btnDelete: ImageView) {
-            val yellowFill  = ColorblindPalette.focusFill(card.context)
-            val blackText   = ColorblindPalette.focusFillText(card.context)
-            val glassColor  = itemView.context.getColor(R.color.tv_glass_white_10)
-            val primaryText = itemView.context.getColor(R.color.tv_text_primary)
-            val secondText  = itemView.context.getColor(R.color.tv_text_secondary)
-
-            // Initial
-            card.setCardBackgroundColor(glassColor)
-            txtLabel.setTextColor(primaryText)
-            txtPath.setTextColor(secondText)
-            btnDelete.setColorFilter(secondText)
-
+        private fun setupTvCardFocusOnce() {
             card.setOnFocusChangeListener { _, hasFocus ->
-                // The FR-06 marker is NOT assigned here. This card declares
-                // `@drawable/selector_tv_card` as its XML foreground, and that selector's
-                // focused state already carries the marker. Writing to `foreground` would
-                // overwrite the whole selector, and since `marker()` returns null on blur
-                // the card would permanently lose its glow rings and accent border the
-                // first time it was focused -- with Colorblind Mode Off (FR-19).
-                if (hasFocus) {
-                    card.setCardBackgroundColor(yellowFill)
-                    txtLabel.setTextColor(blackText)
-                    txtPath.setTextColor(Color.parseColor("#333333"))
-                    btnDelete.setColorFilter(blackText)
-                } else {
-                    card.setCardBackgroundColor(glassColor)
-                    txtLabel.setTextColor(primaryText)
-                    txtPath.setTextColor(secondText)
-                    btnDelete.setColorFilter(secondText)
-                }
+                applyTvFocusState(hasFocus, btnDelete.isFocused)
+            }
+            btnDelete.setOnFocusChangeListener { _, hasFocus ->
+                applyTvFocusState(card.isFocused, hasFocus)
+            }
+        }
+
+        private fun applyTvFocusState(cardFocused: Boolean, deleteFocused: Boolean) {
+            val ctx = card.context
+            val focusFill = ColorblindPalette.focusFill(ctx)
+            val focusText = ColorblindPalette.focusFillText(ctx)
+            val glassColor = ctx.getColor(R.color.tv_glass_white_10)
+            val primaryText = ctx.getColor(R.color.tv_text_primary)
+            val secondText = ctx.getColor(R.color.tv_text_secondary)
+
+            if (cardFocused) {
+                card.setCardBackgroundColor(focusFill)
+                txtLabel.setTextColor(focusText)
+                txtPath.setTextColor(focusText)
+                txtDestinationBadge?.setTextColor(focusText)
+            } else {
+                card.setCardBackgroundColor(glassColor)
+                txtLabel.setTextColor(primaryText)
+                txtPath.setTextColor(secondText)
+                txtDestinationBadge?.setTextColor(primaryText)
             }
 
-            btnDelete.setOnFocusChangeListener { _, hasFocus ->
-                if (hasFocus) {
-                    btnDelete.setColorFilter(ColorblindPalette.tvErrorRed(card.context))
-                } else {
-                    if (card.hasFocus()) {
-                        btnDelete.setColorFilter(blackText)
-                    } else {
-                        btnDelete.setColorFilter(secondText)
-                    }
-                }
+            val deleteTint = when {
+                deleteFocused -> ColorblindPalette.tvErrorRed(ctx)
+                cardFocused -> focusText
+                else -> secondText
             }
+            btnDelete.imageTintList = ColorStateList.valueOf(deleteTint)
         }
     }
 }

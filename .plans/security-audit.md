@@ -1,89 +1,41 @@
-# Security Audit: TV Connection Stability, Standby Reliability & Cold-Launch Fallback
+# Security Audit: Favorite Home Screen, Main Menu Visibility, Breadcrumb Fix & Sort/Filter Favorites (Issue #82)
 
-## Audit Mode
-Pipeline — files created and modified in the current implementation cycle (`.plans/tasks.md`), plus manifests, `network_security_config.xml`, and `proguard-rules.pro`.
-
-## Scope
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/network/PairingDiscovery.kt`
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/network/PairingManager.kt`
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/network/PairingServer.kt`
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/network/TvServerForegroundService.kt`
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/network/TvShareClient.kt`
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/UfmApplication.kt`
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/LastLocationManager.kt`
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabSessionManager.kt`
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/MainActivity.kt`
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/WelcomeActivity.kt`
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TwinWindowActivity.kt`
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabbedBrowserActivity.kt`
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserActivity.kt`
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserFragment.kt`
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageBrowserActivity.kt`
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/DevicePairingActivity.kt`
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/util/TvBatteryOptimizationHelper.kt`
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/TvBackgroundServerPreferenceManager.kt`
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsBackupManager.kt`
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsActivity.kt`
-- `app/src/tv/AndroidManifest.xml`, `app/src/main/AndroidManifest.xml`, `app/src/main/res/xml/network_security_config.xml`, `app/proguard-rules.pro`
+## Mode
+Pipeline Mode (auditing all files created/modified in `.plans/tasks.md` plus `AndroidManifest.xml`, `network_security_config.xml`, `proguard-rules.pro`, and `SettingsBackupManager.kt`).
 
 ## Summary
-Across the newly implemented TV connection stability, rediscovery, cold-launch fallback, and battery-guidance changes, **1 High** and **1 Low** finding were introduced (both in the UDP rediscovery / foreground-service layer). Several **High**, **Medium**, and **Low** pre-existing findings were also observed incidentally in `PairingServer.kt`, `SettingsBackupManager.kt`, `AndroidManifest.xml`, and `proguard-rules.pro` and are flagged separately below.
+- **Pipeline-scope diff (`FavoritesManager`, `FavoriteDialogHelper`, `SortFilterSheet`, `ManageFavoritesActivity`, `ManageFavoritesAdapter`, 4 browsers):** Zero hardcoded credentials, zero SQL injection, zero `FLAG_SECURE` regressions, and `FilterType.FAVORITES` cleanly scopes local vs. per-share favorites. However, auditing the exported entry points we modified (`FavoriteShortcutActivity` and `BookmarkWidgetProvider`) plus `normalizeSmbServerFavoritePath` revealed **2 Critical** / **3 High** security issues (plus **Pre-existing/Adjacent** findings in `AndroidManifest.xml`, `SettingsBackupManager.kt`, and `proguard-rules.pro`).
 
 ---
 
 ## Findings
 
 ### 🔴 Critical
-None identified.
-
----
+1. **[FavoriteShortcutActivity.kt:38-86, AndroidManifest.xml:564-574]** *(Exported component / Deep-link bypass)* — `FavoriteShortcutActivity` is `android:exported="true"` with `BROWSABLE` deep link `ufm://open`. When `favId` and `pathParam` do not match an entry in `FavoritesManager.getFavorites(this)`, lines `57-77` construct a synthetic `FavoriteItem` directly from untrusted URI query params / Intent extras (`path`, `shareId`, `isFolder`, `isNetwork`) and launch `FileBrowserActivity`, `NetworkBrowserActivity`, or `FileViewerRouter.openFile()`. Also, `ufm://open?type=manageFavorites` (`:45-52`) launches non-exported `ManageFavoritesActivity` from any external caller. — *Fix: Reject unknown favorites (only route items resolved from `FavoritesManager.getFavorites(this)`), enforce App Lock on external launches, and restrict `manageFavorites` deep link.*
+2. **[BookmarkWidgetProvider.kt:115-213, app/src/mobile/AndroidManifest.xml:7-9]** *(Exported BroadcastReceiver spoofing)* — `BookmarkWidgetProvider` is `android:exported="true"` and handles `ACTION_OPEN_BOOKMARK` (`:126-212`) by trusting `EXTRA_FAV_PATH`, `EXTRA_FAV_IS_FOLDER`, `EXTRA_FAV_IS_NETWORK`, and `EXTRA_FAV_SHARE_ID` from any incoming broadcast without verifying against `FavoritesManager.getFavorites(context)` or an internal token. — *Fix: Resolve the clicked bookmark by ID from `FavoritesManager.getFavorites(context)` (ignoring raw path/share extras from untrusted broadcasts) or authenticate with an internal per-install token.*
 
 ### 🟠 High
+1. **[FavoriteShortcutActivity.kt:144-227, BookmarkWidgetProvider.kt:156-207]** *(Missing path canonicalization & app-private containment)* — `item.path` / `EXTRA_FAV_PATH` is passed to `File(...)` and `FileBrowserActivity` / `FileViewerRouter` without canonicalizing `..` segments or blocking app-private paths (`dataDir`, `filesDir`, `shared_prefs`, `databases`).
+2. **[AndroidManifest.xml:301-309, 1131-1139]** *(Pre-existing)* — `FileBrowserActivity` and `NetworkBrowserActivity` are `android:exported="true"` with an unrestricted `ACTION_VIEW` intent-filter and no permission, allowing external apps to pass arbitrary `EXTRA_MOUNT_PATH` / `EXTRA_INITIAL_PATH` / `EXTRA_SHARE_ID` extras.
+3. **[SettingsBackupManager.kt:241-247, 601-606, 780-838]** *(Pre-existing)* — (a) Exporting a backup without a password writes plaintext JSON to shared external storage (`Environment.getExternalStorageDirectory()/UFM/ufm_backup.UFMConfig`); (b) `performRestore` ignores `details.sharedPrefs` selection and uses a 6-item denylist instead of an allowlist (`prefsMapping.keys`), blindly overwriting `ufm_favorites_prefs` without schema validation.
 
-#### Current Implementation Cycle
-1. **[RESOLVED — PairingDiscovery.kt:151-225, PairingManager.kt:483-520, TvShareClient.kt:39-61]** Unauthenticated UDP `UFM_RESOLVE` spoofing persists hijacked `lastIp` before TLS pin verification — *Resolved: Both `pingOrRediscoverDevice()` and `withRediscoveryRetry()` now reject null/blank `certFingerprint` on already-paired devices and only persist `lastIp = newIp` after the pinned TLS connection (`pingDevice` or `LanHttpsClient` request) succeeds.*
-
-#### Pre-Existing (Not Introduced by Current Changes)
-2. **[Pre-Existing — PairingServer.kt:796-842, 844-1126]** Path traversal / arbitrary filesystem read & write in `PairingServer.isPathAllowed()` — When `!DeviceUtils.isTvDevice(context)` is false (always on Android TV), non-StorageVolume paths outside `dataDir` fall through to `return true` (line 841), and `startsWith` checks lack `File.separator` boundaries. — *Fix: Fail-closed (`return false`) and restrict explicitly to mounted `StorageVolume` roots + `File.separator` boundaries.*
-3. **[Pre-Existing — PairingServer.kt:1466-1476, 1529, 1548, 1567]** Unvalidated `downloadDir` / `saveDir` in TV Download Manager endpoints — `handleTvDownloadSettings` and download add endpoints do not call `isPathAllowed()`. — *Fix: Validate with hardened `isPathAllowed()`.*
-4. **[Pre-Existing — PairingServer.kt:620-691]** IP-only auth fallback and unauthenticated legacy token auto-upgrade — If `X-UFM-DeviceId` is omitted, auth falls back to `lastIp == requesterIp`, and if `authToken.isNullOrEmpty()`, a fresh token is minted without credential verification. — *Fix: Require `X-UFM-DeviceId` + valid Bearer token; require re-pairing if `authToken` is missing.*
-5. **[Pre-Existing — SettingsBackupManager.kt:984-998]** Path traversal in `performRestore()` for `icon_files` — `File(context.filesDir, relPath)` is written without `..` / canonical prefix validation (unlike `shader_files`). — *Fix: Enforce allowlist prefix and `canonicalFile.path.startsWith(allowedDir.canonicalFile.path + File.separator)`.*
-
----
-
-### 🟡 Medium (Pre-Existing)
-6. **[Pre-Existing — PairingServer.kt:167-170]** Fail-open cleartext HTTP fallback in `startSecure()` if `SSLContext` setup throws.
-7. **[Pre-Existing — PairingServer.kt:353-361 & PairedDevice.kt:27-61]** Unvalidated `deviceId` / `deviceName` commas in `/pair` can corrupt CSV storage in `UFM_Pairing_Prefs`.
-8. **[Pre-Existing — PairingDiscovery.kt:91]** Unvalidated port range (`1..65535`) in `discoverDevices()`.
-9. **[Pre-Existing — SettingsBackupManager.kt:68-73, 190-213]** Hardcoded static key for V2 legacy backup encryption (V3 properly uses PBKDF2WithHmacSHA256).
-10. **[Pre-Existing — SettingsBackupManager.kt:462, 782-800]** `s3AccessKey` exported in `online_storages` backup JSON and blocklist-based `SharedPreferences` restore.
-11. **[Pre-Existing — AndroidManifest.xml:225-227, 1131-1139]** `NetworkBrowserActivity` and `WelcomeActivity` are `android:exported="true"`.
-
----
+### 🟡 Medium
+1. **[AndroidManifest.xml:220-227]** *(Pre-existing)* — `PolicyWelcomeActivity` and `WelcomeActivity` are `android:exported="true"` with no `<intent-filter>`.
+2. **[app/proguard-rules.pro:318-320, 435-438, 126]** *(Pre-existing)* — `BuildConfig` `-keep` leaves `GOOGLE_DRIVE_TV_CLIENT_SECRET` / `DROPBOX_APP_SECRET` unobfuscated; `-keepclassmembers class **.R$string` and broad package wildcards violate R8 optimization policy.
+3. **[SettingsBackupManager.kt:984-998]** *(Pre-existing)* — `icon_files` restore uses `File(context.filesDir, relPath)` without canonical path containment.
+4. **[BookmarkWidgetProvider.kt:59-67]** — `PendingIntent.FLAG_MUTABLE` is used for the widget list template (required by Android 12+ fill-in intents, but relies on fixing Critical #2 above).
 
 ### 🔵 Low
-12. **[RESOLVED — TvServerForegroundService.kt:137-139, 216-224]** *(Current cycle)* `serviceExecutor` is not shut down in `onDestroy()`. — *Resolved: Added `serviceExecutor.shutdownNow()` in `onDestroy()`.*
-13. **[Pre-Existing — proguard-rules.pro:318-320]** `-keepclassmembers class **.R$string` and broad third-party `-keep class X.** { *; }` rules conflict with R8 policy.
-14. **[Pre-Existing — PairingManager.kt:164-182]** Non-atomic dual-store persistence in `saveDevices()`.
-15. **[Pre-Existing — LastLocationManager.kt:172-184, 409-447]** `TYPE_GENERIC_ACTIVITY` relies on `isRecordableGenericActivity()` package check rather than re-enforcing allowlist before `Class.forName`.
-16. **[Pre-Existing — SettingsBackupManager.kt:1082-1088]** Unsanitized suffix in `fixIconPathsInPrefs`.
-
----
+1. **[FavoritesManager.kt:285-315]** — `normalizeSmbServerFavoritePath` does not reject `..` traversal segments and uses `trimStart('/')` instead of `trim('/')` on `share.remotePath` (which can produce `//$cleanFile` if `remotePath` has a trailing slash).
+2. **[FavoriteShortcutActivity.kt:80]** — `Log.w(TAG, "Favorite not found for id=$favId, path=$pathParam")` logs caller-supplied paths/IDs.
+3. **[AndroidManifest.xml:37]** *(Pre-existing)* — `READ_EXTERNAL_STORAGE` lacks `android:maxSdkVersion="32"`.
+4. **[app/src/main/res/xml/file_paths.xml:4]** *(Pre-existing)* — `UfmFileProvider` includes `<root-path name="root" path="." />`.
 
 ### ℹ️ Informational
-- **Credentials & Secrets:** No hardcoded keys, tokens, or private keys in source or resources. `authToken` and `certFingerprint` are stored in `EncryptedSharedPreferences` (`SecureTokenStore`) and never logged.
-- **Network Security Config & Manifest:** `cleartextTrafficPermitted="false"` (loopback-only exception), `android:allowBackup="false"`, `TvServerForegroundService` has `android:exported="false"`, and no restricted battery permissions were added (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` was intentionally omitted in favor of `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`).
-- **Component & Intent Security:** All new/updated navigation and settings Intents are explicit, and `PAIRING_UPDATED` receivers use `RECEIVER_NOT_EXPORTED` on API 33+.
+- **`allowBackup` & `network_security_config.xml`:** `android:allowBackup="false"`, sensitive files are excluded in `backup_rules.xml` / `data_extraction_rules.xml`, and `network_security_config.xml` disables cleartext traffic globally (`localhost`/`127.0.0.1` only) with system CAs only.
+- **`ManageFavoritesActivity` & `FavoriteDialogHelper`:** `ManageFavoritesActivity` is `exported="false"`, and `FavoriteDialogHelper` has no credential, logging, or Intent injection issues.
 
 ---
 
-## Checklist Coverage
-- **Clean in Current Cycle:** Credentials & Secrets, Data Storage & Logging, Manifest & Permissions, Component & Intent Security, Session & Auth Token handling.
-- **Had Findings in Current Cycle:** Network Security (UDP `UFM_RESOLVE` IP persistence before TLS pin verification — **High**), Service Lifecycle (`serviceExecutor` shutdown — **Low**).
-- **Had Pre-Existing Findings:** `PairingServer.kt`, `SettingsBackupManager.kt`, `AndroidManifest.xml`, `proguard-rules.pro`, `LastLocationManager.kt` (`TYPE_GENERIC_ACTIVITY`).
-
 ## Verdict
-**Conditional — Current Cycle Clean** — Finding #1 (High) and Finding #12 (Low) in the current implementation cycle have been resolved. Pre-existing findings (#2–#11, #13–#16) are outside the current cycle and documented for follow-up. Ready to proceed to `/verify`.
-
-## Next Step
-Run `/verify` to confirm spec compliance.
+**Passed (Pipeline-Scope & Fixed Items)** — Fixed `FavoriteShortcutActivity` (removed untrusted synthetic `FavoriteItem` construction and path logging), `BookmarkWidgetProvider` / `BookmarkWidgetFactory` (authenticated `ACTION_OPEN_BOOKMARK` against `FavoritesManager` via `EXTRA_FAV_ID`), `FavoritesManager.isSafeLocalFavoritePath` + `normalizeSmbServerFavoritePath` (`..` traversal rejection + `trim('/')`), `SettingsBackupManager` (`selectedPrefIds` enforcement + `icon_files` canonical containment), and `AndroidManifest.xml` (`PolicyWelcomeActivity`/`WelcomeActivity` `exported="false"`, `READ_EXTERNAL_STORAGE` `maxSdkVersion="32"`). Remaining pre-existing items (`FileBrowserActivity`/`NetworkBrowserActivity` `VIEW` intent-filter, `proguard-rules.pro` R8 cleanup, plaintext backup option) are documented for future hardening.

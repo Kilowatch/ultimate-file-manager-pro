@@ -2747,6 +2747,9 @@ Arkiv
     <string name="filter_apks">
 APK-filer
 </string>
+    <string name="filter_favorites">
+Favoriter
+</string>
     <string name="filter_date_title">
 Ändrat datum
 </string>
@@ -17299,6 +17302,75 @@ Välj en enhet eller favorit att placera på din startskärm
     <string name="create_shortcut_empty">
 Inga enheter eller favoriter tillgängliga
 </string>
+    <string name="fav_dest_section_title">
+Var ska denna favorit dyka upp?
+</string>
+    <string name="fav_dest_none_title">
+Endast favoriter (ingen)
+</string>
+    <string name="fav_dest_none_desc">
+Spara som en favorit utan att lägga till den på någon startskärm
+</string>
+    <string name="fav_dest_main_menu_title">
+UFM huvudmeny
+</string>
+    <string name="fav_dest_main_menu_desc">
+Visa som en bricka på UFM:s huvudmeny i appen
+</string>
+    <string name="fav_dest_device_home_title">
+Enhetens startskärm
+</string>
+    <string name="fav_dest_device_home_desc_mobile">
+Fäst en genväg till din Android-startskärm
+</string>
+    <string name="fav_dest_device_home_desc_tv">
+Lägg till på din Android TV-hemkanal
+</string>
+    <string name="fav_dest_both_title">
+Både
+</string>
+    <string name="fav_dest_both_desc_mobile">
+Lägg till i UFMs huvudmeny och fäst till din Android-startskärm
+</string>
+    <string name="fav_dest_both_desc_tv">
+Lägg till UFM huvudmeny och Android TV-hemkanal
+</string>
+    <string name="fav_dest_picker_title">
+Favoritdestination
+</string>
+    <string name="fav_dest_picker_save">
+Spara
+</string>
+    <string name="fav_dest_updated_toast">
+Favoritdestination uppdaterad
+</string>
+    <string name="fav_badge_none">
+Bara favorit
+</string>
+    <string name="fav_badge_main_menu">
+UFM huvudmeny
+</string>
+    <string name="fav_badge_device_home">
+Enhetens hem
+</string>
+    <string name="fav_badge_both">
+Både
+</string>
+    <string name="fav_home_remove_main_menu">
+Ta bort från UFMs huvudmeny
+</string>
+    <string name="fav_home_remove_device_home">
+Ta bort från enhetens startskärm
+</string>
+    <string name="fav_home_remove_both_keep_fav">
+Ta bort från båda (behåll endast som favorit)
+</string>
+    <string name="fav_main_menu_removed_toast">
+Borttagen från UFMs huvudmeny
+</string>
+    <string name="fav_both_removed_toast">
+Borttagen från UFMs huvudmeny och enhetens startskärm
+</string>
 
     <!-- Custom Open With Resolver & Chooser -->
     <string name="open_with_title">
@@ -20669,6 +20741,53 @@ CD+G
 </string>
     <string name="player_lyrics_load_external_cdg">
 Ladda externa sångtexter (.lrc / .cdg)
+</string>
+
+    <!-- Playback Error Recovery & Auto-Skip -->
+    <string name="playback_error_dialog_title">
+Uppspelningsfel
+</string>
+    <string name="playback_error_category_source">
+Källa/nätverksläsfel
+</string>
+    <string name="playback_error_category_codec">
+Ljud- eller videocodec som inte stöds
+</string>
+    <string name="playback_error_category_container">
+Behållare/formatfel
+</string>
+    <string name="playback_error_category_unknown">
+Uppspelningsfel
+</string>
+    <string name="playback_error_btn_retry">
+Försöka igen
+</string>
+    <string name="playback_error_btn_software">
+Programvaruläge
+</string>
+    <string name="playback_error_btn_open_with">
+Öppna med
+</string>
+    <string name="playback_error_btn_skip_next">
+Hoppa över nästa
+</string>
+    <string name="playback_error_btn_close">
+Nära
+</string>
+    <string name="playback_error_no_external_player">
+Ingen kompatibel extern videospelare hittades på den här enheten.
+</string>
+    <string name="playback_error_auto_skipped">
+Hoppade över %1$s (%2$s)
+</string>
+    <string name="playback_error_trying_software">
+Försöker avkoda programvara...
+</string>
+    <string name="settings_auto_skip_on_error_title">
+Automatisk överhoppning vid uppspelning
+</string>
+    <string name="settings_auto_skip_on_error_summary">
+Hoppa automatiskt till nästa spellista när en fil inte kan spelas upp, istället för att visa en feldialog
 </string>
 </resources>
 

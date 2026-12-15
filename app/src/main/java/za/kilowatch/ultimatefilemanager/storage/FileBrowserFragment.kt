@@ -3759,7 +3759,14 @@ class FileBrowserFragment : Fragment() {
     }
 
     private fun sortAndFilterFiles(files: List<File>): List<File> {
-        val filtered = files.filter { SortFilterSheet.matchesFilter(it, filterType, currentDateFilter, currentSizeFilter) }
+        val favPaths = if (filterType == SortFilterSheet.FilterType.FAVORITES) {
+            context?.let { ctx ->
+                za.kilowatch.ultimatefilemanager.settings.FavoritesManager.getFavorites(ctx)
+                    .filter { !it.isNetwork }
+                    .mapTo(HashSet()) { it.path }
+            } ?: emptySet()
+        } else null
+        val filtered = files.filter { SortFilterSheet.matchesFilter(it, filterType, currentDateFilter, currentSizeFilter, favPaths) }
         val tagFiltered = if (activeTagsFilter.isNotEmpty()) {
             val ctx = context ?: return filtered
             filtered.filter { it.isDirectory || FileTagsManager.getTags(ctx, it.absolutePath).any { t -> t in activeTagsFilter } }
@@ -5374,70 +5381,22 @@ class FileBrowserFragment : Fragment() {
 
     fun showFavoriteDialog(file: File) {
         val ctx = context ?: return
-        val isOnTv = DeviceUtils.isTvDevice(ctx)
-        val layoutRes = if (isOnTv) R.layout.dialog_add_favorite_tv else R.layout.dialog_add_favorite
-        val dialogView = LayoutInflater.from(ctx).inflate(layoutRes, null)
-
-        val dialog = MaterialAlertDialogBuilder(ctx, R.style.UFM_Dialog)
-            .setView(dialogView)
-            .create()
-
-        val txtOriginalName = dialogView.findViewById<TextView>(R.id.txtOriginalName)
-        val edtFavoriteName = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.edtFavoriteName)
-        val btnSaveFavorite = dialogView.findViewById<View>(R.id.btnSaveFavorite)
-        val btnCancel = dialogView.findViewById<View>(R.id.btnCancel)
-        val rowAddToHomeScreen = dialogView.findViewById<View>(R.id.rowAddToHomeScreen)
-        val switchAddToHomeScreen = dialogView.findViewById<android.widget.CompoundButton>(R.id.switchAddToHomeScreen)
-
-        if (!isOnTv && !za.kilowatch.ultimatefilemanager.shortcuts.FavoriteHomeScreenManager.isMobilePinSupported(ctx)) {
-            rowAddToHomeScreen?.visibility = View.GONE
-        }
-        rowAddToHomeScreen?.setOnClickListener {
-            switchAddToHomeScreen?.toggle()
-        }
-
-        txtOriginalName?.text = file.name
-        edtFavoriteName?.setText(file.name)
-        edtFavoriteName?.selectAll()
-
-        btnSaveFavorite?.setOnClickListener {
-            val name = edtFavoriteName?.text?.toString()?.trim().orEmpty()
-            if (name.isEmpty()) {
-                showPremiumSnackbar(getString(R.string.favorite_name_empty))
-            } else {
-                val addToHome = switchAddToHomeScreen?.isChecked == true
-                val favorite = za.kilowatch.ultimatefilemanager.settings.FavoritesManager.FavoriteItem(
-                    id = java.util.UUID.randomUUID().toString(),
-                    path = file.absolutePath,
-                    label = name,
-                    isFolder = file.isDirectory,
-                    isNetwork = false,
-                    isPinnedMobile = (!isOnTv && addToHome),
-                    isPinnedTv = (isOnTv && addToHome)
-                )
-                za.kilowatch.ultimatefilemanager.settings.FavoritesManager.addFavorite(ctx, favorite)
+        za.kilowatch.ultimatefilemanager.shortcuts.FavoriteDialogHelper.showAddFavoriteDialog(
+            context = ctx,
+            activity = activity,
+            originalName = file.name,
+            path = file.absolutePath,
+            isFolder = file.isDirectory,
+            isNetwork = false,
+            focusSaveOnTv = true,
+            onValidationError = { msg -> showPremiumSnackbar(msg) },
+            onSaved = {
                 fileAdapter.refreshFavorites(ctx)
                 fileAdapter.notifyItemRangeChanged(0, fileAdapter.itemCount)
                 fileAdapter.exitSelectionMode()
-                showPremiumSnackbar(getString(R.string.favorite_added))
-                dialog.dismiss()
-
-                if (addToHome) {
-                    // pinOrSchedule manages threading internally for TV. Pass the hosting
-                    // Activity so the browsable dialog can be shown from a foreground window.
-                    za.kilowatch.ultimatefilemanager.shortcuts.FavoriteHomeScreenManager.pinOrSchedule(ctx, favorite, activity)
-                }
+                showPremiumSnackbar(ctx.getString(R.string.favorite_added))
             }
-        }
-        btnCancel?.setOnClickListener {
-            dialog.dismiss()
-        }
-
-        dialog.show()
-        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
-        if (isOnTv) {
-            btnSaveFavorite?.requestFocus()
-        }
+        )
     }
 
     fun showArchiveOptions(files: List<File>) {

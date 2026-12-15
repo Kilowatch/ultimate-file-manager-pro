@@ -779,6 +779,7 @@ object SettingsBackupManager {
 
                 val prefsObj = root.optJSONObject("shared_preferences")
                 if (prefsObj != null) {
+                    val selectedPrefIds = details.sharedPrefs.filter { it.isSelected }.map { it.id }.toSet()
                     val blockedDeviceLocalPrefs = setOf(
                         "adb_keys_secure",
                         "adb_keys",
@@ -790,12 +791,12 @@ object SettingsBackupManager {
                     val keys = prefsObj.keys()
                     while (keys.hasNext()) {
                         val prefsName = keys.next()
-                        if (prefsName in blockedDeviceLocalPrefs ||
+                        if (prefsName !in selectedPrefIds ||
+                            prefsName in blockedDeviceLocalPrefs ||
                             prefsName.contains('/') ||
                             prefsName.contains('\\') ||
                             prefsName.contains("..")
                         ) {
-                            android.util.Log.w("SettingsBackupManager", "Skipping protected/invalid prefs during restore: $prefsName")
                             continue
                         }
                         val fileObj = prefsObj.getJSONObject(prefsName)
@@ -989,7 +990,12 @@ object SettingsBackupManager {
                         val b64 = iconFilesObj.getString(relPath)
                         try {
                             val bytes = android.util.Base64.decode(b64, android.util.Base64.NO_WRAP)
+                            val baseDirCanonical = context.filesDir.canonicalPath
                             val outFile = java.io.File(context.filesDir, relPath)
+                            if (!outFile.canonicalPath.startsWith(baseDirCanonical + java.io.File.separator)) {
+                                Log.w(TAG, "Skipping invalid icon file path during restore: $relPath")
+                                continue
+                            }
                             outFile.parentFile?.mkdirs()
                             outFile.writeBytes(bytes)
                         } catch (e: Exception) {

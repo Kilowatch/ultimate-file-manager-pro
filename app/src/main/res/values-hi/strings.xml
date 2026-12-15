@@ -2759,6 +2759,9 @@ Z → A
     <string name="filter_apks">
 आपके पास ऐसे APK
 </string>
+    <string name="filter_favorites">
+पसंदीदा
+</string>
     <string name="filter_date_title">
 संशोधित तिथि
 </string>
@@ -17305,6 +17308,75 @@ OK
     <string name="create_shortcut_empty">
 कोई ड्राइव या पसंदीदा उपलब्ध नहीं हैं
 </string>
+    <string name="fav_dest_section_title">
+यह पसंदीदा कहाँ दिखना चाहिए?
+</string>
+    <string name="fav_dest_none_title">
+केवल पसंदीदा (कोई नहीं)
+</string>
+    <string name="fav_dest_none_desc">
+इसे किसी भी होम स्क्रीन पर जोड़े बिना पसंदीदा के रूप में सहेजें
+</string>
+    <string name="fav_dest_main_menu_title">
+यूएफएम मुख्य मेनू
+</string>
+    <string name="fav_dest_main_menu_desc">
+यूएफएम के इन-ऐप मुख्य मेनू पर एक टाइल के रूप में दिखाएं
+</string>
+    <string name="fav_dest_device_home_title">
+डिवाइस होम स्क्रीन
+</string>
+    <string name="fav_dest_device_home_desc_mobile">
+अपने Android होम स्क्रीन पर एक शॉर्टकट पिन करें
+</string>
+    <string name="fav_dest_device_home_desc_tv">
+अपने Android TV होम चैनल में जोड़ें
+</string>
+    <string name="fav_dest_both_title">
+दोनों
+</string>
+    <string name="fav_dest_both_desc_mobile">
+UFM मुख्य मेनू में जोड़ें और अपने Android होम स्क्रीन पर पिन करें
+</string>
+    <string name="fav_dest_both_desc_tv">
+यूएफएम मुख्य मेनू और एंड्रॉइड टीवी होम चैनल में जोड़ें
+</string>
+    <string name="fav_dest_picker_title">
+पसंदीदा गंतव्य
+</string>
+    <string name="fav_dest_picker_save">
+बचाना
+</string>
+    <string name="fav_dest_updated_toast">
+पसंदीदा गंतव्य अपडेट किया गया
+</string>
+    <string name="fav_badge_none">
+केवल पसंदीदा
+</string>
+    <string name="fav_badge_main_menu">
+यूएफएम मुख्य मेनू
+</string>
+    <string name="fav_badge_device_home">
+डिवाइस होम
+</string>
+    <string name="fav_badge_both">
+दोनों
+</string>
+    <string name="fav_home_remove_main_menu">
+यूएफएम मुख्य मेनू से हटाएँ
+</string>
+    <string name="fav_home_remove_device_home">
+डिवाइस होम स्क्रीन से निकालें
+</string>
+    <string name="fav_home_remove_both_keep_fav">
+दोनों में से हटाएँ (केवल पसंदीदा के रूप में रखें)
+</string>
+    <string name="fav_main_menu_removed_toast">
+यूएफएम मुख्य मेनू से हटा दिया गया
+</string>
+    <string name="fav_both_removed_toast">
+यूएफएम मुख्य मेनू और डिवाइस होम स्क्रीन से हटा दिया गया
+</string>
 
     <!-- Custom Open With Resolver & Chooser -->
     <string name="open_with_title">
@@ -20675,6 +20747,53 @@ SMB, NFS, FTP, LAN पर WebDAV और वायरलेस ADB के लि�
 </string>
     <string name="player_lyrics_load_external_cdg">
 बाहरी गीत लोड करें (.lrc / .cdg)
+</string>
+
+    <!-- Playback Error Recovery & Auto-Skip -->
+    <string name="playback_error_dialog_title">
+प्लेबैक त्रुटि
+</string>
+    <string name="playback_error_category_source">
+स्रोत/नेटवर्क पढ़ने में त्रुटि
+</string>
+    <string name="playback_error_category_codec">
+असमर्थित ऑडियो या वीडियो कोडेक
+</string>
+    <string name="playback_error_category_container">
+कंटेनर/प्रारूप त्रुटि
+</string>
+    <string name="playback_error_category_unknown">
+प्लेबैक त्रुटि
+</string>
+    <string name="playback_error_btn_retry">
+पुन: प्रयास करें
+</string>
+    <string name="playback_error_btn_software">
+सॉफ्टवेयर मोड
+</string>
+    <string name="playback_error_btn_open_with">
+के साथ खोलें
+</string>
+    <string name="playback_error_btn_skip_next">
+अगला छोड़ें
+</string>
+    <string name="playback_error_btn_close">
+बंद करना
+</string>
+    <string name="playback_error_no_external_player">
+इस डिवाइस पर कोई संगत बाहरी वीडियो प्लेयर नहीं मिला।
+</string>
+    <string name="playback_error_auto_skipped">
+छोड़ दिया गया %1$s (%2$s)
+</string>
+    <string name="playback_error_trying_software">
+सॉफ़्टवेयर डिकोडिंग का प्रयास कर रहा है...
+</string>
+    <string name="settings_auto_skip_on_error_title">
+प्लेबैक त्रुटि पर ऑटो-स्किप करें
+</string>
+    <string name="settings_auto_skip_on_error_summary">
+जब कोई फ़ाइल चलने में विफल हो जाती है, तो त्रुटि संवाद दिखाने के बजाय, स्वचालित रूप से अगले प्लेलिस्ट आइटम पर जाएं
 </string>
 </resources>
 

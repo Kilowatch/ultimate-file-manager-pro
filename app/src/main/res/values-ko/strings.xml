@@ -2760,6 +2760,9 @@ Z → A
     <string name="filter_apks">
 APK
 </string>
+    <string name="filter_favorites">
+즐겨찾기
+</string>
     <string name="filter_date_title">
 수정 날짜
 </string>
@@ -17328,6 +17331,75 @@ OK
     <string name="create_shortcut_empty">
 사용 가능한 드라이브 또는 즐겨찾기가 없습니다.
 </string>
+    <string name="fav_dest_section_title">
+이 즐겨찾기는 어디에 나타나야 합니까?
+</string>
+    <string name="fav_dest_none_title">
+즐겨찾기만(없음)
+</string>
+    <string name="fav_dest_none_desc">
+홈 화면에 추가하지 않고 즐겨찾기로 저장
+</string>
+    <string name="fav_dest_main_menu_title">
+UFM 메인 메뉴
+</string>
+    <string name="fav_dest_main_menu_desc">
+UFM 인앱 메인 메뉴에 타일로 표시
+</string>
+    <string name="fav_dest_device_home_title">
+장치 홈 화면
+</string>
+    <string name="fav_dest_device_home_desc_mobile">
+Android 홈 화면에 바로가기를 고정하세요.
+</string>
+    <string name="fav_dest_device_home_desc_tv">
+Android TV 홈 채널에 추가
+</string>
+    <string name="fav_dest_both_title">
+둘 다
+</string>
+    <string name="fav_dest_both_desc_mobile">
+UFM 메인 메뉴에 추가하고 Android 홈 화면에 고정하세요
+</string>
+    <string name="fav_dest_both_desc_tv">
+UFM 메인 메뉴 및 Android TV 홈 채널에 추가
+</string>
+    <string name="fav_dest_picker_title">
+좋아하는 목적지
+</string>
+    <string name="fav_dest_picker_save">
+구하다
+</string>
+    <string name="fav_dest_updated_toast">
+즐겨찾는 목적지가 업데이트되었습니다.
+</string>
+    <string name="fav_badge_none">
+즐겨찾기만
+</string>
+    <string name="fav_badge_main_menu">
+UFM 메인 메뉴
+</string>
+    <string name="fav_badge_device_home">
+장치 홈
+</string>
+    <string name="fav_badge_both">
+둘 다
+</string>
+    <string name="fav_home_remove_main_menu">
+UFM 메인 메뉴에서 제거
+</string>
+    <string name="fav_home_remove_device_home">
+장치 홈 화면에서 제거
+</string>
+    <string name="fav_home_remove_both_keep_fav">
+둘 다에서 제거(즐겨찾기로만 유지)
+</string>
+    <string name="fav_main_menu_removed_toast">
+UFM 메인 메뉴에서 제거됨
+</string>
+    <string name="fav_both_removed_toast">
+UFM 메인 메뉴 및 장치 홈 화면에서 제거됨
+</string>
 
     <!-- Custom Open With Resolver & Chooser -->
     <string name="open_with_title">
@@ -20698,6 +20770,53 @@ CD+G
 </string>
     <string name="player_lyrics_load_external_cdg">
 외부 가사 로드(.lrc / .cdg)
+</string>
+
+    <!-- Playback Error Recovery & Auto-Skip -->
+    <string name="playback_error_dialog_title">
+재생 오류
+</string>
+    <string name="playback_error_category_source">
+소스/네트워크 읽기 오류
+</string>
+    <string name="playback_error_category_codec">
+지원되지 않는 오디오 또는 비디오 코덱
+</string>
+    <string name="playback_error_category_container">
+컨테이너/형식 오류
+</string>
+    <string name="playback_error_category_unknown">
+재생 오류
+</string>
+    <string name="playback_error_btn_retry">
+다시 해 보다
+</string>
+    <string name="playback_error_btn_software">
+소프트웨어 모드
+</string>
+    <string name="playback_error_btn_open_with">
+다음으로 열기
+</string>
+    <string name="playback_error_btn_skip_next">
+다음 건너뛰기
+</string>
+    <string name="playback_error_btn_close">
+닫다
+</string>
+    <string name="playback_error_no_external_player">
+이 장치에는 호환되는 외부 비디오 플레이어가 없습니다.
+</string>
+    <string name="playback_error_auto_skipped">
+건너뛰었습니다 %1$s (%2$s)
+</string>
+    <string name="playback_error_trying_software">
+소프트웨어 디코딩 시도 중…
+</string>
+    <string name="settings_auto_skip_on_error_title">
+재생 오류 시 자동 건너뛰기
+</string>
+    <string name="settings_auto_skip_on_error_summary">
+파일 재생에 실패하면 오류 대화 상자를 표시하는 대신 자동으로 다음 재생 목록 항목으로 건너뜁니다.
 </string>
 </resources>
 

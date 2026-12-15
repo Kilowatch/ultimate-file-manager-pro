@@ -2760,6 +2760,9 @@ Z → A
     <string name="filter_apks">
 APK
 </string>
+    <string name="filter_favorites">
+收藏夹
+</string>
     <string name="filter_date_title">
 修改日期
 </string>
@@ -17327,6 +17330,75 @@ OK
     <string name="create_shortcut_empty">
 没有可用的驱动器或收藏夹
 </string>
+    <string name="fav_dest_section_title">
+这个收藏夹应该出现在哪里？
+</string>
+    <string name="fav_dest_none_title">
+仅收藏（无）
+</string>
+    <string name="fav_dest_none_desc">
+保存为收藏夹，而不将其添加到任何主屏幕
+</string>
+    <string name="fav_dest_main_menu_title">
+UFM 主菜单
+</string>
+    <string name="fav_dest_main_menu_desc">
+在 UFM 的应用内主菜单上显示为磁贴
+</string>
+    <string name="fav_dest_device_home_title">
+设备主屏幕
+</string>
+    <string name="fav_dest_device_home_desc_mobile">
+将快捷方式固定到 Android 主屏幕
+</string>
+    <string name="fav_dest_device_home_desc_tv">
+添加到您的 Android TV 主频道
+</string>
+    <string name="fav_dest_both_title">
+两个都
+</string>
+    <string name="fav_dest_both_desc_mobile">
+添加到 UFM 主菜单并固定到您的 Android 主屏幕
+</string>
+    <string name="fav_dest_both_desc_tv">
+添加到 UFM 主菜单和 Android TV 主频道
+</string>
+    <string name="fav_dest_picker_title">
+最喜欢的目的地
+</string>
+    <string name="fav_dest_picker_save">
+节省
+</string>
+    <string name="fav_dest_updated_toast">
+最喜欢的目的地已更新
+</string>
+    <string name="fav_badge_none">
+仅收藏
+</string>
+    <string name="fav_badge_main_menu">
+UFM 主菜单
+</string>
+    <string name="fav_badge_device_home">
+设备主页
+</string>
+    <string name="fav_badge_both">
+两个都
+</string>
+    <string name="fav_home_remove_main_menu">
+从 UFM 主菜单中删除
+</string>
+    <string name="fav_home_remove_device_home">
+从设备主屏幕中删除
+</string>
+    <string name="fav_home_remove_both_keep_fav">
+从两者中删除（仅保留为收藏夹）
+</string>
+    <string name="fav_main_menu_removed_toast">
+从 UFM 主菜单中删除
+</string>
+    <string name="fav_both_removed_toast">
+从 UFM 主菜单和设备主屏幕中删除
+</string>
 
     <!-- Custom Open With Resolver & Chooser -->
     <string name="open_with_title">
@@ -20697,6 +20769,53 @@ CD+G
 </string>
     <string name="player_lyrics_load_external_cdg">
 加载外部歌词（.lrc / .cdg）
+</string>
+
+    <!-- Playback Error Recovery & Auto-Skip -->
+    <string name="playback_error_dialog_title">
+播放错误
+</string>
+    <string name="playback_error_category_source">
+源/网络读取错误
+</string>
+    <string name="playback_error_category_codec">
+不支持的音频或视频编解码器
+</string>
+    <string name="playback_error_category_container">
+容器/格式错误
+</string>
+    <string name="playback_error_category_unknown">
+播放错误
+</string>
+    <string name="playback_error_btn_retry">
+重试
+</string>
+    <string name="playback_error_btn_software">
+软件模式
+</string>
+    <string name="playback_error_btn_open_with">
+打开方式
+</string>
+    <string name="playback_error_btn_skip_next">
+跳过下一个
+</string>
+    <string name="playback_error_btn_close">
+关闭
+</string>
+    <string name="playback_error_no_external_player">
+此设备上找不到兼容的外部视频播放器。
+</string>
+    <string name="playback_error_auto_skipped">
+已跳过 %1$s (%2$s)
+</string>
+    <string name="playback_error_trying_software">
+尝试软件解码...
+</string>
+    <string name="settings_auto_skip_on_error_title">
+播放错误时自动跳过
+</string>
+    <string name="settings_auto_skip_on_error_summary">
+当文件播放失败时自动跳到下一个播放列表项目，而不是显示错误对话框
 </string>
 </resources>
 

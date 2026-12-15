@@ -27,7 +27,7 @@ class SortFilterSheet : BottomSheetDialogFragment() {
 
     enum class SortMode { NAME, SIZE, DATE, TYPE }
     enum class SortOrder { ASC, DESC }
-    enum class FilterType { ALL, IMAGES, VIDEOS, AUDIO, DOCUMENTS, ARCHIVES, APKS, OTHER }
+    enum class FilterType { ALL, IMAGES, VIDEOS, AUDIO, DOCUMENTS, ARCHIVES, APKS, OTHER, FAVORITES }
     enum class DateFilter {
         ANY, TODAY, YESTERDAY, THIS_WEEK, PREVIOUS_WEEK, THIS_MONTH, PREVIOUS_MONTH, THIS_YEAR, PREVIOUS_YEAR
     }
@@ -232,6 +232,7 @@ class SortFilterSheet : BottomSheetDialogFragment() {
         val chipArchives = view.findViewById<Chip?>(R.id.chipArchives)
         val chipApks = view.findViewById<Chip>(R.id.chipApks)
         val chipOther = view.findViewById<Chip?>(R.id.chipOther)
+        val chipFavorites = view.findViewById<Chip?>(R.id.chipFavorites)
 
         when (currentFilterType) {
             FilterType.ALL -> chipAll.isChecked = true
@@ -242,6 +243,7 @@ class SortFilterSheet : BottomSheetDialogFragment() {
             FilterType.ARCHIVES -> chipArchives?.isChecked = true
             FilterType.APKS -> chipApks.isChecked = true
             FilterType.OTHER -> chipOther?.isChecked = true
+            FilterType.FAVORITES -> chipFavorites?.isChecked = true
         }
 
         // Date filter chips
@@ -419,6 +421,7 @@ class SortFilterSheet : BottomSheetDialogFragment() {
                 R.id.chipArchives -> FilterType.ARCHIVES
                 R.id.chipApks -> FilterType.APKS
                 R.id.chipOther -> FilterType.OTHER
+                R.id.chipFavorites -> FilterType.FAVORITES
                 else -> FilterType.ALL
             }
             val dateFilter = when (cgDate?.checkedChipId) {
@@ -550,7 +553,7 @@ class SortFilterSheet : BottomSheetDialogFragment() {
         val chips = listOf(
             R.id.chipSortName, R.id.chipSortSize, R.id.chipSortDate, R.id.chipSortType,
             R.id.chipAscending, R.id.chipDescending,
-            R.id.chipAll, R.id.chipImages, R.id.chipVideos, R.id.chipAudio, R.id.chipDocuments, R.id.chipArchives, R.id.chipApks, R.id.chipOther,
+            R.id.chipAll, R.id.chipImages, R.id.chipVideos, R.id.chipAudio, R.id.chipDocuments, R.id.chipArchives, R.id.chipApks, R.id.chipOther, R.id.chipFavorites,
             R.id.chipDateAny, R.id.chipDateToday, R.id.chipDateYesterday, R.id.chipDateThisWeek, R.id.chipDatePrevWeek,
             R.id.chipDateThisMonth, R.id.chipDatePrevMonth, R.id.chipDateThisYear, R.id.chipDatePrevYear,
             R.id.chipSizeAny, R.id.chipSizeEmpty, R.id.chipSizeTiny, R.id.chipSizeSmall, R.id.chipSizeMedium,
@@ -693,9 +696,14 @@ class SortFilterSheet : BottomSheetDialogFragment() {
             file: java.io.File,
             filter: FilterType = FilterType.ALL,
             dateFilter: DateFilter = DateFilter.ANY,
-            sizeFilter: SizeFilter = SizeFilter.ANY
+            sizeFilter: SizeFilter = SizeFilter.ANY,
+            favoritePaths: Set<String>? = null
         ): Boolean {
-            if (!matchesExtension(file.extension, filter)) return false
+            if (filter == FilterType.FAVORITES) {
+                if (favoritePaths == null || file.absolutePath !in favoritePaths) return false
+            } else if (!matchesExtension(file.extension, filter)) {
+                return false
+            }
             if (!matchesDate(file.lastModified(), dateFilter)) return false
             if (!matchesSize(if (file.isDirectory) 0L else file.length(), file.isDirectory, sizeFilter)) return false
             return true

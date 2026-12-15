@@ -2686,6 +2686,9 @@ Archief
     <string name="filter_apks">
 APK\'s
 </string>
+    <string name="filter_favorites">
+Favorieten
+</string>
     <string name="filter_date_title">
 Gewijzigde datum
 </string>
@@ -17022,6 +17025,75 @@ Selecteer een schijf of favoriet om op je startscherm te plaatsen
     <string name="create_shortcut_empty">
 Geen schijven of favorieten beschikbaar
 </string>
+    <string name="fav_dest_section_title">
+Waar moet deze favoriet verschijnen?
+</string>
+    <string name="fav_dest_none_title">
+Alleen favoriet (Geen)
+</string>
+    <string name="fav_dest_none_desc">
+Bewaar als favoriet zonder deze aan een startscherm toe te voegen
+</string>
+    <string name="fav_dest_main_menu_title">
+UFM-hoofdmenu
+</string>
+    <string name="fav_dest_main_menu_desc">
+Weergeven als tegel in het hoofdmenu van UFM in de app
+</string>
+    <string name="fav_dest_device_home_title">
+Startscherm van apparaat
+</string>
+    <string name="fav_dest_device_home_desc_mobile">
+Maak een snelkoppeling vast op uw Android-startscherm
+</string>
+    <string name="fav_dest_device_home_desc_tv">
+Voeg toe aan uw Android TV-thuiskanaal
+</string>
+    <string name="fav_dest_both_title">
+Beide
+</string>
+    <string name="fav_dest_both_desc_mobile">
+Voeg toe aan het UFM-hoofdmenu en maak vast aan uw Android-startscherm
+</string>
+    <string name="fav_dest_both_desc_tv">
+Toevoegen aan UFM-hoofdmenu en Android TV-thuiskanaal
+</string>
+    <string name="fav_dest_picker_title">
+Favoriete bestemming
+</string>
+    <string name="fav_dest_picker_save">
+Redden
+</string>
+    <string name="fav_dest_updated_toast">
+Favoriete bestemming bijgewerkt
+</string>
+    <string name="fav_badge_none">
+Alleen favoriet
+</string>
+    <string name="fav_badge_main_menu">
+UFM-hoofdmenu
+</string>
+    <string name="fav_badge_device_home">
+Apparaat Thuis
+</string>
+    <string name="fav_badge_both">
+Beide
+</string>
+    <string name="fav_home_remove_main_menu">
+Verwijderen uit het UFM-hoofdmenu
+</string>
+    <string name="fav_home_remove_device_home">
+Verwijderen van het startscherm van het apparaat
+</string>
+    <string name="fav_home_remove_both_keep_fav">
+Uit beide verwijderen (alleen als favoriet bewaren)
+</string>
+    <string name="fav_main_menu_removed_toast">
+Verwijderd uit het UFM-hoofdmenu
+</string>
+    <string name="fav_both_removed_toast">
+Verwijderd uit het UFM-hoofdmenu en het startscherm van het apparaat
+</string>
 
     <!-- Custom Open With Resolver & Chooser -->
     <string name="open_with_title">
@@ -20392,6 +20464,53 @@ CD+G
 </string>
     <string name="player_lyrics_load_external_cdg">
 Externe songteksten laden (.lrc / .cdg)
+</string>
+
+    <!-- Playback Error Recovery & Auto-Skip -->
+    <string name="playback_error_dialog_title">
+Afspeelfout
+</string>
+    <string name="playback_error_category_source">
+Bron-/netwerkleesfout
+</string>
+    <string name="playback_error_category_codec">
+Niet-ondersteunde audio- of videocodec
+</string>
+    <string name="playback_error_category_container">
+Container-/formaatfout
+</string>
+    <string name="playback_error_category_unknown">
+Afspeelfout
+</string>
+    <string name="playback_error_btn_retry">
+Opnieuw proberen
+</string>
+    <string name="playback_error_btn_software">
+Software-modus
+</string>
+    <string name="playback_error_btn_open_with">
+Openen met
+</string>
+    <string name="playback_error_btn_skip_next">
+Volgende overslaan
+</string>
+    <string name="playback_error_btn_close">
+Dichtbij
+</string>
+    <string name="playback_error_no_external_player">
+Er is geen compatibele externe videospeler gevonden op dit apparaat.
+</string>
+    <string name="playback_error_auto_skipped">
+%1$s (%2$s) overgeslagen
+</string>
+    <string name="playback_error_trying_software">
+Software-decodering proberen...
+</string>
+    <string name="settings_auto_skip_on_error_title">
+Automatisch overslaan bij afspeelfout
+</string>
+    <string name="settings_auto_skip_on_error_summary">
+Ga automatisch naar het volgende afspeellijstitem wanneer een bestand niet kan worden afgespeeld, in plaats van dat er een foutdialoogvenster wordt weergegeven
 </string>
 </resources>
 

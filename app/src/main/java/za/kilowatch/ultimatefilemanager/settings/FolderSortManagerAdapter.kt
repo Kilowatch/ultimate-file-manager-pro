@@ -81,6 +81,7 @@ class FolderSortManagerAdapter(
                 za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.FilterType.ARCHIVES  -> ctx.getString(R.string.filter_archives)
                 za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.FilterType.APKS      -> ctx.getString(R.string.filter_apks)
                 za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.FilterType.OTHER     -> ctx.getString(R.string.analyzer_category_other)
+                za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.FilterType.FAVORITES -> ctx.getString(R.string.filter_favorites)
             }
             val summaryParts = mutableListOf(modeName, orderName, filterName)
             if (entry.state.dateFilter != za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.DateFilter.ANY) {

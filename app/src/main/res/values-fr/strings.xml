@@ -2760,6 +2760,9 @@ Archives
     <string name="filter_apks">
 APK
 </string>
+    <string name="filter_favorites">
+Favoris
+</string>
     <string name="filter_date_title">
 Date de modification
 </string>
@@ -17304,6 +17307,75 @@ Sélectionnez un lecteur ou un favori à placer sur votre écran d’accueil
     <string name="create_shortcut_empty">
 Aucun lecteur ni favori disponible
 </string>
+    <string name="fav_dest_section_title">
+Où ce favori doit-il apparaître ?
+</string>
+    <string name="fav_dest_none_title">
+Favoris uniquement (Aucun)
+</string>
+    <string name="fav_dest_none_desc">
+Enregistrer comme favori sans l\'ajouter à aucun écran d\'accueil
+</string>
+    <string name="fav_dest_main_menu_title">
+Menu principal de l\'UFM
+</string>
+    <string name="fav_dest_main_menu_desc">
+Afficher sous forme de vignette dans le menu principal de l\'application UFM
+</string>
+    <string name="fav_dest_device_home_title">
+Écran d\'accueil de l\'appareil
+</string>
+    <string name="fav_dest_device_home_desc_mobile">
+Épinglez un raccourci sur votre écran d\'accueil Android
+</string>
+    <string name="fav_dest_device_home_desc_tv">
+Ajouter à votre chaîne d\'accueil Android TV
+</string>
+    <string name="fav_dest_both_title">
+Les deux
+</string>
+    <string name="fav_dest_both_desc_mobile">
+Ajoutez-le au menu principal de l\'UFM et épinglez-le sur votre écran d\'accueil Android.
+</string>
+    <string name="fav_dest_both_desc_tv">
+Ajouter au menu principal UFM et à la chaîne d\'accueil Android TV
+</string>
+    <string name="fav_dest_picker_title">
+Destination préférée
+</string>
+    <string name="fav_dest_picker_save">
+Sauvegarder
+</string>
+    <string name="fav_dest_updated_toast">
+Destination favorite mise à jour
+</string>
+    <string name="fav_badge_none">
+Favoris uniquement
+</string>
+    <string name="fav_badge_main_menu">
+Menu principal de l\'UFM
+</string>
+    <string name="fav_badge_device_home">
+Accueil de l\'appareil
+</string>
+    <string name="fav_badge_both">
+Les deux
+</string>
+    <string name="fav_home_remove_main_menu">
+Supprimer du menu principal de l\'UFM
+</string>
+    <string name="fav_home_remove_device_home">
+Supprimer de l\'écran d\'accueil de l\'appareil
+</string>
+    <string name="fav_home_remove_both_keep_fav">
+Supprimer des deux (conserver comme favori uniquement)
+</string>
+    <string name="fav_main_menu_removed_toast">
+Supprimé du menu principal de l\'UFM
+</string>
+    <string name="fav_both_removed_toast">
+Supprimé du menu principal de l\'UFM et de l\'écran d\'accueil de l\'appareil
+</string>
 
     <!-- Custom Open With Resolver & Chooser -->
     <string name="open_with_title">
@@ -20674,6 +20746,53 @@ CD+G
 </string>
     <string name="player_lyrics_load_external_cdg">
 Charger les paroles externes (.lrc / .cdg)
+</string>
+
+    <!-- Playback Error Recovery & Auto-Skip -->
+    <string name="playback_error_dialog_title">
+Erreur de lecture
+</string>
+    <string name="playback_error_category_source">
+Erreur de lecture source/réseau
+</string>
+    <string name="playback_error_category_codec">
+Codec audio ou vidéo non pris en charge
+</string>
+    <string name="playback_error_category_container">
+Erreur de conteneur/format
+</string>
+    <string name="playback_error_category_unknown">
+Erreur de lecture
+</string>
+    <string name="playback_error_btn_retry">
+Réessayer
+</string>
+    <string name="playback_error_btn_software">
+Mode logiciel
+</string>
+    <string name="playback_error_btn_open_with">
+Ouvrir avec
+</string>
+    <string name="playback_error_btn_skip_next">
+Passer suivant
+</string>
+    <string name="playback_error_btn_close">
+Fermer
+</string>
+    <string name="playback_error_no_external_player">
+Aucun lecteur vidéo externe compatible trouvé sur cet appareil.
+</string>
+    <string name="playback_error_auto_skipped">
+%1$s ignoré (%2$s)
+</string>
+    <string name="playback_error_trying_software">
+Essayer le décodage logiciel…
+</string>
+    <string name="settings_auto_skip_on_error_title">
+Saut automatique en cas d\'erreur de lecture
+</string>
+    <string name="settings_auto_skip_on_error_summary">
+Passer automatiquement à l\'élément suivant de la liste de lecture lorsqu\'un fichier ne parvient pas à être lu, au lieu d\'afficher une boîte de dialogue d\'erreur
 </string>
 </resources>
 

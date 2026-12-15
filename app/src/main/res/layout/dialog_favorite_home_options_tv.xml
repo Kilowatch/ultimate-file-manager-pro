@@ -53,56 +53,106 @@
         android:layout_marginBottom="26dp"
         tools:text="My Favorite Folder" />
 
-    <!-- Button 1: Remove from home screen -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnRemoveFromHome"
-        style="@style/Widget.Material3.Button"
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:text="@string/fav_home_remove_shortcut"
-        android:background="@drawable/selector_tv_button_yellow"
-        app:backgroundTint="@null"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:textColor="@color/tv_button_text_selector"
-        android:textSize="15sp"
-        android:fontFamily="sans-serif-bold"
-        android:focusable="true"
-        android:textAllCaps="false"
-        android:layout_marginBottom="12dp" />
+        android:layout_height="wrap_content"
+        android:scrollbars="vertical"
+        android:fadeScrollbars="true"
+        android:fillViewport="true">
 
-    <!-- Button 2: Delete favorite -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnDeleteFavorite"
-        style="@style/Widget.Material3.Button"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:text="@string/fav_home_delete_favorite"
-        android:background="@drawable/bg_tv_btn_delete_selector"
-        app:backgroundTint="@null"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:textColor="@android:color/white"
-        android:textSize="15sp"
-        android:fontFamily="sans-serif-bold"
-        android:focusable="true"
-        android:textAllCaps="false"
-        android:layout_marginBottom="12dp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-    <!-- Button 3: Cancel -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnCancel"
-        style="@style/Widget.Material3.Button"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:text="@string/cancel"
-        android:background="@drawable/selector_tv_button"
-        app:backgroundTint="@null"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:textColor="@color/tv_button_text_selector"
-        android:textSize="15sp"
-        android:focusable="true"
-        android:textAllCaps="false" />
+            <!-- Button 1: Remove from UFM Main Menu -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRemoveFromMainMenu"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="@string/fav_home_remove_main_menu"
+                android:background="@drawable/selector_tv_button_yellow"
+                app:backgroundTint="@null"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textColor="@color/tv_button_text_selector"
+                android:textSize="15sp"
+                android:fontFamily="sans-serif-bold"
+                android:focusable="true"
+                android:textAllCaps="false"
+                android:layout_marginBottom="12dp" />
+
+            <!-- Button 2: Remove from Device Home Screen -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRemoveFromHome"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="@string/fav_home_remove_device_home"
+                android:background="@drawable/selector_tv_button_yellow"
+                app:backgroundTint="@null"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textColor="@color/tv_button_text_selector"
+                android:textSize="15sp"
+                android:fontFamily="sans-serif-bold"
+                android:focusable="true"
+                android:textAllCaps="false"
+                android:layout_marginBottom="12dp" />
+
+            <!-- Button 3: Remove from both (keep as Favorite only) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRemoveFromBoth"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="@string/fav_home_remove_both_keep_fav"
+                android:background="@drawable/selector_tv_button"
+                app:backgroundTint="@null"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textColor="@color/tv_button_text_selector"
+                android:textSize="15sp"
+                android:fontFamily="sans-serif-bold"
+                android:focusable="true"
+                android:textAllCaps="false"
+                android:layout_marginBottom="12dp" />
+
+            <!-- Button 4: Delete favorite -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDeleteFavorite"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="@string/fav_home_delete_favorite"
+                android:background="@drawable/selector_tv_button_danger"
+                app:backgroundTint="@null"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textColor="@android:color/white"
+                android:textSize="15sp"
+                android:fontFamily="sans-serif-bold"
+                android:focusable="true"
+                android:textAllCaps="false"
+                android:layout_marginBottom="12dp" />
+
+            <!-- Button 5: Cancel -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancel"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="@string/cancel"
+                android:background="@drawable/selector_tv_button"
+                app:backgroundTint="@null"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textColor="@color/tv_button_text_selector"
+                android:textSize="15sp"
+                android:focusable="true"
+                android:textAllCaps="false" />
+        </LinearLayout>
+    </ScrollView>
 
 </LinearLayout>

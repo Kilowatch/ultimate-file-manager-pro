@@ -28,6 +28,7 @@ class BookmarkWidgetProvider : AppWidgetProvider() {
         const val ACTION_OPEN_APP     = "za.kilowatch.ultimatefilemanager.widget.ACTION_OPEN_APP"
 
         // Extras carried in the fill-in intent from each list row
+        const val EXTRA_FAV_ID         = "widget_fav_id"
         const val EXTRA_FAV_PATH       = "widget_fav_path"
         const val EXTRA_FAV_IS_FOLDER  = "widget_fav_is_folder"
         const val EXTRA_FAV_IS_NETWORK = "widget_fav_is_network"
@@ -124,20 +125,39 @@ class BookmarkWidgetProvider : AppWidgetProvider() {
             }
 
             ACTION_OPEN_BOOKMARK -> {
-                val path      = intent.getStringExtra(EXTRA_FAV_PATH)      ?: return
-                val isFolder  = intent.getBooleanExtra(EXTRA_FAV_IS_FOLDER,  true)
-                val isNetwork = intent.getBooleanExtra(EXTRA_FAV_IS_NETWORK, false)
-                val shareId   = intent.getStringExtra(EXTRA_FAV_SHARE_ID)
-                val label     = intent.getStringExtra(EXTRA_FAV_LABEL)      ?: ""
+                val favId   = intent.getStringExtra(EXTRA_FAV_ID)
+                val rawPath = intent.getStringExtra(EXTRA_FAV_PATH)
+                val savedFav = za.kilowatch.ultimatefilemanager.settings.FavoritesManager.getFavorites(context)
+                    .firstOrNull { (!favId.isNullOrEmpty() && it.id == favId) || (!rawPath.isNullOrEmpty() && it.path == rawPath) }
+                    ?: return
+
+                val path      = savedFav.path
+                val isFolder  = savedFav.isFolder
+                val isNetwork = savedFav.isNetwork
+                val shareId   = savedFav.shareId
+
+                if (!isNetwork && !za.kilowatch.ultimatefilemanager.settings.FavoritesManager.isSafeLocalFavoritePath(context, path)) {
+                    return
+                }
 
                 val target: Intent = when {
                     // ── Network folder ──
                     isNetwork && isFolder -> {
                         if (shareId == null) return
+                        val resolvedLabel = za.kilowatch.ultimatefilemanager.settings.FavoritesManager.resolveStorageLabelForFavorite(
+                            context, path, true, shareId
+                        )
+                        val isTvPaired = shareId.startsWith("tv_")
+                        val isOnline = !isTvPaired && za.kilowatch.ultimatefilemanager.network.OnlineStorageRepository.getInstance(context).getById(shareId) != null
                         Intent(context, NetworkBrowserActivity::class.java).apply {
-                            putExtra(NetworkBrowserActivity.EXTRA_SHARE_ID,      shareId)
+                            if (isTvPaired) {
+                                putExtra(NetworkBrowserActivity.EXTRA_PAIRED_DEVICE_ID, shareId.removePrefix("tv_"))
+                            } else {
+                                putExtra(NetworkBrowserActivity.EXTRA_SHARE_ID, shareId)
+                                if (isOnline) putExtra("isOnlineStorage", true)
+                            }
                             putExtra(NetworkBrowserActivity.EXTRA_INITIAL_PATH,  path)
-                            putExtra(NetworkBrowserActivity.EXTRA_STORAGE_LABEL, label)
+                            putExtra(NetworkBrowserActivity.EXTRA_STORAGE_LABEL, resolvedLabel)
                         }
                     }
 
@@ -146,22 +166,35 @@ class BookmarkWidgetProvider : AppWidgetProvider() {
                         if (shareId == null) return
                         val parentPath = path.substringBeforeLast("/", "")
                         val fileName   = path.substringAfterLast("/")
+                        val resolvedLabel = za.kilowatch.ultimatefilemanager.settings.FavoritesManager.resolveStorageLabelForFavorite(
+                            context, path, true, shareId
+                        )
+                        val isTvPaired = shareId.startsWith("tv_")
+                        val isOnline = !isTvPaired && za.kilowatch.ultimatefilemanager.network.OnlineStorageRepository.getInstance(context).getById(shareId) != null
                         Intent(context, NetworkBrowserActivity::class.java).apply {
-                            putExtra(NetworkBrowserActivity.EXTRA_SHARE_ID,       shareId)
+                            if (isTvPaired) {
+                                putExtra(NetworkBrowserActivity.EXTRA_PAIRED_DEVICE_ID, shareId.removePrefix("tv_"))
+                            } else {
+                                putExtra(NetworkBrowserActivity.EXTRA_SHARE_ID, shareId)
+                                if (isOnline) putExtra("isOnlineStorage", true)
+                            }
                             putExtra(NetworkBrowserActivity.EXTRA_INITIAL_PATH,   parentPath)
                             putExtra(NetworkBrowserActivity.EXTRA_OPEN_FILE_PATH, path)
                             putExtra(NetworkBrowserActivity.EXTRA_OPEN_FILE_NAME, fileName)
-                            putExtra(NetworkBrowserActivity.EXTRA_STORAGE_LABEL,  label)
+                            putExtra(NetworkBrowserActivity.EXTRA_STORAGE_LABEL,  resolvedLabel)
                         }
                     }
 
                     // ── Local folder ──
                     isFolder -> {
                         val (sid, stype, volumeRoot) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(path)
+                        val resolvedLabel = za.kilowatch.ultimatefilemanager.settings.FavoritesManager.resolveStorageLabelForFavorite(
+                            context, path, false, null
+                        )
                         Intent(context, FileBrowserActivity::class.java).apply {
                             putExtra(FileBrowserActivity.EXTRA_MOUNT_PATH,     volumeRoot)
                             putExtra(FileBrowserActivity.EXTRA_INITIAL_PATH,   path)
-                            putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL,  label)
+                            putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL,  resolvedLabel)
                             putExtra(FileBrowserActivity.EXTRA_STORAGE_ID,     sid)
                             putExtra(FileBrowserActivity.EXTRA_STORAGE_TYPE,   stype)
                         }
@@ -171,10 +204,13 @@ class BookmarkWidgetProvider : AppWidgetProvider() {
                     else -> {
                         val parentPath = File(path).parent ?: path
                         val (sid, stype, volumeRoot) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(parentPath)
+                        val resolvedLabel = za.kilowatch.ultimatefilemanager.settings.FavoritesManager.resolveStorageLabelForFavorite(
+                            context, parentPath, false, null
+                        )
                         Intent(context, FileBrowserActivity::class.java).apply {
                             putExtra(FileBrowserActivity.EXTRA_MOUNT_PATH,    volumeRoot)
                             putExtra(FileBrowserActivity.EXTRA_INITIAL_PATH,  parentPath)
-                            putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL, label)
+                            putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL, resolvedLabel)
                             putExtra(FileBrowserActivity.EXTRA_FOCUS_PATH,    path)
                             putExtra(FileBrowserActivity.EXTRA_STORAGE_ID,    sid)
                             putExtra(FileBrowserActivity.EXTRA_STORAGE_TYPE,  stype)

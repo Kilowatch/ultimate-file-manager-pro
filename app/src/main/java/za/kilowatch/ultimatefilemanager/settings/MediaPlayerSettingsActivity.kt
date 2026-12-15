@@ -49,6 +49,7 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
     private var switchSideBySideVideoShowControlsOnRepeat: SwitchMaterial? = null
     private var txtSideBySideVideoShowControlsOnRepeatSubtitle: TextView? = null
     private var switchAutoplayNext: SwitchMaterial? = null
+    private var switchAutoSkipOnError: SwitchMaterial? = null
     private var txtAutoplayNextSubtitle: TextView? = null
     private var switchBackgroundVideoMode: SwitchMaterial? = null
     private var txtBackgroundVideoSubtitle: TextView? = null
@@ -167,6 +168,13 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
             updateAutoplayNextSubtitle(enabled)
             card.setOnClickListener { toggleAutoplayNext() }
             switchAutoplayNext?.setOnCheckedChangeListener(null)
+        }
+
+        findViewById<View>(R.id.cardAutoSkipOnError)?.let { card ->
+            switchAutoSkipOnError = findViewById(R.id.switchAutoSkipOnError)
+            switchAutoSkipOnError?.isChecked = PlayerPreferencesManager.isAutoSkipOnErrorEnabled(this)
+            card.setOnClickListener { toggleAutoSkipOnError() }
+            switchAutoSkipOnError?.setOnCheckedChangeListener(null)
         }
 
         findViewById<View>(R.id.cardBackgroundVideoMode)?.let { card ->
@@ -319,6 +327,8 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
         switchAutoplayNext?.isChecked = autoplay
         updateAutoplayNextSubtitle(autoplay)
 
+        switchAutoSkipOnError?.isChecked = PlayerPreferencesManager.isAutoSkipOnErrorEnabled(this)
+
         val bgMode = PlayerPreferencesManager.getBackgroundVideoMode(this)
         switchBackgroundVideoMode?.isChecked = bgMode == BackgroundVideoMode.PIP
         updateBackgroundVideoSubtitle(bgMode)
@@ -375,6 +385,13 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
         } else {
             getString(R.string.settings_side_by_side_video_show_controls_on_repeat_subtitle_off)
         }
+    }
+
+    private fun toggleAutoSkipOnError() {
+        val sw = switchAutoSkipOnError ?: return
+        val next = !sw.isChecked
+        sw.isChecked = next
+        PlayerPreferencesManager.setAutoSkipOnErrorEnabled(this, next)
     }
 
     private fun toggleAutoplayNext() {

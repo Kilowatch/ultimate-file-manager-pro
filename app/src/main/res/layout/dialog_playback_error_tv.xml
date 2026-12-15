@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    TV Playback Error Recovery Dialog — UFMStandard Glass with D-pad Focus & Frosted Unfocused Readability
+-->
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="650dp"
+    android:layout_height="wrap_content"
+    android:fillViewport="true"
+    android:scrollbars="vertical"
+    android:fadeScrollbars="true"
+    android:background="@drawable/bg_dialog_glass">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="28dp"
+    android:gravity="center_horizontal">
+
+    <!-- Header Icon Badge -->
+    <ImageView
+        android:id="@+id/imgHeroIcon"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:src="@drawable/ic_warning"
+        app:tint="@color/tv_accent"
+        android:layout_marginBottom="10dp"
+        android:importantForAccessibility="no" />
+
+    <!-- Title -->
+    <TextView
+        android:id="@+id/txtTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:text="@string/playback_error_dialog_title"
+        android:textColor="@color/tv_text_primary"
+        android:textSize="22sp"
+        android:fontFamily="sans-serif-black"
+        android:textAlignment="center"
+        android:layout_marginBottom="6dp" />
+
+    <!-- Plain-Language Error Category -->
+    <TextView
+        android:id="@+id/txtErrorCategory"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/tv_text_primary"
+        android:textSize="16sp"
+        android:fontFamily="sans-serif-medium"
+        android:textAlignment="center"
+        android:layout_marginBottom="4dp"
+        tools:text="Source / Network Read Error" />
+
+    <!-- File Name -->
+    <TextView
+        android:id="@+id/txtFileName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/tv_text_secondary"
+        android:textSize="14sp"
+        android:textAlignment="center"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:layout_marginBottom="8dp"
+        tools:text="Movie.2026.1080p.mkv" />
+
+    <!-- Secondary Technical Detail -->
+    <TextView
+        android:id="@+id/txtTechnicalDetail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/tv_text_secondary"
+        android:textSize="12.5sp"
+        android:textAlignment="center"
+        android:maxLines="3"
+        android:ellipsize="end"
+        android:layout_marginBottom="22dp"
+        tools:text="ExoPlaybackException: UnrecognizedInputFormatException" />
+
+    <!-- Primary Row: Retry, Software Mode, Open With -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginBottom="10dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRetry"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="@string/playback_error_btn_retry"
+            android:background="@drawable/selector_tv_button_yellow"
+            app:backgroundTint="@null"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:textColor="@color/tv_button_text_selector"
+            android:textSize="15sp"
+            android:fontFamily="sans-serif-bold"
+            android:focusable="true"
+            android:textAllCaps="false"
+            android:nextFocusDown="@id/btnClose"
+            android:nextFocusRight="@id/btnRetrySoftware"
+            android:layout_marginEnd="10dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRetrySoftware"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="@string/playback_error_btn_software"
+            android:background="@drawable/selector_tv_button"
+            app:backgroundTint="@null"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:textColor="@color/tv_button_text_selector"
+            android:textSize="14.5sp"
+            android:focusable="true"
+            android:textAllCaps="false"
+            android:nextFocusLeft="@id/btnRetry"
+            android:nextFocusRight="@id/btnOpenWith"
+            android:nextFocusDown="@id/btnClose"
+            android:layout_marginEnd="10dp"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOpenWith"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="@string/playback_error_btn_open_with"
+            android:background="@drawable/selector_tv_button"
+            app:backgroundTint="@null"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:textColor="@color/tv_button_text_selector"
+            android:textSize="14.5sp"
+            android:focusable="true"
+            android:textAllCaps="false"
+            android:nextFocusLeft="@id/btnRetrySoftware"
+            android:nextFocusDown="@id/btnClose" />
+    </LinearLayout>
+
+    <!-- Secondary Row: Skip Next, Close -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSkipNext"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="@string/playback_error_btn_skip_next"
+            android:background="@drawable/selector_tv_button"
+            app:backgroundTint="@null"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:textColor="@color/tv_button_text_selector"
+            android:textSize="14.5sp"
+            android:focusable="true"
+            android:textAllCaps="false"
+            android:nextFocusUp="@id/btnRetry"
+            android:nextFocusRight="@id/btnClose"
+            android:layout_marginEnd="10dp"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnClose"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="@string/playback_error_btn_close"
+            android:background="@drawable/selector_tv_button"
+            app:backgroundTint="@null"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:textColor="@color/tv_button_text_selector"
+            android:textSize="14.5sp"
+            android:focusable="true"
+            android:textAllCaps="false"
+            android:nextFocusUp="@id/btnRetry"
+            android:nextFocusLeft="@id/btnSkipNext" />
+    </LinearLayout>
+
+</LinearLayout>
+</ScrollView>

@@ -70,25 +70,41 @@
                 android:ellipsize="middle"
                 android:layout_marginTop="2dp"
                 tools:text="/storage/emulated/0/Download" />
+
+            <TextView
+                android:id="@+id/txtDestinationBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_btn_icon_frosted"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:textColor="?attr/colorPrimary"
+                android:textSize="11sp"
+                android:fontFamily="sans-serif-medium"
+                android:layout_marginTop="6dp"
+                tools:text="UFM Main Menu" />
         </LinearLayout>
 
         <!-- Frosted Danger Delete Action Button -->
         <FrameLayout
             android:id="@+id/btnDeleteContainer"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/bg_btn_icon_danger"
             android:clickable="true"
-            android:focusable="true">
+            android:focusable="true"
+            android:contentDescription="@string/remove_favorite">
 
             <ImageView
                 android:id="@+id/btnDelete"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_delete"
                 app:tint="?attr/ufmDenied"
-                android:contentDescription="@string/remove_favorite" />
+                android:importantForAccessibility="no" />
         </FrameLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

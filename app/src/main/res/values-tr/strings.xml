@@ -2760,6 +2760,9 @@ Arşivler
     <string name="filter_apks">
 APK\'lar
 </string>
+    <string name="filter_favorites">
+Favoriler
+</string>
     <string name="filter_date_title">
 Değiştirilme Tarihi
 </string>
@@ -17328,6 +17331,75 @@ Ana ekranınıza yerleştirmek için bir sürücü veya favori seçin
     <string name="create_shortcut_empty">
 Kullanılabilir sürücü veya favori yok
 </string>
+    <string name="fav_dest_section_title">
+Bu favori nerede görünmeli?
+</string>
+    <string name="fav_dest_none_title">
+Yalnızca favori (Yok)
+</string>
+    <string name="fav_dest_none_desc">
+Herhangi bir ana ekrana eklemeden favori olarak kaydedin
+</string>
+    <string name="fav_dest_main_menu_title">
+UFM Ana Menüsü
+</string>
+    <string name="fav_dest_main_menu_desc">
+UFM\'nin uygulama içi Ana Menüsünde kutucuk olarak göster
+</string>
+    <string name="fav_dest_device_home_title">
+Cihaz Ana Ekranı
+</string>
+    <string name="fav_dest_device_home_desc_mobile">
+Android ana ekranınıza bir kısayol sabitleme
+</string>
+    <string name="fav_dest_device_home_desc_tv">
+Android TV ana kanalınıza ekleyin
+</string>
+    <string name="fav_dest_both_title">
+İkisi birden
+</string>
+    <string name="fav_dest_both_desc_mobile">
+UFM Ana Menüsüne ekleyin ve Android ana ekranınıza sabitleyin
+</string>
+    <string name="fav_dest_both_desc_tv">
+UFM Ana Menüsüne ve Android TV ana kanalına ekle
+</string>
+    <string name="fav_dest_picker_title">
+Favori Destinasyon
+</string>
+    <string name="fav_dest_picker_save">
+Kaydetmek
+</string>
+    <string name="fav_dest_updated_toast">
+Favori varış noktası güncellendi
+</string>
+    <string name="fav_badge_none">
+Yalnızca favori
+</string>
+    <string name="fav_badge_main_menu">
+UFM Ana Menüsü
+</string>
+    <string name="fav_badge_device_home">
+Cihaz Ana Sayfası
+</string>
+    <string name="fav_badge_both">
+İkisi birden
+</string>
+    <string name="fav_home_remove_main_menu">
+UFM Ana Menüsünden Kaldır
+</string>
+    <string name="fav_home_remove_device_home">
+Cihaz Ana Ekranından Kaldır
+</string>
+    <string name="fav_home_remove_both_keep_fav">
+Her ikisinden de kaldır (yalnızca Favori olarak tut)
+</string>
+    <string name="fav_main_menu_removed_toast">
+UFM Ana Menüsünden kaldırıldı
+</string>
+    <string name="fav_both_removed_toast">
+UFM Ana Menüsünden ve Cihaz Ana Ekranından kaldırıldı
+</string>
 
     <!-- Custom Open With Resolver & Chooser -->
     <string name="open_with_title">
@@ -20698,6 +20770,53 @@ CD+G
 </string>
     <string name="player_lyrics_load_external_cdg">
 Harici şarkı sözlerini yükle (.lrc / .cdg)
+</string>
+
+    <!-- Playback Error Recovery & Auto-Skip -->
+    <string name="playback_error_dialog_title">
+Oynatma Hatası
+</string>
+    <string name="playback_error_category_source">
+Kaynak / Ağ Okuma Hatası
+</string>
+    <string name="playback_error_category_codec">
+Desteklenmeyen Ses veya Video Codec Bileşeni
+</string>
+    <string name="playback_error_category_container">
+Kapsayıcı / Format Hatası
+</string>
+    <string name="playback_error_category_unknown">
+Oynatma Hatası
+</string>
+    <string name="playback_error_btn_retry">
+Yeniden dene
+</string>
+    <string name="playback_error_btn_software">
+Yazılım Modu
+</string>
+    <string name="playback_error_btn_open_with">
+Birlikte Aç
+</string>
+    <string name="playback_error_btn_skip_next">
+Sonrakini Atla
+</string>
+    <string name="playback_error_btn_close">
+Kapalı
+</string>
+    <string name="playback_error_no_external_player">
+Bu cihazda uyumlu bir harici video oynatıcı bulunamadı.
+</string>
+    <string name="playback_error_auto_skipped">
+%1$s atlandı (%2$s)
+</string>
+    <string name="playback_error_trying_software">
+Yazılım kod çözme deneniyor…
+</string>
+    <string name="settings_auto_skip_on_error_title">
+Oynatmada otomatik atlama hatası
+</string>
+    <string name="settings_auto_skip_on_error_summary">
+Bir dosya oynatılamadığında hata iletişim kutusu göstermek yerine otomatik olarak bir sonraki çalma listesi öğesine atlayın
 </string>
 </resources>
 

@@ -239,9 +239,13 @@ class UFMPlaybackService : Service() {
         fun onQueueChanged(queue: List<QueueItem>)
         fun onTracksChanged(tracks: androidx.media3.common.Tracks) {}
         fun onError(error: String)
+        fun onPlaybackError(errorMessage: String, errorCode: Int) {
+            onError(errorMessage)
+        }
     }
 
     private var playbackCallback: PlaybackCallback? = null
+    private var consecutiveErrorCount: Int = 0
 
     fun registerCallback(callback: PlaybackCallback) {
         playbackCallback = callback
@@ -609,7 +613,10 @@ class UFMPlaybackService : Service() {
                 .setPrioritizeTimeOverSizeThresholds(true)
                 .build()
 
+            val renderersFactory = androidx.media3.exoplayer.DefaultRenderersFactory(this)
+                .setEnableDecoderFallback(true)
             val newPlayer = ExoPlayer.Builder(this)
+                .setRenderersFactory(renderersFactory)
                 .setLoadControl(loadControl)
                 .build()
             player = newPlayer
@@ -798,6 +805,9 @@ class UFMPlaybackService : Service() {
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
+            if (isPlaying) {
+                consecutiveErrorCount = 0
+            }
             playbackCallback?.onPlaybackStateChanged(isPlaying, player?.playbackState ?: Player.STATE_IDLE, isCurrentLocal)
             if (isPlaying) {
                 acquireWakeLock()
@@ -809,30 +819,30 @@ class UFMPlaybackService : Service() {
         }
 
         override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
-            GoRoLog.e("UFMPlaybackService", "Player error: ${error.message}", error)
-            val currentItem = queueManager.currentItem
-            val isCinemaAudio = currentItem != null && (
-                za.kilowatch.ultimatefilemanager.media.FFmpegMediaHelper.isCinemaAudioExtension(
-                    currentItem.path.substringAfterLast('.', "")
-                ) || error.message?.contains("eac3", ignoreCase = true) == true
-                  || error.message?.contains("ac3", ignoreCase = true) == true
-                  || error.message?.contains("dts", ignoreCase = true) == true
-            )
-            val isDecoderError = error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_DECODER_INIT_FAILED
-                || error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_FAILED
-                || error.message?.contains("Decoder init failed", ignoreCase = true) == true
+            GoRoLog.e("UFMPlaybackService", "Player error (code=${error.errorCode}): ${error.message}", error)
+            val causeDetail = error.cause?.let { cause ->
+                cause.localizedMessage?.takeIf { it.isNotBlank() && it != error.localizedMessage }
+                    ?: cause.javaClass.simpleName
+            }
+            val detail = causeDetail
+                ?.let { "${error.localizedMessage ?: error.errorCodeName}: $it" }
+                ?: (error.localizedMessage ?: error.message ?: "Playback error")
 
-            playbackCallback?.onError(error.localizedMessage ?: "Playback error")
-
-            if (isCinemaAudio || isDecoderError) {
-                // Give activity opportunity to offer audio transcoding
+            val cb = playbackCallback
+            if (cb != null) {
+                // Delegate fallback, error dialog, or user-configured auto-skip to the bound Activity.
+                cb.onPlaybackError(detail, error.errorCode)
                 return
             }
 
-            // On network error or fatal error, try to skip to next
-            if (queueManager.size > 1) {
+            consecutiveErrorCount++
+            if (za.kilowatch.ultimatefilemanager.settings.PlayerPreferencesManager.isAutoSkipOnErrorEnabled(this@UFMPlaybackService) &&
+                queueManager.size > 1 &&
+                consecutiveErrorCount < queueManager.size
+            ) {
                 skipToNext()
             } else {
+                consecutiveErrorCount = 0
                 stopSelf()
             }
         }
@@ -846,10 +856,13 @@ class UFMPlaybackService : Service() {
         override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
             playbackCallback?.onTracksChanged(tracks)
             val audioGroups = tracks.groups.filter { it.type == androidx.media3.common.C.TRACK_TYPE_AUDIO }
-            if (audioGroups.isNotEmpty() && audioGroups.none { it.isTrackSupported(0) }) {
+            if (audioGroups.isNotEmpty() && audioGroups.none { group -> (0 until group.length).any { idx -> group.isTrackSupported(idx) } }) {
                 val format = audioGroups.first().getTrackFormat(0)
                 val mime = format.sampleMimeType ?: ""
-                playbackCallback?.onError("Unsupported audio codec: $mime")
+                playbackCallback?.onPlaybackError(
+                    "Unsupported audio codec: $mime",
+                    androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED
+                )
             }
         }
     }
@@ -1403,7 +1416,12 @@ class UFMPlaybackService : Service() {
     }
 
     private fun registerHeadsetPlugReceiver() {
-        registerReceiver(headsetReceiver, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
+        val filter = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(headsetReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(headsetReceiver, filter)
+        }
     }
 
     private fun unregisterHeadsetPlugReceiver() {

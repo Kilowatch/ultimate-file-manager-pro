@@ -1014,6 +1014,9 @@ Z → A
     <string name="filter_documents">Dokumenty</string>
     <string name="filter_archives">Archiwa</string>
     <string name="filter_apks">Pliki APK</string>
+    <string name="filter_favorites">
+Ulubione
+</string>
     <string name="filter_date_title">Data modyfikacji</string>
     <string name="filter_date_any">Dowolna</string>
     <string name="filter_date_today">Dzisiaj</string>
@@ -6399,6 +6402,75 @@ Ustawienia gracza
     <string name="create_shortcut_title">Dodaj skrót do ekranu głównego</string>
     <string name="create_shortcut_subtitle">Wybierz dysk lub element z ulubionych do umieszczenia na ekranie głównym</string>
     <string name="create_shortcut_empty">Brak dostępnych dysków lub ulubionych</string>
+    <string name="fav_dest_section_title">
+Gdzie powinien pojawić się ten ulubieniec?
+</string>
+    <string name="fav_dest_none_title">
+Tylko ulubione (Brak)
+</string>
+    <string name="fav_dest_none_desc">
+Zapisz jako ulubione, nie dodając go do żadnego ekranu głównego
+</string>
+    <string name="fav_dest_main_menu_title">
+Menu główne UFM
+</string>
+    <string name="fav_dest_main_menu_desc">
+Pokaż jako kafelek w menu głównym aplikacji UFM
+</string>
+    <string name="fav_dest_device_home_title">
+Ekran główny urządzenia
+</string>
+    <string name="fav_dest_device_home_desc_mobile">
+Przypnij skrót do ekranu głównego Androida
+</string>
+    <string name="fav_dest_device_home_desc_tv">
+Dodaj do swojego kanału domowego Android TV
+</string>
+    <string name="fav_dest_both_title">
+Obydwa
+</string>
+    <string name="fav_dest_both_desc_mobile">
+Dodaj do menu głównego UFM i przypnij do ekranu głównego Androida
+</string>
+    <string name="fav_dest_both_desc_tv">
+Dodaj do menu głównego UFM i kanału domowego Android TV
+</string>
+    <string name="fav_dest_picker_title">
+Ulubione miejsce docelowe
+</string>
+    <string name="fav_dest_picker_save">
+Ratować
+</string>
+    <string name="fav_dest_updated_toast">
+Zaktualizowano ulubione miejsce docelowe
+</string>
+    <string name="fav_badge_none">
+Tylko ulubiony
+</string>
+    <string name="fav_badge_main_menu">
+Menu główne UFM
+</string>
+    <string name="fav_badge_device_home">
+Strona główna urządzenia
+</string>
+    <string name="fav_badge_both">
+Obydwa
+</string>
+    <string name="fav_home_remove_main_menu">
+Usuń z głównego menu UFM
+</string>
+    <string name="fav_home_remove_device_home">
+Usuń z ekranu głównego urządzenia
+</string>
+    <string name="fav_home_remove_both_keep_fav">
+Usuń z obu (zachowaj tylko jako Ulubione)
+</string>
+    <string name="fav_main_menu_removed_toast">
+Usunięto z głównego menu UFM
+</string>
+    <string name="fav_both_removed_toast">
+Usunięto z menu głównego UFM i ekranu głównego urządzenia
+</string>
 
     <!-- Custom Open With Resolver & Chooser -->
     <string name="open_with_title">Otwórz za pomocą</string>
@@ -8509,6 +8581,53 @@ CD+G
 </string>
     <string name="player_lyrics_load_external_cdg">
 Załaduj teksty zewnętrzne (.lrc / .cdg)
+</string>
+
+    <!-- Playback Error Recovery & Auto-Skip -->
+    <string name="playback_error_dialog_title">
+Błąd odtwarzania
+</string>
+    <string name="playback_error_category_source">
+Błąd odczytu źródła/sieci
+</string>
+    <string name="playback_error_category_codec">
+Nieobsługiwany kodek audio lub wideo
+</string>
+    <string name="playback_error_category_container">
+Błąd kontenera/formatu
+</string>
+    <string name="playback_error_category_unknown">
+Błąd odtwarzania
+</string>
+    <string name="playback_error_btn_retry">
+Spróbować ponownie
+</string>
+    <string name="playback_error_btn_software">
+Tryb oprogramowania
+</string>
+    <string name="playback_error_btn_open_with">
+Otwórz za pomocą
+</string>
+    <string name="playback_error_btn_skip_next">
+Pomiń Dalej
+</string>
+    <string name="playback_error_btn_close">
+Zamknąć
+</string>
+    <string name="playback_error_no_external_player">
+Na tym urządzeniu nie znaleziono kompatybilnego zewnętrznego odtwarzacza wideo.
+</string>
+    <string name="playback_error_auto_skipped">
+Pominięte %1$s (%2$s)
+</string>
+    <string name="playback_error_trying_software">
+Próbuję dekodować programowo…
+</string>
+    <string name="settings_auto_skip_on_error_title">
+Automatyczne pomijanie w przypadku błędu odtwarzania
+</string>
+    <string name="settings_auto_skip_on_error_summary">
+Automatycznie przechodź do następnego elementu listy odtwarzania, gdy plik nie zostanie odtworzony, zamiast wyświetlać okno dialogowe błędu
 </string>
 </resources>
 

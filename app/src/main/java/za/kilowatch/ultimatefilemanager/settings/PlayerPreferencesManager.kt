@@ -388,6 +388,7 @@ object PlayerPreferencesManager {
     private const val KEY_LYRICS_ENABLED = "player_lyrics_enabled"
     private const val KEY_LYRICS_TEXT_SIZE = "player_lyrics_text_size"
     private const val KEY_LYRICS_OFFSET_MS = "player_lyrics_offset_ms"
+    private const val KEY_AUTO_SKIP_ON_ERROR = "auto_skip_on_error"
 
     const val LYRICS_SIZE_SMALL = 0
     const val LYRICS_SIZE_MEDIUM = 1
@@ -644,5 +645,16 @@ object PlayerPreferencesManager {
     fun setLyricsOffsetMs(context: Context, offsetMs: Long) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putLong(KEY_LYRICS_OFFSET_MS, offsetMs.coerceIn(-10_000L, 10_000L)).apply()
+    }
+
+    /** Whether unrecoverable playlist playback errors auto-skip (default false: pause and show error dialog). */
+    fun isAutoSkipOnErrorEnabled(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_AUTO_SKIP_ON_ERROR, false)
+    }
+
+    fun setAutoSkipOnErrorEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_AUTO_SKIP_ON_ERROR, enabled).apply()
     }
 }

@@ -2748,6 +2748,9 @@ Archivi
     <string name="filter_apks">
 APK
 </string>
+    <string name="filter_favorites">
+Preferiti
+</string>
     <string name="filter_date_title">
 Data modificata
 </string>
@@ -17278,6 +17281,75 @@ Seleziona un\'unità o un preferito da inserire nella schermata iniziale
     <string name="create_shortcut_empty">
 Nessuna unità o preferito disponibile
 </string>
+    <string name="fav_dest_section_title">
+Dove dovrebbe apparire questo preferito?
+</string>
+    <string name="fav_dest_none_title">
+Solo preferiti (nessuno)
+</string>
+    <string name="fav_dest_none_desc">
+Salva come preferito senza aggiungerlo a nessuna schermata iniziale
+</string>
+    <string name="fav_dest_main_menu_title">
+Menù principale UFM
+</string>
+    <string name="fav_dest_main_menu_desc">
+Mostra come riquadro nel menu principale in-app di UFM
+</string>
+    <string name="fav_dest_device_home_title">
+Schermata iniziale del dispositivo
+</string>
+    <string name="fav_dest_device_home_desc_mobile">
+Aggiungi un collegamento alla schermata iniziale di Android
+</string>
+    <string name="fav_dest_device_home_desc_tv">
+Aggiungi al tuo canale domestico Android TV
+</string>
+    <string name="fav_dest_both_title">
+Entrambi
+</string>
+    <string name="fav_dest_both_desc_mobile">
+Aggiungi al menu principale UFM e aggiungilo alla schermata iniziale di Android
+</string>
+    <string name="fav_dest_both_desc_tv">
+Aggiungi al menu principale UFM e al canale home di Android TV
+</string>
+    <string name="fav_dest_picker_title">
+Destinazione preferita
+</string>
+    <string name="fav_dest_picker_save">
+Salva
+</string>
+    <string name="fav_dest_updated_toast">
+Destinazione preferita aggiornata
+</string>
+    <string name="fav_badge_none">
+Solo preferito
+</string>
+    <string name="fav_badge_main_menu">
+Menù principale UFM
+</string>
+    <string name="fav_badge_device_home">
+Dispositivo Home
+</string>
+    <string name="fav_badge_both">
+Entrambi
+</string>
+    <string name="fav_home_remove_main_menu">
+Rimuovi dal menu principale UFM
+</string>
+    <string name="fav_home_remove_device_home">
+Rimuovi dalla schermata iniziale del dispositivo
+</string>
+    <string name="fav_home_remove_both_keep_fav">
+Rimuovi da entrambi (mantieni solo come preferito)
+</string>
+    <string name="fav_main_menu_removed_toast">
+Rimosso dal menu principale UFM
+</string>
+    <string name="fav_both_removed_toast">
+Rimosso dal menu principale UFM e dalla schermata iniziale del dispositivo
+</string>
 
     <!-- Custom Open With Resolver & Chooser -->
     <string name="open_with_title">
@@ -20648,6 +20720,53 @@ CD+G
 </string>
     <string name="player_lyrics_load_external_cdg">
 Carica testi esterni (.lrc / .cdg)
+</string>
+
+    <!-- Playback Error Recovery & Auto-Skip -->
+    <string name="playback_error_dialog_title">
+Errore di riproduzione
+</string>
+    <string name="playback_error_category_source">
+Errore di lettura origine/rete
+</string>
+    <string name="playback_error_category_codec">
+Codec audio o video non supportato
+</string>
+    <string name="playback_error_category_container">
+Errore contenitore/formato
+</string>
+    <string name="playback_error_category_unknown">
+Errore di riproduzione
+</string>
+    <string name="playback_error_btn_retry">
+Riprova
+</string>
+    <string name="playback_error_btn_software">
+Modalità software
+</string>
+    <string name="playback_error_btn_open_with">
+Apri con
+</string>
+    <string name="playback_error_btn_skip_next">
+Salta successivo
+</string>
+    <string name="playback_error_btn_close">
+Vicino
+</string>
+    <string name="playback_error_no_external_player">
+Nessun lettore video esterno compatibile trovato su questo dispositivo.
+</string>
+    <string name="playback_error_auto_skipped">
+Saltato %1$s (%2$s)
+</string>
+    <string name="playback_error_trying_software">
+Prova della decodifica software...
+</string>
+    <string name="settings_auto_skip_on_error_title">
+Salta automaticamente in caso di errore di riproduzione
+</string>
+    <string name="settings_auto_skip_on_error_summary">
+Passa automaticamente all\'elemento successivo della playlist quando un file non viene riprodotto, invece di mostrare una finestra di dialogo di errore
 </string>
 </resources>
 

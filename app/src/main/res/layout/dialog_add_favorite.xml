@@ -19,7 +19,7 @@
         android:layout_height="48dp"
         android:layout_gravity="center_horizontal"
         android:background="@drawable/bg_btn_icon_frosted"
-        android:layout_marginBottom="14dp">
+        android:layout_marginBottom="12dp">
 
         <ImageView
             android:id="@+id/imgHeroIcon"
@@ -54,7 +54,7 @@
         android:textAlignment="center"
         android:singleLine="true"
         android:ellipsize="middle"
-        android:layout_marginBottom="18dp"
+        android:layout_marginBottom="16dp"
         tools:text="/storage/emulated/0/Documents" />
 
     <!-- Text Input -->
@@ -70,7 +70,7 @@
         app:boxCornerRadiusBottomEnd="12dp"
         app:boxStrokeColor="?attr/colorPrimary"
         app:endIconMode="clear_text"
-        android:layout_marginBottom="22dp">
+        android:layout_marginBottom="14dp">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/edtFavoriteName"
@@ -84,41 +84,252 @@
             android:textSize="15sp" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- Add to home screen toggle row -->
-    <LinearLayout
-        android:id="@+id/rowAddToHomeScreen"
+    <!-- Destination Section Label -->
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginBottom="20dp"
-        android:background="?attr/selectableItemBackground"
-        android:clickable="true"
-        android:paddingStart="4dp"
-        android:paddingEnd="4dp">
+        android:text="@string/fav_dest_section_title"
+        android:textColor="@color/mobile_text_secondary"
+        android:textSize="12.5sp"
+        android:fontFamily="sans-serif-medium"
+        android:layout_marginBottom="8dp" />
 
-        <ImageView
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:src="@drawable/ic_star"
-            app:tint="?attr/colorPrimary"
-            android:layout_marginEnd="10dp"
-            android:importantForAccessibility="no" />
+    <!-- Scrollable Destination Option Cards -->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="vertical"
+        android:fadeScrollbars="true"
+        android:fillViewport="true"
+        android:layout_marginBottom="16dp">
 
-        <TextView
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/fav_home_add_shortcut"
-            android:textColor="@color/mobile_text_primary"
-            android:textSize="14sp" />
+            android:orientation="vertical">
 
-        <com.google.android.material.switchmaterial.SwitchMaterial
-            android:id="@+id/switchAddToHomeScreen"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:checked="false" />
-    </LinearLayout>
+            <!-- 1. Favorite only (None) -->
+            <LinearLayout
+                android:id="@+id/optFavNone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_reindex_option_card"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="12dp"
+                android:layout_marginBottom="8dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_star"
+                    app:tint="?attr/colorPrimary"
+                    android:layout_marginEnd="12dp"
+                    android:importantForAccessibility="no" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/fav_dest_none_title"
+                        android:textColor="@color/mobile_text_primary"
+                        android:textSize="14sp"
+                        android:fontFamily="sans-serif-bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/fav_dest_none_desc"
+                        android:textColor="@color/mobile_text_secondary"
+                        android:textSize="11.5sp"
+                        android:layout_marginTop="2dp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/imgCheckNone"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_check_circle"
+                    app:tint="?attr/colorPrimary"
+                    android:layout_marginStart="8dp"
+                    android:visibility="visible"
+                    android:importantForAccessibility="no" />
+            </LinearLayout>
+
+            <!-- 2. UFM Main Menu -->
+            <LinearLayout
+                android:id="@+id/optFavMainMenu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_reindex_option_card"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="12dp"
+                android:layout_marginBottom="8dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_home"
+                    app:tint="?attr/colorPrimary"
+                    android:layout_marginEnd="12dp"
+                    android:importantForAccessibility="no" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/fav_dest_main_menu_title"
+                        android:textColor="@color/mobile_text_primary"
+                        android:textSize="14sp"
+                        android:fontFamily="sans-serif-bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/fav_dest_main_menu_desc"
+                        android:textColor="@color/mobile_text_secondary"
+                        android:textSize="11.5sp"
+                        android:layout_marginTop="2dp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/imgCheckMainMenu"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_check_circle"
+                    app:tint="?attr/colorPrimary"
+                    android:layout_marginStart="8dp"
+                    android:visibility="gone"
+                    android:importantForAccessibility="no" />
+            </LinearLayout>
+
+            <!-- 3. Device Home Screen -->
+            <LinearLayout
+                android:id="@+id/optFavDeviceHome"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_reindex_option_card"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="12dp"
+                android:layout_marginBottom="8dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_wallpaper_home"
+                    app:tint="?attr/colorPrimary"
+                    android:layout_marginEnd="12dp"
+                    android:importantForAccessibility="no" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/fav_dest_device_home_title"
+                        android:textColor="@color/mobile_text_primary"
+                        android:textSize="14sp"
+                        android:fontFamily="sans-serif-bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/fav_dest_device_home_desc_mobile"
+                        android:textColor="@color/mobile_text_secondary"
+                        android:textSize="11.5sp"
+                        android:layout_marginTop="2dp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/imgCheckDeviceHome"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_check_circle"
+                    app:tint="?attr/colorPrimary"
+                    android:layout_marginStart="8dp"
+                    android:visibility="gone"
+                    android:importantForAccessibility="no" />
+            </LinearLayout>
+
+            <!-- 4. Both -->
+            <LinearLayout
+                android:id="@+id/optFavBoth"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_reindex_option_card"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="12dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_star"
+                    app:tint="?attr/colorPrimary"
+                    android:layout_marginEnd="12dp"
+                    android:importantForAccessibility="no" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/fav_dest_both_title"
+                        android:textColor="@color/mobile_text_primary"
+                        android:textSize="14sp"
+                        android:fontFamily="sans-serif-bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/fav_dest_both_desc_mobile"
+                        android:textColor="@color/mobile_text_secondary"
+                        android:textSize="11.5sp"
+                        android:layout_marginTop="2dp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/imgCheckBoth"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_check_circle"
+                    app:tint="?attr/colorPrimary"
+                    android:layout_marginStart="8dp"
+                    android:visibility="gone"
+                    android:importantForAccessibility="no" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
     <!-- Save Button -->
     <com.google.android.material.button.MaterialButton

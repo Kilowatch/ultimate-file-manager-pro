@@ -1,67 +1,55 @@
-# Code Review: TV Connection Stability, Standby Reliability & Cold-Launch Fallback
+# Code Review: Favorite Home Screen, Main Menu Visibility, Breadcrumb Fix & Sort/Filter Favorites (Issue #82)
 
 ## Summary
-Three parallel review passes audited all modified and newly created Kotlin, XML, and test files across the TV server/discovery, cold-launch fallback/multi-browser recovery, and UI/guidance/test layers. The architecture and root-cause fixes are sound, and no flavour overrides (`foss`, `tv`, `amazon`, `google`) are missed. However, the review uncovered **4 Critical** issues (including 3 compile errors and 1 `runBlocking` in production code), **15 Major** issues (concurrency/race conditions, missing `recyclerFiles` visibility restore on retry, main-thread `registerNetworkCallback`, and unit test gaps), and several **Minor** / **Suggestion** items.
-
----
+The implementation across the Favorites model, Main Menu tile filtering, breadcrumb label resolution, 4-option Favorite destination dialogs, Manage Favorites Settings UI, and Sort & Filter Favorites is structurally sound, keeps `android.util.Log` out of plain-JUnit paths, preserves backward compatibility for upgrading users, and avoids concrete Activity casts in Fragments. However, the 4-agent parallel audit uncovered **0 Critical** and **13 Major** findings (primarily around SMB server-mode path matching & shareId scoping in `FilterType.FAVORITES`, TV focus races/chip registration, `ManageFavoritesAdapter` `DiffUtil`/focus listener re-binding, `ManageFavoritesActivity` dialog lifecycle & Clear All cleanup, `dialog_favorite_home_options_tv.xml` danger button selector, and `BookmarkWidgetProvider` TV/online share extras), plus Minor and Suggestion items.
 
 ## Findings
 
 ### 🔴 Critical
-1. **[TvShareClient.kt:294,299]** Unresolved reference `targetShare` in `getXapkInstallStatus` — `getXapkInstallStatus` was not wrapped in `withRediscoveryRetry(share) { targetShare -> ... }`, causing a Kotlin compile error. — *Suggested fix: Wrap `getXapkInstallStatus` in `withRediscoveryRetry(share)` or use `share`.*
-2. **[WelcomeActivity.kt:539]** Unresolved `lifecycleScope` and `launch` references — `navigateToDefaultStartScreen()` calls `lifecycleScope.launch`, but neither `androidx.lifecycle.lifecycleScope` nor `kotlinx.coroutines.launch` is imported. — *Suggested fix: Add the missing imports.*
-3. **[LastLocationManager.kt:571-572]** Type mismatch `String?` passed to `TabSessionManager.saveSession(..., activeTabId: String)` — `activeId` is `String?` and is not smart-cast to non-null. — *Suggested fix: Use `reachableTabs.firstOrNull { it.id == activeId }?.id ?: reachableTabs.first().id`.*
-4. **[TvShareClient.kt:42]** `runBlocking` in production code (`resolveUpdatedShare`) — blocks the calling thread for up to 2000ms and ignores coroutine cancellation. — *Suggested fix: Use a non-coroutine blocking UDP resolve helper for synchronous `TvShareClient` callers, or convert callers to `suspend`.*
-
----
+*None.*
 
 ### 🟠 Major
-1. **[PairingServer.kt:488-571]** `GlobalScope.launch` and uncancelled UDP listener loop — `stop()` does not cancel a coroutine `Job`, so a suspended `delay(backoffMs)` lingers up to 5s. — *Suggested fix: Track a `Job` on a server-owned `CoroutineScope(SupervisorJob() + Dispatchers.IO)` and cancel it in `stop()`.*
-2. **[PairingServer.kt:471-486,569,574-581]** Race condition on `isListeningUdp` — unsynchronized check-then-act allows two concurrent UDP listeners to fight over port 8086. — *Suggested fix: Synchronize listener startup/teardown on a lock or single-threaded `Job` check.*
-3. **[UfmApplication.kt:891-897 & PairingServer.kt:82-84]** Resource leak if `PairingServer.startSecure()` throws — `PairingServer.init` starts the UDP listener immediately, and `ensurePairingServerRunning()` never calls `server.stop()` in `catch`. — *Suggested fix: Move `startUdpListener()` out of `init` into `startSecure()`, or call `server.stop()` in `catch`.*
-4. **[PairingServer.kt:57,201-207,300,328,334,383]** `activePin` is not thread-safe — mutated on caller thread and read/cleared on NanoHTTPD threads without `@Volatile`. — *Suggested fix: Mark `activePin` `@Volatile`.*
-5. **[TvServerForegroundService.kt:189,227-244]** Synchronous `registerNetworkCallback()` on main thread in `onCreate()` — synchronous binder call to `system_server` risks ANR on slow TVs. — *Suggested fix: Dispatch registration to a background thread with a lifecycle guard.*
-6. **[TvServerForegroundService.kt:190,202,217-225,236]** Unbounded raw `Thread` spawning in `revivePairingServerAsync()` — `onCreate`, `onStartCommand`, and `NetworkCallback.onAvailable` each spawn a new `Thread` without deduplication. — *Suggested fix: Use a single-thread executor or coalesced job.*
-7. **[PairingManager.kt:463-487]** Lost-update race in `pingOrRediscoverDevice()` — `device.copy(lastIp = newIp)` can overwrite concurrent updates to `manuallyDisconnected` / `authToken`. — *Suggested fix: Re-fetch `getPairedDevice(device.deviceId)` before mutating `lastIp`.*
-8. **[PairingDiscovery.kt:65-72,166-187 & PairingManager.kt:467-486]** Timeout budget overrun & `IOException` abort — `discoverDevices` doesn't shrink `soTimeout` per packet; `resolveDeviceIp` aborts remaining probes on non-timeout `IOException`; `pingOrRediscoverDevice` `.coerceAtLeast(400L)` can exceed `timeoutMs`. — *Suggested fix: Enforce remaining deadline in all loops and catch transient `IOException` per probe.*
-9. **[DevicePairingActivity.kt:161-174]** Stale IP not refreshed in UI when `isOnline == device.isConnected`, and sequential 2s pings stall later devices. — *Suggested fix: Refresh adapter if `updated.lastIp != device.lastIp` as well, and parallelize pings with `async`.*
-10. **[TvShareClient.kt:190-379,411-468]** Rediscovery retry missing from `openInputStream`, `installXapk`, `getXapkInstallStatus`, `isAdbEnabled`, `transferSettings`, and `getDownloadManagerStatus`. — *Suggested fix: Wrap all remaining non-streaming endpoints (and pre-stream `openInputStream`) with rediscovery retry.*
-11. **[NetworkBrowserFragment.kt:1246]** `recyclerFiles` remains `View.GONE` after Retry succeeds — `recyclerFiles.visibility = View.GONE` is set on error, and never restored to `View.VISIBLE` in `loadDirectory()` / `submitAdapterList()`. — *Suggested fix: Restore `recyclerFiles.visibility = View.VISIBLE` when `loadDirectory()` succeeds or starts.*
-12. **[LastLocationManager.kt:531,543,548,561-572]** Async `ioWriter` race on cold launch — `saveSession` / `clearSession` / `recordStorageBrowser` commit asynchronously while `TabbedBrowserActivity` / `StorageBrowserActivity` launches immediately and may read stale `SharedPreferences`. — *Suggested fix: Provide a synchronous `commit()` option when called from `resolveStartIntentAsync` on `Dispatchers.IO`.*
-13. **[NetworkBrowserActivity.kt:1188 & NetworkBrowserFragment.kt:792]** `share` mutated on `Dispatchers.IO` during TV retry — creates a data race with main-thread reads (and `fileAdapter.share` in Fragment isn't updated). — *Suggested fix: Reassign `share` inside `withContext(Dispatchers.Main)`.*
-14. **[SettingsActivity.kt:603-618,1029-1060]** Stale `txtTvBatteryGuidanceSubtitle` after returning from system battery settings — `onResume()` does not refresh the subtitle. — *Suggested fix: Refresh `txtTvBatteryGuidanceSubtitle` in `onResume()`.*
-15. **[activity_network_browser_tv.xml:415-443 & fragment_network_browser_tv.xml:429-457]** D-pad focus gap when `layoutEmptyActions` appears on TV — when `recyclerFiles` is hidden, focus is not moved to `btnRetryConnection`. — *Suggested fix: Request focus on `btnRetryConnection` when `layoutEmptyActions` becomes visible on TV.*
-16. **[TvConnectionFallbackTest.kt:28-35,66-111]** Unit tests short-circuit `resolveStartIntentAsync` via `manuallyDisconnected = true` (never exercising `tvTimeoutMs` / `pingOrRediscoverDevice`), and `PairingManager` in-memory `cachedDevices` is not reset between tests. — *Suggested fix: Add a `resetForTesting()` on `PairingManager` and test `manuallyDisconnected = false` against an unreachable loopback port.*
-
----
+1. **[NetworkBrowserActivity.kt:4050-4057, NetworkBrowserFragment.kt:3135-3142]** Incomplete SMB server-mode path matching for `FilterType.FAVORITES` — omits the `shareName.isEmpty() && currentPath.isNotEmpty()` branch used when saving favorites, so favorites saved on an SMB server with empty `remotePath` fail to match. — *Suggested fix: Share a single SMB server-mode path normalization helper between `showFavoriteDialog` and the `FilterType.FAVORITES` filter.*
+2. **[NetworkBrowserActivity.kt:4050-4051]** Thread-safety / stale-state read in `computeDisplayFiles` — reads mutable field `share` instead of the snapshotted parameter `shareNow` off the main thread. — *Suggested fix: Use `shareNow` inside `computeDisplayFiles`.*
+3. **[FileBrowserActivity.kt:6221-6223, FileBrowserFragment.kt:3762-3764, NetworkBrowserActivity.kt:4041-4043, NetworkBrowserFragment.kt:3126-3128]** `FilterType.FAVORITES` path matching does not scope by `isNetwork` / `shareId` — a favorite on one SMB share (e.g. `/Movies/film.mkv`) can falsely match an identical path on another share or local storage. — *Suggested fix: Filter `FavoritesManager.getFavorites(...)` by `!it.isNetwork` for local browsers and `it.isNetwork && it.shareId == shareNow.id` for network browsers.*
+4. **[SortFilterSheet.kt:553-566]** `R.id.chipUsageBarsOn` and `R.id.chipUsageBarsOff` are omitted from the `chips` list in `setupTvFocus`, so they receive no TV focus highlight when `usageBarsAvailable` is true. — *Suggested fix: Add both chip IDs to `chips`.*
+5. **[FavoriteDialogHelper.kt:107-114, NetworkBrowserActivity.kt:2553, NetworkBrowserFragment.kt:3534]** `showSoftInputOnShow = true` skips `DialogInputHelper.setupDialogInput(...)`, so IME `actionDone`/Enter does not submit the dialog and `SOFT_INPUT_STATE_VISIBLE` forces the soft keyboard open on Android TV. — *Suggested fix: Always wire `DialogInputHelper.setupDialogInput` and guard soft-input auto-show with `!isOnTv`.*
+6. **[FavoriteDialogHelper.kt:111-117, FileBrowserFragment.kt:5387]** TV focus race when `focusSaveOnTv = true` — `DialogInputHelper.setupDialogInput` posts `editText.requestFocus()` asynchronously, overriding the synchronous `btnSaveFavorite?.requestFocus()` on the next frame. — *Suggested fix: Skip `DialogInputHelper`'s auto-focus or post `btnSaveFavorite?.requestFocus()` after when `isOnTv && focusSaveOnTv`.*
+7. **[NetworkBrowserActivity.kt:2529-2543, NetworkBrowserFragment.kt:3510-3524]** SMB server-mode `effectivePath` check assumes leading `/` and exact case, and uses `file.name` when `shareName.isEmpty()`, which can duplicate the share prefix or drop intermediate subdirectories. — *Suggested fix: Normalize leading `/` and compare case-insensitively using `file.path`.*
+8. **[ManageFavoritesAdapter.kt:19-27]** Uses `RecyclerView.Adapter` + `notifyDataSetChanged()` instead of `ListAdapter` + `DiffUtil`, causing full rebinds and dropped D-pad focus on Android TV when an item is updated. — *Suggested fix: Migrate to `ListAdapter<FavoritesManager.FavoriteItem, FavoriteViewHolder>` with `DiffUtil.ItemCallback`.*
+9. **[ManageFavoritesAdapter.kt:122-169]** `setupTvCardFocus` is called inside `bind()`, re-attaching focus listeners and resetting unfocused colors on every rebind even if the card holds focus. — *Suggested fix: Attach focus listeners once in `FavoriteViewHolder.init` and sync initial colors to `card.isFocused`.*
+10. **[ManageFavoritesAdapter.kt:146]** Hardcoded `Color.parseColor("#333333")` for focused TV `txtPath` bypasses `ColorblindPalette.focusFillText(...)`. — *Suggested fix: Use `ColorblindPalette.focusFillText(ctx)` (or a colorblind-aware contrast color).*
+11. **[dialog_favorite_home_options_tv.xml:111-126]** `btnDeleteFavorite` uses `@drawable/bg_tv_btn_delete_selector` (solid red even unfocused, hardcoded `#FFD32F2F`) instead of `UFMStandard` `@drawable/selector_tv_button_danger`. — *Suggested fix: Switch to `@drawable/selector_tv_button_danger`.*
+12. **[item_manage_favorite.xml:91-107, ManageFavoritesAdapter.kt:108]** `btnDeleteContainer` is `38dp x 38dp` (below 48dp accessible touch target) and both `btnDeleteContainer` (no `contentDescription`) and child `btnDelete` are clickable/focusable. — *Suggested fix: Resize `btnDeleteContainer` to `48dp x 48dp`, move `contentDescription` to `btnDeleteContainer`, mark `btnDelete` `importantForAccessibility="no"`, and attach click listener only to `btnDeleteContainer` on mobile.*
+13. **[ManageFavoritesActivity.kt:147-324, 310]** (a) Dialogs are not tracked/dismissed in `onDestroy()` (risk of `WindowLeaked`); (b) `clearAllFavorites` does not call `FavoriteHomeScreenManager.onFavoriteRemoved` for cleared items, leaving orphaned shortcuts/TV programs. — *Suggested fix: Track `activeDialog` and dismiss in `onDestroy()`; clean up home-screen shortcuts/TV programs before clearing all favorites.*
+14. **[BookmarkWidgetProvider.kt:135-162]** Network widget taps do not handle `tv_` paired devices (`EXTRA_PAIRED_DEVICE_ID`) or `OnlineStorageRepository` (`isOnlineStorage = true`). — *Suggested fix: Mirror the `tv_` and `OnlineStorageRepository` routing from `FavoriteShortcutActivity` / `StorageBrowserActivity`.*
 
 ### 🟡 Minor
-1. **[PairingDiscovery.kt:202]** Unsafe `as WifiManager` cast in `getBroadcastAddress()` (use `as? WifiManager`).
-2. **[PairingDiscovery.kt:7,59,74,149,173 & PairingServer.kt:517,528,539]** Unused `delay` import in `PairingDiscovery.kt`; UDP string encode/decode should specify `Charsets.UTF_8`.
-3. **[TvShareClient.kt:115,164,205-206,236,276,304,373]** Raw `Exception(...)` thrown instead of `IOException`; `openInputStream` reads `connection.responseCode` after `connection.disconnect()`.
-4. **[TvServerForegroundService.kt:321-341]** Clear `wakeLock = null` and `wifiLock = null` in `finally` inside `releaseLocks()`.
-5. **[PairingManager.kt:53-65]** Synchronize `getMyDeviceId()` first-run UUID initialization.
-6. **[DevicePairingActivity.kt:136,332,368,490-494]** Avoid duplicate `refreshList()` on initial `onCreate` + `onResume`; dismiss `progressDialog` / `tvPairingDialog` in `onDestroy()`.
-7. **[TabSessionManager.kt:211-249 & LastLocationManager.kt:554-558]** Parallelize TV reachability checks in `pruneUnreachableTvTabs` so multiple offline TVs don't exceed the outer 2s timeout sequentially.
-8. **[LastLocationManager.kt:574-576]** Pass `EXTRA_TV_UNREACHABLE_REDIRECT` (or snackbar hint) when collapsing 2+ tabs down to 1 tab after pruning an offline TV tab.
-9. **[NetworkBrowserActivity.kt:1178-1179]** Guard `::share.isInitialized` in `btnRetryConnection` click listener.
-10. **[dialog_tv_battery_guidance_tv.xml:5-13,74-123]** Wrap dialog body in `ScrollView` for 720p TVs, use `minHeight="48dp"` instead of fixed `48dp` on buttons, and add `android:focusableInTouchMode="false"`.
-11. **[TvBatteryOptimizationHelper.kt:37-43,79]** Post `btnDisableOpt.post { btnDisableOpt.requestFocus() }` after `dialog.show()`, and avoid calling `hasPairedDevices()` synchronously on the main thread if uncached.
-12. **[fragment_network_browser_compact.xml:536-599]** Use `app:layout_constrainedWidth="true"` on `layoutEmpty` and stack compact buttons vertically or wrap cleanly in narrow Twin Window panes.
-13. **[activity_settings_tv.xml:3120-3126]** Set `android:contentDescription="@null"` on decorative row icon in `cardTvBatteryGuidance` and fix XML indentation.
-
----
+1. **[SortFilterSheet.kt:702-704]** `matchesFilter` fails open when `favoritePaths == null` (`if (favoritePaths != null && ...)`). — *Suggested fix: Return `false` if `favoritePaths == null || file.absolutePath !in favoritePaths`.*
+2. **[NetworkBrowserActivity.kt:4050-4057, NetworkBrowserFragment.kt:3135-3142]** Per-item string allocations inside the `FilterType.FAVORITES` `.filter` loop; hoist share prefix strings and short-circuit `paths.isEmpty()`.
+3. **[sheet_sort_filter.xml:519]** Hardcoded `android:text="Tags"` instead of `@string/filter_tags_label`.
+4. **[FileBrowserFragment.kt:5393, NetworkBrowserFragment.kt:3540]** Calls `getString(R.string.favorite_added)` instead of `ctx.getString(R.string.favorite_added)` inside `onSaved` callback.
+5. **[FavoriteDialogHelper.kt:104, 173]** Missing `activity?.isFinishing == true || activity?.isDestroyed == true` guard before `dialog.show()`.
+6. **[dialog_add_favorite.xml, dialog_favorite_destination.xml, bg_reindex_option_card.xml]** `bg_reindex_option_card.xml` lacks `state_selected` visual styling (mobile selection relies only on `imgCheck*` visibility).
+7. **[dialog_favorite_home_options.xml, dialog_favorite_home_options_tv.xml]** Lack a `ScrollView` (`fillViewport="true"`) wrapper for small screens / large font scales; `btnDeleteFavorite` / buttons on mobile use fixed `50dp` height instead of `minHeight="50dp"` + `wrap_content`.
+8. **[ManageFavoritesActivity.kt:107-118, 187-190]** `onResume()` reads `getFavorites()` twice and runs `reconcileTv`/`reconcileMobile` synchronously; TV "Remove from Home" only calls `removeProgram` without `disableShortcut` for custom TV launchers.
+9. **[ManageFavoritesAdapter.kt:59-81, 12]** Duplicate `NetworkShareRepository` / `OnlineStorageRepository` lookup in `bind()` and unused `FileTypeIconProvider` import; redundant `ColorblindPalette` import & FQN `FavoriteDialogHelper` in `ManageFavoritesActivity.kt`.
+10. **[FavoritesManager.kt:134-140]** `addFavorite` drops `existing.tvProgramUri` when merging an existing favorite by `path`.
+11. **[FavoriteShortcutActivity.kt:172-184]** `saf://` / `content://` favorites still pass `item.label` for `EXTRA_STORAGE_LABEL` instead of resolving via `resolveStorageLabelForFavorite`.
+12. **[BookmarkWidgetProvider.kt:131]** Unused `val label` after switching to `resolvedLabel`.
 
 ### 🔵 Suggestions
-1. **[PairingDiscovery.kt]** Hook `DatagramSocket.close()` to coroutine cancellation via `coroutineContext[Job]?.invokeOnCompletion`.
-2. **[TwinWindowActivity.kt:496,543]** Consider labelling `btnReturnMainMenu` as "Switch Storage" when `isTwinWindow == true` since `onExitToMainMenu` opens `showInPaneRootPicker(index)`.
-3. **[TvBatteryOptimizationHelper.kt:54-59]** When `fromSettings == true` and already exempt, label `btnDisableOpt` as "Open Battery Settings".
-
----
+1. **[FavoritesManager.kt:314-318]** `"root"` branch in `resolveStorageLabelForFavorite` is currently unreachable since `IndexingRepository.resolveStorageForPath` only returns `"saf"`, `"internal"`, or `"sdcard"`.
+2. **[FavoriteItemTest.kt:59]** Use `assertNull(mainMenu.tvProgramUri)` and add a test for `FavoriteDestination.DEVICE_HOME` on TV preserving `tvProgramUri`.
 
 ## Checklist Coverage
-- **Clean:** Flavour resource overrides (`foss`, `tv`, `amazon`, `google`), no `android.util.Log` in pure JUnit value classes, no blanket R8 wildcards, `UFMStandard` glass dialog styling (`bg_dialog_glass`, `R.style.UFM_Dialog`, `selector_tv_button_yellow`).
-- **Had Findings:** Kotlin correctness (compile errors, thread safety), Coroutines (`runBlocking`, `GlobalScope`), Android lifecycle (`registerNetworkCallback`, `onResume` refresh), Fragment `recyclerFiles` visibility, and Unit Test coverage.
+- **Kotlin Correctness:** Clean of `!!`, no `GlobalScope`; `computeDisplayFiles` mutable `share` read flagged (Major #2).
+- **Coroutines & Flow:** No coroutine leaks; `onResume()` synchronous IPC flagged (Minor #8).
+- **XML Views, Layouts & UFMStandard:** `dialog_add_favorite*.xml` and `dialog_favorite_destination*.xml` TV 3-state selectors and `NestedScrollView` scrollbars are compliant; `dialog_favorite_home_options_tv.xml` danger button (`Major #11`), `item_manage_favorite.xml` touch target (`Major #12`), and `dialog_favorite_home_options*.xml` scroll wrapper (`Minor #7`) flagged.
+- **Android Lifecycle & Architecture:** Zero concrete Activity casts in Fragments; `ManageFavoritesActivity` dialog tracking (`Major #13`) and `FavoriteDialogHelper` `isFinishing` guard (`Minor #5`) flagged.
+- **Performance:** `ManageFavoritesAdapter` `DiffUtil` (`Major #8`) and `setupTvCardFocus` (`Major #9`) flagged.
+- **UFM Conventions, Flavours & R8:** Zero flavour overrides; all new strings localized; no R8 rule changes.
+- **Tests:** `FavoriteItemTest` has zero `android.util.Log` in pure-logic paths.
 
 ## Verdict
-**Needs changes before merge** — fix the 4 Critical and 16 Major findings (and Minor items as appropriate), then run unit tests, builds, `translate_strings.py verify`, and `/securitycheck`.
+**Approved — all Major, Minor, and Suggestion findings have been resolved** (verified with `FavoriteItemTest` plain-JUnit tests and `translate_strings.py verify`).

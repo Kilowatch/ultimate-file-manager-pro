@@ -95,6 +95,7 @@ class BookmarkWidgetFactory(
         // The system combines this with the PendingIntent template so that
         // BookmarkWidgetProvider.onReceive() fires with the correct extras.
         val fillIn = Intent().apply {
+            putExtra(BookmarkWidgetProvider.EXTRA_FAV_ID,         item.id)
             putExtra(BookmarkWidgetProvider.EXTRA_FAV_PATH,       item.path)
             putExtra(BookmarkWidgetProvider.EXTRA_FAV_IS_FOLDER,  item.isFolder)
             putExtra(BookmarkWidgetProvider.EXTRA_FAV_IS_NETWORK, item.isNetwork)

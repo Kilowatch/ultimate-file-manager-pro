@@ -10,6 +10,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -17,8 +18,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import za.kilowatch.ultimatefilemanager.R
+import za.kilowatch.ultimatefilemanager.shortcuts.FavoriteDialogHelper
 import za.kilowatch.ultimatefilemanager.shortcuts.FavoriteHomeScreenManager
-import za.kilowatch.ultimatefilemanager.settings.ColorblindPalette
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 
 /**
@@ -28,6 +29,7 @@ import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 class ManageFavoritesActivity : AppCompatActivity() {
 
     private var isTv = false
+    private var activeDialog: AlertDialog? = null
     private lateinit var recyclerFavorites: RecyclerView
     private lateinit var layoutEmpty: View
     private lateinit var cardInfo: View
@@ -73,9 +75,22 @@ class ManageFavoritesActivity : AppCompatActivity() {
         layoutEmpty = findViewById(R.id.layoutEmpty)
 
         recyclerFavorites.layoutManager = LinearLayoutManager(this)
-        adapter = ManageFavoritesAdapter(isTv) { favorite ->
-            showDeleteFavoriteDialog(favorite)
-        }
+        adapter = ManageFavoritesAdapter(
+            isTv = isTv,
+            onItemClick = { favorite ->
+                FavoriteDialogHelper.showDestinationPickerDialog(
+                    context = this,
+                    activity = this,
+                    favorite = favorite
+                ) {
+                    loadFavorites()
+                    Toast.makeText(this, R.string.fav_dest_updated_toast, Toast.LENGTH_SHORT).show()
+                }
+            },
+            onDeleteClick = { favorite ->
+                showDeleteFavoriteDialog(favorite)
+            }
+        )
         recyclerFavorites.adapter = adapter
 
         loadFavorites()
@@ -101,11 +116,30 @@ class ManageFavoritesActivity : AppCompatActivity() {
                 FavoriteHomeScreenManager.reconcileMobile(this, currentList)
             }
         }
-        loadFavorites()
+        loadFavorites(if (currentList.isNotEmpty()) FavoritesManager.getFavorites(this) else currentList)
     }
 
-    private fun loadFavorites() {
-        val list = FavoritesManager.getFavorites(this)
+    override fun onDestroy() {
+        activeDialog?.dismiss()
+        activeDialog = null
+        super.onDestroy()
+    }
+
+    private fun showTrackedDialog(dialog: AlertDialog, tvFocusTarget: View?) {
+        if (isFinishing || isDestroyed) return
+        activeDialog?.dismiss()
+        activeDialog = dialog
+        dialog.setOnDismissListener {
+            if (activeDialog === dialog) activeDialog = null
+        }
+        dialog.show()
+        if (isTv) {
+            tvFocusTarget?.requestFocus()
+        }
+    }
+
+    private fun loadFavorites(preloaded: List<FavoritesManager.FavoriteItem>? = null) {
+        val list = preloaded ?: FavoritesManager.getFavorites(this)
         val isEmpty = list.isEmpty()
 
         if (isEmpty) {
@@ -123,8 +157,8 @@ class ManageFavoritesActivity : AppCompatActivity() {
     }
 
     private fun showDeleteFavoriteDialog(favorite: FavoritesManager.FavoriteItem) {
-        val isPinned = if (isTv) favorite.isPinnedTv else favorite.isPinnedMobile
-        if (isPinned) {
+        val dest = favorite.getDestination(isTv)
+        if (dest != FavoritesManager.FavoriteDestination.NONE) {
             showHomeOptionsDialog(favorite)
         } else {
             showSingleDeleteConfirmDialog(favorite)
@@ -139,11 +173,22 @@ class ManageFavoritesActivity : AppCompatActivity() {
         )
 
         val txtLabel = dialogView.findViewById<TextView>(R.id.txtFavoriteLabel)
+        val btnRemoveFromMainMenu = dialogView.findViewById<View>(R.id.btnRemoveFromMainMenu)
         val btnRemoveFromHome = dialogView.findViewById<View>(R.id.btnRemoveFromHome)
+        val btnRemoveFromBoth = dialogView.findViewById<View>(R.id.btnRemoveFromBoth)
         val btnDeleteFavorite = dialogView.findViewById<View>(R.id.btnDeleteFavorite)
         val btnCancel = dialogView.findViewById<View>(R.id.btnCancel)
 
         txtLabel?.text = favorite.label
+
+        val dest = favorite.getDestination(isTv)
+        val onMainMenu = dest == FavoritesManager.FavoriteDestination.MAIN_MENU || dest == FavoritesManager.FavoriteDestination.BOTH
+        val onDeviceHome = dest == FavoritesManager.FavoriteDestination.DEVICE_HOME || dest == FavoritesManager.FavoriteDestination.BOTH
+        val onBoth = dest == FavoritesManager.FavoriteDestination.BOTH
+
+        btnRemoveFromMainMenu?.visibility = if (onMainMenu) View.VISIBLE else View.GONE
+        btnRemoveFromHome?.visibility = if (onDeviceHome) View.VISIBLE else View.GONE
+        btnRemoveFromBoth?.visibility = if (onBoth) View.VISIBLE else View.GONE
 
         val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
             .setView(dialogView)
@@ -151,14 +196,40 @@ class ManageFavoritesActivity : AppCompatActivity() {
 
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
+        btnRemoveFromMainMenu?.setOnClickListener {
+            dialog.dismiss()
+            FavoritesManager.updateItem(this, favorite.copy(showOnMainMenu = false))
+            loadFavorites()
+            Toast.makeText(this, R.string.fav_main_menu_removed_toast, Toast.LENGTH_SHORT).show()
+        }
+
         btnRemoveFromHome?.setOnClickListener {
             dialog.dismiss()
             if (isTv) {
                 FavoriteHomeScreenManager.removeProgram(this, favorite)
+                if (FavoriteHomeScreenManager.isMobilePinSupported(this)) {
+                    FavoriteHomeScreenManager.disableShortcut(this, favorite)
+                }
                 loadFavorites()
             } else {
                 showRemoveHomeShortcutDialog(favorite)
             }
+        }
+
+        btnRemoveFromBoth?.setOnClickListener {
+            dialog.dismiss()
+            val updated = favorite.withDestination(FavoritesManager.FavoriteDestination.NONE, isTv)
+            FavoritesManager.updateItem(this, updated)
+            if (isTv) {
+                FavoriteHomeScreenManager.removeProgram(this, favorite)
+                if (FavoriteHomeScreenManager.isMobilePinSupported(this)) {
+                    FavoriteHomeScreenManager.disableShortcut(this, favorite)
+                }
+            } else {
+                FavoriteHomeScreenManager.disableShortcut(this, favorite)
+            }
+            loadFavorites()
+            Toast.makeText(this, R.string.fav_both_removed_toast, Toast.LENGTH_SHORT).show()
         }
 
         btnDeleteFavorite?.setOnClickListener {
@@ -170,11 +241,7 @@ class ManageFavoritesActivity : AppCompatActivity() {
             dialog.dismiss()
         }
 
-        dialog.show()
-
-        if (isTv) {
-            btnCancel?.requestFocus()
-        }
+        showTrackedDialog(dialog, btnCancel)
     }
 
     private fun showRemoveHomeShortcutDialog(favorite: FavoritesManager.FavoriteItem) {

@@ -3123,11 +3123,26 @@ class NetworkBrowserFragment : Fragment() {
     }
 
     private fun sortAndFilterFiles(files: List<NetworkFile>): List<NetworkFile> {
+        val favPaths = if (filterType == za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.FilterType.FAVORITES) {
+            context?.let { ctx ->
+                FavoritesManager.getFavorites(ctx)
+                    .filter { it.isNetwork && it.shareId == share.id }
+                    .mapTo(HashSet()) { it.path }
+            } ?: emptySet()
+        } else null
         val filtered = files.filter { file ->
             val ext = if (file.name.contains('.')) file.name.substringAfterLast('.').lowercase() else ""
-            val matchesCategory = if (filterType == za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.FilterType.ALL) true
-            else if (file.isDirectory) true
-            else za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.matchesExtension(ext, filterType)
+            val matchesCategory = when {
+                filterType == za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.FilterType.ALL -> true
+                filterType == za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.FilterType.FAVORITES -> {
+                    val paths = favPaths ?: emptySet()
+                    if (paths.isEmpty()) false
+                    else file.path in paths || (share.type == ShareType.SMB && share.isServerMode &&
+                        FavoritesManager.normalizeSmbServerFavoritePath(share, currentPath, file.path) in paths)
+                }
+                file.isDirectory -> true
+                else -> za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.matchesExtension(ext, filterType)
+            }
 
             val matchesDate = file.isDirectory || za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.matchesDate(file.lastModified, currentDateFilter)
             val matchesSize = za.kilowatch.ultimatefilemanager.storage.SortFilterSheet.matchesSize(file.size, file.isDirectory, currentSizeFilter)
@@ -3491,85 +3506,29 @@ class NetworkBrowserFragment : Fragment() {
 
     fun showFavoriteDialog(file: NetworkFile) {
         val ctx = context ?: return
-        val isOnTv = DeviceUtils.isTvDevice(ctx)
-        val layoutRes = if (isOnTv) R.layout.dialog_add_favorite_tv else R.layout.dialog_add_favorite
-        val dialogView = LayoutInflater.from(ctx).inflate(layoutRes, null)
+        val effectivePath = za.kilowatch.ultimatefilemanager.settings.FavoritesManager.normalizeSmbServerFavoritePath(
+            share = share,
+            currentPath = currentPath,
+            filePath = file.path
+        )
 
-        val dialog = MaterialAlertDialogBuilder(ctx, R.style.UFM_Dialog)
-            .setView(dialogView)
-            .create()
-
-        val txtOriginalName = dialogView.findViewById<TextView>(R.id.txtOriginalName)
-        val edtFavoriteName = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.edtFavoriteName)
-        val btnSaveFavorite = dialogView.findViewById<View>(R.id.btnSaveFavorite)
-        val btnCancel = dialogView.findViewById<View>(R.id.btnCancel)
-        val rowAddToHomeScreen = dialogView.findViewById<View>(R.id.rowAddToHomeScreen)
-        val switchAddToHomeScreen = dialogView.findViewById<android.widget.CompoundButton>(R.id.switchAddToHomeScreen)
-
-        if (!isOnTv && !za.kilowatch.ultimatefilemanager.shortcuts.FavoriteHomeScreenManager.isMobilePinSupported(ctx)) {
-            rowAddToHomeScreen?.visibility = View.GONE
-        }
-        rowAddToHomeScreen?.setOnClickListener {
-            switchAddToHomeScreen?.toggle()
-        }
-
-        txtOriginalName?.text = file.name
-        edtFavoriteName?.setText(file.name)
-        edtFavoriteName?.selectAll()
-
-        btnSaveFavorite?.setOnClickListener {
-            val name = edtFavoriteName?.text?.toString()?.trim().orEmpty()
-            if (name.isEmpty()) {
-                showPremiumSnackbar(getString(R.string.favorite_name_empty))
-            } else {
-                val effectivePath = if (share.type == ShareType.SMB && share.isServerMode) {
-                    val shareName = share.remotePath.trimStart('/')
-                    if (shareName.isNotEmpty() && !file.path.startsWith("/$shareName/") && file.path != "/$shareName") {
-                        val sub = file.path.trimStart('/')
-                        if (sub.isEmpty()) "/$shareName" else "/$shareName/$sub"
-                    } else if (shareName.isEmpty() && currentPath.isNotEmpty() && !file.path.startsWith("/${currentPath.trimStart('/')}")) {
-                        val fullPrefix = currentPath.trimStart('/')
-                        val sub = file.name
-                        if (fullPrefix.isEmpty()) "/$sub" else "/$fullPrefix/$sub"
-                    } else {
-                        file.path
-                    }
-                } else {
-                    file.path
-                }
-                val addToHome = switchAddToHomeScreen?.isChecked == true
-                val favorite = FavoritesManager.FavoriteItem(
-                    id = java.util.UUID.randomUUID().toString(),
-                    path = effectivePath,
-                    label = name,
-                    isFolder = file.isDirectory,
-                    isNetwork = true,
-                    shareId = share.id,
-                    isPinnedMobile = (!isOnTv && addToHome),
-                    isPinnedTv = (isOnTv && addToHome)
-                )
-                FavoritesManager.addFavorite(ctx, favorite)
+        za.kilowatch.ultimatefilemanager.shortcuts.FavoriteDialogHelper.showAddFavoriteDialog(
+            context = ctx,
+            activity = activity,
+            originalName = file.name,
+            path = effectivePath,
+            isFolder = file.isDirectory,
+            isNetwork = true,
+            shareId = share.id,
+            showSoftInputOnShow = true,
+            onValidationError = { msg -> showPremiumSnackbar(msg) },
+            onSaved = {
                 fileAdapter.refreshFavorites(ctx)
                 fileAdapter.notifyItemRangeChanged(0, fileAdapter.itemCount)
                 fileAdapter.exitSelectionMode()
-                showPremiumSnackbar(getString(R.string.favorite_added))
-                dialog.dismiss()
-
-                if (addToHome) {
-                    // pinOrSchedule manages threading internally for TV. Pass the hosting
-                    // Activity so the browsable dialog can be shown from a foreground window.
-                    za.kilowatch.ultimatefilemanager.shortcuts.FavoriteHomeScreenManager.pinOrSchedule(ctx, favorite, activity)
-                }
+                showPremiumSnackbar(ctx.getString(R.string.favorite_added))
             }
-        }
-
-        btnCancel?.setOnClickListener {
-            dialog.dismiss()
-        }
-
-        dialog.show()
-        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
-        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        )
     }
 
     fun showArchiveOptions(files: List<NetworkFile>) {

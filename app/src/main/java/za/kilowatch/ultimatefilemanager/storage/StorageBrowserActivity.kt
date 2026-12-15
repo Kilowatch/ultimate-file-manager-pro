@@ -539,7 +539,7 @@ class StorageBrowserActivity : AppCompatActivity() {
             // ── Favorites ──────────────────────────────────────────────────
             val favorites = za.kilowatch.ultimatefilemanager.settings.FavoritesManager.getFavorites(context)
             for (fav in favorites) {
-                if (fav.isStorageTileFavorite) continue
+                if (fav.isStorageTileFavorite || !fav.showOnMainMenu) continue
                 val netShare: za.kilowatch.ultimatefilemanager.network.NetworkShare? = if (fav.isNetwork && fav.shareId != null) {
                     if (fav.shareId.startsWith("tv_")) {
                         val deviceId = fav.shareId.removePrefix("tv_")
@@ -3608,7 +3608,14 @@ class StorageBrowserActivity : AppCompatActivity() {
                                     putExtra("isOnlineStorage", true)
                                 }
                             }
-                            putExtra(NetworkBrowserActivity.EXTRA_STORAGE_LABEL, item.label)
+                            val resolvedLabel = za.kilowatch.ultimatefilemanager.settings.FavoritesManager.resolveStorageLabelForFavorite(
+                                this@StorageBrowserActivity,
+                                item.favoritePath ?: "",
+                                true,
+                                item.networkShare?.id,
+                                item.networkShare
+                            )
+                            putExtra(NetworkBrowserActivity.EXTRA_STORAGE_LABEL, resolvedLabel)
                             putExtra(NetworkBrowserActivity.EXTRA_INITIAL_PATH, item.favoritePath)
                             if (isPickerMode) {
                                 putExtra(FileBrowserActivity.EXTRA_PICKER_MODE, true)
@@ -3621,10 +3628,16 @@ class StorageBrowserActivity : AppCompatActivity() {
                     } else {
                         val favPath = item.favoritePath ?: ""
                         val (sid, stype, volumeRoot) = IndexingRepository.resolveStorageForPath(favPath)
+                        val resolvedLabel = za.kilowatch.ultimatefilemanager.settings.FavoritesManager.resolveStorageLabelForFavorite(
+                            this@StorageBrowserActivity,
+                            favPath,
+                            false,
+                            null
+                        )
                         Intent(this, FileBrowserActivity::class.java).apply {
                             putExtra(FileBrowserActivity.EXTRA_MOUNT_PATH, volumeRoot)
                             putExtra(FileBrowserActivity.EXTRA_INITIAL_PATH, favPath)
-                            putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL, item.label)
+                            putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL, resolvedLabel)
                             putExtra(FileBrowserActivity.EXTRA_STORAGE_ID, sid)
                             putExtra(FileBrowserActivity.EXTRA_STORAGE_TYPE, stype)
                         }
@@ -3646,7 +3659,14 @@ class StorageBrowserActivity : AppCompatActivity() {
                                     putExtra("isOnlineStorage", true)
                                 }
                             }
-                            putExtra(NetworkBrowserActivity.EXTRA_STORAGE_LABEL, item.label)
+                            val resolvedLabel = za.kilowatch.ultimatefilemanager.settings.FavoritesManager.resolveStorageLabelForFavorite(
+                                this@StorageBrowserActivity,
+                                item.favoritePath ?: "",
+                                true,
+                                item.networkShare?.id,
+                                item.networkShare
+                            )
+                            putExtra(NetworkBrowserActivity.EXTRA_STORAGE_LABEL, resolvedLabel)
                             
                             val parentPath = item.favoritePath?.substringBeforeLast("/", "") ?: ""
                             val fileName = item.favoritePath?.substringAfterLast("/") ?: ""
@@ -5724,25 +5744,13 @@ class StorageBrowserActivity : AppCompatActivity() {
             }
             val favorites = za.kilowatch.ultimatefilemanager.settings.FavoritesManager.getFavorites(this@StorageBrowserActivity)
             val networkShareRepo = za.kilowatch.ultimatefilemanager.network.NetworkShareRepository.getInstance(this@StorageBrowserActivity)
-            val pairedDeviceRepo = za.kilowatch.ultimatefilemanager.network.PairingManager.getInstance(this@StorageBrowserActivity)
+            val favPairedDevices = za.kilowatch.ultimatefilemanager.network.PairingManager.getInstance(this@StorageBrowserActivity).getAllPairedDevices()
             for (fav in favorites) {
-                if (fav.isStorageTileFavorite) continue
-                if (fav.isNetwork && fav.shareId != null) {
-                    if (!fav.shareId.startsWith("tv_")) {
-                        val netShare = networkShareRepo.getById(fav.shareId)
-                        if (netShare != null && netShare.isCredentialsStripped) {
-                            continue
-                        }
-                        val onlineShare = onlineRepo.getById(fav.shareId)
-                        if (onlineShare != null && onlineShare.isCredentialsStripped) {
-                            continue
-                        }
-                    }
-                }
+                if (fav.isStorageTileFavorite || !fav.showOnMainMenu) continue
                 val netShare: za.kilowatch.ultimatefilemanager.network.NetworkShare? = if (fav.isNetwork && fav.shareId != null) {
                     if (fav.shareId.startsWith("tv_")) {
                         val deviceId = fav.shareId.removePrefix("tv_")
-                        val device = pairedDeviceRepo.getAllPairedDevices().find { it.deviceId == deviceId }
+                        val device = favPairedDevices.find { it.deviceId == deviceId }
                         if (device != null) {
                             za.kilowatch.ultimatefilemanager.network.NetworkShare(
                                 id = device.deviceId,
@@ -5754,11 +5762,14 @@ class StorageBrowserActivity : AppCompatActivity() {
                             )
                         } else null
                     } else {
-                        val netShare = networkShareRepo.getById(fav.shareId)
-                        if (netShare != null) {
-                            netShare
+                        val foundShare = networkShareRepo.getById(fav.shareId)
+                        if (foundShare != null) {
+                            if (foundShare.isCredentialsStripped) continue
+                            foundShare
                         } else {
-                            onlineRepo.getById(fav.shareId)?.toNetworkShare()
+                            val onlineShare = onlineRepo.getById(fav.shareId)
+                            if (onlineShare != null && onlineShare.isCredentialsStripped) continue
+                            onlineShare?.toNetworkShare()
                         }
                     }
                 } else null

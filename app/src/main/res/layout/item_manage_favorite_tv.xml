@@ -64,11 +64,26 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="@color/tv_text_secondary"
-                android:textSize="13sp"
+                android:textSize="14sp"
                 android:maxLines="1"
                 android:ellipsize="middle"
                 android:layout_marginTop="2dp"
                 tools:text="/storage/emulated/0/Download" />
+
+            <TextView
+                android:id="@+id/txtDestinationBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_btn_icon_frosted"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:paddingTop="3dp"
+                android:paddingBottom="3dp"
+                android:textColor="@color/tv_text_primary"
+                android:textSize="13sp"
+                android:fontFamily="sans-serif-medium"
+                android:layout_marginTop="6dp"
+                tools:text="UFM Main Menu" />
         </LinearLayout>
 
         <ImageView

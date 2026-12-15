@@ -63,6 +63,11 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
     private var hasLoadedCurrentFile = false
     private var fallbackTriggeredForCurrentLoad = false
     private var startupWatchdogRunnable: Runnable? = null
+    private var currentDecoderMode: DecoderMode = DecoderMode.AUTO
+    private var swRetryAttemptedForCurrentLoad: Boolean = false
+    private var watchdogExtendedForBuffering: Boolean = false
+    private var pendingReplaceEndFile: Boolean = false
+    private var lastLoadedRequest: MediaSourceRequest? = null
     @Volatile
     private var mutedForPreload = false
 
@@ -120,8 +125,10 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
     private val mpvListener = object : MpvNativeBridge.EventListener {
         override fun onEvent(eventId: Int) {
             mainHandler.post {
+                if (!initialized) return@post
                 when (eventId) {
                     MpvNativeBridge.MPV_EVENT_FILE_LOADED -> {
+                        pendingReplaceEndFile = false
                         hasLoadedCurrentFile = true
                         val durSec = MpvNativeBridge.getPropertyString("duration")?.toDoubleOrNull()
                         if (durSec != null && durSec > 0.0) {
@@ -140,8 +147,12 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                     MpvNativeBridge.MPV_EVENT_END_FILE -> {
                         cachedPlaying = false
                         callback?.onPlayingChanged(false)
+                        if (pendingReplaceEndFile) {
+                            pendingReplaceEndFile = false
+                            return@post
+                        }
                         if (!hasLoadedCurrentFile && !fallbackTriggeredForCurrentLoad) {
-                            triggerFallbackOnce("MPV could not open or decode this video stream")
+                            trySoftwareDecodeFallbackOrTrigger("MPV could not open or decode this video stream")
                         } else {
                             cancelStartupWatchdog()
                             callback?.onPlaybackEnded()
@@ -153,6 +164,7 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
 
         override fun onPropertyString(name: String, value: String?) {
             mainHandler.post {
+                if (!initialized) return@post
                 when (name) {
                     "time-pos" -> {
                         val sec = value?.toDoubleOrNull() ?: return@post
@@ -348,10 +360,13 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
         cachedPositionMs = 0L
         cachedDurationMs = 0L
         cachedChapters = emptyList()
+        pendingReplaceEndFile = hasLoadedCurrentFile
         hasLoadedCurrentFile = false
         fallbackTriggeredForCurrentLoad = false
+        swRetryAttemptedForCurrentLoad = false
+        watchdogExtendedForBuffering = false
+        lastLoadedRequest = request
         pendingStartPositionMs = request.startPositionMs
-        scheduleStartupWatchdog(loadGeneration.get() + 1L)
         if (initialized && isSurfaceAttached) {
             pendingRequest = null
             loadResolvedMedia(request)
@@ -362,17 +377,26 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
 
     private fun scheduleStartupWatchdog(expectedGen: Long) {
         cancelStartupWatchdog()
-        val runnable = Runnable {
-            if (!initialized || fallbackTriggeredForCurrentLoad) return@Runnable
-            if (loadGeneration.get() > expectedGen) return@Runnable
-            val liveDurMs = ((MpvNativeBridge.getPropertyString("duration")?.toDoubleOrNull() ?: 0.0) * 1000.0).toLong()
-            if (liveDurMs > 0L) {
-                cachedDurationMs = liveDurMs
-                callback?.onPositionChanged(cachedPositionMs, cachedDurationMs)
-                return@Runnable
-            }
-            if (cachedDurationMs <= 0L && cachedPositionMs <= 0L) {
-                triggerFallbackOnce("MPV playback stalled at 0:00 (no duration/frames after 6s)")
+        val runnable = object : Runnable {
+            override fun run() {
+                if (!initialized || fallbackTriggeredForCurrentLoad) return
+                if (loadGeneration.get() != expectedGen) return
+                val liveDurMs = ((MpvNativeBridge.getPropertyString("duration")?.toDoubleOrNull() ?: 0.0) * 1000.0).toLong()
+                if (liveDurMs > 0L && (hasLoadedCurrentFile || cachedPositionMs > 0L)) {
+                    cachedDurationMs = liveDurMs
+                    callback?.onPositionChanged(cachedPositionMs, cachedDurationMs)
+                    return
+                }
+                if (cachedDurationMs <= 0L && cachedPositionMs <= 0L) {
+                    val pausedForCache = MpvNativeBridge.getPropertyString("paused-for-cache") == "yes"
+                    val demuxCacheSec = MpvNativeBridge.getPropertyString("demuxer-cache-duration")?.toDoubleOrNull() ?: 0.0
+                    if ((pausedForCache || demuxCacheSec > 0.0) && !watchdogExtendedForBuffering) {
+                        watchdogExtendedForBuffering = true
+                        mainHandler.postDelayed(this, 6_000L)
+                        return
+                    }
+                    trySoftwareDecodeFallbackOrTrigger("MPV playback stalled at 0:00 (no duration/frames after 6s)")
+                }
             }
         }
         startupWatchdogRunnable = runnable
@@ -384,6 +408,26 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
         startupWatchdogRunnable = null
     }
 
+    private fun trySoftwareDecodeFallbackOrTrigger(reason: String) {
+        val req = lastLoadedRequest
+        if (initialized &&
+            isSurfaceAttached &&
+            req != null &&
+            currentDecoderMode != DecoderMode.SW &&
+            !swRetryAttemptedForCurrentLoad
+        ) {
+            swRetryAttemptedForCurrentLoad = true
+            watchdogExtendedForBuffering = false
+            pendingReplaceEndFile = hasLoadedCurrentFile
+            hasLoadedCurrentFile = false
+            android.util.Log.w("MpvEngine", "MPV hardware/auto decode failed ($reason) — retrying with hwdec=no")
+            MpvNativeBridge.setPropertyString("hwdec", "no")
+            loadResolvedMedia(req)
+            return
+        }
+        triggerFallbackOnce(reason)
+    }
+
     private fun triggerFallbackOnce(reason: String) {
         if (fallbackTriggeredForCurrentLoad) return
         fallbackTriggeredForCurrentLoad = true
@@ -393,9 +437,11 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
     }
 
     private fun loadResolvedMedia(request: MediaSourceRequest) {
+        if (!initialized) return
         val gen = loadGeneration.incrementAndGet()
         scheduleStartupWatchdog(gen)
-        ioExecutor.execute {
+        try {
+            ioExecutor.execute {
             val (url, openedPfd, proxyUuid) = resolvePlayableUrlOffMain(request)
             mainHandler.post {
                 if (!initialized || loadGeneration.get() != gen) {
@@ -422,6 +468,9 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                 MpvNativeBridge.command("loadfile", url, "replace")
                 MpvNativeBridge.setPropertyString("pause", "no")
             }
+        }
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            // Engine was released while scheduling load
         }
     }
 
@@ -562,6 +611,7 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
     override fun getPlaybackSpeed(): Float = cachedSpeed
 
     override fun setDecoderMode(mode: DecoderMode) {
+        currentDecoderMode = mode
         if (!initialized) return
         val hwdec = when (mode) {
             DecoderMode.AUTO -> "mediacodec,mediacodec-copy"
@@ -960,7 +1010,8 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
             return
         }
         val mode = if (includeSubtitles) "subtitles" else "video"
-        ioExecutor.execute {
+        try {
+            ioExecutor.execute {
             val tempFile = File(appContext.cacheDir, "ufm_mpv_shot_${System.currentTimeMillis()}.png")
             var savedUri: Uri? = null
             try {
@@ -977,6 +1028,9 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                 tempFile.delete()
             }
             mainHandler.post { onResult(savedUri) }
+        }
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            onResult(null)
         }
     }
 
@@ -1033,15 +1087,15 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
 
     override fun release() {
         loadGeneration.incrementAndGet()
-        mainHandler.removeCallbacksAndMessages(null)
-        unregisterNoisyReceiver()
-        abandonAudioFocus()
-        detachSurface()
         if (initialized) {
             MpvNativeBridge.removeListener(mpvListener)
             MpvNativeBridge.destroy()
             initialized = false
         }
+        mainHandler.removeCallbacksAndMessages(null)
+        unregisterNoisyReceiver()
+        abandonAudioFocus()
+        detachSurface()
         cancelStartupWatchdog()
         closeCurrentPfd()
         unregisterCurrentProxySession()

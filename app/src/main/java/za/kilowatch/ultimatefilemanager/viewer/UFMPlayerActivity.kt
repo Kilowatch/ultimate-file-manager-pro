@@ -33,15 +33,20 @@ import za.kilowatch.ultimatefilemanager.viewer.dialogs.VideoTuningDialog
 import za.kilowatch.ultimatefilemanager.viewer.engine.AspectMode
 import za.kilowatch.ultimatefilemanager.viewer.engine.ChapterInfo
 import za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode
+import za.kilowatch.ultimatefilemanager.viewer.engine.ErrorCategory
 import za.kilowatch.ultimatefilemanager.viewer.engine.MediaSourceRequest
 import za.kilowatch.ultimatefilemanager.viewer.engine.MpvNativeBridge
 import za.kilowatch.ultimatefilemanager.viewer.engine.MpvVideoEngine
 import za.kilowatch.ultimatefilemanager.viewer.engine.PlaybackControlMath
+import za.kilowatch.ultimatefilemanager.viewer.engine.PlaybackErrorClassifier
+import za.kilowatch.ultimatefilemanager.viewer.engine.PlaybackErrorInfo
 import za.kilowatch.ultimatefilemanager.viewer.engine.PlayerTrackInfo
 import za.kilowatch.ultimatefilemanager.viewer.engine.ResumeBehavior
 import za.kilowatch.ultimatefilemanager.viewer.engine.StandardVideoEngine
+import za.kilowatch.ultimatefilemanager.viewer.engine.TrackFallbackState
 import za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType
 import za.kilowatch.ultimatefilemanager.viewer.engine.VideoPlaybackEngine
+import za.kilowatch.ultimatefilemanager.storage.SafTreeManager
 import za.kilowatch.ultimatefilemanager.viewer.history.PlaybackHistoryRepository
 import za.kilowatch.ultimatefilemanager.viewer.history.PlaybackResumePolicy
 import android.content.res.ColorStateList
@@ -230,7 +235,8 @@ class UFMPlayerActivity : AppCompatActivity() {
     private var mpvSubTracks: List<PlayerTrackInfo> = emptyList()
     private var mpvSecondarySubId: Int? = null
     private var mpvChapters: List<ChapterInfo> = emptyList()
-    private var mpvAttemptedForCurrentTrack: Boolean = false
+    private val trackFallbackState = TrackFallbackState()
+    private var activeErrorDialog: androidx.appcompat.app.AlertDialog? = null
     private var mpvUpgradeJob: kotlinx.coroutines.Job? = null
     private var isAutoUpgradingToMpv: Boolean = false
     private var pendingMpvHandoffTrackPath: String? = null
@@ -895,23 +901,225 @@ class UFMPlayerActivity : AppCompatActivity() {
         }
 
         override fun onError(error: String) {
+            onPlaybackError(error, 0)
+        }
+
+        override fun onPlaybackError(errorMessage: String, errorCode: Int) {
             runOnUiThread {
-                if (activeEngineType == VideoEngineType.MPV_PRO) return@runOnUiThread
-                val track = currentTrackInfo
-                if (
-                    track != null &&
-                    track.isVideo &&
-                    !mpvAttemptedForCurrentTrack &&
-                    MpvNativeBridge.isAvailable()
-                ) {
-                    android.util.Log.w("UFMPlayerActivity", "Standard Engine error ($error) — auto-switching to MPV Pro Engine")
-                    mpvAttemptedForCurrentTrack = true
-                    activateMpvEngineForTrack(track, overrideStartMs = playbackService?.currentPosition)
-                    return@runOnUiThread
+                handleStandardPlaybackError(errorMessage, errorCode)
+            }
+        }
+    }
+
+    private fun handleStandardPlaybackError(error: String, errorCode: Int) {
+        if (activeEngineType == VideoEngineType.MPV_PRO) return
+        val track = currentTrackInfo
+        if (
+            track != null &&
+            track.isVideo &&
+            !trackFallbackState.mpvAttempted &&
+            MpvNativeBridge.isAvailable()
+        ) {
+            android.util.Log.w("UFMPlayerActivity", "Standard Engine error ($error, code=$errorCode) — auto-switching to MPV Pro Engine")
+            cancelPendingMpvUpgrade()
+            trackFallbackState.mpvAttempted = true
+            activateMpvEngineForTrack(track, overrideStartMs = playbackService?.currentPosition)
+            return
+        }
+        bufferingLayout.visibility = View.GONE
+        if (checkAndPromptCinemaAudioFallback(error)) return
+
+        val canTrySw = track != null && track.isVideo && MpvNativeBridge.isAvailable() && !trackFallbackState.mpvSwAttempted
+        val errorInfo = PlaybackErrorClassifier.classify(
+            errorCode = errorCode,
+            message = error,
+            canRetrySoftware = canTrySw
+        )
+        handleUnrecoverablePlaybackError(errorInfo)
+    }
+
+    private fun handleUnrecoverablePlaybackError(errorInfo: PlaybackErrorInfo) {
+        if (isFinishing || isDestroyed) return
+        bufferingLayout.visibility = View.GONE
+        playbackService?.pause()
+        activeVideoEngine?.pause()
+
+        val queueSize = playbackService?.queueManager?.size ?: 1
+        val track = currentTrackInfo
+        val fileName = track?.title
+            ?: track?.path?.substringAfterLast('/')
+            ?: initialPath.substringAfterLast('/')
+
+        if (queueSize > 1 && PlayerPreferencesManager.isAutoSkipOnErrorEnabled(this)) {
+            val categoryLabel = getString(errorCategoryStringRes(errorInfo.category))
+            Toast.makeText(
+                this,
+                getString(R.string.playback_error_auto_skipped, fileName, categoryLabel),
+                Toast.LENGTH_LONG
+            ).show()
+            playbackService?.skipToNext()
+            return
+        }
+
+        showPlaybackErrorDialog(errorInfo, fileName, queueSize)
+    }
+
+    private fun errorCategoryStringRes(category: ErrorCategory): Int {
+        return when (category) {
+            ErrorCategory.SOURCE_NETWORK -> R.string.playback_error_category_source
+            ErrorCategory.UNSUPPORTED_CODEC -> R.string.playback_error_category_codec
+            ErrorCategory.CONTAINER_FORMAT -> R.string.playback_error_category_container
+            ErrorCategory.UNKNOWN -> R.string.playback_error_category_unknown
+        }
+    }
+
+    private fun showPlaybackErrorDialog(
+        errorInfo: PlaybackErrorInfo,
+        fileName: String,
+        queueSize: Int
+    ) {
+        if (isFinishing || isDestroyed) return
+        activeErrorDialog?.dismiss()
+
+        val layoutRes = if (isTv) R.layout.dialog_playback_error_tv else R.layout.dialog_playback_error
+        val dialogView = layoutInflater.inflate(layoutRes, null)
+
+        dialogView.findViewById<TextView>(R.id.txtErrorCategory).setText(errorCategoryStringRes(errorInfo.category))
+        dialogView.findViewById<TextView>(R.id.txtFileName).apply {
+            text = fileName
+            visibility = if (fileName.isNotBlank()) View.VISIBLE else View.GONE
+        }
+        dialogView.findViewById<TextView>(R.id.txtTechnicalDetail).apply {
+            text = errorInfo.technicalDetail
+            visibility = if (errorInfo.technicalDetail.isNotBlank()) View.VISIBLE else View.GONE
+        }
+
+        val btnRetry = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnRetry)
+        val btnRetrySoftware = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnRetrySoftware)
+        val btnOpenWith = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnOpenWith)
+        val btnSkipNext = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSkipNext)
+        val btnClose = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnClose)
+
+        btnRetrySoftware.visibility = if (errorInfo.canRetrySoftware) View.VISIBLE else View.GONE
+        btnSkipNext.visibility = if (queueSize > 1) View.VISIBLE else View.GONE
+
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+
+        btnRetry.setOnClickListener {
+            dialog.dismiss()
+            trackFallbackState.reset()
+            currentTrackInfo?.let { track ->
+                if (track.isVideo) {
+                    initDualEngineForVideoTrack(track)
                 }
-                bufferingLayout.visibility = View.GONE
-                if (!checkAndPromptCinemaAudioFallback(error)) {
-                    Toast.makeText(this@UFMPlayerActivity, error, Toast.LENGTH_LONG).show()
+                playbackService?.play()
+            } ?: playbackService?.play()
+        }
+
+        btnRetrySoftware.setOnClickListener {
+            dialog.dismiss()
+            val track = currentTrackInfo ?: return@setOnClickListener
+            if (!track.isVideo) return@setOnClickListener
+            trackFallbackState.mpvAttempted = true
+            trackFallbackState.mpvSwAttempted = true
+            Toast.makeText(this, R.string.playback_error_trying_software, Toast.LENGTH_SHORT).show()
+            activateMpvEngineForTrack(
+                trackInfo = track,
+                overrideStartMs = playbackService?.currentPosition,
+                overrideDecoderMode = DecoderMode.SW
+            )
+        }
+
+        btnOpenWith.setOnClickListener {
+            dialog.dismiss()
+            openCurrentTrackWithExternalPlayer()
+        }
+
+        btnSkipNext.setOnClickListener {
+            dialog.dismiss()
+            playbackService?.skipToNext()
+        }
+
+        btnClose.setOnClickListener {
+            dialog.dismiss()
+            finish()
+        }
+
+        dialog.setOnDismissListener {
+            if (activeErrorDialog === dialog) {
+                activeErrorDialog = null
+            }
+        }
+
+        activeErrorDialog = dialog
+        dialog.show()
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        if (isTv) {
+            btnRetry.post { btnRetry.requestFocus() }
+        }
+    }
+
+    private fun openCurrentTrackWithExternalPlayer() {
+        val track = currentTrackInfo
+        val path = track?.path ?: initialPath
+        if (path.isBlank()) {
+            Toast.makeText(this, R.string.playback_error_no_external_player, Toast.LENGTH_LONG).show()
+            return
+        }
+        val mimeType = if (track?.isVideo != false) "video/*" else "audio/*"
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            val resolvedUri: Uri? = try {
+                val share = resolveNetworkShareForTrack(track)
+                when {
+                    share != null -> {
+                        val rawRemote = track?.remotePath ?: path
+                        val (effectiveShare, effectivePath) = resolveEffectiveShareAndPath(share, null, rawRemote)
+                        val proxyUrl = NetworkHttpProxyServer.register(
+                            share = effectiveShare,
+                            path = effectivePath,
+                            mimeType = mimeType,
+                            fileSize = track?.fileSize ?: 0L
+                        )
+                        Uri.parse(proxyUrl)
+                    }
+                    path.startsWith("content://") -> Uri.parse(path)
+                    SafTreeManager.isSafPath(path) || SafTreeManager.hasTreePermissionForPath(this@UFMPlayerActivity, path) ->
+                        SafTreeManager.getDocumentUriForPath(this@UFMPlayerActivity, path)
+                    else -> {
+                        val file = File(path)
+                        if (file.exists()) {
+                            androidx.core.content.FileProvider.getUriForFile(
+                                this@UFMPlayerActivity,
+                                "${packageName}.fileprovider",
+                                file
+                            )
+                        } else null
+                    }
+                }
+            } catch (e: Exception) {
+                za.kilowatch.ultimatefilemanager.util.GoRoLog.w("UFMPlayerActivity", "Failed to resolve external player URI: ${e.message}")
+                null
+            }
+
+            withContext(Dispatchers.Main) {
+                if (isFinishing || isDestroyed) return@withContext
+                if (resolvedUri == null) {
+                    Toast.makeText(this@UFMPlayerActivity, R.string.playback_error_no_external_player, Toast.LENGTH_LONG).show()
+                    return@withContext
+                }
+                val viewIntent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(resolvedUri, mimeType)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                val chooser = Intent.createChooser(viewIntent, getString(R.string.open_with))
+                try {
+                    startActivity(chooser)
+                } catch (_: android.content.ActivityNotFoundException) {
+                    Toast.makeText(this@UFMPlayerActivity, R.string.playback_error_no_external_player, Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -1468,6 +1676,8 @@ class UFMPlayerActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        activeErrorDialog?.dismiss()
+        activeErrorDialog = null
         stopLyricsTick()
         lyricsLoadJob?.cancel()
         cancelPendingMpvUpgrade()
@@ -4119,8 +4329,10 @@ class UFMPlayerActivity : AppCompatActivity() {
 
     private fun initDualEngineForVideoTrack(trackInfo: QueueItem) {
         cancelPendingMpvUpgrade()
+        activeErrorDialog?.dismiss()
+        activeErrorDialog = null
         applyVaultSecurityFlags()
-        mpvAttemptedForCurrentTrack = false
+        trackFallbackState.reset()
         val preferred = PlayerPreferencesManager.getVideoEngineType(this)
         val autoDisabled = PlayerPreferencesManager.isMpvAutoDisabledOnDevice(this)
 
@@ -4168,9 +4380,9 @@ class UFMPlayerActivity : AppCompatActivity() {
         }
 
         isAutoUpgradingToMpv = true
+        trackFallbackState.backgroundUpgradeInProgress = true
         mpvReadyForHandoff = false
         pendingMpvHandoffTrackPath = trackInfo.path
-        mpvAttemptedForCurrentTrack = true
         engine.setMutedForPreload(true)
 
         // mpvSurfaceView sits behind playerView in XML so Standard stays visible on top during preload
@@ -4216,6 +4428,8 @@ class UFMPlayerActivity : AppCompatActivity() {
         mpvReadyForHandoff = false
 
         // Switch activeEngineType and stop ExoPlayer BEFORE unmuting/playing MPV to avoid focus/state overlap
+        trackFallbackState.mpvAttempted = true
+        trackFallbackState.backgroundUpgradeInProgress = false
         activeEngineType = VideoEngineType.MPV_PRO
         activeVideoEngine = engine
         playbackService?.pause()
@@ -4249,6 +4463,7 @@ class UFMPlayerActivity : AppCompatActivity() {
     private fun cancelPendingMpvUpgrade() {
         mpvUpgradeJob?.cancel()
         mpvUpgradeJob = null
+        trackFallbackState.backgroundUpgradeInProgress = false
         if (isAutoUpgradingToMpv) {
             isAutoUpgradingToMpv = false
             pendingMpvHandoffTrackPath = null
@@ -4264,7 +4479,8 @@ class UFMPlayerActivity : AppCompatActivity() {
     private fun activateMpvEngineForTrack(
         trackInfo: QueueItem,
         overrideStartMs: Long?,
-        initialSpeed: Float? = null
+        initialSpeed: Float? = null,
+        overrideDecoderMode: DecoderMode? = null
     ) {
         // Stop ExoPlayer service so it does not keep decoding/throwing Source errors in background
         playbackService?.pause()
@@ -4285,22 +4501,28 @@ class UFMPlayerActivity : AppCompatActivity() {
         mpvSurfaceView?.let { engine.attachSurface(it) }
         updateEngineBadge()
 
-        // Apply saved preferences before loading
-        engine.setDecoderMode(PlayerPreferencesManager.getDecoderMode(this))
+        // Apply saved preferences (or ephemeral software override) before loading
+        engine.setDecoderMode(overrideDecoderMode ?: PlayerPreferencesManager.getDecoderMode(this))
         engine.setAspectMode(activeAspectMode)
         applyAllSavedTuning(engine)
 
         lifecycleScope.launch(Dispatchers.IO) {
             val resumeMs = overrideStartMs ?: resolveResumePositionMs(trackInfo)
-            val share = resolveNetworkShareForTrack(trackInfo)
+            val rawShare = resolveNetworkShareForTrack(trackInfo)
+            val rawRemote = trackInfo.remotePath ?: trackInfo.path
+            val (effectiveShare, effectiveRemote) = if (rawShare != null) {
+                resolveEffectiveShareAndPath(rawShare, null, rawRemote)
+            } else {
+                null to rawRemote
+            }
             withContext(Dispatchers.Main) {
                 if (isFinishing || isDestroyed) return@withContext
                 engine.loadMedia(
                     MediaSourceRequest(
                         title = trackInfo.title ?: trackInfo.path.substringAfterLast('/'),
                         localPathOrUri = trackInfo.path,
-                        networkShare = share,
-                        remotePath = trackInfo.remotePath ?: trackInfo.path,
+                        networkShare = effectiveShare,
+                        remotePath = effectiveRemote,
                         fileSize = trackInfo.fileSize,
                         startPositionMs = resumeMs
                     )
@@ -4444,21 +4666,34 @@ class UFMPlayerActivity : AppCompatActivity() {
         }
 
         override fun onEngineFallbackRequired(reason: String) {
+            if (!MpvNativeBridge.isAvailable()) {
+                PlayerPreferencesManager.setMpvAutoDisabledOnDevice(this@UFMPlayerActivity, true)
+            }
             if (isAutoUpgradingToMpv) {
                 android.util.Log.w("UFMPlayerActivity", "Background MPV upgrade failed: $reason")
-                PlayerPreferencesManager.setMpvAutoDisabledOnDevice(this@UFMPlayerActivity, true)
+                trackFallbackState.backgroundUpgradeInProgress = false
                 cancelPendingMpvUpgrade()
                 return
             }
             android.util.Log.e("UFMPlayerActivity", "MPV Pro Engine fallback triggered: $reason")
-            PlayerPreferencesManager.setMpvAutoDisabledOnDevice(this@UFMPlayerActivity, true)
-            Toast.makeText(
-                this@UFMPlayerActivity,
-                getString(R.string.player_mpv_unavailable_fallback),
-                Toast.LENGTH_LONG
-            ).show()
-            currentTrackInfo?.let { activateStandardEngineForTrack(it) }
-            playbackService?.play()
+            val track = currentTrackInfo
+            if (track != null && !trackFallbackState.mpvAttempted && !trackFallbackState.standardFallbackAttempted) {
+                trackFallbackState.standardFallbackAttempted = true
+                Toast.makeText(
+                    this@UFMPlayerActivity,
+                    getString(R.string.player_mpv_unavailable_fallback),
+                    Toast.LENGTH_LONG
+                ).show()
+                activateStandardEngineForTrack(track)
+                playbackService?.play()
+                return
+            }
+            val errorInfo = PlaybackErrorClassifier.classify(
+                errorCode = 0,
+                message = reason,
+                canRetrySoftware = false
+            )
+            handleUnrecoverablePlaybackError(errorInfo)
         }
     }
 
@@ -4532,10 +4767,11 @@ class UFMPlayerActivity : AppCompatActivity() {
         }
     }
 
-    private fun resolveNetworkShareForTrack(track: QueueItem): NetworkShare? {
-        val id = track.shareId?.takeIf { it.isNotBlank() } ?: shareId.takeIf { it.isNotBlank() } ?: return null
+    private fun resolveNetworkShareForTrack(track: QueueItem?): NetworkShare? {
+        val id = track?.shareId?.takeIf { it.isNotBlank() } ?: shareId.takeIf { it.isNotBlank() } ?: return null
         return try {
             NetworkShareRepository.getInstance(this).getAll().firstOrNull { it.id == id }
+                ?: za.kilowatch.ultimatefilemanager.network.OnlineStorageRepository.getInstance(this).getById(id)?.toNetworkShare()
         } catch (_: Exception) {
             null
         }
@@ -5199,11 +5435,12 @@ class UfmMedia3DataSource(
 
     override fun open(dataSpec: DataSpec): Long {
         currentUri = dataSpec.uri
-        opened = true
         try {
-            randomAccess = openHandle(share, path, knownSize)
-            if (randomAccess == null) return -1L
-            fileLength = randomAccess?.size ?: -1L
+            val openedHandle = openHandle(share, path, knownSize)
+                ?: throw java.io.IOException("Unable to open network stream for $path")
+            randomAccess = openedHandle
+            opened = true
+            fileLength = if (openedHandle.size > 0) openedHandle.size else knownSize
             streamPosition = dataSpec.position
             val remaining = if (dataSpec.length != -1L) {
                 dataSpec.length
@@ -5216,12 +5453,13 @@ class UfmMedia3DataSource(
             return remaining
         } catch (e: Exception) {
             GoRoLog.e("UFMPlayer", "UfmMedia3DataSource open failed", e)
-            return -1L
+            throw (e as? java.io.IOException ?: java.io.IOException(e.message ?: "Failed to open network stream", e))
         }
     }
 
     override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
-        val ra = randomAccess ?: return C.RESULT_END_OF_INPUT
+        if (length == 0) return 0
+        val ra = randomAccess ?: throw java.io.IOException("Network stream handle is closed for $path")
         try {
             // Check if the requested range is in the cache
             val requestEnd = streamPosition + length
@@ -5266,15 +5504,15 @@ class UfmMedia3DataSource(
             try { randomAccess?.close() } catch (_: Exception) {}
             randomAccess = null
             return try {
-                randomAccess = openHandle(share, path, fileLength)
-                if (randomAccess == null) {
+                val newRa = openHandle(share, path, fileLength) ?: run {
                     GoRoLog.e("UFMPlayer", "UfmMedia3DataSource reopen failed", null)
-                    return C.RESULT_END_OF_INPUT
+                    throw java.io.IOException("Failed to reopen network stream at $streamPosition", e)
                 }
+                randomAccess = newRa
                 // Repopulate the cache exactly like the success path so subsequent reads work.
-                val newRa = randomAccess!!
                 val retryRemaining = if (fileLength > 0) (fileLength - streamPosition).coerceAtLeast(0L) else Long.MAX_VALUE
                 val retryFetchSize = minOf(CACHE_SIZE.toLong(), retryRemaining).coerceAtMost(CACHE_SIZE.toLong()).toInt()
+                if (retryFetchSize <= 0) return C.RESULT_END_OF_INPUT
                 val n = newRa.read(streamPosition, cacheBuffer, retryFetchSize)
                 if (n <= 0) {
                     C.RESULT_END_OF_INPUT
@@ -5291,7 +5529,7 @@ class UfmMedia3DataSource(
                 }
             } catch (e2: Exception) {
                 GoRoLog.e("UFMPlayer", "UfmMedia3DataSource reopen+read failed", e2)
-                C.RESULT_END_OF_INPUT
+                throw (e2 as? java.io.IOException ?: java.io.IOException(e2.message ?: "Network stream read failed", e2))
             }
         }
     }

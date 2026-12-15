@@ -16,6 +16,13 @@ object FavoritesManager {
     private const val PREFS_NAME = "ufm_favorites_prefs"
     private const val KEY_FAVORITES = "favorites_array"
 
+    enum class FavoriteDestination {
+        NONE,
+        MAIN_MENU,
+        DEVICE_HOME,
+        BOTH
+    }
+
     data class FavoriteItem(
         val id: String,
         val path: String,
@@ -26,8 +33,30 @@ object FavoritesManager {
         val isPinnedMobile: Boolean = false,
         val isPinnedTv: Boolean = false,
         val tvProgramUri: String? = null,
-        val isStorageTileFavorite: Boolean = false
+        val isStorageTileFavorite: Boolean = false,
+        val showOnMainMenu: Boolean = false
     ) {
+        fun getDestination(isTv: Boolean): FavoriteDestination {
+            val isPinned = if (isTv) isPinnedTv else isPinnedMobile
+            return when {
+                showOnMainMenu && isPinned -> FavoriteDestination.BOTH
+                showOnMainMenu -> FavoriteDestination.MAIN_MENU
+                isPinned -> FavoriteDestination.DEVICE_HOME
+                else -> FavoriteDestination.NONE
+            }
+        }
+
+        fun withDestination(destination: FavoriteDestination, isTv: Boolean): FavoriteItem {
+            val wantMainMenu = destination == FavoriteDestination.MAIN_MENU || destination == FavoriteDestination.BOTH
+            val wantDeviceHome = destination == FavoriteDestination.DEVICE_HOME || destination == FavoriteDestination.BOTH
+            return copy(
+                showOnMainMenu = wantMainMenu,
+                isPinnedMobile = if (isTv) isPinnedMobile else wantDeviceHome,
+                isPinnedTv = if (isTv) wantDeviceHome else isPinnedTv,
+                tvProgramUri = if (isTv && !wantDeviceHome) null else tvProgramUri
+            )
+        }
+
         fun toJson(): JSONObject {
             val json = JSONObject()
             json.put("id", id)
@@ -40,12 +69,29 @@ object FavoritesManager {
             json.put("isPinnedTv", isPinnedTv)
             json.put("tvProgramUri", tvProgramUri)
             json.put("isStorageTileFavorite", isStorageTileFavorite)
+            json.put("showOnMainMenu", showOnMainMenu)
             return json
         }
 
         companion object {
+            fun resolveShowOnMainMenu(
+                hasShowOnMainMenuKey: Boolean,
+                explicitShowOnMainMenu: Boolean,
+                isStorageTileFavorite: Boolean
+            ): Boolean {
+                // Backward compatibility: pre-upgrade favorites lacked showOnMainMenu and
+                // always appeared on UFM's Main Menu (unless they were storage tile favorites).
+                return if (hasShowOnMainMenuKey) explicitShowOnMainMenu else !isStorageTileFavorite
+            }
+
             fun fromJson(json: JSONObject): FavoriteItem? {
                 return try {
+                    val isStorageTile = json.optBoolean("isStorageTileFavorite", false)
+                    val showOnMainMenu = resolveShowOnMainMenu(
+                        hasShowOnMainMenuKey = json.has("showOnMainMenu"),
+                        explicitShowOnMainMenu = json.optBoolean("showOnMainMenu", false),
+                        isStorageTileFavorite = isStorageTile
+                    )
                     FavoriteItem(
                         id = json.getString("id"),
                         path = json.getString("path"),
@@ -56,7 +102,8 @@ object FavoritesManager {
                         isPinnedMobile = json.optBoolean("isPinnedMobile", false),
                         isPinnedTv = json.optBoolean("isPinnedTv", false),
                         tvProgramUri = if (json.has("tvProgramUri") && !json.isNull("tvProgramUri")) json.optString("tvProgramUri", null) else null,
-                        isStorageTileFavorite = json.optBoolean("isStorageTileFavorite", false)
+                        isStorageTileFavorite = isStorageTile,
+                        showOnMainMenu = showOnMainMenu
                     )
                 } catch (e: Exception) {
                     null
@@ -96,7 +143,9 @@ object FavoritesManager {
                 id = existing.id,
                 isPinnedMobile = favorite.isPinnedMobile || existing.isPinnedMobile,
                 isPinnedTv = favorite.isPinnedTv || existing.isPinnedTv,
-                isStorageTileFavorite = favorite.isStorageTileFavorite || existing.isStorageTileFavorite
+                tvProgramUri = favorite.tvProgramUri ?: existing.tvProgramUri,
+                isStorageTileFavorite = favorite.isStorageTileFavorite || existing.isStorageTileFavorite,
+                showOnMainMenu = favorite.showOnMainMenu || existing.showOnMainMenu
             )
             currentFavorites[existingIndex] = merged
             saveFavorites(context, currentFavorites)
@@ -137,8 +186,16 @@ object FavoritesManager {
     }
 
     fun clearAllFavorites(context: Context) {
+        val existing = getFavorites(context)
         getPrefs(context).edit().remove(KEY_FAVORITES).apply()
         notifyWidget(context)
+        existing.forEach { item ->
+            try {
+                za.kilowatch.ultimatefilemanager.shortcuts.FavoriteHomeScreenManager.onFavoriteRemoved(context, item)
+            } catch (e: Throwable) {
+                Log.w("FavoritesManager", "Failed to clean home presence on clearAll: ${e.message}")
+            }
+        }
     }
 
     fun isFavorite(context: Context, path: String): Boolean {
@@ -219,6 +276,125 @@ object FavoritesManager {
 
     fun getFavoriteProtocolLabel(context: Context, item: FavoriteItem): String {
         return getFavoriteProtocolLabel(context, item.isNetwork, item.shareId)
+    }
+
+    /**
+     * Normalizes a file/folder path for SMB server-mode shares so both saving a favorite
+     * and matching favorites in Sort & Filter produce identical canonical paths,
+     * while stripping "." / ".." traversal segments and trailing slashes.
+     */
+    fun normalizeSmbServerFavoritePath(
+        share: za.kilowatch.ultimatefilemanager.network.NetworkShare,
+        currentPath: String,
+        filePath: String
+    ): String {
+        val sanitize = { raw: String ->
+            raw.split('/')
+                .filter { it.isNotEmpty() && it != "." && it != ".." }
+                .joinToString("/")
+        }
+        val cleanFile = sanitize(filePath)
+        if (share.type != za.kilowatch.ultimatefilemanager.network.ShareType.SMB || !share.isServerMode) {
+            return if (filePath.startsWith("/")) "/$cleanFile" else cleanFile
+        }
+        val shareName = sanitize(share.remotePath)
+        if (shareName.isNotEmpty()) {
+            val matchesExact = cleanFile.equals(shareName, ignoreCase = true)
+            val hasPrefix = cleanFile.startsWith("$shareName/", ignoreCase = true)
+            return when {
+                matchesExact || hasPrefix -> "/$cleanFile"
+                cleanFile.isEmpty() -> "/$shareName"
+                else -> "/$shareName/$cleanFile"
+            }
+        }
+        val cleanCur = sanitize(currentPath)
+        if (cleanCur.isNotEmpty()) {
+            val matchesCur = cleanFile.equals(cleanCur, ignoreCase = true) ||
+                cleanFile.startsWith("$cleanCur/", ignoreCase = true)
+            return when {
+                matchesCur -> "/$cleanFile"
+                cleanFile.isEmpty() -> "/$cleanCur"
+                else -> "/$cleanCur/$cleanFile"
+            }
+        }
+        return if (cleanFile.isEmpty()) "/" else "/$cleanFile"
+    }
+
+    /**
+     * Validates that a local favorite path does not contain ".." traversal or point
+     * inside app-private storage (dataDir / filesDir / shared_prefs / databases).
+     */
+    fun isSafeLocalFavoritePath(context: Context, path: String): Boolean {
+        if (path.startsWith("content://") || path.startsWith("saf://")) return true
+        return try {
+            val canonical = java.io.File(path).canonicalPath
+            val dataDirCanonical = context.applicationInfo?.dataDir?.let { java.io.File(it).canonicalPath }
+            if (dataDirCanonical != null && (canonical == dataDirCanonical || canonical.startsWith(dataDirCanonical + java.io.File.separator))) {
+                false
+            } else {
+                true
+            }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /**
+     * Resolves the real storage volume or network/cloud share label for a favorite item,
+     * used as EXTRA_STORAGE_LABEL when launching a folder/file so breadcrumbs show e.g.
+     * "Home / Internal Storage / Apps" instead of duplicating the favorite's name ("Home / Apps / Apps").
+     */
+    fun resolveStorageLabelForFavorite(
+        context: Context,
+        path: String,
+        isNetwork: Boolean,
+        shareId: String?,
+        netShare: za.kilowatch.ultimatefilemanager.network.NetworkShare? = null
+    ): String {
+        if (isNetwork) {
+            if (netShare != null) {
+                return netShare.name.ifEmpty { netShare.host }
+            }
+            if (!shareId.isNullOrEmpty()) {
+                if (shareId.startsWith("tv_")) {
+                    val deviceId = shareId.removePrefix("tv_")
+                    val paired = za.kilowatch.ultimatefilemanager.network.PairingManager.getInstance(context)
+                        .getAllPairedDevices()
+                        .firstOrNull { it.deviceId == deviceId }
+                    if (paired != null) return paired.name
+                } else {
+                    val share = za.kilowatch.ultimatefilemanager.network.NetworkShareRepository.getInstance(context).getById(shareId)
+                    if (share != null) return share.name.ifEmpty { share.host }
+                    val online = za.kilowatch.ultimatefilemanager.network.OnlineStorageRepository.getInstance(context).getById(shareId)
+                    if (online != null) return online.displayName
+                }
+            }
+            return getFavoriteProtocolLabel(context, true, shareId, netShare)
+        }
+
+        val (sid, stype, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(path)
+        return when (stype) {
+            "internal" -> try {
+                context.getString(R.string.internal_storage)
+            } catch (_: Exception) {
+                "Internal Storage"
+            }
+            "saf" -> {
+                val locId = sid.removePrefix("saf_")
+                val loc = za.kilowatch.ultimatefilemanager.storage.SafLocationRepository.getLocations(context)
+                    .firstOrNull { it.id == locId }
+                loc?.displayName?.takeIf { it.isNotBlank() } ?: try {
+                    context.getString(R.string.storage_sd_card)
+                } catch (_: Exception) {
+                    "SD Card"
+                }
+            }
+            else -> try {
+                context.getString(R.string.storage_sd_card)
+            } catch (_: Exception) {
+                "SD Card"
+            }
+        }
     }
 
     fun getFavoriteSubtitle(context: Context, item: FavoriteItem): String {

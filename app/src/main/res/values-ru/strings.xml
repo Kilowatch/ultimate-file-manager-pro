@@ -2760,6 +2760,9 @@ Thread %1$d: --
     <string name="filter_apks">
 APK-файлы
 </string>
+    <string name="filter_favorites">
+Избранное
+</string>
     <string name="filter_date_title">
 Дата изменения
 </string>
@@ -17328,6 +17331,75 @@ OK
     <string name="create_shortcut_empty">
 Нет доступных дисков или избранного
 </string>
+    <string name="fav_dest_section_title">
+Где должен появиться этот любимец?
+</string>
+    <string name="fav_dest_none_title">
+Только избранное (Нет)
+</string>
+    <string name="fav_dest_none_desc">
+Сохраните в избранном, не добавляя его на главный экран.
+</string>
+    <string name="fav_dest_main_menu_title">
+Главное меню УФМ
+</string>
+    <string name="fav_dest_main_menu_desc">
+Показывать в виде плитки в главном меню приложения UFM.
+</string>
+    <string name="fav_dest_device_home_title">
+Главный экран устройства
+</string>
+    <string name="fav_dest_device_home_desc_mobile">
+Закрепите ярлык на главном экране Android
+</string>
+    <string name="fav_dest_device_home_desc_tv">
+Добавьте на свой домашний канал Android TV
+</string>
+    <string name="fav_dest_both_title">
+Оба
+</string>
+    <string name="fav_dest_both_desc_mobile">
+Добавьте в главное меню UFM и закрепите на главном экране Android.
+</string>
+    <string name="fav_dest_both_desc_tv">
+Добавить в главное меню UFM и домашний канал Android TV
+</string>
+    <string name="fav_dest_picker_title">
+Любимое направление
+</string>
+    <string name="fav_dest_picker_save">
+Сохранять
+</string>
+    <string name="fav_dest_updated_toast">
+Любимое направление обновлено
+</string>
+    <string name="fav_badge_none">
+Только избранное
+</string>
+    <string name="fav_badge_main_menu">
+Главное меню УФМ
+</string>
+    <string name="fav_badge_device_home">
+Главная страница устройства
+</string>
+    <string name="fav_badge_both">
+Оба
+</string>
+    <string name="fav_home_remove_main_menu">
+Удалить из главного меню UFM
+</string>
+    <string name="fav_home_remove_device_home">
+Удалить с главного экрана устройства
+</string>
+    <string name="fav_home_remove_both_keep_fav">
+Удалить из обоих (сохранить только как избранное)
+</string>
+    <string name="fav_main_menu_removed_toast">
+Удалено из главного меню UFM.
+</string>
+    <string name="fav_both_removed_toast">
+Удалено из главного меню UFM и главного экрана устройства.
+</string>
 
     <!-- Custom Open With Resolver & Chooser -->
     <string name="open_with_title">
@@ -20698,6 +20770,53 @@ CD+G
 </string>
     <string name="player_lyrics_load_external_cdg">
 Загрузить внешние тексты песен (.lrc/.cdg)
+</string>
+
+    <!-- Playback Error Recovery & Auto-Skip -->
+    <string name="playback_error_dialog_title">
+Ошибка воспроизведения
+</string>
+    <string name="playback_error_category_source">
+Ошибка чтения источника/сети
+</string>
+    <string name="playback_error_category_codec">
+Неподдерживаемый аудио- или видеокодек
+</string>
+    <string name="playback_error_category_container">
+Ошибка контейнера/формата
+</string>
+    <string name="playback_error_category_unknown">
+Ошибка воспроизведения
+</string>
+    <string name="playback_error_btn_retry">
+Повторить попытку
+</string>
+    <string name="playback_error_btn_software">
+Программный режим
+</string>
+    <string name="playback_error_btn_open_with">
+Открыть с помощью
+</string>
+    <string name="playback_error_btn_skip_next">
+Пропустить следующий
+</string>
+    <string name="playback_error_btn_close">
+Закрывать
+</string>
+    <string name="playback_error_no_external_player">
+На этом устройстве не найден совместимый внешний видеоплеер.
+</string>
+    <string name="playback_error_auto_skipped">
+Пропущено %1$s (%2$s)
+</string>
+    <string name="playback_error_trying_software">
+Пробуем программное декодирование…
+</string>
+    <string name="settings_auto_skip_on_error_title">
+Автоматический пропуск при ошибке воспроизведения
+</string>
+    <string name="settings_auto_skip_on_error_summary">
+Автоматический переход к следующему элементу списка воспроизведения, если файл не воспроизводится, вместо отображения диалогового окна ошибки.
 </string>
 </resources>
 

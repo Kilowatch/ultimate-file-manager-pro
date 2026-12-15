@@ -4687,72 +4687,21 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
     }
     
     fun showFavoriteDialog(file: File) {
-        val isOnTv = DeviceUtils.isTvDevice(this)
-        val layoutRes = if (isOnTv) R.layout.dialog_add_favorite_tv else R.layout.dialog_add_favorite
-        val dialogView = LayoutInflater.from(this).inflate(layoutRes, null)
-
-        val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
-            .setView(dialogView)
-            .create()
-
-        val txtOriginalName = dialogView.findViewById<TextView>(R.id.txtOriginalName)
-        val edtFavoriteName = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.edtFavoriteName)
-        val btnSaveFavorite = dialogView.findViewById<View>(R.id.btnSaveFavorite)
-        val btnCancel = dialogView.findViewById<View>(R.id.btnCancel)
-        val rowAddToHomeScreen = dialogView.findViewById<View>(R.id.rowAddToHomeScreen)
-        val switchAddToHomeScreen = dialogView.findViewById<android.widget.CompoundButton>(R.id.switchAddToHomeScreen)
-
-        if (!isOnTv && !za.kilowatch.ultimatefilemanager.shortcuts.FavoriteHomeScreenManager.isMobilePinSupported(this)) {
-            rowAddToHomeScreen?.visibility = View.GONE
-        }
-        rowAddToHomeScreen?.setOnClickListener {
-            switchAddToHomeScreen?.toggle()
-        }
-
-        txtOriginalName?.text = file.name
-        edtFavoriteName?.setText(file.name)
-        edtFavoriteName?.selectAll()
-
-        btnSaveFavorite?.setOnClickListener {
-            val name = edtFavoriteName?.text?.toString()?.trim().orEmpty()
-            if (name.isEmpty()) {
-                showPremiumSnackbar(getString(R.string.favorite_name_empty))
-            } else {
-                val addToHome = switchAddToHomeScreen?.isChecked == true
-                val favorite = za.kilowatch.ultimatefilemanager.settings.FavoritesManager.FavoriteItem(
-                    id = java.util.UUID.randomUUID().toString(),
-                    path = file.absolutePath,
-                    label = name,
-                    isFolder = file.isDirectory,
-                    isNetwork = false,
-                    isPinnedMobile = (!isOnTv && addToHome),
-                    isPinnedTv = (isOnTv && addToHome)
-                )
-                za.kilowatch.ultimatefilemanager.settings.FavoritesManager.addFavorite(this, favorite)
+        za.kilowatch.ultimatefilemanager.shortcuts.FavoriteDialogHelper.showAddFavoriteDialog(
+            context = this,
+            activity = this,
+            originalName = file.name,
+            path = file.absolutePath,
+            isFolder = file.isDirectory,
+            isNetwork = false,
+            onValidationError = { msg -> showPremiumSnackbar(msg) },
+            onSaved = {
                 fileAdapter.refreshFavorites(this)
                 fileAdapter.notifyItemRangeChanged(0, fileAdapter.itemCount)
                 fileAdapter.exitSelectionMode()
                 showPremiumSnackbar(getString(R.string.favorite_added))
-                dialog.dismiss()
-
-                if (addToHome) {
-                    // pinOrSchedule manages threading internally for TV (addProgram runs on a worker
-                    // thread and dispatches the browsable dialog back on main). Call directly here so
-                    // the Activity reference is still valid and not null-checked incorrectly.
-                    za.kilowatch.ultimatefilemanager.shortcuts.FavoriteHomeScreenManager.pinOrSchedule(this, favorite, this)
-                }
             }
-        }
-
-        btnCancel?.setOnClickListener {
-            dialog.dismiss()
-        }
-
-        dialog.show()
-        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
-        DialogInputHelper.setupDialogInput(dialog, edtFavoriteName) {
-            btnSaveFavorite?.performClick()
-        }
+        )
     }
 
     /**
@@ -6269,7 +6218,12 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         } else files
 
         val effectiveFilter = getEffectiveFilterType()
-        val filtered = preFiltered.filter { SortFilterSheet.matchesFilter(it, effectiveFilter, currentDateFilter, currentSizeFilter) }
+        val favPaths = if (effectiveFilter == SortFilterSheet.FilterType.FAVORITES) {
+            za.kilowatch.ultimatefilemanager.settings.FavoritesManager.getFavorites(this)
+                .filter { !it.isNetwork }
+                .mapTo(HashSet()) { it.path }
+        } else null
+        val filtered = preFiltered.filter { SortFilterSheet.matchesFilter(it, effectiveFilter, currentDateFilter, currentSizeFilter, favPaths) }
 
         val tagFiltered = if (activeTagsFilter.isNotEmpty()) {
             filtered.filter { it.isDirectory || FileTagsManager.getTags(this, it.absolutePath).any { t -> t in activeTagsFilter } }

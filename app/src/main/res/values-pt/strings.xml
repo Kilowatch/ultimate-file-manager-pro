@@ -2759,6 +2759,9 @@ Arquivos compactados
     <string name="filter_apks">
 APKs
 </string>
+    <string name="filter_favorites">
+Favoritos
+</string>
     <string name="filter_date_title">
 Data de modificação
 </string>
@@ -17327,6 +17330,75 @@ Selecione uma unidade ou um favorito para colocar no seu ecrã inicial
     <string name="create_shortcut_empty">
 Não há unidades ou favoritos disponíveis
 </string>
+    <string name="fav_dest_section_title">
+Onde esse favorito deve aparecer?
+</string>
+    <string name="fav_dest_none_title">
+Apenas favorito (Nenhum)
+</string>
+    <string name="fav_dest_none_desc">
+Salve como favorito sem adicioná-lo a nenhuma tela inicial
+</string>
+    <string name="fav_dest_main_menu_title">
+Menu Principal da UFM
+</string>
+    <string name="fav_dest_main_menu_desc">
+Mostrar como um bloco no menu principal do aplicativo UFM
+</string>
+    <string name="fav_dest_device_home_title">
+Tela inicial do dispositivo
+</string>
+    <string name="fav_dest_device_home_desc_mobile">
+Fixe um atalho na tela inicial do Android
+</string>
+    <string name="fav_dest_device_home_desc_tv">
+Adicione ao seu canal inicial da Android TV
+</string>
+    <string name="fav_dest_both_title">
+Ambos
+</string>
+    <string name="fav_dest_both_desc_mobile">
+Adicione ao menu principal do UFM e fixe na tela inicial do seu Android
+</string>
+    <string name="fav_dest_both_desc_tv">
+Adicionar ao menu principal do UFM e ao canal inicial do Android TV
+</string>
+    <string name="fav_dest_picker_title">
+Destino favorito
+</string>
+    <string name="fav_dest_picker_save">
+Salvar
+</string>
+    <string name="fav_dest_updated_toast">
+Destino favorito atualizado
+</string>
+    <string name="fav_badge_none">
+Apenas favorito
+</string>
+    <string name="fav_badge_main_menu">
+Menu Principal da UFM
+</string>
+    <string name="fav_badge_device_home">
+Página inicial do dispositivo
+</string>
+    <string name="fav_badge_both">
+Ambos
+</string>
+    <string name="fav_home_remove_main_menu">
+Remover do Menu Principal da UFM
+</string>
+    <string name="fav_home_remove_device_home">
+Remover da tela inicial do dispositivo
+</string>
+    <string name="fav_home_remove_both_keep_fav">
+Remover de ambos (manter apenas como favorito)
+</string>
+    <string name="fav_main_menu_removed_toast">
+Removido do Menu Principal da UFM
+</string>
+    <string name="fav_both_removed_toast">
+Removido do menu principal do UFM e da tela inicial do dispositivo
+</string>
 
     <!-- Custom Open With Resolver & Chooser -->
     <string name="open_with_title">
@@ -20697,6 +20769,53 @@ CD+G
 </string>
     <string name="player_lyrics_load_external_cdg">
 Carregar letras externas (.lrc / .cdg)
+</string>
+
+    <!-- Playback Error Recovery & Auto-Skip -->
+    <string name="playback_error_dialog_title">
+Erro de reprodução
+</string>
+    <string name="playback_error_category_source">
+Erro de leitura de fonte/rede
+</string>
+    <string name="playback_error_category_codec">
+Codec de áudio ou vídeo não suportado
+</string>
+    <string name="playback_error_category_container">
+Erro de contêiner/formato
+</string>
+    <string name="playback_error_category_unknown">
+Erro de reprodução
+</string>
+    <string name="playback_error_btn_retry">
+Tentar novamente
+</string>
+    <string name="playback_error_btn_software">
+Modo de software
+</string>
+    <string name="playback_error_btn_open_with">
+Abrir com
+</string>
+    <string name="playback_error_btn_skip_next">
+Pular próximo
+</string>
+    <string name="playback_error_btn_close">
+Fechar
+</string>
+    <string name="playback_error_no_external_player">
+Nenhum player de vídeo externo compatível foi encontrado neste dispositivo.
+</string>
+    <string name="playback_error_auto_skipped">
+Ignorado %1$s (%2$s)
+</string>
+    <string name="playback_error_trying_software">
+Tentando decodificação de software…
+</string>
+    <string name="settings_auto_skip_on_error_title">
+Erro de salto automático na reprodução
+</string>
+    <string name="settings_auto_skip_on_error_summary">
+Pule automaticamente para o próximo item da lista de reprodução quando um arquivo não for reproduzido, em vez de mostrar uma caixa de diálogo de erro
 </string>
 </resources>
 
