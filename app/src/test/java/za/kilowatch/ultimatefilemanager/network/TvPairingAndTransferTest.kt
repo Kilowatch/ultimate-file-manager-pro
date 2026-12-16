@@ -340,4 +340,28 @@ class TvPairingAndTransferTest {
         pm.updateConnectionStatus(testDeviceId, true)
         assertFalse("Manual disconnect must not be reverted by updateConnectionStatus(true)", pm.getPairedDevice(testDeviceId)!!.isConnected)
     }
+
+    @Test
+    fun `pair-status returns 200 when paired and 410 Gone after device is removed`() {
+        val okConn = (URL("http://127.0.0.1:$port/pair-status").openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            setRequestProperty("X-UFM-DeviceId", testDeviceId)
+            setRequestProperty("Authorization", "Bearer $testAuthToken")
+        }
+        assertEquals(200, okConn.responseCode)
+        val okBody = okConn.inputStream.bufferedReader().use { it.readText() }
+        okConn.disconnect()
+        assertTrue("Expected paired=true in response: $okBody", okBody.contains("\"paired\":true"))
+
+        // Remove the phone on the TV
+        PairingManager.getInstance(context).removeDevice(testDeviceId)
+
+        val goneConn = (URL("http://127.0.0.1:$port/pair-status").openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            setRequestProperty("X-UFM-DeviceId", testDeviceId)
+            setRequestProperty("Authorization", "Bearer $testAuthToken")
+        }
+        assertEquals("Removed device must receive 410 Gone", 410, goneConn.responseCode)
+        goneConn.disconnect()
+    }
 }

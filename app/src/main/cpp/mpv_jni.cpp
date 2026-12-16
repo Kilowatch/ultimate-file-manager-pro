@@ -26,6 +26,7 @@ constexpr size_t kMaxUtf8StringBytes = 16 * 1024 * 1024; // 16 MB safety cap
 JavaVM *g_jvm = nullptr;
 jclass g_bridge_class = nullptr;
 jmethodID g_mid_on_event = nullptr;
+jmethodID g_mid_on_end_file = nullptr;
 jmethodID g_mid_on_prop_string = nullptr;
 jmethodID g_mid_on_log = nullptr;
 
@@ -157,6 +158,24 @@ static void *event_loop(void *arg) {
                 if (jLevel) env->DeleteLocalRef(jLevel);
                 if (jText) env->DeleteLocalRef(jText);
             }
+        } else if (event->event_id == MPV_EVENT_END_FILE) {
+            auto *ef = static_cast<mpv_event_end_file *>(event->data);
+            if (ef && g_bridge_class && g_mid_on_end_file) {
+                env->CallStaticVoidMethod(
+                    g_bridge_class,
+                    g_mid_on_end_file,
+                    static_cast<jint>(ef->reason),
+                    static_cast<jint>(ef->error)
+                );
+                if (env->ExceptionCheck()) env->ExceptionClear();
+            } else if (g_bridge_class && g_mid_on_event) {
+                env->CallStaticVoidMethod(
+                    g_bridge_class,
+                    g_mid_on_event,
+                    static_cast<jint>(event->event_id)
+                );
+                if (env->ExceptionCheck()) env->ExceptionClear();
+            }
         } else {
             if (g_bridge_class && g_mid_on_event) {
                 env->CallStaticVoidMethod(
@@ -192,13 +211,32 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *) {
     if (!g_bridge_class) return JNI_ERR;
 
     g_mid_on_event = env->GetStaticMethodID(g_bridge_class, "onMpvEvent", "(I)V");
+    if (!g_mid_on_event || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteGlobalRef(g_bridge_class);
+        g_bridge_class = nullptr;
+        return JNI_ERR;
+    }
+    g_mid_on_end_file = env->GetStaticMethodID(g_bridge_class, "onMpvEndFile", "(II)V");
+    if (!g_mid_on_end_file || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteGlobalRef(g_bridge_class);
+        g_bridge_class = nullptr;
+        return JNI_ERR;
+    }
     g_mid_on_prop_string = env->GetStaticMethodID(
         g_bridge_class, "onMpvPropertyString", "(Ljava/lang/String;Ljava/lang/String;)V"
     );
+    if (!g_mid_on_prop_string || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteGlobalRef(g_bridge_class);
+        g_bridge_class = nullptr;
+        return JNI_ERR;
+    }
     g_mid_on_log = env->GetStaticMethodID(
         g_bridge_class, "onMpvLog", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V"
     );
-    if (!g_mid_on_event || !g_mid_on_prop_string || !g_mid_on_log || env->ExceptionCheck()) {
+    if (!g_mid_on_log || env->ExceptionCheck()) {
         if (env->ExceptionCheck()) env->ExceptionClear();
         env->DeleteGlobalRef(g_bridge_class);
         g_bridge_class = nullptr;
@@ -217,6 +255,22 @@ extern "C" JNIEXPORT void JNICALL JNI_OnUnload(JavaVM *vm, void *) {
         }
     }
     pthread_rwlock_unlock(&g_rwlock);
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_za_kilowatch_ultimatefilemanager_viewer_engine_MpvNativeBridge_nativeProbeInit(
+    JNIEnv *, jobject
+) {
+    mpv_handle *probe = mpv_create();
+    if (!probe) {
+        return JNI_FALSE;
+    }
+    mpv_set_option_string(probe, "vo", "null");
+    mpv_set_option_string(probe, "ao", "null");
+    mpv_set_option_string(probe, "config", "no");
+    const int rc = mpv_initialize(probe);
+    mpv_terminate_destroy(probe);
+    return rc >= 0 ? JNI_TRUE : JNI_FALSE;
 }
 
 extern "C" JNIEXPORT jboolean JNICALL

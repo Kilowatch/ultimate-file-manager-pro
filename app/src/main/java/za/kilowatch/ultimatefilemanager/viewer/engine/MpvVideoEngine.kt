@@ -19,7 +19,7 @@ import android.provider.OpenableColumns
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import za.kilowatch.ultimatefilemanager.network.NetworkHttpProxyServer
-import za.kilowatch.ultimatefilemanager.network.ShareType
+import za.kilowatch.ultimatefilemanager.network.SmbPathResolver
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -60,6 +60,8 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
     private var pendingStartPositionMs: Long = 0L
     private var currentPfd: ParcelFileDescriptor? = null
     private var currentProxyUuid: String? = null
+    @Volatile
+    private var latestRequestedProxyUuid: String? = null
     private var hasLoadedCurrentFile = false
     private var fallbackTriggeredForCurrentLoad = false
     private var startupWatchdogRunnable: Runnable? = null
@@ -67,9 +69,16 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
     private var swRetryAttemptedForCurrentLoad: Boolean = false
     private var watchdogExtendedForBuffering: Boolean = false
     private var pendingReplaceEndFile: Boolean = false
+    private var sawUnsupportedMediacodec: Boolean = false
+    private var sawUnsupportedMediacodecCopy: Boolean = false
+    @Volatile
+    var lastFallbackIndicatesDeviceUnsupported: Boolean = false
+        private set
     private var lastLoadedRequest: MediaSourceRequest? = null
     @Volatile
     private var mutedForPreload = false
+    @Volatile
+    private var userMuted = false
 
     private var cachedPositionMs: Long = 0L
     private var cachedDurationMs: Long = 0L
@@ -145,20 +154,16 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                         callback?.onReady(cachedDurationMs)
                     }
                     MpvNativeBridge.MPV_EVENT_END_FILE -> {
-                        cachedPlaying = false
-                        callback?.onPlayingChanged(false)
-                        if (pendingReplaceEndFile) {
-                            pendingReplaceEndFile = false
-                            return@post
-                        }
-                        if (!hasLoadedCurrentFile && !fallbackTriggeredForCurrentLoad) {
-                            trySoftwareDecodeFallbackOrTrigger("MPV could not open or decode this video stream")
-                        } else {
-                            cancelStartupWatchdog()
-                            callback?.onPlaybackEnded()
-                        }
+                        handleEndFile(MpvNativeBridge.MPV_END_FILE_REASON_EOF, 0)
                     }
                 }
+            }
+        }
+
+        override fun onEndFile(reason: Int, error: Int) {
+            mainHandler.post {
+                if (!initialized) return@post
+                handleEndFile(reason, error)
             }
         }
 
@@ -212,6 +217,20 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                 "fatal", "error" -> android.util.Log.e("MpvEngine", "[$prefix/$level] $trimmed")
                 "warn" -> android.util.Log.w("MpvEngine", "[$prefix/$level] $trimmed")
             }
+            if (level == "warn" && prefix == "vd" && currentDecoderMode != DecoderMode.SW) {
+                if (trimmed.contains("Unsupported hwdec: mediacodec-copy", ignoreCase = true)) {
+                    sawUnsupportedMediacodecCopy = true
+                } else if (trimmed.contains("Unsupported hwdec: mediacodec", ignoreCase = true)) {
+                    sawUnsupportedMediacodec = true
+                }
+                if (sawUnsupportedMediacodec && sawUnsupportedMediacodecCopy && !fallbackTriggeredForCurrentLoad) {
+                    lastFallbackIndicatesDeviceUnsupported = true
+                    mainHandler.post {
+                        triggerFallbackOnce("MPV hardware decoding (MediaCodec) is unsupported on this device")
+                    }
+                    return
+                }
+            }
             if (level == "error" || level == "fatal") {
                 val lower = "$prefix $trimmed".lowercase(Locale.ROOT)
                 if (lower.contains("shader") || lower.contains("glsl") || lower.contains("hook")) {
@@ -222,6 +241,7 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                     level == "fatal" &&
                     (prefix.startsWith("vo") || lower.contains("video_out") || lower.contains("egl failed") || lower.contains("anativewindow"))
                 ) {
+                    lastFallbackIndicatesDeviceUnsupported = true
                     mainHandler.post {
                         triggerFallbackOnce("MPV GPU fatal error: $trimmed")
                     }
@@ -365,6 +385,9 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
         fallbackTriggeredForCurrentLoad = false
         swRetryAttemptedForCurrentLoad = false
         watchdogExtendedForBuffering = false
+        sawUnsupportedMediacodec = false
+        sawUnsupportedMediacodecCopy = false
+        lastFallbackIndicatesDeviceUnsupported = false
         lastLoadedRequest = request
         pendingStartPositionMs = request.startPositionMs
         if (initialized && isSurfaceAttached) {
@@ -443,14 +466,22 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
         try {
             ioExecutor.execute {
             val (url, openedPfd, proxyUuid) = resolvePlayableUrlOffMain(request)
+            if (loadGeneration.get() == gen) {
+                latestRequestedProxyUuid = proxyUuid
+            }
             mainHandler.post {
                 if (!initialized || loadGeneration.get() != gen) {
                     try { openedPfd?.close() } catch (_: Exception) {}
-                    proxyUuid?.let { NetworkHttpProxyServer.unregister(it) }
+                    if (proxyUuid != null && (!initialized || proxyUuid != latestRequestedProxyUuid)) {
+                        try { NetworkHttpProxyServer.unregister(proxyUuid) } catch (_: Exception) {}
+                    }
                     return@post
                 }
                 closeCurrentPfd()
-                unregisterCurrentProxySession()
+                val prevUuid = currentProxyUuid
+                if (prevUuid != null && prevUuid != proxyUuid) {
+                    try { NetworkHttpProxyServer.unregister(prevUuid) } catch (_: Exception) {}
+                }
                 currentPfd = openedPfd
                 currentProxyUuid = proxyUuid
                 if (url == null) {
@@ -460,7 +491,8 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                 if (!mutedForPreload) {
                     requestAudioFocus()
                 }
-                MpvNativeBridge.setPropertyString("mute", if (mutedForPreload) "yes" else "no")
+                MpvNativeBridge.setPropertyString("mute", if (mutedForPreload || userMuted) "yes" else "no")
+                MpvNativeBridge.setPropertyString("volume", cachedVolumePercent.toString())
                 MpvNativeBridge.setPropertyString("audio-delay", "0")
                 MpvNativeBridge.setPropertyString("sub-delay", "0")
                 MpvNativeBridge.setPropertyString("ab-loop-a", "no")
@@ -484,28 +516,18 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
     private fun resolvePlayableUrlOffMain(request: MediaSourceRequest): Triple<String?, ParcelFileDescriptor?, String?> {
         if (request.networkShare != null) {
             val rawRemote = request.remotePath ?: request.localPathOrUri
-            val share = request.networkShare
-            val (effShare, cleanPath) = if (share.type == ShareType.SMB && share.isServerMode) {
-                val basePath = if (share.remotePath.isNotEmpty()) {
-                    share.remotePath
-                } else {
-                    val trimmed = rawRemote.trimStart('/')
-                    if (trimmed.contains('/')) "/" + trimmed.substringBefore('/') else "/$trimmed"
-                }
-                val prefix = basePath.trimStart('/')
-                val clean = rawRemote.trimStart('/')
-                val rel = when {
-                    clean.startsWith("$prefix/") -> clean.removePrefix("$prefix/")
-                    clean == prefix -> ""
-                    else -> clean
-                }
-                share.copy(remotePath = basePath) to rel
-            } else {
-                share to rawRemote
+            val resolved = SmbPathResolver.resolve(
+                share = request.networkShare,
+                shareRootOverride = null,
+                filePath = rawRemote
+            )
+            if (resolved.filePath.isBlank()) {
+                android.util.Log.e("MpvEngine", "Refusing to register blank remote path for ${request.networkShare.host}")
+                return Triple(null, null, null)
             }
             val url = NetworkHttpProxyServer.register(
-                share = effShare,
-                path = cleanPath,
+                share = resolved.share,
+                path = resolved.filePath,
                 mimeType = "video/*",
                 fileSize = request.fileSize
             )
@@ -561,18 +583,100 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
         }
     }
 
-    fun cancelPreload() {
+    private fun handleEndFile(reason: Int, error: Int) {
+        when (reason) {
+            MpvNativeBridge.MPV_END_FILE_REASON_STOP,
+            MpvNativeBridge.MPV_END_FILE_REASON_QUIT,
+            MpvNativeBridge.MPV_END_FILE_REASON_REDIRECT -> {
+                pendingReplaceEndFile = false
+                return
+            }
+            MpvNativeBridge.MPV_END_FILE_REASON_ERROR -> {
+                pendingReplaceEndFile = false
+                cachedPlaying = false
+                callback?.onPlayingChanged(false)
+                if (!fallbackTriggeredForCurrentLoad) {
+                    trySoftwareDecodeFallbackOrTrigger("MPV stream/decode error (code=$error)")
+                }
+                return
+            }
+            MpvNativeBridge.MPV_END_FILE_REASON_EOF -> {
+                if (pendingReplaceEndFile) {
+                    pendingReplaceEndFile = false
+                    return
+                }
+                cachedPlaying = false
+                callback?.onPlayingChanged(false)
+                if (!hasLoadedCurrentFile) {
+                    if (!fallbackTriggeredForCurrentLoad) {
+                        trySoftwareDecodeFallbackOrTrigger("MPV could not open or decode this video stream")
+                    }
+                    return
+                }
+                if (cachedDurationMs > 5_000L &&
+                    cachedPositionMs in 0L..(cachedDurationMs - 3_000L)
+                ) {
+                    android.util.Log.w(
+                        "MpvEngine",
+                        "Premature EOF at ${cachedPositionMs}ms / ${cachedDurationMs}ms — treating as stream drop"
+                    )
+                    if (!fallbackTriggeredForCurrentLoad) {
+                        triggerFallbackOnce("Stream ended prematurely before end of video")
+                    }
+                    return
+                }
+                cancelStartupWatchdog()
+                callback?.onPlaybackEnded()
+            }
+            else -> {
+                android.util.Log.w("MpvEngine", "Ignoring unknown MPV_EVENT_END_FILE reason=$reason error=$error")
+            }
+        }
+    }
+
+    fun setVolumePercent(percent: Int) {
+        cachedVolumePercent = percent.coerceIn(0, 200)
+        if (!initialized) return
+        MpvNativeBridge.setPropertyString("volume", cachedVolumePercent.toString())
+    }
+
+    fun setMuted(muted: Boolean) {
+        userMuted = muted
+        if (!initialized) return
+        MpvNativeBridge.setPropertyString("mute", if (mutedForPreload || userMuted) "yes" else "no")
+    }
+
+    fun stopPlayback() {
+        val wasPlaying = cachedPlaying
         loadGeneration.incrementAndGet()
+        latestRequestedProxyUuid = null
         cancelStartupWatchdog()
         pendingRequest = null
-        mutedForPreload = true
+        pendingReplaceEndFile = hasLoadedCurrentFile
+        hasLoadedCurrentFile = false
+        cachedPlaying = false
+        cachedPositionMs = 0L
+        cachedDurationMs = 0L
+        pausedByAudioFocus = false
+        mutedForPreload = false
+        abandonAudioFocus()
         if (initialized) {
-            MpvNativeBridge.setPropertyString("mute", "yes")
             MpvNativeBridge.setPropertyString("pause", "yes")
             MpvNativeBridge.command("stop")
         }
         closeCurrentPfd()
         unregisterCurrentProxySession()
+        if (wasPlaying) {
+            callback?.onPlayingChanged(false)
+        }
+    }
+
+    fun cancelPreload() {
+        stopPlayback()
+        mutedForPreload = true
+        if (initialized) {
+            MpvNativeBridge.setPropertyString("mute", "yes")
+        }
     }
 
     fun replayFromStart() {

@@ -14,6 +14,8 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -252,29 +254,57 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.cardVideoEngine)?.let { card ->
             txtVideoEngineSubtitle = findViewById(R.id.txtVideoEngineSubtitle)
-            updateVideoEngineSubtitle()
             card.setOnClickListener {
-                val cur = PlayerPreferencesManager.getVideoEngineType(this)
-                val next = when (cur) {
-                    VideoEngineType.AUTO -> VideoEngineType.STANDARD
-                    VideoEngineType.STANDARD -> VideoEngineType.MPV_PRO
-                    VideoEngineType.MPV_PRO -> VideoEngineType.AUTO
+                if (PlayerPreferencesManager.isMpvPermanentlyUnsupported(this)) return@setOnClickListener
+                val cur = PlayerPreferencesManager.getEffectiveVideoEngineType(this)
+                if (cur == VideoEngineType.MPV_PRO) {
+                    PlayerPreferencesManager.setVideoEngineType(this, VideoEngineType.STANDARD)
+                    updateVideoEngineSubtitle()
+                } else {
+                    // User explicitly selected MPV Pro — probe device support on demand (never auto-probed)
+                    if (PlayerPreferencesManager.isMpvVerifiedSupported(this)) {
+                        PlayerPreferencesManager.setVideoEngineType(this, VideoEngineType.MPV_PRO)
+                        updateVideoEngineSubtitle()
+                    } else {
+                        card.isEnabled = false
+                        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                            val supported = za.kilowatch.ultimatefilemanager.viewer.engine.MpvNativeBridge.probeDeviceSupport()
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                if (isFinishing || isDestroyed) return@withContext
+                                card.isEnabled = true
+                                if (supported) {
+                                    PlayerPreferencesManager.setVideoEngineType(this@MediaPlayerSettingsActivity, VideoEngineType.MPV_PRO)
+                                } else {
+                                    PlayerPreferencesManager.setMpvDeviceSupport(
+                                        this@MediaPlayerSettingsActivity,
+                                        PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED
+                                    )
+                                    Toast.makeText(
+                                        this@MediaPlayerSettingsActivity,
+                                        getString(R.string.player_mpv_unavailable_fallback),
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                                updateVideoEngineSubtitle()
+                            }
+                        }
+                    }
                 }
-                PlayerPreferencesManager.setVideoEngineType(this, next)
-                updateVideoEngineSubtitle()
             }
+            updateVideoEngineSubtitle()
         }
 
         findViewById<View>(R.id.cardVideoDecoder)?.let { card ->
             txtVideoDecoderSubtitle = findViewById(R.id.txtVideoDecoderSubtitle)
-            updateVideoDecoderSubtitle()
             card.setOnClickListener {
+                if (PlayerPreferencesManager.isMpvPermanentlyUnsupported(this)) return@setOnClickListener
                 val list = DecoderMode.entries
                 val cur = PlayerPreferencesManager.getDecoderMode(this)
                 val next = list[(cur.ordinal + 1) % list.size]
                 PlayerPreferencesManager.setDecoderMode(this, next)
                 updateVideoDecoderSubtitle()
             }
+            updateVideoDecoderSubtitle()
         }
 
         findViewById<View>(R.id.cardResumeBehavior)?.let { card ->
@@ -487,10 +517,15 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
     }
 
     private fun updateVideoEngineSubtitle() {
+        val mpvUnsupported = PlayerPreferencesManager.isMpvPermanentlyUnsupported(this)
+        val effectiveEngine = PlayerPreferencesManager.getEffectiveVideoEngineType(this)
+        findViewById<View>(R.id.cardVideoEngine)?.visibility = if (mpvUnsupported) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.cardVideoDecoder)?.visibility =
+            if (!mpvUnsupported && effectiveEngine == VideoEngineType.MPV_PRO) View.VISIBLE else View.GONE
+        if (mpvUnsupported) return
         val tv = txtVideoEngineSubtitle ?: return
-        tv.text = when (PlayerPreferencesManager.getVideoEngineType(this)) {
-            VideoEngineType.AUTO -> getString(R.string.player_engine_auto)
-            VideoEngineType.MPV_PRO -> getString(R.string.player_engine_mpv_pro)
+        tv.text = when (effectiveEngine) {
+            VideoEngineType.MPV_PRO, VideoEngineType.AUTO -> getString(R.string.player_engine_mpv_pro)
             VideoEngineType.STANDARD -> getString(R.string.player_engine_standard)
         }
     }

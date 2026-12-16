@@ -221,13 +221,21 @@ class PairingServer(
 
                 // Management endpoints — require Bearer token auth
                 method == Method.POST && uri == "/status" -> {
-                    val authResult = isManagementAuthorized(session)
-                    if (!authResult.first) {
-                        newFixedLengthResponse(Response.Status.FORBIDDEN, "application/json", "{\"error\":\"Forbidden: Invalid or missing auth token\"}")
+                    val deviceIdHeader = session.headers["x-ufm-deviceid"]
+                    val knownDevice = if (deviceIdHeader != null) {
+                        pairingManager.getAllPairedDevices().find { it.deviceId.equals(deviceIdHeader, ignoreCase = true) }
+                    } else null
+                    if (deviceIdHeader != null && knownDevice == null) {
+                        newFixedLengthResponse(Response.Status.GONE, "application/json", "{\"paired\":false,\"reason\":\"unpaired\"}")
                     } else {
-                        val response = handleStatusRequest(session)
-                        authResult.second?.let { response.addHeader("X-UFM-Upgraded-Token", it) }
-                        response
+                        val authResult = isManagementAuthorized(session)
+                        if (!authResult.first) {
+                            newFixedLengthResponse(Response.Status.FORBIDDEN, "application/json", "{\"error\":\"Forbidden: Invalid or missing auth token\"}")
+                        } else {
+                            val response = handleStatusRequest(session)
+                            authResult.second?.let { response.addHeader("X-UFM-Upgraded-Token", it) }
+                            response
+                        }
                     }
                 }
                 method == Method.POST && uri == "/rename" -> {
@@ -250,6 +258,7 @@ class PairingServer(
                         response
                     }
                 }
+                method == Method.GET && uri == "/pair-status" -> handlePairStatusRequest(session)
                 
                 // TV Storage Endpoints
                 uri.startsWith("/tv/") -> {
@@ -468,6 +477,52 @@ class PairingServer(
             return newFixedLengthResponse(Response.Status.OK, MIME_PLAINTEXT, "Success")
         }
         return newFixedLengthResponse(Response.Status.OK, MIME_PLAINTEXT, "Not found, but considered success")
+    }
+
+    /**
+     * Reports whether the requesting device is still paired with this server.
+     * Returns 410 Gone when the device has been removed/unpaired so the peer can
+     * automatically remove the stale entry from its paired list.
+     */
+    private fun handlePairStatusRequest(session: IHTTPSession): Response {
+        val deviceIdHeader = session.headers["x-ufm-deviceid"]
+            ?: return newFixedLengthResponse(Response.Status.BAD_REQUEST, "application/json", "{\"error\":\"Missing X-UFM-DeviceId\"}")
+
+        val device = pairingManager.getAllPairedDevices()
+            .find { it.deviceId.equals(deviceIdHeader, ignoreCase = true) }
+            ?: return newFixedLengthResponse(
+                Response.Status.GONE,
+                "application/json",
+                "{\"paired\":false,\"reason\":\"unpaired\"}"
+            )
+
+        val authHeader = session.headers["authorization"]
+        val providedToken = if (authHeader?.startsWith("Bearer ") == true) {
+            authHeader.removePrefix("Bearer ").trim()
+        } else null
+
+        var upgradedToken: String? = null
+        if (device.authToken.isNullOrEmpty()) {
+            val newToken = UUID.randomUUID().toString()
+            device.authToken = newToken
+            pairingManager.addOrUpdateDevice(device)
+            upgradedToken = newToken
+        } else {
+            val expectedBytes = device.authToken!!.toByteArray(Charsets.UTF_8)
+            val providedBytes = (providedToken ?: "").toByteArray(Charsets.UTF_8)
+            if (!java.security.MessageDigest.isEqual(expectedBytes, providedBytes)) {
+                return newFixedLengthResponse(Response.Status.FORBIDDEN, "application/json", "{\"error\":\"Forbidden: Invalid auth token\"}")
+            }
+        }
+
+        val payload = JSONObject().apply {
+            put("paired", true)
+            put("isConnected", device.isConnected)
+            put("manuallyDisconnected", device.manuallyDisconnected)
+        }.toString()
+        val response = newFixedLengthResponse(Response.Status.OK, "application/json", payload)
+        upgradedToken?.let { response.addHeader("X-UFM-Upgraded-Token", it) }
+        return response
     }
 
     fun isServerAlive(): Boolean = wasStarted() && isAlive

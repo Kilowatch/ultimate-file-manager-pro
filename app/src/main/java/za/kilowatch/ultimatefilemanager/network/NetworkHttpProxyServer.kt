@@ -52,7 +52,8 @@ object NetworkHttpProxyServer {
         val mimeType: String,
         val fileSize: Long,
         val authToken: String,
-        val updatedAt: Long = System.currentTimeMillis()
+        val updatedAt: Long = System.currentTimeMillis(),
+        val shareRemotePath: String = ""
     )
 
     private val persistentSessions = ConcurrentHashMap<String, PersistentSession>()
@@ -87,6 +88,7 @@ object NetworkHttpProxyServer {
         val createdAt: Long = System.currentTimeMillis()
     ) {
         @Volatile var lastAccessMs: Long = System.currentTimeMillis()
+        @Volatile var isClosed: Boolean = false
 
         /** Pinned handle — opened once, reused across all HTTP requests (seeks). */
         @Volatile var handle: IRandomAccessFile? = null
@@ -186,18 +188,23 @@ object NetworkHttpProxyServer {
             val jsonStr = file.readText()
             val array = org.json.JSONArray(jsonStr)
             for (i in 0 until array.length()) {
-                val obj = array.getJSONObject(i)
-                val key = obj.getString("key")
-                val session = PersistentSession(
-                    key = key,
-                    shareId = obj.getString("shareId"),
-                    path = obj.getString("path"),
-                    mimeType = obj.optString("mimeType", "video/mp4"),
-                    fileSize = obj.optLong("fileSize", 0L),
-                    authToken = obj.getString("authToken"),
-                    updatedAt = obj.optLong("updatedAt", System.currentTimeMillis())
-                )
-                persistentSessions[key] = session
+                try {
+                    val obj = array.getJSONObject(i)
+                    val key = obj.getString("key")
+                    val session = PersistentSession(
+                        key = key,
+                        shareId = obj.getString("shareId"),
+                        path = obj.getString("path"),
+                        mimeType = obj.optString("mimeType", "video/mp4"),
+                        fileSize = obj.optLong("fileSize", 0L),
+                        authToken = obj.getString("authToken"),
+                        updatedAt = obj.optLong("updatedAt", System.currentTimeMillis()),
+                        shareRemotePath = obj.optString("shareRemotePath", "")
+                    )
+                    persistentSessions[key] = session
+                } catch (e: Exception) {
+                    GoRoLog.w(TAG, "Skipping corrupt persistent proxy session at index $i: ${e.message}")
+                }
             }
         } catch (e: Exception) {
             GoRoLog.w(TAG, "Failed to load persistent proxy sessions: ${e.message}")
@@ -205,9 +212,9 @@ object NetworkHttpProxyServer {
     }
 
     private fun savePersistentSessionsAsync() {
-        executor.submit {
+        scheduler.execute {
             try {
-                val file = getStorageFile() ?: return@submit
+                val file = getStorageFile() ?: return@execute
                 val array = org.json.JSONArray()
                 val cutoff = System.currentTimeMillis() - 7 * 24 * 60 * 60 * 1000L // 7-day persistent session retention
                 val sorted = persistentSessions.values
@@ -223,6 +230,7 @@ object NetworkHttpProxyServer {
                         put("fileSize", s.fileSize)
                         put("authToken", s.authToken)
                         put("updatedAt", s.updatedAt)
+                        put("shareRemotePath", s.shareRemotePath)
                     }
                     array.put(obj)
                 }
@@ -241,11 +249,18 @@ object NetworkHttpProxyServer {
     internal fun tryReviveSession(uuid: String): Session? {
         val meta = persistentSessions[uuid] ?: return null
         val resolver = shareResolver
-        val share = resolver(meta.shareId) ?: return null
+        val rawShare = resolver(meta.shareId) ?: return null
+        val share = if (meta.shareRemotePath.isNotEmpty() && rawShare.remotePath != meta.shareRemotePath) {
+            rawShare.copy(remotePath = meta.shareRemotePath)
+        } else {
+            rawShare
+        }
         val revived = Session(share, meta.path, meta.mimeType, meta.fileSize, meta.authToken)
-        sessions[uuid] = revived
-        GoRoLog.i(TAG, "Revived persistent streaming session for $uuid → ${share.host}${meta.path}")
-        return revived
+        val winner = sessions.putIfAbsent(uuid, revived) ?: revived
+        if (winner === revived) {
+            GoRoLog.i(TAG, "Revived persistent streaming session for $uuid → ${share.host}${meta.path}")
+        }
+        return winner
     }
 
     @Synchronized
@@ -287,9 +302,12 @@ object NetworkHttpProxyServer {
         val key = generateDeterministicKey(share, path)
         val authToken = generateDeterministicAuthToken(share, path)
         sessions.compute(key) { _, existing ->
-            if (existing != null) {
+            if (existing != null && !existing.isClosed) {
                 existing.mimeType = mimeType
-                existing.fileSize = fileSize
+                if (fileSize > 0L) {
+                    existing.fileSize = fileSize
+                }
+                existing.lastAccessMs = System.currentTimeMillis()
                 existing.cancelIdleHandleCloseLocked()
                 existing
             } else {
@@ -302,7 +320,8 @@ object NetworkHttpProxyServer {
             path = path,
             mimeType = mimeType,
             fileSize = fileSize,
-            authToken = authToken
+            authToken = authToken,
+            shareRemotePath = share.remotePath
         )
         savePersistentSessionsAsync()
         GoRoLog.d(TAG, "Registered session $key → ${share.host}$path (size=$fileSize)")
@@ -311,12 +330,42 @@ object NetworkHttpProxyServer {
         return "http://127.0.0.1:$port/$key/$fileName?auth=$authToken"
     }
 
+    /**
+     * Explicitly terminates a streaming session (e.g. when MPV stops or switches tracks)
+     * and removes it from [persistentSessions] so lingering HTTP requests cannot revive it.
+     */
     fun unregister(uuid: String) {
         val session = sessions.remove(uuid)
-        session?.cancelIdleHandleCloseLocked()
-        session?.activeStream?.abort()
-        session?.closeHandle()
+        val removedPersistent = persistentSessions.remove(uuid)
+        if (session != null) {
+            synchronized(session) {
+                session.isClosed = true
+                session.cancelIdleHandleCloseLocked()
+                session.activeStream?.abort()
+            }
+            session.closeHandle()
+        }
+        if (removedPersistent != null) {
+            savePersistentSessionsAsync()
+        }
         GoRoLog.d(TAG, "Unregistered session $uuid")
+    }
+
+    /**
+     * Evicts an idle in-memory session while keeping its [persistentSessions] metadata
+     * intact so external players can transparently revive the link later.
+     */
+    internal fun evictIdleSession(uuid: String) {
+        val session = sessions.remove(uuid)
+        if (session != null) {
+            synchronized(session) {
+                session.isClosed = true
+                session.cancelIdleHandleCloseLocked()
+                session.activeStream?.abort()
+            }
+            session.closeHandle()
+        }
+        GoRoLog.d(TAG, "Evicted idle session $uuid")
     }
 
     // ── Accept loop ───────────────────────────────────────────────────────────
@@ -384,24 +433,55 @@ object NetworkHttpProxyServer {
             val providedAuth = queryParams["auth"]
             val authMatches = providedAuth != null && session != null &&
                 MessageDigest.isEqual(providedAuth.toByteArray(Charsets.UTF_8), session.authToken.toByteArray(Charsets.UTF_8))
-            if (session == null || !authMatches) {
+            if (session == null || session.isClosed || !authMatches) {
                 send403(out); return
             }
             session.lastAccessMs = System.currentTimeMillis()
 
-            val fileSize = session.fileSize
+            var fileSize = session.fileSize
+            if (fileSize <= 0L) {
+                val probed = synchronized(session.readLock) {
+                    val h = getOrCreatePinnedHandleLocked(session)
+                    runCatching { h?.size ?: 0L }.getOrDefault(0L)
+                }
+                if (probed > 0L) {
+                    session.fileSize = probed
+                    fileSize = probed
+                    persistentSessions[uuid]?.let { meta ->
+                        if (meta.fileSize != probed) {
+                            persistentSessions[uuid] = meta.copy(fileSize = probed, updatedAt = System.currentTimeMillis())
+                            savePersistentSessionsAsync()
+                        }
+                    }
+                } else {
+                    session.closeHandle()
+                }
+            }
+            if (fileSize <= 0L) {
+                send500(out)
+                return
+            }
             val rangeHeader = headers["range"]
             val (rangeStart, rangeEnd) = parseRange(rangeHeader, fileSize)
             val isRangeRequest = rangeHeader != null
 
             if (method == "HEAD") {
                 sendHeadResponse(out, session, fileSize, isRangeRequest, rangeStart, rangeEnd)
+                synchronized(session) {
+                    if (!session.isClosed && session.activeStreamCount.get() <= 0) {
+                        session.scheduleIdleHandleCloseLocked(IDLE_HANDLE_CLOSE_MS)
+                    }
+                }
                 return
             }
 
             val currentStream = ActiveStream(socket, rangeStart, rangeEnd)
             val prevStream: ActiveStream?
             synchronized(session) {
+                if (session.isClosed) {
+                    send403(out)
+                    return
+                }
                 prevStream = session.activeStream
                 session.activeStream = currentStream
                 session.cancelIdleHandleCloseLocked()
@@ -548,6 +628,7 @@ object NetworkHttpProxyServer {
      * Callers must already hold the lock (or be inside [readChunk]).
      */
     private fun getOrCreatePinnedHandleLocked(session: Session): IRandomAccessFile? {
+        if (session.isClosed) return null
         session.handle?.let { return it }
         val h = try { handleFactory(session) }
         catch (e: Exception) { GoRoLog.e(TAG, "Failed to open pinned handle for ${session.path}", e); null }
@@ -620,18 +701,19 @@ object NetworkHttpProxyServer {
     // ── Handle factory ────────────────────────────────────────────────────────
 
     internal fun openHandleForSession(session: Session): IRandomAccessFile? {
-        val share = if (session.share.type == ShareType.SMB && session.share.isServerMode && session.share.remotePath.isEmpty() && session.path.trimStart('/').contains('/')) {
-            val shareName = session.path.trimStart('/').substringBefore('/')
-            session.share.copy(remotePath = "/$shareName")
-        } else {
-            session.share
+        if (session.path.isBlank()) {
+            GoRoLog.e(TAG, "Refusing to open handle for blank path on ${session.share.host}")
+            return null
         }
+        val resolved = SmbPathResolver.resolve(session.share, null, session.path)
+        val share = resolved.share
+        val resolvedPath = resolved.filePath
         return when (share.type) {
             // suppressInvalidateOnReadError = true: the proxy's pinned handle must NOT be
             // auto-invalidated (connection closed) when a read throws — an external player
             // that aborts a request on seek would otherwise destroy the shared SMB/SSH session.
             ShareType.SMB -> SmbShareClient.openRandomAccessFile(
-                share, session.path, isWrite = false, dedicated = true,
+                share, resolvedPath, isWrite = false, dedicated = true,
                 suppressInvalidateOnReadError = true
             )
             ShareType.SFTP, ShareType.SCP -> SshShareClient.openRandomAccessFile(
@@ -656,11 +738,8 @@ object NetworkHttpProxyServer {
         scheduler.scheduleAtFixedRate({
             val now = System.currentTimeMillis()
             val expired = sessions.entries.filter { now - it.value.lastAccessMs > SESSION_TTL_MS }
-            expired.forEach { (uuid, session) ->
-                session.cancelIdleHandleCloseLocked()
-                session.closeHandle()
-                sessions.remove(uuid)
-                GoRoLog.d(TAG, "Evicted idle session $uuid")
+            expired.forEach { (uuid, _) ->
+                evictIdleSession(uuid)
             }
         }, 1, 1, TimeUnit.MINUTES)
     }

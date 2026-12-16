@@ -55,39 +55,35 @@ class PlayerQuickMenuDialog : BasePlayerPanelDialog() {
     }
 
     override fun buildContent(container: LinearLayout, footer: LinearLayout) {
-        // 1. Engine Switcher
-        addSectionHeader(container, getString(R.string.player_section_engine))
-        val engines = listOf(
-            getString(R.string.player_engine_mpv_pro) to (isMpvAvailable && activeEngine == VideoEngineType.MPV_PRO),
-            getString(R.string.player_engine_standard) to (activeEngine == VideoEngineType.STANDARD || !isMpvAvailable)
-        )
-        val engineChips = addChipRow(container, engines) { idx ->
-            val target = if (idx == 0) VideoEngineType.MPV_PRO else VideoEngineType.STANDARD
-            if (target == VideoEngineType.MPV_PRO && !isMpvAvailable) return@addChipRow
-            if (target != activeEngine) {
-                listener?.onSwitchEngine(target)
-                dismiss()
-            }
-        }
-        if (!isMpvAvailable) {
-            engineChips.firstOrNull()?.apply {
-                isEnabled = false
-                isFocusable = false
-                alpha = 0.45f
+        // 1. Engine Switcher (only shown on devices where MPV Pro is supported)
+        if (isMpvAvailable) {
+            addSectionHeader(container, getString(R.string.player_section_engine))
+            val engines = listOf(
+                getString(R.string.player_engine_mpv_pro) to (activeEngine == VideoEngineType.MPV_PRO),
+                getString(R.string.player_engine_standard) to (activeEngine == VideoEngineType.STANDARD)
+            )
+            addChipRow(container, engines) { idx ->
+                val target = if (idx == 0) VideoEngineType.MPV_PRO else VideoEngineType.STANDARD
+                if (target != activeEngine) {
+                    listener?.onSwitchEngine(target)
+                    dismiss()
+                }
             }
         }
 
-        // 2. Decoder Mode
-        addSectionHeader(container, getString(R.string.player_decoder_mode_title))
-        val decoders = listOf(
-            DecoderMode.AUTO to getString(R.string.player_decoder_auto),
-            DecoderMode.HW to getString(R.string.player_decoder_hw),
-            DecoderMode.HW_PLUS to getString(R.string.player_decoder_hw_plus),
-            DecoderMode.SW to getString(R.string.player_decoder_sw)
-        )
-        addChipRow(container, decoders.map { it.second to (it.first == activeDecoder) }) { idx ->
-            listener?.onSelectDecoderMode(decoders[idx].first)
-            dismiss()
+        // 2. Decoder Mode (MPV Pro only)
+        if (isMpvAvailable && activeEngine == VideoEngineType.MPV_PRO) {
+            addSectionHeader(container, getString(R.string.player_decoder_mode_title))
+            val decoders = listOf(
+                DecoderMode.AUTO to getString(R.string.player_decoder_auto),
+                DecoderMode.HW to getString(R.string.player_decoder_hw),
+                DecoderMode.HW_PLUS to getString(R.string.player_decoder_hw_plus),
+                DecoderMode.SW to getString(R.string.player_decoder_sw)
+            )
+            addChipRow(container, decoders.map { it.second to (it.first == activeDecoder) }) { idx ->
+                listener?.onSelectDecoderMode(decoders[idx].first)
+                dismiss()
+            }
         }
 
         // 3. Aspect Ratio / Crop

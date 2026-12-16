@@ -42,6 +42,13 @@ import java.io.File
 class TwinWindowPlayerFragment : Fragment() {
 
     private var player: ExoPlayer? = null
+    private var mpvEngine: za.kilowatch.ultimatefilemanager.viewer.engine.MpvVideoEngine? = null
+    private var mpvSurfaceView: android.view.SurfaceView? = null
+    private var usingMpvEngine: Boolean = false
+    private var holdsMpvLock: Boolean = false
+    private var standardFallbackAttempted: Boolean = false
+    private var mpvProbeJob: kotlinx.coroutines.Job? = null
+    private var activeErrorDialog: androidx.appcompat.app.AlertDialog? = null
     private lateinit var playerView: PlayerView
     private lateinit var btnBack: View
     private lateinit var txtTitle: TextView
@@ -93,11 +100,13 @@ class TwinWindowPlayerFragment : Fragment() {
             btnFullscreen.setImageResource(if (value) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen)
         }
 
+    private var wasPlayingBeforePause: Boolean = false
+
     val isPlaying: Boolean
-        get() = player?.isPlaying == true
+        get() = isActivePlaying()
 
     val hasPlayer: Boolean
-        get() = player != null
+        get() = player != null || mpvEngine != null
 
     fun showControls(): Boolean {
         val safeContext = context ?: return false
@@ -107,7 +116,7 @@ class TwinWindowPlayerFragment : Fragment() {
             topBar.visibility = View.VISIBLE
             topBar.alpha = 1f
             handler.removeCallbacks(hideControlsRunnable)
-            if (player?.isPlaying == true) {
+            if (isActivePlaying()) {
                 handler.postDelayed(hideControlsRunnable, ControlsTimeoutManager.loadDurationMs(safeContext))
             }
             return true
@@ -121,6 +130,7 @@ class TwinWindowPlayerFragment : Fragment() {
     }
 
     companion object {
+        private val mpvPaneInUse = java.util.concurrent.atomic.AtomicBoolean(false)
         private const val ARG_FILE_PATH = "file_path"
         private const val ARG_FILE_NAME = "file_name"
         private const val ARG_IS_VIDEO = "is_video"
@@ -224,9 +234,9 @@ class TwinWindowPlayerFragment : Fragment() {
                         context?.let { PlayerPreferencesManager.isGesturesEnabled(it) } ?: false
                     },
                     isVideoPlaying = { isVideo },
-                    getCurrentPosition = { player?.currentPosition ?: 0L },
-                    getDuration = { player?.duration?.coerceAtLeast(0L) ?: 0L },
-                    onSeekTo = { target -> player?.seekTo(target) },
+                    getCurrentPosition = { activePositionMs() },
+                    getDuration = { activeDurationMs() },
+                    onSeekTo = { target -> seekActiveTo(target) },
                     onSingleTap = {
                         if (controlsLayout.visibility == View.VISIBLE) {
                             handler.removeCallbacks(hideControlsRunnable)
@@ -244,22 +254,21 @@ class TwinWindowPlayerFragment : Fragment() {
                     resetHideTimer = { resetHideTimer() },
                     onHoldSpeedStart = {
                         val ctx = context ?: return@PlayerGestureController
-                        val p = player ?: return@PlayerGestureController
                         val boost = PlayerPreferencesManager.getHoldSpeedMultiplier(ctx)
-                        holdSpeedPrevious = p.playbackParameters.speed
-                        p.setPlaybackSpeed(boost)
+                        holdSpeedPrevious = activeSpeed()
+                        setActiveSpeed(boost)
                         overlay.showHoldSpeed(boost, boost)
                     },
                     onHoldSpeedEnd = {
-                        player?.setPlaybackSpeed(holdSpeedPrevious)
+                        setActiveSpeed(holdSpeedPrevious)
                         overlay.hideHoldSpeed()
                     },
-                    isActuallyPlaying = { player?.isPlaying == true },
+                    isActuallyPlaying = { isActivePlaying() },
                     getHoldSpeedBase = {
                         context?.let { PlayerPreferencesManager.getHoldSpeedMultiplier(it) } ?: 2.0f
                     },
                     onHoldSpeedChanged = { speed ->
-                        player?.setPlaybackSpeed(speed)
+                        setActiveSpeed(speed)
                         overlay.updateHoldSpeed(speed)
                     }
                 )
@@ -276,6 +285,7 @@ class TwinWindowPlayerFragment : Fragment() {
     }
 
     private fun bindViews(view: View) {
+        mpvSurfaceView = view.findViewById(R.id.mpvSurfaceView)
         playerView = view.findViewById(R.id.playerView)
         btnBack = view.findViewById(R.id.btnBack)
         txtTitle = view.findViewById(R.id.txtTitle)
@@ -317,36 +327,31 @@ class TwinWindowPlayerFragment : Fragment() {
         }
 
         btnPlayPause.setOnClickListener {
-            togglePlayPause()
-            val playing = player?.isPlaying == true
-            PlayerToastHelper.show(requireContext(), getString(if (playing) R.string.player_toast_play else R.string.player_toast_pause))
+            val willPlay = togglePlayPause()
+            PlayerToastHelper.show(requireContext(), getString(if (willPlay) R.string.player_toast_play else R.string.player_toast_pause))
         }
 
         btnRewind.setOnClickListener {
-            player?.let { p ->
-                val ms = PlayerPreferencesManager.getSkipLengthMs(requireContext())
-                val pos = (p.currentPosition - ms).coerceAtLeast(0L)
-                p.seekTo(pos)
-                updateSeek()
-                resetHideTimer()
-                PlayerToastHelper.show(requireContext(), getString(R.string.player_skip_backward_toast, PlayerPreferencesManager.formatSkipLabel(requireContext())))
-            }
+            val ms = PlayerPreferencesManager.getSkipLengthMs(requireContext())
+            val pos = (activePositionMs() - ms).coerceAtLeast(0L)
+            seekActiveTo(pos)
+            updateSeek()
+            resetHideTimer()
+            PlayerToastHelper.show(requireContext(), getString(R.string.player_skip_backward_toast, PlayerPreferencesManager.formatSkipLabel(requireContext())))
         }
 
         btnForward.setOnClickListener {
-            player?.let { p ->
-                val ms = PlayerPreferencesManager.getSkipLengthMs(requireContext())
-                val pos = (p.currentPosition + ms).coerceAtMost(p.duration.coerceAtLeast(0L))
-                p.seekTo(pos)
-                updateSeek()
-                resetHideTimer()
-                PlayerToastHelper.show(requireContext(), getString(R.string.player_skip_forward_toast, PlayerPreferencesManager.formatSkipLabel(requireContext())))
-            }
+            val ms = PlayerPreferencesManager.getSkipLengthMs(requireContext())
+            val pos = (activePositionMs() + ms).coerceAtMost(activeDurationMs())
+            seekActiveTo(pos)
+            updateSeek()
+            resetHideTimer()
+            PlayerToastHelper.show(requireContext(), getString(R.string.player_skip_forward_toast, PlayerPreferencesManager.formatSkipLabel(requireContext())))
         }
 
         btnMute.setOnClickListener {
             isMuted = !isMuted
-            player?.volume = if (isMuted) 0f else (volumeSeekBar.progress / 100f)
+            setActiveMuted(isMuted, volumeSeekBar.progress)
             updateMuteIcon()
             resetHideTimer()
             PlayerToastHelper.show(requireContext(), getString(if (isMuted) R.string.player_toast_mute else R.string.player_toast_unmute))
@@ -359,8 +364,8 @@ class TwinWindowPlayerFragment : Fragment() {
         volumeSeekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
                 if (fromUser) {
-                    player?.volume = progress / 100f
                     isMuted = progress == 0
+                    setActiveVolumePercent(progress)
                     updateMuteIcon()
                 }
             }
@@ -380,10 +385,10 @@ class TwinWindowPlayerFragment : Fragment() {
                     if (isTv) {
                         isTvSeeking = true
                     }
-                    val duration = player?.duration ?: 0L
-                    updateTimeLabels(progress, if (duration > 0) duration.toInt() else 0)
+                    val duration = activeDurationMs()
+                    updateTimeLabels(progress, duration.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt())
                     if (!isTv) {
-                        player?.seekTo(progress.toLong())
+                        seekActiveTo(progress.toLong())
                     }
                     resetHideTimer()
                 }
@@ -391,7 +396,7 @@ class TwinWindowPlayerFragment : Fragment() {
             override fun onStartTrackingTouch(sb: SeekBar?) { isTracking = true }
             override fun onStopTrackingTouch(sb: SeekBar?) {
                 isTracking = false
-                player?.seekTo(sb?.progress?.toLong() ?: 0L)
+                seekActiveTo(sb?.progress?.toLong() ?: 0L)
                 resetHideTimer()
             }
         })
@@ -402,7 +407,7 @@ class TwinWindowPlayerFragment : Fragment() {
                     android.view.KeyEvent.KEYCODE_DPAD_CENTER,
                     android.view.KeyEvent.KEYCODE_ENTER,
                     android.view.KeyEvent.KEYCODE_NUMPAD_ENTER -> {
-                        player?.seekTo(seekBar.progress.toLong())
+                        seekActiveTo(seekBar.progress.toLong())
                         isTvSeeking = false
                         resetHideTimer()
                         true
@@ -454,8 +459,231 @@ class TwinWindowPlayerFragment : Fragment() {
         updateRepeatIcon()
     }
 
-    private fun initPlayer() {
+    private fun isActivePlaying(): Boolean =
+        if (usingMpvEngine) mpvEngine?.isPlaying() == true else player?.isPlaying == true
+
+    private fun activePositionMs(): Long =
+        (if (usingMpvEngine) mpvEngine?.getCurrentPositionMs() else player?.currentPosition)?.coerceAtLeast(0L) ?: 0L
+
+    private fun activeDurationMs(): Long =
+        (if (usingMpvEngine) mpvEngine?.getDurationMs() else player?.duration)?.coerceAtLeast(0L) ?: 0L
+
+    private fun activeSpeed(): Float =
+        if (usingMpvEngine) mpvEngine?.getPlaybackSpeed() ?: 1.0f else player?.playbackParameters?.speed ?: 1.0f
+
+    private fun seekActiveTo(positionMs: Long) {
+        if (usingMpvEngine) mpvEngine?.seekTo(positionMs) else player?.seekTo(positionMs)
+    }
+
+    private fun setActiveSpeed(speed: Float) {
+        if (usingMpvEngine) mpvEngine?.setPlaybackSpeed(speed) else player?.setPlaybackSpeed(speed)
+    }
+
+    private fun setActiveMuted(muted: Boolean, fallbackVolumePercent: Int) {
+        if (usingMpvEngine) {
+            mpvEngine?.setMuted(muted)
+            if (!muted) mpvEngine?.setVolumePercent(fallbackVolumePercent)
+        } else {
+            player?.volume = if (muted) 0f else (fallbackVolumePercent / 100f)
+        }
+    }
+
+    private fun setActiveVolumePercent(percent: Int) {
+        val clamped = percent.coerceIn(0, 100)
+        if (usingMpvEngine) {
+            mpvEngine?.setMuted(clamped == 0)
+            mpvEngine?.setVolumePercent(clamped)
+        } else {
+            player?.volume = clamped / 100f
+        }
+    }
+
+    private fun resolveShareAndPath(ctx: android.content.Context): Pair<za.kilowatch.ultimatefilemanager.network.NetworkShare?, String> {
+        val sid = shareId ?: return null to filePath
+        val rawShare = NetworkShareRepository.getInstance(ctx).getById(sid)
+            ?: za.kilowatch.ultimatefilemanager.network.OnlineStorageRepository.getInstance(ctx).getById(sid)?.toNetworkShare()
+            ?: return null to filePath
+        val resolved = za.kilowatch.ultimatefilemanager.network.SmbPathResolver.resolve(
+            share = rawShare,
+            shareRootOverride = remotePath,
+            filePath = filePath
+        )
+        return resolved.share to resolved.filePath
+    }
+
+    private fun releaseMpvEngine() {
+        mpvEngine?.stopPlayback()
+        mpvEngine?.release()
+        mpvEngine = null
+        usingMpvEngine = false
+        if (holdsMpvLock) {
+            holdsMpvLock = false
+            mpvPaneInUse.set(false)
+        }
+        mpvSurfaceView?.visibility = View.GONE
+    }
+
+    private fun startMpvPlayback(overrideStartMs: Long = 0L) {
+        val ctx = context ?: run {
+            releaseMpvEngine()
+            return
+        }
+        val surface = mpvSurfaceView ?: run {
+            releaseMpvEngine()
+            initPlayer(overrideStartMs = overrideStartMs, forceStandard = true)
+            return
+        }
+        if (!holdsMpvLock) {
+            if (!mpvPaneInUse.compareAndSet(false, true)) {
+                initPlayer(overrideStartMs = overrideStartMs, forceStandard = true)
+                return
+            }
+            holdsMpvLock = true
+        }
+        player?.let {
+            it.pause()
+            it.stop()
+            it.release()
+        }
+        player = null
+        playerView.player = null
+        playerView.visibility = View.GONE
+        surface.visibility = View.VISIBLE
+
+        val engine = za.kilowatch.ultimatefilemanager.viewer.engine.MpvVideoEngine(ctx)
+        val callback = object : za.kilowatch.ultimatefilemanager.viewer.engine.VideoPlaybackEngine.Callback {
+            override fun onPositionChanged(positionMs: Long, durationMs: Long) {
+                if (!isAdded || !usingMpvEngine || isTracking || (isTv && isTvSeeking)) return
+                if (positionMs >= 3_000L && durationMs > 0L) {
+                    context?.let { safeCtx ->
+                        if (PlayerPreferencesManager.getMpvDeviceSupport(safeCtx) == PlayerPreferencesManager.MPV_SUPPORT_UNKNOWN) {
+                            PlayerPreferencesManager.setMpvDeviceSupport(
+                                safeCtx,
+                                PlayerPreferencesManager.MPV_SUPPORT_SUPPORTED
+                            )
+                        }
+                    }
+                }
+                if (durationMs > 0L) {
+                    val durInt = durationMs.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+                    val posInt = positionMs.coerceIn(0L, durationMs).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+                    seekBar.max = durInt
+                    if (isTv) {
+                        val safeCtx = context
+                        val skipMs = if (safeCtx != null) PlayerPreferencesManager.getSkipLengthMs(safeCtx).toInt() else 0
+                        val step = if (skipMs > 0) skipMs else (durationMs / 100).toInt().coerceIn(5_000, 60_000)
+                        seekBar.keyProgressIncrement = step
+                    }
+                    seekBar.progress = posInt
+                    updateTimeLabels(posInt, durInt)
+                }
+            }
+            override fun onPlayingChanged(isPlaying: Boolean) {
+                if (!isAdded || !usingMpvEngine) return
+                updatePlayPauseIcon()
+                mpvSurfaceView?.keepScreenOn = isPlaying
+                if (isPlaying) {
+                    val showOnRepeat = context?.let { SideBySideVideoPreferenceManager.isShowControlsOnRepeat(it) } ?: true
+                    if (isRepeatingPlayback && !showOnRepeat) {
+                        isRepeatingPlayback = false
+                        controlsLayout.visibility = View.GONE
+                        topBar.visibility = View.GONE
+                        handler.removeCallbacks(hideControlsRunnable)
+                    } else {
+                        isRepeatingPlayback = false
+                        resetHideTimer()
+                    }
+                } else {
+                    handler.removeCallbacks(hideControlsRunnable)
+                }
+            }
+            override fun onBufferingChanged(isBuffering: Boolean) {
+                if (!isAdded || !usingMpvEngine) return
+                bufferingLayout.visibility = if (isBuffering && !isLocalPlayer) View.VISIBLE else View.GONE
+            }
+            override fun onPlaybackEnded() {
+                if (!isAdded || !usingMpvEngine) return
+                if (isRepeat) {
+                    isRepeatingPlayback = true
+                    engine.replayFromStart()
+                } else {
+                    engine.seekTo(0L)
+                    engine.pause()
+                    updatePlayPauseIcon()
+                }
+            }
+            override fun onEngineFallbackRequired(reason: String) {
+                if (!isAdded || !usingMpvEngine) return
+                bufferingLayout.visibility = View.GONE
+                val resumePos = engine.getCurrentPositionMs().coerceAtLeast(0L)
+                context?.let { safeCtx ->
+                    if (engine.lastFallbackIndicatesDeviceUnsupported ||
+                        PlayerPreferencesManager.getMpvDeviceSupport(safeCtx) == PlayerPreferencesManager.MPV_SUPPORT_UNKNOWN
+                    ) {
+                        PlayerPreferencesManager.setMpvDeviceSupport(
+                            safeCtx,
+                            PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED
+                        )
+                    }
+                }
+                releaseMpvEngine()
+                if (!standardFallbackAttempted) {
+                    standardFallbackAttempted = true
+                    initPlayer(overrideStartMs = resumePos, forceStandard = true)
+                } else {
+                    showPlaybackErrorDialog(reason)
+                }
+            }
+        }
+        if (!engine.initialize(callback)) {
+            releaseMpvEngine()
+            standardFallbackAttempted = true
+            initPlayer(overrideStartMs = overrideStartMs, forceStandard = true)
+            return
+        }
+        mpvEngine = engine
+        usingMpvEngine = true
+        engine.attachSurface(surface)
+        engine.setDecoderMode(PlayerPreferencesManager.getDecoderMode(ctx))
+        if (startMuted || isMuted) {
+            engine.setMuted(true)
+            engine.setVolumePercent(0)
+        } else {
+            engine.setMuted(false)
+            engine.setVolumePercent(volumeSeekBar.progress.coerceIn(0, 100))
+        }
+
+        val (resolvedShare, resolvedPath) = resolveShareAndPath(ctx)
+        if (shareId != null && resolvedShare == null) {
+            releaseMpvEngine()
+            loadingSpinner.visibility = View.GONE
+            onClosePlayer?.invoke()
+            return
+        }
+        engine.loadMedia(
+            za.kilowatch.ultimatefilemanager.viewer.engine.MediaSourceRequest(
+                title = fileName,
+                localPathOrUri = filePath,
+                networkShare = resolvedShare,
+                remotePath = resolvedPath,
+                fileSize = if (resolvedShare == null) runCatching { File(filePath).length() }.getOrDefault(0L) else 0L,
+                startPositionMs = overrideStartMs
+            )
+        )
+        engine.play()
+        resetHideTimer()
+        if (isTv) btnPlayPause.requestFocus()
+    }
+
+    private fun initPlayer(overrideStartMs: Long = 0L, forceStandard: Boolean = false) {
         if (filePath.isEmpty()) return
+        val ctx = context ?: return
+
+        mpvProbeJob?.cancel()
+        mpvProbeJob = null
+        activeErrorDialog?.dismiss()
+        activeErrorDialog = null
+        isLocalPlayer = shareId == null
 
         loadingSpinner.visibility = View.VISIBLE
 
@@ -464,36 +692,40 @@ class TwinWindowPlayerFragment : Fragment() {
             audioPosterScrim.visibility = View.VISIBLE
             audioPlaceholder.visibility = View.VISIBLE
             playerView.visibility = View.GONE
+            mpvSurfaceView?.visibility = View.GONE
             extractAudioPoster()
         } else {
             audioPoster.visibility = View.GONE
             audioPosterScrim.visibility = View.GONE
             audioPlaceholder.visibility = View.GONE
+            if (!forceStandard &&
+                PlayerPreferencesManager.getEffectiveVideoEngineType(ctx) == za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.MPV_PRO
+            ) {
+                startMpvPlayback(overrideStartMs)
+                return
+            }
+            mpvSurfaceView?.visibility = View.GONE
             playerView.visibility = View.VISIBLE
         }
 
+        releaseMpvEngine()
         player?.release()
-        val newPlayer = ExoPlayer.Builder(requireContext()).build()
-        isLocalPlayer = shareId == null
+        val newPlayer = ExoPlayer.Builder(ctx).build()
 
         if (shareId != null) {
-            // Network file — use UfmMedia3DataSource
-            val repo = NetworkShareRepository.getInstance(requireContext())
-            var share = repo.getById(shareId!!)
-                ?: za.kilowatch.ultimatefilemanager.network.OnlineStorageRepository.getInstance(requireContext()).getById(shareId!!)?.toNetworkShare()
-            if (share?.isServerMode == true && !remotePath.isNullOrEmpty()) {
-                share = share.copy(remotePath = remotePath!!)
-            }
+            // Network file — use UfmMedia3DataSource with unified SmbPathResolver
+            val (share, resolvedPath) = resolveShareAndPath(ctx)
             if (share != null) {
                 val dataSourceFactory = DataSource.Factory {
-                    UfmMedia3DataSource(share, filePath)
+                    UfmMedia3DataSource(share, resolvedPath)
                 }
                 val extractorsFactory = za.kilowatch.ultimatefilemanager.media.UfmExtractorsFactory()
                 val mediaSource = DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory)
                     .createMediaSource(MediaItem.fromUri(
-                        android.net.Uri.parse("ufm://${filePath.replace(" ", "%20")}")
+                        android.net.Uri.parse("ufm://${resolvedPath.replace(" ", "%20")}")
                     ))
                 newPlayer.setMediaSource(mediaSource)
+                if (overrideStartMs > 0L) newPlayer.seekTo(overrideStartMs)
                 newPlayer.prepare()
             } else {
                 // Share not found — close player and return
@@ -504,10 +736,11 @@ class TwinWindowPlayerFragment : Fragment() {
         } else {
             // Local file
             val extractorsFactory = za.kilowatch.ultimatefilemanager.media.UfmExtractorsFactory()
-            val dataSourceFactory = androidx.media3.datasource.DefaultDataSource.Factory(requireContext())
+            val dataSourceFactory = androidx.media3.datasource.DefaultDataSource.Factory(ctx)
             val mediaSource = DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory)
                 .createMediaSource(MediaItem.fromUri(Uri.fromFile(File(filePath))))
             newPlayer.setMediaSource(mediaSource)
+            if (overrideStartMs > 0L) newPlayer.seekTo(overrideStartMs)
             newPlayer.prepare()
         }
 
@@ -521,7 +754,7 @@ class TwinWindowPlayerFragment : Fragment() {
 
         player = newPlayer
         playerView.player = newPlayer
-        SubtitleStyleApplier.apply(playerView, requireContext())
+        SubtitleStyleApplier.apply(playerView, ctx)
 
         newPlayer.addListener(object : Player.Listener {
             override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
@@ -578,11 +811,19 @@ class TwinWindowPlayerFragment : Fragment() {
 
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                 bufferingLayout.visibility = View.GONE
-                promptCinemaAudioFallback(error.message ?: "")
+                val detail = error.localizedMessage ?: error.message ?: "Playback error"
+                if (isLocalPlayer && cinemaFallbackPromptedPath != filePath) {
+                    val fExt = filePath.substringAfterLast('.', "").lowercase()
+                    if (za.kilowatch.ultimatefilemanager.media.FFmpegMediaHelper.isCinemaAudioExtension(fExt)) {
+                        promptCinemaAudioFallback(detail)
+                        return
+                    }
+                }
+                showPlaybackErrorDialog(detail)
             }
         })
 
-        if (startMuted) {
+        if (startMuted || isMuted) {
             newPlayer.volume = 0f
         }
 
@@ -592,6 +833,70 @@ class TwinWindowPlayerFragment : Fragment() {
         resetHideTimer()
         if (isTv) {
             btnPlayPause.requestFocus()
+        }
+    }
+
+    private fun showPlaybackErrorDialog(detail: String) {
+        val ctx = context ?: return
+        if (!isAdded || isRemoving) return
+        bufferingLayout.visibility = View.GONE
+        activeErrorDialog?.dismiss()
+        val layoutRes = if (isTv) R.layout.dialog_playback_error_tv else R.layout.dialog_playback_error
+        val dialogView = layoutInflater.inflate(layoutRes, null)
+        val errorInfo = za.kilowatch.ultimatefilemanager.viewer.engine.PlaybackErrorClassifier.classify(
+            errorCode = 0,
+            message = detail,
+            canRetrySoftware = false
+        )
+        val categoryRes = when (errorInfo.category) {
+            za.kilowatch.ultimatefilemanager.viewer.engine.ErrorCategory.SOURCE_NETWORK -> R.string.playback_error_category_source
+            za.kilowatch.ultimatefilemanager.viewer.engine.ErrorCategory.UNSUPPORTED_CODEC -> R.string.playback_error_category_codec
+            za.kilowatch.ultimatefilemanager.viewer.engine.ErrorCategory.CONTAINER_FORMAT -> R.string.playback_error_category_container
+            za.kilowatch.ultimatefilemanager.viewer.engine.ErrorCategory.UNKNOWN -> R.string.playback_error_category_unknown
+        }
+        dialogView.findViewById<TextView>(R.id.txtErrorCategory).setText(categoryRes)
+        dialogView.findViewById<TextView>(R.id.txtFileName).text = fileName
+        dialogView.findViewById<TextView>(R.id.txtTechnicalDetail).text = errorInfo.technicalDetail
+
+        val btnRetry = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnRetry)
+        val btnRetrySoftware = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnRetrySoftware)
+        val btnOpenWith = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnOpenWith)
+        val btnSkipNext = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSkipNext)
+        val btnClose = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnClose)
+
+        btnRetrySoftware.visibility = View.GONE
+        btnOpenWith.visibility = View.GONE
+        btnSkipNext.visibility = View.GONE
+        if (isTv) {
+            (btnRetry.layoutParams as? ViewGroup.MarginLayoutParams)?.marginEnd = 0
+            btnRetry.nextFocusRightId = R.id.btnClose
+            btnRetry.nextFocusDownId = R.id.btnClose
+            btnClose.nextFocusUpId = R.id.btnRetry
+            btnClose.nextFocusLeftId = R.id.btnRetry
+        }
+
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx, R.style.UFM_Dialog)
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+
+        btnRetry.setOnClickListener {
+            dialog.dismiss()
+            standardFallbackAttempted = false
+            initPlayer()
+        }
+        btnClose.setOnClickListener {
+            dialog.dismiss()
+            onClosePlayer?.invoke()
+        }
+        dialog.setOnDismissListener {
+            if (activeErrorDialog === dialog) activeErrorDialog = null
+        }
+        activeErrorDialog = dialog
+        dialog.show()
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        if (isTv) {
+            btnRetry.post { btnRetry.requestFocus() }
         }
     }
 
@@ -619,26 +924,38 @@ class TwinWindowPlayerFragment : Fragment() {
         }
     }
 
-    private fun togglePlayPause() {
-        player?.let { p ->
-            if (p.isPlaying) {
-                p.pause()
-                handler.removeCallbacks(progressUpdater)
-            } else {
-                p.play()
-                handler.post(progressUpdater)
+    private fun togglePlayPause(): Boolean {
+        if (usingMpvEngine) {
+            val eng = mpvEngine ?: return false
+            val willPlay = !eng.isPlaying()
+            if (willPlay) {
+                eng.play()
                 resetHideTimer()
+            } else {
+                eng.pause()
             }
-            updatePlayPauseIcon()
+            btnPlayPause.setImageResource(if (willPlay) R.drawable.ic_pause else R.drawable.ic_play)
+            return willPlay
         }
+        val p = player ?: return false
+        val willPlay = !p.isPlaying
+        if (willPlay) {
+            p.play()
+            handler.post(progressUpdater)
+            resetHideTimer()
+        } else {
+            p.pause()
+            handler.removeCallbacks(progressUpdater)
+        }
+        btnPlayPause.setImageResource(if (willPlay) R.drawable.ic_pause else R.drawable.ic_play)
+        return willPlay
     }
 
     private fun showSpeedSheet() {
         if (isTv) return
-        val p = player ?: return
-        if (!p.isPlaying) return
-        PlaybackSpeedBottomSheet.newInstance(p.playbackParameters.speed) { speed ->
-            p.setPlaybackSpeed(speed)
+        if (!isActivePlaying()) return
+        PlaybackSpeedBottomSheet.newInstance(activeSpeed()) { speed ->
+            setActiveSpeed(speed)
             context?.let { ctx ->
                 PlayerToastHelper.show(ctx, ctx.getString(R.string.player_speed_toast, "${speed}x"))
             }
@@ -646,7 +963,7 @@ class TwinWindowPlayerFragment : Fragment() {
     }
 
     private fun updatePlayPauseIcon() {
-        val playing = player?.isPlaying == true
+        val playing = isActivePlaying()
         btnPlayPause.setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
     }
 
@@ -770,30 +1087,31 @@ class TwinWindowPlayerFragment : Fragment() {
     }
 
     private fun updateSeek() {
-        player?.let { p ->
-            val pos = p.currentPosition.toInt()
-            var dur = p.duration
-            if (dur <= 0L && isLocalPlayer) {
-                try {
-                    val f = java.io.File(filePath)
-                    if (f.exists() && f.canRead()) {
-                        val mi = za.kilowatch.ultimatefilemanager.media.FFmpegMediaHelper.getMediaInfo(f)
-                        if (mi != null && mi.durationSec > 0L) {
-                            dur = mi.durationSec * 1000L
-                        }
+        val posLong = activePositionMs()
+        var dur = activeDurationMs()
+        if (dur <= 0L && isLocalPlayer) {
+            try {
+                val f = File(filePath)
+                if (f.exists() && f.canRead()) {
+                    val mi = za.kilowatch.ultimatefilemanager.media.FFmpegMediaHelper.getMediaInfo(f)
+                    if (mi != null && mi.durationSec > 0L) {
+                        dur = mi.durationSec * 1000L
                     }
-                } catch (_: Exception) {}
-            }
-            if (dur > 0L) {
-                seekBar.max = dur.toInt()
-                if (isTv) {
-                    val skipMs = PlayerPreferencesManager.getSkipLengthMs(requireContext()).toInt()
-                    val step = if (skipMs > 0) skipMs else (dur / 100).toInt().coerceIn(5_000, 60_000)
-                    seekBar.keyProgressIncrement = step
                 }
-                seekBar.progress = pos
-                updateTimeLabels(pos, dur.toInt())
+            } catch (_: Exception) {}
+        }
+        if (dur > 0L) {
+            val durInt = dur.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+            val posInt = posLong.coerceIn(0L, dur).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+            seekBar.max = durInt
+            if (isTv) {
+                val safeCtx = context
+                val skipMs = if (safeCtx != null) PlayerPreferencesManager.getSkipLengthMs(safeCtx).toInt() else 0
+                val step = if (skipMs > 0) skipMs else (dur / 100).toInt().coerceIn(5_000, 60_000)
+                seekBar.keyProgressIncrement = step
             }
+            seekBar.progress = posInt
+            updateTimeLabels(posInt, durInt)
         }
     }
 
@@ -831,7 +1149,7 @@ class TwinWindowPlayerFragment : Fragment() {
         controlsLayout.alpha = 1f
         topBar.visibility = View.VISIBLE
         topBar.alpha = 1f
-        if (player?.isPlaying == true) {
+        if (isActivePlaying()) {
             handler.postDelayed(hideControlsRunnable, ControlsTimeoutManager.loadDurationMs(safeContext))
         }
     }
@@ -839,8 +1157,13 @@ class TwinWindowPlayerFragment : Fragment() {
     override fun onPause() {
         super.onPause()
         gestureController?.cancelHoldSpeed()
-        player?.let {
-            if (it.isPlaying) it.pause()
+        wasPlayingBeforePause = isActivePlaying()
+        if (usingMpvEngine) {
+            mpvEngine?.pause()
+        } else {
+            player?.let {
+                if (it.isPlaying) it.pause()
+            }
         }
         handler.removeCallbacks(progressUpdater)
         handler.removeCallbacks(hideControlsRunnable)
@@ -851,20 +1174,32 @@ class TwinWindowPlayerFragment : Fragment() {
         if (::playerView.isInitialized) {
             SubtitleStyleApplier.apply(playerView, requireContext())
         }
-        player?.let {
-            if (!it.isPlaying) {
-                it.play()
-                handler.post(progressUpdater)
+        if (wasPlayingBeforePause && activeErrorDialog == null) {
+            if (usingMpvEngine) {
+                mpvEngine?.play()
+            } else {
+                player?.let {
+                    if (!it.isPlaying) {
+                        it.play()
+                        handler.post(progressUpdater)
+                    }
+                }
             }
         }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
+        mpvProbeJob?.cancel()
+        mpvProbeJob = null
+        activeErrorDialog?.dismiss()
+        activeErrorDialog = null
         gestureController?.cancelHoldSpeed()
         gestureController = null
         gestureOverlay = null
         handler.removeCallbacksAndMessages(null)
+        releaseMpvEngine()
+        mpvSurfaceView = null
         player?.let {
             it.stop()
             it.release()

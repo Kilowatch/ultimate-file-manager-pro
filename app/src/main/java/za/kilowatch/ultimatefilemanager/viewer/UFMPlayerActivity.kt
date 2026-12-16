@@ -236,11 +236,12 @@ class UFMPlayerActivity : AppCompatActivity() {
     private var mpvSecondarySubId: Int? = null
     private var mpvChapters: List<ChapterInfo> = emptyList()
     private val trackFallbackState = TrackFallbackState()
+    private val failureTracker = za.kilowatch.ultimatefilemanager.viewer.engine.ConsecutiveFailureTracker()
+    private val subtitleDirCache = java.util.concurrent.ConcurrentHashMap<String, List<NetworkFile>>()
     private var activeErrorDialog: androidx.appcompat.app.AlertDialog? = null
-    private var mpvUpgradeJob: kotlinx.coroutines.Job? = null
-    private var isAutoUpgradingToMpv: Boolean = false
-    private var pendingMpvHandoffTrackPath: String? = null
-    private var mpvReadyForHandoff: Boolean = false
+    private var mpvProbeJob: kotlinx.coroutines.Job? = null
+    private var engineLoadJob: kotlinx.coroutines.Job? = null
+    private var lastInitializedVideoTrackPath: String? = null
     private var sleepTimerManager: SleepTimerManager? = null
     private val historyRepository by lazy { PlaybackHistoryRepository(this) }
 
@@ -687,7 +688,8 @@ class UFMPlayerActivity : AppCompatActivity() {
 
         override fun onTrackChanged(trackInfo: QueueItem?) {
             runOnUiThread {
-                cancelPendingMpvUpgrade()
+                cancelPendingMpvProbe()
+        subtitleDirCache.clear()
                 cinemaFallbackPromptedPath = null
                 currentTrackInfo = trackInfo
                 hasPendingNextTrack = false
@@ -791,7 +793,10 @@ class UFMPlayerActivity : AppCompatActivity() {
                         audioPosterScrim.visibility = View.GONE
                         audioPlaceholder.visibility = View.GONE
                         applyConfiguredButtonVisibility()
-                        initDualEngineForVideoTrack(trackInfo)
+                        if (lastInitializedVideoTrackPath != trackInfo.path) {
+                            lastInitializedVideoTrackPath = trackInfo.path
+                            initDualEngineForVideoTrack(trackInfo)
+                        }
                     }
 
                     // Reset external subtitles for the new track, then scan in parallel
@@ -831,6 +836,7 @@ class UFMPlayerActivity : AppCompatActivity() {
                 }
                 updatePlayPauseIcon()
                 if (isPlaying) {
+                    failureTracker.recordSuccess()
                     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     playerView.keepScreenOn = true
                 } else {
@@ -921,18 +927,27 @@ class UFMPlayerActivity : AppCompatActivity() {
             track != null &&
             track.isVideo &&
             !trackFallbackState.mpvAttempted &&
-            MpvNativeBridge.isAvailable()
+            PlayerPreferencesManager.isMpvVerifiedSupported(this)
         ) {
             android.util.Log.w("UFMPlayerActivity", "Standard Engine error ($error, code=$errorCode) — auto-switching to MPV Pro Engine")
-            cancelPendingMpvUpgrade()
+            cancelPendingMpvProbe()
+        subtitleDirCache.clear()
             trackFallbackState.mpvAttempted = true
-            activateMpvEngineForTrack(track, overrideStartMs = playbackService?.currentPosition)
+            pendingAutoPlayOnTrackStart = true
+            activateMpvEngineForTrack(
+                trackInfo = track,
+                overrideStartMs = playbackService?.currentPosition?.coerceAtLeast(0L),
+                initialSpeed = currentEffectiveSpeed()
+            )
             return
         }
         bufferingLayout.visibility = View.GONE
         if (checkAndPromptCinemaAudioFallback(error)) return
 
-        val canTrySw = track != null && track.isVideo && MpvNativeBridge.isAvailable() && !trackFallbackState.mpvSwAttempted
+        val canTrySw = track != null &&
+            track.isVideo &&
+            PlayerPreferencesManager.isMpvVerifiedSupported(this) &&
+            !trackFallbackState.mpvSwAttempted
         val errorInfo = PlaybackErrorClassifier.classify(
             errorCode = errorCode,
             message = error,
@@ -954,15 +969,19 @@ class UFMPlayerActivity : AppCompatActivity() {
             ?: initialPath.substringAfterLast('/')
 
         if (queueSize > 1 && PlayerPreferencesManager.isAutoSkipOnErrorEnabled(this)) {
-            val categoryLabel = getString(errorCategoryStringRes(errorInfo.category))
-            Toast.makeText(
-                this,
-                getString(R.string.playback_error_auto_skipped, fileName, categoryLabel),
-                Toast.LENGTH_LONG
-            ).show()
-            pendingAutoPlayOnTrackStart = true
-            playbackService?.skipToNext()
-            return
+            if (failureTracker.recordFailure()) {
+                val categoryLabel = getString(errorCategoryStringRes(errorInfo.category))
+                Toast.makeText(
+                    this,
+                    getString(R.string.playback_error_auto_skipped, fileName, categoryLabel),
+                    Toast.LENGTH_LONG
+                ).show()
+                pendingAutoPlayOnTrackStart = true
+                playbackService?.skipToNext()
+                return
+            }
+            // Circuit breaker tripped after 3 consecutive failures — stop skipping and show error dialog
+            failureTracker.reset()
         }
 
         showPlaybackErrorDialog(errorInfo, fileName, queueSize)
@@ -1007,6 +1026,18 @@ class UFMPlayerActivity : AppCompatActivity() {
         btnRetrySoftware.visibility = if (errorInfo.canRetrySoftware) View.VISIBLE else View.GONE
         btnSkipNext.visibility = if (queueSize > 1) View.VISIBLE else View.GONE
 
+        if (isTv) {
+            val hasSw = errorInfo.canRetrySoftware
+            val hasSkip = queueSize > 1
+            btnRetry.nextFocusRightId = if (hasSw) R.id.btnRetrySoftware else R.id.btnOpenWith
+            btnOpenWith.nextFocusLeftId = if (hasSw) R.id.btnRetrySoftware else R.id.btnRetry
+            btnRetry.nextFocusDownId = if (hasSkip) R.id.btnSkipNext else R.id.btnClose
+            btnRetrySoftware.nextFocusDownId = if (hasSkip) R.id.btnSkipNext else R.id.btnClose
+            btnOpenWith.nextFocusDownId = R.id.btnClose
+            btnClose.nextFocusLeftId = if (hasSkip) R.id.btnSkipNext else View.NO_ID
+            btnClose.nextFocusUpId = if (hasSkip) R.id.btnOpenWith else R.id.btnRetry
+        }
+
         val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
             .setView(dialogView)
             .setCancelable(true)
@@ -1014,12 +1045,18 @@ class UFMPlayerActivity : AppCompatActivity() {
 
         btnRetry.setOnClickListener {
             dialog.dismiss()
+            failureTracker.reset()
             trackFallbackState.reset()
+            subtitleDirCache.clear()
+            lastInitializedVideoTrackPath = null
+            pendingAutoPlayOnTrackStart = true
             currentTrackInfo?.let { track ->
                 if (track.isVideo) {
+                    lastInitializedVideoTrackPath = track.path
                     initDualEngineForVideoTrack(track)
+                } else {
+                    playbackService?.play()
                 }
-                playbackService?.play()
             } ?: playbackService?.play()
         }
 
@@ -1027,12 +1064,15 @@ class UFMPlayerActivity : AppCompatActivity() {
             dialog.dismiss()
             val track = currentTrackInfo ?: return@setOnClickListener
             if (!track.isVideo) return@setOnClickListener
+            failureTracker.reset()
             trackFallbackState.mpvAttempted = true
             trackFallbackState.mpvSwAttempted = true
+            pendingAutoPlayOnTrackStart = true
             Toast.makeText(this, R.string.playback_error_trying_software, Toast.LENGTH_SHORT).show()
             activateMpvEngineForTrack(
                 trackInfo = track,
-                overrideStartMs = playbackService?.currentPosition,
+                overrideStartMs = playbackService?.currentPosition?.coerceAtLeast(0L),
+                initialSpeed = currentEffectiveSpeed(),
                 overrideDecoderMode = DecoderMode.SW
             )
         }
@@ -1081,13 +1121,16 @@ class UFMPlayerActivity : AppCompatActivity() {
                 val share = resolveNetworkShareForTrack(track)
                 when {
                     share != null -> {
-                        val rawRemote = track?.remotePath ?: path
-                        val (effectiveShare, effectivePath) = resolveEffectiveShareAndPath(share, null, rawRemote)
+                        val resolved = za.kilowatch.ultimatefilemanager.network.SmbPathResolver.resolve(
+                            share = share,
+                            shareRootOverride = track?.remotePath ?: remotePathExtra.ifEmpty { null },
+                            filePath = path
+                        )
                         val proxyUrl = NetworkHttpProxyServer.register(
-                            share = effectiveShare,
-                            path = effectivePath,
+                            share = resolved.share,
+                            path = resolved.filePath,
                             mimeType = mimeType,
-                            fileSize = track?.fileSize ?: 0L
+                            fileSize = track?.fileSize?.takeIf { it > 0L } ?: sizesMap[path] ?: 0L
                         )
                         Uri.parse(proxyUrl)
                     }
@@ -1620,7 +1663,7 @@ class UFMPlayerActivity : AppCompatActivity() {
             engineBeforeSettings = null
             decoderBeforeSettings = null
             if (prevEngine != null && newEngine != prevEngine && currentTrackInfo?.isVideo == true &&
-                !(newEngine == VideoEngineType.STANDARD && activeEngineType == VideoEngineType.STANDARD)
+                newEngine != activeEngineType
             ) {
                 switchVideoEngineMidPlayback(newEngine)
             } else if (prevDecoder != null && newDecoder != prevDecoder) {
@@ -1664,7 +1707,10 @@ class UFMPlayerActivity : AppCompatActivity() {
         super.onPause()
         gestureController?.cancelHoldSpeed()
         saveCurrentPlaybackProgress()
-        if (activeEngineType == VideoEngineType.MPV_PRO && !isPiP) {
+        if (isFinishing) {
+            cancelPendingMpvProbe()
+            mpvEngine?.stopPlayback()
+        } else if (activeEngineType == VideoEngineType.MPV_PRO && !isPiP) {
             activeVideoEngine?.pause()
         }
         if (::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE) {
@@ -1686,7 +1732,8 @@ class UFMPlayerActivity : AppCompatActivity() {
         activeErrorDialog = null
         stopLyricsTick()
         lyricsLoadJob?.cancel()
-        cancelPendingMpvUpgrade()
+        cancelPendingMpvProbe()
+        subtitleDirCache.clear()
         saveCurrentPlaybackProgress()
         sleepTimerManager?.cancel()
         sleepTimerManager = null
@@ -1840,10 +1887,6 @@ class UFMPlayerActivity : AppCompatActivity() {
             }
             updatePlayPauseIcon()
         } else {
-            if (isAutoUpgradingToMpv && currentTrackInfo?.isVideo == true) {
-                mpvSurfaceView?.visibility = View.VISIBLE
-                mpvSurfaceView?.let { mpvEngine?.attachSurface(it) }
-            }
             // Re-attach player to newly inflated PlayerView
             playbackService?.getPlayer()?.let { p ->
                 player = p
@@ -2207,7 +2250,6 @@ class UFMPlayerActivity : AppCompatActivity() {
                     playbackService?.seekTo(target)
                 }
                 resetHideTimer()
-                maybeCompleteMpvHandoff()
             }
         })
 
@@ -2229,7 +2271,6 @@ class UFMPlayerActivity : AppCompatActivity() {
                         }
                         isTvSeeking = false
                         resetHideTimer()
-                        maybeCompleteMpvHandoff()
                         true
                     }
                     android.view.KeyEvent.KEYCODE_DPAD_LEFT,
@@ -2559,7 +2600,6 @@ class UFMPlayerActivity : AppCompatActivity() {
     private fun cancelTvSeek() {
         if (!isTvSeeking) return
         isTvSeeking = false
-        maybeCompleteMpvHandoff()
         val pos = if (::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE) {
             svgPlayerView.currentPositionMs
         } else {
@@ -2705,7 +2745,8 @@ class UFMPlayerActivity : AppCompatActivity() {
     }
 
     private fun stopPlaybackAndFinish() {
-        cancelPendingMpvUpgrade()
+        cancelPendingMpvProbe()
+        subtitleDirCache.clear()
         gestureOverlay?.hideAll(true)
         if (::svgPlayerView.isInitialized) {
             svgPlayerView.destroy()
@@ -2986,12 +3027,19 @@ class UFMPlayerActivity : AppCompatActivity() {
      * ExoPlayer can load it as a local HTTP stream.
      */
     private suspend fun scanNetworkSubtitles(videoPath: String): List<SubtitleTrackInfo> {
-        val share = resolveCurrentShare() ?: return emptyList()
+        val rawShare = resolveCurrentShare() ?: return emptyList()
         val videoBase = videoPath.substringAfterLast('/').substringBeforeLast('.')
-        val parentDir  = videoPath.substringBeforeLast('/')
+        val resolvedDir = za.kilowatch.ultimatefilemanager.network.SmbPathResolver.resolveParentDirectory(
+            share = rawShare,
+            shareRootOverride = currentTrackInfo?.remotePath ?: remotePathExtra.ifEmpty { null },
+            filePath = videoPath
+        )
+        val share = resolvedDir.share
+        val parentDir = resolvedDir.filePath
+        val cacheKey = "${share.id}:${share.remotePath}:$parentDir"
 
-        val siblings: List<NetworkFile> = try {
-            when (share.type) {
+        val siblings: List<NetworkFile> = subtitleDirCache[cacheKey] ?: try {
+            val listed = when (share.type) {
                 ShareType.SMB     -> SmbShareClient.listFiles(share, parentDir)
                 ShareType.SFTP,
                 ShareType.SCP     -> SshShareClient.listFiles(share, parentDir)
@@ -3000,6 +3048,13 @@ class UFMPlayerActivity : AppCompatActivity() {
                 ShareType.WEBDAV  -> WebDavShareClient.listFiles(share, parentDir)
                 else              -> emptyList()
             }
+            if (listed.isNotEmpty()) {
+                if (subtitleDirCache.size >= 32) {
+                    subtitleDirCache.clear()
+                }
+                subtitleDirCache[cacheKey] = listed
+            }
+            listed
         } catch (e: Exception) {
             GoRoLog.e("UFMPlayerActivity", "scanNetworkSubtitles: failed to list $parentDir", e)
             return emptyList()
@@ -3017,7 +3072,12 @@ class UFMPlayerActivity : AppCompatActivity() {
             val langDisplay = languageCodeToDisplay(langCode)
 
             // Register with HTTP proxy so ExoPlayer can stream it over HTTP locally
-            val proxyUrl = NetworkHttpProxyServer.register(share, netFile.path, mime, netFile.size)
+            val resolvedSub = za.kilowatch.ultimatefilemanager.network.SmbPathResolver.resolve(
+                share = share,
+                shareRootOverride = currentTrackInfo?.remotePath ?: remotePathExtra.ifEmpty { null },
+                filePath = netFile.path
+            )
+            val proxyUrl = NetworkHttpProxyServer.register(resolvedSub.share, resolvedSub.filePath, mime, netFile.size)
 
             SubtitleTrackInfo(
                 trackGroup   = null,
@@ -4337,13 +4397,12 @@ class UFMPlayerActivity : AppCompatActivity() {
     }
 
     private fun initDualEngineForVideoTrack(trackInfo: QueueItem) {
-        cancelPendingMpvUpgrade()
+        cancelPendingMpvProbe()
+        subtitleDirCache.clear()
         activeErrorDialog?.dismiss()
         activeErrorDialog = null
         applyVaultSecurityFlags()
         trackFallbackState.reset()
-        val preferred = PlayerPreferencesManager.getVideoEngineType(this)
-        val autoDisabled = PlayerPreferencesManager.isMpvAutoDisabledOnDevice(this)
 
         // Ensure StandardVideoEngine adapter exists for Standard features (EQ/Boost/Screenshots/Zoom/AB)
         if (standardEngine == null) {
@@ -4354,139 +4413,23 @@ class UFMPlayerActivity : AppCompatActivity() {
             ).also { it.initialize(createEngineCallback()) }
         }
 
-        // Always start immediately on Standard Engine so playback begins with zero delay
-        activateStandardEngineForTrack(trackInfo)
-
-        val shouldAutoUpgrade = (preferred == VideoEngineType.AUTO || preferred == VideoEngineType.MPV_PRO) && !autoDisabled
-        if (!shouldAutoUpgrade) {
-            pendingAutoPlayOnTrackStart = false
+        // Always use Standard by default — NEVER auto-probe or auto-enable MPV.
+        // Only run MPV Pro when the user has explicitly selected it (and it is not permanently disabled).
+        val effectiveEngine = PlayerPreferencesManager.getEffectiveVideoEngineType(this)
+        if (effectiveEngine == VideoEngineType.MPV_PRO) {
+            playbackService?.stopForExternalVideoEngine()
+            activateMpvEngineForTrack(trackInfo, overrideStartMs = null)
         } else {
-            mpvUpgradeJob = lifecycleScope.launch(Dispatchers.IO) {
-                val mpvReady = MpvNativeBridge.isAvailable()
-                if (!mpvReady) {
-                    withContext(Dispatchers.Main) {
-                        if (isFinishing || isDestroyed || currentTrackInfo?.path != trackInfo.path) return@withContext
-                        android.util.Log.w("UFMPlayerActivity", "MPV Pro Engine unavailable: ${MpvNativeBridge.lastLoadError}")
-                        PlayerPreferencesManager.setMpvAutoDisabledOnDevice(this@UFMPlayerActivity, true)
-                    }
-                    return@launch
-                }
-                val share = resolveNetworkShareForTrack(trackInfo)
-                withContext(Dispatchers.Main) {
-                    if (isFinishing || isDestroyed || currentTrackInfo?.path != trackInfo.path) return@withContext
-                    if (activeEngineType != VideoEngineType.STANDARD) return@withContext
-                    startBackgroundMpvUpgrade(trackInfo, share)
-                }
-            }
+            playbackService?.externalVideoEngineActive = false
+            activateStandardEngineForTrack(trackInfo)
         }
     }
 
-    private fun startBackgroundMpvUpgrade(trackInfo: QueueItem, share: NetworkShare?) {
-        val engine = mpvEngine ?: MpvVideoEngine(this).also { created ->
-            if (!created.initialize(createEngineCallback())) {
-                PlayerPreferencesManager.setMpvAutoDisabledOnDevice(this, true)
-                return
-            }
-            mpvEngine = created
-        }
-
-        isAutoUpgradingToMpv = true
-        trackFallbackState.backgroundUpgradeInProgress = true
-        mpvReadyForHandoff = false
-        pendingMpvHandoffTrackPath = trackInfo.path
-        engine.setMutedForPreload(true)
-
-        // mpvSurfaceView sits behind playerView in XML so Standard stays visible on top during preload
-        mpvSurfaceView?.visibility = View.VISIBLE
-        mpvSurfaceView?.let { engine.attachSurface(it) }
-
-        engine.setDecoderMode(PlayerPreferencesManager.getDecoderMode(this))
-        engine.setAspectMode(activeAspectMode)
-        applyAllSavedTuning(engine)
-
-        val livePosMs = (playbackService?.currentPosition ?: 0L).coerceAtLeast(0L)
-        engine.loadMedia(
-            MediaSourceRequest(
-                title = trackInfo.title ?: trackInfo.path.substringAfterLast('/'),
-                localPathOrUri = trackInfo.path,
-                networkShare = share,
-                remotePath = trackInfo.remotePath ?: trackInfo.path,
-                fileSize = trackInfo.fileSize,
-                startPositionMs = livePosMs
-            )
-        )
-    }
-
-    private fun maybeCompleteMpvHandoff() {
-        if (!isAutoUpgradingToMpv || !mpvReadyForHandoff) return
-        if (isTracking || (isTv && isTvSeeking)) return
-        val expectedPath = pendingMpvHandoffTrackPath ?: return
-        if (currentTrackInfo?.path != expectedPath || isFinishing || isDestroyed) {
-            cancelPendingMpvUpgrade()
-            return
-        }
-        val engine = mpvEngine ?: run {
-            cancelPendingMpvUpgrade()
-            return
-        }
-        val currentPos = (playbackService?.currentPosition ?: 0L).coerceAtLeast(0L)
-        // Use pendingAutoPlayOnTrackStart or playWhenReady so manual skips and buffering/preparing on Standard still auto-play after MPV handoff
-        val wasPlaying = pendingAutoPlayOnTrackStart ||
-            (playbackService?.getPlayer()?.playWhenReady ?: (playbackService?.isPlaying ?: true))
-        pendingAutoPlayOnTrackStart = false
-        val currentSpeed = currentEffectiveSpeed()
-
-        isAutoUpgradingToMpv = false
-        pendingMpvHandoffTrackPath = null
-        mpvReadyForHandoff = false
-
-        // Switch activeEngineType and stop ExoPlayer BEFORE unmuting/playing MPV to avoid focus/state overlap
-        trackFallbackState.mpvAttempted = true
-        trackFallbackState.backgroundUpgradeInProgress = false
-        activeEngineType = VideoEngineType.MPV_PRO
-        activeVideoEngine = engine
-        playbackService?.pause()
-        playbackService?.getPlayer()?.stop()
-
-        if (kotlin.math.abs(engine.getCurrentPositionMs() - currentPos) > 500L && currentPos >= 0L) {
-            engine.seekTo(currentPos)
-        }
-        engine.setPlaybackSpeed(currentSpeed)
-        engine.setMutedForPreload(false)
-        if (wasPlaying) {
-            engine.play()
-        } else {
-            engine.pause()
-        }
-
-        mpvSurfaceView?.visibility = View.VISIBLE
-        playerView.visibility = View.GONE
-        updateEngineBadge()
-        updatePlayPauseIcon()
-        if (wasPlaying) {
-            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            resetHideTimer()
-        } else {
-            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            handler.removeCallbacks(hideControlsRunnable)
-        }
-        updatePiPParams()
-    }
-
-    private fun cancelPendingMpvUpgrade() {
-        mpvUpgradeJob?.cancel()
-        mpvUpgradeJob = null
-        trackFallbackState.backgroundUpgradeInProgress = false
-        if (isAutoUpgradingToMpv) {
-            isAutoUpgradingToMpv = false
-            pendingMpvHandoffTrackPath = null
-            mpvReadyForHandoff = false
-            mpvEngine?.cancelPreload()
-            if (activeEngineType == VideoEngineType.STANDARD) {
-                mpvEngine?.detachSurface()
-                mpvSurfaceView?.visibility = View.GONE
-            }
-        }
+    private fun cancelPendingMpvProbe() {
+        mpvProbeJob?.cancel()
+        mpvProbeJob = null
+        engineLoadJob?.cancel()
+        engineLoadJob = null
     }
 
     private fun activateMpvEngineForTrack(
@@ -4495,9 +4438,10 @@ class UFMPlayerActivity : AppCompatActivity() {
         initialSpeed: Float? = null,
         overrideDecoderMode: DecoderMode? = null
     ) {
-        // Stop ExoPlayer service so it does not keep decoding/throwing Source errors in background
-        playbackService?.pause()
-        playbackService?.getPlayer()?.stop()
+        engineLoadJob?.cancel()
+        engineLoadJob = null
+        // Stop ExoPlayer service so it does not keep an extra network stream open in background
+        playbackService?.stopForExternalVideoEngine()
 
         val engine = mpvEngine ?: MpvVideoEngine(this).also { created ->
             if (!created.initialize(createEngineCallback())) {
@@ -4519,24 +4463,33 @@ class UFMPlayerActivity : AppCompatActivity() {
         engine.setAspectMode(activeAspectMode)
         applyAllSavedTuning(engine)
 
-        lifecycleScope.launch(Dispatchers.IO) {
+        engineLoadJob = lifecycleScope.launch(Dispatchers.IO) {
             val resumeMs = overrideStartMs ?: resolveResumePositionMs(trackInfo)
             val rawShare = resolveNetworkShareForTrack(trackInfo)
-            val rawRemote = trackInfo.remotePath ?: trackInfo.path
-            val (effectiveShare, effectiveRemote) = if (rawShare != null) {
-                resolveEffectiveShareAndPath(rawShare, null, rawRemote)
+            val resolved = if (rawShare != null) {
+                za.kilowatch.ultimatefilemanager.network.SmbPathResolver.resolve(
+                    share = rawShare,
+                    shareRootOverride = trackInfo.remotePath ?: remotePathExtra.ifEmpty { null },
+                    filePath = trackInfo.path
+                )
             } else {
-                null to rawRemote
+                null
             }
+            val resolvedSize = trackInfo.fileSize.takeIf { it > 0L }
+                ?: sizesMap[trackInfo.path]?.takeIf { it > 0L }
+                ?: if (trackInfo.path == initialPath) initialFileSize.takeIf { it > 0L } ?: 0L else 0L
             withContext(Dispatchers.Main) {
-                if (isFinishing || isDestroyed) return@withContext
+                if (isFinishing || isDestroyed ||
+                    currentTrackInfo?.path != trackInfo.path ||
+                    activeEngineType != VideoEngineType.MPV_PRO
+                ) return@withContext
                 engine.loadMedia(
                     MediaSourceRequest(
                         title = trackInfo.title ?: trackInfo.path.substringAfterLast('/'),
                         localPathOrUri = trackInfo.path,
-                        networkShare = effectiveShare,
-                        remotePath = effectiveRemote,
-                        fileSize = trackInfo.fileSize,
+                        networkShare = resolved?.share,
+                        remotePath = resolved?.filePath ?: trackInfo.path,
+                        fileSize = resolvedSize,
                         startPositionMs = resumeMs
                     )
                 )
@@ -4552,36 +4505,43 @@ class UFMPlayerActivity : AppCompatActivity() {
     }
 
     private fun activateStandardEngineForTrack(trackInfo: QueueItem, overrideStartMs: Long? = null) {
-        mpvEngine?.pause()
+        engineLoadJob?.cancel()
+        engineLoadJob = null
+        mpvEngine?.stopPlayback()
         mpvEngine?.detachSurface()
         mpvSurfaceView?.visibility = View.GONE
         playerView.visibility = View.VISIBLE
         activeEngineType = VideoEngineType.STANDARD
         activeVideoEngine = standardEngine
+        playbackService?.externalVideoEngineActive = false
         updateEngineBadge()
         standardEngine?.let { eng ->
             eng.setAspectMode(activeAspectMode)
             applyAllSavedTuning(eng)
         }
-        if (playbackService?.getPlayer()?.playbackState == Player.STATE_IDLE) {
-            playbackService?.getPlayer()?.prepare()
-        }
         val shouldForcePlay = pendingAutoPlayOnTrackStart
-        if (overrideStartMs != null) {
+        pendingAutoPlayOnTrackStart = false
+        val exoState = playbackService?.getPlayer()?.playbackState
+        if (exoState == null || exoState == Player.STATE_IDLE || exoState == Player.STATE_ENDED) {
+            playbackService?.prepareAndPlayCurrentOnExoPlayer(overrideStartMs ?: 0L)
+            if (overrideStartMs != null) return
+        } else if (overrideStartMs != null) {
             playbackService?.seekTo(overrideStartMs)
             if (shouldForcePlay) {
                 playbackService?.play()
             }
             return
-        }
-        if (shouldForcePlay) {
+        } else if (shouldForcePlay) {
             playbackService?.play()
         }
-        lifecycleScope.launch(Dispatchers.IO) {
+        engineLoadJob = lifecycleScope.launch(Dispatchers.IO) {
             val resumeMs = resolveResumePositionMs(trackInfo)
             if (resumeMs > 0L) {
                 withContext(Dispatchers.Main) {
-                    if (isFinishing || isDestroyed || currentTrackInfo?.path != trackInfo.path) return@withContext
+                    if (isFinishing || isDestroyed ||
+                        currentTrackInfo?.path != trackInfo.path ||
+                        activeEngineType != VideoEngineType.STANDARD
+                    ) return@withContext
                     playbackService?.seekTo(resumeMs)
                     if (shouldForcePlay) {
                         playbackService?.play()
@@ -4592,29 +4552,67 @@ class UFMPlayerActivity : AppCompatActivity() {
     }
 
     private fun switchVideoEngineMidPlayback(target: VideoEngineType) {
-        cancelPendingMpvUpgrade()
+        cancelPendingMpvProbe()
+        subtitleDirCache.clear()
         val track = currentTrackInfo ?: return
         if (!track.isVideo) return
-        if (target == VideoEngineType.MPV_PRO &&
-            (!MpvNativeBridge.isAvailable() || PlayerPreferencesManager.isMpvAutoDisabledOnDevice(this))
-        ) {
-            Toast.makeText(this, getString(R.string.player_mpv_unavailable_fallback), Toast.LENGTH_LONG).show()
-            return
+        if (target == VideoEngineType.MPV_PRO) {
+            if (PlayerPreferencesManager.isMpvPermanentlyUnsupported(this)) {
+                Toast.makeText(this, getString(R.string.player_mpv_unavailable_fallback), Toast.LENGTH_LONG).show()
+                return
+            }
+            if (!PlayerPreferencesManager.isMpvVerifiedSupported(this)) {
+                // User explicitly selected MPV Pro — probe device support on demand (zero extra streams).
+                // Current video keeps playing uninterrupted on Standard while probing.
+                mpvProbeJob = lifecycleScope.launch(Dispatchers.IO) {
+                    val supported = MpvNativeBridge.probeDeviceSupport()
+                    withContext(Dispatchers.Main) {
+                        if (isFinishing || isDestroyed || currentTrackInfo?.path != track.path) return@withContext
+                        if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return@withContext
+                        if (!supported) {
+                            PlayerPreferencesManager.setMpvDeviceSupport(
+                                this@UFMPlayerActivity,
+                                PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED
+                            )
+                            Toast.makeText(
+                                this@UFMPlayerActivity,
+                                getString(R.string.player_mpv_unavailable_fallback),
+                                Toast.LENGTH_LONG
+                            ).show()
+                            return@withContext
+                        }
+                        performEngineSwitch(track, VideoEngineType.MPV_PRO)
+                    }
+                }
+                return
+            }
+        }
+        performEngineSwitch(track, target)
+    }
+
+    private fun performEngineSwitch(track: QueueItem, target: VideoEngineType) {
+        val wasPlaying = if (activeEngineType == VideoEngineType.MPV_PRO) {
+            activeVideoEngine?.isPlaying() == true
+        } else {
+            playbackService?.getPlayer()?.playWhenReady ?: (playbackService?.isPlaying == true)
         }
         val currentPos = if (activeEngineType == VideoEngineType.MPV_PRO) {
-            activeVideoEngine?.getCurrentPositionMs() ?: 0L
+            activeVideoEngine?.getCurrentPositionMs()?.coerceAtLeast(0L) ?: 0L
         } else {
-            playbackService?.currentPosition ?: 0L
+            playbackService?.currentPosition?.coerceAtLeast(0L) ?: 0L
         }
         val currentSpeed = currentEffectiveSpeed()
         PlayerPreferencesManager.setVideoEngineType(this, target)
+        pendingAutoPlayOnTrackStart = wasPlaying
 
         if (target == VideoEngineType.MPV_PRO) {
             activateMpvEngineForTrack(track, overrideStartMs = currentPos, initialSpeed = currentSpeed)
         } else {
             activateStandardEngineForTrack(track, overrideStartMs = currentPos)
             playbackService?.setPlaybackSpeed(currentSpeed)
-            playbackService?.play()
+            if (!wasPlaying) {
+                playbackService?.pause()
+            }
         }
         gestureOverlay?.showStatusPill(
             if (target == VideoEngineType.MPV_PRO) getString(R.string.player_engine_mpv_pro)
@@ -4624,13 +4622,19 @@ class UFMPlayerActivity : AppCompatActivity() {
 
     private fun createEngineCallback(): VideoPlaybackEngine.Callback = object : VideoPlaybackEngine.Callback {
         override fun onReady(durationMs: Long) {
-            if (!isAutoUpgradingToMpv) return
-            mpvReadyForHandoff = true
-            maybeCompleteMpvHandoff()
+            // Direct engine startup — no background handoff required
         }
 
         override fun onPositionChanged(positionMs: Long, durationMs: Long) {
             if (activeEngineType != VideoEngineType.MPV_PRO || isTracking || (isTv && isTvSeeking) || isPiP) return
+            if (positionMs >= 3_000L && durationMs > 0L &&
+                PlayerPreferencesManager.getMpvDeviceSupport(this@UFMPlayerActivity) == PlayerPreferencesManager.MPV_SUPPORT_UNKNOWN
+            ) {
+                PlayerPreferencesManager.setMpvDeviceSupport(
+                    this@UFMPlayerActivity,
+                    PlayerPreferencesManager.MPV_SUPPORT_SUPPORTED
+                )
+            }
             if (durationMs > 0L) {
                 seekBar.max = durationMs.toInt()
                 if (isTv) {
@@ -4646,6 +4650,9 @@ class UFMPlayerActivity : AppCompatActivity() {
 
         override fun onPlayingChanged(isPlaying: Boolean) {
             if (activeEngineType == VideoEngineType.MPV_PRO) {
+                if (isPlaying) {
+                    failureTracker.recordSuccess()
+                }
                 updatePlayPauseIcon()
                 if (isPlaying) {
                     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -4679,6 +4686,7 @@ class UFMPlayerActivity : AppCompatActivity() {
 
         override fun onPlaybackEnded() {
             if (isFinishing || isDestroyed) return
+            if (activeEngineType != VideoEngineType.MPV_PRO) return
             if (sleepTimerManager?.onMediaEnded() == true) return
             saveCurrentPlaybackProgress()
             val posMs = activeVideoEngine?.getCurrentPositionMs() ?: 0L
@@ -4716,25 +4724,35 @@ class UFMPlayerActivity : AppCompatActivity() {
         }
 
         override fun onEngineFallbackRequired(reason: String) {
-            if (!MpvNativeBridge.isAvailable()) {
-                PlayerPreferencesManager.setMpvAutoDisabledOnDevice(this@UFMPlayerActivity, true)
-            }
-            if (isAutoUpgradingToMpv) {
-                android.util.Log.w("UFMPlayerActivity", "Background MPV upgrade failed: $reason")
-                trackFallbackState.backgroundUpgradeInProgress = false
-                cancelPendingMpvUpgrade()
-                return
-            }
+            if (isFinishing || isDestroyed) return
+            if (activeEngineType != VideoEngineType.MPV_PRO) return
             android.util.Log.e("UFMPlayerActivity", "MPV Pro Engine fallback triggered: $reason")
+            val isDeviceUnsupported = mpvEngine?.lastFallbackIndicatesDeviceUnsupported == true ||
+                PlayerPreferencesManager.getMpvDeviceSupport(this@UFMPlayerActivity) == PlayerPreferencesManager.MPV_SUPPORT_UNKNOWN
+            if (isDeviceUnsupported) {
+                PlayerPreferencesManager.setMpvDeviceSupport(
+                    this@UFMPlayerActivity,
+                    PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED
+                )
+            }
             val track = currentTrackInfo
-            if (track != null && !trackFallbackState.mpvAttempted && !trackFallbackState.standardFallbackAttempted) {
+            val currentPos = (activeVideoEngine?.getCurrentPositionMs() ?: 0L).coerceAtLeast(0L)
+            val currentSpeed = currentEffectiveSpeed()
+            if (isDeviceUnsupported) {
+                mpvEngine?.stopPlayback()
+                mpvEngine?.release()
+                mpvEngine = null
+            }
+            if (track != null && !trackFallbackState.standardFallbackAttempted) {
                 trackFallbackState.standardFallbackAttempted = true
                 Toast.makeText(
                     this@UFMPlayerActivity,
                     getString(R.string.player_mpv_unavailable_fallback),
                     Toast.LENGTH_LONG
                 ).show()
-                activateStandardEngineForTrack(track)
+                pendingAutoPlayOnTrackStart = true
+                activateStandardEngineForTrack(track, overrideStartMs = currentPos)
+                playbackService?.setPlaybackSpeed(currentSpeed)
                 playbackService?.play()
                 return
             }
@@ -5158,8 +5176,7 @@ class UFMPlayerActivity : AppCompatActivity() {
         }
         val dialog = PlayerQuickMenuDialog().apply {
             activeEngine = activeEngineType
-            isMpvAvailable = MpvNativeBridge.isAvailable() &&
-                !PlayerPreferencesManager.isMpvAutoDisabledOnDevice(this@UFMPlayerActivity)
+            isMpvAvailable = !PlayerPreferencesManager.isMpvPermanentlyUnsupported(this@UFMPlayerActivity)
             activeDecoder = PlayerPreferencesManager.getDecoderMode(this@UFMPlayerActivity)
             activeAspect = activeAspectMode
             currentSpeed = currentEffectiveSpeed()

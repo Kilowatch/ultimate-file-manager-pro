@@ -361,7 +361,7 @@ object PlayerPreferencesManager {
 
     // ── Dual-Engine & mpvRx Video Player Settings ────────────────────
 
-    private const val KEY_VIDEO_ENGINE_TYPE = "video_engine_type"
+    const val KEY_VIDEO_ENGINE_TYPE = "video_engine_type"
     private const val KEY_DECODER_MODE = "decoder_mode"
     private const val KEY_RESUME_BEHAVIOR = "resume_behavior"
     private const val KEY_HOLD_SPEED_MULTIPLIER = "hold_speed_multiplier"
@@ -384,11 +384,16 @@ object PlayerPreferencesManager {
     private const val KEY_BUTTONS_LANDSCAPE = "player_buttons_landscape"
     private const val KEY_BUTTONS_TV = "player_buttons_tv"
     private const val KEY_SHADERS_MANIFEST = "mpv_shaders_manifest"
-    private const val KEY_MPV_AUTO_DISABLED_ON_DEVICE = "mpv_auto_disabled_on_device"
+    const val KEY_MPV_AUTO_DISABLED_ON_DEVICE = "mpv_auto_disabled_on_device"
+    const val KEY_MPV_DEVICE_SUPPORT = "mpv_device_support_v2"
     private const val KEY_LYRICS_ENABLED = "player_lyrics_enabled"
     private const val KEY_LYRICS_TEXT_SIZE = "player_lyrics_text_size"
     private const val KEY_LYRICS_OFFSET_MS = "player_lyrics_offset_ms"
     private const val KEY_AUTO_SKIP_ON_ERROR = "auto_skip_on_error"
+
+    const val MPV_SUPPORT_UNSUPPORTED = -1
+    const val MPV_SUPPORT_UNKNOWN = 0
+    const val MPV_SUPPORT_SUPPORTED = 1
 
     const val LYRICS_SIZE_SMALL = 0
     const val LYRICS_SIZE_MEDIUM = 1
@@ -396,30 +401,79 @@ object PlayerPreferencesManager {
 
     val HOLD_SPEED_OPTIONS = floatArrayOf(1.5f, 2.0f, 2.5f, 3.0f)
 
-    fun getVideoEngineType(context: Context): VideoEngineType {
-        val v = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_VIDEO_ENGINE_TYPE, VideoEngineType.AUTO.value)
-        return VideoEngineType.fromValue(v)
+    fun getMpvDeviceSupport(context: Context): Int {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getInt(KEY_MPV_DEVICE_SUPPORT, MPV_SUPPORT_UNKNOWN)
     }
 
-    fun setVideoEngineType(context: Context, type: VideoEngineType) {
-        val editor = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit().putString(KEY_VIDEO_ENGINE_TYPE, type.value)
-        if (type == VideoEngineType.MPV_PRO) {
-            // Clear any prior auto-fallback flag when the user explicitly chooses MPV Pro Engine
+    fun setMpvDeviceSupport(context: Context, supportState: Int) {
+        require(
+            supportState == MPV_SUPPORT_UNSUPPORTED ||
+                supportState == MPV_SUPPORT_UNKNOWN ||
+                supportState == MPV_SUPPORT_SUPPORTED
+        ) { "Invalid MPV support state: $supportState" }
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val editor = prefs.edit().putInt(KEY_MPV_DEVICE_SUPPORT, supportState)
+        if (supportState == MPV_SUPPORT_UNSUPPORTED) {
+            editor.putBoolean(KEY_MPV_AUTO_DISABLED_ON_DEVICE, true)
+            editor.putString(KEY_VIDEO_ENGINE_TYPE, VideoEngineType.STANDARD.value)
+        } else if (supportState == MPV_SUPPORT_SUPPORTED) {
             editor.putBoolean(KEY_MPV_AUTO_DISABLED_ON_DEVICE, false)
         }
         editor.apply()
     }
 
+    fun isMpvPermanentlyUnsupported(context: Context): Boolean {
+        return getMpvDeviceSupport(context) == MPV_SUPPORT_UNSUPPORTED
+    }
+
+    fun isMpvVerifiedSupported(context: Context): Boolean {
+        return getMpvDeviceSupport(context) == MPV_SUPPORT_SUPPORTED
+    }
+
+    /**
+     * Returns the effective video engine for this device:
+     * - Permanently [VideoEngineType.STANDARD] when MPV has been marked unsupported.
+     * - Always defaults to [VideoEngineType.STANDARD] (including legacy `AUTO` or unset) —
+     *   never auto-detects or auto-enables MPV.
+     * - Returns [VideoEngineType.MPV_PRO] ONLY when the user has explicitly selected MPV Pro
+     *   and the device has not been marked unsupported.
+     */
+    fun getEffectiveVideoEngineType(context: Context): VideoEngineType {
+        if (isMpvPermanentlyUnsupported(context)) {
+            return VideoEngineType.STANDARD
+        }
+        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_VIDEO_ENGINE_TYPE, VideoEngineType.STANDARD.value)
+        return if (raw == VideoEngineType.MPV_PRO.value) {
+            VideoEngineType.MPV_PRO
+        } else {
+            VideoEngineType.STANDARD
+        }
+    }
+
+    fun getVideoEngineType(context: Context): VideoEngineType {
+        return getEffectiveVideoEngineType(context)
+    }
+
+    fun setVideoEngineType(context: Context, type: VideoEngineType) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val clamped = if (isMpvPermanentlyUnsupported(context) || type != VideoEngineType.MPV_PRO) {
+            VideoEngineType.STANDARD
+        } else {
+            VideoEngineType.MPV_PRO
+        }
+        prefs.edit().putString(KEY_VIDEO_ENGINE_TYPE, clamped.value).apply()
+    }
+
     fun isMpvAutoDisabledOnDevice(context: Context): Boolean {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_MPV_AUTO_DISABLED_ON_DEVICE, false)
+        return isMpvPermanentlyUnsupported(context)
     }
 
     fun setMpvAutoDisabledOnDevice(context: Context, disabled: Boolean) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit().putBoolean(KEY_MPV_AUTO_DISABLED_ON_DEVICE, disabled).apply()
+        if (disabled) {
+            setMpvDeviceSupport(context, MPV_SUPPORT_UNSUPPORTED)
+        }
     }
 
     fun getDecoderMode(context: Context): DecoderMode {

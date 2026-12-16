@@ -19,6 +19,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
+@org.robolectric.annotation.ConscryptMode(org.robolectric.annotation.ConscryptMode.Mode.OFF)
 class NetworkHttpProxyServerTest {
 
     private lateinit var testShare: NetworkShare
@@ -273,15 +274,15 @@ class NetworkHttpProxyServerTest {
         val url = URL(urlString)
         val uuid = url.path.trimStart('/').substringBefore('/')
 
-        // Simulate session eviction / unregister
-        NetworkHttpProxyServer.unregister(uuid)
+        // Simulate idle session eviction (retains persistent metadata for external players)
+        NetworkHttpProxyServer.evictIdleSession(uuid)
 
         // Find session in memory - should be absent
         val sessionField = NetworkHttpProxyServer::class.java.getDeclaredField("sessions")
         sessionField.isAccessible = true
         @Suppress("UNCHECKED_CAST")
         val sessions = sessionField.get(NetworkHttpProxyServer) as Map<String, NetworkHttpProxyServer.Session>
-        assertNull("Session must be absent from active memory after unregister", sessions[uuid])
+        assertNull("Session must be absent from active memory after eviction", sessions[uuid])
 
         // External player attempts to play from history using the same URL!
         val conn = url.openConnection() as HttpURLConnection
@@ -295,5 +296,74 @@ class NetworkHttpProxyServerTest {
         // Session was revived transparently and handle opened
         assertTrue("Handle must be opened on revived session", openCount >= 1)
         assertNotNull("Session must be restored into active memory", sessions[uuid])
+    }
+
+    @Test
+    fun unregisterRemovesPersistentSessionAndPreventsRevival() {
+        NetworkHttpProxyServer.handleFactory = {
+            FakeRandomAccessFile(size = 4096L, fillByte = 'U'.code.toByte())
+        }
+        NetworkHttpProxyServer.shareResolver = { id ->
+            if (id == testShare.id) testShare else null
+        }
+
+        val urlString = NetworkHttpProxyServer.register(testShare, "stopped_video.mp4", "video/mp4", 4096L)
+        val url = URL(urlString)
+        val uuid = url.path.trimStart('/').substringBefore('/')
+
+        // Explicit unregister must remove both in-memory and persistent metadata
+        NetworkHttpProxyServer.unregister(uuid)
+
+        val conn = url.openConnection() as HttpURLConnection
+        conn.setRequestProperty("Range", "bytes=0-99")
+        assertEquals(403, conn.responseCode)
+        conn.disconnect()
+    }
+
+    @Test
+    fun revivedSmbServerModeSessionPreservesShareRemotePath() {
+        val dbServerModeShare = testShare.copy(id = "smb-srv-1", remotePath = "", isServerMode = true)
+        val effectiveShare = dbServerModeShare.copy(remotePath = "/Media")
+        var observedRemotePath: String? = null
+
+        NetworkHttpProxyServer.handleFactory = { session ->
+            observedRemotePath = session.share.remotePath
+            FakeRandomAccessFile(size = 4096L, fillByte = 'S'.code.toByte())
+        }
+        NetworkHttpProxyServer.shareResolver = { id ->
+            if (id == dbServerModeShare.id) dbServerModeShare else null
+        }
+
+        val urlString = NetworkHttpProxyServer.register(effectiveShare, "MM/video.mp4", "video/mp4", 4096L)
+        val url = URL(urlString)
+        val uuid = url.path.trimStart('/').substringBefore('/')
+
+        NetworkHttpProxyServer.evictIdleSession(uuid)
+
+        val conn = url.openConnection() as HttpURLConnection
+        conn.setRequestProperty("Range", "bytes=0-63")
+        assertEquals(206, conn.responseCode)
+        conn.inputStream.readBytes()
+        conn.disconnect()
+
+        assertEquals("/Media", observedRemotePath)
+    }
+
+    @Test
+    fun unknownFileSizeProbesHandleSizeBeforeServingRange() {
+        NetworkHttpProxyServer.handleFactory = {
+            FakeRandomAccessFile(size = 12345L, fillByte = 'P'.code.toByte())
+        }
+
+        val urlString = NetworkHttpProxyServer.register(testShare, "unknown_size.mp4", "video/mp4", 0L)
+        val url = URL(urlString)
+
+        val conn = url.openConnection() as HttpURLConnection
+        conn.setRequestProperty("Range", "bytes=0-99")
+        assertEquals(206, conn.responseCode)
+        assertEquals("bytes 0-99/12345", conn.getHeaderField("Content-Range"))
+        val data = conn.inputStream.readBytes()
+        assertEquals(100, data.size)
+        conn.disconnect()
     }
 }

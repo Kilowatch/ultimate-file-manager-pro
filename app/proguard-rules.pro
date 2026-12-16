@@ -368,9 +368,10 @@
 }
 
 # ── libmpv JNI Bridge (Surgical Keep) ────────────────────
-# Keep only the 3 static JNI callbacks invoked from mpv_jni.cpp (-keep prevents R8 shrinking)
+# Keep only the 4 static JNI callbacks invoked from mpv_jni.cpp (-keep prevents R8 shrinking)
 -keep class za.kilowatch.ultimatefilemanager.viewer.engine.MpvNativeBridge {
     public static void onMpvEvent(int);
+    public static void onMpvEndFile(int, int);
     public static void onMpvPropertyString(java.lang.String, java.lang.String);
     public static void onMpvLog(java.lang.String, java.lang.String, java.lang.String);
 }

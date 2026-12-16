@@ -245,7 +245,9 @@ class UFMPlaybackService : Service() {
     }
 
     private var playbackCallback: PlaybackCallback? = null
-    private var consecutiveErrorCount: Int = 0
+    private val failureTracker = za.kilowatch.ultimatefilemanager.viewer.engine.ConsecutiveFailureTracker()
+    @Volatile var externalVideoEngineActive: Boolean = false
+    @Volatile private var lastMetadataPath: String? = null
 
     fun registerCallback(callback: PlaybackCallback) {
         playbackCallback = callback
@@ -368,12 +370,14 @@ class UFMPlaybackService : Service() {
         remotePath: String?,
         fileSize: Long,
         isServerMode: Boolean = false,
-        allowInsecureTls: Boolean = false
+        allowInsecureTls: Boolean = false,
+        sizesMap: Map<String, Long> = emptyMap()
     ) {
         // Build QueueItems from the path list
         val items = paths.mapIndexed { index, path ->
             val ext = path.substringAfterLast('.', "").lowercase()
-            val computedSize = if (fileSize > 0L && index == startIndex) {
+            val mappedSize = sizesMap[path]?.takeIf { it > 0L }
+            val computedSize = mappedSize ?: if (fileSize > 0L && index == startIndex) {
                 fileSize
             } else if (index == startIndex && shareId.isNullOrEmpty() && (provider == null || provider == "local")) {
                 if (za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(path) ||
@@ -398,6 +402,8 @@ class UFMPlaybackService : Service() {
             )
         }
 
+        failureTracker.reset()
+        lastMetadataPath = null
         queueManager.setQueue(items, startIndex)
         initialFileSize = fileSize
         networkShare = provider?.let { buildNetworkShare(shareId, shareHost, shareUsername, shareName, it, remotePath, isServerMode, allowInsecureTls) }
@@ -654,7 +660,37 @@ class UFMPlaybackService : Service() {
         return za.kilowatch.ultimatefilemanager.network.OnlineSafDoc.resolveSafShare(context, path)
     }
 
-    private fun playCurrent() {
+    /**
+     * Prepares and starts the current queue item directly on ExoPlayer (used when switching
+     * or falling back from MPV Pro to Standard Engine without losing current position).
+     * Passes `notifyTrackChanged = false` to avoid re-entrant `onTrackChanged` → `initDualEngineForVideoTrack` loops.
+     */
+    fun prepareAndPlayCurrentOnExoPlayer(startPositionMs: Long = 0L) {
+        val run = {
+            externalVideoEngineActive = false
+            playCurrent(overrideStartMs = startPositionMs.coerceAtLeast(0L), notifyTrackChanged = false)
+        }
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) run() else handler.post(run)
+    }
+
+    /**
+     * Stops ExoPlayer cleanly when handing off a video track to an external engine (MPV Pro)
+     * so no duplicate network stream stays open.
+     */
+    fun stopForExternalVideoEngine() {
+        externalVideoEngineActive = true
+        val run = {
+            player?.let { p ->
+                p.pause()
+                p.stop()
+                p.clearMediaItems()
+            }
+            releaseWakeLock()
+        }
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) run() else handler.post(run)
+    }
+
+    private fun playCurrent(overrideStartMs: Long = 0L, notifyTrackChanged: Boolean = true) {
         val item = queueManager.currentItem ?: return
         val fileName = item.path.substringAfterLast('/')
 
@@ -708,6 +744,22 @@ class UFMPlaybackService : Service() {
         // Determine if audio or video
         val isAudio = FileViewerRouter.isAudio(ext)
         isAudioOnlyBackground = isAudio  // Audio is always audio-only in background
+
+        // When MPV Pro is the active video engine, do NOT open a competing ExoPlayer stream
+        // for video tracks — keep queue/notification/MediaSession in sync and let the Activity
+        // stream directly on MPV Pro with a single network connection.
+        if (!isAudio && externalVideoEngineActive) {
+            p.pause()
+            p.stop()
+            p.clearMediaItems()
+            releaseWakeLock()
+            cachedMediaDurationMs = if (item.duration > 0L) item.duration else 0L
+            safeStartForeground(buildNotification())
+            if (notifyTrackChanged) {
+                playbackCallback?.onTrackChanged(item)
+            }
+            return
+        }
         // RClone content added via "Add storage location" is an os: document behind our
         // own SAF provider; stream it through the fast random-access path (the same one
         // the Online browser uses) instead of the SAF FUSE pipe, which stutters (T-027).
@@ -719,14 +771,14 @@ class UFMPlaybackService : Service() {
                 return
             }
 
-                // Strip server-mode prefix to avoid duplicated path segments (e.g. "MM/MM/file.mp4")
+            // Resolve server-mode share & relative path via unified SmbPathResolver
             val extractorsFactory = za.kilowatch.ultimatefilemanager.media.UfmExtractorsFactory()
-            val cleanPath = stripSharePrefix(share, item.path)
+            val resolved = SmbPathResolver.resolve(share, item.remotePath, item.path)
             val dataSourceFactory = DataSource.Factory {
-                UfmMedia3DataSource(share, cleanPath, item.fileSize)
+                UfmMedia3DataSource(resolved.share, resolved.filePath, item.fileSize)
             }
             androidx.media3.exoplayer.source.DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory)
-                .createMediaSource(MediaItem.fromUri(Uri.parse("ufm://${item.path.replace(" ", "%20")}")))
+                .createMediaSource(MediaItem.fromUri(Uri.parse("ufm://${resolved.filePath.replace(" ", "%20")}")))
         } else if (safOnline != null) {
             // Added-location RClone content — stream via the same network random-access path.
             val (share, remotePath) = safOnline
@@ -757,6 +809,9 @@ class UFMPlaybackService : Service() {
         p.stop()
         p.clearMediaItems()
         p.setMediaSource(mediaSource)
+        if (overrideStartMs > 0L) {
+            p.seekTo(overrideStartMs)
+        }
         p.prepare()
         p.playWhenReady = true
         p.setPlaybackSpeed(1.0f)  // reset speed per track
@@ -776,7 +831,9 @@ class UFMPlaybackService : Service() {
         startNotificationUpdates()
 
         // Notify callback
-        playbackCallback?.onTrackChanged(item)
+        if (notifyTrackChanged) {
+            playbackCallback?.onTrackChanged(item)
+        }
         playbackCallback?.onPlaybackStateChanged(true, Player.STATE_READY, isCurrentLocal)
     }
 
@@ -814,7 +871,7 @@ class UFMPlaybackService : Service() {
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             if (isPlaying) {
-                consecutiveErrorCount = 0
+                failureTracker.recordSuccess()
             }
             playbackCallback?.onPlaybackStateChanged(isPlaying, player?.playbackState ?: Player.STATE_IDLE, isCurrentLocal)
             if (isPlaying) {
@@ -843,14 +900,13 @@ class UFMPlaybackService : Service() {
                 return
             }
 
-            consecutiveErrorCount++
             if (za.kilowatch.ultimatefilemanager.settings.PlayerPreferencesManager.isAutoSkipOnErrorEnabled(this@UFMPlaybackService) &&
                 queueManager.size > 1 &&
-                consecutiveErrorCount < queueManager.size
+                failureTracker.recordFailure()
             ) {
                 skipToNext()
             } else {
-                consecutiveErrorCount = 0
+                failureTracker.reset()
                 stopSelf()
             }
         }
@@ -858,7 +914,9 @@ class UFMPlaybackService : Service() {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             val item = queueManager.currentItem
             playbackCallback?.onTrackChanged(item)
-            if (item != null) extractMetadata(item)
+            if (item != null && item.path != lastMetadataPath) {
+                extractMetadata(item)
+            }
         }
 
         override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
@@ -1123,6 +1181,9 @@ class UFMPlaybackService : Service() {
             else -> arrayListOf(initialPath)
         }
         val startIndex = playlistFinal.indexOf(initialPath).coerceAtLeast(0)
+        val cachedSizes = PlaylistCache.getSizes(cacheKey) ?: emptyMap()
+        externalVideoEngineActive = PlayerPreferencesManager.getEffectiveVideoEngineType(this) ==
+            za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.MPV_PRO
 
         startPlayback(
             paths = playlistFinal,
@@ -1135,11 +1196,14 @@ class UFMPlaybackService : Service() {
             remotePath = intent.getStringExtra(NetworkBrowserActivity.EXTRA_REMOTE_PATH),
             fileSize = intent.getLongExtra("initialSize", 0L),
             isServerMode = intent.getBooleanExtra("isServerMode", false),
-            allowInsecureTls = intent.getBooleanExtra("allowInsecureTls", false)
+            allowInsecureTls = intent.getBooleanExtra("allowInsecureTls", false),
+            sizesMap = cachedSizes
         )
     }
 
     private fun handleStopAction() {
+        failureTracker.reset()
+        lastMetadataPath = null
         PlayerStateManager.clearState(this)
         queueManager.clear()
         stopSelf()
@@ -1152,6 +1216,14 @@ class UFMPlaybackService : Service() {
     // ── Metadata Extraction ─────────────────────────────────────────
 
     private fun extractMetadata(item: QueueItem) {
+        lastMetadataPath = item.path
+        val isAudio = FileViewerRouter.isAudio(item.path.substringAfterLast('.', ""))
+        val capturedShare = networkShare
+        // For network video tracks, ExoPlayer/MPV already parses duration and tracks from the
+        // single active stream — skip opening a second SMB/FTP connection via MediaMetadataRetriever.
+        if (item.shareId != null && capturedShare != null && !isAudio) {
+            return
+        }
         metadataThread?.interrupt()
         metadataThread = Thread {
             // Check if cancelled before starting
@@ -1160,19 +1232,18 @@ class UFMPlaybackService : Service() {
             try {
                 if (Thread.currentThread().isInterrupted) return@Thread
                 retriever = MediaMetadataRetriever()
-                val isAudio = FileViewerRouter.isAudio(item.path.substringAfterLast('.'))
 
-                if (item.shareId != null && networkShare != null) {
+                if (item.shareId != null && capturedShare != null) {
                     // Network file
-                    if (networkShare?.type == ShareType.GOOGLE_DRIVE || networkShare?.type == ShareType.ONEDRIVE) {
-                        val (url, token) = if (networkShare?.type == ShareType.GOOGLE_DRIVE) {
-                            GoogleDriveShareClient.getStreamingUrlAndTokenSync(networkShare!!, item.path)
+                    if (capturedShare.type == ShareType.GOOGLE_DRIVE || capturedShare.type == ShareType.ONEDRIVE) {
+                        val (url, token) = if (capturedShare.type == ShareType.GOOGLE_DRIVE) {
+                            GoogleDriveShareClient.getStreamingUrlAndTokenSync(capturedShare, item.path)
                         } else {
-                            OnedriveShareClient.getStreamingUrlAndTokenSync(networkShare!!, item.path)
+                            OnedriveShareClient.getStreamingUrlAndTokenSync(capturedShare, item.path)
                         }
                         retriever.setDataSource(url, mapOf("Authorization" to "Bearer $token"))
                     } else {
-                        val randomAccessFile = buildRandomAccessFile(networkShare!!, item.path) ?: return@Thread
+                        val randomAccessFile = buildRandomAccessFile(capturedShare, item.path, item.remotePath) ?: return@Thread
                         retriever.setDataSource(CommonMediaDataSource(randomAccessFile))
                     }
                 } else {
@@ -1305,12 +1376,16 @@ class UFMPlaybackService : Service() {
                     }
                 }
 
-                playbackCallback?.onMetadataChanged(metadata)
-                if (extractedDuration > 0L) {
-                    playbackCallback?.onProgressUpdate(player?.currentPosition ?: 0L, extractedDuration)
+                // Must access ExoPlayer, deliver callbacks, and update notification on main thread
+                handler.post {
+                    if (!alive.get() || queueManager.currentItem?.path != item.path) return@post
+                    if (extractedDuration > 0L) {
+                        cachedMediaDurationMs = extractedDuration
+                        playbackCallback?.onProgressUpdate(player?.currentPosition ?: 0L, extractedDuration)
+                    }
+                    playbackCallback?.onMetadataChanged(metadata)
+                    updateNotification()
                 }
-                // Must update notification on main thread — ExoPlayer enforces thread checks
-                handler.post { updateNotification() }
 
             } catch (e: Exception) {
                 GoRoLog.d("UFMPlaybackService", "Metadata extraction skipped (non-fatal): ${e.message?.take(80)}")
@@ -1392,19 +1467,24 @@ class UFMPlaybackService : Service() {
         }
     }
 
-    private fun buildRandomAccessFile(share: NetworkShare, path: String): IRandomAccessFile? {
+    private fun buildRandomAccessFile(
+        share: NetworkShare,
+        path: String,
+        shareRootOverride: String? = null
+    ): IRandomAccessFile? {
         return try {
-            when (share.type) {
-                ShareType.SMB -> SmbShareClient.openRandomAccessFile(share, stripSharePrefix(share, path))
-                ShareType.FTP -> FtpShareClient.openRandomAccessFile(share, path)
-                ShareType.SFTP, ShareType.SCP -> SshShareClient.openRandomAccessFile(share, path)
-                ShareType.NFS -> NfsShareClient.openRandomAccessFile(share, path)
-                ShareType.DLNA -> DlnaShareClient.openRandomAccessFile(share, path)
-                ShareType.WEBDAV -> WebDavShareClient.openRandomAccessFile(share, path, initialFileSize)
-                ShareType.GOOGLE_DRIVE -> GoogleDriveShareClient.openRandomAccessFile(share, path)
-                ShareType.ONEDRIVE -> OnedriveShareClient.openRandomAccessFile(share, path)
-                ShareType.DROPBOX -> DropboxShareClient.openRandomAccessFile(share, path)
-                ShareType.AWS_S3, ShareType.IDRIVE_E2 -> S3ShareClient.openRandomAccessFile(share, path)
+            val resolved = SmbPathResolver.resolve(share, shareRootOverride, path)
+            when (resolved.share.type) {
+                ShareType.SMB -> SmbShareClient.openRandomAccessFile(resolved.share, resolved.filePath)
+                ShareType.FTP -> FtpShareClient.openRandomAccessFile(resolved.share, resolved.filePath)
+                ShareType.SFTP, ShareType.SCP -> SshShareClient.openRandomAccessFile(resolved.share, resolved.filePath)
+                ShareType.NFS -> NfsShareClient.openRandomAccessFile(resolved.share, resolved.filePath)
+                ShareType.DLNA -> DlnaShareClient.openRandomAccessFile(resolved.share, resolved.filePath)
+                ShareType.WEBDAV -> WebDavShareClient.openRandomAccessFile(resolved.share, resolved.filePath, initialFileSize)
+                ShareType.GOOGLE_DRIVE -> GoogleDriveShareClient.openRandomAccessFile(resolved.share, resolved.filePath)
+                ShareType.ONEDRIVE -> OnedriveShareClient.openRandomAccessFile(resolved.share, resolved.filePath)
+                ShareType.DROPBOX -> DropboxShareClient.openRandomAccessFile(resolved.share, resolved.filePath)
+                ShareType.AWS_S3, ShareType.IDRIVE_E2 -> S3ShareClient.openRandomAccessFile(resolved.share, resolved.filePath)
                 else -> null
             }
         } catch (e: Exception) {

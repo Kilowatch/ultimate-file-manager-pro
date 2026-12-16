@@ -162,7 +162,31 @@ class SeekableAc3Extractor : Extractor {
     private var seekMapPublished = false
     private var currentSeekTimeUs = 0L
 
-    override fun sniff(input: ExtractorInput): Boolean = delegate.sniff(input)
+    override fun sniff(input: ExtractorInput): Boolean {
+        // Never hijack container formats (MKV/WebM EBML, MP4/MOV ftyp, RIFF/AVI/WAV, Ogg, FLV, FLAC)
+        // whose audio payload happens to contain 0x0B77 AC-3 sync words within the first 8 KB.
+        val header = ByteArray(8)
+        if (input.peekFully(header, 0, 8, true)) {
+            val b0 = header[0].toInt() and 0xFF
+            val b1 = header[1].toInt() and 0xFF
+            val b2 = header[2].toInt() and 0xFF
+            val b3 = header[3].toInt() and 0xFF
+            val isEbml = b0 == 0x1A && b1 == 0x45 && b2 == 0xDF && b3 == 0xA3
+            val isRiff = b0 == 0x52 && b1 == 0x49 && b2 == 0x46 && b3 == 0x46
+            val isOgg = b0 == 0x4F && b1 == 0x67 && b2 == 0x67 && b3 == 0x53
+            val isFlv = b0 == 0x46 && b1 == 0x4C && b2 == 0x56
+            val isFlac = b0 == 0x66 && b1 == 0x4C && b2 == 0x61 && b3 == 0x43
+            val isFtyp = (header[4].toInt() and 0xFF) == 0x66 &&
+                (header[5].toInt() and 0xFF) == 0x74 &&
+                (header[6].toInt() and 0xFF) == 0x79 &&
+                (header[7].toInt() and 0xFF) == 0x70
+            if (isEbml || isRiff || isOgg || isFlv || isFlac || isFtyp) {
+                return false
+            }
+        }
+        input.resetPeekPosition()
+        return delegate.sniff(input)
+    }
 
     override fun init(output: ExtractorOutput) {
         realOutput = output
@@ -278,21 +302,29 @@ class UfmExtractorsFactory : ExtractorsFactory {
         .setConstantBitrateSeekingEnabled(true)
         .setConstantBitrateSeekingAlwaysEnabled(true)
 
-    override fun createExtractors(): Array<Extractor> {
-        val defaults = defaultFactory.createExtractors()
-        val list = ArrayList<Extractor>(defaults.size + 2)
-        list.add(SeekableAc3Extractor())
+    private fun wrapDefaults(defaults: Array<Extractor>): Array<Extractor> {
+        val list = ArrayList<Extractor>(defaults.size + 1)
+        var replacedAc3 = false
+        for (extractor in defaults) {
+            if (extractor is androidx.media3.extractor.ts.Ac3Extractor) {
+                list.add(SeekableAc3Extractor())
+                replacedAc3 = true
+            } else {
+                list.add(extractor)
+            }
+        }
+        if (!replacedAc3) {
+            list.add(SeekableAc3Extractor())
+        }
         list.add(MjpegExtractor())
-        list.addAll(defaults)
         return list.toTypedArray()
     }
 
+    override fun createExtractors(): Array<Extractor> {
+        return wrapDefaults(defaultFactory.createExtractors())
+    }
+
     override fun createExtractors(uri: Uri, responseHeaders: Map<String, List<String>>): Array<Extractor> {
-        val defaults = defaultFactory.createExtractors(uri, responseHeaders)
-        val list = ArrayList<Extractor>(defaults.size + 2)
-        list.add(SeekableAc3Extractor())
-        list.add(MjpegExtractor())
-        list.addAll(defaults)
-        return list.toTypedArray()
+        return wrapDefaults(defaultFactory.createExtractors(uri, responseHeaders))
     }
 }

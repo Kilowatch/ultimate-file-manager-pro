@@ -264,6 +264,8 @@ class PairingManager(private val context: Context) {
                     Log.d("PairingManager", "Received upgraded token from server")
                 }
                 return@withContext connection.inputStream.bufferedReader().use { it.readText() }
+            } else if (connection.responseCode == java.net.HttpURLConnection.HTTP_GONE) {
+                 return@withContext "UNPAIRED"
             } else if (connection.responseCode == 401 || connection.responseCode == 403) {
                  return@withContext "UNAUTHORIZED"
             }
@@ -431,6 +433,15 @@ class PairingManager(private val context: Context) {
             }
         }
 
+        if (response == "UNPAIRED") {
+            Log.i("PairingManager", "Target device $targetDeviceId reported 410 Gone on /status — auto-removing locally")
+            removeDevice(targetDeviceId)
+            val intent = android.content.Intent("za.kilowatch.ufm.PAIRING_UPDATED")
+            intent.setPackage(context.packageName)
+            context.sendBroadcast(intent)
+            return@withContext false
+        }
+
         if (response != null && response != "UNAUTHORIZED") {
             // For CONNECT: write state once here, after network success (deferred save).
             // For DISCONNECT: only write again if a new IP was resolved (already saved above otherwise).
@@ -464,42 +475,93 @@ class PairingManager(private val context: Context) {
     }
 
     /**
-     * Ask the remote device to remove us from its list
+     * Ask the remote device to remove us from its list.
+     * Falls back to UDP IP rediscovery if the saved lastIp is unreachable.
      */
-    suspend fun unpairRemoteDevice(device: PairedDevice): Boolean {
+    suspend fun unpairRemoteDevice(device: PairedDevice): Boolean = withContext(Dispatchers.IO) {
         val json = JSONObject().apply {
             put("deviceId", getMyDeviceId())
         }
-        val url = "https://${device.lastIp}:${device.lastPort}/unpair"
-        return postJson(url, json, timeout = 2500, certFingerprint = device.certFingerprint, authToken = device.authToken) != null
+        val firstUrl = "https://${device.lastIp}:${device.lastPort}/unpair"
+        val firstResp = postJson(firstUrl, json, timeout = 2500, certFingerprint = device.certFingerprint, authToken = device.authToken)
+        if (firstResp != null) return@withContext true
+
+        // Fallback: resolve new IP via UDP if remote IP changed
+        val newIp = PairingDiscovery.resolveDeviceIp(context, device.deviceId, timeoutMs = 2000L)
+            ?: return@withContext false
+        val retryUrl = "https://$newIp:${device.lastPort}/unpair"
+        postJson(retryUrl, json, timeout = 2500, certFingerprint = device.certFingerprint, authToken = device.authToken) != null
     }
 
+    private enum class PingOutcome { ONLINE, OFFLINE, UNPAIRED }
+
     /**
-     * Lightweight ping to see if device HTTP server is reachable
+     * Checks whether [device] is reachable AND still paired with this device.
+     * If the remote server responds with 410 Gone (explicitly unpaired), automatically
+     * removes [device] locally and broadcasts PAIRING_UPDATED.
      */
-    suspend fun pingDevice(device: PairedDevice, timeoutMs: Int = 1500): Boolean = withContext(Dispatchers.IO) {
+    private suspend fun probeDevice(device: PairedDevice, timeoutMs: Int = 1500): PingOutcome = withContext(Dispatchers.IO) {
         var connection: javax.net.ssl.HttpsURLConnection? = null
         try {
             connection = LanHttpsClient.openConnection(
                 context,
-                "https://${device.lastIp}:${device.lastPort}/",
+                "https://${device.lastIp}:${device.lastPort}/pair-status",
                 device.certFingerprint
             )
             connection.requestMethod = "GET"
+            connection.setRequestProperty("Connection", "close")
+            connection.setRequestProperty("X-UFM-DeviceId", getMyDeviceId())
+            if (!device.authToken.isNullOrEmpty()) {
+                connection.setRequestProperty("Authorization", "Bearer ${device.authToken}")
+            }
             connection.connectTimeout = timeoutMs
             connection.readTimeout = timeoutMs
-            connection.responseCode
-            return@withContext true
+            val code = connection.responseCode
+            when (code) {
+                java.net.HttpURLConnection.HTTP_GONE -> {
+                    Log.i("PairingManager", "Remote device ${device.deviceId} reported 410 Gone (unpaired) — auto-removing locally")
+                    removeDevice(device.deviceId)
+                    val intent = android.content.Intent("za.kilowatch.ufm.PAIRING_UPDATED")
+                    intent.setPackage(context.packageName)
+                    context.sendBroadcast(intent)
+                    PingOutcome.UNPAIRED
+                }
+                java.net.HttpURLConnection.HTTP_OK -> {
+                    val upgradedToken = connection.getHeaderField("X-UFM-Upgraded-Token")
+                    if (!upgradedToken.isNullOrBlank() && upgradedToken != device.authToken) {
+                        val latest = getPairedDevice(device.deviceId)
+                        if (latest != null) {
+                            latest.authToken = upgradedToken
+                            addOrUpdateDevice(latest)
+                        }
+                    }
+                    val body = try { connection.inputStream.bufferedReader().use { it.readText() } } catch (_: Exception) { "" }
+                    val manuallyDisconnected = try { JSONObject(body).optBoolean("manuallyDisconnected", false) } catch (_: Exception) { false }
+                    if (manuallyDisconnected) PingOutcome.OFFLINE else PingOutcome.ONLINE
+                }
+                java.net.HttpURLConnection.HTTP_NOT_FOUND -> {
+                    // Backward compatibility with older TV builds that do not expose /pair-status
+                    PingOutcome.ONLINE
+                }
+                else -> PingOutcome.OFFLINE
+            }
         } catch (e: Exception) {
-            return@withContext false
+            PingOutcome.OFFLINE
         } finally {
             connection?.disconnect()
         }
     }
 
     /**
+     * Lightweight ping to see if device HTTP server is reachable and still paired.
+     */
+    suspend fun pingDevice(device: PairedDevice, timeoutMs: Int = 1500): Boolean =
+        probeDevice(device, timeoutMs) == PingOutcome.ONLINE
+
+    /**
      * Pings [device] and, if unreachable, attempts UDP IP rediscovery via [PairingDiscovery.resolveDeviceIp]
      * within the [timeoutMs] total budget. Silently updates saved `lastIp` by `deviceId` if changed.
+     * Automatically removes [device] if the peer reports 410 Gone (unpaired).
      *
      * @return Pair of (isOnline, latestDevice)
      */
@@ -513,8 +575,10 @@ class PairingManager(private val context: Context) {
         val deadline = System.currentTimeMillis() + timeoutMs.coerceAtLeast(300L)
         val initialPingTimeout = minOf(800, (timeoutMs / 2).toInt().coerceAtLeast(200))
 
-        if (pingDevice(device, initialPingTimeout)) {
-            return@withContext Pair(true, device)
+        when (probeDevice(device, initialPingTimeout)) {
+            PingOutcome.ONLINE -> return@withContext Pair(true, device)
+            PingOutcome.UNPAIRED -> return@withContext Pair(false, device)
+            PingOutcome.OFFLINE -> { /* fall through to UDP IP rediscovery */ }
         }
 
         val remainingBeforeResolve = deadline - System.currentTimeMillis()
@@ -525,8 +589,8 @@ class PairingManager(private val context: Context) {
         val newIp = PairingDiscovery.resolveDeviceIp(context, device.deviceId, timeoutMs = resolveBudget)
             ?: return@withContext Pair(false, device)
 
-        // Re-fetch latest persisted snapshot; do NOT persist newIp until pinned TLS pingDevice succeeds
-        val latest = getPairedDevice(device.deviceId) ?: device
+        // Re-fetch latest persisted snapshot; do NOT persist newIp until pinned TLS probe succeeds
+        val latest = getPairedDevice(device.deviceId) ?: return@withContext Pair(false, device)
         if (latest.certFingerprint.isNullOrBlank()) {
             return@withContext Pair(false, latest)
         }
@@ -536,12 +600,14 @@ class PairingManager(private val context: Context) {
         if (remainingForPing < 150) {
             return@withContext Pair(false, latest)
         }
-        val isOnline = pingDevice(candidate, remainingForPing.coerceAtMost(1200))
-        if (isOnline && newIp != latest.lastIp) {
-            addOrUpdateDevice(candidate)
-            Pair(true, candidate)
-        } else {
-            Pair(isOnline, latest)
+        when (probeDevice(candidate, remainingForPing.coerceAtMost(1200))) {
+            PingOutcome.ONLINE -> {
+                if (newIp != latest.lastIp) {
+                    addOrUpdateDevice(candidate)
+                }
+                Pair(true, candidate)
+            }
+            PingOutcome.UNPAIRED, PingOutcome.OFFLINE -> Pair(false, latest)
         }
     }
 }

@@ -1,33 +1,27 @@
-# Clarifications: Phone-to-TV Connection Status Synchronization & File Transfer Integrity
+# Clarifications: Reliable Local & Network Video Playback, One-Time MPV Capability Lock & Cascade-Skip Prevention
 
 ## Status
-Answers received — ready for spec update (if desired) and `/plan` (then `/tasks`).
+Answers received — ready for `/tasks`
 
 ## Questions and Answers
 
-### UI and Layout / Strings
-**Q1.** On the Device Pairing screen (TV & Mobile), the existing button shows "Disconnect" (green icon) when connected and "Connect" (red icon) when disconnected. How should the connected state be displayed?
-**A:** Keep the existing **Disconnect** button + green icon when connected (and **Connect** + red icon when disconnected), and add a clear **"Connected"** status text next to the IP address.
+### Business Logic and Edge Cases
+**Q1.** When the one-time MPV capability probe succeeds during the very first video, what should happen to that currently playing video?
+**A:** Switch the 1st video to MPV Pro immediately after the probe succeeds (closes Standard stream first and opens MPV Pro at the current position, preserving playing state — zero concurrent streams, never skipping or pausing).
 
-### Data and State / Business Logic
-**Q2.** On the TV side, how should a paired phone's connected status be determined (since phones connect as clients and do not always run a background server)?
-**A:** Once paired on Android TV, the connection is kept live in the background even when UFM's UI is closed (until manually disconnected on either side). Therefore, a paired phone that has not been manually disconnected must remain shown as connected on the TV — the TV must not falsely flip it to disconnected by probing a server port on the phone.
+**Q3.** How should devices that already had the old `mpv_auto_disabled_on_device = true` flag set before this update be handled?
+**A:** Run the new one-time native capability check once after updating (so devices hit by the old transient proxy/connection bug aren't falsely locked out of MPV).
 
-### Business Logic and Edge Cases (Storage & Integrity)
-**Q3.** What level of runtime transfer integrity verification should be enforced on Phone-to-TV copy/move operations?
-**A:** **Do not use temporary files on Android TV**, because TV devices have very limited storage (avoiding 2× space usage). Stream directly to the destination file, enforce exact byte-length verification on both upload and download, and delete the incomplete destination file if a transfer fails or is truncated (never deleting the source on a failed Move).
+### UI and Layout
+**Q2.** On a device permanently locked to Standard Engine (MPV unsupported), how should Media Player Settings display the Video Playback Engine option?
+**A:** Hide both **Video Playback Engine** and **Video Decoder Mode** rows completely (cleanest for Mobile & TV D-pad).
 
-### Error Handling and Security
-**Q4.** How should security checks behave if a certificate fingerprint or auth token mismatch occurs during a transfer?
-**A:** Keep strict certificate pinning and Bearer token authentication intact. Auto-retry on transient network drops (with IP rediscovery), and surface a clear error with re-pair guidance if authentication or certificate verification fails — never silently bypass security or leave a partial/corrupted file behind.
+**Q4.** For the Twin Window Video Player, how should engine selection be exposed?
+**A:** Respect the global engine preference automatically with single-track fallback and error dialog (no extra engine-switcher toolbar button in Twin Window).
 
 ## Spec / Plan Impact
-The following confirmed answers refine [spec.md](file:///F:/Share/UFM/.plans/spec.md) and should be reflected in `spec.md` (and carried into `/plan`):
-1. **FR-01 (TV Button & Status Label):** Keep the existing **Disconnect** (connected, green icon) / **Connect** (disconnected, red icon) button text on the Device Pairing screen, and display a clear **"Connected"** status label next to the IP when connected (adding a new localized string if needed, followed by `python -u translate_strings.py verify`).
-2. **FR-01 / FR-02 (Always-Live TV Pairing Session):** Explicitly state that once paired on Android TV, the connection stays live in the background even when UFM's UI is closed until manually disconnected, and the TV must not falsely mark paired phone clients as disconnected due to unreachable phone server ports.
-3. **FR-06 / NFR-04 (No Temp Files on Low-Storage TVs):** Explicitly forbid temporary/duplicate staging files on Android TV during transfers so copying large files never requires 2× free storage; stream directly to the destination with exact byte-length verification and clean up incomplete files on failure.
+- **`.plans/spec.md`**: No changes required — all 4 answers are fully consistent with FR-01, FR-02, FR-03, FR-03a, FR-11, and FR-12.
+- **`.plans/plan.md`**: Updated the `MPV_SUPPORT_UNKNOWN` probe-success flow in `UFMPlayerActivity` and `TwinWindowPlayerFragment` to reflect **Q1** (sequential close-Standard → resume-MPV-at-currentPos handover immediately after the one-time probe succeeds, with zero concurrent streams and no pause/skip). **Q2**, **Q3**, and **Q4** already matched `plan.md`.
 
-*(Note: `.plans/plan.md` has not yet been written for this feature, so these clarifications will feed directly into `/plan`.)*
-
-## Confirmed — Ready for Next Phase
-All clarification questions have been answered. After confirming whether to update `spec.md` with the 3 refinements above, proceed to `/plan` (and then `/tasks`).
+## Confirmed — Ready for /tasks
+All questions are answered and `.plans/plan.md` is synchronized. Ready to proceed to `/tasks`.

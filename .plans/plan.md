@@ -1,208 +1,255 @@
-# Implementation Plan: Phone-to-TV Connection Status Synchronization & File Transfer Integrity
+# Implementation Plan: Reliable Local & Network Video Playback, One-Time MPV Capability Lock & Cascade-Skip Prevention
 
 ## Goals
-Satisfy every requirement in [spec.md](file:///F:/Share/UFM/.plans/spec.md) and every confirmed constraint in [clarifications.md](file:///F:/Share/UFM/.plans/clarifications.md):
-1. **Accurate Bidirectional Connection Status (FR-01, FR-02):** Paired phones on Android TV remain shown as **Connected** (button says **Disconnect** with green icon + **"Connected"** status label next to IP) as long as they are not manually disconnected, even when UFM's UI is closed on TV; disconnecting from either side cleanly updates both devices to **Connect** (disconnected) with red icon.
-2. **Byte-for-Byte Transfer Integrity Without Temp Files on TV (FR-03 – FR-06, NFR-01, NFR-04):** Eliminate all causes of file truncation/corruption on **Phone → TV** and **TV → Phone** copies, moves, and opens/streams across Standalone, Tabbed, and Twin Window browsers — streaming directly to destination without creating `.ufm_tmp` or duplicate staging files on low-storage Android TVs, enforcing exact byte-count verification on both server and client, and deleting incomplete files on failure without ever deleting a Move source.
-3. **Preserve Strict Security (FR-07, NFR-02):** Keep AndroidKeyStore ECDSA TLS certificate pinning (`LanHttpsClient`), Bearer token auth (`PairingServer`), and path validation (`isPathAllowed`) fully intact; fix `saf://` path handling without weakening sandbox rules.
-4. **Android TV D-Pad Focus & Contrast Compliance (FR-09):** Fix TV row/button focus contrast, `app:backgroundTint="@null"`, `ColorblindPalette` status tints, and selected/connected visual states on `item_paired_device_tv.xml` + `PairedDeviceAdapter.kt`.
-5. **Cross-Flavour Parity (NFR-05):** Consistent across Google Play, Amazon, and FOSS (verified zero flavour overrides in `app/src/foss/res/` and `app/src/tv/res/`).
-
----
-
-## Root Cause Analysis (Verified Against Codebase)
-
-### Part A — Why TV Shows "Connect" Instead of "Connected"
-1. **TV never stores the phone's `certFingerprint`**, and `PairingManager.pingOrRediscoverDevice()` (`PairingManager.kt:479-485`) unconditionally returns `Pair(false, device)` when `device.certFingerprint.isNullOrBlank()`. Furthermore, phones connect as clients and do not run `TvServerForegroundService`.
-2. **Both TV entry points call `pingOrRediscoverDevice()` on paired phones:**
-   - `DevicePairingActivity.refreshList()` (`DevicePairingActivity.kt:152-183`) runs on every `onResume()` and every `PAIRING_UPDATED` broadcast (including immediately after `/pair` and `/status`), flipping `phone.isConnected` from `true` → `false`.
-   - `StorageBrowserActivity.onResume()` (`StorageBrowserActivity.kt:1541-1576`) also pings every paired device without checking `if (device.isTv)`, wiping `phone.isConnected = false` on TV home screen resume.
-3. **Why Phone can still browse TV storage:** `PairingServer.isDeviceAuthorized()` (`PairingServer.kt:670`) checks only `device.manuallyDisconnected`, not `device.isConnected`.
-4. **Inverted return value in `PairingManager.connectToDevice()` (`PairingManager.kt:423`):** Returns `connect` instead of `!connect` when the remote POST fails, silently hiding failed connects and showing an error Toast on local disconnects.
-5. **Missing status label & TV focus bugs (`PairedDeviceAdapter.kt`, `item_paired_device_tv.xml`):** `txtStatus` displays only `lastIp` (omitting `R.string.paired_status_connected` / `paired_status_disconnected`), overwrites `selector_tv_btn_secondary_text` with a static color on TV (`PairedDeviceAdapter.kt:66-68`), `btnConnect` lacks `app:backgroundTint="@null"`, `btnEditName` uses static tint, `btnDelete` uses yellow focus selector instead of `selector_tv_button_danger`, and icon tints are hardcoded hex instead of `ColorblindPalette`.
-
-### Part B — Why Phone-to-TV File Copies Get Corrupted
-1. **5-second `NanoHTTPD.SOCKET_READ_TIMEOUT` (`PairingServer.kt:170`):** `start(NanoHTTPD.SOCKET_READ_TIMEOUT, false)` sets `socket.setSoTimeout(5000)` on every client socket. Any >5 s stall during Wi-Fi jitter or slow TV eMMC/USB/SAF writeback aborts `handleTvWrite()` mid-stream.
-2. **Silent truncation in `PairingServer.handleTvWrite()` (`PairingServer.kt:940-956`):**
-   - Never verifies `totalRead == lenHeader`! When EOF (`-1`) arrives early on a dropped/aborted upload, `handleTvWrite()` exits cleanly and returns **`200 OK {"success":true}`** with a truncated file on disk.
-   - Missing `Content-Length` (or `Transfer-Encoding: chunked`) falls into the `else` branch and writes raw chunked hex framing into the file (NanoHTTPD 2.3.1 does not de-chunk request bodies).
-   - Never calls `file.parentFile?.mkdirs()`, never flushes/syncs (`out.flush()` / `fd.sync()`), and on error/truncation leaves the partial file on disk.
-   - `isPathAllowed(file.absolutePath)` (`PairingServer.kt:850, 893, 921`) mangles `saf://` paths into `/saf:/...`.
-3. **Unconditional self-rename bug (`TransferConflictHelper.kt:597-601`):** `CacheCopyPreferenceManager.isEnabled(ctx)` defaults to `false` (`tmpPath == destPath`), yet line 601 ALWAYS calls `TvShareClient.rename(share, destPath, destPath)` without guarding `if (useTmp)`. On SAF-backed TV storage, `SafTreeManager.rename` fails on same-path rename and falls back to opening the **same file** with `"wt"` (truncating it to 0 bytes!) and deleting it.
-4. **No exact byte-count verification (`FileTransferGuard.kt`, `TransferConflictHelper.kt`, `PairingServer.handleTvRead`):**
-   - `FileTransferGuard.guardedCopy()` (`FileTransferGuard.kt:64`) & `requireSourceSafeToDelete()` (`L99`) only check `destSize > 0` instead of `destSize == sourceSize` (so a 1 GB file truncated to 4 KB passes and Move deletes the source!).
-   - `TransferConflictHelper.verifyRemoteWriteSize()` (`L1751`) skips `ShareType.TV`.
-   - `PairingServer.handleTvRead()` (`L901, 910`) uses `newChunkedResponse` without `Content-Length`, preventing clients from detecting premature EOF.
-5. **Unwanted `.ufm_tmp` / duplicate staging files on TV:**
-   - `TransferConflictHelper.uploadLocalToNetworkAtomic` (`L554-556`), `TabbedBrowserActivity` (`L2165-2195`), and `TwinWindowActivity` (`L2381-2449`) write `$finalPath.ufm_tmp` on TV (requiring 2× TV storage and leaking `.ufm_tmp` on failure in Tabbed/Twin Window).
-   - `TransferConflictHelper.copyNetworkFileToNetwork` (`L1477-1488`) buffers the full file to `cacheDir/ufm_nettv_*.tmp` even when `source.size >= 0`.
-6. **`TvShareClient` connection leaks, missing `onProgress`, and bad `totalSize` callers:**
-   - `TvShareClient.openInputStream()` (`L193-213`) returns raw `connection.inputStream` without disconnecting `HttpsURLConnection` on `close()` or on pre-response exception.
-   - `TvShareClient.uploadStream()` (`L220-244`) lacks `try/finally { connection.disconnect() }`, lacks `onProgress`, lacks `totalSize >= 0` guard, and doesn't verify `bytesCopied == totalSize`.
-   - `ShareReceiverActivity.kt:506` and `SafFileTransferManager.kt:419` can pass `totalSize <= 0` (`-1L` / `0L`) to `setFixedLengthStreamingMode`.
-7. **TV path leading `/` stripped & swallowed download errors:**
-   - `NetworkBrowserActivity.kt:5287, 5342-5349`, `NetworkBrowserFragment.kt:2516-2523, 2574-2581`, and `MediaOperationWorker.kt:464` call `trimStart('/')` on TV paths, causing `403 Forbidden` on `PairingServer.isPathAllowed`.
-   - `TwinWindowActivity.kt:2003-2006` swallows TV→Local download exceptions without calling `outcomeTracker.recordFailure`.
+Deliver all requirements and success criteria in `.plans/spec.md`:
+1. **One-Time Permanent MPV Capability Check (Zero Extra Streams):** Probe MPV native support at most once per device while the first video plays on Standard Engine (without opening any extra/duplicate network stream). Permanently lock unsupported devices to **Standard Engine** (hiding/disabling MPV options everywhere, even after backup restore), and make **MPV Pro** the direct default engine on supported devices (removing legacy `AUTO` background-upgrade mode).
+2. **Seamless Engine Changeover:** Never skip to the next video and never pause/stall the currently playing video during the one-time check or any engine fallback/switch (on both local/SAF and network videos).
+3. **True EOF-Only Auto-Advance & Inactive-Engine Isolation:** Plumb `mpv_event_end_file.reason` and `error` through JNI so `STOP`, `QUIT`, `REDIRECT`, and `ERROR` never trigger `onPlaybackEnded()`. Guard against premature truncated network EOF and inactive-engine callbacks.
+4. **Fix Network Stream Path, `fileSize=0`, and Connection Exhaustion:** Fix `trackInfo.remotePath` vs `trackInfo.path` confusion, probe unknown file sizes before HTTP Range calculation, store `shareRemotePath` in proxy persistent sessions, separate explicit `unregister()` from idle eviction, prevent `UFMPlaybackService` from opening an ExoPlayer network stream when MPV Pro is active, fix `extractMetadata` wrong-thread access and redundant network connections, and fix + cache `scanNetworkSubtitles` for SMB server mode.
+5. **Bounded 3-Consecutive-Failure Circuit Breaker:** Cap Auto-Skip on Error at 3 consecutive failures before showing the playback error dialog (**Retry / Skip / Close**), resetting to `0` on any successful playback.
+6. **Twin Window Video Player Parity & Android TV Readability:** Bring `TwinWindowPlayerFragment` to parity (one-time MPV check, direct MPV/Standard playback, fallback without pause, error dialog on network/local failure) and ensure Android TV Focused / Selected / Unfocused readability and D-pad focus wiring across all touched dialogs and settings.
 
 ---
 
 ## Architecture Overview
-- **Asymmetric Connection State Model (Server-Side TV vs Client-Side Mobile):**
-  - On **Mobile** (client connecting to TVs): continue probing `device.isTv` targets with `pingOrRediscoverDevice()` (pinned TLS + UDP rediscovery).
-  - On **Android TV** (always-live `PairingServer` hosting paired phones): never TCP-ping non-TV client phones (`!device.isTv`). A paired phone is **Connected** whenever `!device.manuallyDisconnected` (including after `TvServerForegroundService` / `PairingServer.restoreConnectedDevices()` startup and when UFM's UI is closed). When a phone posts `/status`, `PairingServer.handleStatusRequest` updates `isConnected`/`manuallyDisconnected` and broadcasts `PAIRING_UPDATED`; when the TV user clicks **Disconnect**, the TV marks `manuallyDisconnected = true, isConnected = false` locally (so `isDeviceAuthorized` immediately blocks that phone) and best-effort notifies the phone; when the TV user clicks **Connect**, the TV clears `manuallyDisconnected = false, isConnected = true` locally so the phone is re-authorized immediately.
-- **Direct Streaming Transfers (Zero Temp Files on TV) + Strict Byte-Count Verification:**
-  - **Upload (Phone → TV):** `TvShareClient.uploadStream` enforces `totalSize >= 0`, streams via `CopyHelper.copy` with `onProgress`, verifies `bytesCopied == totalSize`, and disconnects in `finally`. `PairingServer.handleTvWrite` requires a valid `Content-Length >= 0` (rejecting raw chunked bodies with `411 Length Required`), uses a `60_000 ms` socket read timeout, creates parent dirs, streams directly to destination, calls `flush()` + `fd.sync()`, and verifies `totalRead == lenHeader`. On any truncation or exception, `handleTvWrite` deletes the incomplete file (when newly written) and returns `400`/`500` — NEVER `200 OK`.
-  - **Download (TV → Phone):** `PairingServer.handleTvRead` returns `newFixedLengthResponse(OK, "application/octet-stream", fis, file.length())` for local files (and known-length SAF files when size >= 0, falling back to chunked only when SAF size is unknown), and sets `Accept-Ranges: bytes` / supports `Range` requests if needed for streaming. `TvShareClient.openInputStream` wraps `connection.inputStream` in a `FilterInputStream` that calls `connection.disconnect()` on `close()`.
-  - **Exact-Size Guard (`FileTransferGuard` & `TransferConflictHelper`):** Enhance `FileTransferGuard` with exact-size matching (`destSize == sourceSize` when `sourceSize > 0`, allowing `destSize == 0` only when `sourceSize == 0`), enable `verifyRemoteWriteSize` for `ShareType.TV`, exclude `ShareType.TV` from `.ufm_tmp` across `TransferConflictHelper`, `TabbedBrowserActivity`, and `TwinWindowActivity`, and stream `copyNetworkFileToNetwork` directly to TV when `source.size >= 0`.
+
+```mermaid
+flowchart TD
+    A[Video Track Selected] --> B{MpvDeviceSupport?}
+    B -->|UNSUPPORTED| C[Start Directly on Standard Engine<br/>Never probe MPV again]
+    B -->|UNKNOWN - First Video Ever| D[Start on Standard Engine - 1 stream]
+    D --> E[One-time IO probe: MpvNativeBridge.isAvailable + nativeProbeInit<br/>Zero streams opened]
+    E -->|Supported| F[Persist SUPPORTED & default=MPV_PRO<br/>Close Standard stream first, then resume SAME video on MPV Pro at currentPos]
+    E -->|Unsupported| G[Persist UNSUPPORTED & lock=STANDARD<br/>Current video keeps playing uninterrupted]
+    B -->|SUPPORTED| H{User Engine Pref?}
+    H -->|MPV_PRO / legacy AUTO| I[Start Directly on MPV Pro - 1 stream<br/>Service skips ExoPlayer prepare]
+    H -->|STANDARD| J[Start Directly on Standard Engine - 1 stream]
+    I -->|Mid-playback / decode ERROR| K{Standard fallback tried?}
+    K -->|No| L[Stop MPV, resume SAME video on Standard at currentPos]
+    K -->|Yes| M[ConsecutiveFailureTracker]
+    M -->|count < 3 & Auto-Skip ON| N[Skip to Next]
+    M -->|count >= 3 or Auto-Skip OFF| O[Show Playback Error Dialog<br/>Retry / Skip / Close]
+```
+
+### Key Architectural Decisions
+1. **Zero-Stream Native Capability Probe (`MpvNativeBridge.probeContextInit()`):** Instead of opening a second video stream on `MpvVideoEngine` to test MPV support, add a lightweight native JNI probe (`nativeProbeInit`) that creates an isolated `mpv_handle` with `vo=null` and `ao=null`, calls `mpv_initialize()`, and immediately destroys it. Result is persisted in `ufm_player_prefs` under `mpv_device_support` (`-1 = UNSUPPORTED`, `0 = UNKNOWN`, `1 = SUPPORTED`).
+2. **Eliminate Dual-Stream Startup:** Remove `startBackgroundMpvUpgrade()` and `maybeCompleteMpvHandoff()` from `UFMPlayerActivity`. Add `externalVideoEngineActive` coordination on `UFMPlaybackService` so when MPV Pro is active for a video track, `UFMPlaybackService.playCurrent()` manages queue, MediaSession, and notification **without** preparing/opening a competing ExoPlayer network stream.
+3. **JNI `MPV_EVENT_END_FILE` Reason Plumbing:** Update `mpv_jni.cpp` to dispatch `onMpvEndFile(reason: Int, error: Int)` whenever `MPV_EVENT_END_FILE` arrives. `MpvVideoEngine` only treats `MPV_END_FILE_REASON_EOF (0)` after `hasLoadedCurrentFile == true` (and non-truncated position) as natural completion; `STOP/QUIT/REDIRECT` are ignored, and `ERROR` triggers fallback/error handling — never auto-advance.
+4. **Single Source of Truth for SMB Server-Mode Paths:** Introduce pure Kotlin `SmbPathResolver` (plain-JUnit testable, zero `android.util.Log`) used by `UFMPlayerActivity`, `UFMPlaybackService`, `MpvVideoEngine`, `scanNetworkSubtitles`, and `TwinWindowPlayerFragment`. Always treat `QueueItem.path` as the file path and `QueueItem.remotePath` as the optional share-root override.
+5. **Proxy Session Safety & Size Probing:** In `NetworkHttpProxyServer`, probe `handle.length()` when `session.fileSize <= 0`, avoid returning 1-byte ranges for unknown sizes, persist `shareRemotePath` in `PersistentSession`, and separate `unregister(uuid)` (removes from both `sessions` and `persistentSessions`) from `evictIdleSession(uuid)` (removes from `sessions` only).
+6. **Pure `ConsecutiveFailureTracker`:** Shared 3-failure circuit breaker (plain-JUnit testable) used by `UFMPlayerActivity` and `UFMPlaybackService`.
 
 ---
 
 ## Files to Create
-### `app/src/test/java/za/kilowatch/ultimatefilemanager/network/TvPairingAndTransferTest.kt` — Unit & Loopback Integration Tests
-- **What:** Plain-JUnit + Robolectric / loopback `PairingServer` tests covering:
-  1. `PairingServer.handleTvWrite` exact-length upload succeeds and matches SHA-256; truncated upload (client closes early) returns non-200 and deletes the partial file; missing `Content-Length` returns `411`.
-  2. `PairingServer.handleTvRead` returns exact `Content-Length` and full byte-for-byte payload for 0-byte, small, and multi-MB files.
-  3. `PairingServer.handleTvRename` same-path no-op returns `200 OK` without corrupting file; `isPathAllowed` accepts `saf://` paths and blocks app `dataDir`.
-  4. `PairingServer.isDeviceAuthorized` blocks unpaired/wrong-token/`manuallyDisconnected` devices while allowing paired authenticated devices.
-  5. `PairingManager.connectToDevice` returns `false` on failed connect and `true` on local disconnect (fixing inverted `!connect`).
-  6. `FileTransferGuard.guardedCopy` and `requireSourceSafeToDelete` reject truncated files (`destSize < sourceSize`) and only pass on exact byte match (`destSize == sourceSize`).
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/ConsecutiveFailureTracker.kt` — Bounded Auto-Skip Circuit Breaker
+- **What:** Pure Kotlin state tracker enforcing max 3 consecutive auto-skips (FR-09).
+- **Key details:**
+  - `class ConsecutiveFailureTracker(val maxConsecutiveFailures: Int = 3)`
+  - `fun recordFailure(): Boolean` — increments failure count; returns `true` while `count < maxConsecutiveFailures`, `false` when `count >= maxConsecutiveFailures` (circuit breaker trips).
+  - `fun recordSuccess()` — resets count to `0`.
+  - `fun reset()` — resets count to `0`.
+  - Zero `android.util.Log` calls so plain JUnit tests run cleanly.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/SmbPathResolver.kt` — Unified SMB Server-Mode / Share-Mode Path Resolver
+- **What:** Pure Kotlin helper resolving `(effectiveShare: NetworkShare, relativeFilePath: String)` and `(effectiveShare, parentDir)` without double-stripping or empty-path corruption (FR-07).
+- **Key details:**
+  - `data class ResolvedNetworkTarget(val share: NetworkShare, val filePath: String)`
+  - `fun resolve(share: NetworkShare, shareRootOverride: String?, filePath: String): ResolvedNetworkTarget`
+  - Handles `share.type == ShareType.SMB && share.isServerMode` by determining `basePath` from `shareRootOverride` (if non-blank) → `share.remotePath` (if non-blank) → first segment of `filePath`, then stripping `prefix/` once (never stripping a file name into `""`).
+  - Handles non-SMB / share-mode SMB cleanly without mangling paths.
+  - Zero `android.util.Log` calls for plain JUnit testing.
+
+### `app/src/test/java/za/kilowatch/ultimatefilemanager/viewer/engine/ConsecutiveFailureTrackerTest.kt` — Unit Tests for Circuit Breaker
+- **What:** Plain JUnit tests verifying 1st/2nd failures allow auto-skip, 3rd consecutive failure trips breaker, `recordSuccess()` resets counter, and single-item queue edge cases.
+
+### `app/src/test/java/za/kilowatch/ultimatefilemanager/network/SmbPathResolverTest.kt` — Unit Tests for SMB Path Resolution
+- **What:** Plain JUnit tests verifying SMB server mode (with/without `shareRootOverride`, nested subfolders, folder matching share name, leading slashes, single-segment guard), SMB share mode, FTP/SFTP/WebDAV passthrough, and parent directory resolution for subtitle scanning.
 
 ---
 
 ## Files to Modify
 
-### 1. Connection Status & Pairing Lifecycle
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/DevicePairingActivity.kt`
-- **What:** Stop TV from pinging non-TV client phones in `refreshList()` (`L152-183`).
-- **Key details:**
-  - Filter ping targets to `devices.filter { !it.manuallyDisconnected && (it.isTv || !isTvMode) }` (or specifically: on TV mode, never call `pingOrRediscoverDevice` on paired devices where `!device.isTv`; instead ensure `!device.manuallyDisconnected` devices have `isConnected == true`).
-  - Keep parallel `pingOrRediscoverDevice` intact on Mobile for TV targets (`device.isTv`).
+### 1. Native JNI & MPV Engine
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageBrowserActivity.kt`
-- **What:** Stop TV home screen `onResume()` (`L1541-1576`) from pinging paired phones and clobbering `isConnected`.
-- **Key details:**
-  - Inside the `for (device in devices)` loop (`L1548`), if `isTv && !device.isTv`, do NOT call `pingOrRediscoverDevice`; honor `!device.manuallyDisconnected` as connected.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/PairingManager.kt`
-- **What:** Fix inverted return value in `connectToDevice()` (`L423`) and support TV-side local connect/disconnect cleanly.
-- **Key details:**
-  - Fix `L423` from `return connect` to `return !connect` (false for failed connect to an unreachable TV; true for disconnect which always succeeds locally).
-  - When the local device is TV (`DeviceUtils.isTvDevice(context)`) and target is a paired phone (`!device.isTv`):
-    - On `connect == true`: immediately set `device.manuallyDisconnected = false; device.isConnected = true; addOrUpdateDevice(device)` and return `true` (best-effort notify phone if reachable, without failing if phone isn't listening on 8085).
-    - On `connect == false`: eagerly persist `device.manuallyDisconnected = true; device.isConnected = false`, best-effort notify phone, and return `true`.
-  - Keep `pingOrRediscoverDevice()` strict cert-pinning check intact for TV targets (`L483, L503`).
-
-### 2. Device Pairing UI & Android TV Focus Compliance
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/PairedDeviceAdapter.kt`
-- **What:** Display `"Connected"` / `"Disconnected"` status text next to IP, preserve TV focus color selectors, and use `ColorblindPalette` status colors.
-- **Key details:**
-  - `L51`: Format `txtStatus.text` using existing localized `R.string.paired_status_connected` / `R.string.paired_status_disconnected`: e.g., if `ip.isNotEmpty()` → `"$ip · $statusText"` else `statusText`.
-  - `L59-64`: Replace hardcoded `#4ADE80` / `#EF5350` with `ColorblindPalette.statusSuccess(ctx)` and `ColorblindPalette.statusError(ctx)`.
-  - `L66-68`: Do NOT overwrite `txtStatus.setTextColor(...)` when `isTvLayout == true` so `@color/selector_tv_btn_secondary_text` works on yellow TV row focus!
-  - `L70-76`: Keep existing **Disconnect** (`R.string.disconnect`) / **Connect** (`R.string.connect`) button text; set `btnConnect.isSelected = device.isConnected` (and `itemView.isActivated = device.isConnected`) so TV connected state has a clear unfocused selected visual cue.
-
-#### `app/src/main/res/layout/item_paired_device_tv.xml`
-- **What:** Fix Android TV Focused / Selected / Unfocused contrast compliance (`FR-09`).
-- **Key details:**
-  - Add `xmlns:app="http://schemas.android.com/apk/res-auto"`.
-  - `btnConnect` (`L74-85`): Add `app:backgroundTint="@null"`, use `@drawable/selector_tv_button` (supports Focused yellow+dark, Selected accent+2dp border+white, Unfocused frosted glass+border+white) and `@color/tv_button_text_selector`.
-  - `btnEditName` (`L50-59`): Change `android:tint="@color/tv_text_secondary"` to `app:tint="@color/selector_tv_icon_tint_yellow"` and background `@drawable/selector_tv_button`.
-  - `btnDelete` (`L87-95`): Use `android:background="@drawable/selector_tv_button_danger"` with `app:tint="@android:color/white"` (matching UFMStandard TV danger button standard).
-
-### 3. Server-Side Transfer Integrity (`PairingServer.kt`)
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/PairingServer.kt`
-- **What:** Eliminate silent upload truncation, 5s socket timeout aborts, chunked-read corruption, `saf://` path mangling, and self-rename bugs.
-- **Key details:**
-  - `L170`: Start NanoHTTPD with `60_000` ms socket read timeout (`start(60_000, false)`) instead of `NanoHTTPD.SOCKET_READ_TIMEOUT` (5000 ms).
-  - `L850, 893, 921`: Pass raw `path` (not `File(path).absolutePath`) to `isPathAllowed(path)` so `saf://` paths aren't mangled into `/saf:/...`.
-  - `L889-914` (`handleTvRead`): Return `newFixedLengthResponse(Response.Status.OK, "application/octet-stream", fis, file.length())` for local files so `Content-Length` is always sent (and for SAF files, query size via `SafTreeManager` and use `newFixedLengthResponse` when `size >= 0`, falling back to `newChunkedResponse` only when unknown).
-  - `L916-957` (`handleTvWrite`):
-    - Reject missing or negative `Content-Length` (or `Transfer-Encoding: chunked`) with `411 Length Required` (`Response.Status.LENGTH_REQUIRED`) so NanoHTTPD never writes raw chunked framing into a file.
-    - Ensure `file.parentFile?.mkdirs()` for non-SAF files.
-    - Use a 64 KB buffer (up from 8 KB) for faster LAN writes.
-    - Track `totalRead`, call `out.flush()` and `(out as? FileOutputStream)?.fd?.sync()`.
-    - Strictly verify `if (totalRead != lenHeader)` → close stream, delete the incomplete file (both local and SAF), and return `Response.Status.BAD_REQUEST` (`400`) with JSON `{"error":"Incomplete upload: expected $lenHeader bytes, received $totalRead"}`.
-    - In `catch (e: Exception)` → delete the incomplete file (best-effort) and return `500`.
-  - `L1019-1051` (`handleTvRename`): If `path == newPath`, return `200 OK {"success":true}` immediately (no-op, preventing `SafTreeManager` self-truncation).
-  - `L658-691` (`isDeviceAuthorized`): Also update `device.lastIp` if changed and ensure `device.isConnected = true` when a valid authenticated request arrives from a non-manually-disconnected paired device.
-
-### 4. Client-Side Transfer Integrity (`TvShareClient.kt`, `FileTransferGuard.kt`, `TransferConflictHelper.kt`)
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/TvShareClient.kt`
-- **What:** Fix connection leaks, add `onProgress` and exact byte-count validation in `uploadStream`, and prevent `setFixedLengthStreamingMode` crashes.
-- **Key details:**
-  - `openInputStream()` (`L193-213`): Wrap `connection.inputStream` in a `FilterInputStream` whose `close()` closes the underlying stream AND calls `connection.disconnect()` in `finally`. Also wrap setup in `try/catch` to call `connection.disconnect()` if an exception occurs before returning the stream.
-  - `uploadStream()` (`L220-244`):
-    - Add optional `onProgress: ((bytesCopied: Long, totalBytes: Long) -> Unit)? = null` parameter (default `null`, source-compatible with all existing callers).
-    - Validate `require(totalSize >= 0L) { "TV upload requires known non-negative totalSize, got $totalSize" }`.
-    - Wrap entire request in `try { ... } finally { connection.disconnect() }`.
-    - Capture `val copied = CopyHelper.copy(inputStream, out, totalSize, onProgress)` and verify `if (copied != totalSize) throw IOException("Upload truncated: sent $copied of $totalSize bytes")`.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/util/FileTransferGuard.kt`
-- **What:** Upgrade size verification from `destSize > 0` to exact byte-count verification (`destSize == sourceSize`).
-- **Key details:**
-  - `guardedCopy()` (`L41-77`): When `sourceSize > 0L`, require `destSize == sourceSize` (instead of `destSize > 0L`)! Keep `destSize >= 0L` when `sourceSize == 0L`. Log expected vs actual size on mismatch and trigger retry/failure.
-  - `requireSourceSafeToDelete()` (`L94-108`): When `sourceSize > 0L`, require `destSize == sourceSize` before allowing Move to delete the source file!
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/util/TransferConflictHelper.kt`
-- **What:** Remove `.ufm_tmp` / duplicate temp files on TV, remove unconditional self-rename bug, enable `verifyRemoteWriteSize` for `ShareType.TV`, and verify downloaded byte count on TV → Local.
-- **Key details:**
-  - `uploadLocalToNetworkAtomic()` (`L554-556, 597-601, 703-715`):
-    - Exclude `ShareType.TV` from `useTmp`: `val useTmp = CacheCopyPreferenceManager.isEnabled(ctx) && ... && effectiveDestShare.type != ShareType.TV`.
-    - In the `ShareType.TV` branch (`L597-601`): stream directly to `destPath` passing `onProgress`, and **remove** the unconditional `TvShareClient.rename(effectiveDestShare, tmpPath, destPath)`!
-    - In `catch` (`L703-715`): when `effectiveDestShare.type == ShareType.TV`, clean up partial `destPath` via `TvShareClient.deleteFile(effectiveDestShare, destPath)` if write started and failed.
-  - `copyNetworkFileToNetwork()` (`L1457-1514`):
-    - When `dstShare.type == ShareType.TV` and `source.size >= 0L`: stream directly from `srcIn` to `TvShareClient.uploadStream(dstShare, dstPath, srcIn, source.size, onProgress)` **without** creating a `ufm_nettv_*.tmp` temp file! Only fall back to mobile local cache staging if `source.size < 0L` (unknown size).
-    - On failure/truncation, best-effort delete partial `dstPath` on TV.
-  - `downloadNetworkToLocalAtomic()` (`L796-1020`):
-    - Verify `bytesCopied == srcFile.size` whenever `srcFile.size > 0L` (throwing `IOException` and discarding partial file on mismatch).
-    - When running on Android TV itself (`DeviceUtils.isTvDevice(ctx)`), avoid creating duplicate `.ufm_tmp` when overwriting large files if free space is tight (or stream directly when TV local storage lacks 2× file size).
-  - `verifyRemoteWriteSize()` (`L1746-1760`): Include `ShareType.TV` (`if (share.type != ShareType.SMB && share.type != ShareType.NFS && share.type != ShareType.TV) return`), checking `remoteSize == expectedSize`.
-
-### 5. Browser Containers & Callers Parity
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabbedBrowserActivity.kt`
-- **What:** Exclude `ShareType.TV` from `useTmp` (`L2165-2195`) so Net/TV → TV never writes `$finalPath.ufm_tmp` on TV; clean up partial `finalPath` in `catch`.
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TwinWindowActivity.kt`
+#### `app/src/main/cpp/mpv_jni.cpp` — Plumb `MPV_EVENT_END_FILE` reason/error + lightweight capability probe
 - **What:**
-  - Exclude `ShareType.TV` from `useTmp` (`L2381-2449`) and clean up partial `finalPath` in `catch`.
-  - Fix swallowed TV → Local error at `L2003-2006` to record failure in `outcomeTracker.recordFailure`.
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserActivity.kt` & `NetworkBrowserFragment.kt`
-- **What:** Preserve leading `/` on `ShareType.TV` paths in `mkdir` and `rename` (`NetworkBrowserActivity.kt:5287, 5342-5349`; `NetworkBrowserFragment.kt:2516-2523, 2574-2581`) so `PairingServer.isPathAllowed` does not return `403 Forbidden`.
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/media/MediaOperationWorker.kt`
-- **What:** Preserve leading `/` on `ShareType.TV` paths in `stripSharePrefix` (`L464`) before `TvShareClient.mkdir`/`uploadStream`.
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/ShareReceiverActivity.kt` & `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/SafFileTransferManager.kt`
-- **What:** Guard unknown `totalSize < 0` (or `0` when content length is unknown) before calling `TvShareClient.uploadStream` (resolve size from `AssetFileDescriptor.length` or spool to mobile cache only when size is genuinely unknown) so `setFixedLengthStreamingMode` never throws `IllegalArgumentException` / `ProtocolException`.
+  - Cache `g_mid_on_end_file = env->GetStaticMethodID(cls, "onMpvEndFile", "(II)V")` in `JNI_OnLoad` (around lines 190–200).
+  - In `event_loop()` (lines 108–170), add explicit `else if (event->event_id == MPV_EVENT_END_FILE)` branch reading `mpv_event_end_file *ef = static_cast<mpv_event_end_file *>(event->data)` and calling `onMpvEndFile(ef->reason, ef->error)`.
+  - Add `Java_za_kilowatch_ultimatefilemanager_viewer_engine_MpvNativeBridge_nativeProbeInit(JNIEnv*, jclass)`: creates a local `mpv_handle *probe = mpv_create()`, sets `vo=null`, `ao=null`, calls `mpv_initialize(probe)`, calls `mpv_terminate_destroy(probe)`, returns `JNI_TRUE` iff `rc >= 0`. Completely isolated from `g_mpv`.
+
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvNativeBridge.kt` — Expose end-file reason & probe
+- **What:**
+  - Add constants `MPV_END_FILE_REASON_EOF = 0`, `MPV_END_FILE_REASON_STOP = 2`, `MPV_END_FILE_REASON_QUIT = 3`, `MPV_END_FILE_REASON_ERROR = 4`, `MPV_END_FILE_REASON_REDIRECT = 5`.
+  - Add `fun onEndFile(reason: Int, error: Int) {}` to `EventListener` and `@JvmStatic fun onMpvEndFile(reason: Int, error: Int)`.
+  - Add `external fun nativeProbeInit(): Boolean` and `fun probeDeviceSupport(): Boolean = isAvailable() && runCatching { nativeProbeInit() }.getOrDefault(false)`.
+
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvVideoEngine.kt` — True EOF detection, stop safety, proxy UUID fix, path resolution
+- **What:**
+  - Replace `MPV_EVENT_END_FILE` handling in `onEvent()` with `override fun onEndFile(reason: Int, error: Int)` (lines 147–160):
+    - `STOP`, `QUIT`, `REDIRECT`: clear `pendingReplaceEndFile`, ignore (never call `onPlaybackEnded()`, never retry/fallback).
+    - `ERROR`: never call `onPlaybackEnded()`; call `trySoftwareDecodeFallbackOrTrigger("MPV stream/decode error ($error)")`.
+    - `EOF`: if `pendingReplaceEndFile` → swallow; if `!hasLoadedCurrentFile` → `trySoftwareDecodeFallbackOrTrigger(...)`; if `cachedDurationMs > 5_000L && cachedPositionMs in 1L..(cachedDurationMs - 3_000L)` (premature mid-stream truncated EOF) → `triggerFallbackOnce("Stream ended prematurely at ${cachedPositionMs}ms / ${cachedDurationMs}ms")`; else genuine EOF → `cancelStartupWatchdog()` + `callback?.onPlaybackEnded()`.
+  - Fix `cancelPreload()` / add `stopPlayback()` (lines 564–576): set `pendingReplaceEndFile = true` and `hasLoadedCurrentFile = false` before `command("stop")`.
+  - Fix deterministic proxy UUID race in `loadResolvedMedia()` (lines 452–455): only call `NetworkHttpProxyServer.unregister(prev)` if `prev != null && prev != proxyUuid`.
+  - Fix `resolvePlayableUrlOffMain()` (lines 484–514): use `SmbPathResolver.resolve(share, null, rawRemote)` (no double-stripping) and fail cleanly if resolved `filePath` is blank.
+
+---
+
+### 2. Preferences, Capability Lock, Backup & Settings UI
+
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/PlayerPreferencesManager.kt` — One-time persisted MPV capability & effective engine resolution
+- **What:**
+  - Add `KEY_MPV_DEVICE_SUPPORT = "mpv_device_support"` with constants `MPV_SUPPORT_UNKNOWN = 0`, `MPV_SUPPORT_SUPPORTED = 1`, `MPV_SUPPORT_UNSUPPORTED = -1`.
+  - Add `getMpvDeviceSupport(context): Int`, `setMpvDeviceSupport(context, state: Int)`, `isMpvPermanentlyUnsupported(context): Boolean`, `isMpvVerifiedSupported(context): Boolean`.
+  - Update `getVideoEngineType(context)` / add `getEffectiveVideoEngineType(context)`:
+    - If `MPV_SUPPORT_UNSUPPORTED` → always `VideoEngineType.STANDARD`.
+    - If `MPV_SUPPORT_UNKNOWN` → `VideoEngineType.STANDARD` (until one-time probe completes).
+    - If `MPV_SUPPORT_SUPPORTED` → `STANDARD` if explicitly saved as `"standard"`, otherwise `MPV_PRO` (cleanly migrating legacy `"auto"`).
+  - Update `setVideoEngineType(context, type)`: if `MPV_SUPPORT_UNSUPPORTED`, ignore attempts to set `MPV_PRO` and force `STANDARD`; never reset `MPV_SUPPORT_UNSUPPORTED`.
+
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsBackupManager.kt` — Preserve device-local MPV capability lock on restore
+- **What:**
+  - At lines 813–838 (`performRestore`), preserve `mpv_device_support` from the target device alongside `mpv_auto_disabled_on_device` and skip restoring `mpv_device_support` from backup JSON so backups from MPV-capable devices never unlock MPV on unsupported devices.
+
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/MediaPlayerSettingsActivity.kt` — Hide MPV option on unsupported devices; 2-way toggle on supported devices
+- **What:**
+  - In `cardVideoEngine` setup (lines 253–266) and `refreshAllStates()` (lines 353–354):
+    - If `PlayerPreferencesManager.isMpvPermanentlyUnsupported(this)`: set `cardVideoEngine.visibility = View.GONE` (and `cardVideoDecoder.visibility = View.GONE` since decoder mode is MPV-only) so unsupported devices never display or allow re-enabling MPV.
+    - If supported (or unknown): clicking `cardVideoEngine` toggles between `VideoEngineType.MPV_PRO` and `VideoEngineType.STANDARD` (removing `VideoEngineType.AUTO` from the cycle).
+  - Update `updateVideoEngineSubtitle()` (lines 489–496) to display `player_engine_mpv_pro` or `player_engine_standard` via `getEffectiveVideoEngineType(this)`.
+
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/dialogs/PlayerQuickMenuDialog.kt` — Hide Engine Switcher on unsupported devices
+- **What:**
+  - At lines 58–78: when `!isMpvAvailable` (i.e. `isMpvPermanentlyUnsupported`), omit the Engine Switcher section completely instead of showing a disabled MPV Pro chip.
+
+---
+
+### 3. Network Proxy Server
+
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkHttpProxyServer.kt` — Size probing, `shareRemotePath` persistence, clean `unregister`
+- **What:**
+  - Add `val shareRemotePath: String = ""` to `PersistentSession` (lines 48–56) and serialize/deserialize it in `loadPersistentSessions()` / `savePersistentSessionsAsync()` (lines 182–239). In `tryReviveSession()` (lines 241–249), if `meta.shareRemotePath.isNotEmpty()`, copy `share.copy(remotePath = meta.shareRemotePath)`.
+  - Separate `unregister(uuid)` (lines 314–320) from `evictIdleSession(uuid)`:
+    - `unregister(uuid)` removes `uuid` from BOTH `sessions` AND `persistentSessions` (and schedules async save) so closed/stopped MPV sessions are never resurrected by lingering HTTP requests.
+    - `evictIdleSession(uuid)` (used by `scheduleSessionEviction()` at lines 655–666) removes from `sessions` only, preserving `persistentSessions` for external-player revival.
+  - Probe unknown `fileSize <= 0L`: in `streamResponse()` (lines 445–485) and `sendHeadResponse()` (lines 560–575), if `session.fileSize <= 0L`, open the pinned handle first and update `session.fileSize = handle.length()` if `> 0L` before calling `parseRange()`. If still `<= 0L`, respond with `404`/`502` or un-ranged stream instead of `Content-Length: 1`.
+  - Reject blank `path` in `register()` / `openHandleForSession()` with a clear log instead of attempting `smbOpenFile(..., "")`.
+
+---
+
+### 4. Full-Screen Media Player & Playback Service
+
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/UFMPlaybackService.kt` — Single-stream coordination, metadata fixes, circuit breaker
+- **What:**
+  - Add `@Volatile var externalVideoEngineActive: Boolean = false` and `fun prepareAndPlayCurrentOnExoPlayer(startPositionMs: Long = 0L)`:
+    - In `playCurrent()` (lines 657–781): when `item.isVideo && externalVideoEngineActive`, update queue/MediaSession/notification and invoke `playbackCallback?.onTrackChanged(item)` **without** building `UfmMedia3DataSource` or calling `exoPlayer.prepare()` / `play()`.
+    - When `prepareAndPlayCurrentOnExoPlayer(startPositionMs)` is called (Standard Engine active or MPV → Standard fallback), build the MediaSource, seek to `startPositionMs` if `> 0`, and start playback immediately (`playWhenReady = true`).
+  - Populate `fileSize` for ALL playlist items in `startPlayback()` (lines 374–387) using `PlaylistCache.sizesMap` (not only `startIndex`).
+  - Fix `extractMetadata(item)` (lines 1154–1321):
+    - Post `playbackCallback?.onProgressUpdate(...)` at line 1310 onto `handler.post { ... }` so `player?.currentPosition` is never read on the `"metadata-extract"` thread.
+    - Deduplicate calls between `playCurrent()` (`:771`) and `onMediaItemTransition()` (`:861`).
+    - Skip `buildRandomAccessFile` + `MediaMetadataRetriever` for network video tracks (`networkShare != null && item.isVideo`) so no extra SMB/FTP connection is opened per video track.
+  - Replace unbounded `consecutiveErrorCount < queueManager.size` in unbound `onPlayerError` (`:846–855`) with `ConsecutiveFailureTracker(3)`, resetting on `onIsPlayingChanged(true)`.
+
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/UFMPlayerActivity.kt` — Direct engine start, one-time zero-stream probe, seamless fallback, circuit breaker, subtitle scan fix
+- **What:**
+  - **Remove dual-stream background upgrade:** Delete `startBackgroundMpvUpgrade()`, `maybeCompleteMpvHandoff()`, `cancelPendingMpvUpgrade()`, and related preload flags (`isAutoUpgradingToMpv`, `mpvReadyForHandoff`, `pendingMpvHandoffTrackPath`).
+  - **Update `initDualEngineForVideoTrack(trackInfo)` (`:4339–4382`):**
+    - Check `val support = PlayerPreferencesManager.getMpvDeviceSupport(this)`:
+      - `MPV_SUPPORT_UNSUPPORTED`: set `playbackService?.externalVideoEngineActive = false`; start directly on Standard Engine (`activateStandardEngineForTrack`). Never probe MPV.
+      - `MPV_SUPPORT_UNKNOWN`: set `playbackService?.externalVideoEngineActive = false`; start directly on Standard Engine (`activateStandardEngineForTrack`) and launch a single one-time `Dispatchers.IO` coroutine calling `MpvNativeBridge.probeDeviceSupport()`:
+        - If `UNSUPPORTED`: persist `MPV_SUPPORT_UNSUPPORTED` (lock to `STANDARD`). Current video continues uninterrupted on Standard Engine.
+        - If `SUPPORTED`: persist `MPV_SUPPORT_SUPPORTED` (and set default engine `MPV_PRO` if not explicitly `STANDARD`). If the user hasn't explicitly chosen `STANDARD` and the same video is still active, **sequentially** capture `currentPos`, `currentSpeed`, and `wasPlaying`, close/stop ExoPlayer's stream first (`playbackService?.externalVideoEngineActive = true` + `stop()`), and immediately resume the **same video** on MPV Pro at `currentPos` in playing state (zero concurrent streams, never skipping or pausing).
+      - `MPV_SUPPORT_SUPPORTED`: check `PlayerPreferencesManager.getEffectiveVideoEngineType(this)`:
+        - `MPV_PRO`: set `playbackService?.externalVideoEngineActive = true`; start directly on MPV Pro (`activateMpvEngineForTrack`).
+        - `STANDARD`: set `playbackService?.externalVideoEngineActive = false`; start directly on Standard Engine (`activateStandardEngineForTrack`).
+  - **Fix `trackInfo.remotePath` vs `trackInfo.path` bugs** at `:4525` (`activateMpvEngineForTrack`) and `:1084` (`openCurrentTrackWithExternalPlayer`):
+    - Use `SmbPathResolver.resolve(rawShare, trackInfo.remotePath ?: remotePathExtra, trackInfo.path)`.
+  - **Fix `onPlaybackEnded()` (`:4680`):** Guard `if (activeEngineType != VideoEngineType.MPV_PRO) return` so inactive-engine events can never advance the queue.
+  - **Fix seamless fallback in `onEngineFallbackRequired()` (`:4718–4747`) and `handleStandardPlaybackError()` (`:917–942`):**
+    - Guard `if (activeEngineType != VideoEngineType.MPV_PRO) return` in `onEngineFallbackRequired()`.
+    - On MPV → Standard fallback: capture `pos = activeVideoEngine?.getCurrentPositionMs()?.coerceAtLeast(0L) ?: 0L`, set `playbackService?.externalVideoEngineActive = false`, set `pendingAutoPlayOnTrackStart = true`, stop MPV cleanly, call `activateStandardEngineForTrack(track, overrideStartMs = pos)` + `playbackService?.prepareAndPlayCurrentOnExoPlayer(pos)` so the same video resumes playing without pausing or skipping.
+    - On Standard → MPV fallback (`handleStandardPlaybackError`): only attempt if `PlayerPreferencesManager.isMpvVerifiedSupported(this)` (never on unsupported devices!), passing `overrideStartMs = playbackService?.currentPosition?.coerceAtLeast(0L)` and `pendingAutoPlayOnTrackStart = true`.
+  - **Add `ConsecutiveFailureTracker(3)` to `handleUnrecoverablePlaybackError()` (`:944–969`):**
+    - Reset tracker on active playback start (`onPlayingChanged(true)` in both Standard and MPV callbacks).
+    - When `autoSkipOnError` is enabled and `queueSize > 1`: call `failureTracker.recordFailure()`. Only auto-skip if it returns `true` (failures 1 & 2); on the 3rd consecutive failure, reset tracker and call `showPlaybackErrorDialog(...)`.
+  - **Fix D-pad focus wiring in `showPlaybackErrorDialog()` (`:980–1068`):**
+    - Dynamically wire `nextFocusRight`/`nextFocusLeft`/`nextFocusDown`/`nextFocusUp` when `btnRetrySoftware` or `btnSkipNext` is `GONE` so TV D-pad navigation is seamless.
+  - **Fix & cache `scanNetworkSubtitles()` (`:2988–3006`):**
+    - Use `SmbPathResolver.resolve(rawShare, trackInfo.remotePath ?: remotePathExtra, videoPath)` to compute the effective share + relative parent directory.
+    - Cache directory listings in a session-scoped `Map<String, List<NetworkFile>>` keyed by `"${effectiveShare.id}:${effectiveShare.remotePath}:$parentDir"` so navigating a folder does not reopen SMB/FTP directory listings on every track.
+
+---
+
+### 5. Twin Window Video Player Parity
+
+#### `app/src/main/res/layout/fragment_twin_player.xml` & `app/src/main/res/layout/fragment_twin_player_tv.xml` — Add MPV surface view
+- **What:** Add `<SurfaceView android:id="@+id/mpvSurfaceView" ... android:visibility="gone" />` alongside `playerView` so Twin Window can render MPV Pro video natively on supported devices.
+
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/TwinWindowPlayerFragment.kt` — MPV support, one-time probe, seamless fallback, error dialog
+- **What:**
+  - Read `PlayerPreferencesManager.getMpvDeviceSupport(ctx)` and `getEffectiveVideoEngineType(ctx)`:
+    - `MPV_SUPPORT_UNKNOWN`: start on ExoPlayer and run the same zero-stream one-time `MpvNativeBridge.probeDeviceSupport()` check in IO; if unsupported, keep playing uninterrupted on ExoPlayer; if supported (and user did not choose Standard), close ExoPlayer's stream first and resume the same video on MPV Pro at `currentPos` without pausing.
+    - `MPV_SUPPORT_SUPPORTED` + `MPV_PRO`: play video via `MpvVideoEngine` using `SmbPathResolver.resolve(...)`, with seamless single-track fallback to ExoPlayer at current position if MPV fails (never pausing or skipping).
+    - `MPV_SUPPORT_UNSUPPORTED` or `STANDARD`: play via ExoPlayer using `SmbPathResolver.resolve(...)`.
+  - Replace silent error swallowing in `onPlayerError()` (`:579–582`) with `showPlaybackErrorDialog()` using `dialog_playback_error` / `dialog_playback_error_tv` (Retry / Close, with full Android TV D-pad focus & frosted readability compliance).
+  - Properly release `mpvEngine` in `onDestroyView()`.
+
+---
+
+### 6. Unit Tests
+
+#### `app/src/test/java/za/kilowatch/ultimatefilemanager/network/NetworkHttpProxyServerTest.kt`
+- Update `evictedSessionRevivesTransparentlyFromPersistentMetadata` to call `evictIdleSession(uuid)` instead of `unregister(uuid)`.
+- Add tests for:
+  - `unregisterRemovesPersistentSessionAndPreventsRevival`
+  - `revivedSmbServerModeSessionPreservesShareRemotePath`
+  - `unknownFileSizeProbesHandleLengthBeforeServingRange`
+
+#### `app/src/test/java/za/kilowatch/ultimatefilemanager/viewer/MpvRxPlayerUnitTests.kt`
+- Update `videoEngineType_defaultsToAutoAndParsesAllValues` to reflect migration behavior and add tests for `ConsecutiveFailureTracker` / `SmbPathResolver` if not in separate test files.
 
 ---
 
 ## Data Model
-- **No schema or SharedPreferences key changes.** Existing `PairedDevice` fields (`isConnected`, `manuallyDisconnected`, `lastIp`, `authToken`, `certFingerprint`) and `SecureTokenStore` remain 100% backward-compatible.
-- **No new strings required** — `R.string.paired_status_connected` ("Connected") and `R.string.paired_status_disconnected` ("Disconnected") already exist in `app/src/main/res/values/strings.xml:1966-1967` and are already translated across all locales.
+
+### SharedPreferences (`ufm_player_prefs`)
+| Key | Type | Values | Backup/Restore |
+|---|---|---|---|
+| `mpv_device_support` | `Int` | `0` (`UNKNOWN`), `1` (`SUPPORTED`), `-1` (`UNSUPPORTED`) | **Device-local** — skipped during restore in `SettingsBackupManager` |
+| `video_engine_type` | `String` | `"mpv_pro"`, `"standard"` (legacy `"auto"` resolved to `"mpv_pro"` when supported, `"standard"` when unsupported) | Exported/restored; clamped to `"standard"` on unsupported devices |
+
+### `NetworkHttpProxyServer.PersistentSession`
+Add field `val shareRemotePath: String = ""` (serialized in `proxy_streaming_sessions.json` with `optString("shareRemotePath", "")` for backwards compatibility with existing JSON files).
 
 ---
 
 ## Dependencies
-- **No new third-party dependencies.** Uses existing `org.nanohttpd:nanohttpd:2.3.1`, `LanHttpsClient`, `CopyHelper`, and AndroidX/Material3 libraries.
+- No new third-party dependencies. Uses existing bundled `libmpv` (`mpv_jni.cpp`), Media3/ExoPlayer, and existing SMB/FTP/WebDAV/Cloud share clients.
 
 ---
 
 ## Test Plan
-1. **Automated Unit & Loopback Tests (`./gradlew :app:testMobileFossDebugUnitTest`):**
-   - Run new `TvPairingAndTransferTest` covering `PairingServer` upload/download/truncation/411/rename/auth, `PairingManager.connectToDevice`, and `FileTransferGuard` exact-size matching.
-   - Run existing `TvConnectionFallbackTest` and `TransferPreflightTest` / `TruncatedFileScannerTest` to verify zero regressions.
-   - Run `./gradlew :app:compileMobileFossDebugKotlin :app:compileMobileGoogleDebugKotlin` (or full debug assemble) to verify all flavours compile cleanly.
-2. **Manual On-Device Verification (Phone + Android TV):**
-   - Connect Phone → TV: confirm **both** Phone and TV Device Pairing screens show **Disconnect** button, green icon, and `"<IP> · Connected"` status; confirm TV stays connected after closing/reopening UFM and returning to TV Main Menu.
-   - Disconnect on TV or Phone: confirm both devices update to **Connect** (red icon, `"Disconnected"`) and Phone can no longer browse TV storage until reconnected.
-   - Copy & Move 0-byte, small image, APK, and large (>200 MB) video in both directions (**Phone → TV** and **TV → Phone**) across Standalone, Tabbed, and Twin Window; verify SHA-256 matches 100% and zero `.ufm_tmp` files are created on TV.
-   - Test Rename, Mkdir, Delete, and Open/Stream on TV storage from Phone.
-   - Verify Android TV D-pad focus (yellow highlight + dark text/icons), Selected/Connected unfocused state, and Unfocused readability on `DevicePairingActivity`.
+1. **Plain JUnit / Robolectric Automated Tests:**
+   - `.\gradlew.bat :app:testMobileGoogleDebugUnitTest --tests "*.ConsecutiveFailureTrackerTest" --tests "*.SmbPathResolverTest" --tests "*.NetworkHttpProxyServerTest" --tests "*.MpvRxPlayerUnitTests"`
+2. **Build Verification (Native C++ + Kotlin across flavours):**
+   - `.\gradlew.bat :app:assembleTvFossDebug` (verifies `mpv_jni.cpp` NDK compilation + TV/FOSS flavour)
+   - `.\gradlew.bat :app:assembleMobileGoogleDebug` (verifies Mobile/Google flavour)
+3. **Device Verification on `192.168.10.196:5555` (Android TV, FOSS debug):**
+   - Install `tvFossDebug` APK and play a multi-video SMB server-mode folder (`/MM/MM (1).mp4` ... `MM (15).mp4`) and an FTP folder:
+     - Verify 1st video starts on Standard while one-time probe runs (zero extra streams, no pause/skip).
+     - Verify subsequent videos start directly on MPV Pro (or Standard if unsupported) with **zero** `Failed to open pinned handle for `, **zero** `mount share 'MM' failed`, **zero** `Player is accessed on the wrong thread`, and **zero** SMB `maximum number of connections` errors.
+     - Verify videos play past the initial seconds to true completion and auto-advance cleanly.
+     - Verify disconnecting the server / simulating errors stops after 3 consecutive failures and shows the TV error dialog with D-pad focusable Retry / Skip / Close buttons.
+   - Verify local video playback, Media Player Settings Video Engine row, Quick Menu switcher, and Twin Window Video Player on both Mobile and TV.
 
 ---
 
 ## Risks & Mitigations
-- **Risk:** Direct overwrite on TV without `.ufm_tmp` means if a user explicitly chooses **Overwrite** on an existing file and the network drops mid-transfer, the overwritten file is incomplete and removed.
-  - **Mitigation:** User explicitly confirmed TVs lack storage for temp files; `handleTvWrite` deletes incomplete files on error/truncation and surfaces a clear transfer error, and **Move** never deletes the source file unless exact destination size matches `sourceSize`.
-- **Risk:** Tightening `FileTransferGuard.guardedCopy` from `destSize > 0` to `destSize == sourceSize` could cause false failures for cloud providers that alter file size (e.g., Google Docs export) or text-encoding conversions.
-  - **Mitigation:** Only enforce exact equality `destSize == sourceSize` when `sourceSize > 0L` and `destSize >= 0L`; if `verifyDestSize()` returns `-1L` (size unavailable on a provider), preserve existing fallback behavior rather than failing erroneously.
-- **Risk:** Increasing `PairingServer` socket read timeout from 5s to 60s could hold worker threads longer on dead sockets.
-  - **Mitigation:** `TvShareClient` sets `Connection: close` on every request and closes sockets cleanly in `finally`, so healthy connections close immediately; 60s only protects genuinely stalled large LAN transfers.
+- **Risk:** `mpv_jni.cpp` changes require Android NDK build to succeed across all ABIs. → **Mitigation:** Keep JNI changes minimal (`onMpvEndFile(II)V` + `nativeProbeInit()Z`), verify with `assembleTvFossDebug` and `assembleMobileGoogleDebug`.
+- **Risk:** `nativeProbeInit()` could interfere with an already-active `g_mpv` handle if called concurrently. → **Mitigation:** `nativeProbeInit()` uses a stack-local `mpv_handle*` completely separate from `g_mpv`, and is only ever called once when `mpv_device_support == UNKNOWN` before any `MpvVideoEngine` is created.
+- **Risk:** Modifying `unregister()` in `NetworkHttpProxyServer` could break external players (VLC/MX) that rely on 7-day persistent revival. → **Mitigation:** External player links are never explicitly unregistered on close — they only expire via `evictIdleSession()`, which preserves `persistentSessions`. Only MPV's internal `unregisterCurrentProxySession()` calls `unregister()`.
+- **Risk:** Devices previously hit by the transient `mpv_auto_disabled_on_device` bug could stay locked out if we blindly migrated that flag. → **Mitigation:** Use the fresh `mpv_device_support` key (`UNKNOWN = 0` on first run after update) so every device gets one clean, accurate native capability probe.
+- **Risk:** Any modified English string in `strings.xml` leaves stale translations. → **Mitigation:** Avoid modifying existing English strings where possible; if any existing English key is modified, delete that key from all 18 `app/src/main/res/values-*/strings.xml` files per `.agents/AGENTS.md`.

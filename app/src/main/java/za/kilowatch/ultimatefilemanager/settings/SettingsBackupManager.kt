@@ -401,6 +401,11 @@ object SettingsBackupManager {
                     } else {
                         val prefs = context.getSharedPreferences(item.id, Context.MODE_PRIVATE)
                         for ((k, v) in prefs.all) {
+                            // Never export device-local MPV hardware capability flags across devices
+                            if (item.id == "ufm_player_prefs" &&
+                                (k == PlayerPreferencesManager.KEY_MPV_AUTO_DISABLED_ON_DEVICE ||
+                                    k == PlayerPreferencesManager.KEY_MPV_DEVICE_SUPPORT)
+                            ) continue
                             when (v) {
                                 is Int -> fileObj.put(k, v)
                                 is Boolean -> fileObj.put(k, v)
@@ -811,21 +816,29 @@ object SettingsBackupManager {
                             za.kilowatch.ultimatefilemanager.storage.SortFilterPreferenceManager.restoreEntriesFromBackup(context, map)
                         } else {
                             val prefs = context.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
-                            val preserveMpvAutoDisabled = if (prefsName == "ufm_player_prefs") {
-                                prefs.getBoolean("mpv_auto_disabled_on_device", false)
+                            val preserveMpvDeviceSupport = if (prefsName == "ufm_player_prefs") {
+                                prefs.getInt(PlayerPreferencesManager.KEY_MPV_DEVICE_SUPPORT, PlayerPreferencesManager.MPV_SUPPORT_UNKNOWN)
                             } else {
-                                false
+                                PlayerPreferencesManager.MPV_SUPPORT_UNKNOWN
                             }
                             val editor = prefs.edit()
                             editor.clear()
-                            if (prefsName == "ufm_player_prefs" && preserveMpvAutoDisabled) {
-                                editor.putBoolean("mpv_auto_disabled_on_device", true)
+                            if (prefsName == "ufm_player_prefs" &&
+                                preserveMpvDeviceSupport != PlayerPreferencesManager.MPV_SUPPORT_UNKNOWN
+                            ) {
+                                editor.putInt(PlayerPreferencesManager.KEY_MPV_DEVICE_SUPPORT, preserveMpvDeviceSupport)
+                                if (preserveMpvDeviceSupport == PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED) {
+                                    editor.putBoolean(PlayerPreferencesManager.KEY_MPV_AUTO_DISABLED_ON_DEVICE, true)
+                                }
                             }
                             val valKeys = fileObj.keys()
                             while (valKeys.hasNext()) {
                                 val k = valKeys.next()
-                                // Device-local hardware capability flag must not transfer across devices on restore
-                                if (prefsName == "ufm_player_prefs" && k == "mpv_auto_disabled_on_device") continue
+                                // Device-local hardware capability flags must not transfer across devices on restore
+                                if (prefsName == "ufm_player_prefs" &&
+                                    (k == PlayerPreferencesManager.KEY_MPV_AUTO_DISABLED_ON_DEVICE ||
+                                        k == PlayerPreferencesManager.KEY_MPV_DEVICE_SUPPORT)
+                                ) continue
                                 when (val v = fileObj.get(k)) {
                                     is Int -> editor.putInt(k, v)
                                     is Boolean -> editor.putBoolean(k, v)
@@ -833,6 +846,14 @@ object SettingsBackupManager {
                                     is Double -> editor.putFloat(k, v.toFloat())
                                     is String -> editor.putString(k, v)
                                 }
+                            }
+                            if (prefsName == "ufm_player_prefs" &&
+                                preserveMpvDeviceSupport == PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED
+                            ) {
+                                editor.putString(
+                                    PlayerPreferencesManager.KEY_VIDEO_ENGINE_TYPE,
+                                    za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.STANDARD.value
+                                )
                             }
                             editor.commit()
                         }

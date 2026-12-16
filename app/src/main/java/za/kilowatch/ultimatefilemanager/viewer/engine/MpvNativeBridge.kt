@@ -26,8 +26,16 @@ object MpvNativeBridge {
     const val MPV_EVENT_PLAYBACK_RESTART = 21
     const val MPV_EVENT_PROPERTY_CHANGE = 22
 
+    // MPV end-file reasons matching mpv_end_file_reason in <mpv/client.h>
+    const val MPV_END_FILE_REASON_EOF = 0
+    const val MPV_END_FILE_REASON_STOP = 2
+    const val MPV_END_FILE_REASON_QUIT = 3
+    const val MPV_END_FILE_REASON_ERROR = 4
+    const val MPV_END_FILE_REASON_REDIRECT = 5
+
     interface EventListener {
         fun onEvent(eventId: Int) {}
+        fun onEndFile(reason: Int, error: Int) {}
         fun onPropertyString(name: String, value: String?) {}
         fun onLog(prefix: String, level: String, text: String) {}
     }
@@ -80,6 +88,23 @@ object MpvNativeBridge {
 
     fun isAvailable(): Boolean = ensureLoaded()
 
+    /**
+     * Lightweight one-time native capability probe (zero streams opened).
+     * Verifies both library loading and isolated `mpv_create` + `mpv_initialize` (`vo=null`, `ao=null`).
+     */
+    fun probeDeviceSupport(): Boolean {
+        if (!ensureLoaded()) return false
+        return try {
+            nativeProbeInit()
+        } catch (e: UnsatisfiedLinkError) {
+            lastLoadError = e.message ?: e.toString()
+            false
+        } catch (e: RuntimeException) {
+            lastLoadError = e.message ?: e.toString()
+            false
+        }
+    }
+
     fun addListener(listener: EventListener) {
         listeners.addIfAbsent(listener)
     }
@@ -107,6 +132,7 @@ object MpvNativeBridge {
 
     // ── Native JNI methods ──────────────────────────────────────────────
 
+    private external fun nativeProbeInit(): Boolean
     private external fun nativeCreate(): Boolean
     private external fun nativeInit(): Int
     private external fun nativeAttachSurface(surface: Surface)
@@ -123,21 +149,28 @@ object MpvNativeBridge {
     @JvmStatic
     fun onMpvEvent(eventId: Int) {
         for (l in listeners) {
-            l.onEvent(eventId)
+            runCatching { l.onEvent(eventId) }
+        }
+    }
+
+    @JvmStatic
+    fun onMpvEndFile(reason: Int, error: Int) {
+        for (l in listeners) {
+            runCatching { l.onEndFile(reason, error) }
         }
     }
 
     @JvmStatic
     fun onMpvPropertyString(name: String, value: String?) {
         for (l in listeners) {
-            l.onPropertyString(name, value)
+            runCatching { l.onPropertyString(name, value) }
         }
     }
 
     @JvmStatic
     fun onMpvLog(prefix: String, level: String, text: String) {
         for (l in listeners) {
-            l.onLog(prefix, level, text)
+            runCatching { l.onLog(prefix, level, text) }
         }
     }
 
