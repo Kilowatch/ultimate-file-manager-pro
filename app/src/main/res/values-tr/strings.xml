@@ -21061,6 +21061,97 @@ Depolama yeniden indekslendi
     <string name="analyzer_reindex_failed">
 Yeniden indeksleme başarısız oldu: %1$s
 </string>
+
+    <!-- List Item Metadata Visibility (Issue #88) -->
+    <string name="settings_list_metadata_title">
+Öğe Meta Verilerini Listele
+</string>
+    <string name="settings_list_metadata_subtitle">
+Klasörler ve dosyalar altında hangi ayrıntıların görüneceğini seçin
+</string>
+    <string name="list_metadata_screen_subtitle">
+Liste görünümlerinde klasörler ve dosyalar için ayrı ayrı ayrıntıları gösterin veya gizleyin
+</string>
+    <string name="list_metadata_preview_header">
+Canlı Önizleme
+</string>
+    <string name="list_metadata_preview_folder_name">
+Belgeler
+</string>
+    <string name="list_metadata_preview_folder_items">
+12 ürün
+</string>
+    <string name="list_metadata_preview_folder_size">245 MB</string>
+    <string name="list_metadata_preview_folder_date">
+18 Aralık 2026
+</string>
+    <string name="list_metadata_preview_file_name">
+Rapor.pdf
+</string>
+    <string name="list_metadata_preview_file_size">4.2 MB</string>
+    <string name="list_metadata_preview_file_date">
+18 Aralık 2026
+</string>
+    <string name="list_metadata_section_folders">
+Klasörler
+</string>
+    <string name="list_metadata_section_files">
+Dosyalar
+</string>
+    <string name="list_metadata_folder_item_count_title">
+Öğe Sayısını Göster
+</string>
+    <string name="list_metadata_folder_item_count_on">
+Klasörlerin içindeki öğe sayısı gösteriliyor
+</string>
+    <string name="list_metadata_folder_item_count_off">
+Klasörlerde gizli öğe sayısı
+</string>
+    <string name="list_metadata_folder_size_title">
+Klasör Boyutunu Göster
+</string>
+    <string name="list_metadata_folder_size_on">
+Dizine eklenen klasör boyutları gösteriliyor
+</string>
+    <string name="list_metadata_folder_size_off">
+Klasörlerde boyut gizli
+</string>
+    <string name="list_metadata_folder_date_title">
+Son Değiştirilmeyi Göster
+</string>
+    <string name="list_metadata_folder_date_on">
+Klasörlerde son değiştirilme tarihi gösteriliyor
+</string>
+    <string name="list_metadata_folder_date_off">
+Klasörlerde gizlenen son değiştirilme tarihi
+</string>
+    <string name="list_metadata_file_size_title">
+Dosya Boyutunu Göster
+</string>
+    <string name="list_metadata_file_size_on">
+Dosya boyutları gösteriliyor
+</string>
+    <string name="list_metadata_file_size_off">
+Dosyalarda boyut gizli
+</string>
+    <string name="list_metadata_file_date_title">
+Son Değiştirilmeyi Göster
+</string>
+    <string name="list_metadata_file_date_on">
+Dosyalarda son değiştirilme tarihi gösteriliyor
+</string>
+    <string name="list_metadata_file_date_off">
+Dosyalarda son değiştirilme tarihi gizlendi
+</string>
+    <string name="view_mode_customize_metadata_title">
+Liste Meta Verilerini Özelleştir…
+</string>
+    <string name="view_mode_customize_metadata_desc">
+Öğe sayısını, boyutunu ve tarihini gösterme veya gizleme
+</string>
+    <string name="backup_pref_list_metadata">
+Liste Öğesi Meta Veri Görünürlüğü
+</string>
 </resources>
 
 

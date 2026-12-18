@@ -21062,6 +21062,97 @@ MD5 チェックサム: %1$s
     <string name="analyzer_reindex_failed">
 インデックスの再作成に失敗しました: %1$s
 </string>
+
+    <!-- List Item Metadata Visibility (Issue #88) -->
+    <string name="settings_list_metadata_title">
+リストアイテムのメタデータ
+</string>
+    <string name="settings_list_metadata_subtitle">
+フォルダーとファイルの下に表示する詳細を選択します
+</string>
+    <string name="list_metadata_screen_subtitle">
+リストビューでフォルダーとファイルの個々の詳細を表示または非表示にする
+</string>
+    <string name="list_metadata_preview_header">
+ライブプレビュー
+</string>
+    <string name="list_metadata_preview_folder_name">
+書類
+</string>
+    <string name="list_metadata_preview_folder_items">
+12項目
+</string>
+    <string name="list_metadata_preview_folder_size">245 MB</string>
+    <string name="list_metadata_preview_folder_date">
+2026 年 12 月 18 日
+</string>
+    <string name="list_metadata_preview_file_name">
+レポート.pdf
+</string>
+    <string name="list_metadata_preview_file_size">4.2 MB</string>
+    <string name="list_metadata_preview_file_date">
+2026 年 12 月 18 日
+</string>
+    <string name="list_metadata_section_folders">
+フォルダー
+</string>
+    <string name="list_metadata_section_files">
+ファイル
+</string>
+    <string name="list_metadata_folder_item_count_title">
+アイテム数を表示
+</string>
+    <string name="list_metadata_folder_item_count_on">
+フォルダー内のアイテム数を表示する
+</string>
+    <string name="list_metadata_folder_item_count_off">
+フォルダーに隠されたアイテム数
+</string>
+    <string name="list_metadata_folder_size_title">
+フォルダーサイズを表示
+</string>
+    <string name="list_metadata_folder_size_on">
+インデックス付きフォルダーのサイズを表示する
+</string>
+    <string name="list_metadata_folder_size_off">
+フォルダーに表示されないサイズ
+</string>
+    <string name="list_metadata_folder_date_title">
+最終更新日を表示
+</string>
+    <string name="list_metadata_folder_date_on">
+フォルダーの最終変更日を表示する
+</string>
+    <string name="list_metadata_folder_date_off">
+最終更新日がフォルダーに非表示になる
+</string>
+    <string name="list_metadata_file_size_title">
+ファイルサイズを表示
+</string>
+    <string name="list_metadata_file_size_on">
+ファイルサイズの表示
+</string>
+    <string name="list_metadata_file_size_off">
+ファイルに表示されないサイズ
+</string>
+    <string name="list_metadata_file_date_title">
+最終更新日を表示
+</string>
+    <string name="list_metadata_file_date_on">
+ファイルの最終変更日を表示する
+</string>
+    <string name="list_metadata_file_date_off">
+ファイルに隠された最終変更日
+</string>
+    <string name="view_mode_customize_metadata_title">
+リストのメタデータをカスタマイズ…
+</string>
+    <string name="view_mode_customize_metadata_desc">
+アイテム数、サイズ、日付を表示または非表示にする
+</string>
+    <string name="backup_pref_list_metadata">
+リスト項目のメタデータの可視性
+</string>
 </resources>
 
 

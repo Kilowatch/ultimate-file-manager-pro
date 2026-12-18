@@ -1,16 +1,37 @@
-# Task List: Download Manager & P2P Notice Dialog Scrollability and Action Accessibility
+# Task List: Granular List Item Metadata Visibility Options (Issue #88)
 
 ## Setup
-- [x] [T001] [P] Audit resource flavour overrides across `app/src/*/res/` for `dialog_download_legal_gate.xml` — confirmed only `app/src/main/res/layout/dialog_download_legal_gate.xml` and `app/src/main/res/layout/dialog_download_legal_gate_tv.xml` exist (no `foss` or `tv` overrides).
+- [x] [T001] Update FR-06 and Success Criteria in `.plans/spec.md` to reflect the dedicated `ListMetadataSettingsActivity` with live Folder + File preview opened from both Display Settings and the View Mode dialog (per `.plans/clarifications.md` Q1).
+- [x] [T002] [P] Add new English string resources in `app/src/main/res/values/strings.xml` — Activity title/subtitle, live preview card header & sample folder/file labels, Folder Metadata & File Metadata section headers, 5 toggle titles and ON/OFF subtitles, View Mode dialog & Settings entry labels, and `backup_pref_list_metadata` (do NOT modify existing English strings).
 
 ## Foundation
-- [x] [T002] [P] Double-check `app/src/main/res/layout/dialog_download_legal_gate.xml` padding, IDs (`cardLegalAgree`, `checkLegalAgree`, `btnLegalContinue`, `btnLegalCancel`), and divider color token (`@color/mobile_file_divider`) before restructuring.
+- [x] [T003] [P] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/ListMetadataPreferenceManager.kt` — SharedPreferences `"list_metadata_prefs"` with 5 boolean keys defaulting to `true`, getters/setters, and 5-bit `snapshot(context): Int` helper.
+- [x] [T004] [P] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/ListMetadataFormatter.kt` — pure Kotlin helper (zero Android imports / zero `Log`) providing `formatFolderSubtitle(...)` and `formatFileSubtitle(...)` with configurable separator (`" · "` default, `" • "` supported) and dropping null/blank/disabled segments.
+- [x] [T005] Create `app/src/test/java/za/kilowatch/ultimatefilemanager/settings/ListMetadataFormatterTest.kt` — plain-JUnit tests covering all 8 folder toggle combinations, all 4 file toggle combinations, null/blank values, storage labels, and both separators (`" · "` and `" • "`).
+- [x] [T006] Register `ListMetadataPreferenceManager.PREFS_NAME` in `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsBackupManager.kt` (`getAvailableBackupItems()` near line 299 and `parseBackupContent()` near line 693).
 
 ## Feature Implementation
-- [x] [T003] [P] Restructure `app/src/main/res/layout/dialog_download_legal_gate.xml` to wrap the header, 3-section disclosure `MaterialCardView`, and `cardLegalAgree` checkbox card inside an `androidx.core.widget.NestedScrollView` (`layout_height="0dp"`, `layout_weight="1"`, `fillViewport="false"`, `scrollbars="vertical"`, `fadeScrollbars="false"`), add a `1dp` `@color/mobile_file_divider` separator, and pin the action button container (`btnLegalContinue` and `btnLegalCancel`) below the divider. Move dialog horizontal/vertical padding off the root onto the scroll child (`paddingHorizontal="24dp"`, `paddingTop="24dp"`, `paddingBottom="16dp"`) and pinned footer (`paddingHorizontal="24dp"`, `paddingTop="12dp"`, `paddingBottom="20dp"`). Done when all view IDs are preserved and layout XML is well-formed.
-- [x] [T004] Verify `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadLegalGateHelper.kt` requires no changes for both `checkAndGate()` and `showLegalNoticeDialog()` (all referenced view IDs unchanged; `btnLegalContinue` and `btnLegalCancel` remain pinned at the bottom in both modes). Only apply a defensive window height cap if testing reveals `AlertDialog` fails to pass an `AT_MOST` height constraint.
+- [x] [T007] [P] Create mobile layout `app/src/main/res/layout/activity_list_metadata_settings.xml` — 56dp toolbar, top **Live Preview** glass card (sample Folder row + sample File row), **Folder Metadata** section (3 toggle cards), and **File Metadata** section (2 toggle cards) inside a scrollable container with fading vertical scrollbars.
+- [x] [T008] [P] Create TV layout `app/src/main/res/layout/activity_list_metadata_settings_tv.xml` — 72dp toolbar, top **Live Preview** card, and grouped Folder/File toggle rows meeting UFM Android TV standards (`selector_tv_item_row`, `tv_button_text_selector`, `duplicateParentState="true"`, yellow focus fill with dark text/icons, visible unfocused checked state, frosted glass unfocused surface with white text/icons, fading vertical scrollbars).
+- [x] [T009] [P] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/ListMetadataSettingsActivity.kt` — single Activity class with `attachBaseContext` locale wrapper, `EdgeToEdge.enable(this)` + inset handling, dual layout selection (`DeviceUtils.isTvDevice`), instant live Folder + File preview updates via `ListMetadataFormatter`, and TV focus/Colorblind Palette icon tinting.
+- [x] [T010] Register `.settings.ListMetadataSettingsActivity` (`android:exported="false"`) in `app/src/main/AndroidManifest.xml`.
+- [x] [T011] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileAdapter.kt` — apply `ListMetadataPreferenceManager` + `ListMetadataFormatter` in `bindMetadataOnly` (line 1180), folder list binding (line 1529), and both file list branches (lines 1601–1606 & 1625–1630). Preserve `storageLabels` and `relativePath`, skip `Formatter.formatFileSize` when hidden, and collapse `txtInfo` / `txtSize` to `View.GONE` when empty.
+- [x] [T012] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkFileAdapter.kt` — apply `ListMetadataPreferenceManager` + `ListMetadataFormatter` in `bindMetadataOnly` (line 811), folder list binding (line 1176, `" · "`), and file list binding (line 1213, `" • "`). Collapse `txtDetails` to `View.GONE` when empty.
+- [x] [T013] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/flatview/FlatViewAdapter.kt` — apply `ListMetadataPreferenceManager` + `ListMetadataFormatter` in `FileViewHolder.bind` (lines 239–241, `" • "`). Collapse `txtFileInfo` to `View.GONE` when empty.
+- [x] [T014] Add `cardListMetadataSettings` entry row in `app/src/main/res/layout/dialog_select_view_mode.xml` and `app/src/main/res/layout/dialog_select_view_mode_tv.xml` below the Grid Large card, and wire it in `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/ViewModeManager.kt` (`showSelectionDialog`) to dismiss the dialog and launch `ListMetadataSettingsActivity`.
+- [x] [T015] Add `cardListMetadataSettings` entry row in `app/src/main/res/layout/activity_settings.xml` and `app/src/main/res/layout/activity_settings_tv.xml` near `cardIndexIndicator` / `cardGridIndicators`, and wire it in `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsActivity.kt` to launch `ListMetadataSettingsActivity`.
+- [x] [T016] Add `lastMetadataSnapshot` check in `onResume()` across all 4 browsers so returning from `ListMetadataSettingsActivity` refreshes immediately without unnecessary rebinds:
+  - `FileBrowserActivity.kt` (line 800)
+  - `FileBrowserFragment.kt` (line 603)
+  - `NetworkBrowserActivity.kt` (line 853)
+  - `NetworkBrowserFragment.kt` (line 376)
 
 ## Polish & Testing
-- [x] [T005] Update `CHANGELOG.md` with a single `### Fixed` entry under the current top version header (no version bump).
-- [ ] [T006] Run `.\gradlew.bat testGoogleDebugUnitTest` (single variant) to verify resource merging, compilation, and unit tests pass.
-- [ ] [T007] Manually verify on mobile (portrait default, large/largest font scale + display zoom simulating S24 Ultra, landscape, split-screen, acknowledgement flow, and review-only mode) that disclosure text + checkbox scroll smoothly with an always-visible scrollbar when overflowing and **Agree & Continue** / **Cancel** / **Understood** remain pinned and tappable.
+- [x] [T017] Run `ListMetadataFormatterTest` via `./gradlew testMobileGoogleDebugUnitTest --tests "*ListMetadataFormatterTest*"` (and verify tests pass for all 8 folder + 4 file combinations).
+- [x] [T018] Verify compilation individually (one variant per command):
+  - `./gradlew assembleMobileGoogleDebug` *(PASS)*
+  - `./gradlew assembleTvGoogleDebug` *(PASS)*
+  - `./gradlew assembleMobileFossDebug` *(skipped per user request)*
+- [x] [T019] Confirm no conflicting overrides in `app/src/foss/res/` or `app/src/tv/res/` for any modified layout/resource.
+- [x] [T020] Update `CHANGELOG.md` under the current top version header (`### Added` — no version bump).
+- [ ] [T021] Run `python -u translate_strings.py verify` to sync translations *(user will run manually)*

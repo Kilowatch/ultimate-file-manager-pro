@@ -297,6 +297,7 @@ object SettingsBackupManager {
         add("icon_tap_edit_mode_prefs",  context.getString(R.string.backup_pref_icon_tap_edit_mode))
         add("selection_checkbox_prefs", context.getString(R.string.backup_pref_selection_checkbox))
         add(IndexIndicatorPreferenceManager.PREFS_NAME, context.getString(R.string.backup_pref_index_indicator))
+        add(ListMetadataPreferenceManager.PREFS_NAME, context.getString(R.string.backup_pref_list_metadata))
         add("ufm_keyboard_shortcuts_prefs", context.getString(R.string.backup_pref_keyboard_shortcuts))
         add("ufm_saf_locations_prefs",   context.getString(R.string.backup_pref_saf_locations))
         add("prefs_duplicate_retention", context.getString(R.string.backup_pref_duplicate_retention))
@@ -691,6 +692,7 @@ object SettingsBackupManager {
                 "icon_tap_edit_mode_prefs"  to R.string.backup_pref_icon_tap_edit_mode,
                 "selection_checkbox_prefs" to R.string.backup_pref_selection_checkbox,
                 IndexIndicatorPreferenceManager.PREFS_NAME to R.string.backup_pref_index_indicator,
+                ListMetadataPreferenceManager.PREFS_NAME to R.string.backup_pref_list_metadata,
                 "ufm_keyboard_shortcuts_prefs" to R.string.backup_pref_keyboard_shortcuts,
                 "ufm_saf_locations_prefs"   to R.string.backup_pref_saf_locations,
                 "adb_preferences"           to R.string.backup_pref_adb_settings,

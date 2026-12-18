@@ -236,9 +236,19 @@ class FlatViewAdapter(
                 showExtensions = za.kilowatch.ultimatefilemanager.settings.ScrollingTextPreferenceManager.isShowFileExtensions(context)
             )
 
-            val formattedSize = Formatter.formatFileSize(context, file.size)
-            val formattedDate = DateFormat.getDateFormat(context).format(Date(file.lastModified))
-            txtFileInfo.text = "$formattedSize • $formattedDate"
+            val showSize = za.kilowatch.ultimatefilemanager.settings.ListMetadataPreferenceManager.isFileSizeVisible(context)
+            val showDate = za.kilowatch.ultimatefilemanager.settings.ListMetadataPreferenceManager.isFileLastModifiedVisible(context)
+            val formattedSize = if (showSize) Formatter.formatFileSize(context, file.size) else null
+            val formattedDate = if (showDate) DateFormat.getDateFormat(context).format(Date(file.lastModified)) else null
+            val infoText = za.kilowatch.ultimatefilemanager.settings.ListMetadataFormatter.formatFileSubtitle(
+                sizeText = formattedSize,
+                showSize = showSize,
+                dateText = formattedDate,
+                showDate = showDate,
+                separator = za.kilowatch.ultimatefilemanager.settings.ListMetadataFormatter.SEPARATOR_BULLET
+            )
+            txtFileInfo.text = infoText
+            txtFileInfo.visibility = if (infoText.isNotEmpty()) View.VISIBLE else View.GONE
 
             // Icon resolution
             val iconRes = resolveFileIcon(file.filename, file.mimeType)

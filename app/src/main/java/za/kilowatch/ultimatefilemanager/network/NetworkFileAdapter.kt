@@ -808,19 +808,36 @@ class NetworkFileAdapter(
             onSelectionChanged(selectedFiles.size)
         }
 
+        private fun bindFolderSubtitle(file: NetworkFile) {
+            val showItems = za.kilowatch.ultimatefilemanager.settings.ListMetadataPreferenceManager.isFolderItemCountVisible(context)
+            val showSize = za.kilowatch.ultimatefilemanager.settings.ListMetadataPreferenceManager.isFolderSizeVisible(context)
+            val showDate = za.kilowatch.ultimatefilemanager.settings.ListMetadataPreferenceManager.isFolderLastModifiedVisible(context)
+
+            val childCount = childCountCache[file.path]
+            val itemsText = if (showItems && childCount != null) {
+                "$childCount item${if (childCount != 1) "s" else ""}"
+            } else null
+            val dateStr = if (showDate && file.lastModified > 0) formatDate(file.lastModified) else null
+
+            val text = za.kilowatch.ultimatefilemanager.settings.ListMetadataFormatter.formatFolderSubtitle(
+                itemCountText = itemsText,
+                showItemCount = showItems,
+                sizeText = null,
+                showSize = showSize,
+                dateText = dateStr,
+                showDate = showDate,
+                separator = za.kilowatch.ultimatefilemanager.settings.ListMetadataFormatter.SEPARATOR_DOT
+            )
+            txtDetails.text = text
+            txtDetails.visibility = if (text.isNotEmpty()) View.VISIBLE else View.GONE
+        }
+
         fun bindMetadataOnly(item: za.kilowatch.ultimatefilemanager.storage.ListItem.NetworkEntry?) {
             val file = item?.file ?: boundFile ?: return
             if (!file.isDirectory) return
             val isGrid = ViewModeManager.isGrid(viewMode)
             if (!isGrid) {
-                val childCount = childCountCache[file.path]
-                val dateStr = if (file.lastModified > 0) formatDate(file.lastModified) else ""
-                if (childCount != null) {
-                    val itemsText = "$childCount item${if (childCount != 1) "s" else ""}"
-                    txtDetails.text = if (dateStr.isNotEmpty()) "$itemsText · $dateStr" else itemsText
-                } else {
-                    txtDetails.text = dateStr
-                }
+                bindFolderSubtitle(file)
             }
         }
 
@@ -1177,14 +1194,7 @@ class NetworkFileAdapter(
                         progressDisk?.visibility = View.GONE
                         txtDisk?.visibility = View.GONE
                         circularDisk?.visibility = View.GONE
-                        val childCount = childCountCache[file.path]
-                        val dateStr = if (file.lastModified > 0) formatDate(file.lastModified) else ""
-                        if (childCount != null) {
-                            val itemsText = "$childCount item${if (childCount != 1) "s" else ""}"
-                            txtDetails.text = if (dateStr.isNotEmpty()) "$itemsText · $dateStr" else itemsText
-                        } else {
-                            txtDetails.text = dateStr
-                        }
+                        bindFolderSubtitle(file)
                     }
                 }
             } else {
@@ -1211,13 +1221,25 @@ class NetworkFileAdapter(
                     }
                 }
                 if (!isGrid) {
-                    val sizeStr = if (file.size == SmbShareClient.SIZE_UNKNOWN_SENTINEL) {
-                        Formatter.formatFileSize(context, 0L)
-                    } else {
-                        Formatter.formatFileSize(context, file.size)
-                    }
-                    val dateStr = if (file.lastModified > 0) formatDate(file.lastModified) else ""
-                    txtDetails.text = if (dateStr.isNotEmpty()) "$sizeStr • $dateStr" else sizeStr
+                    val showSize = za.kilowatch.ultimatefilemanager.settings.ListMetadataPreferenceManager.isFileSizeVisible(context)
+                    val showDate = za.kilowatch.ultimatefilemanager.settings.ListMetadataPreferenceManager.isFileLastModifiedVisible(context)
+                    val sizeStr = if (showSize) {
+                        if (file.size == SmbShareClient.SIZE_UNKNOWN_SENTINEL) {
+                            Formatter.formatFileSize(context, 0L)
+                        } else {
+                            Formatter.formatFileSize(context, file.size)
+                        }
+                    } else null
+                    val dateStr = if (showDate && file.lastModified > 0) formatDate(file.lastModified) else null
+                    val text = za.kilowatch.ultimatefilemanager.settings.ListMetadataFormatter.formatFileSubtitle(
+                        sizeText = sizeStr,
+                        showSize = showSize,
+                        dateText = dateStr,
+                        showDate = showDate,
+                        separator = za.kilowatch.ultimatefilemanager.settings.ListMetadataFormatter.SEPARATOR_BULLET
+                    )
+                    txtDetails.text = text
+                    txtDetails.visibility = if (text.isNotEmpty()) View.VISIBLE else View.GONE
                 }
                 
                 // Attempt thumbnail loading if enabled

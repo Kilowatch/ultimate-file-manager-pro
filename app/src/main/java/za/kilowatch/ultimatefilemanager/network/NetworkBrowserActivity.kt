@@ -384,6 +384,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
     }
     
     private lateinit var fileAdapter: NetworkFileAdapter
+    private var lastMetadataSnapshot: Int = -1
 
     // Pending compress-destination params (set before launching StorageBrowserActivity)
     private var pendingCompressSourceFiles: List<NetworkFile>? = null
@@ -852,6 +853,13 @@ class NetworkBrowserActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (::fileAdapter.isInitialized) {
+            val currentMetadataSnapshot = za.kilowatch.ultimatefilemanager.settings.ListMetadataPreferenceManager.snapshot(this)
+            if (lastMetadataSnapshot != -1 && lastMetadataSnapshot != currentMetadataSnapshot) {
+                fileAdapter.notifyDataSetChanged()
+            }
+            lastMetadataSnapshot = currentMetadataSnapshot
+        }
         if (::share.isInitialized) {
             val updated = NetworkShareRepository.getInstance(this).getById(share.id)
             if (updated != null && updated.readOnly != share.readOnly) {

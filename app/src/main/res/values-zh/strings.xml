@@ -21060,6 +21060,97 @@ MD5 校验和：%1$s
     <string name="analyzer_reindex_failed">
 重新索引失败：%1$s
 </string>
+
+    <!-- List Item Metadata Visibility (Issue #88) -->
+    <string name="settings_list_metadata_title">
+商品元数据
+</string>
+    <string name="settings_list_metadata_subtitle">
+选择文件夹和文件下显示的详细信息
+</string>
+    <string name="list_metadata_screen_subtitle">
+在列表视图中显示或隐藏文件夹和文件的个别详细信息
+</string>
+    <string name="list_metadata_preview_header">
+实时预览
+</string>
+    <string name="list_metadata_preview_folder_name">
+文件
+</string>
+    <string name="list_metadata_preview_folder_items">
+12 项目
+</string>
+    <string name="list_metadata_preview_folder_size">245 MB</string>
+    <string name="list_metadata_preview_folder_date">
+2026 年 12 月 18 日
+</string>
+    <string name="list_metadata_preview_file_name">
+报告.pdf
+</string>
+    <string name="list_metadata_preview_file_size">4.2 MB</string>
+    <string name="list_metadata_preview_file_date">
+2026 年 12 月 18 日
+</string>
+    <string name="list_metadata_section_folders">
+文件夹
+</string>
+    <string name="list_metadata_section_files">
+文件
+</string>
+    <string name="list_metadata_folder_item_count_title">
+显示商品数量
+</string>
+    <string name="list_metadata_folder_item_count_on">
+显示文件夹内的项目数
+</string>
+    <string name="list_metadata_folder_item_count_off">
+文件夹中隐藏的项目计数
+</string>
+    <string name="list_metadata_folder_size_title">
+显示文件夹大小
+</string>
+    <string name="list_metadata_folder_size_on">
+显示索引文件夹大小
+</string>
+    <string name="list_metadata_folder_size_off">
+文件夹中隐藏的大小
+</string>
+    <string name="list_metadata_folder_date_title">
+显示上次修改时间
+</string>
+    <string name="list_metadata_folder_date_on">
+显示文件夹的上次修改日期
+</string>
+    <string name="list_metadata_folder_date_off">
+文件夹上隐藏的上次修改日期
+</string>
+    <string name="list_metadata_file_size_title">
+显示文件大小
+</string>
+    <string name="list_metadata_file_size_on">
+显示文件大小
+</string>
+    <string name="list_metadata_file_size_off">
+文件大小隐藏
+</string>
+    <string name="list_metadata_file_date_title">
+显示上次修改时间
+</string>
+    <string name="list_metadata_file_date_on">
+显示文件的最后修改日期
+</string>
+    <string name="list_metadata_file_date_off">
+文件上隐藏的上次修改日期
+</string>
+    <string name="view_mode_customize_metadata_title">
+自定义列表元数据...
+</string>
+    <string name="view_mode_customize_metadata_desc">
+显示或隐藏商品数量、尺寸和日期
+</string>
+    <string name="backup_pref_list_metadata">
+列表项元数据可见性
+</string>
 </resources>
 
 

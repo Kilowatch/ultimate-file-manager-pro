@@ -21038,6 +21038,97 @@ SMB, NFS, FTP, LAN पर WebDAV और वायरलेस ADB के लि�
     <string name="analyzer_reindex_failed">
 पुनः अनुक्रमणिका विफल: %1$s
 </string>
+
+    <!-- List Item Metadata Visibility (Issue #88) -->
+    <string name="settings_list_metadata_title">
+सूची आइटम मेटाडेटा
+</string>
+    <string name="settings_list_metadata_subtitle">
+चुनें कि फ़ोल्डर और फ़ाइलों के अंतर्गत कौन से विवरण दिखाई देते हैं
+</string>
+    <string name="list_metadata_screen_subtitle">
+सूची दृश्यों में फ़ोल्डरों और फ़ाइलों के लिए अलग-अलग विवरण दिखाएँ या छिपाएँ
+</string>
+    <string name="list_metadata_preview_header">
+लाइव पूर्वावलोकन
+</string>
+    <string name="list_metadata_preview_folder_name">
+दस्तावेज़
+</string>
+    <string name="list_metadata_preview_folder_items">
+12 आइटम
+</string>
+    <string name="list_metadata_preview_folder_size">245 MB</string>
+    <string name="list_metadata_preview_folder_date">
+18 दिसंबर 2026
+</string>
+    <string name="list_metadata_preview_file_name">
+रिपोर्ट.पीडीएफ
+</string>
+    <string name="list_metadata_preview_file_size">4.2 MB</string>
+    <string name="list_metadata_preview_file_date">
+18 दिसंबर 2026
+</string>
+    <string name="list_metadata_section_folders">
+फ़ोल्डर
+</string>
+    <string name="list_metadata_section_files">
+फ़ाइलें
+</string>
+    <string name="list_metadata_folder_item_count_title">
+आइटम संख्या दिखाएँ
+</string>
+    <string name="list_metadata_folder_item_count_on">
+फ़ोल्डरों के अंदर आइटमों की संख्या दिखा रहा है
+</string>
+    <string name="list_metadata_folder_item_count_off">
+फ़ोल्डरों पर छिपी हुई आइटम संख्या
+</string>
+    <string name="list_metadata_folder_size_title">
+फ़ोल्डर का आकार दिखाएँ
+</string>
+    <string name="list_metadata_folder_size_on">
+अनुक्रमित फ़ोल्डर आकार दिखा रहा है
+</string>
+    <string name="list_metadata_folder_size_off">
+फ़ोल्डरों पर आकार छिपा हुआ है
+</string>
+    <string name="list_metadata_folder_date_title">
+अंतिम संशोधित दिखाएँ
+</string>
+    <string name="list_metadata_folder_date_on">
+फ़ोल्डरों पर अंतिम संशोधित तिथि दिखाई जा रही है
+</string>
+    <string name="list_metadata_folder_date_off">
+अंतिम संशोधित तिथि फ़ोल्डरों पर छिपी हुई है
+</string>
+    <string name="list_metadata_file_size_title">
+फ़ाइल का आकार दिखाएँ
+</string>
+    <string name="list_metadata_file_size_on">
+फ़ाइल आकार दिखा रहा है
+</string>
+    <string name="list_metadata_file_size_off">
+फ़ाइलों पर छिपा हुआ आकार
+</string>
+    <string name="list_metadata_file_date_title">
+अंतिम संशोधित दिखाएँ
+</string>
+    <string name="list_metadata_file_date_on">
+फ़ाइलों पर अंतिम संशोधित तिथि दिखाई जा रही है
+</string>
+    <string name="list_metadata_file_date_off">
+अंतिम संशोधित तिथि फाइलों में छिपी हुई है
+</string>
+    <string name="view_mode_customize_metadata_title">
+सूची मेटाडेटा अनुकूलित करें…
+</string>
+    <string name="view_mode_customize_metadata_desc">
+आइटम की संख्या, आकार और दिनांक दिखाएँ या छिपाएँ
+</string>
+    <string name="backup_pref_list_metadata">
+सूची आइटम मेटाडेटा दृश्यता
+</string>
 </resources>
 
 

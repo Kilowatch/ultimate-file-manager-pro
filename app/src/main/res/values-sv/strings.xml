@@ -21032,6 +21032,97 @@ Lagring återindexeras
     <string name="analyzer_reindex_failed">
 Omindexering misslyckades: %1$s
 </string>
+
+    <!-- List Item Metadata Visibility (Issue #88) -->
+    <string name="settings_list_metadata_title">
+Listobjekts metadata
+</string>
+    <string name="settings_list_metadata_subtitle">
+Välj vilka detaljer som ska visas under mappar och filer
+</string>
+    <string name="list_metadata_screen_subtitle">
+Visa eller dölj individuella detaljer för mappar och filer i listvyer
+</string>
+    <string name="list_metadata_preview_header">
+Live Preview
+</string>
+    <string name="list_metadata_preview_folder_name">
+Dokument
+</string>
+    <string name="list_metadata_preview_folder_items">
+12 föremål
+</string>
+    <string name="list_metadata_preview_folder_size">245 MB</string>
+    <string name="list_metadata_preview_folder_date">
+18 december 2026
+</string>
+    <string name="list_metadata_preview_file_name">
+Rapport.pdf
+</string>
+    <string name="list_metadata_preview_file_size">4.2 MB</string>
+    <string name="list_metadata_preview_file_date">
+18 december 2026
+</string>
+    <string name="list_metadata_section_folders">
+Mappar
+</string>
+    <string name="list_metadata_section_files">
+Filer
+</string>
+    <string name="list_metadata_folder_item_count_title">
+Visa antal objekt
+</string>
+    <string name="list_metadata_folder_item_count_on">
+Visar antal objekt i mappar
+</string>
+    <string name="list_metadata_folder_item_count_off">
+Antal objekt gömt i mappar
+</string>
+    <string name="list_metadata_folder_size_title">
+Visa mappstorlek
+</string>
+    <string name="list_metadata_folder_size_on">
+Visar indexerade mappstorlekar
+</string>
+    <string name="list_metadata_folder_size_off">
+Storlek gömd i mappar
+</string>
+    <string name="list_metadata_folder_date_title">
+Visa senast ändrade
+</string>
+    <string name="list_metadata_folder_date_on">
+Visar senaste ändringsdatum i mappar
+</string>
+    <string name="list_metadata_folder_date_off">
+Senaste ändringsdatum dolt i mappar
+</string>
+    <string name="list_metadata_file_size_title">
+Visa filstorlek
+</string>
+    <string name="list_metadata_file_size_on">
+Visar filstorlekar
+</string>
+    <string name="list_metadata_file_size_off">
+Storlek dold på filer
+</string>
+    <string name="list_metadata_file_date_title">
+Visa senast ändrade
+</string>
+    <string name="list_metadata_file_date_on">
+Visar senaste ändringsdatum på filer
+</string>
+    <string name="list_metadata_file_date_off">
+Senaste ändringsdatum dolt på filer
+</string>
+    <string name="view_mode_customize_metadata_title">
+Anpassa listmetadata...
+</string>
+    <string name="view_mode_customize_metadata_desc">
+Visa eller dölj antal objekt, storlek och datum
+</string>
+    <string name="backup_pref_list_metadata">
+Synlighet för metadata för listobjekt
+</string>
 </resources>
 
 

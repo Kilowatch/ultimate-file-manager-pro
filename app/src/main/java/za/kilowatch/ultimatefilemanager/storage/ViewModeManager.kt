@@ -191,6 +191,28 @@ object ViewModeManager {
             }
         }
 
+        val metadataCard = dialogView.findViewById<View>(R.id.cardListMetadataSettings)
+        if (metadataCard != null) {
+            if (isTv && metadataCard is ViewGroup) {
+                val iconDefaults = collectChildImageViews(metadataCard).map { it to it.imageTintList }
+                val focusedTint = ColorStateList.valueOf(ColorblindPalette.focusFillText(context))
+                metadataCard.setOnFocusChangeListener { _, hasFocus ->
+                    for ((img, defaultTint) in iconDefaults) {
+                        img.imageTintList = if (hasFocus) focusedTint else defaultTint
+                    }
+                }
+            }
+            metadataCard.setOnClickListener {
+                dialog.dismiss()
+                context.startActivity(
+                    android.content.Intent(
+                        context,
+                        za.kilowatch.ultimatefilemanager.settings.ListMetadataSettingsActivity::class.java
+                    )
+                )
+            }
+        }
+
         dialogView.findViewById<View>(R.id.btnCancel)?.setOnClickListener {
             dialog.dismiss()
         }

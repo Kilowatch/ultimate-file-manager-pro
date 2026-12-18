@@ -21037,6 +21037,97 @@ Stockage réindexé
     <string name="analyzer_reindex_failed">
 Échec de la réindexation : %1$s
 </string>
+
+    <!-- List Item Metadata Visibility (Issue #88) -->
+    <string name="settings_list_metadata_title">
+Métadonnées des éléments de liste
+</string>
+    <string name="settings_list_metadata_subtitle">
+Choisissez les détails qui apparaissent sous les dossiers et fichiers
+</string>
+    <string name="list_metadata_screen_subtitle">
+Afficher ou masquer les détails individuels des dossiers et des fichiers dans les vues de liste
+</string>
+    <string name="list_metadata_preview_header">
+Aperçu en direct
+</string>
+    <string name="list_metadata_preview_folder_name">
+Documents
+</string>
+    <string name="list_metadata_preview_folder_items">
+12 articles
+</string>
+    <string name="list_metadata_preview_folder_size">245 MB</string>
+    <string name="list_metadata_preview_folder_date">
+18 décembre 2026
+</string>
+    <string name="list_metadata_preview_file_name">
+Rapport.pdf
+</string>
+    <string name="list_metadata_preview_file_size">4.2 MB</string>
+    <string name="list_metadata_preview_file_date">
+18 décembre 2026
+</string>
+    <string name="list_metadata_section_folders">
+Dossiers
+</string>
+    <string name="list_metadata_section_files">
+Fichiers
+</string>
+    <string name="list_metadata_folder_item_count_title">
+Afficher le nombre d\'articles
+</string>
+    <string name="list_metadata_folder_item_count_on">
+Affichage du nombre d\'éléments dans les dossiers
+</string>
+    <string name="list_metadata_folder_item_count_off">
+Nombre d\'éléments masqués dans les dossiers
+</string>
+    <string name="list_metadata_folder_size_title">
+Afficher la taille du dossier
+</string>
+    <string name="list_metadata_folder_size_on">
+Affichage des tailles de dossiers indexés
+</string>
+    <string name="list_metadata_folder_size_off">
+Taille cachée dans les dossiers
+</string>
+    <string name="list_metadata_folder_date_title">
+Afficher la dernière modification
+</string>
+    <string name="list_metadata_folder_date_on">
+Affichage de la date de dernière modification sur les dossiers
+</string>
+    <string name="list_metadata_folder_date_off">
+Date de dernière modification masquée dans les dossiers
+</string>
+    <string name="list_metadata_file_size_title">
+Afficher la taille du fichier
+</string>
+    <string name="list_metadata_file_size_on">
+Affichage des tailles de fichiers
+</string>
+    <string name="list_metadata_file_size_off">
+Taille cachée sur les fichiers
+</string>
+    <string name="list_metadata_file_date_title">
+Afficher la dernière modification
+</string>
+    <string name="list_metadata_file_date_on">
+Affichage de la date de dernière modification sur les fichiers
+</string>
+    <string name="list_metadata_file_date_off">
+Date de dernière modification masquée dans les fichiers
+</string>
+    <string name="view_mode_customize_metadata_title">
+Personnaliser les métadonnées de la liste…
+</string>
+    <string name="view_mode_customize_metadata_desc">
+Afficher ou masquer le nombre, la taille et la date des éléments
+</string>
+    <string name="backup_pref_list_metadata">
+Visibilité des métadonnées des éléments de liste
+</string>
 </resources>
 
 

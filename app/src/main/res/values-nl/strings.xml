@@ -20755,6 +20755,97 @@ Opslag opnieuw geïndexeerd
     <string name="analyzer_reindex_failed">
 Opnieuw indexeren mislukt: %1$s
 </string>
+
+    <!-- List Item Metadata Visibility (Issue #88) -->
+    <string name="settings_list_metadata_title">
+Metagegevens van lijstitems
+</string>
+    <string name="settings_list_metadata_subtitle">
+Kies welke details verschijnen onder mappen en bestanden
+</string>
+    <string name="list_metadata_screen_subtitle">
+Toon of verberg individuele details voor mappen en bestanden in lijstweergaven
+</string>
+    <string name="list_metadata_preview_header">
+Live voorbeeld
+</string>
+    <string name="list_metadata_preview_folder_name">
+Documenten
+</string>
+    <string name="list_metadata_preview_folder_items">
+12 artikelen
+</string>
+    <string name="list_metadata_preview_folder_size">245 MB</string>
+    <string name="list_metadata_preview_folder_date">
+18 december 2026
+</string>
+    <string name="list_metadata_preview_file_name">
+Rapport.pdf
+</string>
+    <string name="list_metadata_preview_file_size">4.2 MB</string>
+    <string name="list_metadata_preview_file_date">
+18 december 2026
+</string>
+    <string name="list_metadata_section_folders">
+Mappen
+</string>
+    <string name="list_metadata_section_files">
+Bestanden
+</string>
+    <string name="list_metadata_folder_item_count_title">
+Toon itemtelling
+</string>
+    <string name="list_metadata_folder_item_count_on">
+Aantal items in mappen weergeven
+</string>
+    <string name="list_metadata_folder_item_count_off">
+Aantal items verborgen in mappen
+</string>
+    <string name="list_metadata_folder_size_title">
+Mapgrootte weergeven
+</string>
+    <string name="list_metadata_folder_size_on">
+Geïndexeerde mapgroottes weergeven
+</string>
+    <string name="list_metadata_folder_size_off">
+Grootte verborgen in mappen
+</string>
+    <string name="list_metadata_folder_date_title">
+Laatst gewijzigd zien
+</string>
+    <string name="list_metadata_folder_date_on">
+Datum van laatste wijziging op mappen weergeven
+</string>
+    <string name="list_metadata_folder_date_off">
+Datum laatste wijziging verborgen in mappen
+</string>
+    <string name="list_metadata_file_size_title">
+Toon bestandsgrootte
+</string>
+    <string name="list_metadata_file_size_on">
+Bestandsgroottes weergeven
+</string>
+    <string name="list_metadata_file_size_off">
+Grootte verborgen op bestanden
+</string>
+    <string name="list_metadata_file_date_title">
+Laatst gewijzigd zien
+</string>
+    <string name="list_metadata_file_date_on">
+Datum van laatste wijziging op bestanden tonen
+</string>
+    <string name="list_metadata_file_date_off">
+Datum laatste wijziging verborgen in bestanden
+</string>
+    <string name="view_mode_customize_metadata_title">
+Lijstmetagegevens aanpassen…
+</string>
+    <string name="view_mode_customize_metadata_desc">
+Toon of verberg het aantal artikelen, de grootte en de datum
+</string>
+    <string name="backup_pref_list_metadata">
+Zichtbaarheid van metagegevens van lijstitems
+</string>
 </resources>
 
 

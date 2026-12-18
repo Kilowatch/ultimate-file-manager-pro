@@ -447,6 +447,10 @@ class SettingsActivity : AppCompatActivity() {
         cardIndexIndicator?.setOnClickListener { toggleIndexIndicator() }
         switchIndexIndicator?.setOnCheckedChangeListener(null)
 
+        findViewById<View>(R.id.cardListMetadataSettings)?.setOnClickListener {
+            startActivity(Intent(this, ListMetadataSettingsActivity::class.java))
+        }
+
         val cardFlatView = findViewById<View>(R.id.cardFlatView)
         cardFlatView?.setOnClickListener { showFlatViewSettingsDialog() }
 

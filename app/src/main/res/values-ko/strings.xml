@@ -21061,6 +21061,97 @@ MD5 체크섬: %1$s
     <string name="analyzer_reindex_failed">
 재색인 생성 실패: %1$s
 </string>
+
+    <!-- List Item Metadata Visibility (Issue #88) -->
+    <string name="settings_list_metadata_title">
+목록 항목 메타데이터
+</string>
+    <string name="settings_list_metadata_subtitle">
+폴더 및 파일 아래에 표시되는 세부정보를 선택하세요.
+</string>
+    <string name="list_metadata_screen_subtitle">
+목록 보기에서 폴더 및 파일에 대한 개별 세부 정보 표시 또는 숨기기
+</string>
+    <string name="list_metadata_preview_header">
+실시간 미리보기
+</string>
+    <string name="list_metadata_preview_folder_name">
+서류
+</string>
+    <string name="list_metadata_preview_folder_items">
+12개 항목
+</string>
+    <string name="list_metadata_preview_folder_size">245 MB</string>
+    <string name="list_metadata_preview_folder_date">
+2026년 12월 18일
+</string>
+    <string name="list_metadata_preview_file_name">
+보고서.pdf
+</string>
+    <string name="list_metadata_preview_file_size">4.2 MB</string>
+    <string name="list_metadata_preview_file_date">
+2026년 12월 18일
+</string>
+    <string name="list_metadata_section_folders">
+폴더
+</string>
+    <string name="list_metadata_section_files">
+파일
+</string>
+    <string name="list_metadata_folder_item_count_title">
+항목 수 표시
+</string>
+    <string name="list_metadata_folder_item_count_on">
+폴더 내부의 항목 수 표시
+</string>
+    <string name="list_metadata_folder_item_count_off">
+폴더에 숨겨진 항목 수
+</string>
+    <string name="list_metadata_folder_size_title">
+폴더 크기 표시
+</string>
+    <string name="list_metadata_folder_size_on">
+색인화된 폴더 크기 표시
+</string>
+    <string name="list_metadata_folder_size_off">
+폴더에 숨겨진 크기
+</string>
+    <string name="list_metadata_folder_date_title">
+마지막 수정 표시
+</string>
+    <string name="list_metadata_folder_date_on">
+폴더의 마지막 수정 날짜 표시
+</string>
+    <string name="list_metadata_folder_date_off">
+폴더에 숨겨진 마지막 수정 날짜
+</string>
+    <string name="list_metadata_file_size_title">
+파일 크기 표시
+</string>
+    <string name="list_metadata_file_size_on">
+파일 크기 표시
+</string>
+    <string name="list_metadata_file_size_off">
+파일에 숨겨진 크기
+</string>
+    <string name="list_metadata_file_date_title">
+마지막 수정 표시
+</string>
+    <string name="list_metadata_file_date_on">
+파일의 마지막 수정 날짜 표시
+</string>
+    <string name="list_metadata_file_date_off">
+파일에 숨겨진 마지막 수정 날짜
+</string>
+    <string name="view_mode_customize_metadata_title">
+목록 메타데이터 사용자 정의…
+</string>
+    <string name="view_mode_customize_metadata_desc">
+항목 수, 크기, 날짜 표시 또는 숨기기
+</string>
+    <string name="backup_pref_list_metadata">
+목록 항목 메타데이터 가시성
+</string>
 </resources>
 
 

@@ -1177,31 +1177,79 @@ class FileAdapter(
             usageSuffix = text
         }
 
+        private fun bindFolderSubtitle(file: File, relativePath: String?) {
+            val context = itemView.context
+            val showItems = za.kilowatch.ultimatefilemanager.settings.ListMetadataPreferenceManager.isFolderItemCountVisible(context)
+            val showSize = za.kilowatch.ultimatefilemanager.settings.ListMetadataPreferenceManager.isFolderSizeVisible(context)
+            val showDate = za.kilowatch.ultimatefilemanager.settings.ListMetadataPreferenceManager.isFolderLastModifiedVisible(context)
+
+            val itemsText = if (showItems) {
+                val childCount = childCountCache[file.absolutePath] ?: 0
+                "$childCount item${if (childCount != 1) "s" else ""}"
+            } else null
+
+            val sizeText = if (showSize) {
+                val (storageId, _, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(file.absolutePath)
+                val isIndexed = showAllAsIndexed || file.absolutePath in indexedPaths || (storageId.isNotEmpty() && za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.isStorageFullyIndexed(storageId))
+                val folderSize = folderSizeCache[file.absolutePath]
+                if (isIndexed && folderSize != null) Formatter.formatFileSize(context, folderSize) else null
+            } else null
+
+            val dateText = if (showDate) formatDate(context, file.lastModifiedCached()) else null
+            val detailedInfo = za.kilowatch.ultimatefilemanager.settings.ListMetadataFormatter.formatFolderSubtitle(
+                storageLabel = storageLabels[file.absolutePath],
+                itemCountText = itemsText,
+                showItemCount = showItems,
+                sizeText = sizeText,
+                showSize = showSize,
+                dateText = dateText,
+                showDate = showDate
+            )
+            val finalText = when {
+                relativePath != null && detailedInfo.isNotEmpty() -> "$relativePath\n$detailedInfo"
+                relativePath != null -> relativePath
+                else -> detailedInfo
+            }
+            txtInfo.text = finalText
+            txtInfo.visibility = if (finalText.isNotEmpty()) View.VISIBLE else View.GONE
+        }
+
+        private fun bindFileSubtitle(file: File, relativePath: String?) {
+            val context = itemView.context
+            val showSize = za.kilowatch.ultimatefilemanager.settings.ListMetadataPreferenceManager.isFileSizeVisible(context)
+            val showDate = za.kilowatch.ultimatefilemanager.settings.ListMetadataPreferenceManager.isFileLastModifiedVisible(context)
+
+            val dateText = if (showDate) formatDate(context, file.lastModifiedCached()) else null
+            val detailedInfo = za.kilowatch.ultimatefilemanager.settings.ListMetadataFormatter.formatFileSubtitle(
+                storageLabel = storageLabels[file.absolutePath],
+                sizeText = null,
+                showSize = false,
+                dateText = dateText,
+                showDate = showDate
+            )
+            val finalText = when {
+                relativePath != null && detailedInfo.isNotEmpty() -> "$relativePath\n$detailedInfo"
+                relativePath != null -> relativePath
+                else -> detailedInfo
+            }
+            txtInfo.text = finalText
+            txtInfo.visibility = if (finalText.isNotEmpty()) View.VISIBLE else View.GONE
+
+            if (showSize) {
+                txtSize.text = Formatter.formatFileSize(context, file.lengthCached())
+                txtSize.visibility = View.VISIBLE
+            } else {
+                txtSize.visibility = View.GONE
+            }
+        }
+
         fun bindMetadataOnly(item: ListItem.FileEntry?) {
             val file = item?.javaFile ?: boundFile ?: return
             if (!file.isDirectoryCached()) return
-            val context = itemView.context
             val relativePath = searchBasePath?.let { base ->
                 file.parentFile?.absolutePath?.removePrefix(base)?.trimStart('/')
             }?.takeIf { it.isNotEmpty() }
-
-            val childCount = childCountCache[file.absolutePath] ?: 0
-            val itemsText = "$childCount item${if (childCount != 1) "s" else ""}"
-            val (storageId, _, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(file.absolutePath)
-            val isIndexed = showAllAsIndexed || file.absolutePath in indexedPaths || (storageId.isNotEmpty() && za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.isStorageFullyIndexed(storageId))
-            val folderSize = folderSizeCache[file.absolutePath]
-            val sizeText = if (isIndexed && folderSize != null) {
-                Formatter.formatFileSize(context, folderSize)
-            } else null
-
-            val baseInfo = if (sizeText != null) {
-                "$itemsText · $sizeText · ${formatDate(context, file.lastModifiedCached())}"
-            } else {
-                "$itemsText · ${formatDate(context, file.lastModifiedCached())}"
-            }
-            val storage = storageLabels[file.absolutePath]
-            val detailedInfo = if (storage != null) "$storage · $baseInfo" else baseInfo
-            txtInfo.text = if (relativePath != null) "$relativePath\n$detailedInfo" else detailedInfo
+            bindFolderSubtitle(file, relativePath)
         }
 
         fun bindSelectionOnly(item: ListItem.FileEntry?) {
@@ -1527,23 +1575,7 @@ class FileAdapter(
                 }
 
                 if (!isGrid) {
-                    val childCount = childCountCache[file.absolutePath] ?: 0
-                    val itemsText = "$childCount item${if (childCount != 1) "s" else ""}"
-                    val (storageId, _, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(file.absolutePath)
-                    val isIndexed = showAllAsIndexed || file.absolutePath in indexedPaths || (storageId.isNotEmpty() && za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.isStorageFullyIndexed(storageId))
-                    val folderSize = folderSizeCache[file.absolutePath]
-                    val sizeText = if (isIndexed && folderSize != null) {
-                        Formatter.formatFileSize(context, folderSize)
-                    } else null
-
-                    val baseInfo = if (sizeText != null) {
-                        "$itemsText · $sizeText · ${formatDate(context, file.lastModifiedCached())}"
-                    } else {
-                        "$itemsText · ${formatDate(context, file.lastModifiedCached())}"
-                    }
-                    val storage = storageLabels[file.absolutePath]
-                    val detailedInfo = if (storage != null) "$storage · $baseInfo" else baseInfo
-                    txtInfo.text = if (relativePath != null) "$relativePath\n$detailedInfo" else detailedInfo
+                    bindFolderSubtitle(file, relativePath)
                 }
             } else {
                 val ext = file.extension.lowercase()
@@ -1598,12 +1630,7 @@ class FileAdapter(
                         loadListThumbnail(file, isImage, isApk, isAudio)
                     }
 
-                    val baseDate = formatDate(context, file.lastModifiedCached())
-                    val storage = storageLabels[file.absolutePath]
-                    val detailedInfo = if (storage != null) "$storage · $baseDate" else baseDate
-                    txtInfo.text = if (relativePath != null) "$relativePath\n$detailedInfo" else detailedInfo
-                    txtSize.text = Formatter.formatFileSize(context, file.lengthCached())
-                    txtSize.visibility = View.VISIBLE
+                    bindFileSubtitle(file, relativePath)
                 } else if (!isGrid) {
                     // ── Normal icon mode (list) ───────────────────────────────
                     if (!isTv) {
@@ -1622,12 +1649,7 @@ class FileAdapter(
                         DefaultIconColorManager.getMobileIconTint(context)
                     }
                     IconCustomizationManager.applyFileIcon(context, imgIcon, file, defaultTint = tintColor)
-                    val baseDate = formatDate(context, file.lastModifiedCached())
-                    val storage = storageLabels[file.absolutePath]
-                    val detailedInfo = if (storage != null) "$storage · $baseDate" else baseDate
-                    txtInfo.text = if (relativePath != null) "$relativePath\n$detailedInfo" else detailedInfo
-                    txtSize.text = Formatter.formatFileSize(context, file.lengthCached())
-                    txtSize.visibility = View.VISIBLE
+                    bindFileSubtitle(file, relativePath)
                 } else {
                     if (showThumbnails && isMedia) {
                         iconContainer?.setBackgroundResource(0)

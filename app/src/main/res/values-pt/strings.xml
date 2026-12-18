@@ -21060,6 +21060,97 @@ Armazenamento reindexado
     <string name="analyzer_reindex_failed">
 Falha na reindexação: %1$s
 </string>
+
+    <!-- List Item Metadata Visibility (Issue #88) -->
+    <string name="settings_list_metadata_title">
+Listar metadados de itens
+</string>
+    <string name="settings_list_metadata_subtitle">
+Escolha quais detalhes aparecem em pastas e arquivos
+</string>
+    <string name="list_metadata_screen_subtitle">
+Mostrar ou ocultar detalhes individuais de pastas e arquivos em visualizações de lista
+</string>
+    <string name="list_metadata_preview_header">
+Visualização ao vivo
+</string>
+    <string name="list_metadata_preview_folder_name">
+Documentos
+</string>
+    <string name="list_metadata_preview_folder_items">
+12 itens
+</string>
+    <string name="list_metadata_preview_folder_size">245 MB</string>
+    <string name="list_metadata_preview_folder_date">
+18 de dezembro de 2026
+</string>
+    <string name="list_metadata_preview_file_name">
+Relatório.pdf
+</string>
+    <string name="list_metadata_preview_file_size">4.2 MB</string>
+    <string name="list_metadata_preview_file_date">
+18 de dezembro de 2026
+</string>
+    <string name="list_metadata_section_folders">
+Pastas
+</string>
+    <string name="list_metadata_section_files">
+Arquivos
+</string>
+    <string name="list_metadata_folder_item_count_title">
+Mostrar contagem de itens
+</string>
+    <string name="list_metadata_folder_item_count_on">
+Mostrando o número de itens dentro das pastas
+</string>
+    <string name="list_metadata_folder_item_count_off">
+Contagem de itens ocultos em pastas
+</string>
+    <string name="list_metadata_folder_size_title">
+Mostrar tamanho da pasta
+</string>
+    <string name="list_metadata_folder_size_on">
+Mostrando tamanhos de pastas indexadas
+</string>
+    <string name="list_metadata_folder_size_off">
+Tamanho oculto nas pastas
+</string>
+    <string name="list_metadata_folder_date_title">
+Mostrar última modificação
+</string>
+    <string name="list_metadata_folder_date_on">
+Mostrando a data da última modificação nas pastas
+</string>
+    <string name="list_metadata_folder_date_off">
+Data da última modificação oculta nas pastas
+</string>
+    <string name="list_metadata_file_size_title">
+Mostrar tamanho do arquivo
+</string>
+    <string name="list_metadata_file_size_on">
+Mostrando tamanhos de arquivo
+</string>
+    <string name="list_metadata_file_size_off">
+Tamanho oculto em arquivos
+</string>
+    <string name="list_metadata_file_date_title">
+Mostrar última modificação
+</string>
+    <string name="list_metadata_file_date_on">
+Mostrando a data da última modificação nos arquivos
+</string>
+    <string name="list_metadata_file_date_off">
+Data da última modificação oculta nos arquivos
+</string>
+    <string name="view_mode_customize_metadata_title">
+Personalizar metadados da lista…
+</string>
+    <string name="view_mode_customize_metadata_desc">
+Mostrar ou ocultar contagem, tamanho e data de itens
+</string>
+    <string name="backup_pref_list_metadata">
+Visibilidade dos metadados do item da lista
+</string>
 </resources>
 
 

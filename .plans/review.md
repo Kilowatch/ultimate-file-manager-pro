@@ -1,31 +1,32 @@
-# Code Review: Download Manager & P2P Notice Dialog Scrollability
+# Code Review: Granular List Item Metadata Visibility Options (Issue #88)
 
 ## Summary
-The diff is minimal, targeted, and follows existing repository conventions (`dialog_add_favorite.xml` and `dialog_download_legal_gate_tv.xml`). Wrapping the header, three disclosure sections, and `cardLegalAgree` inside an `androidx.core.widget.NestedScrollView` (`layout_height="0dp"`, `layout_weight="1"`, `fadeScrollbars="false"`) with a `1dp` `@color/mobile_file_divider` separator and pinned action button footer directly addresses the S24 Ultra overflow bug while preserving all view IDs, `UFMStandard` glass styling, and review-only mode behavior. No Critical or Major issues were found.
+The implementation cleanly separates preference storage (`ListMetadataPreferenceManager`), pure Kotlin formatting (`ListMetadataFormatter`), UI (`ListMetadataSettingsActivity` with dual mobile/TV layouts and live Folder + File preview), adapter rendering (`FileAdapter`, `NetworkFileAdapter`, `FlatViewAdapter`), and `onResume()` refresh checks. No Critical or Major defects were found; a few targeted Minor items and Suggestions are noted below and applied immediately per user approval.
 
 ## Findings
 
 ### 🔴 Critical
-- None.
+- None found.
 
 ### 🟠 Major
-- None.
+- None found.
 
 ### 🟡 Minor
-- **[app/src/main/res/layout/dialog_download_legal_gate.xml:31-265]** Child elements inside the new `NestedScrollView` inner `LinearLayout` retain their previous 4-space indentation instead of being indented under the new wrapper — cosmetic readability issue only, no functional impact. — *Suggested fix: Re-indent lines 31–265 if desired.*
+- **[ListMetadataSettingsActivity.kt:132]** `card.isSelected = next` set `state_selected` on Mobile cards too, whereas `refreshUi()` sets `isSelected = isTv && value`. Aligning `wireToggleRow()` to `card.isSelected = isTv && next` avoids any inconsistent selected-state flash on Mobile. *(Fixed)*
+- **[FlatViewActivity.kt:114]** Verified `FlatViewActivity.onResume()` already calls `adapter.notifyDataSetChanged()`, so Flat View refreshes automatically on return with no extra guard needed. *(Verified OK)*
 
 ### 🔵 Suggestions
-- **[app/src/main/res/layout/dialog_download_legal_gate.xml:231-265]** `cardLegalAgree` is clickable/focusable while its child `checkLegalAgree` is `clickable="false"` and `focusable="false"` (pre-existing). For TalkBack users, verify the checked state is announced on the parent card or consider adding an accessibility delegate in a future accessibility pass.
-- **[app/src/main/res/layout/dialog_download_legal_gate.xml:15-21]** Confirm on a physical/emulated Android 14–16 device with large font scale and display zoom that `AlertDialog` passes an `AT_MOST` height spec so the `0dp`/`weight="1"` `NestedScrollView` constrains cleanly without leaving extra blank space or failing to scroll.
+- **[ListMetadataSettingsActivity.kt:136]** Add a brief `stateDescription` / `AccessibilityDelegate` or update `contentDescription` on the 5 toggle cards (where `SwitchMaterial` is `clickable="false"` / `focusable="false"`) so TalkBack announces `"Enabled"` / `"Disabled"` reliably when focusing each row. *(Applied)*
+- **[SettingsActivity.kt:450]** Note that `cardListMetadataSettings` uses `R.drawable.ic_view_list` — no new icon drawable was added, so the 6-file icon registration checklist is not required. Also clean to leave `SettingsActivity` icon customization untouched unless requested.
 
 ## Checklist Coverage
-- **Kotlin Correctness:** N/A (no Kotlin files modified; `DownloadLegalGateHelper.kt` verified unchanged).
-- **Coroutines & Flow:** N/A.
-- **XML Views, Layouts & UFMStandard:** Clean (`bg_dialog_glass`, `R.style.UFM_Dialog`, embedded buttons, transparent window, existing color tokens). One pre-existing TalkBack suggestion noted above.
-- **Android Lifecycle & Architecture:** N/A / Clean.
-- **Performance:** Clean (static dialog with 3 sections; no unbounded lists).
-- **UFM Conventions, Flavours & R8:** Clean (no flavour overrides in `app/src/*/res/`; no `strings.xml` changes; no R8 rule changes; `CHANGELOG.md` updated with no version bump).
-- **Tests:** `.\gradlew.bat testMobileGoogleDebugUnitTest` currently running in background (`task-76`).
+- **Kotlin Correctness:** Clean — zero `!!`, explicit nullability, pure Kotlin `ListMetadataFormatter` with zero `android.util.Log` imports.
+- **Coroutines & Flow:** N/A (no coroutines introduced).
+- **XML Views, Layouts & UFMStandard:** Clean — 56dp mobile / 72dp TV headers, fading vertical scrollbars, `selector_tv_item_row`, `tv_button_text_selector`, `duplicateParentState="true"`, proper `contentDescription`s.
+- **Android Lifecycle & Architecture:** Clean — zero concrete Activity casts in Fragments, `attachBaseContext` locale wrapper and `EdgeToEdge.enable(this)` + insets in `ListMetadataSettingsActivity`, `lastMetadataSnapshot` guard avoids unnecessary `notifyDataSetChanged()`.
+- **Performance:** Clean — skips `Formatter.formatFileSize` when size toggle is OFF, 5-bit integer snapshot comparison on resume.
+- **UFM Conventions, Flavours & R8:** Clean — `app/src/foss/res/` and `app/src/tv/res/` verified free of conflicting overrides, `SettingsBackupManager` registered, `AndroidManifest.xml` registered, no R8 rule changes needed.
+- **Tests:** Clean — `ListMetadataFormatterTest` covers all 8 folder + 4 file combinations, storage labels, null/blank segments, and both separators (`·` and `•`).
 
 ## Verdict
-**Approve with minor fixes** — Ready to proceed; no Critical or Major findings remain open.
+**Approve** — all Minor findings and Suggestions applied.

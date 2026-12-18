@@ -7442,6 +7442,39 @@
     <string name="analyzer_reindexing_status">Re-indexing storage…</string>
     <string name="analyzer_reindex_complete">Storage re-indexed</string>
     <string name="analyzer_reindex_failed">Re-indexing failed: %1$s</string>
+
+    <!-- List Item Metadata Visibility (Issue #88) -->
+    <string name="settings_list_metadata_title">List Item Metadata</string>
+    <string name="settings_list_metadata_subtitle">Choose which details appear under folders and files</string>
+    <string name="list_metadata_screen_subtitle">Show or hide individual details for folders and files in list views</string>
+    <string name="list_metadata_preview_header">Live Preview</string>
+    <string name="list_metadata_preview_folder_name">Documents</string>
+    <string name="list_metadata_preview_folder_items">12 items</string>
+    <string name="list_metadata_preview_folder_size">245 MB</string>
+    <string name="list_metadata_preview_folder_date">Dec 18, 2026</string>
+    <string name="list_metadata_preview_file_name">Report.pdf</string>
+    <string name="list_metadata_preview_file_size">4.2 MB</string>
+    <string name="list_metadata_preview_file_date">Dec 18, 2026</string>
+    <string name="list_metadata_section_folders">Folders</string>
+    <string name="list_metadata_section_files">Files</string>
+    <string name="list_metadata_folder_item_count_title">Show Item Count</string>
+    <string name="list_metadata_folder_item_count_on">Showing number of items inside folders</string>
+    <string name="list_metadata_folder_item_count_off">Item count hidden on folders</string>
+    <string name="list_metadata_folder_size_title">Show Folder Size</string>
+    <string name="list_metadata_folder_size_on">Showing indexed folder sizes</string>
+    <string name="list_metadata_folder_size_off">Size hidden on folders</string>
+    <string name="list_metadata_folder_date_title">Show Last Modified</string>
+    <string name="list_metadata_folder_date_on">Showing last modified date on folders</string>
+    <string name="list_metadata_folder_date_off">Last modified date hidden on folders</string>
+    <string name="list_metadata_file_size_title">Show File Size</string>
+    <string name="list_metadata_file_size_on">Showing file sizes</string>
+    <string name="list_metadata_file_size_off">Size hidden on files</string>
+    <string name="list_metadata_file_date_title">Show Last Modified</string>
+    <string name="list_metadata_file_date_on">Showing last modified date on files</string>
+    <string name="list_metadata_file_date_off">Last modified date hidden on files</string>
+    <string name="view_mode_customize_metadata_title">Customize List Metadata…</string>
+    <string name="view_mode_customize_metadata_desc">Show or hide item count, size, and date</string>
+    <string name="backup_pref_list_metadata">List Item Metadata Visibility</string>
 </resources>
 
 

@@ -8872,6 +8872,97 @@ Magazyn został ponownie zindeksowany
     <string name="analyzer_reindex_failed">
 Ponowne indeksowanie nie powiodło się: %1$s
 </string>
+
+    <!-- List Item Metadata Visibility (Issue #88) -->
+    <string name="settings_list_metadata_title">
+Metadane elementu listy
+</string>
+    <string name="settings_list_metadata_subtitle">
+Wybierz, które szczegóły mają być wyświetlane w folderach i plikach
+</string>
+    <string name="list_metadata_screen_subtitle">
+Pokaż lub ukryj poszczególne szczegóły folderów i plików w widokach list
+</string>
+    <string name="list_metadata_preview_header">
+Podgląd na żywo
+</string>
+    <string name="list_metadata_preview_folder_name">
+Dokumenty
+</string>
+    <string name="list_metadata_preview_folder_items">
+12 pozycji
+</string>
+    <string name="list_metadata_preview_folder_size">245 MB</string>
+    <string name="list_metadata_preview_folder_date">
+18 grudnia 2026 r
+</string>
+    <string name="list_metadata_preview_file_name">
+Raport.pdf
+</string>
+    <string name="list_metadata_preview_file_size">4.2 MB</string>
+    <string name="list_metadata_preview_file_date">
+18 grudnia 2026 r
+</string>
+    <string name="list_metadata_section_folders">
+Lornetka składana
+</string>
+    <string name="list_metadata_section_files">
+Akta
+</string>
+    <string name="list_metadata_folder_item_count_title">
+Pokaż liczbę elementów
+</string>
+    <string name="list_metadata_folder_item_count_on">
+Wyświetlanie liczby elementów w folderach
+</string>
+    <string name="list_metadata_folder_item_count_off">
+Liczba elementów ukryta w folderach
+</string>
+    <string name="list_metadata_folder_size_title">
+Pokaż rozmiar folderu
+</string>
+    <string name="list_metadata_folder_size_on">
+Wyświetlanie indeksowanych rozmiarów folderów
+</string>
+    <string name="list_metadata_folder_size_off">
+Rozmiar ukryty w folderach
+</string>
+    <string name="list_metadata_folder_date_title">
+Pokaż ostatnią modyfikację
+</string>
+    <string name="list_metadata_folder_date_on">
+Wyświetlanie daty ostatniej modyfikacji w folderach
+</string>
+    <string name="list_metadata_folder_date_off">
+Data ostatniej modyfikacji ukryta w folderach
+</string>
+    <string name="list_metadata_file_size_title">
+Pokaż rozmiar pliku
+</string>
+    <string name="list_metadata_file_size_on">
+Wyświetlanie rozmiarów plików
+</string>
+    <string name="list_metadata_file_size_off">
+Rozmiar ukryty w plikach
+</string>
+    <string name="list_metadata_file_date_title">
+Pokaż ostatnią modyfikację
+</string>
+    <string name="list_metadata_file_date_on">
+Wyświetlanie daty ostatniej modyfikacji plików
+</string>
+    <string name="list_metadata_file_date_off">
+Data ostatniej modyfikacji ukryta w plikach
+</string>
+    <string name="view_mode_customize_metadata_title">
+Dostosuj metadane listy…
+</string>
+    <string name="view_mode_customize_metadata_desc">
+Pokaż lub ukryj liczbę elementów, rozmiar i datę
+</string>
+    <string name="backup_pref_list_metadata">
+Widoczność metadanych pozycji listy
+</string>
 </resources>
 
 

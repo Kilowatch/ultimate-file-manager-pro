@@ -493,6 +493,10 @@
             android:name=".settings.ColorblindActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".settings.ListMetadataSettingsActivity"
+            android:exported="false" />
+
         <!-- File Tags Settings (Mobile Only) -->
         <activity
             android:name=".settings.FileTagsSettingsActivity"

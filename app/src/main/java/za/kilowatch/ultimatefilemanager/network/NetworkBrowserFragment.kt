@@ -119,6 +119,7 @@ class NetworkBrowserFragment : Fragment() {
 
     private lateinit var recyclerFiles: RecyclerView
     private lateinit var fileAdapter: NetworkFileAdapter
+    private var lastMetadataSnapshot: Int = -1
     private lateinit var progressBar: ProgressBar
     private var txtTitle: TextView? = null
     private var txtSubtitle: TextView? = null
@@ -376,6 +377,13 @@ class NetworkBrowserFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         val ctx = context
+        if (ctx != null && ::fileAdapter.isInitialized) {
+            val currentMetadataSnapshot = za.kilowatch.ultimatefilemanager.settings.ListMetadataPreferenceManager.snapshot(ctx)
+            if (lastMetadataSnapshot != -1 && lastMetadataSnapshot != currentMetadataSnapshot) {
+                fileAdapter.notifyDataSetChanged()
+            }
+            lastMetadataSnapshot = currentMetadataSnapshot
+        }
         if (ctx != null && ::share.isInitialized) {
             val updated = NetworkShareRepository.getInstance(ctx).getById(share.id)
             if (updated != null && updated.readOnly != share.readOnly) {

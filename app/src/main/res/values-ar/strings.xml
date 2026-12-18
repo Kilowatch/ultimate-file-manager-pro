@@ -21063,6 +21063,97 @@ LRC
     <string name="analyzer_reindex_failed">
 فشلت إعادة الفهرسة: %1$s
 </string>
+
+    <!-- List Item Metadata Visibility (Issue #88) -->
+    <string name="settings_list_metadata_title">
+بيانات تعريف عنصر القائمة
+</string>
+    <string name="settings_list_metadata_subtitle">
+اختر التفاصيل التي تظهر ضمن المجلدات والملفات
+</string>
+    <string name="list_metadata_screen_subtitle">
+إظهار أو إخفاء التفاصيل الفردية للمجلدات والملفات في طرق عرض القائمة
+</string>
+    <string name="list_metadata_preview_header">
+المعاينة المباشرة
+</string>
+    <string name="list_metadata_preview_folder_name">
+وثائق
+</string>
+    <string name="list_metadata_preview_folder_items">
+12 مادة
+</string>
+    <string name="list_metadata_preview_folder_size">245 MB</string>
+    <string name="list_metadata_preview_folder_date">
+18 ديسمبر 2026
+</string>
+    <string name="list_metadata_preview_file_name">
+تقرير.pdf
+</string>
+    <string name="list_metadata_preview_file_size">4.2 MB</string>
+    <string name="list_metadata_preview_file_date">
+18 ديسمبر 2026
+</string>
+    <string name="list_metadata_section_folders">
+المجلدات
+</string>
+    <string name="list_metadata_section_files">
+ملفات
+</string>
+    <string name="list_metadata_folder_item_count_title">
+إظهار عدد العناصر
+</string>
+    <string name="list_metadata_folder_item_count_on">
+إظهار عدد العناصر داخل المجلدات
+</string>
+    <string name="list_metadata_folder_item_count_off">
+عدد العناصر المخفية في المجلدات
+</string>
+    <string name="list_metadata_folder_size_title">
+إظهار حجم المجلد
+</string>
+    <string name="list_metadata_folder_size_on">
+إظهار أحجام المجلدات المفهرسة
+</string>
+    <string name="list_metadata_folder_size_off">
+الحجم مخفي في المجلدات
+</string>
+    <string name="list_metadata_folder_date_title">
+عرض آخر تعديل
+</string>
+    <string name="list_metadata_folder_date_on">
+عرض تاريخ آخر تعديل على المجلدات
+</string>
+    <string name="list_metadata_folder_date_off">
+تاريخ آخر تعديل مخفي في المجلدات
+</string>
+    <string name="list_metadata_file_size_title">
+إظهار حجم الملف
+</string>
+    <string name="list_metadata_file_size_on">
+إظهار أحجام الملفات
+</string>
+    <string name="list_metadata_file_size_off">
+الحجم مخفي في الملفات
+</string>
+    <string name="list_metadata_file_date_title">
+عرض آخر تعديل
+</string>
+    <string name="list_metadata_file_date_on">
+عرض تاريخ آخر تعديل على الملفات
+</string>
+    <string name="list_metadata_file_date_off">
+تاريخ آخر تعديل مخفي في الملفات
+</string>
+    <string name="view_mode_customize_metadata_title">
+تخصيص بيانات تعريف القائمة...
+</string>
+    <string name="view_mode_customize_metadata_desc">
+إظهار أو إخفاء عدد العناصر وحجمها وتاريخها
+</string>
+    <string name="backup_pref_list_metadata">
+إمكانية رؤية البيانات التعريفية لعنصر القائمة
+</string>
 </resources>
 
 

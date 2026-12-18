@@ -21061,6 +21061,97 @@ CD+G
     <string name="analyzer_reindex_failed">
 Помилка повторного індексування: %1$s
 </string>
+
+    <!-- List Item Metadata Visibility (Issue #88) -->
+    <string name="settings_list_metadata_title">
+Метадані елемента списку
+</string>
+    <string name="settings_list_metadata_subtitle">
+Виберіть, які деталі відображатимуться під папками та файлами
+</string>
+    <string name="list_metadata_screen_subtitle">
+Показувати або приховувати окремі деталі для папок і файлів у перегляді списку
+</string>
+    <string name="list_metadata_preview_header">
+Попередній перегляд
+</string>
+    <string name="list_metadata_preview_folder_name">
+Документи
+</string>
+    <string name="list_metadata_preview_folder_items">
+12 предметів
+</string>
+    <string name="list_metadata_preview_folder_size">245 MB</string>
+    <string name="list_metadata_preview_folder_date">
+18 грудня 2026 р
+</string>
+    <string name="list_metadata_preview_file_name">
+Звіт.pdf
+</string>
+    <string name="list_metadata_preview_file_size">4.2 MB</string>
+    <string name="list_metadata_preview_file_date">
+18 грудня 2026 р
+</string>
+    <string name="list_metadata_section_folders">
+Папки
+</string>
+    <string name="list_metadata_section_files">
+Файли
+</string>
+    <string name="list_metadata_folder_item_count_title">
+Показати кількість елементів
+</string>
+    <string name="list_metadata_folder_item_count_on">
+Показ кількості елементів у папках
+</string>
+    <string name="list_metadata_folder_item_count_off">
+Кількість елементів приховано в папках
+</string>
+    <string name="list_metadata_folder_size_title">
+Показати розмір папки
+</string>
+    <string name="list_metadata_folder_size_on">
+Показ розмірів індексованих папок
+</string>
+    <string name="list_metadata_folder_size_off">
+Розмір приховано в папках
+</string>
+    <string name="list_metadata_folder_date_title">
+Показати останні зміни
+</string>
+    <string name="list_metadata_folder_date_on">
+Показ дати останньої зміни в папках
+</string>
+    <string name="list_metadata_folder_date_off">
+Дата останньої зміни прихована в папках
+</string>
+    <string name="list_metadata_file_size_title">
+Показати розмір файлу
+</string>
+    <string name="list_metadata_file_size_on">
+Показ розмірів файлів
+</string>
+    <string name="list_metadata_file_size_off">
+Розмір файлів приховано
+</string>
+    <string name="list_metadata_file_date_title">
+Показати останні зміни
+</string>
+    <string name="list_metadata_file_date_on">
+Відображення дати останньої зміни файлів
+</string>
+    <string name="list_metadata_file_date_off">
+Дата останньої зміни прихована у файлах
+</string>
+    <string name="view_mode_customize_metadata_title">
+Налаштувати метадані списку…
+</string>
+    <string name="view_mode_customize_metadata_desc">
+Показати або приховати кількість елементів, розмір і дату
+</string>
+    <string name="backup_pref_list_metadata">
+Видимість метаданих елементів списку
+</string>
 </resources>
 
 

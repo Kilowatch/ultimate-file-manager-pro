@@ -21011,6 +21011,97 @@ Spazio di archiviazione reindicizzato
     <string name="analyzer_reindex_failed">
 Reindicizzazione non riuscita: %1$s
 </string>
+
+    <!-- List Item Metadata Visibility (Issue #88) -->
+    <string name="settings_list_metadata_title">
+Metadati degli elementi dell\'elenco
+</string>
+    <string name="settings_list_metadata_subtitle">
+Scegli quali dettagli visualizzare sotto cartelle e file
+</string>
+    <string name="list_metadata_screen_subtitle">
+Mostra o nascondi dettagli individuali per cartelle e file nelle visualizzazioni elenco
+</string>
+    <string name="list_metadata_preview_header">
+Anteprima dal vivo
+</string>
+    <string name="list_metadata_preview_folder_name">
+Documenti
+</string>
+    <string name="list_metadata_preview_folder_items">
+12 articoli
+</string>
+    <string name="list_metadata_preview_folder_size">245 MB</string>
+    <string name="list_metadata_preview_folder_date">
+18 dicembre 2026
+</string>
+    <string name="list_metadata_preview_file_name">
+Rapporto.pdf
+</string>
+    <string name="list_metadata_preview_file_size">4.2 MB</string>
+    <string name="list_metadata_preview_file_date">
+18 dicembre 2026
+</string>
+    <string name="list_metadata_section_folders">
+Cartelle
+</string>
+    <string name="list_metadata_section_files">
+File
+</string>
+    <string name="list_metadata_folder_item_count_title">
+Mostra conteggio articoli
+</string>
+    <string name="list_metadata_folder_item_count_on">
+Visualizzazione del numero di elementi all\'interno delle cartelle
+</string>
+    <string name="list_metadata_folder_item_count_off">
+Conteggio elementi nascosti nelle cartelle
+</string>
+    <string name="list_metadata_folder_size_title">
+Mostra dimensione cartella
+</string>
+    <string name="list_metadata_folder_size_on">
+Visualizzazione delle dimensioni delle cartelle indicizzate
+</string>
+    <string name="list_metadata_folder_size_off">
+Dimensioni nascoste nelle cartelle
+</string>
+    <string name="list_metadata_folder_date_title">
+Mostra ultima modifica
+</string>
+    <string name="list_metadata_folder_date_on">
+Mostra la data dell\'ultima modifica sulle cartelle
+</string>
+    <string name="list_metadata_folder_date_off">
+Data dell\'ultima modifica nascosta nelle cartelle
+</string>
+    <string name="list_metadata_file_size_title">
+Mostra dimensione file
+</string>
+    <string name="list_metadata_file_size_on">
+Visualizzazione delle dimensioni dei file
+</string>
+    <string name="list_metadata_file_size_off">
+Dimensioni nascoste nei file
+</string>
+    <string name="list_metadata_file_date_title">
+Mostra ultima modifica
+</string>
+    <string name="list_metadata_file_date_on">
+Mostra la data dell\'ultima modifica sui file
+</string>
+    <string name="list_metadata_file_date_off">
+Data dell\'ultima modifica nascosta nei file
+</string>
+    <string name="view_mode_customize_metadata_title">
+Personalizza i metadati dell\'elenco...
+</string>
+    <string name="view_mode_customize_metadata_desc">
+Mostra o nascondi il conteggio, le dimensioni e la data degli articoli
+</string>
+    <string name="backup_pref_list_metadata">
+Visibilità dei metadati degli elementi dell\'elenco
+</string>
 </resources>
 
 

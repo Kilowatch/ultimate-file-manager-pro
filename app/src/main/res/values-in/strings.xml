@@ -21061,6 +21061,97 @@ Penyimpanan diindeks ulang
     <string name="analyzer_reindex_failed">
 Gagal mengindeks ulang: %1$s
 </string>
+
+    <!-- List Item Metadata Visibility (Issue #88) -->
+    <string name="settings_list_metadata_title">
+Metadata Item Daftar
+</string>
+    <string name="settings_list_metadata_subtitle">
+Pilih detail mana yang muncul di bawah folder dan file
+</string>
+    <string name="list_metadata_screen_subtitle">
+Menampilkan atau menyembunyikan detail individual untuk folder dan file dalam tampilan daftar
+</string>
+    <string name="list_metadata_preview_header">
+Pratinjau Langsung
+</string>
+    <string name="list_metadata_preview_folder_name">
+Dokumen
+</string>
+    <string name="list_metadata_preview_folder_items">
+12 item
+</string>
+    <string name="list_metadata_preview_folder_size">245 MB</string>
+    <string name="list_metadata_preview_folder_date">
+18 Desember 2026
+</string>
+    <string name="list_metadata_preview_file_name">
+Laporan.pdf
+</string>
+    <string name="list_metadata_preview_file_size">4.2 MB</string>
+    <string name="list_metadata_preview_file_date">
+18 Desember 2026
+</string>
+    <string name="list_metadata_section_folders">
+Folder
+</string>
+    <string name="list_metadata_section_files">
+File
+</string>
+    <string name="list_metadata_folder_item_count_title">
+Tampilkan Jumlah Barang
+</string>
+    <string name="list_metadata_folder_item_count_on">
+Menampilkan jumlah item di dalam folder
+</string>
+    <string name="list_metadata_folder_item_count_off">
+Jumlah item disembunyikan di folder
+</string>
+    <string name="list_metadata_folder_size_title">
+Tampilkan Ukuran Folder
+</string>
+    <string name="list_metadata_folder_size_on">
+Menampilkan ukuran folder yang diindeks
+</string>
+    <string name="list_metadata_folder_size_off">
+Ukuran tersembunyi di folder
+</string>
+    <string name="list_metadata_folder_date_title">
+Tampilkan Terakhir Dimodifikasi
+</string>
+    <string name="list_metadata_folder_date_on">
+Menampilkan tanggal modifikasi terakhir pada folder
+</string>
+    <string name="list_metadata_folder_date_off">
+Tanggal modifikasi terakhir disembunyikan di folder
+</string>
+    <string name="list_metadata_file_size_title">
+Tampilkan Ukuran File
+</string>
+    <string name="list_metadata_file_size_on">
+Menampilkan ukuran file
+</string>
+    <string name="list_metadata_file_size_off">
+Ukuran tersembunyi pada file
+</string>
+    <string name="list_metadata_file_date_title">
+Tampilkan Terakhir Dimodifikasi
+</string>
+    <string name="list_metadata_file_date_on">
+Menampilkan tanggal modifikasi terakhir pada file
+</string>
+    <string name="list_metadata_file_date_off">
+Tanggal modifikasi terakhir disembunyikan di file
+</string>
+    <string name="view_mode_customize_metadata_title">
+Sesuaikan Metadata Daftar…
+</string>
+    <string name="view_mode_customize_metadata_desc">
+Menampilkan atau menyembunyikan jumlah item, ukuran, dan tanggal
+</string>
+    <string name="backup_pref_list_metadata">
+Visibilitas Metadata Item Daftar
+</string>
 </resources>
 
 

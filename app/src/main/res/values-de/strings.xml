@@ -21044,6 +21044,97 @@ Speicher neu indiziert
     <string name="analyzer_reindex_failed">
 Neuindizierung fehlgeschlagen: %1$s
 </string>
+
+    <!-- List Item Metadata Visibility (Issue #88) -->
+    <string name="settings_list_metadata_title">
+Elementmetadaten auflisten
+</string>
+    <string name="settings_list_metadata_subtitle">
+Wählen Sie aus, welche Details unter Ordnern und Dateien angezeigt werden
+</string>
+    <string name="list_metadata_screen_subtitle">
+Einzelne Details zu Ordnern und Dateien in Listenansichten ein- oder ausblenden
+</string>
+    <string name="list_metadata_preview_header">
+Live-Vorschau
+</string>
+    <string name="list_metadata_preview_folder_name">
+Unterlagen
+</string>
+    <string name="list_metadata_preview_folder_items">
+12 Artikel
+</string>
+    <string name="list_metadata_preview_folder_size">245 MB</string>
+    <string name="list_metadata_preview_folder_date">
+18. Dezember 2026
+</string>
+    <string name="list_metadata_preview_file_name">
+Bericht.pdf
+</string>
+    <string name="list_metadata_preview_file_size">4.2 MB</string>
+    <string name="list_metadata_preview_file_date">
+18. Dezember 2026
+</string>
+    <string name="list_metadata_section_folders">
+Ordner
+</string>
+    <string name="list_metadata_section_files">
+Dateien
+</string>
+    <string name="list_metadata_folder_item_count_title">
+Artikelanzahl anzeigen
+</string>
+    <string name="list_metadata_folder_item_count_on">
+Zeigt die Anzahl der Elemente in Ordnern an
+</string>
+    <string name="list_metadata_folder_item_count_off">
+Elementanzahl in Ordnern ausgeblendet
+</string>
+    <string name="list_metadata_folder_size_title">
+Ordnergröße anzeigen
+</string>
+    <string name="list_metadata_folder_size_on">
+Indizierte Ordnergrößen werden angezeigt
+</string>
+    <string name="list_metadata_folder_size_off">
+Größe in Ordnern ausgeblendet
+</string>
+    <string name="list_metadata_folder_date_title">
+Zuletzt geändert anzeigen
+</string>
+    <string name="list_metadata_folder_date_on">
+Zeigt das Datum der letzten Änderung für Ordner an
+</string>
+    <string name="list_metadata_folder_date_off">
+Datum der letzten Änderung in Ordnern ausgeblendet
+</string>
+    <string name="list_metadata_file_size_title">
+Dateigröße anzeigen
+</string>
+    <string name="list_metadata_file_size_on">
+Dateigrößen anzeigen
+</string>
+    <string name="list_metadata_file_size_off">
+Größe in Dateien ausgeblendet
+</string>
+    <string name="list_metadata_file_date_title">
+Zuletzt geändert anzeigen
+</string>
+    <string name="list_metadata_file_date_on">
+Zeigt das Datum der letzten Änderung der Dateien an
+</string>
+    <string name="list_metadata_file_date_off">
+Datum der letzten Änderung in Dateien ausgeblendet
+</string>
+    <string name="view_mode_customize_metadata_title">
+Listenmetadaten anpassen…
+</string>
+    <string name="view_mode_customize_metadata_desc">
+Anzahl, Größe und Datum der Elemente ein- oder ausblenden
+</string>
+    <string name="backup_pref_list_metadata">
+Sichtbarkeit der Metadaten von Listenelementen
+</string>
 </resources>
 
 

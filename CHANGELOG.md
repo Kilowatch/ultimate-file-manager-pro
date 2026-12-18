@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Reset `trackFallbackState` on `performEngineSwitch()` and applied renderer settings before `attachSurface()` in `UFMPlayerActivity` and `TwinWindowPlayerFragment` so switching **MPV ↔ Standard** repeatedly works cleanly without error dialogs.
 
 ### Added
+- **Granular List Item Metadata Visibility Options (`ListMetadataSettingsActivity`, `ListMetadataPreferenceManager`, `ListMetadataFormatter`, `FileAdapter`, `NetworkFileAdapter`, `FlatViewAdapter`, `ViewModeManager`, `SettingsActivity`, `SettingsBackupManager`, `activity_list_metadata_settings*.xml`)**:
+  - Added five independent visibility toggles — **Folders:** Item Count, Size, Last Modified; **Files:** Size, Last Modified (all ON by default) — so users can tailor list subtitles across Local/SAF, Network/Cloud, and Flat View browsers (Issue #88).
+  - Added a dedicated **List Item Metadata** screen (Mobile & Android TV) with a **live Folder + File preview card** at the top that updates instantly on every toggle, opened from both **Display Settings** and the in-browser **View Mode dialog**.
+  - Added dynamic separator formatting (`ListMetadataFormatter`) preserving existing separators (`·` for folders, `•` for network files and Flat View) with zero leading, trailing, or double separators, collapsing empty subtitle lines cleanly, and keeping storage labels and search relative paths visible.
+  - Registered `list_metadata_prefs` in `SettingsBackupManager` and added `lastMetadataSnapshot` checks in `onResume()` across all four browser containers (Standalone, Tabbed, and Twin Window).
 - **Chapter Name Display While Seeking (`UFMPlayerActivity`, `PlayerGestureController`, `PlayerGestureOverlayView`, `activity_ufm_player*.xml`, `view_player_gesture_overlay.xml`)**:
   - Added a live chapter name indicator pill (`txtChapterSeek`) above the seekbar on Mobile and Android TV that displays the chapter title for the current seek position while scrubbing across chapter stripes and hides when seeking ends.
   - Updated Mobile horizontal swipe-gesture seek (`PlayerGestureOverlayView.showSeek` / `txtSeekChapter`) to also display the target chapter name while scrubbing.
