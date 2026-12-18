@@ -52,23 +52,14 @@ class ListMetadataSettingsActivity : AppCompatActivity() {
         )
 
         val root = findViewById<View>(R.id.main)
-        val toolbar = findViewById<View>(if (isTv) R.id.layoutToolbar else R.id.toolbar)
-        val scrollView = findViewById<View>(R.id.scrollView)
-        val baseScrollBottom = scrollView.paddingBottom
-        val baseToolbarTop = toolbar.paddingTop
-        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            toolbar.setPadding(
-                toolbar.paddingLeft,
-                baseToolbarTop + bars.top,
-                toolbar.paddingRight,
-                toolbar.paddingBottom
-            )
-            scrollView.setPadding(
-                scrollView.paddingLeft,
-                scrollView.paddingTop,
-                scrollView.paddingRight,
-                baseScrollBottom + bars.bottom
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val tvPad = if (isTv) (27 * resources.displayMetrics.density).toInt() else 0
+            v.setPadding(
+                systemBars.left + tvPad,
+                systemBars.top + tvPad,
+                systemBars.right + tvPad,
+                systemBars.bottom + tvPad
             )
             insets
         }
