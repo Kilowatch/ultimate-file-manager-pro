@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.3.4] — 2026-12-18
 
 ### Fixed
+- **Download Manager & P2P Notice Dialog Scrolling on Mobile (`dialog_download_legal_gate.xml`, `DownloadLegalGateHelper`)**:
+  - Wrapped the header, three disclosure cards, and acknowledgement checkbox card (`cardLegalAgree`) inside a `NestedScrollView` (`fadeScrollbars="false"`) above a `1dp` divider so the **Agree & Continue** / **Cancel** (and review-only **Understood**) buttons stay pinned and tappable at the bottom on large font scales, display zoom settings (e.g., Galaxy S24 Ultra), landscape orientation, and split-screen mode. Added a defensive mobile height guard and TalkBack checkbox accessibility delegate for `cardLegalAgree`.
 - **Android TV Playback Speed Picker Crash (`TvPlaybackSpeedDialog`, `UFMPlayerActivity`)**:
   - Extracted the Android TV playback speed picker from an anonymous `BasePlayerPanelDialog` subclass into a public top-level `TvPlaybackSpeedDialog` with a public no-argument constructor, fixing the `IllegalStateException: Fragment null must be a public static class to be properly recreated from instance state.` crash when opening playback speed on Android TV.
 - **MPV Controls Auto-Hide Timeout (`UFMPlayerActivity`)**:

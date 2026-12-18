@@ -1,17 +1,20 @@
-# Clarifications: Fix Android TV Playback Speed Picker Crash
+# Clarifications: Download Manager & P2P Notice Dialog Scrollability and Action Accessibility
 
 ## Status
-No ambiguities found — ready for `/tasks`.
+Answers received — ready for `/tasks`
 
 ## Questions and Answers
-None required. All requirements in [spec.md](file:///F:/Share/UFM/.plans/spec.md) and architectural details in [plan.md](file:///F:/Share/UFM/.plans/plan.md) are fully specified by the crash report (`error.txt`) and existing `BasePlayerPanelDialog` / `UFMPlayerActivity` conventions:
-- **UI & TV Focus Standard:** `TvPlaybackSpeedDialog` extends `BasePlayerPanelDialog`, inheriting `dialog_player_panel_tv.xml`, `selector_tv_button`, `tv_button_text_selector`, and automatic initial D-pad focus.
-- **State Restoration:** `TvPlaybackSpeedDialog` is a public top-level class with a public no-arg constructor, and `BasePlayerPanelDialog.onCreateView` handles `savedInstanceState != null` by dismissing cleanly (`dismissAllowingStateLoss()`).
-- **Strings & Flavours:** Reuses existing `R.string.player_action_speed` and `R.string.player_speed_toast`; applies uniformly to all flavours (`google`, `amazon`, `foss`).
-- **Scope:** Confirmed `UFMPlayerActivity.kt:2699` is the only anonymous `Fragment` / `DialogFragment` subclass in `app/src/main/java`.
+
+### UI and Layout
+**Q1.** Where should the "I understand" checkbox row (`cardLegalAgree`) sit in the mobile P2P notice dialog?
+**A:** Inside the scrollable area with the header and disclosure card (maximizes scrollable space so the pinned action buttons never clip in landscape or at huge font scales).
+
+**Q2.** How should overflow/scrollability be indicated when the disclosure text exceeds the available height?
+**A:** Always visible when content overflows (`android:fadeScrollbars="false"`) with a `1dp` divider (`@color/mobile_file_divider`) above the pinned action buttons.
 
 ## Spec / Plan Impact
-None — `spec.md` and `plan.md` are aligned with no outstanding changes.
+- **spec.md:** No changes required. Confirmed FR-04 ("I understand" checkbox inside the scrollable area) and NFR-02 (always-visible scrollbar when overflowing + divider).
+- **plan.md:** No changes required. Both answers match the design already documented in `.plans/plan.md`.
 
 ## Confirmed — Ready for /tasks
-Ready to proceed to `/tasks`.
+All ambiguities are resolved and no spec or plan changes are outstanding.

@@ -6,7 +6,12 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.view.LayoutInflater
 import android.view.View
+import android.view.WindowManager
+import android.widget.CheckBox
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -44,6 +49,10 @@ object DownloadLegalGateHelper {
         val btnCancel = dialogView.findViewById<View>(R.id.btnLegalCancel)
 
         var dialog: AlertDialog? = null
+
+        if (cardAgree != null && checkAgree != null) {
+            installAgreementCardAccessibility(cardAgree, checkAgree)
+        }
 
         cardAgree?.setOnClickListener {
             checkAgree?.let { cb ->
@@ -96,9 +105,11 @@ object DownloadLegalGateHelper {
             )
             dialog.window?.setLayout(
                 targetWidth,
-                android.view.WindowManager.LayoutParams.WRAP_CONTENT
+                WindowManager.LayoutParams.WRAP_CONTENT
             )
             cardAgree?.requestFocus()
+        } else {
+            applyMobileHeightGuard(dialog, dialogView)
         }
         return dialog
     }
@@ -147,9 +158,42 @@ object DownloadLegalGateHelper {
             )
             dialog.window?.setLayout(
                 targetWidth,
-                android.view.WindowManager.LayoutParams.WRAP_CONTENT
+                WindowManager.LayoutParams.WRAP_CONTENT
             )
             btnContinue?.requestFocus()
+        } else {
+            applyMobileHeightGuard(dialog, dialogView)
+        }
+    }
+
+    private fun installAgreementCardAccessibility(
+        cardAgree: View,
+        checkAgree: MaterialCheckBox
+    ) {
+        ViewCompat.setAccessibilityDelegate(cardAgree, object : AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(
+                host: View,
+                info: AccessibilityNodeInfoCompat
+            ) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.className = CheckBox::class.java.name
+                info.isCheckable = true
+                info.isChecked = checkAgree.isChecked
+            }
+        })
+    }
+
+    private fun applyMobileHeightGuard(dialog: AlertDialog, dialogView: View) {
+        dialogView.post {
+            val window = dialog.window ?: return@post
+            if (!dialog.isShowing) return@post
+            val maxAllowedHeight = (dialogView.resources.displayMetrics.heightPixels * 0.88).toInt()
+            if (dialogView.height > maxAllowedHeight) {
+                window.setLayout(
+                    window.attributes.width,
+                    maxAllowedHeight
+                )
+            }
         }
     }
 }

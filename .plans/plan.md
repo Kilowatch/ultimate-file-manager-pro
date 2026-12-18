@@ -1,55 +1,77 @@
-# Implementation Plan: Fix Android TV Playback Speed Picker Crash
+# Implementation Plan: Download Manager & P2P Notice Dialog Scrollability and Action Accessibility
 
 ## Goals
-Resolve the fatal `IllegalStateException` (`Fragment null must be a public static class to be properly recreated from instance state.`) thrown when opening the playback speed picker on Android TV (`UFMPlayerActivity.showSpeedSheet()` at `UFMPlayerActivity.kt:2699`), while preserving all speed presets, TV D-pad focus/selection styling (`BasePlayerPanelDialog`), Mobile bottom-sheet behavior, and ensuring zero remaining anonymous `Fragment`/`DialogFragment` subclasses exist in the codebase.
+Fix the reported Galaxy S24 Ultra issue where the mobile **Download Manager & P2P Notice** dialog overflows vertically and hides the **Agree & Continue** / **Cancel** buttons below the "I understand" checkbox. Success criteria from [spec.md](file:///F:/Share/UFM/.plans/spec.md):
+- Full notice, checkbox, **Agree & Continue**, and **Cancel** are visible and tappable with no clipping at default settings.
+- Disclosure content scrolls smoothly with **Agree & Continue** / **Cancel** always pinned and tappable at large/largest font scales, display zoom, landscape orientation, split-screen, and long translations.
+- Checking the "I understand" checkbox enables **Agree & Continue** and completes acknowledgement.
+- Review-only mode (`showLegalNoticeDialog`) keeps **Understood** always visible and tappable.
 
 ## Architecture Overview
-AndroidX `FragmentTransaction.doAddOp()` requires every `Fragment` (including `DialogFragment`) added via `FragmentManager` to be a public top-level or `public static` class with a public no-argument constructor. In `UFMPlayerActivity.showSpeedSheet()`, the Android TV branch currently instantiates an anonymous `object : BasePlayerPanelDialog() { ... }`, which compiles to a non-static anonymous inner class with no public static status and fails `doAddOp()`.
+The mobile layout `app/src/main/res/layout/dialog_download_legal_gate.xml` is currently a single vertical `LinearLayout` (`lines 5–281`) with no scroll container. When font scaling, display zoom, landscape height, or long translated strings exceed the dialog window's available height, `AlertDialog` clips the bottom of the layout — hiding `btnLegalContinue` (`line 259`) and `btnLegalCancel` (`line 272`) below `cardLegalAgree` (`line 214`).
 
-Following the established pattern used by every other player panel in `za.kilowatch.ultimatefilemanager.viewer.dialogs` (e.g., `SleepTimerDialog.kt`), we will extract the anonymous TV speed picker into a dedicated public top-level `DialogFragment` class `TvPlaybackSpeedDialog` extending `BasePlayerPanelDialog`. `BasePlayerPanelDialog` already implements:
-- `UFMStandard` Android TV glass panel layout (`dialog_player_panel_tv.xml`), 3-state button styling (`selector_tv_button` + `tv_button_text_selector`), initial D-pad focus placement, and clean dismissal on `savedInstanceState != null` (`dismissAllowingStateLoss()`).
+By contrast, the Android TV layout `app/src/main/res/layout/dialog_download_legal_gate_tv.xml` (`lines 66–317`) already wraps its content in an `androidx.core.widget.NestedScrollView` with action buttons pinned outside the scroll view.
+
+The fix restructures `dialog_download_legal_gate.xml` to follow the same pinned-footer scrollable-body pattern used by `dialog_add_favorite.xml` (`lines 98–105`) and `dialog_download_legal_gate_tv.xml`:
+1. Keep the root vertical `LinearLayout` (`layout_width="match_parent"`, `layout_height="wrap_content"`, `bg_dialog_glass`).
+2. Move the **header** (icon + title + subtitle), **disclosure card** (3 P2P notice sections), and **acknowledgement checkbox card** (`cardLegalAgree`) inside an `androidx.core.widget.NestedScrollView` with:
+   - `android:layout_width="match_parent"`
+   - `android:layout_height="0dp"`
+   - `android:layout_weight="1"`
+   - `android:fillViewport="false"`
+   - `android:scrollbars="vertical"`
+   - `android:fadeScrollbars="false"` (ensures a visible scrollbar cue whenever content overflows; Android automatically hides the scrollbar when content fits)
+3. Keep a subtle top divider or spacing above the pinned **action button container** (`btnLegalContinue` and `btnLegalCancel`), which stays **outside** the `NestedScrollView` at the bottom of the root `LinearLayout` so buttons are guaranteed never to be clipped or pushed off-screen.
+4. Preserve all existing view IDs (`cardLegalAgree`, `checkLegalAgree`, `btnLegalContinue`, `btnLegalCancel`), styling, colors, and string references.
+
+### Why put Header + Disclosure Card + Checkbox inside the `NestedScrollView`?
+- On normal phones (default font/display settings), the entire content fits inside the viewport with zero scrolling — visually identical to before.
+- On extreme heights (e.g., landscape phone with 2x font scale or split-screen), pinning the header or checkbox outside the scroll view could still exceed available height and push `btnLegalContinue` off-screen. Putting everything except the action buttons inside the `NestedScrollView` maximizes scrollable area and guarantees the buttons remain reachable in every viewport configuration.
+
+### Subtle `AlertDialog` Window Sizing Check
+Inside `LinearLayout` with `layout_height="wrap_content"`, a child with `layout_height="0dp"` and `layout_weight="1"` relies on the dialog container passing an `AT_MOST` height constraint (which `AlertDialog`'s `AlertDialogLayout` / `FrameLayout` content frame provides). During verification we will verify both short and tall mobile configurations; if `AlertDialog` leaves excess blank space or fails to constrain height on Android 14–16 (S24 Ultra), we can additionally apply a defensive window height check in `DownloadLegalGateHelper.kt` (`maxHeight` capped to a percentage of `displayMetrics.heightPixels` or `WindowMetrics` minus insets).
 
 ## Files to Create
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/dialogs/TvPlaybackSpeedDialog.kt` — Dedicated TV playback speed picker dialog
-- **What:** Public top-level `BasePlayerPanelDialog` subclass with a public no-arg constructor, replacing the anonymous `object : BasePlayerPanelDialog()` in `UFMPlayerActivity.showSpeedSheet()`.
-- **Key details:**
-  - Properties / companion factory:
-    - `var currentSpeed: Float = 1.0f`
-    - `var onSpeedSelected: ((Float) -> Unit)? = null`
-    - `companion object { const val TAG = "TvSpeedPicker"; val PRESETS = listOf(0.25f, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.5f, 3.0f, 4.0f) }`
-  - `panelTitle()`: returns `getString(R.string.player_action_speed)`
-  - `buildContent(container: LinearLayout, footer: LinearLayout)`: renders `addChipRow` with `PRESETS` formatted via `String.format(Locale.US, "%.2fx", it)` and `selected = abs(it - currentSpeed) < 0.01f`; on selection, invokes `onSpeedSelected?.invoke(PRESETS[idx])` and `dismiss()`.
+None.
 
 ## Files to Modify
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/UFMPlayerActivity.kt` — Replace anonymous dialog with `TvPlaybackSpeedDialog`
-- **What:** Update `showSpeedSheet()` (lines 2695–2716) in the `if (isTv)` branch to instantiate `TvPlaybackSpeedDialog` instead of `object : BasePlayerPanelDialog()`.
-- **Key details:**
-  - Set `currentSpeed = current` and `onSpeedSelected = { chosen -> applyEffectiveSpeed(chosen); PlayerToastHelper.show(this, getString(R.string.player_speed_toast, "${chosen}x")) }`.
-  - Call `.show(supportFragmentManager, TvPlaybackSpeedDialog.TAG)`.
-  - Leave the Mobile `PlaybackSpeedBottomSheet.newInstance(...)` branch untouched.
 
-### `CHANGELOG.md` — Document bug fix (during `/implement`, no version bump)
-- **What:** Add a `### Fixed` entry under the current top version header noting the fix for the Android TV playback speed picker `IllegalStateException` crash.
+### `app/src/main/res/layout/dialog_download_legal_gate.xml` — Make mobile P2P notice scrollable with pinned action buttons
+- **What:** Wrap the header (`lines 16–56`), disclosure `MaterialCardView` (`lines 59–210`), and `cardLegalAgree` (`lines 213–250`) inside an `androidx.core.widget.NestedScrollView` (`layout_height="0dp"`, `layout_weight="1"`, `scrollbars="vertical"`, `fadeScrollbars="false"`), keeping the action button `LinearLayout` (`lines 253–279`) pinned below it.
+- **Key details:**
+  - Move `android:padding="24dp"` off the root `LinearLayout` onto the scroll child (with `paddingHorizontal="24dp"`, `paddingTop="24dp"`, `paddingBottom="16dp"`) and the pinned footer container (`paddingHorizontal="24dp"`, `paddingTop="12dp"`, `paddingBottom="20dp"`) so the scrollbar sits cleanly along the right edge of the dialog glass card and scrolled content clips neatly against the footer.
+  - Add a `1dp` divider (`@color/mobile_file_divider`) between the `NestedScrollView` and the pinned button footer so there is clear visual separation when content is scrolled behind the footer.
+  - Preserve `cardLegalAgree` (`android:id="@+id/cardLegalAgree"`), `checkLegalAgree` (`android:id="@+id/checkLegalAgree"`), `btnLegalContinue` (`android:id="@+id/btnLegalContinue"`), and `btnLegalCancel` (`android:id="@+id/btnLegalCancel"`).
+  - No resource overrides exist in `app/src/foss/res/` or other flavours (verified via workspace scan: only `app/src/main/res/layout/dialog_download_legal_gate.xml` and `app/src/main/res/layout/dialog_download_legal_gate_tv.xml`).
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadLegalGateHelper.kt` — No required change (optional defensive guard)
+- **What:** No signature or behavioral changes required. All view IDs remain identical in both `checkAndGate()` (`lines 41–44`) and `showLegalNoticeDialog()` (`lines 115–117`).
+- **Key details:** Keep `DownloadLegalGateHelper.kt` untouched unless manual/emulator verification reveals that `MaterialAlertDialogBuilder` with `R.style.UFM_Dialog` needs an explicit vertical margin or height cap for edge-to-edge / cutout insets.
+
+### `CHANGELOG.md` — Document fix under current top version header
+- **What:** Add a single `### Fixed` bullet during `/implement` (no version bump, per repo rules).
 
 ## Data Model
-No data model, preference, or schema changes.
+None.
 
 ## Dependencies
-No new dependencies. Reuses `BasePlayerPanelDialog` and existing `R.string.player_action_speed` / `R.string.player_speed_toast` string resources.
+None (`androidx.core.widget.NestedScrollView` is already used throughout the app, including `dialog_download_legal_gate_tv.xml` and `dialog_add_favorite.xml`).
 
 ## Test Plan
-- **Automated Unit / Guard Tests:**
-  - Run existing viewer & player unit tests (`./gradlew testGoogleDebugUnitTest`) and add a lightweight JVM unit test (e.g., `TvPlaybackSpeedDialogTest.kt` in `app/src/test/java/za/kilowatch/ultimatefilemanager/viewer/dialogs/`) verifying:
-    1. `TvPlaybackSpeedDialog` is a `public` top-level class with a `public` no-argument constructor (preventing `FragmentTransaction.doAddOp` `IllegalStateException` regression).
-    2. `TvPlaybackSpeedDialog.PRESETS` contains all 11 expected speed presets (`0.25f` to `4.0f`).
-    3. Source-level guard or reflection check confirming no anonymous `DialogFragment` / `BasePlayerPanelDialog` subclasses remain in `UFMPlayerActivity`.
-- **Build Verification:**
-  - Compile debug build (`./gradlew compileGoogleDebugKotlin`) to ensure zero compilation issues across TV/Mobile shared code.
-- **Manual Verification (Android TV / Emulator):**
-  - Open a video or audio file in `UFMPlayerActivity` on Android TV, navigate via D-pad to the Playback Speed action, and press Select/OK. Verify the speed picker opens without crashing, focus highlights the chips in yellow, the active speed is highlighted, and selecting a speed updates playback speed, shows the toast, and dismisses the dialog.
+- **Build & existing unit tests:**
+  - Verify resource compilation and unit tests pass: `.\gradlew.bat testGoogleDebugUnitTest` (or `compileGoogleDebugKotlin` + `testGoogleDebugUnitTest`).
+- **Manual / emulator verification matrix (covering all FRs and edge cases):**
+  - Default portrait phone (standard font & display scale): Full notice, checkbox, **Agree & Continue**, and **Cancel** fit without unnecessary scrolling.
+  - Large / largest font scale + increased display zoom (simulating Samsung Galaxy S24 Ultra report): Scrollbar appears, header + 3 disclosure points + checkbox scroll smoothly all the way to the bottom, and **Agree & Continue** / **Cancel** stay pinned and tappable at all times.
+  - Landscape orientation & split-screen mode on mobile: Buttons remain visible and tappable; user can scroll to and tap the checkbox, enabling **Agree & Continue**.
+  - Acknowledgement flow: **Agree & Continue** is disabled initially, enables immediately upon checking `cardLegalAgree`, persists acceptance, and dismisses the dialog.
+  - Review-only flow (`DownloadLegalGateHelper.showLegalNoticeDialog`): Checkbox and **Cancel** are hidden; **Understood** stays pinned and dismisses the dialog.
+  - Long localization check (e.g., German or Russian): Text wraps cleanly inside the scrollable area without pushing action buttons off-screen.
 
 ## Risks & Mitigations
-- **Risk:** Other anonymous `Fragment` / `DialogFragment` subclasses elsewhere in the codebase could trigger the same crash.
-  - **Mitigation:** Already scanned all `.kt` files under `app/src/main/java` for `object : ... (DialogFragment|BasePlayerPanelDialog|BottomSheetDialogFragment|Fragment)` — `UFMPlayerActivity.kt:2699` was the sole occurrence.
-- **Risk:** R8 shrinking/obfuscation in release builds removing the no-arg constructor of `TvPlaybackSpeedDialog`.
-  - **Mitigation:** AndroidX Fragment's bundled consumer ProGuard rules keep public `Fragment` subclasses and their no-arg `<init>()`, matching sibling classes like `SleepTimerDialog`.
+- **Risk:** `LinearLayout` `height="wrap_content"` with a `layout_height="0dp" layout_weight="1"` `NestedScrollView` could behave unexpectedly inside certain `AlertDialog` themes if the parent height spec is `UNSPECIFIED`.
+  - **Mitigation:** Verify layout measurement on an actual device/emulator; if `UNSPECIFIED` occurs, switch to an explicit max-height calculation or `ConstraintLayout` with `app:layout_constrainedHeight="true"`.
+- **Risk:** Scrollbar might be missed when content overflows only slightly (e.g., just the bottom half of the checkbox clipped).
+  - **Mitigation:** Set `android:fadeScrollbars="false"` and add a `1dp` divider above the pinned footer so overflow is visually unmistakable.
+- **Risk:** Touching `strings.xml` would trigger translation cleanup across all locales.
+  - **Mitigation:** No strings are modified in this fix.

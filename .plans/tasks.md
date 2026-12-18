@@ -1,14 +1,16 @@
-# Task List: Fix Android TV Playback Speed Picker Crash
+# Task List: Download Manager & P2P Notice Dialog Scrollability and Action Accessibility
+
+## Setup
+- [x] [T001] [P] Audit resource flavour overrides across `app/src/*/res/` for `dialog_download_legal_gate.xml` — confirmed only `app/src/main/res/layout/dialog_download_legal_gate.xml` and `app/src/main/res/layout/dialog_download_legal_gate_tv.xml` exist (no `foss` or `tv` overrides).
 
 ## Foundation
-- [x] [T001] [P] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/dialogs/TvPlaybackSpeedDialog.kt` extending `BasePlayerPanelDialog` — public top-level class with public no-arg constructor, `currentSpeed: Float`, `onSpeedSelected: ((Float) -> Unit)?`, `PRESETS` (`0.25f`..`4.0f`), `TAG = "TvSpeedPicker"`, `panelTitle()` returning `R.string.player_action_speed`, and `buildContent()` rendering `addChipRow` with active speed selection and dismiss-on-select.
+- [x] [T002] [P] Double-check `app/src/main/res/layout/dialog_download_legal_gate.xml` padding, IDs (`cardLegalAgree`, `checkLegalAgree`, `btnLegalContinue`, `btnLegalCancel`), and divider color token (`@color/mobile_file_divider`) before restructuring.
 
 ## Feature Implementation
-- [x] [T002] [P] Update `UFMPlayerActivity.showSpeedSheet()` in `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/UFMPlayerActivity.kt` (around lines 2697–2711) — replace the anonymous `object : BasePlayerPanelDialog()` with `TvPlaybackSpeedDialog`, wiring `currentSpeed = current` and `onSpeedSelected` to `applyEffectiveSpeed(chosen)` and `PlayerToastHelper.show(...)`, while keeping the Mobile `PlaybackSpeedBottomSheet` path unchanged.
+- [x] [T003] [P] Restructure `app/src/main/res/layout/dialog_download_legal_gate.xml` to wrap the header, 3-section disclosure `MaterialCardView`, and `cardLegalAgree` checkbox card inside an `androidx.core.widget.NestedScrollView` (`layout_height="0dp"`, `layout_weight="1"`, `fillViewport="false"`, `scrollbars="vertical"`, `fadeScrollbars="false"`), add a `1dp` `@color/mobile_file_divider` separator, and pin the action button container (`btnLegalContinue` and `btnLegalCancel`) below the divider. Move dialog horizontal/vertical padding off the root onto the scroll child (`paddingHorizontal="24dp"`, `paddingTop="24dp"`, `paddingBottom="16dp"`) and pinned footer (`paddingHorizontal="24dp"`, `paddingTop="12dp"`, `paddingBottom="20dp"`). Done when all view IDs are preserved and layout XML is well-formed.
+- [x] [T004] Verify `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadLegalGateHelper.kt` requires no changes for both `checkAndGate()` and `showLegalNoticeDialog()` (all referenced view IDs unchanged; `btnLegalContinue` and `btnLegalCancel` remain pinned at the bottom in both modes). Only apply a defensive window height cap if testing reveals `AlertDialog` fails to pass an `AT_MOST` height constraint.
 
 ## Polish & Testing
-- [x] [T003] [P] Create regression unit test `app/src/test/java/za/kilowatch/ultimatefilemanager/viewer/dialogs/TvPlaybackSpeedDialogTest.kt` — verify `TvPlaybackSpeedDialog` is public, non-anonymous/non-local, has a public zero-arg constructor, exposes all 11 `PRESETS`, and verify via source scan that `UFMPlayerActivity.kt` contains no anonymous `BasePlayerPanelDialog` / `DialogFragment` subclasses.
-  - Sub-step (guard red/green check): Confirm the source-scan guard assertion fails if `object : ... BasePlayerPanelDialog()` is present before trusting the green pass.
-- [x] [T004] Run `./gradlew.bat testGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.viewer.dialogs.TvPlaybackSpeedDialogTest"` and verify all assertions pass.
-- [x] [T005] Run `./gradlew.bat compileGoogleDebugKotlin` to verify compilation across the debug variant.
-- [x] [T006] Update `CHANGELOG.md` under the current top version header (`### Fixed`) with a batched entry describing the Android TV playback speed picker crash fix (no version bump).
+- [x] [T005] Update `CHANGELOG.md` with a single `### Fixed` entry under the current top version header (no version bump).
+- [ ] [T006] Run `.\gradlew.bat testGoogleDebugUnitTest` (single variant) to verify resource merging, compilation, and unit tests pass.
+- [ ] [T007] Manually verify on mobile (portrait default, large/largest font scale + display zoom simulating S24 Ultra, landscape, split-screen, acknowledgement flow, and review-only mode) that disclosure text + checkbox scroll smoothly with an always-visible scrollbar when overflowing and **Agree & Continue** / **Cancel** / **Understood** remain pinned and tappable.
