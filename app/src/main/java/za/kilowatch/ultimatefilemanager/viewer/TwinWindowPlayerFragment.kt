@@ -643,10 +643,10 @@ class TwinWindowPlayerFragment : Fragment() {
         }
         mpvEngine = engine
         usingMpvEngine = true
-        engine.attachSurface(surface)
         val hasVulkan = ctx.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_VULKAN_HARDWARE_VERSION)
         engine.setRendererMode(PlayerPreferencesManager.getMpvRendererMode(ctx), hasVulkan)
         engine.setDecoderMode(PlayerPreferencesManager.getDecoderMode(ctx))
+        engine.attachSurface(surface)
         if (startMuted || isMuted) {
             engine.setMuted(true)
             engine.setVolumePercent(0)

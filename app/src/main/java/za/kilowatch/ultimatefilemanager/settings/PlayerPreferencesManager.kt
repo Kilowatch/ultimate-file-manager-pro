@@ -6,6 +6,7 @@ import za.kilowatch.ultimatefilemanager.viewer.engine.AspectMode
 import za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode
 import za.kilowatch.ultimatefilemanager.viewer.engine.EqPreset
 import za.kilowatch.ultimatefilemanager.viewer.engine.HdrToneMappingMode
+import za.kilowatch.ultimatefilemanager.viewer.engine.MpvNativeBridge
 import za.kilowatch.ultimatefilemanager.viewer.engine.MpvQualityProfile
 import za.kilowatch.ultimatefilemanager.viewer.engine.MpvRendererMode
 import za.kilowatch.ultimatefilemanager.viewer.engine.PictureSettings
@@ -390,6 +391,7 @@ object PlayerPreferencesManager {
     const val KEY_MPV_DEVICE_SUPPORT = "mpv_device_support_v2"
     const val KEY_MPV_SUPPORT_VERSION = "mpv_support_version"
     const val KEY_MPV_RENDERER_MODE = "mpv_renderer_mode"
+    private const val KEY_MPV_OPENGL_FALLBACK_REQUIRED = "mpv_opengl_fallback_required"
     const val KEY_MPV_INTERPOLATION_ENABLED = "mpv_interpolation_enabled"
     const val KEY_MPV_QUALITY_PROFILE = "mpv_quality_profile"
     const val KEY_AUDIO_PITCH_CORRECTION = "mpv_audio_pitch_correction"
@@ -455,21 +457,24 @@ object PlayerPreferencesManager {
     /**
      * Returns the effective video engine for this device:
      * - Permanently [VideoEngineType.STANDARD] when MPV has been marked unsupported.
-     * - Always defaults to [VideoEngineType.STANDARD] (including legacy `AUTO` or unset) —
-     *   never auto-detects or auto-enables MPV.
-     * - Returns [VideoEngineType.MPV_PRO] ONLY when the user has explicitly selected MPV Pro
-     *   and the device has not been marked unsupported.
+     * - [VideoEngineType.STANDARD] when the user has explicitly selected Standard.
+     * - [VideoEngineType.MPV_PRO] by default (unset or legacy `auto`) or when explicitly selected,
+     *   provided MPV native libraries are available on this device.
      */
     fun getEffectiveVideoEngineType(context: Context): VideoEngineType {
+        return getEffectiveVideoEngineType(context, MpvNativeBridge.isAvailable())
+    }
+
+    internal fun getEffectiveVideoEngineType(context: Context, mpvAvailable: Boolean): VideoEngineType {
         if (isMpvPermanentlyUnsupported(context)) {
             return VideoEngineType.STANDARD
         }
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_VIDEO_ENGINE_TYPE, VideoEngineType.STANDARD.value)
-        return if (raw == VideoEngineType.MPV_PRO.value) {
-            VideoEngineType.MPV_PRO
-        } else {
-            VideoEngineType.STANDARD
+            .getString(KEY_VIDEO_ENGINE_TYPE, null)
+        return when {
+            raw == VideoEngineType.STANDARD.value -> VideoEngineType.STANDARD
+            mpvAvailable -> VideoEngineType.MPV_PRO
+            else -> VideoEngineType.STANDARD
         }
     }
 
@@ -517,6 +522,16 @@ object PlayerPreferencesManager {
     fun setMpvRendererMode(context: Context, mode: MpvRendererMode) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putString(KEY_MPV_RENDERER_MODE, mode.value).apply()
+    }
+
+    fun isMpvOpenGlFallbackRequired(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_MPV_OPENGL_FALLBACK_REQUIRED, false)
+    }
+
+    fun setMpvOpenGlFallbackRequired(context: Context, required: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_MPV_OPENGL_FALLBACK_REQUIRED, required).apply()
     }
 
     fun getRendererLabelRes(mode: MpvRendererMode): Int = when (mode) {

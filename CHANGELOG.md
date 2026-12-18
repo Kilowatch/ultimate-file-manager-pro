@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.3.4] — 2026-12-18
 
+### Fixed
+- **MPV Default Engine Selection, `--vo` Fatal Error Recovery & Seamless Engine Switching (`PlayerPreferencesManager`, `MpvVideoEngine`, `UFMPlayerActivity`, `TwinWindowPlayerFragment`)**:
+  - Updated `PlayerPreferencesManager.getEffectiveVideoEngineType()` to default to **MPV Pro** on supported devices (Mobile and Android TV) unless the user explicitly chooses **Standard Engine** or the device fails the native MPV probe.
+  - Fixed the `MPV GPU fatal error: Error opening/initializing the selected video_out (--vo) device.` race in `MpvVideoEngine`: trailing `fatal` logs from a failed `gpu-next` initialization no longer abort the seamless downgrade to `vo=gpu` + `gpu-api=opengl`, and the OpenGL fallback is remembered across `setRendererMode()` calls, retries, and engine switches.
+  - Reset `trackFallbackState` on `performEngineSwitch()` and applied renderer settings before `attachSurface()` in `UFMPlayerActivity` and `TwinWindowPlayerFragment` so switching **MPV ↔ Standard** repeatedly works cleanly without error dialogs.
+
 ### Added
 - **MPV Pro Parity & Power-User Enhancements (`MpvVideoEngine`, `ShaderManager`, `ShaderManagerDialog`, `VideoTuningDialog`, `AudioTuningDialog`, `MediaPlayerSettingsActivity`, `SettingsBackupManager`, `UFMPlayerActivity`, `assets/shaders/anime4k/`, `dialog_mpv_conf_editor*.xml`)**:
   - Added **1-tap MIT-licensed Anime4K v4 shader presets** (`Fast`, `Balanced`, `High`) in `ShaderManagerDialog` (extracted from `assets/shaders/anime4k/`) with **automatic session-only `HW+` (`mediacodec-copy`) override** when shaders are active under `Auto` or `HW` Decoder Mode so GLSL shader hooks run reliably without failing.

@@ -20,6 +20,7 @@ import android.view.SurfaceHolder
 import android.view.SurfaceView
 import za.kilowatch.ultimatefilemanager.network.NetworkHttpProxyServer
 import za.kilowatch.ultimatefilemanager.network.SmbPathResolver
+import za.kilowatch.ultimatefilemanager.settings.PlayerPreferencesManager
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -71,7 +72,10 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
     private var deviceHasVulkan: Boolean = false
     private var activeVo: String = "gpu-next"
     private var activeGpuApi: String = "opengl"
+    @Volatile
     private var rendererDowngradedForSession: Boolean = false
+    @Volatile
+    private var rendererDowngradePending: Boolean = false
     private var swRetryAttemptedForCurrentLoad: Boolean = false
     private var watchdogExtendedForBuffering: Boolean = false
     private var pendingReplaceEndFile: Boolean = false
@@ -238,25 +242,43 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                 ) {
                     if (!rendererDowngradedForSession && (activeVo != "gpu" || activeGpuApi != "opengl")) {
                         rendererDowngradedForSession = true
+                        rendererDowngradePending = true
+                        if (configuredRendererMode == MpvRendererMode.AUTO) {
+                            PlayerPreferencesManager.setMpvOpenGlFallbackRequired(appContext, true)
+                        }
                         android.util.Log.w("MpvEngine", "Downgrading MPV renderer to vo=gpu + opengl after error: [$prefix] $trimmed")
                         mainHandler.post {
-                            if (!initialized) return@post
+                            if (!initialized) {
+                                rendererDowngradePending = false
+                                return@post
+                            }
                             activeVo = "gpu"
                             activeGpuApi = "opengl"
                             MpvNativeBridge.setPropertyString("vo", "null")
                             MpvNativeBridge.setPropertyString("gpu-api", "opengl")
                             MpvNativeBridge.setPropertyString("opengl-es", "yes")
+                            val rect = surfaceView?.holder?.surfaceFrame
+                            if (rect != null && rect.width() > 0 && rect.height() > 0) {
+                                MpvNativeBridge.setPropertyString("android-surface-size", "${rect.width()}x${rect.height()}")
+                            }
                             if (isSurfaceAttached) {
                                 MpvNativeBridge.setPropertyString("vo", "gpu")
                             }
+                            rendererDowngradePending = false
                             val req = lastLoadedRequest
                             if (!hasLoadedCurrentFile && !fallbackTriggeredForCurrentLoad && req != null) {
                                 loadResolvedMedia(req)
                             }
                         }
                     } else if (level == "fatal") {
-                        mainHandler.post {
-                            triggerFallbackOnce("MPV GPU fatal error: $trimmed")
+                        // Ignore trailing fatal logs from the just-abandoned gpu-next/libplacebo/vulkan attempt
+                        // while transitioning to vo=gpu + opengl.
+                        val isStaleGpuNextLog = rendererDowngradePending ||
+                            (activeVo == "gpu" && (prefix.contains("gpu-next") || prefix.contains("libplacebo") || prefix.contains("vk") || lower.contains("vulkan")))
+                        if (!isStaleGpuNextLog) {
+                            mainHandler.post {
+                                triggerFallbackOnce("MPV GPU fatal error: $trimmed")
+                            }
                         }
                     }
                 }
@@ -787,12 +809,20 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
     fun setRendererMode(mode: MpvRendererMode, hasVulkanHardware: Boolean) {
         configuredRendererMode = mode
         deviceHasVulkan = hasVulkanHardware
-        rendererDowngradedForSession = false
-        val (vo, gpuApi) = when (mode) {
-            MpvRendererMode.AUTO -> if (hasVulkanHardware) "gpu-next" to "vulkan" else "gpu-next" to "opengl"
-            MpvRendererMode.GPU_NEXT_VULKAN -> "gpu-next" to "vulkan"
-            MpvRendererMode.GPU_NEXT_OPENGL -> "gpu-next" to "opengl"
-            MpvRendererMode.GPU_OPENGL -> "gpu" to "opengl"
+        val forceOpenGl = mode == MpvRendererMode.AUTO &&
+            (rendererDowngradedForSession || PlayerPreferencesManager.isMpvOpenGlFallbackRequired(appContext))
+        if (mode != MpvRendererMode.AUTO) {
+            rendererDowngradedForSession = false
+        }
+        val (vo, gpuApi) = when {
+            forceOpenGl -> "gpu" to "opengl"
+            mode == MpvRendererMode.AUTO -> if (hasVulkanHardware) "gpu-next" to "vulkan" else "gpu-next" to "opengl"
+            mode == MpvRendererMode.GPU_NEXT_VULKAN -> "gpu-next" to "vulkan"
+            mode == MpvRendererMode.GPU_NEXT_OPENGL -> "gpu-next" to "opengl"
+            else -> "gpu" to "opengl"
+        }
+        if (initialized && activeVo == vo && activeGpuApi == gpuApi) {
+            return
         }
         activeVo = vo
         activeGpuApi = gpuApi

@@ -4421,12 +4421,33 @@ class UFMPlayerActivity : AppCompatActivity() {
             ).also { it.initialize(createEngineCallback()) }
         }
 
-        // Always use Standard by default — NEVER auto-probe or auto-enable MPV.
-        // Only run MPV Pro when the user has explicitly selected it (and it is not permanently disabled).
         val effectiveEngine = PlayerPreferencesManager.getEffectiveVideoEngineType(this)
         if (effectiveEngine == VideoEngineType.MPV_PRO) {
             playbackService?.stopForExternalVideoEngine()
-            activateMpvEngineForTrack(trackInfo, overrideStartMs = null)
+            if (PlayerPreferencesManager.isMpvVerifiedSupported(this)) {
+                activateMpvEngineForTrack(trackInfo, overrideStartMs = null)
+            } else {
+                mpvProbeJob = lifecycleScope.launch(Dispatchers.IO) {
+                    val supported = MpvNativeBridge.probeDeviceSupport()
+                    withContext(Dispatchers.Main) {
+                        if (isFinishing || isDestroyed || currentTrackInfo?.path != trackInfo.path) return@withContext
+                        if (supported) {
+                            PlayerPreferencesManager.setMpvDeviceSupport(
+                                this@UFMPlayerActivity,
+                                PlayerPreferencesManager.MPV_SUPPORT_SUPPORTED
+                            )
+                            activateMpvEngineForTrack(trackInfo, overrideStartMs = null)
+                        } else {
+                            PlayerPreferencesManager.setMpvDeviceSupport(
+                                this@UFMPlayerActivity,
+                                PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED
+                            )
+                            playbackService?.externalVideoEngineActive = false
+                            activateStandardEngineForTrack(trackInfo)
+                        }
+                    }
+                }
+            }
         } else {
             playbackService?.externalVideoEngineActive = false
             activateStandardEngineForTrack(trackInfo)
@@ -4463,18 +4484,18 @@ class UFMPlayerActivity : AppCompatActivity() {
             mpvEngine = created
         }
 
+        // Apply renderer & saved preferences before attaching surface so vo initializes once cleanly
+        engine.setRendererMode(PlayerPreferencesManager.getMpvRendererMode(this), deviceHasVulkanHardware())
+        engine.setDecoderMode(overrideDecoderMode ?: PlayerPreferencesManager.getDecoderMode(this))
+        engine.setAspectMode(activeAspectMode)
+        applyAllSavedTuning(engine)
+
         activeEngineType = VideoEngineType.MPV_PRO
         activeVideoEngine = engine
         playerView.visibility = View.GONE
         mpvSurfaceView?.visibility = View.VISIBLE
         mpvSurfaceView?.let { engine.attachSurface(it) }
         updateEngineBadge()
-
-        // Apply saved preferences (or ephemeral software override) before loading
-        engine.setRendererMode(PlayerPreferencesManager.getMpvRendererMode(this), deviceHasVulkanHardware())
-        engine.setDecoderMode(overrideDecoderMode ?: PlayerPreferencesManager.getDecoderMode(this))
-        engine.setAspectMode(activeAspectMode)
-        applyAllSavedTuning(engine)
 
         engineLoadJob = lifecycleScope.launch(Dispatchers.IO) {
             val resumeMs = overrideStartMs ?: resolveResumePositionMs(trackInfo)
@@ -4604,6 +4625,7 @@ class UFMPlayerActivity : AppCompatActivity() {
     }
 
     private fun performEngineSwitch(track: QueueItem, target: VideoEngineType) {
+        trackFallbackState.reset()
         val wasPlaying = if (activeEngineType == VideoEngineType.MPV_PRO) {
             activeVideoEngine?.isPlaying() == true
         } else {
