@@ -8,6 +8,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.content.pm.PackageManager
 import android.media.MediaDataSource
 import android.media.MediaMetadataRetriever
 import android.net.Uri
@@ -36,6 +37,7 @@ import za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode
 import za.kilowatch.ultimatefilemanager.viewer.engine.ErrorCategory
 import za.kilowatch.ultimatefilemanager.viewer.engine.MediaSourceRequest
 import za.kilowatch.ultimatefilemanager.viewer.engine.MpvNativeBridge
+import za.kilowatch.ultimatefilemanager.viewer.engine.MpvRendererMode
 import za.kilowatch.ultimatefilemanager.viewer.engine.MpvVideoEngine
 import za.kilowatch.ultimatefilemanager.viewer.engine.PlaybackControlMath
 import za.kilowatch.ultimatefilemanager.viewer.engine.PlaybackErrorClassifier
@@ -4425,6 +4427,10 @@ class UFMPlayerActivity : AppCompatActivity() {
         }
     }
 
+    private fun deviceHasVulkanHardware(): Boolean {
+        return packageManager.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION)
+    }
+
     private fun cancelPendingMpvProbe() {
         mpvProbeJob?.cancel()
         mpvProbeJob = null
@@ -4459,6 +4465,7 @@ class UFMPlayerActivity : AppCompatActivity() {
         updateEngineBadge()
 
         // Apply saved preferences (or ephemeral software override) before loading
+        engine.setRendererMode(PlayerPreferencesManager.getMpvRendererMode(this), deviceHasVulkanHardware())
         engine.setDecoderMode(overrideDecoderMode ?: PlayerPreferencesManager.getDecoderMode(this))
         engine.setAspectMode(activeAspectMode)
         applyAllSavedTuning(engine)
@@ -4723,12 +4730,19 @@ class UFMPlayerActivity : AppCompatActivity() {
             ).show()
         }
 
+        override fun onSoftwareDecodeFallback(reason: String) {
+            if (isFinishing || isDestroyed) return
+            if (activeEngineType != VideoEngineType.MPV_PRO) return
+            gestureOverlay?.showStatusPill(getString(R.string.player_sw_decode_fallback_toast))
+                ?: Toast.makeText(this@UFMPlayerActivity, getString(R.string.player_sw_decode_fallback_toast), Toast.LENGTH_SHORT).show()
+        }
+
         override fun onEngineFallbackRequired(reason: String) {
             if (isFinishing || isDestroyed) return
             if (activeEngineType != VideoEngineType.MPV_PRO) return
             android.util.Log.e("UFMPlayerActivity", "MPV Pro Engine fallback triggered: $reason")
             val isDeviceUnsupported = mpvEngine?.lastFallbackIndicatesDeviceUnsupported == true ||
-                PlayerPreferencesManager.getMpvDeviceSupport(this@UFMPlayerActivity) == PlayerPreferencesManager.MPV_SUPPORT_UNKNOWN
+                !MpvNativeBridge.isAvailable()
             if (isDeviceUnsupported) {
                 PlayerPreferencesManager.setMpvDeviceSupport(
                     this@UFMPlayerActivity,
@@ -4745,9 +4759,14 @@ class UFMPlayerActivity : AppCompatActivity() {
             }
             if (track != null && !trackFallbackState.standardFallbackAttempted) {
                 trackFallbackState.standardFallbackAttempted = true
+                val fallbackMsg = if (isDeviceUnsupported) {
+                    getString(R.string.player_mpv_unavailable_fallback)
+                } else {
+                    getString(R.string.player_stream_standard_fallback_toast)
+                }
                 Toast.makeText(
                     this@UFMPlayerActivity,
-                    getString(R.string.player_mpv_unavailable_fallback),
+                    fallbackMsg,
                     Toast.LENGTH_LONG
                 ).show()
                 pendingAutoPlayOnTrackStart = true
@@ -5178,6 +5197,7 @@ class UFMPlayerActivity : AppCompatActivity() {
             activeEngine = activeEngineType
             isMpvAvailable = !PlayerPreferencesManager.isMpvPermanentlyUnsupported(this@UFMPlayerActivity)
             activeDecoder = PlayerPreferencesManager.getDecoderMode(this@UFMPlayerActivity)
+            activeRenderer = PlayerPreferencesManager.getMpvRendererMode(this@UFMPlayerActivity)
             activeAspect = activeAspectMode
             currentSpeed = currentEffectiveSpeed()
             abLoopSummary = abSummary
@@ -5197,6 +5217,18 @@ class UFMPlayerActivity : AppCompatActivity() {
                     PlayerPreferencesManager.setDecoderMode(this@UFMPlayerActivity, mode)
                     activeVideoEngine?.setDecoderMode(mode)
                     gestureOverlay?.showStatusPill(mode.name)
+                }
+                override fun onSelectRendererMode(mode: MpvRendererMode) {
+                    PlayerPreferencesManager.setMpvRendererMode(this@UFMPlayerActivity, mode)
+                    gestureOverlay?.showStatusPill(getString(PlayerPreferencesManager.getRendererLabelRes(mode)))
+                    val track = currentTrackInfo
+                    if (activeEngineType == VideoEngineType.MPV_PRO && track != null) {
+                        val wasPlaying = activeVideoEngine?.isPlaying() == true
+                        val currentPos = (activeVideoEngine?.getCurrentPositionMs() ?: 0L).coerceAtLeast(0L)
+                        val currentSpeed = currentEffectiveSpeed()
+                        pendingAutoPlayOnTrackStart = wasPlaying
+                        activateMpvEngineForTrack(track, overrideStartMs = currentPos, initialSpeed = currentSpeed)
+                    }
                 }
                 override fun onSelectAspectMode(mode: AspectMode) = applyAspectMode(mode)
                 override fun onOpenSpeedPicker() = showSpeedSheet()

@@ -20141,6 +20141,25 @@ HW+ (कॉपी)
     <string name="player_decoder_sw">
 सॉफ़्टवेयर
 </string>
+    <string name="player_renderer_mode_title">
+वीडियो रेंडरर
+</string>
+    <string name="player_renderer_auto">Auto</string>
+    <string name="player_renderer_gpu_next_vulkan">
+जीपीयू-नेक्स्ट (वल्कन)
+</string>
+    <string name="player_renderer_gpu_next_opengl">
+जीपीयू-नेक्स्ट (ओपनजीएल)
+</string>
+    <string name="player_renderer_gpu_opengl">
+जीपीयू (ओपनजीएल)
+</string>
+    <string name="player_sw_decode_fallback_toast">
+इस वीडियो के लिए सॉफ़्टवेयर डिकोडिंग पर स्विच किया गया
+</string>
+    <string name="player_stream_standard_fallback_toast">
+इस वीडियो के लिए मानक इंजन का उपयोग करना
+</string>
     <string name="player_aspect_title">
 पहलू अनुपात और फसल
 </string>

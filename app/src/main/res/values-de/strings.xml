@@ -20147,6 +20147,25 @@ HW+ (Kopie)
     <string name="player_decoder_sw">
 Software
 </string>
+    <string name="player_renderer_mode_title">
+Video-Renderer
+</string>
+    <string name="player_renderer_auto">Auto</string>
+    <string name="player_renderer_gpu_next_vulkan">
+gpu-next (Vulkan)
+</string>
+    <string name="player_renderer_gpu_next_opengl">
+gpu-next (OpenGL)
+</string>
+    <string name="player_renderer_gpu_opengl">
+GPU (OpenGL)
+</string>
+    <string name="player_sw_decode_fallback_toast">
+Für dieses Video wurde auf Software-Dekodierung umgestellt
+</string>
+    <string name="player_stream_standard_fallback_toast">
+Für dieses Video wird die Standard-Engine verwendet
+</string>
     <string name="player_aspect_title">
 Seitenverhältnis und Zuschnitt
 </string>

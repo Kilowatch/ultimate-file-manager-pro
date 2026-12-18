@@ -30,6 +30,8 @@ import za.kilowatch.ultimatefilemanager.viewer.UFMPlayerActivity
 import za.kilowatch.ultimatefilemanager.viewer.dialogs.PlaybackHistoryDialog
 import za.kilowatch.ultimatefilemanager.viewer.dialogs.PlayerLayoutCustomizerDialog
 import za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode
+import za.kilowatch.ultimatefilemanager.viewer.engine.MpvNativeBridge
+import za.kilowatch.ultimatefilemanager.viewer.engine.MpvRendererMode
 import za.kilowatch.ultimatefilemanager.viewer.engine.ResumeBehavior
 import za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType
 import za.kilowatch.ultimatefilemanager.viewer.subtitles.SubtitleStyleDialog
@@ -69,6 +71,7 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
     private var txtSubtitleStyleSubtitle: TextView? = null
     private var txtVideoEngineSubtitle: TextView? = null
     private var txtVideoDecoderSubtitle: TextView? = null
+    private var txtVideoRendererSubtitle: TextView? = null
     private var txtResumeBehaviorSubtitle: TextView? = null
 
     override fun attachBaseContext(newBase: Context) {
@@ -255,7 +258,7 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
         findViewById<View>(R.id.cardVideoEngine)?.let { card ->
             txtVideoEngineSubtitle = findViewById(R.id.txtVideoEngineSubtitle)
             card.setOnClickListener {
-                if (PlayerPreferencesManager.isMpvPermanentlyUnsupported(this)) return@setOnClickListener
+                if (isMpvBlockedOnDevice()) return@setOnClickListener
                 val cur = PlayerPreferencesManager.getEffectiveVideoEngineType(this)
                 if (cur == VideoEngineType.MPV_PRO) {
                     PlayerPreferencesManager.setVideoEngineType(this, VideoEngineType.STANDARD)
@@ -297,7 +300,9 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
         findViewById<View>(R.id.cardVideoDecoder)?.let { card ->
             txtVideoDecoderSubtitle = findViewById(R.id.txtVideoDecoderSubtitle)
             card.setOnClickListener {
-                if (PlayerPreferencesManager.isMpvPermanentlyUnsupported(this)) return@setOnClickListener
+                if (isMpvBlockedOnDevice()) {
+                    return@setOnClickListener
+                }
                 val list = DecoderMode.entries
                 val cur = PlayerPreferencesManager.getDecoderMode(this)
                 val next = list[(cur.ordinal + 1) % list.size]
@@ -305,6 +310,21 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
                 updateVideoDecoderSubtitle()
             }
             updateVideoDecoderSubtitle()
+        }
+
+        findViewById<View>(R.id.cardVideoRenderer)?.let { card ->
+            txtVideoRendererSubtitle = findViewById(R.id.txtVideoRendererSubtitle)
+            card.setOnClickListener {
+                if (isMpvBlockedOnDevice()) {
+                    return@setOnClickListener
+                }
+                val list = MpvRendererMode.entries
+                val cur = PlayerPreferencesManager.getMpvRendererMode(this)
+                val next = list[(cur.ordinal + 1) % list.size]
+                PlayerPreferencesManager.setMpvRendererMode(this, next)
+                updateVideoRendererSubtitle()
+            }
+            updateVideoRendererSubtitle()
         }
 
         findViewById<View>(R.id.cardResumeBehavior)?.let { card ->
@@ -516,12 +536,17 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
         txtSubtitleStyleSubtitle?.text = PlayerPreferencesManager.formatSubtitleStyleSummary(this)
     }
 
+    private fun isMpvBlockedOnDevice(): Boolean =
+        PlayerPreferencesManager.isMpvPermanentlyUnsupported(this) && !MpvNativeBridge.isAvailable()
+
     private fun updateVideoEngineSubtitle() {
-        val mpvUnsupported = PlayerPreferencesManager.isMpvPermanentlyUnsupported(this)
+        val mpvUnsupported = isMpvBlockedOnDevice()
         val effectiveEngine = PlayerPreferencesManager.getEffectiveVideoEngineType(this)
+        val showMpvOptions = !mpvUnsupported && effectiveEngine == VideoEngineType.MPV_PRO
         findViewById<View>(R.id.cardVideoEngine)?.visibility = if (mpvUnsupported) View.GONE else View.VISIBLE
-        findViewById<View>(R.id.cardVideoDecoder)?.visibility =
-            if (!mpvUnsupported && effectiveEngine == VideoEngineType.MPV_PRO) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.cardVideoDecoder)?.visibility = if (showMpvOptions) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.dividerVideoRenderer)?.visibility = if (showMpvOptions) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.cardVideoRenderer)?.visibility = if (showMpvOptions) View.VISIBLE else View.GONE
         if (mpvUnsupported) return
         val tv = txtVideoEngineSubtitle ?: return
         tv.text = when (effectiveEngine) {
@@ -538,6 +563,11 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
             DecoderMode.HW_PLUS -> getString(R.string.player_decoder_hw_plus)
             DecoderMode.SW -> getString(R.string.player_decoder_sw)
         }
+    }
+
+    private fun updateVideoRendererSubtitle() {
+        val tv = txtVideoRendererSubtitle ?: return
+        tv.text = getString(PlayerPreferencesManager.getRendererLabelRes(PlayerPreferencesManager.getMpvRendererMode(this)))
     }
 
     private fun updateResumeBehaviorSubtitle() {
@@ -613,6 +643,7 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
             CardIcon(R.id.cardSubtitleStyle, "settings_subtitle_style", R.drawable.ic_subtitles),
             CardIcon(R.id.cardVideoEngine, "media_engine", R.drawable.ic_player_engine),
             CardIcon(R.id.cardVideoDecoder, "media_tuning", R.drawable.ic_player_tuning),
+            CardIcon(R.id.cardVideoRenderer, "media_shaders", R.drawable.ic_player_shaders),
             CardIcon(R.id.cardResumeBehavior, "media_history", R.drawable.ic_player_history),
             CardIcon(R.id.cardPlaybackHistory, "media_history", R.drawable.ic_player_history),
             CardIcon(R.id.cardCustomizePlayerControls, "media_more", R.drawable.ic_player_more)

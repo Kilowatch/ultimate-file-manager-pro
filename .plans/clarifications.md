@@ -1,27 +1,15 @@
-# Clarifications: Reliable Local & Network Video Playback, One-Time MPV Capability Lock & Cascade-Skip Prevention
+# Clarifications: MPV Pro Engine Cross-Device Reliability & Modern Rendering
 
-## Status
-Answers received — ready for `/tasks`
+Confirmed answers to specification and planning ambiguities:
 
-## Questions and Answers
+1. **Vulkan + `shaderc` ABI Packaging:**
+   - **Decision:** Enable Vulkan + `shaderc` in `libplacebo` on **both `arm64-v8a` and `armeabi-v7a`** for all store flavours (Google Play, Amazon, FOSS/F-Droid).
 
-### Business Logic and Edge Cases
-**Q1.** When the one-time MPV capability probe succeeds during the very first video, what should happen to that currently playing video?
-**A:** Switch the 1st video to MPV Pro immediately after the probe succeeds (closes Standard stream first and opens MPV Pro at the current position, preserving playing state — zero concurrent streams, never skipping or pausing).
+2. **In-Player Quick Menu Renderer Selection Behavior:**
+   - **Decision:** Persist the selected `MpvRendererMode` globally in `PlayerPreferencesManager` (matching Engine and Decoder Mode behavior) and **apply immediately** by reloading the current video at the same playback position, speed, and play/pause state.
 
-**Q3.** How should devices that already had the old `mpv_auto_disabled_on_device = true` flag set before this update be handled?
-**A:** Run the new one-time native capability check once after updating (so devices hit by the old transient proxy/connection bug aren't falsely locked out of MPV).
+3. **Per-Stream Automatic Fallback User Notification:**
+   - **Decision:** Show a brief status pill / toast when automatically downgrading to Software decoding (`SW`) or falling back to the `Standard` engine for the current stream (keeping `Vulkan` → `OpenGL` or `HW` → `HW+` silent/seamless unless it fails).
 
-### UI and Layout
-**Q2.** On a device permanently locked to Standard Engine (MPV unsupported), how should Media Player Settings display the Video Playback Engine option?
-**A:** Hide both **Video Playback Engine** and **Video Decoder Mode** rows completely (cleanest for Mobile & TV D-pad).
-
-**Q4.** For the Twin Window Video Player, how should engine selection be exposed?
-**A:** Respect the global engine preference automatically with single-track fallback and error dialog (no extra engine-switcher toolbar button in Twin Window).
-
-## Spec / Plan Impact
-- **`.plans/spec.md`**: No changes required — all 4 answers are fully consistent with FR-01, FR-02, FR-03, FR-03a, FR-11, and FR-12.
-- **`.plans/plan.md`**: Updated the `MPV_SUPPORT_UNKNOWN` probe-success flow in `UFMPlayerActivity` and `TwinWindowPlayerFragment` to reflect **Q1** (sequential close-Standard → resume-MPV-at-currentPos handover immediately after the one-time probe succeeds, with zero concurrent streams and no pause/skip). **Q2**, **Q3**, and **Q4** already matched `plan.md`.
-
-## Confirmed — Ready for /tasks
-All questions are answered and `.plans/plan.md` is synchronized. Ready to proceed to `/tasks`.
+4. **Network Stream Startup Watchdog Tolerance:**
+   - **Decision:** Keep the **6-second** startup watchdog for local files, and allow up to **20 seconds** when network buffering (`paused-for-cache` / `demuxer-cache-duration` / network share) is active before triggering SW/Standard fallback.

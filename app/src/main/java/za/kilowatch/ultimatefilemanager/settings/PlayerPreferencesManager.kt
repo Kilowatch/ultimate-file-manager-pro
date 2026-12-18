@@ -6,6 +6,7 @@ import za.kilowatch.ultimatefilemanager.viewer.engine.AspectMode
 import za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode
 import za.kilowatch.ultimatefilemanager.viewer.engine.EqPreset
 import za.kilowatch.ultimatefilemanager.viewer.engine.HdrToneMappingMode
+import za.kilowatch.ultimatefilemanager.viewer.engine.MpvRendererMode
 import za.kilowatch.ultimatefilemanager.viewer.engine.PictureSettings
 import za.kilowatch.ultimatefilemanager.viewer.engine.ResumeBehavior
 import za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType
@@ -386,6 +387,8 @@ object PlayerPreferencesManager {
     private const val KEY_SHADERS_MANIFEST = "mpv_shaders_manifest"
     const val KEY_MPV_AUTO_DISABLED_ON_DEVICE = "mpv_auto_disabled_on_device"
     const val KEY_MPV_DEVICE_SUPPORT = "mpv_device_support_v2"
+    const val KEY_MPV_SUPPORT_VERSION = "mpv_support_version"
+    const val KEY_MPV_RENDERER_MODE = "mpv_renderer_mode"
     private const val KEY_LYRICS_ENABLED = "player_lyrics_enabled"
     private const val KEY_LYRICS_TEXT_SIZE = "player_lyrics_text_size"
     private const val KEY_LYRICS_OFFSET_MS = "player_lyrics_offset_ms"
@@ -394,6 +397,7 @@ object PlayerPreferencesManager {
     const val MPV_SUPPORT_UNSUPPORTED = -1
     const val MPV_SUPPORT_UNKNOWN = 0
     const val MPV_SUPPORT_SUPPORTED = 1
+    const val CURRENT_MPV_SUPPORT_VERSION = 2
 
     const val LYRICS_SIZE_SMALL = 0
     const val LYRICS_SIZE_MEDIUM = 1
@@ -402,8 +406,19 @@ object PlayerPreferencesManager {
     val HOLD_SPEED_OPTIONS = floatArrayOf(1.5f, 2.0f, 2.5f, 3.0f)
 
     fun getMpvDeviceSupport(context: Context): Int {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getInt(KEY_MPV_DEVICE_SUPPORT, MPV_SUPPORT_UNKNOWN)
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val raw = prefs.getInt(KEY_MPV_DEVICE_SUPPORT, MPV_SUPPORT_UNKNOWN)
+        val version = prefs.getInt(KEY_MPV_SUPPORT_VERSION, 1)
+        // Auto-heal devices falsely locked out in v2.3.3 before FFmpeg MediaCodec JNI was enabled
+        if (raw == MPV_SUPPORT_UNSUPPORTED && version < CURRENT_MPV_SUPPORT_VERSION) {
+            prefs.edit()
+                .putInt(KEY_MPV_DEVICE_SUPPORT, MPV_SUPPORT_UNKNOWN)
+                .putBoolean(KEY_MPV_AUTO_DISABLED_ON_DEVICE, false)
+                .putInt(KEY_MPV_SUPPORT_VERSION, CURRENT_MPV_SUPPORT_VERSION)
+                .apply()
+            return MPV_SUPPORT_UNKNOWN
+        }
+        return raw
     }
 
     fun setMpvDeviceSupport(context: Context, supportState: Int) {
@@ -413,11 +428,13 @@ object PlayerPreferencesManager {
                 supportState == MPV_SUPPORT_SUPPORTED
         ) { "Invalid MPV support state: $supportState" }
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val editor = prefs.edit().putInt(KEY_MPV_DEVICE_SUPPORT, supportState)
+        val editor = prefs.edit()
+            .putInt(KEY_MPV_DEVICE_SUPPORT, supportState)
+            .putInt(KEY_MPV_SUPPORT_VERSION, CURRENT_MPV_SUPPORT_VERSION)
         if (supportState == MPV_SUPPORT_UNSUPPORTED) {
             editor.putBoolean(KEY_MPV_AUTO_DISABLED_ON_DEVICE, true)
             editor.putString(KEY_VIDEO_ENGINE_TYPE, VideoEngineType.STANDARD.value)
-        } else if (supportState == MPV_SUPPORT_SUPPORTED) {
+        } else if (supportState == MPV_SUPPORT_SUPPORTED || supportState == MPV_SUPPORT_UNKNOWN) {
             editor.putBoolean(KEY_MPV_AUTO_DISABLED_ON_DEVICE, false)
         }
         editor.apply()
@@ -485,6 +502,24 @@ object PlayerPreferencesManager {
     fun setDecoderMode(context: Context, mode: DecoderMode) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putString(KEY_DECODER_MODE, mode.value).apply()
+    }
+
+    fun getMpvRendererMode(context: Context): MpvRendererMode {
+        val v = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_MPV_RENDERER_MODE, MpvRendererMode.AUTO.value)
+        return MpvRendererMode.fromValue(v)
+    }
+
+    fun setMpvRendererMode(context: Context, mode: MpvRendererMode) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_MPV_RENDERER_MODE, mode.value).apply()
+    }
+
+    fun getRendererLabelRes(mode: MpvRendererMode): Int = when (mode) {
+        MpvRendererMode.AUTO -> R.string.player_renderer_auto
+        MpvRendererMode.GPU_NEXT_VULKAN -> R.string.player_renderer_gpu_next_vulkan
+        MpvRendererMode.GPU_NEXT_OPENGL -> R.string.player_renderer_gpu_next_opengl
+        MpvRendererMode.GPU_OPENGL -> R.string.player_renderer_gpu_opengl
     }
 
     fun getResumeBehavior(context: Context): ResumeBehavior {

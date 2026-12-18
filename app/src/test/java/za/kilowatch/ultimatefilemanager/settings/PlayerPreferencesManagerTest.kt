@@ -8,6 +8,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import za.kilowatch.ultimatefilemanager.viewer.engine.MpvRendererMode
 import za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType
 
 @RunWith(RobolectricTestRunner::class)
@@ -114,8 +115,8 @@ class PlayerPreferencesManagerTest {
     }
 
     @Test
-    fun testVideoEngineTypeDefaultsToAuto() {
-        assertEquals(VideoEngineType.AUTO, PlayerPreferencesManager.getVideoEngineType(context))
+    fun testVideoEngineTypeDefaultsToStandard() {
+        assertEquals(VideoEngineType.STANDARD, PlayerPreferencesManager.getVideoEngineType(context))
         assertEquals(VideoEngineType.AUTO, VideoEngineType.fromValue("auto"))
         assertEquals(VideoEngineType.MPV_PRO, VideoEngineType.fromValue("mpv_pro"))
         assertEquals(VideoEngineType.STANDARD, VideoEngineType.fromValue("standard"))
@@ -124,28 +125,48 @@ class PlayerPreferencesManagerTest {
     }
 
     @Test
-    fun testVideoEngineTypePersistenceAndAutoDisabledFlag() {
-        assertFalse(PlayerPreferencesManager.isMpvAutoDisabledOnDevice(context))
-        PlayerPreferencesManager.setMpvAutoDisabledOnDevice(context, true)
-        assertTrue(PlayerPreferencesManager.isMpvAutoDisabledOnDevice(context))
-
-        // Selecting STANDARD or AUTO keeps device-unsupported memory intact
-        PlayerPreferencesManager.setVideoEngineType(context, VideoEngineType.STANDARD)
-        assertEquals(VideoEngineType.STANDARD, PlayerPreferencesManager.getVideoEngineType(context))
-        assertTrue(PlayerPreferencesManager.isMpvAutoDisabledOnDevice(context))
-
-        PlayerPreferencesManager.setVideoEngineType(context, VideoEngineType.AUTO)
-        assertEquals(VideoEngineType.AUTO, PlayerPreferencesManager.getVideoEngineType(context))
-        assertTrue(PlayerPreferencesManager.isMpvAutoDisabledOnDevice(context))
-
-        // Explicitly selecting MPV_PRO clears the unsupported-device flag for manual retry
+    fun testVideoEngineTypePersistenceAndDeviceSupportFlag() {
+        assertFalse(PlayerPreferencesManager.isMpvPermanentlyUnsupported(context))
         PlayerPreferencesManager.setVideoEngineType(context, VideoEngineType.MPV_PRO)
         assertEquals(VideoEngineType.MPV_PRO, PlayerPreferencesManager.getVideoEngineType(context))
-        assertFalse(PlayerPreferencesManager.isMpvAutoDisabledOnDevice(context))
 
-        PlayerPreferencesManager.setMpvAutoDisabledOnDevice(context, true)
-        assertTrue(PlayerPreferencesManager.isMpvAutoDisabledOnDevice(context))
-        PlayerPreferencesManager.setMpvAutoDisabledOnDevice(context, false)
-        assertFalse(PlayerPreferencesManager.isMpvAutoDisabledOnDevice(context))
+        // Marking unsupported clamps effective engine to STANDARD
+        PlayerPreferencesManager.setMpvDeviceSupport(context, PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED)
+        assertTrue(PlayerPreferencesManager.isMpvPermanentlyUnsupported(context))
+        assertEquals(VideoEngineType.STANDARD, PlayerPreferencesManager.getVideoEngineType(context))
+
+        // Clearing back to UNKNOWN / SUPPORTED allows MPV_PRO again
+        PlayerPreferencesManager.setMpvDeviceSupport(context, PlayerPreferencesManager.MPV_SUPPORT_SUPPORTED)
+        assertFalse(PlayerPreferencesManager.isMpvPermanentlyUnsupported(context))
+        PlayerPreferencesManager.setVideoEngineType(context, VideoEngineType.MPV_PRO)
+        assertEquals(VideoEngineType.MPV_PRO, PlayerPreferencesManager.getVideoEngineType(context))
+    }
+
+    @Test
+    fun testMpvV233UnsupportedFlagAutoHealsOnUpgrade() {
+        val prefs = context.getSharedPreferences("ufm_player_prefs", Context.MODE_PRIVATE)
+        prefs.edit()
+            .putInt(PlayerPreferencesManager.KEY_MPV_DEVICE_SUPPORT, PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED)
+            .putBoolean(PlayerPreferencesManager.KEY_MPV_AUTO_DISABLED_ON_DEVICE, true)
+            .remove(PlayerPreferencesManager.KEY_MPV_SUPPORT_VERSION)
+            .commit()
+
+        assertEquals(PlayerPreferencesManager.MPV_SUPPORT_UNKNOWN, PlayerPreferencesManager.getMpvDeviceSupport(context))
+        assertFalse(PlayerPreferencesManager.isMpvPermanentlyUnsupported(context))
+        assertEquals(
+            PlayerPreferencesManager.CURRENT_MPV_SUPPORT_VERSION,
+            prefs.getInt(PlayerPreferencesManager.KEY_MPV_SUPPORT_VERSION, 0)
+        )
+    }
+
+    @Test
+    fun testMpvRendererModeDefaultAndPersistence() {
+        assertEquals(MpvRendererMode.AUTO, PlayerPreferencesManager.getMpvRendererMode(context))
+        for (mode in MpvRendererMode.entries) {
+            PlayerPreferencesManager.setMpvRendererMode(context, mode)
+            assertEquals(mode, PlayerPreferencesManager.getMpvRendererMode(context))
+            assertEquals(mode, MpvRendererMode.fromValue(mode.value))
+        }
+        assertEquals(MpvRendererMode.AUTO, MpvRendererMode.fromValue("unknown_renderer"))
     }
 }

@@ -20166,6 +20166,25 @@ MPV برو
     <string name="player_decoder_sw">
 برمجة
 </string>
+    <string name="player_renderer_mode_title">
+عارض الفيديو
+</string>
+    <string name="player_renderer_auto">Auto</string>
+    <string name="player_renderer_gpu_next_vulkan">
+GPU التالي (فولكان)
+</string>
+    <string name="player_renderer_gpu_next_opengl">
+وحدة معالجة الرسومات التالية (OpenGL)
+</string>
+    <string name="player_renderer_gpu_opengl">
+وحدة معالجة الرسومات (برنامج OpenGL)
+</string>
+    <string name="player_sw_decode_fallback_toast">
+تم التبديل إلى فك تشفير البرامج لهذا الفيديو
+</string>
+    <string name="player_stream_standard_fallback_toast">
+استخدام المحرك القياسي لهذا الفيديو
+</string>
     <string name="player_aspect_title">
 نسبة الارتفاع والمحاصيل
 </string>

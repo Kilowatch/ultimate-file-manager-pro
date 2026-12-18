@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.3.3] — 2026-12-15
 
+### Added
+- **MPV Pro Cross-Device MediaCodec, `gpu-next` + Vulkan Rendering & Auto-Heal (`build_ffmpeg.sh`, `build_mpv_android.sh`, `VideoPlaybackEngine`, `MpvRendererMode`, `MpvVideoEngine`, `PlayerPreferencesManager`, `SettingsBackupManager`, `MediaPlayerSettingsActivity`, `PlayerQuickMenuDialog`, `UFMPlayerActivity`, `activity_media_player_settings*.xml`)**:
+  - Rebuilt FFmpeg 8.1.2 with `--enable-jni`, `--enable-mediacodec`, MediaCodec hardware decoders (`h264_mediacodec`, `hevc_mediacodec`, `vp8_mediacodec`, `vp9_mediacodec`, `av1_mediacodec`, `mpeg4_mediacodec`, `mpeg2_mediacodec`), Annex-B bitstream filters, Android API 26 target, and 16 KB ELF page alignment (`-Wl,-z,max-page-size=16384`).
+  - Rebuilt `libplacebo` + `libmpv` with Vulkan (`-Dvulkan=enabled`) and static NDK `shaderc` (`-Dshaderc=enabled`) alongside OpenGL ES on both `arm64-v8a` and `armeabi-v7a`, enabling `gpu-next` + Vulkan + Anime4K/GLSL shaders.
+  - Added selectable **Video Renderer** (`Auto`, `gpu-next (Vulkan)`, `gpu-next (OpenGL)`, `gpu (OpenGL)`) in Media Player Settings (Mobile + Android TV) and the in-player Quick Menu (`MpvRendererMode`, persisted in `PlayerPreferencesManager` and `SettingsBackupManager`).
+  - Removed the permanent device lockout on `vd/warn` (`Unsupported hwdec`) and per-stream errors, added `KEY_MPV_SUPPORT_VERSION` (`v2`) auto-heal migration so devices locked out in v2.3.3 regain MPV Pro on upgrade, and implemented a per-stream fallback chain (`gpu-next`/Vulkan → `gpu`/OpenGL ES, `HW`/`HW+` → `SW` → `Standard` for the current stream only) with a 20s network-buffering watchdog tolerance and status pill notifications.
+
 ### Changed
 - **Image Editor Modal Tool Workflow, Image-Anchored Layers & Multi-Level Undo (`ImageViewerActivity`, `SlideShowActivity`, `ImageViewerEditState`, `ImageEditModels`, `DrawingOverlayView`, `ImageSaveHelper`, `DrawStyleBarController`, `ImageEditDiscardDialog`, `activity_image_viewer*.xml`, `activity_slideshow*.xml`, `layout_draw_style_bar*.xml`, `dialog_discard_tool_edits*.xml`)**:
   - Entering **Edit** mode hides the Edit button and places an **Exit / Done** button at the far right of the toolbar; selecting **Draw**, **Crop**, or **Text** isolates that tool (hiding sibling tools, Rotate, Save, and Exit), highlights the active tool in **green**, and displays contextual **Undo**, **Cancel**, and far-right **Done** controls.

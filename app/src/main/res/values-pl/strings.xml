@@ -7975,6 +7975,25 @@ HW+ (Kopia)
     <string name="player_decoder_sw">
 Oprogramowanie
 </string>
+    <string name="player_renderer_mode_title">
+Renderer wideo
+</string>
+    <string name="player_renderer_auto">Auto</string>
+    <string name="player_renderer_gpu_next_vulkan">
+gpu-next (Vulkan)
+</string>
+    <string name="player_renderer_gpu_next_opengl">
+gpu-next (OpenGL)
+</string>
+    <string name="player_renderer_gpu_opengl">
+GPU (OpenGL)
+</string>
+    <string name="player_sw_decode_fallback_toast">
+W przypadku tego filmu przełączono na dekodowanie programowe
+</string>
+    <string name="player_stream_standard_fallback_toast">
+W tym filmie użyto standardowego silnika
+</string>
     <string name="player_aspect_title">
 Proporcje i kadrowanie
 </string>

@@ -20164,6 +20164,25 @@ HW+ (Копіювати)
     <string name="player_decoder_sw">
 програмне забезпечення
 </string>
+    <string name="player_renderer_mode_title">
+Рендерер відео
+</string>
+    <string name="player_renderer_auto">Auto</string>
+    <string name="player_renderer_gpu_next_vulkan">
+gpu-next (Вулкан)
+</string>
+    <string name="player_renderer_gpu_next_opengl">
+gpu-next (OpenGL)
+</string>
+    <string name="player_renderer_gpu_opengl">
+gpu (OpenGL)
+</string>
+    <string name="player_sw_decode_fallback_toast">
+Переключено на програмне декодування для цього відео
+</string>
+    <string name="player_stream_standard_fallback_toast">
+Використання стандартної системи для цього відео
+</string>
     <string name="player_aspect_title">
 Співвідношення сторін і кадрування
 </string>

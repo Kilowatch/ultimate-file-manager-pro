@@ -404,7 +404,8 @@ object SettingsBackupManager {
                             // Never export device-local MPV hardware capability flags across devices
                             if (item.id == "ufm_player_prefs" &&
                                 (k == PlayerPreferencesManager.KEY_MPV_AUTO_DISABLED_ON_DEVICE ||
-                                    k == PlayerPreferencesManager.KEY_MPV_DEVICE_SUPPORT)
+                                    k == PlayerPreferencesManager.KEY_MPV_DEVICE_SUPPORT ||
+                                    k == PlayerPreferencesManager.KEY_MPV_SUPPORT_VERSION)
                             ) continue
                             when (v) {
                                 is Int -> fileObj.put(k, v)
@@ -837,7 +838,8 @@ object SettingsBackupManager {
                                 // Device-local hardware capability flags must not transfer across devices on restore
                                 if (prefsName == "ufm_player_prefs" &&
                                     (k == PlayerPreferencesManager.KEY_MPV_AUTO_DISABLED_ON_DEVICE ||
-                                        k == PlayerPreferencesManager.KEY_MPV_DEVICE_SUPPORT)
+                                        k == PlayerPreferencesManager.KEY_MPV_DEVICE_SUPPORT ||
+                                        k == PlayerPreferencesManager.KEY_MPV_SUPPORT_VERSION)
                                 ) continue
                                 when (val v = fileObj.get(k)) {
                                     is Int -> editor.putInt(k, v)

@@ -20165,6 +20165,25 @@ HW+（コピー）
     <string name="player_decoder_sw">
 ソフトウェア
 </string>
+    <string name="player_renderer_mode_title">
+ビデオレンダラー
+</string>
+    <string name="player_renderer_auto">Auto</string>
+    <string name="player_renderer_gpu_next_vulkan">
+GPU-next (Vulkan)
+</string>
+    <string name="player_renderer_gpu_next_opengl">
+GPUネクスト（OpenGL）
+</string>
+    <string name="player_renderer_gpu_opengl">
+GPU (OpenGL)
+</string>
+    <string name="player_sw_decode_fallback_toast">
+このビデオはソフトウェア デコードに切り替えました
+</string>
+    <string name="player_stream_standard_fallback_toast">
+このビデオには標準エンジンを使用しています
+</string>
     <string name="player_aspect_title">
 アスペクト比とクロップ
 </string>

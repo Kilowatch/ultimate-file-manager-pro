@@ -20164,6 +20164,25 @@ Donanım+ (Kopyalama)
     <string name="player_decoder_sw">
 Yazılım
 </string>
+    <string name="player_renderer_mode_title">
+Video Oluşturucu
+</string>
+    <string name="player_renderer_auto">Auto</string>
+    <string name="player_renderer_gpu_next_vulkan">
+GPU-sonraki (Vulkan)
+</string>
+    <string name="player_renderer_gpu_next_opengl">
+gpu-sonraki (OpenGL)
+</string>
+    <string name="player_renderer_gpu_opengl">
+grafik işlemcisi (OpenGL)
+</string>
+    <string name="player_sw_decode_fallback_toast">
+Bu video için Yazılım kod çözme moduna geçildi
+</string>
+    <string name="player_stream_standard_fallback_toast">
+Bu video için Standard Engine kullanılıyor
+</string>
     <string name="player_aspect_title">
 En Boy Oranı ve Kırpma
 </string>

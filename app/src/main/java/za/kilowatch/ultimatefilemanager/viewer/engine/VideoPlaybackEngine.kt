@@ -27,6 +27,18 @@ enum class DecoderMode(val value: String) {
     }
 }
 
+enum class MpvRendererMode(val value: String) {
+    AUTO("auto"),
+    GPU_NEXT_VULKAN("gpu_next_vulkan"),
+    GPU_NEXT_OPENGL("gpu_next_opengl"),
+    GPU_OPENGL("gpu_opengl");
+
+    companion object {
+        fun fromValue(value: String?): MpvRendererMode =
+            entries.firstOrNull { it.value == value } ?: AUTO
+    }
+}
+
 enum class ResumeBehavior(val value: String) {
     ALWAYS("always"),
     ASK("ask"),
@@ -232,6 +244,7 @@ interface VideoPlaybackEngine {
         fun onChaptersUpdated(chapters: List<ChapterInfo>) {}
         fun onPlaybackEnded() {}
         fun onError(message: String) {}
+        fun onSoftwareDecodeFallback(reason: String) {}
         fun onEngineFallbackRequired(reason: String) {}
         fun onShaderError(shaderMessage: String) {}
     }

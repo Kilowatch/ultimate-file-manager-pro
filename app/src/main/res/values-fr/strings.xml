@@ -20140,6 +20140,25 @@ HW+ (Copie)
     <string name="player_decoder_sw">
 Logiciel
 </string>
+    <string name="player_renderer_mode_title">
+Moteur de rendu vidéo
+</string>
+    <string name="player_renderer_auto">Auto</string>
+    <string name="player_renderer_gpu_next_vulkan">
+gpu-next (Vulkan)
+</string>
+    <string name="player_renderer_gpu_next_opengl">
+GPU-next (OpenGL)
+</string>
+    <string name="player_renderer_gpu_opengl">
+GPU (OpenGL)
+</string>
+    <string name="player_sw_decode_fallback_toast">
+Passé au décodage logiciel pour cette vidéo
+</string>
+    <string name="player_stream_standard_fallback_toast">
+Utilisation du moteur standard pour cette vidéo
+</string>
     <string name="player_aspect_title">
 Rapport hauteur/largeur et recadrage
 </string>

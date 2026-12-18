@@ -20164,6 +20164,25 @@ HW+ (Salinan)
     <string name="player_decoder_sw">
 Perangkat lunak
 </string>
+    <string name="player_renderer_mode_title">
+Perender Video
+</string>
+    <string name="player_renderer_auto">Auto</string>
+    <string name="player_renderer_gpu_next_vulkan">
+gpu-selanjutnya (Vulkan)
+</string>
+    <string name="player_renderer_gpu_next_opengl">
+GPU-berikutnya (OpenGL)
+</string>
+    <string name="player_renderer_gpu_opengl">
+gpu (OpenGL)
+</string>
+    <string name="player_sw_decode_fallback_toast">
+Beralih ke Dekode perangkat lunak untuk video ini
+</string>
+    <string name="player_stream_standard_fallback_toast">
+Menggunakan Mesin Standar untuk video ini
+</string>
     <string name="player_aspect_title">
 Rasio Aspek &amp; Pangkas
 </string>

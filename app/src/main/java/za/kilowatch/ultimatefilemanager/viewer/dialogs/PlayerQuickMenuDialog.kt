@@ -4,6 +4,7 @@ import android.widget.LinearLayout
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.viewer.engine.AspectMode
 import za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode
+import za.kilowatch.ultimatefilemanager.viewer.engine.MpvRendererMode
 import za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType
 
 /**
@@ -14,6 +15,7 @@ class PlayerQuickMenuDialog : BasePlayerPanelDialog() {
     interface Listener {
         fun onSwitchEngine(target: VideoEngineType)
         fun onSelectDecoderMode(mode: DecoderMode)
+        fun onSelectRendererMode(mode: MpvRendererMode)
         fun onSelectAspectMode(mode: AspectMode)
         fun onOpenSpeedPicker()
         fun onToggleAbLoop()
@@ -38,6 +40,7 @@ class PlayerQuickMenuDialog : BasePlayerPanelDialog() {
     var activeEngine: VideoEngineType = VideoEngineType.MPV_PRO
     var isMpvAvailable: Boolean = true
     var activeDecoder: DecoderMode = DecoderMode.AUTO
+    var activeRenderer: MpvRendererMode = MpvRendererMode.AUTO
     var activeAspect: AspectMode = AspectMode.FIT
     var currentSpeed: Float = 1.0f
     var abLoopSummary: String? = null
@@ -82,6 +85,18 @@ class PlayerQuickMenuDialog : BasePlayerPanelDialog() {
             )
             addChipRow(container, decoders.map { it.second to (it.first == activeDecoder) }) { idx ->
                 listener?.onSelectDecoderMode(decoders[idx].first)
+                dismiss()
+            }
+
+            addSectionHeader(container, getString(R.string.player_renderer_mode_title))
+            val renderers = listOf(
+                MpvRendererMode.AUTO to getString(R.string.player_renderer_auto),
+                MpvRendererMode.GPU_NEXT_VULKAN to getString(R.string.player_renderer_gpu_next_vulkan),
+                MpvRendererMode.GPU_NEXT_OPENGL to getString(R.string.player_renderer_gpu_next_opengl),
+                MpvRendererMode.GPU_OPENGL to getString(R.string.player_renderer_gpu_opengl)
+            )
+            addChipRow(container, renderers.map { it.second to (it.first == activeRenderer) }) { idx ->
+                listener?.onSelectRendererMode(renderers[idx].first)
                 dismiss()
             }
         }

@@ -20163,6 +20163,25 @@ MPV Pro 引擎在此设备上不可用 — 使用标准引擎
     <string name="player_decoder_sw">
 软件
 </string>
+    <string name="player_renderer_mode_title">
+视频渲染器
+</string>
+    <string name="player_renderer_auto">Auto</string>
+    <string name="player_renderer_gpu_next_vulkan">
+GPU 下一个 (Vulkan)
+</string>
+    <string name="player_renderer_gpu_next_opengl">
+GPU-下一个 (OpenGL)
+</string>
+    <string name="player_renderer_gpu_opengl">
+图形处理器（OpenGL）
+</string>
+    <string name="player_sw_decode_fallback_toast">
+已切换至该视频的软件解码
+</string>
+    <string name="player_stream_standard_fallback_toast">
+该视频使用标准引擎
+</string>
     <string name="player_aspect_title">
 纵横比和裁剪
 </string>

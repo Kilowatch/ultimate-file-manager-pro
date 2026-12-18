@@ -7114,6 +7114,13 @@
     <string name="player_decoder_hw">HW (MediaCodec)</string>
     <string name="player_decoder_hw_plus">HW+ (Copy)</string>
     <string name="player_decoder_sw">Software</string>
+    <string name="player_renderer_mode_title">Video Renderer</string>
+    <string name="player_renderer_auto">Auto</string>
+    <string name="player_renderer_gpu_next_vulkan">gpu-next (Vulkan)</string>
+    <string name="player_renderer_gpu_next_opengl">gpu-next (OpenGL)</string>
+    <string name="player_renderer_gpu_opengl">gpu (OpenGL)</string>
+    <string name="player_sw_decode_fallback_toast">Switched to Software decoding for this video</string>
+    <string name="player_stream_standard_fallback_toast">Using Standard Engine for this video</string>
     <string name="player_aspect_title">Aspect Ratio &amp; Crop</string>
     <string name="player_aspect_fit">Fit</string>
     <string name="player_aspect_fill">Fill / Crop</string>

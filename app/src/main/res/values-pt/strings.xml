@@ -20163,6 +20163,25 @@ HW+ (Cópia)
     <string name="player_decoder_sw">
 Programas
 </string>
+    <string name="player_renderer_mode_title">
+Renderizador de vídeo
+</string>
+    <string name="player_renderer_auto">Auto</string>
+    <string name="player_renderer_gpu_next_vulkan">
+GPU-próximo (Vulkan)
+</string>
+    <string name="player_renderer_gpu_next_opengl">
+gpu-next (OpenGL)
+</string>
+    <string name="player_renderer_gpu_opengl">
+GPU (OpenGL)
+</string>
+    <string name="player_sw_decode_fallback_toast">
+Mudou para decodificação de software para este vídeo
+</string>
+    <string name="player_stream_standard_fallback_toast">
+Usando o Standard Engine para este vídeo
+</string>
     <string name="player_aspect_title">
 Proporção e corte
 </string>

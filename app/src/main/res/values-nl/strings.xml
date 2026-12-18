@@ -19858,6 +19858,25 @@ HW+ (kopie)
     <string name="player_decoder_sw">
 Software
 </string>
+    <string name="player_renderer_mode_title">
+Videorenderer
+</string>
+    <string name="player_renderer_auto">Auto</string>
+    <string name="player_renderer_gpu_next_vulkan">
+gpu-volgende (Vulkan)
+</string>
+    <string name="player_renderer_gpu_next_opengl">
+gpu-volgende (OpenGL)
+</string>
+    <string name="player_renderer_gpu_opengl">
+GPU (OpenGL)
+</string>
+    <string name="player_sw_decode_fallback_toast">
+Voor deze video is overgeschakeld naar softwaredecodering
+</string>
+    <string name="player_stream_standard_fallback_toast">
+Gebruik Standard Engine voor deze video
+</string>
     <string name="player_aspect_title">
 Beeldverhouding en bijsnijden
 </string>

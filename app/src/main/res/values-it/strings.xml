@@ -20114,6 +20114,25 @@ HW+ (Copia)
     <string name="player_decoder_sw">
 Software
 </string>
+    <string name="player_renderer_mode_title">
+Rendering video
+</string>
+    <string name="player_renderer_auto">Auto</string>
+    <string name="player_renderer_gpu_next_vulkan">
+GPU-successivo (Vulkan)
+</string>
+    <string name="player_renderer_gpu_next_opengl">
+GPU-successivo (OpenGL)
+</string>
+    <string name="player_renderer_gpu_opengl">
+GPU (OpenGL)
+</string>
+    <string name="player_sw_decode_fallback_toast">
+Passato alla decodifica software per questo video
+</string>
+    <string name="player_stream_standard_fallback_toast">
+Utilizzo del motore standard per questo video
+</string>
     <string name="player_aspect_title">
 Proporzioni e ritaglio
 </string>

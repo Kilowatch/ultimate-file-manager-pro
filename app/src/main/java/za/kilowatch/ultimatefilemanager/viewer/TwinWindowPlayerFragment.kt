@@ -618,7 +618,7 @@ class TwinWindowPlayerFragment : Fragment() {
                 val resumePos = engine.getCurrentPositionMs().coerceAtLeast(0L)
                 context?.let { safeCtx ->
                     if (engine.lastFallbackIndicatesDeviceUnsupported ||
-                        PlayerPreferencesManager.getMpvDeviceSupport(safeCtx) == PlayerPreferencesManager.MPV_SUPPORT_UNKNOWN
+                        !za.kilowatch.ultimatefilemanager.viewer.engine.MpvNativeBridge.isAvailable()
                     ) {
                         PlayerPreferencesManager.setMpvDeviceSupport(
                             safeCtx,
@@ -644,6 +644,8 @@ class TwinWindowPlayerFragment : Fragment() {
         mpvEngine = engine
         usingMpvEngine = true
         engine.attachSurface(surface)
+        val hasVulkan = ctx.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_VULKAN_HARDWARE_VERSION)
+        engine.setRendererMode(PlayerPreferencesManager.getMpvRendererMode(ctx), hasVulkan)
         engine.setDecoderMode(PlayerPreferencesManager.getDecoderMode(ctx))
         if (startMuted || isMuted) {
             engine.setMuted(true)
