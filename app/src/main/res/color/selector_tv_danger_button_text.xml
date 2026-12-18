@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Light Mode focused on ?attr/ufmDenied (#C62828): white gives 5.62:1 contrast -->
+    <item android:color="@android:color/white" android:state_focused="true" />
+    <item android:color="@android:color/white" android:state_pressed="true" />
+    <item android:color="@color/tv_text_primary" />
+</selector>

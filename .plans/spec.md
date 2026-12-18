@@ -1,75 +1,76 @@
-# Specification: Granular List Item Metadata Visibility Options
+# Specification: Recycle Bin Undo, Storage Analyzer Light Mode Fixes & Custom Minimum Size Units (Issue #90)
 
 ## Overview
-Users want fine-grained control over the metadata displayed beneath folder and file names in browsers (Issue #88). Today, folder subtitles show item count, size, and last modified date together, and file subtitles show size and last modified date together with no way to hide individual fields. This feature introduces five independent visibility toggles—three for folders (item count, size, last modified) and two for files (size, last modified)—so users can tailor list and grid readability on both Mobile and Android TV.
+Addresses the three user-reported items from [GitHub issue #90](https://github.com/Kilowatch/ultimate-file-manager-pro/issues/90):
+1. Provide a quick **Undo** action immediately after moving files or folders to the Recycle Bin so accidental deletions can be reversed in one tap or remote press.
+2. Resolve **Light Mode** visual contrast and surface bugs in **Storage Analyzer**, including the reported storage selector rendering with a dark background and unreadable dark text, plus an audit of all Storage Analyzer screens and dialogs.
+3. Update the **Custom Minimum Size** unit selector in Storage Analyzer to offer **KB, MB, GB** instead of **MB, GB, TB**.
 
 ## Platform & Flavour Scope
 - **Platforms:** Both (Mobile and Android TV)
-- **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid)
-- **Browser Modes:** All (Standalone, Tabbed, and Twin Window; both Local/SAF and Network/Cloud storage browsers)
+- **Store Flavours:** All (Google Play, Amazon Appstore, FOSS / F-Droid)
+- **Browser Modes (if applicable):** Standalone, Tabbed, and Twin Window (plus Storage Analyzer)
 
 ## User Stories
-- As a power user browsing crowded directories, I want to hide individual metadata segments (such as item count, size, or last modified date) separately for folders and files so that my file lists stay clean and scannable.
-- As a user on a smaller screen or TV, I want to keep size visible on files while hiding folder item counts or dates so that the most useful information fits without truncation.
-- As a user switching between view styles, I want my metadata visibility choices to apply consistently across List, Compact, Detailed, and Grid views that show metadata subtitles.
-- As a user switching devices or reinstalling, I want my visibility preferences included in Settings Backup & Restore so that I do not have to reconfigure them.
-- As an Android TV user navigating with a D-pad, I want every visibility toggle in Settings and in-browser View Options to clearly show focus, checked/selected state, and remain legible when unfocused.
+- As a user who just moved one or more files or folders to the Recycle Bin, I want an immediate **Undo** action so that I can restore them to their original location without leaving the current screen.
+- As a Light Mode user opening Storage Analyzer, I want the storage selector and every tab, chip, card, dropdown, and dialog to render with readable text and appropriate light surfaces so that I can navigate and read information comfortably.
+- As a user filtering duplicates or large files by a custom minimum size in Storage Analyzer, I want to specify sizes in **KB**, **MB**, or **GB** (instead of **TB**) so that I can target small files accurately without manual decimal conversion.
+- As an Android TV user, I want all interactive controls affected by these changes (including the Undo action and Storage Analyzer dialogs/selectors) to respect standard TV focus, selection, and unfocused readability rules so that I can operate them reliably with a D-pad.
 
 ## Functional Requirements
-- **FR-01 — Five Independent Toggles:** Provide five separate boolean visibility preferences, each defaulting to **ON** (enabled) to preserve current behavior for existing and new users:
-  1. **Folders — Show Item Count** (e.g., `4 items`)
-  2. **Folders — Show Size** (e.g., `222 MB`)
-  3. **Folders — Show Last Modified** (e.g., `Dec 04, 2026` or `9h ago`)
-  4. **Files — Show Size**
-  5. **Files — Show Last Modified**
-- **FR-02 — Dynamic Separator Formatting:** Metadata segments must be joined cleanly with the existing separator (e.g., `·`) only between **visible** segments. No leading separators, trailing separators, or double separators may appear when one or more segments are hidden.
-- **FR-03 — All Metadata Fields Hidden:** When all metadata toggles for a given item type are turned OFF (all 3 off for folders, or both off for files), the metadata subtitle line is hidden completely (collapsed, not leaving blank vertical padding or an empty placeholder line), and the item name aligns cleanly.
-- **FR-04 — Consistent View Mode Coverage:** The visibility toggles apply across every browser view mode that displays metadata subtitles (List, Compact, Detailed, Grid, etc.) in both Local/SAF and Network/Cloud browsers.
-- **FR-05 — Consistent Container Coverage:** Changes apply identically across Standalone, Tabbed, and Twin Window browser modes.
-- **FR-06 — Dual Entry Points to Shared Live-Preview Screen:**
-  - Provide a dedicated **List Item Metadata** screen with a **live preview card at the top** showing both a sample Folder row and a sample File row that update instantly as any of the 5 toggles is changed.
-  - Open this same screen from both **Display Settings** and the in-browser **View Mode dialog**.
-- **FR-07 — Live Immediate Update:** Toggling any option in the in-browser View Options menu updates the visible browser list immediately without requiring a manual refresh or re-navigation. Returning from Display Settings also reflects the updated visibility immediately.
-- **FR-08 — Persistence & Backup/Restore:** All five preferences persist across app restarts and are included in Settings Backup & Restore (with missing keys in older backups safely defaulting to ON).
-- **FR-09 — Android TV Focus, Selection & Unfocused Readability:**
-  - **Focused State:** Every focusable toggle row, control, and button in Settings and View Options on Android TV displays the standard yellow focus highlight (respecting the active Colorblind Palette focus fill and leading-edge focus marker when enabled) with high-contrast dark text and icons when focused via D-pad.
-  - **Selected / Checked State (Unfocused):** Toggle/checked controls visibly reflect their active ON/OFF selection even when unfocused (using an accent-tinted surface with a bright accent border and crisp white text when selected/checked, respecting the Colorblind Palette) so users can tell both which options are enabled and where D-pad focus is.
-  - **Unfocused State (Buttons & Controls):** All unfocused buttons and interactive rows remain clearly readable with a visible frosted glass surface/outline and bright primary (white) text and icons—never dark/grey text on near-transparent dark glass.
-- **FR-10 — String Localization Readiness:** All new user-facing labels and descriptions are defined as translatable string resources in English; if any existing English string is modified, its stale key is removed from all non-English translation files.
+
+### 1. Undo After Moving to Recycle Bin
+- FR-01: Whenever one or more files or folders are successfully moved to the Recycle Bin (soft delete) from a file browser (Standalone, Tabbed, or Twin Window) or from Storage Analyzer, display a transient confirmation message (e.g., *"Moved to Recycle Bin"* / *"Moved X items to Recycle Bin"*) with an **Undo** action.
+- FR-02: Activating **Undo** restores the item(s) from that delete operation back to their original location(s) and refreshes the active listing or analyzer view so the restored item(s) reappear immediately.
+- FR-03: For batch deletes (multiple selected items moved to the Recycle Bin in a single operation), **Undo** restores the entire batch together.
+- FR-04: The **Undo** option must NOT appear for permanent deletions (bypassing the Recycle Bin), failed deletions, or when the Recycle Bin feature is disabled.
+- FR-05: After the transient banner expires or is dismissed, items remain safely in the Recycle Bin and can still be restored manually from the Recycle Bin screen.
+- FR-06: If a restore fails for one or more items (e.g., missing permission, insufficient space, original parent folder removed, or a naming conflict), display a clear user-facing error or status message rather than failing silently.
+
+### 2. Storage Analyzer Light Mode Fixes
+- FR-07: Fix the Storage Analyzer storage selector bar so that in Light Mode it displays a light/theme-appropriate surface with crisp, high-contrast dark text and icons across default, pressed, and focused states — never a dark/navy background with dark unreadable text.
+- FR-08: Audit and fix all Storage Analyzer screens, tabs (Overview, Large Files, Duplicates, Incomplete, Junk & related views), dropdowns/popups, detection/filter chips, cards, empty states, and dialogs so that Light Mode has consistent light surfaces, visible borders, and readable text/icon contrast throughout.
+- FR-09: All Dark Mode and AMOLED Mode visuals in Storage Analyzer must remain unchanged and readable after the Light Mode fixes.
+
+### 3. Custom Minimum Size Unit Options
+- FR-10: Everywhere the **Custom Minimum Size** dialog is used in Storage Analyzer (including Duplicates and any other tab sharing this dialog), replace the **TB** unit option with **KB** so the available units are **KB**, **MB**, and **GB**.
+- FR-11: Entering a numeric value with **KB**, **MB**, or **GB** applies the corresponding minimum file size filter accurately and displays the resulting filter chip label clearly using standard human-readable units.
+- FR-12: Selecting **Apply** with an invalid, empty, or non-positive number prevents applying the filter and communicates the validation issue without crashing or leaving the dialog stuck.
+
+### 4. Android TV Focus & Readability Standards
+- FR-13 (**Focused State**): On Android TV, every focusable item touched by this spec (Undo action, storage selector, chips, dialogs, unit dropdown, and action buttons) must display the standard yellow focus background highlight (respecting the active Colorblind Palette focus fill and leading-edge focus marker when enabled) with high-contrast dark text and icons when focused via D-pad.
+- FR-14 (**Selected / Checked State — Unfocused**): Every selectable, checkable, or toggleable TV control (such as filter/detection chips and active mode selectors) must visibly highlight its active selection even when unfocused using an accent-tinted surface and bright accent border with crisp white text (respecting Colorblind Palette).
+- FR-15 (**Unfocused State — Buttons & Controls**): Every unfocused TV button and interactive control must remain clearly readable with a visible frosted glass surface/outline and bright primary (white) text and icons — never static dark/black or low-contrast greyish text on a near-transparent dark background.
 
 ## Non-Functional Requirements
-- **NFR-01 — Rendering Performance:** Evaluating the five toggles and formatting metadata subtitles adds negligible overhead during scrolling; no extra I/O or background recalculation is triggered solely to hide a field.
-- **NFR-02 — Backward Compatibility:** Upgrading users retain the exact metadata display they had before until they explicitly disable one or more toggles.
-- **NFR-03 — Accessibility:** Content descriptions / screen reader labels remain accurate and do not announce hidden metadata fields or stray separator characters.
-- **NFR-04 — Theme & Palette Compliance:** Both Mobile light/dark/OLED themes and Android TV themes (including Colorblind Palette mode) maintain high contrast for metadata text, separators, toggles, and focus states.
-- **NFR-05 — No Unnecessary Work When Hidden:** When folder size or item count calculation is disabled visually by the user, the app must not display placeholder loading dots or empty separators for the hidden field.
+- NFR-01: Restoring items via **Undo** must not block the UI thread; show appropriate progress or completion feedback if restoring a large batch.
+- NFR-02: Any new or modified English UI strings must be paired with cleanup of obsolete keys from non-English translation files so stale translations are never shown.
+- NFR-03: All contrast fixes in Light Mode must satisfy clear visual legibility (target WCAG AA contrast for primary and secondary text against their surfaces).
+- NFR-04: Maintain consistent behavior across Standalone, Tabbed, and Twin Window browser containers without silent failures.
+- NFR-05: Changes must work identically across Google Play, Amazon Appstore, and FOSS (F-Droid) build flavours with no store-specific dependencies.
 
 ## Edge Cases & Error States
-- **Only One Field Visible:** Showing only item count, only size, or only last modified renders cleanly with zero separators (e.g., `4 items` or `222 MB` or `Dec 04, 2026`).
-- **Two Fields Visible (Middle Hidden):** For folders with Size hidden, Item Count and Last Modified join with a single separator (e.g., `4 items · Dec 04, 2026`).
-- **Unavailable / Pending Metadata:** If a folder's size or item count is temporarily unknown, unavailable (e.g., certain network/cloud providers or restricted directories), or still loading while that field is enabled, handle it gracefully without leaving dangling separators.
-- **Empty Folder:** An empty folder with Item Count enabled continues to show `0 items` (or the existing empty-folder label); with Item Count disabled, that label is hidden.
-- **Mixed Directories:** In a directory containing both folders and files, hiding fields on folders must not hide them on files, and vice versa.
-- **Twin Window Split Panes:** Updating a visibility toggle from either pane updates metadata visibility consistently without breaking active selection, focus, or pane-to-pane navigation.
-- **Older Backup Restore:** Restoring a settings backup created before this feature existed leaves all five toggles at their default ON state without errors.
-- **Special/Virtual Entries:** Items without meaningful size or item count (e.g., parent navigation or virtual entries, if applicable) remain unaffected and free of stray separators.
-- **Long Text / Marquee / Font Scaling:** With large font scales or narrow panes, remaining visible segments stay readable and truncate/ellipsize cleanly.
+- **Partial delete in a batch:** Only the items that were actually moved to the Recycle Bin should be tracked for Undo; items that failed to move should not trigger bogus restore attempts.
+- **Repeated consecutive deletes:** Moving a second item/batch while the first Undo banner is visible replaces the banner cleanly so Undo corresponds accurately to the displayed message.
+- **Original location deleted or unavailable during Undo:** Report the failure clearly and keep the item safely in the Recycle Bin rather than deleting or corrupting it.
+- **File name conflict on restore:** Handle safely without silently overwriting a newly created file at the original path.
+- **User navigates away or closes the pane/tab before tapping Undo:** Banner dismisses gracefully without crashing or leaking context; items remain in the Recycle Bin.
+- **Storage Analyzer storage selector interaction:** Pressing, focusing, or opening the dropdown in Light Mode must never flash or get stuck with dark background / dark text.
+- **Decimal values with KB/MB/GB:** Decimal input (e.g., `0.5 MB` or `1.5 GB`) and integer input (e.g., `500 KB`) both calculate accurately and avoid rounding to zero.
 
 ## Out of Scope
-- Customizing the **order** of metadata segments (e.g., placing date before size).
-- Customizing the **separator character** (e.g., replacing `·` with `|` or `/`).
-- Changing the **format** of dates (absolute vs. relative) or size units (MB vs. MiB).
-- Per-folder or per-storage-account overrides for metadata visibility.
-- Adding new metadata fields not already shown (e.g., permissions, owner, MIME type, checksums).
-- Changing metadata display inside the Properties / Details dialog or info sheet (those always show full metadata).
+- Undo support for permanent deletions (files deleted bypassing the Recycle Bin).
+- Undo support for non-delete operations (copy, move, rename, edit).
+- Full multi-level undo history stack (only the most recent Recycle Bin move shown in the active Undo banner).
+- Adding **TB** back alongside **KB** (user explicitly requested removing TB and adding KB).
+- Redesigning Storage Analyzer layout, information architecture, or adding new analysis tabs.
 
 ## Success Criteria
-- [ ] All five toggles (Folder: Item Count, Size, Last Modified; File: Size, Last Modified) exist on a dedicated shared **List Item Metadata** screen with a live Folder + File preview at the top, opened from both Display Settings and the in-browser View Mode dialog, and all five default to ON.
-- [ ] Toggling any single option hides or shows only that segment for that item type (folder vs. file) without affecting the other type or other segments.
-- [ ] Zero leading, trailing, or double separators appear in any of the 8 folder combinations (2³) or 4 file combinations (2²).
-- [ ] Hiding all segments for an item type collapses the subtitle row cleanly with no blank gap.
-- [ ] Toggles apply consistently across List, Compact, Detailed, and Grid views that show metadata subtitles, in Local/SAF and Network/Cloud browsers, and across Standalone, Tabbed, and Twin Window modes.
-- [ ] Returning from the List Item Metadata screen updates the browser list immediately without manual refresh.
-- [ ] All five preferences persist across app restarts and round-trip through Settings Backup & Restore (with older backups defaulting all five to ON).
-- [ ] On Android TV, all new Settings and View Options items meet the Focus, Selected/Checked, and Unfocused readability standards (yellow focus fill with dark text/icons, visible accent-tinted checked state when unfocused, frosted glass surface with bright white text/icons when unfocused, respecting Colorblind Palette).
-- [ ] Works across all store flavours (Google Play, Amazon, FOSS / F-Droid).
+- [ ] Moving single or multiple items to the Recycle Bin displays a confirmation banner with a working **Undo** action in Standalone, Tabbed, and Twin Window file browsers and in Storage Analyzer.
+- [ ] Activating **Undo** restores all items from that operation to their original locations and updates the visible list immediately.
+- [ ] Permanent deletes do not display an **Undo** action.
+- [ ] In Light Mode, the Storage Analyzer storage selector displays readable dark text on a light surface in default, pressed, and focused states.
+- [ ] All audited Storage Analyzer tabs, chips, dropdowns, cards, empty states, and dialogs have legible contrast in Light Mode with no regressions in Dark Mode or AMOLED Mode.
+- [ ] Every **Custom Minimum Size** dialog in Storage Analyzer offers **KB**, **MB**, and **GB** (with **TB** removed) and applies each unit accurately.
+- [ ] On Android TV, all affected focusable, selected/checked (unfocused), and unfocused controls meet the TV Focus & Button Readability Standard (including Colorblind Palette compliance).
+- [ ] Behavior is consistent across Mobile and Android TV and across Google, Amazon, and FOSS flavours.

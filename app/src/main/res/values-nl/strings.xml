@@ -6585,6 +6585,18 @@ Prullenbak leegmaken?
     <string name="recycle_bin_restored_partial">
 %1$d van %2$d bestand(en) hersteld (%3$d mislukt)
 </string>
+    <string name="recycle_bin_undo_conflict">
+%1$d van %2$d bestand(en) hersteld (%3$d overgeslagen: bestand bestaat al)
+</string>
+    <string name="recycle_bin_undo_conflict_and_failed">
+%1$d van %2$d bestand(en) hersteld (%3$d overgeslagen: bestaat, %4$d mislukt)
+</string>
+    <string name="recycle_bin_undo_missing">
+Artikel(en) bevinden zich niet meer in de Prullenbak
+</string>
+    <string name="recycle_bin_undo_failed">
+Kan bestand(en) niet herstellen vanuit de Prullenbak
+</string>
     <string name="recycle_bin_deleted_count">
 %d bestand(en) definitief verwijderd
 </string>
@@ -20671,9 +20683,9 @@ Aangepaste minimumgrootte
     <string name="dup_custom_size_hint">
 Minimale bestandsgrootte
 </string>
+    <string name="dup_custom_size_unit_kb">KB</string>
     <string name="dup_custom_size_unit_mb">MB</string>
     <string name="dup_custom_size_unit_gb">GB</string>
-    <string name="dup_custom_size_unit_tb">TB</string>
     <string name="dup_custom_size_error_invalid">
 Voer een geldige maat groter dan 0 in
 </string>

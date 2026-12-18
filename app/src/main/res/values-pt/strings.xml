@@ -6743,6 +6743,18 @@ Esvaziar Lixeira?
     <string name="recycle_bin_restored_partial">
 %1$d de %2$d arquivo(s) restaurado(s) (%3$d falhou)
 </string>
+    <string name="recycle_bin_undo_conflict">
+%1$d de %2$d arquivo(s) restaurado(s) (%3$d ignorado — o arquivo já existe)
+</string>
+    <string name="recycle_bin_undo_conflict_and_failed">
+%1$d de %2$d arquivo(s) restaurado(s) (%3$d ignorado — existe, %4$d falhou)
+</string>
+    <string name="recycle_bin_undo_missing">
+Os itens não estão mais na Lixeira
+</string>
+    <string name="recycle_bin_undo_failed">
+Não foi possível restaurar arquivos da Lixeira
+</string>
     <string name="recycle_bin_deleted_count">
 %d arquivo(s) excluído(s) permanentemente
 </string>
@@ -20976,9 +20988,9 @@ Tamanho mínimo personalizado
     <string name="dup_custom_size_hint">
 Tamanho mínimo do arquivo
 </string>
+    <string name="dup_custom_size_unit_kb">KB</string>
     <string name="dup_custom_size_unit_mb">MB</string>
     <string name="dup_custom_size_unit_gb">GB</string>
-    <string name="dup_custom_size_unit_tb">TB</string>
     <string name="dup_custom_size_error_invalid">
 Insira um tamanho válido maior que 0
 </string>

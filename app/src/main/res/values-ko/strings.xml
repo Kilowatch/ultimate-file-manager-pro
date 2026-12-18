@@ -6744,6 +6744,18 @@ UFM에 저장
     <string name="recycle_bin_restored_partial">
 %2$d개 파일 중 %1$d개 복원됨(%3$d개 실패)
 </string>
+    <string name="recycle_bin_undo_conflict">
+%2$d개 파일 중 %1$d개가 복원되었습니다(%3$d개를 건너뛰었습니다. 파일이 이미 존재함).
+</string>
+    <string name="recycle_bin_undo_conflict_and_failed">
+%2$d개 파일 중 %1$d개 복원됨(%3$d개는 건너뛰었습니다. 존재함, %4$d개는 실패함)
+</string>
+    <string name="recycle_bin_undo_missing">
+항목이 더 이상 휴지통에 없습니다.
+</string>
+    <string name="recycle_bin_undo_failed">
+휴지통에서 파일을 복원할 수 없습니다.
+</string>
     <string name="recycle_bin_deleted_count">
 %d개 파일이 영구 삭제되었습니다
 </string>
@@ -20977,9 +20989,9 @@ CD+G
     <string name="dup_custom_size_hint">
 최소 파일 크기
 </string>
+    <string name="dup_custom_size_unit_kb">KB</string>
     <string name="dup_custom_size_unit_mb">MB</string>
     <string name="dup_custom_size_unit_gb">GB</string>
-    <string name="dup_custom_size_unit_tb">TB</string>
     <string name="dup_custom_size_error_invalid">
 0보다 큰 유효한 크기를 입력하세요.
 </string>

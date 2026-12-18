@@ -6728,6 +6728,18 @@ Töm papperskorgen?
     <string name="recycle_bin_restored_partial">
 %1$d av %2$d fil(er) har återställts (%3$d misslyckades)
 </string>
+    <string name="recycle_bin_undo_conflict">
+%1$d av %2$d fil(er) har återställts (%3$d hoppas över – filen finns redan)
+</string>
+    <string name="recycle_bin_undo_conflict_and_failed">
+%1$d av %2$d fil(er) har återställts (%3$d hoppas över – finns, %4$d misslyckades)
+</string>
+    <string name="recycle_bin_undo_missing">
+Föremål(er) finns inte längre i papperskorgen
+</string>
+    <string name="recycle_bin_undo_failed">
+Kunde inte återställa fil(er) från papperskorgen
+</string>
     <string name="recycle_bin_deleted_count">
 %d fil(er) raderades permanent
 </string>
@@ -20948,9 +20960,9 @@ Anpassad minimistorlek
     <string name="dup_custom_size_hint">
 Minsta filstorlek
 </string>
+    <string name="dup_custom_size_unit_kb">KB</string>
     <string name="dup_custom_size_unit_mb">MB</string>
     <string name="dup_custom_size_unit_gb">GB</string>
-    <string name="dup_custom_size_unit_tb">TB</string>
     <string name="dup_custom_size_error_invalid">
 Ange en giltig storlek större än 0
 </string>

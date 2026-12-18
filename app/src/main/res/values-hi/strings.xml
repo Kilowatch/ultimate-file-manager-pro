@@ -6743,6 +6743,18 @@ UFM में सहेजें
     <string name="recycle_bin_restored_partial">
 %2$d फ़ाइल(फ़ाइलों) में से %1$d को पुनर्स्थापित किया गया (%3$d विफल)
 </string>
+    <string name="recycle_bin_undo_conflict">
+%2$d फ़ाइल(फ़ाइलों) में से %1$d को पुनर्स्थापित किया गया (%3$d को छोड़ दिया गया - फ़ाइल पहले से मौजूद है)
+</string>
+    <string name="recycle_bin_undo_conflict_and_failed">
+%2$d फ़ाइल(फ़ाइलों) में से %1$d को पुनर्स्थापित किया गया (%3$d को छोड़ दिया गया - मौजूद है, %4$d विफल)
+</string>
+    <string name="recycle_bin_undo_missing">
+आइटम अब रीसायकल बिन में नहीं हैं
+</string>
+    <string name="recycle_bin_undo_failed">
+रीसायकल बिन से फ़ाइल(फ़ाइलों) को पुनर्स्थापित नहीं किया जा सका
+</string>
     <string name="recycle_bin_deleted_count">
 %d फ़ाइल(फ़ाइलें) स्थायी रूप से हटा दी गईं
 </string>
@@ -20954,9 +20966,9 @@ SMB, NFS, FTP, LAN पर WebDAV और वायरलेस ADB के लि�
     <string name="dup_custom_size_hint">
 न्यूनतम फ़ाइल आकार
 </string>
+    <string name="dup_custom_size_unit_kb">KB</string>
     <string name="dup_custom_size_unit_mb">MB</string>
     <string name="dup_custom_size_unit_gb">GB</string>
-    <string name="dup_custom_size_unit_tb">TB</string>
     <string name="dup_custom_size_error_invalid">
 0 से बड़ा कोई मान्य आकार दर्ज करें
 </string>

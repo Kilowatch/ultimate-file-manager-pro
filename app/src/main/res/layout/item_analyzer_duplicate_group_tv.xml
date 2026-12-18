@@ -141,7 +141,7 @@
             android:layout_marginStart="54dp"
             android:layout_marginTop="4dp"
             android:text="@string/analyzer_dup_unverified_badge"
-            android:textColor="#FFFFA726"
+            android:textColor="@color/selector_tv_storage_category_text_moderate"
             android:textSize="11.5sp"
             android:fontFamily="sans-serif-bold"
             android:duplicateParentState="true"

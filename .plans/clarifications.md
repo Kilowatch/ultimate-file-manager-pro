@@ -1,34 +1,31 @@
-# Clarifications: Granular List Item Metadata Visibility Options (Issue #88)
+# Clarifications: Recycle Bin Undo, Storage Analyzer Light Mode Fixes & Custom Minimum Size Units (Issue #90)
 
 ## Status
-Answers received — plan updated; ready for `/tasks`
+Answers received — ready for `/tasks`
 
 ## Questions and Answers
 
-### Navigation and Entry Points
-**Q1.** Which in-browser menu should host the 5 metadata visibility toggles?
-**A:** Trigger from the View Mode dialog (opened by the View toggle button), **launching a new dedicated Activity** that shows a **live example preview at the top for both a folder and a file**. Display Settings should open this **same** Activity.
+### Business Logic and Edge Cases
+**Q1.** If a new file already exists at the original path when the user taps Undo, how should restore handle it?
+**A:** (Recommended) Skip restoring conflicting item(s), keep them in Recycle Bin, and report the conflict in a message.
 
 ### UI and Layout
-**Q2.** Grid item layouts currently hide `txtFileInfo` and `txtFileSize` (`0dp × 0dp` `GONE`). How should Grid views be handled?
-**A:** (Recommended) Keep existing behavior — leave Grid views untouched since they currently hide metadata subtitles.
+**Q2.** How should the Custom Minimum Size filter chip label format custom sizes?
+**A:** (Recommended) Format the chip label with base-1024 units (so `0.5 MB` shows `>= 512 KB`, matching `SizeUnit` math).
 
-### Business Logic and Edge Cases
-**Q3.** When viewing search results or multi-storage lists, should the storage label and relative path remain visible?
-**A:** (Recommended) Keep storage labels and search relative paths always visible — the 5 toggles only control item count, size, and last modified.
+### Navigation and Error Handling
+**Q3.** After a batch duplicate delete in Storage Analyzer / Folder Duplicate Finder, how should the Undo option appear relative to the completion dialog?
+**A:** (Recommended) Show the Undo snackbar immediately after the completion dialog is dismissed (or directly on single deletes with no dialog).
 
-**Q4.** Network files and Flat View currently use `' • '` while local/network folders use `' · '`. Should we preserve or unify them?
-**A:** (Recommended) Preserve existing separators (`·` for local & network folders, `•` for network files and Flat View).
+### TV-Specific
+**Q4.** How long should the "Moved to Recycle Bin — Undo" snackbar stay visible?
+**A:** (Recommended) 5s on Mobile and 8s on Android TV, with a D-pad focusable Undo action button (yellow focus highlight, respecting `ColorblindPalette`).
 
 ## Spec / Plan Impact
-- **`plan.md` (updated):**
-  - Replace inline 5-toggle sections in `SettingsActivity` / `activity_settings*.xml` and `dialog_select_view_mode*.xml` with a single new Activity (`ListMetadataSettingsActivity.kt`) with dual layouts (`activity_list_metadata_settings.xml` and `activity_list_metadata_settings_tv.xml`).
-  - Include a **live preview card** at the top of the Activity rendering both a sample Folder row and a sample File row using `ListMetadataFormatter`, updating live as any of the 5 toggles is changed.
-  - Register `ListMetadataSettingsActivity` in `AndroidManifest.xml`.
-  - Both Display Settings (`SettingsActivity`) and the View Mode dialog (`ViewModeManager.showSelectionDialog`) launch `ListMetadataSettingsActivity`. Returning to any browser triggers `onResume()` snapshot check → `notifyDataSetChanged()`.
-  - Remove the `onMetadataChanged` callback plumbing from the 9 `showSelectionDialog` call sites (no longer needed because returning from the Activity hits `onResume()`).
-- **`spec.md` (minor update recommended):**
-  - FR-06 currently implies inline toggles in both Display Settings and the View Options menu; update FR-06 / Success Criteria to reflect a dedicated shared screen with a live Folder + File preview opened from both Display Settings and the View Mode dialog.
+- **Q1 (Conflict-safe Undo restore):** `spec.md` already requires *"Handle safely without silently overwriting a newly created file at the original path."* `plan.md` should add a non-overwriting guard in `RecycleBinManager` (e.g., `restoreByIdsNoOverwrite` / `overwrite = false` parameter on `restore` / `restoreByIdsDetailed`) so Undo skips conflicting items, leaves them in the Recycle Bin, and reports the conflict count/message.
+- **Q2 (Base-1024 chip formatting):** `plan.md` should update `DuplicateCleanerUiHelper.kt` (`btnCustom?.text` formatting at lines 94–99) to use a small pure-Kotlin base-1024 formatter helper (`B` / `KB` / `MB` / `GB`) instead of `Formatter.formatShortFileSize()` (which uses base-1000 on API 26+).
+- **Q3 (Completion dialog dismissal timing):** `plan.md` confirms attaching `RecycleBinUndoHelper.showUndoSnackbar(...)` to the completion dialog's dismiss listener in `StorageAnalyzerActivity.kt` and `FolderDuplicateFinderActivity.kt`, and showing it directly on single-file deletes where no modal dialog is shown.
+- **Q4 (Snackbar durations):** `RecycleBinUndoHelper.kt` uses `5000` ms on Mobile and `8000` ms on Android TV.
 
 ## Confirmed — Ready for /tasks
-All questions are answered and `plan.md` has been updated to match. Ready for `/tasks`.
+All 4 clarifying questions are answered. Updating `.plans/plan.md` to reflect these exact decisions; no spec changes required.

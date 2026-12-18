@@ -6744,6 +6744,18 @@ UFM не поддерживает выбор этих папок через си
     <string name="recycle_bin_restored_partial">
 %1$d из %2$d файлов восстановлено (%3$d не удалось)
 </string>
+    <string name="recycle_bin_undo_conflict">
+%1$d из %2$d файлов восстановлено (%3$d пропущен — файл уже существует)
+</string>
+    <string name="recycle_bin_undo_conflict_and_failed">
+%1$d из %2$d файлов восстановлено (%3$d пропущен — существует, %4$d не удалось)
+</string>
+    <string name="recycle_bin_undo_missing">
+Элементы больше не находятся в корзине
+</string>
+    <string name="recycle_bin_undo_failed">
+Не удалось восстановить файл(ы) из корзины.
+</string>
     <string name="recycle_bin_deleted_count">
 %d файл(ы) удален(ы) навсегда
 </string>
@@ -20977,9 +20989,9 @@ CD+G
     <string name="dup_custom_size_hint">
 Минимальный размер файла
 </string>
+    <string name="dup_custom_size_unit_kb">KB</string>
     <string name="dup_custom_size_unit_mb">MB</string>
     <string name="dup_custom_size_unit_gb">GB</string>
-    <string name="dup_custom_size_unit_tb">TB</string>
     <string name="dup_custom_size_error_invalid">
 Введите допустимый размер больше 0.
 </string>

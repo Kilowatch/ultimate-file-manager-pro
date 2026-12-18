@@ -33,7 +33,8 @@ import java.io.File
 data class DeleteExecutionSummary(
     val movedToTrashCount: Int,
     val permanentlyDeletedCount: Int,
-    val failedCount: Int
+    val failedCount: Int,
+    val movedTrashIds: List<Long> = emptyList()
 )
 
 /**
@@ -259,16 +260,18 @@ object DeleteFlowDialogHelper {
         var movedCount = 0
         var deletedCount = 0
         var failCount = 0
+        val movedTrashIds = mutableListOf<Long>()
 
         for (file in trashItems) {
             val wasDir = file.isDirectory
             val (storageId, storageType, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(file.absolutePath)
-            val success = RecycleBinManager.moveToTrash(context, file, storageType, storageId, storageId)
-            if (success) {
+            val trashId = RecycleBinManager.moveToTrashWithId(context, file, storageType, storageId, storageId)
+            if (trashId != null) {
                 try { UfmApplication.indexingRepository.deleteTreeFromIndex(file.absolutePath) } catch (_: Exception) {}
                 if (wasDir) {
                     FolderDeleteRulesManager.onFolderDeleted(context, FolderDeleteRuleResolver.SCOPE_LOCAL, file.absolutePath)
                 }
+                movedTrashIds.add(trashId)
                 movedCount++
             } else {
                 failCount++
@@ -306,7 +309,7 @@ object DeleteFlowDialogHelper {
             }
         }
 
-        DeleteExecutionSummary(movedCount, deletedCount, failCount)
+        DeleteExecutionSummary(movedCount, deletedCount, failCount, movedTrashIds)
     }
 
     /**
@@ -323,16 +326,18 @@ object DeleteFlowDialogHelper {
         var movedCount = 0
         var deletedCount = 0
         var failCount = 0
+        val movedTrashIds = mutableListOf<Long>()
 
         for (f in classification.recycleBinItems) {
             try {
-                val success = RecycleBinManager.moveNetworkToTrash(
+                val trashId = RecycleBinManager.moveNetworkToTrashWithId(
                     context, share, f.path, f.name, f.isDirectory, f.size
                 )
-                if (success) {
+                if (trashId != null) {
                     if (f.isDirectory) {
                         FolderDeleteRulesManager.onFolderDeleted(context, scopeKey, f.path)
                     }
+                    movedTrashIds.add(trashId)
                     movedCount++
                 } else {
                     failCount++
@@ -372,7 +377,7 @@ object DeleteFlowDialogHelper {
             }
         }
 
-        DeleteExecutionSummary(movedCount, deletedCount, failCount)
+        DeleteExecutionSummary(movedCount, deletedCount, failCount, movedTrashIds)
     }
 
     fun formatSummaryMessage(context: Context, summary: DeleteExecutionSummary): String {

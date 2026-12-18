@@ -1,151 +1,192 @@
-# Implementation Plan: Granular List Item Metadata Visibility Options (Issue #88)
+# Implementation Plan: Recycle Bin Undo, Storage Analyzer Light Mode Fixes & Custom Minimum Size Units (Issue #90)
 
 ## Goals
-Implement the five independent metadata visibility toggles defined in `.plans/spec.md` and refined in `.plans/clarifications.md` — three for folders (Item Count, Size, Last Modified) and two for files (Size, Last Modified), all defaulting to **ON** — across Mobile and Android TV, all store flavours (Google Play, Amazon, FOSS / F-Droid), all browser modes (Standalone, Tabbed, Twin Window), Local/SAF and Network/Cloud browsers, and Flat View.
-
-Success matches `.plans/spec.md` & `.plans/clarifications.md`:
-- A single dedicated `ListMetadataSettingsActivity` with a **live example preview at the top for both a Folder row and a File row**, updating instantly as any of the 5 toggles is changed.
-- Both **Display Settings** (`SettingsActivity`) and the **View Mode dialog** (`ViewModeManager.showSelectionDialog`) open this same Activity.
-- Zero leading, trailing, or double separators across all 8 folder combinations (`2³`) and 4 file combinations (`2²`), preserving existing separators (`·` for local & network folders, `•` for network files and Flat View).
-- Subtitle row collapses (`View.GONE`) cleanly when all visible segments (and any storage label / search relative path) are empty.
-- Storage labels and search `relativePath` remain visible independently of the 5 toggles.
-- Grid views remain untouched (their layouts already keep `txtFileInfo` / `txtFileSize` at `0dp × 0dp` `GONE`).
-- Returning to any browser from `ListMetadataSettingsActivity` updates the list immediately via `onResume()` snapshot check.
-- All five preferences persisted in SharedPreferences and registered in `SettingsBackupManager` (missing keys in older backups default to `true`).
-- Android TV D-pad focus, selected/checked (unfocused), and unfocused readability standards met in `ListMetadataSettingsActivity`, `SettingsActivity`, and `ViewModeManager.showSelectionDialog` (respecting Colorblind Palette).
+Implement all requirements from [spec.md](file:///F:/Share/UFM/.plans/spec.md) for [GitHub issue #90](https://github.com/Kilowatch/ultimate-file-manager-pro/issues/90):
+1. Show a transient **Undo** banner whenever one or more items are moved to the Recycle Bin across **Standalone**, **Tabbed**, and **Twin Window** file browsers and **Storage Analyzer** (Mobile & Android TV, all store flavours), restoring the entire moved batch on Undo and refreshing the view immediately.
+2. Fix the dark/unreadable `"Internal Storage"` storage selector dropdown in **Storage Analyzer** Light Mode and resolve all audited Light Mode contrast issues across Storage Analyzer layouts, TV dialogs, and item cards with zero Dark/AMOLED regressions.
+3. Replace **TB** with **KB** (units: **KB**, **MB**, **GB**) everywhere the **Custom Minimum Size** dialog is used in Storage Analyzer (`StorageAnalyzerActivity` and `FolderDuplicateFinderActivity`), preserving `MB` as the default selected unit and updating unit tests and translations.
 
 ## Architecture Overview
-1. **Single Preference Manager + Pure Formatter Helper:**
-   - `ListMetadataPreferenceManager` (SharedPreferences `"list_metadata_prefs"`, 5 boolean keys defaulting to `true`, plus 5-bit `snapshot(context): Int`).
-   - `ListMetadataFormatter` — pure Kotlin helper (zero `android.util.Log` or Android framework dependencies so it runs cleanly under plain JUnit) that joins visible non-blank segments with the caller's separator (`" · "` or `" • "`) and returns `""` when nothing is visible.
-2. **Dedicated Settings Screen with Live Preview:**
-   - One Activity class `ListMetadataSettingsActivity.kt` with **two layouts**:
-     - `res/layout/activity_list_metadata_settings.xml` (Mobile)
-     - `res/layout/activity_list_metadata_settings_tv.xml` (Android TV)
-   - Matches existing settings screens (e.g., `FontSizeActivity`, `ColorblindActivity`), including `attachBaseContext` (`LocaleHelper`/`LocaleManagerWrapper`) and `EdgeToEdge.enable(this)` + window inset handling.
-   - **Top Live Preview Card:** Renders one sample **Folder** row (e.g., `Documents` / `12 items · 245 MB · Dec 18, 2026`) and one sample **File** row (e.g., `Report.pdf` / `Dec 18, 2026` + `4.2 MB`) formatted through `ListMetadataFormatter` and updated immediately on every toggle (including collapsing the subtitle line when all segments for that item type are OFF).
-   - **Controls Below Preview:** Grouped **Folder Metadata** (3 toggles) and **File Metadata** (2 toggles), plus a subtle Reset to Defaults button if consistent with sibling settings screens (optional; all 5 ON).
-3. **Dual Entry Points (Both Open the Same Activity):**
-   - **Display Settings (`SettingsActivity`):** One clickable row/card ("List Item Metadata") launching `ListMetadataSettingsActivity` in both Mobile and TV layouts.
-   - **View Mode Dialog (`ViewModeManager.showSelectionDialog`):** One clickable row/card ("Customize List Metadata…") below the Grid Large card in both `dialog_select_view_mode.xml` and `dialog_select_view_mode_tv.xml` that dismisses the dialog and launches `ListMetadataSettingsActivity`.
-   - Because returning from `ListMetadataSettingsActivity` always calls `onResume()` on the host browser Activity/Fragment, all 4 browsers simply check `ListMetadataPreferenceManager.snapshot(this)` in `onResume()` and call `notifyDataSetChanged()` when changed — no extra callback plumbing across the 9 `showSelectionDialog` call sites!
-4. **Unified Adapter Application:**
-   - `FileAdapter` (local & SAF): update `bindMetadataOnly` (line 1180), folder list binding (line 1529), and file list binding (lines 1601–1606 & 1625–1630). Keep `storageLabels` and `relativePath` always visible. Collapse `txtInfo` / `txtSize` to `View.GONE` when empty.
-   - `NetworkFileAdapter` (SMB / FTP / SFTP / WebDAV / Cloud): update `bindMetadataOnly` (line 811), folder list binding (line 1176, `" · "`), and file list binding (line 1213, `" • "`). Collapse `txtDetails` to `View.GONE` when empty.
-   - `FlatViewAdapter` (Flat View): update `FileViewHolder.bind` (lines 239–241, `" • "`). Collapse `txtFileInfo` to `View.GONE` when empty.
-5. **Backup & Restore:**
-   - Register `ListMetadataPreferenceManager.PREFS_NAME` in `SettingsBackupManager.getAvailableBackupItems(...)` and `parseBackupContent(...)`.
-6. **Resource Flavour Sweep:**
-   - Verified `app/src/foss/res/layout/` and `app/src/tv/res/` contain no overrides for `activity_settings*`, `dialog_select_view_mode*`, or `item_file*`. All XML changes target `app/src/main/res/`.
+
+### 1. Recycle Bin Undo Flow
+- Change `RecycleBinDao.insert(entity)` from returning `Unit` to returning `Long` (Room generated row ID).
+- Expose ID-returning soft-delete helpers on `RecycleBinManager` (`moveToTrashWithId(...)` and `moveNetworkToTrashWithId(...)`) while keeping existing `Boolean`-returning wrappers (`moveToTrash`, `moveNetworkToTrash`) for any callers that do not need Undo.
+- Extend `DeleteExecutionSummary` in `DeleteFlowDialogHelper` with `val movedTrashIds: List<Long> = emptyList()` so all callers of `deleteLocalItemsWithRules` / `deleteNetworkItemsWithRules` automatically receive the exact IDs moved to trash in that operation.
+- Add a small shared helper `RecycleBinUndoHelper.kt` providing a consistent styled **Undo** `Snackbar`:
+  - Uses existing glass/theme tokens (`R.color.ufm_surface_variant`, `R.color.ufm_text_primary`, `R.color.ufm_primary` on Mobile; standard yellow focus highlight with dark text on Android TV when D-pad focuses the action button).
+  - Runs `RecycleBinManager.restoreByIdsDetailed(trashIds)` on `Dispatchers.IO` (lifecycle-scoped, non-blocking).
+  - Handles partial/full failure explicitly using existing `recycle_bin_restored_count` / `recycle_bin_restored_partial` / error messages.
+  - Invokes the caller's `onRestored()` callback to refresh the active listing or analyzer view immediately.
+  - For consecutive deletes, dismisses/replaces the previous active snackbar cleanly via the standard Snackbar queue/reference.
+  - Only invoked when `trashIds.isNotEmpty()` (never on permanent delete, failed delete, or when Recycle Bin is disabled).
+- On Android TV, ensure the snackbar action button is `isFocusable = true` and applies focus highlight styling respecting `ColorblindPalette` so D-pad users can reach and activate Undo cleanly.
+
+### 2. Storage Analyzer Light Mode Fixes
+- **Root cause fix (`activity_storage_analyzer.xml:123`):** Replace hardcoded `android:popupBackground="#FF0A1628"` on `spinnerDrive` with the existing theme-aware `@drawable/bg_dropdown_glass` (backed by `@color/dialog_glass_bg`: `#F2FFFFFF` light / `#F2142640` dark + `@color/mobile_glass_stroke`).
+- **TV glass card fix (`bg_tv_glass_card.xml:6`):** Replace hardcoded opaque dark `<solid android:color="#F81A1D27" />` with theme-aware `@color/tv_glass_white_10` or `@color/dialog_glass_bg` so `dialog_duplicate_file_actions_tv.xml` (`txtFullPath`, `txtMatchContext`) is legible in both Light and Dark modes.
+- **TV danger button unfocused readability:** Replace hardcoded `@android:color/white` / `Color.WHITE` text and icon tint on buttons using `@drawable/selector_tv_button_danger` (which uses translucent `@color/tv_glass_white_10` = `#1A000000` in Light Mode) with a theme-aware selector (`@color/tv_button_text_selector` / `@color/selector_tv_icon_tint_yellow` or a dedicated danger button text selector that is dark in Light Mode unfocused, white in Dark Mode unfocused, and high-contrast when focused).
+- **Medium/low contrast amber text:** Replace hardcoded `#FFA726` / `#FFFFA726` badge and warning text colors in `item_analyzer_duplicate_group*.xml`, `item_analyzer_duplicate_file*.xml`, and `item_analyzer_incomplete_file*.xml` with a theme-aware amber/warning color (`?attr/ufmRiskModerate` or a day/night color resource) that achieves legible contrast on light cards.
+- **Drive spinner selected item consistency:** Update `item_drive_spinner_selected.xml:57` from `android:tint` to `app:tint` for consistent VectorDrawable tinting across API levels.
+
+### 3. Custom Minimum Size Units (KB / MB / GB)
+- Update `DuplicateCleanerUiHelper.SizeUnit` from `[MB, GB, TB]` to `[KB, MB, GB]` with binary 1024-based multipliers (`KB = 1024L`, `MB = 1024L * 1024L`, `GB = 1024L * 1024L * 1024L`).
+- Update `showCustomSizeDialog(...)`:
+  - **Mobile:** Populate spinner with `[KB, MB, GB]`, map `0 -> KB, 1 -> MB, 2 -> GB`, and call `spinner?.setSelection(1)` so **MB** remains the default.
+  - **Android TV:** Update `dialog_duplicate_custom_size_tv.xml` buttons to `btnUnitKb`, `btnUnitMb`, `btnUnitGb` with equal weights, keeping `MB` initially selected (`isSelected = true`).
+- Update `strings.xml`: add `dup_custom_size_unit_kb` (`KB`) and remove `dup_custom_size_unit_tb`. Delete `dup_custom_size_unit_tb` from all 18 non-English `app/src/main/res/values-*/strings.xml` files per `.agents/AGENTS.md`.
+- Update `DuplicateEnhancementsTest.kt` to test `SizeUnit.KB` and overflow with `SizeUnit.GB`.
+
+```mermaid
+flowchart LR
+    A["User deletes item(s) to Recycle Bin"] --> B["RecycleBinDao.insert() returns row ID (Long)"]
+    B --> C["RecycleBinManager / DeleteFlowDialogHelper returns movedTrashIds"]
+    C --> D{"movedTrashIds non-empty?"}
+    D -- "No (permanent / failed)" --> E["Normal message only"]
+    D -- "Yes" --> F["RecycleBinUndoHelper.showUndoSnackbar()"]
+    F -- "User taps/presses Undo" --> G["RecycleBinManager.restoreByIdsDetailed(movedTrashIds) on IO"]
+    G --> H["Refresh active browser/analyzer + show restored/partial feedback"]
+```
 
 ## Files to Create
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/ListMetadataPreferenceManager.kt`
-- **What:** Singleton SharedPreferences manager for the 5 metadata visibility toggles.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/recycle/RecycleBinUndoHelper.kt` — Shared Recycle Bin Undo Snackbar helper
+- **What:** Centralizes showing the transient `"Moved to Recycle Bin"` snackbar with an **Undo** action across Standalone, Tabbed, Twin Window, and Storage Analyzer (Mobile & Android TV).
 - **Key details:**
-  - `const val PREFS_NAME = "list_metadata_prefs"`
-  - Keys (all default `true`): `folder_show_item_count`, `folder_show_size`, `folder_show_last_modified`, `file_show_size`, `file_show_last_modified`.
-  - Getters/setters for all 5 keys + `fun snapshot(context: Context): Int` (5-bit bitmask for cheap `onResume()` change detection).
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/ListMetadataFormatter.kt`
-- **What:** Pure Kotlin formatter (no Android imports / no `Log`) for assembling metadata subtitles with zero stray or double separators.
-- **Key details:**
-  - `fun formatFolderSubtitle(storageLabel: String?, itemCountText: String?, showItemCount: Boolean, sizeText: String?, showSize: Boolean, dateText: String?, showDate: Boolean, separator: String = " · "): String`
-  - `fun formatFileSubtitle(storageLabel: String?, sizeText: String?, showSize: Boolean, dateText: String?, showDate: Boolean, separator: String = " · "): String`
-  - Drops null/blank/disabled segments before `joinToString(separator)`. Returns `""` when nothing is visible.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/ListMetadataSettingsActivity.kt`
-- **What:** Single Activity class (Mobile + TV via dual layouts) for configuring the 5 metadata visibility toggles with a live Folder + File preview at the top.
-- **Key details:**
-  - Overrides `attachBaseContext` using the project's existing `LocaleHelper` wrapper.
-  - Calls `EdgeToEdge.enable(this)` before `setContentView` and applies system bar insets.
-  - Selects `R.layout.activity_list_metadata_settings_tv` on TV (`DeviceUtils.isTvDevice(this)`) or `R.layout.activity_list_metadata_settings` on Mobile.
-  - Renders live preview rows (sample Folder & sample File) formatted with `ListMetadataFormatter`, immediately updated whenever any toggle changes (including collapsing the subtitle `TextView` when empty).
-  - Wires all 5 toggle cards + `SwitchMaterial` (on TV: yellow focus fill with dark text/icons, clear checked/unchecked visual indicator when unfocused, crisp white text/icons when unfocused, respecting `ColorblindPalette`).
-  - Uses standard project toolbar (56dp mobile frosted squircle / 72dp TV) with back button.
-
-### `app/src/main/res/layout/activity_list_metadata_settings.xml`
-- **What:** Mobile layout with top toolbar, **Live Preview** glass card (sample Folder row + sample File row), **Folder Metadata** section (3 toggle cards), and **File Metadata** section (2 toggle cards) inside a scrollable container with fading vertical scrollbars.
-
-### `app/src/main/res/layout/activity_list_metadata_settings_tv.xml`
-- **What:** Android TV layout mirroring the mobile layout, following UFM TV focus & readability standards (72dp toolbar, `selector_tv_item_row`, `tv_button_text_selector`, `duplicateParentState="true"`, yellow focus fill with dark text/icons, visible unfocused checked state, frosted glass unfocused surface with white text/icons, fading vertical scrollbars).
-
-### `app/src/test/java/za/kilowatch/ultimatefilemanager/settings/ListMetadataFormatterTest.kt`
-- **What:** Plain-JUnit unit test covering all `2³ = 8` folder toggle combinations, all `2² = 4` file toggle combinations, missing/null values, storage label prefixing, both separators (`" · "` and `" • "`), and empty output verification.
+  - `showUndoSnackbar(anchorView: View, activity: AppCompatActivity, movedIds: List<Long>, message: String, isTv: Boolean, onRestored: () -> Unit)` (plus convenience overload for `Fragment` checking `isAdded`).
+  - Uses `5000` ms duration on Mobile and `8000` ms on Android TV, with theme-aware styling (`ufm_surface_variant`, `ufm_text_primary`, `ufm_primary` on mobile).
+  - On TV (`isTv`), configures the action button to be D-pad focusable with standard yellow focus background / dark text (respecting `ColorblindPalette`).
+  - Launches restoration on `activity.lifecycleScope` with `Dispatchers.IO`, calling `RecycleBinManager.restoreByIdsDetailed(movedIds, skipExisting = true)` so conflicting items are skipped, kept safely in the Recycle Bin, and reported clearly without overwriting.
+  - Posts result feedback: full success calls `onRestored()` + brief restored confirmation; partial/full failure calls `onRestored()` (if any succeeded) + error/partial snackbar (`recycle_bin_restored_partial` / restore failure string).
+  - Keeps track of the active `Snackbar` via `WeakReference` to dismiss cleanly if a new delete occurs or the host leaves.
 
 ## Files to Modify
 
-### `app/src/main/AndroidManifest.xml`
-- **What:** Register `.settings.ListMetadataSettingsActivity` (`android:exported="false"`), matching sibling settings activities.
+### Area 1 — Recycle Bin Undo
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileAdapter.kt`
-- **What:** Respect the 5 toggles in folder and file subtitle binding and collapse empty TextViews.
-- **Key details:**
-  - `bindMetadataOnly` (lines 1180–1205) and folder list binding (lines 1529–1547): share helper using `ListMetadataFormatter.formatFolderSubtitle(...)` (`separator = " · "`). Keep `storageLabels` and `relativePath` always visible. Collapse `txtInfo` to `View.GONE` only when both `relativePath` and formatted metadata are empty.
-  - File list binding — thumbnail branch (lines 1601–1606) and normal icon branch (lines 1625–1630): gate `dateText` with `isFileLastModifiedVisible` (keeping `storageLabels` and `relativePath` visible); gate `txtSize` with `isFileSizeVisible` (`View.GONE` when off, skipping `Formatter.formatFileSize`).
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/recycle/RecycleBinDao.kt`
+- **What:** Change `insert(entity: RecycleBinEntity)` (lines 11–12) return type from `Unit` to `Long`.
+- **Key details:** Room automatically returns the newly inserted SQLite row ID.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkFileAdapter.kt`
-- **What:** Respect the 5 toggles in network/cloud folder and file list binding and collapse empty `txtDetails`.
-- **Key details:**
-  - `bindMetadataOnly` (lines 811–825) & folder list binding (lines 1176–1188): use `ListMetadataFormatter.formatFolderSubtitle(...)` (`separator = " · "`). Collapse `txtDetails` when empty.
-  - File list binding (lines 1213–1221): use `ListMetadataFormatter.formatFileSubtitle(...)` (`separator = " • "`, preserving existing network file style). Collapse `txtDetails` when empty.
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/recycle/RecycleBinManager.kt`
+- **What:** Add `moveToTrashWithId(...) : Long?` (lines 62–178) and `moveNetworkToTrashWithId(...) : Long?` (lines 182–244), capturing the `Long` returned by `dao.insert(...)` on success and returning `null` on failure.
+- **Key details:** Keep existing `moveToTrash(...)` and `moveNetworkToTrash(...)` delegating (`!= null`) so untouched callers keep compiling without churn. Add `skipExisting: Boolean = false` (default `false` to preserve existing Recycle Bin screen behavior) to `restore(...)` / `restoreLocal(...)` / `restoreByIdsDetailed(...)` so Undo skips any item whose original path already exists, keeps it in the Recycle Bin, and records it in `failedIds` (or `conflictIds`) for user feedback.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/flatview/FlatViewAdapter.kt`
-- **What:** Respect file visibility toggles in `FileViewHolder.bind` (lines 239–241) using `ListMetadataFormatter.formatFileSubtitle(..., separator = " • ")`. Collapse `txtFileInfo` when empty.
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/recycle/DeleteFlowDialogHelper.kt`
+- **What:** Add `val movedTrashIds: List<Long> = emptyList()` to `DeleteExecutionSummary` (lines 33–37).
+- **Key details:** In `deleteLocalItemsWithRules` (line 266) and `deleteNetworkItemsWithRules` (line 329), call `moveToTrashWithId` / `moveNetworkToTrashWithId` and collect non-null IDs into `movedTrashIds`.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/ViewModeManager.kt`
-- **What:** Wire the new **Customize List Metadata…** card/row inside `showSelectionDialog(...)` (lines 131–203) to dismiss the dialog and launch `ListMetadataSettingsActivity`.
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/FileBrowserActivity.kt`
+- **What:** Capture moved IDs in `performDelete` (line 4505) via `moveToTrashWithId`.
+- **Key details:** When `movedIds.isNotEmpty()`, call `RecycleBinUndoHelper.showUndoSnackbar(...)` with `onRestored = { refreshCurrentDirectory() }` (replacing plain `showPremiumSnackbar` for that case). Permanent delete path keeps plain snackbar.
 
-### `app/src/main/res/layout/dialog_select_view_mode.xml` & `app/src/main/res/layout/dialog_select_view_mode_tv.xml`
-- **What:** Add a single **List Item Metadata** navigation card/row below the Grid Large card (Mobile: `bg_reindex_option_card`; TV: `selector_tv_item_row` + `tv_button_text_selector` + `duplicateParentState="true"`).
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/NetworkBrowserActivity.kt`
+- **What:** In `performNetworkDelete` (lines 5516–5524), when `summary.movedTrashIds.isNotEmpty()`, call `RecycleBinUndoHelper.showUndoSnackbar(...)` refreshing the current network listing on restore.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserActivity.kt` (line 800)
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserFragment.kt` (line 603)
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserActivity.kt` (line 853)
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserFragment.kt` (line 376)
-- **What:** Add `private var lastMetadataSnapshot = -1` and check `ListMetadataPreferenceManager.snapshot(...)` in `onResume()`; if changed, update snapshot and call `notifyDataSetChanged()` on the active adapter (works identically in Standalone, Tabbed, and Twin Window with zero Activity casts in Fragments).
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/NetworkBrowserFragment.kt`
+- **What:** In `performNetworkDelete` (lines 2744–2754), when `summary.movedTrashIds.isNotEmpty()`, show `RecycleBinUndoHelper.showUndoSnackbar(...)` anchored to the fragment root view instead of `Toast.makeText(...)`, refreshing the fragment listing on restore.
+- **Key details:** Zero concrete Activity casts (`(activity as? NetworkBrowserActivity)`) per the Fragment rule.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsActivity.kt`
-- **What:** Wire the single `cardListMetadataSettings` entry row in Display Settings to launch `ListMetadataSettingsActivity`.
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/TabbedBrowserActivity.kt`
+- **What:** In `executeTabbedLocalDelete` (lines 2336–2342) and `executeTabbedNetworkDelete` (lines 2430–2436), use `RecycleBinUndoHelper.showUndoSnackbar(...)` when `summary.movedTrashIds.isNotEmpty()`, refreshing the affected tab fragment on restore.
 
-### `app/src/main/res/layout/activity_settings.xml` & `app/src/main/res/layout/activity_settings_tv.xml`
-- **What:** Add a single `cardListMetadataSettings` row near `cardIndexIndicator` / `cardGridIndicators` opening `ListMetadataSettingsActivity`.
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/TwinWindowActivity.kt`
+- **What:** In `performDelete` (lines 1477–1494), use `RecycleBinUndoHelper.showUndoSnackbar(...)` when `summary.movedTrashIds.isNotEmpty()`, refreshing the source pane fragment on restore.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsBackupManager.kt`
-- **What:** Register `ListMetadataPreferenceManager.PREFS_NAME` in `getAvailableBackupItems` (near line 299) and `parseBackupContent` (near line 693).
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageAnalyzerActivity.kt`
+- **What:** Capture moved IDs in batch duplicate delete (line 1037) and single large-file delete `executeDeleteLargeFile` (line 1268).
+- **Key details:** When items are moved to Recycle Bin (not permanently deleted), attach `RecycleBinUndoHelper.showUndoSnackbar(...)` to the duplicate completion dialog's dismiss listener (and show directly on single large-file delete where no dialog is shown), refreshing the analyzer list/state on restore.
 
-### `app/src/main/res/values/strings.xml`
-- **What:** Add new English string resources for Activity title/subtitle, live preview header & sample labels, Folder/File Metadata section headers, 5 toggle titles & ON/OFF subtitles, View Mode dialog & Settings entry row labels, and `backup_pref_list_metadata`. (No existing English strings modified.)
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FolderDuplicateFinderActivity.kt`
+- **What:** Capture moved IDs in batch folder duplicate delete (line 651) and show `RecycleBinUndoHelper.showUndoSnackbar(...)` when items were moved to Recycle Bin, refreshing the duplicate results on restore.
+
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/DuplicateCleanerUiHelper.kt`
+- **What:** In `executeSingleDelete` (line 550), capture moved ID via `moveToTrashWithId` and pass it back via callback (or optional `onFileTrashed: ((File, Long?) -> Unit)?`) so callers can display Undo snackbar without coupling the helper to an Activity.
+
+---
+
+### Area 2 — Storage Analyzer Light Mode Fixes
+
+#### `app/src/main/res/layout/activity_storage_analyzer.xml`
+- **What:** Line 123: change `android:popupBackground="#FF0A1628"` to `android:popupBackground="@drawable/bg_dropdown_glass"`.
+- **Key details:** Fixes the primary reported screenshot bug (dark navy popup behind dark Light-Mode text).
+
+#### `app/src/main/res/layout/item_drive_spinner_selected.xml`
+- **What:** Line 57: change `android:tint="@color/selector_tv_icon_tint_yellow"` to `app:tint="@color/selector_tv_icon_tint_yellow"` for consistent tinting.
+
+#### `app/src/main/res/drawable/bg_tv_glass_card.xml`
+- **What:** Line 6: replace hardcoded `<solid android:color="#F81A1D27" />` with theme-aware `@color/dialog_glass_bg` (or `@color/tv_glass_white_10`) so `dialog_duplicate_file_actions_tv.xml` text is readable in Light Mode.
+
+#### `app/src/main/res/layout/dialog_analyzer_delete_confirm_tv.xml`
+- **What:** Lines 62, 66, 75: replace hardcoded `@android:color/white` text/icon tint on the danger button (`@drawable/selector_tv_button_danger`) with `@color/tv_button_text_selector` / `@color/selector_tv_icon_tint_yellow` so unfocused Light Mode buttons are readable.
+
+#### `app/src/main/res/layout/dialog_duplicate_file_actions_tv.xml`
+- **What:** Lines 186, 188: replace hardcoded `@android:color/white` on the danger button with `@color/tv_button_text_selector`.
+
+#### `app/src/main/res/layout/sheet_duplicate_safety_tv.xml`
+- **What:** Lines 61, 65: replace hardcoded `@android:color/white` on the danger button with `@color/tv_button_text_selector`.
+
+#### `app/src/main/res/layout/item_analyzer_duplicate_group.xml` & `item_analyzer_duplicate_group_tv.xml`
+- **What:** Replace hardcoded `#FFFFA726` tint/textColor (mobile lines 148, 157; TV line 144) with `?attr/ufmRiskModerate` (or day/night warning color resource) for legible contrast on Light Mode cards.
+
+#### `app/src/main/res/layout/item_analyzer_duplicate_file.xml` & `item_analyzer_duplicate_file_tv.xml`
+- **What:** Replace hardcoded `#FFA726` textColor (mobile line 119; TV line 135) with `?attr/ufmRiskModerate` (or day/night warning color resource).
+
+#### `app/src/main/res/layout/item_analyzer_incomplete_file.xml` & `item_analyzer_incomplete_file_tv.xml`
+- **What:** Replace hardcoded `#FFA726` textColor (mobile line 101; TV line 94) with `?attr/ufmRiskModerate` (or day/night warning color resource).
+
+---
+
+### Area 3 — Custom Minimum Size Units (KB / MB / GB)
+
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/DuplicateCleanerUiHelper.kt`
+- **What:**
+  1. Update `SizeUnit` enum (lines 54–58) to `KB(1024L)`, `MB(1024L * 1024L)`, `GB(1024L * 1024L * 1024L)`.
+  2. Replace `Formatter.formatShortFileSize()` (base-1000 on API 26+) in `btnCustom?.text` formatting (lines 94–99) with a pure-Kotlin base-1024 formatter helper (`B` / `KB` / `MB` / `GB`) so `0.5 MB` displays as `>= 512 KB`.
+  3. Update `showCustomSizeDialog(...)` (lines 250–294):
+     - TV branch: bind `btnUnitKb`, `btnUnitMb`, `btnUnitGb`, with `selectedUnit = SizeUnit.MB` initially selected.
+     - Mobile branch: spinner items `[KB, MB, GB]`, `onItemSelected` mapping `0 -> KB, 1 -> MB, 2 -> GB`, and call `spinner?.setSelection(1)` so `MB` stays the default.
+  4. Update danger button text color at lines 173–174: replace `btn.setTextColor(Color.WHITE)` with `ContextCompat.getColorStateList(ctx, R.color.tv_button_text_selector)`.
+
+#### `app/src/main/res/layout/dialog_duplicate_custom_size_tv.xml`
+- **What:** Update the 3 equal-weight `MaterialButton`s (lines 47–86) from `btnUnitMb` / `btnUnitGb` / `btnUnitTb` to `btnUnitKb` / `btnUnitMb` / `btnUnitGb` referencing `@string/dup_custom_size_unit_kb`, `@string/dup_custom_size_unit_mb`, and `@string/dup_custom_size_unit_gb`. Adjust `layout_marginEnd="8dp"` on the first two buttons only.
+
+#### `app/src/main/res/values/strings.xml`
+- **What:**
+  - Add `<string name="dup_custom_size_unit_kb">KB</string>` near line 7415.
+  - Remove `<string name="dup_custom_size_unit_tb">TB</string>` (line 7417).
+  - Add any needed Undo snackbar restore failure string if existing strings (`recycle_bin_restored_count`, `recycle_bin_restored_partial`) don't cover it.
+
+#### `app/src/main/res/values-*/strings.xml` (18 locale files)
+- **What:** Remove `<string name="dup_custom_size_unit_tb">` from all 18 non-English locale files (`ar`, `de`, `es`, `fr`, `hi`, `id`, `in`, `it`, `ja`, `ko`, `nl`, `pl`, `pt`, `ru`, `sv`, `tr`, `uk`, `zh`) per `.agents/AGENTS.md`.
+
+#### `app/src/test/java/za/kilowatch/ultimatefilemanager/storage/DuplicateEnhancementsTest.kt`
+- **What:** Update lines 85 and 91 to test `SizeUnit.KB` (e.g., `"500"`, `SizeUnit.KB` → `500L * 1024L`) and overflow with `SizeUnit.GB` instead of `SizeUnit.TB`.
 
 ## Data Model
-SharedPreferences file: `"list_metadata_prefs"` (`Context.MODE_PRIVATE`):
-
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `folder_show_item_count` | `Boolean` | `true` | Show folder item count (e.g., `4 items`) |
-| `folder_show_size` | `Boolean` | `true` | Show indexed folder size (e.g., `222 MB`) |
-| `folder_show_last_modified` | `Boolean` | `true` | Show folder last modified date |
-| `file_show_size` | `Boolean` | `true` | Show file size |
-| `file_show_last_modified` | `Boolean` | `true` | Show file last modified date |
+- `RecycleBinDao.insert(entity: RecycleBinEntity): Long` (was `Unit`). No Room schema/table migration needed.
+- `DeleteExecutionSummary(val movedToTrashCount: Int, val permanentlyDeletedCount: Int, val failedCount: Int, val movedTrashIds: List<Long> = emptyList())`.
+- `DuplicateCleanerUiHelper.SizeUnit`: `KB(1024L)`, `MB(1024L * 1024L)`, `GB(1024L * 1024L * 1024L)`.
 
 ## Dependencies
-None — uses only existing AndroidX, Material Components, and Kotlin stdlib APIs.
+- No new third-party dependencies required.
 
 ## Test Plan
-- **Automated (Plain JUnit):** Run `./gradlew testDebugUnitTest --tests "*ListMetadataFormatterTest*"` to verify all 8 folder combinations, all 4 file combinations, null/empty values, storage labels, and both separators (`" · "` and `" • "`).
-- **Build Verification:** Compile mobile & TV debug flavours to verify zero Kotlin/resource errors across `main`, `foss`, and `tv`.
-- **Manual Verification:**
-  - Open `ListMetadataSettingsActivity` from both Display Settings and the in-browser View Mode dialog.
-  - Verify live Folder and File preview updates instantly as each of the 5 toggles changes (and collapses subtitle lines cleanly when all toggles for an item type are OFF).
-  - Return to Standalone, Tabbed, and Twin Window browsers (Local/SAF & Network/Cloud) and Flat View; verify immediate update via `onResume()` and zero stray/double separators.
-  - Verify storage labels and search relative paths stay visible regardless of the 5 toggles.
-  - Verify Grid views remain untouched.
-  - Verify persistence across restart and round-trip via Settings Backup & Restore (older backups default all 5 to ON).
-  - Verify Android TV D-pad focus (yellow highlight + dark text/icons), unfocused checked state, and unfocused readability (white text on frosted glass) with and without Colorblind Palette.
+- **Unit tests:** Run `./gradlew :app:testDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.storage.DuplicateEnhancementsTest"` (verify `KB`, `MB`, `GB` decimal/integer parsing, invalid/zero rejection, overflow rejection).
+- **Build verification:** Compile debug APKs/tests for relevant flavours to ensure zero missing `R.id.btnUnitTb` / `R.string.dup_custom_size_unit_tb` references.
+- **Manual verification (Mobile Light Mode & Dark Mode):**
+  1. Delete single and multiple items to Recycle Bin in Standalone `FileBrowserActivity`, `NetworkBrowserActivity`, `TabbedBrowserActivity`, `TwinWindowActivity`, and `StorageAnalyzerActivity` — confirm Undo snackbar appears, restores all items to their original path, and refreshes the listing.
+  2. Perform a permanent delete — confirm Undo snackbar does NOT appear.
+  3. Trigger a second delete while the first Undo snackbar is visible — confirm the banner updates to the latest delete batch.
+  4. Open **Storage Analyzer** in Light Mode — tap/open the `"Internal Storage"` dropdown, verify light popup surface with readable dark text. Inspect all tabs, chips, duplicate groups/files, incomplete files, and dialogs.
+  5. Switch to Dark Mode and AMOLED Mode — confirm zero visual regressions.
+  6. Open **Custom Minimum Size** dialog in Storage Analyzer Duplicates tab (and `FolderDuplicateFinderActivity`) — confirm units are `KB`, `MB`, `GB` (no `TB`), default is `MB`, and entering e.g. `250 KB` or `1.5 MB` filters accurately.
+- **Manual verification (Android TV):**
+  1. Verify Undo snackbar action button is reachable with D-pad and shows standard yellow focus fill with dark text.
+  2. Verify `dialog_duplicate_custom_size_tv.xml` shows `KB` / `MB` / `GB` with clear Focused (yellow), Selected-Unfocused (accent tint + border), and Unfocused (frosted glass + readable text) states.
+  3. Verify `dialog_duplicate_file_actions_tv.xml`, `dialog_analyzer_delete_confirm_tv.xml`, and `sheet_duplicate_safety_tv.xml` are readable in both Light and Dark modes.
 
 ## Risks & Mitigations
-- **Unnecessary full adapter rebind on every `onResume()`** → Guarded by 5-bit `lastMetadataSnapshot` integer comparison; zero rebinds when preferences didn't change.
-- **TV focus/checked ambiguity in `ListMetadataSettingsActivity` and View Mode dialog** → Use `selector_tv_item_row`, `tv_button_text_selector`, `duplicateParentState="true"`, explicit checked indicator, and `ColorblindPalette.focusFillText(context)` icon tinting on focus change.
-- **Search / `relativePath` line layout breaks when file date is hidden** → `relativePath` and `storageLabels` remain visible independently of the 5 toggles; `txtInfo` only collapses to `View.GONE` when everything on it is empty.
-- **Partial metadata on unindexed folders or unknown SMB sizes** → `ListMetadataFormatter` drops null/blank segments before joining, preventing dangling separators.
-- **Older backups missing `list_metadata_prefs`** → All getters default to `true`.
+- **Undo after deleting a folder whose delete rules were cleared:** `DeleteFlowDialogHelper` calls `FolderDeleteRulesManager.onFolderDeleted(...)` when trashing a folder. Mitigation: note this edge case in `/clarify` or capture rules if needed; basic file/folder restore still works cleanly.
+- **Conflict handling on `restoreLocal`:** `RecycleBinManager.restoreLocal` currently uses `ConflictAction.OVERWRITE` / `overwrite = true`. Mitigation: check during `/clarify` whether Undo should skip/warn on conflict instead of overwriting a newly created file at the original path.
+- **Snackbar hidden behind completion dialog in Storage Analyzer:** Mitigation: show the Undo snackbar on the activity root *after* or outside the modal completion dialog so it stays visible and interactive.
+- **SI vs binary chip label (`>= 524 kB` for `0.5 MB`):** Existing `Formatter.formatShortFileSize` uses base-1000 on Android API 26+. Mitigation: keep scope focused unless the user wants binary `KiB`/`MiB` or custom formatting.
+- **Android TV Snackbar focusability:** Material `Snackbar` action buttons aren't always auto-focused by D-pad without explicit setup. Mitigation: explicitly configure `isFocusable = true`, focus highlight drawable (respecting `ColorblindPalette`), and verify on TV emulator/device.

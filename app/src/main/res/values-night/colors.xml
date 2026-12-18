@@ -61,6 +61,7 @@
     <color name="ufm_analyzer_audio">#FFAB47BC</color>
     <color name="ufm_analyzer_documents">#FF66BB6A</color>
     <color name="ufm_analyzer_apks">#FFFFA726</color>
+    <color name="ufm_risk_moderate">#FFFFA726</color>
     <color name="ufm_analyzer_other">#FF78909C</color>
 
     <!-- TV Premium — Dark mode (night) palette -->

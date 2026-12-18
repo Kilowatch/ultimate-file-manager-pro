@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Opaque Solid Dark Card Surface -->
+    <!-- Theme-Aware Glass Card Surface -->
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#F81A1D27" />
+            <solid android:color="@color/dialog_glass_bg" />
             <stroke android:width="1.5dp" android:color="@color/tv_glass_border" />
             <corners android:radius="16dp" />
         </shape>

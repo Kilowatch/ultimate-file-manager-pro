@@ -54,6 +54,6 @@
         android:alpha="0.6"
         android:contentDescription="@null"
         android:duplicateParentState="true"
-        android:tint="@color/selector_tv_icon_tint_yellow" />
+        app:tint="@color/selector_tv_icon_tint_yellow" />
 
 </LinearLayout>

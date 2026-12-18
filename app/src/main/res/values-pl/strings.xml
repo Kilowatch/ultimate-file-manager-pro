@@ -2449,6 +2449,18 @@ Falcówka
     <string name="recycle_bin_restored_partial">
 Przywrócono %1$d z %2$d plików (%3$d nie powiodło się)
 </string>
+    <string name="recycle_bin_undo_conflict">
+Przywrócono %1$d z %2$d plików (%3$d pominięto — plik już istnieje)
+</string>
+    <string name="recycle_bin_undo_conflict_and_failed">
+Przywrócono %1$d z %2$d plików (%3$d pominięto — istnieje, %4$d nie powiodło się)
+</string>
+    <string name="recycle_bin_undo_missing">
+Element(y) nie znajdują się już w Koszu
+</string>
+    <string name="recycle_bin_undo_failed">
+Nie można przywrócić plików z Kosza
+</string>
     <string name="recycle_bin_deleted_count">Trwale usunięto plików: %d</string>
     <string name="recycle_bin_deleted_partial">
 %1$d z %2$d plików zostało trwale usunięte (%3$d nie powiodło się)
@@ -8788,9 +8800,9 @@ Niestandardowy rozmiar minimalny
     <string name="dup_custom_size_hint">
 Minimalny rozmiar pliku
 </string>
+    <string name="dup_custom_size_unit_kb">KB</string>
     <string name="dup_custom_size_unit_mb">MB</string>
     <string name="dup_custom_size_unit_gb">GB</string>
-    <string name="dup_custom_size_unit_tb">TB</string>
     <string name="dup_custom_size_error_invalid">
 Wprowadź prawidłowy rozmiar większy niż 0
 </string>

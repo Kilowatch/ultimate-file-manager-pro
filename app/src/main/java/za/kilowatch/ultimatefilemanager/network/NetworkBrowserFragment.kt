@@ -2747,11 +2747,17 @@ class NetworkBrowserFragment : Fragment() {
                 progressBar.visibility = View.GONE
                 fileAdapter.exitSelectionMode()
                 loadDirectory()
-                Toast.makeText(
-                    ctx,
-                    za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper.formatSummaryMessage(ctx, summary),
-                    Toast.LENGTH_SHORT
-                ).show()
+                val msg = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper.formatSummaryMessage(ctx, summary)
+                if (summary.movedTrashIds.isNotEmpty() && isAdded) {
+                    za.kilowatch.ultimatefilemanager.recycle.RecycleBinUndoHelper.showUndoSnackbar(
+                        fragment = this@NetworkBrowserFragment,
+                        movedIds = summary.movedTrashIds,
+                        message = msg,
+                        onRestored = { loadDirectory() }
+                    )
+                } else {
+                    Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }

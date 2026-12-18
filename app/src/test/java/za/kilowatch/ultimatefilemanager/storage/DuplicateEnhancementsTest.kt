@@ -82,13 +82,23 @@ class DuplicateEnhancementsTest {
     fun `computeCustomSizeBytes parses decimals and rejects invalid or overflowing values`() {
         assertEquals((1.5 * 1024 * 1024).toLong(), DuplicateCleanerUiHelper.computeCustomSizeBytes("1.5", SizeUnit.MB))
         assertEquals((0.5 * 1024 * 1024 * 1024).toLong(), DuplicateCleanerUiHelper.computeCustomSizeBytes("0,5", SizeUnit.GB))
-        assertEquals(2L * 1024L * 1024L * 1024L * 1024L, DuplicateCleanerUiHelper.computeCustomSizeBytes("2", SizeUnit.TB))
+        assertEquals(500L * 1024L, DuplicateCleanerUiHelper.computeCustomSizeBytes("500", SizeUnit.KB))
 
         assertNull(DuplicateCleanerUiHelper.computeCustomSizeBytes("", SizeUnit.MB))
         assertNull(DuplicateCleanerUiHelper.computeCustomSizeBytes("0", SizeUnit.MB))
         assertNull(DuplicateCleanerUiHelper.computeCustomSizeBytes("-5", SizeUnit.GB))
         assertNull(DuplicateCleanerUiHelper.computeCustomSizeBytes("abc", SizeUnit.MB))
-        assertNull(DuplicateCleanerUiHelper.computeCustomSizeBytes("999999999999", SizeUnit.TB))
+        assertNull(DuplicateCleanerUiHelper.computeCustomSizeBytes("999999999999", SizeUnit.GB))
+    }
+
+    @Test
+    fun `formatBase1024Size formats binary units and promotes rounding carryover`() {
+        assertEquals("1023 B", DuplicateCleanerUiHelper.formatBase1024Size(1023L))
+        assertEquals("1 KB", DuplicateCleanerUiHelper.formatBase1024Size(1024L))
+        assertEquals("512 KB", DuplicateCleanerUiHelper.formatBase1024Size(512L * 1024L))
+        assertEquals("1 MB", DuplicateCleanerUiHelper.formatBase1024Size(1048575L))
+        assertEquals("1.5 MB", DuplicateCleanerUiHelper.formatBase1024Size((1.5 * 1024 * 1024).toLong()))
+        assertEquals("1 GB", DuplicateCleanerUiHelper.formatBase1024Size(1024L * 1024L * 1024L - 1L))
     }
 
     @Test

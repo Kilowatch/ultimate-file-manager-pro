@@ -6737,6 +6737,18 @@ Papierkorb leeren?
     <string name="recycle_bin_restored_partial">
 %1$d von %2$d Datei(en) wiederhergestellt (%3$d fehlgeschlagen)
 </string>
+    <string name="recycle_bin_undo_conflict">
+%1$d von %2$d Datei(en) wiederhergestellt (%3$d übersprungen – Datei existiert bereits)
+</string>
+    <string name="recycle_bin_undo_conflict_and_failed">
+%1$d von %2$d Datei(en) wiederhergestellt (%3$d übersprungen – vorhanden, %4$d fehlgeschlagen)
+</string>
+    <string name="recycle_bin_undo_missing">
+Artikel befinden sich nicht mehr im Papierkorb
+</string>
+    <string name="recycle_bin_undo_failed">
+Datei(en) konnten nicht aus dem Papierkorb wiederhergestellt werden
+</string>
     <string name="recycle_bin_deleted_count">
 %d Datei(en) endgültig gelöscht
 </string>
@@ -20960,9 +20972,9 @@ Benutzerdefinierte Mindestgröße
     <string name="dup_custom_size_hint">
 Mindestdateigröße
 </string>
+    <string name="dup_custom_size_unit_kb">KB</string>
     <string name="dup_custom_size_unit_mb">MB</string>
     <string name="dup_custom_size_unit_gb">GB</string>
-    <string name="dup_custom_size_unit_tb">TB</string>
     <string name="dup_custom_size_error_invalid">
 Geben Sie eine gültige Größe größer als 0 ein
 </string>

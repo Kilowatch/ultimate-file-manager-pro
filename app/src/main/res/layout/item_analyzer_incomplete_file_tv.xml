@@ -91,7 +91,7 @@
                 android:textSize="10.5sp"
                 android:fontFamily="sans-serif-bold"
                 android:background="@drawable/bg_badge_sparse"
-                android:textColor="#FFA726"
+                android:textColor="@color/selector_tv_storage_category_text_moderate"
                 android:duplicateParentState="true"
                 tools:text="350 MB (7.8%)" />
         </LinearLayout>

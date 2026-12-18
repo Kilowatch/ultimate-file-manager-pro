@@ -6744,6 +6744,18 @@ UFM لا يدعم اختيار هذه المجلدات عبر منتقي الن�
     <string name="recycle_bin_restored_partial">
 تمت استعادة %1$d من %2$d من الملفات (فشلت استعادة %3$d)
 </string>
+    <string name="recycle_bin_undo_conflict">
+تمت استعادة %1$d من %2$d من الملفات (تم تخطي %3$d - الملف موجود بالفعل)
+</string>
+    <string name="recycle_bin_undo_conflict_and_failed">
+تمت استعادة %1$d من %2$d من الملفات (تم تخطي %3$d — موجود، وفشل %4$d)
+</string>
+    <string name="recycle_bin_undo_missing">
+العنصر (العناصر) لم تعد موجودة في سلة المحذوفات
+</string>
+    <string name="recycle_bin_undo_failed">
+لا يمكن استعادة الملف (الملفات) من سلة المحذوفات
+</string>
     <string name="recycle_bin_deleted_count">
 تم حذف %d ملف (ملفات) نهائيًا
 </string>
@@ -20979,9 +20991,9 @@ LRC
     <string name="dup_custom_size_hint">
 الحد الأدنى لحجم الملف
 </string>
+    <string name="dup_custom_size_unit_kb">KB</string>
     <string name="dup_custom_size_unit_mb">MB</string>
     <string name="dup_custom_size_unit_gb">GB</string>
-    <string name="dup_custom_size_unit_tb">TB</string>
     <string name="dup_custom_size_error_invalid">
 أدخل حجمًا صالحًا أكبر من 0
 </string>

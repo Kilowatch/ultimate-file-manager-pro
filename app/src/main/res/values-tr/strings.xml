@@ -6744,6 +6744,18 @@ Geri Dönüşüm Kutusu Boşaltılsın mı?
     <string name="recycle_bin_restored_partial">
 %2$d dosyadan %1$d tanesi geri yüklendi (%3$d başarısız oldu)
 </string>
+    <string name="recycle_bin_undo_conflict">
+%1$d / %2$d dosya geri yüklendi (%3$d atlandı — dosya zaten mevcut)
+</string>
+    <string name="recycle_bin_undo_conflict_and_failed">
+%2$d dosyadan %1$d tanesi geri yüklendi (%3$d atlandı — mevcut, %4$d başarısız oldu)
+</string>
+    <string name="recycle_bin_undo_missing">
+Öğe(ler) artık Geri Dönüşüm Kutusu\'nda değil
+</string>
+    <string name="recycle_bin_undo_failed">
+Dosya(lar) Geri Dönüşüm Kutusu\'ndan geri yüklenemedi
+</string>
     <string name="recycle_bin_deleted_count">
 %d dosya(lar) kalıcı olarak silindi
 </string>
@@ -20977,9 +20989,9 @@ Gelenek…
     <string name="dup_custom_size_hint">
 Minimum dosya boyutu
 </string>
+    <string name="dup_custom_size_unit_kb">KB</string>
     <string name="dup_custom_size_unit_mb">MB</string>
     <string name="dup_custom_size_unit_gb">GB</string>
-    <string name="dup_custom_size_unit_tb">TB</string>
     <string name="dup_custom_size_error_invalid">
 0\'dan büyük geçerli bir boyut girin
 </string>

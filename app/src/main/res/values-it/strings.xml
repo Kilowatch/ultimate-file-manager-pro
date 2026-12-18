@@ -6720,6 +6720,18 @@ Cestino vuoto?
     <string name="recycle_bin_restored_partial">
 %1$d di %2$d file ripristinati (%3$d non riuscito)
 </string>
+    <string name="recycle_bin_undo_conflict">
+%1$d di %2$d file ripristinati (%3$d ignorato: il file esiste già)
+</string>
+    <string name="recycle_bin_undo_conflict_and_failed">
+%1$d di %2$d file ripristinati (%3$d ignorato: esiste, %4$d non riuscito)
+</string>
+    <string name="recycle_bin_undo_missing">
+Gli elementi non sono più nel Cestino
+</string>
+    <string name="recycle_bin_undo_failed">
+Impossibile ripristinare i file dal Cestino
+</string>
     <string name="recycle_bin_deleted_count">
 %d file eliminati definitivamente
 </string>
@@ -20927,9 +20939,9 @@ Dimensioni minime personalizzate
     <string name="dup_custom_size_hint">
 Dimensione minima del file
 </string>
+    <string name="dup_custom_size_unit_kb">KB</string>
     <string name="dup_custom_size_unit_mb">MB</string>
     <string name="dup_custom_size_unit_gb">GB</string>
-    <string name="dup_custom_size_unit_tb">TB</string>
     <string name="dup_custom_size_error_invalid">
 Inserisci una dimensione valida maggiore di 0
 </string>

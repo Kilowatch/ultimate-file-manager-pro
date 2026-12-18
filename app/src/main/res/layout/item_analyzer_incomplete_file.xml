@@ -98,7 +98,7 @@
                 android:textSize="10sp"
                 android:fontFamily="sans-serif-bold"
                 android:background="@drawable/bg_badge_sparse"
-                android:textColor="#FFA726"
+                android:textColor="?attr/ufmRiskModerate"
                 tools:text="350 MB (7.8%)" />
         </LinearLayout>
 

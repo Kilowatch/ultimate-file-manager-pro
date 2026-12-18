@@ -185,7 +185,7 @@
         android:fontFamily="sans-serif-bold"
         android:background="@drawable/selector_tv_button_danger"
         app:backgroundTint="@null"
-        android:textColor="@android:color/white"
+        android:textColor="@color/selector_tv_danger_button_text"
         android:focusable="true" />
 
     <com.google.android.material.button.MaterialButton

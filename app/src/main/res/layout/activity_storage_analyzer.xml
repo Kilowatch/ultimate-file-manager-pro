@@ -120,7 +120,7 @@
             android:layout_height="match_parent"
             android:paddingHorizontal="16dp"
             android:background="@android:color/transparent"
-            android:popupBackground="#FF0A1628" />
+            android:popupBackground="@drawable/bg_dropdown_glass" />
     </com.google.android.material.card.MaterialCardView>
 
     <!-- Loading progress -->

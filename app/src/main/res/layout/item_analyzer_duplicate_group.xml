@@ -145,7 +145,7 @@
                 android:layout_width="12dp"
                 android:layout_height="12dp"
                 android:src="@drawable/ic_warning_badge"
-                app:tint="#FFFFA726"
+                app:tint="?attr/ufmRiskModerate"
                 android:importantForAccessibility="no" />
 
             <TextView
@@ -154,7 +154,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:text="@string/analyzer_dup_unverified_badge"
-                android:textColor="#FFFFA726"
+                android:textColor="?attr/ufmRiskModerate"
                 android:textSize="10.5sp"
                 android:fontFamily="sans-serif-bold" />
         </LinearLayout>

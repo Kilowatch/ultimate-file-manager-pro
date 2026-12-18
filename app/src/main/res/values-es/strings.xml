@@ -6744,6 +6744,18 @@ Eliminar permanentemente
     <string name="recycle_bin_restored_partial">
 %1$d de %2$d archivo(s) restaurado(s) (%3$d falló)
 </string>
+    <string name="recycle_bin_undo_conflict">
+%1$d de %2$d archivo(s) restaurado(s) (%3$d omitido: el archivo ya existe)
+</string>
+    <string name="recycle_bin_undo_conflict_and_failed">
+%1$d de %2$d archivo(s) restaurado(s) (%3$d omitido - existe, %4$d falló)
+</string>
+    <string name="recycle_bin_undo_missing">
+Los artículos ya no están en la Papelera de reciclaje
+</string>
+    <string name="recycle_bin_undo_failed">
+No se pudieron restaurar los archivos de la Papelera de reciclaje
+</string>
     <string name="recycle_bin_deleted_count">
 %d archivo(s) eliminados permanentemente
 </string>
@@ -20985,9 +20997,9 @@ Tamaño mínimo personalizado
     <string name="dup_custom_size_hint">
 Tamaño mínimo de archivo
 </string>
+    <string name="dup_custom_size_unit_kb">KB</string>
     <string name="dup_custom_size_unit_mb">MB</string>
     <string name="dup_custom_size_unit_gb">GB</string>
-    <string name="dup_custom_size_unit_tb">TB</string>
     <string name="dup_custom_size_error_invalid">
 Introduzca un tamaño válido mayor que 0
 </string>

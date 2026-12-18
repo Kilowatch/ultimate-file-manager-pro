@@ -83,7 +83,7 @@
 
     <!-- Analyzer Risk Level Colors -->
     <color name="ufm_risk_safe">#FF2E7D32</color>       <!-- green -->
-    <color name="ufm_risk_moderate">#FFEF6C00</color>   <!-- amber -->
+    <color name="ufm_risk_moderate">#FFB45309</color>   <!-- darker amber for light mode contrast -->
     <color name="ufm_risk_manual">#FFC62828</color>     <!-- red -->
     <color name="ufm_error">#FFC62828</color>
     <color name="tv_error">#FFFF5252</color>

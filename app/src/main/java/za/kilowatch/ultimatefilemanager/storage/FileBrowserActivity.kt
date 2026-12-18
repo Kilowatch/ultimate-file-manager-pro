@@ -4496,16 +4496,17 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 var movedCount = 0
                 var deletedCount = 0
                 var failedCount = 0
+                val movedTrashIds = mutableListOf<Long>()
                 val hasProtected = filesToDelete.any { za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.isProtectedPath(it.absolutePath) }
                 val shizukuAuthorized = za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.isAuthorized()
 
                 for (file in trashItems) {
                     val wasDir = file.isDirectory
                     val (storageId, storageType, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(file.absolutePath)
-                    val success = za.kilowatch.ultimatefilemanager.recycle.RecycleBinManager.moveToTrash(
+                    val trashId = za.kilowatch.ultimatefilemanager.recycle.RecycleBinManager.moveToTrashWithId(
                         this@FileBrowserActivity, file, storageType, storageId, storageId
                     )
-                    if (success) {
+                    if (trashId != null) {
                         UfmApplication.indexingRepository.deleteTreeFromIndex(file.absolutePath)
                         if (wasDir) {
                             za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager.onFolderDeleted(
@@ -4514,6 +4515,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                                 file.absolutePath
                             )
                         }
+                        movedTrashIds.add(trashId)
                         movedCount++
                     } else {
                         failedCount++
@@ -4567,14 +4569,45 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                             else ->
                                 getString(R.string.delete_success, deletedCount)
                         }
-                        showPremiumSnackbar(msg)
+                        if (movedTrashIds.isNotEmpty()) {
+                            za.kilowatch.ultimatefilemanager.recycle.RecycleBinUndoHelper.showUndoSnackbar(
+                                anchorView = findViewById(R.id.main),
+                                lifecycleOwner = this@FileBrowserActivity,
+                                movedIds = movedTrashIds,
+                                message = msg,
+                                onRestored = { loadDirectory(currentDir) }
+                            )
+                        } else {
+                            showPremiumSnackbar(msg)
+                        }
                     } else {
+                        val partialMsg = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper.formatSummaryMessage(
+                            this@FileBrowserActivity,
+                            za.kilowatch.ultimatefilemanager.recycle.DeleteExecutionSummary(
+                                movedToTrashCount = movedCount,
+                                permanentlyDeletedCount = deletedCount,
+                                failedCount = failedCount,
+                                movedTrashIds = movedTrashIds
+                            )
+                        )
                         val msg = if (hasProtected && !shizukuAuthorized) {
-                            getString(R.string.delete_error_shizuku_required)
+                            "$partialMsg — ${getString(R.string.delete_error_shizuku_required)}"
+                        } else if (movedTrashIds.isNotEmpty()) {
+                            partialMsg
                         } else {
                             getString(R.string.delete_error)
                         }
-                        showPremiumSnackbar(msg)
+                        if (movedTrashIds.isNotEmpty()) {
+                            za.kilowatch.ultimatefilemanager.recycle.RecycleBinUndoHelper.showUndoSnackbar(
+                                anchorView = findViewById(R.id.main),
+                                lifecycleOwner = this@FileBrowserActivity,
+                                movedIds = movedTrashIds,
+                                message = msg,
+                                onRestored = { loadDirectory(currentDir) }
+                            )
+                        } else {
+                            showPremiumSnackbar(msg)
+                        }
                     }
                 }
             } finally {

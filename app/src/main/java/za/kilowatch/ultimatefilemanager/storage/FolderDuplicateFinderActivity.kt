@@ -586,7 +586,12 @@ class FolderDuplicateFinderActivity : AppCompatActivity() {
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
     }
 
-    private fun showDeleteCompletionDialog(deletedCount: Int, savedBytes: Long, failedCount: Int) {
+    private fun showDeleteCompletionDialog(
+        deletedCount: Int,
+        savedBytes: Long,
+        failedCount: Int,
+        onDismiss: (() -> Unit)? = null
+    ) {
         if (deletedCount == 0 && failedCount == 0) return
         val layoutRes = if (isTv) R.layout.dialog_duplicate_completion_tv else R.layout.dialog_duplicate_completion
         val dialogView = layoutInflater.inflate(layoutRes, null)
@@ -614,6 +619,10 @@ class FolderDuplicateFinderActivity : AppCompatActivity() {
             dialog.dismiss()
         }
 
+        if (onDismiss != null) {
+            dialog.setOnDismissListener { onDismiss() }
+        }
+
         dialog.show()
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
     }
@@ -635,9 +644,16 @@ class FolderDuplicateFinderActivity : AppCompatActivity() {
         progressDialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
         lifecycleScope.launch {
+            data class BatchDeleteOutcome(
+                val deleted: Set<String>,
+                val failedCount: Int,
+                val hasProtectedFailed: Boolean,
+                val movedTrashIds: List<Long>
+            )
             val repo = UfmApplication.indexingRepository
-            val (deleted, failedCount, hasProtectedFailed) = withContext(Dispatchers.IO) {
+            val outcome = withContext(Dispatchers.IO) {
                 val deleted = mutableSetOf<String>()
+                val movedTrashIds = mutableListOf<Long>()
                 var failedCount = 0
                 var hasProtectedFailed = false
                 var processed = 0
@@ -648,9 +664,13 @@ class FolderDuplicateFinderActivity : AppCompatActivity() {
                         .resolveForLocalItem(this@FolderDuplicateFinderActivity, f)
                     val success = if (resolvedRule.shouldMoveToRecycleBin) {
                         val (storageId, storageType, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(path)
-                        za.kilowatch.ultimatefilemanager.recycle.RecycleBinManager.moveToTrash(
+                        val trashId = za.kilowatch.ultimatefilemanager.recycle.RecycleBinManager.moveToTrashWithId(
                             this@FolderDuplicateFinderActivity, f, storageType, storageId, storageId
                         )
+                        if (trashId != null) {
+                            movedTrashIds.add(trashId)
+                            true
+                        } else false
                     } else {
                         val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(path) ||
                                     za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this@FolderDuplicateFinderActivity, path)
@@ -682,8 +702,12 @@ class FolderDuplicateFinderActivity : AppCompatActivity() {
                 if (deleted.isNotEmpty()) {
                     repo.deleteFromIndex(deleted)
                 }
-                Triple(deleted, failedCount, hasProtectedFailed)
+                BatchDeleteOutcome(deleted, failedCount, hasProtectedFailed, movedTrashIds)
             }
+            val deleted = outcome.deleted
+            val failedCount = outcome.failedCount
+            val hasProtectedFailed = outcome.hasProtectedFailed
+            val movedTrashIds = outcome.movedTrashIds
 
             try {
                 if (progressDialog.isShowing && !isFinishing && !isDestroyed) {
@@ -716,7 +740,22 @@ class FolderDuplicateFinderActivity : AppCompatActivity() {
                     updateControls()
                 }
 
-                showDeleteCompletionDialog(deleted.size, deletedBytes, failedCount)
+                val idsSnapshot = movedTrashIds.toList()
+                showDeleteCompletionDialog(deleted.size, deletedBytes, failedCount) {
+                    if (idsSnapshot.isNotEmpty() && !isFinishing && !isDestroyed) {
+                        za.kilowatch.ultimatefilemanager.recycle.RecycleBinUndoHelper.showUndoSnackbar(
+                            anchorView = findViewById(android.R.id.content),
+                            lifecycleOwner = this@FolderDuplicateFinderActivity,
+                            movedIds = idsSnapshot,
+                            message = getString(R.string.recycle_bin_move_success, idsSnapshot.size),
+                            onRestored = {
+                                if (!isFinishing && !isDestroyed) {
+                                    recreate()
+                                }
+                            }
+                        )
+                    }
+                }
             }
 
             updateDeleteButtonVisibility(adapter.checkedFiles.size)

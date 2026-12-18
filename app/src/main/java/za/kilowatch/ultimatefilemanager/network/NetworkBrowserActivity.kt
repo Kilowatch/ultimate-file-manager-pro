@@ -5518,10 +5518,19 @@ class NetworkBrowserActivity : AppCompatActivity() {
                 withContext(Dispatchers.Main) {
                     fileAdapter.exitSelectionMode()
                     loadDirectory()
-                    showPremiumSnackbar(
-                        za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
-                            .formatSummaryMessage(this@NetworkBrowserActivity, summary)
-                    )
+                    val msg = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
+                        .formatSummaryMessage(this@NetworkBrowserActivity, summary)
+                    if (summary.movedTrashIds.isNotEmpty()) {
+                        za.kilowatch.ultimatefilemanager.recycle.RecycleBinUndoHelper.showUndoSnackbar(
+                            anchorView = findViewById(R.id.main),
+                            lifecycleOwner = this@NetworkBrowserActivity,
+                            movedIds = summary.movedTrashIds,
+                            message = msg,
+                            onRestored = { loadDirectory() }
+                        )
+                    } else {
+                        showPremiumSnackbar(msg)
+                    }
                 }
             } finally {
                 withContext(Dispatchers.Main) {

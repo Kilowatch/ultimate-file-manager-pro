@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface RecycleBinDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insert(entity: RecycleBinEntity)
+    fun insert(entity: RecycleBinEntity): Long
 
     @Query("DELETE FROM recycle_bin WHERE id = :id")
     fun delete(id: Long)

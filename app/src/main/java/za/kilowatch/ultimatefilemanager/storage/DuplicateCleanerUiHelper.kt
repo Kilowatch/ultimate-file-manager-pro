@@ -52,9 +52,32 @@ import java.util.Date
 object DuplicateCleanerUiHelper {
 
     enum class SizeUnit(val multiplierBytes: Long) {
+        KB(1024L),
         MB(1024L * 1024L),
-        GB(1024L * 1024L * 1024L),
-        TB(1024L * 1024L * 1024L * 1024L)
+        GB(1024L * 1024L * 1024L)
+    }
+
+    /**
+     * Pure-Kotlin base-1024 file size formatter (e.g. 524288 -> "512 KB") so chip labels match
+     * [SizeUnit] and [PRESET_SIZES] binary math on all Android API levels.
+     */
+    fun formatBase1024Size(bytes: Long): String {
+        val safe = bytes.coerceAtLeast(0L)
+        if (safe < 1024L) return "$safe B"
+        val units = arrayOf("KB", "MB", "GB")
+        var value = safe / 1024.0
+        var unitIdx = 0
+        while (unitIdx < units.lastIndex && kotlin.math.round(value * 10.0) / 10.0 >= 1024.0) {
+            value /= 1024.0
+            unitIdx++
+        }
+        val rounded = kotlin.math.round(value * 10.0) / 10.0
+        val text = if (rounded % 1.0 == 0.0) {
+            rounded.toLong().toString()
+        } else {
+            String.format(java.util.Locale.US, "%.1f", rounded)
+        }
+        return "$text ${units[unitIdx]}"
     }
 
     const val SIZE_ALL = 0L
@@ -93,7 +116,7 @@ object DuplicateCleanerUiHelper {
 
         val isCustom = currentMinBytes > 0L && currentMinBytes !in PRESET_SIZES
         btnCustom?.text = if (isCustom) {
-            ctx.getString(R.string.dup_size_filter_custom_value, Formatter.formatShortFileSize(ctx, currentMinBytes))
+            ctx.getString(R.string.dup_size_filter_custom_value, formatBase1024Size(currentMinBytes))
         } else {
             ctx.getString(R.string.dup_size_filter_custom)
         }
@@ -171,7 +194,7 @@ object DuplicateCleanerUiHelper {
         when {
             danger -> {
                 btn.setBackgroundResource(R.drawable.selector_tv_button_danger)
-                btn.setTextColor(Color.WHITE)
+                ContextCompat.getColorStateList(ctx, R.color.selector_tv_danger_button_text)?.let { btn.setTextColor(it) }
             }
             primary -> {
                 btn.setBackgroundResource(R.drawable.selector_tv_button_yellow)
@@ -248,25 +271,25 @@ object DuplicateCleanerUiHelper {
         var selectedUnit = SizeUnit.MB
 
         if (isTv) {
+            val btnKb = dialogView.findViewById<View>(R.id.btnUnitKb)
             val btnMb = dialogView.findViewById<View>(R.id.btnUnitMb)
             val btnGb = dialogView.findViewById<View>(R.id.btnUnitGb)
-            val btnTb = dialogView.findViewById<View>(R.id.btnUnitTb)
             fun updateUnitButtons(unit: SizeUnit) {
                 selectedUnit = unit
+                btnKb?.isSelected = unit == SizeUnit.KB
                 btnMb?.isSelected = unit == SizeUnit.MB
                 btnGb?.isSelected = unit == SizeUnit.GB
-                btnTb?.isSelected = unit == SizeUnit.TB
             }
             updateUnitButtons(SizeUnit.MB)
+            btnKb?.setOnClickListener { updateUnitButtons(SizeUnit.KB) }
             btnMb?.setOnClickListener { updateUnitButtons(SizeUnit.MB) }
             btnGb?.setOnClickListener { updateUnitButtons(SizeUnit.GB) }
-            btnTb?.setOnClickListener { updateUnitButtons(SizeUnit.TB) }
         } else {
             val spinner = dialogView.findViewById<Spinner>(R.id.spinnerSizeUnit)
             val units = listOf(
+                context.getString(R.string.dup_custom_size_unit_kb),
                 context.getString(R.string.dup_custom_size_unit_mb),
-                context.getString(R.string.dup_custom_size_unit_gb),
-                context.getString(R.string.dup_custom_size_unit_tb)
+                context.getString(R.string.dup_custom_size_unit_gb)
             )
             val density = context.resources.displayMetrics.density
             val hPad = (12 * density).toInt()
@@ -281,11 +304,12 @@ object DuplicateCleanerUiHelper {
             }
             adapter.setDropDownViewResource(R.layout.item_dropdown_popup)
             spinner?.adapter = adapter
+            spinner?.setSelection(1, false)
             spinner?.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
                 override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, pos: Int, id: Long) {
                     selectedUnit = when (pos) {
-                        1 -> SizeUnit.GB
-                        2 -> SizeUnit.TB
+                        0 -> SizeUnit.KB
+                        2 -> SizeUnit.GB
                         else -> SizeUnit.MB
                     }
                 }
@@ -542,12 +566,14 @@ object DuplicateCleanerUiHelper {
     ) {
         val appCtx = activity.applicationContext
         scope.launch {
-            val deleted = withContext(Dispatchers.IO) {
+            val (deleted, movedTrashId) = withContext(Dispatchers.IO) {
                 val f = File(file.path)
                 val rule = FolderDeleteRulesManager.resolveForLocalItem(appCtx, f)
+                var trashId: Long? = null
                 val ok = if (rule.shouldMoveToRecycleBin) {
                     val (sid, stype, _) = IndexingRepository.resolveStorageForPath(file.path)
-                    RecycleBinManager.moveToTrash(appCtx, f, stype, sid, sid)
+                    trashId = RecycleBinManager.moveToTrashWithId(appCtx, f, stype, sid, sid)
+                    trashId != null
                 } else {
                     val isSaf = SafTreeManager.isSafPath(file.path) ||
                         SafTreeManager.hasTreePermissionForPath(appCtx, file.path)
@@ -561,10 +587,24 @@ object DuplicateCleanerUiHelper {
                     runCatching { UfmApplication.indexingRepository.deleteFromIndex(listOf(file.path)) }
                     runCatching { MediaScannerConnection.scanFile(appCtx, arrayOf(file.path), null, null) }
                 }
-                ok
+                Pair(ok, trashId)
             }
             if (deleted) {
                 onFileDeleted(file)
+                if (movedTrashId != null && !activity.isFinishing && !activity.isDestroyed) {
+                    val anchor = activity.findViewById<View>(android.R.id.content)
+                    za.kilowatch.ultimatefilemanager.recycle.RecycleBinUndoHelper.showUndoSnackbar(
+                        anchorView = anchor,
+                        lifecycleOwner = activity,
+                        movedIds = listOf(movedTrashId),
+                        message = activity.getString(R.string.recycle_bin_move_success, 1),
+                        onRestored = {
+                            if (!activity.isFinishing && !activity.isDestroyed) {
+                                activity.recreate()
+                            }
+                        }
+                    )
+                }
             } else if (!activity.isFinishing && !activity.isDestroyed) {
                 Toast.makeText(activity, R.string.delete_error, Toast.LENGTH_SHORT).show()
             }

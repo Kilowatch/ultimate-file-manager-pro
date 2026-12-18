@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Night Mode focused on ?attr/ufmDenied (#EF5350): near-black gives 5.50:1 contrast -->
+    <item android:color="#FF0F0F0F" android:state_focused="true" />
+    <item android:color="#FF0F0F0F" android:state_pressed="true" />
+    <item android:color="@color/tv_text_primary" />
+</selector>

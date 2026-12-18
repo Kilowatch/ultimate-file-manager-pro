@@ -116,7 +116,7 @@
             android:textSize="10sp"
             android:fontFamily="sans-serif-bold"
             android:background="@drawable/bg_badge_sparse"
-            android:textColor="#FFA726"
+            android:textColor="?attr/ufmRiskModerate"
             android:visibility="gone"
             tools:visibility="visible"
             tools:text="Partial (25%)" />

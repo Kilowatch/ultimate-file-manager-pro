@@ -15,11 +15,22 @@ import java.io.File
  */
 data class BatchOperationResult(
     val succeededIds: List<Long>,
-    val failedIds: List<Long>
+    val failedIds: List<Long>,
+    val conflictIds: List<Long> = emptyList()
 ) {
     val succeededCount: Int get() = succeededIds.size
     val failedCount: Int get() = failedIds.size
-    val totalCount: Int get() = succeededIds.size + failedIds.size
+    val conflictCount: Int get() = conflictIds.size
+    val totalCount: Int get() = succeededIds.size + failedIds.size + conflictIds.size
+}
+
+/**
+ * Outcome of restoring a single Recycle Bin entry.
+ */
+enum class RestoreItemResult {
+    RESTORED,
+    CONFLICT_EXISTS,
+    FAILED
 }
 
 object RecycleBinManager {
@@ -65,7 +76,15 @@ object RecycleBinManager {
         storageType: String,
         storageId: String,
         storageLabel: String
-    ): Boolean = withContext(Dispatchers.IO) {
+    ): Boolean = moveToTrashWithId(context, file, storageType, storageId, storageLabel) != null
+
+    suspend fun moveToTrashWithId(
+        context: Context,
+        file: File,
+        storageType: String,
+        storageId: String,
+        storageLabel: String
+    ): Long? = withContext(Dispatchers.IO) {
         try {
             val trashDir = getTrashDir(file)
             if (!trashDir.exists()) trashDir.mkdirs()
@@ -156,7 +175,7 @@ object RecycleBinManager {
                         arrayOf(origPath)
                     )
                 } catch (_: Exception) {}
-                dao.insert(RecycleBinEntity(
+                val insertedId = dao.insert(RecycleBinEntity(
                     originalPath = origPath,
                     trashPath = trashFile.absolutePath,
                     fileName = fileName,
@@ -170,10 +189,12 @@ object RecycleBinManager {
                     originalFolder = parentFolder,
                     isDirectory = isDir
                 ))
+                insertedId
+            } else {
+                null
             }
-            success
         } catch (e: Exception) {
-            false
+            null
         }
     }
 
@@ -186,7 +207,16 @@ object RecycleBinManager {
         fileName: String,
         isDirectory: Boolean,
         fileSize: Long
-    ): Boolean = withContext(Dispatchers.IO) {
+    ): Boolean = moveNetworkToTrashWithId(context, share, filePath, fileName, isDirectory, fileSize) != null
+
+    suspend fun moveNetworkToTrashWithId(
+        context: Context,
+        share: NetworkShare,
+        filePath: String,
+        fileName: String,
+        isDirectory: Boolean,
+        fileSize: Long
+    ): Long? = withContext(Dispatchers.IO) {
         try {
             val trashFolder = TRASH_FOLDER_NAME
             val uniqueName = uniqueTrashName(fileName)
@@ -222,7 +252,7 @@ object RecycleBinManager {
             if (moved) {
                 val ext = fileName.substringAfterLast('.', "").lowercase()
                 val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "*/*"
-                dao.insert(RecycleBinEntity(
+                val insertedId = dao.insert(RecycleBinEntity(
                     originalPath = filePath,
                     trashPath = actualTrashPath,
                     fileName = fileName,
@@ -236,86 +266,139 @@ object RecycleBinManager {
                     originalFolder = filePath.substringBeforeLast("/", ""),
                     isDirectory = isDirectory
                 ))
+                insertedId
+            } else {
+                null
             }
-            moved
         } catch (e: Exception) {
-            false
+            null
         }
     }
 
     // ── Restore ──────────────────────────────────────────────────────────────
 
-    suspend fun restore(entity: RecycleBinEntity): Boolean = withContext(Dispatchers.IO) {
+    suspend fun restore(entity: RecycleBinEntity, skipExisting: Boolean = false): Boolean =
+        restoreDetailed(entity, skipExisting) == RestoreItemResult.RESTORED
+
+    suspend fun restoreDetailed(
+        entity: RecycleBinEntity,
+        skipExisting: Boolean = false
+    ): RestoreItemResult = withContext(Dispatchers.IO) {
         ensureInitialized()
         try {
             if (entity.trashPath.startsWith("/")) {
-                restoreLocal(entity)
+                restoreLocal(entity, skipExisting)
             } else {
-                restoreNetwork(entity)
+                restoreNetwork(entity, skipExisting)
             }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            false
+            RestoreItemResult.FAILED
         }
     }
 
-    private suspend fun restoreLocal(entity: RecycleBinEntity): Boolean {
+    private suspend fun restoreLocal(entity: RecycleBinEntity, skipExisting: Boolean): RestoreItemResult {
         val trashFile = File(entity.trashPath)
         if (!trashFile.exists()) {
             dao.delete(entity.id)
-            return false
+            return RestoreItemResult.FAILED
         }
         val isSafDest = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(entity.originalPath) ||
                         za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(appContext, entity.originalPath)
-        val success = if (isSafDest) {
-            if (entity.isDirectory) {
-                var allCreated = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.createFolder(appContext, entity.originalPath)
-                for (subFile in trashFile.walkTopDown()) {
-                    val rel = subFile.relativeTo(trashFile).path
-                    if (rel.isEmpty()) continue
-                    val targetSafPath = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getSafChildPath(entity.originalPath, rel)
-                    if (subFile.isDirectory) {
-                        if (!za.kilowatch.ultimatefilemanager.storage.SafTreeManager.createFolder(appContext, targetSafPath)) {
-                            allCreated = false
+        if (skipExisting) {
+            val alreadyExists = if (isSafDest) {
+                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.exists(appContext, entity.originalPath)
+            } else {
+                File(entity.originalPath).exists()
+            }
+            if (alreadyExists) {
+                return RestoreItemResult.CONFLICT_EXISTS
+            }
+        }
+        val conflictAction = if (skipExisting) {
+            za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction.SKIP
+        } else {
+            za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction.OVERWRITE
+        }
+        val success = try {
+            if (isSafDest) {
+                if (entity.isDirectory) {
+                    var allCreated = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.createFolder(appContext, entity.originalPath)
+                    for (subFile in trashFile.walkTopDown()) {
+                        val rel = subFile.relativeTo(trashFile).path
+                        if (rel.isEmpty()) continue
+                        val targetSafPath = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getSafChildPath(entity.originalPath, rel)
+                        if (subFile.isDirectory) {
+                            if (!za.kilowatch.ultimatefilemanager.storage.SafTreeManager.createFolder(appContext, targetSafPath)) {
+                                allCreated = false
+                            }
+                        } else {
+                            val targetSafFile = za.kilowatch.ultimatefilemanager.storage.SafFile(targetSafPath)
+                            za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.copyLocalToLocalAtomic(
+                                subFile, targetSafFile, conflictAction
+                            )
                         }
+                    }
+                    if (allCreated) {
+                        trashFile.deleteRecursively()
+                    }
+                    allCreated
+                } else {
+                    val targetSafFile = za.kilowatch.ultimatefilemanager.storage.SafFile(entity.originalPath)
+                    za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.copyLocalToLocalAtomic(
+                        trashFile, targetSafFile, conflictAction
+                    )
+                    if (!trashFile.delete()) {
+                        android.util.Log.w("RecycleBinManager", "Restored SAF file but could not remove trash copy: ${trashFile.absolutePath}")
+                    }
+                    true
+                }
+            } else if (za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(entity.originalPath)) {
+                val originalFile = File(entity.originalPath)
+                originalFile.parentFile?.mkdirs()
+                if (entity.isDirectory) {
+                    val moved = za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.move(trashFile.absolutePath, entity.originalPath)
+                    if (!moved && skipExisting && originalFile.exists()) {
+                        return RestoreItemResult.CONFLICT_EXISTS
+                    }
+                    moved
+                } else {
+                    val copied = za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.copy(trashFile.absolutePath, entity.originalPath)
+                    if (copied) {
+                        if (!za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.delete(trashFile.absolutePath)) {
+                            android.util.Log.w("RecycleBinManager", "Restored Shizuku file but could not remove trash copy: ${trashFile.absolutePath}")
+                        }
+                    }
+                    copied
+                }
+            } else {
+                val originalFile = File(entity.originalPath)
+                originalFile.parentFile?.mkdirs()
+                if (entity.isDirectory) {
+                    val renamed = trashFile.renameTo(originalFile)
+                    if (!renamed && skipExisting && originalFile.exists()) {
+                        return RestoreItemResult.CONFLICT_EXISTS
+                    }
+                    renamed
+                } else {
+                    // Prefer atomic same-volume rename to avoid copying large files back and forth.
+                    if (trashFile.renameTo(originalFile)) {
+                        true
+                    } else if (skipExisting && originalFile.exists()) {
+                        return RestoreItemResult.CONFLICT_EXISTS
                     } else {
-                        val targetSafFile = za.kilowatch.ultimatefilemanager.storage.SafFile(targetSafPath)
-                        za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.copyLocalToLocalAtomic(
-                            subFile, targetSafFile, za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction.OVERWRITE
-                        )
+                        trashFile.copyTo(originalFile, overwrite = !skipExisting)
+                        if (!trashFile.delete()) {
+                            android.util.Log.w("RecycleBinManager", "Restored file but could not remove trash copy: ${trashFile.absolutePath}")
+                        }
+                        true
                     }
                 }
-                if (allCreated) {
-                    trashFile.deleteRecursively()
-                }
-                allCreated
-            } else {
-                val targetSafFile = za.kilowatch.ultimatefilemanager.storage.SafFile(entity.originalPath)
-                za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.copyLocalToLocalAtomic(
-                    trashFile, targetSafFile, za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction.OVERWRITE
-                )
-                trashFile.delete()
-                true
             }
-        } else if (za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(entity.originalPath)) {
-            val originalFile = File(entity.originalPath)
-            originalFile.parentFile?.mkdirs()
-            if (entity.isDirectory) {
-                za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.move(trashFile.absolutePath, entity.originalPath)
-            } else {
-                za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.copy(trashFile.absolutePath, entity.originalPath) &&
-                        za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.delete(trashFile.absolutePath)
-            }
-        } else {
-            val originalFile = File(entity.originalPath)
-            originalFile.parentFile?.mkdirs()
-            if (entity.isDirectory) {
-                trashFile.renameTo(originalFile)
-            } else {
-                trashFile.copyTo(originalFile, overwrite = true)
-                trashFile.delete()
-            }
+        } catch (_: kotlin.io.FileAlreadyExistsException) {
+            if (skipExisting) return RestoreItemResult.CONFLICT_EXISTS
+            false
         }
         if (success) {
             dao.delete(entity.id)
@@ -323,25 +406,57 @@ object RecycleBinManager {
                 za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(File(entity.originalPath))
             } catch (_: Exception) {}
         }
-        return success
+        return if (success) RestoreItemResult.RESTORED else RestoreItemResult.FAILED
     }
 
-    private suspend fun restoreNetwork(entity: RecycleBinEntity): Boolean {
-        val share = resolveShareFromRepo(entity.storageId, entity.storageType) ?: return false
-        try {
+    private suspend fun restoreNetwork(entity: RecycleBinEntity, skipExisting: Boolean): RestoreItemResult {
+        val share = resolveShareFromRepo(entity.storageId, entity.storageType) ?: return RestoreItemResult.FAILED
+        if (skipExisting) {
+            val parentDir = entity.originalPath.substringBeforeLast("/", "")
+            val targetName = entity.originalPath.substringAfterLast("/", entity.fileName)
+            val existing = try {
+                listNetworkFiles(share, parentDir).any { it.name == targetName }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                false
+            }
+            if (existing) {
+                return RestoreItemResult.CONFLICT_EXISTS
+            }
+        }
+        return try {
             renameNetwork(share, entity.trashPath, entity.originalPath)
             dao.delete(entity.id)
-            return true
+            RestoreItemResult.RESTORED
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             // If rename fails, try copy+delete as fallback
-            return try {
+            try {
                 copyToTrashNetwork(share, entity.trashPath, entity.originalPath, entity.fileSize)
                 deleteNetworkFile(share, entity.trashPath, entity.isDirectory)
                 dao.delete(entity.id)
-                true
+                RestoreItemResult.RESTORED
             } catch (e2: Exception) {
-                false
+                if (e2 is CancellationException) throw e2
+                RestoreItemResult.FAILED
             }
+        }
+    }
+
+    private suspend fun listNetworkFiles(share: NetworkShare, path: String): List<za.kilowatch.ultimatefilemanager.network.NetworkFile> {
+        return when (share.type) {
+            ShareType.SMB -> za.kilowatch.ultimatefilemanager.network.SmbShareClient.listFiles(share, path)
+            ShareType.FTP -> za.kilowatch.ultimatefilemanager.network.FtpShareClient.listFiles(share, path)
+            ShareType.SFTP, ShareType.SCP -> za.kilowatch.ultimatefilemanager.network.SshShareClient.listFiles(share, path)
+            ShareType.NFS -> za.kilowatch.ultimatefilemanager.network.NfsShareClient.listFiles(share, path)
+            ShareType.TV -> za.kilowatch.ultimatefilemanager.network.TvShareClient.listFiles(share, path)
+            ShareType.ONEDRIVE -> za.kilowatch.ultimatefilemanager.network.OnedriveShareClient.listFiles(share, path)
+            ShareType.GOOGLE_DRIVE -> za.kilowatch.ultimatefilemanager.network.GoogleDriveShareClient.listFiles(share, path)
+            ShareType.DROPBOX -> za.kilowatch.ultimatefilemanager.network.DropboxShareClient.listFiles(share, path)
+            ShareType.AWS_S3, ShareType.IDRIVE_E2 -> za.kilowatch.ultimatefilemanager.network.S3ShareClient.listFiles(share, path)
+            ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.listFiles(share, path)
+            ShareType.DLNA -> emptyList()
         }
     }
 
@@ -438,8 +553,40 @@ object RecycleBinManager {
     suspend fun permanentDeleteByIdsDetailed(ids: List<Long>): BatchOperationResult =
         executeBatchByIds(ids) { permanentDelete(it) }
 
-    suspend fun restoreByIdsDetailed(ids: List<Long>): BatchOperationResult =
-        executeBatchByIds(ids) { restore(it) }
+    suspend fun restoreByIdsDetailed(
+        ids: List<Long>,
+        skipExisting: Boolean = false
+    ): BatchOperationResult = withContext(Dispatchers.IO) {
+        ensureInitialized()
+        val succeeded = mutableListOf<Long>()
+        val failed = mutableListOf<Long>()
+        val conflicts = mutableListOf<Long>()
+        for (id in ids) {
+            val entry = try {
+                getById(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            if (entry == null) {
+                continue
+            }
+            val result = try {
+                restoreDetailed(entry, skipExisting)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                RestoreItemResult.FAILED
+            }
+            when (result) {
+                RestoreItemResult.RESTORED -> succeeded.add(id)
+                RestoreItemResult.CONFLICT_EXISTS -> conflicts.add(id)
+                RestoreItemResult.FAILED -> failed.add(id)
+            }
+        }
+        BatchOperationResult(succeededIds = succeeded, failedIds = failed, conflictIds = conflicts)
+    }
 
     suspend fun permanentDeleteByIds(ids: List<Long>): Int =
         permanentDeleteByIdsDetailed(ids).succeededCount

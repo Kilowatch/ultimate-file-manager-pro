@@ -6744,6 +6744,18 @@ UFM 不支持通过系统选择器选择这些文件夹。
     <string name="recycle_bin_restored_partial">
 已恢复 %2$d 个文件的 %1$d（%3$d 失败）
 </string>
+    <string name="recycle_bin_undo_conflict">
+已恢复 %2$d 个文件中的 %1$d（已跳过 %3$d — 文件已存在）
+</string>
+    <string name="recycle_bin_undo_conflict_and_failed">
+已恢复 %2$d 个文件中的 %1$d（已跳过 %3$d — 存在，%4$d 失败）
+</string>
+    <string name="recycle_bin_undo_missing">
+项目不再位于回收站中
+</string>
+    <string name="recycle_bin_undo_failed">
+无法从回收站恢复文件
+</string>
     <string name="recycle_bin_deleted_count">
 %d 个文件永久删除
 </string>
@@ -20976,9 +20988,9 @@ CD+G
     <string name="dup_custom_size_hint">
 最小文件大小
 </string>
+    <string name="dup_custom_size_unit_kb">KB</string>
     <string name="dup_custom_size_unit_mb">MB</string>
     <string name="dup_custom_size_unit_gb">GB</string>
-    <string name="dup_custom_size_unit_tb">TB</string>
     <string name="dup_custom_size_error_invalid">
 输入大于 0 的有效大小
 </string>

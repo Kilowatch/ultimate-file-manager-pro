@@ -2379,6 +2379,10 @@
     <string name="recycle_bin_cleared">%d file(s) permanently deleted</string>
     <string name="recycle_bin_restored_count">%d file(s) restored</string>
     <string name="recycle_bin_restored_partial">%1$d of %2$d file(s) restored (%3$d failed)</string>
+    <string name="recycle_bin_undo_conflict">%1$d of %2$d file(s) restored (%3$d skipped — file already exists)</string>
+    <string name="recycle_bin_undo_conflict_and_failed">%1$d of %2$d file(s) restored (%3$d skipped — exists, %4$d failed)</string>
+    <string name="recycle_bin_undo_missing">Item(s) are no longer in the Recycle Bin</string>
+    <string name="recycle_bin_undo_failed">Could not restore file(s) from Recycle Bin</string>
     <string name="recycle_bin_deleted_count">%d file(s) permanently deleted</string>
     <string name="recycle_bin_deleted_partial">%1$d of %2$d file(s) permanently deleted (%3$d failed)</string>
     <string name="recycle_bin_delete_perm_title">Permanently Delete?</string>
@@ -7412,9 +7416,9 @@
     <string name="dup_size_filter_custom_value">&gt;= %1$s</string>
     <string name="dup_custom_size_title">Custom Minimum Size</string>
     <string name="dup_custom_size_hint">Minimum file size</string>
+    <string name="dup_custom_size_unit_kb">KB</string>
     <string name="dup_custom_size_unit_mb">MB</string>
     <string name="dup_custom_size_unit_gb">GB</string>
-    <string name="dup_custom_size_unit_tb">TB</string>
     <string name="dup_custom_size_error_invalid">Enter a valid size greater than 0</string>
     <string name="dup_custom_size_error_overflow">Size is too large</string>
     <string name="dup_custom_size_apply">Apply</string>

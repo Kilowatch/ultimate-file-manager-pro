@@ -63,7 +63,7 @@
         android:layout_width="match_parent"
         android:layout_height="50dp"
         android:text="@string/delete"
-        android:textColor="@android:color/white"
+        android:textColor="@color/selector_tv_danger_button_text"
         android:textSize="15sp"
         android:fontFamily="sans-serif-bold"
         android:insetTop="0dp"
@@ -72,7 +72,7 @@
         app:icon="@drawable/ic_delete"
         app:iconGravity="textStart"
         app:iconPadding="8dp"
-        app:iconTint="@android:color/white"
+        app:iconTint="@color/selector_tv_danger_button_text"
         app:backgroundTint="@null"
         android:focusable="true"
         android:layout_marginBottom="8dp" />

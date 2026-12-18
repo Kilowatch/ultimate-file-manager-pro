@@ -62,7 +62,7 @@
         android:layout_width="match_parent"
         android:layout_height="64dp"
         android:text="@string/analyzer_delete_anyway"
-        android:textColor="@android:color/white"
+        android:textColor="@color/selector_tv_danger_button_text"
         app:backgroundTint="@null"
         app:cornerRadius="12dp"
         android:layout_marginBottom="12dp"

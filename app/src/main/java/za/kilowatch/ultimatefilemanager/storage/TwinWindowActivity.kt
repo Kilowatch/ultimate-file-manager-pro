@@ -1488,10 +1488,19 @@ class TwinWindowActivity : AppCompatActivity() {
 
                 withContext(Dispatchers.Main) {
                     refreshFragment(source)
-                    showPremiumSnackbar(
-                        za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
-                            .formatSummaryMessage(this@TwinWindowActivity, summary)
-                    )
+                    val msg = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
+                        .formatSummaryMessage(this@TwinWindowActivity, summary)
+                    if (summary.movedTrashIds.isNotEmpty()) {
+                        za.kilowatch.ultimatefilemanager.recycle.RecycleBinUndoHelper.showUndoSnackbar(
+                            anchorView = findViewById(android.R.id.content),
+                            lifecycleOwner = this@TwinWindowActivity,
+                            movedIds = summary.movedTrashIds,
+                            message = msg,
+                            onRestored = { refreshFragment(source) }
+                        )
+                    } else {
+                        showPremiumSnackbar(msg)
+                    }
                 }
             } finally {
                 withContext(Dispatchers.Main) {

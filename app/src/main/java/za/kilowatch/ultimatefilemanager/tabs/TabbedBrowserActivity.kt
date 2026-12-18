@@ -2339,7 +2339,17 @@ class TabbedBrowserActivity : AppCompatActivity(),
                 fragment.refresh()
                 val msg = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
                     .formatSummaryMessage(this@TabbedBrowserActivity, summary)
-                Snackbar.make(findViewById(R.id.main), msg, Snackbar.LENGTH_SHORT).show()
+                if (summary.movedTrashIds.isNotEmpty()) {
+                    za.kilowatch.ultimatefilemanager.recycle.RecycleBinUndoHelper.showUndoSnackbar(
+                        anchorView = findViewById(R.id.main),
+                        lifecycleOwner = this@TabbedBrowserActivity,
+                        movedIds = summary.movedTrashIds,
+                        message = msg,
+                        onRestored = { fragment.refresh() }
+                    )
+                } else {
+                    Snackbar.make(findViewById(R.id.main), msg, Snackbar.LENGTH_SHORT).show()
+                }
             }
         }
     }
@@ -2433,7 +2443,17 @@ class TabbedBrowserActivity : AppCompatActivity(),
                 fragment.loadDirectory()
                 val msg = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
                     .formatSummaryMessage(this@TabbedBrowserActivity, summary)
-                Snackbar.make(findViewById(R.id.main), msg, Snackbar.LENGTH_SHORT).show()
+                if (summary.movedTrashIds.isNotEmpty()) {
+                    za.kilowatch.ultimatefilemanager.recycle.RecycleBinUndoHelper.showUndoSnackbar(
+                        anchorView = findViewById(R.id.main),
+                        lifecycleOwner = this@TabbedBrowserActivity,
+                        movedIds = summary.movedTrashIds,
+                        message = msg,
+                        onRestored = { fragment.loadDirectory() }
+                    )
+                } else {
+                    Snackbar.make(findViewById(R.id.main), msg, Snackbar.LENGTH_SHORT).show()
+                }
             }
         }
     }
