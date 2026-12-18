@@ -1,15 +1,17 @@
-# Clarifications: MPV Pro Parity & Power-User Enhancements
+# Clarifications: Fix Android TV Playback Speed Picker Crash
 
-Confirmed answers to specification ambiguities:
+## Status
+No ambiguities found — ready for `/tasks`.
 
-1. **Built-in Anime4K Presets Packaging:**
-   - **Decision:** Bundle official MIT-licensed Anime4K v4 `.glsl` shaders in `app/src/main/assets/shaders/anime4k/` (extracted to `filesDir/mpv_shaders/builtin/` on first use) with 1-tap **Fast**, **Balanced**, and **High** preset chips in `ShaderManagerDialog`, alongside custom `.glsl`/`.hook` imports.
+## Questions and Answers
+None required. All requirements in [spec.md](file:///F:/Share/UFM/.plans/spec.md) and architectural details in [plan.md](file:///F:/Share/UFM/.plans/plan.md) are fully specified by the crash report (`error.txt`) and existing `BasePlayerPanelDialog` / `UFMPlayerActivity` conventions:
+- **UI & TV Focus Standard:** `TvPlaybackSpeedDialog` extends `BasePlayerPanelDialog`, inheriting `dialog_player_panel_tv.xml`, `selector_tv_button`, `tv_button_text_selector`, and automatic initial D-pad focus.
+- **State Restoration:** `TvPlaybackSpeedDialog` is a public top-level class with a public no-arg constructor, and `BasePlayerPanelDialog.onCreateView` handles `savedInstanceState != null` by dismissing cleanly (`dismissAllowingStateLoss()`).
+- **Strings & Flavours:** Reuses existing `R.string.player_action_speed` and `R.string.player_speed_toast`; applies uniformly to all flavours (`google`, `amazon`, `foss`).
+- **Scope:** Confirmed `UFMPlayerActivity.kt:2699` is the only anonymous `Fragment` / `DialogFragment` subclass in `app/src/main/java`.
 
-2. **Shader-Safe `HW+` Auto-Switch Behavior:**
-   - **Decision:** Session-only override to `HW+` (`mediacodec-copy`) while shaders are active under `Auto` or `HW` Decoder Mode, without overwriting the user's saved Decoder Mode preference; restore the saved Decoder Mode when shaders are disabled.
+## Spec / Plan Impact
+None — `spec.md` and `plan.md` are aligned with no outstanding changes.
 
-3. **Custom `mpv.conf` Backup & Restore:**
-   - **Decision:** Include `filesDir/mpv_config/mpv.conf` in `SettingsBackupManager` export/restore (with a 64 KB size cap and safe fallback if invalid).
-
-4. **Smooth Motion (Interpolation) & Rendering Quality Profile Placement:**
-   - **Decision:** Expose both in `VideoTuningDialog` (for live in-player toggling) and in `MediaPlayerSettingsActivity` (Mobile + Android TV), persisted via `PlayerPreferencesManager` and backed up via `SettingsBackupManager`.
+## Confirmed — Ready for /tasks
+Ready to proceed to `/tasks`.

@@ -42,6 +42,7 @@ import za.kilowatch.ultimatefilemanager.viewer.engine.MpvVideoEngine
 import za.kilowatch.ultimatefilemanager.viewer.engine.PlaybackControlMath
 import za.kilowatch.ultimatefilemanager.viewer.engine.PlaybackErrorClassifier
 import za.kilowatch.ultimatefilemanager.viewer.engine.PlaybackErrorInfo
+import za.kilowatch.ultimatefilemanager.viewer.dialogs.TvPlaybackSpeedDialog
 import za.kilowatch.ultimatefilemanager.viewer.engine.PlayerTrackInfo
 import za.kilowatch.ultimatefilemanager.viewer.engine.ResumeBehavior
 import za.kilowatch.ultimatefilemanager.viewer.engine.StandardVideoEngine
@@ -237,6 +238,7 @@ class UFMPlayerActivity : AppCompatActivity() {
     private var mpvSubTracks: List<PlayerTrackInfo> = emptyList()
     private var mpvSecondarySubId: Int? = null
     private var mpvChapters: List<ChapterInfo> = emptyList()
+    private var txtChapterSeek: TextView? = null
     private val trackFallbackState = TrackFallbackState()
     private val failureTracker = za.kilowatch.ultimatefilemanager.viewer.engine.ConsecutiveFailureTracker()
     private val subtitleDirCache = java.util.concurrent.ConcurrentHashMap<String, List<NetworkFile>>()
@@ -1258,6 +1260,7 @@ class UFMPlayerActivity : AppCompatActivity() {
     private val hideControlsRunnable = Runnable {
         runOnUiThread {
             if (!isDestroyed && !isFinishing && !isShowingSheet && !isTvPlaylistDrawerOpen && !(isTv && isTvSeeking)) {
+                updateChapterSeekIndicator(0L, show = false)
                 controlsLayout.animate().alpha(0f).setDuration(300).withEndAction {
                     controlsLayout.visibility = View.GONE
                     SubtitleStyleApplier.updateBottomPadding(subtitleView, this@UFMPlayerActivity, extraOffsetPx = 0)
@@ -1976,6 +1979,7 @@ class UFMPlayerActivity : AppCompatActivity() {
         seekBar = findViewById(R.id.seekBar)
         txtElapsed = findViewById(R.id.txtElapsed)
         txtRemaining = findViewById(R.id.txtRemaining)
+        txtChapterSeek = findViewById(R.id.txtChapterSeek)
         txtTitle = findViewById(R.id.txtTitle)
         txtTitle.isSelected = true
         audioPoster = findViewById(R.id.audioPoster)
@@ -2125,17 +2129,14 @@ class UFMPlayerActivity : AppCompatActivity() {
                     onZoomAndPanChanged = { zoom, panX, panY ->
                         activeVideoEngine?.setZoomAndPan(zoom, panX, panY)
                     },
-                    isActuallyPlaying = {
-                        if (activeEngineType == VideoEngineType.MPV_PRO && currentTrackInfo?.isVideo == true) {
-                            activeVideoEngine?.isPlaying() == true
-                        } else {
-                            playbackService?.isPlaying == true
-                        }
-                    },
+                    isActuallyPlaying = { isActivelyPlaying() },
                     getHoldSpeedBase = { PlayerPreferencesManager.getHoldSpeedMultiplier(this) },
                     onHoldSpeedChanged = { speed ->
                         applyEffectiveSpeed(speed)
                         overlay.updateHoldSpeed(speed)
+                    },
+                    getChapterTitle = { posMs ->
+                        resolveChapterForPosition(posMs)?.title
                     }
                 )
                 overlay.setOnUnlockClickListener {
@@ -2235,18 +2236,19 @@ class UFMPlayerActivity : AppCompatActivity() {
                     if (isTv) {
                         isTvSeeking = true
                     }
-                    val dur = if (::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE) {
-                        svgPlayerView.durationMs
-                    } else {
-                        mjpegPlayer?.totalDurationMs ?: (playbackService?.duration ?: 0L)
-                    }
+                    val dur = getActiveDurationMs()
                     updateTimeLabels(progress, if (dur > 0) dur.toInt() else 0)
+                    updateChapterSeekIndicator(progress.toLong(), show = isTracking || (isTv && isTvSeeking))
                     resetHideTimer()
                 }
             }
-            override fun onStartTrackingTouch(sb: SeekBar?) { isTracking = true }
+            override fun onStartTrackingTouch(sb: SeekBar?) {
+                isTracking = true
+                updateChapterSeekIndicator(sb?.progress?.toLong() ?: 0L, show = true)
+            }
             override fun onStopTrackingTouch(sb: SeekBar?) {
                 isTracking = false
+                updateChapterSeekIndicator(0L, show = false)
                 val target = sb?.progress?.toLong() ?: 0L
                 if (::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE) {
                     svgPlayerView.seekTo(target)
@@ -2278,12 +2280,14 @@ class UFMPlayerActivity : AppCompatActivity() {
                             playbackService?.seekTo(target)
                         }
                         isTvSeeking = false
+                        updateChapterSeekIndicator(0L, show = false)
                         resetHideTimer()
                         true
                     }
                     android.view.KeyEvent.KEYCODE_DPAD_LEFT,
                     android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
                         isTvSeeking = true
+                        updateChapterSeekIndicator(seekBar.progress.toLong(), show = true)
                         resetHideTimer()
                         false
                     }
@@ -2567,8 +2571,50 @@ class UFMPlayerActivity : AppCompatActivity() {
         }
     }
 
+    private fun isActivelyPlaying(): Boolean = when {
+        ::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE -> svgPlayerView.isPlaying
+        activeEngineType == VideoEngineType.MPV_PRO && currentTrackInfo?.isVideo == true ->
+            activeVideoEngine?.isPlaying() == true
+        else -> mjpegPlayer?.isPlaying ?: (playbackService?.isPlaying ?: false)
+    }
+
+    private fun getActiveDurationMs(): Long = when {
+        ::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE -> svgPlayerView.durationMs
+        activeEngineType == VideoEngineType.MPV_PRO && currentTrackInfo?.isVideo == true ->
+            activeVideoEngine?.getDurationMs() ?: 0L
+        else -> mjpegPlayer?.totalDurationMs ?: (playbackService?.duration ?: 0L)
+    }
+
+    private fun getActivePositionMs(): Long = when {
+        ::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE -> svgPlayerView.currentPositionMs
+        activeEngineType == VideoEngineType.MPV_PRO && currentTrackInfo?.isVideo == true ->
+            activeVideoEngine?.getCurrentPositionMs() ?: 0L
+        else -> mjpegPlayer?.currentPositionMs ?: (playbackService?.currentPosition ?: 0L)
+    }
+
+    private fun resolveChapterForPosition(posMs: Long): ChapterInfo? {
+        if (mpvChapters.isEmpty()) return null
+        return mpvChapters.lastOrNull { it.startTimeMs <= posMs } ?: mpvChapters.firstOrNull()
+    }
+
+    private fun updateChapterSeekIndicator(posMs: Long, show: Boolean) {
+        val label = txtChapterSeek ?: return
+        if (!show || mpvChapters.isEmpty()) {
+            label.visibility = View.GONE
+            return
+        }
+        val chapter = resolveChapterForPosition(posMs)
+        if (chapter != null) {
+            label.text = chapter.title
+            label.visibility = View.VISIBLE
+        } else {
+            label.visibility = View.GONE
+        }
+    }
+
     private fun hideControls() {
         handler.removeCallbacks(hideControlsRunnable)
+        updateChapterSeekIndicator(0L, show = false)
         if (!isDestroyed && !isFinishing && !isShowingSheet && !isTvPlaylistDrawerOpen) {
             controlsLayout.animate().alpha(0f).setDuration(250).withEndAction {
                 controlsLayout.visibility = View.GONE
@@ -2595,11 +2641,7 @@ class UFMPlayerActivity : AppCompatActivity() {
         SubtitleStyleApplier.updateBottomPadding(subtitleView, this, extraOffsetPx = dp(84))
         if (!isTv) showSystemBarsForVideo()
 
-        val isPlayingNow = if (::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE) {
-            svgPlayerView.isPlaying
-        } else {
-            playbackService?.isPlaying == true
-        }
+        val isPlayingNow = isActivelyPlaying()
         if (isPlayingNow && !isShowingSheet && !isTvPlaylistDrawerOpen && !(isTv && isTvSeeking)) {
             handler.postDelayed(hideControlsRunnable, ControlsTimeoutManager.loadDurationMs(this))
         }
@@ -2608,16 +2650,9 @@ class UFMPlayerActivity : AppCompatActivity() {
     private fun cancelTvSeek() {
         if (!isTvSeeking) return
         isTvSeeking = false
-        val pos = if (::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE) {
-            svgPlayerView.currentPositionMs
-        } else {
-            mjpegPlayer?.currentPositionMs ?: (playbackService?.currentPosition ?: 0L)
-        }
-        val dur = if (::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE) {
-            svgPlayerView.durationMs
-        } else {
-            mjpegPlayer?.totalDurationMs ?: (playbackService?.duration ?: 0L)
-        }
+        updateChapterSeekIndicator(0L, show = false)
+        val pos = getActivePositionMs()
+        val dur = getActiveDurationMs()
         if (dur > 0) {
             seekBar.progress = pos.toInt()
             updateTimeLabels(pos.toInt(), dur.toInt())
@@ -2661,18 +2696,16 @@ class UFMPlayerActivity : AppCompatActivity() {
     private fun showSpeedSheet() {
         val current = currentEffectiveSpeed()
         if (isTv) {
-            val presets = listOf(0.25f, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.5f, 3.0f, 4.0f)
-            object : za.kilowatch.ultimatefilemanager.viewer.dialogs.BasePlayerPanelDialog() {
-                override fun panelTitle(): String = getString(R.string.player_action_speed)
-                override fun buildContent(container: LinearLayout, footer: LinearLayout) {
-                    addChipRow(container, presets.map { String.format(java.util.Locale.US, "%.2fx", it) to (kotlin.math.abs(it - current) < 0.01f) }) { idx ->
-                        val chosen = presets[idx]
-                        applyEffectiveSpeed(chosen)
-                        PlayerToastHelper.show(this@UFMPlayerActivity, getString(R.string.player_speed_toast, "${chosen}x"))
-                        dismiss()
-                    }
+            TvPlaybackSpeedDialog().apply {
+                currentSpeed = current
+                onSpeedSelected = { chosen ->
+                    applyEffectiveSpeed(chosen)
+                    PlayerToastHelper.show(
+                        this@UFMPlayerActivity,
+                        getString(R.string.player_speed_toast, "${chosen}x")
+                    )
                 }
-            }.show(supportFragmentManager, "TvSpeedPicker")
+            }.show(supportFragmentManager, TvPlaybackSpeedDialog.TAG)
             return
         }
         PlaybackSpeedBottomSheet.newInstance(current) { speed ->
@@ -2721,11 +2754,7 @@ class UFMPlayerActivity : AppCompatActivity() {
     }
 
     private fun updatePlayPauseIcon() {
-        val isPlaying = when {
-            ::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE -> svgPlayerView.isPlaying
-            activeEngineType == VideoEngineType.MPV_PRO && currentTrackInfo?.isVideo == true -> activeVideoEngine?.isPlaying() == true
-            else -> mjpegPlayer?.isPlaying ?: (playbackService?.isPlaying ?: false)
-        }
+        val isPlaying = isActivelyPlaying()
         val icon = if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play
         if (btnPlayPause is FloatingActionButton) {
             (btnPlayPause as FloatingActionButton).setImageResource(icon)
@@ -4547,6 +4576,9 @@ class UFMPlayerActivity : AppCompatActivity() {
         playerView.visibility = View.VISIBLE
         activeEngineType = VideoEngineType.STANDARD
         activeVideoEngine = standardEngine
+        mpvChapters = emptyList()
+        updateChapterSeekIndicator(0L, show = false)
+        (seekBar as? EnhancedPlayerSeekBar)?.setChapterMarkers(emptyList(), 0L)
         playbackService?.externalVideoEngineActive = false
         updateEngineBadge()
         standardEngine?.let { eng ->
@@ -4715,6 +4747,9 @@ class UFMPlayerActivity : AppCompatActivity() {
 
         override fun onChaptersUpdated(chapters: List<ChapterInfo>) {
             mpvChapters = chapters
+            if (chapters.isEmpty()) {
+                updateChapterSeekIndicator(0L, show = false)
+            }
             val dur = activeVideoEngine?.getDurationMs() ?: 0L
             (seekBar as? EnhancedPlayerSeekBar)?.setChapterMarkers(chapters.map { it.startTimeMs }, dur)
         }

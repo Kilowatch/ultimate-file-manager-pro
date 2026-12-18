@@ -1,47 +1,47 @@
-# Specification: MPV Pro Parity & Power-User Enhancements (mpv-android / mpvRx / REX-Player / Mpv-infinity)
+# Specification: Fix Android TV Playback Speed Picker Crash
 
 ## Overview
-Align UFM's MPV Pro Engine with best-in-class Android MPV players (`mpv-android`, `mpvRx`, `REX-Player`, `Mpv-infinity`) by fixing shader + zero-copy hardware decoding compatibility, adding high-value rendering and playback features (interpolation, quality/battery profiles, audio pitch correction, HDR peak control, built-in Anime4K presets, and custom `mpv.conf` editing), and maintaining full Mobile & Android TV parity.
+Fix a fatal crash (`IllegalStateException`) that occurs on Android TV when a user opens the playback speed picker from the media player's extra action controls. The playback speed picker must open reliably on Android TV, allow D-pad selection of playback speeds, and survive fragment state management without crashing.
 
 ## Platform & Flavour Scope
-- **Platforms:** Both (Android Mobile & Android TV)
-- **Store Flavours:** All (Google Play, Amazon Appstore, FOSS / F-Droid)
-- **Browser Modes (if applicable):** N/A (Media Player & Media Player Settings)
+- **Platforms:** Android TV (crash site); Mobile (must remain unaffected)
+- **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid)
+- **Browser Modes (if applicable):** N/A (Media Player)
 
 ## User Stories
-- As a power user enabling Anime4K or custom GLSL shaders, I want the player to automatically use copy-back hardware decoding (`HW+`) when shaders are active so shaders don't fail or get disabled under zero-copy `HW` decoding.
-- As a user with a 60Hz/120Hz phone or TV, I want an optional **Smooth Motion (Frame Interpolation)** toggle so 24fps/30fps movies pan smoothly without judder.
-- As a user on a battery-constrained phone or budget TV box, I want a **Rendering Quality Profile** (`Fast / Battery`, `Balanced`, `High Quality`) so I can trade off GPU shader/scaler cost vs. visual sharpness and thermals.
-- As an anime or enthusiast user, I want built-in **Anime4K** presets (alongside custom `.glsl`/`.hook` import) so I can enable upscaling in one tap without hunting for external shader files.
-- As an advanced MPV user, I want an optional **Custom `mpv.conf` Editor** in Media Player Settings (with Reset to Default) so I can fine-tune MPV options directly.
-- As an Android TV user, I want every new toggle, preset selector, and dialog to follow UFM's D-pad focus (yellow focus highlight + dark text/icons), selected-state, and unfocused frosted-glass readability standards.
+- As an Android TV user watching or listening to media in the player, I want to open the playback speed picker from the player controls without the app crashing so that I can adjust playback speed with my remote.
+- As an Android TV user, I want to clearly see which speed option is currently active and which option has D-pad focus so that I can navigate and select a speed comfortably.
 
 ## Functional Requirements
-- **FR-01: Shader-Safe Hardware Decoding (`HW+` Auto-Switch):** When custom shaders or Anime4K presets are enabled and Decoder Mode is `Auto` (or `HW`), MPV Pro must automatically use copy-back hardware decoding (`HW+`) for that session so GPU shader hooks can access decoded frames without failing.
-- **FR-02: Smooth Motion (Frame Interpolation):** Add an opt-in **Smooth Motion / Interpolation** toggle (off by default) in Video Tuning / Quick Menu / Media Player Settings to smooth frame pacing on 60Hz/120Hz displays.
-- **FR-03: Rendering Quality Profile:** Add a **Quality Profile** setting (`Fast`, `Balanced`, `High Quality`) controlling scaler/HDR compute overhead (e.g., disabling heavy HDR peak computation on `Fast` for thermal/battery efficiency on mobile and budget TV boxes).
-- **FR-04: Audio Pitch Correction:** Preserve natural audio pitch when changing playback speed (enabled by default, with an optional toggle in Audio Tuning / Settings).
-- **FR-05: Built-in Anime4K Shader Presets:** Bundle MIT-licensed Anime4K presets (e.g., `Fast`, `Balanced`, `High`) inside the Shader Manager so users can activate upscaling with one tap, alongside custom `.glsl`/`.hook` file imports.
-- **FR-06: Custom `mpv.conf` Editor:** Provide an advanced **Edit `mpv.conf`** dialog in Media Player Settings (persisted to the existing MPV config directory, with input validation and a **Reset** action) for power users.
-- **FR-07: Settings Backup & Android TV Compliance:** Register all new preferences in Settings Backup/Restore, and ensure all Mobile and Android TV UI controls meet D-pad focus, selected-state, and unfocused frosted-glass readability standards (respecting Colorblind Palette).
+- FR-01: Opening the playback speed action from the media player controls on Android TV must display the playback speed picker panel without throwing an `IllegalStateException` or crashing.
+- FR-02: The Android TV playback speed picker must display all supported playback speed presets (`0.25x`, `0.50x`, `0.75x`, `1.00x`, `1.25x`, `1.50x`, `1.75x`, `2.00x`, `2.50x`, `3.00x`, `4.00x`) and highlight the currently active speed.
+- FR-03: Selecting a playback speed on Android TV must apply the chosen speed to the active playback session, display confirmation feedback, and dismiss the picker.
+- FR-04: The playback speed picker must support Android state restoration / recreation cleanly when the system saves and restores fragment state.
+- FR-05: Mobile playback speed selection behavior must remain unchanged.
+- FR-06: **Android TV Focus & Button Readability Standard:**
+  - **Focused State:** Every focusable item in the Android TV playback speed picker must display the standard yellow focus background highlight (respecting the active Colorblind Palette focus fill and leading-edge focus marker when enabled) with high-contrast dark text and icons when focused via D-pad.
+  - **Selected / Checked State (Unfocused):** The currently active playback speed option must visibly highlight its active selection even when unfocused (accent-tinted surface + 2dp bright accent border with crisp white text, respecting Colorblind Palette) so the user can always tell both which speed is active and where D-pad focus currently is.
+  - **Unfocused State:** Every unfocused interactive control in the picker must remain clearly readable with a visible frosted glass surface/outline and bright primary (white) text and icons—never static dark/black or low-contrast greyish text on a near-transparent dark background.
 
 ## Non-Functional Requirements
-- **NFR-01: Licensing & Store Compliance:** Any bundled shaders (e.g., Anime4K) must be MIT/BSD/Apache-2.0/LGPL compatible with GPLv3 and F-Droid/Google Play/Amazon policies, with attribution in Open Source Licenses.
-- **NFR-02: Safe `mpv.conf` Handling:** Invalid or malformed lines in user `mpv.conf` must never crash the player or trigger a permanent MPV Pro device lockout.
-- **NFR-03: Plain-JUnit Compatibility:** Any new enum/helper/codec types must remain free of `android.util.Log`.
+- NFR-01: Opening, navigating, and dismissing the playback speed picker on Android TV must be instantaneous with no noticeable UI lag.
+- NFR-02: No other fragment-based dialogs in the player or app should exhibit the same non-recreatable fragment instantiation crash pattern.
 
 ## Edge Cases & Error States
-- **Thermal / Low-End Device with Interpolation or High Anime4K:** If a user enables Interpolation or High Anime4K on a low-end TV box, they can immediately switch back to `Fast` profile or disable shaders in Quick Menu without restarting the app.
-- **Shaders Enabled on Unsupported Driver:** If a shader still fails to compile at runtime, only shaders are disabled for that stream (never banning MPV Pro).
-- **Malformed `mpv.conf`:** If user-edited `mpv.conf` causes MPV initialization failure, automatically fall back to clean defaults with a clear toast and keep the editor accessible so the user can fix or reset it.
+- Pressing D-pad Back while the playback speed picker is open must dismiss the picker cleanly without changing the current playback speed.
+- Selecting the already-active playback speed must apply cleanly and dismiss the picker without error.
+- If the activity undergoes configuration change or instance state save/restore while the playback speed picker is open, the picker must recreate or dismiss cleanly without crashing.
+- If playback ends or the player is closing when a speed is selected, no crash or leaked state should occur.
 
 ## Out of Scope
-- Integrating external third-party media servers (`Jellyfin`, `Seerr`) or `yt-dlp` video downloading.
-- AI-powered cloud subtitle translation APIs.
-- Rewriting UFM's XML/View UI in Jetpack Compose.
+- Adding new playback speed presets or custom speed sliders on Android TV.
+- Redesigning the Mobile playback speed bottom sheet.
+- Modifying unrelated player extra actions or controls.
 
 ## Success Criteria
-- [ ] Enabling Anime4K or custom shaders in `Auto` / `HW` decoder mode automatically uses `HW+` (`mediacodec-copy`) without shader hook failures.
-- [ ] Smooth Motion (Interpolation), Rendering Quality Profile (`Fast`/`Balanced`/`High`), Audio Pitch Correction, built-in Anime4K presets, and Custom `mpv.conf` editor work on both Mobile and Android TV.
-- [ ] All new preferences survive Settings Backup & Restore and sync across all 18 languages.
-- [ ] Android TV dialogs and settings rows pass D-pad focus, selected-state, and unfocused readability checks.
+- [ ] Pressing the Playback Speed button in the media player on Android TV opens the speed picker without crashing.
+- [ ] Selecting any speed preset on Android TV updates playback speed, shows confirmation feedback, and closes the picker.
+- [ ] Pressing D-pad Back dismisses the picker cleanly without altering playback speed.
+- [ ] Focused, Selected/Checked (unfocused), and Unfocused states in the Android TV speed picker meet the Android TV Focus & Button Readability Standard.
+- [ ] Mobile playback speed picker continues to function as before.
+- [ ] No remaining anonymous fragment subclasses exist in the codebase that could trigger the same `IllegalStateException`.

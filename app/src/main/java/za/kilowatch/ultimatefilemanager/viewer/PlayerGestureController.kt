@@ -49,7 +49,8 @@ class PlayerGestureController(
     private val onZoomAndPanChanged: (zoom: Float, panX: Float, panY: Float) -> Unit = { _, _, _ -> },
     private val isActuallyPlaying: () -> Boolean = { true },
     private val getHoldSpeedBase: () -> Float = { 2.0f },
-    private val onHoldSpeedChanged: (Float) -> Unit = {}
+    private val onHoldSpeedChanged: (Float) -> Unit = {},
+    private val getChapterTitle: ((Long) -> String?)? = null
 ) {
 
     private enum class GestureType {
@@ -379,7 +380,12 @@ class PlayerGestureController(
                         seekDeltaMs = ((deltaX / width) * scrubScaleMs).toLong()
                         targetSeekPosition = (initialPosition + seekDeltaMs).coerceIn(0L, duration)
 
-                        overlayView.showSeek(seekDeltaMs, targetSeekPosition, duration)
+                        overlayView.showSeek(
+                            seekDeltaMs,
+                            targetSeekPosition,
+                            duration,
+                            getChapterTitle?.invoke(targetSeekPosition)
+                        )
                         return true
                     }
 

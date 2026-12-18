@@ -1,7 +1,7 @@
-# Code Review: MPV Pro Parity, Power-User Enhancements & v2.3.4 Release Prep
+# Code Review: Fix Android TV Playback Speed Picker Crash
 
 ## Summary
-The MPV Pro parity implementation (bundled MIT Anime4K v4 presets, shader-safe `HW+` auto-override, Smooth Motion interpolation, Rendering Quality Profiles, Audio Pitch Correction, and custom `mpv.conf` glass editor with backup and safe fallback) is clean, well-structured, and adheres to `UFMStandard` Mobile/TV conventions and plain-JUnit safety. Three minor/suggestion improvements were identified and resolved.
+Reviewed `TvPlaybackSpeedDialog.kt`, `UFMPlayerActivity.kt` (`showSpeedSheet()`), and `TvPlaybackSpeedDialogTest.kt` against [plan.md](file:///F:/Share/UFM/.plans/plan.md) and the Android/UFM review checklist. The implementation cleanly resolves the `IllegalStateException` by extracting the anonymous `BasePlayerPanelDialog` into a public top-level `DialogFragment` with a public no-arg constructor, while preserving all 11 speed presets, TV 3-state focus/selection styling, and Mobile bottom-sheet behavior. No Critical or Major issues were found.
 
 ## Findings
 
@@ -12,16 +12,19 @@ None.
 None.
 
 ### 🟡 Minor
-- **[app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/tools/ShaderManager.kt:270]** `fileName.removeSuffix(".glsl").lowercase()` uses the default locale instead of `Locale.ROOT`, which can produce unexpected characters under Turkish/Azeri locales. — *Fix applied: Use `.lowercase(java.util.Locale.ROOT)`.*
-- **[app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/UFMPlayerActivity.kt:1660-1674]** Returning from `MediaPlayerSettingsActivity` re-applied `setDecoderMode` when changed, but did not re-apply `QualityProfile` or `Interpolation` if modified in Settings mid-playback. — *Fix applied: Re-apply `setQualityProfile` and `setInterpolationEnabled` on return from Settings.*
+- **[app/src/test/java/za/kilowatch/ultimatefilemanager/viewer/dialogs/TvPlaybackSpeedDialogTest.kt:56](file:///F:/Share/UFM/app/src/test/java/za/kilowatch/ultimatefilemanager/viewer/dialogs/TvPlaybackSpeedDialogTest.kt#L56)** Uses `playerActivityFile!!.readText()` after `assertTrue(..., playerActivityFile != null)` — *Suggested fix: Replace with `requireNotNull(playerActivityFile) { ... }` to avoid `!!`.*
 
 ### 🔵 Suggestions
-- **[app/src/main/java/za/kilowatch/ultimatefilemanager/settings/MediaPlayerSettingsActivity.kt:applySettingsCardIcons]** Add `CardIcon` registrations for `cardMpvQualityProfile`, `cardMpvInterpolation`, and `cardMpvConfEditor` so custom icon packs apply consistently. — *Implemented.*
+- **[app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/UFMPlayerActivity.kt:2698](file:///F:/Share/UFM/app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/UFMPlayerActivity.kt#L2698)** `za.kilowatch.ultimatefilemanager.viewer.dialogs.TvPlaybackSpeedDialog` is referenced by fully-qualified name twice — importing `TvPlaybackSpeedDialog` at the top of `UFMPlayerActivity.kt` (matching other `viewer.dialogs.*` imports) would improve readability.
 
 ## Checklist Coverage
-- **Kotlin Correctness & Coroutines:** Clean (zero `!!`, zero `GlobalScope`, zero `android.util.Log` in pure-Kotlin codecs/enums).
-- **XML Views, Layouts & TV Focus:** Clean (`dialog_mpv_conf_editor*.xml` and `activity_media_player_settings*.xml` follow `UFMStandard` Mobile/TV and D-pad focus/unfocused contrast rules; zero flavour overrides).
-- **Registrations & Licensing:** `SettingsBackupManager.kt`, `strings_policy.xml`, `UFMTerms.html`, `licenses.json`, and `translate_strings.py verify` (18 languages) are complete.
+- **Kotlin Correctness:** Clean in production code (`TvPlaybackSpeedDialog.kt`, `UFMPlayerActivity.kt`); 1 minor `!!` in test code.
+- **Coroutines & Flow:** N/A (no coroutine/Flow changes).
+- **XML Views, Layouts & UFMStandard:** Clean — reuses `BasePlayerPanelDialog` (`dialog_player_panel_tv.xml`, `selector_tv_button`, `tv_button_text_selector`, D-pad auto-focus).
+- **Android Lifecycle & Architecture:** Clean — public top-level `DialogFragment` with public no-arg constructor; `BasePlayerPanelDialog` handles `savedInstanceState != null` cleanly.
+- **Performance:** Clean.
+- **UFM Conventions, Flavours & R8:** Clean — no new/modified strings, no flavour resource changes, no R8 wildcard rules.
+- **Tests:** Clean — `TvPlaybackSpeedDialogTest.kt` covers public no-arg constructor, presets, and includes a red/green guard for anonymous `Fragment`/`DialogFragment` subclasses. (Note: Gradle unit test task `task-71` is currently completing in the background; `T004`–`T006` in `.plans/tasks.md` remain to be finalized.)
 
 ## Verdict
-Approved — all Minor and Suggestion items fixed, version bumped to `2.3.4` (`appVersionCode = 330`), and verified.
+**Approve** (0 Critical, 0 Major, 1 Minor, 1 Suggestion). Ready to proceed to `/securitycheck` (and finish `T004`–`T006` including `CHANGELOG.md`).

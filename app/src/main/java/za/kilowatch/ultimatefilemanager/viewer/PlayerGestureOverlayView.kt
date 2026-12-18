@@ -41,6 +41,7 @@ class PlayerGestureOverlayView @JvmOverloads constructor(
     private val imgSeekIcon: ImageView
     private val txtSeekDelta: TextView
     private val txtSeekTargetTime: TextView
+    private val txtSeekChapter: TextView
     private val progressSeek: ProgressBar
 
     private val doubleTapLeftOverlay: View
@@ -81,6 +82,7 @@ class PlayerGestureOverlayView @JvmOverloads constructor(
         imgSeekIcon = findViewById(R.id.imgSeekIcon)
         txtSeekDelta = findViewById(R.id.txtSeekDelta)
         txtSeekTargetTime = findViewById(R.id.txtSeekTargetTime)
+        txtSeekChapter = findViewById(R.id.txtSeekChapter)
         progressSeek = findViewById(R.id.progressSeek)
 
         doubleTapLeftOverlay = findViewById(R.id.doubleTapLeftOverlay)
@@ -210,7 +212,7 @@ class PlayerGestureOverlayView @JvmOverloads constructor(
         handler.postDelayed(hideVolumeRunnable, 500)
     }
 
-    fun showSeek(deltaMs: Long, targetMs: Long, totalMs: Long) {
+    fun showSeek(deltaMs: Long, targetMs: Long, totalMs: Long, chapterTitle: String? = null) {
         handler.removeCallbacks(hideSeekRunnable)
         hideImmediately(brightnessOverlay)
         hideImmediately(volumeOverlay)
@@ -224,6 +226,12 @@ class PlayerGestureOverlayView @JvmOverloads constructor(
         txtSeekDelta.setTextColor(if (isForward) Color.parseColor("#4CAF50") else Color.parseColor("#FF7043"))
 
         txtSeekTargetTime.text = "${formatTime(targetMs)} / ${formatTime(totalMs)}"
+        if (!chapterTitle.isNullOrBlank()) {
+            txtSeekChapter.text = chapterTitle
+            txtSeekChapter.visibility = View.VISIBLE
+        } else {
+            txtSeekChapter.visibility = View.GONE
+        }
 
         if (totalMs > 0) {
             val progress = ((targetMs.toDouble() / totalMs) * 1000).toInt().coerceIn(0, 1000)

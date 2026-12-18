@@ -142,6 +142,18 @@
             android:textSize="13sp"
             android:text="00:15:30 / 01:42:15" />
 
+        <TextView
+            android:id="@+id/txtSeekChapter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:maxWidth="260dp"
+            android:singleLine="true"
+            android:textColor="#E2E8F0"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
         <ProgressBar
             android:id="@+id/progressSeek"
             style="?android:attr/progressBarStyleHorizontal"

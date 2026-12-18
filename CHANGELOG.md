@@ -8,12 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.3.4] — 2026-12-18
 
 ### Fixed
+- **Android TV Playback Speed Picker Crash (`TvPlaybackSpeedDialog`, `UFMPlayerActivity`)**:
+  - Extracted the Android TV playback speed picker from an anonymous `BasePlayerPanelDialog` subclass into a public top-level `TvPlaybackSpeedDialog` with a public no-argument constructor, fixing the `IllegalStateException: Fragment null must be a public static class to be properly recreated from instance state.` crash when opening playback speed on Android TV.
+- **MPV Controls Auto-Hide Timeout (`UFMPlayerActivity`)**:
+  - Updated `resetHideTimer()`, `seekBar` progress handling, and `cancelTvSeek()` to use engine-aware helpers (`isActivelyPlaying()`, `getActiveDurationMs()`, `getActivePositionMs()`) so the **Controls Auto-Hide Timeout** setting (`ControlsTimeoutManager`) is properly applied during **MPV Pro** playback on both Mobile and Android TV.
 - **MPV Default Engine Selection, `--vo` Fatal Error Recovery & Seamless Engine Switching (`PlayerPreferencesManager`, `MpvVideoEngine`, `UFMPlayerActivity`, `TwinWindowPlayerFragment`)**:
   - Updated `PlayerPreferencesManager.getEffectiveVideoEngineType()` to default to **MPV Pro** on supported devices (Mobile and Android TV) unless the user explicitly chooses **Standard Engine** or the device fails the native MPV probe.
   - Fixed the `MPV GPU fatal error: Error opening/initializing the selected video_out (--vo) device.` race in `MpvVideoEngine`: trailing `fatal` logs from a failed `gpu-next` initialization no longer abort the seamless downgrade to `vo=gpu` + `gpu-api=opengl`, and the OpenGL fallback is remembered across `setRendererMode()` calls, retries, and engine switches.
   - Reset `trackFallbackState` on `performEngineSwitch()` and applied renderer settings before `attachSurface()` in `UFMPlayerActivity` and `TwinWindowPlayerFragment` so switching **MPV ↔ Standard** repeatedly works cleanly without error dialogs.
 
 ### Added
+- **Chapter Name Display While Seeking (`UFMPlayerActivity`, `PlayerGestureController`, `PlayerGestureOverlayView`, `activity_ufm_player*.xml`, `view_player_gesture_overlay.xml`)**:
+  - Added a live chapter name indicator pill (`txtChapterSeek`) above the seekbar on Mobile and Android TV that displays the chapter title for the current seek position while scrubbing across chapter stripes and hides when seeking ends.
+  - Updated Mobile horizontal swipe-gesture seek (`PlayerGestureOverlayView.showSeek` / `txtSeekChapter`) to also display the target chapter name while scrubbing.
 - **MPV Pro Parity & Power-User Enhancements (`MpvVideoEngine`, `ShaderManager`, `ShaderManagerDialog`, `VideoTuningDialog`, `AudioTuningDialog`, `MediaPlayerSettingsActivity`, `SettingsBackupManager`, `UFMPlayerActivity`, `assets/shaders/anime4k/`, `dialog_mpv_conf_editor*.xml`)**:
   - Added **1-tap MIT-licensed Anime4K v4 shader presets** (`Fast`, `Balanced`, `High`) in `ShaderManagerDialog` (extracted from `assets/shaders/anime4k/`) with **automatic session-only `HW+` (`mediacodec-copy`) override** when shaders are active under `Auto` or `HW` Decoder Mode so GLSL shader hooks run reliably without failing.
   - Added **Smooth Motion (Frame Interpolation)** (`video-sync=display-resample`, `interpolation=yes`, `tscale=oversample`), **Rendering Quality Profile** (`Fast / Battery`, `Balanced`, `High Quality` controlling scalers and `hdr-compute-peak`), and **Audio Pitch Correction** (`audio-pitch-correction`) in `VideoTuningDialog`, `AudioTuningDialog`, and `MediaPlayerSettingsActivity` (Mobile + Android TV).
