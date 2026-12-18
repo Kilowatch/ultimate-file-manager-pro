@@ -1118,7 +1118,8 @@
         "player_lyrics_badge_sidecar": "115021a21d5ae06693a24c2304e84201c0d44a0327b5b763da073a7a4663421a",
         "player_lyrics_offset_reset": "daee7606b339f3c339076fe2c9f372a3ff40c8ee896005d829c7481b64ca5303",
         "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14",
-        "player_renderer_gpu_opengl": "a21273ccf23611c2d7ddac4dbe83378e3dc747154b6348966360723621200dae"
+        "player_renderer_gpu_opengl": "a21273ccf23611c2d7ddac4dbe83378e3dc747154b6348966360723621200dae",
+        "player_mpv_conf_reset": "daee7606b339f3c339076fe2c9f372a3ff40c8ee896005d829c7481b64ca5303"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1905,7 +1906,9 @@
         "draw_thickness_medium": "8e588cd187741f1cd76f5fab77b7208782a8c21d764ce7d7a4cf3ac4e0968873",
         "player_renderer_gpu_next_vulkan": "c4077f2e20f067adce408dc4b5525916e7d91e8e43c679d5d5d6d4da0c3d030c",
         "player_renderer_gpu_next_opengl": "fc335a102d13918f5d5946816820dc2672806aafb5583873d2d71598e9faf6b7",
-        "player_renderer_gpu_opengl": "a21273ccf23611c2d7ddac4dbe83378e3dc747154b6348966360723621200dae"
+        "player_renderer_gpu_opengl": "a21273ccf23611c2d7ddac4dbe83378e3dc747154b6348966360723621200dae",
+        "player_interpolation_title": "c41953f7b6d2a00aa97eb4ac8ab87abf056021e6a06432ac5d04ab332b982392",
+        "player_pitch_correction_title": "57af12a23b9a3195c3a14808a795599d4acf41035539a15a575c98747be6d5d3"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -2139,7 +2142,8 @@
         "player_lyrics_badge_sidecar": "115021a21d5ae06693a24c2304e84201c0d44a0327b5b763da073a7a4663421a",
         "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14",
         "player_renderer_gpu_next_opengl": "fc335a102d13918f5d5946816820dc2672806aafb5583873d2d71598e9faf6b7",
-        "player_renderer_gpu_opengl": "a21273ccf23611c2d7ddac4dbe83378e3dc747154b6348966360723621200dae"
+        "player_renderer_gpu_opengl": "a21273ccf23611c2d7ddac4dbe83378e3dc747154b6348966360723621200dae",
+        "player_anime4k_high": "af6d2325873389e3f99a0aef854e73ab5e14f3fe80de15f80e01cfbc12554560"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",

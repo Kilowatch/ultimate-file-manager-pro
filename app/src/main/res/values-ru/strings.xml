@@ -20183,6 +20183,60 @@ HW+ (Копировать)
     <string name="player_stream_standard_fallback_toast">
 Использование стандартного движка для этого видео
 </string>
+    <string name="player_quality_profile_title">
+Качество рендеринга
+</string>
+    <string name="player_quality_fast">
+Быстрый / Батарея
+</string>
+    <string name="player_quality_balanced">
+Сбалансированный
+</string>
+    <string name="player_quality_high">
+Высокое качество
+</string>
+    <string name="player_interpolation_title">
+Плавное движение (интерполяция)
+</string>
+    <string name="player_interpolation_desc">
+Плавная частота кадров 24/30 кадров в секунду на дисплеях с частотой 60/120 Гц
+</string>
+    <string name="player_pitch_correction_title">
+Коррекция высоты звука
+</string>
+    <string name="player_anime4k_presets_title">
+Пресеты Anime4K (MIT)
+</string>
+    <string name="player_anime4k_fast">
+Аниме4K Быстро
+</string>
+    <string name="player_anime4k_balanced">
+Аниме4K Сбалансированный
+</string>
+    <string name="player_anime4k_high">
+Аниме4K High
+</string>
+    <string name="player_mpv_conf_title">
+Пользовательский mpv.conf
+</string>
+    <string name="player_mpv_conf_desc">
+Расширенные возможности конфигурации MPV
+</string>
+    <string name="player_mpv_conf_hint">
+# Пример: Scale=ewa_lanczossharp
+</string>
+    <string name="player_mpv_conf_reset">
+Перезагрузить
+</string>
+    <string name="player_mpv_conf_saved">
+mpv.conf сохранен (повторно откройте видео, чтобы применить параметры запуска)
+</string>
+    <string name="player_mpv_conf_reset_toast">
+Обнаружен неверный файл mpv.conf — резервная копия сохранена и сброшена до значений по умолчанию.
+</string>
+    <string name="player_mpv_conf_too_large">
+mpv.conf превышает ограничение в 64 КБ
+</string>
     <string name="player_aspect_title">
 Соотношение сторон и кадрирование
 </string>

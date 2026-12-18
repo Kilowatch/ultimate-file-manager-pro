@@ -703,6 +703,9 @@ FriBidi 1.0.16 (github.com/fribidi/fribidi) - Unicode bidirectionele algoritme-i
         <item>
 HarfBuzz 10.4.0 (harfbuzz.github.io) — OpenType-tekstvormer die door libass wordt gebruikt voor complexe ondertitelscripts. (MIT)
 </item>
+        <item>
+Anime4K v4 (github.com/bloc97/Anime4K) — real-time GLSL-opschaling en restauratie-shaders voor libmpv. (MIT)
+</item>
     </string-array>
 
     <!-- Contact items (Section 11) -->

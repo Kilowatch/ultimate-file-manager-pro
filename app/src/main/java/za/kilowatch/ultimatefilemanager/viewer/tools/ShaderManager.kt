@@ -5,6 +5,7 @@ import android.net.Uri
 import org.json.JSONArray
 import org.json.JSONObject
 import za.kilowatch.ultimatefilemanager.settings.PlayerPreferencesManager
+import za.kilowatch.ultimatefilemanager.viewer.engine.Anime4kPreset
 import java.io.File
 import java.util.UUID
 
@@ -104,6 +105,32 @@ object ShaderManifestCodec {
             .filter { it.enabled && isSafeRelativeFileName(it.fileName) }
             .sortedBy { it.order }
             .map { "$dir/${it.fileName}" }
+    }
+
+    fun anime4kFilesForPreset(preset: Anime4kPreset): List<String> = when (preset) {
+        Anime4kPreset.FAST -> listOf(
+            "Anime4K_Clamp_Highlights.glsl",
+            "Anime4K_Restore_CNN_M.glsl",
+            "Anime4K_Upscale_CNN_x2_M.glsl"
+        )
+        Anime4kPreset.BALANCED -> listOf(
+            "Anime4K_Clamp_Highlights.glsl",
+            "Anime4K_Restore_CNN_M.glsl",
+            "Anime4K_Upscale_CNN_x2_M.glsl",
+            "Anime4K_AutoDownscalePre_x2.glsl"
+        )
+        Anime4kPreset.HIGH -> listOf(
+            "Anime4K_Clamp_Highlights.glsl",
+            "Anime4K_Restore_CNN_L.glsl",
+            "Anime4K_Upscale_CNN_x2_L.glsl",
+            "Anime4K_AutoDownscalePre_x4.glsl"
+        )
+    }
+
+    fun isValidMpvConfText(text: String): Boolean {
+        val bytes = text.toByteArray(Charsets.UTF_8)
+        if (bytes.size > 64 * 1024) return false
+        return bytes.none { it.toInt() == 0 }
     }
 }
 
@@ -220,6 +247,42 @@ class ShaderManager(private val context: Context) {
         val updated = listShaders().map { it.copy(enabled = false) }
         saveManifest(updated)
         return updated
+    }
+
+    /**
+     * Extracts bundled MIT-licensed Anime4K v4 shader passes from `assets/shaders/anime4k/`
+     * into `filesDir/mpv_shaders/` and enables the selected preset chain in order.
+     */
+    fun applyAnime4kPreset(preset: Anime4kPreset): List<String> {
+        val dir = getShadersDir()
+        val presetFiles = ShaderManifestCodec.anime4kFilesForPreset(preset)
+        for (fileName in presetFiles) {
+            if (!ShaderManifestCodec.isSafeRelativeFileName(fileName)) continue
+            val target = File(dir, fileName)
+            if (!target.isFile || target.length() == 0L) {
+                runCatching {
+                    context.assets.open("shaders/anime4k/$fileName").use { input ->
+                        target.outputStream().use { output -> input.copyTo(output) }
+                    }
+                }
+            }
+        }
+        val existingCustom = listShaders().filterNot { it.fileName.startsWith("Anime4K_") }
+        val presetEntries = presetFiles.mapIndexedNotNull { idx, fileName ->
+            val f = File(dir, fileName)
+            if (!f.isFile || f.length() == 0L) return@mapIndexedNotNull null
+            ShaderEntry(
+                id = "anime4k_${fileName.removeSuffix(".glsl").lowercase(java.util.Locale.ROOT)}",
+                name = fileName.removeSuffix(".glsl").replace('_', ' '),
+                fileName = fileName,
+                enabled = true,
+                order = idx
+            )
+        }
+        val offset = presetEntries.size
+        val merged = presetEntries + existingCustom.mapIndexed { idx, e -> e.copy(order = offset + idx) }
+        saveManifest(merged)
+        return getEnabledShaderPaths()
     }
 
     private fun saveManifest(entries: List<ShaderEntry>) {

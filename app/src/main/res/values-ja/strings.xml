@@ -20184,6 +20184,60 @@ GPU (OpenGL)
     <string name="player_stream_standard_fallback_toast">
 このビデオには標準エンジンを使用しています
 </string>
+    <string name="player_quality_profile_title">
+レンダリング品質
+</string>
+    <string name="player_quality_fast">
+高速/バッテリー
+</string>
+    <string name="player_quality_balanced">
+バランスのとれた
+</string>
+    <string name="player_quality_high">
+高品質
+</string>
+    <string name="player_interpolation_title">
+スムーズモーション（補間）
+</string>
+    <string name="player_interpolation_desc">
+60/120Hz ディスプレイでのスムーズな 24/30fps フレーム ペーシング
+</string>
+    <string name="player_pitch_correction_title">
+オーディオピッチ補正
+</string>
+    <string name="player_anime4k_presets_title">
+Anime4K プリセット (MIT)
+</string>
+    <string name="player_anime4k_fast">
+アニメ4K高速
+</string>
+    <string name="player_anime4k_balanced">
+アニメ4Kバランス
+</string>
+    <string name="player_anime4k_high">
+アニメ4K高
+</string>
+    <string name="player_mpv_conf_title">
+カスタム mpv.conf
+</string>
+    <string name="player_mpv_conf_desc">
+高度な MPV 構成オプション
+</string>
+    <string name="player_mpv_conf_hint">
+# 例:scale=ewa_lanczossharp
+</string>
+    <string name="player_mpv_conf_reset">
+リセット
+</string>
+    <string name="player_mpv_conf_saved">
+mpv.conf が保存されました (ビデオを再度開いて起動オプションを適用します)
+</string>
+    <string name="player_mpv_conf_reset_toast">
+無効な mpv.conf が検出されました - バックアップされ、デフォルトにリセットされました
+</string>
+    <string name="player_mpv_conf_too_large">
+mpv.conf が 64 KB の制限を超えています
+</string>
     <string name="player_aspect_title">
 アスペクト比とクロップ
 </string>

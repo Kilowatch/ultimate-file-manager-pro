@@ -20195,6 +20195,60 @@ Se cambió a decodificación de software para este video.
     <string name="player_stream_standard_fallback_toast">
 Usando Standard Engine para este video
 </string>
+    <string name="player_quality_profile_title">
+Calidad de renderizado
+</string>
+    <string name="player_quality_fast">
+Rápido / Batería
+</string>
+    <string name="player_quality_balanced">
+Equilibrado
+</string>
+    <string name="player_quality_high">
+Alta calidad
+</string>
+    <string name="player_interpolation_title">
+Movimiento suave (interpolación)
+</string>
+    <string name="player_interpolation_desc">
+Ritmo de fotogramas fluido de 24/30 fps en pantallas de 60/120 Hz
+</string>
+    <string name="player_pitch_correction_title">
+Corrección de tono de audio
+</string>
+    <string name="player_anime4k_presets_title">
+Ajustes preestablecidos de Anime4K (MIT)
+</string>
+    <string name="player_anime4k_fast">
+Anime4K Rápido
+</string>
+    <string name="player_anime4k_balanced">
+Anime4K equilibrado
+</string>
+    <string name="player_anime4k_high">
+anime4k alto
+</string>
+    <string name="player_mpv_conf_title">
+mpv.conf personalizado
+</string>
+    <string name="player_mpv_conf_desc">
+Opciones avanzadas de configuración de MPV
+</string>
+    <string name="player_mpv_conf_hint">
+# Ejemplo: escala=ewa_lanczossharp
+</string>
+    <string name="player_mpv_conf_reset">
+Reiniciar
+</string>
+    <string name="player_mpv_conf_saved">
+mpv.conf guardado (vuelva a abrir el video para aplicar las opciones de inicio)
+</string>
+    <string name="player_mpv_conf_reset_toast">
+Se detectó un mpv.conf no válido: se realizó una copia de seguridad y se restablecieron los valores predeterminados
+</string>
+    <string name="player_mpv_conf_too_large">
+mpv.conf supera el límite de 64 KB
+</string>
     <string name="player_aspect_title">
 Relación de aspecto y recorte
 </string>

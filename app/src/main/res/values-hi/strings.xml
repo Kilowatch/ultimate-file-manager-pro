@@ -20160,6 +20160,60 @@ HW+ (कॉपी)
     <string name="player_stream_standard_fallback_toast">
 इस वीडियो के लिए मानक इंजन का उपयोग करना
 </string>
+    <string name="player_quality_profile_title">
+प्रतिपादन गुणवत्ता
+</string>
+    <string name="player_quality_fast">
+तेज़/बैटरी
+</string>
+    <string name="player_quality_balanced">
+संतुलित
+</string>
+    <string name="player_quality_high">
+उच्च गुणवत्ता
+</string>
+    <string name="player_interpolation_title">
+स्मूथ मोशन (इंटरपोलेशन)
+</string>
+    <string name="player_interpolation_desc">
+60/120Hz डिस्प्ले पर स्मूथ 24/30fps फ्रेम पेसिंग
+</string>
+    <string name="player_pitch_correction_title">
+ऑडियो पिच सुधार
+</string>
+    <string name="player_anime4k_presets_title">
+Anime4K प्रीसेट (एमआईटी)
+</string>
+    <string name="player_anime4k_fast">
+Anime4K तेज़
+</string>
+    <string name="player_anime4k_balanced">
+Anime4K संतुलित
+</string>
+    <string name="player_anime4k_high">
+Anime4K हाई
+</string>
+    <string name="player_mpv_conf_title">
+कस्टम mpv.conf
+</string>
+    <string name="player_mpv_conf_desc">
+उन्नत एमपीवी कॉन्फ़िगरेशन विकल्प
+</string>
+    <string name="player_mpv_conf_hint">
+# उदाहरण: स्केल=ewa_lanczossharp
+</string>
+    <string name="player_mpv_conf_reset">
+रीसेट करें
+</string>
+    <string name="player_mpv_conf_saved">
+mpv.conf सहेजा गया (स्टार्टअप विकल्प लागू करने के लिए वीडियो पुनः खोलें)
+</string>
+    <string name="player_mpv_conf_reset_toast">
+अमान्य mpv.conf का पता चला - बैकअप लिया गया और डिफ़ॉल्ट पर रीसेट किया गया
+</string>
+    <string name="player_mpv_conf_too_large">
+mpv.conf 64 KB सीमा से अधिक है
+</string>
     <string name="player_aspect_title">
 पहलू अनुपात और फसल
 </string>

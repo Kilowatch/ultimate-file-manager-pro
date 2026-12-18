@@ -4436,5 +4436,21 @@
         "scm": {
             "url": "https://github.com/harfbuzz/harfbuzz"
         }
+    },
+    {
+        "groupId": "com.github.bloc97",
+        "artifactId": "anime4k",
+        "version": "4.0.1",
+        "name": "Anime4K",
+        "spdxLicenses": [
+            {
+                "identifier": "MIT",
+                "name": "MIT License",
+                "url": "https://opensource.org/license/mit/"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/bloc97/Anime4K"
+        }
     }
 ]

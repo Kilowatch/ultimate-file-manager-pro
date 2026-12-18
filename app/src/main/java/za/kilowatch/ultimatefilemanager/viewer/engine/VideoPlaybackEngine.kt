@@ -39,6 +39,23 @@ enum class MpvRendererMode(val value: String) {
     }
 }
 
+enum class MpvQualityProfile(val value: String) {
+    FAST("fast"),
+    BALANCED("balanced"),
+    HIGH("high");
+
+    companion object {
+        fun fromValue(value: String?): MpvQualityProfile =
+            entries.firstOrNull { it.value == value } ?: BALANCED
+    }
+}
+
+enum class Anime4kPreset(val value: String) {
+    FAST("fast"),
+    BALANCED("balanced"),
+    HIGH("high")
+}
+
 enum class ResumeBehavior(val value: String) {
     ALWAYS("always"),
     ASK("ask"),
@@ -298,6 +315,9 @@ interface VideoPlaybackEngine {
     fun applyPictureSettings(settings: PictureSettings)
     fun setHdrToneMapping(mode: HdrToneMappingMode)
     fun setDebandEnabled(enabled: Boolean)
+    fun setInterpolationEnabled(enabled: Boolean) {}
+    fun setQualityProfile(profile: MpvQualityProfile) {}
+    fun setAudioPitchCorrectionEnabled(enabled: Boolean) {}
     fun applyShaders(shaderPaths: List<String>)
 
     fun setVolumeBoostPercent(percent: Int)

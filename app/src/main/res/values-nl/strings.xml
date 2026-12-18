@@ -19877,6 +19877,60 @@ Voor deze video is overgeschakeld naar softwaredecodering
     <string name="player_stream_standard_fallback_toast">
 Gebruik Standard Engine voor deze video
 </string>
+    <string name="player_quality_profile_title">
+Weergavekwaliteit
+</string>
+    <string name="player_quality_fast">
+Snel / Batterij
+</string>
+    <string name="player_quality_balanced">
+Evenwichtig
+</string>
+    <string name="player_quality_high">
+Hoge kwaliteit
+</string>
+    <string name="player_interpolation_title">
+Vloeiende beweging (interpolatie)
+</string>
+    <string name="player_interpolation_desc">
+Vloeiende framestimulatie van 24/30 fps op 60/120 Hz-schermen
+</string>
+    <string name="player_pitch_correction_title">
+Correctie van audiotoonhoogte
+</string>
+    <string name="player_anime4k_presets_title">
+Anime4K-voorinstellingen (MIT)
+</string>
+    <string name="player_anime4k_fast">
+Anime4K Snel
+</string>
+    <string name="player_anime4k_balanced">
+Anime4K gebalanceerd
+</string>
+    <string name="player_anime4k_high">
+Anime4K Hoog
+</string>
+    <string name="player_mpv_conf_title">
+Aangepaste mpv.conf
+</string>
+    <string name="player_mpv_conf_desc">
+Geavanceerde MPV-configuratieopties
+</string>
+    <string name="player_mpv_conf_hint">
+# Voorbeeld: scale=ewa_lanczossharp
+</string>
+    <string name="player_mpv_conf_reset">
+Opnieuw instellen
+</string>
+    <string name="player_mpv_conf_saved">
+mpv.conf opgeslagen (video opnieuw openen om opstartopties toe te passen)
+</string>
+    <string name="player_mpv_conf_reset_toast">
+Ongeldige mpv.conf gedetecteerd - back-up gemaakt en teruggezet naar de standaardwaarden
+</string>
+    <string name="player_mpv_conf_too_large">
+mpv.conf overschrijdt de limiet van 64 KB
+</string>
     <string name="player_aspect_title">
 Beeldverhouding en bijsnijden
 </string>

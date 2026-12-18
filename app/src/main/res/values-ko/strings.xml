@@ -20183,6 +20183,60 @@ GPU(OpenGL)
     <string name="player_stream_standard_fallback_toast">
 이 비디오에 표준 엔진 사용
 </string>
+    <string name="player_quality_profile_title">
+렌더링 품질
+</string>
+    <string name="player_quality_fast">
+빠른 / 배터리
+</string>
+    <string name="player_quality_balanced">
+균형 잡힌
+</string>
+    <string name="player_quality_high">
+고품질
+</string>
+    <string name="player_interpolation_title">
+부드러운 동작(보간)
+</string>
+    <string name="player_interpolation_desc">
+60/120Hz 디스플레이에서 부드러운 24/30fps 프레임 속도
+</string>
+    <string name="player_pitch_correction_title">
+오디오 피치 교정
+</string>
+    <string name="player_anime4k_presets_title">
+Anime4K 사전 설정(MIT)
+</string>
+    <string name="player_anime4k_fast">
+애니메이션4K 고속
+</string>
+    <string name="player_anime4k_balanced">
+Anime4K 균형
+</string>
+    <string name="player_anime4k_high">
+애니메이션4K 높음
+</string>
+    <string name="player_mpv_conf_title">
+사용자 정의 mpv.conf
+</string>
+    <string name="player_mpv_conf_desc">
+고급 MPV 구성 옵션
+</string>
+    <string name="player_mpv_conf_hint">
+# 예: scale=ewa_lanczossharp
+</string>
+    <string name="player_mpv_conf_reset">
+다시 놓기
+</string>
+    <string name="player_mpv_conf_saved">
+mpv.conf 저장됨(비디오를 다시 열어 시작 옵션 적용)
+</string>
+    <string name="player_mpv_conf_reset_toast">
+잘못된 mpv.conf가 감지되었습니다. 백업되었으며 기본값으로 재설정되었습니다.
+</string>
+    <string name="player_mpv_conf_too_large">
+mpv.conf가 64KB 제한을 초과합니다.
+</string>
     <string name="player_aspect_title">
 종횡비 및 자르기
 </string>

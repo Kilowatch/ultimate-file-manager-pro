@@ -703,6 +703,9 @@ FriBidi 1.0.16 (github.com/fribidi/fribidi) - आरटीएल उपशीर
         <item>
 हार्फ़बज़ 10.4.0 (harfbuzz.github.io) - जटिल उपशीर्षक स्क्रिप्ट के लिए लिबास द्वारा उपयोग किया जाने वाला ओपनटाइप टेक्स्ट शेपिंग इंजन। (एमआईटी)
 </item>
+        <item>
+Anime4K v4 (github.com/bloc97/Anime4K) - libmpv के लिए वास्तविक समय GLSL अपस्केलिंग और रेस्टोरेशन शेडर्स। (एमआईटी)
+</item>
     </string-array>
 
     <!-- Contact items (Section 11) -->

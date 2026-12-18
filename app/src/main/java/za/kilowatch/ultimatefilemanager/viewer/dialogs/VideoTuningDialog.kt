@@ -4,6 +4,7 @@ import android.widget.LinearLayout
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.PlayerPreferencesManager
 import za.kilowatch.ultimatefilemanager.viewer.engine.HdrToneMappingMode
+import za.kilowatch.ultimatefilemanager.viewer.engine.MpvQualityProfile
 import za.kilowatch.ultimatefilemanager.viewer.engine.PictureSettings
 
 /**
@@ -15,6 +16,8 @@ class VideoTuningDialog : BasePlayerPanelDialog() {
     var onPictureChanged: ((PictureSettings) -> Unit)? = null
     var onHdrModeChanged: ((HdrToneMappingMode) -> Unit)? = null
     var onDebandChanged: ((Boolean) -> Unit)? = null
+    var onQualityProfileChanged: ((MpvQualityProfile) -> Unit)? = null
+    var onInterpolationChanged: ((Boolean) -> Unit)? = null
 
     override fun panelTitle(): String = getString(R.string.player_action_video_tuning)
 
@@ -23,6 +26,8 @@ class VideoTuningDialog : BasePlayerPanelDialog() {
         var settings = PlayerPreferencesManager.getPictureSettings(ctx)
         var hdrMode = PlayerPreferencesManager.getHdrToneMappingMode(ctx)
         var deband = PlayerPreferencesManager.isDebandEnabled(ctx)
+        var qualityProfile = PlayerPreferencesManager.getMpvQualityProfile(ctx)
+        var interpolation = PlayerPreferencesManager.isMpvInterpolationEnabled(ctx)
 
         addSectionHeader(container, getString(R.string.player_picture_adjustments))
         val setBrightness = addSliderOrStepper(container, getString(R.string.player_pic_brightness), -100, 100, 5, settings.brightness) { v ->
@@ -83,21 +88,62 @@ class VideoTuningDialog : BasePlayerPanelDialog() {
                 "${getString(R.string.player_deband_title)}  •  ${if (deband) getString(R.string.player_state_enabled) else getString(R.string.player_state_disabled)}"
         }
 
+        addSectionHeader(container, getString(R.string.player_quality_profile_title))
+        val qualityProfiles = MpvQualityProfile.entries
+        val qualityChips = addChipRow(
+            container,
+            qualityProfiles.map { getString(PlayerPreferencesManager.getQualityProfileLabelRes(it)) to (it == qualityProfile) }
+        ) {}
+        qualityChips.forEachIndexed { idx, btn ->
+            btn.setOnClickListener {
+                qualityProfile = qualityProfiles[idx]
+                qualityChips.forEachIndexed { j, b -> b.isSelected = (j == idx) }
+                PlayerPreferencesManager.setMpvQualityProfile(ctx, qualityProfile)
+                onQualityProfileChanged?.invoke(qualityProfile)
+            }
+        }
+
+        addSectionHeader(container, getString(R.string.player_interpolation_title))
+        lateinit var interpRow: android.view.View
+        interpRow = addActionRow(
+            container,
+            getString(R.string.player_interpolation_title),
+            if (interpolation) getString(R.string.player_state_enabled) else getString(R.string.player_state_disabled),
+            selected = interpolation
+        ) {
+            interpolation = !interpolation
+            PlayerPreferencesManager.setMpvInterpolationEnabled(ctx, interpolation)
+            onInterpolationChanged?.invoke(interpolation)
+            interpRow.isSelected = interpolation
+            (interpRow as? com.google.android.material.button.MaterialButton)?.text =
+                "${getString(R.string.player_interpolation_title)}  •  ${if (interpolation) getString(R.string.player_state_enabled) else getString(R.string.player_state_disabled)}"
+        }
+
         addActionRow(footer, getString(R.string.player_reset_defaults)) {
             settings = PictureSettings()
             hdrMode = HdrToneMappingMode.AUTO
             deband = false
+            qualityProfile = MpvQualityProfile.BALANCED
+            interpolation = false
             PlayerPreferencesManager.setPictureSettings(ctx, settings)
             PlayerPreferencesManager.setHdrToneMappingMode(ctx, hdrMode)
             PlayerPreferencesManager.setDebandEnabled(ctx, false)
+            PlayerPreferencesManager.setMpvQualityProfile(ctx, qualityProfile)
+            PlayerPreferencesManager.setMpvInterpolationEnabled(ctx, false)
             setBrightness(0); setContrast(0); setSaturation(0); setGamma(0); setHue(0)
             hdrChips.forEachIndexed { j, b -> b.isSelected = (j == 0) }
+            qualityChips.forEachIndexed { j, b -> b.isSelected = (qualityProfiles[j] == MpvQualityProfile.BALANCED) }
             debandRow.isSelected = false
             (debandRow as? com.google.android.material.button.MaterialButton)?.text =
                 "${getString(R.string.player_deband_title)}  •  ${getString(R.string.player_state_disabled)}"
+            interpRow.isSelected = false
+            (interpRow as? com.google.android.material.button.MaterialButton)?.text =
+                "${getString(R.string.player_interpolation_title)}  •  ${getString(R.string.player_state_disabled)}"
             onPictureChanged?.invoke(settings)
             onHdrModeChanged?.invoke(hdrMode)
             onDebandChanged?.invoke(false)
+            onQualityProfileChanged?.invoke(qualityProfile)
+            onInterpolationChanged?.invoke(false)
         }
     }
 }

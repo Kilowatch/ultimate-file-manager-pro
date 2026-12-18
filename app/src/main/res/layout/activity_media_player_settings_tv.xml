@@ -761,6 +761,171 @@
                         </LinearLayout>
 
                         <View
+                            android:id="@+id/dividerMpvQualityProfile"
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginStart="72dp"
+                            android:background="@color/tv_glass_border" />
+
+                        <!-- Rendering Quality Profile (TV) -->
+                        <LinearLayout
+                            android:id="@+id/cardMpvQualityProfile"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="@dimen/margin_xl"
+                            android:paddingVertical="@dimen/margin_md"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:focusableInTouchMode="false"
+                            android:background="@android:color/transparent">
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:src="@drawable/ic_player_shaders"
+                                android:layout_marginEnd="@dimen/margin_lg"
+                                app:tint="@color/tv_icon_tint"
+                                android:contentDescription="@null" />
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/player_quality_profile_title"
+                                    android:textColor="@color/tv_text_primary"
+                                    android:textSize="22sp"
+                                    android:fontFamily="sans-serif-medium" />
+                                <TextView
+                                    android:id="@+id/txtMpvQualityProfileSubtitle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/player_quality_balanced"
+                                    android:textColor="@color/tv_text_secondary"
+                                    android:textSize="14sp" />
+                            </LinearLayout>
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:src="@drawable/ic_arrow_down"
+                                android:rotation="-90"
+                                app:tint="@color/tv_text_secondary"
+                                android:contentDescription="@null" />
+                        </LinearLayout>
+
+                        <View
+                            android:id="@+id/dividerMpvInterpolation"
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginStart="72dp"
+                            android:background="@color/tv_glass_border" />
+
+                        <!-- Smooth Motion (Interpolation) (TV) -->
+                        <LinearLayout
+                            android:id="@+id/cardMpvInterpolation"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="@dimen/margin_xl"
+                            android:paddingVertical="@dimen/margin_md"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:focusableInTouchMode="false"
+                            android:background="@android:color/transparent">
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:src="@drawable/ic_player_frame_step"
+                                android:layout_marginEnd="@dimen/margin_lg"
+                                app:tint="@color/tv_icon_tint"
+                                android:contentDescription="@null" />
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/player_interpolation_title"
+                                    android:textColor="@color/tv_text_primary"
+                                    android:textSize="22sp"
+                                    android:fontFamily="sans-serif-medium" />
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/player_interpolation_desc"
+                                    android:textColor="@color/tv_text_secondary"
+                                    android:textSize="14sp" />
+                            </LinearLayout>
+                            <com.google.android.material.switchmaterial.SwitchMaterial
+                                android:id="@+id/switchMpvInterpolation"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:clickable="false"
+                                android:focusable="false" />
+                        </LinearLayout>
+
+                        <View
+                            android:id="@+id/dividerMpvConfEditor"
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginStart="72dp"
+                            android:background="@color/tv_glass_border" />
+
+                        <!-- Custom mpv.conf Editor (TV) -->
+                        <LinearLayout
+                            android:id="@+id/cardMpvConfEditor"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="@dimen/margin_xl"
+                            android:paddingVertical="@dimen/margin_md"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:focusableInTouchMode="false"
+                            android:background="@android:color/transparent">
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:src="@drawable/ic_player_tuning"
+                                android:layout_marginEnd="@dimen/margin_lg"
+                                app:tint="@color/tv_icon_tint"
+                                android:contentDescription="@null" />
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/player_mpv_conf_title"
+                                    android:textColor="@color/tv_text_primary"
+                                    android:textSize="22sp"
+                                    android:fontFamily="sans-serif-medium" />
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/player_mpv_conf_desc"
+                                    android:textColor="@color/tv_text_secondary"
+                                    android:textSize="14sp" />
+                            </LinearLayout>
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:src="@drawable/ic_arrow_down"
+                                android:rotation="-90"
+                                app:tint="@color/tv_text_secondary"
+                                android:contentDescription="@null" />
+                        </LinearLayout>
+
+                        <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
                             android:layout_marginStart="72dp"

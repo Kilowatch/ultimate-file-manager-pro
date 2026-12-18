@@ -169,4 +169,28 @@ class PlayerPreferencesManagerTest {
         }
         assertEquals(MpvRendererMode.AUTO, MpvRendererMode.fromValue("unknown_renderer"))
     }
+
+    @Test
+    fun testMpvQualityProfileInterpolationAndPitchCorrection() {
+        assertEquals(
+            za.kilowatch.ultimatefilemanager.viewer.engine.MpvQualityProfile.BALANCED,
+            PlayerPreferencesManager.getMpvQualityProfile(context)
+        )
+        PlayerPreferencesManager.setMpvQualityProfile(
+            context,
+            za.kilowatch.ultimatefilemanager.viewer.engine.MpvQualityProfile.HIGH
+        )
+        assertEquals(
+            za.kilowatch.ultimatefilemanager.viewer.engine.MpvQualityProfile.HIGH,
+            PlayerPreferencesManager.getMpvQualityProfile(context)
+        )
+
+        assertFalse(PlayerPreferencesManager.isMpvInterpolationEnabled(context))
+        PlayerPreferencesManager.setMpvInterpolationEnabled(context, true)
+        assertTrue(PlayerPreferencesManager.isMpvInterpolationEnabled(context))
+
+        assertTrue(PlayerPreferencesManager.isAudioPitchCorrectionEnabled(context))
+        PlayerPreferencesManager.setAudioPitchCorrectionEnabled(context, false)
+        assertFalse(PlayerPreferencesManager.isAudioPitchCorrectionEnabled(context))
+    }
 }

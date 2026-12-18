@@ -703,6 +703,9 @@ FriBidi 1.0.16 (github.com/fribidi/fribidi) — реализация двуна�
         <item>
 HarfBuzz 10.4.0 (harfbuzz.github.io) — движок формирования текста OpenType, используемый libass для сложных сценариев субтитров. (МТИ)
 </item>
+        <item>
+Anime4K v4 (github.com/bloc97/Anime4K) — шейдеры масштабирования и восстановления GLSL в реальном времени для libmpv. (МТИ)
+</item>
     </string-array>
 
     <!-- Contact items (Section 11) -->

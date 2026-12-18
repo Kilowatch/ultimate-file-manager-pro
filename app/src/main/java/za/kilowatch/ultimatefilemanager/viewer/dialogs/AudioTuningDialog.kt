@@ -13,6 +13,7 @@ class AudioTuningDialog : BasePlayerPanelDialog() {
 
     var onVolumeBoostChanged: ((Int) -> Unit)? = null
     var onEqualizerChanged: ((Boolean, IntArray) -> Unit)? = null
+    var onPitchCorrectionChanged: ((Boolean) -> Unit)? = null
 
     override fun panelTitle(): String = getString(R.string.player_action_audio_tuning)
 
@@ -24,6 +25,7 @@ class AudioTuningDialog : BasePlayerPanelDialog() {
         var eqEnabled = PlayerPreferencesManager.isEqEnabled(ctx)
         var eqPreset = PlayerPreferencesManager.getEqPreset(ctx)
         val bands = PlayerPreferencesManager.getEqBandLevels(ctx)
+        var pitchCorrection = PlayerPreferencesManager.isAudioPitchCorrectionEnabled(ctx)
 
         // Volume boost
         addSectionHeader(container, getString(R.string.player_volume_boost_title))
@@ -119,10 +121,30 @@ class AudioTuningDialog : BasePlayerPanelDialog() {
             bandUpdaters.add(updater)
         }
 
+        addSectionHeader(container, getString(R.string.player_pitch_correction_title))
+        lateinit var pitchRow: android.view.View
+        fun refreshPitchToggleUi() {
+            pitchRow.isSelected = pitchCorrection
+            (pitchRow as? MaterialButton)?.text =
+                "${getString(R.string.player_pitch_correction_title)}  •  ${if (pitchCorrection) getString(R.string.player_state_enabled) else getString(R.string.player_state_disabled)}"
+        }
+        pitchRow = addActionRow(
+            container,
+            getString(R.string.player_pitch_correction_title),
+            if (pitchCorrection) getString(R.string.player_state_enabled) else getString(R.string.player_state_disabled),
+            selected = pitchCorrection
+        ) {
+            pitchCorrection = !pitchCorrection
+            PlayerPreferencesManager.setAudioPitchCorrectionEnabled(ctx, pitchCorrection)
+            onPitchCorrectionChanged?.invoke(pitchCorrection)
+            refreshPitchToggleUi()
+        }
+
         addActionRow(footer, getString(R.string.player_reset_defaults)) {
             boostPercent = 100
             eqEnabled = false
             eqPreset = EqPreset.FLAT
+            pitchCorrection = true
             for (i in 0 until 5) {
                 bands[i] = 0
                 bandUpdaters.getOrNull(i)?.invoke(0)
@@ -133,10 +155,13 @@ class AudioTuningDialog : BasePlayerPanelDialog() {
             PlayerPreferencesManager.setEqEnabled(ctx, false)
             PlayerPreferencesManager.setEqPreset(ctx, EqPreset.FLAT)
             PlayerPreferencesManager.setEqBandLevels(ctx, bands)
+            PlayerPreferencesManager.setAudioPitchCorrectionEnabled(ctx, true)
             presetChips.forEachIndexed { j, b -> b.isSelected = (j == 0) }
             refreshEqToggleUi()
+            refreshPitchToggleUi()
             onVolumeBoostChanged?.invoke(100)
             onEqualizerChanged?.invoke(false, bands)
+            onPitchCorrectionChanged?.invoke(true)
         }
     }
 

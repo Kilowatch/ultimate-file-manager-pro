@@ -601,6 +601,16 @@ object SettingsBackupManager {
                     if (shaderFilesObj.length() > 0) {
                         root.put("shader_files", shaderFilesObj)
                     }
+
+                    // Export custom mpv.conf (<= 64 KB) when ufm_player_prefs is backed up
+                    val mpvConfFile = File(File(context.filesDir, "mpv_config"), "mpv.conf")
+                    if (mpvConfFile.isFile && !java.nio.file.Files.isSymbolicLink(mpvConfFile.toPath())) {
+                        val confLen = mpvConfFile.length()
+                        if (confLen in 1L..(64L * 1024L)) {
+                            val b64 = android.util.Base64.encodeToString(mpvConfFile.readBytes(), android.util.Base64.NO_WRAP)
+                            root.put("mpv_conf_base64", b64)
+                        }
+                    }
                 }
             }
 
@@ -1059,6 +1069,21 @@ object SettingsBackupManager {
                         } catch (e: Exception) {
                             Log.w(TAG, "Failed to restore shader file: $fileName", e)
                         }
+                    }
+                }
+
+                // Restore custom mpv.conf if mpv_conf_base64 is present
+                val mpvConfB64 = root.optString("mpv_conf_base64", "")
+                if (mpvConfB64.isNotEmpty() && mpvConfB64.length <= 128 * 1024) {
+                    try {
+                        val bytes = android.util.Base64.decode(mpvConfB64, android.util.Base64.NO_WRAP)
+                        if (bytes.isNotEmpty() && bytes.size <= 64 * 1024 && bytes.none { it.toInt() == 0 }) {
+                            val confDir = File(context.filesDir, "mpv_config")
+                            if (!confDir.exists()) confDir.mkdirs()
+                            File(confDir, "mpv.conf").writeBytes(bytes)
+                        }
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Failed to restore mpv.conf", e)
                     }
                 }
 

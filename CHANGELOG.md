@@ -5,14 +5,21 @@ All notable changes to **Ultimate File Manager Pro (FOSS Edition)** are document
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.3.3] — 2026-12-15
+## [2.3.4] — 2026-12-18
 
 ### Added
+- **MPV Pro Parity & Power-User Enhancements (`MpvVideoEngine`, `ShaderManager`, `ShaderManagerDialog`, `VideoTuningDialog`, `AudioTuningDialog`, `MediaPlayerSettingsActivity`, `SettingsBackupManager`, `UFMPlayerActivity`, `assets/shaders/anime4k/`, `dialog_mpv_conf_editor*.xml`)**:
+  - Added **1-tap MIT-licensed Anime4K v4 shader presets** (`Fast`, `Balanced`, `High`) in `ShaderManagerDialog` (extracted from `assets/shaders/anime4k/`) with **automatic session-only `HW+` (`mediacodec-copy`) override** when shaders are active under `Auto` or `HW` Decoder Mode so GLSL shader hooks run reliably without failing.
+  - Added **Smooth Motion (Frame Interpolation)** (`video-sync=display-resample`, `interpolation=yes`, `tscale=oversample`), **Rendering Quality Profile** (`Fast / Battery`, `Balanced`, `High Quality` controlling scalers and `hdr-compute-peak`), and **Audio Pitch Correction** (`audio-pitch-correction`) in `VideoTuningDialog`, `AudioTuningDialog`, and `MediaPlayerSettingsActivity` (Mobile + Android TV).
+  - Added a **Custom `mpv.conf` Editor** glass dialog in `MediaPlayerSettingsActivity` (Mobile + TV) with a 64 KB cap, Reset action, automatic `mpv.conf.bak` safe fallback if malformed config fails `mpv_initialize()`, and Base64 backup/restore in `SettingsBackupManager`.
+  - Added Anime4K v4 (MIT) attribution to `strings_policy.xml`, `UFMTerms.html`, and `licenses.json`.
 - **MPV Pro Cross-Device MediaCodec, `gpu-next` + Vulkan Rendering & Auto-Heal (`build_ffmpeg.sh`, `build_mpv_android.sh`, `VideoPlaybackEngine`, `MpvRendererMode`, `MpvVideoEngine`, `PlayerPreferencesManager`, `SettingsBackupManager`, `MediaPlayerSettingsActivity`, `PlayerQuickMenuDialog`, `UFMPlayerActivity`, `activity_media_player_settings*.xml`)**:
   - Rebuilt FFmpeg 8.1.2 with `--enable-jni`, `--enable-mediacodec`, MediaCodec hardware decoders (`h264_mediacodec`, `hevc_mediacodec`, `vp8_mediacodec`, `vp9_mediacodec`, `av1_mediacodec`, `mpeg4_mediacodec`, `mpeg2_mediacodec`), Annex-B bitstream filters, Android API 26 target, and 16 KB ELF page alignment (`-Wl,-z,max-page-size=16384`).
   - Rebuilt `libplacebo` + `libmpv` with Vulkan (`-Dvulkan=enabled`) and static NDK `shaderc` (`-Dshaderc=enabled`) alongside OpenGL ES on both `arm64-v8a` and `armeabi-v7a`, enabling `gpu-next` + Vulkan + Anime4K/GLSL shaders.
   - Added selectable **Video Renderer** (`Auto`, `gpu-next (Vulkan)`, `gpu-next (OpenGL)`, `gpu (OpenGL)`) in Media Player Settings (Mobile + Android TV) and the in-player Quick Menu (`MpvRendererMode`, persisted in `PlayerPreferencesManager` and `SettingsBackupManager`).
   - Removed the permanent device lockout on `vd/warn` (`Unsupported hwdec`) and per-stream errors, added `KEY_MPV_SUPPORT_VERSION` (`v2`) auto-heal migration so devices locked out in v2.3.3 regain MPV Pro on upgrade, and implemented a per-stream fallback chain (`gpu-next`/Vulkan → `gpu`/OpenGL ES, `HW`/`HW+` → `SW` → `Standard` for the current stream only) with a 20s network-buffering watchdog tolerance and status pill notifications.
+
+## [2.3.3] — 2026-12-15
 
 ### Changed
 - **Image Editor Modal Tool Workflow, Image-Anchored Layers & Multi-Level Undo (`ImageViewerActivity`, `SlideShowActivity`, `ImageViewerEditState`, `ImageEditModels`, `DrawingOverlayView`, `ImageSaveHelper`, `DrawStyleBarController`, `ImageEditDiscardDialog`, `activity_image_viewer*.xml`, `activity_slideshow*.xml`, `layout_draw_style_bar*.xml`, `dialog_discard_tool_edits*.xml`)**:

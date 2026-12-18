@@ -703,6 +703,9 @@ FriBidi 1.0.16 (github.com/fribidi/fribidi) - تطبيق خوارزمية Unicod
         <item>
 HarfBuzz 10.4.0 (harfbuzz.github.io) — محرك تشكيل النص OpenType الذي يستخدمه libass لنصوص الترجمة المعقدة. (معهد ماساتشوستس للتكنولوجيا)
 </item>
+        <item>
+Anime4K v4 (github.com/bloc97/Anime4K) - ترقية وتظليل GLSL في الوقت الفعلي لـ libmpv. (معهد ماساتشوستس للتكنولوجيا)
+</item>
     </string-array>
 
     <!-- Contact items (Section 11) -->

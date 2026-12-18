@@ -20183,6 +20183,60 @@ Beralih ke Dekode perangkat lunak untuk video ini
     <string name="player_stream_standard_fallback_toast">
 Menggunakan Mesin Standar untuk video ini
 </string>
+    <string name="player_quality_profile_title">
+Kualitas Rendering
+</string>
+    <string name="player_quality_fast">
+Cepat / Baterai
+</string>
+    <string name="player_quality_balanced">
+Seimbang
+</string>
+    <string name="player_quality_high">
+Kualitas Tinggi
+</string>
+    <string name="player_interpolation_title">
+Gerak Halus (Interpolasi)
+</string>
+    <string name="player_interpolation_desc">
+Kecepatan bingkai 24/30fps yang mulus pada layar 60/120Hz
+</string>
+    <string name="player_pitch_correction_title">
+Koreksi Nada Audio
+</string>
+    <string name="player_anime4k_presets_title">
+Preset Anime4K (MIT)
+</string>
+    <string name="player_anime4k_fast">
+Anime4K Cepat
+</string>
+    <string name="player_anime4k_balanced">
+Anime4K Seimbang
+</string>
+    <string name="player_anime4k_high">
+Tinggi Anime4K
+</string>
+    <string name="player_mpv_conf_title">
+mpv.conf khusus
+</string>
+    <string name="player_mpv_conf_desc">
+Opsi konfigurasi MPV tingkat lanjut
+</string>
+    <string name="player_mpv_conf_hint">
+# Contoh: skala=ewa_lanczossharp
+</string>
+    <string name="player_mpv_conf_reset">
+Mengatur ulang
+</string>
+    <string name="player_mpv_conf_saved">
+mpv.conf disimpan (buka kembali video untuk menerapkan opsi startup)
+</string>
+    <string name="player_mpv_conf_reset_toast">
+Mpv.conf tidak valid terdeteksi — dicadangkan dan disetel ulang ke default
+</string>
+    <string name="player_mpv_conf_too_large">
+mpv.conf melebihi batas 64 KB
+</string>
     <string name="player_aspect_title">
 Rasio Aspek &amp; Pangkas
 </string>

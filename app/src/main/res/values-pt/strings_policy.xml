@@ -703,6 +703,9 @@ FriBidi 1.0.16 (github.com/fribidi/fribidi) — Implementação de algoritmo bid
         <item>
 HarfBuzz 10.4.0 (harfbuzz.github.io) — Mecanismo de modelagem de texto OpenType usado pelo libass para scripts de legendas complexos. (MIT)
 </item>
+        <item>
+Anime4K v4 (github.com/bloc97/Anime4K) — upscaling GLSL em tempo real e shaders de restauração para libmpv. (MIT)
+</item>
     </string-array>
 
     <!-- Contact items (Section 11) -->

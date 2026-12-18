@@ -216,4 +216,23 @@ class MpvRxPlayerUnitTests {
             za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType.fromValue("mpv_pro")
         )
     }
+
+    @Test
+    fun qualityProfile_and_anime4kPresets_and_mpvConfValidation() {
+        assertEquals(
+            za.kilowatch.ultimatefilemanager.viewer.engine.MpvQualityProfile.BALANCED,
+            za.kilowatch.ultimatefilemanager.viewer.engine.MpvQualityProfile.fromValue("unknown")
+        )
+        for (p in za.kilowatch.ultimatefilemanager.viewer.engine.MpvQualityProfile.entries) {
+            assertEquals(p, za.kilowatch.ultimatefilemanager.viewer.engine.MpvQualityProfile.fromValue(p.value))
+        }
+        for (preset in za.kilowatch.ultimatefilemanager.viewer.engine.Anime4kPreset.entries) {
+            val files = ShaderManifestCodec.anime4kFilesForPreset(preset)
+            assertTrue(files.isNotEmpty())
+            assertTrue(files.all { ShaderManifestCodec.isSafeRelativeFileName(it) })
+        }
+        assertTrue(ShaderManifestCodec.isValidMpvConfText("scale=spline36\nhdr-compute-peak=no\n"))
+        assertFalse(ShaderManifestCodec.isValidMpvConfText("a".repeat(65 * 1024)))
+        assertFalse(ShaderManifestCodec.isValidMpvConfText("bad\u0000conf"))
+    }
 }

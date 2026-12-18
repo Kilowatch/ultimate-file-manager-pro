@@ -703,6 +703,9 @@ FriBidi 1.0.16 (github.com/fribidi/fribidi) — Implémentation de l\'algorithme
         <item>
 HarfBuzz 10.4.0 (harfbuzz.github.io) — Moteur de mise en forme de texte OpenType utilisé par libass pour les scripts de sous-titres complexes. (MIT)
 </item>
+        <item>
+Anime4K v4 (github.com/bloc97/Anime4K) — shaders de mise à l\'échelle et de restauration GLSL en temps réel pour libmpv. (MIT)
+</item>
     </string-array>
 
     <!-- Contact items (Section 11) -->

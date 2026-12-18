@@ -2,7 +2,9 @@ package za.kilowatch.ultimatefilemanager.viewer.dialogs
 
 import android.widget.LinearLayout
 import za.kilowatch.ultimatefilemanager.R
+import za.kilowatch.ultimatefilemanager.viewer.engine.Anime4kPreset
 import za.kilowatch.ultimatefilemanager.viewer.tools.ShaderManager
+import za.kilowatch.ultimatefilemanager.viewer.tools.ShaderManifestCodec
 
 /**
  * Custom GLSL Shader Manager dialog (MPV Pro Engine):
@@ -42,6 +44,26 @@ class ShaderManagerDialog : BasePlayerPanelDialog() {
         container.removeAllViews()
         val mgr = ShaderManager(requireContext())
         val shaders = mgr.listShaders()
+        val enabledFiles = shaders.filter { it.enabled }.map { it.fileName }.toSet()
+
+        addSectionHeader(container, getString(R.string.player_anime4k_presets_title))
+        val presets = listOf(
+            Anime4kPreset.FAST to getString(R.string.player_anime4k_fast),
+            Anime4kPreset.BALANCED to getString(R.string.player_anime4k_balanced),
+            Anime4kPreset.HIGH to getString(R.string.player_anime4k_high)
+        )
+        addChipRow(
+            container,
+            presets.map { (preset, label) ->
+                val files = ShaderManifestCodec.anime4kFilesForPreset(preset).toSet()
+                label to (enabledFiles.isNotEmpty() && files.all { it in enabledFiles } && enabledFiles.count { it.startsWith("Anime4K_") } == files.size)
+            }
+        ) { idx ->
+            val paths = mgr.applyAnime4kPreset(presets[idx].first)
+            renderShaderList()
+            onShadersUpdated?.invoke(paths)
+        }
+
         if (shaders.isEmpty()) {
             addSectionHeader(container, getString(R.string.player_shaders_empty))
             return

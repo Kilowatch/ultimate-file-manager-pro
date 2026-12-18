@@ -20185,6 +20185,60 @@ GPU التالي (فولكان)
     <string name="player_stream_standard_fallback_toast">
 استخدام المحرك القياسي لهذا الفيديو
 </string>
+    <string name="player_quality_profile_title">
+تقديم الجودة
+</string>
+    <string name="player_quality_fast">
+سريع / بطارية
+</string>
+    <string name="player_quality_balanced">
+متوازن
+</string>
+    <string name="player_quality_high">
+جودة عالية
+</string>
+    <string name="player_interpolation_title">
+حركة سلسة (استيفاء)
+</string>
+    <string name="player_interpolation_desc">
+سرعة سلسة للإطار بمعدل 24/30 إطارًا في الثانية على شاشات 60/120 هرتز
+</string>
+    <string name="player_pitch_correction_title">
+تصحيح طبقة الصوت
+</string>
+    <string name="player_anime4k_presets_title">
+إعدادات Anime4K المسبقة (MIT)
+</string>
+    <string name="player_anime4k_fast">
+Anime4K سريع
+</string>
+    <string name="player_anime4k_balanced">
+Anime4K متوازن
+</string>
+    <string name="player_anime4k_high">
+أنيمي 4K عالية
+</string>
+    <string name="player_mpv_conf_title">
+مخصص mpv.conf
+</string>
+    <string name="player_mpv_conf_desc">
+خيارات تكوين MPV المتقدمة
+</string>
+    <string name="player_mpv_conf_hint">
+# مثال:scale=ewa_lanczossharp
+</string>
+    <string name="player_mpv_conf_reset">
+إعادة ضبط
+</string>
+    <string name="player_mpv_conf_saved">
+تم حفظ mpv.conf (أعد فتح الفيديو لتطبيق خيارات بدء التشغيل)
+</string>
+    <string name="player_mpv_conf_reset_toast">
+تم اكتشاف ملف mpv.conf غير صالح — تم نسخه احتياطيًا وإعادة تعيينه إلى الإعدادات الافتراضية
+</string>
+    <string name="player_mpv_conf_too_large">
+يتجاوز حجم mpv.conf الحد الأقصى البالغ 64 كيلو بايت
+</string>
     <string name="player_aspect_title">
 نسبة الارتفاع والمحاصيل
 </string>

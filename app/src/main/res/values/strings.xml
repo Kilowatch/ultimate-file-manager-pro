@@ -7121,6 +7121,24 @@
     <string name="player_renderer_gpu_opengl">gpu (OpenGL)</string>
     <string name="player_sw_decode_fallback_toast">Switched to Software decoding for this video</string>
     <string name="player_stream_standard_fallback_toast">Using Standard Engine for this video</string>
+    <string name="player_quality_profile_title">Rendering Quality</string>
+    <string name="player_quality_fast">Fast / Battery</string>
+    <string name="player_quality_balanced">Balanced</string>
+    <string name="player_quality_high">High Quality</string>
+    <string name="player_interpolation_title">Smooth Motion (Interpolation)</string>
+    <string name="player_interpolation_desc">Smooth 24/30fps frame pacing on 60/120Hz displays</string>
+    <string name="player_pitch_correction_title">Audio Pitch Correction</string>
+    <string name="player_anime4k_presets_title">Anime4K Presets (MIT)</string>
+    <string name="player_anime4k_fast">Anime4K Fast</string>
+    <string name="player_anime4k_balanced">Anime4K Balanced</string>
+    <string name="player_anime4k_high">Anime4K High</string>
+    <string name="player_mpv_conf_title">Custom mpv.conf</string>
+    <string name="player_mpv_conf_desc">Advanced MPV configuration options</string>
+    <string name="player_mpv_conf_hint"># Example: scale=ewa_lanczossharp</string>
+    <string name="player_mpv_conf_reset">Reset</string>
+    <string name="player_mpv_conf_saved">mpv.conf saved (re-open video to apply startup options)</string>
+    <string name="player_mpv_conf_reset_toast">Invalid mpv.conf detected — backed up and reset to defaults</string>
+    <string name="player_mpv_conf_too_large">mpv.conf exceeds 64 KB limit</string>
     <string name="player_aspect_title">Aspect Ratio &amp; Crop</string>
     <string name="player_aspect_fit">Fit</string>
     <string name="player_aspect_fill">Fill / Crop</string>

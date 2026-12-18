@@ -1668,8 +1668,14 @@ class UFMPlayerActivity : AppCompatActivity() {
                 newEngine != activeEngineType
             ) {
                 switchVideoEngineMidPlayback(newEngine)
-            } else if (prevDecoder != null && newDecoder != prevDecoder) {
-                activeVideoEngine?.setDecoderMode(newDecoder)
+            } else {
+                if (prevDecoder != null && newDecoder != prevDecoder) {
+                    activeVideoEngine?.setDecoderMode(newDecoder)
+                }
+                if (activeEngineType == VideoEngineType.MPV_PRO) {
+                    activeVideoEngine?.setQualityProfile(PlayerPreferencesManager.getMpvQualityProfile(this))
+                    activeVideoEngine?.setInterpolationEnabled(PlayerPreferencesManager.isMpvInterpolationEnabled(this))
+                }
             }
         }
         val ext = (intent.getStringExtra("initialPath") ?: intent.getStringExtra(FileViewerRouter.EXTRA_FILE_PATH) ?: "").substringAfterLast('.', "").lowercase()
@@ -4787,6 +4793,9 @@ class UFMPlayerActivity : AppCompatActivity() {
     private fun applyAllSavedTuning(engine: VideoPlaybackEngine) {
         if (engine is MpvVideoEngine) {
             engine.applySubtitleStyle(this, isTv)
+            engine.setQualityProfile(PlayerPreferencesManager.getMpvQualityProfile(this))
+            engine.setInterpolationEnabled(PlayerPreferencesManager.isMpvInterpolationEnabled(this))
+            engine.setAudioPitchCorrectionEnabled(PlayerPreferencesManager.isAudioPitchCorrectionEnabled(this))
         }
         if (engine.supportsPictureAdjustments) {
             engine.applyPictureSettings(PlayerPreferencesManager.getPictureSettings(this))
@@ -5288,6 +5297,8 @@ class UFMPlayerActivity : AppCompatActivity() {
             onPictureChanged = { activeVideoEngine?.applyPictureSettings(it) }
             onHdrModeChanged = { activeVideoEngine?.setHdrToneMapping(it) }
             onDebandChanged = { activeVideoEngine?.setDebandEnabled(it) }
+            onQualityProfileChanged = { activeVideoEngine?.setQualityProfile(it) }
+            onInterpolationChanged = { activeVideoEngine?.setInterpolationEnabled(it) }
         }.show(supportFragmentManager, "VideoTuning")
     }
 
@@ -5295,6 +5306,7 @@ class UFMPlayerActivity : AppCompatActivity() {
         AudioTuningDialog().apply {
             onVolumeBoostChanged = { activeVideoEngine?.setVolumeBoostPercent(it) }
             onEqualizerChanged = { enabled, bands -> activeVideoEngine?.applyEqualizer(enabled, bands) }
+            onPitchCorrectionChanged = { activeVideoEngine?.setAudioPitchCorrectionEnabled(it) }
         }.show(supportFragmentManager, "AudioTuning")
     }
 

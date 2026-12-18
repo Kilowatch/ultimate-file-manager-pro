@@ -395,6 +395,9 @@ FriBidi 1.0.16 (github.com/fribidi/fribidi) — implementacja algorytmu dwukieru
         <item>
 HarfBuzz 10.4.0 (harfbuzz.github.io) — silnik kształtowania tekstu OpenType używany przez libass do złożonych skryptów napisów. (MIT)
 </item>
+        <item>
+Anime4K v4 (github.com/bloc97/Anime4K) — shadery skalujące i przywracające GLSL w czasie rzeczywistym dla libmpv. (MIT)
+</item>
     </string-array>
 
     <!-- Contact items (Section 11) -->

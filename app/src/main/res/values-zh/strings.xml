@@ -20182,6 +20182,60 @@ GPU-下一个 (OpenGL)
     <string name="player_stream_standard_fallback_toast">
 该视频使用标准引擎
 </string>
+    <string name="player_quality_profile_title">
+渲染质量
+</string>
+    <string name="player_quality_fast">
+快速/电池
+</string>
+    <string name="player_quality_balanced">
+均衡
+</string>
+    <string name="player_quality_high">
+高质量
+</string>
+    <string name="player_interpolation_title">
+平滑运动（插值）
+</string>
+    <string name="player_interpolation_desc">
+在 60/120Hz 显示器上实现流畅的 24/30fps 帧节奏
+</string>
+    <string name="player_pitch_correction_title">
+音频音调校正
+</string>
+    <string name="player_anime4k_presets_title">
+Anime4K 预设 (MIT)
+</string>
+    <string name="player_anime4k_fast">
+动漫4K快
+</string>
+    <string name="player_anime4k_balanced">
+Anime4K 平衡
+</string>
+    <string name="player_anime4k_high">
+动漫4K高
+</string>
+    <string name="player_mpv_conf_title">
+自定义 mpv.conf
+</string>
+    <string name="player_mpv_conf_desc">
+高级 MPV 配置选项
+</string>
+    <string name="player_mpv_conf_hint">
+# 示例：scale=ewa_lanczossharp
+</string>
+    <string name="player_mpv_conf_reset">
+重置
+</string>
+    <string name="player_mpv_conf_saved">
+mpv.conf 已保存（重新打开视频以应用启动选项）
+</string>
+    <string name="player_mpv_conf_reset_toast">
+检测到无效的 mpv.conf — 已备份并重置为默认值
+</string>
+    <string name="player_mpv_conf_too_large">
+mpv.conf 超过 64 KB 限制
+</string>
     <string name="player_aspect_title">
 纵横比和裁剪
 </string>

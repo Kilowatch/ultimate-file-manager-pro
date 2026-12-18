@@ -66,6 +66,7 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
     private var fallbackTriggeredForCurrentLoad = false
     private var startupWatchdogRunnable: Runnable? = null
     private var currentDecoderMode: DecoderMode = DecoderMode.AUTO
+    private var hasActiveShaders: Boolean = false
     private var configuredRendererMode: MpvRendererMode = MpvRendererMode.AUTO
     private var deviceHasVulkan: Boolean = false
     private var activeVo: String = "gpu-next"
@@ -277,30 +278,30 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
 
         // Prepare libass font directory + fallback subfont.ttf (Android has no Fontconfig)
         val configDir = ensureMpvFontConfigDir()
-        if (configDir != null) {
-            MpvNativeBridge.setOptionString("config", "yes")
-            MpvNativeBridge.setOptionString("config-dir", configDir.absolutePath)
+        applyBaselineMpvOptions(configDir, useConfigFile = true)
+
+        var rc = MpvNativeBridge.init()
+        if (rc < 0 && configDir != null) {
+            val confFile = File(configDir, "mpv.conf")
+            if (confFile.isFile && confFile.length() > 0L) {
+                android.util.Log.w("MpvEngine", "mpv_initialize failed ($rc) with custom mpv.conf — backing up and retrying with defaults")
+                runCatching { confFile.renameTo(File(configDir, "mpv.conf.bak")) }
+                MpvNativeBridge.destroy()
+                if (MpvNativeBridge.create()) {
+                    applyBaselineMpvOptions(configDir, useConfigFile = false)
+                    rc = MpvNativeBridge.init()
+                    if (rc >= 0) {
+                        mainHandler.post {
+                            android.widget.Toast.makeText(
+                                appContext,
+                                za.kilowatch.ultimatefilemanager.R.string.player_mpv_conf_reset_toast,
+                                android.widget.Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                }
+            }
         }
-        MpvNativeBridge.setOptionString("sub-fonts-dir", "/system/fonts")
-        MpvNativeBridge.setOptionString("osd-fonts-dir", "/system/fonts")
-        MpvNativeBridge.setOptionString("sub-font-provider", "none")
-
-        // Baseline Android MPV options (LGPL-safe, configurable gpu-next/gpu + Vulkan/OpenGL ES, MediaCodec HW-first, libass enabled)
-        MpvNativeBridge.setOptionString("vo", "null") // Switched to activeVo when surface attaches
-        MpvNativeBridge.setOptionString("gpu-context", "android")
-        MpvNativeBridge.setOptionString("ao", "audiotrack,aaudio,opensles")
-        MpvNativeBridge.setOptionString("hwdec", "mediacodec,mediacodec-copy")
-        MpvNativeBridge.setOptionString("hwdec-codecs", "h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1")
-        MpvNativeBridge.setOptionString("network-timeout", "15")
-        MpvNativeBridge.setOptionString("sub-auto", "fuzzy")
-        MpvNativeBridge.setOptionString("sub-ass", "yes")
-        MpvNativeBridge.setOptionString("sub-visibility", "yes")
-        MpvNativeBridge.setOptionString("volume-max", "200")
-        MpvNativeBridge.setOptionString("keep-open", "no")
-        MpvNativeBridge.setOptionString("demuxer-max-bytes", "64MiB")
-        MpvNativeBridge.setOptionString("demuxer-max-back-bytes", "32MiB")
-
-        val rc = MpvNativeBridge.init()
         if (rc < 0) {
             MpvNativeBridge.destroy()
             callback.onEngineFallbackRequired("MPV initialization returned error $rc")
@@ -320,6 +321,39 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
 
         registerNoisyReceiver()
         return true
+    }
+
+    private fun applyBaselineMpvOptions(configDir: File?, useConfigFile: Boolean) {
+        if (configDir != null && useConfigFile) {
+            MpvNativeBridge.setOptionString("config", "yes")
+            MpvNativeBridge.setOptionString("config-dir", configDir.absolutePath)
+        } else {
+            MpvNativeBridge.setOptionString("config", "no")
+            if (configDir != null) {
+                val subfont = File(configDir, "subfont.ttf")
+                if (subfont.isFile) {
+                    MpvNativeBridge.setOptionString("sub-font", subfont.absolutePath)
+                }
+            }
+        }
+        MpvNativeBridge.setOptionString("sub-fonts-dir", "/system/fonts")
+        MpvNativeBridge.setOptionString("osd-fonts-dir", "/system/fonts")
+        MpvNativeBridge.setOptionString("sub-font-provider", "none")
+
+        // Baseline Android MPV options (LGPL-safe, configurable gpu-next/gpu + Vulkan/OpenGL ES, MediaCodec HW-first, libass enabled)
+        MpvNativeBridge.setOptionString("vo", "null") // Switched to activeVo when surface attaches
+        MpvNativeBridge.setOptionString("gpu-context", "android")
+        MpvNativeBridge.setOptionString("ao", "audiotrack,aaudio,opensles")
+        MpvNativeBridge.setOptionString("hwdec", "mediacodec,mediacodec-copy")
+        MpvNativeBridge.setOptionString("hwdec-codecs", "h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1")
+        MpvNativeBridge.setOptionString("network-timeout", "15")
+        MpvNativeBridge.setOptionString("sub-auto", "fuzzy")
+        MpvNativeBridge.setOptionString("sub-ass", "yes")
+        MpvNativeBridge.setOptionString("sub-visibility", "yes")
+        MpvNativeBridge.setOptionString("volume-max", "200")
+        MpvNativeBridge.setOptionString("keep-open", "no")
+        MpvNativeBridge.setOptionString("demuxer-max-bytes", "64MiB")
+        MpvNativeBridge.setOptionString("demuxer-max-back-bytes", "32MiB")
     }
 
     override fun attachSurface(surfaceView: SurfaceView) {
@@ -740,13 +774,14 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
     override fun setDecoderMode(mode: DecoderMode) {
         currentDecoderMode = mode
         if (!initialized) return
-        val hwdec = when (mode) {
-            DecoderMode.AUTO -> "mediacodec,mediacodec-copy"
-            DecoderMode.HW -> "mediacodec"
-            DecoderMode.HW_PLUS -> "mediacodec-copy"
-            DecoderMode.SW -> "no"
-        }
-        MpvNativeBridge.setPropertyString("hwdec", hwdec)
+        MpvNativeBridge.setPropertyString("hwdec", resolveEffectiveHwdec(mode, hasActiveShaders))
+    }
+
+    private fun resolveEffectiveHwdec(mode: DecoderMode, shadersActive: Boolean): String = when (mode) {
+        DecoderMode.AUTO -> if (shadersActive) "mediacodec-copy" else "mediacodec,mediacodec-copy"
+        DecoderMode.HW -> if (shadersActive) "mediacodec-copy" else "mediacodec"
+        DecoderMode.HW_PLUS -> "mediacodec-copy"
+        DecoderMode.SW -> "no"
     }
 
     fun setRendererMode(mode: MpvRendererMode, hasVulkanHardware: Boolean) {
@@ -1203,14 +1238,58 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
         MpvNativeBridge.setPropertyString("deband", if (enabled) "yes" else "no")
     }
 
+    override fun setInterpolationEnabled(enabled: Boolean) {
+        if (!initialized) return
+        MpvNativeBridge.setPropertyString("video-sync", if (enabled) "display-resample" else "audio")
+        MpvNativeBridge.setPropertyString("interpolation", if (enabled) "yes" else "no")
+        if (enabled) {
+            MpvNativeBridge.setPropertyString("tscale", "oversample")
+        }
+    }
+
+    override fun setQualityProfile(profile: MpvQualityProfile) {
+        if (!initialized) return
+        when (profile) {
+            MpvQualityProfile.FAST -> {
+                MpvNativeBridge.setPropertyString("scale", "bilinear")
+                MpvNativeBridge.setPropertyString("dscale", "bilinear")
+                MpvNativeBridge.setPropertyString("cscale", "bilinear")
+                MpvNativeBridge.setPropertyString("hdr-compute-peak", "no")
+            }
+            MpvQualityProfile.BALANCED -> {
+                MpvNativeBridge.setPropertyString("scale", "spline36")
+                MpvNativeBridge.setPropertyString("dscale", "mitchell")
+                MpvNativeBridge.setPropertyString("cscale", "bilinear")
+                MpvNativeBridge.setPropertyString("hdr-compute-peak", "no")
+            }
+            MpvQualityProfile.HIGH -> {
+                MpvNativeBridge.setPropertyString("scale", "ewa_lanczossharp")
+                MpvNativeBridge.setPropertyString("dscale", "mitchell")
+                MpvNativeBridge.setPropertyString("cscale", "spline36")
+                MpvNativeBridge.setPropertyString("hdr-compute-peak", "yes")
+            }
+        }
+    }
+
+    override fun setAudioPitchCorrectionEnabled(enabled: Boolean) {
+        if (!initialized) return
+        MpvNativeBridge.setPropertyString("audio-pitch-correction", if (enabled) "yes" else "no")
+    }
+
     override fun applyShaders(shaderPaths: List<String>) {
         if (!initialized) return
+        val validPaths = shaderPaths.filter { it.isNotBlank() && !it.contains("://") && File(it).isFile }
+        val shadersNowActive = validPaths.isNotEmpty()
+        if (shadersNowActive != hasActiveShaders) {
+            hasActiveShaders = shadersNowActive
+            if (!swRetryAttemptedForCurrentLoad) {
+                MpvNativeBridge.setPropertyString("hwdec", resolveEffectiveHwdec(currentDecoderMode, hasActiveShaders))
+            }
+        }
         // Use argv-based change-list commands to prevent ':' delimiter injection
         MpvNativeBridge.command("change-list", "glsl-shaders", "clr", "")
-        for (path in shaderPaths) {
-            if (path.isNotBlank() && !path.contains("://") && File(path).isFile) {
-                MpvNativeBridge.command("change-list", "glsl-shaders", "append", path)
-            }
+        for (path in validPaths) {
+            MpvNativeBridge.command("change-list", "glsl-shaders", "append", path)
         }
     }
 

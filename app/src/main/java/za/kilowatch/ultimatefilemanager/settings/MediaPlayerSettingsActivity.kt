@@ -31,8 +31,10 @@ import za.kilowatch.ultimatefilemanager.viewer.dialogs.PlaybackHistoryDialog
 import za.kilowatch.ultimatefilemanager.viewer.dialogs.PlayerLayoutCustomizerDialog
 import za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode
 import za.kilowatch.ultimatefilemanager.viewer.engine.MpvNativeBridge
+import za.kilowatch.ultimatefilemanager.viewer.engine.MpvQualityProfile
 import za.kilowatch.ultimatefilemanager.viewer.engine.MpvRendererMode
 import za.kilowatch.ultimatefilemanager.viewer.engine.ResumeBehavior
+import za.kilowatch.ultimatefilemanager.viewer.tools.ShaderManifestCodec
 import za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType
 import za.kilowatch.ultimatefilemanager.viewer.subtitles.SubtitleStyleDialog
 import za.kilowatch.ultimatefilemanager.viewer.tools.PlayerButtonConfig
@@ -72,6 +74,8 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
     private var txtVideoEngineSubtitle: TextView? = null
     private var txtVideoDecoderSubtitle: TextView? = null
     private var txtVideoRendererSubtitle: TextView? = null
+    private var txtMpvQualityProfileSubtitle: TextView? = null
+    private var switchMpvInterpolation: SwitchMaterial? = null
     private var txtResumeBehaviorSubtitle: TextView? = null
 
     override fun attachBaseContext(newBase: Context) {
@@ -327,6 +331,36 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
             updateVideoRendererSubtitle()
         }
 
+        findViewById<View>(R.id.cardMpvQualityProfile)?.let { card ->
+            txtMpvQualityProfileSubtitle = findViewById(R.id.txtMpvQualityProfileSubtitle)
+            card.setOnClickListener {
+                if (isMpvBlockedOnDevice()) return@setOnClickListener
+                val list = MpvQualityProfile.entries
+                val cur = PlayerPreferencesManager.getMpvQualityProfile(this)
+                val next = list[(cur.ordinal + 1) % list.size]
+                PlayerPreferencesManager.setMpvQualityProfile(this, next)
+                updateMpvQualityProfileSubtitle()
+            }
+            updateMpvQualityProfileSubtitle()
+        }
+
+        findViewById<View>(R.id.cardMpvInterpolation)?.let { card ->
+            switchMpvInterpolation = findViewById(R.id.switchMpvInterpolation)
+            switchMpvInterpolation?.isChecked = PlayerPreferencesManager.isMpvInterpolationEnabled(this)
+            card.setOnClickListener {
+                if (isMpvBlockedOnDevice()) return@setOnClickListener
+                val next = !PlayerPreferencesManager.isMpvInterpolationEnabled(this)
+                PlayerPreferencesManager.setMpvInterpolationEnabled(this, next)
+                switchMpvInterpolation?.isChecked = next
+            }
+        }
+
+        findViewById<View>(R.id.cardMpvConfEditor)?.setOnClickListener {
+            if (!isMpvBlockedOnDevice()) {
+                showMpvConfEditorDialog()
+            }
+        }
+
         findViewById<View>(R.id.cardResumeBehavior)?.let { card ->
             txtResumeBehaviorSubtitle = findViewById(R.id.txtResumeBehaviorSubtitle)
             updateResumeBehaviorSubtitle()
@@ -547,6 +581,12 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
         findViewById<View>(R.id.cardVideoDecoder)?.visibility = if (showMpvOptions) View.VISIBLE else View.GONE
         findViewById<View>(R.id.dividerVideoRenderer)?.visibility = if (showMpvOptions) View.VISIBLE else View.GONE
         findViewById<View>(R.id.cardVideoRenderer)?.visibility = if (showMpvOptions) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.dividerMpvQualityProfile)?.visibility = if (showMpvOptions) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.cardMpvQualityProfile)?.visibility = if (showMpvOptions) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.dividerMpvInterpolation)?.visibility = if (showMpvOptions) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.cardMpvInterpolation)?.visibility = if (showMpvOptions) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.dividerMpvConfEditor)?.visibility = if (showMpvOptions) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.cardMpvConfEditor)?.visibility = if (showMpvOptions) View.VISIBLE else View.GONE
         if (mpvUnsupported) return
         val tv = txtVideoEngineSubtitle ?: return
         tv.text = when (effectiveEngine) {
@@ -568,6 +608,64 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
     private fun updateVideoRendererSubtitle() {
         val tv = txtVideoRendererSubtitle ?: return
         tv.text = getString(PlayerPreferencesManager.getRendererLabelRes(PlayerPreferencesManager.getMpvRendererMode(this)))
+    }
+
+    private fun updateMpvQualityProfileSubtitle() {
+        val tv = txtMpvQualityProfileSubtitle ?: return
+        tv.text = getString(PlayerPreferencesManager.getQualityProfileLabelRes(PlayerPreferencesManager.getMpvQualityProfile(this)))
+    }
+
+    private fun showMpvConfEditorDialog() {
+        val layoutRes = if (isTv) R.layout.dialog_mpv_conf_editor_tv else R.layout.dialog_mpv_conf_editor
+        val dialogView = LayoutInflater.from(this).inflate(layoutRes, null)
+        val edtConf = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.edtMpvConf)
+        val btnReset = dialogView.findViewById<Button>(R.id.btnResetMpvConf)
+        val btnCancel = dialogView.findViewById<Button>(R.id.btnCancelMpvConf)
+        val btnSave = dialogView.findViewById<Button>(R.id.btnSaveMpvConf)
+
+        val confDir = java.io.File(filesDir, "mpv_config").apply { if (!exists()) mkdirs() }
+        val confFile = java.io.File(confDir, "mpv.conf")
+        if (confFile.isFile && confFile.length() <= 64L * 1024L) {
+            edtConf.setText(runCatching { confFile.readText() }.getOrDefault(""))
+        }
+
+        val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        btnReset.setOnClickListener {
+            runCatching { if (confFile.exists()) confFile.delete() }
+            edtConf.setText("")
+            Toast.makeText(this, getString(R.string.player_mpv_conf_saved), Toast.LENGTH_SHORT).show()
+            dialog.dismiss()
+        }
+        btnCancel.setOnClickListener { dialog.dismiss() }
+        btnSave.setOnClickListener {
+            val text = edtConf.text?.toString() ?: ""
+            if (!ShaderManifestCodec.isValidMpvConfText(text)) {
+                Toast.makeText(this, getString(R.string.player_mpv_conf_too_large), Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            if (text.isBlank()) {
+                runCatching { if (confFile.exists()) confFile.delete() }
+            } else {
+                confFile.writeText(text)
+            }
+            Toast.makeText(this, getString(R.string.player_mpv_conf_saved), Toast.LENGTH_SHORT).show()
+            dialog.dismiss()
+        }
+
+        if (isTv) {
+            setupTvCardFocus(btnReset)
+            setupTvCardFocus(btnCancel)
+            setupTvCardFocus(btnSave)
+        }
+        dialog.show()
+        if (isTv) {
+            btnSave.post { btnSave.requestFocus() }
+        }
     }
 
     private fun updateResumeBehaviorSubtitle() {
@@ -644,6 +742,9 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
             CardIcon(R.id.cardVideoEngine, "media_engine", R.drawable.ic_player_engine),
             CardIcon(R.id.cardVideoDecoder, "media_tuning", R.drawable.ic_player_tuning),
             CardIcon(R.id.cardVideoRenderer, "media_shaders", R.drawable.ic_player_shaders),
+            CardIcon(R.id.cardMpvQualityProfile, "media_shaders", R.drawable.ic_player_shaders),
+            CardIcon(R.id.cardMpvInterpolation, "media_tuning", R.drawable.ic_player_frame_step),
+            CardIcon(R.id.cardMpvConfEditor, "media_tuning", R.drawable.ic_player_tuning),
             CardIcon(R.id.cardResumeBehavior, "media_history", R.drawable.ic_player_history),
             CardIcon(R.id.cardPlaybackHistory, "media_history", R.drawable.ic_player_history),
             CardIcon(R.id.cardCustomizePlayerControls, "media_more", R.drawable.ic_player_more)

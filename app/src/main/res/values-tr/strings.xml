@@ -20183,6 +20183,60 @@ Bu video için Yazılım kod çözme moduna geçildi
     <string name="player_stream_standard_fallback_toast">
 Bu video için Standard Engine kullanılıyor
 </string>
+    <string name="player_quality_profile_title">
+İşleme Kalitesi
+</string>
+    <string name="player_quality_fast">
+Hızlı / Pil
+</string>
+    <string name="player_quality_balanced">
+Dengeli
+</string>
+    <string name="player_quality_high">
+Yüksek Kalite
+</string>
+    <string name="player_interpolation_title">
+Düzgün Hareket (Enterpolasyon)
+</string>
+    <string name="player_interpolation_desc">
+60/120Hz ekranlarda akıcı 24/30 fps kare ilerleme hızı
+</string>
+    <string name="player_pitch_correction_title">
+Ses Perdesi Düzeltme
+</string>
+    <string name="player_anime4k_presets_title">
+Anime4K Ön Ayarları (MIT)
+</string>
+    <string name="player_anime4k_fast">
+Anime4K Hızlı
+</string>
+    <string name="player_anime4k_balanced">
+Anime4K Dengeli
+</string>
+    <string name="player_anime4k_high">
+Anime4K Yüksek
+</string>
+    <string name="player_mpv_conf_title">
+Özel mpv.conf
+</string>
+    <string name="player_mpv_conf_desc">
+Gelişmiş MPV yapılandırma seçenekleri
+</string>
+    <string name="player_mpv_conf_hint">
+# Örnek: ölçek=ewa_lanczossharp
+</string>
+    <string name="player_mpv_conf_reset">
+Sıfırla
+</string>
+    <string name="player_mpv_conf_saved">
+mpv.conf kaydedildi (başlangıç ​​seçeneklerini uygulamak için videoyu yeniden açın)
+</string>
+    <string name="player_mpv_conf_reset_toast">
+Geçersiz mpv.conf algılandı — yedeklendi ve varsayılanlara sıfırlandı
+</string>
+    <string name="player_mpv_conf_too_large">
+mpv.conf 64 KB sınırını aşıyor
+</string>
     <string name="player_aspect_title">
 En Boy Oranı ve Kırpma
 </string>

@@ -703,6 +703,9 @@ FriBidi 1.0.16 (github.com/fribidi/fribidi) — libass 用于 RTL 字幕的 Unic
         <item>
 HarfBuzz 10.4.0 (harfbuzz.github.io) — libass 用于复杂字幕脚本的 OpenType 文本整形引擎。 （麻省理工学院）
 </item>
+        <item>
+Anime4K v4 (github.com/bloc97/Anime4K) — 用于 libmpv 的实时 GLSL 升级和恢复着色器。 （麻省理工学院）
+</item>
     </string-array>
 
     <!-- Contact items (Section 11) -->

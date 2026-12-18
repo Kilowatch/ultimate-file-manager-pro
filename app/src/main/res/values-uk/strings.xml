@@ -20183,6 +20183,60 @@ gpu (OpenGL)
     <string name="player_stream_standard_fallback_toast">
 Використання стандартної системи для цього відео
 </string>
+    <string name="player_quality_profile_title">
+Якість візуалізації
+</string>
+    <string name="player_quality_fast">
+Швидко / Акумулятор
+</string>
+    <string name="player_quality_balanced">
+Збалансований
+</string>
+    <string name="player_quality_high">
+Висока якість
+</string>
+    <string name="player_interpolation_title">
+Плавний рух (інтерполяція)
+</string>
+    <string name="player_interpolation_desc">
+Плавна частота кадрів 24/30 кадрів/с на дисплеях 60/120 Гц
+</string>
+    <string name="player_pitch_correction_title">
+Корекція висоти звуку
+</string>
+    <string name="player_anime4k_presets_title">
+Presets Anime4K (MIT)
+</string>
+    <string name="player_anime4k_fast">
+Anime4K Швидко
+</string>
+    <string name="player_anime4k_balanced">
+Anime4K Збалансований
+</string>
+    <string name="player_anime4k_high">
+Anime4K High
+</string>
+    <string name="player_mpv_conf_title">
+Спеціальний mpv.conf
+</string>
+    <string name="player_mpv_conf_desc">
+Розширені параметри конфігурації MPV
+</string>
+    <string name="player_mpv_conf_hint">
+# Приклад: scale=ewa_lanczossharp
+</string>
+    <string name="player_mpv_conf_reset">
+Скинути
+</string>
+    <string name="player_mpv_conf_saved">
+mpv.conf збережено (повторно відкрийте відео, щоб застосувати параметри запуску)
+</string>
+    <string name="player_mpv_conf_reset_toast">
+Виявлено недійсний mpv.conf — створено резервну копію та скинуто до значень за замовчуванням
+</string>
+    <string name="player_mpv_conf_too_large">
+mpv.conf перевищує ліміт у 64 КБ
+</string>
     <string name="player_aspect_title">
 Співвідношення сторін і кадрування
 </string>

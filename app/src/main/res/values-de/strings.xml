@@ -20166,6 +20166,60 @@ Für dieses Video wurde auf Software-Dekodierung umgestellt
     <string name="player_stream_standard_fallback_toast">
 Für dieses Video wird die Standard-Engine verwendet
 </string>
+    <string name="player_quality_profile_title">
+Rendering-Qualität
+</string>
+    <string name="player_quality_fast">
+Schnell / Akku
+</string>
+    <string name="player_quality_balanced">
+Ausgewogen
+</string>
+    <string name="player_quality_high">
+Hohe Qualität
+</string>
+    <string name="player_interpolation_title">
+Glatte Bewegung (Interpolation)
+</string>
+    <string name="player_interpolation_desc">
+Reibungsloses Bildtempo von 24/30 Bildern pro Sekunde auf 60/120-Hz-Displays
+</string>
+    <string name="player_pitch_correction_title">
+Tonhöhenkorrektur
+</string>
+    <string name="player_anime4k_presets_title">
+Anime4K-Voreinstellungen (MIT)
+</string>
+    <string name="player_anime4k_fast">
+Anime4K Schnell
+</string>
+    <string name="player_anime4k_balanced">
+Anime4K Ausgewogen
+</string>
+    <string name="player_anime4k_high">
+Anime4K Hoch
+</string>
+    <string name="player_mpv_conf_title">
+Benutzerdefinierte mpv.conf
+</string>
+    <string name="player_mpv_conf_desc">
+Erweiterte MPV-Konfigurationsoptionen
+</string>
+    <string name="player_mpv_conf_hint">
+# Beispiel: scale=ewa_lanczossharp
+</string>
+    <string name="player_mpv_conf_reset">
+Zurücksetzen
+</string>
+    <string name="player_mpv_conf_saved">
+mpv.conf gespeichert (Video erneut öffnen, um Startoptionen anzuwenden)
+</string>
+    <string name="player_mpv_conf_reset_toast">
+Ungültige mpv.conf erkannt – gesichert und auf die Standardeinstellungen zurückgesetzt
+</string>
+    <string name="player_mpv_conf_too_large">
+mpv.conf überschreitet die Grenze von 64 KB
+</string>
     <string name="player_aspect_title">
 Seitenverhältnis und Zuschnitt
 </string>

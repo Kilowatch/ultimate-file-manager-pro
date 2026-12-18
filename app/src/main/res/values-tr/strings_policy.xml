@@ -703,6 +703,9 @@ FriBidi 1.0.16 (github.com/fribidi/fribidi) — libass tarafından RTL altyazıl
         <item>
 HarfBuzz 10.4.0 (harfbuzz.github.io) — Libass tarafından karmaşık altyazı komut dosyaları için kullanılan OpenType metin şekillendirme motoru. (MİT)
 </item>
+        <item>
+Anime4K v4 (github.com/bloc97/Anime4K) — libmpv için gerçek zamanlı GLSL yükseltme ve restorasyon gölgelendiricileri. (MİT)
+</item>
     </string-array>
 
     <!-- Contact items (Section 11) -->

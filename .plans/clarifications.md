@@ -1,15 +1,15 @@
-# Clarifications: MPV Pro Engine Cross-Device Reliability & Modern Rendering
+# Clarifications: MPV Pro Parity & Power-User Enhancements
 
-Confirmed answers to specification and planning ambiguities:
+Confirmed answers to specification ambiguities:
 
-1. **Vulkan + `shaderc` ABI Packaging:**
-   - **Decision:** Enable Vulkan + `shaderc` in `libplacebo` on **both `arm64-v8a` and `armeabi-v7a`** for all store flavours (Google Play, Amazon, FOSS/F-Droid).
+1. **Built-in Anime4K Presets Packaging:**
+   - **Decision:** Bundle official MIT-licensed Anime4K v4 `.glsl` shaders in `app/src/main/assets/shaders/anime4k/` (extracted to `filesDir/mpv_shaders/builtin/` on first use) with 1-tap **Fast**, **Balanced**, and **High** preset chips in `ShaderManagerDialog`, alongside custom `.glsl`/`.hook` imports.
 
-2. **In-Player Quick Menu Renderer Selection Behavior:**
-   - **Decision:** Persist the selected `MpvRendererMode` globally in `PlayerPreferencesManager` (matching Engine and Decoder Mode behavior) and **apply immediately** by reloading the current video at the same playback position, speed, and play/pause state.
+2. **Shader-Safe `HW+` Auto-Switch Behavior:**
+   - **Decision:** Session-only override to `HW+` (`mediacodec-copy`) while shaders are active under `Auto` or `HW` Decoder Mode, without overwriting the user's saved Decoder Mode preference; restore the saved Decoder Mode when shaders are disabled.
 
-3. **Per-Stream Automatic Fallback User Notification:**
-   - **Decision:** Show a brief status pill / toast when automatically downgrading to Software decoding (`SW`) or falling back to the `Standard` engine for the current stream (keeping `Vulkan` → `OpenGL` or `HW` → `HW+` silent/seamless unless it fails).
+3. **Custom `mpv.conf` Backup & Restore:**
+   - **Decision:** Include `filesDir/mpv_config/mpv.conf` in `SettingsBackupManager` export/restore (with a 64 KB size cap and safe fallback if invalid).
 
-4. **Network Stream Startup Watchdog Tolerance:**
-   - **Decision:** Keep the **6-second** startup watchdog for local files, and allow up to **20 seconds** when network buffering (`paused-for-cache` / `demuxer-cache-duration` / network share) is active before triggering SW/Standard fallback.
+4. **Smooth Motion (Interpolation) & Rendering Quality Profile Placement:**
+   - **Decision:** Expose both in `VideoTuningDialog` (for live in-player toggling) and in `MediaPlayerSettingsActivity` (Mobile + Android TV), persisted via `PlayerPreferencesManager` and backed up via `SettingsBackupManager`.

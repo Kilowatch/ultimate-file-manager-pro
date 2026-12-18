@@ -20154,6 +20154,60 @@ Bytte till mjukvaruavkodning för den här videon
     <string name="player_stream_standard_fallback_toast">
 Använder Standard Engine för den här videon
 </string>
+    <string name="player_quality_profile_title">
+Återgivningskvalitet
+</string>
+    <string name="player_quality_fast">
+Snabb / Batteri
+</string>
+    <string name="player_quality_balanced">
+Balanserad
+</string>
+    <string name="player_quality_high">
+Hög kvalitet
+</string>
+    <string name="player_interpolation_title">
+Smooth Motion (interpolation)
+</string>
+    <string name="player_interpolation_desc">
+Smidig 24/30 fps frame pacing på 60/120Hz skärmar
+</string>
+    <string name="player_pitch_correction_title">
+Audio Pitch Correction
+</string>
+    <string name="player_anime4k_presets_title">
+Anime4K-förinställningar (MIT)
+</string>
+    <string name="player_anime4k_fast">
+Anime4K snabbt
+</string>
+    <string name="player_anime4k_balanced">
+Anime4K balanserad
+</string>
+    <string name="player_anime4k_high">
+Anime4K hög
+</string>
+    <string name="player_mpv_conf_title">
+Anpassad mpv.conf
+</string>
+    <string name="player_mpv_conf_desc">
+Avancerade MPV-konfigurationsalternativ
+</string>
+    <string name="player_mpv_conf_hint">
+# Exempel: scale=ewa_lanczossharp
+</string>
+    <string name="player_mpv_conf_reset">
+Återställa
+</string>
+    <string name="player_mpv_conf_saved">
+mpv.conf sparad (öppna video igen för att tillämpa startalternativ)
+</string>
+    <string name="player_mpv_conf_reset_toast">
+Ogiltig mpv.conf upptäckt — säkerhetskopierad och återställd till standardinställningar
+</string>
+    <string name="player_mpv_conf_too_large">
+mpv.conf överskrider gränsen på 64 kB
+</string>
     <string name="player_aspect_title">
 Bildförhållande och beskärning
 </string>

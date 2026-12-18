@@ -20159,6 +20159,60 @@ Passé au décodage logiciel pour cette vidéo
     <string name="player_stream_standard_fallback_toast">
 Utilisation du moteur standard pour cette vidéo
 </string>
+    <string name="player_quality_profile_title">
+Qualité du rendu
+</string>
+    <string name="player_quality_fast">
+Rapide / Batterie
+</string>
+    <string name="player_quality_balanced">
+Équilibré
+</string>
+    <string name="player_quality_high">
+Haute qualité
+</string>
+    <string name="player_interpolation_title">
+Mouvement fluide (interpolation)
+</string>
+    <string name="player_interpolation_desc">
+Rythme d\'image fluide de 24/30 ips sur les écrans 60/120 Hz
+</string>
+    <string name="player_pitch_correction_title">
+Correction de la hauteur audio
+</string>
+    <string name="player_anime4k_presets_title">
+Préréglages Anime4K (MIT)
+</string>
+    <string name="player_anime4k_fast">
+Anime4K Rapide
+</string>
+    <string name="player_anime4k_balanced">
+Anime4K équilibré
+</string>
+    <string name="player_anime4k_high">
+Anime4K Haute
+</string>
+    <string name="player_mpv_conf_title">
+mpv.conf personnalisé
+</string>
+    <string name="player_mpv_conf_desc">
+Options de configuration avancées du monospace
+</string>
+    <string name="player_mpv_conf_hint">
+# Exemple : scale=ewa_lanczossharp
+</string>
+    <string name="player_mpv_conf_reset">
+Réinitialiser
+</string>
+    <string name="player_mpv_conf_saved">
+mpv.conf enregistré (rouvrez la vidéo pour appliquer les options de démarrage)
+</string>
+    <string name="player_mpv_conf_reset_toast">
+MPv.conf non valide détecté - sauvegardé et réinitialisé aux valeurs par défaut
+</string>
+    <string name="player_mpv_conf_too_large">
+mpv.conf dépasse la limite de 64 Ko
+</string>
     <string name="player_aspect_title">
 Rapport hauteur/largeur et recadrage
 </string>

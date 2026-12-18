@@ -6,6 +6,7 @@ import za.kilowatch.ultimatefilemanager.viewer.engine.AspectMode
 import za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode
 import za.kilowatch.ultimatefilemanager.viewer.engine.EqPreset
 import za.kilowatch.ultimatefilemanager.viewer.engine.HdrToneMappingMode
+import za.kilowatch.ultimatefilemanager.viewer.engine.MpvQualityProfile
 import za.kilowatch.ultimatefilemanager.viewer.engine.MpvRendererMode
 import za.kilowatch.ultimatefilemanager.viewer.engine.PictureSettings
 import za.kilowatch.ultimatefilemanager.viewer.engine.ResumeBehavior
@@ -389,6 +390,9 @@ object PlayerPreferencesManager {
     const val KEY_MPV_DEVICE_SUPPORT = "mpv_device_support_v2"
     const val KEY_MPV_SUPPORT_VERSION = "mpv_support_version"
     const val KEY_MPV_RENDERER_MODE = "mpv_renderer_mode"
+    const val KEY_MPV_INTERPOLATION_ENABLED = "mpv_interpolation_enabled"
+    const val KEY_MPV_QUALITY_PROFILE = "mpv_quality_profile"
+    const val KEY_AUDIO_PITCH_CORRECTION = "mpv_audio_pitch_correction"
     private const val KEY_LYRICS_ENABLED = "player_lyrics_enabled"
     private const val KEY_LYRICS_TEXT_SIZE = "player_lyrics_text_size"
     private const val KEY_LYRICS_OFFSET_MS = "player_lyrics_offset_ms"
@@ -520,6 +524,43 @@ object PlayerPreferencesManager {
         MpvRendererMode.GPU_NEXT_VULKAN -> R.string.player_renderer_gpu_next_vulkan
         MpvRendererMode.GPU_NEXT_OPENGL -> R.string.player_renderer_gpu_next_opengl
         MpvRendererMode.GPU_OPENGL -> R.string.player_renderer_gpu_opengl
+    }
+
+    fun isMpvInterpolationEnabled(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_MPV_INTERPOLATION_ENABLED, false)
+    }
+
+    fun setMpvInterpolationEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_MPV_INTERPOLATION_ENABLED, enabled).apply()
+    }
+
+    fun getMpvQualityProfile(context: Context): MpvQualityProfile {
+        val v = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_MPV_QUALITY_PROFILE, MpvQualityProfile.BALANCED.value)
+        return MpvQualityProfile.fromValue(v)
+    }
+
+    fun setMpvQualityProfile(context: Context, profile: MpvQualityProfile) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_MPV_QUALITY_PROFILE, profile.value).apply()
+    }
+
+    fun getQualityProfileLabelRes(profile: MpvQualityProfile): Int = when (profile) {
+        MpvQualityProfile.FAST -> R.string.player_quality_fast
+        MpvQualityProfile.BALANCED -> R.string.player_quality_balanced
+        MpvQualityProfile.HIGH -> R.string.player_quality_high
+    }
+
+    fun isAudioPitchCorrectionEnabled(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_AUDIO_PITCH_CORRECTION, true)
+    }
+
+    fun setAudioPitchCorrectionEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_AUDIO_PITCH_CORRECTION, enabled).apply()
     }
 
     fun getResumeBehavior(context: Context): ResumeBehavior {
