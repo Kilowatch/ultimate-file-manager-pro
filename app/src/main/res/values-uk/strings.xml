@@ -571,6 +571,44 @@ Ultimate File Manager Pro
 Індексовано
 </string>
 
+    <!-- Onboarding Step 11: UFM Media Player Engine -->
+    <string name="onboarding_media_player_title">
+Медіаплеєр UFM
+</string>
+    <string name="onboarding_media_player_subtitle">
+Виберіть механізм відтворення відео за умовчанням.
+</string>
+    <string name="onboarding_media_player_section_label">
+ВИБЕРІТЬ ДВИГАТЕЛЬ ВІДЕОПЛЕЄРА
+</string>
+    <string name="onboarding_media_player_standard_title">
+Стандартний програвач
+</string>
+    <string name="onboarding_media_player_standard_desc">
+Рекомендоване за умовчанням із плавним, надійним апаратним відтворенням на більшості пристроїв.
+</string>
+    <string name="onboarding_media_player_mpv_title">
+MPV плеєр
+</string>
+    <string name="onboarding_media_player_mpv_desc">
+Розширений механізм відтворення з підтримкою ширшого формату, кодеків і стилізованих субтитрів.
+</string>
+    <string name="onboarding_media_player_info_header">
+КЕРІВНИЦТВО ГРАВЦЯ
+</string>
+    <string name="onboarding_media_player_mpv_warning_title">
+Попередження про сумісність
+</string>
+    <string name="onboarding_media_player_mpv_warning_desc">
+Якщо MPV не підтримується на вашому пристрої, відео буде затримуватися та матиме проблеми з відтворенням. Поверніться до стандартного програвача, якщо виникнуть проблеми.
+</string>
+    <string name="onboarding_media_player_unsure_hint">
+Не знаєте, який вибрати? Зберігайте Standard Player для найнадійнішого відтворення.
+</string>
+    <string name="onboarding_media_player_change_later">
+Ви можете будь-коли змінити це в Налаштуваннях → Параметри медіа та плеєра.
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 Блокування та безпека програми

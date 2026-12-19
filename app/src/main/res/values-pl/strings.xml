@@ -215,6 +215,44 @@ AMOLED-owy czarny
     <string name="onboarding_index_indicator_show_desc">Wyświetla ikonę błyskawicy obok zaindeksowanych plików i folderów dla szybkiego potwierdzenia.</string>
     <string name="onboarding_index_indicator_preview_indexed">Zaindeksowano</string>
 
+    <!-- Onboarding Step 11: UFM Media Player Engine -->
+    <string name="onboarding_media_player_title">
+Odtwarzacz multimedialny UFM
+</string>
+    <string name="onboarding_media_player_subtitle">
+Wybierz domyślny silnik odtwarzania wideo.
+</string>
+    <string name="onboarding_media_player_section_label">
+WYBIERZ SILNIK ODTWARZACZA WIDEO
+</string>
+    <string name="onboarding_media_player_standard_title">
+Standardowy gracz
+</string>
+    <string name="onboarding_media_player_standard_desc">
+Zalecane ustawienie domyślne z płynnym i niezawodnym odtwarzaniem sprzętowym na większości urządzeń.
+</string>
+    <string name="onboarding_media_player_mpv_title">
+Odtwarzacz MPV
+</string>
+    <string name="onboarding_media_player_mpv_desc">
+Zaawansowany silnik odtwarzania z szerszym formatem, kodekiem i obsługą stylizowanych napisów.
+</string>
+    <string name="onboarding_media_player_info_header">
+WSKAZÓWKI DLA GRACZY
+</string>
+    <string name="onboarding_media_player_mpv_warning_title">
+Ostrzeżenie dotyczące zgodności
+</string>
+    <string name="onboarding_media_player_mpv_warning_desc">
+Jeśli Twoje urządzenie nie obsługuje formatu MPV, filmy będą opóźnione i będą pojawiać się problemy z odtwarzaniem. Jeśli wystąpią problemy, wróć do standardowego odtwarzacza.
+</string>
+    <string name="onboarding_media_player_unsure_hint">
+Nie wiesz, który wybrać? Zachowaj standardowy odtwarzacz, aby zapewnić najbardziej niezawodne odtwarzanie.
+</string>
+    <string name="onboarding_media_player_change_later">
+Możesz to zmienić w dowolnym momencie w Ustawieniach → Ustawienia multimediów i odtwarzacza.
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">Blokada aplikacji i bezpieczeństwo</string>
     <string name="onboarding_app_lock_subtitle">Wymagaj uwierzytelniania przy każdym uruchomieniu Ultimate File Manager Pro.</string>

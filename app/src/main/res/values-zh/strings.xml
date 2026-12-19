@@ -571,6 +571,44 @@ Material You 动态色彩
 索引
 </string>
 
+    <!-- Onboarding Step 11: UFM Media Player Engine -->
+    <string name="onboarding_media_player_title">
+UFM媒体播放器
+</string>
+    <string name="onboarding_media_player_subtitle">
+选择您的默认视频播放引擎。
+</string>
+    <string name="onboarding_media_player_section_label">
+选择视频播放引擎
+</string>
+    <string name="onboarding_media_player_standard_title">
+标准播放器
+</string>
+    <string name="onboarding_media_player_standard_desc">
+推荐默认设置，可在大多数设备上实现流畅、可靠的硬件播放。
+</string>
+    <string name="onboarding_media_player_mpv_title">
+MPV播放器
+</string>
+    <string name="onboarding_media_player_mpv_desc">
+先进的播放引擎，具有更广泛的格式、编解码器和样式字幕支持。
+</string>
+    <string name="onboarding_media_player_info_header">
+玩家指导
+</string>
+    <string name="onboarding_media_player_mpv_warning_title">
+兼容性警告
+</string>
+    <string name="onboarding_media_player_mpv_warning_desc">
+如果您的设备不支持 MPV，视频将会出现延迟并出现播放问题。如果遇到问题，请切换回标准播放器。
+</string>
+    <string name="onboarding_media_player_unsure_hint">
+Not sure which to choose?保留标准播放器以获得最可靠的播放效果。
+</string>
+    <string name="onboarding_media_player_change_later">
+您可以随时在“设置”→“媒体和播放器设置”中更改此设置。
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 应用程序锁定和安全

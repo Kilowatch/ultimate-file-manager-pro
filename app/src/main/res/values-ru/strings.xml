@@ -571,6 +571,44 @@ AMOLED черный
 Индексировано
 </string>
 
+    <!-- Onboarding Step 11: UFM Media Player Engine -->
+    <string name="onboarding_media_player_title">
+УФМ Медиаплеер
+</string>
+    <string name="onboarding_media_player_subtitle">
+Выберите механизм воспроизведения видео по умолчанию.
+</string>
+    <string name="onboarding_media_player_section_label">
+ВЫБЕРИТЕ МОДУЛЬ ВИДЕОПЛЕЕРА
+</string>
+    <string name="onboarding_media_player_standard_title">
+Стандартный игрок
+</string>
+    <string name="onboarding_media_player_standard_desc">
+Рекомендуемый вариант по умолчанию с плавным и надежным аппаратным воспроизведением на большинстве устройств.
+</string>
+    <string name="onboarding_media_player_mpv_title">
+MPV-плеер
+</string>
+    <string name="onboarding_media_player_mpv_desc">
+Усовершенствованный механизм воспроизведения с более широкой поддержкой форматов, кодеков и стилевых субтитров.
+</string>
+    <string name="onboarding_media_player_info_header">
+РУКОВОДСТВО ИГРОКА
+</string>
+    <string name="onboarding_media_player_mpv_warning_title">
+Предупреждение о совместимости
+</string>
+    <string name="onboarding_media_player_mpv_warning_desc">
+Если MPV не поддерживается на вашем устройстве, видео будет зависать и возникнут проблемы с воспроизведением. Если у вас возникнут проблемы, вернитесь к стандартному проигрывателю.
+</string>
+    <string name="onboarding_media_player_unsure_hint">
+Не знаете, что выбрать? Оставьте стандартный проигрыватель для наиболее надежного воспроизведения.
+</string>
+    <string name="onboarding_media_player_change_later">
+Вы можете изменить это в любое время в «Настройки» → «Настройки мультимедиа и проигрывателя».
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 Блокировка приложений и безопасность

@@ -571,6 +571,44 @@ Exibe um ícone de raio próximo aos arquivos e pastas indexados para confirmaç
 Indexado
 </string>
 
+    <!-- Onboarding Step 11: UFM Media Player Engine -->
+    <string name="onboarding_media_player_title">
+Reprodutor de mídia UFM
+</string>
+    <string name="onboarding_media_player_subtitle">
+Escolha seu mecanismo de reprodução de vídeo padrão.
+</string>
+    <string name="onboarding_media_player_section_label">
+SELECIONE O MOTOR DO LEITOR DE VÍDEO
+</string>
+    <string name="onboarding_media_player_standard_title">
+Jogador Padrão
+</string>
+    <string name="onboarding_media_player_standard_desc">
+Padrão recomendado com reprodução de hardware suave e confiável na maioria dos dispositivos.
+</string>
+    <string name="onboarding_media_player_mpv_title">
+Leitor MPV
+</string>
+    <string name="onboarding_media_player_mpv_desc">
+Mecanismo de reprodução avançado com formato mais amplo, codec e suporte a legendas estilizadas.
+</string>
+    <string name="onboarding_media_player_info_header">
+ORIENTAÇÃO DO JOGADOR
+</string>
+    <string name="onboarding_media_player_mpv_warning_title">
+Aviso de compatibilidade
+</string>
+    <string name="onboarding_media_player_mpv_warning_desc">
+Se o MPV não for compatível com o seu dispositivo, os vídeos ficarão lentos e terão problemas de reprodução. Volte para o Player Padrão se tiver problemas.
+</string>
+    <string name="onboarding_media_player_unsure_hint">
+Não tem certeza de qual escolher? Mantenha o Player Padrão para uma reprodução mais confiável.
+</string>
+    <string name="onboarding_media_player_change_later">
+Você pode alterar isso a qualquer momento em Configurações → Configurações de mídia e player.
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 Bloqueio e segurança de aplicativos

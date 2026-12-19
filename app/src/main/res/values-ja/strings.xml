@@ -571,6 +571,44 @@ AMOLED ブラック
 インデックス付き
 </string>
 
+    <!-- Onboarding Step 11: UFM Media Player Engine -->
+    <string name="onboarding_media_player_title">
+UFMメディアプレーヤー
+</string>
+    <string name="onboarding_media_player_subtitle">
+デフォルトのビデオ再生エンジンを選択します。
+</string>
+    <string name="onboarding_media_player_section_label">
+ビデオプレーヤーエンジンの選択
+</string>
+    <string name="onboarding_media_player_standard_title">
+標準プレーヤー
+</string>
+    <string name="onboarding_media_player_standard_desc">
+ほとんどのデバイスでスムーズで信頼性の高いハードウェア再生を行う推奨デフォルト。
+</string>
+    <string name="onboarding_media_player_mpv_title">
+MPVプレーヤー
+</string>
+    <string name="onboarding_media_player_mpv_desc">
+より広範なフォーマット、コーデック、スタイル付き字幕をサポートする高度な再生エンジン。
+</string>
+    <string name="onboarding_media_player_info_header">
+プレイヤーのガイダンス
+</string>
+    <string name="onboarding_media_player_mpv_warning_title">
+互換性に関する警告
+</string>
+    <string name="onboarding_media_player_mpv_warning_desc">
+お使いのデバイスで MPV がサポートされていない場合、ビデオに遅延が発生し、再生に問題が発生します。問題が発生した場合は、標準プレーヤーに切り替えてください。
+</string>
+    <string name="onboarding_media_player_unsure_hint">
+どれを選択すればよいかわかりませんか?最も信頼性の高い再生を実現するには、標準プレーヤーを使用してください。
+</string>
+    <string name="onboarding_media_player_change_later">
+これは、「設定」→「メディアとプレーヤーの設定」でいつでも変更できます。
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 アプリのロックとセキュリティ

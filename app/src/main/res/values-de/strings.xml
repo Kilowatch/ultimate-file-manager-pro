@@ -571,6 +571,44 @@ Zeigt zur schnellen visuellen Bestätigung ein Blitzsymbol neben indizierten Dat
 Indiziert
 </string>
 
+    <!-- Onboarding Step 11: UFM Media Player Engine -->
+    <string name="onboarding_media_player_title">
+UFM Media Player
+</string>
+    <string name="onboarding_media_player_subtitle">
+Wählen Sie Ihre Standard-Videowiedergabe-Engine.
+</string>
+    <string name="onboarding_media_player_section_label">
+WÄHLEN SIE VIDEO-PLAYER-ENGINE
+</string>
+    <string name="onboarding_media_player_standard_title">
+Standardspieler
+</string>
+    <string name="onboarding_media_player_standard_desc">
+Empfohlene Standardeinstellung mit reibungsloser, zuverlässiger Hardware-Wiedergabe auf den meisten Geräten.
+</string>
+    <string name="onboarding_media_player_mpv_title">
+MPV-Player
+</string>
+    <string name="onboarding_media_player_mpv_desc">
+Erweiterte Wiedergabe-Engine mit breiterer Format-, Codec- und gestalteter Untertitelunterstützung.
+</string>
+    <string name="onboarding_media_player_info_header">
+SPIELERANLEITUNG
+</string>
+    <string name="onboarding_media_player_mpv_warning_title">
+Kompatibilitätswarnung
+</string>
+    <string name="onboarding_media_player_mpv_warning_desc">
+Wenn MPV auf Ihrem Gerät nicht unterstützt wird, kommt es zu Verzögerungen bei Videos und zu Wiedergabeproblemen. Wechseln Sie zurück zum Standardplayer, wenn Probleme auftreten.
+</string>
+    <string name="onboarding_media_player_unsure_hint">
+Sie sind sich nicht sicher, was Sie wählen sollen? Behalten Sie den Standard-Player für die zuverlässigste Wiedergabe.
+</string>
+    <string name="onboarding_media_player_change_later">
+Sie können dies jederzeit unter Einstellungen → Medien- und Player-Einstellungen ändern.
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 App-Sperre und Sicherheit

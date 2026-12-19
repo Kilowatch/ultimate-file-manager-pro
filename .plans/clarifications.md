@@ -1,32 +1,29 @@
-# Clarifications: Android TV Media Player Control Focus Labels
+# Clarifications: Onboarding Wizard — UFM Media Player Engine Step
 
 ## Status
-Answers received — ready for /tasks (plan.md and tasks.md updated below to match)
+Answers received — ready for /tasks
 
 ## Questions and Answers
 
-### TV Player Label Behavior
-**Q1.** For Repeat and Shuffle on Android TV, what should the floating pill display?
-**A:** Show static short action names only ("Repeat", "Shuffle").
+### Navigation and Entry Points
+**Q1.** Where in the onboarding wizard sequence should the UFM Media Player step appear?
+**A:** Step 11 (after Index Indicator, before App Lock / Diagnostics).
 
-### UI and Layout
-**Q2.** Where in TV Media & Player Settings should the "Control Focus Labels" toggle row appear, and with which icon?
-**A:** At the bottom of **Player Controls & Gestures**, using a **new icon** drawable (`ic_control_focus_labels.xml`).
+### Business Logic and Edge Cases
+**Q2.** If MPV is already flagged as permanently unsupported on the device, how should the step behave?
+**A:** Keep both cards selectable with the MPV warning visible; `PlayerPreferencesManager.setVideoEngineType(...)` clamps to Standard on save.
+
+### Navigation and Entry Points
+**Q3.** How should the step count indicator handle the conditional App Lock step?
+**A:** Dynamically subtract 1 when App Lock is unavailable (`12` Mobile / `9` TV when `!isSecureLockSupported()`, and `13` Mobile / `10` TV when `isSecureLockSupported()`), and ensure `calculateDisplayStepIndex()` maps Diagnostics to the final step number with no gap.
+
+### Data and State
+**Q4.** On Mobile, should an unsaved selection toggle survive screen rotation before the user taps Next?
+**A:** Yes — preserve the temporary selection via `onSaveInstanceState` across configuration changes / rotation.
 
 ## Spec / Plan Impact
-- **`.plans/spec.md` (FR-05):** Clarification refines Repeat/Shuffle to static short action names (*Repeat*, *Shuffle*) instead of state-suffixed labels. Play/Pause (*Play* / *Pause*) and Skip Back / Skip Forward (configured duration) remain dynamic as previously confirmed.
-- **`.plans/plan.md`:**
-  1. `UFMPlayerActivity.kt`: Repeat and Shuffle use static short strings (`R.string.repeat`, `R.string.icon_media_shuffle`) instead of dynamic `player_toast_repeat_*` / `player_toast_shuffle_*`, and no longer need `refreshCurrent()` inside their click handlers.
-  2. `activity_media_player_settings_tv.xml`: Place `cardTvPlayerFocusHints` at the **bottom** of `cardGroupPlayerControls` (instead of immediately below `cardPlayerButtonToasts`).
-  3. **New Icon (`res/drawable/ic_control_focus_labels.xml`):** Triggers UFM's Icon Registration Checklist:
-     - `app/src/main/res/drawable/ic_control_focus_labels.xml` (new vector icon)
-     - `IconCustomizationManager.kt` (`ALL_BUILTIN_ICONS`)
-     - `IconCustomizationActivity.kt` (`IconItemData` in Settings category)
-     - `IconPackExportActivity.kt` (icon ID in Settings category)
-     - `MediaPlayerSettingsActivity.kt` (`applySettingsCardIcons()` entry for `cardTvPlayerFocusHints`)
-     - `strings.xml` (`icon_settings_tv_player_focus_hints`)
-     - (Toolbar icons checklist items `ToolbarIconsActivity.kt` / `ToolbarIconsPreferenceManager.kt` are not applicable since this is a settings card icon, not a browsing toolbar action.)
-- **`.plans/tasks.md`:** Updated to match the plan changes above (new icon creation + registration tasks, static Repeat/Shuffle labels, bottom placement in `cardGroupPlayerControls`).
+- **spec.md:** Already consistent with Q1, Q2, and Q4. Note on Q3: FR-01 and Success Criteria previously gave fixed examples (`13` Mobile / `10` TV); with Q3 confirmed, those are dynamic (`13`/`10` when App Lock is supported, `12`/`9` when App Lock is unavailable).
+- **plan.md:** Update `BaseOnboardingStepActivity.kt` details to dynamically compute `maxSteps` and `calculateDisplayStepIndex(rawIndex)` based on `isSecureLockSupported()`, and add `onSaveInstanceState` / `savedInstanceState` handling to `OnboardingMediaPlayerActivity.kt`.
 
 ## Confirmed — Ready for /tasks
-All questions are answered and `.plans/plan.md` and `.plans/tasks.md` are synced with the confirmed decisions.
+All clarification questions are answered and `plan.md` is updated to match. Ready to run `/tasks`.

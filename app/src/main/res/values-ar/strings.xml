@@ -571,6 +571,44 @@ Ultimate File Manager Pro
 مفهرسة
 </string>
 
+    <!-- Onboarding Step 11: UFM Media Player Engine -->
+    <string name="onboarding_media_player_title">
+يو اف ام مشغل الوسائط
+</string>
+    <string name="onboarding_media_player_subtitle">
+اختر محرك تشغيل الفيديو الافتراضي الخاص بك.
+</string>
+    <string name="onboarding_media_player_section_label">
+حدد محرك مشغل الفيديو
+</string>
+    <string name="onboarding_media_player_standard_title">
+لاعب قياسي
+</string>
+    <string name="onboarding_media_player_standard_desc">
+يوصى به بشكل افتراضي مع تشغيل سلس وموثوق للأجهزة على معظم الأجهزة.
+</string>
+    <string name="onboarding_media_player_mpv_title">
+مشغل MPV
+</string>
+    <string name="onboarding_media_player_mpv_desc">
+محرك تشغيل متقدم بتنسيق أوسع وترميز ودعم للترجمة.
+</string>
+    <string name="onboarding_media_player_info_header">
+توجيه اللاعب
+</string>
+    <string name="onboarding_media_player_mpv_warning_title">
+تحذير التوافق
+</string>
+    <string name="onboarding_media_player_mpv_warning_desc">
+إذا لم يكن MPV مدعومًا على جهازك، فسوف تتأخر مقاطع الفيديو وستواجه مشكلات في التشغيل. قم بالتبديل مرة أخرى إلى Standard Player إذا واجهت مشاكل.
+</string>
+    <string name="onboarding_media_player_unsure_hint">
+لست متأكدا ماذا تختار؟ احتفظ بالمشغل القياسي للتشغيل الأكثر موثوقية.
+</string>
+    <string name="onboarding_media_player_change_later">
+يمكنك تغيير هذا في أي وقت من خلال الإعدادات → إعدادات الوسائط والمشغل.
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 قفل التطبيق والأمن

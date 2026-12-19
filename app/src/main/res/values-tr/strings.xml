@@ -571,6 +571,44 @@ Hızlı görsel onay için indekslenen dosya ve klasörlerin yanında bir şimş
 Dizine eklendi
 </string>
 
+    <!-- Onboarding Step 11: UFM Media Player Engine -->
+    <string name="onboarding_media_player_title">
+UFM Medya Oynatıcı
+</string>
+    <string name="onboarding_media_player_subtitle">
+Varsayılan video oynatma motorunuzu seçin.
+</string>
+    <string name="onboarding_media_player_section_label">
+VİDEO OYNATICI MOTORUNU SEÇİN
+</string>
+    <string name="onboarding_media_player_standard_title">
+Standart Oynatıcı
+</string>
+    <string name="onboarding_media_player_standard_desc">
+Çoğu cihazda sorunsuz, güvenilir donanım oynatma özelliğiyle varsayılan olarak önerilir.
+</string>
+    <string name="onboarding_media_player_mpv_title">
+MPV Oynatıcı
+</string>
+    <string name="onboarding_media_player_mpv_desc">
+Daha geniş format, codec ve stilize edilmiş altyazı desteğine sahip gelişmiş oynatma motoru.
+</string>
+    <string name="onboarding_media_player_info_header">
+OYUNCU REHBERİ
+</string>
+    <string name="onboarding_media_player_mpv_warning_title">
+Uyumluluk Uyarısı
+</string>
+    <string name="onboarding_media_player_mpv_warning_desc">
+Cihazınızda MPV desteklenmiyorsa videolar gecikecek ve oynatma sorunları yaşanacaktır. Sorun yaşarsanız Standart Oynatıcıya geri dönün.
+</string>
+    <string name="onboarding_media_player_unsure_hint">
+Hangisini seçeceğinizden emin değil misiniz? En güvenilir oynatma için Standart Oynatıcıyı koruyun.
+</string>
+    <string name="onboarding_media_player_change_later">
+Bunu istediğiniz zaman Ayarlar → Medya ve Oynatıcı Ayarları\'ndan değiştirebilirsiniz.
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 Uygulama Kilidi ve Güvenliği

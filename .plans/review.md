@@ -1,31 +1,31 @@
-# Code Review: Android TV Media Player Control Focus Labels
+# Code Review: Onboarding Wizard — UFM Media Player Engine Step
 
 ## Summary
-The implementation is clean, minimal, well-scoped, and strictly adheres to UFM's conventions (backward-compatible extension of `TvHeaderFocusHintHelper`, TV-only toggle in `activity_media_player_settings_tv.xml`, automatic backup via `ufm_player_prefs`, new icon registered across all required icon customization files, and localized string resources with zero existing keys modified). Two real edge-case improvements were caught during review: guarding unmeasured anchor bounds in `TvHeaderFocusHintHelper` (and using `showAtLocation`/`update` screen coordinates to avoid negative `yOff` quirks with `showAsDropDown`), plus refreshing the currently focused view on `onResume()` when the user re-enables the setting from `MediaPlayerSettingsActivity`.
+The implementation cleanly follows `BaseOnboardingStepActivity` conventions, reuses existing `PlayerPreferencesManager` and `VideoEngineType` without introducing new dependencies or SharedPreferences files, handles `onSaveInstanceState`, dynamic `maxSteps` / `calculateDisplayStepIndex()`, TV focus compliance via `TvFocusHelper`, and explicit `STANDARD` persistence on progressive skip. One **Major** header layout issue was caught (`txtStepDescription` left blank in both Mobile/TV headers while Mobile duplicated the subtitle inside the scroll body), along with two **Minor** consistency items and one **Suggestion**.
 
 ## Findings
 
 ### 🔴 Critical
-None.
+- None found.
 
 ### 🟠 Major
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/ui/TvHeaderFocusHintHelper.kt:150-177`** — `showAsDropDown` / `pw.update(anchor, xOff, yOff, ...)` with negative `yOff` (used for `ABOVE` and `RIGHT` placements) can misposition on certain Android TV OS builds, and invoking `showFor` when `anchor.width == 0 || anchor.height == 0` anchors the pill to the corner. — *Suggested fix: Use `showAtLocation(anchor.rootView, Gravity.NO_GRAVITY, clampedLeft, clampedTop)` and `pw.update(clampedLeft, clampedTop, popupWidth, popupHeight)` in absolute screen coordinates, and defer via `anchor.post` / return if `anchor.width == 0 || anchor.height == 0`.*
+- **[OnboardingMediaPlayerActivity.kt:35 & activity_onboarding_media_player.xml:37]** `layout_onboarding_header.xml` and `layout_onboarding_header_tv.xml` both include a visible `txtStepDescription` view that was left blank on both Mobile and TV, while the Mobile layout added a duplicate subtitle `TextView` inside the `NestedScrollView` body. — *Why it matters:* Leaves empty header padding on TV with no subtitle, and creates inconsistent header typography/spacing on Mobile. — *Suggested fix:* Remove the duplicate subtitle `TextView` from `activity_onboarding_media_player.xml` and populate `findViewById<TextView>(R.id.txtStepDescription)?.setText(R.string.onboarding_media_player_subtitle)` in `OnboardingMediaPlayerActivity.onCreate()`.
 
 ### 🟡 Minor
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/UFMPlayerActivity.kt:1661-1668`** — When returning to the player from `MediaPlayerSettingsActivity` after toggling **Control Focus Labels** from OFF back to ON, `currentAnchor` is `null` (dismissed in `onPause()`), so `refreshCurrent()` is a no-op if a control button already holds focus. — *Suggested fix: Add `showForCurrentFocus(view: View?)` (or resolve `window.currentFocus`) in `TvHeaderFocusHintHelper` and invoke it in `onResume()` when enabled and controls are visible.*
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/ui/TvHeaderFocusHintHelper.kt:144-184`** — Calling `tv.measure(...)` + `pw.update(...)` works well, but storing `attachedConfigs` in a `WeakHashMap` is cleanly complemented by `release()` called in `onDestroy()` to drop `popup`, `hintTextView`, `currentAnchor`, and `attachedConfigs` references immediately.
+- **[activity_onboarding_media_player_tv.xml:117,199]** `badgeStandardSelected` and `badgeMpvSelected` use `@drawable/bg_tv_card_glass` instead of the standard TV pill drawable `@drawable/bg_pill_selected` used in `layout_onboarding_header_tv.xml`. — *Suggested fix:* Switch both TV selected badges to `@drawable/bg_pill_selected`.
+- **[BaseOnboardingStepActivity.kt:36]** KDoc comment still reads `"all 10 dedicated onboarding setup screens"`. — *Suggested fix:* Update KDoc to describe all onboarding setup screens (up to 13 on Mobile, up to 10 on TV).
 
 ### 🔵 Suggestions
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/UFMPlayerActivity.kt`** — Verify `ic_control_focus_labels.xml` renders sharply at both `36dp` on TV and `24dp` inside the Icon Customization picker grid (it uses a clean 24x24 viewport with crisp vector paths and `?attr/colorControlNormal` tint).
+- **[activity_onboarding_media_player.xml / activity_onboarding_media_player_tv.xml]** Keep `txtStepDescription` populated consistently and leave right-column TV info panel non-focusable so D-pad focus moves cleanly between the two option cards and the footer Skip / Next buttons.
 
 ## Checklist Coverage
-- **Kotlin Correctness:** Clean (zero `!!`, explicit nullability, specific `BadTokenException`/`IllegalArgumentException` catches, no main-thread blocking).
-- **Coroutines & Flow:** N/A (pure UI/View logic).
-- **XML Views, Layouts & UFMStandard:** Clean (TV toggle matches `cardPlayerButtonToasts` row styling, `SwitchMaterial` non-focusable inside focusable row, proper dividers, `contentDescription` on all icons).
-- **Android Lifecycle & Architecture:** Minor finding noted above for `onResume()` re-enable and explicit `release()` in `onDestroy()`.
-- **Performance:** Clean (zero allocations in `onDraw`, single reused `PopupWindow` and `TextView`, `WeakHashMap` prevents listener chaining on strip rebuilds).
-- **UFM Conventions, Flavours & R8:** Clean (no flavour overrides found, new icon registered in `IconCustomizationManager`, `IconCustomizationActivity`, `IconPackExportActivity`, `MediaPlayerSettingsActivity`, and `strings.xml`; no new R8 rules; `ufm_player_prefs` auto-backed up).
-- **Tests:** Build check (`T011`) and `translate_strings.py verify` (`T014`) run next.
+- **Kotlin Correctness:** Clean — no `!!`, nullable views handled safely, exhaustive `when` logic.
+- **Coroutines & Flow:** N/A (no async/coroutine code introduced).
+- **XML Views, Layouts & UFMStandard:** Findings noted above (header `txtStepDescription` and TV badge drawable); glass option cards, fading vertical scrollbars, `fillViewport="true"`, and `accessibilityLiveRegion="polite"` are all properly applied.
+- **Android Lifecycle & Architecture:** Clean — inherits `BaseOnboardingStepActivity` (`attachBaseContext`, `EdgeToEdge.enable`), preserves selection via `onSaveInstanceState`.
+- **Performance:** Clean — zero blocking calls, zero heavy initialization.
+- **UFM Conventions, Flavours & R8:** Clean — no flavour overrides exist in `foss`/`tv`, no new icons/deps/prefs, no R8 rules added.
+- **Tests:** Build verification (`T008` / `T009`) and translation verification (`T011`) run immediately after fixes.
 
 ## Verdict
-Approve with minor fixes — applying all approved findings now before running `T011`.
+Approve with minor fixes (all approved by user — applying now before `T008`).

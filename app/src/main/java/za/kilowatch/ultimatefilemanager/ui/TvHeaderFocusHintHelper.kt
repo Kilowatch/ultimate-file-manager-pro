@@ -8,7 +8,6 @@ import android.graphics.drawable.ColorDrawable
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.PopupWindow
 import android.widget.TextView
@@ -137,20 +136,31 @@ class TvHeaderFocusHintHelper(
             return
         }
 
+        val density = context.resources.displayMetrics.density
+        val gapPx = (6 * density).toInt()
+        val sideGapPx = (8 * density).toInt()
+        val marginPx = (12 * density).toInt()
+        val screenWidth = context.resources.displayMetrics.widthPixels
+        val screenHeight = context.resources.displayMetrics.heightPixels
+        val maxPopupWidth = (screenWidth - marginPx * 2).coerceAtLeast(1)
+
         val tv = hintTextView ?: (LayoutInflater.from(context)
             .inflate(R.layout.layout_tv_header_focus_hint, null) as TextView).also {
             hintTextView = it
         }
         tv.text = label
         tv.measure(
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            View.MeasureSpec.makeMeasureSpec(maxPopupWidth, View.MeasureSpec.AT_MOST),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         )
 
+        val popupWidth = tv.measuredWidth.coerceAtMost(maxPopupWidth)
+        val popupHeight = tv.measuredHeight
+
         val pw = popup ?: PopupWindow(
             tv,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
+            popupWidth,
+            popupHeight,
             false
         ).apply {
             isFocusable = false
@@ -159,15 +169,9 @@ class TvHeaderFocusHintHelper(
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             popup = this
         }
-
-        val density = context.resources.displayMetrics.density
-        val gapPx = (6 * density).toInt()
-        val sideGapPx = (8 * density).toInt()
-        val marginPx = (12 * density).toInt()
-        val popupWidth = tv.measuredWidth
-        val popupHeight = tv.measuredHeight
-        val screenWidth = context.resources.displayMetrics.widthPixels
-        val screenHeight = context.resources.displayMetrics.heightPixels
+        // Always update explicit dimensions so reused PopupWindow never retains a previous button's width.
+        pw.width = popupWidth
+        pw.height = popupHeight
 
         val loc = IntArray(2)
         anchor.getLocationOnScreen(loc)
@@ -190,6 +194,7 @@ class TvHeaderFocusHintHelper(
             } else {
                 pw.showAtLocation(anchor.rootView, Gravity.NO_GRAVITY, clampedLeft, clampedTop)
             }
+            tv.requestLayout()
         } catch (_: WindowManager.BadTokenException) {
             currentAnchor = null
         } catch (_: IllegalArgumentException) {

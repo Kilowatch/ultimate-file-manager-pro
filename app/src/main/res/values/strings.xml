@@ -211,6 +211,20 @@
     <string name="onboarding_index_indicator_show_desc">Displays a lightning bolt icon next to indexed files and folders for quick visual confirmation.</string>
     <string name="onboarding_index_indicator_preview_indexed">Indexed</string>
 
+    <!-- Onboarding Step 11: UFM Media Player Engine -->
+    <string name="onboarding_media_player_title">UFM Media Player</string>
+    <string name="onboarding_media_player_subtitle">Choose your default video playback engine.</string>
+    <string name="onboarding_media_player_section_label">SELECT VIDEO PLAYER ENGINE</string>
+    <string name="onboarding_media_player_standard_title">Standard Player</string>
+    <string name="onboarding_media_player_standard_desc">Recommended default with smooth, reliable hardware playback on most devices.</string>
+    <string name="onboarding_media_player_mpv_title">MPV Player</string>
+    <string name="onboarding_media_player_mpv_desc">Advanced playback engine with broader format, codec, and styled subtitle support.</string>
+    <string name="onboarding_media_player_info_header">PLAYER GUIDANCE</string>
+    <string name="onboarding_media_player_mpv_warning_title">Compatibility Warning</string>
+    <string name="onboarding_media_player_mpv_warning_desc">If MPV is unsupported on your device, videos will lag and have playback issues. Switch back to Standard Player if you experience problems.</string>
+    <string name="onboarding_media_player_unsure_hint">Not sure which to choose? Keep Standard Player for the most reliable playback.</string>
+    <string name="onboarding_media_player_change_later">You can change this anytime in Settings → Media &amp; Player Settings.</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">App Lock &amp; Security</string>
     <string name="onboarding_app_lock_subtitle">Require authentication each time Ultimate File Manager Pro is opened.</string>

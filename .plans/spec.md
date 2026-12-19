@@ -1,82 +1,65 @@
-# Specification: Android TV Media Player Control Focus Labels
+# Specification: Onboarding Wizard — UFM Media Player Engine Step
 
 ## Overview
-On Android TV, the UFM Media Player relies heavily on icon-only controls across its bottom transport bar, customizable action strip, left side dock, top header, and overlay drawer headers. This feature introduces the same non-jumping, frosted-glass floating focus hint pill used on the browsing toolbar icons so users immediately see what each focused control does (e.g., *Play*, *Pause*, *Next*, *Skip Back 10s*, *Subtitles*) as they navigate with a D-pad remote.
+Add a new dedicated step to the Quick Setup (onboarding) wizard on both Mobile and Android TV that lets users choose their default UFM Media Player engine: **Standard Player** or **MPV Player**. **Standard Player** is selected by default, accompanied by clear guidance recommending Standard when unsure, a prominent warning when **MPV Player** is selected that unsupported devices may experience video lag and playback issues, and instructions explaining where the setting can be changed later.
 
 ## Platform & Flavour Scope
-- **Platforms:** Android TV only (Mobile touch player is unchanged)
+- **Platforms:** Both (Mobile and Android TV)
 - **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid)
-- **Browser Modes (if applicable):** N/A (applies to the standalone UFM Media Player on Android TV)
+- **Browser Modes (if applicable):** N/A (applies to the Quick Setup / onboarding wizard)
 
 ## User Stories
-- As an Android TV user, I want to see a concise text label whenever I move D-pad focus onto a media player icon button so that I know exactly what the button will do before pressing OK.
-- As an Android TV user, I want playback labels to reflect the current state (such as *Play* vs. *Pause* and the configured skip interval) so that the hint is always accurate.
-- As an Android TV user, I want the label to stay fully visible inside the screen bounds without shifting or jumping the control layout as I navigate quickly between buttons.
+- As a new Mobile or Android TV user, I want to choose between the Standard Player and the MPV Player during initial setup so that video playback works best on my device from the start.
+- As an unsure user, I want clear guidance telling me to keep **Standard Player** if I am unsure so that I avoid accidental playback problems.
+- As a user considering **MPV Player**, I want a clear warning explaining that if MPV is unsupported on my device, videos will lag and have playback issues so that I can make an informed choice.
+- As any user, I want to know where I can change the media player engine later (in Settings under **Media & Player Settings**) so that I am not locked into my onboarding choice.
+- As a returning user re-running the Quick Setup Wizard from Settings, I want this step included consistently so that I can review or update my preferred player engine.
 
 ## Functional Requirements
-- FR-01: Display a frosted-glass floating label pill matching the browsing toolbar focus hint style whenever an icon-only control in the Android TV UFM Media Player receives D-pad focus.
-- FR-02: Attach focus label hints to **all** TV player icon-only controls:
-  - Bottom transport bar controls (Previous, Skip Back, Play/Pause, Skip Forward, Next, Playlist)
-  - Dynamically populated customizable controls strip buttons
-  - Left side dock controls (Quick Menu, Subtitles, Lyrics, Audio Track, Repeat, Shuffle, Settings, Aspect Mode, and SVG animation controls when visible)
-  - Top bar Back button
-  - Playlist drawer Close button and Track sheet Subtitle Style button (when visible)
-- FR-03: Use smart positioning relative to the focused control so the pill never clips off-screen or covers the focused button:
-  - **Bottom transport bar & customizable controls strip:** centered above the focused button
-  - **Left side dock:** vertically centered to the right of the focused button
-  - **Top bar Back, Playlist drawer Close, and Track sheet Subtitle Style:** centered below the focused button
-- FR-04: Clamp horizontal and vertical pill placement safely within the visible screen boundaries with comfortable edge margin.
-- FR-05: Support dynamic labels where state or user settings change the action:
-  - Play/Pause displays *Play* when paused/stopped and *Pause* when actively playing, updating immediately if toggled while focused.
-  - Skip Back and Skip Forward reflect the user's configured seek interval (e.g., *Skip back 10s*, *Skip forward 10s*).
-  - Repeat and Shuffle display static short action names (*Repeat*, *Shuffle*).
-  - Other toggleable controls (e.g., Aspect Mode, Subtitles) reflect concise human-readable action names.
-- FR-06: Update the pill text immediately without flickering or leaving stale labels when D-pad focus moves directly from one attached control to another.
-- FR-07: Dismiss the pill cleanly whenever:
-  - D-pad focus moves to a non-hinted control (such as the seek bar or a playlist item).
-  - The player controls auto-hide during playback.
-  - An overlay drawer or track sheet opens/closes and changes focus away from the anchor button.
-  - The media player screen is paused, stopped, or destroyed.
-- FR-08: Do not alter existing D-pad focus traversal, click/OK actions, or playback auto-hide timing.
-- FR-09: All displayed label strings must use localized string resources (no hardcoded English text), including updating any modified strings consistently across translations.
-- FR-10: Add a TV-only toggle option in **Media & Player Settings** allowing users to enable or disable the player control floating focus hint pills:
-  - Enabled by default.
-  - Persisted across app restarts.
-  - When disabled, no floating focus hint pills are displayed in the Android TV UFM Media Player; when re-enabled, they appear immediately on subsequent focus changes.
-  - Not shown on Mobile (phone/tablet) Media & Player Settings.
-- FR-11: **Android TV Focus & Button Readability Compliance:**
-  - **Focused State:** Attached TV player buttons and the new Media & Player Settings toggle row continue to display the standard yellow focus background highlight (respecting the active Colorblind Palette focus fill and leading-edge focus marker when enabled) with high-contrast dark text/icons.
-  - **Selected / Checked State (Unfocused):** Toggleable TV player controls (e.g., Repeat, Shuffle, Subtitles active) and the settings toggle continue to visibly indicate their active state even when unfocused.
-  - **Unfocused State:** Unfocused TV player buttons and the settings toggle remain clearly readable with their frosted-glass surface/outline and crisp bright white text/icons. The floating label pill itself uses high-contrast bright primary text on the frosted-glass pill background so it remains legible over both bright and dark video frames.
+- FR-01: Add a **UFM Media Player** selection step to the Quick Setup (onboarding) wizard on both **Mobile** and **Android TV**, updating the wizard step count indicator accurately for both platforms (e.g., 13 total steps on Mobile, 10 total steps on Android TV, with conditional App Lock handling preserved).
+- FR-02: Present two selectable option cards matching the onboarding wizard's visual style:
+  - **Standard Player** (default selection, with a concise description noting smooth, reliable hardware-backed playback on most devices).
+  - **MPV Player** (with a concise description noting expanded format, codec, and advanced subtitle support for capable devices).
+- FR-03: Display **Standard Player** selected by default for first-time setup. When a user re-runs the wizard in reconfigure mode, pre-select their currently saved engine preference (falling back to Standard if not previously set or if another mode was stored).
+- FR-04: Display clear inline guidance stating that **if the user is unsure, they should use Standard Player**.
+- FR-05: When **MPV Player** is selected, clearly display a prominent warning message stating that **if MPV is unsupported on the device, videos will lag and have playback issues**.
+- FR-06: Clearly state in the step content where the player engine setting can be changed later: **Settings → Media & Player Settings**.
+- FR-07: Persist the user's selected player engine when advancing via **Next** (or finishing via **Start Browsing** if this is the final step) and when using **Skip Remaining**.
+- FR-08: Ensure progressive skip behavior applies the **Standard Player** default if the user skips from an earlier step before reaching the UFM Media Player step (unless in reconfigure mode where existing user choices are preserved unless overwritten—follow the existing wizard's reconfigure/skip convention).
+- FR-09: Support **Back** and **Next** navigation cleanly across neighboring wizard steps on both Mobile and Android TV with no broken step numbering or skipped/duplicated steps.
+- FR-10: Use localized string resources for all titles, option labels, descriptions, guidance notes, warning text, and settings-location notes (no hardcoded English text), and keep translations synchronized via the project's verification workflow.
+- FR-11: **Android TV Focus & Readability Compliance:**
+  - **Focused State:** Every focusable control on the TV step (Back button, Standard Player card, MPV Player card, Skip button, Next / Start Browsing button) MUST display the standard yellow focus highlight (respecting the active Colorblind Palette focus fill and leading-edge focus marker when enabled) with high-contrast dark text/icons on buttons and a prominent focus outline/marker on option cards.
+  - **Selected / Checked State (Unfocused):** The active player engine option card (**Standard Player** or **MPV Player**) MUST visibly indicate its selected state even when unfocused (accent-tinted surface / 2dp accent border / visible Selected badge with crisp white text, respecting the active Colorblind Palette) so the user can always distinguish the current selection from the current D-pad focus position.
+  - **Unfocused State (Buttons & Controls):** Every unfocused TV button and option card MUST remain clearly readable with visible frosted-glass surfaces/borders and crisp bright primary (white) text/icons — never low-contrast dark/grey text on dark glass. The MPV warning callout and the "where to change later" guidance note must remain clearly legible at all times on TV from a viewing distance.
 
 ## Non-Functional Requirements
-- NFR-01: Zero layout shift — showing, updating, or hiding the floating pill must never reflow or jump the video surface, transport bar, or side dock.
-- NFR-02: Low overhead — displaying and repositioning the pill must be instantaneous during rapid D-pad key presses with no frame drops during video playback.
-- NFR-03: Accessibility — labels reuse concise, meaningful descriptions compatible with screen readers / TalkBack.
-- NFR-04: Visual consistency — typography, padding, corner radius, border, elevation, and frosted-glass appearance match the existing Android TV browsing toolbar focus hint pill.
+- NFR-01: **Visual & UX Consistency:** Match the layout, frosted-glass styling, typography, spacing, header, footer, and slide transitions of existing onboarding wizard steps on both Mobile and Android TV.
+- NFR-02: **Accessibility:** Provide meaningful content descriptions and logical focus/reading order for TalkBack and D-pad navigation; ensure the MPV warning is announced or reachable clearly when selected.
+- NFR-03: **Zero Startup Impact:** Do not block the UI thread or trigger heavy video engine initialization while rendering the onboarding step.
+- NFR-04: **Settings Consistency:** The chosen engine must immediately reflect inside **Settings → Media & Player Settings** and take effect the next time a video is opened in the UFM Media Player.
 
 ## Edge Cases & Error States
-- Controls auto-hiding while a button still has D-pad focus must dismiss the pill immediately so no orphan label floats over unobstructed video.
-- Rapid left/right/up/down D-pad navigation across adjacent buttons must never show two pills at once or leave the previous button's pill stuck on screen.
-- Buttons whose visibility changes dynamically (e.g., Lyrics shown only for audio with lyrics, SVG animation buttons shown only for animated SVGs, customizable strip buttons added/reordered) must still show the correct label when visible and never show a label when hidden or detached.
-- Very long translated labels must be constrained to a single line with clean ellipsis and clamped inside the screen margins.
-- Pressing Play/Pause, Repeat, or Shuffle via OK/Enter or media remote key while the button stays focused should refresh the visible pill label if the action state changes.
-- Leaving or finishing the player activity while a pill is visible must dismiss it safely without crashing or leaking window references.
-- Side dock pill positioned to the right must not overlap or obstruct focus interaction with the track selection sheet when that sheet is open.
-- If the user opens Media & Player Settings from the player, toggles the floating focus hint pill option off (or back on), and returns to the player, the change must take effect immediately without restarting the app or video.
+- **App Lock Unavailable (No Secure Screen Lock):** Skipping the conditional App Lock step must still display accurate step transitions and step numbering without leaving gaps or skipping the UFM Media Player step.
+- **Reconfigure Mode:** Opening the Quick Setup Wizard from Settings must include the UFM Media Player step, respect the user's current engine preference (if already set to MPV or Standard), and return cleanly to Settings on completion or skip.
+- **Small Screens / Large Font Sizes / Long Translations:** Mobile and TV layouts must allow vertical scrolling cleanly so the option cards, MPV warning banner, unsure-use-Standard guidance, and settings-location note are never clipped or obscured behind the footer buttons.
+- **Switching Back and Forth:** Toggling between Standard Player and MPV Player must immediately show/hide (or emphasize/de-emphasize) the MPV lag/playback warning without layout flicker or losing D-pad focus on TV.
+- **Device Where MPV Is Unavailable:** If the user selects MPV on a device that does not support it during onboarding, the warning must remain visible and the wizard must still complete cleanly without crashing (existing runtime fallback behavior in the player continues to apply when playing media).
+- **Skipping on Step 1 ("Skip & Use Defaults"):** Users who skip the entire wizard must end up with **Standard Player** configured as their default engine.
 
 ## Out of Scope
-- Mobile / phone / tablet touch player control labels or tooltips.
-- Changing the player layout customizer UI or adding new player actions.
-- Adding focus hint pills to non-icon controls that already display text (such as playlist items, track sheet rows, or chapter seek pill).
-- Changing the existing browsing toolbar focus hint pill appearance or behavior.
+- Modifying the internal playback behavior, decoding pipeline, or runtime fallback logic of the Standard or MPV video engines.
+- Adding an **Auto** engine option card or advanced MPV settings (e.g., custom `mpv.conf`, hardware decoding toggles) inside the onboarding wizard.
+- Changing the layout or behavior of **Settings → Media & Player Settings**.
+- Re-prompting existing users who have already completed onboarding to revisit the wizard automatically.
 
 ## Success Criteria
-- [ ] Every icon-only button across the TV player's bottom transport bar, customizable controls strip, left side dock, top bar Back button, playlist drawer Close button, and track sheet Subtitle Style button displays the frosted-glass focus hint pill when focused with a D-pad remote.
-- [ ] Pills appear above bottom controls, to the right of left side dock controls, and below top/header controls, always clamped cleanly inside the screen edges.
-- [ ] Play/Pause updates dynamically between *Play* and *Pause*, and Skip Back / Skip Forward reflect the configured seek interval.
-- [ ] Navigating quickly across controls transitions the pill smoothly with no flicker, duplicate pills, or layout jumping.
-- [ ] Auto-hiding controls, moving focus to the seek bar or playlist, opening/closing overlays, or exiting the player dismisses the pill immediately with no orphaned overlays or crashes.
-- [ ] A TV-only toggle in **Media & Player Settings** lets users enable or disable the floating focus hint pills, defaults to **enabled**, persists across restarts, and takes effect immediately when returning to the player.
-- [ ] All focused, selected/checked, and unfocused button states comply with the Android TV focus & readability standard (respecting the active Colorblind Palette), and the pill remains readable over both light and dark video frames.
-- [ ] All label text is sourced from localized string resources.
+- [ ] Both Mobile and Android TV Quick Setup wizards include the new **UFM Media Player** step with accurate step counters (e.g., X of 13 on Mobile, X of 10 on TV).
+- [ ] **Standard Player** is selected by default on first-time setup and applied when skipping the wizard from an earlier step.
+- [ ] Clear guidance informs users that if they are unsure, they should use **Standard Player**.
+- [ ] Selecting **MPV Player** clearly displays a warning stating that if unsupported, videos will lag and have playback issues.
+- [ ] The screen clearly explains that the setting can be changed later in **Settings → Media & Player Settings**.
+- [ ] Back, Next, Skip Remaining, and Start Browsing navigation work seamlessly in both first-run onboarding and reconfigure mode across Mobile and Android TV.
+- [ ] The selected engine persists and matches the active selection shown in **Settings → Media & Player Settings**.
+- [ ] On Android TV, all focused, selected/checked, and unfocused states comply with the focus and readability standard (respecting the active Colorblind Palette), and all text remains legible on both mobile and TV screens including with larger font sizes.
+- [ ] All user-facing strings use localized string resources with translations verified.

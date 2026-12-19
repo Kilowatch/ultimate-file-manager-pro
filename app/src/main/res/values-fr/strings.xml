@@ -571,6 +571,44 @@ Affiche une icône en forme d\'éclair à côté des fichiers et dossiers index�
 Indexé
 </string>
 
+    <!-- Onboarding Step 11: UFM Media Player Engine -->
+    <string name="onboarding_media_player_title">
+Lecteur multimédia UFM
+</string>
+    <string name="onboarding_media_player_subtitle">
+Choisissez votre moteur de lecture vidéo par défaut.
+</string>
+    <string name="onboarding_media_player_section_label">
+SÉLECTIONNER LE MOTEUR DU LECTEUR VIDÉO
+</string>
+    <string name="onboarding_media_player_standard_title">
+Joueur standard
+</string>
+    <string name="onboarding_media_player_standard_desc">
+Valeur par défaut recommandée avec une lecture matérielle fluide et fiable sur la plupart des appareils.
+</string>
+    <string name="onboarding_media_player_mpv_title">
+Lecteur MPV
+</string>
+    <string name="onboarding_media_player_mpv_desc">
+Moteur de lecture avancé avec prise en charge de formats, de codecs et de sous-titres stylisés plus larges.
+</string>
+    <string name="onboarding_media_player_info_header">
+GUIDE DU JOUEUR
+</string>
+    <string name="onboarding_media_player_mpv_warning_title">
+Avertissement de compatibilité
+</string>
+    <string name="onboarding_media_player_mpv_warning_desc">
+Si MPV n\'est pas pris en charge sur votre appareil, les vidéos seront en retard et auront des problèmes de lecture. Revenez au lecteur standard si vous rencontrez des problèmes.
+</string>
+    <string name="onboarding_media_player_unsure_hint">
+Vous ne savez pas lequel choisir ? Conservez le lecteur standard pour une lecture la plus fiable.
+</string>
+    <string name="onboarding_media_player_change_later">
+Vous pouvez modifier cela à tout moment dans Paramètres → Paramètres multimédia et lecteur.
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 Verrouillage et sécurité des applications

@@ -565,6 +565,44 @@ Geeft een bliksemschichtpictogram weer naast geïndexeerde bestanden en mappen v
 Geïndexeerd
 </string>
 
+    <!-- Onboarding Step 11: UFM Media Player Engine -->
+    <string name="onboarding_media_player_title">
+UFM-mediaspeler
+</string>
+    <string name="onboarding_media_player_subtitle">
+Kies uw standaard videoafspeelengine.
+</string>
+    <string name="onboarding_media_player_section_label">
+SELECTEER VIDEOSPELER-MOTOR
+</string>
+    <string name="onboarding_media_player_standard_title">
+Standaard speler
+</string>
+    <string name="onboarding_media_player_standard_desc">
+Aanbevolen standaard met soepele, betrouwbare hardwareweergave op de meeste apparaten.
+</string>
+    <string name="onboarding_media_player_mpv_title">
+MPV-speler
+</string>
+    <string name="onboarding_media_player_mpv_desc">
+Geavanceerde afspeelengine met breder formaat, codec en ondersteuning voor gestileerde ondertitels.
+</string>
+    <string name="onboarding_media_player_info_header">
+SPELERSBEGELEIDING
+</string>
+    <string name="onboarding_media_player_mpv_warning_title">
+Compatibiliteitswaarschuwing
+</string>
+    <string name="onboarding_media_player_mpv_warning_desc">
+Als MPV niet wordt ondersteund op uw apparaat, lopen video\'s vertraging op en treden er afspeelproblemen op. Schakel terug naar Standaardspeler als u problemen ondervindt.
+</string>
+    <string name="onboarding_media_player_unsure_hint">
+Weet u niet zeker welke u moet kiezen? Behoud Standard Player voor de meest betrouwbare weergave.
+</string>
+    <string name="onboarding_media_player_change_later">
+Je kunt dit op elk gewenst moment wijzigen in Instellingen → Media- en spelerinstellingen.
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 App-vergrendeling en beveiliging

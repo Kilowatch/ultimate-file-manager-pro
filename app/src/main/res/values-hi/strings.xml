@@ -571,6 +571,44 @@ AMOLED काला
 इंडेक्स किए गए
 </string>
 
+    <!-- Onboarding Step 11: UFM Media Player Engine -->
+    <string name="onboarding_media_player_title">
+यूएफएम मीडिया प्लेयर
+</string>
+    <string name="onboarding_media_player_subtitle">
+अपना डिफ़ॉल्ट वीडियो प्लेबैक इंजन चुनें.
+</string>
+    <string name="onboarding_media_player_section_label">
+वीडियो प्लेयर इंजन चुनें
+</string>
+    <string name="onboarding_media_player_standard_title">
+मानक खिलाड़ी
+</string>
+    <string name="onboarding_media_player_standard_desc">
+अधिकांश उपकरणों पर सुचारू, विश्वसनीय हार्डवेयर प्लेबैक के साथ अनुशंसित डिफ़ॉल्ट।
+</string>
+    <string name="onboarding_media_player_mpv_title">
+एमपीवी प्लेयर
+</string>
+    <string name="onboarding_media_player_mpv_desc">
+व्यापक प्रारूप, कोडेक और स्टाइल उपशीर्षक समर्थन के साथ उन्नत प्लेबैक इंजन।
+</string>
+    <string name="onboarding_media_player_info_header">
+खिलाड़ी मार्गदर्शन
+</string>
+    <string name="onboarding_media_player_mpv_warning_title">
+अनुकूलता चेतावनी
+</string>
+    <string name="onboarding_media_player_mpv_warning_desc">
+यदि आपके डिवाइस पर एमपीवी समर्थित नहीं है, तो वीडियो पिछड़ जाएंगे और प्लेबैक संबंधी समस्याएं होंगी। यदि आपको समस्याएँ आती हैं तो स्टैंडर्ड प्लेयर पर वापस जाएँ।
+</string>
+    <string name="onboarding_media_player_unsure_hint">
+निश्चित नहीं कि किसे चुनना है? सबसे विश्वसनीय प्लेबैक के लिए स्टैंडर्ड प्लेयर रखें।
+</string>
+    <string name="onboarding_media_player_change_later">
+आप इसे सेटिंग्स → मीडिया और प्लेयर सेटिंग्स में कभी भी बदल सकते हैं।
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 ऐप लॉक और सुरक्षा

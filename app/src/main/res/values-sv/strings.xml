@@ -569,6 +569,44 @@ Visar en blixtikon bredvid indexerade filer och mappar för snabb visuell bekrä
 Indexerad
 </string>
 
+    <!-- Onboarding Step 11: UFM Media Player Engine -->
+    <string name="onboarding_media_player_title">
+UFM Media Player
+</string>
+    <string name="onboarding_media_player_subtitle">
+Välj din standardmotor för videouppspelning.
+</string>
+    <string name="onboarding_media_player_section_label">
+VÄLJ VIDEOSPELARMOTOR
+</string>
+    <string name="onboarding_media_player_standard_title">
+Standardspelare
+</string>
+    <string name="onboarding_media_player_standard_desc">
+Rekommenderad standard med smidig, pålitlig maskinvaruuppspelning på de flesta enheter.
+</string>
+    <string name="onboarding_media_player_mpv_title">
+MPV-spelare
+</string>
+    <string name="onboarding_media_player_mpv_desc">
+Avancerad uppspelningsmotor med bredare format, codec och stöd för undertexter.
+</string>
+    <string name="onboarding_media_player_info_header">
+SPELARGUIDE
+</string>
+    <string name="onboarding_media_player_mpv_warning_title">
+Kompatibilitetsvarning
+</string>
+    <string name="onboarding_media_player_mpv_warning_desc">
+Om MPV inte stöds på din enhet kommer videor att släpa och ha uppspelningsproblem. Byt tillbaka till Standard Player om du får problem.
+</string>
+    <string name="onboarding_media_player_unsure_hint">
+Är du osäker på vilken du ska välja? Behåll Standard Player för den mest tillförlitliga uppspelningen.
+</string>
+    <string name="onboarding_media_player_change_later">
+Du kan ändra detta när som helst i Inställningar → Media &amp; Spelarinställningar.
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 Applås och säkerhet

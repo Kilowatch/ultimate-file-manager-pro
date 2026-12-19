@@ -24,6 +24,7 @@ import za.kilowatch.ultimatefilemanager.settings.IndexIndicatorPreferenceManager
 import za.kilowatch.ultimatefilemanager.settings.LeftHandedFabPreferenceManager
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.LongPressDurationManager
+import za.kilowatch.ultimatefilemanager.settings.PlayerPreferencesManager
 import za.kilowatch.ultimatefilemanager.settings.ScrollingTextPreferenceManager
 import za.kilowatch.ultimatefilemanager.storage.MainMenuViewModeManager
 import za.kilowatch.ultimatefilemanager.storage.QuickAccessManager
@@ -31,9 +32,10 @@ import za.kilowatch.ultimatefilemanager.storage.StorageBrowserActivity
 import za.kilowatch.ultimatefilemanager.support.CrashReportManager
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 import za.kilowatch.ultimatefilemanager.util.TvFocusHelper
+import za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType
 
 /**
- * Base Activity coordinator for all 10 dedicated onboarding setup screens.
+ * Base Activity coordinator for all dedicated onboarding setup screens (up to 13 on Mobile, up to 10 on TV).
  *
  * Implements:
  * - Edge-to-edge system window insets
@@ -87,8 +89,9 @@ abstract class BaseOnboardingStepActivity : AppCompatActivity() {
             insets
         }
 
-        // Step indicator (e.g. "Step 1 of 12" on mobile, "Step 1 of 9" on TV)
-        val maxSteps = if (isTv) 9 else 12
+        // Step indicator (dynamically subtracts 1 when App Lock is unavailable)
+        val hasAppLock = isSecureLockSupported()
+        val maxSteps = (if (isTv) 9 else 12) + (if (hasAppLock) 1 else 0)
         val displayIndex = calculateDisplayStepIndex(stepIndex)
         val txtStep = findViewById<TextView>(R.id.txtOnboardingStep)
         txtStep?.text = getString(R.string.onboarding_step_format, displayIndex, maxSteps)
@@ -295,7 +298,10 @@ abstract class BaseOnboardingStepActivity : AppCompatActivity() {
         if (stepIndex < 10 && !isReconfigureMode) {
             IndexIndicatorPreferenceManager.setEnabled(this, false)
         }
-        if (stepIndex < 12) CrashReportManager.setEnabled(this, true)
+        if (stepIndex < 11 && !isReconfigureMode) {
+            PlayerPreferencesManager.setVideoEngineType(this, VideoEngineType.STANDARD)
+        }
+        if (stepIndex < 13) CrashReportManager.setEnabled(this, true)
 
         finishOnboardingSuccess()
     }
@@ -320,11 +326,14 @@ abstract class BaseOnboardingStepActivity : AppCompatActivity() {
     }
 
     private fun isLastStep(): Boolean {
-        return stepIndex == 12
+        return stepIndex == 13
     }
 
     private fun calculateDisplayStepIndex(rawIndex: Int): Int {
-        if (!isTv) return rawIndex
+        val hasAppLock = isSecureLockSupported()
+        if (!isTv) {
+            return if (rawIndex == 13 && !hasAppLock) 12 else rawIndex
+        }
         // On TV, steps 1 (Appearance), 6 (FAB), and 7 (Edge Drawer) are skipped
         return when (rawIndex) {
             2 -> 1
@@ -336,6 +345,7 @@ abstract class BaseOnboardingStepActivity : AppCompatActivity() {
             10 -> 7
             11 -> 8
             12 -> 9
+            13 -> if (hasAppLock) 10 else 9
             else -> rawIndex
         }
     }
@@ -351,8 +361,9 @@ abstract class BaseOnboardingStepActivity : AppCompatActivity() {
             7 -> OnboardingRecycleBinActivity::class.java
             8 -> OnboardingHiddenFilesActivity::class.java
             9 -> OnboardingIndexIndicatorActivity::class.java
-            10 -> if (isSecureLockSupported()) OnboardingAppLockActivity::class.java else OnboardingDiagnosticsActivity::class.java
-            11 -> OnboardingDiagnosticsActivity::class.java
+            10 -> OnboardingMediaPlayerActivity::class.java
+            11 -> if (isSecureLockSupported()) OnboardingAppLockActivity::class.java else OnboardingDiagnosticsActivity::class.java
+            12 -> OnboardingDiagnosticsActivity::class.java
             else -> null
         } ?: return null
 
@@ -373,7 +384,8 @@ abstract class BaseOnboardingStepActivity : AppCompatActivity() {
             9 -> OnboardingRecycleBinActivity::class.java
             10 -> OnboardingHiddenFilesActivity::class.java
             11 -> OnboardingIndexIndicatorActivity::class.java
-            12 -> if (isSecureLockSupported()) OnboardingAppLockActivity::class.java else OnboardingIndexIndicatorActivity::class.java
+            12 -> OnboardingMediaPlayerActivity::class.java
+            13 -> if (isSecureLockSupported()) OnboardingAppLockActivity::class.java else OnboardingMediaPlayerActivity::class.java
             else -> null
         } ?: return null
 

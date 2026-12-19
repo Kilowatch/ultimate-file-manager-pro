@@ -571,6 +571,44 @@ Menampilkan ikon petir di samping file dan folder yang diindeks untuk konfirmasi
 Terindeks
 </string>
 
+    <!-- Onboarding Step 11: UFM Media Player Engine -->
+    <string name="onboarding_media_player_title">
+Pemutar Media UFM
+</string>
+    <string name="onboarding_media_player_subtitle">
+Pilih mesin pemutaran video default Anda.
+</string>
+    <string name="onboarding_media_player_section_label">
+PILIH MESIN PEMUTAR VIDEO
+</string>
+    <string name="onboarding_media_player_standard_title">
+Pemain Standar
+</string>
+    <string name="onboarding_media_player_standard_desc">
+Default yang disarankan dengan pemutaran perangkat keras yang lancar dan andal di sebagian besar perangkat.
+</string>
+    <string name="onboarding_media_player_mpv_title">
+Pemutar MPV
+</string>
+    <string name="onboarding_media_player_mpv_desc">
+Mesin pemutaran tingkat lanjut dengan format yang lebih luas, codec, dan dukungan subtitle bergaya.
+</string>
+    <string name="onboarding_media_player_info_header">
+PANDUAN PEMAIN
+</string>
+    <string name="onboarding_media_player_mpv_warning_title">
+Peringatan Kompatibilitas
+</string>
+    <string name="onboarding_media_player_mpv_warning_desc">
+Jika MPV tidak didukung pada perangkat Anda, video akan lambat dan mengalami masalah pemutaran. Beralih kembali ke Pemutar Standar jika Anda mengalami masalah.
+</string>
+    <string name="onboarding_media_player_unsure_hint">
+Tidak yakin harus memilih yang mana? Pertahankan Pemutar Standar untuk pemutaran paling andal.
+</string>
+    <string name="onboarding_media_player_change_later">
+Anda dapat mengubahnya kapan saja di Pengaturan → Pengaturan Media &amp; Pemutar.
+</string>
+
     <!-- Onboarding Step 9: App Lock & Security -->
     <string name="onboarding_app_lock_title">
 Kunci &amp; Keamanan Aplikasi
