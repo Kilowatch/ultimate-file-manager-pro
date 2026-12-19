@@ -150,7 +150,7 @@ RClone을 통한 클라우드 드라이브 연결은 휴대폰 또는 TV에서 �
 </string>
 
     <string name="tc_s6_body">
-앱을 자유롭게 사용할 수 있지만, 복사, 재배포, 판매는 허용되지 않습니다.
+자유롭게 앱을 사용해 보세요. 독점 스토어 에디션 구성 요소는 복사, 재배포 또는 판매될 수 없습니다. 반면 FOSS 에디션 및 번들 오픈 소스 라이브러리에는 해당 라이선스(예: GPL-3.0 및 LGPL-2.1+)가 적용됩니다.
 </string>
 
     <string name="tc_s7_body">
@@ -388,7 +388,7 @@ Porter, Shizuku 또는 Shevery Manager를 보호하십시오. 이러한 관리�
 원격 관리를 사용하여 다른 사람의 허가 없이 다른 사람의 장치에 액세스하지 마십시오.
 </item>
         <item>
-앱을 리버스 엔지니어링하거나 디컴파일하거나 변조하려고 시도하지 마세요.
+해당 라이브러리 디버깅 또는 수정을 위해 해당 법률이나 오픈 소스 구성 요소(예: LGPL/GPL 라이브러리)의 라이선스에서 허용하는 범위를 제외하고 앱을 리버스 엔지니어링, 디컴파일 또는 변조하려고 시도하지 마세요.
 </item>
         <item>
 인덱싱된 레코드를 책임감 있게 관리하세요. 설정 -&gt; Storage Indexer를 통해 언제든지 레코드를 삭제하거나 특정 드라이브를 무시할 수 있습니다.
@@ -548,6 +548,33 @@ libnfs(sahlberg/libnfs) — NFSv2, NFSv3 및 NFSv4를 지원하는 기본 NFS �
 LibRaw 0.22.3(LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — 기본 카메라 RAW 및 Adobe DNG 이미지 디코딩 라이브러리. (CDDL-1.0 / LGPL-2.1)
 </item>
         <item>
+libmpv 0.41.0 (mpv-player/mpv) — -Dgpl=false로 구축되고 동적으로 연결된 비디오 재생 엔진입니다. (LGPL-2.1 이상)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) — 휴대용 ASS/SSA 자막 렌더러. (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) — --disable-gpl --disable-nonfree로 구축된 멀티미디어 디코딩 및 썸네일 라이브러리입니다. (LGPL-2.1 이상)
+</item>
+        <item>
+libplacebo 7.351.0(videolan/libplacebo) — libmpv에 정적으로 링크된 GPU 비디오 렌더링 및 셰이더 라이브러리. (LGPL-2.1 이상)
+</item>
+        <item>
+FreeType 2.13.3(freetype.org) — libass에 정적으로 연결된 글꼴 렌더링 라이브러리입니다. (FTL)
+</item>
+        <item>
+FriBidi 1.0.16(fribidi/fribidi) — libass에 정적으로 연결된 유니코드 양방향 알고리즘 라이브러리입니다. (LGPL-2.1 이상)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz/harfbuzz) — libass에 정적으로 링크된 텍스트 형성 라이브러리. (MIT)
+</item>
+        <item>
+Shaderrc / glslang / SPIRV-Tools 2024.1 (google/shaderc) — Vulkan 셰이더 컴파일러는 libmpv에 정적으로 연결됩니다. (Apache-2.0 / BSD-3-절)
+</item>
+        <item>
+fast_float 8.0.0 (fastfloat/fast_float) — libplacebo에서 사용하는 헤더 전용 숫자 구문 분석 라이브러리. (아파치-2.0/MIT)
+</item>
+        <item>
 Apache MINA SSHD(org.apache.sshd) — 보안 네트워크 공유 액세스 및 호스팅을 위한 포괄적인 SSHD 코어, SFTP 및 SCP 클라이언트 라이브러리입니다. (아파치-2.0)
 </item>
         <item>
@@ -605,7 +632,7 @@ SLF4J Android(uk.uuid.slf4j:slf4j-android) — SSHD 라이브러리에서 사용
 BouncyCastle(org.bouncycastle) — RSA/EdDSA 키 쌍 생성 및 X.509 인증서 생성을 위한 암호화 라이브러리. 버전 1.83. (MIT 스타일 라이선스)
 </item>
         <item>
-Google Play 결제 라이브러리 — 선택적인 인앱 팁 구매를 처리합니다. Google Play의 개인정보취급방침이 적용됩니다. (아파치-2.0)
+Google Play 결제 라이브러리 — 선택적인 인앱 팁 구매를 처리합니다. Google Play의 개인정보 보호정책이 적용됩니다. (아파치-2.0)
 </item>
         <item>
 Google Play 리뷰 라이브러리 — 앱의 인앱 평가 및 리뷰 기능을 강화합니다. (아파치-2.0)
@@ -614,7 +641,7 @@ Google Play 리뷰 라이브러리 — 앱의 인앱 평가 및 리뷰 기능을
 코일(io.coil-kt.coil3) — 내장 이미지 뷰어에서 애니메이션 이미지 렌더링(APNG, GIF, 애니메이션 WebP, AVIF, JXL, SVG)을 지원하는 이미지 로딩 라이브러리입니다. (아파치-2.0)
 </item>
         <item>
-avid-coder(io.github.awxkee) — Android API 24-30에서 기본 AVIF 지원을 제공하는 AVIF 이미지 디코딩 라이브러리입니다. API 31+는 내장 ImageDecoder를 사용합니다. (아파치-2.0)
+avid-coder (io.github.awxkee) — Android API 24-30에서 기본 AVIF 지원을 제공하는 AVIF 이미지 디코딩 라이브러리입니다. API 31+는 내장 ImageDecoder를 사용합니다. (아파치-2.0)
 </item>
         <item>
 jxl-coder(io.github.awxkee) — Android API 21+에서 기본 JXL 지원을 제공하는 JPEG XL 이미지 디코딩 및 인코딩 라이브러리입니다. (Apache-2.0 / BSD-3-절)
@@ -671,7 +698,7 @@ AndroidX ExifInterface(androidx.exifinterface:exifinterface) — JPEG, PNG, WebP
 AndroidX HeifWriter(androidx.heifwriter:heifwriter) — 지원되는 Android 9+ 기기에서 편집된 이미지를 HEIF/HEIC 형식으로 인코딩하기 위한 라이브러리입니다. (아파치-2.0)
 </item>
         <item>
-Amazon Appstore SDK — Amazon 장치에서 선택적 인앱 팁 구매를 처리합니다. (소유권)
+Amazon Appstore SDK — Amazon 장치에서 선택적인 인앱 팁 구매를 처리합니다. (소유권)
 </item>
         <item>
 jaudiotagger(com.github.AdrienPoupa:jaaudiotagger) — MP3, FLAC, M4A, OGG, OPUS, WAV 및 WMA 형식의 메타데이터와 표지 아트를 읽고 편집하기 위한 오디오 태그 라이브러리입니다. (LGPL-3.0 / LGPL-2.1)

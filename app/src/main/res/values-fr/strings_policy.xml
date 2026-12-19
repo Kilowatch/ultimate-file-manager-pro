@@ -150,7 +150,7 @@ L\'application demande certaines autorisations Android pour fonctionner correcte
 </string>
 
     <string name="tc_s6_body">
-Vous êtes libre d\'utiliser l\'application ; vous n\'êtes tout simplement pas autorisé à la copier, redistribuer ou vendre.
+Vous êtes invités à utiliser l\'application librement. Les composants propriétaires de l\'édition Store ne peuvent pas être copiés, redistribués ou vendus, tandis que l\'édition FOSS et les bibliothèques open source groupées sont régies par leurs licences respectives (telles que GPL-3.0 et LGPL-2.1+).
 </string>
 
     <string name="tc_s7_body">
@@ -388,7 +388,7 @@ Utilisez l\'application uniquement à des fins licites. Ne stockez pas, ne parta
 N\'utilisez pas la gestion à distance pour accéder à l\'appareil d\'une autre personne sans sa permission.
 </item>
         <item>
-N\'essayez pas de faire de l\'ingénierie inverse, de décompiler ou de falsifier l\'application.
+N\'essayez pas de faire de l\'ingénierie inverse, de décompiler ou de falsifier l\'application, sauf dans la mesure permise par la loi applicable ou par les licences des composants open source (tels que les bibliothèques LGPL/GPL) pour le débogage ou la modification de ces bibliothèques.
 </item>
         <item>
 Gérez vos enregistrements indexés de manière responsable : vous pouvez supprimer des enregistrements ou ignorer des lecteurs spécifiques à tout moment via Paramètres -&gt; Indexeur de stockage.
@@ -542,10 +542,37 @@ smbj (hierynomus/smbj) — Implémentation Java SMB2/SMB3 utilisée pour l\'acc�
 Client NFS EMC ECS (com.emc.ecs:nfs-client) : bibliothèque client NFS v3 pour l\'accès au partage réseau. (Apache-2.0)
 </item>
         <item>
-libnfs (sahlberg/libnfs) — bibliothèque client NFS native prenant en charge NFSv2, NFSv3 et NFSv4. (Clause LGPL-2.1 / BSD-2)
+libnfs (sahlberg/libnfs) — bibliothèque client NFS native prenant en charge NFSv2, NFSv3 et NFSv4. (LGPL-2.1 / BSD-2-Clause)
 </item>
         <item>
 LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — bibliothèque de décodage d\'images natives RAW et Adobe DNG. (CDDL-1.0 / LGPL-2.1)
+</item>
+        <item>
+libmpv 0.41.0 (mpv-player/mpv) — moteur de lecture vidéo construit avec -Dgpl=false et lié dynamiquement. (LGPL-2.1 ou version ultérieure)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) — moteur de rendu de sous-titres ASS/SSA portable. (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) — bibliothèques de décodage multimédia et de miniatures construites avec --disable-gpl --disable-nonfree. (LGPL-2.1 ou version ultérieure)
+</item>
+        <item>
+libplacebo 7.351.0 (videolan/libplacebo) — Rendu vidéo GPU et bibliothèque de shaders liés statiquement à libmpv. (LGPL-2.1 ou version ultérieure)
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org) — bibliothèque de rendu de polices liée statiquement à libass. (FTL)
+</item>
+        <item>
+FriBidi 1.0.16 (fribidi/fribidi) — Bibliothèque d\'algorithmes bidirectionnels Unicode liée statiquement à libass. (LGPL-2.1 ou version ultérieure)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz/harfbuzz) — bibliothèque de mise en forme de texte liée statiquement à libass. (MIT)
+</item>
+        <item>
+shaderc / glslang / SPIRV-Tools 2024.1 (google/shaderc) — Compilateur de shader Vulkan lié statiquement à libmpv. (Apache-2.0 / BSD-3-Clause)
+</item>
+        <item>
+fast_float 8.0.0 (fastfloat/fast_float) — bibliothèque d\'analyse de numéros d\'en-tête uniquement utilisée par libplacebo. (Apache-2.0/MIT)
 </item>
         <item>
 Apache MINA SSHD (org.apache.sshd) — bibliothèque client complète SSHD, SFTP et SCP pour un accès et un hébergement sécurisés aux partages réseau. (Apache-2.0)

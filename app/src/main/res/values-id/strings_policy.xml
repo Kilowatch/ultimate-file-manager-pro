@@ -150,7 +150,7 @@ Aplikasi meminta izin Android tertentu agar berfungsi dengan baik. Berikut penje
 </string>
 
     <string name="tc_s6_body">
-Anda dipersilakan menggunakan aplikasi ini secara bebas; Anda hanya tidak diizinkan untuk menyalin, mendistribusikan ulang, atau menjualnya.
+Anda dipersilakan untuk menggunakan aplikasi ini dengan bebas. Komponen edisi toko yang dipatenkan tidak boleh disalin, didistribusikan ulang, atau dijual, sedangkan edisi FOSS dan pustaka sumber terbuka yang dibundel diatur oleh lisensi masing-masing (seperti GPL-3.0 dan LGPL-2.1+).
 </string>
 
     <string name="tc_s7_body">
@@ -352,28 +352,28 @@ Tanggung jawab total kami dibatasi pada jumlah total yang Anda bayarkan untuk pe
     <!-- Responsibilities list (Section 4) -->
     <string-array name="tc_responsibilities">
         <item>
-Lakukan pencadangan berkas penting secara rutin sebelum melakukan operasi massal.
+Simpan cadangan rutin file-file penting sebelum melakukan operasi massal.
 </item>
         <item>
 Simpan PIN Vault dan Kode Pemulihan Anda di tempat yang aman — kami tidak dapat mengambilnya untuk Anda.
 </item>
         <item>
-Rahasiakan PIN Anda. Siapa pun yang mengetahuinya dapat mengakses Vault Anda.
+Jaga kerahasiaan PIN Anda. Siapa pun yang mengetahuinya dapat mengakses Vault Anda.
 </item>
         <item>
-Jaga keamanan kredensial berbagi jaringan Anda — kredensial tersebut disimpan secara lokal di perangkat Anda.
+Jaga keamanan kredensial berbagi jaringan Anda — kredensial disimpan secara lokal di perangkat Anda.
 </item>
         <item>
-Tinjau jalur jarak jauh Sinkronisasi Folder Anda dengan cermat — sinkronisasi ke folder jaringan yang salah dapat menimpa file yang sudah ada.
+Tinjau jalur jarak jauh Sinkronisasi Folder Anda dengan hati-hati — sinkronisasi ke folder jaringan yang salah dapat menimpa file yang ada.
 </item>
         <item>
 Berhati-hatilah saat menghapus aplikasi sistem berdasarkan rekomendasi debloat.
 </item>
         <item>
-Hanya hubungkan melalui ADB Terminal ke perangkat yang Anda miliki atau yang Anda miliki izin akses secara eksplisit. Jangan gunakan ADB Terminal untuk mendapatkan akses tanpa izin ke perangkat apa pun.
+Hanya terhubung melalui Terminal ADB ke perangkat yang Anda miliki atau memiliki izin eksplisit untuk mengakses. Jangan gunakan Terminal ADB untuk mendapatkan akses tidak sah ke perangkat apa pun.
 </item>
         <item>
-Rahasiakan semua PIN pemasangan ADB, Porter, Shizuku, atau Shevery — bagikan PIN ini hanya kepada orang yang Anda percayai untuk mengakses perangkat Anda.
+Jaga kerahasiaan PIN penyandingan ADB, Porter, Shizuku, atau Shevery — bagikan ini hanya dengan orang yang Anda percayai yang memiliki akses ke perangkat Anda.
 </item>
         <item>
 Amankan Porter, Shizuku, atau Manajer Shevery Anda — memberikan UFM akses yang lebih tinggi melalui salah satu manajer ini akan memberikannya kendali atas file yang dibatasi. Berikan akses ini hanya jika Anda memercayai aplikasi tersebut.
@@ -388,10 +388,10 @@ Hanya gunakan aplikasi untuk tujuan yang sah. Jangan menyimpan, membagikan, atau
 Jangan gunakan Manajemen Jarak Jauh untuk mengakses perangkat orang lain tanpa izin mereka.
 </item>
         <item>
-Jangan mencoba merekayasa balik, mendekompilasi, atau mengutak-atik aplikasi.
+Jangan mencoba merekayasa balik, mendekompilasi, atau mengutak-atik aplikasi, kecuali sejauh diizinkan oleh hukum yang berlaku atau oleh lisensi komponen sumber terbuka (seperti perpustakaan LGPL/GPL) untuk melakukan debug atau memodifikasi perpustakaan tersebut.
 </item>
         <item>
-Manage your indexed records responsibly — you can delete records or ignore specific drives at any time via Settings -&gt; Storage Indexer.
+Kelola catatan yang diindeks secara bertanggung jawab — Anda dapat menghapus catatan atau mengabaikan drive tertentu kapan saja melalui Pengaturan -&gt; Pengindeks Penyimpanan.
 </item>
         <item>
 Verifikasi keaslian dan keamanan file APK apa pun sebelum menginstalnya.
@@ -548,6 +548,33 @@ libnfs (sahlberg/libnfs) — pustaka klien NFS asli yang mendukung NFSv2, NFSv3,
 LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — kamera asli RAW dan perpustakaan decoding gambar Adobe DNG. (CDDL-1.0 / LGPL-2.1)
 </item>
         <item>
+libmpv 0.41.0 (mpv-player/mpv) — mesin pemutaran video yang dibuat dengan -Dgpl=false dan terhubung secara dinamis. (LGPL-2.1-atau-lebih baru)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) — penyaji subtitle ASS/SSA portabel. (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) — pustaka decoding dan thumbnail multimedia yang dibuat dengan --disable-gpl --disable-nonfree. (LGPL-2.1-atau-lebih baru)
+</item>
+        <item>
+libplacebo 7.351.0 (videolan/libplacebo) — Render video GPU dan pustaka shader terhubung secara statis ke libmpv. (LGPL-2.1-atau-lebih baru)
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org) — pustaka rendering font yang terhubung secara statis ke libass. (FTL)
+</item>
+        <item>
+FriBidi 1.0.16 (fribidi/fribidi) — Pustaka algoritma dua arah unicode yang terhubung secara statis ke libass. (LGPL-2.1-atau-lebih baru)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz/harfbuzz) — pustaka pembentuk teks yang terhubung secara statis ke libass. (MIT)
+</item>
+        <item>
+shaderc / glslang / SPIRV-Tools 2024.1 (google/shaderc) — Kompiler shader Vulkan ditautkan secara statis ke libmpv. (Klausul Apache-2.0 / BSD-3)
+</item>
+        <item>
+fast_float 8.0.0 (fastfloat/fast_float) — pustaka penguraian nomor khusus header yang digunakan oleh libplacebo. (Apache-2.0/MIT)
+</item>
+        <item>
 Apache MINA SSHD (org.apache.sshd) — pustaka klien inti SSHD, SFTP, dan SCP yang komprehensif untuk akses berbagi jaringan dan hosting yang aman. (Apache-2.0)
 </item>
         <item>
@@ -665,7 +692,7 @@ ZXing (com.google.zxing:core) — perpustakaan pemrosesan gambar kode batang. (A
 gifencoder (com.squareup:gifencoder) — pustaka pengkodean Java GIF murni untuk membuat file GIF animasi dari gambar yang dipilih. (Apache-2.0)
 </item>
         <item>
-AndroidX ExifInterface (androidx.exifinterface:exifinterface) — perpustakaan untuk membaca, menulis, dan menghapus metadata EXIF ​​dan GPS dalam format gambar JPEG, PNG, WebP, HEIF, dan DNG. (Apache-2.0)
+AndroidX ExifInterface (androidx.exifinterface:exifinterface) — pustaka untuk membaca, menulis, dan menghapus metadata EXIF ​​dan GPS dalam format gambar JPEG, PNG, WebP, HEIF, dan DNG. (Apache-2.0)
 </item>
         <item>
 AndroidX HeifWriter (androidx.heifwriter:heifwriter) — pustaka untuk menyandikan gambar yang diedit ke format HEIF/HEIC pada perangkat Android 9+ yang didukung. (Apache-2.0)

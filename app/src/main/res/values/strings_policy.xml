@@ -65,7 +65,7 @@
 
     <string name="tc_s5_body">The app requests certain Android permissions to work properly. Here\'s exactly what each one is for.</string>
 
-    <string name="tc_s6_body">You\'re welcome to use the app freely; you\'re just not permitted to copy, redistribute, or sell it.</string>
+    <string name="tc_s6_body">You\'re welcome to use the app freely. Proprietary store-edition components may not be copied, redistributed, or sold, while the FOSS edition and bundled open-source libraries are governed by their respective licenses (such as GPL-3.0 and LGPL-2.1+).</string>
 
     <string name="tc_s7_body">We built on the shoulders of some great open-source projects. Each is governed by its own licence — you can view the full licence text for each library inside the app at Settings → Legal → Open Source Licenses.</string>
 
@@ -157,7 +157,7 @@
         <item>Exercise extreme caution when Root Access is active — never delete or modify system files unless you understand the consequences to your device OS.</item>
         <item>Only use the app for lawful purposes. Don\'t store, share, or distribute illegal content.</item>
         <item>Don\'t use Remote Management to access another person\'s device without their permission.</item>
-        <item>Don\'t attempt to reverse-engineer, decompile, or tamper with the app.</item>
+        <item>Don\'t attempt to reverse-engineer, decompile, or tamper with the app, except to the extent permitted by applicable law or by the licenses of open-source components (such as LGPL/GPL libraries) for debugging or modifying those libraries.</item>
         <item>Manage your indexed records responsibly — you can delete records or ignore specific drives at any time via Settings -> Storage Indexer.</item>
         <item>Verify the authenticity and safety of any APK files before installing them.</item>
         <item>Don\'t use the Download Manager, BitTorrent engine, or HTTP streamer to download, share, transmit, or facilitate infringement of copyrighted material without authorization from the copyright holder. You assume sole liability for downloaded content.</item>
@@ -217,6 +217,15 @@
         <item>EMC ECS NFS Client (com.emc.ecs:nfs-client) — NFS v3 client library for network share access. (Apache-2.0)</item>
         <item>libnfs (sahlberg/libnfs) — native NFS client library supporting NFSv2, NFSv3, and NFSv4. (LGPL-2.1 / BSD-2-Clause)</item>
         <item>LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — native camera RAW and Adobe DNG image decoding library. (CDDL-1.0 / LGPL-2.1)</item>
+        <item>libmpv 0.41.0 (mpv-player/mpv) — video playback engine built with -Dgpl=false and dynamically linked. (LGPL-2.1-or-later)</item>
+        <item>libass 0.17.5 (libass/libass) — portable ASS/SSA subtitle renderer. (ISC)</item>
+        <item>FFmpeg 8.1.2 (ffmpeg.org) — multimedia decoding and thumbnailing libraries built with --disable-gpl --disable-nonfree. (LGPL-2.1-or-later)</item>
+        <item>libplacebo 7.351.0 (videolan/libplacebo) — GPU video rendering and shader library statically linked into libmpv. (LGPL-2.1-or-later)</item>
+        <item>FreeType 2.13.3 (freetype.org) — font rendering library statically linked into libass. (FTL)</item>
+        <item>FriBidi 1.0.16 (fribidi/fribidi) — Unicode bidirectional algorithm library statically linked into libass. (LGPL-2.1-or-later)</item>
+        <item>HarfBuzz 10.4.0 (harfbuzz/harfbuzz) — text shaping library statically linked into libass. (MIT)</item>
+        <item>shaderc / glslang / SPIRV-Tools 2024.1 (google/shaderc) — Vulkan shader compiler statically linked into libmpv. (Apache-2.0 / BSD-3-Clause)</item>
+        <item>fast_float 8.0.0 (fastfloat/fast_float) — header-only number parsing library used by libplacebo. (Apache-2.0 / MIT)</item>
         <item>Apache MINA SSHD (org.apache.sshd) — comprehensive SSHD core, SFTP, and SCP client library for secure network share access and hosting. (Apache-2.0)</item>
         <item>Apache FtpServer (org.apache.ftpserver) — 100% pure Java FTP server. (Apache-2.0)</item>
         <item>Apache POI — document processing library for viewing office files. (Apache-2.0)</item>

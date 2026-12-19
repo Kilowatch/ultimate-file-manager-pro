@@ -150,7 +150,7 @@ De app vraagt ​​om bepaalde Android-machtigingen om goed te kunnen werken. H
 </string>
 
     <string name="tc_s6_body">
-U bent van harte welkom om de app vrij te gebruiken; je mag het alleen niet kopiëren, herdistribueren of verkopen.
+U bent van harte welkom om de app vrij te gebruiken. Componenten van eigen winkelversies mogen niet worden gekopieerd, opnieuw gedistribueerd of verkocht, terwijl de FOSS-editie en de gebundelde open-sourcebibliotheken onderworpen zijn aan hun respectievelijke licenties (zoals GPL-3.0 en LGPL-2.1+).
 </string>
 
     <string name="tc_s7_body">
@@ -388,7 +388,7 @@ Gebruik de app alleen voor legale doeleinden. Bewaar, deel of verspreid geen ill
 Gebruik Extern beheer niet om zonder toestemming toegang te krijgen tot het apparaat van iemand anders.
 </item>
         <item>
-Probeer de app niet te reverse-engineeren, decompileren of ermee te knoeien.
+Probeer de app niet te reverse-engineeren, decompileren of ermee te knoeien, behalve voor zover toegestaan ​​door de toepasselijke wetgeving of door de licenties van open-sourcecomponenten (zoals LGPL/GPL-bibliotheken) voor het debuggen of wijzigen van die bibliotheken.
 </item>
         <item>
 Beheer uw geïndexeerde records op verantwoorde wijze: u kunt op elk gewenst moment records verwijderen of specifieke schijven negeren via Instellingen -&gt; Storage Indexer.
@@ -546,6 +546,33 @@ libnfs (sahlberg/libnfs) — native NFS-clientbibliotheek die NFSv2, NFSv3 en NF
 </item>
         <item>
 LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — native camera RAW en Adobe DNG-beelddecoderingsbibliotheek. (CDDL-1.0 / LGPL-2.1)
+</item>
+        <item>
+libmpv 0.41.0 (mpv-player/mpv) — video-afspeelengine gebouwd met -Dgpl=false en dynamisch gekoppeld. (LGPL-2.1-of hoger)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) — draagbare ASS/SSA ondertitel renderer. (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) — bibliotheken voor het decoderen en thumbnailen van multimedia gebouwd met --disable-gpl --disable-nonfree. (LGPL-2.1-of hoger)
+</item>
+        <item>
+libplacebo 7.351.0 (videolan/libplacebo) — GPU-videorendering en shader-bibliotheek statisch gekoppeld aan libmpv. (LGPL-2.1-of hoger)
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org) - bibliotheek voor lettertypeweergave statisch gekoppeld aan libass. (FTL)
+</item>
+        <item>
+FriBidi 1.0.16 (fribidi/fribidi) - Unicode bidirectionele algoritmebibliotheek statisch gekoppeld aan libass. (LGPL-2.1-of hoger)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz/harfbuzz) — tekstvormende bibliotheek statisch gekoppeld aan libass. (MIT)
+</item>
+        <item>
+shaderc / glslang / SPIRV-Tools 2024.1 (google/shaderc) - Vulkan shader-compiler statisch gekoppeld aan libmpv. (Apache-2.0 / BSD-3-clausule)
+</item>
+        <item>
+fast_float 8.0.0 (fastfloat/fast_float) - alleen-header nummerparseringsbibliotheek gebruikt door libplacebo. (Apache-2.0/MIT)
 </item>
         <item>
 Apache MINA SSHD (org.apache.sshd) - uitgebreide SSHD core-, SFTP- en SCP-clientbibliotheek voor veilige toegang tot netwerkshares en hosting. (Apache-2.0)

@@ -73,7 +73,9 @@ support@kilowatch.co.za
 
     <string name="tc_s5_body">Do prawidłowego działania aplikacja wymaga określonych uprawnień systemu Android. Poniżej wyjaśniamy dokładnie, do czego służy każde z nich.</string>
 
-    <string name="tc_s6_body">Możesz swobodnie korzystać z aplikacji, jednak nie masz prawa jej kopiować, rozpowszechniać ani sprzedawać.</string>
+    <string name="tc_s6_body">
+Możesz swobodnie korzystać z aplikacji. Zastrzeżonych komponentów wersji Store nie można kopiować, redystrybuować ani sprzedawać, natomiast edycja FOSS i dołączone biblioteki open source podlegają odpowiednim licencjom (takim jak GPL-3.0 i LGPL-2.1+).
+</string>
 
     <string name="tc_s7_body">Aplikacja powstała z wykorzystaniem znakomitych projektów open-source. Każdy z nich podlega własnej licencji — pełny tekst licencji dla każdej biblioteki można przeczytać w aplikacji w sekcji Ustawienia → Informacje prawne → Licencje Open Source.</string>
 
@@ -153,22 +155,54 @@ support@kilowatch.co.za
 
     <!-- Responsibilities list (Section 4) -->
     <string-array name="tc_responsibilities">
-        <item>Twórz regularne kopie zapasowe ważnych plików przed wykonywaniem operacji masowych.</item>
-        <item>Przechowuj swój kod PIN Sejfu oraz kod odzyskiwania w bezpiecznym miejscu — nie możemy ich dla Ciebie odzyskać.</item>
-        <item>Zachowaj swój kod PIN w tajemnicy. Każdy, kto go zna, może uzyskać dostęp do Twojego Sejfu.</item>
-        <item>Chroń swoje dane logowania do udziałów sieciowych — są one przechowywane lokalnie na urządzeniu.</item>
-        <item>Dokładnie sprawdzaj ścieżki zdalne w funkcji Synchronizacji folderów — synchronizacja z niewłaściwym folderem sieciowym może nadpisać istniejące pliki.</item>
-        <item>Zachowaj ostrożność podczas usuwania aplikacji systemowych na podstawie zaleceń debloat.</item>
-        <item>Łącz się przez Terminal ADB wyłącznie z urządzeniami, których jesteś właścicielem lub do których masz wyraźne pozwolenie na dostęp. Nie używaj Terminala ADB do uzyskiwania nieautoryzowanego dostępu do jakichkolwiek urządzeń.</item>
-        <item>Zachowuj w tajemnicy wszelkie kody PIN parowania ADB, Porter, Shizuku lub Shevery — udostępniaj je wyłącznie osobom, którym ufasz w zakresie dostępu do urządzenia.</item>
-        <item>Zabezpiecz menedżera Porter, Shizuku lub Shevery — przyznanie aplikacji UFM podwyższonego dostępu za pośrednictwem któregokolwiek z tych menedżerów daje jej kontrolę nad chronionymi plikami. Przyznawaj ten dostęp tylko wtedy, gdy ufasz aplikacji.</item>
-        <item>Zachowaj szczególną ostrożność, gdy aktywny jest dostęp Root — nigdy nie usuwaj ani nie modyfikuj plików systemowych, chyba że rozumiesz konsekwencje dla systemu operacyjnego urządzenia.</item>
-        <item>Korzystaj z aplikacji wyłącznie w celach zgodnych z prawem. Nie przechowuj, nie udostępniaj ani nie rozpowszechniaj nielegalnych treści.</item>
-        <item>Nie używaj funkcji Zdalnego zarządzania do uzyskiwania dostępu do urządzenia innej osoby bez jej zgody.</item>
-        <item>Nie podejmuj prób inżynierii wstecznej, dekompilacji ani ingerencji w kod aplikacji.</item>
-        <item>Zarządzaj zindeksowanymi rekordami w sposób odpowiedzialny — w dowolnym momencie możesz usunąć rekordy lub wykluczyć określone dyski w menu Ustawienia -> Indeksator pamięci.</item>
-        <item>Weryfikuj autentyczność i bezpieczeństwo wszelkich plików APK przed ich zainstalowaniem.</item>
-        <item>Nie używaj Menedżera pobierania, silnika BitTorrent ani modułu przesyłania strumieniowego HTTP do pobierania, udostępniania, przesyłania ani ułatwiania naruszania praw autorskich bez zgody właściciela praw. Ponosisz wyłączną odpowiedzialność za pobierane treści.</item>
+        <item>
+Przed wykonaniem operacji masowych regularnie twórz kopie zapasowe ważnych plików.
+</item>
+        <item>
+Przechowuj swój PIN Vault i kod odzyskiwania w bezpiecznym miejscu — nie możemy ich odzyskać.
+</item>
+        <item>
+Zachowaj swój PIN w tajemnicy. Każdy, kto go zna, może uzyskać dostęp do Twojego skarbca.
+</item>
+        <item>
+Dbaj o bezpieczeństwo danych logowania do udziału sieciowego — są one przechowywane lokalnie na Twoim urządzeniu.
+</item>
+        <item>
+Dokładnie przejrzyj ścieżki zdalne synchronizacji folderów — synchronizacja z nieprawidłowym folderem sieciowym może spowodować nadpisanie istniejących plików.
+</item>
+        <item>
+Zachowaj ostrożność podczas usuwania aplikacji systemowych w oparciu o zalecenia debloat.
+</item>
+        <item>
+Łącz się za pośrednictwem terminala ADB tylko z urządzeniami, które posiadasz lub masz wyraźne pozwolenie na dostęp. Nie używaj terminala ADB w celu uzyskania nieautoryzowanego dostępu do dowolnego urządzenia.
+</item>
+        <item>
+Zachowaj prywatność wszelkich kodów PIN do parowania ADB, Portera, Shizuku lub Shevery — udostępniaj je tylko osobom, którym ufasz, że mają dostęp do Twojego urządzenia.
+</item>
+        <item>
+Zabezpiecz swojego menedżera Porter, Shizuku lub Shevery — przyznanie UFM podwyższonego dostępu za pośrednictwem dowolnego z tych menedżerów daje mu władzę nad plikami zastrzeżonymi. Przyznaj ten dostęp tylko wtedy, gdy ufasz aplikacji.
+</item>
+        <item>
+Zachowaj szczególną ostrożność, gdy dostęp do roota jest aktywny — nigdy nie usuwaj ani nie modyfikuj plików systemowych, chyba że rozumiesz konsekwencje dla systemu operacyjnego urządzenia.
+</item>
+        <item>
+Korzystaj z aplikacji wyłącznie w celach zgodnych z prawem. Nie przechowuj, nie udostępniaj ani nie rozpowszechniaj nielegalnych treści.
+</item>
+        <item>
+Nie używaj Zarządzania zdalnego do uzyskiwania dostępu do urządzenia innej osoby bez jej zgody.
+</item>
+        <item>
+Nie próbuj odtwarzać kodu źródłowego, dekompilować ani modyfikować aplikacji, z wyjątkiem zakresu dozwolonego przez obowiązujące prawo lub licencje komponentów typu open source (takich jak biblioteki LGPL/GPL) w celu debugowania lub modyfikowania tych bibliotek.
+</item>
+        <item>
+Zarządzaj odpowiedzialnie indeksowanymi rekordami — w dowolnym momencie możesz usunąć rekordy lub zignorować określone dyski, wybierając Ustawienia -&gt; Indeksator przechowywania.
+</item>
+        <item>
+Przed zainstalowaniem sprawdź autentyczność i bezpieczeństwo plików APK.
+</item>
+        <item>
+Nie używaj Menedżera pobierania, silnika BitTorrent ani streamera HTTP do pobierania, udostępniania, przesyłania lub ułatwiania naruszania materiałów chronionych prawem autorskim bez zezwolenia właściciela praw autorskich. Przyjmujesz wyłączną odpowiedzialność za pobrane treści.
+</item>
     </string-array>
 
     <!-- Permissions table (Section 5) — label|detail pairs -->
@@ -240,6 +274,33 @@ libnfs (sahlberg/libnfs) — natywna biblioteka klienta NFS obsługująca NFSv2,
 LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — natywna biblioteka dekodowania obrazów RAW i Adobe DNG z aparatu. (CDDL-1.0 / LGPL-2.1)
 </item>
         <item>
+libmpv 0.41.0 (mpv-player/mpv) — silnik odtwarzania wideo zbudowany z opcją -Dgpl=false i dynamicznie połączony. (LGPL-2.1 lub nowszy)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) — przenośny renderer napisów ASS/SSA. (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) — biblioteki dekodowania multimediów i miniatur zbudowane za pomocą --disable-gpl --disable-nonfree. (LGPL-2.1 lub nowszy)
+</item>
+        <item>
+libplacebo 7.351.0 (videolan/libplacebo) — biblioteka renderowania wideo na GPU i biblioteka shaderów statycznie połączona z libmpv. (LGPL-2.1 lub nowszy)
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org) — biblioteka renderowania czcionek statycznie połączona z libassem. (FTL)
+</item>
+        <item>
+FriBidi 1.0.16 (fribidi/fribidi) — biblioteka dwukierunkowych algorytmów Unicode statycznie połączona z libassem. (LGPL-2.1 lub nowszy)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz/harfbuzz) — biblioteka do kształtowania tekstu statycznie połączona z libassem. (MIT)
+</item>
+        <item>
+shaderc / glslang / SPIRV-Tools 2024.1 (google/shaderc) — kompilator modułu cieniującego Vulkan statycznie połączony z biblioteką libmpv. (klauzula Apache-2.0 / BSD-3)
+</item>
+        <item>
+fast_float 8.0.0 (fastfloat/fast_float) — biblioteka do analizowania liczb zawierająca tylko nagłówki, używana przez libplacebo. (Apache-2.0 / MIT)
+</item>
+        <item>
 Apache MINA SSHD (org.apache.sshd) — kompleksowa biblioteka klientów SSHD core, SFTP i SCP zapewniająca bezpieczny dostęp do udziałów sieciowych i hosting. (Apache-2.0)
 </item>
         <item>
@@ -252,7 +313,7 @@ Apache POI — biblioteka przetwarzania dokumentów do przeglądania plików biu
 Firebase Analytics — platforma analityczna Google, która pomaga nam zrozumieć sposób korzystania z aplikacji. (Apache-2.0)
 </item>
         <item>
-Biblioteki AndroidX (w tym Leanback dla Android TV) — komponenty Google Jetpack do tworzenia nowoczesnych systemów Android. (Apache-2.0)
+Biblioteki AndroidX (w tym Leanback dla Android TV) — komponenty Google Jetpack do nowoczesnego programowania na Androidzie. (Apache-2.0)
 </item>
         <item>
 Material Design Components — biblioteka interfejsu użytkownika Google zapewniająca przejrzysty i spójny interfejs. (Apache-2.0)

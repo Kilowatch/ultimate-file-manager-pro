@@ -150,7 +150,7 @@ La aplicación solicita ciertos permisos de Android para funcionar correctamente
 </string>
 
     <string name="tc_s6_body">
-Puedes usar la aplicación libremente; simplemente no tienes permiso para copiarla, redistribuirla ni venderla.
+Puedes utilizar la aplicación libremente. Los componentes propietarios de la edición de tienda no se pueden copiar, redistribuir ni vender, mientras que la edición FOSS y las bibliotecas de código abierto incluidas se rigen por sus respectivas licencias (como GPL-3.0 y LGPL-2.1+).
 </string>
 
     <string name="tc_s7_body">
@@ -388,7 +388,7 @@ Utilice la aplicación únicamente para fines legales. No almacene, comparta ni 
 No utilices la Gestión remota para acceder al dispositivo de otra persona sin su permiso.
 </item>
         <item>
-No intente realizar ingeniería inversa, descompilar ni alterar la aplicación.
+No intente realizar ingeniería inversa, descompilar ni alterar la aplicación, excepto en la medida permitida por la ley aplicable o por las licencias de componentes de código abierto (como las bibliotecas LGPL/GPL) para depurar o modificar esas bibliotecas.
 </item>
         <item>
 Administre sus registros indexados de manera responsable: puede eliminar registros o ignorar unidades específicas en cualquier momento a través de Configuración -&gt; Indexador de almacenamiento.
@@ -548,6 +548,33 @@ libnfs (sahlberg/libnfs): biblioteca cliente NFS nativa que admite NFSv2, NFSv3 
 LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3): biblioteca nativa de decodificación de imágenes RAW de cámara y Adobe DNG. (CDDL-1.0 / LGPL-2.1)
 </item>
         <item>
+libmpv 0.41.0 (mpv-player/mpv): motor de reproducción de video creado con -Dgpl=false y vinculado dinámicamente. (LGPL-2.1 o posterior)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) — renderizador de subtítulos ASS/SSA portátil. (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org): bibliotecas de miniaturas y decodificación multimedia creadas con --disable-gpl --disable-nonfree. (LGPL-2.1 o posterior)
+</item>
+        <item>
+libplacebo 7.351.0 (videolan/libplacebo): renderización de vídeo GPU y biblioteca de sombreadores vinculados estáticamente a libmpv. (LGPL-2.1 o posterior)
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org): biblioteca de representación de fuentes vinculada estáticamente a libass. (FTL)
+</item>
+        <item>
+FriBidi 1.0.16 (fribidi/fribidi): biblioteca de algoritmos bidireccionales Unicode vinculada estáticamente a libass. (LGPL-2.1 o posterior)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz/harfbuzz): biblioteca de configuración de texto vinculada estáticamente a libass. (MIT)
+</item>
+        <item>
+shaderc / glslang / SPIRV-Tools 2024.1 (google/shaderc): compilador de sombreadores Vulkan vinculado estáticamente a libmpv. (Cláusula Apache-2.0 / BSD-3)
+</item>
+        <item>
+fast_float 8.0.0 (fastfloat/fast_float): biblioteca de análisis de números de solo encabezado utilizada por libplacebo. (Apache-2.0/MIT)
+</item>
+        <item>
 Apache MINA SSHD (org.apache.sshd): biblioteca completa de cliente SSHD core, SFTP y SCP para alojamiento y acceso seguro a recursos compartidos de red. (Apache-2.0)
 </item>
         <item>
@@ -563,7 +590,7 @@ Firebase Analytics: la plataforma de análisis de Google que nos ayuda a compren
 Bibliotecas AndroidX (incluido Leanback para Android TV): componentes Jetpack de Google para el desarrollo moderno de Android. (Apache-2.0)
 </item>
         <item>
-Componentes de Material Design: biblioteca de interfaz de usuario de Google para una interfaz limpia y coherente. (Apache-2.0)
+Componentes de Material Design: biblioteca de interfaz de usuario de Google para una interfaz limpia y consistente. (Apache-2.0)
 </item>
         <item>
 Biblioteca de persistencia de habitaciones: capa de abstracción SQLite para indexación de metadatos locales. (Apache-2.0)
@@ -632,7 +659,7 @@ ViewPager2: biblioteca de Android para deslizarse entre fragmentos y diseños. (
 Lottie (com.airbnb.android:lottie) v6.3.0: biblioteca de animación para renderizar animaciones de Adobe After Effects de forma nativa en Android, utilizada para animaciones de UI fluidas en toda la aplicación. (Apache-2.0)
 </item>
         <item>
-Balloon (com.github.skydoves:balloon) v1.7.6: biblioteca ligera de información sobre herramientas de Android y punteros direccionales utilizada para guías de interfaz de usuario interactivas. (Apache-2.0)
+Balloon (com.github.skydoves:balloon) v1.7.6: información sobre herramientas ligera de Android y biblioteca de punteros direccionales que se utilizan para guías de interfaz de usuario interactivas. (Apache-2.0)
 </item>
         <item>
 BlurView (com.github.Dimezis:BlurView) v4.0.0: biblioteca de desenfoque de fondo acelerada por hardware en tiempo real utilizada para barras flotantes de vidrio esmerilado. (Apache-2.0)
@@ -641,7 +668,7 @@ BlurView (com.github.Dimezis:BlurView) v4.0.0: biblioteca de desenfoque de fondo
 Ktor (io.ktor): marco web liviano utilizado para alimentar el servidor de archivos local. (Apache-2.0)
 </item>
         <item>
-PDFBox-Android (com.tom-roush:pdfbox-android): biblioteca para renderizar y visualizar documentos PDF de forma nativa. (Apache-2.0)
+PDFBox-Android (com.tom-roush:pdfbox-android): biblioteca para renderizar y ver documentos PDF de forma nativa. (Apache-2.0)
 </item>
         <item>
 ExoPlayer / Media3 (androidx.media3): reproductor multimedia avanzado para una reproducción sólida de vídeo y audio. (Apache-2.0)

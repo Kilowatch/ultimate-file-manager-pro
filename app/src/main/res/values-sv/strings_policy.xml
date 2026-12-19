@@ -150,7 +150,7 @@ Appen begär vissa Android-behörigheter för att fungera korrekt. Här är exak
 </string>
 
     <string name="tc_s6_body">
-Du är välkommen att använda appen fritt; du får helt enkelt inte kopiera, omdistribuera eller sälja den.
+Du är välkommen att använda appen fritt. Proprietära butiksversionskomponenter får inte kopieras, omdistribueras eller säljas, medan FOSS-utgåvan och medföljande öppen källkodsbibliotek styrs av sina respektive licenser (som GPL-3.0 och LGPL-2.1+).
 </string>
 
     <string name="tc_s7_body">
@@ -376,7 +376,7 @@ Anslut endast via ADB Terminal till enheter du äger eller har uttrycklig behör
 Håll alla ADB-, Porter-, Shizuku- eller Shevery-PIN-koder privata – dela dessa endast med personer som du litar på har tillgång till din enhet.
 </item>
         <item>
-Säkra din Porter, Shizuku eller Shevery Manager – genom att ge UFM förhöjd åtkomst via någon av dessa managers får den makt över begränsade filer. Ge endast denna åtkomst om du litar på appen.
+Säkra din Porter, Shizuku eller Shevery Manager – genom att ge UFM förhöjd åtkomst via någon av dessa hanterare får den makt över begränsade filer. Ge endast denna åtkomst om du litar på appen.
 </item>
         <item>
 Iaktta extrem försiktighet när Root Access är aktiv – ta aldrig bort eller ändra systemfiler om du inte förstår konsekvenserna för enhetens operativsystem.
@@ -388,7 +388,7 @@ Använd endast appen för lagliga ändamål. Lagra, dela eller distribuera inte 
 Använd inte fjärrhantering för att komma åt en annan persons enhet utan deras tillåtelse.
 </item>
         <item>
-Försök inte att bakåtkonstruera, dekompilera eller manipulera appen.
+Försök inte att bakåtkonstruera, dekompilera eller manipulera appen, förutom i den utsträckning det är tillåtet enligt tillämplig lag eller licenserna för komponenter med öppen källkod (som LGPL/GPL-bibliotek) för felsökning eller modifiering av dessa bibliotek.
 </item>
         <item>
 Hantera dina indexerade poster på ett ansvarsfullt sätt - du kan ta bort poster eller ignorera specifika enheter när som helst via Inställningar -&gt; Lagringsindexerare.
@@ -548,6 +548,33 @@ libnfs (sahlberg/libnfs) — inbyggt NFS-klientbibliotek som stöder NFSv2, NFSv
 LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — inbyggt kamera RAW och Adobe DNG-bildavkodningsbibliotek. (CDDL-1.0 / LGPL-2.1)
 </item>
         <item>
+libmpv 0.41.0 (mpv-spelare/mpv) — videouppspelningsmotor byggd med -Dgpl=false och dynamiskt länkad. (LGPL-2.1 eller senare)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) — bärbar ASS/SSA-undertextrenderare. (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) — multimediaavkodnings- och miniatyrbibliotek byggda med --disable-gpl --disable-nonfree. (LGPL-2.1 eller senare)
+</item>
+        <item>
+libplacebo 7.351.0 (videolan/libplacebo) — GPU-videorendering och shader-bibliotek statiskt länkat till libmpv. (LGPL-2.1 eller senare)
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org) — teckensnittsrenderingsbibliotek statiskt länkat till libass. (FTL)
+</item>
+        <item>
+FriBidi 1.0.16 (fribidi/fribidi) — Unicode dubbelriktad algoritmbibliotek statiskt länkat till libass. (LGPL-2.1 eller senare)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz/harfbuzz) — textformningsbibliotek statiskt länkat till libass. (MIT)
+</item>
+        <item>
+shaderc / glslang / SPIRV-Tools 2024.1 (google/shaderc) — Vulkan shader-kompilator statiskt länkad till libmpv. (Apache-2.0 / BSD-3-klausul)
+</item>
+        <item>
+fast_float 8.0.0 (fastfloat/fast_float) — nummerparsningsbibliotek för endast rubriker som används av libplacebo. (Apache-2.0 / MIT)
+</item>
+        <item>
 Apache MINA SSHD (org.apache.sshd) — omfattande SSHD-kärna-, SFTP- och SCP-klientbibliotek för säker nätverksdelning och värdskap. (Apache-2.0)
 </item>
         <item>
@@ -653,7 +680,7 @@ Microsoft Authentication Library (MSAL) — hanterar OneDrive API-autentisering 
 OkHttp (com.squareup.okhttp3) — robust HTTP- och HTTP/2-klient för förfrågningar om molnlagringsnätverk. (Apache-2.0)
 </item>
         <item>
-Gson (com.google.code.gson) — JSON-behandlingsbibliotek som används för molnlagringsintegrering. (Apache-2.0)
+Gson (com.google.code.gson) — JSON-bearbetningsbibliotek som används för molnlagringsintegrering. (Apache-2.0)
 </item>
         <item>
 AndroidX Browser (androidx.browser) — Chrome Custom Tabs-stöd för Google Drive API-autentisering. (Apache-2.0)

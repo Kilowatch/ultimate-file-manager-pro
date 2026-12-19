@@ -50,7 +50,11 @@ screenshots/
 !docs/screenshots/
 # Amazon store files
 /Amazon/
-scripts/
+# Ignore internal Android helper scripts, but track the native media build scripts
+# required for LGPL corresponding source and reproducible builds.
+/scripts/*
+!/scripts/build_ffmpeg.sh
+!/scripts/build_mpv_android.sh
 server/
 URL/
 /Amazon Store/
@@ -176,7 +180,7 @@ UFM-Linux/dist/
 UFM-Linux/dist-ssr/
 UFM-Linux/src-tauri/gen/
 UFM-Linux/*.local
-# The blanket `scripts/` rule above targets Android helper scripts; keep the
+# The blanket `/scripts/*` rule above targets Android helper scripts; keep the
 # Linux companion release helpers tracked.
 !UFM-Linux/scripts/
 

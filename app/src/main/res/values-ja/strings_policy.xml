@@ -150,7 +150,7 @@ RCloneを介したクラウドドライブへの接続は、お客様の電話�
 </string>
 
     <string name="tc_s6_body">
-アプリは自由に使用していただいて構いませんが、コピー、再配布、販売は許可されていません。
+アプリはご自由にご利用ください。プロプライエタリなストア エディションのコンポーネントはコピー、再配布、販売することはできませんが、FOSS エディションおよびバンドルされているオープンソース ライブラリはそれぞれのライセンス (GPL-3.0 や LGPL-2.1+ など) によって管理されます。
 </string>
 
     <string name="tc_s7_body">
@@ -367,16 +367,16 @@ PIN は秘密にしておいてください。それを知っている人は誰�
 フォルダー同期のリモート パスを注意深く確認してください。間違ったネットワーク フォルダーに同期すると、既存のファイルが上書きされる可能性があります。
 </item>
         <item>
-デブロートの推奨事項に基づいてシステム アプリを削除する場合は注意してください。
+デブロートの推奨事項に基づいてシステム アプリを削除する場合は注意が必要です。
 </item>
         <item>
-ADB ターミナルを介して、自分が所有するデバイス、または明示的にアクセス許可を持っているデバイスにのみ接続してください。 ADB ターミナルを使用してデバイスに不正にアクセスしないでください。
+ADB ターミナル経由で接続するのは、自分が所有するデバイスか、明示的にアクセス許可を持っているデバイスのみです。 ADB ターミナルを使用してデバイスに不正にアクセスしないでください。
 </item>
         <item>
 ADB、Porter、Shizuku、または Shevery のペアリング PIN は非公開にしておきます。これらの PIN は、デバイスにアクセスできると信頼できる人とのみ共有してください。
 </item>
         <item>
-Porter、Shizuku、または Shevery Manager を保護します。これらのマネージャーのいずれかを介して UFM に昇格アクセスを許可すると、制限されたファイルに対する権限が与えられます。アプリを信頼する場合にのみ、このアクセスを許可してください。
+Porter、Shizuku、または Shevery Manager を保護します。これらのマネージャーのいずれかを介して UFM に昇格されたアクセスを許可すると、制限されたファイルに対する権限が与えられます。アプリを信頼する場合にのみ、このアクセスを許可してください。
 </item>
         <item>
 ルート アクセスがアクティブなときは細心の注意を払ってください。デバイスの OS への影響を理解していない限り、システム ファイルを削除したり変更したりしないでください。
@@ -388,7 +388,7 @@ Porter、Shizuku、または Shevery Manager を保護します。これらの�
 リモート管理を使用して、許可なく他人のデバイスにアクセスしないでください。
 </item>
         <item>
-アプリのリバース エンジニアリング、逆コンパイル、または改ざんを試みないでください。
+適用法またはオープンソース コンポーネント (LGPL/GPL ライブラリなど) のライセンスで許可されている範囲を除き、ライブラリのデバッグや変更を目的として、アプリのリバース エンジニアリング、逆コンパイル、または改ざんを試みないでください。
 </item>
         <item>
 インデックス付けされたレコードを責任を持って管理します。[設定] -&gt; [Storage Indexer] でいつでもレコードを削除したり、特定のドライブを無視したりできます。
@@ -397,7 +397,7 @@ Porter、Shizuku、または Shevery Manager を保護します。これらの�
 APK ファイルをインストールする前に、そのファイルの信頼性と安全性を確認してください。
 </item>
         <item>
-著作権所有者の許可なく、ダウンロード マネージャー、BitTorrent エンジン、または HTTP ストリーマーを使用して、著作権で保護されたマテリアルのダウンロード、共有、送信、または侵害を促進しないでください。ダウンロードしたコンテンツについては、お客様が単独で責任を負うものとします。
+著作権所有者の許可なしに、ダウンロード マネージャー、BitTorrent エンジン、または HTTP ストリーマーを使用して、著作権で保護されたマテリアルのダウンロード、共有、送信、または侵害を促進しないでください。ダウンロードしたコンテンツについては、お客様が単独で責任を負うものとします。
 </item>
     </string-array>
 
@@ -548,7 +548,34 @@ libnfs (sahlberg/libnfs) — NFSv2、NFSv3、および NFSv4 をサポートす�
 LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — ネイティブのカメラ RAW および Adob​​e DNG 画像デコード ライブラリ。 (CDDL-1.0 / LGPL-2.1)
 </item>
         <item>
-Apache MINA SSHD (org.apache.sshd) — comprehensive SSHD core, SFTP, and SCP client library for secure network share access and hosting. (Apache-2.0)
+libmpv 0.41.0 (mpv-player/mpv) — -Dgpl=false で構築され、動的にリンクされたビデオ再生エンジン。 (LGPL-2.1以降)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) — ポータブル ASS/SSA 字幕レンダラー。 (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) — --disable-gpl --disable-nonfree で構築されたマルチメディア デコードおよびサムネイル ライブラリ。 (LGPL-2.1以降)
+</item>
+        <item>
+libplacebo 7.351.0 (videolan/libplacebo) — libmpv に静的にリンクされた GPU ビデオ レンダリングおよびシェーダー ライブラリ。 (LGPL-2.1以降)
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org) — libass に静的にリンクされたフォント レンダリング ライブラリ。 (FTL)
+</item>
+        <item>
+FriBidi 1.0.16 (fribidi/fribidi) — libass に静的にリンクされた Unicode 双方向アルゴリズム ライブラリ。 (LGPL-2.1以降)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz/harfbuzz) — libass に静的にリンクされたテキスト整形ライブラリ。 (マサチューセッツ工科大学)
+</item>
+        <item>
+shaderc / glslang / SPIRV-Tools 2024.1 (google/shaderc) — libmpv に静的にリンクされた Vulkan シェーダ コンパイラ。 (Apache-2.0 / BSD-3-Clause)
+</item>
+        <item>
+fast_float 8.0.0 (fastfloat/fast_float) — libplacebo によって使用されるヘッダーのみの数値解析ライブラリ。 (Apache-2.0 / MIT)
+</item>
+        <item>
+Apache MINA SSHD (org.apache.sshd) — 安全なネットワーク共有アクセスとホスティングのための包括的な SSHD コア、SFTP、および SCP クライアント ライブラリ。 (Apache-2.0)
 </item>
         <item>
 Apache FtpServer (org.apache.ftpserver) — 100% 純粋な Java FTP サーバー。 (Apache-2.0)
@@ -605,7 +632,7 @@ SLF4J Android (uk.uuid.slf4j:slf4j-android) — SSHD ライブラリで使用さ
 BouncyCastle (org.bouncycastle) — RSA/EdDSA キーペア生成および X.509 証明書作成用の暗号化ライブラリ。バージョン1.83。 (MIT スタイルのライセンス)
 </item>
         <item>
-Google Play Billing Library — オプションのアプリ内チップ購入を処理します。 Google Play のプライバシー ポリシーによって管理されます。 (Apache-2.0)
+Google Play Billing Library — オプションのアプリ内チップ購入を処理します。 Google Play のプライバシー ポリシーが適用されます。 (Apache-2.0)
 </item>
         <item>
 Google Play レビュー ライブラリ — アプリのアプリ内評価とレビュー機能を強化します。 (Apache-2.0)
@@ -638,7 +665,7 @@ Balloon (com.github.skydoves:balloon) v1.7.6 — インタラクティブ UI ガ
 BlurView (com.github.Dimezis:BlurView) v4.0.0 — 曇りガラスのフローティング バーに使用される、リアルタイムのハードウェア アクセラレーションによる背景ブラー ライブラリ。 (Apache-2.0)
 </item>
         <item>
-Ktor (io.ktor) — ローカル ファイル サーバーを強化するために使用される軽量の Web フレームワーク。 (Apache-2.0)
+Ktor (io.ktor) — lightweight web framework used to power the local File Server. (Apache-2.0)
 </item>
         <item>
 PDFBox-Android (com.tom-roush:pdfbox-android) — PDF ドキュメントをネイティブにレンダリングおよび表示するためのライブラリ。 (Apache-2.0)
@@ -650,7 +677,7 @@ ExoPlayer / Media3 (androidx.media3) — 堅牢なビデオとオーディオの
 Microsoft Authentication Library (MSAL) — OneDrive API 認証をネイティブに処理します。 (マサチューセッツ工科大学)
 </item>
         <item>
-OkHttp (com.squareup.okhttp3) — クラウド ストレージ ネットワーク リクエスト用の堅牢な HTTP および HTTP/2 クライアント。 (Apache-2.0)
+OkHttp (com.squareup.okhttp3) — robust HTTP &amp; HTTP/2 client for cloud storage network requests. (Apache-2.0)
 </item>
         <item>
 Gson (com.google.code.gson) — クラウド ストレージの統合に使用される JSON 処理ライブラリ。 (Apache-2.0)

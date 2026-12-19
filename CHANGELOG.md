@@ -24,10 +24,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Reset `trackFallbackState` on `performEngineSwitch()` and applied renderer settings before `attachSurface()` in `UFMPlayerActivity` and `TwinWindowPlayerFragment` so switching **MPV ↔ Standard** repeatedly works cleanly without error dialogs.
 
 ### Changed
+- **MPV & Native Media Open-Source License Compliance (`strings_policy.xml`, `values-*/strings_policy.xml`, `WEBSITE/UFM/UFMTerms.html`, `WEBSITE/UFMTerms.html`, `LicensesActivity`, `licenses.json`, `build_mpv_android.sh`, `build_ffmpeg.sh`, `README.md`)**:
+  - Updated `tc_responsibilities` and `tc_s6_body` (plus both website `UFMTerms.html` files) to carve out LGPL/GPL reverse-engineering, debugging, and open-source redistribution rights instead of a blanket prohibition.
+  - Added `libmpv`, `libass`, `FFmpeg`, `libplacebo`, `FreeType`, `FriBidi`, `HarfBuzz`, `shaderc / glslang / SPIRV-Tools`, and `fast_float` to `tc_opensource`, and removed modified `tc_s6_body`, `tc_responsibilities`, and `tc_opensource` keys from all 18 non-English `strings_policy.xml` files.
+  - Moved manual native/static library attributions out of Gradle-overwritten `licenses.json` into `licenses_manual.json` and updated `LicensesActivity` to merge both files with deduplication and expanded fallback entries (including `shaderc`, `fast_float`, `LibRaw`, and `libnfs`).
+  - Updated `scripts/build_mpv_android.sh` to emit `app/src/main/jniLibs/mpv_build_manifest.txt` with versions, `-Dgpl=false`, NDK version, and SHA-256 checksums, and updated `scripts/build_ffmpeg.sh` to remove `${prefix}/share`.
 - **Custom Minimum Size Units (`DuplicateCleanerUiHelper`, `dialog_duplicate_custom_size_tv.xml`, `strings.xml`, `DuplicateEnhancementsTest`)** (Issue #90):
   - Replaced **TB** with **KB** in the Custom Minimum Size dialog across Storage Analyzer and Folder Duplicate Finder (units: **KB**, **MB**, **GB** with **MB** default on both Mobile and Android TV), removed obsolete `dup_custom_size_unit_tb` from 18 non-English locale files, and added pure-Kotlin base-1024 chip label formatting (`0.5 MB` → `>= 512 KB`) with rounding carryover promotion.
 
+### Removed
+- **Unused FFmpeg Example Sources (`app/src/main/jniLibs/arm64-v8a/share/`, `app/src/main/jniLibs/armeabi-v7a/share/`)**:
+  - Deleted unused `share/ffmpeg/examples/` C source files checked into both ABI `jniLibs` folders.
+
 ### Added
+- **Third-Party Native Library Notices (`THIRD_PARTY_NOTICES.md`, `app/src/main/res/raw/licenses_manual.json`)**:
+  - Added `THIRD_PARTY_NOTICES.md` documenting versions, licenses, linking models, build scripts, local inline patches (`mpv-0.41.0/misc/jni.c` and `libplacebo-7.351.0/src/vulkan/utils_gen.py`), and LGPLv2.1 §6 relinking instructions, linked from `README.md`.
 - **Onboarding Wizard — UFM Media Player Engine Step (`OnboardingMediaPlayerActivity`, `BaseOnboardingStepActivity`, `OnboardingAppLockActivity`, `OnboardingDiagnosticsActivity`, `activity_onboarding_media_player.xml`, `activity_onboarding_media_player_tv.xml`, `AndroidManifest.xml`, `strings.xml`)**:
   - Added a new **UFM Media Player** step (raw Step 11, after Index Indicator and before App Lock / Diagnostics) to the Quick Setup wizard on both Mobile and Android TV, letting users select **Standard Player** (default) or **MPV Player** using modern glass option cards with `✓ Selected` badges and TV D-pad focus compliance (`TvFocusHelper`).
   - Displays clear guidance recommending **Standard Player** when unsure, shows a prominent amber compatibility warning (`accessibilityLiveRegion="polite"`) when **MPV Player** is selected explaining that unsupported devices will experience video lag and playback issues, and explains where to change the setting later (**Settings → Media & Player Settings**).

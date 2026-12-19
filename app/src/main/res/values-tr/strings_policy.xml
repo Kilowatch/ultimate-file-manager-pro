@@ -150,7 +150,7 @@ Uygulama, düzgün çalışmak için belirli Android izinleri ister. İşte her 
 </string>
 
     <string name="tc_s6_body">
-Uygulamayı özgürce kullanabilirsiniz; ancak kopyalamaya, yeniden dağıtmaya veya satmaya izniniz yoktur.
+Uygulamayı özgürce kullanabilirsiniz. Tescilli mağaza sürümü bileşenleri kopyalanamaz, yeniden dağıtılamaz veya satılamaz; FOSS sürümü ve paket halindeki açık kaynak kitaplıklar ise ilgili lisanslara (GPL-3.0 ve LGPL-2.1+ gibi) tabidir.
 </string>
 
     <string name="tc_s7_body">
@@ -370,7 +370,7 @@ Klasör Senkronizasyonu uzak yollarınızı dikkatlice inceleyin; yanlış bir a
 Debloat önerilerine göre sistem uygulamalarını kaldırırken dikkatli olun.
 </item>
         <item>
-Yalnızca sahip olduğunuz veya erişim için açık izne sahip olduğunuz cihazlara ADB Terminali aracılığıyla bağlanın. ADB Terminalini herhangi bir cihaza yetkisiz erişim sağlamak için kullanmayın.
+Yalnızca sahip olduğunuz veya açık erişim iznine sahip olduğunuz cihazlara ADB Terminali aracılığıyla bağlanın. ADB Terminalini herhangi bir cihaza yetkisiz erişim sağlamak için kullanmayın.
 </item>
         <item>
 Tüm ADB, Porter, Shizuku veya Shevery eşleştirme PIN\'lerini gizli tutun; bunları yalnızca cihazınıza erişmesine güvendiğiniz kişilerle paylaşın.
@@ -382,13 +382,13 @@ Porter, Shizuku veya Shevery Manager\'ınızı güvence altına alın; bu yönet
 Kök Erişimi etkinken son derece dikkatli olun; cihazınızın işletim sistemi üzerindeki sonuçlarını anlamadığınız sürece sistem dosyalarını asla silmeyin veya değiştirmeyin.
 </item>
         <item>
-Uygulamayı yalnızca yasal amaçlarla kullanın. Yasa dışı içeriği saklamayın, paylaşmayın veya dağıtmayın.
+Uygulamayı yalnızca yasal amaçlarla kullanın. Yasadışı içeriği saklamayın, paylaşmayın veya dağıtmayın.
 </item>
         <item>
 Başka bir kişinin cihazına onun izni olmadan erişmek için Uzaktan Yönetim\'i kullanmayın.
 </item>
         <item>
-Uygulamada tersine mühendislik yapmaya, kaynak koda dönüştürmeye veya uygulamaya müdahale etmeye çalışmayın.
+Yürürlükteki yasaların veya açık kaynak bileşenlerin (LGPL/GPL kitaplıkları gibi) lisanslarının bu kitaplıklarda hata ayıklamak veya değiştirmek için izin verdiği durumlar dışında, uygulamada tersine mühendislik yapmaya, kaynak koda dönüştürmeye veya kurcalamaya çalışmayın.
 </item>
         <item>
 Dizine alınmış kayıtlarınızı sorumlu bir şekilde yönetin; Ayarlar -&gt; Depolama Dizini Oluşturucu aracılığıyla istediğiniz zaman kayıtları silebilir veya belirli sürücüleri yok sayabilirsiniz.
@@ -548,6 +548,33 @@ libnfs (sahlberg/libnfs) — NFSv2, NFSv3 ve NFSv4\'ü destekleyen yerel NFS ist
 LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — yerel kamera RAW ve Adobe DNG görüntü kod çözme kitaplığı. (CDDL-1.0 / LGPL-2.1)
 </item>
         <item>
+libmpv 0.41.0 (mpv-player/mpv) — -Dgpl=false ile oluşturulmuş ve dinamik olarak bağlanmış video oynatma motoru. (LGPL-2.1-veya üzeri)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) — taşınabilir ASS/SSA altyazı oluşturucu. (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) — --disable-gpl --disable-nonfree ile oluşturulmuş multimedya kod çözme ve küçük resim oluşturma kitaplıkları. (LGPL-2.1-veya üzeri)
+</item>
+        <item>
+libplacebo 7.351.0 (videolan/libplacebo) — libmpv\'ye statik olarak bağlanan GPU video oluşturma ve gölgelendirici kitaplığı. (LGPL-2.1-veya üzeri)
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org) — libass\'a statik olarak bağlı yazı tipi oluşturma kitaplığı. (FTL)
+</item>
+        <item>
+FriBidi 1.0.16 (fribidi/fribidi) — Libass\'a statik olarak bağlı tek kodlu çift yönlü algoritma kitaplığı. (LGPL-2.1-veya üzeri)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz/harfbuzz) — libass\'a statik olarak bağlı metin şekillendirme kütüphanesi. (MİT)
+</item>
+        <item>
+shaderc / glslang / SPIRV-Tools 2024.1 (google/shaderc) — Vulkan gölgelendirici derleyicisi libmpv\'ye statik olarak bağlı. (Apache-2.0 / BSD-3-Cümle)
+</item>
+        <item>
+fast_float 8.0.0 (fastfloat/fast_float) — libplacebo tarafından kullanılan yalnızca başlık sayı ayrıştırma kitaplığı. (Apache-2.0 / MİT)
+</item>
+        <item>
 Apache MINA SSHD (org.apache.sshd) — güvenli ağ paylaşımı erişimi ve barındırma için kapsamlı SSHD çekirdeği, SFTP ve SCP istemci kitaplığı. (Apache-2.0)
 </item>
         <item>
@@ -593,7 +620,7 @@ Concrypt Android (org.conscrypt:conscrypt-android) — Yerel Kablosuz Hata Ayık
 libsu (com.github.topjohnwu.libsu) — eksiksiz Android su kabuğu ve kök hizmet çözümü. (Apache-2.0)
 </item>
         <item>
-Apache MINA SSHD (org.apache.sshd) — güvenli ağ paylaşımı erişimi için kapsamlı SSHD çekirdeği, SFTP ve SCP istemci kitaplığı. (Apache-2.0)
+Apache MINA SSHD (org.apache.sshd) — güvenli ağ paylaşım erişimi için kapsamlı SSHD çekirdeği, SFTP ve SCP istemci kitaplığı. (Apache-2.0)
 </item>
         <item>
 Java için EdDSA (net.i2p.crypto:eddsa) — Ed25519 SSH anahtarları için EdDSA\'nın (Edwards eğrisi Dijital İmza Algoritması) uygulanması. (CC0-1.0)
@@ -635,7 +662,7 @@ Lottie (com.airbnb.android:lottie) v6.3.0 — Adobe After Effects animasyonları
 Balon (com.github.skydoves:balloon) v1.7.6 — Etkileşimli kullanıcı arayüzü kılavuzları için kullanılan hafif Android araç ipucu ve yön işaretçisi kitaplığı. (Apache-2.0)
 </item>
         <item>
-BlurView (com.github.Dimezis:BlurView) v4.0.0 — buzlu cam kayan çubuklar için kullanılan gerçek zamanlı donanım hızlandırmalı arka plan bulanıklaştırma kitaplığı. (Apache-2.0)
+BlurView (com.github.Dimezis:BlurView) v4.0.0 — real-time hardware-accelerated backdrop blur library used for frosted glass floating bars. (Apache-2.0)
 </item>
         <item>
 Ktor (io.ktor) — yerel Dosya Sunucusuna güç sağlamak için kullanılan hafif web çerçevesi. (Apache-2.0)
@@ -698,7 +725,7 @@ libplacebo 7.351.0 (code.videolan.org/videolan/libplacebo) — GPU ile hızland�
 FreeType 2.13.3 (freetype.org) — libass tarafından gömülü altyazı yazı tipleri için kullanılan yazı tipi oluşturma motoru. (FTL / GPL-2.0)
 </item>
         <item>
-FriBidi 1.0.16 (github.com/fribidi/fribidi) — libass tarafından RTL altyazıları için kullanılan Unicode Çift Yönlü Algoritma uygulaması. (LGPL-2.1-veya üzeri)
+FriBidi 1.0.16 (github.com/fribidi/fribidi) — Libass tarafından RTL altyazıları için kullanılan Unicode Çift Yönlü Algoritma uygulaması. (LGPL-2.1-veya üzeri)
 </item>
         <item>
 HarfBuzz 10.4.0 (harfbuzz.github.io) — Libass tarafından karmaşık altyazı komut dosyaları için kullanılan OpenType metin şekillendirme motoru. (MİT)

@@ -355,3 +355,5 @@ Support project development, ask questions, or connect with the community:
 ## 📄 License
 
 Ultimate File Manager Pro is licensed under the **GNU General Public License v3.0**. See the [LICENSE](LICENSE) file for complete details.
+
+For bundled native media, graphics, and network libraries (including `libmpv`, `libass`, `FFmpeg`, `libplacebo`, `FreeType`, `FriBidi`, `HarfBuzz`, `shaderc`, `fast_float`, `LibRaw`, and `libnfs`), exact build scripts, and local patches, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

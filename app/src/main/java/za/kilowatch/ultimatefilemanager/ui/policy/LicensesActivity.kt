@@ -157,36 +157,90 @@ class LicensesActivity : AppCompatActivity() {
 
     private data class LibInfo(val name: String, val version: String, val license: String, val url: String)
 
+    private fun parseLicenseArray(json: String): List<LibInfo> {
+        val arr = JSONArray(json)
+        return (0 until arr.length()).map { i ->
+            val obj = arr.getJSONObject(i)
+            val name = obj.optString("name").ifBlank { obj.optString("groupId") + ":" + obj.optString("artifactId") }
+            val version = obj.optString("version", "")
+            val spdx = obj.optJSONArray("spdxLicenses")?.let { spdxArr ->
+                (0 until spdxArr.length()).joinToString(", ") { j ->
+                    spdxArr.getJSONObject(j).optString("identifier", "")
+                }
+            } ?: obj.optJSONArray("unknownLicenses")?.let { ul ->
+                (0 until ul.length()).joinToString(", ") { j ->
+                    ul.getJSONObject(j).optString("name", "Unknown")
+                }
+            } ?: getString(R.string.see_project_page)
+            val url = obj.optJSONObject("scm")?.optString("url", "")
+                ?.ifBlank { obj.optString("scm", "") }
+                ?.ifBlank {
+                    obj.optJSONArray("spdxLicenses")?.optJSONObject(0)?.optString("url", "") ?: ""
+                } ?: obj.optString("scm", "").ifBlank {
+                obj.optJSONArray("spdxLicenses")?.optJSONObject(0)?.optString("url", "") ?: ""
+            }
+            LibInfo(name, version, spdx, url)
+        }
+    }
+
     private fun loadLibraries(): List<LibInfo> {
         return try {
             val rawId = resources.getIdentifier("licenses", "raw", packageName)
             if (rawId == 0) return staticFallback()
-            val json = resources.openRawResource(rawId).bufferedReader().readText()
-            val arr = JSONArray(json)
-            val list = (0 until arr.length()).map { i ->
-                val obj = arr.getJSONObject(i)
-                val name = obj.optString("name").ifBlank { obj.optString("groupId") + ":" + obj.optString("artifactId") }
-                val version = obj.optString("version", "")
-                val spdx = obj.optJSONArray("spdxLicenses")?.let { spdxArr ->
-                    (0 until spdxArr.length()).joinToString(", ") { j ->
-                        spdxArr.getJSONObject(j).optString("identifier", "")
+            val list = parseLicenseArray(
+                resources.openRawResource(rawId).bufferedReader().readText()
+            ).toMutableList()
+
+            // Merge manually maintained native/static library attributions kept separate from
+            // licenses.json so Gradle's cashapp/licensee task cannot overwrite them.
+            val manualRawId = resources.getIdentifier("licenses_manual", "raw", packageName)
+            if (manualRawId != 0) {
+                val seenNames = list.map { it.name.lowercase() }.toMutableSet()
+                val manualItems = parseLicenseArray(
+                    resources.openRawResource(manualRawId).bufferedReader().readText()
+                )
+                manualItems.forEach { entry ->
+                    if (seenNames.add(entry.name.lowercase())) {
+                        list.add(entry)
                     }
-                } ?: obj.optJSONArray("unknownLicenses")?.let { ul ->
-                    (0 until ul.length()).joinToString(", ") { j ->
-                        ul.getJSONObject(j).optString("name", "Unknown")
-                    }
-                } ?: getString(R.string.see_project_page)
-                val url = obj.optString("scm", "").ifBlank {
-                    obj.optJSONArray("spdxLicenses")?.optJSONObject(0)?.optString("url", "") ?: ""
                 }
-                LibInfo(name, version, spdx, url)
-            }.toMutableList()
+            }
 
             if (list.none { it.name.contains("rclone", ignoreCase = true) }) {
                 list.add(LibInfo(getString(R.string.add_online_storage_rclone), "1.75.0", "MIT", "https://github.com/rclone/rclone"))
             }
             if (list.none { it.name.contains("ffmpeg", ignoreCase = true) }) {
-                list.add(LibInfo(getString(R.string.ffmpeg_lgpl_build), "8.1.2", "LGPL-2.1", "https://ffmpeg.org"))
+                list.add(LibInfo(getString(R.string.ffmpeg_lgpl_build), "8.1.2", "LGPL-2.1-or-later", "https://ffmpeg.org/"))
+            }
+            if (list.none { it.name.contains("libmpv", ignoreCase = true) }) {
+                list.add(LibInfo("libmpv", "0.41.0", "LGPL-2.1-or-later", "https://github.com/mpv-player/mpv"))
+            }
+            if (list.none { it.name.contains("libass", ignoreCase = true) }) {
+                list.add(LibInfo("libass", "0.17.5", "ISC", "https://github.com/libass/libass"))
+            }
+            if (list.none { it.name.contains("libplacebo", ignoreCase = true) }) {
+                list.add(LibInfo("libplacebo", "7.351.0", "LGPL-2.1-or-later", "https://code.videolan.org/videolan/libplacebo"))
+            }
+            if (list.none { it.name.contains("freetype", ignoreCase = true) }) {
+                list.add(LibInfo("FreeType", "2.13.3", "FTL", "https://freetype.org/"))
+            }
+            if (list.none { it.name.contains("fribidi", ignoreCase = true) }) {
+                list.add(LibInfo("FriBidi", "1.0.16", "LGPL-2.1-or-later", "https://github.com/fribidi/fribidi"))
+            }
+            if (list.none { it.name.contains("harfbuzz", ignoreCase = true) }) {
+                list.add(LibInfo("HarfBuzz", "10.4.0", "MIT", "https://github.com/harfbuzz/harfbuzz"))
+            }
+            if (list.none { it.name.contains("shaderc", ignoreCase = true) }) {
+                list.add(LibInfo("shaderc / glslang / SPIRV-Tools", "2024.1", "Apache-2.0, BSD-3-Clause", "https://github.com/google/shaderc"))
+            }
+            if (list.none { it.name.contains("fast_float", ignoreCase = true) }) {
+                list.add(LibInfo("fast_float", "8.0.0", "Apache-2.0, MIT", "https://github.com/fastfloat/fast_float"))
+            }
+            if (list.none { it.name.contains("libraw", ignoreCase = true) }) {
+                list.add(LibInfo("LibRaw", "0.22.3", "CDDL-1.0, LGPL-2.1-or-later", "https://github.com/LibRaw/LibRaw"))
+            }
+            if (list.none { it.name.contains("libnfs", ignoreCase = true) }) {
+                list.add(LibInfo("libnfs", "", "LGPL-2.1-or-later, BSD-2-Clause", "https://github.com/sahlberg/libnfs"))
             }
             // The elevated-access stack is two artefacts with different licences, and the old
             // single entry conflated them: it named the Shizuku API coordinate but linked to the
@@ -251,7 +305,18 @@ class LicensesActivity : AppCompatActivity() {
         LibInfo(getString(R.string.apng4android_comgithubpenfeizhou), "3.0.0", "Apache-2.0", "https://github.com/penfeizhou/APNG4Android"),
         LibInfo("jxl-coder (io.github.awxkee:jxl-coder)", "2.5.2", "Apache-2.0 / BSD-3-Clause", "https://github.com/awxkee/jxl-coder-android"),
         LibInfo(getString(R.string.add_online_storage_rclone), "1.75.0", "MIT", "https://github.com/rclone/rclone"),
-        LibInfo(getString(R.string.ffmpeg_lgpl_build), "8.1.2", "LGPL-2.1", "https://ffmpeg.org"),
+        LibInfo(getString(R.string.ffmpeg_lgpl_build), "8.1.2", "LGPL-2.1-or-later", "https://ffmpeg.org/"),
+        LibInfo("libmpv", "0.41.0", "LGPL-2.1-or-later", "https://github.com/mpv-player/mpv"),
+        LibInfo("libass", "0.17.5", "ISC", "https://github.com/libass/libass"),
+        LibInfo("libplacebo", "7.351.0", "LGPL-2.1-or-later", "https://code.videolan.org/videolan/libplacebo"),
+        LibInfo("FreeType", "2.13.3", "FTL", "https://freetype.org/"),
+        LibInfo("FriBidi", "1.0.16", "LGPL-2.1-or-later", "https://github.com/fribidi/fribidi"),
+        LibInfo("HarfBuzz", "10.4.0", "MIT", "https://github.com/harfbuzz/harfbuzz"),
+        LibInfo("shaderc / glslang / SPIRV-Tools", "2024.1", "Apache-2.0, BSD-3-Clause", "https://github.com/google/shaderc"),
+        LibInfo("fast_float", "8.0.0", "Apache-2.0, MIT", "https://github.com/fastfloat/fast_float"),
+        LibInfo("LibRaw", "0.22.3", "CDDL-1.0, LGPL-2.1-or-later", "https://github.com/LibRaw/LibRaw"),
+        LibInfo("libnfs", "", "LGPL-2.1-or-later, BSD-2-Clause", "https://github.com/sahlberg/libnfs"),
+        LibInfo("Anime4K", "4.0.1", "MIT", "https://github.com/bloc97/Anime4K"),
         // Two artefacts, three licences — see the note in loadLibraries() above. The Porter SDK is
         // not a single licence: `client` is Apache-2.0 while `aidl`, `api`, `provider` and `shared`
         // are MIT. Kept as raw literals rather than string resources because these are proper

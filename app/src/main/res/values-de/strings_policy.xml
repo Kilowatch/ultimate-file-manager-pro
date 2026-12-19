@@ -150,7 +150,7 @@ Die App fordert bestimmte Android-Berechtigungen an, um ordnungsgemäß zu funkt
 </string>
 
     <string name="tc_s6_body">
-Sie können die App frei nutzen; Sie dürfen sie jedoch nicht kopieren, weiterverbreiten oder verkaufen.
+Sie können die App gerne frei nutzen. Proprietäre Store-Edition-Komponenten dürfen nicht kopiert, weitergegeben oder verkauft werden, während die FOSS-Edition und die gebündelten Open-Source-Bibliotheken ihren jeweiligen Lizenzen unterliegen (z. B. GPL-3.0 und LGPL-2.1+).
 </string>
 
     <string name="tc_s7_body">
@@ -370,7 +370,7 @@ Bewahren Sie Ihre Anmeldeinformationen für die Netzwerkfreigabe sicher auf – 
 Seien Sie vorsichtig, wenn Sie System-Apps basierend auf Debloat-Empfehlungen entfernen.
 </item>
         <item>
-Stellen Sie über das ADB-Terminal nur eine Verbindung zu Geräten her, die Sie besitzen oder für deren Zugriff Sie ausdrücklich berechtigt sind. Verwenden Sie das ADB-Terminal nicht, um sich unbefugten Zugriff auf ein Gerät zu verschaffen.
+Stellen Sie über das ADB-Terminal nur eine Verbindung zu Geräten her, die Sie besitzen oder für die Sie eine ausdrückliche Zugriffsberechtigung haben. Verwenden Sie das ADB-Terminal nicht, um sich unbefugten Zugriff auf ein Gerät zu verschaffen.
 </item>
         <item>
 Halten Sie alle ADB-, Porter-, Shizuku- oder Shevery-Pairing-PINs geheim – geben Sie diese nur an Personen weiter, denen Sie vertrauen, dass sie Zugriff auf Ihr Gerät haben.
@@ -388,7 +388,7 @@ Nutzen Sie die App nur für rechtmäßige Zwecke. Speichern, teilen oder verbrei
 Verwenden Sie die Fernverwaltung nicht, um ohne deren Erlaubnis auf das Gerät einer anderen Person zuzugreifen.
 </item>
         <item>
-Versuchen Sie nicht, die App zurückzuentwickeln, zu dekompilieren oder zu manipulieren.
+Versuchen Sie nicht, die App zurückzuentwickeln, zu dekompilieren oder zu manipulieren, es sei denn, dies ist durch geltendes Recht oder die Lizenzen von Open-Source-Komponenten (z. B. LGPL/GPL-Bibliotheken) zum Debuggen oder Ändern dieser Bibliotheken zulässig.
 </item>
         <item>
 Verwalten Sie Ihre indizierten Datensätze verantwortungsvoll – Sie können Datensätze jederzeit über Einstellungen -&gt; Speicherindexer löschen oder bestimmte Laufwerke ignorieren.
@@ -548,6 +548,33 @@ libnfs (sahlberg/libnfs) – native NFS-Client-Bibliothek, die NFSv2, NFSv3 und 
 LibRaw 0.22.3 (LibRaw/LibRaw – https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) – native Kamera-RAW- und Adobe DNG-Bilddekodierungsbibliothek. (CDDL-1.0 / LGPL-2.1)
 </item>
         <item>
+libmpv 0.41.0 (mpv-player/mpv) – Videowiedergabe-Engine, erstellt mit -Dgpl=false und dynamisch verknüpft. (LGPL-2.1 oder höher)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) – tragbarer ASS/SSA-Untertitel-Renderer. (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) – Multimedia-Dekodierungs- und Miniaturansichtsbibliotheken, erstellt mit --disable-gpl --disable-nonfree. (LGPL-2.1 oder höher)
+</item>
+        <item>
+libplacebo 7.351.0 (videolan/libplacebo) – GPU-Video-Rendering und Shader-Bibliothek, statisch mit libmpv verknüpft. (LGPL-2.1 oder höher)
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org) – Schriftart-Rendering-Bibliothek, statisch in libass verknüpft. (FTL)
+</item>
+        <item>
+FriBidi 1.0.16 (fribidi/fribidi) – Unicode-Bibliothek für bidirektionale Algorithmen, statisch in Libass verknüpft. (LGPL-2.1 oder höher)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz/harfbuzz) – Textgestaltungsbibliothek, die statisch mit libass verknüpft ist. (MIT)
+</item>
+        <item>
+Shaderc / glslang / SPIRV-Tools 2024.1 (google/shaderc) – Vulkan-Shader-Compiler, statisch mit libmpv verknüpft. (Apache-2.0 / BSD-3-Klausel)
+</item>
+        <item>
+fast_float 8.0.0 (fastfloat/fast_float) – von libplacebo verwendete Bibliothek zur reinen Header-Analyse von Zahlen. (Apache-2.0 / MIT)
+</item>
+        <item>
 Apache MINA SSHD (org.apache.sshd) – umfassende SSHD-Kern-, SFTP- und SCP-Client-Bibliothek für sicheren Netzwerkfreigabezugriff und Hosting. (Apache-2.0)
 </item>
         <item>
@@ -617,7 +644,7 @@ Coil (io.coil-kt.coil3) – Bildladebibliothek, die das Rendern animierter Bilde
 avif-coder (io.github.awxkee) – AVIF-Bilddekodierungsbibliothek mit nativer AVIF-Unterstützung für Android API 24–30; API 31+ verwendet den integrierten ImageDecoder. (Apache-2.0)
 </item>
         <item>
-jxl-coder (io.github.awxkee) – Bibliothek zur Dekodierung und Kodierung von JPEG XL-Bildern mit nativer JXL-Unterstützung auf Android API 21+. (Apache-2.0 / BSD-3-Klausel)
+jxl-coder (io.github.awxkee) – JPEG XL-Bilddecodierungs- und -codierungsbibliothek mit nativer JXL-Unterstützung auf Android API 21+. (Apache-2.0 / BSD-3-Klausel)
 </item>
         <item>
 APNG4Android (com.github.penfeizhou.android.animation) – Kernbibliothek zum Dekodieren und Rendern animierter PNG-Dateien auf Android. (Apache-2.0)

@@ -150,7 +150,7 @@ O aplicativo solicita certas permissões do Android para funcionar corretamente.
 </string>
 
     <string name="tc_s6_body">
-Você pode usar o aplicativo livremente; apenas não é permitido copiá-lo, redistribuí-lo ou vendê-lo.
+Você pode usar o aplicativo livremente. Os componentes proprietários da edição de loja não podem ser copiados, redistribuídos ou vendidos, enquanto a edição FOSS e as bibliotecas de código aberto agrupadas são regidas por suas respectivas licenças (como GPL-3.0 e LGPL-2.1+).
 </string>
 
     <string name="tc_s7_body">
@@ -388,7 +388,7 @@ Use o aplicativo apenas para fins legais. Não armazene, compartilhe ou distribu
 Não use o Gerenciamento Remoto para acessar o dispositivo de outra pessoa sem a permissão dela.
 </item>
         <item>
-Não tente fazer engenharia reversa, descompilar ou adulterar o aplicativo.
+Não tente fazer engenharia reversa, descompilar ou adulterar o aplicativo, exceto na medida permitida pela lei aplicável ou pelas licenças de componentes de código aberto (como bibliotecas LGPL/GPL) para depurar ou modificar essas bibliotecas.
 </item>
         <item>
 Gerencie seus registros indexados com responsabilidade – você pode excluir registros ou ignorar unidades específicas a qualquer momento em Configurações -&gt; Indexador de armazenamento.
@@ -546,6 +546,33 @@ libnfs (sahlberg/libnfs) — biblioteca cliente NFS nativa com suporte para NFSv
 </item>
         <item>
 LibRaw 0.22.3 (LibRaw/LibRaw — https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) — biblioteca nativa de decodificação de imagens RAW de câmera e Adobe DNG. (CDDL-1.0/LGPL-2.1)
+</item>
+        <item>
+libmpv 0.41.0 (mpv-player/mpv) — mecanismo de reprodução de vídeo construído com -Dgpl=false e vinculado dinamicamente. (LGPL-2.1 ou posterior)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) — renderizador portátil de legendas ASS/SSA. (ISC)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) — bibliotecas de decodificação e miniaturas de multimídia construídas com --disable-gpl --disable-nonfree. (LGPL-2.1 ou posterior)
+</item>
+        <item>
+libplacebo 7.351.0 (videolan/libplacebo) — Renderização de vídeo GPU e biblioteca de shaders vinculada estaticamente ao libmpv. (LGPL-2.1 ou posterior)
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org) — biblioteca de renderização de fontes vinculada estaticamente ao libass. (FTL)
+</item>
+        <item>
+FriBidi 1.0.16 (fribidi/fribidi) — Biblioteca de algoritmos bidirecionais Unicode vinculada estaticamente ao libass. (LGPL-2.1 ou posterior)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz/harfbuzz) — biblioteca de modelagem de texto vinculada estaticamente ao libass. (MIT)
+</item>
+        <item>
+shaderc / glslang / SPIRV-Tools 2024.1 (google/shaderc) — Compilador de shader Vulkan vinculado estaticamente ao libmpv. (Cláusula Apache-2.0 / BSD-3)
+</item>
+        <item>
+fast_float 8.0.0 (fastfloat/fast_float) — biblioteca de análise de números somente de cabeçalho usada por libplacebo. (Apache-2.0/MIT)
 </item>
         <item>
 Apache MINA SSHD (org.apache.sshd) — núcleo SSHD abrangente, SFTP e biblioteca de cliente SCP para acesso seguro de compartilhamento de rede e hospedagem. (Apache-2.0)

@@ -150,7 +150,7 @@ Ultimate File Manager Pro هو تطبيق Android مجاني — متوفر عل
 </string>
 
     <string name="tc_s6_body">
-نرحب باستخدامك للتطبيق بحرية؛ ولكن لا يُسمح لك بنسخه أو إعادة توزيعه أو بيعه.
+فنحن نرحب باستخدام التطبيق بحرية. لا يجوز نسخ مكونات إصدار المتجر الخاص أو إعادة توزيعها أو بيعها، بينما تخضع إصدارات البرمجيات الحرة والمفتوحة المصدر والمكتبات المجمعة مفتوحة المصدر للتراخيص الخاصة بها (مثل GPL-3.0 وLGPL-2.1+).
 </string>
 
     <string name="tc_s7_body">
@@ -388,7 +388,7 @@ Porter وShizuku وShevery والوصول المُرفَّع
 لا تستخدم الإدارة عن بعد للوصول إلى جهاز شخص آخر دون إذنه.
 </item>
         <item>
-لا تحاول إجراء هندسة عكسية للتطبيق أو فك ترجمته أو التلاعب به.
+لا تحاول إجراء هندسة عكسية للتطبيق أو فك ترجمته البرمجية أو التلاعب به، باستثناء الحد الذي يسمح به القانون المعمول به أو تراخيص المكونات مفتوحة المصدر (مثل مكتبات LGPL/GPL) لتصحيح أخطاء تلك المكتبات أو تعديلها.
 </item>
         <item>
 قم بإدارة سجلاتك المفهرسة بطريقة مسؤولة - يمكنك حذف السجلات أو تجاهل محركات أقراص معينة في أي وقت عبر الإعدادات -&gt; مفهرس التخزين.
@@ -542,10 +542,37 @@ smbj (hierynomus/smbj) — يتم استخدام تطبيق Java SMB2/SMB3 لل�
 عميل EMC ECS NFS (com.emc.ecs:nfs-client) - مكتبة عملاء NFS v3 للوصول إلى مشاركة الشبكة. (أباتشي-2.0)
 </item>
         <item>
-libnfs (sahlberg/libnfs) — مكتبة عملاء NFS أصلية تدعم NFSv2 وNFSv3 وNFSv4. (LGPL-2.1 / BSD-2-بند)
+libnfs (sahlberg/libnfs) — مكتبة عملاء NFS أصلية تدعم NFSv2، وNFSv3، وNFSv4. (LGPL-2.1 / BSD-2-بند)
 </item>
         <item>
 LibRaw 0.22.3 (LibRaw/LibRaw - https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) - مكتبة فك تشفير صور RAW وAdobe DNG الأصلية للكاميرا. (CDDL-1.0 / LGPL-2.1)
+</item>
+        <item>
+libmpv 0.41.0 (mpv-player/mpv) — محرك تشغيل فيديو مصمم باستخدام -Dgpl=false ومرتبط ديناميكيًا. (LGPL-2.1 أو الأحدث)
+</item>
+        <item>
+libass 0.17.5 (libass/libass) — عارض الترجمة ASS/SSA المحمول. (مركز الدراسات الدولي)
+</item>
+        <item>
+FFmpeg 8.1.2 (ffmpeg.org) — مكتبات فك تشفير الوسائط المتعددة والصور المصغرة المبنية باستخدام --disable-gpl --disable-nonfree. (LGPL-2.1 أو الأحدث)
+</item>
+        <item>
+libplacebo 7.351.0 (videolan/libplacebo) — عرض فيديو GPU ومكتبة التظليل مرتبطة بشكل ثابت بـ libmpv. (LGPL-2.1 أو الأحدث)
+</item>
+        <item>
+FreeType 2.13.3 (freetype.org) — مكتبة عرض الخطوط مرتبطة بشكل ثابت بـ libass. (فتل)
+</item>
+        <item>
+FriBidi 1.0.16 (fribidi/fribidi) — مكتبة خوارزمية Unicode ثنائية الاتجاه مرتبطة بشكل ثابت بـ libass. (LGPL-2.1 أو الأحدث)
+</item>
+        <item>
+HarfBuzz 10.4.0 (harfbuzz/harfbuzz) — مكتبة تشكيل النص مرتبطة بشكل ثابت بـ libass. (معهد ماساتشوستس للتكنولوجيا)
+</item>
+        <item>
+shaderc / glslang / SPIRV-Tools 2024.1 (google/shaderc) — مترجم Vulkanshader مرتبط بشكل ثابت بـ libmpv. (أباتشي-2.0 / BSD-3-بند)
+</item>
+        <item>
+fast_float 8.0.0 (fastfloat/fast_float) — مكتبة تحليل أرقام الرأس فقط التي يستخدمها libplacebo. (أباتشي-2.0 / معهد ماساتشوستس للتكنولوجيا)
 </item>
         <item>
 Apache MINA SSHD (org.apache.sshd) — مكتبة عملاء SSHD الأساسية الشاملة وSFTP وSCP للوصول الآمن إلى مشاركة الشبكة واستضافتها. (أباتشي-2.0)
@@ -575,7 +602,7 @@ zip4j (net.lingala.zip4j) — مكتبة ZIP متقدمة للأرشيفات ا�
 Apache Commons Compress — مكتبة لقراءة وكتابة تنسيقات الأرشيف المختلفة (7z، وzip، وtar، وما إلى ذلك). (أباتشي-2.0)
 </item>
         <item>
-XZ لـ Java (org.tukaani.xz) - تنفيذ ضغط XZ وLZMA. (المجال العام)
+XZ لـ Java (org.tukaani.xz) — تنفيذ ضغط XZ وLZMA. (المجال العام)
 </item>
         <item>
 zstd-jni (com.github.luben:zstd-jni) - روابط JNI لمكتبة الضغط والاستخراج Zstandard. (BSD-2-بند)
@@ -689,7 +716,7 @@ libmpv 0.41.0 (mpv-player/mpv) — محرك تشغيل فيديو أصلي عا�
 libass 0.17.5 (libass/libass) — عارض ترجمة محمول بنمط ASS/SSA مع خط مدمج ودعم الترجمة المزدوجة. (مركز الدراسات الدولي)
 </item>
         <item>
-FFmpeg 8.1.2 (ffmpeg.org) — إطار عمل LGPL للوسائط المتعددة لدمج الصوت/الفيديو، وفك التشفير، وأدوات البث المساعدة. (LGPL-2.1 أو الأحدث)
+FFmpeg 8.1.2 (ffmpeg.org) — إطار عمل الوسائط المتعددة LGPL لدمج الصوت/الفيديو، وفك التشفير، وأدوات البث المساعدة. (LGPL-2.1 أو الأحدث)
 </item>
         <item>
 libplacebo 7.351.0 (code.videolan.org/videolan/libplacebo) - عرض الفيديو المسرع بواسطة وحدة معالجة الرسومات، ورسم خرائط نغمات HDR، وخط التظليل المخصص الذي يستخدمه libmpv. (LGPL-2.1 أو الأحدث)
