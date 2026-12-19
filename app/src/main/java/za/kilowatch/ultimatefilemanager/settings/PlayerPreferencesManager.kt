@@ -49,6 +49,7 @@ object PlayerPreferencesManager {
     private const val KEY_SKIP_LENGTH = "skip_length_seconds"
     private const val KEY_GESTURES_ENABLED = "player_gestures_enabled"
     private const val KEY_PLAYER_BUTTON_TOASTS = "player_button_toasts_enabled"
+    private const val KEY_TV_PLAYER_FOCUS_HINTS = "tv_player_focus_hints_enabled"
 
     // ── Background Video Mode ───────────────────────────────────────
 
@@ -214,6 +215,20 @@ object PlayerPreferencesManager {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
             .putBoolean(KEY_PLAYER_BUTTON_TOASTS, enabled)
+            .apply()
+    }
+
+    // ── TV Player Control Focus Labels ──────────────────────────────
+
+    fun isTvFocusHintsEnabled(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_TV_PLAYER_FOCUS_HINTS, true)
+    }
+
+    fun setTvFocusHintsEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_TV_PLAYER_FOCUS_HINTS, enabled)
             .apply()
     }
 

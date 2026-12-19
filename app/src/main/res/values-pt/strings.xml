@@ -21163,6 +21163,22 @@ Mostrar ou ocultar contagem, tamanho e data de itens
     <string name="backup_pref_list_metadata">
 Visibilidade dos metadados do item da lista
 </string>
+    <string name="settings_tv_player_focus_hints_title">
+Etiquetas de foco de controle
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_on">
+Mostrar rótulo de texto flutuante ao focar nos botões do player
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_off">
+Ocultar rótulos de texto flutuantes nos botões do player
+</string>
+    <string name="player_skip_back_duration_label">
+Voltar %1$s
+</string>
+    <string name="player_skip_forward_duration_label">
+Avançar %1$s
+</string>
+    <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
 </resources>
 
 

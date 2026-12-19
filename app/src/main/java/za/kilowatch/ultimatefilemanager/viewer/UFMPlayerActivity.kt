@@ -223,6 +223,7 @@ class UFMPlayerActivity : AppCompatActivity() {
     private var btnScreenshot: ImageButton? = null
     private var customizableControlsStrip: LinearLayout? = null
     private val extraActionButtons = mutableMapOf<String, ImageButton>()
+    private var tvFocusHintHelper: za.kilowatch.ultimatefilemanager.ui.TvHeaderFocusHintHelper? = null
 
     private var activeEngineType: VideoEngineType = VideoEngineType.STANDARD
     private var activeVideoEngine: VideoPlaybackEngine? = null
@@ -1658,6 +1659,13 @@ class UFMPlayerActivity : AppCompatActivity() {
         if (::btnSettings.isInitialized) {
             applyConfiguredButtonVisibility()
         }
+        if (isTv) {
+            if (!PlayerPreferencesManager.isTvFocusHintsEnabled(this)) {
+                tvFocusHintHelper?.dismiss()
+            } else if (controlsLayout.visibility == View.VISIBLE) {
+                tvFocusHintHelper?.refreshForView(window.currentFocus)
+            }
+        }
         isPiP = false
         if (isOpeningPlayerSettings) {
             isOpeningPlayerSettings = false
@@ -1716,6 +1724,7 @@ class UFMPlayerActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        tvFocusHintHelper?.dismiss()
         gestureController?.cancelHoldSpeed()
         saveCurrentPlaybackProgress()
         if (isFinishing) {
@@ -1735,10 +1744,13 @@ class UFMPlayerActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
+        tvFocusHintHelper?.dismiss()
         captioningObserver?.unregister()
     }
 
     override fun onDestroy() {
+        tvFocusHintHelper?.release()
+        tvFocusHintHelper = null
         activeErrorDialog?.dismiss()
         activeErrorDialog = null
         stopLyricsTick()
@@ -2529,6 +2541,10 @@ class UFMPlayerActivity : AppCompatActivity() {
             stopPlaybackAndFinish()
         }
 
+        if (isTv) {
+            setupTvFocusHints()
+        }
+
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 val isSvgActive = ::svgPlayerView.isInitialized && svgPlayerView.visibility == View.VISIBLE
@@ -2614,6 +2630,7 @@ class UFMPlayerActivity : AppCompatActivity() {
 
     private fun hideControls() {
         handler.removeCallbacks(hideControlsRunnable)
+        tvFocusHintHelper?.dismiss()
         updateChapterSeekIndicator(0L, show = false)
         if (!isDestroyed && !isFinishing && !isShowingSheet && !isTvPlaylistDrawerOpen) {
             controlsLayout.animate().alpha(0f).setDuration(250).withEndAction {
@@ -2762,6 +2779,9 @@ class UFMPlayerActivity : AppCompatActivity() {
             (btnPlayPause as ImageButton).setImageResource(icon)
         }
         if (isPlaying) startLyricsTick() else stopLyricsTick()
+        if (isTv) {
+            tvFocusHintHelper?.refreshCurrent()
+        }
     }
 
     private fun updateTimeLabels(posMs: Int, durMs: Int) {
@@ -3199,6 +3219,7 @@ class UFMPlayerActivity : AppCompatActivity() {
     }
 
     private fun showTrackSheet(mode: Int) {
+        tvFocusHintHelper?.dismiss()
         isShowingSheet = true
         currentSheetMode = mode
 
@@ -3641,6 +3662,7 @@ class UFMPlayerActivity : AppCompatActivity() {
 
     private fun dismissTrackSheet() {
         if (!isShowingSheet) return
+        tvFocusHintHelper?.dismiss()
         trackSheetLayout.animate().alpha(0f).setDuration(200).withEndAction {
             trackSheetLayout.visibility = View.GONE
             isShowingSheet = false
@@ -3991,6 +4013,7 @@ class UFMPlayerActivity : AppCompatActivity() {
 
     private fun openTvPlaylistDrawer() {
         val drawer = playlistDrawerLayout ?: return
+        tvFocusHintHelper?.dismiss()
         isTvPlaylistDrawerOpen = true
         resetHideTimer()
 
@@ -4022,6 +4045,7 @@ class UFMPlayerActivity : AppCompatActivity() {
     private fun closeTvPlaylistDrawer() {
         val drawer = playlistDrawerLayout ?: return
         if (!isTvPlaylistDrawerOpen) return
+        tvFocusHintHelper?.dismiss()
         isTvPlaylistDrawerOpen = false
         drawer.animate()
             .translationX(dp(380).toFloat())
@@ -5156,6 +5180,7 @@ class UFMPlayerActivity : AppCompatActivity() {
                     btn.isFocusable = true
                     btn.nextFocusUpId = R.id.btnPlayPause
                     btn.nextFocusDownId = View.NO_ID
+                    attachTvFocusHintFor(btn)
                 } else {
                     btn.setBackgroundResource(borderlessBgRes)
                     ImageViewCompat.setImageTintList(btn, ColorStateList.valueOf(android.graphics.Color.WHITE))
@@ -5194,6 +5219,94 @@ class UFMPlayerActivity : AppCompatActivity() {
             }
             sideDock.visibility = if (anyChildVisible) View.VISIBLE else View.GONE
         }
+    }
+
+    private fun ensureTvFocusHintHelper(): za.kilowatch.ultimatefilemanager.ui.TvHeaderFocusHintHelper? {
+        if (!isTv) return null
+        return tvFocusHintHelper ?: za.kilowatch.ultimatefilemanager.ui.TvHeaderFocusHintHelper(
+            context = this,
+            isEnabledProvider = { PlayerPreferencesManager.isTvFocusHintsEnabled(this) }
+        ).also { tvFocusHintHelper = it }
+    }
+
+    private fun tvHintPlacementFor(view: View): za.kilowatch.ultimatefilemanager.ui.TvHeaderFocusHintHelper.HintPlacement {
+        return when {
+            view.id == R.id.btnBack ||
+                view.id == R.id.btnPlaylistClose ||
+                view.id == R.id.btnTrackSheetSubtitleStyle ->
+                za.kilowatch.ultimatefilemanager.ui.TvHeaderFocusHintHelper.HintPlacement.BELOW
+            sideControlsLayout != null && view.parent === sideControlsLayout ->
+                za.kilowatch.ultimatefilemanager.ui.TvHeaderFocusHintHelper.HintPlacement.RIGHT
+            else ->
+                za.kilowatch.ultimatefilemanager.ui.TvHeaderFocusHintHelper.HintPlacement.ABOVE
+        }
+    }
+
+    private fun attachTvFocusHintFor(view: View?) {
+        val v = view ?: return
+        val helper = ensureTvFocusHintHelper() ?: return
+        val labelProvider: () -> CharSequence? = when (v.id) {
+            R.id.btnPlayPause -> {
+                { if (isActivelyPlaying()) getString(R.string.player_toast_pause) else getString(R.string.player_toast_play) }
+            }
+            R.id.btnSkipBack -> {
+                {
+                    if (PlayerPreferencesManager.isSkipEnabled(this)) {
+                        getString(R.string.player_skip_back_duration_label, PlayerPreferencesManager.formatSkipLabel(this))
+                    } else {
+                        getString(R.string.player_skip_back_content_desc)
+                    }
+                }
+            }
+            R.id.btnSkipForward -> {
+                {
+                    if (PlayerPreferencesManager.isSkipEnabled(this)) {
+                        getString(R.string.player_skip_forward_duration_label, PlayerPreferencesManager.formatSkipLabel(this))
+                    } else {
+                        getString(R.string.player_skip_forward_content_desc)
+                    }
+                }
+            }
+            R.id.btnPrev -> { { getString(R.string.player_toast_previous) } }
+            R.id.btnNext -> { { getString(R.string.player_toast_next) } }
+            R.id.btnPlaylist -> { { getString(R.string.tv_player_button_playlist) } }
+            R.id.btnBack -> { { getString(R.string.back) } }
+            R.id.btnPlaylistClose -> { { getString(R.string.cancel) } }
+            R.id.btnTrackSheetSubtitleStyle -> { { getString(R.string.subtitle_style_dialog_title) } }
+            R.id.btnRepeat -> { { getString(R.string.repeat) } }
+            R.id.btnShuffle -> { { getString(R.string.icon_media_shuffle) } }
+            else -> { { v.contentDescription } }
+        }
+        helper.attach(v, placementProvider = { tvHintPlacementFor(it) }, labelProvider = labelProvider)
+    }
+
+    private fun setupTvFocusHints() {
+        if (!isTv) return
+        listOf<View?>(
+            findViewById(R.id.btnBack),
+            btnPlaylistClose,
+            btnTrackSheetSubtitleStyle,
+            btnPrev,
+            btnSkipBack,
+            btnPlayPause,
+            btnSkipForward,
+            btnNext,
+            btnPlaylist,
+            btnQuickMenu,
+            btnSubtitles,
+            btnLyrics,
+            btnAudioTrack,
+            btnRepeat,
+            btnShuffle,
+            btnSettings,
+            btnAspectMode,
+            btnScreenshot,
+            btnSvgModeToggle,
+            btnSvgSpeed,
+            btnSvgRestart,
+            btnSvgPrevPanel,
+            btnSvgNextPanel
+        ).forEach { attachTvFocusHintFor(it) }
     }
 
     private fun resolveButtonForAction(actionId: String): ImageButton? = when (actionId) {

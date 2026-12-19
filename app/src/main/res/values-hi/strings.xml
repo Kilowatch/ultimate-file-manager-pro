@@ -21141,6 +21141,22 @@ SMB, NFS, FTP, LAN पर WebDAV और वायरलेस ADB के लि�
     <string name="backup_pref_list_metadata">
 सूची आइटम मेटाडेटा दृश्यता
 </string>
+    <string name="settings_tv_player_focus_hints_title">
+फोकस लेबल्स को नियंत्रित करें
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_on">
+प्लेयर बटन पर फ़ोकस करते समय फ़्लोटिंग टेक्स्ट लेबल दिखाएं
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_off">
+प्लेयर बटन पर फ़्लोटिंग टेक्स्ट लेबल छिपाएँ
+</string>
+    <string name="player_skip_back_duration_label">
+वापस जाएं %1$s
+</string>
+    <string name="player_skip_forward_duration_label">
+आगे बढ़ें %1$s
+</string>
+    <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
 </resources>
 
 

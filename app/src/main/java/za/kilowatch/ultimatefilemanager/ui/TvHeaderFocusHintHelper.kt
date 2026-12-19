@@ -5,24 +5,41 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.PopupWindow
 import android.widget.TextView
+import java.util.WeakHashMap
 import za.kilowatch.ultimatefilemanager.R
 
 /**
- * Displays a non-jumping, frosted-glass floating label pill anchored directly below any focused
- * icon-only button in the normal Android TV top header. Automatically updates as focus moves
- * between attached header icons and dismisses cleanly when focus leaves the header.
+ * Displays a non-jumping, frosted-glass floating label pill anchored relative to any focused
+ * icon-only button on Android TV. Automatically updates as focus moves between attached icons
+ * and dismisses cleanly when focus leaves or the feature is disabled.
  */
-class TvHeaderFocusHintHelper(private val context: Context) {
+class TvHeaderFocusHintHelper(
+    private val context: Context,
+    private val isEnabledProvider: () -> Boolean = { true }
+) {
+
+    enum class HintPlacement {
+        BELOW,
+        ABOVE,
+        RIGHT
+    }
+
+    private data class HintConfig(
+        val labelProvider: () -> CharSequence?,
+        val placementProvider: (View) -> HintPlacement
+    )
 
     private var popup: PopupWindow? = null
     private var hintTextView: TextView? = null
     private var currentAnchor: View? = null
+    private val attachedConfigs = WeakHashMap<View, HintConfig>()
 
     fun attachAll(vararg views: View?) {
         views.filterNotNull().forEach { view ->
@@ -30,19 +47,34 @@ class TvHeaderFocusHintHelper(private val context: Context) {
         }
     }
 
-    fun attach(anchorView: View, labelProvider: () -> CharSequence?) {
+    fun attach(
+        anchorView: View,
+        placementProvider: (View) -> HintPlacement = { HintPlacement.BELOW },
+        labelProvider: () -> CharSequence?
+    ) {
+        val config = HintConfig(labelProvider, placementProvider)
+        if (attachedConfigs.containsKey(anchorView)) {
+            attachedConfigs[anchorView] = config
+            return
+        }
+        attachedConfigs[anchorView] = config
         val existingListener = anchorView.onFocusChangeListener
         anchorView.setOnFocusChangeListener { v, hasFocus ->
             existingListener?.onFocusChange(v, hasFocus)
             if (hasFocus) {
-                val label = labelProvider()?.toString()?.trim()
+                if (!isEnabledProvider()) {
+                    dismiss()
+                    return@setOnFocusChangeListener
+                }
+                val currentConfig = attachedConfigs[v] ?: return@setOnFocusChangeListener
+                val label = currentConfig.labelProvider()?.toString()?.trim()
                 if (!label.isNullOrEmpty()) {
-                    showFor(v, label)
+                    showFor(v, label, currentConfig.placementProvider(v))
                 } else {
                     dismiss()
                 }
             } else if (currentAnchor === v) {
-                // Post dismiss so if focus moved directly to another attached header icon,
+                // Post dismiss so if focus moved directly to another attached icon,
                 // showFor() on the new anchor takes over without flicker.
                 v.post {
                     if (currentAnchor === v && !v.hasFocus()) {
@@ -53,10 +85,57 @@ class TvHeaderFocusHintHelper(private val context: Context) {
         }
     }
 
-    private fun showFor(anchor: View, label: String) {
-        if (!anchor.isAttachedToWindow || anchor.windowToken == null) return
+    /**
+     * Re-evaluates the label, placement, and enabled state for the currently focused anchor view.
+     */
+    fun refreshCurrent() {
+        refreshForView(currentAnchor)
+    }
+
+    /**
+     * Shows or refreshes the pill for the provided view if it is attached to this helper and focused.
+     */
+    fun refreshForView(view: View?) {
+        val anchor = view ?: run {
+            dismiss()
+            return
+        }
+        if (!anchor.isAttachedToWindow || !anchor.hasFocus() || anchor.visibility != View.VISIBLE) {
+            dismiss()
+            return
+        }
+        if (!isEnabledProvider()) {
+            dismiss()
+            return
+        }
+        val config = attachedConfigs[anchor] ?: run {
+            if (currentAnchor === anchor) dismiss()
+            return
+        }
+        val label = config.labelProvider()?.toString()?.trim()
+        if (!label.isNullOrEmpty()) {
+            showFor(anchor, label, config.placementProvider(anchor))
+        } else {
+            dismiss()
+        }
+    }
+
+    private fun showFor(anchor: View, label: String, placement: HintPlacement) {
+        if (!isEnabledProvider()) {
+            dismiss()
+            return
+        }
+        if (!anchor.isAttachedToWindow || anchor.windowToken == null || anchor.visibility != View.VISIBLE) return
         val activity = findActivity(anchor.context)
         if (activity != null && (activity.isFinishing || activity.isDestroyed)) return
+        if (anchor.width == 0 || anchor.height == 0) {
+            anchor.post {
+                if (anchor.hasFocus() && anchor.isAttachedToWindow && anchor.width > 0 && anchor.height > 0) {
+                    refreshForView(anchor)
+                }
+            }
+            return
+        }
 
         val tv = hintTextView ?: (LayoutInflater.from(context)
             .inflate(R.layout.layout_tv_header_focus_hint, null) as TextView).also {
@@ -82,23 +161,35 @@ class TvHeaderFocusHintHelper(private val context: Context) {
         }
 
         val density = context.resources.displayMetrics.density
-        val yOff = (6 * density).toInt()
-        val popupWidth = tv.measuredWidth
-        val screenWidth = context.resources.displayMetrics.widthPixels
+        val gapPx = (6 * density).toInt()
+        val sideGapPx = (8 * density).toInt()
         val marginPx = (12 * density).toInt()
+        val popupWidth = tv.measuredWidth
+        val popupHeight = tv.measuredHeight
+        val screenWidth = context.resources.displayMetrics.widthPixels
+        val screenHeight = context.resources.displayMetrics.heightPixels
 
         val loc = IntArray(2)
         anchor.getLocationOnScreen(loc)
-        val idealLeft = loc[0] + (anchor.width - popupWidth) / 2
-        val clampedLeft = idealLeft.coerceIn(marginPx, (screenWidth - popupWidth - marginPx).coerceAtLeast(marginPx))
-        val xOff = clampedLeft - loc[0]
+
+        val (idealLeft, idealTop) = when (placement) {
+            HintPlacement.BELOW -> (loc[0] + (anchor.width - popupWidth) / 2) to (loc[1] + anchor.height + gapPx)
+            HintPlacement.ABOVE -> (loc[0] + (anchor.width - popupWidth) / 2) to (loc[1] - popupHeight - gapPx)
+            HintPlacement.RIGHT -> (loc[0] + anchor.width + sideGapPx) to (loc[1] + (anchor.height - popupHeight) / 2)
+        }
+
+        val maxLeft = (screenWidth - popupWidth - marginPx).coerceAtLeast(marginPx)
+        val maxTop = (screenHeight - popupHeight - marginPx).coerceAtLeast(marginPx)
+        val clampedLeft = idealLeft.coerceIn(marginPx, maxLeft)
+        val clampedTop = idealTop.coerceIn(marginPx, maxTop)
 
         currentAnchor = anchor
         try {
             if (pw.isShowing) {
-                pw.dismiss()
+                pw.update(clampedLeft, clampedTop, popupWidth, popupHeight)
+            } else {
+                pw.showAtLocation(anchor.rootView, Gravity.NO_GRAVITY, clampedLeft, clampedTop)
             }
-            pw.showAsDropDown(anchor, xOff, yOff)
         } catch (_: WindowManager.BadTokenException) {
             currentAnchor = null
         } catch (_: IllegalArgumentException) {
@@ -117,6 +208,16 @@ class TvHeaderFocusHintHelper(private val context: Context) {
         } catch (_: WindowManager.BadTokenException) {
             // Safe cleanup if window token is no longer valid
         }
+    }
+
+    /**
+     * Dismisses any visible popup and clears cached references when the host Activity is destroyed.
+     */
+    fun release() {
+        dismiss()
+        attachedConfigs.clear()
+        popup = null
+        hintTextView = null
     }
 
     private fun findActivity(ctx: Context): Activity? {

@@ -153,6 +153,7 @@ class IconPackExportActivity : AppCompatActivity() {
             "settings_side_by_side_video", "settings_side_by_side_video_show_controls_on_repeat",
             "settings_autoplay_next", "settings_background_video", "settings_mini_player",
             "settings_resume_interruption", "settings_skip_length", "settings_subtitle_style",
+            "settings_tv_player_focus_hints",
             "settings_breadcrumbs", "settings_default_apps",
             "settings_font_size", "settings_scrolling_text", "settings_grid_indicators",
             "settings_grid_text_position", "settings_apk_extract", "settings_search_limit",

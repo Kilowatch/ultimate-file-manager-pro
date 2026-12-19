@@ -21147,6 +21147,22 @@ Anzahl, Größe und Datum der Elemente ein- oder ausblenden
     <string name="backup_pref_list_metadata">
 Sichtbarkeit der Metadaten von Listenelementen
 </string>
+    <string name="settings_tv_player_focus_hints_title">
+Kontrollieren Sie die Fokusbeschriftungen
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_on">
+Beim Fokussieren von Player-Schaltflächen schwebende Textbeschriftungen anzeigen
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_off">
+Blenden Sie schwebende Textbeschriftungen auf Player-Schaltflächen aus
+</string>
+    <string name="player_skip_back_duration_label">
+Zurück springen %1$s
+</string>
+    <string name="player_skip_forward_duration_label">
+Vorwärts springen %1$s
+</string>
+    <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
 </resources>
 
 

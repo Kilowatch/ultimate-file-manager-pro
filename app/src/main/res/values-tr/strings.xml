@@ -21164,6 +21164,22 @@ Liste Meta Verilerini Özelleştir…
     <string name="backup_pref_list_metadata">
 Liste Öğesi Meta Veri Görünürlüğü
 </string>
+    <string name="settings_tv_player_focus_hints_title">
+Kontrol Odağı Etiketleri
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_on">
+Oynatıcı düğmelerine odaklanırken kayan metin etiketini göster
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_off">
+Oynatıcı düğmelerinde kayan metin etiketlerini gizle
+</string>
+    <string name="player_skip_back_duration_label">
+%1$s geri atla
+</string>
+    <string name="player_skip_forward_duration_label">
+İleri atla %1$s
+</string>
+    <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
 </resources>
 
 

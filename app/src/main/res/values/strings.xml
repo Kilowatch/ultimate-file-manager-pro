@@ -7479,6 +7479,12 @@
     <string name="view_mode_customize_metadata_title">Customize List Metadata…</string>
     <string name="view_mode_customize_metadata_desc">Show or hide item count, size, and date</string>
     <string name="backup_pref_list_metadata">List Item Metadata Visibility</string>
+    <string name="settings_tv_player_focus_hints_title">Control Focus Labels</string>
+    <string name="settings_tv_player_focus_hints_subtitle_on">Show floating text label when focusing player buttons</string>
+    <string name="settings_tv_player_focus_hints_subtitle_off">Hide floating text labels on player buttons</string>
+    <string name="player_skip_back_duration_label">Skip back %1$s</string>
+    <string name="player_skip_forward_duration_label">Skip forward %1$s</string>
+    <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
 </resources>
 
 

@@ -21164,6 +21164,22 @@ MD5 체크섬: %1$s
     <string name="backup_pref_list_metadata">
 목록 항목 메타데이터 가시성
 </string>
+    <string name="settings_tv_player_focus_hints_title">
+제어 포커스 레이블
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_on">
+플레이어 버튼에 초점을 맞출 때 부동 텍스트 라벨 표시
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_off">
+플레이어 버튼의 플로팅 텍스트 라벨 숨기기
+</string>
+    <string name="player_skip_back_duration_label">
+뒤로 건너뛰기 %1$s
+</string>
+    <string name="player_skip_forward_duration_label">
+앞으로 건너뛰기 %1$s
+</string>
+    <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
 </resources>
 
 

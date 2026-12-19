@@ -435,6 +435,7 @@ class IconCustomizationActivity : AppCompatActivity() {
             IconItemData("settings_resume_interruption", getString(R.string.icon_settings_resume_interruption), R.drawable.ic_phone, emptyList()),
             IconItemData("settings_skip_length", getString(R.string.icon_settings_skip_length), R.drawable.ic_skip_forward, emptyList()),
             IconItemData("settings_subtitle_style", getString(R.string.icon_settings_subtitle_style), R.drawable.ic_subtitles, emptyList()),
+            IconItemData("settings_tv_player_focus_hints", getString(R.string.icon_settings_tv_player_focus_hints), R.drawable.ic_control_focus_labels, emptyList()),
             IconItemData("settings_breadcrumbs", getString(R.string.icon_settings_breadcrumbs), R.drawable.ic_home, emptyList()),
             IconItemData("settings_default_apps", getString(R.string.icon_settings_default_apps), R.drawable.ic_apps, emptyList()),
             IconItemData("settings_font_size", getString(R.string.icon_settings_font_size), R.drawable.ic_font_size, emptyList()),

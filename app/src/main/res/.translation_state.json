@@ -6819,7 +6819,13 @@
       "list_metadata_file_date_off": "766773345c23e425fe24b34f1da647702221ae41417b883593c38c147109d501",
       "view_mode_customize_metadata_title": "0cc5a5910e2eacd21e94033aa06f3d3bd079dc39133b9b1e395ebdae2fe254de",
       "view_mode_customize_metadata_desc": "c9f3ade28d1faacd165ab3467b1cc11c9b9743fd7b200c61291b0f36e1ff7a0e",
-      "backup_pref_list_metadata": "ccfc93773983a999b885c7e55e3d649c5d35bd7b321d3fb4aafce830048849bc"
+      "backup_pref_list_metadata": "ccfc93773983a999b885c7e55e3d649c5d35bd7b321d3fb4aafce830048849bc",
+      "settings_tv_player_focus_hints_title": "0e0b2d9f6fbdfaa9129f6373c6b00c0fc742e414fef723a1c40d60981ccdc518",
+      "settings_tv_player_focus_hints_subtitle_on": "48282ec929f70113fd90178f8ca71f0c67e025f4266881e872cce23a0f91b35b",
+      "settings_tv_player_focus_hints_subtitle_off": "932b706f155debe74a21cf8b6d2441277438a79aa2654fd43445eed2c5553851",
+      "player_skip_back_duration_label": "9261e02c9cb001f3f69d3dd2e08c22db0abcbe2de97860d75690b16cd9e9902a",
+      "player_skip_forward_duration_label": "e64ae862e2f55c5e42d4aac2c5b06199b0294c714528b6dd78dac57a9a92c1fe",
+      "icon_settings_tv_player_focus_hints": "0e0b2d9f6fbdfaa9129f6373c6b00c0fc742e414fef723a1c40d60981ccdc518"
     },
     "strings_policy.xml": {
       "policy_app_name": "d5812d4b4f8c66684050d9c3b2ad411c2f2e4dfb4645af8ac6c6deadb65724b9",

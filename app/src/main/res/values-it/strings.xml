@@ -21114,6 +21114,22 @@ Mostra o nascondi il conteggio, le dimensioni e la data degli articoli
     <string name="backup_pref_list_metadata">
 Visibilità dei metadati degli elementi dell\'elenco
 </string>
+    <string name="settings_tv_player_focus_hints_title">
+Controlla le etichette del focus
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_on">
+Mostra un\'etichetta di testo mobile quando si focalizzano i pulsanti del lettore
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_off">
+Nascondi etichette di testo mobili sui pulsanti del lettore
+</string>
+    <string name="player_skip_back_duration_label">
+Torna indietro %1$s
+</string>
+    <string name="player_skip_forward_duration_label">
+Vai avanti %1$s
+</string>
+    <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
 </resources>
 
 

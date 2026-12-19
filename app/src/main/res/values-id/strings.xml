@@ -21164,6 +21164,22 @@ Menampilkan atau menyembunyikan jumlah item, ukuran, dan tanggal
     <string name="backup_pref_list_metadata">
 Visibilitas Metadata Item Daftar
 </string>
+    <string name="settings_tv_player_focus_hints_title">
+Label Fokus Kontrol
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_on">
+Tampilkan label teks mengambang saat memfokuskan tombol pemutar
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_off">
+Sembunyikan label teks mengambang pada tombol pemutar
+</string>
+    <string name="player_skip_back_duration_label">
+Lewati kembali %1$s
+</string>
+    <string name="player_skip_forward_duration_label">
+Lewati ke depan %1$s
+</string>
+    <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
 </resources>
 
 

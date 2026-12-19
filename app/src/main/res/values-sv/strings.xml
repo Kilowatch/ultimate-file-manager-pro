@@ -21135,6 +21135,22 @@ Visa eller dölj antal objekt, storlek och datum
     <string name="backup_pref_list_metadata">
 Synlighet för metadata för listobjekt
 </string>
+    <string name="settings_tv_player_focus_hints_title">
+Styr fokusetiketter
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_on">
+Visa flytande textetikett när du fokuserar spelarknapparna
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_off">
+Dölj flytande textetiketter på spelarknapparna
+</string>
+    <string name="player_skip_back_duration_label">
+Hoppa tillbaka %1$s
+</string>
+    <string name="player_skip_forward_duration_label">
+Hoppa framåt %1$s
+</string>
+    <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
 </resources>
 
 

@@ -8975,6 +8975,22 @@ Pokaż lub ukryj liczbę elementów, rozmiar i datę
     <string name="backup_pref_list_metadata">
 Widoczność metadanych pozycji listy
 </string>
+    <string name="settings_tv_player_focus_hints_title">
+Kontroluj etykiety fokusu
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_on">
+Pokaż pływającą etykietę tekstową podczas skupiania przycisków odtwarzacza
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_off">
+Ukryj pływające etykiety tekstowe na przyciskach odtwarzacza
+</string>
+    <string name="player_skip_back_duration_label">
+Przejdź wstecz %1$s
+</string>
+    <string name="player_skip_forward_duration_label">
+Przejdź do przodu %1$s
+</string>
+    <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
 </resources>
 
 

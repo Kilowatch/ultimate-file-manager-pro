@@ -21165,6 +21165,22 @@ MD5 チェックサム: %1$s
     <string name="backup_pref_list_metadata">
 リスト項目のメタデータの可視性
 </string>
+    <string name="settings_tv_player_focus_hints_title">
+コントロールフォーカスラベル
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_on">
+プレーヤーのボタンにフォーカスしたときにフローティング テキスト ラベルを表示する
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_off">
+プレーヤーのボタンのフローティング テキスト ラベルを非表示にする
+</string>
+    <string name="player_skip_back_duration_label">
+前にスキップ %1$s
+</string>
+    <string name="player_skip_forward_duration_label">
+前方にスキップ %1$s
+</string>
+    <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
 </resources>
 
 

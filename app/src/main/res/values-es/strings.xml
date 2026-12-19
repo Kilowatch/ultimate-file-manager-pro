@@ -21172,6 +21172,22 @@ Mostrar u ocultar el número, el tamaño y la fecha de los artículos
     <string name="backup_pref_list_metadata">
 Visibilidad de metadatos de elementos de lista
 </string>
+    <string name="settings_tv_player_focus_hints_title">
+Controlar etiquetas de enfoque
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_on">
+Mostrar etiqueta de texto flotante al enfocar los botones del reproductor
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_off">
+Ocultar etiquetas de texto flotante en los botones del reproductor
+</string>
+    <string name="player_skip_back_duration_label">
+Saltar hacia atrás %1$s
+</string>
+    <string name="player_skip_forward_duration_label">
+Saltar hacia adelante %1$s
+</string>
+    <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
 </resources>
 
 

@@ -21164,6 +21164,22 @@ CD+G
     <string name="backup_pref_list_metadata">
 Видимость метаданных элемента списка
 </string>
+    <string name="settings_tv_player_focus_hints_title">
+Метки фокуса управления
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_on">
+Показывать плавающую текстовую метку при фокусировке на кнопках проигрывателя
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_off">
+Скрыть плавающие текстовые метки на кнопках проигрывателя
+</string>
+    <string name="player_skip_back_duration_label">
+Перейти назад %1$s
+</string>
+    <string name="player_skip_forward_duration_label">
+Перейти вперед %1$s
+</string>
+    <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
 </resources>
 
 

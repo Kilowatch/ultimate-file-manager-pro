@@ -20858,6 +20858,22 @@ Toon of verberg het aantal artikelen, de grootte en de datum
     <string name="backup_pref_list_metadata">
 Zichtbaarheid van metagegevens van lijstitems
 </string>
+    <string name="settings_tv_player_focus_hints_title">
+Controle focuslabels
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_on">
+Toon zwevend tekstlabel bij het scherpstellen van spelerknoppen
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_off">
+Verberg zwevende tekstlabels op spelerknoppen
+</string>
+    <string name="player_skip_back_duration_label">
+Terugspringen %1$s
+</string>
+    <string name="player_skip_forward_duration_label">
+Vooruit springen %1$s
+</string>
+    <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
 </resources>
 
 

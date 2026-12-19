@@ -21163,6 +21163,22 @@ MD5 校验和：%1$s
     <string name="backup_pref_list_metadata">
 列表项元数据可见性
 </string>
+    <string name="settings_tv_player_focus_hints_title">
+控制焦点标签
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_on">
+聚焦播放器按钮时显示浮动文本标签
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_off">
+隐藏播放器按钮上的浮动文本标签
+</string>
+    <string name="player_skip_back_duration_label">
+向后跳 %1$s
+</string>
+    <string name="player_skip_forward_duration_label">
+快进 %1$s
+</string>
+    <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
 </resources>
 
 

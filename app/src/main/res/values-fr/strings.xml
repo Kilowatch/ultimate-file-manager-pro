@@ -21140,6 +21140,22 @@ Afficher ou masquer le nombre, la taille et la date des éléments
     <string name="backup_pref_list_metadata">
 Visibilité des métadonnées des éléments de liste
 </string>
+    <string name="settings_tv_player_focus_hints_title">
+Contrôler les étiquettes de focus
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_on">
+Afficher l\'étiquette de texte flottant lors de la mise au point des boutons du lecteur
+</string>
+    <string name="settings_tv_player_focus_hints_subtitle_off">
+Masquer les étiquettes de texte flottantes sur les boutons du lecteur
+</string>
+    <string name="player_skip_back_duration_label">
+Revenir en arrière %1$s
+</string>
+    <string name="player_skip_forward_duration_label">
+Avancer %1$s
+</string>
+    <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
 </resources>
 
 

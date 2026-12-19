@@ -1,31 +1,32 @@
-# Clarifications: Recycle Bin Undo, Storage Analyzer Light Mode Fixes & Custom Minimum Size Units (Issue #90)
+# Clarifications: Android TV Media Player Control Focus Labels
 
 ## Status
-Answers received — ready for `/tasks`
+Answers received — ready for /tasks (plan.md and tasks.md updated below to match)
 
 ## Questions and Answers
 
-### Business Logic and Edge Cases
-**Q1.** If a new file already exists at the original path when the user taps Undo, how should restore handle it?
-**A:** (Recommended) Skip restoring conflicting item(s), keep them in Recycle Bin, and report the conflict in a message.
+### TV Player Label Behavior
+**Q1.** For Repeat and Shuffle on Android TV, what should the floating pill display?
+**A:** Show static short action names only ("Repeat", "Shuffle").
 
 ### UI and Layout
-**Q2.** How should the Custom Minimum Size filter chip label format custom sizes?
-**A:** (Recommended) Format the chip label with base-1024 units (so `0.5 MB` shows `>= 512 KB`, matching `SizeUnit` math).
-
-### Navigation and Error Handling
-**Q3.** After a batch duplicate delete in Storage Analyzer / Folder Duplicate Finder, how should the Undo option appear relative to the completion dialog?
-**A:** (Recommended) Show the Undo snackbar immediately after the completion dialog is dismissed (or directly on single deletes with no dialog).
-
-### TV-Specific
-**Q4.** How long should the "Moved to Recycle Bin — Undo" snackbar stay visible?
-**A:** (Recommended) 5s on Mobile and 8s on Android TV, with a D-pad focusable Undo action button (yellow focus highlight, respecting `ColorblindPalette`).
+**Q2.** Where in TV Media & Player Settings should the "Control Focus Labels" toggle row appear, and with which icon?
+**A:** At the bottom of **Player Controls & Gestures**, using a **new icon** drawable (`ic_control_focus_labels.xml`).
 
 ## Spec / Plan Impact
-- **Q1 (Conflict-safe Undo restore):** `spec.md` already requires *"Handle safely without silently overwriting a newly created file at the original path."* `plan.md` should add a non-overwriting guard in `RecycleBinManager` (e.g., `restoreByIdsNoOverwrite` / `overwrite = false` parameter on `restore` / `restoreByIdsDetailed`) so Undo skips conflicting items, leaves them in the Recycle Bin, and reports the conflict count/message.
-- **Q2 (Base-1024 chip formatting):** `plan.md` should update `DuplicateCleanerUiHelper.kt` (`btnCustom?.text` formatting at lines 94–99) to use a small pure-Kotlin base-1024 formatter helper (`B` / `KB` / `MB` / `GB`) instead of `Formatter.formatShortFileSize()` (which uses base-1000 on API 26+).
-- **Q3 (Completion dialog dismissal timing):** `plan.md` confirms attaching `RecycleBinUndoHelper.showUndoSnackbar(...)` to the completion dialog's dismiss listener in `StorageAnalyzerActivity.kt` and `FolderDuplicateFinderActivity.kt`, and showing it directly on single-file deletes where no modal dialog is shown.
-- **Q4 (Snackbar durations):** `RecycleBinUndoHelper.kt` uses `5000` ms on Mobile and `8000` ms on Android TV.
+- **`.plans/spec.md` (FR-05):** Clarification refines Repeat/Shuffle to static short action names (*Repeat*, *Shuffle*) instead of state-suffixed labels. Play/Pause (*Play* / *Pause*) and Skip Back / Skip Forward (configured duration) remain dynamic as previously confirmed.
+- **`.plans/plan.md`:**
+  1. `UFMPlayerActivity.kt`: Repeat and Shuffle use static short strings (`R.string.repeat`, `R.string.icon_media_shuffle`) instead of dynamic `player_toast_repeat_*` / `player_toast_shuffle_*`, and no longer need `refreshCurrent()` inside their click handlers.
+  2. `activity_media_player_settings_tv.xml`: Place `cardTvPlayerFocusHints` at the **bottom** of `cardGroupPlayerControls` (instead of immediately below `cardPlayerButtonToasts`).
+  3. **New Icon (`res/drawable/ic_control_focus_labels.xml`):** Triggers UFM's Icon Registration Checklist:
+     - `app/src/main/res/drawable/ic_control_focus_labels.xml` (new vector icon)
+     - `IconCustomizationManager.kt` (`ALL_BUILTIN_ICONS`)
+     - `IconCustomizationActivity.kt` (`IconItemData` in Settings category)
+     - `IconPackExportActivity.kt` (icon ID in Settings category)
+     - `MediaPlayerSettingsActivity.kt` (`applySettingsCardIcons()` entry for `cardTvPlayerFocusHints`)
+     - `strings.xml` (`icon_settings_tv_player_focus_hints`)
+     - (Toolbar icons checklist items `ToolbarIconsActivity.kt` / `ToolbarIconsPreferenceManager.kt` are not applicable since this is a settings card icon, not a browsing toolbar action.)
+- **`.plans/tasks.md`:** Updated to match the plan changes above (new icon creation + registration tasks, static Repeat/Shuffle labels, bottom placement in `cardGroupPlayerControls`).
 
 ## Confirmed — Ready for /tasks
-All 4 clarifying questions are answered. Updating `.plans/plan.md` to reflect these exact decisions; no spec changes required.
+All questions are answered and `.plans/plan.md` and `.plans/tasks.md` are synced with the confirmed decisions.

@@ -68,6 +68,8 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
     private var switchPlayerGestures: SwitchMaterial? = null
     private var switchPlayerButtonToasts: SwitchMaterial? = null
     private var txtPlayerButtonToastsSubtitle: TextView? = null
+    private var switchTvPlayerFocusHints: SwitchMaterial? = null
+    private var txtTvPlayerFocusHintsSubtitle: TextView? = null
     private var txtSkipLengthSubtitle: TextView? = null
     private var txtControlsTimeoutSubtitle: TextView? = null
     private var txtSubtitleStyleSubtitle: TextView? = null
@@ -396,6 +398,16 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
                 initialProfile = if (isTv) PlayerButtonConfig.PROFILE_TV else PlayerButtonConfig.PROFILE_PORTRAIT
             }.show(supportFragmentManager, "SettingsLayoutCustomizer")
         }
+
+        findViewById<View>(R.id.cardTvPlayerFocusHints)?.let { card ->
+            switchTvPlayerFocusHints = findViewById(R.id.switchTvPlayerFocusHints)
+            txtTvPlayerFocusHintsSubtitle = findViewById(R.id.txtTvPlayerFocusHintsSubtitle)
+            val enabled = PlayerPreferencesManager.isTvFocusHintsEnabled(this)
+            switchTvPlayerFocusHints?.isChecked = enabled
+            updateTvPlayerFocusHintsSubtitle(enabled)
+            card.setOnClickListener { toggleTvPlayerFocusHints() }
+            switchTvPlayerFocusHints?.setOnCheckedChangeListener(null)
+        }
     }
 
     private fun refreshAllStates() {
@@ -430,6 +442,10 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
         val toasts = PlayerPreferencesManager.isButtonToastsEnabled(this)
         switchPlayerButtonToasts?.isChecked = toasts
         updatePlayerButtonToastsSubtitle(toasts)
+
+        val tvFocusHints = PlayerPreferencesManager.isTvFocusHintsEnabled(this)
+        switchTvPlayerFocusHints?.isChecked = tvFocusHints
+        updateTvPlayerFocusHintsSubtitle(tvFocusHints)
 
         txtControlsTimeoutSubtitle?.text = ControlsTimeoutManager.formatSaved(this)
         updateSkipLengthSubtitle()
@@ -559,6 +575,22 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
             getString(R.string.settings_player_toasts_subtitle_on)
         } else {
             getString(R.string.settings_player_toasts_subtitle_off)
+        }
+    }
+
+    private fun toggleTvPlayerFocusHints() {
+        val sw = switchTvPlayerFocusHints ?: return
+        val newValue = !sw.isChecked
+        sw.isChecked = newValue
+        PlayerPreferencesManager.setTvFocusHintsEnabled(this, newValue)
+        updateTvPlayerFocusHintsSubtitle(newValue)
+    }
+
+    private fun updateTvPlayerFocusHintsSubtitle(enabled: Boolean) {
+        txtTvPlayerFocusHintsSubtitle?.text = if (enabled) {
+            getString(R.string.settings_tv_player_focus_hints_subtitle_on)
+        } else {
+            getString(R.string.settings_tv_player_focus_hints_subtitle_off)
         }
     }
 
@@ -747,7 +779,8 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
             CardIcon(R.id.cardMpvConfEditor, "media_tuning", R.drawable.ic_player_tuning),
             CardIcon(R.id.cardResumeBehavior, "media_history", R.drawable.ic_player_history),
             CardIcon(R.id.cardPlaybackHistory, "media_history", R.drawable.ic_player_history),
-            CardIcon(R.id.cardCustomizePlayerControls, "media_more", R.drawable.ic_player_more)
+            CardIcon(R.id.cardCustomizePlayerControls, "media_more", R.drawable.ic_player_more),
+            CardIcon(R.id.cardTvPlayerFocusHints, "settings_tv_player_focus_hints", R.drawable.ic_control_focus_labels)
         )
         for (card in cardIcons) {
             val container = findViewById<ViewGroup>(card.cardId) ?: continue
