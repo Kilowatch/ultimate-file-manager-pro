@@ -21236,6 +21236,102 @@ Saltar hacia atrás %1$s
 Saltar hacia adelante %1$s
 </string>
     <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
+
+    <!-- Media Gallery -->
+    <string name="media_gallery_title">
+Galería multimedia
+</string>
+    <string name="media_gallery_subtitle">
+Fotos, vídeos y audio por fecha o álbum
+</string>
+    <string name="media_tab_albums">
+Álbumes
+</string>
+    <string name="media_albums_empty">
+No se encontraron álbumes
+</string>
+    <string name="media_albums_search_empty">
+Ningún álbum coincide con tu búsqueda
+</string>
+    <string name="media_items_empty_images">
+No se encontraron imágenes
+</string>
+    <string name="media_items_empty_videos">
+No se encontraron vídeos
+</string>
+    <string name="media_items_empty_audio">
+No se encontraron archivos de audio
+</string>
+    <string name="media_items_search_empty">
+Ningún artículo coincide con tu búsqueda
+</string>
+    <string name="media_search_hint">
+Buscar archivos o álbumes
+</string>
+    <string name="media_all_local_storages">
+Todos los almacenamientos locales
+</string>
+    <string name="media_storage_internal">
+Almacenamiento interno
+</string>
+    <string name="content_desc_media_view_grid">
+Cambiar a vista de cuadrícula
+</string>
+    <string name="content_desc_media_view_list">
+Cambiar a vista de lista
+</string>
+    <string name="media_edit_mode_select">
+Seleccionar
+</string>
+    <string name="media_scanning_progress">
+Escaneando medios…
+</string>
+    <string name="media_storage_selector_label">
+Almacenamiento
+</string>
+    <string name="media_permission_required">
+Se requiere permiso de almacenamiento para explorar los medios
+</string>
+    <string name="media_copied_to_clipboard">
+%d elementos copiados al portapapeles
+</string>
+    <string name="media_moved_to_clipboard">
+%d elementos marcados para mover
+</string>
+    <string name="media_paste_success">
+Se pegaron %d elementos
+</string>
+    <string name="media_paste_failed">
+No se pudieron pegar %d elementos
+</string>
+    <string name="media_rename_invalid">
+Nombre de archivo no válido
+</string>
+    <string name="media_rename_exists">
+Ya existe un archivo con ese nombre.
+</string>
+    <string name="media_rename_failed">
+No se pudo cambiar el nombre del archivo
+</string>
+    <string name="media_share_unavailable">
+No hay ninguna aplicación disponible para compartir estos archivos.
+</string>
+    <plurals name="media_properties_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="media_album_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="media_album_videos">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="media_album_audio">
+        <item quantity="one">%d audio file</item>
+        <item quantity="other">%d audio files</item>
+    </plurals>
 </resources>
 
 

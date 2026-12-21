@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/txtDayHeader"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="14dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="6dp"
+    android:textSize="13sp"
+    android:fontFamily="sans-serif-medium"
+    android:textColor="@color/mobile_text_secondary"
+    android:focusable="false"
+    android:clickable="false" />

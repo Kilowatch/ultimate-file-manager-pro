@@ -21205,6 +21205,102 @@ SMB, NFS, FTP, LAN पर WebDAV और वायरलेस ADB के लि�
 आगे बढ़ें %1$s
 </string>
     <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
+
+    <!-- Media Gallery -->
+    <string name="media_gallery_title">
+मीडिया गैलरी
+</string>
+    <string name="media_gallery_subtitle">
+दिनांक या एल्बम के अनुसार फ़ोटो, वीडियो और ऑडियो
+</string>
+    <string name="media_tab_albums">
+एलबम
+</string>
+    <string name="media_albums_empty">
+कोई एल्बम नहीं मिला
+</string>
+    <string name="media_albums_search_empty">
+कोई भी एल्बम आपकी खोज से मेल नहीं खाता
+</string>
+    <string name="media_items_empty_images">
+कोई चित्र नहीं मिला
+</string>
+    <string name="media_items_empty_videos">
+कोई वीडियो नहीं मिला
+</string>
+    <string name="media_items_empty_audio">
+कोई ऑडियो फ़ाइल नहीं मिली
+</string>
+    <string name="media_items_search_empty">
+कोई मद आपकी खोज से मेल नहीं खाता है
+</string>
+    <string name="media_search_hint">
+फ़ाइलें या एल्बम खोजें
+</string>
+    <string name="media_all_local_storages">
+सभी स्थानीय भंडारण
+</string>
+    <string name="media_storage_internal">
+आंतरिक स्टोरेज
+</string>
+    <string name="content_desc_media_view_grid">
+ग्रिड दृश्य पर स्विच करें
+</string>
+    <string name="content_desc_media_view_list">
+सूची दृश्य पर स्विच करें
+</string>
+    <string name="media_edit_mode_select">
+चुनना
+</string>
+    <string name="media_scanning_progress">
+मीडिया स्कैन कर रहा है...
+</string>
+    <string name="media_storage_selector_label">
+भंडारण
+</string>
+    <string name="media_permission_required">
+मीडिया ब्राउज़ करने के लिए संग्रहण अनुमति आवश्यक है
+</string>
+    <string name="media_copied_to_clipboard">
+%d आइटम को क्लिपबोर्ड पर कॉपी किया गया
+</string>
+    <string name="media_moved_to_clipboard">
+%d आइटम को स्थानांतरित करने के लिए चिह्नित किया गया है
+</string>
+    <string name="media_paste_success">
+%d आइटम चिपकाए गए
+</string>
+    <string name="media_paste_failed">
+%d आइटम पेस्ट नहीं किया जा सका
+</string>
+    <string name="media_rename_invalid">
+अमान्य फ़ाइल नाम
+</string>
+    <string name="media_rename_exists">
+उस नाम की एक फ़ाइल पहले से मौजूद है
+</string>
+    <string name="media_rename_failed">
+फ़ाइल का नाम नहीं बदला जा सका
+</string>
+    <string name="media_share_unavailable">
+इन फ़ाइलों को साझा करने के लिए कोई ऐप उपलब्ध नहीं है
+</string>
+    <plurals name="media_properties_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="media_album_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="media_album_videos">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="media_album_audio">
+        <item quantity="one">%d audio file</item>
+        <item quantity="other">%d audio files</item>
+    </plurals>
 </resources>
 
 

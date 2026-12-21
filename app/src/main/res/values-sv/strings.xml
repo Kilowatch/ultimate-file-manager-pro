@@ -21199,6 +21199,102 @@ Hoppa tillbaka %1$s
 Hoppa framåt %1$s
 </string>
     <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
+
+    <!-- Media Gallery -->
+    <string name="media_gallery_title">
+Mediagalleri
+</string>
+    <string name="media_gallery_subtitle">
+Foton, videor och ljud efter datum eller album
+</string>
+    <string name="media_tab_albums">
+Album
+</string>
+    <string name="media_albums_empty">
+Inga album hittades
+</string>
+    <string name="media_albums_search_empty">
+Inga album matchar din sökning
+</string>
+    <string name="media_items_empty_images">
+Inga bilder hittades
+</string>
+    <string name="media_items_empty_videos">
+Inga videor hittades
+</string>
+    <string name="media_items_empty_audio">
+Inga ljudfiler hittades
+</string>
+    <string name="media_items_search_empty">
+Inga objekt matchar din sökning
+</string>
+    <string name="media_search_hint">
+Sök efter filer eller album
+</string>
+    <string name="media_all_local_storages">
+Alla lokala lager
+</string>
+    <string name="media_storage_internal">
+Intern lagring
+</string>
+    <string name="content_desc_media_view_grid">
+Växla till rutnätsvy
+</string>
+    <string name="content_desc_media_view_list">
+Växla till listvy
+</string>
+    <string name="media_edit_mode_select">
+Välja
+</string>
+    <string name="media_scanning_progress">
+Skannar media...
+</string>
+    <string name="media_storage_selector_label">
+Lagring
+</string>
+    <string name="media_permission_required">
+Lagringstillstånd krävs för att bläddra i media
+</string>
+    <string name="media_copied_to_clipboard">
+%d objekt har kopierats till urklipp
+</string>
+    <string name="media_moved_to_clipboard">
+%d artikel(ar) markerad(e) för flytt
+</string>
+    <string name="media_paste_success">
+Klistrade in %d objekt(er)
+</string>
+    <string name="media_paste_failed">
+Kunde inte klistra in %d objekt(er)
+</string>
+    <string name="media_rename_invalid">
+Ogiltigt filnamn
+</string>
+    <string name="media_rename_exists">
+En fil med det namnet finns redan
+</string>
+    <string name="media_rename_failed">
+Kunde inte byta namn på filen
+</string>
+    <string name="media_share_unavailable">
+Ingen app tillgänglig för att dela dessa filer
+</string>
+    <plurals name="media_properties_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="media_album_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="media_album_videos">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="media_album_audio">
+        <item quantity="one">%d audio file</item>
+        <item quantity="other">%d audio files</item>
+    </plurals>
 </resources>
 
 

@@ -70,6 +70,7 @@ class EdgeMenuAdapter(
             item.isTwinWindowTile -> context.getString(R.string.twin_window_subtitle)
             item.isNotepadTile -> context.getString(R.string.notepad_tile_subtitle)
             item.isScannerTile -> context.getString(R.string.scanner_tile_subtitle)
+            item.isMediaGalleryTile -> context.getString(R.string.media_gallery_subtitle)
             item.isAppsTile -> context.getString(R.string.apps_tile_subtitle)
             item.isSearchTile -> context.getString(R.string.search_tile_subtitle)
             item.isAnalyzerTile -> context.getString(R.string.analyzer_tile_subtitle)

@@ -126,7 +126,7 @@ class StorageRenameActivity : AppCompatActivity() {
                     !it.isVaultTile && !it.isNetworkTile && !it.isSyncTile && !it.isExtractsTile &&
                     !it.isPairedDevicesTile && !it.isTwinWindowTile && !it.isTerminalTile &&
                     !it.isShizukuTile && !it.isFavoriteTile && !it.isOnlineStoragesTile &&
-                    !it.isFileServerTile && !it.isNetworkRoot && !it.isOnlineStorage
+                    !it.isFileServerTile && !it.isNetworkRoot && !it.isOnlineStorage && !it.isMediaGalleryTile
                 }
 
             val liveHashedIds = connectedStorages.map { StorageRenameManager.hashDeviceId(it.id) }.toSet()

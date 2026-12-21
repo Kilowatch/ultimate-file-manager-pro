@@ -57,6 +57,7 @@ data class StorageItem(
     val isSmartSortTile: Boolean = false,
     val isBookmarkHubTile: Boolean = false,
     val isRecentFilesTile: Boolean = false,
+    val isMediaGalleryTile: Boolean = false,
     val isSupportTile: Boolean = false,
     val isAddStorageLocationTile: Boolean = false,
     val isOtherStorageTile: Boolean = false,
@@ -109,7 +110,7 @@ data class StorageItem(
          isOnlineStoragesTile || isFileServerTile || isAboutTile ||
          isRecycleBinTile || isLegalTile || isRateUsTile || isTipJarTile ||
          isNotepadTile || isScannerTile || isDownloadsTile || isSmartSortTile || isBookmarkHubTile || isSupportTile ||
-         isRecentFilesTile || isAddStorageLocationTile || isOtherStorageTile || isDocumentProviderTile || isSafCustomLocation))
+         isRecentFilesTile || isMediaGalleryTile || isAddStorageLocationTile || isOtherStorageTile || isDocumentProviderTile || isSafCustomLocation))
 
     /**
      * True for actual storage locations (Internal Storage, SD Card, USB, Network shares,
@@ -125,7 +126,7 @@ data class StorageItem(
         !isShizukuTile && !isTerminalTile && !isFileServerTile && !isSupportTile &&
         !isAboutTile && !isNotepadTile && !isRecycleBinTile && !isScannerTile &&
         !isDownloadsTile && !isSmartSortTile && !isBookmarkHubTile && !isOnlineStoragesTile && !isFavoriteTile &&
-        !isRecentFilesTile && !isSettingsTile && !isAddStorageLocationTile &&
+        !isRecentFilesTile && !isMediaGalleryTile && !isSettingsTile && !isAddStorageLocationTile &&
         !isOtherStorageTile && !isRootTile &&
         (!isUnmounted && (mountPath.isNotEmpty() || isSafCustomLocation || networkShare != null || onlineStorage != null || isDocumentProviderTile))
 

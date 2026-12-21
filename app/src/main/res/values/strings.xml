@@ -7521,6 +7521,18 @@
     <string name="media_scanning_progress">Scanning media…</string>
     <string name="media_storage_selector_label">Storage</string>
     <string name="media_permission_required">Storage permission is required to browse media</string>
+    <string name="media_copied_to_clipboard">%d item(s) copied to clipboard</string>
+    <string name="media_moved_to_clipboard">%d item(s) marked to move</string>
+    <string name="media_paste_success">Pasted %d item(s)</string>
+    <string name="media_paste_failed">Could not paste %d item(s)</string>
+    <string name="media_rename_invalid">Invalid file name</string>
+    <string name="media_rename_exists">A file with that name already exists</string>
+    <string name="media_rename_failed">Could not rename file</string>
+    <string name="media_share_unavailable">No app available to share these files</string>
+    <plurals name="media_properties_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
     <plurals name="media_album_photos">
         <item quantity="one">%d photo</item>
         <item quantity="other">%d photos</item>

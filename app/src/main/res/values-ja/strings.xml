@@ -21229,6 +21229,102 @@ MD5 チェックサム: %1$s
 前方にスキップ %1$s
 </string>
     <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
+
+    <!-- Media Gallery -->
+    <string name="media_gallery_title">
+メディアギャラリー
+</string>
+    <string name="media_gallery_subtitle">
+日付またはアルバムごとの写真、ビデオ、オーディオ
+</string>
+    <string name="media_tab_albums">
+アルバム
+</string>
+    <string name="media_albums_empty">
+アルバムが見つかりませんでした
+</string>
+    <string name="media_albums_search_empty">
+検索に一致するアルバムはありません
+</string>
+    <string name="media_items_empty_images">
+画像が見つかりませんでした
+</string>
+    <string name="media_items_empty_videos">
+動画が見つかりませんでした
+</string>
+    <string name="media_items_empty_audio">
+音声ファイルが見つかりません
+</string>
+    <string name="media_items_search_empty">
+検索に一致する項目はありません
+</string>
+    <string name="media_search_hint">
+ファイルまたはアルバムを検索する
+</string>
+    <string name="media_all_local_storages">
+すべてのローカル ストレージ
+</string>
+    <string name="media_storage_internal">
+内部ストレージ
+</string>
+    <string name="content_desc_media_view_grid">
+グリッドビューに切り替える
+</string>
+    <string name="content_desc_media_view_list">
+リストビューに切り替える
+</string>
+    <string name="media_edit_mode_select">
+選択
+</string>
+    <string name="media_scanning_progress">
+メディアをスキャン中…
+</string>
+    <string name="media_storage_selector_label">
+ストレージ
+</string>
+    <string name="media_permission_required">
+メディアを閲覧するにはストレージ権限が必要です
+</string>
+    <string name="media_copied_to_clipboard">
+%d 個のアイテムがクリップボードにコピーされました
+</string>
+    <string name="media_moved_to_clipboard">
+%d 個のアイテムに移動のマークが付けられています
+</string>
+    <string name="media_paste_success">
+%d 個のアイテムを貼り付けました
+</string>
+    <string name="media_paste_failed">
+%d アイテムを貼り付けることができませんでした
+</string>
+    <string name="media_rename_invalid">
+無効なファイル名です
+</string>
+    <string name="media_rename_exists">
+その名前のファイルはすでに存在します
+</string>
+    <string name="media_rename_failed">
+ファイルの名前を変更できませんでした
+</string>
+    <string name="media_share_unavailable">
+これらのファイルを共有できるアプリはありません
+</string>
+    <plurals name="media_properties_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="media_album_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="media_album_videos">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="media_album_audio">
+        <item quantity="one">%d audio file</item>
+        <item quantity="other">%d audio files</item>
+    </plurals>
 </resources>
 
 

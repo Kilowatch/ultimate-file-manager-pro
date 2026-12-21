@@ -370,7 +370,8 @@
         "player_renderer_gpu_next_vulkan": "c4077f2e20f067adce408dc4b5525916e7d91e8e43c679d5d5d6d4da0c3d030c",
         "player_renderer_gpu_next_opengl": "fc335a102d13918f5d5946816820dc2672806aafb5583873d2d71598e9faf6b7",
         "player_renderer_gpu_opengl": "a21273ccf23611c2d7ddac4dbe83378e3dc747154b6348966360723621200dae",
-        "list_metadata_preview_folder_name": "b4e929d8bcfe04189801a8ed61496d177d9e30d1b2826f4c9c4d00b3e705fa8b"
+        "list_metadata_preview_folder_name": "b4e929d8bcfe04189801a8ed61496d177d9e30d1b2826f4c9c4d00b3e705fa8b",
+        "media_tab_albums": "57bca6e1c6d4f3c112f105b88edf98976b4973fba83eef92ca01cfc701915927"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1470,7 +1471,8 @@
         "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14",
         "dup_details_size_exact": "5f277ba1a8113cbd6d1be3349510411bb4aa50c6dcd15c7043c60c67136b847e",
         "draw_thickness_medium": "8e588cd187741f1cd76f5fab77b7208782a8c21d764ce7d7a4cf3ac4e0968873",
-        "player_renderer_gpu_opengl": "a21273ccf23611c2d7ddac4dbe83378e3dc747154b6348966360723621200dae"
+        "player_renderer_gpu_opengl": "a21273ccf23611c2d7ddac4dbe83378e3dc747154b6348966360723621200dae",
+        "media_tab_albums": "57bca6e1c6d4f3c112f105b88edf98976b4973fba83eef92ca01cfc701915927"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",

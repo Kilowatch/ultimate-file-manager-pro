@@ -17,8 +17,8 @@
         android:layout_height="52dp"
         app:cardCornerRadius="10dp"
         app:cardElevation="0dp"
-        app:cardBackgroundColor="@color/mobile_surface_card"
-        app:strokeColor="@color/mobile_glass_border"
+        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:strokeColor="@color/mobile_glass_stroke"
         app:strokeWidth="1dp">
 
         <ImageView
@@ -34,8 +34,8 @@
             android:layout_height="18dp"
             android:layout_gravity="bottom|end"
             android:layout_margin="2dp"
-            android:background="#88000000"
-            android:src="@drawable/ic_play_arrow"
+            android:background="@drawable/bg_btn_icon_frosted"
+            android:src="@drawable/ic_play"
             android:visibility="gone"
             android:contentDescription="@null"
             app:tint="@android:color/white" />

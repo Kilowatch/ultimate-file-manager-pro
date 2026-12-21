@@ -46,7 +46,7 @@ object TileOrderManager {
         item.isTipJarTile || item.isSyncTile || item.isAdvancedSyncTile || item.isTwinWindowTile || item.isShizukuTile || item.isTerminalTile || item.isFileServerTile || item.isSupportTile || item.isAboutTile ||
         item.isNotepadTile || item.isRecycleBinTile || item.isScannerTile ||
         item.isDownloadsTile || item.isSmartSortTile || item.isBookmarkHubTile || item.isOnlineStoragesTile || item.isFavoriteTile ||
-        item.isRecentFilesTile ||
+        item.isRecentFilesTile || item.isMediaGalleryTile ||
         item.isSettingsTile || item.isCustomTile || item.isAddStorageLocationTile || item.isOtherStorageTile || item.isDocumentProviderTile
 
     // ------------------------------------------------------------------ //

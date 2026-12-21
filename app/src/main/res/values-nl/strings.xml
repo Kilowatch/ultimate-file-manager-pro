@@ -20922,6 +20922,102 @@ Terugspringen %1$s
 Vooruit springen %1$s
 </string>
     <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
+
+    <!-- Media Gallery -->
+    <string name="media_gallery_title">
+Mediagalerij
+</string>
+    <string name="media_gallery_subtitle">
+Foto\'s, video\'s en audio op datum of album
+</string>
+    <string name="media_tab_albums">
+Albums
+</string>
+    <string name="media_albums_empty">
+Geen albums gevonden
+</string>
+    <string name="media_albums_search_empty">
+Er zijn geen albums die overeenkomen met uw zoekopdracht
+</string>
+    <string name="media_items_empty_images">
+Geen afbeeldingen gevonden
+</string>
+    <string name="media_items_empty_videos">
+Geen video\'s gevonden
+</string>
+    <string name="media_items_empty_audio">
+Geen audiobestanden gevonden
+</string>
+    <string name="media_items_search_empty">
+Er zijn geen artikelen die overeenkomen met uw zoekopdracht
+</string>
+    <string name="media_search_hint">
+Zoek bestanden of albums
+</string>
+    <string name="media_all_local_storages">
+Alle lokale opslagplaatsen
+</string>
+    <string name="media_storage_internal">
+Interne opslag
+</string>
+    <string name="content_desc_media_view_grid">
+Schakel over naar rasterweergave
+</string>
+    <string name="content_desc_media_view_list">
+Schakel over naar lijstweergave
+</string>
+    <string name="media_edit_mode_select">
+Selecteer
+</string>
+    <string name="media_scanning_progress">
+Media scannen…
+</string>
+    <string name="media_storage_selector_label">
+Opslag
+</string>
+    <string name="media_permission_required">
+Er is opslagtoestemming vereist om door media te bladeren
+</string>
+    <string name="media_copied_to_clipboard">
+%d item(s) gekopieerd naar klembord
+</string>
+    <string name="media_moved_to_clipboard">
+%d item(s) gemarkeerd om te verplaatsen
+</string>
+    <string name="media_paste_success">
+%d item(s) geplakt
+</string>
+    <string name="media_paste_failed">
+Kan %d item(s) niet plakken
+</string>
+    <string name="media_rename_invalid">
+Ongeldige bestandsnaam
+</string>
+    <string name="media_rename_exists">
+Er bestaat al een bestand met die naam
+</string>
+    <string name="media_rename_failed">
+Kon de naam van het bestand niet wijzigen
+</string>
+    <string name="media_share_unavailable">
+Er is geen app beschikbaar om deze bestanden te delen
+</string>
+    <plurals name="media_properties_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="media_album_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="media_album_videos">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="media_album_audio">
+        <item quantity="one">%d audio file</item>
+        <item quantity="other">%d audio files</item>
+    </plurals>
 </resources>
 
 

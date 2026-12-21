@@ -108,9 +108,9 @@ class MediaAlbumGrouperTest {
         val keyFmt = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
         val dispFmt = SimpleDateFormat("dd/MM/yy", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
 
-        val day1 = keyFmt.parse("2026-12-20")!!.time + 1_000L
-        val day2a = keyFmt.parse("2026-12-21")!!.time + 2_000L
-        val day2b = keyFmt.parse("2026-12-21")!!.time + 5_000L
+        val day1 = requireNotNull(keyFmt.parse("2026-12-20")).time + 1_000L
+        val day2a = requireNotNull(keyFmt.parse("2026-12-21")).time + 2_000L
+        val day2b = requireNotNull(keyFmt.parse("2026-12-21")).time + 5_000L
 
         val entries = MediaAlbumGrouper.groupItemsByDay(
             items = listOf(
@@ -128,5 +128,29 @@ class MediaAlbumGrouperTest {
         assertEquals("mid.jpg", (entries[2] as MediaListEntry.Item).name)
         assertEquals(MediaListEntry.DayHeader("2026-12-20", "20/12/26"), entries[3])
         assertEquals("old.jpg", (entries[4] as MediaListEntry.Item).name)
+    }
+
+    @Test
+    fun `empty inputs return empty lists and resolveDisplayName handles edge paths`() {
+        assertTrue(MediaAlbumGrouper.groupFiles(emptyList(), "/storage/emulated/0", "Internal Storage").isEmpty())
+        assertTrue(
+            MediaAlbumGrouper.groupItemsByDay(
+                items = emptyList(),
+                formatKey = { "" },
+                formatDisplay = { "" }
+            ).isEmpty()
+        )
+        assertEquals(
+            "Internal Storage",
+            MediaAlbumGrouper.resolveDisplayName("/storage/emulated/0///", "/storage/emulated/0", "Internal Storage")
+        )
+        assertEquals(
+            "Internal Storage",
+            MediaAlbumGrouper.resolveDisplayName("", "/storage/emulated/0", "Internal Storage")
+        )
+        assertEquals(
+            "Photos",
+            MediaAlbumGrouper.resolveDisplayName("Photos", "/storage/emulated/0", "Internal Storage")
+        )
     }
 }

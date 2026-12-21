@@ -446,6 +446,9 @@ class CustomTileActivity : AppCompatActivity() {
             item.isScannerTile -> {
                 startActivity(Intent(this, za.kilowatch.ultimatefilemanager.scanner.DocumentScannerActivity::class.java))
             }
+            item.isMediaGalleryTile -> {
+                startActivity(Intent(this, za.kilowatch.ultimatefilemanager.storage.media.MediaGalleryActivity::class.java))
+            }
             item.isExtractsTile -> {
                 // Navigate to file browser for extracts
                 val intent = Intent(this, FileBrowserActivity::class.java).apply {

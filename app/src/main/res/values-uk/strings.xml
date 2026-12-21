@@ -21228,6 +21228,102 @@ CD+G
 Перейти вперед %1$s
 </string>
     <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
+
+    <!-- Media Gallery -->
+    <string name="media_gallery_title">
+Медіа галерея
+</string>
+    <string name="media_gallery_subtitle">
+Фотографії, відео та аудіо за датою або альбомом
+</string>
+    <string name="media_tab_albums">
+Альбоми
+</string>
+    <string name="media_albums_empty">
+Альбоми не знайдено
+</string>
+    <string name="media_albums_search_empty">
+Немає альбомів, що відповідають вашому пошуку
+</string>
+    <string name="media_items_empty_images">
+Зображення не знайдено
+</string>
+    <string name="media_items_empty_videos">
+Відео не знайдено
+</string>
+    <string name="media_items_empty_audio">
+Аудіофайли не знайдено
+</string>
+    <string name="media_items_search_empty">
+Немає елементів, що відповідають вашому пошуку
+</string>
+    <string name="media_search_hint">
+Пошук файлів або альбомів
+</string>
+    <string name="media_all_local_storages">
+Усі локальні сховища
+</string>
+    <string name="media_storage_internal">
+Внутрішня пам\'ять
+</string>
+    <string name="content_desc_media_view_grid">
+Перейти в режим сітки
+</string>
+    <string name="content_desc_media_view_list">
+Перейти до перегляду списку
+</string>
+    <string name="media_edit_mode_select">
+Виберіть
+</string>
+    <string name="media_scanning_progress">
+Сканування носія…
+</string>
+    <string name="media_storage_selector_label">
+Зберігання
+</string>
+    <string name="media_permission_required">
+Для перегляду медіафайлів потрібен дозвіл на зберігання
+</string>
+    <string name="media_copied_to_clipboard">
+%d елемент(и) скопійовано в буфер обміну
+</string>
+    <string name="media_moved_to_clipboard">
+%d елементи позначено для переміщення
+</string>
+    <string name="media_paste_success">
+Вставлено %d елемент(ів)
+</string>
+    <string name="media_paste_failed">
+Не вдалося вставити %d елемент(ів)
+</string>
+    <string name="media_rename_invalid">
+Недійсне ім\'я файлу
+</string>
+    <string name="media_rename_exists">
+Файл із такою назвою вже існує
+</string>
+    <string name="media_rename_failed">
+Не вдалося перейменувати файл
+</string>
+    <string name="media_share_unavailable">
+Немає доступної програми для обміну цими файлами
+</string>
+    <plurals name="media_properties_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="media_album_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="media_album_videos">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="media_album_audio">
+        <item quantity="one">%d audio file</item>
+        <item quantity="other">%d audio files</item>
+    </plurals>
 </resources>
 
 

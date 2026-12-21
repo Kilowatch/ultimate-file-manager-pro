@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.3.5] — 2026-12-21
 
+### Added
+- **Media Gallery (`MediaGalleryActivity`, `MediaAlbum`, `MediaAlbumAdapter`, `MediaItemAdapter`, `MediaThumbnailLoader`, `FileIndexDao`, `StorageItem`, `TileOrderManager`, `StorageAdapter`, `StorageBrowserActivity`, `CustomTileActivity`, `EdgeMenuAdapter`, `StorageTileActionHandler`, `StorageRenameActivity`)**:
+  - Added a dedicated **Media Gallery** screen (Mobile + Android TV) accessible from a single hideable/reorderable **Media Gallery** tile under the **Organize** section of the Main Menu (leaving `StorageAnalyzerActivity`, `FileBrowserActivity`, `FileBrowserFragment`, `TabbedBrowserActivity`, and Twin Window unchanged).
+  - Supports browsing **Images**, **Videos**, and **Audio** across two tabs: a chronological day-grouped **Items** tab and a folder-based **Albums** tab (sorted `latestModified DESC`, tie-broken A–Z) with album drill-down, horizontal `ViewPager2` swipe on Mobile, D-pad tab buttons on Android TV (`ColorblindPalette` Compliant), contextual header search, and a direct 1-tap List ↔ Grid toggle.
+  - Added a local storage selector (Internal Storage, SD card, USB OTG drives + TV USB fallback + **All Local Storages**), backed by new read-only `FileIndexDao` queries with automatic cancellable filesystem walk fallback when unindexed.
+  - Added full **Edit Mode** parity (contextual selection header, Select All, `FloatingQuickActionBar`, `fabTools`, `fabPaste` with local-only guard, safe copy/move/paste with error isolation, Recycle Bin-aware delete, validated IO-thread rename, share, and properties), refreshing both tabs after mutations.
+
 ### Fixed
 - **Permanent Delete Inside `.UFM_Recyclebin` (`FolderDeleteRuleResolver`, `FolderDeleteRulesManager`, `RecycleBinDao`, `RecycleBinManager`, `DeleteFlowDialogHelper`, `FileBrowserActivity`, `TabbedBrowserActivity`, `TwinWindowActivity`, `NetworkBrowserActivity`, `NetworkBrowserFragment`)**:
   - Added pure-Kotlin exact path-segment helpers (`isInsideTrashFolder` / `isTrashFolderOrInside`) sharing `TRASH_FOLDER_NAME = ".UFM_Recyclebin"` (case-insensitive, excluding the trash root folder itself and substring lookalikes like `My.UFM_Recyclebin_Backup`), plus `escapeSqlLikePattern()` for safe SQLite `LIKE ... ESCAPE '\'` prefix matching.

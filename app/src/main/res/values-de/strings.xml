@@ -21211,6 +21211,102 @@ Zurück springen %1$s
 Vorwärts springen %1$s
 </string>
     <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
+
+    <!-- Media Gallery -->
+    <string name="media_gallery_title">
+Mediengalerie
+</string>
+    <string name="media_gallery_subtitle">
+Fotos, Videos und Audio nach Datum oder Album
+</string>
+    <string name="media_tab_albums">
+Alben
+</string>
+    <string name="media_albums_empty">
+Keine Alben gefunden
+</string>
+    <string name="media_albums_search_empty">
+Keine Alben entsprechen Ihrer Suche
+</string>
+    <string name="media_items_empty_images">
+Keine Bilder gefunden
+</string>
+    <string name="media_items_empty_videos">
+Keine Videos gefunden
+</string>
+    <string name="media_items_empty_audio">
+Keine Audiodateien gefunden
+</string>
+    <string name="media_items_search_empty">
+Keine Artikel entsprechen Ihrer Suche
+</string>
+    <string name="media_search_hint">
+Suchen Sie nach Dateien oder Alben
+</string>
+    <string name="media_all_local_storages">
+Alle lokalen Speicher
+</string>
+    <string name="media_storage_internal">
+Interner Speicher
+</string>
+    <string name="content_desc_media_view_grid">
+Wechseln Sie zur Rasteransicht
+</string>
+    <string name="content_desc_media_view_list">
+Wechseln Sie zur Listenansicht
+</string>
+    <string name="media_edit_mode_select">
+Wählen
+</string>
+    <string name="media_scanning_progress">
+Medien werden gescannt…
+</string>
+    <string name="media_storage_selector_label">
+Lagerung
+</string>
+    <string name="media_permission_required">
+Zum Durchsuchen von Medien ist eine Speicherberechtigung erforderlich
+</string>
+    <string name="media_copied_to_clipboard">
+%d Elemente wurden in die Zwischenablage kopiert
+</string>
+    <string name="media_moved_to_clipboard">
+%d Elemente zum Verschieben markiert
+</string>
+    <string name="media_paste_success">
+%d Artikel eingefügt
+</string>
+    <string name="media_paste_failed">
+%d Artikel konnten nicht eingefügt werden
+</string>
+    <string name="media_rename_invalid">
+Ungültiger Dateiname
+</string>
+    <string name="media_rename_exists">
+Eine Datei mit diesem Namen existiert bereits
+</string>
+    <string name="media_rename_failed">
+Datei konnte nicht umbenannt werden
+</string>
+    <string name="media_share_unavailable">
+Es ist keine App zum Teilen dieser Dateien verfügbar
+</string>
+    <plurals name="media_properties_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="media_album_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="media_album_videos">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="media_album_audio">
+        <item quantity="one">%d audio file</item>
+        <item quantity="other">%d audio files</item>
+    </plurals>
 </resources>
 
 

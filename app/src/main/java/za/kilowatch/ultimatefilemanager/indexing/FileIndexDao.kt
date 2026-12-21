@@ -747,7 +747,7 @@ interface FileIndexDao {
 
     /**
      * Aggregated folder-based albums for Media Gallery (Images=1, Videos=2, Audio=3).
-     * Pass [storageId] = "" to aggregate across all local storages passed via [storageIds].
+     * Aggregates across all local storage IDs passed via [storageIds].
      * Uses a correlated subquery for deterministic newest [coverPath].
      */
     @Query("""
@@ -764,9 +764,9 @@ interface FileIndexDao {
                    AND f2.path NOT LIKE '%/.UFM_Recyclebin'
                    AND (:includeHidden = 1 OR (f2.filename NOT LIKE '.%' AND f2.folderPath NOT LIKE '%/.%'))
                    AND (
-                       (:filterType = 1 AND f2.extension IN ('jpg','jpeg','png','gif','bmp','webp','svg','heic','heif','avif','jxl','dng','cr2','cr3','crw','nef','nrw','arw','srf','sr2','raf','rw2','orf','pef','ptx','srw','x3f','erf','kdc','dcr','k25','mrw','mos','mef','3fr','rwl','iiq','raw')) OR
-                       (:filterType = 2 AND f2.extension IN ('mp4','mkv','avi','mov','wmv','flv','webm','3gp','m4v')) OR
-                       (:filterType = 3 AND f2.extension IN ('mp3','wav','aac','flac','ogg','wma','m4a','opus'))
+                       (:filterType = 1 AND LOWER(f2.extension) IN ('jpg','jpeg','png','gif','bmp','webp','svg','heic','heif','avif','jxl','dng','cr2','cr3','crw','nef','nrw','arw','srf','sr2','raf','rw2','orf','pef','ptx','srw','x3f','erf','kdc','dcr','k25','mrw','mos','mef','3fr','rwl','iiq','raw')) OR
+                       (:filterType = 2 AND LOWER(f2.extension) IN ('mp4','mkv','avi','mov','wmv','flv','webm','3gp','m4v')) OR
+                       (:filterType = 3 AND LOWER(f2.extension) IN ('mp3','wav','aac','flac','ogg','wma','m4a','opus'))
                    )
                  ORDER BY f2.lastModified DESC, f2.filename COLLATE NOCASE ASC
                  LIMIT 1),
@@ -779,9 +779,9 @@ interface FileIndexDao {
           AND f1.path NOT LIKE '%/.UFM_Recyclebin'
           AND (:includeHidden = 1 OR (f1.filename NOT LIKE '.%' AND f1.folderPath NOT LIKE '%/.%'))
           AND (
-              (:filterType = 1 AND f1.extension IN ('jpg','jpeg','png','gif','bmp','webp','svg','heic','heif','avif','jxl','dng','cr2','cr3','crw','nef','nrw','arw','srf','sr2','raf','rw2','orf','pef','ptx','srw','x3f','erf','kdc','dcr','k25','mrw','mos','mef','3fr','rwl','iiq','raw')) OR
-              (:filterType = 2 AND f1.extension IN ('mp4','mkv','avi','mov','wmv','flv','webm','3gp','m4v')) OR
-              (:filterType = 3 AND f1.extension IN ('mp3','wav','aac','flac','ogg','wma','m4a','opus'))
+              (:filterType = 1 AND LOWER(f1.extension) IN ('jpg','jpeg','png','gif','bmp','webp','svg','heic','heif','avif','jxl','dng','cr2','cr3','crw','nef','nrw','arw','srf','sr2','raf','rw2','orf','pef','ptx','srw','x3f','erf','kdc','dcr','k25','mrw','mos','mef','3fr','rwl','iiq','raw')) OR
+              (:filterType = 2 AND LOWER(f1.extension) IN ('mp4','mkv','avi','mov','wmv','flv','webm','3gp','m4v')) OR
+              (:filterType = 3 AND LOWER(f1.extension) IN ('mp3','wav','aac','flac','ogg','wma','m4a','opus'))
           )
         GROUP BY f1.folderPath
         ORDER BY latestModified DESC, f1.folderPath COLLATE NOCASE ASC
@@ -800,9 +800,9 @@ interface FileIndexDao {
           AND path NOT LIKE '%/.UFM_Recyclebin'
           AND (:includeHidden = 1 OR (filename NOT LIKE '.%' AND folderPath NOT LIKE '%/.%'))
           AND (
-              (:filterType = 1 AND extension IN ('jpg','jpeg','png','gif','bmp','webp','svg','heic','heif','avif','jxl','dng','cr2','cr3','crw','nef','nrw','arw','srf','sr2','raf','rw2','orf','pef','ptx','srw','x3f','erf','kdc','dcr','k25','mrw','mos','mef','3fr','rwl','iiq','raw')) OR
-              (:filterType = 2 AND extension IN ('mp4','mkv','avi','mov','wmv','flv','webm','3gp','m4v')) OR
-              (:filterType = 3 AND extension IN ('mp3','wav','aac','flac','ogg','wma','m4a','opus'))
+              (:filterType = 1 AND LOWER(extension) IN ('jpg','jpeg','png','gif','bmp','webp','svg','heic','heif','avif','jxl','dng','cr2','cr3','crw','nef','nrw','arw','srf','sr2','raf','rw2','orf','pef','ptx','srw','x3f','erf','kdc','dcr','k25','mrw','mos','mef','3fr','rwl','iiq','raw')) OR
+              (:filterType = 2 AND LOWER(extension) IN ('mp4','mkv','avi','mov','wmv','flv','webm','3gp','m4v')) OR
+              (:filterType = 3 AND LOWER(extension) IN ('mp3','wav','aac','flac','ogg','wma','m4a','opus'))
           )
         ORDER BY lastModified DESC, filename COLLATE NOCASE ASC
         LIMIT :limit OFFSET :offset
@@ -811,7 +811,7 @@ interface FileIndexDao {
         storageIds: List<String>,
         filterType: Int,
         includeHidden: Boolean,
-        limit: Int = 5000,
+        limit: Int = 50000,
         offset: Int = 0
     ): List<FileIndex>
 
@@ -824,9 +824,9 @@ interface FileIndexDao {
           AND path NOT LIKE '%/.UFM_Recyclebin'
           AND (:includeHidden = 1 OR filename NOT LIKE '.%')
           AND (
-              (:filterType = 1 AND extension IN ('jpg','jpeg','png','gif','bmp','webp','svg','heic','heif','avif','jxl','dng','cr2','cr3','crw','nef','nrw','arw','srf','sr2','raf','rw2','orf','pef','ptx','srw','x3f','erf','kdc','dcr','k25','mrw','mos','mef','3fr','rwl','iiq','raw')) OR
-              (:filterType = 2 AND extension IN ('mp4','mkv','avi','mov','wmv','flv','webm','3gp','m4v')) OR
-              (:filterType = 3 AND extension IN ('mp3','wav','aac','flac','ogg','wma','m4a','opus'))
+              (:filterType = 1 AND LOWER(extension) IN ('jpg','jpeg','png','gif','bmp','webp','svg','heic','heif','avif','jxl','dng','cr2','cr3','crw','nef','nrw','arw','srf','sr2','raf','rw2','orf','pef','ptx','srw','x3f','erf','kdc','dcr','k25','mrw','mos','mef','3fr','rwl','iiq','raw')) OR
+              (:filterType = 2 AND LOWER(extension) IN ('mp4','mkv','avi','mov','wmv','flv','webm','3gp','m4v')) OR
+              (:filterType = 3 AND LOWER(extension) IN ('mp3','wav','aac','flac','ogg','wma','m4a','opus'))
           )
         ORDER BY lastModified DESC, filename COLLATE NOCASE ASC
         LIMIT :limit OFFSET :offset
@@ -836,7 +836,7 @@ interface FileIndexDao {
         filterType: Int,
         folderPath: String,
         includeHidden: Boolean,
-        limit: Int = 5000,
+        limit: Int = 50000,
         offset: Int = 0
     ): List<FileIndex>
 }

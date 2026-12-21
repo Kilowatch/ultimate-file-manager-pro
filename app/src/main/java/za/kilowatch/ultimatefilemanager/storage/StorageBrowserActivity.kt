@@ -595,6 +595,7 @@ class StorageBrowserActivity : AppCompatActivity() {
             // â”€â”€ Feature shortcut tiles â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             items.add(StorageItem(id = "twin_window_tile", label = context.getString(R.string.twin_window_title), iconRes = R.drawable.ic_twin_window, totalBytes = 0, usedBytes = 0, mountPath = "", isTwinWindowTile = true))
             items.add(StorageItem(id = "recent_files_tile", label = context.getString(R.string.recent_files_title), iconRes = R.drawable.ic_history, totalBytes = 0, usedBytes = 0, mountPath = "", isRecentFilesTile = true, subtitle = context.getString(R.string.recent_files_subtitle)))
+            items.add(StorageItem(id = "media_gallery_tile", label = context.getString(R.string.media_gallery_title), iconRes = R.drawable.ic_photo_video, totalBytes = 0, usedBytes = 0, mountPath = "", isMediaGalleryTile = true, subtitle = context.getString(R.string.media_gallery_subtitle)))
             items.add(StorageItem(id = "notepad_tile", label = context.getString(R.string.notepad), iconRes = R.drawable.ic_notepad, totalBytes = 0, usedBytes = 0, mountPath = "", isNotepadTile = true, subtitle = context.getString(R.string.notepad_tile_subtitle)))
             if (!isTv) {
                 items.add(StorageItem(id = "scanner_tile", label = context.getString(R.string.scanner_title), iconRes = R.drawable.ic_scanner, totalBytes = 0, usedBytes = 0, mountPath = "", isScannerTile = true, subtitle = context.getString(R.string.scanner_tile_subtitle)))
@@ -2762,6 +2763,7 @@ class StorageBrowserActivity : AppCompatActivity() {
             item.subtitle != null                -> item.subtitle
             item.isTwinWindowTile              -> getString(R.string.twin_window_subtitle)
             item.isRecentFilesTile             -> getString(R.string.recent_files_subtitle)
+            item.isMediaGalleryTile            -> getString(R.string.media_gallery_subtitle)
              item.isNotepadTile                 -> getString(R.string.notepad_tile_subtitle)
              item.isScannerTile                 -> getString(R.string.scanner_tile_subtitle)
              item.isDownloadsTile               -> getString(R.string.download_manager_subtitle)
@@ -2918,7 +2920,7 @@ class StorageBrowserActivity : AppCompatActivity() {
              !item.isExtractsTile && !item.isSyncTile && !item.isAdvancedSyncTile && !item.isSettingsTile &&
              !item.isTwinWindowTile && !item.isTerminalTile && !item.isShizukuTile &&
              !item.isFileServerTile && !item.isAboutTile && !item.isSupportTile && !item.isNotepadTile &&
-             !item.isScannerTile && !item.isSmartSortTile && !item.isRecycleBinTile &&
+             !item.isScannerTile && !item.isSmartSortTile && !item.isRecycleBinTile && !item.isMediaGalleryTile &&
              !item.isTvRemoteTile && !item.isRemoteTile &&
              !item.isOnlineStoragesTile && !item.isLegalTile &&
              !item.isRateUsTile && !item.isTipJarTile)
@@ -3129,6 +3131,10 @@ class StorageBrowserActivity : AppCompatActivity() {
             item.isRecentFilesTile -> {
                 startActivity(Intent(this, za.kilowatch.ultimatefilemanager.storage.recents.RecentFilesActivity::class.java))
                 showPremiumSnackbar(getString(R.string.opening_itemlabel, getString(R.string.recent_files_title)))
+            }
+            item.isMediaGalleryTile -> {
+                startActivity(Intent(this, za.kilowatch.ultimatefilemanager.storage.media.MediaGalleryActivity::class.java))
+                showPremiumSnackbar(getString(R.string.opening_itemlabel, getString(R.string.media_gallery_title)))
             }
             item.isSearchTile -> {
                 startActivity(Intent(this, SearchActivity::class.java))
@@ -5480,6 +5486,20 @@ class StorageBrowserActivity : AppCompatActivity() {
                     mountPath = "",
                     isRecentFilesTile = true,
                     subtitle = getString(R.string.recent_files_subtitle)
+                ))
+            }
+
+            // Add Media Gallery tile (Organize section)
+            if (showFeatureTiles) {
+                storageItems.add(StorageItem(
+                    id = "media_gallery_tile",
+                    label = getString(R.string.media_gallery_title),
+                    iconRes = R.drawable.ic_photo_video,
+                    totalBytes = 0,
+                    usedBytes = 0,
+                    mountPath = "",
+                    isMediaGalleryTile = true,
+                    subtitle = getString(R.string.media_gallery_subtitle)
                 ))
             }
 

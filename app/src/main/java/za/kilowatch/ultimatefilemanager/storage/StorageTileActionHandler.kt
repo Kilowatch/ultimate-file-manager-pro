@@ -39,6 +39,9 @@ object StorageTileActionHandler {
             item.isScannerTile -> {
                 activity.startActivity(Intent(activity, DocumentScannerActivity::class.java))
             }
+            item.isMediaGalleryTile -> {
+                activity.startActivity(Intent(activity, za.kilowatch.ultimatefilemanager.storage.media.MediaGalleryActivity::class.java))
+            }
             item.isAppsTile -> {
                 activity.startActivity(Intent(activity, AppManagerActivity::class.java))
             }

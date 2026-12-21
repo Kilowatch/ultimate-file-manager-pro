@@ -21228,6 +21228,102 @@ Lewati kembali %1$s
 Lewati ke depan %1$s
 </string>
     <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
+
+    <!-- Media Gallery -->
+    <string name="media_gallery_title">
+Galeri Media
+</string>
+    <string name="media_gallery_subtitle">
+Foto, video &amp; audio berdasarkan tanggal atau album
+</string>
+    <string name="media_tab_albums">
+Album
+</string>
+    <string name="media_albums_empty">
+Tidak ada album yang ditemukan
+</string>
+    <string name="media_albums_search_empty">
+Tidak ada album yang cocok dengan pencarian Anda
+</string>
+    <string name="media_items_empty_images">
+Tidak ada gambar yang ditemukan
+</string>
+    <string name="media_items_empty_videos">
+Tidak ada video yang ditemukan
+</string>
+    <string name="media_items_empty_audio">
+Tidak ada file audio yang ditemukan
+</string>
+    <string name="media_items_search_empty">
+Tidak ada item yang cocok dengan pencarian Anda
+</string>
+    <string name="media_search_hint">
+Cari file atau album
+</string>
+    <string name="media_all_local_storages">
+Semua Penyimpanan Lokal
+</string>
+    <string name="media_storage_internal">
+Penyimpanan Internal
+</string>
+    <string name="content_desc_media_view_grid">
+Beralih ke tampilan kisi
+</string>
+    <string name="content_desc_media_view_list">
+Beralih ke tampilan daftar
+</string>
+    <string name="media_edit_mode_select">
+Memilih
+</string>
+    <string name="media_scanning_progress">
+Memindai media…
+</string>
+    <string name="media_storage_selector_label">
+Penyimpanan
+</string>
+    <string name="media_permission_required">
+Izin penyimpanan diperlukan untuk menelusuri media
+</string>
+    <string name="media_copied_to_clipboard">
+%d item disalin ke papan klip
+</string>
+    <string name="media_moved_to_clipboard">
+%d item ditandai untuk dipindahkan
+</string>
+    <string name="media_paste_success">
+%d item yang ditempel
+</string>
+    <string name="media_paste_failed">
+Tidak dapat menempelkan %d item
+</string>
+    <string name="media_rename_invalid">
+Nama berkas tidak valid
+</string>
+    <string name="media_rename_exists">
+File dengan nama tersebut sudah ada
+</string>
+    <string name="media_rename_failed">
+Tidak dapat mengganti nama file
+</string>
+    <string name="media_share_unavailable">
+Tidak ada aplikasi yang tersedia untuk membagikan file ini
+</string>
+    <plurals name="media_properties_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="media_album_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="media_album_videos">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="media_album_audio">
+        <item quantity="one">%d audio file</item>
+        <item quantity="other">%d audio files</item>
+    </plurals>
 </resources>
 
 

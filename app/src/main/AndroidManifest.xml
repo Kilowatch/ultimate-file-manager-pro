@@ -475,6 +475,12 @@
             android:name=".storage.CategoryFilesActivity"
             android:exported="false" />
 
+        <!-- Media Gallery (Images, Videos, Audio — Items & Albums) -->
+        <activity
+            android:name=".storage.media.MediaGalleryActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|keyboard|keyboardHidden|navigation|fontScale|density" />
+
         <!-- Theme / Appearance -->
         <activity
             android:name=".settings.ThemeActivity"

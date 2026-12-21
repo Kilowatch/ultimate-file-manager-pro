@@ -47,7 +47,7 @@ object MediaAlbumGrouper {
         if (normFolder == normRoot || normFolder == "/") {
             return rootLabel
         }
-        val lastSlash = normFolder.lastIndexOf('/')
+        val lastSlash = normFolder.lastIndexOfAny(charArrayOf('/', '\\'))
         val segment = if (lastSlash >= 0) normFolder.substring(lastSlash + 1) else normFolder
         return segment.ifBlank { rootLabel }
     }
@@ -59,19 +59,27 @@ object MediaAlbumGrouper {
      */
     fun groupFiles(files: List<File>, rootPath: String, rootLabel: String): List<MediaAlbum> {
         if (files.isEmpty()) return emptyList()
-        return files
-            .groupBy { file -> normalizePath(file.parentFile?.absolutePath ?: rootPath) }
+        data class CachedFile(val file: File, val lastModified: Long, val folderPath: String)
+        val cached = files.map { file ->
+            CachedFile(
+                file = file,
+                lastModified = file.lastModified(),
+                folderPath = normalizePath(file.parentFile?.absolutePath ?: rootPath)
+            )
+        }
+        return cached
+            .groupBy { it.folderPath }
             .map { (folderPath, group) ->
                 val newest = group.minWithOrNull(
-                    compareByDescending<File> { it.lastModified() }
-                        .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+                    compareByDescending<CachedFile> { it.lastModified }
+                        .thenBy(String.CASE_INSENSITIVE_ORDER) { it.file.name }
                 )
                 MediaAlbum(
                     folderPath = folderPath,
                     folderName = resolveDisplayName(folderPath, rootPath, rootLabel),
                     itemCount = group.size,
-                    latestModified = newest?.lastModified() ?: 0L,
-                    coverPath = newest?.absolutePath ?: ""
+                    latestModified = newest?.lastModified ?: 0L,
+                    coverPath = newest?.file?.absolutePath ?: ""
                 )
             }
             .sortedWith(
@@ -125,7 +133,7 @@ object MediaAlbumGrouper {
         return result
     }
 
-    private fun normalizePath(path: String): String {
+    internal fun normalizePath(path: String): String {
         if (path == "/") return "/"
         return path.trimEnd('/').ifEmpty { "/" }
     }

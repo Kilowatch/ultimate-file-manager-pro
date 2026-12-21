@@ -21227,6 +21227,102 @@ MD5 校验和：%1$s
 快进 %1$s
 </string>
     <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
+
+    <!-- Media Gallery -->
+    <string name="media_gallery_title">
+媒体库
+</string>
+    <string name="media_gallery_subtitle">
+按日期或相册排列的照片、视频和音频
+</string>
+    <string name="media_tab_albums">
+专辑
+</string>
+    <string name="media_albums_empty">
+没有找到专辑
+</string>
+    <string name="media_albums_search_empty">
+没有与您的搜索相符的专辑
+</string>
+    <string name="media_items_empty_images">
+没有找到图片
+</string>
+    <string name="media_items_empty_videos">
+没有找到视频
+</string>
+    <string name="media_items_empty_audio">
+未找到音频文件
+</string>
+    <string name="media_items_search_empty">
+没有符合您搜索条件的商品
+</string>
+    <string name="media_search_hint">
+搜索文件或相册
+</string>
+    <string name="media_all_local_storages">
+所有本地存储
+</string>
+    <string name="media_storage_internal">
+内部存储
+</string>
+    <string name="content_desc_media_view_grid">
+切换到网格视图
+</string>
+    <string name="content_desc_media_view_list">
+切换到列表视图
+</string>
+    <string name="media_edit_mode_select">
+选择
+</string>
+    <string name="media_scanning_progress">
+扫描媒体...
+</string>
+    <string name="media_storage_selector_label">
+贮存
+</string>
+    <string name="media_permission_required">
+浏览媒体需要存储权限
+</string>
+    <string name="media_copied_to_clipboard">
+%d 项已复制到剪贴板
+</string>
+    <string name="media_moved_to_clipboard">
+%d 个标记为移动的项目
+</string>
+    <string name="media_paste_success">
+已粘贴 %d 项
+</string>
+    <string name="media_paste_failed">
+无法粘贴 %d 项
+</string>
+    <string name="media_rename_invalid">
+文件名无效
+</string>
+    <string name="media_rename_exists">
+具有该名称的文件已存在
+</string>
+    <string name="media_rename_failed">
+无法重命名文件
+</string>
+    <string name="media_share_unavailable">
+没有可用于共享这些文件的应用程序
+</string>
+    <plurals name="media_properties_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="media_album_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="media_album_videos">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="media_album_audio">
+        <item quantity="one">%d audio file</item>
+        <item quantity="other">%d audio files</item>
+    </plurals>
 </resources>
 
 

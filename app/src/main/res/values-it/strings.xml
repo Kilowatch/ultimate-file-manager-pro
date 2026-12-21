@@ -21178,6 +21178,102 @@ Torna indietro %1$s
 Vai avanti %1$s
 </string>
     <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
+
+    <!-- Media Gallery -->
+    <string name="media_gallery_title">
+Galleria multimediale
+</string>
+    <string name="media_gallery_subtitle">
+Foto, video e audio per data o album
+</string>
+    <string name="media_tab_albums">
+Album
+</string>
+    <string name="media_albums_empty">
+Nessun album trovato
+</string>
+    <string name="media_albums_search_empty">
+Nessun album corrisponde alla tua ricerca
+</string>
+    <string name="media_items_empty_images">
+Nessuna immagine trovata
+</string>
+    <string name="media_items_empty_videos">
+Nessun video trovato
+</string>
+    <string name="media_items_empty_audio">
+Nessun file audio trovato
+</string>
+    <string name="media_items_search_empty">
+Nessun articolo corrisponde alla tua ricerca
+</string>
+    <string name="media_search_hint">
+Cerca file o album
+</string>
+    <string name="media_all_local_storages">
+Tutti gli archivi locali
+</string>
+    <string name="media_storage_internal">
+Archiviazione interna
+</string>
+    <string name="content_desc_media_view_grid">
+Passa alla visualizzazione griglia
+</string>
+    <string name="content_desc_media_view_list">
+Passa alla visualizzazione elenco
+</string>
+    <string name="media_edit_mode_select">
+Selezionare
+</string>
+    <string name="media_scanning_progress">
+Scansione supporto…
+</string>
+    <string name="media_storage_selector_label">
+Magazzinaggio
+</string>
+    <string name="media_permission_required">
+Per sfogliare i contenuti multimediali è necessaria l\'autorizzazione di archiviazione
+</string>
+    <string name="media_copied_to_clipboard">
+%d elementi copiati negli appunti
+</string>
+    <string name="media_moved_to_clipboard">
+%d elementi contrassegnati per lo spostamento
+</string>
+    <string name="media_paste_success">
+%d elemento/i incollato/i
+</string>
+    <string name="media_paste_failed">
+Impossibile incollare %d elemento/i
+</string>
+    <string name="media_rename_invalid">
+Nome file non valido
+</string>
+    <string name="media_rename_exists">
+Esiste già un file con quel nome
+</string>
+    <string name="media_rename_failed">
+Impossibile rinominare il file
+</string>
+    <string name="media_share_unavailable">
+Nessuna app disponibile per condividere questi file
+</string>
+    <plurals name="media_properties_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="media_album_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="media_album_videos">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="media_album_audio">
+        <item quantity="one">%d audio file</item>
+        <item quantity="other">%d audio files</item>
+    </plurals>
 </resources>
 
 

@@ -21228,6 +21228,102 @@ Oynatıcı düğmelerinde kayan metin etiketlerini gizle
 İleri atla %1$s
 </string>
     <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
+
+    <!-- Media Gallery -->
+    <string name="media_gallery_title">
+Medya Galerisi
+</string>
+    <string name="media_gallery_subtitle">
+Tarihe veya albüme göre fotoğraflar, videolar ve sesler
+</string>
+    <string name="media_tab_albums">
+Albümler
+</string>
+    <string name="media_albums_empty">
+Hiçbir albüm bulunamadı
+</string>
+    <string name="media_albums_search_empty">
+Aramanızla eşleşen albüm yok
+</string>
+    <string name="media_items_empty_images">
+Resim bulunamadı
+</string>
+    <string name="media_items_empty_videos">
+Hiçbir video bulunamadı
+</string>
+    <string name="media_items_empty_audio">
+Ses dosyası bulunamadı
+</string>
+    <string name="media_items_search_empty">
+Aramanızla eşleşen öğe yok
+</string>
+    <string name="media_search_hint">
+Dosyaları veya albümleri arayın
+</string>
+    <string name="media_all_local_storages">
+Tüm Yerel Depolar
+</string>
+    <string name="media_storage_internal">
+Dahili Depolama
+</string>
+    <string name="content_desc_media_view_grid">
+Tablo görünümüne geç
+</string>
+    <string name="content_desc_media_view_list">
+Liste görünümüne geç
+</string>
+    <string name="media_edit_mode_select">
+Seçme
+</string>
+    <string name="media_scanning_progress">
+Medya taranıyor…
+</string>
+    <string name="media_storage_selector_label">
+Depolamak
+</string>
+    <string name="media_permission_required">
+Medyaya göz atmak için depolama izni gerekiyor
+</string>
+    <string name="media_copied_to_clipboard">
+%d öğe panoya kopyalandı
+</string>
+    <string name="media_moved_to_clipboard">
+%d öğe taşınmak üzere işaretlendi
+</string>
+    <string name="media_paste_success">
+%d öğe yapıştırıldı
+</string>
+    <string name="media_paste_failed">
+%d öğe yapıştırılamadı
+</string>
+    <string name="media_rename_invalid">
+Geçersiz dosya adı
+</string>
+    <string name="media_rename_exists">
+Bu adda bir dosya zaten mevcut
+</string>
+    <string name="media_rename_failed">
+Dosya yeniden adlandırılamadı
+</string>
+    <string name="media_share_unavailable">
+Bu dosyaları paylaşacak uygulama yok
+</string>
+    <plurals name="media_properties_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="media_album_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="media_album_videos">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="media_album_audio">
+        <item quantity="one">%d audio file</item>
+        <item quantity="other">%d audio files</item>
+    </plurals>
 </resources>
 
 

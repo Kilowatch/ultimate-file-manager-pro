@@ -9039,6 +9039,102 @@ Przejdź wstecz %1$s
 Przejdź do przodu %1$s
 </string>
     <string name="icon_settings_tv_player_focus_hints">Control Focus Labels</string>
+
+    <!-- Media Gallery -->
+    <string name="media_gallery_title">
+Galeria multimediów
+</string>
+    <string name="media_gallery_subtitle">
+Zdjęcia, filmy i pliki audio według daty lub albumu
+</string>
+    <string name="media_tab_albums">
+Albumy
+</string>
+    <string name="media_albums_empty">
+Nie znaleziono albumów
+</string>
+    <string name="media_albums_search_empty">
+Żaden album nie pasuje do Twojego wyszukiwania
+</string>
+    <string name="media_items_empty_images">
+Nie znaleziono obrazów
+</string>
+    <string name="media_items_empty_videos">
+Nie znaleziono filmów
+</string>
+    <string name="media_items_empty_audio">
+Nie znaleziono plików audio
+</string>
+    <string name="media_items_search_empty">
+Żadne elementy nie pasują do Twojego wyszukiwania
+</string>
+    <string name="media_search_hint">
+Wyszukaj pliki lub albumy
+</string>
+    <string name="media_all_local_storages">
+Wszystkie lokalne magazyny
+</string>
+    <string name="media_storage_internal">
+Pamięć wewnętrzna
+</string>
+    <string name="content_desc_media_view_grid">
+Przełącz na widok siatki
+</string>
+    <string name="content_desc_media_view_list">
+Przełącz do widoku listy
+</string>
+    <string name="media_edit_mode_select">
+Wybierać
+</string>
+    <string name="media_scanning_progress">
+Skanuję multimedia…
+</string>
+    <string name="media_storage_selector_label">
+Składowanie
+</string>
+    <string name="media_permission_required">
+Do przeglądania multimediów wymagane jest pozwolenie na przechowywanie
+</string>
+    <string name="media_copied_to_clipboard">
+%d elementy zostały skopiowane do schowka
+</string>
+    <string name="media_moved_to_clipboard">
+%d elementy zaznaczone do przeniesienia
+</string>
+    <string name="media_paste_success">
+Wklejono %d elementy
+</string>
+    <string name="media_paste_failed">
+Nie można wkleić %d elementów
+</string>
+    <string name="media_rename_invalid">
+Nieprawidłowa nazwa pliku
+</string>
+    <string name="media_rename_exists">
+Plik o tej nazwie już istnieje
+</string>
+    <string name="media_rename_failed">
+Nie można zmienić nazwy pliku
+</string>
+    <string name="media_share_unavailable">
+Brak dostępnej aplikacji umożliwiającej udostępnianie tych plików
+</string>
+    <plurals name="media_properties_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="media_album_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="media_album_videos">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="media_album_audio">
+        <item quantity="one">%d audio file</item>
+        <item quantity="other">%d audio files</item>
+    </plurals>
 </resources>
 
 
