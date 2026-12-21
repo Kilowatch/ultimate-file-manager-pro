@@ -1494,7 +1494,7 @@ class StorageBrowserActivity : AppCompatActivity() {
                 isNetworkCachePickerMode || isLocalCachePickerMode || isQuickTransferPickerMode || isShareDestPickerMode ||
                 isNotepadFolderPicker || isScannerFolderPicker || isViewerDestPicker || isTorrentDownloadLocationPicker || isAutoBackupFolderPicker ||
                 isSupportAttachmentPicker || isKeyfilePickerMode || isCertPickerMode || isDrivePicker
-        if (!isAnyPickerActive) {
+        if (!isAnyPickerActive && !za.kilowatch.ultimatefilemanager.storage.LastLocationManager.isFromFavoriteShortcut(intent)) {
             za.kilowatch.ultimatefilemanager.storage.LastLocationManager.recordStorageBrowser(this)
         }
         za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.syncAllPendingAsync(this) { syncedCount ->

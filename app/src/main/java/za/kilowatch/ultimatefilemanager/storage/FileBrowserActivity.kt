@@ -928,7 +928,9 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 isScannerFolderPicker || isViewerDestPicker || isTorrentDownloadLocationPicker || isAutoBackupFolderPicker || isSafCopyDestPickerMode || isSupportAttachmentPicker ||
                 isFromSearch
 
-        if (!isAnyPicker && ::rootPath.isInitialized && ::currentDir.isInitialized) {
+        val isFavoriteShortcut = LastLocationManager.isFromFavoriteShortcut(intent)
+
+        if (!isAnyPicker && !isFavoriteShortcut && ::rootPath.isInitialized && ::currentDir.isInitialized) {
             LastLocationManager.recordFileBrowser(
                 context = this,
                 mountPath = rootPath,

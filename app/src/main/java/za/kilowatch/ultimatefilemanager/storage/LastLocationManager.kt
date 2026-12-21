@@ -32,6 +32,19 @@ object LastLocationManager {
     const val EXTRA_STORAGE_UNAVAILABLE_REDIRECT = "extra_storage_unavailable_redirect"
     const val EXTRA_TV_UNREACHABLE_REDIRECT = "extra_tv_unreachable_redirect"
     const val EXTRA_RESET_UNREACHABLE_TV_PANE2 = "extra_reset_unreachable_tv_pane2"
+    const val EXTRA_FROM_FAVORITE_SHORTCUT = "extra_from_favorite_shortcut"
+    private const val LEGACY_EXTRA_FAV_ID = "favId"
+
+    /**
+     * Returns true when [intent] originated from an external Favorite shortcut
+     * (Mobile home screen pinned shortcut or Android TV preview channel card),
+     * including legacy pinned shortcuts that only carry the `"favId"` extra.
+     */
+    fun isFromFavoriteShortcut(intent: Intent?): Boolean {
+        if (intent == null) return false
+        return intent.getBooleanExtra(EXTRA_FROM_FAVORITE_SHORTCUT, false) ||
+            intent.hasExtra(LEGACY_EXTRA_FAV_ID)
+    }
 
     const val TYPE_NONE = "NONE"
     const val TYPE_FILE_BROWSER = "FILE_BROWSER"
@@ -195,7 +208,7 @@ object LastLocationManager {
             is StorageBrowserActivity -> {
                 val isPicker = activity.intent?.getBooleanExtra("isPickerMode", false) == true ||
                         activity.intent?.getBooleanExtra("EXTRA_PICKER_MODE", false) == true
-                if (!isPicker) {
+                if (!isPicker && !isFromFavoriteShortcut(activity.intent)) {
                     recordStorageBrowser(context)
                 }
             }
@@ -261,7 +274,14 @@ object LastLocationManager {
             }
         }
 
+        // Exclude favorite shortcut sessions so external shortcut launches never overwrite last location
+        if (isFromFavoriteShortcut(activity.intent)) {
+            return false
+        }
+
         if (className == "za.kilowatch.ultimatefilemanager.ui.SafPickerActivity" ||
+            className == "za.kilowatch.ultimatefilemanager.shortcuts.FavoriteShortcutActivity" ||
+            className == "za.kilowatch.ultimatefilemanager.shortcuts.CreateShortcutActivity" ||
             className == "za.kilowatch.ultimatefilemanager.ui.OpenWithActivity" ||
             className == "za.kilowatch.ultimatefilemanager.ui.ShareReceiverActivity" ||
             className == "za.kilowatch.ultimatefilemanager.bookmarks.ui.BookmarkReceiverActivity" ||
@@ -417,6 +437,8 @@ object LastLocationManager {
                     className == "za.kilowatch.ultimatefilemanager.bookmarks.ui.BookmarkReceiverActivity" ||
                     className == "za.kilowatch.ultimatefilemanager.ui.ShareReceiverActivity" ||
                     className == "za.kilowatch.ultimatefilemanager.ui.OpenWithActivity" ||
+                    className == "za.kilowatch.ultimatefilemanager.shortcuts.FavoriteShortcutActivity" ||
+                    className == "za.kilowatch.ultimatefilemanager.shortcuts.CreateShortcutActivity" ||
                     className == "za.kilowatch.ultimatefilemanager.MainActivity"
                 ) {
                     recordStorageBrowser(context)

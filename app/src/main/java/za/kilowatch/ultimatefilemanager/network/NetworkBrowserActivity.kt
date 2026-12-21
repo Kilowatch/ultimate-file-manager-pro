@@ -698,12 +698,19 @@ class NetworkBrowserActivity : AppCompatActivity() {
                 readOnly = false
             )
         } else {
-            val shareId = intent.getStringExtra(EXTRA_SHARE_ID) ?: run {
+            fun redirectToStorageBrowserUnavailable() {
                 if (isTaskRoot) {
                     startActivity(Intent(this, za.kilowatch.ultimatefilemanager.storage.StorageBrowserActivity::class.java).apply {
                         putExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_STORAGE_UNAVAILABLE_REDIRECT, true)
+                        if (za.kilowatch.ultimatefilemanager.storage.LastLocationManager.isFromFavoriteShortcut(this@NetworkBrowserActivity.intent)) {
+                            putExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)
+                        }
                     })
                 }
+            }
+
+            val shareId = intent.getStringExtra(EXTRA_SHARE_ID) ?: run {
+                redirectToStorageBrowserUnavailable()
                 finish()
                 return
             }
@@ -718,11 +725,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
                     if (fallbackShare != null) {
                         share = fallbackShare
                     } else {
-                        if (isTaskRoot) {
-                            startActivity(Intent(this, za.kilowatch.ultimatefilemanager.storage.StorageBrowserActivity::class.java).apply {
-                                putExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_STORAGE_UNAVAILABLE_REDIRECT, true)
-                            })
-                        }
+                        redirectToStorageBrowserUnavailable()
                         finish()
                         return
                     }
@@ -736,11 +739,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
                     if (fallbackShare != null) {
                         share = fallbackShare.toNetworkShare()
                     } else {
-                        if (isTaskRoot) {
-                            startActivity(Intent(this, za.kilowatch.ultimatefilemanager.storage.StorageBrowserActivity::class.java).apply {
-                                putExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_STORAGE_UNAVAILABLE_REDIRECT, true)
-                            })
-                        }
+                        redirectToStorageBrowserUnavailable()
                         finish()
                         return
                     }
@@ -836,7 +835,9 @@ class NetworkBrowserActivity : AppCompatActivity() {
                 isQuickTransferPickerMode || isCompressDestPickerMode || isShareDestPickerMode ||
                 isLocationPickerMode
 
-        if (!isAnyPicker && ::share.isInitialized) {
+        val isFavoriteShortcut = za.kilowatch.ultimatefilemanager.storage.LastLocationManager.isFromFavoriteShortcut(intent)
+
+        if (!isAnyPicker && !isFavoriteShortcut && ::share.isInitialized) {
             val isOnline = intent.getBooleanExtra("isOnlineStorage", false)
             val pairedId = intent.getStringExtra(EXTRA_PAIRED_DEVICE_ID)
             val label = intent.getStringExtra(EXTRA_STORAGE_LABEL) ?: share.name

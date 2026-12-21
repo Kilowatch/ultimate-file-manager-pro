@@ -1,20 +1,26 @@
-# Task List: Onboarding Wizard — UFM Media Player Engine Step
+# Task List: Separate Favorite Folder Navigation from Last Opened Location
+
+**References:** [spec.md](file:///F:/Share/UFM/.plans/spec.md) · [plan.md](file:///F:/Share/UFM/.plans/plan.md) · [clarifications.md](file:///F:/Share/UFM/.plans/clarifications.md)
 
 ## Setup
-- [x] [T001] [P] Add localized string resources for the UFM Media Player onboarding step in `app/src/main/res/values/strings.xml` (title, section label, Standard/MPV titles & descriptions, info header, MPV compatibility warning title & description, unsure hint, and Settings → Media & Player Settings location note) — blocks layouts and Activity compilation
+- No new dependencies, resources, strings, or database migrations required.
 
 ## Foundation
-- [x] [T002] [P] Update `OnboardingAppLockActivity.kt` (`stepIndex` `11` → `12`) and `OnboardingDiagnosticsActivity.kt` (`stepIndex` `12` → `13`) — prevents step numbering collision with the new Step 11
-- [x] [T003] [P] Update `BaseOnboardingStepActivity.kt` to wire `OnboardingMediaPlayerActivity` at raw Step 11: dynamically compute `maxSteps` (`13`/`10` when `isSecureLockSupported()`, `12`/`9` otherwise), update `calculateDisplayStepIndex()`, `isLastStep()` (`13`), `getNextStepIntent()`, `getPreviousStepIntent()`, and add `if (stepIndex < 11 && !isReconfigureMode) PlayerPreferencesManager.setVideoEngineType(this, VideoEngineType.STANDARD)` in `skipRemainingAndFinish()` (plus bump CrashReportManager guard from `< 12` to `< 13`) — ensures navigation, step counter, and skip defaults are accurate before the new Activity is launched
+- [x] [T001] [P] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/LastLocationManager.kt` — add `const val EXTRA_FROM_FAVORITE_SHORTCUT = "extra_from_favorite_shortcut"`, add `fun isFromFavoriteShortcut(intent: Intent?): Boolean` (checking both `EXTRA_FROM_FAVORITE_SHORTCUT` and legacy `"favId"`), skip `recordStorageBrowser()` in `onActivityResumed()` when `isFromFavoriteShortcut(activity.intent)` is `true`, exclude `FavoriteShortcutActivity`, `CreateShortcutActivity`, and any activity with `isFromFavoriteShortcut(activity.intent)` in `isRecordableGenericActivity()`, and add `FavoriteShortcutActivity` to the `resolveStartIntent()` generic-activity self-heal guard. **Priority:** every downstream change depends on this constant and helper.
 
 ## Feature Implementation
-- [x] [T004] Create Mobile layout `app/src/main/res/layout/activity_onboarding_media_player.xml` following `UFMStandard` (frosted glass option cards for Standard Player & MPV Player with `✓ Selected` badges and no legacy `RadioButton`, fading vertical `NestedScrollView` with `fillViewport="true"`, collapsible amber MPV compatibility warning card with `accessibilityLiveRegion="polite"`, always-visible unsure guidance and Settings location note, reusing `layout_onboarding_header` / `layout_onboarding_footer`)
-- [x] [T005] Create Android TV layout `app/src/main/res/layout/activity_onboarding_media_player_tv.xml` following `UFMStandard` (two-column TV glass layout matching `activity_onboarding_recycle_bin_tv.xml`, fading vertical `ScrollView`s with `fillViewport="true"`, focusable/clickable Standard & MPV option cards with `✓ Selected` badges and crisp white unfocused text, right-column guidance & MPV warning callout card with `accessibilityLiveRegion="polite"`, reusing `layout_onboarding_header_tv` / `layout_onboarding_footer_tv`)
-- [x] [T006] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/OnboardingMediaPlayerActivity.kt` extending `BaseOnboardingStepActivity` (switches mobile/TV layout via `isTv`, defaults to `VideoEngineType.STANDARD` on first run and reads `PlayerPreferencesManager.getVideoEngineType(this)` in reconfigure mode, preserves unsaved selection via `onSaveInstanceState`, toggles `✓ Selected` badges + `applyCardSelectionStroke()` + MPV warning card visibility, wires `setupTvCardFocus()` and `requestInitialTvFocus()`, saves via `PlayerPreferencesManager.setVideoEngineType(this, selectedEngine)`)
-- [x] [T007] Register `.onboarding.OnboardingMediaPlayerActivity` (`android:exported="false"`) in `app/src/main/AndroidManifest.xml` between `OnboardingIndexIndicatorActivity` and `OnboardingAppLockActivity`
+- [x] [T002] [P] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/shortcuts/FavoriteHomeScreenManager.kt` — add `putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)` to all 3 direct branches of `createLaunchIntent()` (network folder, SAF/`content://`, local directory/storage) and to `createTrampolineIntent()`. Inherited automatically by `TvPreviewManager` and `CreateShortcutActivity`.
+- [x] [T003] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/shortcuts/FavoriteShortcutActivity.kt` — add `putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)` to both branches in `routeNetworkFavorite()` (folder and file-parent) and both branches in `routeLocalFavorite()` (SAF/`content://` and local directory/storage).
+- [x] [T004] [P] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserActivity.kt` — guard `recordCurrentLocation()` with `!LastLocationManager.isFromFavoriteShortcut(intent)` so `onResume`, `onPause`, and directory navigation all skip recording during Favorite-shortcut sessions.
+- [x] [T005] [P] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserActivity.kt` — guard `recordCurrentLocation()` with `!LastLocationManager.isFromFavoriteShortcut(intent)`, and propagate `putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)` on all 3 missing-share redirects to `StorageBrowserActivity` (lines 702–705, 721–724, 739–742) when `isFromFavoriteShortcut(intent)` is `true`.
+- [x] [T006] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageBrowserActivity.kt` — guard `LastLocationManager.recordStorageBrowser(this)` in `onResume()` (lines 1497–1499) with `!LastLocationManager.isFromFavoriteShortcut(intent)` so broken-Favorite redirects display the error snackbar without overwriting **Last Opened Location**.
 
 ## Polish & Testing
-- [x] [T008] Verify Mobile debug build compiles cleanly: `./gradlew assembleMobileGoogleDebug`
-- [x] [T009] Verify TV debug build compiles cleanly: `./gradlew assembleTvGoogleDebug`
-- [x] [T010] Update `CHANGELOG.md` with a single entry under the current top version header (`### Added`) — no version bump
-- [x] [T011] Run `python -u translate_strings.py verify` to sync translations
+- [x] [T007] Update `app/src/test/java/za/kilowatch/ultimatefilemanager/storage/LastLocationManagerTest.kt` — add Robolectric unit tests:
+  - `testIsFromFavoriteShortcutDetectsNewExtraAndLegacyFavId`
+  - `testIsRecordableGenericActivityExcludesFavoriteShortcuts`
+  - `testStaleFavoriteShortcutActivitySelfHealsToStorageBrowser`
+  - `testFavoriteHomeScreenManagerTagsLaunchIntents`
+  - Verify the tests fail on the unpatched behavior (or confirm `isFromFavoriteShortcut` / exclusions cover each case) before trusting green results.
+- [x] [T008] Run unit tests: `./gradlew testMobileGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.storage.LastLocationManagerTest"` — main and test sources compiled cleanly; all 23 Robolectric tests (including 17 pre-existing) failed in `AndroidTestEnvironment.setUpApplicationState` due to missing `conscrypt_jni` on Windows (`java.lang.UnsatisfiedLinkError`).
+- [x] [T009] Update `CHANGELOG.md` under `## [2.3.5] — 2026-12-21` with a `### Fixed` entry summarizing that external Favorite shortcuts (Mobile pinned shortcuts and Android TV home channel cards) no longer overwrite **Last Opened Location** (no additional version bump).

@@ -13,6 +13,7 @@ import za.kilowatch.ultimatefilemanager.indexing.IndexingRepository
 import za.kilowatch.ultimatefilemanager.network.NetworkBrowserActivity
 import za.kilowatch.ultimatefilemanager.settings.FavoritesManager
 import za.kilowatch.ultimatefilemanager.storage.FileBrowserActivity
+import za.kilowatch.ultimatefilemanager.storage.LastLocationManager
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 import java.io.File
 
@@ -67,6 +68,7 @@ object FavoriteHomeScreenManager {
                     putExtra(NetworkBrowserActivity.EXTRA_INITIAL_PATH, item.path)
                     putExtra(NetworkBrowserActivity.EXTRA_STORAGE_LABEL, resolvedLabel)
                     putExtra("favId", item.id)
+                    putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
             } else {
@@ -84,6 +86,7 @@ object FavoriteHomeScreenManager {
                     putExtra(FileBrowserActivity.EXTRA_STORAGE_TYPE, "saf_custom")
                     putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL, resolvedLabel)
                     putExtra("favId", item.id)
+                    putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
             } else {
@@ -101,6 +104,7 @@ object FavoriteHomeScreenManager {
                         putExtra(FileBrowserActivity.EXTRA_STORAGE_TYPE, resolvedStype)
                         putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL, resolvedLabel)
                         putExtra("favId", item.id)
+                        putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
                 } else {
@@ -123,6 +127,7 @@ object FavoriteHomeScreenManager {
             putExtra("isFolder", item.isFolder)
             putExtra("isNetwork", item.isNetwork)
             putExtra("shareId", item.shareId)
+            putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
     }

@@ -1,31 +1,36 @@
-# Code Review: Onboarding Wizard — UFM Media Player Engine Step
+# Code Review: Separate Favorite Folder Navigation from Last Opened Location
 
 ## Summary
-The implementation cleanly follows `BaseOnboardingStepActivity` conventions, reuses existing `PlayerPreferencesManager` and `VideoEngineType` without introducing new dependencies or SharedPreferences files, handles `onSaveInstanceState`, dynamic `maxSteps` / `calculateDisplayStepIndex()`, TV focus compliance via `TvFocusHelper`, and explicit `STANDARD` persistence on progressive skip. One **Major** header layout issue was caught (`txtStepDescription` left blank in both Mobile/TV headers while Mobile duplicated the subtitle inside the scroll body), along with two **Minor** consistency items and one **Suggestion**.
+The diff is focused, minimal, and faithful to [plan.md](file:///F:/Share/UFM/.plans/plan.md) and [clarifications.md](file:///F:/Share/UFM/.plans/clarifications.md). All external Favorite shortcut launch paths carry `EXTRA_FROM_FAVORITE_SHORTCUT = true`, legacy shortcuts continue working via `intent.hasExtra("favId")`, both standalone browsers skip `recordCurrentLocation()`, and broken-Favorite redirects propagate the isolation extra to `StorageBrowserActivity`. There are **0 Critical** and **0 Major** findings; **2 Minor** findings and **1 Suggestion** are noted below and ready to apply before `T007`.
 
 ## Findings
 
 ### 🔴 Critical
-- None found.
+None.
 
 ### 🟠 Major
-- **[OnboardingMediaPlayerActivity.kt:35 & activity_onboarding_media_player.xml:37]** `layout_onboarding_header.xml` and `layout_onboarding_header_tv.xml` both include a visible `txtStepDescription` view that was left blank on both Mobile and TV, while the Mobile layout added a duplicate subtitle `TextView` inside the `NestedScrollView` body. — *Why it matters:* Leaves empty header padding on TV with no subtitle, and creates inconsistent header typography/spacing on Mobile. — *Suggested fix:* Remove the duplicate subtitle `TextView` from `activity_onboarding_media_player.xml` and populate `findViewById<TextView>(R.id.txtStepDescription)?.setText(R.string.onboarding_media_player_subtitle)` in `OnboardingMediaPlayerActivity.onCreate()`.
+None.
 
 ### 🟡 Minor
-- **[activity_onboarding_media_player_tv.xml:117,199]** `badgeStandardSelected` and `badgeMpvSelected` use `@drawable/bg_tv_card_glass` instead of the standard TV pill drawable `@drawable/bg_pill_selected` used in `layout_onboarding_header_tv.xml`. — *Suggested fix:* Switch both TV selected badges to `@drawable/bg_pill_selected`.
-- **[BaseOnboardingStepActivity.kt:36]** KDoc comment still reads `"all 10 dedicated onboarding setup screens"`. — *Suggested fix:* Update KDoc to describe all onboarding setup screens (up to 13 on Mobile, up to 10 on TV).
+- **[NetworkBrowserActivity.kt:702-751]** Duplicated `StorageBrowserActivity` missing-share redirect block across 3 branches (missing `shareId`, missing online share, missing network share) — copy-pasted redirect logic increases drift risk when propagating `EXTRA_FROM_FAVORITE_SHORTCUT`. — *Suggested fix: extract a small local helper `redirectToStorageBrowserUnavailable()` inside `onCreate()` (or private method on `NetworkBrowserActivity`) and call it from all 3 branches.*
+- **[LastLocationManager.kt:436-441]** `CreateShortcutActivity` was added to `isRecordableGenericActivity()` (line 283) but omitted from `resolveStartIntent()`'s stale-entry self-heal guard (lines 436–441). — *Suggested fix: add `className == "za.kilowatch.ultimatefilemanager.shortcuts.CreateShortcutActivity"` alongside `FavoriteShortcutActivity` for symmetry.*
 
 ### 🔵 Suggestions
-- **[activity_onboarding_media_player.xml / activity_onboarding_media_player_tv.xml]** Keep `txtStepDescription` populated consistently and leave right-column TV info panel non-focusable so D-pad focus moves cleanly between the two option cards and the footer Skip / Next buttons.
+- **[LastLocationManager.kt:35-46]** Replace the inline `"favId"` literal inside `isFromFavoriteShortcut()` with a documented `const val LEGACY_EXTRA_FAV_ID = "favId"` constant so the backward-compatibility contract is explicit in one place.
+
+### Verified Non-Issues
+- **`StorageBrowserActivity.onResume()` keeping `EXTRA_FROM_FAVORITE_SHORTCUT` after showing the snackbar:** Intentional — if the user stays on the redirected home screen and backgrounds the app, their previously saved **Last Opened Location** stays intact. Navigating into any folder/storage from the home screen launches a new `Activity` without the extra, automatically resuming normal tracking.
+- **`NetworkBrowserActivity.btnReturnMainMenu` (line 1225):** Explicitly calls `recordStorageBrowser(this)` on user-initiated return to the main menu, matching FR-08.
+- **No flavour/resource/string changes:** All edits are in `app/src/main/java` shared across Google, Amazon, and FOSS flavours.
 
 ## Checklist Coverage
-- **Kotlin Correctness:** Clean — no `!!`, nullable views handled safely, exhaustive `when` logic.
-- **Coroutines & Flow:** N/A (no async/coroutine code introduced).
-- **XML Views, Layouts & UFMStandard:** Findings noted above (header `txtStepDescription` and TV badge drawable); glass option cards, fading vertical scrollbars, `fillViewport="true"`, and `accessibilityLiveRegion="polite"` are all properly applied.
-- **Android Lifecycle & Architecture:** Clean — inherits `BaseOnboardingStepActivity` (`attachBaseContext`, `EdgeToEdge.enable`), preserves selection via `onSaveInstanceState`.
-- **Performance:** Clean — zero blocking calls, zero heavy initialization.
-- **UFM Conventions, Flavours & R8:** Clean — no flavour overrides exist in `foss`/`tv`, no new icons/deps/prefs, no R8 rules added.
-- **Tests:** Build verification (`T008` / `T009`) and translation verification (`T011`) run immediately after fixes.
+- **Kotlin Correctness:** Clean (no `!!`, no raw catches, no main-thread blocking). 1 suggestion for constant naming.
+- **Coroutines & Flow:** N/A (no coroutine changes).
+- **XML Views, Layouts & UFMStandard:** N/A (no layout changes).
+- **Android Lifecycle & Architecture:** Clean (relies on `activity.intent` preserved across viewer returns, backgrounding, and process death; no leaks or Fragment Activity casts).
+- **Performance:** Clean (`isFromFavoriteShortcut` is a constant-time boolean + map key lookup).
+- **UFM Conventions, Flavours & R8:** Clean (no new dependencies, icons, tiles, prefs, strings, or R8 rules). 1 minor symmetry fix in `resolveStartIntent()`.
+- **Tests:** Pending `T007` and `T008` (executed immediately after this review).
 
 ## Verdict
-Approve with minor fixes (all approved by user — applying now before `T008`).
+**Approve with minor fixes** — apply the 2 minor fixes and 1 suggestion, then proceed to `T007`–`T009`.

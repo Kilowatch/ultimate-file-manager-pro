@@ -1,194 +1,134 @@
-# Implementation Plan: Onboarding Wizard — UFM Media Player Engine Step
+# Implementation Plan: Separate Favorite Folder Navigation from Last Opened Location
+
+**Reference:** [GitHub Issue #93](https://github.com/Kilowatch/ultimate-file-manager-pro/issues/93) · [spec.md](file:///F:/Share/UFM/.plans/spec.md)
 
 ## Goals
-Implement the requirements in [.plans/spec.md](file:///F:/Share/UFM/.plans/spec.md):
-- Add a new **UFM Media Player** step to the Quick Setup (onboarding) wizard for both **Mobile** and **Android TV**, placed at **Step 11** (after Index Indicator and before App Lock / Diagnostics).
-- Update total wizard step counts dynamically based on `isSecureLockSupported()`: **13** Mobile / **10** TV when App Lock is supported, and **12** Mobile / **9** TV when App Lock is unavailable (with Diagnostics mapped seamlessly with no gap).
-- Provide two selectable glass option cards (**Standard Player** default, **MPV Player**) with no legacy `RadioButton` widgets (per `UFMStandard` §4).
-- Always show guidance recommending **Standard Player** if unsure and explaining that the setting can be changed later in **Settings → Media & Player Settings**.
-- Prominently show a warning callout when **MPV Player** is selected explaining that if unsupported on the device, videos will lag and have playback issues.
-- Persist the selection via the existing `PlayerPreferencesManager.setVideoEngineType(...)` (no new SharedPreferences file needed; already backed up via `ufm_player_prefs` in `SettingsBackupManager.kt`).
-- Ensure **progressive skip** and **Step 1 "Skip & Use Defaults"** explicitly persist `VideoEngineType.STANDARD` (critical because `PlayerPreferencesManager.getEffectiveVideoEngineType()` currently falls back to `MPV_PRO` when `KEY_VIDEO_ENGINE_TYPE` is `null` and libmpv is available).
-- Fully comply with the Android TV Focused, Selected/Checked (unfocused), and Unfocused readability standards (respecting Colorblind Palette via `TvFocusHelper`).
-- Localize all strings in `app/src/main/res/values/strings.xml` and run `python -u translate_strings.py verify` as the final implementation task.
+Ensure external Favorite shortcuts (Mobile home screen pinned shortcuts and Android TV home channel cards, including shortcuts already pinned before this change) always open their saved folder path directly without recording, overwriting, or clearing **Last Opened Location** — across the entire Favorite-launched browser session (initial open, subfolder/parent navigation, viewer return, background/resume, and process-death recreation), on both Mobile and Android TV across all store flavours, with no new Settings toggles, backup keys, UI controls, or string changes.
 
 ## Architecture Overview
-The onboarding wizard is coordinated by `BaseOnboardingStepActivity`, which already handles:
-- `attachBaseContext(LocaleHelper.wrap(newBase))`
-- `EdgeToEdge.enable(this)` and system bar window inset padding
-- Single Activity / dual-layout switching via `isTv`
-- Header step counter (`txtOnboardingStep`), Back/Next/Skip navigation, slide transitions, and reconfigure mode
-- TV D-pad focus visuals via `setupTvCardFocus(...)`, `applyCardSelectionStroke(...)`, `requestInitialTvFocus(...)`, and `TvFocusHelper`
+Use an **intent-extra isolation marker** carried on external Favorite shortcut launches and checked centrally in `LastLocationManager` and the two standalone browser activities (`FileBrowserActivity` and `NetworkBrowserActivity`):
 
-We add a single new Activity class (`OnboardingMediaPlayerActivity`) extending `BaseOnboardingStepActivity`, paired with two layouts (`activity_onboarding_media_player.xml` for Mobile and `activity_onboarding_media_player_tv.xml` for TV). It reuses the existing `PlayerPreferencesManager` and `VideoEngineType` (`za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType`) plus existing drawables (`ic_play`, `ic_player_engine`, `ic_warning`, `ic_settings`, `bg_btn_icon_frosted`, `bg_tv_card_glass`, `bg_mobile_gradient`, `bg_tv_gradient`). No new icons, no new dependencies, and no new SharedPreferences files are introduced.
+1. **Backward-compatible detection helper:** `LastLocationManager.isFromFavoriteShortcut(intent)` returns `true` if the `Intent` carries either the new explicit boolean extra `EXTRA_FROM_FAVORITE_SHORTCUT` (`"extra_from_favorite_shortcut"`) **or** the existing `"favId"` extra already embedded in previously pinned Mobile shortcuts and Android TV preview channel cards. Existing pinned shortcuts therefore gain isolation immediately without requiring users to re-pin them.
+2. **Explicit tagging on all external shortcut builders:** Both `FavoriteHomeScreenManager` (`createLaunchIntent`, `createTrampolineIntent`) and `FavoriteShortcutActivity` (`routeNetworkFavorite`, `routeLocalFavorite`) attach `EXTRA_FROM_FAVORITE_SHORTCUT = true` to every browser/trampoline `Intent` they construct. `TvPreviewManager` and `CreateShortcutActivity` already delegate to `FavoriteHomeScreenManager.createLaunchIntent()`, so they inherit the extra automatically.
+3. **Browser session isolation:** `FileBrowserActivity.recordCurrentLocation()` and `NetworkBrowserActivity.recordCurrentLocation()` skip writing to `LastLocationManager` when `LastLocationManager.isFromFavoriteShortcut(intent)` is `true`. Because Android preserves `activity.intent` extras across subfolder navigation, viewer launches/returns, background/resume, and OS process-death recreation, the entire Favorite-launched session stays isolated automatically with zero extra persistent state.
+4. **Trampoline & generic activity exclusion:** `LastLocationManager.isRecordableGenericActivity()` excludes `FavoriteShortcutActivity` (plus `CreateShortcutActivity` and any `Activity` whose `intent` satisfies `isFromFavoriteShortcut(intent)`). `LastLocationManager.resolveStartIntent()` also guards against stale `FavoriteShortcutActivity` entries self-healing to `StorageBrowserActivity`.
+5. **In-app Favorites & explicit exit unchanged:** Neither `StorageBrowserActivity` nor `ManageFavoritesActivity` passes `"favId"` or `EXTRA_FROM_FAVORITE_SHORTCUT` when opening a Favorite from inside the app, so in-app navigation continues updating **Last Opened Location**. When a user taps the main-menu return button (`btnReturnMainMenu` in `NetworkBrowserActivity`) or otherwise enters `StorageBrowserActivity`, normal tracking resumes as specified in FR-08.
+6. **App lock compatibility:** `UfmApplication.onActivityResumed()` launches `SecurityUnlockActivity` (already excluded from `isRecordableGenericActivity()`) before returning early. After unlocking, the underlying Favorite browser resumes with its original `Intent` still carrying the isolation extra, so `recordCurrentLocation()` remains a no-op.
 
-### Step Order After Insertion
-| Raw `stepIndex` | Activity | Mobile Display | TV Display |
-|---|---|---|---|
-| 1 | `OnboardingAppearanceActivity` | 1 of 13 | *(skipped)* |
-| 2 | `OnboardingViewDensityActivity` | 2 of 13 | 1 of 10 |
-| 3 | `OnboardingFontSizeActivity` | 3 of 13 | 2 of 10 |
-| 4 | `OnboardingScrollingTextActivity` | 4 of 13 | 3 of 10 |
-| 5 | `OnboardingHoldDurationActivity` | 5 of 13 | 4 of 10 |
-| 6 | `OnboardingLeftHandedFabActivity` | 6 of 13 | *(skipped)* |
-| 7 | `OnboardingEdgeDrawerActivity` | 7 of 13 | *(skipped)* |
-| 8 | `OnboardingRecycleBinActivity` | 8 of 13 | 5 of 10 |
-| 9 | `OnboardingHiddenFilesActivity` | 9 of 13 | 6 of 10 |
-| 10 | `OnboardingIndexIndicatorActivity` | 10 of 13 | 7 of 10 |
-| **11** | **`OnboardingMediaPlayerActivity` (NEW)** | **11 of 13** | **8 of 10** |
-| 12 | `OnboardingAppLockActivity` *(if secure lock)* | 12 of 13 | 9 of 10 |
-| 13 | `OnboardingDiagnosticsActivity` | 13 of 13 | 10 of 10 |
+```mermaid
+flowchart TD
+    A["External Favorite Shortcut<br/>(Mobile Pin / TV Channel Card)"] --> B{"Direct or Trampoline?"}
+    B -->|"Direct (folder/storage)"| C["FileBrowserActivity / NetworkBrowserActivity<br/>extras: EXTRA_FROM_FAVORITE_SHORTCUT=true + favId"]
+    B -->|"Trampoline (file / legacy)"| D["FavoriteShortcutActivity<br/>(excluded from isRecordableGenericActivity)"]
+    D -->|"Folder / File parent"| C
+    D -->|"Error / missing target"| E["FavShortcutErrorSheet -> finish()<br/>(LastLocationManager untouched)"]
+    C -->|"onResume / onPause / navigate"| F{"isFromFavoriteShortcut(intent)?"}
+    F -->|"true"| G["Skip LastLocationManager.record*()"]
+    F -->|"false (normal / in-app Favorite)"| H["Persist Last Opened Location"]
+```
 
 ## Files to Create
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/OnboardingMediaPlayerActivity.kt` — New onboarding step Activity
-- **What:** Implements step 11 (**UFM Media Player** selection) for both Mobile and Android TV, inheriting from `BaseOnboardingStepActivity` (which provides `attachBaseContext` locale wrapping, `EdgeToEdge.enable(this)`, system bar inset handling, header/footer wiring, and TV focus helpers).
-- **Key details:**
-  - `override val stepIndex: Int = 11`
-  - `override val stepTitleRes: Int = R.string.onboarding_media_player_title`
-  - Switches layout: `if (isTv) R.layout.activity_onboarding_media_player_tv else R.layout.activity_onboarding_media_player`.
-  - State: `private var selectedEngine: VideoEngineType = VideoEngineType.STANDARD`
-  - Initialization & rotation state:
-    - If `savedInstanceState != null`: restore `selectedEngine` from `KEY_SELECTED_ENGINE` (via `onSaveInstanceState`).
-    - Else if `isReconfigureMode`: `selectedEngine = PlayerPreferencesManager.getVideoEngineType(this)` (maps `MPV_PRO` → `MPV_PRO`, everything else → `STANDARD`).
-    - Else (first-run): `selectedEngine = VideoEngineType.STANDARD`.
-  - Option card interactions:
-    - `cardOptionStandard` click → `selectEngine(VideoEngineType.STANDARD)`.
-    - `cardOptionMpv` click → `selectEngine(VideoEngineType.MPV_PRO)`.
-    - On TV, wire `setupTvCardFocus(cardOptionStandard) { selectedEngine == VideoEngineType.STANDARD }` and `setupTvCardFocus(cardOptionMpv) { selectedEngine == VideoEngineType.MPV_PRO }`.
-    - Call `requestInitialTvFocus(if (selectedEngine == VideoEngineType.MPV_PRO) cardOptionMpv else cardOptionStandard)`.
-  - `updateUI()`:
-    - Applies 2dp accent stroke (via `applyCardSelectionStroke(...)` on TV so active focus ring is never overwritten) and toggles `badgeStandardSelected` / `badgeMpvSelected` visibility (`View.VISIBLE` for the active option, `View.GONE` for inactive).
-    - Sets `cardOptionStandard.isSelected` / `cardOptionMpv.isSelected` appropriately for accessibility and state clarity.
-    - Updates the info/warning card:
-      - `cardMpvWarning.visibility = if (selectedEngine == VideoEngineType.MPV_PRO) View.VISIBLE else View.GONE` (with clean state announcement via `contentDescription` / live region).
-      - Keeps `txtUnsureHint` ("If you are unsure, use Standard Player") and `txtSettingsLocationHint` ("Change later in Settings → Media & Player Settings") always visible.
-  - `onSaveCurrentSelection()`:
-    - Calls `PlayerPreferencesManager.setVideoEngineType(this, selectedEngine)`.
-
-### `app/src/main/res/layout/activity_onboarding_media_player.xml` — Mobile layout
-- **What:** Vertical single-column mobile layout matching `activity_onboarding_recycle_bin.xml` and `UFMStandard`.
-- **Key details:**
-  - Root `ConstraintLayout` (`@id/main`, `@drawable/bg_mobile_gradient`).
-  - Includes `layout_onboarding_header` (`@id/includeHeader`) and `layout_onboarding_footer` (`@id/includeFooter`).
-  - Middle `NestedScrollView` with `android:fillViewport="true"`, `android:scrollbars="vertical"`, `android:fadeScrollbars="true"` (per `UFMStandard` §5).
-  - Content inside padded `LinearLayout` (`paddingHorizontal="24dp"`, `paddingBottom="24dp"`):
-    1. Section label (`SELECT VIDEO PLAYER ENGINE`).
-    2. **Standard Player** glass `MaterialCardView` (`@id/cardOptionStandard`, `mobile_glass_card`, 14dp radius, clickable/focusable) with:
-       - 44dp frosted icon container (`@drawable/bg_btn_icon_frosted`) containing `ic_play`
-       - Title (`@string/onboarding_media_player_standard_title`), concise subtitle (`@string/onboarding_media_player_standard_desc`), and `@id/badgeStandardSelected` (`@string/onboarding_selected_badge` pill, visible when selected)
-    3. **MPV Player** glass `MaterialCardView` (`@id/cardOptionMpv`, `mobile_glass_card`, 14dp radius, clickable/focusable) with:
-       - 44dp frosted icon container (`@drawable/bg_btn_icon_frosted`) containing `ic_player_engine`
-       - Title (`@string/onboarding_media_player_mpv_title`), concise subtitle (`@string/onboarding_media_player_mpv_desc`), and `@id/badgeMpvSelected` (`@string/onboarding_selected_badge` pill, hidden by default)
-    4. **MPV Warning Callout Card** (`@id/cardMpvWarning`, `visibility="gone"`, amber/warning stroke `#F59E0B`, subtle translucent amber fill, `ic_warning` icon, `@string/onboarding_media_player_mpv_warning_title`, `@string/onboarding_media_player_mpv_warning_desc`, `android:accessibilityLiveRegion="polite"`).
-    5. **Guidance & Settings Location Card** (`mobile_glass_card`, 16dp radius):
-       - Unsure guidance row (`@id/txtUnsureHint` — `@string/onboarding_media_player_unsure_hint`).
-       - Settings location row with `ic_settings` icon (`@id/txtSettingsLocationHint` — `@string/onboarding_media_player_change_later`).
-
-### `app/src/main/res/layout/activity_onboarding_media_player_tv.xml` — Android TV layout
-- **What:** Two-column TV-optimized layout matching `activity_onboarding_recycle_bin_tv.xml` and `UFMStandard`.
-- **Key details:**
-  - Root `ConstraintLayout` (`@id/main`, `@drawable/bg_tv_gradient`).
-  - Includes `layout_onboarding_header_tv` (`@id/includeHeader`) and `layout_onboarding_footer_tv` (`@id/includeFooter`).
-  - Two-column horizontal `LinearLayout` (`paddingHorizontal="@dimen/tv_safe_horizontal"`, `clipChildren="false"`, `clipToPadding="false"`):
-    - **Left Column** (`layout_weight="1"`, `ScrollView` with `android:scrollbars="vertical"`, `android:fadeScrollbars="true"`, `android:fillViewport="true"`, `clipChildren="false"`, `clipToPadding="false"`):
-      - Section label (`@string/onboarding_media_player_section_label`).
-      - **Standard Player** `MaterialCardView` (`@id/cardOptionStandard`, `tv_glass_white_10`, `tv_accent` 2dp default stroke, `focusable="true"`, `clickable="true"`, `ic_play` icon, crisp `@color/tv_text_primary` title, `@color/tv_text_secondary` description, `@id/badgeStandardSelected` pill).
-      - **MPV Player** `MaterialCardView` (`@id/cardOptionMpv`, `tv_glass_white_10`, `tv_glass_border` 1dp default stroke, `focusable="true"`, `clickable="true"`, `ic_player_engine` icon, crisp `@color/tv_text_primary` title, `@color/tv_text_secondary` description, `@id/badgeMpvSelected` pill).
-    - **Right Column** (`layout_weight="1"`, `ScrollView` with `android:scrollbars="vertical"`, `android:fadeScrollbars="true"`, `android:fillViewport="true"`):
-      - Status & Guidance `MaterialCardView` (`tv_glass_white_10`, 20dp radius, 1dp `tv_glass_border` stroke) containing:
-        - Preview header label (`@string/onboarding_media_player_info_header`).
-        - **MPV Warning Callout** (`@id/cardMpvWarning`, `visibility="gone"`, `#F59E0B` border, `ic_warning` tinted `#F59E0B`, crisp white title & high-contrast secondary body text, `android:accessibilityLiveRegion="polite"`).
-        - Unsure recommendation note (`@id/txtUnsureHint` — `@string/onboarding_media_player_unsure_hint`).
-        - Settings location note with `ic_settings` icon (`@id/txtSettingsLocationHint` — `@string/onboarding_media_player_change_later`).
-  - All unfocused TV text uses `@color/tv_text_primary` / `@color/tv_text_secondary` on visible frosted glass surfaces with crisp borders; focused state uses `TvFocusHelper` (yellow focus fill/stroke/leading-edge marker, Colorblind Palette aware).
+None — all changes are minimal, targeted edits to existing files.
 
 ## Files to Modify
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/BaseOnboardingStepActivity.kt` — Wire Step 11 & update counts
-- **What:** Integrate `OnboardingMediaPlayerActivity` into the wizard flow, step numbering, and progressive skip defaults.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/LastLocationManager.kt` — Central marker, detection helper, and trampoline exclusions
+- **What:** Add the isolation extra constant, detection helper, and exclude Favorite shortcut trampoline/creation activities from generic activity recording and restoration.
 - **Key details:**
-  - Line 91: Compute `maxSteps` dynamically:
+  - Add constant:
     ```kotlin
-    val hasAppLock = isSecureLockSupported()
-    val maxSteps = (if (isTv) 9 else 12) + (if (hasAppLock) 1 else 0)
+    const val EXTRA_FROM_FAVORITE_SHORTCUT = "extra_from_favorite_shortcut"
     ```
-  - Line 298 (in `skipRemainingAndFinish()`): Add:
+  - Add helper:
     ```kotlin
-    if (stepIndex < 11 && !isReconfigureMode) {
-        PlayerPreferencesManager.setVideoEngineType(this, VideoEngineType.STANDARD)
+    fun isFromFavoriteShortcut(intent: Intent?): Boolean {
+        if (intent == null) return false
+        return intent.getBooleanExtra(EXTRA_FROM_FAVORITE_SHORTCUT, false) ||
+            intent.hasExtra("favId")
     }
     ```
-    and update CrashReportManager guard from `if (stepIndex < 12)` → `if (stepIndex < 13)`.
-  - Lines 322–324 (`isLastStep()`): Change `return stepIndex == 12` → `return stepIndex == 13`.
-  - Lines 326–341 (`calculateDisplayStepIndex()`): Handle both TV skipping (1, 6, 7) and unavailable App Lock (`rawIndex == 13` when `!isSecureLockSupported()`):
-    - Mobile: `1..12` as-is; `13 -> if (isSecureLockSupported()) 13 else 12`
-    - TV: `2 -> 1`, `3 -> 2`, `4 -> 3`, `5 -> 4`, `8 -> 5`, `9 -> 6`, `10 -> 7`, `11 -> 8`, `12 -> 9`, `13 -> if (isSecureLockSupported()) 10 else 9`
-  - Lines 343–362 (`getNextStepIntent()`):
-    - `10 -> OnboardingMediaPlayerActivity::class.java`
-    - `11 -> if (isSecureLockSupported()) OnboardingAppLockActivity::class.java else OnboardingDiagnosticsActivity::class.java`
-    - `12 -> OnboardingDiagnosticsActivity::class.java`
-  - Lines 364–383 (`getPreviousStepIntent()`):
-    - `11 -> OnboardingIndexIndicatorActivity::class.java`
-    - `12 -> OnboardingMediaPlayerActivity::class.java`
-    - `13 -> if (isSecureLockSupported()) OnboardingAppLockActivity::class.java else OnboardingMediaPlayerActivity::class.java`
-  - Add imports for `PlayerPreferencesManager` and `VideoEngineType`.
+  - In `onActivityResumed(activity)` (lines 195–201):
+    - Skip calling `recordStorageBrowser(context)` when `isFromFavoriteShortcut(activity.intent)` is `true` (so broken-Favorite redirects to `StorageBrowserActivity` leave **Last Opened Location** intact).
+  - In `isRecordableGenericActivity(activity)` (lines 226–289):
+    - Return `false` if `isFromFavoriteShortcut(activity.intent)` is `true`.
+    - Add `className == "za.kilowatch.ultimatefilemanager.shortcuts.FavoriteShortcutActivity"` and `className == "za.kilowatch.ultimatefilemanager.shortcuts.CreateShortcutActivity"` to the exclusion list (lines 264–286).
+  - In `resolveStartIntent(context)` generic activity guard (lines 413–421):
+    - Add `className == "za.kilowatch.ultimatefilemanager.shortcuts.FavoriteShortcutActivity"` so any hypothetical stale entry self-heals to `StorageBrowserActivity`.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/OnboardingAppLockActivity.kt` — Shift step index
-- **What:** Update `override val stepIndex: Int = 11` → `override val stepIndex: Int = 12`.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/shortcuts/FavoriteHomeScreenManager.kt` — Tag all generated shortcut launch intents
+- **What:** Attach `EXTRA_FROM_FAVORITE_SHORTCUT = true` to every `Intent` returned by `createLaunchIntent()` and `createTrampolineIntent()`.
+- **Key details:**
+  - `createLaunchIntent()` (lines 48–111): add `putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)` in all 3 direct branches:
+    - Network folder (`NetworkBrowserActivity`, line 69)
+    - Local SAF/`content://` (`FileBrowserActivity`, line 86)
+    - Local directory/storage tile (`FileBrowserActivity`, line 103)
+  - `createTrampolineIntent()` (lines 116–128): add `putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)` at line 125.
+  - Note: `TvPreviewManager.addProgram()` (line 157), `TvPreviewManager.reconcileTv()` (line 300), and `CreateShortcutActivity.returnShortcutResult()` (line 115) all call `createLaunchIntent()`, so they inherit the extra automatically.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/OnboardingDiagnosticsActivity.kt` — Shift step index
-- **What:** Update `override val stepIndex: Int = 12` → `override val stepIndex: Int = 13`.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/shortcuts/FavoriteShortcutActivity.kt` — Tag all routed browser intents
+- **What:** Attach `EXTRA_FROM_FAVORITE_SHORTCUT = true` to every `FileBrowserActivity` and `NetworkBrowserActivity` `Intent` launched by the trampoline.
+- **Key details:**
+  - `routeNetworkFavorite()` (lines 98–148): add `putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)` in both the folder branch (line 117) and the file-parent branch (line 144).
+  - `routeLocalFavorite()` (lines 156–190): add `putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)` in both the SAF/`content://` branch (line 163) and the local directory/storage branch (line 185).
+  - Also pass `putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)`? No — wait: for `isManageFavorites` (line 48), opening Manage Favorites is a management screen, NOT a favorite folder shortcut session; leaving it untagged is appropriate and matches the spec.
 
-### `app/src/main/AndroidManifest.xml` — Register new Activity
-- **What:** Add `<activity android:name=".onboarding.OnboardingMediaPlayerActivity" android:exported="false" />` between `OnboardingIndexIndicatorActivity` (line 260) and `OnboardingAppLockActivity` (line 261).
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserActivity.kt` — Skip recording during isolated Favorite sessions
+- **What:** Guard `recordCurrentLocation()` (lines 923–943) so Favorite-shortcut sessions never write to `LastLocationManager`.
+- **Key details:**
+  - Compute `val isFavoriteShortcut = LastLocationManager.isFromFavoriteShortcut(intent)`.
+  - Change line 931 from `if (!isAnyPicker && ::rootPath.isInitialized && ::currentDir.isInitialized)` to `if (!isAnyPicker && !isFavoriteShortcut && ::rootPath.isInitialized && ::currentDir.isInitialized)`.
+  - This covers all 3 invocation paths: `LastLocationManager.onActivityResumed()` (`UfmApplication.kt:445`), `FileBrowserActivity.onPause()` (line 920), and directory navigation (line 5767).
 
-### `app/src/main/res/values/strings.xml` — Add localized string resources
-- **What:** Add new string entries for the UFM Media Player onboarding step (no existing strings modified, so no non-English cleanup required):
-  - `onboarding_media_player_title` — `"UFM Media Player"`
-  - `onboarding_media_player_section_label` — `"SELECT VIDEO PLAYER ENGINE"`
-  - `onboarding_media_player_standard_title` — `"Standard Player"`
-  - `onboarding_media_player_standard_desc` — `"Recommended default with smooth, reliable hardware playback on most devices."`
-  - `onboarding_media_player_mpv_title` — `"MPV Player"`
-  - `onboarding_media_player_mpv_desc` — `"Advanced playback engine with broader format, codec, and styled subtitle support."`
-  - `onboarding_media_player_info_header` — `"PLAYER GUIDANCE"`
-  - `onboarding_media_player_mpv_warning_title` — `"Compatibility Warning"`
-  - `onboarding_media_player_mpv_warning_desc` — `"If MPV is unsupported on your device, videos will lag and have playback issues. Switch back to Standard Player if you experience problems."`
-  - `onboarding_media_player_unsure_hint` — `"Not sure which to choose? Keep Standard Player for the most reliable playback."`
-  - `onboarding_media_player_change_later` — `"You can change this anytime in Settings → Media & Player Settings."`
-- **Final verification task:** Run `python -u translate_strings.py verify` after adding these strings.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserActivity.kt` — Skip recording during isolated Favorite sessions
+- **What:** Guard `recordCurrentLocation()` (lines 834–852) so Favorite-shortcut sessions never write to `LastLocationManager`.
+- **Key details:**
+  - Compute `val isFavoriteShortcut = za.kilowatch.ultimatefilemanager.storage.LastLocationManager.isFromFavoriteShortcut(intent)`.
+  - Change line 839 from `if (!isAnyPicker && ::share.isInitialized)` to `if (!isAnyPicker && !isFavoriteShortcut && ::share.isInitialized)`.
+  - This covers `LastLocationManager.onActivityResumed()` (`UfmApplication.kt:445`) and `NetworkBrowserActivity.onPause()` (line 831).
+  - Line 1214 (`btnReturnMainMenu`) explicitly calls `recordStorageBrowser(this)` when the user exits to the main menu, which intentionally resumes normal tracking per FR-08.
+  - Missing/deleted share redirects (lines 702–705, 721–724, 739–742): when `LastLocationManager.isFromFavoriteShortcut(intent)` is `true`, also attach `putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)` to the `StorageBrowserActivity` redirect `Intent` so displaying the unavailable-storage snackbar does not overwrite **Last Opened Location**.
 
-### `CHANGELOG.md` — Update during `/implement` (no version bump)
-- **What:** Record the new onboarding step under the current top version header under `### Added`.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageBrowserActivity.kt` — Preserve Last Opened Location on broken-Favorite redirects
+- **What:** Guard `recordStorageBrowser(this)` in `onResume()` (lines 1497–1499) when launched via a broken-Favorite redirect.
+- **Key details:**
+  - Change `if (!isAnyPickerActive)` to `if (!isAnyPickerActive && !za.kilowatch.ultimatefilemanager.storage.LastLocationManager.isFromFavoriteShortcut(intent))`.
+  - Normal launches and explicit returns to the main menu do not carry the extra and continue recording `STORAGE_BROWSER` normally.
+
+### `app/src/test/java/za/kilowatch/ultimatefilemanager/storage/LastLocationManagerTest.kt` — Unit tests for Favorite shortcut isolation
+- **What:** Add Robolectric unit tests verifying the new detection helper, trampoline exclusions, and shortcut intent tagging.
+- **Key details:**
+  - `testIsFromFavoriteShortcutDetectsNewExtraAndLegacyFavId()`: verifies `EXTRA_FROM_FAVORITE_SHORTCUT = true`, legacy `"favId"` extra alone, normal `Intent()` (`false`), and `null` (`false`).
+  - `testIsRecordableGenericActivityExcludesFavoriteShortcuts()`: verifies `FavoriteShortcutActivity`, `CreateShortcutActivity`, and a `SettingsActivity` with `EXTRA_FROM_FAVORITE_SHORTCUT = true` or `"favId"` all return `false`.
+  - `testStaleFavoriteShortcutActivitySelfHealsToStorageBrowser()`: verifies a stored `GENERIC_ACTIVITY` pointing to `FavoriteShortcutActivity` resolves to `StorageBrowserActivity` and self-heals prefs.
+  - `testFavoriteHomeScreenManagerTagsLaunchIntents()`: verifies `createLaunchIntent()` (local folder, SAF, network folder) and `createTrampolineIntent()` all include `EXTRA_FROM_FAVORITE_SHORTCUT == true`.
+
+### `CHANGELOG.md` — Unreleased entry (during `/implement`, no version bump)
+- **What:** Add a single `### Fixed` / `### Changed` entry under the current top version header noting that external Favorite shortcuts (Mobile pinned shortcuts and Android TV home channel cards) no longer overwrite **Last Opened Location**.
 
 ## Data Model
-No new tables, schemas, or SharedPreferences files. Reuses the existing `ufm_player_prefs` store via `PlayerPreferencesManager`:
-- Key: `KEY_VIDEO_ENGINE_TYPE`
-- Enum: `za.kilowatch.ultimatefilemanager.viewer.engine.VideoEngineType` (`STANDARD` / `MPV_PRO`)
-- Already registered in `SettingsBackupManager.kt` (lines 285, 681).
-- `PlayerPreferencesManager.setVideoEngineType()` automatically clamps to `STANDARD` if `isMpvPermanentlyUnsupported(context)` is true.
+No new SharedPreferences keys, database tables, Room migrations, or backup/restore entries. Only one in-memory `Intent` boolean extra constant: `LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT = "extra_from_favorite_shortcut"`.
 
 ## Dependencies
-- None — all required components (`MaterialCardView`, `NestedScrollView`, `TvFocusHelper`, `PlayerPreferencesManager`, and existing `ic_*` vector drawables) are already in the project.
-
-## Resource Flavour Sweep
-- Verified no `onboarding` layouts or overrides exist in `app/src/foss/res/` or `app/src/tv/res/` — all onboarding resources live solely in `app/src/main/res/`.
+None — no new libraries or dependencies required.
 
 ## Test Plan
-- **Unit / Compilation:**
-  - Verify compilation of Mobile and TV flavours (`./gradlew compileMobileGoogleDebugKotlin` / `./gradlew assembleTvDebug` or equivalent debug tasks).
-- **Manual / Functional (Mobile & Android TV):**
-  - **FR-01 / FR-09:** Walk through first-run onboarding from Step 1 to final step; verify step counter reaches `11 of 13` (Mobile) and `8 of 10` (TV) and Back/Next navigation moves cleanly between Index Indicator, UFM Media Player, App Lock (or Diagnostics when no secure lock is set), and Diagnostics.
-  - **FR-02 / FR-03:** Confirm **Standard Player** is pre-selected by default on first run with visible `✓ Selected` badge and accent border; confirm reconfigure mode pre-selects the currently saved engine (`STANDARD` or `MPV_PRO`).
-  - **FR-04 / FR-06:** Confirm the "unsure → use Standard Player" guidance and "Settings → Media & Player Settings" location note are clearly visible on both Mobile and TV.
-  - **FR-05:** Toggle to **MPV Player** and verify the warning callout appears stating that if unsupported, videos will lag and have playback issues; toggle back to **Standard Player** and verify it hides cleanly without flicker or focus loss.
-  - **FR-07 / FR-08:** Test **Skip & Use Defaults** from Step 1 (confirm `STANDARD` is written to `ufm_player_prefs` and reflected in **Settings → Media & Player Settings**). Test **Skip Remaining** from the UFM Media Player step with MPV selected (confirm `MPV_PRO` is saved unless permanently unsupported on device).
-  - **FR-10:** Confirm all visible text comes from `strings.xml` and run `python -u translate_strings.py verify`.
-  - **FR-11 (TV Focus & Readability):** Verify Focused (yellow highlight / Colorblind Palette fill & leading-edge marker), Selected/Checked unfocused (2dp accent stroke + `✓ Selected` badge), and Unfocused (visible frosted glass + crisp white text) on all interactive controls.
-  - **Edge Cases:** Test with large font scale and verify scrolling works without clipping behind header/footer.
+- **Automated (Robolectric):**
+  - Run `./gradlew testGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.storage.LastLocationManagerTest"` (and run existing `FavoriteItemTest` / `FavoritesManagerProtocolTest` if desired).
+  - Verify all existing tests pass and all 4 new Favorite-isolation tests pass.
+- **Manual Verification:**
+  1. **Mobile — Local Favorite shortcut:** Set startup screen to **Last Opened Location**, browse to `Folder A`, launch a pinned Favorite shortcut for `Folder B`, navigate into `Folder B/Subfolder`, background/close, then launch UFM from the app launcher icon → opens `Folder A`.
+  2. **Mobile — Legacy pre-existing shortcut:** Tap a shortcut pinned before this update (which only carries `favId`) → opens the Favorite folder and leaves `Folder A` intact.
+  3. **Mobile — Network/Cloud/SAF Favorite shortcut:** Repeat step 1 with an SMB/cloud/SAF Favorite shortcut → opens the saved path and leaves `Folder A` intact.
+  4. **Mobile — Viewer round-trip & process death:** From inside a Favorite-launched session, open an image/video/document, return to the folder, background the app (simulate process kill if possible), resume from Recents → stays isolated; launching via launcher icon still opens `Folder A`.
+  5. **Mobile — Broken Favorite shortcut:** Delete or unmount a Favorite's target folder and tap its shortcut → error sheet appears and `Folder A` remains saved.
+  6. **Mobile — App Lock enabled:** With app lock on, tap a Favorite shortcut, unlock → opens the Favorite folder and leaves `Folder A` intact.
+  7. **Android TV — Preview channel card:** Set startup screen to **Last Opened Location**, browse to `Folder A`, open a Favorite card from the Android TV home channel → opens the Favorite folder without overwriting `Folder A`.
+  8. **In-app Favorites (control case):** Open a Favorite from the main menu tile or Manage Favorites inside UFM → **does** update **Last Opened Location** normally.
+  9. **Exit to Main Menu:** From an isolated Favorite session, tap Return to Main Menu → normal **Last Opened Location** tracking resumes.
 
 ## Risks & Mitigations
-- **Implicit MPV default when `KEY_VIDEO_ENGINE_TYPE` is unset** → `PlayerPreferencesManager.getEffectiveVideoEngineType()` defaults to `MPV_PRO` when `KEY_VIDEO_ENGINE_TYPE == null` and libmpv is available. Mitigated by explicitly calling `setVideoEngineType(this, VideoEngineType.STANDARD)` in both `OnboardingMediaPlayerActivity.onSaveCurrentSelection()` (when Standard is chosen) and `BaseOnboardingStepActivity.skipRemainingAndFinish()` (when skipping from an earlier step during first-run setup).
-- **Skipping in reconfigure mode overwriting user's saved MPV choice** → Mitigated by guarding the default write in `skipRemainingAndFinish()` with `&& !isReconfigureMode`, matching `HiddenFilesManager` and `IndexIndicatorPreferenceManager`.
-- **Conditional App Lock step creating broken Back/Next transitions** → Mitigated by updating both `getNextStepIntent()` and `getPreviousStepIntent()` for raw steps 10, 11, 12, and 13 symmetrically, and shifting `OnboardingAppLockActivity` (11→12) and `OnboardingDiagnosticsActivity` (12→13).
-- **TV focus ring clobbered when toggling selection** → Mitigated by using `applyCardSelectionStroke(...)` (which bails out when `isTv && card.isFocused`) and `setupTvCardFocus(...)` from `BaseOnboardingStepActivity`.
+- **Already-pinned shortcuts lack the new boolean extra** → Mitigated by `LastLocationManager.isFromFavoriteShortcut()` checking `intent.hasExtra("favId")` as well as `EXTRA_FROM_FAVORITE_SHORTCUT`.
+- **In-app Favorite accidentally passing `"favId"`** → Verified via codebase search: only `FavoriteHomeScreenManager`, `FavoriteShortcutActivity`, `FileBrowserActivity:622`, and `NetworkBrowserActivity:8802` reference `"favId"` as an `Intent` extra. `StorageBrowserActivity:4999` only uses a local variable named `favId` when saving a favorite.
+- **Process death / OS activity recreation losing isolation flag** → Mitigated because Android automatically persists and restores `activity.intent` extras across configuration changes and process-death recreation (no separate field or `onSaveInstanceState` needed).
+- **Android TV preview channel cards holding stale `intentUri` without the new extra** → Mitigated both immediately via `hasExtra("favId")` and automatically on next reconciliation via `TvPreviewManager.reconcileTv()` (line 300), which updates `COLUMN_INTENT_URI` from `createLaunchIntent()`.
+- **No flavour/resource override risk** → No XML layouts, drawables, or strings are modified; all changes are in `app/src/main/java` (shared across Google, Amazon, and FOSS flavours) and unit tests.

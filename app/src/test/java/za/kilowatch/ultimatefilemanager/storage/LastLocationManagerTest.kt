@@ -1,6 +1,7 @@
 package za.kilowatch.ultimatefilemanager.storage
 
 import android.content.Context
+import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.*
 import org.junit.Before
@@ -11,7 +12,11 @@ import za.kilowatch.ultimatefilemanager.tabs.StorageType
 import za.kilowatch.ultimatefilemanager.tabs.TabModel
 import za.kilowatch.ultimatefilemanager.tabs.TabSessionManager
 import za.kilowatch.ultimatefilemanager.tabs.TabbedBrowserActivity
+import za.kilowatch.ultimatefilemanager.settings.FavoritesManager
 import za.kilowatch.ultimatefilemanager.settings.SettingsActivity
+import za.kilowatch.ultimatefilemanager.shortcuts.CreateShortcutActivity
+import za.kilowatch.ultimatefilemanager.shortcuts.FavoriteHomeScreenManager
+import za.kilowatch.ultimatefilemanager.shortcuts.FavoriteShortcutActivity
 import za.kilowatch.ultimatefilemanager.MainActivity
 import za.kilowatch.ultimatefilemanager.onboarding.WelcomeActivity
 import za.kilowatch.ultimatefilemanager.security.SecurityUnlockActivity
@@ -314,5 +319,147 @@ class LastLocationManagerTest {
         assertEquals(1, validTabs.size)
         // Tab's currentPath must be sanitized back to rootPath
         assertEquals(testDir.absolutePath, validTabs[0].currentPath)
+    }
+
+    @Test
+    fun testIsFromFavoriteShortcutDetectsNewExtraAndLegacyFavId() {
+        assertFalse(LastLocationManager.isFromFavoriteShortcut(null))
+        assertFalse(LastLocationManager.isFromFavoriteShortcut(Intent()))
+        assertFalse(
+            LastLocationManager.isFromFavoriteShortcut(
+                Intent().putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, false)
+            )
+        )
+        assertTrue(
+            LastLocationManager.isFromFavoriteShortcut(
+                Intent().putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)
+            )
+        )
+        assertTrue(
+            LastLocationManager.isFromFavoriteShortcut(
+                Intent().putExtra("favId", "legacy-fav-123")
+            )
+        )
+    }
+
+    @Test
+    fun testIsRecordableGenericActivityExcludesFavoriteShortcuts() {
+        val favShortcutActivity = Robolectric.buildActivity(FavoriteShortcutActivity::class.java).get()
+        assertFalse(LastLocationManager.isRecordableGenericActivity(favShortcutActivity))
+
+        val createShortcutActivity = Robolectric.buildActivity(CreateShortcutActivity::class.java).get()
+        assertFalse(LastLocationManager.isRecordableGenericActivity(createShortcutActivity))
+
+        val settingsFromShortcut = Robolectric.buildActivity(
+            SettingsActivity::class.java,
+            Intent().putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)
+        ).get()
+        assertFalse(LastLocationManager.isRecordableGenericActivity(settingsFromShortcut))
+
+        val settingsFromLegacyShortcut = Robolectric.buildActivity(
+            SettingsActivity::class.java,
+            Intent().putExtra("favId", "legacy-fav-456")
+        ).get()
+        assertFalse(LastLocationManager.isRecordableGenericActivity(settingsFromLegacyShortcut))
+    }
+
+    @Test
+    fun testStaleFavoriteShortcutActivitySelfHealsToStorageBrowser() {
+        val prefs = context.getSharedPreferences("last_location_prefs", Context.MODE_PRIVATE)
+        prefs.edit()
+            .putString("container_type", "GENERIC_ACTIVITY")
+            .putString("generic_class_name", "za.kilowatch.ultimatefilemanager.shortcuts.FavoriteShortcutActivity")
+            .apply()
+
+        val intent = LastLocationManager.resolveStartIntent(context)
+        assertEquals(StorageBrowserActivity::class.java.name, intent.component?.className)
+        assertEquals("STORAGE_BROWSER", prefs.getString("container_type", null))
+    }
+
+    @Test
+    fun testStaleCreateShortcutActivitySelfHealsToStorageBrowser() {
+        val prefs = context.getSharedPreferences("last_location_prefs", Context.MODE_PRIVATE)
+        prefs.edit()
+            .putString("container_type", "GENERIC_ACTIVITY")
+            .putString("generic_class_name", "za.kilowatch.ultimatefilemanager.shortcuts.CreateShortcutActivity")
+            .apply()
+
+        val intent = LastLocationManager.resolveStartIntent(context)
+        assertEquals(StorageBrowserActivity::class.java.name, intent.component?.className)
+        assertEquals("STORAGE_BROWSER", prefs.getString("container_type", null))
+    }
+
+    @Test
+    fun testFavoriteHomeScreenManagerTagsLaunchIntents() {
+        val testDir = File(context.filesDir, "fav_folder_test").apply { mkdirs() }
+        val localFolder = FavoritesManager.FavoriteItem(
+            id = "fav-local",
+            path = testDir.absolutePath,
+            label = "Local Fav",
+            isFolder = true,
+            isNetwork = false
+        )
+        val safFolder = FavoritesManager.FavoriteItem(
+            id = "fav-saf",
+            path = "saf://tree123/Folder",
+            label = "SAF Fav",
+            isFolder = true,
+            isNetwork = false
+        )
+        val networkFolder = FavoritesManager.FavoriteItem(
+            id = "fav-net",
+            path = "/Movies",
+            label = "Net Fav",
+            isFolder = true,
+            isNetwork = true,
+            shareId = "share-1"
+        )
+        val localFile = FavoritesManager.FavoriteItem(
+            id = "fav-file",
+            path = File(testDir, "notes.txt").absolutePath,
+            label = "Notes",
+            isFolder = false,
+            isNetwork = false
+        )
+
+        listOf(localFolder, safFolder, networkFolder, localFile).forEach { item ->
+            val launchIntent = FavoriteHomeScreenManager.createLaunchIntent(context, item)
+            assertTrue(
+                "Expected EXTRA_FROM_FAVORITE_SHORTCUT on launch intent for ${item.id}",
+                launchIntent.getBooleanExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, false)
+            )
+            assertTrue(LastLocationManager.isFromFavoriteShortcut(launchIntent))
+        }
+
+        val trampolineIntent = FavoriteHomeScreenManager.createTrampolineIntent(context, localFile)
+        assertTrue(trampolineIntent.getBooleanExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, false))
+    }
+
+    @Test
+    fun testOnActivityResumedStorageBrowserFromFavoriteRedirectDoesNotOverwriteLastLocation() {
+        val testDir = File(context.filesDir, "saved_normal_folder").apply { mkdirs() }
+        LastLocationManager.recordFileBrowser(
+            context = context,
+            mountPath = testDir.absolutePath,
+            currentPath = testDir.absolutePath,
+            storageLabel = "Internal",
+            storageId = "primary",
+            storageType = "LOCAL",
+            isRemovable = false,
+            isRoot = false
+        )
+
+        val redirectedHome = Robolectric.buildActivity(
+            StorageBrowserActivity::class.java,
+            Intent()
+                .putExtra(LastLocationManager.EXTRA_STORAGE_UNAVAILABLE_REDIRECT, true)
+                .putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)
+        ).get()
+
+        LastLocationManager.onActivityResumed(redirectedHome)
+
+        val resolved = LastLocationManager.resolveStartIntent(context)
+        assertEquals(FileBrowserActivity::class.java.name, resolved.component?.className)
+        assertEquals(testDir.absolutePath, resolved.getStringExtra(FileBrowserActivity.EXTRA_INITIAL_PATH))
     }
 }

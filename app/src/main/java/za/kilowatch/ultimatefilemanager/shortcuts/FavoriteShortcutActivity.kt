@@ -14,6 +14,7 @@ import za.kilowatch.ultimatefilemanager.settings.FavoritesManager
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ManageFavoritesActivity
 import za.kilowatch.ultimatefilemanager.storage.FileBrowserActivity
+import za.kilowatch.ultimatefilemanager.storage.LastLocationManager
 import za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter
 import java.io.File
 
@@ -114,6 +115,7 @@ class FavoriteShortcutActivity : AppCompatActivity() {
                 if (onlineShare != null) {
                     putExtra("isOnlineStorage", true)
                 }
+                putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             startActivity(intent)
@@ -141,6 +143,7 @@ class FavoriteShortcutActivity : AppCompatActivity() {
                 putExtra(NetworkBrowserActivity.EXTRA_INITIAL_PATH, parentPath)
                 putExtra(NetworkBrowserActivity.EXTRA_OPEN_FILE_PATH, item.path)
                 putExtra(NetworkBrowserActivity.EXTRA_OPEN_FILE_NAME, item.path.substringAfterLast('/'))
+                putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             startActivity(intent)
@@ -160,6 +163,7 @@ class FavoriteShortcutActivity : AppCompatActivity() {
                 putExtra(FileBrowserActivity.EXTRA_INITIAL_PATH, item.path)
                 putExtra(FileBrowserActivity.EXTRA_STORAGE_TYPE, "saf_custom")
                 putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL, resolvedLabel)
+                putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             startActivity(intent)
@@ -182,6 +186,7 @@ class FavoriteShortcutActivity : AppCompatActivity() {
                 putExtra(FileBrowserActivity.EXTRA_STORAGE_ID, resolvedSid)
                 putExtra(FileBrowserActivity.EXTRA_STORAGE_TYPE, resolvedStype)
                 putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL, resolvedLabel)
+                putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             startActivity(intent)

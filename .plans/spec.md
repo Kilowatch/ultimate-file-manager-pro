@@ -1,65 +1,62 @@
-# Specification: Onboarding Wizard — UFM Media Player Engine Step
+# Specification: Separate Favorite Folder Navigation from Last Opened Location
+
+**Reference:** [GitHub Issue #93](https://github.com/Kilowatch/ultimate-file-manager-pro/issues/93)
 
 ## Overview
-Add a new dedicated step to the Quick Setup (onboarding) wizard on both Mobile and Android TV that lets users choose their default UFM Media Player engine: **Standard Player** or **MPV Player**. **Standard Player** is selected by default, accompanied by clear guidance recommending Standard when unsure, a prominent warning when **MPV Player** is selected that unsupported devices may experience video lag and playback issues, and instructions explaining where the setting can be changed later.
+Users who rely on **Last Opened Location** for normal app startup want external Favorite folder shortcuts to open their saved folder paths directly without overwriting or disrupting their saved session location. This specification defines an always-on separation between external Favorite shortcut sessions and normal app navigation so both workflows operate independently.
 
 ## Platform & Flavour Scope
-- **Platforms:** Both (Mobile and Android TV)
+- **Platforms:** Both Mobile and Android TV
 - **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid)
-- **Browser Modes (if applicable):** N/A (applies to the Quick Setup / onboarding wizard)
+- **Browser Modes (if applicable):** Standalone browser sessions (Local/SAF and Network/Cloud) launched from external Favorite shortcuts; Tabbed and Twin Window modes are unaffected unless a user explicitly navigates into them during normal app use.
 
 ## User Stories
-- As a new Mobile or Android TV user, I want to choose between the Standard Player and the MPV Player during initial setup so that video playback works best on my device from the start.
-- As an unsure user, I want clear guidance telling me to keep **Standard Player** if I am unsure so that I avoid accidental playback problems.
-- As a user considering **MPV Player**, I want a clear warning explaining that if MPV is unsupported on my device, videos will lag and have playback issues so that I can make an informed choice.
-- As any user, I want to know where I can change the media player engine later (in Settings under **Media & Player Settings**) so that I am not locked into my onboarding choice.
-- As a returning user re-running the Quick Setup Wizard from Settings, I want this step included consistently so that I can review or update my preferred player engine.
+- As a power user with **Last Opened Location** enabled as my startup screen, I want tapping a pinned Favorite folder shortcut on my Mobile home screen to open that exact folder without overwriting the location UFM remembers for normal app launches.
+- As an Android TV user, I want selecting a Favorite folder card from the Android TV home channel to open that saved folder directly without changing my saved **Last Opened Location**.
+- As a user browsing inside a Favorite-launched session, I want navigating into subfolders or parent folders within that same session to stay isolated so my normal session-resume location remains intact.
+- As a user returning to UFM through the normal app launcher icon, I want to resume right where I left off from my last normal browsing session (or return to the app's configured start screen if **Last Opened Location** is not selected).
+- As a user tapping a Favorite tile inside the app (e.g., from the main menu or Manage Favorites), I want it to behave as normal in-app navigation and update **Last Opened Location** as usual.
 
 ## Functional Requirements
-- FR-01: Add a **UFM Media Player** selection step to the Quick Setup (onboarding) wizard on both **Mobile** and **Android TV**, updating the wizard step count indicator accurately for both platforms (e.g., 13 total steps on Mobile, 10 total steps on Android TV, with conditional App Lock handling preserved).
-- FR-02: Present two selectable option cards matching the onboarding wizard's visual style:
-  - **Standard Player** (default selection, with a concise description noting smooth, reliable hardware-backed playback on most devices).
-  - **MPV Player** (with a concise description noting expanded format, codec, and advanced subtitle support for capable devices).
-- FR-03: Display **Standard Player** selected by default for first-time setup. When a user re-runs the wizard in reconfigure mode, pre-select their currently saved engine preference (falling back to Standard if not previously set or if another mode was stored).
-- FR-04: Display clear inline guidance stating that **if the user is unsure, they should use Standard Player**.
-- FR-05: When **MPV Player** is selected, clearly display a prominent warning message stating that **if MPV is unsupported on the device, videos will lag and have playback issues**.
-- FR-06: Clearly state in the step content where the player engine setting can be changed later: **Settings → Media & Player Settings**.
-- FR-07: Persist the user's selected player engine when advancing via **Next** (or finishing via **Start Browsing** if this is the final step) and when using **Skip Remaining**.
-- FR-08: Ensure progressive skip behavior applies the **Standard Player** default if the user skips from an earlier step before reaching the UFM Media Player step (unless in reconfigure mode where existing user choices are preserved unless overwritten—follow the existing wizard's reconfigure/skip convention).
-- FR-09: Support **Back** and **Next** navigation cleanly across neighboring wizard steps on both Mobile and Android TV with no broken step numbering or skipped/duplicated steps.
-- FR-10: Use localized string resources for all titles, option labels, descriptions, guidance notes, warning text, and settings-location notes (no hardcoded English text), and keep translations synchronized via the project's verification workflow.
-- FR-11: **Android TV Focus & Readability Compliance:**
-  - **Focused State:** Every focusable control on the TV step (Back button, Standard Player card, MPV Player card, Skip button, Next / Start Browsing button) MUST display the standard yellow focus highlight (respecting the active Colorblind Palette focus fill and leading-edge focus marker when enabled) with high-contrast dark text/icons on buttons and a prominent focus outline/marker on option cards.
-  - **Selected / Checked State (Unfocused):** The active player engine option card (**Standard Player** or **MPV Player**) MUST visibly indicate its selected state even when unfocused (accent-tinted surface / 2dp accent border / visible Selected badge with crisp white text, respecting the active Colorblind Palette) so the user can always distinguish the current selection from the current D-pad focus position.
-  - **Unfocused State (Buttons & Controls):** Every unfocused TV button and option card MUST remain clearly readable with visible frosted-glass surfaces/borders and crisp bright primary (white) text/icons — never low-contrast dark/grey text on dark glass. The MPV warning callout and the "where to change later" guidance note must remain clearly legible at all times on TV from a viewing distance.
+- **FR-01 — Direct Shortcut Navigation:** Every external Favorite shortcut (Mobile home screen pinned shortcut or Android TV home channel card) must always open its own saved target folder path directly, regardless of the user's **Last Opened Location** or configured default start screen.
+- **FR-02 — Session-Level Isolation from Last Opened Location:** Launching a Favorite via an external shortcut must not record, overwrite, or clear the persisted **Last Opened Location** when the browser opens or resumes.
+- **FR-03 — Subfolder & Parent Navigation Isolation:** While the user remains inside the browser session launched by an external Favorite shortcut, navigating to subfolders, parent directories, or other paths within that same browser session must continue to be excluded from updating **Last Opened Location**.
+- **FR-04 — Normal App Navigation Unchanged:** Opening UFM normally via the app launcher (or navigating to folders from inside the app, including in-app Favorite tiles and Manage Favorites) must continue to read and update **Last Opened Location** exactly as before.
+- **FR-05 — Always-On Behavior:** This separation must be active automatically with no new Settings toggle or user configuration required.
+- **FR-06 — Coverage Across Storage Types:** Isolation must apply equally to external Favorite shortcuts targeting local storage, removable storage (SD card / USB), SAF-backed folders, root paths, network shares (SMB/FTP/SFTP/WebDAV/NFS), cloud/online storages, and paired devices.
+- **FR-07 — Reopening After Backgrounding:** If a user backgrounds a Favorite-launched browser session and later resumes it from Recents or the shortcut, it must still remain isolated from **Last Opened Location**. If the user later launches UFM normally from the launcher icon, the previously saved normal **Last Opened Location** must still be intact.
+- **FR-08 — Returning to Main App Context:** If the user explicitly exits the isolated Favorite session to the main storage/home screen or opens a separate normal browsing screen within the app, normal **Last Opened Location** tracking resumes from that point onward.
 
 ## Non-Functional Requirements
-- NFR-01: **Visual & UX Consistency:** Match the layout, frosted-glass styling, typography, spacing, header, footer, and slide transitions of existing onboarding wizard steps on both Mobile and Android TV.
-- NFR-02: **Accessibility:** Provide meaningful content descriptions and logical focus/reading order for TalkBack and D-pad navigation; ensure the MPV warning is announced or reachable clearly when selected.
-- NFR-03: **Zero Startup Impact:** Do not block the UI thread or trigger heavy video engine initialization while rendering the onboarding step.
-- NFR-04: **Settings Consistency:** The chosen engine must immediately reflect inside **Settings → Media & Player Settings** and take effect the next time a video is opened in the UFM Media Player.
+- **NFR-01 — Zero Startup Latency Regression:** Resolving whether a session is Favorite-isolated must add no perceptible delay to launching a Favorite shortcut or starting UFM normally.
+- **NFR-02 — No Persistence Side Effects:** No additional persistent user settings, backup keys, or preference migrations are required.
+- **NFR-03 — App Security Compatibility:** If app lock / security unlock is enabled, the unlock gate must still protect Favorite shortcut launches without causing the post-unlock destination to be mistakenly recorded as **Last Opened Location**.
+- **NFR-04 — No UI or Translation Changes:** This change introduces no new UI controls, dialogs, or user-facing strings on Mobile or Android TV. Existing Android TV D-pad focus, selected/checked, and unfocused readability standards remain unaffected.
 
 ## Edge Cases & Error States
-- **App Lock Unavailable (No Secure Screen Lock):** Skipping the conditional App Lock step must still display accurate step transitions and step numbering without leaving gaps or skipping the UFM Media Player step.
-- **Reconfigure Mode:** Opening the Quick Setup Wizard from Settings must include the UFM Media Player step, respect the user's current engine preference (if already set to MPV or Standard), and return cleanly to Settings on completion or skip.
-- **Small Screens / Large Font Sizes / Long Translations:** Mobile and TV layouts must allow vertical scrolling cleanly so the option cards, MPV warning banner, unsure-use-Standard guidance, and settings-location note are never clipped or obscured behind the footer buttons.
-- **Switching Back and Forth:** Toggling between Standard Player and MPV Player must immediately show/hide (or emphasize/de-emphasize) the MPV lag/playback warning without layout flicker or losing D-pad focus on TV.
-- **Device Where MPV Is Unavailable:** If the user selects MPV on a device that does not support it during onboarding, the warning must remain visible and the wizard must still complete cleanly without crashing (existing runtime fallback behavior in the player continues to apply when playing media).
-- **Skipping on Step 1 ("Skip & Use Defaults"):** Users who skip the entire wizard must end up with **Standard Player** configured as their default engine.
+- **Target Favorite folder no longer exists or storage is unmounted:** Opening the broken Favorite shortcut shows the existing shortcut error/fallback flow and must **not** overwrite the user's saved **Last Opened Location** with an error screen or fallback location.
+- **Revoked permissions or unreachable network/cloud share:** Same as above — failure to open the Favorite shortcut must leave **Last Opened Location** untouched.
+- **Opening a file viewer from inside a Favorite-launched session:** Viewing an image, video, audio file, or document from the isolated session and returning to the Favorite browser must keep the browser session isolated and must **not** update **Last Opened Location**.
+- **Launching a second Favorite shortcut while another Favorite session is open:** The second shortcut opens its own saved folder path directly and remains isolated from **Last Opened Location**.
+- **Launching a Favorite shortcut on Android TV when Last Opened Location is configured vs. not configured:** Always opens the Favorite folder directly and never mutates **Last Opened Location**.
+- **Process death / OS recreation of an isolated Favorite browser session:** If Android recreates the Favorite-launched browser screen after process death (e.g., from Recents), it must preserve its isolated status and not overwrite **Last Opened Location** upon restoration.
+- **Cold start via app launcher while a Favorite session was the most recent app activity:** Opening UFM from the launcher icon must still honor the last *normal* saved location, not the Favorite shortcut's folder.
+- **In-app Favorites:** Opening a Favorite from inside the app (main menu Favorite tile or Manage Favorites) is intentionally treated as normal in-app navigation and **does** update **Last Opened Location**.
 
 ## Out of Scope
-- Modifying the internal playback behavior, decoding pipeline, or runtime fallback logic of the Standard or MPV video engines.
-- Adding an **Auto** engine option card or advanced MPV settings (e.g., custom `mpv.conf`, hardware decoding toggles) inside the onboarding wizard.
-- Changing the layout or behavior of **Settings → Media & Player Settings**.
-- Re-prompting existing users who have already completed onboarding to revisit the wizard automatically.
+- Adding a Settings toggle to enable/disable Favorite vs. Last Opened Location separation.
+- Changing how in-app Favorite tiles or Manage Favorites interact with **Last Opened Location**.
+- Changing how **Last Opened Location** itself works for non-Favorite sessions (Tabbed, Twin Window, generic feature screens, storage availability fallbacks).
+- Changing Favorite shortcut creation, icon rendering, Android TV preview channel management, or shortcut error dialog design.
+- Adding a separate "Last Favorite Location" memory feature.
 
 ## Success Criteria
-- [ ] Both Mobile and Android TV Quick Setup wizards include the new **UFM Media Player** step with accurate step counters (e.g., X of 13 on Mobile, X of 10 on TV).
-- [ ] **Standard Player** is selected by default on first-time setup and applied when skipping the wizard from an earlier step.
-- [ ] Clear guidance informs users that if they are unsure, they should use **Standard Player**.
-- [ ] Selecting **MPV Player** clearly displays a warning stating that if unsupported, videos will lag and have playback issues.
-- [ ] The screen clearly explains that the setting can be changed later in **Settings → Media & Player Settings**.
-- [ ] Back, Next, Skip Remaining, and Start Browsing navigation work seamlessly in both first-run onboarding and reconfigure mode across Mobile and Android TV.
-- [ ] The selected engine persists and matches the active selection shown in **Settings → Media & Player Settings**.
-- [ ] On Android TV, all focused, selected/checked, and unfocused states comply with the focus and readability standard (respecting the active Colorblind Palette), and all text remains legible on both mobile and TV screens including with larger font sizes.
-- [ ] All user-facing strings use localized string resources with translations verified.
+- [ ] With **Last Opened Location** set as the start screen and a normal folder (e.g., `Folder A`) saved as the last location, launching a Mobile home screen Favorite shortcut for `Folder B` opens `Folder B` directly.
+- [ ] Navigating into `Folder B/Subfolder` within that Favorite session and then launching UFM normally from the app launcher icon still opens `Folder A`, not `Folder B` or `Folder B/Subfolder`.
+- [ ] Selecting a Favorite folder card from the Android TV home channel opens that folder directly without overwriting the saved **Last Opened Location**.
+- [ ] Isolation holds for both local/SAF/removable storage Favorites and network/cloud/paired-device Favorites.
+- [ ] Viewing a file from inside a Favorite-launched session and returning to the folder keeps **Last Opened Location** unchanged.
+- [ ] Launching a Favorite shortcut whose target folder is missing, unmounted, or unreachable does not overwrite **Last Opened Location**.
+- [ ] After Android recreates an isolated Favorite session (e.g., after background process kill), resuming it does not overwrite **Last Opened Location**.
+- [ ] Opening a Favorite from inside UFM (main menu tile or Manage Favorites) continues to update **Last Opened Location** normally.
+- [ ] No new Settings toggles, backup keys, or UI changes are introduced on Mobile or Android TV.

@@ -5,6 +5,15 @@ All notable changes to **Ultimate File Manager Pro (FOSS Edition)** are document
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.5] — 2026-12-21
+
+### Fixed
+- **Separate Favorite Folder Shortcuts from Last Opened Location (`LastLocationManager`, `FavoriteHomeScreenManager`, `FavoriteShortcutActivity`, `FileBrowserActivity`, `NetworkBrowserActivity`, `StorageBrowserActivity`)** (Issue #93):
+  - Tagged all external Favorite shortcut launch and trampoline intents with `LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT` (inherited by Android TV preview channel cards and custom launcher shortcuts) and detected legacy pinned shortcuts carrying `"favId"` via `LastLocationManager.isFromFavoriteShortcut(intent)`.
+  - Guarded `recordCurrentLocation()` in `FileBrowserActivity` and `NetworkBrowserActivity` so the entire Favorite-launched session (initial open, subfolder/parent navigation, viewer round-trips, background/resume, and process-death recreation) never overwrites **Last Opened Location**.
+  - Excluded `FavoriteShortcutActivity`, `CreateShortcutActivity`, and Favorite-tagged intents from `isRecordableGenericActivity()` and added self-heal guards in `resolveStartIntent()`.
+  - Extracted `redirectToStorageBrowserUnavailable()` in `NetworkBrowserActivity` and propagated `EXTRA_FROM_FAVORITE_SHORTCUT` to `StorageBrowserActivity.onResume()` / `LastLocationManager.onActivityResumed()` so broken-Favorite redirects leave **Last Opened Location** intact. In-app Favorites and explicit returns to the main menu continue updating **Last Opened Location** normally.
+
 ## [2.3.4] — 2026-12-18
 
 ### Fixed
