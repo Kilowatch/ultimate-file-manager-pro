@@ -11,7 +11,6 @@ import android.os.Environment
 import android.os.storage.StorageManager
 import android.text.Editable
 import android.text.TextWatcher
-import android.text.format.Formatter
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
@@ -19,6 +18,7 @@ import android.webkit.MimeTypeMap
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Spinner
@@ -50,6 +50,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
+import za.kilowatch.ultimatefilemanager.indexing.IndexingRepository
 import za.kilowatch.ultimatefilemanager.indexing.UfmIndexingDatabase
 import za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
 import za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
@@ -59,6 +60,8 @@ import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import za.kilowatch.ultimatefilemanager.settings.ToolbarIconsPreferenceManager
 import za.kilowatch.ultimatefilemanager.storage.FileClipboard
+import za.kilowatch.ultimatefilemanager.storage.FilePropertiesBottomSheet
+import za.kilowatch.ultimatefilemanager.storage.FileToolsBottomSheet
 import za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter
 import za.kilowatch.ultimatefilemanager.storage.SortFilterSheet
 import za.kilowatch.ultimatefilemanager.ui.FloatingQuickActionBar
@@ -177,8 +180,13 @@ class MediaGalleryActivity : AppCompatActivity() {
     private lateinit var recyclerDrillDown: RecyclerView
 
     private var floatingQuickBar: FloatingQuickActionBar? = null
-    private var fabTools: ExtendedFloatingActionButton? = null
     private var fabPaste: ExtendedFloatingActionButton? = null
+    private var tvPrimaryActions: View? = null
+    private var tvBtnCopy: View? = null
+    private var tvBtnMove: View? = null
+    private var tvBtnRename: View? = null
+    private var tvBtnDelete: View? = null
+    private var tvBtnMoreActions: View? = null
 
     private lateinit var itemsAdapter: MediaItemAdapter
     private lateinit var albumsAdapter: MediaAlbumAdapter
@@ -242,6 +250,9 @@ class MediaGalleryActivity : AppCompatActivity() {
 
         FileClipboard.addListener(clipboardListener)
         updateCategoryChipStyles()
+        if (!isTv) {
+            viewPager?.setCurrentItem(activeTab, false)
+        }
         updateTabUI()
         updateViewToggleIcon()
         updatePasteFab()
@@ -252,13 +263,15 @@ class MediaGalleryActivity : AppCompatActivity() {
             btnSearchClear.visibility = if (searchQuery.isNotEmpty()) View.VISIBLE else View.GONE
         }
 
-        loadMediaForCurrentSelection()
-
-        val savedAlbumPath = activeAlbumFolderPath
-        val savedAlbumName = activeAlbumFolderName
-        if (!savedAlbumPath.isNullOrBlank() && !savedAlbumName.isNullOrBlank()) {
-            openAlbum(MediaAlbum(savedAlbumPath, savedAlbumName, 0, 0L, ""))
-        }
+        val pendingAlbumPath = activeAlbumFolderPath
+        val pendingAlbumName = activeAlbumFolderName
+        loadMediaForCurrentSelection(
+            onComplete = {
+                if (!pendingAlbumPath.isNullOrBlank() && !pendingAlbumName.isNullOrBlank()) {
+                    openAlbum(MediaAlbum(pendingAlbumPath, pendingAlbumName, 0, 0L, ""))
+                }
+            }
+        )
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -285,8 +298,8 @@ class MediaGalleryActivity : AppCompatActivity() {
     }
 
     private fun bindViews() {
-        layoutHeaderNormal = findViewById(R.id.headerLayout)
-        layoutHeaderSelection = findViewById(R.id.layoutHeaderSelection)
+        layoutHeaderNormal = findViewById(if (isTv) R.id.headerLayout else R.id.layoutHeaderNormal)
+        layoutHeaderSelection = findViewById(if (isTv) R.id.layoutSelectionBar else R.id.layoutHeaderSelection)
         layoutSearchRow = findViewById(R.id.layoutSearchRow)
         layoutControls = findViewById(R.id.layoutControls)
         layoutTabs = findViewById(R.id.layoutTabs)
@@ -317,10 +330,15 @@ class MediaGalleryActivity : AppCompatActivity() {
         indicatorTabAlbums = findViewById(R.id.indicatorTabAlbums)
         recyclerDrillDown = findViewById(R.id.recyclerDrillDown)
         floatingQuickBar = findViewById(R.id.floatingQuickBar)
-        fabTools = findViewById(R.id.fabTools)
         fabPaste = findViewById(R.id.fabPaste)
 
         if (isTv) {
+            tvPrimaryActions = findViewById(R.id.layoutPrimaryActions)
+            tvBtnCopy = findViewById(R.id.btnCopy)
+            tvBtnMove = findViewById(R.id.btnMove)
+            tvBtnRename = findViewById(R.id.btnRename)
+            tvBtnDelete = findViewById(R.id.btnDelete)
+            tvBtnMoreActions = findViewById(R.id.btnMoreActions)
             recyclerItems = findViewById(R.id.recyclerItems)
             recyclerAlbums = findViewById(R.id.recyclerAlbums)
             wireTvIconFocusTint(btnBack)
@@ -420,13 +438,24 @@ class MediaGalleryActivity : AppCompatActivity() {
         floatingQuickBar?.setOnActionClickListener { actionId -> handleQuickAction(actionId) }
 
         if (!isTv) {
+            viewPager?.offscreenPageLimit = 1
             viewPager?.adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
                 override fun getItemCount(): Int = 2
                 override fun getItemViewType(position: Int): Int = position
                 override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+                    val container = FrameLayout(parent.context).apply {
+                        layoutParams = ViewGroup.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT
+                        )
+                    }
                     val rv = if (viewType == TAB_ITEMS) recyclerItems else recyclerAlbums
                     (rv.parent as? ViewGroup)?.removeView(rv)
-                    return object : RecyclerView.ViewHolder(rv) {}
+                    container.addView(rv, FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.MATCH_PARENT
+                    ))
+                    return object : RecyclerView.ViewHolder(container) {}
                 }
                 override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {}
             }
@@ -483,6 +512,7 @@ class MediaGalleryActivity : AppCompatActivity() {
         bindStorageSpinner(list)
 
         if (isTv) {
+            val existingPathsSnapshot = HashSet(seenPaths)
             lifecycleScope.launch {
                 val extraUsb = withContext(Dispatchers.IO) {
                     val found = mutableListOf<LocalStorageOption>()
@@ -495,7 +525,7 @@ class MediaGalleryActivity : AppCompatActivity() {
                                 child.name != "emulated" && child.name != "self"
                             ) {
                                 val norm = MediaAlbumGrouper.normalizePath(child.absolutePath)
-                                if (seenPaths.add(norm)) {
+                                if (existingPathsSnapshot.add(norm)) {
                                     found.add(LocalStorageOption(id = norm, label = child.name, rootPath = child.absolutePath))
                                 }
                             }
@@ -589,8 +619,24 @@ class MediaGalleryActivity : AppCompatActivity() {
 
         btnCloseSelection.setOnClickListener { exitAllSelectionModes() }
         btnSelectAll.setOnClickListener { selectAllInActiveView() }
-        fabTools?.setOnClickListener { showToolsDialog() }
         fabPaste?.setOnClickListener { performPaste() }
+        tvBtnCopy?.setOnClickListener {
+            val files = getSelectedFiles()
+            if (files.isNotEmpty()) executeCopy(files)
+        }
+        tvBtnMove?.setOnClickListener {
+            val files = getSelectedFiles()
+            if (files.isNotEmpty()) executeMove(files)
+        }
+        tvBtnRename?.setOnClickListener {
+            val files = getSelectedFiles()
+            if (files.size == 1 && !albumsAdapter.isSelectionMode) showRenameDialog(files.first())
+        }
+        tvBtnDelete?.setOnClickListener {
+            val files = getSelectedFiles()
+            if (files.isNotEmpty()) confirmAndDelete(files)
+        }
+        tvBtnMoreActions?.setOnClickListener { showToolsBottomSheet() }
 
         btnSearchClear.setOnClickListener {
             edtSearch.setText("")
@@ -737,6 +783,7 @@ class MediaGalleryActivity : AppCompatActivity() {
     }
 
     private fun applyItemsLayoutManager(rv: RecyclerView, adapter: MediaItemAdapter, grid: Boolean) {
+        val modeChanged = adapter.isGridMode != grid
         adapter.isGridMode = grid
         adapter.filterType = activeCategory
         val span = if (isTv) 5 else 3
@@ -755,10 +802,14 @@ class MediaGalleryActivity : AppCompatActivity() {
         }
         if (rv.adapter !== adapter) {
             rv.adapter = adapter
+        } else if (modeChanged) {
+            rv.recycledViewPool.clear()
+            adapter.forceRefresh()
         }
     }
 
     private fun applyAlbumsLayoutManager() {
+        val modeChanged = albumsAdapter.isGridMode != isAlbumsGrid
         albumsAdapter.isGridMode = isAlbumsGrid
         albumsAdapter.filterType = activeCategory
         val span = if (isTv) 4 else 3
@@ -770,6 +821,9 @@ class MediaGalleryActivity : AppCompatActivity() {
         }
         if (recyclerAlbums.adapter !== albumsAdapter) {
             recyclerAlbums.adapter = albumsAdapter
+        } else if (modeChanged) {
+            recyclerAlbums.recycledViewPool.clear()
+            albumsAdapter.forceRefresh()
         }
     }
 
@@ -795,8 +849,26 @@ class MediaGalleryActivity : AppCompatActivity() {
         WindowCompat.getInsetsController(window, edtSearch).hide(WindowInsetsCompat.Type.ime())
     }
 
-    private fun loadMediaForCurrentSelection() {
+    private fun resolveIndexedStorageId(path: String): String? {
+        val norm = MediaAlbumGrouper.normalizePath(path)
+        // IndexingRepository.resolveStorageForPath maps unknown paths like /mnt/media_rw/* to "internal".
+        // Only query Room when the path is a real internal or /storage/<UUID> volume.
+        val isPrimaryInternal = norm == MediaAlbumGrouper.normalizePath(Environment.getExternalStorageDirectory().absolutePath)
+        val isSdCardUuid = norm.startsWith("/storage/") && !norm.startsWith("/storage/emulated") && norm.count { it == '/' } == 2
+        if (!isPrimaryInternal && !isSdCardUuid) return null
+        return IndexingRepository.resolveStorageForPath(path).first.takeIf { it.isNotBlank() }
+    }
+
+    private fun loadMediaForCurrentSelection(onComplete: (() -> Unit)? = null) {
         loadJob?.cancel()
+        drillDownJob?.cancel()
+        val filterChanged = itemsAdapter.filterType != activeCategory || albumsAdapter.filterType != activeCategory
+        allItemsCache = emptyList()
+        allAlbumsCache = emptyList()
+        itemsAdapter.filterType = activeCategory
+        albumsAdapter.filterType = activeCategory
+        itemsAdapter.submitList(emptyList())
+        albumsAdapter.submitList(emptyList())
         layoutLoading.visibility = View.VISIBLE
         layoutEmpty.visibility = View.GONE
 
@@ -824,8 +896,19 @@ class MediaGalleryActivity : AppCompatActivity() {
             itemsAdapter.filterType = category
             albumsAdapter.filterType = category
             layoutLoading.visibility = View.GONE
-            applySearchFilter()
+            val openAlbumPath = activeAlbumFolderPath
+            val openAlbumName = activeAlbumFolderName
+            if (!openAlbumPath.isNullOrBlank() && !openAlbumName.isNullOrBlank() && onComplete == null) {
+                reloadAlbumDrillDown(openAlbumPath)
+            } else {
+                applySearchFilter()
+            }
+            if (filterChanged) {
+                itemsAdapter.forceRefresh()
+                albumsAdapter.forceRefresh()
+            }
             updatePasteFab()
+            onComplete?.invoke()
         }
     }
 
@@ -836,7 +919,7 @@ class MediaGalleryActivity : AppCompatActivity() {
     ): Pair<List<MediaListEntry.Item>, List<MediaAlbum>>? {
         return try {
             val dao = UfmIndexingDatabase.getInstance(applicationContext).fileIndexDao()
-            val storageIds = roots.map { it.first }
+            val storageIds = roots.mapNotNull { (path, _) -> resolveIndexedStorageId(path) }.distinct()
             if (storageIds.isEmpty()) return null
             val rows = dao.getFilesByCategoryAcrossStorages(
                 storageIds = storageIds,
@@ -931,25 +1014,34 @@ class MediaGalleryActivity : AppCompatActivity() {
         txtSubtitle?.text = album.folderPath
         layoutControls.visibility = View.GONE
         layoutTabs?.visibility = View.GONE
-        viewPager?.visibility = View.GONE
-        recyclerItems.visibility = View.GONE
-        recyclerAlbums.visibility = View.GONE
+        if (isTv) {
+            recyclerItems.visibility = View.GONE
+            recyclerAlbums.visibility = View.GONE
+        } else {
+            viewPager?.visibility = View.GONE
+        }
         recyclerDrillDown.visibility = View.VISIBLE
+        layoutEmpty.visibility = View.GONE
         drillDownAdapter.filterType = activeCategory
         updateViewToggleIcon()
         updatePasteFab()
+        reloadAlbumDrillDown(album.folderPath)
+    }
 
+    private fun reloadAlbumDrillDown(folderPath: String) {
         drillDownJob?.cancel()
+        val includeHidden = getSharedPreferences("ufm_prefs", Context.MODE_PRIVATE)
+            .getBoolean("show_hidden", false)
         drillDownJob = lifecycleScope.launch {
             val folderItems = withContext(Dispatchers.IO) {
-                val targetNorm = MediaAlbumGrouper.normalizePath(album.folderPath)
-                val includeHidden = getSharedPreferences("ufm_prefs", Context.MODE_PRIVATE)
-                    .getBoolean("show_hidden", false)
+                val targetNorm = MediaAlbumGrouper.normalizePath(folderPath)
                 val selectedOpt = storageOptions.firstOrNull { it.id == selectedStorageKey } ?: storageOptions.firstOrNull()
                 val storageIds = if (selectedOpt?.isAll == true) {
-                    storageOptions.mapNotNull { opt -> if (!opt.isAll) opt.rootPath else null }
+                    storageOptions.mapNotNull { opt ->
+                        if (!opt.isAll) opt.rootPath?.let { resolveIndexedStorageId(it) } else null
+                    }.distinct()
                 } else {
-                    listOfNotNull(selectedOpt?.rootPath)
+                    listOfNotNull(selectedOpt?.rootPath?.let { resolveIndexedStorageId(it) })
                 }
                 val indexedRows = try {
                     if (storageIds.isNotEmpty()) {
@@ -958,7 +1050,7 @@ class MediaGalleryActivity : AppCompatActivity() {
                             .getFilesByCategoryInFolder(
                                 storageIds = storageIds,
                                 filterType = activeCategory.ordinal,
-                                folderPath = album.folderPath,
+                                folderPath = folderPath,
                                 includeHidden = includeHidden
                             )
                     } else {
@@ -983,6 +1075,7 @@ class MediaGalleryActivity : AppCompatActivity() {
     }
 
     private fun closeAlbum() {
+        drillDownJob?.cancel()
         exitAllSelectionModes()
         activeAlbumFolderPath = null
         activeAlbumFolderName = null
@@ -997,7 +1090,10 @@ class MediaGalleryActivity : AppCompatActivity() {
             recyclerItems.visibility = if (activeTab == TAB_ITEMS) View.VISIBLE else View.GONE
             recyclerAlbums.visibility = if (activeTab == TAB_ALBUMS) View.VISIBLE else View.GONE
         } else {
+            recyclerItems.visibility = View.VISIBLE
+            recyclerAlbums.visibility = View.VISIBLE
             viewPager?.visibility = View.VISIBLE
+            viewPager?.setCurrentItem(activeTab, false)
         }
         updateViewToggleIcon()
         updatePasteFab()
@@ -1081,10 +1177,20 @@ class MediaGalleryActivity : AppCompatActivity() {
     }
 
     private fun selectAllInActiveView() {
-        when {
-            activeAlbumFolderPath != null -> drillDownAdapter.selectAll()
-            activeTab == TAB_ITEMS -> itemsAdapter.selectAll()
-            else -> albumsAdapter.selectAll()
+        val total = when {
+            activeAlbumFolderPath != null -> drillDownAdapter.getCurrentItems().size
+            activeTab == TAB_ITEMS -> itemsAdapter.getCurrentItems().size
+            else -> albumsAdapter.getCurrentAlbums().size
+        }
+        val isAllSelected = total > 0 && getSelectedCount() == total
+        if (isAllSelected) {
+            exitAllSelectionModes()
+        } else {
+            when {
+                activeAlbumFolderPath != null -> drillDownAdapter.selectAll()
+                activeTab == TAB_ITEMS -> itemsAdapter.selectAll()
+                else -> albumsAdapter.selectAll()
+            }
         }
     }
 
@@ -1098,27 +1204,53 @@ class MediaGalleryActivity : AppCompatActivity() {
     private fun updateEditModeUI() {
         val active = isAnySelectionMode()
         val count = getSelectedCount()
-        layoutHeaderNormal.visibility = if (active) View.INVISIBLE else View.VISIBLE
+        val pm = ToolbarIconsPreferenceManager
+        layoutHeaderNormal.visibility = if (active) View.GONE else View.VISIBLE
         layoutHeaderSelection.visibility = if (active) View.VISIBLE else View.GONE
-        txtSelectionCount.text = count.toString()
+        txtSelectionCount.text = if (count == 0) {
+            getString(R.string.selection_prompt_select_item)
+        } else {
+            getString(R.string.selection_count, count)
+        }
+        val totalCount = when {
+            activeAlbumFolderPath != null -> drillDownAdapter.getCurrentItems().size
+            activeTab == TAB_ITEMS -> itemsAdapter.getCurrentItems().size
+            else -> albumsAdapter.getCurrentAlbums().size
+        }
+        val isAllSelected = totalCount > 0 && count == totalCount
+        btnSelectAll.visibility = if (pm.isIconEnabled(this, pm.KEY_SELECT_ALL)) View.VISIBLE else View.GONE
+        if (btnSelectAll is ImageView) {
+            (btnSelectAll as ImageView).setImageResource(
+                if (isAllSelected) R.drawable.ic_deselect_all else R.drawable.ic_select_all
+            )
+            btnSelectAll.contentDescription = getString(
+                if (isAllSelected) R.string.action_deselect_all else R.string.action_select_all
+            )
+        } else if (btnSelectAll is MaterialButton) {
+            val mb = btnSelectAll as MaterialButton
+            mb.setText(if (isAllSelected) R.string.action_deselect_all else R.string.action_select_all)
+            mb.setIconResource(if (isAllSelected) R.drawable.ic_deselect_all else R.drawable.ic_select_all)
+        }
 
         // Disable horizontal swipe on Mobile while Edit Mode is active
         viewPager?.isUserInputEnabled = !active
 
         if (active) {
             val files = getSelectedFiles()
+            if (isTv) {
+                tvPrimaryActions?.visibility = View.VISIBLE
+                tvBtnCopy?.visibility = if (files.isNotEmpty() && pm.isIconEnabled(this, pm.KEY_COPY)) View.VISIBLE else View.GONE
+                tvBtnMove?.visibility = if (files.isNotEmpty() && pm.isIconEnabled(this, pm.KEY_MOVE)) View.VISIBLE else View.GONE
+                tvBtnRename?.visibility = if (files.size == 1 && !albumsAdapter.isSelectionMode && pm.isIconEnabled(this, pm.KEY_RENAME)) View.VISIBLE else View.GONE
+                tvBtnDelete?.visibility = if (files.isNotEmpty() && pm.isIconEnabled(this, pm.KEY_DELETE)) View.VISIBLE else View.GONE
+            }
             val allImages = files.isNotEmpty() && activeCategory == SortFilterSheet.FilterType.IMAGES
             val allVideos = files.isNotEmpty() && activeCategory == SortFilterSheet.FilterType.VIDEOS
             val allAudio = files.isNotEmpty() && activeCategory == SortFilterSheet.FilterType.AUDIO
-            val totalCount = when {
-                activeAlbumFolderPath != null -> drillDownAdapter.getCurrentItems().size
-                activeTab == TAB_ITEMS -> itemsAdapter.getCurrentItems().size
-                else -> albumsAdapter.getCurrentAlbums().size
-            }
             floatingQuickBar?.bindSelection(
                 FloatingQuickActionBar.SelectionState(
-                    selectedCount = files.size,
-                    isAllSelected = count == totalCount && totalCount > 0,
+                    selectedCount = count,
+                    isAllSelected = isAllSelected,
                     allImagesSelected = allImages,
                     allVideosSelected = allVideos,
                     allAudioSelected = allAudio,
@@ -1126,10 +1258,9 @@ class MediaGalleryActivity : AppCompatActivity() {
                 )
             )
             floatingQuickBar?.visibility = View.VISIBLE
-            fabTools?.visibility = View.VISIBLE
         } else {
+            tvPrimaryActions?.visibility = View.GONE
             floatingQuickBar?.visibility = View.GONE
-            fabTools?.visibility = View.GONE
         }
         updatePasteFab()
     }
@@ -1152,41 +1283,247 @@ class MediaGalleryActivity : AppCompatActivity() {
         exitAllSelectionModes()
     }
 
+    private fun launchRenameOrBatchRename(files: List<File>) {
+        if (albumsAdapter.isSelectionMode) return
+        if (files.size == 1) {
+            showRenameDialog(files.first())
+        } else if (!isTv) {
+            val items = files.map { za.kilowatch.ultimatefilemanager.storage.BatchRenameItem.fromLocalFile(it) }
+            val dialog = za.kilowatch.ultimatefilemanager.storage.BatchRenameDialogFragment.newInstance(items)
+            dialog.setOnCompleteListener { _, _, _ ->
+                exitAllSelectionModes()
+                loadMediaForCurrentSelection()
+            }
+            dialog.show(supportFragmentManager, za.kilowatch.ultimatefilemanager.storage.BatchRenameDialogFragment.TAG)
+        }
+    }
+
+    private fun launchSetWallpaper(imageFile: File, flag: Int) {
+        za.kilowatch.ultimatefilemanager.util.WallpaperHelper.showConfirmDialog(this, imageFile.name, flag) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                val ok = za.kilowatch.ultimatefilemanager.util.WallpaperHelper.setWallpaper(
+                    this@MediaGalleryActivity,
+                    imageFile,
+                    flag
+                )
+                withContext(Dispatchers.Main) {
+                    exitAllSelectionModes()
+                    val msg = when {
+                        !ok -> R.string.toast_wallpaper_set_failed
+                        flag == android.app.WallpaperManager.FLAG_LOCK -> R.string.toast_wallpaper_set_lock_success
+                        else -> R.string.toast_wallpaper_set_home_success
+                    }
+                    Toast.makeText(this@MediaGalleryActivity, msg, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
     private fun handleQuickAction(actionId: String) {
         val pm = ToolbarIconsPreferenceManager
+        if (actionId == pm.ACTION_SELECT_ALL) {
+            selectAllInActiveView()
+            return
+        }
+        if (actionId == pm.ACTION_INVERT_SELECTION) {
+            when {
+                drillDownAdapter.isSelectionMode -> drillDownAdapter.invertSelection()
+                itemsAdapter.isSelectionMode -> itemsAdapter.invertSelection()
+                albumsAdapter.isSelectionMode -> albumsAdapter.invertSelection()
+            }
+            return
+        }
         val files = getSelectedFiles()
         if (files.isEmpty()) return
         when (actionId) {
             pm.ACTION_COPY -> executeCopy(files)
             pm.ACTION_MOVE -> executeMove(files)
             pm.ACTION_DELETE -> confirmAndDelete(files)
-            pm.ACTION_RENAME -> if (files.size == 1 && !albumsAdapter.isSelectionMode) showRenameDialog(files.first())
-            pm.ACTION_SHARE -> shareFiles(files)
-            pm.ACTION_SELECT_ALL -> selectAllInActiveView()
+            pm.ACTION_RENAME -> launchRenameOrBatchRename(files)
+            pm.ACTION_SHARE -> {
+                val shareable = files.filter { it.isFile }
+                if (shareable.isNotEmpty()) shareFiles(shareable)
+            }
+            pm.ACTION_OPEN_WITH -> if (files.size == 1 && files.first().isFile) {
+                FileViewerRouter.showOpenWithDialog(this, files.first(), isNetwork = false)
+            }
+            pm.ACTION_OPEN_AS -> if (files.size == 1 && files.first().isFile) {
+                za.kilowatch.ultimatefilemanager.viewer.OpenAsBottomSheet
+                    .newInstance(files.first().absolutePath, files.first().name, false)
+                    .show(supportFragmentManager, za.kilowatch.ultimatefilemanager.viewer.OpenAsBottomSheet.TAG)
+            }
+            pm.ACTION_IMAGE_COMPRESS -> startActivity(Intent(this, za.kilowatch.ultimatefilemanager.viewer.ImageCompressActivity::class.java).apply {
+                putStringArrayListExtra(
+                    za.kilowatch.ultimatefilemanager.viewer.ImageCompressActivity.EXTRA_FILE_PATHS,
+                    ArrayList(files.map { it.absolutePath })
+                )
+            })
+            pm.ACTION_CREATE_GIF -> if (files.size >= 2) {
+                startActivity(Intent(this, za.kilowatch.ultimatefilemanager.viewer.GifCreatorActivity::class.java).apply {
+                    putStringArrayListExtra(
+                        za.kilowatch.ultimatefilemanager.viewer.GifCreatorActivity.EXTRA_FILE_PATHS,
+                        ArrayList(files.map { it.absolutePath })
+                    )
+                })
+            }
+            pm.ACTION_EXIF_TOOLS -> if (!isTv) {
+                startActivity(Intent(this, za.kilowatch.ultimatefilemanager.viewer.ExifToolsActivity::class.java).apply {
+                    putStringArrayListExtra(
+                        za.kilowatch.ultimatefilemanager.viewer.ExifToolsActivity.EXTRA_FILE_PATHS,
+                        ArrayList(files.map { it.absolutePath })
+                    )
+                })
+            }
+            pm.ACTION_SET_HOME_WALLPAPER -> if (files.size == 1 && files.first().isFile && !isTv) {
+                launchSetWallpaper(files.first(), android.app.WallpaperManager.FLAG_SYSTEM)
+            }
+            pm.ACTION_SET_LOCK_WALLPAPER -> if (files.size == 1 && files.first().isFile && !isTv) {
+                launchSetWallpaper(files.first(), android.app.WallpaperManager.FLAG_LOCK)
+            }
             "properties" -> showPropertiesDialog(files)
-            else -> showToolsDialog()
+            else -> showToolsBottomSheet()
         }
     }
 
-    private fun showToolsDialog() {
+    private fun buildSelectionToolActions(): List<FileToolsBottomSheet.ActionItem> {
+        val files = getSelectedFiles()
+        val count = files.size
+        if (count == 0) return emptyList()
+
+        val list = mutableListOf<FileToolsBottomSheet.ActionItem>()
+        val pm = ToolbarIconsPreferenceManager
+
+        // 0. Invert Selection
+        if (pm.isIconEnabled(this, pm.KEY_INVERT_SELECTION)) {
+            list.add(FileToolsBottomSheet.ActionItem("invert_selection", getString(R.string.action_invert_selection), R.drawable.ic_invert_selection, "toolbar_invert_selection") {
+                when {
+                    drillDownAdapter.isSelectionMode -> drillDownAdapter.invertSelection()
+                    itemsAdapter.isSelectionMode -> itemsAdapter.invertSelection()
+                    albumsAdapter.isSelectionMode -> albumsAdapter.invertSelection()
+                }
+            })
+        }
+
+        // 1. Copy
+        if (pm.isIconEnabled(this, pm.KEY_COPY)) {
+            list.add(FileToolsBottomSheet.ActionItem("copy", getString(R.string.action_copy), R.drawable.ic_copy, "toolbar_copy") {
+                executeCopy(files)
+            })
+        }
+
+        // 2. Move
+        if (pm.isIconEnabled(this, pm.KEY_MOVE)) {
+            list.add(FileToolsBottomSheet.ActionItem("move", getString(R.string.action_move), R.drawable.ic_move, "toolbar_move") {
+                executeMove(files)
+            })
+        }
+
+        // 3. Delete
+        if (pm.isIconEnabled(this, pm.KEY_DELETE)) {
+            list.add(FileToolsBottomSheet.ActionItem("delete", getString(R.string.action_delete), R.drawable.ic_delete, "toolbar_delete") {
+                confirmAndDelete(files)
+            })
+        }
+
+        // 4. Rename / Batch Rename
+        if (pm.isIconEnabled(this, pm.KEY_RENAME) && !albumsAdapter.isSelectionMode && (!isTv || count == 1)) {
+            list.add(FileToolsBottomSheet.ActionItem("rename", getString(R.string.action_rename), R.drawable.ic_edit, "toolbar_rename") {
+                launchRenameOrBatchRename(files)
+            })
+        }
+
+        // 5. Share
+        if (pm.isIconEnabled(this, pm.KEY_SHARE)) {
+            val shareable = files.filter { it.isFile }
+            if (shareable.isNotEmpty()) {
+                list.add(FileToolsBottomSheet.ActionItem("share", getString(R.string.action_share), R.drawable.ic_share, "toolbar_share") {
+                    shareFiles(shareable)
+                })
+            }
+        }
+
+        // 6. Open With
+        if (count == 1 && files.first().isFile && pm.isIconEnabled(this, pm.KEY_OPEN_WITH)) {
+            list.add(FileToolsBottomSheet.ActionItem("open_with", getString(R.string.toolbar_open_with), R.drawable.ic_apps, "toolbar_open_with") {
+                FileViewerRouter.showOpenWithDialog(this, files.first(), isNetwork = false)
+            })
+        }
+
+        // 7. Open As
+        if (count == 1 && files.first().isFile && pm.isIconEnabled(this, pm.KEY_OPEN_AS)) {
+            list.add(FileToolsBottomSheet.ActionItem("open_as", getString(R.string.toolbar_open_as), R.drawable.ic_apps, "toolbar_open_as") {
+                za.kilowatch.ultimatefilemanager.viewer.OpenAsBottomSheet
+                    .newInstance(files.first().absolutePath, files.first().name, false)
+                    .show(supportFragmentManager, za.kilowatch.ultimatefilemanager.viewer.OpenAsBottomSheet.TAG)
+            })
+        }
+
+        // Image tools
+        val allImages = files.isNotEmpty() && files.all {
+            it.extension.lowercase(Locale.US) in FileViewerRouter.IMAGE_EXTENSIONS
+        }
+        if (allImages && pm.isIconEnabled(this, pm.KEY_IMAGE_COMPRESS)) {
+            list.add(FileToolsBottomSheet.ActionItem("image_compress", getString(R.string.action_compress_image), R.drawable.ic_compress_image, "toolbar_image_compress") {
+                startActivity(Intent(this, za.kilowatch.ultimatefilemanager.viewer.ImageCompressActivity::class.java).apply {
+                    putStringArrayListExtra(
+                        za.kilowatch.ultimatefilemanager.viewer.ImageCompressActivity.EXTRA_FILE_PATHS,
+                        ArrayList(files.map { it.absolutePath })
+                    )
+                })
+            })
+        }
+        if (count >= 2 && allImages && pm.isIconEnabled(this, pm.KEY_CREATE_GIF)) {
+            list.add(FileToolsBottomSheet.ActionItem("create_gif", getString(R.string.action_create_gif), R.drawable.ic_gif, "toolbar_create_gif") {
+                startActivity(Intent(this, za.kilowatch.ultimatefilemanager.viewer.GifCreatorActivity::class.java).apply {
+                    putStringArrayListExtra(
+                        za.kilowatch.ultimatefilemanager.viewer.GifCreatorActivity.EXTRA_FILE_PATHS,
+                        ArrayList(files.map { it.absolutePath })
+                    )
+                })
+            })
+        }
+        if (allImages && !isTv && pm.isIconEnabled(this, pm.KEY_EXIF_TOOLS)) {
+            list.add(FileToolsBottomSheet.ActionItem("exif_tools", getString(R.string.action_exif_cleaner_renamer), R.drawable.ic_exif_cleaner, "toolbar_exif_cleaner") {
+                startActivity(Intent(this, za.kilowatch.ultimatefilemanager.viewer.ExifToolsActivity::class.java).apply {
+                    putStringArrayListExtra(
+                        za.kilowatch.ultimatefilemanager.viewer.ExifToolsActivity.EXTRA_FILE_PATHS,
+                        ArrayList(files.map { it.absolutePath })
+                    )
+                })
+            })
+        }
+        if (count == 1 && files.first().isFile && allImages && !isTv) {
+            val imageFile = files.first()
+            if (pm.isIconEnabled(this, pm.KEY_SET_HOME_WALLPAPER)) {
+                list.add(FileToolsBottomSheet.ActionItem("set_home_wallpaper", getString(R.string.action_set_home_wallpaper), R.drawable.ic_wallpaper_home, "toolbar_set_home_wallpaper") {
+                    launchSetWallpaper(imageFile, android.app.WallpaperManager.FLAG_SYSTEM)
+                })
+            }
+            if (pm.isIconEnabled(this, pm.KEY_SET_LOCK_WALLPAPER)) {
+                list.add(FileToolsBottomSheet.ActionItem("set_lock_wallpaper", getString(R.string.action_set_lock_wallpaper), R.drawable.ic_wallpaper_lock, "toolbar_set_lock_wallpaper") {
+                    launchSetWallpaper(imageFile, android.app.WallpaperManager.FLAG_LOCK)
+                })
+            }
+        }
+
+        // Properties
+        list.add(FileToolsBottomSheet.ActionItem("properties", getString(R.string.action_properties), R.drawable.ic_about, "toolbar_properties") {
+            showPropertiesDialog(files)
+        })
+        return list
+    }
+
+    private fun showToolsBottomSheet() {
         val files = getSelectedFiles()
         if (files.isEmpty()) return
-        val actions = mutableListOf(
-            getString(R.string.action_copy) to { executeCopy(files) },
-            getString(R.string.action_move) to { executeMove(files) },
-            getString(R.string.action_share) to { shareFiles(files) },
-            getString(R.string.action_delete) to { confirmAndDelete(files) },
-            getString(R.string.action_properties) to { showPropertiesDialog(files) }
-        )
-        if (files.size == 1 && !albumsAdapter.isSelectionMode) {
-            actions.add(2, getString(R.string.action_rename) to { showRenameDialog(files.first()) })
+        val pm = ToolbarIconsPreferenceManager
+        val displayList = pm.filterItemsForBottomSheet(this, buildSelectionToolActions())
+        if (displayList.isNotEmpty()) {
+            val title = getString(R.string.action_tools)
+            val subtitle = getString(R.string.selection_count, getSelectedCount())
+            val sheet = FileToolsBottomSheet.newInstance(displayList, title, subtitle)
+            sheet.show(supportFragmentManager, FileToolsBottomSheet.TAG)
         }
-        val labels = actions.map { it.first }.toTypedArray()
-        MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
-            .setTitle(getString(R.string.action_tools))
-            .setItems(labels) { _, which -> actions[which].second() }
-            .show()
-            .also { it.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT)) }
     }
 
     private fun confirmAndDelete(files: List<File>) {
@@ -1309,6 +1646,11 @@ class MediaGalleryActivity : AppCompatActivity() {
 
         val btnOk = MaterialButton(this).apply {
             text = getString(R.string.action_rename)
+            if (isTv) {
+                setBackgroundResource(R.drawable.selector_tv_button_yellow)
+                setTextColor(ContextCompat.getColorStateList(context, R.color.tv_button_text_selector))
+                backgroundTintList = null
+            }
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -1316,6 +1658,11 @@ class MediaGalleryActivity : AppCompatActivity() {
         }
         val btnCancel = MaterialButton(this, null, android.R.attr.borderlessButtonStyle).apply {
             text = getString(android.R.string.cancel)
+            if (isTv) {
+                setBackgroundResource(R.drawable.selector_tv_button)
+                setTextColor(ContextCompat.getColorStateList(context, R.color.tv_button_text_selector))
+                backgroundTintList = null
+            }
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -1341,10 +1688,15 @@ class MediaGalleryActivity : AppCompatActivity() {
             }
             til.error = null
             lifecycleScope.launch {
-                val target = File(file.parentFile, newName)
+                val parentDir = file.parentFile ?: run {
+                    til.error = getString(R.string.media_rename_failed)
+                    return@launch
+                }
+                val target = File(parentDir, newName)
                 val result = withContext(Dispatchers.IO) {
+                    val isCaseOnly = newName.equals(file.name, ignoreCase = true)
                     when {
-                        target.exists() -> R.string.media_rename_exists
+                        !isCaseOnly && target.exists() -> R.string.media_rename_exists
                         file.renameTo(target) -> 0
                         else -> R.string.media_rename_failed
                     }
@@ -1397,44 +1749,9 @@ class MediaGalleryActivity : AppCompatActivity() {
     }
 
     private fun showPropertiesDialog(files: List<File>) {
-        lifecycleScope.launch {
-            val message = withContext(Dispatchers.IO) {
-                if (files.size == 1) {
-                    val f = files.first()
-                    "${f.name}\n${f.absolutePath}\n${Formatter.formatShortFileSize(this@MediaGalleryActivity, f.length())}\n${dayDisplayFormat.format(Date(f.lastModified()))}"
-                } else {
-                    val totalBytes = files.sumOf { it.length() }
-                    val countLabel = resources.getQuantityString(R.plurals.media_properties_count, files.size, files.size)
-                    "$countLabel\n${Formatter.formatShortFileSize(this@MediaGalleryActivity, totalBytes)}"
-                }
-            }
-            if (isFinishing || isDestroyed) return@launch
-            val container = LinearLayout(this@MediaGalleryActivity).apply {
-                orientation = LinearLayout.VERTICAL
-                val pad = (20 * resources.displayMetrics.density).toInt()
-                setPadding(pad, pad, pad, pad)
-                setBackgroundResource(R.drawable.bg_dialog_glass)
-            }
-            container.addView(TextView(this@MediaGalleryActivity).apply {
-                text = getString(R.string.action_properties)
-                textSize = 18f
-                setTextColor(ContextCompat.getColor(context, if (isTv) R.color.tv_text_primary else R.color.mobile_text_primary))
-            })
-            container.addView(TextView(this@MediaGalleryActivity).apply {
-                text = message
-                textSize = 14f
-                setPadding(0, (12 * resources.displayMetrics.density).toInt(), 0, (12 * resources.displayMetrics.density).toInt())
-                setTextColor(ContextCompat.getColor(context, if (isTv) R.color.tv_text_secondary else R.color.mobile_text_secondary))
-            })
-            val btnClose = MaterialButton(this@MediaGalleryActivity).apply { text = getString(android.R.string.ok) }
-            container.addView(btnClose)
-            val dialog = MaterialAlertDialogBuilder(this@MediaGalleryActivity, R.style.UFM_Dialog)
-                .setView(container)
-                .create()
-            dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            btnClose.setOnClickListener { dialog.dismiss() }
-            dialog.show()
-        }
+        if (files.isEmpty()) return
+        val sheet = FilePropertiesBottomSheet.newInstanceForLocalFiles(files)
+        sheet.show(supportFragmentManager, FilePropertiesBottomSheet.TAG)
     }
 
     private fun resolveColorAttr(attrRes: Int): Int {

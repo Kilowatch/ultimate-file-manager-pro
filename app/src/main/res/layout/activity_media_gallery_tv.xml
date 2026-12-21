@@ -107,52 +107,14 @@
 
     </LinearLayout>
 
-    <!-- TV Selection Header Overlay -->
-    <LinearLayout
-        android:id="@+id/layoutHeaderSelection"
+    <!-- TV Selection Header Overlay (Exact Replica of FileBrowserActivity TV) -->
+    <include
+        layout="@layout/view_tv_selection_header"
         android:layout_width="0dp"
         android:layout_height="72dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingHorizontal="@dimen/tv_safe_horizontal"
-        android:background="@color/tv_dialog_background"
-        android:visibility="gone"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <ImageView
-            android:id="@+id/btnCloseSelection"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:padding="10dp"
-            android:background="@drawable/selector_tv_icon_btn"
-            android:src="@drawable/ic_close"
-            android:focusable="true"
-            android:contentDescription="@string/close"
-            app:tint="@color/tv_text_primary" />
-
-        <TextView
-            android:id="@+id/txtSelectionCount"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="16dp"
-            android:textSize="20sp"
-            android:fontFamily="sans-serif-bold"
-            android:textColor="@color/tv_text_primary" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSelectAll"
-            android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:background="@drawable/selector_tv_button"
-            android:text="@string/action_select_all"
-            android:textColor="@color/tv_button_text_selector"
-            android:fontFamily="sans-serif-bold"
-            android:focusable="true"
-            app:backgroundTint="@null" />
-    </LinearLayout>
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <!-- Search Row -->
     <LinearLayout
@@ -177,6 +139,7 @@
             android:hint="@string/media_search_hint"
             android:imeOptions="actionSearch"
             android:inputType="text"
+            android:importantForAutofill="no"
             android:singleLine="true"
             android:textSize="18sp"
             android:textColor="@color/tv_text_primary"
@@ -317,31 +280,48 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Loading Progress -->
-    <LinearLayout
+    <!-- UFMStandard Glass Scanning Overlay -->
+    <FrameLayout
         android:id="@+id/layoutLoading"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="#88000000"
+        android:clickable="true"
+        android:focusable="true"
+        android:elevation="16dp"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/layoutControls"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <ProgressBar
-            android:layout_width="48dp"
-            android:layout_height="48dp" />
-
-        <TextView
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/media_scanning_progress"
-            android:textSize="16sp"
-            android:textColor="@color/tv_text_secondary" />
-    </LinearLayout>
+            android:layout_gravity="center"
+            android:minWidth="280dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingHorizontal="36dp"
+            android:paddingVertical="28dp"
+            android:background="@drawable/bg_dialog_glass">
+
+            <ProgressBar
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:indeterminateTint="?attr/ufmFocusAccent" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/media_scanning_progress"
+                android:textSize="18sp"
+                android:fontFamily="sans-serif-bold"
+                android:accessibilityLiveRegion="polite"
+                android:textColor="@android:color/white" />
+        </LinearLayout>
+    </FrameLayout>
 
     <!-- Empty State -->
     <LinearLayout
@@ -376,24 +356,6 @@
             android:textColor="@color/tv_text_secondary" />
     </LinearLayout>
 
-    <!-- Edit Mode: Tools FAB -->
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/fabTools"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/tv_safe_horizontal"
-        android:layout_marginBottom="20dp"
-        android:text="@string/action_tools"
-        android:visibility="gone"
-        android:focusable="true"
-        android:background="@drawable/selector_tv_button_yellow"
-        android:textColor="@color/tv_button_text_selector"
-        app:backgroundTint="@null"
-        app:iconTint="@color/tv_button_text_selector"
-        app:icon="@drawable/ic_settings"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
     <!-- Clipboard Paste FAB -->
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fabPaste"
@@ -409,7 +371,7 @@
         app:backgroundTint="@null"
         app:iconTint="@color/tv_button_text_selector"
         app:icon="@drawable/ic_paste"
-        app:layout_constraintBottom_toTopOf="@id/fabTools"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

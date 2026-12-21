@@ -65,6 +65,10 @@ class MediaAlbumAdapter(
         diff.dispatchUpdatesTo(this)
     }
 
+    fun forceRefresh() {
+        notifyDataSetChanged()
+    }
+
     fun getCurrentAlbums(): List<MediaAlbum> = albums
 
     fun getSelectedAlbums(): List<MediaAlbum> = albums.filter { it.folderPath in _selectedPaths }
@@ -94,6 +98,15 @@ class MediaAlbumAdapter(
         isSelectionMode = albums.isNotEmpty()
         _selectedPaths.clear()
         albums.forEach { _selectedPaths.add(it.folderPath) }
+        notifyDataSetChanged()
+        onSelectionChanged()
+    }
+
+    fun invertSelection() {
+        val newSelected = albums.mapNotNull { album -> album.folderPath.takeUnless { it in _selectedPaths } }
+        _selectedPaths.clear()
+        _selectedPaths.addAll(newSelected)
+        isSelectionMode = _selectedPaths.isNotEmpty()
         notifyDataSetChanged()
         onSelectionChanged()
     }

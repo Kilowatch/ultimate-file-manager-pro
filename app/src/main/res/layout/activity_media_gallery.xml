@@ -80,6 +80,8 @@
                 android:padding="8dp"
                 android:background="@drawable/bg_header_action_ripple"
                 android:src="@drawable/ic_search"
+                android:clickable="true"
+                android:focusable="true"
                 android:contentDescription="@string/search"
                 app:tint="@color/mobile_icon_tint" />
 
@@ -91,29 +93,35 @@
                 android:padding="8dp"
                 android:background="@drawable/bg_header_action_ripple"
                 android:src="@drawable/ic_view_grid_medium"
+                android:clickable="true"
+                android:focusable="true"
                 android:contentDescription="@string/content_desc_media_view_grid"
                 app:tint="@color/mobile_icon_tint" />
 
         </LinearLayout>
 
-        <!-- Contextual Edit Mode Selection Header -->
+        <!-- Contextual Edit Mode Selection Header (Replica of FileBrowserActivity) -->
         <LinearLayout
             android:id="@+id/layoutHeaderSelection"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingHorizontal="16dp"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="6dp"
             android:visibility="gone">
 
             <ImageView
                 android:id="@+id/btnCloseSelection"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:padding="8dp"
-                android:background="@drawable/bg_header_action_ripple"
                 android:src="@drawable/ic_close"
-                android:contentDescription="@string/close"
+                android:contentDescription="@string/action_clear_selection"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="@drawable/bg_header_action_ripple"
                 app:tint="@color/mobile_icon_tint" />
 
             <TextView
@@ -121,19 +129,23 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="12dp"
-                android:textSize="17sp"
-                android:fontFamily="sans-serif-bold"
+                android:layout_marginStart="8dp"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:textSize="16sp"
+                android:fontFamily="sans-serif-medium"
                 android:textColor="@color/mobile_text_primary" />
 
             <ImageView
                 android:id="@+id/btnSelectAll"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:padding="8dp"
-                android:background="@drawable/bg_header_action_ripple"
                 android:src="@drawable/ic_select_all"
                 android:contentDescription="@string/action_select_all"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="@drawable/bg_header_action_ripple"
                 app:tint="@color/mobile_icon_tint" />
         </LinearLayout>
     </LinearLayout>
@@ -170,6 +182,7 @@
                 android:hint="@string/media_search_hint"
                 android:imeOptions="actionSearch"
                 android:inputType="text"
+                android:importantForAutofill="no"
                 android:singleLine="true"
                 android:textSize="14sp"
                 android:textColor="@color/mobile_text_primary"
@@ -364,31 +377,48 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Loading Progress -->
-    <LinearLayout
+    <!-- UFMStandard Glass Scanning Overlay -->
+    <FrameLayout
         android:id="@+id/layoutLoading"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="#66000000"
+        android:clickable="true"
+        android:focusable="true"
+        android:elevation="16dp"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/layoutTabs"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <ProgressBar
-            android:layout_width="40dp"
-            android:layout_height="40dp" />
-
-        <TextView
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="@string/media_scanning_progress"
-            android:textSize="13sp"
-            android:textColor="@color/mobile_text_secondary" />
-    </LinearLayout>
+            android:layout_gravity="center"
+            android:minWidth="220dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingHorizontal="28dp"
+            android:paddingVertical="24dp"
+            android:background="@drawable/bg_dialog_glass">
+
+            <ProgressBar
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:indeterminateTint="?attr/colorPrimary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="@string/media_scanning_progress"
+                android:textSize="15sp"
+                android:fontFamily="sans-serif-medium"
+                android:accessibilityLiveRegion="polite"
+                android:textColor="@color/mobile_text_primary" />
+        </LinearLayout>
+    </FrameLayout>
 
     <!-- Empty State -->
     <LinearLayout
@@ -434,19 +464,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Edit Mode: Tools FAB -->
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/fabTools"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
-        android:text="@string/action_tools"
-        android:visibility="gone"
-        app:icon="@drawable/ic_settings"
-        app:layout_constraintBottom_toTopOf="@id/floatingQuickBar"
-        app:layout_constraintEnd_toEndOf="parent" />
-
     <!-- Clipboard Paste FAB -->
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fabPaste"
@@ -457,7 +474,11 @@
         android:text="@string/action_paste"
         android:visibility="gone"
         app:icon="@drawable/ic_paste"
-        app:layout_constraintBottom_toTopOf="@id/fabTools"
+        app:backgroundTint="?attr/colorPrimary"
+        app:iconTint="?attr/colorOnPrimary"
+        android:textColor="?attr/colorOnPrimary"
+        app:layout_goneMarginBottom="16dp"
+        app:layout_constraintBottom_toTopOf="@id/floatingQuickBar"
         app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

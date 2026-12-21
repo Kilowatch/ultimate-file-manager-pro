@@ -79,6 +79,10 @@ class MediaItemAdapter(
         diff.dispatchUpdatesTo(this)
     }
 
+    fun forceRefresh() {
+        notifyDataSetChanged()
+    }
+
     fun getCurrentItems(): List<MediaListEntry.Item> = entries.filterIsInstance<MediaListEntry.Item>()
 
     fun getSelectedItems(): List<MediaListEntry.Item> =
@@ -110,6 +114,15 @@ class MediaItemAdapter(
         isSelectionMode = allItems.isNotEmpty()
         _selectedPaths.clear()
         allItems.forEach { _selectedPaths.add(it.path) }
+        notifyDataSetChanged()
+        onSelectionChanged()
+    }
+
+    fun invertSelection() {
+        val newSelected = getCurrentItems().mapNotNull { item -> item.path.takeUnless { it in _selectedPaths } }
+        _selectedPaths.clear()
+        _selectedPaths.addAll(newSelected)
+        isSelectionMode = _selectedPaths.isNotEmpty()
         notifyDataSetChanged()
         onSelectionChanged()
     }
@@ -173,11 +186,15 @@ class MediaItemAdapter(
 
     private fun isInFirstItemRow(adapterPos: Int): Boolean {
         val limit = if (isGridMode) spanCount else 1
-        var itemsBefore = 0
+        var seenHeaders = 0
+        var itemsInFirstGroup = 0
         for (i in 0 until adapterPos) {
-            if (entries[i] is MediaListEntry.Item) {
-                itemsBefore++
-                if (itemsBefore >= limit) return false
+            if (entries[i] is MediaListEntry.DayHeader) {
+                seenHeaders++
+                if (seenHeaders > 1) return false
+            } else {
+                itemsInFirstGroup++
+                if (itemsInFirstGroup >= limit) return false
             }
         }
         return true
