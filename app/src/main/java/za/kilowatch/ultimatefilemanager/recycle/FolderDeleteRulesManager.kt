@@ -136,79 +136,84 @@ object FolderDeleteRulesManager {
         )
     }
 
+    private fun <T> classifyWithBypass(
+        context: Context,
+        items: List<T>,
+        scopeKey: String,
+        targetFolderPathProvider: (T) -> String,
+        shouldBypassToPermanent: (T) -> Boolean
+    ): DeleteBatchClassification<T> {
+        val (bypassItems, normalItems) = items.partition(shouldBypassToPermanent)
+        val base = FolderDeleteRuleResolver.classifyBatch(
+            items = normalItems,
+            scopeKeyProvider = { scopeKey },
+            targetFolderPathProvider = targetFolderPathProvider,
+            rules = getAllRules(context),
+            globalRecycleBinEnabled = RecycleBinSettingsManager.isEnabled(context)
+        )
+        return if (bypassItems.isEmpty()) base else DeleteBatchClassification(
+            recycleBinItems = base.recycleBinItems,
+            permanentDeleteItems = base.permanentDeleteItems + bypassItems
+        )
+    }
+
     fun <T> classifyLocalItems(
         context: Context,
         items: List<T>,
         pathProvider: (T) -> String
-    ): DeleteBatchClassification<T> {
-        val (rootItems, normalItems) = items.partition {
-            za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(pathProvider(it))
+    ): DeleteBatchClassification<T> = classifyWithBypass(
+        context = context,
+        items = items,
+        scopeKey = FolderDeleteRuleResolver.SCOPE_LOCAL,
+        targetFolderPathProvider = { FolderDeleteRuleResolver.parentPathOf(pathProvider(it)) },
+        shouldBypassToPermanent = {
+            val path = pathProvider(it)
+            za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(path) ||
+                FolderDeleteRuleResolver.isInsideTrashFolder(path)
         }
-        val base = FolderDeleteRuleResolver.classifyBatch(
-            items = normalItems,
-            scopeKeyProvider = { FolderDeleteRuleResolver.SCOPE_LOCAL },
-            targetFolderPathProvider = { FolderDeleteRuleResolver.parentPathOf(pathProvider(it)) },
-            rules = getAllRules(context),
-            globalRecycleBinEnabled = RecycleBinSettingsManager.isEnabled(context)
-        )
-        return if (rootItems.isEmpty()) base else DeleteBatchClassification(
-            recycleBinItems = base.recycleBinItems,
-            permanentDeleteItems = base.permanentDeleteItems + rootItems
-        )
-    }
+    )
 
     fun <T> classifyLocalFoldersContents(
         context: Context,
         folders: List<T>,
         folderPathProvider: (T) -> String
-    ): DeleteBatchClassification<T> {
-        val (rootFolders, normalFolders) = folders.partition {
-            za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(folderPathProvider(it))
+    ): DeleteBatchClassification<T> = classifyWithBypass(
+        context = context,
+        items = folders,
+        scopeKey = FolderDeleteRuleResolver.SCOPE_LOCAL,
+        targetFolderPathProvider = folderPathProvider,
+        shouldBypassToPermanent = {
+            val path = folderPathProvider(it)
+            za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(path) ||
+                FolderDeleteRuleResolver.isTrashFolderOrInside(path)
         }
-        val base = FolderDeleteRuleResolver.classifyBatch(
-            items = normalFolders,
-            scopeKeyProvider = { FolderDeleteRuleResolver.SCOPE_LOCAL },
-            targetFolderPathProvider = { folderPathProvider(it) },
-            rules = getAllRules(context),
-            globalRecycleBinEnabled = RecycleBinSettingsManager.isEnabled(context)
-        )
-        return if (rootFolders.isEmpty()) base else DeleteBatchClassification(
-            recycleBinItems = base.recycleBinItems,
-            permanentDeleteItems = base.permanentDeleteItems + rootFolders
-        )
-    }
+    )
 
     fun <T> classifyNetworkItems(
         context: Context,
         shareId: String,
         items: List<T>,
         pathProvider: (T) -> String
-    ): DeleteBatchClassification<T> {
-        val scope = FolderDeleteRuleResolver.networkScopeKey(shareId)
-        return FolderDeleteRuleResolver.classifyBatch(
-            items = items,
-            scopeKeyProvider = { scope },
-            targetFolderPathProvider = { FolderDeleteRuleResolver.parentPathOf(pathProvider(it)) },
-            rules = getAllRules(context),
-            globalRecycleBinEnabled = RecycleBinSettingsManager.isEnabled(context)
-        )
-    }
+    ): DeleteBatchClassification<T> = classifyWithBypass(
+        context = context,
+        items = items,
+        scopeKey = FolderDeleteRuleResolver.networkScopeKey(shareId),
+        targetFolderPathProvider = { FolderDeleteRuleResolver.parentPathOf(pathProvider(it)) },
+        shouldBypassToPermanent = { FolderDeleteRuleResolver.isInsideTrashFolder(pathProvider(it)) }
+    )
 
     fun <T> classifyNetworkFoldersContents(
         context: Context,
         shareId: String,
         folders: List<T>,
         folderPathProvider: (T) -> String
-    ): DeleteBatchClassification<T> {
-        val scope = FolderDeleteRuleResolver.networkScopeKey(shareId)
-        return FolderDeleteRuleResolver.classifyBatch(
-            items = folders,
-            scopeKeyProvider = { scope },
-            targetFolderPathProvider = { folderPathProvider(it) },
-            rules = getAllRules(context),
-            globalRecycleBinEnabled = RecycleBinSettingsManager.isEnabled(context)
-        )
-    }
+    ): DeleteBatchClassification<T> = classifyWithBypass(
+        context = context,
+        items = folders,
+        scopeKey = FolderDeleteRuleResolver.networkScopeKey(shareId),
+        targetFolderPathProvider = folderPathProvider,
+        shouldBypassToPermanent = { FolderDeleteRuleResolver.isTrashFolderOrInside(folderPathProvider(it)) }
+    )
 
     /**
      * Removes any rules attached to [folderPath] and its descendants when the folder is deleted in-app.

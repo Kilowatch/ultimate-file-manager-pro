@@ -34,7 +34,7 @@ enum class RestoreItemResult {
 }
 
 object RecycleBinManager {
-    const val TRASH_FOLDER_NAME = ".UFM_Recyclebin"
+    const val TRASH_FOLDER_NAME = FolderDeleteRuleResolver.TRASH_FOLDER_NAME
 
     private lateinit var dao: RecycleBinDao
     private lateinit var appContext: Context
@@ -85,6 +85,7 @@ object RecycleBinManager {
         storageId: String,
         storageLabel: String
     ): Long? = withContext(Dispatchers.IO) {
+        if (FolderDeleteRuleResolver.isInsideTrashFolder(file.absolutePath)) return@withContext null
         try {
             val trashDir = getTrashDir(file)
             if (!trashDir.exists()) trashDir.mkdirs()
@@ -217,6 +218,7 @@ object RecycleBinManager {
         isDirectory: Boolean,
         fileSize: Long
     ): Long? = withContext(Dispatchers.IO) {
+        if (FolderDeleteRuleResolver.isInsideTrashFolder(filePath)) return@withContext null
         try {
             val trashFolder = TRASH_FOLDER_NAME
             val uniqueName = uniqueTrashName(fileName)
@@ -496,6 +498,50 @@ object RecycleBinManager {
             return true
         } catch (e: Exception) {
             return false
+        }
+    }
+
+    /**
+     * Removes any recycle bin DB entries whose stored trashPath matches [trashPath]
+     * (or lies beneath it when [isDirectory] is true). Matches both normalized
+     * leading-slash paths and relative network paths without a leading slash.
+     * When [storageId] is provided, restricts deletion to that storage/share so
+     * identically named relative network paths on other shares are untouched.
+     */
+    suspend fun removeEntriesForDeletedTrashPath(
+        trashPath: String,
+        isDirectory: Boolean,
+        storageId: String? = null
+    ) = withContext(Dispatchers.IO) {
+        ensureInitialized()
+        if (!::dao.isInitialized) return@withContext
+        try {
+            val normalized = FolderDeleteRuleResolver.normalizePath(trashPath)
+            val candidates = linkedSetOf(normalized)
+            val withoutLeadingSlash = normalized.removePrefix("/")
+            if (withoutLeadingSlash.isNotEmpty()) {
+                candidates.add(withoutLeadingSlash)
+            }
+            for (candidate in candidates) {
+                if (isDirectory) {
+                    val escapedPrefix = "${FolderDeleteRuleResolver.escapeSqlLikePattern(candidate)}/%"
+                    if (storageId != null) {
+                        dao.deleteByTrashPathOrPrefixForStorage(storageId, candidate, escapedPrefix)
+                    } else {
+                        dao.deleteByTrashPathOrPrefix(candidate, escapedPrefix)
+                    }
+                } else {
+                    if (storageId != null) {
+                        dao.deleteByTrashPathForStorage(storageId, candidate)
+                    } else {
+                        dao.deleteByTrashPath(candidate)
+                    }
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.w("RecycleBinManager", "Failed to remove DB entry for deleted trash path: $trashPath", e)
         }
     }
 

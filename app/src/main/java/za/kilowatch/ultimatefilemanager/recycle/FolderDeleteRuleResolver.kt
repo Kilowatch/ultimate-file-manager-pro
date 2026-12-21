@@ -77,6 +77,8 @@ object FolderDeleteRuleResolver {
 
     const val SCOPE_LOCAL = "local"
 
+    const val TRASH_FOLDER_NAME = ".UFM_Recyclebin"
+
     fun networkScopeKey(shareId: String): String = "net:$shareId"
 
     /**
@@ -117,6 +119,47 @@ object FolderDeleteRuleResolver {
         val lastSlash = norm.lastIndexOf('/')
         return if (lastSlash <= 0) "/" else norm.substring(0, lastSlash)
     }
+
+    /**
+     * Returns true when [rawPath] refers to a file or folder strictly inside a
+     * [trashFolderName] directory (either directly or within a nested subdirectory).
+     * Exact segment matching (case-insensitive) avoids false positives on names like
+     * `My.UFM_Recyclebin_Backup` and excludes the trash root folder itself.
+     */
+    fun isInsideTrashFolder(
+        rawPath: String,
+        trashFolderName: String = TRASH_FOLDER_NAME
+    ): Boolean {
+        val segments = normalizePath(rawPath).split('/').filter { it.isNotEmpty() }
+        if (segments.size < 2) return false
+        for (i in 0 until segments.lastIndex) {
+            if (segments[i].equals(trashFolderName, ignoreCase = true)) {
+                return true
+            }
+        }
+        return false
+    }
+
+    /**
+     * Returns true when [rawPath] IS a [trashFolderName] directory or is located
+     * inside one. Used when evaluating "delete contents only" on a folder.
+     */
+    fun isTrashFolderOrInside(
+        rawPath: String,
+        trashFolderName: String = TRASH_FOLDER_NAME
+    ): Boolean {
+        val segments = normalizePath(rawPath).split('/').filter { it.isNotEmpty() }
+        return segments.any { it.equals(trashFolderName, ignoreCase = true) }
+    }
+
+    /**
+     * Escapes SQLite `LIKE` wildcards (`\`, `%`, `_`) so paths containing those
+     * characters match literally when paired with `ESCAPE '\'`.
+     */
+    fun escapeSqlLikePattern(value: String): String =
+        value.replace("\\", "\\\\")
+            .replace("%", "\\%")
+            .replace("_", "\\_")
 
     /**
      * Returns true if [path] is equal to [ancestorPath] or is a descendant inside [ancestorPath],

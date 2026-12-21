@@ -1342,6 +1342,16 @@ NAS المنزلي
 \n
 لا يمكن التراجع عن هذا الإجراء.
 </string>
+    <string name="delete_message_single_item">
+أنت على وشك حذف \"%1$s\" نهائيًا\".\n
+\n
+لا يمكن التراجع عن هذا الإجراء.
+</string>
+    <string name="delete_message_single_folder">
+أنت على وشك حذف \"%1$s\" وجميع محتوياته نهائيًا.\n
+\n
+لا يمكن التراجع عن هذا الإجراء.
+</string>
     <string name="delete_confirm">
 حذف للأبد
 </string>

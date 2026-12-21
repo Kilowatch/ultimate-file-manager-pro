@@ -53,7 +53,8 @@ object DeleteFlowDialogHelper {
         classification: DeleteBatchClassification<T>,
         folderCount: Int,
         fileCount: Int,
-        onConfirm: () -> Unit
+        onConfirm: () -> Unit,
+        singleItemName: String? = null
     ) {
         val isTv = DeviceUtils.isTvDevice(context)
         val layoutRes = if (isTv) R.layout.dialog_file_delete_confirm_tv else R.layout.dialog_file_delete_confirm
@@ -87,6 +88,10 @@ object DeleteFlowDialogHelper {
             }
             else -> {
                 val message = when {
+                    totalCount == 1 && !singleItemName.isNullOrBlank() && folderCount == 1 ->
+                        context.getString(R.string.delete_message_single_folder, singleItemName)
+                    totalCount == 1 && !singleItemName.isNullOrBlank() ->
+                        context.getString(R.string.delete_message_single_item, singleItemName)
                     folderCount > 0 && fileCount > 0 ->
                         context.getString(R.string.delete_message_mixed, folderCount, fileCount)
                     folderCount > 0 ->
@@ -111,6 +116,9 @@ object DeleteFlowDialogHelper {
 
         dialog.show()
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        if (isTv && classification.isAllPermanentDelete) {
+            btnCancel?.post { btnCancel.requestFocus() }
+        }
     }
 
     /**
@@ -186,6 +194,9 @@ object DeleteFlowDialogHelper {
 
         dialog.show()
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        if (isTv && folderClassification.isAllPermanentDelete && contentsClassification.isAllPermanentDelete) {
+            btnCancel.post { btnCancel.requestFocus() }
+        }
     }
 
     /**
@@ -280,16 +291,20 @@ object DeleteFlowDialogHelper {
 
         for (file in permanentItems) {
             val wasDir = file.isDirectory
+            val insideTrash = FolderDeleteRuleResolver.isInsideTrashFolder(file.absolutePath)
             val isSaf = file is za.kilowatch.ultimatefilemanager.storage.SafFile ||
                 za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(file.absolutePath) ||
                 za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(context, file.absolutePath)
             val isRoot = file is za.kilowatch.ultimatefilemanager.storage.RootFile ||
                 za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(file.absolutePath)
-            val success = try {
+            val canUseShizuku = za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(file.absolutePath)
+            val alreadyMissingInsideTrash = insideTrash && !isRoot && !canUseShizuku && !isSaf && !file.exists()
+            val success = if (alreadyMissingInsideTrash) {
+                true
+            } else try {
                 when {
                     isRoot -> za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.delete(file.absolutePath)
-                    za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(file.absolutePath) ->
-                        za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.delete(file.absolutePath)
+                    canUseShizuku -> za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.delete(file.absolutePath)
                     isSaf -> za.kilowatch.ultimatefilemanager.storage.SafTreeManager.deleteRecursively(context, file.absolutePath)
                     wasDir -> file.deleteRecursively()
                     else -> file.delete()
@@ -300,6 +315,15 @@ object DeleteFlowDialogHelper {
             }
             if (success) {
                 try { UfmApplication.indexingRepository.deleteTreeFromIndex(file.absolutePath) } catch (_: Exception) {}
+                if (insideTrash) {
+                    val (storageId, _, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository
+                        .resolveStorageForPath(file.absolutePath)
+                    RecycleBinManager.removeEntriesForDeletedTrashPath(
+                        trashPath = file.absolutePath,
+                        isDirectory = wasDir || alreadyMissingInsideTrash,
+                        storageId = storageId.ifBlank { null }
+                    )
+                }
                 if (wasDir) {
                     FolderDeleteRulesManager.onFolderDeleted(context, FolderDeleteRuleResolver.SCOPE_LOCAL, file.absolutePath)
                 }
@@ -366,6 +390,13 @@ object DeleteFlowDialogHelper {
                         ShareType.NFS -> NfsShareClient.deleteFile(share, f.path)
                         ShareType.DLNA -> throw UnsupportedOperationException("DLNA is read-only")
                     }
+                }
+                if (FolderDeleteRuleResolver.isInsideTrashFolder(f.path)) {
+                    RecycleBinManager.removeEntriesForDeletedTrashPath(
+                        trashPath = f.path,
+                        isDirectory = f.isDirectory,
+                        storageId = share.id
+                    )
                 }
                 if (f.isDirectory) {
                     FolderDeleteRulesManager.onFolderDeleted(context, scopeKey, f.path)

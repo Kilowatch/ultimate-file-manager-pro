@@ -1342,6 +1342,16 @@ DCIM
 \n
 此操作无法撤消。
 </string>
+    <string name="delete_message_single_item">
+您即将永久删除“%1$s”。\n
+\n
+此操作无法撤消。
+</string>
+    <string name="delete_message_single_folder">
+您即将永久删除“%1$s”及其所有内容。\n
+\n
+此操作无法撤消。
+</string>
     <string name="delete_confirm">
 永久删除
 </string>

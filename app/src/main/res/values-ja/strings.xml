@@ -1342,6 +1342,16 @@ DCIM
 \n
 この操作は元に戻せません。
 </string>
+    <string name="delete_message_single_item">
+「%1$s」を完全に削除しようとしています。\n
+\n
+この操作は元に戻すことができません。
+</string>
+    <string name="delete_message_single_folder">
+「%1$s」とそのすべてのコンテンツを完全に削除しようとしています。\n
+\n
+この操作は元に戻すことができません。
+</string>
     <string name="delete_confirm">
 完全に削除
 </string>

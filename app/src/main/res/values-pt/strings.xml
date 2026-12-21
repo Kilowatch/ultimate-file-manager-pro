@@ -1341,6 +1341,16 @@ Você está prestes a excluir permanentemente %1$d arquivo(s).\n
 \n
 Esta ação não pode ser desfeita.
 </string>
+    <string name="delete_message_single_item">
+Você está prestes a excluir permanentemente \"%1$s\".\n
+\n
+Esta ação não pode ser desfeita.
+</string>
+    <string name="delete_message_single_folder">
+Você está prestes a excluir permanentemente \"%1$s\" e todo o seu conteúdo.\n
+\n
+Essa ação não pode ser desfeita.
+</string>
     <string name="delete_confirm">
 Excluir Para Sempre
 </string>

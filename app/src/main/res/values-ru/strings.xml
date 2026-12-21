@@ -1342,6 +1342,16 @@ DCIM
 
 Это действие необратимо.
 </string>
+    <string name="delete_message_single_item">
+Вы собираетесь окончательно удалить «%1$s».\n
+\n
+Это действие нельзя отменить.
+</string>
+    <string name="delete_message_single_folder">
+Вы собираетесь окончательно удалить «%1$s» и все его содержимое.\n
+\n
+Это действие нельзя отменить.
+</string>
     <string name="delete_confirm">
 Удалить навсегда
 </string>

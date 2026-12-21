@@ -2692,6 +2692,7 @@ class NetworkBrowserFragment : Fragment() {
             classification = folderClassification,
             folderCount = folders,
             fileCount = files,
+            singleItemName = if (selected.size == 1) selected.first().name else null,
             onConfirm = { performNetworkDelete(selected) }
         )
     }

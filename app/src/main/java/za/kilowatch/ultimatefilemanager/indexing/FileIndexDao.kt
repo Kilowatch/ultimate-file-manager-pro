@@ -744,7 +744,109 @@ interface FileIndexDao {
         ORDER BY folderPath ASC, filename COLLATE NOCASE ASC
     """)
     suspend fun getFlatViewFiles(storageId: String, excludeSystem: Boolean): List<FileIndex>
+
+    /**
+     * Aggregated folder-based albums for Media Gallery (Images=1, Videos=2, Audio=3).
+     * Pass [storageId] = "" to aggregate across all local storages passed via [storageIds].
+     * Uses a correlated subquery for deterministic newest [coverPath].
+     */
+    @Query("""
+        SELECT
+            f1.folderPath AS folderPath,
+            COUNT(*) AS itemCount,
+            MAX(f1.lastModified) AS latestModified,
+            COALESCE(
+                (SELECT f2.path FROM file_index f2
+                 WHERE f2.isDirectory = 0
+                   AND f2.folderPath = f1.folderPath
+                   AND f2.storageId IN (:storageIds)
+                   AND f2.path NOT LIKE '%/.UFM_Recyclebin/%'
+                   AND f2.path NOT LIKE '%/.UFM_Recyclebin'
+                   AND (:includeHidden = 1 OR (f2.filename NOT LIKE '.%' AND f2.folderPath NOT LIKE '%/.%'))
+                   AND (
+                       (:filterType = 1 AND f2.extension IN ('jpg','jpeg','png','gif','bmp','webp','svg','heic','heif','avif','jxl','dng','cr2','cr3','crw','nef','nrw','arw','srf','sr2','raf','rw2','orf','pef','ptx','srw','x3f','erf','kdc','dcr','k25','mrw','mos','mef','3fr','rwl','iiq','raw')) OR
+                       (:filterType = 2 AND f2.extension IN ('mp4','mkv','avi','mov','wmv','flv','webm','3gp','m4v')) OR
+                       (:filterType = 3 AND f2.extension IN ('mp3','wav','aac','flac','ogg','wma','m4a','opus'))
+                   )
+                 ORDER BY f2.lastModified DESC, f2.filename COLLATE NOCASE ASC
+                 LIMIT 1),
+                ''
+            ) AS coverPath
+        FROM file_index f1
+        WHERE f1.isDirectory = 0
+          AND f1.storageId IN (:storageIds)
+          AND f1.path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND f1.path NOT LIKE '%/.UFM_Recyclebin'
+          AND (:includeHidden = 1 OR (f1.filename NOT LIKE '.%' AND f1.folderPath NOT LIKE '%/.%'))
+          AND (
+              (:filterType = 1 AND f1.extension IN ('jpg','jpeg','png','gif','bmp','webp','svg','heic','heif','avif','jxl','dng','cr2','cr3','crw','nef','nrw','arw','srf','sr2','raf','rw2','orf','pef','ptx','srw','x3f','erf','kdc','dcr','k25','mrw','mos','mef','3fr','rwl','iiq','raw')) OR
+              (:filterType = 2 AND f1.extension IN ('mp4','mkv','avi','mov','wmv','flv','webm','3gp','m4v')) OR
+              (:filterType = 3 AND f1.extension IN ('mp3','wav','aac','flac','ogg','wma','m4a','opus'))
+          )
+        GROUP BY f1.folderPath
+        ORDER BY latestModified DESC, f1.folderPath COLLATE NOCASE ASC
+    """)
+    suspend fun getCategoryAlbums(
+        storageIds: List<String>,
+        filterType: Int,
+        includeHidden: Boolean
+    ): List<MediaAlbumRow>
+
+    @Query("""
+        SELECT * FROM file_index
+        WHERE isDirectory = 0
+          AND storageId IN (:storageIds)
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
+          AND (:includeHidden = 1 OR (filename NOT LIKE '.%' AND folderPath NOT LIKE '%/.%'))
+          AND (
+              (:filterType = 1 AND extension IN ('jpg','jpeg','png','gif','bmp','webp','svg','heic','heif','avif','jxl','dng','cr2','cr3','crw','nef','nrw','arw','srf','sr2','raf','rw2','orf','pef','ptx','srw','x3f','erf','kdc','dcr','k25','mrw','mos','mef','3fr','rwl','iiq','raw')) OR
+              (:filterType = 2 AND extension IN ('mp4','mkv','avi','mov','wmv','flv','webm','3gp','m4v')) OR
+              (:filterType = 3 AND extension IN ('mp3','wav','aac','flac','ogg','wma','m4a','opus'))
+          )
+        ORDER BY lastModified DESC, filename COLLATE NOCASE ASC
+        LIMIT :limit OFFSET :offset
+    """)
+    suspend fun getFilesByCategoryAcrossStorages(
+        storageIds: List<String>,
+        filterType: Int,
+        includeHidden: Boolean,
+        limit: Int = 5000,
+        offset: Int = 0
+    ): List<FileIndex>
+
+    @Query("""
+        SELECT * FROM file_index
+        WHERE isDirectory = 0
+          AND storageId IN (:storageIds)
+          AND folderPath = :folderPath
+          AND path NOT LIKE '%/.UFM_Recyclebin/%'
+          AND path NOT LIKE '%/.UFM_Recyclebin'
+          AND (:includeHidden = 1 OR filename NOT LIKE '.%')
+          AND (
+              (:filterType = 1 AND extension IN ('jpg','jpeg','png','gif','bmp','webp','svg','heic','heif','avif','jxl','dng','cr2','cr3','crw','nef','nrw','arw','srf','sr2','raf','rw2','orf','pef','ptx','srw','x3f','erf','kdc','dcr','k25','mrw','mos','mef','3fr','rwl','iiq','raw')) OR
+              (:filterType = 2 AND extension IN ('mp4','mkv','avi','mov','wmv','flv','webm','3gp','m4v')) OR
+              (:filterType = 3 AND extension IN ('mp3','wav','aac','flac','ogg','wma','m4a','opus'))
+          )
+        ORDER BY lastModified DESC, filename COLLATE NOCASE ASC
+        LIMIT :limit OFFSET :offset
+    """)
+    suspend fun getFilesByCategoryInFolder(
+        storageIds: List<String>,
+        filterType: Int,
+        folderPath: String,
+        includeHidden: Boolean,
+        limit: Int = 5000,
+        offset: Int = 0
+    ): List<FileIndex>
 }
+
+data class MediaAlbumRow(
+    val folderPath: String,
+    val itemCount: Int,
+    val latestModified: Long,
+    val coverPath: String
+)
 
 data class StorageUsage(val storageId: String, val totalSize: Long)
 

@@ -1342,6 +1342,16 @@ DCIM
 \n
 이 작업은 취소할 수 없습니다.
 </string>
+    <string name="delete_message_single_item">
+\"%1$s\"을(를) 영구적으로 삭제하려고 합니다.\n
+\n
+이 작업은 취소할 수 없습니다.
+</string>
+    <string name="delete_message_single_folder">
+\"%1$s\" 및 모든 콘텐츠를 영구적으로 삭제하려고 합니다.\n
+\n
+이 작업은 취소할 수 없습니다.
+</string>
     <string name="delete_confirm">
 영구 삭제
 </string>

@@ -426,6 +426,8 @@
       "delete_message_mixed": "2cb3abf82115f2eb7721950724a3c3286a87f351b5f13d17033d71df4ef55adb",
       "delete_message_folders": "f235b45abcdb79faa99903986665f4739d8c622bb2265465c6d710209bd68bc3",
       "delete_message_files": "d27edca0615fa007f99fb245be25ef1bd56c0bad230fda31b52239d5c66497e0",
+      "delete_message_single_item": "588492bfec3e9bb125baebf85987e45e7d99129023ae09eeb6a12a21c3b89e5b",
+      "delete_message_single_folder": "3671050f887ca2438c58a96902cdd8fc619628601f4b448438a5e8f60e321e5c",
       "delete_confirm": "7043731d53c888d97d0fc7c9bd7c445f8b332bc5a2533e5c66a69e8857427966",
       "delete_cancel": "19766ed6ccb2f4a32778eed80d1928d2c87a18d7c275ccb163ec6709d3eb2e27",
       "adb_required_title": "96886bd1dd070fc226124c0064a8f3c062b38e4096307d6cc7f92c84938d4c24",

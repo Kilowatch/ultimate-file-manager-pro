@@ -1340,6 +1340,16 @@ Du håller på att permanent radera %1$d fil(er).\n
 \n
 Den här åtgärden kan inte ångras.
 </string>
+    <string name="delete_message_single_item">
+Du håller på att permanent radera \"%1$s\".\n
+\n
+Den här åtgärden kan inte ångras.
+</string>
+    <string name="delete_message_single_folder">
+Du håller på att permanent radera \"%1$s\" och allt dess innehåll.\n
+\n
+Den här åtgärden kan inte ångras.
+</string>
     <string name="delete_confirm">
 Ta bort för alltid
 </string>

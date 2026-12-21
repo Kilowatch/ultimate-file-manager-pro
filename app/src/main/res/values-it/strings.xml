@@ -1340,6 +1340,16 @@ Stai per eliminare definitivamente %1$d file.\n
 \n
 Questa azione non può essere annullata.
 </string>
+    <string name="delete_message_single_item">
+Stai per eliminare definitivamente \"%1$s\".\n
+\n
+Questa azione non può essere annullata.
+</string>
+    <string name="delete_message_single_folder">
+Stai per eliminare definitivamente \"%1$s\" e tutti i suoi contenuti.\n
+\n
+Questa azione non può essere annullata.
+</string>
     <string name="delete_confirm">
 Elimina per sempre
 </string>

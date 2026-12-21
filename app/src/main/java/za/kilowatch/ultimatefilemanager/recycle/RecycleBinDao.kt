@@ -17,6 +17,18 @@ interface RecycleBinDao {
     @Query("DELETE FROM recycle_bin")
     fun deleteAll()
 
+    @Query("DELETE FROM recycle_bin WHERE trashPath = :trashPath")
+    fun deleteByTrashPath(trashPath: String): Int
+
+    @Query("DELETE FROM recycle_bin WHERE storageId = :storageId AND trashPath = :trashPath")
+    fun deleteByTrashPathForStorage(storageId: String, trashPath: String): Int
+
+    @Query("DELETE FROM recycle_bin WHERE trashPath = :trashPath OR trashPath LIKE :prefix ESCAPE '\\'")
+    fun deleteByTrashPathOrPrefix(trashPath: String, prefix: String): Int
+
+    @Query("DELETE FROM recycle_bin WHERE storageId = :storageId AND (trashPath = :trashPath OR trashPath LIKE :prefix ESCAPE '\\')")
+    fun deleteByTrashPathOrPrefixForStorage(storageId: String, trashPath: String, prefix: String): Int
+
     @Query("SELECT * FROM recycle_bin ORDER BY dateDeleted DESC LIMIT :limit")
     fun getAllFlow(limit: Int): Flow<List<RecycleBinEntity>>
 

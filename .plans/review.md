@@ -1,36 +1,35 @@
-# Code Review: Separate Favorite Folder Navigation from Last Opened Location
+# Code Review: Permanent Delete Inside `.UFM_Recyclebin`
 
 ## Summary
-The diff is focused, minimal, and faithful to [plan.md](file:///F:/Share/UFM/.plans/plan.md) and [clarifications.md](file:///F:/Share/UFM/.plans/clarifications.md). All external Favorite shortcut launch paths carry `EXTRA_FROM_FAVORITE_SHORTCUT = true`, legacy shortcuts continue working via `intent.hasExtra("favId")`, both standalone browsers skip `recordCurrentLocation()`, and broken-Favorite redirects propagate the isolation extra to `StorageBrowserActivity`. There are **0 Critical** and **0 Major** findings; **2 Minor** findings and **1 Suggestion** are noted below and ready to apply before `T007`.
+The implementation follows the approved plan cleanly and passes plain-JUnit compatibility, coroutine `CancellationException` rethrowing, flavour override checks, and string XML checks. However, two parallel read-only reviews identified **1 Critical** compile error (accidental duplicate edit in `showFolderOrContentsChoiceDialog`), **3 Major** bugs/duplication issues (unescaped SQLite `LIKE` wildcards, unscoped network `trashPath` DB deletion across shares, and duplicated local-delete loop lacking per-item `try/catch` in `FileBrowserActivity`), **3 Minor** items (missing-file shortcut passing `isDirectory = false`, missing detached/lifecycle guards in `TwinWindowActivity.refreshFragment`, repeated bypass-partition boilerplate in `FolderDeleteRulesManager`, plus additional edge-case unit tests), and **1 Suggestion** on placeholder preservation during translation.
 
 ## Findings
 
 ### 🔴 Critical
-None.
+- **[DeleteFlowDialogHelper.kt:197-199]** Unresolved reference `classification` inside `showFolderOrContentsChoiceDialog` — caused by an accidental duplicate replacement from `showDeleteConfirmDialog`. Will fail compilation. — *Fix: Remove lines 197–199, or guard with `if (isTv && folderClassification.isAllPermanentDelete && contentsClassification.isAllPermanentDelete) { btnCancel.post { btnCancel.requestFocus() } }`.*
 
 ### 🟠 Major
-None.
+- **[RecycleBinDao.kt:23-24, RecycleBinManager.kt:524]** Unescaped SQLite `LIKE` wildcards (`%`, `_`, `\`) in `deleteByTrashPathOrPrefix` — folder names inside `.UFM_Recyclebin` frequently contain `_` or `%`, causing `LIKE` to over-match unrelated DB rows. — *Fix: Add `ESCAPE '\'` to the SQL query and escape `\`, `%`, `_` via `FolderDeleteRuleResolver.escapeSqlLikePattern(value)` (pure Kotlin so it can be unit tested).*
+- **[RecycleBinDao.kt:20-24, RecycleBinManager.kt:509-534, DeleteFlowDialogHelper.kt:387-389]** Unscoped `trashPath` deletion for relative network paths — network entries store relative `.UFM_Recyclebin/<name>` paths with no share ID prefix, so deleting on Share A can wipe an identically named DB row from Share B. — *Fix: Add optional `storageId: String? = null` to `removeEntriesForDeletedTrashPath` and add `storageId`-scoped DAO queries (`deleteByTrashPathForStorage`, `deleteByTrashPathOrPrefixForStorage`). Pass `share.id` from `deleteNetworkItemsWithRules` and resolved `storageId` from `deleteLocalItemsWithRules`.*
+- **[FileBrowserActivity.kt:4478-4568 vs DeleteFlowDialogHelper.kt:261-330]** Duplicated local-delete pipeline and missing per-item `try/catch` in `FileBrowserActivity.performDelete` — an exception on one item aborts the remaining batch and skips `loadDirectory(currentDir)`. — *Fix: Delegate `FileBrowserActivity.performDelete` execution directly to `DeleteFlowDialogHelper.deleteLocalItemsWithRules(this@FileBrowserActivity, filesToDelete)`.*
 
 ### 🟡 Minor
-- **[NetworkBrowserActivity.kt:702-751]** Duplicated `StorageBrowserActivity` missing-share redirect block across 3 branches (missing `shareId`, missing online share, missing network share) — copy-pasted redirect logic increases drift risk when propagating `EXTRA_FROM_FAVORITE_SHORTCUT`. — *Suggested fix: extract a small local helper `redirectToStorageBrowserUnavailable()` inside `onCreate()` (or private method on `NetworkBrowserActivity`) and call it from all 3 branches.*
-- **[LastLocationManager.kt:436-441]** `CreateShortcutActivity` was added to `isRecordableGenericActivity()` (line 283) but omitted from `resolveStartIntent()`'s stale-entry self-heal guard (lines 436–441). — *Suggested fix: add `className == "za.kilowatch.ultimatefilemanager.shortcuts.CreateShortcutActivity"` alongside `FavoriteShortcutActivity` for symmetry.*
+- **[DeleteFlowDialogHelper.kt:293-319]** Missing-file shortcut inside `.UFM_Recyclebin` passes `isDirectory = false` — when an already-deleted item was originally a directory, `file.isDirectory` returns `false`, so nested descendant DB entries are not cleared. — *Fix: Pass `val treatAsDir = wasDir || alreadyMissingInsideTrash` to `removeEntriesForDeletedTrashPath` (safe once `LIKE` escaping and `storageId` scoping are in place).*
+- **[FolderDeleteRulesManager.kt:141-228]** Repeated bypass-partition boilerplate across all 4 `classify*` methods. — *Fix: Extract a private `classifyWithBypass` helper.*
+- **[TwinWindowActivity.kt:1491-1505, 2629-2640]** `refreshFragment` and `onRestored` lack `isAdded` / `!isFinishing && !isDestroyed` guards (stale cached `pane1`/`pane2` references can be detached). — *Fix: Guard `if (fragment == null || !fragment.isAdded) return` in `refreshFragment`, and check `!isFinishing && !isDestroyed` in `onRestored`.*
+- **[FolderDeleteRuleResolverTest.kt:189-218]** Missing unit tests for backslash paths, repeated slashes, trailing slash on child directory inside trash, custom `trashFolderName`, and `escapeSqlLikePattern`. — *Fix: Add those test cases.*
 
 ### 🔵 Suggestions
-- **[LastLocationManager.kt:35-46]** Replace the inline `"favId"` literal inside `isFromFavoriteShortcut()` with a documented `const val LEGACY_EXTRA_FAV_ID = "favId"` constant so the backward-compatibility contract is explicit in one place.
-
-### Verified Non-Issues
-- **`StorageBrowserActivity.onResume()` keeping `EXTRA_FROM_FAVORITE_SHORTCUT` after showing the snackbar:** Intentional — if the user stays on the redirected home screen and backgrounds the app, their previously saved **Last Opened Location** stays intact. Navigating into any folder/storage from the home screen launches a new `Activity` without the extra, automatically resuming normal tracking.
-- **`NetworkBrowserActivity.btnReturnMainMenu` (line 1225):** Explicitly calls `recordStorageBrowser(this)` on user-initiated return to the main menu, matching FR-08.
-- **No flavour/resource/string changes:** All edits are in `app/src/main/java` shared across Google, Amazon, and FOSS flavours.
+- **[app/src/main/res/values/strings.xml:487-488]** Keep `%1$s` placeholder intact when syncing translations via `python -u translate_strings.py verify`.
 
 ## Checklist Coverage
-- **Kotlin Correctness:** Clean (no `!!`, no raw catches, no main-thread blocking). 1 suggestion for constant naming.
-- **Coroutines & Flow:** N/A (no coroutine changes).
-- **XML Views, Layouts & UFMStandard:** N/A (no layout changes).
-- **Android Lifecycle & Architecture:** Clean (relies on `activity.intent` preserved across viewer returns, backgrounding, and process death; no leaks or Fragment Activity casts).
-- **Performance:** Clean (`isFromFavoriteShortcut` is a constant-time boolean + map key lookup).
-- **UFM Conventions, Flavours & R8:** Clean (no new dependencies, icons, tiles, prefs, strings, or R8 rules). 1 minor symmetry fix in `resolveStartIntent()`.
-- **Tests:** Pending `T007` and `T008` (executed immediately after this review).
+- **Kotlin Correctness:** Findings above (Critical + Major).
+- **Coroutines & Flow:** Clean (`CancellationException` rethrown everywhere; IO dispatched properly).
+- **XML Views & UFMStandard:** Clean (reuses existing glass dialog & TV focus selectors).
+- **Lifecycle & Architecture:** Minor finding in `TwinWindowActivity.refreshFragment`.
+- **Flavour Overrides & Strings:** Clean (no overrides in `app/src/foss/res/` or `app/src/tv/res/`; valid XML formatting).
+- **Plain-JUnit Compatibility:** Clean (no `android.*` imports in `FolderDeleteRuleResolver.kt`).
+- **Tests:** Minor gaps noted above.
 
 ## Verdict
-**Approve with minor fixes** — apply the 2 minor fixes and 1 suggestion, then proceed to `T007`–`T009`.
+Needs fixes before running tests/merge — all findings approved for immediate fix by user.

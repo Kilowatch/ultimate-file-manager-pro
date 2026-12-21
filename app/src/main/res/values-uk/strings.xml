@@ -1342,6 +1342,16 @@ DCIM
 \n
 Цю дію не можна скасувати.
 </string>
+    <string name="delete_message_single_item">
+Ви збираєтеся остаточно видалити \"%1$s\".\n
+\n
+Цю дію неможливо скасувати.
+</string>
+    <string name="delete_message_single_folder">
+Ви збираєтеся остаточно видалити \"%1$s\" та весь його вміст.\n
+\n
+Цю дію неможливо скасувати.
+</string>
     <string name="delete_confirm">
 Видалити назавжди
 </string>

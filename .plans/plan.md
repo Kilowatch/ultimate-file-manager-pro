@@ -1,134 +1,237 @@
-# Implementation Plan: Separate Favorite Folder Navigation from Last Opened Location
-
-**Reference:** [GitHub Issue #93](https://github.com/Kilowatch/ultimate-file-manager-pro/issues/93) · [spec.md](file:///F:/Share/UFM/.plans/spec.md)
+# Implementation Plan: Media Gallery (Dedicated Activity & Organize Tile)
 
 ## Goals
-Ensure external Favorite shortcuts (Mobile home screen pinned shortcuts and Android TV home channel cards, including shortcuts already pinned before this change) always open their saved folder path directly without recording, overwriting, or clearing **Last Opened Location** — across the entire Favorite-launched browser session (initial open, subfolder/parent navigation, viewer return, background/resume, and process-death recreation), on both Mobile and Android TV across all store flavours, with no new Settings toggles, backup keys, UI controls, or string changes.
+Implement the approved specification in [spec.md](file:///F:/Share/UFM/.plans/spec.md) incorporating all decisions from [clarifications.md](file:///F:/Share/UFM/.plans/clarifications.md):
+1. Add a single **Media Gallery** tile (`media_gallery_tile`, `isMediaGalleryTile = true`) under the **Organize** section (`MainMenuViewModeManager.CATEGORY_ORGANIZE`) of the Main Menu, registered across all required UFM tile locations.
+2. Create one new dedicated Activity (`MediaGalleryActivity`) with two layouts (`activity_media_gallery.xml` and `activity_media_gallery_tv.xml`), `attachBaseContext`, and `EdgeToEdge.enable(this)`.
+3. Inside `MediaGalleryActivity`, allow switching between **Images** (default), **Videos**, and **Audio**, with two tabs:
+   - **Items Tab** (labeled **Images** / **Videos** / **Audio**): chronological newest-first list or grid grouped under day-level date headers (e.g., `21/12/26`).
+   - **Albums Tab** (**Albums**): folder-based gallery grid (or list) sorted `latestModified DESC` (tie-broken A–Z by folder name), showing rounded cover thumbnail, folder name, and properly pluralized localized item count.
+4. Support **horizontal swipe** between **Items** and **Albums** on Mobile (`ViewPager2`), and D-pad tab navigation on Android TV (no swipe conflict).
+5. Support **direct 1-tap List ↔ Grid toggle** in the header (icon reflects the alternate layout), contextual **header search**, and **album drill-down** with Back returning to the **Albums** tab at preserved scroll position.
+6. Support a **local storage selector** (all mounted local volumes via `StorageManager.storageVolumes` + TV USB mount fallback, with automatic non-indexed filesystem walk fallback when Room has no rows).
+7. Support full **Edit Mode** (contextual selection header with count/Select All, `fabTools`, `FloatingQuickActionBar`, `fabPaste`, and all normal local file operations) honoring `ToolbarIconsPreferenceManager` and refreshing both tabs after mutations.
+8. Keep `StorageAnalyzerActivity`, `FileBrowserActivity`, `FileBrowserFragment`, `TabbedBrowserActivity`, and Twin Window mode completely untouched.
+
+> **Key Constraints & Verified Facts:**
+> - **Zero DB schema migration:** `file_index` already has `folderPath`, `extension`, `lastModified`, `storageId`, and `isDirectory`.
+> - **Zero new third-party dependencies:** Reuses Room, Coil 3, `LocalThumbnailCacheManager`, `FFmpegThumbnailHelper`, `AudioCoverHelper`, `ViewPager2` (AndroidX already in project — verify in `build.gradle.kts` / `libs.versions.toml` during tasks), and `ColorblindPalette`.
+> - **No new SharedPreferences file needed** unless persisting the user's List/Grid toggle across sessions; if persisted, we reuse the existing `"ufm_prefs"` preferences (already backed up via `SettingsBackupManager`).
+> - **Resource flavor sweep verified:** `app/src/foss/res/` and `app/src/tv/res/` contain no overrides for main menu / browser / category layouts or strings.
+
+---
 
 ## Architecture Overview
-Use an **intent-extra isolation marker** carried on external Favorite shortcut launches and checked centrally in `LastLocationManager` and the two standalone browser activities (`FileBrowserActivity` and `NetworkBrowserActivity`):
-
-1. **Backward-compatible detection helper:** `LastLocationManager.isFromFavoriteShortcut(intent)` returns `true` if the `Intent` carries either the new explicit boolean extra `EXTRA_FROM_FAVORITE_SHORTCUT` (`"extra_from_favorite_shortcut"`) **or** the existing `"favId"` extra already embedded in previously pinned Mobile shortcuts and Android TV preview channel cards. Existing pinned shortcuts therefore gain isolation immediately without requiring users to re-pin them.
-2. **Explicit tagging on all external shortcut builders:** Both `FavoriteHomeScreenManager` (`createLaunchIntent`, `createTrampolineIntent`) and `FavoriteShortcutActivity` (`routeNetworkFavorite`, `routeLocalFavorite`) attach `EXTRA_FROM_FAVORITE_SHORTCUT = true` to every browser/trampoline `Intent` they construct. `TvPreviewManager` and `CreateShortcutActivity` already delegate to `FavoriteHomeScreenManager.createLaunchIntent()`, so they inherit the extra automatically.
-3. **Browser session isolation:** `FileBrowserActivity.recordCurrentLocation()` and `NetworkBrowserActivity.recordCurrentLocation()` skip writing to `LastLocationManager` when `LastLocationManager.isFromFavoriteShortcut(intent)` is `true`. Because Android preserves `activity.intent` extras across subfolder navigation, viewer launches/returns, background/resume, and OS process-death recreation, the entire Favorite-launched session stays isolated automatically with zero extra persistent state.
-4. **Trampoline & generic activity exclusion:** `LastLocationManager.isRecordableGenericActivity()` excludes `FavoriteShortcutActivity` (plus `CreateShortcutActivity` and any `Activity` whose `intent` satisfies `isFromFavoriteShortcut(intent)`). `LastLocationManager.resolveStartIntent()` also guards against stale `FavoriteShortcutActivity` entries self-healing to `StorageBrowserActivity`.
-5. **In-app Favorites & explicit exit unchanged:** Neither `StorageBrowserActivity` nor `ManageFavoritesActivity` passes `"favId"` or `EXTRA_FROM_FAVORITE_SHORTCUT` when opening a Favorite from inside the app, so in-app navigation continues updating **Last Opened Location**. When a user taps the main-menu return button (`btnReturnMainMenu` in `NetworkBrowserActivity`) or otherwise enters `StorageBrowserActivity`, normal tracking resumes as specified in FR-08.
-6. **App lock compatibility:** `UfmApplication.onActivityResumed()` launches `SecurityUnlockActivity` (already excluded from `isRecordableGenericActivity()`) before returning early. After unlocking, the underlying Favorite browser resumes with its original `Intent` still carrying the isolation extra, so `recordCurrentLocation()` remains a no-op.
 
 ```mermaid
 flowchart TD
-    A["External Favorite Shortcut<br/>(Mobile Pin / TV Channel Card)"] --> B{"Direct or Trampoline?"}
-    B -->|"Direct (folder/storage)"| C["FileBrowserActivity / NetworkBrowserActivity<br/>extras: EXTRA_FROM_FAVORITE_SHORTCUT=true + favId"]
-    B -->|"Trampoline (file / legacy)"| D["FavoriteShortcutActivity<br/>(excluded from isRecordableGenericActivity)"]
-    D -->|"Folder / File parent"| C
-    D -->|"Error / missing target"| E["FavShortcutErrorSheet -> finish()<br/>(LastLocationManager untouched)"]
-    C -->|"onResume / onPause / navigate"| F{"isFromFavoriteShortcut(intent)?"}
-    F -->|"true"| G["Skip LastLocationManager.record*()"]
-    F -->|"false (normal / in-app Favorite)"| H["Persist Last Opened Location"]
+    MM[StorageBrowserActivity<br/>Organize section: Media Gallery tile] -->|Intent| MGA[MediaGalleryActivity<br/>1 class, 2 layouts]
+
+    MGA --> CAT[Category Switcher<br/>Images · Videos · Audio]
+    MGA --> HDR[Header: Back, Title, Search, 1-Tap List/Grid Toggle]
+    MGA --> TABS[Two Tabs: Category Tab & Albums]
+
+    TABS -->|Mobile: ViewPager2 swipe<br/>TV: D-pad tab switcher| P1[Items Page<br/>MediaItemAdapter<br/>Day-grouped List/Grid]
+    TABS -->|Mobile: ViewPager2 swipe<br/>TV: D-pad tab switcher| P2[Albums Page<br/>MediaAlbumAdapter<br/>Folder Cards Grid/List]
+
+    P2 -->|click album| DRILL[Album Drill-Down Overlay/State<br/>activeAlbumFolderPath != null]
+    DRILL -->|Back| P2
+
+    DAO[(FileIndexDao<br/>Room, no migration)] -->|getFilesByCategory / all storages| P1
+    DAO -->|getCategoryAlbums| P2
+    DAO -->|getFilesByCategoryInFolder| DRILL
+    FS[Non-indexed fallback:<br/>Environment/Storage scan] -.-> P1 & P2 & DRILL
 ```
 
+### Key Architectural Decisions
+1. **Dedicated `MediaGalleryActivity`:** Cleanly isolated from `FileBrowserActivity` / `FileBrowserFragment` / `TabbedBrowserActivity` / `StorageAnalyzerActivity` — zero regression risk to existing browsers.
+2. **One Activity, Two Layouts + `attachBaseContext` + `EdgeToEdge`:**
+   - `activity_media_gallery.xml` (Mobile: 56dp `@color/mobile_glass_header` toolbar, 40dp frosted back button, category chips, underline tab bar, `ViewPager2` hosting the Items and Albums pages, drill-down `RecyclerView`).
+   - `activity_media_gallery_tv.xml` (TV: 72dp `@color/tv_glass_white_10` header, 48dp `@drawable/selector_tv_icon_btn` back/search/toggle buttons, TV category chips & tab buttons with `@drawable/selector_tv_button` + `@color/tv_button_text_selector`, two `RecyclerView`s toggled cleanly without `ViewPager2` horizontal swipe trapping D-pad focus).
+3. **Room SQL Aggregate + Pure-Kotlin Grouper:**
+   - When indexed rows exist in `FileIndexDao`, query `getCategoryAlbums(storageId, filterType)` (or across all primary local `storageId`s) for instant folder aggregation with `COUNT(*)`, `MAX(lastModified)`, and correlated cover path, plus `getFilesByCategory(...)` / `getFilesByCategoryInFolder(...)` for Items & drill-down.
+   - If the index has no rows yet (e.g., first launch before indexing finishes), fall back to a coroutine `Dispatchers.IO` filesystem walk of primary local storage via `MediaAlbumGrouper.groupFiles(...)`.
+   - `MediaAlbumGrouper` is pure Kotlin with zero `android.util.Log` or Android framework imports so plain-JUnit unit tests run cleanly.
+4. **Dedicated Lightweight `MediaItemAdapter`:**
+   - Instead of coupling to the 2,700-line `FileAdapter`, use a focused, fast `MediaItemAdapter` supporting:
+     - `DayHeader` (date string e.g. `21/12/26`) spanning full width in grid mode
+     - List row (thumbnail + filename + date + file size)
+     - Grid cell (rounded square thumbnail, optional video play badge)
+     - Reuses existing Coil 3, `LocalThumbnailCacheManager`, `FFmpegThumbnailHelper`, and `AudioCoverHelper`.
+     - Opens items on tap using the app's existing file/media open intent helper (`FileProvider` / `MediaIntentHelper`).
+5. **Single Main Menu Tile Registration (Organize section):**
+   - Tile ID: `"media_gallery_tile"`, flag `isMediaGalleryTile: Boolean = false` on `StorageItem`.
+   - Categorized under `MainMenuViewModeManager.CATEGORY_ORGANIZE` in `StorageAdapter.kt` (alongside Smart Sort, Bookmark Hub, Storage Analyzer, Recycle Bin).
+   - Registered in all required locations (`StorageBrowserActivity.loadStorageVolumes()`, `StorageBrowserActivity.buildAllKnownTiles()`, `TileOrderManager.isFeatureTile()`, `StorageItem.isHideable`, `StorageAdapter.kt`, `CustomTileActivity.kt`, `EdgeMenuAdapter.kt`, `StorageTileActionHandler.kt`, `strings.xml`).
+   - Icon: reuse existing drawable (e.g. `R.drawable.ic_photo_video`) so we avoid unnecessary new-icon registration overhead; if a new `ic_media_gallery.xml` is preferred during implementation, register it in all 6–7 icon checklist locations.
+
+---
+
 ## Files to Create
-None — all changes are minimal, targeted edits to existing files.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/media/MediaAlbum.kt`
+- **What:** Pure-Kotlin models and grouping/filtering helpers (zero `android.util.Log` / Android imports).
+- **Key details:**
+  - `data class MediaAlbum(val folderPath: String, val folderName: String, val itemCount: Int, val latestModified: Long, val coverPath: String)`
+  - `sealed class MediaListEntry`:
+    - `data class DayHeader(val dateKey: String, val displayDate: String)`
+    - `data class Item(val path: String, val name: String, val size: Long, val lastModified: Long)`
+  - `object MediaAlbumGrouper`:
+    - `resolveDisplayName(folderPath: String, rootPath: String, rootLabel: String): String`
+    - `groupFiles(files: List<File>, rootPath: String, rootLabel: String): List<MediaAlbum>` — groups by parent folder, picks newest `lastModified` as `coverPath`, sorts `latestModified DESC` then `folderName ASC` (case-insensitive).
+    - `filterAlbums(albums: List<MediaAlbum>, query: String): List<MediaAlbum>`
+    - `filterItems(items: List<MediaListEntry.Item>, query: String): List<MediaListEntry.Item>`
+    - `groupItemsByDay(items: List<MediaListEntry.Item>, formatKey: (Long) -> String, formatDisplay: (Long) -> String): List<MediaListEntry>` — sorts newest-first and inserts `DayHeader` before each day group.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/media/MediaAlbumAdapter.kt`
+- **What:** `RecyclerView.Adapter` for folder-based album cards in both **Grid** (default, 3 columns on phone portrait, responsive on tablet/landscape/TV) and **List** modes, on both Mobile and Android TV.
+- **Key details:**
+  - Reuses Coil 3, `LocalThumbnailCacheManager`, `FFmpegThumbnailHelper` (video frames), and `AudioCoverHelper` (audio cover art / clean placeholder).
+  - Localized plurals: `R.plurals.media_album_photos`, `R.plurals.media_album_videos`, `R.plurals.media_album_audio`.
+  - On TV: uses `@drawable/selector_tv_card` (grid) or `@drawable/selector_tv_list_item` (list), `focusable = true`, `ColorblindPalette.focusFillText(context)` dark text/icon tinting on focus, crisp white text unfocused.
+  - Exposes `onAlbumClick: (MediaAlbum) -> Unit`, `onAlbumLongClick: (MediaAlbum) -> Unit`, selection state (`isSelectionMode`, `selectedPaths: Set<String>`, `selectAll()`, `exitSelectionMode()`, `toggleSelection(folderPath)`), and `onTopRowFocusUp: (() -> Unit)?`.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/media/MediaItemAdapter.kt`
+- **What:** `RecyclerView.Adapter` for chronological day-grouped media items in **List** (thumbnail + filename + date + file size) and **Grid** (rounded thumbnail + subtle play badge for videos) modes, for both Mobile and Android TV.
+- **Key details:**
+  - View types: `TYPE_DAY_HEADER = 0` (spans full width in grid mode), `TYPE_LIST_ITEM = 1`, `TYPE_GRID_ITEM = 2`.
+  - Reuses Coil 3, `LocalThumbnailCacheManager`, `FFmpegThumbnailHelper`, `AudioCoverHelper`.
+  - On TV: applies `@drawable/selector_tv_list_item` / `@drawable/selector_tv_card` with `ColorblindPalette` focus text tinting; `DayHeader` is non-focusable.
+  - Exposes `onItemClick: (MediaListEntry.Item) -> Unit`, `onItemLongClick: (MediaListEntry.Item) -> Unit`, selection state (`isSelectionMode`, `selectedPaths: Set<String>`, `selectAll()`, `exitSelectionMode()`, `toggleSelection(path)`), and `onTopRowFocusUp: (() -> Unit)?`.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/media/MediaGalleryActivity.kt`
+- **What:** Single dedicated Activity class hosting the entire **Media Gallery** experience (Mobile + Android TV).
+- **Key details:**
+  - Overrides `attachBaseContext(newBase)` calling `LocaleHelper.wrap(newBase)` (matching `CategoryFilesActivity.kt` L54–56).
+  - Calls `ThemeHelper.applyTheme(this)` and `EdgeToEdge.enable(this)` before `setContentView(...)`, switching between `R.layout.activity_media_gallery` and `R.layout.activity_media_gallery_tv` via `DeviceUtils.isTvDevice(this)`, and applies `WindowInsetsCompat.Type.systemBars()` padding (plus TV overscan margin).
+  - State preserved in `onSaveInstanceState`:
+    - `selectedStoragePath: String` (default: primary local storage root; populated from `StorageManager.storageVolumes` + TV USB fallback paths matching `StorageBrowserActivity`)
+    - `activeCategory` (`IMAGES` default, `VIDEOS`, `AUDIO`)
+    - `activeTab` (`0` = Items, `1` = Albums)
+    - `isGridMode` (`Boolean`: defaults `false` on Items list, `true` on Albums grid — toggled directly with 1 tap)
+    - `activeAlbumFolderPath: String?` & `activeAlbumFolderName: String?`
+    - `searchQuery: String` & `isSearchVisible: Boolean`
+  - **Local Storage Selector:** Dropdown/glass selector card (following `UFMStandard`: Mobile `bg_reindex_option_card` + `popupBackground="@drawable/bg_dropdown_glass"` + `item_dropdown_popup`; TV `selector_tv_button_yellow` + `popupBackground="@color/tv_dialog_background"` + `item_tv_spinner_dropdown`) listing all mounted local storages (Internal Storage, SD card, USB OTG drives). Changing selection reloads both tabs immediately using `FileIndexDao` if indexed or a `Dispatchers.IO` filesystem walk fallback if unindexed.
+  - **Full Edit Mode (`layoutHeaderSelection` / `view_tv_selection_header`, `fabTools`, `FloatingQuickActionBar`, `fabPaste`):**
+    - Long-press (or TV Select/Menu action) enters selection mode on Items, Albums, or opened Album.
+    - While in Edit Mode on Mobile, disables `ViewPager2` horizontal swipe (`viewPager.isUserInputEnabled = false`) so selection never triggers tab switches.
+    - Binds `FloatingQuickActionBar` and `fabTools` using the exact same `ToolbarIconsPreferenceManager` visibility keys and local file action executors used by `FileBrowserActivity` (Copy, Move, Paste, Delete/Recycle Bin, Rename, Batch Rename, Share, Open With, Compress, Vault Encrypt, Favorite, Media Tools, Properties).
+    - On the **Albums** tab, selecting album(s) resolves to the containing folder(s) / matching category files inside them for batch operations.
+    - Every mutating action triggers an in-place refresh of `albumsCache` and current items list (updating counts, cover thumbnails, and removing empty albums).
+  - **Mobile `ViewPager2`:** Lightweight internal `RecyclerView.Adapter` supplying 2 pages (Items `RecyclerView` and Albums `RecyclerView`), synced bi-directionally with the two tab buttons (`tabMediaItems`, `tabMediaAlbums`). Disabled/hidden during album drill-down (`drillDownContainer` visible).
+  - **Android TV:** Uses the two `RecyclerView`s directly without `ViewPager2` so D-pad Left/Right moves cleanly across grid columns and D-pad Up from row 0 returns focus to the active tab button.
+  - **Header 1-tap View Toggle (`btnViewToggle`):** Immediately flips List ↔ Grid for the active view (Items, Albums, or open Album) and updates icon (`ic_view_grid` when in list, `ic_view_list` when in grid) + content description.
+  - **Search (`btnSearchToggle` / `layoutSearchRow` / `edtSearch`):** Live-filters Items by filename on Tab 1, Albums by folder name on Tab 2, or opened album items by filename in drill-down.
+  - **Back handling (`onBackPressedDispatcher`):**
+    1. If Edit Mode is active → exit Edit Mode.
+    2. Else if `activeAlbumFolderPath != null` → close drill-down, restore tab bar, title, and **Albums** tab at saved scroll position.
+    3. Else if `isSearchVisible || searchQuery.isNotEmpty()` → close/clear search.
+    4. Else → `finish()`.
+  - **Opening items:** Uses existing `MediaIntentHelper` / `FileProvider` flow (same as `CategoryFilesActivity`).
+  - **Data loading:** Coroutine on `lifecycleScope` (`Dispatchers.IO`):
+    - Checks `FileIndexDao` for indexed local storage rows; loads items via `getFilesByCategory(...)` / `getFilesByCategoryInFolder(...)` and albums via `getCategoryAlbums(...)`.
+    - Falls back to local storage directory walk (excluding `.UFM_Recyclebin`, honoring hidden-files preference) if index is empty.
+    - Never re-scans storage when switching between Items and Albums tabs.
+
+### Layouts (Mobile & TV Pairs)
+- `app/src/main/res/layout/activity_media_gallery.xml` — Mobile layout (56dp `@color/mobile_glass_header` toolbar, 40dp frosted back button, Search & 1-tap List/Grid toggle, search row, category selector chips **Images / Videos / Audio**, two underline tabs, `ViewPager2` for swipeable Items & Albums, drill-down `RecyclerView`, loading/empty states, fading vertical scrollbars).
+- `app/src/main/res/layout/activity_media_gallery_tv.xml` — TV layout (72dp `@color/tv_glass_white_10` header, 48dp `@drawable/selector_tv_icon_btn` buttons, category chips & tab buttons using `@drawable/selector_tv_button` + `@color/tv_button_text_selector` with visible selected-unfocused & yellow focused states, direct `recyclerItems` / `recyclerAlbums` / `recyclerDrillDown` containers with `scrollbars="vertical"` and `fadeScrollbars="true"`).
+- `app/src/main/res/layout/item_media_album_grid.xml` & `item_media_album_grid_tv.xml` — Rounded square cover thumbnail, single-line ellipsized folder name, localized count.
+- `app/src/main/res/layout/item_media_album_list.xml` & `item_media_album_list_tv.xml` — List row thumbnail, folder name, count, chevron.
+- `app/src/main/res/layout/item_media_item_list.xml` & `item_media_item_list_tv.xml` — Chronological item row (thumbnail, filename, date, file size).
+- `app/src/main/res/layout/item_media_item_grid.xml` & `item_media_item_grid_tv.xml` — Rounded square item tile with optional play badge for Videos.
+- `app/src/main/res/layout/item_media_day_header.xml` & `item_media_day_header_tv.xml` — Minimal day-level section header (`21/12/26`).
+
+### `app/src/test/java/za/kilowatch/ultimatefilemanager/storage/media/MediaAlbumGrouperTest.kt`
+- **What:** Plain-JUnit unit tests verifying:
+  - `groupFiles` groups by parent directory, uses `rootLabel` for root-level files, selects newest `lastModified` as `coverPath`, sorts `latestModified DESC` with alphabetical A–Z tie-break.
+  - `filterAlbums` and `filterItems` perform case-insensitive substring matching and return full list for blank query.
+  - `groupItemsByDay` sorts newest-first and inserts `DayHeader` boundaries correctly.
+
+---
 
 ## Files to Modify
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/LastLocationManager.kt` — Central marker, detection helper, and trampoline exclusions
-- **What:** Add the isolation extra constant, detection helper, and exclude Favorite shortcut trampoline/creation activities from generic activity recording and restoration.
-- **Key details:**
-  - Add constant:
-    ```kotlin
-    const val EXTRA_FROM_FAVORITE_SHORTCUT = "extra_from_favorite_shortcut"
-    ```
-  - Add helper:
-    ```kotlin
-    fun isFromFavoriteShortcut(intent: Intent?): Boolean {
-        if (intent == null) return false
-        return intent.getBooleanExtra(EXTRA_FROM_FAVORITE_SHORTCUT, false) ||
-            intent.hasExtra("favId")
-    }
-    ```
-  - In `onActivityResumed(activity)` (lines 195–201):
-    - Skip calling `recordStorageBrowser(context)` when `isFromFavoriteShortcut(activity.intent)` is `true` (so broken-Favorite redirects to `StorageBrowserActivity` leave **Last Opened Location** intact).
-  - In `isRecordableGenericActivity(activity)` (lines 226–289):
-    - Return `false` if `isFromFavoriteShortcut(activity.intent)` is `true`.
-    - Add `className == "za.kilowatch.ultimatefilemanager.shortcuts.FavoriteShortcutActivity"` and `className == "za.kilowatch.ultimatefilemanager.shortcuts.CreateShortcutActivity"` to the exclusion list (lines 264–286).
-  - In `resolveStartIntent(context)` generic activity guard (lines 413–421):
-    - Add `className == "za.kilowatch.ultimatefilemanager.shortcuts.FavoriteShortcutActivity"` so any hypothetical stale entry self-heals to `StorageBrowserActivity`.
+### `app/src/main/AndroidManifest.xml`
+- **What:** Register `MediaGalleryActivity` (matching `CategoryFilesActivity` attributes: `exported="false"`, `configChanges` for orientation/screenSize).
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/shortcuts/FavoriteHomeScreenManager.kt` — Tag all generated shortcut launch intents
-- **What:** Attach `EXTRA_FROM_FAVORITE_SHORTCUT = true` to every `Intent` returned by `createLaunchIntent()` and `createTrampolineIntent()`.
-- **Key details:**
-  - `createLaunchIntent()` (lines 48–111): add `putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)` in all 3 direct branches:
-    - Network folder (`NetworkBrowserActivity`, line 69)
-    - Local SAF/`content://` (`FileBrowserActivity`, line 86)
-    - Local directory/storage tile (`FileBrowserActivity`, line 103)
-  - `createTrampolineIntent()` (lines 116–128): add `putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)` at line 125.
-  - Note: `TvPreviewManager.addProgram()` (line 157), `TvPreviewManager.reconcileTv()` (line 300), and `CreateShortcutActivity.returnShortcutResult()` (line 115) all call `createLaunchIntent()`, so they inherit the extra automatically.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/FileIndexDao.kt`
+- **What:** Add read-only Room queries (zero schema migration) supporting category listing, folder-based album aggregation, and album drill-down:
+  - `data class MediaAlbumRow(val folderPath: String, val itemCount: Int, val latestModified: Long, val coverPath: String)`
+  - `suspend fun getCategoryAlbums(storageId: String, filterType: Int, includeHidden: Boolean): List<MediaAlbumRow>` — groups by `folderPath`, excludes `.UFM_Recyclebin`, optionally excludes hidden dot-segments (`'/%/.%'` / `'.%'`), returns `COUNT(*)`, `MAX(lastModified)`, and correlated newest `path` as `coverPath`, ordered by `latestModified DESC, folderPath ASC`.
+  - `suspend fun getFilesByCategoryInFolder(storageId: String, filterType: Int, folderPath: String, limit: Int, offset: Int): List<FileIndex>` — newest-first items in a single album folder.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/shortcuts/FavoriteShortcutActivity.kt` — Tag all routed browser intents
-- **What:** Attach `EXTRA_FROM_FAVORITE_SHORTCUT = true` to every `FileBrowserActivity` and `NetworkBrowserActivity` `Intent` launched by the trampoline.
-- **Key details:**
-  - `routeNetworkFavorite()` (lines 98–148): add `putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)` in both the folder branch (line 117) and the file-parent branch (line 144).
-  - `routeLocalFavorite()` (lines 156–190): add `putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)` in both the SAF/`content://` branch (line 163) and the local directory/storage branch (line 185).
-  - Also pass `putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)`? No — wait: for `isManageFavorites` (line 48), opening Manage Favorites is a management screen, NOT a favorite folder shortcut session; leaving it untagged is appropriate and matches the spec.
+### Main Menu Tile Registration (Organize Section)
+1. **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageItem.kt`**
+   - Add `val isMediaGalleryTile: Boolean = false` and include it in `isHideable` (around L111–112) and the non-volume check (around L126–128).
+2. **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TileOrderManager.kt`**
+   - Add `item.isMediaGalleryTile` to `isFeatureTile()` (around L47–49).
+3. **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageAdapter.kt`**
+   - Add `item.isMediaGalleryTile` to the feature-tile check (L141–143), assign it to `MainMenuViewModeManager.CATEGORY_ORGANIZE` (L158–160), and add its subtitle mapping (L1852–1867).
+4. **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageBrowserActivity.kt`**
+   - Add `media_gallery_tile` to `buildAllKnownTiles()` (around L597–600) and `loadStorageVolumes()` (around L5481–5509).
+   - Add subtitle case (around L2764–2766) and click handler launching `Intent(this, MediaGalleryActivity::class.java)` (around L3066–3135).
+   - Exclude from standard drive actions (L2921).
+5. **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/CustomTileActivity.kt`** & **`EdgeMenuAdapter.kt`** & **`StorageTileActionHandler.kt`**
+   - Add `item.isMediaGalleryTile` subtitle/launch handling so custom tiles and edge menu support the tile seamlessly.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserActivity.kt` — Skip recording during isolated Favorite sessions
-- **What:** Guard `recordCurrentLocation()` (lines 923–943) so Favorite-shortcut sessions never write to `LastLocationManager`.
-- **Key details:**
-  - Compute `val isFavoriteShortcut = LastLocationManager.isFromFavoriteShortcut(intent)`.
-  - Change line 931 from `if (!isAnyPicker && ::rootPath.isInitialized && ::currentDir.isInitialized)` to `if (!isAnyPicker && !isFavoriteShortcut && ::rootPath.isInitialized && ::currentDir.isInitialized)`.
-  - This covers all 3 invocation paths: `LastLocationManager.onActivityResumed()` (`UfmApplication.kt:445`), `FileBrowserActivity.onPause()` (line 920), and directory navigation (line 5767).
+### `app/src/main/res/values/strings.xml`
+- **What:** Add translatable strings and plurals (no hardcoded English strings in Kotlin):
+  - `media_gallery_title` — `"Media Gallery"`
+  - `media_gallery_subtitle` — `"Photos, videos & audio by date or album"`
+  - `media_tab_albums` — `"Albums"`
+  - `media_albums_empty` — `"No albums found"`
+  - `media_albums_search_empty` — `"No albums match your search"`
+  - `media_items_empty_images` / `media_items_empty_videos` / `media_items_empty_audio`
+  - `media_items_search_empty` — `"No items match your search"`
+  - `media_search_hint` — `"Search files or albums"`
+  - `plurals/media_album_photos` — `one`: `"%d photo"`, `other`: `"%d photos"`
+  - `plurals/media_album_videos` — `one`: `"%d video"`, `other`: `"%d videos"`
+  - `plurals/media_album_audio` — `one`: `"%d audio file"`, `other`: `"%d audio files"`
+  - `content_desc_media_view_grid`, `content_desc_media_view_list`
+- **Post-change rule:** Final implementation task runs `python -u translate_strings.py verify`.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserActivity.kt` — Skip recording during isolated Favorite sessions
-- **What:** Guard `recordCurrentLocation()` (lines 834–852) so Favorite-shortcut sessions never write to `LastLocationManager`.
-- **Key details:**
-  - Compute `val isFavoriteShortcut = za.kilowatch.ultimatefilemanager.storage.LastLocationManager.isFromFavoriteShortcut(intent)`.
-  - Change line 839 from `if (!isAnyPicker && ::share.isInitialized)` to `if (!isAnyPicker && !isFavoriteShortcut && ::share.isInitialized)`.
-  - This covers `LastLocationManager.onActivityResumed()` (`UfmApplication.kt:445`) and `NetworkBrowserActivity.onPause()` (line 831).
-  - Line 1214 (`btnReturnMainMenu`) explicitly calls `recordStorageBrowser(this)` when the user exits to the main menu, which intentionally resumes normal tracking per FR-08.
-  - Missing/deleted share redirects (lines 702–705, 721–724, 739–742): when `LastLocationManager.isFromFavoriteShortcut(intent)` is `true`, also attach `putExtra(LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT, true)` to the `StorageBrowserActivity` redirect `Intent` so displaying the unavailable-storage snackbar does not overwrite **Last Opened Location**.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageBrowserActivity.kt` — Preserve Last Opened Location on broken-Favorite redirects
-- **What:** Guard `recordStorageBrowser(this)` in `onResume()` (lines 1497–1499) when launched via a broken-Favorite redirect.
-- **Key details:**
-  - Change `if (!isAnyPickerActive)` to `if (!isAnyPickerActive && !za.kilowatch.ultimatefilemanager.storage.LastLocationManager.isFromFavoriteShortcut(intent))`.
-  - Normal launches and explicit returns to the main menu do not carry the extra and continue recording `STORAGE_BROWSER` normally.
-
-### `app/src/test/java/za/kilowatch/ultimatefilemanager/storage/LastLocationManagerTest.kt` — Unit tests for Favorite shortcut isolation
-- **What:** Add Robolectric unit tests verifying the new detection helper, trampoline exclusions, and shortcut intent tagging.
-- **Key details:**
-  - `testIsFromFavoriteShortcutDetectsNewExtraAndLegacyFavId()`: verifies `EXTRA_FROM_FAVORITE_SHORTCUT = true`, legacy `"favId"` extra alone, normal `Intent()` (`false`), and `null` (`false`).
-  - `testIsRecordableGenericActivityExcludesFavoriteShortcuts()`: verifies `FavoriteShortcutActivity`, `CreateShortcutActivity`, and a `SettingsActivity` with `EXTRA_FROM_FAVORITE_SHORTCUT = true` or `"favId"` all return `false`.
-  - `testStaleFavoriteShortcutActivitySelfHealsToStorageBrowser()`: verifies a stored `GENERIC_ACTIVITY` pointing to `FavoriteShortcutActivity` resolves to `StorageBrowserActivity` and self-heals prefs.
-  - `testFavoriteHomeScreenManagerTagsLaunchIntents()`: verifies `createLaunchIntent()` (local folder, SAF, network folder) and `createTrampolineIntent()` all include `EXTRA_FROM_FAVORITE_SHORTCUT == true`.
-
-### `CHANGELOG.md` — Unreleased entry (during `/implement`, no version bump)
-- **What:** Add a single `### Fixed` / `### Changed` entry under the current top version header noting that external Favorite shortcuts (Mobile pinned shortcuts and Android TV home channel cards) no longer overwrite **Last Opened Location**.
+---
 
 ## Data Model
-No new SharedPreferences keys, database tables, Room migrations, or backup/restore entries. Only one in-memory `Intent` boolean extra constant: `LastLocationManager.EXTRA_FROM_FAVORITE_SHORTCUT = "extra_from_favorite_shortcut"`.
+No Room database schema change (`version` unchanged).
+
+| Type | Location | Fields |
+|------|----------|--------|
+| `MediaAlbum` | `storage/media/MediaAlbum.kt` | `folderPath: String`, `folderName: String`, `itemCount: Int`, `latestModified: Long`, `coverPath: String` |
+| `MediaListEntry.DayHeader` | `storage/media/MediaAlbum.kt` | `dateKey: String`, `displayDate: String` |
+| `MediaListEntry.Item` | `storage/media/MediaAlbum.kt` | `path: String`, `name: String`, `size: Long`, `lastModified: Long` |
+| `MediaAlbumRow` | `indexing/FileIndexDao.kt` | `folderPath: String`, `itemCount: Int`, `latestModified: Long`, `coverPath: String` |
+
+---
 
 ## Dependencies
-None — no new libraries or dependencies required.
+No new third-party dependencies required. Reuses existing Room, Coil 3, `LocalThumbnailCacheManager`, `FFmpegThumbnailHelper`, `AudioCoverHelper`, `ColorblindPalette`, `ViewPager2`, and Material 3 components.
+
+---
 
 ## Test Plan
-- **Automated (Robolectric):**
-  - Run `./gradlew testGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.storage.LastLocationManagerTest"` (and run existing `FavoriteItemTest` / `FavoritesManagerProtocolTest` if desired).
-  - Verify all existing tests pass and all 4 new Favorite-isolation tests pass.
-- **Manual Verification:**
-  1. **Mobile — Local Favorite shortcut:** Set startup screen to **Last Opened Location**, browse to `Folder A`, launch a pinned Favorite shortcut for `Folder B`, navigate into `Folder B/Subfolder`, background/close, then launch UFM from the app launcher icon → opens `Folder A`.
-  2. **Mobile — Legacy pre-existing shortcut:** Tap a shortcut pinned before this update (which only carries `favId`) → opens the Favorite folder and leaves `Folder A` intact.
-  3. **Mobile — Network/Cloud/SAF Favorite shortcut:** Repeat step 1 with an SMB/cloud/SAF Favorite shortcut → opens the saved path and leaves `Folder A` intact.
-  4. **Mobile — Viewer round-trip & process death:** From inside a Favorite-launched session, open an image/video/document, return to the folder, background the app (simulate process kill if possible), resume from Recents → stays isolated; launching via launcher icon still opens `Folder A`.
-  5. **Mobile — Broken Favorite shortcut:** Delete or unmount a Favorite's target folder and tap its shortcut → error sheet appears and `Folder A` remains saved.
-  6. **Mobile — App Lock enabled:** With app lock on, tap a Favorite shortcut, unlock → opens the Favorite folder and leaves `Folder A` intact.
-  7. **Android TV — Preview channel card:** Set startup screen to **Last Opened Location**, browse to `Folder A`, open a Favorite card from the Android TV home channel → opens the Favorite folder without overwriting `Folder A`.
-  8. **In-app Favorites (control case):** Open a Favorite from the main menu tile or Manage Favorites inside UFM → **does** update **Last Opened Location** normally.
-  9. **Exit to Main Menu:** From an isolated Favorite session, tap Return to Main Menu → normal **Last Opened Location** tracking resumes.
+- **Unit Tests (`MediaAlbumGrouperTest`):**
+  - Folder grouping, root-level fallback name, `coverPath` picks newest `lastModified`, `latestModified DESC` + A–Z tie-break ordering.
+  - Case-insensitive search filtering for both albums and items.
+  - Day-level grouping headers inserted cleanly newest-first.
+- **On-Device Manual Verification (Mobile & Android TV):**
+  - Verify **Media Gallery** tile appears under **Organize** on the Main Menu, is hideable/reorderable, and works inside a custom tile.
+  - Verify **Images**, **Videos**, and **Audio** category switcher updates both tabs accurately.
+  - Verify **Items** tab day headers (`21/12/26`, etc.), list metadata (thumbnail, name, date, size), and grid layout.
+  - Verify **Albums** tab cover thumbnails, ellipsized folder names, `latestModified DESC` sorting, and singular/plural counts.
+  - Verify mobile horizontal swipe between **Items** and **Albums**.
+  - Verify album drill-down opens filtered items and Back returns to **Albums** at preserved scroll position.
+  - Verify 1-tap List ↔ Grid toggle updates layout and icon immediately on both tabs and inside drill-down.
+  - Verify search filters items on Tab 1, albums on Tab 2, and items inside an opened album.
+  - Verify Android TV Focused (yellow highlight + dark text/icons), Selected/Checked unfocused (active category & active tab clearly highlighted), and Unfocused (frosted glass + crisp white text/icons) compliance, including with Colorblind Palette enabled.
+  - Verify `StorageAnalyzerActivity`, `FileBrowserActivity`, `FileBrowserFragment`, `TabbedBrowserActivity`, and Twin Window mode are completely unaffected.
+
+---
 
 ## Risks & Mitigations
-- **Already-pinned shortcuts lack the new boolean extra** → Mitigated by `LastLocationManager.isFromFavoriteShortcut()` checking `intent.hasExtra("favId")` as well as `EXTRA_FROM_FAVORITE_SHORTCUT`.
-- **In-app Favorite accidentally passing `"favId"`** → Verified via codebase search: only `FavoriteHomeScreenManager`, `FavoriteShortcutActivity`, `FileBrowserActivity:622`, and `NetworkBrowserActivity:8802` reference `"favId"` as an `Intent` extra. `StorageBrowserActivity:4999` only uses a local variable named `favId` when saving a favorite.
-- **Process death / OS activity recreation losing isolation flag** → Mitigated because Android automatically persists and restores `activity.intent` extras across configuration changes and process-death recreation (no separate field or `onSaveInstanceState` needed).
-- **Android TV preview channel cards holding stale `intentUri` without the new extra** → Mitigated both immediately via `hasExtra("favId")` and automatically on next reconciliation via `TvPreviewManager.reconcileTv()` (line 300), which updates `COLUMN_INTENT_URI` from `createLaunchIntent()`.
-- **No flavour/resource override risk** → No XML layouts, drawables, or strings are modified; all changes are in `app/src/main/java` (shared across Google, Amazon, and FOSS flavours) and unit tests.
+- **SQL `GROUP BY` cover-path ambiguity in SQLite:** Use a correlated subquery `(SELECT path FROM file_index f2 WHERE ... AND f2.folderPath = f1.folderPath ORDER BY f2.lastModified DESC LIMIT 1)` for `coverPath` so the cover thumbnail is deterministically the newest item in each album.
+- **Hidden files / `.nomedia` consistency:** Respect the app's existing hidden-files preference in both the indexed query and the non-indexed fallback walk.
+- **Empty index on fresh install:** Gracefully fall back to a `Dispatchers.IO` filesystem walk (excluding `.UFM_Recyclebin`) when Room returns zero indexed rows for local storage.
+- **Android TV `ViewPager2` focus trap:** Avoid `ViewPager2` in `activity_media_gallery_tv.xml` altogether; use direct `RecyclerView` visibility swapping with explicit focus-up handoff to the tab bar.
+- **Translation drift:** Run `python -u translate_strings.py verify` as the final implementation task.

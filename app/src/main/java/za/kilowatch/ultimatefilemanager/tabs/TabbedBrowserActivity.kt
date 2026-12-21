@@ -2327,6 +2327,7 @@ class TabbedBrowserActivity : AppCompatActivity(),
             classification = folderClassification,
             folderCount = folderCount,
             fileCount = fileCount,
+            singleItemName = if (files.size == 1) files.first().name else null,
             onConfirm = { executeTabbedLocalDelete(fragment, files) }
         )
     }
@@ -2431,6 +2432,7 @@ class TabbedBrowserActivity : AppCompatActivity(),
             classification = folderClassification,
             folderCount = folderCount,
             fileCount = fileCount,
+            singleItemName = if (files.size == 1) files.first().name else null,
             onConfirm = { executeTabbedNetworkDelete(fragment, share, files) }
         )
     }

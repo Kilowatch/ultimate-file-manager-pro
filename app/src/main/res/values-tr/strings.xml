@@ -1342,6 +1342,16 @@ Bu işlem geri alınamaz.
 \n
 Bu işlem geri alınamaz.
 </string>
+    <string name="delete_message_single_item">
+\"%1$s\" ifadesini kalıcı olarak silmek üzeresiniz.\n
+\n
+Bu işlem geri alınamaz.
+</string>
+    <string name="delete_message_single_folder">
+\"%1$s\" ve tüm içeriğini kalıcı olarak silmek üzeresiniz.\n
+\n
+Bu işlem geri alınamaz.
+</string>
     <string name="delete_confirm">
 Sonsuza Kadar Sil
 </string>

@@ -1294,6 +1294,16 @@ U staat op het punt %1$d bestand(en) definitief te verwijderen.\n
 \n
 Deze actie kan niet ongedaan worden gemaakt.
 </string>
+    <string name="delete_message_single_item">
+U staat op het punt \"%1$s\" definitief te verwijderen.\n
+\n
+Deze actie kan niet ongedaan worden gemaakt.
+</string>
+    <string name="delete_message_single_folder">
+U staat op het punt \"%1$s\" en de volledige inhoud ervan definitief te verwijderen.\n
+\n
+Deze actie kan niet ongedaan worden gemaakt.
+</string>
     <string name="delete_confirm">
 Voor altijd verwijderen
 </string>

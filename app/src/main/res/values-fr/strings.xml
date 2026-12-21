@@ -1342,6 +1342,16 @@ Vous êtes sur le point de supprimer définitivement %1$d fichier(s).\n
 \n
 Cette action est irréversible.
 </string>
+    <string name="delete_message_single_item">
+Vous êtes sur le point de supprimer définitivement \"%1$s\".\n
+\n
+Cette action est irréversible.
+</string>
+    <string name="delete_message_single_folder">
+Vous êtes sur le point de supprimer définitivement \"%1$s\" et tout son contenu.\n
+\n
+Cette action est irréversible.
+</string>
     <string name="delete_confirm">
 Supprimer pour toujours
 </string>

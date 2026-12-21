@@ -1342,6 +1342,16 @@ Estás a punto de eliminar permanentemente %1$d archivo(s).\n
 \n
 Esta acción no se puede deshacer.
 </string>
+    <string name="delete_message_single_item">
+Estás a punto de eliminar permanentemente \"%1$s\".\n
+\n
+Esta acción no se puede deshacer.
+</string>
+    <string name="delete_message_single_folder">
+Estás a punto de eliminar permanentemente \"%1$s\" y todo su contenido.\n
+\n
+Esta acción no se puede deshacer.
+</string>
     <string name="delete_confirm">
 Eliminar para siempre
 </string>

@@ -185,4 +185,56 @@ class FolderDeleteRuleResolverTest {
         assertEquals(FolderDeleteBehavior.PERMANENT_DELETE, inherited.effectiveBehavior)
         assertEquals(DeleteRuleSource.INHERITED_FOLDER, inherited.source)
     }
+
+    @Test
+    fun isInsideTrashFolderMatchesDirectAndNestedChildrenOnly() {
+        assertTrue(FolderDeleteRuleResolver.isInsideTrashFolder("/storage/emulated/0/.UFM_Recyclebin/photo_123.jpg"))
+        assertTrue(FolderDeleteRuleResolver.isInsideTrashFolder("/storage/emulated/0/.UFM_Recyclebin/sub/deep/file.txt"))
+        assertTrue(FolderDeleteRuleResolver.isInsideTrashFolder("/storage/emulated/0/.ufm_recyclebin/OLD.TXT"))
+        assertTrue(FolderDeleteRuleResolver.isInsideTrashFolder(".UFM_Recyclebin/remote_file.pdf"))
+
+        // Root trash folder itself is excluded (out of scope)
+        assertFalse(FolderDeleteRuleResolver.isInsideTrashFolder("/storage/emulated/0/.UFM_Recyclebin"))
+        assertFalse(FolderDeleteRuleResolver.isInsideTrashFolder("/storage/emulated/0/.UFM_Recyclebin/"))
+        assertFalse(FolderDeleteRuleResolver.isInsideTrashFolder(".UFM_Recyclebin"))
+
+        // Substring lookalikes must not match
+        assertFalse(FolderDeleteRuleResolver.isInsideTrashFolder("/storage/emulated/0/My.UFM_Recyclebin_Backup/file.txt"))
+        assertFalse(FolderDeleteRuleResolver.isInsideTrashFolder("/storage/emulated/0/.UFM_Recyclebin_old/file.txt"))
+        assertFalse(FolderDeleteRuleResolver.isInsideTrashFolder("/storage/emulated/0/Downloads/file.txt"))
+        assertFalse(FolderDeleteRuleResolver.isInsideTrashFolder("/"))
+    }
+
+    @Test
+    fun isTrashFolderOrInsideMatchesRootAndDescendantsOnly() {
+        assertTrue(FolderDeleteRuleResolver.isTrashFolderOrInside("/storage/emulated/0/.UFM_Recyclebin"))
+        assertTrue(FolderDeleteRuleResolver.isTrashFolderOrInside("/storage/emulated/0/.UFM_Recyclebin/sub"))
+        assertTrue(FolderDeleteRuleResolver.isTrashFolderOrInside(".UFM_Recyclebin"))
+        assertTrue(FolderDeleteRuleResolver.isTrashFolderOrInside("/storage/emulated/0/.ufm_recyclebin/nested/dir"))
+
+        assertFalse(FolderDeleteRuleResolver.isTrashFolderOrInside("/storage/emulated/0/My.UFM_Recyclebin_Backup"))
+        assertFalse(FolderDeleteRuleResolver.isTrashFolderOrInside("/storage/emulated/0/My.UFM_Recyclebin_Backup/sub"))
+        assertFalse(FolderDeleteRuleResolver.isTrashFolderOrInside("/storage/emulated/0/Downloads"))
+    }
+
+    @Test
+    fun isInsideTrashFolderHandlesBackslashesRepeatedSlashesTrailingAndCustomName() {
+        assertTrue(FolderDeleteRuleResolver.isInsideTrashFolder("\\.UFM_Recyclebin\\file.txt"))
+        assertTrue(FolderDeleteRuleResolver.isInsideTrashFolder("//storage//emulated//0//.UFM_Recyclebin//file.txt"))
+        assertTrue(FolderDeleteRuleResolver.isInsideTrashFolder("/storage/emulated/0/.UFM_Recyclebin/sub/"))
+        assertTrue(FolderDeleteRuleResolver.isInsideTrashFolder("/storage/.CustomTrash/item", trashFolderName = ".CustomTrash"))
+        assertFalse(FolderDeleteRuleResolver.isInsideTrashFolder("/storage/.UFM_Recyclebin/item", trashFolderName = ".CustomTrash"))
+    }
+
+    @Test
+    fun escapeSqlLikePatternEscapesBackslashPercentAndUnderscore() {
+        assertEquals(
+            "a\\\\b\\%c\\_d",
+            FolderDeleteRuleResolver.escapeSqlLikePattern("a\\b%c_d")
+        )
+        assertEquals(
+            "/storage/emulated/0/.UFM\\_Recyclebin/100\\%\\_backup",
+            FolderDeleteRuleResolver.escapeSqlLikePattern("/storage/emulated/0/.UFM_Recyclebin/100%_backup")
+        )
+    }
 }

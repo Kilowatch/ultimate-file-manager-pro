@@ -1339,6 +1339,16 @@ Sie sind dabei, %1$d Dateien endgültig zu löschen.\n
 \n
 Diese Aktion kann nicht rückgängig gemacht werden.
 </string>
+    <string name="delete_message_single_item">
+Sie sind dabei, „%1$s“ dauerhaft zu löschen.\n
+\n
+Diese Aktion kann nicht rückgängig gemacht werden.
+</string>
+    <string name="delete_message_single_folder">
+Sie sind dabei, „%1$s“ und seinen gesamten Inhalt endgültig zu löschen.\n
+\n
+Diese Aktion kann nicht rückgängig gemacht werden.
+</string>
     <string name="delete_confirm">
 Endgültig löschen
 </string>

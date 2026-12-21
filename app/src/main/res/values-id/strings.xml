@@ -1342,6 +1342,16 @@ Anda akan menghapus permanen %1$d file.\n
 \n
 Tindakan ini tidak dapat dibatalkan.
 </string>
+    <string name="delete_message_single_item">
+Anda akan menghapus \"%1$s\" secara permanen.\n
+\n
+Tindakan ini tidak dapat diurungkan.
+</string>
+    <string name="delete_message_single_folder">
+Anda akan menghapus \"%1$s\" dan seluruh kontennya secara permanen.\n
+\n
+Tindakan ini tidak dapat diurungkan.
+</string>
     <string name="delete_confirm">
 Hapus Selamanya
 </string>

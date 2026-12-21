@@ -522,6 +522,16 @@ Adres IP: %1$s
     <string name="delete_message_mixed">Zamierzasz trwale usunąć %1$d folder(ów) i %2$d plik(ów).\n\nTej operacji nie można cofnąć.</string>
     <string name="delete_message_folders">Zamierzasz trwale usunąć %1$d folder(ów) wraz z całą zawartością.\n\nTej operacji nie można cofnąć.</string>
     <string name="delete_message_files">Zamierzasz trwale usunąć %1$d plik(ów).\n\nTej operacji nie można cofnąć.</string>
+    <string name="delete_message_single_item">
+Zamierzasz trwale usunąć „%1$s”.\n
+\n
+Tej czynności nie można cofnąć.
+</string>
+    <string name="delete_message_single_folder">
+Zamierzasz trwale usunąć plik „%1$s” i całą jego zawartość.\n
+\n
+Tej czynności nie można cofnąć.
+</string>
     <string name="delete_confirm">Usuń na zawsze</string>
     <string name="delete_cancel">Anuluj</string>
     <string name="adb_required_title">Wymagane ADB</string>

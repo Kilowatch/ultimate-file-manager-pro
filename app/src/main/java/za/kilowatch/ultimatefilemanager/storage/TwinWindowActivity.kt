@@ -1407,6 +1407,7 @@ class TwinWindowActivity : AppCompatActivity() {
                 classification = folderClassification,
                 folderCount = netFiles.count { it.isDirectory },
                 fileCount = netFiles.count { !it.isDirectory },
+                singleItemName = if (netFiles.size == 1) netFiles.first().name else null,
                 onConfirm = { performDelete(netFiles, source) }
             )
             return
@@ -1449,6 +1450,7 @@ class TwinWindowActivity : AppCompatActivity() {
                 classification = folderClassification,
                 folderCount = localFiles.count { it.isDirectory },
                 fileCount = localFiles.count { !it.isDirectory },
+                singleItemName = if (localFiles.size == 1) localFiles.first().name else null,
                 onConfirm = { performDelete(localFiles, source) }
             )
         }
@@ -1487,7 +1489,8 @@ class TwinWindowActivity : AppCompatActivity() {
                 }
 
                 withContext(Dispatchers.Main) {
-                    refreshFragment(source)
+                    refreshFragment(getPane1())
+                    refreshFragment(getPane2())
                     val msg = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
                         .formatSummaryMessage(this@TwinWindowActivity, summary)
                     if (summary.movedTrashIds.isNotEmpty()) {
@@ -1496,7 +1499,12 @@ class TwinWindowActivity : AppCompatActivity() {
                             lifecycleOwner = this@TwinWindowActivity,
                             movedIds = summary.movedTrashIds,
                             message = msg,
-                            onRestored = { refreshFragment(source) }
+                            onRestored = {
+                                if (!isFinishing && !isDestroyed) {
+                                    refreshFragment(getPane1())
+                                    refreshFragment(getPane2())
+                                }
+                            }
                         )
                     } else {
                         showPremiumSnackbar(msg)
@@ -2621,6 +2629,7 @@ class TwinWindowActivity : AppCompatActivity() {
     }
 
     private fun refreshFragment(fragment: Fragment?) {
+        if (fragment == null || !fragment.isAdded) return
         if (fragment is FileBrowserFragment) fragment.refresh()
         else if (fragment is NetworkBrowserFragment) fragment.loadDirectory()
     }
