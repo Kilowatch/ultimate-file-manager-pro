@@ -1,29 +1,13 @@
-# Task List: One-Time Permanent Delete Toggle in Recycle Bin Confirmation Dialog
-
-## Setup
-- [x] [T001] [P] Add `delete_permanently_checkbox` (`"Delete permanently"`) string resource to `app/src/main/res/values/strings.xml` — required by both dialog layouts before helper/UI edits. (No existing strings are modified.)
-- [x] [T002] Verify no resource overrides exist for `dialog_file_delete_confirm.xml` or `dialog_file_delete_confirm_tv.xml` across `app/src/*/res/` (`foss`, `tv`, `amazon`, `google`).
+# Task List: Eliminate Rectangular Corner Shadow Artifacts on Floating Pill Bars
 
 ## Foundation
-- [x] [T003] [P] Add hidden-by-default (`android:visibility="gone"`) `rowDeletePermanent` + `MaterialCheckBox` (`@+id/cbDeletePermanent`) to `app/src/main/res/layout/dialog_file_delete_confirm.xml` (Mobile), reducing `txtDeleteMessage` bottom margin from `24dp` to `16dp`.
-- [x] [T004] [P] Add hidden-by-default (`android:visibility="gone"`) focusable `rowDeletePermanent` (`@drawable/selector_tv_button`) with non-focusable `CheckBox` (`@+id/cbDeletePermanent`) and `TextView` (`@+id/txtDeletePermanentLabel`, `duplicateParentState="true"`, `@color/tv_button_text_selector`) to `app/src/main/res/layout/dialog_file_delete_confirm_tv.xml` (Android TV), reducing `txtDeleteMessage` bottom margin from `26dp` to `16dp`.
-- [x] [T005] [P] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/recycle/DeleteFlowDialogHelper.kt` to:
-  - Extract `buildPermanentDeleteMessage(...)`.
-  - Add `bindPermanentDeleteToggle(dialogView, isTv, onToggle): () -> Boolean` (always resets unchecked, syncs `rowDeletePermanent.isSelected` on TV, does not jump focus when toggled).
-  - Change `showDeleteConfirmDialog`'s `onConfirm` to `(forcePermanent: Boolean) -> Unit`, showing the toggle only when `classification.isAllRecycleBin` (hidden for `isMixed` and `isAllPermanentDelete`), dynamically swapping title/message/button (`R.string.delete_confirm` `"Delete Forever"`).
-  - Add `forcePermanent: Boolean = false` to `deleteLocalItemsWithRules(...)` and `deleteNetworkItemsWithRules(...)` to bypass Recycle Bin when `true`.
+- [x] [T001] [P] Update `LiquidGlassBarView.kt` (`app/src/main/java/za/kilowatch/ultimatefilemanager/ui/LiquidGlassBarView.kt`) to explicitly set `outline.alpha = 1f` in `outlineProvider`, extract `applyShadowColors()` (`0x33000000` spot / `0x1A000000` ambient for Light theme; `0x88000000` spot / `0x44000000` ambient for Dark/AMOLED on API 28+), invoke `applyShadowColors()` in both glass and flat branches of `applyModeVisuals()`, and refresh shadow colors in `configureGlassStyle()` even when `!glassEnabled` — done when both flat and glass modes apply consistent theme-aware pill shadows with explicit `outline.alpha = 1f`.
 
 ## Feature Implementation
-- [x] [T006] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserActivity.kt` (`showDeleteConfirmDialog` call and `performDelete`) to forward `forcePermanent` and treat all items as permanent for the deletion progress dialog when `forcePermanent == true`.
-- [x] [T007] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserActivity.kt` (`showDeleteConfirmDialog` call and `performNetworkDelete`) to forward `forcePermanent` and show the deletion progress dialog when `forcePermanent == true`.
-- [x] [T008] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserFragment.kt` (`showDeleteConfirmDialog` call and `performNetworkDelete`) to forward `forcePermanent`.
-- [x] [T009] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabbedBrowserActivity.kt` (`executeTabbedLocalDelete` and `executeTabbedNetworkDelete` call sites and methods) to forward `forcePermanent`.
-- [x] [T010] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TwinWindowActivity.kt` (local and network `showDeleteConfirmDialog` calls and `performDelete`) to forward `forcePermanent`.
-- [x] [T011] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/media/MediaGalleryActivity.kt` (`confirmAndDelete`) to forward `forcePermanent` into `deleteLocalItemsWithRules`.
-- [x] [T012] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/SlideShowActivity.kt` (`showDeleteConfirmDialog` / `performDeleteLocal`) to bind the permanent delete toggle when `recycleEnabled` is true and pass `recycleEnabled && !forcePermanent`.
-- [x] [T013] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ViewerFileActionsHelper.kt` (`showLocalDeleteDialog`) to bind the permanent delete toggle when `recycleEnabled` is true, compute `shouldRecycle = recycleEnabled && !forcePermanent`, and show `R.string.item_moved_to_recycle_bin` vs `R.string.delete_success`.
+- [x] [T002] [P] Update `FloatingQuickActionBar.kt` (`app/src/main/java/za/kilowatch/ultimatefilemanager/ui/FloatingQuickActionBar.kt`) to set `clipChildren = false` and `clipToPadding = false` in `init`, call `cardPill.configureGlassStyle(...)` before `pillMode` / `glassEnabled` in `applyGlassStyle()`, and align flat-mode `elevationDp` from `10f` to `8f` (matching glass mode) — done when `FloatingQuickActionBar` no longer clips `cardPill`'s rounded shadow across all 10 host screens and uses consistent `8dp` elevation in both modes.
 
 ## Polish & Testing
-- [x] [T014] Update `CHANGELOG.md` with a batched entry under the current top version header (no version bump).
-- [x] [T015] Verify compilation with `./gradlew assembleMobileGoogleDebug` (single variant).
-- [x] [T016] Run `python -u translate_strings.py verify` to sync translations
+- [x] [T003] Run `.\gradlew.bat testGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.ui.FloatingBarBehaviorTest"` — done when all tests in `FloatingBarBehaviorTest` pass.
+- [x] [T004] Run `.\gradlew.bat compileGoogleDebugKotlin` — done when compilation succeeds with zero errors.
+- [x] [T005] Update `CHANGELOG.md` with a single batched `### Fixed` entry under the current top version header (no version bump) documenting the eliminated rectangular corner shadow artifacts on floating pill bars — done when `CHANGELOG.md` reflects the fix accurately.
+- [ ] [T006] Manual verification checklist (for device testing): verify zero rectangular corner shadow artifacts in Light/Dark/AMOLED themes on File Browser (`images/1.jpeg` scenario), Network Browser (Standalone, Tabbed, Twin Window), Search, Recent Files, Flat View, Media Gallery, and Main Menu floating bottom bar (`cardFloatingBar`, staying `0dp` in flat mode), with visual effects both ON and OFF and during enter/exit + scroll auto-hide animations.

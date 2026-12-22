@@ -62,6 +62,9 @@ class FloatingQuickActionBar @JvmOverloads constructor(
     private var isAnimating = false
 
     init {
+        // Prevent the tight wrap_content FrameLayout from clipping cardPill's rounded shadow
+        clipChildren = false
+        clipToPadding = false
         val view = LayoutInflater.from(context).inflate(R.layout.layout_floating_quick_bar, this, true)
         cardPill = view.findViewById(R.id.cardQuickBarPill)
         actionsContainer = view.findViewById(R.id.layoutQuickActionsContainer)
@@ -87,6 +90,8 @@ class FloatingQuickActionBar @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
+        animate().cancel()
+        isAnimating = false
         autoHideController?.detach()
         super.onDetachedFromWindow()
     }
@@ -116,17 +121,17 @@ class FloatingQuickActionBar @JvmOverloads constructor(
         val bg = ContextCompat.getColor(context, R.color.quick_bar_bg)
         val stroke = ContextCompat.getColor(context, R.color.quick_bar_stroke)
 
-        cardPill.configureFlatStyle(
-            bgColor = bg,
-            strokeColor = stroke,
-            cornerRadiusDp = 28f,
-            elevationDp = 10f
-        )
         cardPill.configureGlassStyle(
             baseTintColor = bg,
             baseStrokeColor = stroke,
             screenBgColor = screenBg,
             lightTheme = isLight
+        )
+        cardPill.configureFlatStyle(
+            bgColor = bg,
+            strokeColor = stroke,
+            cornerRadiusDp = 28f,
+            elevationDp = LiquidGlassBarView.GLASS_ELEVATION_DP
         )
         cardPill.pillMode = effects
         cardPill.glassEnabled = effects

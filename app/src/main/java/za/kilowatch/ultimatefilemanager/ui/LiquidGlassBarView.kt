@@ -107,6 +107,7 @@ class LiquidGlassBarView @JvmOverloads constructor(
         outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
                 if (view.width <= 0 || view.height <= 0) return
+                outline.alpha = 1f
                 outline.setRoundRect(0, 0, view.width, view.height, currentCornerRadius())
             }
         }
@@ -160,6 +161,23 @@ class LiquidGlassBarView @JvmOverloads constructor(
             applyModeVisuals()
             rebuildGradients(width, height)
             invalidate()
+        } else {
+            applyShadowColors()
+        }
+    }
+
+    companion object {
+        const val GLASS_ELEVATION_DP = 8f
+        private const val SPOT_SHADOW_LIGHT = 0x33000000
+        private const val AMBIENT_SHADOW_LIGHT = 0x1A000000
+        private const val SPOT_SHADOW_DARK = 0x88000000.toInt()
+        private const val AMBIENT_SHADOW_DARK = 0x44000000
+    }
+
+    private fun applyShadowColors() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            outlineSpotShadowColor = if (isLightTheme) SPOT_SHADOW_LIGHT else SPOT_SHADOW_DARK
+            outlineAmbientShadowColor = if (isLightTheme) AMBIENT_SHADOW_LIGHT else AMBIENT_SHADOW_DARK
         }
     }
 
@@ -192,11 +210,8 @@ class LiquidGlassBarView @JvmOverloads constructor(
                 setBlurAutoUpdate(false)
             }
             strokePaint.strokeWidth = 1.25f * density
-            elevation = 8f * density
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                outlineSpotShadowColor = if (isLightTheme) 0x33000000 else 0x88000000.toInt()
-                outlineAmbientShadowColor = if (isLightTheme) 0x1A000000 else 0x44000000
-            }
+            elevation = GLASS_ELEVATION_DP * density
+            applyShadowColors()
         } else {
             setBlurEnabled(false)
             setBlurAutoUpdate(false)
@@ -205,6 +220,7 @@ class LiquidGlassBarView @JvmOverloads constructor(
             strokePaint.color = flatStrokeColor
             strokePaint.strokeWidth = 1f * density
             elevation = flatElevationPx
+            applyShadowColors()
         }
     }
 

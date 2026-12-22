@@ -1,74 +1,51 @@
-# Specification: One-Time Permanent Delete Toggle in Recycle Bin Confirmation Dialog
+# Specification: Eliminate Rectangular Corner Shadow Artifacts on Floating Pill Bars
 
 ## Overview
-When the Recycle Bin option is active, deleting a file or folder displays a **"Move to Bin"** confirmation dialog that only allows moving the item(s) to the Recycle Bin. Users who want to bypass the Recycle Bin for a specific deletion currently have to change their Recycle Bin setting, configure a per-folder delete rule, or manually empty the Recycle Bin afterward. This specification adds an optional **"Delete permanently"** checkbox/toggle directly inside Recycle Bin confirmation dialogs so users can perform a one-time permanent deletion without changing their saved preferences.
+On the bottom Floating Quick Action Bar (seen in `images/1.jpeg`), faint rectangular shadow/shading artifacts appear outside the rounded pill ends at the bottom-left and bottom-right corners. The bar's shadow should strictly conform to the rounded pill silhouette with no rectangular bleed or dark corner artifacts behind the curved edges. This fix applies to the Floating Quick Action Bar and any other floating pill-shaped bars that share the same visual defect.
 
 ## Platform & Flavour Scope
-- **Platforms:** Both (Mobile and Android TV)
+- **Platforms:** Mobile (and any tablet/landscape layouts using floating pill bars; Android TV is unaffected if it does not display these floating pill bars)
 - **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid)
-- **Browser Modes (if applicable):** All (Standalone, Tabbed, and Twin Window), plus in-app Media Viewer and Slideshow delete confirmation dialogs
+- **Browser Modes (if applicable):** All (Standalone, Tabbed, and Twin Window), plus other mobile screens displaying the Floating Quick Action Bar (such as Search, Recent Files, Flat View, and Media Gallery)
 
 ## User Stories
-- As a Mobile user with Recycle Bin enabled, I want to check a **"Delete permanently"** toggle in the **"Move to Bin"** dialog so that I can permanently delete specific large or unwanted files immediately without visiting Settings or emptying the Recycle Bin later.
-- As an Android TV user navigating with a D-pad remote, I want to focus and toggle the **"Delete permanently"** option inside the confirmation dialog with clear focus and readability states so that I can safely choose between moving to Recycle Bin and permanent deletion from the couch.
-- As a user who deletes items across different contexts (File Browser, Tabbed mode, Twin Window mode, Media Viewer, and Slideshow), I want the same consistent toggle behavior in every **"Move to Bin"** confirmation dialog.
-- As a safety-conscious user, I want the toggle to always start unchecked so that I never accidentally bypass the Recycle Bin due to a previous deletion.
+- As a mobile user selecting files in Light theme, I want the Floating Quick Action Bar's corners to look clean and smoothly rounded without rectangular shadow patches poking out behind the pill ends, so that the UI feels polished and intentional.
+- As a user switching between Light, Dark, and AMOLED themes, I want the pill bar's shadow to consistently follow its rounded contour with no visual bleed in any theme.
+- As a user browsing across Standalone, Tabbed, Twin Window, and auxiliary list screens (Search, Recent Files, Flat View, Media Gallery), I want every floating pill bar to render with the same clean rounded shadow boundary.
 
 ## Functional Requirements
-- **FR-01:** Whenever a delete confirmation dialog is shown in **Move to Bin** mode (because the Recycle Bin is enabled and applies to the targeted item(s)), the dialog MUST display a **"Delete permanently"** checkbox/toggle control.
-- **FR-02:** The **"Delete permanently"** toggle MUST default to **unchecked (OFF)** every time the confirmation dialog opens. Its state MUST NOT be persisted across dialogs, screens, or app sessions.
-- **FR-03:** When the toggle is **checked (ON)**, the dialog MUST dynamically update in place to reflect permanent deletion:
-  - Title switches to permanent deletion wording.
-  - Message switches to a warning stating that the selected item(s) will be permanently deleted and cannot be recovered (preserving the selected item count / context).
-  - Primary confirm button label switches to permanent deletion wording (e.g., **"Delete Permanently"** / **"Delete"**).
-- **FR-04:** When the toggle is **unchecked (OFF)** again, the dialog MUST dynamically revert its title, message, and primary confirm button back to the original **"Move to Bin"** wording.
-- **FR-05:** Confirming the dialog while the toggle is **checked (ON)** MUST bypass the Recycle Bin and permanently delete the selected item(s).
-- **FR-06:** Confirming the dialog while the toggle is **unchecked (OFF)** MUST preserve existing behavior and move the selected item(s) to the Recycle Bin.
-- **FR-07:** Toggling **"Delete permanently"** for a single confirmation MUST NOT modify the user's global Recycle Bin setting or any per-folder delete rules.
-- **FR-08:** The toggle MUST be available consistently across every Recycle Bin confirmation dialog:
-  - Standalone File Browser
-  - Tabbed File Browser
-  - Twin Window File Browser
-  - Media Viewer
-  - Slideshow Viewer
-- **FR-09:** When a delete confirmation dialog is already in **permanent delete** mode (for example, when Recycle Bin is globally disabled, overridden by a permanent-delete folder rule, or not applicable to the item being deleted), the toggle MUST be hidden.
-- **FR-10:** On successful permanent deletion via the toggle, the post-delete feedback MUST reflect permanent deletion and MUST NOT offer a Recycle Bin "Undo" / restore action for those items.
-- **FR-11:** All new user-facing labels and warning text for the toggle and dynamic dialog states MUST use localized string resources (no hardcoded English text).
-- **FR-12:** On **Android TV**, the toggle control and all dialog buttons MUST comply with the TV focus and readability standards:
-  - **Focused State:** Standard yellow focus background highlight (respecting the active Colorblind Palette focus fill and leading-edge focus marker when enabled) with high-contrast dark text and icons.
-  - **Selected / Checked State (Unfocused):** When the toggle is checked and not currently focused, it MUST remain visibly distinguishable using an accent-tinted surface and 2dp bright accent border with crisp white text/icon (respecting the active Colorblind Palette).
-  - **Unfocused State:** Unfocused buttons and the unchecked toggle MUST remain clearly readable with a visible frosted glass surface/outline and bright white text/icons — never dark/low-contrast text on transparent dark glass.
+- **FR-01:** The Floating Quick Action Bar MUST NOT display any rectangular shadow, dark shading, or background bleed outside its rounded pill outline at any of its four corners.
+- **FR-02:** The Floating Quick Action Bar MUST retain a soft drop shadow that strictly follows the rounded pill contour rather than a rectangular bounding box.
+- **FR-03:** The fix MUST apply consistently across every screen and container mode that displays the Floating Quick Action Bar (Standalone File Browser, Standalone Network Browser, Tabbed mode, Twin Window mode, Search, Recent Files, Flat View, and Media Gallery).
+- **FR-04:** Any other floating pill-shaped bars in the app that exhibit the same rectangular corner shadow artifact MUST also conform to FR-01 and FR-02.
+- **FR-05:** Clean rounded shadow rendering MUST be preserved whether visual effects are enabled or disabled.
+- **FR-06:** Clean rounded shadow rendering MUST be preserved during enter/exit animations and scroll-driven auto-hide transitions.
+- **FR-07:** Action button hit targets, spacing, icons, labels, border stroke, and lens/highlight interactions within the floating bar MUST remain unchanged.
 
 ## Non-Functional Requirements
-- **NFR-01:** Toggling between **Move to Bin** and **Delete permanently** MUST feel instantaneous with no noticeable layout flicker or jump; the Cancel button and confirm action must remain cleanly accessible without clipping on small screens or large font scales.
-- **NFR-02:** Accessibility: the toggle must expose a clear label, checked/unchecked state, and adequate touch target size on Mobile; on Android TV, D-pad Up/Down navigation between the toggle, confirm button, and Cancel button must be intuitive and never trap focus.
-- **NFR-03:** Safety: the default unchecked state and explicit permanent-delete warning text must clearly prevent accidental data loss.
-- **NFR-04:** Visual consistency: on both Mobile and Android TV, the dialog must match the existing glass dialog aesthetic and visual hierarchy.
+- **NFR-01 (Visual Consistency):** The rounded shadow appearance must look crisp and free of corner artifacts across all supported themes (Light, Dark, AMOLED) and screen densities/sizes (phone portrait, landscape, and tablet).
+- **NFR-02 (Performance):** Fixing the corner shadow artifact must not introduce visible frame drops, jank during scrolling or selection-mode animations, or measurable rendering overhead.
+- **NFR-03 (No Regression):** Existing layout positioning, anchor relationships with floating action buttons, and edge-to-edge system bar insets must remain unaffected.
 
 ## Edge Cases & Error States
-- **Mixed or multiple-item selection:** When multiple files and/or folders are selected and the dialog is in **Move to Bin** mode, toggling **"Delete permanently"** applies to all items in that confirmation and accurately updates the count in the message.
-- **Empty or mixed per-folder delete rules:** If the user selects items where a per-folder rule forces permanent deletion for all items, the toggle is hidden. If the dialog presents **Move to Bin** mode (applicable to Recycle Bin), toggling **Delete permanently** overrides the move-to-bin behavior for that confirmation only.
-- **Dialog dismissed/cancelled:** Tapping **Cancel**, tapping outside the dialog, or pressing Back discards the toggle state and deletes nothing.
-- **Repeated deletions in sequence:** Checking **"Delete permanently"** on one deletion, completing it, and then immediately deleting another item MUST show the dialog again with the toggle reset to **unchecked (OFF)**.
-- **Permanent deletion failure:** If one or more items cannot be permanently deleted (e.g., permission denied, read-only storage, file no longer exists), existing error handling and failure feedback apply without moving failed items to the Recycle Bin or crashing.
-- **Large font scale / small screens:** Dynamic message length when warning about permanent deletion must remain readable and not push action buttons off-screen.
-- **Configuration changes (screen rotation):** If the dialog remains visible across UI changes or is recreated, it must not silently turn ON permanent deletion without user action.
+- **Light vs. Dark / AMOLED themes:** Corner artifacts are most obvious against light backgrounds (`images/1.jpeg`), but must also be eliminated in Dark and AMOLED themes where subtle elevation boxes can appear over contrasting content.
+- **Content scrolling directly behind the bar:** File thumbnails, highlighted selected rows, or bright/dark list content passing behind the rounded ends must show clean pill clipping with no rectangular shadow halo overlapping the content.
+- **Animation states:** While the bar slides in/out during selection changes or auto-hide on scroll, no rectangular shadow frame should briefly flash at the corners.
+- **Compact/narrow panes (Twin Window / landscape / split screen):** Tighter horizontal padding or narrower bar widths must still render smoothly rounded shadows with no corner bleed.
+- **Visual effects toggled off:** Disabling glass/visual effects must not reintroduce rectangular corner shadows.
+- **Android API level variance:** Shadow rendering must follow the pill shape cleanly across supported Android versions without falling back to a clipped rectangular shadow box.
 
 ## Out of Scope
-- Changing the default global Recycle Bin setting from the confirmation dialog.
-- Remembering or persisting the **"Delete permanently"** toggle state between deletions.
-- Adding a permanent-delete shortcut button directly to the bottom quick action bar or toolbar.
-- Changing per-folder delete rules behavior or settings.
-- Emptying the Recycle Bin itself or deleting items already inside the Recycle Bin (those are already permanent).
-- Network/cloud/remote storage deletions that do not use the local Recycle Bin.
+- Changing the Floating Quick Action Bar's button set, icons, ordering, or customization options.
+- Redesigning the pill's corner radius, height, typography, or color palette.
+- Removing the pill's drop shadow entirely (a soft pill-shaped shadow is intentionally retained).
+- Modifying non-pill rectangular sheets, dialogs, or toolbars that are unaffected by this defect.
 
 ## Success Criteria
-- [ ] In Standalone, Tabbed, Twin Window, Media Viewer, and Slideshow Recycle Bin confirmation dialogs, a **"Delete permanently"** toggle is visible whenever the dialog is in **Move to Bin** mode.
-- [ ] The toggle is **unchecked (OFF)** every time the dialog opens, including immediately after a previous deletion where it was checked.
-- [ ] Checking the toggle immediately updates the dialog title, warning message, and confirm button to permanent deletion wording; unchecking it reverts all three back to **Move to Bin** wording.
-- [ ] Confirming with the toggle checked permanently deletes the item(s) without placing them in the Recycle Bin and without showing a Recycle Bin restore/undo option.
-- [ ] Confirming with the toggle unchecked moves the item(s) to the Recycle Bin as before.
-- [ ] Global Recycle Bin preference and per-folder delete rules remain unchanged after using the toggle.
-- [ ] The toggle is hidden whenever the confirmation dialog is already in permanent delete mode.
-- [ ] On Android TV, Focused (yellow fill + dark text/icons), Selected/Checked unfocused (accent tint + 2dp accent border + crisp white text), and Unfocused (frosted glass + visible border + crisp white text) states all meet readability standards and respect the Colorblind Palette.
-- [ ] All new strings are localized resources with no hardcoded English text.
+- [ ] In `images/1.jpeg`'s scenario (Light theme, 1+ items selected in File Browser), the bottom-left and bottom-right outer corners of the Floating Quick Action Bar show zero rectangular shadow or shading artifacts.
+- [ ] A soft shadow remains visible and strictly follows the rounded pill silhouette on all four sides.
+- [ ] No rectangular corner shadow artifacts appear in Dark or AMOLED themes either.
+- [ ] The same clean rounded shadow is verified across Standalone, Tabbed, Twin Window, Search, Recent Files, Flat View, and Media Gallery screens.
+- [ ] Any other floating pill-shaped bars sharing the same rendering defect also show clean pill-conforming shadows.
+- [ ] Enter/exit and scroll auto-hide animations show no flickering or rectangular shadow artifacts.
+- [ ] Disabling visual effects keeps the corners clean with no rectangular shadow bleed.

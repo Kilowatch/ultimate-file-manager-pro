@@ -1,7 +1,7 @@
-# Code Review: One-Time Permanent Delete Toggle in Recycle Bin Confirmation Dialog
+# Code Review: Floating Pill Bar Corner Shadow Fix
 
 ## Summary
-The implementation is clean, minimal, and strictly scoped to `.plans/spec.md`, `.plans/plan.md`, and `.plans/clarifications.md`. Defaulting `rowDeletePermanent` to `android:visibility="gone"` protects the 4 other non-Recycle-Bin callers of `dialog_file_delete_confirm(_tv)`. Coroutine dispatching, null safety, string localization, and TV 3-state visual selectors all follow repository conventions. Below are two Minor findings (accessibility & duplicate focus stop) and one Suggestion (deduplicating the copy-swap helper), all of which are straightforward to fix before building.
+The diff across `LiquidGlassBarView.kt` and `FloatingQuickActionBar.kt` is clean, minimal, and directly targets the root causes of the rectangular corner shadow artifacts (`images/1.jpeg`). No Critical issues were found. One Major lifecycle/animation cleanup issue and three Minor/Suggestion improvements were identified below.
 
 ## Findings
 
@@ -9,22 +9,23 @@ The implementation is clean, minimal, and strictly scoped to `.plans/spec.md`, `
 None.
 
 ### 🟠 Major
-None.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/ui/FloatingQuickActionBar.kt:91-94`** — `onDetachedFromWindow()` detaches `autoHideController` but does not cancel an in-flight `animate()` transition (`showAnimated()` / `hideAnimated()`). If the bar is detached mid-animation, the `AnimatorListenerAdapter` can fire on a detached view and leave `isAnimating` stuck — *Suggested fix: Call `animate().cancel()` and reset `isAnimating = false` in `onDetachedFromWindow()`.*
 
 ### 🟡 Minor
-- **[`app/src/main/res/layout/dialog_file_delete_confirm_tv.xml:52-76` / `DeleteFlowDialogHelper.kt:75-106`]** TV toggle row lacks checkable accessibility semantics — On Android TV, `cbDeletePermanent` has `importantForAccessibility="no"` and `rowDeletePermanent` is a plain `LinearLayout`, so TalkBack announces the text without its checked/unchecked state. — *Suggested fix: Attach a `ViewCompat.setAccessibilityDelegate` on `rowDeletePermanent` (TV path) reporting `className = CheckBox::class.java.name`, `isCheckable = true`, and `isChecked = forcePermanent`.*
-- **[`app/src/main/res/layout/dialog_file_delete_confirm.xml:59-84`]** Redundant focusable/clickable wrapper around `MaterialCheckBox` on Mobile — Both `rowDeletePermanent` and `cbDeletePermanent` are focusable/clickable with ripple backgrounds, which can create two focus stops for keyboard/switch-access users. — *Suggested fix: Keep `rowDeletePermanent` as a non-clickable, non-focusable visibility container on Mobile (`clickable="false"`, `focusable="false"`, remove `selectableItemBackground`), and let `MaterialCheckBox` handle clicks, focus, and ripple cleanly (adding `paddingHorizontal="8dp"` for comfortable touch area).*
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/ui/LiquidGlassBarView.kt:169-174`** — `applyShadowColors()` uses inline magic hex values (`0x33000000`, `0x1A000000`, `0x88000000`, `0x44000000`). Also `elevation = 8f * density` in glass mode repeats the literal `8f`. — *Suggested fix: Extract named constants (`SPOT_SHADOW_LIGHT`, `AMBIENT_SHADOW_LIGHT`, `SPOT_SHADOW_DARK`, `AMBIENT_SHADOW_DARK`, `GLASS_ELEVATION_DP`) into a `companion object`.*
 
 ### 🔵 Suggestions
-- **[`DeleteFlowDialogHelper.kt:132-149`, `SlideShowActivity.kt:1549-1567`, `ViewerFileActionsHelper.kt:639-656`]** Duplicated `applyState(forcePermanent: Boolean)` text-swap helper across three files — *Rationale: Extract `DeleteFlowDialogHelper.applyRecycleBinDialogCopy(...)` so title, warning message, and confirm button copy updates stay in one single source of truth.*
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/ui/FloatingQuickActionBar.kt:65-66`** — Add a short inline comment explaining why `clipChildren = false` and `clipToPadding = false` are required (so future refactors do not remove them and reintroduce rectangular shadow clipping).
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/ui/FloatingQuickActionBar.kt:131`** — Extract `PILL_ELEVATION_DP = 8f` (referencing `LiquidGlassBarView.GLASS_ELEVATION_DP`) so flat and glass elevations stay synchronized by construction instead of matching by coincidence.
 
 ## Checklist Coverage
-- **Kotlin Correctness:** Clean (no `!!`, safe nullable handling, no blocking main-thread calls).
-- **Coroutines & Flow:** Clean (all IO work stays on `Dispatchers.IO`, lifecycle-aware scopes used).
-- **XML Views, Layouts & UFMStandard:** Clean glass dialogs, embedded buttons, TV 3-state selectors using theme attributes (`?attr/ufmFocusFill`, `?attr/ufmFocusAccentSurface`, `?attr/ufmFocusAccent`, `@color/tv_button_text_selector`). Two minor accessibility/focus fixes noted above.
-- **Android Lifecycle & Architecture:** Clean (no Activity casts in Fragments, no leaked dialog/context references).
-- **Flavour Overrides & Strings:** Clean (no overrides in `app/src/*/res/`; 1 new string `delete_permanently_checkbox`; no modified existing strings).
-- **Tests / R8:** No new dependencies or R8 rules; `buildPermanentDeleteMessage` contains no `android.util.Log`.
+- **Kotlin Correctness:** Clean (no `!!`, explicit nullable handling, no raw `Exception` catches).
+- **Coroutines & Flow:** N/A (no coroutines in modified files).
+- **XML Views, Layouts & UFMStandard:** Clean (no XML changes; `clipChildren`/`clipToPadding` preserve unclipped pill shadow).
+- **Android Lifecycle & Architecture:** 1 Major finding (`onDetachedFromWindow` missing `animate().cancel()`).
+- **Performance:** Clean (zero allocations inside `draw`, `dispatchDraw`, or `getOutline`).
+- **UFM Conventions, Flavours & R8:** Clean (no flavour overrides, no strings changed, no R8 rules touched).
+- **Tests:** `FloatingBarBehaviorTest` covers pure logic; visual verification required on device.
 
 ## Verdict
-Approve with minor fixes (fixing all Minor and Suggestion findings before running `T015`).
+Approve with fixes applied — all findings (Major, Minor, and Suggestions) are approved by the user and being applied now before running `T003`.
