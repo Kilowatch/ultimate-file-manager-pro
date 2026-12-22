@@ -16,10 +16,11 @@ import za.kilowatch.ultimatefilemanager.indexing.FileIndex
  */
 class AnalyzerJunkOldAdapter(
     private val context: android.content.Context,
-    private val junkFiles: List<FileIndex>,
-    private val oldFiles : List<FileIndex>,
+    junkFiles: List<FileIndex>,
+    oldFiles : List<FileIndex>,
     private val isTv     : Boolean = false,
-    private val onClick  : (FileIndex) -> Unit
+    private val onClick  : (FileIndex) -> Unit,
+    private val onLongClick: ((FileIndex, View) -> Boolean)? = null
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private sealed class Row {
@@ -27,17 +28,19 @@ class AnalyzerJunkOldAdapter(
         data class File(val item: FileIndex) : Row()
     }
 
-    private val rows: List<Row> = buildRows()
+    private val junkItems: MutableList<FileIndex> = junkFiles.toMutableList()
+    private val oldItems: MutableList<FileIndex> = oldFiles.toMutableList()
+    private var rows: List<Row> = buildRows()
 
     private fun buildRows(): List<Row> {
         val list = mutableListOf<Row>()
-        if (junkFiles.isNotEmpty()) {
-            list.add(Row.Header(context.getString(R.string.cache_temp_files_junkfilessize, junkFiles.size)))
-            junkFiles.forEach { list.add(Row.File(it)) }
+        if (junkItems.isNotEmpty()) {
+            list.add(Row.Header(context.getString(R.string.cache_temp_files_junkfilessize, junkItems.size)))
+            junkItems.forEach { list.add(Row.File(it)) }
         }
-        if (oldFiles.isNotEmpty()) {
-            list.add(Row.Header(context.getString(R.string.old_files_not_modified_in_180_days_oldfilessize, oldFiles.size)))
-            oldFiles.forEach { list.add(Row.File(it)) }
+        if (oldItems.isNotEmpty()) {
+            list.add(Row.Header(context.getString(R.string.old_files_not_modified_in_180_days_oldfilessize, oldItems.size)))
+            oldItems.forEach { list.add(Row.File(it)) }
         }
         return list
     }
@@ -62,7 +65,11 @@ class AnalyzerJunkOldAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val ctx = holder.itemView.context
         when (val row = rows[position]) {
-            is Row.Header -> (holder as HeaderVH).txtHeader.text = row.text
+            is Row.Header -> {
+                (holder as HeaderVH).txtHeader.text = row.text
+                holder.itemView.isLongClickable = false
+                holder.itemView.setOnLongClickListener(null)
+            }
             is Row.File   -> {
                 val vh = holder as FileVH
                 val fi = row.item
@@ -70,11 +77,30 @@ class AnalyzerJunkOldAdapter(
                 vh.txtPath.text = fi.folderPath
                 vh.txtSize.text = Formatter.formatFileSize(ctx, fi.size)
                 holder.itemView.setOnClickListener { onClick(fi) }
+                if (onLongClick != null) {
+                    holder.itemView.isLongClickable = true
+                    holder.itemView.setOnLongClickListener { v ->
+                        onLongClick.invoke(fi, v)
+                    }
+                } else {
+                    holder.itemView.isLongClickable = false
+                    holder.itemView.setOnLongClickListener(null)
+                }
             }
         }
     }
 
     override fun getItemCount(): Int = rows.size
+
+    fun removeItem(file: FileIndex): Boolean {
+        val removedJunk = junkItems.removeAll { it.path == file.path }
+        val removedOld = oldItems.removeAll { it.path == file.path }
+        if (removedJunk || removedOld) {
+            rows = buildRows()
+            notifyDataSetChanged()
+        }
+        return rows.isEmpty()
+    }
 
     inner class HeaderVH(v: View) : RecyclerView.ViewHolder(v) {
         val txtHeader: TextView = v.findViewById(R.id.txtSectionHeader)

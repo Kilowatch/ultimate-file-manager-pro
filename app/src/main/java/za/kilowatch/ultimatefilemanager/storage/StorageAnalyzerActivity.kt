@@ -336,6 +336,25 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
         if (event.action == android.view.KeyEvent.ACTION_DOWN) {
             val focused = currentFocus ?: return super.dispatchKeyEvent(event)
 
+            // Forward TV Menu key to long-click on file rows in Large Files, Incomplete, and Junk & Old tabs
+            if (event.keyCode == android.view.KeyEvent.KEYCODE_MENU &&
+                (viewPager.currentItem == TAB_LARGE ||
+                    viewPager.currentItem == TAB_INCOMPLETE ||
+                    viewPager.currentItem == TAB_JUNK)
+            ) {
+                var cur: android.view.View? = focused
+                var longClickTarget: android.view.View? = null
+                while (cur != null && cur.id != R.id.recyclerAnalyzerList) {
+                    if (longClickTarget == null && cur.isLongClickable) {
+                        longClickTarget = cur
+                    }
+                    cur = cur.parent as? android.view.View
+                }
+                if (cur?.id == R.id.recyclerAnalyzerList && longClickTarget != null && longClickTarget.performLongClick()) {
+                    return true
+                }
+            }
+
             // Handle DPAD_LEFT/RIGHT from duplicate items to FAB
             if (viewPager.currentItem == TAB_DUPLICATES && fabDeleteDuplicates.visibility == View.VISIBLE) {
                 if (event.keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT || event.keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT) {
@@ -1215,40 +1234,77 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
         }
     }
 
-    private fun openLargeFile(file: FileIndex) {
-        val f = File(file.path)
-        val isProtectedOrSaf = za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.isProtectedPath(file.path) ||
-            za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(file.path) ||
-            za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSaf(this, f)
-        if (!f.exists() && !isProtectedOrSaf) {
-            android.widget.Toast.makeText(this, R.string.error, android.widget.Toast.LENGTH_SHORT).show()
-            return
+    private fun removeFileFromTabAdapters(file: FileIndex) {
+        largeFileAdapter?.removeItem(file)
+        if (::pagerAdapter.isInitialized) {
+            (pagerAdapter.getFragment(TAB_INCOMPLETE) as? IncompleteTabFragment)?.removeFile(file)
+            (pagerAdapter.getFragment(TAB_JUNK) as? JunkOldTabFragment)?.removeFile(file)
         }
-        za.kilowatch.ultimatefilemanager.viewer.ProtectedFileOpener.openFile(
-            activity = this,
-            scope = lifecycleScope,
-            file = f,
-            onFallbackExternal = { resolvedFile ->
+    }
+
+    private suspend fun isLocalFileMissing(file: FileIndex): Boolean = withContext(Dispatchers.IO) {
+        val f = File(file.path)
+        val isProtectedOrSaf = ShizukuShellWrapper.isProtectedPath(file.path) ||
+            RootShellWrapper.isRootPath(file.path) ||
+            SafTreeManager.isSaf(this@StorageAnalyzerActivity, f) ||
+            SafTreeManager.isSafPath(file.path) ||
+            SafTreeManager.hasTreePermissionForPath(this@StorageAnalyzerActivity, file.path)
+        !isProtectedOrSaf && !f.exists()
+    }
+
+    private fun pruneMissingFile(file: FileIndex) {
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) {
                 try {
-                    val extension = resolvedFile.extension.lowercase()
-                    val mimeType = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: file.mimeType.ifEmpty { "*/*" }
-                    val uri = androidx.core.content.FileProvider.getUriForFile(this, "${packageName}.fileprovider", resolvedFile)
-                    val intent = Intent(Intent.ACTION_VIEW).apply {
-                        setDataAndType(uri, mimeType)
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-                        za.kilowatch.ultimatefilemanager.viewer.MediaIntentHelper.attachMediaExtras(this, resolvedFile.name, resolvedFile.length(), mimeType)
-                    }
-                    if (intent.resolveActivity(packageManager) != null) {
-                        startActivity(intent)
-                    } else {
-                        android.widget.Toast.makeText(this, R.string.no_app_found_to_open_this_file_type, android.widget.Toast.LENGTH_SHORT).show()
-                    }
+                    indexingRepo.deleteFromIndex(setOf(file.path))
                 } catch (e: Exception) {
-                    val msg = e.localizedMessage ?: e.javaClass.simpleName
-                    android.widget.Toast.makeText(this, getString(R.string.unable_to_open_file_emessage, msg), android.widget.Toast.LENGTH_SHORT).show()
+                    GoRoLog.w(TAG, "Failed to prune missing file from index: ${e.message}")
                 }
             }
-        )
+            if (!isFinishing && !isDestroyed) {
+                removeFileFromTabAdapters(file)
+                android.widget.Toast.makeText(this@StorageAnalyzerActivity, R.string.file_not_found, android.widget.Toast.LENGTH_SHORT).show()
+                selectedDrive?.let { drive ->
+                    viewModel.analyze(drive.storageId, drive.path, drive.isIndexed)
+                }
+            }
+        }
+    }
+
+    private fun openLargeFile(file: FileIndex) {
+        lifecycleScope.launch {
+            if (isLocalFileMissing(file)) {
+                pruneMissingFile(file)
+                return@launch
+            }
+            if (isFinishing || isDestroyed) return@launch
+            val f = File(file.path)
+            za.kilowatch.ultimatefilemanager.viewer.ProtectedFileOpener.openFile(
+                activity = this@StorageAnalyzerActivity,
+                scope = lifecycleScope,
+                file = f,
+                onFallbackExternal = { resolvedFile ->
+                    try {
+                        val extension = resolvedFile.extension.lowercase()
+                        val mimeType = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: file.mimeType.ifEmpty { "*/*" }
+                        val uri = androidx.core.content.FileProvider.getUriForFile(this@StorageAnalyzerActivity, "${packageName}.fileprovider", resolvedFile)
+                        val intent = Intent(Intent.ACTION_VIEW).apply {
+                            setDataAndType(uri, mimeType)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                            za.kilowatch.ultimatefilemanager.viewer.MediaIntentHelper.attachMediaExtras(this, resolvedFile.name, resolvedFile.length(), mimeType)
+                        }
+                        if (intent.resolveActivity(packageManager) != null) {
+                            startActivity(intent)
+                        } else {
+                            android.widget.Toast.makeText(this@StorageAnalyzerActivity, R.string.no_app_found_to_open_this_file_type, android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    } catch (e: Exception) {
+                        val msg = e.localizedMessage ?: e.javaClass.simpleName
+                        android.widget.Toast.makeText(this@StorageAnalyzerActivity, getString(R.string.unable_to_open_file_emessage, msg), android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
+            )
+        }
     }
 
     private fun openFolderLocation(file: FileIndex) {
@@ -1295,6 +1351,11 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
 
     private fun executeDeleteLargeFile(file: FileIndex) {
         lifecycleScope.launch {
+            if (isLocalFileMissing(file)) {
+                pruneMissingFile(file)
+                return@launch
+            }
+
             val (success, hasProtectedFailed, movedTrashId) = withContext(Dispatchers.IO) {
                 val path = file.path
                 val f = File(path)
@@ -1333,7 +1394,7 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
 
             if (success) {
                 // Instant UI removal
-                largeFileAdapter?.removeItem(file)
+                removeFileFromTabAdapters(file)
                 if (movedTrashId != null && !isFinishing && !isDestroyed) {
                     za.kilowatch.ultimatefilemanager.recycle.RecycleBinUndoHelper.showUndoSnackbar(
                         anchorView = findViewById(android.R.id.content),
@@ -1374,6 +1435,10 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
         }
 
         lifecycleScope.launch {
+            if (isLocalFileMissing(file)) {
+                pruneMissingFile(file)
+                return@launch
+            }
             val destFolder = File(destPath)
             val fileName = file.filename
             val isDestSaf = SafTreeManager.isSafPath(destPath) ||
@@ -1445,7 +1510,7 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
                         dest = destTarget,
                         action = chosenAction
                     )
-                    val copied = resultFile.exists() && resultFile.length() > 0L
+                    val copied = resultFile.exists() && (srcFile.length() == 0L || resultFile.length() > 0L)
                     if (copied) {
                         // Delete source
                         val isSrcSaf = SafTreeManager.isSafPath(srcFile.absolutePath) ||
@@ -1494,7 +1559,7 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
             } catch (e: Exception) { /* ignore */ }
 
             if (moveSuccess) {
-                largeFileAdapter?.removeItem(file)
+                removeFileFromTabAdapters(file)
                 android.widget.Toast.makeText(this@StorageAnalyzerActivity, getString(R.string.analyzer_move_success, file.filename), android.widget.Toast.LENGTH_SHORT).show()
                 selectedDrive?.let { drive ->
                     viewModel.analyze(drive.storageId, drive.path, drive.isIndexed)
@@ -2072,6 +2137,8 @@ class DuplicatesTabFragment : AnalyzerTabFragment() {
 /* ── Incomplete Downloads Tab ───────────────────────────────────────────── */
 class IncompleteTabFragment : AnalyzerTabFragment() {
 
+    private var incompleteAdapter: AnalyzerIncompleteAdapter? = null
+
     companion object { fun newInstance() = IncompleteTabFragment() }
 
     override fun onCreateView(inf: LayoutInflater, container: ViewGroup?, state: Bundle?): View =
@@ -2088,13 +2155,16 @@ class IncompleteTabFragment : AnalyzerTabFragment() {
         v.findViewById<View>(R.id.layoutDuplicateControls)?.visibility = View.GONE
 
         if (empty) {
+            incompleteAdapter = null
             v.findViewById<RecyclerView>(R.id.recyclerAnalyzerList)?.visibility = View.GONE
             return
         }
 
         v.findViewById<RecyclerView>(R.id.recyclerAnalyzerList)?.visibility = View.VISIBLE
-        makeRecycler(v, R.id.recyclerAnalyzerList).adapter =
-            AnalyzerIncompleteAdapter(report.incompleteFiles, isTv) { file ->
+        val adapter = AnalyzerIncompleteAdapter(
+            items = report.incompleteFiles,
+            isTv = isTv,
+            onClick = { file ->
                 val (sid, stype, volumeRoot) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(file.folderPath)
                 startActivity(Intent(requireContext(), FileBrowserActivity::class.java).apply {
                     putExtra(FileBrowserActivity.EXTRA_MOUNT_PATH, volumeRoot)
@@ -2104,12 +2174,31 @@ class IncompleteTabFragment : AnalyzerTabFragment() {
                     putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL, (activity as? StorageAnalyzerActivity)?.getSelectedDriveLabel() ?: "")
                     putExtra(FileBrowserActivity.EXTRA_STORAGE_TYPE, stype)
                 })
+            },
+            onLongClick = { file, _ ->
+                (activity as? LargeFilesTabHost)?.showLargeFileActionDialog(file)
+                true
             }
+        )
+        incompleteAdapter = adapter
+        makeRecycler(v, R.id.recyclerAnalyzerList).adapter = adapter
+    }
+
+    fun removeFile(file: FileIndex) {
+        val nowEmpty = incompleteAdapter?.removeItem(file) ?: return
+        if (nowEmpty) {
+            incompleteAdapter = null
+            val v = view ?: return
+            v.findViewById<View>(R.id.layoutEmptyState)?.visibility = View.VISIBLE
+            v.findViewById<RecyclerView>(R.id.recyclerAnalyzerList)?.visibility = View.GONE
+        }
     }
 }
 
 /* ── Junk & Old Tab ──────────────────────────────────────────────────────── */
 class JunkOldTabFragment : AnalyzerTabFragment() {
+
+    private var junkOldAdapter: AnalyzerJunkOldAdapter? = null
 
     companion object { fun newInstance() = JunkOldTabFragment() }
 
@@ -2127,13 +2216,18 @@ class JunkOldTabFragment : AnalyzerTabFragment() {
         v.findViewById<View>(R.id.layoutDuplicateControls)?.visibility = View.GONE
 
         if (empty) {
+            junkOldAdapter = null
             v.findViewById<RecyclerView>(R.id.recyclerAnalyzerList)?.visibility = View.GONE
             return
         }
 
         v.findViewById<RecyclerView>(R.id.recyclerAnalyzerList)?.visibility = View.VISIBLE
-        makeRecycler(v, R.id.recyclerAnalyzerList).adapter =
-            AnalyzerJunkOldAdapter(requireContext(), report.junkReport.files, report.oldFiles, isTv) { file ->
+        val adapter = AnalyzerJunkOldAdapter(
+            context = requireContext(),
+            junkFiles = report.junkReport.files,
+            oldFiles = report.oldFiles,
+            isTv = isTv,
+            onClick = { file ->
                 val (sid, stype, volumeRoot) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(file.folderPath)
                 startActivity(Intent(requireContext(), FileBrowserActivity::class.java).apply {
                     putExtra(FileBrowserActivity.EXTRA_MOUNT_PATH, volumeRoot)
@@ -2143,7 +2237,24 @@ class JunkOldTabFragment : AnalyzerTabFragment() {
                     putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL, (activity as? StorageAnalyzerActivity)?.getSelectedDriveLabel() ?: "")
                     putExtra(FileBrowserActivity.EXTRA_STORAGE_TYPE, stype)
                 })
+            },
+            onLongClick = { file, _ ->
+                (activity as? LargeFilesTabHost)?.showLargeFileActionDialog(file)
+                true
             }
+        )
+        junkOldAdapter = adapter
+        makeRecycler(v, R.id.recyclerAnalyzerList).adapter = adapter
+    }
+
+    fun removeFile(file: FileIndex) {
+        val nowEmpty = junkOldAdapter?.removeItem(file) ?: return
+        if (nowEmpty) {
+            junkOldAdapter = null
+            val v = view ?: return
+            v.findViewById<View>(R.id.layoutEmptyState)?.visibility = View.VISIBLE
+            v.findViewById<RecyclerView>(R.id.recyclerAnalyzerList)?.visibility = View.GONE
+        }
     }
 }
 

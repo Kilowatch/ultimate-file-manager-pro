@@ -15,9 +15,10 @@ import java.io.File
 import java.util.Locale
 
 class AnalyzerIncompleteAdapter(
-    private val items  : List<FileIndex>,
-    private val isTv   : Boolean = false,
-    private val onClick: (FileIndex) -> Unit
+    private var items      : List<FileIndex>,
+    private val isTv       : Boolean = false,
+    private val onClick    : (FileIndex) -> Unit,
+    private val onLongClick: ((FileIndex, View) -> Boolean)? = null
 ) : RecyclerView.Adapter<AnalyzerIncompleteAdapter.VH>() {
 
     private val allocationCache = mutableMapOf<String, za.kilowatch.ultimatefilemanager.util.FileAllocation>()
@@ -55,7 +56,26 @@ class AnalyzerIncompleteAdapter(
 
         holder.imgIcon.setImageResource(FileTypeIconProvider.iconForMime(context, item.mimeType))
         holder.itemView.setOnClickListener { onClick(item) }
+        if (onLongClick != null) {
+            holder.itemView.setOnLongClickListener { v ->
+                onLongClick.invoke(item, v)
+            }
+        } else {
+            holder.itemView.setOnLongClickListener(null)
+        }
     }
 
     override fun getItemCount(): Int = items.size
+
+    fun removeItem(file: FileIndex): Boolean {
+        val index = items.indexOfFirst { it.path == file.path }
+        if (index != -1) {
+            val mutable = items.toMutableList()
+            mutable.removeAt(index)
+            items = mutable
+            allocationCache.remove(file.path)
+            notifyItemRemoved(index)
+        }
+        return items.isEmpty()
+    }
 }

@@ -1,98 +1,74 @@
-# Specification: FTPS / FTPES Support & FTP Listing Compatibility
+# Specification: One-Time Permanent Delete Toggle in Recycle Bin Confirmation Dialog
 
 ## Overview
-Add support for encrypted FTP connections — both **Explicit FTP over TLS (FTPES)** and **Implicit FTP over TLS (FTPS)** — alongside existing plain FTP, including safe handling of self-signed certificates (commonly used by FileZilla Server and Windows IIS), actionable error guidance when a server requires TLS, and reliable directory listing on servers such as FileZilla Server in mixed explicit-TLS/plain-FTP mode. All browser modes and media streaming/playback must work over encrypted FTP connections on both Mobile and Android TV.
+When the Recycle Bin option is active, deleting a file or folder displays a **"Move to Bin"** confirmation dialog that only allows moving the item(s) to the Recycle Bin. Users who want to bypass the Recycle Bin for a specific deletion currently have to change their Recycle Bin setting, configure a per-folder delete rule, or manually empty the Recycle Bin afterward. This specification adds an optional **"Delete permanently"** checkbox/toggle directly inside Recycle Bin confirmation dialogs so users can perform a one-time permanent deletion without changing their saved preferences.
 
 ## Platform & Flavour Scope
 - **Platforms:** Both (Mobile and Android TV)
 - **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid)
-- **Browser Modes:** All (Standalone, Tabbed, Twin Window)
+- **Browser Modes (if applicable):** All (Standalone, Tabbed, and Twin Window), plus in-app Media Viewer and Slideshow delete confirmation dialogs
 
 ## User Stories
-- As a user connecting to a FileZilla Server or Windows IIS server that enforces TLS, I want to choose **Explicit FTP over TLS (FTPES)** or **Implicit FTP over TLS (FTPS)** when creating or editing an FTP connection so that I can browse and manage files securely.
-- As a user with a home or LAN FTP server using a self-signed certificate, I want to inspect a warning and choose to trust and remember the certificate fingerprint (or optionally allow self-signed certificates for that connection) so that I can connect without weakening security for other connections.
-- As a user who accidentally tries to connect with plain FTP to a server that requires TLS, I want a clear, actionable error message (explaining that the server requires SSL/TLS and pointing me to switch the encryption mode to FTPES/FTPS) instead of only a raw error code.
-- As a user connecting to FileZilla Server configured for "Explicit FTP over TLS and insecure plain FTP", I want folders containing files to display their actual contents instead of falsely reporting "This folder is empty".
-- As a user with audio or video files on an FTPS/FTPES server, I want to stream and play them (including large AV files) across Mobile and Android TV without connection drops or playback failures.
-- As an Android TV user configuring an FTP/FTPES/FTPS connection with a D-pad, I want every encryption selector, toggle, dialog button, and certificate prompt control to clearly show focused, selected/checked, and unfocused states so that I can always see what is selected and where focus is.
+- As a Mobile user with Recycle Bin enabled, I want to check a **"Delete permanently"** toggle in the **"Move to Bin"** dialog so that I can permanently delete specific large or unwanted files immediately without visiting Settings or emptying the Recycle Bin later.
+- As an Android TV user navigating with a D-pad remote, I want to focus and toggle the **"Delete permanently"** option inside the confirmation dialog with clear focus and readability states so that I can safely choose between moving to Recycle Bin and permanent deletion from the couch.
+- As a user who deletes items across different contexts (File Browser, Tabbed mode, Twin Window mode, Media Viewer, and Slideshow), I want the same consistent toggle behavior in every **"Move to Bin"** confirmation dialog.
+- As a safety-conscious user, I want the toggle to always start unchecked so that I never accidentally bypass the Recycle Bin due to a previous deletion.
 
 ## Functional Requirements
-
-### Encryption Mode Selection
-- **FR-01:** Users can select the FTP encryption mode when adding or editing an FTP connection:
-  - **Plain FTP** (unencrypted, default port `21`)
-  - **Explicit FTP over TLS (FTPES)** (upgrades connection via TLS on default port `21`)
-  - **Implicit FTP over TLS (FTPS)** (TLS from initial connect on default port `990`)
-- **FR-02:** Changing the encryption mode updates the default port only if the user has not entered a custom port.
-- **FR-03:** Existing saved FTP connections continue to work as Plain FTP with no data loss or forced reconfiguration.
-- **FR-04:** The encryption mode is clearly indicated when viewing or editing a saved FTP connection.
-
-### Certificate Trust & Self-Signed Certificates (TOFU + Optional Toggle)
-- **FR-05:** By default, server TLS certificates are validated against the system trust store.
-- **FR-06:** When a server presents an untrusted or self-signed certificate during Test Connection or connection establishment, the user is prompted with a clear warning showing key certificate details (at minimum: host/subject, issuer, validity period, and SHA-256 fingerprint) and options to **Trust & Remember**, **Cancel**, or reject.
-- **FR-07:** If the user trusts a certificate, its fingerprint is remembered for that specific connection profile. On subsequent connections, if the server presents the same fingerprint, the connection proceeds without re-prompting.
-- **FR-08:** If a previously trusted certificate's fingerprint changes on a later connection, the user is warned clearly that the server certificate has changed and must explicitly re-trust or cancel before proceeding.
-- **FR-09:** Each FTP connection profile also provides an optional per-connection toggle (off by default) to allow self-signed/untrusted certificates without blocking connection, accompanied by a brief security notice.
-- **FR-10:** Users can revoke/reset a remembered certificate fingerprint when editing a connection profile.
-
-### Actionable TLS & Error Messaging
-- **FR-11:** When a Plain FTP connection attempt receives a server error indicating TLS/SSL is required (such as `534 Policy requires SSL` or equivalent), the Test Connection and browse error message must clearly state that the server requires encrypted FTP (FTPES/FTPS) and guide the user to change the encryption mode in connection settings.
-- **FR-12:** TLS handshake failures, certificate rejections, and expired/mismatched certificate errors display understandable, non-cryptic messages explaining the reason and next step.
-- **FR-13:** Connection failures never expose passwords or sensitive credentials in error messages or logs.
-
-### Directory Listing Compatibility (FileZilla Server & Mixed Mode)
-- **FR-14:** Connecting to FileZilla Server configured with "Explicit FTP over TLS and insecure plain FTP" (as well as "Require explicit FTP over TLS") must accurately list all files and subfolders in shared directories (including folders containing only files and no subfolders, such as folder `A`).
-- **FR-15:** Passive data connections over both plain FTP and TLS-protected data channels (PROT P) succeed reliably across FileZilla Server and Windows IIS, avoiding false "This folder is empty" results.
-- **FR-16:** When a directory listing command fails due to a protocol/permission/data-channel error, the UI displays an error state rather than silently showing "This folder is empty".
-
-### Browsing, Transfers, Container Modes & Media Playback
-- **FR-17:** All existing FTP operations (browse, download, upload, rename, delete, create folder, copy/move, Test Connection) work identically over Plain FTP, FTPES, and FTPS.
-- **FR-18:** FTPS/FTPES connections work across all browser container modes: Standalone, Tabbed, and Twin Window (including cross-pane operations).
-- **FR-19:** Media files (audio and video, including large AV files) on FTPS/FTPES servers can be streamed and played smoothly using the app's media playback capabilities.
-
-### Android TV UI & D-Pad Focus Compliance
-- **FR-20:** All Android TV screens, dialogs, encryption mode selectors, toggles, and certificate trust prompts adhere to the three-state readability standard:
-  - **Focused State:** Every focusable item displays the standard yellow focus background highlight (respecting the active Colorblind Palette focus fill and leading-edge focus marker when enabled) with high-contrast dark text and icons.
-  - **Selected / Checked State (Unfocused):** Every selectable, checkable, or toggleable control (such as encryption mode selectors and option chips) visibly highlights its active selection even when unfocused (accent-tinted surface + 2dp bright accent border with crisp white text, respecting Colorblind Palette).
-  - **Unfocused State:** Every unfocused button and interactive control remains clearly readable with a visible frosted glass surface/outline and bright primary (white) text and icons — never static dark/black or low-contrast grey text on a near-transparent dark background.
+- **FR-01:** Whenever a delete confirmation dialog is shown in **Move to Bin** mode (because the Recycle Bin is enabled and applies to the targeted item(s)), the dialog MUST display a **"Delete permanently"** checkbox/toggle control.
+- **FR-02:** The **"Delete permanently"** toggle MUST default to **unchecked (OFF)** every time the confirmation dialog opens. Its state MUST NOT be persisted across dialogs, screens, or app sessions.
+- **FR-03:** When the toggle is **checked (ON)**, the dialog MUST dynamically update in place to reflect permanent deletion:
+  - Title switches to permanent deletion wording.
+  - Message switches to a warning stating that the selected item(s) will be permanently deleted and cannot be recovered (preserving the selected item count / context).
+  - Primary confirm button label switches to permanent deletion wording (e.g., **"Delete Permanently"** / **"Delete"**).
+- **FR-04:** When the toggle is **unchecked (OFF)** again, the dialog MUST dynamically revert its title, message, and primary confirm button back to the original **"Move to Bin"** wording.
+- **FR-05:** Confirming the dialog while the toggle is **checked (ON)** MUST bypass the Recycle Bin and permanently delete the selected item(s).
+- **FR-06:** Confirming the dialog while the toggle is **unchecked (OFF)** MUST preserve existing behavior and move the selected item(s) to the Recycle Bin.
+- **FR-07:** Toggling **"Delete permanently"** for a single confirmation MUST NOT modify the user's global Recycle Bin setting or any per-folder delete rules.
+- **FR-08:** The toggle MUST be available consistently across every Recycle Bin confirmation dialog:
+  - Standalone File Browser
+  - Tabbed File Browser
+  - Twin Window File Browser
+  - Media Viewer
+  - Slideshow Viewer
+- **FR-09:** When a delete confirmation dialog is already in **permanent delete** mode (for example, when Recycle Bin is globally disabled, overridden by a permanent-delete folder rule, or not applicable to the item being deleted), the toggle MUST be hidden.
+- **FR-10:** On successful permanent deletion via the toggle, the post-delete feedback MUST reflect permanent deletion and MUST NOT offer a Recycle Bin "Undo" / restore action for those items.
+- **FR-11:** All new user-facing labels and warning text for the toggle and dynamic dialog states MUST use localized string resources (no hardcoded English text).
+- **FR-12:** On **Android TV**, the toggle control and all dialog buttons MUST comply with the TV focus and readability standards:
+  - **Focused State:** Standard yellow focus background highlight (respecting the active Colorblind Palette focus fill and leading-edge focus marker when enabled) with high-contrast dark text and icons.
+  - **Selected / Checked State (Unfocused):** When the toggle is checked and not currently focused, it MUST remain visibly distinguishable using an accent-tinted surface and 2dp bright accent border with crisp white text/icon (respecting the active Colorblind Palette).
+  - **Unfocused State:** Unfocused buttons and the unchecked toggle MUST remain clearly readable with a visible frosted glass surface/outline and bright white text/icons — never dark/low-contrast text on transparent dark glass.
 
 ## Non-Functional Requirements
-- **NFR-01 (Security):** Use modern TLS protocols (TLS 1.2+ preferred/required where supported by the server); encrypt both the control channel and data channel (PROT P) when FTPES/FTPS is enabled; never disable certificate validation globally across other connections.
-- **NFR-02 (Backwards Compatibility):** Existing saved Plain FTP profiles, backups, and exports continue to load and behave properly without breaking older profiles.
-- **NFR-03 (Performance & Reliability):** Large directory listings and large AV file transfers/streams over FTPS/FTPES must remain responsive without freezing the UI.
-- **NFR-04 (Localization):** All new user-facing labels, encryption mode names, certificate warning dialogs, and error messages use translatable string resources (no hardcoded English strings in code).
-- **NFR-05 (Accessibility & TV Usability):** Complete keyboard/D-pad navigability across all new dialogs and controls on Android TV, respecting the active Colorblind Palette.
-- **NFR-06 (Store Compliance):** No proprietary/non-FOSS dependencies that break the F-Droid / FOSS build flavour.
+- **NFR-01:** Toggling between **Move to Bin** and **Delete permanently** MUST feel instantaneous with no noticeable layout flicker or jump; the Cancel button and confirm action must remain cleanly accessible without clipping on small screens or large font scales.
+- **NFR-02:** Accessibility: the toggle must expose a clear label, checked/unchecked state, and adequate touch target size on Mobile; on Android TV, D-pad Up/Down navigation between the toggle, confirm button, and Cancel button must be intuitive and never trap focus.
+- **NFR-03:** Safety: the default unchecked state and explicit permanent-delete warning text must clearly prevent accidental data loss.
+- **NFR-04:** Visual consistency: on both Mobile and Android TV, the dialog must match the existing glass dialog aesthetic and visual hierarchy.
 
 ## Edge Cases & Error States
-- Server advertises TLS on port 21 (FTPES) and user leaves encryption on Plain FTP → returns `534 Policy requires SSL` → clear actionable message directing user to switch to FTPES.
-- Server runs Implicit FTPS on port 990 and user mistakenly selects Plain FTP or FTPES → clear timeout/handshake guidance suggesting Implicit FTPS.
-- Server uses a self-signed certificate (FileZilla Server / Windows IIS) → certificate prompt shows host, issuer, validity, and SHA-256 fingerprint; user can Trust & Remember or Cancel.
-- Previously trusted self-signed certificate is regenerated or replaced (changed fingerprint) → warning displayed before reconnecting; user must explicitly re-trust or cancel.
-- Server runs FileZilla Server in "Explicit FTP over TLS and insecure plain FTP" mode and client connects to a folder with files and no subfolders → files are listed accurately, never falsely reported as empty.
-- Data channel listing fails (e.g., blocked passive port, TLS session reuse rejection, or firewall drop) → explicit error shown instead of "This folder is empty".
-- User cancels the certificate trust prompt during Test Connection or browsing → connection aborts cleanly without saving an untrusted fingerprint.
-- User switches encryption mode on an existing connection that has a custom port (e.g., `2121`) → custom port is preserved.
-- User switches from Plain FTP to FTPES/FTPS on an existing saved connection → connection updates cleanly and prompts for certificate trust if needed on next connect.
-- Connection profile is restored from backup → encryption mode and optional self-signed setting are preserved safely.
-- Playing/streaming a large video or audio file over FTPS/FTPES when seeking or pausing → stream resumes or reconnects gracefully without crashing.
+- **Mixed or multiple-item selection:** When multiple files and/or folders are selected and the dialog is in **Move to Bin** mode, toggling **"Delete permanently"** applies to all items in that confirmation and accurately updates the count in the message.
+- **Empty or mixed per-folder delete rules:** If the user selects items where a per-folder rule forces permanent deletion for all items, the toggle is hidden. If the dialog presents **Move to Bin** mode (applicable to Recycle Bin), toggling **Delete permanently** overrides the move-to-bin behavior for that confirmation only.
+- **Dialog dismissed/cancelled:** Tapping **Cancel**, tapping outside the dialog, or pressing Back discards the toggle state and deletes nothing.
+- **Repeated deletions in sequence:** Checking **"Delete permanently"** on one deletion, completing it, and then immediately deleting another item MUST show the dialog again with the toggle reset to **unchecked (OFF)**.
+- **Permanent deletion failure:** If one or more items cannot be permanently deleted (e.g., permission denied, read-only storage, file no longer exists), existing error handling and failure feedback apply without moving failed items to the Recycle Bin or crashing.
+- **Large font scale / small screens:** Dynamic message length when warning about permanent deletion must remain readable and not push action buttons off-screen.
+- **Configuration changes (screen rotation):** If the dialog remains visible across UI changes or is recreated, it must not silently turn ON permanent deletion without user action.
 
 ## Out of Scope
-- Investigating or optimizing external `.flac` audio track loading latency over SMB in MPV Pro Engine (mentioned as a separate side note in the email thread).
-- Changes to SFTP protocol behavior (confirmed working by the user).
-- Client certificate (mutual TLS / mTLS) authentication.
-- Automatic server-side configuration guides for Windows Firewall or FileZilla Server setup.
-- Active-mode FTP configuration beyond existing defaults.
+- Changing the default global Recycle Bin setting from the confirmation dialog.
+- Remembering or persisting the **"Delete permanently"** toggle state between deletions.
+- Adding a permanent-delete shortcut button directly to the bottom quick action bar or toolbar.
+- Changing per-folder delete rules behavior or settings.
+- Emptying the Recycle Bin itself or deleting items already inside the Recycle Bin (those are already permanent).
+- Network/cloud/remote storage deletions that do not use the local Recycle Bin.
 
 ## Success Criteria
-- [ ] Users can create, edit, test, and connect to FTP profiles using **Plain FTP**, **Explicit FTP over TLS (FTPES)**, and **Implicit FTP over TLS (FTPS)**.
-- [ ] Connecting to FileZilla Server with **"Require explicit FTP over TLS"** succeeds and lists files accurately.
-- [ ] Connecting to FileZilla Server with **"Explicit FTP over TLS and insecure plain FTP"** lists all files in folders (including folders with only files and no subfolders) instead of showing "This folder is empty".
-- [ ] Connecting to Windows IIS FTPES with a self-signed certificate works via the **Trust & Remember** fingerprint prompt (and via the optional per-connection allow-self-signed toggle).
-- [ ] A changed fingerprint on a previously trusted certificate triggers a clear warning requiring explicit re-trust or cancel.
-- [ ] Trying Plain FTP against a server returning `534 Policy requires SSL` displays a clear, helpful message advising the user to switch to FTPES/FTPS.
-- [ ] Failed directory listings display an explicit error rather than falsely showing "This folder is empty".
-- [ ] Browsing, file operations, and streaming/playback of large AV files work over FTPS/FTPES in **Standalone**, **Tabbed**, and **Twin Window** modes.
-- [ ] Feature builds and works across **Mobile** and **Android TV** and across **Google**, **Amazon**, and **FOSS** store flavours.
-- [ ] On Android TV, all new controls, selectors, toggles, and certificate prompt buttons pass the 3-state readability check: **Focused** (yellow highlight + dark text/icons, respecting Colorblind Palette), **Selected/Checked (Unfocused)** (accent-tinted surface + 2dp accent border + white text), and **Unfocused** (frosted glass surface/outline + crisp white text/icons).
-- [ ] Existing saved Plain FTP connections remain intact and functional after upgrading.
+- [ ] In Standalone, Tabbed, Twin Window, Media Viewer, and Slideshow Recycle Bin confirmation dialogs, a **"Delete permanently"** toggle is visible whenever the dialog is in **Move to Bin** mode.
+- [ ] The toggle is **unchecked (OFF)** every time the dialog opens, including immediately after a previous deletion where it was checked.
+- [ ] Checking the toggle immediately updates the dialog title, warning message, and confirm button to permanent deletion wording; unchecking it reverts all three back to **Move to Bin** wording.
+- [ ] Confirming with the toggle checked permanently deletes the item(s) without placing them in the Recycle Bin and without showing a Recycle Bin restore/undo option.
+- [ ] Confirming with the toggle unchecked moves the item(s) to the Recycle Bin as before.
+- [ ] Global Recycle Bin preference and per-folder delete rules remain unchanged after using the toggle.
+- [ ] The toggle is hidden whenever the confirmation dialog is already in permanent delete mode.
+- [ ] On Android TV, Focused (yellow fill + dark text/icons), Selected/Checked unfocused (accent tint + 2dp accent border + crisp white text), and Unfocused (frosted glass + visible border + crisp white text) states all meet readability standards and respect the Colorblind Palette.
+- [ ] All new strings are localized resources with no hardcoded English text.
