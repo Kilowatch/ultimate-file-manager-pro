@@ -81,7 +81,7 @@ abstract class BaseOnboardingStepActivity : AppCompatActivity() {
 
     protected fun setupCommonViews(rootView: View) {
         if (!isTv) {
-            za.kilowatch.ultimatefilemanager.settings.ThemeHelper.applyAmoledBackground(this, rootView)
+            za.kilowatch.ultimatefilemanager.settings.ThemeHelper.applyThemeBackground(this, rootView)
         }
         ViewCompat.setOnApplyWindowInsetsListener(rootView) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())

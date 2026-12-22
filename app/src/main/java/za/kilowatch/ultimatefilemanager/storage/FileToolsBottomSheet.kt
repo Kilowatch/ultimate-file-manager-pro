@@ -9,7 +9,6 @@ import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -109,7 +108,7 @@ class FileToolsBottomSheet : BottomSheetDialogFragment() {
         val ctx = requireContext()
         val effects = QuickAccessManager.isEffectsEnabled(ctx)
         val animations = QuickAccessManager.areAnimationsActive(ctx)
-        val isLight = ThemeHelper.getSavedTheme(ctx) == ThemeHelper.THEME_LIGHT
+        val isLight = ThemeHelper.isLightTheme(ctx)
 
         val rvTools = view.findViewById<RecyclerView>(R.id.rvTools)
         rvTools.layoutManager = androidx.recyclerview.widget.GridLayoutManager(ctx, 4)

@@ -1988,7 +1988,13 @@ APK
 المظهر
 </string>
     <string name="theme_tile_subtitle">
-فاتح، داكن، AMOLED، أو تلقائي
+اختر من بين 15 موضوعًا حديثًا
+</string>
+    <string name="theme_tile_subtitle_tv">
+فاتح أو داكن أو AMOLED أو تلقائي
+</string>
+    <string name="cd_theme_selected">
+مختارة
 </string>
     <string name="folder_transitions_title">
 انتقالات المجلدات
@@ -2177,6 +2183,85 @@ AMOLED أسود
 </string>
     <string name="theme_amoled_desc">
 أسود خالص — يوفر البطارية على شاشات OLED
+</string>
+    <string name="theme_section_system">Default</string>
+    <string name="theme_section_light">
+المواضيع الخفيفة
+</string>
+    <string name="theme_section_dark">
+المواضيع المظلمة
+</string>
+    <string name="theme_section_oled">
+أوليد و أموليد
+</string>
+    <string name="theme_summary_with_material_you">
+%1$s · مادة أنت
+</string>
+    <string name="theme_midnight_ocean">
+منتصف الليل المحيط
+</string>
+    <string name="theme_midnight_ocean_desc">
+قماش كحلي عميق مع لمسات زرقاء واضحة
+</string>
+    <string name="theme_nordic_slate">
+الشمال لائحة
+</string>
+    <string name="theme_nordic_slate_desc">
+اللون الأزرق الرمادي القطبي البارد مع لمسات من اللون الأزرق الصقيعي
+</string>
+    <string name="theme_emerald_pine">
+الزمرد باين
+</string>
+    <string name="theme_emerald_pine_desc">
+فحم الغابات العميقة مع لمسات اليشم المكررة
+</string>
+    <string name="theme_obsidian_gold">
+سبج الذهب
+</string>
+    <string name="theme_obsidian_gold_desc">
+شاشة OLED سوداء نقية مع لمسات رقيقة من الذهب الشامبانيا
+</string>
+    <string name="theme_royal_indigo">
+رويال نيلي
+</string>
+    <string name="theme_royal_indigo_desc">
+الفحم النيلي الشفقي مع لمسات نكة ناعمة
+</string>
+    <string name="theme_crimson_ember">
+قرمزي الجمرة
+</string>
+    <string name="theme_crimson_ember_desc">
+فحم الكربون الدافئ مع لمسات قرمزية صامتة
+</string>
+    <string name="theme_cyber_mint">
+سايبر مينت
+</string>
+    <string name="theme_cyber_mint_desc">
+شاشة OLED سوداء نقية مع تباين واضح باللون الأزرق المخضر والنعناع
+</string>
+    <string name="theme_mocha_dusk">
+موكا الغسق
+</string>
+    <string name="theme_mocha_dusk_desc">
+فحم الإسبريسو الدافئ مع نغمات نحاسية ناعمة
+</string>
+    <string name="theme_soft_sand">
+الرمال الناعمة
+</string>
+    <string name="theme_soft_sand_desc">
+الكتان المرمر الدافئ مع لمسات برونزية صامتة
+</string>
+    <string name="theme_arctic_frost">
+الصقيع القطبي الشمالي
+</string>
+    <string name="theme_arctic_frost_desc">
+مساحة عمل بيضاء ثلجية مع لمسات زرقاء فولاذية رائعة
+</string>
+    <string name="theme_sage_botanical">
+حكيم النباتية
+</string>
+    <string name="theme_sage_botanical_desc">
+سطح أبيض مصفر هادئ مع لمسات من حكيم الأوكالبتوس
 </string>
     <string name="theme_applied">
 تم تطبيق السمة

@@ -1985,7 +1985,13 @@ Duplikat-Aufbewahrungsstrategie
 Erscheinungsbild
 </string>
     <string name="theme_tile_subtitle">
+Wählen Sie aus 15 modernen Themen
+</string>
+    <string name="theme_tile_subtitle_tv">
 Hell, dunkel, AMOLED oder automatisch
+</string>
+    <string name="cd_theme_selected">
+Ausgewählt
 </string>
     <string name="folder_transitions_title">
 Ordnerübergänge
@@ -2174,6 +2180,85 @@ AMOLED-Schwarz
 </string>
     <string name="theme_amoled_desc">
 Reines Schwarz – spart Akku auf OLED-Bildschirmen
+</string>
+    <string name="theme_section_system">Default</string>
+    <string name="theme_section_light">
+Leichte Themen
+</string>
+    <string name="theme_section_dark">
+Dunkle Themen
+</string>
+    <string name="theme_section_oled">
+OLED &amp; AMOLED
+</string>
+    <string name="theme_summary_with_material_you">
+%1$s · Material Sie
+</string>
+    <string name="theme_midnight_ocean">
+Mitternachtsozean
+</string>
+    <string name="theme_midnight_ocean_desc">
+Dunkelblauer Canvas mit knackigen himmelblauen Akzenten
+</string>
+    <string name="theme_nordic_slate">
+Nordischer Schiefer
+</string>
+    <string name="theme_nordic_slate_desc">
+Kühles arktisches Blaugrau mit frostblauen Reflexen
+</string>
+    <string name="theme_emerald_pine">
+Smaragdkiefer
+</string>
+    <string name="theme_emerald_pine_desc">
+Dunkle Waldkohle mit raffinierten Jade-Akzenten
+</string>
+    <string name="theme_obsidian_gold">
+Obsidiangold
+</string>
+    <string name="theme_obsidian_gold_desc">
+Rein schwarzes OLED mit dezenten Champagner-Gold-Akzenten
+</string>
+    <string name="theme_royal_indigo">
+Königliches Indigo
+</string>
+    <string name="theme_royal_indigo_desc">
+Zwielichtiges Indigo-Anthrazit mit sanften Immergrün-Akzenten
+</string>
+    <string name="theme_crimson_ember">
+Purpurne Glut
+</string>
+    <string name="theme_crimson_ember_desc">
+Warme Kohlekohle mit gedämpften purpurroten Akzenten
+</string>
+    <string name="theme_cyber_mint">
+Cyber ​​Mint
+</string>
+    <string name="theme_cyber_mint_desc">
+Rein schwarzes OLED mit klarem Blaugrün-Mint-Kontrast
+</string>
+    <string name="theme_mocha_dusk">
+Mokka-Dämmerung
+</string>
+    <string name="theme_mocha_dusk_desc">
+Warme Espressokohle mit sanften Bernstein-Kupfer-Tönen
+</string>
+    <string name="theme_soft_sand">
+Weicher Sand
+</string>
+    <string name="theme_soft_sand_desc">
+Warmes Alabaster-Leinen mit gedämpften Bronzeakzenten
+</string>
+    <string name="theme_arctic_frost">
+Arktischer Frost
+</string>
+    <string name="theme_arctic_frost_desc">
+Klarer eisweißer Arbeitsbereich mit kühlen stahlblauen Akzenten
+</string>
+    <string name="theme_sage_botanical">
+Botanischer Salbei
+</string>
+    <string name="theme_sage_botanical_desc">
+Ruhige, cremefarbene Oberfläche mit Eukalyptus-Salbei-Akzenten
 </string>
     <string name="theme_applied">
 Design angewendet

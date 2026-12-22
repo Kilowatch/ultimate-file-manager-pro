@@ -22,23 +22,19 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- Back Button in Frosted Squircle -->
-        <FrameLayout
+        <!-- Back Button in Frosted Squircle (40dp touch target) -->
+        <ImageView
+            android:id="@+id/btnBack"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:background="@drawable/bg_btn_icon_frosted">
-
-            <ImageView
-                android:id="@+id/btnBack"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_arrow_back"
-                android:contentDescription="@string/cd_back"
-                android:clickable="true"
-                android:focusable="true"
-                app:tint="@color/mobile_icon_tint" />
-        </FrameLayout>
+            android:padding="10dp"
+            android:background="@drawable/bg_btn_icon_frosted"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_arrow_back"
+            android:contentDescription="@string/cd_back"
+            android:clickable="true"
+            android:focusable="true"
+            app:tint="@color/mobile_icon_tint" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -69,6 +65,8 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:clipToPadding="false"
+        android:scrollbars="vertical"
+        android:fadeScrollbars="true"
         app:layout_constraintTop_toBottomOf="@id/toolbar"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -80,7 +78,7 @@
             android:layout_height="wrap_content"
             android:paddingHorizontal="16dp"
             android:paddingTop="12dp"
-            android:paddingBottom="24dp"
+            android:paddingBottom="28dp"
             android:orientation="vertical">
 
             <!-- Section 1: Color Palette (Material You Dynamic Color on Android 12+) -->
@@ -128,13 +126,15 @@
                         <FrameLayout
                             android:layout_width="44dp"
                             android:layout_height="44dp"
-                            android:background="@drawable/bg_btn_icon_frosted">
+                            android:background="@drawable/bg_btn_icon_frosted"
+                            android:importantForAccessibility="no">
 
                             <View
                                 android:layout_width="26dp"
                                 android:layout_height="26dp"
                                 android:layout_gravity="center"
-                                android:background="@drawable/bg_material_you_swatch" />
+                                android:background="@drawable/bg_material_you_swatch"
+                                android:importantForAccessibility="no" />
                         </FrameLayout>
 
                         <LinearLayout
@@ -165,303 +165,20 @@
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switchMaterialYou"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:clickable="false"
+                            android:focusable="false"
+                            android:importantForAccessibility="no" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
-            <!-- Section 2: Theme Mode -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="4dp"
-                android:paddingTop="14dp"
-                android:paddingBottom="8dp"
-                android:text="@string/theme_section_mode"
-                android:textColor="?attr/colorPrimary"
-                android:textSize="13sp"
-                android:fontFamily="sans-serif-black"
-                android:letterSpacing="0.05"
-                android:textAllCaps="true" />
-
-            <com.google.android.material.card.MaterialCardView
+            <!-- Dynamic Grouped Theme Sections (populated from ThemeHelper.ALL_THEMES) -->
+            <LinearLayout
+                android:id="@+id/layoutThemeGroups"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/mobile_glass_stroke">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <!-- Light Theme -->
-                    <LinearLayout
-                        android:id="@+id/cardLight"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:paddingHorizontal="14dp"
-                        android:paddingVertical="13dp"
-                        android:background="?attr/selectableItemBackground"
-                        android:clickable="true"
-                        android:focusable="true">
-
-                        <FrameLayout
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:background="@drawable/bg_btn_icon_frosted">
-
-                            <View
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
-                                android:layout_gravity="center"
-                                android:background="@drawable/bg_theme_light_swatch" />
-                        </FrameLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical"
-                            android:layout_marginStart="14dp"
-                            android:layout_marginEnd="8dp">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/theme_light"
-                                android:textColor="@color/mobile_card_text_primary"
-                                android:textSize="15sp"
-                                android:fontFamily="sans-serif-bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/theme_light_desc"
-                                android:textColor="@color/mobile_text_secondary"
-                                android:textSize="12sp" />
-                        </LinearLayout>
-
-                        <RadioButton
-                            android:id="@+id/rbLight"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:buttonTint="?attr/colorPrimary"
-                            android:clickable="false"
-                            android:focusable="false"
-                            android:saveEnabled="false" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginStart="14dp"
-                        android:layout_marginEnd="14dp"
-                        android:background="@color/mobile_glass_stroke" />
-
-                    <!-- Dark Theme -->
-                    <LinearLayout
-                        android:id="@+id/cardDark"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:paddingHorizontal="14dp"
-                        android:paddingVertical="13dp"
-                        android:background="?attr/selectableItemBackground"
-                        android:clickable="true"
-                        android:focusable="true">
-
-                        <FrameLayout
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:background="@drawable/bg_btn_icon_frosted">
-
-                            <View
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
-                                android:layout_gravity="center"
-                                android:background="@drawable/bg_theme_dark_swatch" />
-                        </FrameLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical"
-                            android:layout_marginStart="14dp"
-                            android:layout_marginEnd="8dp">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/theme_dark"
-                                android:textColor="@color/mobile_card_text_primary"
-                                android:textSize="15sp"
-                                android:fontFamily="sans-serif-bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/theme_dark_desc"
-                                android:textColor="@color/mobile_text_secondary"
-                                android:textSize="12sp" />
-                        </LinearLayout>
-
-                        <RadioButton
-                            android:id="@+id/rbDark"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:buttonTint="?attr/colorPrimary"
-                            android:clickable="false"
-                            android:focusable="false"
-                            android:saveEnabled="false" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginStart="14dp"
-                        android:layout_marginEnd="14dp"
-                        android:background="@color/mobile_glass_stroke" />
-
-                    <!-- AMOLED Black -->
-                    <LinearLayout
-                        android:id="@+id/cardAmoled"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:paddingHorizontal="14dp"
-                        android:paddingVertical="13dp"
-                        android:background="?attr/selectableItemBackground"
-                        android:clickable="true"
-                        android:focusable="true">
-
-                        <FrameLayout
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:background="@drawable/bg_btn_icon_frosted">
-
-                            <View
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
-                                android:layout_gravity="center"
-                                android:background="@drawable/bg_theme_amoled_swatch" />
-                        </FrameLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical"
-                            android:layout_marginStart="14dp"
-                            android:layout_marginEnd="8dp">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/theme_amoled"
-                                android:textColor="@color/mobile_card_text_primary"
-                                android:textSize="15sp"
-                                android:fontFamily="sans-serif-bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/theme_amoled_desc"
-                                android:textColor="@color/mobile_text_secondary"
-                                android:textSize="12sp" />
-                        </LinearLayout>
-
-                        <RadioButton
-                            android:id="@+id/rbAmoled"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:buttonTint="?attr/colorPrimary"
-                            android:clickable="false"
-                            android:focusable="false"
-                            android:saveEnabled="false" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginStart="14dp"
-                        android:layout_marginEnd="14dp"
-                        android:background="@color/mobile_glass_stroke" />
-
-                    <!-- System Default -->
-                    <LinearLayout
-                        android:id="@+id/cardSystem"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:paddingHorizontal="14dp"
-                        android:paddingVertical="13dp"
-                        android:background="?attr/selectableItemBackground"
-                        android:clickable="true"
-                        android:focusable="true">
-
-                        <FrameLayout
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:background="@drawable/bg_btn_icon_frosted">
-
-                            <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
-                                android:layout_gravity="center"
-                                android:src="@drawable/bg_theme_system_swatch"
-                                android:contentDescription="@null" />
-                        </FrameLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical"
-                            android:layout_marginStart="14dp"
-                            android:layout_marginEnd="8dp">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/theme_system"
-                                android:textColor="@color/mobile_card_text_primary"
-                                android:textSize="15sp"
-                                android:fontFamily="sans-serif-bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/theme_system_desc"
-                                android:textColor="@color/mobile_text_secondary"
-                                android:textSize="12sp" />
-                        </LinearLayout>
-
-                        <RadioButton
-                            android:id="@+id/rbSystem"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:buttonTint="?attr/colorPrimary"
-                            android:clickable="false"
-                            android:focusable="false"
-                            android:saveEnabled="false" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                android:orientation="vertical" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

@@ -705,7 +705,9 @@
 
     <!-- Theme -->
     <string name="theme_title">Appearance</string>
-    <string name="theme_tile_subtitle">Light, dark, AMOLED, or auto</string>
+    <string name="theme_tile_subtitle">Choose from 15 modern themes</string>
+    <string name="theme_tile_subtitle_tv">Light, dark, AMOLED, or auto</string>
+    <string name="cd_theme_selected">Selected</string>
     <string name="folder_transitions_title">Folder Transitions</string>
     <string name="folder_transitions_subtitle">Smooth animations when navigating folders</string>
     <string name="vault_title">Encrypted Vault</string>
@@ -768,6 +770,33 @@
     <string name="theme_system_desc">Follow system day / night schedule</string>
     <string name="theme_amoled">AMOLED Black</string>
     <string name="theme_amoled_desc">Pure black — saves battery on OLED screens</string>
+    <string name="theme_section_system">Default</string>
+    <string name="theme_section_light">Light Themes</string>
+    <string name="theme_section_dark">Dark Themes</string>
+    <string name="theme_section_oled">OLED &amp; AMOLED</string>
+    <string name="theme_summary_with_material_you">%1$s · Material You</string>
+    <string name="theme_midnight_ocean">Midnight Ocean</string>
+    <string name="theme_midnight_ocean_desc">Deep navy canvas with crisp cerulean accents</string>
+    <string name="theme_nordic_slate">Nordic Slate</string>
+    <string name="theme_nordic_slate_desc">Cool Arctic blue-grey with frost-blue highlights</string>
+    <string name="theme_emerald_pine">Emerald Pine</string>
+    <string name="theme_emerald_pine_desc">Deep forest charcoal with refined jade accents</string>
+    <string name="theme_obsidian_gold">Obsidian Gold</string>
+    <string name="theme_obsidian_gold_desc">Pure black OLED with subtle champagne-gold accents</string>
+    <string name="theme_royal_indigo">Royal Indigo</string>
+    <string name="theme_royal_indigo_desc">Twilight indigo-charcoal with soft periwinkle accents</string>
+    <string name="theme_crimson_ember">Crimson Ember</string>
+    <string name="theme_crimson_ember_desc">Warm carbon charcoal with muted crimson accents</string>
+    <string name="theme_cyber_mint">Cyber Mint</string>
+    <string name="theme_cyber_mint_desc">Pure black OLED with crisp teal-mint contrast</string>
+    <string name="theme_mocha_dusk">Mocha Dusk</string>
+    <string name="theme_mocha_dusk_desc">Warm espresso charcoal with soft amber-copper tones</string>
+    <string name="theme_soft_sand">Soft Sand</string>
+    <string name="theme_soft_sand_desc">Warm alabaster linen with muted bronze accents</string>
+    <string name="theme_arctic_frost">Arctic Frost</string>
+    <string name="theme_arctic_frost_desc">Crisp ice-white workspace with cool steel-blue accents</string>
+    <string name="theme_sage_botanical">Sage Botanical</string>
+    <string name="theme_sage_botanical_desc">Calm off-white surface with eucalyptus-sage accents</string>
     <string name="theme_applied">Theme applied</string>
     <string name="material_you_title">Material You</string>
     <string name="material_you_summary">Use your wallpaper\'s colours for a personalised look</string>

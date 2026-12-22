@@ -1922,7 +1922,13 @@ Dubbele retentiestrategie
     <!-- Theme -->
     <string name="theme_title">Uiterlijk</string>
     <string name="theme_tile_subtitle">
+Kies uit 15 moderne thema\'s
+</string>
+    <string name="theme_tile_subtitle_tv">
 Licht, donker, AMOLED of automatisch
+</string>
+    <string name="cd_theme_selected">
+Gekozen
 </string>
     <string name="folder_transitions_title">
 Mapovergangen
@@ -2111,6 +2117,85 @@ AMOLED-zwart
 </string>
     <string name="theme_amoled_desc">
 Puur zwart — bespaart de batterij op OLED-schermen
+</string>
+    <string name="theme_section_system">Default</string>
+    <string name="theme_section_light">
+Lichte thema\'s
+</string>
+    <string name="theme_section_dark">
+Donkere thema\'s
+</string>
+    <string name="theme_section_oled">
+OLED en AMOLED
+</string>
+    <string name="theme_summary_with_material_you">
+%1$s · Materiaal jij
+</string>
+    <string name="theme_midnight_ocean">
+Middernacht Oceaan
+</string>
+    <string name="theme_midnight_ocean_desc">
+Diep marineblauw canvas met frisse cerulean accenten
+</string>
+    <string name="theme_nordic_slate">
+Noordse leisteen
+</string>
+    <string name="theme_nordic_slate_desc">
+Koel arctisch blauwgrijs met vorstblauwe accenten
+</string>
+    <string name="theme_emerald_pine">
+Smaragdgroene den
+</string>
+    <string name="theme_emerald_pine_desc">
+Diepe boshoutskool met verfijnde jade accenten
+</string>
+    <string name="theme_obsidian_gold">
+Obsidiaan goud
+</string>
+    <string name="theme_obsidian_gold_desc">
+Puur zwarte OLED met subtiele champagne-gouden accenten
+</string>
+    <string name="theme_royal_indigo">
+Koninklijke Indigo
+</string>
+    <string name="theme_royal_indigo_desc">
+Twilight indigo-houtskool met zachte maagdenpalmaccenten
+</string>
+    <string name="theme_crimson_ember">
+Karmozijnrode Sintel
+</string>
+    <string name="theme_crimson_ember_desc">
+Warme koolstofhoutskool met gedempte karmozijnrode accenten
+</string>
+    <string name="theme_cyber_mint">
+Cyber ​​Munt
+</string>
+    <string name="theme_cyber_mint_desc">
+Puur zwarte OLED met helder groenblauw-mint contrast
+</string>
+    <string name="theme_mocha_dusk">
+Mokka Schemering
+</string>
+    <string name="theme_mocha_dusk_desc">
+Warme espresso-houtskool met zachte amber-kopertonen
+</string>
+    <string name="theme_soft_sand">
+Zacht zand
+</string>
+    <string name="theme_soft_sand_desc">
+Warm albasten linnen met gedempte bronzen accenten
+</string>
+    <string name="theme_arctic_frost">
+Arctische vorst
+</string>
+    <string name="theme_arctic_frost_desc">
+Frisse ijswitte werkplek met stoere staalblauwe accenten
+</string>
+    <string name="theme_sage_botanical">
+Salie Botanisch
+</string>
+    <string name="theme_sage_botanical_desc">
+Rustig gebroken wit oppervlak met eucalyptus-salie accenten
 </string>
     <string name="theme_applied">
 Thema toegepast

@@ -1988,7 +1988,13 @@ Yinelenen Saklama Stratejisi
 Görünüm
 </string>
     <string name="theme_tile_subtitle">
+15 modern tema arasından seçim yapın
+</string>
+    <string name="theme_tile_subtitle_tv">
 Açık, koyu, AMOLED veya otomatik
+</string>
+    <string name="cd_theme_selected">
+Seçildi
 </string>
     <string name="folder_transitions_title">
 Klasör Geçişleri
@@ -2177,6 +2183,85 @@ AMOLED Siyah
 </string>
     <string name="theme_amoled_desc">
 Tam siyah — OLED ekranlarda pil tasarrufu sağlar
+</string>
+    <string name="theme_section_system">Default</string>
+    <string name="theme_section_light">
+Işık Temaları
+</string>
+    <string name="theme_section_dark">
+Karanlık Temalar
+</string>
+    <string name="theme_section_oled">
+OLED ve AMOLED
+</string>
+    <string name="theme_summary_with_material_you">
+%1$s · Malzeme Siz
+</string>
+    <string name="theme_midnight_ocean">
+Gece Yarısı Okyanusu
+</string>
+    <string name="theme_midnight_ocean_desc">
+Canlı gök mavisi vurgulara sahip koyu lacivert kanvas
+</string>
+    <string name="theme_nordic_slate">
+İskandinav Arduvaz
+</string>
+    <string name="theme_nordic_slate_desc">
+Buz mavisi vurgulara sahip havalı Arktik mavi-gri
+</string>
+    <string name="theme_emerald_pine">
+Zümrüt Çam
+</string>
+    <string name="theme_emerald_pine_desc">
+Rafine yeşim vurgulu derin orman kömürü
+</string>
+    <string name="theme_obsidian_gold">
+Obsidyen Altın
+</string>
+    <string name="theme_obsidian_gold_desc">
+Şampanya-altın rengi vurgulara sahip saf siyah OLED
+</string>
+    <string name="theme_royal_indigo">
+Kraliyet İndigo
+</string>
+    <string name="theme_royal_indigo_desc">
+Yumuşak deniz salyangozu desenli alacakaranlık indigo-kömür
+</string>
+    <string name="theme_crimson_ember">
+Kızıl Kor
+</string>
+    <string name="theme_crimson_ember_desc">
+Yumuşak kırmızı vurgulara sahip sıcak karbon kömürü
+</string>
+    <string name="theme_cyber_mint">
+Siber Darphane
+</string>
+    <string name="theme_cyber_mint_desc">
+Canlı deniz mavisi-nane kontrastına sahip saf siyah OLED
+</string>
+    <string name="theme_mocha_dusk">
+Mocha Alacakaranlık
+</string>
+    <string name="theme_mocha_dusk_desc">
+Yumuşak amber-bakır tonlarıyla sıcak espresso kömürü
+</string>
+    <string name="theme_soft_sand">
+Yumuşak Kum
+</string>
+    <string name="theme_soft_sand_desc">
+Sessiz bronz vurgulara sahip sıcak kaymaktaşı keten
+</string>
+    <string name="theme_arctic_frost">
+Arktik Don
+</string>
+    <string name="theme_arctic_frost_desc">
+Havalı çelik mavisi vurgulara sahip canlı buz beyazı çalışma alanı
+</string>
+    <string name="theme_sage_botanical">
+Adaçayı Botaniği
+</string>
+    <string name="theme_sage_botanical_desc">
+Okaliptüs adaçayı vurgularına sahip sakin kirli beyaz yüzey
 </string>
     <string name="theme_applied">
 Tema uygulandı

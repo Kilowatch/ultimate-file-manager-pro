@@ -1988,7 +1988,13 @@ Duplicate Retention Strategy
 外観
 </string>
     <string name="theme_tile_subtitle">
-ライト、ダーク、AMOLED、または自動
+15 のモダンなテーマから選択
+</string>
+    <string name="theme_tile_subtitle_tv">
+ライト、ダーク、AMOLED、またはオート
+</string>
+    <string name="cd_theme_selected">
+選択済み
 </string>
     <string name="folder_transitions_title">
 フォルダトランジション
@@ -2177,6 +2183,85 @@ AMOLEDブラック
 </string>
     <string name="theme_amoled_desc">
 ピュアブラック — OLED画面でバッテリーを節約
+</string>
+    <string name="theme_section_system">Default</string>
+    <string name="theme_section_light">
+ライトテーマ
+</string>
+    <string name="theme_section_dark">
+ダークテーマ
+</string>
+    <string name="theme_section_oled">
+OLED と AMOLED
+</string>
+    <string name="theme_summary_with_material_you">
+%1$s · マテリアル・ユー
+</string>
+    <string name="theme_midnight_ocean">
+ミッドナイト・オーシャン
+</string>
+    <string name="theme_midnight_ocean_desc">
+深みのあるネイビーのキャンバスにさわやかなセルリアンのアクセント
+</string>
+    <string name="theme_nordic_slate">
+ノルディックスレート
+</string>
+    <string name="theme_nordic_slate_desc">
+フロストブルーのハイライトを備えたクールなアークティックブルーグレー
+</string>
+    <string name="theme_emerald_pine">
+エメラルドパイン
+</string>
+    <string name="theme_emerald_pine_desc">
+深い森の木炭と洗練された翡翠のアクセント
+</string>
+    <string name="theme_obsidian_gold">
+オブシディアンゴールド
+</string>
+    <string name="theme_obsidian_gold_desc">
+繊細なシャンパンゴールドのアクセントが付いたピュアブラックのOLED
+</string>
+    <string name="theme_royal_indigo">
+ロイヤルインディゴ
+</string>
+    <string name="theme_royal_indigo_desc">
+トワイライトインディゴチャコールと柔らかなツルニチニチソウのアクセント
+</string>
+    <string name="theme_crimson_ember">
+クリムゾン・エンバー
+</string>
+    <string name="theme_crimson_ember_desc">
+温かみのあるカーボンチャコールと落ち着いた深紅色のアクセント
+</string>
+    <string name="theme_cyber_mint">
+サイバーミント
+</string>
+    <string name="theme_cyber_mint_desc">
+鮮明なティールとミントのコントラストを備えたピュアブラック OLED
+</string>
+    <string name="theme_mocha_dusk">
+モカダスク
+</string>
+    <string name="theme_mocha_dusk_desc">
+柔らかい琥珀色がかった銅色の温かいエスプレッソ炭
+</string>
+    <string name="theme_soft_sand">
+柔らかい砂
+</string>
+    <string name="theme_soft_sand_desc">
+温かみのあるアラバスターリネン、落ち着いたブロンズのアクセント
+</string>
+    <string name="theme_arctic_frost">
+北極の霜
+</string>
+    <string name="theme_arctic_frost_desc">
+クールなスチールブルーのアクセントが付いたさわやかなアイスホワイトのワークスペース
+</string>
+    <string name="theme_sage_botanical">
+セージボタニカル
+</string>
+    <string name="theme_sage_botanical_desc">
+落ち着いたオフホワイトの表面にユーカリとセージのアクセント
 </string>
     <string name="theme_applied">
 テーマを適用しました

@@ -1988,7 +1988,13 @@ APK
 外貌
 </string>
     <string name="theme_tile_subtitle">
+从 15 个现代主题中选择
+</string>
+    <string name="theme_tile_subtitle_tv">
 浅色、深色、AMOLED 或自动
+</string>
+    <string name="cd_theme_selected">
+已选择
 </string>
     <string name="folder_transitions_title">
 文件夹切换动画
@@ -2177,6 +2183,85 @@ AMOLED 黑色
 </string>
     <string name="theme_amoled_desc">
 纯黑色 — 在 OLED 屏幕上节省电池
+</string>
+    <string name="theme_section_system">Default</string>
+    <string name="theme_section_light">
+浅色主题
+</string>
+    <string name="theme_section_dark">
+黑暗主题
+</string>
+    <string name="theme_section_oled">
+有机发光二极体及主动矩阵有机发光二极体
+</string>
+    <string name="theme_summary_with_material_you">
+%1$s·物质你
+</string>
+    <string name="theme_midnight_ocean">
+午夜海洋
+</string>
+    <string name="theme_midnight_ocean_desc">
+深海军蓝帆布，带有清爽的蔚蓝色调
+</string>
+    <string name="theme_nordic_slate">
+北欧板岩
+</string>
+    <string name="theme_nordic_slate_desc">
+凉爽的北极蓝灰色，带有霜蓝色亮点
+</string>
+    <string name="theme_emerald_pine">
+翠松
+</string>
+    <string name="theme_emerald_pine_desc">
+深林木炭与精致的玉石色调
+</string>
+    <string name="theme_obsidian_gold">
+黑曜石金
+</string>
+    <string name="theme_obsidian_gold_desc">
+纯黑色 OLED，带有微妙的香槟金色点缀
+</string>
+    <string name="theme_royal_indigo">
+皇家靛蓝酒店
+</string>
+    <string name="theme_royal_indigo_desc">
+暮光靛蓝木炭色，带有柔和的长春花色
+</string>
+    <string name="theme_crimson_ember">
+深红余烬
+</string>
+    <string name="theme_crimson_ember_desc">
+温暖的碳木炭，带有柔和的深红色调
+</string>
+    <string name="theme_cyber_mint">
+网络薄荷
+</string>
+    <string name="theme_cyber_mint_desc">
+纯黑色 OLED，具有清晰的青绿色对比
+</string>
+    <string name="theme_mocha_dusk">
+摩卡黄昏
+</string>
+    <string name="theme_mocha_dusk_desc">
+温暖的浓缩咖啡炭色和柔和的琥珀铜色调
+</string>
+    <string name="theme_soft_sand">
+软沙
+</string>
+    <string name="theme_soft_sand_desc">
+温暖的雪花石膏亚麻布搭配柔和的青铜色装饰
+</string>
+    <string name="theme_arctic_frost">
+北极霜冻
+</string>
+    <string name="theme_arctic_frost_desc">
+清爽的冰白色工作空间，搭配冷酷的钢蓝色装饰
+</string>
+    <string name="theme_sage_botanical">
+鼠尾草植物
+</string>
+    <string name="theme_sage_botanical_desc">
+平静的灰白色表面，带有桉树鼠尾草装饰
 </string>
     <string name="theme_applied">
 应用主题

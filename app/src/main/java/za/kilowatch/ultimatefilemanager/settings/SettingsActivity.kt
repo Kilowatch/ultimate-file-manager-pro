@@ -900,6 +900,7 @@ class SettingsActivity : AppCompatActivity() {
         cardAppearance?.setOnClickListener {
             startActivity(Intent(this, ThemeActivity::class.java))
         }
+        updateAppearanceSubtitle()
 
         // Folder Transitions row (Mobile Only - completely hidden on TV)
         val cardFolderTransitions = findViewById<View>(R.id.cardFolderTransitions)
@@ -1028,6 +1029,20 @@ class SettingsActivity : AppCompatActivity() {
         updateSearchContainerVisibility(isSearchEnabled)
 
         applyListSize()
+    }
+
+    private fun updateAppearanceSubtitle() {
+        if (isTv) return
+        val txtAppearance = findViewById<TextView?>(R.id.txtAppearanceSubtitle) ?: return
+        val themeName = ThemeHelper.getThemeName(this, ThemeHelper.getSavedTheme(this))
+        val isMaterialYouActive = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
+            MaterialYouPrefs.isEnabled(this) &&
+            !ColorblindPrefs.isEnabled(this)
+        txtAppearance.text = if (isMaterialYouActive) {
+            getString(R.string.theme_summary_with_material_you, themeName)
+        } else {
+            themeName
+        }
     }
 
     override fun onResume() {
@@ -1278,6 +1293,9 @@ class SettingsActivity : AppCompatActivity() {
         if (::txtApkExtractSubtitle.isInitialized) {
             updateApkExtractSubtitle()
         }
+
+        // Refresh Appearance / Theme subtitle (Mobile only — TV remains untouched)
+        updateAppearanceSubtitle()
 
         // Refresh Default Icon Colors subtitle
         val txtIconColors = findViewById<TextView?>(R.id.txtDefaultIconColorsSubtitle)

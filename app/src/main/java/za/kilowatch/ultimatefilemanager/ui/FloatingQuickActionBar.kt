@@ -3,7 +3,6 @@ package za.kilowatch.ultimatefilemanager.ui
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.content.Context
-import android.graphics.Color
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
@@ -115,9 +114,8 @@ class FloatingQuickActionBar @JvmOverloads constructor(
     private fun applyGlassStyle() {
         val effects = QuickAccessManager.isEffectsEnabled(context)
         val animations = QuickAccessManager.areAnimationsActive(context)
-        val theme = ThemeHelper.getSavedTheme(context)
-        val isLight = theme == ThemeHelper.THEME_LIGHT
-        val screenBg = if (theme == ThemeHelper.THEME_AMOLED) Color.BLACK else ContextCompat.getColor(context, R.color.tv_bg_gradient_end)
+        val isLight = ThemeHelper.isLightTheme(context)
+        val screenBg = ThemeHelper.getRootBackgroundColor(context)
         val bg = ContextCompat.getColor(context, R.color.quick_bar_bg)
         val stroke = ContextCompat.getColor(context, R.color.quick_bar_stroke)
 

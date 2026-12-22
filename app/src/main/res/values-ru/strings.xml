@@ -1988,7 +1988,13 @@ APK
 Внешний вид
 </string>
     <string name="theme_tile_subtitle">
-Светлая, тёмная, AMOLED или автоматически
+Выбирайте из 15 современных тем
+</string>
+    <string name="theme_tile_subtitle_tv">
+Светлый, темный, AMOLED или автоматический
+</string>
+    <string name="cd_theme_selected">
+Выбрано
 </string>
     <string name="folder_transitions_title">
 Переходы между папками
@@ -2177,6 +2183,85 @@ AMOLED чёрный
 </string>
     <string name="theme_amoled_desc">
 Чистый чёрный — экономит заряд на OLED-экранах
+</string>
+    <string name="theme_section_system">Default</string>
+    <string name="theme_section_light">
+Легкие темы
+</string>
+    <string name="theme_section_dark">
+Темные темы
+</string>
+    <string name="theme_section_oled">
+OLED и AMOLED
+</string>
+    <string name="theme_summary_with_material_you">
+%1$s · Материал: Вы
+</string>
+    <string name="theme_midnight_ocean">
+Полуночный океан
+</string>
+    <string name="theme_midnight_ocean_desc">
+Глубокий темно-синий холст с четкими лазурными акцентами.
+</string>
+    <string name="theme_nordic_slate">
+Северный сланец
+</string>
+    <string name="theme_nordic_slate_desc">
+Холодный арктический сине-серый с морозно-голубыми бликами
+</string>
+    <string name="theme_emerald_pine">
+Изумрудная сосна
+</string>
+    <string name="theme_emerald_pine_desc">
+Глубокий лесной уголь с изысканными нефритовыми акцентами
+</string>
+    <string name="theme_obsidian_gold">
+Обсидиановое золото
+</string>
+    <string name="theme_obsidian_gold_desc">
+Чистый черный OLED-дисплей с тонкими акцентами цвета шампанского
+</string>
+    <string name="theme_royal_indigo">
+Королевский Индиго
+</string>
+    <string name="theme_royal_indigo_desc">
+Сумеречный индиго-угольный с мягкими акцентами барвинка
+</string>
+    <string name="theme_crimson_ember">
+Багровый уголек
+</string>
+    <string name="theme_crimson_ember_desc">
+Теплый угольный уголь с приглушенными малиновыми акцентами.
+</string>
+    <string name="theme_cyber_mint">
+Кибер-Минт
+</string>
+    <string name="theme_cyber_mint_desc">
+Чистый черный OLED с четким бирюзово-мятным контрастом
+</string>
+    <string name="theme_mocha_dusk">
+Мокко Сумерки
+</string>
+    <string name="theme_mocha_dusk_desc">
+Теплый уголь эспрессо с мягкими янтарно-медными тонами
+</string>
+    <string name="theme_soft_sand">
+Мягкий песок
+</string>
+    <string name="theme_soft_sand_desc">
+Теплое алебастровое белье с приглушенными бронзовыми акцентами.
+</string>
+    <string name="theme_arctic_frost">
+Арктический мороз
+</string>
+    <string name="theme_arctic_frost_desc">
+Ярко-ледяно-белое рабочее место с прохладными стально-синими акцентами
+</string>
+    <string name="theme_sage_botanical">
+Шалфей Ботанический
+</string>
+    <string name="theme_sage_botanical_desc">
+Спокойная кремово-белая поверхность с акцентами эвкалипта и шалфея.
 </string>
     <string name="theme_applied">
 Тема применена

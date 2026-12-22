@@ -322,9 +322,14 @@ class EdgeMenuOverlayController(private val activity: Activity) {
         val accentColor = DefaultIconColorManager.getMobileIconTint(activity)
 
         val btnManage = root.findViewById<View?>(R.id.btnManageTiles)
+        val manageInkColor = if (androidx.core.graphics.ColorUtils.calculateLuminance(accentColor) > 0.5) {
+            Color.BLACK
+        } else {
+            Color.WHITE
+        }
         btnManage?.backgroundTintList = ColorStateList.valueOf(accentColor)
-        btnManage?.findViewById<ImageView?>(R.id.imgManageTilesAdd)?.imageTintList = ColorStateList.valueOf(Color.WHITE)
-        btnManage?.findViewById<TextView?>(R.id.txtManageTilesLabel)?.setTextColor(Color.WHITE)
+        btnManage?.findViewById<ImageView?>(R.id.imgManageTilesAdd)?.imageTintList = ColorStateList.valueOf(manageInkColor)
+        btnManage?.findViewById<TextView?>(R.id.txtManageTilesLabel)?.setTextColor(manageInkColor)
 
         root.findViewById<TextView?>(R.id.txtMenuSubtitle)?.setTextColor(accentColor)
 
@@ -419,14 +424,8 @@ class EdgeMenuOverlayController(private val activity: Activity) {
             .start()
     }
 
-    private fun getScreenBackgroundColor(): Int {
-        val theme = ThemeHelper.getSavedTheme(activity)
-        return when (theme) {
-            ThemeHelper.THEME_AMOLED -> Color.BLACK
-            ThemeHelper.THEME_LIGHT -> ContextCompat.getColor(activity, R.color.tv_bg_gradient_end)
-            else -> ContextCompat.getColor(activity, R.color.tv_bg_gradient_end)
-        }
-    }
+    private fun getScreenBackgroundColor(): Int =
+        ThemeHelper.getRootBackgroundColor(activity)
 
     private fun resolveOpaqueBackgroundColor(): Int {
         val colors = TileColorManager.loadTileColors(activity)

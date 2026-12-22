@@ -1975,7 +1975,13 @@ Dubblettretentionsstrategi
 Utseende
 </string>
     <string name="theme_tile_subtitle">
+Välj bland 15 moderna teman
+</string>
+    <string name="theme_tile_subtitle_tv">
 Ljus, mörk, AMOLED eller auto
+</string>
+    <string name="cd_theme_selected">
+Vald
 </string>
     <string name="folder_transitions_title">
 Mappövergångar
@@ -2164,6 +2170,85 @@ AMOLED Svart
 </string>
     <string name="theme_amoled_desc">
 Ren svart — sparar batteri på OLED-skärmar
+</string>
+    <string name="theme_section_system">Default</string>
+    <string name="theme_section_light">
+Ljus teman
+</string>
+    <string name="theme_section_dark">
+Mörka teman
+</string>
+    <string name="theme_section_oled">
+OLED &amp; AMOLED
+</string>
+    <string name="theme_summary_with_material_you">
+%1$s · Material dig
+</string>
+    <string name="theme_midnight_ocean">
+Midnattshavet
+</string>
+    <string name="theme_midnight_ocean_desc">
+Djup marinblå canvas med skarpa cerulean accenter
+</string>
+    <string name="theme_nordic_slate">
+Nordic Slate
+</string>
+    <string name="theme_nordic_slate_desc">
+Cool arktisk blågrå med frostblå höjdpunkter
+</string>
+    <string name="theme_emerald_pine">
+Emerald Pine
+</string>
+    <string name="theme_emerald_pine_desc">
+Djupt skogskol med raffinerade jadeaccenter
+</string>
+    <string name="theme_obsidian_gold">
+Obsidian guld
+</string>
+    <string name="theme_obsidian_gold_desc">
+Ren svart OLED med subtila champagne-guldaccenter
+</string>
+    <string name="theme_royal_indigo">
+Royal Indigo
+</string>
+    <string name="theme_royal_indigo_desc">
+Twilight indigo-kol med mjuka periwinkle-accenter
+</string>
+    <string name="theme_crimson_ember">
+Crimson Ember
+</string>
+    <string name="theme_crimson_ember_desc">
+Varmt kol med dämpade röda accenter
+</string>
+    <string name="theme_cyber_mint">
+Cyber ​​Mint
+</string>
+    <string name="theme_cyber_mint_desc">
+Ren svart OLED med skarp teal-mint kontrast
+</string>
+    <string name="theme_mocha_dusk">
+Mocka Skymning
+</string>
+    <string name="theme_mocha_dusk_desc">
+Varm espressokol med mjuka bärnstens-koppartoner
+</string>
+    <string name="theme_soft_sand">
+Mjuk sand
+</string>
+    <string name="theme_soft_sand_desc">
+Varmt alabasterlinne med dämpade bronsdetaljer
+</string>
+    <string name="theme_arctic_frost">
+Arctic Frost
+</string>
+    <string name="theme_arctic_frost_desc">
+Skarp isvit arbetsyta med coola stålblå detaljer
+</string>
+    <string name="theme_sage_botanical">
+Sage Botanical
+</string>
+    <string name="theme_sage_botanical_desc">
+Lugn benvit yta med accenter av eukalyptus-salvia
 </string>
     <string name="theme_applied">
 Tema tillämpat

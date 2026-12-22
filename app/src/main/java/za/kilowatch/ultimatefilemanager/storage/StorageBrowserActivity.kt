@@ -2571,8 +2571,7 @@ class StorageBrowserActivity : AppCompatActivity() {
         val density = resources.displayMetrics.density
         val bg = resolveTileBackgroundColor()
         val stroke = resolveTileStrokeColor()
-        val isLight = za.kilowatch.ultimatefilemanager.settings.ThemeHelper.getSavedTheme(this) ==
-            za.kilowatch.ultimatefilemanager.settings.ThemeHelper.THEME_LIGHT
+        val isLight = za.kilowatch.ultimatefilemanager.settings.ThemeHelper.isLightTheme(this)
 
         bar.configureFlatStyle(
             bgColor = bg,
@@ -2612,20 +2611,8 @@ class StorageBrowserActivity : AppCompatActivity() {
         }
     }
 
-    private fun getScreenBackgroundColor(): Int {
-        val theme = za.kilowatch.ultimatefilemanager.settings.ThemeHelper.getSavedTheme(this)
-        return when {
-            theme == za.kilowatch.ultimatefilemanager.settings.ThemeHelper.THEME_AMOLED -> {
-                android.graphics.Color.BLACK
-            }
-            theme == za.kilowatch.ultimatefilemanager.settings.ThemeHelper.THEME_LIGHT -> {
-                getColor(R.color.tv_bg_gradient_end)
-            }
-            else -> {
-                getColor(R.color.tv_bg_gradient_end)
-            }
-        }
-    }
+    private fun getScreenBackgroundColor(): Int =
+        za.kilowatch.ultimatefilemanager.settings.ThemeHelper.getRootBackgroundColor(this)
 
     private fun resolveTileBackgroundColor(): Int {
         val colors = TileColorManager.loadTileColors(this)

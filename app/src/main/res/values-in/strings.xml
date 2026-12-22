@@ -1988,7 +1988,13 @@ Strategi Retensi Duplikat
 Tampilan
 </string>
     <string name="theme_tile_subtitle">
+Pilih dari 15 tema modern
+</string>
+    <string name="theme_tile_subtitle_tv">
 Terang, gelap, AMOLED, atau otomatis
+</string>
+    <string name="cd_theme_selected">
+Terpilih
 </string>
     <string name="folder_transitions_title">
 Transisi Folder
@@ -2177,6 +2183,85 @@ Hitam AMOLED
 </string>
     <string name="theme_amoled_desc">
 Hitam murni — menghemat baterai di layar OLED
+</string>
+    <string name="theme_section_system">Default</string>
+    <string name="theme_section_light">
+Tema Ringan
+</string>
+    <string name="theme_section_dark">
+Tema Gelap
+</string>
+    <string name="theme_section_oled">
+OLED &amp; AMOLED
+</string>
+    <string name="theme_summary_with_material_you">
+%1$s · Materi Anda
+</string>
+    <string name="theme_midnight_ocean">
+Samudera Tengah Malam
+</string>
+    <string name="theme_midnight_ocean_desc">
+Kanvas berwarna biru tua dengan aksen warna biru langit yang tajam
+</string>
+    <string name="theme_nordic_slate">
+Batu Tulis Nordik
+</string>
+    <string name="theme_nordic_slate_desc">
+Biru keabu-abuan Arktik yang sejuk dengan highlight biru beku
+</string>
+    <string name="theme_emerald_pine">
+Pinus Zamrud
+</string>
+    <string name="theme_emerald_pine_desc">
+Arang hutan lebat dengan aksen batu giok yang halus
+</string>
+    <string name="theme_obsidian_gold">
+Emas Obsidian
+</string>
+    <string name="theme_obsidian_gold_desc">
+OLED hitam murni dengan aksen emas sampanye yang halus
+</string>
+    <string name="theme_royal_indigo">
+Kerajaan Indigo
+</string>
+    <string name="theme_royal_indigo_desc">
+Arang nila senja dengan aksen periwinkle yang lembut
+</string>
+    <string name="theme_crimson_ember">
+Bara Merah
+</string>
+    <string name="theme_crimson_ember_desc">
+Arang karbon hangat dengan aksen merah kalem
+</string>
+    <string name="theme_cyber_mint">
+Cyber ​​Mint
+</string>
+    <string name="theme_cyber_mint_desc">
+OLED hitam murni dengan kontras warna teal-mint yang tajam
+</string>
+    <string name="theme_mocha_dusk">
+Mocha Senja
+</string>
+    <string name="theme_mocha_dusk_desc">
+Arang espresso hangat dengan warna kuning-tembaga yang lembut
+</string>
+    <string name="theme_soft_sand">
+Pasir Lembut
+</string>
+    <string name="theme_soft_sand_desc">
+Linen alabaster hangat dengan aksen perunggu kalem
+</string>
+    <string name="theme_arctic_frost">
+Embun Beku Arktik
+</string>
+    <string name="theme_arctic_frost_desc">
+Ruang kerja seputih es dengan aksen biru baja yang sejuk
+</string>
+    <string name="theme_sage_botanical">
+Botani Sage
+</string>
+    <string name="theme_sage_botanical_desc">
+Permukaan putih pucat dengan aksen kayu putih-sage
 </string>
     <string name="theme_applied">
 Tema diterapkan

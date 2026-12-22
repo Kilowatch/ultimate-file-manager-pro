@@ -2,142 +2,415 @@ package za.kilowatch.ultimatefilemanager.settings
 
 import android.app.Activity
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Color
+import android.os.Build
 import android.view.View
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.annotation.StyleRes
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.ContextCompat
+import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 
 /**
  * Helper to read/write and apply the theme preference.
- * Supports Light, Dark, AMOLED Black, and System Default modes.
  *
- * AMOLED mode forces MODE_NIGHT_YES so all dark colour resources load, then
- * applies a [ThemeOverlay.UFM.Amoled] style overlay (theme-attribute colours)
- * and swaps the root-view background to pure black at runtime so that OLED
- * pixels turn completely off — maximising battery savings and contrast.
+ * Mobile supports 15 curated themes (IDs 0..14):
+ * - 1 System Default
+ * - 4 Light (Light, Soft Sand, Arctic Frost, Sage Botanical)
+ * - 7 Dark (Dark, Midnight Ocean, Nordic Slate, Emerald Pine, Royal Indigo, Crimson Ember, Mocha Dusk)
+ * - 3 OLED (AMOLED Black, Obsidian Gold, Cyber Mint)
+ *
+ * Android TV remains unchanged (existing Light / Dark / System / AMOLED behavior).
+ *
+ * Colorblind Mode overlay is ALWAYS applied last with force = true so accessibility
+ * preferences take precedence over every theme overlay and Material You dynamic colors.
  */
 object ThemeHelper {
     private const val PREFS = "ufm_prefs"
     private const val KEY_THEME = "theme_mode"
 
+    // Existing themes (IDs preserved for full backward compatibility)
     const val THEME_LIGHT = 0
     const val THEME_DARK = 1
     const val THEME_SYSTEM = 2
     const val THEME_AMOLED = 3
 
+    // New modern Mobile themes (IDs 4..14)
+    const val THEME_MIDNIGHT_OCEAN = 4
+    const val THEME_NORDIC_SLATE = 5
+    const val THEME_EMERALD_PINE = 6
+    const val THEME_OBSIDIAN_GOLD = 7
+    const val THEME_ROYAL_INDIGO = 8
+    const val THEME_CRIMSON_EMBER = 9
+    const val THEME_CYBER_MINT = 10
+    const val THEME_MOCHA_DUSK = 11
+    const val THEME_SOFT_SAND = 12
+    const val THEME_ARCTIC_FROST = 13
+    const val THEME_SAGE_BOTANICAL = 14
+
+    enum class ThemeCategory {
+        SYSTEM,
+        LIGHT,
+        DARK,
+        OLED
+    }
+
+    data class ThemeDefinition(
+        val id: Int,
+        val category: ThemeCategory,
+        val isLight: Boolean,
+        val isOled: Boolean,
+        @StringRes val nameRes: Int,
+        @StringRes val descRes: Int,
+        @DrawableRes val swatchRes: Int,
+        @StyleRes val surfaceOverlayRes: Int,
+        @StyleRes val accentOverlayRes: Int,
+        @DrawableRes val rootBgDrawableRes: Int,
+        val rootBgColorInt: Int
+    )
+
+    val ALL_THEMES: List<ThemeDefinition> = listOf(
+        // System Default
+        ThemeDefinition(
+            id = THEME_SYSTEM,
+            category = ThemeCategory.SYSTEM,
+            isLight = false,
+            isOled = false,
+            nameRes = R.string.theme_system,
+            descRes = R.string.theme_system_desc,
+            swatchRes = R.drawable.bg_theme_system_swatch,
+            surfaceOverlayRes = 0,
+            accentOverlayRes = 0,
+            rootBgDrawableRes = 0,
+            rootBgColorInt = 0
+        ),
+        // Light Themes (4)
+        ThemeDefinition(
+            id = THEME_LIGHT,
+            category = ThemeCategory.LIGHT,
+            isLight = true,
+            isOled = false,
+            nameRes = R.string.theme_light,
+            descRes = R.string.theme_light_desc,
+            swatchRes = R.drawable.bg_theme_light_swatch,
+            surfaceOverlayRes = 0,
+            accentOverlayRes = 0,
+            rootBgDrawableRes = 0,
+            rootBgColorInt = 0
+        ),
+        ThemeDefinition(
+            id = THEME_SOFT_SAND,
+            category = ThemeCategory.LIGHT,
+            isLight = true,
+            isOled = false,
+            nameRes = R.string.theme_soft_sand,
+            descRes = R.string.theme_soft_sand_desc,
+            swatchRes = R.drawable.bg_theme_soft_sand_swatch,
+            surfaceOverlayRes = R.style.ThemeOverlay_UFM_SoftSand,
+            accentOverlayRes = R.style.ThemeOverlay_UFM_SoftSand_Colors,
+            rootBgDrawableRes = R.drawable.bg_theme_root_soft_sand,
+            rootBgColorInt = 0xFFF6F1E9.toInt()
+        ),
+        ThemeDefinition(
+            id = THEME_ARCTIC_FROST,
+            category = ThemeCategory.LIGHT,
+            isLight = true,
+            isOled = false,
+            nameRes = R.string.theme_arctic_frost,
+            descRes = R.string.theme_arctic_frost_desc,
+            swatchRes = R.drawable.bg_theme_arctic_frost_swatch,
+            surfaceOverlayRes = R.style.ThemeOverlay_UFM_ArcticFrost,
+            accentOverlayRes = R.style.ThemeOverlay_UFM_ArcticFrost_Colors,
+            rootBgDrawableRes = R.drawable.bg_theme_root_arctic_frost,
+            rootBgColorInt = 0xFFF0F5FA.toInt()
+        ),
+        ThemeDefinition(
+            id = THEME_SAGE_BOTANICAL,
+            category = ThemeCategory.LIGHT,
+            isLight = true,
+            isOled = false,
+            nameRes = R.string.theme_sage_botanical,
+            descRes = R.string.theme_sage_botanical_desc,
+            swatchRes = R.drawable.bg_theme_sage_botanical_swatch,
+            surfaceOverlayRes = R.style.ThemeOverlay_UFM_SageBotanical,
+            accentOverlayRes = R.style.ThemeOverlay_UFM_SageBotanical_Colors,
+            rootBgDrawableRes = R.drawable.bg_theme_root_sage_botanical,
+            rootBgColorInt = 0xFFF1F5F2.toInt()
+        ),
+        // Dark Themes (7)
+        ThemeDefinition(
+            id = THEME_DARK,
+            category = ThemeCategory.DARK,
+            isLight = false,
+            isOled = false,
+            nameRes = R.string.theme_dark,
+            descRes = R.string.theme_dark_desc,
+            swatchRes = R.drawable.bg_theme_dark_swatch,
+            surfaceOverlayRes = 0,
+            accentOverlayRes = 0,
+            rootBgDrawableRes = 0,
+            rootBgColorInt = 0
+        ),
+        ThemeDefinition(
+            id = THEME_MIDNIGHT_OCEAN,
+            category = ThemeCategory.DARK,
+            isLight = false,
+            isOled = false,
+            nameRes = R.string.theme_midnight_ocean,
+            descRes = R.string.theme_midnight_ocean_desc,
+            swatchRes = R.drawable.bg_theme_midnight_ocean_swatch,
+            surfaceOverlayRes = R.style.ThemeOverlay_UFM_MidnightOcean,
+            accentOverlayRes = R.style.ThemeOverlay_UFM_MidnightOcean_Colors,
+            rootBgDrawableRes = R.drawable.bg_theme_root_midnight_ocean,
+            rootBgColorInt = 0xFF0B1628.toInt()
+        ),
+        ThemeDefinition(
+            id = THEME_NORDIC_SLATE,
+            category = ThemeCategory.DARK,
+            isLight = false,
+            isOled = false,
+            nameRes = R.string.theme_nordic_slate,
+            descRes = R.string.theme_nordic_slate_desc,
+            swatchRes = R.drawable.bg_theme_nordic_slate_swatch,
+            surfaceOverlayRes = R.style.ThemeOverlay_UFM_NordicSlate,
+            accentOverlayRes = R.style.ThemeOverlay_UFM_NordicSlate_Colors,
+            rootBgDrawableRes = R.drawable.bg_theme_root_nordic_slate,
+            rootBgColorInt = 0xFF1D2430.toInt()
+        ),
+        ThemeDefinition(
+            id = THEME_EMERALD_PINE,
+            category = ThemeCategory.DARK,
+            isLight = false,
+            isOled = false,
+            nameRes = R.string.theme_emerald_pine,
+            descRes = R.string.theme_emerald_pine_desc,
+            swatchRes = R.drawable.bg_theme_emerald_pine_swatch,
+            surfaceOverlayRes = R.style.ThemeOverlay_UFM_EmeraldPine,
+            accentOverlayRes = R.style.ThemeOverlay_UFM_EmeraldPine_Colors,
+            rootBgDrawableRes = R.drawable.bg_theme_root_emerald_pine,
+            rootBgColorInt = 0xFF0E1B16.toInt()
+        ),
+        ThemeDefinition(
+            id = THEME_ROYAL_INDIGO,
+            category = ThemeCategory.DARK,
+            isLight = false,
+            isOled = false,
+            nameRes = R.string.theme_royal_indigo,
+            descRes = R.string.theme_royal_indigo_desc,
+            swatchRes = R.drawable.bg_theme_royal_indigo_swatch,
+            surfaceOverlayRes = R.style.ThemeOverlay_UFM_RoyalIndigo,
+            accentOverlayRes = R.style.ThemeOverlay_UFM_RoyalIndigo_Colors,
+            rootBgDrawableRes = R.drawable.bg_theme_root_royal_indigo,
+            rootBgColorInt = 0xFF141326.toInt()
+        ),
+        ThemeDefinition(
+            id = THEME_CRIMSON_EMBER,
+            category = ThemeCategory.DARK,
+            isLight = false,
+            isOled = false,
+            nameRes = R.string.theme_crimson_ember,
+            descRes = R.string.theme_crimson_ember_desc,
+            swatchRes = R.drawable.bg_theme_crimson_ember_swatch,
+            surfaceOverlayRes = R.style.ThemeOverlay_UFM_CrimsonEmber,
+            accentOverlayRes = R.style.ThemeOverlay_UFM_CrimsonEmber_Colors,
+            rootBgDrawableRes = R.drawable.bg_theme_root_crimson_ember,
+            rootBgColorInt = 0xFF1B1214.toInt()
+        ),
+        ThemeDefinition(
+            id = THEME_MOCHA_DUSK,
+            category = ThemeCategory.DARK,
+            isLight = false,
+            isOled = false,
+            nameRes = R.string.theme_mocha_dusk,
+            descRes = R.string.theme_mocha_dusk_desc,
+            swatchRes = R.drawable.bg_theme_mocha_dusk_swatch,
+            surfaceOverlayRes = R.style.ThemeOverlay_UFM_MochaDusk,
+            accentOverlayRes = R.style.ThemeOverlay_UFM_MochaDusk_Colors,
+            rootBgDrawableRes = R.drawable.bg_theme_root_mocha_dusk,
+            rootBgColorInt = 0xFF1C1613.toInt()
+        ),
+        // OLED / AMOLED Themes (3)
+        ThemeDefinition(
+            id = THEME_AMOLED,
+            category = ThemeCategory.OLED,
+            isLight = false,
+            isOled = true,
+            nameRes = R.string.theme_amoled,
+            descRes = R.string.theme_amoled_desc,
+            swatchRes = R.drawable.bg_theme_amoled_swatch,
+            surfaceOverlayRes = R.style.ThemeOverlay_UFM_Amoled,
+            accentOverlayRes = R.style.ThemeOverlay_UFM_Amoled_Colors,
+            rootBgDrawableRes = 0,
+            rootBgColorInt = 0xFF000000.toInt()
+        ),
+        ThemeDefinition(
+            id = THEME_OBSIDIAN_GOLD,
+            category = ThemeCategory.OLED,
+            isLight = false,
+            isOled = true,
+            nameRes = R.string.theme_obsidian_gold,
+            descRes = R.string.theme_obsidian_gold_desc,
+            swatchRes = R.drawable.bg_theme_obsidian_gold_swatch,
+            surfaceOverlayRes = R.style.ThemeOverlay_UFM_ObsidianGold,
+            accentOverlayRes = R.style.ThemeOverlay_UFM_ObsidianGold_Colors,
+            rootBgDrawableRes = 0,
+            rootBgColorInt = 0xFF000000.toInt()
+        ),
+        ThemeDefinition(
+            id = THEME_CYBER_MINT,
+            category = ThemeCategory.OLED,
+            isLight = false,
+            isOled = true,
+            nameRes = R.string.theme_cyber_mint,
+            descRes = R.string.theme_cyber_mint_desc,
+            swatchRes = R.drawable.bg_theme_cyber_mint_swatch,
+            surfaceOverlayRes = R.style.ThemeOverlay_UFM_CyberMint,
+            accentOverlayRes = R.style.ThemeOverlay_UFM_CyberMint_Colors,
+            rootBgDrawableRes = 0,
+            rootBgColorInt = 0xFF000000.toInt()
+        )
+    )
+
+    private val THEME_MAP: Map<Int, ThemeDefinition> = ALL_THEMES.associateBy { it.id }
+
     // ── Public API ──────────────────────────────────────────────────────────
 
     /**
-     * Apply night-mode flag. Call this before [Activity.super.onCreate].
-     * If AMOLED is saved and [context] is an [Activity], the AMOLED
-     * ThemeOverlay is also applied to the activity's theme object so that
-     * Material3 surface/background attributes resolve to pure black.
+     * Normalize an arbitrary integer theme ID to a valid supported theme ID.
+     * Unknown or out-of-range values fall back safely to [THEME_DARK].
+     */
+    fun normalizeTheme(mode: Int): Int = if (THEME_MAP.containsKey(mode)) mode else THEME_DARK
+
+    fun getDefinition(mode: Int): ThemeDefinition =
+        THEME_MAP[normalizeTheme(mode)] ?: THEME_MAP.getValue(THEME_DARK)
+
+    fun getThemeName(context: Context, mode: Int): String =
+        context.getString(getDefinition(mode).nameRes)
+
+    fun getNightMode(mode: Int): Int {
+        val def = getDefinition(mode)
+        return when (def.category) {
+            ThemeCategory.SYSTEM -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+            ThemeCategory.LIGHT  -> AppCompatDelegate.MODE_NIGHT_NO
+            ThemeCategory.DARK,
+            ThemeCategory.OLED   -> AppCompatDelegate.MODE_NIGHT_YES
+        }
+    }
+
+    fun isOledId(mode: Int): Boolean = getDefinition(mode).isOled
+
+    fun isOled(context: Context, mode: Int = getSavedTheme(context)): Boolean {
+        val normalized = normalizeTheme(mode)
+        if (DeviceUtils.isTvDevice(context)) {
+            return normalized == THEME_AMOLED
+        }
+        return isOledId(normalized)
+    }
+
+    fun isLightTheme(context: Context, mode: Int = getSavedTheme(context)): Boolean {
+        val def = getDefinition(mode)
+        return when (def.category) {
+            ThemeCategory.LIGHT  -> true
+            ThemeCategory.SYSTEM -> {
+                val nightMask = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+                nightMask != Configuration.UI_MODE_NIGHT_YES
+            }
+            ThemeCategory.DARK,
+            ThemeCategory.OLED   -> false
+        }
+    }
+
+    fun getRootBackgroundColor(context: Context, mode: Int = getSavedTheme(context)): Int {
+        val def = getDefinition(mode)
+        if (DeviceUtils.isTvDevice(context)) {
+            return if (def.id == THEME_AMOLED) Color.BLACK else ContextCompat.getColor(context, R.color.tv_bg_gradient_end)
+        }
+        return if (def.isOled) {
+            Color.BLACK
+        } else if (def.rootBgColorInt != 0) {
+            def.rootBgColorInt
+        } else {
+            ContextCompat.getColor(context, R.color.tv_bg_gradient_end)
+        }
+    }
+
+    /**
+     * Apply night-mode flag and theme overlays. Call this before [Activity.super.onCreate].
      */
     fun applyTheme(context: Context) {
         val mode = getSavedTheme(context)
+        val isTv = DeviceUtils.isTvDevice(context)
         applyMode(mode)
-        // TV keeps the frozen pre-redesign Material 3 theme so the Expressive
-        // migration does not change TV visuals. The TV flavor manifest already
-        // applies Theme.UltimateFileManager.Tv; this guard covers the case where
-        // the mobile flavor is sideloaded onto a TV device.
-        if (context is Activity && DeviceUtils.isTvDevice(context)) {
-            context.setTheme(za.kilowatch.ultimatefilemanager.R.style.Theme_UltimateFileManager_Tv)
+
+        // TV keeps the frozen pre-redesign Material 3 theme and existing 4-theme behavior.
+        if (context is Activity && isTv) {
+            context.setTheme(R.style.Theme_UltimateFileManager_Tv)
         }
-        if (mode == THEME_AMOLED && context is Activity) {
-            context.theme.applyStyle(
-                za.kilowatch.ultimatefilemanager.R.style.ThemeOverlay_UFM_Amoled,
-                /* force = */ true
-            )
+
+        if (context is Activity) {
             val isMaterialYouActive = MaterialYouPrefs.isEnabled(context) &&
-                !DeviceUtils.isTvDevice(context) &&
-                android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
-            if (!isMaterialYouActive) {
-                context.theme.applyStyle(
-                    za.kilowatch.ultimatefilemanager.R.style.ThemeOverlay_UFM_Amoled_Colors,
-                    /* force = */ true
-                )
+                !isTv &&
+                !ColorblindPrefs.isEnabled(context) &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+            if (isTv) {
+                if (mode == THEME_AMOLED) {
+                    context.theme.applyStyle(R.style.ThemeOverlay_UFM_Amoled, /* force = */ true)
+                    context.theme.applyStyle(R.style.ThemeOverlay_UFM_Amoled_Colors, /* force = */ true)
+                }
+            } else {
+                val def = getDefinition(mode)
+                if (def.surfaceOverlayRes != 0) {
+                    context.theme.applyStyle(def.surfaceOverlayRes, /* force = */ true)
+                }
+                if (def.accentOverlayRes != 0 && !isMaterialYouActive) {
+                    context.theme.applyStyle(def.accentOverlayRes, /* force = */ true)
+                }
             }
         }
 
-        // When Material You is off and the user has chosen a custom accent color,
-        // seed the Material3 dynamic palette from that color so all views using
-        // ?attr/colorPrimary (toggle switches, buttons, text highlights, etc.)
-        // automatically reflect the user's color across EVERY activity.
-        // The application-level DynamicColors.applyToActivitiesIfAvailable only runs
-        // when MaterialYouPrefs.isEnabled, so this block is safe (no double-apply).
-        //
-        // SUPPRESSED while Colorblind Mode is on (FR-22), and this is the
-        // non-obvious half of the suppression. The Application-level precondition
-        // above only covers the wallpaper path; this block is an INDEPENDENT way
-        // for a non-palette colour to become colorPrimary, sourced from the user's
-        // custom Default Icon Color rather than from the wallpaper. Guarding only
-        // the Application path would leave this one live, and it is specifically
-        // this path that carries the user's "Default Icon Colors" report through
-        // to BUTTON colours rather than only to icon tints.
+        // Custom default icon color accent seeding (Mobile, Material You off, Colorblind off, API 31+).
+        // DefaultIconColorManager.getCustomColor() returns null for the 11 new theme IDs (4..14).
         if (context is Activity &&
-            !DeviceUtils.isTvDevice(context) &&
+            !isTv &&
             !MaterialYouPrefs.isEnabled(context) &&
             !ColorblindPrefs.isEnabled(context) &&
-            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         ) {
             val customColor = DefaultIconColorManager.getCustomColor(context, mode)
             if (customColor != null) {
                 try {
                     val bitmap = android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888)
-                    bitmap.setPixel(0, 0, customColor)
-                    val options = com.google.android.material.color.DynamicColorsOptions.Builder()
-                        .setContentBasedSource(bitmap)
-                        .build()
-                    com.google.android.material.color.DynamicColors.applyToActivityIfAvailable(
-                        context as Activity, options
-                    )
+                    try {
+                        bitmap.setPixel(0, 0, customColor)
+                        val options = com.google.android.material.color.DynamicColorsOptions.Builder()
+                            .setContentBasedSource(bitmap)
+                            .build()
+                        com.google.android.material.color.DynamicColors.applyToActivityIfAvailable(
+                            context, options
+                        )
+                    } finally {
+                        bitmap.recycle()
+                    }
                 } catch (_: Exception) { }
             }
         }
 
-        // Colorblind Accessibility Mode (FR-01, FR-02).
-        //
-        // Applied last, on purpose, and with force = true. Three things above it
-        // would otherwise win attributes this feature owns:
-        //   - the TV setTheme() reset at the top of this method replaces the whole
-        //     theme object, so anything applied before it is discarded;
-        //   - the AMOLED overlay, which is also an overlay and would win by
-        //     ordering alone;
-        //   - DynamicColors, which rewrites colorPrimary from the wallpaper.
-        // Ordering last means the accessibility choice beats all three, which is
-        // the correct precedence: a user who has told the app they cannot
-        // distinguish red from green has stated a need, not a preference.
-        //
-        // Why an overlay at all: `@color/` references are resolved during
-        // inflation and cannot be swapped afterwards. Only `?attr/` reads go
-        // through the theme, so a runtime switch is only expressible as a theme
-        // overlay over attributes the layouts already read. This is also why the
-        // base themes keep every one of these attributes at its original value —
-        // with the mode off, no overlay is applied and nothing changes (FR-19).
-        //
-        // Dialogs inherit this for free: MaterialAlertDialogBuilder wraps the
-        // Activity context in a ContextThemeWrapper, which copies the Activity's
-        // theme (applied styles included) before layering UFM.Dialog on top.
+        // Colorblind Accessibility Mode — ALWAYS applied last with force = true.
         if (context is Activity && ColorblindPrefs.isEnabled(context)) {
-            context.theme.applyStyle(colorblindOverlay(context), /* force = */ true)
+            val overlay = colorblindOverlay(context)
+            if (overlay != 0) {
+                context.theme.applyStyle(overlay, /* force = */ true)
+            }
         }
     }
 
     /**
      * Resolve the `ThemeOverlay.UFM.Colorblind.<Type>.<Strength>` style for the
      * saved settings, or `0` when the mode is Off.
-     *
-     * Type and strength are read independently. They are independent axes —
-     * strength scales the *focus fill*, type remaps the *semantic* palette — so
-     * there is no combined flag to read and no valid single "is colorblind on"
-     * answer beyond [ColorblindPrefs.isEnabled].
-     *
-     * Resolved by explicit `when` rather than `getIdentifier()`. Reflection by
-     * name is the usual way to address a generated style, and it is the wrong
-     * one here: it cannot be verified at compile time, it survives a renamed or
-     * deleted style as a silent no-op at runtime, and R8 cannot see through it.
-     * Nine branches is a small enough price for a lookup that fails to build
-     * when a style goes missing.
      */
     private fun colorblindOverlay(context: Context): Int {
         val strength = when (ColorblindPrefs.getStrength(context)) {
@@ -153,62 +426,81 @@ object ThemeHelper {
         }
     }
 
-    // Indexed by strength tier: Low, Medium, High. Generated by
-    // .plans/tools/gen_colorblind_overlays.py; the three arrays are the only
-    // place the type-to-style mapping is written down.
     private val RED_GREEN_OVERLAYS = intArrayOf(
-        za.kilowatch.ultimatefilemanager.R.style.ThemeOverlay_UFM_Colorblind_RedGreen_Low,
-        za.kilowatch.ultimatefilemanager.R.style.ThemeOverlay_UFM_Colorblind_RedGreen_Medium,
-        za.kilowatch.ultimatefilemanager.R.style.ThemeOverlay_UFM_Colorblind_RedGreen_High,
+        R.style.ThemeOverlay_UFM_Colorblind_RedGreen_Low,
+        R.style.ThemeOverlay_UFM_Colorblind_RedGreen_Medium,
+        R.style.ThemeOverlay_UFM_Colorblind_RedGreen_High,
     )
 
     private val BLUE_YELLOW_OVERLAYS = intArrayOf(
-        za.kilowatch.ultimatefilemanager.R.style.ThemeOverlay_UFM_Colorblind_BlueYellow_Low,
-        za.kilowatch.ultimatefilemanager.R.style.ThemeOverlay_UFM_Colorblind_BlueYellow_Medium,
-        za.kilowatch.ultimatefilemanager.R.style.ThemeOverlay_UFM_Colorblind_BlueYellow_High,
+        R.style.ThemeOverlay_UFM_Colorblind_BlueYellow_Low,
+        R.style.ThemeOverlay_UFM_Colorblind_BlueYellow_Medium,
+        R.style.ThemeOverlay_UFM_Colorblind_BlueYellow_High,
     )
 
     private val HIGH_CONTRAST_OVERLAYS = intArrayOf(
-        za.kilowatch.ultimatefilemanager.R.style.ThemeOverlay_UFM_Colorblind_HighContrast_Low,
-        za.kilowatch.ultimatefilemanager.R.style.ThemeOverlay_UFM_Colorblind_HighContrast_Medium,
-        za.kilowatch.ultimatefilemanager.R.style.ThemeOverlay_UFM_Colorblind_HighContrast_High,
+        R.style.ThemeOverlay_UFM_Colorblind_HighContrast_Low,
+        R.style.ThemeOverlay_UFM_Colorblind_HighContrast_Medium,
+        R.style.ThemeOverlay_UFM_Colorblind_HighContrast_High,
     )
 
     /**
-     * Programmatically paint [rootView]'s background pure black.
-     * Call this **after** [Activity.setContentView] whenever AMOLED is active,
-     * so the root layout background (gradient drawable) is replaced with black.
+     * Apply the active theme's root background to [rootView]:
+     * - OLED themes (`AMOLED Black`, `Obsidian Gold`, `Cyber Mint`): pure solid `#FF000000`.
+     * - New non-OLED Mobile themes: subtle vertical gradient drawable matching the palette.
+     * - Default Light/Dark/System (and TV non-AMOLED): leaves the layout XML background intact.
      */
-    fun applyAmoledBackground(context: Context, rootView: View) {
-        if (getSavedTheme(context) == THEME_AMOLED) {
-            rootView.setBackgroundColor(Color.BLACK)
+    fun applyThemeBackground(context: Context, rootView: View) {
+        val mode = getSavedTheme(context)
+        if (DeviceUtils.isTvDevice(context)) {
+            if (mode == THEME_AMOLED) {
+                rootView.setBackgroundColor(Color.BLACK)
+            }
+            return
+        }
+        val def = getDefinition(mode)
+        when {
+            def.isOled -> rootView.setBackgroundColor(Color.BLACK)
+            def.rootBgDrawableRes != 0 -> rootView.setBackgroundResource(def.rootBgDrawableRes)
         }
     }
 
+    /**
+     * Legacy helper delegating to [applyThemeBackground].
+     */
+    fun applyAmoledBackground(context: Context, rootView: View) {
+        applyThemeBackground(context, rootView)
+    }
+
+    /**
+     * Normalize theme IDs for the given device class. Android TV only supports
+     * the original 4 theme IDs (0..3), clamping any mobile-only IDs (4..14) to [THEME_DARK].
+     */
+    fun normalizeThemeForDevice(mode: Int, isTv: Boolean): Int {
+        val normalized = normalizeTheme(mode)
+        return if (isTv && normalized !in THEME_LIGHT..THEME_AMOLED) THEME_DARK else normalized
+    }
+
     fun saveAndApply(context: Context, theme: Int) {
+        val normalized = normalizeThemeForDevice(theme, DeviceUtils.isTvDevice(context))
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
-            .putInt(KEY_THEME, theme)
+            .putInt(KEY_THEME, normalized)
             .apply()
-        applyMode(theme)
+        applyMode(normalized)
     }
 
     fun getSavedTheme(context: Context): Int {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getInt(KEY_THEME, THEME_DARK)
+        return normalizeThemeForDevice(raw, DeviceUtils.isTvDevice(context))
     }
 
-    fun isAmoled(context: Context): Boolean = getSavedTheme(context) == THEME_AMOLED
+    fun isAmoled(context: Context): Boolean = isOled(context)
 
     // ── Internal ────────────────────────────────────────────────────────────
 
     private fun applyMode(mode: Int) {
-        val nightMode = when (mode) {
-            THEME_LIGHT  -> AppCompatDelegate.MODE_NIGHT_NO
-            THEME_DARK   -> AppCompatDelegate.MODE_NIGHT_YES
-            THEME_AMOLED -> AppCompatDelegate.MODE_NIGHT_YES   // dark resources + overlay
-            else         -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-        }
-        AppCompatDelegate.setDefaultNightMode(nightMode)
+        AppCompatDelegate.setDefaultNightMode(getNightMode(mode))
     }
 }

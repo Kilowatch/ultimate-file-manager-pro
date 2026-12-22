@@ -1987,7 +1987,13 @@ APK
 दिखावट
 </string>
     <string name="theme_tile_subtitle">
+15 आधुनिक विषयों में से चुनें
+</string>
+    <string name="theme_tile_subtitle_tv">
 हल्का, गहरा, AMOLED, या ऑटो
+</string>
+    <string name="cd_theme_selected">
+चयनित
 </string>
     <string name="folder_transitions_title">
 फ़ोल्डर संक्रमण
@@ -2176,6 +2182,85 @@ AMOLED काला
 </string>
     <string name="theme_amoled_desc">
 शुद्ध काला — OLED स्क्रीन पर बैटरी बचाता है
+</string>
+    <string name="theme_section_system">Default</string>
+    <string name="theme_section_light">
+प्रकाश विषय-वस्तु
+</string>
+    <string name="theme_section_dark">
+डार्क थीम्स
+</string>
+    <string name="theme_section_oled">
+OLED और AMOLED
+</string>
+    <string name="theme_summary_with_material_you">
+%1$s · आप सामग्री हैं
+</string>
+    <string name="theme_midnight_ocean">
+आधी रात का महासागर
+</string>
+    <string name="theme_midnight_ocean_desc">
+कुरकुरा सेरुलियन लहजे के साथ गहरा नेवी कैनवास
+</string>
+    <string name="theme_nordic_slate">
+नॉर्डिक स्लेट
+</string>
+    <string name="theme_nordic_slate_desc">
+फ्रॉस्ट-ब्लू हाइलाइट्स के साथ कूल आर्कटिक नीला-ग्रे
+</string>
+    <string name="theme_emerald_pine">
+पन्ना पाइन
+</string>
+    <string name="theme_emerald_pine_desc">
+परिष्कृत जेड लहजे के साथ गहरे जंगल का कोयला
+</string>
+    <string name="theme_obsidian_gold">
+ओब्सीडियन सोना
+</string>
+    <string name="theme_obsidian_gold_desc">
+सूक्ष्म शैम्पेन-सोना लहजे के साथ शुद्ध काला OLED
+</string>
+    <string name="theme_royal_indigo">
+रॉयल इंडिगो
+</string>
+    <string name="theme_royal_indigo_desc">
+नरम पेरीविंकल लहजे के साथ गोधूलि इंडिगो-चारकोल
+</string>
+    <string name="theme_crimson_ember">
+क्रिमसन एम्बर
+</string>
+    <string name="theme_crimson_ember_desc">
+हल्के लाल रंग के लहजे के साथ गर्म कार्बन चारकोल
+</string>
+    <string name="theme_cyber_mint">
+साइबर मिंट
+</string>
+    <string name="theme_cyber_mint_desc">
+क्रिस्प टील-मिंट कंट्रास्ट के साथ शुद्ध काला OLED
+</string>
+    <string name="theme_mocha_dusk">
+मोचा गोधूलि बेला
+</string>
+    <string name="theme_mocha_dusk_desc">
+नरम एम्बर-कॉपर टोन के साथ गर्म एस्प्रेसो चारकोल
+</string>
+    <string name="theme_soft_sand">
+नरम रेत
+</string>
+    <string name="theme_soft_sand_desc">
+हल्के कांस्य लहजे के साथ गर्म एलाबस्टर लिनेन
+</string>
+    <string name="theme_arctic_frost">
+आर्कटिक फ्रॉस्ट
+</string>
+    <string name="theme_arctic_frost_desc">
+शानदार स्टील-नीले लहजे के साथ कुरकुरा बर्फ-सफेद कार्यस्थल
+</string>
+    <string name="theme_sage_botanical">
+ऋषि वानस्पतिक
+</string>
+    <string name="theme_sage_botanical_desc">
+यूकेलिप्टस-ऋषि लहजे के साथ शांत सफेद सतह
 </string>
     <string name="theme_applied">
 थीम लागू की गई

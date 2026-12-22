@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Curated 11 Modern Mobile Theme Overlays (IDs 4..14).
+        Two-layer overlay architecture (matching ThemeOverlay.UFM.Amoled):
+          1. Surface overlay (ThemeOverlay.UFM.<Name>) — canvas, elevated surfaces, system bars.
+          2. Accent overlay  (ThemeOverlay.UFM.<Name>.Colors) — primary/secondary/container accents.
+             Skipped when Material You dynamic colors are active on Android 12+ Mobile.
+        Colorblind Mode overlay is ALWAYS applied last with force=true so accessibility wins.
+    -->
+
+    <!-- 4. Midnight Ocean (Dark) -->
+    <style name="ThemeOverlay.UFM.MidnightOcean" parent="">
+        <item name="android:colorBackground">#FF0B1628</item>
+        <item name="android:windowBackground">#FF0B1628</item>
+        <item name="colorSurface">#FF0F1E36</item>
+        <item name="colorSurfaceVariant">#FF162B4A</item>
+        <item name="colorSurfaceContainerLowest">#FF08101E</item>
+        <item name="colorSurfaceContainerLow">#FF0F1E36</item>
+        <item name="colorSurfaceContainer">#FF13243E</item>
+        <item name="colorSurfaceContainerHigh">#FF192E4E</item>
+        <item name="colorSurfaceContainerHighest">#FF20385D</item>
+        <item name="android:statusBarColor">#FF0B1628</item>
+        <item name="android:navigationBarColor">#FF0B1628</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <style name="ThemeOverlay.UFM.MidnightOcean.Colors" parent="">
+        <item name="colorPrimary">#FF38BDF8</item>
+        <item name="colorOnPrimary">#FF061A2B</item>
+        <item name="colorPrimaryContainer">#FF0E4A73</item>
+        <item name="colorOnPrimaryContainer">#FFE0F2FE</item>
+        <item name="colorSecondary">#FF7DD3FC</item>
+        <item name="colorOnSecondary">#FF072336</item>
+    </style>
+
+    <!-- 5. Nordic Slate (Dark) -->
+    <style name="ThemeOverlay.UFM.NordicSlate" parent="">
+        <item name="android:colorBackground">#FF1D2430</item>
+        <item name="android:windowBackground">#FF1D2430</item>
+        <item name="colorSurface">#FF232B38</item>
+        <item name="colorSurfaceVariant">#FF2D3748</item>
+        <item name="colorSurfaceContainerLowest">#FF171D26</item>
+        <item name="colorSurfaceContainerLow">#FF232B38</item>
+        <item name="colorSurfaceContainer">#FF283140</item>
+        <item name="colorSurfaceContainerHigh">#FF313C4E</item>
+        <item name="colorSurfaceContainerHighest">#FF3B475C</item>
+        <item name="android:statusBarColor">#FF1D2430</item>
+        <item name="android:navigationBarColor">#FF1D2430</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <style name="ThemeOverlay.UFM.NordicSlate.Colors" parent="">
+        <item name="colorPrimary">#FF88C0D0</item>
+        <item name="colorOnPrimary">#FF0F1B22</item>
+        <item name="colorPrimaryContainer">#FF355162</item>
+        <item name="colorOnPrimaryContainer">#FFE5F3F7</item>
+        <item name="colorSecondary">#FF81A1C1</item>
+        <item name="colorOnSecondary">#FF131D2A</item>
+    </style>
+
+    <!-- 6. Emerald Pine (Dark) -->
+    <style name="ThemeOverlay.UFM.EmeraldPine" parent="">
+        <item name="android:colorBackground">#FF0E1B16</item>
+        <item name="android:windowBackground">#FF0E1B16</item>
+        <item name="colorSurface">#FF12231C</item>
+        <item name="colorSurfaceVariant">#FF1B3329</item>
+        <item name="colorSurfaceContainerLowest">#FF0A1410</item>
+        <item name="colorSurfaceContainerLow">#FF12231C</item>
+        <item name="colorSurfaceContainer">#FF162922</item>
+        <item name="colorSurfaceContainerHigh">#FF1E372D</item>
+        <item name="colorSurfaceContainerHighest">#FF264538</item>
+        <item name="android:statusBarColor">#FF0E1B16</item>
+        <item name="android:navigationBarColor">#FF0E1B16</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <style name="ThemeOverlay.UFM.EmeraldPine.Colors" parent="">
+        <item name="colorPrimary">#FF34D399</item>
+        <item name="colorOnPrimary">#FF052218</item>
+        <item name="colorPrimaryContainer">#FF0D5239</item>
+        <item name="colorOnPrimaryContainer">#FFD1FAE5</item>
+        <item name="colorSecondary">#FF6EE7B7</item>
+        <item name="colorOnSecondary">#FF072B1F</item>
+    </style>
+
+    <!-- 7. Obsidian Gold (OLED) -->
+    <style name="ThemeOverlay.UFM.ObsidianGold" parent="">
+        <item name="android:colorBackground">#FF000000</item>
+        <item name="android:windowBackground">#FF000000</item>
+        <item name="colorSurface">#FF0A0907</item>
+        <item name="colorSurfaceVariant">#FF17140E</item>
+        <item name="colorSurfaceContainerLowest">#FF000000</item>
+        <item name="colorSurfaceContainerLow">#FF0A0907</item>
+        <item name="colorSurfaceContainer">#FF11100C</item>
+        <item name="colorSurfaceContainerHigh">#FF1A1711</item>
+        <item name="colorSurfaceContainerHighest">#FF242018</item>
+        <item name="android:statusBarColor">#FF000000</item>
+        <item name="android:navigationBarColor">#FF000000</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <style name="ThemeOverlay.UFM.ObsidianGold.Colors" parent="">
+        <item name="colorPrimary">#FFE6C17A</item>
+        <item name="colorOnPrimary">#FF201806</item>
+        <item name="colorPrimaryContainer">#FF523F18</item>
+        <item name="colorOnPrimaryContainer">#FFFBF0D5</item>
+        <item name="colorSecondary">#FFD4A857</item>
+        <item name="colorOnSecondary">#FF241905</item>
+    </style>
+
+    <!-- 8. Royal Indigo (Dark) -->
+    <style name="ThemeOverlay.UFM.RoyalIndigo" parent="">
+        <item name="android:colorBackground">#FF141326</item>
+        <item name="android:windowBackground">#FF141326</item>
+        <item name="colorSurface">#FF191830</item>
+        <item name="colorSurfaceVariant">#FF252346</item>
+        <item name="colorSurfaceContainerLowest">#FF0E0D1C</item>
+        <item name="colorSurfaceContainerLow">#FF191830</item>
+        <item name="colorSurfaceContainer">#FF1E1C38</item>
+        <item name="colorSurfaceContainerHigh">#FF272448</item>
+        <item name="colorSurfaceContainerHighest">#FF312D59</item>
+        <item name="android:statusBarColor">#FF141326</item>
+        <item name="android:navigationBarColor">#FF141326</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <style name="ThemeOverlay.UFM.RoyalIndigo.Colors" parent="">
+        <item name="colorPrimary">#FFA5B4FC</item>
+        <item name="colorOnPrimary">#FF15183B</item>
+        <item name="colorPrimaryContainer">#FF37307A</item>
+        <item name="colorOnPrimaryContainer">#FFE0E7FF</item>
+        <item name="colorSecondary">#FFC4B5FD</item>
+        <item name="colorOnSecondary">#FF22174A</item>
+    </style>
+
+    <!-- 9. Crimson Ember (Dark) -->
+    <style name="ThemeOverlay.UFM.CrimsonEmber" parent="">
+        <item name="android:colorBackground">#FF1B1214</item>
+        <item name="android:windowBackground">#FF1B1214</item>
+        <item name="colorSurface">#FF23171A</item>
+        <item name="colorSurfaceVariant">#FF332125</item>
+        <item name="colorSurfaceContainerLowest">#FF140D0E</item>
+        <item name="colorSurfaceContainerLow">#FF23171A</item>
+        <item name="colorSurfaceContainer">#FF281B1E</item>
+        <item name="colorSurfaceContainerHigh">#FF352327</item>
+        <item name="colorSurfaceContainerHighest">#FF422C31</item>
+        <item name="android:statusBarColor">#FF1B1214</item>
+        <item name="android:navigationBarColor">#FF1B1214</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <style name="ThemeOverlay.UFM.CrimsonEmber.Colors" parent="">
+        <item name="colorPrimary">#FFF08080</item>
+        <item name="colorOnPrimary">#FF2B0E0E</item>
+        <item name="colorPrimaryContainer">#FF64262A</item>
+        <item name="colorOnPrimaryContainer">#FFFDE2E2</item>
+        <item name="colorSecondary">#FFF5A3A3</item>
+        <item name="colorOnSecondary">#FF311214</item>
+    </style>
+
+    <!-- 10. Cyber Mint (OLED) -->
+    <style name="ThemeOverlay.UFM.CyberMint" parent="">
+        <item name="android:colorBackground">#FF000000</item>
+        <item name="android:windowBackground">#FF000000</item>
+        <item name="colorSurface">#FF060E0D</item>
+        <item name="colorSurfaceVariant">#FF0E1D1B</item>
+        <item name="colorSurfaceContainerLowest">#FF000000</item>
+        <item name="colorSurfaceContainerLow">#FF060E0D</item>
+        <item name="colorSurfaceContainer">#FF0A1413</item>
+        <item name="colorSurfaceContainerHigh">#FF11211F</item>
+        <item name="colorSurfaceContainerHighest">#FF182E2B</item>
+        <item name="android:statusBarColor">#FF000000</item>
+        <item name="android:navigationBarColor">#FF000000</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <style name="ThemeOverlay.UFM.CyberMint.Colors" parent="">
+        <item name="colorPrimary">#FF2DD4BF</item>
+        <item name="colorOnPrimary">#FF04201C</item>
+        <item name="colorPrimaryContainer">#FF0F524A</item>
+        <item name="colorOnPrimaryContainer">#FFCCFBF1</item>
+        <item name="colorSecondary">#FF5EEAD4</item>
+        <item name="colorOnSecondary">#FF052722</item>
+    </style>
+
+    <!-- 11. Mocha Dusk (Dark) -->
+    <style name="ThemeOverlay.UFM.MochaDusk" parent="">
+        <item name="android:colorBackground">#FF1C1613</item>
+        <item name="android:windowBackground">#FF1C1613</item>
+        <item name="colorSurface">#FF241C18</item>
+        <item name="colorSurfaceVariant">#FF352922</item>
+        <item name="colorSurfaceContainerLowest">#FF140F0D</item>
+        <item name="colorSurfaceContainerLow">#FF241C18</item>
+        <item name="colorSurfaceContainer">#FF29201B</item>
+        <item name="colorSurfaceContainerHigh">#FF362B24</item>
+        <item name="colorSurfaceContainerHighest">#FF44362E</item>
+        <item name="android:statusBarColor">#FF1C1613</item>
+        <item name="android:navigationBarColor">#FF1C1613</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <style name="ThemeOverlay.UFM.MochaDusk.Colors" parent="">
+        <item name="colorPrimary">#FFD9A066</item>
+        <item name="colorOnPrimary">#FF261505</item>
+        <item name="colorPrimaryContainer">#FF593819</item>
+        <item name="colorOnPrimaryContainer">#FFFAE9D7</item>
+        <item name="colorSecondary">#FFE5BA8A</item>
+        <item name="colorOnSecondary">#FF2B1908</item>
+    </style>
+
+    <!-- 12. Soft Sand (Light) -->
+    <style name="ThemeOverlay.UFM.SoftSand" parent="">
+        <item name="android:colorBackground">#FFF6F1E9</item>
+        <item name="android:windowBackground">#FFF6F1E9</item>
+        <item name="colorSurface">#FFFFFCF7</item>
+        <item name="colorSurfaceVariant">#FFEDE4D6</item>
+        <item name="colorSurfaceContainerLowest">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerLow">#FFFAF6EE</item>
+        <item name="colorSurfaceContainer">#FFF4EDE2</item>
+        <item name="colorSurfaceContainerHigh">#FFEDE4D6</item>
+        <item name="colorSurfaceContainerHighest">#FFE5D9C7</item>
+        <item name="android:statusBarColor">#FFF6F1E9</item>
+        <item name="android:navigationBarColor">#FFF6F1E9</item>
+    </style>
+    <style name="ThemeOverlay.UFM.SoftSand.Colors" parent="">
+        <item name="colorPrimary">#FF8C6239</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorPrimaryContainer">#FFEBD8C2</item>
+        <item name="colorOnPrimaryContainer">#FF301E0C</item>
+        <item name="colorSecondary">#FFA97C50</item>
+        <item name="colorOnSecondary">#FFFFFFFF</item>
+    </style>
+
+    <!-- 13. Arctic Frost (Light) -->
+    <style name="ThemeOverlay.UFM.ArcticFrost" parent="">
+        <item name="android:colorBackground">#FFF0F5FA</item>
+        <item name="android:windowBackground">#FFF0F5FA</item>
+        <item name="colorSurface">#FFFFFFFF</item>
+        <item name="colorSurfaceVariant">#FFDFE8F2</item>
+        <item name="colorSurfaceContainerLowest">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerLow">#FFF5F9FD</item>
+        <item name="colorSurfaceContainer">#FFEBF2F9</item>
+        <item name="colorSurfaceContainerHigh">#FFDFE8F2</item>
+        <item name="colorSurfaceContainerHighest">#FFD4E0EC</item>
+        <item name="android:statusBarColor">#FFF0F5FA</item>
+        <item name="android:navigationBarColor">#FFF0F5FA</item>
+    </style>
+    <style name="ThemeOverlay.UFM.ArcticFrost.Colors" parent="">
+        <item name="colorPrimary">#FF2B6CB0</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorPrimaryContainer">#FFD3E4F8</item>
+        <item name="colorOnPrimaryContainer">#FF0B2542</item>
+        <item name="colorSecondary">#FF4A90D9</item>
+        <item name="colorOnSecondary">#FFFFFFFF</item>
+    </style>
+
+    <!-- 14. Sage Botanical (Light) -->
+    <style name="ThemeOverlay.UFM.SageBotanical" parent="">
+        <item name="android:colorBackground">#FFF1F5F2</item>
+        <item name="android:windowBackground">#FFF1F5F2</item>
+        <item name="colorSurface">#FFFFFFFF</item>
+        <item name="colorSurfaceVariant">#FFE0EAE3</item>
+        <item name="colorSurfaceContainerLowest">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerLow">#FFF6F9F7</item>
+        <item name="colorSurfaceContainer">#FFECF2EE</item>
+        <item name="colorSurfaceContainerHigh">#FFE0EAE3</item>
+        <item name="colorSurfaceContainerHighest">#FFD4E2D8</item>
+        <item name="android:statusBarColor">#FFF1F5F2</item>
+        <item name="android:navigationBarColor">#FFF1F5F2</item>
+    </style>
+    <style name="ThemeOverlay.UFM.SageBotanical.Colors" parent="">
+        <item name="colorPrimary">#FF3B6E5C</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorPrimaryContainer">#FFCDE3DA</item>
+        <item name="colorOnPrimaryContainer">#FF0D281F</item>
+        <item name="colorSecondary">#FF568D79</item>
+        <item name="colorOnSecondary">#FFFFFFFF</item>
+    </style>
+</resources>

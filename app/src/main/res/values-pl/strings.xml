@@ -753,7 +753,15 @@ Nie znaleziono żadnych śmieci ani starych plików
 
     <!-- Theme -->
     <string name="theme_title">Wygląd</string>
-    <string name="theme_tile_subtitle">Jasny, ciemny, AMOLED lub automatyczny</string>
+    <string name="theme_tile_subtitle">
+Wybierz jeden z 15 nowoczesnych motywów
+</string>
+    <string name="theme_tile_subtitle_tv">
+Jasny, ciemny, AMOLED lub automatyczny
+</string>
+    <string name="cd_theme_selected">
+Wybrany
+</string>
     <string name="folder_transitions_title">Przejścia folderów</string>
     <string name="folder_transitions_subtitle">Płynne animacje podczas nawigacji po folderach</string>
     <string name="vault_title">Szyfrowany sejf</string>
@@ -818,6 +826,85 @@ XXXXXXXXXXXXXXXX
     <string name="theme_system_desc">Dostosuj do systemowego harmonogramu dnia i nocy</string>
     <string name="theme_amoled">Czerń AMOLED</string>
     <string name="theme_amoled_desc">Czysta czerń — oszczędza baterię na ekranach OLED</string>
+    <string name="theme_section_system">Default</string>
+    <string name="theme_section_light">
+Lekkie motywy
+</string>
+    <string name="theme_section_dark">
+Ciemne motywy
+</string>
+    <string name="theme_section_oled">
+OLED-owe i AMOLED-owe
+</string>
+    <string name="theme_summary_with_material_you">
+%1$s · Materialny Ty
+</string>
+    <string name="theme_midnight_ocean">
+Ocean Północy
+</string>
+    <string name="theme_midnight_ocean_desc">
+Płótno w kolorze głębokiego granatu z wyrazistymi akcentami cerulei
+</string>
+    <string name="theme_nordic_slate">
+Łupek nordycki
+</string>
+    <string name="theme_nordic_slate_desc">
+Chłodny arktyczny niebiesko-szary z mroźnymi niebieskimi refleksami
+</string>
+    <string name="theme_emerald_pine">
+Szmaragdowa Sosna
+</string>
+    <string name="theme_emerald_pine_desc">
+Głęboko leśny węgiel drzewny z wyrafinowanymi akcentami jadeitu
+</string>
+    <string name="theme_obsidian_gold">
+Obsydianowe złoto
+</string>
+    <string name="theme_obsidian_gold_desc">
+Czysta czerń OLED z subtelnymi akcentami w kolorze szampańskiego złota
+</string>
+    <string name="theme_royal_indigo">
+Królewski indygo
+</string>
+    <string name="theme_royal_indigo_desc">
+Zmierzchowy indygo-węgiel z delikatnymi akcentami barwinka
+</string>
+    <string name="theme_crimson_ember">
+Karmazynowy Żar
+</string>
+    <string name="theme_crimson_ember_desc">
+Ciepły węgiel drzewny ze stonowanymi karmazynowymi akcentami
+</string>
+    <string name="theme_cyber_mint">
+Cyber ​​Mennica
+</string>
+    <string name="theme_cyber_mint_desc">
+Czysta czerń OLED z wyraźnym turkusowo-miętowym kontrastem
+</string>
+    <string name="theme_mocha_dusk">
+Mokka Zmierzch
+</string>
+    <string name="theme_mocha_dusk_desc">
+Ciepły węgiel espresso z delikatnymi bursztynowo-miedzianymi tonami
+</string>
+    <string name="theme_soft_sand">
+Miękki piasek
+</string>
+    <string name="theme_soft_sand_desc">
+Ciepły alabastrowy len z stonowanymi akcentami brązu
+</string>
+    <string name="theme_arctic_frost">
+Arktyczny mróz
+</string>
+    <string name="theme_arctic_frost_desc">
+Wyraźna, lodowatobiała przestrzeń robocza z chłodnymi stalowo-niebieskimi akcentami
+</string>
+    <string name="theme_sage_botanical">
+Szałwia botaniczna
+</string>
+    <string name="theme_sage_botanical_desc">
+Spokojna powierzchnia w kolorze złamanej bieli z akcentami eukaliptusowo-szałwiowymi
+</string>
     <string name="theme_applied">Zastosowano motyw</string>
     <string name="material_you_title">
 Materialny Ty

@@ -14,19 +14,18 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.materialswitch.MaterialSwitch
-import com.google.android.material.snackbar.Snackbar
 import za.kilowatch.ultimatefilemanager.R
-import za.kilowatch.ultimatefilemanager.settings.ColorblindPalette
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
-import za.kilowatch.ultimatefilemanager.util.ThemeColors
 
 /**
  * Theme selection screen (Appearance).
- * Offers Light, Dark, AMOLED Black, and System Default options in grouped glass cards,
+ * Mobile offers 15 curated themes grouped into Default, Light, Dark, and OLED & AMOLED,
  * plus Material You dynamic color on supported Android 12+ devices.
+ * Android TV preserves its existing 4-theme D-pad picker.
  */
 class ThemeActivity : AppCompatActivity() {
 
+    // TV-only hardcoded views (Android TV remains unchanged)
     private lateinit var cardLight:  View
     private lateinit var cardDark:   View
     private lateinit var cardAmoled: View
@@ -35,6 +34,9 @@ class ThemeActivity : AppCompatActivity() {
     private lateinit var rbDark:     RadioButton
     private lateinit var rbAmoled:   RadioButton
     private lateinit var rbSystem:   RadioButton
+
+    // Mobile-only dynamic 15-theme picker
+    private var mobilePicker: ThemePickerUi.BoundPicker? = null
 
     private var isTv = false
 
@@ -77,29 +79,36 @@ class ThemeActivity : AppCompatActivity() {
         }
         btnBack?.setOnClickListener { finish() }
 
-        cardLight  = findViewById(R.id.cardLight)
-        cardDark   = findViewById(R.id.cardDark)
-        cardAmoled = findViewById(R.id.cardAmoled)
-        cardSystem = findViewById(R.id.cardSystem)
-        rbLight    = findViewById(R.id.rbLight)
-        rbDark     = findViewById(R.id.rbDark)
-        rbAmoled   = findViewById(R.id.rbAmoled)
-        rbSystem   = findViewById(R.id.rbSystem)
-
-        // Set current selection
-        updateSelection(ThemeHelper.getSavedTheme(this))
-
-        cardLight.setOnClickListener  { selectTheme(ThemeHelper.THEME_LIGHT)  }
-        cardDark.setOnClickListener   { selectTheme(ThemeHelper.THEME_DARK)   }
-        cardAmoled.setOnClickListener { selectTheme(ThemeHelper.THEME_AMOLED) }
-        cardSystem.setOnClickListener { selectTheme(ThemeHelper.THEME_SYSTEM) }
-
-        // TV D-pad focus
         if (isTv) {
+            cardLight  = findViewById(R.id.cardLight)
+            cardDark   = findViewById(R.id.cardDark)
+            cardAmoled = findViewById(R.id.cardAmoled)
+            cardSystem = findViewById(R.id.cardSystem)
+            rbLight    = findViewById(R.id.rbLight)
+            rbDark     = findViewById(R.id.rbDark)
+            rbAmoled   = findViewById(R.id.rbAmoled)
+            rbSystem   = findViewById(R.id.rbSystem)
+
+            // Set current selection
+            updateSelection(ThemeHelper.getSavedTheme(this))
+
+            cardLight.setOnClickListener  { selectTheme(ThemeHelper.THEME_LIGHT)  }
+            cardDark.setOnClickListener   { selectTheme(ThemeHelper.THEME_DARK)   }
+            cardAmoled.setOnClickListener { selectTheme(ThemeHelper.THEME_AMOLED) }
+            cardSystem.setOnClickListener { selectTheme(ThemeHelper.THEME_SYSTEM) }
+
             setupTvCardFocus(cardLight)
             setupTvCardFocus(cardDark)
             setupTvCardFocus(cardAmoled)
             setupTvCardFocus(cardSystem)
+        } else {
+            val container = findViewById<android.widget.LinearLayout>(R.id.layoutThemeGroups)
+            mobilePicker = ThemePickerUi.populateGroups(
+                context = this,
+                container = container,
+                initialSelectedThemeId = ThemeHelper.getSavedTheme(this),
+                onThemeSelected = { selectTheme(it) }
+            )
         }
 
         // Material You (dynamic color) toggle — mobile only and Android 12+ only.
@@ -113,6 +122,7 @@ class ThemeActivity : AppCompatActivity() {
                 switchMy.isChecked = MaterialYouPrefs.isEnabled(this)
                 cardMy.setOnClickListener { switchMy.toggle() }
                 switchMy.setOnCheckedChangeListener { _, isChecked ->
+                    if (MaterialYouPrefs.isEnabled(this) == isChecked) return@setOnCheckedChangeListener
                     MaterialYouPrefs.setEnabled(this, isChecked)
                     DefaultIconColorManager.invalidateCache()
                     za.kilowatch.ultimatefilemanager.UfmApplication.instance.recreateAllActivities()
@@ -181,22 +191,20 @@ class ThemeActivity : AppCompatActivity() {
         ThemeHelper.saveAndApply(this, theme)
         DefaultIconColorManager.invalidateCache()
 
-        val wasDarkOrAmoled = oldTheme == ThemeHelper.THEME_DARK || oldTheme == ThemeHelper.THEME_AMOLED
-        val isDarkOrAmoled  = theme == ThemeHelper.THEME_DARK || theme == ThemeHelper.THEME_AMOLED
+        val sameNightMode = ThemeHelper.getNightMode(oldTheme) == ThemeHelper.getNightMode(theme)
 
-        if (wasDarkOrAmoled && isDarkOrAmoled) {
+        if (sameNightMode) {
             za.kilowatch.ultimatefilemanager.UfmApplication.instance.recreateAllActivities()
-        } else {
-            Snackbar.make(findViewById(R.id.main), getString(R.string.theme_applied), Snackbar.LENGTH_SHORT)
-                .setBackgroundTint(getColor(R.color.ufm_surface_variant))
-                .setTextColor(getColor(R.color.ufm_text_primary))
-                .show()
         }
     }
 
     private fun updateSelection(theme: Int) {
-        val activeColor   = if (isTv) getColor(R.color.tv_accent) else ThemeColors.primary(this)
-        val inactiveColor = if (isTv) getColor(R.color.tv_glass_border) else getColor(R.color.mobile_glass_stroke)
+        if (!isTv) {
+            mobilePicker?.updateSelection(theme)
+            return
+        }
+        val activeColor   = getColor(R.color.tv_accent)
+        val inactiveColor = getColor(R.color.tv_glass_border)
 
         rbLight.isChecked  = theme == ThemeHelper.THEME_LIGHT
         rbDark.isChecked   = theme == ThemeHelper.THEME_DARK

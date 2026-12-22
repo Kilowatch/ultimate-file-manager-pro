@@ -1988,7 +1988,13 @@ APK
 테마
 </string>
     <string name="theme_tile_subtitle">
-라이트, 다크, AMOLED 또는 자동
+15개의 현대적인 테마 중에서 선택하세요
+</string>
+    <string name="theme_tile_subtitle_tv">
+밝음, 어두움, AMOLED 또는 자동
+</string>
+    <string name="cd_theme_selected">
+선택된
 </string>
     <string name="folder_transitions_title">
 폴더 전환
@@ -2177,6 +2183,85 @@ AMOLED 블랙
 </string>
     <string name="theme_amoled_desc">
 순수 블랙 — OLED 화면에서 배터리 절약
+</string>
+    <string name="theme_section_system">Default</string>
+    <string name="theme_section_light">
+가벼운 테마
+</string>
+    <string name="theme_section_dark">
+어두운 테마
+</string>
+    <string name="theme_section_oled">
+OLED 및 AMOLED
+</string>
+    <string name="theme_summary_with_material_you">
+%1$s · 자료 당신
+</string>
+    <string name="theme_midnight_ocean">
+미드나잇 오션
+</string>
+    <string name="theme_midnight_ocean_desc">
+선명한 세룰리안 액센트가 있는 딥 네이비 캔버스
+</string>
+    <string name="theme_nordic_slate">
+노르딕 슬레이트
+</string>
+    <string name="theme_nordic_slate_desc">
+서리 블루 하이라이트가 있는 멋진 북극 블루 그레이
+</string>
+    <string name="theme_emerald_pine">
+에메랄드 파인
+</string>
+    <string name="theme_emerald_pine_desc">
+세련된 옥으로 포인트를 준 깊은 숲의 숯
+</string>
+    <string name="theme_obsidian_gold">
+흑요석 금
+</string>
+    <string name="theme_obsidian_gold_desc">
+은은한 샴페인 골드 액센트를 더한 퓨어 블랙 OLED
+</string>
+    <string name="theme_royal_indigo">
+로얄 인디고
+</string>
+    <string name="theme_royal_indigo_desc">
+부드러운 대수리 액센트가 있는 황혼의 인디고 차콜
+</string>
+    <string name="theme_crimson_ember">
+진홍빛 불씨
+</string>
+    <string name="theme_crimson_ember_desc">
+차분한 진홍색 액센트가 있는 따뜻한 탄소 ​​숯
+</string>
+    <string name="theme_cyber_mint">
+사이버민트
+</string>
+    <string name="theme_cyber_mint_desc">
+선명한 청록색-민트 대비를 갖춘 퓨어 블랙 OLED
+</string>
+    <string name="theme_mocha_dusk">
+모카 황혼
+</string>
+    <string name="theme_mocha_dusk_desc">
+부드러운 앰버-구리 톤의 따뜻한 에스프레소 숯
+</string>
+    <string name="theme_soft_sand">
+부드러운 모래
+</string>
+    <string name="theme_soft_sand_desc">
+차분한 브론즈 액센트가 있는 따뜻한 설화석고 리넨
+</string>
+    <string name="theme_arctic_frost">
+북극 서리
+</string>
+    <string name="theme_arctic_frost_desc">
+시원한 스틸 블루 액센트가 있는 산뜻한 아이스 화이트 작업 공간
+</string>
+    <string name="theme_sage_botanical">
+세이지 보태니컬
+</string>
+    <string name="theme_sage_botanical_desc">
+유칼립투스 세이지 액센트가 있는 차분한 회백색 표면
 </string>
     <string name="theme_applied">
 테마가 적용되었습니다

@@ -387,25 +387,33 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
             // Posting to the main looper queues the runnable to execute after the full
             // Activity.onCreate() stack (including setContentView) has unwound, so
             // the view hierarchy is guaranteed to exist when it runs.
+            private val appliedThemeByActivity = java.util.WeakHashMap<android.app.Activity, Int>()
+            private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+
             override fun onActivityCreated(activity: android.app.Activity, savedInstanceState: android.os.Bundle?) {
                 try {
                     aliveActivities.add(activity)
                     val themeHelper = za.kilowatch.ultimatefilemanager.settings.ThemeHelper
-                    if (themeHelper.isAmoled(activity)) {
-                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    val savedTheme = themeHelper.getSavedTheme(activity)
+                    appliedThemeByActivity[activity] = savedTheme
+                    val isTv = za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(activity)
+                    val shouldPaintRoot = if (isTv) {
+                        savedTheme == themeHelper.THEME_AMOLED
+                    } else {
+                        val def = themeHelper.getDefinition(savedTheme)
+                        def.isOled || def.rootBgDrawableRes != 0
+                    }
+                    if (shouldPaintRoot) {
+                        mainHandler.post {
+                            if (activity.isFinishing || activity.isDestroyed) return@post
                             try {
-                                // 1st: R.id.main — used by ~95% of activities.
-                                // 2nd: first child of android.R.id.content — the inflated layout
-                                //      root ConstraintLayout, which covers TwinWindowActivity (no
-                                //      root id), TvPairingActivity (root id != main), and any
-                                //      other screen whose root carries a non-standard id.
                                 val root: android.view.View? =
                                     activity.findViewById(R.id.main)
                                         ?: (activity.findViewById<android.view.ViewGroup>(android.R.id.content))
                                             ?.getChildAt(0)
-                                root?.setBackgroundColor(android.graphics.Color.BLACK)
+                                root?.let { themeHelper.applyThemeBackground(activity, it) }
                             } catch (e: Throwable) {
-                                Log.w(TAG, "Failed to apply AMOLED background in onActivityCreated", e)
+                                Log.w(TAG, "Failed to apply theme background in onActivityCreated", e)
                             }
                         }
                     }
@@ -471,28 +479,33 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
                               "(lang=$actualLang→$expectedLang, scale=$actualScale→$expectedScale, localeMismatch=$localeMismatch, fontMismatch=$fontMismatch)")
                         activity.recreate()
                     } else {
-                        // --- AMOLED background enforcement ---
-                        // Dark ↔ AMOLED both use MODE_NIGHT_YES so setDefaultNightMode() sees no
-                        // change and never triggers recreation. We therefore enforce black on every
-                        // resume when AMOLED is active, and recreate when it was just deactivated
-                        // (background is solid black but AMOLED is off).
+                        // --- Theme background enforcement ---
+                        // Same-polarity theme switches (e.g. Dark ↔ AMOLED, Dark ↔ Midnight Ocean)
+                        // do not trigger AppCompatDelegate recreation on their own. Track the theme
+                        // each Activity was created with and recreate if it changed; otherwise
+                        // enforce the active OLED solid black or subtle gradient root background.
                         val themeHelper = za.kilowatch.ultimatefilemanager.settings.ThemeHelper
-                        val amoledRoot: android.view.View? =
-                            activity.findViewById(R.id.main)
-                                ?: (activity.findViewById<android.view.ViewGroup>(android.R.id.content))
-                                    ?.getChildAt(0)
+                        val currentTheme = themeHelper.getSavedTheme(activity)
+                        val createdTheme = appliedThemeByActivity[activity]
 
-                        if (themeHelper.isAmoled(activity)) {
-                            // Enforce pure black — idempotent, safe to call on every resume.
-                            amoledRoot?.setBackgroundColor(android.graphics.Color.BLACK)
-                        } else {
-                            // If AMOLED was just turned off, the root background is still a
-                            // solid black ColorDrawable. Recreate to let the layout XML restore
-                            // the correct gradient drawable.
-                            val bg = amoledRoot?.background
-                            if (bg is android.graphics.drawable.ColorDrawable &&
-                                bg.color == android.graphics.Color.BLACK) {
+                        if (createdTheme != null && createdTheme != currentTheme) {
+                            if (!activity.isFinishing && !activity.isDestroyed) {
                                 activity.recreate()
+                            }
+                        } else if (themeHelper.isAmoled(activity)) {
+                            val themeRoot: android.view.View? =
+                                activity.findViewById(R.id.main)
+                                    ?: (activity.findViewById<android.view.ViewGroup>(android.R.id.content))
+                                        ?.getChildAt(0)
+                            themeRoot?.setBackgroundColor(android.graphics.Color.BLACK)
+                        } else if (!za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(activity)) {
+                            val def = themeHelper.getDefinition(currentTheme)
+                            if (def.rootBgDrawableRes != 0) {
+                                val themeRoot: android.view.View? =
+                                    activity.findViewById(R.id.main)
+                                        ?: (activity.findViewById<android.view.ViewGroup>(android.R.id.content))
+                                            ?.getChildAt(0)
+                                themeRoot?.setBackgroundResource(def.rootBgDrawableRes)
                             }
                         }
                     }

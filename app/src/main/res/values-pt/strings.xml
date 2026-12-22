@@ -1987,7 +1987,13 @@ Estratégia de retenção duplicada
 Aparência
 </string>
     <string name="theme_tile_subtitle">
+Escolha entre 15 temas modernos
+</string>
+    <string name="theme_tile_subtitle_tv">
 Claro, escuro, AMOLED ou automático
+</string>
+    <string name="cd_theme_selected">
+Selecionado
 </string>
     <string name="folder_transitions_title">
 Transições de Pastas
@@ -2176,6 +2182,85 @@ Preto AMOLED
 </string>
     <string name="theme_amoled_desc">
 Preto puro — economiza bateria em telas OLED
+</string>
+    <string name="theme_section_system">Default</string>
+    <string name="theme_section_light">
+Temas claros
+</string>
+    <string name="theme_section_dark">
+Temas escuros
+</string>
+    <string name="theme_section_oled">
+OLED e AMOLED
+</string>
+    <string name="theme_summary_with_material_you">
+%1$s · Material para você
+</string>
+    <string name="theme_midnight_ocean">
+Oceano da meia-noite
+</string>
+    <string name="theme_midnight_ocean_desc">
+Lona azul marinho profundo com detalhes cerúleo nítidos
+</string>
+    <string name="theme_nordic_slate">
+Ardósia Nórdica
+</string>
+    <string name="theme_nordic_slate_desc">
+Cool cinza-azulado do Ártico com reflexos azul-gelo
+</string>
+    <string name="theme_emerald_pine">
+Pinheiro Esmeralda
+</string>
+    <string name="theme_emerald_pine_desc">
+Carvão de floresta profunda com toques refinados de jade
+</string>
+    <string name="theme_obsidian_gold">
+Obsidiana Ouro
+</string>
+    <string name="theme_obsidian_gold_desc">
+OLED preto puro com detalhes sutis em ouro champanhe
+</string>
+    <string name="theme_royal_indigo">
+Índigo Real
+</string>
+    <string name="theme_royal_indigo_desc">
+Carvão índigo crepuscular com toques suaves de pervinca
+</string>
+    <string name="theme_crimson_ember">
+Brasa Carmesim
+</string>
+    <string name="theme_crimson_ember_desc">
+Carvão carbono quente com detalhes em vermelho suave
+</string>
+    <string name="theme_cyber_mint">
+Casa da Moeda Cibernética
+</string>
+    <string name="theme_cyber_mint_desc">
+OLED preto puro com contraste nítido verde-azulado
+</string>
+    <string name="theme_mocha_dusk">
+Crepúsculo Mocha
+</string>
+    <string name="theme_mocha_dusk_desc">
+Carvão expresso quente com tons suaves de âmbar-cobre
+</string>
+    <string name="theme_soft_sand">
+Areia fofa
+</string>
+    <string name="theme_soft_sand_desc">
+Linho quente de alabastro com detalhes em bronze suave
+</string>
+    <string name="theme_arctic_frost">
+Geada Ártica
+</string>
+    <string name="theme_arctic_frost_desc">
+Espaço de trabalho branco gelo com detalhes em azul aço
+</string>
+    <string name="theme_sage_botanical">
+Sábio Botânico
+</string>
+    <string name="theme_sage_botanical_desc">
+Superfície calma e esbranquiçada com detalhes em eucalipto e sálvia
 </string>
     <string name="theme_applied">
 Tema aplicado

@@ -1988,7 +1988,13 @@ Estrategia de retención de duplicados
 Apariencia
 </string>
     <string name="theme_tile_subtitle">
+Elija entre 15 temas modernos
+</string>
+    <string name="theme_tile_subtitle_tv">
 Claro, oscuro, AMOLED o automático
+</string>
+    <string name="cd_theme_selected">
+Seleccionado
 </string>
     <string name="folder_transitions_title">
 Transiciones de carpeta
@@ -2177,6 +2183,85 @@ Negro AMOLED
 </string>
     <string name="theme_amoled_desc">
 Negro puro: ahorra batería en pantallas OLED
+</string>
+    <string name="theme_section_system">Default</string>
+    <string name="theme_section_light">
+Temas ligeros
+</string>
+    <string name="theme_section_dark">
+Temas oscuros
+</string>
+    <string name="theme_section_oled">
+OLED y AMOLED
+</string>
+    <string name="theme_summary_with_material_you">
+%1$s · Material usted
+</string>
+    <string name="theme_midnight_ocean">
+Océano de medianoche
+</string>
+    <string name="theme_midnight_ocean_desc">
+Lona azul marino intenso con detalles cerúleos nítidos
+</string>
+    <string name="theme_nordic_slate">
+Pizarra Nórdica
+</string>
+    <string name="theme_nordic_slate_desc">
+Gris azulado ártico frío con reflejos azul escarcha
+</string>
+    <string name="theme_emerald_pine">
+Pino esmeralda
+</string>
+    <string name="theme_emerald_pine_desc">
+Carbón de bosque profundo con refinados toques de jade.
+</string>
+    <string name="theme_obsidian_gold">
+Obsidiana Oro
+</string>
+    <string name="theme_obsidian_gold_desc">
+OLED negro puro con sutiles detalles en dorado champán
+</string>
+    <string name="theme_royal_indigo">
+Índigo real
+</string>
+    <string name="theme_royal_indigo_desc">
+Carbón índigo crepuscular con suaves toques de bígaro
+</string>
+    <string name="theme_crimson_ember">
+Ascua carmesí
+</string>
+    <string name="theme_crimson_ember_desc">
+Carbón cálido con detalles carmesí apagados.
+</string>
+    <string name="theme_cyber_mint">
+menta cibernética
+</string>
+    <string name="theme_cyber_mint_desc">
+OLED negro puro con contraste nítido verde azulado y menta
+</string>
+    <string name="theme_mocha_dusk">
+Anochecer moca
+</string>
+    <string name="theme_mocha_dusk_desc">
+Carbón de espresso cálido con suaves tonos ámbar y cobre.
+</string>
+    <string name="theme_soft_sand">
+Arena suave
+</string>
+    <string name="theme_soft_sand_desc">
+Cálido lino de alabastro con detalles en bronce apagado
+</string>
+    <string name="theme_arctic_frost">
+Escarcha ártica
+</string>
+    <string name="theme_arctic_frost_desc">
+Espacio de trabajo nítido en color blanco hielo con frescos detalles en azul acero
+</string>
+    <string name="theme_sage_botanical">
+salvia botánica
+</string>
+    <string name="theme_sage_botanical_desc">
+Tranquila superficie blanquecina con toques de eucalipto y salvia.
 </string>
     <string name="theme_applied">
 Tema aplicado

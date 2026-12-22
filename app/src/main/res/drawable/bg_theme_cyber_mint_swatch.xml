@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp"
+    android:height="26dp"
+    android:viewportWidth="26"
+    android:viewportHeight="26">
+    <!-- Base canvas disc -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M13,13m-11.5,0a11.5,11.5 0,1 1,23 0a11.5,11.5 0,1 1,-23 0" />
+    <!-- Elevated surface half-disc -->
+    <path
+        android:fillColor="#FF0E1D1B"
+        android:pathData="M13,1.5A11.5,11.5 0,0 1,24.5 13A11.5,11.5 0,0 1,13 24.5Z" />
+    <!-- Accent dot -->
+    <path
+        android:fillColor="#FF2DD4BF"
+        android:pathData="M17.5,13m-4.2,0a4.2,4.2 0,1 1,8.4 0a4.2,4.2 0,1 1,-8.4 0" />
+    <!-- Crisp outer ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF1E6E64"
+        android:strokeWidth="1.5"
+        android:pathData="M13,13m-11.5,0a11.5,11.5 0,1 1,23 0a11.5,11.5 0,1 1,-23 0" />
+</vector>

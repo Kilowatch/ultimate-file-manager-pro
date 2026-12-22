@@ -623,7 +623,7 @@
                                                         android:id="@+id/txtAppearanceSubtitle"
                                                         android:layout_width="wrap_content"
                                                         android:layout_height="wrap_content"
-                                                        android:text="@string/theme_tile_subtitle"
+                                                        android:text="@string/theme_tile_subtitle_tv"
                                                         android:textColor="@color/tv_text_secondary"
                                                         android:textSize="14sp" />
                                                 </LinearLayout>
