@@ -4905,6 +4905,66 @@ UFM रंग कोड
 आइकन सेट हो गया।
 </string>
 
+    <!-- Tile Title, Subtitle & Corner Radius Customization -->
+    <string name="tile_custom_title_subtitle_section">
+शीर्षक एवं उपशीर्षक
+</string>
+    <string name="tile_show_title">
+शीर्षक दिखाएँ
+</string>
+    <string name="tile_show_subtitle">
+उपशीर्षक दिखाएँ
+</string>
+    <string name="tile_custom_title_label">
+कस्टम शीर्षक
+</string>
+    <string name="tile_custom_title_hint">
+डिफ़ॉल्ट के लिए खाली छोड़ दें
+</string>
+    <string name="tile_custom_subtitle_label">
+कस्टम उपशीर्षक
+</string>
+    <string name="tile_custom_subtitle_hint">
+डिफ़ॉल्ट के लिए खाली छोड़ दें
+</string>
+    <string name="tile_edit_title">
+शीर्षक संपादित करें
+</string>
+    <string name="tile_edit_subtitle">
+उपशीर्षक संपादित करें
+</string>
+    <string name="tile_corner_radius_section">
+कोने की त्रिज्या
+</string>
+    <string name="tile_card_corner_radius">
+टाइल कार्ड त्रिज्या
+</string>
+    <string name="tile_icon_corner_radius">
+चिह्न पृष्ठभूमि त्रिज्या
+</string>
+    <string name="tile_corner_radius_default">Default</string>
+    <string name="tile_corner_radius_dp">
+%1$d डी.पी
+</string>
+    <string name="tile_custom_text_default">
+डिफ़ॉल्ट का उपयोग करना
+</string>
+    <string name="tile_custom_text_reset">
+डिफ़ॉल्ट उपयोग करें
+</string>
+    <string name="tile_custom_text_save">
+बचाना
+</string>
+    <string name="tile_radius_decrease_cd">
+त्रिज्या कम करें
+</string>
+    <string name="tile_radius_increase_cd">
+त्रिज्या बढ़ाएँ
+</string>
+    <string name="tile_radius_reset_cd">
+त्रिज्या को डिफ़ॉल्ट पर रीसेट करें
+</string>
+
     <!-- Storage Indexer -->
     <string name="storage_indexer_title">
 स्टोरेज इंडेक्सर

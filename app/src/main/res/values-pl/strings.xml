@@ -1835,6 +1835,66 @@ Monitorowanie %1$d folderów pod kątem nowych i zaktualizowanych plików
     <string name="tile_icon_picker_title">Wybierz plik ikony</string>
     <string name="tile_icon_saved">Ustawiono ikonę.</string>
 
+    <!-- Tile Title, Subtitle & Corner Radius Customization -->
+    <string name="tile_custom_title_subtitle_section">
+Tytuł i podtytuł
+</string>
+    <string name="tile_show_title">
+Pokaż tytuł
+</string>
+    <string name="tile_show_subtitle">
+Pokaż napisy
+</string>
+    <string name="tile_custom_title_label">
+Tytuł niestandardowy
+</string>
+    <string name="tile_custom_title_hint">
+Pozostaw puste jako domyślne
+</string>
+    <string name="tile_custom_subtitle_label">
+Podtytuł niestandardowy
+</string>
+    <string name="tile_custom_subtitle_hint">
+Pozostaw puste jako domyślne
+</string>
+    <string name="tile_edit_title">
+Edytuj tytuł
+</string>
+    <string name="tile_edit_subtitle">
+Edytuj podtytuł
+</string>
+    <string name="tile_corner_radius_section">
+Promień narożnika
+</string>
+    <string name="tile_card_corner_radius">
+Promień karty kafelków
+</string>
+    <string name="tile_icon_corner_radius">
+Promień tła ikony
+</string>
+    <string name="tile_corner_radius_default">Default</string>
+    <string name="tile_corner_radius_dp">
+%1$d dp
+</string>
+    <string name="tile_custom_text_default">
+Używanie domyślnego
+</string>
+    <string name="tile_custom_text_reset">
+Użyj domyślnego
+</string>
+    <string name="tile_custom_text_save">
+Ratować
+</string>
+    <string name="tile_radius_decrease_cd">
+Zmniejsz promień
+</string>
+    <string name="tile_radius_increase_cd">
+Zwiększ promień
+</string>
+    <string name="tile_radius_reset_cd">
+Zresetuj promień do wartości domyślnych
+</string>
+
     <!-- Storage Indexer -->
     <string name="storage_indexer_title">Indeksator pamięci</string>
     <string name="storage_indexer_subtitle">Zarządzaj indeksowaniem plików na wszystkich dyskach</string>

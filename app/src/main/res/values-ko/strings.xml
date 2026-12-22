@@ -4906,6 +4906,66 @@ UFM 색상 코드
 아이콘이 설정되었습니다.
 </string>
 
+    <!-- Tile Title, Subtitle & Corner Radius Customization -->
+    <string name="tile_custom_title_subtitle_section">
+제목 및 부제
+</string>
+    <string name="tile_show_title">
+제목 표시
+</string>
+    <string name="tile_show_subtitle">
+자막 표시
+</string>
+    <string name="tile_custom_title_label">
+맞춤 제목
+</string>
+    <string name="tile_custom_title_hint">
+기본값을 사용하려면 비워 두세요.
+</string>
+    <string name="tile_custom_subtitle_label">
+맞춤 자막
+</string>
+    <string name="tile_custom_subtitle_hint">
+기본값을 사용하려면 비워 두세요.
+</string>
+    <string name="tile_edit_title">
+제목 편집
+</string>
+    <string name="tile_edit_subtitle">
+자막 편집
+</string>
+    <string name="tile_corner_radius_section">
+코너 반경
+</string>
+    <string name="tile_card_corner_radius">
+타일 ​​카드 반경
+</string>
+    <string name="tile_icon_corner_radius">
+아이콘 배경 반경
+</string>
+    <string name="tile_corner_radius_default">Default</string>
+    <string name="tile_corner_radius_dp">
+%1$ddp
+</string>
+    <string name="tile_custom_text_default">
+기본값 사용
+</string>
+    <string name="tile_custom_text_reset">
+기본값 사용
+</string>
+    <string name="tile_custom_text_save">
+구하다
+</string>
+    <string name="tile_radius_decrease_cd">
+반경 감소
+</string>
+    <string name="tile_radius_increase_cd">
+반경 증가
+</string>
+    <string name="tile_radius_reset_cd">
+반경을 기본값으로 재설정
+</string>
+
     <!-- Storage Indexer -->
     <string name="storage_indexer_title">
 저장소 인덱서

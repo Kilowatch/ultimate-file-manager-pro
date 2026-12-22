@@ -80,15 +80,289 @@
         android:paddingTop="24dp"
         android:paddingBottom="24dp">
 
-        <!-- LEFT: scrollable section list (icon header is RecyclerView item 0) -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recyclerColorSections"
+        <!-- LEFT: scrollable sections (color sections + title/subtitle + corner radius) -->
+        <androidx.core.widget.NestedScrollView
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1.1"
             android:layout_marginEnd="32dp"
-            android:clipToPadding="false"
-            android:descendantFocusability="afterDescendants" />
+            android:scrollbars="vertical"
+            android:fadeScrollbars="true"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="16dp">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerColorSections"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false"
+                    android:clipToPadding="false"
+                    android:descendantFocusability="afterDescendants" />
+
+                <!-- Title & Subtitle customization card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:cardBackgroundColor="@color/tv_glass_white_10"
+                    app:cardCornerRadius="@dimen/card_radius_lg"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="12dp"
+                            android:text="@string/tile_custom_title_subtitle_section"
+                            android:textColor="@color/tv_text_primary"
+                            android:textSize="16sp"
+                            android:fontFamily="sans-serif-bold" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_marginBottom="10dp">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnTvToggleTitle"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:layout_height="44dp"
+                                android:layout_marginEnd="8dp"
+                                android:background="@drawable/selector_tv_button"
+                                app:backgroundTint="@null"
+                                android:textColor="@color/tv_button_text_selector"
+                                android:fontFamily="sans-serif-bold"
+                                android:textSize="13sp"
+                                android:focusable="true"
+                                android:text="@string/tile_show_title" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnTvEditTitle"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:layout_height="44dp"
+                                android:background="@drawable/selector_tv_button"
+                                app:backgroundTint="@null"
+                                android:textColor="@color/tv_button_text_selector"
+                                android:fontFamily="sans-serif-bold"
+                                android:textSize="13sp"
+                                android:focusable="true"
+                                android:text="@string/tile_edit_title" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnTvToggleSubtitle"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:layout_height="44dp"
+                                android:layout_marginEnd="8dp"
+                                android:background="@drawable/selector_tv_button"
+                                app:backgroundTint="@null"
+                                android:textColor="@color/tv_button_text_selector"
+                                android:fontFamily="sans-serif-bold"
+                                android:textSize="13sp"
+                                android:focusable="true"
+                                android:text="@string/tile_show_subtitle" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnTvEditSubtitle"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:layout_height="44dp"
+                                android:background="@drawable/selector_tv_button"
+                                app:backgroundTint="@null"
+                                android:textColor="@color/tv_button_text_selector"
+                                android:fontFamily="sans-serif-bold"
+                                android:textSize="13sp"
+                                android:focusable="true"
+                                android:text="@string/tile_edit_subtitle" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Corner Radius customization card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:cardBackgroundColor="@color/tv_glass_white_10"
+                    app:cardCornerRadius="@dimen/card_radius_lg"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="12dp"
+                            android:text="@string/tile_corner_radius_section"
+                            android:textColor="@color/tv_text_primary"
+                            android:textSize="16sp"
+                            android:fontFamily="sans-serif-bold" />
+
+                        <!-- Tile Card Radius stepper row -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:layout_marginBottom="10dp">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/tile_card_corner_radius"
+                                android:textColor="@color/tv_text_primary"
+                                android:textSize="13sp" />
+
+                            <TextView
+                                android:id="@+id/txtTvTileRadiusValue"
+                                android:layout_width="64dp"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="@string/tile_corner_radius_default"
+                                android:textColor="@color/tv_text_secondary"
+                                android:textSize="13sp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnTvTileRadiusMinus"
+                                android:layout_width="44dp"
+                                android:layout_height="40dp"
+                                android:layout_marginEnd="6dp"
+                                android:padding="0dp"
+                                android:background="@drawable/selector_tv_button"
+                                app:backgroundTint="@null"
+                                android:textColor="@color/tv_button_text_selector"
+                                android:fontFamily="sans-serif-bold"
+                                android:focusable="true"
+                                android:contentDescription="@string/tile_radius_decrease_cd"
+                                android:text="−" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnTvTileRadiusPlus"
+                                android:layout_width="44dp"
+                                android:layout_height="40dp"
+                                android:layout_marginEnd="6dp"
+                                android:padding="0dp"
+                                android:background="@drawable/selector_tv_button"
+                                app:backgroundTint="@null"
+                                android:textColor="@color/tv_button_text_selector"
+                                android:fontFamily="sans-serif-bold"
+                                android:focusable="true"
+                                android:contentDescription="@string/tile_radius_increase_cd"
+                                android:text="+" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnTvTileRadiusReset"
+                                android:layout_width="wrap_content"
+                                android:layout_height="40dp"
+                                android:minWidth="0dp"
+                                android:paddingHorizontal="10dp"
+                                android:background="@drawable/selector_tv_button"
+                                app:backgroundTint="@null"
+                                android:textColor="@color/tv_button_text_selector"
+                                android:fontFamily="sans-serif-bold"
+                                android:textSize="12sp"
+                                android:focusable="true"
+                                android:contentDescription="@string/tile_radius_reset_cd"
+                                android:text="@string/tile_icon_reset_default" />
+                        </LinearLayout>
+
+                        <!-- Icon Background Radius stepper row -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/tile_icon_corner_radius"
+                                android:textColor="@color/tv_text_primary"
+                                android:textSize="13sp" />
+
+                            <TextView
+                                android:id="@+id/txtTvIconRadiusValue"
+                                android:layout_width="64dp"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="@string/tile_corner_radius_default"
+                                android:textColor="@color/tv_text_secondary"
+                                android:textSize="13sp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnTvIconRadiusMinus"
+                                android:layout_width="44dp"
+                                android:layout_height="40dp"
+                                android:layout_marginEnd="6dp"
+                                android:padding="0dp"
+                                android:background="@drawable/selector_tv_button"
+                                app:backgroundTint="@null"
+                                android:textColor="@color/tv_button_text_selector"
+                                android:fontFamily="sans-serif-bold"
+                                android:focusable="true"
+                                android:contentDescription="@string/tile_radius_decrease_cd"
+                                android:text="−" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnTvIconRadiusPlus"
+                                android:layout_width="44dp"
+                                android:layout_height="40dp"
+                                android:layout_marginEnd="6dp"
+                                android:padding="0dp"
+                                android:background="@drawable/selector_tv_button"
+                                app:backgroundTint="@null"
+                                android:textColor="@color/tv_button_text_selector"
+                                android:fontFamily="sans-serif-bold"
+                                android:focusable="true"
+                                android:contentDescription="@string/tile_radius_increase_cd"
+                                android:text="+" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnTvIconRadiusReset"
+                                android:layout_width="wrap_content"
+                                android:layout_height="40dp"
+                                android:minWidth="0dp"
+                                android:paddingHorizontal="10dp"
+                                android:background="@drawable/selector_tv_button"
+                                app:backgroundTint="@null"
+                                android:textColor="@color/tv_button_text_selector"
+                                android:fontFamily="sans-serif-bold"
+                                android:textSize="12sp"
+                                android:focusable="true"
+                                android:contentDescription="@string/tile_radius_reset_cd"
+                                android:text="@string/tile_icon_reset_default" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
 
         <!-- Vertical divider -->
         <View
@@ -157,6 +431,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
+                        app:layout_goneMarginTop="8dp"
                         android:gravity="center"
                         android:textColor="@color/tv_text_secondary"
                         android:textSize="12sp"
@@ -200,6 +475,7 @@
                     </FrameLayout>
 
                     <LinearLayout
+                        android:id="@+id/tvPreviewListTextColumn"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"

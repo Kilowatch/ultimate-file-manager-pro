@@ -1747,6 +1747,28 @@
     <string name="tile_icon_picker_title">Select Icon File</string>
     <string name="tile_icon_saved">Icon set.</string>
 
+    <!-- Tile Title, Subtitle & Corner Radius Customization -->
+    <string name="tile_custom_title_subtitle_section">Title &amp; Subtitle</string>
+    <string name="tile_show_title">Show Title</string>
+    <string name="tile_show_subtitle">Show Subtitle</string>
+    <string name="tile_custom_title_label">Custom Title</string>
+    <string name="tile_custom_title_hint">Leave blank for default</string>
+    <string name="tile_custom_subtitle_label">Custom Subtitle</string>
+    <string name="tile_custom_subtitle_hint">Leave blank for default</string>
+    <string name="tile_edit_title">Edit Title</string>
+    <string name="tile_edit_subtitle">Edit Subtitle</string>
+    <string name="tile_corner_radius_section">Corner Radius</string>
+    <string name="tile_card_corner_radius">Tile Card Radius</string>
+    <string name="tile_icon_corner_radius">Icon Background Radius</string>
+    <string name="tile_corner_radius_default">Default</string>
+    <string name="tile_corner_radius_dp">%1$d dp</string>
+    <string name="tile_custom_text_default">Using default</string>
+    <string name="tile_custom_text_reset">Use Default</string>
+    <string name="tile_custom_text_save">Save</string>
+    <string name="tile_radius_decrease_cd">Decrease radius</string>
+    <string name="tile_radius_increase_cd">Increase radius</string>
+    <string name="tile_radius_reset_cd">Reset radius to default</string>
+
     <!-- Storage Indexer -->
     <string name="storage_indexer_title">Storage Indexer</string>
     <string name="storage_indexer_subtitle">Manage file indexing for all drives</string>

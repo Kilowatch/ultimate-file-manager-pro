@@ -4906,6 +4906,66 @@ NFSv4
 Значок установлен.
 </string>
 
+    <!-- Tile Title, Subtitle & Corner Radius Customization -->
+    <string name="tile_custom_title_subtitle_section">
+Название и подзаголовок
+</string>
+    <string name="tile_show_title">
+Показать заголовок
+</string>
+    <string name="tile_show_subtitle">
+Показать субтитры
+</string>
+    <string name="tile_custom_title_label">
+Пользовательский заголовок
+</string>
+    <string name="tile_custom_title_hint">
+Оставьте пустым по умолчанию
+</string>
+    <string name="tile_custom_subtitle_label">
+Пользовательские субтитры
+</string>
+    <string name="tile_custom_subtitle_hint">
+Оставьте пустым по умолчанию
+</string>
+    <string name="tile_edit_title">
+Изменить заголовок
+</string>
+    <string name="tile_edit_subtitle">
+Редактировать субтитры
+</string>
+    <string name="tile_corner_radius_section">
+Угловой радиус
+</string>
+    <string name="tile_card_corner_radius">
+Радиус карты плитки
+</string>
+    <string name="tile_icon_corner_radius">
+Радиус фона значка
+</string>
+    <string name="tile_corner_radius_default">Default</string>
+    <string name="tile_corner_radius_dp">
+%1$d дп
+</string>
+    <string name="tile_custom_text_default">
+Использование по умолчанию
+</string>
+    <string name="tile_custom_text_reset">
+Использовать по умолчанию
+</string>
+    <string name="tile_custom_text_save">
+Сохранять
+</string>
+    <string name="tile_radius_decrease_cd">
+Уменьшить радиус
+</string>
+    <string name="tile_radius_increase_cd">
+Увеличить радиус
+</string>
+    <string name="tile_radius_reset_cd">
+Сбросить радиус по умолчанию
+</string>
+
     <!-- Storage Indexer -->
     <string name="storage_indexer_title">
 Индексатор хранилища

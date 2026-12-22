@@ -4906,6 +4906,66 @@ Pilih File Ikon
 Ikon ditetapkan.
 </string>
 
+    <!-- Tile Title, Subtitle & Corner Radius Customization -->
+    <string name="tile_custom_title_subtitle_section">
+Judul &amp; Subjudul
+</string>
+    <string name="tile_show_title">
+Tampilkan Judul
+</string>
+    <string name="tile_show_subtitle">
+Tampilkan Subjudul
+</string>
+    <string name="tile_custom_title_label">
+Judul Kustom
+</string>
+    <string name="tile_custom_title_hint">
+Biarkan kosong untuk default
+</string>
+    <string name="tile_custom_subtitle_label">
+Subjudul Khusus
+</string>
+    <string name="tile_custom_subtitle_hint">
+Biarkan kosong untuk default
+</string>
+    <string name="tile_edit_title">
+Sunting Judul
+</string>
+    <string name="tile_edit_subtitle">
+Sunting Subjudul
+</string>
+    <string name="tile_corner_radius_section">
+Radius Sudut
+</string>
+    <string name="tile_card_corner_radius">
+Radius Kartu Ubin
+</string>
+    <string name="tile_icon_corner_radius">
+Radius Latar Belakang Ikon
+</string>
+    <string name="tile_corner_radius_default">Default</string>
+    <string name="tile_corner_radius_dp">
+%1$d dp
+</string>
+    <string name="tile_custom_text_default">
+Menggunakan bawaan
+</string>
+    <string name="tile_custom_text_reset">
+Gunakan Bawaan
+</string>
+    <string name="tile_custom_text_save">
+Menyimpan
+</string>
+    <string name="tile_radius_decrease_cd">
+Kurangi radius
+</string>
+    <string name="tile_radius_increase_cd">
+Tingkatkan radius
+</string>
+    <string name="tile_radius_reset_cd">
+Setel ulang radius ke default
+</string>
+
     <!-- Storage Indexer -->
     <string name="storage_indexer_title">
 Pengindeks Penyimpanan

@@ -4906,6 +4906,66 @@ NFS-серверів у цій мережі не знайдено
 Іконку встановлено.
 </string>
 
+    <!-- Tile Title, Subtitle & Corner Radius Customization -->
+    <string name="tile_custom_title_subtitle_section">
+Заголовок і підзаголовок
+</string>
+    <string name="tile_show_title">
+Показати назву
+</string>
+    <string name="tile_show_subtitle">
+Показати субтитри
+</string>
+    <string name="tile_custom_title_label">
+Спеціальна назва
+</string>
+    <string name="tile_custom_title_hint">
+За замовчуванням залиште поле порожнім
+</string>
+    <string name="tile_custom_subtitle_label">
+Спеціальні субтитри
+</string>
+    <string name="tile_custom_subtitle_hint">
+За замовчуванням залиште поле порожнім
+</string>
+    <string name="tile_edit_title">
+Редагувати назву
+</string>
+    <string name="tile_edit_subtitle">
+Редагувати підзаголовок
+</string>
+    <string name="tile_corner_radius_section">
+Радіус кута
+</string>
+    <string name="tile_card_corner_radius">
+Радіус карти плитки
+</string>
+    <string name="tile_icon_corner_radius">
+Радіус тла значка
+</string>
+    <string name="tile_corner_radius_default">Default</string>
+    <string name="tile_corner_radius_dp">
+%1$d dp
+</string>
+    <string name="tile_custom_text_default">
+Використання за умовчанням
+</string>
+    <string name="tile_custom_text_reset">
+Використовувати за замовчуванням
+</string>
+    <string name="tile_custom_text_save">
+зберегти
+</string>
+    <string name="tile_radius_decrease_cd">
+Зменшити радіус
+</string>
+    <string name="tile_radius_increase_cd">
+Збільшити радіус
+</string>
+    <string name="tile_radius_reset_cd">
+Відновити радіус за замовчуванням
+</string>
+
     <!-- Storage Indexer -->
     <string name="storage_indexer_title">
 Індексатор сховища

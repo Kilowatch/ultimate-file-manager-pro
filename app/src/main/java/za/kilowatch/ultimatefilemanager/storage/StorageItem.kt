@@ -149,20 +149,63 @@ data class StorageItem(
 }
 
 data class TileColorConfig(
-    val ringColor:   Int = Color.TRANSPARENT,
-    val iconColor:   Int = Color.TRANSPARENT,
-    val iconBgColor: Int = Color.TRANSPARENT,
-    val tileBgColor: Int = Color.TRANSPARENT,
-    val labelColor:  Int = Color.TRANSPARENT
+    val ringColor:          Int     = Color.TRANSPARENT,
+    val iconColor:          Int     = Color.TRANSPARENT,
+    val iconBgColor:        Int     = Color.TRANSPARENT,
+    val tileBgColor:        Int     = Color.TRANSPARENT,
+    val labelColor:         Int     = Color.TRANSPARENT,
+    val showTitle:          Boolean = true,
+    val showSubtitle:       Boolean = true,
+    val customTitle:        String  = "",
+    val customSubtitle:     String  = "",
+    val tileCornerRadiusDp: Int     = TileAppearanceHelper.RADIUS_UNSET,
+    val iconCornerRadiusDp: Int     = TileAppearanceHelper.RADIUS_UNSET
 ) {
+    /** True when all color, text, visibility, and radius overrides are at defaults. */
+    val isDefault: Boolean
+        get() = ringColor == Color.TRANSPARENT &&
+            iconColor == Color.TRANSPARENT &&
+            iconBgColor == Color.TRANSPARENT &&
+            tileBgColor == Color.TRANSPARENT &&
+            labelColor == Color.TRANSPARENT &&
+            showTitle &&
+            showSubtitle &&
+            customTitle.isBlank() &&
+            customSubtitle.isBlank() &&
+            tileCornerRadiusDp == TileAppearanceHelper.RADIUS_UNSET &&
+            iconCornerRadiusDp == TileAppearanceHelper.RADIUS_UNSET
+
+    /** True when only legacy color properties differ from defaults (safe for v1 share codes). */
+    val hasOnlyColorOverrides: Boolean
+        get() = showTitle &&
+            showSubtitle &&
+            customTitle.isBlank() &&
+            customSubtitle.isBlank() &&
+            tileCornerRadiusDp == TileAppearanceHelper.RADIUS_UNSET &&
+            iconCornerRadiusDp == TileAppearanceHelper.RADIUS_UNSET
+
     companion object {
         fun fromJson(json: JSONObject): TileColorConfig {
             return TileColorConfig(
-                ringColor   = json.optInt("ring",      Color.TRANSPARENT),
-                iconColor   = json.optInt("iconColor", Color.TRANSPARENT),
-                iconBgColor = json.optInt("iconBg",   Color.TRANSPARENT),
-                tileBgColor = json.optInt("tileBg",   Color.TRANSPARENT),
-                labelColor  = json.optInt("label",    Color.TRANSPARENT)
+                ringColor          = json.optInt("ring",         Color.TRANSPARENT),
+                iconColor          = json.optInt("iconColor",    Color.TRANSPARENT),
+                iconBgColor        = json.optInt("iconBg",       Color.TRANSPARENT),
+                tileBgColor        = json.optInt("tileBg",       Color.TRANSPARENT),
+                labelColor         = json.optInt("label",        Color.TRANSPARENT),
+                showTitle          = json.optBoolean("showTitle",    true),
+                showSubtitle       = json.optBoolean("showSubtitle", true),
+                customTitle        = json.optString("customTitle",    "").trim()
+                    .take(TileAppearanceHelper.MAX_CUSTOM_TITLE_LENGTH),
+                customSubtitle     = json.optString("customSubtitle", "").trim()
+                    .take(TileAppearanceHelper.MAX_CUSTOM_SUBTITLE_LENGTH),
+                tileCornerRadiusDp = TileAppearanceHelper.sanitizeRadius(
+                    json.optInt("tileRadius", TileAppearanceHelper.RADIUS_UNSET),
+                    TileAppearanceHelper.TILE_RADIUS_MAX_DP
+                ),
+                iconCornerRadiusDp = TileAppearanceHelper.sanitizeRadius(
+                    json.optInt("iconRadius", TileAppearanceHelper.RADIUS_UNSET),
+                    TileAppearanceHelper.ICON_RADIUS_MAX_DP
+                )
             )
         }
     }
@@ -174,6 +217,16 @@ data class TileColorConfig(
             put("iconBg",    iconBgColor)
             put("tileBg",    tileBgColor)
             put("label",     labelColor)
+            if (!showTitle)    put("showTitle", false)
+            if (!showSubtitle) put("showSubtitle", false)
+            if (customTitle.isNotBlank())    put("customTitle", customTitle.trim())
+            if (customSubtitle.isNotBlank()) put("customSubtitle", customSubtitle.trim())
+            if (tileCornerRadiusDp != TileAppearanceHelper.RADIUS_UNSET) {
+                put("tileRadius", tileCornerRadiusDp)
+            }
+            if (iconCornerRadiusDp != TileAppearanceHelper.RADIUS_UNSET) {
+                put("iconRadius", iconCornerRadiusDp)
+            }
         }
     }
 }

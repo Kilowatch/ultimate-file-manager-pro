@@ -4906,6 +4906,66 @@ Seleccionar archivo de icono
 Icono establecido.
 </string>
 
+    <!-- Tile Title, Subtitle & Corner Radius Customization -->
+    <string name="tile_custom_title_subtitle_section">
+Título y subtítulo
+</string>
+    <string name="tile_show_title">
+Mostrar título
+</string>
+    <string name="tile_show_subtitle">
+Mostrar subtítulo
+</string>
+    <string name="tile_custom_title_label">
+Título personalizado
+</string>
+    <string name="tile_custom_title_hint">
+Dejar en blanco por defecto
+</string>
+    <string name="tile_custom_subtitle_label">
+Subtítulo personalizado
+</string>
+    <string name="tile_custom_subtitle_hint">
+Dejar en blanco por defecto
+</string>
+    <string name="tile_edit_title">
+Editar título
+</string>
+    <string name="tile_edit_subtitle">
+Editar subtítulo
+</string>
+    <string name="tile_corner_radius_section">
+Radio de esquina
+</string>
+    <string name="tile_card_corner_radius">
+Radio de tarjeta de mosaico
+</string>
+    <string name="tile_icon_corner_radius">
+Radio de fondo del icono
+</string>
+    <string name="tile_corner_radius_default">Default</string>
+    <string name="tile_corner_radius_dp">
+%1$d pd
+</string>
+    <string name="tile_custom_text_default">
+Usando predeterminado
+</string>
+    <string name="tile_custom_text_reset">
+Usar predeterminado
+</string>
+    <string name="tile_custom_text_save">
+Ahorrar
+</string>
+    <string name="tile_radius_decrease_cd">
+Disminuir radio
+</string>
+    <string name="tile_radius_increase_cd">
+Aumentar radio
+</string>
+    <string name="tile_radius_reset_cd">
+Restablecer el radio al valor predeterminado
+</string>
+
     <!-- Storage Indexer -->
     <string name="storage_indexer_title">
 Indexador de almacenamiento

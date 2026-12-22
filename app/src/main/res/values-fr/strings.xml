@@ -4906,6 +4906,66 @@ Sélectionner le fichier d\'icône
 Icône définie.
 </string>
 
+    <!-- Tile Title, Subtitle & Corner Radius Customization -->
+    <string name="tile_custom_title_subtitle_section">
+Titre et sous-titre
+</string>
+    <string name="tile_show_title">
+Afficher le titre
+</string>
+    <string name="tile_show_subtitle">
+Afficher le sous-titre
+</string>
+    <string name="tile_custom_title_label">
+Titre personnalisé
+</string>
+    <string name="tile_custom_title_hint">
+Laisser vide par défaut
+</string>
+    <string name="tile_custom_subtitle_label">
+Sous-titre personnalisé
+</string>
+    <string name="tile_custom_subtitle_hint">
+Laisser vide par défaut
+</string>
+    <string name="tile_edit_title">
+Modifier le titre
+</string>
+    <string name="tile_edit_subtitle">
+Modifier le sous-titre
+</string>
+    <string name="tile_corner_radius_section">
+Rayon de coin
+</string>
+    <string name="tile_card_corner_radius">
+Rayon de la carte de tuile
+</string>
+    <string name="tile_icon_corner_radius">
+Rayon d’arrière-plan de l’icône
+</string>
+    <string name="tile_corner_radius_default">Default</string>
+    <string name="tile_corner_radius_dp">
+%1$d DP
+</string>
+    <string name="tile_custom_text_default">
+Utilisation par défaut
+</string>
+    <string name="tile_custom_text_reset">
+Utiliser par défaut
+</string>
+    <string name="tile_custom_text_save">
+Sauvegarder
+</string>
+    <string name="tile_radius_decrease_cd">
+Diminuer le rayon
+</string>
+    <string name="tile_radius_increase_cd">
+Augmenter le rayon
+</string>
+    <string name="tile_radius_reset_cd">
+Réinitialiser le rayon par défaut
+</string>
+
     <!-- Storage Indexer -->
     <string name="storage_indexer_title">
 Indexeur de stockage

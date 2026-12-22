@@ -1016,7 +1016,24 @@ private fun ImageView.safeSetIcon(resId: Int) {
             }
 
             val colorConfig = tileColors[childItem.id] ?: TileColorConfig()
-            applyCustomColors(context, cardStorage, iconContainer, imgIcon, txtLabel, txtCapacity, colorConfig, android.R.color.transparent)
+            val childDefaultRadius = (childView.getTag(R.id.cardStorage) as? Float)
+                ?: cardStorage.radius.also { childView.setTag(R.id.cardStorage, it) }
+            applyCustomColors(
+                context, cardStorage, iconContainer, imgIcon, txtLabel, txtCapacity,
+                colorConfig, android.R.color.transparent, childDefaultRadius
+            )
+            TileAppearanceHelper.applyListReflow(
+                iconContainer = iconContainer,
+                textColumn = null,
+                label = txtLabel,
+                capacity = txtCapacity,
+                hasProgressOrTrailing = true,
+                config = colorConfig,
+                defaultTitle = childItem.label,
+                defaultSubtitle = formatTileSubtitle(context, childItem),
+                subtitleTopMarginDp = 2,
+                isTv = isTv
+            )
             if (colorConfig.ringColor == Color.TRANSPARENT) {
                 cardStorage.strokeWidth = 0
                 cardStorage.setStrokeColor(Color.TRANSPARENT)
@@ -1231,6 +1248,8 @@ private fun ImageView.safeSetIcon(resId: Int) {
 
     inner class StorageViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val card: MaterialCardView = itemView as MaterialCardView
+        private val defaultCardRadiusPx: Float = card.radius
+        private val textColumn: View? = itemView.findViewById(R.id.textColumn)
         private val imgIcon: ImageView = itemView.findViewById(R.id.imgStorageIcon)
         private val txtLabel: TextView = itemView.findViewById(R.id.txtStorageLabel)
         private val txtCapacity: TextView = itemView.findViewById(R.id.txtStorageCapacity)
@@ -1736,7 +1755,39 @@ private fun ImageView.safeSetIcon(resId: Int) {
             } else {
                 R.color.mobile_glass_card
             }
-            applyCustomColors(context, card, iconContainer, imgIcon, txtLabel, txtCapacity, colorConfig, defaultTileBg)
+            applyCustomColors(context, card, iconContainer, imgIcon, txtLabel, txtCapacity, colorConfig, defaultTileBg, defaultCardRadiusPx)
+
+            // Apply title/subtitle visibility, custom text overrides, and space-optimizing reflow
+            val resolvedDefaultSubtitle = formatTileSubtitle(context, item)
+            val isGridLayout = viewMode == MainMenuViewModeManager.ViewMode.GRID
+            if (isGridLayout) {
+                TileAppearanceHelper.applyGridReflow(
+                    label = txtLabel,
+                    capacity = txtCapacity,
+                    config = colorConfig,
+                    defaultTitle = item.label,
+                    defaultSubtitle = resolvedDefaultSubtitle,
+                    titleTopMarginDp = if (isTv) 16 else 12,
+                    subtitleTopMarginDp = if (isTv) 4 else 2
+                )
+            } else {
+                val hasTrailing = (progressBar.visibility == View.VISIBLE) ||
+                    (circularProgress?.visibility == View.VISIBLE) ||
+                    (btnEjectTile?.visibility == View.VISIBLE) ||
+                    (txtNewBadge?.visibility == View.VISIBLE)
+                TileAppearanceHelper.applyListReflow(
+                    iconContainer = iconContainer,
+                    textColumn = textColumn,
+                    label = txtLabel,
+                    capacity = txtCapacity,
+                    hasProgressOrTrailing = hasTrailing,
+                    config = colorConfig,
+                    defaultTitle = item.label,
+                    defaultSubtitle = resolvedDefaultSubtitle,
+                    subtitleTopMarginDp = if (isTv) 6 else 3,
+                    isTv = isTv
+                )
+            }
 
             if (item.isDocumentProviderTile) {
                 val docIcon = item.documentProviderInfo?.icon
@@ -1936,7 +1987,8 @@ private fun ImageView.safeSetIcon(resId: Int) {
         label: TextView,
         capacity: TextView,
         config: TileColorConfig,
-        defaultBgRes: Int = R.color.mobile_glass_card
+        defaultBgRes: Int = R.color.mobile_glass_card,
+        defaultCardRadiusPx: Float = card.radius
     ) {
         // Tile background color
         if (config.tileBgColor != Color.TRANSPARENT) {
@@ -1973,33 +2025,21 @@ private fun ImageView.safeSetIcon(resId: Int) {
             )
         }
 
-        // Icon background color
-        if (config.iconBgColor != Color.TRANSPARENT) {
-            if (isTv) {
-                val newDrawable = GradientDrawable()
-                newDrawable.shape = GradientDrawable.OVAL
-                newDrawable.setColor(config.iconBgColor)
-                iconContainer?.background = newDrawable
-            } else {
-                val density = context.resources.displayMetrics.density
-                val newDrawable = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    cornerRadius = 10 * density
-                    setColor(config.iconBgColor)
-                    setStroke((1 * density).toInt(), ContextCompat.getColor(context, R.color.mobile_glass_stroke))
-                }
-                iconContainer?.background = newDrawable
-            }
-        } else {
-            // Reset to default drawable
-            if (isTv) {
-                iconContainer?.setBackgroundResource(R.drawable.bg_glass_card)
-            } else if (defaultBgRes == R.color.quick_bar_bg) {
-                iconContainer?.setBackgroundResource(R.drawable.bg_squircle_nested_icon)
-            } else {
-                iconContainer?.setBackgroundResource(R.drawable.bg_btn_icon_frosted)
-            }
+        // Outer card & inner icon container corner radii + icon background color
+        val defaultIconBgRes = when {
+            isTv -> R.drawable.bg_glass_card
+            defaultBgRes == R.color.quick_bar_bg -> R.drawable.bg_squircle_nested_icon
+            else -> R.drawable.bg_btn_icon_frosted
         }
+        TileAppearanceHelper.applyRadii(
+            context = context,
+            card = card,
+            iconContainer = iconContainer,
+            config = config,
+            isTv = isTv,
+            defaultCardRadiusPx = defaultCardRadiusPx,
+            defaultIconBgRes = defaultIconBgRes
+        )
 
         // Label text color
         if (config.labelColor != Color.TRANSPARENT) {

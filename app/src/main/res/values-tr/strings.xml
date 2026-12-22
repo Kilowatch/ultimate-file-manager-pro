@@ -4906,6 +4906,66 @@ Simge Dosyası Seç
 Simge ayarlandı.
 </string>
 
+    <!-- Tile Title, Subtitle & Corner Radius Customization -->
+    <string name="tile_custom_title_subtitle_section">
+Başlık ve Alt Başlık
+</string>
+    <string name="tile_show_title">
+Başlığı Göster
+</string>
+    <string name="tile_show_subtitle">
+Altyazıyı Göster
+</string>
+    <string name="tile_custom_title_label">
+Özel Başlık
+</string>
+    <string name="tile_custom_title_hint">
+Varsayılan için boş bırakın
+</string>
+    <string name="tile_custom_subtitle_label">
+Özel Altyazı
+</string>
+    <string name="tile_custom_subtitle_hint">
+Varsayılan için boş bırakın
+</string>
+    <string name="tile_edit_title">
+Başlığı Düzenle
+</string>
+    <string name="tile_edit_subtitle">
+Altyazıyı Düzenle
+</string>
+    <string name="tile_corner_radius_section">
+Köşe Yarıçapı
+</string>
+    <string name="tile_card_corner_radius">
+Döşeme Kartı Yarıçapı
+</string>
+    <string name="tile_icon_corner_radius">
+Simge Arkaplan Yarıçapı
+</string>
+    <string name="tile_corner_radius_default">Default</string>
+    <string name="tile_corner_radius_dp">
+%1$d dp
+</string>
+    <string name="tile_custom_text_default">
+Varsayılanı kullanma
+</string>
+    <string name="tile_custom_text_reset">
+Varsayılanı Kullan
+</string>
+    <string name="tile_custom_text_save">
+Kaydetmek
+</string>
+    <string name="tile_radius_decrease_cd">
+Yarıçapı azalt
+</string>
+    <string name="tile_radius_increase_cd">
+Yarıçapı artır
+</string>
+    <string name="tile_radius_reset_cd">
+Yarıçapı varsayılana sıfırla
+</string>
+
     <!-- Storage Indexer -->
     <string name="storage_indexer_title">
 Depolama Dizinleyici

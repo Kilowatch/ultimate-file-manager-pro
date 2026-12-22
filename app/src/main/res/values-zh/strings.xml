@@ -4906,6 +4906,66 @@ UFM 颜色代码
 图标集。
 </string>
 
+    <!-- Tile Title, Subtitle & Corner Radius Customization -->
+    <string name="tile_custom_title_subtitle_section">
+标题和副标题
+</string>
+    <string name="tile_show_title">
+显示标题
+</string>
+    <string name="tile_show_subtitle">
+显示字幕
+</string>
+    <string name="tile_custom_title_label">
+自定义标题
+</string>
+    <string name="tile_custom_title_hint">
+默认留空
+</string>
+    <string name="tile_custom_subtitle_label">
+自定义字幕
+</string>
+    <string name="tile_custom_subtitle_hint">
+默认留空
+</string>
+    <string name="tile_edit_title">
+编辑标题
+</string>
+    <string name="tile_edit_subtitle">
+编辑字幕
+</string>
+    <string name="tile_corner_radius_section">
+拐角半径
+</string>
+    <string name="tile_card_corner_radius">
+平铺卡半径
+</string>
+    <string name="tile_icon_corner_radius">
+图标背景半径
+</string>
+    <string name="tile_corner_radius_default">Default</string>
+    <string name="tile_corner_radius_dp">
+%1$d dp
+</string>
+    <string name="tile_custom_text_default">
+使用默认值
+</string>
+    <string name="tile_custom_text_reset">
+使用默认值
+</string>
+    <string name="tile_custom_text_save">
+节省
+</string>
+    <string name="tile_radius_decrease_cd">
+减小半径
+</string>
+    <string name="tile_radius_increase_cd">
+增加半径
+</string>
+    <string name="tile_radius_reset_cd">
+将半径重置为默认值
+</string>
+
     <!-- Storage Indexer -->
     <string name="storage_indexer_title">
 存储索引器

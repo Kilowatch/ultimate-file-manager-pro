@@ -40,6 +40,15 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
     private var selectedIconBgColor: Int  = Color.TRANSPARENT
     private var selectedTileBgColor: Int  = Color.TRANSPARENT
     private var selectedLabelColor: Int   = Color.TRANSPARENT
+    private var selectedShowTitle: Boolean      = true
+    private var selectedShowSubtitle: Boolean   = true
+    private var selectedCustomTitle: String     = ""
+    private var selectedCustomSubtitle: String  = ""
+    private var selectedTileRadiusDp: Int       = TileAppearanceHelper.RADIUS_UNSET
+    private var selectedIconRadiusDp: Int       = TileAppearanceHelper.RADIUS_UNSET
+    private var defaultGridCardRadiusPx: Float  = 0f
+    private var defaultListCardRadiusPx: Float  = 0f
+    private var isUpdatingControls: Boolean     = false
     private var tileIconRes: Int = R.drawable.ic_storage_internal
     private var originalIconRes: Int = R.drawable.ic_storage_internal
     private var selectedIconRes: Int = R.drawable.ic_storage_internal
@@ -53,6 +62,21 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
         return inflater.inflate(R.layout.bottom_sheet_tile_color, container, false)
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(ARG_RING_CONFIG,       selectedRingColor)
+        outState.putInt(ARG_ICON_COLOR_CONFIG, selectedIconColor)
+        outState.putInt(ARG_ICON_BG_CONFIG,    selectedIconBgColor)
+        outState.putInt(ARG_TILE_BG_CONFIG,    selectedTileBgColor)
+        outState.putInt(ARG_LABEL_CONFIG,      selectedLabelColor)
+        outState.putBoolean(ARG_SHOW_TITLE,    selectedShowTitle)
+        outState.putBoolean(ARG_SHOW_SUBTITLE, selectedShowSubtitle)
+        outState.putString(ARG_CUSTOM_TITLE,   selectedCustomTitle)
+        outState.putString(ARG_CUSTOM_SUBTITLE, selectedCustomSubtitle)
+        outState.putInt(ARG_TILE_RADIUS_DP,    selectedTileRadiusDp)
+        outState.putInt(ARG_ICON_RADIUS_DP,    selectedIconRadiusDp)
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         tileId      = arguments?.getString(ARG_TILE_ID) ?: ""
         tileName    = arguments?.getString(ARG_TILE_NAME) ?: ""
@@ -63,25 +87,47 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
         tileSubtitle = arguments?.getString(ARG_TILE_SUBTITLE)
         isListView  = arguments?.getBoolean(ARG_IS_LIST_VIEW, false) ?: false
 
-        val ringColor   = arguments?.getInt(ARG_RING_CONFIG,        Color.TRANSPARENT) ?: Color.TRANSPARENT
-        val iconColor   = arguments?.getInt(ARG_ICON_COLOR_CONFIG,  Color.TRANSPARENT) ?: Color.TRANSPARENT
-        val iconBgColor = arguments?.getInt(ARG_ICON_BG_CONFIG,     Color.TRANSPARENT) ?: Color.TRANSPARENT
-        val tileBgColor = arguments?.getInt(ARG_TILE_BG_CONFIG,     Color.TRANSPARENT) ?: Color.TRANSPARENT
-        val labelColor  = arguments?.getInt(ARG_LABEL_CONFIG,       Color.TRANSPARENT) ?: Color.TRANSPARENT
+        val src = savedInstanceState ?: arguments
+        val ringColor   = src?.getInt(ARG_RING_CONFIG,        Color.TRANSPARENT) ?: Color.TRANSPARENT
+        val iconColor   = src?.getInt(ARG_ICON_COLOR_CONFIG,  Color.TRANSPARENT) ?: Color.TRANSPARENT
+        val iconBgColor = src?.getInt(ARG_ICON_BG_CONFIG,     Color.TRANSPARENT) ?: Color.TRANSPARENT
+        val tileBgColor = src?.getInt(ARG_TILE_BG_CONFIG,     Color.TRANSPARENT) ?: Color.TRANSPARENT
+        val labelColor  = src?.getInt(ARG_LABEL_CONFIG,       Color.TRANSPARENT) ?: Color.TRANSPARENT
+        val showTitle          = src?.getBoolean(ARG_SHOW_TITLE, true) ?: true
+        val showSubtitle       = src?.getBoolean(ARG_SHOW_SUBTITLE, true) ?: true
+        val customTitle        = src?.getString(ARG_CUSTOM_TITLE) ?: ""
+        val customSubtitle     = src?.getString(ARG_CUSTOM_SUBTITLE) ?: ""
+        val tileCornerRadiusDp = src?.getInt(ARG_TILE_RADIUS_DP, TileAppearanceHelper.RADIUS_UNSET) ?: TileAppearanceHelper.RADIUS_UNSET
+        val iconCornerRadiusDp = src?.getInt(ARG_ICON_RADIUS_DP, TileAppearanceHelper.RADIUS_UNSET) ?: TileAppearanceHelper.RADIUS_UNSET
 
         currentConfig = TileColorConfig(
-            ringColor   = ringColor,
-            iconColor   = iconColor,
-            iconBgColor = iconBgColor,
-            tileBgColor = tileBgColor,
-            labelColor  = labelColor
+            ringColor          = ringColor,
+            iconColor          = iconColor,
+            iconBgColor        = iconBgColor,
+            tileBgColor        = tileBgColor,
+            labelColor         = labelColor,
+            showTitle          = showTitle,
+            showSubtitle       = showSubtitle,
+            customTitle        = customTitle,
+            customSubtitle     = customSubtitle,
+            tileCornerRadiusDp = tileCornerRadiusDp,
+            iconCornerRadiusDp = iconCornerRadiusDp
         )
 
-        selectedRingColor   = currentConfig.ringColor
-        selectedIconColor   = currentConfig.iconColor
-        selectedIconBgColor = currentConfig.iconBgColor
-        selectedTileBgColor = currentConfig.tileBgColor
-        selectedLabelColor  = currentConfig.labelColor
+        selectedRingColor      = currentConfig.ringColor
+        selectedIconColor      = currentConfig.iconColor
+        selectedIconBgColor    = currentConfig.iconBgColor
+        selectedTileBgColor    = currentConfig.tileBgColor
+        selectedLabelColor     = currentConfig.labelColor
+        selectedShowTitle      = currentConfig.showTitle
+        selectedShowSubtitle   = currentConfig.showSubtitle
+        selectedCustomTitle    = currentConfig.customTitle
+        selectedCustomSubtitle = currentConfig.customSubtitle
+        selectedTileRadiusDp   = currentConfig.tileCornerRadiusDp
+        selectedIconRadiusDp   = currentConfig.iconCornerRadiusDp
+
+        defaultGridCardRadiusPx = view.findViewById<com.google.android.material.card.MaterialCardView>(R.id.previewTile)?.radius ?: (20 * resources.displayMetrics.density)
+        defaultListCardRadiusPx = view.findViewById<com.google.android.material.card.MaterialCardView>(R.id.previewListCard)?.radius ?: (20 * resources.displayMetrics.density)
 
         // "Preview of Tile: {name}" — centred, from string resource (no hardcoding)
         view.findViewById<TextView>(R.id.txtTileName).text =
@@ -93,22 +139,25 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
         if (isListView) {
             gridContainer.visibility = View.GONE
             listCard.visibility      = View.VISIBLE
-            view.findViewById<TextView>(R.id.previewListLabel).text    = tileName
-            view.findViewById<TextView>(R.id.previewListCapacity).text = tileSubtitle ?: ""
         } else {
             gridContainer.visibility = View.VISIBLE
             listCard.visibility      = View.GONE
-            view.findViewById<TextView>(R.id.previewLabel).text    = tileName
-            view.findViewById<TextView>(R.id.previewCapacity).text = tileSubtitle ?: ""
         }
         updatePreviewTile(view)
 
         // Setup expand/collapse handlers (body includes recycler + custom row)
-        setupSectionExpandCollapse(view, R.id.iconColorSectionHeader, R.id.iconColorCollapsibleBody, R.id.iconColorExpandIcon)
-        setupSectionExpandCollapse(view, R.id.tileBgSectionHeader,    R.id.tileBgCollapsibleBody,    R.id.tileBgExpandIcon)
-        setupSectionExpandCollapse(view, R.id.ringSectionHeader,      R.id.ringCollapsibleBody,      R.id.ringExpandIcon)
-        setupSectionExpandCollapse(view, R.id.iconBgSectionHeader,    R.id.iconBgCollapsibleBody,    R.id.iconBgExpandIcon)
-        setupSectionExpandCollapse(view, R.id.labelSectionHeader,     R.id.labelCollapsibleBody,     R.id.labelExpandIcon)
+        setupSectionExpandCollapse(view, R.id.titleSubtitleSectionHeader, R.id.titleSubtitleCollapsibleBody, R.id.titleSubtitleExpandIcon)
+        setupSectionExpandCollapse(view, R.id.cornerRadiusSectionHeader,  R.id.cornerRadiusCollapsibleBody,  R.id.cornerRadiusExpandIcon)
+        setupSectionExpandCollapse(view, R.id.iconColorSectionHeader,     R.id.iconColorCollapsibleBody,     R.id.iconColorExpandIcon)
+        setupSectionExpandCollapse(view, R.id.tileBgSectionHeader,        R.id.tileBgCollapsibleBody,        R.id.tileBgExpandIcon)
+        setupSectionExpandCollapse(view, R.id.ringSectionHeader,          R.id.ringCollapsibleBody,          R.id.ringExpandIcon)
+        setupSectionExpandCollapse(view, R.id.iconBgSectionHeader,        R.id.iconBgCollapsibleBody,        R.id.iconBgExpandIcon)
+        setupSectionExpandCollapse(view, R.id.labelSectionHeader,         R.id.labelCollapsibleBody,         R.id.labelExpandIcon)
+
+        // ═══════════════════════════════════════════════════
+        // Title & Subtitle + Corner Radius controls
+        // ═══════════════════════════════════════════════════
+        bindTitleSubtitleAndRadiusControls(view)
 
         // ═══════════════════════════════════════════════════
         // Icon selection section
@@ -185,14 +234,7 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
         }
 
         view.findViewById<View>(R.id.btnDone).setOnClickListener {
-            val config = TileColorConfig(
-                ringColor   = selectedRingColor,
-                iconColor   = selectedIconColor,
-                iconBgColor = selectedIconBgColor,
-                tileBgColor = selectedTileBgColor,
-                labelColor  = selectedLabelColor
-            )
-            onColorChanged?.invoke(config)
+            onColorChanged?.invoke(buildCurrentConfig())
             onIconChanged?.invoke(TileIconConfig(
                 selectedIconRes = selectedIconRes,
                 customIconPath  = customIconPath,
@@ -203,13 +245,20 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
         }
 
         view.findViewById<View>(R.id.btnReset).setOnClickListener {
-            selectedRingColor   = Color.TRANSPARENT
-            selectedIconColor   = Color.TRANSPARENT
-            selectedIconBgColor = Color.TRANSPARENT
-            selectedTileBgColor = Color.TRANSPARENT
-            selectedLabelColor  = Color.TRANSPARENT
-            selectedIconRes     = originalIconRes
-            customIconPath      = null
+            selectedRingColor      = Color.TRANSPARENT
+            selectedIconColor      = Color.TRANSPARENT
+            selectedIconBgColor    = Color.TRANSPARENT
+            selectedTileBgColor    = Color.TRANSPARENT
+            selectedLabelColor     = Color.TRANSPARENT
+            selectedShowTitle      = true
+            selectedShowSubtitle   = true
+            selectedCustomTitle    = ""
+            selectedCustomSubtitle = ""
+            selectedTileRadiusDp   = TileAppearanceHelper.RADIUS_UNSET
+            selectedIconRadiusDp   = TileAppearanceHelper.RADIUS_UNSET
+            selectedIconRes        = originalIconRes
+            customIconPath         = null
+            syncTitleSubtitleAndRadiusControls(view)
             notifyColorChange(view)
             updatePreviewTile(view)
             updateIconHeaderPreview(view)
@@ -222,13 +271,7 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
 
         // Export button
         view.findViewById<View>(R.id.btnExport).setOnClickListener {
-            val config = TileColorConfig(
-                ringColor   = selectedRingColor,
-                iconColor   = selectedIconColor,
-                iconBgColor = selectedIconBgColor,
-                tileBgColor = selectedTileBgColor,
-                labelColor  = selectedLabelColor
-            )
+            val config = buildCurrentConfig()
             val code = TileColorCodec.encode(config)
             
             val dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_tile_color_export, null)
@@ -264,14 +307,7 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
 
         // Copy to… button
         view.findViewById<View>(R.id.btnCopyTo).setOnClickListener {
-            val config = TileColorConfig(
-                ringColor   = selectedRingColor,
-                iconColor   = selectedIconColor,
-                iconBgColor = selectedIconBgColor,
-                tileBgColor = selectedTileBgColor,
-                labelColor  = selectedLabelColor
-            )
-            onCopyTo?.invoke(config)
+            onCopyTo?.invoke(buildCurrentConfig())
         }
 
         // Initialise recycler selections from saved config
@@ -389,14 +425,154 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
         view.findViewById<View>(previewId)?.visibility = View.GONE
     }
 
+    private fun buildCurrentConfig(): TileColorConfig = TileColorConfig(
+        ringColor          = selectedRingColor,
+        iconColor          = selectedIconColor,
+        iconBgColor        = selectedIconBgColor,
+        tileBgColor        = selectedTileBgColor,
+        labelColor         = selectedLabelColor,
+        showTitle          = selectedShowTitle,
+        showSubtitle       = selectedShowSubtitle,
+        customTitle        = selectedCustomTitle.trim(),
+        customSubtitle     = selectedCustomSubtitle.trim(),
+        tileCornerRadiusDp = selectedTileRadiusDp,
+        iconCornerRadiusDp = selectedIconRadiusDp
+    )
+
+    private fun bindTitleSubtitleAndRadiusControls(view: View) {
+        val switchShowTitle    = view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchShowTitle)
+        val switchShowSubtitle = view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchShowSubtitle)
+        val tilCustomTitle     = view.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilCustomTitle)
+        val tilCustomSubtitle  = view.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilCustomSubtitle)
+        val etCustomTitle      = view.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etCustomTitle)
+        val etCustomSubtitle   = view.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etCustomSubtitle)
+        val sliderTileRadius   = view.findViewById<com.google.android.material.slider.Slider>(R.id.sliderTileRadius)
+        val sliderIconRadius   = view.findViewById<com.google.android.material.slider.Slider>(R.id.sliderIconRadius)
+        val btnResetTileRadius = view.findViewById<View>(R.id.btnResetTileRadius)
+        val btnResetIconRadius = view.findViewById<View>(R.id.btnResetIconRadius)
+
+        syncTitleSubtitleAndRadiusControls(view)
+
+        switchShowTitle?.setOnCheckedChangeListener { _, isChecked ->
+            if (isUpdatingControls) return@setOnCheckedChangeListener
+            selectedShowTitle = isChecked
+            tilCustomTitle?.isEnabled = isChecked
+            tilCustomTitle?.alpha = if (isChecked) 1f else 0.5f
+            updatePreviewTile(view)
+        }
+
+        switchShowSubtitle?.setOnCheckedChangeListener { _, isChecked ->
+            if (isUpdatingControls) return@setOnCheckedChangeListener
+            selectedShowSubtitle = isChecked
+            tilCustomSubtitle?.isEnabled = isChecked
+            tilCustomSubtitle?.alpha = if (isChecked) 1f else 0.5f
+            updatePreviewTile(view)
+        }
+
+        etCustomTitle?.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                if (isUpdatingControls) return
+                selectedCustomTitle = s?.toString() ?: ""
+                updatePreviewTile(view)
+            }
+        })
+
+        etCustomSubtitle?.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                if (isUpdatingControls) return
+                selectedCustomSubtitle = s?.toString() ?: ""
+                updatePreviewTile(view)
+            }
+        })
+
+        sliderTileRadius?.addOnChangeListener { _, value, fromUser ->
+            if (!fromUser || isUpdatingControls) return@addOnChangeListener
+            selectedTileRadiusDp = value.toInt().coerceIn(0, TileAppearanceHelper.TILE_RADIUS_MAX_DP)
+            view.findViewById<TextView>(R.id.txtTileRadiusValue)?.text =
+                getString(R.string.tile_corner_radius_dp, selectedTileRadiusDp)
+            updatePreviewTile(view)
+        }
+
+        sliderIconRadius?.addOnChangeListener { _, value, fromUser ->
+            if (!fromUser || isUpdatingControls) return@addOnChangeListener
+            selectedIconRadiusDp = value.toInt().coerceIn(0, TileAppearanceHelper.ICON_RADIUS_MAX_DP)
+            view.findViewById<TextView>(R.id.txtIconRadiusValue)?.text =
+                getString(R.string.tile_corner_radius_dp, selectedIconRadiusDp)
+            updatePreviewTile(view)
+        }
+
+        btnResetTileRadius?.setOnClickListener {
+            selectedTileRadiusDp = TileAppearanceHelper.RADIUS_UNSET
+            syncTitleSubtitleAndRadiusControls(view)
+            updatePreviewTile(view)
+        }
+
+        btnResetIconRadius?.setOnClickListener {
+            selectedIconRadiusDp = TileAppearanceHelper.RADIUS_UNSET
+            syncTitleSubtitleAndRadiusControls(view)
+            updatePreviewTile(view)
+        }
+    }
+
+    private fun syncTitleSubtitleAndRadiusControls(view: View) {
+        isUpdatingControls = true
+        try {
+            view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchShowTitle)?.isChecked = selectedShowTitle
+            view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchShowSubtitle)?.isChecked = selectedShowSubtitle
+
+            val tilCustomTitle = view.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilCustomTitle)
+            tilCustomTitle?.isEnabled = selectedShowTitle
+            tilCustomTitle?.alpha = if (selectedShowTitle) 1f else 0.5f
+
+            val tilCustomSubtitle = view.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilCustomSubtitle)
+            tilCustomSubtitle?.isEnabled = selectedShowSubtitle
+            tilCustomSubtitle?.alpha = if (selectedShowSubtitle) 1f else 0.5f
+
+            val etCustomTitle = view.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etCustomTitle)
+            if (etCustomTitle?.text?.toString() != selectedCustomTitle) {
+                etCustomTitle?.setText(selectedCustomTitle)
+            }
+            val etCustomSubtitle = view.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etCustomSubtitle)
+            if (etCustomSubtitle?.text?.toString() != selectedCustomSubtitle) {
+                etCustomSubtitle?.setText(selectedCustomSubtitle)
+            }
+
+            val tileSlider = view.findViewById<com.google.android.material.slider.Slider>(R.id.sliderTileRadius)
+            val tileValTxt = view.findViewById<TextView>(R.id.txtTileRadiusValue)
+            if (selectedTileRadiusDp >= 0) {
+                tileSlider?.value = selectedTileRadiusDp.toFloat().coerceIn(0f, TileAppearanceHelper.TILE_RADIUS_MAX_DP.toFloat())
+                tileValTxt?.text = getString(R.string.tile_corner_radius_dp, selectedTileRadiusDp)
+            } else {
+                tileSlider?.value = TileAppearanceHelper.DEFAULT_TILE_RADIUS_DP.toFloat()
+                tileValTxt?.text = getString(R.string.tile_corner_radius_default)
+            }
+
+            val iconSlider = view.findViewById<com.google.android.material.slider.Slider>(R.id.sliderIconRadius)
+            val iconValTxt = view.findViewById<TextView>(R.id.txtIconRadiusValue)
+            if (selectedIconRadiusDp >= 0) {
+                iconSlider?.value = selectedIconRadiusDp.toFloat().coerceIn(0f, TileAppearanceHelper.ICON_RADIUS_MAX_DP.toFloat())
+                iconValTxt?.text = getString(R.string.tile_corner_radius_dp, selectedIconRadiusDp)
+            } else {
+                iconSlider?.value = TileAppearanceHelper.DEFAULT_ICON_RADIUS_DP_MOBILE.toFloat()
+                iconValTxt?.text = getString(R.string.tile_corner_radius_default)
+            }
+        } finally {
+            isUpdatingControls = false
+        }
+    }
+
     private fun updatePreviewTile(view: View) {
         val context = view.context
         val density = context.resources.displayMetrics.density
+        val previewConfig = buildCurrentConfig()
 
         // ── Grid preview ──────────────────────────────────────────────────────
         val previewTile = view.findViewById<com.google.android.material.card.MaterialCardView>(R.id.previewTile)
         if (previewTile != null) {
-            // Tile background
             if (selectedTileBgColor != Color.TRANSPARENT) {
                 previewTile.setCardBackgroundColor(selectedTileBgColor)
             } else {
@@ -414,19 +590,30 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
             applyIconToImageView(previewIcon)
             if (selectedIconColor != Color.TRANSPARENT) previewIcon?.setColorFilter(selectedIconColor)
             else previewIcon?.clearColorFilter()
-            if (selectedIconBgColor != Color.TRANSPARENT) {
-                val d = android.graphics.drawable.GradientDrawable().apply {
-                    shape = android.graphics.drawable.GradientDrawable.RECTANGLE
-                    cornerRadius = 12 * density
-                    setColor(selectedIconBgColor)
-                    setStroke((1 * density).toInt(), ContextCompat.getColor(context, R.color.mobile_glass_stroke))
-                }
-                iconContainer?.background = d
-            } else {
-                iconContainer?.setBackgroundResource(R.drawable.bg_btn_icon_frosted)
-            }
+
+            TileAppearanceHelper.applyRadii(
+                context = context,
+                card = previewTile,
+                iconContainer = iconContainer,
+                config = previewConfig,
+                isTv = false,
+                defaultCardRadiusPx = defaultGridCardRadiusPx,
+                defaultIconBgRes = R.drawable.bg_btn_icon_frosted
+            )
+
             val previewLabel    = view.findViewById<android.widget.TextView>(R.id.previewLabel)
             val previewCapacity = view.findViewById<android.widget.TextView>(R.id.previewCapacity)
+            if (previewLabel != null && previewCapacity != null) {
+                TileAppearanceHelper.applyGridReflow(
+                    label = previewLabel,
+                    capacity = previewCapacity,
+                    config = previewConfig,
+                    defaultTitle = tileName,
+                    defaultSubtitle = tileSubtitle ?: "",
+                    titleTopMarginDp = 12,
+                    subtitleTopMarginDp = 2
+                )
+            }
             if (selectedLabelColor != Color.TRANSPARENT) {
                 previewLabel?.setTextColor(selectedLabelColor)
                 previewCapacity?.setTextColor(selectedLabelColor)
@@ -439,7 +626,6 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
         // ── List preview ──────────────────────────────────────────────────────
         val listCard = view.findViewById<com.google.android.material.card.MaterialCardView>(R.id.previewListCard)
         if (listCard != null && listCard.visibility == View.VISIBLE) {
-            // Tile background
             if (selectedTileBgColor != Color.TRANSPARENT) {
                 listCard.setCardBackgroundColor(selectedTileBgColor)
             } else {
@@ -453,23 +639,38 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
                 listCard.setStrokeColor(ContextCompat.getColor(context, R.color.mobile_glass_stroke))
             }
             val listIconContainer = view.findViewById<android.widget.FrameLayout>(R.id.previewListIconContainer)
+            val listTextColumn    = view.findViewById<View>(R.id.previewListTextColumn)
             val listIcon          = view.findViewById<android.widget.ImageView>(R.id.previewListIcon)
             applyIconToImageView(listIcon)
             if (selectedIconColor != Color.TRANSPARENT) listIcon?.setColorFilter(selectedIconColor)
             else listIcon?.clearColorFilter()
-            if (selectedIconBgColor != Color.TRANSPARENT) {
-                val d = android.graphics.drawable.GradientDrawable().apply {
-                    shape = android.graphics.drawable.GradientDrawable.RECTANGLE
-                    cornerRadius = 12 * density
-                    setColor(selectedIconBgColor)
-                    setStroke((1 * density).toInt(), ContextCompat.getColor(context, R.color.mobile_glass_stroke))
-                }
-                listIconContainer?.background = d
-            } else {
-                listIconContainer?.setBackgroundResource(R.drawable.bg_btn_icon_frosted)
-            }
+
+            TileAppearanceHelper.applyRadii(
+                context = context,
+                card = listCard,
+                iconContainer = listIconContainer,
+                config = previewConfig,
+                isTv = false,
+                defaultCardRadiusPx = defaultListCardRadiusPx,
+                defaultIconBgRes = R.drawable.bg_btn_icon_frosted
+            )
+
             val listLabel    = view.findViewById<android.widget.TextView>(R.id.previewListLabel)
             val listCapacity = view.findViewById<android.widget.TextView>(R.id.previewListCapacity)
+            if (listLabel != null && listCapacity != null) {
+                TileAppearanceHelper.applyListReflow(
+                    iconContainer = listIconContainer,
+                    textColumn = listTextColumn,
+                    label = listLabel,
+                    capacity = listCapacity,
+                    hasProgressOrTrailing = false,
+                    config = previewConfig,
+                    defaultTitle = tileName,
+                    defaultSubtitle = tileSubtitle ?: "",
+                    subtitleTopMarginDp = 3,
+                    isTv = false
+                )
+            }
             if (selectedLabelColor != Color.TRANSPARENT) {
                 listLabel?.setTextColor(selectedLabelColor)
                 listCapacity?.setTextColor(selectedLabelColor)
@@ -811,6 +1012,12 @@ private fun showColorPickerDialog(initialColor: Int, onColorSelected: (Int) -> U
         private const val ARG_TILE_BG_CONFIG    = "tile_bg_config"
         private const val ARG_LABEL_CONFIG      = "label_config"
         private const val ARG_CUSTOM_ICON_PATH  = "custom_icon_path"
+        private const val ARG_SHOW_TITLE        = "show_title"
+        private const val ARG_SHOW_SUBTITLE     = "show_subtitle"
+        private const val ARG_CUSTOM_TITLE      = "custom_title"
+        private const val ARG_CUSTOM_SUBTITLE   = "custom_subtitle"
+        private const val ARG_TILE_RADIUS_DP    = "tile_radius_dp"
+        private const val ARG_ICON_RADIUS_DP    = "icon_radius_dp"
         // Legacy keys kept for backward-compat (unused in new code)
         private const val ARG_RING_COLOR        = "ring_color"
         private const val ARG_ICON_BG_COLOR     = "icon_bg_color"
@@ -879,6 +1086,12 @@ private fun showColorPickerDialog(initialColor: Int, onColorSelected: (Int) -> U
                     putInt(ARG_ICON_BG_CONFIG,    config.iconBgColor)
                     putInt(ARG_TILE_BG_CONFIG,    config.tileBgColor)
                     putInt(ARG_LABEL_CONFIG,      config.labelColor)
+                    putBoolean(ARG_SHOW_TITLE,    config.showTitle)
+                    putBoolean(ARG_SHOW_SUBTITLE, config.showSubtitle)
+                    putString(ARG_CUSTOM_TITLE,   config.customTitle)
+                    putString(ARG_CUSTOM_SUBTITLE, config.customSubtitle)
+                    putInt(ARG_TILE_RADIUS_DP,    config.tileCornerRadiusDp)
+                    putInt(ARG_ICON_RADIUS_DP,    config.iconCornerRadiusDp)
                     putString(ARG_CUSTOM_ICON_PATH, customIconPath)
                 }
             }

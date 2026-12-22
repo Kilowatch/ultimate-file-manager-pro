@@ -723,11 +723,17 @@ class StorageBrowserActivity : AppCompatActivity() {
             if (result.resultCode == Activity.RESULT_OK) {
                 val data = result.data ?: return@registerForActivityResult
                 val config = TileColorConfig(
-                    ringColor   = data.getIntExtra(TileColorTvActivity.RESULT_RING_COLOR,   android.graphics.Color.TRANSPARENT),
-                    iconColor   = data.getIntExtra(TileColorTvActivity.RESULT_ICON_COLOR,   android.graphics.Color.TRANSPARENT),
-                    iconBgColor = data.getIntExtra(TileColorTvActivity.RESULT_ICON_BG,      android.graphics.Color.TRANSPARENT),
-                    tileBgColor = data.getIntExtra(TileColorTvActivity.RESULT_TILE_BG,      android.graphics.Color.TRANSPARENT),
-                    labelColor  = data.getIntExtra(TileColorTvActivity.RESULT_LABEL_COLOR,  android.graphics.Color.TRANSPARENT)
+                    ringColor          = data.getIntExtra(TileColorTvActivity.RESULT_RING_COLOR,      android.graphics.Color.TRANSPARENT),
+                    iconColor          = data.getIntExtra(TileColorTvActivity.RESULT_ICON_COLOR,      android.graphics.Color.TRANSPARENT),
+                    iconBgColor        = data.getIntExtra(TileColorTvActivity.RESULT_ICON_BG,         android.graphics.Color.TRANSPARENT),
+                    tileBgColor        = data.getIntExtra(TileColorTvActivity.RESULT_TILE_BG,         android.graphics.Color.TRANSPARENT),
+                    labelColor         = data.getIntExtra(TileColorTvActivity.RESULT_LABEL_COLOR,     android.graphics.Color.TRANSPARENT),
+                    showTitle          = data.getBooleanExtra(TileColorTvActivity.RESULT_SHOW_TITLE,    true),
+                    showSubtitle       = data.getBooleanExtra(TileColorTvActivity.RESULT_SHOW_SUBTITLE, true),
+                    customTitle        = data.getStringExtra(TileColorTvActivity.RESULT_CUSTOM_TITLE)    ?: "",
+                    customSubtitle     = data.getStringExtra(TileColorTvActivity.RESULT_CUSTOM_SUBTITLE) ?: "",
+                    tileCornerRadiusDp = data.getIntExtra(TileColorTvActivity.RESULT_TILE_RADIUS_DP, TileAppearanceHelper.RADIUS_UNSET),
+                    iconCornerRadiusDp = data.getIntExtra(TileColorTvActivity.RESULT_ICON_RADIUS_DP, TileAppearanceHelper.RADIUS_UNSET)
                 )
                 val tileId = TvTileDataHolder.sourceTileId
                 TileColorManager.saveTileColor(this, tileId, config)
@@ -2877,9 +2883,12 @@ class StorageBrowserActivity : AppCompatActivity() {
                         isListView   = copyIsListView
                     ).apply {
                         onApply = { targetIds ->
+                            val existingMap = TileColorManager.loadTileColors(this@StorageBrowserActivity)
                             targetIds.forEach { id ->
+                                val target = existingMap[id] ?: TileColorConfig()
+                                val merged = TileAppearanceHelper.mergeStyleOnly(target, sourceConfig)
                                 TileColorManager.saveTileColor(
-                                    this@StorageBrowserActivity, id, sourceConfig
+                                    this@StorageBrowserActivity, id, merged
                                 )
                             }
                             storageAdapter.setTileColors(

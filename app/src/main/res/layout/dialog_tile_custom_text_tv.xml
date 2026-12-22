@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_dialog_glass"
+    android:padding="28dp">
+
+    <TextView
+        android:id="@+id/tvCustomTextDialogTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/tv_text_primary"
+        android:textSize="22sp"
+        android:fontFamily="sans-serif-black"
+        android:layout_marginBottom="16dp" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilTvCustomText"
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:boxBackgroundColor="@android:color/transparent"
+        app:hintTextColor="@color/tv_text_hint"
+        app:boxStrokeColor="@color/tv_accent"
+        android:layout_marginBottom="24dp">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etTvCustomText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapSentences"
+            android:maxLines="1"
+            android:imeOptions="actionDone"
+            android:textColor="@color/tv_text_primary"
+            android:textColorHint="@color/tv_text_hint" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnTvCustomTextSave"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/selector_tv_button_yellow"
+        app:backgroundTint="@null"
+        android:textColor="@color/tv_button_text_selector"
+        android:fontFamily="sans-serif-bold"
+        android:focusable="true"
+        android:text="@string/tile_custom_text_save" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnTvCustomTextReset"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/selector_tv_button"
+        app:backgroundTint="@null"
+        android:textColor="@color/tv_button_text_selector"
+        android:fontFamily="sans-serif-bold"
+        android:focusable="true"
+        android:text="@string/tile_custom_text_reset" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnTvCustomTextCancel"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="@drawable/selector_tv_button"
+        app:backgroundTint="@null"
+        android:textColor="@color/tv_button_text_selector"
+        android:fontFamily="sans-serif-bold"
+        android:focusable="true"
+        android:text="@string/tile_color_cancel" />
+
+</LinearLayout>

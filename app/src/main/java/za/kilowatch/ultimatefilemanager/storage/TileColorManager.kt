@@ -42,11 +42,7 @@ object TileColorManager {
 
     fun saveTileColor(context: Context, tileId: String, config: TileColorConfig) {
         val colors = loadTileColors(context).toMutableMap()
-        if (config.ringColor    == Color.TRANSPARENT &&
-            config.iconColor    == Color.TRANSPARENT &&
-            config.iconBgColor  == Color.TRANSPARENT &&
-            config.tileBgColor  == Color.TRANSPARENT &&
-            config.labelColor   == Color.TRANSPARENT) {
+        if (config.isDefault) {
             colors.remove(tileId)
         } else {
             colors[tileId] = config

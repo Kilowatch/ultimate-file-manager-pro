@@ -4903,6 +4903,66 @@ Symboldatei auswählen
 Symbol festgelegt.
 </string>
 
+    <!-- Tile Title, Subtitle & Corner Radius Customization -->
+    <string name="tile_custom_title_subtitle_section">
+Titel und Untertitel
+</string>
+    <string name="tile_show_title">
+Titel anzeigen
+</string>
+    <string name="tile_show_subtitle">
+Untertitel anzeigen
+</string>
+    <string name="tile_custom_title_label">
+Benutzerdefinierter Titel
+</string>
+    <string name="tile_custom_title_hint">
+Für die Standardeinstellung leer lassen
+</string>
+    <string name="tile_custom_subtitle_label">
+Benutzerdefinierter Untertitel
+</string>
+    <string name="tile_custom_subtitle_hint">
+Für die Standardeinstellung leer lassen
+</string>
+    <string name="tile_edit_title">
+Titel bearbeiten
+</string>
+    <string name="tile_edit_subtitle">
+Untertitel bearbeiten
+</string>
+    <string name="tile_corner_radius_section">
+Eckenradius
+</string>
+    <string name="tile_card_corner_radius">
+Kachelkartenradius
+</string>
+    <string name="tile_icon_corner_radius">
+Symbolhintergrundradius
+</string>
+    <string name="tile_corner_radius_default">Default</string>
+    <string name="tile_corner_radius_dp">
+%1$d dp
+</string>
+    <string name="tile_custom_text_default">
+Standardmäßig verwenden
+</string>
+    <string name="tile_custom_text_reset">
+Standard verwenden
+</string>
+    <string name="tile_custom_text_save">
+Speichern
+</string>
+    <string name="tile_radius_decrease_cd">
+Radius verkleinern
+</string>
+    <string name="tile_radius_increase_cd">
+Radius vergrößern
+</string>
+    <string name="tile_radius_reset_cd">
+Radius auf Standard zurücksetzen
+</string>
+
     <!-- Storage Indexer -->
     <string name="storage_indexer_title">
 Speicherindexierer

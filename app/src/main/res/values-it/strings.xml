@@ -4884,6 +4884,66 @@ Seleziona File di icone
 Insieme dell\'icona.
 </string>
 
+    <!-- Tile Title, Subtitle & Corner Radius Customization -->
+    <string name="tile_custom_title_subtitle_section">
+Titolo e sottotitolo
+</string>
+    <string name="tile_show_title">
+Mostra titolo
+</string>
+    <string name="tile_show_subtitle">
+Mostra sottotitoli
+</string>
+    <string name="tile_custom_title_label">
+Titolo personalizzato
+</string>
+    <string name="tile_custom_title_hint">
+Lascia vuoto per impostazione predefinita
+</string>
+    <string name="tile_custom_subtitle_label">
+Sottotitoli personalizzati
+</string>
+    <string name="tile_custom_subtitle_hint">
+Lascia vuoto per impostazione predefinita
+</string>
+    <string name="tile_edit_title">
+Modifica titolo
+</string>
+    <string name="tile_edit_subtitle">
+Modifica sottotitoli
+</string>
+    <string name="tile_corner_radius_section">
+Raggio d\'angolo
+</string>
+    <string name="tile_card_corner_radius">
+Raggio della carta tessera
+</string>
+    <string name="tile_icon_corner_radius">
+Raggio dello sfondo dell\'icona
+</string>
+    <string name="tile_corner_radius_default">Default</string>
+    <string name="tile_corner_radius_dp">
+%1$d d.p
+</string>
+    <string name="tile_custom_text_default">
+Utilizzando predefinito
+</string>
+    <string name="tile_custom_text_reset">
+Usa predefinito
+</string>
+    <string name="tile_custom_text_save">
+Salva
+</string>
+    <string name="tile_radius_decrease_cd">
+Diminuire il raggio
+</string>
+    <string name="tile_radius_increase_cd">
+Aumenta il raggio
+</string>
+    <string name="tile_radius_reset_cd">
+Ripristina il raggio predefinito
+</string>
+
     <!-- Storage Indexer -->
     <string name="storage_indexer_title">
 Indicizzatore di archiviazione

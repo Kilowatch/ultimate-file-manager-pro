@@ -4906,6 +4906,66 @@ NFSv4
 تم تعيين الأيقونة.
 </string>
 
+    <!-- Tile Title, Subtitle & Corner Radius Customization -->
+    <string name="tile_custom_title_subtitle_section">
+العنوان والعنوان الفرعي
+</string>
+    <string name="tile_show_title">
+إظهار العنوان
+</string>
+    <string name="tile_show_subtitle">
+إظهار العنوان الفرعي
+</string>
+    <string name="tile_custom_title_label">
+عنوان مخصص
+</string>
+    <string name="tile_custom_title_hint">
+اتركه فارغًا للافتراضي
+</string>
+    <string name="tile_custom_subtitle_label">
+عنوان فرعي مخصص
+</string>
+    <string name="tile_custom_subtitle_hint">
+اتركه فارغًا للافتراضي
+</string>
+    <string name="tile_edit_title">
+تحرير العنوان
+</string>
+    <string name="tile_edit_subtitle">
+تحرير العنوان الفرعي
+</string>
+    <string name="tile_corner_radius_section">
+شعاع الزاوية
+</string>
+    <string name="tile_card_corner_radius">
+نصف قطر بطاقة البلاط
+</string>
+    <string name="tile_icon_corner_radius">
+نصف قطر خلفية الرمز
+</string>
+    <string name="tile_corner_radius_default">Default</string>
+    <string name="tile_corner_radius_dp">
+%1$d موانئ دبي
+</string>
+    <string name="tile_custom_text_default">
+باستخدام الافتراضي
+</string>
+    <string name="tile_custom_text_reset">
+استخدم الافتراضي
+</string>
+    <string name="tile_custom_text_save">
+يحفظ
+</string>
+    <string name="tile_radius_decrease_cd">
+تقليل نصف القطر
+</string>
+    <string name="tile_radius_increase_cd">
+زيادة نصف القطر
+</string>
+    <string name="tile_radius_reset_cd">
+إعادة ضبط نصف القطر إلى الوضع الافتراضي
+</string>
+
     <!-- Storage Indexer -->
     <string name="storage_indexer_title">
 مفهرس التخزين

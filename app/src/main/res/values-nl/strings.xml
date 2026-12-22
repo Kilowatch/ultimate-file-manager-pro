@@ -4759,6 +4759,66 @@ Selecteer Pictogrambestand
 Pictogramserie.
 </string>
 
+    <!-- Tile Title, Subtitle & Corner Radius Customization -->
+    <string name="tile_custom_title_subtitle_section">
+Titel &amp; Ondertitel
+</string>
+    <string name="tile_show_title">
+Titel tonen
+</string>
+    <string name="tile_show_subtitle">
+Ondertitel tonen
+</string>
+    <string name="tile_custom_title_label">
+Aangepaste titel
+</string>
+    <string name="tile_custom_title_hint">
+Laat dit leeg voor standaard
+</string>
+    <string name="tile_custom_subtitle_label">
+Aangepaste ondertiteling
+</string>
+    <string name="tile_custom_subtitle_hint">
+Laat dit leeg voor standaard
+</string>
+    <string name="tile_edit_title">
+Titel bewerken
+</string>
+    <string name="tile_edit_subtitle">
+Ondertitel bewerken
+</string>
+    <string name="tile_corner_radius_section">
+Hoekradius
+</string>
+    <string name="tile_card_corner_radius">
+Tegelkaartradius
+</string>
+    <string name="tile_icon_corner_radius">
+Achtergrondradius van pictogram
+</string>
+    <string name="tile_corner_radius_default">Default</string>
+    <string name="tile_corner_radius_dp">
+%1$d dp
+</string>
+    <string name="tile_custom_text_default">
+Standaard gebruiken
+</string>
+    <string name="tile_custom_text_reset">
+Gebruik Standaard
+</string>
+    <string name="tile_custom_text_save">
+Redden
+</string>
+    <string name="tile_radius_decrease_cd">
+Verklein de straal
+</string>
+    <string name="tile_radius_increase_cd">
+Vergroot de straal
+</string>
+    <string name="tile_radius_reset_cd">
+Radius opnieuw instellen op standaard
+</string>
+
     <!-- Storage Indexer -->
     <string name="storage_indexer_title">
 Opslagindexer

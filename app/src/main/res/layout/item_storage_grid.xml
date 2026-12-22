@@ -58,6 +58,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
+            app:layout_goneMarginTop="12dp"
             android:gravity="center"
             android:text="@string/s_45_gb_128_gb"
             android:textColor="@color/mobile_text_secondary"

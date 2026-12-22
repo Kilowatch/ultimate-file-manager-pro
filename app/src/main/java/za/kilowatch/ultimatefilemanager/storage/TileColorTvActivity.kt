@@ -37,11 +37,21 @@ import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 class TileColorTvActivity : AppCompatActivity() {
 
     // ── State ─────────────────────────────────────────────────────────────
-    private var ringColor:    Int = Color.TRANSPARENT
-    private var iconColor:    Int = Color.TRANSPARENT
-    private var iconBgColor:  Int = Color.TRANSPARENT
-    private var tileBgColor:  Int = Color.TRANSPARENT
-    private var labelColor:   Int = Color.TRANSPARENT
+    private var ringColor:          Int     = Color.TRANSPARENT
+    private var iconColor:          Int     = Color.TRANSPARENT
+    private var iconBgColor:        Int     = Color.TRANSPARENT
+    private var tileBgColor:        Int     = Color.TRANSPARENT
+    private var labelColor:         Int     = Color.TRANSPARENT
+    private var showTitle:          Boolean = true
+    private var showSubtitle:       Boolean = true
+    private var customTitle:        String  = ""
+    private var customSubtitle:     String  = ""
+    private var tileCornerRadiusDp: Int     = TileAppearanceHelper.RADIUS_UNSET
+    private var iconCornerRadiusDp: Int     = TileAppearanceHelper.RADIUS_UNSET
+    private var defaultTileLabel:   String  = ""
+    private var defaultTileSubtitle: String = ""
+    private var defaultGridCardRadiusPx: Float = 0f
+    private var defaultListCardRadiusPx: Float = 0f
 
     // Icon selection state
     private var originalIconRes: Int = R.drawable.ic_storage_internal
@@ -111,16 +121,24 @@ class TileColorTvActivity : AppCompatActivity() {
 
         // Load initial config from holder (set by StorageBrowserActivity before launch)
         val holder = TvTileDataHolder
-        ringColor   = holder.sourceConfig.ringColor
-        iconColor   = holder.sourceConfig.iconColor
-        iconBgColor = holder.sourceConfig.iconBgColor
-        tileBgColor = holder.sourceConfig.tileBgColor
-        labelColor  = holder.sourceConfig.labelColor
+        ringColor          = holder.sourceConfig.ringColor
+        iconColor          = holder.sourceConfig.iconColor
+        iconBgColor        = holder.sourceConfig.iconBgColor
+        tileBgColor        = holder.sourceConfig.tileBgColor
+        labelColor         = holder.sourceConfig.labelColor
+        showTitle          = holder.sourceConfig.showTitle
+        showSubtitle       = holder.sourceConfig.showSubtitle
+        customTitle        = holder.sourceConfig.customTitle
+        customSubtitle     = holder.sourceConfig.customSubtitle
+        tileCornerRadiusDp = holder.sourceConfig.tileCornerRadiusDp
+        iconCornerRadiusDp = holder.sourceConfig.iconCornerRadiusDp
 
         // ── Populate preview ─────────────────────────────────────────────
         val tile = holder.tiles.find { it.id == holder.sourceTileId }
         val label    = tile?.label    ?: ""
         val subtitle = tile?.subtitle ?: ""
+        defaultTileLabel    = label
+        defaultTileSubtitle = subtitle
         val iconRes  = tile?.iconRes  ?: R.drawable.ic_storage_internal
         originalIconRes = iconRes
         selectedIconRes = iconRes
@@ -152,6 +170,8 @@ class TileColorTvActivity : AppCompatActivity() {
         // Show correct preview type
         val gridCard = findViewById<MaterialCardView>(R.id.tvPreviewTile)
         val listCard = findViewById<MaterialCardView>(R.id.tvPreviewListCard)
+        defaultGridCardRadiusPx = gridCard?.radius ?: resources.getDimension(R.dimen.card_radius_lg)
+        defaultListCardRadiusPx = listCard?.radius ?: resources.getDimension(R.dimen.card_radius_lg)
         if (isListView) {
             gridCard?.visibility = View.GONE
             listCard.visibility      = View.VISIBLE
@@ -160,6 +180,7 @@ class TileColorTvActivity : AppCompatActivity() {
             listCard.visibility      = View.GONE
         }
 
+        bindTvTitleSubtitleAndRadiusControls()
         updatePreview()
 
         // ── Section list (5 colour sections) ────────────────────────────
@@ -212,11 +233,18 @@ class TileColorTvActivity : AppCompatActivity() {
 
         // ── Buttons ───────────────────────────────────────────────────────
         findViewById<View>(R.id.btnTvColorReset).setOnClickListener {
-            ringColor   = Color.TRANSPARENT
-            iconColor   = Color.TRANSPARENT
-            iconBgColor = Color.TRANSPARENT
-            tileBgColor = Color.TRANSPARENT
-            labelColor  = Color.TRANSPARENT
+            ringColor          = Color.TRANSPARENT
+            iconColor          = Color.TRANSPARENT
+            iconBgColor        = Color.TRANSPARENT
+            tileBgColor        = Color.TRANSPARENT
+            labelColor         = Color.TRANSPARENT
+            showTitle          = true
+            showSubtitle       = true
+            customTitle        = ""
+            customSubtitle     = ""
+            tileCornerRadiusDp = TileAppearanceHelper.RADIUS_UNSET
+            iconCornerRadiusDp = TileAppearanceHelper.RADIUS_UNSET
+            syncTvTitleSubtitleAndRadiusUi()
             sectionAdapter.notifyDataSetChanged()
             updatePreview()
         }
@@ -335,10 +363,150 @@ class TileColorTvActivity : AppCompatActivity() {
         ColorSection.LABEL   -> R.string.tile_color_label
     }
 
+    // ── Title, Subtitle & Corner Radius TV controls ───────────────────────
+
+    private fun bindTvTitleSubtitleAndRadiusControls() {
+        syncTvTitleSubtitleAndRadiusUi()
+
+        findViewById<View>(R.id.btnTvToggleTitle)?.setOnClickListener {
+            showTitle = !showTitle
+            syncTvTitleSubtitleAndRadiusUi()
+            updatePreview()
+        }
+        findViewById<View>(R.id.btnTvToggleSubtitle)?.setOnClickListener {
+            showSubtitle = !showSubtitle
+            syncTvTitleSubtitleAndRadiusUi()
+            updatePreview()
+        }
+        findViewById<View>(R.id.btnTvEditTitle)?.setOnClickListener {
+            showCustomTextDialog(isTitle = true)
+        }
+        findViewById<View>(R.id.btnTvEditSubtitle)?.setOnClickListener {
+            showCustomTextDialog(isTitle = false)
+        }
+
+        val step = TileAppearanceHelper.TV_RADIUS_STEP_DP
+        findViewById<View>(R.id.btnTvTileRadiusMinus)?.setOnClickListener {
+            val cur = if (tileCornerRadiusDp >= 0) tileCornerRadiusDp else TileAppearanceHelper.DEFAULT_TILE_RADIUS_DP
+            tileCornerRadiusDp = (cur - step).coerceIn(0, TileAppearanceHelper.TILE_RADIUS_MAX_DP)
+            syncTvTitleSubtitleAndRadiusUi()
+            updatePreview()
+        }
+        findViewById<View>(R.id.btnTvTileRadiusPlus)?.setOnClickListener {
+            val cur = if (tileCornerRadiusDp >= 0) tileCornerRadiusDp else TileAppearanceHelper.DEFAULT_TILE_RADIUS_DP
+            tileCornerRadiusDp = (cur + step).coerceIn(0, TileAppearanceHelper.TILE_RADIUS_MAX_DP)
+            syncTvTitleSubtitleAndRadiusUi()
+            updatePreview()
+        }
+        findViewById<View>(R.id.btnTvTileRadiusReset)?.setOnClickListener {
+            tileCornerRadiusDp = TileAppearanceHelper.RADIUS_UNSET
+            syncTvTitleSubtitleAndRadiusUi()
+            updatePreview()
+        }
+
+        findViewById<View>(R.id.btnTvIconRadiusMinus)?.setOnClickListener {
+            val cur = if (iconCornerRadiusDp >= 0) iconCornerRadiusDp else TileAppearanceHelper.DEFAULT_ICON_RADIUS_DP_TV
+            iconCornerRadiusDp = (cur - step).coerceIn(0, TileAppearanceHelper.ICON_RADIUS_MAX_DP)
+            syncTvTitleSubtitleAndRadiusUi()
+            updatePreview()
+        }
+        findViewById<View>(R.id.btnTvIconRadiusPlus)?.setOnClickListener {
+            val cur = if (iconCornerRadiusDp >= 0) iconCornerRadiusDp else TileAppearanceHelper.DEFAULT_ICON_RADIUS_DP_TV
+            iconCornerRadiusDp = (cur + step).coerceIn(0, TileAppearanceHelper.ICON_RADIUS_MAX_DP)
+            syncTvTitleSubtitleAndRadiusUi()
+            updatePreview()
+        }
+        findViewById<View>(R.id.btnTvIconRadiusReset)?.setOnClickListener {
+            iconCornerRadiusDp = TileAppearanceHelper.RADIUS_UNSET
+            syncTvTitleSubtitleAndRadiusUi()
+            updatePreview()
+        }
+    }
+
+    private fun syncTvTitleSubtitleAndRadiusUi() {
+        findViewById<MaterialButton>(R.id.btnTvToggleTitle)?.apply {
+            isSelected = showTitle
+            contentDescription = "${getString(R.string.tile_show_title)}: ${if (showTitle) "ON" else "OFF"}"
+        }
+        findViewById<MaterialButton>(R.id.btnTvToggleSubtitle)?.apply {
+            isSelected = showSubtitle
+            contentDescription = "${getString(R.string.tile_show_subtitle)}: ${if (showSubtitle) "ON" else "OFF"}"
+        }
+        findViewById<MaterialButton>(R.id.btnTvEditTitle)?.apply {
+            isEnabled = showTitle
+            alpha = if (showTitle) 1f else 0.5f
+            contentDescription = "${getString(R.string.tile_edit_title)}: ${customTitle.ifBlank { getString(R.string.tile_custom_text_default) }}"
+        }
+        findViewById<MaterialButton>(R.id.btnTvEditSubtitle)?.apply {
+            isEnabled = showSubtitle
+            alpha = if (showSubtitle) 1f else 0.5f
+            contentDescription = "${getString(R.string.tile_edit_subtitle)}: ${customSubtitle.ifBlank { getString(R.string.tile_custom_text_default) }}"
+        }
+        findViewById<TextView>(R.id.txtTvTileRadiusValue)?.text =
+            if (tileCornerRadiusDp >= 0) getString(R.string.tile_corner_radius_dp, tileCornerRadiusDp)
+            else getString(R.string.tile_corner_radius_default)
+        findViewById<TextView>(R.id.txtTvIconRadiusValue)?.text =
+            if (iconCornerRadiusDp >= 0) getString(R.string.tile_corner_radius_dp, iconCornerRadiusDp)
+            else getString(R.string.tile_corner_radius_default)
+    }
+
+    private fun showCustomTextDialog(isTitle: Boolean) {
+        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_tile_custom_text_tv, null)
+        val tvTitle = dialogView.findViewById<TextView>(R.id.tvCustomTextDialogTitle)
+        val til = dialogView.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilTvCustomText)
+        val et = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etTvCustomText)
+
+        tvTitle.text = getString(if (isTitle) R.string.tile_edit_title else R.string.tile_edit_subtitle)
+        til.hint = getString(if (isTitle) R.string.tile_custom_title_hint else R.string.tile_custom_subtitle_hint)
+        val maxLen = if (isTitle) TileAppearanceHelper.MAX_CUSTOM_TITLE_LENGTH else TileAppearanceHelper.MAX_CUSTOM_SUBTITLE_LENGTH
+        et.filters = arrayOf(android.text.InputFilter.LengthFilter(maxLen))
+        et.setText(if (isTitle) customTitle else customSubtitle)
+
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
+            .setView(dialogView)
+            .create()
+
+        val saveAndDismiss = {
+            val value = et.text?.toString()?.trim() ?: ""
+            if (isTitle) customTitle = value else customSubtitle = value
+            syncTvTitleSubtitleAndRadiusUi()
+            updatePreview()
+            dialog.dismiss()
+        }
+
+        et.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) {
+                saveAndDismiss()
+                true
+            } else {
+                false
+            }
+        }
+
+        dialogView.findViewById<View>(R.id.btnTvCustomTextSave).setOnClickListener {
+            saveAndDismiss()
+        }
+        dialogView.findViewById<View>(R.id.btnTvCustomTextReset).setOnClickListener {
+            if (isTitle) customTitle = "" else customSubtitle = ""
+            syncTvTitleSubtitleAndRadiusUi()
+            updatePreview()
+            dialog.dismiss()
+        }
+        dialogView.findViewById<View>(R.id.btnTvCustomTextCancel).setOnClickListener {
+            dialog.dismiss()
+        }
+
+        dialog.show()
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+        val widthPx = (resources.displayMetrics.density * 650).toInt().coerceAtMost(resources.displayMetrics.widthPixels - 64)
+        dialog.window?.setLayout(widthPx, ViewGroup.LayoutParams.WRAP_CONTENT)
+    }
+
     // ── Preview update ────────────────────────────────────────────────────
 
     private fun updatePreview() {
         val density = resources.displayMetrics.density
+        val previewConfig = buildConfig()
 
         // Grid card
         val gridCard = findViewById<MaterialCardView>(R.id.tvPreviewTile)
@@ -353,12 +521,35 @@ class TileColorTvActivity : AppCompatActivity() {
             } else {
                 gridCard.strokeWidth = 0
             }
+            val gridIconContainer = findViewById<FrameLayout>(R.id.tvPreviewIconContainer)
+            val gridLabel = findViewById<TextView>(R.id.tvPreviewLabel)
+            val gridCapacity = findViewById<TextView>(R.id.tvPreviewCapacity)
             applyIconToContainer(
-                iconContainer = findViewById(R.id.tvPreviewIconContainer),
+                iconContainer = gridIconContainer,
                 icon          = findViewById(R.id.tvPreviewIcon),
-                label         = findViewById(R.id.tvPreviewLabel),
-                capacity      = findViewById(R.id.tvPreviewCapacity)
+                label         = gridLabel,
+                capacity      = gridCapacity
             )
+            TileAppearanceHelper.applyRadii(
+                context = this,
+                card = gridCard,
+                iconContainer = gridIconContainer,
+                config = previewConfig,
+                isTv = true,
+                defaultCardRadiusPx = defaultGridCardRadiusPx,
+                defaultIconBgRes = R.drawable.bg_icon_circle_accent
+            )
+            if (gridLabel != null && gridCapacity != null) {
+                TileAppearanceHelper.applyGridReflow(
+                    label = gridLabel,
+                    capacity = gridCapacity,
+                    config = previewConfig,
+                    defaultTitle = defaultTileLabel,
+                    defaultSubtitle = defaultTileSubtitle,
+                    titleTopMarginDp = 8,
+                    subtitleTopMarginDp = 2
+                )
+            }
         }
 
         // List card
@@ -374,12 +565,39 @@ class TileColorTvActivity : AppCompatActivity() {
             } else {
                 listCard.strokeWidth = 0
             }
+            val listIconContainer = findViewById<FrameLayout>(R.id.tvPreviewListIconContainer)
+            val listTextColumn = findViewById<View>(R.id.tvPreviewListTextColumn)
+            val listLabel = findViewById<TextView>(R.id.tvPreviewListLabel)
+            val listCapacity = findViewById<TextView>(R.id.tvPreviewListCapacity)
             applyIconToContainer(
-                iconContainer = findViewById(R.id.tvPreviewListIconContainer),
+                iconContainer = listIconContainer,
                 icon          = findViewById(R.id.tvPreviewListIcon),
-                label         = findViewById(R.id.tvPreviewListLabel),
-                capacity      = findViewById(R.id.tvPreviewListCapacity)
+                label         = listLabel,
+                capacity      = listCapacity
             )
+            TileAppearanceHelper.applyRadii(
+                context = this,
+                card = listCard,
+                iconContainer = listIconContainer,
+                config = previewConfig,
+                isTv = true,
+                defaultCardRadiusPx = defaultListCardRadiusPx,
+                defaultIconBgRes = R.drawable.bg_icon_circle_accent
+            )
+            if (listLabel != null && listCapacity != null) {
+                TileAppearanceHelper.applyListReflow(
+                    iconContainer = listIconContainer,
+                    textColumn = listTextColumn,
+                    label = listLabel,
+                    capacity = listCapacity,
+                    hasProgressOrTrailing = false,
+                    config = previewConfig,
+                    defaultTitle = defaultTileLabel,
+                    defaultSubtitle = defaultTileSubtitle,
+                    subtitleTopMarginDp = 2,
+                    isTv = false // preview list uses LinearLayout row + textColumn
+                )
+            }
         }
     }
 
@@ -390,14 +608,6 @@ class TileColorTvActivity : AppCompatActivity() {
         capacity:      TextView?
     ) {
         applyIconToView(icon)
-        if (iconBgColor != Color.TRANSPARENT) {
-            val d = GradientDrawable()
-            d.shape = GradientDrawable.OVAL
-            d.setColor(iconBgColor)
-            iconContainer?.background = d
-        } else {
-            iconContainer?.setBackgroundResource(R.drawable.bg_icon_circle_accent)
-        }
         if (iconColor != Color.TRANSPARENT) icon?.setColorFilter(iconColor)
         else icon?.clearColorFilter()
 
@@ -432,30 +642,48 @@ class TileColorTvActivity : AppCompatActivity() {
     // ── Result helpers ────────────────────────────────────────────────────
 
     private fun buildConfig() = TileColorConfig(
-        ringColor   = ringColor,
-        iconColor   = iconColor,
-        iconBgColor = iconBgColor,
-        tileBgColor = tileBgColor,
-        labelColor  = labelColor
+        ringColor          = ringColor,
+        iconColor          = iconColor,
+        iconBgColor        = iconBgColor,
+        tileBgColor        = tileBgColor,
+        labelColor         = labelColor,
+        showTitle          = showTitle,
+        showSubtitle       = showSubtitle,
+        customTitle        = customTitle.trim(),
+        customSubtitle     = customSubtitle.trim(),
+        tileCornerRadiusDp = tileCornerRadiusDp,
+        iconCornerRadiusDp = iconCornerRadiusDp
     )
 
     private fun buildResultIntent(): Intent = Intent().apply {
-        putExtra(RESULT_RING_COLOR,   ringColor)
-        putExtra(RESULT_ICON_COLOR,   iconColor)
-        putExtra(RESULT_ICON_BG,      iconBgColor)
-        putExtra(RESULT_TILE_BG,      tileBgColor)
-        putExtra(RESULT_LABEL_COLOR,  labelColor)
+        putExtra(RESULT_RING_COLOR,      ringColor)
+        putExtra(RESULT_ICON_COLOR,      iconColor)
+        putExtra(RESULT_ICON_BG,         iconBgColor)
+        putExtra(RESULT_TILE_BG,         tileBgColor)
+        putExtra(RESULT_LABEL_COLOR,     labelColor)
+        putExtra(RESULT_SHOW_TITLE,      showTitle)
+        putExtra(RESULT_SHOW_SUBTITLE,   showSubtitle)
+        putExtra(RESULT_CUSTOM_TITLE,    customTitle.trim())
+        putExtra(RESULT_CUSTOM_SUBTITLE, customSubtitle.trim())
+        putExtra(RESULT_TILE_RADIUS_DP,  tileCornerRadiusDp)
+        putExtra(RESULT_ICON_RADIUS_DP,  iconCornerRadiusDp)
     }
 
     // ── Companion ─────────────────────────────────────────────────────────
 
     companion object {
-        const val EXTRA_IS_LIST_VIEW  = "is_list_view"
-        const val RESULT_RING_COLOR   = "ring_color"
-        const val RESULT_ICON_COLOR   = "icon_color"
-        const val RESULT_ICON_BG      = "icon_bg"
-        const val RESULT_TILE_BG      = "tile_bg"
-        const val RESULT_LABEL_COLOR  = "label_color"
+        const val EXTRA_IS_LIST_VIEW     = "is_list_view"
+        const val RESULT_RING_COLOR      = "ring_color"
+        const val RESULT_ICON_COLOR      = "icon_color"
+        const val RESULT_ICON_BG         = "icon_bg"
+        const val RESULT_TILE_BG         = "tile_bg"
+        const val RESULT_LABEL_COLOR     = "label_color"
+        const val RESULT_SHOW_TITLE      = "show_title"
+        const val RESULT_SHOW_SUBTITLE   = "show_subtitle"
+        const val RESULT_CUSTOM_TITLE    = "custom_title"
+        const val RESULT_CUSTOM_SUBTITLE = "custom_subtitle"
+        const val RESULT_TILE_RADIUS_DP  = "tile_radius_dp"
+        const val RESULT_ICON_RADIUS_DP  = "icon_radius_dp"
 
         val BUILTIN_ICONS = intArrayOf(
             R.drawable.ic_folder,

@@ -148,8 +148,11 @@ class TileCopyTvActivity : AppCompatActivity() {
     }
 
     private fun commitCopy(targetIds: List<String>, sourceConf: TileColorConfig) {
+        val existingMap = TileColorManager.loadTileColors(this)
         targetIds.forEach { id ->
-            TileColorManager.saveTileColor(this, id, sourceConf)
+            val target = existingMap[id] ?: TileColorConfig()
+            val merged = TileAppearanceHelper.mergeStyleOnly(target, sourceConf)
+            TileColorManager.saveTileColor(this, id, merged)
         }
         setResult(Activity.RESULT_OK)
         finish()

@@ -4890,6 +4890,66 @@ Välj Icon File
 Ikonuppsättning.
 </string>
 
+    <!-- Tile Title, Subtitle & Corner Radius Customization -->
+    <string name="tile_custom_title_subtitle_section">
+Titel &amp; undertext
+</string>
+    <string name="tile_show_title">
+Visa titel
+</string>
+    <string name="tile_show_subtitle">
+Visa undertext
+</string>
+    <string name="tile_custom_title_label">
+Anpassad titel
+</string>
+    <string name="tile_custom_title_hint">
+Lämna tomt som standard
+</string>
+    <string name="tile_custom_subtitle_label">
+Anpassad undertext
+</string>
+    <string name="tile_custom_subtitle_hint">
+Lämna tomt som standard
+</string>
+    <string name="tile_edit_title">
+Redigera titel
+</string>
+    <string name="tile_edit_subtitle">
+Redigera undertext
+</string>
+    <string name="tile_corner_radius_section">
+Hörnradie
+</string>
+    <string name="tile_card_corner_radius">
+Kakel Card Radie
+</string>
+    <string name="tile_icon_corner_radius">
+Ikon Bakgrund Radie
+</string>
+    <string name="tile_corner_radius_default">Default</string>
+    <string name="tile_corner_radius_dp">
+%1$d dp
+</string>
+    <string name="tile_custom_text_default">
+Använder standard
+</string>
+    <string name="tile_custom_text_reset">
+Använd standard
+</string>
+    <string name="tile_custom_text_save">
+Spara
+</string>
+    <string name="tile_radius_decrease_cd">
+Minska radien
+</string>
+    <string name="tile_radius_increase_cd">
+Öka radien
+</string>
+    <string name="tile_radius_reset_cd">
+Återställ radie till standard
+</string>
+
     <!-- Storage Indexer -->
     <string name="storage_indexer_title">
 Förvaringsindexerare

@@ -4906,6 +4906,66 @@ UFMカラーコード
 アイコンを設定しました。
 </string>
 
+    <!-- Tile Title, Subtitle & Corner Radius Customization -->
+    <string name="tile_custom_title_subtitle_section">
+タイトルとサブタイトル
+</string>
+    <string name="tile_show_title">
+タイトルを表示
+</string>
+    <string name="tile_show_subtitle">
+字幕を表示する
+</string>
+    <string name="tile_custom_title_label">
+カスタムタイトル
+</string>
+    <string name="tile_custom_title_hint">
+デフォルトでは空白のままにしておきます
+</string>
+    <string name="tile_custom_subtitle_label">
+カスタム字幕
+</string>
+    <string name="tile_custom_subtitle_hint">
+デフォルトでは空白のままにしておきます
+</string>
+    <string name="tile_edit_title">
+タイトルの編集
+</string>
+    <string name="tile_edit_subtitle">
+字幕の編集
+</string>
+    <string name="tile_corner_radius_section">
+コーナー半径
+</string>
+    <string name="tile_card_corner_radius">
+タイルカードの半径
+</string>
+    <string name="tile_icon_corner_radius">
+アイコンの背景の半径
+</string>
+    <string name="tile_corner_radius_default">Default</string>
+    <string name="tile_corner_radius_dp">
+%1$d dp
+</string>
+    <string name="tile_custom_text_default">
+デフォルトの使用
+</string>
+    <string name="tile_custom_text_reset">
+デフォルトを使用
+</string>
+    <string name="tile_custom_text_save">
+保存
+</string>
+    <string name="tile_radius_decrease_cd">
+半径を小さくする
+</string>
+    <string name="tile_radius_increase_cd">
+半径を大きくする
+</string>
+    <string name="tile_radius_reset_cd">
+半径をデフォルトにリセット
+</string>
+
     <!-- Storage Indexer -->
     <string name="storage_indexer_title">
 ストレージインデクサー
