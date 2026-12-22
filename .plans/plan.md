@@ -1,149 +1,94 @@
-# Implementation Plan: Android TV Image Viewer Full-Screen UX & Video Thumbnail Title Reliability
+# Implementation Plan: Android TV Media Manager Edit Mode Toolbar Overlap Fix
 
 ## Goals
-Satisfy every success criterion in [.plans/spec.md](file:///F:/Share/UFM/.plans/spec.md):
-- Full-screen edge-to-edge image viewing on Android TV with translucent overlay controls hidden by default (and system bars hidden in clean mode).
-- Direct D-pad **Left / Right** flipping between sibling images in the same folder when in clean full-screen mode (and not zoomed/editing).
-- Clean-screen zoom & pan on TV with no persistent magnifying-glass icon or control bar stuck on-screen.
-- Consistently visible, high-contrast video thumbnail titles in TV grid views across both **below-thumbnail** and **overlay** modes, day/night resource configs, D-pad focus changes, and view recycling.
-- Strict Android TV 3-state compliance (Focused yellow fill + dark text/icons, Selected/Checked unfocused accent surface + 2dp accent border + white text/icons, Unfocused frosted glass + visible outline + crisp white text/icons; Colorblind Palette aware).
-- Zero regressions on mobile image viewer or mobile grid views.
+Satisfy all requirements in `.plans/spec.md` for Android TV Media Manager edit (selection) mode:
+- Entering edit mode on Android TV hides the normal header bar (`headerLayout`), category chips (`chipImages`, `chipVideos`, `chipAudio`), and view tabs (`tabMediaItems`, `tabMediaAlbums`), leaving only the 72dp selection toolbar (`layoutSelectionBar`) at the top with zero visual overlap.
+- Media content (`recyclerItems`, `recyclerAlbums`, `recyclerDrillDown`, `layoutEmpty`) begins cleanly below the selection toolbar (or below `layoutSearchRow` if search is open) with no clipping, overlap, or phantom spacing.
+- Exiting edit mode restores `headerLayout` and restores `layoutControls` only when not inside an album drill-down (`activeAlbumFolderPath == null`), preserving active category/tab selections and search state.
+- Hidden controls are unreachable via D-pad or accessibility during edit mode, and all selection/normal-mode controls remain compliant with the Android TV Focus, Selected/Checked, and Unfocused Readability standards.
+- Mobile Media Manager behavior remains completely unchanged.
 
 ## Architecture Overview
-1. **Overlay Layout Pattern (matching `SlideShowActivity`):** Convert `activity_image_viewer_tv.xml` from a vertical `LinearLayout` into a `FrameLayout` where `viewPager` fills `match_parent × match_parent`, while `layoutTvHeader` floats at `top` and a new `layoutTvBottomOverlay` (wrapping the draw/text style bars and `scrollTvControlBar`) floats at `bottom`. Both overlays start `gone`.
-2. **Pure-Kotlin TV Key Routing Policy (`TvImageKeyPolicy`):** Extract D-pad & Back routing decisions into a pure-Kotlin object with zero Android framework or `android.util.Log` imports so every state transition (clean/controls/zoomed/edge/edit mode) is unit-testable under plain JUnit 4.
-3. **Auto-Hide Reuse:** Reuse the existing [ControlsTimeoutManager.kt](file:///F:/Share/UFM/app/src/main/java/za/kilowatch/ultimatefilemanager/settings/ControlsTimeoutManager.kt) (`loadDurationMs(context)`) and `WindowInsetsControllerCompat` (`BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE`) so UFM Viewer matches `SlideShowActivity` behavior and respects the user's configured controls auto-hide duration.
-4. **Zoom-Pan Edge Coordination:** Add a lightweight `canPanHorizontally(dx)` delegate to [ImageZoomGestureController.kt](file:///F:/Share/UFM/app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ImageZoomGestureController.kt) backed by existing `ImageZoomMath.canConsumeHorizontalPan(...)`.
-5. **TV Grid Title Reliability:**
-   - Fix `FileNameDisplayHelper.applyFileNameDisplay(...)` so TV grid items (`isTv && isGrid`) use safe multi-line wrapping with `scrollX = 0` and marquee disabled (instead of entering the `isTv` single-line horizontal-scroll branch before checking `isGrid`).
-   - Add a dedicated dark bottom gradient scrim (`gradient_bottom_shadow_tv.xml`) and enforce explicit visible white text on TV overlay cards (`isTv && !isBelow`) so titles stay legible regardless of day/night config or thumbnail brightness.
-   - Remove the asymmetric `if (isTv) return` inside `FileAdapter.applyGridTextColor(...)` and explicitly reset `txtName.visibility = View.VISIBLE` in both `FileAdapter` and `NetworkFileAdapter`.
+The overlap bug has two cooperating causes in the Android TV layout and controller:
+1. **Missing ConstraintLayout `Barrier` in `activity_media_gallery_tv.xml`:**
+   - `layoutSearchRow` is constrained to `app:layout_constraintTop_toBottomOf="@id/headerLayout"`.
+   - `layoutSelectionBar` (included from `view_tv_selection_header.xml`) is anchored independently to `parent` top with a translucent glass background (`@drawable/bg_tv_selection_header`, `#24FFFFFF`).
+   - When `MediaGalleryActivity.updateEditModeUI()` sets `layoutHeaderNormal.visibility = View.GONE` (which maps to `headerLayout` on TV), `headerLayout` collapses to height `0dp` at `y=0`. ConstraintLayout then pulls `layoutSearchRow` (gone) and `layoutControls` straight up to `y=0` — directly underneath `layoutSelectionBar`.
+   - **Fix:** Mirror the proven `Barrier` pattern already used in `app/src/main/res/layout/activity_file_browser_tv.xml` (lines 157–169):
+     - Add `barrier_top_bar` referencing `headerLayout,layoutSelectionBar` (bottom).
+     - Add `barrier_header` referencing `headerLayout,layoutSelectionBar,layoutSearchRow` (bottom).
+     - Constrain `layoutSearchRow` top to `barrier_top_bar` bottom.
+     - Constrain `layoutControls` and `recyclerDrillDown` top to `barrier_header` bottom.
+     - Keep `recyclerItems`, `recyclerAlbums`, and `layoutEmpty` constrained top to `layoutControls` bottom (when `layoutControls` is `GONE`, its bottom collapses cleanly to `barrier_header` bottom).
+2. **`layoutControls` stays visible during edit mode on TV in `MediaGalleryActivity.kt`:**
+   - `updateEditModeUI()` currently only toggles `layoutHeaderNormal` and `layoutHeaderSelection`.
+   - **Fix:** In `updateEditModeUI()`, when `isTv` is `true`, set:
+     ```kotlin
+     layoutControls.visibility = if (!active && activeAlbumFolderPath == null) View.VISIBLE else View.GONE
+     ```
+     Because `View.GONE` removes the view from layout, D-pad focus traversal, and screen-reader accessibility trees, category chips and view tabs are fully hidden and unfocusable during edit mode, and automatically restored when edit mode exits outside album drill-down.
 
-> **Resource Flavour Sweep:** Verified all source sets under `app/src/*/res/`. No `foss/` or `tv/` overrides exist for `activity_image_viewer_tv.xml`, `item_file_grid.xml`, `item_file_grid_overlay.xml`, `gradient_bottom_shadow.xml`, or `selector_tv_card.xml` — all live solely in `app/src/main/res/`.
+### Search Row Decision (FR-05)
+Keeping `layoutSearchRow` anchored below `barrier_top_bar` means if search is open when entering edit mode, it sits cleanly below `layoutSelectionBar` with zero overlap and preserves the user's filter query and visible search context without introducing extra state flags to hide/restore search.
+
+### Focus Transition Handling (NFR-02 / D-pad UX)
+Track `private var wasTvSelectionActive = false` (or check `layoutHeaderSelection.visibility == View.VISIBLE` prior to updating) inside `updateEditModeUI()`:
+- On TV transition `false -> true`: if focus is currently on a view that is about to become `GONE` (inside `headerLayout` or `layoutControls`), move focus cleanly to `btnCloseSelection` (or `btnSelectAll`) so D-pad focus never drops to nothing.
+- On TV transition `true -> false`: if focus is currently inside `layoutSelectionBar`, restore focus to `btnSelectMode` (if visible/focusable) so the user lands back on a predictable control.
+- Do not touch focus when `active` did not change (e.g., toggling individual items in edit mode).
 
 ## Files to Create
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/TvImageKeyPolicy.kt` — Pure-Kotlin TV key & Back decision logic
-- **What:** Encapsulates D-pad Left/Right/Up/Down/Center/Menu and Back key decisions for TV image viewing.
-- **Key details:** Zero Android imports (no `android.util.Log`). Exposes:
-  - `enum class TvViewMode { NORMAL, ZOOM, PAN }`
-  - `enum class TvKeyAction { PASS_TO_SUPER, SHOW_CONTROLS, HIDE_CONTROLS, ENTER_PAN_MODE, ENTER_ZOOM_MODE, NAV_PREV, NAV_NEXT, PAN_LEFT, PAN_RIGHT, PAN_UP, PAN_DOWN, ZOOM_IN, ZOOM_OUT, RESET_AND_EXIT_ZOOM, HANDLE_EDIT_BACK, FINISH }`
-  - `fun resolveKeyAction(key: TvKey, viewMode: TvViewMode, controlsVisible: Boolean, isEditMode: Boolean): TvKeyAction`
-  - `fun resolveBackAction(viewMode: TvViewMode, controlsVisible: Boolean, isEditMode: Boolean): TvKeyAction`
-  - Precedence rules:
-    - When `isEditMode == true`: all D-pad keys return `PASS_TO_SUPER` (controls stay visible, no accidental page flip); Back returns `HANDLE_EDIT_BACK`.
-    - When `controlsVisible == true`: D-pad keys return `PASS_TO_SUPER` (caller resets auto-hide timer); Back returns `HIDE_CONTROLS`.
-    - When `controlsVisible == false` and `!isEditMode`:
-      - `viewMode == NORMAL`: `LEFT` → `NAV_PREV`, `RIGHT` → `NAV_NEXT`, `CENTER`/`ENTER`/`MENU` → `SHOW_CONTROLS`, `UP`/`DOWN` → `PASS_TO_SUPER`, `BACK` → `FINISH`.
-      - `viewMode == ZOOM`: `UP` → `ZOOM_IN`, `DOWN` → `ZOOM_OUT`, `CENTER`/`ENTER` → `ENTER_PAN_MODE`, `MENU` → `SHOW_CONTROLS`, `LEFT`/`RIGHT` → `PASS_TO_SUPER` (consumed, no flip), `BACK` → `RESET_AND_EXIT_ZOOM`.
-      - `viewMode == PAN`: `LEFT` → `PAN_LEFT`, `RIGHT` → `PAN_RIGHT`, `UP` → `PAN_UP`, `DOWN` → `PAN_DOWN`, `CENTER`/`ENTER` → `ENTER_ZOOM_MODE`, `MENU` → `SHOW_CONTROLS`, `BACK` → `ENTER_ZOOM_MODE`.
-
-### `app/src/main/res/drawable/gradient_bottom_shadow_tv.xml` — Always-dark scrim for TV grid overlay titles
-- **What:** Rectangle gradient from `#E6000000` (bottom, `angle="90"`) to `@android:color/transparent` (top).
-- **Key details:** Guarantees high-contrast readability behind `#FFFFFFFF` video titles on TV even if day theme resources are active.
-
-### `app/src/test/java/za/kilowatch/ultimatefilemanager/viewer/TvImageKeyPolicyTest.kt` — Plain JUnit 4 unit tests
-- **What:** Tests every state branch in `TvImageKeyPolicy` (clean+fit, clean+zoomed center, clean+zoomed at left/right edges, controls visible, edit mode active, Back precedence ladder).
+None.
 
 ## Files to Modify
-
-### `app/src/main/res/layout/activity_image_viewer_tv.xml` — Full-screen FrameLayout with overlay header & bottom controls
-- **What:** Replace vertical `LinearLayout` root with `FrameLayout` matching `activity_slideshow_tv.xml`.
+### `app/src/main/res/layout/activity_media_gallery_tv.xml`
+- **What:** Introduce top-bar and header ConstraintLayout barriers matching `activity_file_browser_tv.xml` so `layoutSearchRow`, `layoutControls`, and `recyclerDrillDown` never collapse behind `layoutSelectionBar`.
 - **Key details:**
-  - `viewPager`: `match_parent × match_parent`, `android:focusable="false"`.
-  - `layoutTvHeader`: `android:layout_gravity="top"`, `android:visibility="gone"`, translucent `#99000000`, `elevation="4dp"`, keeping existing `selector_tv_media_btn` + `@color/tv_button_text_selector` 3-state styling.
-  - New `LinearLayout` (`@+id/layoutTvBottomOverlay`): `android:layout_gravity="bottom"`, vertical, `android:visibility="gone"`, `elevation="4dp"`, containing:
-    - `@layout/layout_draw_style_bar_tv`
-    - `@layout/layout_text_style_bar_tv`
-    - `HorizontalScrollView` (`@+id/scrollTvControlBar`, `background="#CC000000"`) wrapping `tvControlBar`.
-  - All existing button IDs remain unchanged so Kotlin bindings stay clean.
-  - Audit every button in `layoutTvHeader` and `tvControlBar` to confirm 3-state drawable + `@color/tv_button_text_selector` (no static dark/grey unfocused text).
+  - After the `<include layout="@layout/view_tv_selection_header" ... />` (lines 109–116), add:
+    - `androidx.constraintlayout.widget.Barrier` with `android:id="@+id/barrier_top_bar"`, `app:barrierDirection="bottom"`, `app:constraint_referenced_ids="headerLayout,layoutSelectionBar"`.
+    - `androidx.constraintlayout.widget.Barrier` with `android:id="@+id/barrier_header"`, `app:barrierDirection="bottom"`, `app:constraint_referenced_ids="headerLayout,layoutSelectionBar,layoutSearchRow"`.
+  - Change `layoutSearchRow` (line 127): `app:layout_constraintTop_toBottomOf="@id/headerLayout"` → `app:layout_constraintTop_toBottomOf="@id/barrier_top_bar"`.
+  - Change `layoutControls` (line 168): `app:layout_constraintTop_toBottomOf="@id/layoutSearchRow"` → `app:layout_constraintTop_toBottomOf="@id/barrier_header"`.
+  - Change `recyclerDrillDown` (line 280): `app:layout_constraintTop_toBottomOf="@id/layoutSearchRow"` → `app:layout_constraintTop_toBottomOf="@id/barrier_header"`.
+  - `recyclerItems` (line 248), `recyclerAlbums` (line 264), and `layoutEmpty` (line 338) remain `app:layout_constraintTop_toBottomOf="@id/layoutControls"`.
+- **Flavour check:** Confirmed no override exists in `app/src/foss/res/` or `app/src/tv/res/` for `activity_media_gallery_tv.xml` or `view_tv_selection_header.xml`.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ImageZoomGestureController.kt` — Expose horizontal edge check
-- **What:** Add `fun canPanHorizontally(dx: Float): Boolean` delegating to `ImageZoomMath.canConsumeHorizontalPan(transform, dx, imageView.width.toFloat(), imageWidth, imageHeight)`.
-- **Key details:** Read-only, no side effects, keeps all edge math inside `ImageZoomMath`.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ImageViewerActivity.kt` — Clean mode, auto-hide, D-pad flipping & clean zoom/pan
-- **What:** Wire `TvImageKeyPolicy`, overlay visibility toggle, auto-hide timer, system bar hiding, sibling flipping, and zoom reset on TV.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/media/MediaGalleryActivity.kt`
+- **What:** Hide `layoutControls` while edit mode is active on TV and restore it cleanly on exit when not in album drill-down; handle D-pad focus transitions when entering/exiting edit mode on TV.
 - **Key details:**
-  - Add fields: `controlsVisible`, `layoutTvHeader: View?`, `layoutTvBottomOverlay: View?`, `tvHandler = Handler(Looper.getMainLooper())`, `hideControlsRunnable = Runnable { hideControls() }`.
-  - In `setupTvControls()`:
-    - Call `showControls()` and `resetHideTimer()` on open so the header and controls appear briefly and auto-hide into clean full-screen mode after `ControlsTimeoutManager.loadDurationMs(this)`.
-    - Clicking the **Zoom** icon (`btnZoomIn`) hides all controls immediately (`hideControls()`), sets `tvViewMode = TvViewMode.ZOOM`, optionally applies an initial zoom step if currently at default fit, and shows the transient auto-fading hint pill `@string/tv_zoom_mode_hint`.
-    - Pressing **OK/Center** toggles cleanly between `TvViewMode.ZOOM` (Up/Down zoom, showing `@string/tv_zoom_mode_hint`) and `TvViewMode.PAN` (4-way clamped D-pad pan, showing `@string/tv_pan_mode_hint`) with zero persistent icons.
-    - Wrap all other control button click listeners to call `resetHideTimer()`.
-    - Ensure `btnEditMode`, `btnDrawToggle`, `btnCropToggle`, `btnTextToggle` keep controls visible and cancel the auto-hide timer while `editState.isEditMode` is true.
-  - Add `showControls()`, `hideControls()`, `resetHideTimer()` (using `ControlsTimeoutManager.loadDurationMs(this)`), `navigatePrev()`, `navigateNext()`.
-  - Override `onKeyDown(keyCode: Int, event: KeyEvent?): Boolean` (TV only):
-    - Map Android `KeyEvent` codes to `TvImageKeyPolicy.TvKey`.
-    - Dispatch `TvKeyAction` using `panStep = 80f`, `zoomIn = 1.25f`.
-    - When `controlsVisible == true`, call `resetHideTimer()` on any D-pad key press.
-  - Update `handleBackRequest()`:
-    - On TV when `!editState.isEditMode`, consult `TvImageKeyPolicy.resolveBackAction(controlsVisible, false, isZoomedIn)`: dismiss controls first, then reset zoom, then finish.
-  - In `updateHeaderForPosition(position)`:
-    - When moving to a new page, reset the previous/active holder's zoom controller to fit so zoom never carries over unexpectedly.
-  - In `exitEditMode()`:
-    - Restart `resetHideTimer()` so controls auto-hide again once editing finishes.
-  - In `onPause()` and `onDestroy()`: remove `hideControlsRunnable` callbacks.
-  - Guard `layoutTvHeader` / `layoutTvBottomOverlay` padding in `WindowInsetsCompat` listener so overlays remain nicely inset when shown without shifting the full-screen `viewPager`.
+  - In `updateEditModeUI()` (lines 1204–1266):
+    - Capture `val wasSelectionVisible = layoutHeaderSelection.visibility == View.VISIBLE` before updating visibility.
+    - When `isTv`:
+      - Set `layoutControls.visibility = if (!active && activeAlbumFolderPath == null) View.VISIBLE else View.GONE`.
+      - When `active && !wasSelectionVisible`: if `currentFocus` is inside `layoutHeaderNormal` or `layoutControls` (or null), post focus request to `btnSelectAll` (if visible) or `btnCloseSelection`.
+      - When `!active && wasSelectionVisible`: if `currentFocus` is inside `layoutHeaderSelection` (or null), post focus request to `btnSelectMode` (if non-null and visible).
+  - Mobile branch (`!isTv`) is completely untouched.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/FileNameDisplayHelper.kt` — Safe wrapping for TV grid items
-- **What:** Handle `isTv && isGrid` before the general `isTv` branch inside `applyFileNameDisplay(...)`.
-- **Key details:**
-  - When `isTv && isGrid`: cancel any active marquee (`ScrollingTextHelper.cancelScrolling(textView)`), set `setHorizontallyScrolling(false)`, reset `scrollX = 0`, apply `maxLines` (`1` for truncate/truncate-middle, `3` for multiline-3/unlimited, `2` default), `TextUtils.TruncateAt.MIDDLE` or `END`, `BREAK_STRATEGY_SIMPLE`, and `formatForWrapping(displayName)`.
-  - Preserves existing behavior for TV **list** items (`isTv && !isGrid`) and all mobile views.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileAdapter.kt` — TV grid title visibility, scrim & color consistency
-- **What:** Fix TV grid title binding and focus/blur updates for both below-thumbnail and overlay modes.
-- **Key details:**
-  - During bind for `isGrid`: explicitly set `txtName.visibility = View.VISIBLE` and reset `txtName.alpha = 1f`.
-  - In `applyGridTextColor(file)`: remove early `if (isTv) return` so TV grid items properly refresh their title color on blur/recycle.
-  - In `updateTextColorForDrawable(...)`: when `isTv && isGrid && !GridTextPositionPreferenceManager.isBelow(context)`, use `android.graphics.Color.WHITE` and ensure `txtName.setBackgroundResource(R.drawable.gradient_bottom_shadow_tv)`; when `isTv && isGrid && isBelow`, use `R.color.tv_text_primary` (or high-contrast color matching card background — verify day/night TV card surface during implementation).
-  - Ensure `txtName` retains readable color when focused and unfocused in TV grid mode (and does not leak clipboard colors after recycling).
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkFileAdapter.kt` — Mirror TV grid title fix for network/cloud browsers
-- **What:** Apply the same TV grid title visibility, scrim, and color consistency rules as `FileAdapter.kt`.
-- **Key details:**
-  - Explicitly set `txtName.visibility = View.VISIBLE` and `txtName.alpha = 1f` for grid items.
-  - In `updateTextColorForDrawable(...)`: use white text + `gradient_bottom_shadow_tv` in TV overlay mode (`isTv && isGrid && !isBelow`).
-  - Keep `FileNameDisplayHelper.applyFileNameDisplay(...)` consistent with `FileAdapter.kt`.
-
-### `app/src/main/res/layout/item_file_grid_overlay.xml` — Ensure title renders above thumbnail frame
-- **What:** Add `android:elevation="2dp"` (or ensure stacking order places `txtFileName` above `frameIcon` and badges without clipping).
-- **Key details:** Keeps existing mobile appearance unchanged while preventing any child surface from drawing over `txtFileName`.
+### Verification of Existing TV Selection Header Styling (`view_tv_selection_header.xml`)
+- Already uses `selector_tv_icon_btn` / `selector_tv_button` / `selector_tv_button_danger` and `tv_button_text_selector` / white text+icon on danger button, with `wireTvIconFocusTint(btnCloseSelection)` called in `MediaGalleryActivity.kt:348`. No edits required unless visual inspection during testing reveals any contrast or Colorblind Palette gap.
 
 ## Data Model
-No database, schema, or SharedPreferences changes required. Reuses `ControlsTimeoutManager` and `GridTextPositionPreferenceManager` as-is.
+None. No new SharedPreferences, database columns, or intent extras.
 
 ## Dependencies
-None — no new third-party dependencies.
+None. Uses existing `androidx.constraintlayout.widget.Barrier` already in the project and used in `activity_file_browser_tv.xml`.
 
 ## Test Plan
-### Automated
-1. Run plain JUnit 4 unit tests:
-   `./gradlew testMobileGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.viewer.TvImageKeyPolicyTest"`
-   - Covers: clean+fit Left/Right → `NAV_PREV`/`NAV_NEXT`; clean+fit Up → `ZOOM_IN`; clean+fit Center/Enter/Menu → `SHOW_CONTROLS`; clean+zoomed panning vs edge flip; controls visible → `PASS_TO_SUPER`; edit mode → `PASS_TO_SUPER` and `HANDLE_EDIT_BACK`; Back ladder (`HIDE_CONTROLS` → `RESET_ZOOM` → `FINISH`).
-2. Compile check:
-   `./gradlew assembleMobileGoogleDebug`
-
-### Manual Verification (Android TV / Onn 4K Pro)
-1. **Clean full-screen entry:** Open an image in UFM Viewer on TV → image fills the entire screen edge-to-edge with header, bottom icon bar, and system bars hidden.
-2. **Overlay toggle & auto-hide:** Press `OK/Center` → header + bottom controls appear with focus; wait for configured timeout → controls auto-hide back to clean mode. Press `Back` while controls visible → hides controls without exiting.
-3. **D-pad Left/Right flipping:** In clean mode at default fit, press Right/Left repeatedly → flips directly through sibling images; header title/info stays synced when revealed; single-image folder does not crash.
-4. **Clean-screen zoom & pan:** In clean mode, press `Up` → zooms in with zero magnifying-glass icons on-screen. Use `Left/Right/Up/Down` to pan; hitting left/right edge flips cleanly (or stays clamped). Press `Back` → returns to fit; press `Back` again → exits. Also zoom via controls, wait for auto-hide → zoom persists cleanly without icons.
-5. **Edit mode safety:** Show controls → enter Edit mode → confirm controls do NOT auto-hide and `Left/Right` does NOT accidentally switch images.
-6. **TV 3-state compliance:** Inspect every button in `layoutTvHeader` and `tvControlBar` — yellow fill + dark icon/text when focused, accent surface + 2dp accent border when active/selected (unfocused), frosted glass + visible border + crisp white icon/text when unfocused.
-7. **Video thumbnail titles (TV grid):** Test Local and Network folders with many videos in both **Below** and **Overlay** grid modes, including very long filenames, bright/dark thumbnails, corrupt/placeholder thumbnails, fast scrolling/recycling, and D-pad focus changes → every video title remains visible and readable.
-8. **Mobile regression check:** Confirm pinch-zoom, double-tap, horizontal swipe, edit tools, and mobile grid views remain unchanged.
+1. **Build Verification:** Run the Google mobile debug Gradle build (`./gradlew :app:assembleGoogleMobileDebug` or project's standard TV/debug variant) to verify XML resource compilation and Kotlin compilation succeed cleanly.
+2. **TV Manual Verification (on Android TV / emulator):**
+   - **FR-01 / FR-02 (Images, Videos, Audio):** Enter edit mode via header `btnSelectMode` and via long-press on an item. Verify `headerLayout`, `chipImages`, `chipVideos`, `chipAudio`, `tabMediaItems`, `tabMediaAlbums` are all hidden, only `layoutSelectionBar` is visible at the top, zero text/icon overlap occurs, and the first row of items starts cleanly below the 72dp selection bar.
+   - **FR-01 / FR-02 (Albums tab):** Switch to Albums tab, enter edit mode. Verify identical clean layout with zero overlap.
+   - **FR-03 (Exit & Restore):** Exit edit mode via `X` (`btnCloseSelection`), remote `Back`, deselecting the last item, and completing a Copy/Move/Delete action. Verify `headerLayout` and `layoutControls` reappear with the previously active category chip and tab still selected.
+   - **FR-04 (Album Drill-Down):** Open an album, enter edit mode, then exit edit mode. Verify no overlap during edit mode and verify `layoutControls` remains hidden after exit while the album header returns.
+   - **FR-05 (Search Active):** Open search, enter a filter query, enter edit mode, then exit edit mode. Verify `layoutSearchRow` sits cleanly below `layoutSelectionBar` without overlapping it and the filter query remains intact.
+   - **FR-06 (TV Focus, Selection & Unfocused Readability):** Navigate across all visible selection toolbar actions (`X`, `Select All`, `Copy`, `Move`, `Rename`, `Delete`, `More`) and back into the list with D-pad; confirm yellow focus fill with dark text/icons when focused, crisp white text/icons on frosted glass when unfocused, accent surface + border on selected chips/tabs after exiting edit mode, and Colorblind Palette compatibility.
+   - **Edge Cases:** Single vs. multi-item selection (`Rename` visibility toggle), rapid enter/exit toggling, verifying hidden controls cannot receive D-pad focus.
+   - **Mobile Regression:** Verify Mobile Media Manager edit mode behavior is unchanged.
 
 ## Risks & Mitigations
-- **Risk:** `onKeyDown` intercepts Left/Right while focus is on a button inside an open overlay.
-  - **Mitigation:** `TvImageKeyPolicy` returns `PASS_TO_SUPER` whenever `controlsVisible == true` or `isEditMode == true`.
-- **Risk:** Auto-hide timer hides controls while the user is editing an image.
-  - **Mitigation:** `resetHideTimer()` is a no-op and `hideControls()` returns early whenever `editState.isEditMode` is true; callbacks are removed in `onPause()`/`onDestroy()`.
-- **Risk:** `ViewPager2` recycles or reuses zoomed `ImageView` transform when flipping images.
-  - **Mitigation:** Call `zoomController?.reset()` inside `updateHeaderForPosition(...)` when switching pages.
-- **Risk:** `item_file_grid.xml` below-thumbnail text uses `tv_text_primary` which resolves dark `#FF111827` in day `values/colors.xml` if a TV theme triggers day mode.
-  - **Mitigation:** During implementation verify the resolved `cardBackgroundColor` on TV grid cards and ensure text color matches card luminance explicitly (never dark text on dark glass).
-- **Risk:** Changing `FileAdapter` / `NetworkFileAdapter` affects mobile grid styling.
-  - **Mitigation:** Gate all new scrim and white-text overrides strictly behind `isTv`.
+- **Risk:** `ConstraintLayout` `Barrier` may include height of `GONE` views if `app:barrierAllowsGoneWidgets` is accidentally enabled.
+  - → **Mitigation:** Do not set `barrierAllowsGoneWidgets="true"` (default in ConstraintLayout is `true`, wait — actually when all referenced views except one are `GONE`, `Barrier` in `ConstraintLayout` tracks the bottom of the visible view at `72dp`; verified directly by the identical `barrier_top_bar` in `activity_file_browser_tv.xml` lines 157–162).
+- **Risk:** Calling `requestFocus()` synchronously inside `updateEditModeUI()` before the newly `VISIBLE` view has been laid out could fail to move focus.
+  - → **Mitigation:** Use `post { ... }` after guarding against `isFinishing || isDestroyed`, and only fire on actual state transitions (`active != wasSelectionVisible`).
+- **Risk:** Inside `updateEditModeUI()`, checking `currentFocus` descendant relationship could NPE if `currentFocus` is `null`.
+  - → **Mitigation:** Use a small null-safe helper `isViewInside(view: View?, ancestor: View): Boolean` walking `.parent`.

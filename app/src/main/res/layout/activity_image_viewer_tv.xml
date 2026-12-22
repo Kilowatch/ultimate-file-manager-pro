@@ -161,94 +161,6 @@
             android:paddingVertical="12dp">
 
             <LinearLayout
-                android:id="@+id/btnPanLeft"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:gravity="center"
-                android:contentDescription="@string/pan_left"
-                android:clickable="true"
-                android:focusable="true"
-                android:focusableInTouchMode="false"
-                android:background="@drawable/selector_tv_media_btn"
-                android:layout_marginEnd="8dp">
-
-                <ImageView
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
-                    android:src="@drawable/ic_arrow_back"
-                    android:importantForAccessibility="no"
-                    android:duplicateParentState="true"
-                    android:focusable="false"
-                    app:tint="@color/tv_button_text_selector" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/btnPanUp"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:gravity="center"
-                android:contentDescription="@string/pan_up"
-                android:clickable="true"
-                android:focusable="true"
-                android:focusableInTouchMode="false"
-                android:background="@drawable/selector_tv_media_btn"
-                android:layout_marginEnd="8dp">
-
-                <ImageView
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
-                    android:src="@drawable/ic_arrow_up"
-                    android:importantForAccessibility="no"
-                    android:duplicateParentState="true"
-                    android:focusable="false"
-                    app:tint="@color/tv_button_text_selector" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/btnPanDown"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:gravity="center"
-                android:contentDescription="@string/pan_down"
-                android:clickable="true"
-                android:focusable="true"
-                android:focusableInTouchMode="false"
-                android:background="@drawable/selector_tv_media_btn"
-                android:layout_marginEnd="8dp">
-
-                <ImageView
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
-                    android:src="@drawable/ic_arrow_down"
-                    android:importantForAccessibility="no"
-                    android:duplicateParentState="true"
-                    android:focusable="false"
-                    app:tint="@color/tv_button_text_selector" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/btnPanRight"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:gravity="center"
-                android:contentDescription="@string/pan_right"
-                android:clickable="true"
-                android:focusable="true"
-                android:focusableInTouchMode="false"
-                android:background="@drawable/selector_tv_media_btn"
-                android:layout_marginEnd="20dp">
-
-                <ImageView
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
-                    android:src="@drawable/ic_arrow_forward"
-                    android:importantForAccessibility="no"
-                    android:duplicateParentState="true"
-                    android:focusable="false"
-                    app:tint="@color/tv_button_text_selector" />
-            </LinearLayout>
-
-            <LinearLayout
                 android:id="@+id/btnZoomIn"
                 android:layout_width="60dp"
                 android:layout_height="60dp"
@@ -258,34 +170,12 @@
                 android:focusable="true"
                 android:focusableInTouchMode="false"
                 android:background="@drawable/selector_tv_media_btn"
-                android:layout_marginEnd="8dp">
-
-                <ImageView
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
-                    android:src="@drawable/ic_zoom_in"
-                    android:importantForAccessibility="no"
-                    android:duplicateParentState="true"
-                    android:focusable="false"
-                    app:tint="@color/tv_button_text_selector" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/btnZoomOut"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:gravity="center"
-                android:contentDescription="@string/zoom_out"
-                android:clickable="true"
-                android:focusable="true"
-                android:focusableInTouchMode="false"
-                android:background="@drawable/selector_tv_media_btn"
                 android:layout_marginEnd="20dp">
 
                 <ImageView
                     android:layout_width="26dp"
                     android:layout_height="26dp"
-                    android:src="@drawable/ic_zoom_out"
+                    android:src="@drawable/ic_zoom_in"
                     android:importantForAccessibility="no"
                     android:duplicateParentState="true"
                     android:focusable="false"

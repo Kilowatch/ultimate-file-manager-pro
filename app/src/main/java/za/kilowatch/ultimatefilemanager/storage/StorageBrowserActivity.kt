@@ -541,7 +541,27 @@ class StorageBrowserActivity : AppCompatActivity() {
             for (device in pairingManager.getAllPairedDevices()) {
                 if (device.isConnected) {
                     val iconRes = if (device.isTv) R.drawable.ic_remote_manage else R.drawable.ic_phone
-                    items.add(StorageItem(id = "tv_${device.deviceId}", label = device.name.ifEmpty { if (device.isTv) context.getString(R.string.connected_tv) else context.getString(R.string.connected_phone) }, iconRes = iconRes, totalBytes = 0, usedBytes = 0, mountPath = "tv://${device.deviceId}", isNetworkRoot = true))
+                    val deviceTypeLabel = if (device.isTv) context.getString(R.string.connected_tv) else context.getString(R.string.connected_phone)
+                    items.add(
+                        StorageItem(
+                            id = "tv_${device.deviceId}",
+                            label = device.name.ifEmpty { deviceTypeLabel },
+                            iconRes = iconRes,
+                            totalBytes = 0,
+                            usedBytes = 0,
+                            mountPath = "tv://${device.deviceId}",
+                            isNetworkRoot = true,
+                            subtitle = context.getString(R.string.devicetypelabel_u2022_devicelastip, deviceTypeLabel, device.lastIp),
+                            networkShare = za.kilowatch.ultimatefilemanager.network.NetworkShare(
+                                id = device.deviceId,
+                                name = device.name,
+                                type = za.kilowatch.ultimatefilemanager.network.ShareType.TV,
+                                host = device.lastIp,
+                                port = device.lastPort,
+                                readOnly = false
+                            )
+                        )
+                    )
                 }
             }
 

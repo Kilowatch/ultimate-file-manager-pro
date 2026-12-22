@@ -147,7 +147,11 @@ class ImageViewerActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.btnBack)?.setOnClickListener {
             if (isTv) resetHideTimer()
-            handleBackRequest()
+            if (editState.isEditMode) {
+                handleBackRequest()
+            } else {
+                finish()
+            }
         }
         findViewById<View>(R.id.btnInfo)?.setOnClickListener {
             if (isTv) resetHideTimer()
@@ -412,7 +416,7 @@ class ImageViewerActivity : AppCompatActivity() {
                     inTool -> btnEditToolDone.requestFocus()
                     inEdit -> btnDrawToggle.requestFocus()
                     editBtnVis == View.VISIBLE -> btnEditMode.requestFocus()
-                    else -> findViewById<View>(R.id.btnPanLeft)?.requestFocus()
+                    else -> findViewById<View>(R.id.btnZoomIn)?.requestFocus()
                         ?: findViewById<View>(R.id.btnBack)?.requestFocus()
                 }
             }
@@ -515,24 +519,6 @@ class ImageViewerActivity : AppCompatActivity() {
     }
 
     private fun setupTvControls() {
-        val zoomOut = 1f / TV_ZOOM_FACTOR
-
-        findViewById<View>(R.id.btnPanLeft)?.setOnClickListener {
-            resetHideTimer()
-            getActiveHolder()?.zoomController?.panBy(TV_PAN_STEP_PX, 0f)
-        }
-        findViewById<View>(R.id.btnPanRight)?.setOnClickListener {
-            resetHideTimer()
-            getActiveHolder()?.zoomController?.panBy(-TV_PAN_STEP_PX, 0f)
-        }
-        findViewById<View>(R.id.btnPanUp)?.setOnClickListener {
-            resetHideTimer()
-            getActiveHolder()?.zoomController?.panBy(0f, TV_PAN_STEP_PX)
-        }
-        findViewById<View>(R.id.btnPanDown)?.setOnClickListener {
-            resetHideTimer()
-            getActiveHolder()?.zoomController?.panBy(0f, -TV_PAN_STEP_PX)
-        }
         findViewById<View>(R.id.btnZoomIn)?.setOnClickListener {
             // Pressing Zoom icon hides all controls immediately and enters clean ZOOM mode
             val controller = getActiveHolder()?.zoomController
@@ -542,10 +528,6 @@ class ImageViewerActivity : AppCompatActivity() {
                 controller.zoomBy(TV_ZOOM_FACTOR)
             }
             showZoomHint(R.string.tv_zoom_mode_hint)
-        }
-        findViewById<View>(R.id.btnZoomOut)?.setOnClickListener {
-            resetHideTimer()
-            getActiveHolder()?.zoomController?.zoomBy(zoomOut)
         }
         btnRotateLeft?.setOnClickListener {
             resetHideTimer()
@@ -573,8 +555,23 @@ class ImageViewerActivity : AppCompatActivity() {
         btnEditToolDone.setOnClickListener { commitActiveToolSession() }
 
         // Show controls briefly on open, then auto-hide into clean full-screen mode
+        (viewPager.getChildAt(0) as? RecyclerView)?.apply {
+            isFocusable = false
+            isFocusableInTouchMode = false
+        }
+        viewPager.isFocusable = false
+        viewPager.isFocusableInTouchMode = false
         showControls()
-        findViewById<View>(R.id.btnZoomIn)?.requestFocus()
+    }
+
+    private fun isFocusInTvOverlays(): Boolean {
+        val focused = currentFocus ?: return false
+        var p: android.view.ViewParent? = focused.parent
+        while (p != null) {
+            if (p === layoutTvHeader || p === layoutTvBottomOverlay) return true
+            p = p.parent
+        }
+        return false
     }
 
     private fun showControls() {
@@ -585,9 +582,16 @@ class ImageViewerActivity : AppCompatActivity() {
         layoutTvBottomOverlay?.visibility = View.VISIBLE
         WindowCompat.getInsetsController(window, window.decorView)
             .show(WindowInsetsCompat.Type.systemBars())
-        if (currentFocus == null) {
-            findViewById<View>(R.id.btnZoomIn)?.requestFocus()
-                ?: findViewById<View>(R.id.btnPanLeft)?.requestFocus()
+        val target = findViewById<View>(R.id.btnZoomIn)?.takeIf { it.visibility == View.VISIBLE }
+            ?: findViewById<View>(R.id.btnRotateLeft)?.takeIf { it.visibility == View.VISIBLE }
+            ?: findViewById<View>(R.id.btnBack)
+        if (target != null && !isFocusInTvOverlays()) {
+            // Post so focus transfers reliably after overlays transition from GONE -> VISIBLE
+            target.post {
+                if (controlsVisible && !isFocusInTvOverlays()) {
+                    target.requestFocus()
+                }
+            }
         }
         resetHideTimer()
     }
@@ -596,6 +600,9 @@ class ImageViewerActivity : AppCompatActivity() {
         if (!isTv || editState.isEditMode) return
         tvHandler.removeCallbacks(hideControlsRunnable)
         controlsVisible = false
+        if (isFocusInTvOverlays()) {
+            currentFocus?.clearFocus()
+        }
         layoutTvHeader?.visibility = View.GONE
         layoutTvBottomOverlay?.visibility = View.GONE
         val controller = WindowCompat.getInsetsController(window, window.decorView)

@@ -1201,12 +1201,56 @@ class MediaGalleryActivity : AppCompatActivity() {
         updateEditModeUI()
     }
 
+    private fun isViewInside(view: View?, ancestor: View): Boolean {
+        var current: View? = view
+        while (current != null) {
+            if (current === ancestor) return true
+            current = current.parent as? View
+        }
+        return false
+    }
+
+    private fun updateTvEditModeFocus(
+        active: Boolean,
+        wasSelectionVisible: Boolean,
+        focusedBefore: View?
+    ) {
+        if (!isTv || active == wasSelectionVisible) return
+        if (active) {
+            if (focusedBefore == null || isViewInside(focusedBefore, layoutHeaderNormal) || isViewInside(focusedBefore, layoutControls)) {
+                val target = if (btnSelectAll.visibility == View.VISIBLE) btnSelectAll else btnCloseSelection
+                target.post {
+                    if (!isFinishing && !isDestroyed && isAnySelectionMode() && target.isAttachedToWindow && target.visibility == View.VISIBLE) {
+                        target.requestFocus()
+                    }
+                }
+            }
+        } else if (focusedBefore == null || isViewInside(focusedBefore, layoutHeaderSelection)) {
+            val target: View = btnSelectMode?.takeIf { it.visibility == View.VISIBLE }
+                ?: when {
+                    activeAlbumFolderPath != null -> recyclerDrillDown
+                    activeTab == TAB_ITEMS -> recyclerItems
+                    else -> recyclerAlbums
+                }
+            target.post {
+                if (!isFinishing && !isDestroyed && !isAnySelectionMode() && target.isAttachedToWindow && target.visibility == View.VISIBLE) {
+                    target.requestFocus()
+                }
+            }
+        }
+    }
+
     private fun updateEditModeUI() {
         val active = isAnySelectionMode()
         val count = getSelectedCount()
         val pm = ToolbarIconsPreferenceManager
+        val wasSelectionVisible = if (isTv) layoutHeaderSelection.visibility == View.VISIBLE else false
+        val focusedBefore = if (isTv) currentFocus else null
         layoutHeaderNormal.visibility = if (active) View.GONE else View.VISIBLE
         layoutHeaderSelection.visibility = if (active) View.VISIBLE else View.GONE
+        if (isTv) {
+            layoutControls.visibility = if (!active && activeAlbumFolderPath == null) View.VISIBLE else View.GONE
+        }
         txtSelectionCount.text = if (count == 0) {
             getString(R.string.selection_prompt_select_item)
         } else {
@@ -1263,6 +1307,7 @@ class MediaGalleryActivity : AppCompatActivity() {
             floatingQuickBar?.visibility = View.GONE
         }
         updatePasteFab()
+        updateTvEditModeFocus(active, wasSelectionVisible, focusedBefore)
     }
 
     private fun updatePasteFab() {

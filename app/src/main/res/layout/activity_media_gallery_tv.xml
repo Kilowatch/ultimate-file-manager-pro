@@ -116,6 +116,20 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrier_top_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="headerLayout,layoutSelectionBar" />
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrier_header"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="headerLayout,layoutSelectionBar,layoutSearchRow" />
+
     <!-- Search Row -->
     <LinearLayout
         android:id="@+id/layoutSearchRow"
@@ -126,7 +140,7 @@
         android:paddingHorizontal="@dimen/tv_safe_horizontal"
         android:background="@color/tv_glass_white_10"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/headerLayout"
+        app:layout_constraintTop_toBottomOf="@id/barrier_top_bar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -167,7 +181,7 @@
         android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/tv_safe_horizontal"
         android:paddingVertical="10dp"
-        app:layout_constraintTop_toBottomOf="@id/layoutSearchRow"
+        app:layout_constraintTop_toBottomOf="@id/barrier_header"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -275,7 +289,7 @@
         android:scrollbars="vertical"
         android:fadeScrollbars="true"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/layoutSearchRow"
+        app:layout_constraintTop_toBottomOf="@id/barrier_header"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -366,10 +380,9 @@
         android:text="@string/action_paste"
         android:visibility="gone"
         android:focusable="true"
-        android:background="@drawable/selector_tv_button"
-        android:textColor="@color/tv_button_text_selector"
-        app:backgroundTint="@null"
-        app:iconTint="@color/tv_button_text_selector"
+        android:textColor="@color/selector_tv_fab_text"
+        app:backgroundTint="@color/selector_tv_fab_bg"
+        app:iconTint="@color/selector_tv_fab_text"
         app:icon="@drawable/ic_paste"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />

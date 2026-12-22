@@ -14,6 +14,27 @@
         android:layout_height="match_parent"
         android:focusable="false" />
 
+    <!-- Transient auto-fading mode hint pill (Zoom / Pan mode — no persistent icon) -->
+    <TextView
+        android:id="@+id/txtTvZoomHint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="40dp"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="10dp"
+        android:background="@drawable/bg_tv_zoom_hint_pill"
+        android:textColor="#FFFFFFFF"
+        android:textSize="16sp"
+        android:fontFamily="sans-serif-medium"
+        android:elevation="6dp"
+        android:focusable="false"
+        android:clickable="false"
+        android:importantForAccessibility="yes"
+        android:accessibilityLiveRegion="polite"
+        android:visibility="gone"
+        tools:text="Zoom mode — Up/Down zoom, OK to pan, Back to exit zoom" />
+
     <!-- TV Header Bar -->
     <LinearLayout
         android:id="@+id/layoutTvHeader"
@@ -279,95 +300,7 @@
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
 
-        <!-- Pan Left -->
-        <LinearLayout
-            android:id="@+id/btnPanLeft"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn"
-            android:layout_marginEnd="8dp">
-
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_arrow_back"
-                android:contentDescription="@string/pan_left"
-                android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
-        </LinearLayout>
-
-        <!-- Pan Up -->
-        <LinearLayout
-            android:id="@+id/btnPanUp"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn"
-            android:layout_marginEnd="8dp">
-
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_arrow_up"
-                android:contentDescription="@string/pan_up"
-                android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
-        </LinearLayout>
-
-        <!-- Pan Down -->
-        <LinearLayout
-            android:id="@+id/btnPanDown"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn"
-            android:layout_marginEnd="8dp">
-
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_arrow_down"
-                android:contentDescription="@string/pan_down"
-                android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
-        </LinearLayout>
-
-        <!-- Pan Right -->
-        <LinearLayout
-            android:id="@+id/btnPanRight"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn"
-            android:layout_marginEnd="24dp">
-
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_arrow_forward"
-                android:contentDescription="@string/pan_right"
-                android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
-        </LinearLayout>
-
-        <!-- Zoom In -->
+        <!-- Zoom (enters clean Zoom/Pan mode on remote) -->
         <LinearLayout
             android:id="@+id/btnZoomIn"
             android:layout_width="64dp"
@@ -378,35 +311,13 @@
             android:focusable="true"
             android:focusableInTouchMode="false"
             android:background="@drawable/selector_tv_media_btn"
-            android:layout_marginEnd="8dp">
+            android:layout_marginEnd="24dp">
 
             <ImageView
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:src="@drawable/ic_zoom_in"
                 android:contentDescription="@string/zoom_in"
-                android:focusable="false"
-                app:tint="@color/tv_icon_tint" />
-        </LinearLayout>
-
-        <!-- Zoom Out -->
-        <LinearLayout
-            android:id="@+id/btnZoomOut"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_media_btn"
-            android:layout_marginEnd="24dp">
-
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_zoom_out"
-                android:contentDescription="@string/zoom_out"
                 android:focusable="false"
                 app:tint="@color/tv_icon_tint" />
         </LinearLayout>
