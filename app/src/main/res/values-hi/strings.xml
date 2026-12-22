@@ -12514,6 +12514,77 @@ APK निष्कर्षण सेटिंग्स
 होस्ट कुंजी सत्यापन विफल! आपके अंतिम कनेक्शन के बाद से सर्वर की कुंजी बदल गई है। यह सुरक्षा हमले का संकेत हो सकता है, या सर्वर को पुनः स्थापित किया गया हो सकता है। नई कुंजी स्वीकार करने के लिए संपादित शेयर में संग्रहीत कुंजी साफ़ करें।
 </string>
 
+    <!-- FTPS / FTPES encryption & certificate verification -->
+    <string name="ftp_encryption_label">
+कूटलेखन
+</string>
+    <string name="ftp_mode_plain">
+सादा एफ़टीपी
+</string>
+    <string name="ftp_mode_explicit">
+एफ़टीपीईएस (स्पष्ट)
+</string>
+    <string name="ftp_mode_implicit">
+एफटीपीएस (अंतर्निहित)
+</string>
+    <string name="ftp_allow_insecure_tls">
+स्व-हस्ताक्षरित/अविश्वसनीय प्रमाणपत्रों की अनुमति दें
+</string>
+    <string name="ftp_allow_insecure_tls_sub">
+केवल इस कनेक्शन के लिए प्रमाणपत्र सत्यापन छोड़ देता है। केवल विश्वसनीय स्थानीय नेटवर्क पर ही उपयोग करें।
+</string>
+    <string name="ftp_cert_dialog_title">
+अविश्वसनीय सर्वर प्रमाणपत्र
+</string>
+    <string name="ftp_cert_dialog_msg">
+इस एफ़टीपी सर्वर ने एक प्रमाणपत्र प्रस्तुत किया जो आपके डिवाइस द्वारा विश्वसनीय नहीं है (उदाहरण के लिए, एक स्व-हस्ताक्षरित प्रमाणपत्र)। इस पर भरोसा करने से पहले नीचे दिए गए विवरण को सत्यापित करें।
+</string>
+    <string name="ftp_cert_dialog_mismatch_title">
+सर्वर प्रमाणपत्र बदल गया
+</string>
+    <string name="ftp_cert_dialog_mismatch_msg">
+चेतावनी: इस सर्वर का टीएलएस प्रमाणपत्र तब से बदल गया है जब आपने पिछली बार इस पर भरोसा किया था। यह पुनर्जीवित प्रमाणपत्र या सुरक्षा हमले का संकेत दे सकता है।
+</string>
+    <string name="ftp_cert_dialog_expected_fingerprint">
+पहले से विश्वसनीय फ़िंगरप्रिंट:
+</string>
+    <string name="ftp_cert_dialog_subject">
+विषय:
+</string>
+    <string name="ftp_cert_dialog_issuer">
+जारीकर्ता:
+</string>
+    <string name="ftp_cert_dialog_valid">
+वैध:
+</string>
+    <string name="ftp_cert_dialog_fingerprint">
+SHA-256 फ़िंगरप्रिंट:
+</string>
+    <string name="ftp_cert_dialog_trust">
+भरोसा करें और याद रखें
+</string>
+    <string name="ftp_cert_verified">
+प्रमाणपत्र सत्यापित: %1$s
+</string>
+    <string name="ftp_cert_not_verified">
+प्रमाणपत्र: अभी तक सत्यापित नहीं (पहले कनेक्शन पर सत्यापित)
+</string>
+    <string name="ftp_cert_clear">
+स्पष्ट
+</string>
+    <string name="ftp_error_tls_required">
+इस एफ़टीपी सर्वर को एसएसएल/टीएलएस एन्क्रिप्शन की आवश्यकता है। इस कनेक्शन को संपादित करें और एन्क्रिप्शन को FTPES (स्पष्ट) या FTPS (अंतर्निहित) पर स्विच करें।
+</string>
+    <string name="ftp_error_tls_handshake">
+टीएलएस हैंडशेक विफल रहा. सर्वर के टीएलएस संस्करण/प्रमाणपत्र की जाँच करें और पुनः प्रयास करें।
+</string>
+    <string name="ftp_error_listing_failed">
+निर्देशिका सामग्री सूचीबद्ध करने में असमर्थ (%1$s)।
+</string>
+    <string name="ftp_error_cert_rejected">
+सर्वर टीएलएस प्रमाणपत्र पर भरोसा नहीं किया गया। इसकी समीक्षा करने और इस पर भरोसा करने के लिए पुनः कनेक्ट करें, या सर्वर पर प्रमाणपत्र की जांच करें।
+</string>
+
     <!-- Premium Share General -->
     <string name="share_dialog_title">
 शेयर विधि चुनें

@@ -71,8 +71,11 @@ class NetworkShareEditActivity : AppCompatActivity() {
     /** Tracks the last selected share type ID to avoid re-clearing fields on re-tap. */
     private var previousTypeId: Int? = null
 
-    /** Host key fingerprint detected during the connection test (SSH only). */
+    /** Host key / TLS certificate fingerprint detected or accepted during connection test (SSH/FTPS). */
     private var testedHostKeyFingerprint: String? = null
+    private var testedHostKeyHost: String? = null
+    private var testedHostKeyPort: Int = -1
+    private var lastFtpTlsMode: String = "PLAIN"
 
     // Views
     private lateinit var etName:          TextInputEditText
@@ -106,6 +109,14 @@ class NetworkShareEditActivity : AppCompatActivity() {
     private var chipSmbAuto:              MaterialButton? = null
     private var chipSmb2:                 MaterialButton? = null
     private var chipSmb3:                 MaterialButton? = null
+
+    // FTP Encryption & TLS options (FTP only)
+    private var layoutFtpOptions:         View? = null
+    private var chipFtpPlain:             MaterialButton? = null
+    private var chipFtpExplicit:          MaterialButton? = null
+    private var chipFtpImplicit:          MaterialButton? = null
+    private var rowFtpAllowInsecureTls:   View? = null
+    private var cbFtpAllowInsecureTls:    android.widget.CheckBox? = null
 
     private var chipReadOnly:             MaterialButton? = null
     private var chipReadWrite:            MaterialButton? = null
@@ -313,6 +324,14 @@ class NetworkShareEditActivity : AppCompatActivity() {
         chipSmb2         = findViewById(R.id.chipSmb2)
         chipSmb3         = findViewById(R.id.chipSmb3)
 
+        // FTP Encryption & TLS options (FTP only)
+        layoutFtpOptions       = findViewById(R.id.layoutFtpOptions)
+        chipFtpPlain           = findViewById(R.id.chipFtpPlain)
+        chipFtpExplicit        = findViewById(R.id.chipFtpExplicit)
+        chipFtpImplicit        = findViewById(R.id.chipFtpImplicit)
+        rowFtpAllowInsecureTls = findViewById(R.id.rowFtpAllowInsecureTls)
+        cbFtpAllowInsecureTls  = findViewById(R.id.cbFtpAllowInsecureTls)
+
         chipReadOnly     = findViewById(R.id.chipReadOnly)
         chipReadWrite    = findViewById(R.id.chipReadWrite)
 
@@ -423,6 +442,7 @@ class NetworkShareEditActivity : AppCompatActivity() {
             previousTypeId = checkedId
 
             val isSmb = (checkedId == R.id.chipSmb)
+            val isFtp = (checkedId == R.id.chipFtp)
             val isSsh = (checkedId == R.id.chipSftp || checkedId == R.id.chipScp)
             val isNfs = (checkedId == R.id.chipNfs)
             val isDlna = (checkedId == R.id.chipDlna)
@@ -432,7 +452,7 @@ class NetworkShareEditActivity : AppCompatActivity() {
                 applyDlnaVisibility()
             } else {
                 // Restore normal visibility when switching away from DLNA
-                restoreNormalVisibility(isSmb, isSsh, isNfs, isMultiThreadSupported)
+                restoreNormalVisibility(isSmb, isFtp, isSsh, isNfs, isMultiThreadSupported)
             }
 
             resetConnectionTested()
@@ -497,6 +517,32 @@ class NetworkShareEditActivity : AppCompatActivity() {
                 smbProtoButtons.forEach { it?.isChecked = (it == clicked) }
                 resetConnectionTested()
             }
+        }
+
+        // ── FTP Encryption Mode Selector (FTP only) ───────────────────────────
+        val ftpModeButtons = listOf(chipFtpPlain, chipFtpExplicit, chipFtpImplicit)
+        chipFtpPlain?.isChecked = true
+        ftpModeButtons.forEach { btn ->
+            btn?.setOnClickListener { clicked ->
+                ftpModeButtons.forEach { it?.isChecked = (it == clicked) }
+                val newMode = selectedFtpTlsMode()
+                if (newMode != lastFtpTlsMode) {
+                    // Per clarifications.md Q2: clear stored cert fingerprint when switching FTP TLS mode
+                    testedHostKeyFingerprint = null
+                    existingShare = existingShare?.copy(hostKeyFingerprint = null)
+                    lastFtpTlsMode = newMode
+                }
+                updateFtpTlsControls(isFtp = (chipFtp?.isChecked == true), mode = newMode)
+                resetConnectionTested()
+            }
+        }
+        rowFtpAllowInsecureTls?.setOnClickListener {
+            cbFtpAllowInsecureTls?.let { cb ->
+                cb.isChecked = !cb.isChecked
+            }
+        }
+        cbFtpAllowInsecureTls?.setOnCheckedChangeListener { _, _ ->
+            resetConnectionTested()
         }
 
         // ── Access Mode Selector ──────────────────────────────────────────────
@@ -564,6 +610,15 @@ class NetworkShareEditActivity : AppCompatActivity() {
         chipSmbShare?.isChecked = true
         chipSmbServer?.isChecked = false
 
+        // Reset FTP TLS state
+        chipFtpPlain?.isChecked = true
+        chipFtpExplicit?.isChecked = false
+        chipFtpImplicit?.isChecked = false
+        cbFtpAllowInsecureTls?.isChecked = false
+        lastFtpTlsMode = "PLAIN"
+        testedHostKeyFingerprint = null
+        etPort.hint = null
+
         txtHostKeyFingerprint.visibility = View.GONE
         txtHostKeyFingerprint.text = ""
         txtResult.visibility = View.GONE
@@ -588,6 +643,7 @@ class NetworkShareEditActivity : AppCompatActivity() {
         btnScanNfsHosts.visibility = View.GONE
         layerSmbProtocol?.visibility = View.GONE
         layerSmbConnectionType?.visibility = View.GONE
+        layoutFtpOptions?.visibility = View.GONE
         layerNfsVersion?.visibility = View.GONE
         btnToggleSshAuth.visibility = View.GONE
         cardSshAuth.visibility = View.GONE
@@ -603,13 +659,25 @@ class NetworkShareEditActivity : AppCompatActivity() {
     }
 
     /** Restore normal field visibility when switching away from DLNA. */
-    private fun restoreNormalVisibility(isSmb: Boolean, isSsh: Boolean, isNfs: Boolean, isMultiThreadSupported: Boolean) {
+    private fun restoreNormalVisibility(
+        isSmb: Boolean,
+        isFtp: Boolean,
+        isSsh: Boolean,
+        isNfs: Boolean,
+        isMultiThreadSupported: Boolean
+    ) {
         layerHost.visibility = View.VISIBLE
         layerPort.visibility = View.VISIBLE
         tilDomain.visibility = if (isSmb) View.VISIBLE else View.GONE
         btnScanHosts.visibility = if (isSmb) View.VISIBLE else View.GONE
         layerSmbProtocol?.visibility = if (isSmb) View.VISIBLE else View.GONE
         layerSmbConnectionType?.visibility = if (isSmb) View.VISIBLE else View.GONE
+        layoutFtpOptions?.visibility = if (isFtp) View.VISIBLE else View.GONE
+        if (isFtp) {
+            updateFtpTlsControls(isFtp = true, mode = selectedFtpTlsMode())
+        } else {
+            etPort.hint = null
+        }
         btnSelectDlnaDevice.visibility = View.GONE
         // Apply connection type visibility (hides/shows layerPath + btnBrowseShares)
         applyConnectionTypeVisibility(isSmb)
@@ -630,15 +698,57 @@ class NetworkShareEditActivity : AppCompatActivity() {
         cardSshAuth.visibility = View.GONE
         btnToggleSshAuth.text = getString(R.string.network_btn_show_ssh_auth)
 
-        txtHostKeyFingerprint.visibility = if (isSsh) View.VISIBLE else View.GONE
+        val showFtpCert = isFtp && selectedFtpTlsMode() != "PLAIN"
+        txtHostKeyFingerprint.visibility = if (isSsh || showFtpCert) View.VISIBLE else View.GONE
         if (isSsh) {
             txtHostKeyFingerprint.text = getString(R.string.ssh_host_key_not_verified)
             txtHostKeyFingerprint.setOnClickListener(null)
+        } else if (showFtpCert) {
+            updateFtpFingerprintDisplay(testedHostKeyFingerprint ?: existingShare?.hostKeyFingerprint)
         }
 
         // Re-enable access mode
         chipReadOnly?.isEnabled = true
         chipReadWrite?.isEnabled = true
+    }
+
+    private fun selectedFtpTlsMode(): String = when {
+        chipFtpExplicit?.isChecked == true -> "EXPLICIT"
+        chipFtpImplicit?.isChecked == true -> "IMPLICIT"
+        else -> "PLAIN"
+    }
+
+    private fun updateFtpTlsControls(isFtp: Boolean, mode: String) {
+        layoutFtpOptions?.visibility = if (isFtp) View.VISIBLE else View.GONE
+        if (!isFtp) return
+
+        val isEncrypted = mode != "PLAIN"
+        rowFtpAllowInsecureTls?.visibility = if (isEncrypted) View.VISIBLE else View.GONE
+        // Update port hint dynamically without overwriting a custom user-entered port
+        etPort.hint = if (mode == "IMPLICIT") "990" else "21"
+
+        if (isEncrypted) {
+            updateFtpFingerprintDisplay(testedHostKeyFingerprint ?: existingShare?.hostKeyFingerprint)
+        } else {
+            txtHostKeyFingerprint.visibility = View.GONE
+            txtHostKeyFingerprint.setOnClickListener(null)
+        }
+    }
+
+    private fun updateFtpFingerprintDisplay(fp: String?) {
+        txtHostKeyFingerprint.visibility = View.VISIBLE
+        if (!fp.isNullOrBlank()) {
+            txtHostKeyFingerprint.text = getString(R.string.ftp_cert_verified, "SHA256:$fp")
+            txtHostKeyFingerprint.setOnClickListener {
+                testedHostKeyFingerprint = null
+                existingShare = existingShare?.copy(hostKeyFingerprint = null)
+                txtHostKeyFingerprint.text = getString(R.string.ftp_cert_not_verified)
+                resetConnectionTested()
+            }
+        } else {
+            txtHostKeyFingerprint.text = getString(R.string.ftp_cert_not_verified)
+            txtHostKeyFingerprint.setOnClickListener(null)
+        }
     }
 
     /**
@@ -827,9 +937,29 @@ class NetworkShareEditActivity : AppCompatActivity() {
             }
         }
 
-        // Host key fingerprint display (SSH only)
+        val isFtp = (share.type == ShareType.FTP)
+        layoutFtpOptions?.visibility = if (isFtp) View.VISIBLE else View.GONE
+        if (isFtp) {
+            val mode = FtpTlsMode.fromString(share.ftpTlsMode).name
+            lastFtpTlsMode = mode
+            val ftpModeButtons = listOf(chipFtpPlain, chipFtpExplicit, chipFtpImplicit)
+            when (mode) {
+                "EXPLICIT" -> ftpModeButtons.forEach { it?.isChecked = (it?.id == R.id.chipFtpExplicit) }
+                "IMPLICIT" -> ftpModeButtons.forEach { it?.isChecked = (it?.id == R.id.chipFtpImplicit) }
+                else       -> ftpModeButtons.forEach { it?.isChecked = (it?.id == R.id.chipFtpPlain) }
+            }
+            cbFtpAllowInsecureTls?.isChecked = share.allowInsecureTls
+            testedHostKeyFingerprint = share.hostKeyFingerprint
+            testedHostKeyHost = share.host
+            testedHostKeyPort = share.port
+            updateFtpTlsControls(isFtp = true, mode = mode)
+        }
+
+        // Host key / TLS certificate fingerprint display (SSH or encrypted FTP only)
         if (isSsh) {
             updateFingerprintDisplay(share)
+        } else if (isFtp && FtpTlsMode.fromString(share.ftpTlsMode) != FtpTlsMode.PLAIN) {
+            updateFtpFingerprintDisplay(share.hostKeyFingerprint)
         } else {
             txtHostKeyFingerprint.visibility = View.GONE
         }
@@ -1602,6 +1732,12 @@ class NetworkShareEditActivity : AppCompatActivity() {
             }
         } else "AUTO"
 
+        val enteredPort = etPort.text?.toString()?.trim()?.toIntOrNull() ?: 0
+        val matchingTestedFp = if (testedHostKeyFingerprint != null &&
+            host == testedHostKeyHost &&
+            enteredPort == testedHostKeyPort
+        ) testedHostKeyFingerprint else null
+
         return NetworkShare(
             id         = existingShare?.id ?: java.util.UUID.randomUUID().toString(),
             name       = name,
@@ -1623,9 +1759,9 @@ class NetworkShareEditActivity : AppCompatActivity() {
                 ?: existingShare?.dlnaConnectionManagerUrl ?: "",
             isCredentialsStripped = false,
             isServerMode = isServerMode,
-            hostKeyFingerprint = if (existingShare != null &&
-                (host != existingShare!!.host || (etPort.text?.toString()?.trim()?.toIntOrNull() ?: 0) != existingShare!!.port)
-            ) null else existingShare?.hostKeyFingerprint ?: testedHostKeyFingerprint,
+            hostKeyFingerprint = matchingTestedFp ?: existingShare?.let { existing ->
+                if (host != existing.host || enteredPort != existing.port) null else existing.hostKeyFingerprint
+            },
             nfsVersion = if (type == ShareType.NFS) {
                 when {
                     chipNfsAuto?.isChecked == true -> 0
@@ -1642,7 +1778,9 @@ class NetworkShareEditActivity : AppCompatActivity() {
                     chipThreads8?.isChecked == true -> 8
                     else                            -> 0
                 }
-            } else 0
+            } else 0,
+            allowInsecureTls = if (type == ShareType.FTP) (cbFtpAllowInsecureTls?.isChecked == true) else (existingShare?.allowInsecureTls ?: false),
+            ftpTlsMode = if (type == ShareType.FTP) selectedFtpTlsMode() else "PLAIN"
         )
     }
 
@@ -1689,6 +1827,8 @@ class NetworkShareEditActivity : AppCompatActivity() {
         btnTest.isEnabled = false
         btnSave.isEnabled = false
         Thread {
+            var untrustedCert: FtpCertInfo? = null
+            var tlsRequired = false
             // SMB/FTP: null = success, non-null = error message
             val errorMsg: String? = when (share.type) {
                 ShareType.SMB  -> {
@@ -1704,7 +1844,17 @@ class NetworkShareEditActivity : AppCompatActivity() {
                         SmbShareClient.testConnection(share)
                     }
                 }
-                ShareType.FTP  -> FtpShareClient.testConnection(share)
+                ShareType.FTP  -> {
+                    try {
+                        FtpShareClient.testConnectionStrict(share)
+                    } catch (e: FtpCertUntrustedException) {
+                        untrustedCert = e.certInfo
+                        getString(R.string.ftp_error_cert_rejected)
+                    } catch (e: FtpTlsRequiredException) {
+                        tlsRequired = true
+                        getString(R.string.ftp_error_tls_required)
+                    }
+                }
                 ShareType.SFTP, ShareType.SCP -> SshShareClient.testConnection(this, share) { fp ->
                     testedHostKeyFingerprint = fp
                 }
@@ -1714,12 +1864,35 @@ class NetworkShareEditActivity : AppCompatActivity() {
                 }
                 ShareType.DLNA -> DlnaShareClient.testConnection(share)
                 ShareType.TV, ShareType.ONEDRIVE, ShareType.GOOGLE_DRIVE,
-                ShareType.DROPBOX, ShareType.AWS_S3, ShareType.IDRIVE_E2, ShareType.WEBDAV,
-                ShareType.WEBDAV -> null
+                ShareType.DROPBOX, ShareType.AWS_S3, ShareType.IDRIVE_E2, ShareType.WEBDAV -> null
             }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 btnTest.isEnabled = true
+                val cert = untrustedCert
+                if (cert != null) {
+                    connectionTested = false
+                    btnSave.isEnabled = false
+                    FtpCertDialogHelper.show(
+                        context = this,
+                        certInfo = cert,
+                        onTrust = { fp ->
+                            testedHostKeyFingerprint = fp
+                            testedHostKeyHost = share.host
+                            testedHostKeyPort = share.port
+                            if (share.type == ShareType.FTP) {
+                                updateFtpFingerprintDisplay(fp)
+                            }
+                            testConnection()
+                        },
+                        onCancel = {
+                            if (!isFinishing && !isDestroyed) {
+                                showErrorResult(getString(R.string.ftp_error_cert_rejected))
+                            }
+                        }
+                    )
+                    return@runOnUiThread
+                }
                 if (errorMsg == null) {
                     connectionTested = true
                     btnSave.isEnabled = true
@@ -1728,13 +1901,19 @@ class NetworkShareEditActivity : AppCompatActivity() {
                     if (share.type == ShareType.SFTP || share.type == ShareType.SCP) {
                         val persisted = repo.getById(share.id)
                         updatedShare = persisted ?: share.copy(hostKeyFingerprint = testedHostKeyFingerprint)
+                    } else if (share.type == ShareType.FTP) {
+                        updatedShare = share.copy(hostKeyFingerprint = testedHostKeyFingerprint ?: share.hostKeyFingerprint)
                     }
                     showSuccessDialog(updatedShare)
                 } else {
                     connectionTested = false
                     btnSave.isEnabled = false
-                    val displayMsg = resolveSmbError(errorMsg)
-                    showErrorResult(getString(R.string.errormsg, displayMsg))
+                    if (tlsRequired) {
+                        showErrorResult(errorMsg)
+                    } else {
+                        val displayMsg = resolveSmbError(errorMsg)
+                        showErrorResult(getString(R.string.errormsg, displayMsg))
+                    }
                 }
             }
         }.start()

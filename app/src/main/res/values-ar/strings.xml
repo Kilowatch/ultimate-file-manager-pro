@@ -12517,6 +12517,77 @@ SAF
 فشل التحقق من مفتاح المضيف! لقد تغير مفتاح الخادم منذ آخر اتصال لك. قد يشير هذا إلى هجوم أمني، أو ربما تم إعادة تثبيت الخادم. امسح المفتاح المخزن في تحرير المشاركة لقبول المفتاح الجديد.
 </string>
 
+    <!-- FTPS / FTPES encryption & certificate verification -->
+    <string name="ftp_encryption_label">
+التشفير
+</string>
+    <string name="ftp_mode_plain">
+بروتوكول نقل الملفات عادي
+</string>
+    <string name="ftp_mode_explicit">
+FTPES (صريح)
+</string>
+    <string name="ftp_mode_implicit">
+FTPS (ضمني)
+</string>
+    <string name="ftp_allow_insecure_tls">
+السماح بالشهادات الموقعة ذاتيًا/غير الموثوقة
+</string>
+    <string name="ftp_allow_insecure_tls_sub">
+تخطي التحقق من صحة الشهادة لهذا الاتصال فقط. استخدم فقط على الشبكات المحلية الموثوقة.
+</string>
+    <string name="ftp_cert_dialog_title">
+شهادة خادم غير موثوق بها
+</string>
+    <string name="ftp_cert_dialog_msg">
+قدم خادم FTP هذا شهادة غير موثوق بها بواسطة جهازك (على سبيل المثال، شهادة موقعة ذاتيًا). تحقق من التفاصيل أدناه قبل الوثوق بها.
+</string>
+    <string name="ftp_cert_dialog_mismatch_title">
+تم تغيير شهادة الخادم
+</string>
+    <string name="ftp_cert_dialog_mismatch_msg">
+تحذير: لقد تغيرت شهادة TLS لهذا الخادم منذ آخر مرة وثقت فيها. قد يشير هذا إلى شهادة مُعاد إنشاؤها أو هجوم أمني.
+</string>
+    <string name="ftp_cert_dialog_expected_fingerprint">
+بصمة الإصبع الموثوقة سابقًا:
+</string>
+    <string name="ftp_cert_dialog_subject">
+موضوع:
+</string>
+    <string name="ftp_cert_dialog_issuer">
+المصدر:
+</string>
+    <string name="ftp_cert_dialog_valid">
+صالح:
+</string>
+    <string name="ftp_cert_dialog_fingerprint">
+بصمة SHA-256:
+</string>
+    <string name="ftp_cert_dialog_trust">
+الثقة وتذكر
+</string>
+    <string name="ftp_cert_verified">
+تم التحقق من الشهادة: %1$s
+</string>
+    <string name="ftp_cert_not_verified">
+الشهادة: لم يتم التحقق منها بعد (تم التحقق منها عند أول اتصال)
+</string>
+    <string name="ftp_cert_clear">
+واضح
+</string>
+    <string name="ftp_error_tls_required">
+يتطلب خادم FTP هذا تشفير SSL/TLS. قم بتحرير هذا الاتصال وقم بتبديل التشفير إلى FTPES (صريح) أو FTPS (ضمني).
+</string>
+    <string name="ftp_error_tls_handshake">
+فشلت مصافحة TLS. تحقق من إصدار/شهادة TLS الخاصة بالخادم وحاول مرة أخرى.
+</string>
+    <string name="ftp_error_listing_failed">
+غير قادر على سرد محتويات الدليل (%1$s).
+</string>
+    <string name="ftp_error_cert_rejected">
+لم تكن شهادة TLS الخاصة بالخادم موثوقة. أعد الاتصال لمراجعتها والوثوق بها، أو التحقق من الشهادة الموجودة على الخادم.
+</string>
+
     <!-- Premium Share General -->
     <string name="share_dialog_title">
 اختر طريقة المشاركة

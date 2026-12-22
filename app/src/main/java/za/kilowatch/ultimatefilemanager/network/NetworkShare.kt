@@ -32,12 +32,16 @@ data class NetworkShare(
     val nfsAuthFlavor: Int = 1,              // 0 = AUTH_NONE, 1 = AUTH_SYS
     val exposeToSaf: Boolean = true,
     val parallelThreads: Int = 0,            // 0 = use global preference, 1 = single-threaded, 2/4/6/8
-    val allowInsecureTls: Boolean = false
+    val allowInsecureTls: Boolean = false,
+    val ftpTlsMode: String = "PLAIN"         // "PLAIN", "EXPLICIT", "IMPLICIT"
 ) {
+    val resolvedFtpTlsMode: FtpTlsMode
+        get() = FtpTlsMode.fromString(ftpTlsMode)
+
     val effectivePort: Int get() = when {
         port > 0  -> port
         type == ShareType.SMB -> 445
-        type == ShareType.FTP -> 21
+        type == ShareType.FTP -> if (resolvedFtpTlsMode == FtpTlsMode.IMPLICIT) 990 else 21
         type == ShareType.NFS -> 2049
         type == ShareType.DLNA -> 8200
         type == ShareType.WEBDAV -> if (host.startsWith("http://", ignoreCase = true)) 80 else 443

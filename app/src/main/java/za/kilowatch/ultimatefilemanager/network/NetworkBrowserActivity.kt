@@ -3850,6 +3850,37 @@ class NetworkBrowserActivity : AppCompatActivity() {
                 withContext(Dispatchers.Main) {
                     navGuard.rollbackFailure(navToken)
                     progressBar.visibility = View.GONE
+                    if (e is FtpCertUntrustedException && !isFinishing && !isDestroyed) {
+                        FtpCertDialogHelper.show(
+                            context = this@NetworkBrowserActivity,
+                            certInfo = e.certInfo,
+                            onTrust = { fp ->
+                                if (isFinishing || isDestroyed) return@show
+                                val updated = share.copy(hostKeyFingerprint = fp)
+                                share = updated
+                                NetworkShareRepository.getInstance(this@NetworkBrowserActivity).save(updated)
+                                loadDirectory(targetPath)
+                            },
+                            onCancel = {
+                                if (isFinishing || isDestroyed) return@show
+                                layoutEmpty.visibility = View.VISIBLE
+                                findViewById<TextView>(R.id.txtEmptyState)?.text = getString(R.string.ftp_error_cert_rejected)
+                                findViewById<View>(R.id.layoutEmptyActions)?.visibility = View.VISIBLE
+                            }
+                        )
+                        return@withContext
+                    }
+                    if (e is FtpTlsRequiredException) {
+                        val msg = getString(R.string.ftp_error_tls_required)
+                        if (currentFiles.isNotEmpty() && targetPath != currentPath) {
+                            showPremiumSnackbar(msg)
+                        } else {
+                            layoutEmpty.visibility = View.VISIBLE
+                            findViewById<TextView>(R.id.txtEmptyState)?.text = msg
+                            findViewById<View>(R.id.layoutEmptyActions)?.visibility = View.VISIBLE
+                        }
+                        return@withContext
+                    }
                     // If we already have committed files displayed from a parent directory, keep them visible
                     // and report the error via snackbar instead of desyncing the header and list (FR-19).
                     if (currentFiles.isNotEmpty() && targetPath != currentPath) {

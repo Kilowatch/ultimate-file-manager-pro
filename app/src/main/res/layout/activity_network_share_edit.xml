@@ -968,6 +968,141 @@
                         </LinearLayout>
                     </LinearLayout>
 
+                    <!-- FTP Encryption & TLS Options (FTP only) -->
+                    <LinearLayout
+                        android:id="@+id/layoutFtpOptions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="6dp"
+                            android:text="@string/ftp_encryption_label"
+                            android:textColor="?attr/colorPrimary"
+                            android:textSize="12sp"
+                            android:fontFamily="sans-serif-black"
+                            android:textAllCaps="true"
+                            android:letterSpacing="0.05" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_marginBottom="8dp">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/chipFtpPlain"
+                                style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="48dp"
+                                android:layout_weight="1"
+                                android:layout_margin="3dp"
+                                android:text="@string/ftp_mode_plain"
+                                android:textSize="11.5sp"
+                                android:maxLines="1"
+                                android:ellipsize="end"
+                                android:checkable="true"
+                                android:checked="true"
+                                app:backgroundTint="@color/selector_protocol_bg"
+                                app:iconTint="@color/selector_protocol_text"
+                                android:textColor="@color/selector_protocol_text"
+                                android:gravity="center"
+                                app:cornerRadius="12dp"
+                                app:strokeColor="@color/mobile_glass_stroke"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/chipFtpExplicit"
+                                style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="48dp"
+                                android:layout_weight="1"
+                                android:layout_margin="3dp"
+                                android:text="@string/ftp_mode_explicit"
+                                android:textSize="11.5sp"
+                                android:maxLines="1"
+                                android:ellipsize="end"
+                                android:checkable="true"
+                                app:backgroundTint="@color/selector_protocol_bg"
+                                app:iconTint="@color/selector_protocol_text"
+                                android:textColor="@color/selector_protocol_text"
+                                android:gravity="center"
+                                app:cornerRadius="12dp"
+                                app:strokeColor="@color/mobile_glass_stroke"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/chipFtpImplicit"
+                                style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="48dp"
+                                android:layout_weight="1"
+                                android:layout_margin="3dp"
+                                android:text="@string/ftp_mode_implicit"
+                                android:textSize="11.5sp"
+                                android:maxLines="1"
+                                android:ellipsize="end"
+                                android:checkable="true"
+                                app:backgroundTint="@color/selector_protocol_bg"
+                                app:iconTint="@color/selector_protocol_text"
+                                android:textColor="@color/selector_protocol_text"
+                                android:gravity="center"
+                                app:cornerRadius="12dp"
+                                app:strokeColor="@color/mobile_glass_stroke"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/rowFtpAllowInsecureTls"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_glass_card"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp"
+                            android:visibility="gone">
+
+                            <CheckBox
+                                android:id="@+id/cbFtpAllowInsecureTls"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="8dp"
+                                android:contentDescription="@string/ftp_allow_insecure_tls" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/ftp_allow_insecure_tls"
+                                    android:textColor="@color/mobile_text_primary"
+                                    android:textSize="13sp"
+                                    android:fontFamily="sans-serif-medium" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/ftp_allow_insecure_tls_sub"
+                                    android:textColor="@color/mobile_text_secondary"
+                                    android:textSize="11.5sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+
                     <!-- SMB Protocol Version (SMB only) -->
                     <LinearLayout
                         android:id="@+id/cardSmbProtocol"

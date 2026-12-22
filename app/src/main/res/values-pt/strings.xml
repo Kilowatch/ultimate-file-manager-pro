@@ -12514,6 +12514,77 @@ Limpar
 Falha na verificação da chave do host! A chave do servidor mudou desde sua última conexão. Isso pode indicar um ataque de segurança, ou o servidor pode ter sido reinstalado. Limpe a chave armazenada em Editar Compartilhamento para aceitar a nova chave.
 </string>
 
+    <!-- FTPS / FTPES encryption & certificate verification -->
+    <string name="ftp_encryption_label">
+Criptografia
+</string>
+    <string name="ftp_mode_plain">
+FTP simples
+</string>
+    <string name="ftp_mode_explicit">
+FTPES (Explícito)
+</string>
+    <string name="ftp_mode_implicit">
+FTPS (implícito)
+</string>
+    <string name="ftp_allow_insecure_tls">
+Permitir certificados autoassinados/não confiáveis
+</string>
+    <string name="ftp_allow_insecure_tls_sub">
+Ignora a validação do certificado apenas para esta conexão. Use apenas em redes locais confiáveis.
+</string>
+    <string name="ftp_cert_dialog_title">
+Certificado de servidor não confiável
+</string>
+    <string name="ftp_cert_dialog_msg">
+Este servidor FTP apresentou um certificado que não é confiável para o seu dispositivo (por exemplo, um certificado autoassinado). Verifique os detalhes abaixo antes de confiar.
+</string>
+    <string name="ftp_cert_dialog_mismatch_title">
+Certificado do servidor alterado
+</string>
+    <string name="ftp_cert_dialog_mismatch_msg">
+Aviso: o certificado TLS deste servidor foi alterado desde a última vez que você confiou nele. Isto pode indicar um certificado regenerado ou um ataque à segurança.
+</string>
+    <string name="ftp_cert_dialog_expected_fingerprint">
+Impressão digital anteriormente confiável:
+</string>
+    <string name="ftp_cert_dialog_subject">
+Assunto:
+</string>
+    <string name="ftp_cert_dialog_issuer">
+Emissor:
+</string>
+    <string name="ftp_cert_dialog_valid">
+Válido:
+</string>
+    <string name="ftp_cert_dialog_fingerprint">
+Impressão digital SHA-256:
+</string>
+    <string name="ftp_cert_dialog_trust">
+Confie e lembre-se
+</string>
+    <string name="ftp_cert_verified">
+Certificado verificado: %1$s
+</string>
+    <string name="ftp_cert_not_verified">
+Certificado: Ainda não verificado (verificado na primeira conexão)
+</string>
+    <string name="ftp_cert_clear">
+Claro
+</string>
+    <string name="ftp_error_tls_required">
+Este servidor FTP requer criptografia SSL/TLS. Edite esta conexão e mude a criptografia para FTPES (Explícito) ou FTPS (Implícito).
+</string>
+    <string name="ftp_error_tls_handshake">
+Falha no handshake TLS. Verifique a versão/certificado TLS do servidor e tente novamente.
+</string>
+    <string name="ftp_error_listing_failed">
+Não foi possível listar o conteúdo do diretório (%1$s).
+</string>
+    <string name="ftp_error_cert_rejected">
+O certificado TLS do servidor não era confiável. Reconecte-se para revisar e confiar ou verifique o certificado no servidor.
+</string>
+
     <!-- Premium Share General -->
     <string name="share_dialog_title">
 Selecionar Método de Compartilhamento

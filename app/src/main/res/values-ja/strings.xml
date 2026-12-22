@@ -12515,6 +12515,77 @@ APK抽出設定
 ホスト鍵の確認に失敗しました！前回の接続以降にサーバーの鍵が変更されています。これはセキュリティ攻撃を示す可能性があります。またはサーバーが再インストールされた可能性もあります。編集共有で保存された鍵をクリアして新しい鍵を受け入れてください。
 </string>
 
+    <!-- FTPS / FTPES encryption & certificate verification -->
+    <string name="ftp_encryption_label">
+暗号化
+</string>
+    <string name="ftp_mode_plain">
+プレーン FTP
+</string>
+    <string name="ftp_mode_explicit">
+FTPES (明示的)
+</string>
+    <string name="ftp_mode_implicit">
+FTPS (暗黙的)
+</string>
+    <string name="ftp_allow_insecure_tls">
+自己署名証明書/信頼できない証明書を許可する
+</string>
+    <string name="ftp_allow_insecure_tls_sub">
+この接続のみの証明書の検証をスキップします。信頼できるローカル ネットワークでのみ使用してください。
+</string>
+    <string name="ftp_cert_dialog_title">
+信頼できないサーバー証明書
+</string>
+    <string name="ftp_cert_dialog_msg">
+この FTP サーバーは、デバイスによって信頼されていない証明書 (自己署名証明書など) を提示しました。信頼する前に、以下の詳細を確認してください。
+</string>
+    <string name="ftp_cert_dialog_mismatch_title">
+サーバー証明書が変更されました
+</string>
+    <string name="ftp_cert_dialog_mismatch_msg">
+警告: このサーバーの TLS 証明書は、最後に信頼してから変更されています。これは、再生成された証明書またはセキュリティ攻撃を示している可能性があります。
+</string>
+    <string name="ftp_cert_dialog_expected_fingerprint">
+以前に信頼されていた指紋:
+</string>
+    <string name="ftp_cert_dialog_subject">
+主題：
+</string>
+    <string name="ftp_cert_dialog_issuer">
+発行者:
+</string>
+    <string name="ftp_cert_dialog_valid">
+有効：
+</string>
+    <string name="ftp_cert_dialog_fingerprint">
+SHA-256 フィンガープリント:
+</string>
+    <string name="ftp_cert_dialog_trust">
+信頼して覚えておいてください
+</string>
+    <string name="ftp_cert_verified">
+証明書が検証されました: %1$s
+</string>
+    <string name="ftp_cert_not_verified">
+証明書: まだ検証されていません (最初の接続で検証されました)
+</string>
+    <string name="ftp_cert_clear">
+クリア
+</string>
+    <string name="ftp_error_tls_required">
+この FTP サーバーには SSL/TLS 暗号化が必要です。この接続を編集し、暗号化を FTPES (明示的) または FTPS (暗黙的) に切り替えます。
+</string>
+    <string name="ftp_error_tls_handshake">
+TLS ハンドシェイクが失敗しました。サーバーの TLS バージョン/証明書を確認し、再試行してください。
+</string>
+    <string name="ftp_error_listing_failed">
+ディレクトリの内容を一覧表示できません (%1$s)。
+</string>
+    <string name="ftp_error_cert_rejected">
+サーバーの TLS 証明書が信頼されませんでした。再接続して確認して信頼するか、サーバー上の証明書を確認してください。
+</string>
+
     <!-- Premium Share General -->
     <string name="share_dialog_title">
 共有方法を選択

@@ -12500,6 +12500,77 @@ Löschen
 Hostschlüssel-Verifizierung fehlgeschlagen! Der Schlüssel des Servers hat sich seit Ihrer letzten Verbindung geändert. Dies könnte auf einen Sicherheitsangriff hindeuten, oder der Server wurde möglicherweise neu installiert. Löschen Sie den gespeicherten Schlüssel unter \'Freigabe bearbeiten\', um den neuen Schlüssel zu akzeptieren.
 </string>
 
+    <!-- FTPS / FTPES encryption & certificate verification -->
+    <string name="ftp_encryption_label">
+Verschlüsselung
+</string>
+    <string name="ftp_mode_plain">
+Einfaches FTP
+</string>
+    <string name="ftp_mode_explicit">
+FTPES (explizit)
+</string>
+    <string name="ftp_mode_implicit">
+FTPS (implizit)
+</string>
+    <string name="ftp_allow_insecure_tls">
+Selbstsignierte/nicht vertrauenswürdige Zertifikate zulassen
+</string>
+    <string name="ftp_allow_insecure_tls_sub">
+Überspringt die Zertifikatsvalidierung nur für diese Verbindung. Nur in vertrauenswürdigen lokalen Netzwerken verwenden.
+</string>
+    <string name="ftp_cert_dialog_title">
+Nicht vertrauenswürdiges Serverzertifikat
+</string>
+    <string name="ftp_cert_dialog_msg">
+Dieser FTP-Server hat ein Zertifikat vorgelegt, dem Ihr Gerät nicht vertraut (z. B. ein selbstsigniertes Zertifikat). Überprüfen Sie die folgenden Details, bevor Sie ihm vertrauen.
+</string>
+    <string name="ftp_cert_dialog_mismatch_title">
+Serverzertifikat geändert
+</string>
+    <string name="ftp_cert_dialog_mismatch_msg">
+Warnung: Das TLS-Zertifikat dieses Servers hat sich geändert, seit Sie ihm das letzte Mal vertraut haben. Dies könnte auf ein neu generiertes Zertifikat oder einen Sicherheitsangriff hinweisen.
+</string>
+    <string name="ftp_cert_dialog_expected_fingerprint">
+Zuvor vertrauenswürdiger Fingerabdruck:
+</string>
+    <string name="ftp_cert_dialog_subject">
+Thema:
+</string>
+    <string name="ftp_cert_dialog_issuer">
+Emittent:
+</string>
+    <string name="ftp_cert_dialog_valid">
+Gültig:
+</string>
+    <string name="ftp_cert_dialog_fingerprint">
+SHA-256-Fingerabdruck:
+</string>
+    <string name="ftp_cert_dialog_trust">
+Vertrauen und erinnern
+</string>
+    <string name="ftp_cert_verified">
+Zertifikat verifiziert: %1$s
+</string>
+    <string name="ftp_cert_not_verified">
+Zertifikat: Noch nicht verifiziert (verifiziert bei der ersten Verbindung)
+</string>
+    <string name="ftp_cert_clear">
+Klar
+</string>
+    <string name="ftp_error_tls_required">
+Dieser FTP-Server erfordert eine SSL/TLS-Verschlüsselung. Bearbeiten Sie diese Verbindung und stellen Sie die Verschlüsselung auf FTPES (explizit) oder FTPS (implizit) um.
+</string>
+    <string name="ftp_error_tls_handshake">
+TLS-Handshake ist fehlgeschlagen. Überprüfen Sie die TLS-Version/das TLS-Zertifikat des Servers und versuchen Sie es erneut.
+</string>
+    <string name="ftp_error_listing_failed">
+Verzeichnisinhalte können nicht aufgelistet werden (%1$s).
+</string>
+    <string name="ftp_error_cert_rejected">
+Das TLS-Zertifikat des Servers war nicht vertrauenswürdig. Stellen Sie erneut eine Verbindung her, um es zu überprüfen und zu vertrauen, oder überprüfen Sie das Zertifikat auf dem Server.
+</string>
+
     <!-- Premium Share General -->
     <string name="share_dialog_title">
 Freigabemethode auswählen

@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 import org.apache.commons.net.ftp.FTP
 import org.apache.commons.net.ftp.FTPClient
 import org.apache.commons.net.ftp.FTPFile
+import org.apache.commons.net.ftp.FTPReply
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -31,8 +32,16 @@ object FtpShareClient {
     fun listFiles(share: NetworkShare, remotePath: String): List<NetworkFile> {
         return withFtp(share) { ftp ->
             val path = joinPath(share.remotePath, remotePath)
-            val files: Array<FTPFile> = ftp.listFiles(path) ?: emptyArray()
-            files.filter { it.name != "." && it.name != ".." }.map { f ->
+            val files = listFilesRobust(ftp, path)
+            files.filter { f ->
+                val name = f.name
+                name != null &&
+                    name != "." &&
+                    name != ".." &&
+                    !name.contains('/') &&
+                    !name.contains('\\') &&
+                    name.none { it.code < 0x20 || it.code == 0x7F }
+            }.map { f ->
                 NetworkFile(
                     name         = f.name,
                     path         = joinPath(remotePath, f.name),
@@ -44,16 +53,60 @@ object FtpShareClient {
         }
     }
 
+    /**
+     * Lists directory entries using the strategy confirmed in clarifications.md Q3:
+     * 1. Prefer `MLSD` when the server advertises it via `FEAT`.
+     * 2. Fall back to `LIST` without `-a`.
+     * 3. Fall back to `LIST -a` if plain `LIST` fails or returns null.
+     *
+     * Never silently turns a failed reply into an empty list.
+     */
+    private fun listFilesRobust(ftp: FTPClient, path: String): Array<FTPFile> {
+        val supportsMlsd = runCatching { ftp.hasFeature("MLSD") }.getOrDefault(false)
+        if (supportsMlsd) {
+            val mlsdFiles = runCatching { ftp.mlistDir(path) }.getOrNull()
+            if (mlsdFiles != null && FTPReply.isPositiveCompletion(ftp.replyCode)) {
+                return mlsdFiles
+            }
+        }
+
+        // Fallback 1: plain LIST (no -a flag)
+        try {
+            ftp.listHiddenFiles = false
+            val plainFiles = ftp.listFiles(path)
+            if (plainFiles != null && FTPReply.isPositiveCompletion(ftp.replyCode)) {
+                if (plainFiles.isNotEmpty()) return plainFiles
+                // Try LIST -a once in case server hides dotfiles or needs -a
+                ftp.listHiddenFiles = true
+                val hiddenFiles = runCatching { ftp.listFiles(path) }.getOrNull()
+                if (hiddenFiles != null && FTPReply.isPositiveCompletion(ftp.replyCode)) {
+                    return hiddenFiles
+                }
+                return plainFiles
+            }
+
+            // Fallback 2: LIST -a
+            ftp.listHiddenFiles = true
+            val hiddenFiles = ftp.listFiles(path)
+            if (hiddenFiles != null && FTPReply.isPositiveCompletion(ftp.replyCode)) {
+                return hiddenFiles
+            }
+
+            throw FtpTlsHelper.classifyFtpError(ftp.replyCode, ftp.replyString)
+        } finally {
+            ftp.listHiddenFiles = false
+        }
+    }
+
     /** Query the server for the size of a single remote file. Returns null if unavailable. */
     fun getFileSize(share: NetworkShare, remotePath: String): Long? {
-        return runCatching {
+        return try {
             withFtp(share) { ftp ->
                 val path = joinPath(share.remotePath, remotePath)
-                val file = ftp.mlistFile(path)
+                val file = runCatching { ftp.mlistFile(path) }.getOrNull()
                 if (file != null && file.isFile) {
                     file.size
                 } else {
-                    // Fallback: list the specific path; many FTP servers return a 1-element array for a file path
                     val files = ftp.listFiles(path)
                     if (files != null && files.isNotEmpty() && files[0].isFile) {
                         files[0].size
@@ -62,45 +115,55 @@ object FtpShareClient {
                     }
                 }
             }
-        }.getOrNull()
+        } catch (e: FtpCertUntrustedException) {
+            throw e
+        } catch (e: FtpTlsRequiredException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
     }
 
     suspend fun uploadStream(share: NetworkShare, remotePath: String, inputStream: InputStream, totalSize: Long) {
         val ftp = buildClientOnIo(share)
-        val path = joinPath(share.remotePath, remotePath)
-        ftp.setFileType(FTP.BINARY_FILE_TYPE)
-        
-        val out = ftp.storeFileStream(path)
-            ?: throw java.io.IOException("Could not open FTP output stream: ${ftp.replyString}")
-            
-        out.use { 
-            za.kilowatch.ultimatefilemanager.util.CopyHelper.copy(inputStream, it, totalSize)
+        try {
+            val path = joinPath(share.remotePath, remotePath)
+            ftp.setFileType(FTP.BINARY_FILE_TYPE)
+
+            val out = ftp.storeFileStream(path)
+                ?: throw FtpTlsHelper.classifyFtpError(ftp.replyCode, ftp.replyString)
+
+            out.use {
+                za.kilowatch.ultimatefilemanager.util.CopyHelper.copy(inputStream, it, totalSize)
+            }
+
+            if (!ftp.completePendingCommand()) {
+                throw FtpTlsHelper.classifyFtpError(ftp.replyCode, ftp.replyString)
+            }
+        } finally {
+            runCatching { ftp.logout() }
+            runCatching { ftp.disconnect() }
         }
-        
-        if (!ftp.completePendingCommand()) {
-            throw java.io.IOException("FTP upload completion failed: ${ftp.replyString}")
-        }
-        
-        runCatching { ftp.logout() }
-        runCatching { ftp.disconnect() }
     }
 
     suspend fun openInputStream(share: NetworkShare, remotePath: String, startOffset: Long = 0): InputStream {
         val pooled = FtpSessionPool.borrow(share, dedicated = true)
         val ftp = pooled.client
-        val path = joinPath(share.remotePath, remotePath)
-        ftp.setFileType(FTP.BINARY_FILE_TYPE)
-        
-        // Performance: Use REST command to jump directly to any byte offset
-        if (startOffset > 0) {
-            ftp.setRestartOffset(startOffset)
-        }
-        
-        val raw = ftp.retrieveFileStream(path)
-            ?: run {
-                pooled.invalidate()
-                throw java.io.IOException("Could not open FTP stream: ${ftp.replyString}")
+        val raw = try {
+            val path = joinPath(share.remotePath, remotePath)
+            ftp.setFileType(FTP.BINARY_FILE_TYPE)
+
+            // Performance: Use REST command to jump directly to any byte offset
+            if (startOffset > 0) {
+                ftp.setRestartOffset(startOffset)
             }
+
+            ftp.retrieveFileStream(path)
+                ?: throw FtpTlsHelper.classifyFtpError(ftp.replyCode, ftp.replyString)
+        } catch (e: Exception) {
+            pooled.invalidate()
+            throw e
+        }
         return object : InputStream() {
             override fun read(): Int = raw.read()
             override fun read(b: ByteArray, off: Int, len: Int) = raw.read(b, off, len)
@@ -131,13 +194,12 @@ object FtpShareClient {
         val fullPath = joinPath(share.remotePath, remotePath)
         val raf = java.io.RandomAccessFile(destFile, "rw")
         val channel = raf.channel
-        raf.setLength(totalSize)
-
-        val actualThreads = threads.coerceIn(2, 8)
-        val segmentSize = (totalSize + actualThreads - 1) / actualThreads
         val totalBytesCopied = java.util.concurrent.atomic.AtomicLong(0L)
 
         try {
+            raf.setLength(totalSize)
+            val actualThreads = threads.coerceIn(2, 8)
+            val segmentSize = (totalSize + actualThreads - 1) / actualThreads
             coroutineScope {
                 val jobs = (0 until actualThreads).map { index ->
                     val startOffset = index * segmentSize
@@ -156,7 +218,7 @@ object FtpShareClient {
                                 ftp.setRestartOffset(startOffset)
                             }
                             val stream = ftp.retrieveFileStream(fullPath)
-                                ?: throw java.io.IOException("FTP retrieveFileStream failed at offset $startOffset: ${ftp.replyString}")
+                                ?: throw FtpTlsHelper.classifyFtpError(ftp.replyCode, ftp.replyString)
 
                             val buffer = ByteArray(256 * 1024)
                             var segmentRemaining = expectedBytes
@@ -207,7 +269,8 @@ object FtpShareClient {
     }
 
     fun openRandomAccessFile(share: NetworkShare, remotePath: String): IRandomAccessFile {
-        val fileSize = getFileSize(share, remotePath) ?: 0L
+        val fileSize = getFileSize(share, remotePath)
+            ?: throw IOException("Could not determine remote file size for $remotePath")
         return object : IRandomAccessFile {
             override var size = fileSize
 
@@ -221,26 +284,29 @@ object FtpShareClient {
                 var retries = 0
                 while (retries < 2) {
                     try {
-                        if (currentStream == null || offset != currentPosition) {
+                        var stream = currentStream
+                        if (stream == null || offset != currentPosition) {
                             closeInternal()
                             val ftp = buildClient(share)
                             val fullPath = joinPath(share.remotePath, remotePath)
                             ftp.setRestartOffset(offset)
-                            val stream = ftp.retrieveFileStream(fullPath)
-                            if (stream == null) {
+                            val opened = ftp.retrieveFileStream(fullPath)
+                            if (opened == null) {
+                                val err = FtpTlsHelper.classifyFtpError(ftp.replyCode, ftp.replyString)
                                 runCatching { ftp.disconnect() }
-                                return -1
+                                throw err
                             }
                             currentFtp = ftp
-                            currentStream = stream
+                            currentStream = opened
                             currentPosition = offset
+                            stream = opened
                         }
 
-                        val stream = currentStream!!
                         var totalRead = 0
                         while (totalRead < length) {
                             val rd = stream.read(buffer, totalRead, length - totalRead)
-                            if (rd <= 0) break
+                            if (rd < 0) break
+                            if (rd == 0) continue
                             totalRead += rd
                         }
                         
@@ -250,6 +316,12 @@ object FtpShareClient {
                         } else {
                             return -1 // EOF
                         }
+                    } catch (e: FtpCertUntrustedException) {
+                        closeInternal()
+                        throw e
+                    } catch (e: FtpTlsRequiredException) {
+                        closeInternal()
+                        throw e
                     } catch (e: Exception) {
                         closeInternal()
                         retries++
@@ -292,22 +364,29 @@ object FtpShareClient {
     suspend fun openOutputStream(share: NetworkShare, remotePath: String): OutputStream {
         val pooled = FtpSessionPool.borrow(share, dedicated = true)
         val ftp = pooled.client
-        val fullPath = joinPath(share.remotePath, remotePath)
-        za.kilowatch.ultimatefilemanager.util.GoRoLog.d("FtpClient", "OPEN OUTPUT STREAM fullPath: $fullPath (share.remotePath: ${share.remotePath}, remotePath: $remotePath)")
-        ftp.setFileType(FTP.BINARY_FILE_TYPE)
-        val raw = ftp.storeFileStream(fullPath)
-            ?: run {
-                pooled.invalidate()
-                throw java.io.IOException("Could not open FTP write stream: ${ftp.replyString}")
-            }
+        val raw = try {
+            val fullPath = joinPath(share.remotePath, remotePath)
+            za.kilowatch.ultimatefilemanager.util.GoRoLog.d("FtpClient", "OPEN OUTPUT STREAM fullPath: $fullPath (share.remotePath: ${share.remotePath}, remotePath: $remotePath)")
+            ftp.setFileType(FTP.BINARY_FILE_TYPE)
+            ftp.storeFileStream(fullPath)
+                ?: throw FtpTlsHelper.classifyFtpError(ftp.replyCode, ftp.replyString)
+        } catch (e: Exception) {
+            pooled.invalidate()
+            throw e
+        }
         return object : OutputStream() {
             override fun write(b: Int) = raw.write(b)
             override fun write(b: ByteArray, off: Int, len: Int) = raw.write(b, off, len)
             override fun flush() = raw.flush()
             override fun close() {
+                var completionError: IOException? = null
                 runCatching { raw.close() }
-                runCatching { ftp.completePendingCommand() }
+                val ok = runCatching { ftp.completePendingCommand() }.getOrElse { false }
+                if (!ok) {
+                    completionError = FtpTlsHelper.classifyFtpError(ftp.replyCode, ftp.replyString)
+                }
                 pooled.release()
+                if (completionError != null) throw completionError
             }
         }
     }
@@ -317,7 +396,7 @@ object FtpShareClient {
             val fullPath = joinPath(share.remotePath, remotePath)
             za.kilowatch.ultimatefilemanager.util.GoRoLog.d("FtpClient", "MKDIR fullPath: $fullPath (share.remotePath: ${share.remotePath}, remotePath: $remotePath)")
             if (!ftp.makeDirectory(fullPath))
-                throw java.io.IOException("FTP mkdir failed: ${ftp.replyString}")
+                throw FtpTlsHelper.classifyFtpError(ftp.replyCode, ftp.replyString)
         }
     }
 
@@ -325,7 +404,7 @@ object FtpShareClient {
         withFtp(share) { ftp ->
             val path = joinPath(share.remotePath, remotePath)
             if (!ftp.deleteFile(path))
-                throw java.io.IOException("FTP deleteFile failed: ${ftp.replyString}")
+                throw FtpTlsHelper.classifyFtpError(ftp.replyCode, ftp.replyString)
         }
     }
 
@@ -334,7 +413,7 @@ object FtpShareClient {
             val path = joinPath(share.remotePath, remotePath)
             // FTP only supports removeDirectory for empty dirs; recursion handled by caller
             if (!ftp.removeDirectory(path))
-                throw java.io.IOException("FTP rmdir failed: ${ftp.replyString}")
+                throw FtpTlsHelper.classifyFtpError(ftp.replyCode, ftp.replyString)
         }
     }
 
@@ -343,17 +422,47 @@ object FtpShareClient {
             val from = joinPath(share.remotePath, fromPath)
             val to   = joinPath(share.remotePath, toPath)
             if (!ftp.rename(from, to))
-                throw java.io.IOException("FTP rename failed: ${ftp.replyString}")
+                throw FtpTlsHelper.classifyFtpError(ftp.replyCode, ftp.replyString)
         }
     }
 
     // ── Test ──────────────────────────────────────────────────────────────────
 
-    /** Returns null on success, or an error message string on failure. */
+    /**
+     * Non-throwing connection test safe for background workers (`SyncWorker`, `AdvancedSyncWorker`).
+     * Returns null on success, or a descriptive error string on failure.
+     */
     fun testConnection(share: NetworkShare): String? {
-        return runCatching {
-            withFtp(share) { null }
-        }.getOrElse { e -> e.message ?: e.javaClass.simpleName }
+        return try {
+            testConnectionStrict(share)
+        } catch (e: FtpCertUntrustedException) {
+            e.message ?: "Server TLS certificate is not trusted"
+        } catch (e: FtpTlsRequiredException) {
+            e.message ?: "Server requires SSL/TLS"
+        }
+    }
+
+    /**
+     * Strict connection test used by interactive UI (`NetworkShareEditActivity`).
+     * Rethrows [FtpCertUntrustedException] and [FtpTlsRequiredException] so the UI can
+     * launch the TOFU certificate dialog or show tailored TLS guidance.
+     */
+    fun testConnectionStrict(share: NetworkShare): String? {
+        return try {
+            withFtp(share) { ftp ->
+                val path = share.remotePath.ifBlank { "/" }
+                listFilesRobust(ftp, path)
+                null
+            }
+        } catch (e: FtpCertUntrustedException) {
+            throw e
+        } catch (e: FtpTlsRequiredException) {
+            throw e
+        } catch (e: Exception) {
+            val unwrapped = FtpTlsHelper.unwrapSpecialException(e)
+            if (unwrapped != null) throw unwrapped
+            e.message ?: e.javaClass.simpleName
+        }
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
@@ -389,61 +498,49 @@ object FtpShareClient {
     }
 
     private fun buildClient(share: NetworkShare): FTPClient {
-        val ftp = FTPClient()
-        ftp.connectTimeout = CONNECT_TIMEOUT_MS
-        @Suppress("DEPRECATION")
-        ftp.setDataTimeout(DATA_TIMEOUT_MS)  // commons-net 3.9: Int overload deprecated but functional
-
-        // Performance: Set a large internal buffer (1MB) to reduce overhead
-        ftp.setBufferSize(1024 * 1024)
-        // Stability: Prevent control connection timeout during long transfers
-        ftp.setControlKeepAliveTimeout(30)
-
-        try {
-            // The blocking socket connect is pure network I/O and must never execute on the
-            // main thread. If a caller has invoked FTP from the main dispatcher (a caller
-            // bug), offload the blocking work to an IO worker so the main looper is never
-            // parked inside a native connect.
+        return try {
             if (isMainThread()) {
-                runBlocking(Dispatchers.IO) { connectAndLogin(ftp, share) }
+                runBlocking(Dispatchers.IO) {
+                    FtpTlsHelper.createAndConnect(share, CONNECT_TIMEOUT_MS, DATA_TIMEOUT_MS)
+                }
             } else {
-                connectAndLogin(ftp, share)
+                FtpTlsHelper.createAndConnect(share, CONNECT_TIMEOUT_MS, DATA_TIMEOUT_MS)
             }
+        } catch (e: FtpCertUntrustedException) {
+            throw e
+        } catch (e: FtpTlsRequiredException) {
+            throw e
         } catch (e: IOException) {
-            runCatching { ftp.disconnect() }
-            val friendly = if (e is FtpConnectionException) e else FtpConnectionException(share.host, share.effectivePort, e)
+            val friendly = FtpTlsHelper.unwrapSpecialException(e)
+                ?: if (e is FtpConnectionException) e else FtpConnectionException(share.host, share.effectivePort, e)
             if (isMainThread()) {
-                // A connection failure on the main thread would otherwise escape as an uncaught
-                // non-cancellation exception from a (possibly cancelled) Main-dispatcher coroutine
-                // and crash the app. Surface it as a cancellation so the coroutine completes
-                // normally; the correct IO-dispatched call sites still receive the
-                // FtpConnectionException and surface the connection error to the user.
                 throw CancellationException(friendly.message)
             }
             throw friendly
         }
-        return ftp
-    }
-
-    private fun connectAndLogin(ftp: FTPClient, share: NetworkShare) {
-        ftp.connect(share.host, share.effectivePort)
-        val ok = if (share.username.isBlank()) {
-            ftp.login("anonymous", "UFM@android")
-        } else {
-            ftp.login(share.username, share.password)
-        }
-        if (!ok) throw java.io.IOException("FTP login failed: ${ftp.replyString}")
-        ftp.enterLocalPassiveMode()
-        ftp.setFileType(FTP.BINARY_FILE_TYPE)
-        ftp.setListHiddenFiles(true)
     }
 
     private fun isMainThread(): Boolean =
         Looper.myLooper() == Looper.getMainLooper()
 
     private fun joinPath(base: String, sub: String): String {
+        if (base.any { it == '\r' || it == '\n' || it == '\u0000' } ||
+            sub.any { it == '\r' || it == '\n' || it == '\u0000' }
+        ) {
+            throw IOException("Invalid control character in FTP path")
+        }
         if (sub.isBlank()) return base.ifBlank { "/" }
-        return base.trimEnd('/') + "/" + sub.trimStart('/')
+        val normalizedSegments = mutableListOf<String>()
+        for (segment in sub.replace('\\', '/').split('/')) {
+            when (segment) {
+                "", "." -> continue
+                ".." -> throw IOException("Invalid path traversal segment in FTP path")
+                else -> normalizedSegments.add(segment)
+            }
+        }
+        val cleanBase = base.trimEnd('/')
+        if (normalizedSegments.isEmpty()) return cleanBase.ifBlank { "/" }
+        return "$cleanBase/${normalizedSegments.joinToString("/")}"
     }
 }
 

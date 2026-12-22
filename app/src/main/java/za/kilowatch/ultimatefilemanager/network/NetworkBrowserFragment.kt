@@ -1239,19 +1239,52 @@ class NetworkBrowserFragment : Fragment() {
                 withContext(Dispatchers.Main) {
                     navGuard.rollbackFailure(navToken)
                     progressBar.visibility = View.GONE
-                    val errMsg = if (e is kotlinx.coroutines.TimeoutCancellationException ||
-                        e is java.net.ConnectException ||
-                        e is java.net.SocketTimeoutException ||
-                        e is java.net.NoRouteToHostException ||
-                        e is java.net.UnknownHostException
-                    ) {
-                        if (share.type == ShareType.TV) {
-                            getString(R.string.network_connection_restored_first)
-                        } else {
-                            getString(R.string.network_server_connection_failed)
+                    if (e is FtpCertUntrustedException && isAdded) {
+                        val ctx = requireContext()
+                        FtpCertDialogHelper.show(
+                            context = ctx,
+                            certInfo = e.certInfo,
+                            onTrust = { fp ->
+                                if (!isAdded) return@show
+                                val updated = share.copy(hostKeyFingerprint = fp)
+                                share = updated
+                                NetworkShareRepository.getInstance(requireContext()).save(updated)
+                                if (view != null) {
+                                    loadDirectory(targetPath)
+                                }
+                            },
+                            onCancel = {
+                                if (!isAdded) return@show
+                                if (currentFiles.isEmpty()) {
+                                    layoutEmpty?.visibility = View.VISIBLE
+                                    view?.findViewById<TextView>(R.id.txtEmptyState)?.apply {
+                                        text = getString(R.string.ftp_error_cert_rejected)
+                                        visibility = View.VISIBLE
+                                    }
+                                    view?.findViewById<View>(R.id.layoutEmptyActions)?.visibility = View.VISIBLE
+                                    recyclerFiles.visibility = View.GONE
+                                } else {
+                                    showPremiumSnackbar(getString(R.string.ftp_error_cert_rejected))
+                                }
+                            }
+                        )
+                        return@withContext
+                    }
+                    val errMsg = when {
+                        e is FtpTlsRequiredException -> getString(R.string.ftp_error_tls_required)
+                        e is FtpConnectionException ||
+                            e is kotlinx.coroutines.TimeoutCancellationException ||
+                            e is java.net.ConnectException ||
+                            e is java.net.SocketTimeoutException ||
+                            e is java.net.NoRouteToHostException ||
+                            e is java.net.UnknownHostException -> {
+                            if (share.type == ShareType.TV) {
+                                getString(R.string.network_connection_restored_first)
+                            } else {
+                                getString(R.string.network_server_connection_failed)
+                            }
                         }
-                    } else {
-                        getString(R.string.error_loading_emessage, e.message ?: "Unknown error")
+                        else -> getString(R.string.error_loading_emessage, e.message ?: "Unknown error")
                     }
                     if (currentFiles.isEmpty()) {
                         layoutEmpty?.visibility = View.VISIBLE

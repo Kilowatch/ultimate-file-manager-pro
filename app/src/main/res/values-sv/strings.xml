@@ -12492,6 +12492,77 @@ Rensa
 Värdnyckelverifiering misslyckades! Serverns nyckel har ändrats sedan din senaste anslutning. Detta kan tyda på en säkerhetsattack eller så kan servern ha installerats om. Rensa den lagrade nyckeln i Edit Share för att acceptera den nya nyckeln.
 </string>
 
+    <!-- FTPS / FTPES encryption & certificate verification -->
+    <string name="ftp_encryption_label">
+Kryptering
+</string>
+    <string name="ftp_mode_plain">
+Vanlig FTP
+</string>
+    <string name="ftp_mode_explicit">
+FTPES (Explicit)
+</string>
+    <string name="ftp_mode_implicit">
+FTPS (implicit)
+</string>
+    <string name="ftp_allow_insecure_tls">
+Tillåt självsignerade/otillförlitliga certifikat
+</string>
+    <string name="ftp_allow_insecure_tls_sub">
+Hoppar över certifikatvalidering endast för denna anslutning. Använd endast på betrodda lokala nätverk.
+</string>
+    <string name="ftp_cert_dialog_title">
+Otillförlitlig servercertifikat
+</string>
+    <string name="ftp_cert_dialog_msg">
+Denna FTP-server presenterade ett certifikat som inte är betrodd av din enhet (till exempel ett självsignerat certifikat). Verifiera informationen nedan innan du litar på den.
+</string>
+    <string name="ftp_cert_dialog_mismatch_title">
+Servercertifikat har ändrats
+</string>
+    <string name="ftp_cert_dialog_mismatch_msg">
+Varning: serverns TLS-certifikat har ändrats sedan du senast litade på det. Detta kan indikera ett återskapat certifikat eller en säkerhetsattack.
+</string>
+    <string name="ftp_cert_dialog_expected_fingerprint">
+Tidigare betrodda fingeravtryck:
+</string>
+    <string name="ftp_cert_dialog_subject">
+Ämne:
+</string>
+    <string name="ftp_cert_dialog_issuer">
+Emittent:
+</string>
+    <string name="ftp_cert_dialog_valid">
+Giltig:
+</string>
+    <string name="ftp_cert_dialog_fingerprint">
+SHA-256 fingeravtryck:
+</string>
+    <string name="ftp_cert_dialog_trust">
+Lita på och kom ihåg
+</string>
+    <string name="ftp_cert_verified">
+Certifikat verifierat: %1$s
+</string>
+    <string name="ftp_cert_not_verified">
+Certifikat: ännu inte verifierat (verifierat vid första anslutningen)
+</string>
+    <string name="ftp_cert_clear">
+Rensa
+</string>
+    <string name="ftp_error_tls_required">
+Denna FTP-server kräver SSL/TLS-kryptering. Redigera den här anslutningen och byt kryptering till FTPES (Explicit) eller FTPS (Implicit).
+</string>
+    <string name="ftp_error_tls_handshake">
+TLS-handskakning misslyckades. Kontrollera serverns TLS-version/certifikat och försök igen.
+</string>
+    <string name="ftp_error_listing_failed">
+Det går inte att lista kataloginnehåll (%1$s).
+</string>
+    <string name="ftp_error_cert_rejected">
+Serverns TLS-certifikat var inte pålitligt. Återanslut för att granska och lita på det, eller kontrollera certifikatet på servern.
+</string>
+
     <!-- Premium Share General -->
     <string name="share_dialog_title">
 Välj Delningsmetod

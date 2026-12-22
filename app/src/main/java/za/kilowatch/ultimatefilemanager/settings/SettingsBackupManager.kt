@@ -446,6 +446,8 @@ object SettingsBackupManager {
                     obj.put("isCredentialsStripped", true)
                     obj.put("isServerMode", share.isServerMode)
                     obj.put("hostKeyFingerprint", "") // stripped — device-specific
+                    obj.put("allowInsecureTls", share.allowInsecureTls)
+                    obj.put("ftpTlsMode", share.ftpTlsMode)
                     sharesArr.put(obj)
                 }
             }
@@ -903,7 +905,9 @@ object SettingsBackupManager {
                             smbProtocol = obj.optString("smbProtocol", "AUTO"),
                             isCredentialsStripped = obj.optBoolean("isCredentialsStripped", true),
                             isServerMode = obj.optBoolean("isServerMode", false),
-                            hostKeyFingerprint = null // force re-TOFU on restored device
+                            hostKeyFingerprint = null, // force re-TOFU on restored device
+                            allowInsecureTls = false, // security: do not restore TLS bypass from backups
+                            ftpTlsMode = za.kilowatch.ultimatefilemanager.network.FtpTlsMode.fromString(obj.optString("ftpTlsMode", "PLAIN")).name
                         )
                         repo.save(share)
                     }

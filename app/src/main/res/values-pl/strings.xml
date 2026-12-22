@@ -4653,6 +4653,77 @@ AMOLEDOWE
     <string name="ssh_host_key_clear">Wyczyść</string>
     <string name="ssh_host_key_mismatch_error">Weryfikacja klucza hosta nie powiodła się! Klucz serwera zmienił się od ostatniego połączenia. Może to oznaczać atak bezpieczeństwa lub ponowną instalację serwera. Wyczyść zapisany klucz w Edycji udziału, aby zaakceptować nowy klucz.</string>
 
+    <!-- FTPS / FTPES encryption & certificate verification -->
+    <string name="ftp_encryption_label">
+Szyfrowanie
+</string>
+    <string name="ftp_mode_plain">
+Zwykły FTP
+</string>
+    <string name="ftp_mode_explicit">
+FTPES (jawne)
+</string>
+    <string name="ftp_mode_implicit">
+FTPS (niejawne)
+</string>
+    <string name="ftp_allow_insecure_tls">
+Zezwalaj na certyfikaty z podpisem własnym/niezaufane
+</string>
+    <string name="ftp_allow_insecure_tls_sub">
+Pomija weryfikację certyfikatu tylko dla tego połączenia. Używaj tylko w zaufanych sieciach lokalnych.
+</string>
+    <string name="ftp_cert_dialog_title">
+Niezaufany certyfikat serwera
+</string>
+    <string name="ftp_cert_dialog_msg">
+Ten serwer FTP przedstawił certyfikat, któremu Twoje urządzenie nie ufa (na przykład certyfikat z podpisem własnym). Zanim zaufasz, sprawdź poniższe szczegóły.
+</string>
+    <string name="ftp_cert_dialog_mismatch_title">
+Zmieniono certyfikat serwera
+</string>
+    <string name="ftp_cert_dialog_mismatch_msg">
+Ostrzeżenie: certyfikat TLS tego serwera zmienił się od czasu Twojego ostatniego zaufania. Może to wskazywać na zregenerowany certyfikat lub atak bezpieczeństwa.
+</string>
+    <string name="ftp_cert_dialog_expected_fingerprint">
+Wcześniej zaufany odcisk palca:
+</string>
+    <string name="ftp_cert_dialog_subject">
+Temat:
+</string>
+    <string name="ftp_cert_dialog_issuer">
+Emitent:
+</string>
+    <string name="ftp_cert_dialog_valid">
+Ważny:
+</string>
+    <string name="ftp_cert_dialog_fingerprint">
+Odcisk palca SHA-256:
+</string>
+    <string name="ftp_cert_dialog_trust">
+Zaufaj i pamiętaj
+</string>
+    <string name="ftp_cert_verified">
+Certyfikat zweryfikowany: %1$s
+</string>
+    <string name="ftp_cert_not_verified">
+Certyfikat: Jeszcze nie zweryfikowany (zweryfikowany przy pierwszym połączeniu)
+</string>
+    <string name="ftp_cert_clear">
+Jasne
+</string>
+    <string name="ftp_error_tls_required">
+Ten serwer FTP wymaga szyfrowania SSL/TLS. Edytuj to połączenie i zmień szyfrowanie na FTPES (jawne) lub FTPS (niejawne).
+</string>
+    <string name="ftp_error_tls_handshake">
+Uzgadnianie TLS nie powiodło się. Sprawdź wersję/certyfikat TLS serwera i spróbuj ponownie.
+</string>
+    <string name="ftp_error_listing_failed">
+Nie można wyświetlić zawartości katalogu (%1$s).
+</string>
+    <string name="ftp_error_cert_rejected">
+Certyfikat TLS serwera nie był zaufany. Połącz się ponownie, aby go sprawdzić i zaufać, lub sprawdź certyfikat na serwerze.
+</string>
+
     <!-- Premium Share General -->
     <string name="share_dialog_title">Wybierz metodę udostępniania</string>
     <string name="share_option_standard">Standardowe udostępnianie Android</string>

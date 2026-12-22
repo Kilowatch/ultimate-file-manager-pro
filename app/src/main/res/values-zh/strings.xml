@@ -12515,6 +12515,77 @@ APK 提取设置
 主机密钥验证失败！自您上次连接以来，服务器的密钥已更改。这可能表明存在安全攻击，或者服务器可能已重新安装。清除编辑共享中存储的密钥以接受新密钥。
 </string>
 
+    <!-- FTPS / FTPES encryption & certificate verification -->
+    <string name="ftp_encryption_label">
+加密
+</string>
+    <string name="ftp_mode_plain">
+普通FTP
+</string>
+    <string name="ftp_mode_explicit">
+FTPES（显式）
+</string>
+    <string name="ftp_mode_implicit">
+FTPS（隐式）
+</string>
+    <string name="ftp_allow_insecure_tls">
+允许自签名/不受信任的证书
+</string>
+    <string name="ftp_allow_insecure_tls_sub">
+仅跳过此连接的证书验证。仅在受信任的本地网络上使用。
+</string>
+    <string name="ftp_cert_dialog_title">
+不受信任的服务器证书
+</string>
+    <string name="ftp_cert_dialog_msg">
+此 FTP 服务器提供了您的设备不信任的证书（例如自签名证书）。在信任之前请验证以下详细信息。
+</string>
+    <string name="ftp_cert_dialog_mismatch_title">
+服务器证书已更改
+</string>
+    <string name="ftp_cert_dialog_mismatch_msg">
+警告：自您上次信任该服务器以来，该服务器的 TLS 证书已发生更改。这可能表明证书已重新生成或存在安全攻击。
+</string>
+    <string name="ftp_cert_dialog_expected_fingerprint">
+以前可信的指纹：
+</string>
+    <string name="ftp_cert_dialog_subject">
+主题：
+</string>
+    <string name="ftp_cert_dialog_issuer">
+发行人：
+</string>
+    <string name="ftp_cert_dialog_valid">
+有效的：
+</string>
+    <string name="ftp_cert_dialog_fingerprint">
+SHA-256 指纹：
+</string>
+    <string name="ftp_cert_dialog_trust">
+信任并记住
+</string>
+    <string name="ftp_cert_verified">
+证书已验证：%1$s
+</string>
+    <string name="ftp_cert_not_verified">
+证书：尚未验证（首次连接时验证）
+</string>
+    <string name="ftp_cert_clear">
+清除
+</string>
+    <string name="ftp_error_tls_required">
+此 FTP 服务器需要 SSL/TLS 加密。编辑此连接并将加密切换为 FTPES（显式）或 FTPS（隐式）。
+</string>
+    <string name="ftp_error_tls_handshake">
+TLS 握手失败。检查服务器的 TLS 版本/证书，然后重试。
+</string>
+    <string name="ftp_error_listing_failed">
+无法列出目录内容 (%1$s)。
+</string>
+    <string name="ftp_error_cert_rejected">
+服务器 TLS 证书不受信任。重新连接以查看并信任它，或检查服务器上的证书。
+</string>
+
     <!-- Premium Share General -->
     <string name="share_dialog_title">
 选择分享方式

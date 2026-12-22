@@ -12271,6 +12271,77 @@ Duidelijk
 Host key verification failed! De sleutel van de server is gewijzigd sinds uw laatste verbinding. Dit kan duiden op een beveiligingsaanval, of de server is mogelijk opnieuw geïnstalleerd. Wis de opgeslagen sleutel in Edit Share om de nieuwe sleutel te accepteren.
 </string>
 
+    <!-- FTPS / FTPES encryption & certificate verification -->
+    <string name="ftp_encryption_label">
+Encryptie
+</string>
+    <string name="ftp_mode_plain">
+Gewoon FTP
+</string>
+    <string name="ftp_mode_explicit">
+FTPES (expliciet)
+</string>
+    <string name="ftp_mode_implicit">
+FTPS (impliciet)
+</string>
+    <string name="ftp_allow_insecure_tls">
+Sta zelfondertekende/niet-vertrouwde certificaten toe
+</string>
+    <string name="ftp_allow_insecure_tls_sub">
+Slaat de certificaatvalidatie alleen voor deze verbinding over. Gebruik alleen op vertrouwde lokale netwerken.
+</string>
+    <string name="ftp_cert_dialog_title">
+Niet-vertrouwd servercertificaat
+</string>
+    <string name="ftp_cert_dialog_msg">
+Deze FTP-server heeft een certificaat gepresenteerd dat niet door uw apparaat wordt vertrouwd (bijvoorbeeld een zelfondertekend certificaat). Controleer de onderstaande gegevens voordat u erop vertrouwt.
+</string>
+    <string name="ftp_cert_dialog_mismatch_title">
+Servercertificaat gewijzigd
+</string>
+    <string name="ftp_cert_dialog_mismatch_msg">
+Waarschuwing: het TLS-certificaat van deze server is gewijzigd sinds u deze voor het laatst vertrouwde. Dit kan duiden op een opnieuw gegenereerd certificaat of een beveiligingsaanval.
+</string>
+    <string name="ftp_cert_dialog_expected_fingerprint">
+Eerder vertrouwde vingerafdruk:
+</string>
+    <string name="ftp_cert_dialog_subject">
+Onderwerp:
+</string>
+    <string name="ftp_cert_dialog_issuer">
+Uitgever:
+</string>
+    <string name="ftp_cert_dialog_valid">
+Geldig:
+</string>
+    <string name="ftp_cert_dialog_fingerprint">
+SHA-256 vingerafdruk:
+</string>
+    <string name="ftp_cert_dialog_trust">
+Vertrouw en onthoud
+</string>
+    <string name="ftp_cert_verified">
+Certificaat geverifieerd: %1$s
+</string>
+    <string name="ftp_cert_not_verified">
+Certificaat: Nog niet geverifieerd (geverifieerd bij eerste verbinding)
+</string>
+    <string name="ftp_cert_clear">
+Duidelijk
+</string>
+    <string name="ftp_error_tls_required">
+Deze FTP-server vereist SSL/TLS-codering. Bewerk deze verbinding en schakel de codering naar FTPES (expliciet) of FTPS (impliciet).
+</string>
+    <string name="ftp_error_tls_handshake">
+TLS-handshake mislukt. Controleer de TLS-versie/het certificaat van de server en probeer het opnieuw.
+</string>
+    <string name="ftp_error_listing_failed">
+Kan de mapinhoud (%1$s) niet weergeven.
+</string>
+    <string name="ftp_error_cert_rejected">
+Server TLS-certificaat werd niet vertrouwd. Maak opnieuw verbinding om het te bekijken en te vertrouwen, of controleer het certificaat op de server.
+</string>
+
     <!-- Premium Share General -->
     <string name="share_dialog_title">
 Selecteer Deelmethode

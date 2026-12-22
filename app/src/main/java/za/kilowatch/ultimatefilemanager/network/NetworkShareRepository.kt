@@ -118,7 +118,8 @@ class NetworkShareRepository private constructor(private val context: Context) {
                         nfsAuthFlavor = o.optInt("nfsAuthFlavor", 1),
                         exposeToSaf = o.optBoolean("exposeToSaf", true),
                         parallelThreads = o.optInt("parallelThreads", 0),
-                        allowInsecureTls = o.optBoolean("allowInsecureTls", false)
+                        allowInsecureTls = o.optBoolean("allowInsecureTls", false),
+                        ftpTlsMode = FtpTlsMode.fromString(o.optString("ftpTlsMode", "PLAIN")).name
                     )
                 )
             }
@@ -167,9 +168,15 @@ class NetworkShareRepository private constructor(private val context: Context) {
                 put("exposeToSaf", s.exposeToSaf)
                 put("parallelThreads", s.parallelThreads)
                 put("allowInsecureTls", s.allowInsecureTls)
+                put("ftpTlsMode", s.ftpTlsMode)
             })
         }
-        file.writeText(arr.toString(2))
+        val tmpFile = File(file.parentFile ?: context.filesDir, "${file.name}.tmp")
+        tmpFile.writeText(arr.toString(2))
+        if (!tmpFile.renameTo(file)) {
+            file.writeText(arr.toString(2))
+            tmpFile.delete()
+        }
     }
 
     /** Tell the DocumentsProvider that roots have changed so the picker refreshes. */

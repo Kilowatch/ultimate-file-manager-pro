@@ -12515,6 +12515,77 @@ APK 추출 설정
 호스트 키 확인 실패! 마지막 연결 이후 서버의 키가 변경되었습니다. 이는 보안 공격을 나타낼 수 있거나 서버가 재설치되었을 수 있습니다. 공유 편집에서 저장된 키를 지워 새 키를 수락하세요.
 </string>
 
+    <!-- FTPS / FTPES encryption & certificate verification -->
+    <string name="ftp_encryption_label">
+암호화
+</string>
+    <string name="ftp_mode_plain">
+일반 FTP
+</string>
+    <string name="ftp_mode_explicit">
+FTPES(명시적)
+</string>
+    <string name="ftp_mode_implicit">
+FTPS(암시적)
+</string>
+    <string name="ftp_allow_insecure_tls">
+자체 서명/신뢰할 수 없는 인증서 허용
+</string>
+    <string name="ftp_allow_insecure_tls_sub">
+이 연결에 대해서만 인증서 유효성 검사를 건너뜁니다. 신뢰할 수 있는 로컬 네트워크에서만 사용하세요.
+</string>
+    <string name="ftp_cert_dialog_title">
+신뢰할 수 없는 서버 인증서
+</string>
+    <string name="ftp_cert_dialog_msg">
+이 FTP 서버는 장치에서 신뢰하지 않는 인증서(예: 자체 서명 인증서)를 제공했습니다. 신뢰하기 전에 아래 세부정보를 확인하세요.
+</string>
+    <string name="ftp_cert_dialog_mismatch_title">
+서버 인증서가 변경됨
+</string>
+    <string name="ftp_cert_dialog_mismatch_msg">
+경고: 이 서버의 TLS 인증서는 마지막으로 신뢰한 이후 변경되었습니다. 이는 재생성된 인증서 또는 보안 공격을 나타낼 수 있습니다.
+</string>
+    <string name="ftp_cert_dialog_expected_fingerprint">
+이전에 신뢰할 수 있는 지문:
+</string>
+    <string name="ftp_cert_dialog_subject">
+주제:
+</string>
+    <string name="ftp_cert_dialog_issuer">
+발행자:
+</string>
+    <string name="ftp_cert_dialog_valid">
+유효한:
+</string>
+    <string name="ftp_cert_dialog_fingerprint">
+SHA-256 지문:
+</string>
+    <string name="ftp_cert_dialog_trust">
+신뢰하고 기억하세요
+</string>
+    <string name="ftp_cert_verified">
+확인된 인증서: %1$s
+</string>
+    <string name="ftp_cert_not_verified">
+인증서: 아직 확인되지 않음(첫 번째 연결에서 확인됨)
+</string>
+    <string name="ftp_cert_clear">
+분명한
+</string>
+    <string name="ftp_error_tls_required">
+이 FTP 서버에는 SSL/TLS 암호화가 필요합니다. 이 연결을 편집하고 암호화를 FTPES(명시적) 또는 FTPS(암시적)로 전환합니다.
+</string>
+    <string name="ftp_error_tls_handshake">
+TLS 핸드셰이크에 실패했습니다. 서버의 TLS 버전/인증서를 확인하고 다시 시도하세요.
+</string>
+    <string name="ftp_error_listing_failed">
+디렉터리 콘텐츠(%1$s)를 나열할 수 없습니다.
+</string>
+    <string name="ftp_error_cert_rejected">
+서버 TLS 인증서를 신뢰할 수 없습니다. 다시 연결하여 검토하고 신뢰하거나 서버의 인증서를 확인하세요.
+</string>
+
     <!-- Premium Share General -->
     <string name="share_dialog_title">
 공유 방법 선택

@@ -1005,6 +1005,153 @@
                             </LinearLayout>
                         </LinearLayout>
 
+                        <!-- FTP Encryption & TLS Options (FTP only) -->
+                        <LinearLayout
+                            android:id="@+id/layoutFtpOptions"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="12dp"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="6dp"
+                                android:text="@string/ftp_encryption_label"
+                                android:textColor="@color/tv_accent"
+                                android:textSize="12.5sp"
+                                android:fontFamily="sans-serif-black"
+                                android:textAllCaps="true"
+                                android:letterSpacing="0.05" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:layout_marginBottom="8dp">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/chipFtpPlain"
+                                    style="@style/Widget.Material3.Button"
+                                    android:background="@drawable/selector_tv_button"
+                                    android:layout_width="0dp"
+                                    android:layout_height="48dp"
+                                    android:layout_weight="1"
+                                    android:layout_margin="3dp"
+                                    android:text="@string/ftp_mode_plain"
+                                    android:textSize="12sp"
+                                    android:maxLines="1"
+                                    android:ellipsize="end"
+                                    android:checkable="true"
+                                    android:checked="true"
+                                    app:backgroundTint="@null"
+                                    app:iconTint="@color/tv_button_text_selector"
+                                    android:textColor="@color/tv_button_text_selector"
+                                    android:gravity="center"
+                                    app:cornerRadius="12dp"
+                                    app:strokeColor="@color/tv_glass_border"
+                                    android:focusable="true"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/chipFtpExplicit"
+                                    style="@style/Widget.Material3.Button"
+                                    android:background="@drawable/selector_tv_button"
+                                    android:layout_width="0dp"
+                                    android:layout_height="48dp"
+                                    android:layout_weight="1"
+                                    android:layout_margin="3dp"
+                                    android:text="@string/ftp_mode_explicit"
+                                    android:textSize="12sp"
+                                    android:maxLines="1"
+                                    android:ellipsize="end"
+                                    android:checkable="true"
+                                    app:backgroundTint="@null"
+                                    app:iconTint="@color/tv_button_text_selector"
+                                    android:textColor="@color/tv_button_text_selector"
+                                    android:gravity="center"
+                                    app:cornerRadius="12dp"
+                                    app:strokeColor="@color/tv_glass_border"
+                                    android:focusable="true"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/chipFtpImplicit"
+                                    style="@style/Widget.Material3.Button"
+                                    android:background="@drawable/selector_tv_button"
+                                    android:layout_width="0dp"
+                                    android:layout_height="48dp"
+                                    android:layout_weight="1"
+                                    android:layout_margin="3dp"
+                                    android:text="@string/ftp_mode_implicit"
+                                    android:textSize="12sp"
+                                    android:maxLines="1"
+                                    android:ellipsize="end"
+                                    android:checkable="true"
+                                    app:backgroundTint="@null"
+                                    app:iconTint="@color/tv_button_text_selector"
+                                    android:textColor="@color/tv_button_text_selector"
+                                    android:gravity="center"
+                                    app:cornerRadius="12dp"
+                                    app:strokeColor="@color/tv_glass_border"
+                                    android:focusable="true"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:id="@+id/rowFtpAllowInsecureTls"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical"
+                                android:background="@drawable/selector_tv_list_item"
+                                android:focusable="true"
+                                android:clickable="true"
+                                android:paddingStart="14dp"
+                                android:paddingEnd="14dp"
+                                android:paddingTop="10dp"
+                                android:paddingBottom="10dp"
+                                android:visibility="gone">
+
+                                <CheckBox
+                                    android:id="@+id/cbFtpAllowInsecureTls"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginEnd="10dp"
+                                    android:focusable="false"
+                                    android:clickable="false" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/ftp_allow_insecure_tls"
+                                        android:textColor="@color/tv_button_text_selector"
+                                        android:duplicateParentState="true"
+                                        android:textSize="14sp"
+                                        android:fontFamily="sans-serif-medium" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/ftp_allow_insecure_tls_sub"
+                                        android:textColor="@color/tv_button_text_selector"
+                                        android:duplicateParentState="true"
+                                        android:alpha="0.8"
+                                        android:textSize="12sp" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </LinearLayout>
+
                         <!-- SMB Protocol Selection -->
                         <LinearLayout
                             android:id="@+id/layerSmbProtocol"

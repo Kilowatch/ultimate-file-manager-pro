@@ -12515,6 +12515,77 @@ SAF
 Ошибка проверки ключа хоста! Ключ сервера изменился с момента вашего последнего подключения. Это может указывать на атаку безопасности или сервер мог быть переустановлен. Очистите сохранённый ключ в \"Редактировать общий доступ\", чтобы принять новый ключ.
 </string>
 
+    <!-- FTPS / FTPES encryption & certificate verification -->
+    <string name="ftp_encryption_label">
+Шифрование
+</string>
+    <string name="ftp_mode_plain">
+Обычный FTP
+</string>
+    <string name="ftp_mode_explicit">
+FTPES (явный)
+</string>
+    <string name="ftp_mode_implicit">
+FTPS (неявный)
+</string>
+    <string name="ftp_allow_insecure_tls">
+Разрешить самозаверяющие/недоверенные сертификаты
+</string>
+    <string name="ftp_allow_insecure_tls_sub">
+Пропускает проверку сертификата только для этого соединения. Используйте только в доверенных локальных сетях.
+</string>
+    <string name="ftp_cert_dialog_title">
+Сертификат ненадежного сервера
+</string>
+    <string name="ftp_cert_dialog_msg">
+Этот FTP-сервер предоставил сертификат, которому ваше устройство не доверяет (например, самозаверяющий сертификат). Проверьте информацию ниже, прежде чем доверять ей.
+</string>
+    <string name="ftp_cert_dialog_mismatch_title">
+Сертификат сервера изменен
+</string>
+    <string name="ftp_cert_dialog_mismatch_msg">
+Предупреждение: сертификат TLS этого сервера изменился с тех пор, как вы в последний раз доверяли ему. Это может указывать на восстановленный сертификат или атаку на систему безопасности.
+</string>
+    <string name="ftp_cert_dialog_expected_fingerprint">
+Ранее доверенный отпечаток пальца:
+</string>
+    <string name="ftp_cert_dialog_subject">
+Предмет:
+</string>
+    <string name="ftp_cert_dialog_issuer">
+Эмитент:
+</string>
+    <string name="ftp_cert_dialog_valid">
+Действительный:
+</string>
+    <string name="ftp_cert_dialog_fingerprint">
+Отпечаток SHA-256:
+</string>
+    <string name="ftp_cert_dialog_trust">
+Доверяй и помни
+</string>
+    <string name="ftp_cert_verified">
+Сертификат проверен: %1$s
+</string>
+    <string name="ftp_cert_not_verified">
+Сертификат: еще не проверен (проверен при первом подключении)
+</string>
+    <string name="ftp_cert_clear">
+Прозрачный
+</string>
+    <string name="ftp_error_tls_required">
+Этот FTP-сервер требует шифрования SSL/TLS. Отредактируйте это соединение и переключите шифрование на FTPES (явное) или FTPS (неявное).
+</string>
+    <string name="ftp_error_tls_handshake">
+Не удалось установить соединение TLS. Проверьте версию/сертификат TLS сервера и повторите попытку.
+</string>
+    <string name="ftp_error_listing_failed">
+Невозможно просмотреть содержимое каталога (%1$s).
+</string>
+    <string name="ftp_error_cert_rejected">
+Сертификат TLS сервера не был доверенным. Повторно подключитесь, чтобы просмотреть и доверять ему, или проверьте сертификат на сервере.
+</string>
+
     <!-- Premium Share General -->
     <string name="share_dialog_title">
 Выберите способ отправки

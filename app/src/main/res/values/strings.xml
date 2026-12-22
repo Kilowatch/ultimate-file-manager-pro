@@ -4393,6 +4393,31 @@
     <string name="ssh_host_key_clear">Clear</string>
     <string name="ssh_host_key_mismatch_error">Host key verification failed! The server\'s key has changed since your last connection. This could indicate a security attack, or the server may have been reinstalled. Clear the stored key in Edit Share to accept the new key.</string>
 
+    <!-- FTPS / FTPES encryption & certificate verification -->
+    <string name="ftp_encryption_label">Encryption</string>
+    <string name="ftp_mode_plain">Plain FTP</string>
+    <string name="ftp_mode_explicit">FTPES (Explicit)</string>
+    <string name="ftp_mode_implicit">FTPS (Implicit)</string>
+    <string name="ftp_allow_insecure_tls">Allow self-signed / untrusted certificates</string>
+    <string name="ftp_allow_insecure_tls_sub">Skips certificate validation for this connection only. Use only on trusted local networks.</string>
+    <string name="ftp_cert_dialog_title">Untrusted Server Certificate</string>
+    <string name="ftp_cert_dialog_msg">This FTP server presented a certificate that is not trusted by your device (for example, a self-signed certificate). Verify the details below before trusting it.</string>
+    <string name="ftp_cert_dialog_mismatch_title">Server Certificate Changed</string>
+    <string name="ftp_cert_dialog_mismatch_msg">Warning: this server\'s TLS certificate has changed since you last trusted it. This could indicate a regenerated certificate or a security attack.</string>
+    <string name="ftp_cert_dialog_expected_fingerprint">Previously trusted fingerprint:</string>
+    <string name="ftp_cert_dialog_subject">Subject:</string>
+    <string name="ftp_cert_dialog_issuer">Issuer:</string>
+    <string name="ftp_cert_dialog_valid">Valid:</string>
+    <string name="ftp_cert_dialog_fingerprint">SHA-256 fingerprint:</string>
+    <string name="ftp_cert_dialog_trust">Trust &amp; Remember</string>
+    <string name="ftp_cert_verified">Certificate verified: %1$s</string>
+    <string name="ftp_cert_not_verified">Certificate: Not yet verified (verified on first connection)</string>
+    <string name="ftp_cert_clear">Clear</string>
+    <string name="ftp_error_tls_required">This FTP server requires SSL/TLS encryption. Edit this connection and switch Encryption to FTPES (Explicit) or FTPS (Implicit).</string>
+    <string name="ftp_error_tls_handshake">TLS handshake failed. Check the server\'s TLS version/certificate and try again.</string>
+    <string name="ftp_error_listing_failed">Unable to list directory contents (%1$s).</string>
+    <string name="ftp_error_cert_rejected">Server TLS certificate was not trusted. Reconnect to review and trust it, or check the certificate on the server.</string>
+
     <!-- Premium Share General -->
     <string name="share_dialog_title">Select Share Method</string>
     <string name="share_option_standard">Standard Android Share</string>

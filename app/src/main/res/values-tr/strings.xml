@@ -12515,6 +12515,77 @@ Temizle
 Ana bilgisayar anahtarı doğrulaması başarısız! Sunucunun anahtarı son bağlantınızdan beri değişti. Bu bir güvenlik saldırısına işaret edebilir veya sunucu yeniden yüklenmiş olabilir. Yeni anahtarı kabul etmek için Paylaşımı Düzenle\'de saklanan anahtarı temizleyin.
 </string>
 
+    <!-- FTPS / FTPES encryption & certificate verification -->
+    <string name="ftp_encryption_label">
+Şifreleme
+</string>
+    <string name="ftp_mode_plain">
+Düz FTP
+</string>
+    <string name="ftp_mode_explicit">
+FTPES (Açık)
+</string>
+    <string name="ftp_mode_implicit">
+FTPS (Örtülü)
+</string>
+    <string name="ftp_allow_insecure_tls">
+Kendinden imzalı/güvenilmeyen sertifikalara izin ver
+</string>
+    <string name="ftp_allow_insecure_tls_sub">
+Yalnızca bu bağlantı için sertifika doğrulamasını atlar. Yalnızca güvenilir yerel ağlarda kullanın.
+</string>
+    <string name="ftp_cert_dialog_title">
+Güvenilmeyen Sunucu Sertifikası
+</string>
+    <string name="ftp_cert_dialog_msg">
+Bu FTP sunucusu, cihazınızın güvenmediği bir sertifika (örneğin, kendinden imzalı bir sertifika) sundu. Güvenmeden önce aşağıdaki ayrıntıları doğrulayın.
+</string>
+    <string name="ftp_cert_dialog_mismatch_title">
+Sunucu Sertifikası Değiştirildi
+</string>
+    <string name="ftp_cert_dialog_mismatch_msg">
+Uyarı: Bu sunucunun TLS sertifikası, ona en son güvendiğinizden bu yana değişti. Bu, yenilenmiş bir sertifikaya veya bir güvenlik saldırısına işaret ediyor olabilir.
+</string>
+    <string name="ftp_cert_dialog_expected_fingerprint">
+Daha önce güvenilen parmak izi:
+</string>
+    <string name="ftp_cert_dialog_subject">
+Ders:
+</string>
+    <string name="ftp_cert_dialog_issuer">
+Veren:
+</string>
+    <string name="ftp_cert_dialog_valid">
+Geçerli:
+</string>
+    <string name="ftp_cert_dialog_fingerprint">
+SHA-256 parmak izi:
+</string>
+    <string name="ftp_cert_dialog_trust">
+Güven ve Hatırla
+</string>
+    <string name="ftp_cert_verified">
+Sertifika doğrulandı: %1$s
+</string>
+    <string name="ftp_cert_not_verified">
+Sertifika: Henüz doğrulanmadı (ilk bağlantıda doğrulandı)
+</string>
+    <string name="ftp_cert_clear">
+Temizlemek
+</string>
+    <string name="ftp_error_tls_required">
+Bu FTP sunucusu SSL/TLS şifrelemesi gerektiriyor. Bu bağlantıyı düzenleyin ve Şifrelemeyi FTPES (Açık) veya FTPS (Örtülü) olarak değiştirin.
+</string>
+    <string name="ftp_error_tls_handshake">
+TLS anlaşması başarısız oldu. Sunucunun TLS sürümünü/sertifikasını kontrol edip tekrar deneyin.
+</string>
+    <string name="ftp_error_listing_failed">
+Dizin içerikleri listelenemiyor (%1$s).
+</string>
+    <string name="ftp_error_cert_rejected">
+Sunucu TLS sertifikasına güvenilmiyordu. İncelemek ve güvenmek için yeniden bağlanın veya sunucudaki sertifikayı kontrol edin.
+</string>
+
     <!-- Premium Share General -->
     <string name="share_dialog_title">
 Paylaşım Yöntemi Seç

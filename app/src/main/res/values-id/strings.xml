@@ -12515,6 +12515,77 @@ Hapus
 Verifikasi kunci host gagal! Kunci server telah berubah sejak koneksi terakhir Anda. Ini bisa menunjukkan serangan keamanan, atau server mungkin telah diinstal ulang. Hapus kunci yang tersimpan di Edit Share untuk menerima kunci baru.
 </string>
 
+    <!-- FTPS / FTPES encryption & certificate verification -->
+    <string name="ftp_encryption_label">
+Enkripsi
+</string>
+    <string name="ftp_mode_plain">
+FTP biasa
+</string>
+    <string name="ftp_mode_explicit">
+FTPES (Eksplisit)
+</string>
+    <string name="ftp_mode_implicit">
+FTPS (Implisit)
+</string>
+    <string name="ftp_allow_insecure_tls">
+Izinkan sertifikat yang ditandatangani sendiri/tidak tepercaya
+</string>
+    <string name="ftp_allow_insecure_tls_sub">
+Lewati validasi sertifikat hanya untuk koneksi ini. Gunakan hanya di jaringan lokal tepercaya.
+</string>
+    <string name="ftp_cert_dialog_title">
+Sertifikat Server Tidak Tepercaya
+</string>
+    <string name="ftp_cert_dialog_msg">
+Server FTP ini memberikan sertifikat yang tidak dipercaya oleh perangkat Anda (misalnya, sertifikat yang ditandatangani sendiri). Verifikasi detail di bawah ini sebelum memercayainya.
+</string>
+    <string name="ftp_cert_dialog_mismatch_title">
+Sertifikat Server Berubah
+</string>
+    <string name="ftp_cert_dialog_mismatch_msg">
+Peringatan: sertifikat TLS server ini telah berubah sejak terakhir kali Anda memercayainya. Hal ini dapat mengindikasikan sertifikat yang dibuat ulang atau serangan keamanan.
+</string>
+    <string name="ftp_cert_dialog_expected_fingerprint">
+Sidik jari tepercaya sebelumnya:
+</string>
+    <string name="ftp_cert_dialog_subject">
+Subjek:
+</string>
+    <string name="ftp_cert_dialog_issuer">
+Penerbit:
+</string>
+    <string name="ftp_cert_dialog_valid">
+Sah:
+</string>
+    <string name="ftp_cert_dialog_fingerprint">
+Sidik jari SHA-256:
+</string>
+    <string name="ftp_cert_dialog_trust">
+Percaya &amp; Ingat
+</string>
+    <string name="ftp_cert_verified">
+Sertifikat terverifikasi: %1$s
+</string>
+    <string name="ftp_cert_not_verified">
+Sertifikat: Belum diverifikasi (diverifikasi pada koneksi pertama)
+</string>
+    <string name="ftp_cert_clear">
+Jernih
+</string>
+    <string name="ftp_error_tls_required">
+Server FTP ini memerlukan enkripsi SSL/TLS. Edit koneksi ini dan alihkan Enkripsi ke FTPES (Eksplisit) atau FTPS (Implisit).
+</string>
+    <string name="ftp_error_tls_handshake">
+Jabat tangan TLS gagal. Periksa versi/sertifikat TLS server dan coba lagi.
+</string>
+    <string name="ftp_error_listing_failed">
+Tidak dapat membuat daftar isi direktori (%1$s).
+</string>
+    <string name="ftp_error_cert_rejected">
+Sertifikat TLS server tidak dipercaya. Sambungkan kembali untuk meninjau dan memercayainya, atau memeriksa sertifikat di server.
+</string>
+
     <!-- Premium Share General -->
     <string name="share_dialog_title">
 Pilih Metode Berbagi
