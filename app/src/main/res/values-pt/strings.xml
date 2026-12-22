@@ -6833,6 +6833,9 @@ Mover %d arquivo(s) para a Lixeira?
     <string name="move_to_bin">
 Mover para a Lixeira
 </string>
+    <string name="delete_permanently_checkbox">
+Excluir permanentemente
+</string>
     <string name="settings_recycle_bin">
 Lixeira
 </string>

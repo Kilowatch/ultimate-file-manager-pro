@@ -53,8 +53,33 @@
         android:textSize="13.5sp"
         android:textAlignment="center"
         android:lineSpacingMultiplier="1.25"
-        android:layout_marginBottom="24dp"
+        android:layout_marginBottom="16dp"
         tools:text="Are you sure you want to delete 3 items?" />
+
+    <!-- Optional One-Time Permanent Delete Toggle (shown only in Recycle Bin mode) -->
+    <LinearLayout
+        android:id="@+id/rowDeletePermanent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:clickable="false"
+        android:focusable="false"
+        android:visibility="gone"
+        android:layout_marginBottom="16dp">
+
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/cbDeletePermanent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:paddingHorizontal="8dp"
+            android:text="@string/delete_permanently_checkbox"
+            android:textColor="@color/mobile_text_primary"
+            android:textSize="14sp"
+            android:checked="false"
+            app:buttonTint="?attr/ufmDenied" />
+    </LinearLayout>
 
     <!-- Delete / Confirm Button -->
     <com.google.android.material.button.MaterialButton

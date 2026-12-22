@@ -45,8 +45,46 @@
         android:textSize="14sp"
         android:textAlignment="center"
         android:lineSpacingMultiplier="1.2"
-        android:layout_marginBottom="26dp"
+        android:layout_marginBottom="16dp"
         tools:text="Are you sure you want to delete 3 items?" />
+
+    <!-- Optional One-Time Permanent Delete Toggle (shown only in Recycle Bin mode) -->
+    <LinearLayout
+        android:id="@+id/rowDeletePermanent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="20dp"
+        android:background="@drawable/selector_tv_button"
+        android:focusable="true"
+        android:clickable="true"
+        android:visibility="gone"
+        android:layout_marginBottom="20dp">
+
+        <CheckBox
+            android:id="@+id/cbDeletePermanent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="false"
+            android:focusable="false"
+            android:clickable="false"
+            android:duplicateParentState="true"
+            app:buttonTint="@color/tv_button_text_selector"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/txtDeletePermanentLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="@string/delete_permanently_checkbox"
+            android:textColor="@color/tv_button_text_selector"
+            android:textSize="15sp"
+            android:fontFamily="sans-serif-bold"
+            android:duplicateParentState="true" />
+    </LinearLayout>
 
     <!-- Buttons -->
     <LinearLayout

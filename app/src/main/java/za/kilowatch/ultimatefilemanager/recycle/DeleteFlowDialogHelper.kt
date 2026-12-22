@@ -5,7 +5,11 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.CheckBox
 import android.widget.TextView
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CancellationException
@@ -45,15 +49,119 @@ data class DeleteExecutionSummary(
 object DeleteFlowDialogHelper {
 
     /**
+     * Builds the localized permanent-delete warning message for the given selection counts.
+     */
+    fun buildPermanentDeleteMessage(
+        context: Context,
+        totalCount: Int,
+        folderCount: Int,
+        fileCount: Int,
+        singleItemName: String? = null
+    ): String = when {
+        totalCount == 1 && !singleItemName.isNullOrBlank() && folderCount == 1 ->
+            context.getString(R.string.delete_message_single_folder, singleItemName)
+        totalCount == 1 && !singleItemName.isNullOrBlank() ->
+            context.getString(R.string.delete_message_single_item, singleItemName)
+        folderCount > 0 && fileCount > 0 ->
+            context.getString(R.string.delete_message_mixed, folderCount, fileCount)
+        folderCount > 0 ->
+            context.getString(R.string.delete_message_folders, folderCount)
+        else ->
+            context.getString(R.string.delete_message_files, fileCount.coerceAtLeast(totalCount))
+    }
+
+    /**
+     * Updates title, message, and confirm button copy when toggling between
+     * "Move to Bin" and one-time "Delete permanently" modes.
+     */
+    fun applyRecycleBinDialogCopy(
+        context: Context,
+        txtTitle: TextView?,
+        txtDeleteMessage: TextView?,
+        btnConfirm: TextView?,
+        totalCount: Int,
+        folderCount: Int,
+        fileCount: Int,
+        singleItemName: String?,
+        forcePermanent: Boolean
+    ) {
+        if (forcePermanent) {
+            txtTitle?.text = context.getString(R.string.delete_title)
+            txtDeleteMessage?.text = buildPermanentDeleteMessage(
+                context = context,
+                totalCount = totalCount,
+                folderCount = folderCount,
+                fileCount = fileCount,
+                singleItemName = singleItemName
+            )
+            btnConfirm?.text = context.getString(R.string.delete_confirm)
+        } else {
+            txtTitle?.text = context.getString(R.string.move_to_bin)
+            txtDeleteMessage?.text = context.getString(R.string.recycle_bin_move_confirm, totalCount)
+            btnConfirm?.text = context.getString(R.string.move_to_bin)
+        }
+    }
+
+    /**
+     * Shows and binds the optional one-time "Delete permanently" toggle row inside
+     * `dialog_file_delete_confirm(_tv)`. Always resets to unchecked on every open.
+     * On TV, syncs `rowDeletePermanent.isSelected` so `@drawable/selector_tv_button`
+     * renders the selected unfocused accent border without moving D-pad focus, and
+     * exposes checkable semantics for TalkBack.
+     *
+     * @return lambda returning the current `forcePermanent` state.
+     */
+    fun bindPermanentDeleteToggle(
+        dialogView: View,
+        isTv: Boolean,
+        onToggle: (forcePermanent: Boolean) -> Unit
+    ): () -> Boolean {
+        val row = dialogView.findViewById<View>(R.id.rowDeletePermanent)
+        val checkbox = dialogView.findViewById<CheckBox>(R.id.cbDeletePermanent)
+        var forcePermanent = false
+
+        row?.visibility = View.VISIBLE
+        row?.isSelected = false
+        checkbox?.setOnCheckedChangeListener(null)
+        checkbox?.isChecked = false
+
+        if (isTv && row != null) {
+            ViewCompat.setAccessibilityDelegate(row, object : AccessibilityDelegateCompat() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.className = CheckBox::class.java.name
+                    info.isCheckable = true
+                    info.isChecked = forcePermanent
+                }
+            })
+            row.setOnClickListener {
+                forcePermanent = !forcePermanent
+                checkbox?.isChecked = forcePermanent
+                row.isSelected = forcePermanent
+                onToggle(forcePermanent)
+            }
+        } else {
+            checkbox?.setOnCheckedChangeListener { _, isChecked ->
+                forcePermanent = isChecked
+                onToggle(forcePermanent)
+            }
+            row?.setOnClickListener(null)
+        }
+
+        return { forcePermanent }
+    }
+
+    /**
      * Shows the standard confirmation dialog configured for [classification].
-     * [folderCount] and [fileCount] are used when all items are permanently deleted.
+     * [folderCount] and [fileCount] are used when all items are permanently deleted
+     * or when the user toggles the one-time "Delete permanently" checkbox in Recycle Bin mode.
      */
     fun <T> showDeleteConfirmDialog(
         context: Context,
         classification: DeleteBatchClassification<T>,
         folderCount: Int,
         fileCount: Int,
-        onConfirm: () -> Unit,
+        onConfirm: (forcePermanent: Boolean) -> Unit,
         singleItemName: String? = null
     ) {
         val isTv = DeviceUtils.isTvDevice(context)
@@ -68,11 +176,28 @@ object DeleteFlowDialogHelper {
         val txtDeleteMessage = dialogView.findViewById<TextView>(R.id.txtDeleteMessage)
         val btnDeleteConfirm = dialogView.findViewById<MaterialButton>(R.id.btnDeleteConfirm)
         val btnCancel = dialogView.findViewById<View>(R.id.btnCancel)
+        val rowDeletePermanent = dialogView.findViewById<View>(R.id.rowDeletePermanent)
 
         val totalCount = classification.recycleBinItems.size + classification.permanentDeleteItems.size
+        var isForcePermanent: () -> Boolean = { false }
+
+        fun applyRecycleBinState(forcePermanent: Boolean) {
+            applyRecycleBinDialogCopy(
+                context = context,
+                txtTitle = txtTitle,
+                txtDeleteMessage = txtDeleteMessage,
+                btnConfirm = btnDeleteConfirm,
+                totalCount = totalCount,
+                folderCount = folderCount,
+                fileCount = fileCount,
+                singleItemName = singleItemName,
+                forcePermanent = forcePermanent
+            )
+        }
 
         when {
             classification.isMixed -> {
+                rowDeletePermanent?.visibility = View.GONE
                 txtTitle?.text = context.getString(R.string.delete_mixed_title)
                 txtDeleteMessage?.text = context.getString(
                     R.string.delete_mixed_message,
@@ -82,32 +207,29 @@ object DeleteFlowDialogHelper {
                 btnDeleteConfirm?.text = context.getString(R.string.delete_mixed_confirm)
             }
             classification.isAllRecycleBin -> {
-                txtTitle?.text = context.getString(R.string.move_to_bin)
-                txtDeleteMessage?.text = context.getString(R.string.recycle_bin_move_confirm, totalCount)
-                btnDeleteConfirm?.text = context.getString(R.string.move_to_bin)
+                applyRecycleBinState(forcePermanent = false)
+                isForcePermanent = bindPermanentDeleteToggle(dialogView, isTv) { checked ->
+                    applyRecycleBinState(forcePermanent = checked)
+                }
             }
             else -> {
-                val message = when {
-                    totalCount == 1 && !singleItemName.isNullOrBlank() && folderCount == 1 ->
-                        context.getString(R.string.delete_message_single_folder, singleItemName)
-                    totalCount == 1 && !singleItemName.isNullOrBlank() ->
-                        context.getString(R.string.delete_message_single_item, singleItemName)
-                    folderCount > 0 && fileCount > 0 ->
-                        context.getString(R.string.delete_message_mixed, folderCount, fileCount)
-                    folderCount > 0 ->
-                        context.getString(R.string.delete_message_folders, folderCount)
-                    else ->
-                        context.getString(R.string.delete_message_files, fileCount.coerceAtLeast(totalCount))
-                }
+                rowDeletePermanent?.visibility = View.GONE
                 txtTitle?.text = context.getString(R.string.delete_title)
-                txtDeleteMessage?.text = message
+                txtDeleteMessage?.text = buildPermanentDeleteMessage(
+                    context = context,
+                    totalCount = totalCount,
+                    folderCount = folderCount,
+                    fileCount = fileCount,
+                    singleItemName = singleItemName
+                )
                 btnDeleteConfirm?.text = context.getString(R.string.delete_confirm)
             }
         }
 
         btnDeleteConfirm?.setOnClickListener {
+            val forcePermanent = isForcePermanent()
             dialog.dismiss()
-            onConfirm()
+            onConfirm(forcePermanent)
         }
 
         btnCancel?.setOnClickListener {
@@ -260,14 +382,23 @@ object DeleteFlowDialogHelper {
      */
     suspend fun deleteLocalItemsWithRules(
         context: Context,
-        items: List<File>
+        items: List<File>,
+        forcePermanent: Boolean = false
     ): DeleteExecutionSummary = withContext(Dispatchers.IO) {
-        val classification = FolderDeleteRulesManager.classifyLocalItems(context, items) { it.absolutePath }
-        val (rootTrashBypass, trashItems) = classification.recycleBinItems.partition {
-            it is za.kilowatch.ultimatefilemanager.storage.RootFile ||
-                za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(it.absolutePath)
+        val trashItems: List<File>
+        val permanentItems: List<File>
+        if (forcePermanent) {
+            trashItems = emptyList()
+            permanentItems = items
+        } else {
+            val classification = FolderDeleteRulesManager.classifyLocalItems(context, items) { it.absolutePath }
+            val (rootTrashBypass, classifiedTrashItems) = classification.recycleBinItems.partition {
+                it is za.kilowatch.ultimatefilemanager.storage.RootFile ||
+                    za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(it.absolutePath)
+            }
+            trashItems = classifiedTrashItems
+            permanentItems = classification.permanentDeleteItems + rootTrashBypass
         }
-        val permanentItems = classification.permanentDeleteItems + rootTrashBypass
         var movedCount = 0
         var deletedCount = 0
         var failCount = 0
@@ -343,16 +474,26 @@ object DeleteFlowDialogHelper {
     suspend fun deleteNetworkItemsWithRules(
         context: Context,
         share: NetworkShare,
-        items: List<NetworkFile>
+        items: List<NetworkFile>,
+        forcePermanent: Boolean = false
     ): DeleteExecutionSummary = withContext(Dispatchers.IO) {
-        val classification = FolderDeleteRulesManager.classifyNetworkItems(context, share.id, items) { it.path }
+        val trashItems: List<NetworkFile>
+        val permanentItems: List<NetworkFile>
+        if (forcePermanent) {
+            trashItems = emptyList()
+            permanentItems = items
+        } else {
+            val classification = FolderDeleteRulesManager.classifyNetworkItems(context, share.id, items) { it.path }
+            trashItems = classification.recycleBinItems
+            permanentItems = classification.permanentDeleteItems
+        }
         val scopeKey = FolderDeleteRuleResolver.networkScopeKey(share.id)
         var movedCount = 0
         var deletedCount = 0
         var failCount = 0
         val movedTrashIds = mutableListOf<Long>()
 
-        for (f in classification.recycleBinItems) {
+        for (f in trashItems) {
             try {
                 val trashId = RecycleBinManager.moveNetworkToTrashWithId(
                     context, share, f.path, f.name, f.isDirectory, f.size
@@ -372,7 +513,7 @@ object DeleteFlowDialogHelper {
             }
         }
 
-        for (f in classification.permanentDeleteItems) {
+        for (f in permanentItems) {
             try {
                 if (f.isDirectory) {
                     TransferConflictHelper.deleteNetworkDirRecursively(share, f.path)

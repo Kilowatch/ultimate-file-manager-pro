@@ -26,6 +26,7 @@ import za.kilowatch.ultimatefilemanager.UfmApplication
 import za.kilowatch.ultimatefilemanager.checksum.ChecksumDialogFragment
 import za.kilowatch.ultimatefilemanager.checksum.LocalFileSource
 import za.kilowatch.ultimatefilemanager.indexing.IndexingRepository
+import za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
 import za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
 import za.kilowatch.ultimatefilemanager.recycle.RecycleBinManager
 import za.kilowatch.ultimatefilemanager.settings.ColorblindPalette
@@ -634,10 +635,32 @@ object ViewerFileActionsHelper {
         val txtDeleteMessage = view.findViewById<TextView>(R.id.txtDeleteMessage)
         val btnDeleteConfirm = view.findViewById<View>(R.id.btnDeleteConfirm)
 
+        var isForcePermanent: () -> Boolean = { false }
         if (recycleEnabled) {
-            txtTitle?.text = activity.getString(R.string.move_to_bin)
-            txtDeleteMessage?.text = activity.getString(R.string.recycle_bin_move_confirm, 1)
-            (btnDeleteConfirm as? TextView)?.text = activity.getString(R.string.move_to_bin)
+            DeleteFlowDialogHelper.applyRecycleBinDialogCopy(
+                context = activity,
+                txtTitle = txtTitle,
+                txtDeleteMessage = txtDeleteMessage,
+                btnConfirm = btnDeleteConfirm as? TextView,
+                totalCount = 1,
+                folderCount = 0,
+                fileCount = 1,
+                singleItemName = file.name,
+                forcePermanent = false
+            )
+            isForcePermanent = DeleteFlowDialogHelper.bindPermanentDeleteToggle(view, isTv) { checked ->
+                DeleteFlowDialogHelper.applyRecycleBinDialogCopy(
+                    context = activity,
+                    txtTitle = txtTitle,
+                    txtDeleteMessage = txtDeleteMessage,
+                    btnConfirm = btnDeleteConfirm as? TextView,
+                    totalCount = 1,
+                    folderCount = 0,
+                    fileCount = 1,
+                    singleItemName = file.name,
+                    forcePermanent = checked
+                )
+            }
         } else {
             txtTitle?.text = activity.getString(R.string.delete_title)
             txtDeleteMessage?.text = activity.getString(R.string.delete_single_confirm, file.name)
@@ -651,10 +674,11 @@ object ViewerFileActionsHelper {
         dialog.setOnDismissListener { onDismissReturnFocus?.invoke() }
         view.findViewById<View>(R.id.btnCancel)?.setOnClickListener { dialog.dismiss() }
         btnDeleteConfirm?.setOnClickListener {
+            val shouldRecycle = recycleEnabled && !isForcePermanent()
             dialog.dismiss()
             activity.lifecycleScope.launch(Dispatchers.IO) {
                 val isSaf = SafTreeManager.isSaf(activity, file)
-                val deleted = if (recycleEnabled) {
+                val deleted = if (shouldRecycle) {
                     val (storageId, storageType, _) = IndexingRepository.resolveStorageForPath(file.absolutePath)
                     RecycleBinManager.moveToTrash(activity, file, storageType, storageId, storageId)
                 } else if (isSaf) {
@@ -670,7 +694,12 @@ object ViewerFileActionsHelper {
                 withContext(Dispatchers.Main) {
                     if (activity.isFinishing || activity.isDestroyed) return@withContext
                     if (deleted) {
-                        Toast.makeText(activity, activity.getString(R.string.delete_success, 1), Toast.LENGTH_SHORT).show()
+                        val msg = if (shouldRecycle) {
+                            activity.getString(R.string.item_moved_to_recycle_bin, file.name)
+                        } else {
+                            activity.getString(R.string.delete_success, 1)
+                        }
+                        Toast.makeText(activity, msg, Toast.LENGTH_SHORT).show()
                         onDeleted()
                     } else {
                         Toast.makeText(activity, R.string.delete_error, Toast.LENGTH_SHORT).show()

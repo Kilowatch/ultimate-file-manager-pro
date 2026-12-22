@@ -6833,6 +6833,9 @@ UFM में सहेजें
     <string name="move_to_bin">
 बिन में ले जाएं
 </string>
+    <string name="delete_permanently_checkbox">
+स्थायी रूप से हटाएँ
+</string>
     <string name="settings_recycle_bin">
 रीसायकल बिन
 </string>

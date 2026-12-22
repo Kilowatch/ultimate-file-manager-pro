@@ -5492,7 +5492,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
             folderCount = folders,
             fileCount = files,
             singleItemName = if (selected.size == 1) selected.first().name else null,
-            onConfirm = { performNetworkDelete(selected) }
+            onConfirm = { forcePermanent -> performNetworkDelete(selected, forcePermanent) }
         )
     }
 
@@ -5533,12 +5533,17 @@ class NetworkBrowserActivity : AppCompatActivity() {
         }
     }
 
-    private fun performNetworkDelete(items: List<NetworkFile>) {
-        val classification = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
-            .classifyNetworkItems(this, share.id, items) { it.path }
-        val showProgress = classification.permanentDeleteItems.isNotEmpty()
-        val folderName = if (classification.permanentDeleteItems.size == 1 && classification.permanentDeleteItems[0].isDirectory) {
-            classification.permanentDeleteItems[0].name
+    private fun performNetworkDelete(items: List<NetworkFile>, forcePermanent: Boolean = false) {
+        val permItems = if (forcePermanent) {
+            items
+        } else {
+            val classification = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
+                .classifyNetworkItems(this, share.id, items) { it.path }
+            classification.permanentDeleteItems
+        }
+        val showProgress = permItems.isNotEmpty()
+        val folderName = if (permItems.size == 1 && permItems[0].isDirectory) {
+            permItems[0].name
         } else ""
         val progressDialog = if (showProgress) {
             za.kilowatch.ultimatefilemanager.indexing.IndexingUiHelper.showDeletionProgressDialog(this, folderName, isIndexing = false)
@@ -5547,7 +5552,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 val summary = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
-                    .deleteNetworkItemsWithRules(this@NetworkBrowserActivity, share, items)
+                    .deleteNetworkItemsWithRules(this@NetworkBrowserActivity, share, items, forcePermanent = forcePermanent)
                 withContext(Dispatchers.Main) {
                     fileAdapter.exitSelectionMode()
                     loadDirectory()

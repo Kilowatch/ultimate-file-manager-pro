@@ -6827,6 +6827,9 @@ Speicher ist offline. Wiederherstellen oder Löschen nicht möglich
     <string name="move_to_bin">
 In den Papierkorb verschieben
 </string>
+    <string name="delete_permanently_checkbox">
+Dauerhaft löschen
+</string>
     <string name="settings_recycle_bin">
 Papierkorb
 </string>

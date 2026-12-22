@@ -2409,6 +2409,7 @@
     <string name="recycle_bin_move_confirm">Move %d file(s) to Recycle Bin?</string>
     <string name="recycle_bin_move_success">%d file(s) moved to Recycle Bin</string>
     <string name="move_to_bin">Move to Bin</string>
+    <string name="delete_permanently_checkbox">Delete permanently</string>
     <string name="settings_recycle_bin">Recycle Bin</string>
     <string name="settings_recycle_bin_summary">Move deleted files to Recycle Bin instead of permanent deletion</string>
     <string name="opening_recycle_bin">Opening Recycle Bin</string>

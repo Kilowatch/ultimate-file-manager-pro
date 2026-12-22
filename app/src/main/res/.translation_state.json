@@ -2163,6 +2163,7 @@
       "recycle_bin_move_confirm": "9d41b4904d0abf0b97bed7b73bd1941e9d274187a0954b67297b8f07bcfe77fa",
       "recycle_bin_move_success": "a6f66d3d31fef2221f0bae41a124d605b0728497c1bef7c41e30f26e4eae3b73",
       "move_to_bin": "24b78c87aa3c24927d71506700ad939d37e9ff3cb5ae3a62c26191630d8839b9",
+      "delete_permanently_checkbox": "280b10c89cc41d57a7524b447e4c510949a5b0b07d88670d602a0513e1e7ad61",
       "settings_recycle_bin": "fa56abc468388b10ee540610f9f3727e3207a8ed25b240f2f18fac03c9da07ae",
       "settings_recycle_bin_summary": "2a1a27a0dfe8b7f93878bf58535547235a7181e0dd5f5f8f62fa138c75c8826d",
       "opening_recycle_bin": "d6182018fad9d99628939d21858feafdc56c0742cb4b200f218c2d2f9b826c7f",

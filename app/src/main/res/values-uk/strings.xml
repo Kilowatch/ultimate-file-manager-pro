@@ -6834,6 +6834,9 @@ UFM не підтримує вибір цих папок через систем
     <string name="move_to_bin">
 Перемістити до кошика
 </string>
+    <string name="delete_permanently_checkbox">
+Видалити остаточно
+</string>
     <string name="settings_recycle_bin">
 Кошик
 </string>

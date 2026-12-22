@@ -6834,6 +6834,9 @@ UFM لا يدعم اختيار هذه المجلدات عبر منتقي الن�
     <string name="move_to_bin">
 نقل إلى السلة
 </string>
+    <string name="delete_permanently_checkbox">
+حذف نهائيا
+</string>
     <string name="settings_recycle_bin">
 سلة المحذوفات
 </string>

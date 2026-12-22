@@ -6834,6 +6834,9 @@ Pindahkan %d file ke Tempat Sampah?
     <string name="move_to_bin">
 Pindahkan ke Tempat Sampah
 </string>
+    <string name="delete_permanently_checkbox">
+Hapus secara permanen
+</string>
     <string name="settings_recycle_bin">
 Tempat Sampah
 </string>

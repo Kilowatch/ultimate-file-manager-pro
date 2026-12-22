@@ -6834,6 +6834,9 @@ UFM не поддерживает выбор этих папок через си
     <string name="move_to_bin">
 Переместить в корзину
 </string>
+    <string name="delete_permanently_checkbox">
+Удалить навсегда
+</string>
     <string name="settings_recycle_bin">
 Корзина
 </string>

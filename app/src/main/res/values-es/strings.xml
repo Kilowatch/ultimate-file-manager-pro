@@ -6834,6 +6834,9 @@ El almacenamiento está desconectado. No se puede restaurar ni eliminar
     <string name="move_to_bin">
 Mover a la papelera
 </string>
+    <string name="delete_permanently_checkbox">
+Eliminar permanentemente
+</string>
     <string name="settings_recycle_bin">
 Papelera de reciclaje
 </string>

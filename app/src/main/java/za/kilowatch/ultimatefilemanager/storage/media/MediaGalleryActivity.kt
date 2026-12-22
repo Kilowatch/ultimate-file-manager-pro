@@ -1535,9 +1535,9 @@ class MediaGalleryActivity : AppCompatActivity() {
             classification = classification,
             folderCount = folders,
             fileCount = fileCount,
-            onConfirm = {
+            onConfirm = { forcePermanent ->
                 lifecycleScope.launch {
-                    DeleteFlowDialogHelper.deleteLocalItemsWithRules(this@MediaGalleryActivity, files)
+                    DeleteFlowDialogHelper.deleteLocalItemsWithRules(this@MediaGalleryActivity, files, forcePermanent = forcePermanent)
                     exitAllSelectionModes()
                     loadMediaForCurrentSelection()
                 }

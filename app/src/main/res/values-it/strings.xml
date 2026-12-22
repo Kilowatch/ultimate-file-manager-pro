@@ -6810,6 +6810,9 @@ Vuoi spostare %d file nel Cestino?
     <string name="move_to_bin">
 Sposta nel cestino
 </string>
+    <string name="delete_permanently_checkbox">
+Elimina definitivamente
+</string>
     <string name="settings_recycle_bin">
 Cestino
 </string>

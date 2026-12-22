@@ -6834,6 +6834,9 @@ UFM 不支持通过系统选择器选择这些文件夹。
     <string name="move_to_bin">
 移至垃圾箱
 </string>
+    <string name="delete_permanently_checkbox">
+永久删除
+</string>
     <string name="settings_recycle_bin">
 回收站
 </string>

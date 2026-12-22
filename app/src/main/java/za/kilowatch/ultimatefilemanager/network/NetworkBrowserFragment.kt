@@ -2726,7 +2726,7 @@ class NetworkBrowserFragment : Fragment() {
             folderCount = folders,
             fileCount = files,
             singleItemName = if (selected.size == 1) selected.first().name else null,
-            onConfirm = { performNetworkDelete(selected) }
+            onConfirm = { forcePermanent -> performNetworkDelete(selected, forcePermanent) }
         )
     }
 
@@ -2771,12 +2771,12 @@ class NetworkBrowserFragment : Fragment() {
         }
     }
 
-    private fun performNetworkDelete(items: List<NetworkFile>) {
+    private fun performNetworkDelete(items: List<NetworkFile>, forcePermanent: Boolean = false) {
         val ctx = context ?: return
         progressBar.visibility = View.VISIBLE
         lifecycleScope.launch(Dispatchers.IO) {
             val summary = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
-                .deleteNetworkItemsWithRules(ctx, share, items)
+                .deleteNetworkItemsWithRules(ctx, share, items, forcePermanent = forcePermanent)
             withContext(Dispatchers.Main) {
                 progressBar.visibility = View.GONE
                 fileAdapter.exitSelectionMode()

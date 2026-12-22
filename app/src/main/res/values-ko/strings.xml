@@ -6834,6 +6834,9 @@ UFM에 저장
     <string name="move_to_bin">
 휴지통으로 이동
 </string>
+    <string name="delete_permanently_checkbox">
+영구 삭제
+</string>
     <string name="settings_recycle_bin">
 휴지통
 </string>

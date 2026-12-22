@@ -6834,6 +6834,9 @@ UFMに保存
     <string name="move_to_bin">
 ごみ箱に移動
 </string>
+    <string name="delete_permanently_checkbox">
+完全に削除
+</string>
     <string name="settings_recycle_bin">
 ごみ箱
 </string>

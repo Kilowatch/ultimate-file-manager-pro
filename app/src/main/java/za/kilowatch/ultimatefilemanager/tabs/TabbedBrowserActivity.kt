@@ -2328,14 +2328,14 @@ class TabbedBrowserActivity : AppCompatActivity(),
             folderCount = folderCount,
             fileCount = fileCount,
             singleItemName = if (files.size == 1) files.first().name else null,
-            onConfirm = { executeTabbedLocalDelete(fragment, files) }
+            onConfirm = { forcePermanent -> executeTabbedLocalDelete(fragment, files, forcePermanent) }
         )
     }
 
-    private fun executeTabbedLocalDelete(fragment: FileBrowserFragment, items: List<File>) {
+    private fun executeTabbedLocalDelete(fragment: FileBrowserFragment, items: List<File>, forcePermanent: Boolean = false) {
         lifecycleScope.launch(Dispatchers.IO) {
             val summary = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
-                .deleteLocalItemsWithRules(this@TabbedBrowserActivity, items)
+                .deleteLocalItemsWithRules(this@TabbedBrowserActivity, items, forcePermanent = forcePermanent)
             withContext(Dispatchers.Main) {
                 fragment.refresh()
                 val msg = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
@@ -2433,14 +2433,14 @@ class TabbedBrowserActivity : AppCompatActivity(),
             folderCount = folderCount,
             fileCount = fileCount,
             singleItemName = if (files.size == 1) files.first().name else null,
-            onConfirm = { executeTabbedNetworkDelete(fragment, share, files) }
+            onConfirm = { forcePermanent -> executeTabbedNetworkDelete(fragment, share, files, forcePermanent) }
         )
     }
 
-    private fun executeTabbedNetworkDelete(fragment: NetworkBrowserFragment, share: NetworkShare, items: List<NetworkFile>) {
+    private fun executeTabbedNetworkDelete(fragment: NetworkBrowserFragment, share: NetworkShare, items: List<NetworkFile>, forcePermanent: Boolean = false) {
         lifecycleScope.launch(Dispatchers.IO) {
             val summary = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
-                .deleteNetworkItemsWithRules(this@TabbedBrowserActivity, share, items)
+                .deleteNetworkItemsWithRules(this@TabbedBrowserActivity, share, items, forcePermanent = forcePermanent)
             withContext(Dispatchers.Main) {
                 fragment.loadDirectory()
                 val msg = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper

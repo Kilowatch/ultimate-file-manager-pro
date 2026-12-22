@@ -4434,7 +4434,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             folderCount = folders,
             fileCount = files,
             singleItemName = if (selected.size == 1) selected.first().name else null,
-            onConfirm = { performDelete(selected) }
+            onConfirm = { forcePermanent -> performDelete(selected, forcePermanent) }
         )
     }
 
@@ -4475,14 +4475,18 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         }
     }
 
-    private fun performDelete(filesToDelete: List<File>) {
-        val classification = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
-            .classifyLocalItems(this, filesToDelete) { it.absolutePath }
-        val (rootTrashBypass, trashItems) = classification.recycleBinItems.partition {
-            it is za.kilowatch.ultimatefilemanager.storage.RootFile ||
-                za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(it.absolutePath)
+    private fun performDelete(filesToDelete: List<File>, forcePermanent: Boolean = false) {
+        val permItems = if (forcePermanent) {
+            filesToDelete
+        } else {
+            val classification = za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
+                .classifyLocalItems(this, filesToDelete) { it.absolutePath }
+            val (rootTrashBypass, _) = classification.recycleBinItems.partition {
+                it is za.kilowatch.ultimatefilemanager.storage.RootFile ||
+                    za.kilowatch.ultimatefilemanager.storage.RootShellWrapper.isRootPath(it.absolutePath)
+            }
+            classification.permanentDeleteItems + rootTrashBypass
         }
-        val permItems = classification.permanentDeleteItems + rootTrashBypass
 
         val showProgress = permItems.isNotEmpty()
         val folderName = if (permItems.size == 1 && permItems[0].isDirectory) permItems[0].name else ""
@@ -4499,7 +4503,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 val hasProtected = filesToDelete.any { za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.isProtectedPath(it.absolutePath) }
                 val shizukuAuthorized = za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.isAuthorized()
                 val summary = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
-                    .deleteLocalItemsWithRules(this@FileBrowserActivity, filesToDelete)
+                    .deleteLocalItemsWithRules(this@FileBrowserActivity, filesToDelete, forcePermanent = forcePermanent)
                 val movedCount = summary.movedToTrashCount
                 val deletedCount = summary.permanentlyDeletedCount
                 val failedCount = summary.failedCount

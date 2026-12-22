@@ -1,7 +1,7 @@
-# Code Review: Long-Press File Actions in Storage Analyzer (Issue #94)
+# Code Review: One-Time Permanent Delete Toggle in Recycle Bin Confirmation Dialog
 
 ## Summary
-The implementation cleanly reuses `LargeFilesTabHost.showLargeFileActionDialog(file: FileIndex)` across **Junk & Old** and **Incomplete Downloads**, keeps section headers non-long-clickable, fixes 0-byte move validation, and upgrades TV dialog focus contrast in `dialog_analyzer_large_file_actions_tv.xml`. Overall quality is solid, with two Major issues (main-thread disk I/O for missing-file checks and `KEYCODE_MENU` child-focus traversal), two Minor issues (swallowed exception in `pruneMissingFile` and generic toast instead of a specific missing-file message), and two Suggestions (deduplicating the missing-file check and nulling empty adapter references in fragments).
+The implementation is clean, minimal, and strictly scoped to `.plans/spec.md`, `.plans/plan.md`, and `.plans/clarifications.md`. Defaulting `rowDeletePermanent` to `android:visibility="gone"` protects the 4 other non-Recycle-Bin callers of `dialog_file_delete_confirm(_tv)`. Coroutine dispatching, null safety, string localization, and TV 3-state visual selectors all follow repository conventions. Below are two Minor findings (accessibility & duplicate focus stop) and one Suggestion (deduplicating the copy-swap helper), all of which are straightforward to fix before building.
 
 ## Findings
 
@@ -9,24 +9,22 @@ The implementation cleanly reuses `LargeFilesTabHost.showLargeFileActionDialog(f
 None.
 
 ### 🟠 Major
-- **[StorageAnalyzerActivity.kt:1265,1345,1426]** `File(file.path).exists()` and `SafTreeManager.hasTreePermissionForPath(...)` are called on the main thread inside `openLargeFile`, `executeDeleteLargeFile`, and `executeMoveLargeFile` — disk I/O on `Dispatchers.Main` can cause frame drops or ANRs on slow/mounted storage. — *Suggested fix: Extract a `suspend fun isLocalFileMissing(file: FileIndex): Boolean` executed on `Dispatchers.IO` and call it inside `lifecycleScope.launch` in all three methods.*
-- **[StorageAnalyzerActivity.kt:340-355]** In `dispatchKeyEvent`, `KEYCODE_MENU` only checks `focused.isLongClickable && focused.performLongClick()` on the exact focused view — if focus sits on a child view inside a `RecyclerView` row, the long-click listener attached to the row `itemView` will never fire. — *Suggested fix: Walk up the parent chain inside `recyclerAnalyzerList` to find the nearest `isLongClickable` view and call `performLongClick()` on it.*
+None.
 
 ### 🟡 Minor
-- **[StorageAnalyzerActivity.kt:1248]** `pruneMissingFile` catches `Exception` and silently ignores it (`catch (e: Exception) { /* ignore */ }`) — violates the review guideline against silent catch blocks. — *Suggested fix: Log the failure via `GoRoLog.w(TAG, "Failed to prune missing file from index: ${e.message}")`.*
-- **[StorageAnalyzerActivity.kt:1252]** `pruneMissingFile` shows the generic `R.string.error` toast rather than a specific file-not-found message. — *Suggested fix: Reuse an existing localized "file not found" string resource from `strings.xml` if one is already present.*
+- **[`app/src/main/res/layout/dialog_file_delete_confirm_tv.xml:52-76` / `DeleteFlowDialogHelper.kt:75-106`]** TV toggle row lacks checkable accessibility semantics — On Android TV, `cbDeletePermanent` has `importantForAccessibility="no"` and `rowDeletePermanent` is a plain `LinearLayout`, so TalkBack announces the text without its checked/unchecked state. — *Suggested fix: Attach a `ViewCompat.setAccessibilityDelegate` on `rowDeletePermanent` (TV path) reporting `className = CheckBox::class.java.name`, `isCheckable = true`, and `isChecked = forcePermanent`.*
+- **[`app/src/main/res/layout/dialog_file_delete_confirm.xml:59-84`]** Redundant focusable/clickable wrapper around `MaterialCheckBox` on Mobile — Both `rowDeletePermanent` and `cbDeletePermanent` are focusable/clickable with ripple backgrounds, which can create two focus stops for keyboard/switch-access users. — *Suggested fix: Keep `rowDeletePermanent` as a non-clickable, non-focusable visibility container on Mobile (`clickable="false"`, `focusable="false"`, remove `selectableItemBackground`), and let `MaterialCheckBox` handle clicks, focus, and ripple cleanly (adding `paddingHorizontal="8dp"` for comfortable touch area).*
 
 ### 🔵 Suggestions
-- **[StorageAnalyzerActivity.kt:1262,1341,1422]** The missing-file guard logic (`isSaf`, `isProtected`, `!exists()`) is duplicated three times — consolidating it into `isLocalFileMissing(file)` improves readability and prevents drift.
-- **[StorageAnalyzerActivity.kt:2115,2168]** In `IncompleteTabFragment.removeFile` and `JunkOldTabFragment.removeFile`, set `incompleteAdapter = null` / `junkOldAdapter = null` when `nowEmpty` is `true` so fragment state stays consistent with `bindReport`.
+- **[`DeleteFlowDialogHelper.kt:132-149`, `SlideShowActivity.kt:1549-1567`, `ViewerFileActionsHelper.kt:639-656`]** Duplicated `applyState(forcePermanent: Boolean)` text-swap helper across three files — *Rationale: Extract `DeleteFlowDialogHelper.applyRecycleBinDialogCopy(...)` so title, warning message, and confirm button copy updates stay in one single source of truth.*
 
 ## Checklist Coverage
-- **Kotlin Correctness:** Findings (silent catch in `pruneMissingFile`). No unnecessary `!!`.
-- **Coroutines & Flow:** Findings (main-thread `File.exists()` in three methods). Uses `lifecycleScope` properly; no `GlobalScope` or `runBlocking`.
-- **XML Views, Layouts & UFMStandard:** Clean — `dialog_analyzer_large_file_actions_tv.xml` updated with `duplicateParentState="true"` and focus-aware selectors (`tv_button_text_selector` / `selector_tv_danger_button_text`).
-- **Android Lifecycle & Architecture:** Clean — fragments use `LargeFilesTabHost` interface, no concrete Activity casts, no stale adapter refs in Activity.
-- **TV-Specific:** Finding (`KEYCODE_MENU` parent walk to `isLongClickable` row).
-- **Flavours & Strings:** Clean — no non-`main` overrides exist; no modified/added English strings.
+- **Kotlin Correctness:** Clean (no `!!`, safe nullable handling, no blocking main-thread calls).
+- **Coroutines & Flow:** Clean (all IO work stays on `Dispatchers.IO`, lifecycle-aware scopes used).
+- **XML Views, Layouts & UFMStandard:** Clean glass dialogs, embedded buttons, TV 3-state selectors using theme attributes (`?attr/ufmFocusFill`, `?attr/ufmFocusAccentSurface`, `?attr/ufmFocusAccent`, `@color/tv_button_text_selector`). Two minor accessibility/focus fixes noted above.
+- **Android Lifecycle & Architecture:** Clean (no Activity casts in Fragments, no leaked dialog/context references).
+- **Flavour Overrides & Strings:** Clean (no overrides in `app/src/*/res/`; 1 new string `delete_permanently_checkbox`; no modified existing strings).
+- **Tests / R8:** No new dependencies or R8 rules; `buildPermanentDeleteMessage` contains no `android.util.Log`.
 
 ## Verdict
-Approve with fixes — all 2 Major, 2 Minor, and 2 Suggestion findings are pre-approved by the user and will be applied now before running T010.
+Approve with minor fixes (fixing all Minor and Suggestion findings before running `T015`).

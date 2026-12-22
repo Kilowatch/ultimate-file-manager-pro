@@ -6834,6 +6834,9 @@ Depolama çevrimdışı. Geri yüklenemez veya silinemez
     <string name="move_to_bin">
 Çöp Kutusuna Taşı
 </string>
+    <string name="delete_permanently_checkbox">
+Kalıcı olarak sil
+</string>
     <string name="settings_recycle_bin">
 Geri Dönüşüm Kutusu
 </string>

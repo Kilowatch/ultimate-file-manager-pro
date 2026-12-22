@@ -6818,6 +6818,9 @@ Flytta %d fil(er) till papperskorgen?
     <string name="move_to_bin">
 Flytta till Bin
 </string>
+    <string name="delete_permanently_checkbox">
+Ta bort permanent
+</string>
     <string name="settings_recycle_bin">
 Papperskorgen
 </string>

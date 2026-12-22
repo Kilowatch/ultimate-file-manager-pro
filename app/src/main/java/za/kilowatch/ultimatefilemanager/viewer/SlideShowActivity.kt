@@ -1545,10 +1545,33 @@ class SlideShowActivity : AppCompatActivity() {
             za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesManager
                 .resolveForLocalItem(this, file)
                 .shouldMoveToRecycleBin
+        var isForcePermanent: () -> Boolean = { false }
         if (recycleEnabled) {
-            txtTitle?.text = getString(R.string.move_to_bin)
-            txtDeleteMessage?.text = getString(R.string.recycle_bin_move_confirm, 1)
-            (btnDeleteConfirm as? TextView)?.text = getString(R.string.move_to_bin)
+            val helper = za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper
+            helper.applyRecycleBinDialogCopy(
+                context = this,
+                txtTitle = txtTitle,
+                txtDeleteMessage = txtDeleteMessage,
+                btnConfirm = btnDeleteConfirm as? TextView,
+                totalCount = 1,
+                folderCount = 0,
+                fileCount = 1,
+                singleItemName = fileName,
+                forcePermanent = false
+            )
+            isForcePermanent = helper.bindPermanentDeleteToggle(dialogView, isTv) { checked ->
+                helper.applyRecycleBinDialogCopy(
+                    context = this,
+                    txtTitle = txtTitle,
+                    txtDeleteMessage = txtDeleteMessage,
+                    btnConfirm = btnDeleteConfirm as? TextView,
+                    totalCount = 1,
+                    folderCount = 0,
+                    fileCount = 1,
+                    singleItemName = fileName,
+                    forcePermanent = checked
+                )
+            }
         } else {
             txtTitle?.text = getString(R.string.delete_title)
             txtDeleteMessage?.text = getString(R.string.delete_single_confirm, fileName)
@@ -1556,9 +1579,10 @@ class SlideShowActivity : AppCompatActivity() {
         }
 
         btnDeleteConfirm?.setOnClickListener {
+            val shouldRecycle = recycleEnabled && !isForcePermanent()
             dialog.dismiss()
             if (isLocal) {
-                performDeleteLocal(file, position, recycleEnabled)
+                performDeleteLocal(file, position, shouldRecycle)
             } else {
                 performDeleteNetwork(path, position)
             }

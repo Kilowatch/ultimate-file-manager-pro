@@ -6675,6 +6675,9 @@ Opslag is offline. Kan niet herstellen of verwijderen
     <string name="move_to_bin">
 Verplaats naar Bin
 </string>
+    <string name="delete_permanently_checkbox">
+Permanent verwijderen
+</string>
     <string name="settings_recycle_bin">
 Prullenbak
 </string>

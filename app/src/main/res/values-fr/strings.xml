@@ -6832,6 +6832,9 @@ Déplacer %d fichier(s) vers la corbeille ?
     <string name="move_to_bin">
 Déplacer vers la corbeille
 </string>
+    <string name="delete_permanently_checkbox">
+Supprimer définitivement
+</string>
     <string name="settings_recycle_bin">
 Corbeille
 </string>

@@ -2521,6 +2521,9 @@ Nie można przywrócić plików z Kosza
     <string name="recycle_bin_move_confirm">Przenieść pliki (%d) do Kosza?</string>
     <string name="recycle_bin_move_success">Przeniesiono do Kosza: %d</string>
     <string name="move_to_bin">Przenieś do Kosza</string>
+    <string name="delete_permanently_checkbox">
+Usuń trwale
+</string>
     <string name="settings_recycle_bin">Kosz</string>
     <string name="settings_recycle_bin_summary">Przenoś usuwane pliki do Kosza zamiast trwałego usuwania</string>
     <string name="opening_recycle_bin">Otwieranie Kosza</string>

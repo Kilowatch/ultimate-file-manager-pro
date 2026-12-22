@@ -1408,7 +1408,7 @@ class TwinWindowActivity : AppCompatActivity() {
                 folderCount = netFiles.count { it.isDirectory },
                 fileCount = netFiles.count { !it.isDirectory },
                 singleItemName = if (netFiles.size == 1) netFiles.first().name else null,
-                onConfirm = { performDelete(netFiles, source) }
+                onConfirm = { forcePermanent -> performDelete(netFiles, source, forcePermanent) }
             )
             return
         }
@@ -1451,12 +1451,12 @@ class TwinWindowActivity : AppCompatActivity() {
                 folderCount = localFiles.count { it.isDirectory },
                 fileCount = localFiles.count { !it.isDirectory },
                 singleItemName = if (localFiles.size == 1) localFiles.first().name else null,
-                onConfirm = { performDelete(localFiles, source) }
+                onConfirm = { forcePermanent -> performDelete(localFiles, source, forcePermanent) }
             )
         }
     }
 
-    private fun performDelete(items: List<Any>, source: Fragment) {
+    private fun performDelete(items: List<Any>, source: Fragment, forcePermanent: Boolean = false) {
         val folderName = if (items.size == 1 && items[0] is java.io.File && (items[0] as java.io.File).isDirectory) (items[0] as java.io.File).name else ""
         val srcShare = (source as? za.kilowatch.ultimatefilemanager.network.NetworkBrowserFragment)?.getShare()
         val isNetwork = srcShare != null
@@ -1479,12 +1479,14 @@ class TwinWindowActivity : AppCompatActivity() {
                     za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper.deleteNetworkItemsWithRules(
                         this@TwinWindowActivity,
                         srcShare,
-                        items.filterIsInstance<za.kilowatch.ultimatefilemanager.network.NetworkFile>()
+                        items.filterIsInstance<za.kilowatch.ultimatefilemanager.network.NetworkFile>(),
+                        forcePermanent = forcePermanent
                     )
                 } else {
                     za.kilowatch.ultimatefilemanager.recycle.DeleteFlowDialogHelper.deleteLocalItemsWithRules(
                         this@TwinWindowActivity,
-                        items.filterIsInstance<java.io.File>()
+                        items.filterIsInstance<java.io.File>(),
+                        forcePermanent = forcePermanent
                     )
                 }
 
