@@ -217,6 +217,32 @@ object FileNameDisplayHelper {
         val showExt = showExtensionsOverride ?: ScrollingTextPreferenceManager.isShowFileExtensions(context)
         val displayName = formatDisplayName(fileName, isDirectory = isDirectory, showExtensions = showExt)
 
+        if (isGrid) {
+            ScrollingTextHelper.cancelScrolling(textView)
+            textView.setHorizontallyScrolling(false)
+            textView.scrollX = 0
+            textView.setOnTouchListener(null)
+
+            textView.maxLines = when (mode) {
+                ScrollingTextPreferenceManager.MODE_TRUNCATE,
+                ScrollingTextPreferenceManager.MODE_TRUNCATE_MIDDLE -> 1
+                ScrollingTextPreferenceManager.MODE_MULTILINE_3,
+                ScrollingTextPreferenceManager.MODE_MULTILINE_UNLIMITED -> 3
+                else -> 2
+            }
+            textView.ellipsize = if (mode == ScrollingTextPreferenceManager.MODE_TRUNCATE_MIDDLE) {
+                TextUtils.TruncateAt.MIDDLE
+            } else {
+                TextUtils.TruncateAt.END
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                textView.breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+            }
+            textView.text = formatForWrapping(displayName)
+            return
+        }
+
         if (isTv) {
             when (mode) {
                 ScrollingTextPreferenceManager.MODE_MARQUEE -> {
@@ -260,32 +286,6 @@ object FileNameDisplayHelper {
                     textView.text = formatForWrapping(displayName)
                 }
             }
-            return
-        }
-
-        if (isGrid) {
-            ScrollingTextHelper.cancelScrolling(textView)
-            textView.setHorizontallyScrolling(false)
-            textView.scrollX = 0
-            textView.setOnTouchListener(null)
-
-            textView.maxLines = when (mode) {
-                ScrollingTextPreferenceManager.MODE_TRUNCATE,
-                ScrollingTextPreferenceManager.MODE_TRUNCATE_MIDDLE -> 1
-                ScrollingTextPreferenceManager.MODE_MULTILINE_3,
-                ScrollingTextPreferenceManager.MODE_MULTILINE_UNLIMITED -> 3
-                else -> 2
-            }
-            textView.ellipsize = if (mode == ScrollingTextPreferenceManager.MODE_TRUNCATE_MIDDLE) {
-                TextUtils.TruncateAt.MIDDLE
-            } else {
-                TextUtils.TruncateAt.END
-            }
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                textView.breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
-            }
-            textView.text = formatForWrapping(displayName)
             return
         }
 

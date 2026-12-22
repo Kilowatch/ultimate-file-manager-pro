@@ -21900,6 +21900,12 @@ Izin penyimpanan diperlukan untuk membuka item ini
     <string name="canvas_open_failed">
 Tidak dapat membuka item ini
 </string>
+    <string name="tv_zoom_mode_hint">
+Mode zoom — Zoom Atas/Bawah, OK untuk menggeser, Kembali untuk keluar dari zoom
+</string>
+    <string name="tv_pan_mode_hint">
+Mode geser — D-pad untuk menggeser, OK atau Kembali untuk memperbesar
+</string>
 </resources>
 
 

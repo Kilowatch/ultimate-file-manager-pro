@@ -21899,6 +21899,12 @@ Quadro de humor
     <string name="canvas_open_failed">
 Não foi possível abrir este item
 </string>
+    <string name="tv_zoom_mode_hint">
+Modo de zoom — Zoom para cima/para baixo, OK para panoramizar, Voltar para sair do zoom
+</string>
+    <string name="tv_pan_mode_hint">
+Modo panorâmico – D-pad para panoramizar, OK ou Voltar para zoom
+</string>
 </resources>
 
 

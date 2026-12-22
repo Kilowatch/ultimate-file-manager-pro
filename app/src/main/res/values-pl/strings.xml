@@ -9713,6 +9713,12 @@ Aby otworzyć ten element, wymagane jest pozwolenie na przechowywanie
     <string name="canvas_open_failed">
 Nie można otworzyć tego elementu
 </string>
+    <string name="tv_zoom_mode_hint">
+Tryb powiększenia — powiększenie w górę/w dół, OK do przesuwania, powrót do wyjścia z zoomu
+</string>
+    <string name="tv_pan_mode_hint">
+Tryb panoramowania — pad kierunkowy do przesuwania, OK lub Wstecz w celu przybliżenia
+</string>
 </resources>
 
 

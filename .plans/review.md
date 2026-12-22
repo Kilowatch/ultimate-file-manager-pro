@@ -1,47 +1,35 @@
-# Code Review: Custom Canvas Home Screen (Mobile-Only)
+# Code Review: Android TV Image Viewer Full-Screen UX & Video Thumbnail Title Reliability
 
 ## Summary
-Audited all newly created Custom Canvas files (`canvas/*.kt`, `viewer/PdfThumbnailHelper.kt`, layouts) and integration edits (`StorageBrowserActivity.kt`, `MainMenuViewModeActivity.kt`, `SettingsBackupManager.kt`). Architecture, R8 hygiene (manual `org.json`, zero reflection), plain-JUnit separation (zero `android.util.Log` in pure logic), `UFMStandard` glass sheets/dialogs, and `registerForActivityResult` timing are all strong. However, parallel review caught **3 Critical**, **12 Major**, and multiple **Minor / Suggestion** items — all approved by the user to be fixed before running `T023`.
+The implementation cleanly separates D-pad/Back routing into the pure-Kotlin `TvImageKeyPolicy`, converts `activity_image_viewer_tv.xml` to a full-screen `FrameLayout` with floating overlays, and gates all TV grid title fixes behind `isTv`. Reviewing the full diff uncovered **2 Major**, **4 Minor**, and **2 Suggestion** items — notably `onKeyDown` handling key-repeats and `KEYCODE_BACK` alongside `onBackPressedDispatcher`, `onResume()` not restarting the auto-hide timer, and the existing `WindowInsetsCompat` listener overwriting `tv_safe_horizontal` padding on TV when system-bar horizontal insets are `0`. All findings are approved for immediate fix before running `T012`.
 
 ## Findings
 
 ### 🔴 Critical
-1. **[CanvasStyleSheet.kt:140 / sheet_canvas_style.xml:118 / CustomCanvasController.kt:555]** Polaroid tilt `-2.5f` on `Slider(stepSize="1")` throws `IllegalStateException`. *Fix:* Set `stepSize="0.5"` and snap value to `0.5f` step.
-2. **[CustomCanvasController.kt:167-172]** `scrollView.doOnLayout { renderGrid() }` recurses synchronously if laid out with `width == 0`. *Fix:* Use a guarded `OnLayoutChangeListener` that fires only when `availW > 0`.
-3. **[CustomCanvasController.kt:633-636]** Unbounded `input.readBytes()` before size check risks OOM on large files. *Fix:* Stream in 8 KB chunks into `ByteArrayOutputStream` and abort immediately if exceeding `maxBytes`.
+- None.
 
 ### 🟠 Major
-1. **[CanvasPresetCodec.kt:247-270]** `buildImportPreview` skips sensitivity checks on `targetUri` / `storageMountPath` / `tileId` and leaves sensitive strings on placeholder cards. *Fix:* Check all fields and strip sensitive fields when marking placeholders.
-2. **[CanvasModels.kt:180,205]** `polaroidTiltDeg` allows `NaN` through `coerceIn`, causing `JSONException` on `toJson()`. *Fix:* Filter `.takeIf { it.isFinite() }` before `coerceIn`.
-3. **[CanvasPresetCodec.kt:211-221]** `wallpaperBase64` / `wallpaperMime` lacks MIME allowlist & image magic-byte check. *Fix:* Restrict to `image/webp`, `image/png`, `image/jpeg` and validate PNG/JPEG/RIFF-WEBP headers.
-4. **[CustomCanvasRepository.kt:162-170]** `readAssetBytes` performs blocking disk I/O without `withContext(Dispatchers.IO)`. *Fix:* Make it `suspend` with `withContext(Dispatchers.IO)`.
-5. **[CustomCanvasController.kt:392,488,512]** `cleanupUnusedAssets` deletes assets still referenced by Undo/Redo stack. *Fix:* Pass union of referenced assets across current `state` + `undoRedo` stack (or expose `allStates()`).
-6. **[CustomCanvasCardBinder.kt:129,162,181,260]** Uncancelled async coroutines & leaked Coil `Disposable`s on re-render. *Fix:* Track active `Job`s & `Disposable`s and cancel them before every re-render and on detach.
-7. **[CustomCanvasCardBinder.kt:68-85]** SAF-only pinned folders/files/images (`targetPath == null`, valid `targetUri`) immediately show as "Tap to link". *Fix:* Treat valid `targetUri` or `coverAssetName` as non-missing.
-8. **[CustomCanvasController.kt:646-652]** `buildAllKnownTiles` and `File.exists()` in `buildImportPreview` run on `Dispatchers.Main`. *Fix:* Move to `Dispatchers.IO`.
-9. **[CustomCanvasView.kt:266-278]** Vertical drag intercepted by `NestedScrollView` before `dp(10)` threshold. *Fix:* Call `requestDisallowInterceptTouchEvent(true)` on `ACTION_DOWN` for selected cards in edit mode.
-10. **[CustomCanvasController.kt:56-59]** Pending picker state lost on config change / recreation. *Fix:* Add `saveInstanceState`/`restoreInstanceState` hooks called from `StorageBrowserActivity`.
-11. **[CustomCanvasController.kt:486,502,531,655]** Async asset copy mutates stale `state` after `suspend`. *Fix:* Apply pure state transforms against the latest `state` on `Main`.
-12. **[CanvasWallpaperSheet.kt:132-133]** Unclamped `sliderBlur`/`sliderDim` values risk `IllegalStateException`. *Fix:* Clamp to `0..100` and `0..90` snapped to `5f`.
+- **[ImageViewerActivity.kt:120-126]** Existing `WindowInsetsCompat` listener overwrites `layoutTvHeader` and `tvControlBar` horizontal padding with `sb.left` / `sb.right` (which are `0` on TV), wiping out `@dimen/tv_safe_horizontal` overscan padding. — *Suggested fix: Preserve `@dimen/tv_safe_horizontal` as the baseline horizontal padding using `maxOf(safeH, sb.left)` / `maxOf(safeH, sb.right)` when `isTv` is true.*
+- **[ImageViewerActivity.kt:544-592]** `onKeyDown` intercepts `KEYCODE_BACK` directly alongside `onBackPressedDispatcher` and does not guard `event?.repeatCount > 0` for discrete mode toggles (`CENTER`/`ENTER`/`MENU`). Holding `OK` can flicker `ZOOM` ↔ `PAN`, and `BACK` can double-dispatch. — *Suggested fix: Let `KEYCODE_BACK` flow exclusively through `onBackPressedDispatcher` → `handleBackRequest()`, and ignore `repeatCount > 0` for `SHOW_CONTROLS`, `ENTER_PAN_MODE`, and `ENTER_ZOOM_MODE`.*
 
 ### 🟡 Minor
-- `CanvasModels.kt`: redundant `.let` in `CanvasStyleConfig.fromJson`; deduplicate card IDs in `CanvasState.fromJson`; reject leading-dot names & non-ASCII chars in `isSafeAssetName`; cap lengths on `id`/`tileId`/`targetPath`/`targetUri`/`storageId`/`storageMountPath`.
-- `CanvasPresetCodec.kt`: collapse empty `CardStyleOverride` to `null` in `redactSensitiveData`; add `ftps`, `dav`, `davs` to `VIRTUAL_SCHEMES`; override `equals`/`hashCode` on `PresetDecodeResult.Success`.
-- `CanvasGridLayoutEngine.kt`: bound `effSpanY`; insert after target when dropping past center in `reorderCards`; reindex in `moveCardToIndex` early return; avoid allocating rows in `canPlace`.
-- `CanvasUndoRedoStack.kt`: `require(maxHistory > 0)` and expose `allStates(): List<T>` for safe asset cleanup.
-- `CustomCanvasRepository.kt`: synchronize `loadOrCreateDefault`; catch specific IO/Security exceptions; skip `.tmp` in `cleanupUnusedAssets`; guard `maxEdgePx <= 0`, recycle `decoded` in `finally`, check `scaled.compress(...)` return value.
-- `PdfThumbnailHelper.kt`: catch specific exceptions and recycle `bitmap` on render failure.
-- `CustomCanvasView.kt`: `minHeight = dp(28)` on W×H pill badge; remove unused `activeDragView`; make corner resize grips interactive (cycle size); add TalkBack accessibility actions.
-- `CanvasWallpaperSheet.kt`: add `contentDescription` on gradient swatches.
-- `CanvasStyleSheet.kt`: only write `opacityPercent`/`cornerRadiusDp`/`borderVisible` into `CardStyleOverride` when actually changed from global/existing value.
-- `CanvasAddCardSheet.kt`: switch `TilePickerAdapter` to `ListAdapter` + `DiffUtil`.
-- `CanvasPresetsSheet.kt`: set Reset confirmation button label to `@string/canvas_reset_default`.
-- `CustomCanvasWallpaperLayer.kt`: check/handle slow `WallpaperManager.drawable` safely on background thread if needed.
-- `CustomCanvasCardBinder.kt`: run `StatFs` off main thread (cached on IO).
+- **[ImageViewerActivity.kt:213-220]** `onPause()` cancels `hideControlsRunnable`, but `onResume()` does not restart it if `controlsVisible && !editState.isEditMode` — returning from a Share/Tools dialog leaves controls stuck open. — *Suggested fix: Override `onResume()` and call `resetHideTimer()` when `isTv && controlsVisible && !editState.isEditMode`.*
+- **[ImageViewerActivity.kt:460-465, 550-555]** `panStep = 80f`, `zoomIn = 1.25f`, and `zoomOut = 1f / zoomIn` are duplicated between `setupTvControls()` and `onKeyDown()`. — *Suggested fix: Extract `TV_PAN_STEP_PX`, `TV_ZOOM_FACTOR`, and `TV_ZOOM_HINT_DURATION_MS` constants to `companion object`.*
+- **[activity_image_viewer_tv.xml:23-39]** `txtTvZoomHint` uses a flat unrounded `#CC000000` background instead of a rounded glass pill matching the TV visual language, and `showZoomHint()` snaps without fade animation or accessibility announcement. — *Suggested fix: Add `res/drawable/bg_tv_zoom_hint_pill.xml` (rounded `24dp` pill with subtle white stroke), fade in/out cleanly (cancelling prior animations), and call `announceForAccessibility(...)`.*
+- **[FileAdapter.kt:1978-1988, NetworkFileAdapter.kt:1384-1394]** In TV overlay grid mode, the bind-time `txtName.setTextColor(WHITE)` ran unconditionally without checking for an active clipboard operation (`Cut`/`Copy`), and `txtName.background` was not cleared when `isBelow` is true. — *Suggested fix: Respect active `FileClipboard` operation before forcing white text on TV overlay bind, and clear `txtName.background = null` in below-thumbnail grid mode.*
 
 ### 🔵 Suggestions
-- `StorageBrowserActivity.kt`: keep `OnBackPressedCallback` enabled only when `customCanvasController?.isEditMode() == true`.
-- `CustomCanvasView.kt`: expand remove badge / grip hit targets via `TouchDelegate`.
+- **[ImageViewerActivity.kt:71-76]** `tvViewMode` resets on rotation/recreation, which is safe, and `btnZoomIn` could reuse `focusableInTouchMode="false"` cleanly (already set). Add `android:importantForAccessibility="yes"` / `announceForAccessibility` on `txtTvZoomHint` so TalkBack users hear Zoom/Pan mode transitions.
+- **[TvImageKeyPolicyTest.kt]** Add an explicit test assertion that `TvKey.BACK` never returns `PASS_TO_SUPER` across all modes and visibility states.
+
+## Checklist Coverage
+- **Kotlin Correctness:** Findings noted (key-repeat guard, constant deduplication). No `!!` or blocking calls added.
+- **Coroutines & Flow:** Clean (no new coroutine scopes or `GlobalScope`).
+- **XML Views & UFMStandard:** `activity_image_viewer_tv.xml` keeps 3-state TV button selectors and `72dp` header; `txtTvZoomHint` pill drawable added for polish.
+- **Android Lifecycle & Architecture:** `onResume()` timer restart + `onPause()`/`onDestroy()` cleanup fixed; no Activity casts in Fragments.
+- **Performance:** Clean (zero per-bind allocations, `animate().cancel()` before hint animations).
+- **UFM Conventions & Flavours:** Zero flavour overrides under `app/src/*/res/`; strings properly added to `values/strings.xml` (`translate_strings.py verify` pending as `T014`).
+- **Tests:** Pure-Kotlin `TvImageKeyPolicy` has zero `android.util.Log` imports; unit test runs under plain JUnit 4.
 
 ## Verdict
-**Fixing all approved findings now before proceeding to `T023`.**
+**Approve with minor fixes** — All 2 Major, 4 Minor, and 2 Suggestion findings are pre-approved by the user and will be applied now before running `T012`.

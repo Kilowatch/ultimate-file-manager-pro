@@ -21900,6 +21900,12 @@ APK
     <string name="canvas_open_failed">
 Не вдалося відкрити цей елемент
 </string>
+    <string name="tv_zoom_mode_hint">
+Режим масштабування — Збільшення вгору/вниз, OK для панорамування, Назад для виходу зі збільшення
+</string>
+    <string name="tv_pan_mode_hint">
+Режим панорамування — D-pad для панорамування, OK або Назад для масштабування
+</string>
 </resources>
 
 

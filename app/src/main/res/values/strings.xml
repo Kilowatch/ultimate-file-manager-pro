@@ -7753,6 +7753,8 @@
     <string name="canvas_default_polaroid_caption">Moodboard</string>
     <string name="canvas_permission_needed">Storage permission is needed to open this item</string>
     <string name="canvas_open_failed">Could not open this item</string>
+    <string name="tv_zoom_mode_hint">Zoom mode — Up/Down zoom, OK to pan, Back to exit zoom</string>
+    <string name="tv_pan_mode_hint">Pan mode — D-pad to pan, OK or Back for zoom</string>
 </resources>
 
 

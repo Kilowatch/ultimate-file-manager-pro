@@ -21900,6 +21900,12 @@ Bu öğeyi açmak için depolama izni gerekiyor
     <string name="canvas_open_failed">
 Bu öğe açılamadı
 </string>
+    <string name="tv_zoom_mode_hint">
+Yakınlaştırma modu — Yukarı/Aşağı yakınlaştırma, yatay kaydırma için Tamam, yakınlaştırmadan çıkış için geri
+</string>
+    <string name="tv_pan_mode_hint">
+Kaydırma modu — Kaydırma için D-pad, yakınlaştırma için Tamam veya Geri
+</string>
 </resources>
 
 

@@ -1382,10 +1382,22 @@ class NetworkFileAdapter(
             )
 
             if (isGrid) {
+                txtName.visibility = View.VISIBLE
+                txtName.alpha = 1f
                 if (!GridTextPositionPreferenceManager.isBelow(context)) {
-                    applyGridTextColor(file)
+                    if (isTv) {
+                        txtName.setBackgroundResource(R.drawable.gradient_bottom_shadow_tv)
+                        if (za.kilowatch.ultimatefilemanager.storage.FileClipboard.getRemoteOperation(share.id, file.path) == null) {
+                            txtName.setTextColor(android.graphics.Color.WHITE)
+                        }
+                    } else {
+                        applyGridTextColor(file)
+                    }
                 } else {
-                    txtName.setTextColor(ContextCompat.getColor(context, if (isTv) R.color.tv_text_primary else R.color.mobile_card_text_primary))
+                    txtName.background = null
+                    if (za.kilowatch.ultimatefilemanager.storage.FileClipboard.getRemoteOperation(share.id, file.path) == null) {
+                        txtName.setTextColor(ContextCompat.getColor(context, if (isTv) R.color.tv_text_primary else R.color.mobile_card_text_primary))
+                    }
                 }
             }
 
@@ -1648,6 +1660,11 @@ class NetworkFileAdapter(
             val isGrid = ViewModeManager.isGrid(viewMode)
             val file = boundFile
             if (file != null && za.kilowatch.ultimatefilemanager.storage.FileClipboard.getRemoteOperation(share.id, file.path) != null) {
+                return
+            }
+            if (isTv && isGrid && !GridTextPositionPreferenceManager.isBelow(context)) {
+                txtName.setBackgroundResource(R.drawable.gradient_bottom_shadow_tv)
+                txtName.setTextColor(android.graphics.Color.WHITE)
                 return
             }
             val themeColor = ContextCompat.getColor(

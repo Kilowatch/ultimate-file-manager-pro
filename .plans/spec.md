@@ -1,110 +1,99 @@
-# Specification: Custom Canvas Home Screen (Launcher-Style Bento Dashboard)
+# Specification: Android TV Image Viewer Full-Screen UX & Video Thumbnail Title Reliability
 
 ## Overview
-Add an optional, launcher-style **"Custom Canvas"** view mode to Ultimate File Manager Pro's Main Menu on mobile devices. Users can arrange resizable frosted-glass bento cards, pin files and folders with rich previews or photo covers, display image/Polaroid tiles and storage breakdown bars, place any existing UFM Pro Main Menu tile, customize wallpapers and glass styling, and share layout presets offline as portable files — while reusing UFM Pro's existing bottom dock with matching theme styling.
-
-This mode is inspired by a private community suggestion emphasizing **polish over feature bloat**: the first impression must feel crisp, fast, cohesive, and immediately intuitive across phones, tablets, foldables, and large-screen desktop Android ("GoogleBook").
+Resolve four Android TV user experience issues reported on an Onn 4K Pro:
+1. Opening an image in UFM Viewer must provide a clean, truly full-screen viewing experience with no persistent top or bottom icon bars blocking or shrinking the image.
+2. Users must be able to flip directly to the previous and next images in the same folder using the TV remote's Left and Right directional buttons.
+3. Video thumbnail titles in TV grid views must remain consistently visible and readable across all themes, display modes, and scrolling states — never disappearing under certain videos.
+4. Users must be able to zoom in and pan around images on TV without a magnifying-glass icon or control bar remaining permanently on-screen.
 
 ## Platform & Flavour Scope
-- **Platforms:** Mobile only (Android phones, tablets, foldables, and large-screen / desktop Android). **Android TV is explicitly excluded** and continues using its existing Main Menu and D-pad interface unchanged.
-- **Store Flavours:** All store flavours — Google Play, Amazon, and FOSS (F-Droid). Must work 100% locally and offline with no proprietary cloud dependencies.
-- **Licensing / Monetization:** Included in the existing UFM Pro experience with no separate paywall or add-on purchase.
-- **Browser Modes (if applicable):** N/A (applies to the Main Menu / Home screen only; browsing remains in existing Standalone, Tabbed, and Twin Window flows).
+- **Platforms:** Android TV (all TV boxes, sticks, and smart TVs navigated via D-pad remote). Mobile behavior remains unchanged unless needed to avoid regressions.
+- **Store Flavours:** All store flavours — Google Play, Amazon, and FOSS (F-Droid). Must work 100% offline with no external service dependencies.
+- **Browser Modes (if applicable):** Local & SAF storage browsers and Network/Cloud storage browsers (Standalone, Tabbed, and Twin Window where TV grid views are displayed), plus UFM Viewer.
 
 ## User Stories
-- As a **power user**, I want to opt into a Custom Canvas home screen mode alongside Modern Categorized, Classic List, and Classic Grid so that I can build a personalized dashboard without losing existing layouts.
-- As a **creative or photo-heavy user**, I want to pin important folders as photo-cover tiles, pin key documents with visual previews, and add Polaroid-style image tiles so that my workspace feels personal and visual.
-- As a **productivity user**, I want to place any existing UFM Pro Main Menu tile (Storage, SD Card, Network Shares, Cloud, Vault, FTP, Favorites, Tools, etc.) onto a single resizable bento grid alongside storage analyzer bars.
-- As a **tablet / foldable / desktop Android user**, I want my Custom Canvas layout to adapt cleanly to wider screens without awkwardly stretched cards.
-- As a **customization enthusiast**, I want to apply custom wallpapers (built-in, gallery image, or solid/gradient) with blur/dim controls and adjust frosted-glass styling globally or per card.
-- As a **community member**, I want to export my layout as a shareable preset file and import presets created by others—with a preview, undo option, and safe handling of missing paths or private data.
-- As an **existing user**, I want my Custom Canvas setup to be preserved in UFM Pro's Settings Backup & Restore and to reuse the existing bottom dock with matching theme styling.
+- As an **Android TV user**, I want images I open in UFM Viewer to fill the entire screen with no clutter or persistent icons so that I can enjoy my photos on a big screen cleanly.
+- As an **Android TV user**, I want to press **Left** and **Right** on my remote to flip directly between images in the same folder so that browsing photos feels effortless like other TV file managers.
+- As an **Android TV user**, I want to summon and dismiss the viewer controls (header, zoom, rotate, edit, info, more) with a simple remote press (such as **OK / Center**), and have them stay out of the way when I am just viewing.
+- As an **Android TV user**, I want to zoom in on an image and pan around it without magnifying-glass or arrow icons remaining stuck on the screen so that I can inspect photo details cleanly.
+- As an **Android TV user**, I want every video thumbnail in grid view to clearly display its title with strong contrast so that I always know which video I am selecting.
 
 ## Functional Requirements
 
-### Mode & Navigation
-- **FR-01 (Opt-in View Mode):** Add **Custom Canvas** as a 4th Main Menu view mode option in the existing Main Menu View Mode selector (alongside Modern Categorized, Classic List, and Classic Grid). Switching modes must never destroy the user's Custom Canvas layout or their other view mode preferences.
-- **FR-02 (Single Scrolling Page):** Present the Custom Canvas as a single vertically scrolling bento page.
-- **FR-03 (Existing Dock Reuse):** Reuse UFM Pro's existing bottom dock on the Custom Canvas screen, visually styled with the active theme / frosted-glass appearance so it integrates seamlessly with the wallpaper and cards.
-- **FR-04 (View Mode vs. Edit Mode):**
-  - **View Mode (default):** Clean dashboard with no drag/resize handles or gridlines. Single tap opens the target file, folder, image, or UFM Pro feature/tile immediately.
-  - **Edit Mode:** Entered via a dedicated Customize/Edit action in the header or long-press on an empty canvas area. Displays a subtle snap grid, card drag handles, resize grips on the selected card, remove action, Undo/Redo controls, Done button, and a compact bottom editor bar (`+ Card`, `Wallpaper`, `Style`, `Presets`).
+### 1. Clean Full-Screen Viewing in UFM Viewer (TV)
+- **FR-01 (Full-Screen Canvas):** On Android TV, the image viewport must occupy the full screen area (edge to edge), never permanently shrunk or letterboxed vertically by reserved space for top or bottom bars.
+- **FR-02 (Overlay Controls):** Top header (back, title, image metadata, info, more) and bottom control bar (pan/zoom/rotate/fit/edit controls) must float as translucent overlays on top of the full-screen image rather than reserving permanent layout space.
+- **FR-03 (Clean Default / Toggleable Screen):** Users must be able to view images in a completely clean screen with all top header bars, bottom control icons, and system bars hidden.
+  - Opening an image on TV shows the overlay header and controls briefly, then automatically hides them (along with system bars) after the user's configured controls auto-hide duration so the image fills the screen cleanly.
+  - Pressing **OK / Center** (or **Menu**) while controls are hidden reveals the overlay controls and moves D-pad focus into the controls.
+  - Pressing **Back** while controls are visible (and not inside an active edit session or unsaved changes prompt) dismisses the controls back to clean full-screen mode before a subsequent **Back** closes the viewer.
+  - Controls may automatically hide after a brief period of inactivity (consistent with UFM's controls auto-hide duration setting) when the user is not actively editing.
+- **FR-04 (Preserve Existing Viewer Capabilities):** Info, overflow menu (Share, Convert to PDF, Tools), rotate, fit/reset, and image edit mode (Draw, Crop, Text, Undo, Save) must all remain accessible when the overlay controls are shown.
 
-### Bento Grid & Adaptive Sizing
-- **FR-05 (Snap-Grid Placement):** Cards snap cleanly to a column-based grid (e.g., 4 columns on portrait phones) and support reordering via drag-and-drop with clear visual drop feedback.
-- **FR-06 (Resizable Cards):** Each card supports discrete grid sizes (e.g., `1×1`, `2×1`, `1×2`, `2×2`, `4×1`, `4×2`) subject to sensible minimum and maximum bounds per card type so content never clips or becomes unreadable.
-- **FR-07 (Adaptive Large-Screen Reflow):** A single saved layout automatically reflows from 4 columns on portrait phones to 6–8 columns on tablets, foldables, and large-screen / desktop Android windows without distorting card proportions or text legibility.
+### 2. Direct D-Pad Left/Right Image Flipping (TV)
+- **FR-05 (Previous / Next Navigation):** When in clean full-screen mode and not zoomed in beyond default fit, pressing **D-pad Left** navigates directly to the previous image in the same folder and pressing **D-pad Right** navigates directly to the next image.
+- **FR-06 (Smooth Sibling Bounds):** Reaching the first or last image in the folder must behave cleanly (no crash, no blank screen, no stuck focus).
+- **FR-07 (No Conflict With Active Controls or Editing):** When the overlay controls are visible, **D-pad Left/Right** continues moving focus between control buttons normally. When an image edit tool (Draw, Crop, Text) is active, **D-pad Left/Right** must not accidentally switch images and lose uncommitted edits.
+- **FR-08 (Reset Zoom on Image Change):** Switching to another image resets zoom and pan back to full-screen fit for the new image.
 
-### v1 Card Types
-- **FR-08 (Pinned Folder Card):** Link any accessible local or SAF folder. Display as either a frosted-glass icon card or a custom/folder-cover photo tile with a readable bottom gradient scrim, folder name, and optional item count / total size.
-- **FR-09 (Pinned File Card):** Link any accessible file. Display as an icon card or a live visual thumbnail preview (for PDFs, images, and supported documents) with file name and pinned indicator.
-- **FR-10 (Image Tile / Polaroid Frame):** Display a chosen image as a clean photo tile or a Polaroid-style framed card with optional subtle tilt, custom caption, and tap action (open image in viewer or open a linked folder).
-- **FR-11 (Storage Analyzer Bar Card):** Display capacity and used/free breakdown for Internal Storage, SD Card, or another selectable storage volume, with a segmented horizontal category bar and concise legend.
-- **FR-12 (All Existing Main Menu Tiles):** Allow users to add, move, resize, and remove **any** existing UFM Pro Main Menu tile on the canvas (including local storage, external/SD storage, categories, network shares, cloud accounts, Vault, FTP/file server, favorites, and tools/features) as `1×1` quick shortcuts or larger cards.
-- **FR-13 (Sensible Default Starter Layout):** When a user enables Custom Canvas for the first time, populate a clean, immediately useful starter layout using their available storage and core UFM Pro tiles—never a blank empty screen.
+### 3. Clean-Screen Image Zoom & Pan (TV)
+- **FR-09 (Zoom Mode Without Persistent Icons):** When the user presses the **Zoom** icon in the overlay controls, all controls immediately hide (clean full screen — no magnifying-glass icon remains on screen) and the viewer enters **Zoom Mode**:
+  - **D-pad Up** zooms in and **D-pad Down** zooms out (multi-level, smoothly clamped).
+  - **OK / Center** keeps the current zoom level and switches to **Pan Mode**.
+  - Pressing **OK / Center** again in **Pan Mode** keeps the current zoom level and switches back to **Zoom Mode**.
+- **FR-10 (Pan vs. Flip Coordination):**
+  - In **Normal** clean mode (default fit): **D-pad Left/Right** flips directly to the previous/next image; **OK / Center** shows overlay controls.
+  - In **Zoom** mode: **D-pad Up/Down** zoom in/out; **Left/Right** do not flip images.
+  - In **Pan** mode: **D-pad Left/Right/Up/Down** always pan smoothly within clamped image bounds (never flipping images).
+  - Pressing **Back** in **Pan** mode returns to **Zoom** mode (keeping the current zoom level).
+  - Pressing **Back** in **Zoom** mode resets zoom to normal fit and returns to **Normal** clean mode, where **D-pad Left/Right** flips between images again.
+- **FR-11 (Transient Zoom/Pan Mode Indicator — No Persistent Icon):** When entering **Zoom** mode or **Pan** mode on TV, show a brief, transient auto-fading hint pill explaining the current mode and button actions (e.g., *"Zoom mode — Up/Down zoom, OK pan, Back reset"* / *"Pan mode — D-pad pan, OK zoom, Back reset"*). No permanent magnifying-glass icon, zoom badge, or floating button may remain visible on screen.
 
-### Wallpaper & Styling Customization
-- **FR-14 (Wallpaper Sources):** Support five wallpaper sources behind the canvas:
-  1. Curated built-in wallpapers (bundled offline)
-  2. User-selected image from device gallery/storage
-  3. Solid color or gradient
-  4. Active UFM Pro theme background (default)
-  5. Device system wallpaper (when permitted by the OS/device)
-- **FR-15 (Wallpaper Controls):** Provide sliders for **Blur** and **Dim / Scrim opacity** so users can keep card text legible over any wallpaper.
-- **FR-16 (Global Glass & Card Style Controls):** Allow users to adjust global card **transparency/opacity**, **blur/frosted effect** (with graceful fallback on older devices), **corner radius**, **border visibility/intensity**, and **accent/text contrast mode**.
-- **FR-17 (Per-Card Style Overrides):** Allow users to optionally override style settings (background image/tint, opacity, border, or frame style such as Glass vs. Photo vs. Polaroid) on individual cards, with a one-tap "Reset to Global Style" option.
-- **FR-18 (Theme & Accessibility Integration):** Follow UFM Pro's existing 15 themes, AMOLED dark mode, font scaling, and Colorblind Palette by default, with explicit Custom Canvas user overrides taking precedence over default theme styling.
+### 4. Reliable Video Thumbnail Titles in TV Grid View
+- **FR-12 (Always-Visible Titles):** Every video item in Android TV grid views (both **title below thumbnail** and **title overlaid on thumbnail** modes) must always render a visible, readable filename title — never blank, invisible, clipped to zero height, or hidden by recycling/scrolling state.
+- **FR-13 (Contrast & Scrim Consistency):**
+  - In **title below thumbnail** mode, the title text color must always contrast strongly against the TV card surface regardless of day/night resource configuration or active theme.
+  - In **title overlaid on thumbnail** mode, the title text must sit over a sufficiently dark translucent bottom scrim with high-contrast bright text so bright, dark, or high-contrast video frames never obscure the title.
+- **FR-14 (Consistent Focus State):** When a video tile gains or loses D-pad focus in TV grid view, the title must remain clearly readable (never blending into the focus fill or reverting to an unreadable color).
+- **FR-15 (Safe Wrapping & Recycling):** Long video filenames in TV grid view must wrap or truncate cleanly without scrolling off-screen to a blank state when views are bound, scrolled, or recycled.
 
-### Shareable Layout Presets & Backup
-- **FR-19 (Preset Export):** Allow users to export their Custom Canvas as a single portable preset file containing the grid layout, card types and sizes, global and per-card styling, wallpaper settings (with an explicit user toggle for whether to bundle the wallpaper image), and non-sensitive tile placeholders.
-- **FR-20 (Privacy & Redaction on Export):** Never include sensitive or private data in an exported preset file—specifically exclude Vault paths/names, network/cloud server credentials or host details, hidden/private filenames, and local file contents.
-- **FR-21 (Preset Import & Preview):** Before applying an imported preset, show a visual preview summary of what will change (cards, style, wallpaper, and any privacy/missing-item notices). Applying a preset must support **Undo / Restore previous layout** so users can revert immediately if they dislike it.
-- **FR-22 (Missing Path Handling):** When an imported preset (or a device restore) references a folder, file, or image that does not exist or lacks permission on the user's device, render a clean **"Tap to link"** placeholder card in that exact grid slot rather than failing, dropping the card, or leaving an awkward gap.
-- **FR-23 (Undo / Redo in Edit Mode):** Provide Undo and Redo actions during Edit Mode covering card add, remove, move, resize, and style edits.
-- **FR-24 (Settings Backup & Restore):** Include the Custom Canvas layout, card definitions, styling preferences, and wallpaper reference in UFM Pro's existing Settings Backup & Restore flow.
+### 5. Android TV Focus, Selection & Unfocused Readability Standards
+- **FR-16 (Focused State):** Every focusable item in the TV Image Viewer overlay (header buttons, control bar buttons, edit tools, dialogs) and TV grid view items must display the standard yellow focus background highlight (respecting the active Colorblind Palette focus fill and leading-edge focus marker when enabled) with high-contrast dark text and icons when focused via D-pad.
+- **FR-17 (Selected / Checked State — Unfocused):** Every selectable, checkable, or toggleable TV control (such as active edit tool toggles) must visibly highlight its active selection even when unfocused (accent-tinted surface + 2dp bright accent border with crisp white text/icons, respecting Colorblind Palette) so users can always distinguish active mode from D-pad focus.
+- **FR-18 (Unfocused State — Buttons & Controls):** Every unfocused TV button and control in the overlay must remain clearly readable with a visible frosted glass surface/outline and crisp bright white text and icons — never static dark/black or low-contrast greyish text on a near-transparent dark background.
 
 ## Non-Functional Requirements
-- **NFR-01 (Smooth Performance):** Maintain smooth 60fps+ scrolling and responsive drag/resize gestures on mid-range mobile devices. Thumbnail previews and wallpaper blur must be cached and computed off the main UI thread.
-- **NFR-02 (Offline & Zero Tracking):** All customization, styling, rendering, and preset export/import must work completely offline with zero network calls or analytics/tracking dependencies (strictly FOSS / F-Droid compliant).
-- **NFR-03 (Storage Efficiency & Resilience):** Downscale/compress user wallpaper and cover images appropriately so canvas memory usage stays low and app startup remains fast. Avoid holding hard crashes or ANRs if an underlying image or pinned file is moved or deleted.
-- **NFR-04 (Accessibility & Readability):** Maintain strong text/icon contrast against frosted-glass cards and wallpapers; respect system font size preferences and screen reader content descriptions for every card, handle, and toolbar control.
-- **NFR-05 (Import Safety):** Validate and bound imported preset files (file type, structure, max file/image size, safe card counts and dimensions) before parsing or applying so malformed or oversized presets cannot crash or exhaust memory.
-- **NFR-06 (Localization):** All new user-facing labels, card type names, editor controls, and placeholder prompts must use translatable string resources with no hardcoded English strings.
+- **NFR-01 (Responsiveness):** Image flipping with Left/Right D-pad presses and overlay show/hide transitions must feel immediate and smooth on mid-range Android TV hardware (e.g., Onn 4K Pro).
+- **NFR-02 (Consistency):** Clean-screen auto-hide behavior should respect the user's configured controls auto-hide preference where applicable, and stay consistent with UFM Slideshow's TV interaction model.
+- **NFR-03 (Accessibility & Readability):** All overlay buttons and grid tiles must preserve content descriptions, clear focus indicators, and Colorblind Palette compatibility.
+- **NFR-04 (No Regressions):** Mobile image viewer touch gestures (pinch-to-zoom, double-tap, horizontal swipe, edit tools) and mobile grid layouts must continue working without regression.
+- **NFR-05 (Offline & FOSS Compliant):** No network calls, telemetry, or proprietary dependencies.
+- **NFR-06 (Localization):** Any new user-facing prompts, tooltips, or toast messages (if added) must use translatable string resources with no hardcoded English strings.
 
 ## Edge Cases & Error States
-- **Deleted, moved, or unmounted pinned file/folder:** The card gracefully switches to an unavailable / **"Tap to link"** placeholder showing its original label and lets the user relink or remove it without crashing.
-- **Revoked SAF or storage permission:** Prompt the user clearly to re-grant access or relink the folder/file when tapped.
-- **Revoked wallpaper or system wallpaper permission:** Automatically fall back to the active UFM Pro theme background and show a non-blocking notice so the canvas remains readable.
-- **Extremely bright or noisy wallpaper with low opacity:** Ensure dim/scrim defaults keep white/dark text legible; warn or gently guide users if contrast becomes unreadable.
-- **Unsupported/corrupted preset file on import:** Reject safely with a clear error message and leave the user's current layout untouched.
-- **Exported preset opened on a device with fewer/different storage volumes (e.g., no SD card, no cloud accounts):** Show clean placeholder/unlinked states for unavailable tiles without crashing or breaking grid order.
-- **Orientation change / foldable unfold / window resize:** Preserve logical card order and relative sizes while cleanly reflowing the grid without overlapping cards.
-- **Device without real-time blur support (older Android versions):** Seamlessly fall back to a high-quality translucent frosted tint + border so visuals remain crisp and readable.
-- **Switching back from Custom Canvas to Modern Categorized / Classic List / Classic Grid:** Restore the previous mode immediately while retaining Custom Canvas state in case the user switches back later.
-- **Exiting Edit Mode with unsaved or accidental changes:** Rely on instant Undo/Redo and clear `Done` confirmation (and consider prompting or preserving Undo so users never accidentally wipe their work).
+- **Single image in folder:** Pressing Left/Right in clean mode does nothing harmful (no crash or blank frame).
+- **Images still loading or unsupported/RAW format:** Controls can still be toggled and Left/Right still flips to neighboring images without waiting for decode to finish.
+- **Large portrait or ultrawide images:** Full-screen fit scales the image to use the maximum available screen dimensions without cropping important edges by default.
+- **Active edit session (Draw / Crop / Text) or unsaved edits:** Auto-hide timer must pause; pressing Back follows the existing discard/save confirmation flow rather than silently hiding controls or switching images.
+- **Rotated image:** Zooming, panning, and returning to fit preserve the active rotation cleanly.
+- **Rapid D-pad presses (holding Left/Right):** Flipping through many images stays responsive and keeps the header title/info synchronized with the currently shown image.
+- **Videos with missing/corrupt thumbnails (placeholder icon shown):** Title beneath or over the placeholder remains clearly visible and readable.
+- **Very long video filenames or filenames with special characters/delimiters:** Titles wrap or truncate cleanly within card bounds and never render blank after scrolling/recycling.
+- **Switching between TV themes, day/night configurations, or Colorblind Palette:** Both viewer overlay controls and video grid titles maintain strong contrast.
+- **Zoomed-in image when exiting viewer:** Pressing Back from clean zoomed-in mode returns to fit (or cleanly exits per agreed clarify decision) without leaving stuck zoom state on the next image.
 
-## Out of Scope (v1)
-- **Android TV support** (including D-pad canvas editing, TV widgets, or TV preset sharing).
-- **Decorative stickers** (built-in sticker packs, custom PNG/WebP stickers, overlapping edge positioning, rotation, z-order). Deferred for a potential v2 if Custom Canvas gains traction.
-- **Quote / Daily Note cards** (deferred to keep v1 focused on files, folders, storage, and existing UFM Pro tiles).
-- **Live Audio Player / Current Jams card** (deferred for a potential v2).
-- **Clock & Date / Device Status card** (deferred for a potential v2).
-- **Multiple horizontally swipeable canvas pages** (v1 is a single vertically scrolling bento page).
-- **Online community preset gallery / marketplace / cloud sync.**
-- **Animated or video wallpapers.**
-- **Hosting third-party Android OS home screen widgets (AppWidgets).**
-- **Replacing the Android system launcher itself.**
-- **Building a separate/duplicate bottom dock** (v1 reuses UFM Pro's existing dock with theme styling applied).
+## Out of Scope
+- Mobile image viewer UI redesign (mobile already supports immersive touch gestures and swipe paging).
+- Video playback engine changes inside UFM Player or Slideshow.
+- Automatic thumbnail generation speed/codec changes (only the visibility, readability, and styling of video thumbnail titles are in scope).
+- New image editing tools beyond existing Draw, Crop, Text, and Rotate features.
 
 ## Success Criteria
-- [ ] Users on Mobile (phone, tablet, foldable, large-screen Android) can opt into **Custom Canvas** as a 4th Main Menu view mode and switch back to any existing mode without data loss.
-- [ ] Android TV behavior and layout remain completely unchanged.
-- [ ] Users can add, drag-reorder, resize (within card bounds), and remove all 5 v1 card types: Pinned Folder, Pinned File, Image/Polaroid Tile, Storage Analyzer Bar, and any existing UFM Pro Main Menu tile.
-- [ ] UFM Pro's existing bottom dock renders cleanly inside Custom Canvas with matching frosted-glass / theme styling.
-- [ ] Wallpaper selection (built-in, gallery, solid/gradient, theme default, system wallpaper when permitted), blur/dim sliders, global glass style controls, and per-card style overrides all apply immediately and persist across app restarts.
-- [ ] Layout presets export offline without leaking any Vault, credential, or private file information, and import with a pre-apply preview, Undo/restore previous layout, and **"Tap to link"** placeholders for missing paths.
-- [ ] Edit Mode supports Undo/Redo for add, remove, move, resize, and style changes.
-- [ ] Custom Canvas settings and layout are included in UFM Pro's existing Settings Backup & Restore.
-- [ ] Feature works identically across Google Play, Amazon, and FOSS (F-Droid) builds with zero network dependencies.
-- [ ] Scrolling and Edit Mode interactions remain smooth with no crashes when pinned files, folders, or wallpapers are moved, deleted, or revoked.
-- [ ] Draft visual mockups reviewed and aligned with v1 scope prior to implementation.
+- [ ] Opening an image in UFM Viewer on Android TV displays the image full-screen with no persistent top header or bottom icon bar blocking or shrinking it.
+- [ ] Users can toggle overlay controls on and off via remote (e.g., OK/Center to show, Back or auto-hide to dismiss), including hiding system bars in clean mode.
+- [ ] Pressing **D-pad Left / Right** in clean full-screen mode flips directly to the previous/next image in the same folder without needing to focus a button.
+- [ ] Zooming in and panning works on TV without leaving any magnifying-glass icon or control bar stuck on-screen.
+- [ ] Video thumbnails in TV grid views (both below-thumbnail and overlay title modes) display clearly readable titles for every video, including after scrolling, recycling, focusing, and switching themes.
+- [ ] All TV Image Viewer overlay controls and TV grid items comply with the Android TV 3-state standard: yellow focus fill with dark text/icons when focused, accent surface + 2dp accent border when selected/checked (unfocused), and frosted glass with visible outline + crisp white text/icons when unfocused (respecting Colorblind Palette).
+- [ ] Mobile image viewer and mobile grid views suffer no regressions.

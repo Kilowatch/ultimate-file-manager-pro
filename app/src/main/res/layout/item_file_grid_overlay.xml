@@ -135,6 +135,7 @@
             android:fontFamily="sans-serif-medium"
             android:maxLines="2"
             android:ellipsize="end"
+            android:elevation="2dp"
             android:background="@drawable/gradient_bottom_shadow"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"

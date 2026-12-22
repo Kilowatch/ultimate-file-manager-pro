@@ -21883,6 +21883,12 @@ Zum Öffnen dieses Elements ist eine Speicherberechtigung erforderlich
     <string name="canvas_open_failed">
 Dieses Element konnte nicht geöffnet werden
 </string>
+    <string name="tv_zoom_mode_hint">
+Zoommodus – Zoom nach oben/unten, OK zum Schwenken, Zurück zum Verlassen des Zooms
+</string>
+    <string name="tv_pan_mode_hint">
+Schwenkmodus – Steuerkreuz zum Schwenken, OK oder Zurück zum Zoomen
+</string>
 </resources>
 
 

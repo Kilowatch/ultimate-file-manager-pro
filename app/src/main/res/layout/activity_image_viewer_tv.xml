@@ -1,21 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- TV Image Viewer — adapted from UFM Slideshow TV layout with full 3-state TV focus compliance -->
-<LinearLayout
+<FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="#FF0D0D1A"
     tools:context=".viewer.ImageViewerActivity">
 
-    <!-- TV Header Bar -->
+    <!-- Full-screen ViewPager2 for sibling images — NOT focusable -->
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPager"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:focusable="false" />
+
+    <!-- Transient auto-fading mode hint pill (Zoom / Pan mode — no persistent icon) -->
+    <TextView
+        android:id="@+id/txtTvZoomHint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="40dp"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="10dp"
+        android:background="@drawable/bg_tv_zoom_hint_pill"
+        android:textColor="#FFFFFFFF"
+        android:textSize="16sp"
+        android:fontFamily="sans-serif-medium"
+        android:elevation="6dp"
+        android:focusable="false"
+        android:clickable="false"
+        android:importantForAccessibility="yes"
+        android:accessibilityLiveRegion="polite"
+        android:visibility="gone"
+        tools:text="Zoom mode — Up/Down zoom, OK to pan, Back to exit zoom" />
+
+    <!-- Floating TV Header Bar Overlay -->
     <LinearLayout
         android:id="@+id/layoutTvHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_gravity="top"
         android:minHeight="72dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
@@ -93,33 +121,35 @@
             app:tint="@color/tv_button_text_selector" />
     </LinearLayout>
 
-    <!-- ViewPager2 for sibling images — NOT focusable -->
-    <androidx.viewpager2.widget.ViewPager2
-        android:id="@+id/viewPager"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:focusable="false" />
-
-    <!-- Draw Style Bar (TV) -->
-    <include
-        layout="@layout/layout_draw_style_bar_tv"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
-
-    <!-- Text Annotation Style Bar (TV) -->
-    <include
-        layout="@layout/layout_text_style_bar_tv"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
-
-    <!-- D-pad control bar -->
-    <HorizontalScrollView
+    <!-- Floating Bottom Overlay (Draw/Text style bars + D-pad control bar) -->
+    <LinearLayout
+        android:id="@+id/layoutTvBottomOverlay"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#CC000000"
-        android:scrollbars="none"
-        android:overScrollMode="never">
+        android:layout_gravity="bottom"
+        android:orientation="vertical"
+        android:elevation="4dp">
+
+        <!-- Draw Style Bar (TV) -->
+        <include
+            layout="@layout/layout_draw_style_bar_tv"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <!-- Text Annotation Style Bar (TV) -->
+        <include
+            layout="@layout/layout_text_style_bar_tv"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <!-- D-pad control bar -->
+        <HorizontalScrollView
+            android:id="@+id/scrollTvControlBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#CC000000"
+            android:scrollbars="none"
+            android:overScrollMode="never">
 
         <LinearLayout
             android:id="@+id/tvControlBar"
@@ -672,5 +702,6 @@
 
         </LinearLayout>
     </HorizontalScrollView>
+    </LinearLayout>
 
-</LinearLayout>
+</FrameLayout>

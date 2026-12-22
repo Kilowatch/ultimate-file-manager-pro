@@ -21901,6 +21901,12 @@ APK
     <string name="canvas_open_failed">
 このアイテムを開けませんでした
 </string>
+    <string name="tv_zoom_mode_hint">
+ズーム モード — 上/下ズーム、OK でパン、戻るでズームを終了
+</string>
+    <string name="tv_pan_mode_hint">
+パン モード — D パッドでパン、OK または Back でズーム
+</string>
 </resources>
 
 

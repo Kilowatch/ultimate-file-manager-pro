@@ -21594,6 +21594,12 @@ Er is opslagtoestemming nodig om dit item te openen
     <string name="canvas_open_failed">
 Kan dit item niet openen
 </string>
+    <string name="tv_zoom_mode_hint">
+Zoommodus — Zoom omhoog/omlaag, OK om te pannen, Terug om zoom af te sluiten
+</string>
+    <string name="tv_pan_mode_hint">
+Pan-modus — D-pad om te pannen, OK of Terug voor zoom
+</string>
 </resources>
 
 

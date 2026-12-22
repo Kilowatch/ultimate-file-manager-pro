@@ -21902,6 +21902,12 @@ LRC
     <string name="canvas_open_failed">
 لا يمكن فتح هذا العنصر
 </string>
+    <string name="tv_zoom_mode_hint">
+وضع التكبير/التصغير — تكبير لأعلى/لأسفل، موافق للتحريك، رجوع للخروج من التكبير/التصغير
+</string>
+    <string name="tv_pan_mode_hint">
+وضع التحريك - لوحة D للتحريك أو موافق أو الرجوع للتكبير/التصغير
+</string>
 </resources>
 
 

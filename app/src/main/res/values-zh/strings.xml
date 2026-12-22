@@ -21899,6 +21899,12 @@ APK
     <string name="canvas_open_failed">
 无法打开该项目
 </string>
+    <string name="tv_zoom_mode_hint">
+缩放模式 — 向上/向下缩放、确定平移、返回退出缩放
+</string>
+    <string name="tv_pan_mode_hint">
+平移模式 — 方向键用于平移，OK 或返回用于缩放
+</string>
 </resources>
 
 

@@ -1,38 +1,37 @@
-# Clarifications: Custom Canvas Home Screen (Mobile-Only)
+# Clarifications: Android TV Image Viewer Full-Screen UX & Video Thumbnail Title Reliability
 
 ## Status
-Answers received — ready for `/tasks`.
+Answers received — **synced across `spec.md`, `plan.md`, and `tasks.md` (ready for `/implement`)**.
 
 ## Questions and Answers
 
-### UI and Layout
-**Q1.** Dock overlap: If a tile is in the bottom dock, should Custom Canvas still let users place it as a card?
-**A:** Show whatever the user explicitly places on Custom Canvas (do **NOT** auto-hide docked tiles; bypass `shouldHideDocked` when `viewMode == CUSTOM_CANVAS`).
-
-**Q2.** Header toolbar: While Custom Canvas is active, how should `StorageBrowserActivity`'s existing Grid/List toggle and tile-color toolbar icons behave?
-**A:** Hide/replace the Grid/List toggle and legacy tile-color toolbar icons with **Edit (pencil)** and **Share Layout** icons while `CUSTOM_CANVAS` is active. (Users switch view modes via Settings / Main Menu View Mode.)
-
 ### Navigation and Entry Points
-**Q3.** Gesture: What should long-pressing a card in View Mode do (in addition to long-press on empty canvas space)?
-**A:** Long-press on a card enters **Edit Mode** with that specific card immediately selected for move, resize, style override, or removal.
+**Q1.** When opening an image in UFM Viewer on Android TV, what should the initial state be?
+**A:** Show header and controls briefly on open, then auto-hide after the configured timeout (`ControlsTimeoutManager.loadDurationMs(context)`).
 
-### Data and State
-**Q4.** Presets sheet scope: File-only export/import or also local saved preset slots?
-**A:** Export / Import `.ufmcanvas` files + **"Reset to Default Layout"** only in v1 (keep it lean; no local multi-preset manager).
+**Q2.** How should clean-screen zoom (without a persistent magnifying-glass icon) be triggered on TV?
+**A:** Pressing the **Zoom** icon in the overlay controls immediately hides all controls (clean full screen, no persistent magnifying-glass icon) and enters **Zoom Mode**: **Up / Down** zooms in and out, **OK / Center** keeps the current zoom level and switches into **Pan Mode** (and pressing **OK** in Pan Mode switches back to **Zoom Mode** to adjust zoom again). **Back** exits Zoom/Pan mode and resets scale to normal fit.
 
-**Q5.** Preset file format: Plaintext JSON or optional password protection?
-**A:** Plaintext JSON `.ufmcanvas` (strictly redacted of all Vault, credential, `.ufmenc`, `saf://`, and virtual network/cloud paths; easy for users to inspect and share).
+**Q3.** When zoomed in on TV and pressing D-pad Left/Right past the edge of the image, what should happen?
+**A:** Follow a clean 3-mode state machine (`NORMAL`, `ZOOM`, `PAN`) with zero persistent icons:
+- **`NORMAL` (clean full screen, default fit):** **Left / Right** flips to the previous / next image; **OK / Center / Menu** reveals overlay controls; **Back** exits viewer.
+- **`ZOOM` (clean full screen, no icons):** **Up** zooms in, **Down** zooms out; **OK / Center** locks the zoom level and switches to **`PAN`** mode; **Left / Right** do not flip images; **Back** resets zoom to normal fit and returns to **`NORMAL`**.
+- **`PAN` (clean full screen, no icons):** **Left / Right / Up / Down** strictly pan within clamped image bounds (never flipping images); **OK / Center** keeps the zoom level and switches back to **`ZOOM`** mode; **Back** goes back to **`ZOOM`** mode (keeping the current zoom level).
+- Show a brief, transient auto-fading hint pill when entering `ZOOM` or `PAN` mode (no persistent magnifying-glass icon).
 
-### Performance & Error Handling
-**Q6.** Storage Analyzer Bar on non-indexed volumes: How should category segments load?
-**A:** Only show the segmented category breakdown when the **Room storage index** already exists for that volume; otherwise show a clean, instant `StatFs` **used / free** bar only (no background filesystem walk on the Home screen).
+### TV Grid Titles
+**Q4.** What scope should the TV video thumbnail title fix cover?
+**A:** Both **Local** (`FileAdapter`) and **Network/Cloud** (`NetworkFileAdapter`) TV grid views; use safe multi-line wrapping on TV grid items while keeping marquee option on TV list views.
 
 ## Spec / Plan Impact
-- **`plan.md` updated:**
-  - `STORAGE_BAR` (`CustomCanvasCardBinder` / `StorageAnalyzerEngine`): removed async non-indexed filesystem walk fallback; uses Room index categories when available, else instant `StatFs` used/free bar only.
-  - `StorageBrowserActivity`: explicitly bypass `shouldHideDocked` when `viewMode == CUSTOM_CANVAS`, hide Grid/List toggle + tile-color toolbar icons while showing Edit (pencil) + Share Layout, and wire card long-press to enter Edit Mode with that card selected.
-  - `CanvasPresetsSheet`: scoped strictly to Export `.ufmcanvas`, Import `.ufmcanvas` (with preview + Undo), and Reset to Default Layout.
-- **`spec.md`:** No conflicting changes required — all answers refine existing requirements cleanly.
+Two answers differ from the current drafts of `.plans/spec.md` and `.plans/plan.md` and should be synced before running `/tasks`:
 
-## Confirmed — Ready for /tasks
-All 6 clarification questions are answered and `plan.md` has been aligned. Proceed with **`/tasks`**.
+1. **A1 (Initial state on open):**
+   - `spec.md` **FR-03** currently says opening an image on TV should start in clean full-screen mode. **Update to:** Show header and overlay controls briefly on open, then auto-hide cleanly after the configured timeout (`ControlsTimeoutManager`).
+   - `plan.md` `ImageViewerActivity.setupTvControls()` currently says start hidden immediately. **Update to:** Call `showControls()` + `resetHideTimer()` on open so controls display briefly and auto-hide into clean full-screen mode.
+2. **A3 (Zoom/pan mode & edge behavior):**
+   - `spec.md` **FR-10** and **FR-11** currently leave edge behavior open. **Update to:** When zoomed in, D-pad **Left/Right/Up/Down** strictly pan clamped to image edges (no image flipping while zoomed). Show a brief, transient zoom/pan mode indicator (e.g., auto-fading hint or toast — **never** a persistent magnifying-glass icon) instructing that **Back** exits zoom mode. Once **Back** resets zoom to normal fit, **Left/Right** resumes flipping between images.
+   - `plan.md` `TvImageKeyPolicy.resolveKeyAction(...)` simplifies: remove `canPanTowardLeftEdge` / `canPanTowardRightEdge` edge-flip handoff; when `isZoomedIn == true`, `LEFT`/`RIGHT`/`UP`/`DOWN` always map to `PAN_LEFT`/`PAN_RIGHT`/`PAN_UP`/`PAN_DOWN` (and `UP` can still zoom in further when not panning, or `ZOOM_IN` when at default fit). Add a translatable string resource for the transient zoom/pan mode indicator (and note `python -u translate_strings.py verify` as the final implementation task).
+
+## Confirmed — Pending Spec/Plan Sync
+All 4 questions are answered. Once `spec.md` and `plan.md` are updated with the two adjustments above, the project is ready for `/tasks`.

@@ -21908,6 +21908,12 @@ Se necesita permiso de almacenamiento para abrir este elemento.
     <string name="canvas_open_failed">
 No se pudo abrir este artículo
 </string>
+    <string name="tv_zoom_mode_hint">
+Modo de zoom: zoom arriba/abajo, OK para desplazarse, Atrás para salir del zoom
+</string>
+    <string name="tv_pan_mode_hint">
+Modo panorámico: D-pad para panorámico, Aceptar o Atrás para hacer zoom
+</string>
 </resources>
 
 

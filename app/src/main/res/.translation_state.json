@@ -7061,7 +7061,9 @@
       "canvas_default_internal_storage": "5a5af350977e14792eb88c2043186cca33a86fde027e102ac8c8f5b36983ce8f",
       "canvas_default_polaroid_caption": "7e817044b6c0c2da2c0e933e5cceede267dbdbe21d310d835b5e61bf32ee4b47",
       "canvas_permission_needed": "5816ffc7ac10627886af68fc8bc91e80bacde4fa3abf0b9d4aaf41d104ec0266",
-      "canvas_open_failed": "6f2c40de1070de0e56cbaf5dfd050ad5f9efd898f82620fd06a4d3a8b0b85917"
+      "canvas_open_failed": "6f2c40de1070de0e56cbaf5dfd050ad5f9efd898f82620fd06a4d3a8b0b85917",
+      "tv_zoom_mode_hint": "5c92b88ef1783e4f206e941e86f68c2009837edaa9623c61246cc7f61be0f534",
+      "tv_pan_mode_hint": "8f9f58f4725c6706e10f3eda5a614c4d287020a4701e70e16638dd6cf3fb2bc5"
     },
     "strings_policy.xml": {
       "policy_app_name": "d5812d4b4f8c66684050d9c3b2ad411c2f2e4dfb4645af8ac6c6deadb65724b9",

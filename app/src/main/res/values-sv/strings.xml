@@ -21871,6 +21871,12 @@ Lagringsbehörighet krävs för att öppna det här objektet
     <string name="canvas_open_failed">
 Det gick inte att öppna det här objektet
 </string>
+    <string name="tv_zoom_mode_hint">
+Zoomläge — Zooma upp/ned, OK för att panorera, Tillbaka för att avsluta zoom
+</string>
+    <string name="tv_pan_mode_hint">
+Panoreringsläge — D-pad för att panorera, OK eller Bakåt för zoom
+</string>
 </resources>
 
 

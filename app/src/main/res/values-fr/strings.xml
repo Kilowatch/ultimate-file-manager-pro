@@ -21876,6 +21876,12 @@ Une autorisation de stockage est nécessaire pour ouvrir cet élément
     <string name="canvas_open_failed">
 Impossible d\'ouvrir cet élément
 </string>
+    <string name="tv_zoom_mode_hint">
+Mode zoom : zoom haut/bas, OK pour effectuer un panoramique, Retour pour quitter le zoom
+</string>
+    <string name="tv_pan_mode_hint">
+Mode panoramique – D-pad pour effectuer un panoramique, OK ou Retour pour le zoom
+</string>
 </resources>
 
 

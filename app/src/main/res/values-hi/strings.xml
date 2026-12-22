@@ -21877,6 +21877,12 @@ Polaroid
     <string name="canvas_open_failed">
 इस आइटम को खोला नहीं जा सका
 </string>
+    <string name="tv_zoom_mode_hint">
+ज़ूम मोड - ऊपर/नीचे ज़ूम, पैन करने के लिए ठीक, ज़ूम से बाहर निकलने के लिए वापस
+</string>
+    <string name="tv_pan_mode_hint">
+पैन मोड - पैन करने के लिए डी-पैड, ज़ूम के लिए ओके या बैक
+</string>
 </resources>
 
 

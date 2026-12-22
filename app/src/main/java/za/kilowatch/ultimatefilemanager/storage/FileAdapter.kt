@@ -1974,10 +1974,22 @@ class FileAdapter(
             )
 
             if (isGrid) {
+                txtName.visibility = View.VISIBLE
+                txtName.alpha = 1f
                 if (!GridTextPositionPreferenceManager.isBelow(context)) {
-                    applyGridTextColor(file)
+                    if (isTv) {
+                        txtName.setBackgroundResource(R.drawable.gradient_bottom_shadow_tv)
+                        if (FileClipboard.getLocalOperation(file) == null) {
+                            txtName.setTextColor(android.graphics.Color.WHITE)
+                        }
+                    } else {
+                        applyGridTextColor(file)
+                    }
                 } else {
-                    txtName.setTextColor(ContextCompat.getColor(context, if (isTv) R.color.tv_text_primary else R.color.mobile_card_text_primary))
+                    txtName.background = null
+                    if (FileClipboard.getLocalOperation(file) == null) {
+                        txtName.setTextColor(ContextCompat.getColor(context, if (isTv) R.color.tv_text_primary else R.color.mobile_card_text_primary))
+                    }
                 }
             }
         }
@@ -2721,6 +2733,11 @@ class FileAdapter(
             if (file != null && FileClipboard.getLocalOperation(file) != null) {
                 return
             }
+            if (isTv && isGrid && !GridTextPositionPreferenceManager.isBelow(context)) {
+                txtName.setBackgroundResource(R.drawable.gradient_bottom_shadow_tv)
+                txtName.setTextColor(android.graphics.Color.WHITE)
+                return
+            }
             val themeColor = ContextCompat.getColor(
                 context,
                 when {
@@ -2733,7 +2750,6 @@ class FileAdapter(
         }
 
         private fun applyGridTextColor(file: File) {
-            if (isTv) return
             val ext = file.extension.lowercase()
             val isImage = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS
             val isVideo = ext in VIDEO_EXTENSIONS

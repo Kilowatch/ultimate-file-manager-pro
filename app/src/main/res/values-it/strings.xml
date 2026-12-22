@@ -21850,6 +21850,12 @@ Per aprire questo elemento è necessaria l\'autorizzazione di archiviazione
     <string name="canvas_open_failed">
 Impossibile aprire questo elemento
 </string>
+    <string name="tv_zoom_mode_hint">
+Modalità zoom: zoom su/giù, OK per eseguire la panoramica, Indietro per uscire dallo zoom
+</string>
+    <string name="tv_pan_mode_hint">
+Modalità Panoramica: D-pad per eseguire la panoramica, OK o Indietro per lo zoom
+</string>
 </resources>
 
 
