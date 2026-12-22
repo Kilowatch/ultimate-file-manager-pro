@@ -155,6 +155,7 @@
             android:id="@+id/tvControlBar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:orientation="horizontal"
             android:gravity="center"
             android:paddingHorizontal="@dimen/tv_safe_horizontal"

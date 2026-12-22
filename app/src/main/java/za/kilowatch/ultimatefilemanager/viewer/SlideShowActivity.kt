@@ -436,11 +436,15 @@ class SlideShowActivity : AppCompatActivity() {
             discoverSiblingMedia(initialPath)
         }
 
-        // On TV, hide toolbar and system bars initially (controls start hidden so
-        // D-pad left/right navigates immediately)
+        // On TV, match ImageViewerActivity: show controls briefly on open for images,
+        // then auto-hide into clean full-screen NORMAL mode.
         if (isTv) {
-            toolbar.visibility = View.GONE
-            WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.systemBars())
+            if (isCurrentImage()) {
+                showControls()
+            } else {
+                toolbar.visibility = View.GONE
+                WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.systemBars())
+            }
         }
 
     }
@@ -488,7 +492,7 @@ class SlideShowActivity : AppCompatActivity() {
             override fun handleOnBackPressed() {
                 if (editState.isEditMode) {
                     handleBackRequest()
-                } else if (isTv && isCurrentImage()) {
+                } else if (isTv && (isCurrentImage() || getActiveZoomListener() != null || tvViewMode != TvImageKeyPolicy.TvViewMode.NORMAL)) {
                     when (TvImageKeyPolicy.resolveBackAction(tvViewMode, controlsVisible, isEditMode = false)) {
                         TvImageKeyPolicy.TvKeyAction.HIDE_CONTROLS -> hideControls()
                         TvImageKeyPolicy.TvKeyAction.ENTER_ZOOM_MODE -> {
@@ -695,7 +699,7 @@ class SlideShowActivity : AppCompatActivity() {
 
         wire(R.id.btnZoomIn) {
             val controller = getActiveZoomListener()
-            hideControls()
+            hideControls(immediate = true)
             tvViewMode = TvImageKeyPolicy.TvViewMode.ZOOM
             if (controller != null && !controller.isZoomedIn) {
                 controller.zoomBy(zoomIn)
@@ -1570,7 +1574,7 @@ class SlideShowActivity : AppCompatActivity() {
         }
     }
 
-    private fun hideControls() {
+    private fun hideControls(immediate: Boolean = isTv && isCurrentImage()) {
         if (editState.isEditMode) return
         controlsVisible = false
         handler.removeCallbacks(hideControlsRunnable)
@@ -1584,19 +1588,32 @@ class SlideShowActivity : AppCompatActivity() {
         controller.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
 
         toolbar.animate().cancel()
+        controlsLayout.animate().cancel()
+        tvImageControlBar?.animate()?.cancel()
+        val layoutPhotoActions = findViewById<View>(R.id.layoutPhotoActions)
+        layoutPhotoActions?.animate()?.cancel()
+
+        if (immediate) {
+            toolbar.alpha = 0f
+            toolbar.visibility = View.GONE
+            controlsLayout.alpha = 0f
+            controlsLayout.visibility = View.GONE
+            tvImageControlBar?.alpha = 0f
+            tvImageControlBar?.visibility = View.GONE
+            layoutPhotoActions?.alpha = 0f
+            layoutPhotoActions?.visibility = View.GONE
+            return
+        }
+
         toolbar.animate().alpha(0f).setDuration(250).withEndAction {
             if (!controlsVisible) toolbar.visibility = View.GONE
         }
-        controlsLayout.animate().cancel()
         controlsLayout.animate().alpha(0f).setDuration(250).withEndAction {
             if (!controlsVisible) controlsLayout.visibility = View.GONE
         }
-        tvImageControlBar?.animate()?.cancel()
         tvImageControlBar?.animate()?.alpha(0f)?.setDuration(250)?.withEndAction {
             if (!controlsVisible) tvImageControlBar?.visibility = View.GONE
         }
-        val layoutPhotoActions = findViewById<View>(R.id.layoutPhotoActions)
-        layoutPhotoActions?.animate()?.cancel()
         layoutPhotoActions?.animate()?.alpha(0f)?.setDuration(250)?.withEndAction {
             if (!controlsVisible) layoutPhotoActions.visibility = View.GONE
         }
@@ -2174,81 +2191,102 @@ class SlideShowActivity : AppCompatActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (isTv && !controlsVisible && !editState.isEditMode && event.keyCode != KeyEvent.KEYCODE_BACK) {
+            val isImageOrZoomMode = isCurrentImage() || getActiveZoomListener() != null || tvViewMode != TvImageKeyPolicy.TvViewMode.NORMAL
+            if (isImageOrZoomMode) {
+                val mappedKey = mapTvKey(event.keyCode)
+                if (mappedKey != TvImageKeyPolicy.TvKey.OTHER) {
+                    if (event.action == KeyEvent.ACTION_DOWN) {
+                        return handleTvImageKeyEvent(event.keyCode, event)
+                    }
+                    if (event.action == KeyEvent.ACTION_UP) {
+                        return true
+                    }
+                }
+            }
+        }
         if (event.action == KeyEvent.ACTION_DOWN) {
             resetHideTimer()
         }
         return super.dispatchKeyEvent(event)
     }
 
+    private fun mapTvKey(keyCode: Int): TvImageKeyPolicy.TvKey = when (keyCode) {
+        KeyEvent.KEYCODE_DPAD_LEFT -> TvImageKeyPolicy.TvKey.LEFT
+        KeyEvent.KEYCODE_DPAD_RIGHT -> TvImageKeyPolicy.TvKey.RIGHT
+        KeyEvent.KEYCODE_DPAD_UP -> TvImageKeyPolicy.TvKey.UP
+        KeyEvent.KEYCODE_DPAD_DOWN -> TvImageKeyPolicy.TvKey.DOWN
+        KeyEvent.KEYCODE_DPAD_CENTER -> TvImageKeyPolicy.TvKey.CENTER
+        KeyEvent.KEYCODE_ENTER -> TvImageKeyPolicy.TvKey.ENTER
+        KeyEvent.KEYCODE_MENU -> TvImageKeyPolicy.TvKey.MENU
+        else -> TvImageKeyPolicy.TvKey.OTHER
+    }
+
+    private fun handleTvImageKeyEvent(keyCode: Int, event: KeyEvent?): Boolean {
+        val mappedKey = mapTvKey(keyCode)
+        if (controlsVisible && mappedKey != TvImageKeyPolicy.TvKey.OTHER) {
+            resetHideTimer()
+        }
+        val isRepeat = (event?.repeatCount ?: 0) > 0
+        val panStep = 80f
+        val zoomIn = 1.25f
+        val zoomOut = 1f / zoomIn
+        return when (TvImageKeyPolicy.resolveKeyAction(mappedKey, tvViewMode, controlsVisible, editState.isEditMode)) {
+            TvImageKeyPolicy.TvKeyAction.NAV_PREV -> { navigatePrev(); true }
+            TvImageKeyPolicy.TvKeyAction.NAV_NEXT -> { navigateNext(); true }
+            TvImageKeyPolicy.TvKeyAction.SHOW_CONTROLS -> {
+                if (!isRepeat) showControls()
+                true
+            }
+            TvImageKeyPolicy.TvKeyAction.ZOOM_IN -> {
+                getActiveZoomListener()?.zoomBy(zoomIn)
+                true
+            }
+            TvImageKeyPolicy.TvKeyAction.ZOOM_OUT -> {
+                getActiveZoomListener()?.zoomBy(zoomOut)
+                true
+            }
+            TvImageKeyPolicy.TvKeyAction.ENTER_PAN_MODE -> {
+                if (!isRepeat) {
+                    tvViewMode = TvImageKeyPolicy.TvViewMode.PAN
+                    showZoomHint(R.string.tv_pan_mode_hint)
+                }
+                true
+            }
+            TvImageKeyPolicy.TvKeyAction.ENTER_ZOOM_MODE -> {
+                if (!isRepeat) {
+                    tvViewMode = TvImageKeyPolicy.TvViewMode.ZOOM
+                    showZoomHint(R.string.tv_zoom_mode_hint)
+                }
+                true
+            }
+            TvImageKeyPolicy.TvKeyAction.PAN_LEFT -> {
+                getActiveZoomListener()?.panBy(panStep, 0f)
+                true
+            }
+            TvImageKeyPolicy.TvKeyAction.PAN_RIGHT -> {
+                getActiveZoomListener()?.panBy(-panStep, 0f)
+                true
+            }
+            TvImageKeyPolicy.TvKeyAction.PAN_UP -> {
+                getActiveZoomListener()?.panBy(0f, panStep)
+                true
+            }
+            TvImageKeyPolicy.TvKeyAction.PAN_DOWN -> {
+                getActiveZoomListener()?.panBy(0f, -panStep)
+                true
+            }
+            TvImageKeyPolicy.TvKeyAction.CONSUME_NO_OP -> true
+            TvImageKeyPolicy.TvKeyAction.PASS_TO_SUPER -> super.onKeyDown(keyCode, event)
+            else -> super.onKeyDown(keyCode, event)
+        }
+    }
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (isTv) {
-            if (isCurrentImage() && keyCode != KeyEvent.KEYCODE_BACK) {
-                val mappedKey = when (keyCode) {
-                    KeyEvent.KEYCODE_DPAD_LEFT -> TvImageKeyPolicy.TvKey.LEFT
-                    KeyEvent.KEYCODE_DPAD_RIGHT -> TvImageKeyPolicy.TvKey.RIGHT
-                    KeyEvent.KEYCODE_DPAD_UP -> TvImageKeyPolicy.TvKey.UP
-                    KeyEvent.KEYCODE_DPAD_DOWN -> TvImageKeyPolicy.TvKey.DOWN
-                    KeyEvent.KEYCODE_DPAD_CENTER -> TvImageKeyPolicy.TvKey.CENTER
-                    KeyEvent.KEYCODE_ENTER -> TvImageKeyPolicy.TvKey.ENTER
-                    KeyEvent.KEYCODE_MENU -> TvImageKeyPolicy.TvKey.MENU
-                    else -> TvImageKeyPolicy.TvKey.OTHER
-                }
-                if (controlsVisible && mappedKey != TvImageKeyPolicy.TvKey.OTHER) {
-                    resetHideTimer()
-                }
-                val isRepeat = (event?.repeatCount ?: 0) > 0
-                val panStep = 80f
-                val zoomIn = 1.25f
-                val zoomOut = 1f / zoomIn
-                return when (TvImageKeyPolicy.resolveKeyAction(mappedKey, tvViewMode, controlsVisible, editState.isEditMode)) {
-                    TvImageKeyPolicy.TvKeyAction.NAV_PREV -> { navigatePrev(); true }
-                    TvImageKeyPolicy.TvKeyAction.NAV_NEXT -> { navigateNext(); true }
-                    TvImageKeyPolicy.TvKeyAction.SHOW_CONTROLS -> {
-                        if (!isRepeat) showControls()
-                        true
-                    }
-                    TvImageKeyPolicy.TvKeyAction.ZOOM_IN -> {
-                        getActiveZoomListener()?.zoomBy(zoomIn)
-                        true
-                    }
-                    TvImageKeyPolicy.TvKeyAction.ZOOM_OUT -> {
-                        getActiveZoomListener()?.zoomBy(zoomOut)
-                        true
-                    }
-                    TvImageKeyPolicy.TvKeyAction.ENTER_PAN_MODE -> {
-                        if (!isRepeat) {
-                            tvViewMode = TvImageKeyPolicy.TvViewMode.PAN
-                            showZoomHint(R.string.tv_pan_mode_hint)
-                        }
-                        true
-                    }
-                    TvImageKeyPolicy.TvKeyAction.ENTER_ZOOM_MODE -> {
-                        if (!isRepeat) {
-                            tvViewMode = TvImageKeyPolicy.TvViewMode.ZOOM
-                            showZoomHint(R.string.tv_zoom_mode_hint)
-                        }
-                        true
-                    }
-                    TvImageKeyPolicy.TvKeyAction.PAN_LEFT -> {
-                        getActiveZoomListener()?.panBy(panStep, 0f)
-                        true
-                    }
-                    TvImageKeyPolicy.TvKeyAction.PAN_RIGHT -> {
-                        getActiveZoomListener()?.panBy(-panStep, 0f)
-                        true
-                    }
-                    TvImageKeyPolicy.TvKeyAction.PAN_UP -> {
-                        getActiveZoomListener()?.panBy(0f, panStep)
-                        true
-                    }
-                    TvImageKeyPolicy.TvKeyAction.PAN_DOWN -> {
-                        getActiveZoomListener()?.panBy(0f, -panStep)
-                        true
-                    }
-                    TvImageKeyPolicy.TvKeyAction.CONSUME_NO_OP -> true
-                    TvImageKeyPolicy.TvKeyAction.PASS_TO_SUPER -> super.onKeyDown(keyCode, event)
-                    else -> super.onKeyDown(keyCode, event)
-                }
+            val isImageOrZoomMode = isCurrentImage() || getActiveZoomListener() != null || tvViewMode != TvImageKeyPolicy.TvViewMode.NORMAL
+            if (isImageOrZoomMode && keyCode != KeyEvent.KEYCODE_BACK) {
+                return handleTvImageKeyEvent(keyCode, event)
             }
             if (!controlsVisible) {
                 when (keyCode) {
