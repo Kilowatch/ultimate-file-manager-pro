@@ -109,5 +109,29 @@ class OnboardingRecycleBinActivity : BaseOnboardingStepActivity() {
 
     override fun onSaveCurrentSelection() {
         RecycleBinSettingsManager.setEnabled(this, isRecycleEnabled)
+        if (isRecycleEnabled && za.kilowatch.ultimatefilemanager.canvas.CustomCanvasRepository.hasSavedState(this)) {
+            val state = za.kilowatch.ultimatefilemanager.canvas.CustomCanvasRepository.loadOrCreateDefault(this)
+            if (state.cards.none { it.tileId == "recycle_bin_tile" } &&
+                state.cards.size < za.kilowatch.ultimatefilemanager.canvas.CanvasState.MAX_CARDS
+            ) {
+                val recycleCard = za.kilowatch.ultimatefilemanager.canvas.CanvasCard(
+                    id = "starter_tile_recycle_bin_tile",
+                    type = za.kilowatch.ultimatefilemanager.canvas.CanvasCardType.MAIN_MENU_TILE,
+                    label = getString(R.string.recycle_bin_title),
+                    tileId = "recycle_bin_tile",
+                    orderIndex = state.cards.size,
+                    spanX = 2,
+                    spanY = 1
+                )
+                za.kilowatch.ultimatefilemanager.canvas.CustomCanvasRepository.save(
+                    this,
+                    state.copy(
+                        cards = za.kilowatch.ultimatefilemanager.canvas.CanvasGridLayoutEngine.reindex(
+                            state.cards + recycleCard
+                        )
+                    )
+                )
+            }
+        }
     }
 }

@@ -494,7 +494,18 @@ class CustomCanvasController(
         val allTiles = loadAllCanvasTiles()
         knownTilesById = allTiles.associateBy { it.id }
 
-        CanvasAddCardSheet.show(activity, allTiles, object : CanvasAddCardSheet.Callback {
+        val placedIds = buildSet {
+            for (c in state.cards) {
+                when (c.type) {
+                    CanvasCardType.MAIN_MENU_TILE -> c.tileId?.takeIf { it.isNotBlank() }?.let { add(it) }
+                    CanvasCardType.STORAGE_BAR -> c.storageId?.takeIf { it.isNotBlank() }?.let { add(it) }
+                    else -> Unit
+                }
+            }
+        }
+        val availableTiles = allTiles.filterNot { it.id in placedIds }
+
+        CanvasAddCardSheet.show(activity, availableTiles, object : CanvasAddCardSheet.Callback {
             override fun onPickPinnedFolder() {
                 pendingRelinkCardId = null
                 pendingPickMode = PickMode.ADD_PINNED_FOLDER
