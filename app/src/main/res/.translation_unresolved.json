@@ -186,7 +186,12 @@
         "player_renderer_gpu_opengl": "a21273ccf23611c2d7ddac4dbe83378e3dc747154b6348966360723621200dae",
         "onboarding_media_player_title": "8d5f765e9cce642dabf41e78fffcc4e4473effcb2eac22ed8ec977bda9e6b8ad",
         "tile_corner_radius_dp": "7210e84a2a6ee2cbca1ffe37cb4f4d5c69b5dcd2ec3dc0cd6de97e83eb270e8b",
-        "theme_section_oled": "528d483f68a07fcfd8ba7d50fbeb9c31aa6c3271a2bffdf1161b2dcb14df8c07"
+        "theme_section_oled": "528d483f68a07fcfd8ba7d50fbeb9c31aa6c3271a2bffdf1161b2dcb14df8c07",
+        "canvas_frame_polaroid": "22c90b340c7460eceb7a0ce33b21c6736df60e31dd9537a6e6bd5a8fcca5b7e3",
+        "canvas_storage_cat_videos": "c9a9639463c21952df7b8b15ebd3f526a3d49a3c2c5fdc32b0d8405263b6322f",
+        "canvas_storage_cat_apks": "11bb559a0af2bc69d26df99fd3b9a9ab75c8deea1d894ea1f46d9b984a82171e",
+        "canvas_default_polaroid_caption": "7e817044b6c0c2da2c0e933e5cceede267dbdbe21d310d835b5e61bf32ee4b47",
+        "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -375,7 +380,10 @@
         "list_metadata_preview_folder_name": "b4e929d8bcfe04189801a8ed61496d177d9e30d1b2826f4c9c4d00b3e705fa8b",
         "media_tab_albums": "57bca6e1c6d4f3c112f105b88edf98976b4973fba83eef92ca01cfc701915927",
         "tile_corner_radius_dp": "7210e84a2a6ee2cbca1ffe37cb4f4d5c69b5dcd2ec3dc0cd6de97e83eb270e8b",
-        "theme_section_oled": "528d483f68a07fcfd8ba7d50fbeb9c31aa6c3271a2bffdf1161b2dcb14df8c07"
+        "theme_section_oled": "528d483f68a07fcfd8ba7d50fbeb9c31aa6c3271a2bffdf1161b2dcb14df8c07",
+        "canvas_style": "7e744141b40ea5501412e42c8b40fd0b05f1608aa2e4073944ccccbd82f24ee8",
+        "canvas_storage_cat_images": "be7e2f20129365c2899b2c11bfc465541e61b1858f45bf0248cf99b9271bc707",
+        "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -491,7 +499,10 @@
         "player_lyrics_badge_sidecar": "115021a21d5ae06693a24c2304e84201c0d44a0327b5b763da073a7a4663421a",
         "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14",
         "dup_details_size_exact": "5f277ba1a8113cbd6d1be3349510411bb4aa50c6dcd15c7043c60c67136b847e",
-        "player_renderer_gpu_opengl": "a21273ccf23611c2d7ddac4dbe83378e3dc747154b6348966360723621200dae"
+        "player_renderer_gpu_opengl": "a21273ccf23611c2d7ddac4dbe83378e3dc747154b6348966360723621200dae",
+        "canvas_frame_polaroid": "22c90b340c7460eceb7a0ce33b21c6736df60e31dd9537a6e6bd5a8fcca5b7e3",
+        "canvas_default_polaroid_caption": "7e817044b6c0c2da2c0e933e5cceede267dbdbe21d310d835b5e61bf32ee4b47",
+        "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -738,7 +749,8 @@
         "music_tag_btn_search_online_cover": "15452e9a03d7f8bf6fd59df1fb309a917362820afb6c628ae2de3ed5e954f023",
         "dialog_claim_gpa_hint": "66e724a6f0441c1390fa8cc188d5657a5f0f8f6dc3a64bb5379484983170191e",
         "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
-        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e"
+        "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e",
+        "canvas_frame_polaroid": "22c90b340c7460eceb7a0ce33b21c6736df60e31dd9537a6e6bd5a8fcca5b7e3"
       },
       "strings_policy.xml": {
         "policy_play_store_url": "f492aeea982e6bef3764b81b7d33b2b1138ecf7d84cbd878dfd53e76dffdc233",
@@ -844,7 +856,9 @@
         "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14",
         "player_renderer_gpu_opengl": "a21273ccf23611c2d7ddac4dbe83378e3dc747154b6348966360723621200dae",
         "tile_corner_radius_dp": "7210e84a2a6ee2cbca1ffe37cb4f4d5c69b5dcd2ec3dc0cd6de97e83eb270e8b",
-        "theme_section_oled": "528d483f68a07fcfd8ba7d50fbeb9c31aa6c3271a2bffdf1161b2dcb14df8c07"
+        "theme_section_oled": "528d483f68a07fcfd8ba7d50fbeb9c31aa6c3271a2bffdf1161b2dcb14df8c07",
+        "canvas_frame_polaroid": "22c90b340c7460eceb7a0ce33b21c6736df60e31dd9537a6e6bd5a8fcca5b7e3",
+        "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -984,7 +998,9 @@
         "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14",
         "player_renderer_gpu_opengl": "a21273ccf23611c2d7ddac4dbe83378e3dc747154b6348966360723621200dae",
         "tile_corner_radius_dp": "7210e84a2a6ee2cbca1ffe37cb4f4d5c69b5dcd2ec3dc0cd6de97e83eb270e8b",
-        "theme_section_oled": "528d483f68a07fcfd8ba7d50fbeb9c31aa6c3271a2bffdf1161b2dcb14df8c07"
+        "theme_section_oled": "528d483f68a07fcfd8ba7d50fbeb9c31aa6c3271a2bffdf1161b2dcb14df8c07",
+        "canvas_frame_polaroid": "22c90b340c7460eceb7a0ce33b21c6736df60e31dd9537a6e6bd5a8fcca5b7e3",
+        "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1122,7 +1138,9 @@
         "player_lyrics_offset_reset": "daee7606b339f3c339076fe2c9f372a3ff40c8ee896005d829c7481b64ca5303",
         "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14",
         "player_renderer_gpu_opengl": "a21273ccf23611c2d7ddac4dbe83378e3dc747154b6348966360723621200dae",
-        "player_mpv_conf_reset": "daee7606b339f3c339076fe2c9f372a3ff40c8ee896005d829c7481b64ca5303"
+        "player_mpv_conf_reset": "daee7606b339f3c339076fe2c9f372a3ff40c8ee896005d829c7481b64ca5303",
+        "canvas_frame_polaroid": "22c90b340c7460eceb7a0ce33b21c6736df60e31dd9537a6e6bd5a8fcca5b7e3",
+        "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1482,7 +1500,11 @@
         "draw_thickness_medium": "8e588cd187741f1cd76f5fab77b7208782a8c21d764ce7d7a4cf3ac4e0968873",
         "player_renderer_gpu_opengl": "a21273ccf23611c2d7ddac4dbe83378e3dc747154b6348966360723621200dae",
         "media_tab_albums": "57bca6e1c6d4f3c112f105b88edf98976b4973fba83eef92ca01cfc701915927",
-        "tile_corner_radius_dp": "7210e84a2a6ee2cbca1ffe37cb4f4d5c69b5dcd2ec3dc0cd6de97e83eb270e8b"
+        "tile_corner_radius_dp": "7210e84a2a6ee2cbca1ffe37cb4f4d5c69b5dcd2ec3dc0cd6de97e83eb270e8b",
+        "canvas_frame_polaroid": "22c90b340c7460eceb7a0ce33b21c6736df60e31dd9537a6e6bd5a8fcca5b7e3",
+        "canvas_default_polaroid_caption": "7e817044b6c0c2da2c0e933e5cceede267dbdbe21d310d835b5e61bf32ee4b47",
+        "onboarding_canvas_short": "3824a9f4dafe92c6f1b80b40656a59784c03a824c27d58125d7d0ace753e2df2",
+        "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1609,7 +1631,9 @@
         "dup_details_size_exact": "5f277ba1a8113cbd6d1be3349510411bb4aa50c6dcd15c7043c60c67136b847e",
         "player_renderer_gpu_next_opengl": "fc335a102d13918f5d5946816820dc2672806aafb5583873d2d71598e9faf6b7",
         "player_renderer_gpu_opengl": "a21273ccf23611c2d7ddac4dbe83378e3dc747154b6348966360723621200dae",
-        "tile_corner_radius_dp": "7210e84a2a6ee2cbca1ffe37cb4f4d5c69b5dcd2ec3dc0cd6de97e83eb270e8b"
+        "tile_corner_radius_dp": "7210e84a2a6ee2cbca1ffe37cb4f4d5c69b5dcd2ec3dc0cd6de97e83eb270e8b",
+        "canvas_storage_cat_apks": "11bb559a0af2bc69d26df99fd3b9a9ab75c8deea1d894ea1f46d9b984a82171e",
+        "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1913,7 +1937,14 @@
         "theme_royal_indigo": "c64ecfa7a42c43446e5de65586d3ddfa3777a45a9d2d3218474aef65f3de0ac9",
         "theme_crimson_ember": "6ef18e7f6e897309651b824d2951ac0acbd5aff76f86407131c20cd8bf6aa024",
         "theme_arctic_frost": "c3e1565c869548da5ccd2e63068f900b8e0c4495d40ecb7abc81d3d69d929115",
-        "theme_sage_botanical": "8be4fd9b1854218c2f54eb429e75699e6942538d98cd16ff676e6aa5ee8fddc0"
+        "theme_sage_botanical": "8be4fd9b1854218c2f54eb429e75699e6942538d98cd16ff676e6aa5ee8fddc0",
+        "canvas_card_storage_bar": "92242398d123c1bcf1eb5c02823a1ffd22550577fa2945f77d975ad728117987",
+        "canvas_wp_solid_gradient": "881a93db237e2e16a9dadde70e8df4c7237c3f5f3cb4a1ca8a5cdf4ef947dbac",
+        "canvas_wp_name_deep_slate": "96f9c08905a4f07d75537ad2963a350dcbebf59230912cbf946220ff4f2d5679",
+        "canvas_frame_polaroid": "22c90b340c7460eceb7a0ce33b21c6736df60e31dd9537a6e6bd5a8fcca5b7e3",
+        "canvas_polaroid_tilt": "c4671b1deee6ee844169549e5dd03ffab34591cc0a89de9f86aa18e52e89b404",
+        "canvas_default_polaroid_caption": "7e817044b6c0c2da2c0e933e5cceede267dbdbe21d310d835b5e61bf32ee4b47",
+        "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -2036,7 +2067,10 @@
         "player_mpv_only_badge": "79a48f5664ab6f10bc83e52924ac748bad424f95689393b396f50e97d3fff188",
         "player_lyrics_badge_sidecar": "115021a21d5ae06693a24c2304e84201c0d44a0327b5b763da073a7a4663421a",
         "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14",
-        "tile_corner_radius_dp": "7210e84a2a6ee2cbca1ffe37cb4f4d5c69b5dcd2ec3dc0cd6de97e83eb270e8b"
+        "tile_corner_radius_dp": "7210e84a2a6ee2cbca1ffe37cb4f4d5c69b5dcd2ec3dc0cd6de97e83eb270e8b",
+        "canvas_frame_polaroid": "22c90b340c7460eceb7a0ce33b21c6736df60e31dd9537a6e6bd5a8fcca5b7e3",
+        "canvas_default_polaroid_caption": "7e817044b6c0c2da2c0e933e5cceede267dbdbe21d310d835b5e61bf32ee4b47",
+        "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4"
       },
       "strings_policy.xml": {
         "policy_play_store_url": "f492aeea982e6bef3764b81b7d33b2b1138ecf7d84cbd878dfd53e76dffdc233",
@@ -2308,7 +2342,9 @@
         "player_renderer_gpu_next_vulkan": "c4077f2e20f067adce408dc4b5525916e7d91e8e43c679d5d5d6d4da0c3d030c",
         "player_renderer_gpu_next_opengl": "fc335a102d13918f5d5946816820dc2672806aafb5583873d2d71598e9faf6b7",
         "player_renderer_gpu_opengl": "a21273ccf23611c2d7ddac4dbe83378e3dc747154b6348966360723621200dae",
-        "tile_corner_radius_dp": "7210e84a2a6ee2cbca1ffe37cb4f4d5c69b5dcd2ec3dc0cd6de97e83eb270e8b"
+        "tile_corner_radius_dp": "7210e84a2a6ee2cbca1ffe37cb4f4d5c69b5dcd2ec3dc0cd6de97e83eb270e8b",
+        "canvas_frame_polaroid": "22c90b340c7460eceb7a0ce33b21c6736df60e31dd9537a6e6bd5a8fcca5b7e3",
+        "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4"
       },
       "strings_policy.xml": {
         "policy_contact_email": "0db175d5669fe7db35d2c597adb0b43e844eb84f3061ded107dbf4c6dd4d2b26",

@@ -401,7 +401,14 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
                         savedTheme == themeHelper.THEME_AMOLED
                     } else {
                         val def = themeHelper.getDefinition(savedTheme)
-                        def.isOled || def.rootBgDrawableRes != 0
+                        val hasGlobalWallpaper = try {
+                            val wp = za.kilowatch.ultimatefilemanager.canvas.CustomCanvasRepository
+                                .loadOrCreateDefault(activity).wallpaper
+                            wp.applyGlobally && wp.source != za.kilowatch.ultimatefilemanager.canvas.WallpaperSource.THEME_DEFAULT
+                        } catch (_: Throwable) {
+                            false
+                        }
+                        def.isOled || def.rootBgDrawableRes != 0 || hasGlobalWallpaper
                     }
                     if (shouldPaintRoot) {
                         mainHandler.post {

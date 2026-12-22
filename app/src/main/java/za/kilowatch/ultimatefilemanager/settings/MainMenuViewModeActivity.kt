@@ -28,6 +28,7 @@ import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 class MainMenuViewModeActivity : AppCompatActivity() {
 
     private var cardModern:    View? = null
+    private var cardCustomCanvas: View? = null
     private lateinit var cardList:     View
     private lateinit var cardGrid:     View
     private lateinit var cardColumns4: View
@@ -49,6 +50,7 @@ class MainMenuViewModeActivity : AppCompatActivity() {
     private var cardResetCategories: View? = null
 
     private var checkContainerModern: View? = null
+    private var checkContainerCustomCanvas: View? = null
     private var checkContainerList: View? = null
     private var checkContainerGrid: View? = null
     private var checkContainerSizeLarge: View? = null
@@ -97,6 +99,7 @@ class MainMenuViewModeActivity : AppCompatActivity() {
         btnBack?.setOnClickListener { finish() }
 
         cardModern   = findViewById(R.id.cardModern)
+        cardCustomCanvas = findViewById(R.id.cardCustomCanvas)
         cardList     = findViewById(R.id.cardList)
         cardGrid     = findViewById(R.id.cardGrid)
         cardColumns4 = findViewById(R.id.cardColumns4)
@@ -118,6 +121,7 @@ class MainMenuViewModeActivity : AppCompatActivity() {
         cardResetCategories = findViewById(R.id.cardResetCategories)
 
         checkContainerModern = findViewById(R.id.checkContainerModern)
+        checkContainerCustomCanvas = findViewById(R.id.checkContainerCustomCanvas)
         checkContainerList = findViewById(R.id.checkContainerList)
         checkContainerGrid = findViewById(R.id.checkContainerGrid)
         checkContainerSizeLarge = findViewById(R.id.checkContainerSizeLarge)
@@ -136,6 +140,7 @@ class MainMenuViewModeActivity : AppCompatActivity() {
         updateColumnsVisibility(currentMode)
 
         cardModern?.setOnClickListener { selectViewMode(MainMenuViewModeManager.ViewMode.MODERN_CATEGORIZED) }
+        cardCustomCanvas?.setOnClickListener { selectViewMode(MainMenuViewModeManager.ViewMode.CUSTOM_CANVAS) }
         cardList.setOnClickListener { selectViewMode(MainMenuViewModeManager.ViewMode.LIST) }
         cardGrid.setOnClickListener { selectViewMode(MainMenuViewModeManager.ViewMode.GRID) }
         cardColumns4.setOnClickListener { selectColumnCount(4) }
@@ -183,8 +188,10 @@ class MainMenuViewModeActivity : AppCompatActivity() {
         (cardList as? MaterialCardView)?.strokeColor = if (mode == MainMenuViewModeManager.ViewMode.LIST) activeColor else inactiveColor
         (cardGrid as? MaterialCardView)?.strokeColor = if (mode == MainMenuViewModeManager.ViewMode.GRID) activeColor else inactiveColor
         (cardModern as? MaterialCardView)?.strokeColor = if (mode == MainMenuViewModeManager.ViewMode.MODERN_CATEGORIZED) activeColor else inactiveColor
+        (cardCustomCanvas as? MaterialCardView)?.strokeColor = if (mode == MainMenuViewModeManager.ViewMode.CUSTOM_CANVAS) activeColor else inactiveColor
 
         checkContainerModern?.visibility = if (mode == MainMenuViewModeManager.ViewMode.MODERN_CATEGORIZED) View.VISIBLE else View.GONE
+        checkContainerCustomCanvas?.visibility = if (mode == MainMenuViewModeManager.ViewMode.CUSTOM_CANVAS) View.VISIBLE else View.GONE
         checkContainerList?.visibility = if (mode == MainMenuViewModeManager.ViewMode.LIST) View.VISIBLE else View.GONE
         checkContainerGrid?.visibility = if (mode == MainMenuViewModeManager.ViewMode.GRID) View.VISIBLE else View.GONE
     }
@@ -236,6 +243,11 @@ class MainMenuViewModeActivity : AppCompatActivity() {
                 layoutColumns.visibility = View.GONE
                 layoutListSize.visibility = View.VISIBLE
                 layoutResetCategories?.visibility = if (isTv) View.GONE else View.VISIBLE
+            }
+            MainMenuViewModeManager.ViewMode.CUSTOM_CANVAS -> {
+                layoutColumns.visibility = View.GONE
+                layoutListSize.visibility = View.GONE
+                layoutResetCategories?.visibility = View.GONE
             }
         }
     }

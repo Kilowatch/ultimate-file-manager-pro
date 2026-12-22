@@ -4995,6 +4995,12 @@ Simge ayarlandı.
     <string name="tile_custom_title_subtitle_section">
 Başlık ve Alt Başlık
 </string>
+    <string name="tile_show_icon">
+Simgeyi Göster
+</string>
+    <string name="tile_visibility_at_least_one">
+Simge, Başlık veya Alt Başlıklardan en az biri görünür kalmalıdır.
+</string>
     <string name="tile_show_title">
 Başlığı Göster
 </string>
@@ -21543,6 +21549,357 @@ Bu dosyaları paylaşacak uygulama yok
         <item quantity="one">%d audio file</item>
         <item quantity="other">%d audio files</item>
     </plurals>
+
+    <!-- Custom Canvas Home Screen (Mobile-Only) -->
+    <string name="view_mode_custom_canvas">
+Özel Kanvas
+</string>
+    <string name="onboarding_canvas_short">
+Tuval
+</string>
+    <string name="onboarding_canvas_sub">
+Bento
+</string>
+    <string name="view_mode_custom_canvas_desc">
+Yeniden boyutlandırılabilir kartlar, sabitlenmiş dosyalar, duvar kağıtları ve ön ayarlarla özelleştirilebilir bento ızgarası
+</string>
+    <string name="canvas_backup_label">
+Özel Kanvas Düzeni ve Duvar Kağıdı
+</string>
+    <string name="canvas_edit_title">
+Kanvası Özelleştir
+</string>
+    <string name="canvas_done">
+Tamamlamak
+</string>
+    <string name="canvas_undo">
+Geri al
+</string>
+    <string name="canvas_redo">
+Yinele
+</string>
+    <string name="canvas_add_card">
+Kart
+</string>
+    <string name="canvas_wallpaper">
+Duvar kağıdı
+</string>
+    <string name="canvas_style">
+Stil
+</string>
+    <string name="canvas_presets">
+Ön ayarlar
+</string>
+    <string name="canvas_share_layout">
+Düzeni Paylaş
+</string>
+    <string name="canvas_remove_card">
+Kartı kaldır
+</string>
+    <string name="canvas_resize_card">
+Kartı yeniden boyutlandır
+</string>
+    <string name="canvas_drag_card">
+Kartı taşı
+</string>
+    <string name="canvas_pin_badge">
+Sabitlenmiş Dosya
+</string>
+    <string name="canvas_tap_to_link">
+Bağlantı kurmak için dokunun
+</string>
+    <string name="canvas_placeholder_missing">
+Öğe kullanılamıyor
+</string>
+    <string name="canvas_relink_title">
+Bağlantı Eksik Öğe
+</string>
+    <string name="canvas_relink_folder">
+Klasör Seçin
+</string>
+    <string name="canvas_relink_file">
+Dosya Seç
+</string>
+    <string name="canvas_relink_image">
+Resim Seç
+</string>
+
+    <string name="canvas_card_pinned_folder">
+Sabitlenmiş Klasör
+</string>
+    <string name="canvas_card_pinned_folder_desc">
+Herhangi bir klasörü cam kart veya fotoğraf kapağı olarak sabitleyin
+</string>
+    <string name="canvas_card_pinned_file">
+Sabitlenmiş Dosya
+</string>
+    <string name="canvas_card_pinned_file_desc">
+Herhangi bir dosyayı simgeyle veya canlı ön izleme küçük resmiyle sabitleyin
+</string>
+    <string name="canvas_card_image_tile">
+Resim / Polaroid Döşeme
+</string>
+    <string name="canvas_card_image_tile_desc">
+Bir fotoğraf döşemesini veya eğik Polaroid çerçevesini görüntüleme
+</string>
+    <string name="canvas_card_storage_bar">
+Depolama Analizörü Çubuğu
+</string>
+    <string name="canvas_card_storage_bar_desc">
+Depolama kapasitesini ve kategori dökümünü gösterir
+</string>
+    <string name="canvas_card_main_menu_tiles">
+Ana Menü Kutucukları
+</string>
+    <string name="canvas_search_tiles_hint">
+Döşemeleri ara…
+</string>
+    <string name="canvas_add_card_title">
+Kart Ekle
+</string>
+    <string name="canvas_card_limit_reached">
+Maksimum %d kart sayısına ulaşıldı
+</string>
+
+    <string name="canvas_wallpaper_title">
+Duvar kağıdı
+</string>
+    <string name="canvas_wp_theme_default">
+Tema Varsayılanı
+</string>
+    <string name="canvas_wp_builtin">
+Seçilmiş Duvar Kağıtları
+</string>
+    <string name="canvas_wp_gallery">
+Galeri Resmi
+</string>
+    <string name="canvas_wp_solid_gradient">
+Düz / Degrade
+</string>
+    <string name="canvas_wp_system">
+Cihaz Duvar Kağıdı
+</string>
+    <string name="canvas_wp_system_unavailable">
+Cihazın duvar kağıdı okunamadı. Tema arka planını kullanma.
+</string>
+    <string name="canvas_wp_blur">
+Bulanıklık
+</string>
+    <string name="canvas_wp_dim">
+Loş
+</string>
+    <string name="canvas_wp_tile_opacity">
+Döşeme Opaklığı
+</string>
+    <string name="canvas_wp_reset_tile_opacity">
+Varsayılana sıfırla
+</string>
+    <string name="canvas_wp_apply_globally">
+Tüm ekranlara uygula
+</string>
+    <string name="canvas_wp_name_alpine_mist">
+Alp Sisi
+</string>
+    <string name="canvas_wp_name_aurora_night">
+Aurora Gecesi
+</string>
+    <string name="canvas_wp_name_deep_slate">
+Derin Arduvaz
+</string>
+    <string name="canvas_wp_name_obsidian_blue">
+Obsidyen Mavisi
+</string>
+    <string name="canvas_wp_name_warm_dusk">
+Sıcak akşam karanlığı
+</string>
+    <string name="canvas_wp_name_forest_shadow">
+Orman Gölgesi
+</string>
+    <string name="canvas_wp_pick_failed">
+Seçilen resim yüklenemedi
+</string>
+    <string name="canvas_wp_fallback_notice">
+Özel duvar kağıdı eksik. Tema arka planına geri dönüldü.
+</string>
+
+    <string name="canvas_style_title">
+Kanvas Stili
+</string>
+    <string name="canvas_style_card_title">
+Kart Stili
+</string>
+    <string name="canvas_style_opacity">
+Cam Opaklığı
+</string>
+    <string name="canvas_style_blur">
+Buzlu Bulanıklık
+</string>
+    <string name="canvas_style_corner_radius">
+Köşe Yarıçapı
+</string>
+    <string name="canvas_style_border">
+Kart Kenarlıklarını Göster
+</string>
+    <string name="canvas_style_center_content">
+Orta simge ve metin
+</string>
+    <string name="canvas_style_border_opacity">
+Sınır Yoğunluğu
+</string>
+    <string name="canvas_style_contrast">
+Metin Kontrastı
+</string>
+    <string name="canvas_contrast_auto">Auto</string>
+    <string name="canvas_contrast_light">
+Açık Metin
+</string>
+    <string name="canvas_contrast_dark">
+Koyu Metin
+</string>
+    <string name="canvas_frame_style">
+Çerçeve Stili
+</string>
+    <string name="canvas_frame_glass">
+Bardak
+</string>
+    <string name="canvas_frame_photo">
+Fotoğraf Kapağı
+</string>
+    <string name="canvas_frame_polaroid">
+Polaroid
+</string>
+    <string name="canvas_polaroid_tilt">
+Polaroid Eğimi
+</string>
+    <string name="canvas_choose_cover">
+Kapak Resmini Seçin
+</string>
+    <string name="canvas_card_label_hint">
+Kart etiketi
+</string>
+    <string name="canvas_reset_global_style">
+Global Stile Sıfırla
+</string>
+    <string name="canvas_apply">
+Uygula
+</string>
+    <string name="canvas_cancel">
+İptal etmek
+</string>
+
+    <string name="canvas_presets_title">
+Düzen Ön Ayarları
+</string>
+    <string name="canvas_preset_export">
+Dışa Aktarma Düzeni (.ufmcanvas)
+</string>
+    <string name="canvas_preset_import">
+İçe Aktarma Düzeni (.ufmcanvas)
+</string>
+    <string name="canvas_preset_include_wallpaper">
+Duvar kağıdı resmini ekle
+</string>
+    <string name="canvas_preset_privacy_note">
+Kasa yolları, şifrelenmiş dosyalar (.ufmenc), SAF URI\'leri ve ağ/bulut kimlik bilgileri hiçbir zaman dışa aktarılmaz.
+</string>
+    <string name="canvas_preset_exported">
+Düzen ön ayarı dışa aktarıldı
+</string>
+    <string name="canvas_preset_exported_redacted">
+Düzen dışa aktarıldı (%d özel öğe çıkarıldı)
+</string>
+    <string name="canvas_preset_export_failed">
+Düzen hazır ayarı dışa aktarılamadı
+</string>
+    <string name="canvas_preset_import_failed">
+Geçersiz veya desteklenmeyen düzen ön ayar dosyası
+</string>
+    <string name="canvas_preset_preview_title">
+Düzen Önizlemesini İçe Aktar
+</string>
+    <string name="canvas_preset_preview_cards">
+%1$d kart (%2$d kartının yeniden bağlanması gerekecek)
+</string>
+    <string name="canvas_preset_preview_wallpaper_yes">
+Özel duvar kağıdı içerir
+</string>
+    <string name="canvas_preset_preview_wallpaper_no">
+Temayı/yerleşik duvar kağıdını kullanır
+</string>
+    <string name="canvas_preset_preview_redacted">
+%d özel öğe yaratıcı tarafından çıkarıldı
+</string>
+    <string name="canvas_preset_applied">
+Düzen ön ayarı uygulandı
+</string>
+    <string name="canvas_preset_undo_restore">
+Geri al
+</string>
+    <string name="canvas_reset_default">
+Varsayılan Düzene Sıfırla
+</string>
+    <string name="canvas_reset_confirm_title">
+Özel Kanvas Sıfırlansın mı?
+</string>
+    <string name="canvas_reset_confirm_msg">
+Bu, mevcut düzeninizi başlangıç ​​düzeniyle değiştirir. Hemen ardından Geri Al\'a dokunabilirsiniz.
+</string>
+
+    <string name="canvas_storage_used_of">%1$s / %2$s</string>
+    <string name="canvas_storage_free_pct">
+(%d%%ücretsiz)
+</string>
+    <string name="canvas_storage_cat_videos">
+Videolar
+</string>
+    <string name="canvas_storage_cat_docs">
+Dokümanlar
+</string>
+    <string name="canvas_storage_cat_audio">Audio</string>
+    <string name="canvas_storage_cat_images">
+Görseller
+</string>
+    <string name="canvas_storage_cat_apks">
+APK\'lar
+</string>
+    <string name="canvas_storage_cat_other">
+Diğer
+</string>
+
+    <string name="icon_canvas_view_mode">Custom Canvas</string>
+    <string name="icon_canvas_edit">Canvas Edit</string>
+    <string name="icon_canvas_wallpaper">Canvas Wallpaper</string>
+    <string name="icon_canvas_style">Canvas Style</string>
+    <string name="icon_canvas_presets">Canvas Presets</string>
+    <string name="icon_canvas_pin">Canvas Pin</string>
+    <string name="canvas_image_desc">
+Kanvas döşeme resmi
+</string>
+    <string name="canvas_card_size_badge">%1$d×%2$d</string>
+    <string name="canvas_resizing_badge">
+Yeniden boyutlandırma · %1$d×%2$d
+</string>
+    <string name="canvas_edit_tile">
+Düzenlemek
+</string>
+    <string name="canvas_folder_items_size">
+%1$d öğe · %2$s
+</string>
+    <string name="canvas_no_results">
+Eşleşen parça yok
+</string>
+    <string name="canvas_default_internal_storage">
+Dahili Depolama
+</string>
+    <string name="canvas_default_polaroid_caption">
+Moodboard
+</string>
+    <string name="canvas_permission_needed">
+Bu öğeyi açmak için depolama izni gerekiyor
+</string>
+    <string name="canvas_open_failed">
+Bu öğe açılamadı
+</string>
 </resources>
 
 

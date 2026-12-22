@@ -40,6 +40,7 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
     private var selectedIconBgColor: Int  = Color.TRANSPARENT
     private var selectedTileBgColor: Int  = Color.TRANSPARENT
     private var selectedLabelColor: Int   = Color.TRANSPARENT
+    private var selectedShowIcon: Boolean       = true
     private var selectedShowTitle: Boolean      = true
     private var selectedShowSubtitle: Boolean   = true
     private var selectedCustomTitle: String     = ""
@@ -69,6 +70,7 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
         outState.putInt(ARG_ICON_BG_CONFIG,    selectedIconBgColor)
         outState.putInt(ARG_TILE_BG_CONFIG,    selectedTileBgColor)
         outState.putInt(ARG_LABEL_CONFIG,      selectedLabelColor)
+        outState.putBoolean(ARG_SHOW_ICON,     selectedShowIcon)
         outState.putBoolean(ARG_SHOW_TITLE,    selectedShowTitle)
         outState.putBoolean(ARG_SHOW_SUBTITLE, selectedShowSubtitle)
         outState.putString(ARG_CUSTOM_TITLE,   selectedCustomTitle)
@@ -93,6 +95,7 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
         val iconBgColor = src?.getInt(ARG_ICON_BG_CONFIG,     Color.TRANSPARENT) ?: Color.TRANSPARENT
         val tileBgColor = src?.getInt(ARG_TILE_BG_CONFIG,     Color.TRANSPARENT) ?: Color.TRANSPARENT
         val labelColor  = src?.getInt(ARG_LABEL_CONFIG,       Color.TRANSPARENT) ?: Color.TRANSPARENT
+        val showIcon           = src?.getBoolean(ARG_SHOW_ICON, true) ?: true
         val showTitle          = src?.getBoolean(ARG_SHOW_TITLE, true) ?: true
         val showSubtitle       = src?.getBoolean(ARG_SHOW_SUBTITLE, true) ?: true
         val customTitle        = src?.getString(ARG_CUSTOM_TITLE) ?: ""
@@ -106,6 +109,7 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
             iconBgColor        = iconBgColor,
             tileBgColor        = tileBgColor,
             labelColor         = labelColor,
+            showIcon           = showIcon,
             showTitle          = showTitle,
             showSubtitle       = showSubtitle,
             customTitle        = customTitle,
@@ -119,6 +123,7 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
         selectedIconBgColor    = currentConfig.iconBgColor
         selectedTileBgColor    = currentConfig.tileBgColor
         selectedLabelColor     = currentConfig.labelColor
+        selectedShowIcon       = currentConfig.showIcon
         selectedShowTitle      = currentConfig.showTitle
         selectedShowSubtitle   = currentConfig.showSubtitle
         selectedCustomTitle    = currentConfig.customTitle
@@ -250,6 +255,7 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
             selectedIconBgColor    = Color.TRANSPARENT
             selectedTileBgColor    = Color.TRANSPARENT
             selectedLabelColor     = Color.TRANSPARENT
+            selectedShowIcon       = true
             selectedShowTitle      = true
             selectedShowSubtitle   = true
             selectedCustomTitle    = ""
@@ -431,6 +437,7 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
         iconBgColor        = selectedIconBgColor,
         tileBgColor        = selectedTileBgColor,
         labelColor         = selectedLabelColor,
+        showIcon           = selectedShowIcon,
         showTitle          = selectedShowTitle,
         showSubtitle       = selectedShowSubtitle,
         customTitle        = selectedCustomTitle.trim(),
@@ -440,6 +447,7 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
     )
 
     private fun bindTitleSubtitleAndRadiusControls(view: View) {
+        val switchShowIcon     = view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchShowIcon)
         val switchShowTitle    = view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchShowTitle)
         val switchShowSubtitle = view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchShowSubtitle)
         val tilCustomTitle     = view.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilCustomTitle)
@@ -453,16 +461,55 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
 
         syncTitleSubtitleAndRadiusControls(view)
 
-        switchShowTitle?.setOnCheckedChangeListener { _, isChecked ->
+        switchShowIcon?.setOnCheckedChangeListener { button, isChecked ->
             if (isUpdatingControls) return@setOnCheckedChangeListener
+            if (!isChecked && !selectedShowTitle && !selectedShowSubtitle) {
+                isUpdatingControls = true
+                button.isChecked = true
+                isUpdatingControls = false
+                android.widget.Toast.makeText(
+                    requireContext(),
+                    R.string.tile_visibility_at_least_one,
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+                return@setOnCheckedChangeListener
+            }
+            selectedShowIcon = isChecked
+            updatePreviewTile(view)
+        }
+
+        switchShowTitle?.setOnCheckedChangeListener { button, isChecked ->
+            if (isUpdatingControls) return@setOnCheckedChangeListener
+            if (!isChecked && !selectedShowIcon && !selectedShowSubtitle) {
+                isUpdatingControls = true
+                button.isChecked = true
+                isUpdatingControls = false
+                android.widget.Toast.makeText(
+                    requireContext(),
+                    R.string.tile_visibility_at_least_one,
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+                return@setOnCheckedChangeListener
+            }
             selectedShowTitle = isChecked
             tilCustomTitle?.isEnabled = isChecked
             tilCustomTitle?.alpha = if (isChecked) 1f else 0.5f
             updatePreviewTile(view)
         }
 
-        switchShowSubtitle?.setOnCheckedChangeListener { _, isChecked ->
+        switchShowSubtitle?.setOnCheckedChangeListener { button, isChecked ->
             if (isUpdatingControls) return@setOnCheckedChangeListener
+            if (!isChecked && !selectedShowIcon && !selectedShowTitle) {
+                isUpdatingControls = true
+                button.isChecked = true
+                isUpdatingControls = false
+                android.widget.Toast.makeText(
+                    requireContext(),
+                    R.string.tile_visibility_at_least_one,
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+                return@setOnCheckedChangeListener
+            }
             selectedShowSubtitle = isChecked
             tilCustomSubtitle?.isEnabled = isChecked
             tilCustomSubtitle?.alpha = if (isChecked) 1f else 0.5f
@@ -521,6 +568,7 @@ class TileColorBottomSheet : BottomSheetDialogFragment() {
     private fun syncTitleSubtitleAndRadiusControls(view: View) {
         isUpdatingControls = true
         try {
+            view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchShowIcon)?.isChecked = selectedShowIcon
             view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchShowTitle)?.isChecked = selectedShowTitle
             view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchShowSubtitle)?.isChecked = selectedShowSubtitle
 
@@ -1012,6 +1060,7 @@ private fun showColorPickerDialog(initialColor: Int, onColorSelected: (Int) -> U
         private const val ARG_TILE_BG_CONFIG    = "tile_bg_config"
         private const val ARG_LABEL_CONFIG      = "label_config"
         private const val ARG_CUSTOM_ICON_PATH  = "custom_icon_path"
+        private const val ARG_SHOW_ICON         = "show_icon"
         private const val ARG_SHOW_TITLE        = "show_title"
         private const val ARG_SHOW_SUBTITLE     = "show_subtitle"
         private const val ARG_CUSTOM_TITLE      = "custom_title"
@@ -1086,6 +1135,7 @@ private fun showColorPickerDialog(initialColor: Int, onColorSelected: (Int) -> U
                     putInt(ARG_ICON_BG_CONFIG,    config.iconBgColor)
                     putInt(ARG_TILE_BG_CONFIG,    config.tileBgColor)
                     putInt(ARG_LABEL_CONFIG,      config.labelColor)
+                    putBoolean(ARG_SHOW_ICON,     config.showIcon)
                     putBoolean(ARG_SHOW_TITLE,    config.showTitle)
                     putBoolean(ARG_SHOW_SUBTITLE, config.showSubtitle)
                     putString(ARG_CUSTOM_TITLE,   config.customTitle)

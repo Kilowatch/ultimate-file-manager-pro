@@ -450,6 +450,202 @@
 
                     </LinearLayout>
 
+                    <!-- A2. CUSTOM CANVAS LIVE PREVIEW (Mobile-Only) -->
+                    <LinearLayout
+                        android:id="@+id/previewCanvasContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <!-- Top 4x1 Storage Bar preview -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:cardBackgroundColor="@color/mobile_glass_card"
+                            app:cardCornerRadius="14dp"
+                            app:cardElevation="0dp"
+                            app:strokeColor="@color/mobile_glass_stroke"
+                            app:strokeWidth="1dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:paddingHorizontal="12dp"
+                                android:paddingVertical="10dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="sans-serif-bold"
+                                    android:text="@string/canvas_default_internal_storage"
+                                    android:textColor="@color/mobile_card_text_primary"
+                                    android:textSize="11.5sp" />
+
+                                <com.google.android.material.card.MaterialCardView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="7dp"
+                                    android:layout_marginTop="6dp"
+                                    app:cardBackgroundColor="#24808080"
+                                    app:cardCornerRadius="4dp"
+                                    app:cardElevation="0dp"
+                                    app:strokeWidth="0dp">
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="match_parent"
+                                        android:orientation="horizontal">
+
+                                        <View
+                                            android:layout_width="0dp"
+                                            android:layout_height="match_parent"
+                                            android:layout_weight="0.65"
+                                            android:background="?attr/colorPrimary" />
+
+                                        <View
+                                            android:layout_width="0dp"
+                                            android:layout_height="match_parent"
+                                            android:layout_weight="0.35"
+                                            android:background="@android:color/transparent" />
+                                    </LinearLayout>
+                                </com.google.android.material.card.MaterialCardView>
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <!-- Lower Bento Row: 2x2 Folder + two stacked 2x1 shortcuts -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="88dp"
+                            android:layout_marginTop="8dp"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.card.MaterialCardView
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginEnd="4dp"
+                                android:layout_weight="1"
+                                app:cardBackgroundColor="@color/mobile_glass_card"
+                                app:cardCornerRadius="14dp"
+                                app:cardElevation="0dp"
+                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeWidth="1dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:orientation="vertical"
+                                    android:padding="10dp">
+
+                                    <ImageView
+                                        android:layout_width="20dp"
+                                        android:layout_height="20dp"
+                                        android:contentDescription="@null"
+                                        android:src="@drawable/ic_folder"
+                                        app:tint="?attr/colorPrimary" />
+
+                                    <Space
+                                        android:layout_width="match_parent"
+                                        android:layout_height="0dp"
+                                        android:layout_weight="1" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:fontFamily="sans-serif-bold"
+                                        android:text="@string/canvas_card_pinned_folder"
+                                        android:textColor="@color/mobile_card_text_primary"
+                                        android:textSize="11sp" />
+                                </LinearLayout>
+                            </com.google.android.material.card.MaterialCardView>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginStart="4dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <com.google.android.material.card.MaterialCardView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="0dp"
+                                    android:layout_marginBottom="4dp"
+                                    android:layout_weight="1"
+                                    app:cardBackgroundColor="@color/mobile_glass_card"
+                                    app:cardCornerRadius="12dp"
+                                    app:cardElevation="0dp"
+                                    app:strokeColor="@color/mobile_glass_stroke"
+                                    app:strokeWidth="1dp">
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="match_parent"
+                                        android:gravity="center_vertical"
+                                        android:orientation="horizontal"
+                                        android:paddingHorizontal="10dp">
+
+                                        <ImageView
+                                            android:layout_width="16dp"
+                                            android:layout_height="16dp"
+                                            android:contentDescription="@null"
+                                            android:src="@drawable/ic_cloud"
+                                            app:tint="?attr/colorPrimary" />
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginStart="8dp"
+                                            android:fontFamily="sans-serif-medium"
+                                            android:text="@string/canvas_card_main_menu_tiles"
+                                            android:ellipsize="end"
+                                            android:maxLines="1"
+                                            android:textColor="@color/mobile_card_text_primary"
+                                            android:textSize="10.5sp" />
+                                    </LinearLayout>
+                                </com.google.android.material.card.MaterialCardView>
+
+                                <com.google.android.material.card.MaterialCardView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="0dp"
+                                    android:layout_marginTop="4dp"
+                                    android:layout_weight="1"
+                                    app:cardBackgroundColor="@color/mobile_glass_card"
+                                    app:cardCornerRadius="12dp"
+                                    app:cardElevation="0dp"
+                                    app:strokeColor="@color/mobile_glass_stroke"
+                                    app:strokeWidth="1dp">
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="match_parent"
+                                        android:gravity="center_vertical"
+                                        android:orientation="horizontal"
+                                        android:paddingHorizontal="10dp">
+
+                                        <ImageView
+                                            android:layout_width="16dp"
+                                            android:layout_height="16dp"
+                                            android:contentDescription="@null"
+                                            android:src="@drawable/ic_canvas_pin"
+                                            app:tint="?attr/colorPrimary" />
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginStart="8dp"
+                                            android:fontFamily="sans-serif-medium"
+                                            android:text="@string/canvas_card_pinned_file"
+                                            android:ellipsize="end"
+                                            android:maxLines="1"
+                                            android:textColor="@color/mobile_card_text_primary"
+                                            android:textSize="10.5sp" />
+                                    </LinearLayout>
+                                </com.google.android.material.card.MaterialCardView>
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+
                     <!-- B. CLASSIC LIST LIVE PREVIEW (Matching template.jpeg layout) -->
                     <LinearLayout
                         android:id="@+id/previewListContainer"
@@ -959,199 +1155,279 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:orientation="horizontal">
+                android:orientation="vertical">
 
-                <!-- Option 1: Categorized (Modern) -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardOptionModern"
-                    android:layout_width="0dp"
-                    android:layout_height="116dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="5dp"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp"
-                    app:cardBackgroundColor="@color/mobile_glass_card"
-                    app:strokeWidth="2dp"
-                    app:strokeColor="?attr/colorPrimary"
-                    android:clickable="true"
-                    android:focusable="true">
+                <!-- Row 1: Categorized / Canvas -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                        android:padding="8dp">
+                    <!-- Option 1: Categorized (Modern) -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardOptionModern"
+                        android:layout_width="0dp"
+                        android:layout_height="108dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="5dp"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="0dp"
+                        app:cardBackgroundColor="@color/mobile_glass_card"
+                        app:strokeWidth="2dp"
+                        app:strokeColor="?attr/colorPrimary"
+                        android:clickable="true"
+                        android:focusable="true">
 
-                        <ImageView
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
-                            android:src="@drawable/ic_layers"
-                            app:tint="?attr/colorPrimary"
-                            android:contentDescription="@null" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:padding="8dp">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="@string/onboarding_categorized_title"
-                            android:textColor="@color/mobile_text_primary"
-                            android:textSize="14sp"
-                            android:fontFamily="sans-serif-bold" />
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:src="@drawable/ic_layers"
+                                app:tint="?attr/colorPrimary"
+                                android:contentDescription="@null" />
 
-                        <!-- Selected Pill Badge -->
-                        <TextView
-                            android:id="@+id/badgeModernSelected"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="2dp"
-                            android:background="@drawable/bg_pill_selected"
-                            android:text="@string/onboarding_selected_badge"
-                            android:textColor="?attr/colorPrimary"
-                            android:textSize="11sp"
-                            android:fontFamily="sans-serif-bold" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:text="@string/onboarding_categorized_title"
+                                android:textColor="@color/mobile_text_primary"
+                                android:textSize="14sp"
+                                android:fontFamily="sans-serif-bold" />
 
-                        <TextView
-                            android:id="@+id/txtModernSub"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="@string/onboarding_categorized_sub"
-                            android:textColor="@color/mobile_text_secondary"
-                            android:textSize="12sp"
-                            android:visibility="gone" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                            <!-- Selected Pill Badge -->
+                            <TextView
+                                android:id="@+id/badgeModernSelected"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="2dp"
+                                android:background="@drawable/bg_pill_selected"
+                                android:text="@string/onboarding_selected_badge"
+                                android:textColor="?attr/colorPrimary"
+                                android:textSize="11sp"
+                                android:fontFamily="sans-serif-bold" />
 
-                <!-- Option 2: List (Classic) -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardOptionList"
-                    android:layout_width="0dp"
-                    android:layout_height="116dp"
-                    android:layout_weight="1"
-                    android:layout_marginHorizontal="3dp"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp"
-                    app:cardBackgroundColor="@color/mobile_glass_card"
-                    app:strokeWidth="1dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
-                    android:clickable="true"
-                    android:focusable="true">
+                            <TextView
+                                android:id="@+id/txtModernSub"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/onboarding_categorized_sub"
+                                android:textColor="@color/mobile_text_secondary"
+                                android:textSize="12sp"
+                                android:visibility="gone" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                        android:padding="8dp">
+                    <!-- Option 2: Custom Canvas (Mobile-Only) -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardOptionCanvas"
+                        android:layout_width="0dp"
+                        android:layout_height="108dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="5dp"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="0dp"
+                        app:cardBackgroundColor="@color/mobile_glass_card"
+                        app:strokeWidth="1dp"
+                        app:strokeColor="@color/mobile_glass_stroke"
+                        android:clickable="true"
+                        android:focusable="true">
 
-                        <ImageView
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
-                            android:src="@drawable/ic_list_view_custom"
-                            app:tint="?attr/colorPrimary"
-                            android:contentDescription="@null" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:padding="8dp">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="@string/onboarding_list_title"
-                            android:textColor="@color/mobile_text_primary"
-                            android:textSize="14sp"
-                            android:fontFamily="sans-serif-bold" />
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:src="@drawable/ic_canvas_view_mode"
+                                app:tint="?attr/colorPrimary"
+                                android:contentDescription="@null" />
 
-                        <!-- Selected Pill Badge -->
-                        <TextView
-                            android:id="@+id/badgeListSelected"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="2dp"
-                            android:background="@drawable/bg_pill_selected"
-                            android:text="@string/onboarding_selected_badge"
-                            android:textColor="?attr/colorPrimary"
-                            android:textSize="11sp"
-                            android:fontFamily="sans-serif-bold"
-                            android:visibility="gone" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:text="@string/onboarding_canvas_short"
+                                android:textColor="@color/mobile_text_primary"
+                                android:textSize="14sp"
+                                android:maxLines="1"
+                                android:ellipsize="end"
+                                android:fontFamily="sans-serif-bold" />
 
-                        <TextView
-                            android:id="@+id/txtListSub"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="@string/onboarding_list_sub"
-                            android:textColor="@color/mobile_text_secondary"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                            <TextView
+                                android:id="@+id/badgeCanvasSelected"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="2dp"
+                                android:background="@drawable/bg_pill_selected"
+                                android:text="@string/onboarding_selected_badge"
+                                android:textColor="?attr/colorPrimary"
+                                android:textSize="11sp"
+                                android:fontFamily="sans-serif-bold"
+                                android:visibility="gone" />
 
-                <!-- Option 3: Grid (Classic) -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardOptionGrid"
-                    android:layout_width="0dp"
-                    android:layout_height="116dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="5dp"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp"
-                    app:cardBackgroundColor="@color/mobile_glass_card"
-                    app:strokeWidth="1dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
-                    android:clickable="true"
-                    android:focusable="true">
+                            <TextView
+                                android:id="@+id/txtCanvasSub"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/onboarding_canvas_sub"
+                                android:textColor="@color/mobile_text_secondary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                        android:padding="8dp">
+                <!-- Row 2: List / Grid -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
 
-                        <ImageView
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
-                            android:src="@drawable/ic_grid_view_custom"
-                            app:tint="?attr/colorPrimary"
-                            android:contentDescription="@null" />
+                    <!-- Option 3: List (Classic) -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardOptionList"
+                        android:layout_width="0dp"
+                        android:layout_height="108dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="5dp"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="0dp"
+                        app:cardBackgroundColor="@color/mobile_glass_card"
+                        app:strokeWidth="1dp"
+                        app:strokeColor="@color/mobile_glass_stroke"
+                        android:clickable="true"
+                        android:focusable="true">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="@string/onboarding_grid_title"
-                            android:textColor="@color/mobile_text_primary"
-                            android:textSize="14sp"
-                            android:fontFamily="sans-serif-bold" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:padding="8dp">
 
-                        <!-- Selected Pill Badge -->
-                        <TextView
-                            android:id="@+id/badgeGridSelected"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="2dp"
-                            android:background="@drawable/bg_pill_selected"
-                            android:text="@string/onboarding_selected_badge"
-                            android:textColor="?attr/colorPrimary"
-                            android:textSize="11sp"
-                            android:fontFamily="sans-serif-bold"
-                            android:visibility="gone" />
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:src="@drawable/ic_list_view_custom"
+                                app:tint="?attr/colorPrimary"
+                                android:contentDescription="@null" />
 
-                        <TextView
-                            android:id="@+id/txtGridSub"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="@string/onboarding_grid_sub"
-                            android:textColor="@color/mobile_text_secondary"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:text="@string/onboarding_list_title"
+                                android:textColor="@color/mobile_text_primary"
+                                android:textSize="14sp"
+                                android:fontFamily="sans-serif-bold" />
+
+                            <!-- Selected Pill Badge -->
+                            <TextView
+                                android:id="@+id/badgeListSelected"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="2dp"
+                                android:background="@drawable/bg_pill_selected"
+                                android:text="@string/onboarding_selected_badge"
+                                android:textColor="?attr/colorPrimary"
+                                android:textSize="11sp"
+                                android:fontFamily="sans-serif-bold"
+                                android:visibility="gone" />
+
+                            <TextView
+                                android:id="@+id/txtListSub"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/onboarding_list_sub"
+                                android:textColor="@color/mobile_text_secondary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Option 4: Grid (Classic) -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardOptionGrid"
+                        android:layout_width="0dp"
+                        android:layout_height="108dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="5dp"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="0dp"
+                        app:cardBackgroundColor="@color/mobile_glass_card"
+                        app:strokeWidth="1dp"
+                        app:strokeColor="@color/mobile_glass_stroke"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:padding="8dp">
+
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:src="@drawable/ic_grid_view_custom"
+                                app:tint="?attr/colorPrimary"
+                                android:contentDescription="@null" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:text="@string/onboarding_grid_title"
+                                android:textColor="@color/mobile_text_primary"
+                                android:textSize="14sp"
+                                android:fontFamily="sans-serif-bold" />
+
+                            <!-- Selected Pill Badge -->
+                            <TextView
+                                android:id="@+id/badgeGridSelected"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="2dp"
+                                android:background="@drawable/bg_pill_selected"
+                                android:text="@string/onboarding_selected_badge"
+                                android:textColor="?attr/colorPrimary"
+                                android:textSize="11sp"
+                                android:fontFamily="sans-serif-bold"
+                                android:visibility="gone" />
+
+                            <TextView
+                                android:id="@+id/txtGridSub"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/onboarding_grid_sub"
+                                android:textColor="@color/mobile_text_secondary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
 
             </LinearLayout>
 

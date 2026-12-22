@@ -79,6 +79,9 @@ val ALL_BUILTIN_ICONS = intArrayOf(
     // View Modes
     R.drawable.ic_view_grid_small, R.drawable.ic_view_grid_medium,
     R.drawable.ic_view_grid_large, R.drawable.ic_view_list,
+    R.drawable.ic_canvas_view_mode, R.drawable.ic_canvas_edit,
+    R.drawable.ic_canvas_wallpaper, R.drawable.ic_canvas_style,
+    R.drawable.ic_canvas_presets, R.drawable.ic_canvas_pin,
     // Settings
     R.drawable.ic_font_size, R.drawable.ic_language, R.drawable.ic_theme,
     R.drawable.ic_colorblind,

@@ -61,6 +61,7 @@ class ViewModeBottomSheet : BottomSheetDialogFragment() {
     private fun setupViewModeOptions(view: View) {
         val context = requireContext()
         val cardModern = view.findViewById<View>(R.id.cardModeModern)
+        val cardCustomCanvas = view.findViewById<View?>(R.id.cardModeCustomCanvas)
         val cardList = view.findViewById<View>(R.id.cardModeList)
         val cardGrid = view.findViewById<View>(R.id.cardModeGrid)
 
@@ -68,6 +69,8 @@ class ViewModeBottomSheet : BottomSheetDialogFragment() {
             val currentMode = MainMenuViewModeManager.loadViewMode(context)
             view.findViewById<View>(R.id.checkContainerModeModern)?.visibility =
                 if (currentMode == MainMenuViewModeManager.ViewMode.MODERN_CATEGORIZED) View.VISIBLE else View.GONE
+            view.findViewById<View>(R.id.checkContainerModeCustomCanvas)?.visibility =
+                if (currentMode == MainMenuViewModeManager.ViewMode.CUSTOM_CANVAS) View.VISIBLE else View.GONE
             view.findViewById<View>(R.id.checkContainerModeList)?.visibility =
                 if (currentMode == MainMenuViewModeManager.ViewMode.LIST) View.VISIBLE else View.GONE
             view.findViewById<View>(R.id.checkContainerModeGrid)?.visibility =
@@ -78,6 +81,7 @@ class ViewModeBottomSheet : BottomSheetDialogFragment() {
                 MainMenuViewModeManager.ViewMode.MODERN_CATEGORIZED -> imgIcon?.setImageResource(R.drawable.ic_view_list)
                 MainMenuViewModeManager.ViewMode.LIST -> imgIcon?.setImageResource(R.drawable.ic_list_view_custom)
                 MainMenuViewModeManager.ViewMode.GRID -> imgIcon?.setImageResource(R.drawable.ic_grid_view_custom)
+                MainMenuViewModeManager.ViewMode.CUSTOM_CANVAS -> imgIcon?.setImageResource(R.drawable.ic_canvas_view_mode)
             }
             updateSubSectionVisibilities(view)
         }
@@ -88,6 +92,13 @@ class ViewModeBottomSheet : BottomSheetDialogFragment() {
             MainMenuViewModeManager.saveViewMode(context, MainMenuViewModeManager.ViewMode.MODERN_CATEGORIZED)
             updateUI()
             onSettingsChanged?.invoke()
+        }
+
+        cardCustomCanvas?.setOnClickListener {
+            MainMenuViewModeManager.saveViewMode(context, MainMenuViewModeManager.ViewMode.CUSTOM_CANVAS)
+            updateUI()
+            onSettingsChanged?.invoke()
+            dismissAllowingStateLoss()
         }
 
         cardList.setOnClickListener {
@@ -125,6 +136,11 @@ class ViewModeBottomSheet : BottomSheetDialogFragment() {
                 layoutColumns?.visibility = View.GONE
                 layoutListSize?.visibility = View.VISIBLE
                 layoutResetCategories?.visibility = View.VISIBLE
+            }
+            MainMenuViewModeManager.ViewMode.CUSTOM_CANVAS -> {
+                layoutColumns?.visibility = View.GONE
+                layoutListSize?.visibility = View.GONE
+                layoutResetCategories?.visibility = View.GONE
             }
         }
     }

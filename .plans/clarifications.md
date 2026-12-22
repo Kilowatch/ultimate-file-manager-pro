@@ -1,37 +1,38 @@
-# Clarifications: Expanded Modern Theme Collection (15 Total Themes)
+# Clarifications: Custom Canvas Home Screen (Mobile-Only)
 
 ## Status
-Answers received — **scope updated to Mobile-only** (pending quick confirmation to sync `spec.md` & `plan.md` before `/tasks`).
+Answers received — ready for `/tasks`.
 
 ## Questions and Answers
 
-### Navigation and Entry Points
-**Q1.** Android TV currently skips the Appearance step during first-run onboarding. Should we enable it on TV or keep it skipped?
-**A:** **This is a Mobile-only feature — do NOT add or change this for Android TV.** Android TV remains completely untouched (existing TV appearance behavior and skipped onboarding Appearance step remain as-is).
-
 ### UI and Layout
-**Q2.** In Settings → Appearance, how should the subtitle display when Material You is turned on?
-**A:** Show `"<Theme Name> · Material You"` when Material You is enabled on Android 12+ Mobile.
+**Q1.** Dock overlap: If a tile is in the bottom dock, should Custom Canvas still let users place it as a card?
+**A:** Show whatever the user explicitly places on Custom Canvas (do **NOT** auto-hide docked tiles; bypass `shouldHideDocked` when `viewMode == CUSTOM_CANVAS`).
 
-### TV-Specific
-**Q3.** How should the 15 theme cards be laid out on Android TV?
-**A:** **Not for TV** — Mobile only. No changes to `activity_theme_tv.xml`, `activity_onboarding_appearance_tv.xml`, or TV theme picker behavior.
+**Q2.** Header toolbar: While Custom Canvas is active, how should `StorageBrowserActivity`'s existing Grid/List toggle and tile-color toolbar icons behave?
+**A:** Hide/replace the Grid/List toggle and legacy tile-color toolbar icons with **Edit (pencil)** and **Share Layout** icons while `CUSTOM_CANVAS` is active. (Users switch view modes via Settings / Main Menu View Mode.)
 
-### Visual Styling
-**Q4.** What root background style should the 8 new non-OLED themes use across screens?
-**A:** Subtle vertical gradient matching each theme's palette (pure `#000000` solid black for the 3 OLED themes: AMOLED Black, Obsidian Gold, and Cyber Mint).
+### Navigation and Entry Points
+**Q3.** Gesture: What should long-pressing a card in View Mode do (in addition to long-press on empty canvas space)?
+**A:** Long-press on a card enters **Edit Mode** with that specific card immediately selected for move, resize, style override, or removal.
+
+### Data and State
+**Q4.** Presets sheet scope: File-only export/import or also local saved preset slots?
+**A:** Export / Import `.ufmcanvas` files + **"Reset to Default Layout"** only in v1 (keep it lean; no local multi-preset manager).
+
+**Q5.** Preset file format: Plaintext JSON or optional password protection?
+**A:** Plaintext JSON `.ufmcanvas` (strictly redacted of all Vault, credential, `.ufmenc`, `saf://`, and virtual network/cloud paths; easy for users to inspect and share).
+
+### Performance & Error Handling
+**Q6.** Storage Analyzer Bar on non-indexed volumes: How should category segments load?
+**A:** Only show the segmented category breakdown when the **Room storage index** already exists for that volume; otherwise show a clean, instant `StatFs` **used / free** bar only (no background filesystem walk on the Home screen).
 
 ## Spec / Plan Impact
-The answers to **Q1** and **Q3** meaningfully change the platform scope from **Both Mobile and Android TV** to **Mobile only**:
-- **`spec.md` changes required:**
-  - Change **Platform & Flavour Scope → Platforms** from `Both Mobile and Android TV` to `Mobile only (Android TV unchanged)`.
-  - Remove Android TV requirements from FR-09, FR-10, FR-14, User Stories, Edge Cases, and Success Criteria; note Android TV is explicitly **Out of Scope**.
-- **`plan.md` changes required:**
-  - Remove `item_theme_option_tv.xml`, `activity_theme_tv.xml`, and `activity_onboarding_appearance_tv.xml` from files to create/modify.
-  - Keep `ThemeActivity` and `OnboardingAppearanceActivity` TV code paths untouched (guard the 15-theme UI to `!isTv`).
-  - Keep `ThemeHelper` applying `Theme_UltimateFileManager_Tv` on TV without applying the 11 new mobile theme overlays on TV (and safeguard TV by returning only the existing 4 modes if `isTv` is true).
-  - Add subtle vertical gradient drawables (`bg_theme_root_*.xml`) for the 8 new non-OLED themes on Mobile (pure `#000000` solid black for the 3 OLED themes).
-  - Confirm `SettingsActivity` displays `"<Theme Name> · Material You"` via `R.string.theme_summary_with_material_you` on Android 12+ Mobile when Material You is enabled.
+- **`plan.md` updated:**
+  - `STORAGE_BAR` (`CustomCanvasCardBinder` / `StorageAnalyzerEngine`): removed async non-indexed filesystem walk fallback; uses Room index categories when available, else instant `StatFs` used/free bar only.
+  - `StorageBrowserActivity`: explicitly bypass `shouldHideDocked` when `viewMode == CUSTOM_CANVAS`, hide Grid/List toggle + tile-color toolbar icons while showing Edit (pencil) + Share Layout, and wire card long-press to enter Edit Mode with that card selected.
+  - `CanvasPresetsSheet`: scoped strictly to Export `.ufmcanvas`, Import `.ufmcanvas` (with preview + Undo), and Reset to Default Layout.
+- **`spec.md`:** No conflicting changes required — all answers refine existing requirements cleanly.
 
-## Confirmed — Ready to Sync Spec & Plan
-Once the user confirms the Mobile-only scope updates to `spec.md` and `plan.md`, proceed to `/tasks`.
+## Confirmed — Ready for /tasks
+All 6 clarification questions are answered and `plan.md` has been aligned. Proceed with **`/tasks`**.

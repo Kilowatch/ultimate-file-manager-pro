@@ -22,9 +22,10 @@ object MainMenuViewModeManager {
     const val CATEGORY_SETTINGS  = "category_settings"
 
     enum class ViewMode {
-        LIST,               // Classic single-column list (Default)
+        LIST,               // Classic single-column list (Default on TV)
         GRID,               // Classic multicolumn grid
-        MODERN_CATEGORIZED  // Modern grouped/collapsible sections
+        MODERN_CATEGORIZED, // Modern grouped/collapsible sections
+        CUSTOM_CANVAS       // Mobile-only customizable bento dashboard
     }
 
     @Volatile private var cachedViewMode: ViewMode? = null
@@ -47,7 +48,8 @@ object MainMenuViewModeManager {
         val mode: ViewMode
         if (prefs.contains(KEY_VIEW_MODE)) {
             val ordinal = prefs.getInt(KEY_VIEW_MODE, defaultMode.ordinal)
-            mode = ViewMode.entries.getOrElse(ordinal) { defaultMode }
+            val loaded = ViewMode.entries.getOrElse(ordinal) { defaultMode }
+            mode = if (isTv && loaded == ViewMode.CUSTOM_CANVAS) ViewMode.LIST else loaded
         } else {
             // Fresh install: defaults to MODERN_CATEGORIZED on mobile, LIST on TV
             mode = defaultMode

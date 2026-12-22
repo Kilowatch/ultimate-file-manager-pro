@@ -4848,6 +4848,12 @@ Pictogramserie.
     <string name="tile_custom_title_subtitle_section">
 Titel &amp; Ondertitel
 </string>
+    <string name="tile_show_icon">
+Pictogram weergeven
+</string>
+    <string name="tile_visibility_at_least_one">
+Minimaal één icoon, titel of ondertitel moet zichtbaar blijven.
+</string>
     <string name="tile_show_title">
 Titel tonen
 </string>
@@ -21237,6 +21243,357 @@ Er is geen app beschikbaar om deze bestanden te delen
         <item quantity="one">%d audio file</item>
         <item quantity="other">%d audio files</item>
     </plurals>
+
+    <!-- Custom Canvas Home Screen (Mobile-Only) -->
+    <string name="view_mode_custom_canvas">
+Aangepast canvas
+</string>
+    <string name="onboarding_canvas_short">
+Canvas
+</string>
+    <string name="onboarding_canvas_sub">
+Bento
+</string>
+    <string name="view_mode_custom_canvas_desc">
+Aanpasbaar bento-raster met aanpasbare kaarten, vastgezette bestanden, achtergronden en voorinstellingen
+</string>
+    <string name="canvas_backup_label">
+Aangepaste canvasindeling en achtergrond
+</string>
+    <string name="canvas_edit_title">
+Pas canvas aan
+</string>
+    <string name="canvas_done">
+Klaar
+</string>
+    <string name="canvas_undo">
+Ongedaan maken
+</string>
+    <string name="canvas_redo">
+Opnieuw uitvoeren
+</string>
+    <string name="canvas_add_card">
+Kaart
+</string>
+    <string name="canvas_wallpaper">
+Behang
+</string>
+    <string name="canvas_style">
+Stijl
+</string>
+    <string name="canvas_presets">
+Voorinstellingen
+</string>
+    <string name="canvas_share_layout">
+Deel lay-out
+</string>
+    <string name="canvas_remove_card">
+Kaart verwijderen
+</string>
+    <string name="canvas_resize_card">
+Formaat van kaart wijzigen
+</string>
+    <string name="canvas_drag_card">
+Kaart verplaatsen
+</string>
+    <string name="canvas_pin_badge">
+Vastgezet bestand
+</string>
+    <string name="canvas_tap_to_link">
+Tik om te koppelen
+</string>
+    <string name="canvas_placeholder_missing">
+Artikel niet beschikbaar
+</string>
+    <string name="canvas_relink_title">
+Ontbrekend item koppelen
+</string>
+    <string name="canvas_relink_folder">
+Kies Map
+</string>
+    <string name="canvas_relink_file">
+Kies Bestand
+</string>
+    <string name="canvas_relink_image">
+Kies Afbeelding
+</string>
+
+    <string name="canvas_card_pinned_folder">
+Vastgezette map
+</string>
+    <string name="canvas_card_pinned_folder_desc">
+Pin elke map als een glazen kaart of fotoomslag
+</string>
+    <string name="canvas_card_pinned_file">
+Vastgezet bestand
+</string>
+    <string name="canvas_card_pinned_file_desc">
+Zet elk bestand vast met een pictogram of live voorbeeldminiatuur
+</string>
+    <string name="canvas_card_image_tile">
+Afbeelding / Polaroid-tegel
+</string>
+    <string name="canvas_card_image_tile_desc">
+Geef een fototegel of een gekanteld polaroidframe weer
+</string>
+    <string name="canvas_card_storage_bar">
+Opslaganalysatorbalk
+</string>
+    <string name="canvas_card_storage_bar_desc">
+Toont opslagcapaciteit en categorie-indeling
+</string>
+    <string name="canvas_card_main_menu_tiles">
+Hoofdmenutegels
+</string>
+    <string name="canvas_search_tiles_hint">
+Tegels zoeken…
+</string>
+    <string name="canvas_add_card_title">
+Kaart toevoegen
+</string>
+    <string name="canvas_card_limit_reached">
+Maximaal aantal %d kaarten bereikt
+</string>
+
+    <string name="canvas_wallpaper_title">
+Behang
+</string>
+    <string name="canvas_wp_theme_default">
+Standaard thema
+</string>
+    <string name="canvas_wp_builtin">
+Samengestelde achtergronden
+</string>
+    <string name="canvas_wp_gallery">
+Galerij afbeelding
+</string>
+    <string name="canvas_wp_solid_gradient">
+Effen / Verloop
+</string>
+    <string name="canvas_wp_system">
+Apparaatachtergrond
+</string>
+    <string name="canvas_wp_system_unavailable">
+Kan de achtergrond van het apparaat niet lezen. Thema-achtergrond gebruiken.
+</string>
+    <string name="canvas_wp_blur">
+Vervagen
+</string>
+    <string name="canvas_wp_dim">
+Afm
+</string>
+    <string name="canvas_wp_tile_opacity">
+Tegeldekking
+</string>
+    <string name="canvas_wp_reset_tile_opacity">
+Resetten naar standaard
+</string>
+    <string name="canvas_wp_apply_globally">
+Toepassen op alle schermen
+</string>
+    <string name="canvas_wp_name_alpine_mist">
+Alpenmist
+</string>
+    <string name="canvas_wp_name_aurora_night">
+Aurora-nacht
+</string>
+    <string name="canvas_wp_name_deep_slate">
+Diepe leisteen
+</string>
+    <string name="canvas_wp_name_obsidian_blue">
+Obsidiaan Blauw
+</string>
+    <string name="canvas_wp_name_warm_dusk">
+Warme schemering
+</string>
+    <string name="canvas_wp_name_forest_shadow">
+Bosschaduw
+</string>
+    <string name="canvas_wp_pick_failed">
+Kan de geselecteerde afbeelding niet laden
+</string>
+    <string name="canvas_wp_fallback_notice">
+Aangepaste achtergrond ontbreekt. Teruggekeerd naar thema-achtergrond.
+</string>
+
+    <string name="canvas_style_title">
+Canvasstijl
+</string>
+    <string name="canvas_style_card_title">
+Kaartstijl
+</string>
+    <string name="canvas_style_opacity">
+Glas ondoorzichtigheid
+</string>
+    <string name="canvas_style_blur">
+Berijpte vervaging
+</string>
+    <string name="canvas_style_corner_radius">
+Hoekradius
+</string>
+    <string name="canvas_style_border">
+Kaartranden tonen
+</string>
+    <string name="canvas_style_center_content">
+Middelste pictogram en tekst
+</string>
+    <string name="canvas_style_border_opacity">
+Grensintensiteit
+</string>
+    <string name="canvas_style_contrast">
+Tekstcontrast
+</string>
+    <string name="canvas_contrast_auto">Auto</string>
+    <string name="canvas_contrast_light">
+Lichte tekst
+</string>
+    <string name="canvas_contrast_dark">
+Donkere tekst
+</string>
+    <string name="canvas_frame_style">
+Kaderstijl
+</string>
+    <string name="canvas_frame_glass">
+Glas
+</string>
+    <string name="canvas_frame_photo">
+Fotoomslag
+</string>
+    <string name="canvas_frame_polaroid">
+Polaroid
+</string>
+    <string name="canvas_polaroid_tilt">
+Polaroid-kanteling
+</string>
+    <string name="canvas_choose_cover">
+Kies Omslagafbeelding
+</string>
+    <string name="canvas_card_label_hint">
+Kaartlabel
+</string>
+    <string name="canvas_reset_global_style">
+Terugzetten naar globale stijl
+</string>
+    <string name="canvas_apply">
+Toepassen
+</string>
+    <string name="canvas_cancel">
+Annuleren
+</string>
+
+    <string name="canvas_presets_title">
+Lay-outvoorinstellingen
+</string>
+    <string name="canvas_preset_export">
+Lay-out exporteren (.ufmcanvas)
+</string>
+    <string name="canvas_preset_import">
+Lay-out importeren (.ufmcanvas)
+</string>
+    <string name="canvas_preset_include_wallpaper">
+Voeg een achtergrondafbeelding toe
+</string>
+    <string name="canvas_preset_privacy_note">
+Kluispaden, gecodeerde bestanden (.ufmenc), SAF-URI\'s en netwerk-/cloudreferenties worden nooit geëxporteerd.
+</string>
+    <string name="canvas_preset_exported">
+Lay-outvoorinstelling geëxporteerd
+</string>
+    <string name="canvas_preset_exported_redacted">
+Lay-out geëxporteerd (%d privé-items geredigeerd)
+</string>
+    <string name="canvas_preset_export_failed">
+Kan de lay-outvoorinstelling niet exporteren
+</string>
+    <string name="canvas_preset_import_failed">
+Ongeldig of niet-ondersteund lay-outvoorinstellingsbestand
+</string>
+    <string name="canvas_preset_preview_title">
+Lay-outvoorbeeld importeren
+</string>
+    <string name="canvas_preset_preview_cards">
+%1$d kaarten (%2$d moeten opnieuw worden gekoppeld)
+</string>
+    <string name="canvas_preset_preview_wallpaper_yes">
+Inclusief aangepast behang
+</string>
+    <string name="canvas_preset_preview_wallpaper_no">
+Gebruikt thema/ingebouwde achtergrond
+</string>
+    <string name="canvas_preset_preview_redacted">
+%d privé-items zijn weggelaten door de maker
+</string>
+    <string name="canvas_preset_applied">
+Lay-outvoorinstelling toegepast
+</string>
+    <string name="canvas_preset_undo_restore">
+Ongedaan maken
+</string>
+    <string name="canvas_reset_default">
+Terugzetten naar standaardindeling
+</string>
+    <string name="canvas_reset_confirm_title">
+Aangepast canvas opnieuw instellen?
+</string>
+    <string name="canvas_reset_confirm_msg">
+Hiermee vervangt u uw huidige indeling door de starterindeling. U kunt direct daarna op Ongedaan maken tikken.
+</string>
+
+    <string name="canvas_storage_used_of">%1$s / %2$s</string>
+    <string name="canvas_storage_free_pct">
+(%d%% gratis)
+</string>
+    <string name="canvas_storage_cat_videos">
+Video\'s
+</string>
+    <string name="canvas_storage_cat_docs">
+Documenten
+</string>
+    <string name="canvas_storage_cat_audio">Audio</string>
+    <string name="canvas_storage_cat_images">
+Afbeeldingen
+</string>
+    <string name="canvas_storage_cat_apks">
+APK\'s
+</string>
+    <string name="canvas_storage_cat_other">
+Ander
+</string>
+
+    <string name="icon_canvas_view_mode">Custom Canvas</string>
+    <string name="icon_canvas_edit">Canvas Edit</string>
+    <string name="icon_canvas_wallpaper">Canvas Wallpaper</string>
+    <string name="icon_canvas_style">Canvas Style</string>
+    <string name="icon_canvas_presets">Canvas Presets</string>
+    <string name="icon_canvas_pin">Canvas Pin</string>
+    <string name="canvas_image_desc">
+Canvas tegelafbeelding
+</string>
+    <string name="canvas_card_size_badge">%1$d×%2$d</string>
+    <string name="canvas_resizing_badge">
+Formaat wijzigen · %1$d×%2$d
+</string>
+    <string name="canvas_edit_tile">
+Bewerking
+</string>
+    <string name="canvas_folder_items_size">
+%1$d artikelen · %2$s
+</string>
+    <string name="canvas_no_results">
+Geen bijpassende tegels
+</string>
+    <string name="canvas_default_internal_storage">
+Interne opslag
+</string>
+    <string name="canvas_default_polaroid_caption">
+Moodboard
+</string>
+    <string name="canvas_permission_needed">
+Er is opslagtoestemming nodig om dit item te openen
+</string>
+    <string name="canvas_open_failed">
+Kan dit item niet openen
+</string>
 </resources>
 
 

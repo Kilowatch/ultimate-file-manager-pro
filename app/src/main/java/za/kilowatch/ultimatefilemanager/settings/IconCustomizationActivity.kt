@@ -558,7 +558,13 @@ class IconCustomizationActivity : AppCompatActivity() {
             "view_modes", getString(R.string.category_view_modes), listOf(
                 IconItemData("view_grid_small", getString(R.string.icon_view_grid_small), R.drawable.ic_view_grid_small, emptyList()),
                 IconItemData("view_grid_medium", getString(R.string.icon_view_grid_medium), R.drawable.ic_view_grid_medium, emptyList()),
-                IconItemData("view_grid_large", getString(R.string.icon_view_grid_large), R.drawable.ic_view_grid_large, emptyList())
+                IconItemData("view_grid_large", getString(R.string.icon_view_grid_large), R.drawable.ic_view_grid_large, emptyList()),
+                IconItemData("canvas_view_mode", getString(R.string.icon_canvas_view_mode), R.drawable.ic_canvas_view_mode, emptyList()),
+                IconItemData("canvas_edit", getString(R.string.icon_canvas_edit), R.drawable.ic_canvas_edit, emptyList()),
+                IconItemData("canvas_wallpaper", getString(R.string.icon_canvas_wallpaper), R.drawable.ic_canvas_wallpaper, emptyList()),
+                IconItemData("canvas_style", getString(R.string.icon_canvas_style), R.drawable.ic_canvas_style, emptyList()),
+                IconItemData("canvas_presets", getString(R.string.icon_canvas_presets), R.drawable.ic_canvas_presets, emptyList()),
+                IconItemData("canvas_pin", getString(R.string.icon_canvas_pin), R.drawable.ic_canvas_pin, emptyList())
             )
         ))
 

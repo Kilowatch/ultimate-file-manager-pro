@@ -4979,6 +4979,12 @@ Ikonuppsättning.
     <string name="tile_custom_title_subtitle_section">
 Titel &amp; undertext
 </string>
+    <string name="tile_show_icon">
+Visa ikon
+</string>
+    <string name="tile_visibility_at_least_one">
+Minst en av ikonerna, titeln eller undertexterna måste vara synliga.
+</string>
     <string name="tile_show_title">
 Visa titel
 </string>
@@ -21514,6 +21520,357 @@ Ingen app tillgänglig för att dela dessa filer
         <item quantity="one">%d audio file</item>
         <item quantity="other">%d audio files</item>
     </plurals>
+
+    <!-- Custom Canvas Home Screen (Mobile-Only) -->
+    <string name="view_mode_custom_canvas">
+Anpassad canvas
+</string>
+    <string name="onboarding_canvas_short">
+Duk
+</string>
+    <string name="onboarding_canvas_sub">
+Bento
+</string>
+    <string name="view_mode_custom_canvas_desc">
+Anpassningsbart bento-rutnät med kort som kan ändras storlek, fästa filer, bakgrundsbilder och förinställningar
+</string>
+    <string name="canvas_backup_label">
+Anpassad Canvas Layout &amp; Bakgrund
+</string>
+    <string name="canvas_edit_title">
+Anpassa Canvas
+</string>
+    <string name="canvas_done">
+Gjort
+</string>
+    <string name="canvas_undo">
+Ångra
+</string>
+    <string name="canvas_redo">
+Göra om
+</string>
+    <string name="canvas_add_card">
+Kort
+</string>
+    <string name="canvas_wallpaper">
+Tapet
+</string>
+    <string name="canvas_style">
+Stil
+</string>
+    <string name="canvas_presets">
+Förinställningar
+</string>
+    <string name="canvas_share_layout">
+Dela layout
+</string>
+    <string name="canvas_remove_card">
+Ta bort kortet
+</string>
+    <string name="canvas_resize_card">
+Ändra storlek på kortet
+</string>
+    <string name="canvas_drag_card">
+Flytta kort
+</string>
+    <string name="canvas_pin_badge">
+Fäst fil
+</string>
+    <string name="canvas_tap_to_link">
+Tryck för att länka
+</string>
+    <string name="canvas_placeholder_missing">
+Objektet är inte tillgängligt
+</string>
+    <string name="canvas_relink_title">
+Länk saknas
+</string>
+    <string name="canvas_relink_folder">
+Välj Mapp
+</string>
+    <string name="canvas_relink_file">
+Välj Arkiv
+</string>
+    <string name="canvas_relink_image">
+Välj Bild
+</string>
+
+    <string name="canvas_card_pinned_folder">
+Fäst mapp
+</string>
+    <string name="canvas_card_pinned_folder_desc">
+Fäst valfri mapp som ett glaskort eller fotoomslag
+</string>
+    <string name="canvas_card_pinned_file">
+Fäst fil
+</string>
+    <string name="canvas_card_pinned_file_desc">
+Fäst vilken fil som helst med ikon eller miniatyr för liveförhandsgranskning
+</string>
+    <string name="canvas_card_image_tile">
+Bild / Polaroid Tile
+</string>
+    <string name="canvas_card_image_tile_desc">
+Visa en fotobricka eller lutad polaroidram
+</string>
+    <string name="canvas_card_storage_bar">
+Storage Analyzer Bar
+</string>
+    <string name="canvas_card_storage_bar_desc">
+Visar lagringskapacitet och kategorifördelning
+</string>
+    <string name="canvas_card_main_menu_tiles">
+Huvudmenybrickor
+</string>
+    <string name="canvas_search_tiles_hint">
+Sök brickor...
+</string>
+    <string name="canvas_add_card_title">
+Lägg till kort
+</string>
+    <string name="canvas_card_limit_reached">
+Maximalt antal %d kort har uppnåtts
+</string>
+
+    <string name="canvas_wallpaper_title">
+Tapet
+</string>
+    <string name="canvas_wp_theme_default">
+Tema Standard
+</string>
+    <string name="canvas_wp_builtin">
+Kurerade tapeter
+</string>
+    <string name="canvas_wp_gallery">
+Galleribild
+</string>
+    <string name="canvas_wp_solid_gradient">
+Solid / Gradient
+</string>
+    <string name="canvas_wp_system">
+Enhetsbakgrund
+</string>
+    <string name="canvas_wp_system_unavailable">
+Det gick inte att läsa enhetens bakgrund. Använder temabakgrund.
+</string>
+    <string name="canvas_wp_blur">
+Fläck
+</string>
+    <string name="canvas_wp_dim">
+Dämpa
+</string>
+    <string name="canvas_wp_tile_opacity">
+Kakel Opacitet
+</string>
+    <string name="canvas_wp_reset_tile_opacity">
+Återställ till standard
+</string>
+    <string name="canvas_wp_apply_globally">
+Applicera på alla skärmar
+</string>
+    <string name="canvas_wp_name_alpine_mist">
+alpin dimma
+</string>
+    <string name="canvas_wp_name_aurora_night">
+Aurora natt
+</string>
+    <string name="canvas_wp_name_deep_slate">
+Deep Slate
+</string>
+    <string name="canvas_wp_name_obsidian_blue">
+Obsidian blå
+</string>
+    <string name="canvas_wp_name_warm_dusk">
+Varm skymning
+</string>
+    <string name="canvas_wp_name_forest_shadow">
+Skogsskugga
+</string>
+    <string name="canvas_wp_pick_failed">
+Det gick inte att ladda den valda bilden
+</string>
+    <string name="canvas_wp_fallback_notice">
+Anpassad tapet saknas. Återställd till temabakgrund.
+</string>
+
+    <string name="canvas_style_title">
+Canvas stil
+</string>
+    <string name="canvas_style_card_title">
+Kort stil
+</string>
+    <string name="canvas_style_opacity">
+Glasopacitet
+</string>
+    <string name="canvas_style_blur">
+Frostad oskärpa
+</string>
+    <string name="canvas_style_corner_radius">
+Hörnradie
+</string>
+    <string name="canvas_style_border">
+Visa kortgränser
+</string>
+    <string name="canvas_style_center_content">
+Centrera ikon och text
+</string>
+    <string name="canvas_style_border_opacity">
+Gränsintensitet
+</string>
+    <string name="canvas_style_contrast">
+Textkontrast
+</string>
+    <string name="canvas_contrast_auto">Auto</string>
+    <string name="canvas_contrast_light">
+Lätt text
+</string>
+    <string name="canvas_contrast_dark">
+Mörk text
+</string>
+    <string name="canvas_frame_style">
+Ram stil
+</string>
+    <string name="canvas_frame_glass">
+Glas
+</string>
+    <string name="canvas_frame_photo">
+Fotoomslag
+</string>
+    <string name="canvas_frame_polaroid">
+Polaroid
+</string>
+    <string name="canvas_polaroid_tilt">
+Polaroid tilt
+</string>
+    <string name="canvas_choose_cover">
+Välj Omslagsbild
+</string>
+    <string name="canvas_card_label_hint">
+Kortetikett
+</string>
+    <string name="canvas_reset_global_style">
+Återställ till Global Style
+</string>
+    <string name="canvas_apply">
+Tillämpas
+</string>
+    <string name="canvas_cancel">
+Avboka
+</string>
+
+    <string name="canvas_presets_title">
+Förinställningar för layout
+</string>
+    <string name="canvas_preset_export">
+Exportera layout (.ufmcanvas)
+</string>
+    <string name="canvas_preset_import">
+Importera layout (.ufmcanvas)
+</string>
+    <string name="canvas_preset_include_wallpaper">
+Inkludera bakgrundsbild
+</string>
+    <string name="canvas_preset_privacy_note">
+Valvsökvägar, krypterade filer (.ufmenc), SAF URI:er och nätverks-/molnuppgifter exporteras aldrig.
+</string>
+    <string name="canvas_preset_exported">
+Layoutförinställning exporterad
+</string>
+    <string name="canvas_preset_exported_redacted">
+Layout exporterad (%d privata objekt redigerade)
+</string>
+    <string name="canvas_preset_export_failed">
+Det gick inte att exportera layoutförinställning
+</string>
+    <string name="canvas_preset_import_failed">
+Ogiltig eller stöds inte förinställd layoutfil
+</string>
+    <string name="canvas_preset_preview_title">
+Importera förhandsgranskning av layout
+</string>
+    <string name="canvas_preset_preview_cards">
+%1$d kort (%2$d måste länkas om)
+</string>
+    <string name="canvas_preset_preview_wallpaper_yes">
+Inkluderar anpassad tapet
+</string>
+    <string name="canvas_preset_preview_wallpaper_no">
+Använder tema/inbyggd tapet
+</string>
+    <string name="canvas_preset_preview_redacted">
+%d privata objekt utelämnades av skaparen
+</string>
+    <string name="canvas_preset_applied">
+Layoutförinställning tillämpas
+</string>
+    <string name="canvas_preset_undo_restore">
+Ångra
+</string>
+    <string name="canvas_reset_default">
+Återställ till standardlayout
+</string>
+    <string name="canvas_reset_confirm_title">
+Återställa Custom Canvas?
+</string>
+    <string name="canvas_reset_confirm_msg">
+Detta ersätter din nuvarande layout med startlayouten. Du kan trycka på Ångra direkt efter.
+</string>
+
+    <string name="canvas_storage_used_of">%1$s / %2$s</string>
+    <string name="canvas_storage_free_pct">
+(%d%% gratis)
+</string>
+    <string name="canvas_storage_cat_videos">
+Videor
+</string>
+    <string name="canvas_storage_cat_docs">
+Dokument
+</string>
+    <string name="canvas_storage_cat_audio">Audio</string>
+    <string name="canvas_storage_cat_images">
+Bilder
+</string>
+    <string name="canvas_storage_cat_apks">
+APK-filer
+</string>
+    <string name="canvas_storage_cat_other">
+Andra
+</string>
+
+    <string name="icon_canvas_view_mode">Custom Canvas</string>
+    <string name="icon_canvas_edit">Canvas Edit</string>
+    <string name="icon_canvas_wallpaper">Canvas Wallpaper</string>
+    <string name="icon_canvas_style">Canvas Style</string>
+    <string name="icon_canvas_presets">Canvas Presets</string>
+    <string name="icon_canvas_pin">Canvas Pin</string>
+    <string name="canvas_image_desc">
+Canvas kakel bild
+</string>
+    <string name="canvas_card_size_badge">%1$d×%2$d</string>
+    <string name="canvas_resizing_badge">
+Ändra storlek · %1$d×%2$d
+</string>
+    <string name="canvas_edit_tile">
+Redigera
+</string>
+    <string name="canvas_folder_items_size">
+%1$d objekt · %2$s
+</string>
+    <string name="canvas_no_results">
+Inga matchande brickor
+</string>
+    <string name="canvas_default_internal_storage">
+Intern lagring
+</string>
+    <string name="canvas_default_polaroid_caption">
+Moodboard
+</string>
+    <string name="canvas_permission_needed">
+Lagringsbehörighet krävs för att öppna det här objektet
+</string>
+    <string name="canvas_open_failed">
+Det gick inte att öppna det här objektet
+</string>
 </resources>
 
 

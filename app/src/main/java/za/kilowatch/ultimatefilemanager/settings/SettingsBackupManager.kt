@@ -313,6 +313,7 @@ object SettingsBackupManager {
             add("root_preferences",          context.getString(R.string.backup_pref_root))
             add("floating_bar_prefs",        context.getString(R.string.backup_pref_floating_bar))
             add("viewer_transfer_prefs",     context.getString(R.string.backup_pref_viewer_transfer))
+            add("custom_canvas_prefs",       context.getString(R.string.canvas_backup_label))
         }
         if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(context)) {
             add("ufm_tv_server_prefs",   context.getString(R.string.backup_pref_tv_server))
@@ -617,6 +618,36 @@ object SettingsBackupManager {
                 }
             }
 
+            // Export Custom Canvas image assets (base64) alongside custom_canvas_prefs (mobile-only)
+            if (selectedIds.contains(za.kilowatch.ultimatefilemanager.canvas.CustomCanvasRepository.PREFS_NAME)) {
+                val canvasDir = File(context.filesDir, za.kilowatch.ultimatefilemanager.canvas.CustomCanvasRepository.ASSETS_DIR_NAME)
+                if (canvasDir.exists() && canvasDir.isDirectory) {
+                    val canonicalDir = canvasDir.canonicalFile
+                    val canvasAssetsObj = JSONObject()
+                    var exportedCount = 0
+                    var exportedTotalBytes = 0L
+                    canvasDir.listFiles()?.forEach { file ->
+                        if (exportedCount >= 32) return@forEach
+                        if (!file.isFile || java.nio.file.Files.isSymbolicLink(file.toPath())) return@forEach
+                        val canonicalFile = file.canonicalFile
+                        if (!canonicalFile.path.startsWith(canonicalDir.path + File.separator)) return@forEach
+                        val len = canonicalFile.length()
+                        if (za.kilowatch.ultimatefilemanager.canvas.isSafeAssetName(canonicalFile.name) &&
+                            len in 1L..(za.kilowatch.ultimatefilemanager.canvas.CustomCanvasRepository.MAX_ASSET_FILE_BYTES.toLong()) &&
+                            exportedTotalBytes + len <= 20L * 1024L * 1024L
+                        ) {
+                            val b64 = android.util.Base64.encodeToString(canonicalFile.readBytes(), android.util.Base64.NO_WRAP)
+                            canvasAssetsObj.put(canonicalFile.name, b64)
+                            exportedCount++
+                            exportedTotalBytes += len
+                        }
+                    }
+                    if (canvasAssetsObj.length() > 0) {
+                        root.put("custom_canvas_assets", canvasAssetsObj)
+                    }
+                }
+            }
+
             val jsonString = root.toString(2)
             val encryptedData = if (password != null && password.isNotEmpty()) {
                 encryptBackupV3(jsonString, password)
@@ -703,6 +734,7 @@ object SettingsBackupManager {
                 "tabs_preferences"          to R.string.backup_pref_tabs,
                 "root_preferences"          to R.string.backup_pref_root,
                 "floating_bar_prefs"        to R.string.backup_pref_floating_bar,
+                "custom_canvas_prefs"       to R.string.canvas_backup_label,
                 "usage_bars_prefs"          to R.string.backup_pref_usage_bars,
                 "ufm_tv_server_prefs"       to R.string.backup_pref_tv_server,
                 "ufm_foss_update_prefs"     to R.string.backup_pref_foss_update,
@@ -1091,6 +1123,37 @@ object SettingsBackupManager {
                     } catch (e: Exception) {
                         Log.w(TAG, "Failed to restore mpv.conf", e)
                     }
+                }
+
+                // Restore Custom Canvas image assets (base64) with strict path-traversal & size validation
+                val canvasAssetsObj = root.optJSONObject("custom_canvas_assets")
+                if (canvasAssetsObj != null) {
+                    val canvasDir = File(context.filesDir, za.kilowatch.ultimatefilemanager.canvas.CustomCanvasRepository.ASSETS_DIR_NAME)
+                    canvasDir.mkdirs()
+                    val canonicalDir = canvasDir.canonicalFile
+                    val cKeys = canvasAssetsObj.keys()
+                    var restoredCount = 0
+                    var restoredTotalBytes = 0L
+                    while (cKeys.hasNext() && restoredCount < 32) {
+                        val assetName = cKeys.next()
+                        if (!za.kilowatch.ultimatefilemanager.canvas.isSafeAssetName(assetName)) continue
+                        try {
+                            val b64 = canvasAssetsObj.getString(assetName)
+                            val bytes = android.util.Base64.decode(b64, android.util.Base64.NO_WRAP)
+                            val maxSingle = za.kilowatch.ultimatefilemanager.canvas.CustomCanvasRepository.MAX_ASSET_FILE_BYTES
+                            if (bytes.isEmpty() || bytes.size > maxSingle || restoredTotalBytes + bytes.size > 20L * 1024L * 1024L) {
+                                continue
+                            }
+                            val outFile = File(canvasDir, assetName).canonicalFile
+                            if (!outFile.path.startsWith(canonicalDir.path + File.separator)) continue
+                            outFile.writeBytes(bytes)
+                            restoredCount++
+                            restoredTotalBytes += bytes.size
+                        } catch (e: Exception) {
+                            Log.w(TAG, "Failed to restore canvas asset: $assetName", e)
+                        }
+                    }
+                    za.kilowatch.ultimatefilemanager.canvas.CustomCanvasRepository.invalidateCache()
                 }
 
                 // Advanced Sync profiles — restore the full JSON file content

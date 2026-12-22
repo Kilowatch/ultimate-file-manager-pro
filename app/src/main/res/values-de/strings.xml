@@ -4992,6 +4992,12 @@ Symbol festgelegt.
     <string name="tile_custom_title_subtitle_section">
 Titel und Untertitel
 </string>
+    <string name="tile_show_icon">
+Symbol anzeigen
+</string>
+    <string name="tile_visibility_at_least_one">
+Mindestens eines von Symbol, Titel oder Untertitel muss sichtbar bleiben.
+</string>
     <string name="tile_show_title">
 Titel anzeigen
 </string>
@@ -21526,6 +21532,357 @@ Es ist keine App zum Teilen dieser Dateien verfügbar
         <item quantity="one">%d audio file</item>
         <item quantity="other">%d audio files</item>
     </plurals>
+
+    <!-- Custom Canvas Home Screen (Mobile-Only) -->
+    <string name="view_mode_custom_canvas">
+Benutzerdefinierte Leinwand
+</string>
+    <string name="onboarding_canvas_short">
+Leinwand
+</string>
+    <string name="onboarding_canvas_sub">
+Bento
+</string>
+    <string name="view_mode_custom_canvas_desc">
+Anpassbares Bento-Raster mit anpassbaren Karten, angehefteten Dateien, Hintergrundbildern und Voreinstellungen
+</string>
+    <string name="canvas_backup_label">
+Benutzerdefiniertes Leinwandlayout und Hintergrundbild
+</string>
+    <string name="canvas_edit_title">
+Leinwand anpassen
+</string>
+    <string name="canvas_done">
+Erledigt
+</string>
+    <string name="canvas_undo">
+Rückgängig machen
+</string>
+    <string name="canvas_redo">
+Wiederholen
+</string>
+    <string name="canvas_add_card">
+Karte
+</string>
+    <string name="canvas_wallpaper">
+Tapete
+</string>
+    <string name="canvas_style">
+Stil
+</string>
+    <string name="canvas_presets">
+Voreinstellungen
+</string>
+    <string name="canvas_share_layout">
+Layout teilen
+</string>
+    <string name="canvas_remove_card">
+Karte entfernen
+</string>
+    <string name="canvas_resize_card">
+Größe der Karte ändern
+</string>
+    <string name="canvas_drag_card">
+Karte verschieben
+</string>
+    <string name="canvas_pin_badge">
+Angepinnte Datei
+</string>
+    <string name="canvas_tap_to_link">
+Zum Verlinken tippen
+</string>
+    <string name="canvas_placeholder_missing">
+Artikel nicht verfügbar
+</string>
+    <string name="canvas_relink_title">
+Fehlendes Element verknüpfen
+</string>
+    <string name="canvas_relink_folder">
+Wählen Sie Ordner
+</string>
+    <string name="canvas_relink_file">
+Wählen Sie Datei
+</string>
+    <string name="canvas_relink_image">
+Wählen Sie Bild
+</string>
+
+    <string name="canvas_card_pinned_folder">
+Angehefteter Ordner
+</string>
+    <string name="canvas_card_pinned_folder_desc">
+Befestigen Sie jeden Ordner als Glaskarte oder Fotocover
+</string>
+    <string name="canvas_card_pinned_file">
+Angepinnte Datei
+</string>
+    <string name="canvas_card_pinned_file_desc">
+Pinnen Sie jede Datei mit einem Symbol oder einer Live-Vorschau-Miniaturansicht an
+</string>
+    <string name="canvas_card_image_tile">
+Bild / Polaroid-Kachel
+</string>
+    <string name="canvas_card_image_tile_desc">
+Zeigen Sie eine Fotokachel oder einen geneigten Polaroidrahmen an
+</string>
+    <string name="canvas_card_storage_bar">
+Speicheranalysatorleiste
+</string>
+    <string name="canvas_card_storage_bar_desc">
+Zeigt die Speicherkapazität und die Kategorienaufschlüsselung an
+</string>
+    <string name="canvas_card_main_menu_tiles">
+Hauptmenükacheln
+</string>
+    <string name="canvas_search_tiles_hint">
+Kacheln durchsuchen…
+</string>
+    <string name="canvas_add_card_title">
+Karte hinzufügen
+</string>
+    <string name="canvas_card_limit_reached">
+Maximal %d Karten erreicht
+</string>
+
+    <string name="canvas_wallpaper_title">
+Tapete
+</string>
+    <string name="canvas_wp_theme_default">
+Theme-Standard
+</string>
+    <string name="canvas_wp_builtin">
+Kuratierte Hintergrundbilder
+</string>
+    <string name="canvas_wp_gallery">
+Galeriebild
+</string>
+    <string name="canvas_wp_solid_gradient">
+Fest / Farbverlauf
+</string>
+    <string name="canvas_wp_system">
+Gerätehintergrund
+</string>
+    <string name="canvas_wp_system_unavailable">
+Das Hintergrundbild des Geräts konnte nicht gelesen werden. Verwendung des Themenhintergrunds.
+</string>
+    <string name="canvas_wp_blur">
+Verwischen
+</string>
+    <string name="canvas_wp_dim">
+Schwach
+</string>
+    <string name="canvas_wp_tile_opacity">
+Deckkraft der Kacheln
+</string>
+    <string name="canvas_wp_reset_tile_opacity">
+Auf Standard zurücksetzen
+</string>
+    <string name="canvas_wp_apply_globally">
+Auf allen Bildschirmen anwenden
+</string>
+    <string name="canvas_wp_name_alpine_mist">
+Alpennebel
+</string>
+    <string name="canvas_wp_name_aurora_night">
+Aurora-Nacht
+</string>
+    <string name="canvas_wp_name_deep_slate">
+Tiefer Schiefer
+</string>
+    <string name="canvas_wp_name_obsidian_blue">
+Obsidianblau
+</string>
+    <string name="canvas_wp_name_warm_dusk">
+Warme Dämmerung
+</string>
+    <string name="canvas_wp_name_forest_shadow">
+Waldschatten
+</string>
+    <string name="canvas_wp_pick_failed">
+Das ausgewählte Bild konnte nicht geladen werden
+</string>
+    <string name="canvas_wp_fallback_notice">
+Benutzerdefiniertes Hintergrundbild fehlt. Zurück zum Themenhintergrund.
+</string>
+
+    <string name="canvas_style_title">
+Canvas-Stil
+</string>
+    <string name="canvas_style_card_title">
+Kartenstil
+</string>
+    <string name="canvas_style_opacity">
+Glasopazität
+</string>
+    <string name="canvas_style_blur">
+Mattierte Unschärfe
+</string>
+    <string name="canvas_style_corner_radius">
+Eckenradius
+</string>
+    <string name="canvas_style_border">
+Kartenränder anzeigen
+</string>
+    <string name="canvas_style_center_content">
+Symbol und Text in der Mitte
+</string>
+    <string name="canvas_style_border_opacity">
+Grenzintensität
+</string>
+    <string name="canvas_style_contrast">
+Textkontrast
+</string>
+    <string name="canvas_contrast_auto">Auto</string>
+    <string name="canvas_contrast_light">
+Leichter Text
+</string>
+    <string name="canvas_contrast_dark">
+Dunkler Text
+</string>
+    <string name="canvas_frame_style">
+Rahmenstil
+</string>
+    <string name="canvas_frame_glass">
+Glas
+</string>
+    <string name="canvas_frame_photo">
+Fotocover
+</string>
+    <string name="canvas_frame_polaroid">
+Polaroid
+</string>
+    <string name="canvas_polaroid_tilt">
+Polaroid-Neigung
+</string>
+    <string name="canvas_choose_cover">
+Wählen Sie „Coverbild“.
+</string>
+    <string name="canvas_card_label_hint">
+Kartenetikett
+</string>
+    <string name="canvas_reset_global_style">
+Auf globalen Stil zurücksetzen
+</string>
+    <string name="canvas_apply">
+Anwenden
+</string>
+    <string name="canvas_cancel">
+Stornieren
+</string>
+
+    <string name="canvas_presets_title">
+Layout-Voreinstellungen
+</string>
+    <string name="canvas_preset_export">
+Layout exportieren (.ufmcanvas)
+</string>
+    <string name="canvas_preset_import">
+Layout importieren (.ufmcanvas)
+</string>
+    <string name="canvas_preset_include_wallpaper">
+Fügen Sie ein Hintergrundbild hinzu
+</string>
+    <string name="canvas_preset_privacy_note">
+Tresorpfade, verschlüsselte Dateien (.ufmenc), SAF-URIs und Netzwerk-/Cloud-Anmeldeinformationen werden niemals exportiert.
+</string>
+    <string name="canvas_preset_exported">
+Layout-Voreinstellung exportiert
+</string>
+    <string name="canvas_preset_exported_redacted">
+Layout exportiert (%d private Elemente geschwärzt)
+</string>
+    <string name="canvas_preset_export_failed">
+Layoutvoreinstellung konnte nicht exportiert werden
+</string>
+    <string name="canvas_preset_import_failed">
+Ungültige oder nicht unterstützte Layout-Voreinstellungsdatei
+</string>
+    <string name="canvas_preset_preview_title">
+Layoutvorschau importieren
+</string>
+    <string name="canvas_preset_preview_cards">
+%1$d Karten (%2$d muss neu verknüpft werden)
+</string>
+    <string name="canvas_preset_preview_wallpaper_yes">
+Beinhaltet ein individuelles Hintergrundbild
+</string>
+    <string name="canvas_preset_preview_wallpaper_no">
+Verwendet ein Design/integriertes Hintergrundbild
+</string>
+    <string name="canvas_preset_preview_redacted">
+%d private Elemente wurden vom Ersteller weggelassen
+</string>
+    <string name="canvas_preset_applied">
+Layoutvoreinstellung angewendet
+</string>
+    <string name="canvas_preset_undo_restore">
+Rückgängig machen
+</string>
+    <string name="canvas_reset_default">
+Auf Standardlayout zurücksetzen
+</string>
+    <string name="canvas_reset_confirm_title">
+Benutzerdefinierte Leinwand zurücksetzen?
+</string>
+    <string name="canvas_reset_confirm_msg">
+Dadurch wird Ihr aktuelles Layout durch das Starter-Layout ersetzt. Sie können direkt danach auf „Rückgängig“ tippen.
+</string>
+
+    <string name="canvas_storage_used_of">%1$s / %2$s</string>
+    <string name="canvas_storage_free_pct">
+(%d%% kostenlos)
+</string>
+    <string name="canvas_storage_cat_videos">
+Videos
+</string>
+    <string name="canvas_storage_cat_docs">
+Dokumente
+</string>
+    <string name="canvas_storage_cat_audio">Audio</string>
+    <string name="canvas_storage_cat_images">
+Bilder
+</string>
+    <string name="canvas_storage_cat_apks">
+APKs
+</string>
+    <string name="canvas_storage_cat_other">
+Andere
+</string>
+
+    <string name="icon_canvas_view_mode">Custom Canvas</string>
+    <string name="icon_canvas_edit">Canvas Edit</string>
+    <string name="icon_canvas_wallpaper">Canvas Wallpaper</string>
+    <string name="icon_canvas_style">Canvas Style</string>
+    <string name="icon_canvas_presets">Canvas Presets</string>
+    <string name="icon_canvas_pin">Canvas Pin</string>
+    <string name="canvas_image_desc">
+Leinwandfliesenbild
+</string>
+    <string name="canvas_card_size_badge">%1$d×%2$d</string>
+    <string name="canvas_resizing_badge">
+Größenänderung · %1$d×%2$d
+</string>
+    <string name="canvas_edit_tile">
+Bearbeiten
+</string>
+    <string name="canvas_folder_items_size">
+%1$d Artikel · %2$s
+</string>
+    <string name="canvas_no_results">
+Keine passenden Kacheln
+</string>
+    <string name="canvas_default_internal_storage">
+Interner Speicher
+</string>
+    <string name="canvas_default_polaroid_caption">
+Moodboard
+</string>
+    <string name="canvas_permission_needed">
+Zum Öffnen dieses Elements ist eine Speicherberechtigung erforderlich
+</string>
+    <string name="canvas_open_failed">
+Dieses Element konnte nicht geöffnet werden
+</string>
 </resources>
 
 

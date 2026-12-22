@@ -71,6 +71,7 @@ object TileAppearanceHelper {
             iconBgColor = source.iconBgColor,
             tileBgColor = source.tileBgColor,
             labelColor = source.labelColor,
+            showIcon = source.showIcon,
             showTitle = source.showTitle,
             showSubtitle = source.showSubtitle,
             tileCornerRadiusDp = source.tileCornerRadiusDp,
@@ -102,6 +103,8 @@ object TileAppearanceHelper {
         }
 
         if (iconContainer == null) return
+        iconContainer.visibility = if (config.showIcon) View.VISIBLE else View.GONE
+        if (!config.showIcon) return
 
         val hasCustomIconRadius = config.iconCornerRadiusDp >= 0
         val hasCustomIconBg = config.iconBgColor != Color.TRANSPARENT

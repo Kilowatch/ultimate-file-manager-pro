@@ -33,6 +33,10 @@ class OnboardingViewDensityActivity : BaseOnboardingStepActivity() {
     private var badgeModernSelected: TextView? = null
     private var txtModernSub: TextView? = null
 
+    private var cardCanvas: MaterialCardView? = null
+    private var badgeCanvasSelected: TextView? = null
+    private var txtCanvasSub: TextView? = null
+
     private lateinit var cardList: MaterialCardView
     private lateinit var badgeListSelected: TextView
     private lateinit var txtListSub: TextView
@@ -58,6 +62,7 @@ class OnboardingViewDensityActivity : BaseOnboardingStepActivity() {
 
     // Preview containers
     private var previewModernContainer: View? = null
+    private var previewCanvasContainer: View? = null
     private lateinit var previewListContainer: View
     private lateinit var previewGridContainer: View
     private lateinit var previewGridRow3: View
@@ -87,6 +92,10 @@ class OnboardingViewDensityActivity : BaseOnboardingStepActivity() {
         badgeModernSelected = findViewById(R.id.badgeModernSelected)
         txtModernSub = findViewById(R.id.txtModernSub)
 
+        cardCanvas = findViewById(R.id.cardOptionCanvas)
+        badgeCanvasSelected = findViewById(R.id.badgeCanvasSelected)
+        txtCanvasSub = findViewById(R.id.txtCanvasSub)
+
         cardList = findViewById(R.id.cardOptionList)
         badgeListSelected = findViewById(R.id.badgeListSelected)
         txtListSub = findViewById(R.id.txtListSub)
@@ -114,6 +123,7 @@ class OnboardingViewDensityActivity : BaseOnboardingStepActivity() {
 
         // Preview containers
         previewModernContainer = findViewById(R.id.previewModernContainer)
+        previewCanvasContainer = findViewById(R.id.previewCanvasContainer)
         previewListContainer = findViewById(R.id.previewListContainer)
         previewGridContainer = findViewById(R.id.previewGridContainer)
         previewGridRow3 = findViewById(R.id.previewGridRow3)
@@ -152,6 +162,7 @@ class OnboardingViewDensityActivity : BaseOnboardingStepActivity() {
 
         // Listeners for View Mode Cards
         cardModern?.setOnClickListener { selectMode(ViewMode.MODERN_CATEGORIZED) }
+        cardCanvas?.setOnClickListener { selectMode(ViewMode.CUSTOM_CANVAS) }
         cardList.setOnClickListener { selectMode(ViewMode.LIST) }
         cardGrid.setOnClickListener { selectMode(ViewMode.GRID) }
 
@@ -215,6 +226,7 @@ class OnboardingViewDensityActivity : BaseOnboardingStepActivity() {
 
         // 1. Update View Mode cards
         val isModern = (selectedMode == ViewMode.MODERN_CATEGORIZED)
+        val isCanvas = (selectedMode == ViewMode.CUSTOM_CANVAS)
         val isList = (selectedMode == ViewMode.LIST)
         val isGrid = (selectedMode == ViewMode.GRID)
 
@@ -222,6 +234,11 @@ class OnboardingViewDensityActivity : BaseOnboardingStepActivity() {
         cardModern?.strokeColor = if (isModern) activeColor else inactiveStroke
         badgeModernSelected?.visibility = if (isModern) View.VISIBLE else View.GONE
         txtModernSub?.visibility = if (isModern) View.GONE else View.VISIBLE
+
+        cardCanvas?.strokeWidth = if (isCanvas) dpToPx(2) else dpToPx(1)
+        cardCanvas?.strokeColor = if (isCanvas) activeColor else inactiveStroke
+        badgeCanvasSelected?.visibility = if (isCanvas) View.VISIBLE else View.GONE
+        txtCanvasSub?.visibility = if (isCanvas) View.GONE else View.VISIBLE
 
         if (isTv) {
             applyCardSelectionStroke(cardList, isList)
@@ -282,11 +299,13 @@ class OnboardingViewDensityActivity : BaseOnboardingStepActivity() {
 
     private fun updatePreview() {
         val isModern = (selectedMode == ViewMode.MODERN_CATEGORIZED)
+        val isCanvas = (selectedMode == ViewMode.CUSTOM_CANVAS)
         val isList = (selectedMode == ViewMode.LIST)
         val isGrid = (selectedMode == ViewMode.GRID)
 
         // 1. Container visibility
         previewModernContainer?.visibility = if (isModern) View.VISIBLE else View.GONE
+        previewCanvasContainer?.visibility = if (isCanvas) View.VISIBLE else View.GONE
         previewListContainer.visibility = if (isList) View.VISIBLE else View.GONE
         previewGridContainer.visibility = if (isGrid) View.VISIBLE else View.GONE
 

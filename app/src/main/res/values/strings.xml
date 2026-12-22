@@ -1778,6 +1778,8 @@
 
     <!-- Tile Title, Subtitle & Corner Radius Customization -->
     <string name="tile_custom_title_subtitle_section">Title &amp; Subtitle</string>
+    <string name="tile_show_icon">Show Icon</string>
+    <string name="tile_visibility_at_least_one">At least one of Icon, Title, or Subtitle must stay visible.</string>
     <string name="tile_show_title">Show Title</string>
     <string name="tile_show_subtitle">Show Subtitle</string>
     <string name="tile_custom_title_label">Custom Title</string>
@@ -7622,6 +7624,135 @@
         <item quantity="one">%d audio file</item>
         <item quantity="other">%d audio files</item>
     </plurals>
+
+    <!-- Custom Canvas Home Screen (Mobile-Only) -->
+    <string name="view_mode_custom_canvas">Custom Canvas</string>
+    <string name="onboarding_canvas_short">Canvas</string>
+    <string name="onboarding_canvas_sub">Bento</string>
+    <string name="view_mode_custom_canvas_desc">Customizable bento grid with resizable cards, pinned files, wallpapers &amp; presets</string>
+    <string name="canvas_backup_label">Custom Canvas Layout &amp; Wallpaper</string>
+    <string name="canvas_edit_title">Customize Canvas</string>
+    <string name="canvas_done">Done</string>
+    <string name="canvas_undo">Undo</string>
+    <string name="canvas_redo">Redo</string>
+    <string name="canvas_add_card">Card</string>
+    <string name="canvas_wallpaper">Wallpaper</string>
+    <string name="canvas_style">Style</string>
+    <string name="canvas_presets">Presets</string>
+    <string name="canvas_share_layout">Share Layout</string>
+    <string name="canvas_remove_card">Remove card</string>
+    <string name="canvas_resize_card">Resize card</string>
+    <string name="canvas_drag_card">Move card</string>
+    <string name="canvas_pin_badge">Pinned File</string>
+    <string name="canvas_tap_to_link">Tap to link</string>
+    <string name="canvas_placeholder_missing">Item unavailable</string>
+    <string name="canvas_relink_title">Link Missing Item</string>
+    <string name="canvas_relink_folder">Choose Folder</string>
+    <string name="canvas_relink_file">Choose File</string>
+    <string name="canvas_relink_image">Choose Image</string>
+
+    <string name="canvas_card_pinned_folder">Pinned Folder</string>
+    <string name="canvas_card_pinned_folder_desc">Pin any folder as a glass card or photo cover</string>
+    <string name="canvas_card_pinned_file">Pinned File</string>
+    <string name="canvas_card_pinned_file_desc">Pin any file with icon or live preview thumbnail</string>
+    <string name="canvas_card_image_tile">Image / Polaroid Tile</string>
+    <string name="canvas_card_image_tile_desc">Display a photo tile or tilted Polaroid frame</string>
+    <string name="canvas_card_storage_bar">Storage Analyzer Bar</string>
+    <string name="canvas_card_storage_bar_desc">Shows storage capacity and category breakdown</string>
+    <string name="canvas_card_main_menu_tiles">Main Menu Tiles</string>
+    <string name="canvas_search_tiles_hint">Search tiles…</string>
+    <string name="canvas_add_card_title">Add Card</string>
+    <string name="canvas_card_limit_reached">Maximum of %d cards reached</string>
+
+    <string name="canvas_wallpaper_title">Wallpaper</string>
+    <string name="canvas_wp_theme_default">Theme Default</string>
+    <string name="canvas_wp_builtin">Curated Wallpapers</string>
+    <string name="canvas_wp_gallery">Gallery Image</string>
+    <string name="canvas_wp_solid_gradient">Solid / Gradient</string>
+    <string name="canvas_wp_system">Device Wallpaper</string>
+    <string name="canvas_wp_system_unavailable">Could not read device wallpaper. Using theme background.</string>
+    <string name="canvas_wp_blur">Blur</string>
+    <string name="canvas_wp_dim">Dim</string>
+    <string name="canvas_wp_tile_opacity">Tile Opacity</string>
+    <string name="canvas_wp_reset_tile_opacity">Reset to default</string>
+    <string name="canvas_wp_apply_globally">Apply across all screens</string>
+    <string name="canvas_wp_name_alpine_mist">Alpine Mist</string>
+    <string name="canvas_wp_name_aurora_night">Aurora Night</string>
+    <string name="canvas_wp_name_deep_slate">Deep Slate</string>
+    <string name="canvas_wp_name_obsidian_blue">Obsidian Blue</string>
+    <string name="canvas_wp_name_warm_dusk">Warm Dusk</string>
+    <string name="canvas_wp_name_forest_shadow">Forest Shadow</string>
+    <string name="canvas_wp_pick_failed">Could not load the selected image</string>
+    <string name="canvas_wp_fallback_notice">Custom wallpaper missing. Reverted to theme background.</string>
+
+    <string name="canvas_style_title">Canvas Style</string>
+    <string name="canvas_style_card_title">Card Style</string>
+    <string name="canvas_style_opacity">Glass Opacity</string>
+    <string name="canvas_style_blur">Frosted Blur</string>
+    <string name="canvas_style_corner_radius">Corner Radius</string>
+    <string name="canvas_style_border">Show Card Borders</string>
+    <string name="canvas_style_center_content">Center icon &amp; text</string>
+    <string name="canvas_style_border_opacity">Border Intensity</string>
+    <string name="canvas_style_contrast">Text Contrast</string>
+    <string name="canvas_contrast_auto">Auto</string>
+    <string name="canvas_contrast_light">Light Text</string>
+    <string name="canvas_contrast_dark">Dark Text</string>
+    <string name="canvas_frame_style">Frame Style</string>
+    <string name="canvas_frame_glass">Glass</string>
+    <string name="canvas_frame_photo">Photo Cover</string>
+    <string name="canvas_frame_polaroid">Polaroid</string>
+    <string name="canvas_polaroid_tilt">Polaroid Tilt</string>
+    <string name="canvas_choose_cover">Choose Cover Image</string>
+    <string name="canvas_card_label_hint">Card label</string>
+    <string name="canvas_reset_global_style">Reset to Global Style</string>
+    <string name="canvas_apply">Apply</string>
+    <string name="canvas_cancel">Cancel</string>
+
+    <string name="canvas_presets_title">Layout Presets</string>
+    <string name="canvas_preset_export">Export Layout (.ufmcanvas)</string>
+    <string name="canvas_preset_import">Import Layout (.ufmcanvas)</string>
+    <string name="canvas_preset_include_wallpaper">Include wallpaper image</string>
+    <string name="canvas_preset_privacy_note">Vault paths, encrypted files (.ufmenc), SAF URIs, and network/cloud credentials are never exported.</string>
+    <string name="canvas_preset_exported">Layout preset exported</string>
+    <string name="canvas_preset_exported_redacted">Layout exported (%d private items redacted)</string>
+    <string name="canvas_preset_export_failed">Failed to export layout preset</string>
+    <string name="canvas_preset_import_failed">Invalid or unsupported layout preset file</string>
+    <string name="canvas_preset_preview_title">Import Layout Preview</string>
+    <string name="canvas_preset_preview_cards">%1$d cards (%2$d will need relinking)</string>
+    <string name="canvas_preset_preview_wallpaper_yes">Includes custom wallpaper</string>
+    <string name="canvas_preset_preview_wallpaper_no">Uses theme/built-in wallpaper</string>
+    <string name="canvas_preset_preview_redacted">%d private items were omitted by the creator</string>
+    <string name="canvas_preset_applied">Layout preset applied</string>
+    <string name="canvas_preset_undo_restore">Undo</string>
+    <string name="canvas_reset_default">Reset to Default Layout</string>
+    <string name="canvas_reset_confirm_title">Reset Custom Canvas?</string>
+    <string name="canvas_reset_confirm_msg">This replaces your current layout with the starter layout. You can tap Undo right after.</string>
+
+    <string name="canvas_storage_used_of">%1$s / %2$s</string>
+    <string name="canvas_storage_free_pct">(%d%% free)</string>
+    <string name="canvas_storage_cat_videos">Videos</string>
+    <string name="canvas_storage_cat_docs">Docs</string>
+    <string name="canvas_storage_cat_audio">Audio</string>
+    <string name="canvas_storage_cat_images">Images</string>
+    <string name="canvas_storage_cat_apks">APKs</string>
+    <string name="canvas_storage_cat_other">Other</string>
+
+    <string name="icon_canvas_view_mode">Custom Canvas</string>
+    <string name="icon_canvas_edit">Canvas Edit</string>
+    <string name="icon_canvas_wallpaper">Canvas Wallpaper</string>
+    <string name="icon_canvas_style">Canvas Style</string>
+    <string name="icon_canvas_presets">Canvas Presets</string>
+    <string name="icon_canvas_pin">Canvas Pin</string>
+    <string name="canvas_image_desc">Canvas tile image</string>
+    <string name="canvas_card_size_badge">%1$d×%2$d</string>
+    <string name="canvas_resizing_badge">Resizing · %1$d×%2$d</string>
+    <string name="canvas_edit_tile">Edit</string>
+    <string name="canvas_folder_items_size">%1$d items · %2$s</string>
+    <string name="canvas_no_results">No matching tiles</string>
+    <string name="canvas_default_internal_storage">Internal Storage</string>
+    <string name="canvas_default_polaroid_caption">Moodboard</string>
+    <string name="canvas_permission_needed">Storage permission is needed to open this item</string>
+    <string name="canvas_open_failed">Could not open this item</string>
 </resources>
 
 

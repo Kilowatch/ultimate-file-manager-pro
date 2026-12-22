@@ -4995,6 +4995,12 @@ UFMカラーコード
     <string name="tile_custom_title_subtitle_section">
 タイトルとサブタイトル
 </string>
+    <string name="tile_show_icon">
+アイコンを表示
+</string>
+    <string name="tile_visibility_at_least_one">
+アイコン、タイトル、またはサブタイトルの少なくとも 1 つが表示されたままでなければなりません。
+</string>
     <string name="tile_show_title">
 タイトルを表示
 </string>
@@ -21544,6 +21550,357 @@ MD5 チェックサム: %1$s
         <item quantity="one">%d audio file</item>
         <item quantity="other">%d audio files</item>
     </plurals>
+
+    <!-- Custom Canvas Home Screen (Mobile-Only) -->
+    <string name="view_mode_custom_canvas">
+カスタムキャンバス
+</string>
+    <string name="onboarding_canvas_short">
+キャンバス
+</string>
+    <string name="onboarding_canvas_sub">
+お弁当
+</string>
+    <string name="view_mode_custom_canvas_desc">
+サイズ変更可能なカード、固定ファイル、壁紙、プリセットを備えたカスタマイズ可能な弁当グリッド
+</string>
+    <string name="canvas_backup_label">
+カスタムキャンバスレイアウトと壁紙
+</string>
+    <string name="canvas_edit_title">
+キャンバスのカスタマイズ
+</string>
+    <string name="canvas_done">
+終わり
+</string>
+    <string name="canvas_undo">
+元に戻す
+</string>
+    <string name="canvas_redo">
+やり直し
+</string>
+    <string name="canvas_add_card">
+カード
+</string>
+    <string name="canvas_wallpaper">
+壁紙
+</string>
+    <string name="canvas_style">
+スタイル
+</string>
+    <string name="canvas_presets">
+プリセット
+</string>
+    <string name="canvas_share_layout">
+レイアウトを共有する
+</string>
+    <string name="canvas_remove_card">
+カードを取り外す
+</string>
+    <string name="canvas_resize_card">
+カードのサイズ変更
+</string>
+    <string name="canvas_drag_card">
+カードを移動する
+</string>
+    <string name="canvas_pin_badge">
+固定されたファイル
+</string>
+    <string name="canvas_tap_to_link">
+タップしてリンクする
+</string>
+    <string name="canvas_placeholder_missing">
+アイテムが利用できません
+</string>
+    <string name="canvas_relink_title">
+リンクが欠落している項目
+</string>
+    <string name="canvas_relink_folder">
+フォルダーの選択
+</string>
+    <string name="canvas_relink_file">
+ファイルを選択
+</string>
+    <string name="canvas_relink_image">
+画像の選択
+</string>
+
+    <string name="canvas_card_pinned_folder">
+固定フォルダー
+</string>
+    <string name="canvas_card_pinned_folder_desc">
+任意のフォルダーをガラス カードまたは写真カバーとしてピン留めします
+</string>
+    <string name="canvas_card_pinned_file">
+固定されたファイル
+</string>
+    <string name="canvas_card_pinned_file_desc">
+アイコンまたはライブ プレビューのサムネイルを使用してファイルを固定します
+</string>
+    <string name="canvas_card_image_tile">
+画像 / ポラロイド タイル
+</string>
+    <string name="canvas_card_image_tile_desc">
+写真タイルまたは傾いたポラロイド フレームを表示します
+</string>
+    <string name="canvas_card_storage_bar">
+ストレージ アナライザー バー
+</string>
+    <string name="canvas_card_storage_bar_desc">
+ストレージ容量とカテゴリの内訳を表示します
+</string>
+    <string name="canvas_card_main_menu_tiles">
+メインメニュータイル
+</string>
+    <string name="canvas_search_tiles_hint">
+タイルを検索…
+</string>
+    <string name="canvas_add_card_title">
+カードを追加
+</string>
+    <string name="canvas_card_limit_reached">
+最大 %d 枚のカードに達しました
+</string>
+
+    <string name="canvas_wallpaper_title">
+壁紙
+</string>
+    <string name="canvas_wp_theme_default">
+テーマのデフォルト
+</string>
+    <string name="canvas_wp_builtin">
+厳選された壁紙
+</string>
+    <string name="canvas_wp_gallery">
+ギャラリー画像
+</string>
+    <string name="canvas_wp_solid_gradient">
+ソリッド/グラデーション
+</string>
+    <string name="canvas_wp_system">
+デバイスの壁紙
+</string>
+    <string name="canvas_wp_system_unavailable">
+デバイスの壁紙を読み取れませんでした。テーマの背景を使用します。
+</string>
+    <string name="canvas_wp_blur">
+ぼかし
+</string>
+    <string name="canvas_wp_dim">
+薄暗い
+</string>
+    <string name="canvas_wp_tile_opacity">
+タイルの不透明度
+</string>
+    <string name="canvas_wp_reset_tile_opacity">
+デフォルトにリセットする
+</string>
+    <string name="canvas_wp_apply_globally">
+すべての画面に適用
+</string>
+    <string name="canvas_wp_name_alpine_mist">
+アルパインミスト
+</string>
+    <string name="canvas_wp_name_aurora_night">
+オーロラナイト
+</string>
+    <string name="canvas_wp_name_deep_slate">
+ディープスレート
+</string>
+    <string name="canvas_wp_name_obsidian_blue">
+オブシディアンブルー
+</string>
+    <string name="canvas_wp_name_warm_dusk">
+暖かい夕暮れ
+</string>
+    <string name="canvas_wp_name_forest_shadow">
+森の影
+</string>
+    <string name="canvas_wp_pick_failed">
+選択した画像を読み込めませんでした
+</string>
+    <string name="canvas_wp_fallback_notice">
+カスタム壁紙がありません。テーマの背景に戻りました。
+</string>
+
+    <string name="canvas_style_title">
+キャンバススタイル
+</string>
+    <string name="canvas_style_card_title">
+カードスタイル
+</string>
+    <string name="canvas_style_opacity">
+ガラスの不透明度
+</string>
+    <string name="canvas_style_blur">
+つや消しブラー
+</string>
+    <string name="canvas_style_corner_radius">
+コーナー半径
+</string>
+    <string name="canvas_style_border">
+カードの枠線を表示
+</string>
+    <string name="canvas_style_center_content">
+中央のアイコンとテキスト
+</string>
+    <string name="canvas_style_border_opacity">
+境界強度
+</string>
+    <string name="canvas_style_contrast">
+テキストのコントラスト
+</string>
+    <string name="canvas_contrast_auto">Auto</string>
+    <string name="canvas_contrast_light">
+ライトテキスト
+</string>
+    <string name="canvas_contrast_dark">
+ダークテキスト
+</string>
+    <string name="canvas_frame_style">
+フレームスタイル
+</string>
+    <string name="canvas_frame_glass">
+ガラス
+</string>
+    <string name="canvas_frame_photo">
+写真のカバー
+</string>
+    <string name="canvas_frame_polaroid">
+ポラロイド
+</string>
+    <string name="canvas_polaroid_tilt">
+ポラロイドのチルト
+</string>
+    <string name="canvas_choose_cover">
+カバー画像を選択してください
+</string>
+    <string name="canvas_card_label_hint">
+カードラベル
+</string>
+    <string name="canvas_reset_global_style">
+グローバルスタイルにリセット
+</string>
+    <string name="canvas_apply">
+適用する
+</string>
+    <string name="canvas_cancel">
+キャンセル
+</string>
+
+    <string name="canvas_presets_title">
+レイアウトのプリセット
+</string>
+    <string name="canvas_preset_export">
+レイアウトのエクスポート (.ufmcanvas)
+</string>
+    <string name="canvas_preset_import">
+レイアウトのインポート (.ufmcanvas)
+</string>
+    <string name="canvas_preset_include_wallpaper">
+壁紙画像を含める
+</string>
+    <string name="canvas_preset_privacy_note">
+ボールト パス、暗号化ファイル (.ufmenc)、SAF URI、およびネットワーク/クラウド認証情報はエクスポートされません。
+</string>
+    <string name="canvas_preset_exported">
+レイアウトプリセットがエクスポートされました
+</string>
+    <string name="canvas_preset_exported_redacted">
+レイアウトがエクスポートされました (%d 個のプライベート アイテムが編集されました)
+</string>
+    <string name="canvas_preset_export_failed">
+レイアウト プリセットのエクスポートに失敗しました
+</string>
+    <string name="canvas_preset_import_failed">
+無効またはサポートされていないレイアウト プリセット ファイル
+</string>
+    <string name="canvas_preset_preview_title">
+レイアウトプレビューのインポート
+</string>
+    <string name="canvas_preset_preview_cards">
+%1$d カード (%2$d は再リンクする必要があります)
+</string>
+    <string name="canvas_preset_preview_wallpaper_yes">
+カスタム壁紙が含まれています
+</string>
+    <string name="canvas_preset_preview_wallpaper_no">
+テーマ/組み込みの壁紙を使用します
+</string>
+    <string name="canvas_preset_preview_redacted">
+%d 個のプライベート アイテムが作成者によって省略されました
+</string>
+    <string name="canvas_preset_applied">
+レイアウトプリセットが適用されました
+</string>
+    <string name="canvas_preset_undo_restore">
+元に戻す
+</string>
+    <string name="canvas_reset_default">
+デフォルトのレイアウトにリセット
+</string>
+    <string name="canvas_reset_confirm_title">
+カスタムキャンバスをリセットしますか?
+</string>
+    <string name="canvas_reset_confirm_msg">
+これにより、現在のレイアウトがスターター レイアウトに置き換えられます。直後に「元に戻す」をタップできます。
+</string>
+
+    <string name="canvas_storage_used_of">%1$s / %2$s</string>
+    <string name="canvas_storage_free_pct">
+(%d%% 無料)
+</string>
+    <string name="canvas_storage_cat_videos">
+動画
+</string>
+    <string name="canvas_storage_cat_docs">
+ドキュメント
+</string>
+    <string name="canvas_storage_cat_audio">Audio</string>
+    <string name="canvas_storage_cat_images">
+画像
+</string>
+    <string name="canvas_storage_cat_apks">
+APK
+</string>
+    <string name="canvas_storage_cat_other">
+他の
+</string>
+
+    <string name="icon_canvas_view_mode">Custom Canvas</string>
+    <string name="icon_canvas_edit">Canvas Edit</string>
+    <string name="icon_canvas_wallpaper">Canvas Wallpaper</string>
+    <string name="icon_canvas_style">Canvas Style</string>
+    <string name="icon_canvas_presets">Canvas Presets</string>
+    <string name="icon_canvas_pin">Canvas Pin</string>
+    <string name="canvas_image_desc">
+キャンバスタイル画像
+</string>
+    <string name="canvas_card_size_badge">%1$d×%2$d</string>
+    <string name="canvas_resizing_badge">
+サイズ変更 · %1$d×%2$d
+</string>
+    <string name="canvas_edit_tile">
+編集
+</string>
+    <string name="canvas_folder_items_size">
+%1$d アイテム · %2$s
+</string>
+    <string name="canvas_no_results">
+一致するタイルがありません
+</string>
+    <string name="canvas_default_internal_storage">
+内部ストレージ
+</string>
+    <string name="canvas_default_polaroid_caption">
+ムードボード
+</string>
+    <string name="canvas_permission_needed">
+このアイテムを開くにはストレージ権限が必要です
+</string>
+    <string name="canvas_open_failed">
+このアイテムを開けませんでした
+</string>
 </resources>
 
 

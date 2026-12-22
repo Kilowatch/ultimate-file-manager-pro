@@ -4995,6 +4995,12 @@ NFSv4
     <string name="tile_custom_title_subtitle_section">
 العنوان والعنوان الفرعي
 </string>
+    <string name="tile_show_icon">
+إظهار الأيقونة
+</string>
+    <string name="tile_visibility_at_least_one">
+يجب أن يظل رمز واحد على الأقل أو عنوان أو عنوان فرعي مرئيًا.
+</string>
     <string name="tile_show_title">
 إظهار العنوان
 </string>
@@ -21545,6 +21551,357 @@ LRC
         <item quantity="one">%d audio file</item>
         <item quantity="other">%d audio files</item>
     </plurals>
+
+    <!-- Custom Canvas Home Screen (Mobile-Only) -->
+    <string name="view_mode_custom_canvas">
+قماش مخصص
+</string>
+    <string name="onboarding_canvas_short">
+قماش
+</string>
+    <string name="onboarding_canvas_sub">
+بينتو
+</string>
+    <string name="view_mode_custom_canvas_desc">
+شبكة بينتو قابلة للتخصيص مع بطاقات يمكن تغيير حجمها، وملفات مثبتة، وخلفيات، وإعدادات مسبقة
+</string>
+    <string name="canvas_backup_label">
+تخطيط قماش مخصص وورق الحائط
+</string>
+    <string name="canvas_edit_title">
+تخصيص قماش
+</string>
+    <string name="canvas_done">
+منتهي
+</string>
+    <string name="canvas_undo">
+تراجع
+</string>
+    <string name="canvas_redo">
+إعادة
+</string>
+    <string name="canvas_add_card">
+بطاقة
+</string>
+    <string name="canvas_wallpaper">
+ورق جدران
+</string>
+    <string name="canvas_style">
+أسلوب
+</string>
+    <string name="canvas_presets">
+الإعدادات المسبقة
+</string>
+    <string name="canvas_share_layout">
+مشاركة التخطيط
+</string>
+    <string name="canvas_remove_card">
+قم بإزالة البطاقة
+</string>
+    <string name="canvas_resize_card">
+تغيير حجم البطاقة
+</string>
+    <string name="canvas_drag_card">
+نقل البطاقة
+</string>
+    <string name="canvas_pin_badge">
+الملف المثبت
+</string>
+    <string name="canvas_tap_to_link">
+انقر للربط
+</string>
+    <string name="canvas_placeholder_missing">
+العنصر غير متاح
+</string>
+    <string name="canvas_relink_title">
+ربط العنصر المفقود
+</string>
+    <string name="canvas_relink_folder">
+اختر المجلد
+</string>
+    <string name="canvas_relink_file">
+اختر ملف
+</string>
+    <string name="canvas_relink_image">
+اختر الصورة
+</string>
+
+    <string name="canvas_card_pinned_folder">
+المجلد المثبت
+</string>
+    <string name="canvas_card_pinned_folder_desc">
+قم بتثبيت أي مجلد كبطاقة زجاجية أو غلاف للصور
+</string>
+    <string name="canvas_card_pinned_file">
+الملف المثبت
+</string>
+    <string name="canvas_card_pinned_file_desc">
+قم بتثبيت أي ملف باستخدام أيقونة أو صورة مصغرة للمعاينة المباشرة
+</string>
+    <string name="canvas_card_image_tile">
+الصورة / بلاط بولارويد
+</string>
+    <string name="canvas_card_image_tile_desc">
+عرض بلاط الصورة أو إطار بولارويد مائل
+</string>
+    <string name="canvas_card_storage_bar">
+شريط محلل التخزين
+</string>
+    <string name="canvas_card_storage_bar_desc">
+يظهر سعة التخزين وتقسيم الفئة
+</string>
+    <string name="canvas_card_main_menu_tiles">
+بلاط القائمة الرئيسية
+</string>
+    <string name="canvas_search_tiles_hint">
+بحث في البلاط...
+</string>
+    <string name="canvas_add_card_title">
+أضف بطاقة
+</string>
+    <string name="canvas_card_limit_reached">
+تم الوصول إلى الحد الأقصى لعدد %d من البطاقات
+</string>
+
+    <string name="canvas_wallpaper_title">
+ورق جدران
+</string>
+    <string name="canvas_wp_theme_default">
+الموضوع الافتراضي
+</string>
+    <string name="canvas_wp_builtin">
+خلفيات منسقة
+</string>
+    <string name="canvas_wp_gallery">
+معرض الصور
+</string>
+    <string name="canvas_wp_solid_gradient">
+الصلبة / التدرج
+</string>
+    <string name="canvas_wp_system">
+خلفية الجهاز
+</string>
+    <string name="canvas_wp_system_unavailable">
+لا يمكن قراءة خلفية الجهاز. استخدام خلفية الموضوع.
+</string>
+    <string name="canvas_wp_blur">
+طمس
+</string>
+    <string name="canvas_wp_dim">
+خافت
+</string>
+    <string name="canvas_wp_tile_opacity">
+عتامة البلاط
+</string>
+    <string name="canvas_wp_reset_tile_opacity">
+إعادة التعيين إلى الوضع الافتراضي
+</string>
+    <string name="canvas_wp_apply_globally">
+تنطبق على جميع الشاشات
+</string>
+    <string name="canvas_wp_name_alpine_mist">
+ضباب جبال الألب
+</string>
+    <string name="canvas_wp_name_aurora_night">
+ليلة أورورا
+</string>
+    <string name="canvas_wp_name_deep_slate">
+لائحة عميقة
+</string>
+    <string name="canvas_wp_name_obsidian_blue">
+سبج الأزرق
+</string>
+    <string name="canvas_wp_name_warm_dusk">
+الغسق الدافئ
+</string>
+    <string name="canvas_wp_name_forest_shadow">
+ظل الغابة
+</string>
+    <string name="canvas_wp_pick_failed">
+تعذر تحميل الصورة المحددة
+</string>
+    <string name="canvas_wp_fallback_notice">
+الخلفية المخصصة مفقودة. تم الرجوع إلى خلفية الموضوع.
+</string>
+
+    <string name="canvas_style_title">
+نمط القماش
+</string>
+    <string name="canvas_style_card_title">
+نمط البطاقة
+</string>
+    <string name="canvas_style_opacity">
+عتامة الزجاج
+</string>
+    <string name="canvas_style_blur">
+متجمد طمس
+</string>
+    <string name="canvas_style_corner_radius">
+شعاع الزاوية
+</string>
+    <string name="canvas_style_border">
+إظهار حدود البطاقة
+</string>
+    <string name="canvas_style_center_content">
+رمز المركز والنص
+</string>
+    <string name="canvas_style_border_opacity">
+شدة الحدود
+</string>
+    <string name="canvas_style_contrast">
+تباين النص
+</string>
+    <string name="canvas_contrast_auto">Auto</string>
+    <string name="canvas_contrast_light">
+نص خفيف
+</string>
+    <string name="canvas_contrast_dark">
+نص مظلم
+</string>
+    <string name="canvas_frame_style">
+نمط الإطار
+</string>
+    <string name="canvas_frame_glass">
+زجاج
+</string>
+    <string name="canvas_frame_photo">
+غلاف الصورة
+</string>
+    <string name="canvas_frame_polaroid">
+بولارويد
+</string>
+    <string name="canvas_polaroid_tilt">
+بولارويد الميل
+</string>
+    <string name="canvas_choose_cover">
+اختر صورة الغلاف
+</string>
+    <string name="canvas_card_label_hint">
+تسمية البطاقة
+</string>
+    <string name="canvas_reset_global_style">
+إعادة التعيين إلى النمط العالمي
+</string>
+    <string name="canvas_apply">
+يتقدم
+</string>
+    <string name="canvas_cancel">
+يلغي
+</string>
+
+    <string name="canvas_presets_title">
+الإعدادات المسبقة للتخطيط
+</string>
+    <string name="canvas_preset_export">
+تخطيط التصدير (.ufmcanvas)
+</string>
+    <string name="canvas_preset_import">
+تخطيط الاستيراد (.ufmcanvas)
+</string>
+    <string name="canvas_preset_include_wallpaper">
+تضمين صورة خلفية
+</string>
+    <string name="canvas_preset_privacy_note">
+لا يتم تصدير مسارات Vault والملفات المشفرة (.ufmenc) ومعرفات URI لـ SAF وبيانات اعتماد الشبكة/السحابة مطلقًا.
+</string>
+    <string name="canvas_preset_exported">
+تم تصدير الإعداد المسبق للتخطيط
+</string>
+    <string name="canvas_preset_exported_redacted">
+تم تصدير التخطيط (%d تم تنقيح العناصر الخاصة)
+</string>
+    <string name="canvas_preset_export_failed">
+فشل تصدير التخطيط المسبق
+</string>
+    <string name="canvas_preset_import_failed">
+ملف الإعداد المسبق للتخطيط غير صالح أو غير مدعوم
+</string>
+    <string name="canvas_preset_preview_title">
+معاينة تخطيط الاستيراد
+</string>
+    <string name="canvas_preset_preview_cards">
+%1$d البطاقات (%2$d ستحتاج إلى إعادة الربط)
+</string>
+    <string name="canvas_preset_preview_wallpaper_yes">
+يتضمن ورق جدران مخصص
+</string>
+    <string name="canvas_preset_preview_wallpaper_no">
+يستخدم السمة/ورق الحائط المدمج
+</string>
+    <string name="canvas_preset_preview_redacted">
+%d تم حذف العناصر الخاصة بواسطة منشئ المحتوى
+</string>
+    <string name="canvas_preset_applied">
+تم تطبيق التخطيط المسبق
+</string>
+    <string name="canvas_preset_undo_restore">
+تراجع
+</string>
+    <string name="canvas_reset_default">
+إعادة التعيين إلى التخطيط الافتراضي
+</string>
+    <string name="canvas_reset_confirm_title">
+إعادة تعيين قماش مخصص؟
+</string>
+    <string name="canvas_reset_confirm_msg">
+يؤدي هذا إلى استبدال تخطيطك الحالي بالتخطيط المبدئي. يمكنك النقر على تراجع مباشرة بعد ذلك.
+</string>
+
+    <string name="canvas_storage_used_of">%1$s / %2$s</string>
+    <string name="canvas_storage_free_pct">
+(%d%% مجاني)
+</string>
+    <string name="canvas_storage_cat_videos">
+فيديوهات
+</string>
+    <string name="canvas_storage_cat_docs">
+المستندات
+</string>
+    <string name="canvas_storage_cat_audio">Audio</string>
+    <string name="canvas_storage_cat_images">
+الصور
+</string>
+    <string name="canvas_storage_cat_apks">
+ملفات APK
+</string>
+    <string name="canvas_storage_cat_other">
+آخر
+</string>
+
+    <string name="icon_canvas_view_mode">Custom Canvas</string>
+    <string name="icon_canvas_edit">Canvas Edit</string>
+    <string name="icon_canvas_wallpaper">Canvas Wallpaper</string>
+    <string name="icon_canvas_style">Canvas Style</string>
+    <string name="icon_canvas_presets">Canvas Presets</string>
+    <string name="icon_canvas_pin">Canvas Pin</string>
+    <string name="canvas_image_desc">
+صورة بلاط قماش
+</string>
+    <string name="canvas_card_size_badge">%1$d×%2$d</string>
+    <string name="canvas_resizing_badge">
+تغيير الحجم · %1$d×%2$d
+</string>
+    <string name="canvas_edit_tile">
+يحرر
+</string>
+    <string name="canvas_folder_items_size">
+%1$d العناصر · %2$s
+</string>
+    <string name="canvas_no_results">
+لا يوجد بلاط مطابق
+</string>
+    <string name="canvas_default_internal_storage">
+التخزين الداخلي
+</string>
+    <string name="canvas_default_polaroid_caption">
+لوحة المزاج
+</string>
+    <string name="canvas_permission_needed">
+هناك حاجة إلى إذن التخزين لفتح هذا العنصر
+</string>
+    <string name="canvas_open_failed">
+لا يمكن فتح هذا العنصر
+</string>
 </resources>
 
 

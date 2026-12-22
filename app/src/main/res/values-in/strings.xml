@@ -4995,6 +4995,12 @@ Ikon ditetapkan.
     <string name="tile_custom_title_subtitle_section">
 Judul &amp; Subjudul
 </string>
+    <string name="tile_show_icon">
+Tampilkan Ikon
+</string>
+    <string name="tile_visibility_at_least_one">
+Setidaknya salah satu Ikon, Judul, atau Subjudul harus tetap terlihat.
+</string>
     <string name="tile_show_title">
 Tampilkan Judul
 </string>
@@ -21543,6 +21549,357 @@ Tidak ada aplikasi yang tersedia untuk membagikan file ini
         <item quantity="one">%d audio file</item>
         <item quantity="other">%d audio files</item>
     </plurals>
+
+    <!-- Custom Canvas Home Screen (Mobile-Only) -->
+    <string name="view_mode_custom_canvas">
+Kanvas Kustom
+</string>
+    <string name="onboarding_canvas_short">
+Kanvas
+</string>
+    <string name="onboarding_canvas_sub">
+Bento
+</string>
+    <string name="view_mode_custom_canvas_desc">
+Kotak bento yang dapat disesuaikan dengan kartu yang dapat diubah ukurannya, file yang disematkan, wallpaper &amp; preset
+</string>
+    <string name="canvas_backup_label">
+Tata Letak &amp; Wallpaper Kanvas Kustom
+</string>
+    <string name="canvas_edit_title">
+Sesuaikan Kanvas
+</string>
+    <string name="canvas_done">
+Selesai
+</string>
+    <string name="canvas_undo">
+Membuka
+</string>
+    <string name="canvas_redo">
+Mengulangi
+</string>
+    <string name="canvas_add_card">
+Kartu
+</string>
+    <string name="canvas_wallpaper">
+kertas dinding
+</string>
+    <string name="canvas_style">
+Gaya
+</string>
+    <string name="canvas_presets">
+Preset
+</string>
+    <string name="canvas_share_layout">
+Bagikan Tata Letak
+</string>
+    <string name="canvas_remove_card">
+Hapus kartu
+</string>
+    <string name="canvas_resize_card">
+Ubah ukuran kartu
+</string>
+    <string name="canvas_drag_card">
+Pindahkan kartu
+</string>
+    <string name="canvas_pin_badge">
+File yang Disematkan
+</string>
+    <string name="canvas_tap_to_link">
+Ketuk untuk menautkan
+</string>
+    <string name="canvas_placeholder_missing">
+Barang tidak tersedia
+</string>
+    <string name="canvas_relink_title">
+Tautan Item Hilang
+</string>
+    <string name="canvas_relink_folder">
+Pilih Folder
+</string>
+    <string name="canvas_relink_file">
+Pilih File
+</string>
+    <string name="canvas_relink_image">
+Pilih Gambar
+</string>
+
+    <string name="canvas_card_pinned_folder">
+Folder yang Disematkan
+</string>
+    <string name="canvas_card_pinned_folder_desc">
+Sematkan folder apa pun sebagai kartu kaca atau sampul foto
+</string>
+    <string name="canvas_card_pinned_file">
+File yang Disematkan
+</string>
+    <string name="canvas_card_pinned_file_desc">
+Sematkan file apa pun dengan ikon atau thumbnail pratinjau langsung
+</string>
+    <string name="canvas_card_image_tile">
+Gambar / Ubin Polaroid
+</string>
+    <string name="canvas_card_image_tile_desc">
+Tampilkan ubin foto atau bingkai Polaroid miring
+</string>
+    <string name="canvas_card_storage_bar">
+Bilah Penganalisis Penyimpanan
+</string>
+    <string name="canvas_card_storage_bar_desc">
+Menunjukkan kapasitas penyimpanan dan rincian kategori
+</string>
+    <string name="canvas_card_main_menu_tiles">
+Ubin Menu Utama
+</string>
+    <string name="canvas_search_tiles_hint">
+Ubin pencarian…
+</string>
+    <string name="canvas_add_card_title">
+Tambahkan Kartu
+</string>
+    <string name="canvas_card_limit_reached">
+Maksimal %d kartu tercapai
+</string>
+
+    <string name="canvas_wallpaper_title">
+kertas dinding
+</string>
+    <string name="canvas_wp_theme_default">
+Tema Bawaan
+</string>
+    <string name="canvas_wp_builtin">
+Wallpaper yang Dikurasi
+</string>
+    <string name="canvas_wp_gallery">
+Gambar Galeri
+</string>
+    <string name="canvas_wp_solid_gradient">
+Padat / Gradien
+</string>
+    <string name="canvas_wp_system">
+Wallpaper Perangkat
+</string>
+    <string name="canvas_wp_system_unavailable">
+Tidak dapat membaca wallpaper perangkat. Menggunakan latar belakang tema.
+</string>
+    <string name="canvas_wp_blur">
+Mengaburkan
+</string>
+    <string name="canvas_wp_dim">
+Redup
+</string>
+    <string name="canvas_wp_tile_opacity">
+Opasitas Ubin
+</string>
+    <string name="canvas_wp_reset_tile_opacity">
+Atur ulang ke default
+</string>
+    <string name="canvas_wp_apply_globally">
+Terapkan di semua layar
+</string>
+    <string name="canvas_wp_name_alpine_mist">
+Kabut Alpen
+</string>
+    <string name="canvas_wp_name_aurora_night">
+Malam Aurora
+</string>
+    <string name="canvas_wp_name_deep_slate">
+Batu Tulis Dalam
+</string>
+    <string name="canvas_wp_name_obsidian_blue">
+Biru Obsidian
+</string>
+    <string name="canvas_wp_name_warm_dusk">
+Senja yang Hangat
+</string>
+    <string name="canvas_wp_name_forest_shadow">
+Bayangan Hutan
+</string>
+    <string name="canvas_wp_pick_failed">
+Tidak dapat memuat gambar yang dipilih
+</string>
+    <string name="canvas_wp_fallback_notice">
+Wallpaper khusus tidak ada. Dikembalikan ke latar belakang tema.
+</string>
+
+    <string name="canvas_style_title">
+Gaya Kanvas
+</string>
+    <string name="canvas_style_card_title">
+Gaya Kartu
+</string>
+    <string name="canvas_style_opacity">
+Opasitas Kaca
+</string>
+    <string name="canvas_style_blur">
+Buram Buram
+</string>
+    <string name="canvas_style_corner_radius">
+Radius Sudut
+</string>
+    <string name="canvas_style_border">
+Tunjukkan Batas Kartu
+</string>
+    <string name="canvas_style_center_content">
+Ikon &amp; teks tengah
+</string>
+    <string name="canvas_style_border_opacity">
+Intensitas Perbatasan
+</string>
+    <string name="canvas_style_contrast">
+Kontras Teks
+</string>
+    <string name="canvas_contrast_auto">Auto</string>
+    <string name="canvas_contrast_light">
+Teks Ringan
+</string>
+    <string name="canvas_contrast_dark">
+Teks Gelap
+</string>
+    <string name="canvas_frame_style">
+Gaya Bingkai
+</string>
+    <string name="canvas_frame_glass">
+Kaca
+</string>
+    <string name="canvas_frame_photo">
+Sampul Foto
+</string>
+    <string name="canvas_frame_polaroid">
+Polaroid
+</string>
+    <string name="canvas_polaroid_tilt">
+Kemiringan Polaroid
+</string>
+    <string name="canvas_choose_cover">
+Pilih Gambar Sampul
+</string>
+    <string name="canvas_card_label_hint">
+Label kartu
+</string>
+    <string name="canvas_reset_global_style">
+Atur Ulang ke Gaya Global
+</string>
+    <string name="canvas_apply">
+Menerapkan
+</string>
+    <string name="canvas_cancel">
+Membatalkan
+</string>
+
+    <string name="canvas_presets_title">
+Preset Tata Letak
+</string>
+    <string name="canvas_preset_export">
+Ekspor Tata Letak (.ufmcanvas)
+</string>
+    <string name="canvas_preset_import">
+Impor Tata Letak (.ufmcanvas)
+</string>
+    <string name="canvas_preset_include_wallpaper">
+Sertakan gambar wallpaper
+</string>
+    <string name="canvas_preset_privacy_note">
+Jalur brankas, file terenkripsi (.ufmenc), URI SAF, dan kredensial jaringan/cloud tidak pernah diekspor.
+</string>
+    <string name="canvas_preset_exported">
+Prasetel tata letak diekspor
+</string>
+    <string name="canvas_preset_exported_redacted">
+Tata letak diekspor (%d item pribadi dihapus)
+</string>
+    <string name="canvas_preset_export_failed">
+Gagal mengekspor preset tata letak
+</string>
+    <string name="canvas_preset_import_failed">
+File preset tata letak tidak valid atau tidak didukung
+</string>
+    <string name="canvas_preset_preview_title">
+Impor Pratinjau Tata Letak
+</string>
+    <string name="canvas_preset_preview_cards">
+Kartu %1$d (%2$d perlu ditautkan ulang)
+</string>
+    <string name="canvas_preset_preview_wallpaper_yes">
+Termasuk wallpaper khusus
+</string>
+    <string name="canvas_preset_preview_wallpaper_no">
+Menggunakan tema/wallpaper bawaan
+</string>
+    <string name="canvas_preset_preview_redacted">
+%d item pribadi dihilangkan oleh pembuatnya
+</string>
+    <string name="canvas_preset_applied">
+Prasetel tata letak diterapkan
+</string>
+    <string name="canvas_preset_undo_restore">
+Membuka
+</string>
+    <string name="canvas_reset_default">
+Atur Ulang ke Tata Letak Default
+</string>
+    <string name="canvas_reset_confirm_title">
+Setel Ulang Kanvas Khusus?
+</string>
+    <string name="canvas_reset_confirm_msg">
+Ini menggantikan tata letak Anda saat ini dengan tata letak awal. Anda dapat mengetuk Undo setelahnya.
+</string>
+
+    <string name="canvas_storage_used_of">%1$s / %2$s</string>
+    <string name="canvas_storage_free_pct">
+(%d%% gratis)
+</string>
+    <string name="canvas_storage_cat_videos">
+Video
+</string>
+    <string name="canvas_storage_cat_docs">
+dokumen
+</string>
+    <string name="canvas_storage_cat_audio">Audio</string>
+    <string name="canvas_storage_cat_images">
+Gambar
+</string>
+    <string name="canvas_storage_cat_apks">
+APK
+</string>
+    <string name="canvas_storage_cat_other">
+Lainnya
+</string>
+
+    <string name="icon_canvas_view_mode">Custom Canvas</string>
+    <string name="icon_canvas_edit">Canvas Edit</string>
+    <string name="icon_canvas_wallpaper">Canvas Wallpaper</string>
+    <string name="icon_canvas_style">Canvas Style</string>
+    <string name="icon_canvas_presets">Canvas Presets</string>
+    <string name="icon_canvas_pin">Canvas Pin</string>
+    <string name="canvas_image_desc">
+Gambar ubin kanvas
+</string>
+    <string name="canvas_card_size_badge">%1$d×%2$d</string>
+    <string name="canvas_resizing_badge">
+Mengubah ukuran · %1$d×%2$d
+</string>
+    <string name="canvas_edit_tile">
+Sunting
+</string>
+    <string name="canvas_folder_items_size">
+%1$d item · %2$s
+</string>
+    <string name="canvas_no_results">
+Tidak ada ubin yang cocok
+</string>
+    <string name="canvas_default_internal_storage">
+Penyimpanan Internal
+</string>
+    <string name="canvas_default_polaroid_caption">
+papan suasana hati
+</string>
+    <string name="canvas_permission_needed">
+Izin penyimpanan diperlukan untuk membuka item ini
+</string>
+    <string name="canvas_open_failed">
+Tidak dapat membuka item ini
+</string>
 </resources>
 
 

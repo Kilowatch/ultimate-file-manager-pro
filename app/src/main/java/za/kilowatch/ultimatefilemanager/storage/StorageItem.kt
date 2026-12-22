@@ -154,6 +154,7 @@ data class TileColorConfig(
     val iconBgColor:        Int     = Color.TRANSPARENT,
     val tileBgColor:        Int     = Color.TRANSPARENT,
     val labelColor:         Int     = Color.TRANSPARENT,
+    val showIcon:           Boolean = true,
     val showTitle:          Boolean = true,
     val showSubtitle:       Boolean = true,
     val customTitle:        String  = "",
@@ -168,6 +169,7 @@ data class TileColorConfig(
             iconBgColor == Color.TRANSPARENT &&
             tileBgColor == Color.TRANSPARENT &&
             labelColor == Color.TRANSPARENT &&
+            showIcon &&
             showTitle &&
             showSubtitle &&
             customTitle.isBlank() &&
@@ -177,7 +179,8 @@ data class TileColorConfig(
 
     /** True when only legacy color properties differ from defaults (safe for v1 share codes). */
     val hasOnlyColorOverrides: Boolean
-        get() = showTitle &&
+        get() = showIcon &&
+            showTitle &&
             showSubtitle &&
             customTitle.isBlank() &&
             customSubtitle.isBlank() &&
@@ -192,6 +195,7 @@ data class TileColorConfig(
                 iconBgColor        = json.optInt("iconBg",       Color.TRANSPARENT),
                 tileBgColor        = json.optInt("tileBg",       Color.TRANSPARENT),
                 labelColor         = json.optInt("label",        Color.TRANSPARENT),
+                showIcon           = json.optBoolean("showIcon",     true),
                 showTitle          = json.optBoolean("showTitle",    true),
                 showSubtitle       = json.optBoolean("showSubtitle", true),
                 customTitle        = json.optString("customTitle",    "").trim()
@@ -217,6 +221,7 @@ data class TileColorConfig(
             put("iconBg",    iconBgColor)
             put("tileBg",    tileBgColor)
             put("label",     labelColor)
+            if (!showIcon)     put("showIcon", false)
             if (!showTitle)    put("showTitle", false)
             if (!showSubtitle) put("showSubtitle", false)
             if (customTitle.isNotBlank())    put("customTitle", customTitle.trim())

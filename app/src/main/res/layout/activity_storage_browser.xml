@@ -130,6 +130,38 @@
                 app:tint="@color/mobile_icon_tint"
                 android:visibility="gone" />
 
+            <!-- Custom Canvas Edit (pencil) button — visible only in CUSTOM_CANVAS mode -->
+            <ImageView
+                android:id="@+id/btnCanvasEdit"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="end"
+                android:layout_marginEnd="8dp"
+                android:padding="8dp"
+                android:src="@drawable/ic_canvas_edit"
+                android:contentDescription="@string/canvas_edit_title"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="@drawable/bg_btn_icon_frosted"
+                app:tint="@color/mobile_icon_tint"
+                android:visibility="gone" />
+
+            <!-- Custom Canvas Share Layout button — visible only in CUSTOM_CANVAS mode -->
+            <ImageView
+                android:id="@+id/btnCanvasShare"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="end"
+                android:layout_marginEnd="8dp"
+                android:padding="8dp"
+                android:src="@drawable/ic_share"
+                android:contentDescription="@string/canvas_share_layout"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="@drawable/bg_btn_icon_frosted"
+                app:tint="@color/mobile_icon_tint"
+                android:visibility="gone" />
+
             <!-- Edge Menu Button (Right) -->
             <ImageView
                 android:id="@+id/btnEdgeMenuRight"
@@ -424,6 +456,14 @@
             android:paddingBottom="@dimen/margin_xl"
             tools:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             tools:listitem="@layout/item_storage_card" />
+
+        <!-- Lazy-inflated mobile-only Custom Canvas container (reuses BlurTarget + floating dock) -->
+        <ViewStub
+            android:id="@+id/stubCustomCanvas"
+            android:inflatedId="@+id/customCanvasRoot"
+            android:layout="@layout/view_custom_canvas"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
 
     </eightbitlab.com.blurview.BlurTarget>
 

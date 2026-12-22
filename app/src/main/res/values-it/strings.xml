@@ -4973,6 +4973,12 @@ Insieme dell\'icona.
     <string name="tile_custom_title_subtitle_section">
 Titolo e sottotitolo
 </string>
+    <string name="tile_show_icon">
+Mostra icona
+</string>
+    <string name="tile_visibility_at_least_one">
+Almeno uno tra Icona, Titolo o Sottotitolo deve rimanere visibile.
+</string>
     <string name="tile_show_title">
 Mostra titolo
 </string>
@@ -21493,6 +21499,357 @@ Nessuna app disponibile per condividere questi file
         <item quantity="one">%d audio file</item>
         <item quantity="other">%d audio files</item>
     </plurals>
+
+    <!-- Custom Canvas Home Screen (Mobile-Only) -->
+    <string name="view_mode_custom_canvas">
+Tela personalizzata
+</string>
+    <string name="onboarding_canvas_short">
+Tela
+</string>
+    <string name="onboarding_canvas_sub">
+Bento
+</string>
+    <string name="view_mode_custom_canvas_desc">
+Griglia Bento personalizzabile con schede ridimensionabili, file aggiunti, sfondi e impostazioni predefinite
+</string>
+    <string name="canvas_backup_label">
+Layout e sfondo della tela personalizzati
+</string>
+    <string name="canvas_edit_title">
+Personalizza tela
+</string>
+    <string name="canvas_done">
+Fatto
+</string>
+    <string name="canvas_undo">
+Disfare
+</string>
+    <string name="canvas_redo">
+Rifare
+</string>
+    <string name="canvas_add_card">
+Carta
+</string>
+    <string name="canvas_wallpaper">
+Carta da parati
+</string>
+    <string name="canvas_style">
+Stile
+</string>
+    <string name="canvas_presets">
+Preimpostazioni
+</string>
+    <string name="canvas_share_layout">
+Condividi layout
+</string>
+    <string name="canvas_remove_card">
+Rimuovere la carta
+</string>
+    <string name="canvas_resize_card">
+Ridimensiona la carta
+</string>
+    <string name="canvas_drag_card">
+Sposta la carta
+</string>
+    <string name="canvas_pin_badge">
+File appuntato
+</string>
+    <string name="canvas_tap_to_link">
+Tocca per collegare
+</string>
+    <string name="canvas_placeholder_missing">
+Articolo non disponibile
+</string>
+    <string name="canvas_relink_title">
+Collega l\'elemento mancante
+</string>
+    <string name="canvas_relink_folder">
+Scegli Cartella
+</string>
+    <string name="canvas_relink_file">
+Scegli File
+</string>
+    <string name="canvas_relink_image">
+Scegli Immagine
+</string>
+
+    <string name="canvas_card_pinned_folder">
+Cartella appuntata
+</string>
+    <string name="canvas_card_pinned_folder_desc">
+Appunta qualsiasi cartella come una tessera di vetro o una copertina fotografica
+</string>
+    <string name="canvas_card_pinned_file">
+File appuntato
+</string>
+    <string name="canvas_card_pinned_file_desc">
+Blocca qualsiasi file con l\'icona o la miniatura dell\'anteprima dal vivo
+</string>
+    <string name="canvas_card_image_tile">
+Immagine/piastrella Polaroid
+</string>
+    <string name="canvas_card_image_tile_desc">
+Visualizza un riquadro fotografico o una cornice Polaroid inclinata
+</string>
+    <string name="canvas_card_storage_bar">
+Barra dell\'analizzatore di archiviazione
+</string>
+    <string name="canvas_card_storage_bar_desc">
+Mostra la capacità di archiviazione e la suddivisione in categorie
+</string>
+    <string name="canvas_card_main_menu_tiles">
+Piastrelle del menu principale
+</string>
+    <string name="canvas_search_tiles_hint">
+Cerca riquadri…
+</string>
+    <string name="canvas_add_card_title">
+Aggiungi carta
+</string>
+    <string name="canvas_card_limit_reached">
+È stato raggiunto il numero massimo di %d carte
+</string>
+
+    <string name="canvas_wallpaper_title">
+Carta da parati
+</string>
+    <string name="canvas_wp_theme_default">
+Tema predefinito
+</string>
+    <string name="canvas_wp_builtin">
+Sfondi curati
+</string>
+    <string name="canvas_wp_gallery">
+Immagine della Galleria
+</string>
+    <string name="canvas_wp_solid_gradient">
+Solido/Gradiente
+</string>
+    <string name="canvas_wp_system">
+Sfondo del dispositivo
+</string>
+    <string name="canvas_wp_system_unavailable">
+Impossibile leggere lo sfondo del dispositivo. Utilizzo dello sfondo a tema.
+</string>
+    <string name="canvas_wp_blur">
+Sfocatura
+</string>
+    <string name="canvas_wp_dim">
+Fioco
+</string>
+    <string name="canvas_wp_tile_opacity">
+Opacità delle tessere
+</string>
+    <string name="canvas_wp_reset_tile_opacity">
+Ripristina le impostazioni predefinite
+</string>
+    <string name="canvas_wp_apply_globally">
+Applica su tutti gli schermi
+</string>
+    <string name="canvas_wp_name_alpine_mist">
+Nebbia alpina
+</string>
+    <string name="canvas_wp_name_aurora_night">
+Notte dell\'Aurora
+</string>
+    <string name="canvas_wp_name_deep_slate">
+Ardesia profonda
+</string>
+    <string name="canvas_wp_name_obsidian_blue">
+Blu ossidiana
+</string>
+    <string name="canvas_wp_name_warm_dusk">
+Crepuscolo caldo
+</string>
+    <string name="canvas_wp_name_forest_shadow">
+Ombra della foresta
+</string>
+    <string name="canvas_wp_pick_failed">
+Impossibile caricare l\'immagine selezionata
+</string>
+    <string name="canvas_wp_fallback_notice">
+Manca lo sfondo personalizzato. Ripristinato lo sfondo del tema.
+</string>
+
+    <string name="canvas_style_title">
+Stile tela
+</string>
+    <string name="canvas_style_card_title">
+Stile della carta
+</string>
+    <string name="canvas_style_opacity">
+Opacità del vetro
+</string>
+    <string name="canvas_style_blur">
+Sfocatura smerigliata
+</string>
+    <string name="canvas_style_corner_radius">
+Raggio d\'angolo
+</string>
+    <string name="canvas_style_border">
+Mostra i bordi delle carte
+</string>
+    <string name="canvas_style_center_content">
+Icona e testo centrali
+</string>
+    <string name="canvas_style_border_opacity">
+Intensità dei confini
+</string>
+    <string name="canvas_style_contrast">
+Contrasto del testo
+</string>
+    <string name="canvas_contrast_auto">Auto</string>
+    <string name="canvas_contrast_light">
+Testo leggero
+</string>
+    <string name="canvas_contrast_dark">
+Testo oscuro
+</string>
+    <string name="canvas_frame_style">
+Stile cornice
+</string>
+    <string name="canvas_frame_glass">
+Bicchiere
+</string>
+    <string name="canvas_frame_photo">
+Copertina fotografica
+</string>
+    <string name="canvas_frame_polaroid">
+Polaroid
+</string>
+    <string name="canvas_polaroid_tilt">
+Inclinazione Polaroid
+</string>
+    <string name="canvas_choose_cover">
+Scegli l\'immagine di copertina
+</string>
+    <string name="canvas_card_label_hint">
+Etichetta della carta
+</string>
+    <string name="canvas_reset_global_style">
+Ripristina lo stile globale
+</string>
+    <string name="canvas_apply">
+Fare domanda a
+</string>
+    <string name="canvas_cancel">
+Cancellare
+</string>
+
+    <string name="canvas_presets_title">
+Preimpostazioni di layout
+</string>
+    <string name="canvas_preset_export">
+Esporta layout (.ufmcanvas)
+</string>
+    <string name="canvas_preset_import">
+Importa layout (.ufmcanvas)
+</string>
+    <string name="canvas_preset_include_wallpaper">
+Includi immagine di sfondo
+</string>
+    <string name="canvas_preset_privacy_note">
+I percorsi del vault, i file crittografati (.ufmenc), gli URI SAF e le credenziali di rete/cloud non vengono mai esportati.
+</string>
+    <string name="canvas_preset_exported">
+Preimpostazione del layout esportata
+</string>
+    <string name="canvas_preset_exported_redacted">
+Layout esportato (%d elementi privati ​​oscurati)
+</string>
+    <string name="canvas_preset_export_failed">
+Impossibile esportare il layout predefinito
+</string>
+    <string name="canvas_preset_import_failed">
+File predefinito di layout non valido o non supportato
+</string>
+    <string name="canvas_preset_preview_title">
+Importa anteprima layout
+</string>
+    <string name="canvas_preset_preview_cards">
+%1$d carte (%2$d dovrà essere ricollegato)
+</string>
+    <string name="canvas_preset_preview_wallpaper_yes">
+Include carta da parati personalizzata
+</string>
+    <string name="canvas_preset_preview_wallpaper_no">
+Utilizza lo sfondo a tema/integrato
+</string>
+    <string name="canvas_preset_preview_redacted">
+%d elementi privati ​​sono stati omessi dal creatore
+</string>
+    <string name="canvas_preset_applied">
+Preimpostazione del layout applicata
+</string>
+    <string name="canvas_preset_undo_restore">
+Disfare
+</string>
+    <string name="canvas_reset_default">
+Ripristina il layout predefinito
+</string>
+    <string name="canvas_reset_confirm_title">
+Reimpostare la tela personalizzata?
+</string>
+    <string name="canvas_reset_confirm_msg">
+Questo sostituisce il layout attuale con il layout iniziale. Puoi toccare Annulla subito dopo.
+</string>
+
+    <string name="canvas_storage_used_of">%1$s / %2$s</string>
+    <string name="canvas_storage_free_pct">
+(%d%% gratuito)
+</string>
+    <string name="canvas_storage_cat_videos">
+Video
+</string>
+    <string name="canvas_storage_cat_docs">
+Documenti
+</string>
+    <string name="canvas_storage_cat_audio">Audio</string>
+    <string name="canvas_storage_cat_images">
+Immagini
+</string>
+    <string name="canvas_storage_cat_apks">
+APK
+</string>
+    <string name="canvas_storage_cat_other">
+Altro
+</string>
+
+    <string name="icon_canvas_view_mode">Custom Canvas</string>
+    <string name="icon_canvas_edit">Canvas Edit</string>
+    <string name="icon_canvas_wallpaper">Canvas Wallpaper</string>
+    <string name="icon_canvas_style">Canvas Style</string>
+    <string name="icon_canvas_presets">Canvas Presets</string>
+    <string name="icon_canvas_pin">Canvas Pin</string>
+    <string name="canvas_image_desc">
+Immagine della tessera di tela
+</string>
+    <string name="canvas_card_size_badge">%1$d×%2$d</string>
+    <string name="canvas_resizing_badge">
+Ridimensionamento · %1$d×%2$d
+</string>
+    <string name="canvas_edit_tile">
+Modificare
+</string>
+    <string name="canvas_folder_items_size">
+%1$d elementi · %2$s
+</string>
+    <string name="canvas_no_results">
+Nessuna tessera corrispondente
+</string>
+    <string name="canvas_default_internal_storage">
+Archiviazione interna
+</string>
+    <string name="canvas_default_polaroid_caption">
+Tavola d\'atmosfera
+</string>
+    <string name="canvas_permission_needed">
+Per aprire questo elemento è necessaria l\'autorizzazione di archiviazione
+</string>
+    <string name="canvas_open_failed">
+Impossibile aprire questo elemento
+</string>
 </resources>
 
 

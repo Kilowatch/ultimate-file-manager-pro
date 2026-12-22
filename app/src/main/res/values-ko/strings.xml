@@ -4995,6 +4995,12 @@ UFM 색상 코드
     <string name="tile_custom_title_subtitle_section">
 제목 및 부제
 </string>
+    <string name="tile_show_icon">
+아이콘 표시
+</string>
+    <string name="tile_visibility_at_least_one">
+아이콘, 제목, 부제 중 하나 이상이 계속 표시되어야 합니다.
+</string>
     <string name="tile_show_title">
 제목 표시
 </string>
@@ -21543,6 +21549,357 @@ MD5 체크섬: %1$s
         <item quantity="one">%d audio file</item>
         <item quantity="other">%d audio files</item>
     </plurals>
+
+    <!-- Custom Canvas Home Screen (Mobile-Only) -->
+    <string name="view_mode_custom_canvas">
+맞춤 캔버스
+</string>
+    <string name="onboarding_canvas_short">
+캔버스
+</string>
+    <string name="onboarding_canvas_sub">
+도시락
+</string>
+    <string name="view_mode_custom_canvas_desc">
+크기 조정 가능한 카드, 고정된 파일, 배경화면 및 사전 설정이 포함된 맞춤형 도시락 그리드
+</string>
+    <string name="canvas_backup_label">
+사용자 정의 캔버스 레이아웃 및 배경화면
+</string>
+    <string name="canvas_edit_title">
+캔버스 사용자 정의
+</string>
+    <string name="canvas_done">
+완료
+</string>
+    <string name="canvas_undo">
+끄르다
+</string>
+    <string name="canvas_redo">
+다시 하다
+</string>
+    <string name="canvas_add_card">
+카드
+</string>
+    <string name="canvas_wallpaper">
+벽지
+</string>
+    <string name="canvas_style">
+스타일
+</string>
+    <string name="canvas_presets">
+사전 설정
+</string>
+    <string name="canvas_share_layout">
+레이아웃 공유
+</string>
+    <string name="canvas_remove_card">
+카드 제거
+</string>
+    <string name="canvas_resize_card">
+카드 크기 조정
+</string>
+    <string name="canvas_drag_card">
+카드 이동
+</string>
+    <string name="canvas_pin_badge">
+고정된 파일
+</string>
+    <string name="canvas_tap_to_link">
+연결하려면 탭하세요.
+</string>
+    <string name="canvas_placeholder_missing">
+사용할 수 없는 항목
+</string>
+    <string name="canvas_relink_title">
+누락된 항목 링크
+</string>
+    <string name="canvas_relink_folder">
+폴더 선택
+</string>
+    <string name="canvas_relink_file">
+파일 선택
+</string>
+    <string name="canvas_relink_image">
+이미지 선택
+</string>
+
+    <string name="canvas_card_pinned_folder">
+고정된 폴더
+</string>
+    <string name="canvas_card_pinned_folder_desc">
+폴더를 유리 카드나 사진 표지로 고정하세요.
+</string>
+    <string name="canvas_card_pinned_file">
+고정된 파일
+</string>
+    <string name="canvas_card_pinned_file_desc">
+아이콘이나 실시간 미리보기 썸네일이 있는 파일을 고정하세요.
+</string>
+    <string name="canvas_card_image_tile">
+이미지 / 폴라로이드 타일
+</string>
+    <string name="canvas_card_image_tile_desc">
+사진 타일 또는 기울어진 폴라로이드 프레임 표시
+</string>
+    <string name="canvas_card_storage_bar">
+스토리지 분석기 막대
+</string>
+    <string name="canvas_card_storage_bar_desc">
+저장 용량 및 카테고리 분석 표시
+</string>
+    <string name="canvas_card_main_menu_tiles">
+메인 메뉴 타일
+</string>
+    <string name="canvas_search_tiles_hint">
+타일 ​​검색…
+</string>
+    <string name="canvas_add_card_title">
+카드 추가
+</string>
+    <string name="canvas_card_limit_reached">
+최대 %d개 카드에 도달했습니다.
+</string>
+
+    <string name="canvas_wallpaper_title">
+벽지
+</string>
+    <string name="canvas_wp_theme_default">
+테마 기본값
+</string>
+    <string name="canvas_wp_builtin">
+엄선된 배경화면
+</string>
+    <string name="canvas_wp_gallery">
+갤러리 이미지
+</string>
+    <string name="canvas_wp_solid_gradient">
+솔리드 / 그라데이션
+</string>
+    <string name="canvas_wp_system">
+장치 배경화면
+</string>
+    <string name="canvas_wp_system_unavailable">
+기기 배경화면을 읽을 수 없습니다. 테마 배경을 사용합니다.
+</string>
+    <string name="canvas_wp_blur">
+흐림
+</string>
+    <string name="canvas_wp_dim">
+어둑한
+</string>
+    <string name="canvas_wp_tile_opacity">
+타일 ​​불투명도
+</string>
+    <string name="canvas_wp_reset_tile_opacity">
+기본값으로 재설정
+</string>
+    <string name="canvas_wp_apply_globally">
+모든 화면에 적용
+</string>
+    <string name="canvas_wp_name_alpine_mist">
+알파인 미스트
+</string>
+    <string name="canvas_wp_name_aurora_night">
+오로라 나이트
+</string>
+    <string name="canvas_wp_name_deep_slate">
+딥 슬레이트
+</string>
+    <string name="canvas_wp_name_obsidian_blue">
+흑요석 블루
+</string>
+    <string name="canvas_wp_name_warm_dusk">
+따뜻한 황혼
+</string>
+    <string name="canvas_wp_name_forest_shadow">
+숲의 그림자
+</string>
+    <string name="canvas_wp_pick_failed">
+선택한 이미지를 로드할 수 없습니다.
+</string>
+    <string name="canvas_wp_fallback_notice">
+맞춤 배경화면이 없습니다. 테마 배경으로 돌아갔습니다.
+</string>
+
+    <string name="canvas_style_title">
+캔버스 스타일
+</string>
+    <string name="canvas_style_card_title">
+카드 스타일
+</string>
+    <string name="canvas_style_opacity">
+유리 불투명도
+</string>
+    <string name="canvas_style_blur">
+서리로 덥은 흐림
+</string>
+    <string name="canvas_style_corner_radius">
+코너 반경
+</string>
+    <string name="canvas_style_border">
+카드 테두리 표시
+</string>
+    <string name="canvas_style_center_content">
+센터 아이콘 및 텍스트
+</string>
+    <string name="canvas_style_border_opacity">
+국경 강도
+</string>
+    <string name="canvas_style_contrast">
+텍스트 대비
+</string>
+    <string name="canvas_contrast_auto">Auto</string>
+    <string name="canvas_contrast_light">
+가벼운 텍스트
+</string>
+    <string name="canvas_contrast_dark">
+어두운 텍스트
+</string>
+    <string name="canvas_frame_style">
+프레임 스타일
+</string>
+    <string name="canvas_frame_glass">
+유리
+</string>
+    <string name="canvas_frame_photo">
+사진 표지
+</string>
+    <string name="canvas_frame_polaroid">
+폴라로이드
+</string>
+    <string name="canvas_polaroid_tilt">
+폴라로이드 틸트
+</string>
+    <string name="canvas_choose_cover">
+표지 이미지 선택
+</string>
+    <string name="canvas_card_label_hint">
+카드 라벨
+</string>
+    <string name="canvas_reset_global_style">
+글로벌 스타일로 재설정
+</string>
+    <string name="canvas_apply">
+적용하다
+</string>
+    <string name="canvas_cancel">
+취소
+</string>
+
+    <string name="canvas_presets_title">
+레이아웃 사전 설정
+</string>
+    <string name="canvas_preset_export">
+레이아웃 내보내기(.ufmcanvas)
+</string>
+    <string name="canvas_preset_import">
+레이아웃 가져오기(.ufmcanvas)
+</string>
+    <string name="canvas_preset_include_wallpaper">
+배경화면 이미지 포함
+</string>
+    <string name="canvas_preset_privacy_note">
+Vault 경로, 암호화된 파일(.ufmenc), SAF URI 및 네트워크/클라우드 자격 증명은 내보내지지 않습니다.
+</string>
+    <string name="canvas_preset_exported">
+레이아웃 사전 설정을 내보냈습니다.
+</string>
+    <string name="canvas_preset_exported_redacted">
+레이아웃을 내보냈습니다(%d개의 비공개 항목이 수정됨).
+</string>
+    <string name="canvas_preset_export_failed">
+레이아웃 사전 설정을 내보내지 못했습니다.
+</string>
+    <string name="canvas_preset_import_failed">
+유효하지 않거나 지원되지 않는 레이아웃 사전 설정 파일
+</string>
+    <string name="canvas_preset_preview_title">
+레이아웃 미리보기 가져오기
+</string>
+    <string name="canvas_preset_preview_cards">
+%1$d 카드(%2$d를 다시 연결해야 함)
+</string>
+    <string name="canvas_preset_preview_wallpaper_yes">
+맞춤 배경화면 포함
+</string>
+    <string name="canvas_preset_preview_wallpaper_no">
+테마/내장 배경화면 사용
+</string>
+    <string name="canvas_preset_preview_redacted">
+%d 비공개 항목이 작성자에 의해 생략되었습니다.
+</string>
+    <string name="canvas_preset_applied">
+레이아웃 사전 설정이 적용되었습니다.
+</string>
+    <string name="canvas_preset_undo_restore">
+끄르다
+</string>
+    <string name="canvas_reset_default">
+기본 레이아웃으로 재설정
+</string>
+    <string name="canvas_reset_confirm_title">
+사용자 정의 캔버스를 재설정하시겠습니까?
+</string>
+    <string name="canvas_reset_confirm_msg">
+그러면 현재 레이아웃이 시작 레이아웃으로 대체됩니다. 바로 실행 취소를 탭할 수 있습니다.
+</string>
+
+    <string name="canvas_storage_used_of">%1$s / %2$s</string>
+    <string name="canvas_storage_free_pct">
+(%d%% 무료)
+</string>
+    <string name="canvas_storage_cat_videos">
+비디오
+</string>
+    <string name="canvas_storage_cat_docs">
+문서
+</string>
+    <string name="canvas_storage_cat_audio">Audio</string>
+    <string name="canvas_storage_cat_images">
+이미지
+</string>
+    <string name="canvas_storage_cat_apks">
+APK
+</string>
+    <string name="canvas_storage_cat_other">
+다른
+</string>
+
+    <string name="icon_canvas_view_mode">Custom Canvas</string>
+    <string name="icon_canvas_edit">Canvas Edit</string>
+    <string name="icon_canvas_wallpaper">Canvas Wallpaper</string>
+    <string name="icon_canvas_style">Canvas Style</string>
+    <string name="icon_canvas_presets">Canvas Presets</string>
+    <string name="icon_canvas_pin">Canvas Pin</string>
+    <string name="canvas_image_desc">
+캔버스 타일 이미지
+</string>
+    <string name="canvas_card_size_badge">%1$d×%2$d</string>
+    <string name="canvas_resizing_badge">
+크기 조정 · %1$d×%2$d
+</string>
+    <string name="canvas_edit_tile">
+편집하다
+</string>
+    <string name="canvas_folder_items_size">
+%1$d 항목 · %2$s
+</string>
+    <string name="canvas_no_results">
+일치하는 타일이 없습니다.
+</string>
+    <string name="canvas_default_internal_storage">
+내부 저장소
+</string>
+    <string name="canvas_default_polaroid_caption">
+무드보드
+</string>
+    <string name="canvas_permission_needed">
+이 항목을 열려면 저장 권한이 필요합니다
+</string>
+    <string name="canvas_open_failed">
+이 항목을 열 수 없습니다.
+</string>
 </resources>
 
 

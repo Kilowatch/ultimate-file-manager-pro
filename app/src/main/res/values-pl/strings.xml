@@ -1926,6 +1926,12 @@ Monitorowanie %1$d folderów pod kątem nowych i zaktualizowanych plików
     <string name="tile_custom_title_subtitle_section">
 Tytuł i podtytuł
 </string>
+    <string name="tile_show_icon">
+Pokaż ikonę
+</string>
+    <string name="tile_visibility_at_least_one">
+Co najmniej jedna ikona, tytuł lub podtytuł musi pozostać widoczna.
+</string>
     <string name="tile_show_title">
 Pokaż tytuł
 </string>
@@ -9356,6 +9362,357 @@ Brak dostępnej aplikacji umożliwiającej udostępnianie tych plików
         <item quantity="one">%d audio file</item>
         <item quantity="other">%d audio files</item>
     </plurals>
+
+    <!-- Custom Canvas Home Screen (Mobile-Only) -->
+    <string name="view_mode_custom_canvas">
+Niestandardowe płótno
+</string>
+    <string name="onboarding_canvas_short">
+Płótno
+</string>
+    <string name="onboarding_canvas_sub">
+Bento
+</string>
+    <string name="view_mode_custom_canvas_desc">
+Konfigurowalna siatka bento z kartami o zmiennym rozmiarze, przypiętymi plikami, tapetami i ustawieniami wstępnymi
+</string>
+    <string name="canvas_backup_label">
+Niestandardowy układ płótna i tapeta
+</string>
+    <string name="canvas_edit_title">
+Dostosuj płótno
+</string>
+    <string name="canvas_done">
+Zrobione
+</string>
+    <string name="canvas_undo">
+Anulować
+</string>
+    <string name="canvas_redo">
+Przerobić
+</string>
+    <string name="canvas_add_card">
+Karta
+</string>
+    <string name="canvas_wallpaper">
+Tapeta
+</string>
+    <string name="canvas_style">
+Styl
+</string>
+    <string name="canvas_presets">
+Ustawienia wstępne
+</string>
+    <string name="canvas_share_layout">
+Udostępnij układ
+</string>
+    <string name="canvas_remove_card">
+Usuń kartę
+</string>
+    <string name="canvas_resize_card">
+Zmień rozmiar karty
+</string>
+    <string name="canvas_drag_card">
+Przesuń kartę
+</string>
+    <string name="canvas_pin_badge">
+Przypięty plik
+</string>
+    <string name="canvas_tap_to_link">
+Kliknij, aby połączyć
+</string>
+    <string name="canvas_placeholder_missing">
+Pozycja niedostępna
+</string>
+    <string name="canvas_relink_title">
+Połącz brakujący element
+</string>
+    <string name="canvas_relink_folder">
+Wybierz Folder
+</string>
+    <string name="canvas_relink_file">
+Wybierz Plik
+</string>
+    <string name="canvas_relink_image">
+Wybierz Obraz
+</string>
+
+    <string name="canvas_card_pinned_folder">
+Przypięty folder
+</string>
+    <string name="canvas_card_pinned_folder_desc">
+Przypnij dowolny folder jako szklaną kartę lub okładkę zdjęcia
+</string>
+    <string name="canvas_card_pinned_file">
+Przypięty plik
+</string>
+    <string name="canvas_card_pinned_file_desc">
+Przypnij dowolny plik za pomocą ikony lub miniatury podglądu na żywo
+</string>
+    <string name="canvas_card_image_tile">
+Obraz / Płytka polaroidowa
+</string>
+    <string name="canvas_card_image_tile_desc">
+Wyświetl płytkę ze zdjęciem lub pochyloną ramkę Polaroid
+</string>
+    <string name="canvas_card_storage_bar">
+Pasek analizatora pamięci masowej
+</string>
+    <string name="canvas_card_storage_bar_desc">
+Pokazuje pojemność pamięci i podział kategorii
+</string>
+    <string name="canvas_card_main_menu_tiles">
+Płytki menu głównego
+</string>
+    <string name="canvas_search_tiles_hint">
+Wyszukaj płytki…
+</string>
+    <string name="canvas_add_card_title">
+Dodaj kartę
+</string>
+    <string name="canvas_card_limit_reached">
+Osiągnięto maksymalną liczbę %d kart
+</string>
+
+    <string name="canvas_wallpaper_title">
+Tapeta
+</string>
+    <string name="canvas_wp_theme_default">
+Domyślny motyw
+</string>
+    <string name="canvas_wp_builtin">
+Wyselekcjonowane tapety
+</string>
+    <string name="canvas_wp_gallery">
+Galeria obrazu
+</string>
+    <string name="canvas_wp_solid_gradient">
+Stałe / Gradalne
+</string>
+    <string name="canvas_wp_system">
+Tapeta urządzenia
+</string>
+    <string name="canvas_wp_system_unavailable">
+Nie udało się odczytać tapety urządzenia. Korzystanie z tła motywu.
+</string>
+    <string name="canvas_wp_blur">
+Plama
+</string>
+    <string name="canvas_wp_dim">
+Ciemny
+</string>
+    <string name="canvas_wp_tile_opacity">
+Nieprzezroczystość płytek
+</string>
+    <string name="canvas_wp_reset_tile_opacity">
+Przywróć ustawienia domyślne
+</string>
+    <string name="canvas_wp_apply_globally">
+Zastosuj na wszystkich ekranach
+</string>
+    <string name="canvas_wp_name_alpine_mist">
+Alpejska mgła
+</string>
+    <string name="canvas_wp_name_aurora_night">
+Noc Aurory
+</string>
+    <string name="canvas_wp_name_deep_slate">
+Głęboki Łupek
+</string>
+    <string name="canvas_wp_name_obsidian_blue">
+Obsydianowy błękit
+</string>
+    <string name="canvas_wp_name_warm_dusk">
+Ciepły Zmierzch
+</string>
+    <string name="canvas_wp_name_forest_shadow">
+Leśny cień
+</string>
+    <string name="canvas_wp_pick_failed">
+Nie można załadować wybranego obrazu
+</string>
+    <string name="canvas_wp_fallback_notice">
+Brak niestandardowej tapety. Powrócono do tła motywu.
+</string>
+
+    <string name="canvas_style_title">
+Styl płótna
+</string>
+    <string name="canvas_style_card_title">
+Styl karty
+</string>
+    <string name="canvas_style_opacity">
+Nieprzezroczystość szkła
+</string>
+    <string name="canvas_style_blur">
+Matowa plama
+</string>
+    <string name="canvas_style_corner_radius">
+Promień narożnika
+</string>
+    <string name="canvas_style_border">
+Pokaż krawędzie kart
+</string>
+    <string name="canvas_style_center_content">
+Wyśrodkuj ikonę i tekst
+</string>
+    <string name="canvas_style_border_opacity">
+Intensywność graniczna
+</string>
+    <string name="canvas_style_contrast">
+Kontrast tekstu
+</string>
+    <string name="canvas_contrast_auto">Auto</string>
+    <string name="canvas_contrast_light">
+Lekki tekst
+</string>
+    <string name="canvas_contrast_dark">
+Ciemny tekst
+</string>
+    <string name="canvas_frame_style">
+Styl ramki
+</string>
+    <string name="canvas_frame_glass">
+Szkło
+</string>
+    <string name="canvas_frame_photo">
+Okładka zdjęcia
+</string>
+    <string name="canvas_frame_polaroid">
+Polaroid
+</string>
+    <string name="canvas_polaroid_tilt">
+Polaroid pochylony
+</string>
+    <string name="canvas_choose_cover">
+Wybierz obraz okładki
+</string>
+    <string name="canvas_card_label_hint">
+Etykieta karty
+</string>
+    <string name="canvas_reset_global_style">
+Zresetuj do stylu globalnego
+</string>
+    <string name="canvas_apply">
+Stosować
+</string>
+    <string name="canvas_cancel">
+Anulować
+</string>
+
+    <string name="canvas_presets_title">
+Ustawienia wstępne układu
+</string>
+    <string name="canvas_preset_export">
+Eksportuj układ (.ufmcanvas)
+</string>
+    <string name="canvas_preset_import">
+Importuj układ (.ufmcanvas)
+</string>
+    <string name="canvas_preset_include_wallpaper">
+Dołącz obraz tapety
+</string>
+    <string name="canvas_preset_privacy_note">
+Ścieżki skarbca, zaszyfrowane pliki (.ufmenc), identyfikatory URI SAF i poświadczenia sieci/chmury nigdy nie są eksportowane.
+</string>
+    <string name="canvas_preset_exported">
+Wyeksportowano gotowe ustawienia układu
+</string>
+    <string name="canvas_preset_exported_redacted">
+Układ wyeksportowany (zredagowano %d elementy prywatne)
+</string>
+    <string name="canvas_preset_export_failed">
+Nie udało się wyeksportować gotowych ustawień układu
+</string>
+    <string name="canvas_preset_import_failed">
+Nieprawidłowy lub nieobsługiwany plik ustawień układu
+</string>
+    <string name="canvas_preset_preview_title">
+Importuj podgląd układu
+</string>
+    <string name="canvas_preset_preview_cards">
+%1$d karty (%2$d będzie wymagało ponownego połączenia)
+</string>
+    <string name="canvas_preset_preview_wallpaper_yes">
+Zawiera niestandardową tapetę
+</string>
+    <string name="canvas_preset_preview_wallpaper_no">
+Używa motywu/wbudowanej tapety
+</string>
+    <string name="canvas_preset_preview_redacted">
+%d twórca pominął elementy prywatne
+</string>
+    <string name="canvas_preset_applied">
+Zastosowano gotowe ustawienia układu
+</string>
+    <string name="canvas_preset_undo_restore">
+Anulować
+</string>
+    <string name="canvas_reset_default">
+Przywróć domyślny układ
+</string>
+    <string name="canvas_reset_confirm_title">
+Zresetować niestandardowe płótno?
+</string>
+    <string name="canvas_reset_confirm_msg">
+Spowoduje to zastąpienie bieżącego układu układem startowym. Zaraz po tym możesz kliknąć Cofnij.
+</string>
+
+    <string name="canvas_storage_used_of">%1$s / %2$s</string>
+    <string name="canvas_storage_free_pct">
+(%d%% za darmo)
+</string>
+    <string name="canvas_storage_cat_videos">
+Filmy
+</string>
+    <string name="canvas_storage_cat_docs">
+Dokumenty
+</string>
+    <string name="canvas_storage_cat_audio">Audio</string>
+    <string name="canvas_storage_cat_images">
+Obrazy
+</string>
+    <string name="canvas_storage_cat_apks">
+APK
+</string>
+    <string name="canvas_storage_cat_other">
+Inny
+</string>
+
+    <string name="icon_canvas_view_mode">Custom Canvas</string>
+    <string name="icon_canvas_edit">Canvas Edit</string>
+    <string name="icon_canvas_wallpaper">Canvas Wallpaper</string>
+    <string name="icon_canvas_style">Canvas Style</string>
+    <string name="icon_canvas_presets">Canvas Presets</string>
+    <string name="icon_canvas_pin">Canvas Pin</string>
+    <string name="canvas_image_desc">
+Obraz płytki płóciennej
+</string>
+    <string name="canvas_card_size_badge">%1$d×%2$d</string>
+    <string name="canvas_resizing_badge">
+Zmiana rozmiaru · %1$d×%2$d
+</string>
+    <string name="canvas_edit_tile">
+Redagować
+</string>
+    <string name="canvas_folder_items_size">
+%1$d elementy · %2$s
+</string>
+    <string name="canvas_no_results">
+Brak pasujących płytek
+</string>
+    <string name="canvas_default_internal_storage">
+Pamięć wewnętrzna
+</string>
+    <string name="canvas_default_polaroid_caption">
+Tablica nastrojów
+</string>
+    <string name="canvas_permission_needed">
+Aby otworzyć ten element, wymagane jest pozwolenie na przechowywanie
+</string>
+    <string name="canvas_open_failed">
+Nie można otworzyć tego elementu
+</string>
 </resources>
 
 

@@ -104,6 +104,13 @@ class StorageBrowserActivity : AppCompatActivity() {
     private lateinit var layoutEmptyStorage: android.view.ViewGroup
     private var btnToggleGrid: ImageView? = null
     private var btnToggleList: ImageView? = null
+    private var btnCanvasEdit: ImageView? = null
+    private var btnCanvasShare: ImageView? = null
+    private var customCanvasController: za.kilowatch.ultimatefilemanager.canvas.CustomCanvasController? = null
+    private var customCanvasLaunchers: za.kilowatch.ultimatefilemanager.canvas.CustomCanvasController.Launchers? = null
+    private var customCanvasRootView: View? = null
+    private var customCanvasBackCallback: androidx.activity.OnBackPressedCallback? = null
+    private var pendingCanvasSavedState: Bundle? = null
     private var lastInteractedTileId: String? = null
     private var lastFocusedTileId: String? = null
     private var savedScrollPosition: Int = RecyclerView.NO_POSITION
@@ -1431,6 +1438,60 @@ class StorageBrowserActivity : AppCompatActivity() {
         }
 
         setupViews()
+        if (!isTv && !isAnyPickerMode) {
+            pendingCanvasSavedState = savedInstanceState
+            btnCanvasEdit = findViewById(R.id.btnCanvasEdit)
+            btnCanvasShare = findViewById(R.id.btnCanvasShare)
+            customCanvasLaunchers = za.kilowatch.ultimatefilemanager.canvas.CustomCanvasController.Launchers(
+                internalPicker = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { result ->
+                    if (result.resultCode == RESULT_OK) {
+                        val path = result.data?.getStringExtra(FileBrowserActivity.RESULT_SELECTED_PATH)
+                        if (!path.isNullOrBlank()) {
+                            ensureCustomCanvasController()?.handleInternalPickerPath(path)
+                        }
+                    }
+                },
+                importPreset = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+                    if (uri != null) ensureCustomCanvasController()?.handleImportPreset(uri)
+                },
+                exportPreset = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")) { uri ->
+                    if (uri != null) ensureCustomCanvasController()?.handleExportPreset(uri)
+                }
+            )
+            btnCanvasEdit?.setOnClickListener {
+                val mode = MainMenuViewModeManager.loadViewMode(this)
+                if (mode == MainMenuViewModeManager.ViewMode.CUSTOM_CANVAS) {
+                    val ctrl = ensureCustomCanvasController() ?: return@setOnClickListener
+                    if (ctrl.isEditMode()) ctrl.exitEditMode() else ctrl.enterEditMode()
+                } else {
+                    openGlobalWallpaperSheetOnly()
+                }
+            }
+            btnCanvasShare?.setOnClickListener {
+                ensureCustomCanvasController()?.showPresetsSheet()
+            }
+            customCanvasBackCallback = object : androidx.activity.OnBackPressedCallback(false) {
+                override fun handleOnBackPressed() {
+                    customCanvasController?.exitEditMode()
+                    isEnabled = false
+                }
+            }.also { onBackPressedDispatcher.addCallback(this, it) }
+
+            // Immediately apply custom wallpaper + adaptive contrast on initial Main Menu open
+            val mainRoot = findViewById<View?>(R.id.main)
+            if (mainRoot != null) {
+                ThemeHelper.applyThemeBackground(this, mainRoot, forceHomeCanvasWallpaper = true)
+            }
+            val initWp = za.kilowatch.ultimatefilemanager.canvas.CustomCanvasRepository
+                .loadOrCreateDefault(this).wallpaper
+            za.kilowatch.ultimatefilemanager.canvas.WallpaperContrastHelper.applyAdaptiveChrome(this, initWp)
+            if (::recyclerStorage.isInitialized &&
+                MainMenuViewModeManager.loadViewMode(this) != MainMenuViewModeManager.ViewMode.CUSTOM_CANVAS &&
+                initWp.source != za.kilowatch.ultimatefilemanager.canvas.WallpaperSource.THEME_DEFAULT
+            ) {
+                recyclerStorage.alpha = (initWp.tileOpacityPercent.coerceIn(10, 100) / 100f)
+            }
+        }
         loadStorageVolumes()
         registerStorageReceiver()
         registerStorageVolumeCallback()
@@ -1464,6 +1525,7 @@ class StorageBrowserActivity : AppCompatActivity() {
         outState.putInt("KEY_SAVED_SCROLL_OFFSET", savedScrollOffset)
         outState.putString("KEY_LAST_INTERACTED_TILE_ID", lastInteractedTileId)
         outState.putString("KEY_LAST_FOCUSED_TILE_ID", lastFocusedTileId)
+        customCanvasController?.saveInstanceState(outState)
     }
 
     private var hasShownReviewPopupThisSession = false
@@ -2703,6 +2765,8 @@ class StorageBrowserActivity : AppCompatActivity() {
         btnManageTiles.imageTintList = android.content.res.ColorStateList.valueOf(if (isTv) iconTint else getColor(R.color.mobile_icon_tint))
         btnColorTile?.imageTintList = android.content.res.ColorStateList.valueOf(iconTint)
         btnImportColorCode?.imageTintList = android.content.res.ColorStateList.valueOf(iconTint)
+        btnCanvasEdit?.imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.mobile_icon_tint))
+        btnCanvasShare?.imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.mobile_icon_tint))
         if (!isTv) {
             btnAddCustomTile?.backgroundTintList = android.content.res.ColorStateList.valueOf(iconTint)
             btnAddCustomTile?.imageTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
@@ -2719,6 +2783,15 @@ class StorageBrowserActivity : AppCompatActivity() {
             )
         }
         updateToggleVisuals()
+        if (!isTv && !isAnyPickerMode) {
+            val mainRoot = findViewById<View?>(R.id.main)
+            if (mainRoot != null) {
+                ThemeHelper.applyThemeBackground(this, mainRoot, forceHomeCanvasWallpaper = true)
+            }
+            val wp = za.kilowatch.ultimatefilemanager.canvas.CustomCanvasRepository
+                .loadOrCreateDefault(this).wallpaper
+            za.kilowatch.ultimatefilemanager.canvas.WallpaperContrastHelper.applyAdaptiveChrome(this, wp)
+        }
     }
 
     private var selectedTileId: String? = null
@@ -6204,9 +6277,11 @@ class StorageBrowserActivity : AppCompatActivity() {
             storageItems.removeAll { it.id in hidden }
 
             val qMode = QuickAccessManager.getMode(this@StorageBrowserActivity)
-            val shouldHideDocked = when (qMode) {
-                QuickAccessManager.MODE_BOTTOM_BAR -> true
-                QuickAccessManager.MODE_EDGE_MENU -> QuickAccessManager.isHideMainTilesEnabled(this@StorageBrowserActivity)
+            val currentViewMode = MainMenuViewModeManager.loadViewMode(this@StorageBrowserActivity)
+            val shouldHideDocked = when {
+                currentViewMode == MainMenuViewModeManager.ViewMode.CUSTOM_CANVAS -> false
+                qMode == QuickAccessManager.MODE_BOTTOM_BAR -> true
+                qMode == QuickAccessManager.MODE_EDGE_MENU -> QuickAccessManager.isHideMainTilesEnabled(this@StorageBrowserActivity)
                 else -> false
             }
             if (!capturedIsTv && showFeatureTiles && shouldHideDocked) {
@@ -6753,95 +6828,138 @@ class StorageBrowserActivity : AppCompatActivity() {
 
     private fun applyViewMode(animate: Boolean = false) {
         val updateLayout = {
-            val mode = MainMenuViewModeManager.loadViewMode(this)
+            val rawMode = MainMenuViewModeManager.loadViewMode(this)
             val cols = MainMenuViewModeManager.loadColumnCount(this)
             val size = MainMenuViewModeManager.loadItemSize(this)
+            val isCustomCanvas = !isTv && !isAnyPickerMode && rawMode == MainMenuViewModeManager.ViewMode.CUSTOM_CANVAS
+            // Always show pickers in classic List View when Custom Canvas is active
+            val mode = if (isAnyPickerMode && rawMode == MainMenuViewModeManager.ViewMode.CUSTOM_CANVAS) {
+                MainMenuViewModeManager.ViewMode.LIST
+            } else {
+                rawMode
+            }
 
             // Remove any previously attached TV grid listeners before switching mode
             tvSnapHelper?.attachToRecyclerView(null)
             tvSnapHelper = null
 
-            val currentLm = if (::recyclerStorage.isInitialized) recyclerStorage.layoutManager else null
-            val needsNewLm = when (mode) {
-                MainMenuViewModeManager.ViewMode.LIST -> {
-                    currentLm == null || currentLm !is LinearLayoutManager || currentLm is GridLayoutManager
-                }
-                MainMenuViewModeManager.ViewMode.MODERN_CATEGORIZED -> {
-                    currentLm == null || currentLm !is GridLayoutManager || currentLm.spanCount != 1
-                }
-                MainMenuViewModeManager.ViewMode.GRID -> {
-                    currentLm == null || currentLm !is GridLayoutManager || currentLm.spanCount != cols
-                }
-            }
-
-            if (needsNewLm && ::recyclerStorage.isInitialized) {
-                val lm = currentLm as? LinearLayoutManager
-                val pos = lm?.findFirstVisibleItemPosition() ?: RecyclerView.NO_POSITION
-                if (pos != RecyclerView.NO_POSITION && savedScrollPosition == RecyclerView.NO_POSITION) {
-                    savedScrollPosition = pos
-                    savedScrollOffset = lm?.findViewByPosition(pos)?.top ?: 0
-                }
-
-                if (mode == MainMenuViewModeManager.ViewMode.LIST) {
-                    // Clear the pool before swapping the LayoutManager so no stale
-                    // ViewHolder can be re-attached by the new LayoutManager, which
-                    // would throw "attach on child which is not detached".
-                    recyclerStorage.recycledViewPool.clear()
-                    recyclerStorage.layoutManager = LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
-                    if (::storageAdapter.isInitialized) storageAdapter.gridItemHeightPx = -1
-                } else if (mode == MainMenuViewModeManager.ViewMode.MODERN_CATEGORIZED) {
-                    val gridLayoutManager = GridLayoutManager(this, 1)
-                    recyclerStorage.recycledViewPool.clear()
-                    recyclerStorage.layoutManager = gridLayoutManager
-                    if (::storageAdapter.isInitialized) storageAdapter.gridItemHeightPx = -1
-                } else {
-                    val gridLayoutManager = GridLayoutManager(this, cols)
-                    gridLayoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-                        override fun getSpanSize(position: Int): Int {
-                            val item = storageAdapter.getItems().getOrNull(position)
-                            return if (item?.isCategoryHeader == true) cols else 1
+            val sectionHeader = findViewById<View?>(R.id.layoutSectionHeader)
+            if (isCustomCanvas) {
+                if (::recyclerStorage.isInitialized) recyclerStorage.visibility = View.GONE
+                findViewById<View?>(R.id.layoutEmptyStorage)?.visibility = View.GONE
+                sectionHeader?.visibility = View.GONE
+                val ctrl = ensureCustomCanvasController()
+                customCanvasRootView?.visibility = View.VISIBLE
+                ctrl?.refresh()
+                val dockClearance = cardFloatingBar?.takeIf { it.visibility == View.VISIBLE }?.height?.plus((36 * resources.displayMetrics.density).toInt())
+                    ?: (96 * resources.displayMetrics.density).toInt()
+                ctrl?.updateBottomClearance(dockClearance)
+                val wp = za.kilowatch.ultimatefilemanager.canvas.CustomCanvasRepository.loadOrCreateDefault(this).wallpaper
+                za.kilowatch.ultimatefilemanager.canvas.WallpaperContrastHelper.applyAdaptiveChrome(this, wp)
+                updateToggleVisuals()
+            } else {
+                customCanvasRootView?.visibility = View.GONE
+                customCanvasController?.exitEditMode()
+                if (::recyclerStorage.isInitialized) {
+                    recyclerStorage.visibility = View.VISIBLE
+                    if (!isTv && !isAnyPickerMode) {
+                        val root = findViewById<View?>(R.id.main)
+                        if (root != null) {
+                            ThemeHelper.applyThemeBackground(this, root, forceHomeCanvasWallpaper = true)
                         }
+                        val wp = za.kilowatch.ultimatefilemanager.canvas.CustomCanvasRepository.loadOrCreateDefault(this).wallpaper
+                        za.kilowatch.ultimatefilemanager.canvas.WallpaperContrastHelper.applyAdaptiveChrome(this, wp)
+                        recyclerStorage.alpha = if (wp.source != za.kilowatch.ultimatefilemanager.canvas.WallpaperSource.THEME_DEFAULT) {
+                            (wp.tileOpacityPercent.coerceIn(10, 100) / 100f)
+                        } else {
+                            1f
+                        }
+                    } else {
+                        recyclerStorage.alpha = 1f
                     }
-                    recyclerStorage.recycledViewPool.clear()
-                    recyclerStorage.layoutManager = gridLayoutManager
+                }
+                sectionHeader?.visibility = View.VISIBLE
 
-                    if (isTv) {
-                        recyclerStorage.doOnLayout {
-                            val density = resources.displayMetrics.density
-                            val rvH = recyclerStorage.height
-                            val pTop = recyclerStorage.paddingTop
-                            val pBot = recyclerStorage.paddingBottom
-                            val marginPx = (16f * density).toInt() * 4
+                val currentLm = if (::recyclerStorage.isInitialized) recyclerStorage.layoutManager else null
+                val needsNewLm = when (mode) {
+                    MainMenuViewModeManager.ViewMode.LIST -> {
+                        currentLm == null || currentLm !is LinearLayoutManager || currentLm is GridLayoutManager
+                    }
+                    MainMenuViewModeManager.ViewMode.MODERN_CATEGORIZED -> {
+                        currentLm == null || currentLm !is GridLayoutManager || currentLm.spanCount != 1
+                    }
+                    MainMenuViewModeManager.ViewMode.GRID -> {
+                        currentLm == null || currentLm !is GridLayoutManager || currentLm.spanCount != cols
+                    }
+                    MainMenuViewModeManager.ViewMode.CUSTOM_CANVAS -> false
+                }
 
-                            val availableHeight = rvH - pTop - pBot - marginPx
-                            val itemInnerHeightPx = availableHeight / 2
-                            
-                            if (::storageAdapter.isInitialized && itemInnerHeightPx > 0) {
-                                storageAdapter.gridItemHeightPx = itemInnerHeightPx
+                if (needsNewLm && ::recyclerStorage.isInitialized) {
+                    val lm = currentLm as? LinearLayoutManager
+                    val pos = lm?.findFirstVisibleItemPosition() ?: RecyclerView.NO_POSITION
+                    if (pos != RecyclerView.NO_POSITION && savedScrollPosition == RecyclerView.NO_POSITION) {
+                        savedScrollPosition = pos
+                        savedScrollOffset = lm?.findViewByPosition(pos)?.top ?: 0
+                    }
+
+                    if (mode == MainMenuViewModeManager.ViewMode.LIST) {
+                        recyclerStorage.recycledViewPool.clear()
+                        recyclerStorage.layoutManager = LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
+                        if (::storageAdapter.isInitialized) storageAdapter.gridItemHeightPx = -1
+                    } else if (mode == MainMenuViewModeManager.ViewMode.MODERN_CATEGORIZED) {
+                        val gridLayoutManager = GridLayoutManager(this, 1)
+                        recyclerStorage.recycledViewPool.clear()
+                        recyclerStorage.layoutManager = gridLayoutManager
+                        if (::storageAdapter.isInitialized) storageAdapter.gridItemHeightPx = -1
+                    } else {
+                        val gridLayoutManager = GridLayoutManager(this, cols)
+                        gridLayoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                            override fun getSpanSize(position: Int): Int {
+                                val item = storageAdapter.getItems().getOrNull(position)
+                                return if (item?.isCategoryHeader == true) cols else 1
                             }
                         }
+                        recyclerStorage.recycledViewPool.clear()
+                        recyclerStorage.layoutManager = gridLayoutManager
 
-                        if (mode == MainMenuViewModeManager.ViewMode.GRID) {
-                            val snapHelper = TopSnapHelper()
-                            snapHelper.attachToRecyclerView(recyclerStorage)
-                            tvSnapHelper = snapHelper
+                        if (isTv) {
+                            recyclerStorage.doOnLayout {
+                                val density = resources.displayMetrics.density
+                                val rvH = recyclerStorage.height
+                                val pTop = recyclerStorage.paddingTop
+                                val pBot = recyclerStorage.paddingBottom
+                                val marginPx = (16f * density).toInt() * 4
+
+                                val availableHeight = rvH - pTop - pBot - marginPx
+                                val itemInnerHeightPx = availableHeight / 2
+
+                                if (::storageAdapter.isInitialized && itemInnerHeightPx > 0) {
+                                    storageAdapter.gridItemHeightPx = itemInnerHeightPx
+                                }
+                            }
+
+                            if (mode == MainMenuViewModeManager.ViewMode.GRID) {
+                                val snapHelper = TopSnapHelper()
+                                snapHelper.attachToRecyclerView(recyclerStorage)
+                                tvSnapHelper = snapHelper
+                            }
                         }
                     }
+                    restoreSelectionAndScroll()
+                } else if (isTv && mode == MainMenuViewModeManager.ViewMode.GRID && ::recyclerStorage.isInitialized) {
+                    val snapHelper = TopSnapHelper()
+                    snapHelper.attachToRecyclerView(recyclerStorage)
+                    tvSnapHelper = snapHelper
                 }
-                restoreSelectionAndScroll()
-            } else if (isTv && mode == MainMenuViewModeManager.ViewMode.GRID && ::recyclerStorage.isInitialized) {
-                val snapHelper = TopSnapHelper()
-                snapHelper.attachToRecyclerView(recyclerStorage)
-                tvSnapHelper = snapHelper
-            }
 
-            if (::storageAdapter.isInitialized) {
-                storageAdapter.viewMode = mode
-                storageAdapter.itemSize = size
-                storageAdapter.gridColumnCount = cols
-            }
+                if (::storageAdapter.isInitialized) {
+                    storageAdapter.viewMode = mode
+                    storageAdapter.itemSize = size
+                    storageAdapter.gridColumnCount = cols
+                }
 
-            updateToggleVisuals()
+                updateToggleVisuals()
+            }
         }
 
         if (animate && ::recyclerStorage.isInitialized) {
@@ -6853,8 +6971,108 @@ class StorageBrowserActivity : AppCompatActivity() {
         }
     }
 
+    private fun ensureCustomCanvasController(): za.kilowatch.ultimatefilemanager.canvas.CustomCanvasController? {
+        if (isTv || isAnyPickerMode) return null
+        customCanvasController?.let { return it }
+        val launchers = customCanvasLaunchers ?: return null
+        val stub = findViewById<android.view.ViewStub?>(R.id.stubCustomCanvas)
+        val root = customCanvasRootView ?: stub?.inflate() ?: findViewById(R.id.customCanvasRoot) ?: return null
+        customCanvasRootView = root
+        val ctrl = za.kilowatch.ultimatefilemanager.canvas.CustomCanvasController(
+            activity = this,
+            rootView = root,
+            launchers = launchers,
+            onEditModeChanged = { editing ->
+                customCanvasBackCallback?.isEnabled = editing
+                cardFloatingBar?.visibility = if (!editing && QuickAccessManager.getMode(this) == QuickAccessManager.MODE_BOTTOM_BAR) {
+                    View.VISIBLE
+                } else {
+                    View.GONE
+                }
+            },
+            onTileClicked = { tile -> onStorageTileClicked(tile) }
+        )
+        ctrl.restoreInstanceState(pendingCanvasSavedState)
+        pendingCanvasSavedState = null
+        customCanvasController = ctrl
+        return ctrl
+    }
+
+    private fun openGlobalWallpaperSheetOnly() {
+        val currentState = za.kilowatch.ultimatefilemanager.canvas.CustomCanvasRepository.loadOrCreateDefault(this)
+        za.kilowatch.ultimatefilemanager.canvas.CanvasWallpaperSheet.show(
+            this,
+            currentState.wallpaper,
+            object : za.kilowatch.ultimatefilemanager.canvas.CanvasWallpaperSheet.Callback {
+                override fun onWallpaperChanged(config: za.kilowatch.ultimatefilemanager.canvas.CanvasWallpaperConfig) {
+                    val updated = currentState.copy(
+                        wallpaper = config,
+                        style = currentState.style.copy(glassOpacityPercent = config.tileOpacityPercent)
+                    )
+                    za.kilowatch.ultimatefilemanager.canvas.CustomCanvasRepository.save(this@StorageBrowserActivity, updated)
+                    val root = findViewById<View?>(R.id.main)
+                    if (root != null) {
+                        ThemeHelper.applyThemeBackground(
+                            this@StorageBrowserActivity,
+                            root,
+                            forceHomeCanvasWallpaper = true
+                        )
+                    }
+                    za.kilowatch.ultimatefilemanager.canvas.WallpaperContrastHelper.applyAdaptiveChrome(
+                        this@StorageBrowserActivity,
+                        config
+                    )
+                    if (::recyclerStorage.isInitialized) {
+                        val alpha = (config.tileOpacityPercent.coerceIn(10, 100) / 100f)
+                        recyclerStorage.alpha = alpha
+                    }
+                }
+
+                override fun onPickGalleryWallpaper() {
+                    ensureCustomCanvasController()?.launchGalleryWallpaperPicker {
+                        val root = findViewById<View?>(R.id.main)
+                        if (root != null) {
+                            ThemeHelper.applyThemeBackground(
+                                this@StorageBrowserActivity,
+                                root,
+                                forceHomeCanvasWallpaper = true
+                            )
+                        }
+                        if (::recyclerStorage.isInitialized) {
+                            val wp = za.kilowatch.ultimatefilemanager.canvas.CustomCanvasRepository.loadOrCreateDefault(this@StorageBrowserActivity).wallpaper
+                            za.kilowatch.ultimatefilemanager.canvas.WallpaperContrastHelper.applyAdaptiveChrome(this@StorageBrowserActivity, wp)
+                            recyclerStorage.alpha = (wp.tileOpacityPercent.coerceIn(10, 100) / 100f)
+                        }
+                    }
+                }
+            }
+        )
+    }
+
     private fun updateToggleVisuals() {
         val currentMode = MainMenuViewModeManager.loadViewMode(this)
+        val isCustomCanvas = !isTv && !isAnyPickerMode && currentMode == MainMenuViewModeManager.ViewMode.CUSTOM_CANVAS
+        if (isCustomCanvas) {
+            findViewById<View?>(R.id.layoutToggleViewMode)?.visibility = View.GONE
+            btnManageTiles.visibility = View.GONE
+            btnColorTile?.visibility = View.GONE
+            btnImportColorCode?.visibility = View.GONE
+            btnCanvasEdit?.setImageResource(R.drawable.ic_canvas_edit)
+            btnCanvasEdit?.contentDescription = getString(R.string.canvas_edit_title)
+            btnCanvasEdit?.visibility = View.VISIBLE
+            btnCanvasShare?.visibility = View.VISIBLE
+            return
+        } else {
+            findViewById<View?>(R.id.layoutToggleViewMode)?.visibility = View.VISIBLE
+            if (!isTv && !isAnyPickerMode) {
+                btnCanvasEdit?.setImageResource(R.drawable.ic_canvas_wallpaper)
+                btnCanvasEdit?.contentDescription = getString(R.string.canvas_wallpaper_title)
+                btnCanvasEdit?.visibility = View.VISIBLE
+            } else {
+                btnCanvasEdit?.visibility = View.GONE
+            }
+            btnCanvasShare?.visibility = View.GONE
+        }
         val isGrid = currentMode == MainMenuViewModeManager.ViewMode.GRID
         val activeColor = if (isTv) getColor(R.color.tv_accent) else DefaultIconColorManager.getMobileIconTint(this)
         val activeIconTint = if (isTv) getColor(R.color.white) else getColor(R.color.ufm_on_primary)

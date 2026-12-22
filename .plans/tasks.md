@@ -1,55 +1,41 @@
-# Task List: Expanded Modern Theme Collection (15 Total Themes — Mobile Only)
-
-> **Scope:** Per [clarifications.md](file:///F:/Share/UFM/.plans/clarifications.md), this feature is **Mobile only**. Android TV (`activity_theme_tv.xml`, `activity_onboarding_appearance_tv.xml`, TV focus/onboarding flows) remains completely untouched.
+# Task List: Custom Canvas Home Screen (Mobile-Only)
 
 ## Setup
-- [x] [T001] [P] Audit resource flavour overrides (`app/src/foss/res/`, `app/src/amazon/res/`, `app/src/google/res/`, `app/src/mobile/res/`, `app/src/nonfoss/res/`, `app/src/tv/res/`) for any `theme_*`, `material_you_*`, `activity_theme*`, or `themes*.xml` overrides — verify all edits target `app/src/main/res/` cleanly.
-- [x] [T002] Update `app/src/main/res/values/strings.xml` with:
-  - Updated `theme_tile_subtitle` (reflecting 15 modern themes)
-  - New section headers: `theme_section_system`, `theme_section_light`, `theme_section_dark`, `theme_section_oled`
-  - New format string: `theme_summary_with_material_you` (`%1$s · Material You`)
-  - 22 new name & description strings (`theme_<slug>` and `theme_<slug>_desc`) for all 11 new themes (`midnight_ocean`, `nordic_slate`, `emerald_pine`, `obsidian_gold`, `royal_indigo`, `crimson_ember`, `cyber_mint`, `mocha_dusk`, `soft_sand`, `arctic_frost`, `sage_botanical`).
-- [x] [T003] Delete modified English string key `theme_tile_subtitle` from all 18 non-English `app/src/main/res/values-*/strings.xml` files (per repository string-update cleanup rule so no stale translation remains).
+- [x] [T001] [P] Add `CUSTOM_CANVAS` to the end of `MainMenuViewModeManager.ViewMode` (preserving ordinals `0..2`) and guard `loadViewMode()` so Android TV coerces `CUSTOM_CANVAS` to `ViewMode.LIST` — `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/MainMenuViewModeManager.kt`
+- [x] [T002] [P] Add all new translatable English string resources for Custom Canvas (view mode label/description, card types, editor actions, wallpaper sources, style controls, preset export/import/preview/redaction notices, `"Tap to link"` placeholder, and backup label) — `app/src/main/res/values/strings.xml`
+- [x] [T003] Create new vector drawables (`ic_canvas_edit.xml`, `ic_canvas_wallpaper.xml`, `ic_canvas_style.xml`, `ic_canvas_presets.xml`, `ic_canvas_pin.xml`, `ic_canvas_view_mode.xml`) and register them per `CLAUDE.md` in `IconCustomizationManager.kt`, `IconCustomizationActivity.kt`, and `IconPackExportActivity.kt`
+- [x] [T004] Create canvas surface & wallpaper drawables (`bg_canvas_polaroid.xml`, `bg_canvas_placeholder_dashed.xml`, `bg_canvas_selected_outline.xml`, `bg_canvas_edit_bar.xml`, and 4–6 curated offline `bg_canvas_wp_*.xml` gradients) — `app/src/main/res/drawable/`
 
 ## Foundation
-- [x] [T004] [P] Create `app/src/main/res/values/themes_palette.xml` defining the 11 pairs of `ThemeOverlay.UFM.<Name>` (surface/background/system bar overrides) and `ThemeOverlay.UFM.<Name>.Colors` (primary/secondary/container accent overrides) matching the palette table in `plan.md`.
-- [x] [T005] Create 11 multi-tone circular vector swatch drawables in `app/src/main/res/drawable/bg_theme_<slug>_swatch.xml` (showing canvas, elevated surface band, and accent dot/arc for each new theme).
-- [x] [T006] Create 9 subtle vertical gradient root background drawables in `app/src/main/res/drawable/bg_theme_root_<slug>.xml` for the 9 new non-OLED themes (`midnight_ocean`, `nordic_slate`, `emerald_pine`, `royal_indigo`, `crimson_ember`, `mocha_dusk`, `soft_sand`, `arctic_frost`, `sage_botanical`; the 3 OLED themes `AMOLED Black`, `Obsidian Gold`, and `Cyber Mint` use pure `#FF000000` solid black).
-- [x] [T007] [P] Extend `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/ThemeHelper.kt`:
-  - Add constants `THEME_MIDNIGHT_OCEAN = 4` … `THEME_SAGE_BOTANICAL = 14`, `ThemeCategory` enum, `ThemeDefinition` data class, and `ALL_THEMES` (15 entries).
-  - Add pure helpers (no `android.util.Log`): `normalizeTheme(mode)`, `getDefinition(mode)`, `getThemeName(context, mode)`, `getNightMode(mode)`, `isLightTheme(context, mode)`, `isOled(context, mode)`, `getRootBackgroundColor(context)`, `applyThemeBackground(context, rootView)`.
-  - Update `isAmoled(context)` to delegate to `isOled(context)` and `applyAmoledBackground(context, rootView)` to delegate to `applyThemeBackground(context, rootView)`.
-  - Update `applyTheme(context)` to guard the 11 new overlays to `!DeviceUtils.isTvDevice(context)`, apply surface overlay unconditionally, apply `.Colors` accent overlay only when Material You is inactive, and keep the **Colorblind overlay applied LAST with `force = true`**.
-  - Update `saveAndApply(context, theme)` to normalize invalid IDs to `THEME_DARK`.
-- [x] [T008] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/UfmApplication.kt` (`onActivityCreated` and `onActivityResumed`) to call `ThemeHelper.applyThemeBackground(activity, root)` on non-TV Activities so OLED true-black and custom theme gradients apply across every screen, and recreate if switching back from OLED/custom-bg to default Light/Dark/System.
+- [x] [T005] [P] Create pure Kotlin data models (`CanvasModels.kt`) with manual `org.json` `toJson()`/`fromJson()` (no `android.util.Log`, no Gson reflection) covering `CanvasCardType`, `CanvasCardSize`, `CanvasFrameStyle`, `WallpaperSource`, `CanvasStyleConfig`, `CardStyleOverride`, `CanvasCard`, `CanvasWallpaperConfig`, and `CanvasState` — `app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/CanvasModels.kt`
+- [x] [T006] [P] Create `CanvasGridLayoutEngine.kt` (pure Kotlin, no `android.util.Log`) implementing `computeColumnCount()` (4 / 6 / 8 cols), deterministic zero-overlap `pack()`, `reorderCards()`, and bounded `resizeCard()` — `app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/CanvasGridLayoutEngine.kt`
+- [x] [T007] Create `CanvasUndoRedoStack.kt` (pure Kotlin bounded stack of max 30 `CanvasState` snapshots) — `app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/CanvasUndoRedoStack.kt`
+- [x] [T008] [P] Create `CanvasPresetCodec.kt` (pure Kotlin, no `android.util.Log`) implementing plaintext `.ufmcanvas` JSON `encode()`, `redactSensitiveData()` (Vault/`vault/`, `.ufmenc`, `saf://`, virtual network/cloud schemes), strict `decodeAndValidate()` (file size, card count `<= 80`, safe filenames, valid spans, base64 wallpaper cap), and `buildImportPreview()` — `app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/CanvasPresetCodec.kt`
+- [x] [T009] Create `CanvasDefaults.kt` generating a sensible non-empty starter layout from available `buildAllKnownTiles(context)` entries (Internal Storage bar, core storage tiles, Downloads, Cloud/Network, Vault/FTP) — `app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/CanvasDefaults.kt`
+- [x] [T010] Create `BuiltinWallpapers.kt` mapping curated offline wallpaper IDs to `res/drawable/bg_canvas_wp_*.xml` and localized labels — `app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/BuiltinWallpapers.kt`
+- [x] [T011] [P] Create `CustomCanvasRepository.kt` managing `SharedPreferences("custom_canvas_prefs")`, `filesDir/canvas_assets/` image store (off-main-thread downscaling to max 1920px wallpaper / 1024px cover, atomic write, safe cleanup), and post-import previous-layout snapshot — `app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/CustomCanvasRepository.kt`
+- [x] [T012] Extract reusable `PdfThumbnailHelper.kt` from `PdfViewerActivity.kt` (page-0 `PdfRenderer` bitmap extraction off main thread with `LruCache` and proper resource closing) and update `PdfViewerActivity.kt` to call it — `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/PdfThumbnailHelper.kt`
 
 ## Feature Implementation
-- [x] [T009] Create reusable Mobile theme option row layout `app/src/main/res/layout/item_theme_option.xml` (`44dp` frosted squircle + `26dp` swatch, bold title, description, non-clickable/non-focusable `RadioButton`, ripple background, accessible content description).
-- [x] [T010] Update Mobile `app/src/main/res/layout/activity_theme.xml` and `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/ThemeActivity.kt`:
-  - Mobile branch (`!isTv`): dynamically populate 4 grouped sections (**System Default**, **Light**, **Dark**, **OLED / AMOLED**) from `ThemeHelper.ALL_THEMES` using `item_theme_option.xml`.
-  - Add `android:scrollbars="vertical"` and `android:fadeScrollbars="true"` on `NestedScrollView`.
-  - Update `selectTheme(theme)` to call `UfmApplication.instance.recreateAllActivities()` whenever `oldTheme != theme` and `ThemeHelper.getNightMode(oldTheme) == ThemeHelper.getNightMode(theme)` (immediate same-polarity switching).
-  - Leave TV branch (`isTv`) and `activity_theme_tv.xml` completely untouched.
-- [x] [T011] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsActivity.kt` to refresh `txtAppearanceSubtitle` in `onCreate` and `onResume()` with the exact active localized theme name (`ThemeHelper.getThemeName(...)`), appending `· Material You` via `R.string.theme_summary_with_material_you` when Material You is active on Android 12+ Mobile (skip TV).
-- [x] [T012] Update Mobile `app/src/main/res/layout/activity_onboarding_appearance.xml`, `app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/OnboardingAppearanceActivity.kt`, and `app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/BaseOnboardingStepActivity.kt`:
-  - Mobile branch (`!isTv`): dynamically populate all 15 themes grouped into 4 sections using `item_theme_option.xml` inside a scrollable container with fading vertical scrollbars.
-  - Update the live preview card at top of Mobile onboarding to reflect the selected theme's canvas, surface, and accent colors.
-  - Update `BaseOnboardingStepActivity.kt:84` to call `ThemeHelper.applyThemeBackground(this, rootView)`.
-  - Leave TV branch (`isTv`) and `activity_onboarding_appearance_tv.xml` completely untouched.
-- [x] [T013] Update hardcoded `THEME_LIGHT` / `THEME_AMOLED` polarity and background checks to use `ThemeHelper.isLightTheme()` / `ThemeHelper.getRootBackgroundColor()` in:
-  - `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileToolsBottomSheet.kt` (L112)
-  - `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/FloatingQuickActionBar.kt` (L118–120)
-  - `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/EdgeMenuOverlayController.kt` (L422–429)
-  - `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageBrowserActivity.kt` (L2574–2575, L2615–2628)
+- [x] [T013] Create card XML layouts (`item_canvas_card_folder.xml`, `item_canvas_card_file.xml`, `item_canvas_card_image.xml`, `item_canvas_card_storage.xml`, `item_canvas_card_shortcut.xml`, `item_canvas_card_placeholder.xml`) and container layout `view_custom_canvas.xml` — `app/src/main/res/layout/`
+- [x] [T014] Create glass bottom sheet XML layouts (`sheet_canvas_add_card.xml`, `sheet_canvas_wallpaper.xml`, `sheet_canvas_style.xml`, `sheet_canvas_presets.xml`) following `UFMStandard` — `app/src/main/res/layout/`
+- [x] [T015] [P] Create `CustomCanvasWallpaperLayer.kt` rendering all 5 wallpaper sources (`THEME_DEFAULT`, `BUILTIN`, `GALLERY_IMAGE`, `SOLID_OR_GRADIENT`, `SYSTEM_WALLPAPER` with safe fallback) + blur (`RenderEffect` API 31+ / downscaled fallback API 26–30) + dim scrim — `app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/CustomCanvasWallpaperLayer.kt`
+- [x] [T016] [P] Create `CustomCanvasCardBinder.kt` binding all 5 v1 card types (`PINNED_FOLDER`, `PINNED_FILE` with `PdfThumbnailHelper`/`MediaThumbnailLoader`, `IMAGE_TILE` / Polaroid tilt, `STORAGE_BAR` with instant `StatFs` used/free bar + Room-index-only category segments, `MAIN_MENU_TILE` via `buildAllKnownTiles` + `TileColorManager`/`TileIconManager`) plus `"Tap to link"` placeholder state — `app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/CustomCanvasCardBinder.kt`
+- [x] [T017] [P] Create `CustomCanvasView.kt` custom layout engine rendering cards packed by `CanvasGridLayoutEngine`, dotted snap-grid overlay in Edit Mode, drag-to-reorder, corner drag-to-resize handles with `W×H` pill & `×` remove badge, and zero handles in View Mode — `app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/CustomCanvasView.kt`
+- [x] [T018] Create the 4 glass bottom sheets: `CanvasAddCardSheet.kt` (5 card types + searchable list of all existing Main Menu tiles), `CanvasWallpaperSheet.kt` (5 sources + Blur/Dim sliders), `CanvasStyleSheet.kt` (global glass opacity, blur, corner radius, border, contrast mode + per-card override with Reset to Global Style), and `CanvasPresetsSheet.kt` (plaintext `.ufmcanvas` export w/ wallpaper toggle & redaction count, import w/ preview & Undo, Reset to Default Layout) — `app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/`
+- [x] [T019] [P] Create `CustomCanvasController.kt` orchestrating View ↔ Edit Mode (including card long-press entering Edit Mode with that card selected), Undo/Redo bar, back-press exit from Edit Mode, card tap routing (`onStorageTileClicked` / file viewer), SAF relink picker, and floating dock style coordination — `app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/CustomCanvasController.kt`
+- [x] [T020] [P] Wire **Custom Canvas** option card into `MainMenuViewModeActivity.kt` and `app/src/main/res/layout/activity_main_menu_view_mode.xml` (mobile only; leave `activity_main_menu_view_mode_tv.xml` untouched)
+- [x] [T021] [P] Add lazy `<ViewStub>` container for Custom Canvas in `app/src/main/res/layout/activity_storage_browser.xml` inside `@+id/blurTargetStorage` and update `StorageBrowserActivity.kt` (`applyViewMode`, `updateToggleVisuals`, bypass `shouldHideDocked` in `CUSTOM_CANVAS`, show Edit pencil + Share Layout icons replacing Grid/List & tile-color toolbar icons, style reused `cardFloatingBar` dock, handle Back press to exit Edit Mode)
+- [x] [T022] Register `"custom_canvas_prefs"` and base64 `filesDir/canvas_assets/` export/restore (inside existing `!DeviceUtils.isTvDevice(context)` mobile-only guard, with canonical path checks and size caps) in `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsBackupManager.kt`
 
 ## Polish & Testing
-- [x] [T014] Create unit tests `app/src/test/java/za/kilowatch/ultimatefilemanager/settings/ThemeHelperTest.kt` verifying:
-  - Exactly 15 unique theme IDs (`0..14`)
-  - Category counts: 1 `SYSTEM`, 4 `LIGHT`, 7 `DARK`, 3 `OLED` (10 Dark/OLED total)
-  - `isOled` returns true strictly for `AMOLED`, `OBSIDIAN_GOLD`, and `CYBER_MINT`
-  - `normalizeTheme` preserves `0..14` and falls back to `THEME_DARK` for invalid values (`-1`, `15`, `999`)
-  - `getNightMode` maps all 4 Light themes to `MODE_NIGHT_NO`, `THEME_SYSTEM` to `MODE_NIGHT_FOLLOW_SYSTEM`, and all 10 Dark/OLED themes to `MODE_NIGHT_YES`.
-  - Verify the test fails if an invalid ID or wrong OLED count is introduced (sanity check before trusting green).
-- [x] [T015] Run `./gradlew testMobileGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.settings.ThemeHelperTest"` and verify all assertions pass.
-- [x] [T016] Compile Mobile Google debug build (`./gradlew assembleMobileGoogleDebug`) to verify all XML overlays, drawables, strings, and Kotlin code compile cleanly. (Run single variant only.)
-- [x] [T017] Run `python -u translate_strings.py verify` to sync translations for all new English strings.
+- [x] [T023] Add plain-JUnit unit tests: `CanvasGridLayoutEngineTest.kt`, `CanvasPresetCodecTest.kt`, and `CanvasUndoRedoStackTest.kt` (verifying overlap-free packing across 4/6/8 cols, resize bounds, redaction of Vault/`saf://`/network/cloud/`.ufmenc` paths, invalid/oversized import rejection, preview `"Tap to link"` flags, and Undo/Redo bounds)
+- [x] [T024] Verify existing tests pass and prove new unit tests catch defects (run `./gradlew testMobileGoogleDebugUnitTest`)
+- [x] [T025] Check flavour resource overrides across `app/src/foss/res/` and `app/src/tv/` to confirm no unintended overrides of `activity_storage_browser.xml`, `activity_main_menu_view_mode.xml`, or new strings
+- [x] [T026] Build each flavour individually to verify clean compilation across mobile stores and TV:
+  - `./gradlew assembleMobileGoogleDebug` (PASSED)
+  - `./gradlew assembleMobileAmazonDebug` (PASSED)
+  - `./gradlew assembleMobileFossDebug` (stopped per user request)
+  - `./gradlew assembleTvGoogleDebug` (skipped per user request)
+- [x] [T027] Update `CHANGELOG.md` with a single batched entry under the current top version header (no version bump) summarizing the new Custom Canvas Home Screen feature
+- [x] [T028] Run `python -u translate_strings.py verify` to sync translations

@@ -222,7 +222,9 @@ class IconPackExportActivity : AppCompatActivity() {
         // View Modes (3)
         categories.add(CategorySelection(
             "view_modes", getString(R.string.category_view_modes),
-            listOf("view_grid_small", "view_grid_medium", "view_grid_large")
+            listOf("view_grid_small", "view_grid_medium", "view_grid_large",
+                "canvas_view_mode", "canvas_edit", "canvas_wallpaper",
+                "canvas_style", "canvas_presets", "canvas_pin")
         ))
 
         // Feature Tile Extras (11)

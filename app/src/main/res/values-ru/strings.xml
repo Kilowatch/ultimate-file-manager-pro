@@ -4995,6 +4995,12 @@ NFSv4
     <string name="tile_custom_title_subtitle_section">
 Название и подзаголовок
 </string>
+    <string name="tile_show_icon">
+Показать значок
+</string>
+    <string name="tile_visibility_at_least_one">
+Хотя бы один значок, заголовок или подзаголовок должен оставаться видимым.
+</string>
     <string name="tile_show_title">
 Показать заголовок
 </string>
@@ -21543,6 +21549,357 @@ CD+G
         <item quantity="one">%d audio file</item>
         <item quantity="other">%d audio files</item>
     </plurals>
+
+    <!-- Custom Canvas Home Screen (Mobile-Only) -->
+    <string name="view_mode_custom_canvas">
+Пользовательский холст
+</string>
+    <string name="onboarding_canvas_short">
+Холст
+</string>
+    <string name="onboarding_canvas_sub">
+Бенто
+</string>
+    <string name="view_mode_custom_canvas_desc">
+Настраиваемая сетка бенто с карточками изменяемого размера, закрепленными файлами, обоями и пресетами.
+</string>
+    <string name="canvas_backup_label">
+Пользовательский макет холста и обои
+</string>
+    <string name="canvas_edit_title">
+Настроить холст
+</string>
+    <string name="canvas_done">
+Сделанный
+</string>
+    <string name="canvas_undo">
+Отменить
+</string>
+    <string name="canvas_redo">
+Повторить
+</string>
+    <string name="canvas_add_card">
+Карта
+</string>
+    <string name="canvas_wallpaper">
+Обои
+</string>
+    <string name="canvas_style">
+Стиль
+</string>
+    <string name="canvas_presets">
+Пресеты
+</string>
+    <string name="canvas_share_layout">
+Поделиться макетом
+</string>
+    <string name="canvas_remove_card">
+Удалить карту
+</string>
+    <string name="canvas_resize_card">
+Изменить размер карты
+</string>
+    <string name="canvas_drag_card">
+Переместить карту
+</string>
+    <string name="canvas_pin_badge">
+Закрепленный файл
+</string>
+    <string name="canvas_tap_to_link">
+Нажмите, чтобы установить ссылку
+</string>
+    <string name="canvas_placeholder_missing">
+Товар недоступен
+</string>
+    <string name="canvas_relink_title">
+Ссылка на отсутствующий элемент
+</string>
+    <string name="canvas_relink_folder">
+Выберите папку
+</string>
+    <string name="canvas_relink_file">
+Выберите файл
+</string>
+    <string name="canvas_relink_image">
+Выберите изображение
+</string>
+
+    <string name="canvas_card_pinned_folder">
+Закрепленная папка
+</string>
+    <string name="canvas_card_pinned_folder_desc">
+Закрепите любую папку в виде стеклянной открытки или обложки для фотографий.
+</string>
+    <string name="canvas_card_pinned_file">
+Закрепленный файл
+</string>
+    <string name="canvas_card_pinned_file_desc">
+Закрепите любой файл с помощью значка или миниатюры предварительного просмотра в реальном времени.
+</string>
+    <string name="canvas_card_image_tile">
+Изображение / Полароидная плитка
+</string>
+    <string name="canvas_card_image_tile_desc">
+Отображение фотоплитки или наклонной рамки Polaroid
+</string>
+    <string name="canvas_card_storage_bar">
+Панель анализатора хранилища
+</string>
+    <string name="canvas_card_storage_bar_desc">
+Показывает емкость хранилища и разбивку по категориям
+</string>
+    <string name="canvas_card_main_menu_tiles">
+Плитки главного меню
+</string>
+    <string name="canvas_search_tiles_hint">
+Поиск плиток…
+</string>
+    <string name="canvas_add_card_title">
+Добавить карту
+</string>
+    <string name="canvas_card_limit_reached">
+Достигнуто максимальное количество карточек: %d
+</string>
+
+    <string name="canvas_wallpaper_title">
+Обои
+</string>
+    <string name="canvas_wp_theme_default">
+Тема по умолчанию
+</string>
+    <string name="canvas_wp_builtin">
+Рекомендованные обои
+</string>
+    <string name="canvas_wp_gallery">
+Изображение галереи
+</string>
+    <string name="canvas_wp_solid_gradient">
+Сплошной / Градиент
+</string>
+    <string name="canvas_wp_system">
+Обои для рабочего стола
+</string>
+    <string name="canvas_wp_system_unavailable">
+Не удалось прочитать обои устройства. Использование фона темы.
+</string>
+    <string name="canvas_wp_blur">
+Размытие
+</string>
+    <string name="canvas_wp_dim">
+Дим
+</string>
+    <string name="canvas_wp_tile_opacity">
+Непрозрачность плитки
+</string>
+    <string name="canvas_wp_reset_tile_opacity">
+Сбросить настройки по умолчанию
+</string>
+    <string name="canvas_wp_apply_globally">
+Применить на всех экранах
+</string>
+    <string name="canvas_wp_name_alpine_mist">
+Альпийский туман
+</string>
+    <string name="canvas_wp_name_aurora_night">
+Ночь Авроры
+</string>
+    <string name="canvas_wp_name_deep_slate">
+Глубокий Сланец
+</string>
+    <string name="canvas_wp_name_obsidian_blue">
+Обсидиан Синий
+</string>
+    <string name="canvas_wp_name_warm_dusk">
+Теплые сумерки
+</string>
+    <string name="canvas_wp_name_forest_shadow">
+Лесная тень
+</string>
+    <string name="canvas_wp_pick_failed">
+Не удалось загрузить выбранное изображение
+</string>
+    <string name="canvas_wp_fallback_notice">
+Пользовательские обои отсутствуют. Вернулся к фону темы.
+</string>
+
+    <string name="canvas_style_title">
+Стиль холста
+</string>
+    <string name="canvas_style_card_title">
+Стиль карты
+</string>
+    <string name="canvas_style_opacity">
+Непрозрачность стекла
+</string>
+    <string name="canvas_style_blur">
+Матовое размытие
+</string>
+    <string name="canvas_style_corner_radius">
+Угловой радиус
+</string>
+    <string name="canvas_style_border">
+Показать границы карты
+</string>
+    <string name="canvas_style_center_content">
+Центральный значок и текст
+</string>
+    <string name="canvas_style_border_opacity">
+Интенсивность границы
+</string>
+    <string name="canvas_style_contrast">
+Контраст текста
+</string>
+    <string name="canvas_contrast_auto">Auto</string>
+    <string name="canvas_contrast_light">
+Светлый текст
+</string>
+    <string name="canvas_contrast_dark">
+Темный текст
+</string>
+    <string name="canvas_frame_style">
+Стиль рамки
+</string>
+    <string name="canvas_frame_glass">
+Стекло
+</string>
+    <string name="canvas_frame_photo">
+Фотообложка
+</string>
+    <string name="canvas_frame_polaroid">
+Полароид
+</string>
+    <string name="canvas_polaroid_tilt">
+Полароидный наклон
+</string>
+    <string name="canvas_choose_cover">
+Выберите изображение обложки
+</string>
+    <string name="canvas_card_label_hint">
+Этикетка карты
+</string>
+    <string name="canvas_reset_global_style">
+Сброс к глобальному стилю
+</string>
+    <string name="canvas_apply">
+Применять
+</string>
+    <string name="canvas_cancel">
+Отмена
+</string>
+
+    <string name="canvas_presets_title">
+Пресеты макета
+</string>
+    <string name="canvas_preset_export">
+Экспорт макета (.ufmcanvas)
+</string>
+    <string name="canvas_preset_import">
+Импортировать макет (.ufmcanvas)
+</string>
+    <string name="canvas_preset_include_wallpaper">
+Включить изображение обоев
+</string>
+    <string name="canvas_preset_privacy_note">
+Пути к хранилищу, зашифрованные файлы (.ufmenc), URI SAF и учетные данные сети/облака никогда не экспортируются.
+</string>
+    <string name="canvas_preset_exported">
+Набор настроек макета экспортирован.
+</string>
+    <string name="canvas_preset_exported_redacted">
+Макет экспортирован (%d личных элементов удалено)
+</string>
+    <string name="canvas_preset_export_failed">
+Не удалось экспортировать набор макетов.
+</string>
+    <string name="canvas_preset_import_failed">
+Неверный или неподдерживаемый файл настроек макета.
+</string>
+    <string name="canvas_preset_preview_title">
+Импортировать предварительный просмотр макета
+</string>
+    <string name="canvas_preset_preview_cards">
+%1$d карточки (%2$d потребуется повторно связать)
+</string>
+    <string name="canvas_preset_preview_wallpaper_yes">
+Включает пользовательские обои
+</string>
+    <string name="canvas_preset_preview_wallpaper_no">
+Использует тему/встроенные обои
+</string>
+    <string name="canvas_preset_preview_redacted">
+%d личные элементы были пропущены автором
+</string>
+    <string name="canvas_preset_applied">
+Предустановка макета применена
+</string>
+    <string name="canvas_preset_undo_restore">
+Отменить
+</string>
+    <string name="canvas_reset_default">
+Сброс к макету по умолчанию
+</string>
+    <string name="canvas_reset_confirm_title">
+Сбросить пользовательский холст?
+</string>
+    <string name="canvas_reset_confirm_msg">
+Это заменит ваш текущий макет стартовым макетом. Вы можете нажать «Отменить» сразу после этого.
+</string>
+
+    <string name="canvas_storage_used_of">%1$s / %2$s</string>
+    <string name="canvas_storage_free_pct">
+(%d%% бесплатно)
+</string>
+    <string name="canvas_storage_cat_videos">
+Видео
+</string>
+    <string name="canvas_storage_cat_docs">
+Документы
+</string>
+    <string name="canvas_storage_cat_audio">Audio</string>
+    <string name="canvas_storage_cat_images">
+Изображения
+</string>
+    <string name="canvas_storage_cat_apks">
+APK-файлы
+</string>
+    <string name="canvas_storage_cat_other">
+Другой
+</string>
+
+    <string name="icon_canvas_view_mode">Custom Canvas</string>
+    <string name="icon_canvas_edit">Canvas Edit</string>
+    <string name="icon_canvas_wallpaper">Canvas Wallpaper</string>
+    <string name="icon_canvas_style">Canvas Style</string>
+    <string name="icon_canvas_presets">Canvas Presets</string>
+    <string name="icon_canvas_pin">Canvas Pin</string>
+    <string name="canvas_image_desc">
+Изображение плитки холста
+</string>
+    <string name="canvas_card_size_badge">%1$d×%2$d</string>
+    <string name="canvas_resizing_badge">
+Изменение размера · %1$d×%2$d
+</string>
+    <string name="canvas_edit_tile">
+Редактировать
+</string>
+    <string name="canvas_folder_items_size">
+%1$d предметов · %2$s
+</string>
+    <string name="canvas_no_results">
+Нет подходящих плиток
+</string>
+    <string name="canvas_default_internal_storage">
+Внутреннее хранилище
+</string>
+    <string name="canvas_default_polaroid_caption">
+Мудборд
+</string>
+    <string name="canvas_permission_needed">
+Чтобы открыть этот элемент, необходимо разрешение на хранение
+</string>
+    <string name="canvas_open_failed">
+Не удалось открыть этот элемент
+</string>
 </resources>
 
 

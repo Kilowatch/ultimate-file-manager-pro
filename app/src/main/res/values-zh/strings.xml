@@ -4995,6 +4995,12 @@ UFM 颜色代码
     <string name="tile_custom_title_subtitle_section">
 标题和副标题
 </string>
+    <string name="tile_show_icon">
+显示图标
+</string>
+    <string name="tile_visibility_at_least_one">
+图标、标题或副标题中至少一项必须保持可见。
+</string>
     <string name="tile_show_title">
 显示标题
 </string>
@@ -21542,6 +21548,357 @@ MD5 校验和：%1$s
         <item quantity="one">%d audio file</item>
         <item quantity="other">%d audio files</item>
     </plurals>
+
+    <!-- Custom Canvas Home Screen (Mobile-Only) -->
+    <string name="view_mode_custom_canvas">
+定制画布
+</string>
+    <string name="onboarding_canvas_short">
+帆布
+</string>
+    <string name="onboarding_canvas_sub">
+便当
+</string>
+    <string name="view_mode_custom_canvas_desc">
+可定制的便当网格，带有可调整大小的卡片、固定文件、壁纸和预设
+</string>
+    <string name="canvas_backup_label">
+自定义画布布局和壁纸
+</string>
+    <string name="canvas_edit_title">
+定制画布
+</string>
+    <string name="canvas_done">
+完毕
+</string>
+    <string name="canvas_undo">
+撤消
+</string>
+    <string name="canvas_redo">
+重做
+</string>
+    <string name="canvas_add_card">
+卡片
+</string>
+    <string name="canvas_wallpaper">
+墙纸
+</string>
+    <string name="canvas_style">
+风格
+</string>
+    <string name="canvas_presets">
+预设
+</string>
+    <string name="canvas_share_layout">
+分享布局
+</string>
+    <string name="canvas_remove_card">
+取出卡
+</string>
+    <string name="canvas_resize_card">
+调整卡片大小
+</string>
+    <string name="canvas_drag_card">
+移动卡
+</string>
+    <string name="canvas_pin_badge">
+固定文件
+</string>
+    <string name="canvas_tap_to_link">
+点击链接
+</string>
+    <string name="canvas_placeholder_missing">
+商品不可用
+</string>
+    <string name="canvas_relink_title">
+链接缺失项目
+</string>
+    <string name="canvas_relink_folder">
+选择文件夹
+</string>
+    <string name="canvas_relink_file">
+选择文件
+</string>
+    <string name="canvas_relink_image">
+选择图片
+</string>
+
+    <string name="canvas_card_pinned_folder">
+固定文件夹
+</string>
+    <string name="canvas_card_pinned_folder_desc">
+将任何文件夹固定为玻璃卡或照片封面
+</string>
+    <string name="canvas_card_pinned_file">
+固定文件
+</string>
+    <string name="canvas_card_pinned_file_desc">
+使用图标或实时预览缩略图固定任何文件
+</string>
+    <string name="canvas_card_image_tile">
+图片/宝丽来瓷砖
+</string>
+    <string name="canvas_card_image_tile_desc">
+显示照片拼贴或倾斜的宝丽来相框
+</string>
+    <string name="canvas_card_storage_bar">
+存储分析栏
+</string>
+    <string name="canvas_card_storage_bar_desc">
+显示存储容量和类别细分
+</string>
+    <string name="canvas_card_main_menu_tiles">
+主菜单图块
+</string>
+    <string name="canvas_search_tiles_hint">
+搜索瓷砖...
+</string>
+    <string name="canvas_add_card_title">
+添加卡
+</string>
+    <string name="canvas_card_limit_reached">
+已达到 %d 张卡的上限
+</string>
+
+    <string name="canvas_wallpaper_title">
+墙纸
+</string>
+    <string name="canvas_wp_theme_default">
+主题默认
+</string>
+    <string name="canvas_wp_builtin">
+精选壁纸
+</string>
+    <string name="canvas_wp_gallery">
+画廊图片
+</string>
+    <string name="canvas_wp_solid_gradient">
+纯色/渐变
+</string>
+    <string name="canvas_wp_system">
+设备壁纸
+</string>
+    <string name="canvas_wp_system_unavailable">
+无法读取设备壁纸。使用主题背景。
+</string>
+    <string name="canvas_wp_blur">
+模糊
+</string>
+    <string name="canvas_wp_dim">
+暗淡
+</string>
+    <string name="canvas_wp_tile_opacity">
+平铺不透明度
+</string>
+    <string name="canvas_wp_reset_tile_opacity">
+重置为默认值
+</string>
+    <string name="canvas_wp_apply_globally">
+适用于所有屏幕
+</string>
+    <string name="canvas_wp_name_alpine_mist">
+高山薄雾
+</string>
+    <string name="canvas_wp_name_aurora_night">
+极光之夜
+</string>
+    <string name="canvas_wp_name_deep_slate">
+深板岩
+</string>
+    <string name="canvas_wp_name_obsidian_blue">
+黑曜石蓝
+</string>
+    <string name="canvas_wp_name_warm_dusk">
+温暖的黄昏
+</string>
+    <string name="canvas_wp_name_forest_shadow">
+森林之影
+</string>
+    <string name="canvas_wp_pick_failed">
+无法加载所选图像
+</string>
+    <string name="canvas_wp_fallback_notice">
+自定义壁纸丢失。恢复到主题背景。
+</string>
+
+    <string name="canvas_style_title">
+帆布风格
+</string>
+    <string name="canvas_style_card_title">
+卡片样式
+</string>
+    <string name="canvas_style_opacity">
+玻璃不透明度
+</string>
+    <string name="canvas_style_blur">
+磨砂模糊
+</string>
+    <string name="canvas_style_corner_radius">
+拐角半径
+</string>
+    <string name="canvas_style_border">
+显示卡片边框
+</string>
+    <string name="canvas_style_center_content">
+中心图标和文本
+</string>
+    <string name="canvas_style_border_opacity">
+边界强度
+</string>
+    <string name="canvas_style_contrast">
+文字对比
+</string>
+    <string name="canvas_contrast_auto">Auto</string>
+    <string name="canvas_contrast_light">
+浅色文字
+</string>
+    <string name="canvas_contrast_dark">
+深色文字
+</string>
+    <string name="canvas_frame_style">
+镜框样式
+</string>
+    <string name="canvas_frame_glass">
+玻璃
+</string>
+    <string name="canvas_frame_photo">
+照片封面
+</string>
+    <string name="canvas_frame_polaroid">
+宝丽来
+</string>
+    <string name="canvas_polaroid_tilt">
+宝丽来倾斜
+</string>
+    <string name="canvas_choose_cover">
+选择封面图片
+</string>
+    <string name="canvas_card_label_hint">
+卡标签
+</string>
+    <string name="canvas_reset_global_style">
+重置为全局样式
+</string>
+    <string name="canvas_apply">
+申请
+</string>
+    <string name="canvas_cancel">
+取消
+</string>
+
+    <string name="canvas_presets_title">
+布局预设
+</string>
+    <string name="canvas_preset_export">
+导出布局 (.ufmcanvas)
+</string>
+    <string name="canvas_preset_import">
+导入布局 (.ufmcanvas)
+</string>
+    <string name="canvas_preset_include_wallpaper">
+包括壁纸图像
+</string>
+    <string name="canvas_preset_privacy_note">
+Vault 路径、加密文件 (.ufmenc)、SAF URI 和网络/云凭据永远不会导出。
+</string>
+    <string name="canvas_preset_exported">
+导出的布局预设
+</string>
+    <string name="canvas_preset_exported_redacted">
+已导出布局（%d 私人项目已编辑）
+</string>
+    <string name="canvas_preset_export_failed">
+导出布局预设失败
+</string>
+    <string name="canvas_preset_import_failed">
+布局预设文件无效或不受支持
+</string>
+    <string name="canvas_preset_preview_title">
+导入布局预览
+</string>
+    <string name="canvas_preset_preview_cards">
+%1$d 卡（%2$d 需要重新链接）
+</string>
+    <string name="canvas_preset_preview_wallpaper_yes">
+包括定制壁纸
+</string>
+    <string name="canvas_preset_preview_wallpaper_no">
+使用主题/内置壁纸
+</string>
+    <string name="canvas_preset_preview_redacted">
+%d 私人项目被创建者忽略
+</string>
+    <string name="canvas_preset_applied">
+应用布局预设
+</string>
+    <string name="canvas_preset_undo_restore">
+撤消
+</string>
+    <string name="canvas_reset_default">
+重置为默认布局
+</string>
+    <string name="canvas_reset_confirm_title">
+重置自定义画布？
+</string>
+    <string name="canvas_reset_confirm_msg">
+这会将当前布局替换为起始布局。您可以立即点击“撤消”。
+</string>
+
+    <string name="canvas_storage_used_of">%1$s / %2$s</string>
+    <string name="canvas_storage_free_pct">
+（%d%% 免费）
+</string>
+    <string name="canvas_storage_cat_videos">
+视频
+</string>
+    <string name="canvas_storage_cat_docs">
+文档
+</string>
+    <string name="canvas_storage_cat_audio">Audio</string>
+    <string name="canvas_storage_cat_images">
+图片
+</string>
+    <string name="canvas_storage_cat_apks">
+APK
+</string>
+    <string name="canvas_storage_cat_other">
+其他
+</string>
+
+    <string name="icon_canvas_view_mode">Custom Canvas</string>
+    <string name="icon_canvas_edit">Canvas Edit</string>
+    <string name="icon_canvas_wallpaper">Canvas Wallpaper</string>
+    <string name="icon_canvas_style">Canvas Style</string>
+    <string name="icon_canvas_presets">Canvas Presets</string>
+    <string name="icon_canvas_pin">Canvas Pin</string>
+    <string name="canvas_image_desc">
+画布平铺图像
+</string>
+    <string name="canvas_card_size_badge">%1$d×%2$d</string>
+    <string name="canvas_resizing_badge">
+调整大小·%1$d×%2$d
+</string>
+    <string name="canvas_edit_tile">
+编辑
+</string>
+    <string name="canvas_folder_items_size">
+%1$d 项 · %2$s
+</string>
+    <string name="canvas_no_results">
+没有匹配的瓷砖
+</string>
+    <string name="canvas_default_internal_storage">
+内部存储
+</string>
+    <string name="canvas_default_polaroid_caption">
+情绪板
+</string>
+    <string name="canvas_permission_needed">
+需要存储权限才能打开此项目
+</string>
+    <string name="canvas_open_failed">
+无法打开该项目
+</string>
 </resources>
 
 
