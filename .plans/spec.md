@@ -1,72 +1,100 @@
-# Specification: Enhanced Tile Customization (Title, Subtitle & Corner Radius)
+# Specification: Expanded Modern Theme Collection (15 Total Themes)
 
 ## Overview
-Extend the Tile Color / Tile Customization screen so users can independently toggle visibility and optionally customize the text of both the tile **title** and **subtitle**, and adjust separate **corner radius** values for both the outer tile card and the inner icon container. When the title and/or subtitle is disabled, the tile layout must reclaim the unused space and reflow cleanly rather than leaving blank gaps.
+Expand the app's Appearance / Theme picker from 4 themes (Light, Dark, AMOLED Black, System Default) to a total of **15 curated, professional, and modern themes** (4 existing + 11 new), and keep **Settings → Appearance** and the **Onboarding Wizard** in full sync with all 15 themes. The lineup focuses on calm, high-legibility dark and OLED themes paired with refined daylight light themes — all free for every user on both Mobile and Android TV.
 
 ## Platform & Flavour Scope
-- **Platforms:** Both Mobile and Android TV
+- **Platforms:** Mobile only (Android TV unchanged)
 - **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid)
-- **Browser Modes (if applicable):** N/A (applies to Main Menu / Storage Browser tiles in both Grid and List views, including the customization preview)
+- **Browser Modes (if applicable):** All (applies app-wide across Onboarding Wizard, Main Menu, Settings → Appearance, Standalone Browser, Tabbed Browser, Twin Window, dialogs, and sheets)
+
+## Theme Lineup (15 Total)
+Distribution: **1 System Default**, **4 Light**, **10 Dark / OLED**.
+
+### Existing Themes (4)
+1. **System Default** *(System)* — Automatically follows the device's light or dark appearance setting.
+2. **Light** *(Light)* — Clean, classic daylight appearance.
+3. **Dark** *(Dark)* — Balanced classic dark appearance.
+4. **AMOLED Black** *(OLED)* — Pure black canvas for maximum contrast and OLED power savings.
+
+### New Dark & OLED Themes (8)
+5. **Midnight Ocean** *(Dark)* — Deep navy canvas with crisp cerulean-cyan accents; calm, executive aesthetic.
+6. **Nordic Slate** *(Dark)* — Cool Arctic blue-grey surfaces with muted frost-blue accents; low eye strain for long sessions.
+7. **Emerald Pine** *(Dark)* — Deep forest charcoal with refined jade-emerald accents; sharp and grounded.
+8. **Obsidian Gold** *(OLED)* — Pitch-black/obsidian surfaces with understated champagne-gold accents; refined luxury look.
+9. **Royal Indigo** *(Dark)* — Rich twilight indigo-charcoal with soft periwinkle-violet accents; modern workspace feel.
+10. **Crimson Ember** *(Dark)* — Warm carbon charcoal with muted crimson-terracotta accents; bold yet balanced.
+11. **Cyber Mint** *(OLED)* — Pitch-black/graphite surfaces with crisp teal-mint accents; sleek high-contrast aesthetic.
+12. **Mocha Dusk** *(Dark)* — Warm espresso-charcoal with soft amber-copper accents; cozy, low-glare reading feel.
+
+### New Light Themes (3)
+13. **Soft Sand** *(Light)* — Warm alabaster/linen surfaces with muted bronze-taupe accents; paper-like daytime theme.
+14. **Arctic Frost** *(Light)* — Crisp ice-white surfaces with cool steel-blue accents; airy, minimalist workspace.
+15. **Sage Botanical** *(Light)* — Clean off-white surfaces with calm eucalyptus-sage accents; organic and soothing.
 
 ## User Stories
-- As a user, I want to independently show or hide a tile's title and subtitle so I can build a cleaner, more compact or icon-only home screen.
-- As a user, I want to enter custom text for a tile's title and/or subtitle independently so I can rename tiles to match my workflow.
-- As a user, I want to adjust the corner radius of the outer tile card and the inner icon background separately so I can tune tiles from sharp squares to soft pills/circles.
-- As a user, I want disabled title/subtitle space to actually collapse and re-balance the remaining content in both Grid and List views so there is no wasted whitespace.
-- As a user, I want to see every change reflected immediately in the live preview before saving, and to reset or copy those customizations to other tiles.
+- As a user, I want to choose from 15 distinct, professional themes so I can personalize the app's look to match my taste, lighting environment, or screen type (LCD vs OLED).
+- As a user, I want each theme option to display a clear color preview swatch, name, and concise description so I can tell themes apart at a glance before selecting one.
+- As a user, I want all themes to be free and available immediately without a paywall or subscription.
+- As a new user going through the Onboarding Wizard, I want to pick from all 15 themes during initial setup so the app looks the way I prefer right from the first launch.
+- As a user checking Settings → Appearance, I want to see the exact name of my currently active theme (and any theme preview/summary indicator) accurately reflected for all 15 themes.
+- As an Android TV user, I want to browse and select any of the 15 themes comfortably using a D-pad remote (in both the Theme picker and the Onboarding Wizard), with unmistakable focus, selected, and unfocused states.
+- As a user with visual accessibility needs, I want Colorblind Mode to always take precedence over any theme's accent palette so accessibility is never compromised.
+- As an Android 12+ Mobile user, I want Material You dynamic colors to keep working seamlessly when toggled on, overriding the theme's accent palette while preserving the theme's light/dark/OLED mood.
 
 ## Functional Requirements
-- FR-01: **Title Visibility Toggle** — Users can independently enable or disable the display of a tile's title. Enabled by default for all tiles.
-- FR-02: **Custom Title Text** — When the title is enabled, users can optionally enter a custom title override for that tile. Leaving the custom title empty falls back to the tile's default title.
-- FR-03: **Subtitle Visibility Toggle** — Users can independently enable or disable the display of a tile's subtitle. Enabled by default for tiles that have a subtitle.
-- FR-04: **Custom Subtitle Text** — When the subtitle is enabled, users can optionally enter a custom subtitle override for that tile. Leaving the custom subtitle empty falls back to the tile's default subtitle.
-- FR-05: **Independent Tile Card Corner Radius** — Users can adjust the corner radius of the outer tile card (via a slider with a clear numeric value readout and a reset-to-default option), supporting a range from sharp corners (0dp) up to heavily rounded / pill shapes.
-- FR-06: **Independent Inner Icon Background Corner Radius** — Users can adjust the corner radius of the inner icon container separately from the outer tile card (via a slider with a clear numeric value readout and a reset-to-default option), supporting a range from sharp corners (0dp) up to circular.
-- FR-07: **Space Optimization & Reflow (Not Just Hidden Text)** — When the title and/or subtitle is disabled (or results in no displayed text), the space previously occupied by those elements must be completely collapsed rather than left blank:
-  - **Title & subtitle both hidden:** Tile collapses vertically around the icon container, centering the icon symmetrically with balanced padding in both Grid and List views.
-  - **Only title visible:** Subtitle space collapses completely; icon and title are centered/balanced cleanly with no trailing gap.
-  - **Only subtitle visible:** Title space collapses completely; icon and subtitle are centered/balanced cleanly with no gap between them.
-  - **Both visible:** Standard balanced layout.
-  - This reflow applies to the live preview and to actual rendered tiles in **both Grid view and List view**.
-- FR-08: **Live Preview** — The Tile Color / Customization preview (both Grid and List preview modes) updates immediately as the user toggles title/subtitle, types custom text, or adjusts either corner radius slider.
-- FR-09: **Persistence & Reset** — All new settings (title visibility, custom title, subtitle visibility, custom subtitle, tile card corner radius, icon background corner radius) persist per tile across app restarts. Resetting a tile restores default visibility, clears custom text, and restores default corner radii. If all properties on a tile return to defaults, no redundant override entry is kept.
-- FR-10: **Copy To / Sharing / Backup Compatibility** — Copying a tile's customization to other tiles, exporting/importing tile color codes, and backing up/restoring settings must include the new customization settings while remaining backward-compatible with older saved data and share codes that do not contain them.
-- FR-11: **Mobile & Android TV Parity** — All controls (title toggle + text input, subtitle toggle + text input, tile corner radius slider, icon background corner radius slider) are available and usable on both Mobile and Android TV (D-pad friendly, step-adjustable sliders).
-- FR-12: **Android TV Focus, Selected/Checked & Unfocused Readability** — Every new interactive control on Android TV (toggles, sliders, text inputs, reset/action buttons, section headers) must follow the standard:
+- FR-01: **15 Available Themes** — The theme picker displays all 15 themes listed above (4 existing + 11 new), organized cleanly into readable groups (e.g., Default / System, Light, Dark, OLED / AMOLED) with scrollable layout so every option is comfortably reachable on small phones, tablets, and TVs.
+- FR-02: **All Themes Free** — All 15 themes are unlocked and free for every user across all store flavours (no Pro/Premium badge or purchase gate).
+- FR-03: **Visual Preview Swatches** — Every theme card displays a distinct preview swatch reflecting that theme's actual background, elevated surface, and accent colors so users can visually compare themes before tapping.
+- FR-04: **Consistent App-Wide Application** — Selecting a theme updates the app's overall canvas/background, elevated surfaces/cards, toolbars/headers, dialogs, primary/accent controls (buttons, switches, sliders, highlights, active indicators), and readable primary/secondary text colors consistently across all screens.
+- FR-05: **Immediate Switch & Persistence** — Selecting a theme applies it immediately across open screens without requiring a manual restart, and persists across app restarts and device reboots.
+- FR-06: **System Default & Existing Themes Preserved** — The 4 existing themes (System Default, Light, Dark, AMOLED Black) remain available with their existing identifiers and default behavior unchanged for current users.
+- FR-07: **Material You Interaction (Android 12+ Mobile)** — When Material You dynamic colors are enabled on Android 12+ Mobile, dynamic wallpaper colors continue to override the active theme's accent colors, while the theme's light/dark/OLED base style remains respected. Turning Material You off restores the selected theme's own curated accent palette.
+- FR-08: **Colorblind Mode Precedence** — When Colorblind Mode is enabled, the active Colorblind Palette and focus settings always take top priority over any theme's accent and semantic colors across both Mobile and Android TV.
+- FR-09: **Android TV Parity & Controls** — All 15 themes are selectable on Android TV in a comfortably scrollable, D-pad-navigable layout.
+- FR-10: **Android TV Focus, Selected/Checked & Unfocused Readability** — Every theme card and interactive control on Android TV must follow the standard:
   - **Focused state:** Standard yellow focus highlight (respecting the active Colorblind Palette and leading-edge focus marker when enabled) with high-contrast dark text and icons.
-  - **Selected / Checked state (unfocused):** Clearly visible accent-tinted surface + 2dp bright accent border with crisp white text (respecting Colorblind Palette) so active toggles/selections are distinguishable even when unfocused.
-  - **Unfocused state:** Clearly readable frosted glass surface/outline with bright white text and icons — never dark/grey low-contrast text on transparent dark glass.
-- FR-13: **Accessibility & Localization** — All new UI labels, section headers, hints, and content descriptions must use translatable string resources (no hardcoded English text). Controls must have clear labels/content descriptions for screen readers.
-- FR-14: **Outer Ring Consistency** — When a tile has a custom outer ring color enabled, the ring outline follows the configured outer tile card corner radius seamlessly.
+  - **Selected / Checked state (unfocused):** Clearly visible accent-tinted surface + 2dp bright accent border with crisp white text and clearly marked selection indicator (respecting Colorblind Palette) so the currently active theme is unmistakable even when D-pad focus moves elsewhere.
+  - **Unfocused state:** Clearly readable frosted glass surface/outline with bright white primary text and readable secondary text — never dark/grey low-contrast text on transparent dark glass.
+- FR-11: **Settings Backup & Restore Compatibility** — The user's selected theme persists through Settings Backup and Restore. Restoring an older backup that contains only one of the original 4 theme values continues to work seamlessly.
+- FR-12: **Localization & Accessibility** — All theme names, category headers, and descriptions use translatable string resources (no hardcoded English text). Every theme card and preview swatch exposes an accessible label/state indicating its name and whether it is currently selected.
+- FR-13: **Settings → Appearance Synchronization** — The Appearance section in Settings accurately displays the currently active theme's localized name (and description/subtitle or badge, where applicable) for all 15 themes — never showing a stale or generic fallback label for any of the 11 new themes.
+- FR-14: **Onboarding Wizard Theme Selection** — The theme selection step in the Onboarding Wizard presents all 15 themes (grouped cleanly and scrollable) with preview swatches, localized names, and immediate live preview/application on both Mobile and Android TV. On Android TV, onboarding theme options follow the exact same Focused (yellow + dark text), Selected/Checked (accent-tinted + 2dp border + white text), and Unfocused (frosted glass + bright white text) standards defined in FR-10, respecting Colorblind Mode.
 
 ## Non-Functional Requirements
-- NFR-01: **Backward Compatibility** — Existing tiles and saved preferences without the new fields continue to render identically to today (default title/subtitle visible, no custom text, default corner radii).
-- NFR-02: **Performance** — Adjusting sliders or typing text must update the live preview smoothly with no visible lag or jank on both Mobile and low-end Android TV devices.
-- NFR-03: **Visual Consistency** — All new sections, toggles, sliders, and inputs follow the existing Tile Color sheet/screen expandable-section styling and UFMStandard visual conventions (frosted glass, scrollbars, clean spacing).
-- NFR-04: **Clean Text Handling** — Custom title/subtitle text trims leading/trailing whitespace safely, respects reasonable length limits with single-line/ellipsize behavior matching existing tiles, and never breaks tile alignment.
+- NFR-01: **Readability & Contrast** — Every theme maintains clear, comfortable legibility between primary text, secondary text, icons, and backgrounds across both light and dark surfaces, avoiding garish or neon-on-neon combinations.
+- NFR-02: **Smooth Performance** — Browsing the 15-theme picker and switching themes feels responsive with no visible lag or flicker on both Mobile and low-end Android TV devices.
+- NFR-03: **Visual Consistency** — The updated theme picker adheres to the app's unified frosted glass card, header, scrollbar, and spacing standards on both Mobile and Android TV.
+- NFR-04: **Backward Compatibility** — Existing users upgrading the app keep their previously selected theme with no unexpected visual resets or broken preferences.
+- NFR-05: **OLED Power Efficiency** — OLED/AMOLED themes (AMOLED Black, Obsidian Gold, Cyber Mint) use true black (`#000000`) primary backgrounds so OLED pixels turn completely off.
 
 ## Edge Cases & Error States
-- Tile with no default subtitle (e.g., Recycle Bin in Grid view): subtitle toggle and custom subtitle still work — enabling subtitle with custom text displays it, and leaving it empty/disabled collapses the subtitle space cleanly.
-- User enables custom title or subtitle, types only spaces: treated as empty (falls back to default text rather than rendering an invisible blank row).
-- User disables title or subtitle *after* entering custom text: custom text is preserved (so re-enabling restores it) while its space is completely collapsed while disabled.
-- Both title and subtitle disabled with a large tile corner radius: the tile must not clip the icon container or collapse smaller than the icon + padding.
-- Icon background corner radius set to maximum (circular) on a square icon container: renders as a crisp circle with no distortion.
-- Switching between Grid and List views after customizing a tile: both views immediately reflect the updated visibility, text, and corner radii with optimized spacing.
-- Screen rotation or reopening the customization sheet: all current values (toggles, custom text, slider positions) restore accurately.
-- Old exported share codes or backups missing the new fields: import cleanly using default values without errors.
+- User downgrades or restores a backup containing an unrecognized/unknown theme value: safely falls back to the default theme without crashing or rendering unreadable colors.
+- Rapidly switching between several themes in a row: the app cleanly applies the final selection with no stuck intermediate colors or blank screens.
+- Rotating the device or navigating back while on the Theme picker: scroll position/selected state remains accurate and highlighted.
+- Switching from a dark/OLED theme to a light theme (or vice versa) with system status/navigation bars: system bar icon tinting updates appropriately so clock, battery, and gesture indicators remain readable.
+- Android TV user scrolls down to the last themes in the list: the selected card and focused card remain fully visible above any bottom edge padding or overscan safe area.
+- Colorblind Mode is enabled *after* selecting one of the new themed accents: Colorblind Palette overrides the accent immediately without losing the user's chosen theme (disabling Colorblind Mode later restores the theme's accents).
+- User completes the Onboarding Wizard after choosing one of the 11 new themes: the selected theme carries directly into the main app and is displayed accurately in Settings → Appearance.
+- Screen readers / TalkBack: each theme card clearly announces its name, short description, and selected state.
 
 ## Out of Scope
-- Global default corner radius or global hide-all-titles toggle across every tile at once (per-tile customization + existing Copy To covers bulk application).
-- Changing font family, font size, font weight, or text alignment for tile titles/subtitles.
-- Multi-line wrapped titles/subtitles beyond existing tile line constraints.
-- Customizing tiles outside the Main Menu / Storage Browser tile customization system (e.g., file/folder grid items inside a directory browser).
-- Changing the existing color picker, outer ring, icon background color, or icon picker behaviors.
+- **Android TV** — This feature is Mobile-only; Android TV keeps its existing 4-theme setup and skipped onboarding Appearance step untouched.
+- A user-editable custom theme creator / arbitrary hex color palette editor.
+- Scheduled automatic theme switching by time of day (beyond System Default following the OS).
+- Changing icon packs, tile corner radii, or per-tile color customization behavior.
+- Adding Pro/Premium paywalls or trial gates to any theme.
+- Removing or renaming any of the 4 existing themes.
 
 ## Success Criteria
-- [ ] On Mobile, users can independently toggle title and subtitle visibility, enter optional custom text for each, and adjust separate corner radius sliders for the outer tile card and inner icon background.
-- [ ] On Android TV, users have full D-pad access to the same controls with compliant Focused (yellow + dark text), Selected/Checked (accent-tinted + 2dp border + white text), and Unfocused (frosted glass + bright white text) states, respecting Colorblind Palette.
-- [ ] Disabling title, subtitle, or both visibly collapses the unused space and re-centers/balances the remaining content in the live preview AND on actual tiles in both Grid and List views.
-- [ ] Custom title/subtitle text overrides default text when enabled and non-empty; blank/whitespace falls back to default; disabling preserves custom text without occupying space.
-- [ ] Outer tile corner radius and inner icon background corner radius adjust independently, and any outer ring outline follows the tile card corner radius cleanly.
-- [ ] Customizations persist across restarts, reset cleanly to defaults, work with Copy To, export/import share codes, and settings backup/restore without breaking older data.
-- [ ] All new strings are localized resources (no hardcoded English text), and scrollable containers remain cleanly scrollable.
+- [ ] Exactly 15 themes are displayed and selectable in the Theme picker: 1 System Default, 4 Light, and 10 Dark/OLED themes.
+- [ ] All 15 themes are free on Google Play, Amazon, and FOSS / F-Droid builds.
+- [ ] Each theme displays a distinct preview swatch matching its actual background, surface, and accent palette, plus a localized name and concise description.
+- [ ] Selecting any theme updates the app consistently across screens (backgrounds, surfaces, toolbars, dialogs, accents, text, and system bars) and persists across restarts.
+- [ ] OLED themes (AMOLED Black, Obsidian Gold, Cyber Mint) render true black primary backgrounds.
+- [ ] Existing users keep their previously selected theme after updating, and old backups restore cleanly.
+- [ ] Colorblind Mode always takes top priority over theme accents, and Material You (Android 12+ Mobile) overrides accent colors when enabled.
+- [ ] On Android TV, all 15 themes are reachable via D-pad scrolling with compliant Focused (yellow + dark text), Selected/Checked (accent-tinted + 2dp border + white text), and Unfocused (frosted glass + bright white text) states, respecting Colorblind Palette.
+- [ ] **Settings → Appearance** displays the exact localized name/summary for whichever of the 15 themes is currently active.
+- [ ] The **Onboarding Wizard** lets users browse and select any of the 15 themes on both Mobile and Android TV (with preview swatches and compliant TV focus/selected/unfocused states), carrying the chosen theme into the app.
+- [ ] All new strings are localized resources (no hardcoded English text).

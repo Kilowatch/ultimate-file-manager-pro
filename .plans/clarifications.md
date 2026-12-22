@@ -1,28 +1,37 @@
-# Clarifications: Enhanced Tile Customization (Title, Subtitle & Corner Radius)
+# Clarifications: Expanded Modern Theme Collection (15 Total Themes)
 
 ## Status
-Answers received — ready for `/tasks`
+Answers received — **scope updated to Mobile-only** (pending quick confirmation to sync `spec.md` & `plan.md` before `/tasks`).
 
 ## Questions and Answers
 
-### Business Logic and Edge Cases
-**Q1.** When using "Copy to…" to apply a tile's customization to other tiles, how should custom title/subtitle text be handled?
-**A:** Copy style only (colors, visibility toggles, and corner radii) — keep each target tile's own title/subtitle text (`customTitle` and `customSubtitle` preserved on target tiles).
+### Navigation and Entry Points
+**Q1.** Android TV currently skips the Appearance step during first-run onboarding. Should we enable it on TV or keep it skipped?
+**A:** **This is a Mobile-only feature — do NOT add or change this for Android TV.** Android TV remains completely untouched (existing TV appearance behavior and skipped onboarding Appearance step remain as-is).
 
 ### UI and Layout
-**Q2.** In List view, when both title and subtitle are hidden (and there is no progress bar or eject button), how should the remaining icon be aligned?
-**A:** Center the icon horizontally inside the card when both title & subtitle are hidden (and no progress/eject button is shown).
+**Q2.** In Settings → Appearance, how should the subtitle display when Material You is turned on?
+**A:** Show `"<Theme Name> · Material You"` when Material You is enabled on Android 12+ Mobile.
 
-**Q3.** If the user leaves Icon Background Color on Default and adjusts the Icon Background Corner Radius slider, what should happen?
-**A:** Always round the icon container's corner radius visibly — even when using the default frosted/glass background color.
+### TV-Specific
+**Q3.** How should the 15 theme cards be laid out on Android TV?
+**A:** **Not for TV** — Mobile only. No changes to `activity_theme_tv.xml`, `activity_onboarding_appearance_tv.xml`, or TV theme picker behavior.
 
-### TV-Specific & Ranges
-**Q4.** Are the proposed corner radius slider ranges right?
-**A:** Tile card: `0–40dp` (TV step `2dp`), Icon background: `0–55dp` (TV step `2dp`, full circle on both mobile and TV).
+### Visual Styling
+**Q4.** What root background style should the 8 new non-OLED themes use across screens?
+**A:** Subtle vertical gradient matching each theme's palette (pure `#000000` solid black for the 3 OLED themes: AMOLED Black, Obsidian Gold, and Cyber Mint).
 
 ## Spec / Plan Impact
-- **Copy To (`StorageBrowserActivity.kt` & `TileCopyTvActivity.kt`):** Update the Copy To save logic so it copies colors + `showTitle` + `showSubtitle` + `tileCornerRadiusDp` + `iconCornerRadiusDp` while preserving each target tile's existing `customTitle` and `customSubtitle`. (No breaking change to `TileColorConfig` schema; just merge when saving targets in Copy To.)
-- **Q2, Q3, Q4:** Already match [plan.md](file:///F:/Share/UFM/.plans/plan.md) with no changes needed.
+The answers to **Q1** and **Q3** meaningfully change the platform scope from **Both Mobile and Android TV** to **Mobile only**:
+- **`spec.md` changes required:**
+  - Change **Platform & Flavour Scope → Platforms** from `Both Mobile and Android TV` to `Mobile only (Android TV unchanged)`.
+  - Remove Android TV requirements from FR-09, FR-10, FR-14, User Stories, Edge Cases, and Success Criteria; note Android TV is explicitly **Out of Scope**.
+- **`plan.md` changes required:**
+  - Remove `item_theme_option_tv.xml`, `activity_theme_tv.xml`, and `activity_onboarding_appearance_tv.xml` from files to create/modify.
+  - Keep `ThemeActivity` and `OnboardingAppearanceActivity` TV code paths untouched (guard the 15-theme UI to `!isTv`).
+  - Keep `ThemeHelper` applying `Theme_UltimateFileManager_Tv` on TV without applying the 11 new mobile theme overlays on TV (and safeguard TV by returning only the existing 4 modes if `isTv` is true).
+  - Add subtle vertical gradient drawables (`bg_theme_root_*.xml`) for the 8 new non-OLED themes on Mobile (pure `#000000` solid black for the 3 OLED themes).
+  - Confirm `SettingsActivity` displays `"<Theme Name> · Material You"` via `R.string.theme_summary_with_material_you` on Android 12+ Mobile when Material You is enabled.
 
-## Confirmed — Ready for /tasks
-All questions are answered. Copy To style-only merging will be captured explicitly as a task in `/tasks`. Proceed by running `/tasks`.
+## Confirmed — Ready to Sync Spec & Plan
+Once the user confirms the Mobile-only scope updates to `spec.md` and `plan.md`, proceed to `/tasks`.

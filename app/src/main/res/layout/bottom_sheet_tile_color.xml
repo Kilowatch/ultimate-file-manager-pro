@@ -302,7 +302,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:hint="@string/tile_custom_title_label">
+                        android:hint="@string/tile_custom_title_label"
+                        app:placeholderText="@string/tile_custom_title_hint">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etCustomTitle"
@@ -311,8 +312,7 @@
                             android:inputType="textCapSentences"
                             android:maxLines="1"
                             android:maxLength="60"
-                            android:imeOptions="actionNext"
-                            android:hint="@string/tile_custom_title_hint" />
+                            android:imeOptions="actionNext" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <LinearLayout
@@ -343,7 +343,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:hint="@string/tile_custom_subtitle_label">
+                        android:hint="@string/tile_custom_subtitle_label"
+                        app:placeholderText="@string/tile_custom_subtitle_hint">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etCustomSubtitle"
@@ -352,8 +353,7 @@
                             android:inputType="textCapSentences"
                             android:maxLines="1"
                             android:maxLength="80"
-                            android:imeOptions="actionDone"
-                            android:hint="@string/tile_custom_subtitle_hint" />
+                            android:imeOptions="actionDone" />
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -433,21 +433,9 @@
                             android:id="@+id/txtTileRadiusValue"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginEnd="8dp"
                             android:text="@string/tile_corner_radius_default"
                             android:textColor="@color/ufm_text_secondary"
                             android:textSize="12sp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnResetTileRadius"
-                            style="@style/Widget.Material3Expressive.Button.TextButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="36dp"
-                            android:minWidth="0dp"
-                            android:paddingHorizontal="8dp"
-                            android:text="@string/tile_icon_reset_default"
-                            android:textSize="12sp"
-                            android:contentDescription="@string/tile_radius_reset_cd" />
                     </LinearLayout>
 
                     <com.google.android.material.slider.Slider
@@ -459,6 +447,19 @@
                         android:stepSize="1"
                         android:value="20"
                         android:contentDescription="@string/tile_card_corner_radius" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnResetTileRadius"
+                        style="@style/Widget.Material3Expressive.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="-4dp"
+                        android:minHeight="40dp"
+                        android:paddingHorizontal="12dp"
+                        android:text="@string/tile_icon_reset_default"
+                        android:textSize="13sp"
+                        android:contentDescription="@string/tile_radius_reset_cd" />
 
                     <!-- Icon Background Corner Radius -->
                     <LinearLayout
@@ -480,21 +481,9 @@
                             android:id="@+id/txtIconRadiusValue"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginEnd="8dp"
                             android:text="@string/tile_corner_radius_default"
                             android:textColor="@color/ufm_text_secondary"
                             android:textSize="12sp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnResetIconRadius"
-                            style="@style/Widget.Material3Expressive.Button.TextButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="36dp"
-                            android:minWidth="0dp"
-                            android:paddingHorizontal="8dp"
-                            android:text="@string/tile_icon_reset_default"
-                            android:textSize="12sp"
-                            android:contentDescription="@string/tile_radius_reset_cd" />
                     </LinearLayout>
 
                     <com.google.android.material.slider.Slider
@@ -506,6 +495,19 @@
                         android:stepSize="1"
                         android:value="12"
                         android:contentDescription="@string/tile_icon_corner_radius" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnResetIconRadius"
+                        style="@style/Widget.Material3Expressive.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="-4dp"
+                        android:minHeight="40dp"
+                        android:paddingHorizontal="12dp"
+                        android:text="@string/tile_icon_reset_default"
+                        android:textSize="13sp"
+                        android:contentDescription="@string/tile_radius_reset_cd" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

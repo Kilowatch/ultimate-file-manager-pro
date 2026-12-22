@@ -1,28 +1,55 @@
-# Task List: Enhanced Tile Customization (Title, Subtitle & Corner Radius)
+# Task List: Expanded Modern Theme Collection (15 Total Themes — Mobile Only)
+
+> **Scope:** Per [clarifications.md](file:///F:/Share/UFM/.plans/clarifications.md), this feature is **Mobile only**. Android TV (`activity_theme_tv.xml`, `activity_onboarding_appearance_tv.xml`, TV focus/onboarding flows) remains completely untouched.
 
 ## Setup
-- [x] [T001] [P] Add all new translatable string resources to `app/src/main/res/values/strings.xml` — labels/hints for Title & Subtitle toggles/inputs, Corner Radius sliders, Default/dp readouts, and TV dialog strings (no existing English strings modified)
+- [ ] [T001] [P] Audit resource flavour overrides (`app/src/foss/res/`, `app/src/amazon/res/`, `app/src/google/res/`, `app/src/mobile/res/`, `app/src/nonfoss/res/`, `app/src/tv/res/`) for any `theme_*`, `material_you_*`, `activity_theme*`, or `themes*.xml` overrides — verify all edits target `app/src/main/res/` cleanly.
+- [ ] [T002] Update `app/src/main/res/values/strings.xml` with:
+  - Updated `theme_tile_subtitle` (reflecting 15 modern themes)
+  - New section headers: `theme_section_system`, `theme_section_light`, `theme_section_dark`, `theme_section_oled`
+  - New format string: `theme_summary_with_material_you` (`%1$s · Material You`)
+  - 22 new name & description strings (`theme_<slug>` and `theme_<slug>_desc`) for all 11 new themes (`midnight_ocean`, `nordic_slate`, `emerald_pine`, `obsidian_gold`, `royal_indigo`, `crimson_ember`, `cyber_mint`, `mocha_dusk`, `soft_sand`, `arctic_frost`, `sage_botanical`).
+- [ ] [T003] Delete modified English string key `theme_tile_subtitle` from all 18 non-English `app/src/main/res/values-*/strings.xml` files (per repository string-update cleanup rule so no stale translation remains).
 
 ## Foundation
-- [x] [T002] [P] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TileAppearanceHelper.kt` — stateless helper implementing `RADIUS_UNSET`, `resolveTitle()`, `resolveSubtitle()`, `applyRadii()` (always rounding default frosted/glass icon container when `iconCornerRadiusDp >= 0`), `applyGridReflow()`, and `applyListReflow()` (centering icon horizontally in List view when both title & subtitle are hidden and no progress/eject is shown), with zero `android.util.Log` calls
-- [x] [T003] [P] Extend `TileColorConfig` in `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageItem.kt` with `showTitle`, `showSubtitle`, `customTitle`, `customSubtitle`, `tileCornerRadiusDp`, `iconCornerRadiusDp`, `isDefault`, and backward-compatible `fromJson()` / `toJson()`
-- [x] [T004] Update `TileColorManager.saveTileColor()` in `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TileColorManager.kt` to use `config.isDefault` instead of checking only the 5 colors
-- [x] [T005] Extend `TileColorCodec.kt` in `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TileColorCodec.kt` to emit `UFMP2-` (HMAC-SHA256 verified Base64url JSON) when any new field is non-default, keep emitting `UFMP-` v1 for color-only configs, and support decoding both `UFMP-` and `UFMP2-`
+- [ ] [T004] [P] Create `app/src/main/res/values/themes_palette.xml` defining the 11 pairs of `ThemeOverlay.UFM.<Name>` (surface/background/system bar overrides) and `ThemeOverlay.UFM.<Name>.Colors` (primary/secondary/container accent overrides) matching the palette table in `plan.md`.
+- [ ] [T005] Create 11 multi-tone circular vector swatch drawables in `app/src/main/res/drawable/bg_theme_<slug>_swatch.xml` (showing canvas, elevated surface band, and accent dot/arc for each new theme).
+- [ ] [T006] Create 9 subtle vertical gradient root background drawables in `app/src/main/res/drawable/bg_theme_root_<slug>.xml` for the 9 new non-OLED themes (`midnight_ocean`, `nordic_slate`, `emerald_pine`, `royal_indigo`, `crimson_ember`, `mocha_dusk`, `soft_sand`, `arctic_frost`, `sage_botanical`; the 3 OLED themes `AMOLED Black`, `Obsidian Gold`, and `Cyber Mint` use pure `#FF000000` solid black).
+- [ ] [T007] [P] Extend `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/ThemeHelper.kt`:
+  - Add constants `THEME_MIDNIGHT_OCEAN = 4` … `THEME_SAGE_BOTANICAL = 14`, `ThemeCategory` enum, `ThemeDefinition` data class, and `ALL_THEMES` (15 entries).
+  - Add pure helpers (no `android.util.Log`): `normalizeTheme(mode)`, `getDefinition(mode)`, `getThemeName(context, mode)`, `getNightMode(mode)`, `isLightTheme(context, mode)`, `isOled(context, mode)`, `getRootBackgroundColor(context)`, `applyThemeBackground(context, rootView)`.
+  - Update `isAmoled(context)` to delegate to `isOled(context)` and `applyAmoledBackground(context, rootView)` to delegate to `applyThemeBackground(context, rootView)`.
+  - Update `applyTheme(context)` to guard the 11 new overlays to `!DeviceUtils.isTvDevice(context)`, apply surface overlay unconditionally, apply `.Colors` accent overlay only when Material You is inactive, and keep the **Colorblind overlay applied LAST with `force = true`**.
+  - Update `saveAndApply(context, theme)` to normalize invalid IDs to `THEME_DARK`.
+- [ ] [T008] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/UfmApplication.kt` (`onActivityCreated` and `onActivityResumed`) to call `ThemeHelper.applyThemeBackground(activity, root)` on non-TV Activities so OLED true-black and custom theme gradients apply across every screen, and recreate if switching back from OLED/custom-bg to default Light/Dark/System.
 
 ## Feature Implementation
-- [x] [T006] Update `app/src/main/res/layout/item_storage_grid.xml` and `app/src/main/res/layout/item_storage_grid_tv.xml` — ensure `layout_goneMarginTop` and packed constraints collapse cleanly around `iconContainer` when title, subtitle, or both are `GONE`
-- [x] [T007] Update `app/src/main/res/layout/item_storage_card.xml` and `app/src/main/res/layout/item_storage_card_tv.xml` — add `listRowContainer` / `textColumn` IDs on Mobile List and ensure clean horizontal centering when both text views and trailing progress/eject are `GONE`
-- [x] [T008] [P] Integrate `TileAppearanceHelper` into `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageAdapter.kt` — cache `defaultCardRadiusPx` per ViewHolder so recycled tiles always reset cleanly, apply radii in `applyCustomColors()`, apply Grid/List text reflow on bind, and apply styling to nested custom-tile child cards
-- [x] [T009] Update `app/src/main/res/layout/bottom_sheet_tile_color.xml` — add `previewListRow` / `previewListTextColumn` IDs, fading vertical scrollbars on root `NestedScrollView`, and two new collapsible sections matching existing cards: **Title & Subtitle** (switches + OutlinedBox `TextInputLayout`s) and **Corner Radius** (`Slider`s `0–40dp` and `0–55dp` with numeric readout and reset buttons)
-- [x] [T010] Wire new state, `ARG_*` Bundle persistence, switches/text watchers (preserve custom text while disabled), sliders/reset buttons, live Grid/List preview reflow, Reset, Done, Export, and Copy To in `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TileColorBottomSheet.kt`
-- [x] [T011] Create `app/src/main/res/layout/dialog_tile_custom_text_tv.xml` — UFMStandard glass dialog (`bg_dialog_glass`, `TextInputLayout` OutlinedBox, stacked `selector_tv_button_yellow` / `selector_tv_button` embedded buttons, TV focus/readability compliant)
-- [x] [T012] Update `app/src/main/res/layout/activity_tile_color_tv.xml` — add `tvPreviewListTextColumn` ID, `layout_goneMarginTop="8dp"` on `tvPreviewCapacity`, and fading vertical scrollbars on `recyclerColorSections`
-- [x] [T013] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TileColorTvActivity.kt` — add D-pad–friendly **Title & Subtitle** section (toggle buttons with Focused/Checked/Unfocused states + edit buttons opening `dialog_tile_custom_text_tv.xml`) and **Corner Radius** section (`-`/`+` `2dp` steppers for `0–40dp` and `0–55dp` with live readout & reset, updating text in place to preserve D-pad focus), wire live preview via `TileAppearanceHelper`, add 6 `RESULT_*` intent extras, and handle Reset/Export/Copy To
-- [x] [T014] [P] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageBrowserActivity.kt` — read the 6 new `RESULT_*` extras from `tileColorTvLauncher`, and update Mobile **Copy To** (`onCopyTo` lambda) to merge style only (copy colors, `showTitle`, `showSubtitle`, `tileCornerRadiusDp`, `iconCornerRadiusDp` while preserving each target tile's own `customTitle` and `customSubtitle`)
-- [x] [T015] Update TV **Copy To** save logic in `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TileCopyTvActivity.kt` to copy style only while preserving each target tile's own `customTitle` and `customSubtitle`
+- [ ] [T009] Create reusable Mobile theme option row layout `app/src/main/res/layout/item_theme_option.xml` (`44dp` frosted squircle + `26dp` swatch, bold title, description, non-clickable/non-focusable `RadioButton`, ripple background, accessible content description).
+- [ ] [T010] Update Mobile `app/src/main/res/layout/activity_theme.xml` and `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/ThemeActivity.kt`:
+  - Mobile branch (`!isTv`): dynamically populate 4 grouped sections (**System Default**, **Light**, **Dark**, **OLED / AMOLED**) from `ThemeHelper.ALL_THEMES` using `item_theme_option.xml`.
+  - Add `android:scrollbars="vertical"` and `android:fadeScrollbars="true"` on `NestedScrollView`.
+  - Update `selectTheme(theme)` to call `UfmApplication.instance.recreateAllActivities()` whenever `oldTheme != theme` and `ThemeHelper.getNightMode(oldTheme) == ThemeHelper.getNightMode(theme)` (immediate same-polarity switching).
+  - Leave TV branch (`isTv`) and `activity_theme_tv.xml` completely untouched.
+- [ ] [T011] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsActivity.kt` to refresh `txtAppearanceSubtitle` in `onCreate` and `onResume()` with the exact active localized theme name (`ThemeHelper.getThemeName(...)`), appending `· Material You` via `R.string.theme_summary_with_material_you` when Material You is active on Android 12+ Mobile (skip TV).
+- [ ] [T012] Update Mobile `app/src/main/res/layout/activity_onboarding_appearance.xml`, `app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/OnboardingAppearanceActivity.kt`, and `app/src/main/java/za/kilowatch/ultimatefilemanager/onboarding/BaseOnboardingStepActivity.kt`:
+  - Mobile branch (`!isTv`): dynamically populate all 15 themes grouped into 4 sections using `item_theme_option.xml` inside a scrollable container with fading vertical scrollbars.
+  - Update the live preview card at top of Mobile onboarding to reflect the selected theme's canvas, surface, and accent colors.
+  - Update `BaseOnboardingStepActivity.kt:84` to call `ThemeHelper.applyThemeBackground(this, rootView)`.
+  - Leave TV branch (`isTv`) and `activity_onboarding_appearance_tv.xml` completely untouched.
+- [ ] [T013] Update hardcoded `THEME_LIGHT` / `THEME_AMOLED` polarity and background checks to use `ThemeHelper.isLightTheme()` / `ThemeHelper.getRootBackgroundColor()` in:
+  - `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileToolsBottomSheet.kt` (L112)
+  - `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/FloatingQuickActionBar.kt` (L118–120)
+  - `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/EdgeMenuOverlayController.kt` (L422–429)
+  - `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageBrowserActivity.kt` (L2574–2575, L2615–2628)
 
 ## Polish & Testing
-- [x] [T016] Add plain-JUnit unit tests for `TileAppearanceHelper.resolveTitle`/`resolveSubtitle`, `TileColorConfig` JSON round-trip & legacy compatibility, and `TileColorCodec` v1/v2 round-trip & tampered HMAC rejection (and verify tests fail against a broken case)
-- [x] [T017] Run unit tests (`./gradlew testMobileGoogleDebugUnitTest`) and verify builds separately: `./gradlew assembleMobileGoogleDebug` (TV build skipped per user request)
-- [x] [T018] Update `CHANGELOG.md` with a single batched entry under the current top version header (no version bump)
-- [x] [T019] Run `python -u translate_strings.py verify` to sync translations
+- [ ] [T014] Create unit tests `app/src/test/java/za/kilowatch/ultimatefilemanager/settings/ThemeHelperTest.kt` verifying:
+  - Exactly 15 unique theme IDs (`0..14`)
+  - Category counts: 1 `SYSTEM`, 4 `LIGHT`, 7 `DARK`, 3 `OLED` (10 Dark/OLED total)
+  - `isOled` returns true strictly for `AMOLED`, `OBSIDIAN_GOLD`, and `CYBER_MINT`
+  - `normalizeTheme` preserves `0..14` and falls back to `THEME_DARK` for invalid values (`-1`, `15`, `999`)
+  - `getNightMode` maps all 4 Light themes to `MODE_NIGHT_NO`, `THEME_SYSTEM` to `MODE_NIGHT_FOLLOW_SYSTEM`, and all 10 Dark/OLED themes to `MODE_NIGHT_YES`.
+  - Verify the test fails if an invalid ID or wrong OLED count is introduced (sanity check before trusting green).
+- [ ] [T015] Run `./gradlew testMobileGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.settings.ThemeHelperTest"` and verify all assertions pass.
+- [ ] [T016] Compile Mobile Google debug build (`./gradlew assembleMobileGoogleDebug`) to verify all XML overlays, drawables, strings, and Kotlin code compile cleanly. (Run single variant only.)
+- [ ] [T017] Run `python -u translate_strings.py verify` to sync translations for all new English strings.
