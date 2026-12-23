@@ -179,6 +179,76 @@ object ShizukuShellWrapper {
 
     private val cachedPrimaryPrefixes = java.util.concurrent.ConcurrentHashMap<String, String>()
     private val cachedSdPrefixes = java.util.concurrent.ConcurrentHashMap<String, String>()
+    @Volatile
+    private var lastMountBackend: String? = null
+
+    /**
+     * Clears cached mount prefixes so the next protected directory lookup re-scores all
+     * candidate mounts for the currently active elevated backend.
+     */
+    fun invalidateMountCaches() {
+        cachedPrimaryPrefixes.clear()
+        cachedSdPrefixes.clear()
+        lastMountBackend = null
+    }
+
+    /**
+     * Returns a short human-readable label for the currently active elevated access backend.
+     */
+    fun getActiveBackendLabel(context: Context? = null): String {
+        val ctx = resolveContext(context)
+        if (ctx != null && isLocalAdbReady(ctx, requireConnected = false) &&
+            za.kilowatch.ultimatefilemanager.network.LocalElevatedAdbManager.isConnected()
+        ) {
+            return "UFM Internal"
+        }
+        return try {
+            val connection = Porter.connection.value
+            if (connection != null && connection.permission.value is PermissionState.Granted) {
+                when (connection.backend) {
+                    PorterBackend.PORTER -> "Porter"
+                    PorterBackend.SHIZUKU -> {
+                        if (ctx != null && isShizukuInstalled(ctx)) "Shizuku" else "Shevery"
+                    }
+                }
+            } else {
+                "None"
+            }
+        } catch (_: Throwable) {
+            "None"
+        }
+    }
+
+    private fun ensureCacheMatchesBackend() {
+        val currentBackend = getActiveBackendLabel()
+        val prev = lastMountBackend
+        if (prev != null && prev != currentBackend) {
+            invalidateMountCaches()
+        }
+        lastMountBackend = currentBackend
+    }
+
+    /**
+     * Pure helper that selects the best mount candidate from `(path, entryCount)` pairs.
+     * Always prefers strictly positive entry counts over zero, and picks the highest count.
+     * Kept free of android.util.Log for plain-JUnit tests.
+     */
+    internal fun selectBestMountCandidate(scores: List<Pair<String, Int>>): String? {
+        if (scores.isEmpty()) return null
+        return scores
+            .filter { it.second >= 0 }
+            .maxByOrNull { it.second }
+            ?.first
+    }
+
+    /**
+     * Checks whether [path] points directly to the root `Android/data` or `Android/obb` folder
+     * (not a nested app subfolder inside it).
+     */
+    internal fun isProtectedRootDir(path: String): Boolean {
+        val normalized = path.replace('\\', '/').trimEnd('/')
+        return normalized.endsWith("/Android/data") || normalized.endsWith("/Android/obb")
+    }
 
     fun isProtectedPath(path: String): Boolean {
         val normalized = path.replace('\\', '/').trimEnd('/')
@@ -235,9 +305,10 @@ object ShizukuShellWrapper {
      * On Android 11-14+, accessing `/storage/emulated/0/Android/data/<pkg>` via FUSE is blocked
      * by MediaProvider isolation. We route through pass-through or runtime mount points where UID 2000 has access.
      */
-    fun getWorkingPath(path: String): String {
+    fun getWorkingPath(path: String, excludePrefixes: Set<String> = emptySet()): String {
         if (!isProtectedPath(path)) return path
 
+        ensureCacheMatchesBackend()
         val userId = extractUserId(path)
 
         // Primary emulated storage (/storage/emulated/<userId>, /sdcard, etc.)
@@ -252,7 +323,7 @@ object ShizukuShellWrapper {
         }
 
         if (primaryMatch != null) {
-            val prefix = resolvePrimaryPrefix(userId)
+            val prefix = resolvePrimaryPrefix(userId, excludePrefixes)
             return "$prefix$primaryMatch"
         }
 
@@ -262,7 +333,7 @@ object ShizukuShellWrapper {
             val uuid = sdMatch.groupValues[1]
             val sub = sdMatch.groupValues[2]
             if (uuid != "emulated" && uuid != "self") {
-                val prefix = resolveSdPrefix(uuid, userId)
+                val prefix = resolveSdPrefix(uuid, userId, excludePrefixes)
                 return "$prefix$sub"
             }
         }
@@ -270,47 +341,87 @@ object ShizukuShellWrapper {
         return path
     }
 
+    private fun cacheResolvedPrefix(path: String, prefix: String) {
+        val userId = extractUserId(path)
+        val emulatedPrefix = "/storage/emulated/$userId"
+        val isPrimary = path.startsWith(emulatedPrefix) ||
+            path.startsWith("/storage/emulated/0") ||
+            path.startsWith("/sdcard") ||
+            path.startsWith("/storage/self/primary") ||
+            path.startsWith("/mnt/sdcard")
+        if (isPrimary) {
+            cachedPrimaryPrefixes[userId] = prefix
+            return
+        }
+        val sdMatch = Regex("^/storage/([^/]+)(/.*)?").find(path)
+        if (sdMatch != null) {
+            val uuid = sdMatch.groupValues[1]
+            if (uuid != "emulated" && uuid != "self") {
+                cachedSdPrefixes[uuid] = prefix
+            }
+        }
+    }
+
     const val BRIDGE_DIR_NAME = "ufm_shizuku_bridge"
 
-    private fun resolvePrimaryPrefix(userId: String = "0"): String {
-        if (userId.isEmpty() || !userId.all { it.isDigit() }) {
-            return "/storage/emulated/0"
-        }
-        cachedPrimaryPrefixes[userId]?.let { return it }
-        if (Looper.myLooper() == Looper.getMainLooper()) {
-            return "/storage/emulated/$userId"
-        }
-
-        // Ordered by accessibility for UID 2000 / shell across Mobile and Android TV:
-        // 1. /mnt/pass_through — Mobile FUSE passthrough (preserves exact proven mobile behavior)
-        // 2. /mnt/runtime/full — Standard Android Vold mount granted to privileged/shell users (works on Android TV!)
-        // 3. /mnt/user — User-specific storage mount
-        // 4. Fallbacks for specific vendor ROMs
-        val candidates = listOf(
+    private fun buildPrimaryCandidates(userId: String): List<String> {
+        val staticCandidates = listOf(
             "/mnt/pass_through/$userId/emulated/$userId",
             "/mnt/runtime/full/emulated/$userId",
             "/mnt/user/$userId/emulated/$userId",
             "/mnt/user/$userId/primary",
             "/mnt/runtime/write/emulated/$userId",
             "/mnt/runtime/default/emulated/$userId",
+            "/mnt/runtime/read/emulated/$userId",
             "/mnt/androidwritable/$userId/emulated/$userId",
-            "/data/media/$userId"
+            "/data/media/$userId",
+            "/storage/emulated/$userId"
         )
+        val dynamic = discoverMountsFromProc(userId, uuid = null)
+        return (staticCandidates + dynamic).distinct()
+    }
+
+    private fun resolvePrimaryPrefix(
+        userId: String = "0",
+        excludePrefixes: Set<String> = emptySet()
+    ): String {
+        if (userId.isEmpty() || !userId.all { it.isDigit() }) {
+            return "/storage/emulated/0"
+        }
+        if (excludePrefixes.isEmpty()) {
+            cachedPrimaryPrefixes[userId]?.let { return it }
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            return "/storage/emulated/$userId"
+        }
+
+        // Score ALL candidate mounts once per session/user (no early exit) so we always pick the
+        // view exposing the highest number of entries in Android/data (or Android/obb).
+        val candidates = buildPrimaryCandidates(userId).filterNot { it in excludePrefixes }
+        val scores = mutableListOf<Pair<String, Int>>()
         for (cand in candidates) {
-            val (code, _) = runCommand("ls -1 '$cand/Android/data' >/dev/null 2>&1")
-            if (code == 0) {
-                cachedPrimaryPrefixes[userId] = cand
-                Log.d("ShizukuShellWrapper", "Resolved primary prefix for user $userId: $cand")
-                return cand
+            val safeCand = cand.replace("'", "'\\''")
+            val (codeData, outData) = runCommand("ls -1A '$safeCand/Android/data' 2>/dev/null")
+            if (codeData == 0) {
+                val count = outData.count { it.isNotBlank() && it.trim() != "." && it.trim() != ".." }
+                scores.add(cand to count)
+                continue
+            }
+            val (codeObb, outObb) = runCommand("ls -1A '$safeCand/Android/obb' 2>/dev/null")
+            if (codeObb == 0) {
+                val count = outObb.count { it.isNotBlank() && it.trim() != "." && it.trim() != ".." }
+                scores.add(cand to count)
             }
         }
 
-        // If standard candidates failed, try inspecting /proc/mounts dynamically
-        val dynamicMount = discoverMountFromProc(userId)
-        if (dynamicMount != null) {
-            cachedPrimaryPrefixes[userId] = dynamicMount
-            Log.d("ShizukuShellWrapper", "Resolved dynamic primary prefix for user $userId: $dynamicMount")
-            return dynamicMount
+        val best = selectBestMountCandidate(scores)
+        if (best != null) {
+            if (excludePrefixes.isEmpty()) {
+                cachedPrimaryPrefixes[userId] = best
+            }
+            val bestCount = scores.firstOrNull { it.first == best }?.second ?: 0
+            Log.d("ShizukuShellWrapper", "Resolved primary prefix for user $userId: $best (entries=$bestCount, tested=${scores.size})")
+            return best
         }
 
         val fallback = "/storage/emulated/$userId"
@@ -318,49 +429,91 @@ object ShizukuShellWrapper {
         return fallback
     }
 
-    private fun discoverMountFromProc(userId: String): String? {
+    private fun discoverMountsFromProc(userId: String, uuid: String?): List<String> {
         val (code, lines) = runCommand("cat /proc/mounts 2>/dev/null")
-        if (code != 0 || lines.isEmpty()) return null
+        if (code != 0 || lines.isEmpty()) return emptyList()
+        val found = mutableListOf<String>()
         for (line in lines) {
             val parts = line.split("\\s+".toRegex())
-            if (parts.size >= 2) {
-                val mountPoint = parts[1]
-                if ((mountPoint.endsWith("/emulated/$userId") || mountPoint.contains("/emulated/$userId/")) &&
+            if (parts.size < 3) continue
+            val mountPoint = parts[1]
+            val fsType = parts[2].lowercase()
+            if (uuid != null) {
+                if (mountPoint.endsWith("/$uuid") && !mountPoint.startsWith("/storage/$uuid")) {
+                    found.add(mountPoint)
+                }
+            } else {
+                val isEmulatedMatch = (mountPoint.endsWith("/emulated/$userId") || mountPoint.contains("/emulated/$userId/")) &&
                     !mountPoint.startsWith("/storage/emulated")
-                ) {
-                    val safeMount = mountPoint.replace("'", "'\\''")
-                    val (testCode, _) = runCommand("ls -1 '$safeMount/Android/data' >/dev/null 2>&1 || ls -1 '$safeMount/Android' >/dev/null 2>&1")
-                    if (testCode == 0) return mountPoint
+                val isStorageFs = fsType in setOf("fuse", "sdcardfs", "esdfs") &&
+                    (mountPoint.contains("/emulated/$userId") || mountPoint.endsWith("/primary"))
+                if (isEmulatedMatch || isStorageFs) {
+                    found.add(mountPoint)
                 }
             }
         }
-        return null
+        return found.distinct()
     }
 
-    private fun resolveSdPrefix(uuid: String, userId: String = "0"): String {
-        cachedSdPrefixes[uuid]?.let { return it }
+    private fun resolveSdPrefix(
+        uuid: String,
+        userId: String = "0",
+        excludePrefixes: Set<String> = emptySet()
+    ): String {
+        if (excludePrefixes.isEmpty()) {
+            cachedSdPrefixes[uuid]?.let { return it }
+        }
         if (Looper.myLooper() == Looper.getMainLooper()) {
             return "/storage/$uuid"
         }
 
-        val candidates = listOf(
+        val staticCandidates = listOf(
             "/mnt/media_rw/$uuid",
             "/mnt/pass_through/$userId/$uuid",
             "/mnt/runtime/full/$uuid",
+            "/mnt/runtime/write/$uuid",
+            "/mnt/runtime/default/$uuid",
+            "/mnt/runtime/read/$uuid",
             "/mnt/user/$userId/$uuid",
             "/storage/$uuid"
         )
+        val candidates = (staticCandidates + discoverMountsFromProc(userId, uuid))
+            .distinct()
+            .filterNot { it in excludePrefixes }
+
+        val scores = mutableListOf<Pair<String, Int>>()
         for (cand in candidates) {
             val safeCand = cand.replace("'", "'\\''")
-            val (code, _) = runCommand("test -d '$safeCand/Android' || test -d '$safeCand'")
-            if (code == 0) {
-                cachedSdPrefixes[uuid] = cand
-                Log.d("ShizukuShellWrapper", "Resolved SD prefix for $uuid: $cand")
-                return cand
+            val (codeData, outData) = runCommand("ls -1A '$safeCand/Android/data' 2>/dev/null")
+            if (codeData == 0) {
+                val count = outData.count { it.isNotBlank() && it.trim() != "." && it.trim() != ".." }
+                scores.add(cand to count)
+                continue
+            }
+            val (codeObb, outObb) = runCommand("ls -1A '$safeCand/Android/obb' 2>/dev/null")
+            if (codeObb == 0) {
+                val count = outObb.count { it.isNotBlank() && it.trim() != "." && it.trim() != ".." }
+                scores.add(cand to count)
+                continue
+            }
+            val (codeDir, _) = runCommand("test -d '$safeCand/Android' || test -d '$safeCand'")
+            if (codeDir == 0) {
+                scores.add(cand to 0)
             }
         }
+
+        val best = selectBestMountCandidate(scores)
+        if (best != null) {
+            if (excludePrefixes.isEmpty()) {
+                cachedSdPrefixes[uuid] = best
+            }
+            Log.d("ShizukuShellWrapper", "Resolved SD prefix for $uuid: $best (tested=${scores.size})")
+            return best
+        }
         val fallback = "/storage/$uuid"
-        cachedSdPrefixes[uuid] = fallback
+        if (excludePrefixes.isEmpty()) {
+            cachedSdPrefixes[uuid] = fallback
+        }
         return fallback
     }
 
@@ -446,10 +599,25 @@ object ShizukuShellWrapper {
         }
     }
 
+    enum class ElevatedFailureReason {
+        PERMISSION_DENIED,
+        NOT_CONNECTED,
+        PATH_NOT_FOUND,
+        COMMAND_FAILED
+    }
+
+    data class ElevatedListError(
+        val reason: ElevatedFailureReason,
+        val workingPath: String,
+        val exitCode: Int,
+        val detail: String,
+        val backendLabel: String
+    )
+
     sealed class ShizukuListResult {
         data class Success(val files: List<java.io.File>) : ShizukuListResult()
-        data class PermissionDenied(val workingPath: String, val detail: String) : ShizukuListResult()
-        data class Error(val exitCode: Int, val detail: String) : ShizukuListResult()
+        data class PermissionDenied(val workingPath: String, val detail: String, val error: ElevatedListError) : ShizukuListResult()
+        data class Error(val exitCode: Int, val detail: String, val error: ElevatedListError) : ShizukuListResult()
     }
 
     /**
@@ -459,7 +627,9 @@ object ShizukuShellWrapper {
     internal fun classifyListFailure(
         workingPath: String,
         exitCode: Int,
-        output: List<String>
+        output: List<String>,
+        isAuthorized: Boolean = true,
+        backendLabel: String = "Unknown"
     ): ShizukuListResult {
         val detail = output.joinToString("\n").trim()
         val isPermissionDenied = output.any { line ->
@@ -467,11 +637,115 @@ object ShizukuShellWrapper {
                 line.contains("operation not permitted", ignoreCase = true) ||
                 line.contains("eacces", ignoreCase = true)
         }
-        return if (isPermissionDenied) {
-            ShizukuListResult.PermissionDenied(workingPath, detail)
-        } else {
-            ShizukuListResult.Error(exitCode, detail)
+        val isNotFound = output.any { line ->
+            line.contains("no such file or directory", ignoreCase = true) ||
+                line.contains("enoent", ignoreCase = true)
         }
+        return when {
+            !isAuthorized || (exitCode == -1 && detail.isEmpty()) -> {
+                val err = ElevatedListError(
+                    reason = ElevatedFailureReason.NOT_CONNECTED,
+                    workingPath = workingPath,
+                    exitCode = exitCode,
+                    detail = detail,
+                    backendLabel = backendLabel
+                )
+                ShizukuListResult.Error(exitCode, detail, err)
+            }
+            isPermissionDenied -> {
+                val err = ElevatedListError(
+                    reason = ElevatedFailureReason.PERMISSION_DENIED,
+                    workingPath = workingPath,
+                    exitCode = exitCode,
+                    detail = detail,
+                    backendLabel = backendLabel
+                )
+                ShizukuListResult.PermissionDenied(workingPath, detail, err)
+            }
+            isNotFound -> {
+                val err = ElevatedListError(
+                    reason = ElevatedFailureReason.PATH_NOT_FOUND,
+                    workingPath = workingPath,
+                    exitCode = exitCode,
+                    detail = detail,
+                    backendLabel = backendLabel
+                )
+                ShizukuListResult.Error(exitCode, detail, err)
+            }
+            else -> {
+                val err = ElevatedListError(
+                    reason = ElevatedFailureReason.COMMAND_FAILED,
+                    workingPath = workingPath,
+                    exitCode = exitCode,
+                    detail = detail,
+                    backendLabel = backendLabel
+                )
+                ShizukuListResult.Error(exitCode, detail, err)
+            }
+        }
+    }
+
+    /**
+     * Builds a plain-text diagnostic report including ready-to-run ADB verification commands.
+     */
+    fun buildDiagnosticReport(
+        context: Context,
+        displayPath: String,
+        error: ElevatedListError
+    ): String {
+        val safeWork = error.workingPath.replace("'", "'\\''")
+        val userId = extractUserId(displayPath)
+        return buildString {
+            appendLine("UFM Elevated Access Diagnostic Report")
+            appendLine("======================================")
+            appendLine("Device: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
+            appendLine("Android: ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT})")
+            appendLine("Backend: ${error.backendLabel}")
+            appendLine("Reason: ${error.reason.name}")
+            appendLine("Exit Code: ${error.exitCode}")
+            appendLine("Requested Path: $displayPath")
+            appendLine("Working Path: ${error.workingPath}")
+            if (error.detail.isNotBlank()) {
+                appendLine("Detail: ${error.detail.take(400)}")
+            }
+            appendLine()
+            appendLine("Suggested ADB Commands to Verify Access:")
+            appendLine("----------------------------------------")
+            appendLine("adb shell id")
+            appendLine("adb shell grep emulated /proc/mounts")
+            appendLine("adb shell ls -1A /mnt/pass_through/$userId/emulated/$userId/Android/data")
+            appendLine("adb shell ls -1A /mnt/runtime/full/emulated/$userId/Android/data")
+            appendLine("adb shell ls -1A /mnt/user/$userId/emulated/$userId/Android/data")
+            appendLine("adb shell ls -1A /storage/emulated/$userId/Android/data")
+            appendLine("adb shell find '$safeWork' -mindepth 1 -maxdepth 1")
+            appendLine("adb shell ls -la '$safeWork'")
+            appendLine("adb shell appops set za.kilowatch.ultimatefilemanager MANAGE_EXTERNAL_STORAGE allow")
+            appendLine("(Note: MANAGE_EXTERNAL_STORAGE does not bypass Android 13/14+ Android/data isolation.)")
+        }
+    }
+
+    /**
+     * Copies the elevated-access diagnostic report to the clipboard and shows a confirmation toast.
+     */
+    fun copyDiagnosticsToClipboard(
+        context: Context,
+        displayPath: String,
+        error: ElevatedListError
+    ) {
+        val report = buildDiagnosticReport(context, displayPath, error)
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+        val label = context.getString(za.kilowatch.ultimatefilemanager.R.string.elevated_copy_diagnostics)
+        clipboard?.setPrimaryClip(android.content.ClipData.newPlainText(label, report))
+        android.widget.Toast.makeText(
+            context,
+            za.kilowatch.ultimatefilemanager.R.string.elevated_diagnostics_copied,
+            android.widget.Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    private fun extractPrefixForPath(path: String, workingPath: String): String {
+        val idx = workingPath.indexOf("/Android/")
+        return if (idx > 0) workingPath.substring(0, idx) else workingPath.trimEnd('/')
     }
 
     fun listFiles(path: String): List<java.io.File> {
@@ -479,19 +753,65 @@ object ShizukuShellWrapper {
     }
 
     fun listFilesDetailed(path: String): ShizukuListResult {
+        val backend = getActiveBackendLabel()
+        if (!isAuthorized()) {
+            val err = ElevatedListError(
+                reason = ElevatedFailureReason.NOT_CONNECTED,
+                workingPath = path,
+                exitCode = -1,
+                detail = "",
+                backendLabel = backend
+            )
+            return ShizukuListResult.Error(-1, "", err)
+        }
+
         val workingPath = getWorkingPath(path).trimEnd('/')
+        val primaryAttempt = listFilesAtWorkingPath(path, workingPath, backend)
+
+        // If listing failed OR returned 0 entries on the Android/data or Android/obb root itself,
+        // try one alternate mount candidate excluding the failed prefix.
+        val shouldRetryAlternate = when (primaryAttempt) {
+            is ShizukuListResult.Success -> primaryAttempt.files.isEmpty() && isProtectedRootDir(path)
+            is ShizukuListResult.PermissionDenied -> true
+            is ShizukuListResult.Error -> primaryAttempt.error.reason != ElevatedFailureReason.NOT_CONNECTED
+        }
+
+        if (shouldRetryAlternate) {
+            val failedPrefix = extractPrefixForPath(path, workingPath)
+            val altWorkingPath = getWorkingPath(path, excludePrefixes = setOf(failedPrefix)).trimEnd('/')
+            if (altWorkingPath != workingPath && altWorkingPath.isNotEmpty()) {
+                Log.d("ShizukuShellWrapper", "Retrying $path with alternate mount: $altWorkingPath (previous=$workingPath)")
+                val altAttempt = listFilesAtWorkingPath(path, altWorkingPath, backend)
+                if (altAttempt is ShizukuListResult.Success &&
+                    (altAttempt.files.isNotEmpty() || primaryAttempt !is ShizukuListResult.Success)
+                ) {
+                    val altPrefix = extractPrefixForPath(path, altWorkingPath)
+                    cacheResolvedPrefix(path, altPrefix)
+                    return altAttempt
+                }
+            }
+        }
+
+        return primaryAttempt
+    }
+
+    private fun listFilesAtWorkingPath(
+        displayPath: String,
+        workingPath: String,
+        backend: String
+    ): ShizukuListResult {
         val safeWorkingPath = workingPath.replace("'", "'\\''")
 
         // 1. Primary listing attempt: stat -L -c (follows directory symlinks) with fallback to stat -c
-        // Iterates safely over direct children including hidden dot-files
         val cmd = "for f in '$safeWorkingPath'/* '$safeWorkingPath'/.*; do " +
                 "if [ -e \"\$f\" ] || [ -L \"\$f\" ]; then " +
                 "if [ \"\$f\" != '$safeWorkingPath/.' ] && [ \"\$f\" != '$safeWorkingPath/..' ]; then " +
-                "stat -L -c \"%F|%s|%Y|%n\" \"\$f\" 2>/dev/null || stat -c \"%F|%s|%Y|%n\" \"\$f\" 2>/dev/null; " +
+                "stat -L -c \"%F|%s|%Y|%n\" \"\$f\" 2>/dev/null || stat -c \"%F|%s|%Y|%n\" \"\$f\" 2>&1; " +
                 "fi; fi; done"
         val (_, output) = runCommand(cmd)
 
         val results = mutableListOf<java.io.File>()
+        val statErrors = mutableListOf<String>()
         for (line in output) {
             val parts = line.split("|", limit = 4)
             if (parts.size == 4) {
@@ -504,32 +824,139 @@ object ShizukuShellWrapper {
                 if (name.isEmpty() || name == "." || name == "..") continue
 
                 val isDir = fType.contains("directory", ignoreCase = true)
-                results.add(ShizukuFile(path, name, isDir, size, modified))
+                results.add(ShizukuFile(displayPath, name, isDir, size, modified))
+            } else if (line.isNotBlank()) {
+                statErrors.add(line)
+            }
+        }
+        if (results.isNotEmpty()) {
+            Log.d("ShizukuShellWrapper", "listFilesDetailed(stat): path=$displayPath -> workingPath=$workingPath, count=${results.size}")
+            return ShizukuListResult.Success(results)
+        }
+
+        // 2. Fallback attempt: ls -1Ap
+        val (lsCode, lsOutput) = runCommand("ls -1Ap '$safeWorkingPath' 2>&1")
+        if (lsCode == 0) {
+            val parsed = parseLsEntries(displayPath, lsOutput)
+            if (parsed.isNotEmpty()) {
+                Log.d("ShizukuShellWrapper", "listFilesDetailed(ls): path=$displayPath -> workingPath=$workingPath, count=${parsed.size}")
+                return ShizukuListResult.Success(parsed)
             }
         }
 
-        // 2. Fallback listing attempt: if stat produced no entries (unsupported stat -c, empty dir, or permission denied)
-        if (results.isEmpty()) {
-            val fbCmd = "ls -1Ap '$safeWorkingPath' 2>&1"
-            val (fbCode, fbOutput) = runCommand(fbCmd)
-            if (fbCode == 0) {
-                for (rawLine in fbOutput) {
-                    val entry = rawLine.trim()
-                    if (entry.isEmpty() || entry == "." || entry == ".." || entry == "./" || entry == "../") continue
-                    val isDir = entry.endsWith("/")
-                    val name = entry.trimEnd('/')
-                    if (name.isEmpty()) continue
-                    results.add(ShizukuFile(path, name, isDir, 0L, 0L))
-                }
-            } else {
-                val failure = classifyListFailure(workingPath, fbCode, fbOutput)
-                Log.w("ShizukuShellWrapper", "listFilesDetailed failed: path=$path -> workingPath=$workingPath, result=$failure")
-                return failure
+        // 3. Fallback attempt: batch find -mindepth 1 -maxdepth 1 (2 shell calls total, avoids N+1 isDirectory IPC)
+        val (findDirCode, findDirOutput) = runCommand("find '$safeWorkingPath' -mindepth 1 -maxdepth 1 -type d 2>&1")
+        val (findFileCode, findFileOutput) = runCommand("find '$safeWorkingPath' -mindepth 1 -maxdepth 1 ! -type d 2>&1")
+        val findCode = if (findDirCode == 0 || findFileCode == 0) 0 else findDirCode
+        val findOutput = if (findDirCode == 0 && findFileCode == 0) {
+            emptyList()
+        } else if (findDirCode != 0) {
+            findDirOutput
+        } else {
+            findFileOutput
+        }
+        if (findCode == 0) {
+            val dirEntries = if (findDirCode == 0) parseFindNames(workingPath, findDirOutput) else emptyList()
+            val fileEntries = if (findFileCode == 0) parseFindNames(workingPath, findFileOutput) else emptyList()
+            val parsed = buildFindShizukuFiles(displayPath, dirEntries, fileEntries)
+            if (parsed.isNotEmpty()) {
+                Log.d("ShizukuShellWrapper", "listFilesDetailed(find): path=$displayPath -> workingPath=$workingPath, count=${parsed.size}")
+                return ShizukuListResult.Success(parsed)
             }
         }
 
-        Log.d("ShizukuShellWrapper", "listFilesDetailed: path=$path -> workingPath=$workingPath, count=${results.size}")
-        return ShizukuListResult.Success(results)
+        // 4. Fallback attempt: explicit toybox ls -1Ap
+        val (tbCode, tbOutput) = runCommand("toybox ls -1Ap '$safeWorkingPath' 2>&1")
+        if (tbCode == 0) {
+            val parsed = parseLsEntries(displayPath, tbOutput)
+            if (parsed.isNotEmpty()) {
+                Log.d("ShizukuShellWrapper", "listFilesDetailed(toybox-ls): path=$displayPath -> workingPath=$workingPath, count=${parsed.size}")
+                return ShizukuListResult.Success(parsed)
+            }
+        }
+
+        // If any stat error explicitly indicated permission denied while fallbacks yielded 0 entries,
+        // report PermissionDenied instead of falsely claiming the directory is empty.
+        val hasStatPermError = statErrors.any { line ->
+            line.contains("permission denied", ignoreCase = true) ||
+                line.contains("operation not permitted", ignoreCase = true) ||
+                line.contains("eacces", ignoreCase = true)
+        }
+        if (hasStatPermError) {
+            return classifyListFailure(workingPath, 1, statErrors, isAuthorized(), backend)
+        }
+
+        // If at least one listing command returned exit code 0 with no entries, it is genuinely empty.
+        if (lsCode == 0 || findCode == 0 || tbCode == 0) {
+            Log.d("ShizukuShellWrapper", "listFilesDetailed: path=$displayPath -> workingPath=$workingPath, genuinely empty")
+            return ShizukuListResult.Success(emptyList())
+        }
+
+        val finalOutput = when {
+            lsOutput.isNotEmpty() -> lsOutput
+            findOutput.isNotEmpty() -> findOutput
+            tbOutput.isNotEmpty() -> tbOutput
+            else -> statErrors
+        }
+        val finalCode = when {
+            lsCode != 0 -> lsCode
+            findCode != 0 -> findCode
+            else -> tbCode
+        }
+        val failure = classifyListFailure(workingPath, finalCode, finalOutput, isAuthorized(), backend)
+        Log.w("ShizukuShellWrapper", "listFilesDetailed failed: path=$displayPath -> workingPath=$workingPath, result=$failure")
+        return failure
+    }
+
+    internal fun parseLsEntryDescriptors(lines: List<String>): List<Pair<String, Boolean>> {
+        val out = mutableListOf<Pair<String, Boolean>>()
+        for (rawLine in lines) {
+            val entry = rawLine.trim()
+            if (entry.isEmpty() || entry == "." || entry == ".." || entry == "./" || entry == "../") continue
+            val isDir = entry.endsWith("/")
+            val name = entry.trimEnd('/')
+            if (name.isEmpty()) continue
+            out.add(name to isDir)
+        }
+        return out
+    }
+
+    internal fun parseFindNames(workingPath: String, lines: List<String>): List<String> {
+        val cleanRoot = workingPath.trimEnd('/')
+        val prefix = "$cleanRoot/"
+        val out = mutableListOf<String>()
+        for (rawLine in lines) {
+            val trimmed = rawLine.trim().trimEnd('/')
+            if (trimmed.isEmpty() || trimmed == cleanRoot) continue
+            val rel = if (trimmed.startsWith(prefix)) trimmed.removePrefix(prefix) else trimmed.substringAfterLast('/')
+            if (rel.isEmpty() || rel == "." || rel == ".." || rel.contains('/')) continue
+            out.add(rel)
+        }
+        return out.distinct()
+    }
+
+    private fun parseLsEntries(displayPath: String, lines: List<String>): List<java.io.File> {
+        return parseLsEntryDescriptors(lines).map { (name, isDir) ->
+            ShizukuFile(displayPath, name, isDir, 0L, 0L)
+        }
+    }
+
+    private fun buildFindShizukuFiles(
+        displayPath: String,
+        dirNames: List<String>,
+        fileNames: List<String>
+    ): List<java.io.File> {
+        val dirSet = dirNames.toSet()
+        val combined = mutableListOf<java.io.File>()
+        for (name in dirNames) {
+            combined.add(ShizukuFile(displayPath, name, true, 0L, 0L))
+        }
+        for (name in fileNames) {
+            if (name !in dirSet) {
+                combined.add(ShizukuFile(displayPath, name, false, 0L, 0L))
+            }
+        }
+        return combined
     }
 
     fun delete(path: String): Boolean {

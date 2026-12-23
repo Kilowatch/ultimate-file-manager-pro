@@ -21914,6 +21914,42 @@ Modo de zoom: zoom arriba/abajo, OK para desplazarse, Atrás para salir del zoom
     <string name="tv_pan_mode_hint">
 Modo panorámico: D-pad para panorámico, Aceptar o Atrás para hacer zoom
 </string>
+    <string name="elevated_error_title_restricted">
+Acceso restringido por OS/ROM
+</string>
+    <string name="elevated_error_title_disconnected">
+Acceso elevado desconectado
+</string>
+    <string name="elevated_error_title_failed">
+No se puede enumerar la carpeta protegida
+</string>
+    <string name="elevated_error_desc_restricted">
+Este dispositivo bloqueó el acceso de shell elevado a esta carpeta protegida. Algunas versiones de Android o ROM de proveedores restringen Android/datos y Android/obb incluso con Shizuku o la depuración inalámbrica habilitada.
+</string>
+    <string name="elevated_error_desc_disconnected">
+La conexión de acceso elevado activa no está disponible o está desconectada. Vuelva a conectar UFM Internal, Shizuku, Porter o Shevery e inténtelo de nuevo.
+</string>
+    <string name="elevated_error_desc_not_found">
+Esta carpeta protegida no se pudo encontrar en el soporte de almacenamiento resuelto.
+</string>
+    <string name="elevated_error_desc_failed">
+El acceso elevado devolvió un error al incluir esta carpeta. Se intentaron todas las vistas de montaje y estrategias de listado de shell disponibles.
+</string>
+    <string name="elevated_error_diag_summary">
+Servidor: %1$s | Motivo: %2$s | Salir: %3$d
+</string>
+    <string name="elevated_error_retry">
+Rever
+</string>
+    <string name="elevated_error_manage">
+Administrar el acceso elevado
+</string>
+    <string name="elevated_copy_diagnostics">
+Copiar diagnóstico
+</string>
+    <string name="elevated_diagnostics_copied">
+Diagnóstico de acceso elevado copiado al portapapeles
+</string>
 </resources>
 
 

@@ -21908,6 +21908,42 @@ LRC
     <string name="tv_pan_mode_hint">
 وضع التحريك - لوحة D للتحريك أو موافق أو الرجوع للتكبير/التصغير
 </string>
+    <string name="elevated_error_title_restricted">
+الوصول مقيد بواسطة نظام التشغيل/ROM
+</string>
+    <string name="elevated_error_title_disconnected">
+تم قطع الوصول المرتفع
+</string>
+    <string name="elevated_error_title_failed">
+غير قادر على سرد المجلد المحمي
+</string>
+    <string name="elevated_error_desc_restricted">
+قام هذا الجهاز بحظر الوصول المرتفع إلى هذا المجلد المحمي. تعمل بعض إصدارات Android أو ROMs الخاصة بالموردين على تقييد Android/data وAndroid/obb حتى مع تمكين Shizuku أو Wireless Debugging.
+</string>
+    <string name="elevated_error_desc_disconnected">
+اتصال الوصول المرتفع النشط غير متوفر أو غير متصل. أعد توصيل UFM Internal أو Shizuku أو Porter أو Shevery وحاول مرة أخرى.
+</string>
+    <string name="elevated_error_desc_not_found">
+تعذر العثور على هذا المجلد المحمي على وحدة التخزين التي تم حلها.
+</string>
+    <string name="elevated_error_desc_failed">
+أرجع الوصول المرتفع خطأً أثناء إدراج هذا المجلد. تمت تجربة كافة طرق العرض المتوفرة وإستراتيجيات قائمة الصدفة.
+</string>
+    <string name="elevated_error_diag_summary">
+الخلفية: %1$s | السبب: %2$s | الخروج: %3$d
+</string>
+    <string name="elevated_error_retry">
+أعد المحاولة
+</string>
+    <string name="elevated_error_manage">
+إدارة الوصول المرتفع
+</string>
+    <string name="elevated_copy_diagnostics">
+نسخ التشخيص
+</string>
+    <string name="elevated_diagnostics_copied">
+تم نسخ تشخيصات الوصول المرتفعة إلى الحافظة
+</string>
 </resources>
 
 

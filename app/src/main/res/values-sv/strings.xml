@@ -21877,6 +21877,42 @@ Zoomläge — Zooma upp/ned, OK för att panorera, Tillbaka för att avsluta zoo
     <string name="tv_pan_mode_hint">
 Panoreringsläge — D-pad för att panorera, OK eller Bakåt för zoom
 </string>
+    <string name="elevated_error_title_restricted">
+Åtkomst begränsad av OS/ROM
+</string>
+    <string name="elevated_error_title_disconnected">
+Förhöjd åtkomst frånkopplad
+</string>
+    <string name="elevated_error_title_failed">
+Det går inte att lista skyddad mapp
+</string>
+    <string name="elevated_error_desc_restricted">
+Den här enheten blockerade förhöjd skalåtkomst till den här skyddade mappen. Vissa Android-versioner eller leverantörs-ROM begränsar Android/data och Android/obb även med Shizuku eller Wireless Debugging aktiverat.
+</string>
+    <string name="elevated_error_desc_disconnected">
+Den aktiva anslutningen med hög åtkomst är inte tillgänglig eller frånkopplad. Återanslut UFM Internal, Shizuku, Porter eller Shevery och försök igen.
+</string>
+    <string name="elevated_error_desc_not_found">
+Den här skyddade mappen kunde inte hittas på det lösta lagringsfästet.
+</string>
+    <string name="elevated_error_desc_failed">
+Förhöjd åtkomst returnerade ett fel när den här mappen listades. Alla tillgängliga monteringsvyer och skallistningsstrategier försöktes.
+</string>
+    <string name="elevated_error_diag_summary">
+Backend: %1$s | Orsak: %2$s | Avsluta: %3$d
+</string>
+    <string name="elevated_error_retry">
+Försöka igen
+</string>
+    <string name="elevated_error_manage">
+Hantera förhöjd åtkomst
+</string>
+    <string name="elevated_copy_diagnostics">
+Kopiera Diagnostik
+</string>
+    <string name="elevated_diagnostics_copied">
+Diagnostik för förhöjd åtkomst kopierad till urklipp
+</string>
 </resources>
 
 

@@ -21905,6 +21905,42 @@ Modo de zoom — Zoom para cima/para baixo, OK para panoramizar, Voltar para sai
     <string name="tv_pan_mode_hint">
 Modo panorâmico – D-pad para panoramizar, OK ou Voltar para zoom
 </string>
+    <string name="elevated_error_title_restricted">
+Acesso restrito por SO/ROM
+</string>
+    <string name="elevated_error_title_disconnected">
+Acesso elevado desconectado
+</string>
+    <string name="elevated_error_title_failed">
+Não é possível listar a pasta protegida
+</string>
+    <string name="elevated_error_desc_restricted">
+Este dispositivo bloqueou o acesso elevado do shell a esta pasta protegida. Algumas versões do Android ou ROMs de fornecedores restringem Android/data e Android/obb mesmo com Shizuku ou Wireless Debugging habilitado.
+</string>
+    <string name="elevated_error_desc_disconnected">
+A conexão de acesso elevado ativa está indisponível ou desconectada. Reconecte o UFM Internal, Shizuku, Porter ou Shevery e tente novamente.
+</string>
+    <string name="elevated_error_desc_not_found">
+Esta pasta protegida não foi encontrada na montagem de armazenamento resolvida.
+</string>
+    <string name="elevated_error_desc_failed">
+O acesso elevado retornou um erro ao listar esta pasta. Todas as visualizações de montagem e estratégias de listagem de shell disponíveis foram tentadas.
+</string>
+    <string name="elevated_error_diag_summary">
+Back-end: %1$s | Motivo: %2$s | Sair: %3$d
+</string>
+    <string name="elevated_error_retry">
+Tentar novamente
+</string>
+    <string name="elevated_error_manage">
+Gerenciar acesso elevado
+</string>
+    <string name="elevated_copy_diagnostics">
+Copiar diagnóstico
+</string>
+    <string name="elevated_diagnostics_copied">
+Diagnóstico de acesso elevado copiado para a área de transferência
+</string>
 </resources>
 
 

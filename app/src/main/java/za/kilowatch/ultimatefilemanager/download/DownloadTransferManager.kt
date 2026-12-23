@@ -942,7 +942,6 @@ object DownloadTransferManager {
         }
         notifyTransfersChanged()
         processQueue(appCtx)
-        startServiceIfNeeded(appCtx)
     }
 
     fun retryAllFailed(context: Context) {
@@ -1081,7 +1080,6 @@ object DownloadTransferManager {
             }
             notifyTransfersChanged()
             processQueue(appCtx)
-            startServiceIfNeeded(appCtx)
         }
     }
 
@@ -1210,7 +1208,6 @@ object DownloadTransferManager {
             if (resumedAny) {
                 notifyTransfersChanged()
                 processQueue(context)
-                startServiceIfNeeded(context)
             }
         }
     }
@@ -1265,34 +1262,58 @@ object DownloadTransferManager {
     private fun startServiceIfNeeded(context: Context) {
         val hasActive = transfers.any { it.state == TransferState.DOWNLOADING }
         if (!hasActive) return
+        startDownloadService(context)
+    }
+
+    /**
+     * Starts [DownloadService] using the same foreground-detection and fallback pattern
+     * as TransferService: defaults to foreground if ProcessLifecycleOwner throws, tries
+     * startService() first when foreground, and handles ForegroundServiceStartNotAllowedException
+     * explicitly on Android 12+ (e.g., when triggered from DownloadScheduleWorker or
+     * DownloadConstraintMonitor in the background).
+     */
+    private fun startDownloadService(context: Context) {
         val appCtx = context.applicationContext
         val serviceIntent = Intent(appCtx, DownloadService::class.java)
+        val isInForeground = try {
+            ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        } catch (_: Exception) {
+            true
+        }
         try {
-            val isInForeground = try {
-                ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
-            } catch (_: Exception) {
-                false
-            }
             if (isInForeground) {
                 appCtx.startService(serviceIntent)
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                ContextCompat.startForegroundService(appCtx, serviceIntent)
             } else {
-                appCtx.startService(serviceIntent)
+                ContextCompat.startForegroundService(appCtx, serviceIntent)
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Unable to start DownloadService: ${e.message}")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && e is android.app.ForegroundServiceStartNotAllowedException) {
+                Log.w(TAG, "DownloadService startForegroundService not allowed in background: ${e.message}")
+                return
+            }
+            if (isInForeground) {
+                try {
+                    ContextCompat.startForegroundService(appCtx, serviceIntent)
+                } catch (fallbackEx: Exception) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                        fallbackEx is android.app.ForegroundServiceStartNotAllowedException
+                    ) {
+                        Log.w(TAG, "DownloadService fallback startForegroundService not allowed in background: ${fallbackEx.message}")
+                    } else {
+                        Log.w(TAG, "Unable to start DownloadService (fallback): ${fallbackEx.message}")
+                    }
+                }
+            } else {
+                Log.w(TAG, "Unable to start DownloadService: ${e.message}")
+            }
         }
     }
 
-    private fun checkServiceState(context: Context) {
-        val hasActive = transfers.any { it.state == TransferState.DOWNLOADING }
-        if (!hasActive) {
-            try {
-                context.applicationContext.stopService(Intent(context.applicationContext, DownloadService::class.java))
-            } catch (_: Exception) {
-            }
-        }
+    private fun checkServiceState(@Suppress("UNUSED_PARAMETER") context: Context) {
+        // Intentional no-op: DownloadService observes TransferUpdateListener.onTransfersChanged()
+        // and schedules its own delayed idle stop (scheduleStopIfIdle). Calling stopService()
+        // directly here can race an in-flight startForegroundService() call and trigger
+        // RemoteServiceException$ForegroundServiceDidNotStartInTimeException on Android 8–14.
     }
 
     fun onServiceTimeout() {

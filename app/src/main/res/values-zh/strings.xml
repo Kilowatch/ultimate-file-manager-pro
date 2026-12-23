@@ -21905,6 +21905,42 @@ APK
     <string name="tv_pan_mode_hint">
 平移模式 — 方向键用于平移，OK 或返回用于缩放
 </string>
+    <string name="elevated_error_title_restricted">
+访问受操作系统/ROM 限制
+</string>
+    <string name="elevated_error_title_disconnected">
+高架访问已断开
+</string>
+    <string name="elevated_error_title_failed">
+无法列出受保护的文件夹
+</string>
+    <string name="elevated_error_desc_restricted">
+此设备阻止了对此受保护文件夹的提升 shell 访问。即使启用了 Shizuku 或无线调试，某些 Android 版本或供应商 ROM 也会限制 Android/data 和 Android/obb。
+</string>
+    <string name="elevated_error_desc_disconnected">
+活动的提升访问连接不可用或已断开。重新连接 UFM Internal、Shizuku、Porter 或 Shevery，然后重试。
+</string>
+    <string name="elevated_error_desc_not_found">
+在解析的存储装载上找不到此受保护的文件夹。
+</string>
+    <string name="elevated_error_desc_failed">
+列出此文件夹时，提升的访问权限返回错误。尝试了所有可用的安装视图和 shell 列表策略。
+</string>
+    <string name="elevated_error_diag_summary">
+后端：%1$s |原因：%2$s |退出：%3$d
+</string>
+    <string name="elevated_error_retry">
+重试
+</string>
+    <string name="elevated_error_manage">
+管理提升访问权限
+</string>
+    <string name="elevated_copy_diagnostics">
+复制诊断
+</string>
+    <string name="elevated_diagnostics_copied">
+提升访问诊断已复制到剪贴板
+</string>
 </resources>
 
 

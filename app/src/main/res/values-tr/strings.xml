@@ -21906,6 +21906,42 @@ Yakınlaştırma modu — Yukarı/Aşağı yakınlaştırma, yatay kaydırma iç
     <string name="tv_pan_mode_hint">
 Kaydırma modu — Kaydırma için D-pad, yakınlaştırma için Tamam veya Geri
 </string>
+    <string name="elevated_error_title_restricted">
+Erişim OS/ROM Tarafından Kısıtlandı
+</string>
+    <string name="elevated_error_title_disconnected">
+Yükseltilmiş Erişim Bağlantısı Kesildi
+</string>
+    <string name="elevated_error_title_failed">
+Korumalı Klasör Listelenemiyor
+</string>
+    <string name="elevated_error_desc_restricted">
+Bu cihaz, bu korumalı klasöre yükseltilmiş kabuk erişimini engelledi. Bazı Android sürümleri veya satıcı ROM\'ları, Shizuku veya Kablosuz Hata Ayıklama etkin olsa bile Android/data ve Android/obb\'u kısıtlar.
+</string>
+    <string name="elevated_error_desc_disconnected">
+Etkin yükseltilmiş erişim bağlantısı kullanılamıyor veya bağlantısı kesilmiş. UFM Internal, Shizuku, Porter veya Shevery\'yi yeniden bağlayın ve tekrar deneyin.
+</string>
+    <string name="elevated_error_desc_not_found">
+Bu korumalı klasör çözümlenen depolama biriminde bulunamadı.
+</string>
+    <string name="elevated_error_desc_failed">
+Yükseltilmiş erişim bu klasörü listelerken bir hata döndürdü. Mevcut tüm montaj görünümleri ve kabuk listeleme stratejileri denendi.
+</string>
+    <string name="elevated_error_diag_summary">
+Arka uç: %1$s | Sebep: %2$s | Çıkış: %3$d
+</string>
+    <string name="elevated_error_retry">
+Yeniden dene
+</string>
+    <string name="elevated_error_manage">
+Yükseltilmiş Erişimi Yönetin
+</string>
+    <string name="elevated_copy_diagnostics">
+Tanılamayı Kopyala
+</string>
+    <string name="elevated_diagnostics_copied">
+Yükseltilmiş erişim teşhisi panoya kopyalandı
+</string>
 </resources>
 
 

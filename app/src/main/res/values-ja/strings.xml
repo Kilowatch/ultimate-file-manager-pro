@@ -21907,6 +21907,42 @@ APK
     <string name="tv_pan_mode_hint">
 パン モード — D パッドでパン、OK または Back でズーム
 </string>
+    <string name="elevated_error_title_restricted">
+OS/ROMによるアクセス制限
+</string>
+    <string name="elevated_error_title_disconnected">
+昇格されたアクセスが切断されました
+</string>
+    <string name="elevated_error_title_failed">
+保護されたフォルダーを一覧表示できません
+</string>
+    <string name="elevated_error_desc_restricted">
+このデバイスは、この保護されたフォルダーへの昇格されたシェル アクセスをブロックしました。一部の Android バージョンまたはベンダー ROM では、Shizuku またはワイヤレス デバッグが有効になっている場合でも、Android/data および Android/obb が制限されます。
+</string>
+    <string name="elevated_error_desc_disconnected">
+アクティブな昇格されたアクセス接続が利用できないか、切断されています。 UFM Internal、Shizuku、Porter、または Shevery に再接続して、もう一度お試しください。
+</string>
+    <string name="elevated_error_desc_not_found">
+この保護されたフォルダーは、解決されたストレージ マウント上に見つかりませんでした。
+</string>
+    <string name="elevated_error_desc_failed">
+このフォルダーの一覧表示中に、昇格されたアクセスでエラーが返されました。利用可能なすべてのマウント ビューとシェル リスト戦略が試行されました。
+</string>
+    <string name="elevated_error_diag_summary">
+バックエンド: %1$s |理由: %2$s |終了: %3$d
+</string>
+    <string name="elevated_error_retry">
+リトライ
+</string>
+    <string name="elevated_error_manage">
+昇格されたアクセスの管理
+</string>
+    <string name="elevated_copy_diagnostics">
+コピー診断
+</string>
+    <string name="elevated_diagnostics_copied">
+昇格されたアクセス診断がクリップボードにコピーされました
+</string>
 </resources>
 
 

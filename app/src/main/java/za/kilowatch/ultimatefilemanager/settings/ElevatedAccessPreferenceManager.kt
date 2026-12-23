@@ -31,6 +31,7 @@ object ElevatedAccessPreferenceManager {
             .edit()
             .putBoolean(KEY_PREFIX_ENABLED + manager.name, enabled)
             .apply()
+        za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.invalidateMountCaches()
     }
 
     fun isLocalAdbEnabled(context: Context): Boolean =

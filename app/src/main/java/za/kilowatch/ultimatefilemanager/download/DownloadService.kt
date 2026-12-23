@@ -1,5 +1,6 @@
 package za.kilowatch.ultimatefilemanager.download
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -18,6 +19,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
@@ -37,32 +39,40 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
     private var lastNotificationUpdateTime = 0L
     @Volatile
     private var isDestroyed = false
+    @Volatile
+    private var isStopping = false
+    private var latestStartId: Int = -1
+    private var pendingStopRunnable: Runnable? = null
     private val pendingNotification = AtomicReference<Notification?>(null)
     private val notifyScheduled = AtomicBoolean(false)
 
     override fun onCreate() {
         super.onCreate()
+        isStopping = false
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
         createNotificationChannel()
 
-        acquireLocks()
-        DownloadTransferManager.addListener(this)
-
+        // Establish foreground state immediately so Context.startForegroundService()
+        // is always satisfied before any lock acquisition or listener registration.
         safeStartForeground(buildNotification())
 
-        val hasActive = DownloadTransferManager.getAllTransfers().any {
-            it.state == DownloadTransferManager.TransferState.DOWNLOADING
-        }
-        if (!hasActive) {
-            stopForegroundAndSelf()
-        }
+        acquireLocks()
+        DownloadTransferManager.addListener(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        latestStartId = startId
+        isStopping = false
+        cancelPendingStop()
+
+        // Mandatory foreground transition on every startCommand so repeated or
+        // racing startForegroundService() calls never violate the Android FGS contract.
+        safeStartForeground(buildNotification())
+
         when (intent?.action) {
             ACTION_PAUSE_ALL -> {
                 DownloadTransferManager.pauseAll()
-                stopForegroundAndSelf()
+                scheduleStopIfIdle()
                 return START_NOT_STICKY
             }
             ACTION_CANCEL_ALL -> {
@@ -73,25 +83,29 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
                 for (item in activeOrQueued) {
                     DownloadTransferManager.cancelTransfer(item.id, deleteFiles = true)
                 }
-                stopForegroundAndSelf()
+                scheduleStopIfIdle()
                 return START_NOT_STICKY
             }
         }
 
-        val hasActive = DownloadTransferManager.getAllTransfers().any {
-            it.state == DownloadTransferManager.TransferState.DOWNLOADING
-        }
-        if (!hasActive) {
-            stopForegroundAndSelf()
+        if (!hasActiveDownloads()) {
+            Log.w(TAG, "No active downloads on startCommand — scheduling clean stop")
+            scheduleStopIfIdle()
             return START_NOT_STICKY
         }
-        updateNotification(force = true)
+
+        // Idempotently re-acquire locks in case a new start arrived after performStop()
+        // released them but before onDestroy() completed.
+        acquireLocks()
         return START_NOT_STICKY
     }
 
     override fun onTimeout(startId: Int, fgsType: Int) {
         super.onTimeout(startId, fgsType)
         Log.w(TAG, "DownloadService reached system timeout for fgsType $fgsType (startId $startId) — stopping service")
+        isStopping = true
+        cancelPendingStop()
+        pendingNotification.set(null)
         // Demote from foreground immediately to prevent ForegroundServiceDidNotStopInTimeException on Android 15+
         stopForegroundCompat()
         releaseLocks()
@@ -102,6 +116,8 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
 
     override fun onDestroy() {
         isDestroyed = true
+        isStopping = true
+        cancelPendingStop()
         pendingNotification.set(null)
         DownloadTransferManager.removeListener(this)
         releaseLocks()
@@ -111,13 +127,12 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onTransfersChanged() {
-        val hasActive = DownloadTransferManager.getAllTransfers().any {
-            it.state == DownloadTransferManager.TransferState.DOWNLOADING
-        }
-        if (!hasActive) {
-            stopForegroundAndSelf()
+        if (!hasActiveDownloads()) {
+            scheduleStopIfIdle()
             return
         }
+        isStopping = false
+        cancelPendingStop()
         updateNotification(force = true)
     }
 
@@ -145,48 +160,84 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
                 startForeground(NOTIFICATION_ID, notification)
             }
         } catch (e: Exception) {
-            Log.e(TAG, "startForeground with FOREGROUND_SERVICE_TYPE_DATA_SYNC failed: ${e.message}")
-            try {
-                startForeground(NOTIFICATION_ID, notification)
-            } catch (t: Throwable) {
-                Log.e(TAG, "Fallback startForeground failed: ${t.message}")
-                stopForegroundAndSelf()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && e is ForegroundServiceStartNotAllowedException) {
+                Log.e(TAG, "startForeground not allowed in background: ${e.message}")
+                mainHandler.post { performStop() }
+                return
             }
+            Log.e(TAG, "startForeground with FOREGROUND_SERVICE_TYPE_DATA_SYNC failed: ${e.message}")
+            // Only attempt untyped fallback on API 26–33; on API 34+ omitting the
+            // manifest-declared dataSync type throws MissingForegroundServiceTypeException.
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                try {
+                    startForeground(NOTIFICATION_ID, notification)
+                    return
+                } catch (fallbackEx: Exception) {
+                    Log.e(TAG, "Fallback startForeground failed: ${fallbackEx.message}")
+                }
+            }
+            mainHandler.post { performStop() }
         }
     }
 
     private fun stopForegroundCompat() {
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                stopForeground(STOP_FOREGROUND_REMOVE)
-            } else {
-                @Suppress("DEPRECATION")
-                stopForeground(true)
-            }
+            stopForeground(STOP_FOREGROUND_REMOVE)
         } catch (e: Exception) {
             Log.w(TAG, "stopForegroundCompat failed: ${e.message}")
         }
     }
 
-    private fun stopForegroundAndSelf() {
-        if (Looper.myLooper() == Looper.getMainLooper()) {
-            performStop()
-        } else {
-            mainHandler.post { performStop() }
+    private fun hasActiveDownloads(): Boolean =
+        DownloadTransferManager.getAllTransfers().any {
+            it.state == DownloadTransferManager.TransferState.DOWNLOADING
         }
+
+    private fun cancelPendingStop() {
+        pendingStopRunnable?.let { mainHandler.removeCallbacks(it) }
+        pendingStopRunnable = null
+    }
+
+    /**
+     * Delays stopping the service slightly so we never strip the foreground flag
+     * synchronously right after startForeground() in the same binder transaction.
+     * Doing so causes RemoteServiceException$ForegroundServiceDidNotStartInTimeException
+     * on Android 8–14 (especially API 31–33 / MIUI).
+     */
+    private fun scheduleStopIfIdle(delayMs: Long = 1000L) {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            mainHandler.post { scheduleStopIfIdle(delayMs) }
+            return
+        }
+        cancelPendingStop()
+        val runnable = Runnable {
+            pendingStopRunnable = null
+            if (!isDestroyed && !hasActiveDownloads()) {
+                performStop()
+            }
+        }
+        pendingStopRunnable = runnable
+        mainHandler.postDelayed(runnable, delayMs)
     }
 
     private fun performStop() {
+        isStopping = true
+        cancelPendingStop()
+        pendingNotification.set(null)
         stopForegroundCompat()
         releaseLocks()
-        stopSelf()
+        if (latestStartId >= 0) {
+            stopSelfResult(latestStartId)
+        } else {
+            stopSelf()
+        }
     }
 
     private fun showTimeoutNotification() {
         try {
             val contentIntent = PendingIntent.getActivity(
                 this,
-                0,
+                TIMEOUT_NOTIFICATION_ID,
                 Intent(this, DownloadManagerActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 },
@@ -215,18 +266,30 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
 
     private fun acquireLocks() {
         try {
-            val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
-            wakeLock = pm?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "UFM:DownloadWakeLock")?.apply {
-                acquire(6 * 60 * 60 * 1000L) // 6 hours max safety timeout (matches Android 15 dataSync limit)
+            if (wakeLock?.isHeld != true) {
+                val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
+                wakeLock = pm?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "UFM:DownloadWakeLock")?.apply {
+                    setReferenceCounted(false)
+                    acquire(6 * 60 * 60 * 1000L) // 6 hours max safety timeout (matches Android 15 dataSync limit)
+                }
             }
         } catch (e: Exception) {
             Log.w(TAG, "Failed to acquire wakeLock: ${e.message}")
         }
 
         try {
-            val wm = applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
-            wifiLock = wm?.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "UFM:DownloadWifiLock")?.apply {
-                acquire()
+            if (wifiLock?.isHeld != true) {
+                val wm = applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+                val wifiMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+                } else {
+                    @Suppress("DEPRECATION")
+                    WifiManager.WIFI_MODE_FULL_HIGH_PERF
+                }
+                wifiLock = wm?.createWifiLock(wifiMode, "UFM:DownloadWifiLock")?.apply {
+                    setReferenceCounted(false)
+                    acquire()
+                }
             }
         } catch (e: Exception) {
             Log.w(TAG, "Failed to acquire wifiLock: ${e.message}")
@@ -236,24 +299,28 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
     private fun releaseLocks() {
         try {
             if (wakeLock?.isHeld == true) wakeLock?.release()
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+        } finally {
+            wakeLock = null
+        }
         try {
             if (wifiLock?.isHeld == true) wifiLock?.release()
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+        } finally {
+            wifiLock = null
+        }
     }
 
     private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                getString(R.string.download_notif_channel_name),
-                NotificationManager.IMPORTANCE_LOW
-            ).apply {
-                description = getString(R.string.download_notif_channel_desc)
-                setShowBadge(false)
-            }
-            notificationManager?.createNotificationChannel(channel)
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            getString(R.string.download_notif_channel_name),
+            NotificationManager.IMPORTANCE_LOW
+        ).apply {
+            description = getString(R.string.download_notif_channel_desc)
+            setShowBadge(false)
         }
+        notificationManager?.createNotificationChannel(channel)
     }
 
     private fun buildNotification(): Notification {
@@ -267,7 +334,7 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
         val title = if (activeTransfers.size == 1) {
             activeTransfers.first().title
         } else {
-            "${activeTransfers.size} Active Downloads"
+            getString(R.string.download_notif_active_count, activeTransfers.size)
         }
 
         val avgProgress = if (activeTransfers.isNotEmpty()) {
@@ -275,29 +342,31 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
         } else 0
 
         val contentText = if (queuedCount > 0) {
-            "$speedStr • $avgProgress% • $queuedCount queued"
+            "$speedStr • $avgProgress% • ${getString(R.string.download_notif_queued_suffix, queuedCount)}"
         } else {
             "$speedStr • $avgProgress%"
         }
 
         val contentIntent = PendingIntent.getActivity(
             this,
-            0,
-            Intent(this, DownloadManagerActivity::class.java),
+            NOTIFICATION_ID,
+            Intent(this, DownloadManagerActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val pauseAllIntent = PendingIntent.getService(
+        val pauseAllIntent = PendingIntent.getBroadcast(
             this,
             1,
-            Intent(this, DownloadService::class.java).apply { action = ACTION_PAUSE_ALL },
+            Intent(this, DownloadActionReceiver::class.java).apply { action = ACTION_PAUSE_ALL },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val cancelAllIntent = PendingIntent.getService(
+        val cancelAllIntent = PendingIntent.getBroadcast(
             this,
             2,
-            Intent(this, DownloadService::class.java).apply { action = ACTION_CANCEL_ALL },
+            Intent(this, DownloadActionReceiver::class.java).apply { action = ACTION_CANCEL_ALL },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -315,7 +384,7 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
     }
 
     private fun updateNotification(force: Boolean = false) {
-        if (isDestroyed) return
+        if (isDestroyed || isStopping) return
         val now = SystemClock.elapsedRealtime()
         if (!force && now - lastNotificationUpdateTime < 500L) {
             return
@@ -334,7 +403,7 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
             try {
                 while (true) {
                     val next = pendingNotification.getAndSet(null)
-                    if (next != null && !isDestroyed) {
+                    if (next != null && !isDestroyed && !isStopping) {
                         try {
                             nm?.notify(NOTIFICATION_ID, next)
                         } catch (e: Exception) {
@@ -342,7 +411,7 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
                         }
                     }
                     notifyScheduled.set(false)
-                    if (pendingNotification.get() == null || isDestroyed || !notifyScheduled.compareAndSet(false, true)) {
+                    if (pendingNotification.get() == null || isDestroyed || isStopping || !notifyScheduled.compareAndSet(false, true)) {
                         break
                     }
                 }
@@ -353,9 +422,10 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
     }
 
     private fun formatSpeed(bytesPerSec: Long): String {
+        val locale = Locale.getDefault()
         return when {
-            bytesPerSec >= 1024 * 1024 -> String.format("%.1f MB/s", bytesPerSec / (1024.0 * 1024.0))
-            bytesPerSec >= 1024 -> String.format("%.0f KB/s", bytesPerSec / 1024.0)
+            bytesPerSec >= 1024 * 1024 -> String.format(locale, "%.1f MB/s", bytesPerSec / (1024.0 * 1024.0))
+            bytesPerSec >= 1024 -> String.format(locale, "%.0f KB/s", bytesPerSec / 1024.0)
             else -> "$bytesPerSec B/s"
         }
     }

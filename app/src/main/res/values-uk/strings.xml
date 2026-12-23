@@ -21906,6 +21906,42 @@ APK
     <string name="tv_pan_mode_hint">
 Режим панорамування — D-pad для панорамування, OK або Назад для масштабування
 </string>
+    <string name="elevated_error_title_restricted">
+Доступ обмежено ОС/ПЗУ
+</string>
+    <string name="elevated_error_title_disconnected">
+Підвищений доступ відключено
+</string>
+    <string name="elevated_error_title_failed">
+Неможливо створити список захищеної папки
+</string>
+    <string name="elevated_error_desc_restricted">
+Цей пристрій заблокував доступ оболонки з підвищеними правами до цієї захищеної папки. Деякі версії Android або ПЗУ постачальників обмежують Android/data та Android/obb, навіть якщо ввімкнено Shizuku або Wireless Debugging.
+</string>
+    <string name="elevated_error_desc_disconnected">
+Активне підключення з підвищеним доступом недоступне або відключене. Повторно підключіть UFM Internal, Shizuku, Porter або Shevery і повторіть спробу.
+</string>
+    <string name="elevated_error_desc_not_found">
+Цю захищену папку не вдалося знайти на вирішеному монтуванні сховища.
+</string>
+    <string name="elevated_error_desc_failed">
+Розширений доступ повернув помилку під час переліку цієї папки. Було випробувано всі доступні види монтування та стратегії переліку оболонок.
+</string>
+    <string name="elevated_error_diag_summary">
+Сервер: %1$s | Причина: %2$s | Вихід: %3$d
+</string>
+    <string name="elevated_error_retry">
+Повторіть спробу
+</string>
+    <string name="elevated_error_manage">
+Керування підвищеним доступом
+</string>
+    <string name="elevated_copy_diagnostics">
+Діагностика копіювання
+</string>
+    <string name="elevated_diagnostics_copied">
+Діагностику підвищеного доступу скопійовано в буфер обміну
+</string>
 </resources>
 
 

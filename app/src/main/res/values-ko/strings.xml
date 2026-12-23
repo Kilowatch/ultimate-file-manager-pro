@@ -21906,6 +21906,42 @@ APK
     <string name="tv_pan_mode_hint">
 팬 모드 - 방향 패드를 사용하여 팬, 확인 또는 뒤로 확대/축소
 </string>
+    <string name="elevated_error_title_restricted">
+OS/ROM에 의해 액세스가 제한됨
+</string>
+    <string name="elevated_error_title_disconnected">
+높은 액세스 연결 끊김
+</string>
+    <string name="elevated_error_title_failed">
+보호된 폴더를 나열할 수 없습니다
+</string>
+    <string name="elevated_error_desc_restricted">
+이 장치는 이 보호된 폴더에 대한 상승된 셸 액세스를 차단했습니다. 일부 Android 버전 또는 공급업체 ROM은 Shizuku 또는 무선 디버깅이 활성화된 경우에도 Android/data 및 Android/obb를 제한합니다.
+</string>
+    <string name="elevated_error_desc_disconnected">
+활성 상승된 액세스 연결을 사용할 수 없거나 연결이 끊어졌습니다. UFM Internal, Shizuku, Porter 또는 Shevery를 다시 연결하고 다시 시도하세요.
+</string>
+    <string name="elevated_error_desc_not_found">
+이 보호된 폴더는 확인된 스토리지 마운트에서 찾을 수 없습니다.
+</string>
+    <string name="elevated_error_desc_failed">
+이 폴더를 나열하는 동안 높은 액세스 권한에서 오류가 반환되었습니다. 사용 가능한 모든 마운트 뷰 및 셸 목록 전략이 시도되었습니다.
+</string>
+    <string name="elevated_error_diag_summary">
+백엔드: %1$s | 이유: %2$s | 종료: %3$d
+</string>
+    <string name="elevated_error_retry">
+다시 해 보다
+</string>
+    <string name="elevated_error_manage">
+높은 액세스 관리
+</string>
+    <string name="elevated_copy_diagnostics">
+진단 복사
+</string>
+    <string name="elevated_diagnostics_copied">
+높은 액세스 진단이 클립보드에 복사되었습니다.
+</string>
 </resources>
 
 

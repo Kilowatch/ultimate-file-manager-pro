@@ -6352,6 +6352,8 @@
     <string name="download_state_error">Error</string>
     <string name="download_notif_channel_name">Download Manager Transfers</string>
     <string name="download_notif_channel_desc">Ongoing download progress and status updates</string>
+    <string name="download_notif_active_count">%1$d Active Downloads</string>
+    <string name="download_notif_queued_suffix">%1$d queued</string>
     <string name="download_timeout_stopped">Downloads paused: Android 6-hour execution limit reached. Tap to resume.</string>
 
     <!-- Torrent & Magnet Selective File Download & Content Inspector -->
@@ -7755,6 +7757,18 @@
     <string name="canvas_open_failed">Could not open this item</string>
     <string name="tv_zoom_mode_hint">Zoom mode — Up/Down zoom, OK to pan, Back to exit zoom</string>
     <string name="tv_pan_mode_hint">Pan mode — D-pad to pan, OK or Back for zoom</string>
+    <string name="elevated_error_title_restricted">Access Restricted by OS/ROM</string>
+    <string name="elevated_error_title_disconnected">Elevated Access Disconnected</string>
+    <string name="elevated_error_title_failed">Unable to List Protected Folder</string>
+    <string name="elevated_error_desc_restricted">This device blocked elevated shell access to this protected folder. Some Android versions or vendor ROMs restrict Android/data and Android/obb even with Shizuku or Wireless Debugging enabled.</string>
+    <string name="elevated_error_desc_disconnected">The active elevated access connection is unavailable or disconnected. Reconnect UFM Internal, Shizuku, Porter, or Shevery and try again.</string>
+    <string name="elevated_error_desc_not_found">This protected folder could not be found on the resolved storage mount.</string>
+    <string name="elevated_error_desc_failed">Elevated access returned an error while listing this folder. All available mount views and shell listing strategies were attempted.</string>
+    <string name="elevated_error_diag_summary">Backend: %1$s | Reason: %2$s | Exit: %3$d</string>
+    <string name="elevated_error_retry">Retry</string>
+    <string name="elevated_error_manage">Manage Elevated Access</string>
+    <string name="elevated_copy_diagnostics">Copy Diagnostics</string>
+    <string name="elevated_diagnostics_copied">Elevated access diagnostics copied to clipboard</string>
 </resources>
 
 

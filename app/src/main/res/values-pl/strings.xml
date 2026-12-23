@@ -9719,6 +9719,42 @@ Tryb powiększenia — powiększenie w górę/w dół, OK do przesuwania, powró
     <string name="tv_pan_mode_hint">
 Tryb panoramowania — pad kierunkowy do przesuwania, OK lub Wstecz w celu przybliżenia
 </string>
+    <string name="elevated_error_title_restricted">
+Dostęp ograniczony przez system operacyjny/ROM
+</string>
+    <string name="elevated_error_title_disconnected">
+Podwyższony dostęp został odłączony
+</string>
+    <string name="elevated_error_title_failed">
+Nie można wyświetlić folderu chronionego
+</string>
+    <string name="elevated_error_desc_restricted">
+To urządzenie blokowało dostęp powłoki z podwyższonym poziomem uprawnień do tego chronionego folderu. Niektóre wersje Androida lub ROMy dostawców ograniczają działanie Androida/danych i Androida/obb nawet przy włączonej opcji Shizuku lub debugowaniu bezprzewodowym.
+</string>
+    <string name="elevated_error_desc_disconnected">
+Aktywne połączenie o podwyższonym dostępie jest niedostępne lub rozłączone. Podłącz ponownie UFM Internal, Shizuku, Porter lub Shevery i spróbuj ponownie.
+</string>
+    <string name="elevated_error_desc_not_found">
+Nie można znaleźć tego chronionego folderu na rozwiązanym zamontowaniu pamięci.
+</string>
+    <string name="elevated_error_desc_failed">
+Podwyższony poziom dostępu zwrócił błąd podczas wyświetlania tego folderu. Wypróbowano wszystkie dostępne widoki montowania i strategie listowania powłok.
+</string>
+    <string name="elevated_error_diag_summary">
+Zaplecze: %1$s | Powód: %2$s | Wyjście: %3$d
+</string>
+    <string name="elevated_error_retry">
+Spróbować ponownie
+</string>
+    <string name="elevated_error_manage">
+Zarządzaj podwyższonym dostępem
+</string>
+    <string name="elevated_copy_diagnostics">
+Kopiuj diagnostykę
+</string>
+    <string name="elevated_diagnostics_copied">
+Podwyższona diagnostyka dostępu skopiowana do schowka
+</string>
 </resources>
 
 

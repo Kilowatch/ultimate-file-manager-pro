@@ -21906,6 +21906,42 @@ APK-файлы
     <string name="tv_pan_mode_hint">
 Режим панорамирования — крестовина для панорамирования, «ОК» или «Назад» для масштабирования.
 </string>
+    <string name="elevated_error_title_restricted">
+Доступ ограничен ОС/ПЗУ
+</string>
+    <string name="elevated_error_title_disconnected">
+Повышенный доступ отключен
+</string>
+    <string name="elevated_error_title_failed">
+Невозможно вывести список защищенных папок
+</string>
+    <string name="elevated_error_desc_restricted">
+Это устройство заблокировало доступ оболочки с повышенными правами к этой защищенной папке. Некоторые версии Android или прошивки поставщиков ограничивают Android/data и Android/obb даже при включенной Shizuku или беспроводной отладке.
+</string>
+    <string name="elevated_error_desc_disconnected">
+Активное соединение с повышенными правами доступа недоступно или отключено. Переподключите UFM Internal, Shizuku, Porter или Shevery и повторите попытку.
+</string>
+    <string name="elevated_error_desc_not_found">
+Эту защищенную папку не удалось найти на разрешенном подключении хранилища.
+</string>
+    <string name="elevated_error_desc_failed">
+Расширенный доступ возвратил ошибку при отображении этой папки. Были опробованы все доступные представления монтирования и стратегии листинга оболочки.
+</string>
+    <string name="elevated_error_diag_summary">
+Серверная часть: %1$s | Причина: %2$s | Выход: %3$d
+</string>
+    <string name="elevated_error_retry">
+Повторить попытку
+</string>
+    <string name="elevated_error_manage">
+Управление повышенным доступом
+</string>
+    <string name="elevated_copy_diagnostics">
+Копировать диагностику
+</string>
+    <string name="elevated_diagnostics_copied">
+Диагностика расширенного доступа скопирована в буфер обмена.
+</string>
 </resources>
 
 

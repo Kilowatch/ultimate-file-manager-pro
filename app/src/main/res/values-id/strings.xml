@@ -21906,6 +21906,42 @@ Mode zoom — Zoom Atas/Bawah, OK untuk menggeser, Kembali untuk keluar dari zoo
     <string name="tv_pan_mode_hint">
 Mode geser — D-pad untuk menggeser, OK atau Kembali untuk memperbesar
 </string>
+    <string name="elevated_error_title_restricted">
+Akses Dibatasi oleh OS/ROM
+</string>
+    <string name="elevated_error_title_disconnected">
+Akses Tinggi Terputus
+</string>
+    <string name="elevated_error_title_failed">
+Tidak Dapat Mencantumkan Folder yang Dilindungi
+</string>
+    <string name="elevated_error_desc_restricted">
+Perangkat ini memblokir akses shell yang ditinggikan ke folder yang dilindungi ini. Beberapa versi Android atau ROM vendor membatasi Android/data dan Android/obb bahkan dengan Shizuku atau Wireless Debugging diaktifkan.
+</string>
+    <string name="elevated_error_desc_disconnected">
+Koneksi akses tinggi yang aktif tidak tersedia atau terputus. Hubungkan kembali UFM Internal, Shizuku, Porter, atau Shevery dan coba lagi.
+</string>
+    <string name="elevated_error_desc_not_found">
+Folder yang dilindungi ini tidak dapat ditemukan pada mount penyimpanan yang telah diselesaikan.
+</string>
+    <string name="elevated_error_desc_failed">
+Akses yang ditingkatkan menghasilkan kesalahan saat mencantumkan folder ini. Semua tampilan pemasangan dan strategi daftar shell yang tersedia telah dicoba.
+</string>
+    <string name="elevated_error_diag_summary">
+Bagian belakang: %1$s | Alasan: %2$s | Keluar: %3$d
+</string>
+    <string name="elevated_error_retry">
+Mencoba kembali
+</string>
+    <string name="elevated_error_manage">
+Kelola Akses yang Ditinggikan
+</string>
+    <string name="elevated_copy_diagnostics">
+Salin Diagnostik
+</string>
+    <string name="elevated_diagnostics_copied">
+Diagnostik akses yang ditingkatkan disalin ke papan klip
+</string>
 </resources>
 
 

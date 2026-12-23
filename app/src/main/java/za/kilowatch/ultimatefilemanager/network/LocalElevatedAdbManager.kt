@@ -120,6 +120,7 @@ object LocalElevatedAdbManager {
         connectionEpoch.incrementAndGet()
         shutdownDaemonBestEffort(context)
         disconnect(context)
+        za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.invalidateMountCaches()
         pairingActive = false
         context.applicationContext
             .getSharedPreferences(DEVICE_PREFS, Context.MODE_PRIVATE)
@@ -158,7 +159,11 @@ object LocalElevatedAdbManager {
             isConnected() -> LocalAdbState.CONNECTED
             else -> LocalAdbState.WIRELESS_DEBUGGING_OFF
         }
+        val prev = _state.value
         _state.value = next
+        if (next == LocalAdbState.CONNECTED && prev != LocalAdbState.CONNECTED) {
+            za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.invalidateMountCaches()
+        }
         return next
     }
 
@@ -187,6 +192,7 @@ object LocalElevatedAdbManager {
                     daemonAlive = true
                 }
                 _state.value = LocalAdbState.CONNECTED
+                za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.invalidateMountCaches()
                 Log.i(TAG, "Re-attached to running UfmShellDaemon on 127.0.0.1:$savedPort (zero ADB)")
                 return true
             }
@@ -725,6 +731,7 @@ object LocalElevatedAdbManager {
             oldAdb?.close()
         } catch (_: Exception) {
         }
+        za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.invalidateMountCaches()
         if (context != null) {
             refreshState(context)
         } else if (_state.value == LocalAdbState.CONNECTED) {

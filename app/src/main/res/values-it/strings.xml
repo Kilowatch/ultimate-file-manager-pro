@@ -21856,6 +21856,42 @@ Modalità zoom: zoom su/giù, OK per eseguire la panoramica, Indietro per uscire
     <string name="tv_pan_mode_hint">
 Modalità Panoramica: D-pad per eseguire la panoramica, OK o Indietro per lo zoom
 </string>
+    <string name="elevated_error_title_restricted">
+Accesso limitato dal sistema operativo/ROM
+</string>
+    <string name="elevated_error_title_disconnected">
+Accesso elevato disconnesso
+</string>
+    <string name="elevated_error_title_failed">
+Impossibile elencare la cartella protetta
+</string>
+    <string name="elevated_error_desc_restricted">
+Questo dispositivo ha bloccato l\'accesso tramite shell con privilegi elevati a questa cartella protetta. Alcune versioni di Android o ROM dei fornitori limitano Android/data e Android/obb anche con Shizuku o il debug wireless abilitati.
+</string>
+    <string name="elevated_error_desc_disconnected">
+La connessione di accesso elevato attiva non è disponibile o è disconnessa. Ricollega UFM Internal, Shizuku, Porter o Shevery e riprova.
+</string>
+    <string name="elevated_error_desc_not_found">
+Impossibile trovare questa cartella protetta nel supporto di archiviazione risolto.
+</string>
+    <string name="elevated_error_desc_failed">
+L\'accesso con privilegi elevati ha restituito un errore durante l\'elenco di questa cartella. Sono state tentate tutte le visualizzazioni di montaggio disponibili e le strategie di elenco delle shell.
+</string>
+    <string name="elevated_error_diag_summary">
+Backend: %1$s | Motivo: %2$s | Esci: %3$d
+</string>
+    <string name="elevated_error_retry">
+Riprova
+</string>
+    <string name="elevated_error_manage">
+Gestisci l\'accesso elevato
+</string>
+    <string name="elevated_copy_diagnostics">
+Copia diagnostica
+</string>
+    <string name="elevated_diagnostics_copied">
+Diagnostica di accesso elevato copiata negli appunti
+</string>
 </resources>
 
 

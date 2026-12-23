@@ -436,15 +436,10 @@ class SlideShowActivity : AppCompatActivity() {
             discoverSiblingMedia(initialPath)
         }
 
-        // On TV, match ImageViewerActivity: show controls briefly on open for images,
+        // On TV, match ImageViewerActivity: show controls briefly on open,
         // then auto-hide into clean full-screen NORMAL mode.
         if (isTv) {
-            if (isCurrentImage()) {
-                showControls()
-            } else {
-                toolbar.visibility = View.GONE
-                WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.systemBars())
-            }
+            showControls()
         }
 
     }
@@ -568,6 +563,9 @@ class SlideShowActivity : AppCompatActivity() {
                     player?.let { p ->
                         if (!p.isPlaying) p.play()
                     }
+                }
+                if (isTv && !editState.isEditMode) {
+                    hideControls()
                 }
             }
         }
@@ -2134,9 +2132,8 @@ class SlideShowActivity : AppCompatActivity() {
     private fun resetHideTimer() {
         handler.removeCallbacks(hideControlsRunnable)
         if (!controlsVisible || editState.isEditMode) return
-        val shouldAutoHideVideo = isCurrentItemVideo() && isVideoPlaying()
-        val shouldAutoHideTvImage = isTv && isCurrentImage()
-        if (shouldAutoHideVideo || shouldAutoHideTvImage) {
+        val shouldAutoHide = isTv || (isCurrentItemVideo() && isVideoPlaying())
+        if (shouldAutoHide) {
             handler.postDelayed(hideControlsRunnable, ControlsTimeoutManager.loadDurationMs(this))
         }
     }

@@ -3301,6 +3301,7 @@ class FileBrowserFragment : Fragment() {
         }
 
         lastRootError = null
+        lastElevatedError = null
         if (isRoot) {
             folderFlowJob?.cancel()
             folderFlowJob = lifecycleScope.launch(Dispatchers.IO) {
@@ -3334,6 +3335,7 @@ class FileBrowserFragment : Fragment() {
                         withContext(Dispatchers.Main) {
                             if (!isAdded) return@withContext
                             lastRootError = null
+        lastElevatedError = null
                             submitAdapterList(sorted, false, hiddenPaths, showHidden)
                         }
                     }
@@ -3397,15 +3399,15 @@ class FileBrowserFragment : Fragment() {
             folderFlowJob = lifecycleScope.launch(Dispatchers.IO) {
                 val showHidden = effectiveShowHidden()
                 val hiddenPaths = za.kilowatch.ultimatefilemanager.settings.HiddenFilesDatabase.getInstance(requireContext().applicationContext).hiddenFileDao().getAllPaths().toSet()
-                val (rawFiles, shizukuPermissionDenied) = listNonRootDirectoryFiles(targetDir)
-                val visibleFiles = rawFiles.filter { isFileVisible(it, showHidden, hiddenPaths) }
+                val outcome = listNonRootDirectoryFiles(targetDir)
+                val visibleFiles = outcome.files.filter { isFileVisible(it, showHidden, hiddenPaths) }
                 val sorted = sortAndFilterFiles(visibleFiles)
                 withContext(Dispatchers.Main) {
                     if (!isAdded) return@withContext
-                    submitAdapterList(sorted, null, hiddenPaths, showHidden)
-                    if (shizukuPermissionDenied && currentDir.absolutePath == targetDir.absolutePath) {
-                        showRomRestrictedProtectedDialog(targetDir.absolutePath)
+                    if (currentDir.absolutePath == targetDir.absolutePath) {
+                        lastElevatedError = outcome.elevatedError
                     }
+                    submitAdapterList(sorted, null, hiddenPaths, showHidden)
                 }
             }
         } else {
@@ -3430,14 +3432,14 @@ class FileBrowserFragment : Fragment() {
                             val showHidden = effectiveShowHidden()
                             val hiddenPaths = za.kilowatch.ultimatefilemanager.settings.HiddenFilesDatabase.getInstance(requireContext().applicationContext).hiddenFileDao().getAllPaths().toSet()
                             if (fileIndices.isEmpty()) {
-                                val (rawFiles, shizukuPermissionDenied) = listNonRootDirectoryFiles(targetDir)
-                                val visibleFiles = rawFiles.filter { isFileVisible(it, showHidden, hiddenPaths) }
+                                val outcome = listNonRootDirectoryFiles(targetDir)
+                                val visibleFiles = outcome.files.filter { isFileVisible(it, showHidden, hiddenPaths) }
                                 val sorted = sortAndFilterFiles(visibleFiles)
                                 withContext(Dispatchers.Main) {
-                                    submitAdapterList(sorted, false, hiddenPaths, showHidden)
-                                    if (shizukuPermissionDenied && currentDir.absolutePath == targetDir.absolutePath) {
-                                        showRomRestrictedProtectedDialog(targetDir.absolutePath)
+                                    if (currentDir.absolutePath == targetDir.absolutePath) {
+                                        lastElevatedError = outcome.elevatedError
                                     }
+                                    submitAdapterList(sorted, false, hiddenPaths, showHidden)
                                 }
                             } else {
                                 val files = fileIndices.map { index ->
@@ -3467,6 +3469,9 @@ class FileBrowserFragment : Fragment() {
                                 }
                                 val sorted = sortAndFilterFiles(files)
                                 withContext(Dispatchers.Main) {
+                                    if (currentDir.absolutePath == targetDir.absolutePath) {
+                                        lastElevatedError = null
+                                    }
                                     val isStorageIndexed = za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.isStorageFullyIndexed(storageId)
                                     submitAdapterList(sorted, isStorageIndexed, hiddenPaths, showHidden)
                                 }
@@ -3487,24 +3492,30 @@ class FileBrowserFragment : Fragment() {
     }
 
     private var protectedGuidanceDialog: androidx.appcompat.app.AlertDialog? = null
+    private var lastElevatedError: za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ElevatedListError? = null
 
-    private suspend fun listNonRootDirectoryFiles(targetDir: File): Pair<List<File>, Boolean> {
-        val ctx = context ?: return emptyList<File>() to false
+    private data class NonRootListOutcome(
+        val files: List<File>,
+        val elevatedError: za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ElevatedListError? = null
+    )
+
+    private suspend fun listNonRootDirectoryFiles(targetDir: File): NonRootListOutcome {
+        val ctx = context ?: return NonRootListOutcome(emptyList(), null)
         return if (za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(targetDir.absolutePath)) {
             kotlin.coroutines.coroutineContext.ensureActive()
             when (val res = za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.listFilesDetailed(targetDir.absolutePath)) {
-                is za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ShizukuListResult.Success -> res.files to false
-                is za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ShizukuListResult.PermissionDenied -> emptyList<File>() to true
-                is za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ShizukuListResult.Error -> emptyList<File>() to false
+                is za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ShizukuListResult.Success -> NonRootListOutcome(res.files, null)
+                is za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ShizukuListResult.PermissionDenied -> NonRootListOutcome(emptyList(), res.error)
+                is za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ShizukuListResult.Error -> NonRootListOutcome(emptyList(), res.error)
             }
         } else if (za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(targetDir.absolutePath) ||
             za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(ctx, targetDir.absolutePath)
         ) {
             kotlin.coroutines.coroutineContext.ensureActive()
-            za.kilowatch.ultimatefilemanager.storage.SafTreeManager.listFiles(ctx, targetDir.absolutePath) to false
+            NonRootListOutcome(za.kilowatch.ultimatefilemanager.storage.SafTreeManager.listFiles(ctx, targetDir.absolutePath), null)
         } else {
             kotlin.coroutines.coroutineContext.ensureActive()
-            (targetDir.listFiles()?.toList() ?: emptyList()) to false
+            NonRootListOutcome(targetDir.listFiles()?.toList() ?: emptyList(), null)
         }
     }
 
@@ -5304,6 +5315,7 @@ class FileBrowserFragment : Fragment() {
                         btnEnableElevated.isEnabled = true
                         if (granted) {
                             lastRootError = null
+        lastElevatedError = null
                         }
                         loadDirectory(currentDir)
                     }
@@ -5316,6 +5328,81 @@ class FileBrowserFragment : Fragment() {
                     val clipboard = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
                     clipboard?.setPrimaryClip(android.content.ClipData.newPlainText(ctx.getString(R.string.root_details_title), report))
                     android.widget.Toast.makeText(ctx, R.string.root_diagnostics_copied, android.widget.Toast.LENGTH_SHORT).show()
+                }
+                return
+            }
+
+            val elevatedErr = lastElevatedError
+            if (elevatedErr != null && ctx != null && za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.isProtectedPath(currentDir.absolutePath)) {
+                lottieEmptyFolder?.cancelAnimation()
+                lottieEmptyFolder?.visibility = View.GONE
+                imgRootErrorIcon?.visibility = View.VISIBLE
+                layoutProtected?.visibility = View.VISIBLE
+                txtEmptyFolder?.visibility = View.GONE
+                txtProtectedTitle?.text = when (elevatedErr.reason) {
+                    za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ElevatedFailureReason.PERMISSION_DENIED ->
+                        ctx.getString(R.string.elevated_error_title_restricted)
+                    za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ElevatedFailureReason.NOT_CONNECTED ->
+                        ctx.getString(R.string.elevated_error_title_disconnected)
+                    za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ElevatedFailureReason.PATH_NOT_FOUND,
+                    za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ElevatedFailureReason.COMMAND_FAILED ->
+                        ctx.getString(R.string.elevated_error_title_failed)
+                }
+                val baseDesc = when (elevatedErr.reason) {
+                    za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ElevatedFailureReason.PERMISSION_DENIED ->
+                        ctx.getString(R.string.elevated_error_desc_restricted)
+                    za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ElevatedFailureReason.NOT_CONNECTED ->
+                        ctx.getString(R.string.elevated_error_desc_disconnected)
+                    za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ElevatedFailureReason.PATH_NOT_FOUND ->
+                        ctx.getString(R.string.elevated_error_desc_not_found)
+                    za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ElevatedFailureReason.COMMAND_FAILED ->
+                        ctx.getString(R.string.elevated_error_desc_failed)
+                }
+                val diagLine = buildString {
+                    append("\n\n")
+                    append(ctx.getString(R.string.elevated_error_diag_summary, elevatedErr.backendLabel, elevatedErr.reason.name, elevatedErr.exitCode))
+                    if (elevatedErr.detail.isNotBlank()) {
+                        append("\n${elevatedErr.detail.take(140)}")
+                    }
+                }
+                txtProtectedDesc?.text = baseDesc + diagLine
+                btnEnableElevated?.visibility = View.VISIBLE
+                btnEnableElevated?.isEnabled = true
+                if (elevatedErr.reason == za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ElevatedFailureReason.NOT_CONNECTED) {
+                    btnEnableElevated?.text = ctx.getString(R.string.elevated_error_manage)
+                    btnEnableElevated?.setIconResource(R.drawable.ic_shield_protected)
+                    btnEnableElevated?.setOnClickListener {
+                        startActivity(Intent(ctx, za.kilowatch.ultimatefilemanager.ui.elevated.ElevatedAccessActivity::class.java))
+                    }
+                } else {
+                    btnEnableElevated?.text = ctx.getString(R.string.elevated_error_retry)
+                    btnEnableElevated?.setIconResource(R.drawable.ic_refresh)
+                    btnEnableElevated?.setOnClickListener {
+                        za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.invalidateMountCaches()
+                        lastElevatedError = null
+                        loadDirectory(currentDir)
+                    }
+                }
+                val canOfferSaf = elevatedErr.reason == za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.ElevatedFailureReason.PERMISSION_DENIED &&
+                    android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isDocumentTreePickerAvailable(ctx)
+                btnGrantSaf?.visibility = View.VISIBLE
+                if (canOfferSaf) {
+                    btnGrantSaf?.text = ctx.getString(R.string.protected_folder_btn_saf)
+                    btnGrantSaf?.setIconResource(R.drawable.ic_folder)
+                    btnGrantSaf?.setOnClickListener {
+                        launchSafTreePicker(currentDir.absolutePath)
+                    }
+                } else {
+                    btnGrantSaf?.icon = null
+                    btnGrantSaf?.text = ctx.getString(R.string.elevated_copy_diagnostics)
+                    btnGrantSaf?.setOnClickListener {
+                        za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.copyDiagnosticsToClipboard(
+                            ctx,
+                            currentDir.absolutePath,
+                            elevatedErr
+                        )
+                    }
                 }
                 return
             }

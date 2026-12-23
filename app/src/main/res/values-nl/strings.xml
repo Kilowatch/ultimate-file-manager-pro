@@ -21600,6 +21600,42 @@ Zoommodus — Zoom omhoog/omlaag, OK om te pannen, Terug om zoom af te sluiten
     <string name="tv_pan_mode_hint">
 Pan-modus — D-pad om te pannen, OK of Terug voor zoom
 </string>
+    <string name="elevated_error_title_restricted">
+Toegang beperkt door besturingssysteem/ROM
+</string>
+    <string name="elevated_error_title_disconnected">
+Verhoogde toegang verbroken
+</string>
+    <string name="elevated_error_title_failed">
+Kan de beveiligde map niet weergeven
+</string>
+    <string name="elevated_error_desc_restricted">
+Dit apparaat blokkeerde verhoogde shell-toegang tot deze beveiligde map. Sommige Android-versies of ROM\'s van leveranciers beperken Android/data en Android/obb, zelfs als Shizuku of Wireless Debugging is ingeschakeld.
+</string>
+    <string name="elevated_error_desc_disconnected">
+De actieve verbinding met verhoogde toegang is niet beschikbaar of verbroken. Sluit UFM Internal, Shizuku, Porter of Shevery opnieuw aan en probeer het opnieuw.
+</string>
+    <string name="elevated_error_desc_not_found">
+Deze beschermde map kan niet worden gevonden op de opgeloste opslagkoppeling.
+</string>
+    <string name="elevated_error_desc_failed">
+Verhoogde toegang heeft een fout geretourneerd bij het weergeven van deze map. Alle beschikbare mount-views en shell-listingstrategieën zijn geprobeerd.
+</string>
+    <string name="elevated_error_diag_summary">
+Backend: %1$s | Reden: %2$s | Afsluiten: %3$d
+</string>
+    <string name="elevated_error_retry">
+Opnieuw proberen
+</string>
+    <string name="elevated_error_manage">
+Beheer verhoogde toegang
+</string>
+    <string name="elevated_copy_diagnostics">
+Diagnostische gegevens kopiëren
+</string>
+    <string name="elevated_diagnostics_copied">
+Diagnose van verhoogde toegang gekopieerd naar klembord
+</string>
 </resources>
 
 

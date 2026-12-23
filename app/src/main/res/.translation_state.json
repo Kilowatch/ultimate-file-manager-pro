@@ -7063,7 +7063,19 @@
       "canvas_permission_needed": "5816ffc7ac10627886af68fc8bc91e80bacde4fa3abf0b9d4aaf41d104ec0266",
       "canvas_open_failed": "6f2c40de1070de0e56cbaf5dfd050ad5f9efd898f82620fd06a4d3a8b0b85917",
       "tv_zoom_mode_hint": "5c92b88ef1783e4f206e941e86f68c2009837edaa9623c61246cc7f61be0f534",
-      "tv_pan_mode_hint": "8f9f58f4725c6706e10f3eda5a614c4d287020a4701e70e16638dd6cf3fb2bc5"
+      "tv_pan_mode_hint": "8f9f58f4725c6706e10f3eda5a614c4d287020a4701e70e16638dd6cf3fb2bc5",
+      "elevated_error_title_restricted": "e5be07003f779f9f3c09acf425c459485145eb3e2bbf6bf87ad504909382af12",
+      "elevated_error_title_disconnected": "6c626717d13e7e3171dad6aa082f2140f636005ae4a00d8e943e38097c3b6316",
+      "elevated_error_title_failed": "94e190b786c3bcb5f8afaf2e8acf3b463ae2671dde805ba7c0e6b2b18ef5ab02",
+      "elevated_error_desc_restricted": "50088c411abf4245c8df9ab1ead5d52b52fdfd22dc5a8c156ac5542a23a06577",
+      "elevated_error_desc_disconnected": "cedbf66d0d3fcec8e7a6716708ee8a495fab3387259cb4f424ae5d9d1563d4cf",
+      "elevated_error_desc_not_found": "af201731b0d8dbb98423f7c17a81d21d1baa3a263b1bc6dd76297774aa7f69ae",
+      "elevated_error_desc_failed": "ba249901074fefcdedeebf8172d0200c40ef3092edaacd6521d41196f8735ef9",
+      "elevated_error_diag_summary": "8fd877b66914f782e8fbc0fd818789292618222f4361fdfed45d8ff079f4669f",
+      "elevated_error_retry": "942087cc2d41e01304b7195558d093d10c72af8e838c7556d6a02d471ee71852",
+      "elevated_error_manage": "300de4d6412ce203b8d0b787aec69b59341d0e542f2ee864870b2975ef8a3f59",
+      "elevated_copy_diagnostics": "87a3f848e997fe63746507a102205aa488043077ff797741494d1fadc77cbe6a",
+      "elevated_diagnostics_copied": "8c3b0f0282b13061ca7fdf0db0cf89aee03cb1198f36dcc5a9928ae5360f1cea"
     },
     "strings_policy.xml": {
       "policy_app_name": "d5812d4b4f8c66684050d9c3b2ad411c2f2e4dfb4645af8ac6c6deadb65724b9",

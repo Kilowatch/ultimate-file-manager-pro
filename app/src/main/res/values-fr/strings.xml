@@ -21882,6 +21882,42 @@ Mode zoom : zoom haut/bas, OK pour effectuer un panoramique, Retour pour quitte
     <string name="tv_pan_mode_hint">
 Mode panoramique – D-pad pour effectuer un panoramique, OK ou Retour pour le zoom
 </string>
+    <string name="elevated_error_title_restricted">
+Accès restreint par le système d\'exploitation/ROM
+</string>
+    <string name="elevated_error_title_disconnected">
+Accès élevé déconnecté
+</string>
+    <string name="elevated_error_title_failed">
+Impossible de répertorier le dossier protégé
+</string>
+    <string name="elevated_error_desc_restricted">
+Cet appareil a bloqué l\'accès shell élevé à ce dossier protégé. Certaines versions d\'Android ou ROM de fournisseurs restreignent Android/data et Android/obb même avec Shizuku ou le débogage sans fil activé.
+</string>
+    <string name="elevated_error_desc_disconnected">
+La connexion à accès élevé active est indisponible ou déconnectée. Reconnectez UFM Internal, Shizuku, Porter ou Shevery et réessayez.
+</string>
+    <string name="elevated_error_desc_not_found">
+Ce dossier protégé est introuvable sur le support de stockage résolu.
+</string>
+    <string name="elevated_error_desc_failed">
+L\'accès élevé a renvoyé une erreur lors de la liste de ce dossier. Toutes les vues de montage et stratégies de liste de shell disponibles ont été tentées.
+</string>
+    <string name="elevated_error_diag_summary">
+Back-end : %1$s | Raison : %2$s | Sortie : %3$d
+</string>
+    <string name="elevated_error_retry">
+Réessayer
+</string>
+    <string name="elevated_error_manage">
+Gérer l\'accès élevé
+</string>
+    <string name="elevated_copy_diagnostics">
+Copier les diagnostics
+</string>
+    <string name="elevated_diagnostics_copied">
+Diagnostics d\'accès élevé copiés dans le presse-papiers
+</string>
 </resources>
 
 

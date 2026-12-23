@@ -1,52 +1,64 @@
-# Specification: Android TV Media Manager Edit Mode Toolbar Overlap Fix
+# Specification: Reliable Protected Directory Listing Under Elevated Access
 
 ## Overview
-On Android TV, entering edit (selection) mode inside the Media Manager causes the selection action toolbar (close/cancel, selected count, Select All, Copy, Move, Rename, Delete, More) to visually overlap directly on top of the category filter chips (Images, Videos, Audio) and view tabs (Images, Albums). When edit mode is active on TV, the normal navigation header, category chips, and view tabs must be hidden so only the selection toolbar is displayed at the top — eliminating all visual overlap, maximizing vertical space for media items, and keeping D-pad focus strictly on selection actions and media content.
+When browsing protected storage directories (`Android/data` and `Android/obb`) using elevated access (such as UFM Internal / built-in Local Wireless ADB, Shizuku, Porter, or Shevery), users can encounter incomplete listings where only a folder or two appear, or folders that appear empty even though they contain data or failed to load. This specification defines the required behavior so elevated access consistently exposes all accessible app folders and their contents across internal and removable storage, and clearly distinguishes genuinely empty folders from listing errors or OS/ROM restrictions instead of silently showing an empty folder.
 
 ## Platform & Flavour Scope
-- **Platforms:** Android TV only (all TV boxes, sticks, and smart TVs navigated via D-pad remote). Mobile behavior remains unchanged.
+- **Platforms:** Both Mobile and Android TV.
 - **Store Flavours:** All store flavours — Google Play, Amazon, and FOSS (F-Droid).
-- **Browser Modes (if applicable):** N/A — applies solely to the Media Manager screen on Android TV.
+- **Browser Modes (if applicable):** All three — Standalone, Tabbed, and Twin Window browsers.
 
 ## User Stories
-- As an **Android TV user**, I want the top toolbar in the Media Manager to display only the selection actions when I enter edit mode so that buttons and labels never overlap or become unreadable.
-- As an **Android TV user**, I want category chips and view tabs to automatically reappear when I exit edit mode so that I can continue browsing other media categories and albums seamlessly.
-- As an **Android TV user**, I want D-pad navigation during edit mode to stay cleanly between the selection toolbar actions and the media items without landing on hidden or covered controls.
+- As a **power user with elevated access**, I want `Android/data` and `Android/obb` (on both internal storage and SD/USB drives) to show all accessible app folders and their contents rather than only a partial subset or falsely empty folders.
+- As a **user using UFM Internal, Shizuku, Porter, or Shevery**, I want consistent protected-folder browsing behavior regardless of which elevated access provider is active.
+- As a **user browsing a protected folder that fails to list or is blocked by the OS/ROM**, I want clear feedback explaining whether the folder is genuinely empty, restricted by the OS/ROM, or failed due to an elevated-access error — along with a clear next step when applicable.
+- As an **Android TV user**, I want any error, restriction guidance, or diagnostic status UI shown for protected directories to be fully navigable and legible with a D-pad remote.
 
 ## Functional Requirements
-- **FR-01 (Hide Non-Edit Controls in Edit Mode):** When entering edit (selection) mode in the Media Manager on Android TV, the normal top header bar, category filter chips (Images, Videos, Audio), and view tabs (Images, Albums) must all be hidden so that only the selection toolbar occupies the top area.
-- **FR-02 (No Visual Overlap):** The selection toolbar must never overlap the media list/grid content, the search bar, category chips, or view tabs. The media list/grid must begin cleanly directly below the selection toolbar.
-- **FR-03 (Restore Controls on Exit):** When exiting edit mode (via the cancel/close button, pressing Back, completing a destructive/move action that clears selection, or deselecting the last item), the normal top header bar, category chips, and view tabs must reappear in the exact state they were in before edit mode started.
-- **FR-04 (Album Drill-Down Consistency):** If the user enters edit mode while viewing items inside a specific album (drill-down view), the selection toolbar replaces the top header with no overlap, and exiting edit mode restores the album drill-down header without erroneously revealing the top-level category chips or view tabs.
-- **FR-05 (Search Row Consistency):** If the search row is visible when entering edit mode, it must not overlap the selection toolbar or be stranded behind it. It must either remain cleanly positioned below the selection toolbar or be hidden during edit mode and restored when edit mode ends.
-- **FR-06 (Android TV Focus, Selection & Unfocused Readability Compliance):**
-  - **Focused State:** Every focusable control in the selection toolbar (cancel, Select All, Copy, Move, Rename, Delete, More) and in the restored normal header/chips/tabs must display the standard high-contrast focus highlight (yellow focus fill with dark text/icons, respecting the active Colorblind Palette and leading-edge focus marker when enabled) when focused via D-pad.
-  - **Selected / Checked State (Unfocused):** When returning to normal mode, the active category chip and active view tab must visibly indicate their selected state even when unfocused (accent-tinted surface with a bright accent border and crisp white text, respecting the active Colorblind Palette).
-  - **Unfocused State:** Every unfocused control in both the selection toolbar and normal header/chips/tabs must remain clearly legible with a visible frosted glass surface/outline and bright primary (white) text and icons — never unreadable dark or low-contrast grey text on a dark background.
+- **FR-01 (Complete Accessible Listing):** When elevated access is active and authorized, opening `Android/data` or `Android/obb` — or any subfolder inside them — must display all entries accessible to the elevated privilege level, not merely a restricted or partial view showing only one or two folders.
+- **FR-02 (Removable & Multi-User Storage Support):** Protected directory listing under elevated access must work for primary internal storage, secondary/removable storage (SD card, USB) when present, and multi-user storage profiles.
+- **FR-03 (Provider Consistency):** UFM Internal (built-in Local Wireless ADB) and external elevated managers (Shizuku, Porter, Shevery) must behave consistently when resolving, listing, and reporting errors for protected directories and their nested subfolders.
+- **FR-04 (Subfolder Contents Accessibility):** Entering any listed app folder inside `Android/data` or `Android/obb` (and deeper nested subdirectories) must accurately display its files and subdirectories when readable under elevated access, including hidden entries (names starting with a dot) and accurate item metadata (file vs. folder, size, last-modified time) when available.
+- **FR-05 (No Silent Error Swallowing):** Listing failures, timeouts, lost elevated connections, or unexpected errors when reading a protected directory must never be silently presented as a normal empty folder. The user must see an explicit error or restriction state distinguishing:
+  1. A **genuinely empty folder** (successfully listed with zero entries),
+  2. A **permission or OS/ROM restriction** (the system blocked access to that directory), and
+  3. An **elevated access / listing error** (e.g., disconnected session, failed command, or unreadable response).
+- **FR-06 (Diagnostic / Status Indicator for Restrictions):** When protected directory access is restricted by the OS/ROM or returns an error despite elevated access being enabled, the UI must surface a concise diagnostic/status indicator explaining the active elevated access state and why the folder cannot be listed, with a clear option to retry or pursue an alternative access method (such as system folder permission guidance) where supported.
+- **FR-07 (Recovery After Provider Switch or Reconnect):** If the user switches elevated access providers, reconnects an interrupted session, or re-enables elevated access, previously failed or restricted protected-folder views must refresh accurately without continuing to serve a stale restricted or empty state.
+- **FR-08 (Consistent Behavior Across Browser Modes):** Protected-folder listing, error distinction, restriction status feedback, and recovery must work identically across Standalone, Tabbed, and Twin Window browsers (including each pane independently in Twin Window mode).
+- **FR-09 (Android TV Focus, Selection & Unfocused Readability Compliance):** Any new or updated diagnostic indicator, empty/error state action, or restriction guidance dialog displayed on Android TV must comply with the UFM Android TV UI standards:
+  - **Focused State:** Every focusable control displays the standard high-contrast yellow focus highlight (respecting the active Colorblind Palette and leading-edge focus marker when enabled) with dark text and icons.
+  - **Selected / Checked State (Unfocused):** Any selectable/checkable control visibly indicates its active selection even when unfocused (accent-tinted surface with a bright accent border and crisp white text, respecting the active Colorblind Palette).
+  - **Unfocused State:** Every unfocused button or interactive control remains clearly legible with a visible frosted glass surface/outline and bright primary (white) text and icons — never unreadable dark or low-contrast grey text on a dark background.
 
 ## Non-Functional Requirements
-- **NFR-01 (Layout Stability & Responsiveness):** Entering and exiting edit mode must transition cleanly with no visual flicker, clipping, or leftover phantom spacing above the media list/grid.
-- **NFR-02 (Accessibility):** Hidden controls (normal header, category chips, view tabs) must not be reachable via D-pad navigation or screen readers while edit mode is active.
+- **NFR-01 (Responsiveness & Stability):** Resolving and listing protected directories must execute off the main UI thread so browsing never freezes or causes an ANR.
+- **NFR-02 (Honest Reporting & Zero Data Loss):** Partial or failed listings must never trigger destructive assumptions (e.g., treating a failed listing as empty for clean-up or overwrite warnings).
+- **NFR-03 (Performance):** Once a working protected storage view is established for a session, navigating between subfolders must remain fast and avoid unnecessary repeated probing.
+- **NFR-04 (Accessibility & Localization):** All new user-facing error, empty, restriction, and diagnostic messages must be localizable and screen-reader accessible.
 
 ## Edge Cases & Error States
-- Entering edit mode from the main **Images**, **Videos**, or **Audio** items list, from the **Albums** list, and from inside an **Album drill-down** view.
-- Entering edit mode via the header Select/Edit button **and** via long-pressing a media item or album with the TV remote.
-- Exiting edit mode via **Close (X)** button, remote **Back** button, or after completing/cancelling actions such as **Delete**, **Move**, or **Copy**.
-- Entering edit mode while search is active (filtered results) and exiting edit mode afterward — search text and filtered state must be preserved or cleanly restored.
-- Single-item vs. multi-item selection (e.g., whether Rename is enabled/disabled or shown/hidden) must continue working normally without disturbing toolbar spacing or alignment.
-- Rapidly entering and exiting edit mode multiple times must never leave the category chips or view tabs stuck hidden or duplicated.
+- Opening `Android/data` on devices/ROMs where one storage view appears readable but only exposes a subset of folders (e.g., the app's own folder or one or two packages) while another valid view exposes all app folders.
+- Opening a subfolder inside `Android/data` or `Android/obb` that genuinely contains zero files vs. one whose contents are blocked by the OS/ROM vs. one that failed to load due to an error.
+- Opening a protected directory containing hidden (dot-prefixed) files or folders, symbolic links, or special characters (spaces, quotes, Unicode) in names.
+- Elevated access disconnecting mid-browse (e.g., wireless debugging turned off or Shizuku stopped) right before entering a subfolder.
+- Switching between UFM Internal and Shizuku/Porter/Shevery while already inside `Android/data` or `Android/obb`.
+- Accessing `Android/data` or `Android/obb` on a secondary SD card / USB drive or under a secondary Android user profile / work profile.
+- Rapidly navigating into and back out of multiple protected folders in Tabbed or Twin Window mode.
+- Opening a protected directory on an older Android version where elevated access is not strictly required or on a heavily restricted ROM where even elevated access is blocked for specific subdirectories.
 
 ## Out of Scope
-- Changes to the Mobile Media Manager layout or edit mode behavior.
-- Adding, removing, or reordering the actions inside the selection toolbar itself.
-- Changes to selection mode behavior outside the Media Manager (e.g., standard file/network browsers).
-- Changing the visual design or icons of the category chips or view tabs outside of edit mode compliance.
+- Bypassing OS security restrictions that genuinely forbid elevated shell access without root.
+- Modifying how root-mode browsing works outside of keeping existing behavior intact.
+- Changing how users pair or authorize UFM Internal, Shizuku, Porter, or Shevery during initial setup.
+- Redesigning unrelated browser toolbars, file operations, or non-protected folder browsing.
 
 ## Success Criteria
-- [ ] Entering edit mode on Android TV hides the normal header, category chips (Images, Videos, Audio), and view tabs (Images, Albums), showing only the selection toolbar at the top with zero overlapping text or icons.
-- [ ] The first row of the media list/grid starts cleanly below the selection toolbar with no clipping or overlap.
-- [ ] Exiting edit mode restores the normal header and, when not inside an album drill-down, restores the category chips and view tabs with their previously active selections intact.
-- [ ] Entering and exiting edit mode inside an album drill-down view never overlaps the header and never mistakenly shows top-level category chips or view tabs on exit.
-- [ ] D-pad navigation during edit mode moves cleanly through selection toolbar actions and media items without ever focusing hidden controls.
-- [ ] All selection toolbar buttons and restored normal-mode controls comply with the Android TV Focus, Selected/Checked, and Unfocused Readability standards (including Colorblind Palette support).
-- [ ] Mobile Media Manager edit mode behavior is completely unchanged.
+- [ ] Under active elevated access, `Android/data` and `Android/obb` display all accessible app folders (not just 1–2 folders) on supported devices and Android versions.
+- [ ] Entering an accessible app folder inside `Android/data` or `Android/obb` displays its actual files and subfolders (including hidden entries and accurate metadata when available) rather than appearing empty.
+- [ ] A genuinely empty protected folder shows the empty state, whereas a permission/OS restriction shows restriction feedback and a listing failure shows an error state with retry/guidance options.
+- [ ] Users see a clear diagnostic/status indicator when elevated access is enabled but restricted by the OS/ROM or failing to read a protected directory.
+- [ ] Behavior is consistent between UFM Internal (built-in Local Wireless ADB) and Shizuku, Porter, and Shevery.
+- [ ] Behavior is consistent across Standalone, Tabbed, and Twin Window browsers on both Mobile and Android TV, across Google Play, Amazon, and FOSS flavours.
+- [ ] Reconnecting or switching elevated access providers clears any stale restricted/empty view and loads fresh contents.
+- [ ] On Android TV, all affected error/status/guidance controls comply with the Focused, Selected/Checked, and Unfocused Readability standards (including Colorblind Palette support).

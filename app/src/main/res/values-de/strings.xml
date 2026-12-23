@@ -21889,6 +21889,42 @@ Zoommodus – Zoom nach oben/unten, OK zum Schwenken, Zurück zum Verlassen des 
     <string name="tv_pan_mode_hint">
 Schwenkmodus – Steuerkreuz zum Schwenken, OK oder Zurück zum Zoomen
 </string>
+    <string name="elevated_error_title_restricted">
+Zugriff durch Betriebssystem/ROM eingeschränkt
+</string>
+    <string name="elevated_error_title_disconnected">
+Erhöhter Zugang getrennt
+</string>
+    <string name="elevated_error_title_failed">
+Der geschützte Ordner kann nicht aufgelistet werden
+</string>
+    <string name="elevated_error_desc_restricted">
+Dieses Gerät hat den erhöhten Shell-Zugriff auf diesen geschützten Ordner blockiert. Einige Android-Versionen oder Hersteller-ROMs schränken Android/data und Android/obb ein, selbst wenn Shizuku oder Wireless Debugging aktiviert ist.
+</string>
+    <string name="elevated_error_desc_disconnected">
+Die aktive Verbindung mit erhöhtem Zugriff ist nicht verfügbar oder getrennt. Verbinden Sie UFM Internal, Shizuku, Porter oder Shevery erneut und versuchen Sie es erneut.
+</string>
+    <string name="elevated_error_desc_not_found">
+Dieser geschützte Ordner konnte auf der aufgelösten Speicherbereitstellung nicht gefunden werden.
+</string>
+    <string name="elevated_error_desc_failed">
+Der erhöhte Zugriff hat beim Auflisten dieses Ordners einen Fehler zurückgegeben. Alle verfügbaren Mount-Ansichten und Shell-Listing-Strategien wurden ausprobiert.
+</string>
+    <string name="elevated_error_diag_summary">
+Backend: %1$s | Grund: %2$s | Ausstieg: %3$d
+</string>
+    <string name="elevated_error_retry">
+Wiederholen
+</string>
+    <string name="elevated_error_manage">
+Erhöhten Zugriff verwalten
+</string>
+    <string name="elevated_copy_diagnostics">
+Diagnose kopieren
+</string>
+    <string name="elevated_diagnostics_copied">
+Diagnose für erhöhten Zugriff in die Zwischenablage kopiert
+</string>
 </resources>
 
 
