@@ -16,7 +16,7 @@
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <za.kilowatch.ultimatefilemanager.ui.SquareFrameLayout
         android:id="@+id/layoutFileRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
@@ -24,13 +24,8 @@
         <!-- Image Preview / Icon Area (takes 100% of the square card) -->
         <FrameLayout
             android:id="@+id/frameIcon"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            app:layout_constraintDimensionRatio="1:1"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
 
             <ImageView
                 android:id="@+id/imgFileIcon"
@@ -50,6 +45,7 @@
                 android:padding="3dp"
                 android:elevation="4dp"
                 android:visibility="gone"
+                android:contentDescription="@null"
                 tools:background="@drawable/bg_badge_bubble_cut"
                 tools:src="@drawable/ic_cut"
                 tools:visibility="visible" />
@@ -72,6 +68,7 @@
                     android:layout_height="16dp"
                     android:src="@drawable/ic_paperclip"
                     android:visibility="gone"
+                    android:contentDescription="@null"
                     app:tint="@android:color/white" />
 
                 <ImageView
@@ -81,6 +78,7 @@
                     android:src="@drawable/ic_shield_protected"
                     android:layout_marginTop="2dp"
                     android:visibility="gone"
+                    android:contentDescription="@null"
                     app:tint="@android:color/white" />
 
                 <ImageView
@@ -90,6 +88,7 @@
                     android:src="@drawable/ic_eye_off"
                     android:layout_marginTop="2dp"
                     android:visibility="gone"
+                    android:contentDescription="@null"
                     app:tint="@android:color/white" />
             </LinearLayout>
 
@@ -117,6 +116,7 @@
                 android:layout_margin="4dp"
                 android:src="@drawable/ic_lightning"
                 android:visibility="gone"
+                android:contentDescription="@null"
                 tools:visibility="visible" />
 
         </FrameLayout>
@@ -124,8 +124,9 @@
         <!-- Overlay Text at the Bottom of the Card -->
         <TextView
             android:id="@+id/txtFileName"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
             android:paddingHorizontal="8dp"
             android:paddingTop="14dp"
             android:paddingBottom="8dp"
@@ -133,37 +134,35 @@
             android:textColor="@color/mobile_card_text_primary"
             android:textSize="12sp"
             android:fontFamily="sans-serif-medium"
+            android:minLines="1"
             android:maxLines="2"
             android:ellipsize="end"
             android:elevation="2dp"
             android:background="@drawable/gradient_bottom_shadow"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
             tools:text="Video_001.mp4" />
 
+        <!-- Selection checkbox kept last so it always draws above icon and badges -->
         <androidx.appcompat.widget.AppCompatCheckBox
             android:id="@+id/checkSelect"
             android:layout_width="28dp"
             android:layout_height="28dp"
+            android:layout_gravity="top|start"
             android:layout_margin="6dp"
             android:buttonTint="?attr/colorPrimary"
             android:visibility="gone"
             android:clickable="false"
             android:focusable="false"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
             tools:visibility="visible" />
 
         <!-- Mock fields for layout compatibility with List ViewHolder -->
         <TextView android:id="@+id/txtFileInfo" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
         <TextView android:id="@+id/txtFileSize" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
-        
+
         <!-- Disk usage fields (Network only) -->
         <ProgressBar android:id="@+id/progressDiskUsage" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
         <TextView android:id="@+id/txtDiskUsage" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
         <za.kilowatch.ultimatefilemanager.ui.CircularProgressView android:id="@+id/circularDiskUsage" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </za.kilowatch.ultimatefilemanager.ui.SquareFrameLayout>
 
 </com.google.android.material.card.MaterialCardView>

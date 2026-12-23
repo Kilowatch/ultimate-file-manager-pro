@@ -230,6 +230,10 @@ object FileNameDisplayHelper {
                 ScrollingTextPreferenceManager.MODE_MULTILINE_UNLIMITED -> 3
                 else -> 2
             }
+            val targetMinLines = if (GridTextPositionPreferenceManager.isBelow(context) && textView.maxLines > 1) 2 else 1
+            if (textView.minLines != targetMinLines) {
+                textView.minLines = targetMinLines
+            }
             textView.ellipsize = if (mode == ScrollingTextPreferenceManager.MODE_TRUNCATE_MIDDLE) {
                 TextUtils.TruncateAt.MIDDLE
             } else {

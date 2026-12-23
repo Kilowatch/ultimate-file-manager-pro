@@ -154,11 +154,11 @@ class ImageViewerActivity : AppCompatActivity() {
             }
         }
         findViewById<View>(R.id.btnInfo)?.setOnClickListener {
-            if (isTv) resetHideTimer()
+            resetHideTimer()
             showImageInfo()
         }
         findViewById<View>(R.id.btnMore)?.setOnClickListener {
-            if (isTv) resetHideTimer()
+            resetHideTimer()
             showOverflowMenu(it)
         }
 
@@ -230,7 +230,7 @@ class ImageViewerActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (isTv && controlsVisible && !editState.isEditMode) {
+        if (controlsVisible && !editState.isEditMode) {
             resetHideTimer()
         }
     }
@@ -355,12 +355,12 @@ class ImageViewerActivity : AppCompatActivity() {
         val isGif = file.extension.equals("gif", ignoreCase = true)
         if (!editState.isEditMode) {
             if (editState.enterEditMode(isImage = true, isGif = isGif)) {
+                tvHandler.removeCallbacks(hideControlsRunnable)
                 if (isTv) {
-                    tvHandler.removeCallbacks(hideControlsRunnable)
                     tvViewMode = TvImageKeyPolicy.TvViewMode.NORMAL
                     hideZoomHint()
-                    if (!controlsVisible) showControls()
                 }
+                if (!controlsVisible) showControls()
                 updateEditControlsVisibility(isGif)
                 if (isTv) btnDrawToggle.requestFocus()
             }
@@ -373,7 +373,7 @@ class ImageViewerActivity : AppCompatActivity() {
         editState.exitEditMode()
         val isGif = getCurrentFile()?.extension.equals("gif", ignoreCase = true)
         updateEditControlsVisibility(isGif)
-        if (isTv) resetHideTimer()
+        resetHideTimer()
     }
 
     private fun updateEditControlsVisibility(isGif: Boolean) {
@@ -505,8 +505,14 @@ class ImageViewerActivity : AppCompatActivity() {
     }
 
     private fun setupMobileControls() {
-        btnRotateLeft?.setOnClickListener { applyRotate(-90f) }
-        btnRotateRight?.setOnClickListener { applyRotate(90f) }
+        btnRotateLeft?.setOnClickListener {
+            resetHideTimer()
+            applyRotate(-90f)
+        }
+        btnRotateRight?.setOnClickListener {
+            resetHideTimer()
+            applyRotate(90f)
+        }
         btnEditMode.setOnClickListener { toggleEditMode() }
         btnExitEditMode.setOnClickListener { handleBackRequest() }
         btnDrawToggle.setOnClickListener { toggleDrawMode() }
@@ -516,6 +522,8 @@ class ImageViewerActivity : AppCompatActivity() {
         btnEditToolUndo.setOnClickListener { handleUndoAction() }
         btnEditToolCancel.setOnClickListener { handleBackRequest() }
         btnEditToolDone.setOnClickListener { commitActiveToolSession() }
+        // Show controls briefly on open, then auto-hide into clean full-screen mode
+        showControls()
     }
 
     private fun setupTvControls() {
@@ -574,22 +582,36 @@ class ImageViewerActivity : AppCompatActivity() {
         return false
     }
 
+    private fun toggleControls() {
+        if (controlsVisible) {
+            hideControls()
+        } else {
+            showControls()
+        }
+    }
+
     private fun showControls() {
-        if (!isTv) return
         controlsVisible = true
-        hideZoomHint()
-        layoutTvHeader?.visibility = View.VISIBLE
-        layoutTvBottomOverlay?.visibility = View.VISIBLE
+        if (isTv) {
+            hideZoomHint()
+            layoutTvHeader?.visibility = View.VISIBLE
+            layoutTvBottomOverlay?.visibility = View.VISIBLE
+        } else {
+            findViewById<View>(R.id.toolbar)?.visibility = View.VISIBLE
+            findViewById<View>(R.id.layoutPhotoActions)?.visibility = View.VISIBLE
+        }
         WindowCompat.getInsetsController(window, window.decorView)
             .show(WindowInsetsCompat.Type.systemBars())
-        val target = findViewById<View>(R.id.btnZoomIn)?.takeIf { it.visibility == View.VISIBLE }
-            ?: findViewById<View>(R.id.btnRotateLeft)?.takeIf { it.visibility == View.VISIBLE }
-            ?: findViewById<View>(R.id.btnBack)
-        if (target != null && !isFocusInTvOverlays()) {
-            // Post so focus transfers reliably after overlays transition from GONE -> VISIBLE
-            target.post {
-                if (controlsVisible && !isFocusInTvOverlays()) {
-                    target.requestFocus()
+        if (isTv) {
+            val target = findViewById<View>(R.id.btnZoomIn)?.takeIf { it.visibility == View.VISIBLE }
+                ?: findViewById<View>(R.id.btnRotateLeft)?.takeIf { it.visibility == View.VISIBLE }
+                ?: findViewById<View>(R.id.btnBack)
+            if (target != null && !isFocusInTvOverlays()) {
+                // Post so focus transfers reliably after overlays transition from GONE -> VISIBLE
+                target.post {
+                    if (controlsVisible && !isFocusInTvOverlays()) {
+                        target.requestFocus()
+                    }
                 }
             }
         }
@@ -597,14 +619,19 @@ class ImageViewerActivity : AppCompatActivity() {
     }
 
     private fun hideControls() {
-        if (!isTv || editState.isEditMode) return
+        if (editState.isEditMode) return
         tvHandler.removeCallbacks(hideControlsRunnable)
         controlsVisible = false
-        if (isFocusInTvOverlays()) {
-            currentFocus?.clearFocus()
+        if (isTv) {
+            if (isFocusInTvOverlays()) {
+                currentFocus?.clearFocus()
+            }
+            layoutTvHeader?.visibility = View.GONE
+            layoutTvBottomOverlay?.visibility = View.GONE
+        } else {
+            findViewById<View>(R.id.toolbar)?.visibility = View.GONE
+            findViewById<View>(R.id.layoutPhotoActions)?.visibility = View.GONE
         }
-        layoutTvHeader?.visibility = View.GONE
-        layoutTvBottomOverlay?.visibility = View.GONE
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         controller.hide(WindowInsetsCompat.Type.systemBars())
@@ -612,7 +639,7 @@ class ImageViewerActivity : AppCompatActivity() {
 
     private fun resetHideTimer() {
         tvHandler.removeCallbacks(hideControlsRunnable)
-        if (!isTv || !controlsVisible || editState.isEditMode) return
+        if (!controlsVisible || editState.isEditMode) return
         val delayMs = ControlsTimeoutManager.loadDurationMs(this)
         tvHandler.postDelayed(hideControlsRunnable, delayMs)
     }
@@ -767,6 +794,9 @@ class ImageViewerActivity : AppCompatActivity() {
             onOverlayBound = { overlay ->
                 overlay.onToolSessionStateChanged = { updateSaveAndUndoIndicators() }
                 textStyleBarController.bindOverlayCallbacks(overlay)
+            },
+            onSingleTap = {
+                if (!isTv) toggleControls()
             },
             onLongPress = {
                 if (!isTv) showTransferDialog()
@@ -1199,6 +1229,7 @@ class ImageViewerActivity : AppCompatActivity() {
         private val initialContentUri: Uri?,
         private val onMetadataReady: (position: Int, width: Int, height: Int, fileSize: Long?) -> Unit,
         private val onOverlayBound: (DrawingOverlayView) -> Unit,
+        private val onSingleTap: () -> Unit,
         private val onLongPress: () -> Unit
     ) : RecyclerView.Adapter<ImagePagerAdapter.PageViewHolder>() {
 
@@ -1267,6 +1298,7 @@ class ImageViewerActivity : AppCompatActivity() {
                         drawingOverlay.visibility == View.VISIBLE &&
                             (drawingOverlay.isDrawingMode || drawingOverlay.isTextMode)
                     },
+                    onSingleTap = onSingleTap,
                     onLongPress = onLongPress,
                     onDisplayRectChanged = { rect ->
                         drawingOverlay.setImageDisplayRect(rect)

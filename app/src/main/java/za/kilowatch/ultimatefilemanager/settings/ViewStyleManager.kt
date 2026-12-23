@@ -158,4 +158,82 @@ object ViewStyleManager {
         val totalDp = contentHeightDp + (2 * style.itemPaddingVerticalDp)
         return (totalDp * density + 0.5f).toInt()
     }
+
+    /**
+     * Defensively resets grid item heights/minHeights and applies mobile grid card styling
+     * while avoiding per-bind [android.view.ViewOutlineProvider] allocations and redundant layout passes.
+     */
+    fun applyGridCardLayoutAndStyle(
+        context: Context,
+        itemView: android.view.View,
+        layoutRow: android.view.View?,
+        txtName: android.widget.TextView,
+        viewMode: ViewMode,
+        isTv: Boolean
+    ) {
+        itemView.minimumHeight = 0
+        layoutRow?.minimumHeight = 0
+
+        val existingLp = itemView.layoutParams
+        var lpChanged = false
+        if (existingLp != null) {
+            if (existingLp.width != android.view.ViewGroup.LayoutParams.MATCH_PARENT) {
+                existingLp.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT
+                lpChanged = true
+            }
+            if (existingLp.height != android.view.ViewGroup.LayoutParams.WRAP_CONTENT) {
+                existingLp.height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                lpChanged = true
+            }
+        }
+
+        if (!isTv) {
+            val gridStyle = getGridStyle(context, viewMode)
+            val density = context.resources.displayMetrics.density
+            (itemView as? com.google.android.material.card.MaterialCardView)?.let { card ->
+                val radiusPx = gridStyle.cardCornerRadiusDp * density
+                val appliedRadius = card.getTag(za.kilowatch.ultimatefilemanager.R.id.cardFile) as? Float
+                if (appliedRadius == null || kotlin.math.abs(appliedRadius - radiusPx) > 0.5f) {
+                    if (radiusPx <= 0.5f) {
+                        card.radius = 0f
+                        card.clipToOutline = false
+                        card.outlineProvider = null
+                    } else {
+                        card.radius = radiusPx
+                        card.clipToOutline = true
+                        card.outlineProvider = object : android.view.ViewOutlineProvider() {
+                            override fun getOutline(view: android.view.View, outline: android.graphics.Outline) {
+                                outline.setRoundRect(0, 0, view.width, view.height, radiusPx)
+                            }
+                        }
+                        card.invalidateOutline()
+                    }
+                    card.setTag(za.kilowatch.ultimatefilemanager.R.id.cardFile, radiusPx)
+                }
+
+                val marginPx = (gridStyle.cardMarginDp * density + 0.5f).toInt()
+                (card.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let { mlp ->
+                    if (mlp.leftMargin != marginPx || mlp.topMargin != marginPx ||
+                        mlp.rightMargin != marginPx || mlp.bottomMargin != marginPx
+                    ) {
+                        mlp.setMargins(marginPx, marginPx, marginPx, marginPx)
+                        lpChanged = true
+                    }
+                }
+            }
+
+            val targetPx = android.util.TypedValue.applyDimension(
+                android.util.TypedValue.COMPLEX_UNIT_SP,
+                gridStyle.primaryTextSizeSp.toFloat(),
+                context.resources.displayMetrics
+            )
+            if (kotlin.math.abs(txtName.textSize - targetPx) > 0.5f) {
+                txtName.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, gridStyle.primaryTextSizeSp.toFloat())
+            }
+        }
+
+        if (lpChanged && existingLp != null) {
+            itemView.layoutParams = existingLp
+        }
+    }
 }

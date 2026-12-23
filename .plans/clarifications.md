@@ -1,41 +1,25 @@
-# Clarifications: Background Tasks View Page
+# Clarifications: Fix Vertically Stretched Folder Tiles in Grid View
 
 ## Status
-Answers received — ready for /tasks
+Answers received — ready for `/tasks`
 
 ## Questions and Answers
 
-### Notifications & Services
-**Q1.** How should persistent notifications behave for Downloads vs. other background tasks?
-**A:** One unified ongoing notification via `BackgroundTaskService` (keep `TransferService` for external streaming keep-alive only; silence `DownloadService`'s duplicate ongoing notification while `BackgroundTaskService` is active).
-
 ### UI and Layout
-**Q2.** When starting Copy, Move, Extract, or Compress inside the browser, should the existing in-app progress dialog still show?
-**A:** Keep existing in-app progress dialogs with a **"Run in Background"** button that detaches them cleanly while the task continues running in `BackgroundTasksActivity`.
+**Q1.** When sibling folder cards in the same grid row have different name lengths (1 line vs. 2+ lines), how should card height behave?
+**A:** Reserve a fixed 2-line height on `txtFileName` so every card in a row has identical outer bottom height.
+- Implementation note: In `item_file_grid.xml`, set `android:minLines="2"` and `android:gravity="top|center_horizontal"` on `txtFileName` so single-line names stay anchored at the exact same vertical offset right below the icon as multi-line names, while keeping identical bottom edges across cards in a row. When the user explicitly selects a 1-line truncation mode (`MODE_TRUNCATE` / `MODE_TRUNCATE_MIDDLE`), `minLines` should match `1` (i.e., `minLines = textView.maxLines.coerceAtMost(2)` or `minLines = 2` for default/multi-line modes) so truncation mode stays compact.
 
-### Business Logic and Edge Cases
-**Q3.** Where should file conflict resolution dialogs appear when a conflict occurs?
-**A:** Show the conflict dialog immediately if the user is on the launching browser or `BackgroundTasksActivity`; otherwise pause the task in **`Waiting for Conflict`** with a notification action that opens directly into resolution.
+**Q2.** Should the grid tile icon/thumbnail area stay a 1:1 square or become shorter vertically?
+**A:** Keep the 1:1 square icon/thumbnail area and remove the vertical gap below it.
 
-**Q4.** What should **Retry** do on a failed Copy, Move, Extract, or Compress task?
-**A:** Track and retry only failed items when available; otherwise re-run the operation cleanly without overwriting already-completed items.
-
-### Security & Privacy (Vault)
-**Q5.** How should Vault task details be displayed inside `BackgroundTasksActivity` vs. system notifications?
-**A:** Redact Vault names/paths in system notifications always, **and** also redact them inside `BackgroundTasksActivity` (e.g., `"Encrypted Vault"`) unless the Vault is currently unlocked.
-
-### Navigation, Entry Points & Icon Registration
-**Q6.** Where should the new **Background Tasks** section sit in Settings, and what icon should it use?
-**A:** Place the new **Background Tasks** section right after **Servers & Indexing** (immediately before **Security**) and **create a new vector icon** (`res/drawable/ic_background_tasks.xml`) registered across the icon-customization files per `CLAUDE.md`.
+### Scope
+**Q3.** Which grid surfaces should receive the fix?
+**A:** Apply to both Below & Overlay grid layouts (`item_file_grid.xml`, `item_file_grid_overlay.xml`) and both `FileAdapter.kt` & `NetworkFileAdapter.kt` (Standalone, Tabbed, Twin Window).
 
 ## Spec / Plan Impact
-- **`plan.md` updated** to reflect:
-  1. New vector icon `app/src/main/res/drawable/ic_background_tasks.xml` + full registration across `IconCustomizationManager`, `IconCustomizationActivity`, `SettingsActivity`, `ToolbarIconsActivity`, `IconPackExportActivity`, `ToolbarIconsPreferenceManager`, and `strings.xml`.
-  2. Vault redaction rule tightened: redact Vault names/paths in both system notifications **and** `BackgroundTasksActivity` unless unlocked.
-  3. Foreground vs. background conflict routing explicitly specified (show immediately on launching browser or `BackgroundTasksActivity`; otherwise pause as `WAITING_CONFLICT`).
-  4. `DownloadService` duplicate ongoing notification silenced while `BackgroundTaskService` owns the unified summary notification.
-  5. Retry semantics specified (retry failed items when tracked; otherwise re-run skipping already-completed items).
-- **`spec.md`**: No breaking requirement changes; all answers refine existing FRs.
+- **`.plans/spec.md`:** Consistent with all existing FRs (`FR-01`–`FR-08`); no contradiction.
+- **`.plans/plan.md`:** Updated `item_file_grid.xml` details (and `FileAdapter.kt` / `NetworkFileAdapter.kt` notes) to reflect **Q1** (`android:minLines="2"` and `android:gravity="top|center_horizontal"` on `txtFileName`, keeping `minLines` aligned when `maxLines == 1`).
 
-## Confirmed — Ready for /tasks
-All clarification questions are answered and reflected in `.plans/plan.md`. No open questions remain before `/tasks`.
+## Confirmed — Ready for `/tasks`
+All clarification questions are answered and reflected in `.plans/plan.md`.

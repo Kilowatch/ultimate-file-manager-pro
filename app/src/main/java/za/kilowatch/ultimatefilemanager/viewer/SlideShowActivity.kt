@@ -341,13 +341,12 @@ class SlideShowActivity : AppCompatActivity() {
             findViewById<View>(R.id.toolbar)?.setPadding(sb.left + hPad, sb.top, sb.right + hPad, 0)
             val viewPager = findViewById<ViewPager2>(R.id.viewPager)
             if (viewPager != null) {
-                val topPadding = (8 * resources.displayMetrics.density).toInt()
                 val recyclerView = viewPager.getChildAt(0) as? RecyclerView
                 if (recyclerView != null) {
-                    recyclerView.setPadding(sb.left, topPadding, sb.right, sb.bottom)
-                    recyclerView.clipToPadding = true
+                    recyclerView.setPadding(0, 0, 0, 0)
+                    recyclerView.clipToPadding = false
                 } else {
-                    viewPager.setPadding(sb.left, topPadding, sb.right, sb.bottom)
+                    viewPager.setPadding(0, 0, 0, 0)
                 }
             }
             val controlsLayout = findViewById<View>(R.id.controlsLayout)
@@ -436,11 +435,8 @@ class SlideShowActivity : AppCompatActivity() {
             discoverSiblingMedia(initialPath)
         }
 
-        // On TV, match ImageViewerActivity: show controls briefly on open,
-        // then auto-hide into clean full-screen NORMAL mode.
-        if (isTv) {
-            showControls()
-        }
+        // Show controls briefly on open, then auto-hide into clean full-screen mode (TV + Mobile)
+        showControls()
 
     }
 
@@ -564,7 +560,7 @@ class SlideShowActivity : AppCompatActivity() {
                         if (!p.isPlaying) p.play()
                     }
                 }
-                if (isTv && !editState.isEditMode) {
+                if (!editState.isEditMode) {
                     hideControls()
                 }
             }
@@ -1536,6 +1532,7 @@ class SlideShowActivity : AppCompatActivity() {
         if (isImage && !isTv) {
             layoutPhotoActions?.visibility = View.VISIBLE
             layoutPhotoActions?.alpha = 1f
+            resetHideTimer()
         } else {
             layoutPhotoActions?.visibility = View.GONE
         }
@@ -2132,10 +2129,7 @@ class SlideShowActivity : AppCompatActivity() {
     private fun resetHideTimer() {
         handler.removeCallbacks(hideControlsRunnable)
         if (!controlsVisible || editState.isEditMode) return
-        val shouldAutoHide = isTv || (isCurrentItemVideo() && isVideoPlaying())
-        if (shouldAutoHide) {
-            handler.postDelayed(hideControlsRunnable, ControlsTimeoutManager.loadDurationMs(this))
-        }
+        handler.postDelayed(hideControlsRunnable, ControlsTimeoutManager.loadDurationMs(this))
     }
 
     private fun isCurrentItemVideo(): Boolean {
@@ -2313,7 +2307,7 @@ class SlideShowActivity : AppCompatActivity() {
             handler.removeCallbacks(slideshowRunnable)
             handler.postDelayed(slideshowRunnable, slideshowIntervalMs)
         }
-        if (isTv && controlsVisible && !editState.isEditMode) {
+        if (controlsVisible && !editState.isEditMode) {
             resetHideTimer()
         }
     }

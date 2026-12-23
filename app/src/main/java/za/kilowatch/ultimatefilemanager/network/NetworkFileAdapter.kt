@@ -1048,30 +1048,15 @@ class NetworkFileAdapter(
                     txtDetails.textSize = subtitleSp
                     itemView.findViewById<TextView>(R.id.txtFileSize)?.textSize = subtitleSp
                 }
-            } else if (!isTv) {
-                // Apply dynamic grid mode scaling on mobile
-                val gridStyle = za.kilowatch.ultimatefilemanager.settings.ViewStyleManager.getGridStyle(context, viewMode)
-                val density = context.resources.displayMetrics.density
-                (itemView as? com.google.android.material.card.MaterialCardView)?.let { card ->
-                    val radiusPx = gridStyle.cardCornerRadiusDp * density
-                    if (radiusPx <= 0.5f) {
-                        card.radius = 0f
-                        card.clipToOutline = false
-                        card.outlineProvider = null
-                    } else {
-                        card.radius = radiusPx
-                        card.clipToOutline = true
-                        card.outlineProvider = object : android.view.ViewOutlineProvider() {
-                            override fun getOutline(view: android.view.View, outline: android.graphics.Outline) {
-                                outline.setRoundRect(0, 0, view.width, view.height, radiusPx)
-                            }
-                        }
-                        card.invalidateOutline()
-                    }
-                    val marginPx = (gridStyle.cardMarginDp * density + 0.5f).toInt()
-                    (card.layoutParams as? ViewGroup.MarginLayoutParams)?.setMargins(marginPx, marginPx, marginPx, marginPx)
-                }
-                txtName.textSize = gridStyle.primaryTextSizeSp.toFloat()
+            } else {
+                za.kilowatch.ultimatefilemanager.settings.ViewStyleManager.applyGridCardLayoutAndStyle(
+                    context = context,
+                    itemView = itemView,
+                    layoutRow = layoutRow,
+                    txtName = txtName,
+                    viewMode = viewMode,
+                    isTv = isTv
+                )
             }
             
             val base = searchBasePath
