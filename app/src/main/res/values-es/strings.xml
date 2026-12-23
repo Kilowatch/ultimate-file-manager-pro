@@ -18046,6 +18046,12 @@ Transferencias del administrador de descargas
     <string name="download_notif_channel_desc">
 Actualizaciones de estado y progreso de descarga continua
 </string>
+    <string name="download_notif_active_count">
+%1$d Descargas activas
+</string>
+    <string name="download_notif_queued_suffix">
+%1$d en cola
+</string>
     <string name="download_timeout_stopped">
 Descargas pausadas: se alcanzó el límite de ejecución de 6 horas de Android. Toque para reanudar.
 </string>
@@ -21949,6 +21955,214 @@ Copiar diagnóstico
 </string>
     <string name="elevated_diagnostics_copied">
 Diagnóstico de acceso elevado copiado al portapapeles
+</string>
+
+    <!-- Background Tasks View Page -->
+    <string name="icon_settings_background_tasks">Background Tasks</string>
+    <string name="settings_section_background_tasks">
+Tareas en segundo plano
+</string>
+    <string name="settings_background_tasks_title">
+Tareas en segundo plano
+</string>
+    <string name="settings_background_tasks_subtitle_idle">
+No hay tareas activas en segundo plano
+</string>
+    <string name="settings_background_tasks_subtitle_active">
+%1$d activo
+</string>
+    <string name="settings_background_tasks_subtitle_paused">
+%1$d en pausa
+</string>
+    <string name="settings_background_tasks_subtitle_conflict">
+%1$d necesita atención
+</string>
+    <string name="background_tasks_title">
+Tareas en segundo plano
+</string>
+    <string name="background_tasks_subtitle">
+Monitorear, pausar, reanudar y resolver operaciones activas
+</string>
+    <string name="background_tasks_empty_title">
+Sin tareas en segundo plano
+</string>
+    <string name="background_tasks_empty_desc">
+Aquí aparecerán las operaciones de copia, movimiento, eliminación, archivo, descarga, red y bóveda de larga duración.
+</string>
+    <string name="background_tasks_group_attention">
+Necesita atención
+</string>
+    <string name="background_tasks_group_active">
+Activo
+</string>
+    <string name="background_tasks_group_paused">
+En pausa
+</string>
+    <string name="background_tasks_group_history">
+Historia
+</string>
+    <string name="background_tasks_pause_all">
+Pausar todo
+</string>
+    <string name="background_tasks_resume_all">
+Reanudar todo
+</string>
+    <string name="background_tasks_cancel_all">
+Cancelar todo
+</string>
+    <string name="background_tasks_clear_history">
+Borrar historial
+</string>
+    <string name="background_tasks_action_pause">Pause</string>
+    <string name="background_tasks_action_resume">
+Reanudar
+</string>
+    <string name="background_tasks_action_cancel">
+Cancelar
+</string>
+    <string name="background_tasks_action_resolve">
+Resolver
+</string>
+    <string name="background_tasks_action_retry">
+Rever
+</string>
+    <string name="background_tasks_action_dismiss">
+Despedir
+</string>
+    <string name="background_tasks_status_running">
+Correr
+</string>
+    <string name="background_tasks_status_pausing">
+Pausando…
+</string>
+    <string name="background_tasks_status_paused">
+En pausa
+</string>
+    <string name="background_tasks_status_conflict">
+Conflicto
+</string>
+    <string name="background_tasks_status_completed">
+Terminado
+</string>
+    <string name="background_tasks_status_failed">
+Fallido
+</string>
+    <string name="background_tasks_status_cancelled">
+Cancelado
+</string>
+    <string name="background_tasks_type_copy">
+Copiar
+</string>
+    <string name="background_tasks_type_move">
+Mover
+</string>
+    <string name="background_tasks_type_delete">
+Borrar
+</string>
+    <string name="background_tasks_type_extract">
+Extracto
+</string>
+    <string name="background_tasks_type_compress">
+Comprimir
+</string>
+    <string name="background_tasks_type_upload">
+Subir
+</string>
+    <string name="background_tasks_type_download_net">
+Descarga remota
+</string>
+    <string name="background_tasks_type_net_copy">
+Copia remota
+</string>
+    <string name="background_tasks_type_net_move">
+Movimiento remoto
+</string>
+    <string name="background_tasks_type_download">
+Descargar
+</string>
+    <string name="background_tasks_type_vault_encrypt">
+Cifrado de bóveda
+</string>
+    <string name="background_tasks_type_vault_decrypt">
+Descifrar bóveda
+</string>
+    <string name="background_tasks_vault_redacted_title">
+Operación de bóveda cifrada
+</string>
+    <string name="background_tasks_vault_redacted_subtitle">
+Detalles ocultos mientras Vault está bloqueado
+</string>
+    <string name="background_tasks_items_progress">
+%1$d / %2$d elementos
+</string>
+    <string name="background_tasks_eta">
+ETA %1$s
+</string>
+    <string name="background_tasks_cancel_title">
+¿Cancelar tarea?
+</string>
+    <string name="background_tasks_cancel_message">
+¿Detener \"%1$s\"? Los artículos parcialmente escritos se limpiarán de forma segura.
+</string>
+    <string name="background_tasks_cancel_all_title">
+¿Cancelar todas las tareas?
+</string>
+    <string name="background_tasks_cancel_all_message">
+¿Detener todas las tareas en segundo plano activas, pausadas y en espera?
+</string>
+    <string name="background_tasks_keep_running">
+Sigue corriendo
+</string>
+    <string name="background_tasks_conflict_title">
+Conflicto de archivos
+</string>
+    <string name="background_tasks_conflict_message">
+\"%1$s\" ya existe en el destino.
+</string>
+    <string name="background_tasks_conflict_source_meta">
+Fuente: %1$s
+</string>
+    <string name="background_tasks_conflict_dest_meta">
+Destino: %1$s
+</string>
+    <string name="background_tasks_conflict_overwrite">
+Exagerar
+</string>
+    <string name="background_tasks_conflict_skip">
+Saltar
+</string>
+    <string name="background_tasks_conflict_keep_both">
+Cambiar nombre/Mantener ambos
+</string>
+    <string name="background_tasks_conflict_apply_all">
+Aplicar a todos los conflictos restantes en esta tarea.
+</string>
+    <string name="background_tasks_conflict_cancel_task">
+Cancelar tarea
+</string>
+    <string name="background_tasks_notif_channel">
+Tareas en segundo plano
+</string>
+    <string name="background_tasks_notif_channel_desc">
+Progreso, avisos de conflicto y controles para operaciones de archivos en segundo plano
+</string>
+    <string name="background_tasks_notif_running_summary">
+%1$d corriendo
+</string>
+    <string name="background_tasks_notif_paused_summary">
+%1$d en pausa
+</string>
+    <string name="background_tasks_notif_conflict_summary">
+%1$d esperando resolución de conflicto
+</string>
+    <string name="background_tasks_notif_conflict_title">
+Conflicto: toque para resolver
+</string>
+    <string name="background_tasks_notif_timeout_title">
+Tareas en segundo plano pausadas
+</string>
+    <string name="background_tasks_notif_timeout_text">
+Android detuvo la ejecución en segundo plano después del límite de tiempo del sistema. Abra Tareas en segundo plano para reanudar.
 </string>
 </resources>
 

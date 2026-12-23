@@ -18010,6 +18010,12 @@ Transferts du gestionnaire de téléchargement
     <string name="download_notif_channel_desc">
 Progression continue du téléchargement et mises à jour de statut
 </string>
+    <string name="download_notif_active_count">
+%1$d Téléchargements actifs
+</string>
+    <string name="download_notif_queued_suffix">
+%1$d en file d\'attente
+</string>
     <string name="download_timeout_stopped">
 Téléchargements suspendus : limite d\'exécution de 6 heures sur Android atteinte. Appuyez pour reprendre.
 </string>
@@ -21917,6 +21923,214 @@ Copier les diagnostics
 </string>
     <string name="elevated_diagnostics_copied">
 Diagnostics d\'accès élevé copiés dans le presse-papiers
+</string>
+
+    <!-- Background Tasks View Page -->
+    <string name="icon_settings_background_tasks">Background Tasks</string>
+    <string name="settings_section_background_tasks">
+Tâches en arrière-plan
+</string>
+    <string name="settings_background_tasks_title">
+Tâches en arrière-plan
+</string>
+    <string name="settings_background_tasks_subtitle_idle">
+Aucune tâche en arrière-plan active
+</string>
+    <string name="settings_background_tasks_subtitle_active">
+%1$d actif
+</string>
+    <string name="settings_background_tasks_subtitle_paused">
+%1$d mis en pause
+</string>
+    <string name="settings_background_tasks_subtitle_conflict">
+%1$d a besoin d\'attention
+</string>
+    <string name="background_tasks_title">
+Tâches en arrière-plan
+</string>
+    <string name="background_tasks_subtitle">
+Surveiller, suspendre, reprendre et résoudre les opérations actives
+</string>
+    <string name="background_tasks_empty_title">
+Aucune tâche en arrière-plan
+</string>
+    <string name="background_tasks_empty_desc">
+Les opérations de copie, de déplacement, de suppression, d\'archivage, de téléchargement, de réseau et de coffre-fort de longue durée apparaîtront ici.
+</string>
+    <string name="background_tasks_group_attention">
+A besoin d\'attention
+</string>
+    <string name="background_tasks_group_active">
+Actif
+</string>
+    <string name="background_tasks_group_paused">
+En pause
+</string>
+    <string name="background_tasks_group_history">
+Histoire
+</string>
+    <string name="background_tasks_pause_all">
+Tout suspendre
+</string>
+    <string name="background_tasks_resume_all">
+Tout reprendre
+</string>
+    <string name="background_tasks_cancel_all">
+Tout annuler
+</string>
+    <string name="background_tasks_clear_history">
+Effacer l\'historique
+</string>
+    <string name="background_tasks_action_pause">Pause</string>
+    <string name="background_tasks_action_resume">
+CV
+</string>
+    <string name="background_tasks_action_cancel">
+Annuler
+</string>
+    <string name="background_tasks_action_resolve">
+Résoudre
+</string>
+    <string name="background_tasks_action_retry">
+Réessayer
+</string>
+    <string name="background_tasks_action_dismiss">
+Rejeter
+</string>
+    <string name="background_tasks_status_running">
+En cours d\'exécution
+</string>
+    <string name="background_tasks_status_pausing">
+Pause…
+</string>
+    <string name="background_tasks_status_paused">
+En pause
+</string>
+    <string name="background_tasks_status_conflict">
+Conflit
+</string>
+    <string name="background_tasks_status_completed">
+Complété
+</string>
+    <string name="background_tasks_status_failed">
+Échoué
+</string>
+    <string name="background_tasks_status_cancelled">
+Annulé
+</string>
+    <string name="background_tasks_type_copy">
+Copie
+</string>
+    <string name="background_tasks_type_move">
+Se déplacer
+</string>
+    <string name="background_tasks_type_delete">
+Supprimer
+</string>
+    <string name="background_tasks_type_extract">
+Extrait
+</string>
+    <string name="background_tasks_type_compress">
+Compresse
+</string>
+    <string name="background_tasks_type_upload">
+Télécharger
+</string>
+    <string name="background_tasks_type_download_net">
+Téléchargement à distance
+</string>
+    <string name="background_tasks_type_net_copy">
+Copie à distance
+</string>
+    <string name="background_tasks_type_net_move">
+Déplacement à distance
+</string>
+    <string name="background_tasks_type_download">
+Télécharger
+</string>
+    <string name="background_tasks_type_vault_encrypt">
+Chiffrement du coffre-fort
+</string>
+    <string name="background_tasks_type_vault_decrypt">
+Décryptage du coffre-fort
+</string>
+    <string name="background_tasks_vault_redacted_title">
+Opération de coffre-fort crypté
+</string>
+    <string name="background_tasks_vault_redacted_subtitle">
+Détails masqués lorsque Vault est verrouillé
+</string>
+    <string name="background_tasks_items_progress">
+%1$d / %2$d éléments
+</string>
+    <string name="background_tasks_eta">
+ETA %1$s
+</string>
+    <string name="background_tasks_cancel_title">
+Annuler la tâche ?
+</string>
+    <string name="background_tasks_cancel_message">
+Arrêter \"%1$s\" ? Les éléments partiellement écrits seront nettoyés en toute sécurité.
+</string>
+    <string name="background_tasks_cancel_all_title">
+Annuler toutes les tâches ?
+</string>
+    <string name="background_tasks_cancel_all_message">
+Arrêter toutes les tâches en arrière-plan actives, en pause et en attente ?
+</string>
+    <string name="background_tasks_keep_running">
+Continuez à courir
+</string>
+    <string name="background_tasks_conflict_title">
+Conflit de fichiers
+</string>
+    <string name="background_tasks_conflict_message">
+\"%1$s\" existe déjà à la destination.
+</string>
+    <string name="background_tasks_conflict_source_meta">
+Source : %1$s
+</string>
+    <string name="background_tasks_conflict_dest_meta">
+Destination : %1$s
+</string>
+    <string name="background_tasks_conflict_overwrite">
+Écraser
+</string>
+    <string name="background_tasks_conflict_skip">
+Sauter
+</string>
+    <string name="background_tasks_conflict_keep_both">
+Renommer/Conserver les deux
+</string>
+    <string name="background_tasks_conflict_apply_all">
+Appliquer à tous les conflits restants dans cette tâche
+</string>
+    <string name="background_tasks_conflict_cancel_task">
+Annuler la tâche
+</string>
+    <string name="background_tasks_notif_channel">
+Tâches en arrière-plan
+</string>
+    <string name="background_tasks_notif_channel_desc">
+Progression, invites de conflit et contrôles pour les opérations sur les fichiers en arrière-plan
+</string>
+    <string name="background_tasks_notif_running_summary">
+%1$d en cours d\'exécution
+</string>
+    <string name="background_tasks_notif_paused_summary">
+%1$d mis en pause
+</string>
+    <string name="background_tasks_notif_conflict_summary">
+%1$d en attente de résolution du conflit
+</string>
+    <string name="background_tasks_notif_conflict_title">
+Conflit — Appuyez pour résoudre
+</string>
+    <string name="background_tasks_notif_timeout_title">
+Tâches en arrière-plan suspendues
+</string>
+    <string name="background_tasks_notif_timeout_text">
+Android a suspendu l\'exécution en arrière-plan après la limite de temps du système. Ouvrez les tâches en arrière-plan pour reprendre.
 </string>
 </resources>
 

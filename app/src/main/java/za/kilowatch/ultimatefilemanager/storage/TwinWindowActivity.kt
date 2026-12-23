@@ -1577,10 +1577,35 @@ class TwinWindowActivity : AppCompatActivity() {
             currentTransferConnection = null
         }
 
+        val twinTaskId = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.register(
+            type = if (isMove) {
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskType.MOVE
+            } else {
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskType.COPY
+            },
+            title = if (isMove) getString(R.string.moving_files) else getString(R.string.copying_files_1),
+            totalItems = totalFiles,
+            supportsPause = false,
+            supportsResume = false,
+            onCancel = {
+                isCancelled = true
+                runCatching { currentTransferConnection?.close() }
+                currentTransferConnection = null
+            }
+        )
+
         var speedLastBytes = 0L
         var speedLastMs = android.os.SystemClock.elapsedRealtime()
 
         val onProgress: (String, Long, Long, Int, Int) -> Unit = { fileName, copied, total, index, totalCount ->
+            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.updateProgress(
+                taskId = twinTaskId,
+                currentItemName = fileName,
+                itemsProcessed = fileCounter[0],
+                totalItems = totalFiles,
+                bytesProcessed = if (totalFiles <= 1) copied else null,
+                totalBytes = if (totalFiles <= 1) total else null
+            )
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 runCatching {
@@ -2524,7 +2549,17 @@ class TwinWindowActivity : AppCompatActivity() {
                         }
                         } // end else !preAccess.isKnownReadOnly
                 }
+            } catch (e: CancellationException) {
+                isCancelled = true
+                throw e
+            } catch (e: Throwable) {
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(twinTaskId, e.message)
+                throw e
             } finally {
+                when {
+                    isCancelled -> za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCancelled(twinTaskId)
+                    else -> za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCompleted(twinTaskId)
+                }
                 withContext(Dispatchers.Main) {
                     if (!isFinishing && !isDestroyed) {
                         runCatching { dialog.dismiss() }

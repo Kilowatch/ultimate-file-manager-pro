@@ -165,6 +165,54 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
+    <!-- TV Action Controls -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnPauseResume"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="1"
+            android:background="@drawable/selector_tv_button_yellow"
+            android:focusable="true"
+            android:text="@string/background_tasks_action_pause"
+            android:textAllCaps="false"
+            android:textColor="@color/tv_button_text_selector"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnRunInBackground"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:background="@drawable/selector_tv_button_yellow"
+            android:focusable="true"
+            android:text="@string/background_tasks_run_in_background"
+            android:textAllCaps="false"
+            android:textColor="@color/tv_button_text_selector"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnBackgroundTasks"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/selector_tv_button_yellow"
+        android:focusable="true"
+        android:text="@string/background_tasks_open_activity"
+        android:textAllCaps="false"
+        android:textColor="@color/tv_button_text_selector"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
     <!-- TV Cancel Button -->
     <Button
         android:id="@+id/btnCancel"
@@ -175,6 +223,6 @@
         android:textColor="@color/tv_button_text_selector"
         android:textSize="16sp"
         android:focusable="true"
-        android:layout_marginTop="16dp" />
+        android:layout_marginTop="10dp" />
 
 </LinearLayout>

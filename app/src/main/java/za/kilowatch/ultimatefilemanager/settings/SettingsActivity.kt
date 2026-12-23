@@ -1028,7 +1028,29 @@ class SettingsActivity : AppCompatActivity() {
         val isSearchEnabled = SettingsSearchPreferenceManager.isEnabled(this)
         updateSearchContainerVisibility(isSearchEnabled)
 
+        findViewById<View>(R.id.cardBackgroundTasks)?.setOnClickListener {
+            startActivity(za.kilowatch.ultimatefilemanager.tasks.BackgroundTasksActivity.createIntent(this))
+        }
+
         applyListSize()
+    }
+
+    private fun updateBackgroundTasksSubtitle() {
+        val tv = findViewById<TextView>(R.id.tvBackgroundTasksSubtitle) ?: return
+        val counts = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.summaryCounts()
+        val parts = buildList {
+            if (counts.conflictCount > 0) {
+                add(getString(R.string.settings_background_tasks_subtitle_conflict, counts.conflictCount))
+            }
+            if (counts.activeCount > 0) {
+                add(getString(R.string.settings_background_tasks_subtitle_active, counts.activeCount))
+            }
+            if (counts.pausedCount > 0) {
+                add(getString(R.string.settings_background_tasks_subtitle_paused, counts.pausedCount))
+            }
+        }
+        tv.text = parts.joinToString(" • ")
+            .ifBlank { getString(R.string.settings_background_tasks_subtitle_idle) }
     }
 
     private fun updateAppearanceSubtitle() {
@@ -1049,6 +1071,7 @@ class SettingsActivity : AppCompatActivity() {
         super.onResume()
         applyListSize()
         updateColorblindSubtitle()
+        updateBackgroundTasksSubtitle()
         updateDownloadManagerSubtitle()
         updateFolderDeleteRulesSubtitle()
         if (isTv) {
@@ -2913,6 +2936,7 @@ class SettingsActivity : AppCompatActivity() {
             CardIcon(R.id.cardVideoThumbnailTime, "settings_video_thumbnail_time", R.drawable.ic_photo_video),
             CardIcon(R.id.cardNetworkThumbnails, "settings_network_thumbnails", R.drawable.ic_cloud),
             CardIcon(R.id.cardCacheCopy, "settings_cache_copy", R.drawable.ic_copy),
+            CardIcon(R.id.cardBackgroundTasks, "settings_background_tasks", R.drawable.ic_background_tasks),
             CardIcon(R.id.cardQuickTransfer, "settings_quick_transfer", R.drawable.ic_copy),
             CardIcon(R.id.cardDownloadManager, "settings_download_manager", R.drawable.ic_download),
             CardIcon(R.id.cardNetworkOpenCache, "settings_network_open_cache", R.drawable.ic_cloud),

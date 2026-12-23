@@ -383,7 +383,9 @@ object DeleteFlowDialogHelper {
     suspend fun deleteLocalItemsWithRules(
         context: Context,
         items: List<File>,
-        forcePermanent: Boolean = false
+        forcePermanent: Boolean = false,
+        pauseGate: za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskPauseGate? = null,
+        onProgress: ((done: Int, total: Int, currentName: String) -> Unit)? = null
     ): DeleteExecutionSummary = withContext(Dispatchers.IO) {
         val trashItems: List<File>
         val permanentItems: List<File>
@@ -403,8 +405,28 @@ object DeleteFlowDialogHelper {
         var deletedCount = 0
         var failCount = 0
         val movedTrashIds = mutableListOf<Long>()
+        val totalItems = trashItems.size + permanentItems.size
+        var doneCount = 0
+        val localGate = pauseGate ?: za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskPauseGate()
+        val autoTaskId = if (pauseGate == null && totalItems > 0) {
+            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.register(
+                type = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskType.DELETE,
+                title = items.firstOrNull()?.name?.let { if (items.size > 1) "$it (+${items.size - 1})" else it } ?: "Delete",
+                totalItems = totalItems,
+                supportsPause = true,
+                supportsResume = true,
+                pauseGate = localGate
+            )
+        } else null
 
+        try {
         for (file in trashItems) {
+            localGate.checkPoint { paused ->
+                autoTaskId?.let { tid ->
+                    if (paused) za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markPaused(tid)
+                    else za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markResumed(tid)
+                }
+            }
             val wasDir = file.isDirectory
             val (storageId, storageType, _) = za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(file.absolutePath)
             val trashId = RecycleBinManager.moveToTrashWithId(context, file, storageType, storageId, storageId)
@@ -418,9 +440,25 @@ object DeleteFlowDialogHelper {
             } else {
                 failCount++
             }
+            doneCount++
+            onProgress?.invoke(doneCount, totalItems, file.name)
+            autoTaskId?.let { tid ->
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.updateProgress(
+                    taskId = tid,
+                    currentItemName = file.name,
+                    itemsProcessed = doneCount,
+                    totalItems = totalItems
+                )
+            }
         }
 
         for (file in permanentItems) {
+            localGate.checkPoint { paused ->
+                autoTaskId?.let { tid ->
+                    if (paused) za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markPaused(tid)
+                    else za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markResumed(tid)
+                }
+            }
             val wasDir = file.isDirectory
             val insideTrash = FolderDeleteRuleResolver.isInsideTrashFolder(file.absolutePath)
             val isSaf = file is za.kilowatch.ultimatefilemanager.storage.SafFile ||
@@ -462,6 +500,30 @@ object DeleteFlowDialogHelper {
             } else {
                 failCount++
             }
+            doneCount++
+            onProgress?.invoke(doneCount, totalItems, file.name)
+            autoTaskId?.let { tid ->
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.updateProgress(
+                    taskId = tid,
+                    currentItemName = file.name,
+                    itemsProcessed = doneCount,
+                    totalItems = totalItems
+                )
+            }
+        }
+        autoTaskId?.let { tid ->
+            if (failCount > 0) {
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(tid, "$failCount failed")
+            } else {
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCompleted(tid)
+            }
+        }
+        } catch (e: CancellationException) {
+            autoTaskId?.let { za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCancelled(it) }
+            throw e
+        } catch (e: Exception) {
+            autoTaskId?.let { za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(it, e.message) }
+            throw e
         }
 
         DeleteExecutionSummary(movedCount, deletedCount, failCount, movedTrashIds)
@@ -475,7 +537,9 @@ object DeleteFlowDialogHelper {
         context: Context,
         share: NetworkShare,
         items: List<NetworkFile>,
-        forcePermanent: Boolean = false
+        forcePermanent: Boolean = false,
+        pauseGate: za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskPauseGate? = null,
+        onProgress: ((done: Int, total: Int, currentName: String) -> Unit)? = null
     ): DeleteExecutionSummary = withContext(Dispatchers.IO) {
         val trashItems: List<NetworkFile>
         val permanentItems: List<NetworkFile>
@@ -492,8 +556,29 @@ object DeleteFlowDialogHelper {
         var deletedCount = 0
         var failCount = 0
         val movedTrashIds = mutableListOf<Long>()
+        val totalItems = trashItems.size + permanentItems.size
+        var doneCount = 0
+        val netGate = pauseGate ?: za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskPauseGate()
+        val autoNetTaskId = if (pauseGate == null && totalItems > 0) {
+            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.register(
+                type = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskType.DELETE,
+                title = items.firstOrNull()?.name?.let { if (items.size > 1) "$it (+${items.size - 1})" else it } ?: "Delete",
+                destinationLabel = share.name,
+                totalItems = totalItems,
+                supportsPause = true,
+                supportsResume = true,
+                pauseGate = netGate
+            )
+        } else null
 
+        try {
         for (f in trashItems) {
+            netGate.checkPoint { paused ->
+                autoNetTaskId?.let { tid ->
+                    if (paused) za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markPaused(tid)
+                    else za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markResumed(tid)
+                }
+            }
             try {
                 val trashId = RecycleBinManager.moveNetworkToTrashWithId(
                     context, share, f.path, f.name, f.isDirectory, f.size
@@ -511,9 +596,25 @@ object DeleteFlowDialogHelper {
                 if (e is CancellationException) throw e
                 failCount++
             }
+            doneCount++
+            onProgress?.invoke(doneCount, totalItems, f.name)
+            autoNetTaskId?.let { tid ->
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.updateProgress(
+                    taskId = tid,
+                    currentItemName = f.name,
+                    itemsProcessed = doneCount,
+                    totalItems = totalItems
+                )
+            }
         }
 
         for (f in permanentItems) {
+            netGate.checkPoint { paused ->
+                autoNetTaskId?.let { tid ->
+                    if (paused) za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markPaused(tid)
+                    else za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markResumed(tid)
+                }
+            }
             try {
                 if (f.isDirectory) {
                     TransferConflictHelper.deleteNetworkDirRecursively(share, f.path)
@@ -544,9 +645,36 @@ object DeleteFlowDialogHelper {
                 }
                 deletedCount++
             } catch (e: Exception) {
-                if (e is CancellationException) throw e
+                if (e is CancellationException) {
+                    autoNetTaskId?.let { za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCancelled(it) }
+                    throw e
+                }
                 failCount++
             }
+            doneCount++
+            onProgress?.invoke(doneCount, totalItems, f.name)
+            autoNetTaskId?.let { tid ->
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.updateProgress(
+                    taskId = tid,
+                    currentItemName = f.name,
+                    itemsProcessed = doneCount,
+                    totalItems = totalItems
+                )
+            }
+        }
+        autoNetTaskId?.let { tid ->
+            if (failCount > 0) {
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(tid, "$failCount failed")
+            } else {
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCompleted(tid)
+            }
+        }
+        } catch (e: CancellationException) {
+            autoNetTaskId?.let { za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCancelled(it) }
+            throw e
+        } catch (e: Exception) {
+            autoNetTaskId?.let { za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(it, e.message) }
+            throw e
         }
 
         DeleteExecutionSummary(movedCount, deletedCount, failCount, movedTrashIds)

@@ -18036,6 +18036,12 @@ Wi-Fi فقط (مستحسن)
     <string name="download_notif_channel_desc">
 التقدم المستمر في التنزيل وتحديثات الحالة
 </string>
+    <string name="download_notif_active_count">
+%1$d التنزيلات النشطة
+</string>
+    <string name="download_notif_queued_suffix">
+%1$d في قائمة الانتظار
+</string>
     <string name="download_timeout_stopped">
 توقفت التنزيلات مؤقتًا: تم الوصول إلى الحد الأقصى للتنفيذ لمدة 6 ساعات لنظام التشغيل Android. انقر للاستئناف.
 </string>
@@ -21943,6 +21949,214 @@ LRC
 </string>
     <string name="elevated_diagnostics_copied">
 تم نسخ تشخيصات الوصول المرتفعة إلى الحافظة
+</string>
+
+    <!-- Background Tasks View Page -->
+    <string name="icon_settings_background_tasks">Background Tasks</string>
+    <string name="settings_section_background_tasks">
+مهام الخلفية
+</string>
+    <string name="settings_background_tasks_title">
+مهام الخلفية
+</string>
+    <string name="settings_background_tasks_subtitle_idle">
+لا توجد مهام خلفية نشطة
+</string>
+    <string name="settings_background_tasks_subtitle_active">
+%1$d نشط
+</string>
+    <string name="settings_background_tasks_subtitle_paused">
+%1$d متوقف مؤقتًا
+</string>
+    <string name="settings_background_tasks_subtitle_conflict">
+%1$d بحاجة إلى الاهتمام
+</string>
+    <string name="background_tasks_title">
+مهام الخلفية
+</string>
+    <string name="background_tasks_subtitle">
+مراقبة العمليات النشطة وإيقافها مؤقتًا واستئنافها وحلها
+</string>
+    <string name="background_tasks_empty_title">
+لا توجد مهام الخلفية
+</string>
+    <string name="background_tasks_empty_desc">
+ستظهر هنا عمليات النسخ والنقل والحذف والأرشفة والتنزيل والشبكة والخزينة طويلة الأمد.
+</string>
+    <string name="background_tasks_group_attention">
+يحتاج إلى اهتمام
+</string>
+    <string name="background_tasks_group_active">
+نشيط
+</string>
+    <string name="background_tasks_group_paused">
+متوقف مؤقتًا
+</string>
+    <string name="background_tasks_group_history">
+تاريخ
+</string>
+    <string name="background_tasks_pause_all">
+وقفة الكل
+</string>
+    <string name="background_tasks_resume_all">
+استئناف الكل
+</string>
+    <string name="background_tasks_cancel_all">
+إلغاء الكل
+</string>
+    <string name="background_tasks_clear_history">
+مسح التاريخ
+</string>
+    <string name="background_tasks_action_pause">Pause</string>
+    <string name="background_tasks_action_resume">
+سيرة ذاتية
+</string>
+    <string name="background_tasks_action_cancel">
+يلغي
+</string>
+    <string name="background_tasks_action_resolve">
+حل
+</string>
+    <string name="background_tasks_action_retry">
+أعد المحاولة
+</string>
+    <string name="background_tasks_action_dismiss">
+رفض
+</string>
+    <string name="background_tasks_status_running">
+جري
+</string>
+    <string name="background_tasks_status_pausing">
+جارٍ الإيقاف مؤقتًا…
+</string>
+    <string name="background_tasks_status_paused">
+متوقف مؤقتًا
+</string>
+    <string name="background_tasks_status_conflict">
+صراع
+</string>
+    <string name="background_tasks_status_completed">
+مكتمل
+</string>
+    <string name="background_tasks_status_failed">
+فشل
+</string>
+    <string name="background_tasks_status_cancelled">
+تم الإلغاء
+</string>
+    <string name="background_tasks_type_copy">
+ينسخ
+</string>
+    <string name="background_tasks_type_move">
+يتحرك
+</string>
+    <string name="background_tasks_type_delete">
+يمسح
+</string>
+    <string name="background_tasks_type_extract">
+يستخرج
+</string>
+    <string name="background_tasks_type_compress">
+ضغط
+</string>
+    <string name="background_tasks_type_upload">
+رفع
+</string>
+    <string name="background_tasks_type_download_net">
+تحميل عن بعد
+</string>
+    <string name="background_tasks_type_net_copy">
+النسخ عن بعد
+</string>
+    <string name="background_tasks_type_net_move">
+التحرك عن بعد
+</string>
+    <string name="background_tasks_type_download">
+تحميل
+</string>
+    <string name="background_tasks_type_vault_encrypt">
+تشفير القبو
+</string>
+    <string name="background_tasks_type_vault_decrypt">
+فك تشفير القبو
+</string>
+    <string name="background_tasks_vault_redacted_title">
+عملية الخزنة المشفرة
+</string>
+    <string name="background_tasks_vault_redacted_subtitle">
+تم إخفاء التفاصيل أثناء قفل Vault
+</string>
+    <string name="background_tasks_items_progress">
+%1$d / %2$d العناصر
+</string>
+    <string name="background_tasks_eta">
+الوقت المقدر للوصول %1$s
+</string>
+    <string name="background_tasks_cancel_title">
+هل تريد إلغاء المهمة؟
+</string>
+    <string name="background_tasks_cancel_message">
+هل تريد إيقاف \"%1$s\"؟ سيتم تنظيف العناصر المكتوبة جزئيًا بأمان.
+</string>
+    <string name="background_tasks_cancel_all_title">
+هل تريد إلغاء جميع المهام؟
+</string>
+    <string name="background_tasks_cancel_all_message">
+هل تريد إيقاف جميع مهام الخلفية النشطة والمتوقفة مؤقتًا والمنتظرة؟
+</string>
+    <string name="background_tasks_keep_running">
+استمر في الجري
+</string>
+    <string name="background_tasks_conflict_title">
+تعارض الملف
+</string>
+    <string name="background_tasks_conflict_message">
+\"%1$s\" موجود بالفعل في الوجهة.
+</string>
+    <string name="background_tasks_conflict_source_meta">
+المصدر: %1$s
+</string>
+    <string name="background_tasks_conflict_dest_meta">
+الوجهة: %1$s
+</string>
+    <string name="background_tasks_conflict_overwrite">
+الكتابة فوق
+</string>
+    <string name="background_tasks_conflict_skip">
+يتخطى
+</string>
+    <string name="background_tasks_conflict_keep_both">
+إعادة تسمية / الاحتفاظ بكليهما
+</string>
+    <string name="background_tasks_conflict_apply_all">
+تنطبق على كافة الصراعات المتبقية في هذه المهمة
+</string>
+    <string name="background_tasks_conflict_cancel_task">
+إلغاء المهمة
+</string>
+    <string name="background_tasks_notif_channel">
+مهام الخلفية
+</string>
+    <string name="background_tasks_notif_channel_desc">
+التقدم ومطالبات الصراع وعناصر التحكم لعمليات ملف الخلفية
+</string>
+    <string name="background_tasks_notif_running_summary">
+%1$d قيد التشغيل
+</string>
+    <string name="background_tasks_notif_paused_summary">
+%1$d متوقف مؤقتًا
+</string>
+    <string name="background_tasks_notif_conflict_summary">
+%1$d في انتظار حل التعارض
+</string>
+    <string name="background_tasks_notif_conflict_title">
+الصراع - انقر لحلها
+</string>
+    <string name="background_tasks_notif_timeout_title">
+تم إيقاف مهام الخلفية مؤقتًا
+</string>
+    <string name="background_tasks_notif_timeout_text">
+قام Android بإيقاف تنفيذ الخلفية مؤقتًا بعد الحد الزمني للنظام. افتح مهام الخلفية لاستئنافها.
 </string>
 </resources>
 

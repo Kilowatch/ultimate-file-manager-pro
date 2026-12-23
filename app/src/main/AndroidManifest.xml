@@ -1367,6 +1367,21 @@
             android:foregroundServiceType="dataSync"
             android:exported="false" />
 
+        <!-- Unified Background Tasks View Page, Service & Notification Action Receiver -->
+        <activity
+            android:name=".tasks.BackgroundTasksActivity"
+            android:exported="false"
+            android:label="@string/background_tasks_title" />
+
+        <service
+            android:name=".tasks.BackgroundTaskService"
+            android:foregroundServiceType="dataSync"
+            android:exported="false" />
+
+        <receiver
+            android:name=".tasks.BackgroundTaskActionReceiver"
+            android:exported="false" />
+
         <!-- Keeps Instant Sync folder monitoring alive in background -->
         <service
             android:name=".sync.advanced.InstantSyncForegroundService"

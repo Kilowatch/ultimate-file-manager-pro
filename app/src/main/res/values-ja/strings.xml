@@ -18035,6 +18035,12 @@ Wi-Fi の待機中
     <string name="download_notif_channel_desc">
 進行中のダウンロードの進行状況とステータスの更新
 </string>
+    <string name="download_notif_active_count">
+%1$d アクティブなダウンロード数
+</string>
+    <string name="download_notif_queued_suffix">
+%1$d が待機中です
+</string>
     <string name="download_timeout_stopped">
 ダウンロードが一時停止されました: Android の 6 時間の実行制限に達しました。タップして再開します。
 </string>
@@ -21942,6 +21948,214 @@ OS/ROMによるアクセス制限
 </string>
     <string name="elevated_diagnostics_copied">
 昇格されたアクセス診断がクリップボードにコピーされました
+</string>
+
+    <!-- Background Tasks View Page -->
+    <string name="icon_settings_background_tasks">Background Tasks</string>
+    <string name="settings_section_background_tasks">
+バックグラウンドタスク
+</string>
+    <string name="settings_background_tasks_title">
+バックグラウンドタスク
+</string>
+    <string name="settings_background_tasks_subtitle_idle">
+アクティブなバックグラウンド タスクはありません
+</string>
+    <string name="settings_background_tasks_subtitle_active">
+%1$d がアクティブです
+</string>
+    <string name="settings_background_tasks_subtitle_paused">
+%1$d 一時停止しました
+</string>
+    <string name="settings_background_tasks_subtitle_conflict">
+%1$dは注意が必要です
+</string>
+    <string name="background_tasks_title">
+バックグラウンドタスク
+</string>
+    <string name="background_tasks_subtitle">
+アクティブな操作の監視、一時停止、再開、解決
+</string>
+    <string name="background_tasks_empty_title">
+バックグラウンドタスクなし
+</string>
+    <string name="background_tasks_empty_desc">
+長時間実行されるコピー、移動、削除、アーカイブ、ダウンロード、ネットワーク、およびボールトの操作がここに表示されます。
+</string>
+    <string name="background_tasks_group_attention">
+注意が必要です
+</string>
+    <string name="background_tasks_group_active">
+アクティブ
+</string>
+    <string name="background_tasks_group_paused">
+一時停止中
+</string>
+    <string name="background_tasks_group_history">
+歴史
+</string>
+    <string name="background_tasks_pause_all">
+すべて一時停止
+</string>
+    <string name="background_tasks_resume_all">
+すべて再開
+</string>
+    <string name="background_tasks_cancel_all">
+すべてキャンセル
+</string>
+    <string name="background_tasks_clear_history">
+履歴をクリアする
+</string>
+    <string name="background_tasks_action_pause">Pause</string>
+    <string name="background_tasks_action_resume">
+再開する
+</string>
+    <string name="background_tasks_action_cancel">
+キャンセル
+</string>
+    <string name="background_tasks_action_resolve">
+解決する
+</string>
+    <string name="background_tasks_action_retry">
+リトライ
+</string>
+    <string name="background_tasks_action_dismiss">
+却下する
+</string>
+    <string name="background_tasks_status_running">
+ランニング
+</string>
+    <string name="background_tasks_status_pausing">
+一時停止中…
+</string>
+    <string name="background_tasks_status_paused">
+一時停止中
+</string>
+    <string name="background_tasks_status_conflict">
+対立
+</string>
+    <string name="background_tasks_status_completed">
+完了
+</string>
+    <string name="background_tasks_status_failed">
+失敗した
+</string>
+    <string name="background_tasks_status_cancelled">
+キャンセル
+</string>
+    <string name="background_tasks_type_copy">
+コピー
+</string>
+    <string name="background_tasks_type_move">
+動く
+</string>
+    <string name="background_tasks_type_delete">
+消去
+</string>
+    <string name="background_tasks_type_extract">
+抽出する
+</string>
+    <string name="background_tasks_type_compress">
+圧縮する
+</string>
+    <string name="background_tasks_type_upload">
+アップロード
+</string>
+    <string name="background_tasks_type_download_net">
+リモートダウンロード
+</string>
+    <string name="background_tasks_type_net_copy">
+リモートコピー
+</string>
+    <string name="background_tasks_type_net_move">
+リモート移動
+</string>
+    <string name="background_tasks_type_download">
+ダウンロード
+</string>
+    <string name="background_tasks_type_vault_encrypt">
+ボールトの暗号化
+</string>
+    <string name="background_tasks_type_vault_decrypt">
+ボールトの復号化
+</string>
+    <string name="background_tasks_vault_redacted_title">
+暗号化されたボールトの操作
+</string>
+    <string name="background_tasks_vault_redacted_subtitle">
+Vault がロックされている間は詳細が非表示になります
+</string>
+    <string name="background_tasks_items_progress">
+%1$d / %2$d アイテム
+</string>
+    <string name="background_tasks_eta">
+到着予定時刻%1$s
+</string>
+    <string name="background_tasks_cancel_title">
+タスクをキャンセルしますか?
+</string>
+    <string name="background_tasks_cancel_message">
+「%1$s」を停止しますか?部分的に書き込まれた項目は安全にクリーンアップされます。
+</string>
+    <string name="background_tasks_cancel_all_title">
+すべてのタスクをキャンセルしますか?
+</string>
+    <string name="background_tasks_cancel_all_message">
+アクティブ、一時停止、待機中のバックグラウンド タスクをすべて停止しますか?
+</string>
+    <string name="background_tasks_keep_running">
+走り続ける
+</string>
+    <string name="background_tasks_conflict_title">
+ファイルの競合
+</string>
+    <string name="background_tasks_conflict_message">
+「%1$s」は宛先にすでに存在します。
+</string>
+    <string name="background_tasks_conflict_source_meta">
+出典: %1$s
+</string>
+    <string name="background_tasks_conflict_dest_meta">
+目的地: %1$s
+</string>
+    <string name="background_tasks_conflict_overwrite">
+上書き
+</string>
+    <string name="background_tasks_conflict_skip">
+スキップ
+</string>
+    <string name="background_tasks_conflict_keep_both">
+名前を変更する / 両方を保持する
+</string>
+    <string name="background_tasks_conflict_apply_all">
+このタスクの残りのすべての競合に適用します
+</string>
+    <string name="background_tasks_conflict_cancel_task">
+タスクのキャンセル
+</string>
+    <string name="background_tasks_notif_channel">
+バックグラウンドタスク
+</string>
+    <string name="background_tasks_notif_channel_desc">
+進行状況、競合プロンプト、およびバックグラウンド ファイル操作の制御
+</string>
+    <string name="background_tasks_notif_running_summary">
+%1$d 実行中
+</string>
+    <string name="background_tasks_notif_paused_summary">
+%1$d 一時停止しました
+</string>
+    <string name="background_tasks_notif_conflict_summary">
+%1$d 競合解決を待機中
+</string>
+    <string name="background_tasks_notif_conflict_title">
+競合 — タップして解決します
+</string>
+    <string name="background_tasks_notif_timeout_title">
+バックグラウンドタスクが一時停止されました
+</string>
+    <string name="background_tasks_notif_timeout_text">
+Android は、システムの制限時間後にバックグラウンド実行を一時停止しました。再開するにはバックグラウンド タスクを開いてください。
 </string>
 </resources>
 

@@ -1,148 +1,319 @@
-# Implementation Plan: Reliable Protected Directory Listing Under Elevated Access
+# Implementation Plan: Background Tasks View Page
 
 ## Goals
-Satisfy every requirement and success criterion in `.plans/spec.md`:
-1. Ensure elevated access (`UFM Internal` built-in Local Wireless ADB, `Shizuku`, `Porter`, `Shevery`) selects the most complete readable storage mount view for `Android/data` and `Android/obb` (internal, SD/USB, and multi-user profiles) instead of blindly caching the first mount returning exit code `0`.
-2. Ensure entering any accessible app folder inside `Android/data` or `Android/obb` accurately lists files, subfolders, hidden dot-entries, and metadata (size, modified time, type) without silent truncation or false empty results.
-3. Never silently swallow elevated listing errors as empty folders — distinguish **genuinely empty**, **permission/OS-ROM restricted**, **elevated access disconnected/unavailable**, and **listing command failed**.
-4. Reuse the existing `lastRootError` empty-state UX pattern (`layoutProtectedPrompt` + `imgRootErrorIcon`) in both `FileBrowserActivity` and `FileBrowserFragment` (covering Standalone, Tabbed, and Twin Window modes on Mobile and Android TV) to show an honest diagnostic/status state with **Retry** and **Manage / Copy Diagnostics** actions.
-5. Invalidate cached mount prefixes whenever the user switches elevated providers, reconnects, or taps Retry.
+Deliver the unified **Background Tasks** view page specified in `.plans/spec.md` (GitHub issue [#95](https://github.com/Kilowatch/ultimate-file-manager-pro/issues/95)) across **Mobile and Android TV**, all store flavours (**Google Play, Amazon, FOSS**), and all three browser modes (**Standalone, Tabbed, Twin Window**):
+- Single unified list aggregating **Copy, Move, Delete, Extract, Compress, Network/Cloud/FTP/SMB transfers, HTTP/file downloads, and Vault encrypt/decrypt** operations.
+- Concurrent execution with independent per-task **Pause / Resume / Cancel / Retry / Dismiss** and bulk **Pause All / Resume All / Cancel All / Clear History** controls.
+- Non-blocking per-task **Conflict Resolution** (`WAITING_CONFLICT`) with **Overwrite / Skip / Rename (Keep Both)**, **Apply to all**, and **Cancel task**.
+- Persistent ongoing foreground notifications with quick actions and tap-to-open directly into `BackgroundTasksActivity` (plus graceful fallback when `POST_NOTIFICATIONS` is denied).
+- New dedicated **Background Tasks** section in Settings on both Mobile and Android TV.
+- Full Android TV **Focused**, **Selected/Checked (Unfocused)**, and **Unfocused** readability compliance (Colorblind Palette-aware).
+- Session-scoped retention of completed/failed/cancelled tasks with **Retry** (failed) and **Clear History**; no persistence across process restarts.
 
 ## Architecture Overview
-- **Mount-prefix scoring & cache invalidation (`ShizukuShellWrapper`):**
-  - Replace the first-`exitCode == 0`-wins loop in `resolvePrimaryPrefix(userId)` and `resolveSdPrefix(uuid, userId)` with a scoring probe that counts readable entries in `<cand>/Android/data` (or `<cand>/Android/obb`) via `ls -1A`, scoring all candidates once per session/user and caching the one with the highest entry count.
-  - Track the active elevated backend identity alongside `cachedPrimaryPrefixes` / `cachedSdPrefixes` via `invalidateMountCaches()` so switching between UFM Internal and Shizuku/Porter/Shevery (or reconnecting) automatically forces fresh mount resolution.
-  - On `listFilesDetailed(path)`, when a protected directory listing fails with `PermissionDenied` or `Error` (or returns `0` entries directly on the `Android/data` / `Android/obb` root itself), clear the cached prefix for that user/volume and retry once against the next-best mount candidate before returning the final result.
-- **Structured Elevated List Result (`ShizukuShellWrapper.ShizukuListResult`):**
-  - Introduce a pure, `android.util.Log`-free enum `ElevatedFailureReason` (`PERMISSION_DENIED`, `NOT_CONNECTED`, `PATH_NOT_FOUND`, `COMMAND_FAILED`) and enrich `ShizukuListResult.Error` with `reason`, `workingPath`, `exitCode`, and `detail` (plus active backend label).
-  - Update `classifyListFailure(...)` to detect disconnected/unavailable elevated sessions (`exitCode == -1` with empty detail or not-connected state), missing paths (`No such file or directory`), permission/SELinux blocks (`Permission denied`, `Operation not permitted`, `EACCES`), and generic failures.
-  - Fix the `stat` + `ls -1Ap` pipeline so stderr from failed `stat` calls is preserved when no valid entries are parsed (preventing `stat` permission errors from being silently dropped before fallback).
-- **Consistent UI & Recovery Across All 3 Browser Modes:**
-  - Mirror the existing `lastRootError` field and `updateEmptyState()` branch in both `FileBrowserActivity.kt` (Standalone) and `FileBrowserFragment.kt` (Tabbed + Twin Window — zero Activity casts).
-  - Add `lastElevatedError: ShizukuShellWrapper.ElevatedListError? = null`, cleared on every successful listing and whenever navigating to a non-protected path or tapping Retry.
-  - When `isEmpty && lastElevatedError != null`, show `layoutProtectedPrompt` with `imgRootErrorIcon` (hiding the Lottie empty-folder animation), a localized title/description matched to `ElevatedFailureReason`, a concise diagnostic line (active backend, reason, exit code, and short detail/working path), and two actions:
-    - Primary: **Retry** (invalidates mount cache for the path's user/volume and reloads the directory; or opens `ElevatedAccessActivity` when `NOT_CONNECTED`).
-    - Secondary: **Copy Diagnostics** (copies a structured plain-text report to clipboard with toast confirmation), or **Manage Elevated Access** / **Grant Folder Permission** where supported.
-- **Provider-switch cache invalidation:**
-  - Call `ShizukuShellWrapper.invalidateMountCaches()` in `ElevatedAccessPreferenceManager.setManagerEnabled(...)` and when `LocalElevatedAdbManager` transitions to `CONNECTED` or disconnects/forgets pairing.
+
+```mermaid
+flowchart TD
+    subgraph Producers["Operation Producers (Application Scope)"]
+        TM["TransferManager\n(Copy / Move / Network)"]
+        ARC["ArchiveTaskRunner\n(Compress / Extract / Add)"]
+        DEL["DeleteTaskRunner\n(Local / Network Delete)"]
+        DL["DownloadTransferManager\n(HTTP / Torrent / Magnet)"]
+        VLT["VaultTaskRunner\n(Encrypt / Decrypt / Mirror)"]
+    end
+
+    REG["BackgroundTaskRegistry\n(Singleton StateFlow + PauseGates + Conflict Queues)"]
+    SVC["BackgroundTaskService\n(Foreground dataSync + Notifications + Wake/WifiLock)"]
+    RCV["BackgroundTaskActionReceiver\n(Pause / Resume / Cancel Broadcasts)"]
+    UI["BackgroundTasksActivity\n(Mobile + TV Layouts, Grouped RecyclerView)"]
+    SET["SettingsActivity\n(New Background Tasks Section)"]
+
+    TM --> REG
+    ARC --> REG
+    DEL --> REG
+    DL <--> REG
+    VLT --> REG
+
+    REG --> SVC
+    REG --> UI
+    SVC --> RCV
+    RCV --> REG
+    SVC -- "Tap notification" --> UI
+    SET -- "Open Background Tasks" --> UI
+```
+
+### Key Architectural Decisions
+1. **Pure Kotlin State & Synchronization Layer (`tasks/BackgroundTaskModels.kt`, `BackgroundTaskPauseGate.kt`)**
+   - Zero `android.util.Log` or Android framework dependencies so ordering, monotonic progress/ETA clamping, state transitions, and pause/resume/conflict gating can be thoroughly verified with plain JUnit tests (`android_util_log_breaks_plain_junit.md`).
+2. **Process-Lifetime Registry (`tasks/BackgroundTaskRegistry.kt`)**
+   - Single source of truth backed by `ConcurrentHashMap` and throttled `StateFlow<List<BackgroundTaskState>>` (~66ms coalescing for progress updates; immediate emission for status transitions).
+   - Owns per-task `BackgroundTaskPauseGate` and `CompletableDeferred<BackgroundConflictDecision>` for non-blocking per-task conflicts.
+   - Redacts titles, subtitles, destination paths, and current item names whenever `isVaultSensitive == true` before exposing them to notifications or non-secure UI surfaces (`SEC-§8.12`).
+3. **Unified Foreground Service (`tasks/BackgroundTaskService.kt`) + Broadcast Receiver (`tasks/BackgroundTaskActionReceiver.kt`)**
+   - Uses `foregroundServiceType="dataSync"`, matching `TransferService` and `DownloadService`, with a 6-hour WakeLock/WifiLock cap for Android 15 compliance.
+   - Notification quick actions fire explicit broadcasts to `BackgroundTaskActionReceiver` (matching `DownloadActionReceiver`) to avoid Android 12+ background `startForegroundService()` restrictions.
+   - While `BackgroundTaskService` owns the unified task notifications, `TransferService` remains available for external media-streaming keep-alive (`TransferManager.startStream` / `endStream`), and `DownloadService` can defer duplicate notification spam when desired (or keep its own listener synchronized cleanly — see Risks & Mitigations).
+4. **Decouple Browser, Archive, Delete, and Vault Work from Activity `lifecycleScope`**
+   - Launch long-running tasks on `UfmApplication.applicationScope` (`UfmApplication.kt:58`) so operations survive Activity recreation, switching browser tabs/modes, or navigating to `BackgroundTasksActivity`.
+   - Fix `ArchiveManager`'s cooperative cancellation bug (`Thread.currentThread().isInterrupted` → `currentCoroutineContext().ensureActive()` and rethrowing `CancellationException` instead of wrapping it in `Result.failure`).
+5. **Single Activity, Two Layouts**
+   - `BackgroundTasksActivity` with `res/layout/activity_background_tasks.xml` (Mobile) and `res/layout/activity_background_tasks_tv.xml` (TV), following `LocaleHelper.wrap(newBase)` in `attachBaseContext`, `ThemeHelper.applyTheme(this)` before `super.onCreate`, `enableEdgeToEdge()` before `setContentView`, and TV safe-area insets.
+6. **No New Third-Party Dependencies**
+   - Uses existing Kotlin coroutines (`StateFlow`, `CompletableDeferred`, `Mutex`), AndroidX `RecyclerView`/`ListAdapter`/`DiffUtil`, Material3 cards/buttons, and existing UFM drawables/styles.
+
+---
 
 ## Files to Create
-None — all changes fit cleanly into existing elevated-access storage helpers, browser classes, string resources, and plain-JUnit tests.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/tasks/BackgroundTaskModels.kt`
+- **What:** Pure Kotlin data model, ordering rules, progress/ETA sanitizer, and `BackgroundTaskPauseGate`.
+- **Key details:**
+  - `enum class BackgroundTaskType`: `COPY`, `MOVE`, `DELETE`, `EXTRACT`, `COMPRESS`, `NETWORK_UPLOAD`, `NETWORK_DOWNLOAD`, `NETWORK_COPY`, `NETWORK_MOVE`, `DOWNLOAD`, `VAULT_ENCRYPT`, `VAULT_DECRYPT`
+  - `enum class BackgroundTaskStatus`: `RUNNING`, `PAUSING`, `PAUSED`, `WAITING_CONFLICT`, `COMPLETED`, `FAILED`, `CANCELLED`
+  - `enum class TaskConflictAction`: `OVERWRITE`, `SKIP`, `KEEP_BOTH`, `CANCEL`
+  - `data class BackgroundConflictInfo(val itemName: String, val isFolder: Boolean, val sourceSizeBytes: Long?, val destSizeBytes: Long?, val sourceModifiedMs: Long?, val destModifiedMs: Long?, val showApplyToAll: Boolean = true)`
+  - `data class BackgroundConflictDecision(val action: TaskConflictAction, val applyToAll: Boolean)`
+  - `data class BackgroundTaskState(...)`: id, type, title, subtitle, destinationLabel, status, `isVaultSensitive`, currentItemName, itemsProcessed, totalItems, bytesProcessed, totalBytes, indeterminate, speedBytesPerSec, etaMs, errorMessage, conflictInfo, `supportsPause`, `supportsResume`, `supportsRetry`, timestamps, and clamped `progressPercent` (`0..100`).
+  - `object BackgroundTaskOrdering`: groups and sorts tasks (`WAITING_CONFLICT` → `RUNNING`/`PAUSING` → `PAUSED` → `COMPLETED`/`FAILED`/`CANCELLED`), tie-breaking by `updatedAtMs` descending.
+  - `object BackgroundTaskProgressMath`: clamps percent `0..100`, rejects negative ETA, ensures monotonic bytes when total is known, marks `indeterminate` when total is `<= 0`.
+  - `class BackgroundTaskPauseGate`: thread-safe cooperative pause/resume/cancel gate with `requestPause()`, `resume()`, `requestCancel()`, `isPaused`, `isPauseRequested`, `isCancelled`, and `suspend fun checkPoint(onPausedStateChanged: ((Boolean) -> Unit)? = null)`.
+  - `sealed class BackgroundTaskListItem`: `Header(val group: TaskGroup, val count: Int)` | `Task(val state: BackgroundTaskState)` for grouped `RecyclerView`.
+  - No `android.util.Log` imports.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/tasks/BackgroundTaskRegistry.kt`
+- **What:** Process-lifetime singleton managing active, paused, waiting-for-conflict, and session-history tasks.
+- **Key details:**
+  - `val tasks: StateFlow<List<BackgroundTaskState>>` (throttled ~66ms for progress updates; immediate on status/count/conflict transitions).
+  - `register(type, title, subtitle, destinationLabel, isVaultSensitive, supportsPause, supportsResume, pauseGate, onCancel, onRetry): String`
+  - `updateProgress(taskId, currentItemName, itemsProcessed, totalItems, bytesProcessed, totalBytes, indeterminate, speedBytesPerSec, etaMs)`
+  - `awaitConflictResolution(taskId, conflictInfo): BackgroundConflictDecision` — sets status to `WAITING_CONFLICT`, notifies `BackgroundTaskService`, suspends until `resolveConflict(taskId, decision)` or cancellation.
+  - `resolveConflict(taskId, decision)` — resumes task to `RUNNING` and completes the deferred.
+  - `markPausing(taskId)`, `markPaused(taskId)`, `markResumed(taskId)`, `markCompleted(taskId)`, `markFailed(taskId, errorMessage)`, `markCancelled(taskId, reason)`.
+  - Per-task controls: `pause(taskId)`, `resume(taskId)`, `cancel(taskId)`, `retry(taskId)`, `dismiss(taskId)`.
+  - Bulk controls: `pauseAll()`, `resumeAll()`, `cancelAll()`, `clearHistory()`.
+  - `summaryCounts(): TaskSummaryCounts` (active, paused, conflict, history) used by `SettingsActivity` subtitle and `BackgroundTaskService`.
+  - `attachDownloadBridge()` called from `UfmApplication.onCreate()` to mirror `DownloadTransferManager` items into the registry via `TransferUpdateListener`.
+  - Redaction helper `redactedForNotification(state: BackgroundTaskState)` returning generic Vault copy when `isVaultSensitive == true`.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/tasks/BackgroundTaskService.kt`
+- **What:** Unbound `foregroundServiceType="dataSync"` service hosting persistent progress, pause, conflict, and summary notifications.
+- **Key details:**
+  - Channel: `CHANNEL_ID = "ufm_background_tasks"` (`IMPORTANCE_LOW`, `setShowBadge(false)`).
+  - Notification IDs: `SUMMARY_NOTIFICATION_ID = 9950`, per-task conflict/attention IDs offset from `9960`.
+  - Acquires `PARTIAL_WAKE_LOCK` (`"UFM:BackgroundTaskWakeLock"`) and `WifiLock` (`"UFM:BackgroundTaskWifiLock"`) with 6-hour timeout matching Android 15 `dataSync` cap.
+  - Coalesced notification updates on a single-thread daemon executor (`ufm-bg-task-notif`, 400ms throttle unless state transition).
+  - Uses `ProcessLifecycleOwner` foreground check when starting (matching `TransferService.start` / `DownloadTransferManager.startDownloadService`) and safely handles `ForegroundServiceStartNotAllowedException`.
+  - Checks `POST_NOTIFICATIONS` permission on API 33+; if denied, skips posting silently while keeping tasks running (FR-19).
+  - `onTimeout(startId, fgsType)`: stops foreground cleanly, requests pause on resumable tasks / cancels non-resumable tasks, posts timeout summary notification if permitted, calls `stopSelf()`.
+  - Self-stops (`scheduleStopIfIdle(1000L)`) when no active/paused/conflict tasks remain.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/tasks/BackgroundTaskActionReceiver.kt`
+- **What:** Unexported `BroadcastReceiver` handling notification quick actions (`ACTION_PAUSE_TASK`, `ACTION_RESUME_TASK`, `ACTION_CANCEL_TASK`, `ACTION_PAUSE_ALL`, `ACTION_RESUME_ALL`, `ACTION_CANCEL_ALL`) and delegating directly to `BackgroundTaskRegistry`.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/tasks/BackgroundTasksActivity.kt`
+- **What:** Unified Background Tasks view page (single Activity class, two layouts).
+- **Key details:**
+  - `attachBaseContext`: `super.attachBaseContext(LocaleHelper.wrap(newBase))`.
+  - `onCreate`: `ThemeHelper.applyTheme(this)` before `super.onCreate(savedInstanceState)`; `enableEdgeToEdge()` before `setContentView(...)`; inset listener with `27dp` TV safe padding when `isTv`.
+  - Switches `R.layout.activity_background_tasks_tv` vs `R.layout.activity_background_tasks` via `DeviceUtils.isTvDevice(this)`.
+  - Supports `EXTRA_FOCUS_TASK_ID` to scroll/focus the tapped notification's task and auto-open conflict dialog if it is `WAITING_CONFLICT`.
+  - Collects `BackgroundTaskRegistry.tasks` with `repeatOnLifecycle(Lifecycle.State.STARTED)`.
+  - Toggles `WindowManager.LayoutParams.FLAG_SECURE` whenever any task in the displayed list has `isVaultSensitive == true`.
+  - Bulk toolbar/bar actions: `btnPauseAll`, `btnResumeAll`, `btnCancelAll` (with glass confirmation dialog), `btnClearHistory`.
+  - Per-task conflict dialog (`dialog_background_conflict.xml`): shows item name, source vs. destination size & modified date when available, `Overwrite`, `Skip`, `Rename / Keep Both`, `Apply to all` toggle card/checkbox (visibly highlighted when checked & unfocused on TV), and `Cancel task`.
+  - Cancel confirmation dialog (glass `R.style.UFM_Dialog`, `@drawable/bg_dialog_glass`, embedded buttons — never `setPositiveButton`).
+  - Full Android TV D-pad focus compliance using `ColorblindPalette`, `TvFocusHelper`, `selector_tv_button_yellow`, `selector_tv_button_danger`, and `tv_button_text_selector`.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/tasks/BackgroundTasksAdapter.kt`
+- **What:** `ListAdapter<BackgroundTaskListItem, RecyclerView.ViewHolder>` with `DiffUtil` and partial payload updates (`PAYLOAD_PROGRESS`) so progress updates do not rebind buttons or steal Android TV D-pad focus.
+- **Key details:** Switches between `item_background_task.xml` and `item_background_task_tv.xml` based on `isTv`. Shows context-appropriate actions (`Pause`/`Resume`/`Cancel`/`Resolve Conflict`/`Retry`/`Dismiss`).
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/tasks/ArchiveTaskRunner.kt`
+- **What:** Shared runner launching `ArchiveManager.compress`, `extract`, and `addFilesToArchive` on `UfmApplication.applicationScope`, registering with `BackgroundTaskRegistry`, wiring `BackgroundTaskPauseGate`, routing `onConflict` through `BackgroundTaskRegistry.awaitConflictResolution`, and handling partial output cleanup in `finally`.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/tasks/DeleteTaskRunner.kt`
+- **What:** Shared runner executing `DeleteFlowDialogHelper.deleteLocalItemsWithRules` / `deleteNetworkItemsWithRules` on `UfmApplication.applicationScope`, registering with `BackgroundTaskRegistry`, and passing item-boundary pause/cancel hooks.
+
+### Layouts to Create
+- `app/src/main/res/layout/activity_background_tasks.xml` — Mobile layout (56dp frosted toolbar, bulk actions strip, grouped `RecyclerView` with fading vertical scrollbars, empty state).
+- `app/src/main/res/layout/activity_background_tasks_tv.xml` — TV layout (72dp TV header, `@dimen/tv_safe_horizontal`, D-pad focusable bulk action buttons using `selector_tv_button_yellow`, grouped `RecyclerView`, TV empty state).
+- `app/src/main/res/layout/item_background_task.xml` — Mobile glass task card (`mobile_glass_card`, `16dp` radius, operation icon, status badge, progress bar, speed/ETA, per-task action buttons).
+- `app/src/main/res/layout/item_background_task_tv.xml` — TV glass task card (`tv_glass_white_10`, `24dp` radius, `selector_tv_button_yellow` / `selector_tv_button_danger` unfocused frosted white-text buttons, high-contrast focus states).
+- `app/src/main/res/layout/dialog_background_conflict.xml` — Conflict resolution glass dialog (`@drawable/bg_dialog_glass`, source vs. destination metadata, `Apply to all` checkable card styled for TV unfocused checked state, vertically stacked embedded action buttons).
+- `app/src/main/res/layout/dialog_background_cancel_confirm.xml` — Cancel / Cancel All confirmation glass dialog (`@drawable/bg_dialog_glass`, embedded buttons).
+
+### Unit Tests to Create
+- `app/src/test/java/za/kilowatch/ultimatefilemanager/tasks/BackgroundTaskModelsTest.kt` — plain JUnit tests for `BackgroundTaskOrdering`, `BackgroundTaskProgressMath`, `BackgroundTaskState` percent clamping, and `BackgroundTaskPauseGate` pause/resume/cancel transitions (including pausing while cancelling).
+- `app/src/test/java/za/kilowatch/ultimatefilemanager/tasks/BackgroundTaskRegistryTest.kt` — plain JUnit tests for concurrent registration, independent conflict resolution (two tasks colliding simultaneously), `Apply to all` state, bulk actions (`pauseAll`, `resumeAll`, `cancelAll`, `clearHistory`), and Vault redaction.
+
+---
 
 ## Files to Modify
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/ShizukuShellWrapper.kt`
-- **What:** Improve mount prefix resolution, add cache invalidation, enrich `ShizukuListResult`, eliminate silent `stat` error dropping, and retry alternate mount candidates once on protected-path failure or suspiciously empty `Android/data` / `Android/obb` roots.
+### `app/src/main/AndroidManifest.xml`
+- **What:** Register `.tasks.BackgroundTasksActivity` (`exported="false"`), `.tasks.BackgroundTaskService` (`foregroundServiceType="dataSync"`, `exported="false"`), and `.tasks.BackgroundTaskActionReceiver` (`exported="false"`).
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/UfmApplication.kt`
+- **What:** Call `BackgroundTaskRegistry.attachDownloadBridge(this)` in `onCreate()` after `applicationScope` is initialized.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/util/TransferManager.kt`
+- **What:** Integrate `SessionImpl` with `BackgroundTaskRegistry`.
 - **Key details:**
-  - Add `enum class ElevatedFailureReason { PERMISSION_DENIED, NOT_CONNECTED, PATH_NOT_FOUND, COMMAND_FAILED }`.
-  - Add `data class ElevatedListError(val reason: ElevatedFailureReason, val workingPath: String, val exitCode: Int, val detail: String, val backendLabel: String)`.
-  - Add `fun getActiveBackendLabel(context: Context? = null): String` returning `"UFM Internal"`, `"Porter"`, `"Shizuku"`, `"Shevery"`, or `"None"`.
-  - Add `fun invalidateMountCaches()` clearing `cachedPrimaryPrefixes` and `cachedSdPrefixes`.
-  - Add pure helper `internal fun selectBestMountCandidate(scores: List<Pair<String, Int>>): String?` (highest entry count `>= 0`; prefers strictly positive count over `0`).
-  - Update `resolvePrimaryPrefix(userId, excludePrefixes)` and `resolveSdPrefix(uuid, userId, excludePrefixes)` to score all candidates (including `/mnt/runtime/read/emulated/$userId`, `/storage/emulated/$userId`, and dynamic `/proc/mounts` matches for `emulated/$userId`, `fuse`, `sdcardfs`, or `esdfs`) via `ls -1A` line count in Kotlin, caching only the candidate with the highest entry count and tracking `lastMountBackend`.
-  - Add multi-strategy listing command fallbacks inside `listFilesDetailed(path)`:
-    1. `stat -L -c` / `stat -c` glob loop (direct children including dotfiles, full metadata).
-    2. `ls -1Ap '$safeWorkingPath' 2>&1`.
-    3. `find '$safeWorkingPath' -mindepth 1 -maxdepth 1 2>&1` (handles ROMs where `ls` returns filtered/empty output).
-    4. `toybox ls -1Ap '$safeWorkingPath' 2>&1` (bypasses any custom shell alias/wrapper).
-  - Add `fun buildDiagnosticReport(context: Context, path: String, error: ElevatedListError): String` including backend label, reason, exit code, working path, device model/Android SDK, stderr snippet, and ready-to-run ADB verification commands (`id`, `mount`/`/proc/mounts` check, `ls -1A` across mount candidates, `find -maxdepth 1`, `ls -la` on the failing path, and `appops set za.kilowatch.ultimatefilemanager MANAGE_EXTERNAL_STORAGE allow`).
-  - Update `classifyListFailure(workingPath, exitCode, output, isAuthorized, backendLabel)` to map `NOT_CONNECTED`, `PERMISSION_DENIED`, `PATH_NOT_FOUND`, and `COMMAND_FAILED` accurately.
-  - Update `listFilesDetailed(path)`:
-    1. If `!isAuthorized()`, return `ShizukuListResult.Error(ElevatedFailureReason.NOT_CONNECTED, path, -1, "", getActiveBackendLabel())`.
-    2. Run the `stat -L -c` / `stat -c` listing command; capture stderr only if needed (or run `ls -1Ap` fallback when `results.isEmpty()`).
-    3. If `fbCode != 0`, classify via `classifyListFailure(...)`, then if not yet retried, invalidate the cached prefix for this user/volume, resolve an alternate candidate excluding the failed prefix, and retry once.
-    4. If `fbCode == 0 && results.isEmpty()` and `path` ends with `/Android/data` or `/Android/obb` (the root itself should rarely be empty if elevated access works), probe one alternate mount candidate excluding the current prefix; if the alternate yields entries, update the cache and return them.
-    5. Verify `stat` fallback: if `fbOutput` returns `0` entries while `stat` reported permission errors, treat as `PermissionDenied` rather than `Success(emptyList())`.
+  - Register each submitted transfer in `BackgroundTaskRegistry` with a `BackgroundTaskPauseGate`.
+  - Add `suspend fun checkPausePoint()` to `TransferSession`.
+  - Route `SessionImpl.resolveConflict(...)`: show the conflict dialog immediately if the launching browser or `BackgroundTasksActivity` is in the foreground; otherwise call `BackgroundTaskRegistry.awaitConflictResolution(...)` (pausing only that task in `WAITING_CONFLICT` with a notification action) instead of blindly defaulting to `KEEP_BOTH`.
+  - Support per-task `pause(handle)` / `resume(handle)` / `cancel(handle)` and map `TransferManager` progress/speed/ETA/completion/failure/cancel to `BackgroundTaskRegistry`.
+  - Keep `TransferService` strictly for external player streaming keep-alive (`startStream`/`endStream`) when `BackgroundTaskService` is hosting transfer notifications (avoids duplicate ongoing notifications for the same Copy/Move job).
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/ElevatedAccessPreferenceManager.kt`
-- **What:** Invalidate elevated mount caches whenever a manager is enabled or disabled.
-- **Key details:** Call `ShizukuShellWrapper.invalidateMountCaches()` inside `setManagerEnabled(...)`.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/LocalPasteEngine.kt` & `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkPasteEngine.kt`
+- **What:** Call `session.checkPausePoint()` between items and pass full source/destination size and modified timestamps into `session.resolveConflict(...)`.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/LocalElevatedAdbManager.kt`
-- **What:** Invalidate mount caches on pairing forget / disconnect / fresh daemon attach so stale mount prefixes never persist across reconnects.
-- **Key details:** Call `ShizukuShellWrapper.invalidateMountCaches()` in `forgetPairing(...)`, `disconnect(...)` (if present), and when daemon state transitions into `CONNECTED`.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TwinWindowActivity.kt` & `app/src/main/java/za/kilowatch/ultimatefilemanager/tabs/TabbedBrowserActivity.kt`
+- **What:**
+  - Route `performTransfer` (`TwinWindowActivity.kt:1546`) and `performPasteSlots` (`TabbedBrowserActivity.kt:1596`) through `TransferManager.submit` / `BackgroundTaskRegistry` on `UfmApplication.applicationScope` so Tabbed and Twin Window transfers survive backgrounding and appear in `BackgroundTasksActivity` with pause/resume/cancel/conflict resolution.
+  - Route `performDelete` (`TwinWindowActivity.kt:1538`) and `onDeleteRequested`/`onNetworkDeleteRequested` (`TabbedBrowserActivity.kt:2282, 2386`) through `DeleteTaskRunner`.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserActivity.kt`
-- **What:** Surface `lastElevatedError` in Standalone browser instead of swallowing `ShizukuListResult.Error` as an empty folder.
-- **Key details:**
-  - Add `private var lastElevatedError: ShizukuShellWrapper.ElevatedListError? = null`.
-  - Change `listNonRootDirectoryFiles(targetDir)` (line 6132) to return `NonRootListOutcome(files: List<File>, elevatedError: ShizukuShellWrapper.ElevatedListError? = null)` instead of `Pair<List<File>, Boolean>`.
-  - Update both call sites (lines ~6023 and ~6064) to assign `lastElevatedError = outcome.elevatedError` and stop auto-popping `showRomRestrictedProtectedDialog` so only the inline `layoutProtectedPrompt` error/restriction state is shown.
-  - Update `updateEmptyState(isEmpty)` (line ~7531) to handle `lastElevatedError != null` right after the `lastRootError != null` branch, reusing `layoutProtectedPrompt`, `imgRootErrorIcon`, `txtProtectedTitle`, `txtProtectedDesc`, `btnEnableElevated` (Retry / Open Elevated Access), and `btnGrantSaf` (Copy Diagnostics).
-  - Clear `lastElevatedError = null` when a non-empty list loads, when navigating away to a non-protected path, or on successful retry.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserActivity.kt`, `FileBrowserFragment.kt`, `network/NetworkBrowserActivity.kt`, `NetworkBrowserFragment.kt`
+- **What:**
+  - Wire `performDelete` / `performNetworkDelete` through `DeleteTaskRunner`.
+  - Wire `performExtract`, `performCompression`, `executeAddFilesToArchive`, `performNetworkCompression`, `performNetworkExtract` through `ArchiveTaskRunner`, hooking `ArchiveProgressDialog.setOnBackgroundListener` to detach the dialog without cancelling the job.
+  - Register Vault encrypt/decrypt flows (`encryptFolderToNewVaultEntry`, `encryptFilesToVault`, `downloadAndEncrypt`) in `BackgroundTaskRegistry` with `isVaultSensitive = true` on `UfmApplication.applicationScope`.
+  - Note: Preserve Fragment rules — no concrete Activity casts inside `FileBrowserFragment` / `NetworkBrowserFragment`.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserFragment.kt`
-- **What:** Mirror the exact same `lastElevatedError` handling in Tabbed and Twin Window browsers (zero Activity casts).
-- **Key details:**
-  - Add `private var lastElevatedError: ShizukuShellWrapper.ElevatedListError? = null`.
-  - Change `listNonRootDirectoryFiles(targetDir)` (line 3491) to return `NonRootListOutcome`.
-  - Update both call sites (lines ~3400 and ~3433) and `updateEmptyState(isEmpty)` (line ~5253), using `requireContext()`/`ctx` and launching `ElevatedAccessActivity` directly (no Activity cast).
-  - Ensure `updateEmptyState(sorted.isEmpty())` runs cleanly for both empty and error states in Twin Window panes independently.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/archive/ArchiveManager.kt`
+- **What:**
+  - Fix cooperative cancellation: replace bare `Thread.currentThread().isInterrupted` checks with `currentCoroutineContext().ensureActive()` (or helper combining both) and rethrow `CancellationException` in `compress` (L398), `extract` (L687), and `addFilesToArchive` (L2180) instead of returning `Result.failure(e)`.
+  - Add optional `pauseGate: BackgroundTaskPauseGate? = null` parameter to `compress`, `extract`, and `addFilesToArchive`, calling `pauseGate?.checkPoint()` at safe item boundaries.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/archive/ArchiveProgressDialog.kt`
+- **What:** Ensure `btnProgressBackground` reliably calls `onBackgroundListener` and optionally add a subtle link/label indicating the task continues in Background Tasks.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/archive/` & `viewer/` Callers
+- `FlatViewActivity.kt`, `SearchActivity.kt`, `RecentFilesActivity.kt`, `DocumentProviderExportHelper.kt`, `ZipViewerActivity.kt`, `SevenZipViewerActivity.kt` — route `compress`/`extract`/`addFilesToArchive` calls through `ArchiveTaskRunner`.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/recycle/DeleteFlowDialogHelper.kt`
+- **What:** Add optional `pauseGate: BackgroundTaskPauseGate? = null` and `onProgress: ((done: Int, total: Int, currentName: String) -> Unit)? = null` parameters to `deleteLocalItemsWithRules` and `deleteNetworkItemsWithRules` so deletes report item-level progress and pause/cancel cleanly at item boundaries.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/VaultCrypto.kt`, `VaultActivity.kt`, `VaultBrowserActivity.kt`
+- **What:**
+  - Add optional item-level `pauseGate: BackgroundTaskPauseGate? = null` in `VaultActivity.encryptFolder`, `decryptEntry`, and `VaultBrowserActivity.decryptToMirrorAndOpen`, `reEncryptAndFinish`.
+  - Move execution onto `UfmApplication.applicationScope`, register with `BackgroundTaskRegistry` using `isVaultSensitive = true`, ensure partial `.enc.tmp` / `mirrorDir` cleanup in `finally` on cancel/error, and never emit plaintext Vault filenames/paths into notifications.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadTransferManager.kt` & `DownloadService.kt`
+- **What:**
+  - No engine rewrite required. `BackgroundTaskRegistry.attachDownloadBridge()` listens via `TransferUpdateListener` and maps items/actions bi-directionally.
+  - Silence `DownloadService`'s duplicate ongoing notification while `BackgroundTaskService` owns the unified summary notification, and route notification taps to `BackgroundTasksActivity`.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsActivity.kt`, `res/layout/activity_settings.xml`, `res/layout/activity_settings_tv.xml`
+- **What:**
+  - Create new vector icon `app/src/main/res/drawable/ic_background_tasks.xml` and register it across the UFM icon checklist (`IconCustomizationManager`, `IconCustomizationActivity`, `SettingsActivity`, `ToolbarIconsActivity`, `IconPackExportActivity`, `ToolbarIconsPreferenceManager`, `strings.xml`).
+  - Add new section `layoutSectionBackgroundTasks` right after `layoutSectionServersIndexing` (Mobile ~L5414, TV ~L3264, immediately before `layoutSectionSecurity`).
+  - Include row `rowBackgroundTasks` following exact Mobile & TV card/row XML conventions so `attachTvSettingsRowFocus`, `applyListSize`, and `filterSettings` work automatically.
+  - Register the icon in `SettingsActivity.applySettingsCardIcons()`.
+  - Launch `BackgroundTasksActivity` on click; refresh dynamic subtitle (active/paused/conflict count or idle text) in `SettingsActivity.onResume()`.
 
 ### `app/src/main/res/values/strings.xml`
-- **What:** Add translatable string resources for elevated access listing errors, restriction feedback, diagnostic summary, retry, and copy-diagnostics labels.
-- **Key details:**
-  - `elevated_error_title_restricted`, `elevated_error_title_disconnected`, `elevated_error_title_failed`
-  - `elevated_error_desc_restricted`, `elevated_error_desc_disconnected`, `elevated_error_desc_not_found`, `elevated_error_desc_failed`
-  - `elevated_error_diag_summary` (`Backend: %1$s | Reason: %2$s | Exit: %3$d`)
-  - `elevated_error_retry`, `elevated_error_manage`, `elevated_copy_diagnostics`, `elevated_diagnostics_copied`
-  - Check `app/src/foss/res/` and `app/src/tv/res/` for any overrides before adding.
-  - Note: per repo rules, final implementation task must run `python -u translate_strings.py verify`.
+- **What:** Add all new string resources for Background Tasks page, empty state, status badges, bulk controls, Settings section header/row/subtitle, conflict resolution dialog, cancel confirmation dialog, and notifications (including redacted Vault notification labels). No existing string keys modified, so no non-English deletions required.
 
-### `app/src/test/java/za/kilowatch/ultimatefilemanager/storage/ShizukuShellListClassifierTest.kt`
-- **What:** Expand plain-JUnit tests to cover new failure reasons (`NOT_CONNECTED`, `PATH_NOT_FOUND`, `PERMISSION_DENIED`, `COMMAND_FAILED`) and `selectBestMountCandidate(...)` scoring logic (preferring non-empty mount over `0`-entry mount, picking highest count, empty input returns `null`).
+---
 
 ## Data Model
+
 ```kotlin
-enum class ElevatedFailureReason {
-    PERMISSION_DENIED,
-    NOT_CONNECTED,
-    PATH_NOT_FOUND,
-    COMMAND_FAILED
+enum class BackgroundTaskType {
+    COPY, MOVE, DELETE,
+    EXTRACT, COMPRESS,
+    NETWORK_UPLOAD, NETWORK_DOWNLOAD, NETWORK_COPY, NETWORK_MOVE,
+    DOWNLOAD,
+    VAULT_ENCRYPT, VAULT_DECRYPT
 }
 
-data class ElevatedListError(
-    val reason: ElevatedFailureReason,
-    val workingPath: String,
-    val exitCode: Int,
-    val detail: String,
-    val backendLabel: String
+enum class BackgroundTaskStatus {
+    RUNNING, PAUSING, PAUSED, WAITING_CONFLICT, COMPLETED, FAILED, CANCELLED
+}
+
+enum class TaskConflictAction {
+    OVERWRITE, SKIP, KEEP_BOTH, CANCEL
+}
+
+data class BackgroundConflictInfo(
+    val itemName: String,
+    val isFolder: Boolean,
+    val sourceSizeBytes: Long?,
+    val destSizeBytes: Long?,
+    val sourceModifiedMs: Long?,
+    val destModifiedMs: Long?,
+    val showApplyToAll: Boolean = true
+)
+
+data class BackgroundConflictDecision(
+    val action: TaskConflictAction,
+    val applyToAll: Boolean
+)
+
+data class BackgroundTaskState(
+    val id: String,
+    val type: BackgroundTaskType,
+    val title: String,
+    val subtitle: String = "",
+    val destinationLabel: String = "",
+    val status: BackgroundTaskStatus = BackgroundTaskStatus.RUNNING,
+    val isVaultSensitive: Boolean = false,
+    val currentItemName: String = "",
+    val itemsProcessed: Int = 0,
+    val totalItems: Int = 0,
+    val bytesProcessed: Long = 0L,
+    val totalBytes: Long = 0L,
+    val indeterminate: Boolean = false,
+    val speedBytesPerSec: Long = 0L,
+    val etaMs: Long = 0L,
+    val errorMessage: String? = null,
+    val conflictInfo: BackgroundConflictInfo? = null,
+    val supportsPause: Boolean = true,
+    val supportsResume: Boolean = true,
+    val supportsRetry: Boolean = false,
+    val createdAtMs: Long = 0L,
+    val updatedAtMs: Long = 0L,
+    val completedAtMs: Long? = null
 )
 ```
-And inside `FileBrowserActivity` / `FileBrowserFragment`:
-```kotlin
-private data class NonRootListOutcome(
-    val files: List<File>,
-    val elevatedError: ShizukuShellWrapper.ElevatedListError? = null
-)
-```
+
+---
 
 ## Dependencies
-No new third-party dependencies required.
+- **None added.** Reuses existing Kotlin coroutines, AndroidX lifecycle/RecyclerView/DiffUtil, Material Components, and existing UFM foreground service/notification infrastructure.
+
+---
 
 ## Test Plan
-- **Unit tests (plain JUnit + Robolectric):**
-  - Run `./gradlew testMobileGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.storage.ShizukuShellListClassifierTest" --tests "za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapperTest"`.
-  - Verify `classifyListFailure` covers `PERMISSION_DENIED`, `NOT_CONNECTED`, `PATH_NOT_FOUND`, and `COMMAND_FAILED`.
-  - Verify `selectBestMountCandidate` prefers mounts with more readable entries over `0`-entry mounts.
-  - Verify existing main-thread non-blocking tests in `ShizukuShellWrapperTest` continue to pass.
-- **Build verification:**
-  - `./gradlew assembleMobileGoogleDebug` (and verify no resource/flavour issues).
-- **Manual verification (Mobile + Android TV, Standalone + Tabbed + Twin Window):**
-  - Open `Android/data` and `Android/obb` with UFM Internal active and verify all accessible app folders and their contents appear (not just 1–2 folders).
-  - Enter an app folder containing files and dot-prefixed hidden items; verify files, sizes, and modified times display accurately.
-  - Repeat with Shizuku / Porter / Shevery active and verify consistent results after switching providers.
-  - Disconnect elevated access mid-browse and open a subfolder; verify the UI shows the **disconnected** state with Retry / Manage buttons instead of a blank empty folder.
-  - Open a genuinely empty protected subfolder; verify the normal empty-folder state appears (not an error).
-  - Verify Copy Diagnostics copies backend, reason, exit code, and working path.
-  - Verify on Android TV that the Retry / Manage / Copy Diagnostics buttons in `layoutProtectedPrompt` obey yellow focus highlight with dark text, visible unfocused frosted glass readability, and Colorblind Palette support.
+- **Unit Tests (plain JUnit):**
+  - `BackgroundTaskModelsTest`: state grouping/ordering (`WAITING_CONFLICT` → `RUNNING`/`PAUSING` → `PAUSED` → History), monotonic progress/ETA clamping, indeterminate fallback when total ≤ 0, and `BackgroundTaskPauseGate` pause/resume/cancel edge cases (pause while cancelling, cancel while paused).
+  - `BackgroundTaskRegistryTest`: concurrent tasks, independent conflict resolution across 2 simultaneous conflicts, `Apply to all`, bulk actions (`pauseAll`, `resumeAll`, `cancelAll`, `clearHistory`), and Vault redaction guarantees.
+- **Build Verification:**
+  - Verify compilation of Google mobile debug (`assembleGoogleMobileDebug`), plus TV/FOSS compatibility checks as needed.
+- **Manual Verification Checklist (mapped to spec FRs):**
+  - **FR-01 / FR-02:** Start Copy, Move, Delete, Extract, Compress, Network transfer, HTTP download, and Vault encrypt/decrypt from Standalone, Tabbed, and Twin Window browsers; confirm all appear in `BackgroundTasksActivity`.
+  - **FR-03 / FR-04:** Tap ongoing/paused/conflict notification → lands on `BackgroundTasksActivity`; open Settings → new **Background Tasks** section → opens `BackgroundTasksActivity` with accurate count subtitle.
+  - **FR-08 – FR-12:** Run 2+ tasks simultaneously; pause/resume/cancel individually; test Pause All / Resume All / Cancel All / Clear History; verify safe `Pausing...` transition on item-boundary operations.
+  - **FR-13 – FR-15:** Trigger duplicate file conflict while another task runs; verify only affected task enters `WAITING_CONFLICT`; test Overwrite, Skip, Rename (Keep Both), Apply to all, and Cancel.
+  - **FR-16 – FR-19:** Verify persistent notification actions work while app is backgrounded; deny `POST_NOTIFICATIONS` on Android 13+ and confirm tasks still run and remain controllable via Settings → Background Tasks.
+  - **FR-20 – FR-21:** Verify completed/failed/cancelled remain visible in session with working Retry (failed) and Clear History.
+  - **FR-22 – FR-24:** Test on Android TV with D-pad across default and Colorblind palettes: Focused (yellow + dark text + marker), Selected/Checked unfocused (`Apply to all` accent tint + 2dp border + white text), and Unfocused buttons (frosted glass + bright white text/icons).
+
+---
 
 ## Risks & Mitigations
-- **Risk:** Probing multiple mount candidates on every folder open could add latency.
-  - **Mitigation:** Probe only once per user/volume (cached in memory), scoring all candidates once to guarantee the fullest mount view, and re-probe only on explicit failure, suspiciously empty root (`Android/data` / `Android/obb`), Retry, or provider switch.
-- **Risk:** `wc -l` might not exist or behave inconsistently on minimal Toybox ROMs.
-  - **Mitigation:** Count output lines in Kotlin from `ls -1A` directly (`lines.count { it.isNotBlank() }`) instead of piping to `wc -l` — simpler, zero extra process, and immune to Toybox quirks.
-- **Risk:** Duplicate `listNonRootDirectoryFiles` changes between `FileBrowserActivity` and `FileBrowserFragment` could drift.
-  - **Mitigation:** Keep both using the exact same `ShizukuShellWrapper.ShizukuListResult` and `ElevatedListError` contract, with zero Activity casts in `FileBrowserFragment`.
-- **Risk:** Android TV focus/readability regressions in `layoutProtectedPrompt`.
-  - **Mitigation:** Reuse the existing `btnEnableElevated` and `btnGrantSaf` buttons in `layoutProtectedPrompt` (which already carry the app's TV/Mobile styles) without inventing new unstyled views.
+- **Duplicate notifications from `TransferService` + `DownloadService` + `BackgroundTaskService`:**
+  - *Mitigation:* Route `TransferManager` transfer notifications exclusively through `BackgroundTaskService` (leaving `TransferService` for external streaming keep-alive). For downloads, ensure `BackgroundTaskService` displays a single unified summary rather than conflicting with `DownloadService`, or update `DownloadService` notification tap intent to open `BackgroundTasksActivity` while keeping foreground keep-alive clean.
+- **Vault sensitive path/name leakage in notifications or screenshots:**
+  - *Mitigation:* Flag all Vault tasks `isVaultSensitive = true`. Redact all filenames/paths with generic copy (e.g., `"Encrypted Vault"`) in system notifications always **and** inside `BackgroundTasksActivity` unless the Vault is unlocked. `BackgroundTasksActivity` also enables `FLAG_SECURE` whenever any Vault task is present.
+- **Android 12+ `ForegroundServiceStartNotAllowedException` & Android 15 `dataSync` 6-hour timeout:**
+  - *Mitigation:* Mirror the proven `ProcessLifecycleOwner` foreground check from `TransferService`/`DownloadTransferManager`, use `BroadcastReceiver` (`BackgroundTaskActionReceiver`) for notification actions, and implement `onTimeout()` cleanly with safe pause/cancel.
+- **Mid-task blocking I/O during Pause/Cancel:**
+  - *Mitigation:* For item-boundary operations (Delete, Compress, Extract, Vault), enter `PAUSING` immediately and check `BackgroundTaskPauseGate.checkPoint()` between entries; for active network transfers, close registered sockets on Cancel (existing `closeActiveIo()` pattern in `TransferManager`).
+- **TV D-pad focus loss on frequent progress updates:**
+  - *Mitigation:* Throttle `StateFlow` progress emissions to ~66ms and use `DiffUtil` with `PAYLOAD_PROGRESS` so only text/progress bar views update while focused action buttons are never rebound or recreated.
+- **`ArchiveManager` swallowing `CancellationException`:**
+  - *Mitigation:* Explicitly rethrow `CancellationException` before `catch (e: Exception)` in `compress`, `extract`, and `addFilesToArchive`, and check `currentCoroutineContext().ensureActive()` in inner loops.
+- **Missing `BackgroundTaskRegistry` cleanup on process restart:**
+  - *Mitigation:* Registry is purely in-memory for session history (matches spec Out of Scope), so process restart always begins with a clean state and zero phantom "Running" tasks.

@@ -17728,6 +17728,12 @@ Manageroverdrachten downloaden
     <string name="download_notif_channel_desc">
 Voortdurende downloadvoortgang en statusupdates
 </string>
+    <string name="download_notif_active_count">
+%1$d Actieve downloads
+</string>
+    <string name="download_notif_queued_suffix">
+%1$d staat in de wachtrij
+</string>
     <string name="download_timeout_stopped">
 Downloads onderbroken: Android-uitvoeringslimiet van 6 uur bereikt. Tik om te hervatten.
 </string>
@@ -21635,6 +21641,214 @@ Diagnostische gegevens kopiëren
 </string>
     <string name="elevated_diagnostics_copied">
 Diagnose van verhoogde toegang gekopieerd naar klembord
+</string>
+
+    <!-- Background Tasks View Page -->
+    <string name="icon_settings_background_tasks">Background Tasks</string>
+    <string name="settings_section_background_tasks">
+Achtergrondtaken
+</string>
+    <string name="settings_background_tasks_title">
+Achtergrondtaken
+</string>
+    <string name="settings_background_tasks_subtitle_idle">
+Geen actieve achtergrondtaken
+</string>
+    <string name="settings_background_tasks_subtitle_active">
+%1$d actief
+</string>
+    <string name="settings_background_tasks_subtitle_paused">
+%1$d is onderbroken
+</string>
+    <string name="settings_background_tasks_subtitle_conflict">
+%1$d heeft aandacht nodig
+</string>
+    <string name="background_tasks_title">
+Achtergrondtaken
+</string>
+    <string name="background_tasks_subtitle">
+Bewaak, pauzeer, hervat en los actieve bewerkingen op
+</string>
+    <string name="background_tasks_empty_title">
+Geen achtergrondtaken
+</string>
+    <string name="background_tasks_empty_desc">
+Hier verschijnen langlopende kopieer-, verplaatsings-, verwijder-, archiveer-, download-, netwerk- en kluisbewerkingen.
+</string>
+    <string name="background_tasks_group_attention">
+Heeft aandacht nodig
+</string>
+    <string name="background_tasks_group_active">
+Actief
+</string>
+    <string name="background_tasks_group_paused">
+Gepauzeerd
+</string>
+    <string name="background_tasks_group_history">
+Geschiedenis
+</string>
+    <string name="background_tasks_pause_all">
+Pauzeer alles
+</string>
+    <string name="background_tasks_resume_all">
+Hervat alles
+</string>
+    <string name="background_tasks_cancel_all">
+Alles annuleren
+</string>
+    <string name="background_tasks_clear_history">
+Geschiedenis wissen
+</string>
+    <string name="background_tasks_action_pause">Pause</string>
+    <string name="background_tasks_action_resume">
+Cv
+</string>
+    <string name="background_tasks_action_cancel">
+Annuleren
+</string>
+    <string name="background_tasks_action_resolve">
+Oplossen
+</string>
+    <string name="background_tasks_action_retry">
+Opnieuw proberen
+</string>
+    <string name="background_tasks_action_dismiss">
+Afwijzen
+</string>
+    <string name="background_tasks_status_running">
+Rennen
+</string>
+    <string name="background_tasks_status_pausing">
+Pauzeren…
+</string>
+    <string name="background_tasks_status_paused">
+Gepauzeerd
+</string>
+    <string name="background_tasks_status_conflict">
+Conflict
+</string>
+    <string name="background_tasks_status_completed">
+Voltooid
+</string>
+    <string name="background_tasks_status_failed">
+Mislukt
+</string>
+    <string name="background_tasks_status_cancelled">
+Geannuleerd
+</string>
+    <string name="background_tasks_type_copy">
+Kopiëren
+</string>
+    <string name="background_tasks_type_move">
+Beweging
+</string>
+    <string name="background_tasks_type_delete">
+Verwijderen
+</string>
+    <string name="background_tasks_type_extract">
+Extract
+</string>
+    <string name="background_tasks_type_compress">
+Comprimeren
+</string>
+    <string name="background_tasks_type_upload">
+Uploaden
+</string>
+    <string name="background_tasks_type_download_net">
+Op afstand downloaden
+</string>
+    <string name="background_tasks_type_net_copy">
+Kopiëren op afstand
+</string>
+    <string name="background_tasks_type_net_move">
+Verplaatsing op afstand
+</string>
+    <string name="background_tasks_type_download">
+Downloaden
+</string>
+    <string name="background_tasks_type_vault_encrypt">
+Kluis versleutelen
+</string>
+    <string name="background_tasks_type_vault_decrypt">
+Kluis decoderen
+</string>
+    <string name="background_tasks_vault_redacted_title">
+Gecodeerde kluisbewerking
+</string>
+    <string name="background_tasks_vault_redacted_subtitle">
+Details verborgen terwijl Vault is vergrendeld
+</string>
+    <string name="background_tasks_items_progress">
+%1$d / %2$d artikelen
+</string>
+    <string name="background_tasks_eta">
+verwachte aankomsttijd %1$s
+</string>
+    <string name="background_tasks_cancel_title">
+Taak annuleren?
+</string>
+    <string name="background_tasks_cancel_message">
+\'%1$s\' stoppen? Gedeeltelijk geschreven items worden veilig opgeruimd.
+</string>
+    <string name="background_tasks_cancel_all_title">
+Alle taken annuleren?
+</string>
+    <string name="background_tasks_cancel_all_message">
+Alle actieve, gepauzeerde en wachtende achtergrondtaken stoppen?
+</string>
+    <string name="background_tasks_keep_running">
+Blijf rennen
+</string>
+    <string name="background_tasks_conflict_title">
+Bestandsconflict
+</string>
+    <string name="background_tasks_conflict_message">
+\'%1$s\' bestaat al op de bestemming.
+</string>
+    <string name="background_tasks_conflict_source_meta">
+Bron: %1$s
+</string>
+    <string name="background_tasks_conflict_dest_meta">
+Bestemming: %1$s
+</string>
+    <string name="background_tasks_conflict_overwrite">
+Overschrijven
+</string>
+    <string name="background_tasks_conflict_skip">
+Overslaan
+</string>
+    <string name="background_tasks_conflict_keep_both">
+Hernoem/Behoud beide
+</string>
+    <string name="background_tasks_conflict_apply_all">
+Toepassen op alle resterende conflicten in deze taak
+</string>
+    <string name="background_tasks_conflict_cancel_task">
+Taak annuleren
+</string>
+    <string name="background_tasks_notif_channel">
+Achtergrondtaken
+</string>
+    <string name="background_tasks_notif_channel_desc">
+Voortgang, conflictprompts en bedieningselementen voor bestandsbewerkingen op de achtergrond
+</string>
+    <string name="background_tasks_notif_running_summary">
+%1$d actief
+</string>
+    <string name="background_tasks_notif_paused_summary">
+%1$d is onderbroken
+</string>
+    <string name="background_tasks_notif_conflict_summary">
+%1$d wacht op conflictoplossing
+</string>
+    <string name="background_tasks_notif_conflict_title">
+Conflict — Tik om op te lossen
+</string>
+    <string name="background_tasks_notif_timeout_title">
+Achtergrondtaken onderbroken
+</string>
+    <string name="background_tasks_notif_timeout_text">
+Android heeft de uitvoering op de achtergrond onderbroken na de systeemtijdlimiet. Open Achtergrondtaken om te hervatten.
 </string>
 </resources>
 

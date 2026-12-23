@@ -18033,6 +18033,12 @@ UFM 强制执行严格的零播种。下载完成（100%）后，所有群连接
     <string name="download_notif_channel_desc">
 持续下载进度和状态更新
 </string>
+    <string name="download_notif_active_count">
+%1$d 活跃下载量
+</string>
+    <string name="download_notif_queued_suffix">
+%1$d 已排队
+</string>
     <string name="download_timeout_stopped">
 下载已暂停：Android 已达到 6 小时执行限制。点击即可恢复。
 </string>
@@ -21940,6 +21946,214 @@ APK
 </string>
     <string name="elevated_diagnostics_copied">
 提升访问诊断已复制到剪贴板
+</string>
+
+    <!-- Background Tasks View Page -->
+    <string name="icon_settings_background_tasks">Background Tasks</string>
+    <string name="settings_section_background_tasks">
+后台任务
+</string>
+    <string name="settings_background_tasks_title">
+后台任务
+</string>
+    <string name="settings_background_tasks_subtitle_idle">
+没有活动的后台任务
+</string>
+    <string name="settings_background_tasks_subtitle_active">
+%1$d 活跃
+</string>
+    <string name="settings_background_tasks_subtitle_paused">
+%1$d 已暂停
+</string>
+    <string name="settings_background_tasks_subtitle_conflict">
+%1$d需要注意
+</string>
+    <string name="background_tasks_title">
+后台任务
+</string>
+    <string name="background_tasks_subtitle">
+监视、暂停、恢复和解决活动操作
+</string>
+    <string name="background_tasks_empty_title">
+无后台任务
+</string>
+    <string name="background_tasks_empty_desc">
+长时间运行的复制、移动、删除、存档、下载、网络和保管库操作将显示在此处。
+</string>
+    <string name="background_tasks_group_attention">
+需要注意
+</string>
+    <string name="background_tasks_group_active">
+积极的
+</string>
+    <string name="background_tasks_group_paused">
+已暂停
+</string>
+    <string name="background_tasks_group_history">
+历史
+</string>
+    <string name="background_tasks_pause_all">
+全部暂停
+</string>
+    <string name="background_tasks_resume_all">
+恢复全部
+</string>
+    <string name="background_tasks_cancel_all">
+全部取消
+</string>
+    <string name="background_tasks_clear_history">
+清除历史记录
+</string>
+    <string name="background_tasks_action_pause">Pause</string>
+    <string name="background_tasks_action_resume">
+恢复
+</string>
+    <string name="background_tasks_action_cancel">
+取消
+</string>
+    <string name="background_tasks_action_resolve">
+解决
+</string>
+    <string name="background_tasks_action_retry">
+重试
+</string>
+    <string name="background_tasks_action_dismiss">
+解雇
+</string>
+    <string name="background_tasks_status_running">
+跑步
+</string>
+    <string name="background_tasks_status_pausing">
+暂停…
+</string>
+    <string name="background_tasks_status_paused">
+已暂停
+</string>
+    <string name="background_tasks_status_conflict">
+冲突
+</string>
+    <string name="background_tasks_status_completed">
+完全的
+</string>
+    <string name="background_tasks_status_failed">
+失败的
+</string>
+    <string name="background_tasks_status_cancelled">
+取消
+</string>
+    <string name="background_tasks_type_copy">
+复制
+</string>
+    <string name="background_tasks_type_move">
+移动
+</string>
+    <string name="background_tasks_type_delete">
+删除
+</string>
+    <string name="background_tasks_type_extract">
+提炼
+</string>
+    <string name="background_tasks_type_compress">
+压缩
+</string>
+    <string name="background_tasks_type_upload">
+上传
+</string>
+    <string name="background_tasks_type_download_net">
+远程下载
+</string>
+    <string name="background_tasks_type_net_copy">
+远程复制
+</string>
+    <string name="background_tasks_type_net_move">
+远程移动
+</string>
+    <string name="background_tasks_type_download">
+下载
+</string>
+    <string name="background_tasks_type_vault_encrypt">
+保险库加密
+</string>
+    <string name="background_tasks_type_vault_decrypt">
+保险库解密
+</string>
+    <string name="background_tasks_vault_redacted_title">
+加密金库操作
+</string>
+    <string name="background_tasks_vault_redacted_subtitle">
+保管库锁定时隐藏详细信息
+</string>
+    <string name="background_tasks_items_progress">
+%1$d / %2$d 项
+</string>
+    <string name="background_tasks_eta">
+预计到达时间 %1$s
+</string>
+    <string name="background_tasks_cancel_title">
+取消任务？
+</string>
+    <string name="background_tasks_cancel_message">
+停止“%1$s”？部分写入的项目将被安全清理。
+</string>
+    <string name="background_tasks_cancel_all_title">
+取消所有任务？
+</string>
+    <string name="background_tasks_cancel_all_message">
+停止所有活动的、暂停的和等待的后台任务？
+</string>
+    <string name="background_tasks_keep_running">
+继续奔跑
+</string>
+    <string name="background_tasks_conflict_title">
+文件冲突
+</string>
+    <string name="background_tasks_conflict_message">
+目的地已存在“%1$s”。
+</string>
+    <string name="background_tasks_conflict_source_meta">
+来源：%1$s
+</string>
+    <string name="background_tasks_conflict_dest_meta">
+目的地：%1$s
+</string>
+    <string name="background_tasks_conflict_overwrite">
+覆盖
+</string>
+    <string name="background_tasks_conflict_skip">
+跳过
+</string>
+    <string name="background_tasks_conflict_keep_both">
+重命名/保留两者
+</string>
+    <string name="background_tasks_conflict_apply_all">
+适用于此任务中的所有剩余冲突
+</string>
+    <string name="background_tasks_conflict_cancel_task">
+取消任务
+</string>
+    <string name="background_tasks_notif_channel">
+后台任务
+</string>
+    <string name="background_tasks_notif_channel_desc">
+后台文件操作的进度、冲突提示和控制
+</string>
+    <string name="background_tasks_notif_running_summary">
+%1$d正在运行
+</string>
+    <string name="background_tasks_notif_paused_summary">
+%1$d 已暂停
+</string>
+    <string name="background_tasks_notif_conflict_summary">
+%1$d等待冲突解决
+</string>
+    <string name="background_tasks_notif_conflict_title">
+冲突 — 点击即可解决
+</string>
+    <string name="background_tasks_notif_timeout_title">
+后台任务已暂停
+</string>
+    <string name="background_tasks_notif_timeout_text">
+Android 在系统时间限制后暂停后台执行。打开后台任务以恢复。
 </string>
 </resources>
 

@@ -5,7 +5,16 @@ All notable changes to **Ultimate File Manager Pro (FOSS Edition)** are document
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.3.6] — 2026-12-23
+## [2.3.7] — 2026-12-23
+
+### Added
+- **Unified Background Tasks View Page (`tasks/*`, `BackgroundTasksActivity`, `BackgroundTasksAdapter`, `BackgroundTaskService`, `BackgroundTaskActionReceiver`, `BackgroundTaskRegistry`, `BackgroundTaskModels`, `ArchiveTaskRunner`, `DeleteTaskRunner`, `ic_background_tasks.xml`, `SettingsActivity`, `activity_settings.xml`, `activity_settings_tv.xml`, `activity_background_tasks.xml`, `activity_background_tasks_tv.xml`, `item_background_task.xml`, `item_background_task_tv.xml`, `dialog_background_conflict.xml`, `dialog_background_cancel_confirm.xml`)**:
+  - Added a unified Background Tasks page on both Mobile and Android TV (Google Play, Amazon, and FOSS) aggregating Copy, Move, Delete, Extract, Compress, Network/Cloud/FTP/SMB transfers, HTTP/torrent downloads, and Vault encrypt/decrypt operations across Standalone, Tabbed, and Twin Window browsers.
+  - Added a new dedicated **Background Tasks** section in Settings (between Servers & Indexing and Security) with a live active/paused/attention count subtitle and a new registered vector icon (`ic_background_tasks.xml`).
+  - Implemented concurrent execution tracking with independent per-task Pause/Resume/Cancel/Retry/Dismiss controls, bulk Pause All/Resume All/Cancel All/Clear History actions, non-blocking per-task conflict resolution (`WAITING_CONFLICT` with Overwrite, Skip, Rename / Keep Both, and Apply to all), and session-scoped history.
+  - Added `BackgroundTaskService` (`dataSync` foreground service with 6-hour WakeLock/WifiLock cap and `POST_NOTIFICATIONS` denial fallback) and `BackgroundTaskActionReceiver` for unified persistent notifications with quick actions, silencing duplicate ongoing notifications from `DownloadService` and `TransferService`.
+  - Enforced Vault privacy redaction (redacting title, subtitle, destination, current item, conflict metadata, and error messages in notifications always and in UI unless unlocked) plus `FLAG_SECURE` on `BackgroundTasksActivity` and its Vault dialogs.
+  - Fixed cooperative cancellation in `ArchiveManager` (`CancellationException` rethrown instead of wrapped in `Result.failure`), routed all archive formats through progress/conflict wrappers, added outer cancellation guards in `DeleteFlowDialogHelper.deleteNetworkItemsWithRules`, `TwinWindowActivity`, `TabbedBrowserActivity`, `VaultActivity`, and `VaultBrowserActivity`, and added plain-JUnit tests (`BackgroundTaskModelsTest`, `BackgroundTaskRegistryTest`).
 
 
 ## [2.3.5] — 2026-12-21

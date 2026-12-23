@@ -466,6 +466,7 @@ class IconCustomizationActivity : AppCompatActivity() {
             IconItemData("settings_cache_copy", getString(R.string.icon_settings_cache_copy), R.drawable.ic_copy, emptyList()),
             IconItemData("settings_quick_transfer", getString(R.string.icon_settings_quick_transfer), R.drawable.ic_copy, emptyList()),
             IconItemData("settings_download_manager", getString(R.string.icon_settings_download_manager), R.drawable.ic_download, emptyList()),
+            IconItemData("settings_background_tasks", getString(R.string.icon_settings_background_tasks), R.drawable.ic_background_tasks, emptyList()),
             IconItemData("settings_network_open_cache", getString(R.string.icon_settings_network_open_cache), R.drawable.ic_cloud, emptyList()),
             IconItemData("settings_storage_indexer", getString(R.string.icon_settings_storage_indexer), R.drawable.ic_storage_internal, emptyList()),
             IconItemData("settings_root_access", getString(R.string.icon_settings_root_access), R.drawable.ic_root_storage, emptyList()),

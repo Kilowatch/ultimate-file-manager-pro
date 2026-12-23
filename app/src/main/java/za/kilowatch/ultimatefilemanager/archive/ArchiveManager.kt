@@ -301,8 +301,44 @@ object ArchiveManager {
         password: String? = null,
         format: Format = Format.ZIP,
         onProgress: (Int) -> Unit = {},
-        onArchiveProgress: ArchiveProgressListener? = null
+        onArchiveProgress: ArchiveProgressListener? = null,
+        pauseGate: za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskPauseGate? = null
     ): Result<Unit> = withContext(Dispatchers.IO) {
+        val gate = pauseGate ?: za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskPauseGate()
+        val taskId = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.register(
+            type = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskType.COMPRESS,
+            title = destFile.name,
+            destinationLabel = destFile.parent ?: "",
+            totalItems = sourceFiles.size,
+            supportsPause = false,
+            supportsResume = false,
+            pauseGate = gate
+        )
+        var hasArchiveProgressBytes = false
+        val wrappedProgress: (Int) -> Unit = { pct ->
+            if (!hasArchiveProgressBytes) {
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.updateProgress(
+                    taskId = taskId,
+                    bytesProcessed = pct.toLong().coerceIn(0L, 100L),
+                    totalBytes = 100L
+                )
+            }
+            onProgress(pct)
+        }
+        val wrappedArchiveProgress = ArchiveProgressListener { p ->
+            if (p.totalBytes > 0L) hasArchiveProgressBytes = true
+            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.updateProgress(
+                taskId = taskId,
+                currentItemName = p.currentFileName,
+                itemsProcessed = p.fileIndex,
+                totalItems = p.totalFiles,
+                bytesProcessed = if (p.totalBytes > 0L) p.bytesProcessed else null,
+                totalBytes = if (p.totalBytes > 0L) p.totalBytes else null,
+                speedBytesPerSec = p.speedBytesPerSec,
+                etaMs = p.estimatedRemainingMs
+            )
+            onArchiveProgress?.onProgress(p)
+        }
         val isDestSaf = context != null && (destFile is za.kilowatch.ultimatefilemanager.storage.SafFile ||
                         za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(destFile.absolutePath) ||
                         za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(context, destFile.absolutePath))
@@ -367,17 +403,17 @@ object ArchiveManager {
             val (totalFiles, totalBytes) = calculateTotalFilesAndBytes(effectiveSources)
 
             when (format) {
-                Format.ZIP -> compressZip(effectiveSources, effectiveDest, password, totalFiles, totalBytes, onArchiveProgress, onProgress)
-                Format.SEVEN_Z -> compress7z(effectiveSources, effectiveDest, password, totalFiles, totalBytes, onArchiveProgress, onProgress)
-                Format.TAR -> compressTarStream(effectiveSources, effectiveDest, CompressorStream.NONE, totalFiles, totalBytes, onArchiveProgress, onProgress)
-                Format.TAR_GZ -> compressTarStream(effectiveSources, effectiveDest, CompressorStream.GZIP, totalFiles, totalBytes, onArchiveProgress, onProgress)
-                Format.TAR_BZ2 -> compressTarStream(effectiveSources, effectiveDest, CompressorStream.BZIP2, totalFiles, totalBytes, onArchiveProgress, onProgress)
-                Format.TAR_XZ -> compressTarStream(effectiveSources, effectiveDest, CompressorStream.XZ, totalFiles, totalBytes, onArchiveProgress, onProgress)
-                Format.TAR_ZST -> compressTarStream(effectiveSources, effectiveDest, CompressorStream.ZSTD, totalFiles, totalBytes, onArchiveProgress, onProgress)
-                Format.GZ -> compressTarStream(effectiveSources, effectiveDest, CompressorStream.GZIP, totalFiles, totalBytes, onArchiveProgress, onProgress)
-                Format.BZ2 -> compressTarStream(effectiveSources, effectiveDest, CompressorStream.BZIP2, totalFiles, totalBytes, onArchiveProgress, onProgress)
-                Format.XZ -> compressTarStream(effectiveSources, effectiveDest, CompressorStream.XZ, totalFiles, totalBytes, onArchiveProgress, onProgress)
-                Format.ZST -> compressTarStream(effectiveSources, effectiveDest, CompressorStream.ZSTD, totalFiles, totalBytes, onArchiveProgress, onProgress)
+                Format.ZIP -> compressZip(effectiveSources, effectiveDest, password, totalFiles, totalBytes, wrappedArchiveProgress, wrappedProgress)
+                Format.SEVEN_Z -> compress7z(effectiveSources, effectiveDest, password, totalFiles, totalBytes, wrappedArchiveProgress, wrappedProgress)
+                Format.TAR -> compressTarStream(effectiveSources, effectiveDest, CompressorStream.NONE, totalFiles, totalBytes, wrappedArchiveProgress, wrappedProgress)
+                Format.TAR_GZ -> compressTarStream(effectiveSources, effectiveDest, CompressorStream.GZIP, totalFiles, totalBytes, wrappedArchiveProgress, wrappedProgress)
+                Format.TAR_BZ2 -> compressTarStream(effectiveSources, effectiveDest, CompressorStream.BZIP2, totalFiles, totalBytes, wrappedArchiveProgress, wrappedProgress)
+                Format.TAR_XZ -> compressTarStream(effectiveSources, effectiveDest, CompressorStream.XZ, totalFiles, totalBytes, wrappedArchiveProgress, wrappedProgress)
+                Format.TAR_ZST -> compressTarStream(effectiveSources, effectiveDest, CompressorStream.ZSTD, totalFiles, totalBytes, wrappedArchiveProgress, wrappedProgress)
+                Format.GZ -> compressTarStream(effectiveSources, effectiveDest, CompressorStream.GZIP, totalFiles, totalBytes, wrappedArchiveProgress, wrappedProgress)
+                Format.BZ2 -> compressTarStream(effectiveSources, effectiveDest, CompressorStream.BZIP2, totalFiles, totalBytes, wrappedArchiveProgress, wrappedProgress)
+                Format.XZ -> compressTarStream(effectiveSources, effectiveDest, CompressorStream.XZ, totalFiles, totalBytes, wrappedArchiveProgress, wrappedProgress)
+                Format.ZST -> compressTarStream(effectiveSources, effectiveDest, CompressorStream.ZSTD, totalFiles, totalBytes, wrappedArchiveProgress, wrappedProgress)
             }
 
             if (isDestSaf && tempDestFile != null && context != null) {
@@ -390,14 +426,21 @@ object ArchiveManager {
             try {
                 za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(destFile)
             } catch (_: Exception) {}
+            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCompleted(taskId)
             Result.success(Unit)
         } catch (e: OutOfMemoryError) {
+            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(taskId, "Not enough memory for compression")
             Result.failure(Exception("Not enough memory for compression", e))
         } catch (e: LinkageError) {
+            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(taskId, e.message)
             // Native codec (e.g. zstd-jni for .zst) missing on this device — fail the
             // operation instead of crashing the app with an UnsatisfiedLinkError.
             Result.failure(e)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCancelled(taskId)
+            throw e
         } catch (e: Exception) {
+            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(taskId, e.message)
             Result.failure(e)
         } finally {
             tempDestFile?.delete()
@@ -629,8 +672,67 @@ object ArchiveManager {
         password: String? = null,
         onArchiveProgress: ArchiveProgressListener? = null,
         onProgress: (Int) -> Unit = {},
-        onConflict: (suspend (file: File, isFolder: Boolean, destSizeBytes: Long, applyToAllRef: BooleanArray) -> TransferConflictHelper.ConflictAction)? = null
+        onConflict: (suspend (file: File, isFolder: Boolean, destSizeBytes: Long, applyToAllRef: BooleanArray) -> TransferConflictHelper.ConflictAction)? = null,
+        pauseGate: za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskPauseGate? = null
     ): Result<Unit> = withContext(Dispatchers.IO) {
+        val gate = pauseGate ?: za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskPauseGate()
+        val extractTaskId = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.register(
+            type = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskType.EXTRACT,
+            title = archiveFile.name,
+            destinationLabel = destDir.absolutePath,
+            totalBytes = archiveFile.length().coerceAtLeast(0L),
+            supportsPause = false,
+            supportsResume = false,
+            pauseGate = gate
+        )
+        var hasExtractProgressBytes = false
+        val wrappedExtractProgress: (Int) -> Unit = { pct ->
+            if (!hasExtractProgressBytes) {
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.updateProgress(
+                    taskId = extractTaskId,
+                    bytesProcessed = pct.toLong().coerceIn(0L, 100L),
+                    totalBytes = 100L
+                )
+            }
+            onProgress(pct)
+        }
+        val wrappedExtractArchiveProgress = ArchiveProgressListener { p ->
+            if (p.totalBytes > 0L) hasExtractProgressBytes = true
+            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.updateProgress(
+                taskId = extractTaskId,
+                currentItemName = p.currentFileName,
+                itemsProcessed = p.fileIndex,
+                totalItems = p.totalFiles,
+                bytesProcessed = if (p.totalBytes > 0L) p.bytesProcessed else null,
+                totalBytes = if (p.totalBytes > 0L) p.totalBytes else null,
+                speedBytesPerSec = p.speedBytesPerSec,
+                etaMs = p.estimatedRemainingMs
+            )
+            onArchiveProgress?.onProgress(p)
+        }
+        val origOnConflict = onConflict
+        val wrappedConflict: (suspend (file: File, isFolder: Boolean, destSizeBytes: Long, applyToAllRef: BooleanArray) -> TransferConflictHelper.ConflictAction) = { f, isDir, destSize, applyRef ->
+            if (origOnConflict != null) {
+                origOnConflict(f, isDir, destSize, applyRef)
+            } else {
+                val decision = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.awaitConflictResolution(
+                    extractTaskId,
+                    za.kilowatch.ultimatefilemanager.tasks.BackgroundConflictInfo(
+                        itemName = f.name,
+                        isFolder = isDir,
+                        destSizeBytes = if (destSize >= 0L) destSize else null,
+                        showApplyToAll = true
+                    )
+                )
+                if (decision.applyToAll && applyRef.isNotEmpty()) applyRef[0] = true
+                when (decision.action) {
+                    za.kilowatch.ultimatefilemanager.tasks.TaskConflictAction.OVERWRITE -> TransferConflictHelper.ConflictAction.OVERWRITE
+                    za.kilowatch.ultimatefilemanager.tasks.TaskConflictAction.SKIP -> TransferConflictHelper.ConflictAction.SKIP
+                    za.kilowatch.ultimatefilemanager.tasks.TaskConflictAction.KEEP_BOTH -> TransferConflictHelper.ConflictAction.KEEP_BOTH
+                    za.kilowatch.ultimatefilemanager.tasks.TaskConflictAction.CANCEL -> TransferConflictHelper.ConflictAction.CANCEL
+                }
+            }
+        }
         val isSourceSaf = archiveFile is za.kilowatch.ultimatefilemanager.storage.SafFile ||
                           za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(archiveFile.absolutePath) ||
                           za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(context, archiveFile.absolutePath)
@@ -661,18 +763,18 @@ object ArchiveManager {
 
             val name = effectiveArchive.name.lowercase()
             when {
-                name.endsWith(".tar.gz") || name.endsWith(".tgz") -> extractTarStream(effectiveArchive, effectiveDest, CompressorStream.GZIP, onArchiveProgress, onProgress, onConflict)
-                name.endsWith(".tar.bz2") || name.endsWith(".tbz2") || name.endsWith(".tbz") -> extractTarStream(effectiveArchive, effectiveDest, CompressorStream.BZIP2, onArchiveProgress, onProgress, onConflict)
-                name.endsWith(".tar.xz") || name.endsWith(".txz") -> extractTarStream(effectiveArchive, effectiveDest, CompressorStream.XZ, onArchiveProgress, onProgress, onConflict)
-                name.endsWith(".tar.zst") || name.endsWith(".tzst") -> extractTarStream(effectiveArchive, effectiveDest, CompressorStream.ZSTD, onArchiveProgress, onProgress, onConflict)
-                name.endsWith(".tar") -> extractTarStream(effectiveArchive, effectiveDest, CompressorStream.NONE, onArchiveProgress, onProgress, onConflict)
-                name.endsWith(".rar") -> extractRar(effectiveArchive, effectiveDest, password, onArchiveProgress, onProgress, onConflict)
-                name.endsWith(".gz") || name.endsWith(".svgz") -> extractSingleStreamOrTar(effectiveArchive, effectiveDest, CompressorStream.GZIP, onArchiveProgress, onProgress, onConflict)
-                name.endsWith(".bz2") -> extractSingleStreamOrTar(effectiveArchive, effectiveDest, CompressorStream.BZIP2, onArchiveProgress, onProgress, onConflict)
-                name.endsWith(".xz") -> extractSingleStreamOrTar(effectiveArchive, effectiveDest, CompressorStream.XZ, onArchiveProgress, onProgress, onConflict)
-                name.endsWith(".zst") -> extractSingleStreamOrTar(effectiveArchive, effectiveDest, CompressorStream.ZSTD, onArchiveProgress, onProgress, onConflict)
-                effectiveArchive.extension.lowercase() == "zip" -> extractZip(context, effectiveArchive, effectiveDest, password, onArchiveProgress, onProgress, onConflict)
-                effectiveArchive.extension.lowercase() == "7z" -> extract7z(context, effectiveArchive, effectiveDest, password, onArchiveProgress, onProgress, onConflict)
+                name.endsWith(".tar.gz") || name.endsWith(".tgz") -> extractTarStream(effectiveArchive, effectiveDest, CompressorStream.GZIP, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
+                name.endsWith(".tar.bz2") || name.endsWith(".tbz2") || name.endsWith(".tbz") -> extractTarStream(effectiveArchive, effectiveDest, CompressorStream.BZIP2, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
+                name.endsWith(".tar.xz") || name.endsWith(".txz") -> extractTarStream(effectiveArchive, effectiveDest, CompressorStream.XZ, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
+                name.endsWith(".tar.zst") || name.endsWith(".tzst") -> extractTarStream(effectiveArchive, effectiveDest, CompressorStream.ZSTD, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
+                name.endsWith(".tar") -> extractTarStream(effectiveArchive, effectiveDest, CompressorStream.NONE, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
+                name.endsWith(".rar") -> extractRar(effectiveArchive, effectiveDest, password, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
+                name.endsWith(".gz") || name.endsWith(".svgz") -> extractSingleStreamOrTar(effectiveArchive, effectiveDest, CompressorStream.GZIP, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
+                name.endsWith(".bz2") -> extractSingleStreamOrTar(effectiveArchive, effectiveDest, CompressorStream.BZIP2, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
+                name.endsWith(".xz") -> extractSingleStreamOrTar(effectiveArchive, effectiveDest, CompressorStream.XZ, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
+                name.endsWith(".zst") -> extractSingleStreamOrTar(effectiveArchive, effectiveDest, CompressorStream.ZSTD, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
+                effectiveArchive.extension.lowercase() == "zip" -> extractZip(context, effectiveArchive, effectiveDest, password, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
+                effectiveArchive.extension.lowercase() == "7z" -> extract7z(context, effectiveArchive, effectiveDest, password, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
                 else -> throw IllegalArgumentException(context.getString(R.string.unsupported_archive_format_extension, effectiveArchive.extension))
             }
 
@@ -697,14 +799,22 @@ object ArchiveManager {
             try {
                 za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFolderChanged(destDir.absolutePath, recursive = true)
             } catch (_: Exception) {}
+            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCompleted(extractTaskId)
             Result.success(Unit)
         } catch (e: OutOfMemoryError) {
+            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(extractTaskId, context.getString(R.string.error_not_enough_memory))
             Result.failure(Exception(context.getString(R.string.error_not_enough_memory), e))
         } catch (e: org.apache.commons.compress.MemoryLimitException) {
+            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(extractTaskId, context.getString(R.string.error_not_enough_memory))
             Result.failure(Exception(context.getString(R.string.error_not_enough_memory), e))
         } catch (e: LinkageError) {
+            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(extractTaskId, e.message)
             Result.failure(e)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCancelled(extractTaskId)
+            throw e
         } catch (e: Exception) {
+            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(extractTaskId, e.message)
             Result.failure(e)
         } finally {
             tempArchive?.delete()
@@ -2184,6 +2294,8 @@ object ArchiveManager {
                 }
             }
             res
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         } finally {

@@ -864,6 +864,15 @@ class VaultActivity : AppCompatActivity() {
         if (!exists) return
 
         scope.launch {
+            val vaultTaskId = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.register(
+                type = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskType.VAULT_ENCRYPT,
+                title = root.name,
+                destinationLabel = "Vault",
+                isVaultSensitive = true,
+                indeterminate = true,
+                supportsPause = false,
+                supportsResume = false
+            )
             val success = withContext(Dispatchers.IO) {
                 try {
                     val entryId = UUID.randomUUID().toString()
@@ -937,9 +946,14 @@ class VaultActivity : AppCompatActivity() {
                     val finalMeta = File(entryDir, META_FILE)
                     finalMeta.delete()
                     tempMeta.renameTo(finalMeta)
+                    za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCompleted(vaultTaskId)
                     true
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCancelled(vaultTaskId)
+                    throw e
                 } catch (e: Exception) {
                     if (BuildConfig.DEBUG) Log.e(TAG, "encryptFolder failed", e)
+                    za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(vaultTaskId, getString(R.string.vault_encryption_failed))
                     false
                 }
             }
@@ -1006,6 +1020,15 @@ class VaultActivity : AppCompatActivity() {
         progressBar.progress = 0
 
         scope.launch {
+            val decryptTaskId = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.register(
+                type = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskType.VAULT_DECRYPT,
+                title = entry.displayName,
+                destinationLabel = "Vault",
+                isVaultSensitive = true,
+                totalItems = entry.files.size.coerceAtLeast(1),
+                supportsPause = false,
+                supportsResume = false
+            )
             val success = withContext(Dispatchers.IO) {
                 try {
                     val entryDir = File(vaultBaseDir(), entry.id)
@@ -1046,6 +1069,11 @@ class VaultActivity : AppCompatActivity() {
                                 }
 
                                 val current = completed.incrementAndGet()
+                                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.updateProgress(
+                                    taskId = decryptTaskId,
+                                    itemsProcessed = current,
+                                    totalItems = total
+                                )
                                 val now = System.currentTimeMillis()
                                 if (now - lastProgressUpdate > 50 || current == total) {
                                     lastProgressUpdate = now
@@ -1062,9 +1090,14 @@ class VaultActivity : AppCompatActivity() {
                     try {
                         za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(originalRoot)
                     } catch (_: Exception) {}
+                    za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCompleted(decryptTaskId)
                     true
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCancelled(decryptTaskId)
+                    throw e
                 } catch (e: Exception) {
                     if (BuildConfig.DEBUG) Log.e(TAG, "decryptEntry failed", e)
+                    za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(decryptTaskId, getString(R.string.vault_decryption_failed))
                     false
                 }
             }

@@ -177,6 +177,7 @@ object NetworkPasteEngine {
                 currentDest: String,
                 destChildren: List<NetworkFile>
             ): Boolean {
+                session.checkPausePoint()
                 session.checkCancelled()
                 val itemName = source.name
                 val cleanDest = stripSharePrefix(currentDest)
@@ -471,6 +472,7 @@ object NetworkPasteEngine {
                 currentDest: String,
                 destChildren: List<NetworkFile>
             ): Boolean {
+                session.checkPausePoint()
                 session.checkCancelled()
                 val isSrcSaf = source is za.kilowatch.ultimatefilemanager.storage.SafFile ||
                     SafTreeManager.isSafPath(source.absolutePath) ||

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tvGroupHeader"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:accessibilityHeading="true"
+    android:fontFamily="sans-serif-bold"
+    android:letterSpacing="0.08"
+    android:paddingTop="14dp"
+    android:paddingBottom="6dp"
+    android:textAllCaps="true"
+    android:textColor="?attr/colorPrimary"
+    android:textSize="12sp" />

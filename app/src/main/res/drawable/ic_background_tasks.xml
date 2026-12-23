@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="?attr/colorControlNormal">
+    <!-- Layered background tasks icon: list bars + circular progress arrow -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M3,6h10v2H3V6zM3,11h7v2H3v-2zM3,16h7v2H3v-2z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M17.5,11c-2.49,0 -4.5,2.01 -4.5,4.5 0,0.47 0.08,0.92 0.21,1.35l1.55,-0.52c-0.09,-0.26 -0.14,-0.54 -0.14,-0.83 0,-1.59 1.29,-2.88 2.88,-2.88 0.85,0 1.62,0.37 2.15,0.95L18,15.22h4.2V11l-1.42,1.42C19.95,11.55 18.79,11 17.5,11z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M17.5,18.38c-0.85,0 -1.62,-0.37 -2.15,-0.95l1.65,-1.65H12.8V20l1.42,-1.42C15.05,19.45 16.21,20 17.5,20c2.49,0 4.5,-2.01 4.5,-4.5 0,-0.47 -0.08,-0.92 -0.21,-1.35l-1.55,0.52c0.09,0.26 0.14,0.54 0.14,0.83C20.38,17.09 19.09,18.38 17.5,18.38z" />
+</vector>

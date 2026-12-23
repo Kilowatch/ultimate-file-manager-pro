@@ -1639,10 +1639,35 @@ class TabbedBrowserActivity : AppCompatActivity(),
             currentTransferConnection = null
         }
 
+        val tabTaskId = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.register(
+            type = if (anyMove) {
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskType.MOVE
+            } else {
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskType.COPY
+            },
+            title = if (anyMove) getString(R.string.moving_files) else getString(R.string.copying_files_1),
+            totalItems = totalItems,
+            supportsPause = false,
+            supportsResume = false,
+            onCancel = {
+                isCancelled = true
+                runCatching { currentTransferConnection?.close() }
+                currentTransferConnection = null
+            }
+        )
+
         var speedLastBytes = 0L
         var speedLastMs = android.os.SystemClock.elapsedRealtime()
 
         val onProgress: (String, Long, Long, Int, Int) -> Unit = { fileName, copied, total, index, totalCount ->
+            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.updateProgress(
+                taskId = tabTaskId,
+                currentItemName = fileName,
+                itemsProcessed = fileCounter,
+                totalItems = totalItems,
+                bytesProcessed = if (totalItems <= 1) copied else null,
+                totalBytes = if (totalItems <= 1) total else null
+            )
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 runCatching {
@@ -2223,13 +2248,24 @@ class TabbedBrowserActivity : AppCompatActivity(),
                     } // end else !preAccess.isKnownReadOnly
                 }
             } catch (e: Exception) {
-                if (isCancelled || e is kotlinx.coroutines.CancellationException) {
+                if (e is kotlinx.coroutines.CancellationException) {
+                    isCancelled = true
+                    throw e
+                } else if (isCancelled) {
                     // user cancelled
                 } else {
                     za.kilowatch.ultimatefilemanager.util.GoRoLog.e("TabbedBrowser", "Paste failed: ${e.message}", e)
                     outcomeTracker.recordFailure(getString(R.string.action_paste), e)
                 }
+            } catch (e: Throwable) {
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(tabTaskId, e.message)
+                throw e
             } finally {
+                when {
+                    isCancelled -> za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCancelled(tabTaskId)
+                    outcomeTracker.failedCount > 0 -> za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(tabTaskId, "${outcomeTracker.failedCount} failed")
+                    else -> za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCompleted(tabTaskId)
+                }
                 withContext(Dispatchers.Main) {
                     runCatching { dialog.dismiss() }
                     updatePasteFab()

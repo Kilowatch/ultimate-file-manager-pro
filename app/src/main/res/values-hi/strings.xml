@@ -18011,6 +18011,12 @@ https://example.com/file.iso
     <string name="download_notif_channel_desc">
 चल रही डाउनलोड प्रगति और स्थिति अपडेट
 </string>
+    <string name="download_notif_active_count">
+%1$d सक्रिय डाउनलोड
+</string>
+    <string name="download_notif_queued_suffix">
+%1$d पंक्तिबद्ध
+</string>
     <string name="download_timeout_stopped">
 डाउनलोड रोके गए: एंड्रॉइड 6-घंटे की निष्पादन सीमा तक पहुंच गया। फिर से शुरू करने के लिए टैप करें.
 </string>
@@ -21918,6 +21924,214 @@ Polaroid
 </string>
     <string name="elevated_diagnostics_copied">
 एलिवेटेड एक्सेस डायग्नोस्टिक्स को क्लिपबोर्ड पर कॉपी किया गया
+</string>
+
+    <!-- Background Tasks View Page -->
+    <string name="icon_settings_background_tasks">Background Tasks</string>
+    <string name="settings_section_background_tasks">
+नेपथ्य कार्य
+</string>
+    <string name="settings_background_tasks_title">
+नेपथ्य कार्य
+</string>
+    <string name="settings_background_tasks_subtitle_idle">
+कोई सक्रिय पृष्ठभूमि कार्य नहीं
+</string>
+    <string name="settings_background_tasks_subtitle_active">
+%1$d सक्रिय
+</string>
+    <string name="settings_background_tasks_subtitle_paused">
+%1$d रोका गया
+</string>
+    <string name="settings_background_tasks_subtitle_conflict">
+%1$d ध्यान देने की जरूरत है
+</string>
+    <string name="background_tasks_title">
+नेपथ्य कार्य
+</string>
+    <string name="background_tasks_subtitle">
+सक्रिय संचालन की निगरानी करें, रोकें, फिर से शुरू करें और हल करें
+</string>
+    <string name="background_tasks_empty_title">
+कोई पृष्ठभूमि कार्य नहीं
+</string>
+    <string name="background_tasks_empty_desc">
+लंबे समय तक चलने वाली कॉपी, मूव, डिलीट, आर्काइव, डाउनलोड, नेटवर्क और वॉल्ट ऑपरेशन यहां दिखाई देंगे।
+</string>
+    <string name="background_tasks_group_attention">
+ध्यान देने की जरूरत है
+</string>
+    <string name="background_tasks_group_active">
+सक्रिय
+</string>
+    <string name="background_tasks_group_paused">
+रुका हुआ
+</string>
+    <string name="background_tasks_group_history">
+इतिहास
+</string>
+    <string name="background_tasks_pause_all">
+सभी को रोकें
+</string>
+    <string name="background_tasks_resume_all">
+सभी को फिर से शुरू करें
+</string>
+    <string name="background_tasks_cancel_all">
+सभी रद्द करें
+</string>
+    <string name="background_tasks_clear_history">
+इतिहास मिटा दें
+</string>
+    <string name="background_tasks_action_pause">Pause</string>
+    <string name="background_tasks_action_resume">
+फिर शुरू करना
+</string>
+    <string name="background_tasks_action_cancel">
+रद्द करना
+</string>
+    <string name="background_tasks_action_resolve">
+संकल्प
+</string>
+    <string name="background_tasks_action_retry">
+पुन: प्रयास करें
+</string>
+    <string name="background_tasks_action_dismiss">
+नकार देना
+</string>
+    <string name="background_tasks_status_running">
+दौड़ना
+</string>
+    <string name="background_tasks_status_pausing">
+रुक रहा है...
+</string>
+    <string name="background_tasks_status_paused">
+रुका हुआ
+</string>
+    <string name="background_tasks_status_conflict">
+टकराव
+</string>
+    <string name="background_tasks_status_completed">
+पुरा होना।
+</string>
+    <string name="background_tasks_status_failed">
+असफल
+</string>
+    <string name="background_tasks_status_cancelled">
+रद्द कर दिया गया
+</string>
+    <string name="background_tasks_type_copy">
+प्रतिलिपि
+</string>
+    <string name="background_tasks_type_move">
+कदम
+</string>
+    <string name="background_tasks_type_delete">
+मिटाना
+</string>
+    <string name="background_tasks_type_extract">
+निकालना
+</string>
+    <string name="background_tasks_type_compress">
+संकुचित करें
+</string>
+    <string name="background_tasks_type_upload">
+अपलोड करें
+</string>
+    <string name="background_tasks_type_download_net">
+रिमोट डाउनलोड
+</string>
+    <string name="background_tasks_type_net_copy">
+रिमोट कॉपी
+</string>
+    <string name="background_tasks_type_net_move">
+रिमोट मूव
+</string>
+    <string name="background_tasks_type_download">
+डाउनलोड करना
+</string>
+    <string name="background_tasks_type_vault_encrypt">
+वॉल्ट एन्क्रिप्ट
+</string>
+    <string name="background_tasks_type_vault_decrypt">
+वॉल्ट डिक्रिप्ट
+</string>
+    <string name="background_tasks_vault_redacted_title">
+एन्क्रिप्टेड वॉल्ट ऑपरेशन
+</string>
+    <string name="background_tasks_vault_redacted_subtitle">
+वॉल्ट लॉक होने पर विवरण छिपा हुआ है
+</string>
+    <string name="background_tasks_items_progress">
+%1$d / %2$d आइटम
+</string>
+    <string name="background_tasks_eta">
+ईटीए %1$s
+</string>
+    <string name="background_tasks_cancel_title">
+कार्य रद्द करें?
+</string>
+    <string name="background_tasks_cancel_message">
+\"%1$s\" रोकें? आंशिक रूप से लिखी गई वस्तुओं को सुरक्षित रूप से साफ कर दिया जाएगा।
+</string>
+    <string name="background_tasks_cancel_all_title">
+सभी कार्य रद्द करें?
+</string>
+    <string name="background_tasks_cancel_all_message">
+सभी सक्रिय, रुके हुए और प्रतीक्षारत पृष्ठभूमि कार्यों को रोकें?
+</string>
+    <string name="background_tasks_keep_running">
+भागते रहें
+</string>
+    <string name="background_tasks_conflict_title">
+फ़ाइल संघर्ष
+</string>
+    <string name="background_tasks_conflict_message">
+\"%1$s\" गंतव्य पर पहले से मौजूद है।
+</string>
+    <string name="background_tasks_conflict_source_meta">
+स्रोत: %1$s
+</string>
+    <string name="background_tasks_conflict_dest_meta">
+गंतव्य: %1$s
+</string>
+    <string name="background_tasks_conflict_overwrite">
+ओवरराइट
+</string>
+    <string name="background_tasks_conflict_skip">
+छोडना
+</string>
+    <string name="background_tasks_conflict_keep_both">
+नाम बदलें/दोनों रखें
+</string>
+    <string name="background_tasks_conflict_apply_all">
+इस कार्य में शेष सभी विवादों पर लागू करें
+</string>
+    <string name="background_tasks_conflict_cancel_task">
+कार्य रद्द करें
+</string>
+    <string name="background_tasks_notif_channel">
+नेपथ्य कार्य
+</string>
+    <string name="background_tasks_notif_channel_desc">
+पृष्ठभूमि फ़ाइल संचालन के लिए प्रगति, विरोध संकेत और नियंत्रण
+</string>
+    <string name="background_tasks_notif_running_summary">
+%1$d चल रहा है
+</string>
+    <string name="background_tasks_notif_paused_summary">
+%1$d रोका गया
+</string>
+    <string name="background_tasks_notif_conflict_summary">
+%1$d विरोध समाधान की प्रतीक्षा कर रहा है
+</string>
+    <string name="background_tasks_notif_conflict_title">
+संघर्ष - हल करने के लिए टैप करें
+</string>
+    <string name="background_tasks_notif_timeout_title">
+पृष्ठभूमि कार्य रोक दिए गए
+</string>
+    <string name="background_tasks_notif_timeout_text">
+एंड्रॉइड ने सिस्टम समय सीमा के बाद पृष्ठभूमि निष्पादन रोक दिया। फिर से शुरू करने के लिए पृष्ठभूमि कार्य खोलें।
 </string>
 </resources>
 

@@ -327,6 +327,7 @@ object LocalPasteEngine {
         val semaphore = Semaphore(defaultConcurrency)
 
         suspend fun processLocalItem(source: File, destBase: File, operation: FileClipboard.Operation) {
+            session.checkPausePoint()
             session.checkCancelled()
             val isSrcSaf = isSaf(source)
             val isSrcRoot = isRoot(source)
@@ -522,6 +523,7 @@ object LocalPasteEngine {
         }
 
         suspend fun processNetItem(source: NetworkFile, destBase: File, share: NetworkShare, operation: FileClipboard.Operation) {
+            session.checkPausePoint()
             session.checkCancelled()
             val isDestSaf = isSaf(destBase)
             val isDestRoot = isRoot(destBase)
@@ -732,6 +734,7 @@ object LocalPasteEngine {
         coroutineScope {
             for (slot in ctx.slots) {
                 for (item in slot.items) {
+                    session.checkPausePoint()
                     session.checkCancelled()
                     when (item) {
                         is FileClipboard.ClipItem.Local -> {

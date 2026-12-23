@@ -164,7 +164,7 @@ class IconPackExportActivity : AppCompatActivity() {
             "settings_file_server_tiles", "settings_hidden_files", "settings_index_indicator", "settings_flat_view",
             "settings_recycle_bin", "settings_folder_delete_rules", "settings_media_thumbnails", "settings_video_thumbnail_time",
             "settings_network_thumbnails", "settings_cache_copy", "settings_quick_transfer",
-            "settings_download_manager", "settings_network_open_cache", "settings_storage_indexer",
+            "settings_download_manager", "settings_background_tasks", "settings_network_open_cache", "settings_storage_indexer",
             "settings_root_access", "settings_analytics", "settings_tip_jar_popup"
         )
         if (!isTv) {

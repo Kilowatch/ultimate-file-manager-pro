@@ -18034,6 +18034,12 @@ UFM забезпечує суворе нульове заповнення. У м
     <string name="download_notif_channel_desc">
 Постійний прогрес завантаження та оновлення статусу
 </string>
+    <string name="download_notif_active_count">
+%1$d Активні завантаження
+</string>
+    <string name="download_notif_queued_suffix">
+%1$d у черзі
+</string>
     <string name="download_timeout_stopped">
 Завантаження призупинено: досягнуто 6-годинного ліміту роботи Android. Торкніться, щоб відновити.
 </string>
@@ -21941,6 +21947,214 @@ APK
 </string>
     <string name="elevated_diagnostics_copied">
 Діагностику підвищеного доступу скопійовано в буфер обміну
+</string>
+
+    <!-- Background Tasks View Page -->
+    <string name="icon_settings_background_tasks">Background Tasks</string>
+    <string name="settings_section_background_tasks">
+Фонові завдання
+</string>
+    <string name="settings_background_tasks_title">
+Фонові завдання
+</string>
+    <string name="settings_background_tasks_subtitle_idle">
+Немає активних фонових завдань
+</string>
+    <string name="settings_background_tasks_subtitle_active">
+%1$d активні
+</string>
+    <string name="settings_background_tasks_subtitle_paused">
+%1$d призупинено
+</string>
+    <string name="settings_background_tasks_subtitle_conflict">
+%1$d потребують уваги
+</string>
+    <string name="background_tasks_title">
+Фонові завдання
+</string>
+    <string name="background_tasks_subtitle">
+Моніторинг, призупинення, відновлення та вирішення активних операцій
+</string>
+    <string name="background_tasks_empty_title">
+Немає фонових завдань
+</string>
+    <string name="background_tasks_empty_desc">
+Тут відображатимуться довгострокові операції копіювання, переміщення, видалення, архівування, завантаження, мережі та сховища.
+</string>
+    <string name="background_tasks_group_attention">
+Потребує уваги
+</string>
+    <string name="background_tasks_group_active">
+Активний
+</string>
+    <string name="background_tasks_group_paused">
+Призупинено
+</string>
+    <string name="background_tasks_group_history">
+історія
+</string>
+    <string name="background_tasks_pause_all">
+Призупинити все
+</string>
+    <string name="background_tasks_resume_all">
+Відновити всі
+</string>
+    <string name="background_tasks_cancel_all">
+Скасувати все
+</string>
+    <string name="background_tasks_clear_history">
+Очистити історію
+</string>
+    <string name="background_tasks_action_pause">Pause</string>
+    <string name="background_tasks_action_resume">
+Резюме
+</string>
+    <string name="background_tasks_action_cancel">
+Скасувати
+</string>
+    <string name="background_tasks_action_resolve">
+Розв\'язати
+</string>
+    <string name="background_tasks_action_retry">
+Повторіть спробу
+</string>
+    <string name="background_tasks_action_dismiss">
+Відхилити
+</string>
+    <string name="background_tasks_status_running">
+Біг
+</string>
+    <string name="background_tasks_status_pausing">
+Призупинення…
+</string>
+    <string name="background_tasks_status_paused">
+Призупинено
+</string>
+    <string name="background_tasks_status_conflict">
+Конфлікт
+</string>
+    <string name="background_tasks_status_completed">
+Виконано
+</string>
+    <string name="background_tasks_status_failed">
+Не вдалося
+</string>
+    <string name="background_tasks_status_cancelled">
+Скасовано
+</string>
+    <string name="background_tasks_type_copy">
+Копія
+</string>
+    <string name="background_tasks_type_move">
+рухатися
+</string>
+    <string name="background_tasks_type_delete">
+Видалити
+</string>
+    <string name="background_tasks_type_extract">
+Екстракт
+</string>
+    <string name="background_tasks_type_compress">
+Компрес
+</string>
+    <string name="background_tasks_type_upload">
+Завантажити
+</string>
+    <string name="background_tasks_type_download_net">
+Віддалене завантаження
+</string>
+    <string name="background_tasks_type_net_copy">
+Віддалене копіювання
+</string>
+    <string name="background_tasks_type_net_move">
+Дистанційне переміщення
+</string>
+    <string name="background_tasks_type_download">
+Завантажити
+</string>
+    <string name="background_tasks_type_vault_encrypt">
+Шифрування сховища
+</string>
+    <string name="background_tasks_type_vault_decrypt">
+Розшифровка сховища
+</string>
+    <string name="background_tasks_vault_redacted_title">
+Операція із зашифрованим сховищем
+</string>
+    <string name="background_tasks_vault_redacted_subtitle">
+Деталі приховані, поки Сховище заблоковано
+</string>
+    <string name="background_tasks_items_progress">
+%1$d / %2$d елементів
+</string>
+    <string name="background_tasks_eta">
+Приблизний час прибуття %1$s
+</string>
+    <string name="background_tasks_cancel_title">
+Скасувати завдання?
+</string>
+    <string name="background_tasks_cancel_message">
+Зупинити \"%1$s\"? Частково написані елементи будуть безпечно очищені.
+</string>
+    <string name="background_tasks_cancel_all_title">
+Скасувати всі завдання?
+</string>
+    <string name="background_tasks_cancel_all_message">
+Зупинити всі активні, призупинені та очікувані фонові завдання?
+</string>
+    <string name="background_tasks_keep_running">
+Продовжуйте бігати
+</string>
+    <string name="background_tasks_conflict_title">
+Конфлікт файлів
+</string>
+    <string name="background_tasks_conflict_message">
+\"%1$s\" уже існує на місці призначення.
+</string>
+    <string name="background_tasks_conflict_source_meta">
+Джерело: %1$s
+</string>
+    <string name="background_tasks_conflict_dest_meta">
+Пункт призначення: %1$s
+</string>
+    <string name="background_tasks_conflict_overwrite">
+Перезаписати
+</string>
+    <string name="background_tasks_conflict_skip">
+Пропустити
+</string>
+    <string name="background_tasks_conflict_keep_both">
+Перейменувати / зберегти обидва
+</string>
+    <string name="background_tasks_conflict_apply_all">
+Застосувати до всіх решти конфліктів у цьому завданні
+</string>
+    <string name="background_tasks_conflict_cancel_task">
+Скасувати завдання
+</string>
+    <string name="background_tasks_notif_channel">
+Фонові завдання
+</string>
+    <string name="background_tasks_notif_channel_desc">
+Перебіг, підказки про конфлікти та елементи керування фоновими операціями з файлами
+</string>
+    <string name="background_tasks_notif_running_summary">
+%1$d працює
+</string>
+    <string name="background_tasks_notif_paused_summary">
+%1$d призупинено
+</string>
+    <string name="background_tasks_notif_conflict_summary">
+%1$d очікує вирішення конфлікту
+</string>
+    <string name="background_tasks_notif_conflict_title">
+Конфлікт — торкніться, щоб вирішити
+</string>
+    <string name="background_tasks_notif_timeout_title">
+Фонові завдання призупинено
+</string>
+    <string name="background_tasks_notif_timeout_text">
+Android призупинив фонове виконання після системного ліміту часу. Щоб відновити, відкрийте фонові завдання.
 </string>
 </resources>
 

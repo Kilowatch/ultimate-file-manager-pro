@@ -18034,6 +18034,12 @@ Wi-Fi 대기 중
     <string name="download_notif_channel_desc">
 지속적인 다운로드 진행 및 상태 업데이트
 </string>
+    <string name="download_notif_active_count">
+%1$d 활성 다운로드
+</string>
+    <string name="download_notif_queued_suffix">
+%1$d 대기 중
+</string>
     <string name="download_timeout_stopped">
 다운로드 일시중지됨: Android 6시간 실행 제한에 도달했습니다. 재개하려면 탭하세요.
 </string>
@@ -21941,6 +21947,214 @@ OS/ROM에 의해 액세스가 제한됨
 </string>
     <string name="elevated_diagnostics_copied">
 높은 액세스 진단이 클립보드에 복사되었습니다.
+</string>
+
+    <!-- Background Tasks View Page -->
+    <string name="icon_settings_background_tasks">Background Tasks</string>
+    <string name="settings_section_background_tasks">
+백그라운드 작업
+</string>
+    <string name="settings_background_tasks_title">
+백그라운드 작업
+</string>
+    <string name="settings_background_tasks_subtitle_idle">
+활성 백그라운드 작업 없음
+</string>
+    <string name="settings_background_tasks_subtitle_active">
+%1$d 활성
+</string>
+    <string name="settings_background_tasks_subtitle_paused">
+%1$d 일시중지됨
+</string>
+    <string name="settings_background_tasks_subtitle_conflict">
+%1$d 주의가 필요함
+</string>
+    <string name="background_tasks_title">
+백그라운드 작업
+</string>
+    <string name="background_tasks_subtitle">
+활성 작업 모니터링, 일시 중지, 재개 및 해결
+</string>
+    <string name="background_tasks_empty_title">
+백그라운드 작업 없음
+</string>
+    <string name="background_tasks_empty_desc">
+장기 실행 복사, 이동, 삭제, 보관, 다운로드, 네트워크 및 보관 작업이 여기에 표시됩니다.
+</string>
+    <string name="background_tasks_group_attention">
+주의가 필요함
+</string>
+    <string name="background_tasks_group_active">
+활동적인
+</string>
+    <string name="background_tasks_group_paused">
+일시중지됨
+</string>
+    <string name="background_tasks_group_history">
+역사
+</string>
+    <string name="background_tasks_pause_all">
+모두 일시중지
+</string>
+    <string name="background_tasks_resume_all">
+모두 재개
+</string>
+    <string name="background_tasks_cancel_all">
+모두 취소
+</string>
+    <string name="background_tasks_clear_history">
+기록 지우기
+</string>
+    <string name="background_tasks_action_pause">Pause</string>
+    <string name="background_tasks_action_resume">
+재개하다
+</string>
+    <string name="background_tasks_action_cancel">
+취소
+</string>
+    <string name="background_tasks_action_resolve">
+해결하다
+</string>
+    <string name="background_tasks_action_retry">
+다시 해 보다
+</string>
+    <string name="background_tasks_action_dismiss">
+해고하다
+</string>
+    <string name="background_tasks_status_running">
+달리기
+</string>
+    <string name="background_tasks_status_pausing">
+일시중지 중…
+</string>
+    <string name="background_tasks_status_paused">
+일시중지됨
+</string>
+    <string name="background_tasks_status_conflict">
+갈등
+</string>
+    <string name="background_tasks_status_completed">
+완전한
+</string>
+    <string name="background_tasks_status_failed">
+실패한
+</string>
+    <string name="background_tasks_status_cancelled">
+취소
+</string>
+    <string name="background_tasks_type_copy">
+복사
+</string>
+    <string name="background_tasks_type_move">
+이동하다
+</string>
+    <string name="background_tasks_type_delete">
+삭제
+</string>
+    <string name="background_tasks_type_extract">
+발췌
+</string>
+    <string name="background_tasks_type_compress">
+압박 붕대
+</string>
+    <string name="background_tasks_type_upload">
+업로드
+</string>
+    <string name="background_tasks_type_download_net">
+원격 다운로드
+</string>
+    <string name="background_tasks_type_net_copy">
+원격 복사
+</string>
+    <string name="background_tasks_type_net_move">
+원격 이동
+</string>
+    <string name="background_tasks_type_download">
+다운로드
+</string>
+    <string name="background_tasks_type_vault_encrypt">
+볼트 암호화
+</string>
+    <string name="background_tasks_type_vault_decrypt">
+볼트 암호 해독
+</string>
+    <string name="background_tasks_vault_redacted_title">
+암호화된 볼트 작업
+</string>
+    <string name="background_tasks_vault_redacted_subtitle">
+Vault가 잠겨 있는 동안 세부정보가 숨겨졌습니다.
+</string>
+    <string name="background_tasks_items_progress">
+%1$d / %2$d 항목
+</string>
+    <string name="background_tasks_eta">
+도착 예정 시간 %1$s
+</string>
+    <string name="background_tasks_cancel_title">
+작업을 취소하시겠습니까?
+</string>
+    <string name="background_tasks_cancel_message">
+\"%1$s\"을(를) 중지하시겠습니까? 부분적으로 작성된 항목은 안전하게 정리됩니다.
+</string>
+    <string name="background_tasks_cancel_all_title">
+모든 작업을 취소하시겠습니까?
+</string>
+    <string name="background_tasks_cancel_all_message">
+활성, 일시중지 및 대기 중인 모든 백그라운드 작업을 중지하시겠습니까?
+</string>
+    <string name="background_tasks_keep_running">
+계속 달리다
+</string>
+    <string name="background_tasks_conflict_title">
+파일 충돌
+</string>
+    <string name="background_tasks_conflict_message">
+\'%1$s\'이(가) 목적지에 이미 존재합니다.
+</string>
+    <string name="background_tasks_conflict_source_meta">
+출처: %1$s
+</string>
+    <string name="background_tasks_conflict_dest_meta">
+목적지: %1$s
+</string>
+    <string name="background_tasks_conflict_overwrite">
+덮어쓰기
+</string>
+    <string name="background_tasks_conflict_skip">
+건너뛰다
+</string>
+    <string name="background_tasks_conflict_keep_both">
+이름 바꾸기 / 둘 다 유지
+</string>
+    <string name="background_tasks_conflict_apply_all">
+이 작업의 나머지 모든 충돌에 적용
+</string>
+    <string name="background_tasks_conflict_cancel_task">
+작업 취소
+</string>
+    <string name="background_tasks_notif_channel">
+백그라운드 작업
+</string>
+    <string name="background_tasks_notif_channel_desc">
+배경 파일 작업에 대한 진행률, 충돌 프롬프트 및 제어
+</string>
+    <string name="background_tasks_notif_running_summary">
+%1$d 실행 중
+</string>
+    <string name="background_tasks_notif_paused_summary">
+%1$d 일시중지됨
+</string>
+    <string name="background_tasks_notif_conflict_summary">
+%1$d 충돌 해결을 기다리는 중
+</string>
+    <string name="background_tasks_notif_conflict_title">
+충돌 — 해결하려면 탭하세요.
+</string>
+    <string name="background_tasks_notif_timeout_title">
+백그라운드 작업이 일시중지됨
+</string>
+    <string name="background_tasks_notif_timeout_text">
+Android가 시스템 시간 제한 이후 백그라운드 실행을 일시중지했습니다. 재개하려면 백그라운드 작업을 여세요.
 </string>
 </resources>
 

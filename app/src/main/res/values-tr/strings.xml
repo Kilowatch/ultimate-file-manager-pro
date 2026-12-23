@@ -18034,6 +18034,12 @@ Hata
     <string name="download_notif_channel_desc">
 Devam eden indirme ilerlemesi ve durum güncellemeleri
 </string>
+    <string name="download_notif_active_count">
+%1$d Etkin İndirmeler
+</string>
+    <string name="download_notif_queued_suffix">
+%1$d sıraya alındı
+</string>
     <string name="download_timeout_stopped">
 İndirmeler duraklatıldı: Android 6 saatlik yürütme sınırına ulaşıldı. Devam etmek için dokunun.
 </string>
@@ -21941,6 +21947,214 @@ Tanılamayı Kopyala
 </string>
     <string name="elevated_diagnostics_copied">
 Yükseltilmiş erişim teşhisi panoya kopyalandı
+</string>
+
+    <!-- Background Tasks View Page -->
+    <string name="icon_settings_background_tasks">Background Tasks</string>
+    <string name="settings_section_background_tasks">
+Arka Plan Görevleri
+</string>
+    <string name="settings_background_tasks_title">
+Arka Plan Görevleri
+</string>
+    <string name="settings_background_tasks_subtitle_idle">
+Aktif arka plan görevi yok
+</string>
+    <string name="settings_background_tasks_subtitle_active">
+%1$d aktif
+</string>
+    <string name="settings_background_tasks_subtitle_paused">
+%1$d duraklatıldı
+</string>
+    <string name="settings_background_tasks_subtitle_conflict">
+%1$d ile ilgilenilmesi gerekiyor
+</string>
+    <string name="background_tasks_title">
+Arka Plan Görevleri
+</string>
+    <string name="background_tasks_subtitle">
+Etkin işlemleri izleyin, duraklatın, sürdürün ve çözümleyin
+</string>
+    <string name="background_tasks_empty_title">
+Arka Plan Görevi Yok
+</string>
+    <string name="background_tasks_empty_desc">
+Uzun süren kopyalama, taşıma, silme, arşivleme, indirme, ağ ve kasa işlemleri burada görünecektir.
+</string>
+    <string name="background_tasks_group_attention">
+Dikkat Gerekiyor
+</string>
+    <string name="background_tasks_group_active">
+Aktif
+</string>
+    <string name="background_tasks_group_paused">
+Duraklatıldı
+</string>
+    <string name="background_tasks_group_history">
+Tarih
+</string>
+    <string name="background_tasks_pause_all">
+Tümünü Duraklat
+</string>
+    <string name="background_tasks_resume_all">
+Tümünü Sürdür
+</string>
+    <string name="background_tasks_cancel_all">
+Tümünü İptal Et
+</string>
+    <string name="background_tasks_clear_history">
+Geçmişi Temizle
+</string>
+    <string name="background_tasks_action_pause">Pause</string>
+    <string name="background_tasks_action_resume">
+Sürdürmek
+</string>
+    <string name="background_tasks_action_cancel">
+İptal etmek
+</string>
+    <string name="background_tasks_action_resolve">
+Çöz
+</string>
+    <string name="background_tasks_action_retry">
+Yeniden dene
+</string>
+    <string name="background_tasks_action_dismiss">
+Azletmek
+</string>
+    <string name="background_tasks_status_running">
+Koşma
+</string>
+    <string name="background_tasks_status_pausing">
+Duraklatılıyor…
+</string>
+    <string name="background_tasks_status_paused">
+Duraklatıldı
+</string>
+    <string name="background_tasks_status_conflict">
+Anlaşmazlık
+</string>
+    <string name="background_tasks_status_completed">
+Tamamlanmış
+</string>
+    <string name="background_tasks_status_failed">
+Arızalı
+</string>
+    <string name="background_tasks_status_cancelled">
+İptal edildi
+</string>
+    <string name="background_tasks_type_copy">
+Kopyala
+</string>
+    <string name="background_tasks_type_move">
+Taşınmak
+</string>
+    <string name="background_tasks_type_delete">
+Silmek
+</string>
+    <string name="background_tasks_type_extract">
+Çıkarmak
+</string>
+    <string name="background_tasks_type_compress">
+Kompres
+</string>
+    <string name="background_tasks_type_upload">
+Yüklemek
+</string>
+    <string name="background_tasks_type_download_net">
+Uzaktan İndirme
+</string>
+    <string name="background_tasks_type_net_copy">
+Uzaktan Kopyalama
+</string>
+    <string name="background_tasks_type_net_move">
+Uzaktan Taşıma
+</string>
+    <string name="background_tasks_type_download">
+İndirmek
+</string>
+    <string name="background_tasks_type_vault_encrypt">
+Kasa Şifreleme
+</string>
+    <string name="background_tasks_type_vault_decrypt">
+Kasa Şifresini Çözme
+</string>
+    <string name="background_tasks_vault_redacted_title">
+Şifreli Kasa Operasyonu
+</string>
+    <string name="background_tasks_vault_redacted_subtitle">
+Apps Kasası kilitliyken ayrıntılar gizlenir
+</string>
+    <string name="background_tasks_items_progress">
+%1$d / %2$d öğe
+</string>
+    <string name="background_tasks_eta">
+ETA %1$s
+</string>
+    <string name="background_tasks_cancel_title">
+Görev İptal Edilsin mi?
+</string>
+    <string name="background_tasks_cancel_message">
+Stop \"%1$s\"? Kısmen yazılı öğeler güvenli bir şekilde temizlenecektir.
+</string>
+    <string name="background_tasks_cancel_all_title">
+Tüm Görevler İptal Edilsin mi?
+</string>
+    <string name="background_tasks_cancel_all_message">
+Tüm etkin, duraklatılmış ve bekleyen arka plan görevleri durdurulsun mu?
+</string>
+    <string name="background_tasks_keep_running">
+Koşmaya Devam Et
+</string>
+    <string name="background_tasks_conflict_title">
+Dosya Çakışması
+</string>
+    <string name="background_tasks_conflict_message">
+Hedefte \"%1$s\" zaten mevcut.
+</string>
+    <string name="background_tasks_conflict_source_meta">
+Kaynak: %1$s
+</string>
+    <string name="background_tasks_conflict_dest_meta">
+Hedef: %1$s
+</string>
+    <string name="background_tasks_conflict_overwrite">
+Üzerine yaz
+</string>
+    <string name="background_tasks_conflict_skip">
+Atlamak
+</string>
+    <string name="background_tasks_conflict_keep_both">
+Her İkisini Yeniden Adlandır / Sakla
+</string>
+    <string name="background_tasks_conflict_apply_all">
+Bu görevdeki kalan tüm çakışmalara uygula
+</string>
+    <string name="background_tasks_conflict_cancel_task">
+Görevi İptal Et
+</string>
+    <string name="background_tasks_notif_channel">
+Arka Plan Görevleri
+</string>
+    <string name="background_tasks_notif_channel_desc">
+Arka plandaki dosya işlemlerine ilişkin ilerleme, çakışma istemleri ve kontroller
+</string>
+    <string name="background_tasks_notif_running_summary">
+%1$d çalışıyor
+</string>
+    <string name="background_tasks_notif_paused_summary">
+%1$d duraklatıldı
+</string>
+    <string name="background_tasks_notif_conflict_summary">
+%1$d anlaşmazlığın çözümünü bekliyor
+</string>
+    <string name="background_tasks_notif_conflict_title">
+Çatışma — Çözmek için dokunun
+</string>
+    <string name="background_tasks_notif_timeout_title">
+Arka plan görevleri duraklatıldı
+</string>
+    <string name="background_tasks_notif_timeout_text">
+Android, sistem zaman sınırından sonra arka planda yürütmeyi duraklattı. Devam etmek için Arka Plan Görevleri\'ni açın.
 </string>
 </resources>
 

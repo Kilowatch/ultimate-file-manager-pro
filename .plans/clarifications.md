@@ -1,38 +1,41 @@
-# Clarifications: Reliable Protected Directory Listing Under Elevated Access
+# Clarifications: Background Tasks View Page
 
 ## Status
 Answers received — ready for /tasks
 
 ## Questions and Answers
 
+### Notifications & Services
+**Q1.** How should persistent notifications behave for Downloads vs. other background tasks?
+**A:** One unified ongoing notification via `BackgroundTaskService` (keep `TransferService` for external streaming keep-alive only; silence `DownloadService`'s duplicate ongoing notification while `BackgroundTaskService` is active).
+
+### UI and Layout
+**Q2.** When starting Copy, Move, Extract, or Compress inside the browser, should the existing in-app progress dialog still show?
+**A:** Keep existing in-app progress dialogs with a **"Run in Background"** button that detaches them cleanly while the task continues running in `BackgroundTasksActivity`.
+
 ### Business Logic and Edge Cases
-**Q1.** How should mount-prefix probing choose between candidate storage views for `Android/data` and `Android/obb`?
-**A:** (Recommended) Score all mount candidates once per session/user and cache the one with the highest entry count (guarantees the fullest view).
+**Q3.** Where should file conflict resolution dialogs appear when a conflict occurs?
+**A:** Show the conflict dialog immediately if the user is on the launching browser or `BackgroundTasksActivity`; otherwise pause the task in **`Waiting for Conflict`** with a notification action that opens directly into resolution.
 
-### UI and Layout / Error Handling
-**Q2.** When a protected folder hits `PermissionDenied` under active elevated access, how should the UI present it?
-**A:** (Recommended) Show only the inline error/restriction state inside the browser (no interrupting popup dialog on top of it).
+**Q4.** What should **Retry** do on a failed Copy, Move, Extract, or Compress task?
+**A:** Track and retry only failed items when available; otherwise re-run the operation cleanly without overwriting already-completed items.
 
-### Data and State / Diagnostics
-**Q3.** What details should the "Copy Diagnostics" report include?
-**A:** (Recommended) Match the existing Root diagnostics format: backend name, reason, exit code, working path, device model/Android version, and short stderr snippet.
+### Security & Privacy (Vault)
+**Q5.** How should Vault task details be displayed inside `BackgroundTasksActivity` vs. system notifications?
+**A:** Redact Vault names/paths in system notifications always, **and** also redact them inside `BackgroundTasksActivity` (e.g., `"Encrypted Vault"`) unless the Vault is currently unlocked.
 
-### UI and Layout / Recovery Actions
-**Q4.** Which action buttons should appear on the inline elevated-access error/restriction state?
-**A:** (Recommended) Both buttons reuse existing `layoutProtectedPrompt` actions (Retry / Manage Elevated Access + Copy Diagnostics); also offer SAF grant only when Android < 14 and picker is available.
+### Navigation, Entry Points & Icon Registration
+**Q6.** Where should the new **Background Tasks** section sit in Settings, and what icon should it use?
+**A:** Place the new **Background Tasks** section right after **Servers & Indexing** (immediately before **Security**) and **create a new vector icon** (`res/drawable/ic_background_tasks.xml`) registered across the icon-customization files per `CLAUDE.md`.
 
 ## Spec / Plan Impact
-- **spec.md:** Fully aligned — no changes required.
-- **plan.md:** Two minor refinements confirmed:
-  1. Remove the `>= 10` early-exit heuristic in `resolvePrimaryPrefix` / `resolveSdPrefix` and instead score all candidate mounts once per session/user, caching the candidate with the highest entry count.
-  2. Remove the automatic `showRomRestrictedProtectedDialog(...)` popup call from the `ShizukuListResult.PermissionDenied` branch in `FileBrowserActivity.kt` and `FileBrowserFragment.kt` so only the inline `layoutProtectedPrompt` error/restriction state is shown.
+- **`plan.md` updated** to reflect:
+  1. New vector icon `app/src/main/res/drawable/ic_background_tasks.xml` + full registration across `IconCustomizationManager`, `IconCustomizationActivity`, `SettingsActivity`, `ToolbarIconsActivity`, `IconPackExportActivity`, `ToolbarIconsPreferenceManager`, and `strings.xml`.
+  2. Vault redaction rule tightened: redact Vault names/paths in both system notifications **and** `BackgroundTasksActivity` unless unlocked.
+  3. Foreground vs. background conflict routing explicitly specified (show immediately on launching browser or `BackgroundTasksActivity`; otherwise pause as `WAITING_CONFLICT`).
+  4. `DownloadService` duplicate ongoing notification silenced while `BackgroundTaskService` owns the unified summary notification.
+  5. Retry semantics specified (retry failed items when tracked; otherwise re-run skipping already-completed items).
+- **`spec.md`**: No breaking requirement changes; all answers refine existing FRs.
 
 ## Confirmed — Ready for /tasks
-All questions are answered and plan refinements have been applied to `.plans/plan.md`.
-
-### Additional Requirement — Multi-Strategy ADB Fallbacks & Diagnostic Commands
-**Q5.** Ensure we try all legitimate ADB shell (`uid=2000`) commands/mount views possible to gain access to `Android/data` and `Android/obb`, and include useful ADB verification commands in diagnostics.
-**A:** Added to `.plans/plan.md`:
-- Expanded mount candidate scoring to include `/mnt/runtime/read/emulated/$userId`, `/storage/emulated/$userId`, and dynamic `/proc/mounts` matches (`emulated/$userId`, `fuse`, `sdcardfs`, `esdfs`), plus equivalent SD/USB candidates.
-- Multi-strategy listing fallback chain in `listFilesDetailed`: `stat -L -c` / `stat -c` → `ls -1Ap` → `find -mindepth 1 -maxdepth 1` → `toybox ls -1Ap`, plus alternate-mount retry on failure or empty `Android/data` / `Android/obb` root.
-- Include ready-to-run ADB diagnostic/verification commands in `buildDiagnosticReport(...)`.
+All clarification questions are answered and reflected in `.plans/plan.md`. No open questions remain before `/tasks`.

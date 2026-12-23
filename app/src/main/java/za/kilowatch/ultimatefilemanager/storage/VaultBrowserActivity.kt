@@ -109,6 +109,15 @@ class VaultBrowserActivity : AppCompatActivity() {
         dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
 
         scope.launch {
+            val mirrorTaskId = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.register(
+                type = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskType.VAULT_DECRYPT,
+                title = entry.displayName,
+                destinationLabel = "Vault",
+                isVaultSensitive = true,
+                totalItems = entry.files.size.coerceAtLeast(1),
+                supportsPause = false,
+                supportsResume = false
+            )
             val success = withContext(Dispatchers.IO) {
                 try {
                     mirrorDir.mkdirs()
@@ -151,6 +160,9 @@ class VaultBrowserActivity : AppCompatActivity() {
                         }.awaitAll()
                     }
                     true
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCancelled(mirrorTaskId)
+                    throw e
                 } catch (e: Exception) {
                     if (BuildConfig.DEBUG) Log.e(TAG, "Decryption failed", e)
                     false
@@ -159,10 +171,12 @@ class VaultBrowserActivity : AppCompatActivity() {
 
             dialog.dismiss()
             if (!success) {
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(mirrorTaskId, getString(R.string.vault_decryption_failed))
                 Toast.makeText(this@VaultBrowserActivity, getString(R.string.vault_decryption_failed), Toast.LENGTH_SHORT).show()
                 finish()
                 return@launch
             }
+            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCompleted(mirrorTaskId)
 
             val intent = Intent(this@VaultBrowserActivity, FileBrowserActivity::class.java).apply {
                 putExtra(FileBrowserActivity.EXTRA_MOUNT_PATH, mirrorDir.absolutePath)
@@ -185,6 +199,15 @@ class VaultBrowserActivity : AppCompatActivity() {
         dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
 
         scope.launch {
+            val reEncryptTaskId = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.register(
+                type = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskType.VAULT_ENCRYPT,
+                title = entry.displayName,
+                destinationLabel = "Vault",
+                isVaultSensitive = true,
+                indeterminate = true,
+                supportsPause = false,
+                supportsResume = false
+            )
             val success = withContext(Dispatchers.IO) {
                 try {
                     // Filter out system files and hidden files
@@ -273,6 +296,9 @@ class VaultBrowserActivity : AppCompatActivity() {
                     // SEC-§8.12: Cleanly wipe mirror directory so decrypted content never persists at rest
                     mirrorDir.deleteRecursively()
                     true
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCancelled(reEncryptTaskId)
+                    throw e
                 } catch (e: Exception) {
                     if (BuildConfig.DEBUG) Log.e(TAG, "Re-encryption failed", e)
                     false
@@ -281,7 +307,10 @@ class VaultBrowserActivity : AppCompatActivity() {
 
             dialog.dismiss()
             if (!success) {
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(reEncryptTaskId, getString(R.string.vault_encryption_failed))
                 Toast.makeText(this@VaultBrowserActivity, getString(R.string.vault_encryption_failed), Toast.LENGTH_SHORT).show()
+            } else {
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCompleted(reEncryptTaskId)
             }
             finish()
         }

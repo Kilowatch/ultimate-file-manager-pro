@@ -18034,6 +18034,12 @@ Unduh Transfer Manajer
     <string name="download_notif_channel_desc">
 Ongoing download progress and status updates
 </string>
+    <string name="download_notif_active_count">
+%1$d Unduhan Aktif
+</string>
+    <string name="download_notif_queued_suffix">
+%1$d mengantri
+</string>
     <string name="download_timeout_stopped">
 Downloads paused: Android 6-hour execution limit reached. Tap to resume.
 </string>
@@ -21941,6 +21947,214 @@ Salin Diagnostik
 </string>
     <string name="elevated_diagnostics_copied">
 Diagnostik akses yang ditingkatkan disalin ke papan klip
+</string>
+
+    <!-- Background Tasks View Page -->
+    <string name="icon_settings_background_tasks">Background Tasks</string>
+    <string name="settings_section_background_tasks">
+Tugas Latar Belakang
+</string>
+    <string name="settings_background_tasks_title">
+Tugas Latar Belakang
+</string>
+    <string name="settings_background_tasks_subtitle_idle">
+Tidak ada tugas latar belakang yang aktif
+</string>
+    <string name="settings_background_tasks_subtitle_active">
+%1$d aktif
+</string>
+    <string name="settings_background_tasks_subtitle_paused">
+%1$d dijeda
+</string>
+    <string name="settings_background_tasks_subtitle_conflict">
+%1$d perlu perhatian
+</string>
+    <string name="background_tasks_title">
+Tugas Latar Belakang
+</string>
+    <string name="background_tasks_subtitle">
+Pantau, jeda, lanjutkan, dan selesaikan operasi aktif
+</string>
+    <string name="background_tasks_empty_title">
+Tidak Ada Tugas Latar Belakang
+</string>
+    <string name="background_tasks_empty_desc">
+Operasi penyalinan, pemindahan, penghapusan, pengarsipan, pengunduhan, jaringan, dan brankas yang berjalan lama akan muncul di sini.
+</string>
+    <string name="background_tasks_group_attention">
+Perlu Perhatian
+</string>
+    <string name="background_tasks_group_active">
+Aktif
+</string>
+    <string name="background_tasks_group_paused">
+Dijeda
+</string>
+    <string name="background_tasks_group_history">
+Sejarah
+</string>
+    <string name="background_tasks_pause_all">
+Jeda Semua
+</string>
+    <string name="background_tasks_resume_all">
+Lanjutkan Semua
+</string>
+    <string name="background_tasks_cancel_all">
+Batalkan Semua
+</string>
+    <string name="background_tasks_clear_history">
+Hapus Riwayat
+</string>
+    <string name="background_tasks_action_pause">Pause</string>
+    <string name="background_tasks_action_resume">
+Melanjutkan
+</string>
+    <string name="background_tasks_action_cancel">
+Membatalkan
+</string>
+    <string name="background_tasks_action_resolve">
+Menyelesaikan
+</string>
+    <string name="background_tasks_action_retry">
+Mencoba kembali
+</string>
+    <string name="background_tasks_action_dismiss">
+Membubarkan
+</string>
+    <string name="background_tasks_status_running">
+Berlari
+</string>
+    <string name="background_tasks_status_pausing">
+Menjeda…
+</string>
+    <string name="background_tasks_status_paused">
+Dijeda
+</string>
+    <string name="background_tasks_status_conflict">
+Konflik
+</string>
+    <string name="background_tasks_status_completed">
+Selesai
+</string>
+    <string name="background_tasks_status_failed">
+Gagal
+</string>
+    <string name="background_tasks_status_cancelled">
+Dibatalkan
+</string>
+    <string name="background_tasks_type_copy">
+Menyalin
+</string>
+    <string name="background_tasks_type_move">
+Bergerak
+</string>
+    <string name="background_tasks_type_delete">
+Menghapus
+</string>
+    <string name="background_tasks_type_extract">
+Ekstrak
+</string>
+    <string name="background_tasks_type_compress">
+Kompres
+</string>
+    <string name="background_tasks_type_upload">
+Mengunggah
+</string>
+    <string name="background_tasks_type_download_net">
+Unduhan Jarak Jauh
+</string>
+    <string name="background_tasks_type_net_copy">
+Salinan Jarak Jauh
+</string>
+    <string name="background_tasks_type_net_move">
+Pindah Jarak Jauh
+</string>
+    <string name="background_tasks_type_download">
+Unduh
+</string>
+    <string name="background_tasks_type_vault_encrypt">
+Enkripsi Gudang
+</string>
+    <string name="background_tasks_type_vault_decrypt">
+Dekripsi Vault
+</string>
+    <string name="background_tasks_vault_redacted_title">
+Operasi Vault Terenkripsi
+</string>
+    <string name="background_tasks_vault_redacted_subtitle">
+Detail disembunyikan saat Vault terkunci
+</string>
+    <string name="background_tasks_items_progress">
+%1$d / %2$d item
+</string>
+    <string name="background_tasks_eta">
+ETA %1$s
+</string>
+    <string name="background_tasks_cancel_title">
+Batalkan Tugas?
+</string>
+    <string name="background_tasks_cancel_message">
+Hentikan \"%1$s\"? Barang-barang yang ditulis sebagian akan dibersihkan dengan aman.
+</string>
+    <string name="background_tasks_cancel_all_title">
+Batalkan Semua Tugas?
+</string>
+    <string name="background_tasks_cancel_all_message">
+Hentikan semua tugas latar belakang yang aktif, dijeda, dan menunggu?
+</string>
+    <string name="background_tasks_keep_running">
+Terus Berlari
+</string>
+    <string name="background_tasks_conflict_title">
+Konflik Berkas
+</string>
+    <string name="background_tasks_conflict_message">
+\"%1$s\" sudah ada di tujuan.
+</string>
+    <string name="background_tasks_conflict_source_meta">
+Sumber: %1$s
+</string>
+    <string name="background_tasks_conflict_dest_meta">
+Tujuan: %1$s
+</string>
+    <string name="background_tasks_conflict_overwrite">
+Timpa
+</string>
+    <string name="background_tasks_conflict_skip">
+Melewati
+</string>
+    <string name="background_tasks_conflict_keep_both">
+Ganti Nama / Pertahankan Keduanya
+</string>
+    <string name="background_tasks_conflict_apply_all">
+Terapkan ke semua konflik yang tersisa dalam tugas ini
+</string>
+    <string name="background_tasks_conflict_cancel_task">
+Batalkan Tugas
+</string>
+    <string name="background_tasks_notif_channel">
+Tugas Latar Belakang
+</string>
+    <string name="background_tasks_notif_channel_desc">
+Kemajuan, petunjuk konflik, dan kontrol untuk operasi file latar belakang
+</string>
+    <string name="background_tasks_notif_running_summary">
+%1$d berjalan
+</string>
+    <string name="background_tasks_notif_paused_summary">
+%1$d dijeda
+</string>
+    <string name="background_tasks_notif_conflict_summary">
+%1$d menunggu penyelesaian konflik
+</string>
+    <string name="background_tasks_notif_conflict_title">
+Konflik — Ketuk untuk menyelesaikannya
+</string>
+    <string name="background_tasks_notif_timeout_title">
+Tugas latar belakang dijeda
+</string>
+    <string name="background_tasks_notif_timeout_text">
+Android menjeda eksekusi latar belakang setelah batas waktu sistem. Buka Tugas Latar Belakang untuk melanjutkan.
 </string>
 </resources>
 

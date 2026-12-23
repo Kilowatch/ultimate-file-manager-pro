@@ -28,6 +28,10 @@ class TransferProgressDialogHelper(
     private val txtPerThreadSpeed: TextView? = dialogView.findViewById(R.id.txtPerThreadSpeed)
     private val gridThreadSpeeds: GridLayout? = dialogView.findViewById(R.id.gridThreadSpeeds)
     private val btnCancel: View? = dialogView.findViewById(R.id.btnCancel)
+    private val btnPauseResume: android.widget.Button? = dialogView.findViewById(R.id.btnPauseResume)
+    private val btnRunInBackground: View? = dialogView.findViewById(R.id.btnRunInBackground)
+    private val btnBackgroundTasks: View? = dialogView.findViewById(R.id.btnBackgroundTasks)
+    private var isPausedLocally: Boolean = false
 
     private val threadSpeedViews = mutableListOf<TextView>()
 
@@ -123,11 +127,36 @@ class TransferProgressDialogHelper(
     }
 
     /**
-     * Wires the embedded UFMStandard Cancel button to user cancellation logic and dismisses the dialog.
+     * Wires the embedded UFMStandard Cancel, Pause/Resume, Run in Background, and
+     * Background Tasks buttons cleanly for every transfer progress dialog.
      */
-    fun attachCancelButton(dialog: DialogInterface, onCancel: (() -> Unit)? = null) {
+    fun attachCancelButton(
+        dialog: DialogInterface,
+        onCancel: (() -> Unit)? = null
+    ) {
         btnCancel?.setOnClickListener {
             onCancel?.invoke()
+            dialog.dismiss()
+        }
+        btnPauseResume?.setOnClickListener {
+            val registry = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry
+            if (!isPausedLocally) {
+                isPausedLocally = true
+                btnPauseResume.text = context.getString(R.string.background_tasks_action_resume)
+                registry.pauseAll()
+            } else {
+                isPausedLocally = false
+                btnPauseResume.text = context.getString(R.string.background_tasks_action_pause)
+                registry.resumeAll()
+            }
+        }
+        btnRunInBackground?.setOnClickListener {
+            dialog.dismiss()
+        }
+        btnBackgroundTasks?.setOnClickListener {
+            context.startActivity(
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTasksActivity.createIntent(context)
+            )
             dialog.dismiss()
         }
     }

@@ -89,6 +89,18 @@ object TransferManager {
         val handle = TransferHandle(idGen.incrementAndGet())
         val impl = SessionImpl(handle.id, opLabel, isExtract)
         val actRef = arrayOfNulls<Active>(1)
+        val taskId = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.register(
+            type = if (isExtract) {
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskType.EXTRACT
+            } else {
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskType.COPY
+            },
+            title = opLabel.substringAfterLast('/').ifBlank { opLabel },
+            destinationLabel = opLabel,
+            pauseGate = impl.pauseGate,
+            onCancel = { actRef[0]?.let { cancelActive(it) } }
+        )
+        impl.registryTaskId = taskId
 
         val job: Job = UfmApplication.applicationScope.launch {
             var summary: TransferSummary? = null
@@ -104,7 +116,7 @@ object TransferManager {
                 } else {
                     // Unrelated cancellation (e.g. application-scope teardown): still release
                     // the active entry + service before propagating.
-                    finish(actRef[0], summaryFrom(impl), impl)
+                    finish(actRef[0], summaryFrom(impl, cancelled = true), impl)
                     throw e
                 }
             } catch (e: Throwable) {
@@ -124,7 +136,9 @@ object TransferManager {
             interactiveIsExtract = isExtract
             postOnMain { runCatching { ui.onStarted(opLabel, isExtract) } }
         }
-        ensureServiceStarted()
+        // Keep TransferService strictly for external streaming keep-alive when
+        // BackgroundTaskService owns the unified task notification (clarifications A1).
+        za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskService.startOrUpdate(appContext)
         return handle
     }
 
@@ -218,6 +232,16 @@ object TransferManager {
             activeSet.remove(active)
             stopServiceIfIdle()
         }
+        impl.registryTaskId?.let { tid ->
+            when {
+                summary.cancelled ->
+                    za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCancelled(tid, summary.message)
+                summary.aborted || summary.failCount > 0 ->
+                    za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(tid, summary.message)
+                else ->
+                    za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCompleted(tid)
+            }
+        }
         // FR-24: one line per completed transfer, deliberately *after* the per-item lines rather
         // than instead of them. logcat's buffer is finite, so a batch that failed item-by-item can
         // roll its own earlier detail out of the window — this line is the outcome of record
@@ -284,6 +308,9 @@ object TransferManager {
         val cancelled: Boolean
         fun checkCancelled()
 
+        /** Cooperative pause checkpoint called between items by transfer engines. */
+        suspend fun checkPausePoint() {}
+
         /** Records a completed item. Excluded items are recorded with [noteSkipped], not here. */
         fun noteSuccess()
 
@@ -343,6 +370,21 @@ object TransferManager {
     // engines only ever see this through the TransferSession interface.
     internal class SessionImpl(val id: Long, val opLabel: String, val isExtract: Boolean) : TransferSession {
         @Volatile override var cancelled: Boolean = false
+        val pauseGate = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskPauseGate()
+        @Volatile var registryTaskId: String? = null
+
+        override suspend fun checkPausePoint() {
+            val tid = registryTaskId
+            pauseGate.checkPoint { paused ->
+                if (tid != null) {
+                    if (paused) {
+                        za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markPaused(tid)
+                    } else {
+                        za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markResumed(tid)
+                    }
+                }
+            }
+        }
         private val _successCount = java.util.concurrent.atomic.AtomicInteger(0)
         val successCount: Int get() = _successCount.get()
 
@@ -535,8 +577,16 @@ object TransferManager {
                     val waitingText = appContext.getString(
                         R.string.transfer_retrying_notif, fileName, attempt, TransferRetryPolicy.MAX_ATTEMPTS
                     )
-                    runCatching {
-                        TransferService.update(appContext, appContext.getString(R.string.ufm_file_transfer), waitingText, true, null)
+                    registryTaskId?.let { tid ->
+                        za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.updateProgress(
+                            taskId = tid,
+                            subtitle = waitingText
+                        )
+                    }
+                    if (!za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskService.isRunning && streamActive) {
+                        runCatching {
+                            TransferService.update(appContext, appContext.getString(R.string.ufm_file_transfer), waitingText, true, null)
+                        }
                     }
                     val ui = interactiveUi
                     if (ui != null && uiIsAlive(ui)) {
@@ -573,8 +623,29 @@ object TransferManager {
             if (activity != null && !activity.isFinishing && !activity.isDestroyed) {
                 return TransferConflictHelper.showConflictDialog(activity, name, isFolder, destSizeBytes, applyToAllRef)
             }
-            // No live UI (screen destroyed / app backgrounded) → safe default: keep both
-            // by auto-unique-renaming the incoming file (decision #2).
+            // No live launching Activity → pause ONLY this task in WAITING_CONFLICT and let
+            // the user resolve it from the notification / BackgroundTasksActivity (clarifications A3).
+            val tid = registryTaskId
+            if (tid != null) {
+                val decision = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.awaitConflictResolution(
+                    tid,
+                    za.kilowatch.ultimatefilemanager.tasks.BackgroundConflictInfo(
+                        itemName = name,
+                        isFolder = isFolder,
+                        destSizeBytes = if (destSizeBytes >= 0L) destSizeBytes else null,
+                        showApplyToAll = true
+                    )
+                )
+                if (decision.applyToAll && applyToAllRef.isNotEmpty()) {
+                    applyToAllRef[0] = true
+                }
+                return when (decision.action) {
+                    za.kilowatch.ultimatefilemanager.tasks.TaskConflictAction.OVERWRITE -> TransferConflictHelper.ConflictAction.OVERWRITE
+                    za.kilowatch.ultimatefilemanager.tasks.TaskConflictAction.SKIP -> TransferConflictHelper.ConflictAction.SKIP
+                    za.kilowatch.ultimatefilemanager.tasks.TaskConflictAction.KEEP_BOTH -> TransferConflictHelper.ConflictAction.KEEP_BOTH
+                    za.kilowatch.ultimatefilemanager.tasks.TaskConflictAction.CANCEL -> TransferConflictHelper.ConflictAction.CANCEL
+                }
+            }
             return TransferConflictHelper.ConflictAction.KEEP_BOTH
         }
 
@@ -607,6 +678,35 @@ object TransferManager {
             fileIndex: Int,
             totalFiles: Int
         ) {
+            // Fast-path no-op unless Pause/Cancel was requested. Blocks the IO copy
+            // thread mid-stream (e.g. SMB -> local) so Pause stops copying immediately
+            // instead of finishing the entire file while stuck in PAUSING.
+            if ((pauseGate.isPauseRequested || pauseGate.isCancelled) &&
+                android.os.Looper.myLooper() != android.os.Looper.getMainLooper()
+            ) {
+                val tid = registryTaskId
+                pauseGate.awaitIfPausedBlocking { paused ->
+                    if (tid != null) {
+                        if (paused) {
+                            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markPaused(tid)
+                        } else {
+                            za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markResumed(tid)
+                        }
+                    }
+                }
+            }
+
+            registryTaskId?.let { tid ->
+                za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.updateProgress(
+                    taskId = tid,
+                    currentItemName = fileName,
+                    itemsProcessed = fileIndex,
+                    totalItems = totalFiles,
+                    bytesProcessed = if (totalFiles <= 1) bytesCopied else null,
+                    totalBytes = if (totalFiles <= 1) totalBytes else null,
+                    indeterminate = totalBytes <= 0L && totalFiles <= 0
+                )
+            }
             val now = SystemClock.elapsedRealtime()
             val ui = interactiveUi
             if (ui != null && uiIsAlive(ui)) {
@@ -655,7 +755,10 @@ object TransferManager {
             } catch (_: Exception) {
                 fileName
             }
-            runCatching { TransferService.update(context, title, text, totalBytes <= 0L, if (totalBytes > 0) percent else null) }
+            // Legacy TransferService notification is silenced while unified BackgroundTaskService owns ongoing tasks.
+            if (!za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskService.isRunning) {
+                runCatching { TransferService.update(context, title, text, totalBytes <= 0L, if (totalBytes > 0) percent else null) }
+            }
         }
     }
 }

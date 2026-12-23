@@ -18005,6 +18005,12 @@ Ladda ner Manager Transfers
     <string name="download_notif_channel_desc">
 Pågående nedladdningsförlopp och statusuppdateringar
 </string>
+    <string name="download_notif_active_count">
+%1$d Aktiva nedladdningar
+</string>
+    <string name="download_notif_queued_suffix">
+%1$d i kö
+</string>
     <string name="download_timeout_stopped">
 Nedladdningar pausade: Android 6-timmars körningsgräns har nåtts. Tryck för att återuppta.
 </string>
@@ -21912,6 +21918,214 @@ Kopiera Diagnostik
 </string>
     <string name="elevated_diagnostics_copied">
 Diagnostik för förhöjd åtkomst kopierad till urklipp
+</string>
+
+    <!-- Background Tasks View Page -->
+    <string name="icon_settings_background_tasks">Background Tasks</string>
+    <string name="settings_section_background_tasks">
+Bakgrundsuppgifter
+</string>
+    <string name="settings_background_tasks_title">
+Bakgrundsuppgifter
+</string>
+    <string name="settings_background_tasks_subtitle_idle">
+Inga aktiva bakgrundsuppgifter
+</string>
+    <string name="settings_background_tasks_subtitle_active">
+%1$d aktiv
+</string>
+    <string name="settings_background_tasks_subtitle_paused">
+%1$d pausad
+</string>
+    <string name="settings_background_tasks_subtitle_conflict">
+%1$d behöver uppmärksamhet
+</string>
+    <string name="background_tasks_title">
+Bakgrundsuppgifter
+</string>
+    <string name="background_tasks_subtitle">
+Övervaka, pausa, återuppta och åtgärda aktiva operationer
+</string>
+    <string name="background_tasks_empty_title">
+Inga bakgrundsuppgifter
+</string>
+    <string name="background_tasks_empty_desc">
+Långvariga kopierings-, flytta-, raderings-, arkiverings-, nedladdnings-, nätverks- och valvoperationer visas här.
+</string>
+    <string name="background_tasks_group_attention">
+Behöver uppmärksamhet
+</string>
+    <string name="background_tasks_group_active">
+Aktiv
+</string>
+    <string name="background_tasks_group_paused">
+Pausad
+</string>
+    <string name="background_tasks_group_history">
+Historia
+</string>
+    <string name="background_tasks_pause_all">
+Pausa alla
+</string>
+    <string name="background_tasks_resume_all">
+Återuppta alla
+</string>
+    <string name="background_tasks_cancel_all">
+Avbryt alla
+</string>
+    <string name="background_tasks_clear_history">
+Rensa historik
+</string>
+    <string name="background_tasks_action_pause">Pause</string>
+    <string name="background_tasks_action_resume">
+Resume
+</string>
+    <string name="background_tasks_action_cancel">
+Avboka
+</string>
+    <string name="background_tasks_action_resolve">
+Lösa
+</string>
+    <string name="background_tasks_action_retry">
+Försöka igen
+</string>
+    <string name="background_tasks_action_dismiss">
+Avfärda
+</string>
+    <string name="background_tasks_status_running">
+Spring
+</string>
+    <string name="background_tasks_status_pausing">
+Pausar...
+</string>
+    <string name="background_tasks_status_paused">
+Pausad
+</string>
+    <string name="background_tasks_status_conflict">
+Konflikt
+</string>
+    <string name="background_tasks_status_completed">
+Avslutad
+</string>
+    <string name="background_tasks_status_failed">
+Misslyckades
+</string>
+    <string name="background_tasks_status_cancelled">
+Avbruten
+</string>
+    <string name="background_tasks_type_copy">
+Kopiera
+</string>
+    <string name="background_tasks_type_move">
+Flytta
+</string>
+    <string name="background_tasks_type_delete">
+Radera
+</string>
+    <string name="background_tasks_type_extract">
+Extrahera
+</string>
+    <string name="background_tasks_type_compress">
+Komprimera
+</string>
+    <string name="background_tasks_type_upload">
+Ladda upp
+</string>
+    <string name="background_tasks_type_download_net">
+Fjärrnedladdning
+</string>
+    <string name="background_tasks_type_net_copy">
+Fjärrkopiering
+</string>
+    <string name="background_tasks_type_net_move">
+Fjärrflyttning
+</string>
+    <string name="background_tasks_type_download">
+Ladda ner
+</string>
+    <string name="background_tasks_type_vault_encrypt">
+Valvkryptera
+</string>
+    <string name="background_tasks_type_vault_decrypt">
+Vault Decrypt
+</string>
+    <string name="background_tasks_vault_redacted_title">
+Krypterad valvdrift
+</string>
+    <string name="background_tasks_vault_redacted_subtitle">
+Detaljer dolda medan valvet är låst
+</string>
+    <string name="background_tasks_items_progress">
+%1$d / %2$d objekt
+</string>
+    <string name="background_tasks_eta">
+ETA %1$s
+</string>
+    <string name="background_tasks_cancel_title">
+Vill du avbryta uppgiften?
+</string>
+    <string name="background_tasks_cancel_message">
+Vill du stoppa \"%1$s\"? Delvis skrivna föremål kommer att städas upp på ett säkert sätt.
+</string>
+    <string name="background_tasks_cancel_all_title">
+Vill du avbryta alla uppgifter?
+</string>
+    <string name="background_tasks_cancel_all_message">
+Vill du stoppa alla aktiva, pausade och väntande bakgrundsuppgifter?
+</string>
+    <string name="background_tasks_keep_running">
+Fortsätt springa
+</string>
+    <string name="background_tasks_conflict_title">
+Filkonflikt
+</string>
+    <string name="background_tasks_conflict_message">
+\"%1$s\" finns redan på destinationen.
+</string>
+    <string name="background_tasks_conflict_source_meta">
+Källa: %1$s
+</string>
+    <string name="background_tasks_conflict_dest_meta">
+Destination: %1$s
+</string>
+    <string name="background_tasks_conflict_overwrite">
+Skriva över
+</string>
+    <string name="background_tasks_conflict_skip">
+Hoppa
+</string>
+    <string name="background_tasks_conflict_keep_both">
+Byt namn / Behåll båda
+</string>
+    <string name="background_tasks_conflict_apply_all">
+Tillämpa på alla återstående konflikter i denna uppgift
+</string>
+    <string name="background_tasks_conflict_cancel_task">
+Avbryt uppgift
+</string>
+    <string name="background_tasks_notif_channel">
+Bakgrundsuppgifter
+</string>
+    <string name="background_tasks_notif_channel_desc">
+Framsteg, konfliktmeddelanden och kontroller för bakgrundsfiloperationer
+</string>
+    <string name="background_tasks_notif_running_summary">
+%1$d igång
+</string>
+    <string name="background_tasks_notif_paused_summary">
+%1$d pausad
+</string>
+    <string name="background_tasks_notif_conflict_summary">
+%1$d väntar på konfliktlösning
+</string>
+    <string name="background_tasks_notif_conflict_title">
+Konflikt — Tryck för att lösa
+</string>
+    <string name="background_tasks_notif_timeout_title">
+Bakgrundsuppgifter pausade
+</string>
+    <string name="background_tasks_notif_timeout_text">
+Android pausade körning i bakgrunden efter systemets tidsgräns. Öppna Bakgrundsuppgifter för att fortsätta.
 </string>
 </resources>
 

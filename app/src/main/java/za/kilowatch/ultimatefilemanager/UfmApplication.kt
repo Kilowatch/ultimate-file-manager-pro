@@ -317,6 +317,19 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
             kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
         )
         za.kilowatch.ultimatefilemanager.archive.ArchivePreviewCache.registerBackgroundCleanup()
+        za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.attachDownloadBridge(this)
+        try {
+            androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.addObserver(
+                object : androidx.lifecycle.DefaultLifecycleObserver {
+                    override fun onStart(owner: androidx.lifecycle.LifecycleOwner) {
+                        za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.isAppInForeground = true
+                    }
+                    override fun onStop(owner: androidx.lifecycle.LifecycleOwner) {
+                        za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.isAppInForeground = false
+                    }
+                }
+            )
+        } catch (_: Exception) {}
         Log.d(TAG, "Starting global UfmApplication...")
 
         // Initialize managers that are required immediately on startup (avoid race conditions)

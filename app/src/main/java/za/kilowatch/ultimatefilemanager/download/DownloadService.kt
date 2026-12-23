@@ -238,7 +238,7 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
             val contentIntent = PendingIntent.getActivity(
                 this,
                 TIMEOUT_NOTIFICATION_ID,
-                Intent(this, DownloadManagerActivity::class.java).apply {
+                Intent(this, za.kilowatch.ultimatefilemanager.tasks.BackgroundTasksActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 },
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -350,7 +350,7 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
         val contentIntent = PendingIntent.getActivity(
             this,
             NOTIFICATION_ID,
-            Intent(this, DownloadManagerActivity::class.java).apply {
+            Intent(this, za.kilowatch.ultimatefilemanager.tasks.BackgroundTasksActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -385,6 +385,11 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
 
     private fun updateNotification(force: Boolean = false) {
         if (isDestroyed || isStopping) return
+        // Avoid duplicate ongoing notification while unified BackgroundTaskService is active (clarifications A1)
+        if (za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskService.isRunning) {
+            notificationManager?.cancel(NOTIFICATION_ID)
+            return
+        }
         val now = SystemClock.elapsedRealtime()
         if (!force && now - lastNotificationUpdateTime < 500L) {
             return
