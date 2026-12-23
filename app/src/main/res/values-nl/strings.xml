@@ -21706,6 +21706,12 @@ Cv
     <string name="background_tasks_action_cancel">
 Annuleren
 </string>
+    <string name="background_tasks_run_in_background">
+Uitvoeren op de achtergrond
+</string>
+    <string name="background_tasks_open_activity">
+Achtergrondtaken
+</string>
     <string name="background_tasks_action_resolve">
 Oplossen
 </string>
@@ -21849,6 +21855,90 @@ Achtergrondtaken onderbroken
 </string>
     <string name="background_tasks_notif_timeout_text">
 Android heeft de uitvoering op de achtergrond onderbroken na de systeemtijdlimiet. Open Achtergrondtaken om te hervatten.
+</string>
+
+    <!-- Custom Per-Folder Icons -->
+    <string name="action_change_folder_icon">
+Mappictogram wijzigen
+</string>
+    <string name="toolbar_desc_change_folder_icon">
+Toon de optie Mappictogram wijzigen in Extra wanneer alleen mappen zijn geselecteerd
+</string>
+    <string name="icon_toolbar_change_folder_icon">Change Folder Icon</string>
+    <string name="backup_pref_custom_folder_icons">
+Aangepaste mappictogrammen
+</string>
+    <string name="folder_icon_dialog_title">
+Mappictogram wijzigen
+</string>
+    <string name="folder_icon_dialog_subtitle_single">
+Pictogram aanpassen voor \'%1$s\'
+</string>
+    <string name="folder_icon_dialog_subtitle_multi">
+Pictogram aanpassen voor %1$d geselecteerde mappen
+</string>
+    <string name="folder_icon_choose_image">
+Kies Afbeelding
+</string>
+    <string name="folder_icon_change_image">
+Afbeelding wijzigen
+</string>
+    <string name="folder_icon_apply">
+Toepassen
+</string>
+    <string name="folder_icon_reset">
+Terugzetten naar standaard
+</string>
+    <string name="folder_icon_preview_label">
+Voorbeeld
+</string>
+    <string name="folder_icon_mode_centered">
+Gecentreerd in map
+</string>
+    <string name="folder_icon_mode_centered_desc">
+Gecentreerd op de map in een subtiel gelaagd kaartframe
+</string>
+    <string name="folder_icon_mode_overlay">
+Overlay rechtsonder
+</string>
+    <string name="folder_icon_mode_overlay_desc">
+Standaard mappictogram met uw afbeelding als badge rechtsonder
+</string>
+    <string name="folder_icon_mode_replace">
+Vervang het volledige pictogram
+</string>
+    <string name="folder_icon_mode_replace_desc">
+Vervang het mappictogram volledig door uw geselecteerde afbeelding
+</string>
+    <string name="folder_icon_error_unsupported">
+Niet-ondersteunde bestandsindeling. Kies PNG, JPG, WebP, GIF, SVG of ICO.
+</string>
+    <string name="folder_icon_error_load_failed">
+Kan deze afbeelding niet laden. Het bestand is mogelijk leeg of beschadigd.
+</string>
+    <string name="folder_icon_applied">
+Mappictogram bijgewerkt
+</string>
+    <string name="folder_icon_reset_done">
+Mappictogram opnieuw ingesteld op standaard
+</string>
+    <string name="folder_icon_cancel">
+Annuleren
+</string>
+    <string name="folder_icon_pick_required">
+Kies eerst een afbeelding die u wilt toepassen op mappen zonder aangepast pictogram.
+</string>
+    <string name="folder_icon_preview_cd">
+Voorbeeld van aangepast mappictogram
+</string>
+    <string name="folder_icon_loading_cd">
+Mappictogramafbeelding laden
+</string>
+    <string name="folder_icon_state_selected">
+Gekozen
+</string>
+    <string name="folder_icon_state_not_selected">
+Niet geselecteerd
 </string>
 </resources>
 

@@ -731,6 +731,9 @@ class NetworkFileAdapter(
         private var boundFile: NetworkFile? = null
 
         fun unbind() {
+            imgIcon.setTag(R.id.tag_custom_folder_icon, null)
+            imgIcon.setTag(R.id.tag_custom_folder_key, null)
+            imgIcon.setTag(R.id.tag_custom_folder_tint, null)
             boundFile = null
         }
 
@@ -1081,6 +1084,9 @@ class NetworkFileAdapter(
             }
             imgIcon.imageTintList = null
             imgIcon.clipToOutline = false
+            imgIcon.setTag(R.id.tag_custom_folder_icon, null)
+            imgIcon.setTag(R.id.tag_custom_folder_key, null)
+            imgIcon.setTag(R.id.tag_custom_folder_tint, null)
             stopPulse()
 
             if (!isTv && !isGrid) {
@@ -1162,15 +1168,33 @@ class NetworkFileAdapter(
                     }
                 } else {
                     val iconTintColor = if (isTv) DefaultIconColorManager.getTvIconTint(context) else DefaultIconColorManager.getMobileIconTint(context)
-                    IconCustomizationManager.applyFolderIcon(context, imgIcon, isNetwork = true, defaultTint = iconTintColor)
-                    if (!isTv && !isGrid) {
+                    val effectiveBaseTint = if (isTv && itemView.hasFocus()) {
+                        ColorblindPalette.focusFillText(context)
+                    } else {
+                        iconTintColor
+                    }
+                    val folderKey = za.kilowatch.ultimatefilemanager.settings.FolderIconUtils.networkFolderKey(share.id, file.path)
+                    val hasCustomFolderIcon = za.kilowatch.ultimatefilemanager.settings.CustomFolderIconManager.applyToImageView(
+                        context = context,
+                        imageView = imgIcon,
+                        folderKey = folderKey,
+                        baseFolderTint = effectiveBaseTint
+                    ) {
+                        IconCustomizationManager.applyFolderIcon(context, imgIcon, isNetwork = true, defaultTint = iconTintColor)
+                    }
+                    if (hasCustomFolderIcon) {
+                        // Treat custom folder icons like thumbnails: no bubble background and no inner padding.
+                        iconContainer?.setBackgroundResource(0)
+                        imgIcon.setPadding(0, 0, 0, 0)
+                        imgIcon.clipToOutline = false
+                        imgIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+                    } else if (!isTv && !isGrid) {
                         iconContainer?.setBackgroundResource(R.drawable.bg_squircle_file_bubble)
                         val padPx = (9 * context.resources.displayMetrics.density + 0.5f).toInt()
                         imgIcon.setPadding(padPx, padPx, padPx, padPx)
                         imgIcon.clipToOutline = false
                         imgIcon.scaleType = ImageView.ScaleType.FIT_CENTER
-                    }
-                    if (isGrid && !isTv) {
+                    } else if (isGrid && !isTv) {
                         val gridStyle = za.kilowatch.ultimatefilemanager.settings.ViewStyleManager.getGridStyle(context, viewMode)
                         val iconPadPx = (gridStyle.iconPaddingDp * context.resources.displayMetrics.density + 0.5f).toInt()
                         imgIcon.setPadding(iconPadPx, iconPadPx, iconPadPx, iconPadPx)
@@ -1324,8 +1348,10 @@ class NetworkFileAdapter(
                 }
 
                 itemView.setOnFocusChangeListener { _, hasFocus ->
+                    val isCustomFolderIcon = imgIcon.getTag(R.id.tag_custom_folder_icon) == true
+                    val customFolderKey = imgIcon.getTag(R.id.tag_custom_folder_key) as? String
                     val isShowingAudioArt = isAudio && (thumbnailPathCache[file.path] != null || za.kilowatch.ultimatefilemanager.audio.AudioCoverHelper.getCachedArt(file.path) != null)
-                    val shouldTint = !isThumbnail || (isAudio && !isShowingAudioArt)
+                    val shouldTint = !isCustomFolderIcon && (!isThumbnail || (isAudio && !isShowingAudioArt))
                     if (hasFocus) {
                         if (!isGrid) {
                             txtName.setTextColor(black)
@@ -1337,7 +1363,13 @@ class NetworkFileAdapter(
                                 ScrollingTextHelper.applyScrollingText(txtName, enabled = true)
                             }
                         }
-                        if (shouldTint) imgIcon.imageTintList = blackCsl
+                        if (isCustomFolderIcon && customFolderKey != null) {
+                            za.kilowatch.ultimatefilemanager.settings.CustomFolderIconManager.applyTvFocusState(
+                                ctx, imgIcon, customFolderKey, isFocused = true, normalTint = accent, focusTint = black
+                            )
+                        } else if (shouldTint) {
+                            imgIcon.imageTintList = blackCsl
+                        }
                     } else {
                         if (isGrid) {
                             applyGridTextColor(file)
@@ -1349,7 +1381,13 @@ class NetworkFileAdapter(
                                 ScrollingTextHelper.cancelScrolling(txtName)
                             }
                         }
-                        if (shouldTint) imgIcon.imageTintList = accentCsl
+                        if (isCustomFolderIcon && customFolderKey != null) {
+                            za.kilowatch.ultimatefilemanager.settings.CustomFolderIconManager.applyTvFocusState(
+                                ctx, imgIcon, customFolderKey, isFocused = false, normalTint = accent, focusTint = black
+                            )
+                        } else if (shouldTint) {
+                            imgIcon.imageTintList = accentCsl
+                        }
                     }
                 }
             }

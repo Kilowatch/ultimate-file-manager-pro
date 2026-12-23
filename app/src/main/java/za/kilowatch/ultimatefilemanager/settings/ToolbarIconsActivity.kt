@@ -39,7 +39,8 @@ class ToolbarIconsActivity : AppCompatActivity() {
         val descResId: Int,
         val prefKey: String,
         val customIconKey: String? = null,
-        val mobileOnly: Boolean = false
+        val mobileOnly: Boolean = false,
+        val allowQuickBar: Boolean = true
     )
 
     private data class ToolbarSection(
@@ -157,6 +158,7 @@ class ToolbarIconsActivity : AppCompatActivity() {
                     ToolbarItem(R.drawable.ic_folder_large_files, R.string.action_large_files_finder, R.string.toolbar_desc_large_files_finder, ToolbarIconsPreferenceManager.KEY_LARGE_FILES_FINDER, "toolbar_large_files_finder"),
                     ToolbarItem(R.drawable.ic_empty_folder_cleaner, R.string.action_empty_folder_cleaner, R.string.toolbar_desc_empty_folder_cleaner, ToolbarIconsPreferenceManager.KEY_EMPTY_FOLDER_CLEANER, "toolbar_empty_folder_cleaner"),
                     ToolbarItem(R.drawable.ic_delete_rules, R.string.action_delete_rules, R.string.toolbar_desc_delete_rules, ToolbarIconsPreferenceManager.KEY_DELETE_RULES, "toolbar_delete_rules"),
+                    ToolbarItem(R.drawable.ic_folder_custom, R.string.action_change_folder_icon, R.string.toolbar_desc_change_folder_icon, ToolbarIconsPreferenceManager.KEY_CHANGE_FOLDER_ICON, "toolbar_change_folder_icon", allowQuickBar = false),
                     ToolbarItem(R.drawable.ic_subtitles, R.string.toolbar_extract_subtitles, R.string.action_extract_subtitles, ToolbarIconsPreferenceManager.KEY_EXTRACT_SUBTITLES, "toolbar_extract_subtitles"),
                     ToolbarItem(R.drawable.ic_audio_track, R.string.toolbar_extract_audio, R.string.action_extract_audio, ToolbarIconsPreferenceManager.KEY_EXTRACT_AUDIO, "toolbar_extract_audio"),
                     ToolbarItem(R.drawable.ic_convert_video, R.string.toolbar_convert_to_mp4, R.string.action_convert_to_mp4, ToolbarIconsPreferenceManager.KEY_CONVERT_TO_MP4, "toolbar_convert_to_mp4"),
@@ -214,6 +216,7 @@ class ToolbarIconsActivity : AppCompatActivity() {
             pm.ACTION_MOVE_ENCRYPT -> QuickActionDef(pm.ACTION_MOVE_ENCRYPT, R.string.action_move_encrypt, R.drawable.ic_move_encrypt, "toolbar_move_encrypt")
             pm.ACTION_CHECKSUM -> QuickActionDef(pm.ACTION_CHECKSUM, R.string.action_checksum, R.drawable.ic_checksum, "toolbar_checksum")
             pm.ACTION_UPLOAD_OTHER_STORAGE -> QuickActionDef(pm.ACTION_UPLOAD_OTHER_STORAGE, R.string.action_upload_other_storage, R.drawable.ic_cloud, "toolbar_upload_other_storage")
+            pm.ACTION_CHANGE_FOLDER_ICON, pm.KEY_CHANGE_FOLDER_ICON -> QuickActionDef(pm.ACTION_CHANGE_FOLDER_ICON, R.string.action_change_folder_icon, R.drawable.ic_folder_custom, "toolbar_change_folder_icon")
             pm.ACTION_MORE -> QuickActionDef(pm.ACTION_MORE, R.string.quick_bar_action_more, R.drawable.ic_arrow_forward)
             else -> QuickActionDef(actionId, R.string.quick_bar_action_more, R.drawable.ic_more)
         }
@@ -253,6 +256,7 @@ class ToolbarIconsActivity : AppCompatActivity() {
             pm.KEY_LARGE_FILES_FINDER -> pm.ACTION_LARGE_FILES_FINDER
             pm.KEY_EMPTY_FOLDER_CLEANER -> pm.ACTION_EMPTY_FOLDER_CLEANER
             pm.KEY_DELETE_RULES -> pm.ACTION_DELETE_RULES
+            pm.KEY_CHANGE_FOLDER_ICON -> pm.ACTION_CHANGE_FOLDER_ICON
             pm.KEY_OPEN_WITH -> pm.ACTION_OPEN_WITH
             pm.KEY_OPEN_AS -> pm.ACTION_OPEN_AS
             pm.KEY_EXTRACT_SUBTITLES -> pm.ACTION_EXTRACT_SUBTITLES
@@ -451,7 +455,7 @@ class ToolbarIconsActivity : AppCompatActivity() {
 
                 val updateChipStatus = {
                     val isQuickBarOn = pm.isQuickBarEnabled(this)
-                    if (!isQuickBarOn) {
+                    if (!isQuickBarOn || !item.allowQuickBar) {
                         btnQuickBarToggle.visibility = View.GONE
                     } else {
                         btnQuickBarToggle.visibility = View.VISIBLE

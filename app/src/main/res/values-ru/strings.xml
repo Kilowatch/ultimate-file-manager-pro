@@ -22012,6 +22012,12 @@ APK-файлы
     <string name="background_tasks_action_cancel">
 Отмена
 </string>
+    <string name="background_tasks_run_in_background">
+Запуск в фоновом режиме
+</string>
+    <string name="background_tasks_open_activity">
+Фоновые задачи
+</string>
     <string name="background_tasks_action_resolve">
 Решать
 </string>
@@ -22155,6 +22161,90 @@ APK-файлы
 </string>
     <string name="background_tasks_notif_timeout_text">
 Android приостановил фоновое выполнение по истечении системного ограничения времени. Откройте фоновые задачи, чтобы возобновить работу.
+</string>
+
+    <!-- Custom Per-Folder Icons -->
+    <string name="action_change_folder_icon">
+Изменить значок папки
+</string>
+    <string name="toolbar_desc_change_folder_icon">
+Показывать параметр «Изменить значок папки» в «Инструментах», когда выбраны только папки.
+</string>
+    <string name="icon_toolbar_change_folder_icon">Change Folder Icon</string>
+    <string name="backup_pref_custom_folder_icons">
+Пользовательские значки папок
+</string>
+    <string name="folder_icon_dialog_title">
+Изменить значок папки
+</string>
+    <string name="folder_icon_dialog_subtitle_single">
+Настроить значок для «%1$s»
+</string>
+    <string name="folder_icon_dialog_subtitle_multi">
+Настроить значок для %1$d выбранных папок
+</string>
+    <string name="folder_icon_choose_image">
+Выберите изображение
+</string>
+    <string name="folder_icon_change_image">
+Изменить изображение
+</string>
+    <string name="folder_icon_apply">
+Применять
+</string>
+    <string name="folder_icon_reset">
+Сбросить настройки по умолчанию
+</string>
+    <string name="folder_icon_preview_label">
+Предварительный просмотр
+</string>
+    <string name="folder_icon_mode_centered">
+Центрированная внутренняя папка
+</string>
+    <string name="folder_icon_mode_centered_desc">
+По центру папки внутри тонкой многослойной рамки для карточек.
+</string>
+    <string name="folder_icon_mode_overlay">
+Наложение внизу справа
+</string>
+    <string name="folder_icon_mode_overlay_desc">
+Стандартный значок папки с вашим изображением в правом нижнем углу.
+</string>
+    <string name="folder_icon_mode_replace">
+Заменить весь значок
+</string>
+    <string name="folder_icon_mode_replace_desc">
+Полностью замените значок папки выбранным изображением.
+</string>
+    <string name="folder_icon_error_unsupported">
+Неподдерживаемый формат файла. Выберите PNG, JPG, WebP, GIF, SVG или ICO.
+</string>
+    <string name="folder_icon_error_load_failed">
+Не удалось загрузить это изображение. Возможно, файл пуст или поврежден.
+</string>
+    <string name="folder_icon_applied">
+Значок папки обновлен.
+</string>
+    <string name="folder_icon_reset_done">
+Значок папки сброшен до значения по умолчанию
+</string>
+    <string name="folder_icon_cancel">
+Отмена
+</string>
+    <string name="folder_icon_pick_required">
+Сначала выберите изображение, чтобы применить его к папкам без специального значка.
+</string>
+    <string name="folder_icon_preview_cd">
+Предварительный просмотр значка настроенной папки
+</string>
+    <string name="folder_icon_loading_cd">
+Загрузка изображения значка папки
+</string>
+    <string name="folder_icon_state_selected">
+Выбрано
+</string>
+    <string name="folder_icon_state_not_selected">
+Не выбрано
 </string>
 </resources>
 

@@ -22011,6 +22011,12 @@ APK
     <string name="background_tasks_action_cancel">
 取消
 </string>
+    <string name="background_tasks_run_in_background">
+在后台运行
+</string>
+    <string name="background_tasks_open_activity">
+后台任务
+</string>
     <string name="background_tasks_action_resolve">
 解决
 </string>
@@ -22154,6 +22160,90 @@ APK
 </string>
     <string name="background_tasks_notif_timeout_text">
 Android 在系统时间限制后暂停后台执行。打开后台任务以恢复。
+</string>
+
+    <!-- Custom Per-Folder Icons -->
+    <string name="action_change_folder_icon">
+更改文件夹图标
+</string>
+    <string name="toolbar_desc_change_folder_icon">
+仅选择文件夹时在工具中显示更改文件夹图标选项
+</string>
+    <string name="icon_toolbar_change_folder_icon">Change Folder Icon</string>
+    <string name="backup_pref_custom_folder_icons">
+自定义文件夹图标
+</string>
+    <string name="folder_icon_dialog_title">
+更改文件夹图标
+</string>
+    <string name="folder_icon_dialog_subtitle_single">
+自定义“%1$s”的图标
+</string>
+    <string name="folder_icon_dialog_subtitle_multi">
+自定义 %1$d 个选定文件夹的图标
+</string>
+    <string name="folder_icon_choose_image">
+选择图片
+</string>
+    <string name="folder_icon_change_image">
+更改图像
+</string>
+    <string name="folder_icon_apply">
+申请
+</string>
+    <string name="folder_icon_reset">
+重置为默认值
+</string>
+    <string name="folder_icon_preview_label">
+预览
+</string>
+    <string name="folder_icon_mode_centered">
+文件夹内居中
+</string>
+    <string name="folder_icon_mode_centered_desc">
+以文件夹为中心，位于微妙的分层卡片框架内
+</string>
+    <string name="folder_icon_mode_overlay">
+右下角叠加
+</string>
+    <string name="folder_icon_mode_overlay_desc">
+标准文件夹图标，右下角带有您的图像徽章
+</string>
+    <string name="folder_icon_mode_replace">
+替换整个图标
+</string>
+    <string name="folder_icon_mode_replace_desc">
+用您选择的图像完全替换文件夹图标
+</string>
+    <string name="folder_icon_error_unsupported">
+不支持的文件格式。选择 PNG、JPG、WebP、GIF、SVG 或 ICO。
+</string>
+    <string name="folder_icon_error_load_failed">
+无法加载该图像。该文件可能为空或已损坏。
+</string>
+    <string name="folder_icon_applied">
+文件夹图标已更新
+</string>
+    <string name="folder_icon_reset_done">
+文件夹图标重置为默认值
+</string>
+    <string name="folder_icon_cancel">
+取消
+</string>
+    <string name="folder_icon_pick_required">
+首先选择一个图像以应用于没有自定义图标的文件夹。
+</string>
+    <string name="folder_icon_preview_cd">
+自定义文件夹图标预览
+</string>
+    <string name="folder_icon_loading_cd">
+正在加载文件夹图标图像
+</string>
+    <string name="folder_icon_state_selected">
+已选择
+</string>
+    <string name="folder_icon_state_not_selected">
+未选择
 </string>
 </resources>
 

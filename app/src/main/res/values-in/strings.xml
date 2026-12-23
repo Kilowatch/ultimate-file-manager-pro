@@ -22012,6 +22012,12 @@ Melanjutkan
     <string name="background_tasks_action_cancel">
 Membatalkan
 </string>
+    <string name="background_tasks_run_in_background">
+Jalankan di Latar Belakang
+</string>
+    <string name="background_tasks_open_activity">
+Tugas Latar Belakang
+</string>
     <string name="background_tasks_action_resolve">
 Menyelesaikan
 </string>
@@ -22155,6 +22161,90 @@ Tugas latar belakang dijeda
 </string>
     <string name="background_tasks_notif_timeout_text">
 Android menjeda eksekusi latar belakang setelah batas waktu sistem. Buka Tugas Latar Belakang untuk melanjutkan.
+</string>
+
+    <!-- Custom Per-Folder Icons -->
+    <string name="action_change_folder_icon">
+Ubah Ikon Folder
+</string>
+    <string name="toolbar_desc_change_folder_icon">
+Tampilkan opsi Ubah Ikon Folder di Alat ketika hanya folder yang dipilih
+</string>
+    <string name="icon_toolbar_change_folder_icon">Change Folder Icon</string>
+    <string name="backup_pref_custom_folder_icons">
+Ikon Folder Khusus
+</string>
+    <string name="folder_icon_dialog_title">
+Ubah Ikon Folder
+</string>
+    <string name="folder_icon_dialog_subtitle_single">
+Sesuaikan ikon untuk \"%1$s\"
+</string>
+    <string name="folder_icon_dialog_subtitle_multi">
+Sesuaikan ikon untuk %1$d folder yang dipilih
+</string>
+    <string name="folder_icon_choose_image">
+Pilih Gambar
+</string>
+    <string name="folder_icon_change_image">
+Ubah Gambar
+</string>
+    <string name="folder_icon_apply">
+Menerapkan
+</string>
+    <string name="folder_icon_reset">
+Atur Ulang ke Default
+</string>
+    <string name="folder_icon_preview_label">
+Pratinjau
+</string>
+    <string name="folder_icon_mode_centered">
+Berpusat di dalam Folder
+</string>
+    <string name="folder_icon_mode_centered_desc">
+Berpusat pada folder di dalam bingkai kartu berlapis halus
+</string>
+    <string name="folder_icon_mode_overlay">
+Hamparan di Kanan Bawah
+</string>
+    <string name="folder_icon_mode_overlay_desc">
+Ikon folder standar dengan gambar Anda sebagai lencana kanan bawah
+</string>
+    <string name="folder_icon_mode_replace">
+Ganti Seluruh Ikon
+</string>
+    <string name="folder_icon_mode_replace_desc">
+Ganti sepenuhnya ikon folder dengan gambar pilihan Anda
+</string>
+    <string name="folder_icon_error_unsupported">
+Format file tidak didukung. Pilih PNG, JPG, WebP, GIF, SVG, atau ICO.
+</string>
+    <string name="folder_icon_error_load_failed">
+Tidak dapat memuat gambar ini. File mungkin kosong atau rusak.
+</string>
+    <string name="folder_icon_applied">
+Ikon folder diperbarui
+</string>
+    <string name="folder_icon_reset_done">
+Ikon folder disetel ulang ke default
+</string>
+    <string name="folder_icon_cancel">
+Membatalkan
+</string>
+    <string name="folder_icon_pick_required">
+Pilih gambar terlebih dahulu untuk diterapkan ke folder tanpa ikon khusus.
+</string>
+    <string name="folder_icon_preview_cd">
+Pratinjau ikon folder yang disesuaikan
+</string>
+    <string name="folder_icon_loading_cd">
+Memuat gambar ikon folder
+</string>
+    <string name="folder_icon_state_selected">
+Terpilih
+</string>
+    <string name="folder_icon_state_not_selected">
+Tidak dipilih
 </string>
 </resources>
 

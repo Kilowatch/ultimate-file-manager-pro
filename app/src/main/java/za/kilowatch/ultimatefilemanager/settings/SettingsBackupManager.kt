@@ -327,6 +327,10 @@ object SettingsBackupManager {
             ElevatedAccessPreferenceManager.PREFS_NAME,
             context.getString(R.string.backup_pref_elevated_access)
         )
+        add(
+            CustomFolderIconManager.PREFS_NAME,
+            context.getString(R.string.backup_pref_custom_folder_icons)
+        )
 
         val shares = NetworkShareRepository.getInstance(context).getAll()
         for (share in shares) {
@@ -561,6 +565,9 @@ object SettingsBackupManager {
             if (selectedIds.contains("icon_customization_prefs")) {
                 iconDirs.add("icon_customization_prefs" to "custom_icons")
             }
+            if (selectedIds.contains(CustomFolderIconManager.PREFS_NAME)) {
+                iconDirs.add(CustomFolderIconManager.PREFS_NAME to CustomFolderIconManager.ICON_DIR)
+            }
             for ((_, dirName) in iconDirs) {
                 val dir = java.io.File(context.filesDir, dirName)
                 if (dir.exists() && dir.isDirectory) {
@@ -744,7 +751,8 @@ object SettingsBackupManager {
                 EmptyFolderCleanerPreferenceManager.PREFS_NAME to R.string.backup_pref_empty_folder_cleaner,
                 "viewer_transfer_prefs"     to R.string.backup_pref_viewer_transfer,
                 za.kilowatch.ultimatefilemanager.download.DownloadPreferencesManager.PREFS_NAME to R.string.backup_pref_download_manager,
-                ElevatedAccessPreferenceManager.PREFS_NAME to R.string.backup_pref_elevated_access
+                ElevatedAccessPreferenceManager.PREFS_NAME to R.string.backup_pref_elevated_access,
+                CustomFolderIconManager.PREFS_NAME to R.string.backup_pref_custom_folder_icons
             )
             while (keys.hasNext()) {
                 val key = keys.next()
@@ -828,10 +836,10 @@ object SettingsBackupManager {
         return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             try {
                 val root = JSONObject(details.rawJson)
+                val selectedPrefIds = details.sharedPrefs.filter { it.isSelected }.map { it.id }.toSet()
 
                 val prefsObj = root.optJSONObject("shared_preferences")
                 if (prefsObj != null) {
-                    val selectedPrefIds = details.sharedPrefs.filter { it.isSelected }.map { it.id }.toSet()
                     val blockedDeviceLocalPrefs = setOf(
                         "adb_keys_secure",
                         "adb_keys",
@@ -1058,9 +1066,21 @@ object SettingsBackupManager {
                     val keys = iconFilesObj.keys()
                     while (keys.hasNext()) {
                         val relPath = keys.next() // e.g. "tile_icons/custom_f07ef337.png"
+                        val allowedBySelection = when {
+                            relPath.startsWith("tile_icons/") -> "tile_icons_prefs" in selectedPrefIds
+                            relPath.startsWith("custom_icons/") -> "icon_customization_prefs" in selectedPrefIds
+                            relPath.startsWith("${CustomFolderIconManager.ICON_DIR}/") ->
+                                CustomFolderIconManager.PREFS_NAME in selectedPrefIds
+                            else -> false
+                        }
+                        if (!allowedBySelection || !relPath.endsWith(".png", ignoreCase = true)) continue
                         val b64 = iconFilesObj.getString(relPath)
                         try {
                             val bytes = android.util.Base64.decode(b64, android.util.Base64.NO_WRAP)
+                            if (bytes.size > 1_048_576) {
+                                Log.w(TAG, "Skipping oversized icon file during restore: $relPath (${bytes.size} bytes)")
+                                continue
+                            }
                             val baseDirCanonical = context.filesDir.canonicalPath
                             val outFile = java.io.File(context.filesDir, relPath)
                             if (!outFile.canonicalPath.startsWith(baseDirCanonical + java.io.File.separator)) {
@@ -1076,8 +1096,15 @@ object SettingsBackupManager {
                     // Fix device-specific paths in tile_icons_prefs and icon_customization_prefs.
                     // The source device's filesDir differs from this device's filesDir, so any
                     // absolute paths stored in the prefs JSON need to be rewritten.
-                    fixIconPathsInPrefs(context, "tile_icons_prefs", "tile_icons", "tile_icons")
-                    fixIconPathsInPrefs(context, "icon_customization_prefs", "icon_overrides", "custom_icons")
+                    if ("tile_icons_prefs" in selectedPrefIds) {
+                        fixIconPathsInPrefs(context, "tile_icons_prefs", "tile_icons", "tile_icons")
+                    }
+                    if ("icon_customization_prefs" in selectedPrefIds) {
+                        fixIconPathsInPrefs(context, "icon_customization_prefs", "icon_overrides", "custom_icons")
+                    }
+                }
+                if (CustomFolderIconManager.PREFS_NAME in selectedPrefIds) {
+                    CustomFolderIconManager.clearCache()
                 }
 
                 // Restore custom MPV GLSL shader files (base64) with strict path-traversal validation

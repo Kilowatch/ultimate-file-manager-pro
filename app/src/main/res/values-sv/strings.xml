@@ -21983,6 +21983,12 @@ Resume
     <string name="background_tasks_action_cancel">
 Avboka
 </string>
+    <string name="background_tasks_run_in_background">
+Kör i bakgrunden
+</string>
+    <string name="background_tasks_open_activity">
+Bakgrundsuppgifter
+</string>
     <string name="background_tasks_action_resolve">
 Lösa
 </string>
@@ -22126,6 +22132,90 @@ Bakgrundsuppgifter pausade
 </string>
     <string name="background_tasks_notif_timeout_text">
 Android pausade körning i bakgrunden efter systemets tidsgräns. Öppna Bakgrundsuppgifter för att fortsätta.
+</string>
+
+    <!-- Custom Per-Folder Icons -->
+    <string name="action_change_folder_icon">
+Byt mappikon
+</string>
+    <string name="toolbar_desc_change_folder_icon">
+Visa alternativet Ändra mappikon i Verktyg när endast mappar är markerade
+</string>
+    <string name="icon_toolbar_change_folder_icon">Change Folder Icon</string>
+    <string name="backup_pref_custom_folder_icons">
+Anpassade mappikoner
+</string>
+    <string name="folder_icon_dialog_title">
+Byt mappikon
+</string>
+    <string name="folder_icon_dialog_subtitle_single">
+Anpassa ikon för \"%1$s\"
+</string>
+    <string name="folder_icon_dialog_subtitle_multi">
+Anpassa ikon för %1$d valda mappar
+</string>
+    <string name="folder_icon_choose_image">
+Välj Bild
+</string>
+    <string name="folder_icon_change_image">
+Ändra bild
+</string>
+    <string name="folder_icon_apply">
+Tillämpas
+</string>
+    <string name="folder_icon_reset">
+Återställ till standard
+</string>
+    <string name="folder_icon_preview_label">
+Förhandsvisning
+</string>
+    <string name="folder_icon_mode_centered">
+Centrerad inre mapp
+</string>
+    <string name="folder_icon_mode_centered_desc">
+Centrerad på mappen inuti en subtil kortram i lager
+</string>
+    <string name="folder_icon_mode_overlay">
+Överlägg längst ner till höger
+</string>
+    <string name="folder_icon_mode_overlay_desc">
+Standardmappikon med din bild som märke längst ner till höger
+</string>
+    <string name="folder_icon_mode_replace">
+Byt ut hela ikonen
+</string>
+    <string name="folder_icon_mode_replace_desc">
+Byt ut mappikonen helt med den valda bilden
+</string>
+    <string name="folder_icon_error_unsupported">
+Filformat som inte stöds. Välj PNG, JPG, WebP, GIF, SVG eller ICO.
+</string>
+    <string name="folder_icon_error_load_failed">
+Det gick inte att ladda den här bilden. Filen kan vara tom eller skadad.
+</string>
+    <string name="folder_icon_applied">
+Mappikonen uppdaterad
+</string>
+    <string name="folder_icon_reset_done">
+Mappikonen återställd till standard
+</string>
+    <string name="folder_icon_cancel">
+Avboka
+</string>
+    <string name="folder_icon_pick_required">
+Välj först en bild att tillämpa på mappar utan en anpassad ikon.
+</string>
+    <string name="folder_icon_preview_cd">
+Förhandsgranskning av anpassad mappikon
+</string>
+    <string name="folder_icon_loading_cd">
+Laddar mappikonbild
+</string>
+    <string name="folder_icon_state_selected">
+Vald
+</string>
+    <string name="folder_icon_state_not_selected">
+Ej vald
 </string>
 </resources>
 

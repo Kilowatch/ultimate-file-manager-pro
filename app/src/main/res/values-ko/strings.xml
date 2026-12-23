@@ -22012,6 +22012,12 @@ OS/ROM에 의해 액세스가 제한됨
     <string name="background_tasks_action_cancel">
 취소
 </string>
+    <string name="background_tasks_run_in_background">
+백그라운드에서 실행
+</string>
+    <string name="background_tasks_open_activity">
+백그라운드 작업
+</string>
     <string name="background_tasks_action_resolve">
 해결하다
 </string>
@@ -22155,6 +22161,90 @@ Vault가 잠겨 있는 동안 세부정보가 숨겨졌습니다.
 </string>
     <string name="background_tasks_notif_timeout_text">
 Android가 시스템 시간 제한 이후 백그라운드 실행을 일시중지했습니다. 재개하려면 백그라운드 작업을 여세요.
+</string>
+
+    <!-- Custom Per-Folder Icons -->
+    <string name="action_change_folder_icon">
+폴더 아이콘 변경
+</string>
+    <string name="toolbar_desc_change_folder_icon">
+폴더만 선택한 경우 도구에서 폴더 아이콘 변경 옵션 표시
+</string>
+    <string name="icon_toolbar_change_folder_icon">Change Folder Icon</string>
+    <string name="backup_pref_custom_folder_icons">
+사용자 정의 폴더 아이콘
+</string>
+    <string name="folder_icon_dialog_title">
+폴더 아이콘 변경
+</string>
+    <string name="folder_icon_dialog_subtitle_single">
+\"%1$s\" 아이콘 맞춤설정
+</string>
+    <string name="folder_icon_dialog_subtitle_multi">
+%1$d 선택한 폴더에 대한 아이콘 맞춤설정
+</string>
+    <string name="folder_icon_choose_image">
+이미지 선택
+</string>
+    <string name="folder_icon_change_image">
+이미지 변경
+</string>
+    <string name="folder_icon_apply">
+적용하다
+</string>
+    <string name="folder_icon_reset">
+기본값으로 재설정
+</string>
+    <string name="folder_icon_preview_label">
+시사
+</string>
+    <string name="folder_icon_mode_centered">
+중앙 폴더 내부
+</string>
+    <string name="folder_icon_mode_centered_desc">
+은은하게 레이어드된 카드 프레임 안의 폴더를 중심으로
+</string>
+    <string name="folder_icon_mode_overlay">
+오른쪽 하단의 오버레이
+</string>
+    <string name="folder_icon_mode_overlay_desc">
+이미지가 오른쪽 하단 배지로 표시된 표준 폴더 아이콘
+</string>
+    <string name="folder_icon_mode_replace">
+전체 아이콘 바꾸기
+</string>
+    <string name="folder_icon_mode_replace_desc">
+폴더 아이콘을 선택한 이미지로 완전히 교체하세요.
+</string>
+    <string name="folder_icon_error_unsupported">
+지원되지 않는 파일 형식입니다. PNG, JPG, WebP, GIF, SVG 또는 ICO를 선택하세요.
+</string>
+    <string name="folder_icon_error_load_failed">
+이 이미지를 로드할 수 없습니다. 파일이 비어 있거나 손상되었을 수 있습니다.
+</string>
+    <string name="folder_icon_applied">
+폴더 아이콘이 업데이트되었습니다.
+</string>
+    <string name="folder_icon_reset_done">
+폴더 아이콘이 기본값으로 재설정됨
+</string>
+    <string name="folder_icon_cancel">
+취소
+</string>
+    <string name="folder_icon_pick_required">
+사용자 정의 아이콘 없이 폴더에 적용하려면 먼저 이미지를 선택하세요.
+</string>
+    <string name="folder_icon_preview_cd">
+사용자 정의 폴더 아이콘 미리보기
+</string>
+    <string name="folder_icon_loading_cd">
+폴더 아이콘 이미지 로드 중
+</string>
+    <string name="folder_icon_state_selected">
+선택된
+</string>
+    <string name="folder_icon_state_not_selected">
+선택되지 않음
 </string>
 </resources>
 

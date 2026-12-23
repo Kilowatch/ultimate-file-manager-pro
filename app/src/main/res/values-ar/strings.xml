@@ -22014,6 +22014,12 @@ LRC
     <string name="background_tasks_action_cancel">
 يلغي
 </string>
+    <string name="background_tasks_run_in_background">
+تشغيل في الخلفية
+</string>
+    <string name="background_tasks_open_activity">
+مهام الخلفية
+</string>
     <string name="background_tasks_action_resolve">
 حل
 </string>
@@ -22157,6 +22163,90 @@ LRC
 </string>
     <string name="background_tasks_notif_timeout_text">
 قام Android بإيقاف تنفيذ الخلفية مؤقتًا بعد الحد الزمني للنظام. افتح مهام الخلفية لاستئنافها.
+</string>
+
+    <!-- Custom Per-Folder Icons -->
+    <string name="action_change_folder_icon">
+تغيير أيقونة المجلد
+</string>
+    <string name="toolbar_desc_change_folder_icon">
+إظهار خيار تغيير رمز المجلد في الأدوات عند تحديد المجلدات فقط
+</string>
+    <string name="icon_toolbar_change_folder_icon">Change Folder Icon</string>
+    <string name="backup_pref_custom_folder_icons">
+أيقونات المجلدات المخصصة
+</string>
+    <string name="folder_icon_dialog_title">
+تغيير أيقونة المجلد
+</string>
+    <string name="folder_icon_dialog_subtitle_single">
+تخصيص الرمز لـ \"%1$s\"
+</string>
+    <string name="folder_icon_dialog_subtitle_multi">
+رمز التخصيص لـ %1$d المجلدات المحددة
+</string>
+    <string name="folder_icon_choose_image">
+اختر الصورة
+</string>
+    <string name="folder_icon_change_image">
+تغيير الصورة
+</string>
+    <string name="folder_icon_apply">
+يتقدم
+</string>
+    <string name="folder_icon_reset">
+إعادة التعيين إلى الافتراضي
+</string>
+    <string name="folder_icon_preview_label">
+معاينة
+</string>
+    <string name="folder_icon_mode_centered">
+توسيط داخل المجلد
+</string>
+    <string name="folder_icon_mode_centered_desc">
+يتم توسيطها على المجلد داخل إطار بطاقة ذو طبقات دقيقة
+</string>
+    <string name="folder_icon_mode_overlay">
+تراكب في أسفل اليمين
+</string>
+    <string name="folder_icon_mode_overlay_desc">
+رمز المجلد القياسي مع صورتك كشارة أسفل اليمين
+</string>
+    <string name="folder_icon_mode_replace">
+استبدال الرمز بالكامل
+</string>
+    <string name="folder_icon_mode_replace_desc">
+استبدل رمز المجلد بالكامل بالصورة التي حددتها
+</string>
+    <string name="folder_icon_error_unsupported">
+تنسيق الملف غير معتمد. اختر PNG أو JPG أو WebP أو GIF أو SVG أو ICO.
+</string>
+    <string name="folder_icon_error_load_failed">
+لا يمكن تحميل هذه الصورة. قد يكون الملف فارغًا أو تالفًا.
+</string>
+    <string name="folder_icon_applied">
+تم تحديث رمز المجلد
+</string>
+    <string name="folder_icon_reset_done">
+إعادة تعيين رمز المجلد إلى الوضع الافتراضي
+</string>
+    <string name="folder_icon_cancel">
+يلغي
+</string>
+    <string name="folder_icon_pick_required">
+اختر صورة أولاً لتطبيقها على المجلدات التي لا تحتوي على رمز مخصص.
+</string>
+    <string name="folder_icon_preview_cd">
+معاينة أيقونة المجلد المخصص
+</string>
+    <string name="folder_icon_loading_cd">
+جارٍ تحميل صورة رمز المجلد
+</string>
+    <string name="folder_icon_state_selected">
+مختارة
+</string>
+    <string name="folder_icon_state_not_selected">
+لم يتم التحديد
 </string>
 </resources>
 

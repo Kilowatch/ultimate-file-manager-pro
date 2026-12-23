@@ -134,6 +134,7 @@ class StorageBrowserActivity : AppCompatActivity() {
                 isSafCopyDestPickerMode
 
     private var isPickerMode = false
+    private var isPickerLocalOnly = false
     private var isKeyfilePickerMode = false
     private var isCertPickerMode = false
     private var pickerExtensions: String? = null
@@ -1415,6 +1416,7 @@ class StorageBrowserActivity : AppCompatActivity() {
 
         // Picker mode configuration
         isPickerMode = intent.getBooleanExtra(za.kilowatch.ultimatefilemanager.storage.FileBrowserActivity.EXTRA_PICKER_MODE, false)
+        isPickerLocalOnly = intent.getBooleanExtra(za.kilowatch.ultimatefilemanager.storage.FileBrowserActivity.EXTRA_PICKER_LOCAL_ONLY, false)
         isKeyfilePickerMode = intent.getBooleanExtra(EXTRA_KEYFILE_PICKER, false)
         isCertPickerMode = intent.getBooleanExtra(EXTRA_CERT_PICKER, false)
         pickerExtensions = intent.getStringExtra(za.kilowatch.ultimatefilemanager.storage.FileBrowserActivity.EXTRA_PICKER_EXTENSIONS)
@@ -5445,6 +5447,7 @@ class StorageBrowserActivity : AppCompatActivity() {
         val capturedIsAdvancedSyncFolderPickerMode = isAdvancedSyncFolderPickerMode
         val capturedIsAdvancedSyncDestPickerMode = isAdvancedSyncDestPickerMode
         val capturedIsPickerMode = isPickerMode
+        val capturedIsPickerLocalOnly = isPickerLocalOnly
         val capturedIsCompressDestPickerMode = isCompressDestPickerMode
         val capturedIsLocationPickerMode = isLocationPickerMode
         val capturedIsSearchFolderPicker = isSearchFolderPicker
@@ -5816,6 +5819,12 @@ class StorageBrowserActivity : AppCompatActivity() {
             }
 
             if (capturedIsPickerMode || capturedIsKeyfilePickerMode) {
+                if (capturedIsPickerLocalOnly) {
+                    storageItems.removeAll { item ->
+                        item.isNetworkTile || item.isNetworkRoot || item.isOnlineStoragesTile ||
+                            item.isOnlineStorage || item.isRemoteTile || item.isDocumentProviderTile
+                    }
+                }
                 removeCustomTileChildrenAndAddContainers(storageItems, showFeatureTiles)
                 withContext(Dispatchers.Main) {
                     knownMountPaths.clear()

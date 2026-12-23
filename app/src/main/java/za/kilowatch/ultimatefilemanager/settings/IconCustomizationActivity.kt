@@ -644,6 +644,7 @@ class IconCustomizationActivity : AppCompatActivity() {
             IconItemData("toolbar_compress", getString(R.string.icon_toolbar_compress), R.drawable.ic_compress, emptyList()),
             IconItemData("toolbar_image_compress", getString(R.string.icon_toolbar_image_compress), R.drawable.ic_compress_image, emptyList()),
             IconItemData("toolbar_retrigger_thumbnails", getString(R.string.action_retrigger_thumbnails), R.drawable.ic_photo_video, emptyList()),
+            IconItemData("toolbar_change_folder_icon", getString(R.string.icon_toolbar_change_folder_icon), R.drawable.ic_folder_custom, emptyList()),
             IconItemData("toolbar_create_gif", getString(R.string.icon_toolbar_create_gif), R.drawable.ic_gif, emptyList()),
             IconItemData("toolbar_delete", getString(R.string.icon_toolbar_delete), R.drawable.ic_delete, emptyList()),
             IconItemData("toolbar_pin", getString(R.string.icon_toolbar_pin), R.drawable.ic_paperclip, emptyList()),

@@ -22012,6 +22012,12 @@ Sürdürmek
     <string name="background_tasks_action_cancel">
 İptal etmek
 </string>
+    <string name="background_tasks_run_in_background">
+Arka Planda Çalıştır
+</string>
+    <string name="background_tasks_open_activity">
+Arka Plan Görevleri
+</string>
     <string name="background_tasks_action_resolve">
 Çöz
 </string>
@@ -22155,6 +22161,90 @@ Arka plan görevleri duraklatıldı
 </string>
     <string name="background_tasks_notif_timeout_text">
 Android, sistem zaman sınırından sonra arka planda yürütmeyi duraklattı. Devam etmek için Arka Plan Görevleri\'ni açın.
+</string>
+
+    <!-- Custom Per-Folder Icons -->
+    <string name="action_change_folder_icon">
+Klasör Simgesini Değiştir
+</string>
+    <string name="toolbar_desc_change_folder_icon">
+Yalnızca klasörler seçildiğinde Araçlar\'da Klasör Simgesini Değiştir seçeneğini göster
+</string>
+    <string name="icon_toolbar_change_folder_icon">Change Folder Icon</string>
+    <string name="backup_pref_custom_folder_icons">
+Özel Klasör Simgeleri
+</string>
+    <string name="folder_icon_dialog_title">
+Klasör Simgesini Değiştir
+</string>
+    <string name="folder_icon_dialog_subtitle_single">
+\"%1$s\" için simgeyi özelleştirin
+</string>
+    <string name="folder_icon_dialog_subtitle_multi">
+Seçilen %1$d klasör için simgeyi özelleştir
+</string>
+    <string name="folder_icon_choose_image">
+Resim Seç
+</string>
+    <string name="folder_icon_change_image">
+Resmi Değiştir
+</string>
+    <string name="folder_icon_apply">
+Uygula
+</string>
+    <string name="folder_icon_reset">
+Varsayılana Sıfırla
+</string>
+    <string name="folder_icon_preview_label">
+Önizleme
+</string>
+    <string name="folder_icon_mode_centered">
+Ortalanmış İç Klasör
+</string>
+    <string name="folder_icon_mode_centered_desc">
+İnce katmanlı bir kart çerçevesinin içindeki klasöre ortalanmıştır
+</string>
+    <string name="folder_icon_mode_overlay">
+Sağ Altta Kaplama
+</string>
+    <string name="folder_icon_mode_overlay_desc">
+Sağ altta rozet olarak resminizin yer aldığı standart klasör simgesi
+</string>
+    <string name="folder_icon_mode_replace">
+Simgenin Tamamını Değiştir
+</string>
+    <string name="folder_icon_mode_replace_desc">
+Klasör simgesini tamamen seçtiğiniz görüntüyle değiştirin
+</string>
+    <string name="folder_icon_error_unsupported">
+Desteklenmeyen dosya biçimi. PNG, JPG, WebP, GIF, SVG veya ICO\'yu seçin.
+</string>
+    <string name="folder_icon_error_load_failed">
+Bu resim yüklenemedi. Dosya boş veya bozuk olabilir.
+</string>
+    <string name="folder_icon_applied">
+Klasör simgesi güncellendi
+</string>
+    <string name="folder_icon_reset_done">
+Klasör simgesi varsayılana sıfırlandı
+</string>
+    <string name="folder_icon_cancel">
+İptal etmek
+</string>
+    <string name="folder_icon_pick_required">
+Özel simgesi olmayan klasörlere uygulamak için önce bir görsel seçin.
+</string>
+    <string name="folder_icon_preview_cd">
+Özelleştirilmiş klasör simgesinin önizlemesi
+</string>
+    <string name="folder_icon_loading_cd">
+Klasör simge görseli yükleniyor
+</string>
+    <string name="folder_icon_state_selected">
+Seçildi
+</string>
+    <string name="folder_icon_state_not_selected">
+Seçilmedi
 </string>
 </resources>
 

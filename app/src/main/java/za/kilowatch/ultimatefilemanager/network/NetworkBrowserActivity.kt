@@ -221,6 +221,23 @@ class NetworkBrowserActivity : AppCompatActivity() {
     
     private var initialRootPath: String? = null
     
+    private var pendingFolderIconKeys: List<String> = emptyList()
+    private var pendingFolderIconLabel: String = ""
+
+    private val folderIconImagePickerLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val pickedPath = result.data?.getStringExtra(FileBrowserActivity.RESULT_SELECTED_PATH)
+                ?: result.data?.getStringExtra(FileBrowserActivity.RESULT_SELECTED_LOCAL_PATH)
+            val keys = pendingFolderIconKeys
+            val label = pendingFolderIconLabel
+            if (!pickedPath.isNullOrBlank() && keys.isNotEmpty()) {
+                openChangeFolderIconDialogForKeys(keys, label, pickedPath)
+            }
+        }
+    }
+
     private var isPickerMode = false
     private var pickerExtensions: Set<String> = emptySet()
     private var isSyncFolderPickerMode = false
@@ -645,6 +662,12 @@ class NetworkBrowserActivity : AppCompatActivity() {
         savedInstanceState?.getBundle("KEY_FOLDER_SCROLL_STATES")?.let { bundle ->
             folderScrollStates.putAll(FolderScrollState.fromBundle(bundle))
         }
+        savedInstanceState?.getStringArrayList("KEY_PENDING_FOLDER_ICON_KEYS")?.let {
+            pendingFolderIconKeys = it
+        }
+        savedInstanceState?.getString("KEY_PENDING_FOLDER_ICON_LABEL")?.let {
+            pendingFolderIconLabel = it
+        }
         enableEdgeToEdge()
 
         lifecycleScope.launch(Dispatchers.IO) {
@@ -1035,6 +1058,10 @@ class NetworkBrowserActivity : AppCompatActivity() {
         browserGuideController?.saveInstanceState(outState)
         saveCurrentFolderScroll()
         outState.putBundle("KEY_FOLDER_SCROLL_STATES", FolderScrollState.toBundle(folderScrollStates))
+        if (pendingFolderIconKeys.isNotEmpty()) {
+            outState.putStringArrayList("KEY_PENDING_FOLDER_ICON_KEYS", ArrayList(pendingFolderIconKeys))
+            outState.putString("KEY_PENDING_FOLDER_ICON_LABEL", pendingFolderIconLabel)
+        }
     }
 
     private fun applyLeftHandedFabSettings() {
@@ -3425,6 +3452,15 @@ class NetworkBrowserActivity : AppCompatActivity() {
                 })
             }
 
+            // Custom Per-Folder Icons (strictly Tools menu, strictly folders only; allowed on read-only shares)
+            if (count > 0 && selected.all { it.isDirectory } && pm.isIconEnabled(this, pm.KEY_CHANGE_FOLDER_ICON)) {
+                list.add(FileToolsBottomSheet.ActionItem(pm.ACTION_CHANGE_FOLDER_ICON, getString(R.string.action_change_folder_icon), R.drawable.ic_folder_custom, "toolbar_change_folder_icon") {
+                    val keys = selected.map { za.kilowatch.ultimatefilemanager.settings.FolderIconUtils.networkFolderKey(share.id, it.path) }
+                    val label = if (selected.size == 1) selected.first().name.ifBlank { selected.first().path } else ""
+                    openChangeFolderIconDialogForKeys(keys, label, null)
+                })
+            }
+
             // Checksum Tools
             if (count > 0 && selected.any { !it.isDirectory } && pm.isIconEnabled(this, pm.KEY_CHECKSUM)) {
                 list.add(FileToolsBottomSheet.ActionItem("checksum", getString(R.string.action_checksum), R.drawable.ic_checksum, "toolbar_checksum") {
@@ -5493,6 +5529,27 @@ class NetworkBrowserActivity : AppCompatActivity() {
             fileCount = files,
             singleItemName = if (selected.size == 1) selected.first().name else null,
             onConfirm = { forcePermanent -> performNetworkDelete(selected, forcePermanent) }
+        )
+    }
+
+    private fun openChangeFolderIconDialogForKeys(
+        folderKeys: List<String>,
+        folderLabel: String,
+        initialSourcePath: String?
+    ) {
+        pendingFolderIconKeys = folderKeys
+        pendingFolderIconLabel = folderLabel
+        za.kilowatch.ultimatefilemanager.settings.FolderIconDialogHelper.show(
+            context = this,
+            lifecycleOwner = this,
+            folderKeys = folderKeys,
+            folderDisplayLabel = folderLabel,
+            initialSourcePath = initialSourcePath,
+            onLaunchImagePicker = { pickerIntent -> folderIconImagePickerLauncher.launch(pickerIntent) },
+            onApplied = {
+                fileAdapter.exitSelectionMode()
+                fileAdapter.notifyDataSetChanged()
+            }
         )
     }
 

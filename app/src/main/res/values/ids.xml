@@ -22,4 +22,9 @@
          the Colorblind mode OFF. TvFocusHelper records whether it owns the slot
          here, on the first event, while the XML value is still in place. -->
     <item name="tag_foreground_owned" type="id"/>
+    <!-- Tags for per-folder custom icons so TV focus listeners keep custom
+         images/cards crisp instead of flattening them to solid tint color. -->
+    <item name="tag_custom_folder_icon" type="id"/>
+    <item name="tag_custom_folder_key" type="id"/>
+    <item name="tag_custom_folder_tint" type="id"/>
 </resources>

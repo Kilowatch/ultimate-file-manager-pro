@@ -21988,6 +21988,12 @@ CV
     <string name="background_tasks_action_cancel">
 Annuler
 </string>
+    <string name="background_tasks_run_in_background">
+Exécuter en arrière-plan
+</string>
+    <string name="background_tasks_open_activity">
+Tâches en arrière-plan
+</string>
     <string name="background_tasks_action_resolve">
 Résoudre
 </string>
@@ -22131,6 +22137,90 @@ Tâches en arrière-plan suspendues
 </string>
     <string name="background_tasks_notif_timeout_text">
 Android a suspendu l\'exécution en arrière-plan après la limite de temps du système. Ouvrez les tâches en arrière-plan pour reprendre.
+</string>
+
+    <!-- Custom Per-Folder Icons -->
+    <string name="action_change_folder_icon">
+Icône Changer de dossier
+</string>
+    <string name="toolbar_desc_change_folder_icon">
+Afficher l\'option Modifier l\'icône du dossier dans Outils lorsque seuls les dossiers sont sélectionnés
+</string>
+    <string name="icon_toolbar_change_folder_icon">Change Folder Icon</string>
+    <string name="backup_pref_custom_folder_icons">
+Icônes de dossiers personnalisés
+</string>
+    <string name="folder_icon_dialog_title">
+Icône Changer de dossier
+</string>
+    <string name="folder_icon_dialog_subtitle_single">
+Personnaliser l\'icône pour \"%1$s\"
+</string>
+    <string name="folder_icon_dialog_subtitle_multi">
+Personnaliser l\'icône pour les %1$d dossiers sélectionnés
+</string>
+    <string name="folder_icon_choose_image">
+Choisir une image
+</string>
+    <string name="folder_icon_change_image">
+Changer l\'image
+</string>
+    <string name="folder_icon_apply">
+Appliquer
+</string>
+    <string name="folder_icon_reset">
+Réinitialiser aux valeurs par défaut
+</string>
+    <string name="folder_icon_preview_label">
+Aperçu
+</string>
+    <string name="folder_icon_mode_centered">
+Dossier intérieur centré
+</string>
+    <string name="folder_icon_mode_centered_desc">
+Centré sur le dossier à l\'intérieur d\'un subtil cadre de carte superposé
+</string>
+    <string name="folder_icon_mode_overlay">
+Superposition en bas à droite
+</string>
+    <string name="folder_icon_mode_overlay_desc">
+Icône de dossier standard avec votre image comme badge en bas à droite
+</string>
+    <string name="folder_icon_mode_replace">
+Remplacer l\'icône entière
+</string>
+    <string name="folder_icon_mode_replace_desc">
+Remplacez complètement l\'icône du dossier par votre image sélectionnée
+</string>
+    <string name="folder_icon_error_unsupported">
+Format de fichier non pris en charge. Choisissez PNG, JPG, WebP, GIF, SVG ou ICO.
+</string>
+    <string name="folder_icon_error_load_failed">
+Impossible de charger cette image. Le fichier est peut-être vide ou corrompu.
+</string>
+    <string name="folder_icon_applied">
+Icône de dossier mise à jour
+</string>
+    <string name="folder_icon_reset_done">
+L\'icône du dossier est réinitialisée par défaut
+</string>
+    <string name="folder_icon_cancel">
+Annuler
+</string>
+    <string name="folder_icon_pick_required">
+Choisissez d’abord une image à appliquer aux dossiers sans icône personnalisée.
+</string>
+    <string name="folder_icon_preview_cd">
+Aperçu de l\'icône du dossier personnalisé
+</string>
+    <string name="folder_icon_loading_cd">
+Chargement de l’image de l’icône du dossier
+</string>
+    <string name="folder_icon_state_selected">
+Choisi
+</string>
+    <string name="folder_icon_state_not_selected">
+Non sélectionné
 </string>
 </resources>
 

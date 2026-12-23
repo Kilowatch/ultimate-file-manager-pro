@@ -22020,6 +22020,12 @@ Reanudar
     <string name="background_tasks_action_cancel">
 Cancelar
 </string>
+    <string name="background_tasks_run_in_background">
+Ejecutar en segundo plano
+</string>
+    <string name="background_tasks_open_activity">
+Tareas en segundo plano
+</string>
     <string name="background_tasks_action_resolve">
 Resolver
 </string>
@@ -22163,6 +22169,90 @@ Tareas en segundo plano pausadas
 </string>
     <string name="background_tasks_notif_timeout_text">
 Android detuvo la ejecución en segundo plano después del límite de tiempo del sistema. Abra Tareas en segundo plano para reanudar.
+</string>
+
+    <!-- Custom Per-Folder Icons -->
+    <string name="action_change_folder_icon">
+Cambiar icono de carpeta
+</string>
+    <string name="toolbar_desc_change_folder_icon">
+Mostrar la opción Cambiar icono de carpeta en Herramientas cuando solo se seleccionan carpetas
+</string>
+    <string name="icon_toolbar_change_folder_icon">Change Folder Icon</string>
+    <string name="backup_pref_custom_folder_icons">
+Iconos de carpeta personalizados
+</string>
+    <string name="folder_icon_dialog_title">
+Cambiar icono de carpeta
+</string>
+    <string name="folder_icon_dialog_subtitle_single">
+Personalizar icono para \"%1$s\"
+</string>
+    <string name="folder_icon_dialog_subtitle_multi">
+Personalizar icono para %1$d carpetas seleccionadas
+</string>
+    <string name="folder_icon_choose_image">
+Elige Imagen
+</string>
+    <string name="folder_icon_change_image">
+Cambiar imagen
+</string>
+    <string name="folder_icon_apply">
+Aplicar
+</string>
+    <string name="folder_icon_reset">
+Restablecer los valores predeterminados
+</string>
+    <string name="folder_icon_preview_label">
+Avance
+</string>
+    <string name="folder_icon_mode_centered">
+Carpeta interior centrada
+</string>
+    <string name="folder_icon_mode_centered_desc">
+Centrado en la carpeta dentro de un sutil marco de tarjeta en capas.
+</string>
+    <string name="folder_icon_mode_overlay">
+Superposición en la parte inferior derecha
+</string>
+    <string name="folder_icon_mode_overlay_desc">
+Icono de carpeta estándar con su imagen como insignia en la parte inferior derecha
+</string>
+    <string name="folder_icon_mode_replace">
+Reemplazar todo el icono
+</string>
+    <string name="folder_icon_mode_replace_desc">
+Reemplace el ícono de la carpeta completamente con la imagen seleccionada
+</string>
+    <string name="folder_icon_error_unsupported">
+Formato de archivo no compatible. Elija PNG, JPG, WebP, GIF, SVG o ICO.
+</string>
+    <string name="folder_icon_error_load_failed">
+No se pudo cargar esta imagen. El archivo puede estar vacío o dañado.
+</string>
+    <string name="folder_icon_applied">
+Icono de carpeta actualizado
+</string>
+    <string name="folder_icon_reset_done">
+Restablecer el icono de carpeta a sus valores predeterminados
+</string>
+    <string name="folder_icon_cancel">
+Cancelar
+</string>
+    <string name="folder_icon_pick_required">
+Elija primero una imagen para aplicarla a carpetas sin un ícono personalizado.
+</string>
+    <string name="folder_icon_preview_cd">
+Vista previa del icono de carpeta personalizada
+</string>
+    <string name="folder_icon_loading_cd">
+Cargando imagen del icono de carpeta
+</string>
+    <string name="folder_icon_state_selected">
+Seleccionado
+</string>
+    <string name="folder_icon_state_not_selected">
+No seleccionado
 </string>
 </resources>
 

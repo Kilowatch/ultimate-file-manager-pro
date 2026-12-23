@@ -22011,6 +22011,12 @@ Retomar
     <string name="background_tasks_action_cancel">
 Cancelar
 </string>
+    <string name="background_tasks_run_in_background">
+Executar em segundo plano
+</string>
+    <string name="background_tasks_open_activity">
+Tarefas em segundo plano
+</string>
     <string name="background_tasks_action_resolve">
 Resolver
 </string>
@@ -22154,6 +22160,90 @@ Tarefas em segundo plano pausadas
 </string>
     <string name="background_tasks_notif_timeout_text">
 O Android pausou a execução em segundo plano após o limite de tempo do sistema. Abra Tarefas em segundo plano para continuar.
+</string>
+
+    <!-- Custom Per-Folder Icons -->
+    <string name="action_change_folder_icon">
+Alterar ícone de pasta
+</string>
+    <string name="toolbar_desc_change_folder_icon">
+Mostrar a opção Alterar ícone de pasta em Ferramentas quando apenas pastas estiverem selecionadas
+</string>
+    <string name="icon_toolbar_change_folder_icon">Change Folder Icon</string>
+    <string name="backup_pref_custom_folder_icons">
+Ícones de pasta personalizados
+</string>
+    <string name="folder_icon_dialog_title">
+Alterar ícone de pasta
+</string>
+    <string name="folder_icon_dialog_subtitle_single">
+Personalizar ícone para \"%1$s\"
+</string>
+    <string name="folder_icon_dialog_subtitle_multi">
+Personalizar ícone para %1$d pastas selecionadas
+</string>
+    <string name="folder_icon_choose_image">
+Escolha a imagem
+</string>
+    <string name="folder_icon_change_image">
+Alterar imagem
+</string>
+    <string name="folder_icon_apply">
+Aplicar
+</string>
+    <string name="folder_icon_reset">
+Redefinir para o padrão
+</string>
+    <string name="folder_icon_preview_label">
+Visualização
+</string>
+    <string name="folder_icon_mode_centered">
+Pasta interna centralizada
+</string>
+    <string name="folder_icon_mode_centered_desc">
+Centralizado na pasta dentro de uma moldura de cartão em camadas sutis
+</string>
+    <string name="folder_icon_mode_overlay">
+Sobreposição no canto inferior direito
+</string>
+    <string name="folder_icon_mode_overlay_desc">
+Ícone de pasta padrão com sua imagem como um emblema no canto inferior direito
+</string>
+    <string name="folder_icon_mode_replace">
+Substitua o ícone inteiro
+</string>
+    <string name="folder_icon_mode_replace_desc">
+Substitua o ícone da pasta completamente pela imagem selecionada
+</string>
+    <string name="folder_icon_error_unsupported">
+Formato de arquivo não suportado. Escolha PNG, JPG, WebP, GIF, SVG ou ICO.
+</string>
+    <string name="folder_icon_error_load_failed">
+Não foi possível carregar esta imagem. O arquivo pode estar vazio ou corrompido.
+</string>
+    <string name="folder_icon_applied">
+Ícone de pasta atualizado
+</string>
+    <string name="folder_icon_reset_done">
+Ícone da pasta redefinido para o padrão
+</string>
+    <string name="folder_icon_cancel">
+Cancelar
+</string>
+    <string name="folder_icon_pick_required">
+Escolha primeiro uma imagem para aplicar às pastas sem um ícone personalizado.
+</string>
+    <string name="folder_icon_preview_cd">
+Visualização do ícone da pasta personalizada
+</string>
+    <string name="folder_icon_loading_cd">
+Carregando imagem do ícone da pasta
+</string>
+    <string name="folder_icon_state_selected">
+Selecionado
+</string>
+    <string name="folder_icon_state_not_selected">
+Não selecionado
 </string>
 </resources>
 

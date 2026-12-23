@@ -1111,6 +1111,9 @@ class FileAdapter(
             ScrollingTextHelper.cancelScrolling(txtName)
             imgIcon.setImageDrawable(null)
             imgIcon.tag = null
+            imgIcon.setTag(R.id.tag_custom_folder_icon, null)
+            imgIcon.setTag(R.id.tag_custom_folder_key, null)
+            imgIcon.setTag(R.id.tag_custom_folder_tint, null)
             imgAppBadge?.setImageDrawable(null)
             imgAppBadge?.tag = null
             imgAppBadge?.visibility = View.GONE
@@ -1504,6 +1507,9 @@ class FileAdapter(
             }
             imgIcon.clipToOutline = false
 
+            imgIcon.setTag(R.id.tag_custom_folder_icon, null)
+            imgIcon.setTag(R.id.tag_custom_folder_key, null)
+            imgIcon.setTag(R.id.tag_custom_folder_tint, null)
             if (!isTv && !isGrid) {
                 iconContainer?.setBackgroundResource(R.drawable.bg_squircle_file_bubble)
                 val padPx = (9 * context.resources.displayMetrics.density + 0.5f).toInt()
@@ -1521,8 +1527,26 @@ class FileAdapter(
                 } else {
                     DefaultIconColorManager.getMobileIconTint(context)
                 }
-                IconCustomizationManager.applyFolderIcon(context, imgIcon, isNetwork = false, defaultTint = tintColor)
-                if (isGrid && !isTv) {
+                val effectiveBaseTint = if (isTv && itemView.hasFocus()) {
+                    ColorblindPalette.focusFillText(context)
+                } else {
+                    tintColor
+                }
+                val folderKey = za.kilowatch.ultimatefilemanager.settings.FolderIconUtils.localFolderKey(file.absolutePath)
+                val hasCustomFolderIcon = za.kilowatch.ultimatefilemanager.settings.CustomFolderIconManager.applyToImageView(
+                    context = context,
+                    imageView = imgIcon,
+                    folderKey = folderKey,
+                    baseFolderTint = effectiveBaseTint
+                ) {
+                    IconCustomizationManager.applyFolderIcon(context, imgIcon, isNetwork = false, defaultTint = tintColor)
+                }
+                if (hasCustomFolderIcon) {
+                    // Treat custom folder icons like thumbnails: no bubble background and no inner padding.
+                    iconContainer?.setBackgroundResource(0)
+                    imgIcon.setPadding(0, 0, 0, 0)
+                    imgIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+                } else if (isGrid && !isTv) {
                     val gridStyle = za.kilowatch.ultimatefilemanager.settings.ViewStyleManager.getGridStyle(context, viewMode)
                     val iconPadPx = (gridStyle.iconPaddingDp * context.resources.displayMetrics.density + 0.5f).toInt()
                     imgIcon.setPadding(iconPadPx, iconPadPx, iconPadPx, iconPadPx)
@@ -1916,8 +1940,10 @@ class FileAdapter(
                 }
 
                 itemView.setOnFocusChangeListener { _, hasFocus ->
+                    val isCustomFolderIcon = imgIcon.getTag(R.id.tag_custom_folder_icon) == true
+                    val customFolderKey = imgIcon.getTag(R.id.tag_custom_folder_key) as? String
                     val isShowingArt = isAudio && za.kilowatch.ultimatefilemanager.audio.AudioCoverHelper.getCachedArt(file.absolutePath) != null
-                    val shouldTint = !isThumbnail || (isAudio && !isShowingArt)
+                    val shouldTint = !isCustomFolderIcon && (!isThumbnail || (isAudio && !isShowingArt))
                     if (hasFocus) {
                         if (!isGrid) {
                             txtName.setTextColor(black)
@@ -1929,7 +1955,13 @@ class FileAdapter(
                                 ScrollingTextHelper.applyScrollingText(txtName, enabled = true)
                             }
                         }
-                        if (shouldTint) imgIcon.imageTintList = blackCsl
+                        if (isCustomFolderIcon && customFolderKey != null) {
+                            za.kilowatch.ultimatefilemanager.settings.CustomFolderIconManager.applyTvFocusState(
+                                ctx, imgIcon, customFolderKey, isFocused = true, normalTint = accent, focusTint = black
+                            )
+                        } else if (shouldTint) {
+                            imgIcon.imageTintList = blackCsl
+                        }
                     } else {
                         if (isGrid) {
                             applyGridTextColor(file)
@@ -1941,7 +1973,13 @@ class FileAdapter(
                                 ScrollingTextHelper.cancelScrolling(txtName)
                             }
                         }
-                        if (shouldTint) imgIcon.imageTintList = accentCsl
+                        if (isCustomFolderIcon && customFolderKey != null) {
+                            za.kilowatch.ultimatefilemanager.settings.CustomFolderIconManager.applyTvFocusState(
+                                ctx, imgIcon, customFolderKey, isFocused = false, normalTint = accent, focusTint = black
+                            )
+                        } else if (shouldTint) {
+                            imgIcon.imageTintList = accentCsl
+                        }
                     }
                 }
             }

@@ -21989,6 +21989,12 @@ Polaroid
     <string name="background_tasks_action_cancel">
 रद्द करना
 </string>
+    <string name="background_tasks_run_in_background">
+पृष्ठभूमि में चलो
+</string>
+    <string name="background_tasks_open_activity">
+नेपथ्य कार्य
+</string>
     <string name="background_tasks_action_resolve">
 संकल्प
 </string>
@@ -22132,6 +22138,90 @@ Polaroid
 </string>
     <string name="background_tasks_notif_timeout_text">
 एंड्रॉइड ने सिस्टम समय सीमा के बाद पृष्ठभूमि निष्पादन रोक दिया। फिर से शुरू करने के लिए पृष्ठभूमि कार्य खोलें।
+</string>
+
+    <!-- Custom Per-Folder Icons -->
+    <string name="action_change_folder_icon">
+फ़ोल्डर चिह्न बदलें
+</string>
+    <string name="toolbar_desc_change_folder_icon">
+जब केवल फ़ोल्डर चयनित हों तो टूल्स में चेंज फ़ोल्डर आइकन विकल्प दिखाएं
+</string>
+    <string name="icon_toolbar_change_folder_icon">Change Folder Icon</string>
+    <string name="backup_pref_custom_folder_icons">
+कस्टम फ़ोल्डर चिह्न
+</string>
+    <string name="folder_icon_dialog_title">
+फ़ोल्डर चिह्न बदलें
+</string>
+    <string name="folder_icon_dialog_subtitle_single">
+\"%1$s\" के लिए आइकन कस्टमाइज़ करें
+</string>
+    <string name="folder_icon_dialog_subtitle_multi">
+%1$d चयनित फ़ोल्डरों के लिए आइकन कस्टमाइज़ करें
+</string>
+    <string name="folder_icon_choose_image">
+छवि चुनें
+</string>
+    <string name="folder_icon_change_image">
+छवि बदलें
+</string>
+    <string name="folder_icon_apply">
+आवेदन करना
+</string>
+    <string name="folder_icon_reset">
+वितथ पर ले जाएं
+</string>
+    <string name="folder_icon_preview_label">
+पूर्व दर्शन
+</string>
+    <string name="folder_icon_mode_centered">
+फ़ोल्डर के अंदर केन्द्रित
+</string>
+    <string name="folder_icon_mode_centered_desc">
+एक सूक्ष्म स्तरित कार्ड फ़्रेम के अंदर फ़ोल्डर पर केंद्रित
+</string>
+    <string name="folder_icon_mode_overlay">
+नीचे दाईं ओर ओवरले
+</string>
+    <string name="folder_icon_mode_overlay_desc">
+नीचे-दाएँ बैज के रूप में आपकी छवि के साथ मानक फ़ोल्डर आइकन
+</string>
+    <string name="folder_icon_mode_replace">
+संपूर्ण चिह्न बदलें
+</string>
+    <string name="folder_icon_mode_replace_desc">
+फ़ोल्डर आइकन को अपनी चयनित छवि से पूरी तरह बदलें
+</string>
+    <string name="folder_icon_error_unsupported">
+असमर्थित फ़ाइल स्वरूप। पीएनजी, जेपीजी, वेबपी, जीआईएफ, एसवीजी, या आईसीओ चुनें।
+</string>
+    <string name="folder_icon_error_load_failed">
+इस छवि को लोड नहीं किया जा सका. फ़ाइल खाली या दूषित हो सकती है.
+</string>
+    <string name="folder_icon_applied">
+फ़ोल्डर आइकन अपडेट किया गया
+</string>
+    <string name="folder_icon_reset_done">
+फ़ोल्डर आइकन डिफ़ॉल्ट पर रीसेट हो गया
+</string>
+    <string name="folder_icon_cancel">
+रद्द करना
+</string>
+    <string name="folder_icon_pick_required">
+कस्टम आइकन के बिना फ़ोल्डरों पर लागू करने के लिए पहले एक छवि चुनें।
+</string>
+    <string name="folder_icon_preview_cd">
+अनुकूलित फ़ोल्डर आइकन का पूर्वावलोकन
+</string>
+    <string name="folder_icon_loading_cd">
+फ़ोल्डर आइकन छवि लोड हो रही है
+</string>
+    <string name="folder_icon_state_selected">
+चयनित
+</string>
+    <string name="folder_icon_state_not_selected">
+चयनित नहीं
 </string>
 </resources>
 

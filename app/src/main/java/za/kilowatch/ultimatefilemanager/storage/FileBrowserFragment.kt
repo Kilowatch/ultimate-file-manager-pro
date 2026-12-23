@@ -187,6 +187,23 @@ class FileBrowserFragment : Fragment() {
         }
     }
 
+    private var pendingFolderIconKeys: List<String> = emptyList()
+    private var pendingFolderIconLabel: String = ""
+
+    private val folderIconImagePickerLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+            val pickedPath = result.data?.getStringExtra(FileBrowserActivity.RESULT_SELECTED_PATH)
+                ?: result.data?.getStringExtra(FileBrowserActivity.RESULT_SELECTED_LOCAL_PATH)
+            val keys = pendingFolderIconKeys
+            val label = pendingFolderIconLabel
+            if (!pickedPath.isNullOrBlank() && keys.isNotEmpty()) {
+                openChangeFolderIconDialogForKeys(keys, label, pickedPath)
+            }
+        }
+    }
+
     private val emptyFolderCleanerLauncher = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -460,6 +477,12 @@ class FileBrowserFragment : Fragment() {
         savedInstanceState?.getBundle("KEY_FOLDER_SCROLL_STATES")?.let { bundle ->
             folderScrollStates.putAll(FolderScrollState.fromBundle(bundle))
         }
+        savedInstanceState?.getStringArrayList("KEY_PENDING_FOLDER_ICON_KEYS")?.let {
+            pendingFolderIconKeys = it
+        }
+        savedInstanceState?.getString("KEY_PENDING_FOLDER_ICON_LABEL")?.let {
+            pendingFolderIconLabel = it
+        }
         
         val internalPath = android.os.Environment.getExternalStorageDirectory().absolutePath
         val internalLabel = getString(R.string.storage_internal)
@@ -707,6 +730,10 @@ class FileBrowserFragment : Fragment() {
         super.onSaveInstanceState(outState)
         saveCurrentFolderScroll()
         outState.putBundle("KEY_FOLDER_SCROLL_STATES", FolderScrollState.toBundle(folderScrollStates))
+        if (pendingFolderIconKeys.isNotEmpty()) {
+            outState.putStringArrayList("KEY_PENDING_FOLDER_ICON_KEYS", ArrayList(pendingFolderIconKeys))
+            outState.putString("KEY_PENDING_FOLDER_ICON_LABEL", pendingFolderIconLabel)
+        }
     }
 
     fun updateFabPositions() {
@@ -2157,6 +2184,15 @@ class FileBrowserFragment : Fragment() {
             if (count > 0 && selected.all { it.isDirectory } && pm.isIconEnabled(context, pm.KEY_DELETE_RULES)) {
                 list.add(FileToolsBottomSheet.ActionItem(pm.ACTION_DELETE_RULES, getString(R.string.action_delete_rules), R.drawable.ic_delete_rules, "toolbar_delete_rules") {
                     openDeleteRulesForLocalFolders(selected)
+                })
+            }
+
+            // Custom Per-Folder Icons (strictly Tools menu, strictly folders only, self-contained with zero Activity casts)
+            if (count > 0 && selected.all { it.isDirectory } && pm.isIconEnabled(context, pm.KEY_CHANGE_FOLDER_ICON)) {
+                list.add(FileToolsBottomSheet.ActionItem(pm.ACTION_CHANGE_FOLDER_ICON, getString(R.string.action_change_folder_icon), R.drawable.ic_folder_custom, "toolbar_change_folder_icon") {
+                    val keys = selected.map { za.kilowatch.ultimatefilemanager.settings.FolderIconUtils.localFolderKey(it.absolutePath) }
+                    val label = if (selected.size == 1) selected.first().name.ifBlank { selected.first().absolutePath } else ""
+                    openChangeFolderIconDialogForKeys(keys, label, null)
                 })
             }
 
@@ -4072,6 +4108,31 @@ class FileBrowserFragment : Fragment() {
         DialogInputHelper.setupDialogInput(dialog, edtFileName) {
             dialogView.findViewById<View>(R.id.btnCreate)?.performClick()
         }
+    }
+
+    private fun openChangeFolderIconDialogForKeys(
+        folderKeys: List<String>,
+        folderLabel: String,
+        initialSourcePath: String?
+    ) {
+        if (!isAdded || view == null) return
+        val ctx = context ?: return
+        pendingFolderIconKeys = folderKeys
+        pendingFolderIconLabel = folderLabel
+        za.kilowatch.ultimatefilemanager.settings.FolderIconDialogHelper.show(
+            context = ctx,
+            lifecycleOwner = viewLifecycleOwner,
+            folderKeys = folderKeys,
+            folderDisplayLabel = folderLabel,
+            initialSourcePath = initialSourcePath,
+            onLaunchImagePicker = { pickerIntent -> folderIconImagePickerLauncher.launch(pickerIntent) },
+            onApplied = {
+                if (::fileAdapter.isInitialized) {
+                    fileAdapter.exitSelectionMode()
+                    fileAdapter.notifyDataSetChanged()
+                }
+            }
+        )
     }
 
     private fun openDeleteRulesForLocalFolders(folders: List<File>) {

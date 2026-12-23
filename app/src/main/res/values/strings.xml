@@ -7843,6 +7843,36 @@
     <string name="background_tasks_notif_conflict_title">Conflict — Tap to resolve</string>
     <string name="background_tasks_notif_timeout_title">Background tasks paused</string>
     <string name="background_tasks_notif_timeout_text">Android paused background execution after the system time limit. Open Background Tasks to resume.</string>
+
+    <!-- Custom Per-Folder Icons -->
+    <string name="action_change_folder_icon">Change Folder Icon</string>
+    <string name="toolbar_desc_change_folder_icon">Show the Change Folder Icon option in Tools when only folders are selected</string>
+    <string name="icon_toolbar_change_folder_icon">Change Folder Icon</string>
+    <string name="backup_pref_custom_folder_icons">Custom Folder Icons</string>
+    <string name="folder_icon_dialog_title">Change Folder Icon</string>
+    <string name="folder_icon_dialog_subtitle_single">Customize icon for \"%1$s\"</string>
+    <string name="folder_icon_dialog_subtitle_multi">Customize icon for %1$d selected folders</string>
+    <string name="folder_icon_choose_image">Choose Image</string>
+    <string name="folder_icon_change_image">Change Image</string>
+    <string name="folder_icon_apply">Apply</string>
+    <string name="folder_icon_reset">Reset to Default</string>
+    <string name="folder_icon_preview_label">Preview</string>
+    <string name="folder_icon_mode_centered">Centered Inside Folder</string>
+    <string name="folder_icon_mode_centered_desc">Centered on the folder inside a subtle layered card frame</string>
+    <string name="folder_icon_mode_overlay">Overlay at Bottom-Right</string>
+    <string name="folder_icon_mode_overlay_desc">Standard folder icon with your image as a bottom-right badge</string>
+    <string name="folder_icon_mode_replace">Replace Entire Icon</string>
+    <string name="folder_icon_mode_replace_desc">Replace the folder icon completely with your selected image</string>
+    <string name="folder_icon_error_unsupported">Unsupported file format. Choose PNG, JPG, WebP, GIF, SVG, or ICO.</string>
+    <string name="folder_icon_error_load_failed">Could not load this image. The file may be empty or corrupted.</string>
+    <string name="folder_icon_applied">Folder icon updated</string>
+    <string name="folder_icon_reset_done">Folder icon reset to default</string>
+    <string name="folder_icon_cancel">Cancel</string>
+    <string name="folder_icon_pick_required">Choose an image first to apply to folders without a custom icon.</string>
+    <string name="folder_icon_preview_cd">Preview of customized folder icon</string>
+    <string name="folder_icon_loading_cd">Loading folder icon image</string>
+    <string name="folder_icon_state_selected">Selected</string>
+    <string name="folder_icon_state_not_selected">Not selected</string>
 </resources>
 
 

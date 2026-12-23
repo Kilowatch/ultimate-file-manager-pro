@@ -21995,6 +21995,12 @@ Wieder aufnehmen
     <string name="background_tasks_action_cancel">
 Stornieren
 </string>
+    <string name="background_tasks_run_in_background">
+Im Hintergrund ausführen
+</string>
+    <string name="background_tasks_open_activity">
+Hintergrundaufgaben
+</string>
     <string name="background_tasks_action_resolve">
 Lösen
 </string>
@@ -22138,6 +22144,90 @@ Hintergrundaufgaben wurden angehalten
 </string>
     <string name="background_tasks_notif_timeout_text">
 Android hat die Hintergrundausführung nach Ablauf des Systemzeitlimits angehalten. Öffnen Sie Hintergrundaufgaben, um fortzufahren.
+</string>
+
+    <!-- Custom Per-Folder Icons -->
+    <string name="action_change_folder_icon">
+Ordnersymbol ändern
+</string>
+    <string name="toolbar_desc_change_folder_icon">
+Zeigen Sie die Option „Ordnersymbol ändern“ in den Extras an, wenn nur Ordner ausgewählt sind
+</string>
+    <string name="icon_toolbar_change_folder_icon">Change Folder Icon</string>
+    <string name="backup_pref_custom_folder_icons">
+Benutzerdefinierte Ordnersymbole
+</string>
+    <string name="folder_icon_dialog_title">
+Ordnersymbol ändern
+</string>
+    <string name="folder_icon_dialog_subtitle_single">
+Symbol für „%1$s“ anpassen
+</string>
+    <string name="folder_icon_dialog_subtitle_multi">
+Symbol für %1$d ausgewählte Ordner anpassen
+</string>
+    <string name="folder_icon_choose_image">
+Wählen Sie Bild
+</string>
+    <string name="folder_icon_change_image">
+Bild ändern
+</string>
+    <string name="folder_icon_apply">
+Anwenden
+</string>
+    <string name="folder_icon_reset">
+Auf Standard zurücksetzen
+</string>
+    <string name="folder_icon_preview_label">
+Vorschau
+</string>
+    <string name="folder_icon_mode_centered">
+Zentriert im Ordner
+</string>
+    <string name="folder_icon_mode_centered_desc">
+Zentriert auf dem Ordner in einem dezenten mehrschichtigen Kartenrahmen
+</string>
+    <string name="folder_icon_mode_overlay">
+Überlagerung unten rechts
+</string>
+    <string name="folder_icon_mode_overlay_desc">
+Standardordnersymbol mit Ihrem Bild als Abzeichen unten rechts
+</string>
+    <string name="folder_icon_mode_replace">
+Gesamtes Symbol ersetzen
+</string>
+    <string name="folder_icon_mode_replace_desc">
+Ersetzen Sie das Ordnersymbol vollständig durch Ihr ausgewähltes Bild
+</string>
+    <string name="folder_icon_error_unsupported">
+Nicht unterstütztes Dateiformat. Wählen Sie PNG, JPG, WebP, GIF, SVG oder ICO.
+</string>
+    <string name="folder_icon_error_load_failed">
+Dieses Bild konnte nicht geladen werden. Die Datei ist möglicherweise leer oder beschädigt.
+</string>
+    <string name="folder_icon_applied">
+Ordnersymbol aktualisiert
+</string>
+    <string name="folder_icon_reset_done">
+Ordnersymbol auf Standard zurückgesetzt
+</string>
+    <string name="folder_icon_cancel">
+Stornieren
+</string>
+    <string name="folder_icon_pick_required">
+Wählen Sie zunächst ein Bild aus, das auf Ordner ohne benutzerdefiniertes Symbol angewendet werden soll.
+</string>
+    <string name="folder_icon_preview_cd">
+Vorschau des benutzerdefinierten Ordnersymbols
+</string>
+    <string name="folder_icon_loading_cd">
+Ordnersymbolbild wird geladen
+</string>
+    <string name="folder_icon_state_selected">
+Ausgewählt
+</string>
+    <string name="folder_icon_state_not_selected">
+Nicht ausgewählt
 </string>
 </resources>
 

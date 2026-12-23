@@ -9825,6 +9825,12 @@ Wznawiać
     <string name="background_tasks_action_cancel">
 Anulować
 </string>
+    <string name="background_tasks_run_in_background">
+Uruchom w tle
+</string>
+    <string name="background_tasks_open_activity">
+Zadania w tle
+</string>
     <string name="background_tasks_action_resolve">
 Rozstrzygać
 </string>
@@ -9968,6 +9974,90 @@ Zadania w tle zostały wstrzymane
 </string>
     <string name="background_tasks_notif_timeout_text">
 Android wstrzymał wykonywanie w tle po upływie limitu czasu systemowego. Otwórz Zadania w tle, aby wznowić.
+</string>
+
+    <!-- Custom Per-Folder Icons -->
+    <string name="action_change_folder_icon">
+Zmień ikonę folderu
+</string>
+    <string name="toolbar_desc_change_folder_icon">
+Pokaż opcję Zmień ikonę folderu w Narzędziach, gdy wybrane są tylko foldery
+</string>
+    <string name="icon_toolbar_change_folder_icon">Change Folder Icon</string>
+    <string name="backup_pref_custom_folder_icons">
+Niestandardowe ikony folderów
+</string>
+    <string name="folder_icon_dialog_title">
+Zmień ikonę folderu
+</string>
+    <string name="folder_icon_dialog_subtitle_single">
+Dostosuj ikonę dla „%1$s”
+</string>
+    <string name="folder_icon_dialog_subtitle_multi">
+Dostosuj ikonę dla %1$d wybranych folderów
+</string>
+    <string name="folder_icon_choose_image">
+Wybierz Obraz
+</string>
+    <string name="folder_icon_change_image">
+Zmień obraz
+</string>
+    <string name="folder_icon_apply">
+Stosować
+</string>
+    <string name="folder_icon_reset">
+Przywróć ustawienia domyślne
+</string>
+    <string name="folder_icon_preview_label">
+Zapowiedź
+</string>
+    <string name="folder_icon_mode_centered">
+Wyśrodkowany folder wewnętrzny
+</string>
+    <string name="folder_icon_mode_centered_desc">
+Wyśrodkowany na teczce wewnątrz subtelnej, warstwowej ramki na karty
+</string>
+    <string name="folder_icon_mode_overlay">
+Nakładka w prawym dolnym rogu
+</string>
+    <string name="folder_icon_mode_overlay_desc">
+Standardowa ikona folderu z Twoim obrazem jako plakietką w prawym dolnym rogu
+</string>
+    <string name="folder_icon_mode_replace">
+Zamień całą ikonę
+</string>
+    <string name="folder_icon_mode_replace_desc">
+Zastąp całkowicie ikonę folderu wybranym obrazem
+</string>
+    <string name="folder_icon_error_unsupported">
+Nieobsługiwany format pliku. Wybierz PNG, JPG, WebP, GIF, SVG lub ICO.
+</string>
+    <string name="folder_icon_error_load_failed">
+Nie można załadować tego obrazu. Plik może być pusty lub uszkodzony.
+</string>
+    <string name="folder_icon_applied">
+Ikona folderu zaktualizowana
+</string>
+    <string name="folder_icon_reset_done">
+Ikona folderu została przywrócona do ustawień domyślnych
+</string>
+    <string name="folder_icon_cancel">
+Anulować
+</string>
+    <string name="folder_icon_pick_required">
+Najpierw wybierz obraz, który chcesz zastosować do folderów bez niestandardowej ikony.
+</string>
+    <string name="folder_icon_preview_cd">
+Podgląd dostosowanej ikony folderu
+</string>
+    <string name="folder_icon_loading_cd">
+Ładowanie obrazu ikony folderu
+</string>
+    <string name="folder_icon_state_selected">
+Wybrany
+</string>
+    <string name="folder_icon_state_not_selected">
+Nie wybrano
 </string>
 </resources>
 

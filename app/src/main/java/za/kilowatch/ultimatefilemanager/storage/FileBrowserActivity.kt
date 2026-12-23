@@ -208,6 +208,23 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         }
     }
 
+    private var pendingFolderIconKeys: List<String> = emptyList()
+    private var pendingFolderIconLabel: String = ""
+
+    private val folderIconImagePickerLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val pickedPath = result.data?.getStringExtra(RESULT_SELECTED_PATH)
+                ?: result.data?.getStringExtra(RESULT_SELECTED_LOCAL_PATH)
+            val keys = pendingFolderIconKeys
+            val label = pendingFolderIconLabel
+            if (!pickedPath.isNullOrBlank() && keys.isNotEmpty()) {
+                openChangeFolderIconDialogForKeys(keys, label, pickedPath)
+            }
+        }
+    }
+
     private val emptyFolderCleanerLauncher = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -441,6 +458,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         const val EXTRA_STORAGE_TYPE = "extra_storage_type"
         const val EXTRA_IS_REMOVABLE = "extra_is_removable"
         const val EXTRA_PICKER_MODE = "extra_picker_mode"
+        const val EXTRA_PICKER_LOCAL_ONLY = "extra_picker_local_only"
         const val EXTRA_PICKER_EXTENSIONS = "extra_picker_extensions" // comma-separated, e.g. "apk" or "xapk,apks"
         const val EXTRA_SYNC_FOLDER_PICKER = "extra_sync_folder_picker"
         /** When true, the user is picking a source folder for Advanced Sync */
@@ -578,6 +596,12 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         super.onCreate(savedInstanceState)
         savedInstanceState?.getBundle("KEY_FOLDER_SCROLL_STATES")?.let { bundle ->
             folderScrollStates.putAll(FolderScrollState.fromBundle(bundle))
+        }
+        savedInstanceState?.getStringArrayList("KEY_PENDING_FOLDER_ICON_KEYS")?.let {
+            pendingFolderIconKeys = it
+        }
+        savedInstanceState?.getString("KEY_PENDING_FOLDER_ICON_LABEL")?.let {
+            pendingFolderIconLabel = it
         }
         enableEdgeToEdge()
         val isTv = DeviceUtils.isTvDevice(this)
@@ -960,6 +984,10 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         browserGuideController?.saveInstanceState(outState)
         saveCurrentFolderScroll()
         outState.putBundle("KEY_FOLDER_SCROLL_STATES", FolderScrollState.toBundle(folderScrollStates))
+        if (pendingFolderIconKeys.isNotEmpty()) {
+            outState.putStringArrayList("KEY_PENDING_FOLDER_ICON_KEYS", ArrayList(pendingFolderIconKeys))
+            outState.putString("KEY_PENDING_FOLDER_ICON_LABEL", pendingFolderIconLabel)
+        }
         if (isCategoryMode) {
             outState.putBoolean(EXTRA_IS_CATEGORY_MODE, isCategoryMode)
             outState.putString(EXTRA_CATEGORY_NAME, categoryName)
@@ -3510,6 +3538,15 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 })
             }
 
+            // Custom Per-Folder Icons (strictly Tools menu, strictly folders only, obeys Toolbar Icons show/hide)
+            if (count > 0 && selected.all { it.isDirectory } && pm.isIconEnabled(this, pm.KEY_CHANGE_FOLDER_ICON)) {
+                list.add(FileToolsBottomSheet.ActionItem(pm.ACTION_CHANGE_FOLDER_ICON, getString(R.string.action_change_folder_icon), R.drawable.ic_folder_custom, "toolbar_change_folder_icon") {
+                    val keys = selected.map { za.kilowatch.ultimatefilemanager.settings.FolderIconUtils.localFolderKey(it.absolutePath) }
+                    val label = if (selected.size == 1) selected.first().name.ifBlank { selected.first().absolutePath } else ""
+                    openChangeFolderIconDialogForKeys(keys, label, null)
+                })
+            }
+
             // Checksum Tools
             if (count > 0 && selected.any { !it.isDirectory } && pm.isIconEnabled(this, pm.KEY_CHECKSUM)) {
                 list.add(FileToolsBottomSheet.ActionItem("checksum", getString(R.string.action_checksum), R.drawable.ic_checksum, "toolbar_checksum") {
@@ -4435,6 +4472,27 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             fileCount = files,
             singleItemName = if (selected.size == 1) selected.first().name else null,
             onConfirm = { forcePermanent -> performDelete(selected, forcePermanent) }
+        )
+    }
+
+    private fun openChangeFolderIconDialogForKeys(
+        folderKeys: List<String>,
+        folderLabel: String,
+        initialSourcePath: String?
+    ) {
+        pendingFolderIconKeys = folderKeys
+        pendingFolderIconLabel = folderLabel
+        za.kilowatch.ultimatefilemanager.settings.FolderIconDialogHelper.show(
+            context = this,
+            lifecycleOwner = this,
+            folderKeys = folderKeys,
+            folderDisplayLabel = folderLabel,
+            initialSourcePath = initialSourcePath,
+            onLaunchImagePicker = { pickerIntent -> folderIconImagePickerLauncher.launch(pickerIntent) },
+            onApplied = {
+                fileAdapter.exitSelectionMode()
+                fileAdapter.notifyDataSetChanged()
+            }
         )
     }
 
