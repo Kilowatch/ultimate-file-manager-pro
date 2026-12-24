@@ -1,24 +1,21 @@
-# Clarifications: Graceful BitTorrent Engine Degradation & Settings Activity Resolution Safety
+# Clarifications: Fix Smart Bookmarks Saving Browser Preview/Favicon Instead of Web URL (Issue #102)
 
 ## Status
 Answers received — ready for `/tasks`
 
 ## Questions and Answers
 
-### Navigation and Entry Points
-**Q1.** When an Android 8.0–8.1 user opens a `.torrent` file or `magnet:` link externally and dismisses the "BitTorrent Unavailable" dialog, what should happen next?
-**A:** Stay in Download Manager after dismissing the dialog (so the user can still use Direct HTTP/HTTPS and Batch downloads).
-
 ### Business Logic and Edge Cases
-**Q2.** If persisted torrent/magnet items exist on an unsupported device (e.g., after restoring a backup), how should bulk "Resume All" / "Retry Failed" vs. individual item resume handle them?
-**A:** Bulk "Resume All" / "Retry Failed" (and scheduled/constraint auto-resume) skips torrent/magnet items (leaving them untouched) while resuming HTTP items normally; tapping Resume on an individual torrent/magnet item marks it with the unavailable error state and/or shows the unavailable message.
+**Q1.** If an unlisted third-party browser (or an Android ROM that omits `callingPackage`/`referrer`) shares a web URL with MIME type `*/*` and a single attached preview URI, how should it be classified?
+**A:** Treat `*/*` + valid web URL + single URI as `WEB_LINK` regardless of source package (explicit `image/*`, `video/*`, `audio/*`, `application/*`, and multi-URI shares still stay `MEDIA_FILES`).
 
-### Remote Download Manager
-**Q3.** When using Remote Download Manager on an Android 8.0–8.1 phone to control a paired Android 9+ TV, how should adding a `.torrent` or `magnet:` link behave?
-**A:** Skip local file-tree preview and send the `.torrent` / `magnet:` directly to the TV with a short toast notice (`R.string.download_torrent_remote_preview_skipped`).
+### Error Handling and Loading States
+**Q2.** When guarding browser launches so only `http://` and `https://` URLs are opened, what should happen if a bookmark somehow contains a non-http(s) URL?
+**A:** Silently ignore (no-op) so no new string resources are needed, matching existing `runCatching` behavior.
 
 ## Spec / Plan Impact
-No changes to `.plans/spec.md` or `.plans/plan.md` are required — all three confirmed answers align with the existing specification and implementation plan, and concretely lock down bulk vs. individual resume behavior for persisted torrent items and post-dismissal navigation.
+- **spec.md:** Fully consistent with FR-01 and NFR-04; no changes required.
+- **plan.md:** Updated `BookmarkShareClassifier.classify()` rule so `*/*` + valid web URL + `uriCount == 1` classifies as `WEB_LINK` (`hasFallbackPreviewUri = true`) without requiring `sourcePackage` to match a known browser list, and updated the unit test list accordingly.
 
 ## Confirmed — Ready for /tasks
-All questions have been answered and no spec or plan changes are outstanding. Proceed to `/tasks`.
+All questions are answered and `.plans/plan.md` has been aligned. Ready to proceed to `/tasks`.

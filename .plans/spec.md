@@ -1,61 +1,76 @@
-# Specification: Graceful BitTorrent Engine Degradation & Settings Activity Resolution Safety
+# Specification: Fix Smart Bookmarks Saving Browser Preview/Favicon Instead of Web URL (Issue #102)
 
 ## Overview
-Two crash reports were captured in `error.txt`:
-1. **BitTorrent Native Library Crash on Android 8.0–8.1 (Live):** Opening the Download Manager on an Android 8.0 (API 26) device immediately crashes with a native linkage error because the BitTorrent native library requires a system symbol introduced in Android 9 (API 28). Because the BitTorrent engine is initialized eagerly when the Download Manager opens, users on Android 8.0–8.1 (or any device where the native BitTorrent library fails to load) cannot use HTTP/HTTPS or Batch downloads either.
-2. **Missing Settings Activity in FOSS Flavour (Historical + Preventive Audit):** A `2.3.5-FOSS` report recorded an `ActivityNotFoundException` when tapping an AI Settings entry in Settings. That specific entry no longer exists in the current codebase, so this specification covers a preventive verification and safety net ensuring every Settings screen entry resolves cleanly across all store flavours (Google Play, Amazon, and FOSS) and never crashes if a target activity is unavailable.
+When a user shares a web page from a browser or other app to Ultimate File Manager Pro using **"Bookmark with UFM"**, many browsers attach a favicon or link-preview image alongside the shared URL so the system share sheet can render a visual preview. Currently, Smart Bookmarks treats any share containing an attached file/image URI as a local media bookmark—cloning the favicon as a standalone image file and discarding the URL—so tapping the saved bookmark opens the favicon in the image viewer instead of opening the web page. This specification defines the required classification, saving, fallback thumbnail, and opening behavior so shared web URLs are reliably saved and opened as web link bookmarks while preserving genuine file/media shares.
 
 ## Platform & Flavour Scope
-- **Platforms:** Both (Mobile and Android TV)
-- **Store Flavours:** All (Google Play, Amazon, and FOSS / F-Droid)
-- **Browser Modes (if applicable):** N/A (Download Manager, Remote Download Manager, external `.torrent`/`magnet:` entry points, and Settings)
+- **Platforms:** Mobile and Android TV
+- **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid)
+- **Browser Modes (if applicable):** N/A (applies to the Share Target Quick Save flow and Smart Bookmarks Hub)
 
 ## User Stories
-- As a user on Android 8.0 or 8.1 (or a device whose architecture/OS cannot load the BitTorrent native engine), I want to open the Download Manager and use Direct HTTP/HTTPS and Batch downloads normally without the app crashing.
-- As a user on a device where BitTorrent is unavailable, I want the Download Manager to clearly indicate that BitTorrent requires Android 9+ (or is unavailable on my device) and explain this gracefully if I tap the Torrent option or open a `.torrent` file or `magnet:` link.
-- As a user on Android 9+ with a compatible device, I want BitTorrent downloads (`.torrent` files, `magnet:` links, selective file inspection, and background transfers) to continue working identically to before with zero regressions.
-- As a user on any store flavour (Google Play, Amazon, or FOSS) on Mobile or Android TV, I want every visible Settings item to open its destination cleanly without crashing due to an undeclared or flavour-excluded screen.
+- As a user sharing a web page from a browser (e.g., Chrome, Firefox, Edge, Brave, Samsung Internet) via **"Bookmark with UFM"**, I want the bookmark to be saved as a web link with its original URL so that tapping it opens the article in Reader Mode or my default browser rather than opening a favicon in the image viewer.
+- As a user browsing my saved Smart Bookmarks, I want web link bookmarks to display the site's favicon/thumbnail visually without turning the bookmark itself into an image file.
+- As a user sharing a real image, video, audio file, or document from another app (even if the share caption happens to mention a URL), I want Smart Bookmarks to continue saving the shared media/file as a file bookmark.
+- As a user sharing a web link from an offline or scrape-restricted site where metadata fetching fails, I want the browser's attached preview image (if present) to be used as a fallback thumbnail/favicon so the bookmark still looks polished.
 
 ## Functional Requirements
-- **FR-01 — Crash-Free Download Manager Startup:** Opening the Download Manager on Android 8.0–8.1 (API 26–27) or any device where the native BitTorrent engine cannot be loaded MUST NOT crash. Direct HTTP/HTTPS downloads, Batch downloads, download queue controls, filtering, search, speed limits, scheduling, HTTP download interception, and download settings MUST remain fully functional.
-- **FR-02 — Safe BitTorrent Availability Detection:** The app MUST determine whether the BitTorrent engine is supported and loadable on the current device without allowing native linkage or load failures to crash the process. Once determined unavailable for the current app session, the app MUST avoid repeatedly attempting to load the failing native engine.
-- **FR-03 — Download Manager Torrent Card Unavailable State (Mobile & Android TV):** When BitTorrent is unavailable on the device, the Torrent Downloads card in the Download Manager MUST remain visible with a clear visual unavailable state and an informative indicator (e.g., indicating that Android 9+ is required or BitTorrent is unavailable on this device).
-- **FR-04 — Graceful Handling on Direct Torrent Interaction:** When BitTorrent is unavailable and the user taps the Torrent Downloads card, opens a `.torrent` file, launches a `magnet:` link, or triggers a BitTorrent action (including via file browsing, external intents, or Remote Download Manager inspection), the app MUST NOT crash and MUST display a clear, user-friendly message explaining that BitTorrent downloads require Android 9 (API 28) or higher (or are not supported on this device).
-- **FR-05 — Safe Restoration & Management of Persisted Torrent Transfers:** If persisted BitTorrent transfer records exist (for example, after restoring a backup or migrating data onto an unsupported device), opening the Download Manager, pausing, resuming, retrying, or removing transfers MUST NOT crash; attempting to start or resume a BitTorrent transfer when the engine is unavailable MUST surface a clear error state on that transfer or notify the user gracefully.
-- **FR-06 — Background Services & Remote Download Manager Resilience:** Background download services, download queue restoration, and Remote Download Manager screens MUST operate safely when the local BitTorrent native engine is unavailable (HTTP/HTTPS downloads and remote TV download status monitoring MUST continue to work without crashing).
-- **FR-07 — Android TV Focus & Readability Compliance:** On Android TV, the Torrent Downloads card in its unavailable state and any unavailable-notice dialog/controls MUST strictly adhere to the Android TV Focus & Button Readability Standard:
-  - **Focused State:** Standard yellow focus background highlight (respecting the active Colorblind Palette focus fill and leading-edge focus marker when enabled) with high-contrast dark text and icons when focused via D-pad.
-  - **Selected / Checked State (Unfocused):** Any selectable or toggleable TV control MUST visibly highlight its active selection even when unfocused using an accent-tinted surface and 2dp bright accent border with crisp white text (respecting Colorblind Palette).
-  - **Unfocused State:** Every unfocused TV card, button, and interactive control MUST remain clearly readable with a visible frosted glass surface/outline and bright primary (white) text and icons — never unreadable dark/grey text on near-transparent dark glass.
-- **FR-08 — Localized User-Facing Strings:** All new user-facing indicators, titles, and messages MUST use translatable string resources (no hardcoded English strings) and have translations synchronized across supported locales.
-- **FR-09 — Settings Activity Resolution Audit & Safety Guard Across Flavours:** Every activity launched from Settings across all store flavours (Google Play, Amazon, and FOSS) and both form factors (Mobile and Android TV) MUST be verified to exist and be properly declared in the merged manifest for that flavour, and Settings launches MUST be safeguarded so an unresolvable or missing activity cannot crash the app with `ActivityNotFoundException` (failing gracefully with user feedback instead).
+- **FR-01 — Share Intent Classification (Web Link vs. Media/File):**
+  - When a share intent contains a valid web URL (`http://` or `https://`) AND an attached stream/URI:
+    - If the share intent's MIME type is `text/*` (or null/unspecified), classify the share as a **Web Link** bookmark, NOT a file/media bookmark.
+    - If the share intent's MIME type is a non-text media/file type (e.g., `image/*`, `video/*`, `audio/*`, `application/*`, or `*/*` with multiple files), preserve existing file/media share behavior unless the attached stream is clearly a browser link-preview/favicon accompanying a web URL.
+  - When a share intent contains a valid web URL with no attached stream/URI, classify it as a **Web Link** bookmark.
+  - When a share intent contains attached file/media URIs and no web URL, classify it as a **File/Media** bookmark (existing behavior).
+  - When a share intent contains only plain text (no web URL and no file/media URIs), classify it as a **Text Note** bookmark (existing behavior).
+- **FR-02 — Web Link Saving & URL Preservation:**
+  - Every share classified as a **Web Link** must save the original web URL, set the bookmark's content type to Web Link, and must **not** save the attached preview/favicon image as the bookmark's primary file path.
+  - Duplicate save notifications must not be shown when saving a single web link bookmark (show a single confirmation message per save).
+- **FR-03 — Favicon / Preview Image Handling with Fallback:**
+  - When a share classified as a **Web Link** includes an attached preview/favicon image URI:
+    - Do not store it as a standalone cloned media bookmark.
+    - Run the standard web metadata and favicon/thumbnail fetcher for the saved URL.
+    - If web metadata/favicon scraping fails to obtain a thumbnail/favicon (e.g., offline, paywalled, blocked, or missing metadata), fall back to using a locally cached copy of the shared preview image solely as the bookmark's thumbnail/favicon.
+    - If web metadata/favicon scraping succeeds, use the fetched thumbnail/favicon and ensure any temporary fallback copy is cleaned up so orphaned files are not left on disk.
+- **FR-04 — Opening Saved Web Link Bookmarks:**
+  - Tapping a saved **Web Link** bookmark in the Smart Bookmarks Hub (and from any bookmark widget or shortcut) must preserve the existing Web Link behavior:
+    - Open in-app Reader Mode if readable article text has been cached for the bookmark.
+    - Otherwise, open the saved URL in the device's default browser.
+  - Web Link bookmarks must never open their favicon/thumbnail in the image viewer on tap.
+  - Overflow/context actions ("Open in Browser", "Read Article", "Copy Link", etc.) must remain available and functional for Web Link bookmarks.
+- **FR-05 — Android TV Compliance:**
+  - Any UI element touched by this change on Android TV (Quick Save dialog/sheet, Smart Bookmarks Hub items, and dialogs) must comply with the Android TV Focus & Button Readability Standard:
+    - **Focused State:** Standard yellow focus highlight (respecting the active Colorblind Palette and leading-edge focus marker) with high-contrast dark text/icons.
+    - **Selected / Checked State (Unfocused):** Clearly visible active selection highlight (accent-tinted surface + 2dp accent border + crisp white text, respecting Colorblind Palette).
+    - **Unfocused State:** Visible frosted glass surface/outline with crisp bright white text/icons — never dark/grey unreadable text on dark glass.
 
 ## Non-Functional Requirements
-- **NFR-01 — Zero Regression on Supported Devices:** On Android 9+ (API 28+) devices where the BitTorrent native engine loads normally, BitTorrent functionality (adding `.torrent` files, parsing `magnet:` links, selective file tree inspection, speed limiting, zero-seeding enforcement, and background transfer progress) MUST work identically to before.
-- **NFR-02 — Main Thread Responsiveness:** Availability checks and graceful fallback handling MUST NOT block the main thread or introduce ANRs during Download Manager startup or Settings navigation.
-- **NFR-03 — Flavour Parity & Build Integrity:** All store flavours (Google Play, Amazon, FOSS) and form factors (Mobile, Android TV) MUST build cleanly with no missing manifest declarations or broken references.
-- **NFR-04 — Testability:** Core availability-gating behavior and Settings activity resolution safety MUST be covered by automated unit tests.
+- **NFR-01 — Storage Hygiene:** Fallback preview images saved locally must be stored within the app's managed bookmark thumbnail storage and deleted when superseded by scraped metadata or when the bookmark is deleted, preventing storage leaks.
+- **NFR-02 — Responsiveness:** Saving a shared web link from the Quick Save sheet must remain fast and non-blocking; metadata fetching and fallback image handling must not block the UI thread or delay dismissal of the share sheet.
+- **NFR-03 — Compatibility:** Must handle share intents from all major Android browsers and apps (including Chrome, Firefox, Edge, Brave, Samsung Internet, Reddit, WhatsApp, Telegram) across supported Android API levels without crashing on revoked or inaccessible content URIs.
+- **NFR-04 — Security & Privacy:** Only valid `http://` and `https://` URLs may be opened in a browser; untrusted preview URIs must be read safely within the share intent's temporary grant lifecycle and bounded in size so oversized or malformed attachments cannot exhaust memory or storage.
 
 ## Edge Cases & Error States
-- **Android 8.0 / 8.1 (API 26–27) Devices:** Native BitTorrent library fails to link due to missing `aligned_alloc`; Download Manager opens cleanly, HTTP/Batch downloads work, and Torrent features show the Android 9+ unavailable notice.
-- **Android 9+ Device with Missing/Corrupted/Unsupported ABI Native Library:** Even on API 28+, if the native BitTorrent library fails to load (e.g., stripped split APK or unsupported CPU ABI), the app catches the linkage/load failure cleanly and falls back to the same unavailable state instead of crashing.
-- **External `.torrent` File or `magnet:` Intent on Unsupported Device:** Launching the app via an external `magnet:` URI or `.torrent` file from a browser or file manager shows the user-friendly unavailable message without crashing or leaving a blank screen.
-- **Backup Restore / Existing Queue with Torrent Items on Unsupported Device:** Existing torrent entries in the download database do not crash queue hydration or "Resume All" / "Retry Failed"; HTTP items still resume and download normally while torrent items report the unavailable reason.
-- **Remote Download Manager on Unsupported Mobile Device Controlling Supported TV:** Viewing remote TV downloads on an Android 8.0–8.1 phone MUST NOT crash; any local `.torrent` metadata parsing on the phone degrades gracefully if the local native engine is unavailable.
-- **FOSS vs. Google/Amazon Flavour Differences in Settings:** Features excluded or stubbed in FOSS (or TV-only/Mobile-only screens) MUST either be hidden where not applicable or resolve to a declared activity; no visible Settings row may throw `ActivityNotFoundException`.
-- **Android TV D-Pad Navigation:** Users navigating the Download Manager with a D-pad can still focus the Torrent card in its unavailable state (seeing clear yellow focus with dark text and crisp unfocused readability) and press Select/OK to read the unavailable explanation.
+- **Browser shares `text/plain` with both `EXTRA_TEXT` (URL) and `EXTRA_STREAM` / `ClipData` (favicon or screenshot preview):** Must save as a Web Link bookmark with the URL preserved, not an image bookmark.
+- **Browser shares URL mixed with page title in `EXTRA_TEXT` (e.g., `"Article Title https://example.com"`) plus a favicon URI:** Must extract the URL cleanly, use the remaining text as the initial title, and save as a Web Link bookmark.
+- **Messaging or social app shares a photo (`image/jpeg`) with a caption containing a URL:** Must save as an Image bookmark (preserving the photo), because the share MIME type is `image/*` and represents an intentional media share.
+- **Multi-file share (`ACTION_SEND_MULTIPLE`) that also includes text containing a URL:** Must save the shared files as File/Media bookmarks.
+- **Temporary URI permission expires before background scraping finishes:** If a fallback preview image is needed, it must be captured while the share intent's read permission is still valid (before the receiver/sheet finishes), or safely skipped if inaccessible without crashing.
+- **Offline / unreachable URL with attached preview image:** Bookmark saves immediately as a Web Link with the URL; metadata scraping fails gracefully and the captured preview image is retained as the bookmark's thumbnail/favicon.
+- **Offline / unreachable URL with no attached preview image:** Bookmark saves as a Web Link with the URL and displays the default web link icon; tapping still attempts to open the URL in the browser.
+- **Malformed or oversized preview URI:** Safely ignored without preventing the Web Link bookmark from saving.
+- **Existing broken bookmarks saved prior to this fix:** Bookmarks that were previously saved as favicon images without a stored URL cannot be automatically converted back into web links (see Out of Scope).
 
 ## Out of Scope
-- Rebuilding or replacing the BitTorrent native library to run on Android 8.0–8.1 (API 26–27).
-- Raising the app's minimum supported Android version (`minSdk`) above Android 8.0 (API 26).
-- Re-introducing or restoring the removed `AiSettingsActivity` feature.
-- Redesigning the Download Manager UI beyond adding the unavailable indicator/message for BitTorrent.
+- Retroactively migrating or recovering previously saved broken bookmarks whose original web URLs were never recorded.
+- Adding a user-facing setting to toggle default tap behavior between Reader Mode and external browser.
+- Redesigning the Quick Save bottom sheet, Smart Bookmarks Hub layout, or Reader Mode UI.
+- Adding new bookmark content types or changing how plain text notes or pure file shares are handled.
 
 ## Success Criteria
-- [ ] Opening the Download Manager on an Android 8.0–8.1 (API 26–27) device or when the BitTorrent native engine fails to load succeeds without throwing `LinkageError` or `UnsatisfiedLinkError`.
-- [ ] Direct HTTP/HTTPS downloads, Batch downloads, speed limits, filters, and scheduling work end-to-end when BitTorrent is unavailable.
-- [ ] When BitTorrent is unavailable, the Torrent Downloads card displays a clear unavailable / Android 9+ indicator on both Mobile and Android TV, and tapping it or opening a `.torrent` file / `magnet:` link shows a clear user-friendly explanation without crashing.
-- [ ] On Android TV, the unavailable Torrent Downloads card and any notice dialog meet the Focused (yellow highlight + dark text/icons, Colorblind Palette aware), Selected/Checked, and Unfocused (frosted glass + bright white text/icons) readability standards.
-- [ ] On Android 9+ devices with a working native library, all existing BitTorrent workflows (`.torrent` files, `magnet:` links, selective download inspector, background downloads) continue to work with zero regressions.
-- [ ] Every activity launched from Settings is verified to resolve across Mobile & TV and Google, Amazon, and FOSS flavours, with a safety guard preventing `ActivityNotFoundException` crashes.
-- [ ] All new strings are localized and verified, and automated unit tests cover the BitTorrent availability/fallback behavior and Settings resolution safety.
+- [ ] Sharing a web URL from Chrome, Firefox, or another browser that attaches a favicon/preview image via **"Bookmark with UFM"** saves the item as a **Web Link** bookmark containing the original URL (not an Image bookmark).
+- [ ] Tapping the saved web link bookmark opens Reader Mode (if readable article text was cached) or the original URL in the default browser — never opening the favicon in the image viewer.
+- [ ] When web metadata/favicon scraping succeeds, the scraped favicon/thumbnail is displayed on the bookmark card and no orphaned fallback preview file remains on disk.
+- [ ] When web metadata/favicon scraping fails (e.g., offline or blocked site) and the browser provided a preview image, the preview image is displayed as the bookmark's thumbnail/favicon while the bookmark still opens the saved URL on tap.
+- [ ] Sharing a real image/video/document with a non-text MIME type (even with a URL in the caption) continues to save as a File/Media bookmark.
+- [ ] Only a single "saved" confirmation toast is shown when saving a web link bookmark.
+- [ ] Works consistently on both Mobile and Android TV across all store flavours (Google, Amazon, FOSS), and any touched Android TV UI satisfies Focused, Selected/Checked, and Unfocused readability standards.

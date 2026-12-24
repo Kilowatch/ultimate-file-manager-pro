@@ -9,9 +9,11 @@ import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
 import android.util.Size
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.bookmarks.db.BookmarkContentType
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
@@ -36,6 +38,74 @@ object BookmarkFileCloner {
         val dir = File(context.filesDir, "bookmarks/thumbnails")
         if (!dir.exists()) dir.mkdirs()
         return dir
+    }
+
+    /**
+     * Safely captures a bounded, downsampled copy of a browser-attached preview/favicon URI
+     * while the incoming share intent's temporary read permission is still active.
+     * Preserves alpha transparency as PNG when present; otherwise compresses as JPEG.
+     * Returns null on permission failure, non-image streams, oversized payloads, or decode errors.
+     */
+    suspend fun clonePreviewThumbnail(
+        context: Context,
+        uri: Uri,
+        maxBytes: Long = 5L * 1024 * 1024,
+        maxDimPx: Int = 400
+    ): String? = withContext(Dispatchers.IO) {
+        val thumbDir = getThumbnailDir(context)
+        var destFile: File? = null
+        try {
+            val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
+                val out = ByteArrayOutputStream()
+                val buffer = ByteArray(8192)
+                var total = 0L
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read == -1) break
+                    total += read
+                    if (total > maxBytes) return@withContext null
+                    out.write(buffer, 0, read)
+                }
+                out.toByteArray()
+            } ?: return@withContext null
+
+            if (bytes.isEmpty()) return@withContext null
+
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@withContext null
+
+            val opts = BitmapFactory.Options().apply {
+                inSampleSize = calculateInSampleSize(bounds, maxDimPx, maxDimPx)
+            }
+            val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts) ?: return@withContext null
+            try {
+                val usePng = bmp.hasAlpha()
+                val ext = if (usePng) "png" else "jpg"
+                val format = if (usePng) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG
+                val quality = if (usePng) 100 else 85
+                val targetFile = File(thumbDir, "preview_fallback_${UUID.randomUUID()}.$ext")
+                destFile = targetFile
+                FileOutputStream(targetFile).use { out ->
+                    if (!bmp.compress(format, quality, out)) {
+                        targetFile.delete()
+                        return@withContext null
+                    }
+                }
+                targetFile.absolutePath
+            } finally {
+                bmp.recycle()
+            }
+        } catch (e: CancellationException) {
+            destFile?.let { if (it.exists()) it.delete() }
+            throw e
+        } catch (_: Exception) {
+            destFile?.let { if (it.exists()) it.delete() }
+            null
+        } catch (_: OutOfMemoryError) {
+            destFile?.let { if (it.exists()) it.delete() }
+            null
+        }
     }
 
     suspend fun cloneStream(context: Context, uri: Uri, defaultMime: String? = null): ClonedFileResult? = withContext(Dispatchers.IO) {

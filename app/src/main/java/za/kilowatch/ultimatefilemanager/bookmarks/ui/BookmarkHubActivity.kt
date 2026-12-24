@@ -48,6 +48,7 @@ import za.kilowatch.ultimatefilemanager.bookmarks.db.BookmarkContentType
 import za.kilowatch.ultimatefilemanager.bookmarks.db.BookmarkEntity
 import za.kilowatch.ultimatefilemanager.bookmarks.db.BookmarkGroupEntity
 import za.kilowatch.ultimatefilemanager.bookmarks.db.BookmarkRepository
+import za.kilowatch.ultimatefilemanager.bookmarks.util.BookmarkShareClassifier
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter
@@ -971,7 +972,8 @@ class BookmarkHubActivity : AppCompatActivity() {
     }
 
     private fun openInBrowser(item: BookmarkEntity) {
-        val url = item.url ?: return
+        val url = item.url?.trim() ?: return
+        if (!BookmarkShareClassifier.isValidWebUrl(url)) return
         runCatching {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         }

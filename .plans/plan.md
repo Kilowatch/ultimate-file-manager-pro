@@ -1,176 +1,156 @@
-# Implementation Plan: Graceful BitTorrent Engine Degradation & Settings Activity Resolution Safety
+# Implementation Plan: Fix Smart Bookmarks Saving Browser Preview/Favicon Instead of Web URL (Issue #102)
 
 ## Goals
-Satisfy all requirements and success criteria in `.plans/spec.md`:
-1. Eliminate the `java.lang.LinkageError` / `UnsatisfiedLinkError` (`aligned_alloc` missing on Android 8.0–8.1 / API 26–27) crash when opening Download Manager, running background download services, or handling `.torrent` / `magnet:` intents on unsupported devices.
-2. Keep Direct HTTP/HTTPS downloads, Batch downloads, queue controls, speed limits, scheduling, and HTTP download interception 100% functional when BitTorrent is unavailable.
-3. Display a clear unavailable / Android 9+ indicator on the Download Manager Torrent card (Mobile & Android TV, compliant with `UFMStandard` TV Focused/Selected/Unfocused & Colorblind Palette standards) and show a `UFMStandard` glass notice dialog whenever the user taps the card or opens a `.torrent` / `magnet:` link on an unsupported device.
-4. Preserve zero regressions on Android 9+ (API 28+) devices and allow Android 8.0–8.1 mobile devices to still dispatch `.torrent` / `magnet:` downloads to a paired remote TV by skipping local preview inspection.
-5. Safeguard all Settings screen Activity launches across Google Play, Amazon, and FOSS flavours (Mobile & TV) against `ActivityNotFoundException` and back it with an automated manifest-resolution regression test.
-
----
+Satisfy all Success Criteria in `.plans/spec.md`:
+1. Sharing a web URL from any browser (Chrome, Firefox, Edge, Brave, Samsung Internet, etc.) that attaches a favicon/preview image URI via **"Bookmark with UFM"** classifies and saves the bookmark as a **Web Link** (`BookmarkContentType.LINK`) with `url` preserved and `filePath = null`.
+2. Tapping the saved Web Link bookmark opens **Reader Mode** if `cachedArticleText` is present, or opens the validated `http://` / `https://` URL in the default browser — never opening the favicon in the image viewer.
+3. Standard web metadata/favicon scraping runs on save; if scraping succeeds in fetching a thumbnail or favicon, any temporary fallback preview image is deleted from disk (zero orphaned files). If scraping fails to fetch both thumbnail and favicon (e.g., offline or blocked site), the locally captured fallback preview image is retained as `faviconPath`.
+4. Genuine non-text media/file shares (`image/*`, `video/*`, `audio/*`, `application/*`, or `ACTION_SEND_MULTIPLE`) continue saving as File/Media bookmarks even if the share text contains a URL.
+5. Only a single "saved" confirmation toast is shown when saving a Web Link bookmark.
+6. Works consistently on Mobile and Android TV across all store flavours (`google`, `amazon`, `foss`), with no regressions to Android TV focus/readability (no layout changes required).
 
 ## Architecture Overview
+### Root Cause
+In `BookmarkReceiverActivity.kt` (lines 43–68), incoming `ACTION_SEND` intents extract both `extractedUrl` (from `Intent.EXTRA_TEXT`) and `sharedUris` (from `Intent.EXTRA_STREAM` / `ClipData` / `intent.data`). Modern Android browsers attach a favicon or link-preview `content://` URI to `text/plain` share intents so Android's system Sharesheet can render a visual preview.
 
-### 1. Single Source of Truth for BitTorrent Availability (`TorrentEngineAvailability`)
-- `libtorrent4j:2.1.0-39`'s native `libtorrent4j.so` links against Bionic's `aligned_alloc`, which was introduced in **Android 9 (API 28)**, whereas `app/build.gradle.kts` has `minSdk = 26`.
-- Introduce a lightweight, session-cached availability gate `TorrentEngineAvailability` with a pure-Kotlin `evaluate(sdkInt, nativeLoader)` core (free of `android.util.Log` so plain-JUnit tests exercise it directly):
-  - If `sdkInt < 28` (`Build.VERSION_CODES.P`): immediately return `Unavailable(ANDROID_VERSION_TOO_OLD)` **without** invoking `System.loadLibrary("torrent4j")` (zero `dlopen` overhead or `LinkageError`).
-  - If `sdkInt >= 28`: probe `System.loadLibrary("torrent4j")` once per process inside `try / catch (LinkageError | RuntimeException)` and cache `Available` or `Unavailable(NATIVE_LOAD_FAILED)`.
-  - Provide `markUnavailable(...)` so if `TorrentEngine(appCtx)` ever throws a secondary `LinkageError` during `SessionManager` construction, the failure is latched for the rest of the session.
+In `BookmarkQuickSaveBottomSheet.kt` (`performSave()`, lines 238–308), branch 1 checks `if (sharedUris.isNotEmpty())` **before** checking `sharedUrl`. As a result, any browser share that includes a preview URI is cloned via `BookmarkFileCloner.cloneStream()` as a `BookmarkContentType.IMAGE` with `url = null` and `filePath = <cloned favicon>`. When tapped in `BookmarkHubActivity.handleItemClick()` (lines 939–958), the bookmark hits branch 2 (physical cloned file) and opens the favicon in `FileViewerRouter` (image viewer).
 
-### 2. Resilient Download Engine Initialization & Transfer Lifecycle (`DownloadTransferManager`)
-- Reorder `DownloadTransferManager.initEnginesIfNeeded(context)` so `httpEngine`, `constraintMonitor`, and `hydrateFromDatabaseAsync` are always initialized **independently** of `TorrentEngine`.
-- Only construct `TorrentEngine(appCtx)` when `TorrentEngineAvailability.isAvailable()` is true, wrapped in `try / catch (LinkageError | RuntimeException)`.
-- Guard every direct `org.libtorrent4j.*` call in `DownloadTransferManager` (`startTorrentDownload`, `startTorrentFileDownload`, `fetchMagnetMetadata`) so JNI is never touched when unavailable and `fetchMagnetMetadata` immediately invokes `onResult(null)` instead of hanging.
-- Guard all transfer resume/retry/schedule/constraint paths (`resumeTransfer`, `resumeAll`, `retryAllFailed`, `applyScheduleWindowStart`, `handleConstraintChange`) so persisted `TORRENT`/`MAGNET` items never stick in `DOWNLOADING` when `torrentEngine == null`, while `DIRECT_HTTP` items continue normally.
-
-### 3. Download Manager UI & Entry-Point Guards (`DownloadManagerActivity`, `RemoteDownloadManagerActivity`, TV Servers)
-- **Download Manager (`DownloadManagerActivity`)**:
-  - Update `cardTorrentDownloads` in `onCreate` when `!TorrentEngineAvailability.isAvailable()`:
-    - **Mobile (`activity_download_manager.xml`)**: Reveal a compact badge (`"Android 9+"` / `"Unavailable"`) inside `cardTorrentDownloads` and subtly dim the icon/title while keeping the card readable and clickable.
-    - **Android TV (`activity_download_manager_tv.xml`)**: Keep `cardTorrentDownloads` focusable, clickable, and at full `1.0f` alpha (preserving D-pad `nextFocus*` chain and `UFMStandard` frosted-glass unfocused white text + `selector_tv_card` Colorblind-aware focus ring), and update its subtitle to `"Requires Android 9+"` / `"Unavailable on this device"`.
-  - Present a dedicated `UFMStandard` glass notice dialog (`dialog_torrent_unavailable.xml` / `dialog_torrent_unavailable_tv.xml`) whenever the user taps `cardTorrentDownloads` or launches a `.torrent` file / `magnet:` URI on an unsupported device.
-- **Remote Download Manager (`RemoteDownloadManagerActivity`)**:
-  - Local `libtorrent4j` is only used for optional pre-dispatch file tree inspection before sending to the paired TV. When local BitTorrent is unavailable, skip local `TorrentInfo` / `fetchMagnetMetadata` and dispatch the `.torrent` bytes or `magnet:` URI directly to the TV with a short toast.
-- **TV File Servers (`PairingServer`, `FileServer`)**:
-  - Check `TorrentEngineAvailability.isAvailable()` before accepting remote torrent/magnet add requests and return a clean HTTP `501` JSON error if the TV host itself is on Android 8.0–8.1.
-
-### 4. Settings Activity Resolution Safety (`SafeActivityLauncher` + Manifest Audit)
-- Manifest audit confirmed all 34 explicit internal Activities launched from `SettingsActivity.kt` are declared in `app/src/main/AndroidManifest.xml` and none are stripped in `google/`, `amazon/`, `foss/`, `mobile/`, or `tv/`. (`AiSettingsActivity` from `2.3.5-FOSS` has never existed in `main`.)
-- Add `SafeActivityLauncher` (`startActivitySafely`) with a pure-Kotlin testable core and route all explicit internal launches in `SettingsActivity.kt` through it so an unresolvable Activity fails gracefully with a Toast instead of throwing `ActivityNotFoundException`.
-- Add a plain-JUnit manifest audit test (`SettingsManifestResolutionTest`) verifying that every `Intent(..., *Activity::class.java)` in `SettingsActivity.kt` is declared in `main/AndroidManifest.xml` and not removed in `foss/AndroidManifest.xml`.
-
----
+### Design Decisions
+1. **Pure-Kotlin Share Classifier (`BookmarkShareClassifier.kt`)**:
+   - Centralize share classification (`WEB_LINK`, `MEDIA_FILES`, `TEXT_NOTE`, `EMPTY`), URL extraction, `http`/`https` URL validation, and canonical browser package detection in a pure Kotlin object with **zero Android framework or `android.util.Log` imports** so it can be thoroughly unit-tested with plain JUnit.
+   - Classification rules:
+     - `ACTION_SEND_MULTIPLE` with `uriCount > 0` → `MEDIA_FILES`.
+     - Valid web URL present + `uriCount == 0` → `WEB_LINK` (`hasFallbackPreviewUri = false`).
+     - Valid web URL present + `uriCount > 0`:
+       - If intent MIME type is `null`, blank, or starts with `text/` → `WEB_LINK` (`hasFallbackPreviewUri = true`).
+       - If intent MIME type is `*/*` AND `uriCount == 1` → `WEB_LINK` (`hasFallbackPreviewUri = true`) regardless of source package (handles unlisted browsers and ROMs that omit `callingPackage`/`referrer`).
+       - Otherwise (explicit non-text MIME type such as `image/*`, `video/*`, `audio/*`, `application/*`, or `*/*` with multiple URIs) → `MEDIA_FILES`.
+     - No web URL + `uriCount > 0` → `MEDIA_FILES`.
+     - Plain text present → `TEXT_NOTE`.
+     - Otherwise → `EMPTY`.
+2. **Eager Bounded Fallback Preview Capture (`BookmarkFileCloner.clonePreviewThumbnail`)**:
+   - Android revokes temporary `FLAG_GRANT_READ_URI_PERMISSION` as soon as `BookmarkReceiverActivity` calls `finishAndRemoveTask()`. Therefore, when a `WEB_LINK` share has a fallback preview URI, `BookmarkQuickSaveBottomSheet.performSave()` captures a downsampled JPEG copy (`maxDimPx = 400`, streaming byte cap `5 MB`) into `filesDir/bookmarks/thumbnails/preview_fallback_<uuid>.jpg` **before** dismissing the sheet and handing off to `BookmarkRepository.enrichBookmarkAsync()`.
+   - Any `SecurityException`, non-image stream, decode failure, or oversized stream is safely ignored (returns `null`) without blocking the Web Link save.
+3. **Fallback Lifecycle & Cleanup (`BookmarkRepository.enrichBookmarkAsync`)**:
+   - `enrichBookmarkAsync(bookmark, fallbackPreviewPath)` runs `BookmarkMetadataScraper.scrape(context, url)` on `Dispatchers.IO`.
+   - If the bookmark already has a `thumbnailPath` or `faviconPath` (e.g., duplicate URL update), or if scraping returns a `thumbnailPath` or `faviconPath`, `fallbackPreviewPath` is deleted from disk immediately.
+   - If scraping fails to obtain both `thumbnailPath` and `faviconPath` (or throws), and the bookmark has neither, `fallbackPreviewPath` is persisted on `faviconPath` (which `BookmarkAdapter.loadThumbnail()` renders cleanly inside `bg_squircle_file_bubble` with `FIT_CENTER`, and `BookmarkRepository.deleteBookmark()` automatically deletes upon bookmark removal).
+4. **URL Scheme Guard (`BookmarkHubActivity.openInBrowser` & `BookmarkReaderActivity`)**:
+   - Validate `BookmarkShareClassifier.isValidWebUrl(url)` (`http` or `https` scheme with non-blank host) before launching `Intent.ACTION_VIEW` to enforce NFR-04.
+5. **No New Layouts or Dependencies**:
+   - No UI layout changes are needed on Mobile or Android TV; existing Quick Save and Hub UI (including TV focus/readability states) remain intact.
+   - Checked `app/src/foss` and `app/src/tv`: no bookmark source or layout overrides exist in flavour source sets.
 
 ## Files to Create
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/download/TorrentEngineAvailability.kt`
-- **What:** Session-cached BitTorrent native availability checker and pure-Kotlin evaluation helper.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/bookmarks/util/BookmarkShareClassifier.kt` — Pure share-intent classification & URL validation
+- **What:** Classifies incoming share payloads into `WEB_LINK`, `MEDIA_FILES`, `TEXT_NOTE`, or `EMPTY`, extracts `http`/`https` URLs from shared text, validates web URLs, and maintains the canonical set of Android browser package names.
 - **Key details:**
-  - `const val MIN_SUPPORTED_SDK = 28`
-  - `enum class UnavailableReason { ANDROID_VERSION_TOO_OLD, NATIVE_LOAD_FAILED }`
-  - `sealed class AvailabilityState { data object Available : AvailabilityState(); data class Unavailable(val reason: UnavailableReason, val detail: String? = null) : AvailabilityState() }`
-  - `fun evaluate(sdkInt: Int, nativeLoader: () -> Unit): AvailabilityState` (pure, zero `android.util.Log` imports)
-  - `fun check(): AvailabilityState`, `fun isAvailable(): Boolean`, `fun unavailableReason(): UnavailableReason?`, `fun markUnavailable(reason: UnavailableReason, detail: String? = null)`
-  - `@VisibleForTesting internal fun resetForTesting(overrideState: AvailabilityState? = null)`
+  - `enum class BookmarkShareKind { WEB_LINK, MEDIA_FILES, TEXT_NOTE, EMPTY }`
+  - `data class ShareClassification(val kind: BookmarkShareKind, val url: String?, val hasFallbackPreviewUri: Boolean)`
+  - `fun classify(action: String?, mimeType: String?, extractedUrl: String?, plainText: String?, uriCount: Int): ShareClassification`
+  - `fun extractUrlFromText(text: String?): String?`
+  - `fun isValidWebUrl(url: String?): Boolean`
+  - `fun isBrowserPackage(pkg: String?): Boolean`
+  - Zero Android framework imports (pure JVM / Kotlin stdlib + `java.net.URI` / `java.util.regex.Pattern`) for plain JUnit execution.
 
-### `app/src/main/res/layout/dialog_torrent_unavailable.xml` & `app/src/main/res/layout/dialog_torrent_unavailable_tv.xml`
-- **What:** `UFMStandard` glass notice dialog pair (Mobile + TV) explaining why BitTorrent is unavailable and reassuring users that Direct HTTP/HTTPS & Batch downloads work normally.
-- **Key details:**
-  - Modeled on `dialog_torrent_metadata_timeout.xml` / `dialog_torrent_metadata_timeout_tv.xml`.
-  - Root `LinearLayout` with `android:background="@drawable/bg_dialog_glass"`, frosted hero icon (`@drawable/ic_magnet`), `@+id/txtTitle`, `@+id/txtMessage`, and embedded `@+id/btnDismiss` (`@string/download_legal_understood`).
-  - Mobile button: `MaterialButton` (`@style/Widget.Material3Expressive.Button`, `app:backgroundTint="?attr/colorPrimary"`, `12dp` corner radius).
-  - TV button: `MaterialButton` (`@style/Widget.Material3.Button`, `app:backgroundTint="@null"`, `android:background="@drawable/selector_tv_button_yellow"`, `android:textColor="@color/tv_button_text_selector"`, `android:focusable="true"`), `560dp` dialog width, transparent window background.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/util/SafeActivityLauncher.kt`
-- **What:** Defensive Activity launch utility preventing `ActivityNotFoundException` crashes.
-- **Key details:**
-  - Pure testable function: `fun launchSafely(canResolve: () -> Boolean, launch: () -> Unit, onUnavailable: (Throwable?) -> Unit): Boolean`
-  - Extension: `fun Context.startActivitySafely(intent: Intent, fallbackMessageResId: Int = R.string.error_screen_unavailable): Boolean` — checks `intent.resolveActivity(packageManager) != null`, wraps `startActivity(intent)` in `try / catch (ActivityNotFoundException | SecurityException)`, logs a warning, and shows a short Toast on failure.
-
-### `app/src/test/java/za/kilowatch/ultimatefilemanager/download/TorrentEngineAvailabilityTest.kt`
-- **What:** Plain JUnit 4 unit tests for `TorrentEngineAvailability.evaluate(...)` and caching/latching behavior.
-
-### `app/src/test/java/za/kilowatch/ultimatefilemanager/util/SafeActivityLauncherTest.kt`
-- **What:** Plain JUnit 4 unit tests for `SafeActivityLauncher.launchSafely(...)`.
-
-### `app/src/test/java/za/kilowatch/ultimatefilemanager/settings/SettingsManifestResolutionTest.kt`
-- **What:** Plain JUnit 4 static audit test verifying every explicit `*Activity::class.java` launched in `SettingsActivity.kt` is declared in `app/src/main/AndroidManifest.xml` and not removed in `app/src/foss/AndroidManifest.xml`.
-
----
+### `app/src/test/java/za/kilowatch/ultimatefilemanager/bookmarks/BookmarkShareClassifierTest.kt` — Unit tests for share classification & URL validation
+- **What:** Plain JUnit 4 tests covering all classification scenarios, URL extraction/validation edge cases, and browser package detection.
+- **Key details:** Tests `text/plain` + URL + favicon URI, `null` MIME + URL + favicon URI, `*/*` + URL + single URI from browser, `image/jpeg` + URL in caption, `ACTION_SEND_MULTIPLE` + URL, pure file share, pure text note, empty payload, malformed/non-http URLs (`file://`, `javascript:`, `content://`).
 
 ## Files to Modify
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadTransferManager.kt`
-- **What:** Decouple HTTP/DB/constraint initialization from `TorrentEngine`, guard all JNI & torrent lifecycle calls when `torrentEngine == null`.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/bookmarks/ui/BookmarkReceiverActivity.kt` — Pass share action & MIME type, delegate URL extraction
+- **What:** Forward `incomingIntent.action` and `incomingIntent.type` to `BookmarkQuickSaveBottomSheet.newInstance(...)` and use `BookmarkShareClassifier.extractUrlFromText(rawText)`.
 - **Key details:**
-  - `initEnginesIfNeeded` (L191–428): Initialize `httpEngine`, `constraintMonitor`, and `hydrateFromDatabaseAsync` regardless of torrent availability; only construct `TorrentEngine(appCtx)` if `TorrentEngineAvailability.isAvailable()`, catching `LinkageError` and `RuntimeException` and calling `TorrentEngineAvailability.markUnavailable(...)`.
-  - `startTorrentDownload` (L659–716) & `startTorrentFileDownload` (L718–814): Guard at entry before calling `error_code()`, `libtorrent.parse_magnet_uri`, `Sha1Hash`, or `TorrentInfo`; return cleanly without crashing if unavailable.
-  - `fetchMagnetMetadata` (L790–798): If `!TorrentEngineAvailability.isAvailable()` or `torrentEngine == null`, immediately invoke `onResult(null)`.
-  - `resumeTransfer` (L846–882), `resumeAll` (L924–945), `retryAllFailed` (L947–955), `applyScheduleWindowStart` (L1063–1085), `handleConstraintChange` (L1168–1213): For `TORRENT`/`MAGNET` items when `torrentEngine == null`, mark `TransferState.ERROR` with localized unavailable message (or skip on bulk resume/schedule) so HTTP items resume normally and torrent items never stick in `DOWNLOADING`.
+  - Lines 49, 61–69: Pass `shareAction = action` and `shareMimeType = incomingIntent.type` into `BookmarkQuickSaveBottomSheet.newInstance(...)`.
+  - Lines 111–121: Replace local `extractUrlFromText()` with `BookmarkShareClassifier.extractUrlFromText(rawText)`.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadManagerActivity.kt`
-- **What:** Surface Torrent card unavailable state, display the `UFMStandard` glass notice dialog, and guard all `.torrent` / `magnet:` entry points.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/bookmarks/ui/BookmarkQuickSaveBottomSheet.kt` — Use classifier for title, save routing, fallback preview capture, and fix duplicate toast
+- **What:** Route `performSave()` and default title derivation through `BookmarkShareClassifier`, capture bounded fallback preview thumbnail for `WEB_LINK` shares that include a URI, pass it to `enrichBookmarkAsync`, and remove the duplicate toast.
 - **Key details:**
-  - Remove unused imports `org.libtorrent4j.swig.error_code` (L51) and `org.libtorrent4j.swig.libtorrent` (L52).
-  - Add `applyTorrentAvailabilityUi()` called in `onCreate` after view binding: updates `cardTorrentDownloads` badge/subtitle (Mobile & TV) when `!TorrentEngineAvailability.isAvailable()`.
-  - Add `showTorrentUnavailableDialog()`: inflates `dialog_torrent_unavailable` / `dialog_torrent_unavailable_tv`, selects message based on `TorrentEngineAvailability.unavailableReason()`, applies transparent window + TV `560dp` width + `btnDismiss?.requestFocus()`.
-  - Guard `cardTorrentDownloads` click (L222), `torrentFilePickerLauncher` (L142–160), `handleIncomingIntent` (L623–705), `showTorrentInputDialog` (L894–1014), `startMagnetResolutionFlow` (L1016–1077), and `showMagnetTimeoutDialog` (L1079–1116) with `if (!TorrentEngineAvailability.isAvailable()) { showTorrentUnavailableDialog(); return }`.
+  - Add fields `private var shareAction: String? = null` and `private var shareMimeType: String? = null` and parameters in `newInstance(...)` (lines 310–333).
+  - Compute `classification = BookmarkShareClassifier.classify(shareAction, shareMimeType, sharedUrl, sharedText, sharedUris.size)`.
+  - `onViewCreated()` (lines 94–119):
+    - When `classification.kind == BookmarkShareKind.WEB_LINK`, do not fall back to `sharedUris.firstOrNull()?.lastPathSegment` for `defaultTitle`; use `initialTitle` or domain/site name.
+    - Only run the async title pre-fetch when `classification.kind == BookmarkShareKind.WEB_LINK`.
+  - `performSave()` (lines 228–308):
+    - Switch on `classification.kind`:
+      - `WEB_LINK`: If `classification.hasFallbackPreviewUri && sharedUris.isNotEmpty()`, capture `fallbackPreviewPath = BookmarkFileCloner.clonePreviewThumbnail(context, sharedUris.first())`. Save `BookmarkEntity` with `url = url`, `filePath = null`, `contentType = BookmarkContentType.LINK`. Call `repo.enrichBookmarkAsync(saved, fallbackPreviewPath)`. Show **one** `Toast.makeText(...)` (remove duplicate toast currently on lines 281 and 284).
+      - `MEDIA_FILES`: Existing `sharedUris` cloning loop unchanged.
+      - `TEXT_NOTE`: Existing `sharedText` save unchanged.
 
-### `app/src/main/res/layout/activity_download_manager.xml`
-- **What:** Add view IDs and a compact `GONE`-by-default unavailable badge inside `cardTorrentDownloads` (L164–205).
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/bookmarks/util/BookmarkFileCloner.kt` — Add bounded fallback preview thumbnail cloner
+- **What:** Add `suspend fun clonePreviewThumbnail(context: Context, uri: Uri, maxBytes: Long = 5L * 1024 * 1024, maxDimPx: Int = 400): String?`.
 - **Key details:**
-  - Add `android:id="@+id/imgTorrentDownloadsIcon"` on the `ImageView` and `android:id="@+id/txtTorrentDownloadsTitle"` on the title `TextView`.
-  - Add `@+id/txtTorrentUnavailableBadge` (`TextView`, `visibility="gone"`, `textSize="9.5sp"`, `fontFamily="sans-serif-bold"`, `textColor="@color/mobile_text_secondary"`, `maxLines="1"`, `ellipsize="end"`) directly below the title so it fits cleanly inside the `64dp` card when visible.
+  - Runs on `Dispatchers.IO`.
+  - Reads bytes from `context.contentResolver.openInputStream(uri)` up to `maxBytes` (aborts and returns `null` if stream exceeds `maxBytes` or cannot be opened).
+  - Decodes bounds via `BitmapFactory.decodeByteArray(..., inJustDecodeBounds = true)`, validates `outWidth > 0 && outHeight > 0`, computes `calculateInSampleSize(bounds, maxDimPx, maxDimPx)`, decodes downsampled `Bitmap`, compresses as JPEG (quality 85) into `File(getThumbnailDir(context), "preview_fallback_${UUID.randomUUID()}.jpg")`, recycles bitmap, and returns `absolutePath`.
+  - Catches `Exception` / `SecurityException` / `OutOfMemoryError`, deletes any partial output file, and returns `null`.
 
-### `app/src/main/res/layout/activity_download_manager_tv.xml`
-- **What:** Add view IDs to `cardTorrentDownloads` children (L214–277) so Kotlin can update the subtitle when BitTorrent is unavailable.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/bookmarks/db/BookmarkRepository.kt` — Fallback preview lifecycle & canonical browser package list
+- **What:** Update `enrichBookmarkAsync()` to accept `fallbackPreviewPath: String? = null` with automatic retention-on-failure and cleanup-on-success, and delegate `isBrowserPackage()` to `BookmarkShareClassifier.isBrowserPackage()`.
 - **Key details:**
-  - Add `android:id="@+id/imgTorrentDownloadsIcon"`, `android:id="@+id/txtTorrentDownloadsTitle"`, and `android:id="@+id/txtTorrentDownloadsSubtitle"`.
-  - Keep `clickable="true"`, `focusable="true"`, `foreground="@drawable/selector_tv_card"`, and full `1.0f` alpha so TV focus & unfocused readability standards are preserved.
+  - Line 171 (`isBrowserPackage`): Delegate to `BookmarkShareClassifier.isBrowserPackage(pkg)`.
+  - Lines 237–253 (`enrichBookmarkAsync`):
+    - Add parameter `fallbackPreviewPath: String? = null`.
+    - Helper to safely delete `fallbackPreviewPath` if non-null.
+    - After `BookmarkMetadataScraper.scrape(context, url)`:
+      - Determine `resolvedThumb = meta.thumbnailPath ?: bookmark.thumbnailPath`.
+      - Determine `resolvedFavicon = meta.faviconPath ?: bookmark.faviconPath`.
+      - If `resolvedThumb == null && resolvedFavicon == null && !fallbackPreviewPath.isNullOrBlank()`:
+        - Use `fallbackPreviewPath` as `resolvedFavicon`.
+      - Else:
+        - Delete `fallbackPreviewPath` (it is superseded by scraped or existing artwork).
+      - Update bookmark in DAO.
+    - In `catch (e: Exception)`:
+      - If `bookmark.thumbnailPath.isNullOrBlank() && bookmark.faviconPath.isNullOrBlank() && !fallbackPreviewPath.isNullOrBlank()`, persist `bookmark.copy(faviconPath = fallbackPreviewPath)` in DAO; otherwise delete `fallbackPreviewPath`.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/download/RemoteDownloadManagerActivity.kt`
-- **What:** Allow Android 8.0–8.1 mobile devices to dispatch torrents/magnets to a remote TV without invoking local `libtorrent4j` preview.
-- **Key details:**
-  - In `startMagnetResolutionFlow` (L458–516): if `!TorrentEngineAvailability.isAvailable()`, show a short Toast (`R.string.download_torrent_remote_preview_skipped`), dismiss `parentDialogToDismiss`, and call `dispatchMagnetDownload(magnetUri, saveDir)`.
-  - In `handlePickedTorrentFile` (L563–588): if `!TorrentEngineAvailability.isAvailable()`, skip `TorrentInfo(file)` and call `dispatchTorrentDownload(bytes, selectedIndices = null)` directly.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/bookmarks/ui/BookmarkHubActivity.kt` — Guard browser intent scheme
+- **What:** Validate `BookmarkShareClassifier.isValidWebUrl(url)` in `openInBrowser(item)` (lines 970–975) before starting `Intent.ACTION_VIEW`.
+- **Key details:** Prevents non-`http`/`https` schemes from being passed to `ACTION_VIEW` (NFR-04).
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/network/PairingServer.kt` & `app/src/main/java/za/kilowatch/ultimatefilemanager/remote/FileServer.kt`
-- **What:** Guard remote TV torrent/magnet HTTP endpoints when the TV host cannot load `libtorrent4j`.
-- **Key details:**
-  - `PairingServer.kt` (`handleTvDownloadAddMagnet` L1668–1685, `handleTvDownloadAddTorrent` L1687–1715) and `FileServer.kt` (`handleDownloadManagerAddMagnet` L4700–4717, `handleDownloadManagerAddTorrent` L4719–4746): check `TorrentEngineAvailability.isAvailable()` first and return HTTP `501` JSON error if unavailable; also ensure `LinkageError` cannot crash the server thread.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsActivity.kt`
-- **What:** Route all explicit internal `startActivity(Intent(...))` launches through `startActivitySafely(...)`.
-- **Key details:**
-  - Replaces bare `startActivity(Intent(this, ...))` calls across Settings rows (L269–1032, L2258, L3670) with `startActivitySafely(...)`. Existing system-settings implicit intent `try/catch` blocks remain intact.
-
-### `app/src/main/res/values/strings.xml`
-- **What:** Add localized string resources for the Torrent unavailable indicator, notice dialog, remote preview fallback toast, and Settings unavailable fallback toast.
-- **Key details:**
-  - New keys only (no existing keys modified): `download_torrent_android_9_badge`, `download_torrent_unavailable_badge`, `download_torrent_android_9_subtitle`, `download_torrent_unavailable_subtitle`, `download_torrent_unavailable_title`, `download_torrent_unavailable_android_9_msg`, `download_torrent_unavailable_native_msg`, `download_torrent_unavailable_short`, `download_torrent_remote_preview_skipped`, `error_screen_unavailable`.
-  - Final implementation task will run `python -u translate_strings.py verify` to synchronize all locale files.
-
-### `CHANGELOG.md`
-- **What:** Add a single batched `### Fixed` entry under the current top version header (`## [2.3.8]`, no version bump) during `/implement`.
-
----
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/bookmarks/ui/BookmarkReaderActivity.kt` — Guard browser intent scheme
+- **What:** Validate `BookmarkShareClassifier.isValidWebUrl(url)` in `btnOpenInBrowser` click listener (line 119) before starting `Intent.ACTION_VIEW`.
 
 ## Data Model
-- No Room database schema changes (`ufm_downloads.db` untouched; existing `TORRENT`/`MAGNET` rows remain readable and manageable).
-- No SharedPreferences changes (no Settings Backup changes needed).
-- In-memory state only: `TorrentEngineAvailability.AvailabilityState` (`Available` | `Unavailable(UnavailableReason, detail)`).
-
----
+- **No Room schema or migration changes required.** `BookmarkEntity` already has `url: String?`, `filePath: String?`, `thumbnailPath: String?`, `faviconPath: String?`, and `contentType: String`.
+- **No SharedPreferences changes** (no `SettingsBackupManager` update needed).
+- **No new string resources or drawable icons** (no translation sync or icon registration needed).
 
 ## Dependencies
-- Zero new third-party dependencies.
-- Zero new ProGuard / R8 keep rules (preserves >80% R8 Optimization, Obfuscation, and Shrinking scores).
-
----
+- None. Uses existing Kotlin stdlib, AndroidX, Coroutines, and Room dependencies.
 
 ## Test Plan
-1. **Automated Unit Tests (`./gradlew testMobileGoogleDebugUnitTest`)**:
-   - `TorrentEngineAvailabilityTest`: Verifies API 26 & 27 short-circuit to `ANDROID_VERSION_TOO_OLD` without calling `nativeLoader`; API 28+ success returns `Available`; API 28+ `UnsatisfiedLinkError` / `LinkageError` / `ExceptionInInitializerError` returns `NATIVE_LOAD_FAILED`; `markUnavailable` latches state.
-   - `SafeActivityLauncherTest`: Verifies resolvable launch succeeds, unresolvable intent invokes `onUnavailable` without launching, and `ActivityNotFoundException` / `SecurityException` are caught cleanly.
-   - `SettingsManifestResolutionTest`: Verifies every explicit `*Activity::class.java` launched in `SettingsActivity.kt` is declared in `app/src/main/AndroidManifest.xml` and not removed in `app/src/foss/AndroidManifest.xml`.
-   - Existing `app/src/test/java/za/kilowatch/ultimatefilemanager/download/*Test.kt` suite continues to pass.
-2. **Build Verification**:
-   - Compile Mobile Google Debug, Mobile FOSS Debug, and TV Google Debug (`./gradlew assembleMobileGoogleDebug assembleMobileFossDebug assembleTvGoogleDebug`) to verify all flavour manifests and layouts compile cleanly.
-3. **Translation Verification**:
-   - Run `python -u translate_strings.py verify` after adding new strings to `values/strings.xml`.
-4. **Manual / Device Verification (in `/test`)**:
-   - Android 8.0/8.1 (API 26–27) emulator or device: open Download Manager → no crash; Direct HTTP & Batch downloads work; Torrent card shows `"Android 9+"` indicator; tapping Torrent card or opening `.torrent`/`magnet:` shows the glass notice dialog cleanly.
-   - Android TV: D-pad focus onto Torrent card and notice dialog button verifies yellow focus highlight + dark text (and Colorblind Palette), and crisp white text on frosted glass when unfocused.
-   - Android 9+ device: verify `.torrent` file inspection, `magnet:` download, and background transfers work identically to before.
+### Automated Unit Tests
+- Run `./gradlew testMobileGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.bookmarks.BookmarkShareClassifierTest"`
+- Verify:
+  - FR-01: `text/plain` + URL + preview URI → `WEB_LINK` (`hasFallbackPreviewUri = true`)
+  - FR-01: `null` MIME + URL + preview URI → `WEB_LINK` (`hasFallbackPreviewUri = true`)
+  - FR-01: `*/*` + URL + 1 URI (any or null source package) → `WEB_LINK` (`hasFallbackPreviewUri = true`)
+  - FR-01: `*/*` + URL + 2 URIs → `MEDIA_FILES`
+  - FR-01: `image/jpeg` + URL in caption + 1 URI → `MEDIA_FILES`
+  - FR-01: `application/pdf` + URL in caption + 1 URI → `MEDIA_FILES`
+  - FR-01: `ACTION_SEND_MULTIPLE` + URL + 2 URIs → `MEDIA_FILES`
+  - FR-01: URL only (no URIs) → `WEB_LINK` (`hasFallbackPreviewUri = false`)
+  - FR-01: Plain text only → `TEXT_NOTE`
+  - NFR-04: `isValidWebUrl` accepts `http://` and `https://` with valid host, rejects `file://`, `content://`, `javascript:`, blank/malformed strings.
+- Run build check: `./gradlew assembleMobileGoogleDebug` (and verify compilation across flavours if needed).
 
----
+### Manual Verification (Mobile & Android TV)
+1. **Browser share with favicon/preview (Chrome & Firefox):** Share a web page → **"Bookmark with UFM"** → Save. Verify:
+   - Single "saved" toast appears.
+   - Bookmark appears in Smart Bookmarks Hub with domain subtitle (not file size) and scraped thumbnail/favicon.
+   - Tapping the bookmark opens Reader Mode (if article text cached) or the URL in the default browser — never the image viewer.
+   - No orphaned `preview_fallback_*.jpg` file remains in `files/bookmarks/thumbnails/` after scraping succeeds.
+2. **Offline browser share with preview:** Enable airplane mode → share a web page from Chrome → **"Bookmark with UFM"** → Save. Verify:
+   - Bookmark saves immediately as a Web Link with the URL.
+   - Captured preview image is displayed as the bookmark's favicon/thumbnail.
+   - Re-enable network and tap bookmark → opens the URL in the default browser.
+   - Delete bookmark → confirm fallback file is deleted from `files/bookmarks/thumbnails/`.
+3. **Media share with URL in caption:** Share an image (`image/*`) with a URL in the caption text → **"Bookmark with UFM"** → Save. Verify it saves as an Image bookmark and opens in the image viewer on tap.
+4. **Android TV:** Verify Bookmark Hub D-pad navigation and dialogs remain compliant with Focused (yellow), Selected/Checked, and Unfocused readability standards.
 
 ## Risks & Mitigations
-- **Risk:** A missed `org.libtorrent4j.*` call site triggers static `<clinit>` of `libtorrent_jni` on API 26–27.
-  - **Mitigation:** Audited every import of `org.libtorrent4j` across the entire repo (`TorrentEngine`, `DownloadTransferManager`, `DownloadManagerActivity`, `RemoteDownloadManagerActivity`, `TorrentFileNode`). `TorrentFileNode` only references `Priority` (pure Java enum) and `TorrentInfo` (only reachable if a `TorrentInfo` instance is already constructed). Every `TorrentInfo(...)` / `libtorrent.*` / `TorrentEngine(...)` call is gated behind `TorrentEngineAvailability.isAvailable()`.
-- **Risk:** `DownloadManagerActivity` top cards (`64dp` height on mobile) clip text if the `"Android 9+"` badge is too tall.
-  - **Mitigation:** When the badge is visible on Mobile, clamp `txtTorrentDownloadsTitle` to `maxLines = 1` with `ellipsize = end` and use `9.5sp` for the badge so icon (`20dp`) + title + badge fit comfortably inside `64dp`.
-- **Risk:** Plain-JUnit tests fail with `Method w in android.util.Log not mocked`.
-  - **Mitigation:** Keep `TorrentEngineAvailability.evaluate(...)` and `SafeActivityLauncher.launchSafely(...)` completely free of `android.util.Log` and Android framework calls.
+- **Temporary URI permission revocation before fallback capture:** Capturing `clonePreviewThumbnail()` inside `BookmarkQuickSaveBottomSheet.performSave()` *before* `dismiss()` / `finishAndRemoveTask()` guarantees the grant is still valid. If a caller never granted read permission, `SecurityException` is caught and returns `null` cleanly.
+- **Oversized or non-image preview URI causing OOM or disk bloat:** Enforcing a `5 MB` read cap + `BitmapFactory` `inSampleSize` downsampling to `400px` bounds both RAM and disk usage, and `enrichBookmarkAsync()` deletes the fallback file whenever scraping succeeds or the bookmark already has artwork.
+- **Browsers sending `*/*` instead of `text/plain` when attaching a preview:** Handled by the `mimeType == "*/*" && uriCount == 1` rule in `BookmarkShareClassifier` (works for all browsers including unlisted ones and ROMs that omit `callingPackage`), while explicit `image/*`, `video/*`, `audio/*`, `application/*`, and multi-URI shares still preserve file shares.
+- **Plain JUnit test failure from Android `Log`:** Keeping `BookmarkShareClassifier` free of `android.util.Log` and Android framework types ensures fast, reliable JVM unit tests.

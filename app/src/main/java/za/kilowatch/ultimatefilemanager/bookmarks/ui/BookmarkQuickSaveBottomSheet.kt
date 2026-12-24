@@ -31,6 +31,10 @@ import za.kilowatch.ultimatefilemanager.bookmarks.db.BookmarkGroupEntity
 import za.kilowatch.ultimatefilemanager.bookmarks.db.BookmarkRepository
 import za.kilowatch.ultimatefilemanager.bookmarks.util.BookmarkFileCloner
 import za.kilowatch.ultimatefilemanager.bookmarks.util.BookmarkMetadataScraper
+import za.kilowatch.ultimatefilemanager.bookmarks.util.BookmarkShareClassifier
+import za.kilowatch.ultimatefilemanager.bookmarks.util.BookmarkShareKind
+import za.kilowatch.ultimatefilemanager.bookmarks.util.ShareClassification
+import java.io.File
 import java.util.UUID
 
 class BookmarkQuickSaveBottomSheet : BottomSheetDialogFragment() {
@@ -41,6 +45,8 @@ class BookmarkQuickSaveBottomSheet : BottomSheetDialogFragment() {
     private var sharedText: String? = null
     private var sharedUris: List<Uri> = emptyList()
     private var initialTitle: String? = null
+    private var shareAction: String? = null
+    private var shareMimeType: String? = null
 
     private var onFinishedListener: (() -> Unit)? = null
 
@@ -91,17 +97,23 @@ class BookmarkQuickSaveBottomSheet : BottomSheetDialogFragment() {
         txtSourceApp.text = getString(R.string.bookmark_shared_from, sourceAppName)
         loadSourceAppIcon()
 
-        // Set default title (never show a raw URL as title)
-        var defaultTitle = initialTitle ?: sharedText ?: sharedUris.firstOrNull()?.lastPathSegment ?: ""
-        if (defaultTitle.isBlank() || defaultTitle.startsWith("http://") || defaultTitle.startsWith("https://")) {
-            val domain = extractDomain(sharedUrl ?: defaultTitle)
+        val classification = classifyShare()
+
+        // Set default title (never show a raw URL or preview favicon filename as title)
+        var defaultTitle = if (classification.kind == BookmarkShareKind.WEB_LINK) {
+            initialTitle.orEmpty()
+        } else {
+            initialTitle ?: sharedText ?: sharedUris.firstOrNull()?.lastPathSegment ?: ""
+        }
+        if (defaultTitle.isBlank() || defaultTitle.startsWith("http://", ignoreCase = true) || defaultTitle.startsWith("https://", ignoreCase = true)) {
+            val domain = extractDomain(classification.url ?: sharedUrl ?: defaultTitle)
             val siteName = domain.substringBeforeLast('.').substringAfterLast('.').replaceFirstChar { it.uppercase() }
             defaultTitle = if (siteName.isNotBlank()) siteName else sourceAppName
         }
         editTitle.setText(defaultTitle)
 
         // Asynchronously fetch the real title (video name, band, article) to populate the field
-        val url = sharedUrl
+        val url = if (classification.kind == BookmarkShareKind.WEB_LINK) classification.url else null
         if (!url.isNullOrBlank()) {
             viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
                 val realTitle = if (BookmarkMetadataScraper.isYouTube(url)) {
@@ -129,6 +141,16 @@ class BookmarkQuickSaveBottomSheet : BottomSheetDialogFragment() {
         loadGroupsAndAutoSelect()
     }
 
+    private fun classifyShare(): ShareClassification {
+        return BookmarkShareClassifier.classify(
+            action = shareAction,
+            mimeType = shareMimeType,
+            extractedUrl = sharedUrl,
+            plainText = sharedText,
+            uriCount = sharedUris.size
+        )
+    }
+
     private fun extractDomain(urlStr: String?): String {
         if (urlStr.isNullOrBlank()) return ""
         return try {
@@ -151,8 +173,10 @@ class BookmarkQuickSaveBottomSheet : BottomSheetDialogFragment() {
 
     private fun loadGroupsAndAutoSelect() {
         val repo = BookmarkRepository.getInstance(requireContext())
+        val classification = classifyShare()
+        val groupUrl = if (classification.kind == BookmarkShareKind.WEB_LINK) classification.url else null
         viewLifecycleOwner.lifecycleScope.launch {
-            val autoGroup = repo.resolveOrCreateGroup(sharedUrl, sourcePackage, sourceAppName)
+            val autoGroup = repo.resolveOrCreateGroup(groupUrl, sourcePackage, sourceAppName)
             val allGroups = repo.getAllGroupsSync()
             availableGroups = allGroups
 
@@ -236,77 +260,94 @@ class BookmarkQuickSaveBottomSheet : BottomSheetDialogFragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             val repo = BookmarkRepository.getInstance(context)
+            val classification = classifyShare()
 
-            // 1. Files / Media stream shares
-            if (sharedUris.isNotEmpty()) {
-                var firstSaved: BookmarkEntity? = null
-                for (uri in sharedUris) {
-                    val cloned = BookmarkFileCloner.cloneStream(context, uri)
-                    if (cloned != null) {
+            when (classification.kind) {
+                BookmarkShareKind.WEB_LINK -> {
+                    val url = classification.url ?: sharedUrl
+                    if (!url.isNullOrBlank()) {
+                        var fallbackPreviewPath: String? = null
+                        var handedOffToEnrich = false
+                        try {
+                            fallbackPreviewPath = if (classification.hasFallbackPreviewUri && sharedUris.isNotEmpty()) {
+                                BookmarkFileCloner.clonePreviewThumbnail(context, sharedUris.first())
+                            } else {
+                                null
+                            }
+                            val item = BookmarkEntity(
+                                id = UUID.randomUUID().toString(),
+                                title = title,
+                                url = url,
+                                contentType = BookmarkContentType.LINK,
+                                sourcePackage = sourcePackage.orEmpty(),
+                                sourceAppName = sourceAppName,
+                                groupId = group.id,
+                                groupName = group.name,
+                                notes = notes
+                            )
+                            val (saved, _) = repo.saveBookmark(item)
+                            repo.enrichBookmarkAsync(saved, fallbackPreviewPath)
+                            handedOffToEnrich = true
+                            Toast.makeText(context, getString(R.string.bookmark_saved_success, group.name), Toast.LENGTH_SHORT).show()
+                        } finally {
+                            if (!handedOffToEnrich && !fallbackPreviewPath.isNullOrBlank()) {
+                                runCatching { File(fallbackPreviewPath).delete() }
+                            }
+                        }
+                    }
+                    dismiss()
+                    onFinishedListener?.invoke()
+                }
+
+                BookmarkShareKind.MEDIA_FILES -> {
+                    for (uri in sharedUris) {
+                        val cloned = BookmarkFileCloner.cloneStream(context, uri)
+                        if (cloned != null) {
+                            val item = BookmarkEntity(
+                                id = UUID.randomUUID().toString(),
+                                title = if (sharedUris.size == 1) title else cloned.fileName,
+                                filePath = cloned.filePath,
+                                thumbnailPath = cloned.thumbnailPath,
+                                contentType = cloned.contentType,
+                                sourcePackage = sourcePackage.orEmpty(),
+                                sourceAppName = sourceAppName,
+                                groupId = group.id,
+                                groupName = group.name,
+                                notes = notes,
+                                fileSizeBytes = cloned.fileSize
+                            )
+                            repo.saveBookmark(item)
+                        }
+                    }
+                    Toast.makeText(context, getString(R.string.bookmark_saved_success, group.name), Toast.LENGTH_SHORT).show()
+                    dismiss()
+                    onFinishedListener?.invoke()
+                }
+
+                BookmarkShareKind.TEXT_NOTE -> {
+                    val text = sharedText
+                    if (!text.isNullOrBlank()) {
                         val item = BookmarkEntity(
                             id = UUID.randomUUID().toString(),
-                            title = if (sharedUris.size == 1) title else cloned.fileName,
-                            filePath = cloned.filePath,
-                            thumbnailPath = cloned.thumbnailPath,
-                            contentType = cloned.contentType,
+                            title = title,
+                            notes = text,
+                            contentType = BookmarkContentType.TEXT_NOTE,
                             sourcePackage = sourcePackage.orEmpty(),
                             sourceAppName = sourceAppName,
                             groupId = group.id,
-                            groupName = group.name,
-                            notes = notes,
-                            fileSizeBytes = cloned.fileSize
+                            groupName = group.name
                         )
-                        val (saved, isDuplicate) = repo.saveBookmark(item)
-                        firstSaved = saved
+                        repo.saveBookmark(item)
+                        Toast.makeText(context, getString(R.string.bookmark_saved_success, group.name), Toast.LENGTH_SHORT).show()
                     }
+                    dismiss()
+                    onFinishedListener?.invoke()
                 }
-                Toast.makeText(context, getString(R.string.bookmark_saved_success, group.name), Toast.LENGTH_SHORT).show()
-                dismiss()
-                onFinishedListener?.invoke()
-                return@launch
-            }
 
-            // 2. Web Links
-            val url = sharedUrl
-            if (!url.isNullOrBlank()) {
-                val item = BookmarkEntity(
-                    id = UUID.randomUUID().toString(),
-                    title = title,
-                    url = url,
-                    contentType = BookmarkContentType.LINK,
-                    sourcePackage = sourcePackage.orEmpty(),
-                    sourceAppName = sourceAppName,
-                    groupId = group.id,
-                    groupName = group.name,
-                    notes = notes
-                )
-                val (saved, isDuplicate) = repo.saveBookmark(item)
-                Toast.makeText(context, getString(R.string.bookmark_saved_success, group.name), Toast.LENGTH_SHORT).show()
-
-                repo.enrichBookmarkAsync(saved)
-                Toast.makeText(context, getString(R.string.bookmark_saved_success, group.name), Toast.LENGTH_SHORT).show()
-                dismiss()
-                onFinishedListener?.invoke()
-                return@launch
-            }
-
-            // 3. Plain Text / Notes
-            val text = sharedText
-            if (!text.isNullOrBlank()) {
-                val item = BookmarkEntity(
-                    id = UUID.randomUUID().toString(),
-                    title = title,
-                    notes = text,
-                    contentType = BookmarkContentType.TEXT_NOTE,
-                    sourcePackage = sourcePackage.orEmpty(),
-                    sourceAppName = sourceAppName,
-                    groupId = group.id,
-                    groupName = group.name
-                )
-                repo.saveBookmark(item)
-                Toast.makeText(context, getString(R.string.bookmark_saved_success, group.name), Toast.LENGTH_SHORT).show()
-                dismiss()
-                onFinishedListener?.invoke()
+                BookmarkShareKind.EMPTY -> {
+                    dismiss()
+                    onFinishedListener?.invoke()
+                }
             }
         }
     }
@@ -319,6 +360,8 @@ class BookmarkQuickSaveBottomSheet : BottomSheetDialogFragment() {
             sharedText: String?,
             sharedUris: List<Uri>,
             initialTitle: String? = null,
+            shareAction: String? = null,
+            shareMimeType: String? = null,
             onFinished: () -> Unit
         ): BookmarkQuickSaveBottomSheet {
             return BookmarkQuickSaveBottomSheet().apply {
@@ -328,6 +371,8 @@ class BookmarkQuickSaveBottomSheet : BottomSheetDialogFragment() {
                 this.sharedText = sharedText
                 this.sharedUris = sharedUris
                 this.initialTitle = initialTitle
+                this.shareAction = shareAction
+                this.shareMimeType = shareMimeType
                 this.onFinishedListener = onFinished
             }
         }

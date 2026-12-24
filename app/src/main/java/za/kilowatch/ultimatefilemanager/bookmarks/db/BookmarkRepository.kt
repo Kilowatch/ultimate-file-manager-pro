@@ -1,6 +1,7 @@
 package za.kilowatch.ultimatefilemanager.bookmarks.db
 
 import android.content.Context
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -9,6 +10,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.bookmarks.util.BookmarkMetadataScraper
+import za.kilowatch.ultimatefilemanager.bookmarks.util.BookmarkShareClassifier
 import java.io.File
 import java.net.URI
 import java.util.UUID
@@ -166,14 +168,7 @@ class BookmarkRepository private constructor(private val context: Context) {
     }
 
     private fun isBrowserPackage(pkg: String): Boolean {
-        return pkg in setOf(
-            "com.android.chrome",
-            "org.mozilla.firefox",
-            "com.brave.browser",
-            "com.microsoft.emmx",
-            "com.sec.android.app.sbrowser",
-            "com.opera.browser"
-        )
+        return BookmarkShareClassifier.isBrowserPackage(pkg)
     }
 
     private fun pickAccentColor(pkg: String): String {
@@ -228,21 +223,54 @@ class BookmarkRepository private constructor(private val context: Context) {
         return@withContext Pair(item, false)
     }
 
-    fun enrichBookmarkAsync(bookmark: BookmarkEntity) {
+    fun enrichBookmarkAsync(bookmark: BookmarkEntity, fallbackPreviewPath: String? = null) {
         repositoryScope.launch {
+            val url = bookmark.url
+            if (url.isNullOrBlank()) {
+                deleteFileQuietly(fallbackPreviewPath)
+                return@launch
+            }
             try {
-                val url = bookmark.url ?: return@launch
                 val meta = BookmarkMetadataScraper.scrape(context, url)
+                val resolvedThumb = meta.thumbnailPath ?: bookmark.thumbnailPath
+                val resolvedFavicon = meta.faviconPath ?: bookmark.faviconPath
+                val useFallback = resolvedThumb.isNullOrBlank() &&
+                    resolvedFavicon.isNullOrBlank() &&
+                    !fallbackPreviewPath.isNullOrBlank()
+
+                if (!useFallback) {
+                    deleteFileQuietly(fallbackPreviewPath)
+                }
+
                 val enriched = bookmark.copy(
                     title = if ((bookmark.title == url || bookmark.title.startsWith("http")) && !meta.title.isNullOrBlank()) meta.title else bookmark.title,
-                    thumbnailPath = meta.thumbnailPath ?: bookmark.thumbnailPath,
-                    faviconPath = meta.faviconPath ?: bookmark.faviconPath,
-                    cachedArticleText = meta.articleText
+                    thumbnailPath = resolvedThumb,
+                    faviconPath = if (useFallback) fallbackPreviewPath else resolvedFavicon,
+                    cachedArticleText = meta.articleText ?: bookmark.cachedArticleText
                 )
                 dao.updateBookmark(enriched)
+            } catch (e: CancellationException) {
+                deleteFileQuietly(fallbackPreviewPath)
+                throw e
             } catch (e: Exception) {
                 e.printStackTrace()
+                val useFallback = bookmark.thumbnailPath.isNullOrBlank() &&
+                    bookmark.faviconPath.isNullOrBlank() &&
+                    !fallbackPreviewPath.isNullOrBlank()
+                if (useFallback) {
+                    runCatching {
+                        dao.updateBookmark(bookmark.copy(faviconPath = fallbackPreviewPath))
+                    }
+                } else {
+                    deleteFileQuietly(fallbackPreviewPath)
+                }
             }
+        }
+    }
+
+    private fun deleteFileQuietly(path: String?) {
+        if (!path.isNullOrBlank()) {
+            runCatching { File(path).delete() }
         }
     }
 

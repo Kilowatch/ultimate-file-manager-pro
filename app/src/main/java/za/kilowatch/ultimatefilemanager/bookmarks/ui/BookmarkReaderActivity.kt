@@ -26,6 +26,7 @@ import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.bookmarks.db.BookmarkEntity
 import za.kilowatch.ultimatefilemanager.bookmarks.db.BookmarkRepository
 import za.kilowatch.ultimatefilemanager.bookmarks.util.BookmarkMetadataScraper
+import za.kilowatch.ultimatefilemanager.bookmarks.util.BookmarkShareClassifier
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import java.net.URI
@@ -117,7 +118,7 @@ class BookmarkReaderActivity : AppCompatActivity(), TextToSpeech.OnInitListener 
         btnBack.setOnClickListener { finish() }
 
         btnOpenInBrowser.setOnClickListener {
-            articleUrl?.let { url ->
+            articleUrl?.trim()?.takeIf { BookmarkShareClassifier.isValidWebUrl(it) }?.let { url ->
                 runCatching {
                     val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                     startActivity(Intent.createChooser(browserIntent, getString(R.string.bookmark_action_open_browser)))

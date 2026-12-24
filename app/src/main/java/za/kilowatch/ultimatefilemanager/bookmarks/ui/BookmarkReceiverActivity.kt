@@ -7,10 +7,10 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import za.kilowatch.ultimatefilemanager.R
+import za.kilowatch.ultimatefilemanager.bookmarks.util.BookmarkShareClassifier
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import za.kilowatch.ultimatefilemanager.ui.ShareReceiverHelper
-import java.util.regex.Pattern
 
 /**
  * Share Target Activity that receives ACTION_SEND and ACTION_SEND_MULTIPLE intents
@@ -46,7 +46,7 @@ class BookmarkReceiverActivity : AppCompatActivity() {
         val rawSubject = incomingIntent.getStringExtra(Intent.EXTRA_SUBJECT)?.trim()?.takeIf { it.isNotBlank() }
         val rawTitle = incomingIntent.getStringExtra(Intent.EXTRA_TITLE)?.trim()?.takeIf { it.isNotBlank() }
         val clipLabel = incomingIntent.clipData?.description?.label?.toString()?.trim()?.takeIf { it.isNotBlank() && !it.startsWith("http") }
-        val extractedUrl = extractUrlFromText(rawText)
+        val extractedUrl = BookmarkShareClassifier.extractUrlFromText(rawText)
         val plainText = if (extractedUrl != null) null else rawText
         val sharedUris = ShareReceiverHelper.extractUris(incomingIntent)
 
@@ -67,6 +67,8 @@ class BookmarkReceiverActivity : AppCompatActivity() {
             sharedText = plainText,
             sharedUris = sharedUris,
             initialTitle = initialTitle,
+            shareAction = action,
+            shareMimeType = incomingIntent.type,
             onFinished = { finishAndRemoveTask() }
         )
         sheet.show(supportFragmentManager, "BookmarkQuickSaveBottomSheet")
@@ -108,16 +110,5 @@ class BookmarkReceiverActivity : AppCompatActivity() {
         } catch (_: Exception) {
             pkg
         }
-    }
-
-    private fun extractUrlFromText(text: String?): String? {
-        if (text.isNullOrBlank()) return null
-        val trimmed = text.trim()
-        if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-            return trimmed.split(Regex("\\s+")).firstOrNull()
-        }
-        val urlPattern = Pattern.compile("https?://[\\w\\d:#@%/;$()~_?\\+-=\\\\\\.&]+")
-        val matcher = urlPattern.matcher(text)
-        return if (matcher.find()) matcher.group(0) else null
     }
 }
