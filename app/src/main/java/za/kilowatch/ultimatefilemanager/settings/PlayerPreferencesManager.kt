@@ -41,7 +41,7 @@ enum class RepeatMode(val value: String) {
  */
 object PlayerPreferencesManager {
 
-    private const val PREFS_NAME = "ufm_player_prefs"
+    internal const val PREFS_NAME = "ufm_player_prefs"
     private const val KEY_BACKGROUND_VIDEO_MODE = "background_video_mode"
     private const val KEY_REPEAT_MODE = "player_repeat_mode"
     private const val KEY_MINI_PLAYER_ENABLED = "mini_player_enabled"
@@ -238,7 +238,7 @@ object PlayerPreferencesManager {
     const val SUBTITLE_MODE_CUSTOM = 1
 
     private const val KEY_SUBTITLE_STYLE_MODE = "subtitle_style_mode"
-    private const val KEY_SUBTITLE_CUSTOM_TEXT_SIZE = "subtitle_custom_text_size"
+    internal const val KEY_SUBTITLE_CUSTOM_TEXT_SIZE = "subtitle_custom_text_size"
     private const val KEY_SUBTITLE_CUSTOM_TEXT_COLOR = "subtitle_custom_text_color"
     private const val KEY_SUBTITLE_CUSTOM_BG_COLOR = "subtitle_custom_bg_color"
     private const val KEY_SUBTITLE_CUSTOM_EDGE_TYPE = "subtitle_custom_edge_type"
@@ -269,7 +269,7 @@ object PlayerPreferencesManager {
 
     fun getSubtitleCustomTextSize(context: Context): Float {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getFloat(KEY_SUBTITLE_CUSTOM_TEXT_SIZE, DEFAULT_SUBTITLE_TEXT_SIZE_SCALE)
+            .getFloatSafely(KEY_SUBTITLE_CUSTOM_TEXT_SIZE, DEFAULT_SUBTITLE_TEXT_SIZE_SCALE, 0.5f, 2.0f)
     }
 
     fun setSubtitleCustomTextSize(context: Context, scale: Float) {
@@ -382,7 +382,7 @@ object PlayerPreferencesManager {
     const val KEY_VIDEO_ENGINE_TYPE = "video_engine_type"
     private const val KEY_DECODER_MODE = "decoder_mode"
     private const val KEY_RESUME_BEHAVIOR = "resume_behavior"
-    private const val KEY_HOLD_SPEED_MULTIPLIER = "hold_speed_multiplier"
+    internal const val KEY_HOLD_SPEED_MULTIPLIER = "hold_speed_multiplier"
     private const val KEY_ASPECT_MODE = "default_aspect_mode"
     private const val KEY_VOLUME_BOOST_ENABLED = "volume_boost_enabled"
     private const val KEY_VOLUME_BOOST_PERCENT = "volume_boost_percent"
@@ -606,7 +606,7 @@ object PlayerPreferencesManager {
 
     fun getHoldSpeedMultiplier(context: Context): Float {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getFloat(KEY_HOLD_SPEED_MULTIPLIER, 2.0f).coerceIn(1.25f, 4.0f)
+            .getFloatSafely(KEY_HOLD_SPEED_MULTIPLIER, 2.0f, 1.25f, 4.0f)
     }
 
     fun setHoldSpeedMultiplier(context: Context, multiplier: Float) {

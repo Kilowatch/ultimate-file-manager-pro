@@ -1,6 +1,7 @@
 package za.kilowatch.ultimatefilemanager.settings
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.Environment
 import android.util.Log
 import za.kilowatch.ultimatefilemanager.R
@@ -62,6 +63,48 @@ object SettingsBackupManager {
     private const val PBKDF2_ITERATIONS = 260_000
     private const val PBKDF2_KEY_LENGTH = 256
     private const val SALT_SIZE = 32
+
+    /**
+     * Known floating-point preference keys per SharedPreferences file name.
+     * JSON serialization may emit whole-number floats (e.g. `1.0`) as integers; enforcing float
+     * writes on restore prevents `ClassCastException` when the app later calls `getFloat(...)`.
+     */
+    internal val FLOAT_PREF_KEYS: Map<String, Set<String>> = mapOf(
+        PlayerPreferencesManager.PREFS_NAME to setOf(
+            PlayerPreferencesManager.KEY_SUBTITLE_CUSTOM_TEXT_SIZE,
+            PlayerPreferencesManager.KEY_HOLD_SPEED_MULTIPLIER
+        ),
+        TwinWindowPreferenceManager.PREFS_NAME to setOf(
+            TwinWindowPreferenceManager.KEY_HORIZONTAL_SPLIT_RATIO,
+            TwinWindowPreferenceManager.KEY_VERTICAL_SPLIT_RATIO
+        )
+    )
+
+    internal fun applyBackupPrefEntry(
+        editor: SharedPreferences.Editor,
+        prefsName: String,
+        key: String,
+        value: Any?
+    ) {
+        val floatKeys = FLOAT_PREF_KEYS[prefsName]
+        if (floatKeys != null && key in floatKeys) {
+            if (value is Number) {
+                val floatVal = value.toFloat()
+                if (floatVal.isFinite()) {
+                    editor.putFloat(key, floatVal)
+                }
+            }
+            return
+        }
+        when (value) {
+            is Int -> editor.putInt(key, value)
+            is Boolean -> editor.putBoolean(key, value)
+            is Long -> editor.putLong(key, value)
+            is Float -> editor.putFloat(key, value)
+            is Double -> editor.putFloat(key, value.toFloat())
+            is String -> editor.putString(key, value)
+        }
+    }
 
     enum class BackupFormat { V2_LEGACY, V3_ENCRYPTED, V3_PLAIN, RAW_JSON, UNKNOWN }
 
@@ -895,13 +938,7 @@ object SettingsBackupManager {
                                         k == PlayerPreferencesManager.KEY_MPV_DEVICE_SUPPORT ||
                                         k == PlayerPreferencesManager.KEY_MPV_SUPPORT_VERSION)
                                 ) continue
-                                when (val v = fileObj.get(k)) {
-                                    is Int -> editor.putInt(k, v)
-                                    is Boolean -> editor.putBoolean(k, v)
-                                    is Long -> editor.putLong(k, v)
-                                    is Double -> editor.putFloat(k, v.toFloat())
-                                    is String -> editor.putString(k, v)
-                                }
+                                applyBackupPrefEntry(editor, prefsName, k, fileObj.get(k))
                             }
                             if (prefsName == "ufm_player_prefs" &&
                                 preserveMpvDeviceSupport == PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED

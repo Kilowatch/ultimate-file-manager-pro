@@ -5,6 +5,16 @@ All notable changes to **Ultimate File Manager Pro (FOSS Edition)** are document
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.8] — 2026-12-24
+
+### Fixed
+- **Media Player Crash on Resume from Integer/Float Preference Type Mismatch (`SharedPrefsExtensions.kt`, `PlayerPreferencesManager.kt`, `TwinWindowPreferenceManager.kt`, `SettingsBackupManager.kt`, `SharedPrefsFloatSafetyTest.kt`)**:
+  - Fixed a `ClassCastException: java.lang.Integer cannot be cast to java.lang.Float` crash in `UFMPlayerActivity.onResume()` → `SubtitleStyleApplier.apply()` → `PlayerPreferencesManager.getSubtitleCustomTextSize()` (reported on Samsung Galaxy Tab A11 / `SM-X133`, Android 16 / SDK 36, `2.3.4-FOSS` code 330, and persisting after updating to `2.3.7`).
+  - Added `SharedPreferences.getFloatSafely(...)` to recover numeric/string values on `ClassCastException`, fall back to the default for malformed or non-finite values, clamp to valid bounds before repairing the stored entry in place, and support a custom `onRepair` callback so `TwinWindowPreferenceManager.getSplitRatio(...)` keeps its dedicated `editAsync`/`commit()` ANR-prevention path.
+  - Applied `getFloatSafely` across all three `SharedPreferences.getFloat` call sites (`subtitle_custom_text_size`, `hold_speed_multiplier`, `horizontal_split_ratio`, and `vertical_split_ratio`).
+  - Added `FLOAT_PREF_KEYS` and `applyBackupPrefEntry(...)` in `SettingsBackupManager` so restoring backups (including legacy backups where whole-number floats like `1.0` deserialized as integers) always writes known float keys as `Float` and skips malformed non-numeric values, while keeping the JSON export format unchanged for backward compatibility.
+  - Added plain-JUnit regression tests in `SharedPrefsFloatSafetyTest`.
+
 ## [2.3.7] — 2026-12-23
 
 ### Added

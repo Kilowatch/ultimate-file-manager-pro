@@ -12,7 +12,7 @@ import java.util.concurrent.Executors
  */
 object TwinWindowPreferenceManager {
 
-    private const val PREFS_NAME = "twin_window_prefs"
+    internal const val PREFS_NAME = "twin_window_prefs"
     private const val KEY_VERTICAL_SPLIT = "is_vertical_split"
 
     // Dedicated single-thread writer so disk persistence is serialized and never runs on the main
@@ -54,8 +54,8 @@ object TwinWindowPreferenceManager {
         }
     }
 
-    private const val KEY_HORIZONTAL_SPLIT_RATIO = "horizontal_split_ratio"
-    private const val KEY_VERTICAL_SPLIT_RATIO = "vertical_split_ratio"
+    internal const val KEY_HORIZONTAL_SPLIT_RATIO = "horizontal_split_ratio"
+    internal const val KEY_VERTICAL_SPLIT_RATIO = "vertical_split_ratio"
 
     @Volatile
     private var cachedHorizontalRatio: Float? = null
@@ -75,12 +75,14 @@ object TwinWindowPreferenceManager {
         }
         val key = if (isVertical) KEY_VERTICAL_SPLIT_RATIO else KEY_HORIZONTAL_SPLIT_RATIO
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val raw = try {
-            prefs.getFloat(key, za.kilowatch.ultimatefilemanager.storage.TwinWindowSplitPolicy.DEFAULT_RATIO)
-        } catch (_: ClassCastException) {
-            za.kilowatch.ultimatefilemanager.storage.TwinWindowSplitPolicy.DEFAULT_RATIO
-        }
-        return za.kilowatch.ultimatefilemanager.storage.TwinWindowSplitPolicy.clampRatio(raw)
+        val raw = prefs.getFloatSafely(
+            key,
+            za.kilowatch.ultimatefilemanager.storage.TwinWindowSplitPolicy.DEFAULT_RATIO,
+            min = za.kilowatch.ultimatefilemanager.storage.TwinWindowSplitPolicy.MIN_RATIO,
+            max = za.kilowatch.ultimatefilemanager.storage.TwinWindowSplitPolicy.MAX_RATIO,
+            onRepair = { repaired -> editAsync(context) { putFloat(key, repaired) } }
+        )
+        return raw
     }
 
     /**
