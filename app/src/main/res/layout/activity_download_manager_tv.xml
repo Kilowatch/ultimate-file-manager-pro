@@ -243,6 +243,7 @@
                         android:layout_marginEnd="12dp">
 
                         <ImageView
+                            android:id="@+id/imgTorrentDownloadsIcon"
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:layout_gravity="center"
@@ -258,6 +259,7 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/txtTorrentDownloadsTitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/download_torrent_downloads"
@@ -266,9 +268,10 @@
                             android:fontFamily="sans-serif-bold" />
 
                         <TextView
+                            android:id="@+id/txtTorrentDownloadsSubtitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Magnet URI or .torrent file"
+                            android:text="@string/download_torrent_card_subtitle_tv"
                             android:textColor="@color/tv_text_secondary"
                             android:textSize="11.5sp"
                             android:layout_marginTop="2dp" />

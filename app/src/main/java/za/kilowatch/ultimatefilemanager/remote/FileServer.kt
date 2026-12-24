@@ -22,6 +22,7 @@ import android.os.storage.StorageVolume
 import android.provider.Settings
 import za.kilowatch.ultimatefilemanager.download.DownloadTransferManager
 import za.kilowatch.ultimatefilemanager.download.DownloadPreferencesManager
+import za.kilowatch.ultimatefilemanager.download.TorrentEngineAvailability
 import za.kilowatch.ultimatefilemanager.storage.SafFile
 import za.kilowatch.ultimatefilemanager.storage.SafLocationRepository
 import za.kilowatch.ultimatefilemanager.storage.SafTreeManager
@@ -4697,32 +4698,91 @@ class FileServer(
         }
     }
 
+    private fun torrentUnavailableResponse(): KtorResult {
+        val message = when (TorrentEngineAvailability.unavailableReason()) {
+            TorrentEngineAvailability.UnavailableReason.ANDROID_VERSION_TOO_OLD ->
+                "BitTorrent requires Android 9 or higher on this device"
+            else ->
+                "BitTorrent is unavailable on this device"
+        }
+        return jsonResponse(HttpStatusCode.NotImplemented, "error" to message)
+    }
+
+    private fun resolveAllowedDownloadSaveDir(json: JSONObject): File? {
+        if (!json.has("saveDir") || json.isNull("saveDir")) {
+            return DownloadPreferencesManager.getDownloadDir(context)
+        }
+        val requested = json.optString("saveDir").trim()
+        if (requested.isBlank()) {
+            return DownloadPreferencesManager.getDownloadDir(context)
+        }
+        if (!isPathAllowed(requested)) {
+            return null
+        }
+        return File(requested)
+    }
+
     private fun handleDownloadManagerAddMagnet(session: KtorSession): KtorResult {
         return try {
+            if (!TorrentEngineAvailability.isAvailable()) {
+                return torrentUnavailableResponse()
+            }
+            val declaredLength = session.headers["content-length"]?.toLongOrNull() ?: 0L
+            if (declaredLength > 64 * 1024L) {
+                return jsonResponse(HttpStatusCode.PayloadTooLarge, "error" to "Request body too large")
+            }
             val body = mutableMapOf<String, String>()
             session.parseBody(body)
-            val json = JSONObject(body["postData"] ?: "{}")
+            val rawPostData = body["postData"] ?: "{}"
+            if (rawPostData.length > 64 * 1024) {
+                return jsonResponse(HttpStatusCode.PayloadTooLarge, "error" to "Request body too large")
+            }
+            val json = JSONObject(rawPostData)
             val magnetUri = json.optString("magnetUri")
-            val saveDir = if (json.has("saveDir") && !json.isNull("saveDir")) File(json.getString("saveDir")) else DownloadPreferencesManager.getDownloadDir(context)
+            val saveDir = resolveAllowedDownloadSaveDir(json)
+                ?: return jsonResponse(HttpStatusCode.Forbidden, "error" to "Access to saveDir denied")
 
             if (magnetUri.isBlank()) {
                 return jsonResponse(HttpStatusCode.BadRequest, "error" to "Missing magnetUri")
             }
 
-            DownloadTransferManager.startTorrentDownload(context, magnetUri, saveDir)
+            val started = DownloadTransferManager.startTorrentDownload(context, magnetUri, saveDir)
+            if (!started) {
+                return torrentUnavailableResponse()
+            }
             jsonResponse(HttpStatusCode.OK, "success" to true)
+        } catch (e: LinkageError) {
+            TorrentEngineAvailability.markUnavailable(
+                TorrentEngineAvailability.UnavailableReason.NATIVE_LOAD_FAILED,
+                e.message
+            )
+            torrentUnavailableResponse()
         } catch (e: Exception) {
             jsonResponse(HttpStatusCode.BadRequest, "error" to (e.message ?: "Failed to add magnet download"))
         }
     }
 
     private fun handleDownloadManagerAddTorrent(session: KtorSession): KtorResult {
+        var cacheFile: File? = null
         return try {
+            if (!TorrentEngineAvailability.isAvailable()) {
+                return torrentUnavailableResponse()
+            }
+            val maxTorrentBodyBytes = 10 * 1024 * 1024L
+            val declaredLength = session.headers["content-length"]?.toLongOrNull() ?: 0L
+            if (declaredLength > maxTorrentBodyBytes) {
+                return jsonResponse(HttpStatusCode.PayloadTooLarge, "error" to "Torrent payload too large")
+            }
             val body = mutableMapOf<String, String>()
             session.parseBody(body)
-            val json = JSONObject(body["postData"] ?: "{}")
+            val rawPostData = body["postData"] ?: "{}"
+            if (rawPostData.length > maxTorrentBodyBytes) {
+                return jsonResponse(HttpStatusCode.PayloadTooLarge, "error" to "Torrent payload too large")
+            }
+            val json = JSONObject(rawPostData)
             val torrentBase64 = json.optString("torrentBase64")
-            val saveDir = if (json.has("saveDir") && !json.isNull("saveDir")) File(json.getString("saveDir")) else DownloadPreferencesManager.getDownloadDir(context)
+            val saveDir = resolveAllowedDownloadSaveDir(json)
+                ?: return jsonResponse(HttpStatusCode.Forbidden, "error" to "Access to saveDir denied")
             val selectedIndices: Set<Int>? = if (json.has("selectedIndices") && !json.isNull("selectedIndices")) {
                 val arr = json.getJSONArray("selectedIndices")
                 (0 until arr.length()).map { arr.getInt(it) }.toSet()
@@ -4735,12 +4795,25 @@ class FileServer(
             }
 
             val torrentBytes = android.util.Base64.decode(torrentBase64, android.util.Base64.DEFAULT)
-            val cacheFile = File(context.cacheDir, "remote_${UUID.randomUUID()}.torrent")
-            cacheFile.writeBytes(torrentBytes)
+            val tempFile = File(context.cacheDir, "remote_${UUID.randomUUID()}.torrent")
+            tempFile.writeBytes(torrentBytes)
+            cacheFile = tempFile
 
-            DownloadTransferManager.startTorrentFileDownload(context, cacheFile, saveDir, selectedIndices)
+            val started = DownloadTransferManager.startTorrentFileDownload(context, tempFile, saveDir, selectedIndices)
+            if (!started) {
+                tempFile.delete()
+                return torrentUnavailableResponse()
+            }
             jsonResponse(HttpStatusCode.OK, "success" to true)
+        } catch (e: LinkageError) {
+            cacheFile?.delete()
+            TorrentEngineAvailability.markUnavailable(
+                TorrentEngineAvailability.UnavailableReason.NATIVE_LOAD_FAILED,
+                e.message
+            )
+            torrentUnavailableResponse()
         } catch (e: Exception) {
+            cacheFile?.delete()
             jsonResponse(HttpStatusCode.BadRequest, "error" to (e.message ?: "Failed to add torrent download"))
         }
     }

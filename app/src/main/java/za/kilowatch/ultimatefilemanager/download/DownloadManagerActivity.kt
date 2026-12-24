@@ -48,8 +48,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.libtorrent4j.TorrentInfo
-import org.libtorrent4j.swig.error_code
-import org.libtorrent4j.swig.libtorrent
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.indexing.IndexingRepository
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
@@ -80,6 +78,7 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
     private var activeDirectDownloadDialog: Dialog? = null
     private var activeInterceptExplainDialog: Dialog? = null
     private var activeLegalGateDialog: Dialog? = null
+    private var activeTorrentUnavailableDialog: Dialog? = null
     private var btnSpeedLimitPill: MaterialButton? = null
     private var editSearchDownloads: EditText? = null
     private var spinnerStatusFilter: Spinner? = null
@@ -143,6 +142,10 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == RESULT_OK) {
+            if (!TorrentEngineAvailability.isAvailable()) {
+                showTorrentUnavailableDialog()
+                return@registerForActivityResult
+            }
             val pickedPath = result.data?.getStringExtra(FileBrowserActivity.RESULT_SELECTED_LOCAL_PATH)
                 ?: result.data?.getStringExtra(FileBrowserActivity.RESULT_SELECTED_PATH)
             if (!pickedPath.isNullOrBlank()) {
@@ -220,8 +223,13 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
             showDirectDownloadInputDialog()
         }
         findViewById<View>(R.id.cardTorrentDownloads)?.setOnClickListener {
-            showTorrentInputDialog()
+            if (!TorrentEngineAvailability.isAvailable()) {
+                showTorrentUnavailableDialog()
+            } else {
+                showTorrentInputDialog()
+            }
         }
+        applyTorrentAvailabilityUi()
         findViewById<View>(R.id.cardBatchDownloads)?.setOnClickListener {
             showBatchDownloadDialog()
         }
@@ -287,6 +295,11 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
                     DownloadTransferManager.pauseTransfer(item.id)
                 } else {
                     DownloadTransferManager.resumeTransfer(this, item.id)
+                    if (item.type != DownloadTransferManager.TransferType.DIRECT_HTTP &&
+                        !TorrentEngineAvailability.isAvailable()
+                    ) {
+                        showTorrentUnavailableDialog()
+                    }
                 }
             },
             onCancelClicked = { item ->
@@ -330,6 +343,7 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
     override fun onResume() {
         super.onResume()
         DownloadTransferManager.addListener(this)
+        applyTorrentAvailabilityUi()
         updateLocationDisplay()
         updateHttpInterceptToggleUi()
         updateSpeedLimitPillUi()
@@ -345,6 +359,8 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
     override fun onDestroy() {
         activeLegalGateDialog?.takeIf { it.isShowing }?.dismiss()
         activeLegalGateDialog = null
+        activeTorrentUnavailableDialog?.takeIf { it.isShowing }?.dismiss()
+        activeTorrentUnavailableDialog = null
         activeDirectDownloadDialog?.takeIf { it.isShowing }?.dismiss()
         activeDirectDownloadDialog = null
         activeInterceptExplainDialog?.takeIf { it.isShowing }?.dismiss()
@@ -624,6 +640,10 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         if (intent == null) return
         val extraPath = intent.getStringExtra("extra_torrent_path")
         if (!extraPath.isNullOrBlank()) {
+            if (!TorrentEngineAvailability.isAvailable()) {
+                showTorrentUnavailableDialog()
+                return
+            }
             val f = File(extraPath)
             if (f.exists()) {
                 val info = runCatching { TorrentInfo(f) }.getOrNull()
@@ -661,7 +681,11 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
 
         when {
             scheme == "magnet" -> {
-                showTorrentInputDialog(preselectedMagnet = uri.toString())
+                if (!TorrentEngineAvailability.isAvailable()) {
+                    showTorrentUnavailableDialog()
+                } else {
+                    showTorrentInputDialog(preselectedMagnet = uri.toString())
+                }
             }
             scheme == "http" || scheme == "https" -> {
                 if (!HttpDownloadInterceptManager.isEnabled(this)) {
@@ -680,23 +704,31 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
             scheme == "file" -> {
                 val path = uri.path
                 if (path != null && path.endsWith(".torrent", ignoreCase = true)) {
-                    val f = File(path)
-                    val info = runCatching { TorrentInfo(f) }.getOrNull()
-                    if (info != null) {
-                        showTorrentFileSelectionDialog(info, f, DownloadPreferencesManager.getDownloadDir(this))
+                    if (!TorrentEngineAvailability.isAvailable()) {
+                        showTorrentUnavailableDialog()
                     } else {
-                        showTorrentInputDialog(preselectedFile = f)
+                        val f = File(path)
+                        val info = runCatching { TorrentInfo(f) }.getOrNull()
+                        if (info != null) {
+                            showTorrentFileSelectionDialog(info, f, DownloadPreferencesManager.getDownloadDir(this))
+                        } else {
+                            showTorrentInputDialog(preselectedFile = f)
+                        }
                     }
                 }
             }
             scheme == "content" -> {
-                val cached = cacheTorrentUri(uri)
-                if (cached != null) {
-                    val info = runCatching { TorrentInfo(cached) }.getOrNull()
-                    if (info != null) {
-                        showTorrentFileSelectionDialog(info, cached, DownloadPreferencesManager.getDownloadDir(this))
-                    } else {
-                        showTorrentInputDialog(preselectedFile = cached)
+                if (!TorrentEngineAvailability.isAvailable()) {
+                    showTorrentUnavailableDialog()
+                } else {
+                    val cached = cacheTorrentUri(uri)
+                    if (cached != null) {
+                        val info = runCatching { TorrentInfo(cached) }.getOrNull()
+                        if (info != null) {
+                            showTorrentFileSelectionDialog(info, cached, DownloadPreferencesManager.getDownloadDir(this))
+                        } else {
+                            showTorrentInputDialog(preselectedFile = cached)
+                        }
                     }
                 }
             }
@@ -891,7 +923,80 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         }
     }
 
+    private fun applyTorrentAvailabilityUi() {
+        if (TorrentEngineAvailability.isAvailable()) return
+        val isOldAndroid = TorrentEngineAvailability.unavailableReason() ==
+            TorrentEngineAvailability.UnavailableReason.ANDROID_VERSION_TOO_OLD
+
+        if (isTv) {
+            findViewById<TextView>(R.id.txtTorrentDownloadsSubtitle)?.setText(
+                if (isOldAndroid) R.string.download_torrent_android_9_subtitle
+                else R.string.download_torrent_unavailable_subtitle
+            )
+        } else {
+            findViewById<View>(R.id.imgTorrentDownloadsIcon)?.alpha = 0.65f
+            findViewById<TextView>(R.id.txtTorrentDownloadsTitle)?.apply {
+                alpha = 0.78f
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            }
+            findViewById<TextView>(R.id.txtTorrentUnavailableBadge)?.apply {
+                setText(
+                    if (isOldAndroid) R.string.download_torrent_android_9_badge
+                    else R.string.download_torrent_unavailable_badge
+                )
+                visibility = View.VISIBLE
+            }
+        }
+    }
+
+    private fun showTorrentUnavailableDialog() {
+        if (isFinishing || isDestroyed) return
+        activeTorrentUnavailableDialog?.takeIf { it.isShowing }?.dismiss()
+        activeTorrentUnavailableDialog = null
+
+        val layoutRes = if (isTv) R.layout.dialog_torrent_unavailable_tv else R.layout.dialog_torrent_unavailable
+        val dialogView = LayoutInflater.from(this).inflate(layoutRes, null, false)
+
+        val isOldAndroid = TorrentEngineAvailability.unavailableReason() ==
+            TorrentEngineAvailability.UnavailableReason.ANDROID_VERSION_TOO_OLD
+        dialogView.findViewById<TextView>(R.id.txtMessage)?.setText(
+            if (isOldAndroid) R.string.download_torrent_unavailable_android_9_msg
+            else R.string.download_torrent_unavailable_native_msg
+        )
+
+        val btnDismiss = dialogView.findViewById<MaterialButton>(R.id.btnDismiss)
+
+        val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        btnDismiss?.setOnClickListener { dialog.dismiss() }
+        dialog.setOnDismissListener {
+            if (activeTorrentUnavailableDialog == dialog) {
+                activeTorrentUnavailableDialog = null
+            }
+        }
+        activeTorrentUnavailableDialog = dialog
+
+        dialog.show()
+
+        if (isTv) {
+            dialog.window?.setLayout(
+                (560 * resources.displayMetrics.density).toInt(),
+                android.view.WindowManager.LayoutParams.WRAP_CONTENT
+            )
+            btnDismiss?.requestFocus()
+        }
+    }
+
     private fun showTorrentInputDialog(preselectedFile: File? = null, preselectedMagnet: String? = null) {
+        if (!TorrentEngineAvailability.isAvailable()) {
+            showTorrentUnavailableDialog()
+            return
+        }
         val layoutRes = if (isTv) R.layout.dialog_torrent_download_tv else R.layout.dialog_torrent_download
         val dialogView = LayoutInflater.from(this).inflate(layoutRes, null, false)
 
@@ -1010,6 +1115,11 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
     }
 
     private fun startMagnetResolutionFlow(magnetUri: String, parentDialogToDismiss: Dialog?) {
+        if (!TorrentEngineAvailability.isAvailable()) {
+            parentDialogToDismiss?.dismiss()
+            showTorrentUnavailableDialog()
+            return
+        }
         val layoutRes = if (isTv) R.layout.dialog_torrent_fetch_metadata_tv else R.layout.dialog_torrent_fetch_metadata
         val dialogView = LayoutInflater.from(this).inflate(layoutRes, null, false)
         val btnCancel = dialogView.findViewById<MaterialButton>(R.id.btnCancelFetch)
@@ -1075,6 +1185,11 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
     }
 
     private fun showMagnetTimeoutDialog(magnetUri: String, parentDialogToDismiss: Dialog?) {
+        if (!TorrentEngineAvailability.isAvailable()) {
+            parentDialogToDismiss?.dismiss()
+            showTorrentUnavailableDialog()
+            return
+        }
         val layoutRes = if (isTv) R.layout.dialog_torrent_metadata_timeout_tv else R.layout.dialog_torrent_metadata_timeout
         val dialogView = LayoutInflater.from(this).inflate(layoutRes, null, false)
 
@@ -1426,10 +1541,16 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
                     item.state == DownloadTransferManager.TransferState.QUEUED
                 ) {
                     DownloadTransferManager.pauseTransfer(item.id)
+                    dialog.dismiss()
                 } else {
                     DownloadTransferManager.resumeTransfer(this, item.id)
+                    dialog.dismiss()
+                    if (item.type != DownloadTransferManager.TransferType.DIRECT_HTTP &&
+                        !TorrentEngineAvailability.isAvailable()
+                    ) {
+                        showTorrentUnavailableDialog()
+                    }
                 }
-                dialog.dismiss()
             }
         }
 

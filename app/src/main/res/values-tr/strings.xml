@@ -18087,6 +18087,42 @@ Lütfen indirmek için en az bir dosya seçin
     <string name="torrent_search_hint">
 Dosyaları ara…
 </string>
+    <string name="download_torrent_android_9_badge">
+Android9+
+</string>
+    <string name="download_torrent_unavailable_badge">
+Kullanılamıyor
+</string>
+    <string name="download_torrent_android_9_subtitle">
+Android 9+ gerektirir
+</string>
+    <string name="download_torrent_unavailable_subtitle">
+Bu cihazda kullanılamıyor
+</string>
+    <string name="download_torrent_unavailable_title">
+BitTorrent Kullanılamıyor
+</string>
+    <string name="download_torrent_unavailable_android_9_msg">
+BitTorrent indirmeleri, yerel kitaplık uyumluluğu nedeniyle Android 9 (Pie) veya üzerini gerektirir. Doğrudan HTTP/HTTPS ve Toplu indirmeler bu cihazda normal şekilde çalışmaya devam eder.
+</string>
+    <string name="download_torrent_unavailable_native_msg">
+BitTorrent motoru bu cihaza yüklenemedi. Doğrudan HTTP/HTTPS ve Toplu indirmeler normal şekilde çalışmaya devam eder.
+</string>
+    <string name="download_torrent_unavailable_short">
+BitTorrent Android 9 veya üzerini gerektirir
+</string>
+    <string name="download_torrent_card_subtitle_tv">
+Mıknatıs URI\'si veya .torrent dosyası
+</string>
+    <string name="download_torrent_remote_preview_skipped">
+Doğrudan TV\'ye gönderme (yerel torrent önizlemesi Android 9+ gerektirir)
+</string>
+    <string name="download_torrent_remote_preview_skipped_native">
+Doğrudan TV\'ye gönderme (yerel torrent önizlemesi bu cihazda mevcut değildir)
+</string>
+    <string name="error_screen_unavailable">
+Bu ekran bu yapıda mevcut değil.
+</string>
 
     <!-- Transfer Action Dialog -->
     <string name="transfer_action_title">

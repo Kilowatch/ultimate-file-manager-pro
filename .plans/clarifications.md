@@ -1,28 +1,24 @@
-# Clarifications: Fix Media Player Crash from Integer/Float Preference Type Mismatch
+# Clarifications: Graceful BitTorrent Engine Degradation & Settings Activity Resolution Safety
 
 ## Status
-Answers received — ready for /tasks
+Answers received — ready for `/tasks`
 
 ## Questions and Answers
 
-### Data and State
-**Q1.** Which floating-point preference keys should receive safe read/repair and type-safe backup restore?
-**A:** (Recommended) All 4 known float keys (`subtitle_custom_text_size`, `hold_speed_multiplier`, `horizontal_split_ratio`, `vertical_split_ratio`).
-
-### Error Handling and Loading States
-**Q2.** When restoring a backup that contains a non-numeric value (e.g. string or boolean) for a known float key, what should happen?
-**A:** (Recommended) Skip the malformed entry during restore (leaves existing value or default untouched).
+### Navigation and Entry Points
+**Q1.** When an Android 8.0–8.1 user opens a `.torrent` file or `magnet:` link externally and dismisses the "BitTorrent Unavailable" dialog, what should happen next?
+**A:** Stay in Download Manager after dismissing the dialog (so the user can still use Direct HTTP/HTTPS and Batch downloads).
 
 ### Business Logic and Edge Cases
-**Q3.** When an out-of-range integer is converted to a float during in-place repair (e.g. `5` for subtitle text size), should it be clamped before saving back?
-**A:** (Recommended) Clamp to valid bounds before repairing the stored value in place.
+**Q2.** If persisted torrent/magnet items exist on an unsupported device (e.g., after restoring a backup), how should bulk "Resume All" / "Retry Failed" vs. individual item resume handle them?
+**A:** Bulk "Resume All" / "Retry Failed" (and scheduled/constraint auto-resume) skips torrent/magnet items (leaving them untouched) while resuming HTTP items normally; tapping Resume on an individual torrent/magnet item marks it with the unavailable error state and/or shows the unavailable message.
 
-### Data and State (Backup Format)
-**Q4.** How should floating-point values be represented in exported settings backups?
-**A:** (Recommended) Keep current JSON format (export as `Double`; enforce `Float` type on restore via `FLOAT_PREF_KEYS`).
+### Remote Download Manager
+**Q3.** When using Remote Download Manager on an Android 8.0–8.1 phone to control a paired Android 9+ TV, how should adding a `.torrent` or `magnet:` link behave?
+**A:** Skip local file-tree preview and send the `.torrent` / `magnet:` directly to the TV with a short toast notice (`R.string.download_torrent_remote_preview_skipped`).
 
 ## Spec / Plan Impact
-No changes to `.plans/spec.md` or `.plans/plan.md` are required — all four confirmed decisions align directly with the existing specification and implementation plan.
+No changes to `.plans/spec.md` or `.plans/plan.md` are required — all three confirmed answers align with the existing specification and implementation plan, and concretely lock down bulk vs. individual resume behavior for persisted torrent items and post-dismissal navigation.
 
 ## Confirmed — Ready for /tasks
-All questions are answered and no plan changes are outstanding. Proceed by running `/tasks`.
+All questions have been answered and no spec or plan changes are outstanding. Proceed to `/tasks`.

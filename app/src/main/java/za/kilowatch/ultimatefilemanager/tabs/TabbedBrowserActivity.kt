@@ -1916,7 +1916,21 @@ class TabbedBrowserActivity : AppCompatActivity(),
                     // Target is Network / Cloud
                     val dstShare = resolveShare(targetTab.shareId, targetTab.currentPath) ?: return@launch
                     val rawDst = targetTab.currentPath
-                    val dstPath = if (dstShare.type == ShareType.TV) rawDst else rawDst.removePrefix(dstShare.docIdPrefix).removePrefix("/")
+                    val dstPath = if (dstShare.type == ShareType.TV) {
+                        rawDst
+                    } else {
+                        val stripped = rawDst.removePrefix(dstShare.docIdPrefix).trimStart('/')
+                        if (dstShare.type == ShareType.SMB && dstShare.isServerMode && dstShare.remotePath.isNotEmpty()) {
+                            val prefix = dstShare.remotePath.trimStart('/')
+                            when {
+                                stripped.startsWith("$prefix/", ignoreCase = true) -> stripped.substring(prefix.length + 1)
+                                stripped.equals(prefix, ignoreCase = true) -> ""
+                                else -> stripped
+                            }
+                        } else {
+                            stripped
+                        }
+                    }
 
                     fun recordNetFailure(name: String, err: Throwable?, destDir: String) {
                         val cat = za.kilowatch.ultimatefilemanager.util.TransferErrorClassifier.classify(err)

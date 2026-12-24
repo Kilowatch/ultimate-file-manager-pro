@@ -128,7 +128,8 @@
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardDirectDownloads"
             android:layout_width="0dp"
-            android:layout_height="64dp"
+            android:layout_height="wrap_content"
+            android:minHeight="64dp"
             android:layout_weight="1"
             android:layout_marginEnd="6dp"
             app:cardBackgroundColor="@color/mobile_glass_card"
@@ -171,7 +172,8 @@
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardTorrentDownloads"
             android:layout_width="0dp"
-            android:layout_height="64dp"
+            android:layout_height="wrap_content"
+            android:minHeight="64dp"
             android:layout_weight="1"
             android:layout_marginHorizontal="3dp"
             app:cardBackgroundColor="@color/mobile_glass_card"
@@ -191,13 +193,16 @@
                 android:paddingVertical="6dp">
 
                 <ImageView
+                    android:id="@+id/imgTorrentDownloadsIcon"
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:src="@drawable/ic_magnet"
                     app:tint="?attr/colorPrimary"
-                    android:contentDescription="@string/download_torrent_downloads" />
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no" />
 
                 <TextView
+                    android:id="@+id/txtTorrentDownloadsTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -208,13 +213,28 @@
                     android:textAlignment="center"
                     android:lineSpacingMultiplier="0.95"
                     android:maxLines="2" />
+
+                <TextView
+                    android:id="@+id/txtTorrentUnavailableBadge"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:text="@string/download_torrent_android_9_badge"
+                    android:textColor="@color/mobile_text_secondary"
+                    android:textSize="9.5sp"
+                    android:fontFamily="sans-serif-bold"
+                    android:textAlignment="center"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardBatchDownloads"
             android:layout_width="0dp"
-            android:layout_height="64dp"
+            android:layout_height="wrap_content"
+            android:minHeight="64dp"
             android:layout_weight="1"
             android:layout_marginStart="6dp"
             app:cardBackgroundColor="@color/mobile_glass_card"

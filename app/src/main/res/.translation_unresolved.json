@@ -191,7 +191,8 @@
         "canvas_storage_cat_videos": "c9a9639463c21952df7b8b15ebd3f526a3d49a3c2c5fdc32b0d8405263b6322f",
         "canvas_storage_cat_apks": "11bb559a0af2bc69d26df99fd3b9a9ab75c8deea1d894ea1f46d9b984a82171e",
         "canvas_default_polaroid_caption": "7e817044b6c0c2da2c0e933e5cceede267dbdbe21d310d835b5e61bf32ee4b47",
-        "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4"
+        "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4",
+        "download_torrent_android_9_badge": "64ad4a7d1e33c5d57622a006710b8575ac6821fd71511c780a7619d795924b32"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -384,7 +385,8 @@
         "canvas_style": "7e744141b40ea5501412e42c8b40fd0b05f1608aa2e4073944ccccbd82f24ee8",
         "canvas_storage_cat_images": "be7e2f20129365c2899b2c11bfc465541e61b1858f45bf0248cf99b9271bc707",
         "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4",
-        "background_tasks_eta": "03294cffd02364d01c0c4883079ea767d0a6369a8301557c0b0df1872d83d29c"
+        "background_tasks_eta": "03294cffd02364d01c0c4883079ea767d0a6369a8301557c0b0df1872d83d29c",
+        "download_torrent_android_9_badge": "64ad4a7d1e33c5d57622a006710b8575ac6821fd71511c780a7619d795924b32"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -504,7 +506,8 @@
         "canvas_frame_polaroid": "22c90b340c7460eceb7a0ce33b21c6736df60e31dd9537a6e6bd5a8fcca5b7e3",
         "canvas_default_polaroid_caption": "7e817044b6c0c2da2c0e933e5cceede267dbdbe21d310d835b5e61bf32ee4b47",
         "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4",
-        "background_tasks_eta": "03294cffd02364d01c0c4883079ea767d0a6369a8301557c0b0df1872d83d29c"
+        "background_tasks_eta": "03294cffd02364d01c0c4883079ea767d0a6369a8301557c0b0df1872d83d29c",
+        "download_torrent_android_9_badge": "64ad4a7d1e33c5d57622a006710b8575ac6821fd71511c780a7619d795924b32"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -861,7 +864,8 @@
         "theme_section_oled": "528d483f68a07fcfd8ba7d50fbeb9c31aa6c3271a2bffdf1161b2dcb14df8c07",
         "canvas_frame_polaroid": "22c90b340c7460eceb7a0ce33b21c6736df60e31dd9537a6e6bd5a8fcca5b7e3",
         "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4",
-        "background_tasks_eta": "03294cffd02364d01c0c4883079ea767d0a6369a8301557c0b0df1872d83d29c"
+        "background_tasks_eta": "03294cffd02364d01c0c4883079ea767d0a6369a8301557c0b0df1872d83d29c",
+        "download_torrent_android_9_badge": "64ad4a7d1e33c5d57622a006710b8575ac6821fd71511c780a7619d795924b32"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1004,7 +1008,8 @@
         "theme_section_oled": "528d483f68a07fcfd8ba7d50fbeb9c31aa6c3271a2bffdf1161b2dcb14df8c07",
         "canvas_frame_polaroid": "22c90b340c7460eceb7a0ce33b21c6736df60e31dd9537a6e6bd5a8fcca5b7e3",
         "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4",
-        "background_tasks_eta": "03294cffd02364d01c0c4883079ea767d0a6369a8301557c0b0df1872d83d29c"
+        "background_tasks_eta": "03294cffd02364d01c0c4883079ea767d0a6369a8301557c0b0df1872d83d29c",
+        "download_torrent_android_9_badge": "64ad4a7d1e33c5d57622a006710b8575ac6821fd71511c780a7619d795924b32"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1145,7 +1150,8 @@
         "player_mpv_conf_reset": "daee7606b339f3c339076fe2c9f372a3ff40c8ee896005d829c7481b64ca5303",
         "canvas_frame_polaroid": "22c90b340c7460eceb7a0ce33b21c6736df60e31dd9537a6e6bd5a8fcca5b7e3",
         "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4",
-        "background_tasks_eta": "03294cffd02364d01c0c4883079ea767d0a6369a8301557c0b0df1872d83d29c"
+        "background_tasks_eta": "03294cffd02364d01c0c4883079ea767d0a6369a8301557c0b0df1872d83d29c",
+        "download_torrent_android_9_badge": "64ad4a7d1e33c5d57622a006710b8575ac6821fd71511c780a7619d795924b32"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1511,7 +1517,8 @@
         "onboarding_canvas_short": "3824a9f4dafe92c6f1b80b40656a59784c03a824c27d58125d7d0ace753e2df2",
         "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4",
         "background_tasks_status_conflict": "014659ab9d98c8fea5fed2a5a3bc3c41d6478904a9184c65a57769c439940d14",
-        "background_tasks_type_extract": "c15301c0e6470e212900d9ac191be58d753a8aab44a51720610ed916886da522"
+        "background_tasks_type_extract": "c15301c0e6470e212900d9ac191be58d753a8aab44a51720610ed916886da522",
+        "download_torrent_android_9_badge": "64ad4a7d1e33c5d57622a006710b8575ac6821fd71511c780a7619d795924b32"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1641,7 +1648,8 @@
         "tile_corner_radius_dp": "7210e84a2a6ee2cbca1ffe37cb4f4d5c69b5dcd2ec3dc0cd6de97e83eb270e8b",
         "canvas_storage_cat_apks": "11bb559a0af2bc69d26df99fd3b9a9ab75c8deea1d894ea1f46d9b984a82171e",
         "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4",
-        "background_tasks_type_download": "d6eafe82359100423c93c5ce53c352c1b51ca1e699215fcec3f5c5dd9bf12d24"
+        "background_tasks_type_download": "d6eafe82359100423c93c5ce53c352c1b51ca1e699215fcec3f5c5dd9bf12d24",
+        "download_torrent_android_9_badge": "64ad4a7d1e33c5d57622a006710b8575ac6821fd71511c780a7619d795924b32"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1956,7 +1964,8 @@
         "background_tasks_action_resume": "d640c7421da066618a39daf4266da5f61f66a9b1afcd626481b831a17064965d",
         "background_tasks_type_vault_decrypt": "4925cf86a56f9db4bf5abd08609056b8722d03217e93ea5d6884051bc6a02e69",
         "background_tasks_eta": "03294cffd02364d01c0c4883079ea767d0a6369a8301557c0b0df1872d83d29c",
-        "background_tasks_conflict_dest_meta": "0df9463902bc6e611bfdae9db2d0c06e25115177670ee21a33ce8ed9c90f28db"
+        "background_tasks_conflict_dest_meta": "0df9463902bc6e611bfdae9db2d0c06e25115177670ee21a33ce8ed9c90f28db",
+        "download_torrent_android_9_badge": "64ad4a7d1e33c5d57622a006710b8575ac6821fd71511c780a7619d795924b32"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -2199,7 +2208,8 @@
         "player_renderer_gpu_opengl": "a21273ccf23611c2d7ddac4dbe83378e3dc747154b6348966360723621200dae",
         "player_anime4k_high": "af6d2325873389e3f99a0aef854e73ab5e14f3fe80de15f80e01cfbc12554560",
         "tile_corner_radius_dp": "7210e84a2a6ee2cbca1ffe37cb4f4d5c69b5dcd2ec3dc0cd6de97e83eb270e8b",
-        "theme_mocha_dusk": "dc5a1b6686dfc95439ce0f852b80df6215a0b238bf0472d96017510701fa9209"
+        "theme_mocha_dusk": "dc5a1b6686dfc95439ce0f852b80df6215a0b238bf0472d96017510701fa9209",
+        "download_torrent_android_9_badge": "64ad4a7d1e33c5d57622a006710b8575ac6821fd71511c780a7619d795924b32"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",

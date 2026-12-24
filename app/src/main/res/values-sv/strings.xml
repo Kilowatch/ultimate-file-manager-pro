@@ -18058,6 +18058,42 @@ Välj minst en fil att ladda ner
     <string name="torrent_search_hint">
 Sök efter filer...
 </string>
+    <string name="download_torrent_android_9_badge">
+Android 9+
+</string>
+    <string name="download_torrent_unavailable_badge">
+Inte tillgänglig
+</string>
+    <string name="download_torrent_android_9_subtitle">
+Kräver Android 9+
+</string>
+    <string name="download_torrent_unavailable_subtitle">
+Ej tillgängligt på den här enheten
+</string>
+    <string name="download_torrent_unavailable_title">
+BitTorrent ej tillgänglig
+</string>
+    <string name="download_torrent_unavailable_android_9_msg">
+BitTorrent-nedladdningar kräver Android 9 (Pie) eller högre på grund av inbyggd bibliotekskompatibilitet. Direkt HTTP/HTTPS och batch-nedladdningar fortsätter att fungera normalt på den här enheten.
+</string>
+    <string name="download_torrent_unavailable_native_msg">
+BitTorrent-motorn kunde inte laddas på den här enheten. Direkt HTTP/HTTPS och batch-nedladdningar fortsätter att fungera normalt.
+</string>
+    <string name="download_torrent_unavailable_short">
+BitTorrent kräver Android 9 eller högre
+</string>
+    <string name="download_torrent_card_subtitle_tv">
+Magnet-URI eller .torrent-fil
+</string>
+    <string name="download_torrent_remote_preview_skipped">
+Skickar direkt till TV (lokal torrentförhandsvisning kräver Android 9+)
+</string>
+    <string name="download_torrent_remote_preview_skipped_native">
+Skickar direkt till TV (lokal torrentförhandsvisning är inte tillgänglig på den här enheten)
+</string>
+    <string name="error_screen_unavailable">
+Den här skärmen är inte tillgänglig i den här versionen.
+</string>
 
     <!-- Transfer Action Dialog -->
     <string name="transfer_action_title">

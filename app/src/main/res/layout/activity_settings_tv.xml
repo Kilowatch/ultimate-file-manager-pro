@@ -3014,20 +3014,13 @@
                             android:focusable="true"
                             android:focusableInTouchMode="false">
 
-                            <FrameLayout
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                android:background="@drawable/bg_btn_icon_frosted"
-                                android:layout_marginEnd="@dimen/margin_lg">
-
-                                <ImageView
-                                    android:layout_width="26dp"
-                                    android:layout_height="26dp"
-                                    android:layout_gravity="center"
-                                    android:src="@drawable/ic_cloud"
-                                    app:tint="@color/ufm_primary"
-                                    android:contentDescription="@string/settings_local_network_title" />
-                            </FrameLayout>
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:src="@drawable/ic_cloud"
+                                app:tint="@color/tv_icon_tint"
+                                android:layout_marginEnd="@dimen/margin_lg"
+                                android:contentDescription="@null" />
 
                             <LinearLayout
                                 android:layout_width="0dp"
@@ -3040,7 +3033,7 @@
                                     android:layout_height="wrap_content"
                                     android:text="@string/settings_local_network_title"
                                     android:textColor="@color/tv_text_primary"
-                                    android:textSize="16sp"
+                                    android:textSize="22sp"
                                     android:fontFamily="sans-serif-medium" />
 
                                 <TextView
@@ -3049,18 +3042,26 @@
                                     android:layout_height="wrap_content"
                                     android:text="@string/settings_local_network_subtitle"
                                     android:textColor="@color/tv_text_secondary"
-                                    android:textSize="12sp" />
+                                    android:textSize="14sp" />
                             </LinearLayout>
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnLocalNetworkPermissionAction"
                                 android:layout_width="wrap_content"
-                                android:layout_height="38dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:minWidth="0dp"
+                                android:minHeight="40dp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:paddingHorizontal="18dp"
+                                android:paddingVertical="8dp"
+                                android:gravity="center"
                                 android:text="@string/settings_local_network_btn_manage"
                                 android:background="@drawable/selector_tv_button"
                                 app:backgroundTint="@null"
                                 android:textColor="@color/tv_button_text_selector"
-                                android:textSize="12sp"
+                                android:textSize="14sp"
                                 android:fontFamily="sans-serif-bold"
                                 android:focusable="false" />
                         </LinearLayout>

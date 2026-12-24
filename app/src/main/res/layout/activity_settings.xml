@@ -5142,7 +5142,7 @@
                                     android:layout_gravity="center"
                                     android:src="@drawable/ic_cloud"
                                     app:tint="?attr/colorPrimary"
-                                    android:contentDescription="@string/settings_local_network_title" />
+                                    android:contentDescription="@null" />
                             </FrameLayout>
 
                             <LinearLayout
@@ -5172,9 +5172,17 @@
                                 android:id="@+id/btnLocalNetworkPermissionAction"
                                 style="@style/Widget.Material3Expressive.Button"
                                 android:layout_width="wrap_content"
-                                android:layout_height="38dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:minWidth="0dp"
+                                android:minHeight="44dp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:paddingHorizontal="16dp"
+                                android:paddingVertical="8dp"
+                                android:gravity="center"
                                 android:text="@string/settings_local_network_btn_manage"
-                                android:textSize="12sp"
+                                android:textSize="13sp"
                                 android:fontFamily="sans-serif-bold"
                                 app:backgroundTint="?attr/colorPrimary"
                                 app:cornerRadius="10dp"

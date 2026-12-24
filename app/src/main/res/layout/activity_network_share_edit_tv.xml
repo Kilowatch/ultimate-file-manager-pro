@@ -69,7 +69,8 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_marginEnd="12dp"
-            android:scrollbars="none"
+            android:scrollbars="vertical"
+            android:fadeScrollbars="true"
             android:overScrollMode="never">
 
             <LinearLayout
@@ -454,8 +455,9 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:hint="@string/network_field_host"
-                                android:textColorHint="@color/tv_text_primary"
-                                app:hintTextColor="@color/tv_text_primary"
+                                android:textColorHint="@color/tv_text_hint"
+                                app:hintTextColor="@color/tv_text_hint"
+                                app:boxBackgroundColor="@android:color/transparent"
                                 app:boxStrokeColor="@color/tv_accent">
 
                                 <com.google.android.material.textfield.TextInputEditText
@@ -463,7 +465,7 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:textColor="@color/tv_text_primary"
-                                    android:textColorHint="@color/tv_text_primary"
+                                    android:textColorHint="@color/tv_text_hint"
                                     android:inputType="textUri"
                                     android:focusable="true"
                                     android:imeOptions="actionNext" />
@@ -490,7 +492,7 @@
                                 android:contentDescription="@string/nfs_scan_btn"
                                 android:visibility="gone"
                                 android:focusable="true"
-                                app:tint="@color/tv_accent" />
+                                app:tint="@color/selector_tv_smb_icon_tint" />
                         </LinearLayout>
 
                         <!-- Port Field -->
@@ -501,8 +503,10 @@
                             android:layout_height="wrap_content"
                             android:layout_marginBottom="12dp"
                             android:hint="@string/network_field_port"
-                            android:textColorHint="@color/tv_text_primary"
-                            app:hintTextColor="@color/tv_text_primary"
+                            android:textColorHint="@color/tv_text_hint"
+                            app:hintTextColor="@color/tv_text_hint"
+                            app:placeholderTextColor="@color/tv_text_hint"
+                            app:boxBackgroundColor="@android:color/transparent"
                             app:boxStrokeColor="@color/tv_accent">
 
                             <com.google.android.material.textfield.TextInputEditText
@@ -510,7 +514,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:textColor="@color/tv_text_primary"
-                                android:textColorHint="@color/tv_text_primary"
+                                android:textColorHint="@color/tv_text_hint"
                                 android:inputType="number"
                                 android:focusable="true"
                                 android:imeOptions="actionNext" />
@@ -520,12 +524,16 @@
                             android:id="@+id/txtHostKeyFingerprint"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textColor="@color/tv_text_secondary"
+                            android:minHeight="48dp"
+                            android:gravity="center_vertical"
+                            android:textColor="@color/tv_button_text_selector"
                             android:textSize="14sp"
-                            android:padding="8dp"
+                            android:paddingHorizontal="16dp"
+                            android:paddingVertical="10dp"
                             android:layout_marginBottom="12dp"
                             android:visibility="gone"
-                            android:focusable="true"
+                            android:focusable="false"
+                            android:clickable="false"
                             android:background="@drawable/selector_tv_button"
                             android:text="@string/ssh_host_key_not_verified" />
 
@@ -543,8 +551,9 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:hint="@string/network_field_path"
-                                android:textColorHint="@color/tv_text_primary"
-                                app:hintTextColor="@color/tv_text_primary"
+                                android:textColorHint="@color/tv_text_hint"
+                                app:hintTextColor="@color/tv_text_hint"
+                                app:boxBackgroundColor="@android:color/transparent"
                                 app:boxStrokeColor="@color/tv_accent">
 
                                 <com.google.android.material.textfield.TextInputEditText
@@ -552,7 +561,7 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:textColor="@color/tv_text_primary"
-                                    android:textColorHint="@color/tv_text_primary"
+                                    android:textColorHint="@color/tv_text_hint"
                                     android:inputType="textUri"
                                     android:focusable="true" />
                             </com.google.android.material.textfield.TextInputLayout>
@@ -579,7 +588,8 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:scrollbars="none"
+            android:scrollbars="vertical"
+            android:fadeScrollbars="true"
             android:overScrollMode="never">
 
             <LinearLayout
@@ -1123,13 +1133,16 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginEnd="10dp"
                                     android:focusable="false"
-                                    android:clickable="false" />
+                                    android:clickable="false"
+                                    android:duplicateParentState="true"
+                                    app:buttonTint="@color/tv_button_text_selector" />
 
                                 <LinearLayout
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
-                                    android:orientation="vertical">
+                                    android:orientation="vertical"
+                                    android:duplicateParentState="true">
 
                                     <TextView
                                         android:layout_width="wrap_content"
@@ -1332,7 +1345,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/expose_to_saf_title"
-                                android:textColor="@color/tv_text_primary"
+                                android:textColor="@color/tv_button_text_selector"
                                 android:textSize="14sp"
                                 android:fontFamily="sans-serif-black"
                                 android:duplicateParentState="true" />
@@ -1341,7 +1354,8 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/expose_to_saf_subtitle"
-                                android:textColor="@color/tv_text_secondary"
+                                android:textColor="@color/tv_button_text_selector"
+                                android:alpha="0.8"
                                 android:textSize="12sp"
                                 android:layout_marginTop="2dp"
                                 android:duplicateParentState="true" />
@@ -1402,13 +1416,17 @@
                         android:background="@android:color/black"
                         android:alpha="0.8" />
 
-                    <Button
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCopyDebugLog"
+                        style="@style/Widget.Material3.Button"
                         android:focusable="true"
                         android:background="@drawable/selector_tv_button"
+                        app:backgroundTint="@null"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:backgroundTint="@color/tv_accent"
+                        android:minHeight="48dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
                         android:text="@string/nfs_debug_log_copy"
                         android:textColor="@color/tv_button_text_selector" />
                 </LinearLayout>

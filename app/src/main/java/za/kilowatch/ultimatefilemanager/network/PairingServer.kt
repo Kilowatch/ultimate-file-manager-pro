@@ -34,6 +34,7 @@ import android.os.storage.StorageManager
 import android.os.StatFs
 import za.kilowatch.ultimatefilemanager.download.DownloadPreferencesManager
 import za.kilowatch.ultimatefilemanager.download.DownloadTransferManager
+import za.kilowatch.ultimatefilemanager.download.TorrentEngineAvailability
 import za.kilowatch.ultimatefilemanager.storage.SafFile
 import za.kilowatch.ultimatefilemanager.storage.SafLocationRepository
 import za.kilowatch.ultimatefilemanager.storage.SafTreeManager
@@ -1665,31 +1666,94 @@ class PairingServer(
         }
     }
 
+    private fun torrentUnavailableResponse(): Response {
+        val message = when (TorrentEngineAvailability.unavailableReason()) {
+            TorrentEngineAvailability.UnavailableReason.ANDROID_VERSION_TOO_OLD ->
+                "BitTorrent requires Android 9 or higher on this device"
+            else ->
+                "BitTorrent is unavailable on this device"
+        }
+        return newFixedLengthResponse(
+            Response.Status.NOT_IMPLEMENTED,
+            "application/json",
+            JSONObject().put("error", message).toString()
+        )
+    }
+
+    private fun resolveAllowedSaveDir(json: JSONObject): File? {
+        if (!json.has("saveDir") || json.isNull("saveDir")) {
+            return DownloadPreferencesManager.getDownloadDir(context)
+        }
+        val requested = json.optString("saveDir").trim()
+        if (requested.isBlank()) {
+            return DownloadPreferencesManager.getDownloadDir(context)
+        }
+        if (!isPathAllowed(requested)) {
+            return null
+        }
+        return File(requested)
+    }
+
     private fun handleTvDownloadAddMagnet(session: IHTTPSession): Response {
         try {
+            if (!TorrentEngineAvailability.isAvailable()) {
+                return torrentUnavailableResponse()
+            }
             val bodyStr = readBodyString(session, maxBytes = 64 * 1024)
             val json = JSONObject(bodyStr)
             val magnetUri = json.optString("magnetUri")
-            val saveDir = if (json.has("saveDir") && !json.isNull("saveDir")) File(json.getString("saveDir")) else DownloadPreferencesManager.getDownloadDir(context)
+            val saveDir = resolveAllowedSaveDir(json)
+                ?: return newFixedLengthResponse(
+                    Response.Status.FORBIDDEN,
+                    "application/json",
+                    JSONObject().put("error", "Access to saveDir denied").toString()
+                )
 
             if (magnetUri.isBlank()) {
-                return newFixedLengthResponse(Response.Status.BAD_REQUEST, "application/json", "{\"error\":\"Missing magnetUri\"}")
+                return newFixedLengthResponse(
+                    Response.Status.BAD_REQUEST,
+                    "application/json",
+                    JSONObject().put("error", "Missing magnetUri").toString()
+                )
             }
 
-            DownloadTransferManager.startTorrentDownload(context, magnetUri, saveDir)
+            val started = DownloadTransferManager.startTorrentDownload(context, magnetUri, saveDir)
+            if (!started) {
+                return torrentUnavailableResponse()
+            }
             return newFixedLengthResponse(Response.Status.OK, "application/json", "{\"success\":true}")
+        } catch (e: LinkageError) {
+            TorrentEngineAvailability.markUnavailable(
+                TorrentEngineAvailability.UnavailableReason.NATIVE_LOAD_FAILED,
+                e.message
+            )
+            Log.e("PairingServer", "BitTorrent native engine unavailable in handleTvDownloadAddMagnet", e)
+            return torrentUnavailableResponse()
         } catch (e: Exception) {
             Log.e("PairingServer", "Error in handleTvDownloadAddMagnet", e)
-            return newFixedLengthResponse(Response.Status.BAD_REQUEST, "application/json", "{\"error\":\"${e.message}\"}")
+            return newFixedLengthResponse(
+                Response.Status.BAD_REQUEST,
+                "application/json",
+                JSONObject().put("error", e.message ?: "Failed to add magnet download").toString()
+            )
         }
     }
 
     private fun handleTvDownloadAddTorrent(session: IHTTPSession): Response {
+        var cacheFile: File? = null
         try {
+            if (!TorrentEngineAvailability.isAvailable()) {
+                return torrentUnavailableResponse()
+            }
             val bodyStr = readBodyString(session, maxBytes = 10 * 1024 * 1024) // up to 10 MB for base64 torrent
             val json = JSONObject(bodyStr)
             val torrentBase64 = json.optString("torrentBase64")
-            val saveDir = if (json.has("saveDir") && !json.isNull("saveDir")) File(json.getString("saveDir")) else DownloadPreferencesManager.getDownloadDir(context)
+            val saveDir = resolveAllowedSaveDir(json)
+                ?: return newFixedLengthResponse(
+                    Response.Status.FORBIDDEN,
+                    "application/json",
+                    JSONObject().put("error", "Access to saveDir denied").toString()
+                )
             
             val selectedIndices: Set<Int>? = if (json.has("selectedIndices") && !json.isNull("selectedIndices")) {
                 val arr = json.getJSONArray("selectedIndices")
@@ -1699,18 +1763,40 @@ class PairingServer(
             }
 
             if (torrentBase64.isBlank()) {
-                return newFixedLengthResponse(Response.Status.BAD_REQUEST, "application/json", "{\"error\":\"Missing torrentBase64\"}")
+                return newFixedLengthResponse(
+                    Response.Status.BAD_REQUEST,
+                    "application/json",
+                    JSONObject().put("error", "Missing torrentBase64").toString()
+                )
             }
 
             val torrentBytes = android.util.Base64.decode(torrentBase64, android.util.Base64.DEFAULT)
-            val cacheFile = File(context.cacheDir, "remote_${UUID.randomUUID()}.torrent")
-            cacheFile.writeBytes(torrentBytes)
+            val tempFile = File(context.cacheDir, "remote_${UUID.randomUUID()}.torrent")
+            tempFile.writeBytes(torrentBytes)
+            cacheFile = tempFile
 
-            DownloadTransferManager.startTorrentFileDownload(context, cacheFile, saveDir, selectedIndices)
+            val started = DownloadTransferManager.startTorrentFileDownload(context, tempFile, saveDir, selectedIndices)
+            if (!started) {
+                tempFile.delete()
+                return torrentUnavailableResponse()
+            }
             return newFixedLengthResponse(Response.Status.OK, "application/json", "{\"success\":true}")
+        } catch (e: LinkageError) {
+            cacheFile?.delete()
+            TorrentEngineAvailability.markUnavailable(
+                TorrentEngineAvailability.UnavailableReason.NATIVE_LOAD_FAILED,
+                e.message
+            )
+            Log.e("PairingServer", "BitTorrent native engine unavailable in handleTvDownloadAddTorrent", e)
+            return torrentUnavailableResponse()
         } catch (e: Exception) {
+            cacheFile?.delete()
             Log.e("PairingServer", "Error in handleTvDownloadAddTorrent", e)
-            return newFixedLengthResponse(Response.Status.BAD_REQUEST, "application/json", "{\"error\":\"${e.message}\"}")
+            return newFixedLengthResponse(
+                Response.Status.BAD_REQUEST,
+                "application/json",
+                JSONObject().put("error", e.message ?: "Failed to add torrent download").toString()
+            )
         }
     }
 }

@@ -18063,6 +18063,42 @@ Veuillez sélectionner au moins un fichier à télécharger
     <string name="torrent_search_hint">
 Rechercher des fichiers…
 </string>
+    <string name="download_torrent_android_9_badge">
+Android 9+
+</string>
+    <string name="download_torrent_unavailable_badge">
+Indisponible
+</string>
+    <string name="download_torrent_android_9_subtitle">
+Nécessite Android 9+
+</string>
+    <string name="download_torrent_unavailable_subtitle">
+Indisponible sur cet appareil
+</string>
+    <string name="download_torrent_unavailable_title">
+BitTorrent indisponible
+</string>
+    <string name="download_torrent_unavailable_android_9_msg">
+Les téléchargements BitTorrent nécessitent Android 9 (Pie) ou supérieur en raison de la compatibilité de la bibliothèque native. Les téléchargements directs HTTP/HTTPS et par lots continuent de fonctionner normalement sur cet appareil.
+</string>
+    <string name="download_torrent_unavailable_native_msg">
+Le moteur BitTorrent n\'a pas pu être chargé sur cet appareil. Les téléchargements HTTP/HTTPS directs et par lots continuent de fonctionner normalement.
+</string>
+    <string name="download_torrent_unavailable_short">
+BitTorrent nécessite Android 9 ou supérieur
+</string>
+    <string name="download_torrent_card_subtitle_tv">
+URI de l\'aimant ou fichier .torrent
+</string>
+    <string name="download_torrent_remote_preview_skipped">
+Envoi direct vers la télévision (l\'aperçu torrent local nécessite Android 9+)
+</string>
+    <string name="download_torrent_remote_preview_skipped_native">
+Envoi direct vers le téléviseur (l\'aperçu torrent local n\'est pas disponible sur cet appareil)
+</string>
+    <string name="error_screen_unavailable">
+Cet écran n\'est pas disponible dans cette version.
+</string>
 
     <!-- Transfer Action Dialog -->
     <string name="transfer_action_title">

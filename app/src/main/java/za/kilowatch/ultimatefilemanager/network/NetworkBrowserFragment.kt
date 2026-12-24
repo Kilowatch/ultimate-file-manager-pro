@@ -2420,12 +2420,13 @@ class NetworkBrowserFragment : Fragment() {
      * Passing the raw currentPath to SmbShareClient produces a duplicate segment.
      */
     private fun stripSharePrefix(path: String): String {
-        if (!share.isServerMode || share.remotePath.isEmpty()) return path
+        val clean = path.trimStart('/')
+        if (!share.isServerMode || share.remotePath.isEmpty()) return clean
         val prefix = share.remotePath.trimStart('/')
         return when {
-            path.startsWith("$prefix/") -> path.removePrefix("$prefix/")
-            path == prefix              -> ""
-            else                        -> path
+            clean.startsWith("$prefix/", ignoreCase = true) -> clean.substring(prefix.length + 1)
+            clean.equals(prefix, ignoreCase = true)         -> ""
+            else                                            -> clean
         }
     }
 
@@ -2584,13 +2585,20 @@ class NetworkBrowserFragment : Fragment() {
             dialog.dismiss()
         }
 
-        dialogView.findViewById<View>(R.id.btnCreate)?.setOnClickListener {
+        val btnCreate = dialogView.findViewById<View>(R.id.btnCreate)
+        btnCreate?.setOnClickListener {
             val name = edtFolderName?.text?.toString()?.trim().orEmpty()
+            val targetShare = share
+            val ignoreCase = targetShare.type == ShareType.SMB
             if (name.isEmpty()) {
                 showFragmentSnackbar(getString(R.string.new_folder_empty))
+            } else if (name == "." || name == ".." || name.contains('/') || name.contains('\\')) {
+                showFragmentSnackbar(getString(R.string.new_folder_error))
+            } else if (currentFiles.any { it.name.equals(name, ignoreCase = ignoreCase) }) {
+                showFragmentSnackbar(getString(R.string.new_folder_exists))
             } else {
                 dialog.dismiss()
-                val targetPath = if (share.type == ShareType.TV) {
+                val targetPath = if (targetShare.type == ShareType.TV) {
                     val base = currentPath.trimEnd('/')
                     if (base.isEmpty()) "/$name" else "$base/$name"
                 } else {
@@ -2599,22 +2607,29 @@ class NetworkBrowserFragment : Fragment() {
                 }
                 lifecycleScope.launch(Dispatchers.IO) {
                     try {
-                        when (share.type) {
-                            ShareType.SMB          -> SmbShareClient.mkdir(share, targetPath)
-                            ShareType.FTP          -> FtpShareClient.mkdir(share, targetPath)
-                            ShareType.TV           -> TvShareClient.mkdir(share, targetPath)
-                            ShareType.SFTP, ShareType.SCP -> SshShareClient.mkdir(share, targetPath)
-                            ShareType.NFS          -> NfsShareClient.mkdir(share, targetPath)
-                            ShareType.ONEDRIVE     -> OnedriveShareClient.mkdir(share, targetPath)
-                            ShareType.GOOGLE_DRIVE -> GoogleDriveShareClient.mkdir(share, targetPath)
-                            ShareType.DROPBOX      -> DropboxShareClient.mkdir(share, targetPath)
-                            ShareType.AWS_S3, ShareType.IDRIVE_E2 -> S3ShareClient.mkdir(share, targetPath)
-                            ShareType.WEBDAV       -> WebDavShareClient.mkdir(share, targetPath)
+                        when (targetShare.type) {
+                            ShareType.SMB          -> SmbShareClient.mkdir(targetShare, targetPath)
+                            ShareType.FTP          -> FtpShareClient.mkdir(targetShare, targetPath)
+                            ShareType.TV           -> TvShareClient.mkdir(targetShare, targetPath)
+                            ShareType.SFTP, ShareType.SCP -> SshShareClient.mkdir(targetShare, targetPath)
+                            ShareType.NFS          -> NfsShareClient.mkdir(targetShare, targetPath)
+                            ShareType.ONEDRIVE     -> OnedriveShareClient.mkdir(targetShare, targetPath)
+                            ShareType.GOOGLE_DRIVE -> GoogleDriveShareClient.mkdir(targetShare, targetPath)
+                            ShareType.DROPBOX      -> DropboxShareClient.mkdir(targetShare, targetPath)
+                            ShareType.AWS_S3, ShareType.IDRIVE_E2 -> S3ShareClient.mkdir(targetShare, targetPath)
+                            ShareType.WEBDAV       -> WebDavShareClient.mkdir(targetShare, targetPath)
                             ShareType.DLNA         -> throw UnsupportedOperationException("DLNA is read-only")
                         }
-                        withContext(Dispatchers.Main) { loadDirectory() }
+                        withContext(Dispatchers.Main) {
+                            if (!isAdded) return@withContext
+                            loadDirectory()
+                            showFragmentSnackbar(getString(R.string.new_folder_success))
+                        }
                     } catch (e: Exception) {
-                        withContext(Dispatchers.Main) { showPremiumSnackbar(getString(R.string.error_emessage, e.message ?: "Unknown error")) }
+                        withContext(Dispatchers.Main) {
+                            if (!isAdded) return@withContext
+                            showFragmentSnackbar(getString(R.string.new_folder_error) + ": ${e.message ?: "Unknown error"}")
+                        }
                     }
                 }
             }
@@ -2622,7 +2637,9 @@ class NetworkBrowserFragment : Fragment() {
 
         dialog.show()
         dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
-        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        za.kilowatch.ultimatefilemanager.util.DialogInputHelper.setupDialogInput(dialog, edtFolderName) {
+            btnCreate?.performClick()
+        }
         edtFolderName?.requestFocus()
     }
 

@@ -98,7 +98,7 @@ class NetworkShareEditActivity : AppCompatActivity() {
     private lateinit var btnSelectDlnaDevice: MaterialButton
     private lateinit var txtDlnaSelectedDevice: TextView
     private lateinit var layerHost: View
-    private lateinit var layerPort: View
+    private lateinit var layerPort: TextInputLayout
     private lateinit var layerPath: View
     private var selectedDlnaServer: DlnaServerInfo? = null
 
@@ -617,6 +617,7 @@ class NetworkShareEditActivity : AppCompatActivity() {
         cbFtpAllowInsecureTls?.isChecked = false
         lastFtpTlsMode = "PLAIN"
         testedHostKeyFingerprint = null
+        layerPort.placeholderText = null
         etPort.hint = null
 
         txtHostKeyFingerprint.visibility = View.GONE
@@ -676,6 +677,7 @@ class NetworkShareEditActivity : AppCompatActivity() {
         if (isFtp) {
             updateFtpTlsControls(isFtp = true, mode = selectedFtpTlsMode())
         } else {
+            layerPort.placeholderText = null
             etPort.hint = null
         }
         btnSelectDlnaDevice.visibility = View.GONE
@@ -703,6 +705,8 @@ class NetworkShareEditActivity : AppCompatActivity() {
         if (isSsh) {
             txtHostKeyFingerprint.text = getString(R.string.ssh_host_key_not_verified)
             txtHostKeyFingerprint.setOnClickListener(null)
+            txtHostKeyFingerprint.isClickable = false
+            txtHostKeyFingerprint.isFocusable = false
         } else if (showFtpCert) {
             updateFtpFingerprintDisplay(testedHostKeyFingerprint ?: existingShare?.hostKeyFingerprint)
         }
@@ -724,14 +728,18 @@ class NetworkShareEditActivity : AppCompatActivity() {
 
         val isEncrypted = mode != "PLAIN"
         rowFtpAllowInsecureTls?.visibility = if (isEncrypted) View.VISIBLE else View.GONE
-        // Update port hint dynamically without overwriting a custom user-entered port
-        etPort.hint = if (mode == "IMPLICIT") "990" else "21"
+        // Use TextInputLayout.placeholderText (not etPort.hint) so it never overlaps
+        // the floating "Port (leave blank for default)" label when the field is unfocused.
+        etPort.hint = null
+        layerPort.placeholderText = if (mode == "IMPLICIT") "990" else "21"
 
         if (isEncrypted) {
             updateFtpFingerprintDisplay(testedHostKeyFingerprint ?: existingShare?.hostKeyFingerprint)
         } else {
             txtHostKeyFingerprint.visibility = View.GONE
             txtHostKeyFingerprint.setOnClickListener(null)
+            txtHostKeyFingerprint.isClickable = false
+            txtHostKeyFingerprint.isFocusable = false
         }
     }
 
@@ -739,15 +747,22 @@ class NetworkShareEditActivity : AppCompatActivity() {
         txtHostKeyFingerprint.visibility = View.VISIBLE
         if (!fp.isNullOrBlank()) {
             txtHostKeyFingerprint.text = getString(R.string.ftp_cert_verified, "SHA256:$fp")
+            txtHostKeyFingerprint.isFocusable = true
+            txtHostKeyFingerprint.isClickable = true
             txtHostKeyFingerprint.setOnClickListener {
                 testedHostKeyFingerprint = null
                 existingShare = existingShare?.copy(hostKeyFingerprint = null)
                 txtHostKeyFingerprint.text = getString(R.string.ftp_cert_not_verified)
+                txtHostKeyFingerprint.setOnClickListener(null)
+                txtHostKeyFingerprint.isClickable = false
+                txtHostKeyFingerprint.isFocusable = false
                 resetConnectionTested()
             }
         } else {
             txtHostKeyFingerprint.text = getString(R.string.ftp_cert_not_verified)
             txtHostKeyFingerprint.setOnClickListener(null)
+            txtHostKeyFingerprint.isClickable = false
+            txtHostKeyFingerprint.isFocusable = false
         }
     }
 

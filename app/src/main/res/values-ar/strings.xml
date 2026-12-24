@@ -18089,6 +18089,42 @@ Wi-Fi فقط (مستحسن)
     <string name="torrent_search_hint">
 بحث في الملفات...
 </string>
+    <string name="download_torrent_android_9_badge">
+أندرويد 9+
+</string>
+    <string name="download_torrent_unavailable_badge">
+غير متاح
+</string>
+    <string name="download_torrent_android_9_subtitle">
+يتطلب أندرويد 9+
+</string>
+    <string name="download_torrent_unavailable_subtitle">
+غير متوفر على هذا الجهاز
+</string>
+    <string name="download_torrent_unavailable_title">
+تورنت غير متوفر
+</string>
+    <string name="download_torrent_unavailable_android_9_msg">
+تتطلب تنزيلات BitTorrent نظام التشغيل Android 9 (Pie) أو أعلى بسبب توافق المكتبة الأصلية. تستمر تنزيلات HTTP/HTTPS والتنزيلات المجمعة في العمل بشكل طبيعي على هذا الجهاز.
+</string>
+    <string name="download_torrent_unavailable_native_msg">
+تعذر تحميل محرك BitTorrent على هذا الجهاز. تستمر تنزيلات HTTP/HTTPS والتنزيلات المجمعة في العمل بشكل طبيعي.
+</string>
+    <string name="download_torrent_unavailable_short">
+يتطلب BitTorrent نظام التشغيل Android 9 أو أعلى
+</string>
+    <string name="download_torrent_card_subtitle_tv">
+عنوان URI مغناطيسي أو ملف تورنت
+</string>
+    <string name="download_torrent_remote_preview_skipped">
+الإرسال مباشرة إلى التلفزيون (تتطلب معاينة التورنت المحلية نظام التشغيل Android 9+)
+</string>
+    <string name="download_torrent_remote_preview_skipped_native">
+الإرسال مباشرة إلى التلفزيون (معاينة التورنت المحلية غير متوفرة على هذا الجهاز)
+</string>
+    <string name="error_screen_unavailable">
+هذه الشاشة غير متوفرة في هذا الإصدار.
+</string>
 
     <!-- Transfer Action Dialog -->
     <string name="transfer_action_title">

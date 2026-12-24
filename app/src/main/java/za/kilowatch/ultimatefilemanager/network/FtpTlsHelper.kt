@@ -4,18 +4,24 @@ import org.apache.commons.net.ftp.FTP
 import org.apache.commons.net.ftp.FTPClient
 import org.apache.commons.net.ftp.FTPReply
 import org.apache.commons.net.ftp.FTPSClient
+import org.conscrypt.Conscrypt
+import org.conscrypt.SSLClientSessionCache
 import java.io.IOException
-import java.lang.reflect.Constructor
-import java.lang.reflect.Field
 import java.net.Socket
 import java.security.KeyStore
 import java.security.MessageDigest
+import java.security.Provider
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
 import java.text.SimpleDateFormat
 import java.time.Duration
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SNIHostName
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLPeerUnverifiedException
+import javax.net.ssl.SSLSession
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
@@ -108,6 +114,64 @@ private class FtpCertUntrustedCertificateException(
 object FtpTlsHelper {
 
     private val ALLOWED_TLS_PROTOCOLS = setOf("TLSv1.3", "TLSv1.2")
+    private val TLS12_ONLY_PROTOCOLS = setOf("TLSv1.2")
+
+    private val conscryptProvider: Provider? by lazy {
+        runCatching {
+            if (Conscrypt.isAvailable()) Conscrypt.newProvider() else null
+        }.getOrNull()
+    }
+
+    /**
+     * Per-connection Conscrypt [SSLClientSessionCache] keyed by lowercased host name (ignoring port),
+     * with a single-connection fallback so PASV data sockets opened by resolved IP address still
+     * resume the control socket's TLS session even when `share.host` is a DNS hostname.
+     *
+     * Must only be attached to a dedicated per-connection [SSLContext] (never shared across hosts).
+     */
+    internal class HostOnlySessionCache(
+        private val fallbackToConnectionSession: Boolean = true
+    ) : SSLClientSessionCache {
+        private val sessionsByHost = ConcurrentHashMap<String, ByteArray>()
+
+        @Volatile
+        private var lastSession: ByteArray? = null
+
+        override fun getSessionData(host: String?, port: Int): ByteArray? {
+            if (host.isNullOrBlank()) return null
+            val direct = sessionsByHost[host.trim().lowercase(Locale.ROOT)]
+            if (direct != null) return direct.copyOf()
+            return if (fallbackToConnectionSession) lastSession?.copyOf() else null
+        }
+
+        override fun putSessionData(session: SSLSession?, sessionData: ByteArray?) {
+            val host = session?.peerHost?.trim()?.lowercase(Locale.ROOT)
+            if (host.isNullOrEmpty() || sessionData == null || sessionData.isEmpty()) return
+            val copy = sessionData.copyOf()
+            sessionsByHost[host] = copy
+            lastSession = copy
+        }
+    }
+
+    /**
+     * Returns true when [throwable] (or its cause chain) indicates an FTP `425` data-connection
+     * TLS session resumption rejection (e.g. RebexTinyFtpServer or FileZilla Server).
+     */
+    fun isTlsSessionResumptionError(throwable: Throwable?): Boolean {
+        var cur: Throwable? = throwable
+        var depth = 0
+        while (cur != null && depth < 16) {
+            val msg = cur.message?.lowercase(Locale.ROOT).orEmpty()
+            if (msg.contains("425") &&
+                (msg.contains("session") || msg.contains("resum") || msg.contains("tls") || msg.contains("ssl") || msg.contains("secure"))
+            ) {
+                return true
+            }
+            cur = cur.cause
+            depth++
+        }
+        return false
+    }
 
     private val CONTROL_AND_BIDI_REGEX = Regex("[\\u0000-\\u001F\\u007F\\u202A-\\u202E\\u2066-\\u2069]")
 
@@ -191,26 +255,44 @@ object FtpTlsHelper {
     fun createAndConnect(
         share: NetworkShare,
         connectTimeoutMs: Int,
-        dataTimeoutMs: Int
+        dataTimeoutMs: Int,
+        forceTls12: Boolean = false
     ): FTPClient {
         val mode = FtpTlsMode.fromStringStrict(share.ftpTlsMode)
         val useStrictHostnameVerification = mode != FtpTlsMode.PLAIN &&
             !share.allowInsecureTls &&
             share.hostKeyFingerprint.isNullOrBlank()
+        val allowedProtocols = if (forceTls12) TLS12_ONLY_PROTOCOLS else ALLOWED_TLS_PROTOCOLS
+        var sslContext: SSLContext? = null
         val ftp: FTPClient = when (mode) {
             FtpTlsMode.PLAIN -> FTPClient()
-            FtpTlsMode.EXPLICIT -> UfmFtpsClient(
-                isImplicit = false,
-                sslContext = buildSslContext(share),
-                verifyHostname = useStrictHostnameVerification
-            )
-            FtpTlsMode.IMPLICIT -> UfmFtpsClient(
-                isImplicit = true,
-                sslContext = buildSslContext(share),
-                verifyHostname = useStrictHostnameVerification
-            )
+            FtpTlsMode.EXPLICIT -> {
+                val ctx = buildSslContext(share)
+                sslContext = ctx
+                UfmFtpsClient(
+                    isImplicit = false,
+                    sslContext = ctx,
+                    controlHost = share.host.trim(),
+                    verifyHostname = useStrictHostnameVerification,
+                    allowedProtocols = allowedProtocols
+                )
+            }
+            FtpTlsMode.IMPLICIT -> {
+                val ctx = buildSslContext(share)
+                sslContext = ctx
+                UfmFtpsClient(
+                    isImplicit = true,
+                    sslContext = ctx,
+                    controlHost = share.host.trim(),
+                    verifyHostname = useStrictHostnameVerification,
+                    allowedProtocols = allowedProtocols
+                )
+            }
         }
 
+        // Must be set BEFORE connect() so Commons Net constructs control reader/writer with UTF-8
+        // (avoids ISO-8859-1 mojibake for diacritics without sending plaintext FEAT before AUTH TLS).
+        ftp.controlEncoding = "UTF-8"
         ftp.connectTimeout = connectTimeoutMs
         ftp.setDataTimeout(Duration.ofMillis(dataTimeoutMs.toLong()))
         ftp.setBufferSize(1024 * 1024)
@@ -218,13 +300,17 @@ object FtpTlsHelper {
 
         try {
             if (ftp is UfmFtpsClient) {
-                ftp.enabledProtocols = filterAllowedProtocols(ftp.enabledProtocols)
+                val supported = sslContext?.supportedSSLParameters?.protocols
+                ftp.enabledProtocols = filterAllowedProtocols(supported, allowedProtocols)
                 // Enable endpoint checking BEFORE handshake (Commons Net sets
                 // SSLParameters.endpointIdentificationAlgorithm = "HTTPS" pre-handshake).
                 ftp.isEndpointCheckingEnabled = useStrictHostnameVerification
             }
 
             ftp.connect(share.host, share.effectivePort)
+            if (!FTPReply.isPositiveCompletion(ftp.replyCode)) {
+                throw classifyFtpError(ftp.replyCode, ftp.replyString)
+            }
 
             val ok = if (share.username.isBlank()) {
                 ftp.login("anonymous", "UFM@android")
@@ -234,6 +320,10 @@ object FtpTlsHelper {
             if (!ok) {
                 throw classifyFtpError(ftp.replyCode, ftp.replyString)
             }
+
+            // Best-effort UTF-8 activation on servers that require explicit OPTS UTF8 ON.
+            // Ignore non-2xx replies (modern servers like FileZilla 1.x already default to UTF-8).
+            runCatching { ftp.sendCommand("OPTS", "UTF8 ON") }
 
             if (ftp is UfmFtpsClient) {
                 ftp.execPBSZ(0)
@@ -259,14 +349,25 @@ object FtpTlsHelper {
     }
 
     private fun buildSslContext(share: NetworkShare): SSLContext {
-        val ctx = SSLContext.getInstance("TLS")
+        val provider = conscryptProvider
+        val ctx = if (provider != null) {
+            SSLContext.getInstance("TLS", provider)
+        } else {
+            SSLContext.getInstance("TLS")
+        }
         ctx.init(null, arrayOf(FtpTrustManager(share)), null)
+        if (provider != null) {
+            Conscrypt.setClientSessionCache(ctx, HostOnlySessionCache())
+        }
         return ctx
     }
 
-    private fun filterAllowedProtocols(protocols: Array<String>?): Array<String> {
-        val filtered = protocols?.filter { it in ALLOWED_TLS_PROTOCOLS }.orEmpty()
-        return if (filtered.isNotEmpty()) filtered.toTypedArray() else arrayOf("TLSv1.3", "TLSv1.2")
+    private fun filterAllowedProtocols(
+        protocols: Array<String>?,
+        allowedProtocols: Set<String> = ALLOWED_TLS_PROTOCOLS
+    ): Array<String> {
+        val filtered = protocols?.filter { it in allowedProtocols }.orEmpty()
+        return if (filtered.isNotEmpty()) filtered.toTypedArray() else allowedProtocols.toTypedArray()
     }
 
     private fun defaultSystemTrustManager(): X509TrustManager? {
@@ -285,8 +386,8 @@ object FtpTlsHelper {
     ): FtpCertInfo {
         val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
         return FtpCertInfo(
-            subject = cert.subjectX500Principal?.name ?: "Unknown",
-            issuer = cert.issuerX500Principal?.name ?: "Unknown",
+            subject = sanitizeDisplayText(cert.subjectX500Principal?.name),
+            issuer = sanitizeDisplayText(cert.issuerX500Principal?.name),
             validFrom = fmt.format(cert.notBefore),
             validTo = fmt.format(cert.notAfter),
             sha256Fingerprint = fingerprint,
@@ -347,102 +448,62 @@ object FtpTlsHelper {
     }
 
     /**
-     * FTPSClient subclass tailored for Android (Conscrypt/OpenSSL) and strict servers
-     * like FileZilla Server:
-     * - Restricts enabled protocols to TLSv1.2 / TLSv1.3.
-     * - Enables HTTPS endpoint identification (hostname verification) when using system CA trust.
-     * - Reuses the control channel's SSLSession on the data socket when supported
-     *   (prevents FileZilla's `425 TLS session of data connection not resumed`).
+     * FTPSClient subclass tailored for Android (bundled Conscrypt/BoringSSL) and strict servers
+     * like FileZilla Server and RebexTinyFtpServer:
+     * - Restricts enabled protocols to [allowedProtocols] (TLSv1.2 / TLSv1.3, or TLSv1.2-only on fallback).
+     * - Enables HTTPS endpoint identification (hostname verification) when using system CA trust,
+     *   including DNS-hostname verification when PASV opens the data socket by resolved IP address.
+     * - Relies on [HostOnlySessionCache] attached to [SSLContext] via Conscrypt public API so
+     *   passive data sockets resume the control channel's TLS session without hidden-API reflection.
      */
     private class UfmFtpsClient(
         isImplicit: Boolean,
         sslContext: SSLContext,
-        private val verifyHostname: Boolean
+        private val controlHost: String,
+        private val verifyHostname: Boolean,
+        private val allowedProtocols: Set<String>
     ) : FTPSClient(isImplicit, sslContext) {
 
-        private fun configureSslSocket(sslSock: SSLSocket) {
-            val allowed = sslSock.supportedProtocols.filter { it in ALLOWED_TLS_PROTOCOLS }
-            if (allowed.isNotEmpty()) {
-                sslSock.enabledProtocols = allowed.toTypedArray()
-            }
-            if (verifyHostname) {
-                val params = sslSock.sslParameters
-                params.endpointIdentificationAlgorithm = "HTTPS"
-                sslSock.sslParameters = params
-            }
-        }
-
-        override fun sslNegotiation() {
-            super.sslNegotiation()
-            val sslSock = _socket_ as? SSLSocket ?: return
-            configureSslSocket(sslSock)
+        private fun isLiteralIp(host: String): Boolean {
+            if (host.contains(':')) return true // IPv6 literal
+            val parts = host.split('.')
+            return parts.size == 4 && parts.all { p -> p.toIntOrNull()?.let { it in 0..255 } == true }
         }
 
         @Throws(IOException::class)
         override fun _prepareDataSocket_(socket: Socket?) {
             super._prepareDataSocket_(socket)
             if (socket !is SSLSocket) return
-            configureSslSocket(socket)
 
-            val controlSession = (_socket_ as? SSLSocket)?.session ?: return
-            if (!controlSession.isValid) return
-            val sessionContext = controlSession.sessionContext ?: return
-
-            runCatching {
-                val host = controlSession.peerHost ?: socket.inetAddress?.hostAddress ?: return@runCatching
-                val port = socket.port
-                val cached = resolveSessionCache(sessionContext.javaClass)
-                if (cached.conscryptField != null && cached.conscryptKeyCtor != null) {
-                    val map = cached.conscryptField.get(sessionContext)
-                    val key = cached.conscryptKeyCtor.newInstance(host, port)
-                    val putMethod = map.javaClass.getMethod("put", Any::class.java, Any::class.java)
-                    putMethod.invoke(map, key, controlSession)
-                } else if (cached.jdkCacheField != null) {
-                    val cache = cached.jdkCacheField.get(sessionContext)
-                    val putMethod = cache.javaClass.getMethod("put", Any::class.java, Any::class.java)
-                    putMethod.invoke(cache, "$host:$port".lowercase(Locale.ROOT), controlSession)
-                    putMethod.invoke(cache, host.lowercase(Locale.ROOT), controlSession)
-                }
+            val allowed = socket.supportedProtocols.filter { it in allowedProtocols }
+            if (allowed.isNotEmpty()) {
+                socket.enabledProtocols = allowed.toTypedArray()
             }
-        }
 
-        private class SessionCacheReflection(
-            val conscryptField: Field?,
-            val conscryptKeyCtor: Constructor<*>?,
-            val jdkCacheField: Field?
-        )
+            val peerIp = socket.inetAddress?.hostAddress
+            val isDnsHostOnIpDataSocket = controlHost.isNotEmpty() &&
+                !isLiteralIp(controlHost) &&
+                !controlHost.equals(peerIp, ignoreCase = true)
 
-        companion object {
-            @Volatile
-            private var cachedReflection: SessionCacheReflection? = null
+            val params = socket.sslParameters
+            if (isDnsHostOnIpDataSocket) {
+                runCatching { params.serverNames = listOf(SNIHostName(controlHost)) }
+                // Commons Net opens PASV data sockets by IP; verify against controlHost below
+                // so DNS-SAN certificates are validated against the domain rather than the raw IP.
+                params.endpointIdentificationAlgorithm = null
+            } else if (verifyHostname) {
+                params.endpointIdentificationAlgorithm = "HTTPS"
+            }
+            socket.sslParameters = params
 
-            private fun resolveSessionCache(contextClass: Class<*>): SessionCacheReflection {
-                cachedReflection?.let { return it }
-                synchronized(this) {
-                    cachedReflection?.let { return it }
-                    val conscryptField = runCatching {
-                        generateSequence<Class<*>>(contextClass) { it.superclass }
-                            .mapNotNull { cls ->
-                                runCatching { cls.getDeclaredField("sessionsByHostAndPort") }.getOrNull()
-                            }
-                            .firstOrNull()
-                            ?.apply { isAccessible = true }
-                    }.getOrNull()
-                    val conscryptKeyCtor = if (conscryptField != null) {
-                        runCatching {
-                            Class.forName("com.android.org.conscrypt.ClientSessionContext\$HostAndPort")
-                                .getDeclaredConstructor(String::class.java, Int::class.javaPrimitiveType)
-                                .apply { isAccessible = true }
-                        }.getOrNull()
-                    } else null
-                    val jdkCacheField = if (conscryptField == null) {
-                        runCatching {
-                            contextClass.getDeclaredField("sessionHostPortCache").apply { isAccessible = true }
-                        }.getOrNull()
-                    } else null
-                    return SessionCacheReflection(conscryptField, conscryptKeyCtor, jdkCacheField).also {
-                        cachedReflection = it
-                    }
+            if (verifyHostname && isDnsHostOnIpDataSocket) {
+                socket.startHandshake()
+                val ok = HttpsURLConnection.getDefaultHostnameVerifier()
+                    .verify(controlHost, socket.session)
+                if (!ok) {
+                    throw SSLPeerUnverifiedException(
+                        "Data channel hostname verification failed for $controlHost"
+                    )
                 }
             }
         }

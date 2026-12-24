@@ -49,10 +49,17 @@ object FtpSessionPool {
 
     private class IdleEntry(
         val client: FTPClient,
+        val createdWithForceTls12: Boolean,
         val lastUsedMs: Long = System.currentTimeMillis()
     )
 
     private val pool = ConcurrentHashMap<PoolKey, ConcurrentLinkedQueue<IdleEntry>>()
+
+    /**
+     * Shares that hit an FTP `425` TLS session resumption error on TLS 1.3 and fell back to TLS 1.2
+     * for the remainder of this app session (cleared on [closeAll]).
+     */
+    private val forceTls12Keys = ConcurrentHashMap.newKeySet<PoolKey>()
 
     private val evictor = Executors.newSingleThreadScheduledExecutor { r ->
         Thread(r, "ftp-pool-evictor").also { it.isDaemon = true }
@@ -86,10 +93,11 @@ object FtpSessionPool {
         while (true) {
             val entry = queue.poll() ?: break
             val candidate = entry.client
-            if (isAlive(candidate)) {
+            val staleProtocol = !entry.createdWithForceTls12 && forceTls12Keys.contains(key)
+            if (!staleProtocol && isAlive(candidate)) {
                 return PooledFtpClient(
                     client = candidate,
-                    onRelease = { returnToPool(key, candidate) },
+                    onRelease = { returnToPool(key, candidate, entry.createdWithForceTls12) },
                     onInvalidate = { closeClient(candidate) }
                 )
             } else {
@@ -98,24 +106,43 @@ object FtpSessionPool {
         }
 
         // No healthy idle client found: open a fresh one
-        val fresh = createClientOnIo(share)
+        val createdWithForceTls12 = forceTls12Keys.contains(key)
+        val fresh = createClientOnIo(share, createdWithForceTls12)
         return PooledFtpClient(
             client = fresh,
-            onRelease = { returnToPool(key, fresh) },
+            onRelease = { returnToPool(key, fresh, createdWithForceTls12) },
             onInvalidate = { closeClient(fresh) }
         )
     }
 
-    private fun returnToPool(key: PoolKey, client: FTPClient) {
-        if (!isAlive(client)) {
+    private fun returnToPool(key: PoolKey, client: FTPClient, createdWithForceTls12: Boolean) {
+        if ((!createdWithForceTls12 && forceTls12Keys.contains(key)) || !isAlive(client)) {
             closeClient(client)
             return
         }
         val queue = pool.getOrPut(key) { ConcurrentLinkedQueue() }
         if (queue.size < MAX_IDLE_PER_SHARE) {
-            queue.offer(IdleEntry(client, System.currentTimeMillis()))
+            queue.offer(IdleEntry(client, createdWithForceTls12, System.currentTimeMillis()))
         } else {
             closeClient(client)
+        }
+    }
+
+    /** Returns true if [share] has fallen back to TLS 1.2 for this app session. */
+    fun isForceTls12(share: NetworkShare): Boolean = forceTls12Keys.contains(poolKey(share))
+
+    /**
+     * Marks [share] to use TLS 1.2 for subsequent connections in this app session and closes
+     * any idle pooled connections for that share so the next [borrow] opens a fresh TLS 1.2 session.
+     */
+    fun markForceTls12(share: NetworkShare) {
+        val key = poolKey(share)
+        forceTls12Keys.add(key)
+        pool.remove(key)?.let { queue ->
+            while (true) {
+                val entry = queue.poll() ?: break
+                closeClient(entry.client)
+            }
         }
     }
 
@@ -128,6 +155,7 @@ object FtpSessionPool {
             }
         }
         pool.clear()
+        forceTls12Keys.clear()
     }
 
     internal fun poolKey(share: NetworkShare) = PoolKey(
@@ -135,7 +163,8 @@ object FtpSessionPool {
         port = share.effectivePort,
         username = share.username.trim(),
         passwordDigest = sha256String(share.password),
-        ftpTlsMode = FtpTlsMode.fromString(share.ftpTlsMode).name,
+        ftpTlsMode = runCatching { FtpTlsMode.fromStringStrict(share.ftpTlsMode).name }
+            .getOrElse { share.ftpTlsMode.trim().uppercase(Locale.ROOT) },
         allowInsecureTls = share.allowInsecureTls,
         hostKeyFingerprint = share.hostKeyFingerprint?.trim()?.lowercase(Locale.ROOT)
     )
@@ -180,9 +209,17 @@ object FtpSessionPool {
         }
     }
 
-    private suspend fun createClientOnIo(share: NetworkShare): FTPClient = withContext(Dispatchers.IO) {
+    private suspend fun createClientOnIo(
+        share: NetworkShare,
+        forceTls12: Boolean = isForceTls12(share)
+    ): FTPClient = withContext(Dispatchers.IO) {
         try {
-            FtpTlsHelper.createAndConnect(share, CONNECT_TIMEOUT_MS, DATA_TIMEOUT_MS)
+            FtpTlsHelper.createAndConnect(
+                share = share,
+                connectTimeoutMs = CONNECT_TIMEOUT_MS,
+                dataTimeoutMs = DATA_TIMEOUT_MS,
+                forceTls12 = forceTls12
+            )
         } catch (e: FtpCertUntrustedException) {
             throw e
         } catch (e: FtpTlsRequiredException) {

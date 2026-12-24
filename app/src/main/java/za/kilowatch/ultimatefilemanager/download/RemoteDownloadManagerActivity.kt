@@ -455,7 +455,22 @@ class RemoteDownloadManagerActivity : AppCompatActivity() {
         dialog.show()
     }
 
+    private fun remotePreviewSkippedToastResId(): Int {
+        return when (TorrentEngineAvailability.unavailableReason()) {
+            TorrentEngineAvailability.UnavailableReason.ANDROID_VERSION_TOO_OLD ->
+                R.string.download_torrent_remote_preview_skipped
+            else ->
+                R.string.download_torrent_remote_preview_skipped_native
+        }
+    }
+
     private fun startMagnetResolutionFlow(magnetUri: String, parentDialogToDismiss: Dialog?, saveDir: String) {
+        if (!TorrentEngineAvailability.isAvailable()) {
+            parentDialogToDismiss?.dismiss()
+            Toast.makeText(this, remotePreviewSkippedToastResId(), Toast.LENGTH_SHORT).show()
+            dispatchMagnetDownload(magnetUri, saveDir)
+            return
+        }
         val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_torrent_fetch_metadata, null, false)
         val btnCancel = dialogView.findViewById<MaterialButton>(R.id.btnCancelFetch)
 
@@ -575,12 +590,23 @@ class RemoteDownloadManagerActivity : AppCompatActivity() {
                 return@launch
             }
 
-            val torrentInfo = runCatching { TorrentInfo(file) }.getOrNull()
+            val torrentInfo = if (TorrentEngineAvailability.isAvailable()) {
+                runCatching { TorrentInfo(file) }.getOrNull()
+            } else {
+                null
+            }
 
             withContext(Dispatchers.Main) {
                 if (torrentInfo != null) {
                     showTorrentFileSelectionDialog(torrentInfo, file, bytes, initialSaveDir = currentTvDownloadDir)
                 } else {
+                    if (!TorrentEngineAvailability.isAvailable()) {
+                        Toast.makeText(
+                            this@RemoteDownloadManagerActivity,
+                            remotePreviewSkippedToastResId(),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                     dispatchTorrentDownload(bytes, selectedIndices = null)
                 }
             }
@@ -602,9 +628,29 @@ class RemoteDownloadManagerActivity : AppCompatActivity() {
                 return@launch
             }
 
+            if (!TorrentEngineAvailability.isAvailable()) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(
+                        this@RemoteDownloadManagerActivity,
+                        remotePreviewSkippedToastResId(),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    dispatchTorrentDownload(bytes, selectedIndices = null)
+                }
+                return@launch
+            }
+
             val tempFile = File(cacheDir, "picked_${System.currentTimeMillis()}.torrent")
             tempFile.writeBytes(bytes)
-            handlePickedTorrentFile(tempFile)
+            val torrentInfo = runCatching { TorrentInfo(tempFile) }.getOrNull()
+            withContext(Dispatchers.Main) {
+                if (torrentInfo != null) {
+                    showTorrentFileSelectionDialog(torrentInfo, tempFile, bytes, initialSaveDir = currentTvDownloadDir)
+                } else {
+                    tempFile.delete()
+                    dispatchTorrentDownload(bytes, selectedIndices = null)
+                }
+            }
         }
     }
 

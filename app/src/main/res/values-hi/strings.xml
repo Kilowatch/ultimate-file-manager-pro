@@ -18064,6 +18064,42 @@ https://example.com/file.iso
     <string name="torrent_search_hint">
 फ़ाइलें खोजें…
 </string>
+    <string name="download_torrent_android_9_badge">
+एंड्रॉइड 9+
+</string>
+    <string name="download_torrent_unavailable_badge">
+अनुपलब्ध
+</string>
+    <string name="download_torrent_android_9_subtitle">
+Android 9+ की आवश्यकता है
+</string>
+    <string name="download_torrent_unavailable_subtitle">
+इस डिवाइस पर उपलब्ध नहीं है
+</string>
+    <string name="download_torrent_unavailable_title">
+बिटटोरेंट अनुपलब्ध
+</string>
+    <string name="download_torrent_unavailable_android_9_msg">
+देशी लाइब्रेरी अनुकूलता के कारण बिटटोरेंट डाउनलोड के लिए एंड्रॉइड 9 (पाई) या उच्चतर की आवश्यकता होती है। इस डिवाइस पर डायरेक्ट HTTP/HTTPS और बैच डाउनलोड सामान्य रूप से काम करते रहेंगे।
+</string>
+    <string name="download_torrent_unavailable_native_msg">
+इस डिवाइस पर बिटटोरेंट इंजन लोड नहीं किया जा सका. डायरेक्ट HTTP/HTTPS और बैच डाउनलोड सामान्य रूप से काम करते रहते हैं।
+</string>
+    <string name="download_torrent_unavailable_short">
+बिटटोरेंट के लिए एंड्रॉइड 9 या उच्चतर की आवश्यकता है
+</string>
+    <string name="download_torrent_card_subtitle_tv">
+चुंबक यूआरआई या .टोरेंट फ़ाइल
+</string>
+    <string name="download_torrent_remote_preview_skipped">
+सीधे टीवी पर भेजा जा रहा है (स्थानीय टोरेंट पूर्वावलोकन के लिए Android 9+ की आवश्यकता है)
+</string>
+    <string name="download_torrent_remote_preview_skipped_native">
+सीधे टीवी पर भेजा जा रहा है (स्थानीय टोरेंट पूर्वावलोकन इस डिवाइस पर उपलब्ध नहीं है)
+</string>
+    <string name="error_screen_unavailable">
+यह स्क्रीन इस बिल्ड में उपलब्ध नहीं है.
+</string>
 
     <!-- Transfer Action Dialog -->
     <string name="transfer_action_title">

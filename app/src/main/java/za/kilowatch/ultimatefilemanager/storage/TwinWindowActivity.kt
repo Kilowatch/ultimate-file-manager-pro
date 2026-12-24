@@ -2065,7 +2065,21 @@ class TwinWindowActivity : AppCompatActivity() {
                     } else if (target is NetworkBrowserFragment) {
                         val dstShare = target.getShare()
                         val rawPath = target.getCurrentPath()
-                        val dstPath = if (dstShare.type == ShareType.TV) rawPath else rawPath.removePrefix(dstShare.docIdPrefix).removePrefix("/")
+                        val dstPath = if (dstShare.type == ShareType.TV) {
+                            rawPath
+                        } else {
+                            val stripped = rawPath.removePrefix(dstShare.docIdPrefix).trimStart('/')
+                            if (dstShare.type == ShareType.SMB && dstShare.isServerMode && dstShare.remotePath.isNotEmpty()) {
+                                val prefix = dstShare.remotePath.trimStart('/')
+                                when {
+                                    stripped.startsWith("$prefix/", ignoreCase = true) -> stripped.substring(prefix.length + 1)
+                                    stripped.equals(prefix, ignoreCase = true) -> ""
+                                    else -> stripped
+                                }
+                            } else {
+                                stripped
+                            }
+                        }
                         val applyToAllRef = booleanArrayOf(false)
                         var globalAction: za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction? = null
 

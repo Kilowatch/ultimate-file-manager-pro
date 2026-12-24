@@ -18087,6 +18087,42 @@ Swarm에서 토렌트 메타데이터를 가져오는 중…
     <string name="torrent_search_hint">
 파일 검색…
 </string>
+    <string name="download_torrent_android_9_badge">
+안드로이드 9+
+</string>
+    <string name="download_torrent_unavailable_badge">
+없는
+</string>
+    <string name="download_torrent_android_9_subtitle">
+안드로이드 9 이상이 필요합니다
+</string>
+    <string name="download_torrent_unavailable_subtitle">
+이 기기에서는 사용할 수 없습니다.
+</string>
+    <string name="download_torrent_unavailable_title">
+BitTorrent를 사용할 수 없음
+</string>
+    <string name="download_torrent_unavailable_android_9_msg">
+BitTorrent 다운로드에는 기본 라이브러리 호환성으로 인해 Android 9(Pie) 이상이 필요합니다. 직접 HTTP/HTTPS 및 일괄 다운로드는 이 장치에서 계속 정상적으로 작동합니다.
+</string>
+    <string name="download_torrent_unavailable_native_msg">
+BitTorrent 엔진을 이 장치에 로드할 수 없습니다. 직접 HTTP/HTTPS 및 일괄 다운로드는 계속해서 정상적으로 작동합니다.
+</string>
+    <string name="download_torrent_unavailable_short">
+BitTorrent에는 Android 9 이상이 필요합니다.
+</string>
+    <string name="download_torrent_card_subtitle_tv">
+자석 URI 또는 ​​.torrent 파일
+</string>
+    <string name="download_torrent_remote_preview_skipped">
+TV로 직접 보내기(로컬 토렌트 미리보기에는 Android 9 이상이 필요함)
+</string>
+    <string name="download_torrent_remote_preview_skipped_native">
+TV로 직접 보내기(이 장치에서는 로컬 토렌트 미리보기를 사용할 수 없습니다)
+</string>
+    <string name="error_screen_unavailable">
+이 빌드에서는 이 화면을 사용할 수 없습니다.
+</string>
 
     <!-- Transfer Action Dialog -->
     <string name="transfer_action_title">

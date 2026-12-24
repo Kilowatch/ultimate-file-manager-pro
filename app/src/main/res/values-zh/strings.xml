@@ -18086,6 +18086,42 @@ UFM 强制执行严格的零播种。下载完成（100%）后，所有群连接
     <string name="torrent_search_hint">
 搜索文件...
 </string>
+    <string name="download_torrent_android_9_badge">
+安卓9+
+</string>
+    <string name="download_torrent_unavailable_badge">
+不可用
+</string>
+    <string name="download_torrent_android_9_subtitle">
+需要安卓 9+
+</string>
+    <string name="download_torrent_unavailable_subtitle">
+在此设备上不可用
+</string>
+    <string name="download_torrent_unavailable_title">
+BitTorrent 不可用
+</string>
+    <string name="download_torrent_unavailable_android_9_msg">
+由于本机库兼容性，BitTorrent 下载需要 Android 9 (Pie) 或更高版本。直接 HTTP/HTTPS 和批量下载在此设备上继续正常工作。
+</string>
+    <string name="download_torrent_unavailable_native_msg">
+无法在此设备上加载 BitTorrent 引擎。直接 HTTP/HTTPS 和批量下载继续正常工作。
+</string>
+    <string name="download_torrent_unavailable_short">
+BitTorrent 需要 Android 9 或更高版本
+</string>
+    <string name="download_torrent_card_subtitle_tv">
+Magnet URI 或 .torrent 文件
+</string>
+    <string name="download_torrent_remote_preview_skipped">
+直接发送到电视（本地 torrent 预览需要 Android 9+）
+</string>
+    <string name="download_torrent_remote_preview_skipped_native">
+直接发送到电视（本地 torrent 预览在此设备上不可用）
+</string>
+    <string name="error_screen_unavailable">
+该屏幕在此版本中不可用。
+</string>
 
     <!-- Transfer Action Dialog -->
     <string name="transfer_action_title">

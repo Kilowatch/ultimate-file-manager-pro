@@ -18087,6 +18087,42 @@ Silakan pilih setidaknya satu file untuk diunduh
     <string name="torrent_search_hint">
 Cari file…
 </string>
+    <string name="download_torrent_android_9_badge">
+Android 9+
+</string>
+    <string name="download_torrent_unavailable_badge">
+Tidak tersedia
+</string>
+    <string name="download_torrent_android_9_subtitle">
+Membutuhkan Android 9+
+</string>
+    <string name="download_torrent_unavailable_subtitle">
+Tidak tersedia di perangkat ini
+</string>
+    <string name="download_torrent_unavailable_title">
+BitTorrent Tidak Tersedia
+</string>
+    <string name="download_torrent_unavailable_android_9_msg">
+Pengunduhan BitTorrent memerlukan Android 9 (Pie) atau lebih tinggi karena kompatibilitas perpustakaan asli. Unduhan HTTP/HTTPS dan Batch langsung tetap berfungsi normal di perangkat ini.
+</string>
+    <string name="download_torrent_unavailable_native_msg">
+Mesin BitTorrent tidak dapat dimuat di perangkat ini. Unduhan HTTP/HTTPS dan Batch langsung tetap berfungsi normal.
+</string>
+    <string name="download_torrent_unavailable_short">
+BitTorrent memerlukan Android 9 atau lebih tinggi
+</string>
+    <string name="download_torrent_card_subtitle_tv">
+URI magnet atau file .torrent
+</string>
+    <string name="download_torrent_remote_preview_skipped">
+Mengirim langsung ke TV (pratinjau torrent lokal memerlukan Android 9+)
+</string>
+    <string name="download_torrent_remote_preview_skipped_native">
+Mengirim langsung ke TV (pratinjau torrent lokal tidak tersedia di perangkat ini)
+</string>
+    <string name="error_screen_unavailable">
+Layar ini tidak tersedia di build ini.
+</string>
 
     <!-- Transfer Action Dialog -->
     <string name="transfer_action_title">

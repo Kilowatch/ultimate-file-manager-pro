@@ -16,6 +16,7 @@ import org.apache.commons.net.ftp.FTPReply
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import javax.net.ssl.SSLException
 
 /**
  * Thin wrapper around Apache Commons Net FTPClient.
@@ -54,19 +55,46 @@ object FtpShareClient {
     }
 
     /**
-     * Lists directory entries using the strategy confirmed in clarifications.md Q3:
+     * Lists directory entries cleanly without letting `LIST -a` mask primary TLS/data-channel errors:
      * 1. Prefer `MLSD` when the server advertises it via `FEAT`.
-     * 2. Fall back to `LIST` without `-a`.
-     * 3. Fall back to `LIST -a` if plain `LIST` fails or returns null.
+     * 2. Fall back to plain `LIST` (without `-a`), preserving any fatal TLS/data-channel error
+     *    (`425`, `426`, `522`, `530`, `534`, `535`) so FileZilla Server's `550 invalid file name or path`
+     *    for `LIST -a` never hides a `425` TLS session resumption error.
+     * 3. Only probe `LIST -a` when plain `LIST` succeeded with 0 entries (to detect hidden dotfiles),
+     *    ignoring any `LIST -a` error and returning the valid empty list.
      *
      * Never silently turns a failed reply into an empty list.
      */
-    private fun listFilesRobust(ftp: FTPClient, path: String): Array<FTPFile> {
+    internal fun listFilesRobust(ftp: FTPClient, path: String): Array<FTPFile> {
+        var primaryReplyCode = 0
+        var primaryReplyString: String? = null
+
         val supportsMlsd = runCatching { ftp.hasFeature("MLSD") }.getOrDefault(false)
         if (supportsMlsd) {
-            val mlsdFiles = runCatching { ftp.mlistDir(path) }.getOrNull()
-            if (mlsdFiles != null && FTPReply.isPositiveCompletion(ftp.replyCode)) {
+            val mlsdResult = runCatching { ftp.mlistDir(path) }
+            val mlsdEx = mlsdResult.exceptionOrNull()
+            val code = ftp.replyCode
+            val reply = ftp.replyString
+            if (mlsdEx != null) {
+                FtpTlsHelper.unwrapSpecialException(mlsdEx)?.let { throw it }
+                if (mlsdEx is SSLException) throw mlsdEx
+                if (isFatalDataChannelOrTlsError(code)) {
+                    throw FtpTlsHelper.classifyFtpError(code, reply, mlsdEx)
+                }
+                if (FtpTlsHelper.isTlsSessionResumptionError(mlsdEx)) {
+                    throw mlsdEx
+                }
+            }
+            val mlsdFiles = mlsdResult.getOrNull()
+            if (mlsdFiles != null && FTPReply.isPositiveCompletion(code)) {
                 return mlsdFiles
+            }
+            if (isFatalDataChannelOrTlsError(code)) {
+                throw FtpTlsHelper.classifyFtpError(code, reply)
+            }
+            if (code >= 400) {
+                primaryReplyCode = code
+                primaryReplyString = reply
             }
         }
 
@@ -74,9 +102,11 @@ object FtpShareClient {
         try {
             ftp.listHiddenFiles = false
             val plainFiles = ftp.listFiles(path)
-            if (plainFiles != null && FTPReply.isPositiveCompletion(ftp.replyCode)) {
+            val plainCode = ftp.replyCode
+            val plainReply = ftp.replyString
+            if (plainFiles != null && FTPReply.isPositiveCompletion(plainCode)) {
                 if (plainFiles.isNotEmpty()) return plainFiles
-                // Try LIST -a once in case server hides dotfiles or needs -a
+                // Optional probe for hidden dotfiles on Unix servers; ignore errors (e.g. FileZilla 550 for -a)
                 ftp.listHiddenFiles = true
                 val hiddenFiles = runCatching { ftp.listFiles(path) }.getOrNull()
                 if (hiddenFiles != null && FTPReply.isPositiveCompletion(ftp.replyCode)) {
@@ -85,18 +115,33 @@ object FtpShareClient {
                 return plainFiles
             }
 
-            // Fallback 2: LIST -a
+            if (isFatalDataChannelOrTlsError(plainCode)) {
+                throw FtpTlsHelper.classifyFtpError(plainCode, plainReply)
+            }
+
+            if (primaryReplyCode == 0 && plainCode >= 400) {
+                primaryReplyCode = plainCode
+                primaryReplyString = plainReply
+            }
+
+            // Fallback 2: LIST -a only when plain LIST failed with a non-fatal reply
             ftp.listHiddenFiles = true
             val hiddenFiles = ftp.listFiles(path)
             if (hiddenFiles != null && FTPReply.isPositiveCompletion(ftp.replyCode)) {
                 return hiddenFiles
             }
 
-            throw FtpTlsHelper.classifyFtpError(ftp.replyCode, ftp.replyString)
+            val finalCode = if (primaryReplyCode != 0) primaryReplyCode else ftp.replyCode
+            val finalReply = if (primaryReplyCode != 0) primaryReplyString else ftp.replyString
+            throw FtpTlsHelper.classifyFtpError(finalCode, finalReply)
         } finally {
             ftp.listHiddenFiles = false
         }
     }
+
+    private fun isFatalDataChannelOrTlsError(replyCode: Int): Boolean =
+        replyCode == 421 || replyCode == 425 || replyCode == 426 ||
+            replyCode == 522 || replyCode == 530 || replyCode == 534 || replyCode == 535
 
     /** Query the server for the size of a single remote file. Returns null if unavailable. */
     fun getFileSize(share: NetworkShare, remotePath: String): Long? {
@@ -147,9 +192,7 @@ object FtpShareClient {
     }
 
     suspend fun openInputStream(share: NetworkShare, remotePath: String, startOffset: Long = 0): InputStream {
-        val pooled = FtpSessionPool.borrow(share, dedicated = true)
-        val ftp = pooled.client
-        val raw = try {
+        val (pooled, raw) = openDedicatedWithTls12Fallback(share) { ftp ->
             val path = joinPath(share.remotePath, remotePath)
             ftp.setFileType(FTP.BINARY_FILE_TYPE)
 
@@ -160,10 +203,8 @@ object FtpShareClient {
 
             ftp.retrieveFileStream(path)
                 ?: throw FtpTlsHelper.classifyFtpError(ftp.replyCode, ftp.replyString)
-        } catch (e: Exception) {
-            pooled.invalidate()
-            throw e
         }
+        val ftp = pooled.client
         return object : InputStream() {
             override fun read(): Int = raw.read()
             override fun read(b: ByteArray, off: Int, len: Int) = raw.read(b, off, len)
@@ -362,18 +403,14 @@ object FtpShareClient {
      * Closing the returned OutputStream also closes the FTP connection.
      */
     suspend fun openOutputStream(share: NetworkShare, remotePath: String): OutputStream {
-        val pooled = FtpSessionPool.borrow(share, dedicated = true)
-        val ftp = pooled.client
-        val raw = try {
+        val (pooled, raw) = openDedicatedWithTls12Fallback(share) { ftp ->
             val fullPath = joinPath(share.remotePath, remotePath)
             za.kilowatch.ultimatefilemanager.util.GoRoLog.d("FtpClient", "OPEN OUTPUT STREAM fullPath: $fullPath (share.remotePath: ${share.remotePath}, remotePath: $remotePath)")
             ftp.setFileType(FTP.BINARY_FILE_TYPE)
             ftp.storeFileStream(fullPath)
                 ?: throw FtpTlsHelper.classifyFtpError(ftp.replyCode, ftp.replyString)
-        } catch (e: Exception) {
-            pooled.invalidate()
-            throw e
         }
+        val ftp = pooled.client
         return object : OutputStream() {
             override fun write(b: Int) = raw.write(b)
             override fun write(b: ByteArray, off: Int, len: Int) = raw.write(b, off, len)
@@ -450,7 +487,7 @@ object FtpShareClient {
     fun testConnectionStrict(share: NetworkShare): String? {
         return try {
             withFtp(share) { ftp ->
-                val path = share.remotePath.ifBlank { "/" }
+                val path = share.remotePath.replace('\\', '/').ifBlank { "/" }
                 listFilesRobust(ftp, path)
                 null
             }
@@ -468,16 +505,48 @@ object FtpShareClient {
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     private fun <T> withFtp(share: NetworkShare, block: (FTPClient) -> T): T {
-        val pooled = runBlocking(Dispatchers.IO) {
-            FtpSessionPool.borrow(share)
+        val isTls = FtpTlsMode.fromStringStrict(share.ftpTlsMode) != FtpTlsMode.PLAIN
+        var attemptedTls12Fallback = FtpSessionPool.isForceTls12(share)
+        while (true) {
+            val pooled = runBlocking(Dispatchers.IO) {
+                FtpSessionPool.borrow(share)
+            }
+            try {
+                val result = block(pooled.client)
+                pooled.release()
+                return result
+            } catch (e: Exception) {
+                pooled.invalidate()
+                if (isTls && !attemptedTls12Fallback && FtpTlsHelper.isTlsSessionResumptionError(e)) {
+                    attemptedTls12Fallback = true
+                    FtpSessionPool.markForceTls12(share)
+                    continue
+                }
+                throw e
+            }
         }
-        return try {
-            val result = block(pooled.client)
-            pooled.release()
-            result
-        } catch (e: Exception) {
-            pooled.invalidate()
-            throw e
+    }
+
+    private suspend fun <T> openDedicatedWithTls12Fallback(
+        share: NetworkShare,
+        open: (FTPClient) -> T
+    ): Pair<FtpSessionPool.PooledFtpClient, T> {
+        val isTls = FtpTlsMode.fromStringStrict(share.ftpTlsMode) != FtpTlsMode.PLAIN
+        var attemptedTls12Fallback = FtpSessionPool.isForceTls12(share)
+        while (true) {
+            val pooled = FtpSessionPool.borrow(share, dedicated = true)
+            try {
+                val stream = open(pooled.client)
+                return pooled to stream
+            } catch (e: Exception) {
+                pooled.invalidate()
+                if (isTls && !attemptedTls12Fallback && FtpTlsHelper.isTlsSessionResumptionError(e)) {
+                    attemptedTls12Fallback = true
+                    FtpSessionPool.markForceTls12(share)
+                    continue
+                }
+                throw e
+            }
         }
     }
 
@@ -498,13 +567,14 @@ object FtpShareClient {
     }
 
     private fun buildClient(share: NetworkShare): FTPClient {
+        val forceTls12 = FtpSessionPool.isForceTls12(share)
         return try {
             if (isMainThread()) {
                 runBlocking(Dispatchers.IO) {
-                    FtpTlsHelper.createAndConnect(share, CONNECT_TIMEOUT_MS, DATA_TIMEOUT_MS)
+                    FtpTlsHelper.createAndConnect(share, CONNECT_TIMEOUT_MS, DATA_TIMEOUT_MS, forceTls12)
                 }
             } else {
-                FtpTlsHelper.createAndConnect(share, CONNECT_TIMEOUT_MS, DATA_TIMEOUT_MS)
+                FtpTlsHelper.createAndConnect(share, CONNECT_TIMEOUT_MS, DATA_TIMEOUT_MS, forceTls12)
             }
         } catch (e: FtpCertUntrustedException) {
             throw e

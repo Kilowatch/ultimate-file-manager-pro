@@ -6371,6 +6371,18 @@
     <string name="torrent_download_all_direct">Download All Directly</string>
     <string name="torrent_zero_selected_error">Please select at least one file to download</string>
     <string name="torrent_search_hint">Search files…</string>
+    <string name="download_torrent_android_9_badge">Android 9+</string>
+    <string name="download_torrent_unavailable_badge">Unavailable</string>
+    <string name="download_torrent_android_9_subtitle">Requires Android 9+</string>
+    <string name="download_torrent_unavailable_subtitle">Unavailable on this device</string>
+    <string name="download_torrent_unavailable_title">BitTorrent Unavailable</string>
+    <string name="download_torrent_unavailable_android_9_msg">BitTorrent downloads require Android 9 (Pie) or higher because of native library compatibility. Direct HTTP/HTTPS and Batch downloads continue to work normally on this device.</string>
+    <string name="download_torrent_unavailable_native_msg">The BitTorrent engine could not be loaded on this device. Direct HTTP/HTTPS and Batch downloads continue to work normally.</string>
+    <string name="download_torrent_unavailable_short">BitTorrent requires Android 9 or higher</string>
+    <string name="download_torrent_card_subtitle_tv">Magnet URI or .torrent file</string>
+    <string name="download_torrent_remote_preview_skipped">Sending directly to TV (local torrent preview requires Android 9+)</string>
+    <string name="download_torrent_remote_preview_skipped_native">Sending directly to TV (local torrent preview is unavailable on this device)</string>
+    <string name="error_screen_unavailable">This screen is not available in this build.</string>
 
     <!-- Transfer Action Dialog -->
     <string name="transfer_action_title">Transfer Actions</string>

@@ -6937,6 +6937,42 @@ W kolejce do Wi-Fi
     <string name="torrent_download_all_direct">Pobierz wszystko bezpośrednio</string>
     <string name="torrent_zero_selected_error">Wybierz co najmniej jeden plik do pobrania</string>
     <string name="torrent_search_hint">Szukaj plików…</string>
+    <string name="download_torrent_android_9_badge">
+Androida 9+
+</string>
+    <string name="download_torrent_unavailable_badge">
+Nie płynny
+</string>
+    <string name="download_torrent_android_9_subtitle">
+Wymaga Androida 9+
+</string>
+    <string name="download_torrent_unavailable_subtitle">
+Niedostępne na tym urządzeniu
+</string>
+    <string name="download_torrent_unavailable_title">
+BitTorrent niedostępny
+</string>
+    <string name="download_torrent_unavailable_android_9_msg">
+Pobieranie plików BitTorrent wymaga systemu Android 9 (Pie) lub nowszego ze względu na kompatybilność bibliotek natywnych. Bezpośrednie pobieranie HTTP/HTTPS i wsadowe nadal działają normalnie na tym urządzeniu.
+</string>
+    <string name="download_torrent_unavailable_native_msg">
+Nie można załadować silnika BitTorrent na tym urządzeniu. Bezpośrednie pobieranie HTTP/HTTPS i wsadowe nadal działają normalnie.
+</string>
+    <string name="download_torrent_unavailable_short">
+BitTorrent wymaga Androida 9 lub nowszego
+</string>
+    <string name="download_torrent_card_subtitle_tv">
+Magnet URI lub plik .torrent
+</string>
+    <string name="download_torrent_remote_preview_skipped">
+Wysyłanie bezpośrednio do telewizora (lokalny podgląd torrenta wymaga Androida 9 lub nowszego)
+</string>
+    <string name="download_torrent_remote_preview_skipped_native">
+Wysyłanie bezpośrednio do telewizora (lokalny podgląd torrenta jest niedostępny na tym urządzeniu)
+</string>
+    <string name="error_screen_unavailable">
+Ten ekran nie jest dostępny w tej wersji.
+</string>
 
     <!-- Transfer Action Dialog -->
     <string name="transfer_action_title">Akcje transferu</string>

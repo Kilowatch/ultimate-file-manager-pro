@@ -135,12 +135,17 @@ object DownloadTransferManager {
     private val gson = Gson()
     private val globalSpeedLimiter = DownloadSpeedLimiter(0L)
 
+    private val initLock = Any()
+
     @Volatile
     private var appContext: Context? = null
     @Volatile
     private var isHydrated = false
+    @Volatile
     private var torrentEngine: TorrentEngine? = null
+    @Volatile
     private var httpEngine: HttpDownloadEngine? = null
+    @Volatile
     private var constraintMonitor: DownloadConstraintMonitor? = null
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -196,85 +201,103 @@ object DownloadTransferManager {
         val globalCap = DownloadPreferencesManager.getEffectiveGlobalSpeedLimitBps(appCtx)
         globalSpeedLimiter.setLimitBytesPerSec(globalCap)
 
-        if (torrentEngine == null) {
-            torrentEngine = TorrentEngine(appCtx).apply {
-                setDownloadSpeedLimit(globalCap)
-                listener = object : TorrentEngine.TorrentListener {
-                    override fun onTorrentAdded(id: String, name: String, totalBytes: Long) {
-                        mainHandler.post {
-                            val item = transfers.find { it.id == id || it.sourceUriOrUrl.contains(id, ignoreCase = true) }
-                            if (item != null) {
-                                if (name.isNotBlank()) item.title = name
-                                if (totalBytes > 0) {
-                                    item.totalBytes = totalBytes
-                                    val preflight = StoragePreflightValidator.validate(appCtx, item.targetFolder, totalBytes)
-                                    if (!preflight.isSuccessful) {
-                                        pauseTransfer(item.id)
-                                        notifyPreflightFailed(item, preflight)
+        if (torrentEngine == null && TorrentEngineAvailability.isAvailable()) {
+            synchronized(initLock) {
+                if (torrentEngine == null && TorrentEngineAvailability.isAvailable()) {
+                    try {
+                        torrentEngine = TorrentEngine(appCtx).apply {
+                            setDownloadSpeedLimit(globalCap)
+                            listener = object : TorrentEngine.TorrentListener {
+                                override fun onTorrentAdded(id: String, name: String, totalBytes: Long) {
+                                    mainHandler.post {
+                                        val item = transfers.find { it.id == id || it.sourceUriOrUrl.contains(id, ignoreCase = true) }
+                                        if (item != null) {
+                                            if (name.isNotBlank()) item.title = name
+                                            if (totalBytes > 0) {
+                                                item.totalBytes = totalBytes
+                                                val preflight = StoragePreflightValidator.validate(appCtx, item.targetFolder, totalBytes)
+                                                if (!preflight.isSuccessful) {
+                                                    pauseTransfer(item.id)
+                                                    notifyPreflightFailed(item, preflight)
+                                                }
+                                            }
+                                            persistItemAsync(item)
+                                            notifyTransfersChanged()
+                                        }
                                     }
                                 }
-                                persistItemAsync(item)
-                                notifyTransfersChanged()
-                            }
-                        }
-                    }
 
-                    override fun onTorrentProgress(
-                        id: String,
-                        progressPercent: Int,
-                        downloadSpeedBytesPerSec: Long,
-                        etaSeconds: Long,
-                        downloadedBytes: Long,
-                        connectedPeers: Int,
-                        totalPeers: Int,
-                        connectedSeeds: Int
-                    ) {
-                        mainHandler.post {
-                            val item = transfers.find { it.id == id || it.sourceUriOrUrl.contains(id, ignoreCase = true) }
-                            if (item != null && item.state == TransferState.DOWNLOADING) {
-                                item.progressPercent = progressPercent
-                                item.speedBytesPerSec = downloadSpeedBytesPerSec
-                                item.etaSeconds = etaSeconds
-                                item.downloadedBytes = downloadedBytes
-                                item.connectedPeers = connectedPeers
-                                item.totalPeers = totalPeers
-                                item.connectedSeeds = connectedSeeds
-                                notifyProgress(item)
-                            }
-                        }
-                    }
+                                override fun onTorrentProgress(
+                                    id: String,
+                                    progressPercent: Int,
+                                    downloadSpeedBytesPerSec: Long,
+                                    etaSeconds: Long,
+                                    downloadedBytes: Long,
+                                    connectedPeers: Int,
+                                    totalPeers: Int,
+                                    connectedSeeds: Int
+                                ) {
+                                    mainHandler.post {
+                                        val item = transfers.find { it.id == id || it.sourceUriOrUrl.contains(id, ignoreCase = true) }
+                                        if (item != null && item.state == TransferState.DOWNLOADING) {
+                                            item.progressPercent = progressPercent
+                                            item.speedBytesPerSec = downloadSpeedBytesPerSec
+                                            item.etaSeconds = etaSeconds
+                                            item.downloadedBytes = downloadedBytes
+                                            item.connectedPeers = connectedPeers
+                                            item.totalPeers = totalPeers
+                                            item.connectedSeeds = connectedSeeds
+                                            notifyProgress(item)
+                                        }
+                                    }
+                                }
 
-                    override fun onTorrentFinished(id: String, saveDir: File, fileNames: List<String>) {
-                        mainHandler.post {
-                            val item = transfers.find { it.id == id || it.sourceUriOrUrl.contains(id, ignoreCase = true) }
-                            if (item != null) {
-                                item.state = TransferState.COMPLETED
-                                item.progressPercent = 100
-                                if (item.totalBytes > 0) item.downloadedBytes = item.totalBytes
-                                item.speedBytesPerSec = 0L
-                                item.etaSeconds = 0L
-                                item.completedAt = System.currentTimeMillis()
-                                persistItemAsync(item)
-                                notifyTransfersChanged()
-                                processQueue(appCtx)
-                                checkServiceState(appCtx)
-                            }
-                        }
-                    }
+                                override fun onTorrentFinished(id: String, saveDir: File, fileNames: List<String>) {
+                                    mainHandler.post {
+                                        val item = transfers.find { it.id == id || it.sourceUriOrUrl.contains(id, ignoreCase = true) }
+                                        if (item != null) {
+                                            item.state = TransferState.COMPLETED
+                                            item.progressPercent = 100
+                                            if (item.totalBytes > 0) item.downloadedBytes = item.totalBytes
+                                            item.speedBytesPerSec = 0L
+                                            item.etaSeconds = 0L
+                                            item.completedAt = System.currentTimeMillis()
+                                            persistItemAsync(item)
+                                            notifyTransfersChanged()
+                                            processQueue(appCtx)
+                                            checkServiceState(appCtx)
+                                        }
+                                    }
+                                }
 
-                    override fun onTorrentError(id: String, error: String) {
-                        mainHandler.post {
-                            val item = transfers.find { it.id == id || it.sourceUriOrUrl.contains(id, ignoreCase = true) }
-                            if (item != null) {
-                                item.state = TransferState.ERROR
-                                item.errorMessage = error
-                                appendErrorHistory(item, error)
-                                persistItemAsync(item)
-                                notifyTransfersChanged()
-                                processQueue(appCtx)
-                                checkServiceState(appCtx)
+                                override fun onTorrentError(id: String, error: String) {
+                                    mainHandler.post {
+                                        val item = transfers.find { it.id == id || it.sourceUriOrUrl.contains(id, ignoreCase = true) }
+                                        if (item != null) {
+                                            item.state = TransferState.ERROR
+                                            item.errorMessage = error
+                                            appendErrorHistory(item, error)
+                                            persistItemAsync(item)
+                                            notifyTransfersChanged()
+                                            processQueue(appCtx)
+                                            checkServiceState(appCtx)
+                                        }
+                                    }
+                                }
                             }
                         }
+                    } catch (e: LinkageError) {
+                        TorrentEngineAvailability.markUnavailable(
+                            TorrentEngineAvailability.UnavailableReason.NATIVE_LOAD_FAILED,
+                            e.message
+                        )
+                        Log.w(TAG, "BitTorrent native library could not be loaded; disabling BitTorrent for this session", e)
+                    } catch (e: RuntimeException) {
+                        TorrentEngineAvailability.markUnavailable(
+                            TorrentEngineAvailability.UnavailableReason.NATIVE_LOAD_FAILED,
+                            e.message
+                        )
+                        Log.w(TAG, "BitTorrent engine failed to initialize; disabling BitTorrent for this session", e)
                     }
                 }
             }
@@ -655,21 +678,46 @@ object DownloadTransferManager {
 
     // ── Torrent Entry Points (Preserved + Unified Queue) ────────────────────
 
-    fun startTorrentDownload(context: Context, magnetUri: String, targetFolder: File) {
+    private fun isTorrentEngineReady(): Boolean =
+        TorrentEngineAvailability.isAvailable() && torrentEngine != null
+
+    private fun torrentUnavailableErrorMessage(context: Context): String {
+        return when (TorrentEngineAvailability.unavailableReason()) {
+            TorrentEngineAvailability.UnavailableReason.ANDROID_VERSION_TOO_OLD ->
+                context.getString(za.kilowatch.ultimatefilemanager.R.string.download_torrent_unavailable_short)
+            else ->
+                context.getString(za.kilowatch.ultimatefilemanager.R.string.download_torrent_unavailable_subtitle)
+        }
+    }
+
+    fun startTorrentDownload(context: Context, magnetUri: String, targetFolder: File): Boolean {
         initEnginesIfNeeded(context)
+        if (!isTorrentEngineReady()) {
+            Log.w(TAG, "Ignoring magnet download request: BitTorrent engine unavailable")
+            return false
+        }
         val appCtx = context.applicationContext
-        val ec = error_code()
-        val params = libtorrent.parse_magnet_uri(magnetUri, ec)
-        val infoHashes = params?.info_hashes
-        val id = if (ec.value() == 0 && infoHashes != null) {
-            val sha1 = if (infoHashes.has_v1()) {
-                org.libtorrent4j.Sha1Hash(infoHashes.v1)
+        val id = try {
+            val ec = error_code()
+            val params = libtorrent.parse_magnet_uri(magnetUri, ec)
+            val infoHashes = params?.info_hashes
+            if (ec.value() == 0 && infoHashes != null) {
+                val sha1 = if (infoHashes.has_v1()) {
+                    org.libtorrent4j.Sha1Hash(infoHashes.v1)
+                } else {
+                    org.libtorrent4j.Sha1Hash(infoHashes.get_best())
+                }
+                sha1.toHex()
             } else {
-                org.libtorrent4j.Sha1Hash(infoHashes.get_best())
+                UUID.randomUUID().toString()
             }
-            sha1.toHex()
-        } else {
-            UUID.randomUUID().toString()
+        } catch (e: LinkageError) {
+            TorrentEngineAvailability.markUnavailable(
+                TorrentEngineAvailability.UnavailableReason.NATIVE_LOAD_FAILED,
+                e.message
+            )
+            Log.w(TAG, "BitTorrent JNI unavailable while parsing magnet URI", e)
+            return false
         }
 
         val existing = transfers.find { it.id == id }
@@ -677,7 +725,7 @@ object DownloadTransferManager {
             if (existing.state == TransferState.PAUSED || existing.isConstraintQueued()) {
                 resumeTransfer(appCtx, id)
             }
-            return
+            return true
         }
 
         val displayTitle = extractDisplayNameFromMagnet(magnetUri) ?: "Magnet Transfer"
@@ -694,7 +742,7 @@ object DownloadTransferManager {
         val preflight = StoragePreflightValidator.validate(appCtx, targetFolder, 0L)
         if (!preflight.isSuccessful) {
             notifyPreflightFailed(item, preflight)
-            return
+            return true
         }
 
         val blockReason = constraintMonitor?.evaluateCurrentBlockReason()
@@ -703,7 +751,7 @@ object DownloadTransferManager {
             transfers.add(item)
             persistItemAsync(item)
             notifyTransfersChanged()
-            return
+            return true
         }
 
         item.state = TransferState.DOWNLOADING
@@ -711,8 +759,22 @@ object DownloadTransferManager {
         persistItemAsync(item)
         notifyTransfersChanged()
 
-        torrentEngine?.downloadMagnet(magnetUri, targetFolder)
+        try {
+            torrentEngine?.downloadMagnet(magnetUri, targetFolder)
+        } catch (e: LinkageError) {
+            TorrentEngineAvailability.markUnavailable(
+                TorrentEngineAvailability.UnavailableReason.NATIVE_LOAD_FAILED,
+                e.message
+            )
+            item.state = TransferState.ERROR
+            item.errorMessage = torrentUnavailableErrorMessage(appCtx)
+            persistItemAsync(item)
+            notifyTransfersChanged()
+            Log.w(TAG, "BitTorrent JNI unavailable while starting magnet download", e)
+            return false
+        }
         startServiceIfNeeded(appCtx)
+        return true
     }
 
     fun startTorrentFileDownload(
@@ -720,10 +782,26 @@ object DownloadTransferManager {
         torrentFile: File,
         targetFolder: File,
         selectedFileIndices: Set<Int>? = null
-    ) {
+    ): Boolean {
         initEnginesIfNeeded(context)
+        if (!isTorrentEngineReady()) {
+            Log.w(TAG, "Ignoring .torrent download request: BitTorrent engine unavailable")
+            return false
+        }
         val appCtx = context.applicationContext
-        val info = runCatching { TorrentInfo(torrentFile) }.getOrNull()
+        val info = try {
+            TorrentInfo(torrentFile)
+        } catch (e: LinkageError) {
+            TorrentEngineAvailability.markUnavailable(
+                TorrentEngineAvailability.UnavailableReason.NATIVE_LOAD_FAILED,
+                e.message
+            )
+            Log.w(TAG, "BitTorrent JNI unavailable while reading .torrent metadata", e)
+            return false
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to parse .torrent metadata", e)
+            null
+        }
         val id = info?.infoHash()?.toHex() ?: UUID.randomUUID().toString()
         val displayTitle = info?.name()?.takeIf { it.isNotBlank() } ?: torrentFile.nameWithoutExtension
 
@@ -749,7 +827,7 @@ object DownloadTransferManager {
             if (existing.state == TransferState.PAUSED || existing.isConstraintQueued()) {
                 resumeTransfer(appCtx, id)
             }
-            return
+            return true
         }
 
         val nextOrder = (transfers.maxOfOrNull { it.queueOrder } ?: 0L) + 1L
@@ -766,7 +844,7 @@ object DownloadTransferManager {
         val preflight = StoragePreflightValidator.validate(appCtx, targetFolder, effectiveTotalBytes)
         if (!preflight.isSuccessful) {
             notifyPreflightFailed(item, preflight)
-            return
+            return true
         }
 
         val blockReason = constraintMonitor?.evaluateCurrentBlockReason()
@@ -775,7 +853,7 @@ object DownloadTransferManager {
             transfers.add(item)
             persistItemAsync(item)
             notifyTransfersChanged()
-            return
+            return true
         }
 
         item.state = TransferState.DOWNLOADING
@@ -783,8 +861,22 @@ object DownloadTransferManager {
         persistItemAsync(item)
         notifyTransfersChanged()
 
-        torrentEngine?.downloadTorrentFile(torrentFile, targetFolder, filePriorities)
+        try {
+            torrentEngine?.downloadTorrentFile(torrentFile, targetFolder, filePriorities)
+        } catch (e: LinkageError) {
+            TorrentEngineAvailability.markUnavailable(
+                TorrentEngineAvailability.UnavailableReason.NATIVE_LOAD_FAILED,
+                e.message
+            )
+            item.state = TransferState.ERROR
+            item.errorMessage = torrentUnavailableErrorMessage(appCtx)
+            persistItemAsync(item)
+            notifyTransfersChanged()
+            Log.w(TAG, "BitTorrent JNI unavailable while starting .torrent download", e)
+            return false
+        }
         startServiceIfNeeded(appCtx)
+        return true
     }
 
     fun fetchMagnetMetadata(
@@ -794,22 +886,41 @@ object DownloadTransferManager {
         onResult: (File?) -> Unit
     ) {
         initEnginesIfNeeded(context)
-        torrentEngine?.fetchMagnetMetadata(magnetUri, timeoutSeconds, onResult)
+        val engine = torrentEngine
+        if (!TorrentEngineAvailability.isAvailable() || engine == null) {
+            onResult(null)
+            return
+        }
+        engine.fetchMagnetMetadata(magnetUri, timeoutSeconds, onResult)
     }
 
-    fun startTorrentFileDownload(context: Context, torrentUri: Uri, targetFolder: File) {
+    fun startTorrentFileDownload(context: Context, torrentUri: Uri, targetFolder: File): Boolean {
+        initEnginesIfNeeded(context)
+        if (!isTorrentEngineReady()) {
+            Log.w(TAG, "Ignoring .torrent URI download request: BitTorrent engine unavailable")
+            return false
+        }
         val tempFile = File(context.cacheDir, "temp_${System.currentTimeMillis()}.torrent")
-        try {
+        return try {
             context.contentResolver.openInputStream(torrentUri)?.use { input ->
                 tempFile.outputStream().use { output ->
                     input.copyTo(output)
                 }
             }
             if (tempFile.exists() && tempFile.length() > 0) {
-                startTorrentFileDownload(context, tempFile, targetFolder)
+                val started = startTorrentFileDownload(context, tempFile, targetFolder)
+                if (!started) {
+                    tempFile.delete()
+                }
+                started
+            } else {
+                tempFile.delete()
+                false
             }
         } catch (e: Exception) {
+            tempFile.delete()
             Log.e(TAG, "Failed to read .torrent from URI", e)
+            false
         }
     }
 
@@ -857,6 +968,14 @@ object DownloadTransferManager {
             item.segments = emptyList()
             item.downloadedBytes = 0L
             item.progressPercent = 0
+        }
+
+        if (item.type != TransferType.DIRECT_HTTP && !isTorrentEngineReady()) {
+            item.state = TransferState.ERROR
+            item.errorMessage = torrentUnavailableErrorMessage(appCtx)
+            persistItemAsync(item)
+            notifyTransfersChanged()
+            return
         }
 
         val blockReason = constraintMonitor?.evaluateCurrentBlockReason()
@@ -925,8 +1044,12 @@ object DownloadTransferManager {
         initEnginesIfNeeded(context)
         val appCtx = context.applicationContext
         val blockReason = constraintMonitor?.evaluateCurrentBlockReason()
+        val torrentReady = isTorrentEngineReady()
         for (item in transfers) {
             if (item.state == TransferState.PAUSED || item.isConstraintQueued() || item.state == TransferState.SCHEDULED) {
+                if (item.type != TransferType.DIRECT_HTTP && !torrentReady) {
+                    continue
+                }
                 item.errorMessage = null
                 item.retryCount = 0
                 if (blockReason != null) {
@@ -947,8 +1070,12 @@ object DownloadTransferManager {
     fun retryAllFailed(context: Context) {
         initEnginesIfNeeded(context)
         val appCtx = context.applicationContext
+        val torrentReady = isTorrentEngineReady()
         for (item in transfers) {
             if (item.state == TransferState.ERROR && !item.isExpiredLinkError()) {
+                if (item.type != TransferType.DIRECT_HTTP && !torrentReady) {
+                    continue
+                }
                 resumeTransfer(appCtx, item.id)
             }
         }
@@ -1065,8 +1192,12 @@ object DownloadTransferManager {
         val appCtx = context.applicationContext
         mainHandler.post {
             val blockReason = constraintMonitor?.evaluateCurrentBlockReason()
+            val torrentReady = isTorrentEngineReady()
             for (item in transfers) {
                 if (item.state == TransferState.SCHEDULED || item.state == TransferState.PAUSED) {
+                    if (item.type != TransferType.DIRECT_HTTP && !torrentReady) {
+                        continue
+                    }
                     if (blockReason != null) {
                         item.state = blockReason.toTransferState()
                     } else if (item.type == TransferType.DIRECT_HTTP) {
@@ -1191,13 +1322,14 @@ object DownloadTransferManager {
             }
         } else {
             var resumedAny = false
+            val torrentReady = isTorrentEngineReady()
             for (item in transfers) {
                 if (item.isConstraintQueued()) {
                     if (item.type == TransferType.DIRECT_HTTP) {
                         item.state = TransferState.QUEUED
                         persistItemAsync(item)
                         resumedAny = true
-                    } else {
+                    } else if (torrentReady) {
                         item.state = TransferState.DOWNLOADING
                         persistItemAsync(item)
                         torrentEngine?.resume(item.id)

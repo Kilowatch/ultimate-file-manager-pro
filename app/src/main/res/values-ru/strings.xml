@@ -18087,6 +18087,42 @@ UFM обеспечивает строгий нулевой разсев. В мо
     <string name="torrent_search_hint">
 Поиск файлов…
 </string>
+    <string name="download_torrent_android_9_badge">
+Андроид 9+
+</string>
+    <string name="download_torrent_unavailable_badge">
+Недоступно
+</string>
+    <string name="download_torrent_android_9_subtitle">
+Требуется Android 9+.
+</string>
+    <string name="download_torrent_unavailable_subtitle">
+Недоступно на этом устройстве
+</string>
+    <string name="download_torrent_unavailable_title">
+BitTorrent недоступен
+</string>
+    <string name="download_torrent_unavailable_android_9_msg">
+Для загрузки BitTorrent требуется Android 9 (Pie) или выше из-за совместимости встроенной библиотеки. Прямая HTTP/HTTPS и пакетная загрузка продолжают нормально работать на этом устройстве.
+</string>
+    <string name="download_torrent_unavailable_native_msg">
+Движок BitTorrent не удалось загрузить на это устройство. Прямая HTTP/HTTPS и пакетная загрузка продолжают работать нормально.
+</string>
+    <string name="download_torrent_unavailable_short">
+BitTorrent требует Android 9 или выше.
+</string>
+    <string name="download_torrent_card_subtitle_tv">
+Магнитный URI или файл .torrent
+</string>
+    <string name="download_torrent_remote_preview_skipped">
+Отправка прямо на телевизор (локальный просмотр торрента требует Android 9+)
+</string>
+    <string name="download_torrent_remote_preview_skipped_native">
+Отправка прямо на телевизор (локальный просмотр торрента недоступен на этом устройстве)
+</string>
+    <string name="error_screen_unavailable">
+Этот экран недоступен в этой сборке.
+</string>
 
     <!-- Transfer Action Dialog -->
     <string name="transfer_action_title">

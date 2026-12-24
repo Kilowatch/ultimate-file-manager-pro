@@ -306,15 +306,32 @@ object SmbShareClient {
 
     fun mkdir(share: NetworkShare, remotePath: String) {
         val (shareName, innerPath) = splitSharePath(share.remotePath, remotePath)
+        require(shareName.isNotBlank()) { "Cannot determine SMB share name for mkdir" }
+        require(innerPath.isNotBlank()) { "Cannot create SMB directory with empty path" }
         SmbSessionPool.markUsed()
         smbclient.Smbclient.smbMkdir(
             share.host, share.effectivePort.toLong(), share.username, share.password, share.domain,
             shareName, innerPath
         )
+        // Verify the directory actually exists on the server so silent no-ops cannot report success
+        val statJson = try {
+            smbclient.Smbclient.smbStat(
+                share.host, share.effectivePort.toLong(), share.username, share.password, share.domain,
+                shareName, innerPath
+            )
+        } catch (e: Exception) {
+            throw java.io.IOException("Failed to verify created SMB directory '$innerPath': ${e.message}", e)
+        }
+        val statObj = JSONObject(statJson)
+        if (!statObj.optBoolean("exists", false) || !statObj.optBoolean("isDir", false)) {
+            throw java.io.IOException("SMB directory '$innerPath' was not created on the server")
+        }
     }
 
     suspend fun deleteFile(share: NetworkShare, remotePath: String) {
         val (shareName, innerPath) = splitSharePath(share.remotePath, remotePath)
+        require(shareName.isNotBlank()) { "Cannot determine SMB share name for deleteFile" }
+        require(innerPath.isNotBlank()) { "Refusing to delete SMB share root" }
         SmbSessionPool.markUsed()
         smbclient.Smbclient.smbRemove(
             share.host, share.effectivePort.toLong(), share.username, share.password, share.domain,
@@ -324,6 +341,8 @@ object SmbShareClient {
 
     suspend fun deleteDir(share: NetworkShare, remotePath: String) {
         val (shareName, innerPath) = splitSharePath(share.remotePath, remotePath)
+        require(shareName.isNotBlank()) { "Cannot determine SMB share name for deleteDir" }
+        require(innerPath.isNotBlank()) { "Refusing to delete SMB share root" }
         SmbSessionPool.markUsed()
         smbclient.Smbclient.smbRemoveAll(
             share.host, share.effectivePort.toLong(), share.username, share.password, share.domain,
@@ -333,7 +352,10 @@ object SmbShareClient {
 
     fun rename(share: NetworkShare, fromPath: String, toPath: String) {
         val (shareFrom, innerFrom) = splitSharePath(share.remotePath, fromPath)
-        val (_, innerTo) = splitSharePath(share.remotePath, toPath)
+        val (shareTo, innerTo) = splitSharePath(share.remotePath, toPath)
+        require(shareFrom.isNotBlank() && shareTo.isNotBlank()) { "Cannot determine SMB share name for rename" }
+        require(shareFrom.equals(shareTo, ignoreCase = true)) { "Cannot rename across different SMB shares ('$shareFrom' -> '$shareTo')" }
+        require(innerFrom.isNotBlank() && innerTo.isNotBlank()) { "Cannot rename SMB share root" }
         SmbSessionPool.markUsed()
         smbclient.Smbclient.smbRename(
             share.host, share.effectivePort.toLong(), share.username, share.password, share.domain,
@@ -385,8 +407,8 @@ object SmbShareClient {
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     fun splitSharePath(basePath: String, subPath: String): Pair<String, String> {
-        val cleanBase = basePath.replace('\\', '/').trim('/').trim()
-        val cleanSub = subPath.replace('\\', '/').trim('/').trim()
+        val cleanBase = basePath.replace('\\', '/').trim { it <= ' ' || it == '/' }
+        val cleanSub = subPath.replace('\\', '/').trim { it <= ' ' || it == '/' }
 
         if (cleanBase.isEmpty()) {
             if (cleanSub.isEmpty()) return "" to ""
@@ -404,26 +426,8 @@ object SmbShareClient {
             return shareName to baseInnerSegments.joinToString("\\")
         }
 
-        var subSegments = cleanSub.split('/').filter { it.isNotEmpty() }
-
-        // If subSegments starts with shareName, strip it
-        if (subSegments.isNotEmpty() && subSegments.first().equals(shareName, ignoreCase = true)) {
-            subSegments = subSegments.drop(1)
-        }
-
-        // If subSegments already starts with base inner segments, avoid duplicating them
-        val matchesBaseInner = baseInnerSegments.isNotEmpty() &&
-                subSegments.size >= baseInnerSegments.size &&
-                baseInnerSegments.indices.all { idx ->
-                    subSegments[idx].equals(baseInnerSegments[idx], ignoreCase = true)
-                }
-
-        val finalInnerSegments = if (matchesBaseInner) {
-            subSegments
-        } else {
-            baseInnerSegments + subSegments
-        }
-
+        val subSegments = cleanSub.split('/').filter { it.isNotEmpty() }
+        val finalInnerSegments = baseInnerSegments + subSegments
         return shareName to finalInnerSegments.joinToString("\\")
     }
 

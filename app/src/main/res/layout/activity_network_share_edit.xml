@@ -499,12 +499,13 @@
                         android:hint="@string/network_field_port"
                         android:textColorHint="@color/mobile_text_primary"
                         app:hintTextColor="@color/mobile_text_primary"
+                        app:placeholderTextColor="@color/mobile_text_hint"
                         app:boxStrokeColor="?attr/colorPrimary">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etPort"
                             android:textColor="@color/mobile_text_primary"
-                            android:textColorHint="@color/mobile_text_primary"
+                            android:textColorHint="@color/mobile_text_hint"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="number"

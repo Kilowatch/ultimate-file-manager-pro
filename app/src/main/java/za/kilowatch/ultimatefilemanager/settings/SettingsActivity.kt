@@ -29,7 +29,9 @@ import za.kilowatch.ultimatefilemanager.security.AppSecurityManager
 import za.kilowatch.ultimatefilemanager.security.SecurityDialogHelper
 import za.kilowatch.ultimatefilemanager.security.SecurityMode
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
+import za.kilowatch.ultimatefilemanager.util.SafeActivityLauncher
 import za.kilowatch.ultimatefilemanager.util.TvFocusHelper
+import za.kilowatch.ultimatefilemanager.util.startActivitySafely
 import za.kilowatch.ultimatefilemanager.storage.ViewModeManager
 import za.kilowatch.ultimatefilemanager.storage.ViewModeManager.ViewMode
 import za.kilowatch.ultimatefilemanager.storage.FloatingBarManager
@@ -196,8 +198,9 @@ class SettingsActivity : AppCompatActivity() {
 
 
     companion object {
-        fun start(context: android.content.Context) =
-            context.startActivity(Intent(context, SettingsActivity::class.java))
+        fun start(context: Context) {
+            context.startActivitySafely(Intent(context, SettingsActivity::class.java))
+        }
     }
 
     override fun attachBaseContext(newBase: Context) {
@@ -266,19 +269,20 @@ class SettingsActivity : AppCompatActivity() {
             val intent = Intent(this, wizardTarget).apply {
                 putExtra(za.kilowatch.ultimatefilemanager.onboarding.BaseOnboardingStepActivity.EXTRA_RECONFIGURE_MODE, true)
             }
-            startActivity(intent)
-            overridePendingTransition(R.anim.ufm_slide_in_right, R.anim.ufm_slide_out_left)
+            if (startActivitySafely(intent)) {
+                overridePendingTransition(R.anim.ufm_slide_in_right, R.anim.ufm_slide_out_left)
+            }
         }
 
         // Font Size row
         val cardFontSize = findViewById<View>(R.id.cardFontSize)
         cardFontSize.setOnClickListener {
-            startActivity(Intent(this, FontSizeActivity::class.java))
+            startActivitySafely(Intent(this, FontSizeActivity::class.java))
         }
 
         // Colorblind Mode row (FR-20)
         findViewById<View>(R.id.cardColorblind)?.setOnClickListener {
-            startActivity(Intent(this, ColorblindActivity::class.java))
+            startActivitySafely(Intent(this, ColorblindActivity::class.java))
         }
 
         // View Appearance section (Mobile Only)
@@ -290,7 +294,7 @@ class SettingsActivity : AppCompatActivity() {
             cardFileTags?.visibility = View.GONE
         } else {
             cardFileTags?.setOnClickListener {
-                startActivity(Intent(this, FileTagsSettingsActivity::class.java))
+                startActivitySafely(Intent(this, FileTagsSettingsActivity::class.java))
             }
         }
 
@@ -448,7 +452,7 @@ class SettingsActivity : AppCompatActivity() {
         switchIndexIndicator?.setOnCheckedChangeListener(null)
 
         findViewById<View>(R.id.cardListMetadataSettings)?.setOnClickListener {
-            startActivity(Intent(this, ListMetadataSettingsActivity::class.java))
+            startActivitySafely(Intent(this, ListMetadataSettingsActivity::class.java))
         }
 
         val cardFlatView = findViewById<View>(R.id.cardFlatView)
@@ -468,7 +472,7 @@ class SettingsActivity : AppCompatActivity() {
 
         // Per-Folder Deletion Rules management
         findViewById<View>(R.id.cardFolderDeleteRules)?.setOnClickListener {
-            startActivity(Intent(this, za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesActivity::class.java))
+            startActivitySafely(Intent(this, za.kilowatch.ultimatefilemanager.recycle.FolderDeleteRulesActivity::class.java))
         }
         updateFolderDeleteRulesSubtitle()
 
@@ -501,7 +505,7 @@ class SettingsActivity : AppCompatActivity() {
         updateThumbnailsSubtitle(thumbnailsEnabled)
 
         cardMediaThumbnails.setOnClickListener {
-            startActivity(Intent(this, LocalThumbnailSettingsActivity::class.java))
+            startActivitySafely(Intent(this, LocalThumbnailSettingsActivity::class.java))
         }
 
         // Cache Copying toggle
@@ -651,7 +655,7 @@ class SettingsActivity : AppCompatActivity() {
 
         // Media & Player Settings entry card
         findViewById<View>(R.id.cardMediaPlayerSettings)?.setOnClickListener {
-            startActivity(Intent(this, MediaPlayerSettingsActivity::class.java))
+            startActivitySafely(Intent(this, MediaPlayerSettingsActivity::class.java))
         }
 
         // Breadcrumbs toggle (mobile only)
@@ -757,7 +761,7 @@ class SettingsActivity : AppCompatActivity() {
         // File Server System Tiles row (mobile-only)
         val cardFileServerTiles = findViewById<View>(R.id.cardFileServerTiles)
         cardFileServerTiles?.setOnClickListener {
-            startActivity(Intent(this, FileServerTilesActivity::class.java))
+            startActivitySafely(Intent(this, FileServerTilesActivity::class.java))
         }
 
         // Video Thumbnail Time row
@@ -765,19 +769,19 @@ class SettingsActivity : AppCompatActivity() {
         txtVideoThumbnailTimeSubtitle = findViewById(R.id.txtVideoThumbnailTimeSubtitle)
         updateVideoThumbnailTimeSubtitle()
         cardVideoThumbnailTime.setOnClickListener {
-            startActivity(Intent(this, VideoThumbnailTimeActivity::class.java))
+            startActivitySafely(Intent(this, VideoThumbnailTimeActivity::class.java))
         }
 
         // Network Thumbnails row
         cardNetworkThumbnails = findViewById(R.id.cardNetworkThumbnails)
         cardNetworkThumbnails.setOnClickListener {
-            startActivity(Intent(this, NetworkThumbnailSettingsActivity::class.java))
+            startActivitySafely(Intent(this, NetworkThumbnailSettingsActivity::class.java))
         }
 
         // Storage Indexer row
         val cardDbViewer = findViewById<View>(R.id.cardDbViewer)
         cardDbViewer.setOnClickListener {
-            startActivity(Intent(this, StorageIndexerActivity::class.java))
+            startActivitySafely(Intent(this, StorageIndexerActivity::class.java))
         }
 
         // Duplicate Retention Strategy row
@@ -791,44 +795,44 @@ class SettingsActivity : AppCompatActivity() {
         // Manage Custom Drive Names row
         val cardStorageRename = findViewById<View>(R.id.cardStorageRename)
         cardStorageRename?.setOnClickListener {
-            startActivity(Intent(this, za.kilowatch.ultimatefilemanager.settings.renamer.StorageRenameActivity::class.java))
+            startActivitySafely(Intent(this, za.kilowatch.ultimatefilemanager.settings.renamer.StorageRenameActivity::class.java))
         }
 
         // Manage Favorites row
         val cardFavorites = findViewById<View>(R.id.cardFavorites)
         cardFavorites.setOnClickListener {
-            startActivity(Intent(this, ManageFavoritesActivity::class.java))
+            startActivitySafely(Intent(this, ManageFavoritesActivity::class.java))
         }
 
         // Folder Sort Overrides row
         val cardFolderSort = findViewById<View>(R.id.cardFolderSort)
         cardFolderSort?.setOnClickListener {
-            startActivity(Intent(this, FolderSortManagerActivity::class.java))
+            startActivitySafely(Intent(this, FolderSortManagerActivity::class.java))
         }
 
         // Default Applications row
         val cardDefaultApps = findViewById<View>(R.id.cardDefaultApps)
         cardDefaultApps.setOnClickListener {
-            startActivity(Intent(this, DefaultAppsActivity::class.java))
+            startActivitySafely(Intent(this, DefaultAppsActivity::class.java))
         }
 
         // Long Press Duration row
         val cardLongPressDuration = findViewById<View>(R.id.cardLongPressDuration)
         cardLongPressDuration.setOnClickListener {
-            startActivity(Intent(this, LongPressDurationActivity::class.java))
+            startActivitySafely(Intent(this, LongPressDurationActivity::class.java))
         }
 
         // Long Press Duration row
         val cardToolbarIcons = findViewById<View>(R.id.cardToolbarIcons)
         cardToolbarIcons?.setOnClickListener {
-            startActivity(Intent(this, ToolbarIconsActivity::class.java))
+            startActivitySafely(Intent(this, ToolbarIconsActivity::class.java))
         }
 
         // Keyboard Shortcuts row (Mobile only)
         if (!isTv) {
             val cardKeyboardShortcuts = findViewById<View>(R.id.cardKeyboardShortcuts)
             cardKeyboardShortcuts?.setOnClickListener {
-                startActivity(Intent(this, KeyboardShortcutsActivity::class.java))
+                startActivitySafely(Intent(this, KeyboardShortcutsActivity::class.java))
             }
         }
 
@@ -836,7 +840,7 @@ class SettingsActivity : AppCompatActivity() {
         val cardApkExtract = findViewById<View>(R.id.cardApkExtract)
         txtApkExtractSubtitle = findViewById(R.id.txtApkExtractSubtitle)
         cardApkExtract.setOnClickListener {
-            startActivity(Intent(this, ExtractApkSettingsActivity::class.java))
+            startActivitySafely(Intent(this, ExtractApkSettingsActivity::class.java))
         }
 
         // Search Results Limit row
@@ -874,31 +878,31 @@ class SettingsActivity : AppCompatActivity() {
         // Icons row
         val cardIcons = findViewById<View>(R.id.cardIcons)
         cardIcons?.setOnClickListener {
-            startActivity(Intent(this, IconCustomizationActivity::class.java))
+            startActivitySafely(Intent(this, IconCustomizationActivity::class.java))
         }
 
         // Main Menu View Mode row
         val cardMainMenuViewMode = findViewById<View>(R.id.cardMainMenuViewMode)
         cardMainMenuViewMode?.setOnClickListener {
-            startActivity(Intent(this, MainMenuViewModeActivity::class.java))
+            startActivitySafely(Intent(this, MainMenuViewModeActivity::class.java))
         }
 
         // Default Start Screen row
         val cardDefaultStartScreen = findViewById<View>(R.id.cardDefaultStartScreen)
         cardDefaultStartScreen?.setOnClickListener {
-            startActivity(Intent(this, StartScreenPreferenceActivity::class.java))
+            startActivitySafely(Intent(this, StartScreenPreferenceActivity::class.java))
         }
 
         // Language Selection row
         val cardLanguage = findViewById<View>(R.id.cardLanguage)
         cardLanguage?.setOnClickListener {
-            startActivity(Intent(this, LanguageActivity::class.java))
+            startActivitySafely(Intent(this, LanguageActivity::class.java))
         }
 
         // Appearance / Theme row
         val cardAppearance = findViewById<View>(R.id.cardAppearance)
         cardAppearance?.setOnClickListener {
-            startActivity(Intent(this, ThemeActivity::class.java))
+            startActivitySafely(Intent(this, ThemeActivity::class.java))
         }
         updateAppearanceSubtitle()
 
@@ -920,7 +924,7 @@ class SettingsActivity : AppCompatActivity() {
         val cardDefaultIconColors = findViewById<View>(R.id.cardDefaultIconColors)
         cardDefaultIconColors?.setOnClickListener {
             if (DeviceUtils.isTvDevice(this)) {
-                startActivity(Intent(this, DefaultIconColorTvActivity::class.java))
+                startActivitySafely(Intent(this, DefaultIconColorTvActivity::class.java))
             } else {
                 DefaultIconColorBottomSheet().show(supportFragmentManager, "DefaultIconColorBottomSheet")
             }
@@ -929,13 +933,13 @@ class SettingsActivity : AppCompatActivity() {
         // Backup & Restore row
         val cardBackupRestore = findViewById<View>(R.id.cardBackupRestore)
         cardBackupRestore?.setOnClickListener {
-            startActivity(Intent(this, BackupRestoreActivity::class.java))
+            startActivitySafely(Intent(this, BackupRestoreActivity::class.java))
         }
 
         // Auto Backup row
         val cardAutoBackup = findViewById<View>(R.id.cardAutoBackup)
         cardAutoBackup?.setOnClickListener {
-            startActivity(Intent(this, AutoBackupActivity::class.java))
+            startActivitySafely(Intent(this, AutoBackupActivity::class.java))
         }
 
         // Mobile Security & App Lock (Mobile only)
@@ -1029,7 +1033,7 @@ class SettingsActivity : AppCompatActivity() {
         updateSearchContainerVisibility(isSearchEnabled)
 
         findViewById<View>(R.id.cardBackgroundTasks)?.setOnClickListener {
-            startActivity(za.kilowatch.ultimatefilemanager.tasks.BackgroundTasksActivity.createIntent(this))
+            startActivitySafely(za.kilowatch.ultimatefilemanager.tasks.BackgroundTasksActivity.createIntent(this))
         }
 
         applyListSize()
@@ -1848,7 +1852,7 @@ class SettingsActivity : AppCompatActivity() {
             val intent = Intent(this, za.kilowatch.ultimatefilemanager.storage.StorageBrowserActivity::class.java).apply {
                 putExtra(za.kilowatch.ultimatefilemanager.storage.FileBrowserActivity.EXTRA_SAF_COPY_DEST_PICKER, true)
             }
-            safCopyDestPickerLauncher.launch(intent)
+            SafeActivityLauncher.launchForResultSafely(this, safCopyDestPickerLauncher, intent)
         }
 
         cardReset?.setOnClickListener {
@@ -2044,21 +2048,31 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun updateLocalNetworkPermissionStatus() {
+        val isTvFocused = isTv && cardLocalNetworkPermission?.isFocused == true
         val isEnforced = LocalNetworkPermissionManager.isEnforced()
         if (!isEnforced) {
             txtLocalNetworkPermissionSubtitle?.setText(R.string.settings_local_network_status_granted)
+            if (!isTvFocused) {
+                txtLocalNetworkPermissionSubtitle?.setTextColor(
+                    getColor(if (isTv) R.color.tv_text_secondary else R.color.mobile_text_secondary)
+                )
+            }
             btnLocalNetworkPermissionAction?.visibility = View.GONE
             return
         }
         val hasPerm = LocalNetworkPermissionManager.hasPermission(this)
         if (hasPerm) {
             txtLocalNetworkPermissionSubtitle?.setText(R.string.settings_local_network_status_granted)
-            txtLocalNetworkPermissionSubtitle?.setTextColor(getColor(R.color.ufm_granted))
+            if (!isTvFocused) {
+                txtLocalNetworkPermissionSubtitle?.setTextColor(getColor(R.color.ufm_granted))
+            }
             btnLocalNetworkPermissionAction?.setText(R.string.settings_local_network_btn_manage)
             btnLocalNetworkPermissionAction?.visibility = View.VISIBLE
         } else {
             txtLocalNetworkPermissionSubtitle?.setText(R.string.settings_local_network_status_denied)
-            txtLocalNetworkPermissionSubtitle?.setTextColor(getColor(R.color.vpn_warning_amber))
+            if (!isTvFocused) {
+                txtLocalNetworkPermissionSubtitle?.setTextColor(getColor(R.color.vpn_warning_amber))
+            }
             btnLocalNetworkPermissionAction?.setText(R.string.local_network_banner_grant)
             btnLocalNetworkPermissionAction?.visibility = View.VISIBLE
         }
@@ -2245,7 +2259,7 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         cardFloatingBarManage?.setOnClickListener {
-            startActivity(Intent(this, FloatingBarManageActivity::class.java))
+            startActivitySafely(Intent(this, FloatingBarManageActivity::class.java))
         }
 
         val swShowAdd = findViewById<SwitchMaterial>(R.id.switchQuickAccessShowAdd)
@@ -2852,6 +2866,21 @@ class SettingsActivity : AppCompatActivity() {
         val secondText  = getColor(R.color.tv_text_secondary)
         val iconTint    = getColor(R.color.tv_icon_tint)
 
+        val isLocalNetCard = card.id == R.id.cardLocalNetworkPermission
+        val focusedLocalNetBtnBg = if (isLocalNetCard) {
+            val strokePx = (1.5f * resources.displayMetrics.density).toInt().coerceAtLeast(1)
+            val radiusPx = 28f * resources.displayMetrics.density
+            android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = radiusPx
+                setColor(transparent)
+                setStroke(strokePx, colors.onFill)
+            }
+        } else null
+        val unfocusedLocalNetBtnTextColors = if (isLocalNetCard) {
+            getColorStateList(R.color.tv_button_text_selector)
+        } else null
+
         card.setOnFocusChangeListener { _, hasFocus ->
             if (card is MaterialCardView) {
                 TvFocusHelper.applyCardFocus(card, colors, hasFocus)
@@ -2862,9 +2891,22 @@ class SettingsActivity : AppCompatActivity() {
             if (hasFocus) {
                 setChildTextColors(card, colors.onFill)
                 setChildImageTints(card, colors.onFill)
+                if (isLocalNetCard) {
+                    btnLocalNetworkPermissionAction?.let { btn ->
+                        btn.background = focusedLocalNetBtnBg
+                        btn.setTextColor(colors.onFill)
+                    }
+                }
             } else {
                 setChildTextColorsTwo(card, primaryText, secondText)
                 setChildImageTints(card, iconTint)
+                if (isLocalNetCard) {
+                    btnLocalNetworkPermissionAction?.let { btn ->
+                        btn.setBackgroundResource(R.drawable.selector_tv_button)
+                        btn.setTextColor(unfocusedLocalNetBtnTextColors)
+                    }
+                    updateLocalNetworkPermissionStatus()
+                }
             }
         }
     }
@@ -3629,7 +3671,7 @@ class SettingsActivity : AppCompatActivity() {
                 val intent = Intent(this, ViewStyleDetailActivity::class.java).apply {
                     putExtra(ViewStyleDetailActivity.EXTRA_VIEW_MODE, mode.name)
                 }
-                startActivity(intent)
+                startActivitySafely(intent)
             }
         }
 

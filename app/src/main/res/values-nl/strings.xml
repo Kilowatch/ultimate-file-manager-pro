@@ -17781,6 +17781,42 @@ Selecteer ten minste één bestand om te downloaden
     <string name="torrent_search_hint">
 Bestanden zoeken…
 </string>
+    <string name="download_torrent_android_9_badge">
+Android 9+
+</string>
+    <string name="download_torrent_unavailable_badge">
+Niet beschikbaar
+</string>
+    <string name="download_torrent_android_9_subtitle">
+Vereist Android 9+
+</string>
+    <string name="download_torrent_unavailable_subtitle">
+Niet beschikbaar op dit apparaat
+</string>
+    <string name="download_torrent_unavailable_title">
+BitTorrent niet beschikbaar
+</string>
+    <string name="download_torrent_unavailable_android_9_msg">
+Voor BitTorrent-downloads is Android 9 (Pie) of hoger vereist vanwege native bibliotheekcompatibiliteit. Directe HTTP/HTTPS- en batchdownloads blijven normaal werken op dit apparaat.
+</string>
+    <string name="download_torrent_unavailable_native_msg">
+De BitTorrent-engine kan niet op dit apparaat worden geladen. Directe HTTP/HTTPS- en batchdownloads blijven normaal werken.
+</string>
+    <string name="download_torrent_unavailable_short">
+BitTorrent vereist Android 9 of hoger
+</string>
+    <string name="download_torrent_card_subtitle_tv">
+Magneet-URI of .torrent-bestand
+</string>
+    <string name="download_torrent_remote_preview_skipped">
+Rechtstreeks naar tv verzenden (lokale torrent-preview vereist Android 9+)
+</string>
+    <string name="download_torrent_remote_preview_skipped_native">
+Rechtstreeks naar tv verzenden (lokaal torrent-voorbeeld is niet beschikbaar op dit apparaat)
+</string>
+    <string name="error_screen_unavailable">
+Dit scherm is niet beschikbaar in deze build.
+</string>
 
     <!-- Transfer Action Dialog -->
     <string name="transfer_action_title">
