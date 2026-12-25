@@ -23046,6 +23046,70 @@ Retourner l\'horizon
     <string name="pdf_watermark_default">
 CONFIDENTIEL
 </string>
+
+    <!-- Favorite Folder Notification Badges (Issue #107) -->
+    <string name="fav_badge_section_title">
+Notifications de nouveaux fichiers
+</string>
+    <string name="fav_badge_notify_title">
+Notifier les nouveaux fichiers
+</string>
+    <string name="fav_badge_notify_subtitle">
+Afficher un badge de comptage lorsque de nouveaux fichiers sont ajoutés à ce dossier
+</string>
+    <string name="fav_badge_bg_title">
+Surveillance et notification en arrière-plan
+</string>
+    <string name="fav_badge_bg_subtitle">
+Recherchez de nouveaux fichiers pendant la fermeture d\'UFM et publiez une notification Android
+</string>
+    <string name="fav_badge_interval_label">
+Intervalle de vérification des antécédents
+</string>
+    <string name="fav_badge_interval_15m">
+Toutes les 15 minutes
+</string>
+    <string name="fav_badge_interval_30m">
+Toutes les 30 minutes
+</string>
+    <string name="fav_badge_interval_60m">
+Toutes les 1 heure
+</string>
+    <string name="fav_badge_mark_seen">
+Marquer comme vu
+</string>
+    <string name="fav_badge_marked_seen_toast">
+Marqué comme vu
+</string>
+    <string name="fav_badge_monitoring_active">
+Surveillance des nouveaux fichiers
+</string>
+    <string name="fav_badge_monitoring_bg_active">
+Surveillance (contexte)
+</string>
+    <string name="fav_badge_notif_channel_name">
+Dossier favori Nouveaux fichiers
+</string>
+    <string name="fav_badge_notif_channel_desc">
+Alertes lorsque de nouveaux fichiers arrivent dans les dossiers favoris surveillés
+</string>
+    <string name="fav_badge_notif_summary_title">
+Nouveaux fichiers dans les dossiers favoris
+</string>
+    <string name="fav_badge_notif_permission_denied">
+Autorisation de notification refusée : les badges intégrés à l\'application fonctionneront toujours
+</string>
+    <string name="fav_badge_saf_revoked_hint">
+L\'accès au dossier a expiré. Resélectionnez ce dossier pour reprendre la surveillance.
+</string>
+    <plurals name="fav_badge_new_files_cd">
+        <item quantity="one">%1$s, %2$d new file</item>
+        <item quantity="other">%1$s, %2$d new files</item>
+    </plurals>
+    <plurals name="fav_badge_notif_body">
+        <item quantity="one">%1$d new file added</item>
+        <item quantity="other">%1$d new files added</item>
+    </plurals>
 </resources>
 
 

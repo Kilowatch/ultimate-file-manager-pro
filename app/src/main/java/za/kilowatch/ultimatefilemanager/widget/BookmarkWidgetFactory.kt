@@ -2,9 +2,12 @@ package za.kilowatch.ultimatefilemanager.widget
 
 import android.content.Context
 import android.content.Intent
+import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import za.kilowatch.ultimatefilemanager.R
+import za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeDiffEngine
+import za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager
 import za.kilowatch.ultimatefilemanager.settings.FavoritesManager
 
 /**
@@ -27,6 +30,7 @@ class BookmarkWidgetFactory(
 ) : RemoteViewsService.RemoteViewsFactory {
 
     private var favorites: List<FavoritesManager.FavoriteItem> = emptyList()
+    private var badgeCounts: Map<String, Int> = emptyMap()
 
     // ── Lifecycle ─────────────────────────────────────────────────────────────
 
@@ -41,12 +45,14 @@ class BookmarkWidgetFactory(
 
     override fun onDestroy() {
         favorites = emptyList()
+        badgeCounts = emptyMap()
     }
 
     // ── Data ──────────────────────────────────────────────────────────────────
 
     private fun loadData() {
         favorites = FavoritesManager.getFavorites(context)
+        badgeCounts = FavoriteBadgeManager.getAllUnseenCounts(context)
     }
 
     // ── List contract ─────────────────────────────────────────────────────────
@@ -70,7 +76,30 @@ class BookmarkWidgetFactory(
         val views = RemoteViews(context.packageName, R.layout.widget_item_bookmark)
 
         // Label
-        views.setTextViewText(R.id.widget_item_label, item.label.ifBlank { item.path })
+        val displayLabel = item.label.ifBlank { item.path }
+        views.setTextViewText(R.id.widget_item_label, displayLabel)
+
+        // New-file notification badge (Issue #107)
+        val badgeCount = if (item.monitorNewFiles) {
+            badgeCounts[item.id] ?: 0
+        } else {
+            0
+        }
+        val badgeText = FavoriteBadgeDiffEngine.formatBadgeCount(badgeCount)
+        if (badgeText != null) {
+            views.setViewVisibility(R.id.widget_item_badge, View.VISIBLE)
+            views.setTextViewText(R.id.widget_item_badge, badgeText)
+            val cd = context.resources.getQuantityString(
+                R.plurals.fav_badge_new_files_cd,
+                badgeCount,
+                displayLabel,
+                badgeCount
+            )
+            views.setContentDescription(R.id.widget_item_root, cd)
+        } else {
+            views.setViewVisibility(R.id.widget_item_badge, View.GONE)
+            views.setContentDescription(R.id.widget_item_root, displayLabel)
+        }
 
         // Icon — network overrides folder/file icon
         val iconRes = when {

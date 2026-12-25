@@ -184,10 +184,30 @@ class CustomTileActivity : AppCompatActivity() {
         loadTiles()
     }
 
+    private var badgeRefreshJob: kotlinx.coroutines.Job? = null
+
     override fun onResume() {
         super.onResume()
         loadTiles()
         applyViewMode()
+        badgeRefreshJob?.cancel()
+        badgeRefreshJob = lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val beforeCounts = za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.getAllUnseenCounts(applicationContext)
+                val afterCounts = za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.refreshAllMonitoredFolders(
+                    context = applicationContext,
+                    postNotifications = false
+                )
+                if (afterCounts != beforeCounts && !isFinishing && !isDestroyed) {
+                    withContext(Dispatchers.Main) {
+                        if (!isFinishing && !isDestroyed) {
+                            loadTiles()
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+            }
+        }
     }
 
     private fun setupViews() {
@@ -416,12 +436,27 @@ class CustomTileActivity : AppCompatActivity() {
     private fun showTvEditOptionsMenu(item: StorageItem) {
         val options = mutableListOf<String>()
         options.add(getString(R.string.dpad_moves_tile_ok_saves_back_cancels)) // Reorder
+        if (item.isFavoriteTile && item.badgeCount > 0) {
+            options.add(getString(R.string.fav_badge_mark_seen))
+        }
 
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
             .setTitle(item.label)
             .setItems(options.toTypedArray()) { _, which ->
-                when (which) {
-                    0 -> enterTvReorderMode(item)
+                val selected = options[which]
+                when {
+                    which == 0 -> enterTvReorderMode(item)
+                    selected == getString(R.string.fav_badge_mark_seen) -> {
+                        lifecycleScope.launch(Dispatchers.IO) {
+                            za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.markFavoriteSeen(applicationContext, item.id)
+                            withContext(Dispatchers.Main) {
+                                if (!isFinishing && !isDestroyed) {
+                                    android.widget.Toast.makeText(this@CustomTileActivity, R.string.fav_badge_marked_seen_toast, android.widget.Toast.LENGTH_SHORT).show()
+                                    loadTiles()
+                                }
+                            }
+                        }
+                    }
                 }
             }
             .setNegativeButton(R.string.cancel, null)

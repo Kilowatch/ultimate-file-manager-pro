@@ -113,6 +113,25 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 
+        <!-- Favorite Folder New-File Count Badge (Top-Right Corner, Issue #107) -->
+        <TextView
+            android:id="@+id/txtFavBadgeCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="28dp"
+            android:gravity="center"
+            android:background="@drawable/bg_fav_badge_pill"
+            android:fontFamily="sans-serif-black"
+            android:paddingHorizontal="9dp"
+            android:paddingVertical="4dp"
+            android:textColor="@android:color/white"
+            android:textSize="13sp"
+            android:maxLines="1"
+            android:elevation="6dp"
+            android:visibility="gone"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
         <!-- Hide Button (X) -->
         <ImageView
             android:id="@+id/btnHideTile"

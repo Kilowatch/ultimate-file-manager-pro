@@ -718,6 +718,13 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
                 Log.e(TAG, "Failed to schedule Recycle Bin cleanup", e)
             }
 
+            // 9b. Sync Favorite Folder Notification Badge background worker (no-op / cancels if disabled)
+            try {
+                za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeWorker.syncSchedule(this@UfmApplication)
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to sync FavoriteBadgeWorker", e)
+            }
+
             // 10. Pre-warm ReviewPrefs
             try {
                 za.kilowatch.ultimatefilemanager.util.ReviewPrefs.init(this@UfmApplication)

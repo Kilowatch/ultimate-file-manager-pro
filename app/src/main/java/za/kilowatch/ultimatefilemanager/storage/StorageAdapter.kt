@@ -962,6 +962,7 @@ private fun ImageView.safeSetIcon(resId: Int) {
             val txtCapacity = childView.findViewById<TextView>(R.id.txtStorageCapacity)
             val progressBar = childView.findViewById<ProgressBar>(R.id.progressStorage)
             val txtNewBadge = childView.findViewById<TextView>(R.id.txtNewBadge)
+            val txtFavBadgeCount = childView.findViewById<TextView?>(R.id.txtFavBadgeCount)
             val btnEjectTile = childView.findViewById<ImageView>(R.id.btnEjectTile)
             val btnHideTile = childView.findViewById<ImageView>(R.id.btnHideTile)
             val imgStorageChevron = childView.findViewById<ImageView>(R.id.imgStorageChevron)
@@ -981,6 +982,7 @@ private fun ImageView.safeSetIcon(resId: Int) {
             }
 
             txtNewBadge.visibility = if (childItem.isNewlyMounted) View.VISIBLE else View.GONE
+            bindFavoriteBadge(context, txtFavBadgeCount, childItem.label, if (isEditMode) 0 else childItem.badgeCount)
 
             if (!isEditMode && UsbEjectManager.isRemovableStorage(childItem)) {
                 btnEjectTile.visibility = View.VISIBLE
@@ -1255,6 +1257,7 @@ private fun ImageView.safeSetIcon(resId: Int) {
         private val txtCapacity: TextView = itemView.findViewById(R.id.txtStorageCapacity)
         private val progressBar: ProgressBar = itemView.findViewById(R.id.progressStorage)
         private val txtNewBadge: TextView? = itemView.findViewById(R.id.txtNewBadge)
+        private val txtFavBadgeCount: TextView? = itemView.findViewById(R.id.txtFavBadgeCount)
         private val circularProgress: CircularProgressView? = itemView.findViewById(R.id.circularProgress)
         private val btnHideTile: View = itemView.findViewById(R.id.btnHideTile)
         private val btnEjectTile: View? = itemView.findViewById(R.id.btnEjectTile)
@@ -1720,6 +1723,8 @@ private fun ImageView.safeSetIcon(resId: Int) {
                 txtNewBadge?.visibility = if (item.isNewlyMounted) View.VISIBLE else View.GONE
             }
 
+            bindFavoriteBadge(context, txtFavBadgeCount, item.label, if (isEditMode) 0 else item.badgeCount)
+
             // Ã¢â€â‚¬Ã¢â€â‚¬ Special tile accent styling Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
             val iconContainer = itemView.findViewById<FrameLayout>(R.id.iconContainer)
 
@@ -1774,7 +1779,8 @@ private fun ImageView.safeSetIcon(resId: Int) {
                 val hasTrailing = (progressBar.visibility == View.VISIBLE) ||
                     (circularProgress?.visibility == View.VISIBLE) ||
                     (btnEjectTile?.visibility == View.VISIBLE) ||
-                    (txtNewBadge?.visibility == View.VISIBLE)
+                    (txtNewBadge?.visibility == View.VISIBLE) ||
+                    (txtFavBadgeCount?.visibility == View.VISIBLE)
                 TileAppearanceHelper.applyListReflow(
                     iconContainer = iconContainer,
                     textColumn = textColumn,
@@ -2075,6 +2081,39 @@ private fun ImageView.safeSetIcon(resId: Int) {
                 // Stale resource ID survived migration (e.g. severely old prefs).
                 // Fall through and let the caller render the default item.iconRes.
             }
+        }
+    }
+
+    /**
+     * Renders the favorite folder new-file count badge pill (Issue #107) with Colorblind Palette
+     * contrast and TalkBack pluralized contentDescription.
+     */
+    private fun bindFavoriteBadge(
+        context: Context,
+        badgeView: TextView?,
+        label: String,
+        badgeCount: Int
+    ) {
+        val badgeText = za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeDiffEngine.formatBadgeCount(badgeCount)
+        if (badgeText != null && badgeView != null) {
+            badgeView.visibility = View.VISIBLE
+            badgeView.text = badgeText
+            val bgColor = try {
+                ColorblindPalette.statusError(context)
+            } catch (_: Exception) {
+                Color.parseColor("#D93025")
+            }
+            badgeView.backgroundTintList = android.content.res.ColorStateList.valueOf(bgColor)
+            badgeView.setTextColor(Color.WHITE)
+            badgeView.contentDescription = context.resources.getQuantityString(
+                R.plurals.fav_badge_new_files_cd,
+                badgeCount,
+                label,
+                badgeCount
+            )
+        } else {
+            badgeView?.visibility = View.GONE
+            badgeView?.contentDescription = null
         }
     }
 }

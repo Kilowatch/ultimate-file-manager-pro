@@ -23041,6 +23041,70 @@ Vänd Horiz
     <string name="pdf_watermark_default">
 KONFIDENTIELL
 </string>
+
+    <!-- Favorite Folder Notification Badges (Issue #107) -->
+    <string name="fav_badge_section_title">
+Nya filmeddelanden
+</string>
+    <string name="fav_badge_notify_title">
+Meddela om nya filer
+</string>
+    <string name="fav_badge_notify_subtitle">
+Visa ett räknemärke när nya filer läggs till i den här mappen
+</string>
+    <string name="fav_badge_bg_title">
+Bakgrundsövervakning &amp; avisering
+</string>
+    <string name="fav_badge_bg_subtitle">
+Leta efter nya filer medan UFM är stängt och skicka ett Android-meddelande
+</string>
+    <string name="fav_badge_interval_label">
+Bakgrundskontrollintervall
+</string>
+    <string name="fav_badge_interval_15m">
+Var 15:e minut
+</string>
+    <string name="fav_badge_interval_30m">
+Var 30:e minut
+</string>
+    <string name="fav_badge_interval_60m">
+Var 1 timme
+</string>
+    <string name="fav_badge_mark_seen">
+Markera som sett
+</string>
+    <string name="fav_badge_marked_seen_toast">
+Märkt som sett
+</string>
+    <string name="fav_badge_monitoring_active">
+Övervakar nya filer
+</string>
+    <string name="fav_badge_monitoring_bg_active">
+Övervakning (bakgrund)
+</string>
+    <string name="fav_badge_notif_channel_name">
+Favoritmapp Nya filer
+</string>
+    <string name="fav_badge_notif_channel_desc">
+Varningar när nya filer kommer till övervakade favoritmappar
+</string>
+    <string name="fav_badge_notif_summary_title">
+Nya filer i favoritmappar
+</string>
+    <string name="fav_badge_notif_permission_denied">
+Aviseringsbehörighet nekad – märken i appen fungerar fortfarande
+</string>
+    <string name="fav_badge_saf_revoked_hint">
+Mappåtkomst upphörde. Välj den här mappen igen för att återuppta övervakningen.
+</string>
+    <plurals name="fav_badge_new_files_cd">
+        <item quantity="one">%1$s, %2$d new file</item>
+        <item quantity="other">%1$s, %2$d new files</item>
+    </plurals>
+    <plurals name="fav_badge_notif_body">
+        <item quantity="one">%1$d new file added</item>
+        <item quantity="other">%1$d new files added</item>
+    </plurals>
 </resources>
 
 

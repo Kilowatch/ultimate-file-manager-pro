@@ -17,21 +17,26 @@ import za.kilowatch.ultimatefilemanager.network.OnlineStorageRepository
 import za.kilowatch.ultimatefilemanager.network.ShareType
 import za.kilowatch.ultimatefilemanager.util.ThemeColors
 
+data class FavoriteUiItem(
+    val favorite: FavoritesManager.FavoriteItem,
+    val unseenCount: Int = 0
+)
+
 class ManageFavoritesAdapter(
     private val isTv: Boolean,
     private val onItemClick: (FavoritesManager.FavoriteItem) -> Unit,
     private val onDeleteClick: (FavoritesManager.FavoriteItem) -> Unit
-) : ListAdapter<FavoritesManager.FavoriteItem, ManageFavoritesAdapter.FavoriteViewHolder>(FavoriteDiffCallback) {
+) : ListAdapter<FavoriteUiItem, ManageFavoritesAdapter.FavoriteViewHolder>(FavoriteDiffCallback) {
 
-    private object FavoriteDiffCallback : DiffUtil.ItemCallback<FavoritesManager.FavoriteItem>() {
+    private object FavoriteDiffCallback : DiffUtil.ItemCallback<FavoriteUiItem>() {
         override fun areItemsTheSame(
-            oldItem: FavoritesManager.FavoriteItem,
-            newItem: FavoritesManager.FavoriteItem
-        ): Boolean = oldItem.id == newItem.id
+            oldItem: FavoriteUiItem,
+            newItem: FavoriteUiItem
+        ): Boolean = oldItem.favorite.id == newItem.favorite.id
 
         override fun areContentsTheSame(
-            oldItem: FavoritesManager.FavoriteItem,
-            newItem: FavoritesManager.FavoriteItem
+            oldItem: FavoriteUiItem,
+            newItem: FavoriteUiItem
         ): Boolean = oldItem == newItem
     }
 
@@ -49,6 +54,7 @@ class ManageFavoritesAdapter(
         private val txtLabel: TextView = itemView.findViewById(R.id.txtLabel)
         private val txtPath: TextView = itemView.findViewById(R.id.txtPath)
         private val txtDestinationBadge: TextView? = itemView.findViewById(R.id.txtDestinationBadge)
+        private val txtFavBadgeCount: TextView? = itemView.findViewById(R.id.txtFavBadgeCount)
         private val imgIcon: ImageView = itemView.findViewById(R.id.imgIcon)
         private val btnDelete: ImageView = itemView.findViewById(R.id.btnDelete)
         private val btnDeleteContainer: View? = itemView.findViewById(R.id.btnDeleteContainer)
@@ -69,7 +75,8 @@ class ManageFavoritesAdapter(
             }
         }
 
-        fun bind(item: FavoritesManager.FavoriteItem) {
+        fun bind(uiItem: FavoriteUiItem) {
+            val item = uiItem.favorite
             currentItem = item
             val ctx = itemView.context
             txtLabel.text = FileNameDisplayHelper.formatDisplayName(
@@ -104,11 +111,44 @@ class ManageFavoritesAdapter(
 
             val proto = FavoritesManager.getFavoriteProtocolLabel(ctx, item.isNetwork, item.shareId, resolvedNetShare)
             txtPath.text = "$proto \u2022 $displayPath"
-            txtDestinationBadge?.text = when (item.getDestination(isTv)) {
+            val destLabel = when (item.getDestination(isTv)) {
                 FavoritesManager.FavoriteDestination.NONE -> ctx.getString(R.string.fav_badge_none)
                 FavoritesManager.FavoriteDestination.MAIN_MENU -> ctx.getString(R.string.fav_badge_main_menu)
                 FavoritesManager.FavoriteDestination.DEVICE_HOME -> ctx.getString(R.string.fav_badge_device_home)
                 FavoritesManager.FavoriteDestination.BOTH -> ctx.getString(R.string.fav_badge_both)
+            }
+            txtDestinationBadge?.text = if (item.monitorNewFiles) {
+                val monLabel = if (item.backgroundNotify) {
+                    ctx.getString(R.string.fav_badge_monitoring_bg_active)
+                } else {
+                    ctx.getString(R.string.fav_badge_monitoring_active)
+                }
+                "$destLabel \u2022 $monLabel"
+            } else {
+                destLabel
+            }
+
+            val badgeCount = if (item.monitorNewFiles) uiItem.unseenCount else 0
+            val badgeText = FavoriteBadgeDiffEngine.formatBadgeCount(badgeCount)
+            if (badgeText != null && txtFavBadgeCount != null) {
+                txtFavBadgeCount.visibility = View.VISIBLE
+                txtFavBadgeCount.text = badgeText
+                txtFavBadgeCount.contentDescription = ctx.resources.getQuantityString(
+                    R.plurals.fav_badge_new_files_cd,
+                    badgeCount,
+                    item.label.ifBlank { item.path },
+                    badgeCount
+                )
+                val bgColor = try {
+                    ColorblindPalette.statusError(ctx)
+                } catch (_: Exception) {
+                    android.graphics.Color.parseColor("#D93025")
+                }
+                txtFavBadgeCount.backgroundTintList = ColorStateList.valueOf(bgColor)
+                txtFavBadgeCount.setTextColor(android.graphics.Color.WHITE)
+            } else {
+                txtFavBadgeCount?.visibility = View.GONE
+                txtFavBadgeCount?.contentDescription = null
             }
 
             val iconTint = if (isTv) ctx.getColor(R.color.tv_accent) else ThemeColors.primary(ctx)

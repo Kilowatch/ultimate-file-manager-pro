@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Rect
 import android.graphics.RectF
 import android.net.Uri
 import android.text.TextPaint
@@ -14,6 +13,8 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import za.kilowatch.ultimatefilemanager.R
+import za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeDiffEngine
+import za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager
 import za.kilowatch.ultimatefilemanager.settings.FavoritesManager
 import za.kilowatch.ultimatefilemanager.settings.IconCustomizationManager
 import za.kilowatch.ultimatefilemanager.util.FileTypeIconProvider
@@ -47,15 +48,51 @@ object FavoritePosterRenderer {
             }
         }
 
-        val bitmap = renderPoster(context, item)
+        val badgeCount = if (item.monitorNewFiles) {
+            FavoriteBadgeManager.getUnseenCount(context, item.id)
+        } else {
+            0
+        }
+        val bitmap = renderPoster(context, item, badgeCount)
         return try {
-            FileOutputStream(posterFile).use { out ->
-                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-            }
+            writeBitmapAtomically(bitmap, posterFile)
             FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", posterFile)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to save poster for ${item.id}", e)
             null
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    /**
+     * Overwrites the cached poster PNG atomically with an updated badge count for Android TV channels.
+     */
+    fun regeneratePoster(
+        context: Context,
+        item: FavoritesManager.FavoriteItem,
+        badgeCount: Int
+    ) {
+        val posterDir = File(context.filesDir, "fav_posters").apply { if (!exists()) mkdirs() }
+        val posterFile = File(posterDir, "${item.id}.png")
+        val bitmap = renderPoster(context, item, badgeCount)
+        try {
+            writeBitmapAtomically(bitmap, posterFile)
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to regenerate poster for ${item.id}: ${e.message}")
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    private fun writeBitmapAtomically(bitmap: Bitmap, targetFile: File) {
+        val tmpFile = File(targetFile.parentFile, "${targetFile.name}.tmp")
+        FileOutputStream(tmpFile).use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        }
+        if (!tmpFile.renameTo(targetFile)) {
+            tmpFile.copyTo(targetFile, overwrite = true)
+            tmpFile.delete()
         }
     }
 
@@ -70,7 +107,11 @@ object FavoritePosterRenderer {
         }
     }
 
-    fun renderPoster(context: Context, item: FavoritesManager.FavoriteItem): Bitmap {
+    fun renderPoster(
+        context: Context,
+        item: FavoritesManager.FavoriteItem,
+        badgeCount: Int = 0
+    ): Bitmap {
         val bitmap = Bitmap.createBitmap(POSTER_WIDTH, POSTER_HEIGHT, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
@@ -120,14 +161,26 @@ object FavoritePosterRenderer {
         val textY = (iconTop + iconSize + 55).toFloat()
         canvas.drawText(ellipsized, (POSTER_WIDTH / 2).toFloat(), textY, textPaint)
 
-        // 5. Draw gold star badge at top-right
-        val starBadge = ContextCompat.getDrawable(context, R.drawable.ic_star_badge)?.mutate()
-        if (starBadge != null) {
-            val badgeSize = 64
-            val badgeRight = POSTER_WIDTH - 36
-            val badgeTop = 36
-            starBadge.setBounds(badgeRight - badgeSize, badgeTop, badgeRight, badgeTop + badgeSize)
-            starBadge.draw(canvas)
+        // 5. Draw numeric new-file badge (when badgeCount > 0) or gold star badge at top-right
+        val badgeText = FavoriteBadgeDiffEngine.formatBadgeCount(badgeCount)
+        if (badgeText != null) {
+            FavoriteIconComposer.drawNumericBadge(
+                canvas = canvas,
+                badgeText = badgeText,
+                right = (POSTER_WIDTH - 32).toFloat(),
+                top = 32f,
+                height = 68f,
+                textSizePx = 32f
+            )
+        } else {
+            val starBadge = ContextCompat.getDrawable(context, R.drawable.ic_star_badge)?.mutate()
+            if (starBadge != null) {
+                val badgeSize = 64
+                val badgeRight = POSTER_WIDTH - 36
+                val badgeTop = 36
+                starBadge.setBounds(badgeRight - badgeSize, badgeTop, badgeRight, badgeTop + badgeSize)
+                starBadge.draw(canvas)
+            }
         }
 
         return bitmap

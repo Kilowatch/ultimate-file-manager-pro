@@ -1,11 +1,13 @@
-# Implementation Plan: Tools Hub with Search Bar & Media/Document Tool Suite (Issue #98)
+# Implementation Plan: Notification Badges for Favorite Folders (Issue #107)
 
 ## Goals
-Deliver all success criteria defined in [spec.md](file:///F:/Share/UFM/.plans/spec.md):
-1. A unified **Tools Hub** (`ToolsHubActivity`) with instant search and category filtering, accessible from a hideable/reorderable Main Menu **Tools** tile and from all 4 browser implementations (`FileBrowserActivity`, `FileBrowserFragment`, `NetworkBrowserActivity`, `NetworkBrowserFragment`) across Standalone, Tabbed, and Twin Window modes.
-2. Zero duplication of existing UFM tools: wire existing tools (`ImageCompressActivity`, `ExifToolsActivity`, `DocumentScannerActivity`, `GifCreatorActivity`, `FFmpegMediaHelper`/`MediaOperationWorker`, `StorageAnalyzer`, `Vault`, `Checksum`) directly into the Hub and extend them where partial.
-3. Implement all **36 tools** from Issue #98 (14 PDF, 8 Image, 7 Video, 7 Audio) across **5 sequential milestones**, running **100% offline** with open-source, pre-bundled engines/models across **Google Play**, **Amazon Appstore**, and **FOSS** flavours.
-4. Full **Mobile + Android TV** dual-layout support complying with `UFMStandard`, `attachBaseContext`, `EdgeToEdge`, and Android TV 3-state D-pad focus/selected/unfocused & Colorblind Palette standards.
+Deliver opt-in new-file notification badges for **local and SAF favorite folders** across Mobile and Android TV (all store flavours: Google, Amazon, FOSS; all browser modes: Standalone, Tabbed, Twin Window; available to Free and Pro users), satisfying every requirement in `.plans/spec.md` and `.plans/clarifications.md`:
+- Per-favorite-folder opt-in **Notify on new files** toggle (OFF by default) and secondary **Background monitoring & notification** toggle (OFF by default), plus a user-selectable background check interval (`15 min` / `30 min` / `1 hour`, default `15 min`).
+- Accurate direct-child new-file detection using a **snapshot of seen file names/IDs** (detecting copied files with old timestamps and automatically decrementing/clearing if unseen files are deleted).
+- High-contrast numeric count badges (`1`–`99`, `99+`) on **UFM Main Menu favorite tiles**, **Custom Tiles** (both aggregated on parent Custom Tile and individual inner tiles), **Android Home Screen Favorites widget**, and **Mobile pinned Home Screen shortcuts** (redrawn via `ShortcutManagerCompat.updateShortcuts()`), plus TV preview channel poster updates where pinned.
+- Automatic clearing across all surfaces when opening the folder from any entry point (Main Menu, Custom Tile, widget, pinned shortcut, notification, or Standalone/Tabbed/Twin Window browser), plus a manual **Mark as seen** action.
+- Grouped per-folder Android status-bar notifications (with Android 13+ `POST_NOTIFICATIONS` permission handling) and **zero idle background work** when no folder has background monitoring enabled.
+- Full UFMStandard, Colorblind Palette, Android TV Focused/Selected/Unfocused readability, TalkBack accessibility, localization, and Settings Backup & Restore compliance.
 
 ---
 
@@ -13,276 +15,296 @@ Deliver all success criteria defined in [spec.md](file:///F:/Share/UFM/.plans/sp
 
 ```mermaid
 flowchart TD
-    MM["Main Menu Tile<br/>(StorageBrowserActivity)"] --> HUB["ToolsHubActivity<br/>(Search + Category Chips + Grid)"]
-    FB["4 Browsers (Standalone / Tab / Twin)<br/>FileBrowserActivity/Fragment<br/>NetworkBrowserActivity/Fragment"] --> HUB
-    HUB --> CAT["ToolCatalog & ToolSearchEngine<br/>(Pure Kotlin, Unit-Tested)"]
-    HUB --> PICK["Unified File / Output Picker<br/>(Local, SAF, Network Staging)"]
+    subgraph UI["User Configuration & Display Surfaces"]
+        FavDialog["FavoriteDialogHelper\n(Add / Edit Favorite)"]
+        ManageFav["ManageFavoritesActivity\n+ Interval Selector"]
+        MainMenu["StorageBrowserActivity\n+ StorageAdapter"]
+        CustomTile["CustomTileActivity\n+ Aggregated Parent Badge"]
+        Widget["BookmarkWidgetProvider\n+ BookmarkWidgetFactory"]
+        Shortcuts["FavoriteHomeScreenManager\n+ FavoriteIconComposer"]
+    end
 
-    PICK --> P1["Existing & Extended Tools<br/>ImageCompress, ExifTools, PdfConverter,<br/>DocumentScanner, GifCreator, FFmpeg"]
-    PICK --> P2["PDF Engine (PDFBox + PdfRenderer<br/>+ Direct OOXML + CommonMark + Tesseract)"]
-    PICK --> P3["Image Engine (Bitmap/Canvas + ZXing<br/>+ Tesseract + ONNX U2-Net-P)"]
-    PICK --> P4["Video Engine (FFmpeg libavfilter<br/>+ MediaCodec/Media3 Transformer)"]
-    PICK --> P5["Audio Engine (FFmpeg libavfilter<br/>+ LAME MP3 + RNNoise C/JNI)"]
+    subgraph Core["Favorite Badge Engine"]
+        DiffEngine["FavoriteBadgeDiffEngine\n(Pure Kotlin / Plain JUnit)"]
+        BadgeMgr["FavoriteBadgeManager\n(Scan, Baseline, Clear, Sync)"]
+        StatePrefs["ufm_favorite_badge_state\n(Device-Local SharedPrefs)"]
+        FavMgr["FavoritesManager\n(ufm_favorites_prefs — Backed Up)"]
+    end
 
-    P2 & P3 & P4 & P5 --> WORK["Background WorkManager / Coroutine<br/>Progress + Cancellation + Temp Cleanup"]
+    subgraph Background["Background Monitoring & Clearing"]
+        Worker["FavoriteBadgeWorker\n(WorkManager Periodic 15/30/60m)"]
+        Notifier["FavoriteBadgeNotifier\n(Grouped Per-Folder Notifications)"]
+        Boot["BootReceiver + UfmApplication"]
+        BrowserHooks["FileBrowserActivity & FileBrowserFragment\n(loadDirectory / onPause)"]
+    end
+
+    FavDialog --> FavMgr
+    FavDialog --> BadgeMgr
+    ManageFav --> FavMgr
+    ManageFav --> BadgeMgr
+    ManageFav --> Worker
+    BadgeMgr --> DiffEngine
+    BadgeMgr --> StatePrefs
+    BadgeMgr --> FavMgr
+    BadgeMgr --> Widget
+    BadgeMgr --> Shortcuts
+    BadgeMgr --> Notifier
+    MainMenu --> BadgeMgr
+    CustomTile --> BadgeMgr
+    Worker --> BadgeMgr
+    Boot --> Worker
+    BrowserHooks --> BadgeMgr
 ```
 
 ### Key Architectural Decisions
-1. **Phased Delivery in Modular `tools/` Package:**
-   - All new Hub and tool-specific code lives under `za.kilowatch.ultimatefilemanager.tools` (`hub/`, `pdf/`, `image/`, `video/`, `audio/`, `common/`) to keep existing packages clean.
-   - **Phase 1** ships the Tools Hub, search bar, Main Menu tile, 4-browser entry points, wiring of existing tools, and 4 targeted extensions (Exact-Size Compression, Multi-Image PDF, Standalone Lock/Unlock PDF, Video-to-MP3 / Multi-Format Audio Conversion).
-   - **Phases 2–5** deliver net-new PDF, Image, Video, and Audio tools sequentially, each plugging into the same `ToolCatalog`, `ToolFileStagingHelper` (local/SAF/network staging + cleanup), and `ToolOperationWorker` (determinate progress + cooperative cancellation).
-2. **Zero-Proprietary, Pre-Bundled Offline Engines (All Flavours):**
-   - **FFmpeg 8.1.2 `libavfilter.so` (Already Bundled!):** `app/src/main/jniLibs/{arm64-v8a,armeabi-v7a}/libavfilter.so` is already present with `scale`, `fps`, `palettegen`, `paletteuse`, `crop`, `transpose`, `hflip`, `vflip`, `rotate`, `overlay`, `setpts`, `volume`, `loudnorm`, `atempo`, `afade`, `amix`, `concat`, `silenceremove`, `asetrate`. Linking `libavfilter` in `app/src/main/cpp/CMakeLists.txt` and calling `av_jni_set_java_vm(vm, NULL)` in `ffmpeg_jni.c` (`JNI_OnLoad`) unlocks native filtergraphs and MediaCodec H.264/HEVC encoding with zero new video `.so` bloat.
-   - **MP3 Encoding (`libmp3lame` via CMake):** Bundled `libavcodec.so` omits LAME (`ff_mp3_encoder`). We compile LGPL `libmp3lame` as a small static C library under `app/src/main/cpp/lame/` (matching `libnfs`/`libraw`, 16 KB aligned `-Wl,-z,max-page-size=16384`) for `Video to MP3` and `Convert Audio -> MP3`.
-   - **Voice Noise Removal (`RNNoise` via CMake):** Compile BSD-3-Clause `rnnoise` under `app/src/main/cpp/rnnoise/` (~100 KB, pre-bundled weights compiled in C, 48 kHz real-time neural speech denoising, 16 KB aligned).
-   - **OCR (Searchable PDF + Copy Text from Image):** `cz.adaptech.tesseract4android:tesseract4android:4.9.0` (Apache 2.0) + pre-bundled `app/src/main/assets/tessdata/eng.traineddata` (fast English model, ~4 MB, extracted once to `filesDir/tessdata/`).
-   - **Image Background Removal:** `com.microsoft.onnxruntime:onnxruntime-android:1.32.0` (MIT) + pre-bundled Apache-2.0 `u2netp.onnx` (~4.7 MB) in `app/src/main/assets/models/u2netp.onnx`.
-   - **QR Code Decoding in Photos:** Uses already-bundled `com.google.zxing:core:3.5.4` (`MultiFormatReader` + `RGBLuminanceSource` + `HybridBinarizer`) — zero new dependencies.
-   - **PDF ↔ Word & Markdown → PDF:** PDFBox (`2.0.27.0`, already bundled) + direct ZIP/XML `.docx` reader/writer (matching existing `app/build.gradle.kts:398` convention) + Apache POI `3.17` (already bundled for legacy `.doc`) + `org.commonmark:commonmark:0.33.0` (BSD-2-Clause) + offline styled HTML/Canvas/PDFBox rendering.
-3. **Cooperative Cancellation & Determinate Progress in Native Media Ops:**
-   - Extend `ffmpeg_jni.c` with a JNI progress/cancellation callback (`AtomicBoolean` cancel check inside `av_read_frame` / filtergraph loops + progress percentage callback) so `MediaOperationWorker` and `ToolOperationWorker` report determinate progress and cancel cleanly while deleting partial temp outputs.
-4. **Unified Dual-Layout & UFMStandard Compliance:**
-   - Every new Activity is **one Kotlin class** with **two layouts** (`res/layout/activity_<name>.xml` and `res/layout/activity_<name>_tv.xml`), overrides `attachBaseContext` (`LocaleHelper.wrap(newBase)`), calls `enableEdgeToEdge()`, applies window insets, and adheres to `UFMStandard` (56dp mobile frosted squircle / 72dp TV header; glass cards; custom spinners; fading vertical scrollbars; TV 3-state focus/selected/unfocused selectors respecting `ColorblindPalette`).
-   - Touch-heavy interactive editors (e.g., Freehand PDF Sign) provide D-pad fallback controls (placement via D-pad arrows + saved signature stamp) or clearly badge mobile-optimized controls on TV.
+1. **Separation of Backed-Up Preferences vs. Device-Local Snapshot State:**
+   - User-configured monitoring preferences (`monitorNewFiles`, `backgroundNotify` on `FavoriteItem`, plus `favorite_badge_poll_interval_minutes` in `ufm_favorites_prefs`) live in `ufm_favorites_prefs`, which is **already registered** in `SettingsBackupManager.kt` (`L295`, `L752`). All values are primitive/JSON-string types (no `StringSet`), preserving 100% backward compatibility with older backups.
+   - Transient device-local state (seen direct-child file name snapshots, current unseen counts, last-notified counts, and SAF-revoked flags) lives in a separate non-backed-up `SharedPreferences("ufm_favorite_badge_state", MODE_PRIVATE)`. After a cross-device restore, `SettingsBackupManager.performRestore()` clears stale local badge state and reschedules `FavoriteBadgeWorker`, so the first scan establishes a clean baseline on the target device.
+2. **Pure-Kotlin Diff & Filter Engine (`FavoriteBadgeDiffEngine`):**
+   - Zero `android.*` imports (no `android.util.Log`), enabling fast plain-JUnit 4 unit tests without Robolectric (matching `isReturnDefaultValues = false` in `app/build.gradle.kts`).
+   - Compares current direct-child file names against the stored `seenNames` set: `unseenNames = currentFiles - seenNames`. On first scan (`seenNames == null`), establishes baseline (`unseenCount = 0`). Automatically handles deleted unseen files (FR-09) and copied files with old timestamps.
+3. **Unified Local + SAF Directory Listing:**
+   - Local folders use `File.listFiles()` (direct child files only, skipping directories).
+   - SAF folders (`SafTreeManager.isSaf(context, path)`) query `DocumentsContract.buildChildDocumentsUriUsingTree(...)` with `COLUMN_DISPLAY_NAME` and `COLUMN_MIME_TYPE` (skipping `MIME_TYPE_DIR`), reusing `SafTreeManager`'s tree/docId resolution. Revoked SAF grants are caught cleanly and recorded as a non-crashing `safPermissionRevoked` flag.
+   - Respects `HiddenFilesManager.isShowHiddenFilesEnabled` + `HiddenFilesManager.isJunkOrHidden(name)` and skips transient temp files (`.tmp`, `.part`, `.crdownload`, `.download`, `.pending-*`).
+4. **Zero Idle Background Overhead (NFR-01):**
+   - `FavoriteBadgeWorker.syncSchedule(context)` enqueues a unique periodic `CoroutineWorker` (`"favorite_folder_badge_monitor"`) with `Constraints.Builder().setRequiresBatteryNotLow(true)` **only** when at least one favorite has `monitorNewFiles && backgroundNotify`. Otherwise it cancels the unique work immediately.
+5. **Single Clearing Funnel Across All Browser Modes:**
+   - Both `FileBrowserActivity.loadDirectory(...)` (Standalone, `L5726`) and `FileBrowserFragment.loadDirectory(...)` (Tabbed & Twin Window, `L3222`) call `FavoriteBadgeManager.markFolderSeenByPath(appContext, pathStr)` asynchronously on `Dispatchers.IO`. Opening a folder from Main Menu, Custom Tile, widget, pinned shortcut, or notification all land in `loadDirectory(...)`, guaranteeing consistent clearing everywhere.
+   - Additionally, `onPause()` in `FileBrowserActivity` / `FileBrowserFragment` re-baselines the currently open folder if it is a monitored favorite, preventing a stale badge when a file arrives while the user is already viewing that folder.
+6. **Zero Resource Flavour Overrides Needed:**
+   - Research confirmed `app/src/foss/res/`, `app/src/google/res/`, `app/src/tv/res/`, and `app/src/amazon/` contain **zero** overrides for storage tile, favorite, widget, or custom tile layouts/strings. All resource changes live in `app/src/main/res/`.
 
 ---
 
 ## Files to Create
 
-### Phase 1 — Tools Hub, Search Bar & Shared Infrastructure
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/FavoriteBadgeDiffEngine.kt` — Pure-Kotlin badge diffing, formatting, and path matching
+- **What:** Stateless, Android-free logic for computing unseen file counts from direct-child snapshots, filtering hidden/temp files, formatting badge text (`1`–`99`, `99+`), aggregating Custom Tile child counts, checking favorite eligibility, and normalizing folder paths.
+- **Key details:**
+  - `data class BadgeDiffResult(val updatedSeenNames: Set<String>, val unseenNames: Set<String>, val unseenCount: Int)`
+  - `fun computeDiff(seenNames: Set<String>?, currentFileNames: Set<String>): BadgeDiffResult`
+  - `fun formatBadgeCount(count: Int): String?` (`null` for `<= 0`, `"99+"` for `> 99`, else `count.toString()`)
+  - `fun isEligible(isFolder: Boolean, isNetwork: Boolean, isStorageTileFavorite: Boolean): Boolean`
+  - `fun isTempFileName(name: String): Boolean`
+  - `fun aggregateCounts(childIds: Collection<String>, countsByFavoriteId: Map<String, Int>): Int`
+  - `fun normalizePath(path: String): String`
+  - `const val MAX_SNAPSHOT_ENTRIES = 5000` (memory safety guard for massive folders)
 
-#### Pure-Kotlin Models & Search Logic (Plain-JUnit testable — zero `android.util.Log`)
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/model/ToolModels.kt`**
-  - **What:** `ToolCategory` enum (`PDF`, `IMAGE`, `VIDEO`, `AUDIO`, `UTILITY`), `ToolId` enum (all 36 Issue #98 tools + existing UFM utilities), `ToolInputMode` (`NONE`, `SINGLE_FILE`, `MULTI_FILE`), `ToolDefinition` data class (id, titleRes, subtitleRes, iconRes, category, keywordsRes, inputMode, allowedExtensions, tvSupported, phase).
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/model/ToolCatalog.kt`**
-  - **What:** Canonical registry of all Tools Hub entries (avoiding duplicates between the 4 primary categories and existing utilities).
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/model/ToolSearchEngine.kt`**
-  - **What:** Pure-Kotlin live search & category filter engine matching tool name, subtitle, category, and localized keyword aliases with relevance ranking (prefix > title contains > keyword match).
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/model/TargetSizeCalculator.kt`**
-  - **What:** Pure-Kotlin binary-search quality & downscale factor helper for `Compress to Exact Size`.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/model/PdfPageRangeParser.kt`**
-  - **What:** Pure-Kotlin parser/validator for page ranges (`1-3, 5, 7-10`, split-every-N) with deduplication and bounds checking.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/FavoriteBadgeManager.kt` — Central coordinator for scanning, state persistence, clearing, and surface sync
+- **What:** Manages `"ufm_favorite_badge_state"` SharedPreferences, scans local & SAF monitored folders off the main thread, baselines folders on enable/open/mark-as-seen, and pushes updates to widget, pinned shortcuts, TV posters, and notifications.
+- **Key details:**
+  - `fun getUnseenCount(context: Context, favoriteId: String): Int`
+  - `fun getAllUnseenCounts(context: Context): Map<String, Int>`
+  - `fun isSafPermissionRevoked(context: Context, favoriteId: String): Boolean`
+  - `fun establishBaselineAsync(context: Context, favorite: FavoritesManager.FavoriteItem)` — snapshots current direct-child files when user enables monitoring (FR-04).
+  - `fun refreshAllMonitoredFolders(context: Context, postNotifications: Boolean = false): Map<String, Int>` — scans all eligible monitored favorites; updates counts, widget, pinned shortcuts, and (when `postNotifications == true`) triggers `FavoriteBadgeNotifier`.
+  - `fun markFavoriteSeen(context: Context, favoriteId: String)` — manual **Mark as seen** (FR-15) and single-favorite clear; updates snapshot to current files, sets unseen count to `0`, cancels notification, refreshes widget & pinned shortcut.
+  - `fun markFolderSeenByPath(context: Context, folderPath: String)` — normalizes path, matches all monitored favorites pointing to that folder (handles duplicates), baselines and clears them all (FR-14).
+  - `fun onFavoriteDisabledOrRemoved(context: Context, favoriteId: String)` — removes stored snapshot/count, cancels notification, restores clean pinned shortcut icon, and calls `FavoriteBadgeWorker.syncSchedule(context)`.
+  - `fun clearAllState(context: Context)` — used on `clearAllFavorites` and post-restore reset.
 
-#### Tools Hub UI & File Staging
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/hub/ToolsHubActivity.kt`**
-  - **What:** Single Activity (mobile + TV layouts) hosting the pinned search bar (`activity_settings.xml` / `activity_settings_tv.xml` pattern), category filter chips (`All`, `PDF`, `Image`, `Video`, `Audio`, `Utilities`), sectioned `RecyclerView` grid, empty search state with "Clear Search" button, and optional pre-selected file paths passed from File Browser (`EXTRA_PRESELECTED_PATHS`, `EXTRA_SOURCE_SHARE_ID`, `EXTRA_SOURCE_NET_PATH`).
-  - **Key details:** Overrides `attachBaseContext` (`LocaleHelper.wrap`), calls `enableEdgeToEdge()`, wires `ColorblindPalette` on TV focus/selected states, launches existing Activities directly or opens the unified file picker first.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/hub/ToolsHubAdapter.kt`**
-  - **What:** Multi-view-type `RecyclerView.Adapter` for sticky/section headers and tool cards (mobile glass card + TV focusable `selector_tv_card` tile).
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/common/ToolFileStagingHelper.kt`**
-  - **What:** Shared helper for resolving Local, SAF, and Network/Cloud input files to local readable paths, checking free space (`StatFs`), writing outputs back to Local/SAF/Network destinations with collision-safe auto-suffixing, notifying `MediaScannerNotifier`, and cleaning up temp staging directories on completion/cancellation.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/common/ToolOperationWorker.kt`**
-  - **What:** Foreground `CoroutineWorker` with determinate progress (`setProgress`), notification updates, cooperative cancellation (`AtomicBoolean`), and automatic temp file cleanup.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/common/ToolPreferencesManager.kt`**
-  - **What:** Optional `tools_hub_prefs` storing recent tool IDs (max 6) for quick access; registered in `SettingsBackupManager.kt`.
-- **Layouts & Drawables (Phase 1):**
-  - `app/src/main/res/layout/activity_tools_hub.xml` & `app/src/main/res/layout/activity_tools_hub_tv.xml`
-  - `app/src/main/res/layout/item_tool_card.xml` & `app/src/main/res/layout/item_tool_card_tv.xml`
-  - `app/src/main/res/layout/item_tool_section_header.xml` & `app/src/main/res/layout/item_tool_section_header_tv.xml`
-  - `app/src/main/res/drawable/ic_tools_hub.xml` (Main Menu tile & toolbar icon — registered in all 6–7 icon checklist locations)
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/FavoriteBadgeWorker.kt` — Periodic WorkManager background scanner
+- **What:** `CoroutineWorker` that runs `FavoriteBadgeManager.refreshAllMonitoredFolders(applicationContext, postNotifications = true)` when background monitoring is enabled for at least one favorite folder.
+- **Key details:**
+  - `const val WORK_NAME = "favorite_folder_badge_monitor"`
+  - `fun syncSchedule(context: Context)`: checks if any favorite has `monitorNewFiles && backgroundNotify`; if yes, reads `FavoritesManager.getBadgePollIntervalMinutes(context)` (`15`, `30`, or `60`), builds `PeriodicWorkRequestBuilder<FavoriteBadgeWorker>(interval.coerceAtLeast(15), TimeUnit.MINUTES)` with `Constraints.Builder().setRequiresBatteryNotLow(true)`, and calls `enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)`. If none, calls `cancelUniqueWork(WORK_NAME)`.
 
-#### Phase 1 Extended Tool Screens
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/pdf/PdfLockUnlockActivity.kt`** (+ `activity_pdf_lock_unlock.xml` & `activity_pdf_lock_unlock_tv.xml`)
-  - **What:** Standalone Lock / Unlock existing PDF tool using `PdfConverter.lockPdf` / `PdfConverter.unlockPdf`, password confirmation, and folder picker output.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/audio/AudioConvertActivity.kt`** (+ `activity_audio_convert.xml` & `activity_audio_convert_tv.xml`)
-  - **What:** Unified **Video to MP3** & **Convert Audio** screen (format selector: MP3, AAC/M4A, WAV, FLAC, OGG/Opus; bitrate selector: 128/192/256/320 kbps; output folder picker; runs via `ToolOperationWorker`).
-- **Native LAME MP3 Encoder (Phase 1):**
-  - `app/src/main/cpp/lame/` (LGPL `libmp3lame` C sources) + `app/src/main/cpp/lame_jni.c` (PCM → MP3 encoder invoked from `ffmpeg_jni.c` or Kotlin).
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/FavoriteBadgeNotifier.kt` — Grouped per-folder Android status-bar notifications
+- **What:** Creates the `"favorite_folder_badges"` notification channel (`IMPORTANCE_DEFAULT`, `setShowBadge(true)`), checks `POST_NOTIFICATIONS` on Android 13+, posts individual per-folder notifications grouped under a UFM summary notification, and cancels notifications when cleared.
+- **Key details:**
+  - `const val CHANNEL_ID = "favorite_folder_badges"`
+  - `const val GROUP_KEY = "ufm_favorite_folder_badges_group"`
+  - `fun notifyNewFiles(context: Context, favorite: FavoritesManager.FavoriteItem, unseenCount: Int)` — tapping opens `FileBrowserActivity` directly to `favorite.path` (with `EXTRA_INITIAL_PATH`, `EXTRA_STORAGE_LABEL`, `EXTRA_FROM_FAVORITE_SHORTCUT = true`). Only re-alerts when `unseenCount` increases above `lastNotifiedCount` (prevents burst spam).
+  - `fun cancelNotification(context: Context, favoriteId: String)` — cancels the folder's notification and cancels the summary notification if no active child notifications remain.
+  - `fun cancelAll(context: Context)`
+  - `fun canPostNotifications(context: Context): Boolean`
 
----
+### `app/src/main/res/drawable/bg_fav_badge_pill.xml` — High-contrast rounded badge pill drawable
+- **What:** Rounded pill (`corners radius="10dp"`) with solid high-contrast fill and subtle 1dp border stroke, tinted dynamically at runtime via `ColorblindPalette` / theme tokens for Light, Dark, AMOLED, and Colorblind modes.
 
-### Phase 2 — PDF Tool Suite (12 Net-New Tools)
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/pdf/PdfToolboxEngine.kt`**
-  - **What:** Pure engine wrapping PDFBox + `PdfRenderer` + Direct OOXML ZIP/XML + Apache POI `3.17` + CommonMark + Tesseract OCR for:
-    - `mergePdfs(inputs, output, onProgress, cancelled)`
-    - `splitPdf(input, ranges, outputDir, onProgress, cancelled)`
-    - `pdfToImages(input, outputDir, format, dpi, pages, onProgress, cancelled)`
-    - `watermarkPdf(input, output, config, onProgress, cancelled)` (text or image, opacity, angle, tiled/center/corner)
-    - `cropPdfMargins(input, output, insetsPt, pages, onProgress, cancelled)` (adjusts `PDRectangle` CropBox/MediaBox)
-    - `detectBlankPages(input, threshold, onProgress, cancelled)` & `removePages(input, pagesToRemove, output)`
-    - `extractImagesFromPdf(input, outputDir, onProgress, cancelled)` (iterates `PDResources.xObjectNames` `PDImageXObject`)
-    - `pdfToDocx(input, output, onProgress, cancelled)` (PDFBox `PDFTextStripper` + embedded image extraction → clean WordprocessingML `.docx` ZIP)
-    - `wordToPdf(input, output, onProgress, cancelled)` (`.docx` ZIP/XML & `.doc` POI → styled HTML → offline PDF rendering)
-    - `markdownToPdf(input, output, onProgress, cancelled)` (CommonMark AST → styled HTML → offline PDF rendering)
-    - `makeSearchablePdf(input, output, onProgress, cancelled)` (renders page bitmap → Tesseract word bounding boxes → invisible `RenderingMode.NEITHER` text layer overlaid on original page via PDFBox)
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/pdf/PdfEditSignActivity.kt`** (+ `activity_pdf_edit_sign.xml` & `activity_pdf_edit_sign_tv.xml`)
-  - **What:** Interactive PDF page viewer with AcroForm field filling (`PDAcroForm`), text/date stamp placement, freehand signature pad (`SignaturePadView.kt`) + saved signature reuse, and flatten/save.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/pdf/PdfMergeSplitActivity.kt`** (+ `activity_pdf_merge_split.xml` & `activity_pdf_merge_split_tv.xml`)
-  - **What:** Drag-to-reorder Merge PDFs mode + Split PDF mode (custom ranges, every N pages, extract all pages).
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/pdf/PdfPageToolsActivity.kt`** (+ `activity_pdf_page_tools.xml` & `activity_pdf_page_tools_tv.xml`)
-  - **What:** Multi-mode activity covering Watermark PDF, Crop PDF Margins (with visual margin preview), Remove Blank Pages (with sensitivity slider & flagged-page thumbnails), PDF to Images, Extract Images, Searchable OCR PDF, PDF to Word, Word to PDF, and Markdown to PDF — keeping Activity count lean while giving each tool tailored UFMStandard controls.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/ocr/OfflineOcrEngine.kt`**
-  - **What:** Thread-safe wrapper around `Tesseract4Android` (`TessBaseAPI`) extracting pre-bundled `assets/tessdata/eng.traineddata` to `filesDir/tessdata/` once; exposes `extractText(bitmap)` and `extractWordBoxes(bitmap)` for both Image OCR and Searchable PDF OCR.
-- **Bundled Asset:** `app/src/main/assets/tessdata/eng.traineddata`
-
----
-
-### Phase 3 — Image Tool Suite (4 Net-New Tools)
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/image/BackgroundRemoverEngine.kt`**
-  - **What:** Offline ONNX Runtime inference engine loading pre-bundled `assets/models/u2netp.onnx` (320×320 normalized tensor → alpha matte resized with bilinear smoothing → composited onto transparent PNG or chosen solid background color).
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/image/BackgroundRemoverActivity.kt`** (+ `activity_background_remover.xml` & `activity_background_remover_tv.xml`)
-  - **What:** Before/after preview, transparent PNG vs solid color picker, save to chosen folder.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/image/ImageOcrActivity.kt`** (+ `activity_image_ocr.xml` & `activity_image_ocr_tv.xml`)
-  - **What:** Runs `OfflineOcrEngine.extractText`, displays editable/selectable extracted text with one-tap Copy and Save as `.txt`.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/image/PhotoQrScannerActivity.kt`** (+ `activity_photo_qr_scanner.xml` & `activity_photo_qr_scanner_tv.xml`)
-  - **What:** Decodes single or multiple QR/1D/2D barcodes from a photo using already-bundled ZXing (`MultiFormatReader` + `GenericMultipleBarcodeReader` + `HybridBinarizer` with fallback `GlobalHistogramBinarizer`), displaying decoded results with Copy / Open URL / Share actions.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/image/PhotoCollageActivity.kt`** (+ `activity_photo_collage.xml` & `activity_photo_collage_tv.xml`)
-  - **What:** 2–9 photo collage builder with layout grid templates (`CollageLayoutTemplates.kt`), spacing, corner radius, aspect ratio (1:1, 4:5, 16:9, 3:4), background color, and high-res Canvas export.
-- **Bundled Asset:** `app/src/main/assets/models/u2netp.onnx`
-
----
-
-### Phase 4 — Video Tool Suite (7 Tools)
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/video/VideoToolsActivity.kt`** (+ `activity_video_tools.xml` & `activity_video_tools_tv.xml`)
-  - **What:** Unified Video Editor screen driven by `EXTRA_VIDEO_TOOL_MODE` (`TRIM`, `JOIN`, `CROP`, `ROTATE`, `REMOVE_AUDIO`, `SPEED`, `VIDEO_TO_GIF`) with Media3 `ExoPlayer` preview, range slider / crop overlay / rotation buttons / speed slider (0.25×–4×) / GIF FPS & width controls, and background execution via `ToolOperationWorker`.
-- **Native Video Filtergraph Operations (`app/src/main/cpp/ffmpeg_jni.c`):**
-  - `nativeTrimVideo` (lossless stream copy or accurate re-encode)
-  - `nativeJoinVideos` (`concat` demuxer for matching streams, `concat` filtergraph fallback for mismatched codecs/resolutions)
-  - `nativeCropVideo` (`crop` filter + MediaCodec H.264 encode)
-  - `nativeRotateVideo` (`transpose` / `hflip` / `vflip` + metadata/re-encode)
-  - `nativeRemoveAudio` (lossless video stream copy dropping audio streams)
-  - `nativeChangeVideoSpeed` (`setpts` + optional `atempo` or mute)
-  - `nativeVideoToGif` (2-pass `fps,scale,palettegen` + `paletteuse` → `ff_gif_encoder`)
-
----
-
-### Phase 5 — Audio Tool Suite (5 Net-New Tools)
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/audio/AudioToolsActivity.kt`** (+ `activity_audio_tools.xml` & `activity_audio_tools_tv.xml`)
-  - **What:** Unified Audio Editor screen driven by `EXTRA_AUDIO_TOOL_MODE` (`CUT`, `JOIN`, `REMOVE_SILENCE`, `SPEED_PITCH`, `VOICE_CLEANER`) with timeline/waveform preview, ExoPlayer before/after preview, silence threshold (dB) & duration controls, independent speed/pitch sliders, noise reduction strength slider, and background execution via `ToolOperationWorker`.
-- **Native RNNoise Voice Cleaner:**
-  - `app/src/main/cpp/rnnoise/` (BSD-3-Clause C sources) + `app/src/main/cpp/rnnoise_jni.c` (48 kHz frame denoiser paired with FFmpeg `swresample` decode/encode).
-- **Native Audio Filtergraph Operations (`app/src/main/cpp/ffmpeg_jni.c`):**
-  - `nativeCutAudio`, `nativeJoinAudio` (`concat`), `nativeRemoveSilence` (`silenceremove`), `nativeSpeedPitchAudio` (`asetrate` + `aresample` + `atempo`), `nativeDenoiseAudio` (decode → 48 kHz float → RNNoise → re-encode).
+### Unit Tests to Create
+- `app/src/test/java/za/kilowatch/ultimatefilemanager/settings/FavoriteBadgeDiffEngineTest.kt` (plain JUnit 4)
+- `app/src/test/java/za/kilowatch/ultimatefilemanager/settings/FavoriteBadgeManagerTest.kt` (Robolectric + JUnit 4)
 
 ---
 
 ## Files to Modify
 
-### Main Menu Tile Registration (Phase 1)
-1. **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageItem.kt`** (L29–64, L103–113, L120–130)
-   - Add `val isToolsTile: Boolean = false`; include `isToolsTile` in `isHideable` and `!isToolsTile` in `isActualStorage`.
-2. **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TileOrderManager.kt`** (L41–50)
-   - Add `item.isToolsTile` to `isFeatureTile(item)`.
-3. **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageBrowserActivity.kt`** (L623–669, L2846–2875, L3004–3019, L3151–3260, L5557–5636)
-   - Add `"tools_tile"` in `buildAllKnownTiles()`, `loadStorageVolumes()` (gated by `showFeatureTiles`), `showColorPickerForTile()`, `filterForTileIconPicker()`, and launch `ToolsHubActivity` in `onStorageTileClicked()`.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/FavoritesManager.kt`
+- **What:** Extend `FavoriteItem`, add background poll interval preference, expose `notifyWidget`, and hook cleanup on remove/clear.
+- **Key details:**
+  - Add `val monitorNewFiles: Boolean = false` and `val backgroundNotify: Boolean = false` to `FavoriteItem` (`L26–38`).
+  - Update `toJson()` (`L60–74`) and `fromJson()` (`L87–111`, using `optBoolean(..., false)` for backward compatibility).
+  - Update `addFavorite()` (`L135–155`) merge logic to preserve/merge `monitorNewFiles` and `backgroundNotify`.
+  - Add `getBadgePollIntervalMinutes(context): Int` (default `15`, valid values `15`, `30`, `60`) and `setBadgePollIntervalMinutes(context, minutes: Int)` stored in `ufm_favorites_prefs` under `"favorite_badge_poll_interval_minutes"`.
+  - Change `private fun notifyWidget(context)` (`L217`) to `fun notifyWidget(context)` so `FavoriteBadgeManager` can trigger widget refreshes.
+  - In `removeFavorite()` (`L167–183`) and `clearAllFavorites()` (`L185–197`), call `FavoriteBadgeManager.onFavoriteDisabledOrRemoved(context, item.id)` / `FavoriteBadgeManager.clearAllState(context)`.
 
-### Icon, Toolbar & 4-Browser Synchronization (Phase 1)
-4. **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/IconCustomizationManager.kt`** (L23–98) — add `R.drawable.ic_tools_hub` to `ALL_BUILTIN_ICONS`.
-5. **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/IconCustomizationActivity.kt`** (L625–668) — add `toolbar_tools_hub` icon entry in `buildToolbarIcons()` (Main Menu tile auto-loads from `buildAllKnownTiles()`).
-6. **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/IconPackExportActivity.kt`** (L124–141) — add `toolbar_tools_hub` to toolbar export keys.
-7. **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/ToolbarIconsPreferenceManager.kt`** (L9–95) — add `KEY_TOOLS_HUB` and `ACTION_TOOLS_HUB`.
-8. **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/ToolbarIconsActivity.kt`** (L142–269) — register `KEY_TOOLS_HUB` / `ACTION_TOOLS_HUB` in `getSections()`, `getQuickActionDef()`, and `mapPrefKeyToQuickAction()`.
-9. **`app/src/main/java/za/kilowatch/ultimatefilemanager/ui/FloatingQuickActionBar.kt`** (L151–188, L305–345) — handle `ACTION_TOOLS_HUB` visibility and icon/label resolution.
-10. **All 4 Browsers (Synchronized, Zero Activity Casts in Fragments, Twin Window Safe):**
-    - `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserActivity.kt` (L2943+, L3802+)
-    - `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserFragment.kt` (L1573+, L2479+) — uses `requireContext()` / `startActivity(...)` directly, no Activity cast.
-    - `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserActivity.kt` (L2855+, L3077+)
-    - `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserFragment.kt` (L1372+, L1638+) — self-contained with `requireContext()`.
-    - In each browser: add "All Tools / Tools Hub" action in `buildSelectionToolActions` and `handleQuickActionClick` passing currently selected file paths (or opening Tools Hub directly) so users can jump straight from any selected file(s) into the Tools Hub.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/shortcuts/FavoriteDialogHelper.kt` & Layouts
+- **Layouts:** `dialog_add_favorite.xml`, `dialog_add_favorite_tv.xml`, `dialog_favorite_destination.xml`, `dialog_favorite_destination_tv.xml`
+- **What:** Add per-favorite opt-in badge monitoring toggles to both Add Favorite and Edit/Destination dialogs, plus a **Mark as seen** action and SAF-permission warning in the Edit dialog.
+- **Key details:**
+  - When `FavoriteBadgeDiffEngine.isEligible(isFolder, isNetwork, isStorageTileFavorite)` is true:
+    - Show glass toggle card **Notify on new files** (OFF by default).
+    - When enabled, reveal secondary glass toggle card **Background monitoring & notification** (OFF by default).
+    - Provide an optional `onRequestNotificationPermission: (() -> Unit)? = null` callback so `ManageFavoritesActivity` (or calling Activity) can request `POST_NOTIFICATIONS` on Android 13+ when enabling background notifications; if denied, keep `monitorNewFiles = true` and show a non-blocking toast explaining in-app badges still work.
+  - In `showDestinationPickerDialog(...)` (`L118–178`):
+    - Pre-populate `monitorNewFiles` and `backgroundNotify` from the existing `FavoriteItem`.
+    - If `FavoriteBadgeManager.getUnseenCount(context, favorite.id) > 0`, show a **Mark as seen** button that calls `FavoriteBadgeManager.markFavoriteSeen(context, favorite.id)` and refreshes UI.
+    - If `FavoriteBadgeManager.isSafPermissionRevoked(context, favorite.id)`, show a subtle inline warning text.
+    - On Save: if `monitorNewFiles` toggled ON, call `FavoriteBadgeManager.establishBaselineAsync(context, updated)`; if toggled OFF, call `FavoriteBadgeManager.onFavoriteDisabledOrRemoved(context, updated.id)`. Always call `FavoriteBadgeWorker.syncSchedule(context)` if `backgroundNotify` changed.
+  - TV layouts (`*_tv.xml`) strictly follow UFMStandard: yellow focus fill + dark text when focused, accent surface + 2dp accent border + white text when checked/unfocused, frosted glass + white text when unchecked/unfocused, respecting `ColorblindPalette`.
 
-### Settings Backup Registration (Phase 1)
-11. **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsBackupManager.kt`** (L301–382, L741–805)
-    - Register `"tools_hub_prefs"` in `getAvailableBackupItems()` and `parseBackupContent()` with `R.string.backup_pref_tools_hub`.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/ManageFavoritesActivity.kt`, `ManageFavoritesAdapter.kt` & Layouts
+- **Layouts:** `activity_manage_favorites.xml`, `activity_manage_favorites_tv.xml`, `item_manage_favorite.xml`, `item_manage_favorite_tv.xml`
+- **What:** Display badge counts and monitoring indicators on favorite rows, add the **Background check interval** (`15 min` / `30 min` / `1 hour`) selector, and wire `POST_NOTIFICATIONS` permission launcher.
+- **Key details:**
+  - Register `ActivityResultContracts.RequestPermission()` for `Manifest.permission.POST_NOTIFICATIONS` on API 33+.
+  - Add a compact **Background check interval** bar (visible when at least one favorite has `backgroundNotify == true`) using UFMStandard custom Spinner (`bg_reindex_option_card` + `item_dropdown_popup` on Mobile; `selector_tv_button_yellow` + `item_tv_spinner_dropdown` on TV). Changing interval persists via `FavoritesManager.setBadgePollIntervalMinutes()` and calls `FavoriteBadgeWorker.syncSchedule(this)`.
+  - In `ManageFavoritesAdapter`: bind `@+id/txtFavBadgeCount` (showing formatted count when `> 0`) and a subtle monitoring indicator chip/subtitle when `monitorNewFiles == true`.
 
-### Existing Tools Extended (Phase 1)
-12. **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ImageCompressActivity.kt`** (L51–54, L129–170, L413–415) + `activity_image_compress.xml` & `activity_image_compress_tv.xml`
-    - Add `EXTRA_INITIAL_MODE` (`"quality"`, `"exact_size"`, `"resize"`, `"convert"`), add **Target Exact Size** (KB/MB) UI toggle, and integrate `TargetSizeCalculator` binary-search compression + optional auto-downscale fallback.
-13. **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ExifToolsActivity.kt`** (L58–60, L146, L236–261)
-    - Add `EXTRA_INITIAL_TAB` and `EXTRA_CLEAN_PRESET` (`"gps_only"`, `"full"`, `"custom"`) so launching "Remove Location from Photos" opens directly to the Clean tab with GPS-only pre-selected.
-14. **`app/src/main/java/za/kilowatch/ultimatefilemanager/util/PdfConverter.kt`** (L55–269) & **`app/src/main/java/za/kilowatch/ultimatefilemanager/ui/ConvertToPdfDialog.kt`** (L94–156)
-    - Add `convertImagesToPdf(...)`, `lockPdf(...)`, and `unlockPdf(...)` to `PdfConverter.kt`; extend `ConvertToPdfDialog.kt` to accept `image_paths: ArrayList<String>`.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageItem.kt`
+- **What:** Add `val badgeCount: Int = 0` to `StorageItem` (`L18–86`).
 
-### Native FFmpeg & Build / Manifest / Legal Files
-15. **`app/src/main/cpp/CMakeLists.txt`** (L51–77)
-    - Import and link `libavfilter.so` into `ffmpeg_jni`; add `lame` static library (Phase 1) and `rnnoise` static library (Phase 5) with `-Wl,-z,max-page-size=16384`.
-16. **`app/src/main/cpp/ffmpeg_jni.c`** (L26–31 + new JNI entry points)
-    - Call `av_jni_set_java_vm(vm, NULL)` in `JNI_OnLoad`; add progress/cancel callback support; add native audio/video filtergraph & transcode functions.
-17. **`app/src/main/java/za/kilowatch/ultimatefilemanager/media/FFmpegMediaHelper.kt`** & **`MediaOperationWorker.kt`**
-    - Expose progress/cancel callbacks and new `external fun` signatures cleanly.
-18. **`app/src/main/AndroidManifest.xml`**
-    - Declare `ToolsHubActivity`, `PdfLockUnlockActivity`, `AudioConvertActivity`, `PdfEditSignActivity`, `PdfMergeSplitActivity`, `PdfPageToolsActivity`, `BackgroundRemoverActivity`, `ImageOcrActivity`, `PhotoQrScannerActivity`, `PhotoCollageActivity`, `VideoToolsActivity`, `AudioToolsActivity` (all `android:exported="false"` with standard `configChanges`).
-19. **`gradle/libs.versions.toml`**, **`app/build.gradle.kts`**, **`app/proguard-rules.pro`**
-    - Add new dependencies (see Dependencies section), `licensee` allow-list checks, and surgical R8 keep rules only (audited against AAR consumer rules — zero blanket wildcards).
-20. **Legal & Localization Files:**
-    - `app/src/main/res/values/strings.xml` (all new UI strings + `backup_pref_tools_hub` + `icon_*` strings; run `python -u translate_strings.py verify` at the end of implementation).
-    - `app/src/main/res/values/strings_policy.xml` (and delete any modified existing keys from `app/src/main/res/values-*/strings_policy.xml`), `WEBSITE/UFMTerms.html`, `WEBSITE/UFMPrivacyPolicy.html`, `URL/UFMTerms.html`, `PolicyViewBuilder.kt`, and `res/raw/licenses.json` (auto-updated on Gradle build).
-    - Verified `app/src/foss/res/`, `app/src/tv/res/`, `app/src/google/res/` — no conflicting overrides for Tools Hub layouts/strings.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageBrowserActivity.kt`
+- **What:** Populate `badgeCount` on favorite tiles and aggregated `badgeCount` on parent Custom Tiles, trigger async foreground scan on `onResume()`, and expose **Mark as seen** in TV Edit Options and Mobile Edit Mode.
+- **Key details:**
+  - In `buildAllKnownTiles(context)` (`L570–621`) and `loadStorageVolumes()` (`L5893–5947`): set `badgeCount = FavoriteBadgeManager.getUnseenCount(context, fav.id)` for favorite tiles.
+  - In `removeCustomTileChildrenAndAddContainers()` (`L5413–5442`): compute `badgeCount = FavoriteBadgeDiffEngine.aggregateCounts(childIds, countsByFavoriteId)` on each Custom Tile container `StorageItem`.
+  - In `onResume()` (`L1581–1630`): launch a `lifecycleScope.launch(Dispatchers.IO)` scan calling `FavoriteBadgeManager.refreshAllMonitoredFolders(applicationContext, postNotifications = false)`. If any counts changed compared to displayed counts, reload/update adapter on Main thread without blocking UI (NFR-02).
+  - In `showTvEditOptionsMenu(item)` (`L4980–5042`): when `item.isFavoriteTile && item.badgeCount > 0`, add **"Mark as seen"** option that calls `FavoriteBadgeManager.markFavoriteSeen(...)` and refreshes tiles.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/CustomTileActivity.kt`
+- **What:** Refresh monitored favorite counts on `onResume()` so inner favorite tiles always display up-to-date badges when returning from a folder.
+- **Key details:**
+  - `loadTiles()` (`L306–348`) already delegates to `StorageBrowserActivity.buildAllKnownTiles(this)`, which populates `badgeCount`. Add a non-blocking `lifecycleScope.launch(Dispatchers.IO)` refresh on `onResume()` (`L187–191`) to re-scan monitored favorites inside this Custom Tile and update the list if changed.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageAdapter.kt` & 5 Tile Layouts
+- **Layouts:** `item_storage_card.xml`, `item_storage_card_tv.xml`, `item_storage_grid.xml`, `item_storage_grid_tv.xml`, `item_storage_nested_card.xml`
+- **What:** Add `@+id/txtFavBadgeCount` (`TextView`, `bg_fav_badge_pill`, `visibility="gone"`) to all 5 tile layouts and bind it in both `StorageViewHolder.bind()` and `CategoryGroupViewHolder.createChildTileView()`.
+- **Key details:**
+  - Keep `txtFavBadgeCount` separate from `txtNewBadge` (which is reserved for `isNewlyMounted` storage volumes).
+  - Format with `FavoriteBadgeDiffEngine.formatBadgeCount(item.badgeCount)`.
+  - Apply high-contrast pill tint via `ColorblindPalette` (`statusError(context)` / `focusAccent(context)` with high-contrast text color) so it remains legible across Light, Dark, AMOLED, Colorblind, and TV focused/unfocused states.
+  - Set TalkBack `contentDescription` on the tile/badge using `R.plurals.fav_badge_new_files_cd` (e.g., `"Voicemail, 3 new files"`).
+  - Update `TileAppearanceHelper.applyListReflow` trailing-view check (`StorageAdapter.kt:1764–1778`) to include `txtFavBadgeCount?.visibility == View.VISIBLE`.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/widget/BookmarkWidgetFactory.kt` & `widget_item_bookmark.xml`
+- **What:** Render the numeric badge pill on monitored favorite folder rows in the Android Home Screen Favorites widget.
+- **Key details:**
+  - Add `@+id/widget_item_badge` (`TextView`, `bg_fav_badge_pill`, `visibility="gone"`) between `widget_item_label` and `widget_item_chevron` in `widget_item_bookmark.xml`.
+  - In `BookmarkWidgetFactory.getViewAt()` (`L66–108`), read `FavoriteBadgeManager.getUnseenCount(context, fav.id)`, format via `FavoriteBadgeDiffEngine.formatBadgeCount(count)`, and toggle `View.VISIBLE` / `View.GONE` + text + contentDescription.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/shortcuts/FavoriteIconComposer.kt`, `FavoriteHomeScreenManager.kt` & `FavoritePosterRenderer.kt`
+- **What:** Draw numeric badge overlay on Mobile pinned shortcut bitmaps and update pinned shortcuts dynamically via `ShortcutManagerCompat.updateShortcuts()`.
+- **Key details:**
+  - `FavoriteIconComposer.createShortcutIcon(context, item, badgeCount: Int = 0)` and `composeIconBitmap(context, item, badgeCount: Int = 0)`: when `badgeCount > 0`, draw a crisp high-contrast numeric pill/circle badge (`1`–`99`, `99+`) at top-right (`[112, 6, 186, 66]`) with a 4px contrast border ring (replacing the gold star badge while unread; restoring the gold star when `badgeCount == 0`).
+  - `FavoriteHomeScreenManager.updatePinnedShortcutBadge(context, item, badgeCount: Int)`: if `item.isPinnedMobile`, build updated `ShortcutInfoCompat` with the badged icon and call `ShortcutManagerCompat.updateShortcuts(context, listOf(shortcut))` inside `try/catch` (graceful degradation on restrictive launchers).
+  - `FavoritePosterRenderer.renderPoster(context, item, badgeCount: Int = 0)` + `TvPreviewManager`: optional badge pill overlay on TV preview poster when `item.isPinnedTv`, re-rendering cached PNG when badge count changes.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserActivity.kt` & `FileBrowserFragment.kt`
+- **What:** Clear unseen badges automatically whenever a monitored favorite folder is opened or exited in Standalone, Tabbed, or Twin Window modes.
+- **Key details:**
+  - `FileBrowserActivity.loadDirectory()` (`L5726`, inside `if (!isCategoryMode)`): call `FavoriteBadgeManager.markFolderSeenByPathAsync(applicationContext, pathStr)`.
+  - `FileBrowserActivity.onPause()`: if `!isCategoryMode`, re-baseline `currentDir` if it is a monitored favorite (handles files arriving while the folder is open).
+  - `FileBrowserFragment.loadDirectory()` (`L3222`): call `FavoriteBadgeManager.markFolderSeenByPathAsync(appContext, pathStr)`.
+  - `FileBrowserFragment.onPause()`: re-baseline `currentDir` if it is a monitored favorite.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/receiver/BootReceiver.kt`, `UfmApplication.kt` & `SettingsBackupManager.kt`
+- **What:** Reschedule background monitoring on boot, app startup, and settings restore.
+- **Key details:**
+  - `BootReceiver.kt` (`L36–44`): add `try { FavoriteBadgeWorker.syncSchedule(appCtx) } catch (_: Exception) {}` inside the existing `boot-receiver-init` thread.
+  - `UfmApplication.kt` (`L696–718`): add `try { FavoriteBadgeWorker.syncSchedule(this) } catch (_: Exception) {}` inside the existing `ufm-startup-io` thread.
+  - `SettingsBackupManager.kt` (`performRestore`, `L958–965`): when `ufm_favorites_prefs` is restored, call `FavoriteBadgeManager.clearAllState(context)` and `FavoriteBadgeWorker.syncSchedule(context)`.
+
+### `app/src/main/res/values/strings.xml`
+- **What:** Add all new translatable strings and `<plurals>` (`fav_badge_notify_title`, `fav_badge_notify_subtitle`, `fav_badge_bg_title`, `fav_badge_bg_subtitle`, `fav_badge_interval_label`, `fav_badge_interval_15m`, `fav_badge_interval_30m`, `fav_badge_interval_60m`, `fav_badge_mark_seen`, `fav_badge_marked_seen_toast`, `fav_badge_notif_channel_name`, `fav_badge_notif_channel_desc`, `fav_badge_notif_summary_title`, `fav_badge_notif_permission_denied`, `fav_badge_saf_revoked_hint`, `plurals/fav_badge_new_files_cd`, `plurals/fav_badge_notif_body`).
+- **Final task:** Run `python -u translate_strings.py verify` after adding new English strings (no existing English strings modified).
 
 ---
 
 ## Data Model
 
+### `FavoritesManager.FavoriteItem` (Persisted in `ufm_favorites_prefs` — Backed Up)
 ```kotlin
-enum class ToolCategory { PDF, IMAGE, VIDEO, AUDIO, UTILITY }
-
-enum class ToolInputMode { NONE, SINGLE_FILE, MULTI_FILE }
-
-data class ToolDefinition(
+data class FavoriteItem(
     val id: String,
-    val titleRes: Int,
-    val subtitleRes: Int,
-    val keywordsRes: Int,
-    val iconRes: Int,
-    val category: ToolCategory,
-    val inputMode: ToolInputMode,
-    val allowedExtensions: Set<String>,
-    val tvSupported: Boolean = true,
-    val phase: Int = 1
+    val path: String,
+    val label: String,
+    val isFolder: Boolean,
+    val isNetwork: Boolean,
+    val shareId: String? = null,
+    val isPinnedMobile: Boolean = false,
+    val isPinnedTv: Boolean = false,
+    val tvProgramUri: String? = null,
+    val isStorageTileFavorite: Boolean = false,
+    val showOnMainMenu: Boolean = false,
+    val monitorNewFiles: Boolean = false,   // NEW: opt-in badge monitoring
+    val backgroundNotify: Boolean = false   // NEW: opt-in background scan + notification
 )
 ```
-- **Pure-Kotlin Logic:** `ToolSearchEngine`, `TargetSizeCalculator`, `PdfPageRangeParser`, and `CollageLayoutTemplates` contain zero Android framework or `android.util.Log` imports so they run directly under `./gradlew testMobileGoogleDebugUnitTest`.
-- **SharedPreferences (`tools_hub_prefs`):** Single JSON array key `recent_tool_ids` (max 6 strings), registered in `SettingsBackupManager.kt`.
+- Plus key `"favorite_badge_poll_interval_minutes"` (`Int`, default `15`, values `15 | 30 | 60`) in `ufm_favorites_prefs`.
+
+### Device-Local Badge State (`ufm_favorite_badge_state` — NOT Backed Up)
+Stored per `favoriteId` as a compact JSON object under key `"state_<favoriteId>"`:
+```json
+{
+  "seen": ["voicemail_001.m4a", "voicemail_002.m4a"],
+  "unseenCount": 2,
+  "lastNotifiedCount": 2,
+  "safRevoked": false,
+  "updatedAt": 1766690000000
+}
+```
 
 ---
 
 ## Dependencies
-
-| Dependency | Version | License | Purpose | Flavour Support |
-|---|---|---|---|---|
-| `cz.adaptech.tesseract4android:tesseract4android` | `4.9.0` | Apache-2.0 | Offline OCR (Searchable PDF + Copy Text from Image) | Google, Amazon, FOSS |
-| `com.microsoft.onnxruntime:onnxruntime-android` | `1.32.0` | MIT | Offline Background Removal (`u2netp.onnx`) | Google, Amazon, FOSS |
-| `org.commonmark:commonmark` (+ `commonmark-ext-gfm-tables`) | `0.33.0` | BSD-2-Clause | Markdown → HTML → PDF | Google, Amazon, FOSS |
-| `libmp3lame` (C source in `cpp/lame/`) | `3.100` | LGPL-2.0 | Offline MP3 encoding (`Video to MP3`, `Convert Audio`) | Google, Amazon, FOSS |
-| `rnnoise` (C source in `cpp/rnnoise/`) | latest `master` | BSD-3-Clause | Offline neural Voice Cleaner / Background Noise Remover | Google, Amazon, FOSS |
-| **Already Bundled** | | | | |
-| `com.tom-roush:pdfbox-android` | `2.0.27.0` | Apache-2.0 | PDF Merge, Split, Lock/Unlock, Watermark, Crop, Sign, Extract | All |
-| `com.google.zxing:core` | `3.5.4` | Apache-2.0 | Scan QR / Barcodes in Photos | All |
-| `org.apache.poi:poi` + `poi-scratchpad` | `3.17` | Apache-2.0 | Legacy `.doc` reading for Word → PDF | All |
-| Bundled FFmpeg `libavfilter.so` + `libavcodec.so` | `8.1.2` | LGPL-2.1 | Trim, Join, Crop, Rotate, Mute, Speed, Video→GIF, Audio Cut/Join/Silence/Speed-Pitch | All |
-
-- **R8 & 16 KB Alignment Policy:**
-  - Audit bundled AAR consumer ProGuard rules for `tesseract4android` and `onnxruntime-android` before adding any custom rules; keep only JNI native signatures if not already covered by consumer rules (zero blanket wildcards).
-  - All CMake-built native `.so` libraries (`ffmpeg_jni`, `lame`, `rnnoise`) link with `-Wl,-z,max-page-size=16384`.
-  - Verify `assembleMobileGoogleRelease`, `assembleMobileAmazonRelease`, `assembleMobileFossRelease`, and `assembleTvGoogleRelease` all build cleanly and maintain >80% R8 optimization/obfuscation/shrinking scores.
+- **Zero new third-party dependencies.** Reuses libraries already present in `app/build.gradle.kts`:
+  - `androidx.work:work-runtime-ktx:2.10.1`
+  - `androidx.core:core-ktx:1.10.1` (`ShortcutManagerCompat`, `NotificationCompat`)
+  - `androidx.documentfile:documentfile:1.0.1` / `DocumentsContract` (`SafTreeManager`)
+  - `kotlinx-coroutines-android:1.7.3`
+  - `junit:junit:4.13.2` & `org.robolectric:robolectric:4.12.1` (for unit tests)
+- No ProGuard/R8 rule additions required (zero new libraries, no reflection-only models).
 
 ---
 
 ## Test Plan
 
-### Automated Unit Tests (`./gradlew testMobileGoogleDebugUnitTest`)
-- `ToolSearchEngineTest`: Query matching across titles, categories, and keyword aliases; combined category chip + text query; case-insensitivity; empty-state behavior.
-- `TargetSizeCalculatorTest`: Binary-search quality convergence, unreachable target size detection, and downscale factor calculation.
-- `PdfPageRangeParserTest`: Valid ranges (`1-3, 5, 7-10`), split-every-N, out-of-bounds clamping, duplicate/overlapping ranges, and invalid syntax rejection.
-- `CollageLayoutTemplatesTest`: Normalized grid bounds for 2–9 photos ensuring no overlap and full canvas coverage.
-- `ToolCatalogTest`: Verifies all 36 Issue #98 tools exist, have unique IDs, valid extensions, and no duplicates.
+### Automated Unit Tests
+1. **`FavoriteBadgeDiffEngineTest` (Plain JUnit 4):**
+   - Baseline creation on first scan (`seenNames == null` → `unseenCount == 0`).
+   - Adding 1, 5, and 120 new files → `unseenCount` = `1`, `5`, `120`; `formatBadgeCount` = `"1"`, `"5"`, `"99+"`.
+   - Deleting an unseen file before opening → `unseenCount` decrements/clears to `0`.
+   - Copying a file with an old mtime → still detected as unseen because snapshot compares names.
+   - Temp file filtering (`.tmp`, `.part`, `.crdownload`, `.pending-*`).
+   - Eligibility checks (local folder = true, SAF folder = true, file = false, network folder = false, storage tile = false).
+   - Custom Tile aggregation (`aggregateCounts`) including `> 99` formatting.
+   - Path normalization matching (trailing slashes, duplicate favorites).
+2. **`FavoriteBadgeManagerTest` (Robolectric + JUnit 4):**
+   - `FavoriteItem` JSON round-trip with new fields and backward-compatible deserialization of legacy JSON without `monitorNewFiles`/`backgroundNotify`.
+   - Local temp directory scan: baseline → create 2 files → scan returns `2` → delete 1 file → scan returns `1` → `markFolderSeenByPath` clears to `0`.
+   - Duplicate favorites pointing to same directory both clear on `markFolderSeenByPath`.
+   - `onFavoriteDisabledOrRemoved` wipes stored state.
+   - Poll interval persistence (`15`, `30`, `60`) with invalid-value coercion to `15`.
 
-### Build & Flavour Verification
-- `./gradlew assembleMobileGoogleDebug assembleTvGoogleDebug assembleMobileFossDebug assembleMobileAmazonDebug`
-- `python -u translate_strings.py verify` after adding string resources.
-- R8 release build verification (`assembleMobileGoogleRelease`) + `r8-analyzer` check + `llvm-readelf -l` 16 KB alignment verification on new native `.so` binaries.
-
-### Manual & On-Device Verification (Mobile + Android TV)
-- **Tools Hub:** Open from Main Menu tile & from all 4 browsers (Standalone, Tabbed, Twin Window); search by tool name and keywords ("ocr", "mp3", "gps", "qr", "gif"); test category chips and clear search.
-- **Offline Airplane Mode Test:** Enable Airplane Mode and verify OCR (Image + Searchable PDF), Remove Background, Voice Cleaner, PDF, Image, Video, and Audio tools all succeed with zero network calls.
-- **Edge Cases:** Encrypted PDF password prompt (correct & wrong password), video with no audio stream, photo with no QR/text, unreachable exact KB target, cancelling mid-operation (verify temp files deleted), SAF & SMB/network source/destination files.
-- **Android TV D-Pad & Readability:** Verify yellow focus highlight with dark text on every focusable item (search bar, chips, tool tiles, dialog buttons), visible accent-bordered selected state on active category chips when unfocused, readable frosted-glass unfocused buttons with bright white text, and Colorblind Palette compliance.
+### Build & Device Verification
+- `./gradlew testMobileGoogleDebugUnitTest` — all unit tests pass.
+- `./gradlew assembleMobileGoogleDebug` & `./gradlew assembleTvGoogleDebug` — both Mobile and TV debug APKs compile cleanly.
+- Manual on-device verification on Mobile & Android TV covering every checkbox in `.plans/spec.md` Success Criteria.
 
 ---
 
 ## Risks & Mitigations
-- **APK Size Increase from Bundled Models (`eng.traineddata` ~4 MB + `u2netp.onnx` ~4.7 MB + ONNX Runtime + Tesseract native libs):** User explicitly approved bundled offline models with no APK size concern; we still pick compact quantized/fast models (`u2netp.onnx` + `tessdata_fast` `eng.traineddata`) and ABI splits on Play Store to keep per-device download lean.
-- **Large Video / High-Res PDF OOM:** Process PDFs page-by-page recycling each `Bitmap` immediately; stream video/audio through native FFmpeg C buffers rather than loading files into JVM heap.
-- **FFmpeg MediaCodec Hardware Encoder Quirks Across Devices:** Initialize `av_jni_set_java_vm(vm, NULL)` in `JNI_OnLoad` and fall back gracefully to `mpeg4` / Android `MediaCodec` Kotlin pipeline if a device rejects a specific H.264 profile/resolution (e.g., odd crop dimensions — enforce even width/height `w & ~1`).
-- **Scope Size (36 Tools):** Strictly execute in **5 sequential milestones** (Phase 1 → Phase 5), compiling and verifying each phase before advancing so the codebase remains green throughout.
-- **FOSS / Amazon Store Compliance:** Zero GMS/Play Services or proprietary SDKs in any tool; every new dependency is Apache-2.0, MIT, BSD, or LGPL and passes the 7-location Legal/Licensee checklist.
+- **Risk: Third-party launchers ignore `ShortcutManagerCompat.updateShortcuts()` or fail silently.**
+  → *Mitigation:* Wrap shortcut updates in `try/catch`, degrade gracefully without errors, and keep in-app Main Menu badges, Custom Tile badges, and the Favorites widget authoritative.
+- **Risk: Very large monitored folder (10,000+ files) bloats SharedPreferences JSON or slows Main Menu resume.**
+  → *Mitigation:* Always scan off the main thread (`Dispatchers.IO`), cap stored snapshot entries at `MAX_SNAPSHOT_ENTRIES = 5000` (sorted/recent), and only persist when snapshot or count actually changes.
+- **Risk: SAF folder loses persisted URI permission after reboot/unmount.**
+  → *Mitigation:* Catch `SecurityException` / null cursor in SAF scan, mark `safRevoked = true` without crashing, clear stale badge, and display a gentle hint when editing the favorite.
+- **Risk: Burst file writes trigger rapid repeated notifications or widget redraws.**
+  → *Mitigation:* Only notify when `unseenCount > lastNotifiedCount` and coalesce widget/shortcut updates to once per scan pass.
+- **Risk: Cross-device Settings Backup restores stale local file snapshots.**
+  → *Mitigation:* Keep snapshots in a separate non-backed-up prefs file (`ufm_favorite_badge_state`) and clear it in `SettingsBackupManager.performRestore()`, while keeping user toggles and interval in `ufm_favorites_prefs`.

@@ -23070,6 +23070,70 @@ Yatay Çevir
     <string name="pdf_watermark_default">
 GİZLİ
 </string>
+
+    <!-- Favorite Folder Notification Badges (Issue #107) -->
+    <string name="fav_badge_section_title">
+Yeni Dosya Bildirimleri
+</string>
+    <string name="fav_badge_notify_title">
+Yeni dosyalarda bildirim gönder
+</string>
+    <string name="fav_badge_notify_subtitle">
+Bu klasöre yeni dosyalar eklendiğinde bir sayım rozeti göster
+</string>
+    <string name="fav_badge_bg_title">
+Arka planda izleme ve bildirim
+</string>
+    <string name="fav_badge_bg_subtitle">
+UFM kapalıyken yeni dosyaları kontrol edin ve bir Android bildirimi yayınlayın
+</string>
+    <string name="fav_badge_interval_label">
+Arka plan kontrol aralığı
+</string>
+    <string name="fav_badge_interval_15m">
+Her 15 dakikada bir
+</string>
+    <string name="fav_badge_interval_30m">
+Her 30 dakikada bir
+</string>
+    <string name="fav_badge_interval_60m">
+Her 1 saatte bir
+</string>
+    <string name="fav_badge_mark_seen">
+Görüldüğü gibi işaretle
+</string>
+    <string name="fav_badge_marked_seen_toast">
+Görüldüğü gibi işaretlendi
+</string>
+    <string name="fav_badge_monitoring_active">
+Yeni dosyaları izleme
+</string>
+    <string name="fav_badge_monitoring_bg_active">
+İzleme (arka plan)
+</string>
+    <string name="fav_badge_notif_channel_name">
+Favori Klasör Yeni Dosyalar
+</string>
+    <string name="fav_badge_notif_channel_desc">
+İzlenen favori klasörlere yeni dosyalar geldiğinde uyarı verir
+</string>
+    <string name="fav_badge_notif_summary_title">
+Favori klasörlerdeki yeni dosyalar
+</string>
+    <string name="fav_badge_notif_permission_denied">
+Bildirim izni reddedildi — uygulama içi rozetler çalışmaya devam edecek
+</string>
+    <string name="fav_badge_saf_revoked_hint">
+Klasör erişiminin süresi doldu. İzlemeye devam etmek için bu klasörü yeniden seçin.
+</string>
+    <plurals name="fav_badge_new_files_cd">
+        <item quantity="one">%1$s, %2$d new file</item>
+        <item quantity="other">%1$s, %2$d new files</item>
+    </plurals>
+    <plurals name="fav_badge_notif_body">
+        <item quantity="one">%1$d new file added</item>
+        <item quantity="other">%1$d new files added</item>
+    </plurals>
 </resources>
 
 

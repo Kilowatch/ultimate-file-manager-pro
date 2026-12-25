@@ -1,22 +1,34 @@
 package za.kilowatch.ultimatefilemanager.settings
 
+import android.Manifest
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.ImageView
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.shortcuts.FavoriteDialogHelper
 import za.kilowatch.ultimatefilemanager.shortcuts.FavoriteHomeScreenManager
@@ -30,11 +42,23 @@ class ManageFavoritesActivity : AppCompatActivity() {
 
     private var isTv = false
     private var activeDialog: AlertDialog? = null
+    private var badgeRefreshJob: Job? = null
     private lateinit var recyclerFavorites: RecyclerView
     private lateinit var layoutEmpty: View
     private lateinit var cardInfo: View
+    private var cardBadgeInterval: View? = null
+    private var spinnerBadgeInterval: Spinner? = null
+    private var suppressIntervalCallback = false
     private lateinit var btnClearAll: View
     private lateinit var adapter: ManageFavoritesAdapter
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (!granted) {
+            Toast.makeText(this, R.string.fav_badge_notif_permission_denied, Toast.LENGTH_LONG).show()
+        }
+    }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.wrap(newBase))
@@ -71,17 +95,32 @@ class ManageFavoritesActivity : AppCompatActivity() {
         }
 
         cardInfo = findViewById(R.id.cardInfo)
+        cardBadgeInterval = findViewById(R.id.cardBadgeInterval)
+        spinnerBadgeInterval = findViewById(R.id.spinnerBadgeInterval)
         recyclerFavorites = findViewById(R.id.recyclerFavorites)
         layoutEmpty = findViewById(R.id.layoutEmpty)
+
+        setupBadgeIntervalSpinner()
 
         recyclerFavorites.layoutManager = LinearLayoutManager(this)
         adapter = ManageFavoritesAdapter(
             isTv = isTv,
             onItemClick = { favorite ->
-                FavoriteDialogHelper.showDestinationPickerDialog(
+                activeDialog?.dismiss()
+                activeDialog = FavoriteDialogHelper.showDestinationPickerDialog(
                     context = this,
                     activity = this,
-                    favorite = favorite
+                    favorite = favorite,
+                    onRequestNotificationPermission = {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            !FavoriteBadgeNotifier.canPostNotifications(this)
+                        ) {
+                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    },
+                    onMarkedSeen = {
+                        loadFavorites()
+                    }
                 ) {
                     loadFavorites()
                     Toast.makeText(this, R.string.fav_dest_updated_toast, Toast.LENGTH_SHORT).show()
@@ -117,6 +156,70 @@ class ManageFavoritesActivity : AppCompatActivity() {
             }
         }
         loadFavorites(if (currentList.isNotEmpty()) FavoritesManager.getFavorites(this) else currentList)
+        badgeRefreshJob?.cancel()
+        badgeRefreshJob = lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val beforeCounts = FavoriteBadgeManager.getAllUnseenCounts(applicationContext)
+                val afterCounts = FavoriteBadgeManager.refreshAllMonitoredFolders(applicationContext, postNotifications = false)
+                if (afterCounts != beforeCounts) {
+                    withContext(Dispatchers.Main) {
+                        if (!isFinishing && !isDestroyed) {
+                            loadFavorites(countsOverride = afterCounts)
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private fun setupBadgeIntervalSpinner() {
+        val spinner = spinnerBadgeInterval ?: return
+        val intervals = FavoriteBadgeDiffEngine.ALLOWED_POLL_INTERVALS_MINUTES
+        val labels = listOf(
+            getString(R.string.fav_badge_interval_15m),
+            getString(R.string.fav_badge_interval_30m),
+            getString(R.string.fav_badge_interval_60m)
+        )
+        val itemLayout = if (isTv) R.layout.item_tv_spinner_dropdown else R.layout.item_dropdown_popup
+        val density = resources.displayMetrics.density
+        val padH = (12 * density).toInt()
+        val padV = (8 * density).toInt()
+        val spinnerAdapter = object : ArrayAdapter<String>(this, itemLayout, labels) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val view = super.getView(position, convertView, parent)
+                view.minimumHeight = 0
+                view.setPadding(padH, padV, padH, padV)
+                if (isTv) {
+                    view.background = null
+                    view.isDuplicateParentStateEnabled = true
+                }
+                return view
+            }
+        }
+        spinnerAdapter.setDropDownViewResource(itemLayout)
+        spinner.adapter = spinnerAdapter
+
+        val savedInterval = FavoritesManager.getBadgePollIntervalMinutes(this)
+        val initialIdx = intervals.indexOf(savedInterval).coerceAtLeast(0)
+        suppressIntervalCallback = true
+        spinner.setSelection(initialIdx, false)
+        suppressIntervalCallback = false
+
+        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (suppressIntervalCallback) return
+                val selectedMinutes = intervals.getOrElse(position) {
+                    FavoriteBadgeDiffEngine.DEFAULT_POLL_INTERVAL_MINUTES
+                }
+                if (FavoritesManager.getBadgePollIntervalMinutes(this@ManageFavoritesActivity) != selectedMinutes) {
+                    FavoritesManager.setBadgePollIntervalMinutes(this@ManageFavoritesActivity, selectedMinutes)
+                    FavoriteBadgeWorker.syncSchedule(this@ManageFavoritesActivity)
+                }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
     }
 
     override fun onDestroy() {
@@ -138,21 +241,37 @@ class ManageFavoritesActivity : AppCompatActivity() {
         }
     }
 
-    private fun loadFavorites(preloaded: List<FavoritesManager.FavoriteItem>? = null) {
+    private fun loadFavorites(
+        preloaded: List<FavoritesManager.FavoriteItem>? = null,
+        countsOverride: Map<String, Int>? = null
+    ) {
         val list = preloaded ?: FavoritesManager.getFavorites(this)
         val isEmpty = list.isEmpty()
 
         if (isEmpty) {
             recyclerFavorites.visibility = View.GONE
             cardInfo.visibility = View.GONE
+            cardBadgeInterval?.visibility = View.GONE
             btnClearAll.visibility = View.GONE
             layoutEmpty.visibility = View.VISIBLE
         } else {
             recyclerFavorites.visibility = View.VISIBLE
             cardInfo.visibility = View.VISIBLE
+            val hasBackground = list.any {
+                it.monitorNewFiles && it.backgroundNotify &&
+                    FavoriteBadgeDiffEngine.isEligible(it.isFolder, it.isNetwork, it.isStorageTileFavorite)
+            }
+            cardBadgeInterval?.visibility = if (hasBackground) View.VISIBLE else View.GONE
             btnClearAll.visibility = View.VISIBLE
             layoutEmpty.visibility = View.GONE
-            adapter.submitList(list)
+            val counts = countsOverride ?: FavoriteBadgeManager.getAllUnseenCounts(this)
+            val uiItems = list.map { fav ->
+                FavoriteUiItem(
+                    favorite = fav,
+                    unseenCount = if (fav.monitorNewFiles) (counts[fav.id] ?: 0) else 0
+                )
+            }
+            adapter.submitList(uiItems)
         }
     }
 

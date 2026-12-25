@@ -23047,6 +23047,70 @@ GIF चौड़ाई: %1$d px
     <string name="pdf_watermark_default">
 गोपनीय
 </string>
+
+    <!-- Favorite Folder Notification Badges (Issue #107) -->
+    <string name="fav_badge_section_title">
+नई-फ़ाइल अधिसूचनाएँ
+</string>
+    <string name="fav_badge_notify_title">
+नई फ़ाइलों पर सूचित करें
+</string>
+    <string name="fav_badge_notify_subtitle">
+जब इस फ़ोल्डर में नई फ़ाइलें जोड़ी जाती हैं तो गिनती बैज दिखाएं
+</string>
+    <string name="fav_badge_bg_title">
+पृष्ठभूमि की निगरानी और अधिसूचना
+</string>
+    <string name="fav_badge_bg_subtitle">
+UFM बंद होने पर नई फ़ाइलों की जाँच करें और एक Android अधिसूचना पोस्ट करें
+</string>
+    <string name="fav_badge_interval_label">
+पृष्ठभूमि जांच अंतराल
+</string>
+    <string name="fav_badge_interval_15m">
+हर 15 मिनट में
+</string>
+    <string name="fav_badge_interval_30m">
+हर 30 मिनट में
+</string>
+    <string name="fav_badge_interval_60m">
+हर 1 घंटे में
+</string>
+    <string name="fav_badge_mark_seen">
+जैसा देखा वैसा चिह्नित करें
+</string>
+    <string name="fav_badge_marked_seen_toast">
+देखा गया के रूप में चिह्नित किया गया
+</string>
+    <string name="fav_badge_monitoring_active">
+नई फ़ाइलों की निगरानी करना
+</string>
+    <string name="fav_badge_monitoring_bg_active">
+निगरानी (पृष्ठभूमि)
+</string>
+    <string name="fav_badge_notif_channel_name">
+पसंदीदा फ़ोल्डर नई फ़ाइलें
+</string>
+    <string name="fav_badge_notif_channel_desc">
+मॉनिटर किए गए पसंदीदा फ़ोल्डरों में नई फ़ाइलें आने पर अलर्ट
+</string>
+    <string name="fav_badge_notif_summary_title">
+पसंदीदा फ़ोल्डरों में नई फ़ाइलें
+</string>
+    <string name="fav_badge_notif_permission_denied">
+अधिसूचना की अनुमति अस्वीकृत - इन-ऐप बैज अभी भी काम करेंगे
+</string>
+    <string name="fav_badge_saf_revoked_hint">
+फ़ोल्डर पहुंच समाप्त हो गई. निगरानी फिर से शुरू करने के लिए इस फ़ोल्डर को दोबारा चुनें।
+</string>
+    <plurals name="fav_badge_new_files_cd">
+        <item quantity="one">%1$s, %2$d new file</item>
+        <item quantity="other">%1$s, %2$d new files</item>
+    </plurals>
+    <plurals name="fav_badge_notif_body">
+        <item quantity="one">%1$d new file added</item>
+        <item quantity="other">%1$d new files added</item>
+    </plurals>
 </resources>
 
 

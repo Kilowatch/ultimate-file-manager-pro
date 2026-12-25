@@ -723,6 +723,10 @@ class FileBrowserFragment : Fragment() {
             try {
                 ctx.unregisterReceiver(folderChangedReceiver)
             } catch (_: Exception) {}
+            if (::currentDir.isInitialized) {
+                val pathStr = SafFile.cleanSafPath(currentDir.absolutePath)
+                za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.markFolderSeenByPathAsync(ctx.applicationContext, pathStr)
+            }
         }
     }
 
@@ -3226,6 +3230,7 @@ class FileBrowserFragment : Fragment() {
         val internalLabel = getString(R.string.storage_internal)
 
         val pathStr = SafFile.cleanSafPath(directory.absolutePath)
+        za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.markFolderSeenByPathAsync(ctx.applicationContext, pathStr)
         updateActiveFolderWatch(pathStr)
         refreshUsageBars(pathStr)
         var targetDir: File = directory

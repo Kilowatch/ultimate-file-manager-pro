@@ -942,6 +942,10 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         }
 
         recordCurrentLocation()
+        if (!isCategoryMode && ::currentDir.isInitialized) {
+            val pathStr = SafFile.cleanSafPath(currentDir.absolutePath)
+            za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.markFolderSeenByPathAsync(applicationContext, pathStr)
+        }
     }
 
     fun recordCurrentLocation() {
@@ -5728,6 +5732,9 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         storageSpaceJob?.cancel()
 
         val pathStr = SafFile.cleanSafPath(directory.absolutePath)
+        if (!isCategoryMode) {
+            za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.markFolderSeenByPathAsync(applicationContext, pathStr)
+        }
         updateActiveFolderWatch(pathStr)
         refreshUsageBars(pathStr)
         val isProtected = za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.isProtectedPath(pathStr)

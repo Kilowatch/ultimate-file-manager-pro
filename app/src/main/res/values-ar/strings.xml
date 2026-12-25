@@ -23072,6 +23072,70 @@ PNG بلا فقدان؛ سيتم ترميز الإخراج بتنسيق JPEG ل�
     <string name="pdf_watermark_default">
 مؤتمن
 </string>
+
+    <!-- Favorite Folder Notification Badges (Issue #107) -->
+    <string name="fav_badge_section_title">
+إشعارات الملفات الجديدة
+</string>
+    <string name="fav_badge_notify_title">
+الإخطار على الملفات الجديدة
+</string>
+    <string name="fav_badge_notify_subtitle">
+إظهار شارة العد عند إضافة ملفات جديدة إلى هذا المجلد
+</string>
+    <string name="fav_badge_bg_title">
+مراقبة الخلفية والإخطار
+</string>
+    <string name="fav_badge_bg_subtitle">
+تحقق من وجود ملفات جديدة أثناء إغلاق UFM وانشر إشعار Android
+</string>
+    <string name="fav_badge_interval_label">
+الفاصل الزمني للتحقق من الخلفية
+</string>
+    <string name="fav_badge_interval_15m">
+كل 15 دقيقة
+</string>
+    <string name="fav_badge_interval_30m">
+كل 30 دقيقة
+</string>
+    <string name="fav_badge_interval_60m">
+كل 1 ساعة
+</string>
+    <string name="fav_badge_mark_seen">
+وضع علامة كما رأينا
+</string>
+    <string name="fav_badge_marked_seen_toast">
+تم وضع علامة كما رأينا
+</string>
+    <string name="fav_badge_monitoring_active">
+مراقبة الملفات الجديدة
+</string>
+    <string name="fav_badge_monitoring_bg_active">
+الرصد (الخلفية)
+</string>
+    <string name="fav_badge_notif_channel_name">
+المجلد المفضل الملفات الجديدة
+</string>
+    <string name="fav_badge_notif_channel_desc">
+تنبيهات عند وصول ملفات جديدة إلى المجلدات المفضلة المراقبة
+</string>
+    <string name="fav_badge_notif_summary_title">
+ملفات جديدة في المجلدات المفضلة
+</string>
+    <string name="fav_badge_notif_permission_denied">
+تم رفض إذن الإشعارات - ستظل الشارات داخل التطبيق تعمل
+</string>
+    <string name="fav_badge_saf_revoked_hint">
+انتهت صلاحية الوصول إلى المجلد. أعد تحديد هذا المجلد لاستئناف المراقبة.
+</string>
+    <plurals name="fav_badge_new_files_cd">
+        <item quantity="one">%1$s, %2$d new file</item>
+        <item quantity="other">%1$s, %2$d new files</item>
+    </plurals>
+    <plurals name="fav_badge_notif_body">
+        <item quantity="one">%1$d new file added</item>
+        <item quantity="other">%1$d new files added</item>
+    </plurals>
 </resources>
 
 

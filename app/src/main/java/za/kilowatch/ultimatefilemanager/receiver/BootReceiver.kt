@@ -44,6 +44,11 @@ class BootReceiver : BroadcastReceiver() {
                     } catch (e: Exception) {
                         Log.e("BootReceiver", "Failed to rewatch instant sync profiles on boot", e)
                     }
+                    try {
+                        za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeWorker.syncSchedule(context.applicationContext)
+                    } catch (e: Exception) {
+                        Log.e("BootReceiver", "Failed to sync favorite badge worker on boot", e)
+                    }
                 } finally {
                     pendingResult.finish()
                 }

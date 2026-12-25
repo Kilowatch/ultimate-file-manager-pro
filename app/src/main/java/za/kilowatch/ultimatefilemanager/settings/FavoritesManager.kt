@@ -15,6 +15,7 @@ import za.kilowatch.ultimatefilemanager.R
 object FavoritesManager {
     private const val PREFS_NAME = "ufm_favorites_prefs"
     private const val KEY_FAVORITES = "favorites_array"
+    private const val KEY_BADGE_POLL_INTERVAL_MINUTES = "favorite_badge_poll_interval_minutes"
 
     enum class FavoriteDestination {
         NONE,
@@ -34,7 +35,9 @@ object FavoritesManager {
         val isPinnedTv: Boolean = false,
         val tvProgramUri: String? = null,
         val isStorageTileFavorite: Boolean = false,
-        val showOnMainMenu: Boolean = false
+        val showOnMainMenu: Boolean = false,
+        val monitorNewFiles: Boolean = false,
+        val backgroundNotify: Boolean = false
     ) {
         fun getDestination(isTv: Boolean): FavoriteDestination {
             val isPinned = if (isTv) isPinnedTv else isPinnedMobile
@@ -70,6 +73,8 @@ object FavoritesManager {
             json.put("tvProgramUri", tvProgramUri)
             json.put("isStorageTileFavorite", isStorageTileFavorite)
             json.put("showOnMainMenu", showOnMainMenu)
+            json.put("monitorNewFiles", monitorNewFiles)
+            json.put("backgroundNotify", backgroundNotify)
             return json
         }
 
@@ -103,7 +108,9 @@ object FavoritesManager {
                         isPinnedTv = json.optBoolean("isPinnedTv", false),
                         tvProgramUri = if (json.has("tvProgramUri") && !json.isNull("tvProgramUri")) json.optString("tvProgramUri", null) else null,
                         isStorageTileFavorite = isStorageTile,
-                        showOnMainMenu = showOnMainMenu
+                        showOnMainMenu = showOnMainMenu,
+                        monitorNewFiles = json.optBoolean("monitorNewFiles", false),
+                        backgroundNotify = json.optBoolean("backgroundNotify", false)
                     )
                 } catch (e: Exception) {
                     null
@@ -145,7 +152,9 @@ object FavoritesManager {
                 isPinnedTv = favorite.isPinnedTv || existing.isPinnedTv,
                 tvProgramUri = favorite.tvProgramUri ?: existing.tvProgramUri,
                 isStorageTileFavorite = favorite.isStorageTileFavorite || existing.isStorageTileFavorite,
-                showOnMainMenu = favorite.showOnMainMenu || existing.showOnMainMenu
+                showOnMainMenu = favorite.showOnMainMenu || existing.showOnMainMenu,
+                monitorNewFiles = favorite.monitorNewFiles || existing.monitorNewFiles,
+                backgroundNotify = favorite.backgroundNotify || existing.backgroundNotify
             )
             currentFavorites[existingIndex] = merged
             saveFavorites(context, currentFavorites)
@@ -174,12 +183,17 @@ object FavoritesManager {
         if (removed) {
             saveFavorites(context, currentFavorites)
             notifyWidget(context)
-            // Trigger cleanup for pinned shortcuts / TV programs
+            // Trigger cleanup for pinned shortcuts / TV programs and badge state
             toRemove.forEach { item ->
                 try {
                     za.kilowatch.ultimatefilemanager.shortcuts.FavoriteHomeScreenManager.onFavoriteRemoved(context, item)
                 } catch (e: Throwable) {
                     Log.w("FavoritesManager", "Failed to clean home presence: ${e.message}")
+                }
+                try {
+                    FavoriteBadgeManager.onFavoriteDisabledOrRemoved(context, item.id)
+                } catch (e: Throwable) {
+                    Log.w("FavoritesManager", "Failed to clean badge state: ${e.message}")
                 }
             }
         }
@@ -196,6 +210,11 @@ object FavoritesManager {
                 Log.w("FavoritesManager", "Failed to clean home presence on clearAll: ${e.message}")
             }
         }
+        try {
+            FavoriteBadgeManager.clearAllState(context)
+        } catch (e: Throwable) {
+            Log.w("FavoritesManager", "Failed to clear badge state on clearAll: ${e.message}")
+        }
     }
 
     fun isFavorite(context: Context, path: String): Boolean {
@@ -210,13 +229,31 @@ object FavoritesManager {
         getPrefs(context).edit().putString(KEY_FAVORITES, array.toString()).apply()
     }
 
+    fun getBadgePollIntervalMinutes(context: Context): Int {
+        val raw = getPrefs(context).getInt(
+            KEY_BADGE_POLL_INTERVAL_MINUTES,
+            FavoriteBadgeDiffEngine.DEFAULT_POLL_INTERVAL_MINUTES
+        )
+        return FavoriteBadgeDiffEngine.coercePollIntervalMinutes(raw)
+    }
+
+    fun setBadgePollIntervalMinutes(context: Context, minutes: Int) {
+        val coerced = FavoriteBadgeDiffEngine.coercePollIntervalMinutes(minutes)
+        getPrefs(context).edit().putInt(KEY_BADGE_POLL_INTERVAL_MINUTES, coerced).apply()
+        try {
+            FavoriteBadgeWorker.syncSchedule(context)
+        } catch (e: Throwable) {
+            Log.w("FavoritesManager", "Failed to sync badge worker after interval update: ${e.message}")
+        }
+    }
+
     /**
      * Notifies all active Bookmark Launcher widgets to refresh their list.
      * This is a lightweight IPC call to AppWidgetManager — safe to call from any thread.
      * Is a no-op when no widget is currently placed on the home screen, so TV builds
      * (which have no BookmarkWidgetProvider registered) are completely unaffected.
      */
-    private fun notifyWidget(context: Context) {
+    fun notifyWidget(context: Context) {
         try {
             val manager = AppWidgetManager.getInstance(context)
             val provider = ComponentName(context, "za.kilowatch.ultimatefilemanager.widget.BookmarkWidgetProvider")

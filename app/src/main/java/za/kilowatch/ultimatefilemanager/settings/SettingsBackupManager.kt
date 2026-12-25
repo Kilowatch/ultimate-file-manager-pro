@@ -897,7 +897,8 @@ object SettingsBackupManager {
                         "local_adb_device_state",
                         "vault_prefs",
                         "file_server_prefs",
-                        "acceptance_prefs"
+                        "acceptance_prefs",
+                        "ufm_favorite_badge_state"
                     )
                     val keys = prefsObj.keys()
                     while (keys.hasNext()) {
@@ -966,6 +967,11 @@ object SettingsBackupManager {
                     za.kilowatch.ultimatefilemanager.download.HttpDownloadInterceptManager.syncComponentState(context)
                     za.kilowatch.ultimatefilemanager.download.DownloadTransferManager.reloadPreferences(context)
                     za.kilowatch.ultimatefilemanager.download.DownloadScheduleWorker.scheduleFromDb(context)
+                    // Reset device-local favorite badge snapshots after restore so the target device
+                    // establishes fresh baselines and reschedules background polling if enabled.
+                    if (selectedPrefIds.contains("ufm_favorites_prefs")) {
+                        FavoriteBadgeManager.clearAllState(context)
+                    }
                 }
 
                 val sharesArr = root.optJSONArray("network_shares")

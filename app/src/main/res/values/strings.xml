@@ -8189,6 +8189,34 @@
     <string name="vid_gif_preset_3">10 FPS • 320px</string>
     <string name="vid_gif_preset_4">20 FPS • 640px</string>
     <string name="pdf_watermark_default">CONFIDENTIAL</string>
+
+    <!-- Favorite Folder Notification Badges (Issue #107) -->
+    <string name="fav_badge_section_title">New-File Notifications</string>
+    <string name="fav_badge_notify_title">Notify on new files</string>
+    <string name="fav_badge_notify_subtitle">Show a count badge when new files are added to this folder</string>
+    <string name="fav_badge_bg_title">Background monitoring &amp; notification</string>
+    <string name="fav_badge_bg_subtitle">Check for new files while UFM is closed and post an Android notification</string>
+    <string name="fav_badge_interval_label">Background check interval</string>
+    <string name="fav_badge_interval_15m">Every 15 minutes</string>
+    <string name="fav_badge_interval_30m">Every 30 minutes</string>
+    <string name="fav_badge_interval_60m">Every 1 hour</string>
+    <string name="fav_badge_mark_seen">Mark as seen</string>
+    <string name="fav_badge_marked_seen_toast">Marked as seen</string>
+    <string name="fav_badge_monitoring_active">Monitoring new files</string>
+    <string name="fav_badge_monitoring_bg_active">Monitoring (background)</string>
+    <string name="fav_badge_notif_channel_name">Favorite Folder New Files</string>
+    <string name="fav_badge_notif_channel_desc">Alerts when new files arrive in monitored favorite folders</string>
+    <string name="fav_badge_notif_summary_title">New files in favorite folders</string>
+    <string name="fav_badge_notif_permission_denied">Notification permission denied — in-app badges will still work</string>
+    <string name="fav_badge_saf_revoked_hint">Folder access expired. Re-select this folder to resume monitoring.</string>
+    <plurals name="fav_badge_new_files_cd">
+        <item quantity="one">%1$s, %2$d new file</item>
+        <item quantity="other">%1$s, %2$d new files</item>
+    </plurals>
+    <plurals name="fav_badge_notif_body">
+        <item quantity="one">%1$d new file added</item>
+        <item quantity="other">%1$d new files added</item>
+    </plurals>
 </resources>
 
 

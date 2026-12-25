@@ -144,10 +144,16 @@ object FavoriteHomeScreenManager {
 
         try {
             val launchIntent = createLaunchIntent(context, item)
-            val icon = FavoriteIconComposer.createShortcutIcon(context, item)
+            val badgeCount = if (item.monitorNewFiles) {
+                za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.getUnseenCount(context, item.id)
+            } else {
+                0
+            }
+            val safeLabel = item.label.ifBlank { item.path }
+            val icon = FavoriteIconComposer.createShortcutIcon(context, item, badgeCount)
             val shortcut = ShortcutInfoCompat.Builder(context, item.id)
-                .setShortLabel(item.label.take(12))
-                .setLongLabel(item.label)
+                .setShortLabel(safeLabel.take(12))
+                .setLongLabel(safeLabel)
                 .setIcon(icon)
                 .setIntent(launchIntent)
                 .build()
@@ -180,6 +186,64 @@ object FavoriteHomeScreenManager {
             FavoritesManager.updateItem(context, updated)
             Toast.makeText(context, R.string.fav_shortcut_disabled_toast, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    /**
+     * Dynamically updates pinned launcher shortcut icons (Mobile & TV custom launchers)
+     * in a single batched [ShortcutManagerCompat.updateShortcuts] call, and regenerates
+     * Android TV preview posters (Issue #107). Degrades gracefully on restrictive launchers.
+     */
+    fun updatePinnedShortcutBadges(
+        context: Context,
+        updates: List<Pair<FavoritesManager.FavoriteItem, Int>>
+    ) {
+        if (updates.isEmpty()) return
+        val canPin = isMobilePinSupported(context)
+        val shortcutsToUpdate = mutableListOf<ShortcutInfoCompat>()
+
+        for ((item, badgeCount) in updates) {
+            val shouldUpdateShortcut = item.isPinnedMobile || (item.isPinnedTv && canPin)
+            if (shouldUpdateShortcut) {
+                try {
+                    val safeLabel = item.label.ifBlank { item.path }
+                    val launchIntent = createLaunchIntent(context, item)
+                    val icon = FavoriteIconComposer.createShortcutIcon(context, item, badgeCount)
+                    shortcutsToUpdate.add(
+                        ShortcutInfoCompat.Builder(context, item.id)
+                            .setShortLabel(safeLabel.take(12))
+                            .setLongLabel(safeLabel)
+                            .setIcon(icon)
+                            .setIntent(launchIntent)
+                            .build()
+                    )
+                } catch (e: Exception) {
+                    Log.w(TAG, "Failed building shortcut badge update for ${item.id}: ${e.message}")
+                }
+            }
+            if (item.isPinnedTv) {
+                try {
+                    FavoritePosterRenderer.regeneratePoster(context, item, badgeCount)
+                } catch (e: Exception) {
+                    Log.w(TAG, "TV poster badge update skipped for ${item.id}: ${e.message}")
+                }
+            }
+        }
+
+        if (shortcutsToUpdate.isNotEmpty()) {
+            try {
+                ShortcutManagerCompat.updateShortcuts(context, shortcutsToUpdate)
+            } catch (e: Exception) {
+                Log.w(TAG, "Batched pinned shortcut badge update skipped: ${e.message}")
+            }
+        }
+    }
+
+    fun updatePinnedShortcutBadge(
+        context: Context,
+        item: FavoritesManager.FavoriteItem,
+        badgeCount: Int
+    ) {
+        updatePinnedShortcutBadges(context, listOf(item to badgeCount))
     }
 
     /**
@@ -277,10 +341,16 @@ object FavoriteHomeScreenManager {
     private fun pinShortcutOnTv(context: Context, item: FavoritesManager.FavoriteItem) {
         try {
             val launchIntent = createLaunchIntent(context, item)
-            val icon = FavoriteIconComposer.createShortcutIcon(context, item)
+            val safeLabel = item.label.ifBlank { item.path }
+            val badgeCount = if (item.monitorNewFiles) {
+                za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.getUnseenCount(context, item.id)
+            } else {
+                0
+            }
+            val icon = FavoriteIconComposer.createShortcutIcon(context, item, badgeCount)
             val shortcut = androidx.core.content.pm.ShortcutInfoCompat.Builder(context, item.id)
-                .setShortLabel(item.label.take(12))
-                .setLongLabel(item.label)
+                .setShortLabel(safeLabel.take(12))
+                .setLongLabel(safeLabel)
                 .setIcon(icon)
                 .setIntent(launchIntent)
                 .build()

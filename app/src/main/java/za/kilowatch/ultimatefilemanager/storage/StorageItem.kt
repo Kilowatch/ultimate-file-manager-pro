@@ -76,6 +76,7 @@ data class StorageItem(
     val favoritePath: String? = null,
     val favoriteIsFolder: Boolean = false,
     val favoriteIsNetwork: Boolean = false,
+    val badgeCount: Int = 0,
     val colorConfig: TileColorConfig = TileColorConfig(),
     val isCustomTile: Boolean = false,
     val parentCustomTileId: String? = null,

@@ -23069,6 +23069,70 @@ GIF 宽度：%1$d 像素
     <string name="pdf_watermark_default">
 机密的
 </string>
+
+    <!-- Favorite Folder Notification Badges (Issue #107) -->
+    <string name="fav_badge_section_title">
+新文件通知
+</string>
+    <string name="fav_badge_notify_title">
+有新文件时通知
+</string>
+    <string name="fav_badge_notify_subtitle">
+当新文件添加到此文件夹时显示计数徽章
+</string>
+    <string name="fav_badge_bg_title">
+后台监控和通知
+</string>
+    <string name="fav_badge_bg_subtitle">
+在 UFM 关闭时检查新文件并发布 Android 通知
+</string>
+    <string name="fav_badge_interval_label">
+背景检查间隔
+</string>
+    <string name="fav_badge_interval_15m">
+每15分钟一班
+</string>
+    <string name="fav_badge_interval_30m">
+每30分钟一班
+</string>
+    <string name="fav_badge_interval_60m">
+每1小时一次
+</string>
+    <string name="fav_badge_mark_seen">
+标记为已看到
+</string>
+    <string name="fav_badge_marked_seen_toast">
+标记为已看到
+</string>
+    <string name="fav_badge_monitoring_active">
+监控新文件
+</string>
+    <string name="fav_badge_monitoring_bg_active">
+监控（背景）
+</string>
+    <string name="fav_badge_notif_channel_name">
+收藏夹 新文件
+</string>
+    <string name="fav_badge_notif_channel_desc">
+当新文件到达受监控的收藏夹时发出警报
+</string>
+    <string name="fav_badge_notif_summary_title">
+收藏文件夹中的新文件
+</string>
+    <string name="fav_badge_notif_permission_denied">
+通知权限被拒绝 - 应用内徽章仍然有效
+</string>
+    <string name="fav_badge_saf_revoked_hint">
+文件夹访问权限已过期。重新选择该文件夹以恢复监视。
+</string>
+    <plurals name="fav_badge_new_files_cd">
+        <item quantity="one">%1$s, %2$d new file</item>
+        <item quantity="other">%1$s, %2$d new files</item>
+    </plurals>
+    <plurals name="fav_badge_notif_body">
+        <item quantity="one">%1$d new file added</item>
+        <item quantity="other">%1$d new files added</item>
+    </plurals>
 </resources>
 
 

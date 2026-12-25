@@ -615,6 +615,11 @@ class StorageBrowserActivity : AppCompatActivity() {
                         favoritePath = fav.path,
                         favoriteIsFolder = fav.isFolder,
                         favoriteIsNetwork = fav.isNetwork,
+                        badgeCount = if (fav.monitorNewFiles) {
+                            za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.getUnseenCount(context, fav.id)
+                        } else {
+                            0
+                        },
                         networkShare = netShare
                     )
                 )
@@ -1578,6 +1583,8 @@ class StorageBrowserActivity : AppCompatActivity() {
         }
     }
 
+    private var favoriteBadgeRefreshJob: kotlinx.coroutines.Job? = null
+
     override fun onResume() {
         super.onResume()
         val isAnyPickerActive = isPickerMode || isLocationPickerMode || isSafCopyDestPickerMode || isSyncFolderPickerMode ||
@@ -1610,6 +1617,26 @@ class StorageBrowserActivity : AppCompatActivity() {
 
         // Reload in onResume to pick up new network shares or USB mounts instantly
         loadStorageVolumes()
+        // Non-blocking scan of monitored favorite folders (Issue #107)
+        favoriteBadgeRefreshJob?.cancel()
+        favoriteBadgeRefreshJob = lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val beforeCounts = za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.getAllUnseenCounts(applicationContext)
+                val afterCounts = za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.refreshAllMonitoredFolders(
+                    context = applicationContext,
+                    postNotifications = false
+                )
+                if (afterCounts != beforeCounts && !isFinishing && !isDestroyed) {
+                    withContext(Dispatchers.Main) {
+                        if (!isFinishing && !isDestroyed) {
+                            loadStorageVolumes()
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Favorite badge scan skipped on resume: ${e.message}")
+            }
+        }
         Log.d(TAG, "onResume: Refreshing storage volumes")
         applyViewMode()
         applyDynamicThemeColors()
@@ -4984,6 +5011,9 @@ class StorageBrowserActivity : AppCompatActivity() {
         if (customTiles.isNotEmpty() && !item.isCustomTile) {
             options.add(getString(R.string.move_to_custom_tile))
         }
+        if (item.isFavoriteTile && item.badgeCount > 0) {
+            options.add(getString(R.string.fav_badge_mark_seen))
+        }
         if (item.isActualStorage) {
             val existingFav = findExistingStorageFavorite(item)
             val isPinned = existingFav != null && existingFav.isPinnedTv
@@ -5013,6 +5043,17 @@ class StorageBrowserActivity : AppCompatActivity() {
                 when {
                     which == 0 -> enterTvReorderMode(item)
                     selected == getString(R.string.move_to_custom_tile) -> showMoveToCustomTileDialogTv(item)
+                    selected == getString(R.string.fav_badge_mark_seen) -> {
+                        lifecycleScope.launch(Dispatchers.IO) {
+                            za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.markFavoriteSeen(applicationContext, item.id)
+                            withContext(Dispatchers.Main) {
+                                if (!isFinishing && !isDestroyed) {
+                                    android.widget.Toast.makeText(this@StorageBrowserActivity, R.string.fav_badge_marked_seen_toast, android.widget.Toast.LENGTH_SHORT).show()
+                                    loadStorageVolumes()
+                                }
+                            }
+                        }
+                    }
                     selected == getString(R.string.fav_home_options_title) -> {
                         val existingFav = findExistingStorageFavorite(item)
                         if (existingFav != null) {
@@ -5423,8 +5464,14 @@ class StorageBrowserActivity : AppCompatActivity() {
         }
 
         // Add custom tile container entries (only those opted in for picker mode)
+        val badgeCountsById = za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.getAllUnseenCounts(this)
         for (ct in customTiles) {
             if (!showFeatureTiles && !ct.showInFolderPicker) continue
+            val childIds = CustomTileManager.getChildTiles(this, ct.id)
+            val aggregatedBadge = za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeDiffEngine.aggregateCounts(
+                childIds,
+                badgeCountsById
+            )
             storageItems.add(StorageItem(
                 id = ct.id,
                 label = ct.title,
@@ -5433,6 +5480,7 @@ class StorageBrowserActivity : AppCompatActivity() {
                 usedBytes = 0,
                 mountPath = "",
                 isCustomTile = true,
+                badgeCount = aggregatedBadge,
                 subtitle = ct.subtitle.ifEmpty { null }
             ))
         }
@@ -5942,6 +5990,11 @@ class StorageBrowserActivity : AppCompatActivity() {
                     favoritePath = fav.path,
                     favoriteIsFolder = fav.isFolder,
                     favoriteIsNetwork = fav.isNetwork,
+                    badgeCount = if (fav.monitorNewFiles) {
+                        za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.getUnseenCount(this@StorageBrowserActivity, fav.id)
+                    } else {
+                        0
+                    },
                     networkShare = netShare
                 ))
             }

@@ -33,6 +33,24 @@
         android:maxLines="1"
         android:ellipsize="end" />
 
+    <!-- New-file count badge (visible only for monitored folders with unseen files) -->
+    <TextView
+        android:id="@+id/widget_item_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="20dp"
+        android:gravity="center"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="2dp"
+        android:layout_marginStart="6dp"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/bg_fav_badge_pill"
+        android:textColor="#FFFFFF"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:visibility="gone" />
+
     <!-- Chevron — tint set programmatically in BookmarkWidgetProvider -->
     <ImageView
         android:id="@+id/widget_item_chevron"
