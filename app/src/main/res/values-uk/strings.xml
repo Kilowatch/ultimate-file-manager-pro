@@ -6633,6 +6633,40 @@ ASS
     <string name="epub_chapter_label">
 Розділ
 </string>
+    <string name="epub_reading_settings">
+Параметри читання
+</string>
+    <string name="epub_font_size">
+Розмір шрифту
+</string>
+    <string name="epub_font_small">
+Маленький
+</string>
+    <string name="epub_font_normal">Normal</string>
+    <string name="epub_font_large">
+Великий
+</string>
+    <string name="epub_font_xlarge">
+Дуже великий
+</string>
+    <string name="epub_theme">
+Тема читання
+</string>
+    <string name="epub_theme_system">
+система
+</string>
+    <string name="epub_theme_light">
+світло
+</string>
+    <string name="epub_theme_sepia">
+сепія
+</string>
+    <string name="epub_theme_dark">
+Темний
+</string>
+    <string name="backup_pref_epub_reader">
+Налаштування та прогрес читання EPUB
+</string>
     <string name="hide_tile">
 Приховати плитку
 </string>

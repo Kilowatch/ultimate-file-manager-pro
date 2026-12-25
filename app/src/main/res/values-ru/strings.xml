@@ -6633,6 +6633,40 @@ ASS
     <string name="epub_chapter_label">
 Глава
 </string>
+    <string name="epub_reading_settings">
+Чтение настроек
+</string>
+    <string name="epub_font_size">
+Размер шрифта
+</string>
+    <string name="epub_font_small">
+Маленький
+</string>
+    <string name="epub_font_normal">Normal</string>
+    <string name="epub_font_large">
+Большой
+</string>
+    <string name="epub_font_xlarge">
+Очень большой
+</string>
+    <string name="epub_theme">
+Чтение темы
+</string>
+    <string name="epub_theme_system">
+Система
+</string>
+    <string name="epub_theme_light">
+Свет
+</string>
+    <string name="epub_theme_sepia">
+Сепия
+</string>
+    <string name="epub_theme_dark">
+Темный
+</string>
+    <string name="backup_pref_epub_reader">
+Настройки и прогресс чтения EPUB
+</string>
     <string name="hide_tile">
 Скрыть плитку
 </string>

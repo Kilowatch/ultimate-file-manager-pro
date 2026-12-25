@@ -6617,6 +6617,40 @@ Nästa kapitel
     <string name="epub_chapter_label">
 Kapitel
 </string>
+    <string name="epub_reading_settings">
+Läsinställningar
+</string>
+    <string name="epub_font_size">
+Fontstorlek
+</string>
+    <string name="epub_font_small">
+Små
+</string>
+    <string name="epub_font_normal">Normal</string>
+    <string name="epub_font_large">
+Stor
+</string>
+    <string name="epub_font_xlarge">
+Extra large
+</string>
+    <string name="epub_theme">
+Lästema
+</string>
+    <string name="epub_theme_system">
+System
+</string>
+    <string name="epub_theme_light">
+Ljus
+</string>
+    <string name="epub_theme_sepia">
+Sepia
+</string>
+    <string name="epub_theme_dark">
+Mörk
+</string>
+    <string name="backup_pref_epub_reader">
+EPUB-läsarinställningar och framsteg
+</string>
     <string name="hide_tile">
 Dölj bricka
 </string>

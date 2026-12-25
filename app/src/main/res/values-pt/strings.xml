@@ -6632,6 +6632,40 @@ Próximo capítulo
     <string name="epub_chapter_label">
 Capítulo
 </string>
+    <string name="epub_reading_settings">
+Configurações de leitura
+</string>
+    <string name="epub_font_size">
+Tamanho da fonte
+</string>
+    <string name="epub_font_small">
+Pequeno
+</string>
+    <string name="epub_font_normal">Normal</string>
+    <string name="epub_font_large">
+Grande
+</string>
+    <string name="epub_font_xlarge">
+Extra Grande
+</string>
+    <string name="epub_theme">
+Tema de leitura
+</string>
+    <string name="epub_theme_system">
+Sistema
+</string>
+    <string name="epub_theme_light">
+Luz
+</string>
+    <string name="epub_theme_sepia">
+Sépia
+</string>
+    <string name="epub_theme_dark">
+Escuro
+</string>
+    <string name="backup_pref_epub_reader">
+Configurações e progresso do leitor EPUB
+</string>
     <string name="hide_tile">
 Ocultar Bloco
 </string>

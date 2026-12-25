@@ -6632,6 +6632,40 @@ EPUB फ़ाइल खोली नहीं जा सकी
     <string name="epub_chapter_label">
 अध्याय
 </string>
+    <string name="epub_reading_settings">
+सेटिंग पढ़ना
+</string>
+    <string name="epub_font_size">
+फ़ॉन्ट आकार
+</string>
+    <string name="epub_font_small">
+छोटा
+</string>
+    <string name="epub_font_normal">Normal</string>
+    <string name="epub_font_large">
+बड़ा
+</string>
+    <string name="epub_font_xlarge">
+एक्स्ट्रा लार्ज
+</string>
+    <string name="epub_theme">
+पढ़ने का विषय
+</string>
+    <string name="epub_theme_system">
+प्रणाली
+</string>
+    <string name="epub_theme_light">
+रोशनी
+</string>
+    <string name="epub_theme_sepia">
+एक प्रकार की मछली
+</string>
+    <string name="epub_theme_dark">
+अँधेरा
+</string>
+    <string name="backup_pref_epub_reader">
+EPUB रीडर सेटिंग्स और प्रगति
+</string>
     <string name="hide_tile">
 टाइल छिपाएं
 </string>

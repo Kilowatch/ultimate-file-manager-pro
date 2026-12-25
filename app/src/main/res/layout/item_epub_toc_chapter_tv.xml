@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    EPUB TOC Chapter Row — Android TV 3-state UFMStandard list item
+    Focused: yellow highlight + dark text; Selected (active chapter): accent surface + border + white text; Unfocused: crisp white text
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="18dp"
+    android:paddingVertical="12dp"
+    android:layout_marginVertical="3dp"
+    android:minHeight="48dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:focusableInTouchMode="false"
+    android:duplicateParentState="false"
+    android:background="@drawable/selector_tv_list_item">
+
+    <TextView
+        android:id="@+id/txtChapterTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:duplicateParentState="true"
+        android:textSize="15sp"
+        android:fontFamily="sans-serif-medium"
+        android:textColor="@color/tv_button_text_selector"
+        android:maxLines="2"
+        android:ellipsize="end" />
+
+    <ImageView
+        android:id="@+id/imgActiveChapter"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginStart="12dp"
+        android:duplicateParentState="true"
+        android:src="@drawable/ic_check"
+        android:visibility="gone"
+        android:importantForAccessibility="no"
+        app:tint="@color/tv_button_text_selector" />
+
+</LinearLayout>

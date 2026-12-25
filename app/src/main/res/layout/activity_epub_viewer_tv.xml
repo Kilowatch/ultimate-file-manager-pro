@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- TV EPUB Viewer — D-pad scrollable WebView with focus border -->
+<!-- TV EPUB Viewer — D-pad scrollable WebView with 3-state UFMStandard controls -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -11,7 +11,7 @@
     android:background="@drawable/bg_tv_gradient"
     tools:context=".viewer.EpubViewerActivity">
 
-    <!-- TV Header Bar -->
+    <!-- TV Header Bar (72dp) -->
     <LinearLayout
         android:id="@+id/layoutTvHeader"
         android:layout_width="match_parent"
@@ -28,11 +28,14 @@
             android:layout_height="48dp"
             android:padding="10dp"
             android:src="@drawable/ic_arrow_back"
-            android:contentDescription="@string/back"
+            android:contentDescription="@string/cd_back"
             android:clickable="true"
             android:focusable="true"
             android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_icon_btn" />
+            android:nextFocusDown="@+id/scrollContainer"
+            android:nextFocusRight="@+id/btnReadingSettings"
+            android:background="@drawable/selector_tv_icon_btn"
+            app:tint="@color/tv_button_text_selector" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -62,6 +65,24 @@
                 tools:text="Chapter 1 of 12" />
         </LinearLayout>
 
+        <!-- Reading Settings (Font Size & Theme) button -->
+        <ImageView
+            android:id="@+id/btnReadingSettings"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="10dp"
+            android:src="@drawable/ic_font_size"
+            android:contentDescription="@string/epub_reading_settings"
+            android:clickable="true"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            android:layout_marginEnd="12dp"
+            android:nextFocusLeft="@+id/btnBack"
+            android:nextFocusRight="@+id/btnToc"
+            android:nextFocusDown="@+id/scrollContainer"
+            android:background="@drawable/selector_tv_icon_btn"
+            app:tint="@color/tv_button_text_selector" />
+
         <!-- TOC button -->
         <ImageView
             android:id="@+id/btnToc"
@@ -74,9 +95,24 @@
             android:focusable="true"
             android:focusableInTouchMode="false"
             android:layout_marginEnd="8dp"
-            android:background="@drawable/selector_tv_icon_btn" />
+            android:nextFocusLeft="@+id/btnReadingSettings"
+            android:nextFocusDown="@+id/scrollContainer"
+            android:background="@drawable/selector_tv_icon_btn"
+            app:tint="@color/tv_button_text_selector" />
 
     </LinearLayout>
+
+    <!-- Subtle chapter scroll progress bar -->
+    <ProgressBar
+        android:id="@+id/chapterProgressBar"
+        style="@android:style/Widget.ProgressBar.Horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:max="1000"
+        android:progress="0"
+        android:importantForAccessibility="no"
+        android:progressTint="?attr/ufmFocusFill"
+        android:progressBackgroundTint="@android:color/transparent" />
 
     <!-- Loading progress -->
     <ProgressBar
@@ -95,10 +131,14 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:layout_marginHorizontal="@dimen/tv_safe_horizontal"
-        android:layout_marginBottom="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="12dp"
         android:padding="4dp"
         android:focusable="true"
         android:focusableInTouchMode="false"
+        android:descendantFocusability="blocksDescendants"
+        android:nextFocusUp="@+id/btnToc"
+        android:nextFocusDown="@+id/btnNextChapter"
         android:background="@drawable/selector_tv_policy_scroll">
 
         <WebView
@@ -106,6 +146,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:focusable="false"
+            android:focusableInTouchMode="false"
             android:scrollbars="vertical"
             android:fadeScrollbars="false"
             android:scrollbarThumbVertical="?attr/ufmFocusFill" />
@@ -115,32 +156,52 @@
     <LinearLayout
         android:id="@+id/bottomBar"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="60dp"
         android:orientation="horizontal"
         android:gravity="center"
         android:paddingHorizontal="@dimen/tv_safe_horizontal"
         android:background="@color/tv_glass_white_10">
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPrevChapter"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
+            android:layout_height="44dp"
+            android:minWidth="180dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="20dp"
             android:text="@string/epub_prev_chapter"
             android:textSize="14sp"
+            android:textAllCaps="false"
+            android:fontFamily="sans-serif-bold"
+            android:textColor="@color/tv_button_text_selector"
             android:layout_marginEnd="32dp"
             android:focusable="true"
             android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_button" />
+            android:nextFocusUp="@+id/scrollContainer"
+            android:nextFocusRight="@+id/btnNextChapter"
+            android:background="@drawable/selector_tv_button"
+            app:backgroundTint="@null" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnNextChapter"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
+            android:layout_height="44dp"
+            android:minWidth="180dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="20dp"
             android:text="@string/epub_next_chapter"
             android:textSize="14sp"
+            android:textAllCaps="false"
+            android:fontFamily="sans-serif-bold"
+            android:textColor="@color/tv_button_text_selector"
             android:focusable="true"
             android:focusableInTouchMode="false"
-            android:background="@drawable/selector_tv_button" />
+            android:nextFocusUp="@+id/scrollContainer"
+            android:nextFocusLeft="@+id/btnPrevChapter"
+            android:background="@drawable/selector_tv_button"
+            app:backgroundTint="@null" />
 
     </LinearLayout>
 

@@ -6633,6 +6633,40 @@ EPUB 파일을 열 수 없습니다.
     <string name="epub_chapter_label">
 장
 </string>
+    <string name="epub_reading_settings">
+읽기 설정
+</string>
+    <string name="epub_font_size">
+글꼴 크기
+</string>
+    <string name="epub_font_small">
+작은
+</string>
+    <string name="epub_font_normal">Normal</string>
+    <string name="epub_font_large">
+크기가 큰
+</string>
+    <string name="epub_font_xlarge">
+특대
+</string>
+    <string name="epub_theme">
+독서 주제
+</string>
+    <string name="epub_theme_system">
+체계
+</string>
+    <string name="epub_theme_light">
+빛
+</string>
+    <string name="epub_theme_sepia">
+세피아
+</string>
+    <string name="epub_theme_dark">
+어두운
+</string>
+    <string name="backup_pref_epub_reader">
+EPUB 리더 설정 및 진행 상황
+</string>
     <string name="hide_tile">
 타일 숨기기
 </string>

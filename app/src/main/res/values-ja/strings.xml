@@ -6633,6 +6633,40 @@ EPUBファイルを開くことができませんでした
     <string name="epub_chapter_label">
 章
 </string>
+    <string name="epub_reading_settings">
+読み取り設定
+</string>
+    <string name="epub_font_size">
+フォントサイズ
+</string>
+    <string name="epub_font_small">
+小さい
+</string>
+    <string name="epub_font_normal">Normal</string>
+    <string name="epub_font_large">
+大きい
+</string>
+    <string name="epub_font_xlarge">
+特大
+</string>
+    <string name="epub_theme">
+読書のテーマ
+</string>
+    <string name="epub_theme_system">
+システム
+</string>
+    <string name="epub_theme_light">
+ライト
+</string>
+    <string name="epub_theme_sepia">
+セピア
+</string>
+    <string name="epub_theme_dark">
+暗い
+</string>
+    <string name="backup_pref_epub_reader">
+EPUB リーダーの設定と進行状況
+</string>
     <string name="hide_tile">
 タイルを非表示
 </string>

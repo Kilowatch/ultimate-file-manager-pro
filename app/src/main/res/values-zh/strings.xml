@@ -6633,6 +6633,40 @@ PDF页面
     <string name="epub_chapter_label">
 章
 </string>
+    <string name="epub_reading_settings">
+阅读设置
+</string>
+    <string name="epub_font_size">
+字体大小
+</string>
+    <string name="epub_font_small">
+小的
+</string>
+    <string name="epub_font_normal">Normal</string>
+    <string name="epub_font_large">
+大的
+</string>
+    <string name="epub_font_xlarge">
+特大号
+</string>
+    <string name="epub_theme">
+阅读主题
+</string>
+    <string name="epub_theme_system">
+系统
+</string>
+    <string name="epub_theme_light">
+光
+</string>
+    <string name="epub_theme_sepia">
+棕褐色
+</string>
+    <string name="epub_theme_dark">
+黑暗的
+</string>
+    <string name="backup_pref_epub_reader">
+EPUB 阅读器设置和进度
+</string>
     <string name="hide_tile">
 隐藏磁贴
 </string>

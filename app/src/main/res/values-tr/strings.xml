@@ -6633,6 +6633,40 @@ Sonraki bölüm
     <string name="epub_chapter_label">
 Bölüm
 </string>
+    <string name="epub_reading_settings">
+Okuma Ayarları
+</string>
+    <string name="epub_font_size">
+Yazı Tipi Boyutu
+</string>
+    <string name="epub_font_small">
+Küçük
+</string>
+    <string name="epub_font_normal">Normal</string>
+    <string name="epub_font_large">
+Büyük
+</string>
+    <string name="epub_font_xlarge">
+Ekstra Büyük
+</string>
+    <string name="epub_theme">
+Okuma Teması
+</string>
+    <string name="epub_theme_system">
+Sistem
+</string>
+    <string name="epub_theme_light">
+Işık
+</string>
+    <string name="epub_theme_sepia">
+Sepya
+</string>
+    <string name="epub_theme_dark">
+Karanlık
+</string>
+    <string name="backup_pref_epub_reader">
+EPUB Okuyucu Ayarları ve İlerleme Durumu
+</string>
     <string name="hide_tile">
 Karo Gizle
 </string>

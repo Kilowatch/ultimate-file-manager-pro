@@ -1,23 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    EPUB Table of Contents — TV UFMStandard Dialog (650dp wide)
+    EPUB Table of Contents — TV UFMStandard Dialog (650dp wide, bounded chapter list)
 -->
-<LinearLayout
+<androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="650dp"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
     android:background="@drawable/bg_dialog_glass"
     android:padding="28dp">
 
     <!-- Header: frosted icon + title -->
     <LinearLayout
-        android:layout_width="match_parent"
+        android:id="@+id/tocHeader"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:layout_marginBottom="20dp">
+        android:paddingBottom="16dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
         <FrameLayout
             android:layout_width="52dp"
@@ -46,28 +49,48 @@
 
     <!-- Divider -->
     <View
-        android:layout_width="match_parent"
+        android:id="@+id/tocDivider"
+        android:layout_width="0dp"
         android:layout_height="1dp"
         android:background="@color/tv_glass_border"
-        android:layout_marginBottom="12dp" />
+        app:layout_constraintTop_toBottomOf="@id/tocHeader"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Chapter List -->
+    <!-- Bounded Chapter List -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvChapters"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:maxHeight="500dp"
-        android:overScrollMode="never" />
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="20dp"
+        android:scrollbars="vertical"
+        android:fadeScrollbars="true"
+        android:overScrollMode="never"
+        app:layout_constraintTop_toBottomOf="@id/tocDivider"
+        app:layout_constraintBottom_toTopOf="@id/btnCancel"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHeight_default="wrap"
+        app:layout_constraintHeight_max="420dp" />
 
     <!-- Close Button -->
-    <Button
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btnCancel"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="52dp"
-        android:layout_marginTop="20dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
         android:text="@string/close"
+        android:textAllCaps="false"
+        android:fontFamily="sans-serif-bold"
         android:textColor="@color/tv_button_text_selector"
         android:background="@drawable/selector_tv_button"
-        android:focusable="true" />
+        app:backgroundTint="@null"
+        android:focusable="true"
+        android:focusableInTouchMode="false"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
-</LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

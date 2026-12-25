@@ -6633,6 +6633,40 @@ Siguiente capítulo
     <string name="epub_chapter_label">
 Capítulo
 </string>
+    <string name="epub_reading_settings">
+Configuración de lectura
+</string>
+    <string name="epub_font_size">
+Tamaño de fuente
+</string>
+    <string name="epub_font_small">
+Pequeño
+</string>
+    <string name="epub_font_normal">Normal</string>
+    <string name="epub_font_large">
+Grande
+</string>
+    <string name="epub_font_xlarge">
+Extra grande
+</string>
+    <string name="epub_theme">
+Tema de lectura
+</string>
+    <string name="epub_theme_system">
+Sistema
+</string>
+    <string name="epub_theme_light">
+Luz
+</string>
+    <string name="epub_theme_sepia">
+Sepia
+</string>
+    <string name="epub_theme_dark">
+Oscuro
+</string>
+    <string name="backup_pref_epub_reader">
+Configuración y progreso del lector EPUB
+</string>
     <string name="hide_tile">
 Ocultar mosaico
 </string>

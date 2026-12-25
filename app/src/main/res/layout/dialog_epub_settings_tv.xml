@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    EPUB Reading Settings — Android TV 650dp UFMStandard Glass Dialog
+    Full 3-state TV buttons (Focused: yellow + dark text; Selected: accent surface + 2dp border + white text; Unfocused: frosted glass + white text)
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="650dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_dialog_glass"
+    android:padding="28dp">
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="20dp">
+
+        <FrameLayout
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="@drawable/bg_btn_icon_frosted"
+            android:layout_marginEnd="18dp">
+
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_font_size"
+                android:importantForAccessibility="no"
+                app:tint="@color/tv_accent" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/epub_reading_settings"
+            android:textColor="@color/tv_text_primary"
+            android:textSize="22sp"
+            android:fontFamily="sans-serif-black" />
+    </LinearLayout>
+
+    <!-- Font Size Section -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/epub_font_size"
+        android:textColor="@color/tv_text_secondary"
+        android:textSize="14sp"
+        android:fontFamily="sans-serif-medium"
+        android:layout_marginBottom="10dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="20dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/optFontSmall"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="10dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="8dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="@string/epub_font_small"
+            android:textSize="14sp"
+            android:textAllCaps="false"
+            android:fontFamily="sans-serif-bold"
+            android:textColor="@color/tv_button_text_selector"
+            android:background="@drawable/bg_tv_button_selector"
+            app:backgroundTint="@null"
+            android:focusable="true"
+            android:focusableInTouchMode="false" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/optFontNormal"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="10dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="8dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="@string/epub_font_normal"
+            android:textSize="14sp"
+            android:textAllCaps="false"
+            android:fontFamily="sans-serif-bold"
+            android:textColor="@color/tv_button_text_selector"
+            android:background="@drawable/bg_tv_button_selector"
+            app:backgroundTint="@null"
+            android:focusable="true"
+            android:focusableInTouchMode="false" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/optFontLarge"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="10dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="8dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="@string/epub_font_large"
+            android:textSize="14sp"
+            android:textAllCaps="false"
+            android:fontFamily="sans-serif-bold"
+            android:textColor="@color/tv_button_text_selector"
+            android:background="@drawable/bg_tv_button_selector"
+            app:backgroundTint="@null"
+            android:focusable="true"
+            android:focusableInTouchMode="false" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/optFontXLarge"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="8dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="@string/epub_font_xlarge"
+            android:textSize="14sp"
+            android:textAllCaps="false"
+            android:fontFamily="sans-serif-bold"
+            android:textColor="@color/tv_button_text_selector"
+            android:background="@drawable/bg_tv_button_selector"
+            app:backgroundTint="@null"
+            android:focusable="true"
+            android:focusableInTouchMode="false" />
+    </LinearLayout>
+
+    <!-- Reading Theme Section -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/epub_theme"
+        android:textColor="@color/tv_text_secondary"
+        android:textSize="14sp"
+        android:fontFamily="sans-serif-medium"
+        android:layout_marginBottom="10dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="24dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/optThemeSystem"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="10dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="8dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="@string/epub_theme_system"
+            android:textSize="14sp"
+            android:textAllCaps="false"
+            android:fontFamily="sans-serif-bold"
+            android:textColor="@color/tv_button_text_selector"
+            android:background="@drawable/bg_tv_button_selector"
+            app:backgroundTint="@null"
+            android:focusable="true"
+            android:focusableInTouchMode="false" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/optThemeLight"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="10dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="8dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="@string/epub_theme_light"
+            android:textSize="14sp"
+            android:textAllCaps="false"
+            android:fontFamily="sans-serif-bold"
+            android:textColor="@color/tv_button_text_selector"
+            android:background="@drawable/bg_tv_button_selector"
+            app:backgroundTint="@null"
+            android:focusable="true"
+            android:focusableInTouchMode="false" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/optThemeSepia"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="10dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="8dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="@string/epub_theme_sepia"
+            android:textSize="14sp"
+            android:textAllCaps="false"
+            android:fontFamily="sans-serif-bold"
+            android:textColor="@color/tv_button_text_selector"
+            android:background="@drawable/bg_tv_button_selector"
+            app:backgroundTint="@null"
+            android:focusable="true"
+            android:focusableInTouchMode="false" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/optThemeDark"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="8dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="@string/epub_theme_dark"
+            android:textSize="14sp"
+            android:textAllCaps="false"
+            android:fontFamily="sans-serif-bold"
+            android:textColor="@color/tv_button_text_selector"
+            android:background="@drawable/bg_tv_button_selector"
+            app:backgroundTint="@null"
+            android:focusable="true"
+            android:focusableInTouchMode="false" />
+    </LinearLayout>
+
+    <!-- Close Button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCloseSettings"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="@string/close"
+        android:textAllCaps="false"
+        android:fontFamily="sans-serif-bold"
+        android:textColor="@color/tv_button_text_selector"
+        android:background="@drawable/selector_tv_button"
+        app:backgroundTint="@null"
+        android:focusable="true"
+        android:focusableInTouchMode="false" />
+
+</LinearLayout>

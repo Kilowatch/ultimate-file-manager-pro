@@ -6609,6 +6609,40 @@ Capitolo successivo
     <string name="epub_chapter_label">
 Capitolo
 </string>
+    <string name="epub_reading_settings">
+Impostazioni di lettura
+</string>
+    <string name="epub_font_size">
+Dimensione carattere
+</string>
+    <string name="epub_font_small">
+Piccolo
+</string>
+    <string name="epub_font_normal">Normal</string>
+    <string name="epub_font_large">
+Grande
+</string>
+    <string name="epub_font_xlarge">
+Molto grande
+</string>
+    <string name="epub_theme">
+Tema della lettura
+</string>
+    <string name="epub_theme_system">
+Sistema
+</string>
+    <string name="epub_theme_light">
+Leggero
+</string>
+    <string name="epub_theme_sepia">
+Seppia
+</string>
+    <string name="epub_theme_dark">
+Buio
+</string>
+    <string name="backup_pref_epub_reader">
+Impostazioni e progressi del lettore EPUB
+</string>
     <string name="hide_tile">
 Nascondi tessera
 </string>

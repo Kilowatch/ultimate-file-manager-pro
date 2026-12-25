@@ -2533,6 +2533,40 @@ Zresetuj promień do wartości domyślnych
     <string name="epub_prev_chapter">Poprzedni rozdział</string>
     <string name="epub_next_chapter">Następny rozdział</string>
     <string name="epub_chapter_label">Rozdział</string>
+    <string name="epub_reading_settings">
+Ustawienia czytania
+</string>
+    <string name="epub_font_size">
+Rozmiar czcionki
+</string>
+    <string name="epub_font_small">
+Mały
+</string>
+    <string name="epub_font_normal">Normal</string>
+    <string name="epub_font_large">
+Duży
+</string>
+    <string name="epub_font_xlarge">
+Bardzo duży
+</string>
+    <string name="epub_theme">
+Temat czytania
+</string>
+    <string name="epub_theme_system">
+System
+</string>
+    <string name="epub_theme_light">
+Światło
+</string>
+    <string name="epub_theme_sepia">
+Sepia
+</string>
+    <string name="epub_theme_dark">
+Ciemny
+</string>
+    <string name="backup_pref_epub_reader">
+Ustawienia i postęp czytnika EPUB
+</string>
     <string name="hide_tile">Ukryj kafelek</string>
     <string name="file_icon">Ikona pliku</string>
     <string name="blazingfast_browsing">⚡ Błyskawiczne przeglądanie</string>

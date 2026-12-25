@@ -6474,6 +6474,40 @@ Volgend hoofdstuk
     <string name="epub_chapter_label">
 Hoofdstuk
 </string>
+    <string name="epub_reading_settings">
+Instellingen lezen
+</string>
+    <string name="epub_font_size">
+Lettergrootte
+</string>
+    <string name="epub_font_small">
+Klein
+</string>
+    <string name="epub_font_normal">Normal</string>
+    <string name="epub_font_large">
+Groot
+</string>
+    <string name="epub_font_xlarge">
+Extra groot
+</string>
+    <string name="epub_theme">
+Thema lezen
+</string>
+    <string name="epub_theme_system">
+Systeem
+</string>
+    <string name="epub_theme_light">
+Licht
+</string>
+    <string name="epub_theme_sepia">
+Sepia
+</string>
+    <string name="epub_theme_dark">
+Donker
+</string>
+    <string name="backup_pref_epub_reader">
+EPUB-lezerinstellingen en voortgang
+</string>
     <string name="hide_tile">
 Tegel verbergen
 </string>

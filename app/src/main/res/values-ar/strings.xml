@@ -6633,6 +6633,40 @@ ASS
     <string name="epub_chapter_label">
 الفصل
 </string>
+    <string name="epub_reading_settings">
+إعدادات القراءة
+</string>
+    <string name="epub_font_size">
+حجم الخط
+</string>
+    <string name="epub_font_small">
+صغير
+</string>
+    <string name="epub_font_normal">Normal</string>
+    <string name="epub_font_large">
+كبير
+</string>
+    <string name="epub_font_xlarge">
+كبير جدا
+</string>
+    <string name="epub_theme">
+موضوع القراءة
+</string>
+    <string name="epub_theme_system">
+نظام
+</string>
+    <string name="epub_theme_light">
+ضوء
+</string>
+    <string name="epub_theme_sepia">
+بني داكن
+</string>
+    <string name="epub_theme_dark">
+مظلم
+</string>
+    <string name="backup_pref_epub_reader">
+إعدادات قارئ EPUB والتقدم
+</string>
     <string name="hide_tile">
 إخفاء البلاطة
 </string>

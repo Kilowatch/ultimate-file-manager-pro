@@ -6633,6 +6633,40 @@ Bab berikutnya
     <string name="epub_chapter_label">
 Bab
 </string>
+    <string name="epub_reading_settings">
+Pengaturan Membaca
+</string>
+    <string name="epub_font_size">
+Ukuran Huruf
+</string>
+    <string name="epub_font_small">
+Kecil
+</string>
+    <string name="epub_font_normal">Normal</string>
+    <string name="epub_font_large">
+Besar
+</string>
+    <string name="epub_font_xlarge">
+Ekstra besar
+</string>
+    <string name="epub_theme">
+Tema Bacaan
+</string>
+    <string name="epub_theme_system">
+Sistem
+</string>
+    <string name="epub_theme_light">
+Lampu
+</string>
+    <string name="epub_theme_sepia">
+Warna coklat tua
+</string>
+    <string name="epub_theme_dark">
+Gelap
+</string>
+    <string name="backup_pref_epub_reader">
+Pengaturan &amp; Kemajuan Pembaca EPUB
+</string>
     <string name="hide_tile">
 Sembunyikan Tile
 </string>

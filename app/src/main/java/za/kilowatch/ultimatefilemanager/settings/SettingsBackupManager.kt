@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.os.Environment
 import android.util.Log
 import za.kilowatch.ultimatefilemanager.R
+import za.kilowatch.ultimatefilemanager.viewer.EpubPreferencesManager
 import org.json.JSONArray
 import org.json.JSONObject
 import za.kilowatch.ultimatefilemanager.network.NetworkShare
@@ -373,6 +374,10 @@ object SettingsBackupManager {
         add(
             CustomFolderIconManager.PREFS_NAME,
             context.getString(R.string.backup_pref_custom_folder_icons)
+        )
+        add(
+            EpubPreferencesManager.PREFS_NAME,
+            context.getString(R.string.backup_pref_epub_reader)
         )
 
         val shares = NetworkShareRepository.getInstance(context).getAll()
@@ -795,7 +800,8 @@ object SettingsBackupManager {
                 "viewer_transfer_prefs"     to R.string.backup_pref_viewer_transfer,
                 za.kilowatch.ultimatefilemanager.download.DownloadPreferencesManager.PREFS_NAME to R.string.backup_pref_download_manager,
                 ElevatedAccessPreferenceManager.PREFS_NAME to R.string.backup_pref_elevated_access,
-                CustomFolderIconManager.PREFS_NAME to R.string.backup_pref_custom_folder_icons
+                CustomFolderIconManager.PREFS_NAME to R.string.backup_pref_custom_folder_icons,
+                EpubPreferencesManager.PREFS_NAME to R.string.backup_pref_epub_reader
             )
             while (keys.hasNext()) {
                 val key = keys.next()

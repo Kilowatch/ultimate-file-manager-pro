@@ -6630,6 +6630,40 @@ Nächstes Kapitel
     <string name="epub_chapter_label">
 Kapitel
 </string>
+    <string name="epub_reading_settings">
+Leseeinstellungen
+</string>
+    <string name="epub_font_size">
+Schriftgröße
+</string>
+    <string name="epub_font_small">
+Klein
+</string>
+    <string name="epub_font_normal">Normal</string>
+    <string name="epub_font_large">
+Groß
+</string>
+    <string name="epub_font_xlarge">
+Extra groß
+</string>
+    <string name="epub_theme">
+Lesethema
+</string>
+    <string name="epub_theme_system">
+System
+</string>
+    <string name="epub_theme_light">
+Licht
+</string>
+    <string name="epub_theme_sepia">
+Sepia
+</string>
+    <string name="epub_theme_dark">
+Dunkel
+</string>
+    <string name="backup_pref_epub_reader">
+Einstellungen und Fortschritt des EPUB-Readers
+</string>
     <string name="hide_tile">
 Kachel ausblenden
 </string>
