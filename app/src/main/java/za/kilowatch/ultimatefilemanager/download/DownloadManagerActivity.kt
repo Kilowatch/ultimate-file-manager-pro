@@ -97,6 +97,13 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
     private var activeDetailsTelemetry: TextView? = null
     private var activeDetailsSegmentsHeader: TextView? = null
     private var activeDetailsSegmentsList: TextView? = null
+    private var activeDetailsForceRecheck: MaterialButton? = null
+    private var activeDetailsRefreshUrl: View? = null
+    private var activeDetailsChecksum: View? = null
+    private var activeDetailsMismatchBanner: View? = null
+    private var activeDetailsRestartZero: MaterialButton? = null
+    private var activeDetailsErrorHistory: TextView? = null
+    private var activeDetailsCancel: View? = null
 
     private val batchTxtPickerLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -290,7 +297,8 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
             isTv = isTv,
             onPauseResumeClicked = { item ->
                 if (item.state == DownloadTransferManager.TransferState.DOWNLOADING ||
-                    item.state == DownloadTransferManager.TransferState.QUEUED
+                    item.state == DownloadTransferManager.TransferState.QUEUED ||
+                    item.state == DownloadTransferManager.TransferState.CHECKING
                 ) {
                     DownloadTransferManager.pauseTransfer(item.id)
                 } else {
@@ -435,7 +443,8 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         val allList = DownloadTransferManager.getAllTransfers()
         val filtered = allList.filter { item ->
             val statusMatches = when (statusFilterIndex) {
-                1 -> item.state == DownloadTransferManager.TransferState.DOWNLOADING
+                1 -> item.state == DownloadTransferManager.TransferState.DOWNLOADING ||
+                    item.state == DownloadTransferManager.TransferState.CHECKING
                 2 -> item.state == DownloadTransferManager.TransferState.QUEUED ||
                     item.state == DownloadTransferManager.TransferState.SCHEDULED ||
                     item.isConstraintQueued()
@@ -466,13 +475,21 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         recyclerDownloads?.visibility = if (filtered.isEmpty()) View.GONE else View.VISIBLE
 
         val activeCount = allList.count { it.state == DownloadTransferManager.TransferState.DOWNLOADING }
+        val checkingCount = allList.count { it.state == DownloadTransferManager.TransferState.CHECKING }
         val totalSpeed = allList.sumOf { it.speedBytesPerSec }
         txtSubtitle?.text = when {
             allList.isEmpty() -> getString(R.string.download_no_transfers)
+            activeCount > 0 && checkingCount > 0 -> {
+                val speedStr = formatSpeed(totalSpeed)
+                val checkStr = getString(R.string.download_subtitle_checking, checkingCount)
+                if (totalSpeed > 0) "$activeCount downloading • $checkStr • $speedStr"
+                else "$activeCount downloading • $checkStr"
+            }
             activeCount > 0 -> {
                 val speedStr = formatSpeed(totalSpeed)
                 if (totalSpeed > 0) "$activeCount downloading • $speedStr" else "$activeCount downloading"
             }
+            checkingCount > 0 -> getString(R.string.download_subtitle_checking, checkingCount)
             else -> "${allList.size} transfers"
         }
     }
@@ -503,7 +520,7 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
                 if (nameIndex != -1 && cursor.moveToFirst()) cursor.getString(nameIndex) else null
             } ?: "download_${System.currentTimeMillis()}.torrent"
 
-            val torrentDir = File(cacheDir, "torrents").apply { mkdirs() }
+            val torrentDir = File(filesDir, "torrents").apply { mkdirs() }
             val target = File(torrentDir, fileName)
             contentResolver.openInputStream(uri)?.use { input ->
                 target.outputStream().use { output ->
@@ -1472,6 +1489,7 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         val txtEtaPeers = dialogView.findViewById<TextView>(R.id.txtActionEtaPeers)
         val txtSavePath = dialogView.findViewById<TextView>(R.id.txtActionSavePath)
         val btnPauseResume = dialogView.findViewById<MaterialButton>(R.id.btnActionPauseResume)
+        val btnForceRecheck = dialogView.findViewById<MaterialButton>(R.id.btnActionForceRecheck)
         val btnOpenFolder = dialogView.findViewById<MaterialButton>(R.id.btnActionOpenFolder)
         val btnDelete = dialogView.findViewById<MaterialButton>(R.id.btnActionDelete)
         val btnDismiss = dialogView.findViewById<MaterialButton>(R.id.btnActionDismiss)
@@ -1486,6 +1504,7 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
 
         val stateStr = when (item.state) {
             DownloadTransferManager.TransferState.DOWNLOADING -> "${getString(R.string.download_state_downloading)} (${item.progressPercent}%)"
+            DownloadTransferManager.TransferState.CHECKING -> getString(R.string.download_state_checking_percent, item.progressPercent)
             DownloadTransferManager.TransferState.QUEUED -> getString(R.string.download_state_queued)
             DownloadTransferManager.TransferState.SCHEDULED -> getString(R.string.download_state_scheduled)
             DownloadTransferManager.TransferState.PAUSED -> getString(R.string.download_state_paused)
@@ -1503,11 +1522,15 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         val speedText = formatSpeed(item.speedBytesPerSec)
         txtSizeSpeed?.text = if (totalText.isNotEmpty()) "$downloadedText / $totalText • $speedText" else "$downloadedText • $speedText"
 
-        val etaPart = if (item.etaSeconds > 0) "ETA: ${formatEta(item.etaSeconds)}" else "ETA: Calculating..."
-        val peersPart = if (item.type != DownloadTransferManager.TransferType.DIRECT_HTTP) {
-            " • Peers: ${item.connectedPeers} (${item.totalPeers}) • Seeds: ${item.connectedSeeds}"
-        } else ""
-        txtEtaPeers?.text = "$etaPart$peersPart"
+        txtEtaPeers?.text = if (item.state == DownloadTransferManager.TransferState.CHECKING) {
+            getString(R.string.download_state_verifying_hint)
+        } else {
+            val etaPart = if (item.etaSeconds > 0) "ETA: ${formatEta(item.etaSeconds)}" else "ETA: Calculating..."
+            val peersPart = if (item.type != DownloadTransferManager.TransferType.DIRECT_HTTP) {
+                " • Peers: ${item.connectedPeers} (${item.totalPeers}) • Seeds: ${item.connectedSeeds}"
+            } else ""
+            "$etaPart$peersPart"
+        }
         txtSavePath?.text = item.targetFolder.absolutePath
 
         val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
@@ -1516,6 +1539,9 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
             .create()
 
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.setOnDismissListener {
+            if (activeSecondaryDialog === dialog) activeSecondaryDialog = null
+        }
 
         if (item.state == DownloadTransferManager.TransferState.COMPLETED) {
             btnPauseResume?.text = getString(R.string.download_action_details)
@@ -1538,7 +1564,8 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
             }
             btnPauseResume?.setOnClickListener {
                 if (item.state == DownloadTransferManager.TransferState.DOWNLOADING ||
-                    item.state == DownloadTransferManager.TransferState.QUEUED
+                    item.state == DownloadTransferManager.TransferState.QUEUED ||
+                    item.state == DownloadTransferManager.TransferState.CHECKING
                 ) {
                     DownloadTransferManager.pauseTransfer(item.id)
                     dialog.dismiss()
@@ -1551,6 +1578,22 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
                         showTorrentUnavailableDialog()
                     }
                 }
+            }
+        }
+
+        btnForceRecheck?.visibility = if (item.state == DownloadTransferManager.TransferState.CHECKING) {
+            View.GONE
+        } else {
+            View.VISIBLE
+        }
+        btnForceRecheck?.setOnClickListener {
+            dialog.dismiss()
+            if (item.type != DownloadTransferManager.TransferType.DIRECT_HTTP &&
+                !TorrentEngineAvailability.isAvailable()
+            ) {
+                showTorrentUnavailableDialog()
+            } else {
+                DownloadTransferManager.forceRecheckTransfer(this, item.id)
             }
         }
 
@@ -1594,6 +1637,8 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
             dialog.dismiss()
         }
 
+        activeSecondaryDialog?.takeIf { it.isShowing }?.dismiss()
+        activeSecondaryDialog = dialog
         dialog.show()
 
         if (isTv) {
@@ -2039,8 +2084,17 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         val txtStatus = view.findViewById<TextView>(R.id.txtDetailsStatus)
         val segProgress = view.findViewById<SegmentedProgressView>(R.id.segmentedProgressDetails)
         val txtTelemetry = view.findViewById<TextView>(R.id.txtDetailsTelemetry)
+        activeSecondaryDialog?.takeIf { it.isShowing }?.dismiss()
+
         val txtSegHeader = view.findViewById<TextView>(R.id.txtDetailsSegmentsHeader)
         val txtSegList = view.findViewById<TextView>(R.id.txtDetailsSegmentsList)
+        val btnForceRecheck = view.findViewById<MaterialButton>(R.id.btnDetailsForceRecheck)
+        val btnRefreshUrl = view.findViewById<View>(R.id.btnDetailsRefreshUrl)
+        val btnChecksum = view.findViewById<View>(R.id.btnDetailsChecksum)
+        val mismatchBanner = view.findViewById<View>(R.id.txtValidatorMismatchBanner)
+        val btnRestartZero = view.findViewById<MaterialButton>(R.id.btnDetailsRestartZero)
+        val txtErrorHistory = view.findViewById<TextView>(R.id.txtDetailsErrorHistory)
+        val btnCancel = view.findViewById<View>(R.id.btnCancel)
 
         activeDetailsItemId = item.id
         activeDetailsStatus = txtStatus
@@ -2048,6 +2102,13 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         activeDetailsTelemetry = txtTelemetry
         activeDetailsSegmentsHeader = txtSegHeader
         activeDetailsSegmentsList = txtSegList
+        activeDetailsForceRecheck = btnForceRecheck
+        activeDetailsRefreshUrl = btnRefreshUrl
+        activeDetailsChecksum = btnChecksum
+        activeDetailsMismatchBanner = mismatchBanner
+        activeDetailsRestartZero = btnRestartZero
+        activeDetailsErrorHistory = txtErrorHistory
+        activeDetailsCancel = btnCancel
 
         view.findViewById<TextView>(R.id.txtDetailsTitle)?.text = item.title
         updateLiveDetailsUi(item)
@@ -2066,13 +2127,6 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
 
         view.findViewById<TextView>(R.id.txtDetailsPath)?.text =
             File(item.targetFolder, item.title).absolutePath
-
-        val mismatchBanner = view.findViewById<View>(R.id.txtValidatorMismatchBanner)
-        val btnRestartZero = view.findViewById<MaterialButton>(R.id.btnDetailsRestartZero)
-        if (item.isValidatorMismatch) {
-            mismatchBanner?.visibility = View.VISIBLE
-            btnRestartZero?.visibility = View.VISIBLE
-        }
 
         val priorities = listOf(
             DownloadTransferManager.TransferPriority.HIGH,
@@ -2095,42 +2149,29 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
             editSpeedKb?.setText((item.speedLimitBytesPerSec / 1024L).toString())
         }
 
-        view.findViewById<TextView>(R.id.txtDetailsSegmentsHeader)?.text =
-            getString(R.string.download_details_segments, item.segments.size)
-        view.findViewById<TextView>(R.id.txtDetailsSegmentsList)?.text = if (item.segments.isEmpty()) {
-            "—"
-        } else {
-            item.segments.joinToString("\n") { seg ->
-                val pct = (seg.progressFraction * 100f).toInt()
-                "#${seg.index + 1}: $pct% (${formatBytes(seg.downloadedBytes)}) [${seg.status.name}]"
-            }
-        }
-
-        view.findViewById<TextView>(R.id.txtDetailsErrorHistory)?.text = if (item.errorHistory.isEmpty()) {
-            getString(R.string.download_details_no_errors)
-        } else {
-            item.errorHistory.joinToString("\n")
-        }
-
         val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
             .setView(view)
             .create()
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
-        val btnRefreshUrl = view.findViewById<View>(R.id.btnDetailsRefreshUrl)
-        btnRefreshUrl?.visibility = if (item.type == DownloadTransferManager.TransferType.DIRECT_HTTP &&
-            item.state != DownloadTransferManager.TransferState.COMPLETED
-        ) View.VISIBLE else View.GONE
         btnRefreshUrl?.setOnClickListener {
             dialog.dismiss()
             showRefreshUrlDialog(item)
         }
 
-        val btnChecksum = view.findViewById<View>(R.id.btnDetailsChecksum)
-        btnChecksum?.visibility = if (item.state == DownloadTransferManager.TransferState.COMPLETED) View.VISIBLE else View.GONE
         btnChecksum?.setOnClickListener {
             dialog.dismiss()
             showChecksumDialog(item)
+        }
+
+        btnForceRecheck?.setOnClickListener {
+            if (item.type != DownloadTransferManager.TransferType.DIRECT_HTTP &&
+                !TorrentEngineAvailability.isAvailable()
+            ) {
+                showTorrentUnavailableDialog()
+            } else {
+                DownloadTransferManager.forceRecheckTransfer(this, item.id)
+            }
         }
 
         btnRestartZero?.setOnClickListener {
@@ -2148,13 +2189,14 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
             dialog.dismiss()
         }
 
-        view.findViewById<View>(R.id.btnCancel)?.setOnClickListener { dialog.dismiss() }
+        btnCancel?.setOnClickListener { dialog.dismiss() }
         dialog.setOnDismissListener {
-            if (activeSecondaryDialog === dialog) activeSecondaryDialog = null
-            if (activeDetailsItemId == item.id) clearActiveDetailsRefs()
+            if (activeSecondaryDialog === dialog) {
+                activeSecondaryDialog = null
+                if (activeDetailsItemId == item.id) clearActiveDetailsRefs()
+            }
         }
 
-        activeSecondaryDialog?.takeIf { it.isShowing }?.dismiss()
         activeSecondaryDialog = dialog
         dialog.show()
         if (isTv) {
@@ -2317,14 +2359,57 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
     }
 
     private fun updateLiveDetailsUi(item: DownloadTransferManager.TransferItem) {
-        activeDetailsStatus?.text = "${item.state.name} • ${item.progressPercent}%"
-        activeDetailsProgress?.setProgressState(item.segments, item.totalBytes, item.progressPercent)
+        val stateLabel = when (item.state) {
+            DownloadTransferManager.TransferState.DOWNLOADING -> getString(R.string.download_state_downloading)
+            DownloadTransferManager.TransferState.CHECKING -> getString(R.string.download_state_checking)
+            DownloadTransferManager.TransferState.QUEUED -> getString(R.string.download_state_queued)
+            DownloadTransferManager.TransferState.SCHEDULED -> getString(R.string.download_state_scheduled)
+            DownloadTransferManager.TransferState.PAUSED -> getString(R.string.download_state_paused)
+            DownloadTransferManager.TransferState.QUEUED_WIFI -> getString(R.string.download_state_waiting_wifi)
+            DownloadTransferManager.TransferState.QUEUED_CHARGING -> getString(R.string.download_state_waiting_charging)
+            DownloadTransferManager.TransferState.QUEUED_BATTERY -> getString(R.string.download_state_waiting_battery)
+            DownloadTransferManager.TransferState.QUEUED_ROAMING -> getString(R.string.download_state_waiting_roaming)
+            DownloadTransferManager.TransferState.COMPLETED -> getString(R.string.download_state_completed)
+            DownloadTransferManager.TransferState.ERROR -> getString(R.string.download_state_error)
+        }
+        activeDetailsStatus?.text = if (item.state == DownloadTransferManager.TransferState.CHECKING) {
+            getString(R.string.download_state_checking_percent, item.progressPercent)
+        } else {
+            "$stateLabel • ${item.progressPercent}%"
+        }
+
+        val isChecking = item.state == DownloadTransferManager.TransferState.CHECKING
+        if (isChecking && activeDetailsForceRecheck?.hasFocus() == true) {
+            activeDetailsCancel?.requestFocus()
+        }
+        activeDetailsForceRecheck?.visibility = if (isChecking) View.GONE else View.VISIBLE
+        activeDetailsRefreshUrl?.visibility = if (item.type == DownloadTransferManager.TransferType.DIRECT_HTTP &&
+            item.state != DownloadTransferManager.TransferState.COMPLETED
+        ) View.VISIBLE else View.GONE
+        activeDetailsChecksum?.visibility = if (item.state == DownloadTransferManager.TransferState.COMPLETED) {
+            View.VISIBLE
+        } else {
+            View.GONE
+        }
+        activeDetailsMismatchBanner?.visibility = if (item.isValidatorMismatch) View.VISIBLE else View.GONE
+        activeDetailsRestartZero?.visibility = if (item.isValidatorMismatch) View.VISIBLE else View.GONE
+
+        activeDetailsProgress?.setProgressState(
+            if (isChecking) emptyList() else item.segments,
+            item.totalBytes,
+            item.progressPercent
+        )
         val downloadedStr = formatBytes(item.downloadedBytes)
         val totalStr = if (item.totalBytes > 0L) formatBytes(item.totalBytes) else "—"
         val speedStr = formatSpeed(item.speedBytesPerSec)
         val etaStr = if (item.etaSeconds > 0L) formatEta(item.etaSeconds) else "--"
-        activeDetailsTelemetry?.text =
-            "$downloadedStr / $totalStr\n$speedStr • ETA: $etaStr • ${getString(R.string.download_connections_badge, item.activeConnections)}"
+        activeDetailsTelemetry?.text = when {
+            isChecking -> "$downloadedStr / $totalStr\n${getString(R.string.download_state_verifying_hint)}"
+            item.type == DownloadTransferManager.TransferType.DIRECT_HTTP ->
+                "$downloadedStr / $totalStr\n$speedStr • ETA: $etaStr • ${getString(R.string.download_connections_badge, item.activeConnections)}"
+            else ->
+                "$downloadedStr / $totalStr\n$speedStr • ETA: $etaStr • Peers: ${item.connectedPeers} • Seeds: ${item.connectedSeeds}"
+        }
         activeDetailsSegmentsHeader?.text = getString(R.string.download_details_segments, item.segments.size)
         activeDetailsSegmentsList?.text = if (item.segments.isEmpty()) {
             "—"
@@ -2333,6 +2418,11 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
                 val pct = (seg.progressFraction * 100f).toInt()
                 "#${seg.index + 1}: $pct% (${formatBytes(seg.downloadedBytes)}) [${seg.status.name}]"
             }
+        }
+        activeDetailsErrorHistory?.text = if (item.errorHistory.isEmpty()) {
+            getString(R.string.download_details_no_errors)
+        } else {
+            item.errorHistory.joinToString("\n")
         }
     }
 
@@ -2343,6 +2433,13 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         activeDetailsTelemetry = null
         activeDetailsSegmentsHeader = null
         activeDetailsSegmentsList = null
+        activeDetailsForceRecheck = null
+        activeDetailsRefreshUrl = null
+        activeDetailsChecksum = null
+        activeDetailsMismatchBanner = null
+        activeDetailsRestartZero = null
+        activeDetailsErrorHistory = null
+        activeDetailsCancel = null
     }
 
     private fun setupUfmSpinner(spinner: Spinner, items: List<String>) {

@@ -44,7 +44,8 @@ data class DownloadEntity(
     val errorHistoryJson: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
-    val completedAt: Long? = null
+    val completedAt: Long? = null,
+    val torrentFilePriorities: String? = null
 )
 
 /**

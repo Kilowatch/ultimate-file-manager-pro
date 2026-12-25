@@ -134,6 +134,28 @@
         app:iconGravity="textStart"
         android:layout_marginBottom="8dp" />
 
+    <!-- Force Recheck Button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnActionForceRecheck"
+        style="@style/Widget.Material3Expressive.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:text="@string/download_action_force_recheck"
+        android:textColor="@color/mobile_text_primary"
+        android:textSize="13.5sp"
+        android:fontFamily="sans-serif-bold"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        app:cornerRadius="12dp"
+        app:backgroundTint="@color/mobile_glass_card"
+        app:strokeWidth="1dp"
+        app:strokeColor="@color/mobile_glass_stroke"
+        app:icon="@drawable/ic_refresh"
+        app:iconSize="18dp"
+        app:iconTint="?attr/colorPrimary"
+        app:iconGravity="textStart"
+        android:layout_marginBottom="8dp" />
+
     <!-- Open Folder Button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnActionOpenFolder"

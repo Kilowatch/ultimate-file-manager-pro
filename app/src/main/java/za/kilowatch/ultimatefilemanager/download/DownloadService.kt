@@ -78,6 +78,7 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
             ACTION_CANCEL_ALL -> {
                 val activeOrQueued = DownloadTransferManager.getAllTransfers().filter {
                     it.state == DownloadTransferManager.TransferState.DOWNLOADING ||
+                        it.state == DownloadTransferManager.TransferState.CHECKING ||
                         it.state == DownloadTransferManager.TransferState.QUEUED
                 }
                 for (item in activeOrQueued) {
@@ -112,6 +113,28 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
         DownloadTransferManager.onServiceTimeout()
         showTimeoutNotification()
         stopSelf()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        @Suppress("DEPRECATION")
+        val isCritical = level == TRIM_MEMORY_RUNNING_CRITICAL
+        if (level >= TRIM_MEMORY_BACKGROUND || isCritical) {
+            Log.w(TAG, "onTrimMemory(level=$level) — flushing active download progress to database")
+            DownloadTransferManager.flushProgressToDatabase()
+        }
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        Log.w(TAG, "onLowMemory — flushing active download progress to database")
+        DownloadTransferManager.flushProgressToDatabase()
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        Log.i(TAG, "onTaskRemoved — flushing active download progress to database")
+        DownloadTransferManager.flushProgressToDatabase()
+        super.onTaskRemoved(rootIntent)
     }
 
     override fun onDestroy() {
@@ -190,7 +213,8 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
 
     private fun hasActiveDownloads(): Boolean =
         DownloadTransferManager.getAllTransfers().any {
-            it.state == DownloadTransferManager.TransferState.DOWNLOADING
+            it.state == DownloadTransferManager.TransferState.DOWNLOADING ||
+                it.state == DownloadTransferManager.TransferState.CHECKING
         }
 
     private fun cancelPendingStop() {
@@ -325,7 +349,10 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
 
     private fun buildNotification(): Notification {
         val transfers = DownloadTransferManager.getAllTransfers()
-        val activeTransfers = transfers.filter { it.state == DownloadTransferManager.TransferState.DOWNLOADING }
+        val activeTransfers = transfers.filter {
+            it.state == DownloadTransferManager.TransferState.DOWNLOADING ||
+                it.state == DownloadTransferManager.TransferState.CHECKING
+        }
         val queuedCount = transfers.count { it.state == DownloadTransferManager.TransferState.QUEUED }
 
         val totalSpeed = activeTransfers.sumOf { it.speedBytesPerSec }
@@ -341,10 +368,17 @@ class DownloadService : Service(), DownloadTransferManager.TransferUpdateListene
             activeTransfers.map { it.progressPercent }.average().toInt()
         } else 0
 
-        val contentText = if (queuedCount > 0) {
-            "$speedStr • $avgProgress% • ${getString(R.string.download_notif_queued_suffix, queuedCount)}"
+        val allChecking = activeTransfers.isNotEmpty() &&
+            activeTransfers.all { it.state == DownloadTransferManager.TransferState.CHECKING }
+        val baseStatus = if (allChecking) {
+            getString(R.string.download_state_checking_percent, avgProgress)
         } else {
             "$speedStr • $avgProgress%"
+        }
+        val contentText = if (queuedCount > 0) {
+            "$baseStatus • ${getString(R.string.download_notif_queued_suffix, queuedCount)}"
+        } else {
+            baseStatus
         }
 
         val contentIntent = PendingIntent.getActivity(

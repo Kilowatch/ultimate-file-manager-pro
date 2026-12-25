@@ -20141,6 +20141,9 @@ URLを更新
     <string name="download_action_verify_checksum">
 チェックサムの検証
 </string>
+    <string name="download_action_force_recheck">
+強制再チェック
+</string>
     <string name="download_action_move_top">
 先頭へ移動
 </string>
@@ -20234,6 +20237,33 @@ Wi-Fiを待っています
 </string>
     <string name="download_state_waiting_roaming">
 一時停止中: ローミング中
+</string>
+    <string name="download_state_checking">
+チェック中…
+</string>
+    <string name="download_state_checking_percent">
+確認中… %1$d%%
+</string>
+    <string name="download_state_verifying_hint">
+ダウンロードしたデータを確認しています…
+</string>
+    <string name="download_error_torrent_metadata_missing">
+Torrent メタデータ ファイルがありません。再開するには、トレント ファイルまたはマグネット リンクを再度追加します。
+</string>
+    <string name="download_error_target_folder_unavailable">
+ダウンロード フォルダーが利用できないか、書き込み可能ではありません。
+</string>
+    <string name="download_error_magnet_reattach_failed">
+マグネットのダウンロードの再接続に失敗しました。
+</string>
+    <string name="download_error_recheck_failed">
+ダウンロードしたファイルの検証に失敗しました。
+</string>
+    <string name="download_error_finalize_failed">
+検証済みのダウンロード ファイルをファイナライズできませんでした。
+</string>
+    <string name="download_subtitle_checking">
+%1$d チェック中
 </string>
     <string name="download_priority_label">
 優先度

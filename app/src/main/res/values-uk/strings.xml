@@ -20140,6 +20140,9 @@ https://example.com/archive.tar.gz
     <string name="download_action_verify_checksum">
 Перевірте контрольну суму
 </string>
+    <string name="download_action_force_recheck">
+Примусова повторна перевірка
+</string>
     <string name="download_action_move_top">
 Перейти вгору
 </string>
@@ -20233,6 +20236,33 @@ https://example.com/archive.tar.gz
 </string>
     <string name="download_state_waiting_roaming">
 Призупинено: роумінг
+</string>
+    <string name="download_state_checking">
+Перевірка…
+</string>
+    <string name="download_state_checking_percent">
+Перевірка… %1$d%%
+</string>
+    <string name="download_state_verifying_hint">
+Перевірка завантажених даних…
+</string>
+    <string name="download_error_torrent_metadata_missing">
+Файл метаданих торрента відсутній. Повторно додайте торрент-файл або магнітне посилання, щоб продовжити.
+</string>
+    <string name="download_error_target_folder_unavailable">
+Папка завантажень недоступна або неможлива для запису.
+</string>
+    <string name="download_error_magnet_reattach_failed">
+Не вдалося повторно приєднати магнітне завантаження.
+</string>
+    <string name="download_error_recheck_failed">
+Не вдалося перевірити завантажений файл.
+</string>
+    <string name="download_error_finalize_failed">
+Не вдалося завершити перевірений файл завантаження.
+</string>
+    <string name="download_subtitle_checking">
+%1$d перевіряється
 </string>
     <string name="download_priority_label">
 Пріоритет

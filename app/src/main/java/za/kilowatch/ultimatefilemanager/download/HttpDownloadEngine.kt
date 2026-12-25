@@ -821,6 +821,7 @@ class HttpDownloadEngine(
             val buffer = ByteArray(BUFFER_SIZE)
             var read: Int
             var lastTickMs = System.currentTimeMillis()
+            var lastCheckpointMs = lastTickMs
             var bytesInWindow = 0L
 
             while (input.read(buffer).also { read = it } != -1) {
@@ -848,6 +849,10 @@ class HttpDownloadEngine(
                     listener?.onHttpProgress(req.id, pct, speed, eta, downloaded, 1, task.snapshotSegments())
                     lastTickMs = now
                     bytesInWindow = 0L
+                }
+                if (now - lastCheckpointMs >= CHECKPOINT_INTERVAL_MS) {
+                    lastCheckpointMs = now
+                    listener?.onHttpSegmentsCheckpoint(req.id, task.snapshotSegments(), singleSegment.downloadedBytes)
                 }
             }
 

@@ -20123,6 +20123,9 @@ URL aktualisieren
     <string name="download_action_verify_checksum">
 Prüfsumme überprüfen
 </string>
+    <string name="download_action_force_recheck">
+Erneute Überprüfung erzwingen
+</string>
     <string name="download_action_move_top">
 Nach oben verschieben
 </string>
@@ -20216,6 +20219,33 @@ Pausiert: Batterie schwach
 </string>
     <string name="download_state_waiting_roaming">
 Angehalten: Roaming
+</string>
+    <string name="download_state_checking">
+Überprüfung…
+</string>
+    <string name="download_state_checking_percent">
+Prüfe... %1$d%%
+</string>
+    <string name="download_state_verifying_hint">
+Heruntergeladene Daten werden überprüft…
+</string>
+    <string name="download_error_torrent_metadata_missing">
+Die Torrent-Metadatendatei fehlt. Fügen Sie die Torrent-Datei oder den Magnet-Link erneut hinzu, um fortzufahren.
+</string>
+    <string name="download_error_target_folder_unavailable">
+Der Download-Ordner ist nicht verfügbar oder nicht beschreibbar.
+</string>
+    <string name="download_error_magnet_reattach_failed">
+Magnet-Download konnte nicht erneut angehängt werden.
+</string>
+    <string name="download_error_recheck_failed">
+Die heruntergeladene Datei konnte nicht überprüft werden.
+</string>
+    <string name="download_error_finalize_failed">
+Die verifizierte Downloaddatei konnte nicht abgeschlossen werden.
+</string>
+    <string name="download_subtitle_checking">
+%1$d wird überprüft
 </string>
     <string name="download_priority_label">
 Priorität

@@ -20152,6 +20152,9 @@ Actualizar URL
     <string name="download_action_verify_checksum">
 Verificar suma de verificación
 </string>
+    <string name="download_action_force_recheck">
+Forzar nueva verificación
+</string>
     <string name="download_action_move_top">
 Mover hacia arriba
 </string>
@@ -20245,6 +20248,33 @@ En pausa: batería baja
 </string>
     <string name="download_state_waiting_roaming">
 En pausa: itinerancia
+</string>
+    <string name="download_state_checking">
+De cheques…
+</string>
+    <string name="download_state_checking_percent">
+Comprobando… %1$d%%
+</string>
+    <string name="download_state_verifying_hint">
+Verificando datos descargados...
+</string>
+    <string name="download_error_torrent_metadata_missing">
+Falta el archivo de metadatos del torrent. Vuelva a agregar el archivo torrent o el enlace magnético para continuar.
+</string>
+    <string name="download_error_target_folder_unavailable">
+La carpeta de descarga no está disponible o no se puede escribir.
+</string>
+    <string name="download_error_magnet_reattach_failed">
+No se pudo volver a adjuntar la descarga del imán.
+</string>
+    <string name="download_error_recheck_failed">
+No se pudo verificar el archivo descargado.
+</string>
+    <string name="download_error_finalize_failed">
+No se pudo finalizar el archivo de descarga verificado.
+</string>
+    <string name="download_subtitle_checking">
+%1$d comprobando
 </string>
     <string name="download_priority_label">
 Prioridad

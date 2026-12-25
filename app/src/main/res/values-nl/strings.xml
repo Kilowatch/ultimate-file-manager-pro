@@ -19834,6 +19834,9 @@ Ververs URL
     <string name="download_action_verify_checksum">
 Controleer de controlesom
 </string>
+    <string name="download_action_force_recheck">
+Forceer opnieuw controleren
+</string>
     <string name="download_action_move_top">
 Verplaats naar boven
 </string>
@@ -19927,6 +19930,33 @@ Gepauzeerd: batterij bijna leeg
 </string>
     <string name="download_state_waiting_roaming">
 Gepauzeerd: Roaming
+</string>
+    <string name="download_state_checking">
+Controleren…
+</string>
+    <string name="download_state_checking_percent">
+Controleren… %1$d%%
+</string>
+    <string name="download_state_verifying_hint">
+Gedownloade gegevens verifiëren…
+</string>
+    <string name="download_error_torrent_metadata_missing">
+Torrent-metagegevensbestand ontbreekt. Voeg het torrent-bestand of de magneetlink opnieuw toe om door te gaan.
+</string>
+    <string name="download_error_target_folder_unavailable">
+Downloadmap is niet beschikbaar of niet beschrijfbaar.
+</string>
+    <string name="download_error_magnet_reattach_failed">
+Kan de magneetdownload niet opnieuw toevoegen.
+</string>
+    <string name="download_error_recheck_failed">
+Kan het gedownloade bestand niet verifiëren.
+</string>
+    <string name="download_error_finalize_failed">
+Kan het geverifieerde downloadbestand niet voltooien.
+</string>
+    <string name="download_subtitle_checking">
+%1$d controleren
 </string>
     <string name="download_priority_label">
 Prioriteit

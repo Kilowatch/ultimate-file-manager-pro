@@ -202,6 +202,21 @@
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnDetailsForceRecheck"
+        style="@style/Widget.Material3Expressive.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:minHeight="0dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="@string/download_action_force_recheck"
+        app:icon="@drawable/ic_refresh"
+        app:iconSize="18dp"
+        app:iconGravity="textStart"
+        app:cornerRadius="12dp" />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btnDetailsRestartZero"
         style="@style/Widget.Material3Expressive.Button"
         android:layout_width="match_parent"

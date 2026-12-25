@@ -195,6 +195,21 @@
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnDetailsForceRecheck"
+        style="@style/Widget.Material3.Button"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="8dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:focusable="true"
+        android:background="@drawable/selector_tv_button"
+        app:backgroundTint="@null"
+        android:textColor="@color/tv_button_text_selector"
+        android:fontFamily="sans-serif-bold"
+        android:text="@string/download_action_force_recheck" />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btnDetailsRestartZero"
         style="@style/Widget.Material3.Button"
         android:layout_width="match_parent"

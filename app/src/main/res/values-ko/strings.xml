@@ -20140,6 +20140,9 @@ URL 새로고침
     <string name="download_action_verify_checksum">
 체크섬 확인
 </string>
+    <string name="download_action_force_recheck">
+강제 재확인
+</string>
     <string name="download_action_move_top">
 맨 위로 이동
 </string>
@@ -20233,6 +20236,33 @@ Wi-Fi를 기다리는 중
 </string>
     <string name="download_state_waiting_roaming">
 일시중지됨: 로밍
+</string>
+    <string name="download_state_checking">
+확인 중…
+</string>
+    <string name="download_state_checking_percent">
+확인 중… %1$d%%
+</string>
+    <string name="download_state_verifying_hint">
+다운로드한 데이터를 확인하는 중…
+</string>
+    <string name="download_error_torrent_metadata_missing">
+Torrent 메타데이터 파일이 없습니다. 재개하려면 토렌트 파일이나 마그넷 링크를 다시 추가하세요.
+</string>
+    <string name="download_error_target_folder_unavailable">
+다운로드 폴더를 사용할 수 없거나 쓸 수 없습니다.
+</string>
+    <string name="download_error_magnet_reattach_failed">
+마그넷 다운로드를 다시 연결하지 못했습니다.
+</string>
+    <string name="download_error_recheck_failed">
+다운로드한 파일을 확인하지 못했습니다.
+</string>
+    <string name="download_error_finalize_failed">
+확인된 다운로드 파일을 완료하지 못했습니다.
+</string>
+    <string name="download_subtitle_checking">
+%1$d 확인 중
 </string>
     <string name="download_priority_label">
 우선 사항

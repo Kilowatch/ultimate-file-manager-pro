@@ -7108,6 +7108,7 @@
     <string name="download_action_details">Details</string>
     <string name="download_action_refresh_url">Refresh URL</string>
     <string name="download_action_verify_checksum">Verify Checksum</string>
+    <string name="download_action_force_recheck">Force Recheck</string>
     <string name="download_action_move_top">Move to Top</string>
     <string name="download_action_open_file">Open File</string>
     <string name="download_action_reveal_folder">Reveal in Folder</string>
@@ -7140,6 +7141,15 @@
     <string name="download_state_waiting_charging">Waiting for charger</string>
     <string name="download_state_waiting_battery">Paused: Low battery</string>
     <string name="download_state_waiting_roaming">Paused: Roaming</string>
+    <string name="download_state_checking">Checking…</string>
+    <string name="download_state_checking_percent">Checking… %1$d%%</string>
+    <string name="download_state_verifying_hint">Verifying downloaded data…</string>
+    <string name="download_error_torrent_metadata_missing">Torrent metadata file is missing. Re-add the torrent file or magnet link to resume.</string>
+    <string name="download_error_target_folder_unavailable">Download folder is unavailable or not writable.</string>
+    <string name="download_error_magnet_reattach_failed">Failed to re-attach magnet download.</string>
+    <string name="download_error_recheck_failed">Failed to verify downloaded file.</string>
+    <string name="download_error_finalize_failed">Failed to finalize verified download file.</string>
+    <string name="download_subtitle_checking">%1$d checking</string>
     <string name="download_priority_label">Priority</string>
     <string name="download_priority_high">High</string>
     <string name="download_priority_normal">Normal</string>

@@ -20116,6 +20116,9 @@ Actualiser l\'URL
     <string name="download_action_verify_checksum">
 Vérifier la somme de contrôle
 </string>
+    <string name="download_action_force_recheck">
+Forcer une nouvelle vérification
+</string>
     <string name="download_action_move_top">
 Déplacer vers le haut
 </string>
@@ -20209,6 +20212,33 @@ En pause : batterie faible
 </string>
     <string name="download_state_waiting_roaming">
 En pause : itinérance
+</string>
+    <string name="download_state_checking">
+Vérification…
+</string>
+    <string name="download_state_checking_percent">
+Vérification… %1$d%%
+</string>
+    <string name="download_state_verifying_hint">
+Vérification des données téléchargées…
+</string>
+    <string name="download_error_torrent_metadata_missing">
+Le fichier de métadonnées Torrent est manquant. Ajoutez à nouveau le fichier torrent ou le lien magnétique pour reprendre.
+</string>
+    <string name="download_error_target_folder_unavailable">
+Le dossier de téléchargement n\'est pas disponible ou n\'est pas accessible en écriture.
+</string>
+    <string name="download_error_magnet_reattach_failed">
+Échec de la réinstallation du téléchargement de l\'aimant.
+</string>
+    <string name="download_error_recheck_failed">
+Échec de la vérification du fichier téléchargé.
+</string>
+    <string name="download_error_finalize_failed">
+Échec de la finalisation du fichier de téléchargement vérifié.
+</string>
+    <string name="download_subtitle_checking">
+%1$d vérification
 </string>
     <string name="download_priority_label">
 Priorité

@@ -18,6 +18,7 @@ import org.libtorrent4j.alerts.Alert
 import org.libtorrent4j.alerts.AlertType
 import org.libtorrent4j.alerts.ListenFailedAlert
 import org.libtorrent4j.alerts.ListenSucceededAlert
+import org.libtorrent4j.alerts.MetadataFailedAlert
 import org.libtorrent4j.alerts.MetadataReceivedAlert
 import org.libtorrent4j.alerts.PeerBanAlert
 import org.libtorrent4j.alerts.PeerBlockedAlert
@@ -58,6 +59,8 @@ class TorrentEngine(private val context: Context) {
     private val sessionManager = SessionManager(false)
     private val activeHashes = ConcurrentHashMap<String, Sha1Hash>()
     private val finishingHashes = ConcurrentHashMap.newKeySet<String>()
+    private val recheckingHashes = ConcurrentHashMap.newKeySet<String>()
+    private val pausedHashes = ConcurrentHashMap.newKeySet<String>()
     private val sessionLock = Any()
     private val lastReannounceTimes = ConcurrentHashMap<String, Long>()
     private val torrentTrackers = ConcurrentHashMap<String, List<String>>()
@@ -67,6 +70,8 @@ class TorrentEngine(private val context: Context) {
 
     interface TorrentListener {
         fun onTorrentAdded(id: String, name: String, totalBytes: Long)
+        fun onTorrentChecking(id: String, progressPercent: Int)
+        fun onTorrentChecked(id: String, verifiedBytes: Long, totalBytes: Long, isComplete: Boolean)
         fun onTorrentProgress(
             id: String,
             progressPercent: Int,
@@ -242,13 +247,38 @@ class TorrentEngine(private val context: Context) {
                     is TorrentCheckedAlert -> {
                         val handle = alert.handle()
                         if (handle != null && runCatching { handle.isValid }.getOrDefault(false)) {
-                            injectTrackersIfPresent(handle)
-                            runCatching {
-                                handle.unsetFlags(TorrentFlags.PAUSED)
-                                handle.resume()
+                            val id = runCatching { handle.infoHash().toHex() }.getOrNull()
+                            val status = runCatching { handle.status() }.getOrNull()
+                            val verifiedBytes = status?.totalWantedDone() ?: 0L
+                            val totalBytes = status?.totalWanted() ?: 0L
+                            val isComplete = status != null &&
+                                (status.isFinished || status.isSeeding || (totalBytes > 0L && verifiedBytes >= totalBytes))
+
+                            if (id != null) {
+                                recheckingHashes.remove(id)
                             }
-                            val trackerCount = runCatching { handle.trackers().size }.getOrDefault(0)
-                            Log.i(TAG, "TorrentCheckedAlert: hash checked, unpaused ${handle.infoHash().toHex()} (trackers=$trackerCount)")
+                            if (id != null && pausedHashes.contains(id)) {
+                                runCatching { handle.pause() }
+                                listener?.onTorrentChecked(id, verifiedBytes, totalBytes, isComplete = false)
+                                Log.i(TAG, "TorrentCheckedAlert: keeping $id paused (paused during check, verified=$verifiedBytes/$totalBytes)")
+                            } else if (isComplete) {
+                                if (id != null) {
+                                    listener?.onTorrentChecked(id, verifiedBytes, totalBytes, isComplete = true)
+                                }
+                                handleTorrentFinished(handle)
+                            } else {
+                                injectTrackersIfPresent(handle)
+                                runCatching {
+                                    handle.unsetFlags(TorrentFlags.PAUSED)
+                                    handle.resume()
+                                    handle.forceReannounce(0, -1, TorrentHandle.IGNORE_MIN_INTERVAL)
+                                }
+                                if (id != null) {
+                                    listener?.onTorrentChecked(id, verifiedBytes, totalBytes, isComplete = false)
+                                }
+                                val trackerCount = runCatching { handle.trackers().size }.getOrDefault(0)
+                                Log.i(TAG, "TorrentCheckedAlert: hash checked, unpaused ${handle.infoHash().toHex()} (verified=$verifiedBytes/$totalBytes, trackers=$trackerCount)")
+                            }
                         }
                     }
                     is StateChangedAlert -> {
@@ -294,10 +324,28 @@ class TorrentEngine(private val context: Context) {
                             listener?.onTorrentAdded(id, name, total)
                         }
                     }
+                    is MetadataFailedAlert -> {
+                        val handle = alert.handle()
+                        val id = runCatching { handle?.infoHash()?.toHex() }.getOrNull()
+                        val errMsg = alert.message()?.takeIf { it.isNotBlank() }
+                            ?: "Failed to fetch torrent metadata"
+                        Log.e(TAG, "Metadata failed [$id]: $errMsg")
+                        if (id != null) {
+                            recheckingHashes.remove(id)
+                            listener?.onTorrentError(id, errMsg)
+                        }
+                    }
                     is TorrentErrorAlert -> {
                         val handle = alert.handle()
-                        val name = handle?.torrentFile()?.name() ?: handle?.infoHash()?.toHex().orEmpty()
+                        val id = runCatching { handle?.infoHash()?.toHex() }.getOrNull()
+                        val name = handle?.torrentFile()?.name() ?: id.orEmpty()
+                        val errMsg = alert.message()?.takeIf { it.isNotBlank() }
+                            ?: alert.error()?.toString()
                         Log.e(TAG, "Torrent error [$name]: error=${alert.error()} msg=${alert.message()}")
+                        if (id != null && !errMsg.isNullOrBlank()) {
+                            recheckingHashes.remove(id)
+                            listener?.onTorrentError(id, errMsg)
+                        }
                     }
                     is TorrentAlert<*> -> {
                         val handle = alert.handle()
@@ -338,6 +386,8 @@ class TorrentEngine(private val context: Context) {
             return
         }
         activeHashes.remove(id)
+        recheckingHashes.remove(id)
+        pausedHashes.remove(id)
         lastReannounceTimes.remove(id)
         torrentTrackers.remove(id)
         val priorities = torrentFilePriorities.remove(id)
@@ -433,8 +483,10 @@ class TorrentEngine(private val context: Context) {
             }
 
             val flags = TorrentFlags.AUTO_MANAGED.or_(TorrentFlags.UPDATE_SUBSCRIBE)
-            sessionManager.download(effectiveMagnet, saveDir, flags)
             val id = sha1?.toHex() ?: magnetUri.hashCode().toString()
+            finishingHashes.remove(id)
+            pausedHashes.remove(id)
+            sessionManager.download(effectiveMagnet, saveDir, flags)
             if (sha1 != null) {
                 activeHashes[id] = sha1
             }
@@ -454,6 +506,8 @@ class TorrentEngine(private val context: Context) {
             val torrentInfo = TorrentInfo(torrentFile)
             val sha1 = torrentInfo.infoHash()
             val id = sha1.toHex()
+            finishingHashes.remove(id)
+            pausedHashes.remove(id)
 
             if (filePriorities != null) {
                 torrentFilePriorities[id] = filePriorities
@@ -537,26 +591,58 @@ class TorrentEngine(private val context: Context) {
         }
     }
 
+    fun hasActiveHandle(id: String): Boolean {
+        val sha1 = activeHashes[id] ?: runCatching { Sha1Hash.parseHex(id) }.getOrNull() ?: return false
+        val handle = runCatching { sessionManager.find(sha1) }.getOrNull() ?: return false
+        return runCatching { handle.isValid }.getOrDefault(false)
+    }
+
+    fun forceRecheck(id: String): Boolean {
+        val sha1 = activeHashes[id] ?: runCatching { Sha1Hash.parseHex(id) }.getOrNull() ?: return false
+        val handle = runCatching { sessionManager.find(sha1) }.getOrNull() ?: return false
+        if (!runCatching { handle.isValid }.getOrDefault(false)) return false
+        finishingHashes.remove(id)
+        pausedHashes.remove(id)
+        recheckingHashes.add(id)
+        activeHashes[id] = sha1
+        return runCatching {
+            handle.unsetFlags(TorrentFlags.PAUSED)
+            handle.forceRecheck()
+            listener?.onTorrentChecking(id, 0)
+            true
+        }.getOrElse { e ->
+            recheckingHashes.remove(id)
+            Log.w(TAG, "Failed to force recheck torrent $id", e)
+            false
+        }
+    }
+
     fun pause(id: String) {
+        recheckingHashes.remove(id)
+        pausedHashes.add(id)
         val sha1 = activeHashes[id] ?: runCatching { org.libtorrent4j.Sha1Hash.parseHex(id) }.getOrNull()
         if (sha1 != null) {
             runCatching { sessionManager.find(sha1)?.pause() }
         }
     }
 
-    fun resume(id: String) {
+    fun resume(id: String): Boolean {
+        pausedHashes.remove(id)
         val sha1 = activeHashes[id] ?: runCatching { org.libtorrent4j.Sha1Hash.parseHex(id) }.getOrNull()
-        if (sha1 != null) {
-            runCatching {
-                val handle = sessionManager.find(sha1)
-                if (handle != null) {
-                    injectTrackersIfPresent(handle)
-                    handle.unsetFlags(TorrentFlags.PAUSED)
-                    handle.resume()
-                    handle.forceReannounce(0, -1, TorrentHandle.IGNORE_MIN_INTERVAL)
-                }
+            ?: return false
+        return runCatching {
+            val handle = sessionManager.find(sha1)
+            if (handle != null && handle.isValid) {
+                activeHashes[id] = sha1
+                injectTrackersIfPresent(handle)
+                handle.unsetFlags(TorrentFlags.PAUSED)
+                handle.resume()
+                handle.forceReannounce(0, -1, TorrentHandle.IGNORE_MIN_INTERVAL)
+                true
+            } else {
+                false
             }
-        }
+        }.getOrDefault(false)
     }
 
     /**
@@ -582,6 +668,8 @@ class TorrentEngine(private val context: Context) {
 
     fun cancel(id: String, deleteFiles: Boolean = true) {
         finishingHashes.add(id)
+        recheckingHashes.remove(id)
+        pausedHashes.remove(id)
         lastReannounceTimes.remove(id)
         torrentTrackers.remove(id)
         torrentFilePriorities.remove(id)
@@ -648,6 +736,17 @@ class TorrentEngine(private val context: Context) {
 
                 // Re-validate after status() — the handle may have been invalidated during the call
                 if (!handle.isValid || finishingHashes.contains(id)) return@runCatching
+
+                val torrentState = status.state()
+                if (torrentState == org.libtorrent4j.TorrentStatus.State.CHECKING_FILES ||
+                    torrentState == org.libtorrent4j.TorrentStatus.State.CHECKING_RESUME_DATA
+                ) {
+                    val checkProgress = (status.progress() * 100f).toInt().coerceIn(0, 100)
+                    if (!finishingHashes.contains(id)) {
+                        listener?.onTorrentChecking(id, checkProgress)
+                    }
+                    return@runCatching
+                }
 
                 if (status.isFinished || status.isSeeding || status.progress() >= 1.0f) {
                     handleTorrentFinished(handle)

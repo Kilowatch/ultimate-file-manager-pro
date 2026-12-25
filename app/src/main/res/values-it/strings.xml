@@ -20090,6 +20090,9 @@ Aggiorna URL
     <string name="download_action_verify_checksum">
 Verifica il checksum
 </string>
+    <string name="download_action_force_recheck">
+Ricontrollo forzato
+</string>
     <string name="download_action_move_top">
 Sposta in alto
 </string>
@@ -20183,6 +20186,33 @@ In pausa: batteria scarica
 </string>
     <string name="download_state_waiting_roaming">
 In pausa: Roaming
+</string>
+    <string name="download_state_checking">
+Controllo…
+</string>
+    <string name="download_state_checking_percent">
+Controllo… %1$d%%
+</string>
+    <string name="download_state_verifying_hint">
+Verifica dei dati scaricati…
+</string>
+    <string name="download_error_torrent_metadata_missing">
+Manca il file dei metadati del torrent. Aggiungi nuovamente il file torrent o il collegamento magnetico per riprendere.
+</string>
+    <string name="download_error_target_folder_unavailable">
+La cartella di download non è disponibile o non è scrivibile.
+</string>
+    <string name="download_error_magnet_reattach_failed">
+Impossibile ricollegare il download del magnete.
+</string>
+    <string name="download_error_recheck_failed">
+Impossibile verificare il file scaricato.
+</string>
+    <string name="download_error_finalize_failed">
+Impossibile finalizzare il file di download verificato.
+</string>
+    <string name="download_subtitle_checking">
+%1$d controllo
 </string>
     <string name="download_priority_label">
 Priorità

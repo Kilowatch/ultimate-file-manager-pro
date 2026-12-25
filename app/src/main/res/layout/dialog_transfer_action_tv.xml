@@ -122,6 +122,22 @@
         android:focusable="true"
         android:layout_marginBottom="10dp" />
 
+    <!-- Force Recheck Button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnActionForceRecheck"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="@string/download_action_force_recheck"
+        android:textColor="@color/tv_button_text_selector"
+        android:textSize="14sp"
+        android:fontFamily="sans-serif-bold"
+        android:background="@drawable/selector_tv_button"
+        app:backgroundTint="@null"
+        android:focusable="true"
+        android:layout_marginBottom="10dp" />
+
     <!-- Open Download Folder Button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnActionOpenFolder"

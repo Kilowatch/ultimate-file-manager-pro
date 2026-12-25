@@ -20117,6 +20117,9 @@ https://example.com/archive.tar.gz
     <string name="download_action_verify_checksum">
 चेकसम सत्यापित करें
 </string>
+    <string name="download_action_force_recheck">
+बलपूर्वक दोबारा जांचें
+</string>
     <string name="download_action_move_top">
 शीर्ष पर जाएँ
 </string>
@@ -20210,6 +20213,33 @@ KB/s में सीमा (0 = असीमित)
 </string>
     <string name="download_state_waiting_roaming">
 रुका हुआ: घूम रहा है
+</string>
+    <string name="download_state_checking">
+जाँच हो रही है...
+</string>
+    <string name="download_state_checking_percent">
+जाँच हो रही है... %1$d%%
+</string>
+    <string name="download_state_verifying_hint">
+डाउनलोड किया गया डेटा सत्यापित किया जा रहा है...
+</string>
+    <string name="download_error_torrent_metadata_missing">
+टोरेंट मेटाडेटा फ़ाइल गुम है. फिर से शुरू करने के लिए टोरेंट फ़ाइल या मैग्नेट लिंक दोबारा जोड़ें।
+</string>
+    <string name="download_error_target_folder_unavailable">
+डाउनलोड फ़ोल्डर अनुपलब्ध है या लिखने योग्य नहीं है.
+</string>
+    <string name="download_error_magnet_reattach_failed">
+चुंबक डाउनलोड पुनः संलग्न करने में विफल.
+</string>
+    <string name="download_error_recheck_failed">
+डाउनलोड की गई फ़ाइल सत्यापित करने में विफल.
+</string>
+    <string name="download_error_finalize_failed">
+सत्यापित डाउनलोड फ़ाइल को अंतिम रूप देने में विफल।
+</string>
+    <string name="download_subtitle_checking">
+%1$d जाँच कर रहा हूँ
 </string>
     <string name="download_priority_label">
 प्राथमिकता

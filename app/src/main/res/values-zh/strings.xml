@@ -20139,6 +20139,9 @@ https://example.com/archive.tar.gz
     <string name="download_action_verify_checksum">
 验证校验和
 </string>
+    <string name="download_action_force_recheck">
+强制重新检查
+</string>
     <string name="download_action_move_top">
 移至顶部
 </string>
@@ -20232,6 +20235,33 @@ https://example.com/archive.tar.gz
 </string>
     <string name="download_state_waiting_roaming">
 暂停：漫游
+</string>
+    <string name="download_state_checking">
+检查…
+</string>
+    <string name="download_state_checking_percent">
+正在检查... %1$d%%
+</string>
+    <string name="download_state_verifying_hint">
+正在验证下载的数据...
+</string>
+    <string name="download_error_torrent_metadata_missing">
+Torrent 元数据文件丢失。重新添加 torrent 文件或磁力链接以恢复。
+</string>
+    <string name="download_error_target_folder_unavailable">
+下载文件夹不可用或不可写。
+</string>
+    <string name="download_error_magnet_reattach_failed">
+无法重新附加磁力下载。
+</string>
+    <string name="download_error_recheck_failed">
+无法验证下载的文件。
+</string>
+    <string name="download_error_finalize_failed">
+无法完成验证的下载文件。
+</string>
+    <string name="download_subtitle_checking">
+%1$d正在检查
 </string>
     <string name="download_priority_label">
 优先事项

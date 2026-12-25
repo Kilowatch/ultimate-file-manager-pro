@@ -145,6 +145,7 @@ class DownloadTransferAdapter(
             txtTitle?.text = item.title
 
             val useSegmented = item.type == DownloadTransferManager.TransferType.DIRECT_HTTP &&
+                item.state != DownloadTransferManager.TransferState.CHECKING &&
                 item.totalBytes > 0L &&
                 item.segments.isNotEmpty()
 
@@ -174,6 +175,9 @@ class DownloadTransferAdapter(
                 DownloadTransferManager.TransferState.DOWNLOADING -> {
                     if (totalText.isNotEmpty()) "$downloadedText / $totalText • $speedText"
                     else "$downloadedText • $speedText"
+                }
+                DownloadTransferManager.TransferState.CHECKING -> {
+                    ctx.getString(R.string.download_state_checking_percent, item.progressPercent)
                 }
                 DownloadTransferManager.TransferState.QUEUED -> {
                     if (item.errorMessage != null) item.errorMessage!!
@@ -232,6 +236,7 @@ class DownloadTransferAdapter(
                         else connLabel
                     }
                 }
+                DownloadTransferManager.TransferState.CHECKING -> ctx.getString(R.string.download_state_verifying_hint)
                 DownloadTransferManager.TransferState.QUEUED -> ctx.getString(R.string.download_state_queued)
                 DownloadTransferManager.TransferState.SCHEDULED -> ctx.getString(R.string.download_state_scheduled)
                 DownloadTransferManager.TransferState.PAUSED -> ctx.getString(R.string.download_state_paused)
@@ -278,6 +283,9 @@ class DownloadTransferAdapter(
                 View.VISIBLE
             }
             btnPauseResume?.setImageResource(if (showPlayIcon) R.drawable.ic_play else R.drawable.ic_pause)
+            btnPauseResume?.contentDescription = ctx.getString(
+                if (showPlayIcon) R.string.transfer_action_resume else R.string.transfer_action_pause
+            )
         }
 
         private fun formatSize(bytes: Long): String {

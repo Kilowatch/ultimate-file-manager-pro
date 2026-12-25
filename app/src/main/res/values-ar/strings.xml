@@ -20142,6 +20142,9 @@ https://example.com/archive.tar.gz
     <string name="download_action_verify_checksum">
 التحقق من المجموع الاختباري
 </string>
+    <string name="download_action_force_recheck">
+إعادة فحص القوة
+</string>
     <string name="download_action_move_top">
 الانتقال إلى الأعلى
 </string>
@@ -20235,6 +20238,33 @@ https://example.com/archive.tar.gz
 </string>
     <string name="download_state_waiting_roaming">
 متوقف مؤقتًا: التجوال
+</string>
+    <string name="download_state_checking">
+جارٍ التحقق…
+</string>
+    <string name="download_state_checking_percent">
+جارٍ التحقق… %1$d%%
+</string>
+    <string name="download_state_verifying_hint">
+جارٍ التحقق من البيانات التي تم تنزيلها...
+</string>
+    <string name="download_error_torrent_metadata_missing">
+ملف بيانات التعريف تورنت مفقود. أعد إضافة ملف التورنت أو رابط المغناطيس لاستئنافه.
+</string>
+    <string name="download_error_target_folder_unavailable">
+مجلد التنزيل غير متوفر أو غير قابل للكتابة.
+</string>
+    <string name="download_error_magnet_reattach_failed">
+فشل في إعادة إرفاق تنزيل المغناطيس.
+</string>
+    <string name="download_error_recheck_failed">
+فشل التحقق من الملف الذي تم تنزيله.
+</string>
+    <string name="download_error_finalize_failed">
+فشل في إنهاء ملف التنزيل الذي تم التحقق منه.
+</string>
+    <string name="download_subtitle_checking">
+%1$d جاري التحقق
 </string>
     <string name="download_priority_label">
 أولوية

@@ -20140,6 +20140,9 @@ Segarkan URL
     <string name="download_action_verify_checksum">
 Verifikasi Checksum
 </string>
+    <string name="download_action_force_recheck">
+Paksa Periksa Ulang
+</string>
     <string name="download_action_move_top">
 Pindah ke Atas
 </string>
@@ -20233,6 +20236,33 @@ Dijeda: Baterai lemah
 </string>
     <string name="download_state_waiting_roaming">
 Dijeda: Jelajah
+</string>
+    <string name="download_state_checking">
+Memeriksa…
+</string>
+    <string name="download_state_checking_percent">
+Memeriksa… %1$d%%
+</string>
+    <string name="download_state_verifying_hint">
+Memverifikasi data yang diunduh…
+</string>
+    <string name="download_error_torrent_metadata_missing">
+File metadata torrent tidak ada. Tambahkan kembali file torrent atau tautan magnet untuk melanjutkan.
+</string>
+    <string name="download_error_target_folder_unavailable">
+Folder unduhan tidak tersedia atau tidak dapat ditulisi.
+</string>
+    <string name="download_error_magnet_reattach_failed">
+Gagal memasang kembali unduhan magnet.
+</string>
+    <string name="download_error_recheck_failed">
+Gagal memverifikasi file yang diunduh.
+</string>
+    <string name="download_error_finalize_failed">
+Gagal menyelesaikan file unduhan terverifikasi.
+</string>
+    <string name="download_subtitle_checking">
+%1$d memeriksa
 </string>
     <string name="download_priority_label">
 Prioritas

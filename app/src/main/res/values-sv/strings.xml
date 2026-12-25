@@ -20111,6 +20111,9 @@ Uppdatera URL
     <string name="download_action_verify_checksum">
 Verifiera kontrollsumma
 </string>
+    <string name="download_action_force_recheck">
+Tvinga omkontroll
+</string>
     <string name="download_action_move_top">
 Flytta till toppen
 </string>
@@ -20204,6 +20207,33 @@ Pausad: Lågt batteri
 </string>
     <string name="download_state_waiting_roaming">
 Pausad: Roaming
+</string>
+    <string name="download_state_checking">
+Kontroll…
+</string>
+    <string name="download_state_checking_percent">
+Kontrollerar... %1$d%%
+</string>
+    <string name="download_state_verifying_hint">
+Verifierar nedladdad data...
+</string>
+    <string name="download_error_torrent_metadata_missing">
+Torrent-metadatafil saknas. Lägg till torrentfilen eller magnetlänken igen för att fortsätta.
+</string>
+    <string name="download_error_target_folder_unavailable">
+Nedladdningsmappen är inte tillgänglig eller inte skrivbar.
+</string>
+    <string name="download_error_magnet_reattach_failed">
+Det gick inte att återansluta magnetnedladdningen.
+</string>
+    <string name="download_error_recheck_failed">
+Det gick inte att verifiera den nedladdade filen.
+</string>
+    <string name="download_error_finalize_failed">
+Det gick inte att slutföra verifierad nedladdningsfil.
+</string>
+    <string name="download_subtitle_checking">
+%1$d kontrollerar
 </string>
     <string name="download_priority_label">
 Prioritet

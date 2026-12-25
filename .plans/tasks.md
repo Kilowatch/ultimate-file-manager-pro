@@ -1,56 +1,36 @@
-# Task List: Storage Analyzer Contrast Corrections & `.nomedia` Duplicate Exclusion (Issue #106)
+# Task List: Download Manager Resume Recovery & Force Recheck (Issue #105)
+
+## Setup
+- [x] [T001] [P] Add `torrentFilePriorities: String? = null` to `DownloadEntity` (`app/src/main/java/za/kilowatch/ultimatefilemanager/download/db/DownloadEntity.kt`) and add Room `MIGRATION_1_2` (`version = 2`, `ALTER TABLE downloads ADD COLUMN torrentFilePriorities TEXT`) in `DownloadDatabase.kt` — blocking schema update that preserves existing user download history without destructive migration.
+- [x] [T002] Add new English string resources in `app/src/main/res/values/strings.xml` (`download_action_force_recheck`, `download_state_checking`, `download_state_checking_percent`, `download_state_verifying_hint`, `download_error_torrent_metadata_missing`, `download_error_target_folder_unavailable`) and confirm no conflicting overrides exist in `app/src/*/res/`.
 
 ## Foundation
-- [x] [T001] [P] Update `ThemeHelper.kt` (`applyAdaptiveActivityInk` in `tintTransparentSubtree` and `walk`) to skip `MaterialButton`, `Chip`, and non-`CompoundButton` `Button` subclasses so Custom Canvas light wallpapers never overwrite button/FAB/chip text colors — direct root cause of Issue #106's black text.
-- [x] [T002] [P] Update `app/src/main/res/values-night-v31/themes.xml` to add missing `colorOnPrimary` and `colorOnPrimaryContainer` (`@color/ufm_on_primary`) inside `Theme.UltimateFileManager`, restoring parity with `values-night/themes.xml`.
-- [x] [T003] [P] Update `app/src/main/res/drawable/bg_tv_reindex_option_card.xml` to add the missing 3-state `state_selected="true"` / `state_checked="true"` item (`?attr/ufmFocusAccentSurface` fill + 2dp `?attr/ufmFocusAccent` stroke) matching `selector_tv_button.xml`.
-- [x] [T004] Create `app/src/main/res/layout/item_drive_spinner_tv.xml` using `@drawable/selector_tv_button_yellow`, `@color/selector_tv_button_text_yellow`, and `@color/selector_tv_icon_tint_yellow` with `duplicateParentState="true"` for TV drive picker dropdown rows.
+- [x] [T003] [P] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/download/HttpTransferRechecker.kt` (pure Kotlin, zero `android.util.Log` imports) implementing on-disk `targetFile` / `.ufmpart` inspection, sparse `SegmentSplitter.SegmentState` reconciliation, streaming checksum verification via `DownloadChecksumVerifier`, cancellation via `AtomicBoolean`, and sealed `RecheckOutcome`.
+- [x] [T004] [P] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/download/TorrentEngine.kt` to add `hasActiveHandle(id)`, `forceRecheck(id)`, `TorrentListener.onTorrentChecking(id, progressPercent)` and `onTorrentChecked(id, verifiedBytes, totalBytes, isComplete)`, report `CHECKING_FILES` / `CHECKING_RESUME_DATA` in `updateProgress()`, handle 100%-valid `TorrentCheckedAlert` via `handleTorrentFinished` (preserving zero-seeding), and save `fetchMagnetMetadata` `.torrent` files in persistent `filesDir/torrents`.
+- [x] [T005] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/download/HttpDownloadEngine.kt` so `runSingleStreamFallback` emits periodic `onHttpSegmentsCheckpoint` callbacks every `CHECKPOINT_INTERVAL_MS` (1.5s) to prevent progress loss on low-RAM kills.
 
-## Feature Implementation — Mobile & Shared Contrast Fixes
-- [x] [T005] [P] Update `DuplicateCleanerUiHelper.kt` (`bindFilterBar` and `applyTvActionButtonStyle`):
-  - Resolve `?attr/colorOnPrimary` (with luminance contrast fallback) instead of hardcoded `Color.WHITE` for active mobile Detection and Min Size chips.
-  - Set `btn.iconTint` to `@color/tv_button_text_selector` (or `@color/selector_tv_danger_button_text` when `danger = true`) inside `applyTvActionButtonStyle` so TV action button icons invert properly on yellow focus.
-- [x] [T006] Update `app/src/main/res/layout/fragment_analyzer_list.xml`:
-  - Replace hardcoded `@android:color/white` with `?attr/colorOnPrimary` on `btnResetDupFilter` and `btnSelectAllDuplicates` (text and `iconTint`).
-  - Add `android:clipChildren="false"` and `android:clipToPadding="false"` (with vertical padding) to both filter `HorizontalScrollView`s so TV `-6dp` focus glow is not clipped.
-- [x] [T007] Update `app/src/main/res/layout/sheet_duplicate_safety.xml`, `dialog_duplicate_strategy.xml`, and `dialog_duplicate_completion.xml`:
-  - Fix `btnDeleteAnyway` in `sheet_duplicate_safety.xml` to use high-contrast `@color/white` text (instead of inheriting dark `?attr/colorOnPrimary` on red `?attr/ufmStatusError` in Dark themes).
-  - Replace hardcoded `@android:color/white` with `?attr/colorOnPrimary` on `btnConfirmStrategy` and `btnCompletionDone`.
-- [x] [T008] Update `app/src/main/res/layout/activity_folder_duplicate_finder.xml` and `FolderDuplicateFinderActivity.kt`:
-  - Replace hardcoded `@android:color/white` with `?attr/colorOnPrimary` on `btnResetDupFilter` and `btnSelectAllDuplicates` (text + `iconTint`).
-  - Update `FolderDuplicateFinderActivity.kt` active scope toggle buttons (`btnScopeThisFolder` / `btnScopeAcrossStorage`) to use resolved `?attr/colorOnPrimary` instead of hardcoded `@color/white` on mobile.
-
-## Feature Implementation — Android TV 3-State Compliance
-- [x] [T009] [P] Update `app/src/main/res/layout/activity_storage_analyzer_tv.xml` and `StorageAnalyzerActivity.kt`:
-  - Fix `tabLayout` 3-state text color (`@color/tv_button_text_selector` via `tabTextColors`) and remove the brittle `OnFocusChangeListener` text-color override in `setupTvFocus()`.
-  - Update `fabDeleteDuplicates` in `activity_storage_analyzer_tv.xml` to use danger/frosted TV styling (`selector_tv_button_danger` + `selector_tv_danger_button_text`) with `focusableInTouchMode="false"`, and ensure mobile `fabDeleteDuplicates` uses contrast-checked ink for `?attr/ufmDenied` across all themes/Colorblind palettes.
-  - Update TV `dispatchKeyEvent` (`KEYCODE_DPAD_DOWN` from `tabLayout`) so `TAB_DUPLICATES` routes focus into `layoutDuplicateFilters` / `layoutDuplicateControls` before `recyclerAnalyzerList`.
-  - Inflate `R.layout.item_drive_spinner_tv` in the drive spinner adapter when `isTv == true`.
-  - Fix `OverviewTabFragment.bindReport()` so TV category icons use a 2-state `ColorStateList` (`state_focused` -> `ufmFocusFillText`, default -> `focusAccent`) instead of overwriting `selector_tv_storage_category_icon_tint` with a single static color.
-- [x] [T010] Update TV layouts `fragment_analyzer_overview_tv.xml`, `dialog_duplicate_strategy_tv.xml`, `dialog_duplicate_completion_tv.xml`, and `sheet_duplicate_safety_tv.xml`:
-  - Give `layoutUsageSummary` in `fragment_analyzer_overview_tv.xml` `@drawable/selector_tv_storage_category_bg` + state-list text colors with `duplicateParentState="true"`.
-  - Add `android:duplicateParentState="true"` on inner `FrameLayout`/`LinearLayout` wrappers inside the three strategy cards in `dialog_duplicate_strategy_tv.xml`, style `checkRememberStrategy` with TV focus selector + `tv_button_text_selector`, and fix hero icon tint (`@color/tv_icon_tint`) in both `dialog_duplicate_strategy_tv.xml` and `dialog_duplicate_completion_tv.xml`.
-  - Update `btnCancel` in `sheet_duplicate_safety_tv.xml` to use `android:textColor="@color/tv_button_text_selector"` and `android:focusable="true"`.
-- [x] [T011] Update `AnalyzerDuplicateAdapter.kt`, `AnalyzerJunkOldAdapter.kt`, and `AnalyzerRecommendationAdapter.kt` for TV readability:
-  - Apply 2-state focused `ColorStateList` (`state_focused` -> `?attr/ufmFocusFillText`, default -> badge/risk color) on TV duplicate badges (`txtDupPreservedBadge`, `txtDupLocationBadge`) and TV recommendation risk badge (`txtRisk`).
-  - Use `@color/tv_text_secondary` for section headers in `AnalyzerJunkOldAdapter.kt` when `isTv == true`.
-
-## Feature Implementation — Unconditional `.nomedia` Duplicate Exclusion
-- [x] [T012] [P] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/FileIndexDao.kt` to add `AND LOWER(filename) != '.nomedia'` to all duplicate & image-candidate queries (`getDuplicates`, `getDuplicateGroups`, `getFilesForHash`, `getFilesForHashes`, `getDuplicateGroupsForFolder` outer + inner subquery, `getFilesForHashesInFolder`, `getSizeNameDuplicateCandidates` outer + inner subquery, `getImageFilesForStorage`, `getImageFilesInFolder`).
-- [x] [T013] [P] Update `StorageAnalyzerEngine.kt` and `PerceptualImageHasher.kt`:
-  - Add pure-Kotlin `StorageAnalyzerEngine.isNomediaFileName(filename: String)` and `StorageAnalyzerEngine.isExcludedDuplicateFile(file: FileIndex)` helpers (with path basename fallback, zero `android.util.Log` calls) and pure-Kotlin grouping helper for unit testing.
-  - Filter out excluded `.nomedia` files before grouping/hashing in `buildSizeAndNameGroups`, `buildPerceptualImageGroups`, `buildDuplicateGroups`, and `buildDuplicateGroupsForFolder`.
-  - Guard `PerceptualImageHasher.isSupportedImage(filename, mimeType)` to return `false` for `.nomedia` (case-insensitive).
-- [x] [T014] Add plain JVM JUnit 4 unit tests in `app/src/test/java/za/kilowatch/ultimatefilemanager/storage/DuplicateEnhancementsTest.kt` covering `.nomedia` exclusion (case variations `.nomedia`/`.NOMEDIA`/`.NoMedia`, 0-byte vs. 84-byte files, non-`.nomedia` dot-files like `.info` still detected, `PerceptualImageHasher.isSupportedImage(".nomedia", "image/jpeg") == false`, and all-`.nomedia` input returning empty list), and confirm the assertions catch the unfixed behavior before passing green.
+## Feature Implementation
+- [x] [T006] [P] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadTransferManager.kt` to:
+  - Add `TransferState.CHECKING` (sort rank `5`) and `torrentFilePriorities` mapping in `TransferItem` / `toEntity()` / `hydrateFromDatabaseAsync()`.
+  - Copy `.torrent` files into persistent `filesDir/torrents/<id>.torrent` on add and clean them up only in `removeTransfer` (retained on `COMPLETED` so Force Recheck works on completed torrents).
+  - Throttle-persist torrent `downloadedBytes`/`totalBytes` in `onTorrentProgress` (≥ 2s or ≥ 1 MB delta) and add `flushProgressToDatabase()` for low-memory flushes.
+  - Restore both `DOWNLOADING` and `CHECKING` as `PAUSED` during `hydrateFromDatabaseAsync()`, preserving `downloadedBytes`/`segments`, and apply `isAutoResumeOnOpen` to both HTTP and Torrents (when available).
+  - Add `resumeOrReattachTorrent(context, item, isForceRecheck)` and wire it into `resumeTransfer`, `resumeAll`, `applyScheduleWindowStart`, and `handleConstraintChange`, surfacing `download_error_torrent_metadata_missing` if a legacy `.torrent` file is gone.
+  - Implement idempotent, cancellable `forceRecheckTransfer(context, id)` for both BitTorrent/Magnet and Direct HTTP/HTTPS (using `HttpTransferRechecker` on a bounded background executor), clean Pause/Delete cancellation during `CHECKING`, and keep `DownloadService` alive while `CHECKING`.
+- [x] [T007] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadService.kt` to override `onTrimMemory`, `onLowMemory`, and `onTaskRemoved` calling `DownloadTransferManager.flushProgressToDatabase()`, and include `TransferState.CHECKING` in active-transfer checks and foreground notification summaries.
+- [x] [T008] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadTransferAdapter.kt` to render `TransferState.CHECKING` (`Checking… <N>%`, determinate progress bar, verifying hint, pause button to cancel recheck).
+- [x] [T009] Update Mobile and Android TV dialog layouts (`dialog_transfer_action.xml`, `dialog_transfer_action_tv.xml`, `dialog_download_details.xml`, `dialog_download_details_tv.xml`) to add `btnActionForceRecheck` and `btnDetailsForceRecheck` following UFMStandard glass styling and Android TV Focused (yellow/Colorblind Palette + dark text), Selected/Checked, and Unfocused (frosted glass + bright white text) standards.
+- [x] [T010] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/download/DownloadManagerActivity.kt` to wire `btnActionForceRecheck` (dismissing Action dialog on click) and `btnDetailsForceRecheck` (keeping Details dialog open with live `Checking… <N>%` progress), allow Force Recheck on all states except `CHECKING` (including `COMPLETED`), handle Pause during `CHECKING`, include `CHECKING` under the Active filter, and store picked `.torrent` URIs in `filesDir/torrents`.
+- [x] [T011] [P] Create `app/src/test/java/za/kilowatch/ultimatefilemanager/download/HttpTransferRecheckerTest.kt` (plain JUnit 4) covering complete files, SHA-256/MD5 checksum match & mismatch, sparse `.ufmpart` reconciliation, truncated `.ufmpart`, crash-before-rename promotion, externally deleted partials, non-range reset, unwritable folder error, and mid-recheck cancellation.
 
 ## Code Review
-- [x] [T015] [P] Run `/review` (producing `.plans/review.md`) and apply all findings — Critical, Major, Minor, and Suggestions (all changes including suggestions are pre-approved; do not pause for approval).
+- [x] [T012] [P] Run `/review` (producing `.plans/review.md`) and apply all findings — Critical, Major, Minor, and Suggestions (all changes including suggestions are pre-approved; do not pause for approval).
 
 ## Polish & Testing
-- [x] [T016] Sweep all flavour resource directories (`app/src/*/res/`, especially `app/src/foss/res/`) to confirm no stale overrides shadow any modified `app/src/main/res/` resources.
-- [ ] [T017] Run unit tests: `./gradlew testMobileGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.storage.DuplicateEnhancementsTest"` and `./gradlew testMobileGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.storage.DuplicateRetentionTest"`.
-- [ ] [T018] Verify Gradle debug builds one variant at a time:
-  - `./gradlew assembleMobileGoogleDebug`
-  - `./gradlew assembleMobileFossDebug`
-  - `./gradlew assembleTvGoogleDebug`
-- [ ] [T019] Update `CHANGELOG.md` under the current top version header (`### Fixed`) with a batched summary of the Storage Analyzer contrast fixes, Android TV readability fixes, and `.nomedia` duplicate exclusion (no version bump).
+- [x] [T013] Run unit test suite: `.\gradlew.bat testMobileGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.download.*"` and confirm all new and existing download tests pass.
+- [x] [T014] Run debug builds one by one (never combined):
+  - `.\gradlew.bat assembleMobileGoogleDebug`
+  - `.\gradlew.bat assembleTvGoogleDebug`
+  - `.\gradlew.bat assembleMobileFossDebug`
+- [x] [T015] Update `CHANGELOG.md` with a single batched entry under the current top version header (no version bump).
+- [x] [T016] Run `python -u translate_strings.py verify` to sync translations.

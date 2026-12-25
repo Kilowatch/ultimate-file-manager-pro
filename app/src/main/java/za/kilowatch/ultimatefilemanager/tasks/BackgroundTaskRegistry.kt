@@ -631,6 +631,7 @@ object BackgroundTaskRegistry {
         val taskId = DOWNLOAD_ID_PREFIX + item.id
         val status = when (item.state) {
             DownloadTransferManager.TransferState.DOWNLOADING,
+            DownloadTransferManager.TransferState.CHECKING,
             DownloadTransferManager.TransferState.QUEUED -> BackgroundTaskStatus.RUNNING
             DownloadTransferManager.TransferState.PAUSED,
             DownloadTransferManager.TransferState.SCHEDULED,

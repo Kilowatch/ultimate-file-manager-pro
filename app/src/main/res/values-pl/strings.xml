@@ -7953,6 +7953,9 @@ Odśwież adres URL
     <string name="download_action_verify_checksum">
 Sprawdź sumę kontrolną
 </string>
+    <string name="download_action_force_recheck">
+Wymuś ponowne sprawdzenie
+</string>
     <string name="download_action_move_top">
 Przejdź na górę
 </string>
@@ -8046,6 +8049,33 @@ Wstrzymano: Niski poziom naładowania baterii
 </string>
     <string name="download_state_waiting_roaming">
 Wstrzymano: w roamingu
+</string>
+    <string name="download_state_checking">
+Kontrola…
+</string>
+    <string name="download_state_checking_percent">
+Sprawdzam… %1$d%%
+</string>
+    <string name="download_state_verifying_hint">
+Weryfikuję pobrane dane…
+</string>
+    <string name="download_error_torrent_metadata_missing">
+Brak pliku metadanych torrenta. Aby wznowić, ponownie dodaj plik torrent lub łącze magnetyczne.
+</string>
+    <string name="download_error_target_folder_unavailable">
+Folder pobierania jest niedostępny lub nie można go zapisać.
+</string>
+    <string name="download_error_magnet_reattach_failed">
+Nie udało się ponownie załączyć pobierania magnesu.
+</string>
+    <string name="download_error_recheck_failed">
+Nie udało się zweryfikować pobranego pliku.
+</string>
+    <string name="download_error_finalize_failed">
+Nie udało się sfinalizować zweryfikowanego pliku do pobrania.
+</string>
+    <string name="download_subtitle_checking">
+%1$d sprawdzam
 </string>
     <string name="download_priority_label">
 Priorytet

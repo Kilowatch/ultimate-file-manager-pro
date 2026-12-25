@@ -20139,6 +20139,9 @@ Atualizar URL
     <string name="download_action_verify_checksum">
 Verifique a soma de verificação
 </string>
+    <string name="download_action_force_recheck">
+Forçar nova verificação
+</string>
     <string name="download_action_move_top">
 Mover para o topo
 </string>
@@ -20232,6 +20235,33 @@ Pausado: bateria fraca
 </string>
     <string name="download_state_waiting_roaming">
 Pausado: roaming
+</string>
+    <string name="download_state_checking">
+Verificando…
+</string>
+    <string name="download_state_checking_percent">
+Verificando… %1$d%%
+</string>
+    <string name="download_state_verifying_hint">
+Verificando dados baixados…
+</string>
+    <string name="download_error_torrent_metadata_missing">
+O arquivo de metadados do torrent está ausente. Adicione novamente o arquivo torrent ou link magnético para continuar.
+</string>
+    <string name="download_error_target_folder_unavailable">
+A pasta de download não está disponível ou não pode ser gravada.
+</string>
+    <string name="download_error_magnet_reattach_failed">
+Falha ao reconectar o download do ímã.
+</string>
+    <string name="download_error_recheck_failed">
+Falha ao verificar o arquivo baixado.
+</string>
+    <string name="download_error_finalize_failed">
+Falha ao finalizar o arquivo de download verificado.
+</string>
+    <string name="download_subtitle_checking">
+%1$d verificando
 </string>
     <string name="download_priority_label">
 Prioridade

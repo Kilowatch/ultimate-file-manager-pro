@@ -20140,6 +20140,9 @@ URL\'yi yenile
     <string name="download_action_verify_checksum">
 Sağlama Toplamını Doğrula
 </string>
+    <string name="download_action_force_recheck">
+Yeniden Kontrol Etmeyi Zorla
+</string>
     <string name="download_action_move_top">
 Yukarıya Taşı
 </string>
@@ -20233,6 +20236,33 @@ Duraklatıldı: Düşük pil
 </string>
     <string name="download_state_waiting_roaming">
 Duraklatıldı: Dolaşımda
+</string>
+    <string name="download_state_checking">
+Kontrol ediliyor…
+</string>
+    <string name="download_state_checking_percent">
+Kontrol ediliyor…%%1$d%
+</string>
+    <string name="download_state_verifying_hint">
+İndirilen veriler doğrulanıyor…
+</string>
+    <string name="download_error_torrent_metadata_missing">
+Torrent meta veri dosyası eksik. Devam etmek için torrent dosyasını veya mıknatıs bağlantısını yeniden ekleyin.
+</string>
+    <string name="download_error_target_folder_unavailable">
+İndirme klasörü kullanılamıyor veya yazılamıyor.
+</string>
+    <string name="download_error_magnet_reattach_failed">
+Mıknatıs indirme işlemi yeniden eklenemedi.
+</string>
+    <string name="download_error_recheck_failed">
+İndirilen dosya doğrulanamadı.
+</string>
+    <string name="download_error_finalize_failed">
+Doğrulanmış indirme dosyası sonlandırılamadı.
+</string>
+    <string name="download_subtitle_checking">
+%1$d kontrol ediliyor
 </string>
     <string name="download_priority_label">
 Öncelik
