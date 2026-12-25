@@ -2989,6 +2989,9 @@ class NetworkBrowserActivity : AppCompatActivity() {
                     downloadNetworkImagesAndLaunchExifTools(netImages)
                 }
             }
+            pm.ACTION_TOOLS_HUB -> {
+                startActivity(Intent(this, za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity::class.java))
+            }
             pm.ACTION_SET_HOME_WALLPAPER -> {
                 if (count == 1 && !selected.first().isDirectory && !DeviceUtils.isTvDevice(this)) {
                     setNetworkWallpaper(selected.first(), android.app.WallpaperManager.FLAG_SYSTEM)
@@ -3247,6 +3250,13 @@ class NetworkBrowserActivity : AppCompatActivity() {
                     downloadNetworkImagesAndLaunchExifTools(selected.filter {
                         it.name.substringAfterLast('.').lowercase() in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS
                     })
+                })
+            }
+
+            // Tools Hub (PDF, Image, Video & Audio Suite)
+            if (pm.isIconEnabled(this, pm.KEY_TOOLS_HUB)) {
+                list.add(FileToolsBottomSheet.ActionItem("tools_hub", getString(R.string.tools_hub_title), R.drawable.ic_tools_hub, "toolbar_tools_hub") {
+                    startActivity(Intent(this, za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity::class.java))
                 })
             }
 

@@ -298,6 +298,16 @@
 -dontwarn javax.xml.stream.**
 -dontwarn javax.xml.namespace.**
 
+# ── Tools Hub JNI Progress/Cancel Callback (Surgical Keep Only) ──────────────
+-keep interface za.kilowatch.ultimatefilemanager.media.FFmpegMediaHelper$ProgressCallback {
+    void onProgress(int);
+    boolean isCancelled();
+}
+-keep class * implements za.kilowatch.ultimatefilemanager.media.FFmpegMediaHelper$ProgressCallback {
+    void onProgress(int);
+    boolean isCancelled();
+}
+
 # ── EMC ECS NFS Client (Netty 3.x: org.jboss.netty) ────────────────────────────
 # NfsShareClient + NFS RPC runtime classes accessed via reflection
 -keep class com.emc.ecs.nfsclient.** { *; }

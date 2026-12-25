@@ -162,7 +162,8 @@ class ToolbarIconsActivity : AppCompatActivity() {
                     ToolbarItem(R.drawable.ic_subtitles, R.string.toolbar_extract_subtitles, R.string.action_extract_subtitles, ToolbarIconsPreferenceManager.KEY_EXTRACT_SUBTITLES, "toolbar_extract_subtitles"),
                     ToolbarItem(R.drawable.ic_audio_track, R.string.toolbar_extract_audio, R.string.action_extract_audio, ToolbarIconsPreferenceManager.KEY_EXTRACT_AUDIO, "toolbar_extract_audio"),
                     ToolbarItem(R.drawable.ic_convert_video, R.string.toolbar_convert_to_mp4, R.string.action_convert_to_mp4, ToolbarIconsPreferenceManager.KEY_CONVERT_TO_MP4, "toolbar_convert_to_mp4"),
-                    ToolbarItem(R.drawable.ic_checksum, R.string.action_checksum, R.string.toolbar_desc_checksum, ToolbarIconsPreferenceManager.KEY_CHECKSUM, "toolbar_checksum")
+                    ToolbarItem(R.drawable.ic_checksum, R.string.action_checksum, R.string.toolbar_desc_checksum, ToolbarIconsPreferenceManager.KEY_CHECKSUM, "toolbar_checksum"),
+                    ToolbarItem(R.drawable.ic_tools_hub, R.string.tools_hub_title, R.string.tools_hub_subtitle, ToolbarIconsPreferenceManager.KEY_TOOLS_HUB, "toolbar_tools_hub")
                 )
             )
         )
@@ -215,6 +216,7 @@ class ToolbarIconsActivity : AppCompatActivity() {
             pm.ACTION_COPY_ENCRYPT -> QuickActionDef(pm.ACTION_COPY_ENCRYPT, R.string.action_copy_encrypt, R.drawable.ic_copy_encrypt, "toolbar_copy_encrypt")
             pm.ACTION_MOVE_ENCRYPT -> QuickActionDef(pm.ACTION_MOVE_ENCRYPT, R.string.action_move_encrypt, R.drawable.ic_move_encrypt, "toolbar_move_encrypt")
             pm.ACTION_CHECKSUM -> QuickActionDef(pm.ACTION_CHECKSUM, R.string.action_checksum, R.drawable.ic_checksum, "toolbar_checksum")
+            pm.ACTION_TOOLS_HUB -> QuickActionDef(pm.ACTION_TOOLS_HUB, R.string.tools_hub_title, R.drawable.ic_tools_hub, "toolbar_tools_hub")
             pm.ACTION_UPLOAD_OTHER_STORAGE -> QuickActionDef(pm.ACTION_UPLOAD_OTHER_STORAGE, R.string.action_upload_other_storage, R.drawable.ic_cloud, "toolbar_upload_other_storage")
             pm.ACTION_CHANGE_FOLDER_ICON, pm.KEY_CHANGE_FOLDER_ICON -> QuickActionDef(pm.ACTION_CHANGE_FOLDER_ICON, R.string.action_change_folder_icon, R.drawable.ic_folder_custom, "toolbar_change_folder_icon")
             pm.ACTION_MORE -> QuickActionDef(pm.ACTION_MORE, R.string.quick_bar_action_more, R.drawable.ic_arrow_forward)
@@ -264,6 +266,7 @@ class ToolbarIconsActivity : AppCompatActivity() {
             pm.KEY_CONVERT_TO_MP4 -> pm.ACTION_CONVERT_TO_MP4
             pm.KEY_UPLOAD_OTHER_STORAGE -> pm.ACTION_UPLOAD_OTHER_STORAGE
             pm.KEY_CHECKSUM -> pm.ACTION_CHECKSUM
+            pm.KEY_TOOLS_HUB -> pm.ACTION_TOOLS_HUB
             else -> prefKey
         }
     }

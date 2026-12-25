@@ -2549,6 +2549,22 @@
         }
     },
     {
+        "groupId": "com.microsoft.onnxruntime",
+        "artifactId": "onnxruntime-android",
+        "version": "1.20.0",
+        "name": "onnx-runtime",
+        "spdxLicenses": [
+            {
+                "identifier": "MIT",
+                "name": "MIT License",
+                "url": "https://opensource.org/license/mit/"
+            }
+        ],
+        "scm": {
+            "url": "http://github.com/microsoft/onnxruntime"
+        }
+    },
+    {
         "groupId": "com.nimbusds",
         "artifactId": "nimbus-jose-jwt",
         "version": "10.0.2",
@@ -3909,6 +3925,38 @@
         ],
         "scm": {
             "url": "https://github.com/typetools/checker-framework.git"
+        }
+    },
+    {
+        "groupId": "org.commonmark",
+        "artifactId": "commonmark",
+        "version": "0.24.0",
+        "name": "commonmark-java core",
+        "spdxLicenses": [
+            {
+                "identifier": "BSD-2-Clause",
+                "name": "BSD 2-Clause \"Simplified\" License",
+                "url": "https://opensource.org/licenses/BSD-2-Clause"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/commonmark/commonmark-java"
+        }
+    },
+    {
+        "groupId": "org.commonmark",
+        "artifactId": "commonmark-ext-gfm-tables",
+        "version": "0.24.0",
+        "name": "commonmark-java extension for tables",
+        "spdxLicenses": [
+            {
+                "identifier": "BSD-2-Clause",
+                "name": "BSD 2-Clause \"Simplified\" License",
+                "url": "https://opensource.org/licenses/BSD-2-Clause"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/commonmark/commonmark-java"
         }
     },
     {

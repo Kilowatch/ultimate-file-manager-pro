@@ -671,6 +671,21 @@ Ktor (io.ktor) — kerangka web ringan yang digunakan untuk memberi daya pada Se
 PDFBox-Android (com.tom-roush:pdfbox-android) — perpustakaan untuk merender dan melihat dokumen PDF secara asli. (Apache-2.0)
 </item>
         <item>
+Tesseract4Android 4.9.0 (cz.adaptech.tesseract4android) — mesin OCR pada perangkat offline untuk PDF yang dapat dicari dan ekstraksi teks gambar. (Apache-2.0)
+</item>
+        <item>
+ONNX Runtime Android 1.20.0 (com.microsoft.onnxruntime) &amp; U2-Net-P — inferensi saraf pada perangkat offline untuk penghapusan latar belakang gambar. (MIT/Apache-2.0)
+</item>
+        <item>
+CommonMark 0.24.0 (org.commonmark) — Pengurai penurunan harga untuk konversi penurunan harga ke PDF offline. (Klausul BSD-2)
+</item>
+        <item>
+LAME 3.100 (libmp3lame) — perpustakaan pengkodean audio MP3 offline. (LGPL-2.0)
+</item>
+        <item>
+RNNoise (xiph/rnnoise) — pustaka penghilang suara saraf offline untuk Pembersih Suara. (Klausul BSD-3)
+</item>
+        <item>
 ExoPlayer / Media3 (androidx.media3) — pemutar media canggih untuk pemutaran video dan audio yang tangguh. (Apache-2.0)
 </item>
         <item>
@@ -692,7 +707,7 @@ ZXing (com.google.zxing:core) — perpustakaan pemrosesan gambar kode batang. (A
 gifencoder (com.squareup:gifencoder) — pustaka pengkodean Java GIF murni untuk membuat file GIF animasi dari gambar yang dipilih. (Apache-2.0)
 </item>
         <item>
-AndroidX ExifInterface (androidx.exifinterface:exifinterface) — pustaka untuk membaca, menulis, dan menghapus metadata EXIF ​​dan GPS dalam format gambar JPEG, PNG, WebP, HEIF, dan DNG. (Apache-2.0)
+AndroidX ExifInterface (androidx.exifinterface:exifinterface) — perpustakaan untuk membaca, menulis, dan menghapus metadata EXIF ​​dan GPS dalam format gambar JPEG, PNG, WebP, HEIF, dan DNG. (Apache-2.0)
 </item>
         <item>
 AndroidX HeifWriter (androidx.heifwriter:heifwriter) — pustaka untuk menyandikan gambar yang diedit ke format HEIF/HEIC pada perangkat Android 9+ yang didukung. (Apache-2.0)
@@ -701,7 +716,7 @@ AndroidX HeifWriter (androidx.heifwriter:heifwriter) — pustaka untuk menyandik
 Amazon Appstore SDK — memproses pembelian tip dalam aplikasi opsional di perangkat Amazon. (Hak milik)
 </item>
         <item>
-jaudiotagger (com.github.AdrienPoupa:jaudiotagger) — perpustakaan penandaan audio untuk membaca dan mengedit metadata dan sampul seni dalam format MP3, FLAC, M4A, OGG, OPUS, WAV, dan WMA. (LGPL-3.0 / LGPL-2.1)
+jaudiotagger (com.github.AdrienPoupa:jaudiotagger) — perpustakaan penandaan audio untuk membaca dan mengedit metadata dan sampul dalam format MP3, FLAC, M4A, OGG, OPUS, WAV, dan WMA. (LGPL-3.0 / LGPL-2.1)
 </item>
         <item>
 AndroidX WebKit (androidx.webkit) — pustaka yang menyediakan WebViewAssetLoader untuk rendering file SVG/SVGZ animasi SMIL yang aman dan hanya lokal di UFM Media Player tanpa akses jaringan eksternal atau kerentanan skema file. (Apache-2.0)

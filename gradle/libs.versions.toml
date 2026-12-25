@@ -46,6 +46,9 @@ webkit = "1.16.0"
 libtorrent4j = "2.1.0-39"
 balloon = "1.7.6"
 blurview = "version-4.0.0"
+tesseract4android = "4.9.0"
+onnxruntime = "1.20.0"
+commonmark = "0.24.0"
 [libraries]
 androidx-exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version.ref = "exifinterface" }
 androidx-heifwriter = { group = "androidx.heifwriter", name = "heifwriter", version.ref = "heifwriter" }
@@ -110,6 +113,10 @@ libtorrent4j-x86 = { group = "org.libtorrent4j", name = "libtorrent4j-android-x8
 libtorrent4j-x8664 = { group = "org.libtorrent4j", name = "libtorrent4j-android-x86_64", version.ref = "libtorrent4j" }
 skydoves-balloon = { group = "com.github.skydoves", name = "balloon", version.ref = "balloon" }
 blurview = { group = "com.github.Dimezis", name = "BlurView", version.ref = "blurview" }
+tesseract4android = { group = "cz.adaptech.tesseract4android", name = "tesseract4android", version.ref = "tesseract4android" }
+onnxruntime-android = { group = "com.microsoft.onnxruntime", name = "onnxruntime-android", version.ref = "onnxruntime" }
+commonmark = { group = "org.commonmark", name = "commonmark", version.ref = "commonmark" }
+commonmark-ext-gfm-tables = { group = "org.commonmark", name = "commonmark-ext-gfm-tables", version.ref = "commonmark" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

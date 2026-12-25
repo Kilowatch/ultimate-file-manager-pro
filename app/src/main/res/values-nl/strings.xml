@@ -22056,6 +22056,714 @@ Gekozen
     <string name="folder_icon_state_not_selected">
 Niet geselecteerd
 </string>
+
+    <!-- Tools Hub & Media/Document Tool Suite (Issue #98) -->
+    <string name="tile_tools_hub">
+Hulpmiddelen
+</string>
+    <string name="tile_tools_hub_subtitle">
+PDF, afbeelding, video en audio
+</string>
+    <string name="icon_toolbar_tools_hub">Tools Hub</string>
+    <string name="backup_pref_tools_hub">
+Tools Hub Recente geschiedenis
+</string>
+
+    <string name="tools_hub_title">
+Hulpmiddelen
+</string>
+    <string name="tools_hub_subtitle">
+Offline PDF-, beeld-, video- en audiopakket
+</string>
+    <string name="tools_hub_search_hint">
+Zoekhulpmiddelen (bijv. OCR, MP3, GIF, QR, samenvoegen…)
+</string>
+    <string name="tools_hub_clear_search">
+Duidelijke zoekopdracht
+</string>
+    <string name="tools_hub_no_results">
+Er komen geen tools overeen met \'%1$s\'
+</string>
+    <string name="tools_hub_section_recent">
+Recent gebruikt
+</string>
+    <string name="tools_hub_cat_all">
+Alle
+</string>
+    <string name="tools_hub_cat_pdf">
+PDF-hulpmiddelen
+</string>
+    <string name="tools_hub_cat_image">
+Beeldhulpmiddelen
+</string>
+    <string name="tools_hub_cat_video">
+Videohulpmiddelen
+</string>
+    <string name="tools_hub_cat_audio">
+Audiohulpmiddelen
+</string>
+    <string name="tools_hub_cat_utility">
+Nutsvoorzieningen
+</string>
+    <string name="tools_hub_mobile_optimized_badge">
+Het beste bij aanraking
+</string>
+
+    <!-- Common Tool UI -->
+    <string name="tool_add_files">
+Bestanden toevoegen
+</string>
+    <string name="tool_add_file">
+Kies Bestand
+</string>
+    <string name="tool_change_output_folder">
+Wijzig de uitvoermap
+</string>
+    <string name="tool_output_folder_label">
+Uitvoermap
+</string>
+    <string name="tool_output_name_label">
+Naam uitvoerbestand
+</string>
+    <string name="tool_process_btn">
+Proces
+</string>
+    <string name="tool_cancel_btn">
+Annuleren
+</string>
+    <string name="tool_save_btn">
+Redden
+</string>
+    <string name="tool_copy_btn">
+Kopiëren
+</string>
+    <string name="tool_share_btn">Share</string>
+    <string name="tool_open_url_btn">
+Link openen
+</string>
+    <string name="tool_processing">
+Verwerken…
+</string>
+    <string name="tool_processing_pct">
+Verwerken… %1$d%%
+</string>
+    <string name="tool_cancelled">
+Bewerking geannuleerd
+</string>
+    <string name="tool_success_saved">
+Opgeslagen op %1$s
+</string>
+    <string name="tool_success_count">
+%1$d bestanden opgeslagen in %2$s
+</string>
+    <string name="tool_error_no_files">
+Voeg eerst minimaal één bestand toe
+</string>
+    <string name="tool_error_min_files">
+Selecteer ten minste %1$d bestanden
+</string>
+    <string name="tool_error_invalid_file">
+Niet-ondersteund of onleesbaar bestand
+</string>
+    <string name="tool_error_low_storage">
+Niet genoeg vrije opslagruimte voor uitvoer
+</string>
+    <string name="tool_error_generic">
+Bewerking mislukt: %1$s
+</string>
+    <string name="tool_files_selected_count">
+%1$d bestand(en) geselecteerd
+</string>
+    <string name="tool_password_prompt_title">
+Met wachtwoord beveiligde PDF
+</string>
+    <string name="tool_password_prompt_hint">
+Voer het PDF-wachtwoord in
+</string>
+    <string name="tool_password_wrong">
+Onjuist pdf-wachtwoord
+</string>
+
+    <!-- PDF Tools (14) -->
+    <string name="tool_pdf_edit_sign_title">
+PDF bewerken, invullen en ondertekenen
+</string>
+    <string name="tool_pdf_edit_sign_desc">
+Vul formulieren in, voeg tekst toe en teken of plaats handtekeningen
+</string>
+    <string name="tool_pdf_edit_sign_kw">
+pdf bewerken invullen ondertekenen formulier handtekening annoteren tekenen
+</string>
+
+    <string name="tool_pdf_images_to_pdf_title">
+Afbeeldingen naar PDF
+</string>
+    <string name="tool_pdf_images_to_pdf_desc">
+Combineer een of meer foto\'s in één PDF
+</string>
+    <string name="tool_pdf_images_to_pdf_kw">
+pdf afbeeldingen foto\'s jpg png converteren combineren
+</string>
+
+    <string name="tool_pdf_merge_title">
+PDF\'s samenvoegen
+</string>
+    <string name="tool_pdf_merge_desc">
+Combineer meerdere PDF-documenten in aangepaste volgorde
+</string>
+    <string name="tool_pdf_merge_kw">
+pdf samenvoegen samenvoegen concat
+</string>
+
+    <string name="tool_pdf_split_title">
+PDF splitsen
+</string>
+    <string name="tool_pdf_split_desc">
+Extraheer paginabereiken of splits elke N pagina\'s
+</string>
+    <string name="tool_pdf_split_kw">
+pdf gesplitst uittreksel pagina\'s bereik gesneden
+</string>
+
+    <string name="tool_pdf_lock_unlock_title">
+PDF vergrendelen of ontgrendelen
+</string>
+    <string name="tool_pdf_lock_unlock_desc">
+Versleutel een PDF met een wachtwoord of verwijder de beveiliging
+</string>
+    <string name="tool_pdf_lock_unlock_kw">
+pdf vergrendelen ontgrendelen wachtwoord coderen decoderen beschermen
+</string>
+
+    <string name="tool_pdf_to_word_title">
+PDF naar Word (.docx)
+</string>
+    <string name="tool_pdf_to_word_desc">
+Converteer PDF-tekst en afbeeldingen naar een bewerkbare DOCX
+</string>
+    <string name="tool_pdf_to_word_kw">
+pdf word docx doc document converteren
+</string>
+
+    <string name="tool_word_to_pdf_title">
+Word naar PDF
+</string>
+    <string name="tool_word_to_pdf_desc">
+Converteer DOCX- of DOC-documenten naar PDF
+</string>
+    <string name="tool_word_to_pdf_kw">
+word docx doc naar pdf document converteren
+</string>
+
+    <string name="tool_pdf_to_images_title">
+PDF naar afbeeldingen
+</string>
+    <string name="tool_pdf_to_images_desc">
+Exporteer PDF-pagina\'s als PNG- of JPEG-afbeeldingen
+</string>
+    <string name="tool_pdf_to_images_kw">
+pdf naar afbeeldingen png jpg export renderpagina\'s
+</string>
+
+    <string name="tool_pdf_ocr_title">
+Doorzoekbare PDF (OCR)
+</string>
+    <string name="tool_pdf_ocr_desc">
+Herken tekst offline en sluit een doorzoekbare laag in
+</string>
+    <string name="tool_pdf_ocr_kw">
+pdf ocr doorzoekbare scantekst offline herkennen
+</string>
+
+    <string name="tool_pdf_watermark_title">
+Watermerk-pdf
+</string>
+    <string name="tool_pdf_watermark_desc">
+Stempel aangepaste tekst- of afbeeldingswatermerken op pagina\'s
+</string>
+    <string name="tool_pdf_watermark_kw">
+pdf watermerk stempel tekst logo overlay
+</string>
+
+    <string name="tool_pdf_crop_title">
+PDF-marges bijsnijden
+</string>
+    <string name="tool_pdf_crop_desc">
+Snijd de paginamarges gelijkmatig of per rand bij
+</string>
+    <string name="tool_pdf_crop_kw">
+pdf-bijsnijdmarges trim de witruimte van de rand
+</string>
+
+    <string name="tool_pdf_remove_blank_title">
+Verwijder blanco pagina\'s
+</string>
+    <string name="tool_pdf_remove_blank_desc">
+Automatisch lege PDF-pagina\'s detecteren en verwijderen
+</string>
+    <string name="tool_pdf_remove_blank_kw">
+pdf verwijder blanco lege witte pagina\'s schoon
+</string>
+
+    <string name="tool_pdf_extract_images_title">
+Afbeeldingen extraheren uit PDF
+</string>
+    <string name="tool_pdf_extract_images_desc">
+Bewaar alle ingesloten foto\'s uit een PDF-document
+</string>
+    <string name="tool_pdf_extract_images_kw">
+pdf-extract afbeeldingen foto\'s exporteren
+</string>
+
+    <string name="tool_markdown_to_pdf_title">
+Markdown naar PDF
+</string>
+    <string name="tool_markdown_to_pdf_desc">
+Render .md-bestanden met tabellen en koppen naar PDF
+</string>
+    <string name="tool_markdown_to_pdf_kw">
+markdown md naar pdf converteren render
+</string>
+
+    <!-- Image Tools (8) -->
+    <string name="tool_img_exact_size_title">
+Comprimeren tot exacte grootte
+</string>
+    <string name="tool_img_exact_size_desc">
+Comprimeer afbeeldingen tot een beoogde KB- of MB-bestandsgrootte
+</string>
+    <string name="tool_img_exact_size_kw">
+afbeelding comprimeren exacte grootte kb mb verkleinen verkleinen
+</string>
+
+    <string name="tool_img_resize_title">
+Formaat van afbeelding wijzigen
+</string>
+    <string name="tool_img_resize_desc">
+Schaal afbeeldingen naar exacte pixelafmetingen
+</string>
+    <string name="tool_img_resize_kw">
+afbeelding formaat wijzigen schaal breedte hoogte pixels afmetingen
+</string>
+
+    <string name="tool_img_remove_bg_title">
+Achtergrond verwijderen
+</string>
+    <string name="tool_img_remove_bg_desc">
+Offline AI-uitsnede naar transparante PNG of effen kleur
+</string>
+    <string name="tool_img_remove_bg_kw">
+afbeelding verwijder achtergronduitsparing transparante png ai
+</string>
+
+    <string name="tool_img_convert_title">
+Beeldformaat converteren
+</string>
+    <string name="tool_img_convert_desc">
+Converteer tussen JPEG-, PNG- en WebP-formaten
+</string>
+    <string name="tool_img_convert_kw">
+afbeelding converteren formaat jpg jpeg png webp
+</string>
+
+    <string name="tool_img_ocr_title">
+Kopieer tekst uit afbeelding
+</string>
+    <string name="tool_img_ocr_desc">
+Extraheer tekst uit foto\'s offline met OCR
+</string>
+    <string name="tool_img_ocr_kw">
+afbeelding ocr kopiëren tekst scannen lezen foto
+</string>
+
+    <string name="tool_img_qr_scan_title">
+Scan QR-codes in foto\'s
+</string>
+    <string name="tool_img_qr_scan_desc">
+Decodeer QR en barcodes van opgeslagen afbeeldingen
+</string>
+    <string name="tool_img_qr_scan_kw">
+afbeelding qr-code barcodescan decodeer foto
+</string>
+
+    <string name="tool_img_collage_title">
+Fotocollage
+</string>
+    <string name="tool_img_collage_desc">
+Rangschik 2 tot 9 foto\'s in aanpasbare rasterindelingen
+</string>
+    <string name="tool_img_collage_kw">
+afbeelding fotocollage rasterindeling combineer frame
+</string>
+
+    <string name="tool_img_remove_location_title">
+Locatie verwijderen uit foto\'s
+</string>
+    <string name="tool_img_remove_location_desc">
+Verwijder GPS-coördinaten en EXIF-privacymetagegevens
+</string>
+    <string name="tool_img_remove_location_kw">
+afbeelding exif gps locatie privacy scrub metagegevensstrook
+</string>
+
+    <!-- Video Tools (7) -->
+    <string name="tool_vid_trim_title">
+Video inkorten
+</string>
+    <string name="tool_vid_trim_desc">
+Knip begin- en eindtijdstempels netjes af
+</string>
+    <string name="tool_vid_trim_kw">
+video trimmen knippen clip begin einde inkorten
+</string>
+
+    <string name="tool_vid_join_title">
+Sluit je aan bij video\'s
+</string>
+    <string name="tool_vid_join_desc">
+Voeg meerdere videoclips samen in één bestand
+</string>
+    <string name="tool_vid_join_kw">
+video meedoen samenvoegen concat clips combineren
+</string>
+
+    <string name="tool_vid_crop_title">
+Video bijsnijden
+</string>
+    <string name="tool_vid_crop_desc">
+Snijd het videoframe bij of pas vooraf ingestelde beeldverhoudingen toe
+</string>
+    <string name="tool_vid_crop_kw">
+beeldverhouding video-bijsnijdframe 16:9 9:16 1:1
+</string>
+
+    <string name="tool_vid_rotate_title">
+Video roteren
+</string>
+    <string name="tool_vid_rotate_desc">
+Roteer 90°, 180°, 270° of draai video om
+</string>
+    <string name="tool_vid_rotate_kw">
+video roteren spiegeloriëntatie beurt
+</string>
+
+    <string name="tool_vid_remove_audio_title">
+Geluid uit video verwijderen
+</string>
+    <string name="tool_vid_remove_audio_desc">
+Strip audiotracks zonder verlies om video te dempen
+</string>
+    <string name="tool_vid_remove_audio_kw">
+video verwijder geluid audio dempen stille strip
+</string>
+
+    <string name="tool_vid_speed_title">
+Wijzig de videosnelheid
+</string>
+    <string name="tool_vid_speed_desc">
+Afspelen versnellen of vertragen (0,25× – 4×)
+</string>
+    <string name="tool_vid_speed_kw">
+videosnelheid slow motion snel timelapse-tempo
+</string>
+
+    <string name="tool_vid_to_gif_title">
+Video naar GIF
+</string>
+    <string name="tool_vid_to_gif_desc">
+Converteer een videoclip naar een hoogwaardige geanimeerde GIF
+</string>
+    <string name="tool_vid_to_gif_kw">
+video naar GIF-geanimeerde clip converteren fps
+</string>
+
+    <!-- Audio Tools (7) -->
+    <string name="tool_aud_video_to_mp3_title">
+Video naar MP3
+</string>
+    <string name="tool_aud_video_to_mp3_desc">
+Extraheer audio rechtstreeks uit video als MP3
+</string>
+    <string name="tool_aud_video_to_mp3_kw">
+audio video naar mp3 extraheer geluidsmuziek
+</string>
+
+    <string name="tool_aud_cut_title">
+Audio knippen
+</string>
+    <string name="tool_aud_cut_desc">
+Trim audiotracks tot exacte begin- en eindtijden
+</string>
+    <string name="tool_aud_cut_kw">
+audio knippen trim clip ringtone verkorten
+</string>
+
+    <string name="tool_aud_convert_title">
+Audio converteren
+</string>
+    <string name="tool_aud_convert_desc">
+Converteer tussen MP3, AAC/M4A, WAV, FLAC en OGG
+</string>
+    <string name="tool_aud_convert_kw">
+audio converteren formaat mp3 m4a aac wav flac ogg opus
+</string>
+
+    <string name="tool_aud_join_title">
+Sluit je aan bij Audio
+</string>
+    <string name="tool_aud_join_desc">
+Voeg meerdere audiotracks samen tot één bestand
+</string>
+    <string name="tool_aud_join_kw">
+audio meedoen samenvoegen concat tracks combineren
+</string>
+
+    <string name="tool_aud_remove_silence_title">
+Verwijder stilte
+</string>
+    <string name="tool_aud_remove_silence_desc">
+Verwijder automatisch stiltes uit opnames
+</string>
+    <string name="tool_aud_remove_silence_kw">
+audio verwijder stilte trim pauze dode lucht
+</string>
+
+    <string name="tool_aud_speed_pitch_title">
+Snelheid en toonhoogte
+</string>
+    <string name="tool_aud_speed_pitch_desc">
+Pas het audiotempo en de toonhoogte onafhankelijk aan
+</string>
+    <string name="tool_aud_speed_pitch_kw">
+audiosnelheid toonhoogte tempo halve toonverschuiving
+</string>
+
+    <string name="tool_aud_voice_cleaner_title">
+Stemreiniger en ruisverwijderaar
+</string>
+    <string name="tool_aud_voice_cleaner_desc">
+Onderdruk achtergrondgeluiden offline met neurale AI
+</string>
+    <string name="tool_aud_voice_cleaner_kw">
+audio stemreiniger achtergrondgeluid verwijderaar denoise ai rnnoise
+</string>
+
+    <!-- Existing Utilities surfaced in Tools Hub -->
+    <string name="tool_util_scanner_title">
+Documentscanner
+</string>
+    <string name="tool_util_scanner_desc">
+Scan fysieke pagina\'s met uw camera naar PDF
+</string>
+    <string name="tool_util_scanner_kw">
+scan documentcamera pdf-bonnen
+</string>
+
+    <string name="tool_util_gif_creator_title">
+GIF-maker (foto\'s)
+</string>
+    <string name="tool_util_gif_creator_desc">
+Animeer meerdere foto\'s in een looping GIF
+</string>
+    <string name="tool_util_gif_creator_kw">
+GIF-foto\'s diavoorstelling animeren
+</string>
+
+    <string name="tool_util_analyzer_title">
+Opslaganalysator
+</string>
+    <string name="tool_util_analyzer_desc">
+Inspecteer grote mappen en schijfgebruik
+</string>
+    <string name="tool_util_analyzer_kw">
+opslaganalysator ruimte schijfopruiming
+</string>
+
+    <string name="tool_util_vault_title">
+Gecodeerde kluis
+</string>
+    <string name="tool_util_vault_desc">
+Bewaar privébestanden met sterke codering
+</string>
+    <string name="tool_util_vault_kw">
+kluis versleutelt privé beveiligde huid
+</string>
+
+    <!-- Tool-Specific Labels -->
+    <string name="compress_mode_quality">
+Kwaliteit %
+</string>
+    <string name="compress_mode_exact_size">
+Doel exacte grootte
+</string>
+    <string name="compress_target_size_hint">
+Doelgrootte (bijvoorbeeld 100)
+</string>
+    <string name="compress_unit_kb">KB</string>
+    <string name="compress_unit_mb">MB</string>
+    <string name="compress_exact_size_png_note">
+PNG is verliesvrij; de uitvoer wordt gecodeerd als JPEG om aan de exacte doelgrootte te voldoen.
+</string>
+    <string name="compress_exact_size_unreachable">
+Minimale kwaliteit overtrof doelstelling; automatisch geschaalde afbeelding zodat deze past.
+</string>
+
+    <string name="pdf_lock_mode">
+Vergrendelen (wachtwoord toevoegen)
+</string>
+    <string name="pdf_unlock_mode">
+Ontgrendelen (wachtwoord verwijderen)
+</string>
+    <string name="pdf_password_hint">
+Wachtwoord
+</string>
+    <string name="pdf_password_confirm_hint">
+Bevestig wachtwoord
+</string>
+    <string name="pdf_no_blank_pages">
+Geen blanco pagina\'s gedetecteerd
+</string>
+    <string name="pdf_no_images_found">
+Er zijn geen ingesloten afbeeldingen gevonden in deze pdf
+</string>
+    <string name="pdf_blank_pages_found">
+%1$d blanco pagina(\'s) gedetecteerd
+</string>
+    <string name="pdf_range_hint">
+Paginabereiken (bijvoorbeeld 1-3, 5, 7-10)
+</string>
+    <string name="pdf_split_every_hint">
+Splits elke N pagina\'s (bijvoorbeeld 2)
+</string>
+    <string name="pdf_watermark_text_hint">
+Watermerktekst (bijvoorbeeld VERTROUWELIJK)
+</string>
+    <string name="pdf_crop_margin_hint">
+Marge-inzet in punten (bijvoorbeeld 36)
+</string>
+    <string name="pdf_sign_clear">
+Duidelijke handtekening
+</string>
+    <string name="pdf_sign_add_text">
+Tekst toevoegen
+</string>
+    <string name="pdf_sign_place_sig">
+Handtekening plaatsen
+</string>
+
+    <string name="ocr_no_text_detected">
+Er is geen tekst gedetecteerd in deze afbeelding
+</string>
+    <string name="ocr_copied_clipboard">
+Geëxtraheerde tekst gekopieerd naar klembord
+</string>
+    <string name="qr_no_code_detected">
+Er is geen QR-code of barcode gevonden op deze foto
+</string>
+    <string name="qr_codes_found">
+%1$d code(s) gevonden
+</string>
+    <string name="bg_remove_transparent">
+Transparante PNG
+</string>
+    <string name="bg_remove_white">
+Witte achtergrond
+</string>
+    <string name="bg_remove_black">
+Zwarte achtergrond
+</string>
+    <string name="collage_spacing_label">
+Afstand
+</string>
+    <string name="collage_radius_label">
+Hoekradius
+</string>
+
+    <string name="media_start_sec_hint">
+Begin (seconden)
+</string>
+    <string name="media_end_sec_hint">
+Einde (seconden)
+</string>
+    <string name="media_speed_label">
+Snelheid: %1$.2fx
+</string>
+    <string name="media_pitch_label">
+Toonhoogte: %1$+d halve tonen
+</string>
+    <string name="media_silence_db_label">
+Stiltedrempel: %1$d dB
+</string>
+    <string name="media_silence_dur_label">
+Minimale stilte: %1$.1f s
+</string>
+    <string name="media_noise_strength_label">
+Ruissterkte: %1$d%%
+</string>
+    <string name="media_gif_fps_label">
+GIF-FPS: %1$d
+</string>
+    <string name="media_gif_width_label">
+GIF-breedte: %1$d px
+</string>
+    <string name="media_mute_audio_opt">
+Audio dempen
+</string>
+    <string name="media_no_audio_stream">
+Deze video heeft geen audiotrack
+</string>
+    <string name="collage_cycle_layout">
+Wissel van lay-out
+</string>
+    <string name="vid_crop_square">
+1:1 Vierkant
+</string>
+    <string name="vid_crop_16_9">
+16:9 breed
+</string>
+    <string name="vid_crop_9_16">
+9:16 Verticaal
+</string>
+    <string name="vid_crop_4_3">
+4:3 Klassiek
+</string>
+    <string name="vid_rot_90">
+90° CW
+</string>
+    <string name="vid_rot_180">180°</string>
+    <string name="vid_rot_270">
+270° CCW
+</string>
+    <string name="vid_rot_flip">
+Draai Horiz
+</string>
+    <string name="vid_speed_05">
+0,5× langzaam
+</string>
+    <string name="vid_speed_15">
+1,5× snel
+</string>
+    <string name="vid_speed_20">
+2,0× snel
+</string>
+    <string name="vid_speed_40">
+4,0× time-lapse
+</string>
+    <string name="vid_gif_preset_1">
+10 FPS • 480px
+</string>
+    <string name="vid_gif_preset_2">
+15 FPS • 480px
+</string>
+    <string name="vid_gif_preset_3">
+10 FPS • 320px
+</string>
+    <string name="vid_gif_preset_4">
+20 FPS • 640px
+</string>
+    <string name="pdf_watermark_default">
+VERTROUWELIJK
+</string>
 </resources>
 
 

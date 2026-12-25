@@ -22362,6 +22362,714 @@ Terpilih
     <string name="folder_icon_state_not_selected">
 Tidak dipilih
 </string>
+
+    <!-- Tools Hub & Media/Document Tool Suite (Issue #98) -->
+    <string name="tile_tools_hub">
+Peralatan
+</string>
+    <string name="tile_tools_hub_subtitle">
+PDF, Gambar, Video &amp; Audio
+</string>
+    <string name="icon_toolbar_tools_hub">Tools Hub</string>
+    <string name="backup_pref_tools_hub">
+Riwayat Terkini Hub Alat
+</string>
+
+    <string name="tools_hub_title">
+Peralatan
+</string>
+    <string name="tools_hub_subtitle">
+Rangkaian PDF, Gambar, Video &amp; Audio Offline
+</string>
+    <string name="tools_hub_search_hint">
+Alat pencarian (misalnya OCR, MP3, GIF, QR, gabung…)
+</string>
+    <string name="tools_hub_clear_search">
+Hapus pencarian
+</string>
+    <string name="tools_hub_no_results">
+Tidak ada alat yang cocok dengan \"%1$s\"
+</string>
+    <string name="tools_hub_section_recent">
+Baru-baru ini Digunakan
+</string>
+    <string name="tools_hub_cat_all">
+Semua
+</string>
+    <string name="tools_hub_cat_pdf">
+Alat PDF
+</string>
+    <string name="tools_hub_cat_image">
+Alat Gambar
+</string>
+    <string name="tools_hub_cat_video">
+Alat Video
+</string>
+    <string name="tools_hub_cat_audio">
+Alat Audio
+</string>
+    <string name="tools_hub_cat_utility">
+Utilitas
+</string>
+    <string name="tools_hub_mobile_optimized_badge">
+Sentuhan terbaik
+</string>
+
+    <!-- Common Tool UI -->
+    <string name="tool_add_files">
+Tambahkan File
+</string>
+    <string name="tool_add_file">
+Pilih File
+</string>
+    <string name="tool_change_output_folder">
+Ubah Folder Keluaran
+</string>
+    <string name="tool_output_folder_label">
+Folder Keluaran
+</string>
+    <string name="tool_output_name_label">
+Nama File Keluaran
+</string>
+    <string name="tool_process_btn">
+Proses
+</string>
+    <string name="tool_cancel_btn">
+Membatalkan
+</string>
+    <string name="tool_save_btn">
+Menyimpan
+</string>
+    <string name="tool_copy_btn">
+Menyalin
+</string>
+    <string name="tool_share_btn">Share</string>
+    <string name="tool_open_url_btn">
+Buka Tautan
+</string>
+    <string name="tool_processing">
+Pengolahan…
+</string>
+    <string name="tool_processing_pct">
+Memproses… %1$d%%
+</string>
+    <string name="tool_cancelled">
+Operasi dibatalkan
+</string>
+    <string name="tool_success_saved">
+Disimpan ke %1$s
+</string>
+    <string name="tool_success_count">
+Menyimpan file %1$d ke %2$s
+</string>
+    <string name="tool_error_no_files">
+Harap tambahkan setidaknya satu file terlebih dahulu
+</string>
+    <string name="tool_error_min_files">
+Harap pilih setidaknya %1$d file
+</string>
+    <string name="tool_error_invalid_file">
+File tidak didukung atau tidak dapat dibaca
+</string>
+    <string name="tool_error_low_storage">
+Ruang penyimpanan kosong untuk output tidak mencukupi
+</string>
+    <string name="tool_error_generic">
+Operasi gagal: %1$s
+</string>
+    <string name="tool_files_selected_count">
+%1$d file dipilih
+</string>
+    <string name="tool_password_prompt_title">
+PDF yang Dilindungi Kata Sandi
+</string>
+    <string name="tool_password_prompt_hint">
+Masukkan kata sandi PDF
+</string>
+    <string name="tool_password_wrong">
+Kata sandi PDF salah
+</string>
+
+    <!-- PDF Tools (14) -->
+    <string name="tool_pdf_edit_sign_title">
+Edit, Isi &amp; Tandatangani PDF
+</string>
+    <string name="tool_pdf_edit_sign_desc">
+Isi formulir, tambahkan teks, dan gambar atau tanda tangan
+</string>
+    <string name="tool_pdf_edit_sign_kw">
+pdf edit isi formulir tanda tangan anotasi gambar
+</string>
+
+    <string name="tool_pdf_images_to_pdf_title">
+Gambar ke PDF
+</string>
+    <string name="tool_pdf_images_to_pdf_desc">
+Gabungkan satu atau lebih foto ke dalam satu PDF
+</string>
+    <string name="tool_pdf_images_to_pdf_kw">
+gambar pdf foto jpg png konversi digabungkan
+</string>
+
+    <string name="tool_pdf_merge_title">
+Gabungkan PDF
+</string>
+    <string name="tool_pdf_merge_desc">
+Gabungkan beberapa dokumen PDF dalam urutan khusus
+</string>
+    <string name="tool_pdf_merge_kw">
+pdf menggabungkan bergabung menggabungkan concat
+</string>
+
+    <string name="tool_pdf_split_title">
+Pisahkan PDF
+</string>
+    <string name="tool_pdf_split_desc">
+Ekstrak rentang halaman atau pisahkan setiap N halaman
+</string>
+    <string name="tool_pdf_split_kw">
+potongan rentang halaman ekstrak terpisah pdf
+</string>
+
+    <string name="tool_pdf_lock_unlock_title">
+Kunci atau Buka Kunci PDF
+</string>
+    <string name="tool_pdf_lock_unlock_desc">
+Enkripsi PDF dengan kata sandi atau hapus perlindungan
+</string>
+    <string name="tool_pdf_lock_unlock_kw">
+kunci pdf membuka kunci kata sandi mengenkripsi mendekripsi melindungi
+</string>
+
+    <string name="tool_pdf_to_word_title">
+PDF ke Word (.docx)
+</string>
+    <string name="tool_pdf_to_word_desc">
+Ubah teks dan gambar PDF menjadi DOCX yang dapat diedit
+</string>
+    <string name="tool_pdf_to_word_kw">
+pdf kata docx doc mengkonversi dokumen
+</string>
+
+    <string name="tool_word_to_pdf_title">
+Kata ke PDF
+</string>
+    <string name="tool_word_to_pdf_desc">
+Ubah dokumen DOCX atau DOC menjadi PDF
+</string>
+    <string name="tool_word_to_pdf_kw">
+kata docx doc ke pdf mengkonversi dokumen
+</string>
+
+    <string name="tool_pdf_to_images_title">
+PDF ke Gambar
+</string>
+    <string name="tool_pdf_to_images_desc">
+Ekspor halaman PDF sebagai gambar PNG atau JPEG
+</string>
+    <string name="tool_pdf_to_images_kw">
+pdf ke gambar png jpg ekspor halaman render
+</string>
+
+    <string name="tool_pdf_ocr_title">
+PDF yang dapat dicari (OCR)
+</string>
+    <string name="tool_pdf_ocr_desc">
+Kenali teks secara offline dan sematkan lapisan yang dapat dicari
+</string>
+    <string name="tool_pdf_ocr_kw">
+pdf ocr teks pindaian yang dapat dicari dikenali secara offline
+</string>
+
+    <string name="tool_pdf_watermark_title">
+PDF tanda air
+</string>
+    <string name="tool_pdf_watermark_desc">
+Stempel teks khusus atau tanda air gambar pada halaman
+</string>
+    <string name="tool_pdf_watermark_kw">
+hamparan logo teks cap air pdf
+</string>
+
+    <string name="tool_pdf_crop_title">
+Pangkas Margin PDF
+</string>
+    <string name="tool_pdf_crop_desc">
+Pangkas margin halaman secara merata atau per tepi
+</string>
+    <string name="tool_pdf_crop_kw">
+margin pangkas pdf memangkas spasi batas
+</string>
+
+    <string name="tool_pdf_remove_blank_title">
+Hapus Halaman Kosong
+</string>
+    <string name="tool_pdf_remove_blank_desc">
+Secara otomatis mendeteksi dan menghapus halaman PDF kosong
+</string>
+    <string name="tool_pdf_remove_blank_kw">
+pdf hapus halaman putih kosong yang kosong bersih
+</string>
+
+    <string name="tool_pdf_extract_images_title">
+Ekstrak Gambar dari PDF
+</string>
+    <string name="tool_pdf_extract_images_desc">
+Simpan semua foto yang disematkan dari dokumen PDF
+</string>
+    <string name="tool_pdf_extract_images_kw">
+pdf ekstrak gambar ekspor foto
+</string>
+
+    <string name="tool_markdown_to_pdf_title">
+Penurunan harga ke PDF
+</string>
+    <string name="tool_markdown_to_pdf_desc">
+Render file .md dengan tabel &amp; judul ke PDF
+</string>
+    <string name="tool_markdown_to_pdf_kw">
+penurunan harga md ke pdf, konversi render
+</string>
+
+    <!-- Image Tools (8) -->
+    <string name="tool_img_exact_size_title">
+Kompres ke Ukuran Tepat
+</string>
+    <string name="tool_img_exact_size_desc">
+Kompres gambar ke ukuran file KB atau MB target
+</string>
+    <string name="tool_img_exact_size_kw">
+kompres gambar ukuran pasti kb mb menyusut
+</string>
+
+    <string name="tool_img_resize_title">
+Ubah Ukuran Gambar
+</string>
+    <string name="tool_img_resize_desc">
+Skalakan gambar ke dimensi piksel yang tepat
+</string>
+    <string name="tool_img_resize_kw">
+ubah ukuran gambar skala lebar tinggi dimensi piksel
+</string>
+
+    <string name="tool_img_remove_bg_title">
+Hapus Latar Belakang
+</string>
+    <string name="tool_img_remove_bg_desc">
+Potongan AI offline ke PNG transparan atau warna solid
+</string>
+    <string name="tool_img_remove_bg_kw">
+gambar menghapus potongan latar belakang png transparan ai
+</string>
+
+    <string name="tool_img_convert_title">
+Konversi Format Gambar
+</string>
+    <string name="tool_img_convert_desc">
+Konversi antara format JPEG, PNG, dan WebP
+</string>
+    <string name="tool_img_convert_kw">
+format konversi gambar jpg jpeg png webp
+</string>
+
+    <string name="tool_img_ocr_title">
+Salin Teks dari Gambar
+</string>
+    <string name="tool_img_ocr_desc">
+Ekstrak teks dari foto secara offline dengan OCR
+</string>
+    <string name="tool_img_ocr_kw">
+gambar ocr salin teks pindaian baca foto
+</string>
+
+    <string name="tool_img_qr_scan_title">
+Pindai Kode QR di Foto
+</string>
+    <string name="tool_img_qr_scan_desc">
+Dekode QR dan kode batang dari gambar yang disimpan
+</string>
+    <string name="tool_img_qr_scan_kw">
+gambar kode qr barcode memindai foto decode
+</string>
+
+    <string name="tool_img_collage_title">
+Kolase Foto
+</string>
+    <string name="tool_img_collage_desc">
+Susun 2–9 foto ke dalam tata letak kotak yang dapat disesuaikan
+</string>
+    <string name="tool_img_collage_kw">
+tata letak kotak kolase foto gambar menggabungkan bingkai
+</string>
+
+    <string name="tool_img_remove_location_title">
+Hapus Lokasi dari Foto
+</string>
+    <string name="tool_img_remove_location_desc">
+Hapus koordinat GPS dan metadata privasi EXIF
+</string>
+    <string name="tool_img_remove_location_kw">
+gambar geolokasi lokasi gps privasi menggosok strip metadata
+</string>
+
+    <!-- Video Tools (7) -->
+    <string name="tool_vid_trim_title">
+Potong Video
+</string>
+    <string name="tool_vid_trim_desc">
+Potong stempel waktu mulai dan akhir dengan rapi
+</string>
+    <string name="tool_vid_trim_kw">
+video trim potong klip mulai akhir diperpendek
+</string>
+
+    <string name="tool_vid_join_title">
+Bergabunglah dengan Video
+</string>
+    <string name="tool_vid_join_desc">
+Gabungkan beberapa klip video menjadi satu file
+</string>
+    <string name="tool_vid_join_kw">
+video bergabung menggabungkan concat menggabungkan klip
+</string>
+
+    <string name="tool_vid_crop_title">
+Pangkas Video
+</string>
+    <string name="tool_vid_crop_desc">
+Pangkas bingkai video atau terapkan rasio aspek prasetel
+</string>
+    <string name="tool_vid_crop_kw">
+rasio aspek bingkai pemangkasan video 16:9 9:16 1:1
+</string>
+
+    <string name="tool_vid_rotate_title">
+Putar Video
+</string>
+    <string name="tool_vid_rotate_desc">
+Putar 90°, 180°, 270° atau balik video
+</string>
+    <string name="tool_vid_rotate_kw">
+putar video, putar orientasi cermin balik
+</string>
+
+    <string name="tool_vid_remove_audio_title">
+Hapus Suara dari Video
+</string>
+    <string name="tool_vid_remove_audio_desc">
+Hapus trek audio tanpa kehilangan suara untuk membisukan video
+</string>
+    <string name="tool_vid_remove_audio_kw">
+video menghapus suara audio bisu strip senyap
+</string>
+
+    <string name="tool_vid_speed_title">
+Ubah Kecepatan Video
+</string>
+    <string name="tool_vid_speed_desc">
+Mempercepat atau memperlambat pemutaran (0,25× – 4×)
+</string>
+    <string name="tool_vid_speed_kw">
+kecepatan video gerakan lambat tempo timelapse cepat
+</string>
+
+    <string name="tool_vid_to_gif_title">
+Video ke GIF
+</string>
+    <string name="tool_vid_to_gif_desc">
+Konversikan klip video menjadi GIF animasi berkualitas tinggi
+</string>
+    <string name="tool_vid_to_gif_kw">
+video ke gif klip animasi mengonversi fps
+</string>
+
+    <!-- Audio Tools (7) -->
+    <string name="tool_aud_video_to_mp3_title">
+Video ke MP3
+</string>
+    <string name="tool_aud_video_to_mp3_desc">
+Ekstrak audio dari video langsung sebagai MP3
+</string>
+    <string name="tool_aud_video_to_mp3_kw">
+audio video ke mp3 mengekstrak musik suara
+</string>
+
+    <string name="tool_aud_cut_title">
+Potong Audio
+</string>
+    <string name="tool_aud_cut_desc">
+Pangkas trek audio sesuai waktu mulai dan berakhir
+</string>
+    <string name="tool_aud_cut_kw">
+potongan audio potong klip nada dering diperpendek
+</string>
+
+    <string name="tool_aud_convert_title">
+Konversi Audio
+</string>
+    <string name="tool_aud_convert_desc">
+Konversi antara MP3, AAC/M4A, WAV, FLAC, dan OGG
+</string>
+    <string name="tool_aud_convert_kw">
+format konversi audio mp3 m4a aac wav flac ogg opus
+</string>
+
+    <string name="tool_aud_join_title">
+Bergabunglah dengan Audio
+</string>
+    <string name="tool_aud_join_desc">
+Gabungkan beberapa trek audio menjadi satu file
+</string>
+    <string name="tool_aud_join_kw">
+audio gabung gabung concat gabungkan trek
+</string>
+
+    <string name="tool_aud_remove_silence_title">
+Hapus Keheningan
+</string>
+    <string name="tool_aud_remove_silence_desc">
+Secara otomatis menghapus celah senyap dari rekaman
+</string>
+    <string name="tool_aud_remove_silence_kw">
+audio hapus keheningan trim jeda udara mati
+</string>
+
+    <string name="tool_aud_speed_pitch_title">
+Kecepatan &amp; Nada
+</string>
+    <string name="tool_aud_speed_pitch_desc">
+Sesuaikan tempo dan nada audio secara mandiri
+</string>
+    <string name="tool_aud_speed_pitch_kw">
+pergeseran seminada tempo nada kecepatan audio
+</string>
+
+    <string name="tool_aud_voice_cleaner_title">
+Pembersih Suara &amp; Penghilang Kebisingan
+</string>
+    <string name="tool_aud_voice_cleaner_desc">
+Menekan kebisingan latar belakang secara offline dengan neural AI
+</string>
+    <string name="tool_aud_voice_cleaner_kw">
+pembersih suara audio penghilang kebisingan latar belakang denoise ai rnnoise
+</string>
+
+    <!-- Existing Utilities surfaced in Tools Hub -->
+    <string name="tool_util_scanner_title">
+Pemindai Dokumen
+</string>
+    <string name="tool_util_scanner_desc">
+Pindai halaman fisik dengan kamera Anda ke PDF
+</string>
+    <string name="tool_util_scanner_kw">
+pindai dokumen kwitansi pdf kamera
+</string>
+
+    <string name="tool_util_gif_creator_title">
+Pembuat GIF (Foto)
+</string>
+    <string name="tool_util_gif_creator_desc">
+Animasikan beberapa foto menjadi GIF berulang
+</string>
+    <string name="tool_util_gif_creator_kw">
+gif foto tayangan slide bernyawa
+</string>
+
+    <string name="tool_util_analyzer_title">
+Penganalisis Penyimpanan
+</string>
+    <string name="tool_util_analyzer_desc">
+Periksa folder besar dan penggunaan disk
+</string>
+    <string name="tool_util_analyzer_kw">
+pembersihan disk ruang penganalisis penyimpanan
+</string>
+
+    <string name="tool_util_vault_title">
+Gudang Terenkripsi
+</string>
+    <string name="tool_util_vault_desc">
+Simpan file pribadi dengan enkripsi yang kuat
+</string>
+    <string name="tool_util_vault_kw">
+brankas mengenkripsi persembunyian aman pribadi
+</string>
+
+    <!-- Tool-Specific Labels -->
+    <string name="compress_mode_quality">
+Kualitas %
+</string>
+    <string name="compress_mode_exact_size">
+Targetkan Ukuran Tepat
+</string>
+    <string name="compress_target_size_hint">
+Ukuran target (misalnya 100)
+</string>
+    <string name="compress_unit_kb">KB</string>
+    <string name="compress_unit_mb">MB</string>
+    <string name="compress_exact_size_png_note">
+PNG tidak memiliki kerugian; output akan dikodekan sebagai JPEG untuk memenuhi ukuran target yang tepat.
+</string>
+    <string name="compress_exact_size_unreachable">
+Kualitas minimum melebihi target; gambar yang diskalakan secara otomatis agar pas.
+</string>
+
+    <string name="pdf_lock_mode">
+Kunci (Tambahkan Kata Sandi)
+</string>
+    <string name="pdf_unlock_mode">
+Buka Kunci (Hapus Kata Sandi)
+</string>
+    <string name="pdf_password_hint">
+Kata sandi
+</string>
+    <string name="pdf_password_confirm_hint">
+Konfirmasi Kata Sandi
+</string>
+    <string name="pdf_no_blank_pages">
+Tidak ada halaman kosong yang terdeteksi
+</string>
+    <string name="pdf_no_images_found">
+Tidak ada gambar tersemat yang ditemukan dalam PDF ini
+</string>
+    <string name="pdf_blank_pages_found">
+%1$d halaman kosong terdeteksi
+</string>
+    <string name="pdf_range_hint">
+Rentang halaman (misalnya 1-3, 5, 7-10)
+</string>
+    <string name="pdf_split_every_hint">
+Pisahkan setiap N halaman (mis. 2)
+</string>
+    <string name="pdf_watermark_text_hint">
+Teks tanda air (misalnya RAHASIA)
+</string>
+    <string name="pdf_crop_margin_hint">
+Sisipan margin dalam poin (misalnya 36)
+</string>
+    <string name="pdf_sign_clear">
+Hapus Tanda Tangan
+</string>
+    <string name="pdf_sign_add_text">
+Tambahkan Teks
+</string>
+    <string name="pdf_sign_place_sig">
+Tempatkan Tanda Tangan
+</string>
+
+    <string name="ocr_no_text_detected">
+Tidak ada teks yang terdeteksi pada gambar ini
+</string>
+    <string name="ocr_copied_clipboard">
+Teks yang diekstraksi disalin ke clipboard
+</string>
+    <string name="qr_no_code_detected">
+Tidak ada kode QR atau kode batang yang ditemukan di foto ini
+</string>
+    <string name="qr_codes_found">
+%1$d kode ditemukan
+</string>
+    <string name="bg_remove_transparent">
+PNG Transparan
+</string>
+    <string name="bg_remove_white">
+Latar Belakang Putih
+</string>
+    <string name="bg_remove_black">
+Latar Belakang Hitam
+</string>
+    <string name="collage_spacing_label">
+Jarak
+</string>
+    <string name="collage_radius_label">
+Radius Sudut
+</string>
+
+    <string name="media_start_sec_hint">
+Mulai (detik)
+</string>
+    <string name="media_end_sec_hint">
+Akhir (detik)
+</string>
+    <string name="media_speed_label">
+Kecepatan: %1$.2fx
+</string>
+    <string name="media_pitch_label">
+Nada: %1$+d seminada
+</string>
+    <string name="media_silence_db_label">
+Ambang Batas Kesunyian: %1$d dB
+</string>
+    <string name="media_silence_dur_label">
+Senyap Minimal: %1$.1f dtk
+</string>
+    <string name="media_noise_strength_label">
+Kekuatan Denoise: %1$d%%
+</string>
+    <string name="media_gif_fps_label">
+GIFFPS: %1$d
+</string>
+    <string name="media_gif_width_label">
+Lebar GIF: %1$d piksel
+</string>
+    <string name="media_mute_audio_opt">
+Bisukan audio
+</string>
+    <string name="media_no_audio_stream">
+Video ini tidak memiliki trek audio
+</string>
+    <string name="collage_cycle_layout">
+Ganti Tata Letak
+</string>
+    <string name="vid_crop_square">
+1:1 Persegi
+</string>
+    <string name="vid_crop_16_9">
+16:9 Lebar
+</string>
+    <string name="vid_crop_9_16">
+9:16 Vertikal
+</string>
+    <string name="vid_crop_4_3">
+4:3 Klasik
+</string>
+    <string name="vid_rot_90">
+90°CW
+</string>
+    <string name="vid_rot_180">180°</string>
+    <string name="vid_rot_270">
+270°CCW
+</string>
+    <string name="vid_rot_flip">
+Balik Horiz
+</string>
+    <string name="vid_speed_05">
+0,5× Lambat
+</string>
+    <string name="vid_speed_15">
+1,5× Cepat
+</string>
+    <string name="vid_speed_20">
+2,0× Cepat
+</string>
+    <string name="vid_speed_40">
+4.0× Selang Waktu
+</string>
+    <string name="vid_gif_preset_1">
+10FPS • 480 piksel
+</string>
+    <string name="vid_gif_preset_2">
+15FPS • 480 piksel
+</string>
+    <string name="vid_gif_preset_3">
+10FPS • 320 piksel
+</string>
+    <string name="vid_gif_preset_4">
+20FPS • 640 piksel
+</string>
+    <string name="pdf_watermark_default">
+RAHASIA
+</string>
 </resources>
 
 

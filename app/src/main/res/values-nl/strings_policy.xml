@@ -671,6 +671,21 @@ Ktor (io.ktor) — lichtgewicht webframework dat wordt gebruikt om de lokale bes
 PDFBox-Android (com.tom-roush:pdfbox-android) — bibliotheek voor het native weergeven en bekijken van PDF-documenten. (Apache-2.0)
 </item>
         <item>
+Tesseract4Android 4.9.0 (cz.adaptech.tesseract4android) - offline OCR-engine op het apparaat voor doorzoekbare PDF\'s en extractie van afbeeldingstekst. (Apache-2.0)
+</item>
+        <item>
+ONNX Runtime Android 1.20.0 (com.microsoft.onnxruntime) en U2-Net-P - offline neurale inferentie op het apparaat voor het verwijderen van de achtergrond van afbeeldingen. (MIT / Apache-2.0)
+</item>
+        <item>
+CommonMark 0.24.0 (org.commonmark) - Markdown-parser voor offline Markdown-naar-PDF-conversie. (BSD-2-clausule)
+</item>
+        <item>
+LAME 3.100 (libmp3lame) - offline MP3-audiocoderingsbibliotheek. (LGPL-2.0)
+</item>
+        <item>
+RNNoise (xiph/rnnoise) - offline neurale spraakdenoise-bibliotheek voor Voice Cleaner. (BSD-3-clausule)
+</item>
+        <item>
 ExoPlayer / Media3 (androidx.media3) — geavanceerde mediaspeler voor robuuste video- en audioweergave. (Apache-2.0)
 </item>
         <item>
@@ -728,7 +743,7 @@ FreeType 2.13.3 (freetype.org) - lettertype-rendering-engine gebruikt door libas
 FriBidi 1.0.16 (github.com/fribidi/fribidi) - Unicode bidirectionele algoritme-implementatie gebruikt door libass voor RTL-ondertitels. (LGPL-2.1-of hoger)
 </item>
         <item>
-HarfBuzz 10.4.0 (harfbuzz.github.io) — OpenType-tekstvormer die door libass wordt gebruikt voor complexe ondertitelscripts. (MIT)
+HarfBuzz 10.4.0 (harfbuzz.github.io) - OpenType-tekstvormer die door libass wordt gebruikt voor complexe ondertitelscripts. (MIT)
 </item>
         <item>
 Anime4K v4 (github.com/bloc97/Anime4K) — real-time GLSL-opschaling en restauratie-shaders voor libmpv. (MIT)

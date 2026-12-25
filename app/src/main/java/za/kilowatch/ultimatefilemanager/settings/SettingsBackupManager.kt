@@ -343,6 +343,7 @@ object SettingsBackupManager {
         add(IndexIndicatorPreferenceManager.PREFS_NAME, context.getString(R.string.backup_pref_index_indicator))
         add(ListMetadataPreferenceManager.PREFS_NAME, context.getString(R.string.backup_pref_list_metadata))
         add("ufm_keyboard_shortcuts_prefs", context.getString(R.string.backup_pref_keyboard_shortcuts))
+        add("tools_hub_prefs",           context.getString(R.string.backup_pref_tools_hub))
         add("ufm_saf_locations_prefs",   context.getString(R.string.backup_pref_saf_locations))
         add("prefs_duplicate_retention", context.getString(R.string.backup_pref_duplicate_retention))
         add(EmptyFolderCleanerPreferenceManager.PREFS_NAME, context.getString(R.string.backup_pref_empty_folder_cleaner))
@@ -778,6 +779,7 @@ object SettingsBackupManager {
                 "ufm_file_tags"             to R.string.backup_pref_file_tags,
                 "analytics_prefs"           to R.string.backup_pref_analytics,
                 "icon_tap_edit_mode_prefs"  to R.string.backup_pref_icon_tap_edit_mode,
+                "tools_hub_prefs"           to R.string.backup_pref_tools_hub,
                 "selection_checkbox_prefs" to R.string.backup_pref_selection_checkbox,
                 IndexIndicatorPreferenceManager.PREFS_NAME to R.string.backup_pref_index_indicator,
                 ListMetadataPreferenceManager.PREFS_NAME to R.string.backup_pref_list_metadata,

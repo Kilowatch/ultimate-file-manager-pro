@@ -258,6 +258,11 @@
         <item>BlurView (com.github.Dimezis:BlurView) v4.0.0 — real-time hardware-accelerated backdrop blur library used for frosted glass floating bars. (Apache-2.0)</item>
         <item>Ktor (io.ktor) — lightweight web framework used to power the local File Server. (Apache-2.0)</item>
         <item>PDFBox-Android (com.tom-roush:pdfbox-android) — library for rendering and viewing PDF documents natively. (Apache-2.0)</item>
+        <item>Tesseract4Android 4.9.0 (cz.adaptech.tesseract4android) — offline on-device OCR engine for searchable PDFs and image text extraction. (Apache-2.0)</item>
+        <item>ONNX Runtime Android 1.20.0 (com.microsoft.onnxruntime) &amp; U2-Net-P — offline on-device neural inference for image background removal. (MIT / Apache-2.0)</item>
+        <item>CommonMark 0.24.0 (org.commonmark) — Markdown parser for offline Markdown-to-PDF conversion. (BSD-2-Clause)</item>
+        <item>LAME 3.100 (libmp3lame) — offline MP3 audio encoding library. (LGPL-2.0)</item>
+        <item>RNNoise (xiph/rnnoise) — offline neural speech denoising library for Voice Cleaner. (BSD-3-Clause)</item>
         <item>ExoPlayer / Media3 (androidx.media3) — advanced media player for robust video and audio playback. (Apache-2.0)</item>
         <item>Microsoft Authentication Library (MSAL) — handles OneDrive API authentication natively. (MIT)</item>
         <item>OkHttp (com.squareup.okhttp3) — robust HTTP &amp; HTTP/2 client for cloud storage network requests. (Apache-2.0)</item>

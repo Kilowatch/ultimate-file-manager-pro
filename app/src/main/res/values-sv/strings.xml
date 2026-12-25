@@ -22333,6 +22333,714 @@ Vald
     <string name="folder_icon_state_not_selected">
 Ej vald
 </string>
+
+    <!-- Tools Hub & Media/Document Tool Suite (Issue #98) -->
+    <string name="tile_tools_hub">
+Verktyg
+</string>
+    <string name="tile_tools_hub_subtitle">
+PDF, bild, video och ljud
+</string>
+    <string name="icon_toolbar_tools_hub">Tools Hub</string>
+    <string name="backup_pref_tools_hub">
+Tools Hub Senaste historik
+</string>
+
+    <string name="tools_hub_title">
+Verktyg
+</string>
+    <string name="tools_hub_subtitle">
+Offline PDF, Bild, Video &amp; Audio Suite
+</string>
+    <string name="tools_hub_search_hint">
+Sökverktyg (t.ex. OCR, MP3, GIF, QR, sammanfoga...)
+</string>
+    <string name="tools_hub_clear_search">
+Rensa sökning
+</string>
+    <string name="tools_hub_no_results">
+Inga verktyg matchar \"%1$s\"
+</string>
+    <string name="tools_hub_section_recent">
+Nyligen använd
+</string>
+    <string name="tools_hub_cat_all">
+Alla
+</string>
+    <string name="tools_hub_cat_pdf">
+PDF-verktyg
+</string>
+    <string name="tools_hub_cat_image">
+Bildverktyg
+</string>
+    <string name="tools_hub_cat_video">
+Videoverktyg
+</string>
+    <string name="tools_hub_cat_audio">
+Ljudverktyg
+</string>
+    <string name="tools_hub_cat_utility">
+Verktyg
+</string>
+    <string name="tools_hub_mobile_optimized_badge">
+Bäst på beröring
+</string>
+
+    <!-- Common Tool UI -->
+    <string name="tool_add_files">
+Lägg till filer
+</string>
+    <string name="tool_add_file">
+Välj Arkiv
+</string>
+    <string name="tool_change_output_folder">
+Byt utdatamapp
+</string>
+    <string name="tool_output_folder_label">
+Utdatamapp
+</string>
+    <string name="tool_output_name_label">
+Utdatafilnamn
+</string>
+    <string name="tool_process_btn">
+Behandla
+</string>
+    <string name="tool_cancel_btn">
+Avboka
+</string>
+    <string name="tool_save_btn">
+Spara
+</string>
+    <string name="tool_copy_btn">
+Kopiera
+</string>
+    <string name="tool_share_btn">Share</string>
+    <string name="tool_open_url_btn">
+Öppna länken
+</string>
+    <string name="tool_processing">
+Bearbetar...
+</string>
+    <string name="tool_processing_pct">
+Bearbetar... %1$d%%
+</string>
+    <string name="tool_cancelled">
+Åtgärden avbröts
+</string>
+    <string name="tool_success_saved">
+Sparad till %1$s
+</string>
+    <string name="tool_success_count">
+Sparade %1$d filer till %2$s
+</string>
+    <string name="tool_error_no_files">
+Lägg till minst en fil först
+</string>
+    <string name="tool_error_min_files">
+Välj minst %1$d filer
+</string>
+    <string name="tool_error_invalid_file">
+Filen stöds inte eller är oläsbar
+</string>
+    <string name="tool_error_low_storage">
+Inte tillräckligt med ledigt lagringsutrymme för utdata
+</string>
+    <string name="tool_error_generic">
+Åtgärden misslyckades: %1$s
+</string>
+    <string name="tool_files_selected_count">
+%1$d fil(er) har valts
+</string>
+    <string name="tool_password_prompt_title">
+Lösenordsskyddad PDF
+</string>
+    <string name="tool_password_prompt_hint">
+Ange PDF-lösenord
+</string>
+    <string name="tool_password_wrong">
+Felaktigt PDF-lösenord
+</string>
+
+    <!-- PDF Tools (14) -->
+    <string name="tool_pdf_edit_sign_title">
+Redigera, fyll och signera PDF
+</string>
+    <string name="tool_pdf_edit_sign_desc">
+Fyll i formulär, lägg till text och rita eller placera signaturer
+</string>
+    <string name="tool_pdf_edit_sign_kw">
+pdf redigera fyll underteckna formulär signatur kommentera rita
+</string>
+
+    <string name="tool_pdf_images_to_pdf_title">
+Bilder till PDF
+</string>
+    <string name="tool_pdf_images_to_pdf_desc">
+Kombinera ett eller flera foton till en enda PDF
+</string>
+    <string name="tool_pdf_images_to_pdf_kw">
+Pdf-bilder bilder jpg png konvertera kombinera
+</string>
+
+    <string name="tool_pdf_merge_title">
+Slå samman PDF-filer
+</string>
+    <string name="tool_pdf_merge_desc">
+Kombinera flera PDF-dokument i anpassad ordning
+</string>
+    <string name="tool_pdf_merge_kw">
+pdf sammanfoga gå med kombinera concat
+</string>
+
+    <string name="tool_pdf_split_title">
+Dela upp PDF
+</string>
+    <string name="tool_pdf_split_desc">
+Extrahera sidintervall eller dela var N sida
+</string>
+    <string name="tool_pdf_split_kw">
+pdf split extrahera sidor intervall cut
+</string>
+
+    <string name="tool_pdf_lock_unlock_title">
+Lås eller lås upp PDF
+</string>
+    <string name="tool_pdf_lock_unlock_desc">
+Kryptera en PDF med ett lösenord eller ta bort skyddet
+</string>
+    <string name="tool_pdf_lock_unlock_kw">
+pdf lås låsa upp lösenord kryptera dekryptera skydda
+</string>
+
+    <string name="tool_pdf_to_word_title">
+PDF till Word (.docx)
+</string>
+    <string name="tool_pdf_to_word_desc">
+Konvertera PDF-text och bilder till en redigerbar DOCX
+</string>
+    <string name="tool_pdf_to_word_kw">
+Pdf word docx doc konvertera dokument
+</string>
+
+    <string name="tool_word_to_pdf_title">
+Word till PDF
+</string>
+    <string name="tool_word_to_pdf_desc">
+Konvertera DOCX- eller DOC-dokument till PDF
+</string>
+    <string name="tool_word_to_pdf_kw">
+Word docx doc till pdf konvertera dokument
+</string>
+
+    <string name="tool_pdf_to_images_title">
+PDF till bilder
+</string>
+    <string name="tool_pdf_to_images_desc">
+Exportera PDF-sidor som PNG- eller JPEG-bilder
+</string>
+    <string name="tool_pdf_to_images_kw">
+pdf till bilder png jpg export rendera sidor
+</string>
+
+    <string name="tool_pdf_ocr_title">
+Sökbar PDF (OCR)
+</string>
+    <string name="tool_pdf_ocr_desc">
+Känn igen text offline och bädda in ett sökbart lager
+</string>
+    <string name="tool_pdf_ocr_kw">
+pdf ocr sökbar skanningstext igen offline
+</string>
+
+    <string name="tool_pdf_watermark_title">
+Vattenstämpel pdf
+</string>
+    <string name="tool_pdf_watermark_desc">
+Stämpla anpassade text- eller bildvattenstämplar på sidorna
+</string>
+    <string name="tool_pdf_watermark_kw">
+Pdf vattenstämpel stämpel text logotyp överlägg
+</string>
+
+    <string name="tool_pdf_crop_title">
+Beskär PDF-marginaler
+</string>
+    <string name="tool_pdf_crop_desc">
+Trimma sidmarginalerna enhetligt eller per kant
+</string>
+    <string name="tool_pdf_crop_kw">
+Beskärningsmarginaler för pdf beskär kantlinjen
+</string>
+
+    <string name="tool_pdf_remove_blank_title">
+Ta bort tomma sidor
+</string>
+    <string name="tool_pdf_remove_blank_desc">
+Upptäck och radera tomma PDF-sidor automatiskt
+</string>
+    <string name="tool_pdf_remove_blank_kw">
+pdf ta bort tomma tomma vita sidor rengöra
+</string>
+
+    <string name="tool_pdf_extract_images_title">
+Extrahera bilder från PDF
+</string>
+    <string name="tool_pdf_extract_images_desc">
+Spara alla inbäddade foton från ett PDF-dokument
+</string>
+    <string name="tool_pdf_extract_images_kw">
+Exportera pdf-bilder av bilder
+</string>
+
+    <string name="tool_markdown_to_pdf_title">
+Markdown till PDF
+</string>
+    <string name="tool_markdown_to_pdf_desc">
+Rendera .md-filer med tabeller och rubriker till PDF
+</string>
+    <string name="tool_markdown_to_pdf_kw">
+markdown md till pdf konvertera render
+</string>
+
+    <!-- Image Tools (8) -->
+    <string name="tool_img_exact_size_title">
+Komprimera till exakt storlek
+</string>
+    <string name="tool_img_exact_size_desc">
+Komprimera bilder till en målstorlek i KB eller MB
+</string>
+    <string name="tool_img_exact_size_kw">
+bild komprimera exakt storlek kb mb krympa reducera
+</string>
+
+    <string name="tool_img_resize_title">
+Ändra storlek på bild
+</string>
+    <string name="tool_img_resize_desc">
+Skala bilder till exakta pixeldimensioner
+</string>
+    <string name="tool_img_resize_kw">
+bildstorlek skala bredd höjd pixlar dimensioner
+</string>
+
+    <string name="tool_img_remove_bg_title">
+Ta bort bakgrund
+</string>
+    <string name="tool_img_remove_bg_desc">
+Offline AI-utskärning till transparent PNG eller enfärgad
+</string>
+    <string name="tool_img_remove_bg_kw">
+bild ta bort bakgrundsutklipp transparent png ai
+</string>
+
+    <string name="tool_img_convert_title">
+Konvertera bildformat
+</string>
+    <string name="tool_img_convert_desc">
+Konvertera mellan JPEG-, PNG- och WebP-format
+</string>
+    <string name="tool_img_convert_kw">
+bildkonvertera format jpg jpeg png webp
+</string>
+
+    <string name="tool_img_ocr_title">
+Kopiera text från bild
+</string>
+    <string name="tool_img_ocr_desc">
+Extrahera text från foton offline med OCR
+</string>
+    <string name="tool_img_ocr_kw">
+bild ocr kopiera text skanna läs foto
+</string>
+
+    <string name="tool_img_qr_scan_title">
+Skanna QR-koder i foton
+</string>
+    <string name="tool_img_qr_scan_desc">
+Avkoda QR och streckkoder från sparade bilder
+</string>
+    <string name="tool_img_qr_scan_kw">
+bild qr-kod streckkodsskanning avkoda foto
+</string>
+
+    <string name="tool_img_collage_title">
+Fotocollage
+</string>
+    <string name="tool_img_collage_desc">
+Ordna 2–9 foton i anpassningsbara rutnätslayouter
+</string>
+    <string name="tool_img_collage_kw">
+bild foto collage rutnät layout kombinera ram
+</string>
+
+    <string name="tool_img_remove_location_title">
+Ta bort plats från foton
+</string>
+    <string name="tool_img_remove_location_desc">
+Ta bort GPS-koordinater och EXIF-integritetsmetadata
+</string>
+    <string name="tool_img_remove_location_kw">
+bild exif gps plats sekretess scrub metadataremsa
+</string>
+
+    <!-- Video Tools (7) -->
+    <string name="tool_vid_trim_title">
+Trimma video
+</string>
+    <string name="tool_vid_trim_desc">
+Klipp start- och sluttidsstämplar rent
+</string>
+    <string name="tool_vid_trim_kw">
+video trim klipp klipp start slutet förkorta
+</string>
+
+    <string name="tool_vid_join_title">
+Gå med i videor
+</string>
+    <string name="tool_vid_join_desc">
+Slå samman flera videoklipp till en fil
+</string>
+    <string name="tool_vid_join_kw">
+video gå samman sammanfoga concat kombinera klipp
+</string>
+
+    <string name="tool_vid_crop_title">
+Beskär video
+</string>
+    <string name="tool_vid_crop_desc">
+Beskär videoram eller använd förinställda bildförhållanden
+</string>
+    <string name="tool_vid_crop_kw">
+bildförhållande för bildbeskärning 16:9 9:16 1:1
+</string>
+
+    <string name="tool_vid_rotate_title">
+Rotera video
+</string>
+    <string name="tool_vid_rotate_desc">
+Rotera 90°, 180°, 270° eller vänd video
+</string>
+    <string name="tool_vid_rotate_kw">
+video rotera flip spegel orientering vrid
+</string>
+
+    <string name="tool_vid_remove_audio_title">
+Ta bort ljud från video
+</string>
+    <string name="tool_vid_remove_audio_desc">
+Skala ljudspår förlustfritt för att stänga av video
+</string>
+    <string name="tool_vid_remove_audio_kw">
+video ta bort ljud ljud stäng av tyst remsa
+</string>
+
+    <string name="tool_vid_speed_title">
+Ändra videohastighet
+</string>
+    <string name="tool_vid_speed_desc">
+Snabba upp eller sakta ner uppspelningen (0,25× – 4×)
+</string>
+    <string name="tool_vid_speed_kw">
+videohastighet slow motion snabbt timelapse-tempo
+</string>
+
+    <string name="tool_vid_to_gif_title">
+Video till GIF
+</string>
+    <string name="tool_vid_to_gif_desc">
+Konvertera ett videoklipp till en högkvalitativ animerad GIF
+</string>
+    <string name="tool_vid_to_gif_kw">
+video till gif animerade klipp konvertera fps
+</string>
+
+    <!-- Audio Tools (7) -->
+    <string name="tool_aud_video_to_mp3_title">
+Video till MP3
+</string>
+    <string name="tool_aud_video_to_mp3_desc">
+Extrahera ljud från video direkt som MP3
+</string>
+    <string name="tool_aud_video_to_mp3_kw">
+ljudvideo till mp3 extrahera ljudmusik
+</string>
+
+    <string name="tool_aud_cut_title">
+Klipp ljud
+</string>
+    <string name="tool_aud_cut_desc">
+Trimma ljudspår till exakta start- och sluttider
+</string>
+    <string name="tool_aud_cut_kw">
+audio cut trim klipp ringsignal förkorta
+</string>
+
+    <string name="tool_aud_convert_title">
+Konvertera ljud
+</string>
+    <string name="tool_aud_convert_desc">
+Konvertera mellan MP3, AAC/M4A, WAV, FLAC och OGG
+</string>
+    <string name="tool_aud_convert_kw">
+audio convert format mp3 m4a aac wav flac ogg opus
+</string>
+
+    <string name="tool_aud_join_title">
+Gå med i Audio
+</string>
+    <string name="tool_aud_join_desc">
+Slå samman flera ljudspår till en fil
+</string>
+    <string name="tool_aud_join_kw">
+audio join sammanfoga concat kombinera spår
+</string>
+
+    <string name="tool_aud_remove_silence_title">
+Ta bort tystnad
+</string>
+    <string name="tool_aud_remove_silence_desc">
+Ta automatiskt bort tysta luckor från inspelningar
+</string>
+    <string name="tool_aud_remove_silence_kw">
+ljud ta bort tystnad trim paus död luft
+</string>
+
+    <string name="tool_aud_speed_pitch_title">
+Speed ​​&amp; Pitch
+</string>
+    <string name="tool_aud_speed_pitch_desc">
+Justera ljudtempo och tonhöjd oberoende av varandra
+</string>
+    <string name="tool_aud_speed_pitch_kw">
+ljudhastighet tonhöjd tempo halvtonsförskjutning
+</string>
+
+    <string name="tool_aud_voice_cleaner_title">
+Voice Cleaner &amp; Noise Remover
+</string>
+    <string name="tool_aud_voice_cleaner_desc">
+Dämpa bakgrundsljud offline med neural AI
+</string>
+    <string name="tool_aud_voice_cleaner_kw">
+ljudröstrenare bakgrundsbrusborttagare denoise ai rnnoise
+</string>
+
+    <!-- Existing Utilities surfaced in Tools Hub -->
+    <string name="tool_util_scanner_title">
+Dokumentskanner
+</string>
+    <string name="tool_util_scanner_desc">
+Skanna fysiska sidor med din kamera till PDF
+</string>
+    <string name="tool_util_scanner_kw">
+skanna dokument kamera pdf-kvitton
+</string>
+
+    <string name="tool_util_gif_creator_title">
+GIF Creator (Foton)
+</string>
+    <string name="tool_util_gif_creator_desc">
+Animera flera foton till en looping GIF
+</string>
+    <string name="tool_util_gif_creator_kw">
+gif bilder bildspel animera
+</string>
+
+    <string name="tool_util_analyzer_title">
+Förvaringsanalysator
+</string>
+    <string name="tool_util_analyzer_desc">
+Inspektera stora mappar och diskanvändning
+</string>
+    <string name="tool_util_analyzer_kw">
+lagring analysator utrymme diskrensning
+</string>
+
+    <string name="tool_util_vault_title">
+Krypterat valv
+</string>
+    <string name="tool_util_vault_desc">
+Lagra privata filer med stark kryptering
+</string>
+    <string name="tool_util_vault_kw">
+valv kryptera privat säker göm
+</string>
+
+    <!-- Tool-Specific Labels -->
+    <string name="compress_mode_quality">
+Kvalitet %
+</string>
+    <string name="compress_mode_exact_size">
+Mål exakt storlek
+</string>
+    <string name="compress_target_size_hint">
+Målstorlek (t.ex. 100)
+</string>
+    <string name="compress_unit_kb">KB</string>
+    <string name="compress_unit_mb">MB</string>
+    <string name="compress_exact_size_png_note">
+PNG är förlustfri; utdata kommer att kodas som JPEG för att nå exakt målstorlek.
+</string>
+    <string name="compress_exact_size_unreachable">
+Minsta kvalitet överträffade målet; automatiskt skalad bild för att passa.
+</string>
+
+    <string name="pdf_lock_mode">
+Lås (lägg till lösenord)
+</string>
+    <string name="pdf_unlock_mode">
+Lås upp (ta bort lösenord)
+</string>
+    <string name="pdf_password_hint">
+Lösenord
+</string>
+    <string name="pdf_password_confirm_hint">
+Bekräfta lösenord
+</string>
+    <string name="pdf_no_blank_pages">
+Inga tomma sidor upptäcktes
+</string>
+    <string name="pdf_no_images_found">
+Inga inbäddade bilder hittades i denna PDF
+</string>
+    <string name="pdf_blank_pages_found">
+%1$d tomma sidor har upptäckts
+</string>
+    <string name="pdf_range_hint">
+Sidintervall (t.ex. 1–3, 5, 7–10)
+</string>
+    <string name="pdf_split_every_hint">
+Dela var N sida (t.ex. 2)
+</string>
+    <string name="pdf_watermark_text_hint">
+Vattenstämpeltext (t.ex. KONFIDENTIAL)
+</string>
+    <string name="pdf_crop_margin_hint">
+Marginal insatt i punkter (t.ex. 36)
+</string>
+    <string name="pdf_sign_clear">
+Tydlig signatur
+</string>
+    <string name="pdf_sign_add_text">
+Lägg till text
+</string>
+    <string name="pdf_sign_place_sig">
+Placera signatur
+</string>
+
+    <string name="ocr_no_text_detected">
+Ingen text hittades i den här bilden
+</string>
+    <string name="ocr_copied_clipboard">
+Extraherad text kopierad till urklipp
+</string>
+    <string name="qr_no_code_detected">
+Ingen QR-kod eller streckkod hittades i det här fotot
+</string>
+    <string name="qr_codes_found">
+%1$d kod(er) hittades
+</string>
+    <string name="bg_remove_transparent">
+Transparent PNG
+</string>
+    <string name="bg_remove_white">
+Vit bakgrund
+</string>
+    <string name="bg_remove_black">
+Svart Bakgrund
+</string>
+    <string name="collage_spacing_label">
+Mellanrum
+</string>
+    <string name="collage_radius_label">
+Hörnradie
+</string>
+
+    <string name="media_start_sec_hint">
+Start (sekunder)
+</string>
+    <string name="media_end_sec_hint">
+Slut (sekunder)
+</string>
+    <string name="media_speed_label">
+Hastighet: %1$.2fx
+</string>
+    <string name="media_pitch_label">
+Tonhöjd: %1$+d halvtoner
+</string>
+    <string name="media_silence_db_label">
+Tystnadströskel: %1$d dB
+</string>
+    <string name="media_silence_dur_label">
+Min tystnad: %1$.1f s
+</string>
+    <string name="media_noise_strength_label">
+Denoise Strength: %1$d%%
+</string>
+    <string name="media_gif_fps_label">
+GIF FPS: %1$d
+</string>
+    <string name="media_gif_width_label">
+GIF-bredd: %1$d px
+</string>
+    <string name="media_mute_audio_opt">
+Stäng av ljudet
+</string>
+    <string name="media_no_audio_stream">
+Den här videon har inget ljudspår
+</string>
+    <string name="collage_cycle_layout">
+Byt layout
+</string>
+    <string name="vid_crop_square">
+1:1 kvadrat
+</string>
+    <string name="vid_crop_16_9">
+16:9 Bred
+</string>
+    <string name="vid_crop_9_16">
+9:16 Vertikal
+</string>
+    <string name="vid_crop_4_3">
+4:3 Klassisk
+</string>
+    <string name="vid_rot_90">
+90° CW
+</string>
+    <string name="vid_rot_180">180°</string>
+    <string name="vid_rot_270">
+270° moturs
+</string>
+    <string name="vid_rot_flip">
+Vänd Horiz
+</string>
+    <string name="vid_speed_05">
+0,5× Långsam
+</string>
+    <string name="vid_speed_15">
+1,5× snabb
+</string>
+    <string name="vid_speed_20">
+2,0× snabb
+</string>
+    <string name="vid_speed_40">
+4,0× Timelapse
+</string>
+    <string name="vid_gif_preset_1">
+10 FPS • 480px
+</string>
+    <string name="vid_gif_preset_2">
+15 FPS • 480px
+</string>
+    <string name="vid_gif_preset_3">
+10 FPS • 320px
+</string>
+    <string name="vid_gif_preset_4">
+20 FPS • 640px
+</string>
+    <string name="pdf_watermark_default">
+KONFIDENTIELL
+</string>
 </resources>
 
 

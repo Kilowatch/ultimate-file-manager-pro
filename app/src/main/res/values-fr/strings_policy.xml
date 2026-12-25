@@ -671,6 +671,21 @@ Ktor (io.ktor) — framework Web léger utilisé pour alimenter le serveur de fi
 PDFBox-Android (com.tom-roush:pdfbox-android) — bibliothèque pour le rendu et la visualisation de documents PDF de manière native. (Apache-2.0)
 </item>
         <item>
+Tesseract4Android 4.9.0 (cz.adaptech.tesseract4android) — moteur OCR hors ligne sur appareil pour les fichiers PDF consultables et l\'extraction de texte d\'image. (Apache-2.0)
+</item>
+        <item>
+ONNX Runtime Android 1.20.0 (com.microsoft.onnxruntime) et U2-Net-P — inférence neuronale hors ligne sur l\'appareil pour la suppression de l\'arrière-plan de l\'image. (MIT/Apache-2.0)
+</item>
+        <item>
+CommonMark 0.24.0 (org.commonmark) — Analyseur Markdown pour la conversion Markdown en PDF hors ligne. (Clause BSD-2)
+</item>
+        <item>
+LAME 3.100 (libmp3lame) — bibliothèque d\'encodage audio MP3 hors ligne. (LGPL-2.0)
+</item>
+        <item>
+RNNoise (xiph/rnnoise) — bibliothèque de débruitage de la parole neuronale hors ligne pour Voice Cleaner. (Clause BSD-3)
+</item>
+        <item>
 ExoPlayer / Media3 (androidx.media3) — lecteur multimédia avancé pour une lecture vidéo et audio robuste. (Apache-2.0)
 </item>
         <item>

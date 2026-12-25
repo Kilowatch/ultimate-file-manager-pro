@@ -671,6 +671,21 @@ Ktor(io.ktor) — 로컬 파일 서버를 구동하는 데 사용되는 경량 �
 PDFBox-Android(com.tom-roush:pdfbox-android) — PDF 문서를 기본적으로 렌더링하고 보기 위한 라이브러리입니다. (아파치-2.0)
 </item>
         <item>
+Tesseract4Android 4.9.0(cz.adaptech.tesseract4android) — 검색 가능한 PDF 및 이미지 텍스트 추출을 위한 오프라인 온디바이스 OCR 엔진입니다. (아파치-2.0)
+</item>
+        <item>
+ONNX 런타임 Android 1.20.0(com.microsoft.onnxruntime) 및 U2-Net-P — 이미지 배경 제거를 위한 오프라인 온디바이스 신경 추론. (MIT / 아파치-2.0)
+</item>
+        <item>
+CommonMark 0.24.0(org.commonmark) — 오프라인 Markdown을 PDF로 변환하기 위한 Markdown 파서입니다. (BSD-2-절)
+</item>
+        <item>
+LAME 3.100(libmp3lame) — 오프라인 MP3 오디오 인코딩 라이브러리. (LGPL-2.0)
+</item>
+        <item>
+RNNoise(xiph/rnnoise) — Voice Cleaner용 오프라인 신경 음성 잡음 제거 라이브러리입니다. (BSD-3-절)
+</item>
+        <item>
 ExoPlayer / Media3(androidx.media3) — 강력한 비디오 및 오디오 재생을 위한 고급 미디어 플레이어입니다. (아파치-2.0)
 </item>
         <item>

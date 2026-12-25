@@ -48,6 +48,7 @@ object ToolbarIconsPreferenceManager {
     const val KEY_UPLOAD_OTHER_STORAGE = "pref_icon_upload_other_storage"
     const val KEY_DELETE_RULES = "pref_icon_delete_rules"
     const val KEY_CHANGE_FOLDER_ICON = "pref_icon_change_folder_icon"
+    const val KEY_TOOLS_HUB = "pref_icon_tools_hub"
 
     const val KEY_QUICK_BAR_ENABLED = "pref_quick_bar_enabled"
     const val KEY_QUICK_BAR_ITEMS = "pref_quick_bar_items"
@@ -92,6 +93,7 @@ object ToolbarIconsPreferenceManager {
     const val ACTION_UPLOAD_OTHER_STORAGE = "upload_other_storage"
     const val ACTION_DELETE_RULES = "delete_rules"
     const val ACTION_CHANGE_FOLDER_ICON = "change_folder_icon"
+    const val ACTION_TOOLS_HUB = "tools_hub"
     const val ACTION_MORE = "more"
 
     val DEFAULT_QUICK_BAR_ITEMS = listOf(

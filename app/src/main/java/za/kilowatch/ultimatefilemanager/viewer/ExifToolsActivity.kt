@@ -56,6 +56,33 @@ class ExifToolsActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_FILE_PATHS = "extra_file_paths"
+        const val EXTRA_INITIAL_TAB = "extra_initial_tab"
+        const val EXTRA_CLEAN_PRESET = "extra_clean_preset"
+        const val PRESET_GPS_ONLY = "gps_only"
+        const val PRESET_FULL = "full"
+    }
+
+    private val addPhotosLauncher = registerForActivityResult(
+        ActivityResultContracts.GetMultipleContents()
+    ) { uris ->
+        if (!uris.isNullOrEmpty()) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                val tempDir = za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.createSessionTempDir(this@ExifToolsActivity, "exif")
+                val staged = uris.mapNotNull { uri ->
+                    za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.stageToLocalFile(this@ExifToolsActivity, uri.toString(), tempDir)?.localFile
+                }
+                withContext(Dispatchers.Main) {
+                    if (staged.isNotEmpty()) {
+                        files.addAll(staged)
+                        bindLoadedFiles()
+                    } else if (files.isEmpty()) {
+                        finish()
+                    }
+                }
+            }
+        } else if (files.isEmpty()) {
+            finish()
+        }
     }
 
     private val files = mutableListOf<File>()
@@ -223,11 +250,14 @@ class ExifToolsActivity : AppCompatActivity() {
         }
 
         if (files.isEmpty()) {
-            Toast.makeText(this, R.string.compress_image_no_images, Toast.LENGTH_SHORT).show()
-            finish()
+            addPhotosLauncher.launch("image/*")
             return
         }
 
+        bindLoadedFiles()
+    }
+
+    private fun bindLoadedFiles() {
         txtPhotoCount.text = getString(R.string.exif_photo_count, files.size)
         btnStartRename.text = getString(R.string.exif_btn_start_rename, files.size)
 
@@ -240,6 +270,14 @@ class ExifToolsActivity : AppCompatActivity() {
 
         displayCurrentPhotoMetadata()
         updateRenamePreview()
+
+        val initialTab = intent.getIntExtra(EXTRA_INITIAL_TAB, 0)
+        if (initialTab in 0..2) {
+            tabLayout.getTabAt(initialTab)?.select()
+        }
+        if (intent.getStringExtra(EXTRA_CLEAN_PRESET) == PRESET_GPS_ONLY) {
+            rgCleanPresets.check(R.id.rbCleanGpsOnly)
+        }
     }
 
     private fun setupTabs() {

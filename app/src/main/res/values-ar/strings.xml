@@ -22364,6 +22364,714 @@ LRC
     <string name="folder_icon_state_not_selected">
 لم يتم التحديد
 </string>
+
+    <!-- Tools Hub & Media/Document Tool Suite (Issue #98) -->
+    <string name="tile_tools_hub">
+أدوات
+</string>
+    <string name="tile_tools_hub_subtitle">
+PDF، صورة، فيديو وصوت
+</string>
+    <string name="icon_toolbar_tools_hub">Tools Hub</string>
+    <string name="backup_pref_tools_hub">
+أدوات المحور التاريخ الحديث
+</string>
+
+    <string name="tools_hub_title">
+أدوات
+</string>
+    <string name="tools_hub_subtitle">
+مجموعة ملفات PDF والصور والفيديو والصوت دون اتصال بالإنترنت
+</string>
+    <string name="tools_hub_search_hint">
+أدوات البحث (مثل التعرف الضوئي على الحروف، MP3، GIF، QR، دمج ...)
+</string>
+    <string name="tools_hub_clear_search">
+مسح البحث
+</string>
+    <string name="tools_hub_no_results">
+لا توجد أدوات تطابق \"%1$s\"
+</string>
+    <string name="tools_hub_section_recent">
+المستخدمة مؤخرا
+</string>
+    <string name="tools_hub_cat_all">
+الجميع
+</string>
+    <string name="tools_hub_cat_pdf">
+أدوات PDF
+</string>
+    <string name="tools_hub_cat_image">
+أدوات الصورة
+</string>
+    <string name="tools_hub_cat_video">
+أدوات الفيديو
+</string>
+    <string name="tools_hub_cat_audio">
+أدوات الصوت
+</string>
+    <string name="tools_hub_cat_utility">
+المرافق
+</string>
+    <string name="tools_hub_mobile_optimized_badge">
+الأفضل عند اللمس
+</string>
+
+    <!-- Common Tool UI -->
+    <string name="tool_add_files">
+إضافة ملفات
+</string>
+    <string name="tool_add_file">
+اختر ملف
+</string>
+    <string name="tool_change_output_folder">
+تغيير مجلد الإخراج
+</string>
+    <string name="tool_output_folder_label">
+مجلد الإخراج
+</string>
+    <string name="tool_output_name_label">
+اسم ملف الإخراج
+</string>
+    <string name="tool_process_btn">
+عملية
+</string>
+    <string name="tool_cancel_btn">
+يلغي
+</string>
+    <string name="tool_save_btn">
+يحفظ
+</string>
+    <string name="tool_copy_btn">
+ينسخ
+</string>
+    <string name="tool_share_btn">Share</string>
+    <string name="tool_open_url_btn">
+افتح الرابط
+</string>
+    <string name="tool_processing">
+يعالج…
+</string>
+    <string name="tool_processing_pct">
+جارٍ المعالجة… %1$d%%
+</string>
+    <string name="tool_cancelled">
+تم إلغاء العملية
+</string>
+    <string name="tool_success_saved">
+تم الحفظ في %1$s
+</string>
+    <string name="tool_success_count">
+تم حفظ %1$d من الملفات إلى %2$s
+</string>
+    <string name="tool_error_no_files">
+الرجاء إضافة ملف واحد على الأقل أولاً
+</string>
+    <string name="tool_error_min_files">
+الرجاء تحديد %1$d من الملفات على الأقل
+</string>
+    <string name="tool_error_invalid_file">
+ملف غير معتمد أو غير قابل للقراءة
+</string>
+    <string name="tool_error_low_storage">
+لا توجد مساحة تخزينية كافية للإخراج
+</string>
+    <string name="tool_error_generic">
+فشلت العملية: %1$s
+</string>
+    <string name="tool_files_selected_count">
+%1$d تم تحديد الملف (الملفات).
+</string>
+    <string name="tool_password_prompt_title">
+ملف PDF محمي بكلمة مرور
+</string>
+    <string name="tool_password_prompt_hint">
+أدخل كلمة مرور PDF
+</string>
+    <string name="tool_password_wrong">
+كلمة مرور PDF غير صحيحة
+</string>
+
+    <!-- PDF Tools (14) -->
+    <string name="tool_pdf_edit_sign_title">
+تحرير وملء وتوقيع PDF
+</string>
+    <string name="tool_pdf_edit_sign_desc">
+املأ النماذج وأضف نصًا وارسم التوقيعات أو ضعها
+</string>
+    <string name="tool_pdf_edit_sign_kw">
+قوات الدفاع الشعبي تحرير ملء التوقيع نموذج التوقيع التعليق التوضيحي رسم
+</string>
+
+    <string name="tool_pdf_images_to_pdf_title">
+الصور إلى PDF
+</string>
+    <string name="tool_pdf_images_to_pdf_desc">
+دمج صورة واحدة أو أكثر في ملف PDF واحد
+</string>
+    <string name="tool_pdf_images_to_pdf_kw">
+صور pdf صور jpg png تحويل الجمع
+</string>
+
+    <string name="tool_pdf_merge_title">
+دمج ملفات PDF
+</string>
+    <string name="tool_pdf_merge_desc">
+دمج مستندات PDF متعددة بترتيب مخصص
+</string>
+    <string name="tool_pdf_merge_kw">
+pdf دمج الانضمام الجمع بين concat
+</string>
+
+    <string name="tool_pdf_split_title">
+تقسيم قوات الدفاع الشعبي
+</string>
+    <string name="tool_pdf_split_desc">
+استخراج نطاقات الصفحات أو تقسيم كل صفحة N
+</string>
+    <string name="tool_pdf_split_kw">
+pdf تقسيم استخراج صفحات قطع النطاق
+</string>
+
+    <string name="tool_pdf_lock_unlock_title">
+قفل أو فتح PDF
+</string>
+    <string name="tool_pdf_lock_unlock_desc">
+تشفير ملف PDF بكلمة مرور أو إزالة الحماية
+</string>
+    <string name="tool_pdf_lock_unlock_kw">
+قفل pdf فتح كلمة المرور تشفير فك التشفير حماية
+</string>
+
+    <string name="tool_pdf_to_word_title">
+PDF إلى Word (.docx)
+</string>
+    <string name="tool_pdf_to_word_desc">
+قم بتحويل نصوص وصور PDF إلى ملف DOCX قابل للتحرير
+</string>
+    <string name="tool_pdf_to_word_kw">
+pdf word docx doc تحويل الوثيقة
+</string>
+
+    <string name="tool_word_to_pdf_title">
+كلمة إلى PDF
+</string>
+    <string name="tool_word_to_pdf_desc">
+تحويل مستندات DOCX أو DOC إلى PDF
+</string>
+    <string name="tool_word_to_pdf_kw">
+تحويل مستند word docx doc إلى pdf
+</string>
+
+    <string name="tool_pdf_to_images_title">
+قوات الدفاع الشعبي إلى الصور
+</string>
+    <string name="tool_pdf_to_images_desc">
+تصدير صفحات PDF كصور PNG أو JPEG
+</string>
+    <string name="tool_pdf_to_images_kw">
+قوات الدفاع الشعبي إلى الصور PNG JPG تصدير تقديم الصفحات
+</string>
+
+    <string name="tool_pdf_ocr_title">
+ملف PDF قابل للبحث (OCR)
+</string>
+    <string name="tool_pdf_ocr_desc">
+التعرف على النص في وضع عدم الاتصال وتضمين طبقة قابلة للبحث
+</string>
+    <string name="tool_pdf_ocr_kw">
+التعرف على نص المسح الضوئي القابل للبحث بتنسيق pdf ocr في وضع عدم الاتصال
+</string>
+
+    <string name="tool_pdf_watermark_title">
+العلامة المائية PDF
+</string>
+    <string name="tool_pdf_watermark_desc">
+ختم علامات مائية نصية أو صورية مخصصة على الصفحات
+</string>
+    <string name="tool_pdf_watermark_kw">
+pdf علامة مائية ختم نص الشعار تراكب
+</string>
+
+    <string name="tool_pdf_crop_title">
+قص هوامش PDF
+</string>
+    <string name="tool_pdf_crop_desc">
+قم بقص هوامش الصفحة بشكل موحد أو لكل حافة
+</string>
+    <string name="tool_pdf_crop_kw">
+هوامش المحاصيل pdf تقليم المسافة البيضاء على الحدود
+</string>
+
+    <string name="tool_pdf_remove_blank_title">
+إزالة الصفحات الفارغة
+</string>
+    <string name="tool_pdf_remove_blank_desc">
+اكتشاف وحذف صفحات PDF الفارغة تلقائيًا
+</string>
+    <string name="tool_pdf_remove_blank_kw">
+pdf إزالة الصفحات البيضاء الفارغة الفارغة النظيفة
+</string>
+
+    <string name="tool_pdf_extract_images_title">
+استخراج الصور من قوات الدفاع الشعبي
+</string>
+    <string name="tool_pdf_extract_images_desc">
+احفظ جميع الصور المضمنة من مستند PDF
+</string>
+    <string name="tool_pdf_extract_images_kw">
+pdf استخراج الصور تصدير الصور
+</string>
+
+    <string name="tool_markdown_to_pdf_title">
+تخفيض السعر إلى PDF
+</string>
+    <string name="tool_markdown_to_pdf_desc">
+تقديم ملفات .md مع الجداول والعناوين إلى PDF
+</string>
+    <string name="tool_markdown_to_pdf_kw">
+تخفيض السعر MD إلى PDF تحويل التقديم
+</string>
+
+    <!-- Image Tools (8) -->
+    <string name="tool_img_exact_size_title">
+ضغط إلى الحجم الدقيق
+</string>
+    <string name="tool_img_exact_size_desc">
+ضغط الصور إلى حجم ملف مستهدف بالكيلوبايت أو ميغابايت
+</string>
+    <string name="tool_img_exact_size_kw">
+ضغط الصور بالحجم الدقيق كيلو بايت ميغابايت يتقلص تقليل
+</string>
+
+    <string name="tool_img_resize_title">
+تغيير حجم الصورة
+</string>
+    <string name="tool_img_resize_desc">
+قم بقياس الصور إلى أبعاد البكسل الدقيقة
+</string>
+    <string name="tool_img_resize_kw">
+تغيير حجم الصورة، العرض، الارتفاع، الأبعاد بالبكسل
+</string>
+
+    <string name="tool_img_remove_bg_title">
+إزالة الخلفية
+</string>
+    <string name="tool_img_remove_bg_desc">
+قطع AI غير متصل إلى PNG شفافة أو لون خالص
+</string>
+    <string name="tool_img_remove_bg_kw">
+إزالة الخلفية المقطوعة بصيغة png ai
+</string>
+
+    <string name="tool_img_convert_title">
+تحويل تنسيق الصورة
+</string>
+    <string name="tool_img_convert_desc">
+التحويل بين صيغ JPEG، PNG، وWebP
+</string>
+    <string name="tool_img_convert_kw">
+تحويل الصور بصيغة jpg jpeg png webp
+</string>
+
+    <string name="tool_img_ocr_title">
+نسخ النص من الصورة
+</string>
+    <string name="tool_img_ocr_desc">
+استخراج النص من الصور دون الاتصال بالإنترنت باستخدام تقنية التعرف الضوئي على الحروف (OCR).
+</string>
+    <string name="tool_img_ocr_kw">
+صورة ocr نسخ نص مسح قراءة الصورة
+</string>
+
+    <string name="tool_img_qr_scan_title">
+مسح رموز QR في الصور
+</string>
+    <string name="tool_img_qr_scan_desc">
+فك رموز QR والرموز الشريطية من الصور المحفوظة
+</string>
+    <string name="tool_img_qr_scan_kw">
+صورة رمز الاستجابة السريعة، مسح الباركود، فك تشفير الصورة
+</string>
+
+    <string name="tool_img_collage_title">
+صور مجمعة
+</string>
+    <string name="tool_img_collage_desc">
+قم بترتيب 2-9 صور في تخطيطات شبكية قابلة للتخصيص
+</string>
+    <string name="tool_img_collage_kw">
+صورة مجمعة لتخطيط الشبكة تجمع بين الإطار
+</string>
+
+    <string name="tool_img_remove_location_title">
+إزالة الموقع من الصور
+</string>
+    <string name="tool_img_remove_location_desc">
+قم بإزالة إحداثيات نظام تحديد المواقع العالمي (GPS) وبيانات تعريف خصوصية EXIF
+</string>
+    <string name="tool_img_remove_location_kw">
+صورة exif GPS، شريط البيانات الوصفية لفرك خصوصية الموقع
+</string>
+
+    <!-- Video Tools (7) -->
+    <string name="tool_vid_trim_title">
+تقليم الفيديو
+</string>
+    <string name="tool_vid_trim_desc">
+قطع الطوابع الزمنية للبدء والانتهاء بشكل نظيف
+</string>
+    <string name="tool_vid_trim_kw">
+تقليم الفيديو، قص المقطع، بداية النهاية، تقصير
+</string>
+
+    <string name="tool_vid_join_title">
+انضم إلى مقاطع الفيديو
+</string>
+    <string name="tool_vid_join_desc">
+دمج مقاطع فيديو متعددة في ملف واحد
+</string>
+    <string name="tool_vid_join_kw">
+فيديو الانضمام دمج concat الجمع بين المقاطع
+</string>
+
+    <string name="tool_vid_crop_title">
+اقتصاص الفيديو
+</string>
+    <string name="tool_vid_crop_desc">
+قم بقص إطار الفيديو أو تطبيق نسب العرض إلى الارتفاع المحددة مسبقًا
+</string>
+    <string name="tool_vid_crop_kw">
+نسبة عرض إلى ارتفاع إطار قص الفيديو 16:9 9:16 1:1
+</string>
+
+    <string name="tool_vid_rotate_title">
+تدوير الفيديو
+</string>
+    <string name="tool_vid_rotate_desc">
+قم بتدوير 90 درجة، 180 درجة، 270 درجة أو اقلب الفيديو
+</string>
+    <string name="tool_vid_rotate_kw">
+تدوير الفيديو، الوجه، اتجاه المرآة، بدوره
+</string>
+
+    <string name="tool_vid_remove_audio_title">
+إزالة الصوت من الفيديو
+</string>
+    <string name="tool_vid_remove_audio_desc">
+تجريد المسارات الصوتية دون خسارة لكتم صوت الفيديو
+</string>
+    <string name="tool_vid_remove_audio_kw">
+فيديو إزالة الصوت الصوت كتم الشريط الصامت
+</string>
+
+    <string name="tool_vid_speed_title">
+تغيير سرعة الفيديو
+</string>
+    <string name="tool_vid_speed_desc">
+تسريع أو إبطاء التشغيل (0.25× – 4×)
+</string>
+    <string name="tool_vid_speed_kw">
+سرعة الفيديو حركة بطيئة إيقاع زمني سريع
+</string>
+
+    <string name="tool_vid_to_gif_title">
+فيديو إلى GIF
+</string>
+    <string name="tool_vid_to_gif_desc">
+تحويل مقطع فيديو إلى صورة GIF متحركة عالية الجودة
+</string>
+    <string name="tool_vid_to_gif_kw">
+فيديو إلى مقطع رسوم متحركة gif تحويل إطارا في الثانية
+</string>
+
+    <!-- Audio Tools (7) -->
+    <string name="tool_aud_video_to_mp3_title">
+الفيديو إلى MP3
+</string>
+    <string name="tool_aud_video_to_mp3_desc">
+استخراج الصوت من الفيديو مباشرة بصيغة MP3
+</string>
+    <string name="tool_aud_video_to_mp3_kw">
+الصوت والفيديو إلى mp3 لاستخراج الموسيقى الصوتية
+</string>
+
+    <string name="tool_aud_cut_title">
+قطع الصوت
+</string>
+    <string name="tool_aud_cut_desc">
+قم بقص المسارات الصوتية لتتوافق مع أوقات البداية والنهاية المحددة
+</string>
+    <string name="tool_aud_cut_kw">
+قص مقطع صوتي لتقصير نغمة الرنين
+</string>
+
+    <string name="tool_aud_convert_title">
+تحويل الصوت
+</string>
+    <string name="tool_aud_convert_desc">
+التحويل بين MP3، AAC/M4A، WAV، FLAC، وOGG
+</string>
+    <string name="tool_aud_convert_kw">
+تنسيق تحويل الصوت mp3 m4a aac wav flac ogg opus
+</string>
+
+    <string name="tool_aud_join_title">
+انضم إلى الصوت
+</string>
+    <string name="tool_aud_join_desc">
+دمج مسارات صوتية متعددة في ملف واحد
+</string>
+    <string name="tool_aud_join_kw">
+الانضمام الصوتي دمج concat الجمع بين المسارات
+</string>
+
+    <string name="tool_aud_remove_silence_title">
+إزالة الصمت
+</string>
+    <string name="tool_aud_remove_silence_desc">
+إزالة الفجوات الصامتة تلقائيًا من التسجيلات
+</string>
+    <string name="tool_aud_remove_silence_kw">
+الصوت إزالة الصمت تقليم وقفة الهواء الميت
+</string>
+
+    <string name="tool_aud_speed_pitch_title">
+السرعة والملعب
+</string>
+    <string name="tool_aud_speed_pitch_desc">
+اضبط إيقاع الصوت ودرجة الصوت بشكل مستقل
+</string>
+    <string name="tool_aud_speed_pitch_kw">
+سرعة الصوت وإيقاع وتحول نصف نغمة
+</string>
+
+    <string name="tool_aud_voice_cleaner_title">
+منظف ​​الصوت ومزيل الضوضاء
+</string>
+    <string name="tool_aud_voice_cleaner_desc">
+قمع ضوضاء الخلفية في وضع عدم الاتصال باستخدام الذكاء الاصطناعي العصبي
+</string>
+    <string name="tool_aud_voice_cleaner_kw">
+منظف ​​الصوت الصوتي مزيل الضوضاء الخلفية يزيل الضوضاء ai rnnoise
+</string>
+
+    <!-- Existing Utilities surfaced in Tools Hub -->
+    <string name="tool_util_scanner_title">
+ماسح ضوئي للمستندات
+</string>
+    <string name="tool_util_scanner_desc">
+قم بمسح الصفحات المادية باستخدام الكاميرا الخاصة بك وتحويلها إلى PDF
+</string>
+    <string name="tool_util_scanner_kw">
+مسح إيصالات الكاميرا وثيقة PDF
+</string>
+
+    <string name="tool_util_gif_creator_title">
+GIF الخالق (صور)
+</string>
+    <string name="tool_util_gif_creator_desc">
+قم بتحريك صور متعددة في صورة GIF متكررة
+</string>
+    <string name="tool_util_gif_creator_kw">
+عرض شرائح الصور المتحركة gif
+</string>
+
+    <string name="tool_util_analyzer_title">
+محلل التخزين
+</string>
+    <string name="tool_util_analyzer_desc">
+فحص المجلدات الكبيرة واستخدام القرص
+</string>
+    <string name="tool_util_analyzer_kw">
+تنظيف القرص مساحة محلل التخزين
+</string>
+
+    <string name="tool_util_vault_title">
+قبو مشفرة
+</string>
+    <string name="tool_util_vault_desc">
+تخزين الملفات الخاصة بتشفير قوي
+</string>
+    <string name="tool_util_vault_kw">
+قبو تشفير إخفاء آمن خاص
+</string>
+
+    <!-- Tool-Specific Labels -->
+    <string name="compress_mode_quality">
+جودة ٪
+</string>
+    <string name="compress_mode_exact_size">
+الهدف الحجم الدقيق
+</string>
+    <string name="compress_target_size_hint">
+الحجم المستهدف (على سبيل المثال 100)
+</string>
+    <string name="compress_unit_kb">KB</string>
+    <string name="compress_unit_mb">MB</string>
+    <string name="compress_exact_size_png_note">
+PNG بلا فقدان؛ سيتم ترميز الإخراج بتنسيق JPEG لتلبية الحجم المستهدف الدقيق.
+</string>
+    <string name="compress_exact_size_unreachable">
+الحد الأدنى من الجودة تجاوز الهدف؛ صورة ذات تحجيم تلقائي لتناسب.
+</string>
+
+    <string name="pdf_lock_mode">
+القفل (إضافة كلمة المرور)
+</string>
+    <string name="pdf_unlock_mode">
+فتح (إزالة كلمة المرور)
+</string>
+    <string name="pdf_password_hint">
+كلمة المرور
+</string>
+    <string name="pdf_password_confirm_hint">
+تأكيد كلمة المرور
+</string>
+    <string name="pdf_no_blank_pages">
+لم يتم اكتشاف أي صفحات فارغة
+</string>
+    <string name="pdf_no_images_found">
+لم يتم العثور على صور مضمنة في ملف PDF هذا
+</string>
+    <string name="pdf_blank_pages_found">
+تم اكتشاف %1$d صفحة (صفحات) فارغة
+</string>
+    <string name="pdf_range_hint">
+نطاقات الصفحات (على سبيل المثال 1-3، 5، 7-10)
+</string>
+    <string name="pdf_split_every_hint">
+قم بتقسيم كل صفحة N (على سبيل المثال 2)
+</string>
+    <string name="pdf_watermark_text_hint">
+نص العلامة المائية (على سبيل المثال، سري)
+</string>
+    <string name="pdf_crop_margin_hint">
+إدراج الهامش بالنقاط (على سبيل المثال 36)
+</string>
+    <string name="pdf_sign_clear">
+مسح التوقيع
+</string>
+    <string name="pdf_sign_add_text">
+إضافة نص
+</string>
+    <string name="pdf_sign_place_sig">
+مكان التوقيع
+</string>
+
+    <string name="ocr_no_text_detected">
+لم يتم اكتشاف نص في هذه الصورة
+</string>
+    <string name="ocr_copied_clipboard">
+تم نسخ النص المستخرج إلى الحافظة
+</string>
+    <string name="qr_no_code_detected">
+لم يتم العثور على رمز الاستجابة السريعة أو الباركود في هذه الصورة
+</string>
+    <string name="qr_codes_found">
+تم العثور على %1$d من الرموز
+</string>
+    <string name="bg_remove_transparent">
+شفافة بابوا نيو غينيا
+</string>
+    <string name="bg_remove_white">
+خلفية بيضاء
+</string>
+    <string name="bg_remove_black">
+خلفية سوداء
+</string>
+    <string name="collage_spacing_label">
+تباعد
+</string>
+    <string name="collage_radius_label">
+شعاع الزاوية
+</string>
+
+    <string name="media_start_sec_hint">
+البدء (ثواني)
+</string>
+    <string name="media_end_sec_hint">
+النهاية (ثواني)
+</string>
+    <string name="media_speed_label">
+السرعة: %1$.2fx
+</string>
+    <string name="media_pitch_label">
+درجة الصوت: %1$+d نصف نغمة
+</string>
+    <string name="media_silence_db_label">
+عتبة الصمت: %1$d ديسيبل
+</string>
+    <string name="media_silence_dur_label">
+الحد الأدنى للصمت: %1$.1f ثانية
+</string>
+    <string name="media_noise_strength_label">
+قوة تقليل الضوضاء: %1$d%%
+</string>
+    <string name="media_gif_fps_label">
+إطار GIF في الثانية: %1$d
+</string>
+    <string name="media_gif_width_label">
+عرض GIF: %1$d بكسل
+</string>
+    <string name="media_mute_audio_opt">
+كتم الصوت
+</string>
+    <string name="media_no_audio_stream">
+هذا الفيديو لا يحتوي على مسار صوتي
+</string>
+    <string name="collage_cycle_layout">
+تخطيط التبديل
+</string>
+    <string name="vid_crop_square">
+1:1 مربع
+</string>
+    <string name="vid_crop_16_9">
+16:9 واسعة
+</string>
+    <string name="vid_crop_9_16">
+9:16 عموديا
+</string>
+    <string name="vid_crop_4_3">
+4:3 كلاسيكي
+</string>
+    <string name="vid_rot_90">
+90 درجة سو
+</string>
+    <string name="vid_rot_180">180°</string>
+    <string name="vid_rot_270">
+270 درجة اتفاقية الأسلحة التقليدية
+</string>
+    <string name="vid_rot_flip">
+فليب هوريز
+</string>
+    <string name="vid_speed_05">
+0.5× بطيء
+</string>
+    <string name="vid_speed_15">
+1.5× سريع
+</string>
+    <string name="vid_speed_20">
+2.0× سريع
+</string>
+    <string name="vid_speed_40">
+4.0 × الفاصل الزمني
+</string>
+    <string name="vid_gif_preset_1">
+10 إطارًا في الثانية • 480 بكسل
+</string>
+    <string name="vid_gif_preset_2">
+15 إطارًا في الثانية • 480 بكسل
+</string>
+    <string name="vid_gif_preset_3">
+10 إطارًا في الثانية • 320 بكسل
+</string>
+    <string name="vid_gif_preset_4">
+20 إطارًا في الثانية • 640 بكسل
+</string>
+    <string name="pdf_watermark_default">
+مؤتمن
+</string>
 </resources>
 
 

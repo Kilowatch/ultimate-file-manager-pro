@@ -57,6 +57,34 @@ class GifCreatorActivity : AppCompatActivity() {
 
     private var isTv = false
     private var sourcePaths = mutableListOf<String>()
+
+    private val addGifImagesLauncher = registerForActivityResult(
+        ActivityResultContracts.GetMultipleContents()
+    ) { uris ->
+        if (!uris.isNullOrEmpty()) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                val tempDir = za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.createSessionTempDir(this@GifCreatorActivity, "gif")
+                val staged = uris.mapNotNull { uri ->
+                    za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.stageToLocalFile(this@GifCreatorActivity, uri.toString(), tempDir)?.localFile?.absolutePath
+                }
+                withContext(Dispatchers.Main) {
+                    if (staged.isNotEmpty()) {
+                        sourcePaths.addAll(staged)
+                        if (outputDir == null) {
+                            outputDir = za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.defaultOutputDirectory(this@GifCreatorActivity)
+                            txtOutputPath.text = outputDir?.absolutePath ?: ""
+                        }
+                        txtSubtitle.text = getString(R.string.gif_creator_subtitle, sourcePaths.size)
+                        setupFrameList()
+                    } else if (sourcePaths.isEmpty()) {
+                        finish()
+                    }
+                }
+            }
+        } else if (sourcePaths.isEmpty()) {
+            finish()
+        }
+    }
     private var outputDir: File? = null
 
     private var networkShareId: Long = -1
@@ -125,6 +153,9 @@ class GifCreatorActivity : AppCompatActivity() {
         bindViews()
         setupFrameList()
         setupListeners()
+        if (sourcePaths.isEmpty()) {
+            addGifImagesLauncher.launch("image/*")
+        }
     }
 
     private fun readIntentExtras() {

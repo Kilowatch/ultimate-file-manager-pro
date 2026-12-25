@@ -22362,6 +22362,714 @@ Android призупинив фонове виконання після сист
     <string name="folder_icon_state_not_selected">
 Не вибрано
 </string>
+
+    <!-- Tools Hub & Media/Document Tool Suite (Issue #98) -->
+    <string name="tile_tools_hub">
+Інструменти
+</string>
+    <string name="tile_tools_hub_subtitle">
+PDF, зображення, відео та аудіо
+</string>
+    <string name="icon_toolbar_tools_hub">Tools Hub</string>
+    <string name="backup_pref_tools_hub">
+Нещодавня історія центру інструментів
+</string>
+
+    <string name="tools_hub_title">
+Інструменти
+</string>
+    <string name="tools_hub_subtitle">
+Офлайновий набір PDF, зображень, відео та аудіо
+</string>
+    <string name="tools_hub_search_hint">
+Інструменти пошуку (наприклад, OCR, MP3, GIF, QR, об’єднання…)
+</string>
+    <string name="tools_hub_clear_search">
+Очистити пошук
+</string>
+    <string name="tools_hub_no_results">
+Немає інструментів, які відповідають \"%1$s\"
+</string>
+    <string name="tools_hub_section_recent">
+Нещодавно використаний
+</string>
+    <string name="tools_hub_cat_all">
+все
+</string>
+    <string name="tools_hub_cat_pdf">
+Інструменти PDF
+</string>
+    <string name="tools_hub_cat_image">
+Інструменти зображення
+</string>
+    <string name="tools_hub_cat_video">
+Інструменти для відео
+</string>
+    <string name="tools_hub_cat_audio">
+Аудіо інструменти
+</string>
+    <string name="tools_hub_cat_utility">
+Комунальні послуги
+</string>
+    <string name="tools_hub_mobile_optimized_badge">
+Найкраще на дотик
+</string>
+
+    <!-- Common Tool UI -->
+    <string name="tool_add_files">
+Додати файли
+</string>
+    <string name="tool_add_file">
+Виберіть Файл
+</string>
+    <string name="tool_change_output_folder">
+Змінити вихідну папку
+</string>
+    <string name="tool_output_folder_label">
+Вихідна папка
+</string>
+    <string name="tool_output_name_label">
+Ім\'я вихідного файлу
+</string>
+    <string name="tool_process_btn">
+процес
+</string>
+    <string name="tool_cancel_btn">
+Скасувати
+</string>
+    <string name="tool_save_btn">
+зберегти
+</string>
+    <string name="tool_copy_btn">
+Копія
+</string>
+    <string name="tool_share_btn">Share</string>
+    <string name="tool_open_url_btn">
+Відкрити посилання
+</string>
+    <string name="tool_processing">
+Обробка…
+</string>
+    <string name="tool_processing_pct">
+Обробка… %1$d%%
+</string>
+    <string name="tool_cancelled">
+Операцію скасовано
+</string>
+    <string name="tool_success_saved">
+Збережено в %1$s
+</string>
+    <string name="tool_success_count">
+Збережено %1$d файлів у %2$s
+</string>
+    <string name="tool_error_no_files">
+Спочатку додайте хоча б один файл
+</string>
+    <string name="tool_error_min_files">
+Виберіть принаймні %1$d файлів
+</string>
+    <string name="tool_error_invalid_file">
+Непідтримуваний або нечитабельний файл
+</string>
+    <string name="tool_error_low_storage">
+Недостатньо вільного місця для зберігання для виведення
+</string>
+    <string name="tool_error_generic">
+Помилка операції: %1$s
+</string>
+    <string name="tool_files_selected_count">
+Вибрано %1$d файл(и).
+</string>
+    <string name="tool_password_prompt_title">
+PDF-файл, захищений паролем
+</string>
+    <string name="tool_password_prompt_hint">
+Введіть пароль PDF
+</string>
+    <string name="tool_password_wrong">
+Неправильний пароль PDF
+</string>
+
+    <!-- PDF Tools (14) -->
+    <string name="tool_pdf_edit_sign_title">
+Редагувати, заповнювати та підписувати PDF
+</string>
+    <string name="tool_pdf_edit_sign_desc">
+Заповнюйте форми, додавайте текст, малюйте або ставте підписи
+</string>
+    <string name="tool_pdf_edit_sign_kw">
+редагування pdf заповнення підпис форма підпис анотація малювати
+</string>
+
+    <string name="tool_pdf_images_to_pdf_title">
+Зображення в PDF
+</string>
+    <string name="tool_pdf_images_to_pdf_desc">
+Об’єднайте одну або кілька фотографій в один PDF-файл
+</string>
+    <string name="tool_pdf_images_to_pdf_kw">
+pdf зображення фотографії jpg png конвертувати комбінувати
+</string>
+
+    <string name="tool_pdf_merge_title">
+Об’єднати PDF-файли
+</string>
+    <string name="tool_pdf_merge_desc">
+Об’єднайте декілька документів PDF у спеціальному порядку
+</string>
+    <string name="tool_pdf_merge_kw">
+pdf об’єднати об’єднати конкат
+</string>
+
+    <string name="tool_pdf_split_title">
+Розділити PDF
+</string>
+    <string name="tool_pdf_split_desc">
+Витягуйте діапазони сторінок або розділяйте кожні N сторінок
+</string>
+    <string name="tool_pdf_split_kw">
+pdf розділити витягти сторінки діапазон вирізати
+</string>
+
+    <string name="tool_pdf_lock_unlock_title">
+Блокування або розблокування PDF
+</string>
+    <string name="tool_pdf_lock_unlock_desc">
+Зашифруйте PDF за допомогою пароля або зніміть захист
+</string>
+    <string name="tool_pdf_lock_unlock_kw">
+pdf заблокувати розблокувати пароль шифрувати розшифрувати захистити
+</string>
+
+    <string name="tool_pdf_to_word_title">
+PDF у Word (.docx)
+</string>
+    <string name="tool_pdf_to_word_desc">
+Перетворюйте текст і зображення PDF у формат DOCX, який можна редагувати
+</string>
+    <string name="tool_pdf_to_word_kw">
+pdf word docx doc конвертувати документ
+</string>
+
+    <string name="tool_word_to_pdf_title">
+Word в PDF
+</string>
+    <string name="tool_word_to_pdf_desc">
+Перетворіть документи DOCX або DOC на PDF
+</string>
+    <string name="tool_word_to_pdf_kw">
+word docx конвертувати документ doc в pdf
+</string>
+
+    <string name="tool_pdf_to_images_title">
+PDF в зображення
+</string>
+    <string name="tool_pdf_to_images_desc">
+Експортуйте PDF-сторінки як зображення PNG або JPEG
+</string>
+    <string name="tool_pdf_to_images_kw">
+pdf до зображень, png, jpg, експорт сторінок візуалізації
+</string>
+
+    <string name="tool_pdf_ocr_title">
+PDF з можливістю пошуку (OCR)
+</string>
+    <string name="tool_pdf_ocr_desc">
+Розпізнавайте текст офлайн і вставляйте шар із можливістю пошуку
+</string>
+    <string name="tool_pdf_ocr_kw">
+pdf, ocr, розпізнавання сканованого тексту в режимі офлайн
+</string>
+
+    <string name="tool_pdf_watermark_title">
+Водяний знак PDF
+</string>
+    <string name="tool_pdf_watermark_desc">
+Ставте власний текст або водяні знаки на сторінках
+</string>
+    <string name="tool_pdf_watermark_kw">
+PDF водяний знак штамп текст логотип накладення
+</string>
+
+    <string name="tool_pdf_crop_title">
+Обрізати поля PDF
+</string>
+    <string name="tool_pdf_crop_desc">
+Обріжте поля сторінки рівномірно або по краю
+</string>
+    <string name="tool_pdf_crop_kw">
+pdf обрізати поля обрізати межі пробілу
+</string>
+
+    <string name="tool_pdf_remove_blank_title">
+Видалити порожні сторінки
+</string>
+    <string name="tool_pdf_remove_blank_desc">
+Автоматично виявляти та видаляти порожні сторінки PDF
+</string>
+    <string name="tool_pdf_remove_blank_kw">
+pdf видалити порожні порожні білі сторінки очистити
+</string>
+
+    <string name="tool_pdf_extract_images_title">
+Витягувати зображення з PDF
+</string>
+    <string name="tool_pdf_extract_images_desc">
+Збережіть усі вбудовані фотографії з документа PDF
+</string>
+    <string name="tool_pdf_extract_images_kw">
+pdf екстракт зображень експорт фотографій
+</string>
+
+    <string name="tool_markdown_to_pdf_title">
+Розмітка в PDF
+</string>
+    <string name="tool_markdown_to_pdf_desc">
+Перетворюйте файли .md із таблицями та заголовками у формат PDF
+</string>
+    <string name="tool_markdown_to_pdf_kw">
+конвертація уцінки md у pdf
+</string>
+
+    <!-- Image Tools (8) -->
+    <string name="tool_img_exact_size_title">
+Стисніть до точного розміру
+</string>
+    <string name="tool_img_exact_size_desc">
+Стискайте зображення до цільового розміру файлу в КБ або МБ
+</string>
+    <string name="tool_img_exact_size_kw">
+зображення стиснути точний розмір kb mb зменшити зменшити
+</string>
+
+    <string name="tool_img_resize_title">
+Змінити розмір зображення
+</string>
+    <string name="tool_img_resize_desc">
+Масштабуйте зображення до точних розмірів у пікселях
+</string>
+    <string name="tool_img_resize_kw">
+зображення змінити розмір масштаб ширина висота пікселі розміри
+</string>
+
+    <string name="tool_img_remove_bg_title">
+Видалити фон
+</string>
+    <string name="tool_img_remove_bg_desc">
+Офлайн-штучний виріз у прозорий PNG або суцільний колір
+</string>
+    <string name="tool_img_remove_bg_kw">
+зображення видалити фоновий виріз прозорий png ai
+</string>
+
+    <string name="tool_img_convert_title">
+Перетворити формат зображення
+</string>
+    <string name="tool_img_convert_desc">
+Перетворення між форматами JPEG, PNG і WebP
+</string>
+    <string name="tool_img_convert_kw">
+формат конвертації зображення jpg jpeg png webp
+</string>
+
+    <string name="tool_img_ocr_title">
+Копіювати текст із зображення
+</string>
+    <string name="tool_img_ocr_desc">
+Витягніть текст із фотографій офлайн за допомогою OCR
+</string>
+    <string name="tool_img_ocr_kw">
+зображення ocr копіювати текст сканувати читати фото
+</string>
+
+    <string name="tool_img_qr_scan_title">
+Скануйте QR-коди у фотографіях
+</string>
+    <string name="tool_img_qr_scan_desc">
+Декодуйте QR-коди та штрих-коди зі збережених зображень
+</string>
+    <string name="tool_img_qr_scan_kw">
+зображення qr-код сканування штрих-коду декодування фото
+</string>
+
+    <string name="tool_img_collage_title">
+Фотоколаж
+</string>
+    <string name="tool_img_collage_desc">
+Упорядкуйте 2–9 фотографій у настроювані макети сітки
+</string>
+    <string name="tool_img_collage_kw">
+зображення фото колаж сітка макет поєднати кадр
+</string>
+
+    <string name="tool_img_remove_location_title">
+Видалити місцезнаходження з фотографій
+</string>
+    <string name="tool_img_remove_location_desc">
+Видалення GPS-координат і конфіденційних метаданих EXIF
+</string>
+    <string name="tool_img_remove_location_kw">
+зображення exif gps місцезнаходження конфіденційність скраб смуга метаданих
+</string>
+
+    <!-- Video Tools (7) -->
+    <string name="tool_vid_trim_title">
+Обрізати відео
+</string>
+    <string name="tool_vid_trim_desc">
+Чітко виріжте позначки часу початку та кінця
+</string>
+    <string name="tool_vid_trim_kw">
+відео обрізати вирізати кліп початок кінець скоротити
+</string>
+
+    <string name="tool_vid_join_title">
+Приєднатися до відео
+</string>
+    <string name="tool_vid_join_desc">
+Об’єднайте кілька відеокліпів в один файл
+</string>
+    <string name="tool_vid_join_kw">
+відео об\'єднати об\'єднати об\'єднати кліпи
+</string>
+
+    <string name="tool_vid_crop_title">
+Обрізати відео
+</string>
+    <string name="tool_vid_crop_desc">
+Обріжте кадр відео або застосуйте попередньо встановлене співвідношення сторін
+</string>
+    <string name="tool_vid_crop_kw">
+співвідношення сторін кадру кадру відео 16:9 9:16 1:1
+</string>
+
+    <string name="tool_vid_rotate_title">
+Повернути відео
+</string>
+    <string name="tool_vid_rotate_desc">
+Повернути на 90°, 180°, 270° або перевернути відео
+</string>
+    <string name="tool_vid_rotate_kw">
+відео обертання фліп дзеркало орієнтація поворот
+</string>
+
+    <string name="tool_vid_remove_audio_title">
+Видалення звуку з відео
+</string>
+    <string name="tool_vid_remove_audio_desc">
+Видалити аудіодоріжки без втрат, щоб вимкнути відео
+</string>
+    <string name="tool_vid_remove_audio_kw">
+відео видалити звук аудіо вимкнення тихої смуги
+</string>
+
+    <string name="tool_vid_speed_title">
+Змінити швидкість відео
+</string>
+    <string name="tool_vid_speed_desc">
+Прискорити або сповільнити відтворення (0,25 × – 4 ×)
+</string>
+    <string name="tool_vid_speed_kw">
+швидкість відео уповільнений темп швидкий інтервал
+</string>
+
+    <string name="tool_vid_to_gif_title">
+Відео в GIF
+</string>
+    <string name="tool_vid_to_gif_desc">
+Перетворіть відеокліп у високоякісний анімований GIF
+</string>
+    <string name="tool_vid_to_gif_kw">
+перетворення кадрів у секунду з анімованого відео у формат gif
+</string>
+
+    <!-- Audio Tools (7) -->
+    <string name="tool_aud_video_to_mp3_title">
+Відео в MP3
+</string>
+    <string name="tool_aud_video_to_mp3_desc">
+Витягуйте аудіо з відео безпосередньо як MP3
+</string>
+    <string name="tool_aud_video_to_mp3_kw">
+аудіо-відео в mp3 видобувати звукову музику
+</string>
+
+    <string name="tool_aud_cut_title">
+Вирізати аудіо
+</string>
+    <string name="tool_aud_cut_desc">
+Обріжте звукові доріжки до точного часу початку та закінчення
+</string>
+    <string name="tool_aud_cut_kw">
+аудіо вирізати обрізати кліп рингтон скоротити
+</string>
+
+    <string name="tool_aud_convert_title">
+Перетворення аудіо
+</string>
+    <string name="tool_aud_convert_desc">
+Перетворюйте MP3, AAC/M4A, WAV, FLAC і OGG
+</string>
+    <string name="tool_aud_convert_kw">
+конвертувати аудіо формат mp3 m4a aac wav flac ogg опус
+</string>
+
+    <string name="tool_aud_join_title">
+Приєднатися до аудіо
+</string>
+    <string name="tool_aud_join_desc">
+Об\'єднайте кілька звукових доріжок в один файл
+</string>
+    <string name="tool_aud_join_kw">
+аудіо приєднатися об\'єднати об\'єднати треки
+</string>
+
+    <string name="tool_aud_remove_silence_title">
+Видалити тишу
+</string>
+    <string name="tool_aud_remove_silence_desc">
+Автоматично видаляйте тихі паузи із записів
+</string>
+    <string name="tool_aud_remove_silence_kw">
+аудіо видалити тишу обрізати паузу мертве повітря
+</string>
+
+    <string name="tool_aud_speed_pitch_title">
+Швидкість і крок
+</string>
+    <string name="tool_aud_speed_pitch_desc">
+Налаштуйте темп і висоту звуку самостійно
+</string>
+    <string name="tool_aud_speed_pitch_kw">
+швидкість аудіо висота темп півтоновий зсув
+</string>
+
+    <string name="tool_aud_voice_cleaner_title">
+Очищення голосу та видалення шуму
+</string>
+    <string name="tool_aud_voice_cleaner_desc">
+Пригнічуйте фоновий шум офлайн за допомогою нейронного штучного інтелекту
+</string>
+    <string name="tool_aud_voice_cleaner_kw">
+аудіо очищувач голосу, засіб для видалення фонового шуму, denoise ai rnnoise
+</string>
+
+    <!-- Existing Utilities surfaced in Tools Hub -->
+    <string name="tool_util_scanner_title">
+Сканер документів
+</string>
+    <string name="tool_util_scanner_desc">
+Скануйте фізичні сторінки за допомогою камери в PDF
+</string>
+    <string name="tool_util_scanner_kw">
+сканування документа камерою pdf квитанції
+</string>
+
+    <string name="tool_util_gif_creator_title">
+GIF Creator (фото)
+</string>
+    <string name="tool_util_gif_creator_desc">
+Анімуйте кілька фотографій у циклічний GIF
+</string>
+    <string name="tool_util_gif_creator_kw">
+gif фотографії слайд-шоу анімація
+</string>
+
+    <string name="tool_util_analyzer_title">
+Аналізатор зберігання
+</string>
+    <string name="tool_util_analyzer_desc">
+Перевірте використання великих папок і диска
+</string>
+    <string name="tool_util_analyzer_kw">
+Очищення дискового простору аналізатора зберігання
+</string>
+
+    <string name="tool_util_vault_title">
+Зашифроване сховище
+</string>
+    <string name="tool_util_vault_desc">
+Зберігайте приватні файли з надійним шифруванням
+</string>
+    <string name="tool_util_vault_kw">
+сховище шифрувати приватне безпечне приховування
+</string>
+
+    <!-- Tool-Specific Labels -->
+    <string name="compress_mode_quality">
+якість %
+</string>
+    <string name="compress_mode_exact_size">
+Цільовий точний розмір
+</string>
+    <string name="compress_target_size_hint">
+Цільовий розмір (наприклад, 100)
+</string>
+    <string name="compress_unit_kb">KB</string>
+    <string name="compress_unit_mb">MB</string>
+    <string name="compress_exact_size_png_note">
+PNG без втрат; вихідні дані будуть закодовані як JPEG відповідно до точного цільового розміру.
+</string>
+    <string name="compress_exact_size_unreachable">
+Мінімальна якість перевищена ціль; автоматично масштабоване зображення відповідно до розміру.
+</string>
+
+    <string name="pdf_lock_mode">
+Блокування (додати пароль)
+</string>
+    <string name="pdf_unlock_mode">
+Розблокувати (Видалити пароль)
+</string>
+    <string name="pdf_password_hint">
+Пароль
+</string>
+    <string name="pdf_password_confirm_hint">
+Підтвердьте пароль
+</string>
+    <string name="pdf_no_blank_pages">
+Порожніх сторінок не виявлено
+</string>
+    <string name="pdf_no_images_found">
+У цьому PDF не знайдено вбудованих зображень
+</string>
+    <string name="pdf_blank_pages_found">
+Виявлено %1$d порожніх сторінок
+</string>
+    <string name="pdf_range_hint">
+Діапазони сторінок (наприклад, 1-3, 5, 7-10)
+</string>
+    <string name="pdf_split_every_hint">
+Розділяти кожні N сторінок (наприклад, 2)
+</string>
+    <string name="pdf_watermark_text_hint">
+Текст водяного знака (наприклад, КОНФІДЕНЦІЙНО)
+</string>
+    <string name="pdf_crop_margin_hint">
+Вставка поля в точках (наприклад, 36)
+</string>
+    <string name="pdf_sign_clear">
+Чіткий підпис
+</string>
+    <string name="pdf_sign_add_text">
+Додати текст
+</string>
+    <string name="pdf_sign_place_sig">
+Місце Підпис
+</string>
+
+    <string name="ocr_no_text_detected">
+На цьому зображенні не виявлено тексту
+</string>
+    <string name="ocr_copied_clipboard">
+Видобутий текст скопійовано в буфер обміну
+</string>
+    <string name="qr_no_code_detected">
+На цій фотографії не знайдено QR-код або штрих-код
+</string>
+    <string name="qr_codes_found">
+Знайдено %1$d код(и).
+</string>
+    <string name="bg_remove_transparent">
+Прозорий PNG
+</string>
+    <string name="bg_remove_white">
+Білий фон
+</string>
+    <string name="bg_remove_black">
+Чорний фон
+</string>
+    <string name="collage_spacing_label">
+Інтервал
+</string>
+    <string name="collage_radius_label">
+Радіус кута
+</string>
+
+    <string name="media_start_sec_hint">
+Початок (секунди)
+</string>
+    <string name="media_end_sec_hint">
+Кінець (секунди)
+</string>
+    <string name="media_speed_label">
+Швидкість: %1$.2fx
+</string>
+    <string name="media_pitch_label">
+Висота: %1$+d півтони
+</string>
+    <string name="media_silence_db_label">
+Поріг тиші: %1$d дБ
+</string>
+    <string name="media_silence_dur_label">
+Мінімальна тиша: %1$.1f с
+</string>
+    <string name="media_noise_strength_label">
+Рівень шумозаглушення: %1$d%%
+</string>
+    <string name="media_gif_fps_label">
+FPS: %1$d
+</string>
+    <string name="media_gif_width_label">
+Ширина GIF: %1$d пікс
+</string>
+    <string name="media_mute_audio_opt">
+Вимкнути звук
+</string>
+    <string name="media_no_audio_stream">
+Це відео не має звукової доріжки
+</string>
+    <string name="collage_cycle_layout">
+Переключити макет
+</string>
+    <string name="vid_crop_square">
+Квадрат 1:1
+</string>
+    <string name="vid_crop_16_9">
+16:9 широкий
+</string>
+    <string name="vid_crop_9_16">
+9:16 Вертикаль
+</string>
+    <string name="vid_crop_4_3">
+4:3 Класика
+</string>
+    <string name="vid_rot_90">
+90° CW
+</string>
+    <string name="vid_rot_180">180°</string>
+    <string name="vid_rot_270">
+270° проти протилежної сторони
+</string>
+    <string name="vid_rot_flip">
+Фліп Горіз
+</string>
+    <string name="vid_speed_05">
+0,5× Повільно
+</string>
+    <string name="vid_speed_15">
+1,5× Швидко
+</string>
+    <string name="vid_speed_20">
+2,0× Швидко
+</string>
+    <string name="vid_speed_40">
+4,0 × інтервал
+</string>
+    <string name="vid_gif_preset_1">
+10 FPS • 480 пікселів
+</string>
+    <string name="vid_gif_preset_2">
+15 FPS • 480 пікселів
+</string>
+    <string name="vid_gif_preset_3">
+10 FPS • 320 пікселів
+</string>
+    <string name="vid_gif_preset_4">
+20 FPS • 640 пікселів
+</string>
+    <string name="pdf_watermark_default">
+КОНФІДЕНЦІЙНО
+</string>
 </resources>
 
 

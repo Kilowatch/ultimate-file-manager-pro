@@ -397,6 +397,21 @@ Ktor (io.ktor) — lekki framework sieciowy używany do obsługi lokalnego serwe
 PDFBox-Android (com.tom-roush:pdfbox-android) — biblioteka do natywnego renderowania i przeglądania dokumentów PDF. (Apache-2.0)
 </item>
         <item>
+Tesseract4Android 4.9.0 (cz.adaptech.tesseract4android) — wbudowany w urządzenie silnik OCR offline do przeszukiwalnych plików PDF i ekstrakcji tekstu obrazu. (Apache-2.0)
+</item>
+        <item>
+ONNX Runtime Android 1.20.0 (com.microsoft.onnxruntime) i U2-Net-P — wnioskowanie neuronowe w trybie offline na urządzeniu w celu usuwania tła obrazu. (MIT / Apache-2.0)
+</item>
+        <item>
+CommonMark 0.24.0 (org.commonmark) — parser Markdown do konwersji offline Markdown do formatu PDF. (klauzula BSD-2)
+</item>
+        <item>
+LAME 3.100 (libmp3lame) — biblioteka kodowania dźwięku MP3 offline. (LGPL-2.0)
+</item>
+        <item>
+RNNoise (xiph/rnnoise) — biblioteka neuronowego wyciszania mowy w trybie offline dla Voice Cleaner. (klauzula BSD-3)
+</item>
+        <item>
 ExoPlayer / Media3 (androidx.media3) — zaawansowany odtwarzacz multimedialny zapewniający niezawodne odtwarzanie wideo i audio. (Apache-2.0)
 </item>
         <item>
@@ -439,7 +454,7 @@ libtorrent4j (org.libtorrent4j) — opakowanie Java i Kotlin JNI wokół libtorr
 libmpv 0.41.0 (mpv-player/mpv) — wysokowydajny natywny silnik odtwarzania wideo obsługujący dekodowanie sprzętowe/programowe, mapowanie tonów HDR, usuwanie pasm, rozdziały i niestandardowe shadery GLSL. (LGPL-2.1 lub nowszy)
 </item>
         <item>
-libass 0.17.5 (libass/libass) — przenośny moduł renderowania napisów w stylu ASS/SSA z osadzoną czcionką i obsługą podwójnych napisów. (ISC)
+libass 0.17.5 (libass/libass) — przenośny renderer napisów w stylu ASS/SSA z osadzoną czcionką i obsługą podwójnych napisów. (ISC)
 </item>
         <item>
 FFmpeg 8.1.2 (ffmpeg.org) — multimedialna platforma LGPL do demultipleksowania, dekodowania i przesyłania strumieniowego audio/wideo. (LGPL-2.1 lub nowszy)
@@ -448,7 +463,7 @@ FFmpeg 8.1.2 (ffmpeg.org) — multimedialna platforma LGPL do demultipleksowania
 libplacebo 7.351.0 (code.videolan.org/videolan/libplacebo) — renderowanie wideo przyspieszane przez GPU, mapowanie tonów HDR i niestandardowy potok shaderów używany przez libmpv. (LGPL-2.1 lub nowszy)
 </item>
         <item>
-FreeType 2.13.3 (freetype.org) — silnik renderowania czcionek używany przez libass do osadzonych czcionek napisów. (FTL/GPL-2.0)
+FreeType 2.13.3 (freetype.org) — silnik renderujący czcionki używany przez libass do osadzonych czcionek napisów. (FTL/GPL-2.0)
 </item>
         <item>
 FriBidi 1.0.16 (github.com/fribidi/fribidi) — implementacja algorytmu dwukierunkowego Unicode używana przez libass dla napisów RTL. (LGPL-2.1 lub nowszy)

@@ -671,6 +671,21 @@ Ktor (io.ktor) — легкий веб-фреймворк, який викори
 PDFBox-Android (com.tom-roush:pdfbox-android) — бібліотека для відтворення та перегляду PDF-документів у нативному вигляді. (Apache-2.0)
 </item>
         <item>
+Tesseract4Android 4.9.0 (cz.adaptech.tesseract4android) — офлайн-механізм оптичного розпізнавання символів на пристрої для пошуку PDF-файлів і вилучення тексту із зображень. (Apache-2.0)
+</item>
+        <item>
+ONNX Runtime Android 1.20.0 (com.microsoft.onnxruntime) &amp; U2-Net-P — офлайновий нейронний висновок на пристрої для видалення фону зображення. (MIT / Apache-2.0)
+</item>
+        <item>
+CommonMark 0.24.0 (org.commonmark) — синтаксичний аналізатор Markdown для перетворення Markdown у PDF в автономному режимі. (BSD-2-Clause)
+</item>
+        <item>
+LAME 3.100 (libmp3lame) — автономна бібліотека кодування аудіо MP3. (LGPL-2.0)
+</item>
+        <item>
+RNNoise (xiph/rnnoise) — офлайн-бібліотека знешумлення нейронної мови для Voice Cleaner. (BSD-3-Clause)
+</item>
+        <item>
 ExoPlayer / Media3 (androidx.media3) — розширений медіаплеєр для надійного відтворення відео та аудіо. (Apache-2.0)
 </item>
         <item>
@@ -689,7 +704,7 @@ Gson (com.google.code.gson) — бібліотека обробки JSON, яка
 ZXing (com.google.zxing:core) — бібліотека обробки зображень штрих-кодів. (Apache-2.0)
 </item>
         <item>
-gifencoder (com.squareup:gifencoder) — чиста бібліотека кодування GIF Java для створення анімованих GIF-файлів із вибраних зображень. (Apache-2.0)
+gifencoder (com.squareup:gifencoder) — чиста бібліотека кодування GIF Java для створення анімованих файлів GIF із вибраних зображень. (Apache-2.0)
 </item>
         <item>
 AndroidX ExifInterface (androidx.exifinterface:exifinterface) — бібліотека для читання, запису та видалення метаданих EXIF ​​і GPS у форматах зображень JPEG, PNG, WebP, HEIF і DNG. (Apache-2.0)
@@ -698,7 +713,7 @@ AndroidX ExifInterface (androidx.exifinterface:exifinterface) — бібліот
 AndroidX HeifWriter (androidx.heifwriter:heifwriter) — бібліотека для кодування відредагованих зображень у формат HEIF/HEIC на підтримуваних пристроях Android 9+. (Apache-2.0)
 </item>
         <item>
-Amazon Appstore SDK — обробляє додаткові покупки підказок у програмі на пристроях Amazon. (Власний)
+Amazon Appstore SDK — обробляє додаткові покупки підказок у програмі на пристроях Amazon. (Власність)
 </item>
         <item>
 jaudiotagger (com.github.AdrienPoupa:jaudiotagger) — бібліотека аудіотегів для читання та редагування метаданих і обкладинок у форматах MP3, FLAC, M4A, OGG, OPUS, WAV і WMA. (LGPL-3.0 / LGPL-2.1)

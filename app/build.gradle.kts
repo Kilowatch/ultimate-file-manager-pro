@@ -485,6 +485,11 @@ dependencies {
     implementation("com.tom-roush:pdfbox-android:2.0.27.0") {
         exclude(group = "org.bouncycastle")
     }
+    // Offline OCR (Tesseract 5), Background Removal (ONNX Runtime), and Markdown-to-PDF (CommonMark)
+    implementation(libs.tesseract4android)
+    implementation(libs.onnxruntime.android)
+    implementation(libs.commonmark)
+    implementation(libs.commonmark.ext.gfm.tables)
     implementation(libs.jaudiotagger)
     implementation(libs.androidx.webkit)
     // libtorrent4j: native BitTorrent client engine & platform splits
@@ -555,6 +560,8 @@ licensee {
     ignoreDependencies("com.github.AdrienPoupa", "jaudiotagger")
     // Amazon Appstore SDK uses a proprietary license; managed outside Gradle licensee.
     ignoreDependencies("com.amazon.device", "amazon-appstore-sdk")
+    // Tesseract4Android (Apache-2.0) omits <licenses> in its Maven POM.
+    ignoreDependencies("cz.adaptech.tesseract4android", "tesseract4android")
 }
 
 // Copy licensee's artifacts.json into raw resources after the task runs.

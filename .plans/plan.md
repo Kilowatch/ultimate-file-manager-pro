@@ -1,162 +1,288 @@
-# Implementation Plan: Hide Storage Location Dropdown When Only One Location Exists
-
-**Source Spec:** `.plans/spec.md` (GitHub Issue #104)
+# Implementation Plan: Tools Hub with Search Bar & Media/Document Tool Suite (Issue #98)
 
 ## Goals
-Satisfy all requirements and success criteria in `.plans/spec.md`:
-- Completely hide the storage location dropdown and its wrapper container (reclaiming layout space with zero flicker) when 0–1 distinct accessible storage locations exist in **Media Gallery**, **Storage Analyzer**, and **Empty Folder Cleaner (Drive Mode)** on both **Mobile** and **Android TV** across all store flavours (**Google Play**, **Amazon**, **FOSS / F-Droid**).
-- Automatically select and load/analyze/scan the sole available storage location when the dropdown is hidden.
-- Dynamically show or hide the dropdown in real time on USB/SD mount/unmount events while any of the three screens is open, and refresh cleanly on `onResume` (e.g., after SAF permission changes) without redundant reloads/rescans when unchanged.
-- Safely dismiss open dropdown popups, cancel in-flight scans/analyses for unmounted drives, and preserve Android TV D-pad focus continuity and Focused / Selected / Unfocused readability compliance.
+Deliver all success criteria defined in [spec.md](file:///F:/Share/UFM/.plans/spec.md):
+1. A unified **Tools Hub** (`ToolsHubActivity`) with instant search and category filtering, accessible from a hideable/reorderable Main Menu **Tools** tile and from all 4 browser implementations (`FileBrowserActivity`, `FileBrowserFragment`, `NetworkBrowserActivity`, `NetworkBrowserFragment`) across Standalone, Tabbed, and Twin Window modes.
+2. Zero duplication of existing UFM tools: wire existing tools (`ImageCompressActivity`, `ExifToolsActivity`, `DocumentScannerActivity`, `GifCreatorActivity`, `FFmpegMediaHelper`/`MediaOperationWorker`, `StorageAnalyzer`, `Vault`, `Checksum`) directly into the Hub and extend them where partial.
+3. Implement all **36 tools** from Issue #98 (14 PDF, 8 Image, 7 Video, 7 Audio) across **5 sequential milestones**, running **100% offline** with open-source, pre-bundled engines/models across **Google Play**, **Amazon Appstore**, and **FOSS** flavours.
+4. Full **Mobile + Android TV** dual-layout support complying with `UFMStandard`, `attachBaseContext`, `EdgeToEdge`, and Android TV 3-state D-pad focus/selected/unfocused & Colorblind Palette standards.
+
+---
 
 ## Architecture Overview
 
-To keep the three Activities consistent, leak-free, and unit-testable without duplicating mount/unmount plumbing or visibility logic, the implementation introduces two small shared components in `za.kilowatch.ultimatefilemanager.storage`:
+```mermaid
+flowchart TD
+    MM["Main Menu Tile<br/>(StorageBrowserActivity)"] --> HUB["ToolsHubActivity<br/>(Search + Category Chips + Grid)"]
+    FB["4 Browsers (Standalone / Tab / Twin)<br/>FileBrowserActivity/Fragment<br/>NetworkBrowserActivity/Fragment"] --> HUB
+    HUB --> CAT["ToolCatalog & ToolSearchEngine<br/>(Pure Kotlin, Unit-Tested)"]
+    HUB --> PICK["Unified File / Output Picker<br/>(Local, SAF, Network Staging)"]
 
-1. **`StorageSelectorVisibilityHelper`** — Pure Kotlin (no Android framework or `android.util.Log` dependencies) encapsulating:
-   - The single-vs-multiple visibility threshold (`shouldShowDropdown(distinctPhysicalCount >= 2)`).
-   - Selection reconciliation (`reconcileSelection(...)`) that computes whether the list changed, whether the active selection changed, the fallback selection if the active location disappeared, and the target dropdown visibility.
-   - Because it is pure Kotlin, it can be exercised directly by plain JUnit tests in `app/src/test/`.
-2. **`StorageVolumeChangeObserver`** — A `DefaultLifecycleObserver` combining `StorageEventReceiver` (media mount/unmount/eject/removed + USB attach/detach + mock USB) and API 30+ `StorageManager.StorageVolumeCallback`, registered in `onStart()` and unregistered in `onStop()`, with a 400ms main-thread debounce (`Handler`) to absorb rapid mount/unmount flapping.
-   - Also provides a small UI helper object (`StorageDropdownUiHelper`) with:
-     - `applyDropdownVisibility(container, spinner, visible, fallbackFocusTarget)` — moves focus to `fallbackFocusTarget` if the spinner/container currently holds focus before hiding, dismisses any open dropdown popup safely, toggles `View.VISIBLE` / `View.GONE`, updates `focusable`/`clickable`, and sets `importantForAccessibility` (`IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS` when hidden, `IMPORTANT_FOR_ACCESSIBILITY_AUTO` when visible).
+    PICK --> P1["Existing & Extended Tools<br/>ImageCompress, ExifTools, PdfConverter,<br/>DocumentScanner, GifCreator, FFmpeg"]
+    PICK --> P2["PDF Engine (PDFBox + PdfRenderer<br/>+ Direct OOXML + CommonMark + Tesseract)"]
+    PICK --> P3["Image Engine (Bitmap/Canvas + ZXing<br/>+ Tesseract + ONNX U2-Net-P)"]
+    PICK --> P4["Video Engine (FFmpeg libavfilter<br/>+ MediaCodec/Media3 Transformer)"]
+    PICK --> P5["Audio Engine (FFmpeg libavfilter<br/>+ LAME MP3 + RNNoise C/JNI)"]
 
-```
-[StorageEventReceiver + StorageVolumeCallback (API 30+)]
-                         │
-            (400ms debounced on main thread)
-                         ▼
-          [Activity.refreshStorageOptions()]
-          ├─ Enumerate volumes (+ SAF / TV USB) on Dispatchers.IO
-          ├─ Reconcile via StorageSelectorVisibilityHelper (pure Kotlin)
-          ├─ Apply visibility & TV focus handoff via StorageDropdownUiHelper
-          └─ Reload / cancel+fallback ONLY if initial setup or active selection changed
+    P2 & P3 & P4 & P5 --> WORK["Background WorkManager / Coroutine<br/>Progress + Cancellation + Temp Cleanup"]
 ```
 
-### Design Decisions
-- **Initial XML visibility = `gone`:** Setting `storageSpinnerContainer` (Media Gallery mobile), `spinnerStorage` (Media Gallery TV), `cardDrive` (Storage Analyzer mobile), and `spinnerDrive` (Storage Analyzer TV) to `android:visibility="gone"` in XML (matching `layoutDrivePicker` which is already `gone` in Empty Folder Cleaner) prevents any brief flicker on cold start or configuration change when only 1 location exists.
-- **No redundant reload on first `onResume`:** Each Activity tracks `hasCompletedInitialStorageSetup` so the initial `onResume()` immediately following `onCreate()` does not trigger a duplicate enumeration; subsequent `onResume()` calls (returning from another screen/app) re-evaluate storage availability off the main thread.
-- **Programmatic selection guard:** Each Activity guards its `Spinner.OnItemSelectedListener` with a boolean flag (`isSpinnerUpdating`) during adapter binding / `setSelection(...)` so refreshing the spinner list when a second drive is plugged in never triggers an unwanted reload of the already-selected drive.
-- **Mobile Media Gallery spacing:** In `activity_media_gallery.xml`, `layoutCategoryChips` has `android:layout_marginTop="8dp"` to separate it from `storageSpinnerContainer`. When `storageSpinnerContainer` is `GONE`, we dynamically set `layoutCategoryChips` top margin to `0dp` (and restore `8dp` when visible) so `layoutControls` reclaims clean vertical space without double top padding.
-- **Flavour override check:** Confirmed via source-tree sweep that none of the 6 layouts or spinner item layouts have overrides in `app/src/foss/res/` or `app/src/tv/res/`.
+### Key Architectural Decisions
+1. **Phased Delivery in Modular `tools/` Package:**
+   - All new Hub and tool-specific code lives under `za.kilowatch.ultimatefilemanager.tools` (`hub/`, `pdf/`, `image/`, `video/`, `audio/`, `common/`) to keep existing packages clean.
+   - **Phase 1** ships the Tools Hub, search bar, Main Menu tile, 4-browser entry points, wiring of existing tools, and 4 targeted extensions (Exact-Size Compression, Multi-Image PDF, Standalone Lock/Unlock PDF, Video-to-MP3 / Multi-Format Audio Conversion).
+   - **Phases 2–5** deliver net-new PDF, Image, Video, and Audio tools sequentially, each plugging into the same `ToolCatalog`, `ToolFileStagingHelper` (local/SAF/network staging + cleanup), and `ToolOperationWorker` (determinate progress + cooperative cancellation).
+2. **Zero-Proprietary, Pre-Bundled Offline Engines (All Flavours):**
+   - **FFmpeg 8.1.2 `libavfilter.so` (Already Bundled!):** `app/src/main/jniLibs/{arm64-v8a,armeabi-v7a}/libavfilter.so` is already present with `scale`, `fps`, `palettegen`, `paletteuse`, `crop`, `transpose`, `hflip`, `vflip`, `rotate`, `overlay`, `setpts`, `volume`, `loudnorm`, `atempo`, `afade`, `amix`, `concat`, `silenceremove`, `asetrate`. Linking `libavfilter` in `app/src/main/cpp/CMakeLists.txt` and calling `av_jni_set_java_vm(vm, NULL)` in `ffmpeg_jni.c` (`JNI_OnLoad`) unlocks native filtergraphs and MediaCodec H.264/HEVC encoding with zero new video `.so` bloat.
+   - **MP3 Encoding (`libmp3lame` via CMake):** Bundled `libavcodec.so` omits LAME (`ff_mp3_encoder`). We compile LGPL `libmp3lame` as a small static C library under `app/src/main/cpp/lame/` (matching `libnfs`/`libraw`, 16 KB aligned `-Wl,-z,max-page-size=16384`) for `Video to MP3` and `Convert Audio -> MP3`.
+   - **Voice Noise Removal (`RNNoise` via CMake):** Compile BSD-3-Clause `rnnoise` under `app/src/main/cpp/rnnoise/` (~100 KB, pre-bundled weights compiled in C, 48 kHz real-time neural speech denoising, 16 KB aligned).
+   - **OCR (Searchable PDF + Copy Text from Image):** `cz.adaptech.tesseract4android:tesseract4android:4.9.0` (Apache 2.0) + pre-bundled `app/src/main/assets/tessdata/eng.traineddata` (fast English model, ~4 MB, extracted once to `filesDir/tessdata/`).
+   - **Image Background Removal:** `com.microsoft.onnxruntime:onnxruntime-android:1.32.0` (MIT) + pre-bundled Apache-2.0 `u2netp.onnx` (~4.7 MB) in `app/src/main/assets/models/u2netp.onnx`.
+   - **QR Code Decoding in Photos:** Uses already-bundled `com.google.zxing:core:3.5.4` (`MultiFormatReader` + `RGBLuminanceSource` + `HybridBinarizer`) — zero new dependencies.
+   - **PDF ↔ Word & Markdown → PDF:** PDFBox (`2.0.27.0`, already bundled) + direct ZIP/XML `.docx` reader/writer (matching existing `app/build.gradle.kts:398` convention) + Apache POI `3.17` (already bundled for legacy `.doc`) + `org.commonmark:commonmark:0.33.0` (BSD-2-Clause) + offline styled HTML/Canvas/PDFBox rendering.
+3. **Cooperative Cancellation & Determinate Progress in Native Media Ops:**
+   - Extend `ffmpeg_jni.c` with a JNI progress/cancellation callback (`AtomicBoolean` cancel check inside `av_read_frame` / filtergraph loops + progress percentage callback) so `MediaOperationWorker` and `ToolOperationWorker` report determinate progress and cancel cleanly while deleting partial temp outputs.
+4. **Unified Dual-Layout & UFMStandard Compliance:**
+   - Every new Activity is **one Kotlin class** with **two layouts** (`res/layout/activity_<name>.xml` and `res/layout/activity_<name>_tv.xml`), overrides `attachBaseContext` (`LocaleHelper.wrap(newBase)`), calls `enableEdgeToEdge()`, applies window insets, and adheres to `UFMStandard` (56dp mobile frosted squircle / 72dp TV header; glass cards; custom spinners; fading vertical scrollbars; TV 3-state focus/selected/unfocused selectors respecting `ColorblindPalette`).
+   - Touch-heavy interactive editors (e.g., Freehand PDF Sign) provide D-pad fallback controls (placement via D-pad arrows + saved signature stamp) or clearly badge mobile-optimized controls on TV.
+
+---
 
 ## Files to Create
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageSelectorVisibilityHelper.kt` — Pure visibility & selection reconciliation logic
-- **What:** Stateless Kotlin object containing pure decision logic for storage location dropdown visibility and selection reconciliation.
-- **Key details:**
-  - `data class ReconciliationResult(val listChanged: Boolean, val selectionChanged: Boolean, val nextActiveId: String?, val shouldShowDropdown: Boolean)`
-  - `fun shouldShowDropdown(distinctPhysicalCount: Int): Boolean = distinctPhysicalCount >= 2`
-  - `fun reconcileSelection(previousOptionIds: List<String>, newOptionIds: List<String>, currentActiveId: String?, distinctPhysicalCount: Int): ReconciliationResult`
-    - Preserves `currentActiveId` if it is non-blank and present in `newOptionIds`; otherwise falls back to `newOptionIds.firstOrNull()`.
-    - `listChanged = previousOptionIds != newOptionIds`
-    - `selectionChanged = nextActiveId != currentActiveId`
-    - `shouldShowDropdown = shouldShowDropdown(distinctPhysicalCount)`
-  - Zero Android framework imports and zero `android.util.Log` calls so plain JUnit tests run cleanly.
+### Phase 1 — Tools Hub, Search Bar & Shared Infrastructure
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageVolumeChangeObserver.kt` — Lifecycle-aware live mount/unmount observer & dropdown UI helper
-- **What:** Combines `StorageEventReceiver` + API 30+ `StorageManager.StorageVolumeCallback` into a single `DefaultLifecycleObserver` with 400ms debounce, plus `StorageDropdownUiHelper` for safe visibility/focus/popup handling.
-- **Key details:**
-  - `class StorageVolumeChangeObserver(private val context: Context, private val debounceMs: Long = 400L, private val onStorageChanged: () -> Unit) : DefaultLifecycleObserver`
-    - `onStart(owner)`: registers `StorageEventReceiver` via `StorageEventReceiver.register(context, receiver)` and (on `Build.VERSION_CODES.R`+) registers `StorageManager.StorageVolumeCallback`.
-    - `onStop(owner)`: cancels pending debounce callbacks on `Handler(Looper.getMainLooper())`, unregisters `StorageEventReceiver` (defensively catching `IllegalArgumentException`), and unregisters `StorageVolumeCallback`.
-  - `object StorageDropdownUiHelper`:
-    - `fun dismissSpinnerPopupSafely(spinner: Spinner)`: safely dismisses any open dropdown popup before hiding (calling `onDetachedFromWindow` only via safe guarded fallback if popup is showing, plus `spinner.clearFocus()`).
-    - `fun applyDropdownVisibility(container: View, spinner: Spinner, visible: Boolean, isTv: Boolean, fallbackFocusTarget: View?)`:
-      - When hiding (`!visible`): checks `spinner.hasFocus() || container.hasFocus()`, moves focus to `fallbackFocusTarget?.requestFocus()` if needed, calls `dismissSpinnerPopupSafely(spinner)`, sets `spinner.isFocusable = false`, `spinner.isFocusableInTouchMode = false`, `spinner.isClickable = false`, `container.visibility = View.GONE`, and `container.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS`.
-      - When showing (`visible`): sets `container.visibility = View.VISIBLE`, `container.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO`, `spinner.isClickable = true`, and `spinner.isFocusable = isTv`.
+#### Pure-Kotlin Models & Search Logic (Plain-JUnit testable — zero `android.util.Log`)
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/model/ToolModels.kt`**
+  - **What:** `ToolCategory` enum (`PDF`, `IMAGE`, `VIDEO`, `AUDIO`, `UTILITY`), `ToolId` enum (all 36 Issue #98 tools + existing UFM utilities), `ToolInputMode` (`NONE`, `SINGLE_FILE`, `MULTI_FILE`), `ToolDefinition` data class (id, titleRes, subtitleRes, iconRes, category, keywordsRes, inputMode, allowedExtensions, tvSupported, phase).
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/model/ToolCatalog.kt`**
+  - **What:** Canonical registry of all Tools Hub entries (avoiding duplicates between the 4 primary categories and existing utilities).
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/model/ToolSearchEngine.kt`**
+  - **What:** Pure-Kotlin live search & category filter engine matching tool name, subtitle, category, and localized keyword aliases with relevance ranking (prefix > title contains > keyword match).
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/model/TargetSizeCalculator.kt`**
+  - **What:** Pure-Kotlin binary-search quality & downscale factor helper for `Compress to Exact Size`.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/model/PdfPageRangeParser.kt`**
+  - **What:** Pure-Kotlin parser/validator for page ranges (`1-3, 5, 7-10`, split-every-N) with deduplication and bounds checking.
 
-### `app/src/test/java/za/kilowatch/ultimatefilemanager/storage/StorageSelectorVisibilityHelperTest.kt` — Unit tests for pure visibility & reconciliation logic
-- **What:** Plain JUnit 4 tests covering all visibility threshold and reconciliation scenarios.
-- **Key details:** Tests 0 locations (hidden, null active), 1 location (hidden, auto-selects sole location), 2+ locations (visible, preserves active selection), Media Gallery synthetic `"__ALL__"` entry with 1 physical location (still hidden), live mount 1 → 2 (visible, preserves selection, `selectionChanged = false`), live unmount 2 → 1 of inactive drive (hidden, preserves active, `selectionChanged = false`), live unmount 2 → 1 of active drive (hidden, falls back to remaining, `selectionChanged = true`), and identical list re-check (`listChanged = false`, `selectionChanged = false`).
+#### Tools Hub UI & File Staging
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/hub/ToolsHubActivity.kt`**
+  - **What:** Single Activity (mobile + TV layouts) hosting the pinned search bar (`activity_settings.xml` / `activity_settings_tv.xml` pattern), category filter chips (`All`, `PDF`, `Image`, `Video`, `Audio`, `Utilities`), sectioned `RecyclerView` grid, empty search state with "Clear Search" button, and optional pre-selected file paths passed from File Browser (`EXTRA_PRESELECTED_PATHS`, `EXTRA_SOURCE_SHARE_ID`, `EXTRA_SOURCE_NET_PATH`).
+  - **Key details:** Overrides `attachBaseContext` (`LocaleHelper.wrap`), calls `enableEdgeToEdge()`, wires `ColorblindPalette` on TV focus/selected states, launches existing Activities directly or opens the unified file picker first.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/hub/ToolsHubAdapter.kt`**
+  - **What:** Multi-view-type `RecyclerView.Adapter` for sticky/section headers and tool cards (mobile glass card + TV focusable `selector_tv_card` tile).
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/common/ToolFileStagingHelper.kt`**
+  - **What:** Shared helper for resolving Local, SAF, and Network/Cloud input files to local readable paths, checking free space (`StatFs`), writing outputs back to Local/SAF/Network destinations with collision-safe auto-suffixing, notifying `MediaScannerNotifier`, and cleaning up temp staging directories on completion/cancellation.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/common/ToolOperationWorker.kt`**
+  - **What:** Foreground `CoroutineWorker` with determinate progress (`setProgress`), notification updates, cooperative cancellation (`AtomicBoolean`), and automatic temp file cleanup.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/common/ToolPreferencesManager.kt`**
+  - **What:** Optional `tools_hub_prefs` storing recent tool IDs (max 6) for quick access; registered in `SettingsBackupManager.kt`.
+- **Layouts & Drawables (Phase 1):**
+  - `app/src/main/res/layout/activity_tools_hub.xml` & `app/src/main/res/layout/activity_tools_hub_tv.xml`
+  - `app/src/main/res/layout/item_tool_card.xml` & `app/src/main/res/layout/item_tool_card_tv.xml`
+  - `app/src/main/res/layout/item_tool_section_header.xml` & `app/src/main/res/layout/item_tool_section_header_tv.xml`
+  - `app/src/main/res/drawable/ic_tools_hub.xml` (Main Menu tile & toolbar icon — registered in all 6–7 icon checklist locations)
+
+#### Phase 1 Extended Tool Screens
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/pdf/PdfLockUnlockActivity.kt`** (+ `activity_pdf_lock_unlock.xml` & `activity_pdf_lock_unlock_tv.xml`)
+  - **What:** Standalone Lock / Unlock existing PDF tool using `PdfConverter.lockPdf` / `PdfConverter.unlockPdf`, password confirmation, and folder picker output.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/audio/AudioConvertActivity.kt`** (+ `activity_audio_convert.xml` & `activity_audio_convert_tv.xml`)
+  - **What:** Unified **Video to MP3** & **Convert Audio** screen (format selector: MP3, AAC/M4A, WAV, FLAC, OGG/Opus; bitrate selector: 128/192/256/320 kbps; output folder picker; runs via `ToolOperationWorker`).
+- **Native LAME MP3 Encoder (Phase 1):**
+  - `app/src/main/cpp/lame/` (LGPL `libmp3lame` C sources) + `app/src/main/cpp/lame_jni.c` (PCM → MP3 encoder invoked from `ffmpeg_jni.c` or Kotlin).
+
+---
+
+### Phase 2 — PDF Tool Suite (12 Net-New Tools)
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/pdf/PdfToolboxEngine.kt`**
+  - **What:** Pure engine wrapping PDFBox + `PdfRenderer` + Direct OOXML ZIP/XML + Apache POI `3.17` + CommonMark + Tesseract OCR for:
+    - `mergePdfs(inputs, output, onProgress, cancelled)`
+    - `splitPdf(input, ranges, outputDir, onProgress, cancelled)`
+    - `pdfToImages(input, outputDir, format, dpi, pages, onProgress, cancelled)`
+    - `watermarkPdf(input, output, config, onProgress, cancelled)` (text or image, opacity, angle, tiled/center/corner)
+    - `cropPdfMargins(input, output, insetsPt, pages, onProgress, cancelled)` (adjusts `PDRectangle` CropBox/MediaBox)
+    - `detectBlankPages(input, threshold, onProgress, cancelled)` & `removePages(input, pagesToRemove, output)`
+    - `extractImagesFromPdf(input, outputDir, onProgress, cancelled)` (iterates `PDResources.xObjectNames` `PDImageXObject`)
+    - `pdfToDocx(input, output, onProgress, cancelled)` (PDFBox `PDFTextStripper` + embedded image extraction → clean WordprocessingML `.docx` ZIP)
+    - `wordToPdf(input, output, onProgress, cancelled)` (`.docx` ZIP/XML & `.doc` POI → styled HTML → offline PDF rendering)
+    - `markdownToPdf(input, output, onProgress, cancelled)` (CommonMark AST → styled HTML → offline PDF rendering)
+    - `makeSearchablePdf(input, output, onProgress, cancelled)` (renders page bitmap → Tesseract word bounding boxes → invisible `RenderingMode.NEITHER` text layer overlaid on original page via PDFBox)
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/pdf/PdfEditSignActivity.kt`** (+ `activity_pdf_edit_sign.xml` & `activity_pdf_edit_sign_tv.xml`)
+  - **What:** Interactive PDF page viewer with AcroForm field filling (`PDAcroForm`), text/date stamp placement, freehand signature pad (`SignaturePadView.kt`) + saved signature reuse, and flatten/save.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/pdf/PdfMergeSplitActivity.kt`** (+ `activity_pdf_merge_split.xml` & `activity_pdf_merge_split_tv.xml`)
+  - **What:** Drag-to-reorder Merge PDFs mode + Split PDF mode (custom ranges, every N pages, extract all pages).
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/pdf/PdfPageToolsActivity.kt`** (+ `activity_pdf_page_tools.xml` & `activity_pdf_page_tools_tv.xml`)
+  - **What:** Multi-mode activity covering Watermark PDF, Crop PDF Margins (with visual margin preview), Remove Blank Pages (with sensitivity slider & flagged-page thumbnails), PDF to Images, Extract Images, Searchable OCR PDF, PDF to Word, Word to PDF, and Markdown to PDF — keeping Activity count lean while giving each tool tailored UFMStandard controls.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/ocr/OfflineOcrEngine.kt`**
+  - **What:** Thread-safe wrapper around `Tesseract4Android` (`TessBaseAPI`) extracting pre-bundled `assets/tessdata/eng.traineddata` to `filesDir/tessdata/` once; exposes `extractText(bitmap)` and `extractWordBoxes(bitmap)` for both Image OCR and Searchable PDF OCR.
+- **Bundled Asset:** `app/src/main/assets/tessdata/eng.traineddata`
+
+---
+
+### Phase 3 — Image Tool Suite (4 Net-New Tools)
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/image/BackgroundRemoverEngine.kt`**
+  - **What:** Offline ONNX Runtime inference engine loading pre-bundled `assets/models/u2netp.onnx` (320×320 normalized tensor → alpha matte resized with bilinear smoothing → composited onto transparent PNG or chosen solid background color).
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/image/BackgroundRemoverActivity.kt`** (+ `activity_background_remover.xml` & `activity_background_remover_tv.xml`)
+  - **What:** Before/after preview, transparent PNG vs solid color picker, save to chosen folder.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/image/ImageOcrActivity.kt`** (+ `activity_image_ocr.xml` & `activity_image_ocr_tv.xml`)
+  - **What:** Runs `OfflineOcrEngine.extractText`, displays editable/selectable extracted text with one-tap Copy and Save as `.txt`.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/image/PhotoQrScannerActivity.kt`** (+ `activity_photo_qr_scanner.xml` & `activity_photo_qr_scanner_tv.xml`)
+  - **What:** Decodes single or multiple QR/1D/2D barcodes from a photo using already-bundled ZXing (`MultiFormatReader` + `GenericMultipleBarcodeReader` + `HybridBinarizer` with fallback `GlobalHistogramBinarizer`), displaying decoded results with Copy / Open URL / Share actions.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/image/PhotoCollageActivity.kt`** (+ `activity_photo_collage.xml` & `activity_photo_collage_tv.xml`)
+  - **What:** 2–9 photo collage builder with layout grid templates (`CollageLayoutTemplates.kt`), spacing, corner radius, aspect ratio (1:1, 4:5, 16:9, 3:4), background color, and high-res Canvas export.
+- **Bundled Asset:** `app/src/main/assets/models/u2netp.onnx`
+
+---
+
+### Phase 4 — Video Tool Suite (7 Tools)
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/video/VideoToolsActivity.kt`** (+ `activity_video_tools.xml` & `activity_video_tools_tv.xml`)
+  - **What:** Unified Video Editor screen driven by `EXTRA_VIDEO_TOOL_MODE` (`TRIM`, `JOIN`, `CROP`, `ROTATE`, `REMOVE_AUDIO`, `SPEED`, `VIDEO_TO_GIF`) with Media3 `ExoPlayer` preview, range slider / crop overlay / rotation buttons / speed slider (0.25×–4×) / GIF FPS & width controls, and background execution via `ToolOperationWorker`.
+- **Native Video Filtergraph Operations (`app/src/main/cpp/ffmpeg_jni.c`):**
+  - `nativeTrimVideo` (lossless stream copy or accurate re-encode)
+  - `nativeJoinVideos` (`concat` demuxer for matching streams, `concat` filtergraph fallback for mismatched codecs/resolutions)
+  - `nativeCropVideo` (`crop` filter + MediaCodec H.264 encode)
+  - `nativeRotateVideo` (`transpose` / `hflip` / `vflip` + metadata/re-encode)
+  - `nativeRemoveAudio` (lossless video stream copy dropping audio streams)
+  - `nativeChangeVideoSpeed` (`setpts` + optional `atempo` or mute)
+  - `nativeVideoToGif` (2-pass `fps,scale,palettegen` + `paletteuse` → `ff_gif_encoder`)
+
+---
+
+### Phase 5 — Audio Tool Suite (5 Net-New Tools)
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/audio/AudioToolsActivity.kt`** (+ `activity_audio_tools.xml` & `activity_audio_tools_tv.xml`)
+  - **What:** Unified Audio Editor screen driven by `EXTRA_AUDIO_TOOL_MODE` (`CUT`, `JOIN`, `REMOVE_SILENCE`, `SPEED_PITCH`, `VOICE_CLEANER`) with timeline/waveform preview, ExoPlayer before/after preview, silence threshold (dB) & duration controls, independent speed/pitch sliders, noise reduction strength slider, and background execution via `ToolOperationWorker`.
+- **Native RNNoise Voice Cleaner:**
+  - `app/src/main/cpp/rnnoise/` (BSD-3-Clause C sources) + `app/src/main/cpp/rnnoise_jni.c` (48 kHz frame denoiser paired with FFmpeg `swresample` decode/encode).
+- **Native Audio Filtergraph Operations (`app/src/main/cpp/ffmpeg_jni.c`):**
+  - `nativeCutAudio`, `nativeJoinAudio` (`concat`), `nativeRemoveSilence` (`silenceremove`), `nativeSpeedPitchAudio` (`asetrate` + `aresample` + `atempo`), `nativeDenoiseAudio` (decode → 48 kHz float → RNNoise → re-encode).
+
+---
 
 ## Files to Modify
 
-### `app/src/main/res/layout/activity_media_gallery.xml` — Initial hidden state for mobile storage dropdown
-- **What:** Set `android:visibility="gone"` on `storageSpinnerContainer` (line 220) to prevent initial/rotation flicker when only 1 storage exists.
+### Main Menu Tile Registration (Phase 1)
+1. **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageItem.kt`** (L29–64, L103–113, L120–130)
+   - Add `val isToolsTile: Boolean = false`; include `isToolsTile` in `isHideable` and `!isToolsTile` in `isActualStorage`.
+2. **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TileOrderManager.kt`** (L41–50)
+   - Add `item.isToolsTile` to `isFeatureTile(item)`.
+3. **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageBrowserActivity.kt`** (L623–669, L2846–2875, L3004–3019, L3151–3260, L5557–5636)
+   - Add `"tools_tile"` in `buildAllKnownTiles()`, `loadStorageVolumes()` (gated by `showFeatureTiles`), `showColorPickerForTile()`, `filterForTileIconPicker()`, and launch `ToolsHubActivity` in `onStorageTileClicked()`.
 
-### `app/src/main/res/layout/activity_media_gallery_tv.xml` — Initial hidden state for TV storage dropdown
-- **What:** Set `android:visibility="gone"` on `spinnerStorage` (line 63) to prevent initial/rotation flicker on Android TV when only 1 storage exists.
+### Icon, Toolbar & 4-Browser Synchronization (Phase 1)
+4. **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/IconCustomizationManager.kt`** (L23–98) — add `R.drawable.ic_tools_hub` to `ALL_BUILTIN_ICONS`.
+5. **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/IconCustomizationActivity.kt`** (L625–668) — add `toolbar_tools_hub` icon entry in `buildToolbarIcons()` (Main Menu tile auto-loads from `buildAllKnownTiles()`).
+6. **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/IconPackExportActivity.kt`** (L124–141) — add `toolbar_tools_hub` to toolbar export keys.
+7. **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/ToolbarIconsPreferenceManager.kt`** (L9–95) — add `KEY_TOOLS_HUB` and `ACTION_TOOLS_HUB`.
+8. **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/ToolbarIconsActivity.kt`** (L142–269) — register `KEY_TOOLS_HUB` / `ACTION_TOOLS_HUB` in `getSections()`, `getQuickActionDef()`, and `mapPrefKeyToQuickAction()`.
+9. **`app/src/main/java/za/kilowatch/ultimatefilemanager/ui/FloatingQuickActionBar.kt`** (L151–188, L305–345) — handle `ACTION_TOOLS_HUB` visibility and icon/label resolution.
+10. **All 4 Browsers (Synchronized, Zero Activity Casts in Fragments, Twin Window Safe):**
+    - `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserActivity.kt` (L2943+, L3802+)
+    - `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileBrowserFragment.kt` (L1573+, L2479+) — uses `requireContext()` / `startActivity(...)` directly, no Activity cast.
+    - `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserActivity.kt` (L2855+, L3077+)
+    - `app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserFragment.kt` (L1372+, L1638+) — self-contained with `requireContext()`.
+    - In each browser: add "All Tools / Tools Hub" action in `buildSelectionToolActions` and `handleQuickActionClick` passing currently selected file paths (or opening Tools Hub directly) so users can jump straight from any selected file(s) into the Tools Hub.
 
-### `app/src/main/res/layout/activity_storage_analyzer.xml` — Initial hidden state for mobile drive picker card
-- **What:** Set `android:visibility="gone"` on `cardDrive` (line 103) to prevent initial/rotation flicker when only 1 drive exists.
+### Settings Backup Registration (Phase 1)
+11. **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsBackupManager.kt`** (L301–382, L741–805)
+    - Register `"tools_hub_prefs"` in `getAvailableBackupItems()` and `parseBackupContent()` with `R.string.backup_pref_tools_hub`.
 
-### `app/src/main/res/layout/activity_storage_analyzer_tv.xml` — Initial hidden state & UFMStandard dropdown mode for TV drive spinner
-- **What:** Set `android:visibility="gone"` and `android:spinnerMode="dropdown"` on `spinnerDrive` (line 66) to prevent initial/rotation flicker and conform to `UFMStandard`.
+### Existing Tools Extended (Phase 1)
+12. **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ImageCompressActivity.kt`** (L51–54, L129–170, L413–415) + `activity_image_compress.xml` & `activity_image_compress_tv.xml`
+    - Add `EXTRA_INITIAL_MODE` (`"quality"`, `"exact_size"`, `"resize"`, `"convert"`), add **Target Exact Size** (KB/MB) UI toggle, and integrate `TargetSizeCalculator` binary-search compression + optional auto-downscale fallback.
+13. **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ExifToolsActivity.kt`** (L58–60, L146, L236–261)
+    - Add `EXTRA_INITIAL_TAB` and `EXTRA_CLEAN_PRESET` (`"gps_only"`, `"full"`, `"custom"`) so launching "Remove Location from Photos" opens directly to the Clean tab with GPS-only pre-selected.
+14. **`app/src/main/java/za/kilowatch/ultimatefilemanager/util/PdfConverter.kt`** (L55–269) & **`app/src/main/java/za/kilowatch/ultimatefilemanager/ui/ConvertToPdfDialog.kt`** (L94–156)
+    - Add `convertImagesToPdf(...)`, `lockPdf(...)`, and `unlockPdf(...)` to `PdfConverter.kt`; extend `ConvertToPdfDialog.kt` to accept `image_paths: ArrayList<String>`.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/media/MediaGalleryActivity.kt` — Dynamic storage dropdown visibility & live mount/unmount handling
-- **What:** Wire `StorageSelectorVisibilityHelper`, `StorageVolumeChangeObserver`, and `StorageDropdownUiHelper` into Media Gallery's storage selector lifecycle.
-- **Key details:**
-  - Add `private var storageSpinnerContainer: View? = null`, `private var layoutCategoryChips: View? = null`, `private var storageRefreshJob: Job? = null`, and `private var hasCompletedInitialStorageSetup = false`.
-  - Bind `storageSpinnerContainer = findViewById(R.id.storageSpinnerContainer)` and `layoutCategoryChips = findViewById(R.id.layoutCategoryChips)` in `bindViews()` (around line 321).
-  - Register `StorageVolumeChangeObserver(this) { refreshStorageOptions(isInitialSetup = false) }` via `lifecycle.addObserver(...)` in `onCreate()`.
-  - Override `onResume()` to call `if (hasCompletedInitialStorageSetup) refreshStorageOptions(isInitialSetup = false)`.
-  - Refactor `setupStorageSelector()` (lines 475–555) into `refreshStorageOptions(isInitialSetup: Boolean, onInitialReady: (() -> Unit)? = null)`:
-    - Cancels any prior `storageRefreshJob`, enumerates primary + `StorageManager.storageVolumes` (+ TV USB roots) on `Dispatchers.IO`.
-    - Computes `distinctPhysicalCount = physicalList.size` (before prepending `ALL_STORAGES_KEY` when `physicalList.size > 1`).
-    - Calls `StorageSelectorVisibilityHelper.reconcileSelection(...)` using previous vs. new option IDs and `selectedStorageKey`.
-    - Applies visibility via `StorageDropdownUiHelper.applyDropdownVisibility(container = storageSpinnerContainer ?: spinnerStorage, spinner = spinnerStorage, visible = result.shouldShowDropdown, isTv = isTv, fallbackFocusTarget = btnSelectMode ?: btnSearchToggle)`.
-    - On mobile, updates `layoutCategoryChips` top margin (`8dp` if visible, `0dp` if hidden).
-    - Rebinds `spinnerStorage` adapter only when `isInitialSetup || result.listChanged`, guarding `onItemSelected` with `isSpinnerInitializing = true`.
-    - When `result.selectionChanged` (and not `isInitialSetup`): updates `selectedStorageKey`, exits selection mode, closes any open album if its path is no longer under an available root, and calls `loadMediaForCurrentSelection()` (which automatically cancels in-flight `loadJob` / `drillDownJob`).
-    - When unchanged (`!result.listChanged && !result.selectionChanged`), performs no reload.
+### Native FFmpeg & Build / Manifest / Legal Files
+15. **`app/src/main/cpp/CMakeLists.txt`** (L51–77)
+    - Import and link `libavfilter.so` into `ffmpeg_jni`; add `lame` static library (Phase 1) and `rnnoise` static library (Phase 5) with `-Wl,-z,max-page-size=16384`.
+16. **`app/src/main/cpp/ffmpeg_jni.c`** (L26–31 + new JNI entry points)
+    - Call `av_jni_set_java_vm(vm, NULL)` in `JNI_OnLoad`; add progress/cancel callback support; add native audio/video filtergraph & transcode functions.
+17. **`app/src/main/java/za/kilowatch/ultimatefilemanager/media/FFmpegMediaHelper.kt`** & **`MediaOperationWorker.kt`**
+    - Expose progress/cancel callbacks and new `external fun` signatures cleanly.
+18. **`app/src/main/AndroidManifest.xml`**
+    - Declare `ToolsHubActivity`, `PdfLockUnlockActivity`, `AudioConvertActivity`, `PdfEditSignActivity`, `PdfMergeSplitActivity`, `PdfPageToolsActivity`, `BackgroundRemoverActivity`, `ImageOcrActivity`, `PhotoQrScannerActivity`, `PhotoCollageActivity`, `VideoToolsActivity`, `AudioToolsActivity` (all `android:exported="false"` with standard `configChanges`).
+19. **`gradle/libs.versions.toml`**, **`app/build.gradle.kts`**, **`app/proguard-rules.pro`**
+    - Add new dependencies (see Dependencies section), `licensee` allow-list checks, and surgical R8 keep rules only (audited against AAR consumer rules — zero blanket wildcards).
+20. **Legal & Localization Files:**
+    - `app/src/main/res/values/strings.xml` (all new UI strings + `backup_pref_tools_hub` + `icon_*` strings; run `python -u translate_strings.py verify` at the end of implementation).
+    - `app/src/main/res/values/strings_policy.xml` (and delete any modified existing keys from `app/src/main/res/values-*/strings_policy.xml`), `WEBSITE/UFMTerms.html`, `WEBSITE/UFMPrivacyPolicy.html`, `URL/UFMTerms.html`, `PolicyViewBuilder.kt`, and `res/raw/licenses.json` (auto-updated on Gradle build).
+    - Verified `app/src/foss/res/`, `app/src/tv/res/`, `app/src/google/res/` — no conflicting overrides for Tools Hub layouts/strings.
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageAnalyzerActivity.kt` — Dynamic drive dropdown visibility & live mount/unmount handling
-- **What:** Wire `StorageSelectorVisibilityHelper`, `StorageVolumeChangeObserver`, and `StorageDropdownUiHelper` into Storage Analyzer's drive picker lifecycle.
-- **Key details:**
-  - Add `private var cardDrive: View? = null`, `private var isSpinnerUpdating = false`, `private var driveRefreshJob: Job? = null`, and `private var hasCompletedInitialDriveSetup = false`.
-  - Bind `cardDrive = findViewById(R.id.cardDrive)` in `onCreate()` (around line 169).
-  - Register `StorageVolumeChangeObserver(this) { refreshDriveOptions(isInitialSetup = false) }` via `lifecycle.addObserver(...)` in `onCreate()`.
-  - In `onResume()` (around line 250), call `if (hasCompletedInitialDriveSetup) refreshDriveOptions(isInitialSetup = false)`.
-  - Refactor `setupDrivePicker()` (lines 691–764) into `refreshDriveOptions(isInitialSetup: Boolean)`:
-    - Cancels any prior `driveRefreshJob`, enumerates readable `StorageManager.storageVolumes` + `indexingRepo.isStorageFullyIndexed(storageId)` on `Dispatchers.IO` (fallback to `/storage/emulated/0` if readable).
-    - Calls `StorageSelectorVisibilityHelper.reconcileSelection(...)` keyed by normalized `entry.path.absolutePath`.
-    - Calls `StorageDropdownUiHelper.applyDropdownVisibility(container = cardDrive ?: spinnerDrive, spinner = spinnerDrive, visible = result.shouldShowDropdown, isTv = isTv, fallbackFocusTarget = findViewById(R.id.btnReindex) ?: findViewById(R.id.btnBack))`.
-    - Rebinds `spinnerDrive` adapter only when `isInitialSetup || result.listChanged`, setting `isSpinnerUpdating = true` before `adapter` / `setSelection(...)` and clearing it safely in `onItemSelected` (or via `spinnerDrive.post { isSpinnerUpdating = false }`).
-    - If `isInitialSetup`: sets `selectedDrive` and calls `startAnalysis()`.
-    - If `!isInitialSetup && result.selectionChanged`: cancels in-flight analysis via `viewModel.clearReport()`, updates `selectedDrive`, and calls `startAnalysis()` for the fallback drive (or leaves empty if 0 drives).
-    - If `!isInitialSetup && !result.selectionChanged`: preserves current analysis with zero redundant work.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/EmptyFolderCleanerActivity.kt` — Dynamic drive dropdown visibility & live mount/unmount/SAF handling
-- **What:** Wire `StorageSelectorVisibilityHelper`, `StorageVolumeChangeObserver`, and `StorageDropdownUiHelper` into Empty Folder Cleaner's Drive Mode lifecycle while preserving Folder Mode as always hidden.
-- **Key details:**
-  - Add `private var isSpinnerUpdating = false`, `private var driveRefreshJob: Job? = null`, and `private var hasCompletedInitialDriveSetup = false`.
-  - In `onCreate()` (around line 148), when `isDriveMode`: register `StorageVolumeChangeObserver(this) { refreshDriveOptions(isInitialSetup = false) }` via `lifecycle.addObserver(...)`. Do not register in Folder Mode.
-  - Override `onResume()`: if `isDriveMode && hasCompletedInitialDriveSetup`, call `refreshDriveOptions(isInitialSetup = false)` (catches SAF additions/revocations as well as mount/unmount while backgrounded).
-  - Refactor `setupDrivePicker()` (lines 219–318) into `refreshDriveOptions(isInitialSetup: Boolean)`:
-    - Never touches `layoutDrivePicker` if `!isDriveMode` (keeps Folder Mode hidden per FR-06).
-    - Cancels any prior `driveRefreshJob`, enumerates `StorageManager.storageVolumes` + persisted `SafLocationRepository.getLocations(this)` (with tree permission check) on `Dispatchers.IO`.
-    - If empty, hides `layoutDrivePicker` via `StorageDropdownUiHelper.applyDropdownVisibility(...)`, cancels any running scan if `!isInitialSetup`, and shows existing `empty_cleaner_no_storage` empty state.
-    - Otherwise reconciles via `StorageSelectorVisibilityHelper.reconcileSelection(...)` keyed by normalized `option.path`.
-    - Calls `StorageDropdownUiHelper.applyDropdownVisibility(container = layoutDrivePicker, spinner = spinnerDrive, visible = result.shouldShowDropdown, isTv = isTv, fallbackFocusTarget = btnRescan)`.
-    - Rebinds `spinnerDrive` adapter only when `isInitialSetup || result.listChanged`, guarding `onItemSelected` with `isSpinnerUpdating` so programmatic refreshes do not restart scans.
-    - If `isInitialSetup` and `viewModel.uiState.value is EmptyFolderCleanerViewModel.UiState.Idle`, calls `viewModel.startScan(active.path, active.volumeRootPath, isVolumeRoot = true)` even when the dropdown is hidden.
-    - If `!isInitialSetup && result.selectionChanged`: calls `viewModel.cancelScan()`, updates `selectedVolumeRootPath`, and calls `viewModel.startScan(...)` for the fallback location.
+---
 
 ## Data Model
-- No Room database schema changes, no SharedPreferences changes, and no settings backup changes.
-- In-memory value type only:
-  - `StorageSelectorVisibilityHelper.ReconciliationResult(listChanged: Boolean, selectionChanged: Boolean, nextActiveId: String?, shouldShowDropdown: Boolean)`
+
+```kotlin
+enum class ToolCategory { PDF, IMAGE, VIDEO, AUDIO, UTILITY }
+
+enum class ToolInputMode { NONE, SINGLE_FILE, MULTI_FILE }
+
+data class ToolDefinition(
+    val id: String,
+    val titleRes: Int,
+    val subtitleRes: Int,
+    val keywordsRes: Int,
+    val iconRes: Int,
+    val category: ToolCategory,
+    val inputMode: ToolInputMode,
+    val allowedExtensions: Set<String>,
+    val tvSupported: Boolean = true,
+    val phase: Int = 1
+)
+```
+- **Pure-Kotlin Logic:** `ToolSearchEngine`, `TargetSizeCalculator`, `PdfPageRangeParser`, and `CollageLayoutTemplates` contain zero Android framework or `android.util.Log` imports so they run directly under `./gradlew testMobileGoogleDebugUnitTest`.
+- **SharedPreferences (`tools_hub_prefs`):** Single JSON array key `recent_tool_ids` (max 6 strings), registered in `SettingsBackupManager.kt`.
+
+---
 
 ## Dependencies
-- No new third-party dependencies.
-- Reuses existing AndroidX Lifecycle (`DefaultLifecycleObserver`), Kotlin Coroutines (`lifecycleScope`, `Dispatchers.IO`), and existing `StorageEventReceiver`.
+
+| Dependency | Version | License | Purpose | Flavour Support |
+|---|---|---|---|---|
+| `cz.adaptech.tesseract4android:tesseract4android` | `4.9.0` | Apache-2.0 | Offline OCR (Searchable PDF + Copy Text from Image) | Google, Amazon, FOSS |
+| `com.microsoft.onnxruntime:onnxruntime-android` | `1.32.0` | MIT | Offline Background Removal (`u2netp.onnx`) | Google, Amazon, FOSS |
+| `org.commonmark:commonmark` (+ `commonmark-ext-gfm-tables`) | `0.33.0` | BSD-2-Clause | Markdown → HTML → PDF | Google, Amazon, FOSS |
+| `libmp3lame` (C source in `cpp/lame/`) | `3.100` | LGPL-2.0 | Offline MP3 encoding (`Video to MP3`, `Convert Audio`) | Google, Amazon, FOSS |
+| `rnnoise` (C source in `cpp/rnnoise/`) | latest `master` | BSD-3-Clause | Offline neural Voice Cleaner / Background Noise Remover | Google, Amazon, FOSS |
+| **Already Bundled** | | | | |
+| `com.tom-roush:pdfbox-android` | `2.0.27.0` | Apache-2.0 | PDF Merge, Split, Lock/Unlock, Watermark, Crop, Sign, Extract | All |
+| `com.google.zxing:core` | `3.5.4` | Apache-2.0 | Scan QR / Barcodes in Photos | All |
+| `org.apache.poi:poi` + `poi-scratchpad` | `3.17` | Apache-2.0 | Legacy `.doc` reading for Word → PDF | All |
+| Bundled FFmpeg `libavfilter.so` + `libavcodec.so` | `8.1.2` | LGPL-2.1 | Trim, Join, Crop, Rotate, Mute, Speed, Video→GIF, Audio Cut/Join/Silence/Speed-Pitch | All |
+
+- **R8 & 16 KB Alignment Policy:**
+  - Audit bundled AAR consumer ProGuard rules for `tesseract4android` and `onnxruntime-android` before adding any custom rules; keep only JNI native signatures if not already covered by consumer rules (zero blanket wildcards).
+  - All CMake-built native `.so` libraries (`ffmpeg_jni`, `lame`, `rnnoise`) link with `-Wl,-z,max-page-size=16384`.
+  - Verify `assembleMobileGoogleRelease`, `assembleMobileAmazonRelease`, `assembleMobileFossRelease`, and `assembleTvGoogleRelease` all build cleanly and maintain >80% R8 optimization/obfuscation/shrinking scores.
+
+---
 
 ## Test Plan
-1. **Unit Tests (Plain JUnit 4):**
-   - Run `./gradlew testMobileGoogleDebugUnitTest` covering `StorageSelectorVisibilityHelperTest` for all count/reconciliation transitions (0, 1, 2+, synthetic `"__ALL__"` option, live mount 1→2, live unmount 2→1 of active vs. inactive drive, unchanged refresh).
-2. **Compilation & Multi-Flavour Build Verification:**
-   - Verify compilation across flavours/platforms (`assembleMobileGoogleDebug`, `assembleTvGoogleDebug`, `assembleMobileFossDebug`, `assembleMobileAmazonDebug`) to ensure zero resource/layout/API issues.
-3. **On-Device / Emulator Verification (Mobile & Android TV):**
-   - **FR-01 / FR-02 / FR-03 (1 location):** Open Media Gallery, Storage Analyzer, and Empty Folder Cleaner (Drive Mode) on a device with only Internal Storage → verify dropdown and container are completely hidden (no gap, no flicker on rotation) and each screen automatically loads/analyzes/scans Internal Storage.
-   - **FR-02 / FR-07 (2+ locations):** Connect USB/SD or add SAF location → verify dropdown is visible, switches locations normally, and on Android TV satisfies Focused (yellow / Colorblind Palette + dark text), Selected/Checked (accent surface + 2dp border + white text), and Unfocused (frosted glass + crisp white text) readability.
-   - **FR-04 (Live mount/unmount):** While each screen is open, mount a second volume (or trigger mock USB) → verify dropdown appears immediately preserving current selection; unmount while active (and with dropdown open) → verify popup dismisses cleanly, dropdown hides, TV D-pad focus moves safely to an adjacent header control, in-flight scan/analysis cancels, and screen falls back to Internal Storage.
-   - **FR-05 (Resume refresh):** Background Empty Folder Cleaner, add/revoke a SAF location, return → verify dropdown appears/hides on resume without redundant rescan when unchanged.
-   - **FR-06 (Folder Mode):** Launch Empty Folder Cleaner in Folder Mode with 2+ drives → verify drive picker remains hidden.
+
+### Automated Unit Tests (`./gradlew testMobileGoogleDebugUnitTest`)
+- `ToolSearchEngineTest`: Query matching across titles, categories, and keyword aliases; combined category chip + text query; case-insensitivity; empty-state behavior.
+- `TargetSizeCalculatorTest`: Binary-search quality convergence, unreachable target size detection, and downscale factor calculation.
+- `PdfPageRangeParserTest`: Valid ranges (`1-3, 5, 7-10`), split-every-N, out-of-bounds clamping, duplicate/overlapping ranges, and invalid syntax rejection.
+- `CollageLayoutTemplatesTest`: Normalized grid bounds for 2–9 photos ensuring no overlap and full canvas coverage.
+- `ToolCatalogTest`: Verifies all 36 Issue #98 tools exist, have unique IDs, valid extensions, and no duplicates.
+
+### Build & Flavour Verification
+- `./gradlew assembleMobileGoogleDebug assembleTvGoogleDebug assembleMobileFossDebug assembleMobileAmazonDebug`
+- `python -u translate_strings.py verify` after adding string resources.
+- R8 release build verification (`assembleMobileGoogleRelease`) + `r8-analyzer` check + `llvm-readelf -l` 16 KB alignment verification on new native `.so` binaries.
+
+### Manual & On-Device Verification (Mobile + Android TV)
+- **Tools Hub:** Open from Main Menu tile & from all 4 browsers (Standalone, Tabbed, Twin Window); search by tool name and keywords ("ocr", "mp3", "gps", "qr", "gif"); test category chips and clear search.
+- **Offline Airplane Mode Test:** Enable Airplane Mode and verify OCR (Image + Searchable PDF), Remove Background, Voice Cleaner, PDF, Image, Video, and Audio tools all succeed with zero network calls.
+- **Edge Cases:** Encrypted PDF password prompt (correct & wrong password), video with no audio stream, photo with no QR/text, unreachable exact KB target, cancelling mid-operation (verify temp files deleted), SAF & SMB/network source/destination files.
+- **Android TV D-Pad & Readability:** Verify yellow focus highlight with dark text on every focusable item (search bar, chips, tool tiles, dialog buttons), visible accent-bordered selected state on active category chips when unfocused, readable frosted-glass unfocused buttons with bright white text, and Colorblind Palette compliance.
+
+---
 
 ## Risks & Mitigations
-- **`Spinner.onItemSelected` firing asynchronously after `setSelection`:** Android's `AdapterView` often posts `onItemSelected` on the next layout pass, which can race with a boolean guard cleared synchronously. → Mitigation: Compare the chosen item's ID against the currently active ID (`chosen.id == activeId`) inside `onItemSelected` as the primary no-op guard, in addition to the `isSpinnerUpdating` flag.
-- **Orphaned Spinner popup window on live unmount:** Hiding a `Spinner` (`View.GONE`) while its `DropdownPopup` is open can leave a detached popup or throw `WindowManager.BadTokenException` on some OEMs. → Mitigation: `StorageDropdownUiHelper.dismissSpinnerPopupSafely` defensively dismisses any open popup before setting `View.GONE` and wraps in `runCatching` so it never crashes.
-- **TV D-pad focus loss when hiding a focused Spinner:** If the user has D-pad focus on `spinnerStorage` or `spinnerDrive` when a USB drive is unplugged, setting `View.GONE` without moving focus can drop focus to the root view. → Mitigation: `applyDropdownVisibility` explicitly checks `spinner.hasFocus() || container.hasFocus()` and transfers focus to an adjacent visible header control (`fallbackFocusTarget`) before hiding.
-- **Rapid USB mount/unmount event bursts:** Android often emits `ACTION_MEDIA_EJECT`, `ACTION_MEDIA_UNMOUNTED`, `ACTION_MEDIA_REMOVED`, and `StorageVolumeCallback.onStateChanged` within milliseconds. → Mitigation: 400ms debounce in `StorageVolumeChangeObserver` + cancellation of any prior `refreshJob` ensures only the final settled state is enumerated and applied.
-- **No `CHANGELOG.md` version bump:** Per project rules, a single batched `### Fixed` entry will be added to `CHANGELOG.md` at the end of `/implement` with no version bump.
+- **APK Size Increase from Bundled Models (`eng.traineddata` ~4 MB + `u2netp.onnx` ~4.7 MB + ONNX Runtime + Tesseract native libs):** User explicitly approved bundled offline models with no APK size concern; we still pick compact quantized/fast models (`u2netp.onnx` + `tessdata_fast` `eng.traineddata`) and ABI splits on Play Store to keep per-device download lean.
+- **Large Video / High-Res PDF OOM:** Process PDFs page-by-page recycling each `Bitmap` immediately; stream video/audio through native FFmpeg C buffers rather than loading files into JVM heap.
+- **FFmpeg MediaCodec Hardware Encoder Quirks Across Devices:** Initialize `av_jni_set_java_vm(vm, NULL)` in `JNI_OnLoad` and fall back gracefully to `mpeg4` / Android `MediaCodec` Kotlin pipeline if a device rejects a specific H.264 profile/resolution (e.g., odd crop dimensions — enforce even width/height `w & ~1`).
+- **Scope Size (36 Tools):** Strictly execute in **5 sequential milestones** (Phase 1 → Phase 5), compiling and verifying each phase before advancing so the codebase remains green throughout.
+- **FOSS / Amazon Store Compliance:** Zero GMS/Play Services or proprietary SDKs in any tool; every new dependency is Apache-2.0, MIT, BSD, or LGPL and passes the 7-location Legal/Licensee checklist.

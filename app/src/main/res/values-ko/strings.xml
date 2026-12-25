@@ -22362,6 +22362,714 @@ Android가 시스템 시간 제한 이후 백그라운드 실행을 일시중지
     <string name="folder_icon_state_not_selected">
 선택되지 않음
 </string>
+
+    <!-- Tools Hub & Media/Document Tool Suite (Issue #98) -->
+    <string name="tile_tools_hub">
+도구
+</string>
+    <string name="tile_tools_hub_subtitle">
+PDF, 이미지, 비디오 및 오디오
+</string>
+    <string name="icon_toolbar_tools_hub">Tools Hub</string>
+    <string name="backup_pref_tools_hub">
+도구 허브 최근 기록
+</string>
+
+    <string name="tools_hub_title">
+도구
+</string>
+    <string name="tools_hub_subtitle">
+오프라인 PDF, 이미지, 비디오 및 오디오 제품군
+</string>
+    <string name="tools_hub_search_hint">
+검색 도구(예: OCR, MP3, GIF, QR, 병합…)
+</string>
+    <string name="tools_hub_clear_search">
+검색 지우기
+</string>
+    <string name="tools_hub_no_results">
+\"%1$s\"와 일치하는 도구가 없습니다.
+</string>
+    <string name="tools_hub_section_recent">
+최근 사용됨
+</string>
+    <string name="tools_hub_cat_all">
+모두
+</string>
+    <string name="tools_hub_cat_pdf">
+PDF 도구
+</string>
+    <string name="tools_hub_cat_image">
+이미지 도구
+</string>
+    <string name="tools_hub_cat_video">
+비디오 도구
+</string>
+    <string name="tools_hub_cat_audio">
+오디오 도구
+</string>
+    <string name="tools_hub_cat_utility">
+유용
+</string>
+    <string name="tools_hub_mobile_optimized_badge">
+최고의 터치
+</string>
+
+    <!-- Common Tool UI -->
+    <string name="tool_add_files">
+파일 추가
+</string>
+    <string name="tool_add_file">
+파일 선택
+</string>
+    <string name="tool_change_output_folder">
+출력 폴더 변경
+</string>
+    <string name="tool_output_folder_label">
+출력 폴더
+</string>
+    <string name="tool_output_name_label">
+출력 파일 이름
+</string>
+    <string name="tool_process_btn">
+프로세스
+</string>
+    <string name="tool_cancel_btn">
+취소
+</string>
+    <string name="tool_save_btn">
+구하다
+</string>
+    <string name="tool_copy_btn">
+복사
+</string>
+    <string name="tool_share_btn">Share</string>
+    <string name="tool_open_url_btn">
+링크 열기
+</string>
+    <string name="tool_processing">
+처리 중…
+</string>
+    <string name="tool_processing_pct">
+처리 중… %1$d%%
+</string>
+    <string name="tool_cancelled">
+작업이 취소되었습니다.
+</string>
+    <string name="tool_success_saved">
+%1$s에 저장됨
+</string>
+    <string name="tool_success_count">
+%1$d 파일을 %2$s에 저장했습니다.
+</string>
+    <string name="tool_error_no_files">
+먼저 파일을 하나 이상 추가하세요.
+</string>
+    <string name="tool_error_min_files">
+%1$d개 이상의 파일을 선택하세요.
+</string>
+    <string name="tool_error_invalid_file">
+지원되지 않거나 읽을 수 없는 파일
+</string>
+    <string name="tool_error_low_storage">
+출력을 위한 여유 저장 공간이 부족합니다.
+</string>
+    <string name="tool_error_generic">
+작업 실패: %1$s
+</string>
+    <string name="tool_files_selected_count">
+%1$d 파일이 선택되었습니다.
+</string>
+    <string name="tool_password_prompt_title">
+비밀번호로 보호된 PDF
+</string>
+    <string name="tool_password_prompt_hint">
+PDF 비밀번호를 입력하세요
+</string>
+    <string name="tool_password_wrong">
+잘못된 PDF 비밀번호
+</string>
+
+    <!-- PDF Tools (14) -->
+    <string name="tool_pdf_edit_sign_title">
+PDF 편집, 채우기 및 서명
+</string>
+    <string name="tool_pdf_edit_sign_desc">
+양식 채우기, 텍스트 추가, 서명 그리기 또는 배치
+</string>
+    <string name="tool_pdf_edit_sign_kw">
+pdf 편집 채우기 기호 양식 서명 주석 무승부
+</string>
+
+    <string name="tool_pdf_images_to_pdf_title">
+이미지를 PDF로
+</string>
+    <string name="tool_pdf_images_to_pdf_desc">
+하나 이상의 사진을 하나의 PDF로 결합
+</string>
+    <string name="tool_pdf_images_to_pdf_kw">
+pdf 이미지 사진 jpg png 변환 결합
+</string>
+
+    <string name="tool_pdf_merge_title">
+PDF 병합
+</string>
+    <string name="tool_pdf_merge_desc">
+여러 PDF 문서를 사용자 정의 순서로 결합
+</string>
+    <string name="tool_pdf_merge_kw">
+pdf 병합 조인 결합 연결
+</string>
+
+    <string name="tool_pdf_split_title">
+PDF 분할
+</string>
+    <string name="tool_pdf_split_desc">
+페이지 범위 추출 또는 N 페이지마다 분할
+</string>
+    <string name="tool_pdf_split_kw">
+PDF 분할 추출 페이지 범위 잘라내기
+</string>
+
+    <string name="tool_pdf_lock_unlock_title">
+PDF 잠금 또는 잠금 해제
+</string>
+    <string name="tool_pdf_lock_unlock_desc">
+비밀번호로 PDF를 암호화하거나 보호 기능을 제거하세요.
+</string>
+    <string name="tool_pdf_lock_unlock_kw">
+PDF 잠금 잠금 해제 비밀번호 암호화 해독 보호
+</string>
+
+    <string name="tool_pdf_to_word_title">
+PDF를 Word로(.docx)
+</string>
+    <string name="tool_pdf_to_word_desc">
+PDF 텍스트와 이미지를 편집 가능한 DOCX로 변환
+</string>
+    <string name="tool_pdf_to_word_kw">
+pdf 워드 docx doc 변환 문서
+</string>
+
+    <string name="tool_word_to_pdf_title">
+단어를 PDF로
+</string>
+    <string name="tool_word_to_pdf_desc">
+DOCX 또는 DOC 문서를 PDF로 변환
+</string>
+    <string name="tool_word_to_pdf_kw">
+word docx doc에서 pdf로 문서 변환
+</string>
+
+    <string name="tool_pdf_to_images_title">
+PDF를 이미지로
+</string>
+    <string name="tool_pdf_to_images_desc">
+PDF 페이지를 PNG 또는 JPEG 이미지로 내보내기
+</string>
+    <string name="tool_pdf_to_images_kw">
+pdf를 이미지로 png jpg 렌더링 페이지 내보내기
+</string>
+
+    <string name="tool_pdf_ocr_title">
+검색 가능한 PDF(OCR)
+</string>
+    <string name="tool_pdf_ocr_desc">
+오프라인에서 텍스트를 인식하고 검색 가능한 레이어를 삽입합니다.
+</string>
+    <string name="tool_pdf_ocr_kw">
+PDF OCR 검색 가능 스캔 텍스트 오프라인 인식
+</string>
+
+    <string name="tool_pdf_watermark_title">
+워터마크 PDF
+</string>
+    <string name="tool_pdf_watermark_desc">
+페이지에 사용자 정의 텍스트 또는 이미지 워터마크 스탬프를 찍습니다.
+</string>
+    <string name="tool_pdf_watermark_kw">
+pdf 워터마크 스탬프 텍스트 로고 오버레이
+</string>
+
+    <string name="tool_pdf_crop_title">
+PDF 여백 자르기
+</string>
+    <string name="tool_pdf_crop_desc">
+페이지 여백을 균일하게 또는 가장자리별로 다듬기
+</string>
+    <string name="tool_pdf_crop_kw">
+PDF 자르기 여백 자르기 테두리 공백
+</string>
+
+    <string name="tool_pdf_remove_blank_title">
+빈 페이지 제거
+</string>
+    <string name="tool_pdf_remove_blank_desc">
+빈 PDF 페이지를 자동으로 감지하고 삭제합니다.
+</string>
+    <string name="tool_pdf_remove_blank_kw">
+pdf 공백 제거 빈 흰색 페이지 청소
+</string>
+
+    <string name="tool_pdf_extract_images_title">
+PDF에서 이미지 추출
+</string>
+    <string name="tool_pdf_extract_images_desc">
+PDF 문서에 포함된 모든 사진 저장
+</string>
+    <string name="tool_pdf_extract_images_kw">
+pdf 추출 이미지 사진 내보내기
+</string>
+
+    <string name="tool_markdown_to_pdf_title">
+PDF로 마크다운
+</string>
+    <string name="tool_markdown_to_pdf_desc">
+표와 제목이 포함된 .md 파일을 PDF로 렌더링
+</string>
+    <string name="tool_markdown_to_pdf_kw">
+마크다운 MD를 PDF로 변환 렌더링
+</string>
+
+    <!-- Image Tools (8) -->
+    <string name="tool_img_exact_size_title">
+정확한 크기로 압축
+</string>
+    <string name="tool_img_exact_size_desc">
+이미지를 대상 KB 또는 MB 파일 크기로 압축
+</string>
+    <string name="tool_img_exact_size_kw">
+이미지 압축 정확한 크기 kb mb 축소 축소
+</string>
+
+    <string name="tool_img_resize_title">
+이미지 크기 조정
+</string>
+    <string name="tool_img_resize_desc">
+정확한 픽셀 크기로 이미지 크기 조정
+</string>
+    <string name="tool_img_resize_kw">
+이미지 크기 조정 눈금 너비 높이 픽셀 치수
+</string>
+
+    <string name="tool_img_remove_bg_title">
+배경 제거
+</string>
+    <string name="tool_img_remove_bg_desc">
+투명한 PNG 또는 단색으로 오프라인 AI 컷아웃
+</string>
+    <string name="tool_img_remove_bg_kw">
+이미지 제거 배경 컷아웃 투명 png ai
+</string>
+
+    <string name="tool_img_convert_title">
+이미지 형식 변환
+</string>
+    <string name="tool_img_convert_desc">
+JPEG, PNG 및 WebP 형식 간 변환
+</string>
+    <string name="tool_img_convert_kw">
+이미지 변환 형식 jpg jpeg png webp
+</string>
+
+    <string name="tool_img_ocr_title">
+이미지에서 텍스트 복사
+</string>
+    <string name="tool_img_ocr_desc">
+OCR을 사용하여 오프라인 사진에서 텍스트 추출
+</string>
+    <string name="tool_img_ocr_kw">
+이미지 ocr 복사 텍스트 스캔 읽기 사진
+</string>
+
+    <string name="tool_img_qr_scan_title">
+사진 속 QR 코드 스캔
+</string>
+    <string name="tool_img_qr_scan_desc">
+저장된 이미지에서 QR 및 바코드 디코딩
+</string>
+    <string name="tool_img_qr_scan_kw">
+이미지 qr 코드 바코드 스캔 디코드 사진
+</string>
+
+    <string name="tool_img_collage_title">
+사진 콜라주
+</string>
+    <string name="tool_img_collage_desc">
+2~9장의 사진을 사용자 정의 가능한 그리드 레이아웃으로 정렬
+</string>
+    <string name="tool_img_collage_kw">
+이미지 사진 콜라주 그리드 레이아웃 결합 틀
+</string>
+
+    <string name="tool_img_remove_location_title">
+사진에서 위치 제거
+</string>
+    <string name="tool_img_remove_location_desc">
+GPS 좌표 및 EXIF ​​개인 정보 메타데이터 제거
+</string>
+    <string name="tool_img_remove_location_kw">
+이미지 EXIF ​​GPS 위치 개인 정보 보호 스크럽 메타데이터 스트립
+</string>
+
+    <!-- Video Tools (7) -->
+    <string name="tool_vid_trim_title">
+비디오 다듬기
+</string>
+    <string name="tool_vid_trim_desc">
+시작 및 종료 타임스탬프를 깔끔하게 잘라냅니다.
+</string>
+    <string name="tool_vid_trim_kw">
+비디오 다듬기 자르기 클립 시작 끝 줄이기
+</string>
+
+    <string name="tool_vid_join_title">
+비디오 가입
+</string>
+    <string name="tool_vid_join_desc">
+여러 비디오 클립을 하나의 파일로 병합
+</string>
+    <string name="tool_vid_join_kw">
+비디오 결합 병합 연결 클립 결합
+</string>
+
+    <string name="tool_vid_crop_title">
+비디오 자르기
+</string>
+    <string name="tool_vid_crop_desc">
+비디오 프레임 자르기 또는 사전 설정된 화면비 적용
+</string>
+    <string name="tool_vid_crop_kw">
+비디오 자르기 프레임 종횡비 16:9 9:16 1:1
+</string>
+
+    <string name="tool_vid_rotate_title">
+비디오 회전
+</string>
+    <string name="tool_vid_rotate_desc">
+90°, 180°, 270° 회전 또는 비디오 뒤집기
+</string>
+    <string name="tool_vid_rotate_kw">
+비디오 회전 뒤집기 거울 방향 회전
+</string>
+
+    <string name="tool_vid_remove_audio_title">
+비디오에서 사운드 제거
+</string>
+    <string name="tool_vid_remove_audio_desc">
+오디오 트랙을 무손실 제거하여 비디오 음소거
+</string>
+    <string name="tool_vid_remove_audio_kw">
+비디오 사운드 제거 오디오 음소거 무음 스트립
+</string>
+
+    <string name="tool_vid_speed_title">
+비디오 속도 변경
+</string>
+    <string name="tool_vid_speed_desc">
+재생 속도를 높이거나 낮춥니다(0.25배 – 4배)
+</string>
+    <string name="tool_vid_speed_kw">
+비디오 속도 슬로우 모션 빠른 타임랩스 템포
+</string>
+
+    <string name="tool_vid_to_gif_title">
+비디오를 GIF로
+</string>
+    <string name="tool_vid_to_gif_desc">
+비디오 클립을 고품질 애니메이션 GIF로 변환
+</string>
+    <string name="tool_vid_to_gif_kw">
+비디오를 gif 애니메이션 클립으로 fps로 변환
+</string>
+
+    <!-- Audio Tools (7) -->
+    <string name="tool_aud_video_to_mp3_title">
+비디오를 MP3로
+</string>
+    <string name="tool_aud_video_to_mp3_desc">
+비디오에서 오디오를 MP3로 직접 추출
+</string>
+    <string name="tool_aud_video_to_mp3_kw">
+오디오 비디오를 mp3로 사운드 음악 추출
+</string>
+
+    <string name="tool_aud_cut_title">
+오디오 자르기
+</string>
+    <string name="tool_aud_cut_desc">
+정확한 시작 및 종료 시간에 맞게 오디오 트랙 다듬기
+</string>
+    <string name="tool_aud_cut_kw">
+오디오 컷 트림 클립 벨소리 단축
+</string>
+
+    <string name="tool_aud_convert_title">
+오디오 변환
+</string>
+    <string name="tool_aud_convert_desc">
+MP3, AAC/M4A, WAV, FLAC 및 OGG 간 변환
+</string>
+    <string name="tool_aud_convert_kw">
+오디오 변환 형식 mp3 m4a aac wav flac ogg opus
+</string>
+
+    <string name="tool_aud_join_title">
+오디오 참여
+</string>
+    <string name="tool_aud_join_desc">
+여러 오디오 트랙을 하나의 파일로 병합
+</string>
+    <string name="tool_aud_join_kw">
+오디오 결합 병합 연결 트랙 결합
+</string>
+
+    <string name="tool_aud_remove_silence_title">
+침묵 제거
+</string>
+    <string name="tool_aud_remove_silence_desc">
+녹음에서 조용한 공백을 자동으로 제거
+</string>
+    <string name="tool_aud_remove_silence_kw">
+오디오 무음 제거 트림 일시중지 죽은 공기
+</string>
+
+    <string name="tool_aud_speed_pitch_title">
+속도 및 피치
+</string>
+    <string name="tool_aud_speed_pitch_desc">
+오디오 템포와 피치를 독립적으로 조정
+</string>
+    <string name="tool_aud_speed_pitch_kw">
+오디오 속도 피치 템포 반음 이동
+</string>
+
+    <string name="tool_aud_voice_cleaner_title">
+음성 청소기 및 소음 제거기
+</string>
+    <string name="tool_aud_voice_cleaner_desc">
+신경 AI를 사용하여 오프라인에서 배경 소음을 억제합니다.
+</string>
+    <string name="tool_aud_voice_cleaner_kw">
+오디오 음성 클리너 배경 소음 제거기 denoise ai rnnoise
+</string>
+
+    <!-- Existing Utilities surfaced in Tools Hub -->
+    <string name="tool_util_scanner_title">
+문서 스캐너
+</string>
+    <string name="tool_util_scanner_desc">
+카메라를 사용하여 실제 페이지를 PDF로 스캔하세요.
+</string>
+    <string name="tool_util_scanner_kw">
+스캔 문서 카메라 PDF 영수증
+</string>
+
+    <string name="tool_util_gif_creator_title">
+GIF 생성기(사진)
+</string>
+    <string name="tool_util_gif_creator_desc">
+여러 장의 사진을 반복되는 GIF로 애니메이션화
+</string>
+    <string name="tool_util_gif_creator_kw">
+gif 사진 슬라이드쇼 애니메이션
+</string>
+
+    <string name="tool_util_analyzer_title">
+스토리지 분석기
+</string>
+    <string name="tool_util_analyzer_desc">
+대용량 폴더 및 디스크 사용량 검사
+</string>
+    <string name="tool_util_analyzer_kw">
+스토리지 분석기 공간 디스크 정리
+</string>
+
+    <string name="tool_util_vault_title">
+암호화된 금고
+</string>
+    <string name="tool_util_vault_desc">
+강력한 암호화로 개인 파일 저장
+</string>
+    <string name="tool_util_vault_kw">
+금고 암호화 개인 보안 숨기기
+</string>
+
+    <!-- Tool-Specific Labels -->
+    <string name="compress_mode_quality">
+품질 %
+</string>
+    <string name="compress_mode_exact_size">
+목표 정확한 크기
+</string>
+    <string name="compress_target_size_hint">
+대상 크기(예: 100)
+</string>
+    <string name="compress_unit_kb">KB</string>
+    <string name="compress_unit_mb">MB</string>
+    <string name="compress_exact_size_png_note">
+PNG는 무손실입니다. 출력은 정확한 목표 크기를 충족하기 위해 JPEG로 인코딩됩니다.
+</string>
+    <string name="compress_exact_size_unreachable">
+최소 품질이 목표를 초과했습니다. 이미지에 맞게 자동 크기가 조정됩니다.
+</string>
+
+    <string name="pdf_lock_mode">
+잠금(비밀번호 추가)
+</string>
+    <string name="pdf_unlock_mode">
+잠금 해제(비밀번호 제거)
+</string>
+    <string name="pdf_password_hint">
+비밀번호
+</string>
+    <string name="pdf_password_confirm_hint">
+비밀번호 확인
+</string>
+    <string name="pdf_no_blank_pages">
+빈 페이지가 감지되지 않았습니다.
+</string>
+    <string name="pdf_no_images_found">
+이 PDF에 포함된 이미지가 없습니다.
+</string>
+    <string name="pdf_blank_pages_found">
+%1$d 빈 페이지가 감지되었습니다.
+</string>
+    <string name="pdf_range_hint">
+페이지 범위(예: 1-3, 5, 7-10)
+</string>
+    <string name="pdf_split_every_hint">
+N 페이지마다 분할(예: 2)
+</string>
+    <string name="pdf_watermark_text_hint">
+워터마크 텍스트(예: 기밀)
+</string>
+    <string name="pdf_crop_margin_hint">
+여백 삽입 포인트(예: 36)
+</string>
+    <string name="pdf_sign_clear">
+서명 지우기
+</string>
+    <string name="pdf_sign_add_text">
+텍스트 추가
+</string>
+    <string name="pdf_sign_place_sig">
+서명 장소
+</string>
+
+    <string name="ocr_no_text_detected">
+이 이미지에서는 텍스트가 감지되지 않습니다.
+</string>
+    <string name="ocr_copied_clipboard">
+추출된 텍스트가 클립보드에 복사되었습니다.
+</string>
+    <string name="qr_no_code_detected">
+이 사진에는 QR 코드나 바코드가 없습니다.
+</string>
+    <string name="qr_codes_found">
+%1$d 코드를 찾았습니다.
+</string>
+    <string name="bg_remove_transparent">
+투명 PNG
+</string>
+    <string name="bg_remove_white">
+흰색 배경
+</string>
+    <string name="bg_remove_black">
+검정색 배경
+</string>
+    <string name="collage_spacing_label">
+간격
+</string>
+    <string name="collage_radius_label">
+코너 반경
+</string>
+
+    <string name="media_start_sec_hint">
+시작(초)
+</string>
+    <string name="media_end_sec_hint">
+종료(초)
+</string>
+    <string name="media_speed_label">
+속도: %1$.2fx
+</string>
+    <string name="media_pitch_label">
+피치: %1$+d 반음
+</string>
+    <string name="media_silence_db_label">
+무음 임계값: %1$ddB
+</string>
+    <string name="media_silence_dur_label">
+최소 침묵: %1$.1f초
+</string>
+    <string name="media_noise_strength_label">
+잡음 제거 강도: %1$d%%
+</string>
+    <string name="media_gif_fps_label">
+GIF FPS: %1$d
+</string>
+    <string name="media_gif_width_label">
+GIF 너비: %1$d픽셀
+</string>
+    <string name="media_mute_audio_opt">
+오디오 음소거
+</string>
+    <string name="media_no_audio_stream">
+이 동영상에는 오디오 트랙이 없습니다.
+</string>
+    <string name="collage_cycle_layout">
+스위치 레이아웃
+</string>
+    <string name="vid_crop_square">
+1:1 정사각형
+</string>
+    <string name="vid_crop_16_9">
+16:9 와이드
+</string>
+    <string name="vid_crop_9_16">
+9:16 수직
+</string>
+    <string name="vid_crop_4_3">
+4:3 클래식
+</string>
+    <string name="vid_rot_90">
+90° 시계방향
+</string>
+    <string name="vid_rot_180">180°</string>
+    <string name="vid_rot_270">
+270° CCW
+</string>
+    <string name="vid_rot_flip">
+수평 뒤집기
+</string>
+    <string name="vid_speed_05">
+0.5× 느림
+</string>
+    <string name="vid_speed_15">
+1.5배 빠름
+</string>
+    <string name="vid_speed_20">
+2.0× 빠름
+</string>
+    <string name="vid_speed_40">
+4.0× 타임랩스
+</string>
+    <string name="vid_gif_preset_1">
+10FPS • 480px
+</string>
+    <string name="vid_gif_preset_2">
+15FPS • 480px
+</string>
+    <string name="vid_gif_preset_3">
+10FPS • 320px
+</string>
+    <string name="vid_gif_preset_4">
+20FPS • 640px
+</string>
+    <string name="pdf_watermark_default">
+비밀의
+</string>
 </resources>
 
 

@@ -671,6 +671,21 @@ Ktor (io.ktor) — облегченная веб-инфраструктура, �
 PDFBox-Android (com.tom-roush:pdfbox-android) — библиотека для рендеринга и просмотра PDF-документов в исходном виде. (Апач-2.0)
 </item>
         <item>
+Tesseract4Android 4.9.0 (cz.adaptech.tesseract4android) — автономный механизм оптического распознавания символов на устройстве для поиска PDF-файлов и извлечения текста изображений. (Апач-2.0)
+</item>
+        <item>
+ONNX Runtime Android 1.20.0 (com.microsoft.onnxruntime) и U2-Net-P — автономный нейронный вывод на устройстве для удаления фона изображения. (МИТ/Апач-2.0)
+</item>
+        <item>
+CommonMark 0.24.0 (org.commonmark) — анализатор Markdown для автономного преобразования Markdown в PDF. (пункт BSD-2)
+</item>
+        <item>
+LAME 3.100 (libmp3lame) — автономная библиотека кодирования аудио MP3. (LGPL-2.0)
+</item>
+        <item>
+RNNoise (xiph/rnnoise) — автономная библиотека шумоподавления нейронной речи для Voice Cleaner. (пункт BSD-3)
+</item>
+        <item>
 ExoPlayer/Media3 (androidx.media3) — продвинутый медиаплеер для надежного воспроизведения видео и аудио. (Апач-2.0)
 </item>
         <item>

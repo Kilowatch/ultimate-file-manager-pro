@@ -671,6 +671,21 @@ Ktor (io.ktor) — estrutura web leve usada para alimentar o servidor de arquivo
 PDFBox-Android (com.tom-roush:pdfbox-android) — biblioteca para renderizar e visualizar documentos PDF nativamente. (Apache-2.0)
 </item>
         <item>
+Tesseract4Android 4.9.0 (cz.adaptech.tesseract4android) — mecanismo de OCR off-line no dispositivo para PDFs pesquisáveis ​​e extração de texto de imagem. (Apache-2.0)
+</item>
+        <item>
+ONNX Runtime Android 1.20.0 (com.microsoft.onnxruntime) e U2-Net-P — inferência neural offline no dispositivo para remoção de fundo de imagem. (MIT/Apache-2.0)
+</item>
+        <item>
+CommonMark 0.24.0 (org.commonmark) — Analisador Markdown para conversão offline de Markdown para PDF. (BSD-2-Cláusula)
+</item>
+        <item>
+LAME 3.100 (libmp3lame) — biblioteca de codificação de áudio MP3 offline. (LGPL-2.0)
+</item>
+        <item>
+RNNoise (xiph/rnnoise) — biblioteca offline de eliminação de ruído de fala neural para Voice Cleaner. (BSD-3-Cláusula)
+</item>
+        <item>
 ExoPlayer / Media3 (androidx.media3) — reprodutor de mídia avançado para reprodução robusta de vídeo e áudio. (Apache-2.0)
 </item>
         <item>
@@ -695,7 +710,7 @@ gifencoder (com.squareup:gifencoder) — biblioteca de codificação Java GIF pu
 AndroidX ExifInterface (androidx.exifinterface:exifinterface) — biblioteca para leitura, gravação e remoção de metadados EXIF ​​e GPS em formatos de imagem JPEG, PNG, WebP, HEIF e DNG. (Apache-2.0)
 </item>
         <item>
-AndroidX HeifWriter (androidx.heifwriter:heifwriter) — biblioteca para codificação de imagens editadas para o formato HEIF/HEIC em dispositivos Android 9+ compatíveis. (Apache-2.0)
+AndroidX HeifWriter (androidx.heifwriter:heifwriter) — biblioteca para codificação de imagens editadas no formato HEIF/HEIC em dispositivos Android 9+ compatíveis. (Apache-2.0)
 </item>
         <item>
 SDK da Amazon Appstore — processa compras opcionais de gorjetas no aplicativo em dispositivos Amazon. (Proprietário)

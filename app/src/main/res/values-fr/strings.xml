@@ -22338,6 +22338,714 @@ Choisi
     <string name="folder_icon_state_not_selected">
 Non sélectionné
 </string>
+
+    <!-- Tools Hub & Media/Document Tool Suite (Issue #98) -->
+    <string name="tile_tools_hub">
+Outils
+</string>
+    <string name="tile_tools_hub_subtitle">
+PDF, image, vidéo et audio
+</string>
+    <string name="icon_toolbar_tools_hub">Tools Hub</string>
+    <string name="backup_pref_tools_hub">
+Historique récent du Centre d\'outils
+</string>
+
+    <string name="tools_hub_title">
+Outils
+</string>
+    <string name="tools_hub_subtitle">
+Suite PDF, images, vidéo et audio hors ligne
+</string>
+    <string name="tools_hub_search_hint">
+Outils de recherche (par exemple OCR, MP3, GIF, QR, fusion…)
+</string>
+    <string name="tools_hub_clear_search">
+Effacer la recherche
+</string>
+    <string name="tools_hub_no_results">
+Aucun outil ne correspond à \"%1$s\"
+</string>
+    <string name="tools_hub_section_recent">
+Récemment utilisé
+</string>
+    <string name="tools_hub_cat_all">
+Tous
+</string>
+    <string name="tools_hub_cat_pdf">
+Outils PDF
+</string>
+    <string name="tools_hub_cat_image">
+Outils d\'images
+</string>
+    <string name="tools_hub_cat_video">
+Outils vidéo
+</string>
+    <string name="tools_hub_cat_audio">
+Outils audio
+</string>
+    <string name="tools_hub_cat_utility">
+Utilitaires
+</string>
+    <string name="tools_hub_mobile_optimized_badge">
+Meilleur au toucher
+</string>
+
+    <!-- Common Tool UI -->
+    <string name="tool_add_files">
+Ajouter des fichiers
+</string>
+    <string name="tool_add_file">
+Choisir un fichier
+</string>
+    <string name="tool_change_output_folder">
+Changer le dossier de sortie
+</string>
+    <string name="tool_output_folder_label">
+Dossier de sortie
+</string>
+    <string name="tool_output_name_label">
+Nom du fichier de sortie
+</string>
+    <string name="tool_process_btn">
+Processus
+</string>
+    <string name="tool_cancel_btn">
+Annuler
+</string>
+    <string name="tool_save_btn">
+Sauvegarder
+</string>
+    <string name="tool_copy_btn">
+Copie
+</string>
+    <string name="tool_share_btn">Share</string>
+    <string name="tool_open_url_btn">
+Ouvrir le lien
+</string>
+    <string name="tool_processing">
+Traitement…
+</string>
+    <string name="tool_processing_pct">
+Traitement en cours… %1$d%%
+</string>
+    <string name="tool_cancelled">
+Opération annulée
+</string>
+    <string name="tool_success_saved">
+Enregistré dans %1$s
+</string>
+    <string name="tool_success_count">
+%1$d fichiers enregistrés dans %2$s
+</string>
+    <string name="tool_error_no_files">
+Veuillez d\'abord ajouter au moins un fichier
+</string>
+    <string name="tool_error_min_files">
+Veuillez sélectionner au moins %1$d fichiers
+</string>
+    <string name="tool_error_invalid_file">
+Fichier non pris en charge ou illisible
+</string>
+    <string name="tool_error_low_storage">
+Pas assez d\'espace de stockage libre pour la sortie
+</string>
+    <string name="tool_error_generic">
+Échec de l\'opération : %1$s
+</string>
+    <string name="tool_files_selected_count">
+%1$d fichier(s) sélectionné(s)
+</string>
+    <string name="tool_password_prompt_title">
+PDF protégé par mot de passe
+</string>
+    <string name="tool_password_prompt_hint">
+Entrez le mot de passe PDF
+</string>
+    <string name="tool_password_wrong">
+Mot de passe PDF incorrect
+</string>
+
+    <!-- PDF Tools (14) -->
+    <string name="tool_pdf_edit_sign_title">
+Modifier, remplir et signer un PDF
+</string>
+    <string name="tool_pdf_edit_sign_desc">
+Remplissez des formulaires, ajoutez du texte et dessinez ou placez des signatures
+</string>
+    <string name="tool_pdf_edit_sign_kw">
+pdf modifier remplir signer formulaire signature annoter dessiner
+</string>
+
+    <string name="tool_pdf_images_to_pdf_title">
+Images en PDF
+</string>
+    <string name="tool_pdf_images_to_pdf_desc">
+Combinez une ou plusieurs photos en un seul PDF
+</string>
+    <string name="tool_pdf_images_to_pdf_kw">
+pdf images photos jpg png convertir combiner
+</string>
+
+    <string name="tool_pdf_merge_title">
+Fusionner des PDF
+</string>
+    <string name="tool_pdf_merge_desc">
+Combinez plusieurs documents PDF dans un ordre personnalisé
+</string>
+    <string name="tool_pdf_merge_kw">
+pdf fusionner rejoindre combiner concat
+</string>
+
+    <string name="tool_pdf_split_title">
+Fractionner un PDF
+</string>
+    <string name="tool_pdf_split_desc">
+Extraire des plages de pages ou diviser toutes les N pages
+</string>
+    <string name="tool_pdf_split_kw">
+pdf fractionné extrait pages gamme coupée
+</string>
+
+    <string name="tool_pdf_lock_unlock_title">
+Verrouiller ou déverrouiller un PDF
+</string>
+    <string name="tool_pdf_lock_unlock_desc">
+Crypter un PDF avec un mot de passe ou supprimer la protection
+</string>
+    <string name="tool_pdf_lock_unlock_kw">
+pdf verrouiller déverrouiller mot de passe chiffrer décrypter protéger
+</string>
+
+    <string name="tool_pdf_to_word_title">
+PDF vers Word (.docx)
+</string>
+    <string name="tool_pdf_to_word_desc">
+Convertissez le texte et les images PDF en un DOCX modifiable
+</string>
+    <string name="tool_pdf_to_word_kw">
+pdf word docx doc convertir document
+</string>
+
+    <string name="tool_word_to_pdf_title">
+Mot en PDF
+</string>
+    <string name="tool_word_to_pdf_desc">
+Convertir des documents DOCX ou DOC en PDF
+</string>
+    <string name="tool_word_to_pdf_kw">
+word docx doc en pdf convertir un document
+</string>
+
+    <string name="tool_pdf_to_images_title">
+PDF en images
+</string>
+    <string name="tool_pdf_to_images_desc">
+Exporter des pages PDF sous forme d\'images PNG ou JPEG
+</string>
+    <string name="tool_pdf_to_images_kw">
+pdf en images png jpg exporter des pages de rendu
+</string>
+
+    <string name="tool_pdf_ocr_title">
+PDF consultable (OCR)
+</string>
+    <string name="tool_pdf_ocr_desc">
+Reconnaître le texte hors ligne et intégrer un calque consultable
+</string>
+    <string name="tool_pdf_ocr_kw">
+pdf ocr recherche texte de numérisation reconnaître hors ligne
+</string>
+
+    <string name="tool_pdf_watermark_title">
+Filigrane PDF
+</string>
+    <string name="tool_pdf_watermark_desc">
+Tamponnez des filigranes de texte ou d\'image personnalisés sur les pages
+</string>
+    <string name="tool_pdf_watermark_kw">
+superposition de logo de texte de timbre en filigrane pdf
+</string>
+
+    <string name="tool_pdf_crop_title">
+Recadrer les marges du PDF
+</string>
+    <string name="tool_pdf_crop_desc">
+Couper les marges de la page uniformément ou par bord
+</string>
+    <string name="tool_pdf_crop_kw">
+marges de recadrage pdf couper les espaces de la bordure
+</string>
+
+    <string name="tool_pdf_remove_blank_title">
+Supprimer les pages vierges
+</string>
+    <string name="tool_pdf_remove_blank_desc">
+Détecter et supprimer automatiquement les pages PDF vides
+</string>
+    <string name="tool_pdf_remove_blank_kw">
+pdf supprimer vide vider les pages blanches nettoyer
+</string>
+
+    <string name="tool_pdf_extract_images_title">
+Extraire des images d\'un PDF
+</string>
+    <string name="tool_pdf_extract_images_desc">
+Enregistrez toutes les photos intégrées à partir d\'un document PDF
+</string>
+    <string name="tool_pdf_extract_images_kw">
+pdf extraire des images photos exporter
+</string>
+
+    <string name="tool_markdown_to_pdf_title">
+Démarquage au format PDF
+</string>
+    <string name="tool_markdown_to_pdf_desc">
+Restituer les fichiers .md avec tableaux et titres au format PDF
+</string>
+    <string name="tool_markdown_to_pdf_kw">
+markdown md en pdf convertir le rendu
+</string>
+
+    <!-- Image Tools (8) -->
+    <string name="tool_img_exact_size_title">
+Compresser à la taille exacte
+</string>
+    <string name="tool_img_exact_size_desc">
+Compresser les images à une taille de fichier cible en Ko ou Mo
+</string>
+    <string name="tool_img_exact_size_kw">
+image compresser taille exacte ko mo rétrécir réduire
+</string>
+
+    <string name="tool_img_resize_title">
+Redimensionner l\'image
+</string>
+    <string name="tool_img_resize_desc">
+Redimensionner les images aux dimensions exactes en pixels
+</string>
+    <string name="tool_img_resize_kw">
+image redimensionner échelle largeur hauteur pixels dimensions
+</string>
+
+    <string name="tool_img_remove_bg_title">
+Supprimer l\'arrière-plan
+</string>
+    <string name="tool_img_remove_bg_desc">
+Découpe AI hors ligne en PNG transparent ou couleur unie
+</string>
+    <string name="tool_img_remove_bg_kw">
+image supprimer arrière-plan découpe transparent png ai
+</string>
+
+    <string name="tool_img_convert_title">
+Convertir le format d\'image
+</string>
+    <string name="tool_img_convert_desc">
+Convertir entre les formats JPEG, PNG et WebP
+</string>
+    <string name="tool_img_convert_kw">
+format de conversion d\'image jpg jpeg png webp
+</string>
+
+    <string name="tool_img_ocr_title">
+Copier le texte de l\'image
+</string>
+    <string name="tool_img_ocr_desc">
+Extraire le texte des photos hors ligne avec OCR
+</string>
+    <string name="tool_img_ocr_kw">
+image ocr copier texte analyser lire photo
+</string>
+
+    <string name="tool_img_qr_scan_title">
+Scanner les codes QR dans les photos
+</string>
+    <string name="tool_img_qr_scan_desc">
+Décodez les QR et les codes-barres des images enregistrées
+</string>
+    <string name="tool_img_qr_scan_kw">
+image code qr scan de code à barres décoder photo
+</string>
+
+    <string name="tool_img_collage_title">
+Collage de photos
+</string>
+    <string name="tool_img_collage_desc">
+Disposez 2 à 9 photos dans des dispositions de grille personnalisables
+</string>
+    <string name="tool_img_collage_kw">
+image photo collage grille disposition combiner cadre
+</string>
+
+    <string name="tool_img_remove_location_title">
+Supprimer l\'emplacement des photos
+</string>
+    <string name="tool_img_remove_location_desc">
+Supprimez les coordonnées GPS et les métadonnées de confidentialité EXIF
+</string>
+    <string name="tool_img_remove_location_kw">
+image exif localisation gps confidentialité gommage bande de métadonnées
+</string>
+
+    <!-- Video Tools (7) -->
+    <string name="tool_vid_trim_title">
+Découper la vidéo
+</string>
+    <string name="tool_vid_trim_desc">
+Coupez proprement les horodatages de début et de fin
+</string>
+    <string name="tool_vid_trim_kw">
+vidéo couper couper clip début fin raccourcir
+</string>
+
+    <string name="tool_vid_join_title">
+Rejoindre des vidéos
+</string>
+    <string name="tool_vid_join_desc">
+Fusionner plusieurs clips vidéo en un seul fichier
+</string>
+    <string name="tool_vid_join_kw">
+vidéo joindre fusionner concat combiner clips
+</string>
+
+    <string name="tool_vid_crop_title">
+Recadrer la vidéo
+</string>
+    <string name="tool_vid_crop_desc">
+Recadrer l\'image vidéo ou appliquer des proportions prédéfinies
+</string>
+    <string name="tool_vid_crop_kw">
+format d\'image de recadrage vidéo 16:9 9:16 1:1
+</string>
+
+    <string name="tool_vid_rotate_title">
+Faire pivoter la vidéo
+</string>
+    <string name="tool_vid_rotate_desc">
+Faites pivoter la vidéo à 90°, 180°, 270° ou retournez-la
+</string>
+    <string name="tool_vid_rotate_kw">
+vidéo tourner retourner miroir orientation tourner
+</string>
+
+    <string name="tool_vid_remove_audio_title">
+Supprimer le son de la vidéo
+</string>
+    <string name="tool_vid_remove_audio_desc">
+Supprimez les pistes audio sans perte pour couper la vidéo
+</string>
+    <string name="tool_vid_remove_audio_kw">
+vidéo supprimer le son l\'audio couper le son bande silencieuse
+</string>
+
+    <string name="tool_vid_speed_title">
+Changer la vitesse de la vidéo
+</string>
+    <string name="tool_vid_speed_desc">
+Accélérer ou ralentir la lecture (0,25× – 4×)
+</string>
+    <string name="tool_vid_speed_kw">
+vitesse de la vidéo ralenti rapide timelapse tempo
+</string>
+
+    <string name="tool_vid_to_gif_title">
+Vidéo en GIF
+</string>
+    <string name="tool_vid_to_gif_desc">
+Convertir un clip vidéo en GIF animé de haute qualité
+</string>
+    <string name="tool_vid_to_gif_kw">
+vidéo en gif clip animé convertir fps
+</string>
+
+    <!-- Audio Tools (7) -->
+    <string name="tool_aud_video_to_mp3_title">
+Vidéo en MP3
+</string>
+    <string name="tool_aud_video_to_mp3_desc">
+Extraire l\'audio de la vidéo directement au format MP3
+</string>
+    <string name="tool_aud_video_to_mp3_kw">
+audio vidéo en mp3 extraire le son de la musique
+</string>
+
+    <string name="tool_aud_cut_title">
+Couper l\'audio
+</string>
+    <string name="tool_aud_cut_desc">
+Découpez les pistes audio pour obtenir des heures de début et de fin exactes
+</string>
+    <string name="tool_aud_cut_kw">
+audio couper couper clip sonnerie raccourcir
+</string>
+
+    <string name="tool_aud_convert_title">
+Convertir l\'audio
+</string>
+    <string name="tool_aud_convert_desc">
+Convertir entre MP3, AAC/M4A, WAV, FLAC et OGG
+</string>
+    <string name="tool_aud_convert_kw">
+format de conversion audio mp3 m4a aac wav flac ogg opus
+</string>
+
+    <string name="tool_aud_join_title">
+Rejoindre l\'audio
+</string>
+    <string name="tool_aud_join_desc">
+Fusionner plusieurs pistes audio en un seul fichier
+</string>
+    <string name="tool_aud_join_kw">
+jointure audio fusionner concat combiner des pistes
+</string>
+
+    <string name="tool_aud_remove_silence_title">
+Supprimer les silences
+</string>
+    <string name="tool_aud_remove_silence_desc">
+Supprimez automatiquement les espaces silencieux des enregistrements
+</string>
+    <string name="tool_aud_remove_silence_kw">
+l\'audio supprimer le silence couper pause air mort
+</string>
+
+    <string name="tool_aud_speed_pitch_title">
+Vitesse et pas
+</string>
+    <string name="tool_aud_speed_pitch_desc">
+Ajustez le tempo et la hauteur audio indépendamment
+</string>
+    <string name="tool_aud_speed_pitch_kw">
+vitesse audio pitch tempo décalage d\'un demi-ton
+</string>
+
+    <string name="tool_aud_voice_cleaner_title">
+Nettoyeur de voix et suppresseur de bruit
+</string>
+    <string name="tool_aud_voice_cleaner_desc">
+Supprimez le bruit de fond hors ligne avec l\'IA neuronale
+</string>
+    <string name="tool_aud_voice_cleaner_kw">
+nettoyeur de voix audio dissolvant de bruit de fond denoise ai rnnoise
+</string>
+
+    <!-- Existing Utilities surfaced in Tools Hub -->
+    <string name="tool_util_scanner_title">
+Scanner de documents
+</string>
+    <string name="tool_util_scanner_desc">
+Numérisez des pages physiques avec votre appareil photo au format PDF
+</string>
+    <string name="tool_util_scanner_kw">
+numériser les documents caméra pdf reçus
+</string>
+
+    <string name="tool_util_gif_creator_title">
+Créateur GIF (Photos)
+</string>
+    <string name="tool_util_gif_creator_desc">
+Animez plusieurs photos dans un GIF en boucle
+</string>
+    <string name="tool_util_gif_creator_kw">
+gif photos diaporama animer
+</string>
+
+    <string name="tool_util_analyzer_title">
+Analyseur de stockage
+</string>
+    <string name="tool_util_analyzer_desc">
+Inspecter les dossiers volumineux et l\'utilisation du disque
+</string>
+    <string name="tool_util_analyzer_kw">
+nettoyage du disque de l\'espace de l\'analyseur de stockage
+</string>
+
+    <string name="tool_util_vault_title">
+Coffre-fort crypté
+</string>
+    <string name="tool_util_vault_desc">
+Stockez des fichiers privés avec un cryptage fort
+</string>
+    <string name="tool_util_vault_kw">
+coffre-fort chiffrer privé sécurisé masquer
+</string>
+
+    <!-- Tool-Specific Labels -->
+    <string name="compress_mode_quality">
+Qualité %
+</string>
+    <string name="compress_mode_exact_size">
+Taille exacte cible
+</string>
+    <string name="compress_target_size_hint">
+Taille cible (par exemple 100)
+</string>
+    <string name="compress_unit_kb">KB</string>
+    <string name="compress_unit_mb">MB</string>
+    <string name="compress_exact_size_png_note">
+PNG est sans perte ; la sortie sera codée au format JPEG pour répondre à la taille cible exacte.
+</string>
+    <string name="compress_exact_size_unreachable">
+La qualité minimale a dépassé l\'objectif ; image automatiquement mise à l\'échelle pour s\'adapter.
+</string>
+
+    <string name="pdf_lock_mode">
+Verrouiller (Ajouter un mot de passe)
+</string>
+    <string name="pdf_unlock_mode">
+Déverrouiller (supprimer le mot de passe)
+</string>
+    <string name="pdf_password_hint">
+Mot de passe
+</string>
+    <string name="pdf_password_confirm_hint">
+Confirmez le mot de passe
+</string>
+    <string name="pdf_no_blank_pages">
+Aucune page vierge détectée
+</string>
+    <string name="pdf_no_images_found">
+Aucune image intégrée trouvée dans ce PDF
+</string>
+    <string name="pdf_blank_pages_found">
+%1$d page(s) vierge(s) détectée(s)
+</string>
+    <string name="pdf_range_hint">
+Plages de pages (par exemple 1-3, 5, 7-10)
+</string>
+    <string name="pdf_split_every_hint">
+Divisez toutes les N pages (par exemple 2)
+</string>
+    <string name="pdf_watermark_text_hint">
+Texte en filigrane (par exemple CONFIDENTIEL)
+</string>
+    <string name="pdf_crop_margin_hint">
+Marge en retrait en points (ex : 36)
+</string>
+    <string name="pdf_sign_clear">
+Signature claire
+</string>
+    <string name="pdf_sign_add_text">
+Ajouter du texte
+</string>
+    <string name="pdf_sign_place_sig">
+Lieu Signature
+</string>
+
+    <string name="ocr_no_text_detected">
+Aucun texte détecté dans cette image
+</string>
+    <string name="ocr_copied_clipboard">
+Texte extrait copié dans le presse-papiers
+</string>
+    <string name="qr_no_code_detected">
+Aucun code QR ou code-barres trouvé sur cette photo
+</string>
+    <string name="qr_codes_found">
+%1$d code(s) trouvé(s)
+</string>
+    <string name="bg_remove_transparent">
+PNG transparent
+</string>
+    <string name="bg_remove_white">
+Fond blanc
+</string>
+    <string name="bg_remove_black">
+Fond noir
+</string>
+    <string name="collage_spacing_label">
+Espacement
+</string>
+    <string name="collage_radius_label">
+Rayon de coin
+</string>
+
+    <string name="media_start_sec_hint">
+Début (secondes)
+</string>
+    <string name="media_end_sec_hint">
+Fin (secondes)
+</string>
+    <string name="media_speed_label">
+Vitesse : %1$.2fx
+</string>
+    <string name="media_pitch_label">
+Hauteur : %1$+d demi-tons
+</string>
+    <string name="media_silence_db_label">
+Seuil de silence : %1$d dB
+</string>
+    <string name="media_silence_dur_label">
+Silence minimum : %1$.1f s
+</string>
+    <string name="media_noise_strength_label">
+Force du débruit : %1$d%%
+</string>
+    <string name="media_gif_fps_label">
+GIF FPS : %1$d
+</string>
+    <string name="media_gif_width_label">
+Largeur du GIF : %1$d px
+</string>
+    <string name="media_mute_audio_opt">
+Couper le son
+</string>
+    <string name="media_no_audio_stream">
+Cette vidéo n\'a pas de piste audio
+</string>
+    <string name="collage_cycle_layout">
+Disposition des commutateurs
+</string>
+    <string name="vid_crop_square">
+Carré 1:1
+</string>
+    <string name="vid_crop_16_9">
+16:9 large
+</string>
+    <string name="vid_crop_9_16">
+9h16 verticale
+</string>
+    <string name="vid_crop_4_3">
+4:3 Classique
+</string>
+    <string name="vid_rot_90">
+90° CW
+</string>
+    <string name="vid_rot_180">180°</string>
+    <string name="vid_rot_270">
+270° CCW
+</string>
+    <string name="vid_rot_flip">
+Retourner l\'horizon
+</string>
+    <string name="vid_speed_05">
+0,5× lent
+</string>
+    <string name="vid_speed_15">
+1,5× Rapide
+</string>
+    <string name="vid_speed_20">
+2,0× Rapide
+</string>
+    <string name="vid_speed_40">
+4,0 × Accéléré
+</string>
+    <string name="vid_gif_preset_1">
+10 IPS • 480 px
+</string>
+    <string name="vid_gif_preset_2">
+15 FPS • 480 px
+</string>
+    <string name="vid_gif_preset_3">
+10 FPS • 320 px
+</string>
+    <string name="vid_gif_preset_4">
+20 images par seconde • 640 px
+</string>
+    <string name="pdf_watermark_default">
+CONFIDENTIEL
+</string>
 </resources>
 
 

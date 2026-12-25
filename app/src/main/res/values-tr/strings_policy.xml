@@ -671,6 +671,21 @@ Ktor (io.ktor) — yerel Dosya Sunucusuna güç sağlamak için kullanılan hafi
 PDFBox-Android (com.tom-roush:pdfbox-android) — PDF belgelerini yerel olarak oluşturmak ve görüntülemek için kitaplık. (Apache-2.0)
 </item>
         <item>
+Tesseract4Android 4.9.0 (cz.adaptech.tesseract4android) — aranabilir PDF\'ler ve resim metni çıkarma için çevrimdışı cihaz içi OCR motoru. (Apache-2.0)
+</item>
+        <item>
+ONNX Çalışma Zamanı Android 1.20.0 (com.microsoft.onnxruntime) ve U2-Net-P — görüntü arka planının kaldırılması için çevrimdışı cihaz üzerinde sinirsel çıkarım. (MİT / Apache-2.0)
+</item>
+        <item>
+CommonMark 0.24.0 (org.commonmark) — Çevrimdışı Markdown\'dan PDF\'ye dönüşüm için Markdown ayrıştırıcısı. (BSD-2-Madde)
+</item>
+        <item>
+LAME 3.100 (libmp3lame) — çevrimdışı MP3 ses kodlama kitaplığı. (LGPL-2.0)
+</item>
+        <item>
+RNNoise (xiph/rnnoise) — Voice Cleaner için çevrimdışı sinirsel konuşma gürültüsünü giderme kitaplığı. (BSD-3-Madde)
+</item>
+        <item>
 ExoPlayer / Media3 (androidx.media3) — güçlü video ve ses oynatımı için gelişmiş medya oynatıcı. (Apache-2.0)
 </item>
         <item>

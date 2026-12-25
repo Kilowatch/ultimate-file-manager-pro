@@ -181,6 +181,7 @@ class FloatingQuickActionBar @JvmOverloads constructor(
                 pm.ACTION_SELECT_ALL -> pm.isIconEnabled(context, pm.KEY_SELECT_ALL)
                 pm.ACTION_INVERT_SELECTION -> pm.isIconEnabled(context, pm.KEY_INVERT_SELECTION)
                 pm.ACTION_CHECKSUM -> pm.isIconEnabled(context, pm.KEY_CHECKSUM)
+                pm.ACTION_TOOLS_HUB -> pm.isIconEnabled(context, pm.KEY_TOOLS_HUB)
                 pm.ACTION_DELETE_RULES -> pm.isIconEnabled(context, pm.KEY_DELETE_RULES) && state.selectedCount > 0 && state.allDirectoriesSelected
                 pm.ACTION_UPLOAD_OTHER_STORAGE -> pm.isIconEnabled(context, pm.KEY_UPLOAD_OTHER_STORAGE)
                 pm.ACTION_MORE -> true
@@ -322,6 +323,11 @@ class FloatingQuickActionBar @JvmOverloads constructor(
                     resolvedIconRes = R.drawable.ic_exif_cleaner
                     resolvedNameRes = R.string.action_exif_cleaner_renamer
                     customIconKey = "toolbar_exif_cleaner"
+                }
+                pm.ACTION_TOOLS_HUB -> {
+                    resolvedIconRes = R.drawable.ic_tools_hub
+                    resolvedNameRes = R.string.tools_hub_title
+                    customIconKey = "toolbar_tools_hub"
                 }
                 pm.ACTION_SET_HOME_WALLPAPER -> {
                     resolvedIconRes = R.drawable.ic_wallpaper_home

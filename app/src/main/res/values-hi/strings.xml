@@ -22339,6 +22339,714 @@ Polaroid
     <string name="folder_icon_state_not_selected">
 चयनित नहीं
 </string>
+
+    <!-- Tools Hub & Media/Document Tool Suite (Issue #98) -->
+    <string name="tile_tools_hub">
+औजार
+</string>
+    <string name="tile_tools_hub_subtitle">
+पीडीएफ, छवि, वीडियो और ऑडियो
+</string>
+    <string name="icon_toolbar_tools_hub">Tools Hub</string>
+    <string name="backup_pref_tools_hub">
+टूल्स हब का हालिया इतिहास
+</string>
+
+    <string name="tools_hub_title">
+औजार
+</string>
+    <string name="tools_hub_subtitle">
+ऑफ़लाइन पीडीएफ, छवि, वीडियो और ऑडियो सुइट
+</string>
+    <string name="tools_hub_search_hint">
+खोज उपकरण (उदा. OCR, MP3, GIF, QR, मर्ज...)
+</string>
+    <string name="tools_hub_clear_search">
+स्पष्ट खोज
+</string>
+    <string name="tools_hub_no_results">
+\"%1$s\" से कोई उपकरण मेल नहीं खाता
+</string>
+    <string name="tools_hub_section_recent">
+हाल ही में प्रयुक्त
+</string>
+    <string name="tools_hub_cat_all">
+सभी
+</string>
+    <string name="tools_hub_cat_pdf">
+पीडीएफ उपकरण
+</string>
+    <string name="tools_hub_cat_image">
+छवि उपकरण
+</string>
+    <string name="tools_hub_cat_video">
+वीडियो उपकरण
+</string>
+    <string name="tools_hub_cat_audio">
+ऑडियो उपकरण
+</string>
+    <string name="tools_hub_cat_utility">
+उपयोगिताओं
+</string>
+    <string name="tools_hub_mobile_optimized_badge">
+स्पर्श पर सर्वोत्तम
+</string>
+
+    <!-- Common Tool UI -->
+    <string name="tool_add_files">
+फाइलें जोड़ो
+</string>
+    <string name="tool_add_file">
+फाइलें चुनें
+</string>
+    <string name="tool_change_output_folder">
+आउटपुट फ़ोल्डर बदलें
+</string>
+    <string name="tool_output_folder_label">
+भेजी गयी चीजों का फोल्डर
+</string>
+    <string name="tool_output_name_label">
+आउटपुट फ़ाइल नाम
+</string>
+    <string name="tool_process_btn">
+प्रक्रिया
+</string>
+    <string name="tool_cancel_btn">
+रद्द करना
+</string>
+    <string name="tool_save_btn">
+बचाना
+</string>
+    <string name="tool_copy_btn">
+प्रतिलिपि
+</string>
+    <string name="tool_share_btn">Share</string>
+    <string name="tool_open_url_btn">
+खुला लिंक
+</string>
+    <string name="tool_processing">
+प्रसंस्करण…
+</string>
+    <string name="tool_processing_pct">
+प्रसंस्करण… %1$d%%
+</string>
+    <string name="tool_cancelled">
+ऑपरेशन रद्द कर दिया गया
+</string>
+    <string name="tool_success_saved">
+%1$s में सहेजा गया
+</string>
+    <string name="tool_success_count">
+%1$d फ़ाइलों को %2$s में सहेजा गया
+</string>
+    <string name="tool_error_no_files">
+कृपया पहले कम से कम एक फ़ाइल जोड़ें
+</string>
+    <string name="tool_error_min_files">
+कृपया कम से कम %1$d फ़ाइलें चुनें
+</string>
+    <string name="tool_error_invalid_file">
+असमर्थित या अपठनीय फ़ाइल
+</string>
+    <string name="tool_error_low_storage">
+आउटपुट के लिए पर्याप्त खाली संग्रहण स्थान नहीं है
+</string>
+    <string name="tool_error_generic">
+ऑपरेशन विफल: %1$s
+</string>
+    <string name="tool_files_selected_count">
+%1$d फ़ाइल चयनित
+</string>
+    <string name="tool_password_prompt_title">
+पासवर्ड से सुरक्षित पीडीएफ
+</string>
+    <string name="tool_password_prompt_hint">
+पीडीएफ पासवर्ड दर्ज करें
+</string>
+    <string name="tool_password_wrong">
+गलत पीडीएफ पासवर्ड
+</string>
+
+    <!-- PDF Tools (14) -->
+    <string name="tool_pdf_edit_sign_title">
+पीडीएफ संपादित करें, भरें और हस्ताक्षर करें
+</string>
+    <string name="tool_pdf_edit_sign_desc">
+फॉर्म भरें, टेक्स्ट जोड़ें, और हस्ताक्षर बनाएं या रखें
+</string>
+    <string name="tool_pdf_edit_sign_kw">
+पीडीएफ संपादित करें साइन फॉर्म भरें हस्ताक्षर एनोटेट ड्रा
+</string>
+
+    <string name="tool_pdf_images_to_pdf_title">
+छवियाँ पीडीएफ में
+</string>
+    <string name="tool_pdf_images_to_pdf_desc">
+एक या अधिक फ़ोटो को एक ही पीडीएफ में संयोजित करें
+</string>
+    <string name="tool_pdf_images_to_pdf_kw">
+पीडीएफ इमेज फोटो जेपीजी पीएनजी कन्वर्ट कंबाइन
+</string>
+
+    <string name="tool_pdf_merge_title">
+पीडीएफ़ मर्ज करें
+</string>
+    <string name="tool_pdf_merge_desc">
+एकाधिक पीडीएफ दस्तावेज़ों को कस्टम क्रम में संयोजित करें
+</string>
+    <string name="tool_pdf_merge_kw">
+पीडीएफ मर्ज जॉइन कंबाइन कॉनकैट
+</string>
+
+    <string name="tool_pdf_split_title">
+पीडीएफ को विभाजित करें
+</string>
+    <string name="tool_pdf_split_desc">
+पृष्ठ श्रेणियाँ निकालें या प्रत्येक N पृष्ठ को विभाजित करें
+</string>
+    <string name="tool_pdf_split_kw">
+पीडीएफ स्प्लिट एक्सट्रेक्ट पेज रेंज कट
+</string>
+
+    <string name="tool_pdf_lock_unlock_title">
+पीडीएफ को लॉक या अनलॉक करें
+</string>
+    <string name="tool_pdf_lock_unlock_desc">
+पीडीएफ को पासवर्ड से एन्क्रिप्ट करें या सुरक्षा हटा दें
+</string>
+    <string name="tool_pdf_lock_unlock_kw">
+पीडीएफ लॉक अनलॉक पासवर्ड एन्क्रिप्ट डिक्रिप्ट प्रोटेक्ट
+</string>
+
+    <string name="tool_pdf_to_word_title">
+पीडीएफ से वर्ड (.docx)
+</string>
+    <string name="tool_pdf_to_word_desc">
+पीडीएफ टेक्स्ट और छवियों को संपादन योग्य DOCX में बदलें
+</string>
+    <string name="tool_pdf_to_word_kw">
+पीडीएफ वर्ड डॉक्स डॉक कन्वर्ट दस्तावेज़
+</string>
+
+    <string name="tool_word_to_pdf_title">
+शब्द से पीडीएफ
+</string>
+    <string name="tool_word_to_pdf_desc">
+DOCX या DOC दस्तावेज़ों को पीडीएफ में बदलें
+</string>
+    <string name="tool_word_to_pdf_kw">
+वर्ड डॉक्स डॉक को पीडीएफ में कनवर्ट करें
+</string>
+
+    <string name="tool_pdf_to_images_title">
+छवियों के लिए पीडीएफ
+</string>
+    <string name="tool_pdf_to_images_desc">
+पीडीएफ पेजों को पीएनजी या जेपीईजी छवियों के रूप में निर्यात करें
+</string>
+    <string name="tool_pdf_to_images_kw">
+छवियों के लिए पीडीएफ पीएनजी जेपीजी निर्यात रेंडर पेज
+</string>
+
+    <string name="tool_pdf_ocr_title">
+खोजने योग्य पीडीएफ (ओसीआर)
+</string>
+    <string name="tool_pdf_ocr_desc">
+पाठ को ऑफ़लाइन पहचानें और खोजने योग्य परत एम्बेड करें
+</string>
+    <string name="tool_pdf_ocr_kw">
+पीडीएफ ओसीआर खोजने योग्य स्कैन टेक्स्ट ऑफ़लाइन पहचानें
+</string>
+
+    <string name="tool_pdf_watermark_title">
+वॉटरमार्क पीडीएफ
+</string>
+    <string name="tool_pdf_watermark_desc">
+पृष्ठों पर कस्टम टेक्स्ट या छवि वॉटरमार्क अंकित करें
+</string>
+    <string name="tool_pdf_watermark_kw">
+पीडीएफ वॉटरमार्क स्टैम्प टेक्स्ट लोगो ओवरले
+</string>
+
+    <string name="tool_pdf_crop_title">
+पीडीएफ मार्जिन को काटें
+</string>
+    <string name="tool_pdf_crop_desc">
+पेज मार्जिन को समान रूप से या प्रति किनारे ट्रिम करें
+</string>
+    <string name="tool_pdf_crop_kw">
+पीडीएफ क्रॉप मार्जिन ट्रिम बॉर्डर व्हाइटस्पेस
+</string>
+
+    <string name="tool_pdf_remove_blank_title">
+खाली पन्ने हटाएँ
+</string>
+    <string name="tool_pdf_remove_blank_desc">
+खाली पीडीएफ पृष्ठों का स्वचालित रूप से पता लगाएं और हटाएं
+</string>
+    <string name="tool_pdf_remove_blank_kw">
+पीडीएफ खाली खाली सफेद पन्ने हटाकर साफ करें
+</string>
+
+    <string name="tool_pdf_extract_images_title">
+पीडीएफ से छवियाँ निकालें
+</string>
+    <string name="tool_pdf_extract_images_desc">
+सभी एम्बेडेड फ़ोटो को एक पीडीएफ दस्तावेज़ से सहेजें
+</string>
+    <string name="tool_pdf_extract_images_kw">
+पीडीएफ निकालें छवियाँ फोटो निर्यात
+</string>
+
+    <string name="tool_markdown_to_pdf_title">
+पीडीएफ में मार्कडाउन करें
+</string>
+    <string name="tool_markdown_to_pdf_desc">
+तालिकाओं और शीर्षकों के साथ .md फ़ाइलों को पीडीएफ में प्रस्तुत करें
+</string>
+    <string name="tool_markdown_to_pdf_kw">
+मार्कडाउन एमडी से पीडीएफ कन्वर्ट रेंडर
+</string>
+
+    <!-- Image Tools (8) -->
+    <string name="tool_img_exact_size_title">
+सटीक आकार में संपीड़ित करें
+</string>
+    <string name="tool_img_exact_size_desc">
+छवियों को लक्ष्य KB या MB फ़ाइल आकार में संपीड़ित करें
+</string>
+    <string name="tool_img_exact_size_kw">
+छवि संपीड़ित सटीक आकार केबी एमबी सिकुड़न कम करें
+</string>
+
+    <string name="tool_img_resize_title">
+छवि का आकार बदलें
+</string>
+    <string name="tool_img_resize_desc">
+छवियों को सटीक पिक्सेल आयामों तक स्केल करें
+</string>
+    <string name="tool_img_resize_kw">
+छवि का आकार बदलें स्केल चौड़ाई ऊंचाई पिक्सेल आयाम
+</string>
+
+    <string name="tool_img_remove_bg_title">
+पृष्ठभूमि निकालें
+</string>
+    <string name="tool_img_remove_bg_desc">
+पारदर्शी पीएनजी या ठोस रंग में ऑफ़लाइन एआई कटआउट
+</string>
+    <string name="tool_img_remove_bg_kw">
+छवि पृष्ठभूमि कटआउट पारदर्शी पीएनजी एआई हटाएं
+</string>
+
+    <string name="tool_img_convert_title">
+छवि प्रारूप परिवर्तित करें
+</string>
+    <string name="tool_img_convert_desc">
+JPEG, PNG और WebP प्रारूपों के बीच कनवर्ट करें
+</string>
+    <string name="tool_img_convert_kw">
+छवि कन्वर्ट प्रारूप जेपीजी जेपीईजी पीएनजी वेबपी
+</string>
+
+    <string name="tool_img_ocr_title">
+छवि से पाठ कॉपी करें
+</string>
+    <string name="tool_img_ocr_desc">
+OCR के साथ ऑफ़लाइन फ़ोटो से टेक्स्ट निकालें
+</string>
+    <string name="tool_img_ocr_kw">
+छवि ओसीआर कॉपी टेक्स्ट स्कैन पढ़ें फोटो
+</string>
+
+    <string name="tool_img_qr_scan_title">
+तस्वीरों में क्यूआर कोड स्कैन करें
+</string>
+    <string name="tool_img_qr_scan_desc">
+सहेजी गई छवियों से क्यूआर और बारकोड को डीकोड करें
+</string>
+    <string name="tool_img_qr_scan_kw">
+छवि क्यूआर कोड बारकोड स्कैन डिकोड फोटो
+</string>
+
+    <string name="tool_img_collage_title">
+फोटो कोलाज़
+</string>
+    <string name="tool_img_collage_desc">
+2-9 फ़ोटो को अनुकूलन योग्य ग्रिड लेआउट में व्यवस्थित करें
+</string>
+    <string name="tool_img_collage_kw">
+छवि फोटो कोलाज ग्रिड लेआउट कंबाइन फ्रेम
+</string>
+
+    <string name="tool_img_remove_location_title">
+फ़ोटो से स्थान हटाएँ
+</string>
+    <string name="tool_img_remove_location_desc">
+स्ट्रिप जीपीएस निर्देशांक और EXIF ​​गोपनीयता मेटाडेटा
+</string>
+    <string name="tool_img_remove_location_kw">
+छवि exif जीपीएस स्थान गोपनीयता स्क्रब मेटाडेटा पट्टी
+</string>
+
+    <!-- Video Tools (7) -->
+    <string name="tool_vid_trim_title">
+वीडियो ट्रिम करें
+</string>
+    <string name="tool_vid_trim_desc">
+प्रारंभ और समाप्ति टाइमस्टैम्प को साफ़-साफ़ काटें
+</string>
+    <string name="tool_vid_trim_kw">
+वीडियो ट्रिम कट क्लिप प्रारंभ अंत छोटा
+</string>
+
+    <string name="tool_vid_join_title">
+वीडियो से जुड़ें
+</string>
+    <string name="tool_vid_join_desc">
+एकाधिक वीडियो क्लिप को एक फ़ाइल में मर्ज करें
+</string>
+    <string name="tool_vid_join_kw">
+वीडियो जॉइन मर्ज कॉनकैट कंबाइन क्लिप
+</string>
+
+    <string name="tool_vid_crop_title">
+फसल वीडियो
+</string>
+    <string name="tool_vid_crop_desc">
+वीडियो फ़्रेम को काटें या पूर्व निर्धारित पक्षानुपात लागू करें
+</string>
+    <string name="tool_vid_crop_kw">
+वीडियो क्रॉप फ़्रेम पहलू अनुपात 16:9 9:16 1:1
+</string>
+
+    <string name="tool_vid_rotate_title">
+वीडियो घुमाएँ
+</string>
+    <string name="tool_vid_rotate_desc">
+90°, 180°, 270° घुमाएँ या वीडियो पलटें
+</string>
+    <string name="tool_vid_rotate_kw">
+वीडियो रोटेट फ्लिप मिरर ओरिएंटेशन टर्न
+</string>
+
+    <string name="tool_vid_remove_audio_title">
+वीडियो से ध्वनि हटाएँ
+</string>
+    <string name="tool_vid_remove_audio_desc">
+वीडियो को म्यूट करने के लिए दोषरहित तरीके से ऑडियो ट्रैक स्ट्रिप करें
+</string>
+    <string name="tool_vid_remove_audio_kw">
+वीडियो ध्वनि ऑडियो म्यूट मूक पट्टी हटाएं
+</string>
+
+    <string name="tool_vid_speed_title">
+वीडियो स्पीड बदलें
+</string>
+    <string name="tool_vid_speed_desc">
+प्लेबैक को तेज़ या धीमा करें (0.25× – 4×)
+</string>
+    <string name="tool_vid_speed_kw">
+वीडियो गति धीमी गति तेज टाइमलैप्स टेम्पो
+</string>
+
+    <string name="tool_vid_to_gif_title">
+वीडियो से GIF
+</string>
+    <string name="tool_vid_to_gif_desc">
+एक वीडियो क्लिप को उच्च गुणवत्ता वाले एनिमेटेड GIF में बदलें
+</string>
+    <string name="tool_vid_to_gif_kw">
+वीडियो को जिफ़ एनिमेटेड क्लिप में कनवर्ट करें एफपीएस
+</string>
+
+    <!-- Audio Tools (7) -->
+    <string name="tool_aud_video_to_mp3_title">
+वीडियो से एमपी3
+</string>
+    <string name="tool_aud_video_to_mp3_desc">
+वीडियो से सीधे एमपी3 के रूप में ऑडियो निकालें
+</string>
+    <string name="tool_aud_video_to_mp3_kw">
+ऑडियो वीडियो से एमपी3 ध्वनि संगीत निकालें
+</string>
+
+    <string name="tool_aud_cut_title">
+ऑडियो काटें
+</string>
+    <string name="tool_aud_cut_desc">
+सटीक प्रारंभ और समाप्ति समय के अनुसार ऑडियो ट्रैक ट्रिम करें
+</string>
+    <string name="tool_aud_cut_kw">
+ऑडियो कट ट्रिम क्लिप रिंगटोन छोटा करें
+</string>
+
+    <string name="tool_aud_convert_title">
+ऑडियो कनवर्ट करें
+</string>
+    <string name="tool_aud_convert_desc">
+MP3, AAC/M4A, WAV, FLAC और OGG के बीच कनवर्ट करें
+</string>
+    <string name="tool_aud_convert_kw">
+ऑडियो कन्वर्ट फॉर्मेट एमपी3 एम4ए एएसी डब्ल्यूएवी एफ़एलएसी ओजीजी ओपस
+</string>
+
+    <string name="tool_aud_join_title">
+ऑडियो से जुड़ें
+</string>
+    <string name="tool_aud_join_desc">
+एकाधिक ऑडियो ट्रैक को एक फ़ाइल में मर्ज करें
+</string>
+    <string name="tool_aud_join_kw">
+ऑडियो जॉइन मर्ज कॉनकैट कंबाइन ट्रैक
+</string>
+
+    <string name="tool_aud_remove_silence_title">
+मौन हटाओ
+</string>
+    <string name="tool_aud_remove_silence_desc">
+रिकॉर्डिंग से स्वचालित रूप से मौन अंतराल हटा दें
+</string>
+    <string name="tool_aud_remove_silence_kw">
+ऑडियो हटाएं मौन ट्रिम करें रोकें मृत हवा
+</string>
+
+    <string name="tool_aud_speed_pitch_title">
+गति और पिच
+</string>
+    <string name="tool_aud_speed_pitch_desc">
+ऑडियो टेम्पो और पिच को स्वतंत्र रूप से समायोजित करें
+</string>
+    <string name="tool_aud_speed_pitch_kw">
+ऑडियो स्पीड पिच टेम्पो सेमीटोन शिफ्ट
+</string>
+
+    <string name="tool_aud_voice_cleaner_title">
+वॉयस क्लीनर और शोर हटानेवाला
+</string>
+    <string name="tool_aud_voice_cleaner_desc">
+न्यूरल एआई के साथ पृष्ठभूमि शोर को ऑफ़लाइन दबाएं
+</string>
+    <string name="tool_aud_voice_cleaner_kw">
+ऑडियो वॉयस क्लीनर बैकग्राउंड नॉइज़ रिमूवर डीनोइज़ एआई आरएनओइज़
+</string>
+
+    <!-- Existing Utilities surfaced in Tools Hub -->
+    <string name="tool_util_scanner_title">
+दस्तावेज़ स्कैनर
+</string>
+    <string name="tool_util_scanner_desc">
+अपने कैमरे से भौतिक पृष्ठों को पीडीएफ में स्कैन करें
+</string>
+    <string name="tool_util_scanner_kw">
+स्कैन दस्तावेज़ कैमरा पीडीएफ रसीदें
+</string>
+
+    <string name="tool_util_gif_creator_title">
+GIF क्रिएटर (तस्वीरें)
+</string>
+    <string name="tool_util_gif_creator_desc">
+एक लूपिंग GIF में अनेक फ़ोटो को एनिमेट करें
+</string>
+    <string name="tool_util_gif_creator_kw">
+GIF फ़ोटो स्लाइड शो चेतन
+</string>
+
+    <string name="tool_util_analyzer_title">
+भंडारण विश्लेषक
+</string>
+    <string name="tool_util_analyzer_desc">
+बड़े फ़ोल्डरों और डिस्क उपयोग का निरीक्षण करें
+</string>
+    <string name="tool_util_analyzer_kw">
+भंडारण विश्लेषक अंतरिक्ष डिस्क सफाई
+</string>
+
+    <string name="tool_util_vault_title">
+एन्क्रिप्टेड वॉल्ट
+</string>
+    <string name="tool_util_vault_desc">
+मजबूत एन्क्रिप्शन के साथ निजी फ़ाइलें संग्रहीत करें
+</string>
+    <string name="tool_util_vault_kw">
+वॉल्ट एन्क्रिप्ट निजी सुरक्षित छुपाएं
+</string>
+
+    <!-- Tool-Specific Labels -->
+    <string name="compress_mode_quality">
+गुणवत्ता %
+</string>
+    <string name="compress_mode_exact_size">
+लक्ष्य सटीक आकार
+</string>
+    <string name="compress_target_size_hint">
+लक्ष्य आकार (उदा. 100)
+</string>
+    <string name="compress_unit_kb">KB</string>
+    <string name="compress_unit_mb">MB</string>
+    <string name="compress_exact_size_png_note">
+पीएनजी दोषरहित है; सटीक लक्ष्य आकार को पूरा करने के लिए आउटपुट को JPEG के रूप में एन्कोड किया जाएगा।
+</string>
+    <string name="compress_exact_size_unreachable">
+न्यूनतम गुणवत्ता लक्ष्य से अधिक हो गई; फिट करने के लिए ऑटो-स्केल की गई छवि।
+</string>
+
+    <string name="pdf_lock_mode">
+लॉक करें (पासवर्ड जोड़ें)
+</string>
+    <string name="pdf_unlock_mode">
+अनलॉक (पासवर्ड हटाएँ)
+</string>
+    <string name="pdf_password_hint">
+पासवर्ड
+</string>
+    <string name="pdf_password_confirm_hint">
+पासवर्ड की पुष्टि कीजिये
+</string>
+    <string name="pdf_no_blank_pages">
+कोई खाली पेज नहीं मिला
+</string>
+    <string name="pdf_no_images_found">
+इस पीडीएफ में कोई एम्बेडेड छवि नहीं मिली
+</string>
+    <string name="pdf_blank_pages_found">
+%1$d रिक्त पृष्ठ का पता चला
+</string>
+    <string name="pdf_range_hint">
+पृष्ठ श्रेणियाँ (उदा. 1-3, 5, 7-10)
+</string>
+    <string name="pdf_split_every_hint">
+प्रत्येक N पृष्ठ को विभाजित करें (उदा. 2)
+</string>
+    <string name="pdf_watermark_text_hint">
+वॉटरमार्क टेक्स्ट (जैसे गोपनीय)
+</string>
+    <string name="pdf_crop_margin_hint">
+अंकों में मार्जिन इनसेट (जैसे 36)
+</string>
+    <string name="pdf_sign_clear">
+साफ़ हस्ताक्षर
+</string>
+    <string name="pdf_sign_add_text">
+लेख जोड़ें
+</string>
+    <string name="pdf_sign_place_sig">
+स्थान हस्ताक्षर
+</string>
+
+    <string name="ocr_no_text_detected">
+इस छवि में कोई पाठ नहीं पाया गया
+</string>
+    <string name="ocr_copied_clipboard">
+निकाला गया टेक्स्ट क्लिपबोर्ड पर कॉपी किया गया
+</string>
+    <string name="qr_no_code_detected">
+इस फ़ोटो में कोई QR कोड या बारकोड नहीं मिला
+</string>
+    <string name="qr_codes_found">
+%1$d कोड मिले
+</string>
+    <string name="bg_remove_transparent">
+पारदर्शी पीएनजी
+</string>
+    <string name="bg_remove_white">
+सफेद पृष्ठभूमि
+</string>
+    <string name="bg_remove_black">
+काली पृष्ठभूमि
+</string>
+    <string name="collage_spacing_label">
+अंतर
+</string>
+    <string name="collage_radius_label">
+कोने की त्रिज्या
+</string>
+
+    <string name="media_start_sec_hint">
+प्रारंभ (सेकंड)
+</string>
+    <string name="media_end_sec_hint">
+अंत (सेकंड)
+</string>
+    <string name="media_speed_label">
+गति: %1$.2fx
+</string>
+    <string name="media_pitch_label">
+पिच: %1$+d अर्धस्वर
+</string>
+    <string name="media_silence_db_label">
+मौन सीमा: %1$d dB
+</string>
+    <string name="media_silence_dur_label">
+न्यूनतम मौन: %1$.1f s
+</string>
+    <string name="media_noise_strength_label">
+डेनोइस ताकत: %1$d%%
+</string>
+    <string name="media_gif_fps_label">
+जीआईएफ एफपीएस: %1$d
+</string>
+    <string name="media_gif_width_label">
+GIF चौड़ाई: %1$d px
+</string>
+    <string name="media_mute_audio_opt">
+ऑडियो म्यूट करें
+</string>
+    <string name="media_no_audio_stream">
+इस वीडियो में कोई ऑडियो ट्रैक नहीं है
+</string>
+    <string name="collage_cycle_layout">
+लेआउट स्विच करें
+</string>
+    <string name="vid_crop_square">
+1:1 वर्ग
+</string>
+    <string name="vid_crop_16_9">
+16:9 चौड़ा
+</string>
+    <string name="vid_crop_9_16">
+9:16 लंबवत
+</string>
+    <string name="vid_crop_4_3">
+4:3 क्लासिक
+</string>
+    <string name="vid_rot_90">
+90° सीडब्लू
+</string>
+    <string name="vid_rot_180">180°</string>
+    <string name="vid_rot_270">
+270° सीसीडब्ल्यू
+</string>
+    <string name="vid_rot_flip">
+क्षितिज को पलटें
+</string>
+    <string name="vid_speed_05">
+0.5× धीमा
+</string>
+    <string name="vid_speed_15">
+1.5× तेज
+</string>
+    <string name="vid_speed_20">
+2.0× तेज
+</string>
+    <string name="vid_speed_40">
+4.0× टाइमलैप्स
+</string>
+    <string name="vid_gif_preset_1">
+10 एफपीएस • 480px
+</string>
+    <string name="vid_gif_preset_2">
+15 एफपीएस • 480px
+</string>
+    <string name="vid_gif_preset_3">
+10 एफपीएस • 320px
+</string>
+    <string name="vid_gif_preset_4">
+20 एफपीएस • 640px
+</string>
+    <string name="pdf_watermark_default">
+गोपनीय
+</string>
 </resources>
 
 

@@ -42,6 +42,62 @@ target_link_libraries(nfs_jni
 
 # ── FFmpeg JNI wrapper shared library ──────────────────────────────────────
 if (ANDROID_ABI STREQUAL "arm64-v8a" OR ANDROID_ABI STREQUAL "armeabi-v7a")
+    # ── libmp3lame 3.100 shared library (LGPL-2.0, dynamically linked) — offline MP3 encoding
+    set(LAME_DIR "${CMAKE_CURRENT_SOURCE_DIR}/lame")
+    add_library(mp3lame SHARED
+        ${LAME_DIR}/libmp3lame/bitstream.c
+        ${LAME_DIR}/libmp3lame/encoder.c
+        ${LAME_DIR}/libmp3lame/fft.c
+        ${LAME_DIR}/libmp3lame/gain_analysis.c
+        ${LAME_DIR}/libmp3lame/id3tag.c
+        ${LAME_DIR}/libmp3lame/lame.c
+        ${LAME_DIR}/libmp3lame/newmdct.c
+        ${LAME_DIR}/libmp3lame/presets.c
+        ${LAME_DIR}/libmp3lame/psymodel.c
+        ${LAME_DIR}/libmp3lame/quantize.c
+        ${LAME_DIR}/libmp3lame/quantize_pvt.c
+        ${LAME_DIR}/libmp3lame/reservoir.c
+        ${LAME_DIR}/libmp3lame/set_get.c
+        ${LAME_DIR}/libmp3lame/tables.c
+        ${LAME_DIR}/libmp3lame/takehiro.c
+        ${LAME_DIR}/libmp3lame/util.c
+        ${LAME_DIR}/libmp3lame/vbrquantize.c
+        ${LAME_DIR}/libmp3lame/VbrTag.c
+        ${LAME_DIR}/libmp3lame/version.c
+    )
+    target_include_directories(mp3lame PUBLIC
+        ${LAME_DIR}
+        ${LAME_DIR}/include
+        ${LAME_DIR}/libmp3lame
+    )
+    target_compile_definitions(mp3lame PRIVATE
+        HAVE_CONFIG_H=1
+        STDC_HEADERS=1
+    )
+    target_compile_options(mp3lame PRIVATE -O2 -w -fPIC)
+    target_link_options(mp3lame PRIVATE -Wl,-z,max-page-size=16384)
+    target_link_libraries(mp3lame m)
+
+    # ── RNNoise static library (BSD-3-Clause) — offline neural voice denoiser
+    set(RNNOISE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/rnnoise")
+    add_library(rnnoise STATIC
+        ${RNNOISE_DIR}/src/celt_lpc.c
+        ${RNNOISE_DIR}/src/denoise.c
+        ${RNNOISE_DIR}/src/kiss_fft.c
+        ${RNNOISE_DIR}/src/pitch.c
+        ${RNNOISE_DIR}/src/rnn.c
+        ${RNNOISE_DIR}/src/rnn_data.c
+    )
+    target_include_directories(rnnoise PUBLIC
+        ${RNNOISE_DIR}/include
+        ${RNNOISE_DIR}/src
+    )
+    target_compile_definitions(rnnoise PRIVATE
+        COMPILE_OPUS=0
+        RNNOISE_BUILD=1
+    )
+    target_compile_options(rnnoise PRIVATE -O2 -w -fPIC)
+    target_link_libraries(rnnoise m)
     # Define the paths based on target ABI
     set(FFMPEG_LIBS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../jniLibs/${ANDROID_ABI}")
 
@@ -56,6 +112,7 @@ if (ANDROID_ABI STREQUAL "arm64-v8a" OR ANDROID_ABI STREQUAL "armeabi-v7a")
     import_ffmpeg_lib(avutil)
     import_ffmpeg_lib(avcodec)
     import_ffmpeg_lib(avformat)
+    import_ffmpeg_lib(avfilter)
     import_ffmpeg_lib(swscale)
     import_ffmpeg_lib(swresample)
 
@@ -63,6 +120,8 @@ if (ANDROID_ABI STREQUAL "arm64-v8a" OR ANDROID_ABI STREQUAL "armeabi-v7a")
 
     target_include_directories(ffmpeg_jni PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/ffmpeg_include
+        ${CMAKE_CURRENT_SOURCE_DIR}/lame/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/rnnoise/include
     )
 
     target_link_options(ffmpeg_jni PRIVATE
@@ -72,9 +131,12 @@ if (ANDROID_ABI STREQUAL "arm64-v8a" OR ANDROID_ABI STREQUAL "armeabi-v7a")
     target_link_libraries(ffmpeg_jni
         avformat
         avcodec
+        avfilter
         avutil
         swscale
         swresample
+        mp3lame
+        rnnoise
         jnigraphics
         log
     )

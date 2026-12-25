@@ -3137,6 +3137,18 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 })
             }
 
+            // Tools Hub (PDF, Image, Video & Audio Suite)
+            if (pm.isIconEnabled(this, pm.KEY_TOOLS_HUB)) {
+                list.add(FileToolsBottomSheet.ActionItem("tools_hub", getString(R.string.tools_hub_title), R.drawable.ic_tools_hub, "toolbar_tools_hub") {
+                    startActivity(Intent(this, za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity::class.java).apply {
+                        putStringArrayListExtra(
+                            za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity.EXTRA_PRESELECTED_PATHS,
+                            ArrayList(selected.filter { it.isFile }.map { it.absolutePath })
+                        )
+                    })
+                })
+            }
+
             // Wallpaper (Single image file, mobile only)
             val isSingleImage = count == 1 && selected.first().isFile &&
                 selected.first().extension.lowercase() in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS
@@ -4003,6 +4015,14 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                     putStringArrayListExtra(
                         za.kilowatch.ultimatefilemanager.viewer.ExifToolsActivity.EXTRA_FILE_PATHS,
                         ArrayList(selected.map { it.absolutePath })
+                    )
+                })
+            }
+            pm.ACTION_TOOLS_HUB -> {
+                startActivity(Intent(this, za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity::class.java).apply {
+                    putStringArrayListExtra(
+                        za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity.EXTRA_PRESELECTED_PATHS,
+                        ArrayList(selected.filter { it.isFile }.map { it.absolutePath })
                     )
                 })
             }

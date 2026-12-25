@@ -671,6 +671,21 @@ Ktor (io.ktor) — framework web leggero utilizzato per alimentare il file serve
 PDFBox-Android (com.tom-roush:pdfbox-android) — libreria per il rendering e la visualizzazione nativa di documenti PDF. (Apache-2.0)
 </item>
         <item>
+Tesseract4Android 4.9.0 (cz.adaptech.tesseract4android): motore OCR offline sul dispositivo per PDF ricercabili ed estrazione di testo di immagini. (Apache-2.0)
+</item>
+        <item>
+ONNX Runtime Android 1.20.0 (com.microsoft.onnxruntime) e U2-Net-P: inferenza neurale offline sul dispositivo per la rimozione dello sfondo dell\'immagine. (MIT/Apache-2.0)
+</item>
+        <item>
+CommonMark 0.24.0 (org.commonmark): parser Markdown per la conversione offline da Markdown a PDF. (Clausola BSD-2)
+</item>
+        <item>
+LAME 3.100 (libmp3lame) — libreria di codifica audio MP3 offline. (LGPL-2.0)
+</item>
+        <item>
+RNNoise (xiph/rnnoise): libreria di denoising del parlato neurale offline per Voice Cleaner. (Clausola BSD-3)
+</item>
+        <item>
 ExoPlayer / Media3 (androidx.media3) — lettore multimediale avanzato per una riproduzione audio e video affidabile. (Apache-2.0)
 </item>
         <item>

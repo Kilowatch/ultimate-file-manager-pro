@@ -663,7 +663,8 @@ class IconCustomizationActivity : AppCompatActivity() {
             IconItemData("toolbar_extract_audio", getString(R.string.toolbar_extract_audio), R.drawable.ic_audio_track, emptyList()),
             IconItemData("toolbar_convert_to_mp4", getString(R.string.toolbar_convert_to_mp4), R.drawable.ic_convert_video, emptyList()),
             IconItemData("toolbar_checksum", getString(R.string.icon_toolbar_checksum), R.drawable.ic_checksum, emptyList()),
-            IconItemData("toolbar_music_tagger", getString(R.string.icon_toolbar_music_tagger), R.drawable.ic_music_tag, emptyList())
+            IconItemData("toolbar_music_tagger", getString(R.string.icon_toolbar_music_tagger), R.drawable.ic_music_tag, emptyList()),
+            IconItemData("toolbar_tools_hub", getString(R.string.icon_toolbar_tools_hub), R.drawable.ic_tools_hub, emptyList())
         )
     }
 

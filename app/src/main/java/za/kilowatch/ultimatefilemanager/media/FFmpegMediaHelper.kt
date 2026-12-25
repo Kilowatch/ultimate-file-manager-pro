@@ -16,6 +16,7 @@ object FFmpegMediaHelper {
 
     init {
         try {
+            try { System.loadLibrary("mp3lame") } catch (_: UnsatisfiedLinkError) {}
             System.loadLibrary("ffmpeg_jni")
             isLoaded = true
             GoRoLog.i(TAG, "FFmpegMediaHelper successfully loaded ffmpeg_jni")
@@ -27,6 +28,15 @@ object FFmpegMediaHelper {
     }
 
     fun isAvailable(): Boolean = isLoaded
+
+    /**
+     * JNI-invoked callback interface for determinate progress updates and cooperative cancellation.
+     * Kept as an explicit interface so R8 preserves method names called from ffmpeg_jni.c.
+     */
+    interface ProgressCallback {
+        fun onProgress(percent: Int)
+        fun isCancelled(): Boolean
+    }
 
     data class MediaStreamInfo(
         val index: Int,
@@ -96,6 +106,59 @@ object FFmpegMediaHelper {
     external fun nativeExtractAudio(mediaPath: String, targetStreamIdx: Int, outputPath: String): Boolean
     external fun nativeTranscodeAudio(mediaPath: String, targetStreamIdx: Int, outputPath: String): Boolean
     external fun nativeConvertToMp4(mediaPath: String, outputPath: String): Boolean
+    external fun nativeConvertAudio(
+        mediaPath: String,
+        outputPath: String,
+        format: String,
+        bitrateKbps: Int,
+        callback: ProgressCallback?
+    ): Boolean
+    external fun nativeTrimMedia(
+        mediaPath: String,
+        outputPath: String,
+        startSec: Double,
+        endSec: Double,
+        dropAudio: Boolean,
+        callback: ProgressCallback?
+    ): Boolean
+    external fun nativeJoinVideos(
+        inputPaths: Array<String>,
+        outputPath: String,
+        callback: ProgressCallback?
+    ): Boolean
+    external fun nativeTransformVideo(
+        mediaPath: String,
+        outputPath: String,
+        vfilter: String,
+        muteAudio: Boolean,
+        callback: ProgressCallback?
+    ): Boolean
+    external fun nativeVideoToGif(
+        mediaPath: String,
+        outputPath: String,
+        startSec: Double,
+        endSec: Double,
+        fps: Int,
+        targetWidth: Int,
+        callback: ProgressCallback?
+    ): Boolean
+    external fun nativeJoinAudio(
+        inputPaths: Array<String>,
+        outputPath: String,
+        callback: ProgressCallback?
+    ): Boolean
+    external fun nativeFilterAudio(
+        mediaPath: String,
+        outputPath: String,
+        afilter: String,
+        callback: ProgressCallback?
+    ): Boolean
+    external fun nativeDenoiseAudio(
+        mediaPath: String,
+        outputPath: String,
+        strength: Float,
+        callback: ProgressCallback?
+    ): Boolean
 
     /**
      * Resolves the appropriate file extension for an audio codec.

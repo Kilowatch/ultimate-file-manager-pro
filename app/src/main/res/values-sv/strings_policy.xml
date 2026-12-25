@@ -671,6 +671,21 @@ Ktor (io.ktor) — lätt webbramverk som används för att driva den lokala fils
 PDFBox-Android (com.tom-roush:pdfbox-android) — bibliotek för att rendera och visa PDF-dokument inbyggt. (Apache-2.0)
 </item>
         <item>
+Tesseract4Android 4.9.0 (cz.adaptech.tesseract4android) — offline OCR-motor på enheten för sökbara PDF-filer och extrahering av bildtext. (Apache-2.0)
+</item>
+        <item>
+ONNX Runtime Android 1.20.0 (com.microsoft.onnxruntime) &amp; U2-Net-P — offline neural slutledning på enheten för borttagning av bakgrundsbild. (MIT / Apache-2.0)
+</item>
+        <item>
+CommonMark 0.24.0 (org.commonmark) — Markdown-parser för offline-Markdown-till-PDF-konvertering. (BSD-2-klausul)
+</item>
+        <item>
+LAME 3.100 (libmp3lame) — offline MP3-ljudkodningsbibliotek. (LGPL-2.0)
+</item>
+        <item>
+RNNoise (xiph/rnnoise) — offline-neuralt talnedsättande bibliotek för Voice Cleaner. (BSD-3-klausul)
+</item>
+        <item>
 ExoPlayer / Media3 (androidx.media3) — avancerad mediaspelare för robust video- och ljuduppspelning. (Apache-2.0)
 </item>
         <item>
@@ -680,7 +695,7 @@ Microsoft Authentication Library (MSAL) — hanterar OneDrive API-autentisering 
 OkHttp (com.squareup.okhttp3) — robust HTTP- och HTTP/2-klient för förfrågningar om molnlagringsnätverk. (Apache-2.0)
 </item>
         <item>
-Gson (com.google.code.gson) — JSON-bearbetningsbibliotek som används för molnlagringsintegrering. (Apache-2.0)
+Gson (com.google.code.gson) — JSON-behandlingsbibliotek som används för molnlagringsintegrering. (Apache-2.0)
 </item>
         <item>
 AndroidX Browser (androidx.browser) — Chrome Custom Tabs-stöd för Google Drive API-autentisering. (Apache-2.0)

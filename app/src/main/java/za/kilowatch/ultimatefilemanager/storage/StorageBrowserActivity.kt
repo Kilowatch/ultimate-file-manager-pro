@@ -624,6 +624,7 @@ class StorageBrowserActivity : AppCompatActivity() {
             items.add(StorageItem(id = "twin_window_tile", label = context.getString(R.string.twin_window_title), iconRes = R.drawable.ic_twin_window, totalBytes = 0, usedBytes = 0, mountPath = "", isTwinWindowTile = true))
             items.add(StorageItem(id = "recent_files_tile", label = context.getString(R.string.recent_files_title), iconRes = R.drawable.ic_history, totalBytes = 0, usedBytes = 0, mountPath = "", isRecentFilesTile = true, subtitle = context.getString(R.string.recent_files_subtitle)))
             items.add(StorageItem(id = "media_gallery_tile", label = context.getString(R.string.media_gallery_title), iconRes = R.drawable.ic_photo_video, totalBytes = 0, usedBytes = 0, mountPath = "", isMediaGalleryTile = true, subtitle = context.getString(R.string.media_gallery_subtitle)))
+            items.add(StorageItem(id = "tools_tile", label = context.getString(R.string.tile_tools_hub), iconRes = R.drawable.ic_tools_hub, totalBytes = 0, usedBytes = 0, mountPath = "", isToolsTile = true, subtitle = context.getString(R.string.tile_tools_hub_subtitle)))
             items.add(StorageItem(id = "notepad_tile", label = context.getString(R.string.notepad), iconRes = R.drawable.ic_notepad, totalBytes = 0, usedBytes = 0, mountPath = "", isNotepadTile = true, subtitle = context.getString(R.string.notepad_tile_subtitle)))
             if (!isTv) {
                 items.add(StorageItem(id = "scanner_tile", label = context.getString(R.string.scanner_title), iconRes = R.drawable.ic_scanner, totalBytes = 0, usedBytes = 0, mountPath = "", isScannerTile = true, subtitle = context.getString(R.string.scanner_tile_subtitle)))
@@ -3152,6 +3153,9 @@ class StorageBrowserActivity : AppCompatActivity() {
                 startActivity(Intent(this, TwinWindowActivity::class.java))
                 showPremiumSnackbar(getString(R.string.opening_twin_window))
             }
+            item.isToolsTile -> {
+                startActivity(Intent(this, za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity::class.java))
+            }
             item.isNotepadTile -> {
                 startActivity(Intent(this, za.kilowatch.ultimatefilemanager.notepad.NotepadActivity::class.java))
                 showPremiumSnackbar(getString(R.string.opening_notepad))
@@ -5592,6 +5596,16 @@ class StorageBrowserActivity : AppCompatActivity() {
                     mountPath = "",
                     isMediaGalleryTile = true,
                     subtitle = getString(R.string.media_gallery_subtitle)
+                ))
+                storageItems.add(StorageItem(
+                    id = "tools_tile",
+                    label = getString(R.string.tile_tools_hub),
+                    iconRes = R.drawable.ic_tools_hub,
+                    totalBytes = 0,
+                    usedBytes = 0,
+                    mountPath = "",
+                    isToolsTile = true,
+                    subtitle = getString(R.string.tile_tools_hub_subtitle)
                 ))
             }
 

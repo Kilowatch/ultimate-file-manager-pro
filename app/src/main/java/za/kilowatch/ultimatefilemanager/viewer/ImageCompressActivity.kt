@@ -52,6 +52,53 @@ class ImageCompressActivity : AppCompatActivity() {
         const val EXTRA_NETWORK_SHARE_ID = "extra_network_share_id"
         const val EXTRA_NETWORK_PATH = "extra_network_path"
         const val EXTRA_SOURCE_SHARE_ID = "extra_source_share_id"
+        const val EXTRA_INITIAL_MODE = "extra_initial_mode"
+        const val MODE_QUALITY = "quality"
+        const val MODE_EXACT_SIZE = "exact_size"
+        const val MODE_RESIZE = "resize"
+        const val MODE_CONVERT = "convert"
+    }
+
+    private var chkExactSize: android.widget.CheckBox? = null
+    private var layoutExactSizeFields: View? = null
+    private var editTargetSize: android.widget.EditText? = null
+    private var chkTargetUnitMb: android.widget.CheckBox? = null
+
+    private val addImagesLauncher = registerForActivityResult(
+        ActivityResultContracts.GetMultipleContents()
+    ) { uris ->
+        if (!uris.isNullOrEmpty()) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                val tempDir = za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.createSessionTempDir(this@ImageCompressActivity, "img_compress")
+                val staged = uris.mapNotNull { uri ->
+                    za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.stageToLocalFile(this@ImageCompressActivity, uri.toString(), tempDir)?.localFile
+                }
+                withContext(Dispatchers.Main) {
+                    if (staged.isNotEmpty()) {
+                        originalFiles.addAll(staged)
+                        val txtSubtitle = findViewById<TextView>(R.id.txtSubtitle)
+                        txtSubtitle?.text = getString(R.string.compress_image_count, originalFiles.size)
+                        if (customOutputDir == null) {
+                            customOutputDir = za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.defaultOutputDirectory(this@ImageCompressActivity)
+                            txtOutputPath.text = customOutputDir?.absolutePath ?: ""
+                        }
+                        layoutImageList.removeAllViews()
+                        for (f in originalFiles) {
+                            val tv = TextView(this@ImageCompressActivity).apply {
+                                text = "• ${f.name}"
+                                textSize = if (isTv) 16f else 14f
+                                setTextColor(getColor(if (isTv) R.color.tv_text_primary else R.color.mobile_card_text_primary))
+                            }
+                            layoutImageList.addView(tv)
+                        }
+                    } else if (originalFiles.isEmpty()) {
+                        finish()
+                    }
+                }
+            }
+        } else if (originalFiles.isEmpty()) {
+            finish()
+        }
     }
 
     private lateinit var layoutImageList: LinearLayout
@@ -174,6 +221,31 @@ class ImageCompressActivity : AppCompatActivity() {
             layoutResizeFields.visibility = if (isChecked) View.VISIBLE else View.GONE
         }
 
+        chkExactSize = findViewById(R.id.chkExactSize)
+        layoutExactSizeFields = findViewById(R.id.layoutExactSizeFields)
+        editTargetSize = findViewById(R.id.editTargetSize)
+        chkTargetUnitMb = findViewById(R.id.chkTargetUnitMb)
+        chkExactSize?.setOnCheckedChangeListener { _, isChecked ->
+            layoutExactSizeFields?.visibility = if (isChecked) View.VISIBLE else View.GONE
+            seekQuality.isEnabled = !isChecked
+        }
+
+        when (intent.getStringExtra(EXTRA_INITIAL_MODE)) {
+            MODE_EXACT_SIZE -> {
+                chkExactSize?.isChecked = true
+                layoutExactSizeFields?.visibility = View.VISIBLE
+                seekQuality.isEnabled = false
+            }
+            MODE_RESIZE -> {
+                chkResize.isChecked = true
+                layoutResizeFields.visibility = View.VISIBLE
+            }
+            MODE_CONVERT -> {
+                chipFormatJpeg.isChecked = true
+                chipFormatOriginal.isChecked = false
+            }
+        }
+
         btnCompress.setOnClickListener { startCompression() }
     }
 
@@ -201,8 +273,7 @@ class ImageCompressActivity : AppCompatActivity() {
         }
 
         if (originalFiles.isEmpty()) {
-            Toast.makeText(this, R.string.compress_image_no_images, Toast.LENGTH_SHORT).show()
-            finish()
+            addImagesLauncher.launch("image/*")
             return
         }
 
@@ -430,8 +501,35 @@ class ImageCompressActivity : AppCompatActivity() {
                         File(outDir, outName)
                     }
 
-                    FileOutputStream(outFile).use { out ->
-                        finalBitmap.compress(outputFormat, quality, out)
+                    val useExactSize = chkExactSize?.isChecked == true
+                    val targetNum = editTargetSize?.text?.toString()?.trim()?.toLongOrNull()
+                    if (useExactSize && targetNum != null && targetNum > 0L) {
+                        val multiplier = if (chkTargetUnitMb?.isChecked == true) 1024L * 1024L else 1024L
+                        val targetBytes = targetNum * multiplier
+                        val exactFormat = if (outputFormat == Bitmap.CompressFormat.PNG) Bitmap.CompressFormat.JPEG else outputFormat
+                        val calcResult = za.kilowatch.ultimatefilemanager.tools.model.TargetSizeCalculator.compressToTargetBytes(
+                            targetBytes = targetBytes,
+                            allowDownscale = true
+                        ) { scale, q ->
+                            val bmpToEncode = if (scale < 0.99f) {
+                                val sw = (finalBitmap.width * scale).toInt().coerceAtLeast(1)
+                                val sh = (finalBitmap.height * scale).toInt().coerceAtLeast(1)
+                                Bitmap.createScaledBitmap(finalBitmap, sw, sh, true)
+                            } else {
+                                finalBitmap
+                            }
+                            val baos = java.io.ByteArrayOutputStream()
+                            bmpToEncode.compress(exactFormat, q, baos)
+                            if (bmpToEncode !== finalBitmap) bmpToEncode.recycle()
+                            baos.toByteArray()
+                        }
+                        FileOutputStream(outFile).use { out ->
+                            out.write(calcResult.bytes)
+                        }
+                    } else {
+                        FileOutputStream(outFile).use { out ->
+                            finalBitmap.compress(outputFormat, quality, out)
+                        }
                     }
 
                     val compressedSize = outFile.length()

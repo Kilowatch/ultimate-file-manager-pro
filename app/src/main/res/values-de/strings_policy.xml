@@ -671,6 +671,21 @@ Ktor (io.ktor) – leichtes Web-Framework, das zur Stromversorgung des lokalen D
 PDFBox-Android (com.tom-roush:pdfbox-android) – Bibliothek zum nativen Rendern und Anzeigen von PDF-Dokumenten. (Apache-2.0)
 </item>
         <item>
+Tesseract4Android 4.9.0 (cz.adaptech.tesseract4android) – Offline-OCR-Engine auf dem Gerät für durchsuchbare PDFs und Bildtextextraktion. (Apache-2.0)
+</item>
+        <item>
+ONNX Runtime Android 1.20.0 (com.microsoft.onnxruntime) und U2-Net-P – Offline-Neuronale Inferenz auf dem Gerät zur Entfernung des Bildhintergrunds. (MIT / Apache-2.0)
+</item>
+        <item>
+CommonMark 0.24.0 (org.commonmark) – Markdown-Parser für die Offline-Konvertierung von Markdown in PDF. (BSD-2-Klausel)
+</item>
+        <item>
+LAME 3.100 (libmp3lame) – Offline-MP3-Audiokodierungsbibliothek. (LGPL-2.0)
+</item>
+        <item>
+RNNoise (xiph/rnnoise) – Offline-Bibliothek zur neuronalen Sprachunterdrückung für Voice Cleaner. (BSD-3-Klausel)
+</item>
+        <item>
 ExoPlayer / Media3 (androidx.media3) – fortschrittlicher Mediaplayer für robuste Video- und Audiowiedergabe. (Apache-2.0)
 </item>
         <item>
@@ -698,7 +713,7 @@ AndroidX ExifInterface (androidx.exifinterface:exifinterface) – Bibliothek zum
 AndroidX HeifWriter (androidx.heifwriter:heifwriter) – Bibliothek zum Kodieren bearbeiteter Bilder im HEIF/HEIC-Format auf unterstützten Android 9+-Geräten. (Apache-2.0)
 </item>
         <item>
-Amazon Appstore SDK – verarbeitet optionale In-App-Trinkgeldkäufe auf Amazon-Geräten. (Eigentümer)
+Amazon Appstore SDK – verarbeitet optionale In-App-Tippkäufe auf Amazon-Geräten. (Eigentümer)
 </item>
         <item>
 jaudiotagger (com.github.AdrienPoupa:jaudiotagger) – Audio-Tagging-Bibliothek zum Lesen und Bearbeiten von Metadaten und Coverbildern in den Formaten MP3, FLAC, M4A, OGG, OPUS, WAV und WMA. (LGPL-3.0 / LGPL-2.1)

@@ -134,7 +134,7 @@ class IconPackExportActivity : AppCompatActivity() {
                 "toolbar_large_files_finder", "toolbar_empty_folder_cleaner", "toolbar_delete_rules", "toolbar_change_folder_icon", "toolbar_extract_subtitles", "toolbar_extract_audio",
                 "toolbar_convert_to_mp4", "toolbar_set_home_wallpaper", "toolbar_set_lock_wallpaper",
                 "toolbar_set_ringtone", "toolbar_set_notification", "toolbar_set_alarm",
-                "toolbar_exif_cleaner", "toolbar_checksum", "toolbar_music_tagger")
+                "toolbar_exif_cleaner", "toolbar_checksum", "toolbar_music_tagger", "toolbar_tools_hub")
         ))
 
 

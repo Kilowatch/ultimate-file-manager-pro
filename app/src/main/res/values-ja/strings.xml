@@ -22363,6 +22363,714 @@ Android は、システムの制限時間後にバックグラウンド実行を
     <string name="folder_icon_state_not_selected">
 未選択
 </string>
+
+    <!-- Tools Hub & Media/Document Tool Suite (Issue #98) -->
+    <string name="tile_tools_hub">
+ツール
+</string>
+    <string name="tile_tools_hub_subtitle">
+PDF、画像、ビデオ、オーディオ
+</string>
+    <string name="icon_toolbar_tools_hub">Tools Hub</string>
+    <string name="backup_pref_tools_hub">
+ツールハブの最近の履歴
+</string>
+
+    <string name="tools_hub_title">
+ツール
+</string>
+    <string name="tools_hub_subtitle">
+オフライン PDF、画像、ビデオ、オーディオ スイート
+</string>
+    <string name="tools_hub_search_hint">
+検索ツール (例: OCR、MP3、GIF、QR、結合など)
+</string>
+    <string name="tools_hub_clear_search">
+検索をクリア
+</string>
+    <string name="tools_hub_no_results">
+「%1$s」に一致するツールはありません
+</string>
+    <string name="tools_hub_section_recent">
+最近使用した
+</string>
+    <string name="tools_hub_cat_all">
+全て
+</string>
+    <string name="tools_hub_cat_pdf">
+PDF ツール
+</string>
+    <string name="tools_hub_cat_image">
+画像ツール
+</string>
+    <string name="tools_hub_cat_video">
+ビデオツール
+</string>
+    <string name="tools_hub_cat_audio">
+オーディオツール
+</string>
+    <string name="tools_hub_cat_utility">
+公共事業
+</string>
+    <string name="tools_hub_mobile_optimized_badge">
+最高のタッチ感
+</string>
+
+    <!-- Common Tool UI -->
+    <string name="tool_add_files">
+ファイルの追加
+</string>
+    <string name="tool_add_file">
+ファイルを選択
+</string>
+    <string name="tool_change_output_folder">
+出力フォルダーの変更
+</string>
+    <string name="tool_output_folder_label">
+出力フォルダー
+</string>
+    <string name="tool_output_name_label">
+出力ファイル名
+</string>
+    <string name="tool_process_btn">
+プロセス
+</string>
+    <string name="tool_cancel_btn">
+キャンセル
+</string>
+    <string name="tool_save_btn">
+保存
+</string>
+    <string name="tool_copy_btn">
+コピー
+</string>
+    <string name="tool_share_btn">Share</string>
+    <string name="tool_open_url_btn">
+リンクを開く
+</string>
+    <string name="tool_processing">
+処理…
+</string>
+    <string name="tool_processing_pct">
+処理中… %1$d%%
+</string>
+    <string name="tool_cancelled">
+操作がキャンセルされました
+</string>
+    <string name="tool_success_saved">
+%1$s に保存されました
+</string>
+    <string name="tool_success_count">
+%1$d ファイルを %2$s に保存しました
+</string>
+    <string name="tool_error_no_files">
+最初に少なくとも 1 つのファイルを追加してください
+</string>
+    <string name="tool_error_min_files">
+少なくとも %1$d ファイルを選択してください
+</string>
+    <string name="tool_error_invalid_file">
+サポートされていない、または読み取り不可能なファイル
+</string>
+    <string name="tool_error_low_storage">
+出力用の空きストレージ容量が不足しています
+</string>
+    <string name="tool_error_generic">
+操作が失敗しました: %1$s
+</string>
+    <string name="tool_files_selected_count">
+%1$d ファイルが選択されました
+</string>
+    <string name="tool_password_prompt_title">
+パスワードで保護された PDF
+</string>
+    <string name="tool_password_prompt_hint">
+PDFのパスワードを入力してください
+</string>
+    <string name="tool_password_wrong">
+PDF パスワードが正しくありません
+</string>
+
+    <!-- PDF Tools (14) -->
+    <string name="tool_pdf_edit_sign_title">
+PDF の編集、入力、署名
+</string>
+    <string name="tool_pdf_edit_sign_desc">
+フォームに記入し、テキストを追加し、署名を描画または配置します
+</string>
+    <string name="tool_pdf_edit_sign_kw">
+PDF 編集 塗りつぶし 署名フォーム 署名 注釈を付ける 描画
+</string>
+
+    <string name="tool_pdf_images_to_pdf_title">
+画像をPDFに変換
+</string>
+    <string name="tool_pdf_images_to_pdf_desc">
+1 つ以上の写真を 1 つの PDF に結合します
+</string>
+    <string name="tool_pdf_images_to_pdf_kw">
+pdf 画像 写真 jpg png 変換 結合
+</string>
+
+    <string name="tool_pdf_merge_title">
+PDFを結合する
+</string>
+    <string name="tool_pdf_merge_desc">
+複数の PDF ドキュメントをカスタム順序で結合する
+</string>
+    <string name="tool_pdf_merge_kw">
+pdf マージ 結合 結合 連結
+</string>
+
+    <string name="tool_pdf_split_title">
+PDFの分割
+</string>
+    <string name="tool_pdf_split_desc">
+ページ範囲を抽出するか、N ページごとに分割します
+</string>
+    <string name="tool_pdf_split_kw">
+PDF分割抽出ページ範囲カット
+</string>
+
+    <string name="tool_pdf_lock_unlock_title">
+PDF のロックまたはロック解除
+</string>
+    <string name="tool_pdf_lock_unlock_desc">
+PDF をパスワードで暗号化するか、保護を解除します
+</string>
+    <string name="tool_pdf_lock_unlock_kw">
+PDF ロック解除パスワード暗号化復号化保護
+</string>
+
+    <string name="tool_pdf_to_word_title">
+PDF から Word (.docx) へ
+</string>
+    <string name="tool_pdf_to_word_desc">
+PDF のテキストと画像を編集可能な DOCX に変換します
+</string>
+    <string name="tool_pdf_to_word_kw">
+pdf word docx doc ドキュメントを変換
+</string>
+
+    <string name="tool_word_to_pdf_title">
+WordからPDFへ
+</string>
+    <string name="tool_word_to_pdf_desc">
+DOCX または DOC ドキュメントを PDF に変換
+</string>
+    <string name="tool_word_to_pdf_kw">
+Word docx ドキュメントを PDF に変換 ドキュメント
+</string>
+
+    <string name="tool_pdf_to_images_title">
+PDFから画像へ
+</string>
+    <string name="tool_pdf_to_images_desc">
+PDF ページを PNG または JPEG 画像としてエクスポート
+</string>
+    <string name="tool_pdf_to_images_kw">
+pdf から画像へ png jpg エクスポート レンダリング ページ
+</string>
+
+    <string name="tool_pdf_ocr_title">
+検索可能な PDF (OCR)
+</string>
+    <string name="tool_pdf_ocr_desc">
+オフラインでテキストを認識し、検索可能なレイヤーを埋め込む
+</string>
+    <string name="tool_pdf_ocr_kw">
+pdf ocr 検索可能 スキャン テキスト オフラインで認識
+</string>
+
+    <string name="tool_pdf_watermark_title">
+透かしPDF
+</string>
+    <string name="tool_pdf_watermark_desc">
+ページにカスタムのテキストまたは画像の透かしをスタンプします。
+</string>
+    <string name="tool_pdf_watermark_kw">
+PDF透かしスタンプテキストロゴオーバーレイ
+</string>
+
+    <string name="tool_pdf_crop_title">
+PDF の余白をトリミングする
+</string>
+    <string name="tool_pdf_crop_desc">
+ページの余白を均一に、または端ごとにトリミングします。
+</string>
+    <string name="tool_pdf_crop_kw">
+PDF トリミングマージン 境界線の空白をトリミング
+</string>
+
+    <string name="tool_pdf_remove_blank_title">
+空白ページの削除
+</string>
+    <string name="tool_pdf_remove_blank_desc">
+空の PDF ページを自動的に検出して削除します
+</string>
+    <string name="tool_pdf_remove_blank_kw">
+PDF 空白の空の白いページをきれいに削除します
+</string>
+
+    <string name="tool_pdf_extract_images_title">
+PDF から画像を抽出
+</string>
+    <string name="tool_pdf_extract_images_desc">
+PDF ドキュメントから埋め込まれたすべての写真を保存します
+</string>
+    <string name="tool_pdf_extract_images_kw">
+pdf抽出画像写真エクスポート
+</string>
+
+    <string name="tool_markdown_to_pdf_title">
+PDF へのマークダウン
+</string>
+    <string name="tool_markdown_to_pdf_desc">
+表と見出しを含む .md ファイルを PDF にレンダリング
+</string>
+    <string name="tool_markdown_to_pdf_kw">
+マークダウンMDからPDFへの変換レンダリング
+</string>
+
+    <!-- Image Tools (8) -->
+    <string name="tool_img_exact_size_title">
+正確なサイズに圧縮
+</string>
+    <string name="tool_img_exact_size_desc">
+画像を目標の KB または MB のファイル サイズに圧縮します
+</string>
+    <string name="tool_img_exact_size_kw">
+画像圧縮 正確なサイズ kb mb 縮小 縮小
+</string>
+
+    <string name="tool_img_resize_title">
+画像のサイズを変更する
+</string>
+    <string name="tool_img_resize_desc">
+画像を正確なピクセル寸法に拡大縮小する
+</string>
+    <string name="tool_img_resize_kw">
+画像のサイズ変更スケール幅高さピクセル寸法
+</string>
+
+    <string name="tool_img_remove_bg_title">
+背景の削除
+</string>
+    <string name="tool_img_remove_bg_desc">
+オフライン AI 切り抜きを透明 PNG または単色に変換
+</string>
+    <string name="tool_img_remove_bg_kw">
+画像の背景切り抜きを削除透明png ai
+</string>
+
+    <string name="tool_img_convert_title">
+画像フォーマットの変換
+</string>
+    <string name="tool_img_convert_desc">
+JPEG、PNG、WebP 形式間の変換
+</string>
+    <string name="tool_img_convert_kw">
+画像変換形式 jpg jpeg png webp
+</string>
+
+    <string name="tool_img_ocr_title">
+画像からテキストをコピー
+</string>
+    <string name="tool_img_ocr_desc">
+OCR を使用してオフラインで写真からテキストを抽出する
+</string>
+    <string name="tool_img_ocr_kw">
+画像 ocr コピー テキスト スキャン 写真を読み取る
+</string>
+
+    <string name="tool_img_qr_scan_title">
+写真の QR コードをスキャンする
+</string>
+    <string name="tool_img_qr_scan_desc">
+保存された画像から QR およびバーコードをデコードします
+</string>
+    <string name="tool_img_qr_scan_kw">
+画像 qr コード バーコード スキャン デコード 写真
+</string>
+
+    <string name="tool_img_collage_title">
+写真のコラージュ
+</string>
+    <string name="tool_img_collage_desc">
+2 ～ 9 枚の写真をカスタマイズ可能なグリッド レイアウトに配置します
+</string>
+    <string name="tool_img_collage_kw">
+画像写真コラージュグリッドレイアウト結合フレーム
+</string>
+
+    <string name="tool_img_remove_location_title">
+写真から位置情報を削除
+</string>
+    <string name="tool_img_remove_location_desc">
+GPS 座標と EXIF プライバシー メタデータを削除します
+</string>
+    <string name="tool_img_remove_location_kw">
+exifモデルcanoneos760d exifモデルcanoneos760d exifモデルcanoneos760d ジオロケーション プライバシー スクラブ メタデータ ストリップ
+</string>
+
+    <!-- Video Tools (7) -->
+    <string name="tool_vid_trim_title">
+ビデオのトリミング
+</string>
+    <string name="tool_vid_trim_desc">
+開始と終了のタイムスタンプをきれいにカットする
+</string>
+    <string name="tool_vid_trim_kw">
+ビデオ トリム カット クリップの開始終了を短くする
+</string>
+
+    <string name="tool_vid_join_title">
+ビデオに参加する
+</string>
+    <string name="tool_vid_join_desc">
+複数のビデオクリップを 1 つのファイルに結合します
+</string>
+    <string name="tool_vid_join_kw">
+ビデオ結合、マージ、連結、クリップの結合
+</string>
+
+    <string name="tool_vid_crop_title">
+ビデオをクロップする
+</string>
+    <string name="tool_vid_crop_desc">
+ビデオフレームをトリミングするか、プリセットのアスペクト比を適用します
+</string>
+    <string name="tool_vid_crop_kw">
+ビデオクロップフレームのアスペクト比 16:9 9:16 1:1
+</string>
+
+    <string name="tool_vid_rotate_title">
+ビデオを回転する
+</string>
+    <string name="tool_vid_rotate_desc">
+90°、180°、270°回転またはビデオを反転
+</string>
+    <string name="tool_vid_rotate_kw">
+ビデオ回転フリップミラー方向回転
+</string>
+
+    <string name="tool_vid_remove_audio_title">
+ビデオから音声を削除する
+</string>
+    <string name="tool_vid_remove_audio_desc">
+オーディオトラックをロスレスでストリップしてビデオをミュートします
+</string>
+    <string name="tool_vid_remove_audio_kw">
+ビデオ サウンドを削除 オーディオ ミュート サイレント ストリップ
+</string>
+
+    <string name="tool_vid_speed_title">
+ビデオ速度の変更
+</string>
+    <string name="tool_vid_speed_desc">
+再生速度を上げたり下げたりします (0.25 倍 – 4 倍)
+</string>
+    <string name="tool_vid_speed_kw">
+ビデオ速度 スローモーション 速いタイムラプス テンポ
+</string>
+
+    <string name="tool_vid_to_gif_title">
+ビデオからGIFへ
+</string>
+    <string name="tool_vid_to_gif_desc">
+ビデオクリップを高品質のアニメーション GIF に変換します
+</string>
+    <string name="tool_vid_to_gif_kw">
+ビデオをGIFアニメーションクリップに変換し、fpsを変換します
+</string>
+
+    <!-- Audio Tools (7) -->
+    <string name="tool_aud_video_to_mp3_title">
+ビデオを MP3 に変換
+</string>
+    <string name="tool_aud_video_to_mp3_desc">
+ビデオからオーディオを MP3 として直接抽出します
+</string>
+    <string name="tool_aud_video_to_mp3_kw">
+オーディオビデオをmp3に変換サウンド音楽を抽出
+</string>
+
+    <string name="tool_aud_cut_title">
+オーディオをカットする
+</string>
+    <string name="tool_aud_cut_desc">
+オーディオトラックを正確な開始時間と終了時間に合わせてトリミングする
+</string>
+    <string name="tool_aud_cut_kw">
+オーディオカットトリムクリップ着信音短縮
+</string>
+
+    <string name="tool_aud_convert_title">
+オーディオを変換する
+</string>
+    <string name="tool_aud_convert_desc">
+MP3、AAC/M4A、WAV、FLAC、OGG 間の変換
+</string>
+    <string name="tool_aud_convert_kw">
+オーディオ変換形式 mp3 m4a aac wav flac ogg opus
+</string>
+
+    <string name="tool_aud_join_title">
+オーディオに参加する
+</string>
+    <string name="tool_aud_join_desc">
+複数のオーディオトラックを 1 つのファイルに結合する
+</string>
+    <string name="tool_aud_join_kw">
+オーディオ結合、マージ、連結、トラックの結合
+</string>
+
+    <string name="tool_aud_remove_silence_title">
+沈黙を取り除く
+</string>
+    <string name="tool_aud_remove_silence_desc">
+録音から無音のギャップを自動的に削除します
+</string>
+    <string name="tool_aud_remove_silence_kw">
+オーディオ 沈黙を削除 トリム 一時停止 デッドエア
+</string>
+
+    <string name="tool_aud_speed_pitch_title">
+スピードとピッチ
+</string>
+    <string name="tool_aud_speed_pitch_desc">
+オーディオのテンポとピッチを個別に調整する
+</string>
+    <string name="tool_aud_speed_pitch_kw">
+オーディオスピード ピッチ テンポ 半音シフト
+</string>
+
+    <string name="tool_aud_voice_cleaner_title">
+ボイスクリーナー＆ノイズリムーバー
+</string>
+    <string name="tool_aud_voice_cleaner_desc">
+ニューラル AI によりオフラインで背景ノイズを抑制
+</string>
+    <string name="tool_aud_voice_cleaner_kw">
+オーディオ ボイス クリーナー バックグラウンド ノイズ リムーバー ノイズ除去 AI rnnoise
+</string>
+
+    <!-- Existing Utilities surfaced in Tools Hub -->
+    <string name="tool_util_scanner_title">
+ドキュメントスキャナ
+</string>
+    <string name="tool_util_scanner_desc">
+カメラで物理ページをスキャンして PDF に変換します
+</string>
+    <string name="tool_util_scanner_kw">
+書画カメラをスキャンしてPDFの領収書を作成する
+</string>
+
+    <string name="tool_util_gif_creator_title">
+GIFクリエイター（写真）
+</string>
+    <string name="tool_util_gif_creator_desc">
+複数の写真をアニメーション化してループ GIF を作成する
+</string>
+    <string name="tool_util_gif_creator_kw">
+gif 写真 スライドショー アニメーション
+</string>
+
+    <string name="tool_util_analyzer_title">
+ストレージアナライザー
+</string>
+    <string name="tool_util_analyzer_desc">
+大きなフォルダーとディスク使用量を検査する
+</string>
+    <string name="tool_util_analyzer_kw">
+ストレージ アナライザー スペース ディスク クリーンアップ
+</string>
+
+    <string name="tool_util_vault_title">
+暗号化された保管庫
+</string>
+    <string name="tool_util_vault_desc">
+強力な暗号化を使用してプライベート ファイルを保存する
+</string>
+    <string name="tool_util_vault_kw">
+ボールト暗号化プライベートセキュア非表示
+</string>
+
+    <!-- Tool-Specific Labels -->
+    <string name="compress_mode_quality">
+品質 ％
+</string>
+    <string name="compress_mode_exact_size">
+ターゲットの正確なサイズ
+</string>
+    <string name="compress_target_size_hint">
+ターゲットサイズ (例: 100)
+</string>
+    <string name="compress_unit_kb">KB</string>
+    <string name="compress_unit_mb">MB</string>
+    <string name="compress_exact_size_png_note">
+PNG はロスレスです。出力は正確なターゲット サイズを満たすために JPEG としてエンコードされます。
+</string>
+    <string name="compress_exact_size_unreachable">
+最低品質が目標を上回りました。画像に合わせて自動スケーリングされます。
+</string>
+
+    <string name="pdf_lock_mode">
+ロック（パスワードを追加）
+</string>
+    <string name="pdf_unlock_mode">
+ロック解除（パスワードの削除）
+</string>
+    <string name="pdf_password_hint">
+パスワード
+</string>
+    <string name="pdf_password_confirm_hint">
+パスワードを認証する
+</string>
+    <string name="pdf_no_blank_pages">
+空白ページは検出されませんでした
+</string>
+    <string name="pdf_no_images_found">
+この PDF には埋め込み画像が見つかりません
+</string>
+    <string name="pdf_blank_pages_found">
+%1$d 個の空白ページが検出されました
+</string>
+    <string name="pdf_range_hint">
+ページ範囲 (例: 1-3、5、7-10)
+</string>
+    <string name="pdf_split_every_hint">
+N ページごとに分割します (例: 2)
+</string>
+    <string name="pdf_watermark_text_hint">
+透かしテキスト (例: 機密)
+</string>
+    <string name="pdf_crop_margin_hint">
+マージンのインセット (ポイント単位) (例: 36)
+</string>
+    <string name="pdf_sign_clear">
+明確な署名
+</string>
+    <string name="pdf_sign_add_text">
+テキストの追加
+</string>
+    <string name="pdf_sign_place_sig">
+署名を配置する
+</string>
+
+    <string name="ocr_no_text_detected">
+この画像にはテキストが検出されませんでした
+</string>
+    <string name="ocr_copied_clipboard">
+抽出されたテキストがクリップボードにコピーされました
+</string>
+    <string name="qr_no_code_detected">
+この写真には QR コードもバーコードも見つかりませんでした
+</string>
+    <string name="qr_codes_found">
+%1$d コードが見つかりました
+</string>
+    <string name="bg_remove_transparent">
+透過PNG
+</string>
+    <string name="bg_remove_white">
+白い背景
+</string>
+    <string name="bg_remove_black">
+黒の背景
+</string>
+    <string name="collage_spacing_label">
+間隔
+</string>
+    <string name="collage_radius_label">
+コーナー半径
+</string>
+
+    <string name="media_start_sec_hint">
+開始(秒)
+</string>
+    <string name="media_end_sec_hint">
+終了(秒)
+</string>
+    <string name="media_speed_label">
+速度: %1$.2fx
+</string>
+    <string name="media_pitch_label">
+ピッチ: %1$+d 半音
+</string>
+    <string name="media_silence_db_label">
+沈黙のしきい値: %1$d dB
+</string>
+    <string name="media_silence_dur_label">
+最小沈黙時間: %1$.1f s
+</string>
+    <string name="media_noise_strength_label">
+ノイズ除去強度: %1$d%%
+</string>
+    <string name="media_gif_fps_label">
+GIF FPS: %1$d
+</string>
+    <string name="media_gif_width_label">
+GIFの幅: %1$d ピクセル
+</string>
+    <string name="media_mute_audio_opt">
+音声をミュートする
+</string>
+    <string name="media_no_audio_stream">
+このビデオにはオーディオ トラックがありません
+</string>
+    <string name="collage_cycle_layout">
+スイッチのレイアウト
+</string>
+    <string name="vid_crop_square">
+1:1 正方形
+</string>
+    <string name="vid_crop_16_9">
+16:9 ワイド
+</string>
+    <string name="vid_crop_9_16">
+9:16 垂直
+</string>
+    <string name="vid_crop_4_3">
+4:3 クラシック
+</string>
+    <string name="vid_rot_90">
+90°CW
+</string>
+    <string name="vid_rot_180">180°</string>
+    <string name="vid_rot_270">
+270°反時計回り
+</string>
+    <string name="vid_rot_flip">
+水平方向を反転
+</string>
+    <string name="vid_speed_05">
+0.5× 遅い
+</string>
+    <string name="vid_speed_15">
+1.5倍高速
+</string>
+    <string name="vid_speed_20">
+2.0倍高速
+</string>
+    <string name="vid_speed_40">
+4.0× タイムラプス
+</string>
+    <string name="vid_gif_preset_1">
+10 FPS • 480ピクセル
+</string>
+    <string name="vid_gif_preset_2">
+15 FPS • 480ピクセル
+</string>
+    <string name="vid_gif_preset_3">
+10 FPS • 320ピクセル
+</string>
+    <string name="vid_gif_preset_4">
+20 FPS • 640ピクセル
+</string>
+    <string name="pdf_watermark_default">
+機密
+</string>
 </resources>
 
 

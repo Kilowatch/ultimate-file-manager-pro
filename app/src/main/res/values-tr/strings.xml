@@ -22362,6 +22362,714 @@ Seçildi
     <string name="folder_icon_state_not_selected">
 Seçilmedi
 </string>
+
+    <!-- Tools Hub & Media/Document Tool Suite (Issue #98) -->
+    <string name="tile_tools_hub">
+Aletler
+</string>
+    <string name="tile_tools_hub_subtitle">
+PDF, Resim, Video ve Ses
+</string>
+    <string name="icon_toolbar_tools_hub">Tools Hub</string>
+    <string name="backup_pref_tools_hub">
+Araçlar Merkezi Yakın Geçmiş
+</string>
+
+    <string name="tools_hub_title">
+Aletler
+</string>
+    <string name="tools_hub_subtitle">
+Çevrimdışı PDF, Resim, Video ve Ses Paketi
+</string>
+    <string name="tools_hub_search_hint">
+Arama araçları (örn. OCR, MP3, GIF, QR, birleştirme…)
+</string>
+    <string name="tools_hub_clear_search">
+Aramayı temizle
+</string>
+    <string name="tools_hub_no_results">
+\"%1$s\" ile eşleşen araç yok
+</string>
+    <string name="tools_hub_section_recent">
+Son Kullanılanlar
+</string>
+    <string name="tools_hub_cat_all">
+Tüm
+</string>
+    <string name="tools_hub_cat_pdf">
+PDF Araçları
+</string>
+    <string name="tools_hub_cat_image">
+Görüntü Araçları
+</string>
+    <string name="tools_hub_cat_video">
+Video Araçları
+</string>
+    <string name="tools_hub_cat_audio">
+Ses Araçları
+</string>
+    <string name="tools_hub_cat_utility">
+Yardımcı programlar
+</string>
+    <string name="tools_hub_mobile_optimized_badge">
+Dokunmada en iyisi
+</string>
+
+    <!-- Common Tool UI -->
+    <string name="tool_add_files">
+Dosya Ekle
+</string>
+    <string name="tool_add_file">
+Dosya Seç
+</string>
+    <string name="tool_change_output_folder">
+Çıkış Klasörünü Değiştir
+</string>
+    <string name="tool_output_folder_label">
+Çıkış Klasörü
+</string>
+    <string name="tool_output_name_label">
+Çıkış Dosyası Adı
+</string>
+    <string name="tool_process_btn">
+İşlem
+</string>
+    <string name="tool_cancel_btn">
+İptal etmek
+</string>
+    <string name="tool_save_btn">
+Kaydetmek
+</string>
+    <string name="tool_copy_btn">
+Kopyala
+</string>
+    <string name="tool_share_btn">Share</string>
+    <string name="tool_open_url_btn">
+Bağlantıyı Aç
+</string>
+    <string name="tool_processing">
+İşleme…
+</string>
+    <string name="tool_processing_pct">
+İşleniyor…%%1$d
+</string>
+    <string name="tool_cancelled">
+İşlem iptal edildi
+</string>
+    <string name="tool_success_saved">
+%1$s konumuna kaydedildi
+</string>
+    <string name="tool_success_count">
+%1$d dosya %2$s klasörüne kaydedildi
+</string>
+    <string name="tool_error_no_files">
+Lütfen önce en az bir dosya ekleyin
+</string>
+    <string name="tool_error_min_files">
+Lütfen en az %1$d dosya seçin
+</string>
+    <string name="tool_error_invalid_file">
+Desteklenmeyen veya okunamayan dosya
+</string>
+    <string name="tool_error_low_storage">
+Çıktı için yeterli boş depolama alanı yok
+</string>
+    <string name="tool_error_generic">
+İşlem başarısız oldu: %1$s
+</string>
+    <string name="tool_files_selected_count">
+%1$d dosya seçildi
+</string>
+    <string name="tool_password_prompt_title">
+Şifre Korumalı PDF
+</string>
+    <string name="tool_password_prompt_hint">
+PDF şifresini girin
+</string>
+    <string name="tool_password_wrong">
+Yanlış PDF şifresi
+</string>
+
+    <!-- PDF Tools (14) -->
+    <string name="tool_pdf_edit_sign_title">
+PDF\'yi Düzenleyin, Doldurun ve İmzalayın
+</string>
+    <string name="tool_pdf_edit_sign_desc">
+Formları doldurun, metin ekleyin ve imza çizin veya yerleştirin
+</string>
+    <string name="tool_pdf_edit_sign_kw">
+pdf düzenle doldur işaret formu imza açıklama ekle çekiliş
+</string>
+
+    <string name="tool_pdf_images_to_pdf_title">
+Resimleri PDF\'ye dönüştürme
+</string>
+    <string name="tool_pdf_images_to_pdf_desc">
+Bir veya daha fazla fotoğrafı tek bir PDF\'de birleştirin
+</string>
+    <string name="tool_pdf_images_to_pdf_kw">
+pdf görüntüler fotoğraflar jpg png dönüştürme birleştirme
+</string>
+
+    <string name="tool_pdf_merge_title">
+PDF\'leri birleştir
+</string>
+    <string name="tool_pdf_merge_desc">
+Birden fazla PDF belgesini özel sırayla birleştirin
+</string>
+    <string name="tool_pdf_merge_kw">
+pdf birleştirme birleştirme birleştirme birleştirme
+</string>
+
+    <string name="tool_pdf_split_title">
+PDF\'yi böl
+</string>
+    <string name="tool_pdf_split_desc">
+Sayfa aralıklarını çıkarın veya her N sayfayı bölün
+</string>
+    <string name="tool_pdf_split_kw">
+pdf bölünmüş ayıklama sayfaları aralığı kesme
+</string>
+
+    <string name="tool_pdf_lock_unlock_title">
+PDF\'yi Kilitle veya Kilidini Aç
+</string>
+    <string name="tool_pdf_lock_unlock_desc">
+PDF\'yi parolayla şifreleyin veya korumayı kaldırın
+</string>
+    <string name="tool_pdf_lock_unlock_kw">
+pdf kilitleme kilidini açma parola şifreleme şifre çözme koruma
+</string>
+
+    <string name="tool_pdf_to_word_title">
+PDF\'den Word\'e (.docx)
+</string>
+    <string name="tool_pdf_to_word_desc">
+PDF metinlerini ve resimlerini düzenlenebilir bir DOCX\'e dönüştürün
+</string>
+    <string name="tool_pdf_to_word_kw">
+pdf word docx doc belge dönüştürme
+</string>
+
+    <string name="tool_word_to_pdf_title">
+Word\'den PDF\'ye
+</string>
+    <string name="tool_word_to_pdf_desc">
+DOCX veya DOC belgelerini PDF\'ye dönüştürün
+</string>
+    <string name="tool_word_to_pdf_kw">
+word docx doc\'tan pdf\'ye belge dönüştürme
+</string>
+
+    <string name="tool_pdf_to_images_title">
+PDF\'den Görüntülere Dönüştürme
+</string>
+    <string name="tool_pdf_to_images_desc">
+PDF sayfalarını PNG veya JPEG görüntüleri olarak dışa aktarın
+</string>
+    <string name="tool_pdf_to_images_kw">
+pdf\'den görüntülere png jpg dışa aktarma oluşturma sayfaları
+</string>
+
+    <string name="tool_pdf_ocr_title">
+Aranabilir PDF (OCR)
+</string>
+    <string name="tool_pdf_ocr_desc">
+Metni çevrimdışı tanıyın ve aranabilir bir katman ekleyin
+</string>
+    <string name="tool_pdf_ocr_kw">
+pdf ocr aranabilir tarama metni çevrimdışı tanıma
+</string>
+
+    <string name="tool_pdf_watermark_title">
+Filigran PDF
+</string>
+    <string name="tool_pdf_watermark_desc">
+Sayfalara özel metin veya resim filigranları damgalama
+</string>
+    <string name="tool_pdf_watermark_kw">
+pdf filigran damga metni logo kaplaması
+</string>
+
+    <string name="tool_pdf_crop_title">
+PDF Kenar Boşluklarını Kırp
+</string>
+    <string name="tool_pdf_crop_desc">
+Sayfa kenar boşluklarını eşit şekilde veya kenar başına kırpın
+</string>
+    <string name="tool_pdf_crop_kw">
+pdf kırpma kenar boşlukları kenarlığı kırp boşluk boşlukları
+</string>
+
+    <string name="tool_pdf_remove_blank_title">
+Boş Sayfaları Kaldır
+</string>
+    <string name="tool_pdf_remove_blank_desc">
+Boş PDF sayfalarını otomatik olarak algıla ve sil
+</string>
+    <string name="tool_pdf_remove_blank_kw">
+pdf boş boş beyaz sayfaları kaldır temiz
+</string>
+
+    <string name="tool_pdf_extract_images_title">
+PDF\'den Görüntüleri Çıkartın
+</string>
+    <string name="tool_pdf_extract_images_desc">
+Tüm gömülü fotoğrafları bir PDF belgesinden kaydedin
+</string>
+    <string name="tool_pdf_extract_images_kw">
+pdf görüntüleri ayıklamak fotoğrafları dışa aktarma
+</string>
+
+    <string name="tool_markdown_to_pdf_title">
+PDF\'ye işaretleme
+</string>
+    <string name="tool_markdown_to_pdf_desc">
+Tablolar ve başlıklar içeren .md dosyalarını PDF\'ye dönüştürün
+</string>
+    <string name="tool_markdown_to_pdf_kw">
+markdown md\'yi pdf\'ye dönüştürme render
+</string>
+
+    <!-- Image Tools (8) -->
+    <string name="tool_img_exact_size_title">
+Tam Boyuta Sıkıştır
+</string>
+    <string name="tool_img_exact_size_desc">
+Görüntüleri hedef KB veya MB dosya boyutuna sıkıştırın
+</string>
+    <string name="tool_img_exact_size_kw">
+görüntü sıkıştır tam boyutta kb mb küçült
+</string>
+
+    <string name="tool_img_resize_title">
+Resmi Yeniden Boyutlandır
+</string>
+    <string name="tool_img_resize_desc">
+Görüntüleri tam piksel boyutlarına göre ölçeklendirin
+</string>
+    <string name="tool_img_resize_kw">
+resim yeniden boyutlandırma ölçek genişlik yükseklik piksel boyutlar
+</string>
+
+    <string name="tool_img_remove_bg_title">
+Arka Planı Kaldır
+</string>
+    <string name="tool_img_remove_bg_desc">
+Şeffaf PNG\'ye veya düz renge çevrimdışı AI kesme
+</string>
+    <string name="tool_img_remove_bg_kw">
+görüntü arka planı kaldır kesme şeffaf png ai
+</string>
+
+    <string name="tool_img_convert_title">
+Resim Formatını Dönüştür
+</string>
+    <string name="tool_img_convert_desc">
+JPEG, PNG ve WebP formatları arasında dönüştürme
+</string>
+    <string name="tool_img_convert_kw">
+görüntü dönüştürme formatı jpg jpeg png webp
+</string>
+
+    <string name="tool_img_ocr_title">
+Resimden Metni Kopyala
+</string>
+    <string name="tool_img_ocr_desc">
+OCR ile çevrimdışı fotoğraflardan metin çıkarın
+</string>
+    <string name="tool_img_ocr_kw">
+resim ocr kopyala metin tara oku fotoğraf
+</string>
+
+    <string name="tool_img_qr_scan_title">
+Fotoğraflardaki QR Kodlarını Tarayın
+</string>
+    <string name="tool_img_qr_scan_desc">
+Kaydedilen görsellerdeki QR kodlarını ve barkodları çözün
+</string>
+    <string name="tool_img_qr_scan_kw">
+görüntü qr kodu barkod tarama kod çözme fotoğraf
+</string>
+
+    <string name="tool_img_collage_title">
+Fotoğraf Kolajı
+</string>
+    <string name="tool_img_collage_desc">
+2-9 fotoğrafı özelleştirilebilir ızgara düzenleri halinde düzenleyin
+</string>
+    <string name="tool_img_collage_kw">
+görüntü fotoğraf kolajı ızgara düzeni çerçeveyi birleştirme
+</string>
+
+    <string name="tool_img_remove_location_title">
+Konumu Fotoğraflardan Kaldır
+</string>
+    <string name="tool_img_remove_location_desc">
+GPS koordinatlarını ve EXIF ​​gizlilik meta verilerini soyun
+</string>
+    <string name="tool_img_remove_location_kw">
+resim exif gps konum gizliliği temizleme meta veri şeridi
+</string>
+
+    <!-- Video Tools (7) -->
+    <string name="tool_vid_trim_title">
+Videoyu Kırp
+</string>
+    <string name="tool_vid_trim_desc">
+Başlangıç ​​ve bitiş zaman damgalarını temiz bir şekilde kesin
+</string>
+    <string name="tool_vid_trim_kw">
+video kırp kes klip başlat bitiş kısalt
+</string>
+
+    <string name="tool_vid_join_title">
+Videolara Katılın
+</string>
+    <string name="tool_vid_join_desc">
+Birden fazla video klibi tek bir dosyada birleştirin
+</string>
+    <string name="tool_vid_join_kw">
+video birleştirme birleştirme birleştirme birleştirme klipleri birleştirme
+</string>
+
+    <string name="tool_vid_crop_title">
+Videoyu Kırp
+</string>
+    <string name="tool_vid_crop_desc">
+Video karesini kırpın veya önceden ayarlanmış en boy oranlarını uygulayın
+</string>
+    <string name="tool_vid_crop_kw">
+video kırpma çerçevesi en boy oranı 16:9 9:16 1:1
+</string>
+
+    <string name="tool_vid_rotate_title">
+Videoyu Döndür
+</string>
+    <string name="tool_vid_rotate_desc">
+90°, 180°, 270° döndürün veya videoyu çevirin
+</string>
+    <string name="tool_vid_rotate_kw">
+video döndürme çevirme ayna yönlendirme çevirme
+</string>
+
+    <string name="tool_vid_remove_audio_title">
+Videodan Sesi Kaldır
+</string>
+    <string name="tool_vid_remove_audio_desc">
+Videoyu kapatmak için ses parçalarını kayıpsız bir şekilde soyun
+</string>
+    <string name="tool_vid_remove_audio_kw">
+video sesi kaldır sesi kapat sessiz şerit
+</string>
+
+    <string name="tool_vid_speed_title">
+Video Hızını Değiştir
+</string>
+    <string name="tool_vid_speed_desc">
+Oynatmayı hızlandırın veya yavaşlatın (0,25× – 4×)
+</string>
+    <string name="tool_vid_speed_kw">
+video hızı yavaş çekim hızlı timelapse tempo
+</string>
+
+    <string name="tool_vid_to_gif_title">
+Videoyu GIF\'e dönüştürme
+</string>
+    <string name="tool_vid_to_gif_desc">
+Bir video klibi yüksek kaliteli animasyonlu GIF\'e dönüştürün
+</string>
+    <string name="tool_vid_to_gif_kw">
+videoyu gif\'e dönüştürme animasyonlu klip fps\'ye dönüştürme
+</string>
+
+    <!-- Audio Tools (7) -->
+    <string name="tool_aud_video_to_mp3_title">
+Videoyu MP3\'e dönüştürme
+</string>
+    <string name="tool_aud_video_to_mp3_desc">
+Videodan sesi doğrudan MP3 olarak çıkarın
+</string>
+    <string name="tool_aud_video_to_mp3_kw">
+ses videosunu mp3\'e çıkarmak, ses müziğini çıkarmak
+</string>
+
+    <string name="tool_aud_cut_title">
+Sesi Kes
+</string>
+    <string name="tool_aud_cut_desc">
+Ses parçalarını tam başlangıç ​​ve bitiş zamanlarına göre kırpın
+</string>
+    <string name="tool_aud_cut_kw">
+ses kesme kırpma klip zil sesi kısaltma
+</string>
+
+    <string name="tool_aud_convert_title">
+Sesi Dönüştür
+</string>
+    <string name="tool_aud_convert_desc">
+MP3, AAC/M4A, WAV, FLAC ve OGG arasında dönüştürme
+</string>
+    <string name="tool_aud_convert_kw">
+ses dönüştürme formatı mp3 m4a aac wav flac ogg opus
+</string>
+
+    <string name="tool_aud_join_title">
+Sese Katılın
+</string>
+    <string name="tool_aud_join_desc">
+Birden fazla ses parçasını tek bir dosyada birleştirin
+</string>
+    <string name="tool_aud_join_kw">
+ses birleştirme birleştirme birleştirme birleştirme parçaları birleştirme
+</string>
+
+    <string name="tool_aud_remove_silence_title">
+Sessizliği Kaldır
+</string>
+    <string name="tool_aud_remove_silence_desc">
+Kayıtlardaki sessiz boşlukları otomatik olarak çıkarın
+</string>
+    <string name="tool_aud_remove_silence_kw">
+ses sessizliği kaldır ölü havayı duraklat
+</string>
+
+    <string name="tool_aud_speed_pitch_title">
+Hız ve Adım
+</string>
+    <string name="tool_aud_speed_pitch_desc">
+Ses temposunu ve perdesini bağımsız olarak ayarlayın
+</string>
+    <string name="tool_aud_speed_pitch_kw">
+ses hızı perde tempo yarım ton kaydırma
+</string>
+
+    <string name="tool_aud_voice_cleaner_title">
+Ses Temizleyici ve Gürültü Giderici
+</string>
+    <string name="tool_aud_voice_cleaner_desc">
+Nöral yapay zeka ile çevrimdışı arka plan gürültüsünü bastırın
+</string>
+    <string name="tool_aud_voice_cleaner_kw">
+ses ses temizleyici arka plan gürültüsü giderici gürültü giderme ai rnnoise
+</string>
+
+    <!-- Existing Utilities surfaced in Tools Hub -->
+    <string name="tool_util_scanner_title">
+Belge Tarayıcı
+</string>
+    <string name="tool_util_scanner_desc">
+Fiziksel sayfaları kameranızla PDF\'ye tarayın
+</string>
+    <string name="tool_util_scanner_kw">
+belge kamerası pdf makbuzlarını tara
+</string>
+
+    <string name="tool_util_gif_creator_title">
+GIF Oluşturucu (Fotoğraflar)
+</string>
+    <string name="tool_util_gif_creator_desc">
+Birden fazla fotoğrafı döngüsel bir GIF\'e dönüştürün
+</string>
+    <string name="tool_util_gif_creator_kw">
+gif fotoğrafları slayt gösterisi canlandırın
+</string>
+
+    <string name="tool_util_analyzer_title">
+Depolama Analizörü
+</string>
+    <string name="tool_util_analyzer_desc">
+Büyük klasörleri ve disk kullanımını inceleyin
+</string>
+    <string name="tool_util_analyzer_kw">
+depolama analizörü alanı diski temizleme
+</string>
+
+    <string name="tool_util_vault_title">
+Şifreli Kasa
+</string>
+    <string name="tool_util_vault_desc">
+Özel dosyaları güçlü şifrelemeyle saklayın
+</string>
+    <string name="tool_util_vault_kw">
+kasa şifrelemek özel güvenli gizlemek
+</string>
+
+    <!-- Tool-Specific Labels -->
+    <string name="compress_mode_quality">
+Kalite %
+</string>
+    <string name="compress_mode_exact_size">
+Hedefin Tam Boyutu
+</string>
+    <string name="compress_target_size_hint">
+Hedef boyutu (ör. 100)
+</string>
+    <string name="compress_unit_kb">KB</string>
+    <string name="compress_unit_mb">MB</string>
+    <string name="compress_exact_size_png_note">
+PNG kayıpsızdır; çıktı, tam hedef boyutunu karşılamak için JPEG olarak kodlanacaktır.
+</string>
+    <string name="compress_exact_size_unreachable">
+Minimum kalite hedefi aştı; sığacak şekilde otomatik ölçeklendirilmiş görüntü.
+</string>
+
+    <string name="pdf_lock_mode">
+Kilitle (Şifre Ekle)
+</string>
+    <string name="pdf_unlock_mode">
+Kilidi Aç (Şifreyi Kaldır)
+</string>
+    <string name="pdf_password_hint">
+Şifre
+</string>
+    <string name="pdf_password_confirm_hint">
+Şifreyi Onayla
+</string>
+    <string name="pdf_no_blank_pages">
+Boş sayfa algılanmadı
+</string>
+    <string name="pdf_no_images_found">
+Bu PDF\'de gömülü resim bulunamadı
+</string>
+    <string name="pdf_blank_pages_found">
+%1$d boş sayfa algılandı
+</string>
+    <string name="pdf_range_hint">
+Sayfa aralıkları (ör. 1-3, 5, 7-10)
+</string>
+    <string name="pdf_split_every_hint">
+Her N sayfayı bölün (ör. 2)
+</string>
+    <string name="pdf_watermark_text_hint">
+Filigran metni (ör. GİZLİ)
+</string>
+    <string name="pdf_crop_margin_hint">
+Nokta cinsinden kenar boşluğu (ör. 36)
+</string>
+    <string name="pdf_sign_clear">
+İmzayı Temizle
+</string>
+    <string name="pdf_sign_add_text">
+Metin Ekle
+</string>
+    <string name="pdf_sign_place_sig">
+İmzayı Yerleştir
+</string>
+
+    <string name="ocr_no_text_detected">
+Bu resimde metin algılanmadı
+</string>
+    <string name="ocr_copied_clipboard">
+Çıkarılan metin panoya kopyalandı
+</string>
+    <string name="qr_no_code_detected">
+Bu fotoğrafta QR kodu veya barkod bulunamadı
+</string>
+    <string name="qr_codes_found">
+%1$d kod bulundu
+</string>
+    <string name="bg_remove_transparent">
+Şeffaf PNG
+</string>
+    <string name="bg_remove_white">
+Beyaz Arka Plan
+</string>
+    <string name="bg_remove_black">
+Siyah Arka Plan
+</string>
+    <string name="collage_spacing_label">
+Aralık
+</string>
+    <string name="collage_radius_label">
+Köşe Yarıçapı
+</string>
+
+    <string name="media_start_sec_hint">
+Başlat (saniye)
+</string>
+    <string name="media_end_sec_hint">
+Bitiş (saniye)
+</string>
+    <string name="media_speed_label">
+Hız: %1$.2fx
+</string>
+    <string name="media_pitch_label">
+Ses Tonu: %1$+d yarım ton
+</string>
+    <string name="media_silence_db_label">
+Sessizlik Eşiği: %1$d dB
+</string>
+    <string name="media_silence_dur_label">
+Minimum Sessizlik: %1$.1f sn
+</string>
+    <string name="media_noise_strength_label">
+Gürültü Giderme Gücü: %%1$d
+</string>
+    <string name="media_gif_fps_label">
+GIF FPS\'si: %1$d
+</string>
+    <string name="media_gif_width_label">
+GIF Genişliği: %1$d piksel
+</string>
+    <string name="media_mute_audio_opt">
+Sesi kapat
+</string>
+    <string name="media_no_audio_stream">
+Bu videoda ses parçası yok
+</string>
+    <string name="collage_cycle_layout">
+Anahtar Düzeni
+</string>
+    <string name="vid_crop_square">
+1:1 Kare
+</string>
+    <string name="vid_crop_16_9">
+16:9 Geniş
+</string>
+    <string name="vid_crop_9_16">
+9:16 Dikey
+</string>
+    <string name="vid_crop_4_3">
+4:3 Klasik
+</string>
+    <string name="vid_rot_90">
+90° CW
+</string>
+    <string name="vid_rot_180">180°</string>
+    <string name="vid_rot_270">
+270° CCW
+</string>
+    <string name="vid_rot_flip">
+Yatay Çevir
+</string>
+    <string name="vid_speed_05">
+0,5× Yavaş
+</string>
+    <string name="vid_speed_15">
+1,5× Hızlı
+</string>
+    <string name="vid_speed_20">
+2,0× Hızlı
+</string>
+    <string name="vid_speed_40">
+4.0× Zaman Atlamalı
+</string>
+    <string name="vid_gif_preset_1">
+10 FPS • 480 piksel
+</string>
+    <string name="vid_gif_preset_2">
+15 FPS • 480 piksel
+</string>
+    <string name="vid_gif_preset_3">
+10 FPS • 320 piksel
+</string>
+    <string name="vid_gif_preset_4">
+20 FPS • 640 piksel
+</string>
+    <string name="pdf_watermark_default">
+GİZLİ
+</string>
 </resources>
 
 

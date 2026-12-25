@@ -1783,6 +1783,18 @@ class FileBrowserFragment : Fragment() {
                 })
             }
 
+            // Tools Hub (PDF, Image, Video & Audio Suite — self-contained, no Activity cast)
+            if (pm.isIconEnabled(context, pm.KEY_TOOLS_HUB)) {
+                list.add(FileToolsBottomSheet.ActionItem("tools_hub", getString(R.string.tools_hub_title), R.drawable.ic_tools_hub, "toolbar_tools_hub") {
+                    startActivity(android.content.Intent(requireContext(), za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity::class.java).apply {
+                        putStringArrayListExtra(
+                            za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity.EXTRA_PRESELECTED_PATHS,
+                            java.util.ArrayList(selected.filter { it.isFile }.map { it.absolutePath })
+                        )
+                    })
+                })
+            }
+
 
             // Wallpaper (Single image file, mobile only)
             val isSingleImage = count == 1 && selected.first().isFile &&
@@ -2702,6 +2714,14 @@ class FileBrowserFragment : Fragment() {
                     putStringArrayListExtra(
                         za.kilowatch.ultimatefilemanager.viewer.ExifToolsActivity.EXTRA_FILE_PATHS,
                         ArrayList(selected.map { it.absolutePath })
+                    )
+                })
+            }
+            pm.ACTION_TOOLS_HUB -> {
+                startActivity(Intent(requireContext(), za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity::class.java).apply {
+                    putStringArrayListExtra(
+                        za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity.EXTRA_PRESELECTED_PATHS,
+                        ArrayList(selected.filter { it.isFile }.map { it.absolutePath })
                     )
                 })
             }

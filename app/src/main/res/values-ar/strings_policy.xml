@@ -671,6 +671,21 @@ Ktor (io.ktor) — إطار عمل ويب خفيف الوزن يُستخدم ل�
 PDFBox-Android (com.tom-roush:pdfbox-android) — مكتبة لعرض وعرض مستندات PDF محليًا. (أباتشي-2.0)
 </item>
         <item>
+Tesseract4Android 4.9.0 (cz.adaptech.tesseract4android) - محرك التعرف الضوئي على الحروف (OCR) على الجهاز دون اتصال بالإنترنت لملفات PDF القابلة للبحث واستخراج نص الصورة. (أباتشي-2.0)
+</item>
+        <item>
+ONNX Runtime Android 1.20.0 (com.microsoft.onnxruntime) وU2-Net-P — الاستدلال العصبي الموجود على الجهاز دون الاتصال بالإنترنت لإزالة خلفية الصورة. (معهد ماساتشوستس للتكنولوجيا / أباتشي-2.0)
+</item>
+        <item>
+CommonMark 0.24.0 (org.commonmark) — محلل Markdown لتحويل Markdown إلى PDF دون الاتصال بالإنترنت. (BSD-2-بند)
+</item>
+        <item>
+LAME 3.100 (libmp3lame) - مكتبة ترميز الصوت MP3 غير المتصلة بالإنترنت. (إل جي بي إل-2.0)
+</item>
+        <item>
+RNNoise (xiph/rnnoise) - مكتبة تقليل الضوضاء من الكلام العصبي غير المتصلة بالإنترنت لبرنامج Voice Cleaner. (BSD-3-بند)
+</item>
+        <item>
 ExoPlayer / Media3 (androidx.media3) — مشغل وسائط متقدم لتشغيل الفيديو والصوت بشكل قوي. (أباتشي-2.0)
 </item>
         <item>
@@ -716,7 +731,7 @@ libmpv 0.41.0 (mpv-player/mpv) — محرك تشغيل فيديو أصلي عا�
 libass 0.17.5 (libass/libass) — عارض ترجمة محمول بنمط ASS/SSA مع خط مدمج ودعم الترجمة المزدوجة. (مركز الدراسات الدولي)
 </item>
         <item>
-FFmpeg 8.1.2 (ffmpeg.org) — إطار عمل الوسائط المتعددة LGPL لدمج الصوت/الفيديو، وفك التشفير، وأدوات البث المساعدة. (LGPL-2.1 أو الأحدث)
+FFmpeg 8.1.2 (ffmpeg.org) — إطار عمل LGPL للوسائط المتعددة لدمج الصوت/الفيديو، وفك التشفير، وأدوات البث المساعدة. (LGPL-2.1 أو الأحدث)
 </item>
         <item>
 libplacebo 7.351.0 (code.videolan.org/videolan/libplacebo) - عرض الفيديو المسرع بواسطة وحدة معالجة الرسومات، ورسم خرائط نغمات HDR، وخط التظليل المخصص الذي يستخدمه libmpv. (LGPL-2.1 أو الأحدث)
