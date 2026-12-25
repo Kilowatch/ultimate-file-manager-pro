@@ -25,7 +25,7 @@
             android:layout_height="26dp"
             android:layout_gravity="center"
             android:src="@drawable/ic_check"
-            app:tint="@color/tv_button_focused_yellow_text"
+            app:tint="@color/tv_icon_tint"
             android:importantForAccessibility="no" />
     </FrameLayout>
 

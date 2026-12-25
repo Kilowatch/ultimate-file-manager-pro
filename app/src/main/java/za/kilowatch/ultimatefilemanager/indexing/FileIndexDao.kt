@@ -189,6 +189,7 @@ interface FileIndexDao {
     @Query("""
         SELECT * FROM file_index
         WHERE hash = :hash AND size = :size AND hash != ''
+          AND LOWER(filename) != '.nomedia'
         ORDER BY storageId, path
     """)
     suspend fun getDuplicates(hash: String, size: Long): List<FileIndex>
@@ -457,6 +458,7 @@ interface FileIndexDao {
         SELECT hash, COUNT(*) as fileCount, SUM(size) as totalSize
         FROM file_index
         WHERE hash != '' AND isDirectory = 0 AND storageId = :storageId
+          AND LOWER(filename) != '.nomedia'
           AND path NOT LIKE '%/.UFM_Recyclebin/%'
           AND path NOT LIKE '%/.UFM_Recyclebin'
         GROUP BY hash
@@ -469,6 +471,7 @@ interface FileIndexDao {
     @Query("""
         SELECT * FROM file_index
         WHERE hash = :hash AND isDirectory = 0 AND storageId = :storageId
+          AND LOWER(filename) != '.nomedia'
           AND path NOT LIKE '%/.UFM_Recyclebin/%'
           AND path NOT LIKE '%/.UFM_Recyclebin'
         ORDER BY path ASC
@@ -482,6 +485,7 @@ interface FileIndexDao {
     @Query("""
         SELECT * FROM file_index
         WHERE hash IN (:hashes) AND hash != '' AND isDirectory = 0 AND (:storageId = '' OR storageId = :storageId)
+          AND LOWER(filename) != '.nomedia'
           AND path NOT LIKE '%/.UFM_Recyclebin/%'
           AND path NOT LIKE '%/.UFM_Recyclebin'
         ORDER BY hash, path ASC
@@ -497,12 +501,14 @@ interface FileIndexDao {
         FROM file_index
         WHERE hash != '' AND isDirectory = 0 
           AND (:storageId = '' OR storageId = :storageId)
+          AND LOWER(filename) != '.nomedia'
           AND path NOT LIKE '%/.UFM_Recyclebin/%'
           AND path NOT LIKE '%/.UFM_Recyclebin'
           AND hash IN (
               SELECT DISTINCT hash FROM file_index
               WHERE (:storageId = '' OR storageId = :storageId) 
                 AND isDirectory = 0 AND hash != ''
+                AND LOWER(filename) != '.nomedia'
                 AND path NOT LIKE '%/.UFM_Recyclebin/%'
                 AND path NOT LIKE '%/.UFM_Recyclebin'
                 AND (
@@ -527,6 +533,7 @@ interface FileIndexDao {
     @Query("""
         SELECT * FROM file_index
         WHERE hash IN (:hashes) AND hash != '' AND isDirectory = 0 AND storageId = :storageId
+          AND LOWER(filename) != '.nomedia'
           AND path NOT LIKE '%/.UFM_Recyclebin/%'
           AND path NOT LIKE '%/.UFM_Recyclebin'
           AND (folderPath = :folderPath OR folderPath LIKE :folderPath || '/%')
@@ -536,19 +543,21 @@ interface FileIndexDao {
 
     /**
      * Fetches only files that share an exact (size, filename) pair with at least one other file
-     * on [storageId] (excluding recycle bin), avoiding loading non-duplicate rows into memory.
+     * on [storageId] (excluding recycle bin and .nomedia marker files), avoiding loading non-duplicate rows into memory.
      */
     @Query("""
         SELECT f.* FROM file_index f
         INNER JOIN (
             SELECT size, filename FROM file_index
             WHERE isDirectory = 0 AND storageId = :storageId
+              AND LOWER(filename) != '.nomedia'
               AND path NOT LIKE '%/.UFM_Recyclebin/%'
               AND path NOT LIKE '%/.UFM_Recyclebin'
             GROUP BY size, filename
             HAVING COUNT(*) > 1
         ) d ON f.size = d.size AND f.filename = d.filename
         WHERE f.isDirectory = 0 AND f.storageId = :storageId
+          AND LOWER(f.filename) != '.nomedia'
           AND f.path NOT LIKE '%/.UFM_Recyclebin/%'
           AND f.path NOT LIKE '%/.UFM_Recyclebin'
         ORDER BY f.size DESC, f.path ASC
@@ -556,11 +565,12 @@ interface FileIndexDao {
     suspend fun getSizeNameDuplicateCandidates(storageId: String): List<FileIndex>
 
     /**
-     * Fetches indexed image files on [storageId] (excluding recycle bin) for Perceptual Similarity.
+     * Fetches indexed image files on [storageId] (excluding recycle bin and .nomedia) for Perceptual Similarity.
      */
     @Query("""
         SELECT * FROM file_index
         WHERE isDirectory = 0 AND storageId = :storageId
+          AND LOWER(filename) != '.nomedia'
           AND path NOT LIKE '%/.UFM_Recyclebin/%'
           AND path NOT LIKE '%/.UFM_Recyclebin'
           AND (mimeType LIKE 'image/%' OR LOWER(extension) IN ('jpg','jpeg','png','webp','bmp','heic','heif','gif'))
@@ -574,6 +584,7 @@ interface FileIndexDao {
     @Query("""
         SELECT * FROM file_index
         WHERE isDirectory = 0 AND storageId = :storageId
+          AND LOWER(filename) != '.nomedia'
           AND path NOT LIKE '%/.UFM_Recyclebin/%'
           AND path NOT LIKE '%/.UFM_Recyclebin'
           AND (folderPath = :folderPath OR folderPath LIKE :folderPath || '/%')

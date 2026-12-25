@@ -21,6 +21,9 @@ class AnalyzerRecommendationAdapter(
     private val onClick: (CleanupRecommendation) -> Unit
 ) : RecyclerView.Adapter<AnalyzerRecommendationAdapter.VH>() {
 
+    // Lazily cached TV focused-state ColorStateLists per RiskLevel
+    private val tvRiskCslCache = java.util.EnumMap<RiskLevel, android.content.res.ColorStateList>(RiskLevel::class.java)
+
     inner class VH(v: View) : RecyclerView.ViewHolder(v) {
         val txtTitle   : TextView  = v.findViewById(R.id.txtRecTitle)
         val txtDesc    : TextView  = v.findViewById(R.id.txtRecDescription)
@@ -66,7 +69,17 @@ class AnalyzerRecommendationAdapter(
         }
 
         holder.txtRisk.text = riskLabel
-        holder.txtRisk.setTextColor(riskColor)
+        if (isTv) {
+            val csl = tvRiskCslCache.getOrPut(item.riskLevel) {
+                android.content.res.ColorStateList(
+                    arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()),
+                    intArrayOf(ColorblindPalette.focusFillText(ctx), riskColor)
+                )
+            }
+            holder.txtRisk.setTextColor(csl)
+        } else {
+            holder.txtRisk.setTextColor(riskColor)
+        }
         holder.txtRisk.setBackgroundResource(riskBgRes)
         holder.imgIcon.setImageResource(iconRes)
         if (!isTv) {

@@ -27,10 +27,16 @@ object PerceptualImageHasher {
     )
 
     fun isSupportedImage(file: FileIndex): Boolean {
-        return isSupportedImage(file.filename, file.mimeType)
+        val effectiveName = file.filename.ifBlank {
+            file.path.trimEnd('/', '\\')
+                .substringAfterLast('/')
+                .substringAfterLast('\\')
+        }
+        return isSupportedImage(effectiveName, file.mimeType)
     }
 
     fun isSupportedImage(filename: String, mimeType: String): Boolean {
+        if (filename.equals(".nomedia", ignoreCase = true)) return false
         if (mimeType.startsWith("image/", ignoreCase = true)) return true
         val ext = filename.substringAfterLast('.', "").lowercase()
         return ext in IMAGE_EXTENSIONS

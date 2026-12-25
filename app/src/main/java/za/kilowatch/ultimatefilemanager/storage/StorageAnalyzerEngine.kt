@@ -132,12 +132,8 @@ class StorageAnalyzerEngine(private val context: Context) {
         }
     }
 
-    private fun isPathInFolder(fileFolderPath: String, targetFolder: String): Boolean {
-        val a = fileFolderPath.trimEnd('/').ifEmpty { "/" }
-        val b = targetFolder.trimEnd('/').ifEmpty { "/" }
-        if (b == "/") return true
-        return a.equals(b, ignoreCase = true) || a.startsWith("$b/", ignoreCase = true)
-    }
+    private fun isPathInFolder(fileFolderPath: String, targetFolder: String): Boolean =
+        Companion.isPathInFolder(fileFolderPath, targetFolder)
 
     suspend fun getOldFiles(storageId: String): List<FileIndex> {
         val oldThreshold = System.currentTimeMillis() - (180L * 24 * 60 * 60 * 1000)
@@ -340,33 +336,8 @@ class StorageAnalyzerEngine(private val context: Context) {
         targetFolder: String?,
         scope: DuplicateScope?
     ): List<DuplicateGroup> {
-        val grouped = files.groupBy { Pair(it.size, it.filename) }
-        val result = mutableListOf<DuplicateGroup>()
-        for ((key, rawGroup) in grouped) {
-            coroutineContext.ensureActive()
-            val group = if (targetFolder != null && scope == DuplicateScope.THIS_FOLDER_ONLY) {
-                rawGroup.filter { isPathInFolder(it.folderPath, targetFolder) }
-            } else {
-                rawGroup
-            }
-            if (group.size < 2) continue
-            if (targetFolder != null && scope == DuplicateScope.ACROSS_STORAGE &&
-                group.none { isPathInFolder(it.folderPath, targetFolder) }
-            ) {
-                continue
-            }
-            val wastedBytes = group.sumOf { it.size } - group.minOf { it.size }
-            result.add(
-                DuplicateGroup(
-                    hash = "sn_${key.first}_${key.second}",
-                    files = group.sortedBy { it.path },
-                    wastedBytes = wastedBytes,
-                    isVerified = true,
-                    detectionMethod = DuplicateDetectionMethod.SIZE_AND_NAME
-                )
-            )
-        }
-        return result.sortedByDescending { it.wastedBytes }
+        val ctx = coroutineContext
+        return buildSizeAndNameGroupsPure(files, targetFolder, scope) { ctx.ensureActive() }
     }
 
     private suspend fun buildPerceptualImageGroups(
@@ -376,7 +347,8 @@ class StorageAnalyzerEngine(private val context: Context) {
         onProgress: ((current: Int, total: Int) -> Unit)?
     ): List<DuplicateGroup> {
         val candidateImages = files.filter { file ->
-            PerceptualImageHasher.isSupportedImage(file) &&
+            !isExcludedDuplicateFile(file) &&
+                PerceptualImageHasher.isSupportedImage(file) &&
                 (targetFolder == null || scope != DuplicateScope.THIS_FOLDER_ONLY || isPathInFolder(file.folderPath, targetFolder))
         }
         if (candidateImages.size < 2) return emptyList()
@@ -469,6 +441,7 @@ class StorageAnalyzerEngine(private val context: Context) {
         // Batch-fetch all candidate files in one SQL call (avoids N+1 pattern)
         val hashes = summaries.map { it.hash }
         val allCandidates = dao.getFilesForHashes(hashes, storageId)
+            .filterNot(::isExcludedDuplicateFile)
         val byQuickHash = allCandidates.groupBy { it.hash }
 
         val result = mutableListOf<DuplicateGroup>()
@@ -542,6 +515,7 @@ class StorageAnalyzerEngine(private val context: Context) {
 
         val hashes = summaries.map { it.hash }
         val allCandidates = dao.getFilesForHashes(hashes, storageId)
+            .filterNot(::isExcludedDuplicateFile)
         val byQuickHash = allCandidates.groupBy { it.hash }
 
         val result = mutableListOf<DuplicateGroup>()
@@ -783,6 +757,74 @@ class StorageAnalyzerEngine(private val context: Context) {
          * Default: 500 MB.
          */
         const val FULL_HASH_MAX_BYTES: Long = 500L * 1024L * 1024L
+
+        /**
+         * Returns true if [filename] is an Android `.nomedia` marker file (case-insensitive).
+         * Pure Kotlin helper (safe for plain JVM unit tests).
+         */
+        fun isNomediaFileName(filename: String): Boolean =
+            filename.equals(".nomedia", ignoreCase = true)
+
+        /**
+         * Returns true if [file] should be unconditionally excluded from duplicate detection.
+         * Checks [FileIndex.filename] first and falls back to the normalized path basename when blank.
+         */
+        fun isExcludedDuplicateFile(file: FileIndex): Boolean {
+            val effectiveName = file.filename.ifBlank {
+                file.path.trimEnd('/', '\\')
+                    .substringAfterLast('/')
+                    .substringAfterLast('\\')
+            }
+            return isNomediaFileName(effectiveName)
+        }
+
+        internal fun isPathInFolder(fileFolderPath: String, targetFolder: String): Boolean {
+            val a = fileFolderPath.trimEnd('/').ifEmpty { "/" }
+            val b = targetFolder.trimEnd('/').ifEmpty { "/" }
+            if (b == "/") return true
+            return a.equals(b, ignoreCase = true) || a.startsWith("$b/", ignoreCase = true)
+        }
+
+        /**
+         * Pure-Kotlin Size + Name duplicate grouping implementation (shared by production
+         * [buildSizeAndNameGroups] via [onStep] and plain JVM unit tests).
+         */
+        internal fun buildSizeAndNameGroupsPure(
+            files: List<FileIndex>,
+            targetFolder: String? = null,
+            scope: DuplicateScope? = null,
+            onStep: () -> Unit = {}
+        ): List<DuplicateGroup> {
+            val grouped = files
+                .filterNot(::isExcludedDuplicateFile)
+                .groupBy { Pair(it.size, it.filename) }
+            val result = mutableListOf<DuplicateGroup>()
+            for ((key, rawGroup) in grouped) {
+                onStep()
+                val group = if (targetFolder != null && scope == DuplicateScope.THIS_FOLDER_ONLY) {
+                    rawGroup.filter { isPathInFolder(it.folderPath, targetFolder) }
+                } else {
+                    rawGroup
+                }
+                if (group.size < 2) continue
+                if (targetFolder != null && scope == DuplicateScope.ACROSS_STORAGE &&
+                    group.none { isPathInFolder(it.folderPath, targetFolder) }
+                ) {
+                    continue
+                }
+                val wastedBytes = group.sumOf { it.size } - group.minOf { it.size }
+                result.add(
+                    DuplicateGroup(
+                        hash = "sn_${key.first}_${key.second}",
+                        files = group.sortedBy { it.path },
+                        wastedBytes = wastedBytes,
+                        isVerified = true,
+                        detectionMethod = DuplicateDetectionMethod.SIZE_AND_NAME
+                    )
+                )
+            }
+            return result.sortedByDescending { it.wastedBytes }
+        }
 
         /**
          * Well-known app package → friendly name mapping.

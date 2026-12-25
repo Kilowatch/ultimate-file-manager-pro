@@ -596,6 +596,19 @@ object ThemeHelper {
                     // Preserve explicit solid/glass cards (e.g., mobile_glass_card) so their own contrast stays intact
                     return
                 }
+                is com.google.android.material.button.MaterialButton,
+                is com.google.android.material.chip.Chip -> {
+                    // Preserve self-styled filled/outlined buttons, FABs, and chips
+                    return
+                }
+                is android.widget.Button -> {
+                    if (view !is android.widget.CompoundButton) return
+                    val alpha = Color.alpha(view.currentTextColor)
+                    if (alpha > 0) {
+                        val isSmall = view.textSize < 13f * density
+                        view.setTextColor(if (isSmall) secondaryInk else primaryInk)
+                    }
+                }
                 is android.widget.TextView -> {
                     val alpha = Color.alpha(view.currentTextColor)
                     if (alpha > 0) {
@@ -704,6 +717,11 @@ object ThemeHelper {
                                 if (isDark) Color.argb(85, 255, 255, 255) else Color.argb(50, 0, 0, 0)
                             )
                         }
+                    }
+                    child is com.google.android.material.button.MaterialButton ||
+                    child is com.google.android.material.chip.Chip ||
+                    (child is android.widget.Button && child !is android.widget.CompoundButton) -> {
+                        // Leave self-styled buttons, FABs, and chips untouched — they manage their own contrast
                     }
                     child is android.widget.TextView -> {
                         val isSmall = child.textSize < 13f * density

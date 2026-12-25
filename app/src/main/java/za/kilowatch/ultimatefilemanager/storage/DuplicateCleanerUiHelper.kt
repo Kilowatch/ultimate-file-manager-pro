@@ -141,7 +141,12 @@ object DuplicateCleanerUiHelper {
             root.findViewById<TextView>(R.id.txtSizeFilterLabel)?.setTextColor(ContextCompat.getColor(ctx, R.color.tv_text_secondary))
         }
 
-        val primaryColor = resolveColorAttr(ctx, androidx.appcompat.R.attr.colorPrimary)
+        val primaryColor = com.google.android.material.color.MaterialColors.getColor(
+            ctx, androidx.appcompat.R.attr.colorPrimary, ContextCompat.getColor(ctx, R.color.ufm_primary)
+        )
+        val onPrimaryColor = com.google.android.material.color.MaterialColors.getColor(
+            ctx, com.google.android.material.R.attr.colorOnPrimary, contrastInkForBackground(primaryColor)
+        )
         val mobileCardBg = ContextCompat.getColor(ctx, R.color.mobile_glass_card)
         val mobileStroke = ContextCompat.getColor(ctx, R.color.mobile_glass_stroke)
         val mobileTextPrimary = ContextCompat.getColor(ctx, R.color.mobile_text_primary)
@@ -159,7 +164,7 @@ object DuplicateCleanerUiHelper {
                 btn.isSelected = active
                 btn.backgroundTintList = ColorStateList.valueOf(if (active) primaryColor else mobileCardBg)
                 btn.strokeColor = ColorStateList.valueOf(if (active) primaryColor else mobileStroke)
-                btn.setTextColor(if (active) Color.WHITE else mobileTextPrimary)
+                btn.setTextColor(if (active) onPrimaryColor else mobileTextPrimary)
             }
         }
 
@@ -194,23 +199,53 @@ object DuplicateCleanerUiHelper {
         when {
             danger -> {
                 btn.setBackgroundResource(R.drawable.selector_tv_button_danger)
-                ContextCompat.getColorStateList(ctx, R.color.selector_tv_danger_button_text)?.let { btn.setTextColor(it) }
+                val dangerCsl = tvDangerTextColorStateList(ctx)
+                btn.setTextColor(dangerCsl)
+                btn.iconTint = dangerCsl
             }
             primary -> {
                 btn.setBackgroundResource(R.drawable.selector_tv_button_yellow)
-                ContextCompat.getColorStateList(ctx, R.color.tv_button_text_selector)?.let { btn.setTextColor(it) }
+                ContextCompat.getColorStateList(ctx, R.color.tv_button_text_selector)?.let {
+                    btn.setTextColor(it)
+                    btn.iconTint = it
+                }
             }
             else -> {
                 btn.setBackgroundResource(R.drawable.selector_tv_button)
-                ContextCompat.getColorStateList(ctx, R.color.tv_button_text_selector)?.let { btn.setTextColor(it) }
+                ContextCompat.getColorStateList(ctx, R.color.tv_button_text_selector)?.let {
+                    btn.setTextColor(it)
+                    btn.iconTint = it
+                }
             }
         }
     }
 
-    private fun resolveColorAttr(context: Context, attr: Int): Int {
-        val tv = TypedValue()
-        context.theme.resolveAttribute(attr, tv, true)
-        return tv.data
+    /**
+     * Returns a 2-state ColorStateList for TV danger buttons (`selector_tv_button_danger`)
+     * that computes contrast-safe ink against `?attr/ufmDenied` (supporting Dark + Colorblind pastels).
+     */
+    fun tvDangerTextColorStateList(context: Context): ColorStateList {
+        val deniedBg = com.google.android.material.color.MaterialColors.getColor(
+            context, R.attr.ufmDenied, ContextCompat.getColor(context, R.color.ufm_denied)
+        )
+        val focusedInk = contrastInkForBackground(deniedBg)
+        val defaultInk = ContextCompat.getColor(context, R.color.tv_text_primary)
+        return ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()),
+            intArrayOf(focusedInk, defaultInk)
+        )
+    }
+
+    /**
+     * Returns high-contrast ink (white or near-black) for a given solid background color,
+     * ensuring WCAG AA readability across Light, Dark, and Colorblind palettes.
+     */
+    fun contrastInkForBackground(bgColor: Int): Int {
+        return if (androidx.core.graphics.ColorUtils.calculateLuminance(bgColor) > 0.42) {
+            Color.parseColor("#FF0B1729")
+        } else {
+            Color.WHITE
+        }
     }
 
     private fun isActivityDestroyed(context: Context): Boolean {

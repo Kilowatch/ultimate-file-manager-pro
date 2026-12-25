@@ -81,7 +81,8 @@
                 android:text="@string/duplicate_scope_this_folder"
                 android:textColor="@color/tv_button_text_selector"
                 android:textSize="13sp"
-                android:background="@drawable/selector_tv_button_yellow"
+                android:background="@drawable/selector_tv_button"
+                app:backgroundTint="@null"
                 android:clickable="true"
                 android:focusable="true" />
 
@@ -94,6 +95,7 @@
                 android:textColor="@color/tv_button_text_selector"
                 android:textSize="13sp"
                 android:background="@drawable/selector_tv_button"
+                app:backgroundTint="@null"
                 android:clickable="true"
                 android:focusable="true" />
         </LinearLayout>

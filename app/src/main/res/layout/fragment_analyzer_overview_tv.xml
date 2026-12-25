@@ -148,7 +148,7 @@
                 android:orientation="vertical"
                 android:focusable="true"
                 android:focusableInTouchMode="false"
-                android:background="?android:attr/selectableItemBackground"
+                android:background="@drawable/selector_tv_storage_category_bg"
                 android:padding="20dp">
 
                 <!-- Total disk usage -->
@@ -156,7 +156,8 @@
                     android:id="@+id/txtAnalyzerTotalUsage"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/tv_text_primary"
+                    android:textColor="@color/selector_tv_storage_category_text_primary"
+                    android:duplicateParentState="true"
                     android:textSize="20sp"
                     android:fontFamily="sans-serif-black"
                     android:layout_marginBottom="16dp"

@@ -462,7 +462,7 @@
             android:fontFamily="sans-serif-bold"
             app:cornerRadius="19dp"
             app:backgroundTint="?attr/colorPrimary"
-            android:textColor="@android:color/white"
+            android:textColor="?attr/colorOnPrimary"
             android:visibility="gone"
             android:focusable="true" />
 
@@ -594,10 +594,10 @@
                     app:icon="@drawable/ic_select_all"
                     app:iconSize="16dp"
                     app:iconPadding="6dp"
-                    app:iconTint="@android:color/white"
+                    app:iconTint="?attr/colorOnPrimary"
                     app:backgroundTint="?attr/colorPrimary"
                     android:text="@string/analyzer_select_all_duplicates"
-                    android:textColor="@android:color/white"
+                    android:textColor="?attr/colorOnPrimary"
                     android:textSize="12.5sp"
                     android:fontFamily="sans-serif-bold"
                     android:focusable="true" />

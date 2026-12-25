@@ -307,12 +307,21 @@ class FolderDuplicateFinderActivity : AppCompatActivity() {
         txtScopeDescription.setText(if (isThisFolder) R.string.duplicate_scope_desc_this_folder else R.string.duplicate_scope_desc_across_storage)
 
         if (isTv) {
-            btnScopeThisFolderTv?.setBackgroundResource(if (isThisFolder) R.drawable.selector_tv_button_yellow else R.drawable.selector_tv_button)
-            btnScopeAcrossStorageTv?.setBackgroundResource(if (!isThisFolder) R.drawable.selector_tv_button_yellow else R.drawable.selector_tv_button)
+            btnScopeThisFolderTv?.backgroundTintList = null
+            btnScopeAcrossStorageTv?.backgroundTintList = null
+            btnScopeThisFolderTv?.setBackgroundResource(R.drawable.selector_tv_button)
+            btnScopeAcrossStorageTv?.setBackgroundResource(R.drawable.selector_tv_button)
+            btnScopeThisFolderTv?.isSelected = isThisFolder
+            btnScopeAcrossStorageTv?.isSelected = !isThisFolder
         } else {
+            val activeTextColor = com.google.android.material.color.MaterialColors.getColor(
+                this,
+                com.google.android.material.R.attr.colorOnPrimary,
+                ContextCompat.getColor(this, R.color.white)
+            )
             if (isThisFolder) {
                 btnScopeThisFolder?.setBackgroundResource(R.drawable.bg_view_toggle_item_active)
-                btnScopeThisFolder?.setTextColor(ContextCompat.getColor(this, R.color.white))
+                btnScopeThisFolder?.setTextColor(activeTextColor)
                 btnScopeThisFolder?.setTypeface(null, Typeface.BOLD)
 
                 btnScopeAcrossStorage?.setBackgroundResource(android.R.color.transparent)
@@ -320,7 +329,7 @@ class FolderDuplicateFinderActivity : AppCompatActivity() {
                 btnScopeAcrossStorage?.setTypeface(null, Typeface.NORMAL)
             } else {
                 btnScopeAcrossStorage?.setBackgroundResource(R.drawable.bg_view_toggle_item_active)
-                btnScopeAcrossStorage?.setTextColor(ContextCompat.getColor(this, R.color.white))
+                btnScopeAcrossStorage?.setTextColor(activeTextColor)
                 btnScopeAcrossStorage?.setTypeface(null, Typeface.BOLD)
 
                 btnScopeThisFolder?.setBackgroundResource(android.R.color.transparent)

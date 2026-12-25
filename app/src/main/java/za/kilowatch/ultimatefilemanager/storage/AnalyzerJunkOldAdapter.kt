@@ -53,7 +53,13 @@ class AnalyzerJunkOldAdapter(
         return when (viewType) {
             VIEW_HEADER -> {
                 val v = inf.inflate(R.layout.item_section_header, parent, false)
-                HeaderVH(v)
+                val vh = HeaderVH(v)
+                if (isTv) {
+                    vh.txtHeader.setTextColor(
+                        androidx.core.content.ContextCompat.getColor(parent.context, R.color.tv_text_secondary)
+                    )
+                }
+                vh
             }
             else -> {
                 val layout = if (isTv) R.layout.item_analyzer_junk_file_tv else R.layout.item_analyzer_junk_file

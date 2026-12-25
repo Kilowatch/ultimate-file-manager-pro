@@ -36,6 +36,20 @@ class AnalyzerDuplicateAdapter(
     private val collapsedGroups = mutableSetOf<String>()   // collapsed hash keys
     private var rows: List<Row> = buildRows(groups)
 
+    // Lazily cached TV focused-state ColorStateLists (zero per-bind allocations)
+    private var tvPreservedCsl: android.content.res.ColorStateList? = null
+    private var tvBadgeInFolderCsl: android.content.res.ColorStateList? = null
+    private var tvBadgeSubfolderCsl: android.content.res.ColorStateList? = null
+    private var tvBadgeAcrossCsl: android.content.res.ColorStateList? = null
+
+    private fun focusedBadgeCsl(ctx: android.content.Context, defaultColor: Int): android.content.res.ColorStateList {
+        val focusedInk = za.kilowatch.ultimatefilemanager.settings.ColorblindPalette.focusFillText(ctx)
+        return android.content.res.ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()),
+            intArrayOf(focusedInk, defaultColor)
+        )
+    }
+
     /** Currently selected file paths (for deletion). */
     val checkedFiles = mutableSetOf<FileIndex>()
 
@@ -234,6 +248,12 @@ class AnalyzerDuplicateAdapter(
                 // Preserved "Original" badge
                 val isPreserved = fi.path in preservedPaths && checkedFiles.isNotEmpty()
                 vh.txtPreservedBadge?.visibility = if (isPreserved) View.VISIBLE else View.GONE
+                if (isTv && isPreserved) {
+                    val csl = tvPreservedCsl ?: focusedBadgeCsl(
+                        ctx, androidx.core.content.ContextCompat.getColor(ctx, R.color.ufm_primary)
+                    ).also { tvPreservedCsl = it }
+                    vh.txtPreservedBadge?.setTextColor(csl)
+                }
 
                 // Sparse / incomplete download badge (cached only, zero main-thread I/O)
                 val alloc = getCachedAllocation(fi.path)
@@ -252,17 +272,32 @@ class AnalyzerDuplicateAdapter(
                         cleanFileFolder.equals(cleanTarget, ignoreCase = true) -> {
                             vh.txtLocationBadge.text = ctx.getString(R.string.badge_in_folder)
                             vh.txtLocationBadge.setBackgroundResource(R.drawable.bg_badge_in_folder)
-                            vh.txtLocationBadge.setTextColor(Color.parseColor("#00897B"))
+                            if (isTv) {
+                                val csl = tvBadgeInFolderCsl ?: focusedBadgeCsl(ctx, COLOR_BADGE_IN_FOLDER).also { tvBadgeInFolderCsl = it }
+                                vh.txtLocationBadge.setTextColor(csl)
+                            } else {
+                                vh.txtLocationBadge.setTextColor(COLOR_BADGE_IN_FOLDER)
+                            }
                         }
                         cleanFileFolder.startsWith("$cleanTarget/", ignoreCase = true) -> {
                             vh.txtLocationBadge.text = ctx.getString(R.string.badge_subfolder)
                             vh.txtLocationBadge.setBackgroundResource(R.drawable.bg_badge_subfolder)
-                            vh.txtLocationBadge.setTextColor(Color.parseColor("#0284C7"))
+                            if (isTv) {
+                                val csl = tvBadgeSubfolderCsl ?: focusedBadgeCsl(ctx, COLOR_BADGE_SUBFOLDER).also { tvBadgeSubfolderCsl = it }
+                                vh.txtLocationBadge.setTextColor(csl)
+                            } else {
+                                vh.txtLocationBadge.setTextColor(COLOR_BADGE_SUBFOLDER)
+                            }
                         }
                         else -> {
                             vh.txtLocationBadge.text = ctx.getString(R.string.badge_across_storage)
                             vh.txtLocationBadge.setBackgroundResource(R.drawable.bg_badge_across_storage)
-                            vh.txtLocationBadge.setTextColor(Color.parseColor("#F57C00"))
+                            if (isTv) {
+                                val csl = tvBadgeAcrossCsl ?: focusedBadgeCsl(ctx, COLOR_BADGE_ACROSS).also { tvBadgeAcrossCsl = it }
+                                vh.txtLocationBadge.setTextColor(csl)
+                            } else {
+                                vh.txtLocationBadge.setTextColor(COLOR_BADGE_ACROSS)
+                            }
                         }
                     }
                 } else {
@@ -337,6 +372,9 @@ class AnalyzerDuplicateAdapter(
     companion object {
         private const val VIEW_GROUP = 0
         private const val VIEW_FILE  = 1
+        private val COLOR_BADGE_IN_FOLDER = Color.parseColor("#00897B")
+        private val COLOR_BADGE_SUBFOLDER = Color.parseColor("#0284C7")
+        private val COLOR_BADGE_ACROSS    = Color.parseColor("#F57C00")
         private val MEDIA_EXTS = setOf("mp4", "mkv", "avi", "mov", "wmv", "flv", "webm", "jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "heif", "avif", "jxl", "svg")
         private val AUDIO_EXTS = setOf("mp3", "m4a", "aac", "flac", "wav", "ogg", "opus")
         private val APK_EXTS = setOf("apk", "apks", "xapk", "apkm")

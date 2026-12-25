@@ -269,31 +269,27 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
 
     private fun setupTvFocus() {
         if (!isTv) return
-        
-        val normalColor = ContextCompat.getColor(this, R.color.tv_text_primary)
-        val focusedColor = ColorblindPalette.focusFillText(this)
-        
-        // Inject margins and focus listeners into tabs
+
+        // Use 3-state ColorStateList so Focused = dark on yellow and Selected/Unfocused = crisp white,
+        // without being overwritten when TabLayout.TabView.updateTextAndIcon() runs on selection.
+        ContextCompat.getColorStateList(this, R.color.tv_button_text_selector)?.let {
+            tabLayout.tabTextColors = it
+        }
+
+        // Inject horizontal spacing between TV tabs
         tabLayout.post {
             val tabContainer = tabLayout.getChildAt(0) as? ViewGroup ?: return@post
             val marginPx = (12 * resources.displayMetrics.density).toInt()
-            
+
             for (i in 0 until tabContainer.childCount) {
                 val tabView = tabContainer.getChildAt(i)
-                
-                // 1. Margins
                 val lp = tabView.layoutParams as? android.widget.LinearLayout.LayoutParams
                 if (lp != null) {
                     lp.marginStart = marginPx
                     lp.marginEnd = marginPx
                     tabView.layoutParams = lp
                 }
-                
-                // 2. Focus-based text color
-                tabView.setOnFocusChangeListener { v, hasFocus ->
-                    val textView = findTextViewInViewGroup(v as ViewGroup)
-                    textView?.setTextColor(if (hasFocus) focusedColor else normalColor)
-                }
+                findTextViewInViewGroup(tabView as ViewGroup)?.isDuplicateParentStateEnabled = true
             }
             tabLayout.requestLayout()
         }
@@ -592,10 +588,28 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
                             }
                         }
                     } else if (currentTab in TAB_LARGE..TAB_SUGGESTIONS) {
-                        // Generic list logic: focus the first item in the recycler
                         val frag = if (::pagerAdapter.isInitialized) pagerAdapter.getFragment(currentTab) else null
                         val fv = frag?.view
                         if (fv != null) {
+                            if (currentTab == TAB_DUPLICATES) {
+                                // Route DPAD_DOWN into duplicate filter chips or bulk controls first
+                                val filters = fv.findViewById<View?>(R.id.layoutDuplicateFilters)
+                                if (filters != null && filters.visibility == View.VISIBLE) {
+                                    val firstChip = fv.findViewById<View?>(R.id.btnMethodSizeName)
+                                    if (firstChip != null && firstChip.visibility == View.VISIBLE && firstChip.isFocusable) {
+                                        firstChip.requestFocus()
+                                        return true
+                                    }
+                                }
+                                val controls = fv.findViewById<View?>(R.id.layoutDuplicateControls)
+                                if (controls != null && controls.visibility == View.VISIBLE) {
+                                    val btnSelect = fv.findViewById<View?>(R.id.btnSelectAllDuplicates)
+                                    if (btnSelect != null && btnSelect.visibility == View.VISIBLE && btnSelect.isFocusable) {
+                                        btnSelect.requestFocus()
+                                        return true
+                                    }
+                                }
+                            }
                             val recycler = fv.findViewById<RecyclerView>(R.id.recyclerAnalyzerList)
                             if (recycler != null && recycler.childCount > 0) {
                                 // Find first focusable in recycler
@@ -715,8 +729,9 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
                 return v
             }
             override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val layoutRes = if (isTv) R.layout.item_drive_spinner_tv else R.layout.item_drive_spinner
                 val v = convertView ?: LayoutInflater.from(context)
-                    .inflate(R.layout.item_drive_spinner, parent, false)
+                    .inflate(layoutRes, parent, false)
                 bind(v, driveEntries[position])
                 return v
             }
@@ -837,6 +852,18 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
     }
 
     private fun setupDeleteFab() {
+        if (isTv) {
+            val dangerCsl = DuplicateCleanerUiHelper.tvDangerTextColorStateList(this)
+            fabDeleteDuplicates.setTextColor(dangerCsl)
+            fabDeleteDuplicates.iconTint = dangerCsl
+        } else {
+            val deniedBg = com.google.android.material.color.MaterialColors.getColor(
+                this, R.attr.ufmDenied, ContextCompat.getColor(this, R.color.ufm_denied)
+            )
+            val ink = DuplicateCleanerUiHelper.contrastInkForBackground(deniedBg)
+            fabDeleteDuplicates.setTextColor(ink)
+            fabDeleteDuplicates.iconTint = android.content.res.ColorStateList.valueOf(ink)
+        }
         fabDeleteDuplicates.setOnClickListener {
             val adapter = duplicateAdapter ?: return@setOnClickListener
             val toDelete = adapter.checkedFiles.toList()
@@ -1705,9 +1732,19 @@ class OverviewTabFragment : AnalyzerTabFragment() {
                 // same colour, so the mode-off appearance is unchanged — but this
                 // is the *accent*, not a category, so it takes the accent
                 // attribute rather than one of the six analyzer colours.
-                imageTintList = android.content.res.ColorStateList.valueOf(
-                    ColorblindPalette.focusAccent(context)
-                )
+                imageTintList = if (isTv) {
+                    android.content.res.ColorStateList(
+                        arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()),
+                        intArrayOf(
+                            ColorblindPalette.focusFillText(context),
+                            ColorblindPalette.focusAccent(context)
+                        )
+                    )
+                } else {
+                    android.content.res.ColorStateList.valueOf(
+                        ColorblindPalette.focusAccent(context)
+                    )
+                }
             }
             itemView.findViewById<TextView>(R.id.txtCategoryName)?.text = getString(cat.nameRes)
             itemView.findViewById<TextView>(R.id.txtFileCount)?.text = if (cat.fileCount == 1L) getString(R.string.analyzer_file_count_singular, 1) else getString(R.string.analyzer_file_count_plural, cat.fileCount)

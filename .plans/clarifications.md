@@ -1,27 +1,26 @@
-# Clarifications: EPUB Reader Scrolling, WebToEpub Compatibility & Reader Polish
+# Clarifications: Storage Analyzer Contrast Corrections & `.nomedia` Duplicate Exclusion (Issue #106)
 
 ## Status
-Answers received — ready for /tasks
+Answers received — ready for `/tasks`
 
 ## Questions and Answers
 
-### TV-Specific Navigation & Focus
-**Q1.** On Android TV, what should D-pad Left and Right do while the scrollable reading pane is focused?
-**A:** Move focus to the bottom bar (`Left` → `Previous chapter`, `Right` → `Next chapter`) so stray presses never flip chapters accidentally.
+### UI and Layout
+**Q1.** For selected Detection/Min Size chips and primary filled buttons in Dark/AMOLED/Curated Dark themes (where `colorPrimary` is a light pastel like `#80D0F5` or `#E8C98A`), which text color should be used?
+**A:** Use `?attr/colorOnPrimary` (white in Light theme; dark ink on light-pastel Dark/AMOLED/Curated Dark primaries for WCAG AA contrast).
 
-**Q2.** On Android TV, where should focus land after switching chapters via Previous/Next vs Table of Contents?
-**A:** Focus the reading pane (`scrollContainer`) on book open and Table of Contents selection; keep focus on the `Previous chapter` / `Next chapter` button when clicking them so users can skip multiple chapters rapidly (with D-pad Up returning focus to the reading pane).
-
-### Data and State
-**Q3.** Should per-book reading positions be included in Settings Backup/Restore alongside Font Size and Reading Theme?
-**A:** Yes — store and back up both Reading Settings (Font Size, Reading Theme) and per-book reading positions together in `epub_reader_prefs`.
+**Q2.** The root cause of Issue #106's black text on Custom Canvas light wallpapers is `ThemeHelper.applyAdaptiveActivityInk()` overwriting `MaterialButton`/FAB text colors. Should we fix this globally in `ThemeHelper.kt`?
+**A:** Fix globally in `ThemeHelper.applyAdaptiveActivityInk()` by skipping `MaterialButton`/`Chip`/non-`CompoundButton` `Button` subclasses across all Activities.
 
 ### Business Logic and Edge Cases
-**Q4.** When a user taps an external `http`/`https` link inside an EPUB chapter (e.g., WebToEpub source URL), how should the reader respond?
-**A:** Silently ignore external links (no toast on accidental taps).
+**Q3.** Should we also apply `.nomedia` exclusion to Search's "Find Duplicates" (`FileIndexDao.getDuplicates`) and fix `FolderDuplicateFinderActivity`'s scope toggle buttons in this pass?
+**A:** Yes — also exclude `.nomedia` in `FileIndexDao.getDuplicates` (Search Find Duplicates) and fix `FolderDuplicateFinderActivity`'s scope toggle contrast.
 
 ## Spec / Plan Impact
-All four confirmed answers align directly with `.plans/spec.md` and `.plans/plan.md`. No changes to `spec.md` or `plan.md` are required before proceeding.
+- **Q1 & Q2:** Already aligned with [plan.md](file:///F:/Share/UFM/.plans/plan.md).
+- **Q3:** Minor additive update applied to [plan.md](file:///F:/Share/UFM/.plans/plan.md) to include:
+  - `FileIndexDao.getDuplicates` (`L189-194`) in the SQL `.nomedia` exclusion list.
+  - `FolderDuplicateFinderActivity.kt` (`L319, L327`) and `activity_folder_duplicate_finder.xml` (`L95-118`, `L451-467`, `L583-604`) for `?attr/colorOnPrimary` contrast compliance.
 
 ## Confirmed — Ready for /tasks
-All ambiguities have been resolved and documented. Ready to run `/tasks` to generate the ordered implementation task list.
+All clarification questions have been answered and [plan.md](file:///F:/Share/UFM/.plans/plan.md) is updated and aligned. Ready to proceed with `/tasks`.

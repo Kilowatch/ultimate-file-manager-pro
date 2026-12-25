@@ -73,10 +73,11 @@
         android:layout_width="match_parent"
         android:layout_height="64dp"
         android:text="@string/cancel"
-        android:textColor="@color/selector_tv_btn_secondary_text"
+        android:textColor="@color/tv_button_text_selector"
         android:background="@drawable/selector_tv_button_yellow"
         app:backgroundTint="@null"
         app:cornerRadius="12dp"
+        android:focusable="true"
         android:nextFocusUp="@id/btnDeleteAnyway" />
 
 </LinearLayout>

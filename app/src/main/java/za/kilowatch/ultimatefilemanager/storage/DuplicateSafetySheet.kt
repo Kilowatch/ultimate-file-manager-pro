@@ -76,7 +76,18 @@ class DuplicateSafetySheet : BottomSheetDialogFragment() {
 
         view.findViewById<TextView>(R.id.txtDangerousFiles).text = dangerousFilenames
 
-        view.findViewById<View>(R.id.btnDeleteAnyway).setOnClickListener {
+        val btnDeleteAnyway = view.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnDeleteAnyway)
+        if (isTv) {
+            val dangerCsl = DuplicateCleanerUiHelper.tvDangerTextColorStateList(requireContext())
+            btnDeleteAnyway.setTextColor(dangerCsl)
+            btnDeleteAnyway.iconTint = dangerCsl
+        } else {
+            val errorBg = com.google.android.material.color.MaterialColors.getColor(
+                requireContext(), R.attr.ufmStatusError, Color.parseColor("#C62828")
+            )
+            btnDeleteAnyway.setTextColor(DuplicateCleanerUiHelper.contrastInkForBackground(errorBg))
+        }
+        btnDeleteAnyway.setOnClickListener {
             onConfirm?.invoke()
             dismiss()
         }
