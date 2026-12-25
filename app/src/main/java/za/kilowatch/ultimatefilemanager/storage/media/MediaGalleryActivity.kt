@@ -58,6 +58,9 @@ import za.kilowatch.ultimatefilemanager.recycle.RecycleBinManager
 import za.kilowatch.ultimatefilemanager.settings.ColorblindPalette
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
+import za.kilowatch.ultimatefilemanager.storage.StorageDropdownUiHelper
+import za.kilowatch.ultimatefilemanager.storage.StorageSelectorVisibilityHelper
+import za.kilowatch.ultimatefilemanager.storage.StorageVolumeChangeObserver
 import za.kilowatch.ultimatefilemanager.settings.ToolbarIconsPreferenceManager
 import za.kilowatch.ultimatefilemanager.storage.FileClipboard
 import za.kilowatch.ultimatefilemanager.storage.FilePropertiesBottomSheet
@@ -142,6 +145,8 @@ class MediaGalleryActivity : AppCompatActivity() {
 
     private var loadJob: Job? = null
     private var drillDownJob: Job? = null
+    private var storageRefreshJob: Job? = null
+    private var hasCompletedInitialStorageSetup: Boolean = false
 
     private lateinit var layoutHeaderNormal: View
     private lateinit var layoutHeaderSelection: View
@@ -163,6 +168,8 @@ class MediaGalleryActivity : AppCompatActivity() {
     private lateinit var btnSelectAll: View
     private lateinit var edtSearch: EditText
     private lateinit var btnSearchClear: ImageView
+    private var storageSpinnerContainer: View? = null
+    private var layoutCategoryChips: View? = null
     private lateinit var spinnerStorage: Spinner
     private lateinit var chipImages: MaterialButton
     private lateinit var chipVideos: MaterialButton
@@ -244,9 +251,14 @@ class MediaGalleryActivity : AppCompatActivity() {
 
         bindViews()
         setupAdapters()
-        setupStorageSelector()
         setupHeaderAndControls()
         setupBackNavigation()
+
+        lifecycle.addObserver(StorageVolumeChangeObserver(this) {
+            if (!isFinishing && !isDestroyed) {
+                refreshStorageOptions(isInitialSetup = false)
+            }
+        })
 
         FileClipboard.addListener(clipboardListener)
         updateCategoryChipStyles()
@@ -265,13 +277,25 @@ class MediaGalleryActivity : AppCompatActivity() {
 
         val pendingAlbumPath = activeAlbumFolderPath
         val pendingAlbumName = activeAlbumFolderName
-        loadMediaForCurrentSelection(
-            onComplete = {
-                if (!pendingAlbumPath.isNullOrBlank() && !pendingAlbumName.isNullOrBlank()) {
-                    openAlbum(MediaAlbum(pendingAlbumPath, pendingAlbumName, 0, 0L, ""))
-                }
+        refreshStorageOptions(
+            isInitialSetup = true,
+            onInitialReady = {
+                loadMediaForCurrentSelection(
+                    onComplete = {
+                        if (!pendingAlbumPath.isNullOrBlank() && !pendingAlbumName.isNullOrBlank()) {
+                            openAlbum(MediaAlbum(pendingAlbumPath, pendingAlbumName, 0, 0L, ""))
+                        }
+                    }
+                )
             }
         )
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (hasCompletedInitialStorageSetup) {
+            refreshStorageOptions(isInitialSetup = false)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -289,6 +313,7 @@ class MediaGalleryActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        storageRefreshJob?.cancel()
         FileClipboard.removeListener(clipboardListener)
         viewPager?.adapter = null
         recyclerItems.adapter = null
@@ -318,6 +343,8 @@ class MediaGalleryActivity : AppCompatActivity() {
         btnSelectAll = findViewById(R.id.btnSelectAll)
         edtSearch = findViewById(R.id.edtSearch)
         btnSearchClear = findViewById(R.id.btnSearchClear)
+        storageSpinnerContainer = findViewById(R.id.storageSpinnerContainer)
+        layoutCategoryChips = findViewById(R.id.layoutCategoryChips)
         spinnerStorage = findViewById(R.id.spinnerStorage)
         chipImages = findViewById(R.id.chipImages)
         chipVideos = findViewById(R.id.chipVideos)
@@ -473,7 +500,79 @@ class MediaGalleryActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupStorageSelector() {
+    private fun refreshStorageOptions(
+        isInitialSetup: Boolean,
+        onInitialReady: (() -> Unit)? = null
+    ) {
+        storageRefreshJob?.cancel()
+        storageRefreshJob = lifecycleScope.launch {
+            val physicalList = withContext(Dispatchers.IO) {
+                enumeratePhysicalStorages()
+            }
+            if (isFinishing || isDestroyed) return@launch
+
+            val distinctPhysicalCount = physicalList.size
+            val newOptions = mutableListOf<LocalStorageOption>()
+            if (distinctPhysicalCount > 1) {
+                newOptions.add(
+                    LocalStorageOption(
+                        id = ALL_STORAGES_KEY,
+                        label = getString(R.string.media_all_local_storages),
+                        rootPath = null,
+                        isAll = true
+                    )
+                )
+            }
+            newOptions.addAll(physicalList)
+
+            val previousIds = storageOptions.map { it.id }
+            val newIds = newOptions.map { it.id }
+            val reconciliation = StorageSelectorVisibilityHelper.reconcileSelection(
+                previousOptionIds = previousIds,
+                newOptionIds = newIds,
+                currentActiveId = selectedStorageKey,
+                distinctPhysicalCount = distinctPhysicalCount
+            )
+
+            StorageDropdownUiHelper.applyDropdownVisibility(
+                container = storageSpinnerContainer ?: spinnerStorage,
+                spinner = spinnerStorage,
+                visible = reconciliation.shouldShowDropdown,
+                isTv = isTv,
+                fallbackFocusTarget = btnSelectMode ?: btnSearchToggle
+            )
+            updateMobileCategoryChipsTopMargin(reconciliation.shouldShowDropdown)
+
+            if (isInitialSetup || reconciliation.listChanged) {
+                selectedStorageKey = reconciliation.nextActiveId.orEmpty()
+                isSpinnerInitializing = true
+                bindStorageSpinner(newOptions)
+            }
+
+            hasCompletedInitialStorageSetup = true
+
+            if (isInitialSetup) {
+                onInitialReady?.invoke()
+            } else if (reconciliation.selectionChanged) {
+                selectedStorageKey = reconciliation.nextActiveId.orEmpty()
+                exitAllSelectionModes()
+                val currentAlbum = activeAlbumFolderPath
+                if (currentAlbum != null) {
+                    val normAlbum = MediaAlbumGrouper.normalizePath(currentAlbum)
+                    val stillReachable = physicalList.any { opt ->
+                        val root = opt.rootPath?.let { MediaAlbumGrouper.normalizePath(it) }
+                        root != null && (normAlbum == root || normAlbum.startsWith("$root/"))
+                    }
+                    if (!stillReachable) {
+                        closeAlbum()
+                    }
+                }
+                loadMediaForCurrentSelection()
+            }
+        }
+    }
+
+    private fun enumeratePhysicalStorages(): List<LocalStorageOption> {
         val list = mutableListOf<LocalStorageOption>()
         val primaryRoot = Environment.getExternalStorageDirectory().absolutePath
         val primaryLabel = getString(R.string.media_storage_internal)
@@ -487,6 +586,7 @@ class MediaGalleryActivity : AppCompatActivity() {
                 if (vol.state != Environment.MEDIA_MOUNTED) continue
                 val dir = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) vol.directory else null
                 val path = dir?.absolutePath ?: continue
+                if (!dir.exists() || !dir.canRead()) continue
                 val norm = MediaAlbumGrouper.normalizePath(path)
                 if (seenPaths.add(norm)) {
                     val label = vol.getDescription(this) ?: File(path).name.ifBlank { path }
@@ -497,65 +597,46 @@ class MediaGalleryActivity : AppCompatActivity() {
             // Fall back to primary storage only
         }
 
-        if (list.size > 1) {
-            list.add(
-                0,
-                LocalStorageOption(
-                    id = ALL_STORAGES_KEY,
-                    label = getString(R.string.media_all_local_storages),
-                    rootPath = null,
-                    isAll = true
-                )
-            )
-        }
-
-        bindStorageSpinner(list)
-
         if (isTv) {
-            val existingPathsSnapshot = HashSet(seenPaths)
-            lifecycleScope.launch {
-                val extraUsb = withContext(Dispatchers.IO) {
-                    val found = mutableListOf<LocalStorageOption>()
-                    val usbRoots = listOf("/storage", "/mnt/media_rw", "/mnt/usb")
-                    for (base in usbRoots) {
-                        val baseDir = File(base)
-                        if (!baseDir.exists() || !baseDir.isDirectory) continue
-                        baseDir.listFiles()?.forEach { child ->
-                            if (child.isDirectory && child.canRead() &&
-                                child.name != "emulated" && child.name != "self"
-                            ) {
-                                val norm = MediaAlbumGrouper.normalizePath(child.absolutePath)
-                                if (existingPathsSnapshot.add(norm)) {
-                                    found.add(LocalStorageOption(id = norm, label = child.name, rootPath = child.absolutePath))
-                                }
-                            }
+            val usbRoots = listOf("/storage", "/mnt/media_rw", "/mnt/usb")
+            for (base in usbRoots) {
+                val baseDir = File(base)
+                if (!baseDir.exists() || !baseDir.isDirectory) continue
+                baseDir.listFiles()?.forEach { child ->
+                    if (child.isDirectory && child.canRead() &&
+                        child.name != "emulated" && child.name != "self"
+                    ) {
+                        val norm = MediaAlbumGrouper.normalizePath(child.absolutePath)
+                        if (seenPaths.add(norm)) {
+                            list.add(LocalStorageOption(id = norm, label = child.name, rootPath = child.absolutePath))
                         }
                     }
-                    found
-                }
-                if (extraUsb.isNotEmpty() && !isFinishing && !isDestroyed) {
-                    val updated = storageOptions.filterNot { it.isAll }.toMutableList()
-                    updated.addAll(extraUsb)
-                    if (updated.size > 1) {
-                        updated.add(
-                            0,
-                            LocalStorageOption(
-                                id = ALL_STORAGES_KEY,
-                                label = getString(R.string.media_all_local_storages),
-                                rootPath = null,
-                                isAll = true
-                            )
-                        )
-                    }
-                    isSpinnerInitializing = true
-                    bindStorageSpinner(updated)
                 }
             }
+        }
+
+        return list
+    }
+
+    private fun updateMobileCategoryChipsTopMargin(dropdownVisible: Boolean) {
+        if (isTv) return
+        val chips = layoutCategoryChips ?: return
+        val lp = chips.layoutParams as? ViewGroup.MarginLayoutParams ?: return
+        val desiredTop = if (dropdownVisible) (8 * resources.displayMetrics.density).toInt() else 0
+        if (lp.topMargin != desiredTop) {
+            lp.topMargin = desiredTop
+            chips.layoutParams = lp
         }
     }
 
     private fun bindStorageSpinner(list: List<LocalStorageOption>) {
         storageOptions = list
+        if (storageOptions.isEmpty()) {
+            selectedStorageKey = ""
+            spinnerStorage.adapter = null
+            isSpinnerInitializing = false
+            return
+        }
         if (selectedStorageKey.isBlank() || storageOptions.none { it.id == selectedStorageKey }) {
             selectedStorageKey = storageOptions.first().id
         }
@@ -573,9 +654,11 @@ class MediaGalleryActivity : AppCompatActivity() {
             }
         }
         adapter.setDropDownViewResource(itemLayout)
+        spinnerStorage.onItemSelectedListener = null
         spinnerStorage.adapter = adapter
         val initialIdx = storageOptions.indexOfFirst { it.id == selectedStorageKey }.coerceAtLeast(0)
         spinnerStorage.setSelection(initialIdx, false)
+        spinnerStorage.post { isSpinnerInitializing = false }
 
         spinnerStorage.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {

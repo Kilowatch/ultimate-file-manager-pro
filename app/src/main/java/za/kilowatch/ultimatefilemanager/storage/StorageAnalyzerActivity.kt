@@ -34,6 +34,7 @@ import com.google.android.material.floatingactionbutton.ExtendedFloatingActionBu
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -92,6 +93,7 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
     private val TAG = "StorageAnalyzerActivity"
 
     // ── View references ─────────────────────────────────────────────────────
+    private var cardDrive                      : View? = null
     private lateinit var spinnerDrive          : Spinner
     private lateinit var progressScanning      : ProgressBar
     private lateinit var txtNotIndexedBanner   : TextView
@@ -110,6 +112,9 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
 
     private val driveEntries = mutableListOf<DriveEntry>()
     private var selectedDrive: DriveEntry? = null
+    private var isSpinnerUpdating: Boolean = false
+    private var driveRefreshJob: Job? = null
+    private var hasCompletedInitialDriveSetup: Boolean = false
 
     fun getSelectedDriveLabel(): String {
         return selectedDrive?.label?.replace(" ⚡", "") ?: ""
@@ -166,6 +171,7 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
         }
 
         // Bind views
+        cardDrive           = findViewById(R.id.cardDrive)
         spinnerDrive        = findViewById(R.id.spinnerDrive)
         progressScanning    = findViewById(R.id.progressScanning)
         txtNotIndexedBanner = findViewById(R.id.txtNotIndexedBanner)
@@ -236,10 +242,21 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
             }
         })
 
-        setupDrivePicker()
+        lifecycle.addObserver(StorageVolumeChangeObserver(this) {
+            if (!isFinishing && !isDestroyed) {
+                refreshDriveOptions(isInitialSetup = false)
+            }
+        })
+
+        refreshDriveOptions(isInitialSetup = true)
         observeViewModel()
         setupDeleteFab()
         setupTvFocus()
+    }
+
+    override fun onDestroy() {
+        driveRefreshJob?.cancel()
+        super.onDestroy()
     }
 
     override fun onResume() {
@@ -253,6 +270,9 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
             handledFontChange = true
             recreate()
             return
+        }
+        if (hasCompletedInitialDriveSetup) {
+            refreshDriveOptions(isInitialSetup = false)
         }
         za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.syncAllPendingAsync(this) { syncedCount ->
             if (syncedCount > 0 && !isFinishing && !isDestroyed) {
@@ -687,14 +707,76 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
     // Drive picker
     // ──────────────────────────────────────────────────────────────────────────
 
-    private fun setupDrivePicker() {
-        driveEntries.clear()
+    private fun normalizeDriveKey(path: String): String =
+        path.trimEnd('/').ifEmpty { "/" }
+
+    private fun refreshDriveOptions(isInitialSetup: Boolean) {
+        driveRefreshJob?.cancel()
+        driveRefreshJob = lifecycleScope.launch {
+            val newEntries = withContext(Dispatchers.IO) {
+                enumerateReadableDrives()
+            }
+            if (isFinishing || isDestroyed) return@launch
+
+            val previousIds = driveEntries.map { normalizeDriveKey(it.path.absolutePath) }
+            val newIds = newEntries.map { normalizeDriveKey(it.path.absolutePath) }
+            val currentActiveId = selectedDrive?.let { normalizeDriveKey(it.path.absolutePath) }
+
+            val reconciliation = StorageSelectorVisibilityHelper.reconcileSelection(
+                previousOptionIds = previousIds,
+                newOptionIds = newIds,
+                currentActiveId = currentActiveId,
+                distinctPhysicalCount = newEntries.size
+            )
+
+            StorageDropdownUiHelper.applyDropdownVisibility(
+                container = cardDrive ?: spinnerDrive,
+                spinner = spinnerDrive,
+                visible = reconciliation.shouldShowDropdown,
+                isTv = isTv,
+                fallbackFocusTarget = findViewById<View?>(R.id.btnReindex) ?: findViewById(R.id.btnBack)
+            )
+
+            val nextEntry = reconciliation.nextActiveId?.let { activeKey ->
+                newEntries.firstOrNull { normalizeDriveKey(it.path.absolutePath) == activeKey }
+            }
+
+            if (isInitialSetup || reconciliation.listChanged || driveEntries != newEntries) {
+                driveEntries.clear()
+                driveEntries.addAll(newEntries)
+                bindDriveSpinner(nextEntry)
+            } else if (nextEntry != null) {
+                selectedDrive = nextEntry
+            }
+
+            hasCompletedInitialDriveSetup = true
+
+            if (isInitialSetup) {
+                selectedDrive = nextEntry
+                if (nextEntry != null) {
+                    startAnalysis()
+                }
+            } else if (reconciliation.selectionChanged) {
+                viewModel.clearReport()
+                selectedDrive = nextEntry
+                if (nextEntry != null) {
+                    startAnalysis()
+                }
+            }
+        }
+    }
+
+    private fun enumerateReadableDrives(): List<DriveEntry> {
+        val entries = mutableListOf<DriveEntry>()
+        val seenKeys = HashSet<String>()
         val sm = getSystemService(Context.STORAGE_SERVICE) as StorageManager
         for (vol in sm.storageVolumes) {
             try {
                 val dirPath = vol.safeDirectoryPath ?: continue
                 val dir = File(dirPath)
                 if (!dir.exists() || !dir.canRead()) continue
+                val key = normalizeDriveKey(dir.absolutePath)
+                if (!seenKeys.add(key)) continue
 
                 // Derive storage label
                 val rawLabel = when {
@@ -707,18 +789,29 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
                 val (storageId, _, _) = IndexingRepository.resolveStorageForPath(dir.absolutePath)
                 val indexed = indexingRepo.isStorageFullyIndexed(storageId)
                 val badge   = if (indexed) " ⚡" else ""
-                driveEntries.add(DriveEntry("$rawLabel$badge", dir, storageId, indexed))
+                entries.add(DriveEntry("$rawLabel$badge", dir, storageId, indexed))
             } catch (e: Exception) {
                 GoRoLog.w(TAG, getString(R.string.failed_to_enumerate_drive_emessage))
             }
         }
+        if (entries.isEmpty()) {
+            val def = File("/storage/emulated/0")
+            if (def.exists() && def.canRead()) {
+                val (storageId, _, _) = IndexingRepository.resolveStorageForPath(def.absolutePath)
+                entries.add(DriveEntry(
+                    getString(R.string.internal_storage), def, storageId,
+                    indexingRepo.isStorageFullyIndexed(storageId)
+                ))
+            }
+        }
+        return entries
+    }
+
+    private fun bindDriveSpinner(activeEntry: DriveEntry?) {
         if (driveEntries.isEmpty()) {
-            val def      = File("/storage/emulated/0")
-            val (storageId, _, _) = IndexingRepository.resolveStorageForPath(def.absolutePath)
-            driveEntries.add(DriveEntry(
-                getString(R.string.internal_storage), def, storageId,
-                indexingRepo.isStorageFullyIndexed(storageId)
-            ))
+            isSpinnerUpdating = false
+            spinnerDrive.adapter = null
+            return
         }
 
         val driveAdapter = object : ArrayAdapter<DriveEntry>(this, R.layout.item_drive_spinner_selected, driveEntries) {
@@ -744,21 +837,31 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
                 v.findViewById<ImageView>(R.id.imgDriveIcon)?.setImageResource(iconRes)
             }
         }
+
+        isSpinnerUpdating = true
+        spinnerDrive.onItemSelectedListener = null
         spinnerDrive.adapter = driveAdapter
+        val targetIdx = activeEntry?.let { target ->
+            val targetKey = normalizeDriveKey(target.path.absolutePath)
+            driveEntries.indexOfFirst { normalizeDriveKey(it.path.absolutePath) == targetKey }
+        }?.coerceAtLeast(0) ?: 0
+        spinnerDrive.setSelection(targetIdx, false)
+        spinnerDrive.post { isSpinnerUpdating = false }
 
         spinnerDrive.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, pos: Int, id: Long) {
-                selectedDrive = driveEntries[pos]
+                if (isSpinnerUpdating) {
+                    isSpinnerUpdating = false
+                    return
+                }
+                val chosen = driveEntries.getOrNull(pos) ?: return
+                val currentKey = selectedDrive?.let { normalizeDriveKey(it.path.absolutePath) }
+                if (normalizeDriveKey(chosen.path.absolutePath) == currentKey) return
+                selectedDrive = chosen
                 viewModel.clearReport()
                 startAnalysis()
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
-        }
-
-        // Auto-trigger for first drive
-        if (driveEntries.isNotEmpty()) {
-            selectedDrive = driveEntries[0]
-            startAnalysis()
         }
     }
 

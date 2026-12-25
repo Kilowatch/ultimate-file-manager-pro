@@ -220,6 +220,7 @@
             android:id="@+id/storageSpinnerContainer"
             android:layout_width="match_parent"
             android:layout_height="44dp"
+            android:visibility="gone"
             android:background="@drawable/bg_reindex_option_card">
 
             <Spinner

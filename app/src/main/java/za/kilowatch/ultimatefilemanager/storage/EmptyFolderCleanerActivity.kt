@@ -28,7 +28,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.indexing.IndexingRepository
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
@@ -95,7 +98,10 @@ class EmptyFolderCleanerActivity : AppCompatActivity() {
 
     private val storageOptions = mutableListOf<StorageOption>()
     private var selectedVolumeRootPath: String = "/storage/emulated/0"
-    private var spinnerInitialized = false
+    private var activeStoragePath: String = ""
+    private var isSpinnerUpdating: Boolean = false
+    private var driveRefreshJob: Job? = null
+    private var hasCompletedInitialDriveSetup: Boolean = false
 
     companion object {
         private const val TAG = "EmptyFolderCleanerAct"
@@ -144,10 +150,27 @@ class EmptyFolderCleanerActivity : AppCompatActivity() {
         })
 
         if (isDriveMode) {
-            setupDrivePicker()
+            lifecycle.addObserver(StorageVolumeChangeObserver(this) {
+                if (!isFinishing && !isDestroyed) {
+                    refreshDriveOptions(isInitialSetup = false)
+                }
+            })
+            refreshDriveOptions(isInitialSetup = true)
         } else {
             setupFolderMode()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (isDriveMode && hasCompletedInitialDriveSetup) {
+            refreshDriveOptions(isInitialSetup = false)
+        }
+    }
+
+    override fun onDestroy() {
+        driveRefreshJob?.cancel()
+        super.onDestroy()
     }
 
     private fun bindViews() {
@@ -216,11 +239,92 @@ class EmptyFolderCleanerActivity : AppCompatActivity() {
         recyclerEmptyFolders.adapter = adapter
     }
 
-    private fun setupDrivePicker() {
-        layoutDrivePicker.visibility = View.VISIBLE
+    private fun refreshDriveOptions(isInitialSetup: Boolean) {
+        if (!isDriveMode) return
         txtSubtitle.text = getString(R.string.empty_cleaner_subtitle_drive)
 
-        storageOptions.clear()
+        driveRefreshJob?.cancel()
+        driveRefreshJob = lifecycleScope.launch {
+            val newOptions = withContext(Dispatchers.IO) {
+                enumerateStorageOptions()
+            }
+            if (isFinishing || isDestroyed) return@launch
+
+            if (newOptions.isEmpty()) {
+                StorageDropdownUiHelper.applyDropdownVisibility(
+                    container = layoutDrivePicker,
+                    spinner = spinnerDrive,
+                    visible = false,
+                    isTv = isTv,
+                    fallbackFocusTarget = btnRescan
+                )
+                if (!isInitialSetup) {
+                    viewModel.cancelScan()
+                }
+                storageOptions.clear()
+                activeStoragePath = ""
+                spinnerDrive.adapter = null
+                hasCompletedInitialDriveSetup = true
+                showEmptyMessage(
+                    getString(R.string.empty_cleaner_no_storage),
+                    getString(R.string.empty_cleaner_empty_desc)
+                )
+                return@launch
+            }
+
+            val previousIds = storageOptions.map { it.path }
+            val newIds = newOptions.map { it.path }
+            val currentActiveId = if (isInitialSetup) {
+                val seed = viewModel.currentRootPath.ifEmpty { initialTargetPath }
+                if (seed.isNotBlank()) EmptyFolderCleanerEngine.normalizePath(seed) else ""
+            } else {
+                activeStoragePath
+            }
+
+            val reconciliation = StorageSelectorVisibilityHelper.reconcileSelection(
+                previousOptionIds = previousIds,
+                newOptionIds = newIds,
+                currentActiveId = currentActiveId,
+                distinctPhysicalCount = newOptions.size
+            )
+
+            StorageDropdownUiHelper.applyDropdownVisibility(
+                container = layoutDrivePicker,
+                spinner = spinnerDrive,
+                visible = reconciliation.shouldShowDropdown,
+                isTv = isTv,
+                fallbackFocusTarget = btnRescan
+            )
+
+            val nextOption = reconciliation.nextActiveId?.let { activeId ->
+                newOptions.firstOrNull { it.path == activeId }
+            } ?: newOptions.first()
+
+            if (isInitialSetup || reconciliation.listChanged) {
+                storageOptions.clear()
+                storageOptions.addAll(newOptions)
+                bindDriveSpinner(nextOption)
+            }
+
+            hasCompletedInitialDriveSetup = true
+
+            if (isInitialSetup) {
+                activeStoragePath = nextOption.path
+                selectedVolumeRootPath = nextOption.volumeRootPath
+                if (viewModel.uiState.value is EmptyFolderCleanerViewModel.UiState.Idle) {
+                    viewModel.startScan(nextOption.path, nextOption.volumeRootPath, isVolumeRoot = true)
+                }
+            } else if (reconciliation.selectionChanged) {
+                viewModel.cancelScan()
+                activeStoragePath = nextOption.path
+                selectedVolumeRootPath = nextOption.volumeRootPath
+                viewModel.startScan(nextOption.path, nextOption.volumeRootPath, isVolumeRoot = true)
+            }
+        }
+    }
+
+    private fun enumerateStorageOptions(): List<StorageOption> {
+        val options = mutableListOf<StorageOption>()
         val seenPaths = HashSet<String>()
 
         try {
@@ -238,7 +342,7 @@ class EmptyFolderCleanerActivity : AppCompatActivity() {
                     !vol.getDescription(this).isNullOrBlank() -> vol.getDescription(this)
                     else -> dir.name
                 }
-                storageOptions.add(StorageOption(label, norm, norm))
+                options.add(StorageOption(label, norm, norm))
             }
         } catch (e: Exception) {
             GoRoLog.w(TAG, "Failed to enumerate storage volumes: ${e.message}")
@@ -251,29 +355,25 @@ class EmptyFolderCleanerActivity : AppCompatActivity() {
                 val safPath = "saf://${loc.id}"
                 val norm = EmptyFolderCleanerEngine.normalizePath(safPath)
                 if (seenPaths.add(norm) && SafTreeManager.hasTreePermissionForPath(this, norm)) {
-                    storageOptions.add(StorageOption(loc.displayName, norm, norm))
+                    options.add(StorageOption(loc.displayName, norm, norm))
                 }
             }
         } catch (e: Exception) {
             GoRoLog.w(TAG, "Failed to enumerate SAF locations: ${e.message}")
         }
 
-        if (storageOptions.isEmpty()) {
+        if (options.isEmpty()) {
             val fallback = File("/storage/emulated/0")
             if (fallback.exists() && fallback.canRead()) {
                 val norm = EmptyFolderCleanerEngine.normalizePath(fallback.absolutePath)
-                storageOptions.add(StorageOption(getString(R.string.internal_storage), norm, norm))
+                options.add(StorageOption(getString(R.string.internal_storage), norm, norm))
             }
         }
 
-        if (storageOptions.isEmpty()) {
-            showEmptyMessage(
-                getString(R.string.empty_cleaner_no_storage),
-                getString(R.string.empty_cleaner_empty_desc)
-            )
-            return
-        }
+        return options
+    }
 
+    private fun bindDriveSpinner(activeOption: StorageOption) {
         val itemLayout = if (isTv) R.layout.item_tv_spinner_dropdown else R.layout.item_dropdown_popup
         val padV = (8 * resources.displayMetrics.density).toInt()
         val padH = (12 * resources.displayMetrics.density).toInt()
@@ -289,32 +389,29 @@ class EmptyFolderCleanerActivity : AppCompatActivity() {
             }
         }
         spinnerAdapter.setDropDownViewResource(itemLayout)
+
+        isSpinnerUpdating = true
+        spinnerDrive.onItemSelectedListener = null
         spinnerDrive.adapter = spinnerAdapter
+        val initialIdx = storageOptions.indexOfFirst { it.path == activeOption.path }.coerceAtLeast(0)
+        spinnerDrive.setSelection(initialIdx, false)
+        spinnerDrive.post { isSpinnerUpdating = false }
 
-        val activePath = viewModel.currentRootPath.ifEmpty { initialTargetPath }
-        val initialNorm = EmptyFolderCleanerEngine.normalizePath(activePath)
-        val initialIdx = storageOptions.indexOfFirst { it.path.equals(initialNorm, ignoreCase = true) }
-            .coerceAtLeast(0)
-
-        spinnerInitialized = false
         spinnerDrive.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                val chosen = storageOptions.getOrNull(position) ?: return
-                selectedVolumeRootPath = chosen.volumeRootPath
-                if (!spinnerInitialized) {
-                    spinnerInitialized = true
-                    if (viewModel.uiState.value is EmptyFolderCleanerViewModel.UiState.Idle) {
-                        viewModel.startScan(chosen.path, chosen.volumeRootPath, isVolumeRoot = true)
-                    }
-                } else {
-                    viewModel.startScan(chosen.path, chosen.volumeRootPath, isVolumeRoot = true)
+                if (isSpinnerUpdating) {
+                    isSpinnerUpdating = false
+                    return
                 }
+                val chosen = storageOptions.getOrNull(position) ?: return
+                if (chosen.path == activeStoragePath) return
+                activeStoragePath = chosen.path
+                selectedVolumeRootPath = chosen.volumeRootPath
+                viewModel.startScan(chosen.path, chosen.volumeRootPath, isVolumeRoot = true)
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
-
-        spinnerDrive.setSelection(initialIdx)
     }
 
     private fun setupFolderMode() {
