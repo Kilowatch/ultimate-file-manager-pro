@@ -320,7 +320,8 @@ class SevenZipViewerActivity : AppCompatActivity() {
                 val isSaf = file is za.kilowatch.ultimatefilemanager.storage.SafFile ||
                             za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(file.absolutePath) ||
                             za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this@SevenZipViewerActivity, file.absolutePath)
-                val targetFile = if (isSaf) {
+                val isRar = za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.isRarVolumeFile(file.name)
+                val targetFile = if (isSaf && !isRar) {
                     val temp = File(cacheDir, "view_7z_${System.currentTimeMillis()}.${file.extension}")
                     za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(this@SevenZipViewerActivity, file.absolutePath)?.use { input ->
                         temp.outputStream().use { output -> input.copyTo(output) }
@@ -370,7 +371,14 @@ class SevenZipViewerActivity : AppCompatActivity() {
                         )
                     }
                 } else {
-                    val entries = ArchiveManager.getArchiveEntries(targetFile, archivePassword)
+                    val entries = ArchiveManager.getArchiveEntries(targetFile, archivePassword, this@SevenZipViewerActivity)
+                    if (isRar && archivePassword == null && entries.any { it.isEncrypted }) {
+                        withContext(Dispatchers.Main) {
+                            progressBar.visibility = View.GONE
+                            showPasswordPrompt(file)
+                        }
+                        return@launch
+                    }
                     allEntryInfos = entries
                 }
                 
@@ -381,20 +389,29 @@ class SevenZipViewerActivity : AppCompatActivity() {
             } catch (e: OutOfMemoryError) {
                 withContext(Dispatchers.Main) {
                     progressBar.visibility = View.GONE
-                    showSnackbar(getString(R.string.error_opening_7z_emessage, getString(R.string.error_not_enough_memory)))
+                    val fmtRes = if (file.extension.equals("7z", ignoreCase = true)) R.string.error_opening_7z_emessage else R.string.error_opening_archive_emessage
+                    showSnackbar(getString(fmtRes, getString(R.string.error_not_enough_memory)))
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     progressBar.visibility = View.GONE
-                    if (archivePassword == null && isPasswordError(e)) {
+                    if (isPasswordError(e)) {
+                        if (archivePassword != null) {
+                            showSnackbar(getString(R.string.invalid_password))
+                            archivePassword = null
+                        }
                         showPasswordPrompt(file)
                     } else {
-                        val msg = if (e is MemoryLimitException) {
-                            getString(R.string.error_not_enough_memory)
-                        } else {
-                            e.message ?: "Unknown error"
+                        val msg = when {
+                            e is MemoryLimitException -> getString(R.string.error_not_enough_memory)
+                            e is za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.RarException ->
+                                za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.formatUserError(this@SevenZipViewerActivity, e)
+                            else -> e.message ?: "Unknown error"
                         }
-                        showSnackbar(getString(R.string.error_opening_7z_emessage, msg))
+                        val fmtRes = if (file.extension.equals("7z", ignoreCase = true)) R.string.error_opening_7z_emessage else R.string.error_opening_archive_emessage
+                        showSnackbar(getString(fmtRes, msg))
                     }
                 }
             }
@@ -402,6 +419,7 @@ class SevenZipViewerActivity : AppCompatActivity() {
     }
 
     private fun isPasswordError(e: Exception): Boolean {
+        if (za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.isPasswordRelatedError(e)) return true
         val msg = e.message?.lowercase(Locale.ROOT) ?: ""
         return msg.contains("password") || msg.contains("encrypt") || msg.contains("decrypt") || 
                e.javaClass.simpleName.contains("Password", ignoreCase = true)
@@ -427,20 +445,54 @@ class SevenZipViewerActivity : AppCompatActivity() {
                                 }
                             }
                         }
+                    } else if (za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.isRarVolumeFile(file.name)) {
+                        withContext(Dispatchers.Main) { progressBar.visibility = View.VISIBLE }
+                        val rarEntries = za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.listEntries(
+                            this@SevenZipViewerActivity, file, password
+                        )
+                        val smallestEnc = rarEntries
+                            .filter { !it.isDirectory && it.isEncrypted }
+                            .minByOrNull { it.uncompressedSize }
+                        if (smallestEnc != null) {
+                            val probeTmp = File.createTempFile("rar_pw_probe_", ".tmp", cacheDir)
+                            try {
+                                za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.extractSingleEntry(
+                                    this@SevenZipViewerActivity, file, smallestEnc.name, probeTmp, password
+                                )
+                            } finally {
+                                probeTmp.delete()
+                            }
+                        }
                     }
                     withContext(Dispatchers.Main) {
                         load7z(file)
                     }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: OutOfMemoryError) {
                     withContext(Dispatchers.Main) {
-                        showSnackbar(getString(R.string.error_opening_7z_emessage, getString(R.string.error_not_enough_memory)))
+                        progressBar.visibility = View.GONE
+                        val fmtRes = if (file.extension.equals("7z", ignoreCase = true)) R.string.error_opening_7z_emessage else R.string.error_opening_archive_emessage
+                        showSnackbar(getString(fmtRes, getString(R.string.error_not_enough_memory)))
                         archivePassword = null
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        showSnackbar(getString(R.string.invalid_password))
-                        archivePassword = null
-                        showPasswordPrompt(file)
+                        progressBar.visibility = View.GONE
+                        if (isPasswordError(e)) {
+                            showSnackbar(getString(R.string.invalid_password))
+                            archivePassword = null
+                            showPasswordPrompt(file)
+                        } else {
+                            val msg = if (e is za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.RarException) {
+                                za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.formatUserError(this@SevenZipViewerActivity, e)
+                            } else {
+                                e.message ?: "Unknown error"
+                            }
+                            val fmtRes = if (file.extension.equals("7z", ignoreCase = true)) R.string.error_opening_7z_emessage else R.string.error_opening_archive_emessage
+                            showSnackbar(getString(fmtRes, msg))
+                            archivePassword = null
+                        }
                     }
                 }
             }

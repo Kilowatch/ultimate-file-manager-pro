@@ -16429,6 +16429,22 @@ UFM के लिए एक सुरक्षित पासवर्ड द�
     <string name="archive_cancel_confirm_msg">
 क्या आप वाकई रद्द करना चाहते हैं? आंशिक रूप से संसाधित सभी फ़ाइलें हटा दी जाएंगी।
 </string>
+    <string name="archive_cancel_confirm_yes">Stop</string>
+    <string name="rar_error_missing_volume">
+अनुपलब्ध RAR वॉल्यूम: %1$s
+</string>
+    <string name="rar_error_missing_volume_generic">
+मल्टी-वॉल्यूम RAR संग्रह का गुम भाग। सुनिश्चित करें कि सभी वॉल्यूम फ़ाइलें एक ही फ़ोल्डर में हैं।
+</string>
+    <string name="rar_error_wrong_password">
+ग़लत RAR संग्रह पासवर्ड
+</string>
+    <string name="rar_error_corrupt">
+RAR संग्रह दूषित या असमर्थित है
+</string>
+    <string name="rar_error_disk_full">
+संग्रह निकालने के लिए पर्याप्त संग्रहण स्थान नहीं है
+</string>
     <string name="archive_operation_cancelled">
 आर्काइव ऑपरेशन रद्द किया गया
 </string>

@@ -608,7 +608,7 @@ XZ for Java(org.tukaani.xz) — XZ 및 LZMA 압축 구현. (공개 도메인)
 zstd-jni (com.github.luben:zstd-jni) — Zstandard 압축 및 추출 라이브러리용 JNI 바인딩입니다. (BSD-2-절)
 </item>
         <item>
-Junrar(com.github.junrar:junrar) — Java RAR 추출 라이브러리. (BSD-3-절)
+rardecode (github.com/nwaples/rardecode/v2) — Pure-Go RAR4/RAR5 압축 해제 라이브러리. (BSD-2-절)
 </item>
         <item>
 libadb-android (com.github.MuntashirAkon) — 원격 셸 액세스 및 인증서 기반 페어링을 위해 ADB 지원 장치에 대한 보안 연결을 지원하는 Android 디버그 브리지 라이브러리입니다. (아파치-2.0)

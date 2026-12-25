@@ -608,7 +608,7 @@ XZ para Java (org.tukaani.xz) — implementação de compactação XZ e LZMA. (D
 zstd-jni (com.github.luben:zstd-jni) — Ligações JNI para biblioteca de compactação e extração Zstandard. (BSD-2-Cláusula)
 </item>
         <item>
-Junrar (com.github.junrar:junrar) — Biblioteca de extração Java RAR. (BSD-3-Cláusula)
+rardecode (github.com/nwaples/rardecode/v2) — Biblioteca de descompressão Pure-Go RAR4/RAR5. (BSD-2-Cláusula)
 </item>
         <item>
 libadb-android (com.github.MuntashirAkon) — Biblioteca Android Debug Bridge que permite conexões seguras a dispositivos habilitados para ADB para acesso remoto ao shell e emparelhamento baseado em certificado. (Apache-2.0)

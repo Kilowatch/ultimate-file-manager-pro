@@ -16430,6 +16430,22 @@ Arşiv İşlemi İptal Edilsin mi?
     <string name="archive_cancel_confirm_msg">
 İptal etmek istediğinizden emin misiniz? Kısmen işlenmiş dosyalar kaldırılacaktır.
 </string>
+    <string name="archive_cancel_confirm_yes">Stop</string>
+    <string name="rar_error_missing_volume">
+Eksik RAR birimi: %1$s
+</string>
+    <string name="rar_error_missing_volume_generic">
+Çok ciltli RAR arşivinin eksik kısmı. Tüm birim dosyalarının aynı klasörde olduğundan emin olun.
+</string>
+    <string name="rar_error_wrong_password">
+Yanlış RAR arşiv şifresi
+</string>
+    <string name="rar_error_corrupt">
+RAR arşivi bozuk veya desteklenmiyor
+</string>
+    <string name="rar_error_disk_full">
+Arşivi çıkarmak için yeterli depolama alanı yok
+</string>
     <string name="archive_operation_cancelled">
 Arşiv işlemi iptal edildi
 </string>

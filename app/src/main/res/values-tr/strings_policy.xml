@@ -608,7 +608,7 @@ Java için XZ (org.tukaani.xz) — XZ ve LZMA sıkıştırmasının uygulanması
 zstd-jni (com.github.luben:zstd-jni) — Zstandard sıkıştırma ve çıkarma kitaplığı için JNI bağlamaları. (BSD-2-Madde)
 </item>
         <item>
-Junrar (com.github.junrar:junrar) — Java RAR çıkarma kitaplığı. (BSD-3-Madde)
+rardecode (github.com/nwaples/rardecode/v2) — Pure-Go RAR4/RAR5 açma kitaplığı. (BSD-2-Madde)
 </item>
         <item>
 libadb-android (com.github.MuntashirAkon) — Uzaktan kabuk erişimi ve sertifika tabanlı eşleştirme için ADB özellikli cihazlara güvenli bağlantılar sağlayan Android Hata Ayıklama Köprüsü kitaplığı. (Apache-2.0)

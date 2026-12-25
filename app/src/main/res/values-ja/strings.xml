@@ -16430,6 +16430,22 @@ SAF とピッカーを公開する
     <string name="archive_cancel_confirm_msg">
 キャンセルしてもよろしいですか？途中まで処理されたファイルは削除されます。
 </string>
+    <string name="archive_cancel_confirm_yes">Stop</string>
+    <string name="rar_error_missing_volume">
+欠落している RAR ボリューム: %1$s
+</string>
+    <string name="rar_error_missing_volume_generic">
+Missing part of multi-volume RAR archive.すべてのボリューム ファイルが同じフォルダー内にあることを確認してください。
+</string>
+    <string name="rar_error_wrong_password">
+RAR アーカイブのパスワードが正しくありません
+</string>
+    <string name="rar_error_corrupt">
+RAR アーカイブが破損しているかサポートされていません
+</string>
+    <string name="rar_error_disk_full">
+アーカイブを抽出するのに十分なストレージ容量がありません
+</string>
     <string name="archive_operation_cancelled">
 アーカイブ操作をキャンセルしました
 </string>

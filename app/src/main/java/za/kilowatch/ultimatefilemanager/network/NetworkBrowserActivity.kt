@@ -5017,7 +5017,11 @@ class NetworkBrowserActivity : AppCompatActivity() {
                     )
 
                     if (extractRes.isFailure) {
-                        throw extractRes.exceptionOrNull() ?: Exception("Extraction failed")
+                        val ex = extractRes.exceptionOrNull()
+                        if (ex is za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.RarException) {
+                            throw Exception(za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.formatUserError(this@NetworkBrowserActivity, ex), ex)
+                        }
+                        throw ex ?: Exception("Extraction failed")
                     }
 
                     extractedCount++

@@ -16442,6 +16442,22 @@ Cancelar operación
     <string name="archive_cancel_confirm_msg">
 ¿Seguro que quieres cancelar? Se eliminarán los archivos procesados parcialmente.
 </string>
+    <string name="archive_cancel_confirm_yes">Stop</string>
+    <string name="rar_error_missing_volume">
+Falta volumen RAR: %1$s
+</string>
+    <string name="rar_error_missing_volume_generic">
+Falta parte del archivo RAR de varios volúmenes. Asegúrese de que todos los archivos de volumen estén en la misma carpeta.
+</string>
+    <string name="rar_error_wrong_password">
+Contraseña de archivo RAR incorrecta
+</string>
+    <string name="rar_error_corrupt">
+El archivo RAR está dañado o no es compatible
+</string>
+    <string name="rar_error_disk_full">
+No hay suficiente espacio de almacenamiento para extraer el archivo
+</string>
     <string name="archive_operation_cancelled">
 Operación de archivo cancelada
 </string>

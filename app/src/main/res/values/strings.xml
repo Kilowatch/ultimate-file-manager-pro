@@ -5796,6 +5796,12 @@
     <string name="archive_action_cancel">Cancel Operation</string>
     <string name="archive_cancel_confirm_title">Cancel Archive Operation?</string>
     <string name="archive_cancel_confirm_msg">Are you sure you want to cancel? Any partially processed files will be removed.</string>
+    <string name="archive_cancel_confirm_yes">Stop</string>
+    <string name="rar_error_missing_volume">Missing RAR volume: %1$s</string>
+    <string name="rar_error_missing_volume_generic">Missing part of multi-volume RAR archive. Make sure all volume files are in the same folder.</string>
+    <string name="rar_error_wrong_password">Incorrect RAR archive password</string>
+    <string name="rar_error_corrupt">RAR archive is corrupted or unsupported</string>
+    <string name="rar_error_disk_full">Not enough storage space to extract archive</string>
     <string name="archive_operation_cancelled">Archive operation cancelled</string>
     <string name="archive_cancelled">Archive operation cancelled</string>
     <string name="archive_badge_extracting">EXTRACTING</string>

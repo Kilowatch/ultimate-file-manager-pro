@@ -608,7 +608,7 @@ XZ untuk Java (org.tukaani.xz) — implementasi kompresi XZ dan LZMA. (Domain Pu
 zstd-jni (com.github.luben:zstd-jni) — Pengikatan JNI untuk pustaka kompresi dan ekstraksi Zstandard. (Klausul BSD-2)
 </item>
         <item>
-Junrar (com.github.junrar:junrar) — perpustakaan ekstraksi Java RAR. (Klausul BSD-3)
+rardecode (github.com/nwaples/rardecode/v2) — Pustaka dekompresi Pure-Go RAR4/RAR5. (Klausul BSD-2)
 </item>
         <item>
 libadb-android (com.github.MuntashirAkon) — Pustaka Android Debug Bridge memungkinkan koneksi aman ke perangkat berkemampuan ADB untuk akses shell jarak jauh dan pemasangan berbasis sertifikat. (Apache-2.0)

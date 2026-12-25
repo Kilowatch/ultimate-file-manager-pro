@@ -24,7 +24,8 @@ data class ArchiveProgress(
     val totalBytes: Long = 0L,
     val percentage: Int = 0, // 0..100
     val speedBytesPerSec: Long = 0L,
-    val estimatedRemainingMs: Long = 0L
+    val estimatedRemainingMs: Long = 0L,
+    val currentFilePercent: Int = -1 // 0..100 when per-entry byte progress is available
 )
 
 /**

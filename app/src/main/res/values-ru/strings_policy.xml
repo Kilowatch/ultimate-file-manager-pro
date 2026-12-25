@@ -608,7 +608,7 @@ XZ для Java (org.tukaani.xz) — реализация сжатия XZ и LZMA
 zstd-jni (com.github.luben:zstd-jni) — привязки JNI для библиотеки сжатия и извлечения Zstandard. (пункт BSD-2)
 </item>
         <item>
-Junrar (com.github.junrar:junrar) — библиотека извлечения Java RAR. (пункт BSD-3)
+radecode (github.com/nwaples/rardecode/v2) — библиотека декомпрессии Pure-Go RAR4/RAR5. (пункт BSD-2)
 </item>
         <item>
 libadb-android (com.github.MuntashirAkon) — библиотека Android Debug Bridge, обеспечивающая безопасное подключение к устройствам с поддержкой ADB для удаленного доступа к оболочке и сопряжения на основе сертификатов. (Апач-2.0)

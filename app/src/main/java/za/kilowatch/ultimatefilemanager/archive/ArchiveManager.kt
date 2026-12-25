@@ -14,7 +14,6 @@ import org.apache.commons.compress.archivers.sevenz.SevenZOutputFile
 
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.util.TransferConflictHelper
-import com.github.junrar.Archive
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
@@ -57,12 +56,14 @@ object ArchiveManager {
         val name: String,
         val isDirectory: Boolean,
         val uncompressedSize: Long,
-        val lastModified: Long
+        val lastModified: Long,
+        val isEncrypted: Boolean = false
     )
 
     suspend fun getArchiveEntries(
         archiveFile: File,
-        password: String? = null
+        password: String? = null,
+        context: Context? = null
     ): List<ArchiveEntryInfo> = withContext(Dispatchers.IO) {
         try {
             val name = archiveFile.name.lowercase()
@@ -72,7 +73,7 @@ object ArchiveManager {
                 name.endsWith(".tar.xz") || name.endsWith(".txz") -> getTarEntries(archiveFile, CompressorStream.XZ)
                 name.endsWith(".tar.zst") || name.endsWith(".tzst") -> getTarEntries(archiveFile, CompressorStream.ZSTD)
                 name.endsWith(".tar") -> getTarEntries(archiveFile, CompressorStream.NONE)
-                name.endsWith(".rar") -> getRarEntries(archiveFile, password)
+                RarArchiveEngine.isRarVolumeFile(archiveFile.name) -> getRarEntries(context, archiveFile, password)
                 name.endsWith(".gz") || name.endsWith(".svgz") -> getSingleStreamOrTarEntries(archiveFile, CompressorStream.GZIP)
                 name.endsWith(".bz2") -> getSingleStreamOrTarEntries(archiveFile, CompressorStream.BZIP2)
                 name.endsWith(".xz") -> getSingleStreamOrTarEntries(archiveFile, CompressorStream.XZ)
@@ -136,21 +137,8 @@ object ArchiveManager {
         return list
     }
 
-    private fun getRarEntries(archiveFile: File, password: String?): List<ArchiveEntryInfo> {
-        val list = mutableListOf<ArchiveEntryInfo>()
-        val archive = if (password != null) Archive(archiveFile, password) else Archive(archiveFile)
-        archive.use { rar ->
-            for (header in rar.fileHeaders) {
-                val fileName = header.fileName.replace('\\', '/')
-                list.add(ArchiveEntryInfo(
-                    name = fileName,
-                    isDirectory = header.isDirectory,
-                    uncompressedSize = header.fullUnpackSize,
-                    lastModified = header.mTime?.time ?: 0L
-                ))
-            }
-        }
-        return list
+    private fun getRarEntries(context: Context?, archiveFile: File, password: String?): List<ArchiveEntryInfo> {
+        return RarArchiveEngine.listEntries(context, archiveFile, password)
     }
 
     private fun getZipEntries(archiveFile: File, password: String?): List<ArchiveEntryInfo> {
@@ -215,6 +203,9 @@ object ArchiveManager {
         if (lower.endsWith(".tar.gz") || lower.endsWith(".tar.bz2") || lower.endsWith(".tar.xz") || lower.endsWith(".tar.zst")) {
             return true
         }
+        if (RarArchiveEngine.isRarVolumeFile(fileName)) {
+            return true
+        }
         val ext = fileName.substringAfterLast('.', "")
         return isSupportedArchiveExtension(ext)
     }
@@ -225,8 +216,8 @@ object ArchiveManager {
     }
 
     /**
-     * Extracts the base name of an archive file, cleanly stripping single (.zip, .7z)
-     * and compound (.tar.gz, .tar.bz2, .tar.xz, .tar.zst) extensions.
+     * Extracts the base name of an archive file, cleanly stripping single (.zip, .7z),
+     * multi-volume RAR (.part1.rar, .r00), and compound (.tar.gz, .tar.bz2, .tar.xz, .tar.zst) extensions.
      */
     fun getArchiveBaseName(fileName: String): String {
         val lower = fileName.lowercase()
@@ -238,6 +229,9 @@ object ArchiveManager {
         }
         if (lower.endsWith(".svgz")) {
             return fileName.substring(0, fileName.length - 5) + ".svg"
+        }
+        if (RarArchiveEngine.isRarVolumeFile(fileName)) {
+            return RarArchiveEngine.parseBaseName(fileName)
         }
         return if (fileName.contains('.')) fileName.substringBeforeLast('.') else fileName
     }
@@ -676,14 +670,17 @@ object ArchiveManager {
         pauseGate: za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskPauseGate? = null
     ): Result<Unit> = withContext(Dispatchers.IO) {
         val gate = pauseGate ?: za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskPauseGate()
+        val isRarArchive = RarArchiveEngine.isRarVolumeFile(archiveFile.name)
+        val rarOpId = java.util.UUID.randomUUID().toString()
         val extractTaskId = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.register(
             type = za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskType.EXTRACT,
             title = archiveFile.name,
             destinationLabel = destDir.absolutePath,
             totalBytes = archiveFile.length().coerceAtLeast(0L),
-            supportsPause = false,
-            supportsResume = false,
-            pauseGate = gate
+            supportsPause = isRarArchive,
+            supportsResume = isRarArchive,
+            pauseGate = gate,
+            onCancel = if (isRarArchive) { { RarArchiveEngine.cancelOperation(rarOpId) } } else null
         )
         var hasExtractProgressBytes = false
         val wrappedExtractProgress: (Int) -> Unit = { pct ->
@@ -744,7 +741,9 @@ object ArchiveManager {
         var tempExtractDir: File? = null
 
         try {
-            val effectiveArchive = if (isSourceSaf) {
+            // For RAR archives, bypass blind full-file SAF staging — RarArchiveEngine uses a zero-copy
+            // ParcelFileDescriptor for single-volume SAF RARs and free-space-checked staging for split sets.
+            val effectiveArchive = if (isSourceSaf && !isRarArchive) {
                 tempArchive = File(context.cacheDir, "source_archive_${System.currentTimeMillis()}_${archiveFile.name}")
                 za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(context, archiveFile.absolutePath)?.use { input ->
                     tempArchive.outputStream().use { output -> input.copyTo(output) }
@@ -768,7 +767,7 @@ object ArchiveManager {
                 name.endsWith(".tar.xz") || name.endsWith(".txz") -> extractTarStream(effectiveArchive, effectiveDest, CompressorStream.XZ, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
                 name.endsWith(".tar.zst") || name.endsWith(".tzst") -> extractTarStream(effectiveArchive, effectiveDest, CompressorStream.ZSTD, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
                 name.endsWith(".tar") -> extractTarStream(effectiveArchive, effectiveDest, CompressorStream.NONE, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
-                name.endsWith(".rar") -> extractRar(effectiveArchive, effectiveDest, password, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
+                isRarArchive -> extractRar(context, effectiveArchive, effectiveDest, password, rarOpId, gate, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
                 name.endsWith(".gz") || name.endsWith(".svgz") -> extractSingleStreamOrTar(effectiveArchive, effectiveDest, CompressorStream.GZIP, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
                 name.endsWith(".bz2") -> extractSingleStreamOrTar(effectiveArchive, effectiveDest, CompressorStream.BZIP2, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
                 name.endsWith(".xz") -> extractSingleStreamOrTar(effectiveArchive, effectiveDest, CompressorStream.XZ, wrappedExtractArchiveProgress, wrappedExtractProgress, wrappedConflict)
@@ -1041,99 +1040,27 @@ object ArchiveManager {
     }
 
     private suspend fun extractRar(
+        context: Context,
         archiveFile: File,
         destDir: File,
         password: String?,
+        opId: String,
+        pauseGate: za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskPauseGate?,
         onArchiveProgress: ArchiveProgressListener? = null,
         onProgress: (Int) -> Unit = {},
         onConflict: (suspend (file: File, isFolder: Boolean, destSizeBytes: Long, applyToAllRef: BooleanArray) -> TransferConflictHelper.ConflictAction)? = null
     ) {
-        val canonicalDest = destDir.canonicalPath
-        var applyToAllAction: TransferConflictHelper.ConflictAction? = null
-        val startTime = System.currentTimeMillis()
-
-        val archive = if (password != null) Archive(archiveFile, password) else Archive(archiveFile)
-        archive.use { rar ->
-            val headers = rar.fileHeaders
-            val totalFiles = headers.size
-            val totalBytes = headers.sumOf { it.unpSize }
-            var bytesProcessed = 0L
-
-            headers.forEachIndexed { index, header ->
-                if (Thread.currentThread().isInterrupted) throw kotlinx.coroutines.CancellationException("Extraction cancelled")
-                val fileName = header.fileName.replace('\\', '/')
-                val outFile = File(destDir, fileName)
-                val canonicalOut = try {
-                    outFile.canonicalPath
-                } catch (e: java.io.IOException) {
-                    Log.w(TAG, "Skipping entry with unresolvable path: $fileName")
-                    return@forEachIndexed
-                }
-                if (!canonicalOut.startsWith(canonicalDest + File.separator) && canonicalOut != canonicalDest) {
-                    Log.w(TAG, "Zip Slip attempt detected! Skipping entry: $fileName")
-                    return@forEachIndexed
-                }
-
-                var targetFile = outFile
-                if (header.isDirectory) {
-                    targetFile.mkdirs()
-                } else {
-                    if (targetFile.exists()) {
-                        val action = if (applyToAllAction != null) {
-                            applyToAllAction!!
-                        } else {
-                            val applyToAllRef = booleanArrayOf(false)
-                            val act = if (onConflict != null) {
-                                onConflict(targetFile, false, targetFile.length(), applyToAllRef)
-                            } else {
-                                TransferConflictHelper.ConflictAction.OVERWRITE
-                            }
-                            if (applyToAllRef[0]) {
-                                applyToAllAction = act
-                            }
-                            act
-                        }
-
-                        when (action) {
-                            TransferConflictHelper.ConflictAction.SKIP -> return@forEachIndexed
-                            TransferConflictHelper.ConflictAction.CANCEL -> throw kotlinx.coroutines.CancellationException("Extraction cancelled by user")
-                            TransferConflictHelper.ConflictAction.KEEP_BOTH -> {
-                                targetFile = TransferConflictHelper.uniqueLocalFile(targetFile.parentFile!!, targetFile.name)
-                            }
-                            TransferConflictHelper.ConflictAction.OVERWRITE -> { /* proceed */ }
-                        }
-                    }
-
-                    targetFile.parentFile?.mkdirs()
-                    targetFile.outputStream().use { output ->
-                        rar.extractFile(header, output)
-                    }
-                    bytesProcessed += header.unpSize
-                }
-
-                val pct = if (totalBytes > 0) ((bytesProcessed * 100) / totalBytes).toInt().coerceIn(0, 100)
-                          else (((index + 1) * 100) / headers.size.coerceAtLeast(1)).coerceIn(0, 100)
-                val elapsed = System.currentTimeMillis() - startTime
-                val speed = if (elapsed > 500) (bytesProcessed * 1000L) / elapsed else 0L
-                val eta = if (speed > 0 && totalBytes > bytesProcessed) ((totalBytes - bytesProcessed) * 1000L) / speed else 0L
-
-                onArchiveProgress?.onProgress(
-                    ArchiveProgress(
-                        operation = ArchiveOperationType.EXTRACT,
-                        archiveName = archiveFile.name,
-                        currentFileName = fileName,
-                        fileIndex = index + 1,
-                        totalFiles = totalFiles,
-                        bytesProcessed = bytesProcessed,
-                        totalBytes = totalBytes,
-                        percentage = pct,
-                        speedBytesPerSec = speed,
-                        estimatedRemainingMs = eta
-                    )
-                )
-                onProgress(pct)
-            }
-        }
+        RarArchiveEngine.extractAll(
+            context = context,
+            archiveFile = archiveFile,
+            destDir = destDir,
+            password = password,
+            opId = opId,
+            pauseGate = pauseGate,
+            onArchiveProgress = onArchiveProgress,
+            onProgress = onProgress,
+            onConflict = onConflict
+        )
     }
 
     private suspend fun extractZip(
@@ -1898,8 +1825,9 @@ object ArchiveManager {
 
         var tempArchiveFile: File? = null
         var tempStagingDir: File? = null
+        val isRarArchive = RarArchiveEngine.isRarVolumeFile(archiveFile.name)
         try {
-            val effectiveArchive = if (isArchiveSaf && context != null) {
+            val effectiveArchive = if (isArchiveSaf && context != null && !isRarArchive) {
                 tempArchiveFile = File(context.cacheDir, "stage_entry_arc_${System.currentTimeMillis()}_${archiveFile.name}")
                 za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(context, archiveFile.absolutePath)?.use { inStream ->
                     tempArchiveFile.outputStream().use { outStream -> inStream.copyTo(outStream) }
@@ -1923,7 +1851,7 @@ object ArchiveManager {
                 ext.endsWith(".tar.xz") || ext.endsWith(".txz") -> extractTarEntry(effectiveArchive, entryPath, effectiveDest, CompressorStream.XZ)
                 ext.endsWith(".tar.zst") || ext.endsWith(".tzst") -> extractTarEntry(effectiveArchive, entryPath, effectiveDest, CompressorStream.ZSTD)
                 ext.endsWith(".tar") -> extractTarEntry(effectiveArchive, entryPath, effectiveDest, CompressorStream.NONE)
-                ext.endsWith(".rar") -> extractRarEntry(effectiveArchive, entryPath, effectiveDest, password)
+                isRarArchive -> extractRarEntry(context, effectiveArchive, entryPath, effectiveDest, password)
                 ext.endsWith(".gz") -> extractTarEntry(effectiveArchive, entryPath, effectiveDest, CompressorStream.GZIP)
                 ext.endsWith(".bz2") -> extractTarEntry(effectiveArchive, entryPath, effectiveDest, CompressorStream.BZIP2)
                 ext.endsWith(".xz") -> extractTarEntry(effectiveArchive, entryPath, effectiveDest, CompressorStream.XZ)
@@ -2119,43 +2047,63 @@ object ArchiveManager {
         }
     }
 
-    private fun extractRarEntry(
+    private suspend fun extractRarEntry(
+        context: Context?,
         archiveFile: File,
         entryPath: String,
         destDir: File,
         password: String?
     ): Result<Unit> {
         return try {
-            val archive = if (password != null) Archive(archiveFile, password) else Archive(archiveFile)
-            archive.use { rar ->
-                destDir.mkdirs()
-                val canonicalDest = destDir.canonicalPath
-                val prefix = if (entryPath.endsWith("/")) entryPath else if (entryPath.contains("/")) entryPath.substringBeforeLast("/") + "/" else ""
-                for (header in rar.fileHeaders) {
-                    val fileName = header.fileName.replace('\\', '/')
-                    val isMatch = fileName == entryPath || fileName == "$entryPath/" || fileName.startsWith("$entryPath/")
-                    if (isMatch) {
-                        val relativePath = if (prefix.isNotEmpty() && fileName.startsWith(prefix)) {
-                            fileName.removePrefix(prefix)
-                        } else {
-                            fileName.substringAfterLast("/")
-                        }
-                        val outFile = File(destDir, relativePath)
-                        val canonicalOut = outFile.canonicalPath
-                        if (canonicalOut.startsWith(canonicalDest + File.separator) || canonicalOut == canonicalDest) {
-                            if (header.isDirectory) {
-                                outFile.mkdirs()
-                            } else {
-                                outFile.parentFile?.mkdirs()
-                                outFile.outputStream().use { out ->
-                                    rar.extractFile(header, out)
-                                }
-                            }
-                        }
-                    }
+            destDir.mkdirs()
+            val canonicalDest = destDir.canonicalPath
+            val normalizedTarget = entryPath.replace('\\', '/').trimStart('/')
+            val trimmedTarget = normalizedTarget.trimEnd('/')
+            val prefix = if (normalizedTarget.endsWith("/")) normalizedTarget
+                         else if (trimmedTarget.contains("/")) trimmedTarget.substringBeforeLast("/") + "/"
+                         else ""
+
+            val allEntries = RarArchiveEngine.listEntries(context, archiveFile, password)
+            val matching = allEntries.filter { entry ->
+                val n = entry.name.replace('\\', '/').trimStart('/')
+                n == normalizedTarget || n == trimmedTarget || n == "$trimmedTarget/" || n.startsWith("$trimmedTarget/")
+            }
+            if (matching.isEmpty()) {
+                return Result.failure(java.io.FileNotFoundException("Entry not found in RAR archive: $entryPath"))
+            }
+            val isFolderTarget = normalizedTarget.endsWith("/") ||
+                matching.any { it.isDirectory || it.name.replace('\\', '/').trimStart('/').startsWith("$trimmedTarget/") }
+            val effectivePrefix = if (isFolderTarget) {
+                if (trimmedTarget.contains("/")) trimmedTarget.substringBeforeLast("/") + "/" else ""
+            } else {
+                prefix
+            }
+
+            for (entry in matching) {
+                val n = entry.name.replace('\\', '/').trimStart('/')
+                val relativePath = when {
+                    effectivePrefix.isNotEmpty() && n.startsWith(effectivePrefix) -> n.removePrefix(effectivePrefix)
+                    isFolderTarget -> n
+                    else -> n.substringAfterLast("/")
+                }
+                if (relativePath.isEmpty()) continue
+                val outFile = File(destDir, relativePath)
+                val canonicalOut = outFile.canonicalPath
+                if (!canonicalOut.startsWith(canonicalDest + File.separator) && canonicalOut != canonicalDest) {
+                    continue
+                }
+                if (entry.isDirectory) {
+                    outFile.mkdirs()
+                } else {
+                    outFile.parentFile?.mkdirs()
+                    RarArchiveEngine.extractSingleEntry(context, archiveFile, entry.name, outFile, password)
                 }
             }
             Result.success(Unit)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: OutOfMemoryError) {
+            Result.failure(Exception("Not enough memory to extract RAR entry", e))
         } catch (e: Exception) {
             Result.failure(e)
         }

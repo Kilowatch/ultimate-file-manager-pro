@@ -16407,6 +16407,22 @@ Avbryta arkivåtgärden?
     <string name="archive_cancel_confirm_msg">
 Är du säker på att du vill avbryta? Delvis behandlade filer tas bort.
 </string>
+    <string name="archive_cancel_confirm_yes">Stop</string>
+    <string name="rar_error_missing_volume">
+RAR-volym saknas: %1$s
+</string>
+    <string name="rar_error_missing_volume_generic">
+Saknar del av RAR-arkiv med flera volymer. Se till att alla volymfiler finns i samma mapp.
+</string>
+    <string name="rar_error_wrong_password">
+Felaktigt RAR-arkivlösenord
+</string>
+    <string name="rar_error_corrupt">
+RAR-arkivet är skadat eller stöds inte
+</string>
+    <string name="rar_error_disk_full">
+Inte tillräckligt med lagringsutrymme för att extrahera arkivet
+</string>
     <string name="archive_operation_cancelled">
 Arkivåtgärden avbröts
 </string>

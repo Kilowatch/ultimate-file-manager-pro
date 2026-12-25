@@ -6302,6 +6302,22 @@ Zamknij kartę
     <string name="archive_action_cancel">Anuluj operację</string>
     <string name="archive_cancel_confirm_title">Anulować operację na archiwum?</string>
     <string name="archive_cancel_confirm_msg">Czy na pewno chcesz anulować? Wszystkie częściowo przetworzone pliki zostaną usunięte.</string>
+    <string name="archive_cancel_confirm_yes">Stop</string>
+    <string name="rar_error_missing_volume">
+Brakujący wolumin RAR: %1$s
+</string>
+    <string name="rar_error_missing_volume_generic">
+Brakująca część wielotomowego archiwum RAR. Upewnij się, że wszystkie pliki woluminów znajdują się w tym samym folderze.
+</string>
+    <string name="rar_error_wrong_password">
+Nieprawidłowe hasło do archiwum RAR
+</string>
+    <string name="rar_error_corrupt">
+Archiwum RAR jest uszkodzone lub nieobsługiwane
+</string>
+    <string name="rar_error_disk_full">
+Za mało miejsca na dysku, aby wyodrębnić archiwum
+</string>
     <string name="archive_operation_cancelled">Operacja na archiwum została anulowana</string>
     <string name="archive_cancelled">Operacja na archiwum została anulowana</string>
     <string name="archive_badge_extracting">ROZPAKOWYWANIE</string>

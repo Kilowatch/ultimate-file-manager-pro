@@ -16126,6 +16126,22 @@ Archiefbewerking annuleren?
     <string name="archive_cancel_confirm_msg">
 Weet je zeker dat je wilt annuleren? Alle gedeeltelijk verwerkte bestanden worden verwijderd.
 </string>
+    <string name="archive_cancel_confirm_yes">Stop</string>
+    <string name="rar_error_missing_volume">
+Ontbrekend RAR-volume: %1$s
+</string>
+    <string name="rar_error_missing_volume_generic">
+Ontbrekend deel van RAR-archief met meerdere volumes. Zorg ervoor dat alle volumebestanden zich in dezelfde map bevinden.
+</string>
+    <string name="rar_error_wrong_password">
+Onjuist RAR-archiefwachtwoord
+</string>
+    <string name="rar_error_corrupt">
+Het RAR-archief is beschadigd of wordt niet ondersteund
+</string>
+    <string name="rar_error_disk_full">
+Onvoldoende opslagruimte om het archief uit te pakken
+</string>
     <string name="archive_operation_cancelled">
 Archiefbewerking geannuleerd
 </string>

@@ -608,7 +608,7 @@ XZ لـ Java (org.tukaani.xz) — تنفيذ ضغط XZ وLZMA. (المجال ا�
 zstd-jni (com.github.luben:zstd-jni) - روابط JNI لمكتبة الضغط والاستخراج Zstandard. (BSD-2-بند)
 </item>
         <item>
-Junrar (com.github.junrar:junrar) — مكتبة استخراج Java RAR. (BSD-3-بند)
+rardecode (github.com/nwaples/rardecode/v2) — مكتبة إلغاء الضغط Pure-Go RAR4/RAR5. (BSD-2-بند)
 </item>
         <item>
 libadb-android (com.github.MuntashirAkon) - مكتبة Android Debug Bridge التي تتيح اتصالات آمنة للأجهزة التي تدعم ADB للوصول إلى shell عن بعد والاقتران القائم على الشهادات. (أباتشي-2.0)

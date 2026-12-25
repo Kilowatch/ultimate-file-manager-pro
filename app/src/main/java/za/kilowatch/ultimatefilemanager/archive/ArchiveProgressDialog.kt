@@ -159,6 +159,7 @@ class ArchiveProgressDialog(
         if (activity.isFinishing || activity.isDestroyed || !isShowing()) return
 
         activity.runOnUiThread {
+            if (activity.isFinishing || activity.isDestroyed || !isShowing()) return@runOnUiThread
             // Update operation badge and icon based on type
             when (progress.operation) {
                 ArchiveOperationType.EXTRACT -> {
@@ -215,8 +216,10 @@ class ArchiveProgressDialog(
                 txtFilesCount?.text = "${progress.fileIndex} files"
             }
 
-            // Sub-file progress bar (calculate pseudo or real file fraction)
-            if (progress.totalFiles > 0) {
+            // Sub-file progress bar: use real per-entry byte progress when available
+            if (progress.currentFilePercent in 0..100) {
+                progressCurrentFile?.progress = progress.currentFilePercent
+            } else if (progress.totalFiles > 0) {
                 val fileFraction = ((progress.fileIndex.toFloat() / progress.totalFiles) * 100).toInt()
                 progressCurrentFile?.progress = fileFraction
             }
@@ -224,9 +227,8 @@ class ArchiveProgressDialog(
             // Current file name and badge
             if (progress.currentFileName.isNotEmpty()) {
                 txtProgressCurrentFile?.text = progress.currentFileName
-                val ext = progress.currentFileName.substringAfterLast('.', "")
-                    .uppercase()
-                    .take(4)
+                val baseName = progress.currentFileName.substringAfterLast('/')
+                val ext = if ('.' in baseName) baseName.substringAfterLast('.').uppercase().take(4) else ""
                 txtFileBadge?.text = if (ext.isNotEmpty()) ext else "FILE"
                 txtFileBadge?.visibility = View.VISIBLE
             }
@@ -305,7 +307,7 @@ class ArchiveProgressDialog(
             title = activity.getString(R.string.archive_cancel_confirm_title),
             message = activity.getString(R.string.archive_cancel_confirm_msg),
             iconRes = R.drawable.ic_warning,
-            positiveText = activity.getString(R.string.action_delete),
+            positiveText = activity.getString(R.string.archive_cancel_confirm_yes),
             negativeText = activity.getString(R.string.cancel),
             onPositive = {
                 dismiss()

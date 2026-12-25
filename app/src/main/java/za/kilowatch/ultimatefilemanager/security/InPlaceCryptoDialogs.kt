@@ -14,12 +14,15 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
@@ -99,23 +102,27 @@ object InPlaceCryptoDialogs {
                 progressUi.txtCurrentFile.text = encFile.name
                 progressUi.txtItemCount.text = context.getString(R.string.ufm_crypto_progress_item_count, 1, 1)
 
-                scope.launch {
+                val job = scope.launch {
                     val result = try {
                         InPlaceCryptoManager.decryptSingleToTemp(
                             context = context,
                             encFile = encFile,
                             passphrase = passphrase,
                             onPercent = { pct ->
-                                progressUi.progressBar.post { progressUi.progressBar.progress = pct }
+                                progressUi.postPercent(pct)
                             },
                             isCancelled = { cancelled.get() }
                         )
                     } finally {
                         passphrase.fill('\u0000')
+                        withContext(NonCancellable + Dispatchers.Main.immediate) {
+                            if (isContextAlive(context) && progressUi.dialog.isShowing) {
+                                progressUi.dialog.dismiss()
+                            }
+                        }
                     }
                     withContext(Dispatchers.Main) {
                         if (!isContextAlive(context)) return@withContext
-                        progressUi.dialog.dismiss()
                         when {
                             result.cancelled -> {
                                 Toast.makeText(context, R.string.ufm_crypto_cancelled, Toast.LENGTH_SHORT).show()
@@ -170,62 +177,84 @@ object InPlaceCryptoDialogs {
         btnSecondary.setText(R.string.ufm_crypto_btn_remove)
 
         val dialog = createGlassDialog(context, view)
+        val uiScope = resolveUiScope(context)
 
         btnPrimary.setOnClickListener {
             tilCurrent.error = null
             tilNew.error = null
             tilConfirm.error = null
 
-            val cur = edtCurrent.text?.toString()?.toCharArray() ?: CharArray(0)
-            val next = edtNew.text?.toString()?.toCharArray() ?: CharArray(0)
-            val conf = edtConfirm.text?.toString()?.toCharArray() ?: CharArray(0)
+            val cur = readCharsFromEditable(edtCurrent.text)
+            val next = readCharsFromEditable(edtNew.text)
+            val conf = readCharsFromEditable(edtConfirm.text)
 
-            try {
-                if (!UfmPasskeyManager.verifyPasskey(context, cur)) {
+            if (!UfmPasskeyManager.isValidLength(next)) {
+                cur.fill('\u0000'); next.fill('\u0000'); conf.fill('\u0000')
+                tilNew.error = context.getString(R.string.ufm_crypto_passkey_too_short)
+                return@setOnClickListener
+            }
+            if (!next.contentEquals(conf)) {
+                cur.fill('\u0000'); next.fill('\u0000'); conf.fill('\u0000')
+                tilConfirm.error = context.getString(R.string.ufm_crypto_passkey_mismatch)
+                return@setOnClickListener
+            }
+            conf.fill('\u0000')
+
+            btnPrimary.isEnabled = false
+            btnSecondary.isEnabled = false
+            val job = uiScope.launch {
+                val replaced = try {
+                    withContext(Dispatchers.Default) {
+                        UfmPasskeyManager.replacePasskey(context, cur, next)
+                    }
+                } finally {
+                    cur.fill('\u0000')
+                    next.fill('\u0000')
+                }
+                if (!isContextAlive(context) || !dialog.isShowing) return@launch
+                btnPrimary.isEnabled = true
+                btnSecondary.isEnabled = true
+                if (!replaced) {
                     tilCurrent.error = context.getString(R.string.ufm_crypto_current_passkey_incorrect)
-                    return@setOnClickListener
-                }
-                if (!UfmPasskeyManager.isValidLength(next)) {
-                    tilNew.error = context.getString(R.string.ufm_crypto_passkey_too_short)
-                    return@setOnClickListener
-                }
-                if (!next.contentEquals(conf)) {
-                    tilConfirm.error = context.getString(R.string.ufm_crypto_passkey_mismatch)
-                    return@setOnClickListener
-                }
-                if (UfmPasskeyManager.replacePasskey(context, cur, next)) {
+                } else {
                     Toast.makeText(context, R.string.ufm_crypto_passkey_replaced, Toast.LENGTH_SHORT).show()
                     dialog.dismiss()
                     onChanged()
                 }
-            } finally {
-                cur.fill('\u0000')
-                next.fill('\u0000')
-                conf.fill('\u0000')
             }
+            job.invokeOnCompletion { cur.fill('\u0000'); next.fill('\u0000') }
         }
 
         btnSecondary.setOnClickListener {
             tilCurrent.error = null
-            val cur = edtCurrent.text?.toString()?.toCharArray() ?: CharArray(0)
+            val cur = readCharsFromEditable(edtCurrent.text)
             if (cur.isEmpty()) {
                 dialog.dismiss()
                 showVerifyAndRemovePasskeyDialog(context, onChanged)
                 return@setOnClickListener
             }
-            try {
-                if (!UfmPasskeyManager.verifyPasskey(context, cur)) {
-                    tilCurrent.error = context.getString(R.string.ufm_crypto_current_passkey_incorrect)
-                    return@setOnClickListener
+            btnPrimary.isEnabled = false
+            btnSecondary.isEnabled = false
+            val job = uiScope.launch {
+                val removed = try {
+                    withContext(Dispatchers.Default) {
+                        UfmPasskeyManager.removePasskey(context, cur)
+                    }
+                } finally {
+                    cur.fill('\u0000')
                 }
-                if (UfmPasskeyManager.removePasskey(context, cur)) {
+                if (!isContextAlive(context) || !dialog.isShowing) return@launch
+                btnPrimary.isEnabled = true
+                btnSecondary.isEnabled = true
+                if (!removed) {
+                    tilCurrent.error = context.getString(R.string.ufm_crypto_current_passkey_incorrect)
+                } else {
                     Toast.makeText(context, R.string.ufm_crypto_passkey_removed, Toast.LENGTH_SHORT).show()
                     dialog.dismiss()
                     onChanged()
                 }
-            } finally {
-                cur.fill('\u0000')
             }
+            job.invokeOnCompletion { cur.fill('\u0000') }
         }
 
         btnCancel.setOnClickListener { dialog.dismiss() }
@@ -252,23 +281,31 @@ object InPlaceCryptoDialogs {
         btnPrimary.setText(R.string.ufm_crypto_btn_remove)
 
         val dialog = createGlassDialog(context, view)
+        val uiScope = resolveUiScope(context)
 
         btnPrimary.setOnClickListener {
             tilCurrent.error = null
-            val cur = edtCurrent.text?.toString()?.toCharArray() ?: CharArray(0)
-            try {
-                if (!UfmPasskeyManager.verifyPasskey(context, cur)) {
-                    tilCurrent.error = context.getString(R.string.ufm_crypto_current_passkey_incorrect)
-                    return@setOnClickListener
+            val cur = readCharsFromEditable(edtCurrent.text)
+            btnPrimary.isEnabled = false
+            val job = uiScope.launch {
+                val removed = try {
+                    withContext(Dispatchers.Default) {
+                        UfmPasskeyManager.removePasskey(context, cur)
+                    }
+                } finally {
+                    cur.fill('\u0000')
                 }
-                if (UfmPasskeyManager.removePasskey(context, cur)) {
+                if (!isContextAlive(context) || !dialog.isShowing) return@launch
+                btnPrimary.isEnabled = true
+                if (!removed) {
+                    tilCurrent.error = context.getString(R.string.ufm_crypto_current_passkey_incorrect)
+                } else {
                     Toast.makeText(context, R.string.ufm_crypto_passkey_removed, Toast.LENGTH_SHORT).show()
                     dialog.dismiss()
                     onChanged()
                 }
-            } finally {
-                cur.fill('\u0000')
             }
+            job.invokeOnCompletion { cur.fill('\u0000') }
         }
 
         btnCancel.setOnClickListener { dialog.dismiss() }
@@ -289,30 +326,45 @@ object InPlaceCryptoDialogs {
         val btnCancel = view.findViewById<MaterialButton>(R.id.btnCancel)
 
         val dialog = createGlassDialog(context, view)
+        val uiScope = resolveUiScope(context)
 
         btnPrimary.setOnClickListener {
             tilNew.error = null
             tilConfirm.error = null
-            val pass = edtNew.text?.toString()?.toCharArray() ?: CharArray(0)
-            val conf = edtConfirm.text?.toString()?.toCharArray() ?: CharArray(0)
-            try {
-                if (!UfmPasskeyManager.isValidLength(pass)) {
-                    tilNew.error = context.getString(R.string.ufm_crypto_passkey_too_short)
-                    return@setOnClickListener
+            val pass = readCharsFromEditable(edtNew.text)
+            val conf = readCharsFromEditable(edtConfirm.text)
+            if (!UfmPasskeyManager.isValidLength(pass)) {
+                pass.fill('\u0000'); conf.fill('\u0000')
+                tilNew.error = context.getString(R.string.ufm_crypto_passkey_too_short)
+                return@setOnClickListener
+            }
+            if (!pass.contentEquals(conf)) {
+                pass.fill('\u0000'); conf.fill('\u0000')
+                tilConfirm.error = context.getString(R.string.ufm_crypto_passkey_mismatch)
+                return@setOnClickListener
+            }
+            conf.fill('\u0000')
+
+            btnPrimary.isEnabled = false
+            val job = uiScope.launch {
+                val saved = try {
+                    withContext(Dispatchers.Default) {
+                        UfmPasskeyManager.setPasskey(context, pass)
+                    }
+                } finally {
+                    pass.fill('\u0000')
                 }
-                if (!pass.contentEquals(conf)) {
-                    tilConfirm.error = context.getString(R.string.ufm_crypto_passkey_mismatch)
-                    return@setOnClickListener
-                }
-                if (UfmPasskeyManager.setPasskey(context, pass)) {
+                if (!isContextAlive(context) || !dialog.isShowing) return@launch
+                btnPrimary.isEnabled = true
+                if (saved) {
                     Toast.makeText(context, R.string.ufm_crypto_passkey_saved, Toast.LENGTH_SHORT).show()
                     dialog.dismiss()
                     onSaved()
+                } else {
+                    Toast.makeText(context, R.string.error_generic, Toast.LENGTH_SHORT).show()
                 }
-            } finally {
-                pass.fill('\u0000')
-                conf.fill('\u0000')
             }
+            job.invokeOnCompletion { pass.fill('\u0000') }
         }
 
         btnCancel.setOnClickListener { dialog.dismiss() }
@@ -393,7 +445,7 @@ object InPlaceCryptoDialogs {
                 onCancel = { cancelled.set(true) }
             )
 
-            scope.launch {
+            val job = scope.launch {
                 val result = try {
                     InPlaceCryptoManager.encryptSelection(
                         context = context,
@@ -403,15 +455,7 @@ object InPlaceCryptoDialogs {
                         passphrase = passphrase,
                         progress = object : InPlaceCryptoManager.ProgressCallback {
                             override fun onProgress(itemIndex: Int, totalItems: Int, currentName: String, percent: Int) {
-                                progressUi.progressBar.post {
-                                    progressUi.txtCurrentFile.text = currentName
-                                    progressUi.progressBar.progress = percent
-                                    progressUi.txtItemCount.text = context.getString(
-                                        R.string.ufm_crypto_progress_item_count,
-                                        itemIndex,
-                                        totalItems
-                                    )
-                                }
+                                progressUi.postUpdate(context, itemIndex, totalItems, currentName, percent)
                             }
 
                             override fun isCancelled(): Boolean = cancelled.get()
@@ -419,11 +463,15 @@ object InPlaceCryptoDialogs {
                     )
                 } finally {
                     passphrase.fill('\u0000')
+                    withContext(NonCancellable + Dispatchers.Main.immediate) {
+                        if (isContextAlive(context) && progressUi.dialog.isShowing) {
+                            progressUi.dialog.dismiss()
+                        }
+                    }
                 }
 
                 withContext(Dispatchers.Main) {
                     if (!isContextAlive(context)) return@withContext
-                    progressUi.dialog.dismiss()
                     when {
                         result.cancelled -> Toast.makeText(context, R.string.ufm_crypto_cancelled, Toast.LENGTH_SHORT).show()
                         result.errorMessage != null -> Toast.makeText(
@@ -530,7 +578,7 @@ object InPlaceCryptoDialogs {
             onCancel = { cancelled.set(true) }
         )
 
-        scope.launch {
+        val job = scope.launch {
             val result = try {
                 InPlaceCryptoManager.decryptSelection(
                     context = context,
@@ -539,15 +587,7 @@ object InPlaceCryptoDialogs {
                     deleteEncryptedAfter = deleteEncryptedAfter,
                     progress = object : InPlaceCryptoManager.ProgressCallback {
                         override fun onProgress(itemIndex: Int, totalItems: Int, currentName: String, percent: Int) {
-                            progressUi.progressBar.post {
-                                progressUi.txtCurrentFile.text = currentName
-                                progressUi.progressBar.progress = percent
-                                progressUi.txtItemCount.text = context.getString(
-                                    R.string.ufm_crypto_progress_item_count,
-                                    itemIndex,
-                                    totalItems
-                                )
-                            }
+                            progressUi.postUpdate(context, itemIndex, totalItems, currentName, percent)
                         }
 
                         override fun isCancelled(): Boolean = cancelled.get()
@@ -555,11 +595,15 @@ object InPlaceCryptoDialogs {
                 )
             } finally {
                 passphrase.fill('\u0000')
+                withContext(NonCancellable + Dispatchers.Main.immediate) {
+                    if (isContextAlive(context) && progressUi.dialog.isShowing) {
+                        progressUi.dialog.dismiss()
+                    }
+                }
             }
 
             withContext(Dispatchers.Main) {
                 if (!isContextAlive(context)) return@withContext
-                progressUi.dialog.dismiss()
                 when {
                     result.cancelled -> Toast.makeText(context, R.string.ufm_crypto_cancelled, Toast.LENGTH_SHORT).show()
                     result.wrongPasskey -> {
@@ -587,12 +631,66 @@ object InPlaceCryptoDialogs {
         }
     }
 
-    private data class ProgressUi(
+    private class ProgressUi(
         val dialog: AlertDialog,
         val txtCurrentFile: TextView,
         val txtItemCount: TextView,
         val progressBar: ProgressBar
-    )
+    ) {
+        private var lastPercent = -1
+        private var lastIndex = -1
+        private var lastName = ""
+        private var lastPostMs = 0L
+
+        @Synchronized
+        fun postPercent(percent: Int) {
+            val clamped = percent.coerceIn(0, 100)
+            val now = System.currentTimeMillis()
+            if (clamped <= lastPercent && clamped != 0) return
+            if (clamped != 0 && clamped != 100 && now - lastPostMs < 100L) return
+            lastPercent = clamped
+            lastPostMs = now
+            progressBar.post {
+                if (dialog.isShowing) progressBar.progress = clamped
+            }
+        }
+
+        @Synchronized
+        fun postUpdate(context: Context, itemIndex: Int, totalItems: Int, currentName: String, percent: Int) {
+            val clamped = if (totalItems > 1) maxOf(percent.coerceIn(0, 100), lastPercent.coerceAtLeast(0)) else percent.coerceIn(0, 100)
+            val now = System.currentTimeMillis()
+            if (clamped == lastPercent && itemIndex == lastIndex && currentName == lastName) return
+            if (clamped != 0 && clamped != 100 && itemIndex == lastIndex && now - lastPostMs < 100L) return
+            lastPercent = clamped
+            lastIndex = itemIndex
+            lastName = currentName
+            lastPostMs = now
+            progressBar.post {
+                if (!dialog.isShowing) return@post
+                txtCurrentFile.text = currentName
+                progressBar.progress = clamped
+                txtItemCount.text = context.getString(
+                    R.string.ufm_crypto_progress_item_count,
+                    itemIndex,
+                    totalItems
+                )
+            }
+        }
+    }
+
+    private fun readCharsFromEditable(editable: android.text.Editable?): CharArray {
+        if (editable == null || editable.isEmpty()) return CharArray(0)
+        return CharArray(editable.length) { editable[it] }
+    }
+
+    private fun resolveUiScope(context: Context): CoroutineScope {
+        var cur: Context? = context
+        while (cur is ContextWrapper) {
+            if (cur is LifecycleOwner) return cur.lifecycleScope
+            cur = cur.baseContext
+        }
+        return if (cur is LifecycleOwner) cur.lifecycleScope else CoroutineScope(Dispatchers.Main.immediate)
+    }
 
     private fun showProgressDialog(
         context: Context,

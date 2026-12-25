@@ -620,22 +620,6 @@
         }
     },
     {
-        "groupId": "androidx.heifwriter",
-        "artifactId": "heifwriter",
-        "version": "1.2.0",
-        "name": "HeifWriter",
-        "spdxLicenses": [
-            {
-                "identifier": "Apache-2.0",
-                "name": "Apache License 2.0",
-                "url": "https://www.apache.org/licenses/LICENSE-2.0"
-            }
-        ],
-        "scm": {
-            "url": "https://cs.android.com/androidx/platform/frameworks/support"
-        }
-    },
-    {
         "groupId": "androidx.fragment",
         "artifactId": "fragment",
         "version": "1.8.9",
@@ -672,6 +656,22 @@
         "artifactId": "graphics-shapes-android",
         "version": "1.0.1",
         "name": "Graphics Shapes",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
+        }
+    },
+    {
+        "groupId": "androidx.heifwriter",
+        "artifactId": "heifwriter",
+        "version": "1.2.0",
+        "name": "HeifWriter",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -1780,6 +1780,22 @@
         }
     },
     {
+        "groupId": "com.github.Dimezis",
+        "artifactId": "BlurView",
+        "version": "version-4.0.0",
+        "name": "BlurView",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/Dimezis/BlurView"
+        }
+    },
+    {
         "groupId": "com.github.MuntashirAkon.spake2-java",
         "artifactId": "spake2-android",
         "version": "2.2.1",
@@ -1867,21 +1883,6 @@
         ],
         "scm": {
             "url": "https://github.com/d4rken-org/porter-api"
-        }
-    },
-    {
-        "groupId": "com.github.junrar",
-        "artifactId": "junrar",
-        "version": "8.1.0",
-        "name": "Java Unrar",
-        "unknownLicenses": [
-            {
-                "name": "UnRar License",
-                "url": "https://github.com/junrar/junrar/blob/master/LICENSE"
-            }
-        ],
-        "scm": {
-            "url": "https://github.com/junrar/junrar.git"
         }
     },
     {
@@ -3908,6 +3909,22 @@
         ],
         "scm": {
             "url": "https://github.com/typetools/checker-framework.git"
+        }
+    },
+    {
+        "groupId": "org.conscrypt",
+        "artifactId": "conscrypt-android",
+        "version": "2.10.0",
+        "name": "org.conscrypt:conscrypt-android",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/google/conscrypt"
         }
     },
     {

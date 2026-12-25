@@ -608,7 +608,7 @@ XZ voor Java (org.tukaani.xz) - implementatie van XZ- en LZMA-compressie. (Publi
 zstd-jni (com.github.luben:zstd-jni) - JNI-bindingen voor Zstandard-compressie- en extractiebibliotheek. (BSD-2-clausule)
 </item>
         <item>
-Junrar (com.github.junrar:junrar) - Java RAR-extractiebibliotheek. (BSD-3-clausule)
+rardecode (github.com/nwaples/rardecode/v2) — Pure-Go RAR4/RAR5 decompressiebibliotheek. (BSD-2-clausule)
 </item>
         <item>
 libadb-android (com.github.MuntashirAkon) - Android Debug Bridge-bibliotheek die veilige verbindingen mogelijk maakt met ADB-compatibele apparaten voor externe shell-toegang en op certificaten gebaseerde koppeling. (Apache-2.0)

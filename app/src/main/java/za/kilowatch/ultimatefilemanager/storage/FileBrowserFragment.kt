@@ -5048,7 +5048,7 @@ class FileBrowserFragment : Fragment() {
                             }
                         }
 
-                        while (!success && attempts < 3) {
+                        while (!success && attempts < 4) {
                             ensureActive()
                             val act = activity ?: break
                             val result = za.kilowatch.ultimatefilemanager.archive.ArchiveManager.extract(
@@ -5079,12 +5079,22 @@ class FileBrowserFragment : Fragment() {
                                 if (ex is kotlinx.coroutines.CancellationException) {
                                     throw ex
                                 }
-                                lastError = ex as? Exception ?: Exception(ex?.message)
+                                lastError = if (ex is za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.RarException) {
+                                    Exception(za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.formatUserError(ctx, ex), ex)
+                                } else {
+                                    ex as? Exception ?: Exception(ex?.message)
+                                }
                                 val msg = ex?.message?.lowercase(java.util.Locale.ROOT) ?: ""
-                                val isEncryptedErr = msg.contains("password") || msg.contains("encrypt") ||
-                                        msg.contains("decrypt") || (ex is net.lingala.zip4j.exception.ZipException)
+                                val isEncryptedErr = za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.isPasswordRelatedError(ex) ||
+                                        msg.contains("password") || msg.contains("encrypt") || msg.contains("decrypt") ||
+                                        (ex is net.lingala.zip4j.exception.ZipException && ex.type == net.lingala.zip4j.exception.ZipException.Type.WRONG_PASSWORD)
 
-                                if (attempts == 0 && (isEncryptedErr || password == null)) {
+                                if (isEncryptedErr && attempts < 3) {
+                                    if (password != null) {
+                                        withContext(Dispatchers.Main) {
+                                            android.widget.Toast.makeText(ctx, R.string.invalid_password, android.widget.Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
                                     val pwd = withContext(Dispatchers.Main) {
                                         suspendCancellableCoroutine<String?> { cont ->
                                             val dialog = za.kilowatch.ultimatefilemanager.archive.PasswordPromptDialog()
@@ -5098,6 +5108,8 @@ class FileBrowserFragment : Fragment() {
                                         }
                                     }
                                     if (pwd == null) {
+                                        lastError = null
+                                        wasCancelled = true
                                         break
                                     }
                                     password = pwd

@@ -608,7 +608,7 @@ XZ for Java (org.tukaani.xz) — XZ および LZMA 圧縮の実装。 (パブリ
 zstd-jni (com.github.luben:zstd-jni) — Zstandard 圧縮および抽出ライブラリの JNI バインディング。 (BSD-2 条項)
 </item>
         <item>
-Junrar (com.github.junrar:junrar) — Java RAR 抽出ライブラリ。 (BSD-3 条項)
+rardecode (github.com/nwaples/rardecode/v2) — Pure-Go RAR4/RAR5 解凍ライブラリ。 (BSD-2 条項)
 </item>
         <item>
 libadb-android (com.github.MuntasirAkon) — リモート シェル アクセスと証明書ベースのペアリングのために ADB 対応デバイスへの安全な接続を可能にする Android デバッグ ブリッジ ライブラリ。 (Apache-2.0)

@@ -1585,6 +1585,8 @@ class RecentFilesActivity : AppCompatActivity() {
         if (archives.isEmpty()) return
         lifecycleScope.launch(Dispatchers.IO) {
             var extractedCount = 0
+            var failedCount = 0
+            var lastErrorMsg: String? = null
             for (archive in archives) {
                 val destDir = archive.parentFile ?: continue
                 try {
@@ -1593,13 +1595,33 @@ class RecentFilesActivity : AppCompatActivity() {
                         archiveFile = archive,
                         destDir = destDir
                     )
-                    if (result.isSuccess) extractedCount++
-                } catch (_: Exception) {}
+                    if (result.isSuccess) {
+                        extractedCount++
+                    } else {
+                        val ex = result.exceptionOrNull()
+                        if (ex is kotlinx.coroutines.CancellationException) throw ex
+                        failedCount++
+                        lastErrorMsg = if (ex is za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.RarException) {
+                            za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.formatUserError(this@RecentFilesActivity, ex)
+                        } else {
+                            ex?.message
+                        }
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    failedCount++
+                    lastErrorMsg = e.message
+                }
             }
             withContext(Dispatchers.Main) {
                 fileAdapter.exitSelectionMode()
                 refreshData(forceFull = true)
-                Toast.makeText(this@RecentFilesActivity, getString(R.string.extract_success), Toast.LENGTH_SHORT).show()
+                if (failedCount > 0 && lastErrorMsg != null) {
+                    Toast.makeText(this@RecentFilesActivity, lastErrorMsg, Toast.LENGTH_LONG).show()
+                } else if (extractedCount > 0) {
+                    Toast.makeText(this@RecentFilesActivity, getString(R.string.extract_success), Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }

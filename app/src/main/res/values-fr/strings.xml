@@ -16406,6 +16406,22 @@ Annuler l\'opération sur l\'archive ?
     <string name="archive_cancel_confirm_msg">
 Êtes-vous sûr de vouloir annuler ? Les fichiers partiellement traités seront supprimés.
 </string>
+    <string name="archive_cancel_confirm_yes">Stop</string>
+    <string name="rar_error_missing_volume">
+Volume RAR manquant : %1$s
+</string>
+    <string name="rar_error_missing_volume_generic">
+Partie manquante de l\'archive RAR multivolume. Assurez-vous que tous les fichiers de volume se trouvent dans le même dossier.
+</string>
+    <string name="rar_error_wrong_password">
+Mot de passe d\'archive RAR incorrect
+</string>
+    <string name="rar_error_corrupt">
+L\'archive RAR est corrompue ou non prise en charge
+</string>
+    <string name="rar_error_disk_full">
+Pas assez d\'espace de stockage pour extraire l\'archive
+</string>
     <string name="archive_operation_cancelled">
 Opération sur l\'archive annulée
 </string>

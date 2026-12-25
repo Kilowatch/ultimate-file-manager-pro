@@ -16432,6 +16432,22 @@ MD5
     <string name="archive_cancel_confirm_msg">
 هل أنت متأكد من الإلغاء؟ سيتم إزالة أي ملفات تمت معالجتها جزئيًا.
 </string>
+    <string name="archive_cancel_confirm_yes">Stop</string>
+    <string name="rar_error_missing_volume">
+حجم RAR المفقود: %1$s
+</string>
+    <string name="rar_error_missing_volume_generic">
+جزء مفقود من أرشيف RAR متعدد المجلدات. تأكد من أن جميع ملفات الصوت موجودة في نفس المجلد.
+</string>
+    <string name="rar_error_wrong_password">
+كلمة مرور أرشيف RAR غير صحيحة
+</string>
+    <string name="rar_error_corrupt">
+أرشيف RAR تالف أو غير مدعوم
+</string>
+    <string name="rar_error_disk_full">
+لا توجد مساحة تخزين كافية لاستخراج الأرشيف
+</string>
     <string name="archive_operation_cancelled">
 تم إلغاء عملية الأرشيف
 </string>

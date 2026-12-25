@@ -608,7 +608,7 @@ zip4j (net.lingala.zip4j) - पासवर्ड-सुरक्षित औ�
 zstd-jni (com.github.luben:zstd-jni) - Zstandard संपीड़न और निष्कर्षण लाइब्रेरी के लिए JNI बाइंडिंग। (बीएसडी-2-खंड)
 </item>
         <item>
-जुनरार (com.github.junrar:junrar) - जावा आरएआर निष्कर्षण लाइब्रेरी। (बीएसडी-3-खंड)
+rardecode (github.com/nwaples/rardecode/v2) - प्योर-गो RAR4/RAR5 डिकंप्रेशन लाइब्रेरी। (बीएसडी-2-खंड)
 </item>
         <item>
 libadb-android (com.github.MuntashirAkon) - एंड्रॉइड डिबग ब्रिज लाइब्रेरी रिमोट शेल एक्सेस और सर्टिफिकेट-आधारित पेयरिंग के लिए ADB-सक्षम डिवाइसों के लिए सुरक्षित कनेक्शन सक्षम करती है। (अपाचे-2.0)

@@ -16415,6 +16415,22 @@ Archivvorgang abbrechen?
     <string name="archive_cancel_confirm_msg">
 Sind Sie sicher, dass Sie abbrechen möchten? Alle teilweise verarbeiteten Dateien werden entfernt.
 </string>
+    <string name="archive_cancel_confirm_yes">Stop</string>
+    <string name="rar_error_missing_volume">
+Fehlendes RAR-Volume: %1$s
+</string>
+    <string name="rar_error_missing_volume_generic">
+Fehlender Teil des mehrbändigen RAR-Archivs. Stellen Sie sicher, dass sich alle Volume-Dateien im selben Ordner befinden.
+</string>
+    <string name="rar_error_wrong_password">
+Falsches Passwort für das RAR-Archiv
+</string>
+    <string name="rar_error_corrupt">
+Das RAR-Archiv ist beschädigt oder wird nicht unterstützt
+</string>
+    <string name="rar_error_disk_full">
+Nicht genügend Speicherplatz zum Extrahieren des Archivs
+</string>
     <string name="archive_operation_cancelled">
 Archivvorgang abgebrochen
 </string>

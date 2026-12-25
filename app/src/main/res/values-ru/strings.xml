@@ -16430,6 +16430,22 @@ MD5
     <string name="archive_cancel_confirm_msg">
 Вы уверены, что хотите отменить? Все частично обработанные файлы будут удалены.
 </string>
+    <string name="archive_cancel_confirm_yes">Stop</string>
+    <string name="rar_error_missing_volume">
+Отсутствует том RAR: %1$s
+</string>
+    <string name="rar_error_missing_volume_generic">
+Отсутствует часть многотомного архива RAR. Убедитесь, что все файлы тома находятся в одной папке.
+</string>
+    <string name="rar_error_wrong_password">
+Неправильный пароль архива RAR.
+</string>
+    <string name="rar_error_corrupt">
+Архив RAR поврежден или не поддерживается.
+</string>
+    <string name="rar_error_disk_full">
+Недостаточно места для извлечения архива
+</string>
     <string name="archive_operation_cancelled">
 Операция с архивом отменена
 </string>

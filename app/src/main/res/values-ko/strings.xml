@@ -16430,6 +16430,22 @@ SAF 및 선택기에 노출
     <string name="archive_cancel_confirm_msg">
 정말 취소하시겠습니까? 일부 처리된 파일은 삭제됩니다.
 </string>
+    <string name="archive_cancel_confirm_yes">Stop</string>
+    <string name="rar_error_missing_volume">
+RAR 볼륨 누락: %1$s
+</string>
+    <string name="rar_error_missing_volume_generic">
+다중 볼륨 RAR 아카이브의 일부가 누락되었습니다. 모든 볼륨 파일이 동일한 폴더에 있는지 확인하십시오.
+</string>
+    <string name="rar_error_wrong_password">
+잘못된 RAR 아카이브 비밀번호
+</string>
+    <string name="rar_error_corrupt">
+RAR 아카이브가 손상되었거나 지원되지 않습니다
+</string>
+    <string name="rar_error_disk_full">
+아카이브를 추출할 저장 공간이 부족합니다.
+</string>
     <string name="archive_operation_cancelled">
 압축 작업이 취소되었습니다
 </string>

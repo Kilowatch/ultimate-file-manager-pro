@@ -1232,10 +1232,10 @@ class FlatViewActivity : AppCompatActivity() {
             )
         }
 
-        lifecycleScope.launch(Dispatchers.IO) {
+        val extractJob = lifecycleScope.launch(Dispatchers.IO) {
             try {
                 for (archive in archives) {
-                    ArchiveManager.extract(
+                    val res = ArchiveManager.extract(
                         context = this@FlatViewActivity,
                         archiveFile = archive,
                         destDir = destDir,
@@ -1243,25 +1243,38 @@ class FlatViewActivity : AppCompatActivity() {
                             runOnUiThread { progressDialog.update(progress) }
                         }
                     )
+                    if (res.isFailure) {
+                        val ex = res.exceptionOrNull()
+                        if (ex is kotlinx.coroutines.CancellationException) throw ex
+                        if (ex is za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.RarException) {
+                            throw Exception(za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.formatUserError(this@FlatViewActivity, ex), ex)
+                        }
+                        throw ex ?: Exception(getString(R.string.error_generic))
+                    }
                 }
                 withContext(Dispatchers.Main) {
-                    progressDialog.dismiss()
                     viewModel.setEditMode(false)
                     reloadFlatView()
                     Toast.makeText(this@FlatViewActivity, getString(R.string.extract_success, archives.size), Toast.LENGTH_SHORT).show()
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    progressDialog.dismiss()
                     Toast.makeText(this@FlatViewActivity, e.message ?: getString(R.string.error_generic), Toast.LENGTH_SHORT).show()
+                }
+            } finally {
+                withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main.immediate) {
+                    progressDialog.dismiss()
                 }
             }
         }
+        progressDialog.setOnCancelListener { extractJob.cancel() }
     }
 
     private fun promptExtractToNewFolder(archives: List<File>) {
         val firstArchive = archives.firstOrNull() ?: return
-        val defaultFolderName = firstArchive.nameWithoutExtension
+        val defaultFolderName = ArchiveManager.getArchiveBaseName(firstArchive)
         val baseDir = firstArchive.parentFile ?: File(rootPath)
         val targetFolder = File(baseDir, defaultFolderName)
         targetFolder.mkdirs()
@@ -1274,10 +1287,10 @@ class FlatViewActivity : AppCompatActivity() {
             )
         }
 
-        lifecycleScope.launch(Dispatchers.IO) {
+        val extractJob = lifecycleScope.launch(Dispatchers.IO) {
             try {
                 for (archive in archives) {
-                    ArchiveManager.extract(
+                    val res = ArchiveManager.extract(
                         context = this@FlatViewActivity,
                         archiveFile = archive,
                         destDir = targetFolder,
@@ -1285,20 +1298,33 @@ class FlatViewActivity : AppCompatActivity() {
                             runOnUiThread { progressDialog.update(progress) }
                         }
                     )
+                    if (res.isFailure) {
+                        val ex = res.exceptionOrNull()
+                        if (ex is kotlinx.coroutines.CancellationException) throw ex
+                        if (ex is za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.RarException) {
+                            throw Exception(za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.formatUserError(this@FlatViewActivity, ex), ex)
+                        }
+                        throw ex ?: Exception(getString(R.string.error_generic))
+                    }
                 }
                 withContext(Dispatchers.Main) {
-                    progressDialog.dismiss()
                     viewModel.setEditMode(false)
                     reloadFlatView()
                     Toast.makeText(this@FlatViewActivity, getString(R.string.extract_success, archives.size), Toast.LENGTH_SHORT).show()
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    progressDialog.dismiss()
                     Toast.makeText(this@FlatViewActivity, e.message ?: getString(R.string.error_generic), Toast.LENGTH_SHORT).show()
+                }
+            } finally {
+                withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main.immediate) {
+                    progressDialog.dismiss()
                 }
             }
         }
+        progressDialog.setOnCancelListener { extractJob.cancel() }
     }
 
     private fun extractSubtitlesFromVideo(file: File) {

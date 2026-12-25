@@ -608,7 +608,7 @@ XZ for Java (org.tukaani.xz) — XZ 和 LZMA 压缩的实现。 （公共领域�
 zstd-jni (com.github.luben:zstd-jni) — Zstandard 压缩和提取库的 JNI 绑定。 （BSD-2 条款）
 </item>
         <item>
-Junrar (com.github.junrar:junrar) — Java RAR 提取库。 （BSD-3 条款）
+rardecode (github.com/nwaples/rardecode/v2) — Pure-Go RAR4/RAR5 decompression library. （BSD-2 条款）
 </item>
         <item>
 libadb-android (com.github.MuntashirAkon) — Android 调试桥库，可安全连接到支持 ADB 的设备，以进行远程 shell 访问和基于证书的配对。 （阿帕奇-2.0）

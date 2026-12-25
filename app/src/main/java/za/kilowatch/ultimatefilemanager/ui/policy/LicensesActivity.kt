@@ -271,8 +271,8 @@ class LicensesActivity : AppCompatActivity() {
             if (list.none { it.name.contains("libtorrent4j", ignoreCase = true) }) {
                 list.add(LibInfo("libtorrent4j (org.libtorrent4j)", "2.1.0-39", "BSD-3-Clause / MIT", "https://github.com/frostwire/frostwire-jlibtorrent"))
             }
-            if (list.none { it.name.contains("junrar", ignoreCase = true) }) {
-                list.add(LibInfo("Junrar (com.github.junrar:junrar)", "7.5.5", "BSD-3-Clause", "https://github.com/junrar/junrar"))
+            if (list.none { it.name.contains("rardecode", ignoreCase = true) }) {
+                list.add(LibInfo("rardecode (github.com/nwaples/rardecode/v2)", "2.4.6", "BSD-2-Clause", "https://github.com/nwaples/rardecode"))
             }
 
             list.sortedBy { it.name.lowercase() }
@@ -288,7 +288,7 @@ class LicensesActivity : AppCompatActivity() {
         LibInfo(getString(R.string.zip4j_netlingalazip4j), "2.11.5", "Apache-2.0", "https://github.com/svenkubiak/zip4j"),
         LibInfo(getString(R.string.xz_for_java_orgtukaanixz), "1.9", getString(R.string.public_domain), "https://tukaani.org/xz/java.html"),
         LibInfo("zstd-jni (com.github.luben:zstd-jni)", "1.5.7-16", "BSD-2-Clause", "https://github.com/luben/zstd-jni"),
-        LibInfo("Junrar (com.github.junrar:junrar)", "7.5.5", "BSD-3-Clause", "https://github.com/junrar/junrar"),
+        LibInfo("rardecode (github.com/nwaples/rardecode/v2)", "2.4.6", "BSD-2-Clause", "https://github.com/nwaples/rardecode"),
         LibInfo(getString(R.string.apache_poi), "3.17", "Apache-2.0", "https://poi.apache.org/"),
         LibInfo(getString(R.string.nanohttpd), "2.3.1", "BSD-3-Clause", "https://github.com/NanoHttpd/nanohttpd"),
         LibInfo(getString(R.string.google_firebase_analytics), "", "Apache-2.0", "https://firebase.google.com/"),

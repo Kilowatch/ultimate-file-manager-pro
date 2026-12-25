@@ -237,7 +237,7 @@
         <item>Apache Commons Compress — library for reading and writing various archive formats (7z, zip, tar, etc). (Apache-2.0)</item>
         <item>XZ for Java (org.tukaani.xz) — implementation of XZ and LZMA compression. (Public Domain)</item>
         <item>zstd-jni (com.github.luben:zstd-jni) — JNI bindings for Zstandard compression and extraction library. (BSD-2-Clause)</item>
-        <item>Junrar (com.github.junrar:junrar) — Java RAR extraction library. (BSD-3-Clause)</item>
+        <item>rardecode (github.com/nwaples/rardecode/v2) — Pure-Go RAR4/RAR5 decompression library. (BSD-2-Clause)</item>
         <item>libadb-android (com.github.MuntashirAkon) — Android Debug Bridge library enabling secure connections to ADB-enabled devices for remote shell access and certificate-based pairing. (Apache-2.0)</item>
         <item>Conscrypt Android (org.conscrypt:conscrypt-android) — Java Security Provider providing TLS 1.3 and key-material export for local Wireless Debugging pairing; version 2.10.0. (Apache-2.0)</item>
         <item>libsu (com.github.topjohnwu.libsu) — complete Android su shell and root service solution. (Apache-2.0)</item>

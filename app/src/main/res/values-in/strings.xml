@@ -16430,6 +16430,22 @@ Batalkan Operasi Arsip?
     <string name="archive_cancel_confirm_msg">
 Apakah Anda yakin ingin membatalkan? File yang diproses sebagian akan dihapus.
 </string>
+    <string name="archive_cancel_confirm_yes">Stop</string>
+    <string name="rar_error_missing_volume">
+Volume RAR tidak ada: %1$s
+</string>
+    <string name="rar_error_missing_volume_generic">
+Hilang bagian dari arsip RAR multi-volume. Pastikan semua file volume berada di folder yang sama.
+</string>
+    <string name="rar_error_wrong_password">
+Kata sandi arsip RAR salah
+</string>
+    <string name="rar_error_corrupt">
+Arsip RAR rusak atau tidak didukung
+</string>
+    <string name="rar_error_disk_full">
+Ruang penyimpanan tidak cukup untuk mengekstrak arsip
+</string>
     <string name="archive_operation_cancelled">
 Operasi arsip dibatalkan
 </string>

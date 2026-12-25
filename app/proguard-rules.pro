@@ -225,13 +225,13 @@
 -dontwarn com.aayushatharva.brotli4j.encoder.BrotliEncoderChannel
 -dontwarn com.aayushatharva.brotli4j.encoder.Encoder$Mode
 -dontwarn com.aayushatharva.brotli4j.encoder.Encoder$Parameters
-# ── Archive & Compression Libraries (zstd-jni, Junrar, Commons Compress, XZ) ────
+# ── Archive & Compression Libraries (zstd-jni, Commons Compress, XZ) ───────────
+# Note: rarclient (nwaples/rardecode/v2) keep rules are already provided by
+# app/libs/rclone.aar!/proguard.txt — do not duplicate consumer rules here.
 -keep class com.github.luben.zstd.** { *; }
--keep class com.github.junrar.** { *; }
 -keep class org.apache.commons.compress.** { *; }
 -keep class org.tukaani.xz.** { *; }
 -dontwarn com.github.luben.zstd.**
--dontwarn com.github.junrar.**
 -dontwarn org.apache.commons.compress.**
 -dontwarn com.jcraft.jzlib.Deflater
 -dontwarn com.jcraft.jzlib.Inflater

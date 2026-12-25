@@ -421,7 +421,6 @@ dependencies {
     // Keep the plain JAR for JVM unit tests (which need the desktop libs).
     implementation("com.github.luben:zstd-jni:1.5.7-16@aar")
     testImplementation(libs.zstd.jni)
-    implementation(libs.junrar)
     "googleImplementation"(libs.play.review)
     implementation(libs.libadb) {
         exclude(group = "org.bouncycastle")
@@ -500,7 +499,7 @@ dependencies {
 
 
 
-    // Native Go engine (RClone cloud storage + pure Go SMB2/3 client) via gomobile bind
+    // Native Go engine (RClone cloud storage, SMB2/3, WebDAV, GoHTTP, RAR4/RAR5) via gomobile bind
     implementation(files("libs/rclone.aar"))
 
     testImplementation(libs.junit)
@@ -541,7 +540,6 @@ licensee {
     allowUrl("https://opensource.org/license/mit")
     allowUrl("https://api.github.com/licenses/lgpl-3.0")
     allowUrl("https://developer.android.com/guide/playcore/license")
-    allowUrl("https://github.com/junrar/junrar/blob/master/LICENSE")
     allowUrl("https://github.com/aldenml/libtorrent4j/blob/master/LICENSE.md")
     // The Porter SDK 0.7.0 needs no extra licensee entry: `sdk` and `sdk-extras` are SPDX Apache-2.0
     // (allowed above) and `shizuku-compat` / protocol siblings are Apache-2.0 / MIT (allowed above).

@@ -150,7 +150,7 @@ class UfmFileCryptoTest {
 
     @Test
     fun cancellationAbortsEncryption() {
-        val plainBytes = ByteArray(128 * 1024)
+        val plainBytes = ByteArray(2 * UfmFileCrypto.DEFAULT_CHUNK_SIZE + 1024)
         var calls = 0
         try {
             UfmFileCrypto.encryptStream(
@@ -172,5 +172,160 @@ class UfmFileCryptoTest {
         assertTrue(UfmFileCrypto.isEncryptedFileName("DOCS.ZIP.UFMENC"))
         assertFalse(UfmFileCrypto.isEncryptedFileName("photo.jpg"))
         assertFalse(UfmFileCrypto.isEncryptedFileName("ufmenc.txt"))
+    }
+
+    @Test
+    fun legacy64KbChunkFileDecryptsCleanly() {
+        val plainBytes = ByteArray(150 * 1024) { (it * 17 + 3).toByte() }
+        val encrypted = ByteArrayOutputStream()
+        UfmFileCrypto.encryptStream(
+            input = ByteArrayInputStream(plainBytes),
+            output = encrypted,
+            passphrase = "legacy-pass".toCharArray(),
+            originalFileName = "legacy64k.bin",
+            chunkSize = 64 * 1024
+        )
+        val decrypted = ByteArrayOutputStream()
+        val header = UfmFileCrypto.decryptStream(
+            input = ByteArrayInputStream(encrypted.toByteArray()),
+            output = decrypted,
+            passphrase = "legacy-pass".toCharArray()
+        )
+        assertEquals("legacy64k.bin", header.originalFileName)
+        assertArrayEquals(plainBytes, decrypted.toByteArray())
+    }
+
+    @Test
+    fun multiMegabyte1MbChunksAndPreReadHeaderRoundTrip() {
+        val plainBytes = ByteArray(2 * 1024 * 1024 + 123_456) { (it * 29 + 11).toByte() }
+        val encrypted = ByteArrayOutputStream()
+        UfmFileCrypto.encryptStream(
+            input = ByteArrayInputStream(plainBytes),
+            output = encrypted,
+            passphrase = "fast-1mb-pass".toCharArray(),
+            originalFileName = "big_video.mp4"
+        )
+        val bis = ByteArrayInputStream(encrypted.toByteArray())
+        val preHeader = UfmFileCrypto.readHeader(bis)
+        assertEquals("big_video.mp4", preHeader.originalFileName)
+
+        val decrypted = ByteArrayOutputStream()
+        UfmFileCrypto.decryptStream(
+            input = bis,
+            output = decrypted,
+            passphrase = "fast-1mb-pass".toCharArray(),
+            preReadHeader = preHeader
+        )
+        assertArrayEquals(plainBytes, decrypted.toByteArray())
+    }
+
+    @Test
+    fun batchDerivedKeySessionAndCacheRoundTripAndCloseGuard() {
+        val pass = "batch-secret-99".toCharArray()
+        val files = listOf(
+            "a.txt" to "Alpha content".toByteArray(),
+            "b.bin" to ByteArray(70_000) { (it % 251).toByte() },
+            "c.empty" to ByteArray(0)
+        )
+        val encryptedBlobs = mutableListOf<ByteArray>()
+
+        val session = UfmFileCrypto.DerivedKeySession.create(pass)
+        session.use { s ->
+            for ((name, data) in files) {
+                val out = ByteArrayOutputStream()
+                UfmFileCrypto.encryptStream(
+                    input = ByteArrayInputStream(data),
+                    output = out,
+                    passphrase = pass,
+                    originalFileName = name,
+                    keySession = s
+                )
+                encryptedBlobs.add(out.toByteArray())
+            }
+        }
+        assertTrue(session.isClosed())
+        try {
+            UfmFileCrypto.encryptStream(
+                input = ByteArrayInputStream(ByteArray(4)),
+                output = ByteArrayOutputStream(),
+                passphrase = pass,
+                originalFileName = "closed.bin",
+                keySession = session
+            )
+            fail("Expected IllegalStateException for closed DerivedKeySession")
+        } catch (_: IllegalStateException) {
+            // Expected
+        }
+
+        val cache = UfmFileCrypto.DerivedKeyCache(pass)
+        cache.use { c ->
+            files.forEachIndexed { idx, (name, expected) ->
+                val out = ByteArrayOutputStream()
+                val hdr = UfmFileCrypto.decryptStream(
+                    input = ByteArrayInputStream(encryptedBlobs[idx]),
+                    output = out,
+                    passphrase = pass,
+                    keyCache = c
+                )
+                assertEquals(name, hdr.originalFileName)
+                assertArrayEquals(expected, out.toByteArray())
+            }
+        }
+        try {
+            cache.getOrDerive(ByteArray(16), 260_000)
+            fail("Expected IllegalStateException for closed DerivedKeyCache")
+        } catch (_: IllegalStateException) {
+            // Expected
+        }
+    }
+
+    @Test
+    fun streamingZipEncryptAndDecryptStreamsRoundTrip() {
+        val pass = "zip-stream-pass".toCharArray()
+        val encrypted = ByteArrayOutputStream()
+        val payloadA = "Hello streaming zip!".toByteArray()
+        val payloadB = ByteArray(1_200_000) { (it * 7).toByte() }
+
+        val ufmOut = UfmFileCrypto.UfmEncryptingOutputStream(
+            rawOut = encrypted,
+            passphrase = pass,
+            originalFileName = "MyFolder.zip",
+            isZippedFolder = true
+        )
+        java.util.zip.ZipOutputStream(ufmOut).use { zos ->
+            zos.putNextEntry(java.util.zip.ZipEntry("MyFolder/hello.txt"))
+            zos.write(payloadA)
+            zos.closeEntry()
+            zos.putNextEntry(java.util.zip.ZipEntry("MyFolder/large.bin"))
+            zos.write(payloadB)
+            zos.closeEntry()
+            zos.finish()
+            ufmOut.finish()
+        }
+
+        val extracted = mutableMapOf<String, ByteArray>()
+        UfmFileCrypto.UfmDecryptingInputStream(
+            rawIn = ByteArrayInputStream(encrypted.toByteArray()),
+            passphrase = pass
+        ).use { ufmIn ->
+            assertTrue(ufmIn.header.isZippedFolder)
+            val nonClosing = object : java.io.FilterInputStream(ufmIn) {
+                override fun close() {}
+            }
+            java.util.zip.ZipInputStream(nonClosing).use { zis ->
+                var entry = zis.nextEntry
+                while (entry != null) {
+                    extracted[entry.name] = zis.readBytes()
+                    zis.closeEntry()
+                    entry = zis.nextEntry
+                }
+            }
+            // Drain remaining bytes to verify final GCM tag and EOF cleanly.
+            val drain = ByteArray(1024)
+            while (ufmIn.read(drain) != -1) {}
+        }
+
+        assertArrayEquals(payloadA, extracted["MyFolder/hello.txt"])
+        assertArrayEquals(payloadB, extracted["MyFolder/large.bin"])
     }
 }

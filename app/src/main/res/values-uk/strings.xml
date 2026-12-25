@@ -16430,6 +16430,22 @@ SHA-256
     <string name="archive_cancel_confirm_msg">
 Ви впевнені, що хочете скасувати? Частково оброблені файли буде видалено.
 </string>
+    <string name="archive_cancel_confirm_yes">Stop</string>
+    <string name="rar_error_missing_volume">
+Відсутній том RAR: %1$s
+</string>
+    <string name="rar_error_missing_volume_generic">
+Відсутня частина багатотомного архіву RAR. Переконайтеся, що всі файли томів знаходяться в одній папці.
+</string>
+    <string name="rar_error_wrong_password">
+Неправильний пароль архіву RAR
+</string>
+    <string name="rar_error_corrupt">
+Архів RAR пошкоджено або не підтримується
+</string>
+    <string name="rar_error_disk_full">
+Недостатньо місця для зберігання архіву
+</string>
     <string name="archive_operation_cancelled">
 Операцію з архівом скасовано
 </string>

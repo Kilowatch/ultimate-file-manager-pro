@@ -16429,6 +16429,22 @@ PIN 码不正确。剩余 %1$d 次尝试
     <string name="archive_cancel_confirm_msg">
 您确定要取消吗？任何已部分处理的文件都将被删除。
 </string>
+    <string name="archive_cancel_confirm_yes">Stop</string>
+    <string name="rar_error_missing_volume">
+缺少 RAR 卷：%1$s
+</string>
+    <string name="rar_error_missing_volume_generic">
+多卷 RAR 存档缺少部分。确保所有卷文件都位于同一文件夹中。
+</string>
+    <string name="rar_error_wrong_password">
+RAR 压缩包密码不正确
+</string>
+    <string name="rar_error_corrupt">
+RAR 存档已损坏或不受支持
+</string>
+    <string name="rar_error_disk_full">
+存储空间不足，无法提取存档
+</string>
     <string name="archive_operation_cancelled">
 归档操作已取消
 </string>

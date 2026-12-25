@@ -105,7 +105,7 @@ class NetworkFileSource(
 }
 
 /**
- * Represents an entry inside a ZIP or 7z archive file.
+ * Represents an entry inside a ZIP, 7z, or RAR archive file.
  */
 class ArchiveFileSource(
     val archiveFile: File,
@@ -120,6 +120,32 @@ class ArchiveFileSource(
 
     override suspend fun openStream(context: Context): InputStream = withContext(Dispatchers.IO) {
         val ext = archiveFile.extension.lowercase(Locale.ROOT)
+        if (za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.isRarVolumeFile(archiveFile.name)) {
+            val tempDir = File(context.cacheDir, "rar_checksum_tmp").apply { mkdirs() }
+            val tempFile = File.createTempFile("rar_chk_", ".tmp", tempDir)
+            try {
+                za.kilowatch.ultimatefilemanager.archive.RarArchiveEngine.extractSingleEntry(
+                    context = context,
+                    archiveFile = archiveFile,
+                    entryPath = entryPath,
+                    destFile = tempFile,
+                    password = password
+                )
+                val rawStream = java.io.BufferedInputStream(java.io.FileInputStream(tempFile), 256 * 1024)
+                return@withContext object : java.io.FilterInputStream(rawStream) {
+                    override fun close() {
+                        try {
+                            super.close()
+                        } finally {
+                            tempFile.delete()
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                tempFile.delete()
+                throw e
+            }
+        }
         if (ext == "7z") {
             val maxMemoryKb = (Runtime.getRuntime().maxMemory() / 1024).toInt()
             val options = org.apache.commons.compress.archivers.sevenz.SevenZFileOptions.builder()
