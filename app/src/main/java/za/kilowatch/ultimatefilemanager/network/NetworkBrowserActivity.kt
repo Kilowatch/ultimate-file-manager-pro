@@ -1679,8 +1679,8 @@ class NetworkBrowserActivity : AppCompatActivity() {
             return
         }
 
-        // Scanner folder picker mode: show "Use This Folder" FAB
-        if (isScannerFolderPicker) {
+        // Scanner / Tool Dest folder picker mode: show "Use This Folder" FAB
+        if (isScannerFolderPicker || isToolDestPicker) {
             layoutSelectionBar.visibility = View.GONE
             showUseFolderFab()
             return
@@ -2809,7 +2809,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
                     if (isTv) return false
                     val isAnyPicker = isPickerMode || isSyncFolderPickerMode || isAdvancedSyncFolderPickerMode ||
                         isCompressDestPickerMode || isLocationPickerMode || isQuickTransferPickerMode ||
-                        isShareDestPickerMode || isScannerFolderPicker || isViewerDestPicker ||
+                        isShareDestPickerMode || isScannerFolderPicker || isToolDestPicker || isViewerDestPicker ||
                         isAutoBackupFolderPicker || isImageCompressDestPickerMode || isGifCreatorDestPickerMode ||
                         isSafCopyDestPickerMode || isSmartSortPickerMode || isSmartSortCategoryPickerMode
                     if (isAnyPicker) return false
@@ -3768,7 +3768,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
 
     private fun updatePasteFab() {
         // In sync/compress/quick-transfer folder picker mode + location picker mode the FAB is "Use This Folder" / "Copy Here" / "Move Here" — never hide it here
-        if (isQuickTransferPickerMode || isSyncFolderPickerMode || isAdvancedSyncFolderPickerMode || isCompressDestPickerMode || isLocationPickerMode || isShareDestPickerMode || isScannerFolderPicker || isViewerDestPicker || isAutoBackupFolderPicker || isImageCompressDestPickerMode || isSafCopyDestPickerMode || isSmartSortPickerMode || isSmartSortCategoryPickerMode) {
+        if (isQuickTransferPickerMode || isSyncFolderPickerMode || isAdvancedSyncFolderPickerMode || isCompressDestPickerMode || isLocationPickerMode || isShareDestPickerMode || isScannerFolderPicker || isToolDestPicker || (isPickerMode && isPickerMultiSelect) || isViewerDestPicker || isAutoBackupFolderPicker || isImageCompressDestPickerMode || isSafCopyDestPickerMode || isSmartSortPickerMode || isSmartSortCategoryPickerMode) {
             showUseFolderFab()
             return
         }

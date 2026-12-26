@@ -47,7 +47,7 @@ libtorrent4j = "2.1.0-39"
 balloon = "1.7.6"
 blurview = "version-4.0.0"
 tesseract4android = "4.9.0"
-onnxruntime = "1.20.0"
+onnxruntime = "1.32.0"
 commonmark = "0.24.0"
 [libraries]
 androidx-exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version.ref = "exifinterface" }

@@ -965,7 +965,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 isAdvancedSyncDestPickerMode || isCompressDestPickerMode || isExtractDestPickerMode ||
                 isImageCompressDestPickerMode || isGifCreatorDestPickerMode || isLocationPickerMode ||
                 isQuickTransferPickerMode || isShareDestPickerMode || isNotepadFolderPicker ||
-                isScannerFolderPicker || isViewerDestPicker || isTorrentDownloadLocationPicker || isAutoBackupFolderPicker || isSafCopyDestPickerMode || isSupportAttachmentPicker ||
+                isScannerFolderPicker || isToolDestPicker || isViewerDestPicker || isTorrentDownloadLocationPicker || isAutoBackupFolderPicker || isSafCopyDestPickerMode || isSupportAttachmentPicker ||
                 isFromSearch
 
         val isFavoriteShortcut = LastLocationManager.isFromFavoriteShortcut(intent)
@@ -2771,7 +2771,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             isGifCreatorDestPickerMode || isSyncFolderPickerMode || isAdvancedSyncFolderPickerMode ||
             isAdvancedSyncDestPickerMode || isLocationPickerMode || isNetworkCachePickerMode || isLocalCachePickerMode ||
             isQuickTransferPickerMode || isShareDestPickerMode || isNotepadFolderPicker ||
-            isScannerFolderPicker || isViewerDestPicker || isTorrentDownloadLocationPicker || isAutoBackupFolderPicker || isSafCopyDestPickerMode || isSupportAttachmentPicker ||
+            isScannerFolderPicker || isToolDestPicker || isViewerDestPicker || isTorrentDownloadLocationPicker || isAutoBackupFolderPicker || isSafCopyDestPickerMode || isSupportAttachmentPicker ||
             isKeyfilePickerMode || isCertPickerMode || isSmartSortPickerMode) {
             layoutSelectionBar.visibility = View.GONE
             applyPickerFabState()
@@ -5334,7 +5334,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             isGifCreatorDestPickerMode || isSyncFolderPickerMode || isAdvancedSyncFolderPickerMode ||
             isAdvancedSyncDestPickerMode || isLocationPickerMode || isNetworkCachePickerMode || isLocalCachePickerMode ||
             isQuickTransferPickerMode || isShareDestPickerMode || isNotepadFolderPicker ||
-            isScannerFolderPicker || isViewerDestPicker || isTorrentDownloadLocationPicker || isAutoBackupFolderPicker || isSafCopyDestPickerMode || isKeyfilePickerMode ||
+            isScannerFolderPicker || isToolDestPicker || (isPickerMode && isPickerMultiSelect) || isViewerDestPicker || isTorrentDownloadLocationPicker || isAutoBackupFolderPicker || isSafCopyDestPickerMode || isKeyfilePickerMode ||
             isCertPickerMode || isSupportAttachmentPicker || isSmartSortPickerMode) {
             applyPickerFabState()
             return
@@ -8325,7 +8325,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                         isAdvancedSyncDestPickerMode || isCompressDestPickerMode || isExtractDestPickerMode ||
                         isImageCompressDestPickerMode || isGifCreatorDestPickerMode || isLocationPickerMode ||
                         isQuickTransferPickerMode || isShareDestPickerMode || isNotepadFolderPicker ||
-                        isScannerFolderPicker || isViewerDestPicker || isTorrentDownloadLocationPicker ||
+                        isScannerFolderPicker || isToolDestPicker || isViewerDestPicker || isTorrentDownloadLocationPicker ||
                         isAutoBackupFolderPicker || isSafCopyDestPickerMode || isSupportAttachmentPicker ||
                         isKeyfilePickerMode || isCertPickerMode || isNetworkCachePickerMode ||
                         isLocalCachePickerMode || isSmartSortPickerMode || isSafUploadFilePickerMode ||
