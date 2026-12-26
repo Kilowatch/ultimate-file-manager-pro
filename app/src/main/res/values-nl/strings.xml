@@ -22226,6 +22226,33 @@ Vorige pagina
     <string name="tool_next_page">
 Volgende pagina
 </string>
+    <string name="tool_output_name_hint">
+Aangepaste bestandsnaam (optioneel)
+</string>
+    <string name="tool_output_prefix_hint">
+Voorvoegsel bestandsnaam (optioneel)
+</string>
+    <string name="tool_complete_title">
+Operatie voltooid
+</string>
+    <string name="tool_complete_fallback_title">
+Lokaal opgeslagen
+</string>
+    <string name="tool_complete_file_label">
+Bestand
+</string>
+    <string name="tool_complete_files_label">
+Bestanden (%1$d)
+</string>
+    <string name="tool_complete_location_label">
+Locatie
+</string>
+    <string name="tool_complete_open_folder">
+Map openen
+</string>
+    <string name="tool_complete_done">
+Klaar
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

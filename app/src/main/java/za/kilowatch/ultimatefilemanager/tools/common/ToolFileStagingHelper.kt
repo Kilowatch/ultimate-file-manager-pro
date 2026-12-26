@@ -433,6 +433,25 @@ object ToolFileStagingHelper {
         return candidate
     }
 
+    /**
+     * Renames multi-output files in [outDir] using [customPrefix] when provided
+     * (e.g. "MyDoc" -> MyDoc_1.png, MyDoc_2.png). Returns original list when prefix is blank.
+     */
+    fun applyCustomPrefixToOutputs(
+        outDir: File,
+        outputs: List<File>,
+        customPrefix: String?
+    ): List<File> {
+        val prefix = ToolOutputDestination.sanitizePrefix(customPrefix) ?: return outputs
+        return outputs.mapIndexed { idx, file ->
+            if (!file.exists()) return@mapIndexed file
+            val ext = file.extension
+            val desired = if (ext.isNotBlank()) "${prefix}_${idx + 1}.$ext" else "${prefix}_${idx + 1}"
+            val target = uniqueFile(outDir, desired)
+            if (file.renameTo(target)) target else file
+        }
+    }
+
     fun openInput(context: Context, path: String): InputStream? {
         return when {
             path.startsWith("content://") -> context.contentResolver.openInputStream(Uri.parse(path))

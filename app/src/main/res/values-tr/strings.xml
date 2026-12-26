@@ -22532,6 +22532,33 @@ DLNA medya sunucuları salt okunurdur
     <string name="tool_next_page">
 Sonraki sayfa
 </string>
+    <string name="tool_output_name_hint">
+Özel dosya adı (isteğe bağlı)
+</string>
+    <string name="tool_output_prefix_hint">
+Dosya adı öneki (isteğe bağlı)
+</string>
+    <string name="tool_complete_title">
+İşlem Tamamlandı
+</string>
+    <string name="tool_complete_fallback_title">
+Yerel Olarak Kaydedildi
+</string>
+    <string name="tool_complete_file_label">
+Dosya
+</string>
+    <string name="tool_complete_files_label">
+Dosyalar (%1$d)
+</string>
+    <string name="tool_complete_location_label">
+Konum
+</string>
+    <string name="tool_complete_open_folder">
+Klasörü Aç
+</string>
+    <string name="tool_complete_done">
+Tamamlamak
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

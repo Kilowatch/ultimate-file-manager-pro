@@ -232,6 +232,7 @@ class PdfEditSignActivity : AppCompatActivity() {
             return
         }
 
+        val customName = ToolPickerHelper.readCustomOutputName(this)
         btnSave.isEnabled = false
         progressBar.visibility = View.VISIBLE
 
@@ -242,7 +243,10 @@ class PdfEditSignActivity : AppCompatActivity() {
                 val outDir = ToolFileStagingHelper.prepareWorkingOutputDir(
                     this@PdfEditSignActivity, outputDestination, saveTempDir
                 )
-                val outFile = ToolFileStagingHelper.uniqueFile(outDir, "${file.nameWithoutExtension}_signed.pdf")
+                val desiredName = ToolOutputDestination.buildCustomFileName(
+                    customName, "${file.nameWithoutExtension}_signed", "pdf"
+                )
+                val outFile = ToolFileStagingHelper.uniqueFile(outDir, desiredName)
 
                 PDDocument.load(file).use { doc ->
                     val pageIdx = currentPageIndex.coerceIn(0, (doc.numberOfPages - 1).coerceAtLeast(0))
@@ -272,9 +276,12 @@ class PdfEditSignActivity : AppCompatActivity() {
                 val pub = ToolFileStagingHelper.publishOutputFiles(
                     this@PdfEditSignActivity, listOf(outFile), outputDestination
                 )
-                val msg = ToolPickerHelper.formatPublishMessage(this@PdfEditSignActivity, pub)
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@PdfEditSignActivity, msg, Toast.LENGTH_LONG).show()
+                    ToolPickerHelper.showCompletionDialog(
+                        this@PdfEditSignActivity,
+                        pub,
+                        outputDestination
+                    ) { resetToolState() }
                 }
             } catch (e: CancellationException) {
                 sigBmp?.recycle()
@@ -292,5 +299,23 @@ class PdfEditSignActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun resetToolState() {
+        previewJob?.cancel()
+        stagedFile = null
+        ToolFileStagingHelper.cleanupDir(sessionTempDir)
+        sessionTempDir = null
+        currentPageIndex = 0
+        totalPages = 0
+        imgPagePreview.setImageDrawable(null)
+        previewBitmap?.recycle()
+        previewBitmap = null
+        imgPagePreview.visibility = View.GONE
+        layoutPageNav.visibility = View.GONE
+        txtSelectedFile.setText(R.string.tool_error_no_files)
+        edtAnnotationText.setText("")
+        signaturePad.clear()
+        ToolPickerHelper.clearOutputName(this)
     }
 }

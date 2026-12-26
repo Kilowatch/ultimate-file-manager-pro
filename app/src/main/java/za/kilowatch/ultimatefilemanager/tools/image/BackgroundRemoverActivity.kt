@@ -214,6 +214,7 @@ class BackgroundRemoverActivity : AppCompatActivity() {
         val src = resultBitmap ?: return
         if (src.isRecycled) return
         val copy = src.copy(Bitmap.Config.ARGB_8888, false) ?: return
+        val customName = ToolPickerHelper.readCustomOutputName(this)
         btnSave.isEnabled = false
         progressBar.visibility = View.VISIBLE
         lifecycleScope.launch(Dispatchers.IO) {
@@ -225,14 +226,18 @@ class BackgroundRemoverActivity : AppCompatActivity() {
                 val base = selectedPath
                     ?.let { ToolFileStagingHelper.displayNameForPath(this@BackgroundRemoverActivity, it).substringBeforeLast('.') }
                     ?.ifBlank { "cutout" } ?: "cutout"
-                val outFile = ToolFileStagingHelper.uniqueFile(outDir, "${base}_nobg.png")
+                val desiredName = ToolOutputDestination.buildCustomFileName(customName, "${base}_nobg", "png")
+                val outFile = ToolFileStagingHelper.uniqueFile(outDir, desiredName)
                 FileOutputStream(outFile).use { out -> copy.compress(Bitmap.CompressFormat.PNG, 100, out) }
                 val pub = ToolFileStagingHelper.publishOutputFiles(
                     this@BackgroundRemoverActivity, listOf(outFile), outputDestination
                 )
-                val msg = ToolPickerHelper.formatPublishMessage(this@BackgroundRemoverActivity, pub)
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@BackgroundRemoverActivity, msg, Toast.LENGTH_LONG).show()
+                    ToolPickerHelper.showCompletionDialog(
+                        this@BackgroundRemoverActivity,
+                        pub,
+                        outputDestination
+                    ) { resetToolState() }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -249,6 +254,17 @@ class BackgroundRemoverActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun resetToolState() {
+        selectedPath = null
+        imgPreview.setImageDrawable(null)
+        if (displayedBitmap !== resultBitmap) displayedBitmap?.recycle()
+        displayedBitmap = null
+        resultBitmap?.recycle()
+        resultBitmap = null
+        btnSave.visibility = View.GONE
+        ToolPickerHelper.clearOutputName(this)
     }
 
     private fun decodeBounded(path: String, maxDim: Int): Bitmap? {

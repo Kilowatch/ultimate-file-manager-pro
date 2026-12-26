@@ -14,58 +14,83 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         android:padding="14dp">
 
-        <ImageView
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_folder"
-            app:tint="@color/mobile_icon_tint" />
-
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="12dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <TextView
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_folder"
+                app:tint="@color/mobile_icon_tint" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/tool_save_location_label"
+                    android:textColor="@color/mobile_text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/txtSaveLocation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="middle"
+                    android:maxLines="1"
+                    android:textColor="@color/mobile_card_text_primary"
+                    android:textSize="13.5sp" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnChangeSaveLocation"
+                style="@style/Widget.Material3Expressive.Button.OutlinedButton"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/tool_save_location_label"
-                android:textColor="@color/mobile_text_secondary"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/txtSaveLocation"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="middle"
-                android:maxLines="1"
-                android:textColor="@color/mobile_card_text_primary"
-                android:textSize="13.5sp" />
+                android:layout_height="40dp"
+                android:fontFamily="sans-serif-bold"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="14dp"
+                android:text="@string/tool_save_location_change"
+                android:textColor="@color/mobile_text_primary"
+                android:textSize="13sp"
+                app:backgroundTint="@color/mobile_glass_card"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeWidth="1.5dp" />
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnChangeSaveLocation"
-            style="@style/Widget.Material3Expressive.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:fontFamily="sans-serif-bold"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:paddingHorizontal="14dp"
-            android:text="@string/tool_save_location_change"
-            android:textColor="@color/mobile_text_primary"
-            android:textSize="13sp"
-            app:backgroundTint="@color/mobile_glass_card"
-            app:cornerRadius="12dp"
-            app:strokeColor="@color/mobile_glass_stroke"
-            app:strokeWidth="1.5dp" />
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilOutputName"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:hint="@string/tool_output_name_hint">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtOutputName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionDone"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textColor="@color/mobile_card_text_primary"
+                android:textSize="14sp" />
+        </com.google.android.material.textfield.TextInputLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

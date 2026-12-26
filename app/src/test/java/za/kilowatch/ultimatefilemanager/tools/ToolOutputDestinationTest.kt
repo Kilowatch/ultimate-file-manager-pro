@@ -67,4 +67,20 @@ class ToolOutputDestinationTest {
         assertEquals("output", ToolOutputDestination.uniqueFileName("..", existing))
         assertEquals("output", ToolOutputDestination.uniqueFileName(".", existing))
     }
+
+    @Test
+    fun `buildCustomFileName sanitizes custom input and avoids duplicate extensions`() {
+        assertEquals("MyReport.pdf", ToolOutputDestination.buildCustomFileName("MyReport", "fallback", "pdf"))
+        assertEquals("MyReport.pdf", ToolOutputDestination.buildCustomFileName("MyReport.PDF", "fallback", "pdf"))
+        assertEquals("fallback.pdf", ToolOutputDestination.buildCustomFileName("   ", "fallback", "pdf"))
+        assertEquals("fallback.pdf", ToolOutputDestination.buildCustomFileName("..", "fallback", "pdf"))
+        assertEquals("a_b_c.mp3", ToolOutputDestination.buildCustomFileName("a/b:c", "fallback", "mp3"))
+    }
+
+    @Test
+    fun `sanitizePrefix returns null for blank or traversal values`() {
+        assertEquals("Holiday", ToolOutputDestination.sanitizePrefix(" Holiday "))
+        assertNull(ToolOutputDestination.sanitizePrefix("   "))
+        assertNull(ToolOutputDestination.sanitizePrefix(".."))
+    }
 }

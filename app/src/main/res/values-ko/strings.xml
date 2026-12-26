@@ -22532,6 +22532,33 @@ DLNA 미디어 서버는 읽기 전용입니다.
     <string name="tool_next_page">
 다음 페이지
 </string>
+    <string name="tool_output_name_hint">
+사용자 정의 파일 이름(선택 사항)
+</string>
+    <string name="tool_output_prefix_hint">
+파일 이름 접두사(선택 사항)
+</string>
+    <string name="tool_complete_title">
+작업 완료
+</string>
+    <string name="tool_complete_fallback_title">
+로컬에 저장됨
+</string>
+    <string name="tool_complete_file_label">
+파일
+</string>
+    <string name="tool_complete_files_label">
+파일(%1$d)
+</string>
+    <string name="tool_complete_location_label">
+위치
+</string>
+    <string name="tool_complete_open_folder">
+폴더 열기
+</string>
+    <string name="tool_complete_done">
+완료
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

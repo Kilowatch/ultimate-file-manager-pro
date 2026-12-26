@@ -7974,6 +7974,15 @@
     <string name="tool_upload_dlna_readonly">DLNA media servers are read-only</string>
     <string name="tool_prev_page">Previous page</string>
     <string name="tool_next_page">Next page</string>
+    <string name="tool_output_name_hint">Custom file name (optional)</string>
+    <string name="tool_output_prefix_hint">File name prefix (optional)</string>
+    <string name="tool_complete_title">Operation Complete</string>
+    <string name="tool_complete_fallback_title">Saved Locally</string>
+    <string name="tool_complete_file_label">File</string>
+    <string name="tool_complete_files_label">Files (%1$d)</string>
+    <string name="tool_complete_location_label">Location</string>
+    <string name="tool_complete_open_folder">Open Folder</string>
+    <string name="tool_complete_done">Done</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">Edit, Fill &amp; Sign PDF</string>

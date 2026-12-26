@@ -164,6 +164,7 @@ class PdfLockUnlockActivity : AppCompatActivity() {
         }
         tilConfirmPassword.error = null
 
+        val customName = ToolPickerHelper.readCustomOutputName(this)
         btnProcess.isEnabled = false
         progressBar.visibility = View.VISIBLE
 
@@ -181,25 +182,31 @@ class PdfLockUnlockActivity : AppCompatActivity() {
                     this@PdfLockUnlockActivity, outputDestination, tempDir
                 )
                 val suffix = if (lockMode) "locked" else "unlocked"
-                val outFile = ToolFileStagingHelper.uniqueFile(outDir, "${staged.localFile.nameWithoutExtension}_$suffix.pdf")
+                val desiredName = ToolOutputDestination.buildCustomFileName(
+                    customName, "${staged.localFile.nameWithoutExtension}_$suffix", "pdf"
+                )
+                val outFile = ToolFileStagingHelper.uniqueFile(outDir, desiredName)
                 val converter = PdfConverter(this@PdfLockUnlockActivity)
                 val ok = if (lockMode) {
                     converter.lockPdf(staged.localFile.absolutePath, outFile.absolutePath, pwd)
                 } else {
                     converter.unlockPdf(staged.localFile.absolutePath, outFile.absolutePath, pwd)
                 }
-                val successMsg = if (ok) {
-                    val pub = ToolFileStagingHelper.publishOutputFiles(
+                val pubResult = if (ok) {
+                    ToolFileStagingHelper.publishOutputFiles(
                         this@PdfLockUnlockActivity, listOf(outFile), outputDestination
                     )
-                    ToolPickerHelper.formatPublishMessage(this@PdfLockUnlockActivity, pub)
                 } else {
                     outFile.delete()
                     null
                 }
                 withContext(Dispatchers.Main) {
-                    if (successMsg != null) {
-                        Toast.makeText(this@PdfLockUnlockActivity, successMsg, Toast.LENGTH_LONG).show()
+                    if (pubResult != null) {
+                        ToolPickerHelper.showCompletionDialog(
+                            this@PdfLockUnlockActivity,
+                            pubResult,
+                            outputDestination
+                        ) { resetToolState() }
                     } else {
                         Toast.makeText(
                             this@PdfLockUnlockActivity,
@@ -226,5 +233,14 @@ class PdfLockUnlockActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun resetToolState() {
+        selectedPath = null
+        txtSelectedFile.setText(R.string.tool_error_no_files)
+        edtPassword.setText("")
+        edtConfirmPassword.setText("")
+        tilConfirmPassword.error = null
+        ToolPickerHelper.clearOutputName(this)
     }
 }

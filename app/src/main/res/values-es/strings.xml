@@ -22540,6 +22540,33 @@ Pagina anterior
     <string name="tool_next_page">
 Página siguiente
 </string>
+    <string name="tool_output_name_hint">
+Nombre de archivo personalizado (opcional)
+</string>
+    <string name="tool_output_prefix_hint">
+Prefijo del nombre del archivo (opcional)
+</string>
+    <string name="tool_complete_title">
+Operación completa
+</string>
+    <string name="tool_complete_fallback_title">
+Guardado localmente
+</string>
+    <string name="tool_complete_file_label">
+Archivo
+</string>
+    <string name="tool_complete_files_label">
+Archivos (%1$d)
+</string>
+    <string name="tool_complete_location_label">
+Ubicación
+</string>
+    <string name="tool_complete_open_folder">
+Abrir carpeta
+</string>
+    <string name="tool_complete_done">
+Hecho
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

@@ -22532,6 +22532,33 @@ Halaman sebelumnya
     <string name="tool_next_page">
 Halaman selanjutnya
 </string>
+    <string name="tool_output_name_hint">
+Nama file khusus (opsional)
+</string>
+    <string name="tool_output_prefix_hint">
+Awalan nama file (opsional)
+</string>
+    <string name="tool_complete_title">
+Operasi Selesai
+</string>
+    <string name="tool_complete_fallback_title">
+Disimpan Secara Lokal
+</string>
+    <string name="tool_complete_file_label">
+Mengajukan
+</string>
+    <string name="tool_complete_files_label">
+File (%1$d)
+</string>
+    <string name="tool_complete_location_label">
+Lokasi
+</string>
+    <string name="tool_complete_open_folder">
+Buka Folder
+</string>
+    <string name="tool_complete_done">
+Selesai
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

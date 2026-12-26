@@ -142,7 +142,8 @@ class PdfPageToolsActivity : AppCompatActivity() {
         }
 
         outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, selectedPaths.firstOrNull())
-        ToolPickerHelper.bindSaveLocationCard(this, outputDestination) {
+        val isMultiOut = toolId == ToolIds.PDF_TO_IMAGES || toolId == ToolIds.PDF_EXTRACT_IMAGES
+        ToolPickerHelper.bindSaveLocationCard(this, outputDestination, isPrefixMode = isMultiOut) {
             pickFolderLauncher.launch(ToolPickerHelper.buildFolderPickerIntent(this))
         }
 
@@ -181,6 +182,7 @@ class PdfPageToolsActivity : AppCompatActivity() {
             return
         }
 
+        val customName = ToolPickerHelper.readCustomOutputName(this)
         cancelFlag.set(false)
         btnProcess.isEnabled = false
         progressBar.progress = 0
@@ -206,7 +208,8 @@ class PdfPageToolsActivity : AppCompatActivity() {
 
                 when (toolId) {
                     ToolIds.PDF_IMAGES_TO_PDF -> {
-                        val outFile = ToolFileStagingHelper.uniqueFile(outDir, "images_${System.currentTimeMillis()}.pdf")
+                        val desired = ToolOutputDestination.buildCustomFileName(customName, "images_${System.currentTimeMillis()}", "pdf")
+                        val outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                         val ok = PdfConverter(this@PdfPageToolsActivity).convertImagesToPdf(
                             stagedFiles.map { it.absolutePath },
                             outFile.absolutePath,
@@ -217,18 +220,21 @@ class PdfPageToolsActivity : AppCompatActivity() {
                         finishSingle(ok, outFile)
                     }
                     ToolIds.PDF_TO_IMAGES -> {
-                        val outs = PdfToolboxEngine.pdfToImages(this@PdfPageToolsActivity, first, outDir, true, 2.0f, null, onProg, isCanc)
+                        val rawOuts = PdfToolboxEngine.pdfToImages(this@PdfPageToolsActivity, first, outDir, true, 2.0f, null, onProg, isCanc)
+                        val outs = ToolFileStagingHelper.applyCustomPrefixToOutputs(outDir, rawOuts, customName)
                         finishMulti(outs)
                     }
                     ToolIds.PDF_WATERMARK -> {
                         val text = edtParam.text?.toString()?.trim().orEmpty().ifEmpty { getString(R.string.pdf_watermark_default) }
-                        val outFile = ToolFileStagingHelper.uniqueFile(outDir, "${first.nameWithoutExtension}_watermarked.pdf")
+                        val desired = ToolOutputDestination.buildCustomFileName(customName, "${first.nameWithoutExtension}_watermarked", "pdf")
+                        val outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                         val ok = PdfToolboxEngine.watermarkPdf(this@PdfPageToolsActivity, first, outFile, text, 0.25f, 45f, null, onProg, isCanc)
                         finishSingle(ok, outFile)
                     }
                     ToolIds.PDF_CROP_MARGINS -> {
                         val inset = edtParam.text?.toString()?.trim()?.toFloatOrNull() ?: 36f
-                        val outFile = ToolFileStagingHelper.uniqueFile(outDir, "${first.nameWithoutExtension}_cropped.pdf")
+                        val desired = ToolOutputDestination.buildCustomFileName(customName, "${first.nameWithoutExtension}_cropped", "pdf")
+                        val outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                         val ok = PdfToolboxEngine.cropPdfMargins(this@PdfPageToolsActivity, first, outFile, inset, null, onProg, isCanc)
                         finishSingle(ok, outFile)
                     }
@@ -237,33 +243,38 @@ class PdfPageToolsActivity : AppCompatActivity() {
                         if (blanks.isEmpty()) {
                             showToast(getString(R.string.pdf_no_blank_pages))
                         } else {
-                            val outFile = ToolFileStagingHelper.uniqueFile(outDir, "${first.nameWithoutExtension}_cleaned.pdf")
+                            val desired = ToolOutputDestination.buildCustomFileName(customName, "${first.nameWithoutExtension}_cleaned", "pdf")
+                            val outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                             val ok = PdfToolboxEngine.removePages(this@PdfPageToolsActivity, first, blanks.toSet(), outFile)
                             finishSingle(ok, outFile)
                         }
                     }
                     ToolIds.PDF_EXTRACT_IMAGES -> {
-                        val outs = PdfToolboxEngine.extractImagesFromPdf(this@PdfPageToolsActivity, first, outDir, null, onProg, isCanc)
-                        if (outs.isEmpty()) showToast(getString(R.string.pdf_no_images_found))
-                        else finishMulti(outs)
+                        val rawOuts = PdfToolboxEngine.extractImagesFromPdf(this@PdfPageToolsActivity, first, outDir, null, onProg, isCanc)
+                        if (rawOuts.isEmpty()) showToast(getString(R.string.pdf_no_images_found))
+                        else finishMulti(ToolFileStagingHelper.applyCustomPrefixToOutputs(outDir, rawOuts, customName))
                     }
                     ToolIds.PDF_TO_WORD -> {
-                        val outFile = ToolFileStagingHelper.uniqueFile(outDir, "${first.nameWithoutExtension}.docx")
+                        val desired = ToolOutputDestination.buildCustomFileName(customName, first.nameWithoutExtension, "docx")
+                        val outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                         val ok = PdfToolboxEngine.pdfToDocx(this@PdfPageToolsActivity, first, outFile, null, onProg, isCanc)
                         finishSingle(ok, outFile)
                     }
                     ToolIds.WORD_TO_PDF -> {
-                        val outFile = ToolFileStagingHelper.uniqueFile(outDir, "${first.nameWithoutExtension}.pdf")
+                        val desired = ToolOutputDestination.buildCustomFileName(customName, first.nameWithoutExtension, "pdf")
+                        val outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                         val ok = PdfToolboxEngine.wordToPdf(this@PdfPageToolsActivity, first, outFile, onProg, isCanc)
                         finishSingle(ok, outFile)
                     }
                     ToolIds.MARKDOWN_TO_PDF -> {
-                        val outFile = ToolFileStagingHelper.uniqueFile(outDir, "${first.nameWithoutExtension}.pdf")
+                        val desired = ToolOutputDestination.buildCustomFileName(customName, first.nameWithoutExtension, "pdf")
+                        val outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                         val ok = PdfToolboxEngine.markdownToPdf(this@PdfPageToolsActivity, first, outFile, onProg, isCanc)
                         finishSingle(ok, outFile)
                     }
                     ToolIds.PDF_OCR_SEARCHABLE -> {
-                        val outFile = ToolFileStagingHelper.uniqueFile(outDir, "${first.nameWithoutExtension}_searchable.pdf")
+                        val desired = ToolOutputDestination.buildCustomFileName(customName, "${first.nameWithoutExtension}_searchable", "pdf")
+                        val outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                         val ok = PdfToolboxEngine.makeSearchablePdf(this@PdfPageToolsActivity, first, outFile, null, onProg, isCanc)
                         finishSingle(ok, outFile)
                     }
@@ -286,7 +297,11 @@ class PdfPageToolsActivity : AppCompatActivity() {
     private suspend fun finishSingle(ok: Boolean, outFile: File) {
         if (ok && !cancelFlag.get() && outFile.exists()) {
             val pub = ToolFileStagingHelper.publishOutputFiles(this, listOf(outFile), outputDestination)
-            showToast(ToolPickerHelper.formatPublishMessage(this, pub))
+            withContext(Dispatchers.Main) {
+                ToolPickerHelper.showCompletionDialog(this@PdfPageToolsActivity, pub, outputDestination) {
+                    resetToolState()
+                }
+            }
         } else {
             outFile.delete()
             showToast(getString(if (cancelFlag.get()) R.string.tool_cancelled else R.string.tool_error_invalid_file))
@@ -296,13 +311,23 @@ class PdfPageToolsActivity : AppCompatActivity() {
     private suspend fun finishMulti(outputs: List<File>) {
         if (outputs.isNotEmpty() && !cancelFlag.get()) {
             val pub = ToolFileStagingHelper.publishOutputFiles(this, outputs, outputDestination)
-            showToast(ToolPickerHelper.formatPublishMessage(this, pub))
+            withContext(Dispatchers.Main) {
+                ToolPickerHelper.showCompletionDialog(this@PdfPageToolsActivity, pub, outputDestination) {
+                    resetToolState()
+                }
+            }
         } else if (cancelFlag.get()) {
             outputs.forEach { it.delete() }
             showToast(getString(R.string.tool_cancelled))
         } else {
             showToast(getString(R.string.tool_error_invalid_file))
         }
+    }
+
+    private fun resetToolState() {
+        selectedPaths.clear()
+        updateSummary()
+        ToolPickerHelper.clearOutputName(this)
     }
 
     private suspend fun showToast(msg: String) {

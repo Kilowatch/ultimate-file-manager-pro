@@ -22534,6 +22534,33 @@ PDF، صورة، فيديو وصوت
     <string name="tool_next_page">
 الصفحة التالية
 </string>
+    <string name="tool_output_name_hint">
+اسم الملف المخصص (اختياري)
+</string>
+    <string name="tool_output_prefix_hint">
+بادئة اسم الملف (اختياري)
+</string>
+    <string name="tool_complete_title">
+اكتملت العملية
+</string>
+    <string name="tool_complete_fallback_title">
+تم الحفظ محليًا
+</string>
+    <string name="tool_complete_file_label">
+ملف
+</string>
+    <string name="tool_complete_files_label">
+الملفات (%1$d)
+</string>
+    <string name="tool_complete_location_label">
+موقع
+</string>
+    <string name="tool_complete_open_folder">
+افتح المجلد
+</string>
+    <string name="tool_complete_done">
+منتهي
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

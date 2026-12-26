@@ -22531,6 +22531,33 @@ DLNA 媒体服务器是只读的
     <string name="tool_next_page">
 下一页
 </string>
+    <string name="tool_output_name_hint">
+自定义文件名（可选）
+</string>
+    <string name="tool_output_prefix_hint">
+文件名前缀（可选）
+</string>
+    <string name="tool_complete_title">
+操作完成
+</string>
+    <string name="tool_complete_fallback_title">
+保存在本地
+</string>
+    <string name="tool_complete_file_label">
+文件
+</string>
+    <string name="tool_complete_files_label">
+文件（%1$d）
+</string>
+    <string name="tool_complete_location_label">
+地点
+</string>
+    <string name="tool_complete_open_folder">
+打开文件夹
+</string>
+    <string name="tool_complete_done">
+完毕
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

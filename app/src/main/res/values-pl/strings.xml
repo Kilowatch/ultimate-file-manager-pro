@@ -10345,6 +10345,33 @@ Poprzednia strona
     <string name="tool_next_page">
 Następna strona
 </string>
+    <string name="tool_output_name_hint">
+Niestandardowa nazwa pliku (opcjonalnie)
+</string>
+    <string name="tool_output_prefix_hint">
+Prefiks nazwy pliku (opcjonalnie)
+</string>
+    <string name="tool_complete_title">
+Operacja zakończona
+</string>
+    <string name="tool_complete_fallback_title">
+Zapisano lokalnie
+</string>
+    <string name="tool_complete_file_label">
+Plik
+</string>
+    <string name="tool_complete_files_label">
+Pliki (%1$d)
+</string>
+    <string name="tool_complete_location_label">
+Lokalizacja
+</string>
+    <string name="tool_complete_open_folder">
+Otwórz folder
+</string>
+    <string name="tool_complete_done">
+Zrobione
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

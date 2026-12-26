@@ -104,6 +104,38 @@ sealed class ToolOutputDestination {
             }
         }
 
+        /**
+         * Builds a safe filename from an optional user-supplied [customInput] and [defaultBaseName],
+         * appending [extension] (without duplicating it if the user already typed it).
+         */
+        fun buildCustomFileName(
+            customInput: String?,
+            defaultBaseName: String,
+            extension: String
+        ): String {
+            val cleanExt = extension.trim().trimStart('.').replace(Regex("[\\\\/:*?\"<>|]"), "")
+            val sanitizedCustom = sanitizeBaseName(customInput, cleanExt)
+            val base = sanitizedCustom ?: sanitizeBaseName(defaultBaseName, cleanExt) ?: "output"
+            return if (cleanExt.isEmpty()) base else "$base.$cleanExt"
+        }
+
+        /**
+         * Sanitizes an optional user-supplied prefix for multi-file outputs. Returns null if blank.
+         */
+        fun sanitizePrefix(customPrefix: String?): String? = sanitizeBaseName(customPrefix, "")
+
+        private fun sanitizeBaseName(raw: String?, extensionToStrip: String): String? {
+            if (raw.isNullOrBlank()) return null
+            var cleaned = raw.trim().replace(Regex("[\\\\/:*?\"<>|]"), "_").trim()
+            if (extensionToStrip.isNotEmpty() &&
+                cleaned.endsWith(".$extensionToStrip", ignoreCase = true)
+            ) {
+                cleaned = cleaned.dropLast(extensionToStrip.length + 1).trim()
+            }
+            if (cleaned.isEmpty() || cleaned == "." || cleaned == "..") return null
+            return cleaned
+        }
+
         private fun escape(s: String): String =
             s.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n")
 

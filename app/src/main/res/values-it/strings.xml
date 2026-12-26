@@ -22482,6 +22482,33 @@ Pagina precedente
     <string name="tool_next_page">
 Pagina successiva
 </string>
+    <string name="tool_output_name_hint">
+Nome file personalizzato (facoltativo)
+</string>
+    <string name="tool_output_prefix_hint">
+Prefisso del nome file (facoltativo)
+</string>
+    <string name="tool_complete_title">
+Operazione completata
+</string>
+    <string name="tool_complete_fallback_title">
+Salvato localmente
+</string>
+    <string name="tool_complete_file_label">
+File
+</string>
+    <string name="tool_complete_files_label">
+File (%1$d)
+</string>
+    <string name="tool_complete_location_label">
+Posizione
+</string>
+    <string name="tool_complete_open_folder">
+Apri cartella
+</string>
+    <string name="tool_complete_done">
+Fatto
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

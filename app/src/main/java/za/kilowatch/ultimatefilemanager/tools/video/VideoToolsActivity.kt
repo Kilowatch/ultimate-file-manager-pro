@@ -270,6 +270,7 @@ class VideoToolsActivity : AppCompatActivity() {
             return
         }
 
+        val customName = ToolPickerHelper.readCustomOutputName(this)
         cancelFlag.set(false)
         btnProcess.isEnabled = false
         progressBar.progress = 0
@@ -305,15 +306,18 @@ class VideoToolsActivity : AppCompatActivity() {
                 val outFile: File
                 val ok: Boolean = when (toolId) {
                     ToolIds.VID_TRIM -> {
-                        outFile = ToolFileStagingHelper.uniqueFile(outDir, "${first.nameWithoutExtension}_trimmed.mp4")
+                        val desired = ToolOutputDestination.buildCustomFileName(customName, "${first.nameWithoutExtension}_trimmed", "mp4")
+                        outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                         FFmpegMediaHelper.nativeTrimMedia(first.absolutePath, outFile.absolutePath, start, end, false, cb)
                     }
                     ToolIds.VID_REMOVE_AUDIO -> {
-                        outFile = ToolFileStagingHelper.uniqueFile(outDir, "${first.nameWithoutExtension}_muted.mp4")
+                        val desired = ToolOutputDestination.buildCustomFileName(customName, "${first.nameWithoutExtension}_muted", "mp4")
+                        outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                         FFmpegMediaHelper.nativeTrimMedia(first.absolutePath, outFile.absolutePath, 0.0, 0.0, true, cb)
                     }
                     ToolIds.VID_JOIN -> {
-                        outFile = ToolFileStagingHelper.uniqueFile(outDir, "joined_${System.currentTimeMillis()}.mp4")
+                        val desired = ToolOutputDestination.buildCustomFileName(customName, "joined_${System.currentTimeMillis()}", "mp4")
+                        outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                         FFmpegMediaHelper.nativeJoinVideos(staged.map { it.absolutePath }.toTypedArray(), outFile.absolutePath, cb)
                     }
                     ToolIds.VID_CROP -> {
@@ -323,7 +327,8 @@ class VideoToolsActivity : AppCompatActivity() {
                             3 -> "crop=min(iw\\,ih*4/3):min(ih\\,iw*3/4)"
                             else -> "crop=min(iw\\,ih):min(iw\\,ih)"
                         }
-                        outFile = ToolFileStagingHelper.uniqueFile(outDir, "${first.nameWithoutExtension}_cropped.mp4")
+                        val desired = ToolOutputDestination.buildCustomFileName(customName, "${first.nameWithoutExtension}_cropped", "mp4")
+                        outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                         FFmpegMediaHelper.nativeTransformVideo(first.absolutePath, outFile.absolutePath, filter, false, cb)
                     }
                     ToolIds.VID_ROTATE -> {
@@ -333,7 +338,8 @@ class VideoToolsActivity : AppCompatActivity() {
                             3 -> "hflip"
                             else -> "transpose=1"
                         }
-                        outFile = ToolFileStagingHelper.uniqueFile(outDir, "${first.nameWithoutExtension}_rotated.mp4")
+                        val desired = ToolOutputDestination.buildCustomFileName(customName, "${first.nameWithoutExtension}_rotated", "mp4")
+                        outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                         FFmpegMediaHelper.nativeTransformVideo(first.absolutePath, outFile.absolutePath, filter, false, cb)
                     }
                     ToolIds.VID_SPEED -> {
@@ -343,7 +349,8 @@ class VideoToolsActivity : AppCompatActivity() {
                             2 -> "0.5"
                             else -> "0.25"
                         }
-                        outFile = ToolFileStagingHelper.uniqueFile(outDir, "${first.nameWithoutExtension}_speed.mp4")
+                        val desired = ToolOutputDestination.buildCustomFileName(customName, "${first.nameWithoutExtension}_speed", "mp4")
+                        outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                         FFmpegMediaHelper.nativeTransformVideo(
                             first.absolutePath,
                             outFile.absolutePath,
@@ -359,7 +366,8 @@ class VideoToolsActivity : AppCompatActivity() {
                             3 -> 20 to 640
                             else -> 10 to 480
                         }
-                        outFile = ToolFileStagingHelper.uniqueFile(outDir, "${first.nameWithoutExtension}.gif")
+                        val desired = ToolOutputDestination.buildCustomFileName(customName, first.nameWithoutExtension, "gif")
+                        outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                         FFmpegMediaHelper.nativeVideoToGif(first.absolutePath, outFile.absolutePath, start, end, fps, width, cb)
                     }
                     else -> {
@@ -372,9 +380,12 @@ class VideoToolsActivity : AppCompatActivity() {
                     val pub = ToolFileStagingHelper.publishOutputFiles(
                         this@VideoToolsActivity, listOf(outFile), outputDestination
                     )
-                    val msg = ToolPickerHelper.formatPublishMessage(this@VideoToolsActivity, pub)
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(this@VideoToolsActivity, msg, Toast.LENGTH_LONG).show()
+                        ToolPickerHelper.showCompletionDialog(
+                            this@VideoToolsActivity,
+                            pub,
+                            outputDestination
+                        ) { resetToolState() }
                     }
                 } else {
                     outFile.delete()
@@ -402,5 +413,11 @@ class VideoToolsActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun resetToolState() {
+        selectedPaths.clear()
+        updateSummary()
+        ToolPickerHelper.clearOutputName(this)
     }
 }

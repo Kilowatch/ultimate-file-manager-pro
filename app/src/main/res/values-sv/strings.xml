@@ -22503,6 +22503,33 @@ Föregående sida
     <string name="tool_next_page">
 Nästa sida
 </string>
+    <string name="tool_output_name_hint">
+Anpassat filnamn (valfritt)
+</string>
+    <string name="tool_output_prefix_hint">
+Filnamnsprefix (valfritt)
+</string>
+    <string name="tool_complete_title">
+Operation slutförd
+</string>
+    <string name="tool_complete_fallback_title">
+Sparad lokalt
+</string>
+    <string name="tool_complete_file_label">
+Fil
+</string>
+    <string name="tool_complete_files_label">
+Filer (%1$d)
+</string>
+    <string name="tool_complete_location_label">
+Plats
+</string>
+    <string name="tool_complete_open_folder">
+Öppna mapp
+</string>
+    <string name="tool_complete_done">
+Gjort
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

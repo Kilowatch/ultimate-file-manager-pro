@@ -171,6 +171,7 @@ class ImageOcrActivity : AppCompatActivity() {
     private fun saveText() {
         val text = edtExtractedText.text?.toString().orEmpty()
         if (text.isBlank()) return
+        val customName = ToolPickerHelper.readCustomOutputName(this)
         btnSaveTxt.isEnabled = false
         progressBar.visibility = View.VISIBLE
         lifecycleScope.launch(Dispatchers.IO) {
@@ -182,14 +183,18 @@ class ImageOcrActivity : AppCompatActivity() {
                 val base = selectedPath
                     ?.let { ToolFileStagingHelper.displayNameForPath(this@ImageOcrActivity, it).substringBeforeLast('.') }
                     ?.ifBlank { "ocr" } ?: "ocr"
-                val outFile = ToolFileStagingHelper.uniqueFile(outDir, "${base}_ocr.txt")
+                val desiredName = ToolOutputDestination.buildCustomFileName(customName, "${base}_ocr", "txt")
+                val outFile = ToolFileStagingHelper.uniqueFile(outDir, desiredName)
                 outFile.writeText(text, Charsets.UTF_8)
                 val pub = ToolFileStagingHelper.publishOutputFiles(
                     this@ImageOcrActivity, listOf(outFile), outputDestination
                 )
-                val msg = ToolPickerHelper.formatPublishMessage(this@ImageOcrActivity, pub)
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@ImageOcrActivity, msg, Toast.LENGTH_LONG).show()
+                    ToolPickerHelper.showCompletionDialog(
+                        this@ImageOcrActivity,
+                        pub,
+                        outputDestination
+                    ) { resetToolState() }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -205,6 +210,16 @@ class ImageOcrActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun resetToolState() {
+        ocrJob?.cancel()
+        selectedPath = null
+        imgPreview.setImageDrawable(null)
+        previewBitmap?.recycle()
+        previewBitmap = null
+        edtExtractedText.setText("")
+        ToolPickerHelper.clearOutputName(this)
     }
 
     private fun decodeBounded(path: String, maxDim: Int): Bitmap? {

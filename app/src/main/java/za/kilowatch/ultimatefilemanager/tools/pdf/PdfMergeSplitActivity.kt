@@ -125,7 +125,11 @@ class PdfMergeSplitActivity : AppCompatActivity() {
         }
 
         outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, selectedPaths.firstOrNull())
-        ToolPickerHelper.bindSaveLocationCard(this, outputDestination) {
+        ToolPickerHelper.bindSaveLocationCard(
+            this,
+            outputDestination,
+            isPrefixMode = (mode == MODE_SPLIT)
+        ) {
             pickFolderLauncher.launch(ToolPickerHelper.buildFolderPickerIntent(this))
         }
 
@@ -159,6 +163,7 @@ class PdfMergeSplitActivity : AppCompatActivity() {
             return
         }
 
+        val customName = ToolPickerHelper.readCustomOutputName(this)
         btnProcess.isEnabled = false
         progressBar.progress = 0
         progressBar.visibility = View.VISIBLE
@@ -180,7 +185,10 @@ class PdfMergeSplitActivity : AppCompatActivity() {
                         }
                         return@launch
                     }
-                    val outFile = ToolFileStagingHelper.uniqueFile(outDir, "merged_${System.currentTimeMillis()}.pdf")
+                    val desiredName = ToolOutputDestination.buildCustomFileName(
+                        customName, "merged_${System.currentTimeMillis()}", "pdf"
+                    )
+                    val outFile = ToolFileStagingHelper.uniqueFile(outDir, desiredName)
                     val ok = PdfToolboxEngine.mergePdfs(
                         this@PdfMergeSplitActivity,
                         staged,
@@ -191,9 +199,12 @@ class PdfMergeSplitActivity : AppCompatActivity() {
                         val pub = ToolFileStagingHelper.publishOutputFiles(
                             this@PdfMergeSplitActivity, listOf(outFile), outputDestination
                         )
-                        val msg = ToolPickerHelper.formatPublishMessage(this@PdfMergeSplitActivity, pub)
                         withContext(Dispatchers.Main) {
-                            Toast.makeText(this@PdfMergeSplitActivity, msg, Toast.LENGTH_LONG).show()
+                            ToolPickerHelper.showCompletionDialog(
+                                this@PdfMergeSplitActivity,
+                                pub,
+                                outputDestination
+                            ) { resetToolState() }
                         }
                     } else {
                         outFile.delete()
@@ -218,19 +229,23 @@ class PdfMergeSplitActivity : AppCompatActivity() {
                         val spec = edtPageRanges.text?.toString()?.trim().orEmpty()
                         PdfPageRangeParser.parseRangeGroups(spec, totalPages)
                     }
-                    val outputs = PdfToolboxEngine.splitPdf(
+                    val rawOutputs = PdfToolboxEngine.splitPdf(
                         this@PdfMergeSplitActivity,
                         src,
                         groups,
                         outDir,
                         onProgress = { pct -> runOnUiThread { progressBar.progress = pct } }
                     )
+                    val outputs = ToolFileStagingHelper.applyCustomPrefixToOutputs(outDir, rawOutputs, customName)
                     val pub = ToolFileStagingHelper.publishOutputFiles(
                         this@PdfMergeSplitActivity, outputs, outputDestination
                     )
-                    val msg = ToolPickerHelper.formatPublishMessage(this@PdfMergeSplitActivity, pub)
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(this@PdfMergeSplitActivity, msg, Toast.LENGTH_LONG).show()
+                        ToolPickerHelper.showCompletionDialog(
+                            this@PdfMergeSplitActivity,
+                            pub,
+                            outputDestination
+                        ) { resetToolState() }
                     }
                 }
             } catch (e: CancellationException) {
@@ -247,5 +262,11 @@ class PdfMergeSplitActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun resetToolState() {
+        selectedPaths.clear()
+        updateSummary()
+        ToolPickerHelper.clearOutputName(this)
     }
 }

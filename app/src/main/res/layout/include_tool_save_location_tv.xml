@@ -7,55 +7,84 @@
     android:layout_marginTop="14dp"
     android:layout_marginBottom="12dp"
     android:background="@color/tv_glass_white_10"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:paddingHorizontal="16dp"
     android:paddingVertical="12dp">
 
-    <ImageView
-        android:layout_width="26dp"
-        android:layout_height="26dp"
-        android:contentDescription="@null"
-        android:src="@drawable/ic_folder"
-        app:tint="@color/tv_text_primary" />
-
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="14dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <ImageView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_folder"
+            app:tint="@color/tv_text_primary" />
+
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="@string/tool_save_location_label"
-            android:textColor="@color/tv_text_secondary"
-            android:textSize="13sp" />
+            android:layout_marginHorizontal="14dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/txtSaveLocation"
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/tool_save_location_label"
+                android:textColor="@color/tv_text_secondary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/txtSaveLocation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="middle"
+                android:maxLines="1"
+                android:textColor="@color/tv_text_primary"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnChangeSaveLocation"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="46dp"
+            android:background="@drawable/selector_tv_button"
+            android:focusable="true"
+            android:fontFamily="sans-serif-bold"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="20dp"
+            android:text="@string/tool_save_location_change"
+            android:textColor="@color/tv_button_text_selector"
+            app:backgroundTint="@null" />
+    </LinearLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilOutputName"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:hint="@string/tool_output_name_hint"
+        android:textColorHint="@color/tv_text_secondary"
+        app:boxBackgroundColor="@android:color/transparent"
+        app:hintTextColor="@color/tv_text_hint">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/edtOutputName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:ellipsize="middle"
+            android:focusable="true"
+            android:imeOptions="actionDone"
+            android:inputType="text"
             android:maxLines="1"
             android:textColor="@color/tv_text_primary"
             android:textSize="15sp" />
-    </LinearLayout>
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnChangeSaveLocation"
-        style="@style/Widget.Material3.Button"
-        android:layout_width="wrap_content"
-        android:layout_height="46dp"
-        android:background="@drawable/selector_tv_button"
-        android:focusable="true"
-        android:fontFamily="sans-serif-bold"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:paddingHorizontal="20dp"
-        android:text="@string/tool_save_location_change"
-        android:textColor="@color/tv_button_text_selector"
-        app:backgroundTint="@null" />
+    </com.google.android.material.textfield.TextInputLayout>
 </LinearLayout>

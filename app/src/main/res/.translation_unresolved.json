@@ -1162,7 +1162,8 @@
         "vid_gif_preset_1": "8075742037d6ccaba8aca598030d13726949dec3ad3141d31a01adec9d0587a6",
         "vid_gif_preset_2": "4e5b1abb01074a41627eb1a1c7096e5efd3a6b2723eee15bf40d74ebf307dad0",
         "vid_gif_preset_3": "9d2db16e8f9effde78601c1dbe7dabd0d8488e2fa01a8b562f71a27801c2b814",
-        "vid_gif_preset_4": "64bb95db97204229496081b080538136fa55879ebfd1e4236f2e5e80cacf7987"
+        "vid_gif_preset_4": "64bb95db97204229496081b080538136fa55879ebfd1e4236f2e5e80cacf7987",
+        "tool_complete_file_label": "50009ce1da4d15e1c4a04024df691eed5f0d598e2c4c67092f205366d0adf99e"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",

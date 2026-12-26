@@ -188,6 +188,7 @@ class AudioConvertActivity : AppCompatActivity() {
             return
         }
 
+        val customName = ToolPickerHelper.readCustomOutputName(this)
         cancelFlag.set(false)
         btnProcess.isEnabled = false
         progressBar.progress = 0
@@ -207,10 +208,10 @@ class AudioConvertActivity : AppCompatActivity() {
                 val outDir = ToolFileStagingHelper.prepareWorkingOutputDir(
                     this@AudioConvertActivity, outputDestination, tempDir
                 )
-                val outFile = ToolFileStagingHelper.uniqueFile(
-                    outDir,
-                    "${staged.localFile.nameWithoutExtension}.$selectedFormat"
+                val desiredName = ToolOutputDestination.buildCustomFileName(
+                    customName, staged.localFile.nameWithoutExtension, selectedFormat
                 )
+                val outFile = ToolFileStagingHelper.uniqueFile(outDir, desiredName)
                 val cb = object : FFmpegMediaHelper.ProgressCallback {
                     override fun onProgress(percent: Int) {
                         runOnUiThread { progressBar.progress = percent }
@@ -228,9 +229,12 @@ class AudioConvertActivity : AppCompatActivity() {
                     val pub = ToolFileStagingHelper.publishOutputFiles(
                         this@AudioConvertActivity, listOf(outFile), outputDestination
                     )
-                    val msg = ToolPickerHelper.formatPublishMessage(this@AudioConvertActivity, pub)
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(this@AudioConvertActivity, msg, Toast.LENGTH_LONG).show()
+                        ToolPickerHelper.showCompletionDialog(
+                            this@AudioConvertActivity,
+                            pub,
+                            outputDestination
+                        ) { resetToolState() }
                     }
                 } else {
                     outFile.delete()
@@ -258,5 +262,11 @@ class AudioConvertActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun resetToolState() {
+        selectedPath = null
+        txtSelectedFile.setText(R.string.tool_error_no_files)
+        ToolPickerHelper.clearOutputName(this)
     }
 }

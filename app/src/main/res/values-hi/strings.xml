@@ -22509,6 +22509,33 @@ DLNA मीडिया सर्वर केवल-पढ़ने के ल�
     <string name="tool_next_page">
 अगला पृष्ठ
 </string>
+    <string name="tool_output_name_hint">
+कस्टम फ़ाइल नाम (वैकल्पिक)
+</string>
+    <string name="tool_output_prefix_hint">
+फ़ाइल नाम उपसर्ग (वैकल्पिक)
+</string>
+    <string name="tool_complete_title">
+ऑपरेशन पूरा
+</string>
+    <string name="tool_complete_fallback_title">
+स्थानीय रूप से सहेजा गया
+</string>
+    <string name="tool_complete_file_label">
+फ़ाइल
+</string>
+    <string name="tool_complete_files_label">
+फ़ाइलें (%1$d)
+</string>
+    <string name="tool_complete_location_label">
+जगह
+</string>
+    <string name="tool_complete_open_folder">
+फोल्डर खोलें
+</string>
+    <string name="tool_complete_done">
+हो गया
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

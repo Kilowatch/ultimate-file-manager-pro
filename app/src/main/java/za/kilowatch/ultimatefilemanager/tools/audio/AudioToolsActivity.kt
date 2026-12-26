@@ -242,6 +242,7 @@ class AudioToolsActivity : AppCompatActivity() {
             return
         }
 
+        val customName = ToolPickerHelper.readCustomOutputName(this)
         cancelFlag.set(false)
         btnProcess.isEnabled = false
         progressBar.progress = 0
@@ -277,17 +278,20 @@ class AudioToolsActivity : AppCompatActivity() {
                         val start = edtStartSec.text?.toString()?.toDoubleOrNull() ?: 0.0
                         val end = edtEndSec.text?.toString()?.toDoubleOrNull() ?: 30.0
                         val ext = first.extension.ifBlank { "m4a" }
-                        outFile = ToolFileStagingHelper.uniqueFile(outDir, "${first.nameWithoutExtension}_cut.$ext")
+                        val desired = ToolOutputDestination.buildCustomFileName(customName, "${first.nameWithoutExtension}_cut", ext)
+                        outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                         FFmpegMediaHelper.nativeTrimMedia(first.absolutePath, outFile.absolutePath, start, end, false, cb)
                     }
                     ToolIds.AUD_JOIN -> {
-                        outFile = ToolFileStagingHelper.uniqueFile(outDir, "joined_${System.currentTimeMillis()}.m4a")
+                        val desired = ToolOutputDestination.buildCustomFileName(customName, "joined_${System.currentTimeMillis()}", "m4a")
+                        outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                         FFmpegMediaHelper.nativeJoinAudio(staged.map { it.absolutePath }.toTypedArray(), outFile.absolutePath, cb)
                     }
                     ToolIds.AUD_REMOVE_SILENCE -> {
                         val db = -(seekParam1.progress + 10)
                         val filter = "silenceremove=stop_periods=-1:stop_duration=0.5:stop_threshold=${db}dB"
-                        outFile = ToolFileStagingHelper.uniqueFile(outDir, "${first.nameWithoutExtension}_nosilence.m4a")
+                        val desired = ToolOutputDestination.buildCustomFileName(customName, "${first.nameWithoutExtension}_nosilence", "m4a")
+                        outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                         FFmpegMediaHelper.nativeFilterAudio(first.absolutePath, outFile.absolutePath, filter, cb)
                     }
                     ToolIds.AUD_SPEED_PITCH -> {
@@ -302,12 +306,14 @@ class AudioToolsActivity : AppCompatActivity() {
                             targetRate,
                             tempoComp
                         )
-                        outFile = ToolFileStagingHelper.uniqueFile(outDir, "${first.nameWithoutExtension}_speedpitch.m4a")
+                        val desired = ToolOutputDestination.buildCustomFileName(customName, "${first.nameWithoutExtension}_speedpitch", "m4a")
+                        outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                         FFmpegMediaHelper.nativeFilterAudio(first.absolutePath, outFile.absolutePath, filter, cb)
                     }
                     ToolIds.AUD_VOICE_CLEANER -> {
                         val strength = seekParam1.progress / 100f
-                        outFile = ToolFileStagingHelper.uniqueFile(outDir, "${first.nameWithoutExtension}_cleaned.m4a")
+                        val desired = ToolOutputDestination.buildCustomFileName(customName, "${first.nameWithoutExtension}_cleaned", "m4a")
+                        outFile = ToolFileStagingHelper.uniqueFile(outDir, desired)
                         FFmpegMediaHelper.nativeDenoiseAudio(first.absolutePath, outFile.absolutePath, strength, cb)
                     }
                     else -> {
@@ -320,9 +326,12 @@ class AudioToolsActivity : AppCompatActivity() {
                     val pub = ToolFileStagingHelper.publishOutputFiles(
                         this@AudioToolsActivity, listOf(outFile), outputDestination
                     )
-                    val msg = ToolPickerHelper.formatPublishMessage(this@AudioToolsActivity, pub)
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(this@AudioToolsActivity, msg, Toast.LENGTH_LONG).show()
+                        ToolPickerHelper.showCompletionDialog(
+                            this@AudioToolsActivity,
+                            pub,
+                            outputDestination
+                        ) { resetToolState() }
                     }
                 } else {
                     outFile.delete()
@@ -350,5 +359,11 @@ class AudioToolsActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun resetToolState() {
+        selectedPaths.clear()
+        updateSummary()
+        ToolPickerHelper.clearOutputName(this)
     }
 }

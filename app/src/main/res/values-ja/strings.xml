@@ -22533,6 +22533,33 @@ DLNAメディアサーバーは読み取り専用です
     <string name="tool_next_page">
 次のページ
 </string>
+    <string name="tool_output_name_hint">
+カスタムファイル名 (オプション)
+</string>
+    <string name="tool_output_prefix_hint">
+ファイル名のプレフィックス (オプション)
+</string>
+    <string name="tool_complete_title">
+作戦完了
+</string>
+    <string name="tool_complete_fallback_title">
+ローカルに保存
+</string>
+    <string name="tool_complete_file_label">
+ファイル
+</string>
+    <string name="tool_complete_files_label">
+ファイル (%1$d)
+</string>
+    <string name="tool_complete_location_label">
+位置
+</string>
+    <string name="tool_complete_open_folder">
+フォルダーを開く
+</string>
+    <string name="tool_complete_done">
+終わり
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

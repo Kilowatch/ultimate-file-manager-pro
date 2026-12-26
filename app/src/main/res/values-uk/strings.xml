@@ -22532,6 +22532,33 @@ PDF-файл, захищений паролем
     <string name="tool_next_page">
 Наступна сторінка
 </string>
+    <string name="tool_output_name_hint">
+Власне ім\'я файлу (необов\'язково)
+</string>
+    <string name="tool_output_prefix_hint">
+Префікс імені файлу (необов\'язково)
+</string>
+    <string name="tool_complete_title">
+Операція завершена
+</string>
+    <string name="tool_complete_fallback_title">
+Збережено локально
+</string>
+    <string name="tool_complete_file_label">
+Файл
+</string>
+    <string name="tool_complete_files_label">
+Файли (%1$d)
+</string>
+    <string name="tool_complete_location_label">
+Розташування
+</string>
+    <string name="tool_complete_open_folder">
+Відкрити папку
+</string>
+    <string name="tool_complete_done">
+Готово
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

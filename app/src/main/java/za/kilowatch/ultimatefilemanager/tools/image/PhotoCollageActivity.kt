@@ -191,6 +191,7 @@ class PhotoCollageActivity : AppCompatActivity() {
             Toast.makeText(this, getString(R.string.tool_error_min_files, 2), Toast.LENGTH_SHORT).show()
             return
         }
+        val customName = ToolPickerHelper.readCustomOutputName(this)
         btnSave.isEnabled = false
         lifecycleScope.launch(Dispatchers.IO) {
             val bmp = buildCollageBitmap(2048)
@@ -203,14 +204,20 @@ class PhotoCollageActivity : AppCompatActivity() {
                 val outDir = ToolFileStagingHelper.prepareWorkingOutputDir(
                     this@PhotoCollageActivity, outputDestination, tempDir
                 )
-                val outFile = ToolFileStagingHelper.uniqueFile(outDir, "collage_${System.currentTimeMillis()}.jpg")
+                val desiredName = ToolOutputDestination.buildCustomFileName(
+                    customName, "collage_${System.currentTimeMillis()}", "jpg"
+                )
+                val outFile = ToolFileStagingHelper.uniqueFile(outDir, desiredName)
                 FileOutputStream(outFile).use { out -> bmp.compress(Bitmap.CompressFormat.JPEG, 92, out) }
                 val pub = ToolFileStagingHelper.publishOutputFiles(
                     this@PhotoCollageActivity, listOf(outFile), outputDestination
                 )
-                val msg = ToolPickerHelper.formatPublishMessage(this@PhotoCollageActivity, pub)
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@PhotoCollageActivity, msg, Toast.LENGTH_LONG).show()
+                    ToolPickerHelper.showCompletionDialog(
+                        this@PhotoCollageActivity,
+                        pub,
+                        outputDestination
+                    ) { resetToolState() }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -224,6 +231,16 @@ class PhotoCollageActivity : AppCompatActivity() {
                 withContext(Dispatchers.Main) { btnSave.isEnabled = true }
             }
         }
+    }
+
+    private fun resetToolState() {
+        previewJob?.cancel()
+        selectedPaths.clear()
+        templateIndex = 0
+        imgCollagePreview.setImageDrawable(null)
+        previewBitmap?.recycle()
+        previewBitmap = null
+        ToolPickerHelper.clearOutputName(this)
     }
 
     private fun buildCollageBitmap(canvasSize: Int): Bitmap? {
